@@ -1,0 +1,413 @@
+# Demo 137: the mechanism of the G3 answer - rotated slicing against plain slicing and the best tree (plan)
+
+Status: v3 (2026-11-06) after two DESIGN REVIEWS before any data
+(consiliarius-d137: not ready, four H; full report in
+`consilium/consilium_d137.md`, summarised in "Design review" at the end).
+v1 was approved by Fran (2026-11-06) with the defaults of its "Open for
+Fran". After the review Fran chose the lean direction (2026-11-06,
+"option 1"): register the floor and the join threshold as the analytic
+claims, measure their ingredients on the families, and search tiny
+networks exhaustively for a positive case; no large-λ enumeration where
+the floor already decides. v2 approved in outline by Fran (2026-11-06)
+with the defaults of its "Open for Fran"; second review of v2 done
+(consiliarius-d137: ready once its M items are settled, no H; summarised
+in "Second design review"). This is v3 with every M placed. No
+registered measure has been computed.
+
+Context: project-specs/crossings-contraction-counting-brainstorm.md §1
+(definition of success, third clause), §8 phase 3 ("Write up the G3
+verdict with measurements"), §11 "Singlet pieces in closed form" and "One
+gadget and one level" items 1-5, §12.1.3. Precedent: D135 (the exact
+singlet eigenvalues used here).
+
+## Question
+
+G3 asks whether a crossing decomposition in the style of ANT buys
+anything on a network that can actually be run. §11 (2026-10-28)
+answered no from a cost model whose scripts were later lost. The design
+review then showed why the answer is close to forced, and in what
+precise sense:
+
+- **Floor.** Rotated slicing of λ crossing pairs costs at least the
+  plain slicing of the same scheme minus Δ_s(λ) bits, a small and slowly
+  growing number (3.35 bits at λ = 10, 8.59 at λ = 32). Plain slicing
+  never costs fewer multiplications than its own unsliced tree. So
+  rotation can beat the best tree only where plain slicing of the
+  crossings is already within Δ_s bits of that tree.
+- **Join price.** A rotated basis state that fixes no index value (a
+  *join*) ties two quadrants together. If a join multiplies a half's
+  cost by α, rotation beats plain slicing only if α < α*(λ) ≈ 1.3-1.5.
+  A join can always be sliced into two fixings, so α ≤ 2.
+- **Why ANT differs.** ANT brute-forces small groups; there a join is an
+  equality constraint and costs nothing (α = 1). In a tensor network a
+  join is a shared index on a dense table.
+
+This demo turns that argument into measurements: it checks the floor
+and the slicing identity exactly, measures the two ingredients
+(plain-slicing gap and join price) on four families, and searches a
+registered grid of tiny networks exhaustively, with *optimal* trees, for
+any network where rotation wins. The verdict rule is registered before
+any of it is computed.
+
+**Scope (the verdict covers only this).** One level, g = 2 (one
+rectangle), singlet pieces, dense binary tensors, rotated basis states
+enumerated as slices. Not covered: g ≥ 3 grids, recursion, brute-forced
+groups (ANT's own mechanism, where joins are free), the sector-sparse
+tensors of §4.7, and nesting the decomposition inside a tree.
+
+Two comparisons are kept apart:
+
+- **Central (AKK, §12.1.3):** rotated slicing against the best single
+  tree, in exact multiplications with unlimited memory (AKK's measure,
+  = `contractio_sumptus.multiplicationes`). The verdict rests on it.
+- **Literal (§1):** rotated slicing against plain slicing of the same
+  scheme. Reported, labelled as the weak baseline it is: with no memory
+  cap the best plain slicing slices nothing.
+
+## Definitions
+
+- **Network:** a closed `contractio` network of dense tensors over
+  binary indices. Tensor entries are integers drawn in [0, 2^16) per
+  seed and reduced mod each prime, so both primes see one instance.
+- **Quadrants, cuts:** every tensor is in TL, TR, BL or BR. Edges are
+  *top* (TL–TR), *bottom* (BL–BR), *left* (TL–BL), *right* (TR–BR),
+  *diagonal* (TL–BR, TR–BL). Rows cut separates {TL, TR} from {BL, BR}
+  (crosses left, right, diagonals); columns cut separates {TL, BL} from
+  {TR, BR} (crosses top, bottom, diagonals).
+- **Crossing pair:** one TL–BR edge (endpoints x in TL, v in BR) paired
+  with one TR–BL edge (u in TR, y in BL): the crossing [x = v][y = u].
+  λ = number of pairs. Pairing rule per family below; in the search,
+  best of the registered pairings.
+- **Per-bit states** (checked exactly by the reviewer on random 2×2
+  gadgets, λ ≤ 3, every h; bit-pair vectors indexed 2·first + second):
+  - *Rows.* Value = Σ_b [μ_h(d) / Π‖b_j‖²] · ⟨Top, (s⊗s)^⊗λ b⟩ ·
+    ⟨b, Bottom⟩; Top on (x, u), Bottom on (y, v), s = [0 1; −1 0];
+    μ_h(d) = Σ_{i=d..h} (−1)^i C(λ−d, i−d) 2^(λ−i), d = number of
+    positions in a⊥. Per bit, bottom state → top state:
+    a = |00⟩+|11⟩ → a (join); Z = |00⟩−|11⟩ → −Z (join);
+    |01⟩ → −|10⟩, |10⟩ → −|01⟩ (fixings, values swapped between top and
+    bottom). ‖b‖² = 2, 2, 1, 1.
+  - *Columns.* Value = Σ_b [μ'_h(d) / Π‖b_j‖²] · ⟨Left, b⟩ · ⟨b, Right⟩;
+    Left on (x, y), Right on (u, v), no s factor;
+    μ'_h(d) = Σ_{i=h+1..λ, d≤λ−i} (−1)^i C(λ−d, i) 2^i. Special state
+    σ = |01⟩−|10⟩ (join with y = ¬x, sign; ‖σ‖² = 2); in σ⊥, |00⟩ and
+    |11⟩ are fixings (‖‖² = 1) and X = |01⟩+|10⟩ is a join (2).
+  - h ranges −1 … λ. Survival (μ ≠ 0) is decided over Z; the weights
+    1/‖b‖² are applied mod p (odd primes only).
+- **Slice mechanics (review H2).** A fixing removes the index: the
+  tensor on each side receives the sub-table at that value (no
+  unit-vector tensor). A join identifies the two sides' indices into
+  one new index shared by the two quadrants of a half; Z's sign and the
+  columns' ¬x relabel and sign are folded into sub-table values (no 2×2
+  tensor node). "Entries prepared" is reported separately and is not a
+  multiplication.
+- **Shape:** the set of fixing positions of a slice (a and Z joins give
+  the same shape). Number of rows slices of shape F, |F| = f:
+  Σ_{d=f..h, μ_h(d)≠0} C(λ−f, d−f)·2^f; columns analogously. One network
+  and one ordo per shape; slices of a shape differ only in values.
+- **Methods** (log₂ of exact multiplications, summed exactly in
+  `magnus`, never from saturated sums):
+  - **M0:** whole network, CONTRACTIO_OPTIMUS, limen 0, conatus 16, semen
+    = the default. **M0\*:** the best of M0 at conatus 1000 over 4 semen
+    values and the tree induced by the quadrant partition. The partition
+    tree is costed by the demo's own order evaluator (it costs a given
+    order, product of union dimensions per step, and runs nothing): the
+    OPTIMUS order of each half with its cut legs fixed, re-costed with
+    the cut legs open, then the final join of the two halves (review II
+    M3). **M0opt** (search only, ≤ 12 tensors): the optimal pairwise tree
+    by exact dynamic programming over tensor subsets, outer products
+    allowed (open(S) = XOR of the leg masks of S; step cost
+    2^|open(A) ∪ open(B)|), in u64/u128 with an overflow guard.
+  - **M1:** plain slicing of the rows (or columns, the cheaper) cut;
+    every slice contracts two halves; labelled "plain slicing of the
+    same cut".
+  - **M1w:** plain slicing of the 2λ paired diagonal edges only; the
+    rest of each slice contracted as one network.
+  - **M2:** rotated slicing, halves form: the crossing pairs rotated,
+    non-crossing cut edges sliced plainly, best h.
+  - **M2w:** rotated slicing of the crossing pairs only; each slice
+    contracted as one network; best h. Each pair takes one of three
+    states: *kept* (left unsliced, an ordinary pair of diagonal edges),
+    *plain* (both diagonals sliced plainly) or *rotated* (in the rotated
+    set R). With every pair kept, M2w is the unsliced tree itself, so
+    "does some R ≠ ∅ beat R = ∅" is the cleanest form of the AKK test
+    (review II M5b).
+  - M2 (halves) rotates a subset R of pairs, the rest sliced plainly
+    (R = ∅ is M1).
+  - **Join choice.** A rotated position's joins are either kept or each
+    sliced into two fixings (α_eff ≤ 2). Halves form: per side (top and
+    bottom joins chosen independently; each half is costed alone, so
+    this is cheap). Whole form: tied (one choice per position for both
+    sides), 2^|R| shapes per group (review II M5a; per-side would be
+    4^λ and is out of budget).
+  - Every contraction inside every method uses the same OPTIMUS options
+    as M0 (review M7), or the DP in the search.
+
+## Analytic claims (registered; checked, not assumed)
+
+- **A1, slicing identity.** The per-bit state tables give the network's
+  value for every h. Checked exactly against brute force on every
+  executed instance and on 2×2 gadgets at λ ≤ 4.
+- **A2, survivors.** N_rows(h), N_cols(h) and the per-shape counts equal
+  direct enumeration over Z for λ ≤ 12; Σ over shapes = N_surv.
+- **A3, floor.** M2 ≥ M1 − Δ_s(λ), M2w (no pair kept) ≥ M1w − Δ_s(λ),
+  and M2w (kept pairs allowed) ≥ M0opt − Δ_s(λ), with
+  Δ_s(λ) = 2λ − log₂ min_h (N_rows(h) + N_cols(h)). A theorem for optimal
+  trees on both sides of the same scheme, in every variant: subsets
+  (Δ_s grows with λ), pairings (M1, M1w do not depend on them), join
+  splitting (a split join doubles the fixed networks) - review II §2.
+  Checked in the search with DP trees on both sides (an implementation
+  check: it can fail only through a bug); with OPTIMUS on the families
+  any violation is reported as a heuristic-order finding.
+- **A3b, slicing never beats its tree.** M0opt ≤ M1 and M0opt ≤ M1w
+  (DP everywhere). Free sanity checks in the search.
+- **A4, join threshold.** α*(λ) from the review's table (formula.py,
+  with cancellation). Used to classify, not tested.
+
+## Families (measurement)
+
+Seeds via `sors` PCG32 (SplitMix64-seeded), stream = hash of (family,
+size, seed index); seed indices 0, 1, 2.
+
+| family | network | sizes | executed (brute force) |
+| --- | --- | --- | --- |
+| A | four dense quadrant tensors, m edges between every pair of quadrants; pairs by index k | m = 2 … 12 | m ≤ 5 (6m edges, 2^30) |
+| B | each quadrant a path Q_1 … Q_m; aligned sides TL_k–TR_k, BL_k–BR_k, TL_k–BL_k, TR_k–BR_k; diagonals TL_k–BR_π(k), TR_k–BL_σ(k), π, σ uniform; pairs by k | m = 2, 3, 8, 12, 16, 24, 32 | m ≤ 3 (10m − 4 edges) |
+| C | as B, every side matching a uniform random permutation | as B | m ≤ 3 |
+| R3 | #independent sets on a random cubic graph (pairing model, simple and connected by rejection); one rank-3 tensor per vertex with each edge's [1 1; 1 0] absorbed into its lower-id endpoint; quadrants by recursive KL bisection (seeded start, passes to no gain, ties to lower vertex id); second-level halves ⌊n/4⌋/⌈n/4⌉ where n/2 is odd; orientation of the second level chosen to maximise λ, ties to the smaller columns cut, then the lower vertex id (registered), the other orientation reported too; diagonal pairs by a minimum-cost matching on dist(x, u) + dist(y, v), BFS distances inside each half (exact assignment, λ ≤ 9), unmatched diagonals of the larger side stay unpaired | n = 16, 20, 24, 30, 40, 60, 100, 160 | n ≤ 30 |
+
+Edge creation order (B, C): path edges, then top, bottom, left, right
+(k ascending), then diagonals (k ascending, TL–BR before TR–BL). B and C
+node tensors have at most 5 legs.
+
+Per instance: λ, cut sizes, M0, M0\*, M1, M1w, Δ_s(λ), the join price
+α per group = (all-join cost / all-fixed cost)^(1/λ) of each half or
+whole network (M2: halves; M2w: whole), apex and slab of every method,
+and M2 / M2w exactly where λ ≤ 14 and the floor does not already decide
+(else the floor and the all-join upper bound, which is itself a valid
+algorithm). In the families the M2w kept/plain/rotated states are
+chosen greedily (add to R, or move to plain, the pair with the best
+exact marginal gain, until none gains), registered as such; 3^λ is out
+of reach at λ = 14.
+
+## Positive-control search (registered grid)
+
+The only place a positive case is plausible: tiny networks where the
+optimal tree must pay the crossings and joins might be cheap. Exhaustive
+within each network, every contraction by the subset DP: M0opt, M1, M1w;
+M2 over every subset R with per-side join choice; M2w over every
+kept/plain/rotated assignment (3^λ) with tied join choice; best h; for
+every pairing where λ! ≤ 24 (λ ≤ 4) and for 8 registered pairings at
+λ = 5, 6 (index order plus 7 seeded; 8 of 720 at λ = 6 is sparse, and
+the findings say so).
+
+With DP trees any win is at most Δ_s(λ) bits (A3 and A3b): 1.19 at
+λ = 2, 1.68 at 4, 2.27 at 6. So the search reports the whole
+distribution of M0opt − min(M2, M2w), not only the POSITIVE test
+(review II M7).
+
+Grid (review II M4, M6):
+
+- q ∈ {1, 2, 3} tensors per quadrant (≤ 12 in all); λ ∈ {2, … , 6};
+- side bundles asymmetric: (s_tb, s_lr) ∈ {0, 1, 2, 4}² without (0, 0),
+  where s_tb edges join TL–TR and BL–BR each, s_lr edges TL–BL and
+  TR–BR each;
+- intra-quadrant edges: q = 1 none, q = 2 the one edge, q = 3 a random
+  spanning tree plus the third pair with probability p ∈ {0, 0.5} (p
+  only at q = 3);
+- endpoints: uniform within their quadrant (c = 0), or correlated
+  (c = 1: every side edge placed between endpoints of crossing pairs -
+  top edges between a pair's x and u, bottom between y and v, left
+  between x and y, right between u and v - cycling over pairs, before
+  falling back to uniform);
+- 6 networks per cell: 150 cells at q = 1 and at q = 2, 300 at q = 3,
+  3,600 networks;
+- legs per tensor capped at 16 (a draw over the cap is resampled; the
+  bias against high-degree tensors is declared); parallel edges between
+  two tensors allowed.
+
+Budget 4 h detached (estimate from the review: ~6 s per q = 3 network
+averaged over λ, ~3 h). T1 times cell extremes; if the grid exceeds 4 h
+it is cut uniformly (fewer networks per cell), recorded here before any
+M2 value is computed.
+
+## Registered predictions
+
+- **P1 (exact).** Every executed method value equals brute force mod two
+  primes (A1 on every executed instance). A mismatch stops the demo.
+- **P2 (accounting).** On executed instances, multiplications counted by
+  executing each slice through `contractio_exsequi_anulo` with a counting
+  ring, every slice built independently from its own basis tuple (never
+  from the shape network), equal the demo's aggregated cost; and A2's
+  closed-form slice totals hold. (A counter that multiplies union
+  dimensions from the ordo would be the sumptus formula again and is
+  forbidden.)
+- **P3 (floor; implementation check).** A3 and A3b hold on every search
+  network.
+- **P4 (family A; implementation check).** M2 restricted to R = all
+  pairs exceeds M1 for every m ≥ 2 (algebra: α = 2 on dense quadrants),
+  so no R ≠ ∅ beats R = ∅; and |M1 − M0| < 0.1 bit.
+- **P5 (families B, C, R3).** Every instance is floor-decided:
+  M1w − Δ_s > M0\* + τ + 3 bits (and the same for M1), the 3 bits
+  covering OPTIMUS overestimating the plain analogue (review II M2).
+  "Join-decided" (measured α ≥ α*) is a descriptive label only.
+- **P6 (search).** No search network has min(M2, M2w) ≤ M0opt − 1 bit
+  (with DP trees this equals the min(M0opt, M1, M1w) test, A3b).
+  Expected, not certain: the review's conjecture (dense quadrants put
+  joins in the bottleneck step, sparse quadrants let the tree avoid the
+  cut) is not a theorem.
+- **P7 (search; strict wins).** Reported, not predicted: the
+  distribution of M0opt − min(M2, M2w) per cell, and every network where
+  it is > 0, labelled "rotation strictly wins" with its structure. A
+  strict win below 1 bit is not a POSITIVE but refutes the "forced"
+  conjecture at its size, and the findings say so.
+
+**Verdict rule (G3, scoped as above), fixed now.**
+
+- **POSITIVE** if any search network has min(M2, M2w) ≤
+  min(M0opt, M1, M1w) − 1 bit (exact trees: no heuristic noise), or any
+  family instance has an exact min(M2, M2w) ≤ min(M0\*, M1, M1w) − τ on
+  at least 2 of 3 seeds at its size. τ = max(1 bit, twice the spread of
+  M0 over 8 OPTIMUS semen values, measured at T0 per family).
+- **UNRESOLVED** for any family instance the rule cannot decide (λ > 14,
+  not floor-decided, all-join upper bound not below the POSITIVE
+  threshold); each is listed by name. A verdict with UNRESOLVED
+  instances is reported as "NEGATIVE except for: ...".
+- **NEGATIVE** otherwise, each family classified by mechanism:
+  floor-decided, or decided by exact M2/M2w (with the descriptive
+  join-decided label where α ≥ α*).
+- A positive search network is reported with its full structure and
+  rerun by an independent oracle before it is called positive.
+- The literal clause of §1 is reported separately against M1: since M2
+  contains R = ∅, "M2 < M1" means "rotating some pairs helps against
+  plain slicing of the same cut", and is written exactly so (review II
+  L8).
+
+## Disclosure: what was seen before registration
+
+- §11 item 5's table and the corrected family-A statement (different
+  implementation, lost).
+- The design review's computations (all in `consilium/`): the Δ_s and
+  α* tables (formula, with cancellation); R3 λ and rows-cut counts on
+  synthetic cubic graphs (reviewer's own Python generator and KL, own
+  seeds, n = 16-160: λ mean 1.2-2.4 at n ≤ 40, ~0.05n beyond); the
+  rows/columns slicing identity, exact on random gadgets at λ ≤ 3; the
+  family-A algebra (α = 2, so M2 > M1 = M0 for λ ≥ 2).
+- The second review (`consilium/consilium_d137_ii.md`): algebra only
+  (A3 in every variant, the Δ_s cap on search wins) and rough timings.
+- No M0, M1 or M2 value has been computed on any registered family,
+  size, seed or search network.
+
+## Method
+
+1. Generators (A, B, C, R3, search grid); every network closed.
+2. Slicing machinery: per-bit state tables, survivors over Z, shapes and
+   counts, sub-table preparation, index identification for joins.
+3. Trees: OPTIMUS (M0, M0\*, halves), the order evaluator (partition
+   tree), and the subset DP (search). The DP is checked against brute
+   force over all pairwise trees at n ≤ 6 (945 trees at n = 6) and
+   DP ≤ OPTIMUS on every search network (review II L5).
+4. Execution where brute force fits: values mod two primes (P1),
+   counting ring (P2).
+5. Costs exactly in `magnus`; one line per instance with every quantity
+   listed under Families.
+
+C89 `main.c` with house headers (latina.h; Roman-numeral hazard noted
+in knotapel-demo-workflow), plus an independent Python oracle
+(`oracle_d137.py`) for brute-force values at the smallest sizes and for
+rerunning any positive search network.
+
+## Tasks
+
+- **T0. Generators and sizes.** All families and the grid built; print
+  sizes, λ, cut sizes, M0 and M0\* only (they decide nothing alone) and
+  the M0 semen spread → τ per family. Fran sees the table.
+- **T1. Machinery and oracles.** State tables, survivors, shapes, slice
+  mechanics, counting ring, DP trees, brute force, Python oracle; A1/A2
+  on gadgets. Plants (each must turn P1, P2 or A2 red): wrong eigenvalue
+  sign, |01⟩/|10⟩ swap, dropped join index, join realised as a tensor
+  node, miscounted shape. DP checks (Method 3). Grid timing → any
+  registered cut.
+- **T2. Positive-control search.** The registered grid; P3, P6, P7.
+- **T3. Family measurements.** P1, P2, P4, P5; classification.
+- **T4. Findings and the G3 verdict.** `findings.md`; a "G3 verdict"
+  section in the brainstorm spec closing phase 3's last box, with the
+  scope sentence; KC entry if the reviewer agrees it is a claim.
+- **T5. Review and freeze.** Independent reviewer (recensor-d137, not
+  building in the live tree); `knotapel/archive.sh` freeze.
+
+## Design review (2026-11-06, consiliarius-d137, before any data)
+
+Verdict: not ready for T0; four H, eight M (M1-M8), and L items (L1-L7,
+L10, seeds). Where each went:
+
+- **H1 (no power: the design forces NEGATIVE).** Accepted as the
+  finding it is: the plan now registers the floor (A3) and join
+  threshold (A4) as the mechanism, measures their ingredients, and adds
+  the exhaustive positive-control search (the only place a positive is
+  plausible). Cheaper realisations added: M2w, subsets λ', per-shape
+  join slicing, best of 8 pairings in the search.
+- **H2 (unit vectors and 2×2 joins inflate costs by up to ~14 bits).**
+  Fixed: index removal and identification ("Slice mechanics"); plant
+  "join as a tensor node".
+- **H3 (pattern classes valid only on A).** Fixed: shape = fixing set
+  with closed-form counts; exact to λ ≤ 14, floor and all-join bound
+  above; one network and ordo per shape.
+- **H4 (attribution).** Fixed: positive must beat M0\*, M1 and M1w by
+  τ, replicated on 2 of 3 seeds; in the search, optimal trees by DP.
+- **M (fairness and wording):** OPTIMUS parity, limen 0 (M7); apex and
+  slab for every method (M2); M1 labelled as the weak baseline (M1);
+  AKK nuance and scope sentence (M8); P2 through a counting ring on
+  independently built slices (M4); generator specs (M5); R3
+  orientation rule registered and both reported (M3); brute-force caps
+  per family (M6).
+- **L:** columns joins σ and X and the full state table (L1); survival
+  over Z (L2); "unpaired diagonals sliced in every method" removed (L3);
+  P5 folded (L4); costs in magnus (L5); zero slices on copy tensors
+  noted for R3 (L6; absorbed edge tensors make it moot for the copy
+  legs); h range −1…λ (L7); seeds and generator registered (L);
+  feasibility of enumeration bounded at λ ≤ 14 (L10).
+- **Not taken:** M1p(W), a greedy slicing optimiser at matched memory
+  (review §3). It bears only on the literal clause, which is reported
+  against M1 with its label; the review itself expects the literal
+  clause negative against M1p wherever the central one is.
+
+## Second design review (2026-11-06, consiliarius-d137, v2, before any data)
+
+Verdict: ready for T0 once its M items are settled; no H. All four H
+fixes landed; state table and shape counts transcribed exactly. Where
+each went (`consilium/consilium_d137_ii.md`):
+
+- M1 (P4 false by construction, R = ∅ = M1): P4 restated, tolerance on
+  M1 vs M0.
+- M2 (join-decided is heuristic; undecided instances; floor margin):
+  UNRESOLVED state, join-decided descriptive only, floor-decided needs
+  τ + 3 bits.
+- M3 (partition tree cannot be built by contractio): costed by the
+  demo's order evaluator.
+- M4 (symmetric bundles, s = 0 degenerate, p vacuous at q ≤ 2):
+  asymmetric (s_tb, s_lr), (0, 0) dropped, p only at q = 3.
+- M5 (per-side joins; kept pairs): per-side in halves, tied in whole;
+  M2w gains the kept state (3^λ in the search, greedy in families).
+- M6 (favourable endpoints rare at random): correlated-endpoints knob
+  c ∈ {0, 1}.
+- M7 (search detects only 1-2.27-bit wins): P7 reports the margin
+  distribution and every strict win.
+- M8 (R3 pairing ≈ random): minimum-cost matching on graph distance;
+  unpaired leftovers stated.
+- L3 (A3 needs DP on both sides): reworded; P3 an implementation
+  check. L4: A3b sanity checks. L5: DP in u64/u128, checked against
+  all-trees brute force and ≤ OPTIMUS. L6: all pairings at λ ≤ 4. L7:
+  leg cap resampling declared, parallel edges allowed. L8: literal
+  clause wording. L9: orientation tie-break. L10: ⌊·⌋/⌈·⌉ halves. L1
+  (per-side choice) = M5; L2 (A shapes symmetric) harmless, no change.
+- Grid now 3,600 networks; budget raised from 2 h to 4 h (the kept
+  state and the c knob cost more DPs; the review's estimate ~3 h).
+
+## Open for Fran
+
+- **v2 questions, decided 2026-11-06:** grid as drafted (since revised
+  by the second review, see above), M1p dropped, a second review done.
+- **Q4. Start T0** on v3 (generators, sizes, M0 and M0\* only; the
+  τ calibration). Recommend: yes; no third review - the second found no
+  H and every M is placed above.
