@@ -7,85 +7,110 @@ legs = max legs per tensor; d1/d2 = all TL-BR / TR-BL edges; costs log2 multipli
 A      2 s0  T   4  E  12  legs  6  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   11.04  spread  0.00 | M0*   11.04 c1000     (c1000   11.04  part r   11.17 c   11.17)
 A      2 s1  T   4  E  12  legs  6  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   11.04  spread  0.00 | M0*   11.04 c1000     (c1000   11.04  part r   11.17 c   11.17)
 A      2 s2  T   4  E  12  legs  6  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   11.04  spread  0.00 | M0*   11.04 c1000     (c1000   11.04  part r   11.17 c   11.17)
+  tau A 2 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      3 s0  T   4  E  18  legs  9  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   16.01  spread  0.00 | M0*   16.01 c1000     (c1000   16.01  part r   16.09 c   16.09)
 A      3 s1  T   4  E  18  legs  9  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   16.01  spread  0.00 | M0*   16.01 c1000     (c1000   16.01  part r   16.09 c   16.09)
 A      3 s2  T   4  E  18  legs  9  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   16.01  spread  0.00 | M0*   16.01 c1000     (c1000   16.01  part r   16.09 c   16.09)
+  tau A 3 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      4 s0  T   4  E  24  legs 12  lam  4 (d1  4 d2  4)  rows  16  cols  16 | M0   21.00  spread  0.00 | M0*   21.00 c1000     (c1000   21.00  part r   21.04 c   21.04)
 A      4 s1  T   4  E  24  legs 12  lam  4 (d1  4 d2  4)  rows  16  cols  16 | M0   21.00  spread  0.00 | M0*   21.00 c1000     (c1000   21.00  part r   21.04 c   21.04)
 A      4 s2  T   4  E  24  legs 12  lam  4 (d1  4 d2  4)  rows  16  cols  16 | M0   21.00  spread  0.00 | M0*   21.00 c1000     (c1000   21.00  part r   21.04 c   21.04)
+  tau A 4 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      5 s0  T   4  E  30  legs 15  lam  5 (d1  5 d2  5)  rows  20  cols  20 | M0   26.00  spread  0.00 | M0*   26.00 c1000     (c1000   26.00  part r   26.02 c   26.02)
 A      5 s1  T   4  E  30  legs 15  lam  5 (d1  5 d2  5)  rows  20  cols  20 | M0   26.00  spread  0.00 | M0*   26.00 c1000     (c1000   26.00  part r   26.02 c   26.02)
 A      5 s2  T   4  E  30  legs 15  lam  5 (d1  5 d2  5)  rows  20  cols  20 | M0   26.00  spread  0.00 | M0*   26.00 c1000     (c1000   26.00  part r   26.02 c   26.02)
+  tau A 5 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      6 s0  T   4  E  36  legs 18  lam  6 (d1  6 d2  6)  rows  24  cols  24 | M0   31.00  spread  0.00 | M0*   31.00 c1000     (c1000   31.00  part r   31.01 c   31.01)
 A      6 s1  T   4  E  36  legs 18  lam  6 (d1  6 d2  6)  rows  24  cols  24 | M0   31.00  spread  0.00 | M0*   31.00 c1000     (c1000   31.00  part r   31.01 c   31.01)
 A      6 s2  T   4  E  36  legs 18  lam  6 (d1  6 d2  6)  rows  24  cols  24 | M0   31.00  spread  0.00 | M0*   31.00 c1000     (c1000   31.00  part r   31.01 c   31.01)
+  tau A 6 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      7 s0  T   4  E  42  legs 21  lam  7 (d1  7 d2  7)  rows  28  cols  28 | M0   36.00  spread  0.00 | M0*   36.00 c1000     (c1000   36.00  part r   36.01 c   36.01)
 A      7 s1  T   4  E  42  legs 21  lam  7 (d1  7 d2  7)  rows  28  cols  28 | M0   36.00  spread  0.00 | M0*   36.00 c1000     (c1000   36.00  part r   36.01 c   36.01)
 A      7 s2  T   4  E  42  legs 21  lam  7 (d1  7 d2  7)  rows  28  cols  28 | M0   36.00  spread  0.00 | M0*   36.00 c1000     (c1000   36.00  part r   36.01 c   36.01)
+  tau A 7 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      8 s0  T   4  E  48  legs 24  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   41.00  spread  0.00 | M0*   41.00 c1000     (c1000   41.00  part r   41.00 c   41.00)
 A      8 s1  T   4  E  48  legs 24  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   41.00  spread  0.00 | M0*   41.00 c1000     (c1000   41.00  part r   41.00 c   41.00)
 A      8 s2  T   4  E  48  legs 24  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   41.00  spread  0.00 | M0*   41.00 c1000     (c1000   41.00  part r   41.00 c   41.00)
+  tau A 8 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A      9 s0  T   4  E  54  legs 27  lam  9 (d1  9 d2  9)  rows  36  cols  36 | M0   46.00  spread  0.00 | M0*   46.00 c1000     (c1000   46.00  part r   46.00 c   46.00)
 A      9 s1  T   4  E  54  legs 27  lam  9 (d1  9 d2  9)  rows  36  cols  36 | M0   46.00  spread  0.00 | M0*   46.00 c1000     (c1000   46.00  part r   46.00 c   46.00)
 A      9 s2  T   4  E  54  legs 27  lam  9 (d1  9 d2  9)  rows  36  cols  36 | M0   46.00  spread  0.00 | M0*   46.00 c1000     (c1000   46.00  part r   46.00 c   46.00)
+  tau A 9 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A     10 s0  T   4  E  60  legs 30  lam 10 (d1 10 d2 10)  rows  40  cols  40 | M0   51.00  spread  0.00 | M0*   51.00 c1000     (c1000   51.00  part r   51.00 c   51.00)
 A     10 s1  T   4  E  60  legs 30  lam 10 (d1 10 d2 10)  rows  40  cols  40 | M0   51.00  spread  0.00 | M0*   51.00 c1000     (c1000   51.00  part r   51.00 c   51.00)
 A     10 s2  T   4  E  60  legs 30  lam 10 (d1 10 d2 10)  rows  40  cols  40 | M0   51.00  spread  0.00 | M0*   51.00 c1000     (c1000   51.00  part r   51.00 c   51.00)
+  tau A 10 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A     11 s0  T   4  E  66  legs 33  lam 11 (d1 11 d2 11)  rows  44  cols  44 | M0   56.00  spread  0.00 | M0*   56.00 c1000     (c1000   56.00  part r   56.00 c   56.00)
 A     11 s1  T   4  E  66  legs 33  lam 11 (d1 11 d2 11)  rows  44  cols  44 | M0   56.00  spread  0.00 | M0*   56.00 c1000     (c1000   56.00  part r   56.00 c   56.00)
 A     11 s2  T   4  E  66  legs 33  lam 11 (d1 11 d2 11)  rows  44  cols  44 | M0   56.00  spread  0.00 | M0*   56.00 c1000     (c1000   56.00  part r   56.00 c   56.00)
+  tau A 11 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 A     12 s0  T   4  E  72  legs 36  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   61.00  spread  0.00 | M0*   61.00 c1000     (c1000   61.00  part r   61.00 c   61.00)
 A     12 s1  T   4  E  72  legs 36  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   61.00  spread  0.00 | M0*   61.00 c1000     (c1000   61.00  part r   61.00 c   61.00)
 A     12 s2  T   4  E  72  legs 36  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   61.00  spread  0.00 | M0*   61.00 c1000     (c1000   61.00  part r   61.00 c   61.00)
-  family A: largest M0 spread over 8 semen values 0.00 bits -> tau = max(1, 2 x 0.00) = 1.00 bits
+  tau A 12 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
+  family A: largest M0 spread over 8 semen values 0.00 bits (descriptive; tau is per size, plan T0)
   family A: OPTIMUS winners saturated at 2^64 - 1: 0 calls, re-chosen exactly (largest saving 0.00 bits); unsaturated calls cross-checked by forced candidates: 264, all equal
 
 B      2 s0  T   8  E  16  legs  4  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   10.34  spread  0.00 | M0*   10.34 c1000     (c1000   10.34  part r   11.81 c   11.81)
 B      2 s1  T   8  E  16  legs  4  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   10.02  spread  0.00 | M0*   10.02 c1000     (c1000   10.02  part r   11.81 c   11.81)
 B      2 s2  T   8  E  16  legs  4  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   10.34  spread  0.00 | M0*   10.34 c1000     (c1000   10.34  part r   11.81 c   11.81)
+  tau B 2 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 B      3 s0  T  12  E  26  legs  5  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   11.97  spread  0.00 | M0*   11.97 c1000     (c1000   11.97  part r   15.54 c   15.54)
 B      3 s1  T  12  E  26  legs  5  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   13.53  spread  0.00 | M0*   13.53 c1000     (c1000   13.53  part r   15.54 c   15.54)
 B      3 s2  T  12  E  26  legs  5  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   13.53  spread  0.00 | M0*   13.53 c1000     (c1000   13.53  part r   15.54 c   15.54)
+  tau B 3 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 B      8 s0  T  32  E  76  legs  5  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   18.64  spread  0.06 | M0*   18.64 c1000     (c1000   18.64  part r   35.20 c   35.20)
 B      8 s1  T  32  E  76  legs  5  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   21.42  spread  0.01 | M0*   21.41 c1000     (c1000   21.41  part r   35.20 c   35.20)
 B      8 s2  T  32  E  76  legs  5  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   17.10  spread  0.03 | M0*   17.08 c1000     (c1000   17.08  part r   35.20 c   35.20)
+  tau B 8 = max(1, 2 x 0.06) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 B     12 s0  T  48  E 116  legs  5  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   23.23  spread  0.00 | M0*   23.08 c1000     (c1000   23.08  part r   51.20 c   51.20)
 B     12 s1  T  48  E 116  legs  5  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   23.81  spread  0.00 | M0*   23.80 c1000     (c1000   23.80  part r   51.20 c   51.20)
 B     12 s2  T  48  E 116  legs  5  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   23.14  spread  0.00 | M0*   23.14 c1000     (c1000   23.14  part r   51.20 c   51.20)
+  tau B 12 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 B     16 s0  T  64  E 156  legs  5  lam 16 (d1 16 d2 16)  rows  64  cols  64 | M0   25.89  spread  0.00 | M0*   25.88 c1000     (c1000   25.88  part r   67.20 c   67.20)
 B     16 s1  T  64  E 156  legs  5  lam 16 (d1 16 d2 16)  rows  64  cols  64 | M0   25.78  spread  0.05 | M0*   25.77 c1000     (c1000   25.77  part r   67.20 c   67.20)
 B     16 s2  T  64  E 156  legs  5  lam 16 (d1 16 d2 16)  rows  64  cols  64 | M0   30.83  spread  0.20 | M0*   30.63 c1000     (c1000   30.63  part r   67.20 c   67.20)
+  tau B 16 = max(1, 2 x 0.20) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 B     24 s0  T  96  E 236  legs  5  lam 24 (d1 24 d2 24)  rows  96  cols  96 | M0   33.31  spread  0.02 | M0*   33.31 c1000     (c1000   33.31  part r   99.20 c   99.20)
 B     24 s1  T  96  E 236  legs  5  lam 24 (d1 24 d2 24)  rows  96  cols  96 | M0   38.60  spread  0.53 | M0*   38.06 c1000     (c1000   38.06  part r   99.20 c   99.20)
 B     24 s2  T  96  E 236  legs  5  lam 24 (d1 24 d2 24)  rows  96  cols  96 | M0   35.27  spread  0.15 | M0*   35.26 c1000     (c1000   35.26  part r   99.20 c   99.20)
+  tau B 24 = max(1, 2 x 0.53) = 1.05 bits (largest M0 spread of the size's 3 seeds)
 B     32 s0  T 128  E 316  legs  5  lam 32 (d1 32 d2 32)  rows 128  cols 128 | M0   48.59  spread  0.75 | M0*   48.32 c1000     (c1000   48.32  part r  131.20 c  131.20)
 B     32 s1  T 128  E 316  legs  5  lam 32 (d1 32 d2 32)  rows 128  cols 128 | M0   46.14  spread  1.62 | M0*   44.83 c1000     (c1000   44.83  part r  131.20 c  131.20)
 B     32 s2  T 128  E 316  legs  5  lam 32 (d1 32 d2 32)  rows 128  cols 128 | M0   38.71  spread  0.36 | M0*   38.71 c1000     (c1000   38.71  part r  131.20 c  131.20)
-  family B: largest M0 spread over 8 semen values 1.62 bits -> tau = max(1, 2 x 1.62) = 3.25 bits
+  tau B 32 = max(1, 2 x 1.62) = 3.25 bits (largest M0 spread of the size's 3 seeds)
+  family B: largest M0 spread over 8 semen values 1.62 bits (descriptive; tau is per size, plan T0)
   family B: OPTIMUS winners saturated at 2^64 - 1: 0 calls, re-chosen exactly (largest saving 0.00 bits); unsaturated calls cross-checked by forced candidates: 168, all equal
 
 C      2 s0  T   8  E  16  legs  4  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   10.34  spread  0.00 | M0*   10.34 c1000     (c1000   10.34  part r   11.81 c   11.81)
 C      2 s1  T   8  E  16  legs  4  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   10.34  spread  0.00 | M0*   10.34 c1000     (c1000   10.34  part r   11.81 c   11.81)
 C      2 s2  T   8  E  16  legs  4  lam  2 (d1  2 d2  2)  rows   8  cols   8 | M0   10.34  spread  0.00 | M0*   10.34 c1000     (c1000   10.34  part r   11.81 c   11.81)
+  tau C 2 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 C      3 s0  T  12  E  26  legs  5  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   12.43  spread  0.00 | M0*   12.43 c1000     (c1000   12.43  part r   15.54 c   16.29)
 C      3 s1  T  12  E  26  legs  5  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   12.22  spread  0.00 | M0*   12.22 c1000     (c1000   12.22  part r   15.88 c   16.29)
 C      3 s2  T  12  E  26  legs  5  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   13.14  spread  0.00 | M0*   13.14 c1000     (c1000   13.14  part r   15.96 c   15.95)
+  tau C 3 = max(1, 2 x 0.00) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 C      8 s0  T  32  E  76  legs  5  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   24.68  spread  0.09 | M0*   24.06 c1000     (c1000   24.06  part r   37.09 c   37.21)
 C      8 s1  T  32  E  76  legs  5  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   22.76  spread  0.45 | M0*   22.33 c1000     (c1000   22.33  part r   36.65 c   37.36)
 C      8 s2  T  32  E  76  legs  5  lam  8 (d1  8 d2  8)  rows  32  cols  32 | M0   25.11  spread  0.27 | M0*   24.47 c1000     (c1000   24.47  part r   37.22 c   36.66)
+  tau C 8 = max(1, 2 x 0.45) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 C     12 s0  T  48  E 116  legs  5  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   33.37  spread  1.86 | M0*   31.35 c1000     (c1000   31.35  part r   54.03 c   53.62)
 C     12 s1  T  48  E 116  legs  5  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   31.24  spread  1.26 | M0*   29.91 c1000     (c1000   29.91  part r   53.05 c   53.62)
 C     12 s2  T  48  E 116  legs  5  lam 12 (d1 12 d2 12)  rows  48  cols  48 | M0   35.02  spread  2.70 | M0*   33.36 c1000     (c1000   33.36  part r   53.83 c   53.36)
+  tau C 12 = max(1, 2 x 2.70) = 5.41 bits (largest M0 spread of the size's 3 seeds)
 C     16 s0  T  64  E 156  legs  5  lam 16 (d1 16 d2 16)  rows  64  cols  64 | M0   46.62  spread  1.97 | M0*   45.06 c1000     (c1000   45.06  part r   69.61 c   71.01)
 C     16 s1  T  64  E 156  legs  5  lam 16 (d1 16 d2 16)  rows  64  cols  64 | M0   46.17  spread  2.87 | M0*   42.74 c1000     (c1000   42.74  part r   70.71 c   70.02)
 C     16 s2  T  64  E 156  legs  5  lam 16 (d1 16 d2 16)  rows  64  cols  64 | M0   47.64  spread  2.58 | M0*   43.82 c1000     (c1000   43.82  part r   70.60 c   71.01)
+  tau C 16 = max(1, 2 x 2.87) = 5.75 bits (largest M0 spread of the size's 3 seeds)
 C     24 s0  T  96  E 236  legs  5  lam 24 (d1 24 d2 24)  rows  96  cols  96 | M0   70.09  spread  4.50 | M0*   65.01 c1000     (c1000   65.01  part r  104.59 c  104.33)
 C     24 s1  T  96  E 236  legs  5  lam 24 (d1 24 d2 24)  rows  96  cols  96 | M0   69.01  spread  5.86 | M0*   63.00 c1000     (c1000   63.00  part r  104.59 c  105.59)
 C     24 s2  T  96  E 236  legs  5  lam 24 (d1 24 d2 24)  rows  96  cols  96 | M0   64.10  spread  7.49 | M0*   57.18 c1000     (c1000   57.18  part r  103.59 c  104.33)
+  tau C 24 = max(1, 2 x 7.49) = 14.98 bits (largest M0 spread of the size's 3 seeds)
 C     32 s0  T 128  E 316  legs  5  lam 32 (d1 32 d2 32)  rows 128  cols 128 | M0   89.17  spread  4.36 | M0*   82.17 c1000     (c1000   82.17  part r  137.59 c  140.59)
 C     32 s1  T 128  E 316  legs  5  lam 32 (d1 32 d2 32)  rows 128  cols 128 | M0   94.58  spread  5.68 | M0*   88.17 c1000     (c1000   88.17  part r  139.00 c  139.09)
 C     32 s2  T 128  E 316  legs  5  lam 32 (d1 32 d2 32)  rows 128  cols 128 | M0   92.02  spread  4.98 | M0*   85.13 c1000     (c1000   85.13  part r  139.59 c  139.32)
-  family C: largest M0 spread over 8 semen values 7.49 bits -> tau = max(1, 2 x 7.49) = 14.98 bits
+  tau C 32 = max(1, 2 x 5.68) = 11.36 bits (largest M0 spread of the size's 3 seeds)
+  family C: largest M0 spread over 8 semen values 7.49 bits (descriptive; tau is per size, plan T0)
   family C: OPTIMUS winners saturated at 2^64 - 1: 61 calls, re-chosen exactly (largest saving 41.83 bits); unsaturated calls cross-checked by forced candidates: 126, all equal
 
 R3    16 s0  T  16  E  24  legs  3  lam  1 (d1  1 d2  3)  rows   6  cols  10 | M0    9.27  spread  0.00 | M0*    9.27 c1000     (c1000    9.27  part r   10.55 c   12.64)
@@ -94,49 +119,57 @@ R3    16 s1  T  16  E  24  legs  3  lam  2 (d1  2 d2  2)  rows   6  cols  10 | M
         R3: tries 1  KL passes 2/2/1  orientation O1 (other: lam 1 cols 8)  matching cost 8  unpaired 0
 R3    16 s2  T  16  E  24  legs  3  lam  1 (d1  1 d2  3)  rows   4  cols  10 | M0    9.36  spread  0.20 | M0*    9.36 c1000     (c1000    9.36  part r   10.15 c   11.91)
         R3: tries 25  KL passes 2/2/2  orientation O2 (other: lam 0 cols 6)  matching cost 5  unpaired 2
+  tau R3 16 = max(1, 2 x 0.20) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 R3    20 s0  T  20  E  30  legs  3  lam  1 (d1  1 d2  1)  rows   4  cols   8 | M0    9.83  spread  0.21 | M0*    9.83 c1000     (c1000    9.83  part r   11.71 c   12.31)
         R3: tries 16  KL passes 3/3/2  orientation O1 (other: lam 1 cols 8)  matching cost 6  unpaired 0
 R3    20 s1  T  20  E  30  legs  3  lam  2 (d1  4 d2  2)  rows   8  cols  10 | M0    9.73  spread  0.03 | M0*    9.73 c1000     (c1000    9.73  part r   13.33 c   13.59)
         R3: tries 10  KL passes 2/2/3  orientation O2 (other: lam 1 cols 6)  matching cost 11  unpaired 2
 R3    20 s2  T  20  E  30  legs  3  lam  2 (d1  2 d2  3)  rows   6  cols  12 | M0   10.11  spread  0.02 | M0*   10.11 c1000     (c1000   10.11  part r   12.16 c   14.21)
         R3: tries 4  KL passes 2/2/2  orientation O2 (other: lam 0 cols 8)  matching cost 6  unpaired 1
+  tau R3 20 = max(1, 2 x 0.21) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 R3    24 s0  T  24  E  36  legs  3  lam  1 (d1  2 d2  1)  rows   6  cols  10 | M0   10.49  spread  0.18 | M0*   10.34 c1000     (c1000   10.34  part r   13.70 c   13.08)
         R3: tries 17  KL passes 3/2/1  orientation O1 (other: lam 0 cols 10)  matching cost 5  unpaired 1
 R3    24 s1  T  24  E  36  legs  3  lam  2 (d1  2 d2  2)  rows   4  cols  10 | M0    9.78  spread  0.00 | M0*    9.78 c1000     (c1000    9.78  part r   11.20 c   12.20)
         R3: tries 3  KL passes 3/2/2  orientation O1 (other: lam 0 cols 6)  matching cost 13  unpaired 0
 R3    24 s2  T  24  E  36  legs  3  lam  2 (d1  2 d2  4)  rows   8  cols  12 | M0   10.93  spread  0.26 | M0*   10.89 c1000     (c1000   10.89  part r   13.91 c   16.39)
         R3: tries 8  KL passes 3/3/3  orientation O1 (other: lam 1 cols 8)  matching cost 12  unpaired 2
+  tau R3 24 = max(1, 2 x 0.26) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 R3    30 s0  T  30  E  45  legs  3  lam  1 (d1  1 d2  2)  rows   7  cols   9 | M0   10.95  spread  0.30 | M0*   10.66 c1000     (c1000   10.66  part r   14.36 c   16.17)
         R3: tries 8  KL passes 2/2/2  orientation O2 (other: lam 1 cols 10)  matching cost 9  unpaired 1
 R3    30 s1  T  30  E  45  legs  3  lam  1 (d1  1 d2  2)  rows   7  cols   9 | M0   11.77  spread  0.33 | M0*   11.44 c1000     (c1000   11.44  part r   14.54 c   14.78)
         R3: tries 10  KL passes 3/3/2  orientation O2 (other: lam 1 cols 10)  matching cost 5  unpaired 1
 R3    30 s2  T  30  E  45  legs  3  lam  1 (d1  1 d2  2)  rows   7  cols  11 | M0   11.66  spread  0.21 | M0*   11.35 c1000     (c1000   11.35  part r   14.32 c   16.69)
         R3: tries 3  KL passes 2/2/3  orientation O1 (other: lam 1 cols 12)  matching cost 6  unpaired 1
+  tau R3 30 = max(1, 2 x 0.33) = 1.00 bits (largest M0 spread of the size's 3 seeds)
 R3    40 s0  T  40  E  60  legs  3  lam  1 (d1  2 d2  1)  rows   8  cols  10 | M0   12.43  spread  0.33 | M0*   12.25 c1000     (c1000   12.25  part r   15.28 c   15.21)
         R3: tries 24  KL passes 3/2/3  orientation O1 (other: lam 1 cols 12)  matching cost 11  unpaired 1
 R3    40 s1  T  40  E  60  legs  3  lam  2 (d1  2 d2  2)  rows   8  cols  12 | M0   12.26  spread  0.53 | M0*   11.79 c1000     (c1000   11.79  part r   14.51 c   16.85)
         R3: tries 4  KL passes 3/2/3  orientation O2 (other: lam 1 cols 12)  matching cost 19  unpaired 0
 R3    40 s2  T  40  E  60  legs  3  lam  3 (d1  3 d2  3)  rows  12  cols  12 | M0   13.31  spread  0.36 | M0*   13.04 c1000     (c1000   13.04  part r   17.78 c   18.55)
         R3: tries 22  KL passes 3/2/3  orientation O1 (other: lam 2 cols 12)  matching cost 23  unpaired 0
+  tau R3 40 = max(1, 2 x 0.53) = 1.06 bits (largest M0 spread of the size's 3 seeds)
 R3    60 s0  T  60  E  90  legs  3  lam  2 (d1  2 d2  3)  rows  12  cols  16 | M0   14.96  spread  1.00 | M0*   14.37 c1000     (c1000   14.37  part r   19.40 c   22.82)
         R3: tries 11  KL passes 2/2/3  orientation O1 (other: lam 2 cols 18)  matching cost 15  unpaired 1
 R3    60 s1  T  60  E  90  legs  3  lam  5 (d1  5 d2  5)  rows  16  cols  18 | M0   18.17  spread  1.08 | M0*   16.51 c1000     (c1000   16.51  part r   22.40 c   23.20)
         R3: tries 9  KL passes 2/4/2  orientation O1 (other: lam 1 cols 14)  matching cost 48  unpaired 0
 R3    60 s2  T  60  E  90  legs  3  lam  2 (d1  4 d2  2)  rows  14  cols  16 | M0   17.27  spread  1.40 | M0*   15.68 c1000     (c1000   15.68  part r   21.41 c   22.50)
         R3: tries 2  KL passes 3/4/3  orientation O1 (other: lam 2 cols 18)  matching cost 17  unpaired 2
+  tau R3 60 = max(1, 2 x 1.40) = 2.81 bits (largest M0 spread of the size's 3 seeds)
 R3   100 s0  T 100  E 150  legs  3  lam  4 (d1  7 d2  4)  rows  18  cols  28 | M0   25.61  spread  2.19 | M0*   21.91 c1000     (c1000   21.91  part r   26.46 c   34.19)
         R3: tries 11  KL passes 4/3/3  orientation O1 (other: lam 3 cols 24)  matching cost 35  unpaired 3
 R3   100 s1  T 100  E 150  legs  3  lam  5 (d1  7 d2  5)  rows  18  cols  30 | M0   24.08  spread  0.78 | M0*   23.40 c1000     (c1000   23.40  part r   24.81 c   35.30)
         R3: tries 6  KL passes 4/2/3  orientation O2 (other: lam 2 cols 24)  matching cost 47  unpaired 2
 R3   100 s2  T 100  E 150  legs  3  lam  3 (d1  3 d2  8)  rows  18  cols  28 | M0   22.98  spread  1.68 | M0*   21.46 c1000     (c1000   21.46  part r   26.89 c   35.37)
         R3: tries 3  KL passes 3/4/2  orientation O2 (other: lam 2 cols 24)  matching cost 25  unpaired 5
+  tau R3 100 = max(1, 2 x 2.19) = 4.38 bits (largest M0 spread of the size's 3 seeds)
 R3   160 s0  T 160  E 240  legs  3  lam  7 (d1  8 d2  7)  rows  28  cols  40 | M0   35.82  spread  2.41 | M0*   32.68 c1000     (c1000   32.68  part r   38.27 c   47.37)
         R3: tries 2  KL passes 4/3/4  orientation O2 (other: lam 5 cols 38)  matching cost 72  unpaired 1
 R3   160 s1  T 160  E 240  legs  3  lam  6 (d1 10 d2  6)  rows  30  cols  36 | M0   39.62  spread  2.36 | M0*   34.91 c1000     (c1000   34.91  part r   40.86 c   44.65)
         R3: tries 8  KL passes 4/5/5  orientation O1 (other: lam 5 cols 34)  matching cost 67  unpaired 4
 R3   160 s2  T 160  E 240  legs  3  lam  7 (d1  7 d2 11)  rows  36  cols  44 | M0   38.61  spread  3.86 | M0*   35.18 c1000     (c1000   35.18  part r   44.70 c   51.48)
         R3: tries 12  KL passes 3/2/2  orientation O1 (other: lam 7 cols 44)  matching cost 70  unpaired 4
-  family R3: largest M0 spread over 8 semen values 3.86 bits -> tau = max(1, 2 x 3.86) = 7.73 bits
+  tau R3 160 = max(1, 2 x 3.86) = 7.73 bits (largest M0 spread of the size's 3 seeds)
+  family R3: largest M0 spread over 8 semen values 3.86 bits (descriptive; tau is per size, plan T0)
   family R3: OPTIMUS winners saturated at 2^64 - 1: 0 calls, re-chosen exactly (largest saving 0.00 bits); unsaturated calls cross-checked by forced candidates: 192, all equal
 
 

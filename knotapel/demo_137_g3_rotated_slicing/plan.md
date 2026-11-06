@@ -267,8 +267,10 @@ M2 value is computed.
 - **POSITIVE** if any search network has min(M2, M2w) ≤
   min(M0opt, M1, M1w) − 1 bit (exact trees: no heuristic noise), or any
   family instance has an exact min(M2, M2w) ≤ min(M0\*, M1, M1w) − τ on
-  at least 2 of 3 seeds at its size. τ = max(1 bit, twice the spread of
-  M0 over 8 OPTIMUS semen values, measured at T0 per family).
+  at least 2 of 3 seeds at its size. τ = max(1 bit, twice the largest
+  spread of M0 over 8 OPTIMUS semen values among that size's 3 seeds,
+  measured at T0 per family and size) - per size since T0 (Fran
+  2026-11-06; was per family, see "T0").
 - **UNRESOLVED** for any family instance the rule cannot decide (λ > 14,
   not floor-decided, all-join upper bound not below the POSITIVE
   threshold); each is listed by name. A verdict with UNRESOLVED
@@ -373,7 +375,7 @@ families run with the saturated choice was seen (only M0, M0\*, spread
 
 Results (log2 multiplications; full lines in `t0_output.txt`):
 
-| family | lambda | M0 range | M0\* - M0 | largest spread | tau |
+| family | lambda | M0 range | M0\* - M0 | largest spread | tau (family, superseded) |
 | --- | --- | --- | --- | --- | --- |
 | A | m (2-12) | 11.04-61.00 (= 5m + 1) | 0 | 0.00 | 1.00 |
 | B | m | 10.0-48.6 | up to -1.31 | 1.62 (m = 32) | 3.25 |
@@ -389,10 +391,23 @@ Results (log2 multiplications; full lines in `t0_output.txt`):
 - Search: 3,600 networks, 0 saturated, M0 5.2-23.0 bits; M0\* < M0 on
   32 networks (all q >= 2), by at most 0.60 bit.
 
-**Tau and family C (open for Fran).** The registered rule takes the
-family's largest spread, so C's tau = 14.98 comes from m = 24, 32; at
-m <= 16 C's spread is at most 2.87 (tau 5.74 there). A large tau only
-makes a family POSITIVE harder.
+**Tau per size (decided by Fran 2026-11-06, option 1).** The rule as
+registered took the family's largest spread, so C's tau = 14.98 came
+from m = 24, 32 alone (at m <= 16 C's spread is at most 2.87). A large
+tau only makes a POSITIVE harder, so per-family tau biased small sizes
+toward NEGATIVE. Now tau = max(1, 2 x the largest spread among the
+size's 3 seeds), per (family, size); changed before any slicing cost
+exists. Values (`t0_output.txt`, "tau" lines):
+
+| family | tau by size (bits) |
+| --- | --- |
+| A | 1.00 at every m |
+| B | 1.00 (m = 2-16), 1.05 (24), 3.25 (32) |
+| C | 1.00 (m = 2-8), 5.41 (12), 5.75 (16), 14.98 (24), 11.36 (32) |
+| R3 | 1.00 (n = 16-30), 1.06 (40), 2.81 (60), 4.38 (100), 7.73 (160) |
+
+The rerun with per-size tau printed every M0, M0\* and search line
+byte-identical to the first T0 output.
 
 ## Design review (2026-11-06, consiliarius-d137, before any data)
 

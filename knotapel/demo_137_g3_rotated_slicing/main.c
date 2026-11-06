@@ -43,8 +43,9 @@
  *   spread    conatus 16, semen 2026 .. 2033 (M0 is the first).
  *   M0*       conatus 1000, semen 2026 .. 2029; plus both partition
  *             trees.
- *   tau       per family: max(1 bit, 2 x the largest spread over the
- *             family's instances).
+ *   tau       per (family, size): max(1 bit, 2 x the largest spread
+ *             over that size's 3 seeds) (Fran 2026-11-06, option 1;
+ *             was per family).
  *   B, C      diagonal edges created all TL-BR first (k ascending),
  *             then all TR-BL; tensors TL_1..TL_m, TR_.., BL_.., BR_...
  *   search    c = 1: side edge j uses pair (j mod lambda); the leg cap
@@ -1309,12 +1310,13 @@ run_families (
                 if (cs.spread > size_spread) size_spread = cs.spread;
                 piscina_vacare(pool);
             }
+            printf("  tau %s %d = max(1, 2 x %.2f) = %.2f bits (largest M0 spread "
+                   "of the size's 3 seeds)\n", fname, sizes[ix], size_spread,
+                   2.0 * size_spread > 1.0 ? 2.0 * size_spread : 1.0);
             if (size_spread > fam_spread) fam_spread = size_spread;
         }
-        printf("  family %s: largest M0 spread over 8 semen values %.2f bits -> "
-               "tau = max(1, 2 x %.2f) = %.2f bits\n",
-               fname, fam_spread, fam_spread,
-               2.0 * fam_spread > 1.0 ? 2.0 * fam_spread : 1.0);
+        printf("  family %s: largest M0 spread over 8 semen values %.2f bits "
+               "(descriptive; tau is per size, plan T0)\n", fname, fam_spread);
         printf("  family %s: OPTIMUS winners saturated at 2^64 - 1: %d calls, re-chosen "
                "exactly (largest saving %.2f bits); unsaturated calls cross-checked by "
                "forced candidates: %d, all equal\n",
