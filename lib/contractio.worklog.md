@@ -410,3 +410,20 @@ Fixed:
   and to the gate's `tegit`; lib/sors.c to its `currit`.
 
 Not acted on: N1 (stamp counter wrap needs ~4×10^9 increments).
+
+## 2026-11-06 - OPTIMUS picks by tie-break once every candidate saturates (found by D137 T0)
+
+`_melior` compares `multiplicationes`, which saturate at 2^64 - 1, and
+once the incumbent is saturated a saturating candidate is abandoned
+(limes = SATURATUM - 1). So when all candidates cost >= 2^64 the winner
+is the first one to finish, not the cheapest. On D137 family C (random
+ladders, 96-128 binary tensors) that pick was up to 41.83 bits worse
+than the exact cheapest of the same candidates (C m = 32 seed 0: 124.00
+vs 89.17 bits). Below 2^64 the choice is exact (a saturated candidate
+then really is dearer). Execution never sees it (officina refuses
+saturated orders). Demo-side workaround in
+knotapel/demo_137_g3_rotated_slicing/main.c (`optimus_steps`): force
+each candidate (`candidatus = k` - candidate k depends only on semen
+and k, so it reproduces the full run's order; cross-checked against the
+library on 750 unsaturated calls) and cost it exactly. Library fix filed
+as desideratum 01M6S3C1S4C7FWGQQ5FS0QG7J6.

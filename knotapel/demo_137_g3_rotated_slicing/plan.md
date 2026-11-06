@@ -11,8 +11,8 @@ networks exhaustively for a positive case; no large-λ enumeration where
 the floor already decides. v2 approved in outline by Fran (2026-11-06)
 with the defaults of its "Open for Fran"; second review of v2 done
 (consiliarius-d137: ready once its M items are settled, no H; summarised
-in "Second design review"). This is v3 with every M placed. No
-registered measure has been computed.
+in "Second design review"). This is v3 with every M placed. T0 done (2026-11-06, section "T0"): sizes, M0,
+M0* and tau only. No M1, M1w, M2 or M2w has been computed.
 
 Context: project-specs/crossings-contraction-counting-brainstorm.md §1
 (definition of success, third clause), §8 phase 3 ("Write up the G3
@@ -335,6 +335,64 @@ rerunning any positive search network.
   scope sentence; KC entry if the reviewer agrees it is a claim.
 - **T5. Review and freeze.** Independent reviewer (recensor-d137, not
   building in the live tree); `knotapel/archive.sh` freeze.
+
+## T0 (2026-11-06): generators, sizes, M0, M0\*, tau
+
+Output: `t0_output.txt` (main.c T0; 10 min wall, custos peak 17 MB).
+Only M0, M0\* and the M0 spread were computed; no slicing cost.
+
+Registered at T0 (choices the plan left open, made before any slicing
+cost exists):
+
+- Streams: `sors_seminare(137, FNV-1a 64 of (family, parameters...,
+  seed index))`; structure from `sors_derivare(base, 1)`, values (T1)
+  from `sors_derivare(base, 2)`.
+- M0 = semen 2026, conatus 16; spread over semen 2026..2033; M0\* =
+  conatus 1000 at semen 2026..2029 plus both partition trees (rows and
+  columns; the cheaper counts).
+- B, C edge order: all TL-BR diagonals, then all TR-BL. Search, c = 1:
+  side edge j uses pair j mod lambda. The 16-leg cap cannot bind
+  (lambda + s_tb + s_lr + 2 <= 16); 0 resamples.
+- R3 orientation labels: top = the part holding vertex 0, TL = the top
+  part holding the lowest top vertex, O1 = BL holds the lowest bottom
+  vertex.
+
+**Finding: contractio's OPTIMUS is a tie-break above 2^64.** It
+compares saturated sums, so when every candidate costs at least
+2^64 - 1 it keeps the first, not the cheapest. M0 is defined as the
+cheapest candidate by exact multiplications, so the demo now enforces
+that: the library winner is kept when unsaturated (it is then exact);
+otherwise every candidate is built alone (`candidatus = k`, the same
+order as in the full run) and costed exactly. The forced path agreed
+with the library on all 750 unsaturated conatus-16 family calls. Only
+family C at m = 24, 32 saturates (61 calls); there the exact choice is
+up to 41.83 bits cheaper (C 32 s0: 124.00 -> 89.17). Disclosure: a first
+families run with the saturated choice was seen (only M0, M0\*, spread
+- C's tau came out 36.80 there). Library fix filed (desideratum
+01M6S3C1S4C7FWGQQ5FS0QG7J6; lib/contractio.worklog.md).
+
+Results (log2 multiplications; full lines in `t0_output.txt`):
+
+| family | lambda | M0 range | M0\* - M0 | largest spread | tau |
+| --- | --- | --- | --- | --- | --- |
+| A | m (2-12) | 11.04-61.00 (= 5m + 1) | 0 | 0.00 | 1.00 |
+| B | m | 10.0-48.6 | up to -1.31 | 1.62 (m = 32) | 3.25 |
+| C | m | 10.3-94.6 | up to -7.0 | 7.49 (m = 24) | 14.98 |
+| R3 | 1-3 at n <= 40, 2-5 at 60-100, 6-7 at 160 | 9.3-39.6 | up to -4.71 | 3.86 (n = 160) | 7.73 |
+
+- The partition tree never wins on any family or search network (on A
+  it is within 0.13 bit of M0; on B, C, R3 it is 0.73-92.5 bits above);
+  M0\* is always the conatus-1000 run.
+- R3 lambda is small, as the review's synthetic graphs said: 1-3 at
+  n <= 40 (lambda = 1 on 8 of 15 instances there), 2-5 at n = 60-100,
+  6-7 at n = 160.
+- Search: 3,600 networks, 0 saturated, M0 5.2-23.0 bits; M0\* < M0 on
+  32 networks (all q >= 2), by at most 0.60 bit.
+
+**Tau and family C (open for Fran).** The registered rule takes the
+family's largest spread, so C's tau = 14.98 comes from m = 24, 32; at
+m <= 16 C's spread is at most 2.87 (tau 5.74 there). A large tau only
+makes a family POSITIVE harder.
 
 ## Design review (2026-11-06, consiliarius-d137, before any data)
 
