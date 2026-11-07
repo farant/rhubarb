@@ -1734,14 +1734,16 @@ _probare_anulum_saturatum (
  * initiales, deinde bini per transitum (ordine p = i, i+1) nisi
  * transitus ultimus in positione p - tunc index initialis p
  * (clausura). Tensor transitus: [ingressus i, ingressus i+1, exitus
- * i, exitus i+1], dimensiones 2. Idem ac portus Pythonicus
- * (scratchpad ordo_t5/portus.py, braid_net). */
+ * i, exitus i+1], dimensiones omnes 'dimensio' (_rete_tricae: 2).
+ * Idem ac portus Pythonicus (scratchpad ordo_t5/portus.py,
+ * braid_net). */
 interior ContractioRete*
-_rete_tricae (
+_rete_tricae_dimensione (
          Piscina* piscina,
              i32  n,
     constans s32* verbum,
-             i32  longitudo)
+             i32  longitudo,
+             i32  dimensio)
 {
     ContractioRete* rete = contractio_rete_creare(piscina);
                i32  ultimus[XVI];
@@ -1752,7 +1754,7 @@ _rete_tricae (
 
     per (j = ZEPHYRUM; j < n; j++)
     {
-        CREDO_NECESSE(contractio_index_addere(rete, II, &id));
+        CREDO_NECESSE(contractio_index_addere(rete, dimensio, &id));
         currens[j] = j;
         ultimus[j] = longitudo;
     }
@@ -1780,7 +1782,7 @@ _rete_tricae (
             }
             alioquin
             {
-                CREDO_NECESSE(contractio_index_addere(rete, II,
+                CREDO_NECESSE(contractio_index_addere(rete, dimensio,
                     &exitus[q]));
             }
         }
@@ -1793,6 +1795,16 @@ _rete_tricae (
         currens[i + I]  = exitus[I];
     }
     redde rete;
+}
+
+interior ContractioRete*
+_rete_tricae (
+         Piscina* piscina,
+             i32  n,
+    constans s32* verbum,
+             i32  longitudo)
+{
+    redde _rete_tricae_dimensione(piscina, n, verbum, longitudo, II);
 }
 
 interior ContractioOrdo*
@@ -2315,8 +2327,11 @@ _probare_optimum_optiones (
         CREDO_AEQUALIS_I32(contractio_ordo_candidatus(ordo), II);
     }
 
-    /* incumbens saturatus (recensio T5b L2): stella 3^20 - omnis ordo
-     * saturat; candidati post primum abiciuntur (non aestimati) */
+    /* incumbens saturatus (recensio T5b L2; T5c): stella 3^20 - omnis
+     * ordo saturat. Olim candidati post primum abiciebantur; nunc
+     * summa exacta limes est: candidatus abicitur solum si EXACTE
+     * carior. Hic omnes aestimantur (non abiecti = exacte non cariores;
+     * victore I manente = exacte aequales), victor I per numerum. */
     {
         constans i32 t3      = (i32)3486784401UL;
         constans i32 tres[]  = { t3, t3, t3, t3 };
@@ -2330,10 +2345,426 @@ _probare_optimum_optiones (
         CREDO_VERUM(contractio_ordo_candidati(ordo, I, &simulatus));
         per (k = II; k <= VII; k++)
         {
-            CREDO_FALSUM(contractio_ordo_candidati(ordo, k,
-                &simulatus));
+            CREDO_VERUM(contractio_ordo_candidati(ordo, k, &simulatus));
+            CREDO_AEQUALIS_I64(simulatus.multiplicationes,
+                CONTRACTIO_SATURATUM);
         }
     }
+}
+
+
+/* ==================================================
+ * Electio exacta supra 2^64 (contractio-plan T5c)
+ * ================================================== */
+
+/* retia probanda: 0 .. CCC - 1 fortuita (f a vocante paratum), CCC ..
+ * CCC + IV tricae CASUS_TRICARUM cum dimensione data */
+#define RETIA_PROBANDA       (CCC + V)
+#define CANDIDATI_LATI       (CONTRACTIO_CANDIDATUS_IMPLETIO + XVI)
+/* dimensio omnis 2^20: gradus unionis u indicum 2^(20 u) constat */
+#define EXPONENS_LATUS       XX
+/* uniones 0 .. L: summa < 2^1007, intra 2^1024 bibliothecae */
+#define UNIONES_LATAE        LI
+
+interior ContractioRete*
+_rete_probandum (
+               Piscina* piscina,
+                   i32  t,
+    constans Fortuitum* f,
+                   i32  dimensio_tricae)
+{
+    constans CasusTricae* exemplum;
+
+    si (t < CCC)
+    {
+        redde _rete_fortuitum(piscina, f);
+    }
+    exemplum = &CASUS_TRICARUM[t - CCC];
+    redde _rete_tricae_dimensione(piscina, exemplum->fila,
+        exemplum->verbum, exemplum->longitudo, dimensio_tricae);
+}
+
+/* sumptus exactus ordinis cuius dimensiones omnes 2^20: numeri[u] =
+ * gradus quorum unio u indices habet. Valor = summa numeri[u] *
+ * 2^(20 u); numeri < 2^20 (gradus pauci), ergo numeri SUNT cifrae
+ * valoris in basi 2^20 - comparatio lexicographica a summo exacta,
+ * sine summa bibliothecae. */
+nomen structura {
+    i32 numeri[UNIONES_LATAE];
+} SumptusLatus;
+
+interior i32
+_unionem_numerare (
+    constans ContractioOrdo* ordo,
+                        i32  sinister,
+                        i32  dexter)
+{
+    constans i32* a;
+    constans i32* b;
+             i32  na;
+             i32  nb;
+             i32  communes = ZEPHYRUM;
+             i32  x;
+             i32  y;
+
+    CREDO_NECESSE(contractio_ordo_indices(ordo, sinister, &a, &na));
+    CREDO_NECESSE(contractio_ordo_indices(ordo, dexter, &b, &nb));
+    per (x = ZEPHYRUM; x < na; x++)
+    {
+        per (y = ZEPHYRUM; y < nb; y++)
+        {
+            si (a[x] == b[y])
+            {
+                communes++;
+            }
+        }
+    }
+    redde na + nb - communes;
+}
+
+interior vacuum
+_sumptum_latum_computare (
+    constans ContractioOrdo* ordo,
+             SumptusLatus* latus)
+{
+    i32 g;
+    i32 u;
+
+    per (u = ZEPHYRUM; u < UNIONES_LATAE; u++)
+    {
+        latus->numeri[u] = ZEPHYRUM;
+    }
+    per (g = ZEPHYRUM; g < contractio_ordo_gradus_numerus(ordo); g++)
+    {
+        i32 a;
+        i32 b;
+        i32 e;
+
+        CREDO_NECESSE(contractio_ordo_gradus(ordo, g, &a, &b, &e));
+        u = _unionem_numerare(ordo, a, b);
+        CREDO_NECESSE(u < UNIONES_LATAE);
+        latus->numeri[u]++;
+    }
+}
+
+/* -1, 0, 1 ut x <, =, > y */
+interior s32
+_lata_comparare (
+    constans SumptusLatus* x,
+    constans SumptusLatus* y)
+{
+    i32 u;
+
+    per (u = UNIONES_LATAE; u > ZEPHYRUM; u--)
+    {
+        si (x->numeri[u - I] != y->numeri[u - I])
+        {
+            redde x->numeri[u - I] < y->numeri[u - I] ? -I : I;
+        }
+    }
+    redde ZEPHYRUM;
+}
+
+/* >= 2^64? cifra ulla in 2^80 aut supra, aut numeri[3] >= 16; aliter
+ * valor < 15 * 2^60 + 2^60 = 2^64 */
+interior b32
+_latum_saturat (
+    constans SumptusLatus* x)
+{
+    i32 u;
+
+    per (u = IV; u < UNIONES_LATAE; u++)
+    {
+        si (x->numeri[u] != ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+    }
+    redde x->numeri[III] >= XVI;
+}
+
+interior i64
+_latum_valor (
+    constans SumptusLatus* x)
+{
+    redde ((i64)x->numeri[III] << LX) + ((i64)x->numeri[II] << XL)
+        + ((i64)x->numeri[I] << XX) + (i64)x->numeri[0];
+}
+
+/* regula T5b (ante T5c) ex sumptibus coactis: abicitur candidatus cuius
+ * multiplicationes saturatae limitem superant (limes = incumbentis,
+ * aut 2^64 - 2 si incumbens saturatus); deinde (multiplicationes,
+ * octeti, k). Summae partiales crescunt, ergo abiectio in cursu =
+ * summa finalis > limes. */
+interior i32
+_victorem_veterem (
+    constans ContractioSumptus* coacti)
+{
+    i32 victor = ZEPHYRUM;
+    i32 k;
+
+    per (k = I; k <= CANDIDATI_LATI; k++)
+    {
+        constans ContractioSumptus* s      = &coacti[k - I];
+                               i64  limes  = CONTRACTIO_SATURATUM;
+
+        si (victor != ZEPHYRUM)
+        {
+            limes = coacti[victor - I].multiplicationes;
+            si (limes == CONTRACTIO_SATURATUM)
+            {
+                limes = CONTRACTIO_SATURATUM - I;
+            }
+        }
+        si (s->multiplicationes > limes)
+        {
+            perge;
+        }
+        si (   victor == ZEPHYRUM
+            || s->multiplicationes < coacti[victor - I].multiplicationes
+            || (   s->multiplicationes
+                   == coacti[victor - I].multiplicationes
+                && s->octeti_officinae
+                   < coacti[victor - I].octeti_officinae))
+        {
+            victor = k;
+        }
+    }
+    redde victor;
+}
+
+/* rete t cum dimensionibus 2^20: candidati coacti a probatione
+ * aestimati exacte; OPTIMUS (OMNES) argmin (exactus, octeti, k)
+ * reddere debet; aestimati = coacti; abiecti victore exacte cariores.
+ * saturata: retia quorum omnes candidati >= 2^64; mutata: retia ubi
+ * regula vetus alium eligit ac exactus. */
+interior vacuum
+_optimum_latum_probare (
+             Piscina* piscina,
+                 i32  t,
+    constans Fortuitum* f,
+                 i32* saturata,
+                 i32* mutata)
+{
+         constans i32  vicies   = (i32)0x100000UL;           /* 2^20 */
+         SumptusLatus  lati[CANDIDATI_LATI];
+    ContractioSumptus  coacti[CANDIDATI_LATI];
+       ContractioOrdo* optimus;
+                  b32  omnes_saturati  = VERUM;
+                  i32  victor          = ZEPHYRUM;
+                  i32  k;
+
+    per (k = I; k <= CANDIDATI_LATI; k++)
+    {
+        ContractioOrdo* coactus = _ordinare_optime(_rete_probandum(
+            piscina, t, f, vicies), XVI, CONTRACTIO_SATURATUM, k,
+            piscina);
+
+        CREDO_AEQUALIS_I32(contractio_ordo_candidatus(coactus), k);
+        coacti[k - I] = contractio_sumptus(coactus);
+        _sumptum_latum_computare(coactus, &lati[k - I]);
+        /* aestimatio nostra contra summam saturatam contractionis */
+        si (_latum_saturat(&lati[k - I]))
+        {
+            CREDO_AEQUALIS_I64(coacti[k - I].multiplicationes,
+                CONTRACTIO_SATURATUM);
+        }
+        alioquin
+        {
+            omnes_saturati = FALSUM;
+            CREDO_AEQUALIS_I64(coacti[k - I].multiplicationes,
+                _latum_valor(&lati[k - I]));
+        }
+        si (victor == ZEPHYRUM)
+        {
+            victor = k;
+        }
+        alioquin
+        {
+            s32 r = _lata_comparare(&lati[k - I], &lati[victor - I]);
+
+            si (   r < ZEPHYRUM
+                || (   r == ZEPHYRUM
+                    && coacti[k - I].octeti_officinae
+                       < coacti[victor - I].octeti_officinae))
+            {
+                victor = k;
+            }
+        }
+    }
+    si (omnes_saturati)
+    {
+        (*saturata)++;
+    }
+    si (_victorem_veterem(coacti) != victor)
+    {
+        (*mutata)++;
+    }
+
+    optimus = _ordinare_optime(_rete_probandum(piscina, t, f, vicies),
+        XVI, CONTRACTIO_SATURATUM, CONTRACTIO_CANDIDATUS_OMNES,
+        piscina);
+    CREDO_AEQUALIS_I32(contractio_ordo_candidatus(optimus), victor);
+    per (k = I; k <= CANDIDATI_LATI; k++)
+    {
+        ContractioSumptus simulatus;
+
+        si (contractio_ordo_candidati(optimus, k, &simulatus))
+        {
+            _sumptus_aequales(coacti[k - I], simulatus);
+        }
+        alioquin
+        {
+            CREDO_VERUM(_lata_comparare(&lati[k - I], &lati[victor - I])
+                > ZEPHYRUM);
+        }
+    }
+}
+
+/* retia fortuita CCC (semen MMXXVI, ut "fortuita independenter") et
+ * tricae V, dimensiones omnes 2^20. Numeri saturatorum et mutatorum
+ * fixi: mutata > 0 probationem non vacuam facit. Ante T5c FRACTA in
+ * CXXXV retibus mutatis (victor = candidatus I, regula vetus) et in
+ * MMLXVI candidatis abiectis victore vilioribus. */
+interior vacuum
+_probare_optimum_latum (
+    CredoContextus* c)
+{
+    Piscina* piscina   = c->piscina;
+       Sors  s;
+        i32  saturata  = ZEPHYRUM;
+        i32  mutata    = ZEPHYRUM;
+        i32  t;
+
+    sors_seminare(&s, (i64)MMXXVI, ZEPHYRUM);
+    per (t = ZEPHYRUM; t < RETIA_PROBANDA; t++)
+    {
+        PiscinaNotatio nota = piscina_notare(piscina);
+             Fortuitum f;
+                   i32 j;
+
+        si (t < CCC)
+        {
+            _fortuitum(&s, &f);
+            per (j = ZEPHYRUM; j < f.numerus_indicum; j++)
+            {
+                f.dimensiones[j] = (i32)0x100000UL;
+            }
+        }
+        _optimum_latum_probare(piscina, t, &f, &saturata, &mutata);
+        piscina_reficere(piscina, nota);
+    }
+    /* proprietates candidatorum coactorum, non electionis: T5c eas non
+     * mutat */
+    CREDO_AEQUALIS_I32(saturata, CCXII);
+    CREDO_AEQUALIS_I32(mutata, CXXXV);
+}
+
+/* FNV-1a, octeti viii valoris */
+interior i64
+_digestum_addere (
+    i64 h,
+    i64 v)
+{
+    i32 b;
+
+    per (b = ZEPHYRUM; b < VIII; b++)
+    {
+        h ^= (v >> (VIII * b)) & (i64)0xFFUL;
+        h *= (i64)0x100000001B3UL;
+    }
+    redde h;
+}
+
+interior i64
+_digestum_ordinis (
+                     i64  h,
+    constans ContractioOrdo* ordo)
+{
+    ContractioSumptus s = contractio_sumptus(ordo);
+                  i32 g;
+
+    h = _digestum_addere(h, (i64)contractio_ordo_candidatus(ordo));
+    h = _digestum_addere(h, s.multiplicationes);
+    h = _digestum_addere(h, s.octeti_officinae);
+    h = _digestum_addere(h, s.apex);
+    h = _digestum_addere(h, (i64)s.latitudo);
+    per (g = ZEPHYRUM; g < contractio_ordo_gradus_numerus(ordo); g++)
+    {
+        i32 a;
+        i32 b;
+        i32 e;
+
+        CREDO_NECESSE(contractio_ordo_gradus(ordo, g, &a, &b, &e));
+        h = _digestum_addere(h, (i64)a);
+        h = _digestum_addere(h, (i64)b);
+        h = _digestum_addere(h, (i64)e);
+    }
+    redde h;
+}
+
+/* victores retium t = 0 .. CCC + IV dimensionibus suis (OPTIMUS,
+ * conatus XVI, limen 0), notati 2026-11-06 ante T5c */
+interior constans i32 VICTORES_INFRA[RETIA_PROBANDA] = {
+    1, 1, 1, 2, 5, 3, 1, 1, 1, 1, 2, 2, 1, 2, 1, 1, 1, 1, 1, 2, 5, 1, 1,
+        1,
+    1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 4, 2, 1, 1, 1, 9, 1, 1, 2,
+        1,
+    2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 9, 6, 1, 1, 2, 1, 3, 1, 1,
+        1,
+    1, 1, 1, 2, 2, 2, 1, 1, 2, 2, 1, 1, 1, 2, 1, 1, 1, 7, 2, 2, 1, 1, 2,
+        1,
+    1, 2, 1, 5, 1, 1, 1, 2, 7, 1, 4, 1, 1, 1, 1, 1, 2, 3, 3, 1, 1, 1, 1,
+        2,
+    1, 2, 1, 2, 1, 1, 2, 1, 2, 2, 2, 1, 1, 3, 1, 1, 1, 1, 1, 2, 6, 2, 2,
+        1,
+    1, 2, 1, 1, 2, 1, 6, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 4, 2, 1,
+        2,
+    1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 11, 2, 1,
+        2, 1,
+    1, 1, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 2, 2, 2, 1, 1, 2, 1, 1,
+        1,
+    3, 1, 1, 1, 4, 1, 2, 1, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1,
+        1,
+    3, 1, 2, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 7, 1, 8, 1, 1,
+        4,
+    2, 1, 1, 1, 1, 2, 2, 1, 1, 1, 4, 1, 1, 2, 1, 2, 1, 2, 1, 3, 1, 5, 2,
+        2,
+    1, 1, 1, 1, 1, 1, 3, 2, 1, 1, 2, 2, 2, 2, 19, 2, 3
+};
+
+/* infra 2^64 nihil mutatur: retia eadem dimensionibus suis (CCC
+ * fortuita, tricae V), OPTIMUS conatus XVI limen 0 - victores et
+ * digestum (victor, sumptus, gradus) ante T5c notata */
+interior vacuum
+_probare_optimum_infra (
+    CredoContextus* c)
+{
+    Piscina* piscina   = c->piscina;
+       Sors  s;
+        i64  digestum  = (i64)0xCBF29CE484222325UL;
+        i32  t;
+
+    sors_seminare(&s, (i64)MMXXVI, ZEPHYRUM);
+    per (t = ZEPHYRUM; t < RETIA_PROBANDA; t++)
+    {
+        PiscinaNotatio  nota = piscina_notare(piscina);
+             Fortuitum  f;
+        ContractioOrdo* ordo;
+
+        si (t < CCC)
+        {
+            _fortuitum(&s, &f);
+        }
+        ordo = _ordinare_optime(_rete_probandum(piscina, t, &f, II),
+            XVI,
+            CONTRACTIO_SATURATUM, CONTRACTIO_CANDIDATUS_OMNES, piscina);
+        CREDO_AEQUALIS_I32(contractio_ordo_candidatus(ordo),
+            VICTORES_INFRA[t]);
+        digestum = _digestum_ordinis(digestum, ordo);
+        piscina_reficere(piscina, nota);
+    }
+    CREDO_AEQUALIS_I64(digestum, (i64)0x27D8F165F3E33D99UL);
 }
 
 
@@ -2392,6 +2823,10 @@ interior constans CredoSectio SECTIONES[] = {
       _purgare_anulum_numerantem, NIHIL, NIHIL },
     { "optimus optiones", _probare_optimum_optiones, NIHIL, NIHIL,
         NIHIL,
+      NIHIL },
+    { "optimus latus", _probare_optimum_latum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "optimus infra 2^64", _probare_optimum_infra, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
