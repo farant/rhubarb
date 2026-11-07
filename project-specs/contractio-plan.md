@@ -747,6 +747,16 @@ product omits one dimension on the slow path.
 - C5. Independent review of the diff (recensor, not building in the
   live tree), as T5b had.
 
+*(2026-11-07: C1-C4 done; C1-C2 in 0d76eb27b. Digits of 32 bits, not
+words of 64: a digit times a dimension fits the 64-bit type, so no
+128-bit product. 135 of 212 fully saturated test networks were picked
+wrong before; 3/3 plants red. D137 T0: old library byte-identical to
+t0_output.txt, new one differs only in C's "largest saving 41.83 ->
+0.00 bits". Time: laqueus_rete unchanged; D137 503 -> 521 s and
+fully saturated tori +20% ordering, from candidates now run to their
+exact cost; their winners are far cheaper (100x100 torus apex 2^368 ->
+2^256). See lib/contractio.worklog.md 2026-11-07.)*
+
 **Decided (Fran, 2026-11-06: both as recommended).**
 
 - Q1. Expose the exact count (e.g. a log2 accessor on the ordo)?

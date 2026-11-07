@@ -427,3 +427,73 @@ each candidate (`candidatus = k` - candidate k depends only on semen
 and k, so it reproduces the full run's order; cross-checked against the
 library on 750 unsaturated calls) and cost it exactly. Library fix filed
 as desideratum 01M6S3C1S4C7FWGQQ5FS0QG7J6.
+
+## 2026-11-07 - T5c: exact choice above 2^64 (C1-C4)
+
+Fix for the 2026-11-06 entry (desideratum 01M6S3C1S4C7FWGQQ5FS0QG7J6),
+landed in 0d76eb27b. Internal only; the API and every public cost field
+stay saturated i64.
+
+**Wide count.** `MultiplicationesLatae` = XXXII digits of 32 bits (2^1024)
+plus a `saturata` flag. The plan said XVI words of 64 bits; 32-bit digits
+were chosen because a digit times a dimension (< 2^32) plus carry fits in
+the 64-bit type, so multiply and add need no 128-bit product and stay
+plain C89. Same range. Per step: if the saturated i64 product is below
+SATURATUM it is exact and goes into the wide sum (`_latas_ponere` +
+`_latas_addere`): the only cost below 2^64. Otherwise `_productum_latum`
+recomputes it from the result tensor's indices and the indices a shares
+with b (in a, not in c), multiplying digit-wise. Above 2^1024 the sum is
+flagged saturated and compares equal (then octets, then k, as T5b).
+
+**Rules.** `_melior`: the wide comparison runs only when both i64 totals
+are saturated (below that the i64 compare is exact and unchanged).
+Pruning (`_gradum_facere`): the i64 test unless both the partial and the
+limit are SATURATUM; then wide partial <= incumbent's wide total. This
+replaces T5b's L2 rule (limit SATURATUM - 1 for a saturated incumbent),
+which is what made OPTIMUS return the first saturating candidate.
+
+**Tests** (C1, red before the fix on exactly the networks it predicts):
+the five braids and 300 random networks at dimension 2^20 - every step
+costs 2^(20 x |union|), so the test costs each forced order itself by an
+exact exponent histogram, independent of the library's sum. 212 networks
+have every candidate saturated; on 135 the old rule's pick was not the
+cheapest. OPTIMUS must return the argmin under (exact, octets, k) and
+every abandoned candidate must cost more. Below 2^64: a table of the 305
+pre-fix winners and a digest of their sumptus, both unchanged. The T5b
+L2 star test (every candidate after the first abandoned) now asserts
+the opposite (candidates evaluated, cost SATURATUM); the old test file
+against the new library fails exactly those 6 checks.
+
+**Plants (C3), all red in "optimus latus", restored byte-identical:**
+`_melior` without the wide key: 119 wrong winners. Old pruning rule: 135
+wrong winners + 2066 abandoned-cheaper + the 6 star checks (= C1's
+pre-fix counts). Slow-path product missing one dimension: 4 wrong
+winners + 8 abandoned-cheaper (it only matters on a saturating step
+that changes the ranking). Nothing red below 2^64.
+
+**Regression (C4).** probatio_contractio (29/29), probatio_laqueus,
+probatio_laqueus_rete, probatio_tabula_nodorum green;
+tools/uncinus_mensura rebuilt. D137 T0 rerun: the old library
+reproduces t0_output.txt byte for byte; the new one differs in one line
+only, family C "largest saving 41.83 bits" -> "0.00 bits", as the plan
+predicted.
+
+**Time** (same machine, alternated):
+
+| | before | after |
+|---|---|---|
+| probatio_laqueus_rete (median of 3) | 17.06 s | 16.87 s |
+| probatio_contractio, old test file | 0.14 s | 0.13 s |
+| probatio_contractio, new test file | - | 0.32 s |
+| D137 T0 total | 503 s | 521 s |
+| D137 family C (all saturated) | 190 s | 207 s |
+| torus 60x60 dim 2, OPTIMUS ordering | 1.77 s | 2.14 s |
+| torus 100x100 dim 2 | 9.81 s | 11.53 s |
+
+The cost is where expected: on fully saturating networks candidates now
+run until their exact partial passes the incumbent instead of stopping
+at saturation. Pruning still bites (tori: 2-3 of 19 candidates run to
+completion, before 1). The winners are much better: largest
+intermediate 2^208 -> 2^128 (60x60), 2^368 -> 2^256 (100x100). Below
+2^64 nothing changes. Torus script: scratchpad c4/mensura_tori.c
+(session 2026-11-07).
