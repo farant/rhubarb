@@ -757,6 +757,13 @@ fully saturated tori +20% ordering, from candidates now run to their
 exact cost; their winners are far cheaper (100x100 torus apex 2^368 ->
 2^256). See lib/contractio.worklog.md 2026-11-07.)*
 
+*(2026-11-07, C5 independent review of 52569da54: approve, no H; 46,000
+fuzzed networks against a big-integer oracle, 0 mismatches; sanitizers
+clean. C6 fixed M1 (no carry between digits ever tested), M2 (nothing
+reached 2^1024), L1 (comment), L4 (slab limit with saturated sums) with
+section "optimus magnus" (magnus-costed, mixed and fat networks); its
+plants F1-F3 red. L2 (no pruning above 2^1024) left as documented.)*
+
 **Decided (Fran, 2026-11-06: both as recommended).**
 
 - Q1. Expose the exact count (e.g. a log2 accessor on the ordo)?

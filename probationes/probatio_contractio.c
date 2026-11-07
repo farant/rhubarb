@@ -2660,6 +2660,506 @@ _probare_optimum_latum (
     CREDO_AEQUALIS_I32(mutata, CXXXV);
 }
 
+
+/* ==================================================
+ * Electio exacta, dimensiones quaelibet (recensio T5c M1, M2, L4)
+ * ================================================== */
+
+/* "optimus latus" dimensiones 2^20 solas habet: summae potentiae duorum,
+ * portatio inter cifras vix fit, et summae infra 2^1007 manent. Hic
+ * dimensiones non potentiae (3^20, 2^32 - 1, 2^32 - 5, fortuitae) et
+ * retia crassa supra 2^1024; probatio sumptum per magnus aestimat. */
+#define MAGNI_TENSORES  XIV
+#define MAGNI_INDICES   CC
+#define RETIA_MAGNA     C      /* per modum */
+
+nomen structura {
+    i32 numerus_indicum;
+    i32 numerus_tensorum;
+    i32 dimensiones[MAGNI_INDICES];
+    i32 tensor_a[MAGNI_INDICES];
+    i32 tensor_b[MAGNI_INDICES];
+    i32 plani[II * MAGNI_INDICES];
+    i32 longitudines[MAGNI_TENSORES];
+} FortuitumMagnum;
+
+/* potentia 2^20..2^31, 2^32 - 1, 2^31, 2^32 - 5 (primus), 3^20, aut
+ * fortuita in [2^20, 2^32) */
+interior i32
+_dimensio_magna (
+    Sors* s)
+{
+    i32 r = sors_intra(s, VI);
+
+    si (r == ZEPHYRUM)
+    {
+        redde (i32)I << (XX + sors_intra(s, XII));
+    }
+    si (r == I)
+    {
+        redde (i32)0xFFFFFFFFUL;
+    }
+    si (r == II)
+    {
+        redde (i32)0x80000000UL;
+    }
+    si (r == III)
+    {
+        redde (i32)0xFFFFFFFBUL;
+    }
+    si (r == IV)
+    {
+        redde (i32)0xCFD41B91UL;                     /* 3^20 */
+    }
+    redde (i32)0x100000UL + sors_proximum(s) % (i32)0xFFF00000UL;
+}
+
+/* 1 (3/10), 2 (2/10), 3, 4..7, magna (3/10) */
+interior i32
+_dimensio_mixta (
+    Sors* s)
+{
+    i32 r = sors_intra(s, X);
+
+    si (r < III)
+    {
+        redde I;
+    }
+    si (r < V)
+    {
+        redde II;
+    }
+    si (r == V)
+    {
+        redde III;
+    }
+    si (r == VI)
+    {
+        redde IV + sors_intra(s, IV);
+    }
+    redde _dimensio_magna(s);
+}
+
+interior vacuum
+_indicem_magnum_addere (
+    FortuitumMagnum* f,
+                i32  a,
+                i32  b,
+                i32  dimensio)
+{
+    f->tensor_a[f->numerus_indicum]     = a;
+    f->tensor_b[f->numerus_indicum]     = b;
+    f->dimensiones[f->numerus_indicum]  = dimensio;
+    f->numerus_indicum++;
+}
+
+/* modus 0 (mixtus): 2..14 tensores, 0..28 indices dimensionis mixtae
+ * inter duos tensores distinctos. Modus 1 (crassus): 3..8 tensores,
+ * n .. 2n - 1 paria, quodque 1..14 indicibus parallelis (magna ter de
+ * quattuor) - ordines alii supra 2^1024, alii infra. */
+interior vacuum
+_fortuitum_magnum (
+               Sors* s,
+                i32  modus,
+    FortuitumMagnum* f)
+{
+    i32 initia[MAGNI_TENSORES];
+    i32 j;
+    i32 k;
+
+    f->numerus_indicum = ZEPHYRUM;
+    si (modus == ZEPHYRUM)
+    {
+        i32 m;
+
+        f->numerus_tensorum  = II + sors_intra(s, XIII);
+        m                    = sors_intra(s, XXIX);
+        per (j = ZEPHYRUM; j < m; j++)
+        {
+            i32 a = sors_intra(s, f->numerus_tensorum);
+            i32 b = sors_intra(s, f->numerus_tensorum - I);
+
+            si (b >= a)
+            {
+                b++;
+            }
+            _indicem_magnum_addere(f, a, b, _dimensio_mixta(s));
+        }
+    }
+    alioquin
+    {
+        i32 paria;
+        i32 p;
+
+        f->numerus_tensorum  = III + sors_intra(s, VI);
+        paria                = f->numerus_tensorum
+                               + sors_intra(s, f->numerus_tensorum);
+        per (p = ZEPHYRUM; p < paria; p++)
+        {
+            i32 a          = sors_intra(s, f->numerus_tensorum);
+            i32 b          = sors_intra(s, f->numerus_tensorum - I);
+            i32 multiplex  = I + sors_intra(s, XIV);
+            i32 q;
+
+            si (b >= a)
+            {
+                b++;
+            }
+            per (q = ZEPHYRUM;
+                 q < multiplex && f->numerus_indicum < MAGNI_INDICES;
+                 q++)
+            {
+                _indicem_magnum_addere(f, a, b,
+                    sors_intra(s, IV) == ZEPHYRUM ? _dimensio_mixta(s)
+                    : _dimensio_magna(s));
+            }
+        }
+    }
+    per (k = ZEPHYRUM; k < f->numerus_tensorum; k++)
+    {
+        f->longitudines[k] = ZEPHYRUM;
+    }
+    per (j = ZEPHYRUM; j < f->numerus_indicum; j++)
+    {
+        f->longitudines[f->tensor_a[j]]++;
+        f->longitudines[f->tensor_b[j]]++;
+    }
+    initia[ZEPHYRUM] = ZEPHYRUM;
+    per (k = I; k < f->numerus_tensorum; k++)
+    {
+        initia[k] = initia[k - I] + f->longitudines[k - I];
+    }
+    per (j = ZEPHYRUM; j < f->numerus_indicum; j++)
+    {
+        f->plani[initia[f->tensor_a[j]]++] = j;
+        f->plani[initia[f->tensor_b[j]]++] = j;
+    }
+}
+
+interior ContractioRete*
+_rete_magnum (
+                     Piscina* piscina,
+    constans FortuitumMagnum* f)
+{
+    redde _rete(piscina, f->dimensiones, f->numerus_indicum, f->plani,
+        f->longitudines, f->numerus_tensorum);
+}
+
+/* x, aut tectum si x maius: supra 2^1024 regula valores aequat, ergo
+ * nihil perditur, et numeri parvi manent (sine tecto membra producti
+ * retium crassorum memoriam sectionis supra CCLVI MiB tollebant) */
+interior Magnus
+_magnum_tegere (
+    Magnus x,
+    Magnus tectum)
+{
+    redde magnus_compara(x, tectum) > ZEPHYRUM ? tectum : x;
+}
+
+/* sumptus exactus (tectus ad 2^1024): summa per gradus producti
+ * dimensionum unionis indicum operandorum - magnus, sine summa
+ * bibliothecae */
+interior Magnus
+_sumptum_magnum_computare (
+       constans ContractioOrdo* ordo,
+    constans FortuitumMagnum* f,
+                      Magnus  tectum,
+                     Piscina* piscina)
+{
+    Magnus summa = magnus_ex_s64((s64)ZEPHYRUM);
+       i32 g;
+
+    per (g = ZEPHYRUM; g < contractio_ordo_gradus_numerus(ordo); g++)
+    {
+        constans i32* ia;
+        constans i32* ib;
+                 i32  na;
+                 i32  nb;
+                 i32  a;
+                 i32  b;
+                 i32  e;
+                 i32  x;
+                 i32  y;
+              Magnus  productum = magnus_ex_s64((s64)I);
+
+        CREDO_NECESSE(contractio_ordo_gradus(ordo, g, &a, &b, &e));
+        CREDO_NECESSE(contractio_ordo_indices(ordo, a, &ia, &na));
+        CREDO_NECESSE(contractio_ordo_indices(ordo, b, &ib, &nb));
+        per (x = ZEPHYRUM; x < na; x++)
+        {
+            productum = _magnum_tegere(magnus_multiplica(productum,
+                magnus_ex_s64((s64)f->dimensiones[ia[x]]), piscina),
+                tectum);
+        }
+        per (y = ZEPHYRUM; y < nb; y++)
+        {
+            b32 communis = FALSUM;
+
+            per (x = ZEPHYRUM; x < na; x++)
+            {
+                si (ia[x] == ib[y])
+                {
+                    communis = VERUM;
+                }
+            }
+            si (!communis)
+            {
+                productum = _magnum_tegere(magnus_multiplica(productum,
+                    magnus_ex_s64((s64)f->dimensiones[ib[y]]), piscina),
+                    tectum);
+            }
+        }
+        summa = _magnum_tegere(magnus_adde(summa, productum, piscina),
+            tectum);
+    }
+    redde summa;
+}
+
+/* -1, 0, 1 ut x <, =, > y, valoribus >= tectum (2^1024) aequalibus -
+ * regula documentata (contractio.h, OPTIMUS) */
+interior s32
+_magnos_comparare (
+    Magnus x,
+    Magnus y,
+    Magnus tectum)
+{
+    b32 x_supra = magnus_compara(x, tectum) >= ZEPHYRUM;
+    b32 y_supra = magnus_compara(y, tectum) >= ZEPHYRUM;
+
+    si (x_supra && y_supra)
+    {
+        redde ZEPHYRUM;
+    }
+    si (x_supra != y_supra)
+    {
+        redde x_supra ? I : -I;
+    }
+    redde magnus_compara(x, y);
+}
+
+/* multiplicationes publicae = min(exactus, 2^64 - 1) */
+interior vacuum
+_publicum_magnum_probare (
+       i64  multiplicationes,
+    Magnus  exactus,
+    Magnus  saturatum,
+   Piscina* piscina)
+{
+    Magnus publicum;
+
+    si (magnus_compara(exactus, saturatum) >= ZEPHYRUM)
+    {
+        CREDO_AEQUALIS_I64(multiplicationes, CONTRACTIO_SATURATUM);
+        redde;
+    }
+    publicum = magnus_adde(magnus_multiplica(
+        magnus_ex_s64((s64)(multiplicationes >> XXXII)),
+        magnus_ex_s64((s64)0x100000000UL), piscina),
+        magnus_ex_s64((s64)(multiplicationes & (i64)0xFFFFFFFFUL)),
+        piscina);
+    CREDO_VERUM(magnus_aequalis(publicum, exactus));
+}
+
+/* _melior documentatus: aptus prius; inter aptos summa tecta; deinde
+ * octeti; deinde k */
+interior b32
+_melior_magnus (
+                           i32  k,
+                           i32  j,
+               constans Magnus* exacti,
+    constans ContractioSumptus* coacti,
+                           i64  octeti_maximi,
+                        Magnus  tectum)
+{
+    b32 aptus_k = coacti[k - I].octeti_officinae <= octeti_maximi;
+    b32 aptus_j = coacti[j - I].octeti_officinae <= octeti_maximi;
+
+    si (aptus_k != aptus_j)
+    {
+        redde aptus_k;
+    }
+    si (aptus_k)
+    {
+        s32 r = _magnos_comparare(exacti[k - I], exacti[j - I], tectum);
+
+        si (r != ZEPHYRUM)
+        {
+            redde r < ZEPHYRUM;
+        }
+    }
+    si (coacti[k - I].octeti_officinae != coacti[j
+        - I].octeti_officinae)
+    {
+        redde coacti[k - I].octeti_officinae
+            < coacti[j - I].octeti_officinae;
+    }
+    redde k < j;
+}
+
+/* OPTIMUS (OMNES) contra regulam ex sumptibus coactis simulatam:
+ * incumbente apto candidatus abicitur sse summa eius tecta incumbentis
+ * superat (summae partiales crescunt: abiectio in cursu = summa finalis
+ * maior). Victor et ipsa copia aestimatorum congruere debent. */
+interior i32
+_electionem_magnam_probare (
+                     Piscina* piscina,
+    constans FortuitumMagnum* f,
+              constans Magnus* exacti,
+    constans ContractioSumptus* coacti,
+                         i64  octeti_maximi,
+                      Magnus  tectum)
+{
+    ContractioOrdo* optimus;
+               b32  aestimandi[CANDIDATI_LATI];
+               i32  incumbens = ZEPHYRUM;
+               i32  k;
+
+    per (k = I; k <= CANDIDATI_LATI; k++)
+    {
+        si (   incumbens                              != ZEPHYRUM
+            && coacti[incumbens - I].octeti_officinae <= octeti_maximi
+            && _magnos_comparare(exacti[k - I], exacti[incumbens - I],
+                   tectum) > ZEPHYRUM)
+        {
+            aestimandi[k - I] = FALSUM;
+            perge;
+        }
+        aestimandi[k - I] = VERUM;
+        si (   incumbens == ZEPHYRUM
+            || _melior_magnus(k, incumbens, exacti, coacti,
+                   octeti_maximi, tectum))
+        {
+            incumbens = k;
+        }
+    }
+    optimus = _ordinare_optime(_rete_magnum(piscina, f), XVI,
+        octeti_maximi, CONTRACTIO_CANDIDATUS_OMNES, piscina);
+    CREDO_AEQUALIS_I32(contractio_ordo_candidatus(optimus), incumbens);
+    per (k = I; k <= CANDIDATI_LATI; k++)
+    {
+        ContractioSumptus simulatus;
+                      b32 aestimatus =
+                          contractio_ordo_candidati(optimus,
+                              k, &simulatus);
+
+        CREDO_AEQUALIS_I32((i32)aestimatus, (i32)aestimandi[k - I]);
+        si (aestimatus)
+        {
+            _sumptus_aequales(coacti[k - I], simulatus);
+        }
+    }
+    redde incumbens;
+}
+
+nomen structura {
+    i32 saturata;       /* omnes candidati >= 2^64 - 1 */
+    i32 transeuntia;    /* candidati alii >= 2^1024, alii infra */
+    i32 supra;          /* omnes >= 2^1024 */
+    i32 mutata;         /* victor alius sub octeti_maximi */
+} NumeriMagni;
+
+interior vacuum
+_optimum_magnum_probare (
+                     Piscina* piscina,
+    constans FortuitumMagnum* f,
+                      Magnus  tectum,
+                      Magnus  saturatum,
+                 NumeriMagni* numeri)
+{
+               Magnus exacti[CANDIDATI_LATI];
+    ContractioSumptus coacti[CANDIDATI_LATI];
+                  i32 supra     = ZEPHYRUM;
+                  i32 saturati  = ZEPHYRUM;
+                  i32 victor;
+                  i32 k;
+
+    per (k = I; k <= CANDIDATI_LATI; k++)
+    {
+        ContractioOrdo* coactus = _ordinare_optime(_rete_magnum(piscina,
+            f), XVI, CONTRACTIO_SATURATUM, k, piscina);
+
+        CREDO_AEQUALIS_I32(contractio_ordo_candidatus(coactus), k);
+        coacti[k - I] = contractio_sumptus(coactus);
+        exacti[k - I] = _sumptum_magnum_computare(coactus, f, tectum,
+            piscina);
+        _publicum_magnum_probare(coacti[k - I].multiplicationes,
+            exacti[k - I], saturatum, piscina);
+        si (magnus_compara(exacti[k - I], tectum) >= ZEPHYRUM)
+        {
+            supra++;
+        }
+        si (magnus_compara(exacti[k - I], saturatum) >= ZEPHYRUM)
+        {
+            saturati++;
+        }
+    }
+    si (saturati == CANDIDATI_LATI)
+    {
+        numeri->saturata++;
+    }
+    si (supra == CANDIDATI_LATI)
+    {
+        numeri->supra++;
+    }
+    alioquin si (supra > ZEPHYRUM)
+    {
+        numeri->transeuntia++;
+    }
+    victor = _electionem_magnam_probare(piscina, f, exacti, coacti,
+        CONTRACTIO_SATURATUM, tectum);
+    /* L4: tabula victoris uno octeto supra limitem - apti et non apti
+     * miscentur */
+    si (   coacti[victor - I].octeti_officinae > ZEPHYRUM
+        && _electionem_magnam_probare(piscina, f, exacti, coacti,
+               coacti[victor - I].octeti_officinae - I, tectum)
+           != victor)
+    {
+        numeri->mutata++;
+    }
+}
+
+/* C retia mixta et C crassa (semen MMXXVI, series I). Numeri fixi
+ * (proprietates candidatorum coactorum, non electionis): transeuntia
+ * et supra > 0 regulam 2^1024 probant, mutata > 0 limitem octetorum.
+ * Plantae recensionis T5c rubrae: F1 summa sine saturatione, F2
+ * saturata = non saturata, F3 portatio additionis omissa (quas
+ * "optimus latus" non videbat). */
+interior vacuum
+_probare_optimum_magnum (
+    CredoContextus* c)
+{
+          Piscina* piscina = c->piscina;
+           Magnus  tectum = magnus_potentia(magnus_ex_s64((s64)II),
+               MXXIV,
+               piscina);
+           Magnus saturatum = magnus_subtrahe(magnus_potentia(
+               magnus_ex_s64((s64)II), LXIV, piscina),
+               magnus_ex_s64((s64)I), piscina);
+             Sors s;
+      NumeriMagni numeri;
+              i32 t;
+
+    numeri.saturata     = ZEPHYRUM;
+    numeri.transeuntia  = ZEPHYRUM;
+    numeri.supra        = ZEPHYRUM;
+    numeri.mutata       = ZEPHYRUM;
+    sors_seminare(&s, (i64)MMXXVI, (i64)I);
+    per (t = ZEPHYRUM; t < II * RETIA_MAGNA; t++)
+    {
+        PiscinaNotatio nota = piscina_notare(piscina);
+       FortuitumMagnum f;
+
+        _fortuitum_magnum(&s, t < RETIA_MAGNA ? ZEPHYRUM : I, &f);
+        _optimum_magnum_probare(piscina, &f, tectum, saturatum,
+            &numeri);
+        piscina_reficere(piscina, nota);
+    }
+    CREDO_AEQUALIS_I32(numeri.saturata, CLI);
+    CREDO_AEQUALIS_I32(numeri.transeuntia, XI);
+    CREDO_AEQUALIS_I32(numeri.supra, XLII);
+    CREDO_AEQUALIS_I32(numeri.mutata, LXXIV);
+}
+
 /* FNV-1a, octeti viii valoris */
 interior i64
 _digestum_addere (
@@ -2827,6 +3327,8 @@ interior constans CredoSectio SECTIONES[] = {
     { "optimus latus", _probare_optimum_latum, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "optimus infra 2^64", _probare_optimum_infra, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "optimus magnus", _probare_optimum_magnum, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -1698,8 +1698,9 @@ contractio_ordinare (
             && candidati[optimus_k - I].octeti_officinae
                <= optiones->octeti_maximi)
         {
-            /* incumbens saturatus: summa exacta eius limes (T5c;
-             * olim 2^64 - 2, candidatus saturans abiciebatur) */
+            /* incumbens aptus: multiplicationes eius limes; summa
+             * exacta solum si saturatae (T5c; olim limes 2^64 - 2,
+             * candidatus saturans abiciebatur) */
             limes        = candidati[optimus_k - I].multiplicationes;
             limes_latae  = &optimi_latae;
         }

@@ -497,3 +497,46 @@ completion, before 1). The winners are much better: largest
 intermediate 2^208 -> 2^128 (60x60), 2^368 -> 2^256 (100x100). Below
 2^64 nothing changes. Torus script: scratchpad c4/mensura_tori.c
 (session 2026-11-07).
+
+## 2026-11-07 - T5c review (C5, independent, after 52569da54) and C6
+
+Reviewer (scratch exports of 52569da54 and 4b10fda38; scripts in the
+session scratchpad recensio_t5c/): approve, no H. 46,000 fuzzed
+networks (dimensions 1 .. 2^32 - 1, conatus 0-16, octeti_maximi on
+13,889, 6,278 with candidates at or above 2^1024) against a Python
+big-integer oracle: 0 mismatches; the oracle flags 97/200 networks on
+the pre-fix library. Below 2^64 old and new byte-identical on 6,408
+networks. ASan + UBSan + venenum clean on both suites.
+
+Gaps, fixed in C6 by a new section "optimus magnus":
+- **M1** "optimus latus" uses only dimensions 2^20, so the wide sums are
+  sums of a few powers of two: a dropped carry between 32-bit digits
+  (plant F3) left it green (only the T5b star check caught it, by luck).
+- **M2** no test reached 2^1024: sums wrapping instead of saturating
+  (F1) and saturated comparing equal to unsaturated (F2) left the whole
+  suite green.
+- **L4** octeti_maximi was never set together with saturated sums.
+
+"optimus magnus": 100 mixed networks (dimensions 1-7, 3^20, 2^31,
+2^32 - 5, 2^32 - 1, powers 2^20..2^31, random in [2^20, 2^32)) and 100
+fat ones (3-8 tensors, 1-14 parallel edges per pair, up to 200
+indices). Each forced candidate is costed by the test in magnus
+(products and sums capped at 2^1024, where the rule makes values
+equal; uncapped, the fat networks' products took the section to 308 MiB
+and credo's 256 MiB limit refused it). The test simulates the
+documented rule (incumbent fits -> abandon iff capped sum exceeds it;
+_melior = fits, capped sum among fitting, octets, k) and checks the
+OMNES winner, the exact set of evaluated candidates, simulated = forced
+costs, and public multiplications = min(exact, 2^64 - 1). Then again
+with octeti_maximi one byte below the winner's slab. Pinned: 151 all
+saturated, 11 straddling 2^1024, 42 entirely above, 74 winners changed
+by the slab limit. Plants via silva.planta, all red in the new section,
+restored byte-identical: F1 591, F2 103, F3 91 (+7 star). The reviewer's
+F4 (ties abandoned) and F5 (multiply drops carry) are red there too
+(scratch build: 1,471 and 893). Suite 0.32 -> 1.74 s.
+
+L1 fixed: the comment over the incumbent-limit block said "saturated"
+but the block runs for every fitting incumbent. Not acted on: L2 (above
+2^1024 nothing prunes and saturated grids order 4-5x slower - the
+documented rule, no realistic caller; a cap is easy if one appears), L3
+(~1% hot-path savings possible).
