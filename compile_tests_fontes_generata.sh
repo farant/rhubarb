@@ -79,6 +79,7 @@ declare -a SOURCE_FILES=(
     "lib/coloratio.c"
     "lib/comitatus.c"
     "lib/communio.c"
+    "lib/communio_applicatio.c"
     "lib/communio_cliens.c"
     "lib/communio_forma.c"
     "lib/communio_servus.c"
