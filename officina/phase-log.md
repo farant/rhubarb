@@ -5917,3 +5917,122 @@ not native; mutual recursion refused; 8/16-bit arithmetic refused;
 address folding and adrp (Task 10). lib/processus_posix.c shows five
 examen suspects (killpg, setpgid absent from the lexicon) - not from
 this work, left alone.
+
+### T10 — the C set, the timing pair — 2026-11-14: COMPLETE, uncommitted until Fran's word
+
+Four steps, each reported and approved separately (surface, tests,
+implementation, plants).
+
+The C set found nothing to fix. Every function in fixa/scalaria.c
+(7) and fixa/fluxus.c (4) already compiles natively; 67 rows (edges
+0, +-1, INT_MIN, INT_MAX, NaN for the float parameters) all class
+AEQUALE, none MACHINULA_STRICTIOR, none DIFFERT. Plan steps 2 and 3
+("fix what the C set exposes") were empty.
+
+Tests:
+- nativum "scalaria C", "fluxus C" (53 sections now): the golden
+  fixa/*.medulla (pinned byte-for-byte to the C by the demissio
+  suite) plus a generated driver module, one `$c_K` per row; each row
+  runs interpreted, then again after every function is compiled,
+  through _classem_conferre. Named exclusions: summa(INT_MAX) never
+  ends; salit(n <= 0) never ends or takes 2^31 steps.
+- lanceatores "fasti nativa": fasti_est_bissextilis for 1900, 2000,
+  2023, 2024, 2100, 2400, with and without -nativum. Placed here, not
+  in the native suite as planned: lib/fasti.c needs the include world
+  only the launcher builds.
+- lanceatores "onera mensurae": the three workloads both ways against
+  values computed with clang outside the tree.
+
+Launcher (interpretare):
+- `-tempus`: `[tempus  cursus N us  compilatio M us]` on stderr;
+  machinula_currere only, and the native compile (CLOCK_MONOTONIC).
+- `-fons` with `-plagulae`: the given file AND the named lib files
+  (fasti_ansa.c calls fasti_est_bissextilis).
+
+New: officina/mensura_nativa.sh [-cursus N] and three workloads in
+probationes/fixa/nativum/ (fasti_ansa.c, nucleus_integer.c,
+nucleus_memoria.c).
+
+Plants: 13, all red in the end. The C set alone caught signed `>`
+emitted as unsigned (no older section did). An unordered float `<`
+survives the C set (fluita returns NaN on either branch) and is
+caught by "dorsum nan" - a property of the fixture, left alone. Two
+weak assertions fixed: the timing line was checked for presence
+only; run time (interpreted) and compile time (native) must now be
+non-zero.
+
+Finds:
+- A static (hic_manens) array of non-const pointers passed to a
+  helper is a credo violation in examen ("status inter sectiones
+  manet"); the tables of function names are automatic now.
+- `NAN_...` as a macro name is a new word for the lint ("nan");
+  renamed NON_NUMERUM_PARARE.
+- bash 3.2 under `set -u`: expanding an empty array is an error;
+  the script appends options only when present.
+
+Not done, not planned in T10 though the T8/T9 entries said "Task
+10": address folding and adrp. They are optimizations with no
+measurement asking for them yet; filed with the other backend
+leftovers (ledger 01M7DG3Z).
+
+## M5 — dorsum nativum aarch64: RELATIO (2026-11-14)
+
+M5 is complete (tasks 0-10; T0-T5 from secunda, T6-T10 from quinta).
+Medulla compiles to arm64 in memory, one function at a time, behind
+NATIVUM descriptors inside machinula's own world; the interpreter
+stays the oracle and everything not compiled keeps running
+interpreted.
+
+THE MEASURED PAIR (spec VI.9; Apple M2, launcher built -O0, median of
+5, time = machinula_currere only, `./officina/mensura_nativa.sh`):
+
+| workload | interpreted ms | native ms | ratio | interpreted instructions | compile ms |
+|---|---|---|---|---|---|
+| fasti_ansa (fasti_est_bissextilis, years 1..10^6) | 186.5 | 7.34 | 25.4x | 19 932 510 | 0.06 |
+| nucleus_integer (bitwise CRC32, 10^6 bytes) | 1022.3 | 29.81 | 34.3x | 126 999 736 | 0.05 |
+| nucleus_memoria (insertion sort, 4096 structs) | 1070.8 | 19.58 | 54.7x | 116 066 731 | 0.07 |
+
+So native is 25x to 55x faster than the -O0 interpreter on these
+three, and the interpreter runs 107-124 M medulla instructions per
+second here. This replaces every earlier estimate, none of which had
+a source (fundamenta fact 25):
+- "~30-60x slower than native" (officina_machinula.worklog.md, the
+  headroom note) - the nearest; it was a guess for a polished
+  interpreter;
+- "native ~2-4s x 100-200" (this log, line 901) - too high for this
+  backend;
+- "~150x" (conversation 11-02) and 300-600x (implied by lapifex
+  numbers) - not supported.
+The comparison is against THIS backend (linear scan, constants
+loaded, no address folding), not against clang -O2; the gap to
+optimized native code is still unmeasured.
+
+What exists after M5:
+- T0 one whole-world resolver; T1 typed call sites; T2 arca as a
+  static slot, float branches, the E17 census;
+- T3 codificator_a64 (encoder, clang as gold); T4
+  memoria_exsecutabilis (MAP_JIT in one house library); T5
+  officina_medulla_fluxus (analyses beside the canonical walk);
+- T6 NATIVUM descriptors, the entry thunk and the escape (faults in
+  native code become VITIUM halts, the process lives);
+- T7-T9 the backend: integers, branches, memory, data, calls among
+  native functions, 61 built-ins (direct or through the bridge),
+  more than eight arguments, variadic calls, indirect calls,
+  aggregates and float aggregates under Apple AAPCS64, floats, and
+  halt reports that mark native frames;
+- T10 the C set, the timing pair, this table.
+Bars at the end: native suite 53 sections, officina 19/19.
+
+Named limits (refused by name or left as differences): callbacks
+and any native -> interpreted call; mutual recursion; 8/16-bit
+arithmetic; residuum on floats and ramus on a float register;
+out-of-range float -> integer unchecked on both sides; deep
+recursion a named difference ("stiva nativa exhausta"); a stack
+overflow inside libc or the bridge kills the process; credo v2
+suites are not interpretable, so not native either (parcum
+01M6H28D).
+
+M5b, filed as desiderata: callbacks (01M7DG3J), re-entrant machinula
+(01M7DG3N), the cursor native lane (01M7DG3S), sessio caching
+(01M7DG3W; compile cost is ~0.06 ms per function, so measure start-up
+first), backend leftovers incl. address folding and adrp (01M7DG3Z).

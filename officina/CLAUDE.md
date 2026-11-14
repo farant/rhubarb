@@ -74,8 +74,8 @@ When narrowing scope: name the deferred use case and the path back.
 - **Format-first debugger.** Vindex drives the VM only through the debug
   format — the format is battle-tested before native codegen exists.
 - **No dead ends for execution or native.** Medulla serves interpreter AND
-  the M5 linear-scan aarch64 backend; value representations must admit
-  native code pointers later.
+  the M5 linear-scan aarch64 backend (built 2026-11: see THE NATIVE PATH
+  below); the interpreter stays the oracle.
 
 ## CULTURA
 
@@ -141,6 +141,19 @@ When narrowing scope: name the deferred use case and the path back.
   ':' Latin commands (punctum, dele, memoria, curre). -imago =
   headless one-frame render to stdout (smoke/CI). App on three
   amalgams; loader = instrumenta/vindex_onerator.{c,h}.
+- THE NATIVE PATH (M5, 2026-11): `interpretare.sh -nativum <functio>`
+  compiles the target and what it calls to arm64 in memory
+  (machinula_nativum_compilare -> fontes/officina_dorsum.c, behind
+  NATIVUM descriptors; faults come back as VITIUM halts through
+  officina_effugium). What the backend refuses runs interpreted and
+  says why on stderr ("nativum recusatum: <causa>"). `-tempus` adds
+  `[tempus  cursus N us  compilatio M us]`; `-fons <via>` = a world
+  from one file (with `-plagulae a,b` also those lib files).
+  `./officina/mensura_nativa.sh [-cursus N]` = the measured pair
+  (workloads in probationes/fixa/nativum/; 25x-55x on an M2). Tests:
+  probatio_officina_nativum.c (differential: interpreted, compile,
+  again; classes AEQUALE / MACHINULA_STRICTIOR / DIFFERT). Limits and
+  M5b: phase-log "M5 RELATIO".
 - Dev-time mains in instrumenta/principalia/.
 - Goldens: probationes/fixa/ — .medulla hand-written fixtures +
   .c/.medulla golden pairs (re-pin = delete + suite run + BLESS by

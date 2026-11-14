@@ -336,6 +336,175 @@ _sectio_interpretare_nativum (
         chorda_ex_literis("[BENE", piscina));
 }
 
+/* lanceatorem cum argumentis datis currit (ultimum NIHIL) */
+interior ProcessusResultus
+_interpretare_currere (
+                Piscina*  piscina,
+     constans character** argumenta)
+{
+    ProcessusOptiones optiones;
+
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    redde processus_exsequi_cum(argumenta, &optiones,
+        MORA_AEDIFICATIONIS, piscina);
+}
+
+/* M5 T10 "fasti": fasti_est_bissextilis super annos regulae
+ * Gregorianae (centuriae, quadringenti) - nativa idem scribit ac
+ * interpretata, utraque quod regula dicit */
+interior vacuum
+_sectio_fasti_nativa (
+    CredoContextus* c)
+{
+    hic_manens constans character* anni[] = {
+        "1900", "2000", "2023", "2024", "2100", "2400"
+    };
+    hic_manens constans character* exspectata[] = {
+        "0\n", "1\n", "0\n", "1\n", "0\n", "1\n"
+    };
+    Piscina* piscina = c->piscina;
+        s32  k;
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+         constans character* interpretata[IV];
+         constans character* nativa[V];
+          ProcessusResultus  r;
+          ProcessusResultus  n;
+
+        interpretata[ZEPHYRUM] = "officina/interpretare.sh";
+        interpretata[I] = "fasti_est_bissextilis";
+        interpretata[II] = anni[k];
+        interpretata[III] = NIHIL;
+        nativa[ZEPHYRUM] = "officina/interpretare.sh";
+        nativa[I] = "-nativum";
+        nativa[II] = "fasti_est_bissextilis";
+        nativa[III] = anni[k];
+        nativa[IV] = NIHIL;
+        r = _interpretare_currere(piscina, interpretata);
+        n = _interpretare_currere(piscina, nativa);
+        CREDO_VERUM(r.successus);
+        CREDO_VERUM(n.successus);
+        CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+        CREDO_AEQUALIS_I32(n.codex_exitus, ZEPHYRUM);
+        CREDO_VERUM(chorda_aequalis_literis(r.effusio, exspectata[k]));
+        CREDO_CHORDA_AEQUALIS(n.effusio, r.effusio);
+        CREDO_CHORDA_CONTINET(n.erratum, chorda_ex_literis(
+            "nativum: fasti_est_bissextilis compilata", piscina));
+    }
+}
+
+/* M5 T10: onera mensurae (fixa/nativum) per lanceatorem. -fons cum
+ * -plagulae = plagula data ET plagulae lib/ nominatae; -tempus lineam
+ * '[tempus  cursus N us  compilatio M us]' in stderr addit. Fructus
+ * contra oraculum (clang, extra arborem computatum) et inter se. */
+interior vacuum
+_sectio_onera (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+    constans character* fasti[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/fasti_ansa.c",
+        "-plagulae", "fasti", "-tempus", "fixum_fasti_ansa", "2400",
+        NIHIL
+    };
+    constans character* fasti_nativa[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/fasti_ansa.c",
+        "-plagulae", "fasti", "-tempus", "-nativum",
+        "fixum_fasti_ansa", "2400", NIHIL
+    };
+    constans character* integer_i[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/nucleus_integer.c",
+        "-tempus", "fixum_nucleus_integer", "1000", NIHIL
+    };
+    constans character* integer_n[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/nucleus_integer.c",
+        "-tempus", "-nativum", "fixum_nucleus_integer", "1000", NIHIL
+    };
+    constans character* memoria_i[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/nucleus_memoria.c",
+        "-tempus", "fixum_nucleus_memoria", "256", NIHIL
+    };
+    constans character* memoria_n[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/nucleus_memoria.c",
+        "-tempus", "-nativum", "fixum_nucleus_memoria", "256", NIHIL
+    };
+    constans character** cursus[VI];
+    constans character*  exspectata[VI];
+    constans character*  compilatae[VI];
+                   s32   k;
+
+    cursus[ZEPHYRUM]  = fasti;
+    cursus[I]         = fasti_nativa;
+    cursus[II]        = integer_i;
+    cursus[III]       = integer_n;
+    cursus[IV]        = memoria_i;
+    cursus[V]         = memoria_n;
+    /* 2400 / 4 - 24 + 6 */
+    exspectata[ZEPHYRUM]  = "582\n";
+    exspectata[I]         = "582\n";
+    exspectata[II]        = "3953324939\n";
+    exspectata[III]       = "3953324939\n";
+    exspectata[IV]        = "1369013061\n";
+    exspectata[V]         = "1369013061\n";
+    compilatae[ZEPHYRUM]  = NIHIL;
+    compilatae[I]         = "nativum: fixum_fasti_ansa compilata";
+    compilatae[II]        = NIHIL;
+    compilatae[III]       = "nativum: fixum_nucleus_integer compilata";
+    compilatae[IV]        = NIHIL;
+    compilatae[V]         = "nativum: fixum_nucleus_memoria compilata";
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        ProcessusResultus r = _interpretare_currere(piscina,
+            cursus[k]);
+
+        CREDO_VERUM(r.successus);
+        CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+        CREDO_VERUM(chorda_aequalis_literis(r.effusio, exspectata[k]));
+        CREDO_CHORDA_CONTINET(r.erratum,
+            chorda_ex_literis("[tempus  cursus ", piscina));
+        CREDO_CHORDA_CONTINET(r.erratum,
+            chorda_ex_literis(" us  compilatio ", piscina));
+        CREDO_CHORDA_CONTINET(r.erratum,
+            chorda_ex_literis("[BENE", piscina));
+        si (compilatae[k] != NIHIL)
+        {
+            CREDO_CHORDA_CONTINET(r.erratum,
+                chorda_ex_literis(compilatae[k], piscina));
+            /* compilatio vere mensa */
+            CREDO_FALSUM(chorda_continet(r.erratum,
+                chorda_ex_literis("compilatio 0 us]", piscina)));
+            /* nativa: involucrum solum interpretatum manet */
+            CREDO_CHORDA_CONTINET(r.erratum,
+                chorda_ex_literis("[BENE  3 instructiones]", piscina));
+        }
+        alioquin
+        {
+            CREDO_CHORDA_CONTINET(r.erratum,
+                chorda_ex_literis("compilatio 0 us]", piscina));
+            /* cursus interpretatus vere mensus (milia
+             * instructionum: numquam 0 us) */
+            CREDO_FALSUM(chorda_continet(r.erratum,
+                chorda_ex_literis("cursus 0 us", piscina)));
+        }
+    }
+    /* plagula data ET fasti.c (et fasti_fontes.c): plus quam unus */
+    {
+        ProcessusResultus r = _interpretare_currere(piscina, fasti);
+
+        CREDO_FALSUM(chorda_continet(r.erratum,
+            chorda_ex_literis("mundus: 1 moduli", piscina)));
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "colloquium scriptum", _sectio_colloquium, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -352,6 +521,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vindex imago", _sectio_vindex, NIHIL, NIHIL, NIHIL, NIHIL },
     { "interpretare -nativum", _sectio_interpretare_nativum, NIHIL,
         NIHIL, NIHIL, NIHIL },
+    { "fasti nativa", _sectio_fasti_nativa, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "onera mensurae", _sectio_onera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

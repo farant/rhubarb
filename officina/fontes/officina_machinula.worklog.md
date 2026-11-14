@@ -413,3 +413,18 @@ reported with step 1.
 Test: probatio_officina_nativum "dorsum fluitantia", `$rotundatio`
 asserts the C value on the interpreted run, then parity. Plant (old
 double cast restored): FRACTA.
+
+## 2026-11-14 — the native gap is measured (M5 T10); the "30-60x" above was a guess
+
+The headroom note above says "~100-150M instr/s (~30-60x slower than
+native)". Neither number had a source. Measured with
+`./officina/mensura_nativa.sh` (Apple M2, launcher -O0, median of 5,
+machinula_currere only):
+
+- interpreter speed: 107 M instr/s (call-heavy loop), 124 M (pure
+  integer kernel), 108 M (struct moves in memory);
+- native (the M5 backend) against it: 25.4x, 34.3x, 54.7x.
+
+The ratio is against the M5 backend, which loads addresses as
+constants and folds nothing; against optimized native code the gap
+is larger and unmeasured. Table and context: phase-log, "M5 RELATIO".

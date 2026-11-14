@@ -6463,6 +6463,289 @@ _sectio_dorsum_stiva_exhausta (
         &causa_classis), COLLATIO_DIFFERT);
 }
 
+
+    /* ==================================================
+     * T10: CORPUS C - fixa/scalaria.c et fixa/fluxus.c
+     * ================================================== */
+
+/* cursus unus corporis C: functio fixi cum argumentis datis.
+ * praeparatio = lineae medullae ante vocationem (vacua licet);
+ * typus NIHIL = functio vacua (cursus zephyrum reddit) */
+nomen structura {
+    constans character* functio;
+    constans character* typus;
+    constans character* praeparatio;
+    constans character* argumenta;
+                   b32  notum;        /* exspectatum datum */
+                   s64  exspectatum;  /* codex interpretatus */
+} CursusCorporis;
+
+#define NON_NUMERUM_PARARE \
+    "    %z = movere.f64 0.0\n" \
+    "    %n = dividere.f64 %z, %z\n"
+
+#define ARCAM_PARARE(valor) \
+    "    %p = arca 8, 8\n" \
+    "    %v = movere.s32 " valor "\n" \
+    "    scribere.s32 %p, %v\n"
+
+#define CORPUS_CURSUS_MAXIMI  LXIV
+#define CORPUS_TEXTUS_MENSURA 32768
+
+/* fixum aureum (demissio C, a probatio_officina_demissio ad octetum
+ * fixa) + modulus cursuum generatus: cursus quisque interpretatus,
+ * deinde functiones omnes compilatae, cursus iterum. Classis
+ * quaeque AEQUALE aut MACHINULA_STRICTIOR nominata; DIFFERT nulla;
+ * recusatio nulla. */
+interior vacuum
+_corpus_conferre (
+               CredoContextus* c,
+           constans character* via_aurei,
+    constans CursusCorporis* cursus,
+                          s32  numerus,
+          constans character** functiones,
+                          s32  numerus_functionum)
+{
+    StatusCursus  ante[CORPUS_CURSUS_MAXIMI];
+       character* aureum;
+       character* textus;
+       character  titulus[XXXII];
+             i32  linea_erroris = ZEPHYRUM;
+    MedullaModulus* modulus_fixi;
+    MedullaModulus* modulus_cursuum;
+          Regio*  regio;
+        Conexio*  conexio;
+      Machinula*  m;
+         chorda   causa;
+            s32   cursor = ZEPHYRUM;
+            s32   differentes = ZEPHYRUM;
+            s32   k;
+
+    CREDO_NECESSE (numerus <= CORPUS_CURSUS_MAXIMI);
+    CREDO_NECESSE (_parare(c->piscina));
+    aureum = _fixturam_legere(c, via_aurei);
+    CREDO_NECESSE_NON_NIHIL (aureum);
+    textus = piscina_allocare(c->piscina, CORPUS_TEXTUS_MENSURA);
+    CREDO_NECESSE_NON_NIHIL (textus);
+    cursor += (s32)sprintf(textus + cursor,
+        "modulus \"probatio/corpus_cursus.medulla\"\n");
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans CursusCorporis* r = &cursus[k];
+
+        CREDO_NECESSE (cursor < CORPUS_TEXTUS_MENSURA - MXXIV);
+        cursor += (s32)sprintf(textus + cursor,
+            "\nfunctio $c_%d () -> %s\n@initium:\n%s",
+            (int)k, (r->typus != NIHIL) ? r->typus : "s32",
+            r->praeparatio);
+        si (r->typus != NIHIL)
+        {
+            cursor += (s32)sprintf(textus + cursor,
+                "    %%r = vocare.%s $%s, %s\n    redde %%r\n",
+                r->typus, r->functio, r->argumenta);
+        }
+        alioquin
+        {
+            cursor += (s32)sprintf(textus + cursor,
+                "    vocare $%s, %s\n    redde 0\n",
+                r->functio, r->argumenta);
+        }
+    }
+    modulus_fixi = medulla_textum_legere(c->piscina, _ch(aureum),
+        &linea_erroris);
+    CREDO_NECESSE_NON_NIHIL (modulus_fixi);
+    modulus_cursuum = medulla_textum_legere(c->piscina, _ch(textus),
+        &linea_erroris);
+    si (modulus_cursuum == NIHIL)
+    {
+        imprimere("FRACTA lectio cursuum (linea %d)\n",
+            (int)linea_erroris);
+    }
+    CREDO_NECESSE_NON_NIHIL (modulus_cursuum);
+    regio = regio_generare(c->piscina);
+    CREDO_NECESSE_NON_NIHIL (regio);
+    _regio_sectionis  = regio;
+    conexio           = conexio_creare(c->piscina, regio);
+    CREDO_NECESSE (conexio_modulum_addere(conexio, modulus_fixi));
+    CREDO_NECESSE (conexio_modulum_addere(conexio, modulus_cursuum));
+    CREDO_NECESSE (conexio_nectere(conexio));
+    _conexio_sectionis  = conexio;
+    m                   = machinula_creare(c->piscina, conexio, regio);
+    CREDO_NECESSE_NON_NIHIL (m);
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        sprintf(titulus, "c_%d", (int)k);
+        ante[k] = _statum_capere(c->piscina, m, titulus);
+        si (ante[k].genus != MACHINULA_BENE)
+        {
+            imprimere("NON BENE %s(%s): genus %d %.*s\n",
+                cursus[k].functio, cursus[k].argumenta,
+                (int)ante[k].genus, (int)ante[k].nuntius.mensura,
+                (constans character*)ante[k].nuntius.datum);
+        }
+        CREDO_AEQUALIS_S32 (ante[k].genus, MACHINULA_BENE);
+        si (cursus[k].notum)
+        {
+            CREDO_VERUM (ante[k].codex == cursus[k].exspectatum);
+        }
+    }
+    per (k = ZEPHYRUM; k < numerus_functionum; k++)
+    {
+        b32 compilata = machinula_nativum_compilare(m,
+            _ch(functiones[k]), &causa);
+
+        si (!compilata)
+        {
+            imprimere("RECUSATA %s: %.*s\n", functiones[k],
+                (int)causa.mensura,
+                (constans character*)causa.datum);
+        }
+        CREDO_VERUM (compilata);
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans character* causa_classis = "";
+              StatusCursus  post;
+                       s32  classis_cursus;
+
+        sprintf(titulus, "c_%d", (int)k);
+        post = _statum_capere(c->piscina, m, titulus);
+        classis_cursus = _classem_conferre(&ante[k], &post,
+            &causa_classis);
+        si (classis_cursus == COLLATIO_DIFFERT)
+        {
+            differentes++;
+            imprimere("DIFFERT %s(%s): genus %d/%d codex %ld/%ld\n",
+                cursus[k].functio, cursus[k].argumenta,
+                (int)ante[k].genus, (int)post.genus,
+                (long)ante[k].codex, (long)post.codex);
+        }
+        CREDO_VERUM (classis_cursus != COLLATIO_DIFFERT);
+    }
+    CREDO_AEQUALIS_S32 (differentes, ZEPHYRUM);
+}
+
+/* fixa/scalaria.c: orae 0, +-1, INT_MIN, INT_MAX; NaN fluitantibus.
+ * EXCLUSA nominata: summa(INT_MAX) numquam desinit (i <= n semper) */
+interior vacuum
+_sectio_corpus_scalaria (
+    CredoContextus* c)
+{
+    hic_manens constans CursusCorporis cursus[] = {
+        { "duplum", "s32", "", "s32 0", VERUM, 0L },
+        { "duplum", "s32", "", "s32 1", VERUM, 2L },
+        { "duplum", "s32", "", "s32 -1", VERUM, -2L },
+        { "duplum", "s32", "", "s32 21", VERUM, 42L },
+        { "duplum", "s32", "", "s32 2147483647", FALSUM, 0L },
+        { "duplum", "s32", "", "s32 -2147483648", FALSUM, 0L },
+        { "summa", "s32", "", "s32 0", VERUM, 0L },
+        { "summa", "s32", "", "s32 1", VERUM, 1L },
+        { "summa", "s32", "", "s32 -1", VERUM, 0L },
+        { "summa", "s32", "", "s32 8", VERUM, 36L },
+        { "summa", "s32", "", "s32 1000", VERUM, 500500L },
+        { "summa", "s32", "", "s32 -2147483648", VERUM, 0L },
+        { "mixtum", "s64", "", "s32 0, s64 0", VERUM, 0L },
+        { "mixtum", "s64", "", "s32 1, s64 -3", VERUM, 3L },
+        { "mixtum", "s64", "", "s32 -1, s64 1", VERUM, -2L },
+        { "mixtum", "s64", "", "s32 7, s64 100", VERUM, 121L },
+        { "mixtum", "s64", "",
+            "s32 2147483647, s64 9223372036854775807", FALSUM, 0L },
+        { "mixtum", "s64", "",
+            "s32 -2147483648, s64 -9223372036854775808", FALSUM, 0L },
+        { "bitalia", "i32", "", "i32 0", FALSUM, 0L },
+        { "bitalia", "i32", "", "i32 1", FALSUM, 0L },
+        { "bitalia", "i32", "", "i32 4294967295", FALSUM, 0L },
+        { "bitalia", "i32", "", "i32 2147483648", FALSUM, 0L },
+        { "bitalia", "i32", "", "i32 2147483647", FALSUM, 0L },
+        { "bitalia", "i32", "", "i32 305419896", FALSUM, 0L },
+        { "fluita", "f64", "", "f64 0.0, s32 0", FALSUM, 0L },
+        { "fluita", "f64", "", "f64 1.5, s32 1", FALSUM, 0L },
+        { "fluita", "f64", "", "f64 -1.0, s32 -1", FALSUM, 0L },
+        { "fluita", "f64", "", "f64 39.9, s32 1", FALSUM, 0L },
+        { "fluita", "f64", "", "f64 50.0, s32 2147483647", FALSUM,
+            0L },
+        { "fluita", "f64", "", "f64 1.0e300, s32 -2147483648",
+            FALSUM, 0L },
+        { "fluita", "f64", NON_NUMERUM_PARARE, "f64 %n, s32 1", FALSUM,
+            0L },
+        { "fluita", "f64", NON_NUMERUM_PARARE, "f64 %n, s32 0", FALSUM,
+            0L },
+        { "monstra", "s32", ARCAM_PARARE("0"), "i64 %p", VERUM, 1L },
+        { "monstra", "s32", ARCAM_PARARE("1"), "i64 %p", VERUM, 2L },
+        { "monstra", "s32", ARCAM_PARARE("-1"), "i64 %p", VERUM, 0L },
+        { "monstra", "s32", ARCAM_PARARE("2147483647"), "i64 %p",
+            FALSUM, 0L },
+        { "monstra", "s32", ARCAM_PARARE("-2147483648"), "i64 %p",
+            FALSUM, 0L },
+        { "pecunia_exemplum", "s64", "", "s64 0, f64 0.0", VERUM,
+            0L },
+        { "pecunia_exemplum", "s64", "", "s64 1, f64 1.0", VERUM,
+            2L },
+        { "pecunia_exemplum", "s64", "", "s64 -1, f64 2.5", VERUM,
+            -4L },
+        { "pecunia_exemplum", "s64", "", "s64 1999, f64 0.0825",
+            FALSUM, 0L },
+        { "pecunia_exemplum", "s64", "", "s64 2147483647, f64 3.0",
+            VERUM, 12884901882L },
+        { "pecunia_exemplum", "s64", "",
+            "s64 -2147483648, f64 -1.0", VERUM, 4294967296L },
+        { "pecunia_exemplum", "s64", NON_NUMERUM_PARARE,
+            "s64 100, f64 %n",
+            FALSUM, 0L }
+    };
+    constans character* functiones[] = {
+        "duplum", "summa", "mixtum", "bitalia", "fluita", "monstra",
+        "pecunia_exemplum"
+    };
+
+    _corpus_conferre(c, "officina/probationes/fixa/scalaria.medulla",
+        cursus, (s32)(magnitudo(cursus) / magnitudo(cursus[ZEPHYRUM])),
+        functiones,
+        (s32)(magnitudo(functiones) / magnitudo(functiones[ZEPHYRUM])));
+}
+
+/* fixa/fluxus.c. EXCLUSA nominata: salit(n <= 0) aut numquam
+ * desinit (n = 0) aut gradus 2^31 facit (n < 0) */
+interior vacuum
+_sectio_corpus_fluxus (
+    CredoContextus* c)
+{
+    hic_manens constans CursusCorporis cursus[] = {
+        { "classis", "s32", "", "s32 0", VERUM, 1L },
+        { "classis", "s32", "", "s32 1", VERUM, 2L },
+        { "classis", "s32", "", "s32 2", VERUM, 2L },
+        { "classis", "s32", "", "s32 3", VERUM, 3L },
+        { "classis", "s32", "", "s32 -1", VERUM, 3L },
+        { "classis", "s32", "", "s32 2147483647", VERUM, 3L },
+        { "classis", "s32", "", "s32 -2147483648", VERUM, 3L },
+        { "dum_probat", "s32", "", "s32 0", VERUM, -1L },
+        { "dum_probat", "s32", "", "s32 1", VERUM, 0L },
+        { "dum_probat", "s32", "", "s32 -1", VERUM, -1L },
+        { "dum_probat", "s32", "", "s32 3", VERUM, 2L },
+        { "dum_probat", "s32", "", "s32 10", VERUM, 24L },
+        { "dum_probat", "s32", "", "s32 2147483647", VERUM, 24L },
+        { "dum_probat", "s32", "", "s32 -2147483648", VERUM, -1L },
+        { "salit", "s32", "", "s32 1", VERUM, 10L },
+        { "salit", "s32", "", "s32 3", VERUM, 12L },
+        { "salit", "s32", "", "s32 10", VERUM, 10L },
+        { "salit", "s32", "", "s32 2147483647", VERUM, 2147483647L },
+        { "vacua", NIHIL, "", "s32 0", VERUM, 0L },
+        { "vacua", NIHIL, "", "s32 1", VERUM, 0L },
+        { "vacua", NIHIL, "", "s32 -1", VERUM, 0L },
+        { "vacua", NIHIL, "", "s32 2147483647", VERUM, 0L },
+        { "vacua", NIHIL, "", "s32 -2147483648", VERUM, 0L }
+    };
+    constans character* functiones[] = {
+        "classis", "dum_probat", "salit", "vacua"
+    };
+
+    _corpus_conferre(c, "officina/probationes/fixa/fluxus.medulla",
+        cursus, (s32)(magnitudo(cursus) / magnitudo(cursus[ZEPHYRUM])),
+        functiones,
+        (s32)(magnitudo(functiones) / magnitudo(functiones[ZEPHYRUM])));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "parare", _sectio_parare, _sectionem_parare, _sectionem_purgare,
         NIHIL,
@@ -6589,6 +6872,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
      * ~CDXXXII MiB; cursus nativus stivam hospitis VIII MiB solum */
     { "dorsum stiva exhausta", _sectio_dorsum_stiva_exhausta,
         _sectionem_parare, _sectionem_purgare, "gravis", NIHIL },
+    { "scalaria C", _sectio_corpus_scalaria, _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
+    { "fluxus C", _sectio_corpus_fluxus, _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
