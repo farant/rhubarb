@@ -34,6 +34,7 @@
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <dirent.h>
 
 #define ANULUS_MENSURA        4096
 #define ANULUS_LARVA          (ANULUS_MENSURA - 1)
@@ -110,6 +111,16 @@ nomen structura {
     i32 instructio;                 /* index planus */
 } AnulusFigura;
 
+/* directorium apertum (M5b I.2). Nodus HOSPITIS (piscina; programma
+ * eum scribere nequit): ansa quam programma tenet = inscriptio
+ * blocci REGIONIS in quem readdir introitum hospitis exscribit
+ * (sub custodia legibilis). */
+nomen structura DirectoriumApertum {
+                           DIR* hospes;     /* NIHIL = nodus liber */
+                        vacuum* bloccus;    /* structura dirent */
+    structura DirectoriumApertum* proximum;
+} DirectoriumApertum;
+
 nomen b32 (*MachinulaPons)(Machinula* machinula,
     constans i64* argumenta, s32 numerus, i64* fructus);
 
@@ -162,6 +173,9 @@ structura Machinula {
      * instructionem promovet */
     i64 series_proxima;
     b32 saltus_factus;
+    /* M5b I.2: directoria aperta (catena; nodi liberi iterum
+     * adhibentur); machinula_ansas_claudere reliqua claudit */
+    DirectoriumApertum* directoria;
 };
 
 interior FILE*
@@ -1890,6 +1904,256 @@ _aed_getenv (
     redde VERUM;
 }
 
+
+/* ==================================================
+ * DIRECTORIA, AMBITUS, IDENTITAS (M5b I.2)
+ * ================================================== */
+
+interior DirectoriumApertum*
+_directorium_invenire (
+    constans Machinula* m,
+                   i64  ansa)
+{
+    DirectoriumApertum* d;
+
+    si (ansa == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    per (d = m->directoria; d != NIHIL; d = d->proximum)
+    {
+        si (   d->hospes                       != NIHIL
+            && (i64)(memoriae_index)d->bloccus == ansa)
+        {
+            redde d;
+        }
+    }
+    redde NIHIL;
+}
+
+/* sessio: licet (lectio); notatur ut iter_directoria (D aut A) */
+interior b32
+_aed_opendir (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    constans character* via =
+        (constans character*)(memoriae_index)a[ZEPHYRUM];
+    DirectoriumApertum* d;
+                   DIR* hospes;
+                vacuum* bloccus;
+
+    (vacuum)n;
+    *fr    = ZEPHYRUM;
+    errno  = ZEPHYRUM;
+    /* <tolera codex="CANALIS_PRAETERITUS" (>machinula: libc hospitis
+     * exacta (errno, monstrator) - notatur infra */
+    hospes = opendir(via);
+    _errno_retro(m);
+    si (hospes == NIHIL)
+    {
+        lectiones_notare(LECTIO_ABSENS, via);
+        redde VERUM;
+    }
+    lectiones_notare(LECTIO_ENUMERAVIT, via);
+    bloccus = regio_allocare(m->regio, magnitudo(structura dirent));
+    per (d = m->directoria; d != NIHIL && d->hospes != NIHIL;
+        d = d->proximum)
+    {
+    }
+    si (d == NIHIL && bloccus != NIHIL)
+    {
+        d = piscina_allocare(m->piscina, magnitudo(*d));
+        si (d != NIHIL)
+        {
+            d->proximum    = m->directoria;
+            m->directoria  = d;
+        }
+    }
+    si (d == NIHIL || bloccus == NIHIL)
+    {
+        closedir(hospes);
+        _vitium(m, "opendir: memoria exhausta");
+        redde FALSUM;
+    }
+    d->hospes   = hospes;
+    d->bloccus  = bloccus;
+    *fr         = (i64)(memoriae_index)bloccus;
+    redde VERUM;
+}
+
+/* introitus hospitis in bloccum regionis exscribitur: d_reclen
+ * octeti solum (introitus hospitis brevior quam structura esse
+ * potest), reliqua zephyra */
+interior b32
+_aed_readdir (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+          DirectoriumApertum* d = _directorium_invenire(m,
+              a[ZEPHYRUM]);
+    constans structura dirent* introitus;
+               memoriae_index longitudo;
+
+    (vacuum)n;
+    si (d == NIHIL)
+    {
+        _vitium(m, "readdir: ansa insana");
+        redde FALSUM;
+    }
+    *fr        = ZEPHYRUM;
+    introitus  = readdir(d->hospes);
+    si (introitus == NIHIL)
+    {
+        redde VERUM;
+    }
+    longitudo = (memoriae_index)introitus->d_reclen;
+    si (longitudo > magnitudo(structura dirent))
+    {
+        longitudo = magnitudo(structura dirent);
+    }
+    memset(d->bloccus, ZEPHYRUM, magnitudo(structura dirent));
+    memcpy(d->bloccus, introitus, longitudo);
+    *fr = (i64)(memoriae_index)d->bloccus;
+    redde VERUM;
+}
+
+interior b32
+_aed_closedir (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    DirectoriumApertum* d = _directorium_invenire(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (d == NIHIL)
+    {
+        _vitium(m, "closedir: ansa insana");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)closedir(d->hospes);
+    (vacuum)regio_liberare(m->regio, d->bloccus);
+    d->hospes   = NIHIL;
+    d->bloccus  = NIHIL;
+    redde VERUM;
+}
+
+/* nexum IPSUM describit; sessio: licet; X si exstat, A si non (ut
+ * lectiones_stat) */
+interior b32
+_aed_lstat (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    constans character* via =
+        (constans character*)(memoriae_index)a[ZEPHYRUM];
+                   s32 fructus;
+
+    (vacuum)n;
+    errno = ZEPHYRUM;
+    /* <tolera codex="CANALIS_PRAETERITUS" (>machinula: libc hospitis
+     * exacta (errno, valor int) - notatur infra */
+    fructus = (s32)lstat(via,
+        (structura stat*)(memoriae_index)a[I]);
+    _errno_retro(m);
+    lectiones_notare((fructus == ZEPHYRUM) ? LECTIO_EXSTAT
+        : LECTIO_ABSENS, via);
+    *fr = (i64)(s64)fructus;
+    redde VERUM;
+}
+
+interior b32
+_aed_rmdir (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "rmdir in sessione recusatum");
+        redde FALSUM;
+    }
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    errno = ZEPHYRUM;
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: libc hospitis
+     * exacta (errno, valor int) - notatur supra */
+    *fr = (i64)(s64)rmdir(
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* ambitus PROCESSUS mutatur (hospes et machinula eundem habent):
+ * in sessione recusatur ut scriptura */
+interior b32
+_aed_setenv (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "setenv in sessione recusatum");
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)setenv(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I],
+        (integer)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_unsetenv (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "unsetenv in sessione recusatum");
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)unsetenv(
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* sessio: ADHUC licet - recusatio cum vexillo processuum venit
+ * (M5b I.3; valor inter replicationes differt) */
+interior b32
+_aed_getpid (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m;
+    (vacuum)a;
+    (vacuum)n;
+    *fr = (i64)(s64)getpid();
+    redde VERUM;
+}
+
 /* SALTUS NON LOCALES (M5b I.1). setjmp in ambitu vocantis (jmp_buf
  * = int[48], CXCII octeti) sex verba LXIV scribit: numerum
  * tabulatorum, cursorem stivae, instructionem vocationis setjmp,
@@ -2105,7 +2369,16 @@ interior constans AedificatumNota AEDIFICATA[] = {
         (AedificatumPurum)getenv },
     /* M5b I.1: saltus non locales (interpretis solius) */
     { "setjmp", _aed_setjmp, NIHIL },
-    { "longjmp", _aed_longjmp, NIHIL }
+    { "longjmp", _aed_longjmp, NIHIL },
+    /* M5b I.2: directoria, ambitus, identitas */
+    { "getpid", _aed_getpid, NIHIL },
+    { "lstat", _aed_lstat, NIHIL },
+    { "opendir", _aed_opendir, NIHIL },
+    { "readdir", _aed_readdir, NIHIL },
+    { "closedir", _aed_closedir, NIHIL },
+    { "rmdir", _aed_rmdir, NIHIL },
+    { "setenv", _aed_setenv, NIHIL },
+    { "unsetenv", _aed_unsetenv, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */
@@ -2500,6 +2773,21 @@ machinula_ansas_claudere (
         {
             fclose(machinula->ansae[k]);
             machinula->ansae[k] = NIHIL;
+        }
+    }
+    /* directoria relicta (M5b I.2): descriptor hospitis clauditur;
+     * bloccus regionis cum regione perit */
+    {
+        DirectoriumApertum* d;
+
+        per (d = machinula->directoria; d != NIHIL; d = d->proximum)
+        {
+            si (d->hospes != NIHIL)
+            {
+                closedir(d->hospes);
+                d->hospes   = NIHIL;
+                d->bloccus  = NIHIL;
+            }
         }
     }
 }

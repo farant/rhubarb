@@ -99,6 +99,7 @@ machinula_recusationes_ponere (
     Machinula* machinula,
           i32  vexilla);
 
+/* M5b I.2: etiam directoria per opendir aperta et relicta claudit. */
 /* M4b: ansae 3+ (plagulae fopen programmatis) claudere - hygiene
  * demolitionis generationis (C6; fd non effluunt) */
 vacuum

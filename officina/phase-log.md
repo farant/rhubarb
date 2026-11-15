@@ -6064,3 +6064,35 @@ its own) fixed with a new case.
 Cursor sweep after the task: `0 praeteritae | 0 exitus mali | 1
 sisterae | 475 decipulae | 0 vitia | 0 ruinae / 476` - unchanged, as
 expected: every suite still stops at `getpid` (task 2).
+
+## 2026-11-14 — M5b I.2: directory, environment and identity built-ins
+
+INTENTIO: after I.1 every root suite stopped at `getpid`; credo and
+the temporary-volume code also need `lstat`, `opendir`/`readdir`/
+`closedir`, `rmdir`, `setenv`, `unsetenv` (plan task 2).
+
+RELATIO: the eight built-ins are in. The program's `DIR*` is a block
+in the region holding the copied entry; the host handle is kept
+host-side (machinula worklog). Bad handles halt by name; the three
+writing calls are refused in a session by name.
+
+Departures from the plan, told to Fran: no auspex change (dirent was
+already certified); `getpid` not yet refused in sessions (waits for
+the process flag of I.3); leftover directories close in
+`machinula_ansas_claudere`; the launcher test `cursor.sh -custodia
+-sola probatio_piscina` is deferred to the task where that suite
+first passes (custodia is covered in-process instead).
+
+Tests: sections "aedificata directorii" and "aedificata directorii
+custodita" (77 assertions each). Plants: 15, all red; four survived
+the first pass (two stale-errno cases, a handle accepted while
+another directory is open, one that did not compile) and were closed
+with new cases.
+
+Cursor sweep after the task: `92 praeteritae | 2 exitus mali | 45
+sisterae | 325 decipulae | 2 vitia | 1 ruinae | 9 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 32 differ, 58 without golden, 2
+excluded (goldens are stale; task 8). Next stops: volumen_temporarium
+83, memchr 72, sizeof SISTERE 45, pipe 17, vld1q_u32 16, fork 15.
+Not yet looked at: 9 timeouts (>30 s), 1 crash (probatio_silex,
+signal 11), 2 null-pointer halts, 2 bad exits.

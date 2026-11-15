@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 interior chorda
 _ch (
@@ -886,6 +887,471 @@ _sectio_saltus_obsoletus (
     regio_destruere(regio);
 }
 
+
+/* ==================================================
+ * PROBARE: aedificata directorii, ambitus et identitatis
+ * (M5b I.2)
+ * ================================================== */
+
+/* offsets ex lexico (auspex_posix certificat): stat.st_mode 4 (i16),
+ * dirent.d_type 20 (i8), dirent.d_name 21; S_IFMT 61440 */
+#define TEXTUS_DIRECTORII \
+    "modulus \"directorium.medulla\"\n" \
+    "\n" \
+    "externum $getpid () -> s32\n" \
+    "externum $lstat (i64, i64) -> s32\n" \
+    "externum $opendir (i64) -> i64\n" \
+    "externum $readdir (i64) -> i64\n" \
+    "externum $closedir (i64) -> s32\n" \
+    "externum $rmdir (i64) -> s32\n" \
+    "externum $setenv (i64, i64, s32) -> s32\n" \
+    "externum $unsetenv (i64) -> s32\n" \
+    "externum $getenv (i64) -> i64\n" \
+    "\n" \
+    "functio $numerat () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_dir\n" \
+    "    %d = vocare.i64 $opendir, i64 %v\n" \
+    "    %n = movere.s32 0\n" \
+    "    %z = aequalis.i64 %d, 0\n" \
+    "    ramus %z -> @defectus | @proba\n" \
+    "@defectus:\n" \
+    "    redde -1\n" \
+    "@proba:\n" \
+    "    %e = vocare.i64 $readdir, i64 %d\n" \
+    "    %z = aequalis.i64 %e, 0\n" \
+    "    ramus %z -> @finis | @corpus\n" \
+    "@corpus:\n" \
+    "    %p = addere.i64 %e, 21\n" \
+    "    %c = legere.i8 %p\n" \
+    "    %z = aequalis.s32 %c, 46\n" \
+    "    ramus %z -> @proba | @numera\n" \
+    "@numera:\n" \
+    "    %n = addere.s32 %n, 1\n" \
+    "    %p = addere.i64 %e, 20\n" \
+    "    %c = legere.i8 %p\n" \
+    "    %z = aequalis.s32 %c, 4\n" \
+    "    ramus %z -> @directorium | @proba\n" \
+    "@directorium:\n" \
+    "    %n = addere.s32 %n, 10\n" \
+    "    salire @proba\n" \
+    "@finis:\n" \
+    "    %r = vocare.s32 $closedir, i64 %d\n" \
+    "    %n = addere.s32 %n, %r\n" \
+    "    redde %n\n" \
+    "\n" \
+    "functio $aperit_nullum () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_nulla\n" \
+    "    %d = vocare.i64 $opendir, i64 %v\n" \
+    "    %z = aequalis.i64 %d, 0\n" \
+    "    ramus %z -> @bene | @male\n" \
+    "@male:\n" \
+    "    redde -1\n" \
+    "@bene:\n" \
+    "    %e = locus $errno\n" \
+    "    %r = legere.s32 %e\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $relinquit () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_dir\n" \
+    "    %d = vocare.i64 $opendir, i64 %v\n" \
+    "    %z = inaequalis.i64 %d, 0\n" \
+    "    redde %z\n" \
+    "\n" \
+    "functio $genus_sub () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 144, 8\n" \
+    "    %v = locus $via_sub\n" \
+    "    %r = vocare.s32 $lstat, i64 %v, i64 %b\n" \
+    "    %p = addere.i64 %b, 4\n" \
+    "    %m = legere.i16 %p\n" \
+    "    %m = et.s32 %m, 61440\n" \
+    "    %m = addere.s32 %m, %r\n" \
+    "    redde %m\n" \
+    "\n" \
+    "functio $genus_nexus () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 144, 8\n" \
+    "    %v = locus $via_nexus\n" \
+    "    %r = vocare.s32 $lstat, i64 %v, i64 %b\n" \
+    "    %p = addere.i64 %b, 4\n" \
+    "    %m = legere.i16 %p\n" \
+    "    %m = et.s32 %m, 61440\n" \
+    "    %m = addere.s32 %m, %r\n" \
+    "    redde %m\n" \
+    "\n" \
+    "functio $status_nullius () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 144, 8\n" \
+    "    %v = locus $via_nulla\n" \
+    "    %r = vocare.s32 $lstat, i64 %v, i64 %b\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $status_trans_filum () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 144, 8\n" \
+    "    %v = locus $via_trans\n" \
+    "    %r = vocare.s32 $lstat, i64 %v, i64 %b\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $delet_sub () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_sub\n" \
+    "    %r = vocare.s32 $rmdir, i64 %v\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $delet_nullum () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_nulla\n" \
+    "    %r = vocare.s32 $rmdir, i64 %v\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $delet_plenum () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_dir\n" \
+    "    %r = vocare.s32 $rmdir, i64 %v\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $legit_alienam () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_dir\n" \
+    "    %d = vocare.i64 $opendir, i64 %v\n" \
+    "    %b = arca 1100, 8\n" \
+    "    scribere.i64 %b, 0\n" \
+    "    %e = vocare.i64 $readdir, i64 %b\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $ponit () -> s32\n" \
+    "@initium:\n" \
+    "    %t = locus $titulus_ambitus\n" \
+    "    %w = locus $valor_ambitus\n" \
+    "    %r = vocare.s32 $setenv, i64 %t, i64 %w, s32 1\n" \
+    "    %g = vocare.i64 $getenv, i64 %t\n" \
+    "    %z = aequalis.i64 %g, 0\n" \
+    "    ramus %z -> @male | @bene\n" \
+    "@male:\n" \
+    "    redde -1\n" \
+    "@bene:\n" \
+    "    %c = legere.i8 %g\n" \
+    "    %c = addere.s32 %c, %r\n" \
+    "    redde %c\n" \
+    "\n" \
+    "functio $ponit_caece () -> s32\n" \
+    "@initium:\n" \
+    "    %t = locus $titulus_ambitus\n" \
+    "    %w = locus $valor_ambitus\n" \
+    "    %r = vocare.s32 $setenv, i64 %t, i64 %w, s32 1\n" \
+    "    %g = vocare.i64 $getenv, i64 %t\n" \
+    "    %z = inaequalis.i64 %g, 0\n" \
+    "    %z = addere.s32 %z, %r\n" \
+    "    redde %z\n" \
+    "\n" \
+    "functio $tollit () -> s32\n" \
+    "@initium:\n" \
+    "    %t = locus $titulus_ambitus\n" \
+    "    %r = vocare.s32 $unsetenv, i64 %t\n" \
+    "    %g = vocare.i64 $getenv, i64 %t\n" \
+    "    %z = aequalis.i64 %g, 0\n" \
+    "    %z = addere.s32 %z, %r\n" \
+    "    redde %z\n" \
+    "\n" \
+    "functio $quis () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $getpid\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $legit_malam () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 1100, 8\n" \
+    "    scribere.i64 %b, 0\n" \
+    "    %p = addere.i64 %b, 8\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    %e = vocare.i64 $readdir, i64 %b\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $claudit_malam () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 1100, 8\n" \
+    "    scribere.i64 %b, 0\n" \
+    "    %p = addere.i64 %b, 8\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    %r = vocare.s32 $closedir, i64 %b\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $claudit_nullam () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $closedir, i64 0\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $bis_claudit () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_dir\n" \
+    "    %d = vocare.i64 $opendir, i64 %v\n" \
+    "    %r = vocare.s32 $closedir, i64 %d\n" \
+    "    %r = vocare.s32 $closedir, i64 %d\n" \
+    "    redde 41\n" \
+    "\n"
+
+/* 'datum $titulus' cum literis (NUL inclusum) textui appendit */
+interior vacuum
+_datum_literarum_addere (
+             character* textus,
+    constans character* titulus,
+    constans character* literae)
+{
+    memoriae_index  longitudo  = strlen(literae) + I;
+    memoriae_index  k;
+         character* cursor    = textus + strlen(textus);
+
+    cursor += sprintf(cursor, "datum $%s magnitudo %lu ordinatio 1\n",
+        titulus, (unsigned long)longitudo);
+    per (k = ZEPHYRUM; k < longitudo; k++)
+    {
+        si (k % XVI == ZEPHYRUM)
+        {
+            cursor += sprintf(cursor, "%s    octeti",
+                (k > ZEPHYRUM) ? "\n" : "");
+        }
+        cursor += sprintf(cursor, " %02x",
+            (unsigned)(insignatus character)literae[k]);
+    }
+    sprintf(cursor, "\n\n");
+}
+
+/* numerus descriptoris proximi liberi (effluxum descriptorum
+ * detegit) */
+interior s32
+_descriptor_proximus (vacuum)
+{
+    s32 numerus = (s32)dup(ZEPHYRUM);
+
+    si (numerus >= ZEPHYRUM)
+    {
+        close((integer)numerus);
+    }
+    redde numerus;
+}
+
+interior vacuum
+_directorium_probare (
+    CredoContextus* c,
+               b32  custodia)
+{
+               Regio* regio = NIHIL;
+           Machinula* machinula;
+     MachinulaExitus  exitus;
+           character* textus = piscina_allocare(c->piscina,
+               (memoriae_index)32768);
+           character  via_dir[DXII];
+           character  via[DC];
+    constans character* radix = getenv("RHUBARB_RADIX");
+                 s32  descriptor_ante;
+                 s32  k;
+
+    CREDO_NECESSE_NON_NIHIL (textus);
+    sprintf(via_dir, "%s/build/proba_directorii_%ld_%d",
+        (radix != NIHIL) ? radix : ".", (long)getpid(),
+        (int)custodia);
+    (vacuum)filum_arborem_delere(via_dir);
+    CREDO_NECESSE (filum_directorium_creare(via_dir));
+    sprintf(via, "%s/alpha", via_dir);
+    CREDO_NECESSE (filum_scribere_literis(via, "a"));
+    sprintf(via, "%s/beta", via_dir);
+    CREDO_NECESSE (filum_scribere_literis(via, "b"));
+    sprintf(via, "%s/sub", via_dir);
+    CREDO_NECESSE (filum_directorium_creare(via));
+
+    strcpy(textus, TEXTUS_DIRECTORII);
+    _datum_literarum_addere(textus, "via_dir", via_dir);
+    _datum_literarum_addere(textus, "via_sub", via);
+    sprintf(via, "%s/nulla", via_dir);
+    _datum_literarum_addere(textus, "via_nulla", via);
+    sprintf(via, "%s/alpha/trans", via_dir);
+    _datum_literarum_addere(textus, "via_trans", via);
+    /* /tmp in macOS nexus symbolicus ad private/tmp est */
+    _datum_literarum_addere(textus, "via_nexus", "/tmp");
+    _datum_literarum_addere(textus, "titulus_ambitus",
+        "RHUBARB_PROBA_AMBITUS");
+    _datum_literarum_addere(textus, "valor_ambitus", "valor");
+
+    machinula = _machinulam_parare(c->piscina, _ch(textus), &regio);
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    regio_custodiam_ponere(regio, custodia);
+    descriptor_ante = _descriptor_proximus();
+
+    /* SESSIO: scripturae recusantur nominatim, lectiones licent */
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_SCRIPTURAS);
+    exitus = machinula_currere(machinula, _ch("delet_sub"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "rmdir in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("ponit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "setenv in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("tollit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "unsetenv in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("numerat"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XIII);
+    exitus = machinula_currere(machinula, _ch("genus_sub"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)16384);
+    machinula_recusationes_ponere(machinula, ZEPHYRUM);
+
+    /* tres introitus (alpha, beta, sub), unus directorium: 3 + 10;
+     * closedir 0 */
+    exitus = machinula_currere(machinula, _ch("numerat"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XIII);
+
+    /* opendir viae absentis: NIHIL et errno ENOENT (2) */
+    exitus = machinula_currere(machinula, _ch("aperit_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)II);
+
+    /* lstat: directorium S_IFDIR (0040000); nexus IPSE S_IFLNK
+     * (0120000), non destinatio; absens -1 et ENOENT */
+    exitus = machinula_currere(machinula, _ch("genus_sub"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)16384);
+    exitus = machinula_currere(machinula, _ch("genus_nexus"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)40960);
+    exitus = machinula_currere(machinula, _ch("status_nullius"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-998);
+
+    /* via trans filum ordinarium: -1 et ENOTDIR (20) - errno
+     * huius vocationis, non ENOENT prioris */
+    exitus = machinula_currere(machinula, _ch("status_trans_filum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-980);
+
+    /* rmdir: vacuum 0 (et vere abest); absens -1 et ENOENT */
+    exitus = machinula_currere(machinula, _ch("delet_sub"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+    sprintf(via, "%s/sub", via_dir);
+    CREDO_FALSUM (filum_directorium_existit(via));
+    exitus = machinula_currere(machinula, _ch("delet_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-998);
+
+    /* rmdir directorii NON vacui: -1 et ENOTEMPTY (66) - errno
+     * huius vocationis, non reliquiae prioris */
+    exitus = machinula_currere(machinula, _ch("delet_plenum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-934);
+
+    /* setenv -> getenv 'v' (118) + 0; hospes idem videt; unsetenv
+     * -> getenv NIHIL (1) + 0. Sub custodia valor getenv NON
+     * legitur: monstrator hospitis extra regionem est (limes
+     * getenv notus, non huius operis) */
+    si (custodia)
+    {
+        exitus = machinula_currere(machinula, _ch("ponit_caece"));
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == (s64)I);
+    }
+    alioquin
+    {
+        exitus = machinula_currere(machinula, _ch("ponit"));
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == (s64)118);
+    }
+    CREDO_NON_NIHIL (getenv("RHUBARB_PROBA_AMBITUS"));
+    exitus = machinula_currere(machinula, _ch("tollit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)I);
+    CREDO_NIHIL (getenv("RHUBARB_PROBA_AMBITUS"));
+
+    /* getpid = hospitis */
+    exitus = machinula_currere(machinula, _ch("quis"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)getpid());
+
+    /* ansae insanae: vitium nominatum, non ruina */
+    exitus = machinula_currere(machinula, _ch("legit_malam"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "readdir: ansa insana"));
+    exitus = machinula_currere(machinula, _ch("claudit_malam"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "closedir: ansa insana"));
+    exitus = machinula_currere(machinula, _ch("claudit_nullam"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "closedir: ansa insana"));
+    exitus = machinula_currere(machinula, _ch("bis_claudit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "closedir: ansa insana"));
+
+    /* omnia aperta clausa sunt: descriptor nullus effluxit */
+    CREDO_AEQUALIS_S32 (_descriptor_proximus(), descriptor_ante);
+
+    /* ansa aliena DUM directorium apertum est: non ansa aperti
+     * pro ea sumitur (directorium hic relinquitur - infra
+     * clauditur) */
+    exitus = machinula_currere(machinula, _ch("legit_alienam"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "readdir: ansa insana"));
+
+    /* directoria aperta relicta: machinula_ansas_claudere ea
+     * claudit (descriptores non effluunt) */
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        exitus = machinula_currere(machinula, _ch("relinquit"));
+        CREDO_VERUM (exitus.codex == (s64)I);
+    }
+    CREDO_VERUM (_descriptor_proximus() >= descriptor_ante + XXI);
+    machinula_ansas_claudere(machinula);
+    CREDO_AEQUALIS_S32 (_descriptor_proximus(), descriptor_ante);
+
+    CREDO_VERUM (filum_arborem_delere(via_dir));
+    regio_destruere(regio);
+}
+
+interior vacuum
+_sectio_directorium (
+    CredoContextus* c)
+{
+    _directorium_probare(c, FALSUM);
+}
+
+/* sub custodia: introitus readdir in REGIONE est (exemplar in ansa
+ * directorii), ergo lectio d_name non 'extra regionem' */
+interior vacuum
+_sectio_directorium_custoditum (
+    CredoContextus* c)
+{
+    _directorium_probare(c, VERUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -903,6 +1369,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "saltus obsoletus", _sectio_saltus_obsoletus, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "aedificata directorii", _sectio_directorium, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "aedificata directorii custodita",
+        _sectio_directorium_custoditum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

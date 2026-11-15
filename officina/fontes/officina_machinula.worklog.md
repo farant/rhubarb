@@ -470,3 +470,42 @@ Non-obvious points:
 Halts (VITIUM): "longjmp: ambitus insanus" (no magic word, or a
 record whose instruction / register is out of range), "longjmp:
 ambitus obsoletus" (count too high, or serial differs).
+
+## 2026-11-14 — directory, environment and identity built-ins (M5b I.2)
+
+Eight bridge rows: `getpid`, `lstat`, `opendir`, `readdir`,
+`closedir`, `rmdir`, `setenv`, `unsetenv`. With these (and I.1) the
+cursor goes from 0 to 92 of 476 root suites.
+
+- **The directory handle is a region block; the host `DIR*` is not in
+  program memory.** `readdir` in libc returns a pointer into libc's
+  buffer, which a program under custodia may not read. So `opendir`
+  allocates a `struct dirent` block in the region and hands its
+  address to the program as the `DIR*`. The host handle lives in a
+  host-side node (`DirectoriumApertum`, piscina, chained off
+  `Machinula.directoria`, free nodes reused). A handle is valid only
+  if a live node points at it, so a garbage pointer, a null and a
+  twice-closed handle all halt ("readdir: ansa insana" / "closedir:
+  ansa insana") and the program can never corrupt a host pointer.
+- **`readdir` copies `d_reclen` bytes, not `sizeof(struct dirent)`.**
+  The host entry sits in a packed buffer and can be shorter than the
+  struct; copying 1048 bytes could read past the buffer.
+- **Leftover directories are closed by `machinula_ansas_claudere`**,
+  not at the start of the next run: like `fopen` handles they must
+  survive between runs of one machinula (a session turn may open,
+  a later one read).
+- Session behaviour: `rmdir`, `setenv`, `unsetenv` refused under
+  `MACHINULA_RECUSARE_SCRIPTURAS`; the read calls allowed and noted
+  to lectiones (opendir D / A, lstat X / A). `getpid` is allowed for
+  now; its refusal comes with the process flag in I.3 (Fran's ruling).
+- `struct dirent` was already certified by auspex_posix (size 1048,
+  all offsets, `DT_DIR`), so no lexicon change.
+
+Found on the way: `getenv` returns a host pointer, unreadable under
+custodia (same class as readdir; `localtime` too). Not fixed here -
+desideratum 01M7EKXS9M9VPZBE0Z7EGT0AQ8.
+
+Test lesson: an "errno is written back" assertion must use an error
+code different from the previous call's, or a stale cell passes it.
+Two plants survived for that reason (lstat, rmdir) until the cases
+used ENOTDIR and ENOTEMPTY.
