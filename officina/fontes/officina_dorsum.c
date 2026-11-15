@@ -814,6 +814,14 @@ _vocatum_resolvere (
         && ((constans ConexioDescriptor*)symbolum->sedes)->signum
             == CONEXIO_SIGNUM_AEDIFICATUM)
     {
+        /* setjmp/longjmp tabulata interpretis mutant (M5b I.1) */
+        si (machinula_aedificatum_interpretis((s32)((constans
+                ConexioDescriptor*)symbolum->sedes)->index))
+        {
+            _compilationem_recusare(k,
+                "dorsum: aedificatum interpretis solius");
+            redde -I;
+        }
         redde VOCATUS_AEDIFICATUM((s32)((constans ConexioDescriptor*)
             symbolum->sedes)->index);
     }

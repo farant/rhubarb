@@ -6036,3 +6036,31 @@ M5b, filed as desiderata: callbacks (01M7DG3J), re-entrant machinula
 (01M7DG3N), the cursor native lane (01M7DG3S), sessio caching
 (01M7DG3W; compile cost is ~0.06 ms per function, so measure start-up
 first), backend leftovers incl. address folding and adrp (01M7DG3Z).
+
+## 2026-11-14 — M5b I.1: setjmp / longjmp in the interpreter
+
+INTENTIO: credo v2 leaves a failed section with longjmp; without the
+pair no root suite can run interpreted (plan `officina-m5b-plan-1.md`,
+task 1).
+
+RELATIO: `setjmp` and `longjmp` are built-ins of the machinula. The
+record lives in the caller's `jmp_buf` (six 64-bit words). Stale and
+garbage buffers halt by name ("longjmp: ambitus obsoletus" /
+"insanus"). The backend refuses a function that calls either
+("dorsum: aedificatum interpretis solius"); new public predicate
+`machinula_aedificatum_interpretis`. Details and the reasons for the
+frame serial and the `saltus_factus` flag: machinula worklog.
+
+Departure from the trial code: the call site skips its own
+bookkeeping after a jump (flag) instead of longjmp compensating the
+instruction index.
+
+Tests: fixture `saltus.medulla` (-> 42), section "saltus obsoletus"
+(interpreter, 22 assertions), section "saltus recusatus" (native, 15).
+Plants: 18, all red (5 of them by hanging: a wrong resume loops
+forever). One survivor on the first pass (count < 1 had no test of
+its own) fixed with a new case.
+
+Cursor sweep after the task: `0 praeteritae | 0 exitus mali | 1
+sisterae | 475 decipulae | 0 vitia | 0 ruinae / 476` - unchanged, as
+expected: every suite still stops at `getpid` (task 2).

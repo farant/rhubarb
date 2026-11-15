@@ -6439,6 +6439,12 @@ machinula_aedificatum_purum (
 vacuum*
 machinula_aedificatum_inscriptio (
     s32 aedificatum);                /* purum: functio libc; NIHIL */
+/* M5b I.1: aedificatum quod tabulata INTERPRETIS mutat (setjmp,
+ * longjmp) - a codice nativo vocari non potest, ne per pontem
+ * quidem; dorsum functionem vocantem recusat. */
+b32
+machinula_aedificatum_interpretis (
+    s32 aedificatum);
 
 /* pons: codex nativus aedificatum cum statu vocat - argumenta verba
  * canonica LXIV (f64 ut figura bitorum), pc et fp vocantis (halitus
@@ -14655,6 +14661,9 @@ nomen structura {
     b32            nativum;         /* ex catena x29 codicis nativi
                                      * restitutum (T9): relatio id
                                      * '[nativum]' signat */
+    i64 series;          /* numerus impulsus, numquam
+                                     * iteratus (M5b I.1): longjmp
+                                     * tabulatum SUUM inde agnoscit */
 } Tabulatum;
 
 nomen structura {
@@ -14709,6 +14718,13 @@ structura Machinula {
     /* M5 T7: dorsum nativum huius machinulae (NIHIL donec
      * machinula_nativum_compilare primum vocatur) */
     OfficinaDorsum* dorsum;
+    /* M5b I.1: saltus non locales. series_proxima per vitam
+     * machinulae crescit (aperire eam NON purgat - ambitus cursus
+     * prioris obsoletus manet); saltus_factus: longjmp tabulata
+     * mutavit, vocans aedificati nec fructum scribit nec
+     * instructionem promovet */
+    i64 series_proxima;
+    b32 saltus_factus;
 };
 
 interior FILE*
@@ -14724,6 +14740,11 @@ _punctum_invenire (
     constans Machinula* m,
                    s32  functio_index,
                    i32  instructio);
+interior b32
+_memoriam_probare (
+         Machinula* m,
+               i64  inscriptio,
+    memoriae_index  numerus);
 
 
 /* ==================================================
@@ -16432,6 +16453,109 @@ _aed_getenv (
     redde VERUM;
 }
 
+/* SALTUS NON LOCALES (M5b I.1). setjmp in ambitu vocantis (jmp_buf
+ * = int[48], CXCII octeti) sex verba LXIV scribit: numerum
+ * tabulatorum, cursorem stivae, instructionem vocationis setjmp,
+ * registrum destinationis eius, seriem tabulati, signum. longjmp
+ * tabulata ad numerum truncat, cursorem restituit, valorem in
+ * registrum scribit et post vocationem setjmp resumit.
+ * Tabulata INTERPRETIS mutantur: codex nativus haec vocare nequit
+ * (machinula_aedificatum_interpretis; dorsum recusat nominatim).
+ * DIFFERENTIA NOMINATA: registra tabulati setjmp post saltum
+ * valores TEMPORIS SALTUS tenent (clang -O0 idem facit; lex C
+ * localia non volatilia mutata indeterminata dicit). */
+#define SALTUS_VERBA      VI
+#define SALTUS_SIGNUM     ((i64)0x53414C5455533031)   /* "SALTUS01" */
+
+interior b32
+_aed_setjmp (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    constans Tabulatum* t = m->tabulatum_summum;
+                   i64  verba[SALTUS_VERBA];
+
+    (vacuum)n;
+    si (!_memoriam_probare(m, a[ZEPHYRUM], magnitudo(verba)))
+    {
+        redde FALSUM;
+    }
+    verba[ZEPHYRUM]  = (i64)officina_xar_numerus(m->tabulata);
+    verba[I]         = (i64)m->stiva_cursor;
+    verba[II]        = (i64)t->instructio;
+    verba[III]      = (i64)(s64)
+        t->plana->instructiones[t->instructio].destinatio;
+    verba[IV]  = t->series;
+    verba[V]   = SALTUS_SIGNUM;
+    memcpy((vacuum*)(memoriae_index)a[ZEPHYRUM], verba,
+        magnitudo(verba));
+    *fr = ZEPHYRUM;
+    redde VERUM;
+}
+
+interior b32
+_aed_longjmp (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    Tabulatum* t;
+          i64  verba[SALTUS_VERBA];
+          i64  valor = _canonicum(a[I], MEDULLA_TYPUS_S32);
+          s64  destinatio;
+
+    (vacuum)n;
+    si (!_memoriam_probare(m, a[ZEPHYRUM], magnitudo(verba)))
+    {
+        redde FALSUM;
+    }
+    memcpy(verba, (constans vacuum*)(memoriae_index)a[ZEPHYRUM],
+        magnitudo(verba));
+    si (verba[V] != SALTUS_SIGNUM || verba[ZEPHYRUM] < (i64)I)
+    {
+        _vitium(m, "longjmp: ambitus insanus");
+        redde FALSUM;
+    }
+    /* tabulatum quod setjmp vocavit rediit: aut numerus minor, aut
+     * in loco eius tabulatum ALIUD stat (series differt) */
+    si (verba[ZEPHYRUM] > (i64)officina_xar_numerus(m->tabulata))
+    {
+        _vitium(m, "longjmp: ambitus obsoletus");
+        redde FALSUM;
+    }
+    t = officina_xar_obtinere(m->tabulata, (i32)verba[ZEPHYRUM] - I);
+    si (t->series != verba[IV])
+    {
+        _vitium(m, "longjmp: ambitus obsoletus");
+        redde FALSUM;
+    }
+    destinatio = (s64)verba[III];
+    si (   verba[II]  >= (i64)t->plana->numerus
+        || destinatio >= (s64)officina_xar_numerus(t->functio->registra))
+    {
+        _vitium(m, "longjmp: ambitus insanus");
+        redde FALSUM;
+    }
+    officina_xar_truncare(m->tabulata, (i32)verba[ZEPHYRUM]);
+    m->tabulatum_summum  = t;
+    m->stiva_cursor      = (memoriae_index)verba[I];
+    si (valor == ZEPHYRUM)
+    {
+        valor = I;   /* lex C: longjmp(b, 0) ut 1 traditur */
+    }
+    si (destinatio >= ZEPHYRUM)
+    {
+        t->registra[destinatio] = valor;
+    }
+    t->instructio     = (i32)verba[II] + I;
+    m->saltus_factus  = VERUM;
+    *fr               = ZEPHYRUM;
+    redde VERUM;
+}
+
 /* inscriptio functionis libc ut monstrator genericus (typus verus
  * per conventionem AAPCS64 a vocante nativo servatur) */
 nomen vacuum (*AedificatumPurum)(vacuum);
@@ -16541,7 +16665,10 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "clock", _aed_clock, NIHIL },
     /* canalis lectionum: lib/lectiones.c legit FABRICA_LECTIONES */
     { "getenv", _aed_getenv,
-        (AedificatumPurum)getenv }
+        (AedificatumPurum)getenv },
+    /* M5b I.1: saltus non locales (interpretis solius) */
+    { "setjmp", _aed_setjmp, NIHIL },
+    { "longjmp", _aed_longjmp, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */
@@ -16999,6 +17126,8 @@ _tabulatum_impellere (
     t->basis_arcarum = basis_arcarum;
     t->destinatio_vocantis = destinatio_vocantis;
     t->nativum = FALSUM;
+    m->series_proxima += I;
+    t->series = m->series_proxima;
     m->stiva_cursor += opus;
     si (m->stiva_cursor > m->apex_stivae)
     {
@@ -17142,6 +17271,16 @@ machinula_aedificatum_purum (
     redde aedificatum >= ZEPHYRUM
         && (i32)aedificatum < (i32)AEDIFICATA_NUMERUS
         && AEDIFICATA[aedificatum].purum != NIHIL;
+}
+
+b32
+machinula_aedificatum_interpretis (
+    s32 aedificatum)
+{
+    redde aedificatum >= ZEPHYRUM
+        && (i32)aedificatum < (i32)AEDIFICATA_NUMERUS
+        && (   AEDIFICATA[aedificatum].pons == _aed_setjmp
+            || AEDIFICATA[aedificatum].pons == _aed_longjmp);
 }
 
 vacuum*
@@ -18630,6 +18769,13 @@ machinula_gradus (Machinula* m)
                         argumenta, numerus_argumentorum, &fructus))
                 {
                     frange;   /* halitus iam positus */
+                }
+                si (m->saltus_factus)
+                {
+                    /* longjmp: tabulata mutata, resumptio iam
+                     * posita - t fortasse iam solutum */
+                    m->saltus_factus = FALSUM;
+                    frange;
                 }
                 si (instructio->destinatio >= ZEPHYRUM)
                 {
@@ -28240,6 +28386,14 @@ _vocatum_resolvere (
         && ((constans ConexioDescriptor*)symbolum->sedes)->signum
             == CONEXIO_SIGNUM_AEDIFICATUM)
     {
+        /* setjmp/longjmp tabulata interpretis mutant (M5b I.1) */
+        si (machinula_aedificatum_interpretis((s32)((constans
+                ConexioDescriptor*)symbolum->sedes)->index))
+        {
+            _compilationem_recusare(k,
+                "dorsum: aedificatum interpretis solius");
+            redde -I;
+        }
         redde VOCATUS_AEDIFICATUM((s32)((constans ConexioDescriptor*)
             symbolum->sedes)->index);
     }

@@ -6746,6 +6746,82 @@ _sectio_corpus_fluxus (
         (s32)(magnitudo(functiones) / magnitudo(functiones[ZEPHYRUM])));
 }
 
+
+    /* ==================================================
+     * M5b I.1: saltus non locales - dorsum recusat
+     * ================================================== */
+
+/* setjmp et longjmp tabulata INTERPRETIS mutant: functio quae ea
+ * vocat nativa fieri non potest (recusatur nominatim, interpretata
+ * currit, fructus idem) */
+interior vacuum
+_sectio_saltus_recusatus (
+    CredoContextus* c)
+{
+       Machinula* m;
+    StatusCursus  s;
+          chorda  causa;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina,
+        "modulus \"probatio/saltus_recusatus.medulla\"\n"
+        "\n"
+        "externum $setjmp (i64) -> s32\n"
+        "externum $longjmp (i64, s32) -> vacuum\n"
+        "\n"
+        "functio $capit () -> s32\n"
+        "@initium:\n"
+        "    %b = arca 192, 8\n"
+        "    %r = vocare.s32 $setjmp, i64 %b\n"
+        "    %z = aequalis.s32 %r, 0\n"
+        "    ramus %z -> @primum | @post\n"
+        "@primum:\n"
+        "    vocare $longjmp, i64 %b, s32 42\n"
+        "    redde 0\n"
+        "@post:\n"
+        "    redde %r\n"
+        "\n"
+        "functio $iacit (i64 %b) -> vacuum\n"
+        "@initium:\n"
+        "    vocare $longjmp, i64 %b, s32 3\n"
+        "    redde\n"
+        "\n"
+        "functio $main () -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $capit\n"
+        "    redde %t\n");
+    CREDO_NECESSE_NON_NIHIL (m);
+
+    s = _statum_capere(c->piscina, m, "main");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)XLII);
+
+    CREDO_FALSUM (machinula_nativum_compilare(m, _ch("capit"),
+        &causa));
+    CREDO_CHORDA_CONTINET (causa, chorda_ex_literis(
+        "dorsum: aedificatum interpretis solius", c->piscina));
+    CREDO_FALSUM (machinula_nativum_compilare(m, _ch("iacit"),
+        &causa));
+    CREDO_CHORDA_CONTINET (causa, chorda_ex_literis(
+        "dorsum: aedificatum interpretis solius", c->piscina));
+
+    /* recusata interpretata currit */
+    s = _statum_capere(c->piscina, m, "main");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)XLII);
+
+    /* praedicatum publicum */
+    CREDO_VERUM (machinula_aedificatum_interpretis(
+        machinula_aedificatum_quaerere(_ch("setjmp"))));
+    CREDO_VERUM (machinula_aedificatum_interpretis(
+        machinula_aedificatum_quaerere(_ch("longjmp"))));
+    CREDO_FALSUM (machinula_aedificatum_interpretis(
+        machinula_aedificatum_quaerere(_ch("strlen"))));
+    CREDO_FALSUM (machinula_aedificatum_interpretis(
+        machinula_aedificatum_quaerere(_ch("malloc"))));
+    CREDO_FALSUM (machinula_aedificatum_interpretis(-I));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "parare", _sectio_parare, _sectionem_parare, _sectionem_purgare,
         NIHIL,
@@ -6875,6 +6951,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "scalaria C", _sectio_corpus_scalaria, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "fluxus C", _sectio_corpus_fluxus, _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
+    { "saltus recusatus", _sectio_saltus_recusatus, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

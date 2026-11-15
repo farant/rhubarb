@@ -121,9 +121,10 @@ _sectio_prima (
             "officina/probationes/fixa/machinula/fluxus.medulla",
             "officina/probationes/fixa/machinula/vocationes.medulla",
             "officina/probationes/fixa/machinula/data.medulla",
-            "officina/probationes/fixa/machinula/sistere.medulla"
+            "officina/probationes/fixa/machinula/sistere.medulla",
+            "officina/probationes/fixa/machinula/saltus.medulla"
         };
-        i32 numerus_fixturarum = IX;
+        i32 numerus_fixturarum = X;
         i32 i;
 
         per (i = ZEPHYRUM; i < numerus_fixturarum; i++)
@@ -678,6 +679,213 @@ _sectio_arca_recursio (
     regio_destruere(regio);
 }
 
+
+/* ==================================================
+ * PROBARE: saltus non locales - ambitus obsoletus et insanus
+ * (M5b I.1)
+ * ================================================== */
+
+#define TEXTUS_SALTUS_OBSOLETI \
+    "modulus \"saltus_obsoletus.medulla\"\n" \
+    "\n" \
+    "externum $setjmp (i64) -> s32\n" \
+    "externum $longjmp (i64, s32) -> vacuum\n" \
+    "\n" \
+    "functio $pone (i64 %b) -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $setjmp, i64 %b\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $salit (i64 %b) -> s32\n" \
+    "@initium:\n" \
+    "    vocare $longjmp, i64 %b, s32 9\n" \
+    "    redde 0\n" \
+    "\n" \
+    "functio $brevis () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    %r = vocare.s32 $pone, i64 %b\n" \
+    "    vocare $longjmp, i64 %b, s32 9\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $series () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    %r = vocare.s32 $pone, i64 %b\n" \
+    "    %r = vocare.s32 $salit, i64 %b\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $insanus () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    scribere.i64 %b, 0\n" \
+    "    %p = addere.i64 %b, 8\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    %p = addere.i64 %b, 16\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    %p = addere.i64 %b, 24\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    %p = addere.i64 %b, 32\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    %p = addere.i64 %b, 40\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    vocare $longjmp, i64 %b, s32 9\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $numeratus () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    %r = vocare.s32 $setjmp, i64 %b\n" \
+    "    %p = addere.i64 %b, 40\n" \
+    "    scribere.i64 %p, 0\n" \
+    "    vocare $longjmp, i64 %b, s32 9\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $sine_numero () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    %r = vocare.s32 $setjmp, i64 %b\n" \
+    "    scribere.i64 %b, 0\n" \
+    "    vocare $longjmp, i64 %b, s32 9\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $corruptus () -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    %r = vocare.s32 $setjmp, i64 %b\n" \
+    "    %p = addere.i64 %b, 16\n" \
+    "    scribere.i64 %p, 1000000\n" \
+    "    vocare $longjmp, i64 %b, s32 9\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $nullus_capit () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $setjmp, i64 0\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $nullus_iacit () -> s32\n" \
+    "@initium:\n" \
+    "    vocare $longjmp, i64 0, s32 9\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $descendit (i64 %b, s32 %n, s32 %v) -> vacuum\n" \
+    "@initium:\n" \
+    "    %z = aequalis.s32 %n, 0\n" \
+    "    ramus %z -> @salit | @infra\n" \
+    "@salit:\n" \
+    "    vocare $longjmp, i64 %b, s32 %v\n" \
+    "    redde\n" \
+    "@infra:\n" \
+    "    %m = subtrahere.s32 %n, 1\n" \
+    "    vocare $descendit, i64 %b, s32 %m, s32 %v\n" \
+    "    redde\n" \
+    "\n" \
+    "functio $iterat (s32 %k) -> s32\n" \
+    "@initium:\n" \
+    "    %b = arca 192, 8\n" \
+    "    %r = vocare.s32 $setjmp, i64 %b\n" \
+    "    %z = minor.s32 %r, %k\n" \
+    "    ramus %z -> @iterum | @finis\n" \
+    "@iterum:\n" \
+    "    %w = addere.s32 %r, 1\n" \
+    "    vocare $descendit, i64 %b, s32 8, s32 %w\n" \
+    "    redde 0\n" \
+    "@finis:\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $semel () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $iterat, s32 1\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $saepe () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $iterat, s32 40\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $sanus () -> s32\n" \
+    "@initium:\n" \
+    "    redde 42\n"
+
+interior vacuum
+_sectio_saltus_obsoletus (
+    CredoContextus* c)
+{
+            Regio* regio = NIHIL;
+        Machinula* machinula = _machinulam_parare(c->piscina,
+            _ch(TEXTUS_SALTUS_OBSOLETI), &regio);
+    MachinulaExitus exitus;
+     memoriae_index apex_semel;
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+
+    /* tabulatum quod setjmp vocavit iam rediit: numerus
+     * tabulatorum minor */
+    exitus = machinula_currere(machinula, _ch("brevis"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "longjmp: ambitus obsoletus"));
+
+    /* numerus tabulatorum idem, tabulatum ALIUD (series differt) */
+    exitus = machinula_currere(machinula, _ch("series"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "longjmp: ambitus obsoletus"));
+
+    /* ambitus a setjmp numquam scriptus */
+    exitus = machinula_currere(machinula, _ch("insanus"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "longjmp: ambitus insanus"));
+
+    /* signum deletum, numerus tabulatorum validus: insanus (non
+     * obsoletus - signum ANTE seriem probatur) */
+    exitus = machinula_currere(machinula, _ch("numeratus"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "longjmp: ambitus insanus"));
+
+    /* ambitus verus, numerus tabulatorum in nihilum versus */
+    exitus = machinula_currere(machinula, _ch("sine_numero"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "longjmp: ambitus insanus"));
+
+    /* ambitus verus, instructio resumptionis corrupta */
+    exitus = machinula_currere(machinula, _ch("corruptus"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "longjmp: ambitus insanus"));
+
+    /* monstrator nullus: vitium memoriae, non ruina */
+    exitus = machinula_currere(machinula, _ch("nullus_capit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "memoria: monstrator nullus/humilis"));
+    exitus = machinula_currere(machinula, _ch("nullus_iacit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "memoria: monstrator nullus/humilis"));
+
+    /* cursor stivae restituitur: saltus XL ex octo tabulatis
+     * profundioribus apicem stivae saltus unius non superant */
+    exitus = machinula_currere(machinula, _ch("semel"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)I);
+    apex_semel  = machinula_stiva_apex(machinula);
+    exitus      = machinula_currere(machinula, _ch("saepe"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XL);
+    CREDO_VERUM (machinula_stiva_apex(machinula) == apex_semel);
+
+    /* machinula post halitus adhuc currit */
+    exitus = machinula_currere(machinula, _ch("sanus"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XLII);
+
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -693,6 +901,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "arca in ansa", _sectio_arca_ansa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arca recursio", _sectio_arca_recursio, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "saltus obsoletus", _sectio_saltus_obsoletus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

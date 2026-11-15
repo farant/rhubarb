@@ -428,3 +428,45 @@ machinula_currere only):
 The ratio is against the M5 backend, which loads addresses as
 constants and folds nothing; against optimized native code the gap
 is larger and unmeasured. Table and context: phase-log, "M5 RELATIO".
+
+## 2026-11-14 — setjmp / longjmp as interpreter built-ins (M5b I.1)
+
+credo v2 aborts a section with longjmp, so no root suite ran in the
+interpreter. The two are now rows in `AEDIFICATA`.
+
+The jump record is six 64-bit words written into the caller's
+`jmp_buf` (`int[48]`, 192 bytes): frame count, stack cursor, index of
+the `vocare` that called setjmp, its destination register, the
+frame's serial, a magic word. longjmp truncates the frame list to the
+count, restores the stack cursor, writes the value into the register
+and resumes after the setjmp call.
+
+Non-obvious points:
+
+- **Why a serial.** "Frame count <= current count" does not prove the
+  setjmp frame is still alive: it may have returned and a different
+  frame may sit at the same depth. Each pushed frame gets
+  `Tabulatum.series` from `Machinula.series_proxima`, which is never
+  reset (not even by `machinula_aperire`), so a buffer from an
+  earlier run on the same machinula is stale too.
+- **Why a flag and not an index adjustment.** The built-in call site
+  writes the result register and does `t->instructio += I` after the
+  bridge returns, on its own `t`, which after a jump may be a popped
+  frame (or, in a same-frame jump, the target itself). The trial code
+  compensated with "minus one if same frame". Instead longjmp sets
+  `saltus_factus`; the call site sees it, clears it and touches
+  nothing.
+- **Interpreter only.** The bridges edit the interpreter's frame
+  list. Native code has no frame there, so the backend refuses any
+  function that calls them ("dorsum: aedificatum interpretis
+  solius"), through `machinula_aedificatum_interpretis`. When native
+  code can call interpreted code (slice 3), a longjmp across a native
+  frame must be decided there; today it cannot happen.
+- **Named difference.** After a jump the setjmp frame's registers
+  hold their values from the time of the jump, not from the time of
+  setjmp. C says modified non-volatile locals are indeterminate;
+  memory (arca) is exact.
+
+Halts (VITIUM): "longjmp: ambitus insanus" (no magic word, or a
+record whose instruction / register is out of range), "longjmp:
+ambitus obsoletus" (count too high, or serial differs).

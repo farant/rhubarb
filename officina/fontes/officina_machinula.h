@@ -159,6 +159,12 @@ machinula_aedificatum_purum (
 vacuum*
 machinula_aedificatum_inscriptio (
     s32 aedificatum);                /* purum: functio libc; NIHIL */
+/* M5b I.1: aedificatum quod tabulata INTERPRETIS mutat (setjmp,
+ * longjmp) - a codice nativo vocari non potest, ne per pontem
+ * quidem; dorsum functionem vocantem recusat. */
+b32
+machinula_aedificatum_interpretis (
+    s32 aedificatum);
 
 /* pons: codex nativus aedificatum cum statu vocat - argumenta verba
  * canonica LXIV (f64 ut figura bitorum), pc et fp vocantis (halitus
