@@ -619,3 +619,8 @@ per the executing-plans contract, then merge to main on Fran's word
   5.4e-7. Plants 4/4 red (twiddle sign, inverse scale, Hann gain,
   cursor L only). Test locals renamed for the lint (`_dft` →
   `_directa_lenta`, Parseval section `_energia_probare`).
+- **T3:** reader in `lib/sonus_wav.c`; tests as 5 new sections in the
+  writer's existing suite `probatio_sonus_wav.c` (plan: extend if one
+  exists) - 8/8 sections, 63 checks. Plants 4/4 red (/32768, pad byte,
+  float clamp, data length). Refusal reasons quote found values in
+  Arabic digits.
