@@ -367,6 +367,7 @@ declare -a SOURCE_FILES=(
     "lib/similitudo.c"
     "lib/situs.c"
     "lib/sonitus.c"
+    "lib/sonoritas.c"
     "lib/sonus.c"
     "lib/sonus_wav.c"
     "lib/sors.c"

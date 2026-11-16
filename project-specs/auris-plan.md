@@ -624,3 +624,13 @@ per the executing-plans contract, then merge to main on Fran's word
   exists) - 8/8 sections, 63 checks. Plants 4/4 red (/32768, pad byte,
   float clamp, data length). Refusal reasons quote found values in
   Arabic digits.
+- **T4 (43ed30f06):** four headers; `brevis` (short macro) → `series_*`
+  / `sonoritas_*`; onset times as refined list `initia`;
+  `auris_picturam_componere` returns the spectrogram Imago (ctx of
+  `auris_imago_fons`); analysis carries frame length, hop, frequency
+  range. Glossary banda, partialis, spectrogramma, dbfs. Fran approved.
+- **T5:** EBU Tech 3341 v4 / 3342 tables and BS.1770 coefficients read
+  first (spec AUDIENDA closed; cases in `lib/sonoritas.worklog.md`).
+  `lib/sonoritas.c`, `probatio_sonoritas` 6 sections / 42 checks, first
+  run green; derived K-weighting = BS.1770 tables within 0.002 LU.
+  Plants 5/5 red. Rulings: silence → ambitus 0 LU; <400 ms → FUNDUS.
