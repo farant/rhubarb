@@ -383,8 +383,14 @@ _vitia_probare (
     x = _basis(p);
     a = auris_metiri(x, 48000, I, 48000, NIHIL, p);
     CREDO_AEQUALIS_I32(a->vitiorum_numerus, ZEPHYRUM);
+    CREDO_VERUM(a->sutura == AURIS_ABSENS
+                && a->sutura_limes == AURIS_ABSENS);
     a = auris_metiri(x, 48000, I, 48000, &circulus, p);
     CREDO_AEQUALIS_I32(a->vitiorum_numerus, ZEPHYRUM);
+    /* sutura mensa etiam sana (relatio lineam 'sutura' scribit) */
+    CREDO_VERUM(a->sutura != AURIS_ABSENS && a->sutura >= 0.0f);
+    CREDO_VERUM(a->sutura_limes >= 0.001f);
+    CREDO_VERUM(a->sutura <= a->sutura_limes);
     /* crepitus */
     x         = _basis(p);
     x[24000]  += 0.5f;
@@ -441,6 +447,7 @@ _vitia_probare (
     x = _sinus(0.5, 440.0, 48030, 48000, p);
     a = auris_metiri(x, 48030, I, 48000, &circulus, p);
     CREDO_AEQUALIS_I32(_vitia(a, AURIS_VITIUM_SUTURA, NIHIL, NIHIL), I);
+    CREDO_VERUM(a->sutura > a->sutura_limes);
     a = auris_metiri(x, 48030, I, 48000, NIHIL, p);
     CREDO_AEQUALIS_I32(_vitia(a, AURIS_VITIUM_SUTURA, NIHIL, NIHIL),
                        ZEPHYRUM);

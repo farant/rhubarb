@@ -173,3 +173,16 @@ number).
 - **Plants 3/3 red:** linear frequency axis → brightest row 1 kHz
   check; flipped spectrogram → same; label 40 px left → walker
   `r.intra`.
+
+## 2026-11-16 - T10: the seam gets a reading even when clean
+
+`AurisAnalysis.sutura` (the jump from the last sample to the first,
+against slope prediction) and `sutura_limes` (max(10 × mean second
+difference, 0.001)) are set whenever `circulus` is on, and are
+AURIS_ABSENS otherwise. The report prints
+`sutura saltus X · limes Y · sana|VITIUM`; JSON carries both (null
+without circulus). Reason: under `auditio -circulus` a clean loop left
+no trace, so the check's result was invisible. Observed: crepitus
+plain render saltus 0.0005 / limes 0.0049, sine_sutura 0.0000; noise
+textures get a high limit (their own sample roughness), so only a jump
+well above the noise counts.

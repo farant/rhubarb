@@ -190,8 +190,21 @@ _relatio_probare (
     r = _relatio(a, "sinus", p);
     CREDO_VERUM(_ordine(r, ordo, XIII));
     CREDO_VERUM(_invenire(r, ZEPHYRUM, "\n  stereo") < 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "\n  sutura") < 0);
     CREDO_VERUM(_invenire(r, ZEPHYRUM, "A4 +0") >= 0);
     CREDO_VERUM(_finita_relatio(r));
+    /* circulus: linea sutura etiam sana (CDXL cycli integri) */
+    {
+        AurisOptiones o;
+
+        o.circulus  = VERUM;
+        o.ordines   = ZEPHYRUM;
+        a           = auris_metiri(x, 48000, I, 48000, &o, p);
+        r           = _relatio(a, "circulus", p);
+        CREDO_VERUM(_invenire(r, ZEPHYRUM, "\n  sutura      saltus ")
+                    >= 0);
+        CREDO_VERUM(_invenire(r, ZEPHYRUM, " · sana\n") >= 0);
+    }
     /* stereo et vitium */
     y = (f32*)piscina_allocare(p, 96000 * magnitudo(f32));
     per (t = ZEPHYRUM; t < 48000; t++)
@@ -280,6 +293,9 @@ _json_probare (
     CREDO_AEQUALIS_I32(json_tabulatum_numerus(
                            json_objectum_capere(res.radix, "vitia")),
                        a->vitiorum_numerus);
+    /* sutura sine circulo: null */
+    CREDO_VERUM(json_est_nullum(json_objectum_capere(
+        json_objectum_capere(res.radix, "summarium"), "sutura")));
     piscina_destruere(p);
 }
 

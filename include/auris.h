@@ -212,6 +212,13 @@ nomen structura {
     f32 aequilibrium_db;               /* L - R */
     f32 iactura_mono_db;               /* (L+R)/2 contra L, R */
 
+    /* sutura (D13): solum cum optiones->circulus, aliter AURIS_ABSENS;
+     * vitium SUTURA cum sutura > sutura_limes */
+    f32 sutura;                        /* saltus ultimo -> primo contra
+                                          praedictionem clivi */
+    f32 sutura_limes;                  /* max(X x clivi mutatio media,
+                                          0.001) */
+
     /* catalogi */
     AurisVitium* vitia;
             i32  vitiorum_numerus;

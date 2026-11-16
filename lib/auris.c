@@ -795,12 +795,14 @@ auris_metiri (
         redde NIHIL;
     }
     memset(a, ZEPHYRUM, magnitudo(AurisAnalysis));
-    n_exempla      = quadra * canales;
-    a->quadra      = quadra;
-    a->canales     = canales;
-    a->frequentia  = frequentia;
-    a->duratio     = (f32)quadra / (f32)frequentia;
-    a->stereo      = canales == II;
+    n_exempla        = quadra * canales;
+    a->quadra        = quadra;
+    a->canales       = canales;
+    a->frequentia    = frequentia;
+    a->duratio       = (f32)quadra / (f32)frequentia;
+    a->stereo        = canales == II;
+    a->sutura        = AURIS_ABSENS;
+    a->sutura_limes  = AURIS_ABSENS;
     a->ordines          = (optiones != NIHIL && optiones->ordines > I)
                           ? optiones->ordines : AURIS_ORDINES_ORDINARII;
     longitudo             = _longitudo_fenestrae(frequentia);
@@ -1573,6 +1575,10 @@ auris_metiri (
             }
         }
         secunda /= (f64)((quadra - II) * canales);
+
+        a->sutura        = (f32)error;
+        a->sutura_limes  = (f32)(10.0 * secunda > 1e-3 ? 10.0 * secunda
+                                                       : 1e-3);
         si (error > 10.0 * secunda && error > 1e-3)
         {
             _vitium_addere(a, AURIS_VITIUM_SUTURA, a->duratio,

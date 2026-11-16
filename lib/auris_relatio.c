@@ -259,6 +259,15 @@ _summarium (
         _n(t, (f64)a->iactura_mono_db, I);
         _l(t, " dB\n");
     }
+    si (a->sutura != AURIS_ABSENS)
+    {
+        _l(t, "  sutura      saltus ");
+        _n(t, (f64)a->sutura, IV);
+        _l(t, " · limes ");
+        _n(t, (f64)a->sutura_limes, IV);
+        _l(t, a->sutura
+            > a->sutura_limes ? " · VITIUM\n" : " · sana\n");
+    }
     /* chroma: classes >= 0.2, descendens */
     per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
     {
@@ -654,6 +663,8 @@ auris_json_scribere (
     {
         json_objectum_ponere(s, "stereo", json_nullum_creare(piscina));
     }
+    _ponere(s, "sutura", piscina, a->sutura);
+    _ponere(s, "sutura_limes", piscina, a->sutura_limes);
     json_objectum_ponere(radix, "summarium", s);
     per (k = ZEPHYRUM; k < a->vitiorum_numerus; k++)
     {

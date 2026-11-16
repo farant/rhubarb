@@ -666,3 +666,14 @@ per the executing-plans contract, then merge to main on Fran's word
   const, because the ImagoFons ctx is `vacuum*` (-Wcast-qual). The
   `radius` picture shows a white 20–40 Hz band: real DC from its 18%
   pulse.
+- **T10:** `auditio -inspicere` for every render mode plus `-wav`;
+  `-imago`, `-json`, `-conferre B` (WAV or `preset[:seed]`),
+  `-circulus` (preset/WAV). Each mode already ends in one f32 buffer,
+  so two helpers feed both `-via` and `-inspicere`. Exit 0/1/2 (faults
+  are not an error). Ruling: `AurisAnalysis.sutura`/`sutura_limes`
+  added and the report prints a `sutura` line whenever the seam was
+  measured, because a clean loop otherwise left no trace. auditio_fumus
+  IX: 13 checks. Plants: 4/4 red in auditio (one survived first; fixed
+  by pinning the 100 ms crossfade cut) and 3/3 in auris. Eye check:
+  korobeiniki and Ps 116 PNGs read correctly; korobeiniki has 14
+  clicks and DC (filed).
