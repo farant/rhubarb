@@ -15,6 +15,9 @@
 #include "auscultatio.h"
 #include "auris.h"
 #include "credo.h"
+#include "chorda_aedificator.h"
+#include "filum.h"
+#include "lectiones.h"
 #include <math.h>
 #include <stdio.h>
 
@@ -1023,6 +1026,80 @@ _nota_probare (
 }
 
 
+/* praeparata XVII ad semen I (spec V.2, D9): linea per praeparatum,
+ * IV cifrae significantes; AURIS_SCRIBERE=1 tabulam rescribit (mutatio
+ * praeparati deliberata: causa in commissione) */
+#define VIA_PRAEPARATORUM "probationes/fixa/auris/praeparata.tsv"
+
+interior vacuum
+_praeparata_probare (
+    CredoContextus* c)
+{
+    ChordaAedificator* t;
+               chorda  nostra;
+               chorda  fixa;
+                  i32  k;
+                  s32  i;
+                  s32  linea = I;
+
+    t = chorda_aedificator_creare(c->piscina, M * IV);
+    CREDO_NECESSE(t != NIHIL);
+    CREDO_AEQUALIS_I32(sonitus_praeparatorum_numerus(), XVII);
+    chorda_aedificator_appendere_literis(t, "# titulus\tduratio\tapex\t"
+        "centrum\tplanities\timpetus\tbanda\taltitudo (semen I; "
+        "AURIS_SCRIBERE=1 rescribit)\n");
+    per (k = ZEPHYRUM; k < sonitus_praeparatorum_numerus(); k++)
+    {
+               constans character* titulus;
+        constans SonitusParametra* s;
+                          Piscina* q;
+                              f32* x;
+                              i32  n;
+                    AurisAnalysis* a;
+                        character  ordo[CCLVI];
+
+        titulus  = sonitus_praeparati_titulus(k);
+        s        = sonitus_praeparatum(titulus);
+        q = piscina_generare_dynamicum("auris_praeparatum",
+            4194304);
+        CREDO_NECESSE(q != NIHIL && s != NIHIL);
+        n = sonitus_longitudo(s, I);
+        x = (f32*)piscina_allocare(q,
+            (memoriae_index)n * magnitudo(f32));
+        n = sonitus_reddere(s, I, x, n);
+        a = auris_metiri(x, n, I, 48000, NIHIL, q);
+        CREDO_NECESSE(a != NIHIL);
+        sprintf(ordo, "%s\t%.4g\t%.4g\t%.4g\t%.4g\t%.4g\t%s\t%.4g\n",
+                titulus, (f64)a->duratio, (f64)a->apex_dbfs,
+                (f64)a->centrum_medium, (f64)a->planities_media,
+                (f64)a->impetus,
+                auris_bandae_titulus(a->banda_dominans),
+                (f64)a->altitudo_media);
+        chorda_aedificator_appendere_literis(t, ordo);
+        piscina_destruere(q);
+    }
+    nostra = chorda_aedificator_spectare(t);
+    si (lectiones_ambitus("AURIS_SCRIBERE") != NIHIL)
+    {
+        CREDO_VERUM(filum_scribere(VIA_PRAEPARATORUM, nostra));
+        imprimere("  scriptum: %s\n", VIA_PRAEPARATORUM);
+        redde;
+    }
+    fixa = filum_legere_totum(VIA_PRAEPARATORUM, c->piscina);
+    /* linea prima discors monstratur */
+    per (i = ZEPHYRUM; i < (s32)nostra.mensura && i < (s32)fixa.mensura
+                       && nostra.datum[i] == fixa.datum[i]; i++)
+    {
+        linea += nostra.datum[i] == '\n' ? I : ZEPHYRUM;
+    }
+    si (!chorda_aequalis(nostra, fixa))
+    {
+        imprimere("  praeparata: discordia in linea %d "
+                  "(AURIS_SCRIBERE=1 si deliberata)\n", (int)linea);
+    }
+    CREDO_VERUM(chorda_aequalis(nostra, fixa));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "gradus et forma (sinus)", _gradus_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1049,6 +1126,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "partialia", _partialia_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "chroma", _chroma_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nota", _nota_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "praeparata (D9)", _praeparata_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

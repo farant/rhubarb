@@ -186,3 +186,30 @@ no trace, so the check's result was invisible. Observed: crepitus
 plain render saltus 0.0005 / limes 0.0049, sine_sutura 0.0000; noise
 textures get a high limit (their own sample roughness), so only a jump
 well above the noise counts.
+
+## 2026-11-16 - T11: pins and the blind test
+
+- **Pins (spec V.2, D9):** `probationes/fixa/auris/praeparata.tsv`,
+  one row per preset at seed 1: duration, peak, centroid, flatness,
+  attack, dominant band, median pitch (`%.4g`). `AURIS_SCRIBERE=1`
+  rewrites it (read through `lectiones_ambitus`). Plant: laqueus
+  amplitude 0.30 → 0.31 (≈0.3 dB) → red. Read through by eye. Notes:
+  tympanum_grave peaks at −0.10 dBFS (no headroom). crepitus's "pitch"
+  of 72 Hz is YIN on a few noise frames (the report also shows the
+  voiced fraction). Flatness is low for band-limited noise (passus
+  0.003), because the empty upper bins collapse the geometric mean.
+- **Harness `tools/auris_caecum.sh DIR [seed]`:** shuffles with awk
+  `srand(seed)`, writes A..Q `.txt` + `.png`, and puts the key in
+  `DIR.clavis` outside DIR. Report line 1 names the preset ("auris:
+  radius (semen 1)"), so it is rewritten to "auris: X". I checked the
+  reports for every preset name: only "passus" appears, as the hop-size
+  term in every header, which can't distinguish anything.
+- **Blind test (spec V.3): 17/17.** A fresh agent got only the directory
+  and the spec's description table (no repo, no key). Its narrowest
+  calls: fragor/tympanum_grave (split on length and depth),
+  clausum/pedis/quassatio and scopae/quassatio (centroid, attack
+  shape), baculum/punctum (pitched blip; decided by elimination),
+  crepitus/rivus (onset count 45 vs 1). The measurements that would
+  separate them are filed as desideratum 01M7K9EX32: noise share in the
+  body, decay constant, grain/micro-onset density, onset noise-to-tone
+  ratio, and event rate and regularity. These feed arc step 4.

@@ -677,3 +677,10 @@ per the executing-plans contract, then merge to main on Fran's word
   by pinning the 100 ms crossfade cut) and 3/3 in auris. Eye check:
   korobeiniki and Ps 116 PNGs read correctly; korobeiniki has 14
   clicks and DC (filed).
+- **T11:** pins: 17 rows at seed 1 (`praeparata.tsv`, `AURIS_SCRIBERE=1`);
+  plant (laqueus amplitude +0.01) red. `tools/auris_caecum.sh`
+  shuffles, writes A..Q, keeps the key outside DIR, and rewrites the
+  name-bearing report line 1. **Blind test 17/17** by a fresh agent with
+  only the directory and the description table. Narrow pairs and the
+  measurements that would separate them are in desideratum 01M7K9EX32
+  (arc step 4). probatio_auris 19 sections / 192 checks.
