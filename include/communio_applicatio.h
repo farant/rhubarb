@@ -11,10 +11,17 @@
  * (thema, clavis, textus notificationum, mora quietis) et per UNCOS
  * (mutata, res actorum, replicae, tactus) - nihil hic de picturis.
  *
- * T1: nucleus (vita clientis, revocatio, index, inscriptio). Pulsus et
- * tactus (T2), fenestra tergi (T3) sequuntur; formae eorum iam hic.
+ * T1: nucleus (vita clientis, revocatio, index, inscriptio). T2:
+ * pulsus (inscriptio, eventus, statim) et tactus. Fenestra tergi (T3)
+ * sequitur.
  *
- * Nullus status globalis: plura exempla in processu uno licent. */
+ * Nullus status globalis: plura exempla in processu uno licent.
+ *
+ * CLAUDERE EX UNCO: unci mutata et tactus bibliothecam claudere
+ * possunt (communio_applicationem_claudere) - post clausuram nullus
+ * uncus, nulla hora. Unci res_actorum et replicae INTERROGATIONES
+ * sunt: numquam claudant. Memoria (piscina, reactor) intra uncum
+ * numquam destruatur. */
 #ifndef COMMUNIO_APPLICATIO_H
 #define COMMUNIO_APPLICATIO_H
 /* <aedilis corpus="lib/communio_applicatio.c"/> */
@@ -27,6 +34,7 @@
 #include "volumen.h"
 #include "veredarius.h"
 #include "communio_cliens.h"
+#include "testa_cursus.h"
 
 /* limites formarum (pulsus C10) */
 #define COMMUNIO_APPLICATIO_THEMA_MAXIMA  CXXVIII
@@ -38,7 +46,9 @@
 nomen vacuum (*CommunioApplicatioMutata)(vacuum* ctx);
 
 /* acta propria a servo accepta -> ids rerum applicationis quas tangunt
- * (Xar de chorda in p; NIHIL aut vacuum = nullae). T2. */
+ * (Xar de chorda in p; NIHIL aut vacuum = nullae: nullus eventus).
+ * Bibliotheca eventum "<replica propria>:<id>" nuntiat (C ad summum
+ * per eventum). */
 nomen Xar* (*CommunioApplicatioRes)(
                    vacuum* ctx,
     constans VolumenActum* acta,
@@ -52,7 +62,7 @@ nomen Xar* (*CommunioApplicatioReplicae)(
      vacuum* ctx,
     Piscina* p);
 
-/* tactus notificationis (T2): bibliotheca exspectat, applicatio aperit.
+/* tactus notificationis: bibliotheca exspectat, applicatio aperit.
  * res = Xar de chorda "<replica>:<id>" aut NIHIL.
  *   PRIMUS     res: aperi SOLUM si omnes notae (aliter FALSUM, nihil
  *              mutatum); res NIHIL: summarium
@@ -202,5 +212,44 @@ communio_applicatio_inscriptionis_ponere (
     CommunioApplicatio* ca,
                    i32  mora_ms,
                    i32  vita_ms);
+
+
+/* ==================================================
+ * pulsus (T2): notificationes
+ *
+ * Acta propria a servo accepta -> uncus res_actorum -> eventus
+ * formae.clavis cum rebus "<replica>:<id>", formae.mora_s, textibus
+ * formae.unus / formae.plures - SEMPER cum inscripta, etiam sine
+ * permissione in hoc apparatu (notificatio aliis est).
+ * ================================================== */
+
+/* testa pulsum praebet (iOS): permissio petitur nunc si inscripta, aut
+ * statim post inscriptionem - numquam ante; semel per exemplum.
+ * Tessera apparatus -> communio_cliens_pulsum_inscribere(.., ambitus
+ * testae (ordinarie "productio"), formae.thema), et iterum cum cliens
+ * novus (post revocationem). a NIHIL aut a->pulsum_petere NIHIL
+ * (macOS, Android): nihil. */
+vacuum
+communio_applicatio_pulsum_parare (
+       CommunioApplicatio* ca,
+    constans TestaAmbitus* a);
+
+/* "Notify now": eventus statim cum re propria 'id' (NIHIL = sine re:
+ * servus fasciculum pendentem statim mittit, aut nihil). FALSUM si non
+ * inscripta aut cliens nondum. */
+b32
+communio_applicatio_pulsum_statim (
+     CommunioApplicatio* ca,
+     constans character* id);
+
+/* notificatio pressa (tactus testae, post pulsum_parare) cuius clavis
+ * = formae.clavis: uncus tactus per modos supra. Res ignotae ->
+ * EXSPECTANS, communio excitatur, ITERUM post omnem adventum; mora
+ * transacta (ordinarie XV s) -> ULTIMUS. Probationes: mora in ms
+ * (0 = ordinaria). */
+vacuum
+communio_applicatio_tactus_moram_ponere (
+    CommunioApplicatio* ca,
+                   i32  ms);
 
 #endif /* COMMUNIO_APPLICATIO_H */

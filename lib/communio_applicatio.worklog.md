@@ -44,3 +44,73 @@ release. Proven by plant: `index_iterum = FALSUM` in `_indicem_petere`
 `(vacuum)veredarius_pulsus_corpus;` in the suite's `_parare` is a
 placeholder: the helper is `interior` in veredarius_pulsus.h and unused
 until T2 reads push events (-Wunused-function). Remove it in T2.
+
+## 2026-11-16 - T2: push (registration, events, Notify now) and taps
+
+Ported from `lib/pictor_communio.c`: `_eventum_nuntiare`, `_missa`,
+`_pulsum_inscribere`, `_pulsus_signum`, `_pulsum_petere`, the tap block,
+`pulsum_parare` (without the wake registration - T3), `pulsum_statim`,
+`tactus_moram_ponere`. `incipere` now sets the `missa` callback and
+registers push for every new client; sign-in (INSCRIPTA) asks the shell
+for permission. The header includes `testa_cursus.h` (C9). The copied
+formae strings are used here for the first time (event key, topic,
+texts, quiet period; the tap key compared against `formae.clavis`).
+
+**C6 mapping** (pictor site -> hook call):
+
+| pictor today | library |
+|---|---|
+| `_gregem_temptare(res, FALSUM, VERUM)` on a tap | `(res, PRIMUS)`; FALSUM = not all known |
+| `_gregem_temptare(NIHIL, ..)` for `plures` / no ids | `(NIHIL, PRIMUS)` |
+| `onerans = VERUM` + `_gregem_temptare(NIHIL, ..)` | `(NIHIL, EXSPECTANS)` |
+| `_gregem_temptare(res, VERUM, VERUM)` after an arrival | `(res, ITERUM)` |
+| timer: `onerans = FALSUM` + `_gregem_temptare(res, VERUM, FALSUM)` | `(res, ULTIMUS)` |
+| `onerans = FALSUM` in `_tactum_finire` (success, new tap, close) | `(NIHIL, FINIS)` |
+
+Differences from pictor, on purpose:
+- FINIS is called only when a wait was actually alive (`tactus_res`
+  set). pictor cleared `onerans` unconditionally, which is idempotent;
+  for a hook, a FINIS with nothing to finish would be noise.
+- If the scratch for the waiting ids cannot be allocated, the hook gets
+  `(NIHIL, PRIMUS)` (summary without a loading line) instead of
+  EXSPECTANS - same as pictor's `onerans = tactus_res != NIHIL`.
+- No hook (`tactus` NIHIL) -> a tap is ignored (pictor: no montatio).
+- `_missa` does nothing without a `res_actorum` hook (sync-only app).
+
+**Closing from inside a hook** (Review Focus 2). `claudere` stays
+synchronous: when it returns everything is closed. What makes that safe:
+- every hook call in the library is followed by a `clausa` check before
+  the library touches its own state again (tap scratch, timers, index);
+- `claudere` first ends a live tap wait (FINIS - which may itself close,
+  hence the re-check right after), then sets `clausa`, then frees.
+- Only `mutata` and `tactus` may close. `res_actorum` and `replicae` are
+  queries and must not: they run inside the client's own `missa` /
+  `advenerunt` callbacks, and `communio_cliens.c` `_acta_missa` goes on
+  to `_ascensum_cyclus` after `missa` returns without checking `currit`
+  (it would touch a destroyed arena). The header says so.
+- Read of `communio_cliens.c` for the paths `mutata` / `tactus` ride on:
+  `_importare` checks `currit` after `advenerunt` on the normal path;
+  `_defectus` returns right after the 401 callback. One path is NOT
+  clean: `_importare` on an import FAILURE calls `advenerunt` and then
+  `_defectus`, which arms a retry timer on the just-destroyed client.
+  The timer is harmless while the client's memory lives (`_semita_cyclus`
+  checks `currit`), but it is armed after destroy. Not fixed here (the
+  plan keeps `communio_cliens` unchanged); noted for the T5 review.
+- A close from inside EXSPECTANS delivers FINIS re-entrantly (inside the
+  same hook call). Tested; an app that closes there must expect it.
+
+Tests (suite now 12 sections, 218 checks): "pulsus eventus" (also: a new
+client after revocation registers again, the shell is not asked twice),
+"tactus" (also: new tap during a wait -> FINIS then PRIMUS, old timer
+gone; close during a wait -> FINIS, nothing after), "formae copiatae",
+"sine uncis", "claudere in unco" (mutata closes inside `advenerunt` with
+a tap waiting; tactus closes inside EXSPECTANS).
+
+A test expectation I had wrong first: a sync-only app (no `replicae`
+hook) does not learn a device that bound its replica after the first
+list fetch until the next start / wake (C3). The test now wakes A once.
+
+Plants (silva.planta, all red, file restored byte-identical): incipere
+without `_pulsum_inscribere`; FINIS after ULTIMUS; `_nuntiare` without
+the `clausa` guard; `_missa` without the NIHIL-hook guard (crash);
+statim sent as not-statim; foreign tap key accepted.

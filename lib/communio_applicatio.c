@@ -1,9 +1,10 @@
 /* communio_applicatio.c - latus applicationis communionis
- * (communio-applicatio-plan T1; ex lib/pictor_communio.c extractum) */
+ * (communio-applicatio-plan T1-T2; ex lib/pictor_communio.c extractum) */
 
 #include "communio_applicatio.h"
 #include "json.h"
 #include "filum.h"
+#include "pulsus_forma.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -15,6 +16,9 @@
 #define CLAVIS_APPARATUUM   "communio/apparatus"
 #define INDEX_MORA_MS       ((i32)M)
 #define INDEX_CONATUS       V
+#define AMBITUS_MAXIMUS     XVI
+/* tactus exspectat res nondum advectas */
+#define TACTUS_MORA_MS      ((i32)XV * (i32)M)
 
 structura CommunioApplicatio {
                    Piscina* piscina;
@@ -64,6 +68,21 @@ CommunioApplicatioReplicae  replicae;
      * volumine, vacua post resumptionem, abiectionem, inscriptionem,
      * clausuram */
                  character epistula_missa[CCLVI];
+    /* pulsus: testa (pulsum_parare), tessera apparatus hex (in memoria
+     * sola), petitio semel per exemplum */
+         TestaPulsumPetere  pulsum_petere;
+                    vacuum* pulsus_sui;
+                 character  pulsus_ambitus[AMBITUS_MAXIMUS];
+                 character  pulsus_tessera[PULSUS_TESSERA_MAXIMA + I];
+                       b32  pulsus_armatus;
+                       b32  pulsus_petitus;
+    /* tactus exspectans (res nondum notae; tactus_res = exspectatio
+     * viva) */
+                   Piscina* tactus_scheda;
+                       Xar* tactus_res;  /* de chorda, in tactus_scheda */
+                       i32  tactus_mora;
+            ReactorTimerId  hora_tactus;
+                       b32  hora_tactus_viva;
 };
 
 /* uncus mutata (nihil post clausuram) */
@@ -77,6 +96,20 @@ _nuntiare (
     }
     ca->mutata(ca->ctx);
 }
+
+interior vacuum
+_tactum_finire (
+    CommunioApplicatio* ca,
+                   b32  nuntiare);
+
+interior vacuum
+_tactum_iterare (
+    CommunioApplicatio* ca);
+
+interior vacuum
+_pulsus_tactus (
+    vacuum* ctx,
+    chorda  corpus_json);
 
 /* tessera recusata (cliens aut index 401): desinere, filum delere */
 interior vacuum
@@ -260,6 +293,162 @@ _index_progredi (
     }
 }
 
+
+/* ==================================================
+ * tactus notificationis
+ *
+ * Modi unci (C6) pro locis pictoris: _gregem_temptare(res, omnes) =
+ * PRIMUS / ITERUM; rete cum onerans = EXSPECTANS; hora = ULTIMUS;
+ * onerans = FALSUM sine ULTIMO = FINIS. Post OMNEM vocationem unci
+ * clausa inspicitur (uncus claudere potest).
+ * ================================================== */
+
+/* exspectatio finitur: hora, res; uncus FINIS si exspectatio viva erat
+ * et 'nuntiare' */
+interior vacuum
+_tactum_finire (
+    CommunioApplicatio* ca,
+                   b32  nuntiare)
+{
+    b32 viva;
+
+    si (ca->hora_tactus_viva)
+    {
+        (vacuum)reactor_timer_cancellare(ca->reactor, ca->hora_tactus);
+        ca->hora_tactus_viva = FALSUM;
+    }
+    viva            = ca->tactus_res != NIHIL;
+    ca->tactus_res  = NIHIL;
+    si (ca->tactus_scheda)
+    {
+        piscina_vacare(ca->tactus_scheda);
+    }
+    si (viva && nuntiare && ca->tactus && !ca->clausa)
+    {
+        (vacuum)ca->tactus(ca->ctx, NIHIL, COMMUNIO_TACTUS_FINIS);
+    }
+}
+
+/* post advenerunt: omnes nunc notae -> applicatio aperit */
+interior vacuum
+_tactum_iterare (
+    CommunioApplicatio* ca)
+{
+    si (ca->clausa || !ca->tactus_res || !ca->tactus)
+    {
+        redde;
+    }
+    si (   ca->tactus(ca->ctx, ca->tactus_res, COMMUNIO_TACTUS_ITERUM)
+        && !ca->clausa)
+    {
+        _tactum_finire(ca, VERUM);
+        _nuntiare(ca);
+    }
+}
+
+/* mora transacta: applicatio notas aperit, aliter summarium */
+interior vacuum
+_tactus_hora (
+    vacuum* datum)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)datum;
+
+    ca->hora_tactus_viva = FALSUM;
+    si (ca->clausa)
+    {
+        redde;
+    }
+    si (ca->tactus_res && ca->tactus)
+    {
+        (vacuum)ca->tactus(ca->ctx, ca->tactus_res,
+            COMMUNIO_TACTUS_ULTIMUS);
+        si (ca->clausa)
+        {
+            redde;
+        }
+    }
+    _tactum_finire(ca, FALSUM);
+    _nuntiare(ca);
+}
+
+/* testa: notificatio pressa (corpus totum ut JSON) */
+interior vacuum
+_pulsus_tactus (
+    vacuum* ctx,
+    chorda  corpus_json)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)ctx;
+               Piscina* temporaria;
+          PulsusTactus  tactus;
+                   i32  i;
+
+    si (ca->clausa || !ca->tactus)
+    {
+        redde;
+    }
+    temporaria =
+        piscina_generare_dynamicum("communio_applicatio_tactus",
+        (memoriae_index)XVI * (memoriae_index)M);
+    si (!temporaria)
+    {
+        redde;
+    }
+    si (   !pulsus_tactum_legere(corpus_json, temporaria, &tactus)
+        || !chorda_aequalis_literis(tactus.clavis, ca->clavis))
+    {
+        piscina_destruere(temporaria);
+        redde;
+    }
+    _tactum_finire(ca, VERUM);
+    si (ca->clausa)
+    {
+        piscina_destruere(temporaria);
+        redde;
+    }
+    si (   tactus.plures || !tactus.res
+        || xar_numerus(tactus.res) == ZEPHYRUM)
+    {
+        (vacuum)ca->tactus(ca->ctx, NIHIL, COMMUNIO_TACTUS_PRIMUS);
+    }
+    alioquin si (   !ca->tactus(ca->ctx, tactus.res,
+                        COMMUNIO_TACTUS_PRIMUS)
+                 && !ca->clausa)
+    {
+        /* nondum advectae: ids servantur, summarium cum linea
+         * "onerans", communio statim trahit; iterum post advenerunt
+         * aut moram */
+        si (!ca->tactus_scheda)
+        {
+            ca->tactus_scheda = piscina_generare_dynamicum(
+                "communio_applicatio_tactus_res", (memoriae_index)IV
+                * (memoriae_index)M);
+        }
+        ca->tactus_res = ca->tactus_scheda ? xar_creare(
+            ca->tactus_scheda, (i32)magnitudo(chorda)) : NIHIL;
+        per (i = ZEPHYRUM; ca->tactus_res
+            && i < xar_numerus(tactus.res);
+             i++)
+        {
+            *(chorda*)xar_addere(ca->tactus_res) = chorda_ex_literis(
+                chorda_ut_cstr(*(chorda*)xar_obtinere(tactus.res, i),
+                ca->tactus_scheda), ca->tactus_scheda);
+        }
+        (vacuum)ca->tactus(ca->ctx, NIHIL, ca->tactus_res
+            ? COMMUNIO_TACTUS_EXSPECTANS : COMMUNIO_TACTUS_PRIMUS);
+        si (!ca->clausa && ca->tactus_res)
+        {
+            ca->hora_tactus = reactor_timer_adicere(ca->reactor,
+                ca->tactus_mora > ZEPHYRUM ? ca->tactus_mora
+                : TACTUS_MORA_MS, FALSUM, _tactus_hora, ca);
+            ca->hora_tactus_viva = ca->hora_tactus
+                != (ReactorTimerId)-I;
+        }
+        communio_applicatio_excitare(ca);
+    }
+    piscina_destruere(temporaria);
+    _nuntiare(ca);
+}
+
 /* acta advecta: apparatus novus (replica quam applicatio monstrat,
  * indici ignota) -> index; deinde mutata */
 interior vacuum
@@ -295,6 +484,144 @@ _advenerunt (
         piscina_destruere(temporaria);
     }
     _nuntiare(ca);
+    _tactum_iterare(ca);
+}
+
+
+/* ==================================================
+ * pulsus: eventus, inscriptio
+ * ================================================== */
+
+/* eventus in caudam clientis; res = "<replica propria>:" + id (C ad
+ * plurimum) */
+interior b32
+_eventum_nuntiare (
+    CommunioApplicatio* ca,
+          constans Xar* ids,
+                   b32  statim,
+               Piscina* piscina)
+{
+    PulsusEventus ev;
+           chorda replica;
+           chorda res;
+              i32 i;
+
+    replica = volumen_replica(ca->volumen);
+    si (!ca->cliens || ca->recusata || replica.mensura == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    memset(&ev, ZEPHYRUM, magnitudo(ev));
+    ev.clavis  = chorda_ex_literis(ca->clavis, piscina);
+    ev.thema   = chorda_ex_literis(ca->thema, piscina);
+    ev.unus    = chorda_ex_literis(ca->unus, piscina);
+    ev.plures  = chorda_ex_literis(ca->plures, piscina);
+    ev.mora_s  = ca->mora_s;
+    ev.statim  = statim;
+    ev.res     = xar_creare(piscina, (i32)magnitudo(chorda));
+    si (!ev.res)
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; ids && i < xar_numerus(ids)
+         && i < PULSUS_RES_PER_PETITIONEM; i++)
+    {
+        res = chorda_concatenare(chorda_concatenare(replica,
+            chorda_ex_literis(":", piscina), piscina),
+            *(chorda*)xar_obtinere(ids, i), piscina);
+        *(chorda*)xar_addere(ev.res) = res;
+    }
+    communio_cliens_pulsum_nuntiare(ca->cliens, &ev);
+    redde VERUM;
+}
+
+/* acta propria accepta -> eventus de rebus tactis (si quae) */
+interior vacuum
+_missa (
+                   vacuum* ctx,
+    constans VolumenActum* acta,
+                      i32  numerus)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)ctx;
+               Piscina* temporaria;
+                   Xar* ids;
+
+    si (ca->clausa || !ca->res_actorum)
+    {
+        redde;
+    }
+    temporaria = piscina_generare_dynamicum("communio_applicatio_missa",
+        (memoriae_index)LXIV * (memoriae_index)M);
+    ids = temporaria ? ca->res_actorum(ca->ctx, acta, numerus,
+        temporaria) : NIHIL;
+    si (!ca->clausa && ids && xar_numerus(ids) > ZEPHYRUM)
+    {
+        (vacuum)_eventum_nuntiare(ca, ids, FALSUM, temporaria);
+    }
+    si (temporaria)
+    {
+        piscina_destruere(temporaria);
+    }
+}
+
+/* tessera apparatus nota et cliens: inscribere (cliens copiat) */
+interior vacuum
+_pulsum_inscribere (
+    CommunioApplicatio* ca)
+{
+    si (   !ca->cliens || ca->recusata || ca->pulsus_tessera[ZEPHYRUM]
+        == '\0')
+    {
+        redde;
+    }
+    communio_cliens_pulsum_inscribere(ca->cliens, chorda_ex_literis(
+        ca->pulsus_tessera, ca->scheda), chorda_ex_literis(
+        ca->pulsus_ambitus, ca->scheda), chorda_ex_literis(ca->thema,
+        ca->scheda));
+}
+
+/* testa: tessera (aut vacua + causa: negata, defectus). Tessera
+ * numquam in nuntio. */
+interior vacuum
+_pulsus_signum (
+    vacuum* ctx,
+    chorda  tessera_hex,
+    chorda  causa)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)ctx;
+
+    si (ca->clausa)
+    {
+        redde;
+    }
+    si (   tessera_hex.mensura == ZEPHYRUM
+        || tessera_hex.mensura > PULSUS_TESSERA_MAXIMA)
+    {
+        fprintf(stderr, "communio: pulsus non inscriptus - %.*s\n",
+            (integer)(causa.mensura < CCLVI ? causa.mensura : CCLVI),
+            causa.datum ? (constans character*)causa.datum : "");
+        redde;
+    }
+    memcpy(ca->pulsus_tessera, tessera_hex.datum,
+        (size_t)tessera_hex.mensura);
+    ca->pulsus_tessera[tessera_hex.mensura] = '\0';
+    _pulsum_inscribere(ca);
+}
+
+/* armatus, inscripta, nondum petitum: testam rogare */
+interior vacuum
+_pulsum_petere (
+    CommunioApplicatio* ca)
+{
+    si (   !ca->pulsus_armatus || ca->pulsus_petitus
+        || !ca->pulsum_petere
+        || !communio_applicatio_inscripta(ca))
+    {
+        redde;
+    }
+    ca->pulsus_petitus = VERUM;
+    (vacuum)ca->pulsum_petere(ca->pulsus_sui, _pulsus_signum,
+        _pulsus_tactus, ca);
 }
 
 /* chorda formae in alveum (NIHIL = ""); FALSUM si limes excessus */
@@ -448,6 +775,8 @@ communio_applicatio_incipere (
         redde;
     }
     communio_cliens_recusationem_ponere(ca->cliens, _recusata, ca);
+    communio_cliens_missa_ponere(ca->cliens, _missa, ca);
+    _pulsum_inscribere(ca);
     si (ca->mora_posita)
     {
         communio_cliens_moram_ponere(ca->cliens, ca->mora);
@@ -560,8 +889,21 @@ communio_applicationem_claudere (
     {
         redde;
     }
+    /* exspectatio tactus finitur (uncus FINIS - qui ipse claudere
+     * potest) */
+    _tactum_finire(ca, VERUM);
+    si (ca->clausa)
+    {
+        redde;
+    }
     ca->clausa = VERUM;
+    si (ca->tactus_scheda)
+    {
+        piscina_destruere(ca->tactus_scheda);
+        ca->tactus_scheda = NIHIL;
+    }
     memset(ca->epistula_missa, ZEPHYRUM, magnitudo(ca->epistula_missa));
+    memset(ca->pulsus_tessera, ZEPHYRUM, magnitudo(ca->pulsus_tessera));
     si (ca->hora_indicis_viva)
     {
         (vacuum)reactor_timer_cancellare(ca->reactor, ca->hora_indicis);
@@ -611,6 +953,8 @@ _inscriptio_mutata (
         memset(ca->epistula_missa, ZEPHYRUM,
             magnitudo(ca->epistula_missa));
         communio_applicatio_incipere(ca);
+        /* statim post inscriptionem */
+        _pulsum_petere(ca);
     }
     _nuntiare(ca);
 }
@@ -740,4 +1084,72 @@ communio_applicatio_inscriptionis_ponere (
     ca->inscriptio_mora = mora_ms;
     ca->inscriptio_vita = vita_ms;
     _inscriptionem_temperare(ca);
+}
+
+
+/* ==================================================
+ * pulsus: interfacies
+ * ================================================== */
+
+vacuum
+communio_applicatio_pulsum_parare (
+       CommunioApplicatio* ca,
+    constans TestaAmbitus* a)
+{
+    si (!ca || ca->clausa || !a || !a->pulsum_petere)
+    {
+        redde;
+    }
+    ca->pulsum_petere  = a->pulsum_petere;
+    ca->pulsus_sui     = a->pulsus_ctx;
+    strcpy(ca->pulsus_ambitus, "productio");
+    si (   a->pulsus_ambitus
+        && strlen(a->pulsus_ambitus) < magnitudo(ca->pulsus_ambitus))
+    {
+        strcpy(ca->pulsus_ambitus, a->pulsus_ambitus);
+    }
+    ca->pulsus_armatus = VERUM;
+    _pulsum_petere(ca);
+}
+
+b32
+communio_applicatio_pulsum_statim (
+     CommunioApplicatio* ca,
+     constans character* id)
+{
+    Piscina* temporaria;
+        Xar* l;
+        b32  factum;
+
+    si (   !ca || ca->clausa || !ca->cliens
+        || !communio_applicatio_inscripta(ca))
+    {
+        redde FALSUM;
+    }
+    temporaria =
+        piscina_generare_dynamicum("communio_applicatio_statim",
+        (memoriae_index)IV * (memoriae_index)M);
+    si (!temporaria)
+    {
+        redde FALSUM;
+    }
+    l = xar_creare(temporaria, (i32)magnitudo(chorda));
+    si (l && id)
+    {
+        *(chorda*)xar_addere(l) = chorda_ex_literis(id, temporaria);
+    }
+    factum = l && _eventum_nuntiare(ca, l, VERUM, temporaria);
+    piscina_destruere(temporaria);
+    redde factum;
+}
+
+vacuum
+communio_applicatio_tactus_moram_ponere (
+    CommunioApplicatio* ca,
+                   i32  ms)
+{
+    si (ca)
+    {
+        ca->tactus_mora = ms;
+    }
 }

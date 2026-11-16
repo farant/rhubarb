@@ -21,6 +21,9 @@
 #include "communio_applicatio.h"
 #include "communio_orbis.h"
 #include "filum.h"
+#include "json.h"
+#include "pulsus_forma.h"
+#include "testa_cursus.h"
 #include "credo.h"
 #include <stdio.h>
 #include <string.h>
@@ -28,14 +31,19 @@
 #define PRAEFIXUM "probatio_communio_applicatio"
 
 hic_manens Piscina* piscina;
+/* testa ficta: vocationes pulsum_petere, tactus captus (tangere) */
+hic_manens i32               pulsus_petitiones;
+hic_manens TestaPulsusTactus tactus_captus;
+hic_manens vacuum*           tactus_ctx;
 
 interior vacuum
 _parare (
     CredoContextus* c)
 {
-    piscina = c->piscina;
-    /* T1: eventus pulsus nondum leguntur (T2) */
-    (vacuum)veredarius_pulsus_corpus;
+    piscina            = c->piscina;
+    pulsus_petitiones  = ZEPHYRUM;
+    tactus_captus      = NIHIL;
+    tactus_ctx         = NIHIL;
     thema_initiare();
 }
 
@@ -54,17 +62,185 @@ lit (
     redde chorda_ex_literis(s, piscina);
 }
 
-/* applicatio ficta: volumen suum, mutationes numeratae */
+#define TACTUS_NOTATI XXXII
+
+/* applicatio ficta: volumen suum, mutationes numeratae, vocationes
+ * unci tactus notatae; claudenda = bibliotheca quam uncus claudit
+ * (Review Focus 2) */
 nomen structura {
-    Volumen* v;
-        i32  mutationes;
+                Volumen* v;
+                    i32  mutationes;
+                    i32  tactus;
+    CommunioTactusModus  modi[TACTUS_NOTATI];
+                    b32  sine_rebus[TACTUS_NOTATI];
+                    i32  res_numerus[TACTUS_NOTATI];
+                    b32  responsa[TACTUS_NOTATI];
+     CommunioApplicatio* claudenda;
+    /* mutata claudit cum acta huius replicae adsunt */
+                 chorda claudere_post_replicam;
+    /* tactus claudit in EXSPECTANS */
+                    b32 claudere_exspectans;
+                    b32 clausit;
 } Ficta;
+
+interior i32
+acta_replicae (
+    Volumen* v,
+     chorda  replica);
 
 interior vacuum
 _mutata (
     vacuum* ctx)
 {
-    ((Ficta*)ctx)->mutationes++;
+    Ficta* f = (Ficta*)ctx;
+
+    f->mutationes++;
+    si (   f->claudenda && !f->clausit
+        && f->claudere_post_replicam.mensura > ZEPHYRUM
+        && acta_replicae(f->v, f->claudere_post_replicam) > ZEPHYRUM)
+    {
+        f->clausit = VERUM;
+        communio_applicationem_claudere(f->claudenda);
+    }
+}
+
+/* "id" acti x/actum; vacua si aliud */
+interior chorda
+actum_id (
+    constans VolumenActum* a,
+                  Piscina* p)
+{
+    JsonResultus r;
+          chorda vacua;
+
+    vacua.datum    = NIHIL;
+    vacua.mensura  = ZEPHYRUM;
+    si (!chorda_aequalis_literis(a->genus, "x/actum"))
+    {
+        redde vacua;
+    }
+    r = json_legere(a->datum, p);
+    redde r.successus ? json_capere_chorda(r.radix, "id", vacua)
+                      : vacua;
+}
+
+/* uncus res_actorum: id cuiusque acti x/actum */
+interior Xar*
+_res_actorum (
+                   vacuum* ctx,
+    constans VolumenActum* acta,
+                      i32  numerus,
+                  Piscina* p)
+{
+       Xar* l;
+    chorda  id;
+       i32  i;
+
+    (vacuum)ctx;
+    l = xar_creare(p, (i32)magnitudo(chorda));
+    per (i = ZEPHYRUM; l && i < numerus; i++)
+    {
+        id = actum_id(&acta[i], p);
+        si (id.mensura > ZEPHYRUM)
+        {
+            *(chorda*)xar_addere(l) = id;
+        }
+    }
+    redde l;
+}
+
+/* "<replica>:<id>" inter acta aliena voluminis? */
+interior b32
+res_nota (
+    Volumen* v,
+     chorda  res)
+{
+       Xar* acta;
+    chorda  propria;
+    chorda  id;
+    chorda  plena;
+       i32  i;
+
+    propria  = volumen_replica(v);
+    acta     = volumen_acta_legere(v, ZEPHYRUM, piscina);
+    per (i = ZEPHYRUM; acta && i < xar_numerus(acta); i++)
+    {
+        VolumenActum* a = (VolumenActum*)xar_obtinere(acta, i);
+
+        si (chorda_aequalis(a->identitas.replica, propria))
+        {
+            perge;
+        }
+        id = actum_id(a, piscina);
+        si (id.mensura == ZEPHYRUM)
+        {
+            perge;
+        }
+        plena = chorda_concatenare(chorda_concatenare(
+            a->identitas.replica, chorda_ex_literis(":", piscina),
+            piscina), id, piscina);
+        si (chorda_aequalis(plena, res))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* uncus tactus: vocatio notatur; PRIMUS/ITERUM cum rebus: VERUM si
+ * omnes notae; cetera VERUM */
+interior b32
+_tactus (
+                 vacuum* ctx,
+           constans Xar* res,
+    CommunioTactusModus  modus)
+{
+    Ficta* f = (Ficta*)ctx;
+      b32  responsum;
+      i32  i;
+
+    responsum = VERUM;
+    si (   res
+        && (   modus == COMMUNIO_TACTUS_PRIMUS
+            || modus == COMMUNIO_TACTUS_ITERUM))
+    {
+        per (i = ZEPHYRUM; i < xar_numerus(res); i++)
+        {
+            si (!res_nota(f->v, *(chorda*)xar_obtinere(res, i)))
+            {
+                responsum = FALSUM;
+            }
+        }
+    }
+    si (f->tactus < TACTUS_NOTATI)
+    {
+        f->modi[f->tactus]         = modus;
+        f->sine_rebus[f->tactus]   = res == NIHIL;
+        f->res_numerus[f->tactus]  = res ? xar_numerus(res) : ZEPHYRUM;
+        f->responsa[f->tactus]     = responsum;
+    }
+    f->tactus++;
+    si (   f->claudenda && !f->clausit && f->claudere_exspectans
+        && modus == COMMUNIO_TACTUS_EXSPECTANS)
+    {
+        f->clausit = VERUM;
+        communio_applicationem_claudere(f->claudenda);
+    }
+    redde responsum;
+}
+
+/* vocatio k-ta unci tactus: modus, res NIHIL?, responsum */
+interior b32
+tactus_fuit (
+         constans Ficta* f,
+                    i32  k,
+    CommunioTactusModus  modus,
+                    b32  sine_rebus,
+                    b32  responsum)
+{
+    redde k < f->tactus && k < TACTUS_NOTATI && f->modi[k] == modus
+        && f->sine_rebus[k] == sine_rebus
+        && f->responsa[k] == responsum;
 }
 
 /* replicae alienae distinctae quarum acta volumen habet */
@@ -112,14 +288,16 @@ formas_fictas (
                        Ficta* f)
 {
     memset(formae, ZEPHYRUM, magnitudo(*formae));
-    formae->thema     = "org.example.ficta";
-    formae->clavis    = "ficta.res";
-    formae->unus      = "{persona} added an item";
-    formae->plures    = "{persona} added {numerus} items";
-    formae->mora_s    = CCC;
-    formae->mutata    = _mutata;
-    formae->replicae  = _replicae;
-    formae->ctx       = f;
+    formae->thema        = "org.example.ficta";
+    formae->clavis       = "ficta.res";
+    formae->unus         = "{persona} added an item";
+    formae->plures       = "{persona} added {numerus} items";
+    formae->mora_s       = CCC;
+    formae->mutata       = _mutata;
+    formae->res_actorum  = _res_actorum;
+    formae->replicae     = _replicae;
+    formae->tactus       = _tactus;
+    formae->ctx          = f;
 }
 
 interior CommunioApplicatio*
@@ -687,6 +865,643 @@ _sectio_apparatus_novus (
     orbem_purgare(&o);
 }
 
+
+/* ==================================================
+ * T2: pulsus - inscriptio, eventus, statim, tactus
+ * ================================================== */
+
+#define TESSERA_FICTA \
+    "a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1"
+
+/* testa ficta: pulsum_petere numerat et tesseram statim dat */
+interior b32
+_pulsum_petere_fictum (
+               vacuum* sui,
+    TestaPulsusSignum  signum,
+    TestaPulsusTactus  tactus,
+               vacuum* ctx)
+{
+    (vacuum)sui;
+    tactus_captus  = tactus;
+    tactus_ctx     = ctx;
+    pulsus_petitiones++;
+    signum(ctx, lit(TESSERA_FICTA), lit(""));
+    redde VERUM;
+}
+
+interior vacuum
+ambitum_fictum (
+    TestaAmbitus* a)
+{
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    a->pulsum_petere   = _pulsum_petere_fictum;
+    a->pulsus_ambitus  = "sandbox";
+}
+
+/* agere donec n eventus missi (aut M ms), deinde paulum ultra */
+interior b32
+donec_eventus (
+    Orbis* o,
+      i32  n)
+{
+    i32 gyri;
+
+    per (gyri = ZEPHYRUM; !veredarius_pulsus_corpus(&o->pulsus, 'P',
+             "/communio/pulsus/eventus", n - I) && gyri < C; gyri++)
+    {
+        agere(o, X);
+    }
+    agere(o, CC);
+    redde veredarius_pulsus_corpus(&o->pulsus, 'P',
+        "/communio/pulsus/eventus", n - I) != NIHIL;
+}
+
+/* eventus k-tus missus, lectus */
+interior b32
+eventum_legere (
+            Orbis* o,
+              i32  k,
+    PulsusEventus* ev)
+{
+    constans character* corpus;
+                chorda  causa;
+
+    corpus = veredarius_pulsus_corpus(&o->pulsus, 'P',
+        "/communio/pulsus/eventus", k);
+    redde corpus && pulsus_eventum_legere(lit(corpus), piscina, ev,
+        &causa);
+}
+
+/* thema inscriptionis pulsus k-tae; vacua si non tot */
+interior chorda
+inscriptionis_thema (
+     Orbis* o,
+       i32  k,
+    chorda* tessera,
+    chorda* ambitus)
+{
+    constans character* corpus;
+                chorda  thema;
+                chorda  causa;
+
+    corpus = veredarius_pulsus_corpus(&o->pulsus, 'U',
+        "/communio/pulsus/inscriptio", k);
+    si (   !corpus || !pulsus_inscriptionem_legere(lit(corpus), piscina,
+            tessera, ambitus, &thema, &causa))
+    {
+        redde lit("");
+    }
+    redde thema;
+}
+
+/* "<replica voluminis>:<id>" */
+interior chorda
+id_rei (
+               Volumen* v,
+    constans character* id)
+{
+    redde chorda_concatenare(chorda_concatenare(volumen_replica(v),
+        lit(":"), piscina), lit(id), piscina);
+}
+
+interior vacuum
+_sectio_pulsus_eventus (
+    CredoContextus* c)
+{
+                 Orbis  o;
+               Volumen* va;
+               Volumen* vb;
+                 Ficta  fa;
+                 Ficta  fb;
+    CommunioApplicatio* ca;
+    CommunioApplicatio* cb;
+          TestaAmbitus  a;
+         PulsusEventus  ev;
+                chorda  tessera;
+                chorda  ambitus;
+             character  digestum[LXV];
+             character  id[MONETA_ULID_MENSURA];
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_k");
+    CREDO_NECESSE_NON_NIHIL(va);
+    ca = applicationem(&o, &o.notans.v, &fa, va, o.via_a);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    communio_applicatio_pulsum_parare(ca, NIHIL);
+    CREDO_AEQUALIS_I32(pulsus_petitiones, ZEPHYRUM);
+    ambitum_fictum(&a);
+    communio_applicatio_pulsum_parare(ca, &a);
+    CREDO_AEQUALIS_I32(pulsus_petitiones, I);
+    communio_applicatio_pulsum_parare(ca, &a);
+    CREDO_AEQUALIS_I32(pulsus_petitiones, I);
+    /* acta duo ante initium: fasciculus unus, missa una */
+    CREDO_NECESSE(actum(va, "a") && actum(va, "b"));
+    communio_applicatio_incipere(ca);
+    CREDO_VERUM(donec_eventus(&o, I));
+
+    CREDO_GRADUS("inscriptio: tessera, sandbox, thema formarum");
+    CREDO_CHORDA_AEQUALIS_LITERIS(inscriptionis_thema(&o, ZEPHYRUM,
+        &tessera, &ambitus), "org.example.ficta");
+    CREDO_CHORDA_AEQUALIS_LITERIS(tessera, TESSERA_FICTA);
+    CREDO_CHORDA_AEQUALIS_LITERIS(ambitus, "sandbox");
+
+    CREDO_GRADUS("eventus unus: res duae <replica>:<id>, formae");
+    CREDO_NIHIL(veredarius_pulsus_corpus(&o.pulsus, 'P',
+        "/communio/pulsus/eventus", I));
+    CREDO_NECESSE(eventum_legere(&o, ZEPHYRUM, &ev));
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.clavis, "ficta.res");
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.thema, "org.example.ficta");
+    CREDO_AEQUALIS_I32(ev.mora_s, CCC);
+    CREDO_FALSUM(ev.statim);
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.unus, "{persona} added an item");
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.plures,
+        "{persona} added {numerus} items");
+    CREDO_NECESSE(xar_numerus(ev.res) == II);
+    CREDO_VERUM(chorda_aequalis(*(chorda*)xar_obtinere(ev.res,
+        ZEPHYRUM), id_rei(va, "a")));
+    CREDO_VERUM(chorda_aequalis(*(chorda*)xar_obtinere(ev.res, I),
+        id_rei(va, "b")));
+
+    CREDO_GRADUS("statim: cum re, deinde sine");
+    CREDO_VERUM(communio_applicatio_pulsum_statim(ca, "a"));
+    CREDO_VERUM(donec_eventus(&o, II));
+    CREDO_NECESSE(eventum_legere(&o, I, &ev));
+    CREDO_VERUM(ev.statim);
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.clavis, "ficta.res");
+    CREDO_NECESSE(xar_numerus(ev.res) == I);
+    CREDO_VERUM(chorda_aequalis(*(chorda*)xar_obtinere(ev.res,
+        ZEPHYRUM), id_rei(va, "a")));
+    CREDO_VERUM(communio_applicatio_pulsum_statim(ca, NIHIL));
+    CREDO_VERUM(donec_eventus(&o, III));
+    CREDO_NECESSE(eventum_legere(&o, II, &ev));
+    CREDO_VERUM(ev.statim);
+    CREDO_AEQUALIS_I32(xar_numerus(ev.res), ZEPHYRUM);
+
+    CREDO_GRADUS("revocatus, tessera nova: cliens novus iterum"
+        " inscribit, testa non iterum rogatur");
+    CREDO_NECESSE(communio_apparatum_revocare(o.servus, lit(o.id_a)));
+    communio_applicatio_excitare(ca);
+    per (k = ZEPHYRUM; k < CC && communio_applicatio_inscripta(ca); k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(!communio_applicatio_inscripta(ca));
+    CREDO_FALSUM(communio_applicatio_pulsum_statim(ca, "a"));
+    CREDO_NECESSE(   communio_tesseram_scribere(o.via_a, digestum)
+                  && communio_apparatum_addere(o.servus, o.civis_a,
+                         lit("familia"), lit("Mac"), lit(digestum),
+                         id));
+    communio_applicatio_incipere(ca);
+    per (k = ZEPHYRUM; k < C && !veredarius_pulsus_corpus(&o.pulsus,
+             'U', "/communio/pulsus/inscriptio", I); k++)
+    {
+        agere(&o, X);
+    }
+    CREDO_CHORDA_AEQUALIS_LITERIS(inscriptionis_thema(&o, I, &tessera,
+        &ambitus), "org.example.ficta");
+    CREDO_CHORDA_AEQUALIS_LITERIS(tessera, TESSERA_FICTA);
+    CREDO_AEQUALIS_I32(pulsus_petitiones, I);
+
+    CREDO_GRADUS("non inscriptus: pulsum_petere numquam, statim nihil");
+    vb = volumen_temporarium(piscina, PRAEFIXUM "_l");
+    CREDO_NECESSE_NON_NIHIL(vb);
+    cb = applicationem(&o, &o.notans.v, &fb, vb,
+        "/tmp/" PRAEFIXUM "_nulla");
+    CREDO_NECESSE_NON_NIHIL(cb);
+    pulsus_petitiones = ZEPHYRUM;
+    communio_applicatio_pulsum_parare(cb, &a);
+    communio_applicatio_incipere(cb);
+    CREDO_AEQUALIS_I32(pulsus_petitiones, ZEPHYRUM);
+    CREDO_FALSUM(communio_applicatio_pulsum_statim(cb, "a"));
+    CREDO_FALSUM(communio_applicatio_pulsum_statim(NIHIL, "a"));
+    communio_applicationem_claudere(ca);
+    communio_applicationem_claudere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+}
+
+/* notificatio pressa - corpus ut APNs tradit */
+interior vacuum
+tangere (
+    constans character* clavis,
+    constans character* id,
+                   b32  plures)
+{
+    character corpus[DXII];
+
+    sprintf(corpus, "{\"aps\":{\"alert\":{\"title\":\"ficta\","
+        "\"body\":\"Amanda added an item\"}},\"pulsus\":{"
+        "\"clavis\":\"%s\",\"res\":[%s%s%s],\"a\":"
+        "\"civis\"%s}}", clavis, id ? "\"" : "", id ? id : "",
+        id ? "\"" : "", plures ? ",\"plures\":true" : "");
+    tactus_captus(tactus_ctx, lit(corpus));
+}
+
+interior vacuum
+_sectio_tactus (
+    CredoContextus* c)
+{
+                 Orbis  o;
+               Volumen* va;
+               Volumen* vb;
+                 Ficta  fa;
+                 Ficta  fb;
+    CommunioApplicatio* ca;
+    CommunioApplicatio* cb;
+          TestaAmbitus  a;
+             character  id[CXXVIII];
+             character  ignota[CXXVIII];
+                   i32  gyri;
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_m");
+    vb = volumen_temporarium(piscina, PRAEFIXUM "_n");
+    CREDO_NECESSE(va && vb);
+    ca = applicationem(&o, &o.notans.v, &fa, va, o.via_a);
+    cb = applicationem(&o, &o.notans.v, &fb, vb, o.via_b);
+    CREDO_NECESSE(ca && cb);
+    ambitum_fictum(&a);
+    communio_applicatio_pulsum_parare(ca, &a);
+    CREDO_NECESSE(tactus_captus != NIHIL);
+    communio_applicatio_incipere(ca);
+    communio_applicatio_incipere(cb);
+    agere(&o, CC);
+    sprintf(id, "%s:p", chorda_ut_cstr(volumen_replica(vb), piscina));
+    sprintf(ignota, "%s:nulla", chorda_ut_cstr(volumen_replica(vb),
+        piscina));
+
+    CREDO_GRADUS("res nondum advecta: PRIMUS negat, EXSPECTANS");
+    tangere("ficta.res", id, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    CREDO_VERUM(tactus_fuit(&fa, ZEPHYRUM, COMMUNIO_TACTUS_PRIMUS,
+        FALSUM, FALSUM));
+    CREDO_VERUM(tactus_fuit(&fa, I, COMMUNIO_TACTUS_EXSPECTANS, VERUM,
+        VERUM));
+    CREDO_VERUM(fa.mutationes > ZEPHYRUM);
+
+    CREDO_GRADUS("B scribit: post advenerunt ITERUM aperit, FINIS");
+    CREDO_NECESSE(actum(vb, "p"));
+    communio_applicatio_excitare(cb);
+    per (gyri = ZEPHYRUM; gyri < D && !tactus_fuit(&fa, fa.tactus - I,
+             COMMUNIO_TACTUS_FINIS, VERUM, VERUM); gyri++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(fa.tactus >= IV);
+    CREDO_VERUM(tactus_fuit(&fa, fa.tactus - I, COMMUNIO_TACTUS_FINIS,
+        VERUM, VERUM));
+    CREDO_VERUM(tactus_fuit(&fa, fa.tactus - II, COMMUNIO_TACTUS_ITERUM,
+        FALSUM, VERUM));
+    CREDO_AEQUALIS_I32(fa.res_numerus[fa.tactus - II], I);
+    per (k = II; k + II < fa.tactus; k++)
+    {
+        CREDO_VERUM(tactus_fuit(&fa, k, COMMUNIO_TACTUS_ITERUM, FALSUM,
+            FALSUM));
+    }
+    k = fa.tactus;
+    agere(&o, CCC);
+    CREDO_AEQUALIS_I32(fa.tactus, k);
+
+    CREDO_GRADUS("res nota: PRIMUS unus aperit");
+    fa.tactus = ZEPHYRUM;
+    tangere("ficta.res", id, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, I);
+    CREDO_VERUM(tactus_fuit(&fa, ZEPHYRUM, COMMUNIO_TACTUS_PRIMUS,
+        FALSUM, VERUM));
+
+    CREDO_GRADUS("plures: (NIHIL, PRIMUS) solum");
+    fa.tactus = ZEPHYRUM;
+    tangere("ficta.res", id, VERUM);
+    CREDO_AEQUALIS_I32(fa.tactus, I);
+    CREDO_VERUM(tactus_fuit(&fa, ZEPHYRUM, COMMUNIO_TACTUS_PRIMUS,
+        VERUM, VERUM));
+
+    CREDO_GRADUS("sine rebus: (NIHIL, PRIMUS) solum");
+    fa.tactus = ZEPHYRUM;
+    tangere("ficta.res", NIHIL, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, I);
+    CREDO_VERUM(tactus_fuit(&fa, ZEPHYRUM, COMMUNIO_TACTUS_PRIMUS,
+        VERUM, VERUM));
+
+    CREDO_GRADUS("clavis aliena, corpus malum: nulla vocatio");
+    fa.tactus = ZEPHYRUM;
+    tangere("alia.res", id, FALSUM);
+    tactus_captus(tactus_ctx, lit("non json"));
+    CREDO_AEQUALIS_I32(fa.tactus, ZEPHYRUM);
+
+    CREDO_GRADUS("ignota: post moram ULTIMUS, nullum FINIS post");
+    communio_applicatio_tactus_moram_ponere(ca, CC);
+    fa.tactus = ZEPHYRUM;
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    CREDO_VERUM(tactus_fuit(&fa, I, COMMUNIO_TACTUS_EXSPECTANS, VERUM,
+        VERUM));
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_ULTIMUS, FALSUM,
+        VERUM));
+    CREDO_AEQUALIS_I32(fa.res_numerus[II], I);
+    agere(&o, CCC);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+
+    CREDO_GRADUS("tactus novus dum prior exspectat: FINIS, deinde"
+        " PRIMUS; hora prioris cancellata");
+    fa.tactus = ZEPHYRUM;
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    tangere("ficta.res", id, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, IV);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    CREDO_VERUM(tactus_fuit(&fa, III, COMMUNIO_TACTUS_PRIMUS, FALSUM,
+        VERUM));
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, IV);
+
+    CREDO_GRADUS("claudere dum exspectat: FINIS, nihil post");
+    fa.tactus = ZEPHYRUM;
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    communio_applicationem_claudere(ca);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    tangere("ficta.res", id, FALSUM);
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    communio_applicationem_claudere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+}
+
+/* Review Focus 4: formae ex alveo temporario, post aperire deleto */
+interior vacuum
+_sectio_formae_copiatae (
+    CredoContextus* c)
+{
+                       Orbis  o;
+                     Volumen* va;
+                       Ficta  fa;
+          CommunioApplicatio* ca;
+    CommunioApplicatioFormae  formae;
+                TestaAmbitus  a;
+               PulsusEventus  ev;
+                      chorda  tessera;
+                      chorda  ambitus;
+                   character  thema[XXXII];
+                   character  clavis[XXXII];
+                   character  unus[LXIV];
+                   character  plures[LXIV];
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_o");
+    CREDO_NECESSE_NON_NIHIL(va);
+    memset(&fa, ZEPHYRUM, magnitudo(fa));
+    fa.v = va;
+    formas_fictas(&formae, &fa);
+    strcpy(thema, "org.example.ficta");
+    strcpy(clavis, "ficta.res");
+    strcpy(unus, "{persona} added an item");
+    strcpy(plures, "{persona} added {numerus} items");
+    formae.thema   = thema;
+    formae.clavis  = clavis;
+    formae.unus    = unus;
+    formae.plures  = plures;
+    ca = communio_applicationem_aperire(piscina, o.reactor,
+        &o.notans.v, va, o.via_a, o.basis, &formae);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    memset(thema, 'x', strlen(thema));
+    memset(clavis, 'x', strlen(clavis));
+    memset(unus, 'x', strlen(unus));
+    memset(plures, 'x', strlen(plures));
+    memset(&formae, ZEPHYRUM, magnitudo(formae));
+    communio_applicatio_moram_ponere(ca, ZEPHYRUM);
+    ambitum_fictum(&a);
+    communio_applicatio_pulsum_parare(ca, &a);
+    CREDO_NECESSE(actum(va, "a"));
+    communio_applicatio_incipere(ca);
+    CREDO_NECESSE(donec_eventus(&o, I));
+    CREDO_NECESSE(eventum_legere(&o, ZEPHYRUM, &ev));
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.thema, "org.example.ficta");
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.clavis, "ficta.res");
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.unus, "{persona} added an item");
+    CREDO_CHORDA_AEQUALIS_LITERIS(ev.plures,
+        "{persona} added {numerus} items");
+    CREDO_AEQUALIS_I32(ev.mora_s, CCC);
+    CREDO_CHORDA_AEQUALIS_LITERIS(inscriptionis_thema(&o, ZEPHYRUM,
+        &tessera, &ambitus), "org.example.ficta");
+    CREDO_VERUM(fa.mutationes > ZEPHYRUM);
+    communio_applicationem_claudere(ca);
+    volumen_claudere(va);
+    orbem_purgare(&o);
+}
+
+/* applicatio sine uncis praeter mutata, sine formis pulsus */
+interior CommunioApplicatio*
+applicationem_nudam (
+                 Orbis* o,
+                 Ficta* f,
+               Volumen* v,
+    constans character* via)
+{
+    CommunioApplicatioFormae  formae;
+          CommunioApplicatio* ca;
+
+    memset(f, ZEPHYRUM, magnitudo(*f));
+    f->v = v;
+    memset(&formae, ZEPHYRUM, magnitudo(formae));
+    formae.mutata  = _mutata;
+    formae.ctx     = f;
+    ca = communio_applicationem_aperire(piscina, o->reactor,
+        &o->notans.v, v, via, o->basis, &formae);
+    si (ca)
+    {
+        communio_applicatio_moram_ponere(ca, ZEPHYRUM);
+    }
+    redde ca;
+}
+
+/* Review Focus 3: cliens communionis sine pulsu */
+interior vacuum
+_sectio_sine_uncis (
+    CredoContextus* c)
+{
+                 Orbis  o;
+               Volumen* va;
+               Volumen* vb;
+                 Ficta  fa;
+                 Ficta  fb;
+    CommunioApplicatio* ca;
+    CommunioApplicatio* cb;
+          TestaAmbitus  a;
+             character  id[CXXVIII];
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_p");
+    vb = volumen_temporarium(piscina, PRAEFIXUM "_q");
+    CREDO_NECESSE(va && vb);
+    ca = applicationem_nudam(&o, &fa, va, o.via_a);
+    cb = applicationem_nudam(&o, &fb, vb, o.via_b);
+    CREDO_NECESSE(ca && cb);
+    ambitum_fictum(&a);
+    communio_applicatio_pulsum_parare(ca, &a);
+    CREDO_NECESSE(tactus_captus != NIHIL);
+    communio_applicatio_incipere(ca);
+    communio_applicatio_incipere(cb);
+    CREDO_NECESSE(actum(vb, "a"));
+    communio_applicatio_excitare(cb);
+    per (k = ZEPHYRUM; k < D && acta_replicae(va, volumen_replica(vb))
+         == ZEPHYRUM; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(acta_replicae(va, volumen_replica(vb)) > ZEPHYRUM);
+    CREDO_VERUM(fa.mutationes > ZEPHYRUM);
+    /* C3: sine unco replicae index solum in initio et excitatione
+     * petitur - replica B (post indicem primum ligata) post excitare
+     * nota fit */
+    communio_applicatio_excitare(ca);
+    CREDO_VERUM(donec_advenit(&o, va, ca, volumen_replica(vb), I));
+    CREDO_CHORDA_AEQUALIS_LITERIS(communio_applicatio_auctor(ca,
+        volumen_replica(vb), piscina), "Amanda \xC2\xB7 iPhone");
+
+    CREDO_GRADUS("acta propria accepta: nullus eventus");
+    CREDO_NECESSE(actum(va, "z"));
+    communio_applicatio_excitare(ca);
+    per (k = ZEPHYRUM; k < D && acta_replicae(vb, volumen_replica(va))
+         == ZEPHYRUM; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(acta_replicae(vb, volumen_replica(va)) > ZEPHYRUM);
+    agere(&o, CCC);
+    CREDO_NIHIL(veredarius_pulsus_corpus(&o.pulsus, 'P',
+        "/communio/pulsus/eventus", ZEPHYRUM));
+
+    CREDO_GRADUS("tactus: neglectus, nulla ruina");
+    sprintf(id, "%s:a", chorda_ut_cstr(volumen_replica(vb), piscina));
+    k = fa.mutationes;
+    tangere("ficta.res", id, FALSUM);
+    tangere("", id, FALSUM);
+    agere(&o, CC);
+    CREDO_AEQUALIS_I32(fa.mutationes, k);
+    CREDO_AEQUALIS_I32(fa.tactus, ZEPHYRUM);
+    communio_applicationem_claudere(ca);
+    communio_applicationem_claudere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+}
+
+/* Review Focus 2: uncus bibliothecam claudit */
+interior vacuum
+_sectio_claudere_in_unco (
+    CredoContextus* c)
+{
+                 Orbis  o;
+               Volumen* va;
+               Volumen* vb;
+                 Ficta  fa;
+                 Ficta  fb;
+    CommunioApplicatio* ca;
+    CommunioApplicatio* cb;
+          TestaAmbitus  a;
+             character  ignota[CXXVIII];
+                   i32  mutationes;
+                   i32  tactus;
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_r");
+    vb = volumen_temporarium(piscina, PRAEFIXUM "_s");
+    CREDO_NECESSE(va && vb);
+    ca = applicationem(&o, &o.notans.v, &fa, va, o.via_a);
+    cb = applicationem(&o, &o.notans.v, &fb, vb, o.via_b);
+    CREDO_NECESSE(ca && cb);
+    ambitum_fictum(&a);
+    communio_applicatio_pulsum_parare(ca, &a);
+    CREDO_NECESSE(tactus_captus != NIHIL);
+    communio_applicatio_incipere(ca);
+    communio_applicatio_incipere(cb);
+    agere(&o, CC);
+    sprintf(ignota, "%s:nulla", chorda_ut_cstr(volumen_replica(vb),
+        piscina));
+
+    CREDO_GRADUS("mutata claudit intra advenerunt, tactu exspectante");
+    communio_applicatio_tactus_moram_ponere(ca, CC);
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    fa.claudenda               = ca;
+    fa.claudere_post_replicam  = volumen_replica(vb);
+    CREDO_NECESSE(actum(vb, "p"));
+    communio_applicatio_excitare(cb);
+    per (k = ZEPHYRUM; k < D && !fa.clausit; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(fa.clausit);
+    /* clausura ipsa exspectationem finivit (FINIS), nihil aliud */
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    mutationes  = fa.mutationes;
+    tactus      = fa.tactus;
+    CREDO_NECESSE(actum(vb, "q"));
+    communio_applicatio_excitare(cb);
+    agere(&o, D);
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+    CREDO_AEQUALIS_I32(fa.tactus, tactus);
+    CREDO_FALSUM(communio_applicatio_inscripta(ca));
+    communio_applicationem_claudere(ca);
+    communio_applicatio_incipere(ca);
+    communio_applicatio_excitare(ca);
+    CREDO_FALSUM(communio_applicatio_pulsum_statim(ca, "a"));
+    tangere("ficta.res", ignota, FALSUM);
+    agere(&o, CC);
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+    CREDO_AEQUALIS_I32(fa.tactus, tactus);
+
+    CREDO_GRADUS("tactus claudit in EXSPECTANS: nulla hora, nulla"
+        " mutatio post");
+    ca = applicationem(&o, &o.notans.v, &fa, va, o.via_a);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    communio_applicatio_pulsum_parare(ca, &a);
+    communio_applicatio_incipere(ca);
+    agere(&o, CC);
+    communio_applicatio_tactus_moram_ponere(ca, CC);
+    fa.claudenda            = ca;
+    fa.claudere_exspectans  = VERUM;
+    fa.tactus               = ZEPHYRUM;
+    mutationes              = fa.mutationes;
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_NECESSE(fa.clausit);
+    /* clausura intra uncum exspectationem finit: FINIS (intra
+     * EXSPECTANS), deinde nihil */
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_VERUM(tactus_fuit(&fa, I, COMMUNIO_TACTUS_EXSPECTANS, VERUM,
+        VERUM));
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    agere(&o, D);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+    communio_applicationem_claudere(ca);
+    communio_applicationem_claudere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "advenit, auctor, index servatus", _sectio_advenit, _parare,
         _purgare, NIHIL, NIHIL },
@@ -699,6 +1514,15 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "apparatus novus in itinere", _sectio_apparatus_novus, _parare,
         _purgare, NIHIL, NIHIL },
+    { "pulsus eventus", _sectio_pulsus_eventus, _parare, _purgare,
+        NIHIL, NIHIL },
+    { "tactus", _sectio_tactus, _parare, _purgare, NIHIL, NIHIL },
+    { "formae copiatae", _sectio_formae_copiatae, _parare, _purgare,
+        NIHIL, NIHIL },
+    { "sine uncis", _sectio_sine_uncis, _parare, _purgare, NIHIL,
+        NIHIL },
+    { "claudere in unco", _sectio_claudere_in_unco, _parare, _purgare,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
