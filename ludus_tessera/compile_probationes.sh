@@ -223,10 +223,17 @@ declare -a RADIX_FONTES=(
     "specula_macos"   # vicus quies T6c: specula libri praeconii
     "aetherophonum"   # sonus S5c: latus theremin (sine sono: porta)
     "antiphonale"     # gabc pars II P6: latus cantus gabc
+    "gabc_visus"      # psalterium T2: visus cantus ex antiphonale extractus
     "gabc"
     "gabc_compositio"
     "gabc_pictura"
     "neumae_ductae"    "gabc_carmen"     # gabc pars II P7: textus carminis (porta legit)
+    "psalterium"      # psalterium T7: latus psalmorum ($psalterium)
+    "psalterium_infixum"
+    "psalmodia"
+    "psalmodia_tabula"
+    "syllabae_latinae"
+    "toni_psalmorum_infixum"
 # aemulator A3: reditus (tessera -> octeti -> aemulator)
     "aemulator"
     "sors"
