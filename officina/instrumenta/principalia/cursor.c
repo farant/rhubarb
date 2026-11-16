@@ -19,7 +19,14 @@
  * cumulantur - responsum apici 9.7GB); piscina officinae UNA manet
  * (moduli vivunt trans nexum).
  *
+ * M5b I.4: -plagula <via> suitam hanc SOLAM currit (via ex radice
+ * repositorii, etiam extra probationes/); stdout interpretatum
+ * visibile ut -sola; exitus 0 solum si PRAETERIIT. PROLES HONESTA
+ * (spec B2): cursus qui in latere prolis fork interpretati finitur
+ * versum tabulae non imprimit - vide _prolem_finire.
+ *
  * Usus: ./officina/cursor.sh   (ex radice repositorii)
+ *       ./officina/cursor.sh -plagula <via>
  */
 
 #include "postulata_posix.h"
@@ -71,6 +78,8 @@ hic_manens insignatus integer mora_secunda = 30; /* -mora <n> */
 hic_manens constans character* sola_quaesita = NIHIL; /* -sola
     <substr>: suites congruentes solae + stdout interpretatum
     VISIBILE (diagnosis per-suite) */
+hic_manens constans character* plagula_quaesita = NIHIL; /* -plagula
+    <via>: suita haec sola (via ex radice), stdout visibile */
 hic_manens b32 enumerare_petita = FALSUM;        /* -enumerare:
     vias suitarum undae imprimere et exire (captare.sh consumit -
     UNUS fons veritatis exclusionum) */
@@ -572,6 +581,52 @@ _bibliothecam_demittere (
  * et in ansa principali - parcum 01M6FZMG). Fons unus utrique.
  * ================================================== */
 
+/* stdout interpretatum VISIBILE (sine captura, sine columna
+ * stdout): -sola aut -plagula */
+hic_manens b32
+_effusio_visibilis (vacuum)
+{
+    redde (b32)(sola_quaesita != NIHIL || plagula_quaesita != NIHIL);
+}
+
+/* titulus plagulae sine directoriis ("probationes/x.c" -> "x.c") */
+hic_manens constans character*
+_titulus_suitae (
+    constans character* via)
+{
+    constans character* obliqua = strrchr(via, '/');
+
+    redde (obliqua != NIHIL) ? obliqua + I : via;
+}
+
+/* PROLES HONESTA (M5b I.4, spec B2). Cursus in processu finitus qui
+ * latus PROLIS fork interpretati est (filius CREDO_NON_RUIT etc.):
+ * processus finiendus est ut programma NATIVUM finitum esset, et
+ * versus tabulae cursoris NON imprimitur (parens verus eum imprimit).
+ *   BENE (exit(n) interpretatum, aut main rediit): flumina
+ *     purgantur, exitus = codex programmatis;
+ *   VITIUM: signum SIGSEGV, sine purgatione;
+ *   ceteri (SISTERE, DECIPULA, RECUSATIO, PAUSA): SIGABRT, sine
+ *     purgatione.
+ * Sine hoc proles halitata codice 43 NORMALITER exibat et
+ * CREDO_NON_RUIT id ut transitum legebat (transitus falsus). */
+hic_manens vacuum
+_prolem_finire (
+    constans MachinulaExitus* fructus)
+{
+    integer signum;
+
+    si (fructus->genus == MACHINULA_BENE)
+    {
+        fflush(stdout);
+        _exit((integer)(fructus->codex & (s64)CCLV));
+    }
+    signum = (fructus->genus == MACHINULA_VITIUM) ? SIGSEGV : SIGABRT;
+    (vacuum)signal(signum, SIG_DFL);
+    (vacuum)raise(signum);
+    _exit(128 + signum);   /* si signum non occidit */
+}
+
 hic_manens b32
 _suitas_colligere (
     Piscina* piscina,
@@ -579,10 +634,25 @@ _suitas_colligere (
 {
     /* enumeratio per iter_directoria (in libro lectionum notatur;
      * olim opendir crudum) */
-     DirectoriumIterator* iterator = directorium_iterator_aperire(
-                                         "probationes", piscina);
+     DirectoriumIterator* iterator;
     DirectoriumIntroitus* introitus;
 
+    /* -plagula: via data sola (praesentia in principale probata) */
+    si (plagula_quaesita != NIHIL)
+    {
+         character** locellus = (character**)xar_addere(suites_out);
+         character*  via      = (character*)piscina_allocare(piscina,
+                                   strlen(plagula_quaesita) + I);
+
+        si (locellus == NIHIL || via == NIHIL)
+        {
+            redde FALSUM;
+        }
+        strcpy(via, plagula_quaesita);
+        *locellus = via;
+        redde VERUM;
+    }
+    iterator = directorium_iterator_aperire("probationes", piscina);
     si (iterator == NIHIL)
     {
         fprintf(stderr, "cursor: probationes/ deest\n");
@@ -680,6 +750,16 @@ principale (
             a++;
             sola_quaesita = argv[a];
         }
+        alioquin si (strcmp(argv[a], "-plagula") == ZEPHYRUM)
+        {
+            si (a + I >= argc)
+            {
+                fprintf(stderr, "cursor: -plagula viam poscit\n");
+                redde II;
+            }
+            a++;
+            plagula_quaesita = argv[a];
+        }
         alioquin si (strcmp(argv[a], "-enumerare") == ZEPHYRUM)
         {
             enumerare_petita = VERUM;
@@ -688,6 +768,15 @@ principale (
         {
             census_petita = VERUM;
         }
+    }
+
+    /* -plagula: via absens = vitium nominatum ANTE mundum (numquam
+     * cursus totus tacitus) */
+    si (plagula_quaesita != NIHIL && !filum_existit(plagula_quaesita))
+    {
+        fprintf(stderr, "cursor: plagula deest: %s\n",
+            plagula_quaesita);
+        redde II;
     }
 
     /* -enumerare: vias undae imprimere et exire (sine mundo) */
@@ -951,7 +1040,7 @@ principale (
                 /* stdout interpretatum in capturam (columna diff
                  * in parente post exitum) - PRAETER -sola
                  * (diagnosis: asserta credo videnda) */
-                si (sola_quaesita == NIHIL)
+                si (!_effusio_visibilis())
                 {
                     character via_capturae[CCLVI];
                     character via_aurei[CCLVI];
@@ -1042,6 +1131,10 @@ principale (
                 }
                 s1 = clock();
                 (vacuum)alarm(0U);   /* versus sine SIGALRM medio */
+                si (machinula_est_proles(machinula))
+                {
+                    _prolem_finire(&fructus);
+                }
                 /* _exit stdio NON effundit - stdout interpretatum
                  * expresse effundendum (captura/-sola) */
                 fflush(stdout);
@@ -1052,8 +1145,8 @@ principale (
 
                     sprintf(via_census,
                         "officina/build/census/%.*s.census",
-                        (int)(strlen(suita + XII) - II),
-                        suita + XII);
+                        (int)(strlen(_titulus_suitae(suita)) - II),
+                        _titulus_suitae(suita));
                     pc = lectiones_fopen(via_census, "w");
                     si (pc != NIHIL)
                     {
@@ -1153,8 +1246,8 @@ principale (
                 /* columna stdout (versus pulli sine novissima
                  * linea): praeteriit -> diff capturae vs aurei;
                  * ceteri -> linea sola finitur */
-                si (   codex_pulli   == ZEPHYRUM
-                    && sola_quaesita == NIHIL)
+                si (   codex_pulli == ZEPHYRUM
+                    && !_effusio_visibilis())
                 {
                              character  via_capturae[CCLVI];
                              character  via_aurei[CCLVI];
@@ -1202,7 +1295,7 @@ principale (
                 }
                 alioquin si (codex_pulli == ZEPHYRUM)
                 {
-                    fprintf(stderr, "\n");   /* -sola: sine captura */
+                    fprintf(stderr, "\n");   /* visibilis: sine captura */
                 }
                 commutatio (codex_pulli)
                 {
@@ -1228,7 +1321,7 @@ principale (
             praeteritae, exitus_mali, sisterae, decipulae_l, vitia,
             ruinae, tempora, nexus_fracti,
             (long)numerus_suitarum);
-        si (sola_quaesita == NIHIL)
+        si (!_effusio_visibilis())
         {
             fprintf(stderr, "=== STDOUT: %ld eaedem |"
                 " %ld DIFFERUNT | %ld sine aureo | %ld exclusae"

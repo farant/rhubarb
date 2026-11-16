@@ -60,3 +60,18 @@ where we must scrape, a gate must catch the empty result.
 
 Root-cause detail + the three staleness flavors found on the way in:
 tabularium nota `01KYADAP`.
+
+## 2026-11-16 — `-fixa`, and the main link line is stale
+
+`./officina/captare.sh -fixa` pins the cursor fixtures
+(`FIXTURAE_CURSORIS`), golden beside the source. A non-zero native
+exit is allowed there (a fixture may fail on purpose); a
+nondeterministic one or a broken link is exit 1. It links through
+`build/probationes/libradix.a` + IOKit, as compile_tests.sh does,
+and checks only that the archive exists, not that it is fresh.
+
+Found while writing it: the MAIN loop's link line (`$OBJS` + Cocoa /
+Security / WebKit) no longer links - undefined IOKit symbols
+(energia_macos.o) and bearssl symbols (tls13_recordum.o; the vendor
+list here has only sqlite3). Not fixed here; it must be before the
+goldens are re-pinned (M5b I.8, noted on its ledger entry).

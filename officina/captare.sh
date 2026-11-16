@@ -18,6 +18,12 @@
 #                officina/build/).
 #
 # Usus: ./officina/captare.sh    # ex radice repositorii
+#       ./officina/captare.sh -fixa
+#           fixturas cursoris (FIXTURAE_CURSORIS infra) nativas
+#           aedificat et effusionem IUXTA fontem figit
+#           (<titulus>.stdout). Exitus nativus non 0 LICET (fixtura
+#           consulto fracta esse potest); nondeterminista aut nexus
+#           fractus = exitus 1. Suitas undae NON tangit.
 
 set -u
 
@@ -141,6 +147,53 @@ fi
 # effusionem OBSOLETAM figeret (aureum ex binario sene = vitium
 # subdolum). Relige si quodvis obiectum binario novius est.
 NOVISSIMUM_OBIECTUM="$(ls -t build/*.o 2>/dev/null | head -1)"
+
+# -fixa: fixturae cursoris (M5b I.4) - aureum iuxta fontem
+declare -a FIXTURAE_CURSORIS=(
+    "officina/probationes/fixa/cursor/probatio_fixa_saltus.c"
+    "officina/probationes/fixa/cursor/probatio_fixa_proles.c"
+)
+if [ "${1:-}" = "-fixa" ]; then
+    MALAE=0
+    ARCHIVUM_RADICIS="build/probationes/libradix.a"
+    if [ ! -f "$ARCHIVUM_RADICIS" ]; then
+        echo "captare: $ARCHIVUM_RADICIS deest -" \
+             "curre ./compile_tests.sh" >&2
+        exit 1
+    fi
+    for via in "${FIXTURAE_CURSORIS[@]}"; do
+        titulus="$(basename "$via" .c)"
+        bin="$BIN_DIR/$titulus"
+        cap1="$CAP_DIR/$titulus.1"
+        cap2="$CAP_DIR/$titulus.2"
+        # nexus per ARCHIVUM radicis (ut compile_tests.sh: membra
+        # sola quae fixtura poscit - sine venditis et compagibus
+        # totius corporis)
+        if ! clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$via" \
+            -ObjC "$ARCHIVUM_RADICIS" "${COMPAGES[@]}" \
+            -framework IOKit \
+            -o "$bin" 2>"$CAP_DIR/$titulus.nexus_error"; then
+            printf '%-60s NEXUS FRACTUS (%s)\n' "$via" \
+                "$CAP_DIR/$titulus.nexus_error"
+            MALAE=$((MALAE + 1))
+            continue
+        fi
+        "$bin" >"$cap1" 2>/dev/null
+        exitus_nativus=$?
+        sleep 1
+        "$bin" >"$cap2" 2>/dev/null
+        if ! cmp -s "$cap1" "$cap2"; then
+            printf '%-60s NONDETERMINISTA\n' "$via"
+            MALAE=$((MALAE + 1))
+            continue
+        fi
+        cp "$cap1" "${via%.c}.stdout"
+        printf '%-60s FIXA (%s octeti, exitus nativus %s)\n' "$via" \
+            "$(wc -c <"$cap1" | tr -d ' ')" "$exitus_nativus"
+    done
+    [ "$MALAE" -gt 0 ] && exit 1
+    exit 0
+fi
 
 FIXAE=0
 NONDETERMINISTAE=0

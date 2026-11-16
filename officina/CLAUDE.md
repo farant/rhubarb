@@ -113,14 +113,18 @@ When narrowing scope: name the deferred use case and the path back.
   runs gates (standalone strict compile, hospes, nm-intersection 0).
 - ./officina/cursor.sh — THE corpus sweep (Waves 0+1, world-link from
   cache, fork-per-suite, classification TABULA + stdout-diff column).
-  Flags: -sola <substr> (solo suites, stdout visible), -mora <n>
+  Flags: -sola <substr> (solo suites, stdout visible), -plagula <via>
+  (exactly that one suite file by repo-root path, also outside
+  probationes/; stdout visible; exit 0 only for PRAETERIIT), -mora <n>
   (per-suite ceiling, default 30s), -custodia (wild-deref diagnosis,
   NOT standing), -enumerare (print wave paths; captare.sh consumes),
   -celer (FIRST arg: -O2+LTO build ~3.6x, objects in build/celer/ —
   for lapifex-class blessing runs; daily driver stays -O0).
 - ./officina/captare.sh — pins native stdout goldens
   (fixa/stdout_nativa/) via double-run w/ 1s sleep; nondeterministic
-  suites become named exclusions in cursor.c.
+  suites become named exclusions in cursor.c. `-fixa`: pins only the
+  cursor fixtures (fixa/cursor/probatio_fixa_*.c), golden beside the
+  source; a non-zero native exit is allowed there.
 - ./officina/auspex_posix.sh — clang-certifies systema_posix.h layouts
   ≡ host (sizeof + offsets + macros). Gate for any systema_posix edit.
 - ./officina/fusor.sh — corpus lowering sweep (sistere census,

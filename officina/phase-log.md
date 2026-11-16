@@ -6136,3 +6136,50 @@ volumen_temporarium 89, memchr 87, sizeof SISTERE 47, pipe 17,
 vld1q_u32 16, exp 8, hospitium_creare 8, strcat 7, socket 7. Not yet
 looked at: 12 timeouts (were 9), 4 bad exits (were 2), 1 crash, the
 null-pointer halts.
+
+## 2026-11-16 — M5b I.4: the cursor - one suite by path, honest children
+
+INTENTIO: a halt inside a forked child must never read as a pass
+(spec IV "a false pass", B2; fundamenta fact 8). And the cursor
+needs to run one suite file by path so fixtures outside
+`probationes/` can be driven (plan task 4).
+
+RELATIO: `cursor.sh -plagula <via>` and the child rule
+`_prolem_finire` are in (cursor worklog has the reasons). Three
+fixtures in `officina/probationes/fixa/cursor/`; two have native
+stdout goldens beside them, pinned by the new `captare.sh -fixa`.
+`probatio_credo_processus` passes under the cursor (SEGV and SIGKILL
+both seen).
+
+Departures from the plan, approved by Fran: a BENE halt in a child
+leaves with the program's own code and prints no table row (the plan
+covered only non-BENE halts); the undeclared-function case is a
+third fixture without a golden (`probatio_fixa_decipula.c`,
+`getppid`) because native passes there; goldens have a regenerating
+command instead of being made by hand.
+
+Tests: launcher sections "cursor plagula", "cursor proles", "cursor
+decipula", "cursor plagula absens", "cursor credo processus" (26
+assertions; suite 172). The red run was stopped after ten minutes:
+the old cursor ignored `-plagula` and ran the whole sweep per test.
+Plants: 9 (8 in cursor.c, 1 in the machine's `fflush(NIHIL)`), all
+red, sources restored byte-identical.
+
+Cursor sweep after the task: `96 praeteritae | 3 exitus mali | 46
+sisterae | 313 decipulae | 2 vitia | 1 ruinae | 15 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 33 differ, 61 without golden, 2
+excluded. Against I.3 (97):
+- `probatio_credo_processus` VITIUM -> PRAETERIIT (the fix).
+- `probatio_credo_volumina` PRAETERIIT -> EXITUS 1: the I.3 pass was
+  FALSE - six children halted on `volumen_temporarium` and left with
+  code 42, which credo read as normal exits. Now red, honestly.
+- `probatio_xar` PRAETERIIT -> TEMPUS: same instruction count
+  (2529790391), 28.8 s in I.3, 40.8 s alone today with the machine's
+  load average near 7. `probatio_cyclotomia` (22.5 s) and
+  `probatio_contractio` (26.1 s) crossed the 30 s line the same way.
+  Noise of the ceiling, not a change in the interpreter; the 30 s
+  default is too close to these three for a ratchet (matter for I.8).
+The I.3 histogram of stops counted stray rows printed by forked
+children (memchr 87, volumen_temporarium 89); the honest numbers are
+volumen_temporarium 83, memchr 74, sizeof SISTERE 46, pipe 17,
+vld1q_u32 16.

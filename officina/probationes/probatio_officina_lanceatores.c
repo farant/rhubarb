@@ -14,7 +14,9 @@
 #include "chorda.h"
 #include "processus.h"
 #include "credo.h"
+#include "filum.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -150,6 +152,154 @@ _sectio_cursor_sola (
         chorda_ex_literis("1 praeteritae", piscina));
     CREDO_FALSUM(chorda_continet(r.erratum,
         chorda_ex_literis("instructiones exsecutae", piscina)));
+}
+
+/* M5b I.4: cursor -plagula <via> suitam UNAM per viam currit;
+ * effusio (stdout interpretatum) redditur */
+interior ProcessusResultus
+_cursorem_plagulae_currere (
+               Piscina* piscina,
+    constans character* via)
+{
+     ProcessusOptiones  optiones;
+    constans character* argumenta[IV];
+
+    argumenta[ZEPHYRUM]  = "officina/cursor.sh";
+    argumenta[I]         = "-plagula";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    redde processus_exsequi_cum(argumenta, &optiones,
+        MORA_AEDIFICATIONIS, piscina);
+}
+
+interior chorda
+_aureum_legere (
+               Piscina* piscina,
+    constans character* via_partis)
+{
+    character via[DXII];
+
+    sprintf(via, "%s/%s", _radix(), via_partis);
+    redde filum_legere_totum(via, piscina);
+}
+
+/* longjmp credonis (NECESSE sex vocationes profunde) et fork
+ * (CREDO_NON_RUIT) sub machinula: effusio = nativa octetim */
+interior vacuum
+_sectio_cursor_plagula (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+    ProcessusResultus  r = _cursorem_plagulae_currere(piscina,
+        "officina/probationes/fixa/cursor/probatio_fixa_saltus.c");
+               chorda aureum = _aureum_legere(piscina,
+                   "officina/probationes/fixa/cursor/"
+                   "probatio_fixa_saltus.stdout");
+
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_VERUM(aureum.mensura > ZEPHYRUM);
+    CREDO_VERUM(chorda_aequalis(r.effusio, aureum));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 praeteritae", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("/ 1 suites", piscina));
+}
+
+/* halitus in prole furcata honeste finitur (spec B2): suita FRACTA
+ * ut nativa, effusio = nativa octetim (linea quaeque semel); proles
+ * versum tabulae cursoris numquam imprimit */
+interior vacuum
+_sectio_cursor_proles (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+    ProcessusResultus  r = _cursorem_plagulae_currere(piscina,
+        "officina/probationes/fixa/cursor/probatio_fixa_proles.c");
+               chorda aureum = _aureum_legere(piscina,
+                   "officina/probationes/fixa/cursor/"
+                   "probatio_fixa_proles.stdout");
+
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_VERUM(aureum.mensura > ZEPHYRUM);
+    CREDO_VERUM(chorda_aequalis(r.effusio, aureum));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("EXITUS 1", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 exitus mali", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("PRAETERIIT", piscina)));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("EXITUS 3", piscina)));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("VITIUM (", piscina)));
+}
+
+/* functio hospitis absens in prole: DECIPULA -> SIGABRT -> assertio
+ * FRACTA, numquam transitus falsus */
+interior vacuum
+_sectio_cursor_decipula (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+    ProcessusResultus  r = _cursorem_plagulae_currere(piscina,
+        "officina/probationes/fixa/cursor/probatio_fixa_decipula.c");
+
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("FRACTA (credo_non_ruit)", piscina));
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("Receptus: ABRT", piscina));
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("Conditio: FRACTA", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("decipula vocata: getppid", piscina));
+}
+
+/* via absens: vitium nominatum, NON cursus totus */
+interior vacuum
+_sectio_cursor_plagula_absens (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+    ProcessusResultus  r = _cursorem_plagulae_currere(piscina,
+        "officina/probationes/fixa/cursor/probatio_nulla.c");
+
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("cursor: plagula deest:", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("=== TABULA", piscina)));
+}
+
+/* porta nativa assertionum processus sub machinula: SEGV et
+ * SIGKILL visa (antea 'Receptus: exitus normalis') */
+interior vacuum
+_sectio_cursor_credo_processus (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+    constans character* argumenta[] = {
+        "officina/cursor.sh",
+        "-sola",
+        "probatio_credo_processus",
+        NIHIL
+    };
+
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    r = processus_exsequi_cum(argumenta, &optiones, MORA_AEDIFICATIONIS,
+        piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 praeteritae", piscina));
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("Conditio: OMNIA PRAETERIERUNT", piscina));
 }
 
 /* M5 T0: enumeratio sine tecto - olim CCLVI suites tacite
@@ -519,6 +669,16 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "cursor sola", _sectio_cursor_sola, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "cursor plagula", _sectio_cursor_plagula, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "cursor proles", _sectio_cursor_proles, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "cursor decipula", _sectio_cursor_decipula, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "cursor plagula absens", _sectio_cursor_plagula_absens, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "cursor credo processus", _sectio_cursor_credo_processus, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { "cursor sine tecto", _sectio_cursor_tectum, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "interpretare mundus totus", _sectio_interpretare_totus, NIHIL,
