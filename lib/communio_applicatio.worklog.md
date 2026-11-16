@@ -167,3 +167,44 @@ step); noted for the T5 review.
 lib/pictor_communio.worklog.md of the same date for what stayed there
 and the four small behavior differences. pictor's two suites pass with
 one assertion relaxed (a shell-context identity check).
+
+## 2026-11-16 - T5: final review, one fix
+
+A fresh reviewer read the four commits against the original pictor file.
+No Critical finding; pictor's behavior judged preserved. One Important
+finding, fixed:
+
+**A hook that calls `incipere` / `excitare` during an arrival
+double-started the pull.** `mutata` and `tactus` (ITERUM) run inside the
+client's `advenerunt`, which runs inside `_importare`. `excitare` called
+`communio_cliens_renovare`, which stops and restarts the down lane (new
+request, lane arena reset). Back in `_importare` the client then carried
+on as if nothing had happened: a spurious `tractiones_vacuae++` and,
+with production mora, a second pull while the first was in flight (its
+handle overwritten). pictor never did this (its hooks do not call
+`excitare`), but "on change, make sure sync runs" is the first thing the
+next app would write. Fix: `in_cliente` depth counter around the bodies
+of `_advenerunt` and the `res_actorum` call in `_missa`; while it is
+set, `excitare` skips `communio_cliens_renovare` (the client is alive
+and continues its own cycle) and still wakes a pending sign-in and asks
+for the device list. Test "incipere in unco": A on production mora
+(XXV), `mutata` calls `incipere` when B's record arrives; exactly one
+new pull and no extra empty-pull count. RED before the fix (two pulls,
+count + 1), GREEN after; outside a hook `excitare` still renews.
+
+The header now states both hook rules: close only from `mutata` /
+`tactus`; `incipere` / `excitare` allowed from hooks; the arena must
+outlive the reactor's pending timers.
+
+Deferred (ledger note, not fixed):
+- timers armed after a close from inside a hook, in `communio_cliens.c`
+  (import-failure retry; three sign-in sites after `_gradum_ponere`) -
+  no-ops while the arena lives;
+- FINIS can follow ULTIMUS if the hook closes inside ULTIMUS;
+- a tap on a revoked device shows the loading line for XV s (as before);
+- the session token is copied into `ca->scheda` un-wiped, and the client
+  does not wipe its copy of the device push token (both as before);
+- test gaps: close from inside ITERUM / ULTIMUS / FINIS / PRIMUS and
+  from `mutata` on the index, sign-in and 401 paths (read clean, not
+  tested); the fixed 40-poll wait for the ULTIMUS timer; fixed /tmp
+  names; the surviving "second wake re-notes" plant.

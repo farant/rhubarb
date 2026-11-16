@@ -86,6 +86,12 @@ nomen structura {
     /* tactus claudit in EXSPECTANS */
                     b32 claudere_exspectans;
                     b32 clausit;
+    /* recensio finalis: mutata incipere vocat cum acta huius replicae
+     * creverunt (applicatio "fac ut communio currat") */
+     CommunioApplicatio* incipienda;
+                 chorda  incipere_post_replicam;
+                    i32  acta_visa;
+                    i32  incepit;
 } Ficta;
 
 interior i32
@@ -106,6 +112,14 @@ _mutata (
     {
         f->clausit = VERUM;
         communio_applicationem_claudere(f->claudenda);
+    }
+    si (   f->incipienda
+        && acta_replicae(f->v, f->incipere_post_replicam)
+           > f->acta_visa)
+    {
+        f->acta_visa = acta_replicae(f->v, f->incipere_post_replicam);
+        f->incepit++;
+        communio_applicatio_incipere(f->incipienda);
     }
 }
 
@@ -720,6 +734,7 @@ nomen structura {
              Veredarius  v;
              Veredarius* fundus;
                     i32  indices;
+                    i32  tractiones;   /* GET /communio/acta */
                     b32  tenere;
                     b32  tentum;
         VeredariusFinis  finis;
@@ -762,6 +777,11 @@ _tenens_petere (
         t->ctx    = ctx;
         redde t->fundus->petere(t->fundus->sui, p, pi, _tenens_finis, t,
             signum);
+    }
+    si (   p->methodus == VEREDARIUS_GET
+        && strstr(p->url, "/communio/acta"))
+    {
+        t->tractiones++;
     }
     redde t->fundus->petere(t->fundus->sui, p, pi, finis, ctx, signum);
 }
@@ -1890,6 +1910,73 @@ _sectio_revocatus_in_fenestra (
     orbem_purgare(&o);
 }
 
+/* recensio finalis I: uncus mutata incipere (= excitare) vocat INTRA
+ * adventum - tractio non bis incipit (cliens in _importare ipse
+ * tractionem proximam petit) */
+interior vacuum
+_sectio_incipere_in_unco (
+    CredoContextus* c)
+{
+                 Orbis  o;
+      VeredariusTenens  t;
+               Volumen* va;
+               Volumen* vb;
+                 Ficta  fa;
+                 Ficta  fb;
+    CommunioApplicatio* ca;
+    CommunioApplicatio* cb;
+                   i32  tractiones;
+                   i32  vacuae;
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    t.v.petere     = _tenens_petere;
+    t.v.abrumpere  = _tenens_abrumpere;
+    t.v.sui        = &t;
+    t.fundus       = &o.notans.v;
+    va             = volumen_temporarium(piscina, PRAEFIXUM "_za");
+    vb             = volumen_temporarium(piscina, PRAEFIXUM "_zb");
+    CREDO_NECESSE(va && vb);
+    ca = applicationem(&o, &t.v, &fa, va, o.via_a);
+    cb = applicationem(&o, &o.notans.v, &fb, vb, o.via_b);
+    CREDO_NECESSE(ca && cb);
+    /* mora productionis: tractio longa in itinere manet */
+    communio_applicatio_moram_ponere(ca, XXV);
+    communio_applicatio_incipere(ca);
+    communio_applicatio_incipere(cb);
+    agere(&o, D);
+    fa.incipienda = ca;
+    fa.incipere_post_replicam = volumen_replica(vb);
+    fa.acta_visa = acta_replicae(va, volumen_replica(vb));
+    tractiones = t.tractiones;
+    vacuae = communio_applicatio_status(ca).tractiones_vacuae;
+    CREDO_NECESSE(actum(vb, "a"));
+    communio_applicatio_excitare(cb);
+    per (k = ZEPHYRUM; k < D && fa.incepit == ZEPHYRUM; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    agere(&o, D);
+    CREDO_AEQUALIS_I32(fa.incepit, I);
+    /* una tractio nova (proxima longa), nulla tractio vacua ficta */
+    CREDO_AEQUALIS_I32(t.tractiones, tractiones + I);
+    CREDO_AEQUALIS_I32(communio_applicatio_status(ca).tractiones_vacuae,
+        vacuae);
+
+    CREDO_GRADUS("extra uncum excitare adhuc renovat");
+    tractiones = t.tractiones;
+    communio_applicatio_excitare(ca);
+    agere(&o, CC);
+    CREDO_AEQUALIS_I32(t.tractiones, tractiones + I);
+    communio_applicationem_claudere(ca);
+    communio_applicationem_claudere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "advenit, auctor, index servatus", _sectio_advenit, _parare,
         _purgare, NIHIL, NIHIL },
@@ -1915,6 +2002,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "revocatus in fenestra", _sectio_revocatus_in_fenestra, _parare,
         _purgare, NIHIL, NIHIL },
+    { "incipere in unco", _sectio_incipere_in_unco, _parare, _purgare,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -99,6 +99,10 @@ CommunioApplicatioReplicae  replicae;
                        b32  hora_inspectionis_viva;
             ReactorTimerId  hora_termini;
                        b32  hora_termini_viva;
+    /* intra vocationem clientis (advenerunt, missa): uncus qui
+     * excitare / incipere vocat clientem NON renovat - cliens cyclum
+     * suum ipse continuat (recensio finalis I) */
+                       i32 in_cliente;
 };
 
 /* uncus mutata (nihil post clausuram) */
@@ -498,6 +502,7 @@ _advenerunt (
     {
         redde;
     }
+    ca->in_cliente++;
     temporaria = ca->replicae ? piscina_generare_dynamicum(
         "communio_applicatio_advenit", (memoriae_index)LXIV
         * (memoriae_index)M) : NIHIL;
@@ -517,6 +522,7 @@ _advenerunt (
     }
     _nuntiare(ca);
     _tactum_iterare(ca);
+    ca->in_cliente--;
 }
 
 
@@ -584,8 +590,10 @@ _missa (
     }
     temporaria = piscina_generare_dynamicum("communio_applicatio_missa",
         (memoriae_index)LXIV * (memoriae_index)M);
+    ca->in_cliente++;
     ids = temporaria ? ca->res_actorum(ca->ctx, acta, numerus,
         temporaria) : NIHIL;
+    ca->in_cliente--;
     si (!ca->clausa && ids && xar_numerus(ids) > ZEPHYRUM)
     {
         (vacuum)_eventum_nuntiare(ca, ids, FALSUM, temporaria);
@@ -833,7 +841,13 @@ communio_applicatio_excitare (
     {
         redde;
     }
-    communio_cliens_renovare(ca->cliens);
+    /* intra adventum aut missa cliens vivit et cyclum ipse continuat:
+     * renovare ibi semitam sub pedibus eius iterum inciperet (tractio
+     * bis, tractio vacua ficta) */
+    si (ca->in_cliente == ZEPHYRUM)
+    {
+        communio_cliens_renovare(ca->cliens);
+    }
     _indicem_petere(ca);
 }
 

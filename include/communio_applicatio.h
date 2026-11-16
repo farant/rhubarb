@@ -21,7 +21,10 @@
  * possunt (communio_applicationem_claudere) - post clausuram nullus
  * uncus, nulla hora. Unci res_actorum et replicae INTERROGATIONES
  * sunt: numquam claudant. Memoria (piscina, reactor) intra uncum
- * numquam destruatur. */
+ * numquam destruatur, et piscina horas reactoris pendentes superet.
+ * INCIPERE / EXCITARE EX UNCO licet: intra adventum actorum cliens
+ * non renovatur (iam vivit; cyclum suum ipse continuat) - inscriptio
+ * et index tamen inspiciuntur. */
 #ifndef COMMUNIO_APPLICATIO_H
 #define COMMUNIO_APPLICATIO_H
 /* <aedilis corpus="lib/communio_applicatio.c"/> */
