@@ -605,3 +605,17 @@ input `-wav VIA`.
 Whole-branch review by a fresh reviewer (most capable model), fixes
 per the executing-plans contract, then merge to main on Fran's word
 (ritual: merge main into sexta, `silva.fusio_probare()`, ff).
+
+---
+
+## Executed
+
+- **T1 (184fea2ce, 2026-11-16):** headers as planned except
+  `magnitudo` → `longitudo` (sizeof macro) incl. `fourier_longitudo`,
+  `FOURIER_LONGITUDO_*`; glossary `fourier` and `hann`. Fran approved.
+- **T2:** `lib/fourier.c` (real FFT via M = N/2 complex radix-2 +
+  split pass; inverse in the output buffer), `probatio_fourier` 6
+  sections / 150 checks, first run green; N = 65 536 round trip
+  5.4e-7. Plants 4/4 red (twiddle sign, inverse scale, Hann gain,
+  cursor L only). Test locals renamed for the lint (`_dft` →
+  `_directa_lenta`, Parseval section `_energia_probare`).
