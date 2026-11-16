@@ -647,3 +647,7 @@ per the executing-plans contract, then merge to main on Fran's word
   30 dB), `auris_nota`. 18 sections / 150 checks; `tonus` reads A4
   +0.6 cents. Plants 3/3 red; side-lobe mask's plant survived (sampled
   Hann side lobes are monotone) → mask removed.
+- **T8:** `lib/auris_relatio.c` (report, compact JSON, comparison with
+  one threshold table); own short arena for `auris_nota`. 3 sections /
+  40 checks; plants 4/4 red. The finite check first matched *infimum*
+  and *sonans* - now whole words.

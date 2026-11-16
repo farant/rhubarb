@@ -109,3 +109,30 @@ sections / 150 checks. Plants red 3/3 (YIN without cumulative mean,
 YIN without parabola, chroma one class off); the mask plant survived
 → mask removed. Lint: cents → centesimae, tau → mora (mora_minima/
 _maxima); glossary correlatio, fundamentalis.
+
+## 2026-11-16 — T8: report, JSON, comparison (lib/auris_relatio.c)
+
+Report sections in fixed order (header, summarium lines per group,
+vitia, initia, partialia, tempus). The public functions take no
+arena but `auris_nota` needs one, so report and comparison make a
+small arena of their own and destroy it at the end (no duplicated
+note logic). Bands in the summary = power mean over frames
+("absens" when any frame marks the band above Nyquist). Time table:
+min(frames, 40) rows, each the power-mean rms, mean centroid and
+flatness, dominant band, mean voiced pitch, onset mark of its frames.
+
+Comparison words describe B relative to A; thresholds in ONE static
+table `AURIS_LIMITES` (arc step 4 replaces it): 1 dB rms, ×1.1
+centroid, 0.1 flatness, ×1.5 and ≥2 ms attack, ×1.1 and ≥10 ms
+length, ≥10 cents pitch (both ≥50% voiced), faults new/removed.
+A vs A → "nullae differentiae", no "verba:" line.
+
+**Test vocabulary bit the test twice**: the finite-number check found
+"inf" in *infimum* (band name) and "nan" in *sonans* and in the test's
+own source label "nan". Now whole-word only (no letter either side);
+the NaN case is labelled "nonfinitum". Code was right both times.
+
+JSON: compact (17 k frames pretty-printed would be enormous); ABSENS
+and NaN → null. Tests: 3 sections, 40 checks; plants 4/4 red (time
+table uncapped, rms threshold 0, stereo line for mono, absens as a
+number).
