@@ -103311,6 +103311,11 @@ silva_c89_constans_aestimare (
         }
         casus (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI:
         {
+            /* typus speciei MEDIA ANALYSI notatus praefertur (M5b
+             * I.6b): aestimator etiam post analysim vocatur, ubi
+             * nomen typi INTRA functionem declarati (typedef aut
+             * signum scopi blocci) per scopum clausum non iam
+             * solvitur. Sine notato ut antea per scopum quaeritur. */
             SilvaValor typus_v = silva_c89_magnitudo_typi_typus(
                 expressio);
             TypusC89* typus;
@@ -103319,8 +103324,13 @@ silva_c89_constans_aestimare (
             {
                 redde FALSUM;
             }
-            typus = silva_c89_typus_ex_specie(sem,
-                typus_v.datum.nodus);
+            typus = _typus_notatus(sem,
+                _canonicum(typus_v.datum.nodus));
+            si (typus == NIHIL)
+            {
+                typus = silva_c89_typus_ex_specie(sem,
+                    typus_v.datum.nodus);
+            }
             si (!silva_c89_formam_computare(sem, typus))
             {
                 redde FALSUM;
@@ -112126,9 +112136,25 @@ _expressionem_typare (
         }
         casus (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI:
         {
-            /* species non expressio est; typus nodi = size_t */
+            /* species non expressio est; typus nodi = size_t.
+             * Species HIC solvitur (scopi adhuc aperti) et typus eius
+             * ad nodum SPECIEI notatur - aestimator constantium eum
+             * post analysim legit (M5b I.6b). Semel: typatio iterata
+             * post scopos clausos notatum bonum non superscribit. */
             TypusC89* t = sem->primitivi[PRIMITIVUM_LONGUS_INSIGNATUM];
+            SilvaValor typus_v = silva_c89_magnitudo_typi_typus(nodus);
 
+            si (typus_v.genus == SILVA_VALOR_NODUS)
+            {
+                constans SilvaNodus* species = _canonicum(
+                    typus_v.datum.nodus);
+
+                si (_typus_notatus(sem, species) == NIHIL)
+                {
+                    (vacuum)_typationem_ponere(sem, species,
+                        silva_c89_typus_ex_specie(sem, species));
+                }
+            }
             (vacuum)_typationem_ponere(sem, nodus, t);
             redde t;
         }

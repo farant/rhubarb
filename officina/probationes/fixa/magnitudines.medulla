@@ -238,6 +238,44 @@ functio $in_per () -> s64
 @per_finis_4:
     redde %s
 
+functio $typi_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 12
+    redde %t0
+
+functio $typi_localis_initiator () -> s64
+@initium_0:
+    %g = arca 12, 4
+    %t2 = movere.i64 12
+    %n = movere.i64 %t2
+    %t3 = movere.s32 1
+    scribere.s32 %g, %t3
+    %t4 = legere.s32 %g
+    %t5 = extendere.s32.s64 %t4
+    %t6 = addere.s64 %n, %t5
+    redde %t6
+
+functio $typi_scalaris_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 4
+    redde %t0
+
+functio $signi_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 8
+    redde %t0
+
+functio $aciei_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 12
+    redde %t0
+
+functio $in_blocco_interiore () -> s64
+@initium_0:
+    %t1 = movere.i64 16
+    %s = movere.s64 %t1
+    redde %s
+
 datum $magnitudines_c.TABULA magnitudo 48 ordinatio 8
     octeti 00000000 00000000 01000000 00000000
     octeti 00000000 00000000 02000000 00000000

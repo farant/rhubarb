@@ -363,3 +363,25 @@ the same file (pinned in the machine suite).
 Tool: `fusor.sh -causa` now prints the function beside the line. The
 line alone was useless for this cause: it is the line of the first
 token, and `magnitudo` is a macro, so every hit read `latina.h:42`.
+
+## 2026-11-16 — `sizeof(T)` of a block-scope type; the test helper now uses the real pipeline (M5b I.6b)
+
+Second half of the "magnitudo inaestimabilis" story, again fixed in
+silva (its worklog, same date): `sizeof(T)` where `T` is declared
+inside the function. Our MAGNITUDO_TYPI case is unchanged - it still
+asks silva's constant evaluator, which now finds the type recorded
+during analysis.
+
+`fixa/magnitudines.c` gained six functions (typedef struct, the same
+in an initializer, `typedef int`, a struct tag, an array typedef, use
+in an inner block); golden regenerated, clang's values pinned in the
+machine suite.
+
+**The lowering suite's `_demittere` helper changed:** it parsed
+without an oraculum and analysed without the clausura, which is not
+what fusor, cursor and interpretare do. On that path a local type
+name stays undecided and `sizeof(T)` stops regardless of silva's
+fix. The helper now parses with an oraculum and calls
+`silva_c89_semantica_analysare_clausa`. The four older goldens
+(scalaria, fluxus, aggregata, statica) are byte-identical under the
+new path.

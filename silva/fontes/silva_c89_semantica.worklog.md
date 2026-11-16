@@ -1322,3 +1322,41 @@ that item 8 did not reach.
 - Test: `probatio_silva_semantica` "typum operandi sizeof servatum":
   four functions, the recorded operand type of each `sizeof` is an
   array of 16 after analysis (three were the error type before).
+
+## 2026-11-16 — `sizeof(type)` of a type declared inside a function (officina M5b I.6b)
+
+The remainder of the entry above, through the other branch.
+
+- **Symptom:** every `sizeof(T)` where `T` is declared INSIDE a
+  function stopped the officina lowering - a block-scope typedef
+  (struct, scalar, array) or a block-scope struct tag - in any
+  position. `sizeof(T)` of a file-scope type worked, and so did
+  `sizeof(g)` of a variable of a block-scope type. Three sites in
+  xml/fontes, seven root suites.
+- **Cause:** analysis never resolved the species of a
+  MAGNITUDO_TYPI node; it only recorded the node's own type
+  (size_t). The size was worked out later, by the constant
+  evaluator, with `silva_c89_typus_ex_specie` - a scope lookup.
+  After analysis the block's scope is closed: a file-scope name is
+  still found, a block-scope name is not.
+- **Fix, symmetric with the one above:** (1) when
+  `_expressionem_typare` reaches a MAGNITUDO_TYPI node (scopes
+  open) it resolves the species once and records the type against
+  the SPECIES node in the typationes table; (2) the evaluator's
+  MAGNITUDO_TYPI case reads that record first and falls back to the
+  lookup only when there is none.
+- **Costs:** one type resolution per `sizeof(type)` site during
+  analysis; one more typationes entry per such site
+  (`silva_c89_typationes_numerus` rises - the corpus tool prints
+  it).
+- **Recorded once:** if the species already has a record it is not
+  overwritten, so a re-typing after the scopes close cannot poison
+  it the way the operand of `sizeof expr` was poisoned.
+- **A trap for tests:** `silva_c89_semantica_analysare` alone (no
+  oraculum, no clausura) leaves `sizeof(T)` with a block-scope `T`
+  UNDECIDED between "type" and "expression", so nothing is typed or
+  lowered correctly whatever the evaluator does. The tools use
+  `silva_c89_parsare` with an oraculum and
+  `silva_c89_semantica_analysare_clausa`; a test of local type
+  names must do the same. (The new silva test does; the officina
+  lowering suite's helper was switched to it.)

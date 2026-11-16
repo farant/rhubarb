@@ -96,16 +96,22 @@ _demittere (
                 chorda  fons,
     constans character* titulus)
 {
-    SilvaParsura* parsura = silva_c89_parsare(piscina_silvae,
-        "probatio.c", (constans character*)fons.datum, fons.mensura,
-        NIHIL);
-    SilvaSemantica* sem;
+    /* via VERA fistulae (fusor, cursor, interpretare): parsura cum
+     * oraculo et analysis CLAUSA. Sine clausura nomen typi intra
+     * functionem declarati indecisum manet et 'sizeof(T)' sistit
+     * (M5b I.6b) - probatio viam instrumentorum sequi debet. */
+       SilvaOraculum* oraculum = silva_oraculum_creare(piscina_silvae);
+        SilvaParsura* parsura  = silva_c89_parsare(piscina_silvae,
+            "probatio.c", (constans character*)fons.datum, fons.mensura,
+            oraculum);
+      SilvaSemantica* sem;
 
     si (parsura == NIHIL || parsura->numerus_errorum != ZEPHYRUM)
     {
         redde NIHIL;
     }
-    sem = silva_c89_semantica_analysare(piscina_silvae, parsura);
+    sem = silva_c89_semantica_analysare_clausa(piscina_silvae, parsura,
+        NIHIL, oraculum, SILVA_CLAUSURA_ORDINARIA, NIHIL);
     si (sem == NIHIL)
     {
         redde NIHIL;

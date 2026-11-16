@@ -1908,7 +1908,14 @@ _sectio_magnitudines (
         { "per_monstratorem", 36 },
         { "static_localis", 8 },
         { "in_dum", 10 },
-        { "in_per", 5 }
+        { "in_per", 5 },
+        /* typi intra functionem declarati (I.6b) */
+        { "typi_localis", 12 },
+        { "typi_localis_initiator", 13 },
+        { "typi_scalaris_localis", 4 },
+        { "signi_localis", 8 },
+        { "aciei_localis", 12 },
+        { "in_blocco_interiore", 16 }
     };
               Regio* regio = NIHIL;
              chorda  textus = _plagulam_legere(c->piscina,

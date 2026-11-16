@@ -6273,3 +6273,50 @@ volumen_temporarium 86, vld1q_u32 24, pipe 21, hospitium_creare 9,
 the sizeof remainder 7, socket 7, qsort 7. Three more suites run to
 the end and fail real assertions (calendarium, json, specula; noted
 on question 01M7JVEN), nine bad exits in all. 20 timeouts.
+
+## 2026-11-16 — M5b I.6b: `sizeof(T)` of a type declared inside a function
+
+INTENTIO: the named remainder of I.6 - three sites in xml/fontes
+(`magnitudo(GradusSpatii)` and two like it) where seven root suites
+still stopped at "magnitudo inaestimabilis" (question 01M7K3F3).
+
+RELATIO: wider than a typedef and independent of position: any
+`sizeof(T)` with `T` declared in the function (typedef of a struct,
+a scalar or an array; a struct tag). Silva resolved the type only
+after analysis, by scope lookup, when the block's scope was already
+closed. Fixed in silva, symmetric with I.6: the type is resolved and
+recorded during analysis, and the constant evaluator reads the
+record (silva_c89_semantica worklog).
+
+Found on the way: the officina lowering suite analysed its fixtures
+on a simpler path than the tools (no oraculum, no clausura), on
+which a local type name stays undecided. Its helper now uses the
+real pipeline; the four older goldens are byte-identical under it
+(officina_demissio worklog).
+
+Tests: silva "sizeof typi localis" (five `sizeof(type)` nodes, the
+evaluator's value after a CLOSED analysis); `fixa/magnitudines.c`
++6 functions, golden regenerated, clang's values pinned (machinula
+"magnitudines", 17 functions). Plants: 5 - four red; ONE SURVIVED:
+removing the "record once" guard is invisible to every test,
+because nothing reachable from the public interface re-types a
+`sizeof(type)` node after analysis. The guard stays as a defence,
+untested.
+
+Timing: `fusor lib` analysis time before/after, interleaved, two
+rounds: 6.3 / 7.5 s before, 6.7 / 5.7 s after - the machine's load
+(about 5) swamps any difference. No cost shown, none excluded.
+
+Census of the cause after: xml/ 0 (was 3), probationes/ 0, lib/ 8
+(tcp_posix.c, the network remainder).
+
+Cursor sweep: `178 praeteritae | 8 exitus mali | 1 sisterae | 263
+decipulae | 2 vitia | 1 ruinae | 23 tempora | 0 nexus fracti / 476`.
+Stdout lane: 0 equal, 48 differ, 128 without golden, 2 excluded.
+"magnitudo inaestimabilis" is gone from the sweep. Of the seven
+suites: codex and musicxml_carmen PASS; musicxml, musicxml_suite,
+musicxml_totalitas and plist stop at `qsort`, fasciculum at `chmod`.
+The count stays 178 because xar and temperley timed out in this
+sweep (load; both passed in the previous one). Next stops:
+volumen_temporarium 86, vld1q_u32 24, pipe 21, qsort 11,
+hospitium_creare 9, socket 7.
