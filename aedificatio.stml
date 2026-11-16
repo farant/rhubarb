@@ -78,6 +78,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/praeco" provenientia="relatio"/>
   </actio>
+  <!-- negotia (negotia-plan T2): negotia et facultates in volumine
+       vici (creare / facultas / mutare / involvere / index) -->
+  <actio titulus="negotia" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/negotia_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/negotia"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/negotia/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/negotia_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/negotia" provenientia="relatio"/>
+  </actio>
   <!-- auditio (sonus M5c): sonus et musica in terminali - praeparata,
        cantus, carmina (-carmen/-partitura/-censura/-auscultare/
        -recensio [-json]); instrumentum agentis componentis -->
@@ -477,6 +492,28 @@
     <ingressus genus="manifestum" via="build/aedilis/pecunia_monetae_generare/manifestum.stml"/>
     <exitus via="lib/pecunia_monetae.c" provenientia="regeneratio"/>
   </actio>
+  <!-- tabulae exemplariorum (exemplaria-velox T2): pondera Bayer et
+       pictogrammatum, lux linearis sRGB, ex fontibus communibus;
+       generator per aedilis structus (color.h -> thema), ergo
+       directorium eius vestigium declaratum -->
+  <actio titulus="dithering_exemplaria_tabulae" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/dithering_tabulae_generare.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/dithering_tabulae_generare"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="fasciculus" via="tools/dithering_tabulae_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/dithering_tabulae_generare.c"/>
+    <ingressus genus="fasciculus" via="include/dithering_exemplaria_fontes.h"/>
+    <ingressus genus="fasciculus" via="lib/dithering_exemplaria_fontes.c"/>
+    <ingressus genus="fasciculus" via="include/dithering_exemplaria.h"/>
+    <ingressus genus="fasciculus" via="include/dithering_exemplaria_tabulae.h"/>
+    <ingressus genus="fasciculus" via="include/color.h"/>
+    <ingressus genus="fasciculus" via="lib/color.c"/>
+    <ingressus genus="manifestum" via="build/aedilis/dithering_tabulae_generare/manifestum.stml"/>
+    <exitus via="lib/dithering_exemplaria_tabulae.c" provenientia="regeneratio"/>
+  </actio>
   <!-- tabula diffisarum (fiducia-linux-plan T2): instantanea OneCRL
        fixa + index manu; generator per aedilis structus (json.h,
        stml.h), ergo directorium eius vestigium declaratum -->
@@ -642,6 +679,31 @@
     <ingressus genus="fasciculus" via="carmina.stml"/>
     <ingressus genus="fasciculus" via="instrumentarium.stml"/>
     <exitus via="lib/carmina_infixum.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- tabula tonorum psalmorum infixa (psalmodia plan-2 T7, mos
+       cantuale_infixum): musica/toni_psalmorum.stml ->
+       lib/toni_psalmorum_infixum.c, auditio -psalmus sine plagula
+       tabulae vivit -->
+  <actio titulus="toni_psalmorum_infixum" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/toni_psalmorum_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/toni_psalmorum_infigere.sh"/>
+    <ingressus genus="fasciculus" via="musica/toni_psalmorum.stml"/>
+    <exitus via="lib/toni_psalmorum_infixum.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- psalterium infixum (psalterium planum T4, mos
+       toni_psalmorum_infixum): musica/psalmi/1..150.txt + LICENTIA ->
+       lib/psalterium_infixum.c, latus $psalterium sine plagulis
+       vivit -->
+  <actio titulus="psalterium_infixum" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/psalterium_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/psalterium_infigere.sh"/>
+    <ingressus genus="plagulae" via="musica/psalmi" suffixa=".txt"/>
+    <ingressus genus="fasciculus" via="musica/psalmi/LICENTIA"/>
+    <exitus via="lib/psalterium_infixum.c" provenientia="regeneratio"/>
   </actio>
   <!-- canon organi infixus (status-plan S1, mos norma_canon):
        organum.canon -> lib/organum_canon.c, onerator manifestorum
@@ -1312,6 +1374,10 @@
          musicxml-oraculum (tools/musicxml_silvestria.sh) id ponit -
          sine eo sectio silvestris nihil agit -->
     <ambitus variabilis="MUSICXML_SILVESTRIA"/>
+    <!-- corpus GregoBase psalmodiae (psalmodia plan-2 T8): solum porta
+         psalmodia-oraculum (tools/psalmodia_oraculum.sh) id ponit -
+         sine eo sectiones corporis OMISSAE -->
+    <ambitus variabilis="PSALMODIA_CORPUS"/>
     <!-- HTTP/2 (http2-plan T8): RHUBARB_RETE=1 situs publicos per
          probatio_http2_nexus addit (ut probatio_http_vocatio_rete);
          HTTP2_TABULAE tabulas octetorum et formarum Go in directorium
@@ -1339,6 +1405,8 @@
     <debitum_scripturae membrum="probatio_gabc_pictura" via="build/gabc_salve_pagina_1.png" causa="imago Salve ad inspectionem (gabc P4)"/>
     <debitum_scripturae membrum="probatio_vicus_paginae" via="build/probatio_vicus_paginae.png" causa="imago ad inspectionem"/>
     <debitum_scripturae membrum="probatio_vicus_iussa" via="build/probatio_vicus_iussa.png" causa="imago ad inspectionem"/>
+    <debitum_scripturae membrum="probatio_vicus_psalterium" via="build/probatio_vicus_psalterium_index.png" causa="imago indicis psalterii ad inspectionem (psalterium T7)"/>
+    <debitum_scripturae membrum="probatio_vicus_psalterium" via="build/probatio_vicus_psalterium_psalmus.png" causa="imago Ps 109 in 8 G ad inspectionem (psalterium T7)"/>
     <debitum_scripturae membrum="probatio_pictor_aspergillum" via="build/probatio_pictor_aspergillum.png" causa="imago ad inspectionem"/>
     <debitum_scripturae membrum="probatio_pictor_palette" via="build/probatio_pictor_palette.png" causa="imago ad inspectionem"/>
     <debitum_scripturae membrum="probatio_vigilia" via="build/probatio_vigilia_binarium" causa="vigilia: artificia ficta probationis"/>
