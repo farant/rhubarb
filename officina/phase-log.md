@@ -6183,3 +6183,44 @@ The I.3 histogram of stops counted stray rows printed by forked
 children (memchr 87, volumen_temporarium 89); the honest numbers are
 volumen_temporarium 83, memchr 74, sizeof SISTERE 46, pipe 17,
 vld1q_u32 16.
+
+## 2026-11-16 — M5b I.5: pure built-ins II and the assert hook
+
+INTENTIO: after I.4, 74 suites stopped at `memchr`; `strcat`,
+`strrchr`, `exp`, `ceil`, `fputs`, `fgetc` and the house assert hook
+were the other shared stops of the two censuses (plan task 5).
+
+RELATIO: eight rows are in - five pure (libc address for compiled
+code), `fputs` / `fgetc` through stream handles, and
+`_systema_assertio_fracta` (machinula worklog has the reasons).
+
+Departure from the plan, approved by Fran: a failed assert halts
+SISTERE, not VITIUM, so that in a forked child it dies by SIGABRT as
+the native program does (I.4's rule). Spec C5 (pure rows without a
+hand function) checked: it does not hold with the table as it is;
+the existing pattern was followed.
+
+Tests: one shared fixture
+`officina/probationes/fixa/machinula/pura_altera.medulla`; machinula
+section "aedificata pura II" (51 assertions, suite 371), nativum
+section "aedificata pura II" (70, suite 1305: interpreted, compiled,
+again - equal). Plants: 18, all caught; one (`fputs` falsely marked
+pure) first HUNG the native suite, so the table checks were moved
+ahead of native execution and made fatal - it now fails cleanly.
+
+Cursor sweep after the task: `138 praeteritae | 5 exitus mali | 80
+sisterae | 230 decipulae | 2 vitia | 1 ruinae | 20 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 41 differ, 95 without golden, 2
+excluded. 96 -> 138 passing; no suite that passed after I.4 was
+lost. `memchr`, `strcat`, `exp`, `fputs` are gone from the stops.
+Next stops: volumen_temporarium 84, sizeof SISTERE 79 (was 46 -
+suites that used to stop at memchr now reach it), vld1q_u32 19,
+pipe 18, hospitium_creare 8, socket 7.
+New and not investigated:
+- two suites now run to the end and fail REAL assertions:
+  `probatio_sonitus` (an `offsetof` comparison, then f32 values) and
+  `probatio_cantus` (rendered samples are zero). Differences between
+  interpreted and native - filed as a question in the park.
+- five more timeouts (concentus, gabc, psalmodia, sonus,
+  tintinnabulum - the audio suites), 20 in all; the machine's load
+  average was about 6.5 during the sweep.

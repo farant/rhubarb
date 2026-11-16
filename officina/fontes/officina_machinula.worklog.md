@@ -559,3 +559,34 @@ Test note: every test that forks compares `getpid()` with the pid
 taken before the run and leaves with `_exit(99)` if it finds itself
 in a child. Without it a broken built-in lets the child side fall
 back into credo and run the rest of the suite a second time.
+
+## 2026-11-16 — pure built-ins II and the assert hook (M5b I.5)
+
+Eight rows. Pure (interpreter function plus the libc address in
+`purum`, so compiled code calls libc directly): `memchr`, `strcat`,
+`strrchr`, `exp`, `ceil`. Bridge rows: `fputs`, `fgetc` (stream
+handles through `_ansam_solvere`, so streams 1 and 2 follow the
+machine's redirect), `_systema_assertio_fracta`.
+
+- **A failed assert halts SISTERE, not VITIUM** (the plan said
+  VITIUM; Fran approved the change 11-16). The native program dies
+  by `abort` (SIGABRT). The cursor turns a VITIUM in a forked child
+  into SIGSEGV and every other halt into SIGABRT (I.4), so with
+  SISTERE a `CREDO_RUIT_CUM(assert(0), SIGABRT)` sees the same
+  signal both ways. Text: `"assertio fracta: <expressio>
+  (<via>:<linea>)"`; expression and path are cut at 200 characters
+  each. Both pointers are checked first (a null one is the ordinary
+  memory VITIUM). Cost: failed asserts are counted in the cursor's
+  "sisterae" column beside the lowering refusals; the text tells
+  them apart.
+- **C5 of the spec (pure built-ins as bare table rows, no hand
+  function) does not hold with the table as it is.** The interpreter
+  side needs a function per signature to unpack the argument words
+  (pointer, s32 canonical form, f64 bit pattern); every existing
+  pure row has one. Not built here; a signature-coded generic row
+  would be its own piece of work.
+- `fgetc` on stream 0 in a session is refused with the same text as
+  `fgets` ("lectio stdin in sessione recusata - dilatio nominata
+  (acta)"); everything else is allowed in sessions.
+- The tests for both suites read one fixture,
+  `officina/probationes/fixa/machinula/pura_altera.medulla`.

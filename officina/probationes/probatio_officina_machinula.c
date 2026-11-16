@@ -11,6 +11,7 @@
 #include "filum.h"
 #include "lectiones.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1754,6 +1755,134 @@ _sectio_processus_recusati (
     regio_destruere(regio);
 }
 
+
+/* ==================================================
+ * PROBARE: aedificata pura II - memchr, strcat, strrchr, exp, ceil,
+ * fputs, fgetc, uncus assert (M5b I.5)
+ * ================================================== */
+
+interior vacuum
+_sectio_pura_altera (
+    CredoContextus* c)
+{
+    hic_manens constans structura {
+        constans character* titulus;
+                       s64  codex;
+    } casus_boni[] = {
+        { "quaerit_c", 2 },          /* memchr: ictus */
+        { "quaerit_nullum", 1 },     /* absens */
+        { "quaerit_breve", 1 },      /* longitudo servatur */
+        { "quaerit_vacuum", 1 },     /* longitudo 0 */
+        { "quaerit_nul", 6 },        /* terminator */
+        { "iungit", 811 },           /* strcat in vacuum et plenum */
+        { "ultimum", 4 },            /* strrchr: ultimum, non primum */
+        { "ultimum_nul", 6 },        /* terminator */
+        { "ultimum_nullum", 1 },     /* absens */
+        { "exp_zephyri", 1000 },
+        { "tectum", 3200 },          /* ceil(-0.5), (2.0), (2.25) */
+        { "tectum_negativum", -1 },  /* ceil(-1.5) */
+        { "scribit_legit", 6842635 } /* fputs, fgetc x 3, EOF */
+    };
+              Regio* regio = NIHIL;
+             chorda  textus = _plagulam_legere(c->piscina,
+                 "officina/probationes/fixa/machinula/pura_altera.medulla");
+          Machinula* machinula;
+    MachinulaExitus  exitus;
+               FILE* captura;
+             chorda  captum;
+                s32  k;
+    constans character* via_capturae =
+        "officina/build/pura_altera_captura.txt";
+
+    CREDO_NECESSE (textus.mensura > ZEPHYRUM);
+    machinula = _machinulam_parare(c->piscina, textus, &regio);
+    CREDO_NECESSE_NON_NIHIL (machinula);
+
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(casus_boni)
+            / magnitudo(casus_boni[ZEPHYRUM]));
+        k++)
+    {
+        exitus = machinula_currere(machinula,
+            _ch(casus_boni[k].titulus));
+        si (   exitus.genus != MACHINULA_BENE
+            || exitus.codex != casus_boni[k].codex)
+        {
+            imprimere("DISPAR %s: genus %d codex %ld (speratus %ld)\n",
+                casus_boni[k].titulus, (int)exitus.genus,
+                (long)exitus.codex, (long)casus_boni[k].codex);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == casus_boni[k].codex);
+    }
+
+    /* exp(1) contra hospitem */
+    exitus = machinula_currere(machinula, _ch("exp_unius"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)(s32)(exp(1.0) * 1000000.0));
+    CREDO_VERUM (exitus.codex == (s64)2718281);
+
+    /* fputs in flumen 1 per ansam machinulae it (captura) */
+    captura = lectiones_fopen(via_capturae, "w");
+    CREDO_NECESSE_NON_NIHIL (captura);
+    machinula_ansam_ponere(machinula, I, captura);
+    exitus = machinula_currere(machinula, _ch("dicit"));
+    machinula_ansam_ponere(machinula, I, NIHIL);
+    fclose(captura);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)I);
+    captum = filum_legere_totum(via_capturae, c->piscina);
+    CREDO_VERUM (chorda_aequalis_literis(captum, "hi\n"));
+    (vacuum)filum_delere(via_capturae);
+
+    /* ansae ignotae: vitium nominatum */
+    exitus = machinula_currere(machinula, _ch("scribit_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "fputs: ansa ignota"));
+    exitus = machinula_currere(machinula, _ch("legit_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "fgetc: ansa ignota"));
+
+    /* uncus assert: halitus SISTERE (in prole SIGABRT, ut nativum)
+     * cum textu expressionis et loci */
+    exitus = machinula_currere(machinula, _ch("m_asserit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "assertio fracta: x > 0 (via.c:17)"));
+    exitus = machinula_currere(machinula, _ch("asserit_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "memoria: monstrator nullus/humilis"));
+
+    /* SESSIO: fgetc ex stdin recusatur; cetera licent */
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_SCRIPTURAS | MACHINULA_RECUSARE_TEMPUS
+        | MACHINULA_RECUSARE_INITUM | MACHINULA_RECUSARE_PROCESSUS);
+    exitus = machinula_currere(machinula, _ch("legit_initum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "lectio stdin in sessione recusata"
+        " - dilatio nominata (acta)"));
+    exitus = machinula_currere(machinula, _ch("quaerit_c"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    exitus = machinula_currere(machinula, _ch("iungit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    exitus = machinula_currere(machinula, _ch("tectum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    exitus = machinula_currere(machinula, _ch("m_asserit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
+    machinula_recusationes_ponere(machinula, ZEPHYRUM);
+
+    /* machinula post halitus adhuc currit */
+    exitus = machinula_currere(machinula, _ch("ultimum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)IV);
+
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1780,6 +1909,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "proles", _sectio_proles, NIHIL, NIHIL, NIHIL, NIHIL },
     { "processus recusati", _sectio_processus_recusati, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "aedificata pura II", _sectio_pura_altera, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

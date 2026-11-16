@@ -1155,6 +1155,105 @@ _aed_strchr (
     redde VERUM;
 }
 
+/* M5b I.5: aedificata pura II. memchr, strcat, strrchr, exp, ceil
+ * PURA (inscriptio libc in tabula - codex nativus ea ipse vocat). */
+interior b32
+_aed_memchr (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(memoriae_index)memchr(
+        (constans vacuum*)(memoriae_index)a[ZEPHYRUM],
+        (int)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32),
+        (memoriae_index)a[II]);
+    redde VERUM;
+}
+
+interior b32
+_aed_strcat (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(memoriae_index)strcat(
+        (character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    redde VERUM;
+}
+
+interior b32
+_aed_strrchr (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(memoriae_index)strrchr(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (int)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
+    redde VERUM;
+}
+
+interior b32
+_aed_exp (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(exp(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+interior b32
+_aed_ceil (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(ceil(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* UNCUS ASSERT (assert domus = macrum super hanc functionem,
+ * systema_c89.h). Halitus SISTERE, non VITIUM: programma nativum
+ * per abort (SIGABRT) perit, et cursor halitum non-VITIUM in prole
+ * in SIGABRT vertit (I.4) - CREDO_RUIT_CUM(assert(0), SIGABRT)
+ * utrobique idem videt. Textus: expressio et via ad CC litteras
+ * truncantur. */
+interior b32
+_aed_assertio_fracta (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    character nuntius[DXII];
+
+    (vacuum)n;
+    *fr = ZEPHYRUM;
+    si (   !_memoriam_probare(m, a[ZEPHYRUM], I)
+        || !_memoriam_probare(m, a[I], I))
+    {
+        redde FALSUM;
+    }
+    sprintf(nuntius, "assertio fracta: %.200s (%.200s:%d)",
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I],
+        (int)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
+    _halitum_ponere(m, MACHINULA_SISTERE, I, nuntius);
+    redde FALSUM;
+}
+
 interior b32
 _aed_strstr (
        Machinula* m,
@@ -1693,6 +1792,55 @@ _aed_fputc (
     }
     *fr = (i64)(s64)fputc(
         (int)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32), pl);
+    redde VERUM;
+}
+
+/* M5b I.5: fputs per ansam (flumina 1/2 per redirectionem
+ * machinulae eunt) */
+interior b32
+_aed_fputs (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[I]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "fputs: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)fputs(
+        (constans character*)(memoriae_index)a[ZEPHYRUM], pl);
+    redde VERUM;
+}
+
+/* M5b I.5: fgetc; stdin in sessione recusatur ut fgets */
+interior b32
+_aed_fgetc (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (   a[ZEPHYRUM] == ZEPHYRUM
+        && (m->recusationes & MACHINULA_RECUSARE_INITUM))
+    {
+        _recusare(m, "lectio stdin in sessione recusata"
+            " - dilatio nominata (acta)");
+        redde FALSUM;
+    }
+    si (pl == NIHIL)
+    {
+        _vitium(m, "fgetc: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)fgetc(pl);
     redde VERUM;
 }
 
@@ -2601,7 +2749,21 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "WIFEXITED", _aed_wifexited, NIHIL },
     { "WIFSIGNALED", _aed_wifsignaled, NIHIL },
     { "WTERMSIG", _aed_wtermsig, NIHIL },
-    { "WEXITSTATUS", _aed_wexitstatus, NIHIL }
+    { "WEXITSTATUS", _aed_wexitstatus, NIHIL },
+    /* M5b I.5: pura II, ansae, uncus assert */
+    { "memchr", _aed_memchr,
+        (AedificatumPurum)memchr },
+    { "strcat", _aed_strcat,
+        (AedificatumPurum)strcat },
+    { "strrchr", _aed_strrchr,
+        (AedificatumPurum)strrchr },
+    { "exp", _aed_exp,
+        (AedificatumPurum)exp },
+    { "ceil", _aed_ceil,
+        (AedificatumPurum)ceil },
+    { "fputs", _aed_fputs, NIHIL },
+    { "fgetc", _aed_fgetc, NIHIL },
+    { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */

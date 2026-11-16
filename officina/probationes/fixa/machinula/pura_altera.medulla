@@ -1,0 +1,244 @@
+; pura_altera.medulla - aedificata pura II (M5b I.5): memchr, strcat,
+; strrchr, exp, ceil (pura), fputs, fgetc (ansae),
+; _systema_assertio_fracta (uncus assert). Probationes machinulae et
+; dorsi nativi eandem plagulam currunt.
+modulus "pura_altera.medulla"
+
+externum $memchr (i64, s32, i64) -> i64
+externum $strcat (i64, i64) -> i64
+externum $strrchr (i64, s32) -> i64
+externum $strlen (i64) -> i64
+externum $exp (f64) -> f64
+externum $ceil (f64) -> f64
+externum $fopen (i64, i64) -> i64
+externum $fclose (i64) -> s32
+externum $remove (i64) -> s32
+externum $fputs (i64, i64) -> s32
+externum $fgetc (i64) -> s32
+externum $_systema_assertio_fracta (i64, i64, s32) -> vacuum
+
+; "abcabc": 'c' (99) primum in 2
+functio $quaerit_c () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $memchr, i64 %v, s32 99, i64 7
+    %d = subtrahere.i64 %p, %v
+    %r = amputare.i64.s32 %d
+    redde %r
+
+functio $quaerit_nullum () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $memchr, i64 %v, s32 122, i64 7
+    %z = aequalis.i64 %p, 0
+    redde %z
+
+; longitudo 2: 'c' in 2 extra fines est
+functio $quaerit_breve () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $memchr, i64 %v, s32 99, i64 2
+    %z = aequalis.i64 %p, 0
+    redde %z
+
+functio $quaerit_vacuum () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $memchr, i64 %v, s32 97, i64 0
+    %z = aequalis.i64 %p, 0
+    redde %z
+
+; terminator in 6
+functio $quaerit_nul () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $memchr, i64 %v, s32 0, i64 7
+    %d = subtrahere.i64 %p, %v
+    %r = amputare.i64.s32 %d
+    redde %r
+
+; strcat in vacuum, deinde in non vacuum: "abcabcxy" (8), reditus =
+; destinatio, octetus 6 = 'x' (120): 8 * 100 + 10 + 1
+functio $iungit () -> s32
+@initium:
+    %b = arca 32, 8
+    scribere.i8 %b, 0
+    %v = locus $verba
+    %a = locus $alia
+    %r1 = vocare.i64 $strcat, i64 %b, i64 %v
+    %r2 = vocare.i64 $strcat, i64 %b, i64 %a
+    %n = vocare.i64 $strlen, i64 %b
+    %n32 = amputare.i64.s32 %n
+    %s = multiplicare.s32 %n32, 100
+    %z = aequalis.i64 %r2, %b
+    %z = multiplicare.s32 %z, 10
+    %s = addere.s32 %s, %z
+    %q = addere.i64 %b, 6
+    %c = legere.i8 %q
+    %z = aequalis.s32 %c, 120
+    %s = addere.s32 %s, %z
+    redde %s
+
+; 'b' (98) ultimum in 4 (primum in 1)
+functio $ultimum () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $strrchr, i64 %v, s32 98
+    %d = subtrahere.i64 %p, %v
+    %r = amputare.i64.s32 %d
+    redde %r
+
+functio $ultimum_nul () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $strrchr, i64 %v, s32 0
+    %d = subtrahere.i64 %p, %v
+    %r = amputare.i64.s32 %d
+    redde %r
+
+functio $ultimum_nullum () -> s32
+@initium:
+    %v = locus $verba
+    %p = vocare.i64 $strrchr, i64 %v, s32 122
+    %z = aequalis.i64 %p, 0
+    redde %z
+
+; exp(0) * 1000 = 1000
+functio $exp_zephyri () -> s32
+@initium:
+    %e = vocare.f64 $exp, f64 0.0
+    %e = multiplicare.f64 %e, 1000.0
+    %r = integrare.f64.s32 %e
+    redde %r
+
+; exp(1) * 1000000 (hospes idem computat)
+functio $exp_unius () -> s32
+@initium:
+    %e = vocare.f64 $exp, f64 1.0
+    %e = multiplicare.f64 %e, 1000000.0
+    %r = integrare.f64.s32 %e
+    redde %r
+
+; ceil(-0.5) * 10 + ceil(2.0) * 100 + ceil(2.25) * 1000 = 3200
+functio $tectum () -> s32
+@initium:
+    %a = vocare.f64 $ceil, f64 -0.5
+    %a = multiplicare.f64 %a, 10.0
+    %b = vocare.f64 $ceil, f64 2.0
+    %b = multiplicare.f64 %b, 100.0
+    %c = vocare.f64 $ceil, f64 2.25
+    %c = multiplicare.f64 %c, 1000.0
+    %a = addere.f64 %a, %b
+    %a = addere.f64 %a, %c
+    %r = integrare.f64.s32 %a
+    redde %r
+
+; ceil(-1.5) = -1
+functio $tectum_negativum () -> s32
+@initium:
+    %a = vocare.f64 $ceil, f64 -1.5
+    %r = integrare.f64.s32 %a
+    redde %r
+
+; fputs "hi\n" in plagulam, deinde fgetc quater: 'h' 'i' '\n' EOF.
+; ((104 * 256 + 105) * 256 + 10) + (EOF == -1) = 6842635
+functio $scribit_legit () -> s32
+@initium:
+    %via = locus $via_plagulae
+    %mw = locus $modus_w
+    %pl = vocare.i64 $fopen, i64 %via, i64 %mw
+    %z = aequalis.i64 %pl, 0
+    ramus %z -> @defectus | @scribe
+@defectus:
+    redde -5
+@scribe:
+    %l = locus $litterae
+    %w = vocare.s32 $fputs, i64 %l, i64 %pl
+    %f = vocare.s32 $fclose, i64 %pl
+    %z = minor.s32 %w, 0
+    ramus %z -> @non_scripsit | @lege
+@non_scripsit:
+    redde -6
+@lege:
+    %mr = locus $modus_r
+    %pl = vocare.i64 $fopen, i64 %via, i64 %mr
+    %c1 = vocare.s32 $fgetc, i64 %pl
+    %c2 = vocare.s32 $fgetc, i64 %pl
+    %c3 = vocare.s32 $fgetc, i64 %pl
+    %c4 = vocare.s32 $fgetc, i64 %pl
+    %f = vocare.s32 $fclose, i64 %pl
+    %f = vocare.s32 $remove, i64 %via
+    %s = multiplicare.s32 %c1, 256
+    %s = addere.s32 %s, %c2
+    %s = multiplicare.s32 %s, 256
+    %s = addere.s32 %s, %c3
+    %z = aequalis.s32 %c4, -1
+    %s = addere.s32 %s, %z
+    redde %s
+
+; fputs in flumen 1 (stdout programmatis - per ansam machinulae)
+functio $dicit () -> s32
+@initium:
+    %l = locus $litterae
+    %w = vocare.s32 $fputs, i64 %l, i64 1
+    %z = maior_aequalis.s32 %w, 0
+    redde %z
+
+functio $scribit_male () -> s32
+@initium:
+    %l = locus $litterae
+    %w = vocare.s32 $fputs, i64 %l, i64 99
+    redde 41
+
+functio $legit_male () -> s32
+@initium:
+    %c = vocare.s32 $fgetc, i64 99
+    redde 41
+
+; stdin (ansa 0): in sessione recusatur - extra sessionem NUMQUAM
+; currenda (stdin probationis legeret)
+functio $legit_initum () -> s32
+@initium:
+    %c = vocare.s32 $fgetc, i64 0
+    redde 41
+
+functio $asserit (s32 %linea) -> s32
+@initium:
+    %e = locus $expressio
+    %v = locus $via_fontis
+    vocare $_systema_assertio_fracta, i64 %e, i64 %v, s32 %linea
+    redde 41
+
+functio $m_asserit () -> s32
+@initium:
+    %r = vocare.s32 $asserit, s32 17
+    redde %r
+
+functio $asserit_nullum () -> s32
+@initium:
+    %v = locus $via_fontis
+    vocare $_systema_assertio_fracta, i64 0, i64 %v, s32 17
+    redde 41
+
+functio $m_scribit_male () -> s32
+@initium:
+    %r = vocare.s32 $scribit_male
+    redde %r
+
+datum $verba magnitudo 8 ordinatio 1
+    octeti 61626361 62630000
+datum $alia magnitudo 4 ordinatio 1
+    octeti 78790000
+datum $litterae magnitudo 4 ordinatio 1
+    octeti 68690a00
+datum $via_plagulae magnitudo 32 ordinatio 1
+    octeti 6f666669 63696e61 2f627569 6c642f70 7572615f 616c7465
+    octeti 72612e74 78740000
+datum $modus_w magnitudo 4 ordinatio 1
+    octeti 77000000
+datum $modus_r magnitudo 4 ordinatio 1
+    octeti 72000000
+datum $expressio magnitudo 8 ordinatio 1
+    octeti 78203e20 30000000
+datum $via_fontis magnitudo 8 ordinatio 1
+    octeti 7669612e 63000000

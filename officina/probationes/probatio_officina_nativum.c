@@ -6928,6 +6928,99 @@ _sectio_processus_nativus (
     CREDO_VERUM (s.codex == (s64)XVII);
 }
 
+
+    /* ==================================================
+     * M5b I.5: aedificata pura II ex codice nativo
+     * ================================================== */
+
+/* eadem plagula ac probatio machinulae: interpretata, compilata,
+ * iterum - status pares. Pura (memchr, strcat, strrchr, exp, ceil)
+ * inscriptionem libc habent; fputs, fgetc et uncus assert per
+ * pontem eunt. */
+interior vacuum
+_sectio_pura_altera (
+    CredoContextus* c)
+{
+    constans character* cursus[] = {
+        "quaerit_c", "quaerit_nullum", "quaerit_breve",
+        "quaerit_vacuum", "quaerit_nul", "iungit", "ultimum",
+        "ultimum_nul", "ultimum_nullum", "exp_zephyri", "exp_unius",
+        "tectum", "tectum_negativum", "scribit_legit", "m_asserit",
+        "m_scribit_male"
+    };
+    constans character* nativae[] = {
+        "quaerit_c", "quaerit_nullum", "quaerit_breve",
+        "quaerit_vacuum", "quaerit_nul", "iungit", "ultimum",
+        "ultimum_nul", "ultimum_nullum", "exp_zephyri", "exp_unius",
+        "tectum", "tectum_negativum", "scribit_legit", "asserit",
+        "scribit_male"
+    };
+    constans character* pura[] = {
+        "memchr", "strcat", "strrchr", "exp", "ceil"
+    };
+    constans character* pontis[] = {
+        "fputs", "fgetc", "_systema_assertio_fracta"
+    };
+       Machinula* m;
+    StatusCursus  s;
+          chorda  textus;
+       character  via[DXII];
+             s32  k;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    sprintf(via, "%s/%s", (getenv("RHUBARB_RADIX") != NIHIL)
+        ? getenv("RHUBARB_RADIX") : ".",
+        "officina/probationes/fixa/machinula/pura_altera.medulla");
+    textus = filum_legere_totum(via, c->piscina);
+    CREDO_NECESSE (textus.mensura > ZEPHYRUM);
+    m = _machinulam_parare(c->piscina,
+        chorda_ut_cstr(textus, c->piscina));
+    CREDO_NECESSE_NON_NIHIL (m);
+
+    /* tabula ANTE cursum nativum: pons falso purus (ansa ut FILE*
+     * libc tradita) penderet aut rueret - NECESSE sectionem finit */
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        s32 index = machinula_aedificatum_quaerere(_ch(pura[k]));
+
+        CREDO_VERUM (index >= ZEPHYRUM);
+        CREDO_VERUM (machinula_aedificatum_purum(index));
+        CREDO_NON_NIHIL (machinula_aedificatum_inscriptio(index));
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        s32 index = machinula_aedificatum_quaerere(_ch(pontis[k]));
+
+        CREDO_VERUM (index >= ZEPHYRUM);
+        CREDO_NECESSE (!machinula_aedificatum_purum(index));
+        CREDO_NIHIL (machinula_aedificatum_inscriptio(index));
+    }
+
+    _cursus_conferre(c, m, cursus, XVI, nativae, XVI);
+    CREDO_VERUM (_signum_functionis("quaerit_c")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+
+    /* fructus nativi ipsi (non solum pares interpretatis) */
+    s = _statum_capere(c->piscina, m, "quaerit_c");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)II);
+    s = _statum_capere(c->piscina, m, "iungit");
+    CREDO_VERUM (s.codex == (s64)811);
+    s = _statum_capere(c->piscina, m, "ultimum");
+    CREDO_VERUM (s.codex == (s64)IV);
+    s = _statum_capere(c->piscina, m, "exp_unius");
+    CREDO_VERUM (s.codex == (s64)2718281);
+    s = _statum_capere(c->piscina, m, "tectum");
+    CREDO_VERUM (s.codex == (s64)3200);
+    s = _statum_capere(c->piscina, m, "scribit_legit");
+    CREDO_VERUM (s.codex == (s64)6842635);
+    s = _statum_capere(c->piscina, m, "m_asserit");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_SISTERE);
+    CREDO_VERUM (chorda_aequalis_literis(s.nuntius,
+        "assertio fracta: x > 0 (via.c:17)"));
+
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "parare", _sectio_parare, _sectionem_parare, _sectionem_purgare,
         NIHIL,
@@ -7062,6 +7155,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         _sectionem_purgare, NIHIL, NIHIL },
     { "processus nativus", _sectio_processus_nativus,
         _sectionem_parare, _sectionem_purgare, NIHIL, NIHIL },
+    { "aedificata pura II", _sectio_pura_altera, _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
