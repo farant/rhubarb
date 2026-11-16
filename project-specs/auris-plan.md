@@ -641,3 +641,9 @@ per the executing-plans contract, then merge to main on Fran's word
   pink claim wrong); clipping fault adds full-scale plateaus; width =
   side/(mid+side); fields `frequentia_infima/_suprema`. 3 min stereo
   = 21 MB. Glossary nyquist, rms, stereo.
+- **T7:** YIN via prefix sums + FFT cross-correlation (direct would be
+  ~17 G multiplies for 3 min), chroma from spectral peaks, partials from
+  one long FFT at the steadiest stretch (fundamental = lowest within
+  30 dB), `auris_nota`. 18 sections / 150 checks; `tonus` reads A4
+  +0.6 cents. Plants 3/3 red; side-lobe mask's plant survived (sampled
+  Hann side lobes are monotone) → mask removed.

@@ -13,6 +13,7 @@
 #include "fourier.h"
 #include <math.h>
 #include <string.h>
+#include <stdio.h>
 
 #define AURIS_LIMEN_SILENTII   0.001     /* -60 dBFS amplitudo */
 #define AURIS_PLENA_SCALA      0.99997f  /* codex extremus (XVI) */
@@ -265,6 +266,485 @@ _initia_invenire (
     }
 }
 
+hic_manens constans character* constans AURIS_NOMINA_NOTARUM[XII] = {
+    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
+};
+
+chorda
+auris_nota (
+         f32  frequentia,
+     Piscina* piscina)
+{
+    character textus[XXXII];
+          f64 nota;
+          s32 n;
+          s32 centesimae;
+          i32 positivus;
+
+    si (frequentia <= 0.0f || !_finitum(frequentia))
+    {
+        redde chorda_ex_literis("-", piscina);
+    }
+    nota        = 69.0 + 12.0 * log((f64)frequentia / 440.0) / log(2.0);
+    n           = (s32)floor(nota + 0.5);
+    centesimae  = (s32)floor((nota - (f64)n) * 100.0 + 0.5);
+    positivus   = (i32)(n + MCC);
+    sprintf(textus, "%s%d %c%d", AURIS_NOMINA_NOTARUM[positivus % XII],
+            (integer)(positivus / XII) - CI, centesimae < 0 ? '-' : '+',
+            (integer)(centesimae < 0 ? -centesimae : centesimae));
+    redde chorda_ex_literis(textus, piscina);
+}
+
+/* ordinatio per acervum, ascendens (mediana altitudinum) */
+interior vacuum
+_cribrare (
+    f32* v,
+    i32  radix,
+    i32  finis)
+{
+    dum (radix * II + I < finis)
+    {
+        i32 filius = radix * II + I;
+        f32 t;
+
+        si (filius + I < finis && v[filius + I] > v[filius])
+        {
+            filius++;
+        }
+        si (v[radix] >= v[filius])
+        {
+            redde;
+        }
+        t          = v[radix];
+        v[radix]   = v[filius];
+        v[filius]  = t;
+        radix      = filius;
+    }
+}
+
+interior vacuum
+_ordinare (
+    f32* v,
+    i32  n)
+{
+    i32 k;
+
+    si (n < II)
+    {
+        redde;
+    }
+    per (k = n / II; k > ZEPHYRUM; k--)
+    {
+        _cribrare(v, k - I, n);
+    }
+    per (k = n - I; k > ZEPHYRUM; k--)
+    {
+        f32 t = v[ZEPHYRUM];
+
+        v[ZEPHYRUM]  = v[k];
+        v[k]         = t;
+        _cribrare(v, ZEPHYRUM, k);
+    }
+}
+
+interior i32
+_potentia_duorum_supra (
+    i32 n)
+{
+    i32 m = II;
+
+    dum (m < n)
+    {
+        m *= II;
+    }
+    redde m;
+}
+
+/* YIN (de Cheveigne et Kawahara 2002) per tabulam: d(mora) =
+ * e1 + e2(mora) - 2 c(mora), e per summas praefixas quadratorum, c per
+ * correlationem FFT; normatio per mediam cumulativam; limen 0.12,
+ * minimum locale, parabola. Tabulae tacitae (rms < -60) non vocales. */
+interior b32
+_altitudo_metiri (
+    AurisAnalysis* a,
+     constans f32* x,
+          Piscina* piscina)
+{
+                 i32 fs = a->frequentia;
+                 f64 frequentia_maxima = (f64)fs / 8.0 < 2000.0
+                                   ? (f64)fs / 8.0 : 2000.0;
+                 i32 mora_minima = (i32)floor((f64)fs
+                     / frequentia_maxima);
+                 i32  mora_maxima  = (i32)ceil((f64)fs / 50.0);
+                 i32  fenestra     = a->longitudo_tabulae / II;
+                 i32  longitudo;
+                 i32  m;
+                 i32  receptacula;
+    FourierConsilium* consilium;
+                 f32* segmentum;
+                 f32* initium;
+                 f32* ra;
+                 f32* ia;
+                 f32* rb;
+                 f32* ib;
+                 f32* correlatio;
+                 f64* praefixa;
+                 f64* differentia;
+                 f64* normata;
+                 f32* vocales;
+                 i32  vocalium       = ZEPHYRUM;
+                 f64  fiducia_summa  = 0.0;
+                 i32  t;
+                 i32  k;
+
+    si (   a->tabularum_numerus == ZEPHYRUM || mora_minima < II
+        || mora_maxima          <= mora_minima + II)
+    {
+        redde VERUM;
+    }
+    longitudo    = fenestra + mora_maxima + I;
+    m            = _potentia_duorum_supra(longitudo);
+    receptacula  = m / II + I;
+    consilium    = fourier_consilium_creare(m, piscina);
+    segmentum = (f32*)piscina_conari_allocare(piscina,
+                    (memoriae_index)m * magnitudo(f32));
+    initium = (f32*)piscina_conari_allocare(piscina,
+                  (memoriae_index)m * magnitudo(f32));
+    correlatio = (f32*)piscina_conari_allocare(piscina,
+                     (memoriae_index)m * magnitudo(f32));
+    ra = (f32*)piscina_conari_allocare(piscina,
+             (memoriae_index)receptacula * magnitudo(f32));
+    ia = (f32*)piscina_conari_allocare(piscina,
+             (memoriae_index)receptacula * magnitudo(f32));
+    rb = (f32*)piscina_conari_allocare(piscina,
+             (memoriae_index)receptacula * magnitudo(f32));
+    ib = (f32*)piscina_conari_allocare(piscina,
+             (memoriae_index)receptacula * magnitudo(f32));
+    praefixa = (f64*)piscina_conari_allocare(piscina,
+                   (memoriae_index)(longitudo + I) * magnitudo(f64));
+    differentia = (f64*)piscina_conari_allocare(piscina,
+                      (memoriae_index)(mora_maxima
+                          + I) * magnitudo(f64));
+    normata = (f64*)piscina_conari_allocare(piscina,
+                  (memoriae_index)(mora_maxima + I) * magnitudo(f64));
+    vocales = (f32*)piscina_conari_allocare(piscina,
+                  (memoriae_index)(a->tabularum_numerus + I)
+                  * magnitudo(f32));
+    si (   consilium == NIHIL || segmentum == NIHIL || initium == NIHIL
+        || correlatio == NIHIL || ra == NIHIL || ia == NIHIL
+        || rb == NIHIL
+        || ib == NIHIL || praefixa == NIHIL || differentia == NIHIL
+        || normata == NIHIL || vocales == NIHIL)
+    {
+        redde FALSUM;
+    }
+    per (t = ZEPHYRUM; t < a->tabularum_numerus; t++)
+    {
+        AurisTabula* b = &a->tabulae[t];
+                s64  ab = (s64)t * (s64)a->passus - (s64)(longitudo
+                    / II);
+                f64 cumulus = 0.0;
+                f64 e1;
+                s32 mora   = -I;
+                f64 motus  = 0.0;
+                f64 f0;
+
+        b->vocalis   = FALSUM;
+        b->altitudo  = 0.0f;
+        b->fiducia   = 0.0f;
+        si (b->rms_dbfs <= AURIS_SILENTIUM_DBFS)
+        {
+            perge;
+        }
+        praefixa[ZEPHYRUM] = 0.0;
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            s64 q = ab + (s64)k;
+            f32 v = 0.0f;
+
+            si (k < longitudo && q >= 0 && q < (s64)a->quadra)
+            {
+                v = _medium(x, (i32)q, a->canales);
+            }
+            segmentum[k]  = v;
+            initium[k]    = k < fenestra ? v : 0.0f;
+            si (k < longitudo)
+            {
+                praefixa[k + I] = praefixa[k] + (f64)v * (f64)v;
+            }
+        }
+        fourier_directa(consilium, initium, ra, ia);
+        fourier_directa(consilium, segmentum, rb, ib);
+        per (k = ZEPHYRUM; k < receptacula; k++)
+        {
+            f32 r = ra[k] * rb[k] + ia[k] * ib[k];
+            f32 i = ra[k] * ib[k] - ia[k] * rb[k];
+
+            ra[k] = r;
+            ia[k] = i;
+        }
+        fourier_inversa(consilium, ra, ia, correlatio);
+        e1                 = praefixa[fenestra];
+        normata[ZEPHYRUM]  = 1.0;
+        per (k = I; k <= mora_maxima; k++)
+        {
+            f64 e2  = praefixa[k + fenestra] - praefixa[k];
+            f64 d   = e1 + e2 - 2.0 * (f64)correlatio[k];
+
+            differentia[k]  = d > 0.0 ? d : 0.0;
+            cumulus         += differentia[k];
+            normata[k] = cumulus > 0.0
+                         ? differentia[k] * (f64)k / cumulus : 1.0;
+        }
+        per (k = mora_minima; k < mora_maxima; k++)
+        {
+            si (normata[k] < 0.12)
+            {
+                mora = (s32)k;
+                dum (   (i32)mora + I < mora_maxima
+                     && normata[mora + I] < normata[mora])
+                {
+                    mora++;
+                }
+                frange;
+            }
+        }
+        si (mora < 0)
+        {
+            mora = (s32)mora_minima;
+            per (k = mora_minima; k < mora_maxima; k++)
+            {
+                si (normata[k] < normata[mora])
+                {
+                    mora = (s32)k;
+                }
+            }
+        }
+        si ((i32)mora > mora_minima && (i32)mora < mora_maxima)
+        {
+            f64 alpha        = normata[mora - I];
+            f64 beta         = normata[mora];
+            f64 gamma        = normata[mora + I];
+            f64 denominator  = alpha - 2.0 * beta + gamma;
+
+            si (denominator > 0.0)
+            {
+                motus = 0.5 * (alpha - gamma) / denominator;
+            }
+        }
+        f0          = (f64)fs / ((f64)mora + motus);
+        b->fiducia  = (f32)(1.0 - normata[mora]);
+        si (b->fiducia < 0.0f)
+        {
+            b->fiducia = 0.0f;
+        }
+        si (   normata[mora] < 0.2 && f0 >= 50.0
+            && f0 <= frequentia_maxima * 1.05)
+        {
+            b->vocalis           = VERUM;
+            b->altitudo          = (f32)f0;
+            vocales[vocalium++]  = (f32)f0;
+            fiducia_summa        += (f64)b->fiducia;
+        }
+    }
+    a->vocalium_pars = (f32)vocalium / (f32)a->tabularum_numerus;
+    si (vocalium > ZEPHYRUM)
+    {
+        _ordinare(vocales, vocalium);
+        a->altitudo_media  = vocales[vocalium / II];
+        a->fiducia_media   = (f32)(fiducia_summa / (f64)vocalium);
+    }
+    redde VERUM;
+}
+
+/* partialia: FFT longa (~VIII M CXCII ad XLVIII milia) in medio tractus
+ * stabilissimi (IV tabulae fluxu medio minimo, tabula 0 exclusa);
+ * apices cum parabola in log amplitudinis (lobi laterales Hann
+ * receptaculis inspecti monotone decrescunt - apices falsos non
+ * faciunt, larva superflua; worklog); XVI fortissimi, ordine
+ * frequentiae; fundamentalis = infimus intra XXX dB fortissimi */
+interior b32
+_partialia_metiri (
+    AurisAnalysis* a,
+     constans f32* x,
+          Piscina* piscina)
+{
+                 i32  n                = a->tabularum_numerus;
+                 i32  initium_tractus  = n / II;
+                 f64  optimus          = 1e300;
+                 i32  longitudo;
+                 i32  receptacula;
+    FourierConsilium* consilium;
+     FourierFenestra  fenestra;
+                 f32* tabula;
+                 f32* re;
+                 f32* im;
+                 f32* amplitudo;
+                 s64  centrum;
+                 f64  scala;
+                 f32  apex_spectri = 0.0f;
+       AurisPartiale  inventa[AURIS_PARTIALIA_MAXIMA];
+                 i32  inventorum = ZEPHYRUM;
+                 i32  k;
+                 i32  j;
+                 f32  fortissimus    = -1000.0f;
+                 f32  fundamentalis  = 0.0f;
+
+    si (a->silentium || n == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    per (k = I; k + IV <= n; k++)
+    {
+        f64 summa     = 0.0;
+        b32 sonantes  = VERUM;
+
+        per (j = k; j < k + IV; j++)
+        {
+            summa += (f64)a->tabulae[j].fluxus;
+            si (a->tabulae[j].rms_dbfs <= AURIS_SILENTIUM_DBFS)
+            {
+                sonantes = FALSUM;
+            }
+        }
+        si (sonantes && summa < optimus)
+        {
+            optimus          = summa;
+            initium_tractus  = k;
+        }
+    }
+    centrum = (s64)((f64)initium_tractus * (f64)a->passus
+                    + 1.5 * (f64)a->passus);
+    longitudo    = _longitudo_fenestrae(a->frequentia) * IV;
+    receptacula  = longitudo / II + I;
+    consilium    = fourier_consilium_creare(longitudo, piscina);
+    tabula = (f32*)piscina_conari_allocare(piscina,
+                 (memoriae_index)longitudo * magnitudo(f32));
+    re = (f32*)piscina_conari_allocare(piscina,
+             (memoriae_index)receptacula * magnitudo(f32));
+    im = (f32*)piscina_conari_allocare(piscina,
+             (memoriae_index)receptacula * magnitudo(f32));
+    amplitudo = (f32*)piscina_conari_allocare(piscina,
+                    (memoriae_index)receptacula * magnitudo(f32));
+    si (   consilium == NIHIL || tabula == NIHIL || re == NIHIL
+        || im        == NIHIL
+        || amplitudo == NIHIL
+        || !fourier_fenestram_parare(&fenestra, FOURIER_FENESTRA_HANN,
+                                     longitudo, piscina))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < longitudo; k++)
+    {
+        s64 q = centrum - (s64)(longitudo / II) + (s64)k;
+        f32 v = 0.0f;
+
+        si (q >= 0 && q < (s64)a->quadra)
+        {
+            v = _medium(x, (i32)q, a->canales);
+        }
+        tabula[k] = v * fenestra.pondera[k];
+    }
+    fourier_directa(consilium, tabula, re, im);
+    scala = 2.0 / ((f64)longitudo * (f64)fenestra.lucrum_coherens);
+    per (k = ZEPHYRUM; k < receptacula; k++)
+    {
+        amplitudo[k] = (f32)(sqrt((f64)re[k] * (f64)re[k]
+                                  + (f64)im[k] * (f64)im[k]) * scala);
+        si (k > ZEPHYRUM && amplitudo[k] > apex_spectri)
+        {
+            apex_spectri = amplitudo[k];
+        }
+    }
+    per (k = II; k + II < receptacula; k++)
+    {
+                  f64 alpha;
+                  f64 beta;
+                  f64 gamma;
+                  f64 denominator;
+                  f64 motus = 0.0;
+        AurisPartiale novum;
+                  i32 locus;
+
+        si (   amplitudo[k] <= amplitudo[k - I]
+            || amplitudo[k] < amplitudo[k + I]
+            || amplitudo[k] < 0.001f * apex_spectri)
+        {
+            perge;
+        }
+        alpha        = log((f64)amplitudo[k - I] + 1e-12);
+        beta         = log((f64)amplitudo[k] + 1e-12);
+        gamma        = log((f64)amplitudo[k + I] + 1e-12);
+        denominator  = alpha - 2.0 * beta + gamma;
+        si (denominator < 0.0)
+        {
+            motus = 0.5 * (alpha - gamma) / denominator;
+        }
+        novum.frequentia = (f32)(((f64)k + motus) * (f64)a->frequentia
+                                 / (f64)longitudo);
+        novum.dbfs = (f32)(20.0 / log(10.0)
+                           * (beta - 0.25 * (alpha - gamma) * motus));
+        novum.ratio = 0.0f;
+        /* insertio inter XVI fortissimos (ordine fortitudinis) */
+        locus = inventorum;
+        si (inventorum == AURIS_PARTIALIA_MAXIMA)
+        {
+            si (novum.dbfs <= inventa[inventorum - I].dbfs)
+            {
+                perge;
+            }
+            locus = inventorum - I;
+        }
+        alioquin
+        {
+            inventorum++;
+        }
+        dum (locus > ZEPHYRUM && inventa[locus - I].dbfs < novum.dbfs)
+        {
+            inventa[locus] = inventa[locus - I];
+            locus--;
+        }
+        inventa[locus] = novum;
+    }
+    /* ordine frequentiae */
+    per (k = I; k < inventorum; k++)
+    {
+        AurisPartiale v = inventa[k];
+
+        j = k;
+        dum (j > ZEPHYRUM && inventa[j - I].frequentia > v.frequentia)
+        {
+            inventa[j] = inventa[j - I];
+            j--;
+        }
+        inventa[j] = v;
+    }
+    per (k = ZEPHYRUM; k < inventorum; k++)
+    {
+        si (inventa[k].dbfs > fortissimus)
+        {
+            fortissimus = inventa[k].dbfs;
+        }
+    }
+    per (k = ZEPHYRUM; k < inventorum; k++)
+    {
+        si (inventa[k].dbfs >= fortissimus - 30.0f)
+        {
+            fundamentalis = inventa[k].frequentia;
+            frange;
+        }
+    }
+    per (k = ZEPHYRUM; k < inventorum; k++)
+    {
+        a->partialia[k] = inventa[k];
+        a->partialia[k].ratio = fundamentalis > 0.0f
+                                ? inventa[k].frequentia / fundamentalis
+                                : 0.0f;
+    }
+    a->partialium_numerus = inventorum;
+    redde VERUM;
+}
+
 AurisAnalysis*
 auris_metiri (
            constans f32* exempla,
@@ -494,12 +974,17 @@ auris_metiri (
                      f64  planities_summa    = 0.0;
                      i32  planities_numerus  = ZEPHYRUM;
                      f64  bandae_summa[AURIS_BANDAE];
+                     f64  chroma_summa[AURIS_CHROMA];
                      f64  ratio = log((f64)a->frequentia_suprema
                                       / (f64)a->frequentia_infima);
 
         per (k = ZEPHYRUM; k < AURIS_BANDAE; k++)
         {
             bandae_summa[k] = 0.0;
+        }
+        per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
+        {
+            chroma_summa[k] = 0.0;
         }
         a->tabulae = (AurisTabula*)piscina_conari_allocare(piscina,
                          (memoriae_index)(numerus + I)
@@ -689,6 +1174,72 @@ auris_metiri (
                     planities_numerus++;
                 }
             }
+            /* chroma: apices 50 Hz - 5 kHz, frequentia per parabolam */
+            {
+                f64 chroma[AURIS_CHROMA];
+                f64 summum_chromatis  = 0.0;
+                f32 apex_spectri      = 0.0f;
+
+                per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
+                {
+                    chroma[k] = 0.0;
+                }
+                per (j = I; j < receptacula; j++)
+                {
+                    si (amplitudo[j] > apex_spectri)
+                    {
+                        apex_spectri = amplitudo[j];
+                    }
+                }
+                per (j = I; j + I < receptacula; j++)
+                {
+                    f64 f = (f64)j * (f64)frequentia / (f64)longitudo;
+                    f64 alpha;
+                    f64 beta;
+                    f64 gamma;
+                    f64 denominator;
+                    f64 motus = 0.0;
+                    f64 nota;
+                    s32 classis;
+
+                    si (   f < 50.0 || f > 5000.0
+                        || amplitudo[j] <= amplitudo[j - I]
+                        || amplitudo[j] < amplitudo[j + I]
+                        || amplitudo[j] < 0.001f * apex_spectri
+                        || amplitudo[j] <= 0.0f)
+                    {
+                        perge;
+                    }
+                    alpha        = log((f64)amplitudo[j - I] + 1e-12);
+                    beta         = log((f64)amplitudo[j] + 1e-12);
+                    gamma        = log((f64)amplitudo[j + I] + 1e-12);
+                    denominator  = alpha - 2.0 * beta + gamma;
+                    si (denominator < 0.0)
+                    {
+                        motus = 0.5 * (alpha - gamma) / denominator;
+                    }
+                    f = ((f64)j + motus) * (f64)frequentia
+                        / (f64)longitudo;
+                    nota     = 69.0 + 12.0 * log(f / 440.0) / log(2.0);
+                    classis  = (s32)floor(nota + 0.5) + MCC;
+                    chroma[classis % XII] += (f64)amplitudo[j]
+                                             * (f64)amplitudo[j];
+                }
+                per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
+                {
+                    si (chroma[k] > summum_chromatis)
+                    {
+                        summum_chromatis = chroma[k];
+                    }
+                    chroma_summa[k] += chroma[k];
+                }
+                per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
+                {
+                    b->chroma[k] = summum_chromatis > 0.0
+                                   ? (f32)(chroma[k] / summum_chromatis)
+                                   : 0.0f;
+                }
+            }
             /* spectrogramma */
             per (r = ZEPHYRUM; r < a->ordines; r++)
             {
@@ -756,10 +1307,33 @@ auris_metiri (
                              ? (f32)(planities_summa
                                      / (f64)planities_numerus)
                              : 0.0f;
+        {
+            f64 summum = 0.0;
+
+            per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
+            {
+                si (chroma_summa[k] > summum)
+                {
+                    summum = chroma_summa[k];
+                }
+            }
+            per (k = ZEPHYRUM; k < AURIS_CHROMA; k++)
+            {
+                a->chroma[k] = summum > 0.0
+                               ? (f32)(chroma_summa[k] / summum) : 0.0f;
+            }
+        }
     }
 
     /* (4) initia */
     _initia_invenire(a, x, longitudo);
+
+    /* (4b) altitudo et partialia (planum T7) */
+    si (   !_altitudo_metiri(a, x, piscina)
+        || !_partialia_metiri(a, x, piscina))
+    {
+        redde NIHIL;
+    }
 
     /* (5) involucrum I ms, retentum X ms praecedentes */
     blocus = frequentia / M > ZEPHYRUM ? frequentia / M : I;

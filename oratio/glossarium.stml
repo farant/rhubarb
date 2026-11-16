@@ -458,6 +458,8 @@
   <vocabulum lemma="nyquist" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: Harry Nyquist (frequentia Nyquist = dimidium frequentiae exemplorum, include/auris.h)"/>
   <vocabulum lemma="rms" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: root mean square, radix mediae quadratorum (gradus soni, auscultatio.h, auris.h)"/>
   <vocabulum lemma="stereo" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="vox technica (Graece stereos): sonus duorum canalium L et R (auris.h, mixtura)"/>
+  <vocabulum lemma="correlatio" lingua="latina" classis="substantivum" nota="correlatio, -onis f. (Latina scholastica, con- + relatio): mensura qua duo signa simul variant, -1 .. 1 (auris.h: L et R; YIN: correlatio per FFT)"><forma textus="correlatio"/><forma textus="correlationis"/><forma textus="correlationem"/></vocabulum>
+  <vocabulum lemma="fundamentalis" lingua="latina" classis="adiectivum" nota="fundamentalis, -e (Latina posterior, ex fundamentum): frequentia fundamentalis = partiale infimum cuius multiplices sunt ceterae (auris.h)"><forma textus="fundamentalis"/><forma textus="fundamentale"/><forma textus="fundamentalem"/></vocabulum>
   <vocabulum lemma="lll" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: Lenstra-Lenstra-Lovasz, reductio basium reticuli (lib/reticulum.c)"/>
   <vocabulum lemma="galois" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: Evariste Galois (automorphismi Galois, lib/cyclotomia.c)"/>
   <vocabulum lemma="gauss" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: C. F. Gauss (summae Gauss, probationes/probatio_cyclotomia.c)"/>

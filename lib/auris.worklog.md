@@ -63,3 +63,49 @@ from sample 0 made 0% and 10% both block 0); the test now has 50 ms
 of silence before a 20 ms ramp. Renames for the lint came after the
 plants (ima/summa → infima/suprema - `imus` never enters the
 glossary; locals) - mechanical, suite green after.
+
+## 2026-11-16 — T7: pitch, partials, chroma, nota
+
+**YIN** per frame on the mid signal: integration window W = N/2,
+lags up to fs/50 (960 at 48 kHz), shortest lag fs/min(2000, fs/8).
+d(τ) = e1 + e2(τ) - 2c(τ): e1, e2 from prefix sums of squares (double),
+c(τ) by FFT cross-correlation of the first W samples with the segment
+(M = next power of two ≥ W + τmax + 1: no circular wrap since j + τ <
+M). Direct O(W·τmax) would be ~1 M multiplies per frame, ~17 G for a
+3-minute piece. Cumulative-mean normalisation, first dip below 0.12
+then down to its local minimum (else the global minimum), parabola on
+d'. Voiced = d' < 0.2 and f0 in range; frames below -60 dBFS skipped.
+Sines 55..1800 Hz within ±5 cents (all voiced ≥ 0.9); white noise
+voiced < 0.1; glide 880→440 tracked within ±20 cents, monotone; the
+real `tonus` preset reads 440.16 Hz (+0.6 cents).
+
+**Chroma** from spectral PEAKS only (local maxima 50 Hz-5 kHz, above
+-60 dB of the frame's strongest, frequency by parabola in log
+amplitude): at 23 Hz per bin a raw-bin chroma smears middle C into
+C# and B. Frame chroma max = 1; summary = per-class energy summed over
+frames, max = 1.
+
+**Partials**: one long FFT (4 × the frame length, 8192 at 48 kHz),
+Hann, centred on the 4 consecutive sounding frames with the least
+flux (frame 0 excluded - its flux is the onset); peaks above -60 dB
+with parabolic frequency and level; 16 strongest, sorted by
+frequency; fundamental = lowest partial within 30 dB of the
+strongest (not the YIN pitch - robust for bells and missing
+fundamentals). Sawtooth 220 Hz: ratios 1-4 within ±0.01, -6 dB per
+doubling within 1 dB; bell 1/2.76/5.40 × 300 Hz exact to ±0.01.
+
+**Side-lobe mask removed.** I first masked peaks within 5 bins of a
+peak 20 dB stronger. Its plant (mask off) SURVIVED: sampled at bin
+spacing, Hann side lobes decrease monotonically (each bin sits at the
+same relative point of successive lobes), so they never form local
+maxima - the mask caught nothing. Removed rather than kept untested.
+
+**Nota**: MIDI = 69 + 12 log2(f/440), rounded; cents signed always
+("A4 +0", "A4 -40"); sharps; offset +1200 semitones keeps the class
+and octave arithmetic on unsigned i32.
+
+Tests: 4 new sections (altitudo, partialia, chroma, nota); suite 18
+sections / 150 checks. Plants red 3/3 (YIN without cumulative mean,
+YIN without parabola, chroma one class off); the mask plant survived
+→ mask removed. Lint: cents → centesimae, tau → mora (mora_minima/
+_maxima); glossary correlatio, fundamentalis.
