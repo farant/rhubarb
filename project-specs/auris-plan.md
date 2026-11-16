@@ -634,3 +634,10 @@ per the executing-plans contract, then merge to main on Fran's word
   `lib/sonoritas.c`, `probatio_sonoritas` 6 sections / 42 checks, first
   run green; derived K-weighting = BS.1770 tables within 0.002 LU.
   Plants 5/5 red. Rulings: silence → ambitus 0 LU; <400 ms → FUNDUS.
+- **T6:** `lib/auris.c` (all but pitch/partials/chroma/nota),
+  `probatio_auris` 14 sections / 107 checks; plants 9/9 red. Rulings:
+  frames centred (click at 0); envelope 1 ms with 10 ms trailing hold;
+  band test averaged over frames and per-octave/per-Hz density (plan's
+  pink claim wrong); clipping fault adds full-scale plateaus; width =
+  side/(mid+side); fields `frequentia_infima/_suprema`. 3 min stereo
+  = 21 MB. Glossary nyquist, rms, stereo.

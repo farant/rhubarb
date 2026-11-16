@@ -7,7 +7,7 @@
  *   supra (~XX%)  unda (minima/maxima per columnam) cum involucro rms
  *                 superposito; initia ut notae
  *   infra         spectrogramma: frequentia LOGARITHMICA (XX Hz ad
- *                 frequentia_summa), dB per scalam colorum cuius
+ *                 frequentia_suprema), dB per scalam colorum cuius
  *                 luminositas STRICTE crescit (in griseo quoque
  *                 legitur); lineae et tituli ad 100, 1k, 10k; via
  *                 altitudinis superposita ubi vocalis

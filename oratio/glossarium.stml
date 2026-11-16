@@ -455,6 +455,9 @@
   <vocabulum lemma="fourier" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: Joseph Fourier (transformatio Fourier, include/fourier.h, auris 2026-11-16)"/>
   <vocabulum lemma="hann" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: Julius von Hann (fenestra Hann, FOURIER_FENESTRA_HANN, auris 2026-11-16)"/>
   <vocabulum lemma="dbfs" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="unitas: decibel ad plenam scalam (0 dBFS = 1.0), ut db / LUFS (include/auris.h)"/>
+  <vocabulum lemma="nyquist" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: Harry Nyquist (frequentia Nyquist = dimidium frequentiae exemplorum, include/auris.h)"/>
+  <vocabulum lemma="rms" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: root mean square, radix mediae quadratorum (gradus soni, auscultatio.h, auris.h)"/>
+  <vocabulum lemma="stereo" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="vox technica (Graece stereos): sonus duorum canalium L et R (auris.h, mixtura)"/>
   <vocabulum lemma="lll" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: Lenstra-Lenstra-Lovasz, reductio basium reticuli (lib/reticulum.c)"/>
   <vocabulum lemma="galois" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: Evariste Galois (automorphismi Galois, lib/cyclotomia.c)"/>
   <vocabulum lemma="gauss" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen proprium: C. F. Gauss (summae Gauss, probationes/probatio_cyclotomia.c)"/>

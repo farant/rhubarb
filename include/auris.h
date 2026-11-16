@@ -10,8 +10,11 @@
  *
  * TABULAE: fenestra Hann ~42.7 ms, passus ~10.7 ms (MMXLVIII / DXII ad
  * XLVIII milia, ad frequentiam scalata: potentia duorum proxima).
- * tempus tabulae = MEDIUM fenestrae (s). Sonus tabula brevior (baculum,
- * 0.033 s) tabulam unam zephyris impletam habet - omnia finita.
+ * Tabula t in exemplo t * passus CENTRATA (fenestra ab t * passus -
+ * longitudo/2, zephyra extra sonum): tempus tabulae = t * passus /
+ * frequentia (s), et ictus in exemplo 0 in medio fenestrae iacet.
+ * Tabulae ceil(quadra / passus); sonus fenestra brevior (baculum,
+ * 0.033 s) paucas tabulas zephyris impletas habet - omnia finita.
  * Spectralia super medium (L+R)/2; stereo super L et R.
  *
  * UNITATES: tempora in s, frequentiae in Hz, gradus in dBFS (1.0 =
@@ -26,7 +29,9 @@
  *   sonoritas  integrata, ambitus, maxima (sonoritas.h); series
  *   involucrum impetus (10% -> 90% apicis involucri), tempus apicis,
  *              lapsus ad -20 et -60 dB sub apice, longitudo sonans
- *              (supra -60 dBFS); involucrum = rms per tabulam
+ *              (supra -60 dBFS); involucrum = |x| maximum per I ms,
+ *              retentum per X ms praecedentes (sine undulatione
+ *              tonorum gravium), lapsus retentione correcti
  *   bandae     VII, dB per tabulam: infimum 20-60, grave 60-250,
  *              medium grave 250-500, medium 500-2k, medium acutum
  *              2k-4k, praesentia 4k-6k, splendor 6k-20k Hz
@@ -46,7 +51,8 @@
  *              summarium normatum (maximum 1)
  *   vitia      tonsura, continuum (DC), crepitus, silentium praevium et
  *              caudae, sutura (solum cum circulus), non finita
- *   stereo     correlatio L/R, latitudo (laterale/medium), aequilibrium
+ *   stereo     correlatio L/R, latitudo = laterale/(medium+laterale)
+ *              (0 mono, 1 phase opposita), aequilibrium
  *              (L - R dB, positivum = sinistrum fortius), iactura in
  *              mono; absens in mono
  *
@@ -61,6 +67,17 @@
  * primum) solum mensuratur cum optiones->circulus - sonus semel
  * sonans (initium abruptum, cauda tacita) suturam falsam numquam
  * refert.
+ *
+ * SPECTROGRAMMA: ordo r (0 .. ordines-1) frequentiam centralem
+ * infima * (suprema/infima)^((r + 0.5) / ordines) habet; valor =
+ * amplitudo
+ * maxima receptaculorum ordinis (aut interpolata ubi ordo receptaculo
+ * angustior), dB (sinus plenae scalae 0).
+ *
+ * TONSURA (vitium): exempla > 1.0 (= tonsa) PLUS planities III+
+ * exemplorum ad plenam scalam (codex extremus plagulae integrae 1.0
+ * legitur, licitus - planities tonsuram prodit); tonsa ipsa definitio
+ * auscultationis manet.
  *
  * MEMORIA (spec IV.6): exempla vocantis sunt. auris tenet per tabulam
  * AurisTabula, spectrogrammatis ordines (ordinarie CCLVI), columnas
@@ -191,7 +208,7 @@ nomen structura {
     /* stereo (stereo FALSUM in mono) */
     b32 stereo;
     f32 correlatio;                    /* -1 .. 1 */
-    f32 latitudo;                      /* energia lateralis / media */
+    f32 latitudo;                      /* lat. / (media + lat.) */
     f32 aequilibrium_db;               /* L - R */
     f32 iactura_mono_db;               /* (L+R)/2 contra L, R */
 
@@ -204,11 +221,11 @@ nomen structura {
             i32  tabularum_numerus;
 
     /* pictura: spectrogramma [tabula * ordines + ordo] dB, ordo 0 =
-     * frequentia_ima; columnae undae per passum */
+     * frequentia_infima; columnae undae per passum */
     f32* spectrogramma;
     i32  ordines;
-    f32  frequentia_ima;                /* XX Hz */
-    f32  frequentia_summa;              /* min(XX milia, Nyquist) */
+    f32  frequentia_infima;                /* XX Hz */
+    f32  frequentia_suprema;              /* min(XX milia, Nyquist) */
     f32* unda_minima;                   /* [tabularum_numerus] */
     f32* unda_maxima;
 } AurisAnalysis;
@@ -248,8 +265,8 @@ auris_bandae_titulus (
 vacuum
 auris_bandae_fines (
      i32  banda,
-     f32* ima,
-     f32* summa);
+     f32* infima,
+     f32* suprema);
 
 /* Hz -> "A4 +3" (cents rotundati, signum semper; A4 = CDXL Hz);
  * frequentia <= 0 -> "-" */
