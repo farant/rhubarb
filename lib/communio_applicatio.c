@@ -1,5 +1,5 @@
 /* communio_applicatio.c - latus applicationis communionis
- * (communio-applicatio-plan T1-T2; ex lib/pictor_communio.c extractum) */
+ * (communio-applicatio-plan T1-T3; ex lib/pictor_communio.c extractum) */
 
 #include "communio_applicatio.h"
 #include "json.h"
@@ -19,6 +19,10 @@
 #define AMBITUS_MAXIMUS     XVI
 /* tactus exspectat res nondum advectas */
 #define TACTUS_MORA_MS      ((i32)XV * (i32)M)
+/* fenestra excitationis (tergum C4, C5) */
+#define EXCITATIO_TERMINUS_MS ((i32)XX * (i32)M)
+#define EXCITATIO_MAXIMA      IV
+#define EXCITATIO_INSPECTIO_MS C
 
 structura CommunioApplicatio {
                    Piscina* piscina;
@@ -83,6 +87,18 @@ CommunioApplicatioReplicae  replicae;
                        i32  tactus_mora;
             ReactorTimerId  hora_tactus;
                        b32  hora_tactus_viva;
+    /* fenestra excitationis - finitiones pendentes, status notatus,
+     * horae (inspectio, terminus) */
+      TestaExcitatioFinire  excitatio_finire[EXCITATIO_MAXIMA];
+                    vacuum* excitatio_sui[EXCITATIO_MAXIMA];
+                       i32  excitationes;
+                       i32  excitatio_vacuae;
+                       i32  excitatio_recepta;
+                       i32  excitatio_terminus;
+            ReactorTimerId  hora_inspectionis;
+                       b32  hora_inspectionis_viva;
+            ReactorTimerId  hora_termini;
+                       b32  hora_termini_viva;
 };
 
 /* uncus mutata (nihil post clausuram) */
@@ -111,6 +127,18 @@ _pulsus_tactus (
     vacuum* ctx,
     chorda  corpus_json);
 
+interior vacuum
+_excitationem_finire (
+      CommunioApplicatio* ca,
+    TestaExcitatioExitus  exitus);
+
+interior vacuum
+_excitatio (
+                  vacuum* ctx,
+                  chorda  corpus_json,
+    TestaExcitatioFinire  finire,
+                  vacuum* finire_sui);
+
 /* tessera recusata (cliens aut index 401): desinere, filum delere */
 interior vacuum
 _recusatam_tractare (
@@ -132,6 +160,10 @@ _recusatam_tractare (
     ca->index_in_itinere = FALSUM;
     (vacuum)filum_delere(ca->via);
     memset(ca->tessera, ZEPHYRUM, magnitudo(ca->tessera));
+    /* Review Focus 1: fenestra aperta statim deficit; exspectatio
+     * tactus finitur (uncus FINIS - qui claudere potest) */
+    _excitationem_finire(ca, TESTA_EXCITATIO_DEFECTUS);
+    _tactum_finire(ca, VERUM);
     _nuntiare(ca);
 }
 
@@ -897,6 +929,8 @@ communio_applicationem_claudere (
         redde;
     }
     ca->clausa = VERUM;
+    /* fenestra aperta: defectus, horae cancellatae */
+    _excitationem_finire(ca, TESTA_EXCITATIO_DEFECTUS);
     si (ca->tactus_scheda)
     {
         piscina_destruere(ca->tactus_scheda);
@@ -1109,6 +1143,11 @@ communio_applicatio_pulsum_parare (
         strcpy(ca->pulsus_ambitus, a->pulsus_ambitus);
     }
     ca->pulsus_armatus = VERUM;
+    /* excitatio in tergo (iOS) */
+    si (a->excitationem_ponere)
+    {
+        a->excitationem_ponere(a->pulsus_ctx, _excitatio, ca);
+    }
     _pulsum_petere(ca);
 }
 
@@ -1151,5 +1190,195 @@ communio_applicatio_tactus_moram_ponere (
     si (ca)
     {
         ca->tactus_mora = ms;
+    }
+}
+
+
+/* ==================================================
+ * excitatio in tergo
+ * ================================================== */
+
+/* fenestra clauditur: horae cancellantur, mora restituitur (posita aut
+ * ordinaria - numquam 0 nisi posita), omnes finitiones pendentes
+ * eodem exitu (copia prius: finire fortasse rursus intrat) */
+interior vacuum
+_excitationem_finire (
+      CommunioApplicatio* ca,
+    TestaExcitatioExitus  exitus)
+{
+    TestaExcitatioFinire  finire[EXCITATIO_MAXIMA];
+                  vacuum* sui[EXCITATIO_MAXIMA];
+                     i32  n;
+                     i32  i;
+
+    si (ca->hora_inspectionis_viva)
+    {
+        (vacuum)reactor_timer_cancellare(ca->reactor,
+            ca->hora_inspectionis);
+        ca->hora_inspectionis_viva = FALSUM;
+    }
+    si (ca->hora_termini_viva)
+    {
+        (vacuum)reactor_timer_cancellare(ca->reactor, ca->hora_termini);
+        ca->hora_termini_viva = FALSUM;
+    }
+    n = ca->excitationes;
+    si (n > ZEPHYRUM && ca->cliens)
+    {
+        communio_cliens_moram_ponere(ca->cliens, ca->mora_posita
+            ? ca->mora : COMMUNIO_MORA_ORDINARIA);
+    }
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        finire[i]  = ca->excitatio_finire[i];
+        sui[i]     = ca->excitatio_sui[i];
+    }
+    ca->excitationes = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        finire[i](sui[i], exitus);
+    }
+}
+
+interior vacuum
+_excitationem_inspicere (
+    vacuum* datum);
+
+interior vacuum
+_inspectionem_armare (
+    CommunioApplicatio* ca)
+{
+    ca->hora_inspectionis = reactor_timer_adicere(ca->reactor,
+        EXCITATIO_INSPECTIO_MS, FALSUM, _excitationem_inspicere, ca);
+    ca->hora_inspectionis_viva = ca->hora_inspectionis
+        != (ReactorTimerId)-I;
+}
+
+/* omni C ms: recusata -> defectus; tractio vacua post notam ->
+ * assecuta */
+interior vacuum
+_excitationem_inspicere (
+    vacuum* datum)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)datum;
+        CommunioStatus  s;
+
+    ca->hora_inspectionis_viva = FALSUM;
+    si (ca->excitationes == ZEPHYRUM)
+    {
+        redde;
+    }
+    si (ca->recusata || !ca->cliens)
+    {
+        _excitationem_finire(ca, TESTA_EXCITATIO_DEFECTUS);
+        redde;
+    }
+    s = communio_cliens_status(ca->cliens);
+    si (s.recusata)
+    {
+        _excitationem_finire(ca, TESTA_EXCITATIO_DEFECTUS);
+        redde;
+    }
+    si (s.tractiones_vacuae > ca->excitatio_vacuae)
+    {
+        _excitationem_finire(ca, s.recepta > ca->excitatio_recepta
+            ? TESTA_EXCITATIO_NOVA : TESTA_EXCITATIO_NIHIL);
+        redde;
+    }
+    _inspectionem_armare(ca);
+}
+
+interior vacuum
+_excitationis_terminus (
+    vacuum* datum)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)datum;
+
+    ca->hora_termini_viva = FALSUM;
+    _excitationem_finire(ca, TESTA_EXCITATIO_DEFECTUS);
+}
+
+/* testa: pulsus advenit (in tergo aut in fronte) */
+interior vacuum
+_excitatio (
+                  vacuum* ctx,
+                  chorda  corpus_json,
+    TestaExcitatioFinire  finire,
+                  vacuum* finire_sui)
+{
+    CommunioApplicatio* ca = (CommunioApplicatio*)ctx;
+               Piscina* temporaria;
+          PulsusTactus  tactus;
+                   b32  valet;
+        CommunioStatus  s;
+
+    si (!finire)
+    {
+        redde;
+    }
+    si (ca->clausa)
+    {
+        finire(finire_sui, TESTA_EXCITATIO_DEFECTUS);
+        redde;
+    }
+    temporaria = piscina_generare_dynamicum(
+        "communio_applicatio_excitatio", (memoriae_index)XVI
+        * (memoriae_index)M);
+    valet = temporaria && pulsus_tactum_legere(corpus_json, temporaria,
+        &tactus) && chorda_aequalis_literis(tactus.clavis, ca->clavis);
+    si (temporaria)
+    {
+        piscina_destruere(temporaria);
+    }
+    si (!valet)
+    {
+        finire(finire_sui, TESTA_EXCITATIO_NIHIL);
+        redde;
+    }
+    si (   !ca->cliens || ca->recusata
+        || communio_cliens_status(ca->cliens).recusata)
+    {
+        finire(finire_sui, TESTA_EXCITATIO_DEFECTUS);
+        redde;
+    }
+    s = communio_cliens_status(ca->cliens);
+    si (ca->excitationes == ZEPHYRUM)
+    {
+        ca->excitatio_recepta = s.recepta;
+        ca->hora_termini = reactor_timer_adicere(ca->reactor,
+            ca->excitatio_terminus > ZEPHYRUM ? ca->excitatio_terminus
+            : EXCITATIO_TERMINUS_MS, FALSUM, _excitationis_terminus,
+            ca);
+        ca->hora_termini_viva = ca->hora_termini != (ReactorTimerId)-I;
+    }
+    /* C5: posterior iterum notat - acta eius ante pulsum in servo, ergo
+     * tractio post eum incepta ea videt */
+    ca->excitatio_vacuae = s.tractiones_vacuae;
+    si (ca->excitationes < EXCITATIO_MAXIMA)
+    {
+        ca->excitatio_finire[ca->excitationes]  = finire;
+        ca->excitatio_sui[ca->excitationes]     = finire_sui;
+        ca->excitationes++;
+    }
+    alioquin
+    {
+        finire(finire_sui, TESTA_EXCITATIO_NIHIL);
+    }
+    communio_cliens_moram_ponere(ca->cliens, ZEPHYRUM);
+    communio_cliens_renovare(ca->cliens);
+    si (!ca->hora_inspectionis_viva)
+    {
+        _inspectionem_armare(ca);
+    }
+}
+
+vacuum
+communio_applicatio_excitationis_terminum_ponere (
+    CommunioApplicatio* ca,
+                   i32  ms)
+{
+    si (ca)
+    {
+        ca->excitatio_terminus = ms;
     }
 }

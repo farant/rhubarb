@@ -11,9 +11,9 @@
  * (thema, clavis, textus notificationum, mora quietis) et per UNCOS
  * (mutata, res actorum, replicae, tactus) - nihil hic de picturis.
  *
- * T1: nucleus (vita clientis, revocatio, index, inscriptio). T2:
- * pulsus (inscriptio, eventus, statim) et tactus. Fenestra tergi (T3)
- * sequitur.
+ * Partes: nucleus (vita clientis, revocatio, index, inscriptio);
+ * pulsus (inscriptio, eventus, statim) et tactus; fenestra tergi
+ * (excitatio in tergo).
  *
  * Nullus status globalis: plura exempla in processu uno licent.
  *
@@ -228,7 +228,8 @@ communio_applicatio_inscriptionis_ponere (
  * Tessera apparatus -> communio_cliens_pulsum_inscribere(.., ambitus
  * testae (ordinarie "productio"), formae.thema), et iterum cum cliens
  * novus (post revocationem). a NIHIL aut a->pulsum_petere NIHIL
- * (macOS, Android): nihil. */
+ * (macOS, Android): nihil. Etiam excitationem testae inscribit (infra)
+ * si a->excitationem_ponere adest. */
 vacuum
 communio_applicatio_pulsum_parare (
        CommunioApplicatio* ca,
@@ -249,6 +250,31 @@ communio_applicatio_pulsum_statim (
  * (0 = ordinaria). */
 vacuum
 communio_applicatio_tactus_moram_ponere (
+    CommunioApplicatio* ca,
+                   i32  ms);
+
+
+/* ==================================================
+ * excitatio in tergo (T3; tergum-spec III.4)
+ *
+ * pulsum_parare etiam excitationem testae inscribit (a->
+ * excitationem_ponere; NIHIL in macOS, Android). Pulsus advenit:
+ * corpus malum aut clavis non formae.clavis -> NIHIL; clausa, cliens
+ * recusatus aut nullus -> DEFECTUS; aliter recepta et tractiones_vacuae
+ * notantur, mora 0, renovare; cum tractiones_vacuae notatas transeunt
+ * (assecuta) -> NOVA si recepta crevit, aliter NIHIL. Terminus (XX s)
+ * -> DEFECTUS. Pulsus propinqui (IV ad summum) fenestram communicant:
+ * posterior iterum notat et renovat; omnes simul finiuntur. Mora
+ * semper restituitur: posita (moram_ponere) aut
+ * COMMUNIO_MORA_ORDINARIA - numquam 0 nisi posita.
+ *
+ * Tessera recusata (401) et clausura fenestram apertam statim finiunt
+ * (DEFECTUS) et exspectationem tactus (uncus FINIS).
+ * ================================================== */
+
+/* probationes: terminus fenestrae in ms (0 = ordinarius, XX s) */
+vacuum
+communio_applicatio_excitationis_terminum_ponere (
     CommunioApplicatio* ca,
                    i32  ms);
 

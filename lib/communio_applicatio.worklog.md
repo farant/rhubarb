@@ -114,3 +114,49 @@ Plants (silva.planta, all red, file restored byte-identical): incipere
 without `_pulsum_inscribere`; FINIS after ULTIMUS; `_nuntiare` without
 the `clausa` guard; `_missa` without the NIHIL-hook guard (crash);
 statim sent as not-statim; foreign tap key accepted.
+
+## 2026-11-16 - T3: background wake window
+
+Ported the tergum block from `lib/pictor_communio.c` (`_excitationem_
+finire`, `_inspectionem_armare`, `_excitationem_inspicere`,
+`_excitationis_terminus`, `_excitatio`) keyed on `formae.clavis`, plus
+`communio_applicatio_excitationis_terminum_ponere`. `pulsum_parare` now
+also registers the wake handler when the shell offers one. The model
+(first arrival notes `recepta` and arms the deadline; every arrival
+re-notes `tractiones_vacuae`; IV pending finishes at most; mora 0 during
+the window and restored to the set mora or `COMMUNIO_MORA_ORDINARIA`
+after) is unchanged - see lib/pictor_communio.worklog.md 2026-11-05.
+
+New behavior compared with pictor (Review Focus 1): a refused token
+(401) ends an open window at once (DEFECTUS) and ends a waiting tap
+(hook FINIS) inside `_recusatam_tractare`, before the `mutata` hook.
+pictor left the window to its C ms inspection and the tap to its XV s
+timer. `claudere` ends the window too (as pictor did), after `clausa` is
+set, so the shell's finish callback cannot re-enter an open library.
+
+Small difference: `_excitationem_finire` restores the mora only when a
+window was actually open. pictor restored it on every call; with no
+window open the mora already has that value, so the result is the same,
+and a stopped client is not touched.
+
+Tests (14 sections, 308 checks): "excitatio (tergum)" - the nine pictor
+steps with the fake app (A on its own reactor = asleep until the push),
+plus: closed library -> DEFECTUS at once, and a window open at close ->
+DEFECTUS from `claudere`. "revocatus in fenestra": the server revokes,
+a tap waits and a window opens before the client hears of it; on the
+401 the window gets DEFECTUS, the tap hook gets FINIS, `mutata` fires
+once, then nothing for D ms.
+
+Baseline fix in my port: A already holds some of B's records after the
+start-up exchange (pictor counted pictures, the fake app counts
+records), so "nova" compares before / after instead of expecting zero.
+
+Plants (silva.planta, restored byte-identical): 401 without the tap
+FINIS; mora not restored; `>=` in the recepta comparison; `claudere`
+not ending the window; foreign key accepted; set deadline ignored - all
+red. SURVIVOR: "a second wake does not re-note `tractiones_vacuae`"
+stays green. The ported "duae excitationes" step never polls A between
+the two pushes, so one catch-up pull brings both records either way.
+pictor's own suite has the same gap (its worklog lists no mutation
+check for C5). Not strengthened here (the brief says port step for
+step); noted for the T5 review.
