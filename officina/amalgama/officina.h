@@ -490,6 +490,8 @@ typedef enum {
 #define MACHINULA_RECUSARE_SCRIPTURAS  1
 #define MACHINULA_RECUSARE_TEMPUS      2
 #define MACHINULA_RECUSARE_INITUM      4
+#define MACHINULA_RECUSARE_PROCESSUS   8   /* fork, waitpid, kill,
+                                           * _exit, getpid (M5b I.3) */
 
 typedef struct {
     int            genus;
@@ -508,6 +510,9 @@ void machinula_ansam_ponere(Machinula* machinula, int ansa,
 void machinula_recusationes_ponere(Machinula* machinula,
     unsigned int vexilla);
 void machinula_ansas_claudere(Machinula* machinula);
+/* M5b I.3: 1 in processu qui latus PROLIS fork interpretati est
+ * (signum numquam purgatur; per machinulam, non per processum) */
+int machinula_est_proles(const Machinula* machinula);
 MachinulaExitus machinula_currere(Machinula* machinula,
     OfficinaChorda titulus_functionis);
 unsigned long long machinula_numerus_instructionum(

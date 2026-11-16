@@ -1352,6 +1352,408 @@ _sectio_directorium_custoditum (
     _directorium_probare(c, VERUM);
 }
 
+
+/* ==================================================
+ * PROBARE: aedificata processuum, signum prolis, recusationes
+ * (M5b I.3)
+ * ================================================== */
+
+/* $summa: WIFEXITED * 10000 + WIFSIGNALED * 1000 + (codex exitus
+ * aut signum): exitus 7 -> 10007, occisus signo 9 -> 1009.
+ * timespec: tv_sec 0 (i64), tv_nsec 8 (i64). */
+#define TEXTUS_PROCESSUUM \
+    "modulus \"processus.medulla\"\n" \
+    "\n" \
+    "externum $fork () -> s32\n" \
+    "externum $waitpid (s32, i64, s32) -> s32\n" \
+    "externum $kill (s32, s32) -> s32\n" \
+    "externum $nanosleep (i64, i64) -> s32\n" \
+    "externum $_exit (s32) -> vacuum\n" \
+    "externum $getpid () -> s32\n" \
+    "externum $WIFEXITED (s32) -> s32\n" \
+    "externum $WIFSIGNALED (s32) -> s32\n" \
+    "externum $WTERMSIG (s32) -> s32\n" \
+    "externum $WEXITSTATUS (s32) -> s32\n" \
+    "\n" \
+    "functio $summa (s32 %s) -> s32\n" \
+    "@initium:\n" \
+    "    %e = vocare.s32 $WIFEXITED, s32 %s\n" \
+    "    %g = vocare.s32 $WIFSIGNALED, s32 %s\n" \
+    "    %r = multiplicare.s32 %e, 10000\n" \
+    "    %t = multiplicare.s32 %g, 1000\n" \
+    "    %r = addere.s32 %r, %t\n" \
+    "    %z = inaequalis.s32 %e, 0\n" \
+    "    ramus %z -> @exiit | @occisus\n" \
+    "@exiit:\n" \
+    "    %x = vocare.s32 $WEXITSTATUS, s32 %s\n" \
+    "    %r = addere.s32 %r, %x\n" \
+    "    redde %r\n" \
+    "@occisus:\n" \
+    "    %x = vocare.s32 $WTERMSIG, s32 %s\n" \
+    "    %r = addere.s32 %r, %x\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $lectores () -> s32\n" \
+    "@initium:\n" \
+    "    %a = vocare.s32 $summa, s32 1792\n" \
+    "    %b = vocare.s32 $summa, s32 9\n" \
+    "    %a = addere.s32 %a, %b\n" \
+    "    redde %a\n" \
+    "\n" \
+    "functio $exit_septem () -> s32\n" \
+    "@initium:\n" \
+    "    %s = arca 8, 8\n" \
+    "    scribere.i64 %s, 0\n" \
+    "    %p = vocare.s32 $fork\n" \
+    "    %z = aequalis.s32 %p, 0\n" \
+    "    ramus %z -> @proles | @parens\n" \
+    "@proles:\n" \
+    "    vocare $_exit, s32 7\n" \
+    "    redde 99\n" \
+    "@parens:\n" \
+    "    %z = minor.s32 %p, 0\n" \
+    "    ramus %z -> @defectus | @exspecta\n" \
+    "@defectus:\n" \
+    "    redde -2\n" \
+    "@exspecta:\n" \
+    "    %r = vocare.s32 $waitpid, s32 %p, i64 %s, s32 0\n" \
+    "    %z = aequalis.s32 %r, %p\n" \
+    "    ramus %z -> @lege | @male\n" \
+    "@male:\n" \
+    "    redde -1\n" \
+    "@lege:\n" \
+    "    %v = legere.s32 %s\n" \
+    "    %r = vocare.s32 $summa, s32 %v\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $occisus () -> s32\n" \
+    "@initium:\n" \
+    "    %s = arca 8, 8\n" \
+    "    scribere.i64 %s, 0\n" \
+    "    %t = arca 16, 8\n" \
+    "    scribere.i64 %t, 30\n" \
+    "    %q = addere.i64 %t, 8\n" \
+    "    scribere.i64 %q, 0\n" \
+    "    %p = vocare.s32 $fork\n" \
+    "    %z = aequalis.s32 %p, 0\n" \
+    "    ramus %z -> @proles | @parens\n" \
+    "@proles:\n" \
+    "    %r = vocare.s32 $nanosleep, i64 %t, i64 0\n" \
+    "    vocare $_exit, s32 3\n" \
+    "    redde 99\n" \
+    "@parens:\n" \
+    "    %z = minor.s32 %p, 0\n" \
+    "    ramus %z -> @defectus | @vivit\n" \
+    "@defectus:\n" \
+    "    redde -2\n" \
+    "@vivit:\n" \
+    "    %r = vocare.s32 $waitpid, s32 %p, i64 %s, s32 1\n" \
+    "    %z = aequalis.s32 %r, 0\n" \
+    "    ramus %z -> @neca | @non_vivit\n" \
+    "@non_vivit:\n" \
+    "    redde -3\n" \
+    "@neca:\n" \
+    "    %k = vocare.s32 $kill, s32 %p, s32 9\n" \
+    "    %z = aequalis.s32 %k, 0\n" \
+    "    ramus %z -> @exspecta | @non_necat\n" \
+    "@non_necat:\n" \
+    "    redde -4\n" \
+    "@exspecta:\n" \
+    "    %r = vocare.s32 $waitpid, s32 %p, i64 %s, s32 0\n" \
+    "    %z = aequalis.s32 %r, %p\n" \
+    "    ramus %z -> @lege | @male\n" \
+    "@male:\n" \
+    "    redde -1\n" \
+    "@lege:\n" \
+    "    %v = legere.s32 %s\n" \
+    "    %r = vocare.s32 $summa, s32 %v\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $dormit () -> s32\n" \
+    "@initium:\n" \
+    "    %t = arca 16, 8\n" \
+    "    %m = arca 16, 8\n" \
+    "    scribere.i64 %t, 0\n" \
+    "    %q = addere.i64 %t, 8\n" \
+    "    scribere.i64 %q, 1000000\n" \
+    "    %r = vocare.s32 $nanosleep, i64 %t, i64 %m\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $dormit_male () -> s32\n" \
+    "@initium:\n" \
+    "    %t = arca 16, 8\n" \
+    "    scribere.i64 %t, 0\n" \
+    "    %q = addere.i64 %t, 8\n" \
+    "    scribere.i64 %q, 2000000000\n" \
+    "    %r = vocare.s32 $nanosleep, i64 %t, i64 0\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $dormit_nullum () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $nanosleep, i64 0, i64 0\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $exspectat_nullum () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $waitpid, s32 1, i64 0, s32 0\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $exspectat_male () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $waitpid, s32 1, i64 8, s32 0\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $necat_nullum () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $kill, s32 99999999, s32 0\n" \
+    "    %e = locus $errno\n" \
+    "    %f = legere.s32 %e\n" \
+    "    %r = multiplicare.s32 %r, 1000\n" \
+    "    %r = addere.s32 %r, %f\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $exit_extra () -> s32\n" \
+    "@initium:\n" \
+    "    vocare $_exit, s32 17\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $partitur () -> s32\n" \
+    "@initium:\n" \
+    "    %s = arca 8, 8\n" \
+    "    scribere.i64 %s, 0\n" \
+    "    %p = vocare.s32 $fork\n" \
+    "    %z = aequalis.s32 %p, 0\n" \
+    "    ramus %z -> @proles | @parens\n" \
+    "@proles:\n" \
+    "    redde 5\n" \
+    "@parens:\n" \
+    "    %r = vocare.s32 $waitpid, s32 %p, i64 %s, s32 0\n" \
+    "    %z = aequalis.s32 %r, %p\n" \
+    "    ramus %z -> @lege | @male\n" \
+    "@male:\n" \
+    "    redde -1\n" \
+    "@lege:\n" \
+    "    %v = legere.s32 %s\n" \
+    "    %r = vocare.s32 $summa, s32 %v\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $furcat_tute () -> s32\n" \
+    "@initium:\n" \
+    "    %p = vocare.s32 $fork\n" \
+    "    %z = aequalis.s32 %p, 0\n" \
+    "    ramus %z -> @proles | @parens\n" \
+    "@proles:\n" \
+    "    vocare $_exit, s32 0\n" \
+    "    redde 99\n" \
+    "@parens:\n" \
+    "    %r = vocare.s32 $waitpid, s32 %p, i64 0, s32 0\n" \
+    "    redde 41\n" \
+    "\n" \
+    "functio $quis () -> s32\n" \
+    "@initium:\n" \
+    "    %r = vocare.s32 $getpid\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $sanus () -> s32\n" \
+    "@initium:\n" \
+    "    redde 42\n"
+
+/* custos: si latus PROLIS fork interpretati in probationem hospitis
+ * rediit (aedificatum fractum), proles HIC finitur - ne suitam
+ * iterum currat et exitum duplicet. Parens codicem 99 legit. */
+interior vacuum
+_prolem_erraticam_finire (
+    s32 hospes)
+{
+    si ((s32)getpid() != hospes)
+    {
+        _exit(XCIX);
+    }
+}
+
+interior vacuum
+_sectio_processus (
+    CredoContextus* c)
+{
+              Regio* regio = NIHIL;
+          Machinula* machinula = _machinulam_parare(c->piscina,
+              _ch(TEXTUS_PROCESSUUM), &regio);
+    MachinulaExitus exitus;
+                s32 hospes = (s32)getpid();
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+
+    /* lectores status: exitus 7 (7 << 8 = 1792) et signum 9 */
+    exitus = machinula_currere(machinula, _ch("lectores"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)11016);
+
+    /* proles _exit(7): parens WIFEXITED 1, WEXITSTATUS 7 */
+    exitus = machinula_currere(machinula, _ch("exit_septem"));
+    _prolem_erraticam_finire(hospes);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)10007);
+
+    /* proles in nanosleep dormit: waitpid WNOHANG 0; kill(pid, 9)
+     * -> WIFSIGNALED 1, WTERMSIG 9 */
+    exitus = machinula_currere(machinula, _ch("occisus"));
+    _prolem_erraticam_finire(hospes);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)1009);
+
+    /* nanosleep: millisecunda una 0; tv_nsec insanum -1 et EINVAL
+     * (22); monstrator nullus vitium nominatum */
+    exitus = machinula_currere(machinula, _ch("dormit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+    exitus = machinula_currere(machinula, _ch("dormit_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-978);
+    exitus = machinula_currere(machinula, _ch("dormit_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "memoria: monstrator nullus/humilis"));
+
+    /* waitpid non prolis: -1 et ECHILD (10), status NIHIL licet;
+     * monstrator status humilis vitium nominatum */
+    exitus = machinula_currere(machinula, _ch("exspectat_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-990);
+    exitus = machinula_currere(machinula, _ch("exspectat_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "memoria: monstrator nullus/humilis"));
+
+    /* kill processus absentis: -1 et ESRCH (3) */
+    exitus = machinula_currere(machinula, _ch("necat_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-997);
+
+    /* _exit EXTRA prolem: halitus BENE cum codice (hospes vivit) */
+    exitus = machinula_currere(machinula, _ch("exit_extra"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XVII);
+
+    exitus = machinula_currere(machinula, _ch("sanus"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XLII);
+
+    regio_destruere(regio);
+}
+
+/* latus prolis $partitur 5 HOSPITI reddit: hospes in prole statim
+ * exit - 21 si signum prolis VERUM (et post cursum alterum manet),
+ * 22 si non. Parens codicem per waitpid interpretatum legit. */
+interior vacuum
+_sectio_proles (
+    CredoContextus* c)
+{
+              Regio* regio = NIHIL;
+          Machinula* machinula = _machinulam_parare(c->piscina,
+              _ch(TEXTUS_PROCESSUUM), &regio);
+    MachinulaExitus exitus;
+    MachinulaExitus alter;
+                s32 hospes = (s32)getpid();
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    CREDO_FALSUM (machinula_est_proles(machinula));
+
+    exitus = machinula_currere(machinula, _ch("partitur"));
+    si ((s32)getpid() != hospes)
+    {
+        b32 signum = machinula_est_proles(machinula);
+
+        alter = machinula_currere(machinula, _ch("sanus"));
+        _exit((   signum
+               && machinula_est_proles(machinula)
+               && exitus.genus == MACHINULA_BENE
+               && exitus.codex == (s64)V
+               && alter.codex == (s64)XLII) ? XXI : XXII);
+    }
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)10021);
+    CREDO_FALSUM (machinula_est_proles(machinula));
+
+    regio_destruere(regio);
+}
+
+interior vacuum
+_sectio_processus_recusati (
+    CredoContextus* c)
+{
+              Regio* regio = NIHIL;
+          Machinula* machinula = _machinulam_parare(c->piscina,
+              _ch(TEXTUS_PROCESSUUM), &regio);
+    MachinulaExitus exitus;
+                s32 hospes = (s32)getpid();
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+
+    /* vexillum processuum: quinque recusantur nominatim */
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_PROCESSUS);
+    exitus = machinula_currere(machinula, _ch("furcat_tute"));
+    _prolem_erraticam_finire(hospes);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "fork in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("exspectat_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "waitpid in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("necat_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "kill in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("exit_extra"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "_exit in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("quis"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "getpid in sessione recusatum"));
+    /* ... nanosleep et lectores status sub eo licent */
+    exitus = machinula_currere(machinula, _ch("dormit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+    exitus = machinula_currere(machinula, _ch("lectores"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)11016);
+
+    /* vexillum temporis: nanosleep recusatur; getpid NON eius est */
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_TEMPUS);
+    exitus = machinula_currere(machinula, _ch("dormit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "nanosleep in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("quis"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)hospes);
+
+    /* vexillum scripturarum: aedificata processuum NON eius sunt */
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_SCRIPTURAS);
+    exitus = machinula_currere(machinula, _ch("exit_extra"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XVII);
+    exitus = machinula_currere(machinula, _ch("necat_nullum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-997);
+    machinula_recusationes_ponere(machinula, ZEPHYRUM);
+
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1373,6 +1775,11 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL },
     { "aedificata directorii custodita",
         _sectio_directorium_custoditum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aedificata processuum", _sectio_processus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "proles", _sectio_proles, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "processus recusati", _sectio_processus_recusati, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

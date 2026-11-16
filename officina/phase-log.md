@@ -6096,3 +6096,43 @@ excluded (goldens are stale; task 8). Next stops: volumen_temporarium
 83, memchr 72, sizeof SISTERE 45, pipe 17, vld1q_u32 16, fork 15.
 Not yet looked at: 9 timeouts (>30 s), 1 crash (probatio_silex,
 signal 11), 2 null-pointer halts, 2 bad exits.
+
+## 2026-11-16 — M5b I.3: process built-ins and the child mark
+
+INTENTIO: credo's CREDO_NON_RUIT / CREDO_NON_PENDET fork a child,
+wait for it and read its status; after I.2 fifteen suites stopped at
+`fork` (plan task 3). Task 4 needs to know, in the host, whether it
+is running in such a child.
+
+RELATIO: nine rows (`fork`, `waitpid`, `kill`, `nanosleep`, `_exit`,
+the four status readers), `machinula_est_proles`, and a fourth
+session flag `MACHINULA_RECUSARE_PROCESSUS` (machinula worklog has
+the reasons). `probatio_piscina` is the first credo suite to PASS
+whole under the cursor (168 assertions, 210271 instructions).
+
+Departures from the plan, approved by Fran: the process rows and
+`getpid` are refused under a flag of their own, not SCRIPTURAS;
+`_exit` outside a child is a BENE halt (it would end the host);
+`kill` passes any pid through; `fork` does not flush.
+
+Not done here: the launcher test `cursor.sh -custodia -sola
+probatio_piscina -> PRAETERIIT` promised in I.2 for "the task where
+that suite first passes". It passes now without custodia (the
+launcher section "cursor sola" asserts PRAETERIIT and exit 0), but
+under custodia it halts at lib/credo.c:1780 on the host pointer
+`getenv` returns (desideratum 01M7EKXS9M9VPZBE0Z7EGT0AQ8). The
+custodia test waits for that.
+
+Tests: machinula sections "aedificata processuum" (23), "proles"
+(5), "processus recusati" (23); nativum section "processus nativus"
+(fork, waitpid and `_exit` from compiled code). Plants: 27, all red,
+source restored byte-identical.
+
+Cursor sweep after the task: `97 praeteritae | 4 exitus mali | 46
+sisterae | 314 decipulae | 2 vitia | 1 ruinae | 12 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 34 differ, 61 without golden, 2
+excluded. `fork` is gone from the stops (was 15). Next stops:
+volumen_temporarium 89, memchr 87, sizeof SISTERE 47, pipe 17,
+vld1q_u32 16, exp 8, hospitium_creare 8, strcat 7, socket 7. Not yet
+looked at: 12 timeouts (were 9), 4 bad exits (were 2), 1 crash, the
+null-pointer halts.

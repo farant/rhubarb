@@ -134,17 +134,22 @@ _sectio_cursor_sola (
     optiones.directorium = _radix();
     r = processus_exsequi_cum(argumenta, &optiones, MORA_AEDIFICATIONIS,
         piscina);
-    /* nexus + exsecutio solum: suites credo in machinula nondum
-     * currunt (getpid, setjmp, fork... - parcum "credo non
-     * interpretabilis"), ergo exitus cursoris I et PRAETERIIT
-     * nondum exspectantur */
+    /* M5b I.3: suita credo in machinula TOTA currit (setjmp I.1,
+     * getpid I.2, fork I.3) - PRAETERIIT, sine halitu. Sub
+     * -custodia nondum: getenv monstratorem hospitis reddit
+     * (desideratum 01M7EKXS9M9VPZBE0Z7EGT0AQ8) */
     CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
     CREDO_FALSUM(chorda_continet(r.erratum,
         chorda_ex_literis("NEXUS FRACTUS", piscina)));
     CREDO_CHORDA_CONTINET(r.erratum,
         chorda_ex_literis("0 nexus fracti / 1 suites", piscina));
     CREDO_CHORDA_CONTINET(r.erratum,
-        chorda_ex_literis("instructiones exsecutae", piscina));
+        chorda_ex_literis("PRAETERIIT", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 praeteritae", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("instructiones exsecutae", piscina)));
 }
 
 /* M5 T0: enumeratio sine tecto - olim CCLVI suites tacite

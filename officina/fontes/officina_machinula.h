@@ -56,8 +56,11 @@ nomen enumeratio {
  * custos: officina.h amalgami eadem valoribus arabicis definit */
 #ifndef MACHINULA_RECUSARE_SCRIPTURAS
 #define MACHINULA_RECUSARE_SCRIPTURAS  I    /* fopen w/a, remove... */
-#define MACHINULA_RECUSARE_TEMPUS      II   /* time/clock/gettimeofday */
+#define MACHINULA_RECUSARE_TEMPUS      II   /* time/clock/gettimeofday,
+                                             * nanosleep */
 #define MACHINULA_RECUSARE_INITUM      IV   /* lectiones stdin */
+#define MACHINULA_RECUSARE_PROCESSUS   VIII /* fork, waitpid, kill,
+                                             * _exit, getpid (M5b I.3) */
 #endif
 
 nomen structura {
@@ -98,6 +101,16 @@ vacuum
 machinula_recusationes_ponere (
     Machinula* machinula,
           i32  vexilla);
+
+/* M5b I.3: VERUM in processu qui latus PROLIS fork interpretati est
+ * (fork per hanc machinulam vocatum 0 reddidit). Signum numquam
+ * purgatur - nec currere nec aperire id tollunt; proles prolis
+ * etiam proles. Hospes eo utitur ut halitum in prole honeste finiat
+ * (cursor, M5b I.4). Machinula ALTERA eiusdem processus signum non
+ * habet. */
+b32
+machinula_est_proles (
+    constans Machinula* machinula);
 
 /* M5b I.2: etiam directoria per opendir aperta et relicta claudit. */
 /* M4b: ansae 3+ (plagulae fopen programmatis) claudere - hygiene

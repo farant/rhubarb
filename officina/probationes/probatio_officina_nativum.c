@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define LOCUS_INCREMENTI  (OFFICINA_EFFUGIUM_TRAMPOLINUM)
 #define LOCUS_SUMMAE      (OFFICINA_EFFUGIUM_TRAMPOLINUM + 0x100UL)
@@ -6822,6 +6823,111 @@ _sectio_saltus_recusatus (
     CREDO_FALSUM (machinula_aedificatum_interpretis(-I));
 }
 
+
+    /* ==================================================
+     * M5b I.3: aedificata processuum ex codice nativo (per pontem)
+     * ================================================== */
+
+/* fork, waitpid, _exit et lectores status ex functione COMPILATA:
+ * fructus idem ac interpretatae; _exit extra prolem halitus BENE per
+ * pontem (ut exit) */
+interior vacuum
+_sectio_processus_nativus (
+    CredoContextus* c)
+{
+       Machinula* m;
+    StatusCursus  s;
+          chorda  causa;
+             s32  hospes = (s32)getpid();
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina,
+        "modulus \"probatio/processus_nativus.medulla\"\n"
+        "\n"
+        "externum $fork () -> s32\n"
+        "externum $waitpid (s32, i64, s32) -> s32\n"
+        "externum $_exit (s32) -> vacuum\n"
+        "externum $WIFEXITED (s32) -> s32\n"
+        "externum $WEXITSTATUS (s32) -> s32\n"
+        "\n"
+        "functio $summa (s32 %s) -> s32\n"
+        "@initium:\n"
+        "    %e = vocare.s32 $WIFEXITED, s32 %s\n"
+        "    %x = vocare.s32 $WEXITSTATUS, s32 %s\n"
+        "    %r = multiplicare.s32 %e, 10000\n"
+        "    %r = addere.s32 %r, %x\n"
+        "    redde %r\n"
+        "\n"
+        "functio $furcat () -> s32\n"
+        "@initium:\n"
+        "    %s = arca 8, 8\n"
+        "    scribere.i64 %s, 0\n"
+        "    %p = vocare.s32 $fork\n"
+        "    %z = aequalis.s32 %p, 0\n"
+        "    ramus %z -> @proles | @parens\n"
+        "@proles:\n"
+        "    vocare $_exit, s32 7\n"
+        "    redde 99\n"
+        "@parens:\n"
+        "    %r = vocare.s32 $waitpid, s32 %p, i64 %s, s32 0\n"
+        "    %z = aequalis.s32 %r, %p\n"
+        "    ramus %z -> @lege | @male\n"
+        "@male:\n"
+        "    redde -1\n"
+        "@lege:\n"
+        "    %v = legere.s32 %s\n"
+        "    %r = vocare.s32 $summa, s32 %v\n"
+        "    redde %r\n"
+        "\n"
+        "functio $extra (s32 %a) -> s32\n"
+        "@initium:\n"
+        "    vocare $_exit, s32 %a\n"
+        "    redde 41\n"
+        "\n"
+        "functio $m_extra () -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $extra, s32 17\n"
+        "    redde %t\n"
+        "\n"
+        "functio $main () -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $furcat\n"
+        "    redde %t\n");
+    CREDO_NECESSE_NON_NIHIL (m);
+
+    /* lex (interpretata) */
+    s = _statum_capere(c->piscina, m, "main");
+    si ((s32)getpid() != hospes)
+    {
+        _exit(XCIX);
+    }
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)10007);
+    s = _statum_capere(c->piscina, m, "m_extra");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)XVII);
+
+    CREDO_VERUM (machinula_nativum_compilare(m, _ch("summa"), &causa));
+    CREDO_VERUM (machinula_nativum_compilare(m, _ch("furcat"),
+        &causa));
+    CREDO_VERUM (machinula_nativum_compilare(m, _ch("extra"), &causa));
+    CREDO_VERUM (_signum_functionis("furcat")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+
+    /* nativa: idem */
+    s = _statum_capere(c->piscina, m, "main");
+    si ((s32)getpid() != hospes)
+    {
+        _exit(XCIX);
+    }
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)10007);
+    CREDO_FALSUM (machinula_est_proles(m));
+    s = _statum_capere(c->piscina, m, "m_extra");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)XVII);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "parare", _sectio_parare, _sectionem_parare, _sectionem_purgare,
         NIHIL,
@@ -6954,6 +7060,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         _sectionem_purgare, NIHIL, NIHIL },
     { "saltus recusatus", _sectio_saltus_recusatus, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
+    { "processus nativus", _sectio_processus_nativus,
+        _sectionem_parare, _sectionem_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

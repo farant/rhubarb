@@ -539,7 +539,8 @@ int main(void)
         machinula_ansam_ponere(machinula, 1, NULL);
         machinula_recusationes_ponere(machinula,
             MACHINULA_RECUSARE_SCRIPTURAS | MACHINULA_RECUSARE_TEMPUS
-            | MACHINULA_RECUSARE_INITUM);
+            | MACHINULA_RECUSARE_INITUM
+            | MACHINULA_RECUSARE_PROCESSUS);
         machinula_recusationes_ponere(machinula, 0);
         machinula_ansas_claudere(machinula);
         fructus_m = machinula_currere(machinula, ch("main"));

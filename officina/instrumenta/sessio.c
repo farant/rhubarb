@@ -1686,7 +1686,8 @@ sessio_creare (
     s->vexilla_recusationum = cfg->sine_recusationibus
         ? (i32)ZEPHYRUM
         : (i32)(MACHINULA_RECUSARE_SCRIPTURAS
-            | MACHINULA_RECUSARE_TEMPUS | MACHINULA_RECUSARE_INITUM);
+            | MACHINULA_RECUSARE_TEMPUS | MACHINULA_RECUSARE_INITUM
+            | MACHINULA_RECUSARE_PROCESSUS);
     si (cfg->radix != NIHIL)
     {
         s->radix = chorda_ut_cstr(chorda_ex_literis(cfg->radix,

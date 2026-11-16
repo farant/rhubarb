@@ -509,3 +509,53 @@ Test lesson: an "errno is written back" assertion must use an error
 code different from the previous call's, or a stale cell passes it.
 Two plants survived for that reason (lstat, rmdir) until the cases
 used ENOTDIR and ENOTEMPTY.
+
+## 2026-11-16 — process built-ins and the child mark (M5b I.3)
+
+Nine bridge rows: `fork`, `waitpid`, `kill`, `nanosleep`, `_exit`,
+`WIFEXITED`, `WIFSIGNALED`, `WTERMSIG`, `WEXITSTATUS`; one public
+predicate, `machinula_est_proles`; one new session flag,
+`MACHINULA_RECUSARE_PROCESSUS` (VIII).
+
+- **The child mark is a field of the machine, set on the child side
+  of an interpreted `fork` and never cleared** (not by `currere`, not
+  by `aperire`; a child's child is a child too). It is per machine,
+  not per process: a second `Machinula` in the same child process
+  reports FALSUM. The cursor has one machine per suite, which is the
+  consumer (I.4).
+- **`_exit` has two behaviours.** In a child it is the host `_exit`
+  at once, no flush - what the native program does, and what keeps a
+  child from replaying the parent's stdio buffer. Outside a child it
+  is a BENE halt with the code, exactly like `exit`: a real `_exit`
+  there would end the cursor or the test runner mid-report. NAMED
+  difference from native (no "skip the atexit handlers and the
+  flush" meaning outside a child).
+- **`fork` does not flush.** Native `fork` does not either; credo
+  calls `fflush(NIHIL)` first and that row already reaches host
+  stdio. The duplicate-line test is I.4's.
+- **`kill` passes pid and signal straight to the host.** The
+  interpreter is not a sandbox; sessions refuse the row entirely
+  (Fran's ruling 11-16, with the alternative "only pids this machine
+  forked" declined).
+- **`waitpid` checks the status pointer BEFORE the host call** (null
+  allowed), so a bad pointer halts without reaping the child.
+  `nanosleep` checks both (second may be null).
+- The four status readers are macros in libc, so they are bridge
+  rows without a `purum` address; pure arithmetic, allowed in
+  sessions.
+- Session behaviour: `fork`, `waitpid`, `kill`, `_exit`, `getpid`
+  refused under the new PROCESSUS flag (the plan said SCRIPTURAS;
+  Fran's ruling in I.2 was a flag of its own, and `getpid` joined
+  it); `nanosleep` under TEMPUS. `sessio.c` and `hospes.c` set the
+  new flag. The amalgam's public `officina.h` is HAND-WRITTEN: the
+  flag (arabic 8) and the predicate's prototype were added there by
+  hand, amalgamare does not carry them.
+- From native code the rows go through the bridge like any stateful
+  built-in; a compiled function that forks and waits gives the same
+  result as interpreted, and `_exit` outside a child halts through
+  the bridge as `exit` does (nativum suite, "processus nativus").
+
+Test note: every test that forks compares `getpid()` with the pid
+taken before the run and leaves with `_exit(99)` if it finds itself
+in a child. Without it a broken built-in lets the child side fall
+back into credo and run the rest of the suite a second time.

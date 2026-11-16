@@ -33,6 +33,8 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <sys/time.h>
+#include <sys/wait.h>
+#include <signal.h>
 #include <unistd.h>
 #include <dirent.h>
 
@@ -176,6 +178,8 @@ structura Machinula {
     /* M5b I.2: directoria aperta (catena; nodi liberi iterum
      * adhibentur); machinula_ansas_claudere reliqua claudit */
     DirectoriumApertum* directoria;
+    /* M5b I.3: latus prolis fork interpretati (numquam purgatur) */
+    b32 proles;
 };
 
 interior FILE*
@@ -2138,8 +2142,8 @@ _aed_unsetenv (
     redde VERUM;
 }
 
-/* sessio: ADHUC licet - recusatio cum vexillo processuum venit
- * (M5b I.3; valor inter replicationes differt) */
+/* sessio: recusatur vexillo processuum (valor inter replicationes
+ * differt) */
 interior b32
 _aed_getpid (
        Machinula* m,
@@ -2147,10 +2151,219 @@ _aed_getpid (
              s32  n,
              i64* fr)
 {
-    (vacuum)m;
     (vacuum)a;
     (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "getpid in sessione recusatum");
+        redde FALSUM;
+    }
     *fr = (i64)(s64)getpid();
+    redde VERUM;
+}
+
+/* M5b I.3: aedificata processuum. fork NON purgat flumina (nec
+ * nativum purgat - programma fflush ante vocat); in latere prolis
+ * signum ponitur. */
+interior b32
+_aed_fork (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    pid_t proles;
+
+    (vacuum)a;
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "fork in sessione recusatum");
+        redde FALSUM;
+    }
+    errno   = ZEPHYRUM;
+    proles  = fork();
+    si (proles == (pid_t)ZEPHYRUM)
+    {
+        m->proles = VERUM;
+    }
+    *fr = (i64)(s64)proles;
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* monstrator status NIHIL licet; alioquin ANTE vocationem probatur
+ * (proles non colligitur si monstrator insanus) */
+interior b32
+_aed_waitpid (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "waitpid in sessione recusatum");
+        redde FALSUM;
+    }
+    si (   a[I] != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[I], magnitudo(integer)))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)waitpid(
+        (pid_t)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (integer*)(memoriae_index)a[I],
+        (integer)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* processus et signum programmatis hospiti UT SUNT traduntur
+ * (interpres non est carcer; sessio totum recusat) */
+interior b32
+_aed_kill (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "kill in sessione recusatum");
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)kill(
+        (pid_t)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (integer)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* monstrator secundus (residuum) NIHIL licet */
+interior b32
+_aed_nanosleep (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m, "nanosleep in sessione recusatum");
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[ZEPHYRUM],
+               magnitudo(structura timespec))
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I],
+                   magnitudo(structura timespec))))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)nanosleep(
+        (constans structura timespec*)(memoriae_index)a[ZEPHYRUM],
+        (structura timespec*)(memoriae_index)a[I]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* in PROLE: processus statim finitur, flumina NON purgantur (ut
+ * nativum). EXTRA prolem: halitus BENE cum codice ut exit - hospes
+ * (cursor, probatio) vivit; differentia a nativo NOMINATA. */
+interior b32
+_aed_exit_statim (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    s64 codex = (s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32);
+
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "_exit in sessione recusatum");
+        redde FALSUM;
+    }
+    si (m->proles)
+    {
+        _exit((integer)codex);
+    }
+    *fr = ZEPHYRUM;
+    _halitum_ponere(m, MACHINULA_BENE, codex, NIHIL);
+    redde FALSUM;
+}
+
+/* lectores status: in libc macrae sunt, hic functiones (purae
+ * arithmeticae; in sessione licent) */
+interior b32
+_aed_wifexited (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    integer status = (integer)(s64)_canonicum(a[ZEPHYRUM],
+        MEDULLA_TYPUS_S32);
+
+    (vacuum)m;
+    (vacuum)n;
+    *fr = (i64)(WIFEXITED(status) ? I : ZEPHYRUM);
+    redde VERUM;
+}
+
+interior b32
+_aed_wifsignaled (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    integer status = (integer)(s64)_canonicum(a[ZEPHYRUM],
+        MEDULLA_TYPUS_S32);
+
+    (vacuum)m;
+    (vacuum)n;
+    *fr = (i64)(WIFSIGNALED(status) ? I : ZEPHYRUM);
+    redde VERUM;
+}
+
+interior b32
+_aed_wtermsig (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    integer status = (integer)(s64)_canonicum(a[ZEPHYRUM],
+        MEDULLA_TYPUS_S32);
+
+    (vacuum)m;
+    (vacuum)n;
+    *fr = (i64)(s64)WTERMSIG(status);
+    redde VERUM;
+}
+
+interior b32
+_aed_wexitstatus (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    integer status = (integer)(s64)_canonicum(a[ZEPHYRUM],
+        MEDULLA_TYPUS_S32);
+
+    (vacuum)m;
+    (vacuum)n;
+    *fr = (i64)(s64)WEXITSTATUS(status);
     redde VERUM;
 }
 
@@ -2378,7 +2591,17 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "closedir", _aed_closedir, NIHIL },
     { "rmdir", _aed_rmdir, NIHIL },
     { "setenv", _aed_setenv, NIHIL },
-    { "unsetenv", _aed_unsetenv, NIHIL }
+    { "unsetenv", _aed_unsetenv, NIHIL },
+    /* M5b I.3: processus */
+    { "fork", _aed_fork, NIHIL },
+    { "waitpid", _aed_waitpid, NIHIL },
+    { "kill", _aed_kill, NIHIL },
+    { "nanosleep", _aed_nanosleep, NIHIL },
+    { "_exit", _aed_exit_statim, NIHIL },
+    { "WIFEXITED", _aed_wifexited, NIHIL },
+    { "WIFSIGNALED", _aed_wifsignaled, NIHIL },
+    { "WTERMSIG", _aed_wtermsig, NIHIL },
+    { "WEXITSTATUS", _aed_wexitstatus, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */
@@ -2755,6 +2978,13 @@ machinula_recusationes_ponere (
         redde;
     }
     machinula->recusationes = vexilla;
+}
+
+b32
+machinula_est_proles (
+    constans Machinula* machinula)
+{
+    redde (b32)(machinula != NIHIL && machinula->proles);
 }
 
 vacuum
