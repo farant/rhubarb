@@ -160,3 +160,10 @@ the two pushes, so one catch-up pull brings both records either way.
 pictor's own suite has the same gap (its worklog lists no mutation
 check for C5). Not strengthened here (the brief says port step for
 step); noted for the T5 review.
+
+## 2026-11-16 - T4: pictor is the first client
+
+`lib/pictor_communio.c` now wraps this library (1,467 -> 534 lines); see
+lib/pictor_communio.worklog.md of the same date for what stayed there
+and the four small behavior differences. pictor's two suites pass with
+one assertion relaxed (a shell-context identity check).

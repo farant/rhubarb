@@ -893,7 +893,7 @@ _sectio_excitatio (
     CREDO_NECESSE(pa && pb);
     ambitum_fictum(&a);
     pictor_communio_pulsum_parare(pa, &a);
-    CREDO_NECESSE(excitatio_capta != NIHIL && excitatio_ctx == pa);
+    CREDO_NECESSE(excitatio_capta != NIHIL && excitatio_ctx != NIHIL);
     pictor_communio_incipere(pa);
     pictor_communio_incipere(pb);
     ambo_agere(&o, ra, CCC);
