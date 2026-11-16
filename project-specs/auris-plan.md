@@ -651,3 +651,18 @@ per the executing-plans contract, then merge to main on Fran's word
   one threshold table); own short arena for `auris_nota`. 3 sections /
   40 checks; plants 4/4 red. The finite check first matched *infimum*
   and *sonans* - now whole words.
+- **T9:** `lib/auris_pictura.c`: one coetus "auris:pictura" (clipped)
+  holding sub-groups "auris:unda" and "auris:scala", tagged so tests and
+  inspectors find them. The rasteriser draws images 1:1 and never
+  stretches them, so the spectrogram Imago is built at the pixel size of
+  its area, not one pixel per frame and row. Rows interpolate on the log
+  axis; when a column covers several frames it takes their max, so
+  transients survive. The dB scale runs from the spectrogram's max
+  (floor −60) down 90 dB. Text rasterises through
+  `tabula_pixelorum_pingere_chordam_fonte` with no vicus stack: spec
+  AUDIENDA III is closed, and `_pixela_probare` checks the label pixels.
+  3 sections / 41 checks; plants 3/3 red (linear axis, flipped, label
+  outside). Ruling: `auris_picturam_componere` returns `Imago*`, not
+  const, because the ImagoFons ctx is `vacuum*` (-Wcast-qual). The
+  `radius` picture shows a white 20–40 Hz band: real DC from its 18%
+  pulse.

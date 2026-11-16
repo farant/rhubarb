@@ -41,6 +41,7 @@ declare -a SOURCE_FILES=(
     "lib/atomus.c"
     "lib/atrium.c"
     "lib/auris.c"
+    "lib/auris_pictura.c"
     "lib/auris_relatio.c"
     "lib/auscultatio.c"
     "lib/base64.c"

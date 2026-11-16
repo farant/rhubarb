@@ -348,5 +348,8 @@ those named here.
 - That the house bitmap fonts can be drawn into an RGB buffer for
   PNG without the vicus drawing stack; `gabc_pictura` /
   `delineare_mandata` were not traced.
+  **Closed T9:** they can. `MANDATUM_TEXTUS` rasterises through
+  `tabula_pixelorum_pingere_chordam_fonte` into a nude table, and
+  `probatio_auris_pictura` checks the label pixels.
 - Whether 17 presets are distinguishable at all by these
   measurements (that is what V.3 finds out).

@@ -136,3 +136,40 @@ JSON: compact (17 k frames pretty-printed would be enormous); ABSENS
 and NaN → null. Tests: 3 sections, 40 checks; plants 4/4 red (time
 table uncapped, rms threshold 0, stereo line for mono, absens as a
 number).
+
+## 2026-11-16 - T9: auris_pictura
+
+- **The rasteriser does not scale images.** `imaginem_pingere` in
+  `delineare_mandata.c` copies min(image, fines) pixels 1:1. The header
+  sketch said "a pixel per frame and per row", which would put a 1 s
+  sound in a 94 × 256 corner. The Imago is built at the spectrogram
+  area's own size: each column takes the max over its frames, and each
+  row interpolates between the two nearest log rows.
+- **Text needs no vicus stack.** `MANDATUM_TEXTUS` goes straight to
+  `tabula_pixelorum_pingere_chordam_fonte` (fons.h FONS_PARVUS, 6x8),
+  so it works into a nude table. `_pixela_probare` finds the "1k"
+  label's own colour inside its 6x8 box. Spec AUDIENDA III is closed.
+- **Constness.** `ImagoFons` ctx is `vacuum*`, so the header's USUS
+  line `(vacuum*)s` on a `constans Imago*` failed -Wcast-qual. The
+  function now returns a non-const `Imago*` (the image is the caller's
+  anyway).
+- **Groups as handles.** `coetus` provenientia "auris:unda" and
+  "auris:scala" let the test find the waveform strip and colour bar
+  without copying layout constants. The walker adds coetus offsets to
+  check that every primitive stays inside the fines. Cases: fines
+  translated (50,30), tiny fines (20×10: background only, Imago 0×0,
+  no imago primitive), and a 0-sample sound.
+- **The colour scale** has six control points with luminance 0, 22,
+  53, 108, 184, 252. Luminance is linear in RGB, so linear
+  interpolation keeps the whole scale strictly rising. Pitch-track cyan
+  has luminance 194, under the top of the scale, so a flipped
+  spectrogram still loses the brightest-row test.
+- **First real catch: `radius` carries DC.** The picture shows a
+  near-white band at 20–40 Hz for the whole sound. The preset is a
+  pulse at 18% duty, so its DC is about (2·0.18−1)·A = −0.64·A, which
+  leaks through the Hann main lobe into the bottom rows. That is real,
+  not a drawing bug. Fixing presets is out of scope; filed in
+  tabularium.
+- **Plants 3/3 red:** linear frequency axis → brightest row 1 kHz
+  check; flipped spectrogram → same; label 40 px left → walker
+  `r.intra`.

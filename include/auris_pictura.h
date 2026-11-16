@@ -22,7 +22,7 @@
  *
  * USUS:
  *   (PNG)   auris_picturam_scribere(a, MCC, DC, "x.png", piscina);
- *   (vicus) constans Imago* s = auris_picturam_componere(a, fines,
+ *   (vicus) Imago* s = auris_picturam_componere(a, fines,
  *                                   mandata, piscina);
  *           delineare_mandata(mandata, tabula, auris_imago_fons,
  *                             (vacuum*)s);
@@ -43,8 +43,9 @@
 
 /* pictura intra fines in mandata (omnia primitiva intra fines);
  * reddit imaginem spectrogrammatis (ctx pro auris_imago_fons), NIHIL
- * si memoria deest */
-constans Imago*
+ * si memoria deest. Non constans: imago vocantis est, et ctx
+ * ImagoFons vacuum* est (constans abiectum -Wcast-qual vetat) */
+Imago*
 auris_picturam_componere (
     constans AurisAnalysis* analysis,
                      Fines  fines,
