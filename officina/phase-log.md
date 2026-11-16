@@ -6224,3 +6224,52 @@ New and not investigated:
 - five more timeouts (concentus, gabc, psalmodia, sonus,
   tintinnabulum - the audio suites), 20 in all; the machine's load
   average was about 6.5 during the sweep.
+
+## 2026-11-16 — M5b I.6: the `sizeof` SISTERE
+
+INTENTIO: 79 root suites stopped at SISTERE "magnitudo
+inaestimabilis"; the plan expected classes of operand form, fixed in
+the lowering (plan task 6).
+
+RELATIO: classified first, as the plan asks - and the picture was
+different. 140 stops in the corpus (64 lib/, 76 probationes/), almost
+all `magnitudo(local array)`; the same operand lowered in a `return`
+and stopped in a condition or an initializer. A spike (a throwaway
+backtrace where silva records a type) showed the cause in SILVA: its
+constant evaluator, called by flow analysis after the scopes close,
+re-typed the operand and overwrote the good type with the error type
+(silva_c89_semantica worklog). Fixed there, with Fran's word; the
+lowering is unchanged (officina_demissio worklog).
+
+Departures from the plan: the fix is in
+`silva/fontes/silva_c89_semantica.c`, not `officina_demissio.c`; the
+classes are by CONTEXT, not operand form; `fusor.sh -causa` now names
+the function (the line was `latina.h:42` for every hit).
+
+Tests: silva "typum operandi sizeof servatum"; fixture
+`fixa/magnitudines.c` (eleven functions) with golden
+`magnitudines.medulla`, lowering section (0 stops) and machinula
+section "magnitudines" (the eleven values clang gives, pinned).
+Plants: 5, all red (two needed a form that compiles). Lesson, in
+memory: with a plant in silva's source, the FULL silva runner
+rewrote the committed amalgam with the plant in it; restored by
+`amalgamare.sh` from the clean source, byte-identical.
+
+Census of this cause after the fix: probationes/ 0 (was 76); lib/ 8
+(was 64), all in `lib/tcp_posix.c`; xml/ 3. Named remainder:
+- **block-scope typedef**: `magnitudo(T)` where `T` is a typedef
+  declared inside the function (xml_coctum.c, xml_documentum.c,
+  xml_oraculum.c). Seven suites still stop there. Same family,
+  another branch (type name, not expression). Question 01M7K3F3 in
+  the park.
+- **tcp_posix.c**: `sizeof` of socket structs the lexicon does not
+  complete; comes with the network built-ins.
+
+Cursor sweep after the task: `178 praeteritae | 9 exitus mali | 8
+sisterae | 258 decipulae | 2 vitia | 1 ruinae | 20 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 49 differ, 127 without golden,
+2 excluded. 138 -> 178 passing; none lost. Next stops:
+volumen_temporarium 86, vld1q_u32 24, pipe 21, hospitium_creare 9,
+the sizeof remainder 7, socket 7, qsort 7. Three more suites run to
+the end and fail real assertions (calendarium, json, specula; noted
+on question 01M7JVEN), nine bad exits in all. 20 timeouts.

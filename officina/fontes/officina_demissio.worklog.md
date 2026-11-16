@@ -341,3 +341,25 @@ register in a 64-bit use ("registrum s32 in usu 64"), EXCEPT the count
 operand of a 64-bit shift: aarch64 LSLV/LSRV/ASRV read the count mod 64,
 and a count >= 64 is undefined behavior in C anyway, so the upper 32 bits
 never matter. No sxtw is needed anywhere.
+
+## 2026-11-16 — "magnitudo inaestimabilis" was silva's, not ours (M5b I.6)
+
+The plan expected to classify the `sizeof` stops by operand form and
+fix them here (around the MAGNITUDO_EXPRESSIONIS case). The
+classification showed one class, independent of form: the operand's
+recorded type was the ERROR type by the time we asked for it,
+because silva's constant evaluator had re-typed it after the scopes
+were closed (silva_c89_semantica worklog, same date). The fix is in
+silva; this file is unchanged. The comment at our case ("NON per
+aestimatorem: scopi post analysim clausi") was describing the same
+hazard from our side.
+
+Fixture `fixa/magnitudines.c` + golden `magnitudines.medulla`:
+eleven functions with a `sizeof` where flow analysis visits it
+(conditions, initializers, loops, the table-length idiom, a string
+literal). Zero stops; the machine returns the values clang gives for
+the same file (pinned in the machine suite).
+
+Tool: `fusor.sh -causa` now prints the function beside the line. The
+line alone was useless for this cause: it is the line of the first
+token, and `magnitudo` is a macro, so every hit read `latina.h:42`.

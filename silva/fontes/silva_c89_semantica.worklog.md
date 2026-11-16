@@ -1285,3 +1285,40 @@ Probe (scratchpad s22/probe: counts per call site and phase, mach time) over `pe
 - **Differential** (scratchpad s22/diff: old name lookup beside the new path at every site, outcomes compared): 1,331,016 arguments, symbol and spelling identical; 33 flow-site calls identical; 2,217,816 constant evaluations, 1,477,141 bind to a different symbol (all locals that the name lookup misses), 0 change the outcome. Differential plant (callee not passed): 1,331,016 symbols / 1,289,021 spellings differ.
 - **Plants** 6/6 red: binding ignored (examen), callee not passed (intervalla XLVI, signata), spelling not passed to the contract (intervalla), gradus 3 skipped (signata), flow-site symbol not passed (signata).
 - **Effect** (HEAD vs new, 3 interleaved runs): `percursus -semantica` 340.06 -> 337.27 G (-2.8 G, -0.8%); report identical; examen over 596 files identical (outputs and rc). Scope lookups 9.85 M -> ~5.2 M by construction.
+
+## 2026-11-16 — the constant evaluator's `sizeof expr` branch poisoned recorded types (officina M5b I.6)
+
+Same family as the "latent scoping bug" above (11-07), one branch
+that item 8 did not reach.
+
+- **Symptom (officina):** 140 `sistere "magnitudo inaestimabilis"`
+  in the corpus (64 in lib/, 76 in probationes/), 79 root suites
+  stopped under the cursor. Nearly all were `magnitudo(local_array)`.
+  The same operand lowered in a plain `return` and stopped in an
+  `if` condition, a `while` condition or a declaration initializer.
+- **Cause:** flow analysis (`_fluxum_examinare` ->
+  `_intervallum_fluxus_expr`) asks `silva_c89_constans_aestimare`
+  about every sub-expression of the conditions and initializers it
+  visits. The MAGNITUDO_EXPRESSIONIS case typed the operand AGAIN
+  with `_expressionem_typare`. Flow analysis runs after the body's
+  scopes are closed, so a local name no longer resolves; the result
+  is the error type, and `_typationem_ponere` overwrote the good
+  recorded type with it. Anything reading the operand's type after
+  analysis saw TYPUS_C89_ERROR (the lowering asked its size, got
+  none, and stopped).
+- **How it was found:** a throwaway `backtrace` in
+  `_typationem_ponere` (in the amalgam, restored byte-identical)
+  firing when a non-error type is replaced by the error type. Two
+  stacks, both through `silva_c89_constans_aestimare` from
+  `_intervallum_fluxus_expr`.
+- **Fix:** the case reads the type ALREADY RECORDED for the operand
+  (`_typus_notatus`, a pure read of the typationes table) and types
+  afresh only when nothing is recorded yet (an array dimension
+  evaluated mid-analysis, before the operand was visited).
+- **Rule worth keeping:** a constant evaluator that may run after
+  analysis must not write to the typationes table for a node the
+  analysis has typed. `_expressionem_typare` is not memoised - every
+  call re-types and re-records.
+- Test: `probatio_silva_semantica` "typum operandi sizeof servatum":
+  four functions, the recorded operand type of each `sizeof` is an
+  array of 16 after analysis (three were the error type before).

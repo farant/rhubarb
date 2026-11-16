@@ -50,6 +50,77 @@ _nodus (
     redde e->datum.nodus;
 }
 
+/* nodos 'sizeof expressio' subarboris colligit (lectio canonica
+ * ambiguorum sola - interpretationes reiectae numquam typantur) */
+interior vacuum
+_magnitudines_colligere (
+                 SilvaValor   v,
+        constans SilvaNodus** collecti,
+                        i32*  numerus,
+                        i32   profunditas)
+{
+    si (profunditas > CC)
+    {
+        redde;
+    }
+    si (v.genus == SILVA_VALOR_LISTA)
+    {
+               i32  i = ZEPHYRUM;
+        SilvaValor* e;
+
+        dum ((e = silva_valor_lista_obtinere(v, (insignatus integer)i))
+            != NIHIL)
+        {
+            _magnitudines_colligere(*e, collecti, numerus,
+                profunditas + I);
+            i++;
+        }
+        redde;
+    }
+    si (v.genus != SILVA_VALOR_NODUS || v.datum.nodus == NIHIL)
+    {
+        redde;
+    }
+    {
+        constans SilvaNodus* nodus = v.datum.nodus;
+                        i32  i;
+
+        si (nodus->genus == (s32)SILVA_C89_GENUS_AMBIGUUS)
+        {
+            SilvaValor canonica = silva_c89_ambiguus_canonica(nodus);
+
+            si (canonica.genus == SILVA_VALOR_INDEX)
+            {
+                SilvaValor* electa = silva_valor_lista_obtinere(
+                    silva_c89_ambiguus_interpretationes(nodus),
+                    (insignatus integer)canonica.datum.index);
+
+                si (electa != NIHIL)
+                {
+                    _magnitudines_colligere(*electa, collecti, numerus,
+                        profunditas + I);
+                }
+                redde;
+            }
+            _magnitudines_colligere(canonica, collecti, numerus,
+                profunditas + I);
+            redde;
+        }
+        si (   nodus->genus
+                == (s32)SILVA_C89_GENUS_MAGNITUDO_EXPRESSIONIS
+            && *numerus < XVI)
+        {
+            collecti[*numerus] = nodus;
+            (*numerus)++;
+        }
+        per (i = ZEPHYRUM; i < (i32)nodus->numerus_locorum; i++)
+        {
+            _magnitudines_colligere(nodus->loci[i], collecti, numerus,
+                profunditas + I);
+        }
+    }
+}
+
 interior SilvaParsura*
 _parsare (
                Piscina* piscina,
@@ -2366,6 +2437,75 @@ s32 principale (vacuum)
                 }
             }
             _commenta_conferre(piscina, parsura, II);
+        }
+    }
+
+
+    /* ========================================================
+     * PROBARE (M5b I.6): typus operandi 'sizeof' post analysim
+     * SERVATUR. Analysis fluxus (intervalla) aestimatorem
+     * constantium vocat; ramus 'sizeof expressio' eius operandum
+     * ITERUM typabat scopis iam clausis - nomen locale non solvebatur
+     * et typus bonus typo ERRORIS superscribebatur (officina:
+     * 'magnitudo inaestimabilis' in CXL locis).
+     * ======================================================== */
+
+    {
+        constans character* fons_m =
+            "static unsigned long m(const char* t)\n"
+            "{ unsigned long n = 0; while (t[n] != 0) n++; return n; }\n"
+            "long f(const char* t)\n"
+            "{ char b[16]; if (m(t) >= sizeof(b)) return 1; return 0; }\n"
+            "long g(void)\n"
+            "{ char b[16]; int k = (int)sizeof(b); return k; }\n"
+            "long h(int n)\n"
+            "{ char b[16]; if (n < 0 || n >= (int)sizeof(b)) return 1;\n"
+            "  return 0; }\n"
+            "long q(void)\n"
+            "{ char b[16]; return (long)sizeof(b); }\n";
+               SilvaParsura* parsura = _parsare(piscina, fons_m);
+             SilvaSemantica* sem;
+        constans SilvaNodus* collecti[XVI];
+                        i32  numerus = ZEPHYRUM;
+                        i32  k;
+
+        imprimere("\n--- Probans typum operandi sizeof servatum"
+            " (M5b I.6) ---\n");
+        CREDO_NON_NIHIL (parsura);
+        CREDO_AEQUALIS_I32 (parsura->numerus_errorum, ZEPHYRUM);
+        sem = silva_c89_semantica_analysare(piscina, parsura);
+        CREDO_NON_NIHIL (sem);
+        _magnitudines_colligere(parsura->commissio->radix, collecti,
+            &numerus, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (numerus, IV);
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            SilvaValor internum =
+                silva_c89_magnitudo_expressionis_internum(collecti[k]);
+            constans TypusC89* typus = NIHIL;
+
+            CREDO_VERUM (internum.genus == SILVA_VALOR_NODUS);
+            si (internum.genus == SILVA_VALOR_NODUS)
+            {
+                typus = silva_c89_typus_expressionis(sem,
+                    internum.datum.nodus);
+            }
+            CREDO_NON_NIHIL (typus);
+            si (typus != NIHIL)
+            {
+                unio { constans TypusC89* c; TypusC89* m; } u;
+
+                u.c = typus;
+                si (typus->genus != TYPUS_C89_ACIES)
+                {
+                    imprimere("sizeof %d: genus typi %d (non acies)\n",
+                        (int)k, (int)typus->genus);
+                }
+                CREDO_VERUM (typus->genus == TYPUS_C89_ACIES);
+                CREDO_VERUM (silva_c89_formam_computare(sem, u.m));
+                CREDO_AEQUALIS_I32 ((i32)typus->magnitudo_octetorum,
+                    XVI);
+            }
         }
     }
 

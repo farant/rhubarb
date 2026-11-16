@@ -92552,6 +92552,10 @@ interior vacuum
 _valorem_typare (
     SilvaSemantica* sem,
         SilvaValor  v);
+interior TypusC89*
+_typus_notatus (
+    constans SilvaSemantica* sem,
+        constans SilvaNodus* nodus);
 interior b32
 _est_acies_characterum (
     TypusC89* t);
@@ -103328,7 +103332,13 @@ silva_c89_constans_aestimare (
         {
             /* EXPARCATUM (M0b C): typus operandi per typationem -
              * recursio triplex aestimator<->forma<->typatio.
-             * Naturalis metitur (acies manet acies - sizeof). */
+             * Naturalis metitur (acies manet acies - sizeof).
+             * Typus IAM NOTATUS praefertur (M5b I.6): aestimator
+             * etiam POST analysim vocatur (intervalla fluxus,
+             * demissio officinae) scopis clausis - ibi typatio
+             * nova nomen locale non solvit et typum bonum typo
+             * ERRORIS superscribebat. Sine notato (dimensio aciei
+             * media analysi) ut antea typatur. */
             SilvaValor v = silva_c89_magnitudo_expressionis_internum(
                 expressio);
             TypusC89* t;
@@ -103337,7 +103347,12 @@ silva_c89_constans_aestimare (
             {
                 redde FALSUM;
             }
-            t = _expressionem_typare(sem, _canonicum(v.datum.nodus));
+            t = _typus_notatus(sem, _canonicum(v.datum.nodus));
+            si (t == NIHIL)
+            {
+                t = _expressionem_typare(sem,
+                    _canonicum(v.datum.nodus));
+            }
             si (   t                          == NIHIL
                 || _qualibus_exutum(t)->genus == TYPUS_C89_ERROR)
             {
@@ -103376,6 +103391,18 @@ _typationem_invenire (
 {
     redde (SemanticaTypatio*)tabula_monstratorum_invenire(
         sem->typationes, nodus);
+}
+
+/* typus naturalis nodo IAM notatus (NIHIL si nondum typatus) -
+ * lectio pura: tabulam typationum numquam mutat */
+interior TypusC89*
+_typus_notatus (
+    constans SilvaSemantica* sem,
+        constans SilvaNodus* nodus)
+{
+    SemanticaTypatio* t = _typationem_invenire(sem, nodus);
+
+    redde (t != NIHIL) ? t->naturalis : NIHIL;
 }
 
 interior SemanticaTypatio*

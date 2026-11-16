@@ -248,9 +248,15 @@ _modulum_numerare (
                                    strlen(causa_quaesita))
                                 == ZEPHYRUM)
                         {
-                            imprimere("  [causa] %s:%u\n", via,
+                            /* functio nominatur: linea sola fallit
+                             * cum lexema primum ex macro venit
+                             * (magnitudo -> latina.h:42) */
+                            imprimere("  [causa] %s:%u  %.*s\n", via,
                                 _linea_nodi(instructio->origo,
-                                    ZEPHYRUM));
+                                    ZEPHYRUM),
+                                (int)(*functio)->titulus.mensura,
+                                (constans character*)
+                                    (*functio)->titulus.datum);
                         }
                     }
                 }

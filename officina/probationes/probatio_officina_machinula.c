@@ -1883,6 +1883,63 @@ _sectio_pura_altera (
     regio_destruere(regio);
 }
 
+
+/* ==================================================
+ * PROBARE: sizeof operandi localis (M5b I.6) - aureum demissionis
+ * fixa/magnitudines.medulla currit; valores = quos clang pro
+ * fixa/magnitudines.c dat (extra arborem computati, hic fixi)
+ * ================================================== */
+
+interior vacuum
+_sectio_magnitudines (
+    CredoContextus* c)
+{
+    hic_manens constans structura {
+        constans character* titulus;
+                       s64  codex;
+    } casus_clang[] = {
+        { "in_condicione_vel", 16 },
+        { "in_condicione_vocationis", 24 },
+        { "in_initiatore", 40 },
+        { "in_ternario", 256 },
+        { "tabulae_longitudo", 603 },
+        { "litterae", 6 },
+        { "structurae", 2412 },
+        { "per_monstratorem", 36 },
+        { "static_localis", 8 },
+        { "in_dum", 10 },
+        { "in_per", 5 }
+    };
+              Regio* regio = NIHIL;
+             chorda  textus = _plagulam_legere(c->piscina,
+                 "officina/probationes/fixa/magnitudines.medulla");
+          Machinula* machinula;
+    MachinulaExitus  exitus;
+                s32  k;
+
+    CREDO_NECESSE (textus.mensura > ZEPHYRUM);
+    machinula = _machinulam_parare(c->piscina, textus, &regio);
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(casus_clang)
+            / magnitudo(casus_clang[ZEPHYRUM]));
+        k++)
+    {
+        exitus = machinula_currere(machinula,
+            _ch(casus_clang[k].titulus));
+        si (   exitus.genus != MACHINULA_BENE
+            || exitus.codex != casus_clang[k].codex)
+        {
+            imprimere("DISPAR %s: genus %d codex %ld (clang %ld)\n",
+                casus_clang[k].titulus, (int)exitus.genus,
+                (long)exitus.codex, (long)casus_clang[k].codex);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == casus_clang[k].codex);
+    }
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1910,6 +1967,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "processus recusati", _sectio_processus_recusati, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "aedificata pura II", _sectio_pura_altera, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "magnitudines", _sectio_magnitudines, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

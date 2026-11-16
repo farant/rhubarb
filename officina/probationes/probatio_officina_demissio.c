@@ -260,6 +260,22 @@ _statica_probare (
         "officina/probationes/fixa/statica.medulla", "statica.c");
 }
 
+/* M5b I.6: sizeof operandi localis in conditione, initiatore,
+ * ternario, ansa - nulla 'magnitudo inaestimabilis' */
+interior vacuum
+_magnitudines_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/magnitudines.c",
+        "officina/probationes/fixa/magnitudines.medulla",
+        "magnitudines.c");
+}
+
 
 /* ==================================================
  * PROBARE: structura directa: duplum = functio prima scalariae
@@ -779,6 +795,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "demissionem: officina/probationes/fixa/statica.c",
         _statica_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/magnitudines.c",
+        _magnitudines_probare, _silvam_parare, _silvam_purgare, NIHIL,
         NIHIL },
     { "structuram (duplum)", _structuram_probare, _silvam_parare,
         _silvam_purgare, NIHIL, NIHIL },
