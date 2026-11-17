@@ -6,7 +6,7 @@
  * translatis et minimis), pixela (ordo clarissimus ad 1 kHz in axe
  * LOGARITHMICO, unda in medio, scala colorum luminositate stricte
  * crescente, textus vere pictus sine vico - spec AUDIENDA III),
- * PNG relectum. Imago praeparati 'radius' in build/ oculis inspicienda.
+ * PNG relectum; praeparatum 'radius' in area membri scriptum.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -26,7 +26,6 @@
 #include <string.h>
 
 #define PI_DUPLEX    3.14159265358979323846
-#define VIA_RADII    "build/auris_pictura_radius.png"
 
 /* sinus mono: amplitudo, frequentia, quadra */
 interior f32*
@@ -450,7 +449,7 @@ _pixela_probare (
 
 
     /* ==================================================
-     * SCRIBERE: PNG relectum; 'radius' oculis
+     * SCRIBERE: PNG relectum; 'radius' in area
      * ================================================== */
 
 interior vacuum
@@ -484,14 +483,17 @@ _scribere_probare (
     CREDO_VERUM(!auris_picturam_scribere(a, MCC, DC,
                                          "/nusquam/omnino/x.png", p));
 
-    /* 'radius' oculis inspicienda */
+    /* praeparatum verum 'radius' (oculis: auditio radius -inspicere
+     * -imago VIA); in area, non in build/ - vestigium membri */
     CREDO_NECESSE(radius != NIHIL);
     n = sonitus_longitudo(radius, I);
     x = (f32*)piscina_allocare(p, (memoriae_index)n * magnitudo(f32));
     n = sonitus_reddere(radius, I, x, n);
     a = auris_metiri(x, n, I, 48000, NIHIL, p);
     CREDO_NECESSE(a != NIHIL);
-    CREDO_VERUM(auris_picturam_scribere(a, MCC, DC, VIA_RADII, p));
+    sprintf(via, "%s/radius.png", area);
+    CREDO_VERUM(auris_picturam_scribere(a, MCC, DC, via, p));
+    CREDO_VERUM(imago_caricare_ex_file(via, p).successus);
     piscina_destruere(p);
 }
 
