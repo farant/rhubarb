@@ -249,3 +249,26 @@ Still deferred: timers armed by `communio_cliens` after a close from a
 hook; XV s loading line on a revoked device; un-wiped token copies;
 fixed 40-poll wait and fixed /tmp names in tests; close from `mutata`
 on the index, sign-in and 401 paths untested.
+
+## 2026-11-17 - status shows "revoked" when the 401 came from the device list
+
+`communio_applicatio_status` returned the client's status untouched.
+When the 401 arrives on the library's own device-list request (GET
+/communio/apparatus) the library stops the client and deletes the token
+file, but the client never saw a 401 itself, so `status.recusata` stayed
+FALSUM. Now the library's own flag is OR-ed in while a client exists
+(after close the status is all zero, as before). Pre-existing in
+`pictor_communio.c`; kept during the extraction (no behaviour change),
+fixed now as its own change.
+
+Nobody outside the tests reads `status.recusata` today - pictor shows
+the sign-in screen from `inscripta`, which was already right. I had
+described this to Fran as visible in the status line; it is not. It is
+an API inconsistency the next app could trip over.
+
+Test "revocatus per indicem": a transport that lets ONLY the list
+request through (every client request fails locally), device revoked
+before start. My first version only failed the client's pulls; the
+client's own bind request (POST /communio/apparatus) got the 401 and
+the test passed without the fix. RED with the isolating transport,
+GREEN after; XVII/XVII (CCCLXXXI) three times.

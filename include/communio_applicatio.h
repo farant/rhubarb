@@ -159,7 +159,8 @@ communio_applicatio_moram_ponere (
     CommunioApplicatio* ca,
                    i32  secundae);
 
-/* status clientis (ZEPHYRUM si nullus) - lectio sola */
+/* status clientis (ZEPHYRUM si nullus) - lectio sola. 'recusata' VERUM
+ * etiam si 401 ab indice apparatuum venit (non a cliente ipso). */
 CommunioStatus
 communio_applicatio_status (
     constans CommunioApplicatio* ca);

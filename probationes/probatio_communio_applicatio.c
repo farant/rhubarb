@@ -678,6 +678,72 @@ _sectio_revocatus (
     orbem_purgare(&o);
 }
 
+/* veredarius qui SOLUM indicem (GET /communio/apparatus) transmittit:
+ * omnis petitio clientis in rete deficit */
+interior b32
+_index_solus_petere (
+                        vacuum* sui,
+    constans VeredariusPetitio* p,
+                       Piscina* pi,
+               VeredariusFinis  finis,
+                        vacuum* ctx,
+                           i32* signum)
+{
+    VeredariusNotans* n = (VeredariusNotans*)sui;
+
+    si (   p->methodus != VEREDARIUS_GET
+        || !strstr(p->url, "/communio/apparatus"))
+    {
+        n->deficiant++;
+        redde FALSUM;
+    }
+    n->petitiones++;
+    redde n->fundus->petere(n->fundus->sui, p, pi, finis, ctx, signum);
+}
+
+/* 401 ab INDICE (cliens ipse 401 numquam videt): status tamen
+ * recusatam monstrat */
+interior vacuum
+_sectio_revocatus_per_indicem (
+    CredoContextus* c)
+{
+                 Orbis  o;
+               Volumen* va;
+                 Ficta  fa;
+      VeredariusNotans  solus;
+    CommunioApplicatio* ca;
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_v");
+    CREDO_NECESSE_NON_NIHIL(va);
+    memset(&solus, ZEPHYRUM, magnitudo(solus));
+    solus.v.petere     = _index_solus_petere;
+    solus.v.abrumpere  = _notans_abrumpere;
+    solus.v.sui        = &solus;
+    solus.fundus       = &o.notans.v;
+    ca                 = applicationem(&o, &solus.v, &fa, va, o.via_a);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    CREDO_FALSUM(communio_applicatio_status(ca).recusata);
+    CREDO_NECESSE(communio_apparatum_revocare(o.servus, lit(o.id_a)));
+    communio_applicatio_incipere(ca);
+    per (k = ZEPHYRUM; k < CC && communio_applicatio_inscripta(ca); k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_FALSUM(communio_applicatio_inscripta(ca));
+    CREDO_FALSUM(filum_existit(o.via_a));
+    /* index solus servum attigit; cliens deficiebat */
+    CREDO_AEQUALIS_I32(solus.petitiones, I);
+    CREDO_VERUM(solus.deficiant > ZEPHYRUM);
+    CREDO_VERUM(communio_applicatio_status(ca).recusata);
+    communio_applicationem_claudere(ca);
+    CREDO_FALSUM(communio_applicatio_status(ca).recusata);
+    volumen_claudere(va);
+    orbem_purgare(&o);
+}
+
 interior vacuum
 _sectio_inscriptio (
     CredoContextus* c)
@@ -2201,6 +2267,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "resumptio", _sectio_resumptio, _parare, _purgare, NIHIL, NIHIL },
     { "somnus", _sectio_somnus, _parare, _purgare, NIHIL, NIHIL },
     { "revocatus", _sectio_revocatus, _parare, _purgare, NIHIL, NIHIL },
+    { "revocatus per indicem", _sectio_revocatus_per_indicem, _parare,
+        _purgare, NIHIL, NIHIL },
     { "inscriptio", _sectio_inscriptio, _parare, _purgare, NIHIL,
         NIHIL },
     { "apparatus novus in itinere", _sectio_apparatus_novus, _parare,

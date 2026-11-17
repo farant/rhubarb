@@ -925,7 +925,13 @@ communio_applicatio_status (
 
     si (ca && ca->cliens)
     {
-        redde communio_cliens_status(ca->cliens);
+        s = communio_cliens_status(ca->cliens);
+        /* 401 ab indice: cliens sistitur sed ipse recusatam nescit */
+        si (ca->recusata)
+        {
+            s.recusata = VERUM;
+        }
+        redde s;
     }
     memset(&s, ZEPHYRUM, magnitudo(s));
     redde s;
