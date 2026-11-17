@@ -742,9 +742,14 @@ _corpus_pingere (
     {
         redde FALSUM;
     }
-    statua_positura(statua,
+    /* dum transitus restat, a positura cycli relicti (ad tempus
+     * prius) in novam; pondus 0 gradu mutationis ipso */
+    statua_positura_mixta(statua,
+        c->movetur ? forma->cyclus_quietis : forma->cyclus_ambulandi,
+        c->tempus_prius,
         c->movetur ? forma->cyclus_ambulandi : forma->cyclus_quietis,
-        c->movetur ? c->tempus_motus : c->tempus_quietis, matrices);
+        c->movetur ? c->tempus_motus : c->tempus_quietis,
+        1.0f - c->transitus_restat / MUNDUS_TRANSITUS, matrices);
     /* locatio: pedes et medium statuae ad locum corporis, scalata,
      * facie versa (0 = +z, crescit versus +x: rotatio circa y) */
     dimidium         = c->facies * STEREOMETRIA_PI / 360.0f;

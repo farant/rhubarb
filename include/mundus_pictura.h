@@ -206,6 +206,9 @@ mundus_quadri_origo (
  * @indices:  latitudo * altitudo, a vocante praebiti
  * @piscina:  memoria temporaria quadri
  *
+ * Dum transitus_restat corporis positivum est, positura cycli
+ * relicti (ad tempus_prius) in novam miscetur (statua_positura_mixta;
+ * pondus 1 - restat / MUNDUS_TRANSITUS).
  * Positura corporis: cyclus_ambulandi ad tempus_motus dum movetur;
  * aliter cyclus_quietis ad tempus_quietis (aut positura quietis si
  * cyclus nullus).

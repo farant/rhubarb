@@ -846,7 +846,7 @@ quadrum_curare (
     {
         redde quadrum_tollere(m);
     }
-    sprintf(clavis, "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u",
+    sprintf(clavis, "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u",
         m->sigillum_personae.mensura >= LXIV
             ? (constans character*)m->sigillum_personae.datum : "",
         (integer)m->humi_modus,
@@ -858,6 +858,8 @@ quadrum_curare (
         /* tempus quietis quadrum mutat solum si cyclus quietis est */
         m->forma.cyclus_quietis >= ZEPHYRUM
             ? (integer)(m->corpus.tempus_quietis * 1000.0f) : ZEPHYRUM,
+        /* transitus posituram mutat etiam corpore stante */
+        (integer)(m->corpus.transitus_restat * 1000.0f),
         (insignatus)latitudo, (insignatus)altitudo);
     si (strcmp(clavis, m->quadri_clavis) == ZEPHYRUM)
     {
@@ -989,7 +991,9 @@ mundus_latus_mora (
     }
     si (!mundus_latus_intus(m) && m->positum)
     {
-        si (clavis_tenetur(m) || m->corpus.movetur)
+        /* transitus inter cyclos quoque pulsus crebros vult */
+        si (   clavis_tenetur(m) || m->corpus.movetur
+            || m->corpus.transitus_restat > 0.0f)
         {
             redde MUNDUS_LATUS_MORA_MOTUS;
         }

@@ -1105,6 +1105,94 @@ _sectio_quies (
     CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
 }
 
+/* pixela quae inter duo quadra differunt */
+interior i32
+_differentiae (
+    constans i8* a,
+    constans i8* b,
+ memoriae_index  n)
+{
+    memoriae_index k;
+               i32 summa = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (a[k] != b[k])
+        {
+            summa++;
+        }
+    }
+    redde summa;
+}
+
+/* dum transitus restat, positura cycli prioris (ad tempus_prius) in
+ * novam miscetur: totus = prior ipsa, 0 = nova ipsa */
+interior vacuum
+_sectio_transitus (
+    CredoContextus* c)
+{
+                 Theatrum* t = _theatrum(c, loci_ficti_locus(c));
+    PlasticaFiguraFructus  f = plastica_figura_legere(
+        chorda_ex_literis(NUTANS, c->piscina), ZEPHYRUM, c->piscina);
+             MundusCorpus* corpus;
+                       i8* initium;
+                       i8* medium;
+                       i8* prope;
+                       i8* procul;
+                       i8* q;
+           memoriae_index  n = QUADRI_LATUS * QUADRI_LATUS;
+
+    CREDO_NECESSE (f.successus);
+    t->formae[ZEPHYRUM] = mundus_forma(f.statua, c->piscina);
+    (vacuum)_corpus_addere(t, ZEPHYRUM, 4.0f, 6.0f);
+    corpus                  = &t->corpora[ZEPHYRUM];
+    initium                 = _quadrum(c, t, ZEPHYRUM);
+    corpus->tempus_quietis  = 0.5f;
+    medium                  = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, medium, n) != ZEPHYRUM);
+    /* positurae eaedem mixtae: eadem (tempus cycli novi currit) */
+    corpus->tempus_prius      = 0.5f;
+    corpus->transitus_restat  = MUNDUS_TRANSITUS * 0.5f;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+    /* figura sine cyclo quietis: stans quietem tenet */
+    t->formae[ZEPHYRUM].cyclus_quietis  = -I;
+    corpus->tempus_quietis              = 0.0f;
+    corpus->transitus_restat            = 0.0f;
+    q                                   = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
+    /* modo stetit: transitus totus = gressus ad tempus prius */
+    corpus->transitus_restat  = MUNDUS_TRANSITUS;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+    corpus->tempus_prius  = 0.0f;
+    q                     = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
+    /* in medio: neutra; pars maior restans priori propior */
+    corpus->tempus_prius      = 0.5f;
+    corpus->transitus_restat  = MUNDUS_TRANSITUS * 0.75f;
+    prope                     = _quadrum(c, t, ZEPHYRUM);
+    corpus->transitus_restat  = MUNDUS_TRANSITUS * 0.25f;
+    procul                    = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(prope, medium, n) != ZEPHYRUM);
+    CREDO_VERUM (memcmp(procul, initium, n) != ZEPHYRUM);
+    CREDO_VERUM (_differentiae(prope, medium, n)
+        < _differentiae(procul, medium, n));
+    CREDO_VERUM (_differentiae(procul, initium, n)
+        < _differentiae(prope, initium, n));
+    /* modo incepit: transitus totus = quies, non gressus */
+    corpus->movetur           = VERUM;
+    corpus->tempus_motus      = 0.5f;
+    corpus->tempus_prius      = 0.5f;
+    corpus->transitus_restat  = MUNDUS_TRANSITUS;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
+    /* finitus: gressus ipse */
+    corpus->transitus_restat  = 0.0f;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "stabilis", _sectio_stabilis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pigra", _sectio_pigra, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1116,6 +1204,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "modus", _sectio_modus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "forma", _sectio_forma, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "unitates", _sectio_unitates, NIHIL, NIHIL, NIHIL, NIHIL },
     { "parva", _sectio_parva, NIHIL, NIHIL, NIHIL, NIHIL },
     { "medium", _sectio_medium, NIHIL, NIHIL, NIHIL, NIHIL },

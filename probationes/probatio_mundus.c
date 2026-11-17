@@ -5,7 +5,9 @@
  * lapsus: secundum parietem labitur. clivus et scalae: altitudo
  * sequitur. margo: nec extra locum nec in aquam nec in saxum. mora
  * longa: gradus cogitur. facies: ad intentum, via breviore, etiam
- * obstructa. ponere. vacua.
+ * obstructa. ponere. vacua. transitus: cum corpus incipit aut
+ * sistit, MUNDUS_TRANSITUS secundae restant et tempus cycli prioris
+ * servatur.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -339,6 +341,66 @@ _sectio_quies (
 }
 
 interior vacuum
+_sectio_transitus (
+    CredoContextus* c)
+{
+    Scaena* s = _scaena(c, 1.0f, 6.0f);
+
+    /* positum et stans: transitus nullus */
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat, 0.0f, 0.0001f);
+    _currere(s, X, 0.05f);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_prius, 0.0f, 0.0001f);
+    /* incipit: transitus totus restat, tempus quietis servatur */
+    _intendere(s, 1.0f, 0.0f);
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_VERUM (s->corpus.movetur);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat, MUNDUS_TRANSITUS,
+        0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_prius, 0.5f, 0.001f);
+    /* decrescit gradu quoque; tempus prius manet */
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat,
+        MUNDUS_TRANSITUS - 0.05f, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_prius, 0.5f, 0.001f);
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat,
+        MUNDUS_TRANSITUS - 0.1f, 0.0001f);
+    /* numquam infra 0 */
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_VERUM (s->corpus.transitus_restat == 0.0f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_motus, 0.2f, 0.001f);
+    /* sistit: iterum totus, tempus motus servatur */
+    s->corpus.intendit = FALSUM;
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_FALSUM (s->corpus.movetur);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat, MUNDUS_TRANSITUS,
+        0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_prius, 0.2f, 0.001f);
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat,
+        MUNDUS_TRANSITUS - 0.05f, 0.0001f);
+    /* in medio transitu iterum incipit: a toto, tempus quietis */
+    s->corpus.intendit = VERUM;
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_F32_PROXIMUS (s->corpus.transitus_restat, MUNDUS_TRANSITUS,
+        0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_prius, 0.1f, 0.001f);
+    /* gradus longus (ad 0.1 coactus) transitum non infra 0 fert */
+    mundus_gradi(&s->mundus, 5.0f);
+    mundus_gradi(&s->mundus, 5.0f);
+    CREDO_VERUM (s->corpus.transitus_restat == 0.0f);
+    /* ad marginem impeditum stat: transitus finitur et non redit */
+    s = _scaena(c, 2.0f, 4.5f);
+    _intendere(s, -1.0f, 0.0f);
+    _currere(s, LX, 1.0f / 30.0f);
+    CREDO_FALSUM (s->corpus.movetur);
+    CREDO_VERUM (s->corpus.transitus_restat == 0.0f);
+    mundus_gradi(&s->mundus, 0.05f);
+    CREDO_VERUM (s->corpus.transitus_restat == 0.0f);
+}
+
+interior vacuum
 _sectio_ponere (
     CredoContextus* c)
 {
@@ -346,13 +408,17 @@ _sectio_ponere (
     MundusCorpus  prius;
 
     CREDO_F32_PROXIMUS (s->corpus.y, 4.0f, 0.001f);
-    s->corpus.facies          = 123.0f;
-    s->corpus.forma           = VII;
-    s->corpus.movetur         = VERUM;
-    s->corpus.tempus_motus    = 2.0f;
-    s->corpus.tempus_quietis  = 3.0f;
+    s->corpus.facies            = 123.0f;
+    s->corpus.forma             = VII;
+    s->corpus.movetur           = VERUM;
+    s->corpus.tempus_motus      = 2.0f;
+    s->corpus.tempus_quietis    = 3.0f;
+    s->corpus.transitus_restat  = 0.1f;
+    s->corpus.tempus_prius      = 4.0f;
     CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 2.0f,
         6.0f));
+    CREDO_VERUM (s->corpus.transitus_restat == 0.0f);
+    CREDO_VERUM (s->corpus.tempus_prius == 0.0f);
     CREDO_F32_PROXIMUS (s->corpus.tempus_quietis, 0.0f, 0.0001f);
     CREDO_F32_PROXIMUS (s->corpus.x, 2.0f, 0.0001f);
     CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
@@ -420,6 +486,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "mora_longa", _sectio_mora_longa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "facies", _sectio_facies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ponere", _sectio_ponere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

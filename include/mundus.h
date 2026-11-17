@@ -32,6 +32,10 @@
 
 #define MUNDUS_CELERITAS         4.0f    /* unitates per secundam */
 #define MUNDUS_VERSURA           720.0f  /* gradus per secundam */
+#define MUNDUS_TRANSITUS         0.12f   /* secundae: positura cycli
+                                          * prioris in novam transit
+                                          * cum corpus incipit aut
+                                          * sistit */
 #define MUNDUS_GRADUS_MAXIMUS    0.1f    /* secundae per gradum */
 #define MUNDUS_PASSUS            0.125f  /* unitates: motus in
                                           * particulas dividitur */
@@ -54,6 +58,12 @@ nomen structura {
                          * ambulandi); 0 dum quiescit */
     f32 tempus_quietis; /* secundae quietis continuae (tempus cycli
                          * quietis); 0 dum movetur */
+    f32 transitus_restat; /* secundae transitus quae restant:
+                           * MUNDUS_TRANSITUS gradu quo 'movetur'
+                           * mutatur, deinde decrescit; 0 = nullus */
+    f32 tempus_prius;   /* tempus cycli PRIORIS (quietis si nunc
+                         * movetur, motus si nunc stat) quo mutatio
+                         * facta est; pictor ab eo miscet */
     s32 forma;          /* index vocantis (quae statua); mundus eum
                          * non legit */
 } MundusCorpus;
@@ -67,8 +77,8 @@ nomen structura {
 /*
  * mundus_corpus_ponere - corpus in loco gressibili ponere
  *
- * x, z et y corporis scribuntur; motus, tempus_motus et
- * tempus_quietis purgantur;
+ * x, z et y corporis scribuntur; motus, tempus_motus,
+ * tempus_quietis, transitus_restat et tempus_prius purgantur;
  * radius, facies, intentum et forma non tanguntur.
  *
  * Redde: FALSUM si argumenta NIHIL aut corpus ibi stare non potest
@@ -87,7 +97,10 @@ mundus_corpus_ponere (
  * dt negativum aut non numerus: 0 (facies et locus manent; movetur
  * FALSUM fit). Mundus sine solo: nihil. Corpus quod gradu non
  * movetur (non intendit aut impeditur) tempus_quietis dt auget;
- * quod movetur id purgat.
+ * quod movetur id purgat. Gradu quo 'movetur' mutatur
+ * transitus_restat MUNDUS_TRANSITUS fit et tempus_prius tempus cycli
+ * relicti accipit; gradibus aliis transitus_restat dt decrescit, non
+ * infra 0.
  */
 vacuum
 mundus_gradi (

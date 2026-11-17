@@ -218,6 +218,9 @@ _probare_latus (
     (vacuum)vicus_pulsare(v);
     CREDO_F32_PROXIMUS(s->corpus.x, x0, 0.0001f);
     CREDO_F32_PROXIMUS(s->corpus.z, z0, 0.0001f);
+    /* transitus inter cyclos (MUNDUS_TRANSITUS) finiatur */
+    fenestra_dormire(100000);
+    (vacuum)vicus_pulsare(v);
     CREDO_VERUM(l->facies.mora(l->facies.pulsare_ctx)
         == MUNDUS_LATUS_MORA_INSPECTIONIS);
 

@@ -147,3 +147,31 @@ Test note: in the oblique view a bigger body's footprint reaches
 further DOWN the screen, so "same bottom pixel row" is not a valid
 check for "same feet"; the test checks the small picture lies inside
 the big one, near its bottom.
+
+## 2026-11-17 - cross-fade when the cycle changes
+
+When a body starts or stops walking, the old pose now fades into the
+new one over MUNDUS_TRANSITUS (0.12 s) instead of snapping.
+
+- statua: `statua_positura_mixta` mixes two poses per joint (position
+  and scale linear, rotation slerp) BEFORE composing with the parent,
+  so limbs turn rather than shrink. Weight <= 0 (or NaN) and >= 1 do
+  no mixing at all: byte-identical to `statua_positura`. This matters
+  because slerp normalises; a rest rotation that is not unit length
+  would otherwise change at the ends. The test pins that with a
+  (0,1,0,1) rest rotation.
+- mundus: `MundusCorpus.transitus_restat` counts DOWN (seconds of fade
+  left), not up, so a zeroed body means "no fade". Counting up from 0
+  would start every freshly placed body mid-fade. `tempus_prius` keeps
+  the old cycle's time at the change; the old pose stays frozen there
+  during the fade. On the change step the weight is 0, so the picture
+  is exactly the old pose: no jump.
+- mundus_latus: fast ticks (33 ms) while a fade is left, and the frame
+  key includes the fade (a body with no idle cycle stands still while
+  its pose still changes). Tests that expected slow ticks right after
+  stopping now wait out the fade (probatio_mundus_latus ambulat/focus/
+  quies, probatio_vicus_mundus).
+- Trap: `./compile_tests.sh mundus | grep | head` hid a failing
+  probatio_vicus_mundus behind the head limit. Do not cut gate output.
+- Plants: 24, all red after the non-unit rotation case was added (the
+  two "ends do not mix" plants were green before it).
