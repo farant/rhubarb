@@ -609,6 +609,16 @@ MedullaLineae* demissio_lineas_colligere(OfficinaPiscina* piscina,
     const MedullaModulus* modulus,
     const struct SilvaParsura* parsura);
 
+/* LEXICON OFFICINAE (M5b I.7): plagula ISO + '\n' + supplementum
+ * POSIX + suffixum quod __ARM_FEATURE_SHA2 tollit (demissio ramum
+ * portabilem sigilli capit; silva et examen lexicon suum servant).
+ * Fructus NUL terminatur; *mensura_out sine NUL. */
+#define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
+
+char* officina_lexicon_componere(OfficinaPiscina* piscina,
+    const char* iso, long mensura_iso, const char* posix,
+    long mensura_posix, long* mensura_out);
+
 /* ==================================================
  * Indicium (M3): forma debug plana - sectiones typatae, indices
  * i32, chorda-in-disco; coquitur tempore compilationis (dum
@@ -6614,6 +6624,32 @@ demissio_lineas_colligere (
                     OfficinaPiscina* piscina,
     constans MedullaModulus* modulus,
       constans SilvaParsura* parsura);
+
+/* LEXICON OFFICINAE (M5b I.7): textus systematis quem oneratores
+ * mundi (cursor, fusor, interpretare) silvae tradunt = plagula ISO
+ * + '\n' + supplementum POSIX + OFFICINA_LEXICON_SUFFIXUM. Unus
+ * locus pro tribus.
+ *
+ * Suffixum __ARM_FEATURE_SHA2 TOLLIT. Lexicon silvae id consulto
+ * definit ut examen ramum vectorum iudicet (decretum Frani
+ * 2026-10-20, include/postulata_neon.h); officina vectores ARMv8 non
+ * interpretatur, ergo demissio ramum PORTABILEM capit (sigillum).
+ * DIFFERENTIA NOMINATA: interpres SHA-256 portabile currit, binarium
+ * clang vectorum. Silva et examen (et praeparator: legatus, vindex,
+ * sessio) lexicon suum integrum servant.
+ *
+ * Fructus NUL terminatur; *mensura_out sine NUL. NIHIL si piscina
+ * deficit aut argumentum NIHIL. */
+#define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
+
+character*
+officina_lexicon_componere (
+               OfficinaPiscina* piscina,
+    constans character* iso,
+                  long  mensura_iso,
+    constans character* posix,
+                  long  mensura_posix,
+                  long* mensura_out);
 
 #endif /* OFFICINA_DEMISSIO_H */
 
@@ -25072,6 +25108,44 @@ _lineam_colligere (
     }
     (vacuum)medulla_lineam_ponere(lineae, origo, via,
         (i32)lexema->linea);
+}
+
+character*
+officina_lexicon_componere (
+               OfficinaPiscina* piscina,
+    constans character* iso,
+                  long  mensura_iso,
+    constans character* posix,
+                  long  mensura_posix,
+                  long* mensura_out)
+{
+          long mensura_suffixi = (long)strlen(
+              OFFICINA_LEXICON_SUFFIXUM);
+          long  mensura;
+     character* textus;
+
+    si (   piscina     == NIHIL || iso == NIHIL || posix == NIHIL
+        || mensura_out == NIHIL || mensura_iso < 0L
+        || mensura_posix < 0L)
+    {
+        redde NIHIL;
+    }
+    mensura = mensura_iso + 1L + mensura_posix + mensura_suffixi;
+    textus  = (character*)officina_piscina_allocare(piscina,
+        (memoriae_index)(mensura + 1L));
+    si (textus == NIHIL)
+    {
+        redde NIHIL;
+    }
+    memcpy(textus, iso, (memoriae_index)mensura_iso);
+    textus[mensura_iso] = '\n';
+    memcpy(textus + mensura_iso + 1L, posix,
+        (memoriae_index)mensura_posix);
+    memcpy(textus + mensura_iso + 1L + mensura_posix,
+        OFFICINA_LEXICON_SUFFIXUM, (memoriae_index)mensura_suffixi);
+    textus[mensura]  = '\0';
+    *mensura_out     = mensura;
+    redde textus;
 }
 
 MedullaLineae*

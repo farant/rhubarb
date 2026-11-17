@@ -6320,3 +6320,87 @@ The count stays 178 because xar and temperley timed out in this
 sweep (load; both passed in the previous one). Next stops:
 volumen_temporarium 86, vld1q_u32 24, pipe 21, qsort 11,
 hospitium_creare 9, socket 7.
+
+
+## 2026-11-17 — M5b I.7: the world - house code above vendor code, the vector branch
+
+RELATIO. Two changes, one commit.
+
+**The world.** `bibliothecae_mundum_totum` no longer drops a header
+because something in its closure cannot load. An unloadable source
+(vendor, .m, over 4 MB, absent) is skipped and named once; the cursor
+prints `mundus praeterit <via>: <cause>` beside the existing `mundus
+omittit` lines. A header whose OWN body is skipped is omitted, and
+its sources stay out of the world everywhere (see the bibliothecae
+worklog for why the first, per-source version was wrong: unnamed
+faults and one interpreter crash from unresolved extern data).
+Explicit `#include` loads keep the loud refusal (Fran: world only).
+
+Omitted (6): include/biblia.h, clipboard_platform.h, fenestra.h,
+tabula_nodorum.h, vitrea.h, and silva/amalgama/silva.h. Skipped (8):
+lib/biblia_dr.c, lib/clipboard_platform_macos.m,
+lib/fenestra_macos.m, lib/tabula_nodorum_data.c, lib/vitrea_macos.m,
+silva/amalgama/silva.c, vendor/bearssl_amalgama.c, vendor/sqlite3.c.
+Both lists are pinned by content in probatio_officina_bibliothecae.
+World: 326 -> 459 modules, 7968 -> 13068 functions, 0 broken, 0 link
+failures over 476 suites (a duplicate definition is a link failure:
+officina_conexio "definitio duplex symboli").
+
+**The vector branch** (Fran: the `#undef`, not built-ins).
+`officina_lexicon_componere` in officina_demissio is now the one
+place cursor, fusor and interpretare assemble their lexicon; it
+appends `#undef __ARM_FEATURE_SHA2`, so lowering takes the portable
+SHA-256. silva, examen and the praeparator (legatus, vindex,
+sessions) are untouched. The plan named two launchers; there were
+three, plus the praeparator, which is deliberately left alone.
+
+Tests: bibliothecae "mundus totus" (pinned lists, lib/volumen.c in,
+no vendor/ or silva/ path, no source of a broken header);
+demissio "lexicon officinae"; lanceatores "cursor sigillum"
+(PRAETERIIT, run with `-mora 300`: the suite is 1.1e9 instructions,
+21-22 s on a quiet machine, over the default 30 s under load) and
+"cursor vendor" (probatio_admissio stops on `sqlite3_...`, skipped
+source named). Plants: 6, all red, sources and amalgam IDEM.
+
+Cursor sweep: `210 praeteritae | 9 exitus mali | 1 sisterae | 222
+decipulae | 3 vitia | 0 ruinae | 31 tempora | 0 nexus fracti / 476`
+(was 178 / 8 / 1 / 263 / 2 / 1 / 23). Stdout lane: 0 equal, 55
+differ, 152 without golden, 3 excluded. Machine load 7-10 during the
+sweep; eight suites newly time out (argon2id, calendarium,
+cyclotomia, nervus, neumae_ductae, sonus, stilus_terminalis,
+thesaurus) - the 30 s ceiling is task 8's matter. New assertion
+failures: antiphonale_latus, tls13_nuntii (both ran further than
+before). New VITIUM: speculum (unresolved extern data, desideratum
+01M7NECYPX7W1QME1CVY1J95E5). The silex RUINA is gone.
+
+Next stops: sqlite 101, pipe 23, socket 17, qsort 14, open 10,
+sscanf 9, clock_gettime 7, chmod 6.
+
+Suites behind vendor code (105; the vendor project's bar, ledger
+01M7DZE7). sqlite3 (101): admissio agenda chronica_fontes
+chronica_latus cives communio communio_servus conservatio conspectus
+conspectus_dies credentialia historia historia_observator ianua
+indagatio indagatio_genera indagatio_visus invitationes lector
+lector_bibliotheca ludus_imago membrum__charta mensa mensura
+mensura_cursus montatio navigator_bibliotheca navigator_latus
+navigator_petitio negotia negotia_visus nomenclator
+organum_montatio organum_profundum pensa personae pictor_actiones
+pictor_aspergillum pictor_bibliotheca pictor_communia
+pictor_communio pictor_documentum pictor_documentum_aurum
+pictor_exemplar pictor_figurae pictor_glutinatio pictor_imago
+pictor_inscriptio pictor_linea pictor_magnitudo pictor_montatio
+pictor_palette pictor_pinacotheca pictor_ramus pictor_relatio
+pictor_revocare pictor_semitae pictor_spongia pictor_strata
+pictor_strata_ui pulsus relatio scriba_actiones scriba_conservatio
+scriba_documentum scriba_figurae scriba_liber scriba_ramus scrinium
+vicus vicus_acervus vicus_admonitiones vicus_antiphonale
+vicus_chronica vicus_chronica_colores vicus_claves vicus_comites
+vicus_comites_terminale vicus_commutatio vicus_compositio
+vicus_conservatio vicus_horologium vicus_indagatio vicus_iussa
+vicus_kalendarium vicus_latera vicus_lector vicus_navigator
+vicus_nexus vicus_nomenclator vicus_paginae vicus_pictura
+vicus_pulsus vicus_quaestio vicus_quies vicus_saltus vicus_semitae
+vicus_stratum vicus_systemata volumen volumen_rivi. BearSSL (4):
+nundinae_apple and tessera_es256 (`br_hmac_drbg_init`),
+tls13_machina (`br_ec_get_default`), tls13_recordum
+(`br_hmac_key_init`).

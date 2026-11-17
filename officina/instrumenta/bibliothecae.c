@@ -195,14 +195,125 @@ _recusare_macos (
     }
 }
 
-/* scopus radici relativus; prima (NIHIL licet) = via fructus prima */
+/* Modus MUNDI (M5b I.7): fons qui onerari nequit (vendor, .m,
+ * nimis magnus, absens) clausuram NON frangit - praeteritur et in
+ * indice semel nominatur ("via: causa brevis"). Caput CUIUS corpus
+ * praeteritum est FRACTUM notatur (semel, cum causa plena prima):
+ * fontes eius nusquam in mundum intrant - codex domus cuius data aut
+ * implementatio deest vocatus decipulam NOMINATAM dat, non lectionem
+ * symboli absentis (vitium sine nomine, ruina). Paria (via, caput)
+ * omnium clausurarum colliguntur; mundus in fine cribratur. NIHIL =
+ * modus clamosus (ex_textu, ex_via). Omnia in piscina mundi. */
+nomen structura {
+        Xar* index;           /* chorda "via: causa brevis" */
+    Piscina* piscina;
+        Xar* capita_fracta;   /* chorda "include/x.h" */
+        Xar* causae_fractae;  /* chorda, causa plena (par priori) */
+        Xar* viae_parium;     /* chorda */
+        Xar* capita_parium;   /* chorda; mensura 0 = sine capite */
+} MundusCribrum;
+
+interior b32
+_caput_fractum (
+    constans MundusCribrum* p,
+                    chorda  caput)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < xar_numerus(p->capita_fracta); k++)
+    {
+        si (chorda_aequalis(*(chorda*)xar_obtinere(p->capita_fracta,
+                k), caput))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_praeterire (
+           MundusCribrum* p,
+                  chorda  via,
+      constans character* nota,
+                  chorda  caput,
+                  chorda* causa_plena)
+{
+    ChordaAedificator* a = chorda_aedificator_creare(p->piscina,
+        CXXVIII);
+               chorda linea;
+
+    chorda_aedificator_appendere_chorda(a, via);
+    chorda_aedificator_appendere_literis(a, ": ");
+    chorda_aedificator_appendere_literis(a, nota);
+    linea = chorda_aedificator_finire(a);
+    (vacuum)_viam_addere(p->index, linea);
+    si (   causa_plena != NIHIL && caput.mensura > ZEPHYRUM
+        && !_caput_fractum(p, caput))
+    {
+        chorda* novum_caput  = (chorda*)xar_addere(p->capita_fracta);
+        chorda* nova_causa   = (chorda*)xar_addere(p->causae_fractae);
+
+        si (novum_caput != NIHIL && nova_causa != NIHIL)
+        {
+            *novum_caput = chorda_transcribere(caput, p->piscina);
+            *nova_causa  = chorda_transcribere(*causa_plena,
+                p->piscina);
+        }
+    }
+}
+
+/* par (via, caput) obiecti onerabilis, sine duplicatis */
+interior b32
+_par_addere (
+    MundusCribrum* p,
+           chorda  via,
+           chorda  caput)
+{
+       i32  k;
+    chorda* nova_via;
+    chorda* novum_caput;
+
+    per (k = ZEPHYRUM; k < xar_numerus(p->viae_parium); k++)
+    {
+        si (   chorda_aequalis(*(chorda*)xar_obtinere(p->viae_parium,
+                   k), via)
+            && chorda_aequalis(*(chorda*)xar_obtinere(
+                   p->capita_parium, k), caput))
+        {
+            redde VERUM;
+        }
+    }
+    nova_via     = (chorda*)xar_addere(p->viae_parium);
+    novum_caput  = (chorda*)xar_addere(p->capita_parium);
+    si (nova_via == NIHIL || novum_caput == NIHIL)
+    {
+        redde FALSUM;
+    }
+    *nova_via = chorda_transcribere(via, p->piscina);
+    si (caput.mensura > ZEPHYRUM)
+    {
+        *novum_caput = chorda_transcribere(caput, p->piscina);
+    }
+    alioquin
+    {
+        novum_caput->datum    = NIHIL;
+        novum_caput->mensura  = ZEPHYRUM;
+    }
+    redde VERUM;
+}
+
+/* scopus radici relativus; prima (NIHIL licet) = via fructus prima;
+ * cribrum NIHIL = modus clamosus. In modo mundi causa_out
+ * non-NIHIL esse debet (causae plenae per eam transeunt). */
 interior Xar*
 _resolvere (
-          Bibliothecae* b,
-    constans character* scopus,
-    constans character* prima,
-               Piscina* piscina,
-                chorda* causa_out)
+            Bibliothecae* b,
+      constans character* scopus,
+      constans character* prima,
+                 Piscina* piscina,
+                  chorda* causa_out,
+           MundusCribrum* cribrum)
 {
     AedilisFructus* onus;
     AedilisFructus* detectio;
@@ -233,7 +344,13 @@ _resolvere (
             && !_fons_conventionis(onus, o->caput))
         {
             _recusare_macos(piscina, causa_out, o);
-            redde NIHIL;
+            si (cribrum == NIHIL)
+            {
+                redde NIHIL;
+            }
+            _praeterire(cribrum, o->via,
+                "implementatio macOS (Objective-C)", o->caput,
+                causa_out);
         }
     }
 
@@ -253,8 +370,20 @@ _resolvere (
         redde NIHIL;
     }
 
-    /* III. fontes vendoris */
-    si (xar_numerus(onus->vendores) > ZEPHYRUM)
+    /* III. fontes vendoris (modus mundi: omnes praeteriti) */
+    per (k = ZEPHYRUM;
+         cribrum != NIHIL && k < xar_numerus(onus->vendores); k++)
+    {
+        chorda vacua;
+
+        vacua.datum    = NIHIL;
+        vacua.mensura  = ZEPHYRUM;
+        _praeterire(cribrum,
+            ((AedilisVendor*)xar_obtinere(onus->vendores, k))->fons,
+            "fons vendoris", vacua, NIHIL);
+    }
+    si (   cribrum == NIHIL
+        && xar_numerus(onus->vendores) > ZEPHYRUM)
     {
         AedilisVendor* v = (AedilisVendor*)xar_obtinere(onus->vendores,
             ZEPHYRUM);
@@ -302,12 +431,25 @@ _resolvere (
             {
                 *causa_out = chorda_aedificator_finire(a);
             }
-            redde NIHIL;
+            si (cribrum == NIHIL)
+            {
+                redde NIHIL;
+            }
+            _praeterire(cribrum, o->via, "obiectum absens",
+                o->caput, causa_out);
+            perge;
         }
         si (_est_m(o->via))
         {
             _recusare_macos(piscina, causa_out, o);
-            redde NIHIL;
+            si (cribrum == NIHIL)
+            {
+                redde NIHIL;
+            }
+            _praeterire(cribrum, o->via,
+                "implementatio macOS (Objective-C)", o->caput,
+                causa_out);
+            perge;
         }
         si (strlen(b->radix) + o->via.mensura + II >= magnitudo(plena))
         {
@@ -334,9 +476,26 @@ _resolvere (
             {
                 *causa_out = chorda_aedificator_finire(a);
             }
-            redde NIHIL;
+            si (cribrum == NIHIL)
+            {
+                redde NIHIL;
+            }
+            {
+                character nota[LXIV];
+
+                sprintf(nota, "nimis magna (%s octeti > 4194304)",
+                    numerus);
+                _praeterire(cribrum, o->via, nota, o->caput,
+                    causa_out);
+            }
+            perge;
         }
         si (!_viam_addere(viae, o->via))
+        {
+            redde NIHIL;
+        }
+        si (   cribrum != NIHIL
+            && !_par_addere(cribrum, o->via, o->caput))
         {
             redde NIHIL;
         }
@@ -344,12 +503,13 @@ _resolvere (
     redde viae;
 }
 
-Xar*
-bibliothecae_ex_textu (
-     Bibliothecae* b,
-           chorda  textus,
-          Piscina* piscina,
-           chorda* causa_out)
+interior Xar*
+_ex_textu_cum (
+       Bibliothecae* b,
+             chorda  textus,
+            Piscina* piscina,
+             chorda* causa_out,
+      MundusCribrum* cribrum)
 {
     character  directorium[VIA_MAXIMA];
     character  relativa[VIA_MAXIMA];
@@ -383,9 +543,20 @@ bibliothecae_ex_textu (
             "bibliothecae: scopus scribi nequit");
         redde NIHIL;
     }
-    viae = _resolvere(b, relativa, NIHIL, piscina, causa_out);
+    viae = _resolvere(b, relativa, NIHIL, piscina, causa_out,
+        cribrum);
     (vacuum)filum_delere(plena);
     redde viae;
+}
+
+Xar*
+bibliothecae_ex_textu (
+     Bibliothecae* b,
+           chorda  textus,
+          Piscina* piscina,
+           chorda* causa_out)
+{
+    redde _ex_textu_cum(b, textus, piscina, causa_out, NIHIL);
 }
 
 Xar*
@@ -399,7 +570,7 @@ bibliothecae_ex_via (
     {
         redde NIHIL;
     }
-    redde _resolvere(b, via, via, piscina, causa_out);
+    redde _resolvere(b, via, via, piscina, causa_out, NIHIL);
 }
 
 
@@ -443,15 +614,18 @@ bibliothecae_mundum_totum (
      Bibliothecae*  b,
           Piscina*  piscina,
               Xar** omissa_out,
+              Xar** praeterita_out,
            chorda*  causa_out)
 {
-               character  directorium[VIA_MAXIMA];
-     DirectoriumIterator* iter;
-    DirectoriumIntroitus* e;
-                     Xar* viae;
-                     Xar* omissa;
-                     Xar* capita;
-                     i32  k;
+                 character  directorium[VIA_MAXIMA];
+       DirectoriumIterator* iter;
+      DirectoriumIntroitus* e;
+                       Xar* viae;
+                       Xar* omissa;
+                       Xar* capita;
+                       Xar* praeterita;
+             MundusCribrum  cribrum;
+                       i32  k;
 
     si (b == NIHIL || piscina == NIHIL)
     {
@@ -463,10 +637,29 @@ bibliothecae_mundum_totum (
             "bibliothecae: radix nimis longa");
         redde NIHIL;
     }
-    viae    = xar_creare(piscina, (i32)magnitudo(chorda));
-    omissa  = xar_creare(piscina, (i32)magnitudo(chorda));
-    capita  = xar_creare(piscina, (i32)magnitudo(chorda));
-    si (viae == NIHIL || omissa == NIHIL || capita == NIHIL)
+    viae        = xar_creare(piscina, (i32)magnitudo(chorda));
+    omissa      = xar_creare(piscina, (i32)magnitudo(chorda));
+    capita      = xar_creare(piscina, (i32)magnitudo(chorda));
+    praeterita  = xar_creare(piscina, (i32)magnitudo(chorda));
+    si (   viae       == NIHIL || omissa == NIHIL || capita == NIHIL
+        || praeterita == NIHIL)
+    {
+        redde NIHIL;
+    }
+    cribrum.index    = praeterita;
+    cribrum.piscina  = piscina;
+    cribrum.capita_fracta   = xar_creare(piscina,
+        (i32)magnitudo(chorda));
+    cribrum.causae_fractae  = xar_creare(piscina,
+        (i32)magnitudo(chorda));
+    cribrum.viae_parium     = xar_creare(piscina,
+        (i32)magnitudo(chorda));
+    cribrum.capita_parium   = xar_creare(piscina,
+        (i32)magnitudo(chorda));
+    si (   cribrum.capita_fracta  == NIHIL
+        || cribrum.causae_fractae == NIHIL
+        || cribrum.viae_parium    == NIHIL
+        || cribrum.capita_parium  == NIHIL)
     {
         redde NIHIL;
     }
@@ -515,7 +708,6 @@ bibliothecae_mundum_totum (
   ChordaAedificator* textus;
              chorda  causa;
                 Xar* clausura;
-                i32  j;
 
         temporaria = piscina_generare_dynamicum("mundus_totus",
             65536);
@@ -529,43 +721,56 @@ bibliothecae_mundum_totum (
         chorda_aedificator_appendere_literis(textus, "\"\n");
         causa.datum    = NIHIL;
         causa.mensura  = ZEPHYRUM;
-        clausura = bibliothecae_ex_textu(b,
-            chorda_aedificator_finire(textus), temporaria, &causa);
+        clausura = _ex_textu_cum(b, chorda_aedificator_finire(textus),
+            temporaria, &causa, &cribrum);
         si (clausura == NIHIL)
         {
+            /* caput nusquam inventum citat: clausura tota tollitur */
             _omissum_addere(omissa, piscina, caput, causa);
         }
-        alioquin
-        {
-            per (j = ZEPHYRUM; j < xar_numerus(clausura); j++)
-            {
-                chorda via       = *(chorda*)xar_obtinere(clausura, j);
-                   b32 praesens  = FALSUM;
-                   i32 m;
-
-                per (m = ZEPHYRUM; m < xar_numerus(viae); m++)
-                {
-                    si (chorda_aequalis(*(chorda*)xar_obtinere(viae,
-                            m), via))
-                    {
-                        praesens = VERUM;
-                        frange;
-                    }
-                }
-                si (!praesens)
-                {
-                    chorda* novum = (chorda*)xar_addere(viae);
-
-                    si (novum == NIHIL)
-                    {
-                        piscina_destruere(temporaria);
-                        redde NIHIL;
-                    }
-                    *novum = chorda_transcribere(via, piscina);
-                }
-            }
-        }
         piscina_destruere(temporaria);
+    }
+
+    /* capita fracta omissa nominantur ("<caput>: causa plena") */
+    per (k = ZEPHYRUM; k < xar_numerus(cribrum.capita_fracta); k++)
+    {
+        ChordaAedificator* a = chorda_aedificator_creare(piscina,
+            CXXVIII);
+                   chorda* novum;
+
+        chorda_aedificator_appendere_chorda(a,
+            *(chorda*)xar_obtinere(cribrum.capita_fracta, k));
+        chorda_aedificator_appendere_literis(a, ": ");
+        chorda_aedificator_appendere_chorda(a,
+            *(chorda*)xar_obtinere(cribrum.causae_fractae, k));
+        novum = (chorda*)xar_addere(omissa);
+        si (novum == NIHIL)
+        {
+            redde NIHIL;
+        }
+        *novum = chorda_aedificator_finire(a);
+    }
+    si (xar_numerus(omissa) > I)
+    {
+        xar_ordinare(omissa, _chordas_comparare);
+    }
+
+    /* cribrum: fons capitis fracti nusquam intrat */
+    per (k = ZEPHYRUM; k < xar_numerus(cribrum.viae_parium); k++)
+    {
+        chorda caput_paris = *(chorda*)xar_obtinere(
+            cribrum.capita_parium, k);
+
+        si (   caput_paris.mensura > ZEPHYRUM
+            && _caput_fractum(&cribrum, caput_paris))
+        {
+            perge;
+        }
+        si (!_viam_addere(viae, *(chorda*)xar_obtinere(
+                cribrum.viae_parium, k)))
+        {
+            redde NIHIL;
+        }
     }
     si (xar_numerus(viae) > I)
     {
@@ -574,6 +779,14 @@ bibliothecae_mundum_totum (
     si (omissa_out != NIHIL)
     {
         *omissa_out = omissa;
+    }
+    si (xar_numerus(praeterita) > I)
+    {
+        xar_ordinare(praeterita, _chordas_comparare);
+    }
+    si (praeterita_out != NIHIL)
+    {
+        *praeterita_out = praeterita;
     }
     redde viae;
 }

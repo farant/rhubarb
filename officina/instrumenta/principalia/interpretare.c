@@ -489,7 +489,8 @@ _mundum_totum_demittere (
     causa.mensura  = ZEPHYRUM;
     b              = bibliothecae_creare(temporaria, ".", &causa);
     viae = (b != NIHIL)
-        ? bibliothecae_mundum_totum(b, temporaria, NIHIL, &causa)
+        ? bibliothecae_mundum_totum(b, temporaria, NIHIL, NIHIL,
+            &causa)
         : NIHIL;
     si (viae == NIHIL)
     {
@@ -773,14 +774,13 @@ principale (
                 " ex radice repositorii)\n");
             redde II;
         }
-        mensura_sys = m_iso + 1L + m_posix;
-        fons_sys = (character*)piscina_allocare(piscina_ctx,
-            (memoriae_index)(mensura_sys + 1L));
-        si (fons_sys == NIHIL) redde II;
-        memcpy(fons_sys, fons_iso, (memoriae_index)m_iso);
-        fons_sys[m_iso] = '\n';
-        memcpy(fons_sys + m_iso + 1L, fons_posix,
-            (memoriae_index)m_posix);
+        /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */
+        fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,
+            m_iso, fons_posix, m_posix, &mensura_sys);
+        si (fons_sys == NIHIL)
+        {
+            redde II;
+        }
         si (!silva_contextus_lexicon_addere(ctx, "systema_c89.h",
                 fons_sys, (unsigned int)mensura_sys))
         {

@@ -5252,6 +5252,44 @@ _lineam_colligere (
         (i32)lexema->linea);
 }
 
+character*
+officina_lexicon_componere (
+               Piscina* piscina,
+    constans character* iso,
+                  long  mensura_iso,
+    constans character* posix,
+                  long  mensura_posix,
+                  long* mensura_out)
+{
+          long mensura_suffixi = (long)strlen(
+              OFFICINA_LEXICON_SUFFIXUM);
+          long  mensura;
+     character* textus;
+
+    si (   piscina     == NIHIL || iso == NIHIL || posix == NIHIL
+        || mensura_out == NIHIL || mensura_iso < 0L
+        || mensura_posix < 0L)
+    {
+        redde NIHIL;
+    }
+    mensura = mensura_iso + 1L + mensura_posix + mensura_suffixi;
+    textus  = (character*)piscina_allocare(piscina,
+        (memoriae_index)(mensura + 1L));
+    si (textus == NIHIL)
+    {
+        redde NIHIL;
+    }
+    memcpy(textus, iso, (memoriae_index)mensura_iso);
+    textus[mensura_iso] = '\n';
+    memcpy(textus + mensura_iso + 1L, posix,
+        (memoriae_index)mensura_posix);
+    memcpy(textus + mensura_iso + 1L + mensura_posix,
+        OFFICINA_LEXICON_SUFFIXUM, (memoriae_index)mensura_suffixi);
+    textus[mensura]  = '\0';
+    *mensura_out     = mensura;
+    redde textus;
+}
+
 MedullaLineae*
 demissio_lineas_colligere (
                     Piscina* piscina,

@@ -575,6 +575,16 @@ MedullaLineae* demissio_lineas_colligere(OfficinaPiscina* piscina,
     const MedullaModulus* modulus,
     const struct SilvaParsura* parsura);
 
+/* LEXICON OFFICINAE (M5b I.7): plagula ISO + '\n' + supplementum
+ * POSIX + suffixum quod __ARM_FEATURE_SHA2 tollit (demissio ramum
+ * portabilem sigilli capit; silva et examen lexicon suum servant).
+ * Fructus NUL terminatur; *mensura_out sine NUL. */
+#define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
+
+char* officina_lexicon_componere(OfficinaPiscina* piscina,
+    const char* iso, long mensura_iso, const char* posix,
+    long mensura_posix, long* mensura_out);
+
 /* ==================================================
  * Indicium (M3): forma debug plana - sectiones typatae, indices
  * i32, chorda-in-disco; coquitur tempore compilationis (dum

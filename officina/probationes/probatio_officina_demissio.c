@@ -282,6 +282,33 @@ _magnitudines_probare (
         "magnitudines.c");
 }
 
+/* M5b I.7: lexicon officinae = ISO + '\n' + POSIX + suffixum quod
+ * __ARM_FEATURE_SHA2 tollit (post definitionem lexici POSIX) */
+interior vacuum
+_lexicon_probare (
+    CredoContextus* c)
+{
+    constans character* sperata =
+        "AB\nCDE\n#undef __ARM_FEATURE_SHA2\n";
+                  long  mensura = -1L;
+             character* textus  = officina_lexicon_componere(
+                 c->piscina, "ABx", 2L, "CDEx", 3L, &mensura);
+
+    CREDO_NECESSE(textus != NIHIL);
+    CREDO_VERUM(mensura == (long)strlen(sperata));
+    CREDO_VERUM(strcmp(textus, sperata) == ZEPHYRUM);
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, NIHIL, 0L,
+        "C", 1L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", 1L,
+        NIHIL, 0L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", -1L,
+        "C", 1L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", 1L,
+        "C", -1L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", 1L,
+        "C", 1L, NIHIL));
+}
+
 
 /* ==================================================
  * PROBARE: structura directa: duplum = functio prima scalariae
@@ -804,6 +831,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "demissionem: officina/probationes/fixa/magnitudines.c",
         _magnitudines_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "lexicon officinae", _lexicon_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "structuram (duplum)", _structuram_probare, _silvam_parare,
         _silvam_purgare, NIHIL, NIHIL },

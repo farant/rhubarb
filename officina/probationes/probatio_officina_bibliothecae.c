@@ -221,6 +221,40 @@ _sectio_systema (
     CREDO_AEQUALIS_I32(xar_numerus(viae), ZEPHYRUM);
 }
 
+/* index continet lineam quae a praefixo incipit */
+interior b32
+_incipiens_adest (
+                   Xar* index,
+    constans character* praefixum,
+               Piscina* piscina)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; index != NIHIL && k < xar_numerus(index); k++)
+    {
+        si (chorda_incipit(*(chorda*)xar_obtinere(index, k),
+                chorda_ex_literis(praefixum, piscina)))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* ordinatum et sine duplicatis */
+interior vacuum
+_strictim_crescit (
+    Xar* index)
+{
+    i32 k;
+
+    per (k = I; index != NIHIL && k < xar_numerus(index); k++)
+    {
+        CREDO_VERUM(chorda_comparare(*(chorda*)xar_obtinere(index,
+            k - I), *(chorda*)xar_obtinere(index, k)) < ZEPHYRUM);
+    }
+}
+
 /* mundus totus (M5 T0): una implementatio per caput - testa_android
  * et *_macos numquam; capita recusata omissa nominantur, non
  * frangunt; ordo alphabeticus sine duplicatis. (testa.c ipsa est
@@ -235,14 +269,16 @@ _sectio_mundus (
            chorda  causa;
               Xar* viae;
               Xar* omissa = NIHIL;
+              Xar* praeterita = NIHIL;
               i32  k;
               b32  fenestra_omissa = FALSUM;
 
     b = _resolutor(c->piscina);
     CREDO_NECESSE(b != NIHIL);
-    causa.datum = NIHIL;
-    causa.mensura = ZEPHYRUM;
-    viae = bibliothecae_mundum_totum(b, c->piscina, &omissa, &causa);
+    causa.datum    = NIHIL;
+    causa.mensura  = ZEPHYRUM;
+    viae = bibliothecae_mundum_totum(b, c->piscina, &omissa,
+        &praeterita, &causa);
     CREDO_NECESSE(viae != NIHIL);
     CREDO_VERUM(_continet(viae, "lib/chorda.c"));
     CREDO_FALSUM(_continet(viae, "lib/testa_android.c"));
@@ -272,6 +308,71 @@ _sectio_mundus (
         }
     }
     CREDO_VERUM(fenestra_omissa);
+
+    /* M5b I.7: codex domus super vendorem MANET. Fons qui onerari
+     * nequit (vendor, .m, nimis magnus) praeteritur et semel
+     * nominatur; caput omittitur solum cum corpus IPSIUS tale est */
+    CREDO_VERUM(_continet(viae, "lib/volumen.c"));
+    CREDO_VERUM(_continet(viae, "lib/sigillum.c"));
+    CREDO_VERUM(_continet(viae, "lib/testa.c"));
+    per (k = ZEPHYRUM; k < xar_numerus(viae); k++)
+    {
+        CREDO_FALSUM(chorda_incipit(*(chorda*)xar_obtinere(viae, k),
+            chorda_ex_literis("vendor/", c->piscina)));
+        CREDO_FALSUM(chorda_incipit(*(chorda*)xar_obtinere(viae, k),
+            chorda_ex_literis("silva/", c->piscina)));
+    }
+    /* caput fractum: fontes eius NUSQUAM intrant (codex domus sine
+     * datis suis vitium sine nomine aut ruinam daret, non decipulam
+     * nominatam - probatio_laqueus_rete, cursus 2026-11-17) */
+    CREDO_FALSUM(_continet(viae, "lib/tabula_nodorum.c"));
+    CREDO_FALSUM(_continet(viae, "lib/biblia.c"));
+    CREDO_FALSUM(_continet(viae, "lib/biblia_dr.c"));
+    CREDO_FALSUM(_continet(viae, "lib/tabula_nodorum_data.c"));
+    CREDO_FALSUM(_incipiens_adest(omissa, "include/volumen.h:",
+        c->piscina));
+    CREDO_FALSUM(_incipiens_adest(omissa, "include/sigillum.h:",
+        c->piscina));
+    /* INDICES FIXI (cursus viridis primus, 2026-11-17): capita
+     * quorum corpus ipsius onerari nequit, et fontes praeteriti */
+    {
+        hic_manens constans character* constans omissa_fixa[] = {
+            "include/biblia.h:",
+            "include/clipboard_platform.h:",
+            "include/fenestra.h:",
+            "include/tabula_nodorum.h:",
+            "include/vitrea.h:",
+            "silva/amalgama/silva.h:"
+        };
+        hic_manens constans character* constans praeterita_fixa[] = {
+            "lib/biblia_dr.c: nimis magna",
+            "lib/clipboard_platform_macos.m: implementatio macOS",
+            "lib/fenestra_macos.m: implementatio macOS",
+            "lib/tabula_nodorum_data.c: nimis magna",
+            "lib/vitrea_macos.m: implementatio macOS",
+            "silva/amalgama/silva.c: nimis magna",
+            "vendor/bearssl_amalgama.c: fons vendoris",
+            "vendor/sqlite3.c: fons vendoris"
+        };
+
+        CREDO_AEQUALIS_I32(xar_numerus(omissa), VI);
+        per (k = ZEPHYRUM; k < VI && k < xar_numerus(omissa); k++)
+        {
+            CREDO_VERUM(chorda_incipit(*(chorda*)xar_obtinere(omissa,
+                k), chorda_ex_literis(omissa_fixa[k], c->piscina)));
+        }
+        CREDO_NECESSE(praeterita != NIHIL);
+        CREDO_AEQUALIS_I32(xar_numerus(praeterita), VIII);
+        per (k = ZEPHYRUM; k < VIII && k < xar_numerus(praeterita);
+             k++)
+        {
+            CREDO_VERUM(chorda_incipit(*(chorda*)xar_obtinere(
+                praeterita, k), chorda_ex_literis(praeterita_fixa[k],
+                c->piscina)));
+        }
+    }
+    _strictim_crescit(omissa);
+    _strictim_crescit(praeterita);
 }
 
 /* post sectiones priores (recusationes incluse): nullus scopus

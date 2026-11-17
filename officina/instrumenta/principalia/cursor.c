@@ -524,6 +524,7 @@ _bibliothecam_demittere (
            chorda  causa;
               Xar* viae;
               Xar* omissa = NIHIL;
+              Xar* praeterita = NIHIL;
               i32  i;
 
     /* resolutor in piscina temporaria: parsurae aedilis (~350 MiB)
@@ -539,7 +540,8 @@ _bibliothecam_demittere (
     causa.mensura  = ZEPHYRUM;
     b              = bibliothecae_creare(temporaria, ".", &causa);
     viae = (b != NIHIL)
-        ? bibliothecae_mundum_totum(b, temporaria, &omissa, &causa)
+        ? bibliothecae_mundum_totum(b, temporaria, &omissa,
+            &praeterita, &causa)
         : NIHIL;
     si (viae == NIHIL)
     {
@@ -553,6 +555,14 @@ _bibliothecam_demittere (
         chorda o = *(chorda*)xar_obtinere(omissa, i);
 
         fprintf(stderr, "mundus omittit %.*s\n", (int)o.mensura,
+            (constans character*)o.datum);
+    }
+    per (i = ZEPHYRUM;
+         praeterita != NIHIL && i < xar_numerus(praeterita); i++)
+    {
+        chorda o = *(chorda*)xar_obtinere(praeterita, i);
+
+        fprintf(stderr, "mundus praeterit %.*s\n", (int)o.mensura,
             (constans character*)o.datum);
     }
     per (i = ZEPHYRUM; i < xar_numerus(viae); i++)
@@ -852,18 +862,14 @@ principale (
                 " radice repositorii)\n");
             redde I;
         }
-        mensura_sys = m_iso + 1L + m_posix;
-        fons_sys = (character*)piscina_allocare(piscina_ctx,
-            (memoriae_index)(mensura_sys + 1L));
+        /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */
+        fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,
+            m_iso, fons_posix, m_posix, &mensura_sys);
         si (fons_sys == NIHIL)
         {
             fprintf(stderr, "cursor: systema non lectum\n");
             redde I;
         }
-        memcpy(fons_sys, fons_iso, (memoriae_index)m_iso);
-        fons_sys[m_iso] = '\n';
-        memcpy(fons_sys + m_iso + 1L, fons_posix,
-            (memoriae_index)m_posix);
         si (!silva_contextus_lexicon_addere(ctx, "systema_c89.h",
                 fons_sys, (unsigned int)mensura_sys))
         {

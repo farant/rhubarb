@@ -304,6 +304,63 @@ _sectio_cursor_credo_processus (
 
 /* M5 T0: enumeratio sine tecto - olim CCLVI suites tacite
  * (parcum 01M6FZMG); probatio_xar alphabetice post sectionem */
+/* M5b I.7: lexicon officinae __ARM_FEATURE_SHA2 tollit - demissio
+ * ramum portabilem sigilli capit (vld1q_u32 numquam vocatur);
+ * mundus integer nectitur (nulla functio bis definita) */
+interior vacuum
+_sectio_cursor_sigillum (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+    constans character* argumenta[] = {
+        "officina/cursor.sh",
+        "-mora",
+        "300",
+        "-plagula",
+        "probationes/probatio_sigillum.c",
+        NIHIL
+    };
+
+    /* suita gravis (1.1e9 instructiones, ~22 s machina quieta): tectum
+     * ordinarium XXX s sub onere excedit - tectum hic longius */
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    r = processus_exsequi_cum(argumenta, &optiones, MORA_AEDIFICATIONIS,
+        piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("PRAETERIIT", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("0 nexus fracti / 1 suites", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("vld1q_u32", piscina)));
+}
+
+/* M5b I.7: codex domus super vendorem in mundo manet - suita quae
+ * olim ad volumen_temporarium (domus!) sistebat nunc ad functionem
+ * VENDORIS nominatam sistit; fons praeteritus nominatur */
+interior vacuum
+_sectio_cursor_vendor (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+    ProcessusResultus  r = _cursorem_plagulae_currere(piscina,
+        "probationes/probatio_admissio.c");
+
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("decipula vocata: sqlite3_", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("decipula vocata: volumen_", piscina)));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("mundus praeterit vendor/sqlite3.c:",
+            piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("0 nexus fracti / 1 suites", piscina));
+}
+
 interior vacuum
 _sectio_cursor_tectum (
     CredoContextus* c)
@@ -679,6 +736,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL, NIHIL },
     { "cursor credo processus", _sectio_cursor_credo_processus, NIHIL,
         NIHIL, NIHIL, NIHIL },
+    { "cursor sigillum", _sectio_cursor_sigillum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "cursor vendor", _sectio_cursor_vendor, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "cursor sine tecto", _sectio_cursor_tectum, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "interpretare mundus totus", _sectio_interpretare_totus, NIHIL,

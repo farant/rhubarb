@@ -385,3 +385,29 @@ fix. The helper now parses with an oraculum and calls
 `silva_c89_semantica_analysare_clausa`. The four older goldens
 (scalaria, fluxus, aggregata, statica) are byte-identical under the
 new path.
+
+## 2026-11-17 - M5b I.7: officina's lexicon, one function
+
+`officina_lexicon_componere` builds the system text the world
+launchers hand to silva: ISO file + newline + POSIX file +
+`OFFICINA_LEXICON_SUFFIXUM`. cursor, fusor and interpretare each had
+their own copy of the concatenation; they now call this.
+
+The suffix is `#undef __ARM_FEATURE_SHA2`. silva's lexicon defines
+that macro on purpose so examen judges the NEON branch of
+lib/sigillum.c (Fran's decree 2026-10-20, include/postulata_neon.h).
+The launchers load the whole POSIX file, so lowering took the NEON
+branch and stopped on `vld1q_u32` (24 suites). With the suffix,
+lowering takes the portable branch. Named difference: the
+interpreter runs the portable SHA-256, a clang binary the vector
+one. probatio_sigillum already compares the two natively.
+
+NOT changed: `officina/instrumenta/praeparator.c`. It composes the
+lexicon per file through silva and is shared with legatus (the
+language server) and vindex, whose verdicts must keep judging the
+vector branch. Consequence: an interactive session that loads
+sigillum.c still stops on `vld1q_u32`. An opt-in field set only by
+sessions would close that; not built.
+
+Plant: suffix reduced to a newline -> unit section "lexicon
+officinae" red and launcher section "cursor sigillum" red.
