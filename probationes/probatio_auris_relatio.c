@@ -385,11 +385,118 @@ _conferre_probare (
     piscina_destruere(p);
 }
 
+/* recensio finalis I6 (sonoritas soni brevis) et I7 (collatio: valores
+ * ambo, differentia, bandae, stereo, ambitus) */
+interior vacuum
+_recensio_probare (
+    CredoContextus* c)
+{
+              Piscina* p;
+                  f32* y;
+        AurisAnalysis* a;
+        AurisAnalysis* b;
+    ChordaAedificator* t;
+         JsonResultus  res;
+               chorda  r;
+                  i32  k;
+
+    (vacuum)c;
+    p = piscina_generare_dynamicum("relatio_recensio", 16777216);
+
+    /* I6: sonus CC ms - sonoritas BS.1770 nulla, non "-120 LUFS" */
+    a = auris_metiri(_sinus(0.5, 440.0, 9600, 48000, p), 9600, I, 48000,
+                     NIHIL, p);
+    r = _relatio(a, "brevis", p);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "sonoritas   nimis brevis")
+        >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "-120.0 LUFS") < 0);
+    t = chorda_aedificator_creare(p, MMXLVIII);
+    CREDO_VERUM(auris_json_scribere(a, chorda_ex_literis("b", p), t,
+        p));
+    res = json_legere(chorda_aedificator_spectare(t), p);
+    CREDO_NECESSE(res.successus);
+    {
+        JsonValor* so = json_objectum_capere(json_objectum_capere(
+                            res.radix, "summarium"), "sonoritas");
+
+        CREDO_VERUM(json_est_nullum(json_objectum_capere(so,
+                                                         "integrata")));
+    }
+    /* sonus longus: numerus manet */
+    b = auris_metiri(_sinus(0.5, 440.0, 48000, 48000, p), 48000, I,
+                     48000, NIHIL, p);
+    r = _relatio(b, "longus", p);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, " LUFS · ambitus ") >= 0);
+
+    /* I7: collatio - valores, differentia, bandae, sonoritas */
+    a = auris_metiri(_sinus(0.5, 1000.0, 48000, 48000, p), 48000, I,
+                     48000, NIHIL, p);
+    b = auris_metiri(_sinus(0.25, 2400.0, 48000, 48000, p), 48000, I,
+                     48000, NIHIL, p);
+    r = _collatio(a, b, p);
+    imprimere("%.*s", (integer)r.mensura, (constans character*)r.datum);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "rms -9.0 / -15.1 (-6.0) dBFS")
+                >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "centrum 1000 / 2400 (+1400) Hz")
+                >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "\n  sonoritas   integrata ")
+        >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, " LU\n") >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "\n  bandae      infimum ")
+        >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM,
+                          "dominans medium / medium acutum") >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "\n  stereo") < 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "altitudo    B5 +22 / -\n")
+        >= 0);
+    r = _collatio(auris_metiri(_sinus(0.5, 440.0, 48000, 48000, p),
+        48000,
+                               I, 48000, NIHIL, p),
+                  auris_metiri(_sinus(0.5, 880.0, 48000, 48000, p),
+                  48000,
+                               I, 48000, NIHIL, p), p);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, " (+1200) cents\n") >= 0);
+    /* latus tacitum: impetus "-", non "-1000" */
+    y = (f32*)piscina_allocare(p, 48000 * magnitudo(f32));
+    per (k = ZEPHYRUM; k < 48000; k++)
+    {
+        y[k] = 0.0f;
+    }
+    b = auris_metiri(y, 48000, I, 48000, NIHIL, p);
+    r = _collatio(a, b, p);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "-1000") < 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "impetus 0 / - ms") >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "centrum 1000 / - Hz") >= 0);
+    /* mono contra stereo: linea stereo */
+    y = (f32*)piscina_allocare(p, 48000 * II * magnitudo(f32));
+    per (k = ZEPHYRUM; k < 48000; k++)
+    {
+        f32 v = (f32)(0.5 * sin(II * PI_DUPLEX * 1000.0 * (f64)k
+                                / 48000.0));
+
+        y[k * II]      = v;
+        y[k * II + I]  = 0.5f * v;
+    }
+    b = auris_metiri(y, 48000, II, 48000, NIHIL, p);
+    r = _collatio(a, b, p);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM,
+        "\n  stereo      correlatio mono / "
+                                       "1.00") >= 0);
+    /* A contra A: differentiae nullae, verba nulla */
+    r = _collatio(a, a, p);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "(+0.0)") >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "nullae differentiae") >= 0);
+    CREDO_VERUM(_invenire(r, ZEPHYRUM, "(-0") < 0);
+    piscina_destruere(p);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "relatio", _relatio_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "JSON", _json_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "collatio (RF V)", _conferre_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "recensio finalis (I6-I7)", _recensio_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

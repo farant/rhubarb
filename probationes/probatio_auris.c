@@ -1100,6 +1100,139 @@ _praeparata_probare (
     CREDO_VERUM(chorda_aequalis(nostra, fixa));
 }
 
+/* recensio finalis (I1-I5): mensurae quae in sonis veris errabant */
+interior vacuum
+_recensio_probare (
+    CredoContextus* c)
+{
+                      Piscina* p;
+                          f32* x;
+                          f32* y;
+                AurisAnalysis* a;
+                AurisAnalysis* b;
+                          i32  t;
+                          i32  k;
+                         Sors  s;
+    constans SonitusParametra* tonus = sonitus_praeparatum("tonus");
+
+    (vacuum)c;
+    p = piscina_generare_dynamicum("auris_recensio", 8388608);
+
+    /* I1: tonus constans initium unum habet (ad 0), non undulationem */
+    x = _sinus(0.5, 440.0, 48000, 48000, p);
+    a = auris_metiri(x, 48000, I, 48000, NIHIL, p);
+    CREDO_NECESSE(a != NIHIL);
+    si (a->initiorum_numerus != I)
+    {
+        imprimere("  sinus CDXL: %u initia\n", a->initiorum_numerus);
+    }
+    CREDO_AEQUALIS_I32(a->initiorum_numerus, I);
+    CREDO_VERUM(a->initiorum_numerus >= I
+        && a->initia[ZEPHYRUM] < 0.01f);
+    CREDO_NECESSE(tonus != NIHIL);
+    {
+        i32 n = sonitus_longitudo(tonus, I);
+
+        y = (f32*)piscina_allocare(p,
+            (memoriae_index)n * magnitudo(f32));
+        n = sonitus_reddere(tonus, I, y, n);
+        a = auris_metiri(y, n, I, 48000, NIHIL, p);
+        CREDO_AEQUALIS_I32(a->initiorum_numerus, I);
+    }
+
+    /* I2: tonus supra ambitum altitudinis non vocalis (non subharmonica
+     * cum fiducia) */
+    x = _sinus(0.5, 3000.0, 48000, 48000, p);
+    a = auris_metiri(x, 48000, I, 48000, NIHIL, p);
+    si (a->vocalium_pars >= 0.1f)
+    {
+        imprimere("  MMM Hz: %.1f Hz, vocalia %.2f\n",
+                  (duplex)a->altitudo_media, (duplex)a->vocalium_pars);
+    }
+    CREDO_VERUM(a->vocalium_pars < 0.1f);
+    x = _sinus(0.5, 1500.0, 8000, 8000, p);
+    a = auris_metiri(x, 8000, I, 8000, NIHIL, p);
+    CREDO_VERUM(a->vocalium_pars < 0.1f);
+
+    /* I3: sonus brevior fenestra partialium: apex unus verus, gradus
+     * verus (non lobi laterales) */
+    x = _sinus(0.5, 900.0, 1584, 48000, p);
+    a = auris_metiri(x, 1584, I, 48000, NIHIL, p);
+    si (a->partialium_numerus != I)
+    {
+        per (k = ZEPHYRUM; k < a->partialium_numerus; k++)
+        {
+            imprimere("  partiale %.1f Hz %.1f dBFS\n",
+                      (duplex)a->partialia[k].frequentia,
+                      (duplex)a->partialia[k].dbfs);
+        }
+    }
+    CREDO_AEQUALIS_I32(a->partialium_numerus, I);
+    CREDO_F32_PROXIMUS(a->partialia[ZEPHYRUM].frequentia, 900.0f, 2.0f);
+    CREDO_F32_PROXIMUS(a->partialia[ZEPHYRUM].dbfs, -6.02f, 0.5f);
+    y = (f32*)piscina_allocare(p, 1584 * magnitudo(f32));
+    per (t = ZEPHYRUM; t < 1584; t++)
+    {
+        f64 u = II * PI_DUPLEX * 900.0 * (f64)t / 48000.0;
+
+        y[t] = (f32)(0.25 * sin(u) + 0.25 * sin(2.0 * u));
+    }
+    a = auris_metiri(y, 1584, I, 48000, NIHIL, p);
+    CREDO_AEQUALIS_I32(a->partialium_numerus, II);
+    CREDO_F32_PROXIMUS(a->partialia[I].ratio, 2.0f, 0.01f);
+
+    /* I4: strepitus angustus (IV polos ad MM Hz) non tonus legitur */
+    sors_seminare(&s, XVII, ZEPHYRUM);
+    x = (f32*)piscina_allocare(p, 48000 * magnitudo(f32));
+    {
+        f64 g      = 1.0 - exp(-II * PI_DUPLEX * 2000.0 / 48000.0);
+        f64 z[IV]  = { 0.0, 0.0, 0.0, 0.0 };
+
+        per (t = ZEPHYRUM; t < 48000; t++)
+        {
+            f64 v = sors_f64(&s) - 0.5;
+
+            per (k = ZEPHYRUM; k < IV; k++)
+            {
+                z[k]  += g * (v - z[k]);
+                v     = z[k];
+            }
+            x[t] = (f32)(4.0 * v);
+        }
+    }
+    a = auris_metiri(x, 48000, I, 48000, NIHIL, p);
+    si (a->planities_media < 0.2f)
+    {
+        imprimere("  strepitus angustus: planities %.3f\n",
+                  (duplex)a->planities_media);
+    }
+    CREDO_VERUM(a->planities_media >= 0.2f);
+    b = auris_metiri(_sinus(0.5, 440.0, 48000, 48000, p), 48000, I,
+                     48000, NIHIL, p);
+    CREDO_VERUM(b->planities_media < 0.05f);
+
+    /* I5: continuum (DC) centrum et bandas non movet */
+    x = _sinus(0.5, 2400.0, 48000, 48000, p);
+    y = (f32*)piscina_allocare(p, 48000 * magnitudo(f32));
+    per (t = ZEPHYRUM; t < 48000; t++)
+    {
+        y[t] = x[t] - 0.125f;
+    }
+    a = auris_metiri(x, 48000, I, 48000, NIHIL, p);
+    b = auris_metiri(y, 48000, I, 48000, NIHIL, p);
+    imprimere("  DC: centrum %.0f / %.0f Hz, infimum %.1f / %.1f dB\n",
+              (duplex)a->centrum_medium, (duplex)b->centrum_medium,
+              (duplex)a->tabulae[L].bandae[ZEPHYRUM],
+              (duplex)b->tabulae[L].bandae[ZEPHYRUM]);
+    CREDO_F32_PROXIMUS(b->centrum_medium, a->centrum_medium,
+                       0.01f * a->centrum_medium);
+    CREDO_AEQUALIS_I32(b->banda_dominans, a->banda_dominans);
+    CREDO_F32_PROXIMUS(b->tabulae[L].bandae[ZEPHYRUM],
+                       a->tabulae[L].bandae[ZEPHYRUM], 3.0f);
+    CREDO_F32_PROXIMUS(b->continuum, -0.125f, 0.001f);
+    piscina_destruere(p);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "gradus et forma (sinus)", _gradus_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1128,6 +1261,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "nota", _nota_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "praeparata (D9)", _praeparata_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "recensio finalis (I1-I5)", _recensio_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

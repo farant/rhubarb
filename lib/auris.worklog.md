@@ -213,3 +213,64 @@ well above the noise counts.
   separate them are filed as desideratum 01M7K9EX32: noise share in the
   body, decay constant, grain/micro-onset density, onset noise-to-tone
   ratio, and event rate and regularity. These feed arc step 4.
+
+## 2026-11-17 - Final review fix pass (I1-I7)
+
+A fresh reviewer read the whole branch. It found nothing Critical and
+five Important problems, and I raised two of its Minors. Each fix has a
+test that failed first (`recensio finalis` sections in probatio_auris
+and probatio_auris_relatio).
+
+- **I1, onsets.** A steady tone produced 21 onsets because flux ripple
+  (3e-5..2e-4) cleared the absolute floor. An onset frame now also needs:
+  (b) new power (summed per-bin power increases) of at least 10% of the
+  frame's power; (c) windowed power rising from the previous frame; and
+  (d) flux within 60 dB of the sound's maximum flux.
+  - Amplitude-domain novelty was tried first and failed: an aliasing
+    square wave (cantus) has many tiny wandering bins, and summed linear
+    amplitude counted them as new.
+  - Without (c), the window crossing the sound's end splatters the
+    spectrum and fires an onset (seen at 0.93 s on a 1 s sine).
+  - Without (d), once DC is removed (I5), the leftover constant in the
+    silence between clicks gets truncated at the end and fires.
+  - Results: sine 1, tonus 1, cantus c4 e4 g4 c5 = 4, crepitus 44.
+  - Pitfall I hit: `-cantus c4 e4 g4 c5` unquoted renders only "c4".
+- **Still open (deferred):** legato onsets are rectified about 60 ms
+  early. The refinement looks for the first sample at half the local
+  maximum, which only works when the note starts from silence.
+- **I2, pitch above range.** YIN now searches from lag 2. If the first
+  dip below threshold sits at a lag shorter than `mora_minima`, the frame
+  is unvoiced. Before, a 3 kHz tone read as 1500.7 Hz with fiducia 1.00.
+- **I3, partials for short sounds.** The window now covers only the part
+  of the 8192 span that lies inside the sound, and it is a 4-term
+  Blackman-Harris (side lobes −92 dB, below the −60 dB peak floor),
+  normalised by the sum of its weights.
+  - Before, a 33 ms sound was effectively rectangular-windowed and its
+    zero-padded side lobes became 16 "partials".
+  - This was the cost of the T7 ruling that removed the side-lobe mask,
+    and it landed.
+  - baculum now reads 903.7 Hz with harmonics at 2 and 3.
+- **I4, flatness.** Flatness is now measured over the occupied band, from
+  1% to 99% of cumulative energy, at least an octave and 8 bins wide.
+  - Noise textures went from 0.00 to 0.10–0.16, and hi-hats to 0.44–0.55.
+  - Tones stay at or below 0.009. White noise reads about 0.56
+    (single-frame periodogram, e^−γ); the header comment is fixed.
+  - passus against tonus differs by 0.097, just under the 0.1 word
+    threshold. The thresholds are arc step 4's to retune.
+- **I5, DC.** The mean is subtracted before every spectral pass (frames,
+  partials) and in onset rectification. radius's centroid went from 2390
+  to 2701 Hz. The 20–40 Hz DC band also disappears from the picture,
+  while the `continuum` fault still reports the DC.
+- **I6, loudness of short sounds.** A sound under 400 ms now prints
+  "nimis brevis" instead of −120 LUFS. Short-term max and range (3 s
+  windows) print "absens" on sounds under 3 s. JSON gives null for both.
+- **I7, comparison (spec IV.5).**
+  - Each group now shows both values and the difference: "a / b (+d)",
+    rounded, never "-0".
+  - New groups: loudness (integrated and range), the 7 bands with the
+    dominant band, pitch difference in cents, and stereo when either
+    side is stereo (a mono side prints "mono").
+  - A silent side prints "-" for attack and centroid; it printed
+    "-1000 ms" and "(-1000) Hz" before.
+- The praeparata TSV was rewritten: flatness changed on every preset and
+  radius's centroid moved because of DC. No other column changed.

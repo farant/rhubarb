@@ -36,11 +36,15 @@
  *              medium grave 250-500, medium 500-2k, medium acutum
  *              2k-4k, praesentia 4k-6k, splendor 6k-20k Hz
  *   forma      centrum (claritas, Hz), declinatio (85% energiae infra,
- *              Hz), planities (0 tonus .. 1 strepitus), fluxus
- *              (novitas spectri); series
+ *              Hz), planities (Wiener, in banda occupata 1%..99%
+ *              energiae, lata saltem octava: 0 tonus .. ~0.56
+ *              strepitus albus - periodogramma unius tabulae), fluxus
+ *              (novitas spectri); series; spectrum sine continuo (DC)
  *   initia     tempora ubi aliquid novum incipit (fluxus supra medianam
- *              currentem); tempus in exemplis RECTIFICATUM (~5 ms), non
- *              medium tabulae; AurisTabula.initium tabulam signat
+ *              currentem, potentia nova >= 10% tabulae, potentia
+ *              crescens, intra LX dB fluxus maximi); tempus in
+ *              exemplis RECTIFICATUM (~5 ms), non medium tabulae;
+ *              AurisTabula.initium tabulam signat
  *   altitudo   YIN (de Cheveigne et Kawahara 2002), 50 Hz - min(2000,
  *              Nyquist/4); fiducia 0..1; tabulae non vocales signatae;
  *              summarium = mediana vocalium
@@ -118,7 +122,7 @@ nomen structura {
     f32 bandae[AURIS_BANDAE];    /* dB, aut AURIS_ABSENS */
     f32 centrum;                 /* Hz */
     f32 declinatio;              /* Hz, 85% energiae infra */
-    f32 planities;               /* 0..1 */
+    f32 planities;               /* 0 .. ~0.56 (strepitus albus) */
     f32 fluxus;                  /* >= 0 */
     b32 initium;                 /* initium in hac tabula */
     f32 altitudo;                /* Hz; 0 si non vocalis */

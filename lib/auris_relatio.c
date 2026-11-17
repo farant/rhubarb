@@ -121,6 +121,65 @@ _columna (
     }
 }
 
+/* fenestra mensurae (CD ms BS.1770, III s EBU 3342) sono longior:
+ * sonoritas -120 ("silentium") falso legeretur - nulla est (recensio
+ * finalis I6) */
+interior b32
+_brevior (
+    constans AurisAnalysis* a,
+                       f64  secundae)
+{
+    redde (f64)a->quadra < secundae * (f64)a->frequentia;
+}
+
+/* sonoritas valida? ABSENS si fenestra sono longior */
+interior f32
+_sonoritas (
+    constans AurisAnalysis* a,
+                       f32  v,
+                       f64  fenestra)
+{
+    redde _brevior(a, fenestra) ? AURIS_ABSENS : v;
+}
+
+/* gradus bandarum toti sono: media energiae per tabulas, ABSENS supra
+ * Nyquist, fundus -120 */
+interior vacuum
+_bandae_summarium (
+    constans AurisAnalysis* a,
+                       f32* bandae)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < AURIS_BANDAE; k++)
+    {
+        f32 v = AURIS_FUNDUS_DBFS;
+        f64 p = 0.0;
+        i32 m = ZEPHYRUM;
+        i32 j;
+
+        per (j = ZEPHYRUM; j < a->tabularum_numerus; j++)
+        {
+            si (a->tabulae[j].bandae[k] == AURIS_ABSENS)
+            {
+                v = AURIS_ABSENS;
+                frange;
+            }
+            p += pow(10.0, (f64)a->tabulae[j].bandae[k] / 10.0);
+            m++;
+        }
+        si (v != AURIS_ABSENS && m > ZEPHYRUM && p > 0.0)
+        {
+            v = (f32)(10.0 * log10(p / (f64)m));
+            si (v < AURIS_FUNDUS_DBFS)
+            {
+                v = AURIS_FUNDUS_DBFS;
+            }
+        }
+        bandae[k] = v;
+    }
+}
+
 
 /* ==================================================
  * RELATIO
@@ -161,6 +220,7 @@ _summarium (
     i32 k;
     i32 ordo[AURIS_CHROMA];
     i32 n = ZEPHYRUM;
+    f32 bandae[AURIS_BANDAE];
 
     _l(t, "summarium\n  gradus      apex ");
     _db(t, a->apex_dbfs);
@@ -174,14 +234,21 @@ _summarium (
         _l(t, " · tonsa ");
         chorda_aedificator_appendere_i32(t, a->tonsa);
     }
-    _l(t, "\n  sonoritas   integrata ");
-    _n(t, (f64)a->sonoritas.integrata, I);
-    _l(t, " LUFS · ambitus ");
-    _n(t, (f64)a->sonoritas.ambitus, I);
-    _l(t, " LU · momentanea max ");
-    _n(t, (f64)a->sonoritas.momentanea_maxima, I);
-    _l(t, " · brevis max ");
-    _n(t, (f64)a->sonoritas.brevis_maxima, I);
+    si (_brevior(a, 0.4))
+    {
+        _l(t, "\n  sonoritas   nimis brevis (< 400 ms: BS.1770 nulla)");
+    }
+    alioquin
+    {
+        _l(t, "\n  sonoritas   integrata ");
+        _n(t, (f64)a->sonoritas.integrata, I);
+        _l(t, " LUFS · ambitus ");
+        _db(t, _sonoritas(a, a->sonoritas.ambitus, 3.0));
+        _l(t, " LU · momentanea max ");
+        _n(t, (f64)a->sonoritas.momentanea_maxima, I);
+        _l(t, " · brevis max ");
+        _db(t, _sonoritas(a, a->sonoritas.brevis_maxima, 3.0));
+    }
     _l(t, "\n  involucrum  impetus ");
     _ms(t, a->impetus);
     _l(t, " · apex ad ");
@@ -193,35 +260,13 @@ _summarium (
     _l(t, " · sonans ");
     _n(t, (f64)a->longitudo_sonans, III);
     _l(t, " s\n  bandae     ");
+    _bandae_summarium(a, bandae);
     per (k = ZEPHYRUM; k < AURIS_BANDAE; k++)
     {
-        f32 v = AURIS_FUNDUS_DBFS;
-        f64 p = 0.0;
-        i32 m = ZEPHYRUM;
-        i32 j;
-
-        per (j = ZEPHYRUM; j < a->tabularum_numerus; j++)
-        {
-            si (a->tabulae[j].bandae[k] == AURIS_ABSENS)
-            {
-                v = AURIS_ABSENS;
-                frange;
-            }
-            p += pow(10.0, (f64)a->tabulae[j].bandae[k] / 10.0);
-            m++;
-        }
-        si (v != AURIS_ABSENS && m > ZEPHYRUM && p > 0.0)
-        {
-            v = (f32)(10.0 * log10(p / (f64)m));
-            si (v < AURIS_FUNDUS_DBFS)
-            {
-                v = AURIS_FUNDUS_DBFS;
-            }
-        }
         _l(t, k == ZEPHYRUM ? " " : " · ");
         _l(t, auris_bandae_titulus(k));
         _l(t, " ");
-        _db(t, v);
+        _db(t, bandae[k]);
     }
     _l(t, " (dominans: ");
     _l(t, auris_bandae_titulus(a->banda_dominans));
@@ -626,11 +671,14 @@ auris_json_scribere (
                          json_integer_creare(piscina, (s64)a->tonsa));
     _ponere(s, "rms_dbfs", piscina, a->rms_dbfs);
     _ponere(s, "crista_db", piscina, a->crista_db);
-    _ponere(so, "integrata", piscina, a->sonoritas.integrata);
-    _ponere(so, "ambitus", piscina, a->sonoritas.ambitus);
+    _ponere(so, "integrata", piscina,
+            _sonoritas(a, a->sonoritas.integrata, 0.4));
+    _ponere(so, "ambitus", piscina,
+            _sonoritas(a, a->sonoritas.ambitus, 3.0));
     _ponere(so, "momentanea_maxima", piscina,
-            a->sonoritas.momentanea_maxima);
-    _ponere(so, "brevis_maxima", piscina, a->sonoritas.brevis_maxima);
+            _sonoritas(a, a->sonoritas.momentanea_maxima, 0.4));
+    _ponere(so, "brevis_maxima", piscina,
+            _sonoritas(a, a->sonoritas.brevis_maxima, 3.0));
     json_objectum_ponere(s, "sonoritas", so);
     _ponere(s, "impetus", piscina, a->impetus);
     _ponere(s, "tempus_apicis", piscina, a->tempus_apicis);
@@ -747,6 +795,64 @@ _verbum (
     *ullum = VERUM;
 }
 
+/* " (+d)" rotunda ad decimales; -0 numquam */
+interior vacuum
+_differentia (
+    ChordaAedificator* t,
+                  f64  d,
+                  i32  decimales)
+{
+    f64 unitas = pow(10.0, -(f64)decimales);
+
+    si (d != d || d > 1e30 || d < -1e30)
+    {
+        redde;
+    }
+    d = floor(d / unitas + 0.5) * unitas;
+    si (d == 0.0)
+    {
+        d = 0.0;
+    }
+    _l(t, d < 0.0 ? " (" : " (+");
+    _n(t, d, decimales);
+    _l(t, ")");
+}
+
+/* "a / b (+d)"; latus invalidum -> 'absens', differentia nulla
+ * (spec IV.5: valores ambo et differentia per gregem) */
+interior vacuum
+_par_si (
+     ChordaAedificator* t,
+                   f64  a,
+                   b32  a_valet,
+                   f64  b,
+                   b32  b_valet,
+                   i32  decimales,
+    constans character* absens)
+{
+    si (a_valet)
+    {
+        _n(t, a, decimales);
+    }
+    alioquin
+    {
+        _l(t, absens);
+    }
+    _l(t, " / ");
+    si (b_valet)
+    {
+        _n(t, b, decimales);
+    }
+    alioquin
+    {
+        _l(t, absens);
+    }
+    si (a_valet && b_valet)
+    {
+        _differentia(t, b - a, decimales);
+    }
+}
+
 interior vacuum
 _par (
     ChordaAedificator* t,
@@ -754,9 +860,18 @@ _par (
                   f64  b,
                   i32  decimales)
 {
-    _n(t, a, decimales);
-    _l(t, " / ");
-    _n(t, b, decimales);
+    _par_si(t, a, VERUM, b, VERUM, decimales, "-");
+}
+
+/* par ABSENS sciens (bandae, sonoritas) */
+interior vacuum
+_par_db (
+    ChordaAedificator* t,
+                  f32  a,
+                  f32  b)
+{
+    _par_si(t, (f64)a, a != AURIS_ABSENS, (f64)b, b != AURIS_ABSENS, I,
+            "-");
 }
 
 vacuum
@@ -775,6 +890,8 @@ auris_conferre (
                   b32  forma_diversa;
                   f64  d;
                   i32  k;
+                  f32  bandae_a[AURIS_BANDAE];
+                  f32  bandae_b[AURIS_BANDAE];
 
     _l(t, "collatio: A = ");
     chorda_aedificator_appendere_chorda(t, fons_a);
@@ -803,10 +920,22 @@ auris_conferre (
     _par(t, (f64)a->rms_dbfs, (f64)b->rms_dbfs, I);
     _l(t, " dBFS · apex ");
     _par(t, (f64)a->apex_dbfs, (f64)b->apex_dbfs, I);
-    _l(t, " dBFS · integrata ");
-    _par(t, (f64)a->sonoritas.integrata, (f64)b->sonoritas.integrata,
-        I);
-    _l(t, " LUFS\n");
+    _l(t, " dBFS\n");
+    /* sonoritas: latus brevius fenestra '-' */
+    si (_brevior(a, 0.4) && _brevior(b, 0.4))
+    {
+        _l(t, "  sonoritas   nimis brevis (< 400 ms)\n");
+    }
+    alioquin
+    {
+        _l(t, "  sonoritas   integrata ");
+        _par_db(t, _sonoritas(a, a->sonoritas.integrata, 0.4),
+                _sonoritas(b, b->sonoritas.integrata, 0.4));
+        _l(t, " LUFS · ambitus ");
+        _par_db(t, _sonoritas(a, a->sonoritas.ambitus, 3.0),
+                _sonoritas(b, b->sonoritas.ambitus, 3.0));
+        _l(t, " LU\n");
+    }
     d = (f64)b->rms_dbfs - (f64)a->rms_dbfs;
     si (d >= AURIS_LIMITES[LIMES_GRADUS])
     {
@@ -818,8 +947,9 @@ auris_conferre (
     }
     /* involucrum */
     _l(t, "  involucrum  impetus ");
-    _par(t, (f64)a->impetus * 1000.0, (f64)b->impetus * 1000.0,
-         ZEPHYRUM);
+    _par_si(t, (f64)a->impetus * 1000.0, a->impetus >= 0.0f,
+            (f64)b->impetus * 1000.0, b->impetus >= 0.0f, ZEPHYRUM,
+            "-");
     _l(t, " ms · sonans ");
     _par(t, (f64)a->longitudo_sonans, (f64)b->longitudo_sonans, III);
     _l(t, " s\n");
@@ -854,9 +984,27 @@ auris_conferre (
             _verbum(verba, &ullum, "brevior");
         }
     }
+    /* bandae */
+    _bandae_summarium(a, bandae_a);
+    _bandae_summarium(b, bandae_b);
+    _l(t, "  bandae     ");
+    per (k = ZEPHYRUM; k < AURIS_BANDAE; k++)
+    {
+        _l(t, k == ZEPHYRUM ? " " : " · ");
+        _l(t, auris_bandae_titulus(k));
+        _l(t, " ");
+        _par_db(t, bandae_a[k], bandae_b[k]);
+    }
+    _l(t, " dB · dominans ");
+    _l(t, a->silentium ? "-" : auris_bandae_titulus(a->banda_dominans));
+    _l(t, " / ");
+    _l(t, b->silentium ? "-" : auris_bandae_titulus(b->banda_dominans));
+    _l(t, "\n");
     /* forma */
     _l(t, "  forma       centrum ");
-    _par(t, (f64)a->centrum_medium, (f64)b->centrum_medium, ZEPHYRUM);
+    _par_si(t, (f64)a->centrum_medium, a->centrum_medium > 0.0f,
+            (f64)b->centrum_medium, b->centrum_medium > 0.0f, ZEPHYRUM,
+            "-");
     _l(t, " Hz · planities ");
     _par(t, (f64)a->planities_media, (f64)b->planities_media, II);
     _l(t, "\n");
@@ -886,7 +1034,28 @@ auris_conferre (
     _nota(t, a->altitudo_media, p);
     _l(t, " / ");
     _nota(t, b->altitudo_media, p);
+    si (a->altitudo_media > 0.0f && b->altitudo_media > 0.0f)
+    {
+        _differentia(t, 1200.0 * log((f64)b->altitudo_media
+                                     / (f64)a->altitudo_media)
+                        / log(2.0), ZEPHYRUM);
+        _l(t, " cents");
+    }
     _l(t, "\n");
+    /* stereo */
+    si (a->stereo || b->stereo)
+    {
+        _l(t, "  stereo      correlatio ");
+        _par_si(t, (f64)a->correlatio, a->stereo, (f64)b->correlatio,
+                b->stereo, II, "mono");
+        _l(t, " · latitudo ");
+        _par_si(t, (f64)a->latitudo, a->stereo, (f64)b->latitudo,
+                b->stereo, II, "mono");
+        _l(t, " · aequilibrium ");
+        _par_si(t, (f64)a->aequilibrium_db, a->stereo,
+                (f64)b->aequilibrium_db, b->stereo, I, "mono");
+        _l(t, " dB\n");
+    }
     si (   a->altitudo_media > 0.0f && b->altitudo_media > 0.0f
         && (f64)a->vocalium_pars >= AURIS_LIMITES[LIMES_VOCALIA]
         && (f64)b->vocalium_pars >= AURIS_LIMITES[LIMES_VOCALIA])
