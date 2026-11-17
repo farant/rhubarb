@@ -75,7 +75,9 @@ nomen Xar* (*CommunioApplicatioReplicae)(
  *   ULTIMUS    mora transacta: lineam tolle, aperi notas, aliter
  *              summarium
  *   FINIS      res NIHIL: exspectatio finita sine ULTIMO - lineam tolle
- * VERUM = apertum. */
+ * VERUM = apertum. Post ULTIMUM nulla vocatio eiusdem tactus (etiam si
+ * uncus in eo claudit). 'res' valet donec uncus redit AUT bibliothecam
+ * claudit: post clausuram ex unco ne legatur. */
 nomen enumeratio {
     COMMUNIO_TACTUS_PRIMUS = ZEPHYRUM,
     COMMUNIO_TACTUS_EXSPECTANS,

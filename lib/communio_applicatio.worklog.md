@@ -208,3 +208,44 @@ Deferred (ledger note, not fixed):
   from `mutata` on the index, sign-in and 401 paths (read clean, not
   tested); the fixed 40-poll wait for the ULTIMUS timer; fixed /tmp
   names; the surviving "second wake re-notes" plant.
+
+## 2026-11-17 - three deferred minors tied up (Fran: "lets go ahead with 1-3")
+
+1. **ULTIMUS is the last word.** `_tactus_hora` now takes the waiting
+   ids into a local and clears `ca->tactus_res` BEFORE calling the hook,
+   so a hook that closes the library inside ULTIMUS no longer gets a
+   FINIS on top (close calls `_tactum_finire(ca, VERUM)`, which sends
+   FINIS only while a wait is alive). RED before (four calls), GREEN
+   after (three). Header: no call follows ULTIMUS for the same tap, and
+   `res` is valid until the hook returns OR closes the library - after
+   a close from the hook it must not be read (close frees the scratch
+   arena the ids live in; the same was already true for ITERUM). I did
+   not make `res` survive the close: there is no way to turn a read of
+   freed memory red in this suite, so the rule is written down instead.
+2. **Close from inside every tap mode** - new section "claudere in
+   modis tactus": PRIMUS (no ids; unknown id -> no EXSPECTANS after),
+   ITERUM (FINIS delivered inside, nothing after), ULTIMUS, FINIS
+   (second tap: no PRIMUS after; ITERUM that opened: no `mutata`
+   after). Only ULTIMUS was wrong. The fake app's `claudere_exspectans`
+   became `claudere_in_tactu` + `claudere_modus`.
+3. **Second wake re-notes the empty-pull baseline (C5)** - new step in
+   "excitatio (tergum)". Wake 1 with nothing new, drive A just until
+   its empty pull lands (before the C ms inspection; retried up to V
+   times on a slow machine), B writes and sends, A sleeps CL ms (the
+   inspection is now overdue), wake 2, ONE poll of A alone (the server
+   has not answered yet): the window must still be open. The first
+   version of this step did not sleep and let both reactors run; the
+   new pull finished before the inspection fired and the plant stayed
+   green - the overdue inspection is what makes the old baseline bite.
+
+Plants, all red, file restored identical: ULTIMUS detach removed;
+baseline noted only on the first wake; `clausa` not checked after FINIS
+in `_pulsus_tactus`; `clausa` not checked after PRIMUS. Not planted
+(no observable difference, guarded again further down): the `clausa`
+checks after ITERUM and after ULTIMUS. Suite XVI/XVI (CCCLXX) three
+times.
+
+Still deferred: timers armed by `communio_cliens` after a close from a
+hook; XV s loading line on a revoked device; un-wiped token copies;
+fixed 40-poll wait and fixed /tmp names in tests; close from `mutata`
+on the index, sign-in and 401 paths untested.

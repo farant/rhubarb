@@ -388,16 +388,20 @@ _tactus_hora (
     vacuum* datum)
 {
     CommunioApplicatio* ca = (CommunioApplicatio*)datum;
+                   Xar* res;
 
     ca->hora_tactus_viva = FALSUM;
     si (ca->clausa)
     {
         redde;
     }
-    si (ca->tactus_res && ca->tactus)
+    /* exspectatio HIC finitur, ante uncum: ULTIMUS verbum ultimum est -
+     * clausura ex unco FINIS non addit */
+    res             = ca->tactus_res;
+    ca->tactus_res  = NIHIL;
+    si (res && ca->tactus)
     {
-        (vacuum)ca->tactus(ca->ctx, ca->tactus_res,
-            COMMUNIO_TACTUS_ULTIMUS);
+        (vacuum)ca->tactus(ca->ctx, res, COMMUNIO_TACTUS_ULTIMUS);
         si (ca->clausa)
         {
             redde;

@@ -83,8 +83,9 @@ nomen structura {
      CommunioApplicatio* claudenda;
     /* mutata claudit cum acta huius replicae adsunt */
                  chorda claudere_post_replicam;
-    /* tactus claudit in EXSPECTANS */
-                    b32 claudere_exspectans;
+    /* tactus claudit in modo dato */
+                    b32 claudere_in_tactu;
+    CommunioTactusModus claudere_modus;
                     b32 clausit;
     /* recensio finalis: mutata incipere vocat cum acta huius replicae
      * creverunt (applicatio "fac ut communio currat") */
@@ -239,8 +240,8 @@ _tactus (
         f->responsa[f->tactus]     = responsum;
     }
     f->tactus++;
-    si (   f->claudenda && !f->clausit && f->claudere_exspectans
-        && modus == COMMUNIO_TACTUS_EXSPECTANS)
+    si (   f->claudenda && !f->clausit && f->claudere_in_tactu
+        && modus == f->claudere_modus)
     {
         f->clausit = VERUM;
         communio_applicationem_claudere(f->claudenda);
@@ -1517,10 +1518,11 @@ _sectio_claudere_in_unco (
     communio_applicatio_incipere(ca);
     agere(&o, CC);
     communio_applicatio_tactus_moram_ponere(ca, CC);
-    fa.claudenda            = ca;
-    fa.claudere_exspectans  = VERUM;
-    fa.tactus               = ZEPHYRUM;
-    mutationes              = fa.mutationes;
+    fa.claudenda          = ca;
+    fa.claudere_in_tactu  = VERUM;
+    fa.claudere_modus     = COMMUNIO_TACTUS_EXSPECTANS;
+    fa.tactus             = ZEPHYRUM;
+    mutationes            = fa.mutationes;
     tangere("ficta.res", ignota, FALSUM);
     CREDO_NECESSE(fa.clausit);
     /* clausura intra uncum exspectationem finit: FINIS (intra
@@ -1534,6 +1536,168 @@ _sectio_claudere_in_unco (
     CREDO_AEQUALIS_I32(fa.tactus, III);
     CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
     communio_applicationem_claudere(ca);
+    communio_applicationem_claudere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+}
+
+/* minora post recensionem: uncus tactus claudit in modo quolibet -
+ * post clausuram nulla vocatio; ULTIMUS verbum ultimum manet */
+interior CommunioApplicatio*
+claudendam_parare (
+                  Orbis* o,
+                  Ficta* f,
+                Volumen* v,
+           TestaAmbitus* a,
+    CommunioTactusModus  modus)
+{
+    CommunioApplicatio* ca;
+
+    ca = applicationem(o, &o->notans.v, f, v, o->via_a);
+    si (!ca)
+    {
+        redde NIHIL;
+    }
+    communio_applicatio_pulsum_parare(ca, a);
+    communio_applicatio_incipere(ca);
+    agere(o, CC);
+    communio_applicatio_tactus_moram_ponere(ca, CC);
+    f->claudenda          = ca;
+    f->claudere_in_tactu  = VERUM;
+    f->claudere_modus     = modus;
+    f->tactus             = ZEPHYRUM;
+    redde ca;
+}
+
+interior vacuum
+_sectio_claudere_in_modis (
+    CredoContextus* c)
+{
+                 Orbis  o;
+               Volumen* va;
+               Volumen* vb;
+                 Ficta  fa;
+                 Ficta  fb;
+    CommunioApplicatio* ca;
+    CommunioApplicatio* cb;
+          TestaAmbitus  a;
+             character  ignota[CXXVIII];
+                   i32  mutationes;
+                   i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));
+    va = volumen_temporarium(piscina, PRAEFIXUM "_t");
+    vb = volumen_temporarium(piscina, PRAEFIXUM "_u");
+    CREDO_NECESSE(va && vb);
+    cb = applicationem(&o, &o.notans.v, &fb, vb, o.via_b);
+    CREDO_NECESSE_NON_NIHIL(cb);
+    communio_applicatio_incipere(cb);
+    ambitum_fictum(&a);
+    sprintf(ignota, "%s:nulla", chorda_ut_cstr(volumen_replica(vb),
+        piscina));
+
+    CREDO_GRADUS("PRIMUS sine rebus claudit: una vocatio");
+    ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_PRIMUS);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    mutationes = fa.mutationes;
+    tangere("ficta.res", NIHIL, FALSUM);
+    CREDO_NECESSE(fa.clausit);
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, I);
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+
+    CREDO_GRADUS("PRIMUS cum re ignota claudit: nullum EXSPECTANS");
+    ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_PRIMUS);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    mutationes = fa.mutationes;
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_NECESSE(fa.clausit);
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, I);
+    CREDO_VERUM(tactus_fuit(&fa, ZEPHYRUM, COMMUNIO_TACTUS_PRIMUS,
+        FALSUM, FALSUM));
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+
+    CREDO_GRADUS("ITERUM claudit: FINIS intra, nihil post");
+    ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_ITERUM);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    CREDO_NECESSE(actum(vb, "p"));
+    communio_applicatio_excitare(cb);
+    per (k = ZEPHYRUM; k < D && !fa.clausit; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(fa.clausit);
+    mutationes = fa.mutationes;
+    CREDO_NECESSE(actum(vb, "q"));
+    communio_applicatio_excitare(cb);
+    agere(&o, D);
+    CREDO_AEQUALIS_I32(fa.tactus, IV);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_ITERUM, FALSUM,
+        FALSUM));
+    CREDO_VERUM(tactus_fuit(&fa, III, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+
+    CREDO_GRADUS("ULTIMUS claudit: verbum ultimum, nullum FINIS");
+    ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_ULTIMUS);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    per (k = ZEPHYRUM; k < C && !fa.clausit; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(fa.clausit);
+    mutationes = fa.mutationes;
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_ULTIMUS, FALSUM,
+        VERUM));
+    CREDO_AEQUALIS_I32(fa.res_numerus[II], I);
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+
+    CREDO_GRADUS("FINIS claudit (tactus novus): nullum PRIMUS post");
+    ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_FINIS);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    mutationes = fa.mutationes;
+    tangere("ficta.res", NIHIL, FALSUM);
+    CREDO_NECESSE(fa.clausit);
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, III);
+    CREDO_VERUM(tactus_fuit(&fa, II, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
+
+    CREDO_GRADUS("FINIS claudit (ITERUM aperuit): nulla mutatio post");
+    ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_FINIS);
+    CREDO_NECESSE_NON_NIHIL(ca);
+    sprintf(ignota, "%s:z", chorda_ut_cstr(volumen_replica(vb),
+        piscina));
+    tangere("ficta.res", ignota, FALSUM);
+    CREDO_AEQUALIS_I32(fa.tactus, II);
+    CREDO_NECESSE(actum(vb, "z"));
+    communio_applicatio_excitare(cb);
+    per (k = ZEPHYRUM; k < D && !fa.clausit; k++)
+    {
+        (vacuum)reactor_poll(o.reactor, X);
+    }
+    CREDO_NECESSE(fa.clausit);
+    mutationes  = fa.mutationes;
+    k           = fa.tactus;
+    CREDO_VERUM(tactus_fuit(&fa, k - I, COMMUNIO_TACTUS_FINIS, VERUM,
+        VERUM));
+    CREDO_VERUM(tactus_fuit(&fa, k - II, COMMUNIO_TACTUS_ITERUM, FALSUM,
+        VERUM));
+    agere(&o, CD);
+    CREDO_AEQUALIS_I32(fa.tactus, k);
+    CREDO_AEQUALIS_I32(fa.mutationes, mutationes);
     communio_applicationem_claudere(cb);
     volumen_claudere(va);
     volumen_claudere(vb);
@@ -1656,6 +1820,9 @@ _sectio_excitatio (
                 TestaAmbitus  a;
                      Finitio  f;
                      Finitio  g;
+                         b32  assecuta;
+                         i32  vacuae;
+                         i32  gyri;
                          i32  recepta;
                          i32  petitiones;
                          i32  k;
@@ -1746,6 +1913,55 @@ _sectio_excitatio (
     CREDO_VERUM(donec_finita(&o, ra, &f, M * V));
     CREDO_VERUM(donec_finita(&o, ra, &g, M * V));
     ambo_agere(&o, ra, CC);
+    CREDO_AEQUALIS_I32(f.vocationes, I);
+    CREDO_AEQUALIS_I32(g.vocationes, I);
+    CREDO_AEQUALIS_I32((i32)f.exitus, (i32)TESTA_EXCITATIO_NOVA);
+    CREDO_AEQUALIS_I32((i32)g.exitus, (i32)TESTA_EXCITATIO_NOVA);
+    CREDO_AEQUALIS_I32(acta_replicae(va, volumen_replica(vb)),
+        acta_communicanda(vb));
+
+    CREDO_GRADUS("excitatio altera post tractionem vacuam: iterum"
+        " notat (C5)");
+    /* prima nihil novi habet: tractio vacua ANTE inspectionem (C ms)
+     * finitur; deinde B scribit et excitatio altera venit - tractio
+     * vacua illa fenestram non finiat ante quam acta alterius adsunt */
+    ambo_agere(&o, ra, CC);
+    assecuta = FALSUM;
+    per (k = ZEPHYRUM; k < V && !assecuta; k++)
+    {
+        vacuae = communio_applicatio_status(ca).tractiones_vacuae;
+        pulsu_excitare(vb, "p", &f);
+        per (gyri = ZEPHYRUM; gyri < VIII
+             && communio_applicatio_status(ca).tractiones_vacuae
+                 == vacuae; gyri++)
+        {
+            (vacuum)reactor_poll(o.reactor, V);
+            (vacuum)reactor_poll(ra, V);
+        }
+        assecuta = f.vocationes == ZEPHYRUM
+            && communio_applicatio_status(ca).tractiones_vacuae
+                > vacuae;
+        si (!assecuta)
+        {
+            /* machina tarda: inspectio praevenit - iterum */
+            CREDO_NECESSE(donec_finita(&o, ra, &f, M * V));
+            ambo_agere(&o, ra, CC);
+        }
+    }
+    CREDO_NECESSE(assecuta);
+    CREDO_NECESSE(actum(vb, "t"));
+    CREDO_NECESSE(donec_missa(&o, cb, vb));
+    CREDO_VERUM(acta_replicae(va, volumen_replica(vb))
+        < acta_communicanda(vb));
+    /* A dormit ultra inspectionem (C ms): hora eius debita est cum
+     * excitatio altera venit, et PRIMA currit (servus nondum respondit)
+     * - tractio vacua prior fenestram non finiat */
+    agere(&o, CL);
+    pulsu_excitare(vb, "t", &g);
+    (vacuum)reactor_poll(ra, V);
+    CREDO_AEQUALIS_I32(f.vocationes, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(g.vocationes, ZEPHYRUM);
+    CREDO_VERUM(donec_finita(&o, ra, &g, M * V));
     CREDO_AEQUALIS_I32(f.vocationes, I);
     CREDO_AEQUALIS_I32(g.vocationes, I);
     CREDO_AEQUALIS_I32((i32)f.exitus, (i32)TESTA_EXCITATIO_NOVA);
@@ -1998,6 +2214,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "claudere in unco", _sectio_claudere_in_unco, _parare, _purgare,
         NIHIL, NIHIL },
+    { "claudere in modis tactus", _sectio_claudere_in_modis, _parare,
+        _purgare, NIHIL, NIHIL },
     { "excitatio (tergum)", _sectio_excitatio, _parare, _purgare, NIHIL,
         NIHIL },
     { "revocatus in fenestra", _sectio_revocatus_in_fenestra, _parare,
