@@ -13,6 +13,8 @@
  * materias (color basis, textura, excisio alpha ut MASK cum limine,
  * emissio, bilateralis, involutio s et t), texturas ut PNG insertas,
  * signa nodorum ut extras.tags ("walkable", "collidable", "water"),
+ * unitates mundi (Statua.unitates_mundi) ut extras scaenae
+ * {"units": "world"} - statua sine signo extras scaenae non accipit,
  * cyclos ut animationes (LINEAR aut STEP) cum titulis suis; canales
  * cycli unius qui tempora eadem habent tabulam temporum unam
  * communicant.

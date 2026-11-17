@@ -23,6 +23,10 @@
  * Forma inopinata (extras non objectum, moments non tabulatum,
  * elementum sine nomine non vacuo aut sine tempore numerico non
  * negativo) praeteritur - numquam recusatio, ut extras.tags.
+ *
+ * UNITATES: extras scaenae ordinariae {"units": "world"} (scriptor
+ * noster pro statuis plasticae) Statua.unitates_mundi VERUM dat;
+ * absens aut valor alius: FALSUM (mensura ignota).
 
  *
  * APPROXIMAT (figura et colores picti recti manent): alpha BLEND fit

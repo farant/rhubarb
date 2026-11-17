@@ -682,6 +682,15 @@ _nodi (
         }
     }
     json_objectum_ponere(scaena, "nodes", radices);
+    si (s->unitates_mundi)
+    {
+        /* extras scaenae: mensurae statuae unitates mundi sunt */
+        JsonValor* extra = json_objectum_creare(sc->piscina);
+
+        json_objectum_ponere(extra, "units",
+            json_chorda_creare_literis(sc->piscina, "world"));
+        json_objectum_ponere(scaena, "extras", extra);
+    }
     json_tabulatum_addere(scaenae, scaena);
     json_objectum_ponere(radix, "scene", _numerus(sc, ZEPHYRUM));
     json_objectum_ponere(radix, "scenes", scaenae);

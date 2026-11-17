@@ -128,6 +128,11 @@ nomen structura {
                                        * tegens (statua_finire);
                                        * cycli eam excedere possunt */
                    f32 radius;
+                   b32 unitates_mundi; /* mensurae statuae unitates
+                                       * mundi sunt (plastica: persona
+                                       * II alta); FALSUM: mensura
+                                       * ignota, mundus statuam ad
+                                       * altitudinem suam aptat */
 } Statua;
 
 /*

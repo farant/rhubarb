@@ -2867,10 +2867,12 @@ plastica_legere_arboris (
         memcpy(f.articuli, p.articuli,
             p.articulorum * magnitudo(i32));
     }
-    f.articulorum  = p.articulorum;
-    f.figura       = p.figura;
-    f.successus    = VERUM;
-    f.statua       = s;
-    f.partes       = p.partes;
+    /* plagula in unitatibus mundi scribitur (persona II alta) */
+    s->unitates_mundi  = VERUM;
+    f.articulorum      = p.articulorum;
+    f.figura           = p.figura;
+    f.successus        = VERUM;
+    f.statua           = s;
+    f.partes           = p.partes;
     redde f;
 }

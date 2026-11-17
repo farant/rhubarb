@@ -121,3 +121,29 @@ gives the humus its own arena, empties it and creates a new one.
 
 Test section "modus": different picture, same coverage, and the
 exemplaria ground is as stable under a shifted copy as Atkinson's.
+
+## 2026-11-17 - characters keep their own size (world units)
+
+`mundus_forma` fitted every model to 2 units tall. Right for bought
+models (arbitrary units), wrong for plastica figures, which are
+written in world units: a slime and a boar came out as tall as a
+person. Now `Statua.unitates_mundi` (set by `plastica_legere`, carried
+through the GLB as scene `extras: {"units":"world"}`) makes the scale
+1, held between 0.25 and 4 units of height; the width cap (3 units)
+still applies to both kinds.
+
+Trap found on the way: the body's picture box was centred a fixed 1
+unit above the feet (`_medium_corporis`), with the scaled bounding
+sphere as radius. A 0.4-unit figure at scale 1 fell entirely outside
+its own box and drew nothing. `MundusForma.altitudo` (scaled rest
+height) now places the box at half the real height. The camera still
+uses the fixed 1 unit, so the view does not shift with the character.
+
+Not changed: collision radius, door prompt height. Creatures built
+before this date have no flag in their GLB and are still fitted to 2
+units until rebuilt with `bin/plastica condere`.
+
+Test note: in the oblique view a bigger body's footprint reaches
+further DOWN the screen, so "same bottom pixel row" is not a valid
+check for "same feet"; the test checks the small picture lies inside
+the big one, near its bottom.
