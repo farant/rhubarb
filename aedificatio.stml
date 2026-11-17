@@ -124,6 +124,86 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/neumae" provenientia="relatio"/>
   </actio>
+  <!-- statuae (statuae-plan T6): statuae GLB in volumine vici
+       (addere / removere / enumerare) et quadra earum in PNG
+       (pingere) - oculi Claudii et Frani ante latus -->
+  <actio titulus="statuae" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/statuae_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/statuae"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/statuae/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/statuae_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/statuae" provenientia="relatio"/>
+  </actio>
+  <!-- plastica (plastica-plan T3): res plasticae (descriptiones
+       STML) in paginam aspectuum PNG (specimen) - oculi Claudii in
+       rem quam finxit -->
+  <actio titulus="plastica" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/plastica_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/plastica"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/plastica/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/plastica_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/plastica" provenientia="relatio"/>
+  </actio>
+  <!-- graphis (graphis-plan T4): picturae planae (descriptiones
+       STML) in schedam PNG (specimen), partem auctam (quadrum) et
+       iudicium (iudicare) - oculi Claudii in picturam quam pinxit -->
+  <actio titulus="graphis" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/graphis_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/graphis"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/graphis/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/graphis_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/graphis" provenientia="relatio"/>
+  </actio>
+  <!-- scaena (graphis-plan T7): plagulae scaenarum
+       (apps/scaena/loci) in prospectus compositae et in volumen
+       vici conditae (condere), remotae (removere), enumeratae
+       (index) -->
+  <actio titulus="scaena" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/scaena_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/scaena"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/scaena/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/scaena_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/scaena" provenientia="relatio"/>
+  </actio>
+  <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
+       volumen, et pictura rei in loco ut latus $world eam pingeret -->
+  <actio titulus="mundus" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/mundus_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/mundus"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/mundus/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/mundus_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/mundus" provenientia="relatio"/>
+  </actio>
   <!-- clonare (pythonica S3): clonefile(2) arborum pro photographiis
        silvae (silva._clonare_ignorata) -->
   <actio titulus="clonare" genus="institutio">
