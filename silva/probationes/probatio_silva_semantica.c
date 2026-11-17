@@ -2577,6 +2577,76 @@ s32 principale (vacuum)
             ZEPHYRUM);
     }
 
+
+    /* ========================================================
+     * PROBARE (M5b I.6b): nomen typi IGNOTUM intra 'sizeof(typus)'
+     * SEMEL nuntiatur (codex TYPUS_NOMINATUS_IGNOTUS, in ipso
+     * nomine), ut in declaratione quavis. Olim species sizeof media
+     * analysi non solvebatur et nomen ignotum ibi tacebat. Plagula
+     * sola (sine capitibus) analysatur - via oraculi silvae.
+     * Aestimatio posterior nuntium alterum non addit.
+     * ======================================================== */
+
+    {
+        constans character* fons_i =
+            "unsigned long g1(void)\n"
+            "{ return sizeof(Ignotus*); }\n";
+               SilvaParsura* parsura;
+             SilvaSemantica* sem;
+        constans SilvaNodus* collecti[IV];
+                        i32  numerus  = ZEPHYRUM;
+                        i32  ignoti   = ZEPHYRUM;
+                        i32  iterum   = ZEPHYRUM;
+                        i32  k;
+                        i32  m;
+
+        imprimere("\n--- Probans sizeof typi ignoti (M5b I.6b) ---\n");
+        parsura = _parsare(piscina, fons_i);
+        CREDO_NON_NIHIL (parsura);
+        sem = silva_c89_semantica_analysare(piscina, parsura);
+        CREDO_NON_NIHIL (sem);
+        m = (i32)silva_c89_diagnostica_numerus(sem);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            constans SemanticaDiagnosticum* d =
+                silva_c89_diagnosticum_per_indicem(sem, k);
+
+            si (   d != NIHIL
+                && d->codex
+                       == (s32)EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS)
+            {
+                ignoti++;
+                CREDO_AEQUALIS_I32 (d->linea, II);
+                CREDO_AEQUALIS_I32 (d->columna, XVII);
+            }
+        }
+        CREDO_AEQUALIS_I32 (ignoti, I);
+        _magnitudines_colligere(parsura->commissio->radix, collecti,
+            &numerus, (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (numerus, I);
+        per (k = ZEPHYRUM; k < numerus && k < IV; k++)
+        {
+            s64 valor = -I;
+
+            (vacuum)silva_c89_constans_aestimare(sem, collecti[k],
+                &valor);
+        }
+        m = (i32)silva_c89_diagnostica_numerus(sem);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            constans SemanticaDiagnosticum* d =
+                silva_c89_diagnosticum_per_indicem(sem, k);
+
+            si (   d != NIHIL
+                && d->codex
+                       == (s32)EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS)
+            {
+                iterum++;
+            }
+        }
+        CREDO_AEQUALIS_I32 (iterum, I);
+    }
+
     credo_imprimere_compendium();
     praeteritus = credo_omnia_praeterierunt();
     piscina_destruere(piscina);

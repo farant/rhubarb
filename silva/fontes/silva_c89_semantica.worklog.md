@@ -1360,3 +1360,19 @@ The remainder of the entry above, through the other branch.
   `silva_c89_semantica_analysare_clausa`; a test of local type
   names must do the same. (The new silva test does; the officina
   lowering suite's helper was switched to it.)
+
+## 2026-11-17 - I.6b follow-up: unknown type inside sizeof(type) is now reported
+
+Side effect of resolving the species of `sizeof(type)` during analysis
+(I.6b): `silva_c89_typus_ex_specie` reports an unknown type name, so
+`sizeof(Unknown*)` now carries one EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS
+at the name, as a declaration would. Before, the species was only
+resolved by the evaluator after analysis, and plain analysis said
+nothing. Kept on purpose (Fran, 2026-11-17) rather than silenced: a
+silent special case would have been the one place an unknown type
+name goes unreported. The result is recorded on the species node
+(poison type included), so the evaluator does not resolve it again and
+the diagnostic is not doubled. Test "sizeof typi ignoti" pins both;
+plants: dropping the analysis-time resolution -> count 0, resolving
+without recording -> count 2. This changed the oracle seal of 136
+files; the pin moved (materia/instrumenta/oraculum_silvae.worklog.md).
