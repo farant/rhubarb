@@ -228,6 +228,31 @@ declare -a RADIX_FONTES=(
     "gabc_compositio"
     "gabc_pictura"
     "neumae_ductae"    "gabc_carmen"     # gabc pars II P7: textus carminis (porta legit)
+    # statuae-plan T9: latus statuarum ($models) et quae trahit
+    "statuae"
+    "statuae_quadrum"
+    "statuae_repositorium"
+    "statua"
+    "statua_glb"
+    "statua_pictura"
+    "stereometria"
+    "membrum__delectus"
+    "dithering_ordinatum"
+    "dithering_exemplaria_velox"
+    "dithering_exemplaria_tabulae"
+    # mundus-plan T10: latus mundi ($world) et quae trahit
+    "mundus_latus"
+    "mundus_pictura"
+    "mundus"
+    "mundus_solum"
+    # ostium-plan T3: ostia loci (signum "[E]" lateris mundi)
+    "mundus_ostia"
+    # graphis-plan T8: latus scaenae ($scene) et quae trahit
+    "scaena_latus"
+    "scaena_repositorium"
+    "scaena"
+    "graphis"
+    "graphis_lumen"
     "psalterium"      # psalterium T7: latus psalmorum ($psalterium)
     "psalterium_infixum"
     "psalmodia"
