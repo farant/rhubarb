@@ -212,3 +212,49 @@ errors exit 2. Gate `auditio-fumus` section VIII (14 cases) and its
 porta tag cover the psalmodia sources and `musica/psalmi/116.txt`;
 the object list it deletes before building grew to match. Details,
 rulings and plants: lib/psalmodia.worklog.md (T7).
+
+## 2026-11-16 - auris T10: `-inspicere`
+
+- **Every mode already had one f32 buffer** before it wrote anything,
+  so no re-slicing was needed. Presets use `sonitus_reddere` (mono).
+  `-cantus` uses `mixtura_reddere` (stereo, `finis` frames). carmen,
+  gabc, psalmus and musicxml use `auscultatio_reddere` (stereo). Two
+  helpers now feed both `-via` and `-inspicere`:
+  `_praeparatum_reddere` (with `circulus` → `sonitus_reddere_sine_sutura`,
+  100 ms crossfade, as in probatio_sonitus) and `_cantum_reddere`.
+  carmen calls `auscultatio_reddere` directly.
+- **stdout carries only the report.** `_cantum_parare` printed
+  "cantus: N notae" to stdout, which would break `-json`. It now takes
+  `nuntiare` (FALSUM under `-inspicere`). The smoke checks that line 1
+  is `auris: cantus (semen 1)`.
+- **Exit codes:** 0 = measured (faults are in the report, not the exit
+  code); 1 = the WAV reader refused (its reason goes to stderr: e.g.
+  "WAV: non RIFF/WAVE"), memory, B not found, or the image write failed;
+  2 = usage.
+- **`-conferre B`:** a WAV if it contains '/' or ends in ".wav",
+  otherwise `preset[:seed]` (seed defaults to 1). B is rendered with
+  the same `-circulus` as A.
+- **The seam had no visible "clean".** auris recorded the seam only as
+  a fault, so `-circulus` on a clean loop printed nothing, and you
+  couldn't tell the check had run. `AurisAnalysis` gains
+  `sutura`/`sutura_limes` (ABSENS without circulus), and the report
+  prints `sutura saltus X · limes Y · sana|VITIUM`. Pinned in
+  probatio_auris and probatio_auris_relatio, plants 3/3 red.
+- **A plant survived, for a good reason.** Ignoring `-circulus` while
+  rendering crepitus still gave a clean seam. crepitus's raw render
+  happens to loop well (saltus 0.0005 against limes 0.0049), so the
+  smoke couldn't tell the two renders apart. It now also pins the
+  render itself: duration 3.000 s → 2.900 s (crossfade cut).
+- **Stale binary after a planta exception:** planta raised "porta
+  muta" after its planted run, restored the source, but left the
+  PLANTED bin/auditio behind. The next manual readings were from the
+  plant (identical 3.000 s / saltus 0.0005 both ways) until I rebuilt.
+  After any planta error on a binary gate, rebuild before reading.
+- **By eye (V.4):** build/auris_korobeiniki.png and
+  build/auris_psalmus_116.png. The psalm: reciting tone flat at Eb4
+  (do), steps at mediation and termination, verse gaps, the pitch
+  track on the chant, a 3 s tail flagged. Korobeiniki: melody contour
+  plus bass. Its dark columns at 6.8 and 13.1 s are melody rests (I
+  checked a crop: the bass stays bright), and DC plus 14 clicks are
+  reported (tabularium nota 01M7K7HPNK). Render + analysis + PNG:
+  0.4 s for 27 s of music, 0.7 s for a 44 s psalm.

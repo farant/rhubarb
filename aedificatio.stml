@@ -1467,6 +1467,10 @@
     <!-- probatio_http2_reproductio: tabulae aliae (tools/http2_tabulare.sh
          -conferre tabulas recentes sic iudicat); sine eo fixa -->
     <ambitus variabilis="HTTP2_FIXA"/>
+    <!-- praeparata auris pinnata (auris planum T11): commutator manu -
+         AURIS_SCRIBERE=1 probationes/fixa/auris/praeparata.tsv
+         rescribit; sine eo cum tabula commissa confert -->
+    <ambitus variabilis="AURIS_SCRIBERE"/>
     <debitum_scripturae membrum="probatio_generare" via="build/probatio_generare_instrumenta/" causa="instrumenta generata (scratch) in build/"/>
     <debitum_scripturae membrum="probatio_natura_canones" via="build/probatio_natura_canones/" causa="canones probationis (scratch)"/>
     <debitum_scripturae membrum="probatio_silex" via="build/probatio_silex_area/" causa="area silicis (scratch)"/>
