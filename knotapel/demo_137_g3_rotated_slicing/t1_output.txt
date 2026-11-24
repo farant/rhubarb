@@ -1,0 +1,79 @@
+KNOTAPEL DEMO 137 - T1: machinery, oracles, DP checks, grid timing
+
+=== A2: survivors and shape counts, lambda 1..12 (4^lambda tuples enumerated) ===
+shape counts compared: 212988, mismatches 0; totals compared: 204, mismatches 0
+lambda  best h  N_min = min_h(N_rows + N_cols)   4^lambda        Delta_s (bits)
+   1       0                           2   4                 1.00
+   2       0                           7   16                1.19
+   3       1                          20   64                1.68
+   4       1                          80   256               1.68
+   5       2                         212   1024              2.27
+   6       2                         848   4096              2.27
+   7       3                        2312   16384             2.83
+   8       3                        9248   65536             2.83
+   9       4                       25652   262144            3.35
+  10       4                      102608   1.04858e+06       3.35
+  11       5                      287960   4.1943e+06        3.86
+  12       5                     1151840   1.67772e+07       3.86
+  14       6                    13040672   2.68435e+08       4.36
+  16       7                   148604480   4.29497e+09       4.85
+  24      11               2615943267776   2.81475e+14       6.75
+  32      15           48021501250421888   1.84467e+19       8.59
+
+=== DP checks (Method 3) ===
+DP against every pairwise tree, 3..6 tensors (3, 15, 105, 945 trees): 400 networks, mismatches 0, wrong tree counts 0
+DP <= OPTIMUS (M0, conatus 16) on the 3600 search networks: DP above on 0, equal on 1119, below on 2481 (largest gap 1.58 bits)
+
+=== Gadgets: A1 / P1 (values), P2 (counted multiplications), DP costs ===
+P1: sliced value == brute force mod 4294967291 and mod 2147483647, every h; P2: counting ring == aggregated cost (OPTIMUS orders)
+g1_l1_s0   T  4 E  2 lam 1 unpaired 0 | brute 2402288924 2005028152 | P1   36 (red 0)  P2   36 (red 0)  runs     202 | DP: M0opt   2.32 M1   3.58 M1w   3.58 M2   3.32 M2w   2.32 | floor checks ok
+g1_l1_s1   T  4 E  2 lam 1 unpaired 0 | brute  589450080 1528426422 | P1   36 (red 0)  P2   36 (red 0)  runs     202 | DP: M0opt   2.32 M1   3.58 M1w   3.58 M2   3.32 M2w   2.32 | floor checks ok
+g1_l2_s0   T  4 E  4 lam 2 unpaired 0 | brute 2337303383 1359464908 | P1   80 (red 0)  P2   80 (red 0)  runs    1820 | DP: M0opt   3.17 M1   5.58 M1w   5.58 M2   5.32 M2w   3.17 | floor checks ok
+g1_l2_s1   T  4 E  4 lam 2 unpaired 0 | brute  381796766 1530922869 | P1   80 (red 0)  P2   80 (red 0)  runs    1820 | DP: M0opt   3.17 M1   5.58 M1w   5.58 M2   5.32 M2w   3.17 | floor checks ok
+g1_l3_s0   T  4 E  6 lam 3 unpaired 0 | brute 2252023660  694722619 | P1  100 (red 0)  P2  100 (red 0)  runs   12316 | DP: M0opt   4.09 M1   7.58 M1w   7.58 M2   7.32 M2w   4.09 | floor checks ok
+g1_l3_s1   T  4 E  6 lam 3 unpaired 0 | brute 4205241941 1766703092 | P1  100 (red 0)  P2  100 (red 0)  runs   12316 | DP: M0opt   4.09 M1   7.58 M1w   7.58 M2   7.32 M2w   4.09 | floor checks ok
+g1_l4_s0   T  4 E  8 lam 4 unpaired 0 | brute 4002007807 1554290494 | P1   93 (red 0)  P2   93 (red 0)  runs   19336 | DP: M0opt   5.04 M1   9.58 M1w   9.58 M2   9.32 M2w   5.04 | floor checks ok
+g1_l4_s1   T  4 E  8 lam 4 unpaired 0 | brute  262992567  369001779 | P1   93 (red 0)  P2   93 (red 0)  runs   19336 | DP: M0opt   5.04 M1   9.58 M1w   9.58 M2   9.32 M2w   5.04 | floor checks ok
+g2_l1_s0   T  4 E  6 lam 1 unpaired 0 | brute 3707210047 1014145778 | P1   36 (red 0)  P2   36 (red 0)  runs     574 | DP: M0opt   6.17 M1   6.32 M1w   6.32 M2   6.17 M2w   6.17 | floor checks ok
+g2_l1_s1   T  4 E  6 lam 1 unpaired 0 | brute 1738647425  546023515 | P1   36 (red 0)  P2   36 (red 0)  runs     574 | DP: M0opt   6.17 M1   6.32 M1w   6.32 M2   6.17 M2w   6.17 | floor checks ok
+g2_l2_s0   T  4 E  8 lam 2 unpaired 0 | brute  803541426 1675148971 | P1   80 (red 0)  P2   80 (red 0)  runs    4808 | DP: M0opt   7.17 M1   8.32 M1w   8.32 M2   8.17 M2w   7.17 | floor checks ok
+g2_l2_s1   T  4 E  8 lam 2 unpaired 0 | brute 3095692598 1683478652 | P1   80 (red 0)  P2   80 (red 0)  runs    4808 | DP: M0opt   7.17 M1   8.32 M1w   8.32 M2   8.17 M2w   7.17 | floor checks ok
+g2_l3_s0   T  4 E 10 lam 3 unpaired 0 | brute  226571942   66463276 | P1  100 (red 0)  P2  100 (red 0)  runs   28168 | DP: M0opt   8.09 M1  10.32 M1w  10.32 M2  10.17 M2w   8.09 | floor checks ok
+g2_l3_s1   T  4 E 10 lam 3 unpaired 0 | brute 2754799897 1185353774 | P1  100 (red 0)  P2  100 (red 0)  runs   28168 | DP: M0opt   8.09 M1  10.32 M1w  10.32 M2  10.17 M2w   8.09 | floor checks ok
+g3_l2_s0   T  8 E 13 lam 2 unpaired 1 | brute 2714116203 1255347311 | P1   80 (red 0)  P2   80 (red 0)  runs    8792 | DP: M0opt   7.93 M1  11.39 M1w  10.04 M2  11.25 M2w   7.93 | floor checks ok
+g3_l2_s1   T  8 E 13 lam 2 unpaired 1 | brute  400718176 1534120010 | P1   80 (red 0)  P2   80 (red 0)  runs    8792 | DP: M0opt   8.54 M1  11.39 M1w  10.04 M2  11.21 M2w   8.54 | floor checks ok
+g3_l3_s0   T  8 E 15 lam 3 unpaired 1 | brute 2933502336 1743587306 | P1  100 (red 0)  P2  100 (red 0)  runs   49304 | DP: M0opt   9.10 M1  13.39 M1w  12.04 M2  13.25 M2w   9.10 | floor checks ok
+g3_l3_s1   T  8 E 15 lam 3 unpaired 1 | brute 4040812053 1292126215 | P1  100 (red 0)  P2  100 (red 0)  runs   49304 | DP: M0opt   9.19 M1  13.39 M1w  12.09 M2  13.25 M2w   9.19 | floor checks ok
+g4_l2_s0   T 12 E 17 lam 2 unpaired 0 | brute 3074330920 1220500313 | P1   80 (red 0)  P2   80 (red 0)  runs    4808 | DP: M0opt   8.40 M1  11.49 M1w  10.61 M2  11.41 M2w   8.40 | floor checks ok
+g4_l2_s1   T 12 E 18 lam 2 unpaired 0 | brute 2013367316  749585695 | P1   80 (red 0)  P2   80 (red 0)  runs    4808 | DP: M0opt   8.52 M1  11.73 M1w  10.67 M2  11.39 M2w   8.52 | floor checks ok
+P1 checks 1570, red 0; P2 checks 1570, red 0; slice networks executed 260256; entries prepared 4124632 (not multiplications)
+
+=== Search path on fixtures (every registered pairing; per-pairing blocks to the oracle) ===
+f0  q2 lam3 tb1 lr1 c0  T  8 E 14  pairings  6 | M0opt   8.10 M1  12.39 M1w  11.64  min M2  12.29  min M2w   8.10 | checks ok
+f1  q2 lam2 tb2 lr1 c1  T  8 E 14  pairings  2 | M0opt   9.59 M1  11.21 M1w  10.61  min M2  11.21  min M2w   9.59 | checks ok
+f2  q1 lam4 tb1 lr1 c0  T  4 E 12  pairings 24 | M0opt   9.04 M1  12.32 M1w  12.32  min M2  12.17  min M2w   9.04 | checks ok
+f3  q1 lam5 tb1 lr0 c0  T  4 E 12  pairings  8 | M0opt   8.02 M1  12.32 M1w  12.32  min M2  12.32  min M2w   8.02 | checks ok
+f4  q3 lam2 tb1 lr1 c0  T 12 E 18  pairings  2 | M0opt   8.53 M1  11.73 M1w  10.55  min M2  11.46  min M2w   8.53 | checks ok
+f5  q2 lam3 tb2 lr2 c1  T  8 E 18  pairings  6 | M0opt  12.19 M1  15.21 M1w  14.01  min M2  15.11  min M2w  12.19 | checks ok
+fixtures 6, pairings 48; minimum over pairings wrong on 0; floor / join checks red on 0
+
+=== Grid timing on shadow networks (rep = 6; seconds and checks only) ===
+q lam  pairings  seconds per network (2 shadow cells)  grid networks  estimate (s)
+1  2        2       0.000    0.000                         180             0.0
+1  3        6       0.000    0.000                         180             0.1
+1  4       24       0.007    0.006                         180             1.1
+1  5        8       0.008    0.008                         180             1.5
+1  6        8       0.034    0.032                         180             5.9
+2  2        2       0.000    0.000                         180             0.1
+2  3        6       0.003    0.002                         180             0.5
+2  4       24       0.041    0.034                         180             6.8
+2  5        8       0.050    0.046                         180             8.6
+2  6        8       0.172    0.128                         180            27.0
+3  2        2       0.016    0.014                         360             5.4
+3  3        6       0.157    0.144                         360            54.1
+3  4       24       1.889    1.663                         360           639.5
+3  5        8       1.962    1.702                         360           659.5
+3  6        8       5.704    5.001                         360          1926.9
+estimated registered grid (3,600 networks): 3337 s = 0.93 h (budget 4 h); A3 / A3b / containment / joins on the 30 shadow networks: ok
+
+T1: ALL GREEN (0 red)

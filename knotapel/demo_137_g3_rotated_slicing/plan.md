@@ -12,7 +12,12 @@ the floor already decides. v2 approved in outline by Fran (2026-11-06)
 with the defaults of its "Open for Fran"; second review of v2 done
 (consiliarius-d137: ready once its M items are settled, no H; summarised
 in "Second design review"). This is v3 with every M placed. T0 done (2026-11-06, section "T0"): sizes, M0,
-M0* and tau only. No M1, M1w, M2 or M2w has been computed.
+M0* and tau only. T1 done (2026-11-16, sections "T1 conventions" and
+"T1"): machinery, oracles, plants, grid timing, on gadgets and shadow
+networks only. T2 done (2026-11-17, sections "T2 conventions" and
+"T2"): the registered search; P3 and P6 hold, 32 strict wins below one
+bit. No M1, M1w, M2 or M2w has been computed on any registered family
+instance (T3).
 
 Context: project-specs/crossings-contraction-counting-brainstorm.md §1
 (definition of success, third clause), §8 phase 3 ("Write up the G3
@@ -408,6 +413,311 @@ exists. Values (`t0_output.txt`, "tau" lines):
 
 The rerun with per-size tau printed every M0, M0\* and search line
 byte-identical to the first T0 output.
+
+T0 rerun on the fixed OPTIMUS (contractio T5c, 2026-11-07 and again
+2026-11-16 after two merges of main): every line identical except
+family C's "largest saving 41.83 bits" -> "0.00 bits" (the library now
+makes the exact choice itself). `t0_output.txt` stays as the dated
+record.
+
+## T1 conventions (2026-11-16; registered before any slicing cost on a registered network)
+
+Choices the plan left open. Written before the T1 code, and before any
+M1, M1w, M2 or M2w exists for any registered family instance or search
+network. The independent oracle (`oracle_d137.py`) is written from this
+section and the definitions above, not from `main.c`.
+
+**C1. The network of a slice.** Pair k has the TL-BR edge (ends x in
+TL, v in BR) and the TR-BL edge (ends u in TR, y in BL).
+
+- A plainly sliced edge, and both edges of a pair in a fixing state,
+  are deleted (each end tensor takes the sub-table at its value).
+- A pair in a join state has its two edges *reconnected*: rows slices
+  get the edges x-u (top join) and y-v (bottom join); columns slices
+  get x-y (left join) and u-v (right join). A join edge is an ordinary
+  binary index; signs and the columns' "y = not x" relabel are in the
+  sub-table values.
+- Tensors keep their order; a tensor left with no legs stays, as a
+  scalar. Edges: the surviving edges in their original order, then the
+  join edges by pair index (rows: top then bottom; columns: left then
+  right). The network may be disconnected (outer products).
+- The cost of a slice depends only on this network, so slices of one
+  shape share one cost.
+
+**C2. What is counted.** Multiplications of ring elements inside
+contractions (2^|open(a) u open(b)| per pairwise step), plus one
+multiplication per slice in the halves forms (the product of the two
+half scalars; without it A3b is false for a half of one tensor).
+Not counted: additions; the weight mu / prod ||b||^2 and all signs
+(folded into prepared entries; the demo applies the weight to the slice
+value outside the counting ring).
+
+**C3. Formulas.** lambda pairs; R the rotated set, r = |R|; U the
+unpaired diagonals; o_rows = left + right + U edges, o_cols = top +
+bottom + U edges. Nr(r, h, f) = 2^f sum over d = f..h with mu_h(d) != 0
+of C(r - f, d - f) is the number of rows slices of one shape with f
+fixings (mu over r pairs); Nc(r, h, f) the same with mu'_h(d) (d from f
+to r). For a set J of pairs, top(J) is the cost of the top half ({TL,
+TR} tensors and their internal edges) plus the top joins of J;
+bot(J), left(J), right(J) alike. Every other cut edge is deleted.
+
+- Join slicing, per side: for a shape F (the fixing positions, F in R)
+  T_side(F) = min over G with F in G in R of 2^|G - F| side(R - G).
+  (G - F are the joins sliced into two fixings.) Ties: fewest sliced
+  joins, then the smallest G as a bit mask.
+- M2(R, h) = 2^(o_rows + 2(lambda - r)) sum_F Nr(r, h, |F|) (T_top(F)
+  + T_bot(F) + 1) + 2^(o_cols + 2(lambda - r)) sum_F Nc(r, h, |F|)
+  (T_left(F) + T_right(F) + 1). M2 = min over R and h = -1 .. r.
+- M1 = M2 at R empty = min(2^(o_rows + 2 lambda) (top(0) + bot(0) + 1),
+  2^(o_cols + 2 lambda) (left(0) + right(0) + 1)).
+- Whole form. Pairs are kept (K), plain (P) or rotated (R). rows(K, J)
+  is the cost of the whole network with the pairs of K intact, the
+  pairs of J reconnected as rows joins, and every other pair deleted
+  (side edges and unpaired diagonals stay); cols(K, J) alike. Tied join
+  slicing: W_rows(F) = min over G with F in G in R of 4^|G - F|
+  rows(K, R - G), same ties. M2w(K, P, R, h) = 4^|P| (sum_F Nr(r, h,
+  |F|) W_rows(F) + sum_F Nc(r, h, |F|) W_cols(F)). M2w = min over the
+  3^lambda assignments and h. All kept = the unsliced tree; all plain =
+  M1w = 4^lambda rows(0, 0).
+- Search: every cost above is the subset DP (M0opt's definition) of the
+  slice's network; the minimum over the registered pairings is taken
+  for M2 and M2w (M0opt, M1, M1w do not depend on the pairing).
+  Families: OPTIMUS with M0's options.
+
+**C4. Streams and constants.** Pairings: a pairing is a permutation pi
+(pair k = TL-BR edge k with TR-BL edge pi(k)); the 7 seeded pairings at
+lambda = 5, 6 come from `sors_derivare(base, 3)` of the network's
+stream, each a shuffle redrawn while it equals the index order or an
+earlier one. Primes: 4294967291 (2^32 - 5) and 2147483647 (2^31 - 1).
+Values: [0, 2^16) per entry from `sors_derivare(base, 2)`, tensors in
+order, entries in order (legs = incident edges ascending, last leg
+fastest).
+
+**C5. Gadgets and timing networks are not registered data.** T1's
+gadgets (family id 6: small networks with a quadrant structure, lambda
+<= 4) are test fixtures; their values and costs are printed freely.
+Grid timing uses *shadow* networks: the search generator at registered
+cells with rep = 6 (the registered reps are 0..5), so no registered
+network is costed. For shadow networks T1 prints seconds and the
+pass/fail of the implementation checks (A3, A3b) only - no M2 or M2w
+value and no margin.
+
+**C6. Oracle input.** `main.c` (D137_ORACULUM=path) writes blocks:
+`NET name` / `T nt` / `Q` quadrant per tensor (0 TL, 1 TR, 2 BL, 3 BR)
+/ `E ne` then ne lines `a b` / `PAIRS lambda` then lambda lines `d1
+d2` (edge numbers) / `V t count v...` per tensor when values exist /
+`EXPECT key ...` lines / `END`. Keys: `BRUTE p value`; `M0OPT n`, `M1
+n`, `M1W n`, `M2 n`, `M2W n` (exact integers, DP trees, the block's
+pairing); `M2ALL h n` and `M2WALL h n` (R = every pair, that h);
+`SURV lambda h nrows ncols` (file level). The oracle recomputes each
+from this plan and also checks, in exact arithmetic, that the sliced
+sum equals the brute-force value for every h (A1).
+
+## T1 (2026-11-16): machinery, oracles, plants, grid timing
+
+Output: `t1_output.txt` (`D137_PARS=t1`; about 20 s, most of it the
+timing section, whose seconds vary from run to run). Without
+`D137_PARS` the binary still prints T0 (rerun with the T1 binary: the
+same single known line differs from `t0_output.txt`, see "T0"). No M1,
+M1w, M2 or M2w of a registered family instance or search network was
+computed.
+
+What was built (`main.c`, "T1: machinery"): state tables and
+eigenvalues; survivors and shape counts; the network of a slice (C1);
+cost tables of a network and a pairing by OPTIMUS or by the subset DP;
+join slicing and the sums of C3; an executor that builds every slice
+from its own basis tuple and runs it through `contractio_exsequi_anulo`
+on a counting ring; brute force; the search evaluation of one network
+over its registered pairings (T2 will call it on the grid); the oracle
+dump. The family driver (greedy M2w, lambda up to 14, apex and slab,
+alpha per group) is T3's.
+
+Results:
+
+| check | size | red |
+| --- | --- | --- |
+| A2: per-shape counts against all 4^lambda tuples, lambda 1-12 | 212,988 counts, 204 totals | 0 |
+| Delta_s table against the plan (1.19, 1.68, 2.27, 3.35, 8.59) | 5 | 0 |
+| DP against every pairwise tree, 3-6 tensors (3, 15, 105, 945 trees) | 400 networks | 0 |
+| DP <= OPTIMUS on the 3,600 search networks | 3,600 | 0 |
+| P1 / A1: sliced value = brute force mod both primes, every h | 1,570 on 20 gadgets | 0 |
+| P2: counting ring = aggregated cost | 1,570 on 20 gadgets | 0 |
+| search path: minimum over pairings, floor and join checks | 6 fixtures, 48 pairings | 0 |
+| A3 / A3b / containment / joins on shadow networks | 30 | 0 |
+| independent oracle (`oracle_d137.py`) on the dump | 1,223 checks, 68 blocks | 0 |
+
+- Gadgets: 2x2 with only the pairs (lambda 1-4), 2x2 with side edges
+  (1-3), two tensors per quadrant with an unpaired diagonal (2-3),
+  twelve tensors (2); two seeds each; halves and whole form; every pair
+  rotated, one pair plain, one pair kept; joins best, all kept, all
+  sliced; 260,256 slice networks executed.
+- DP against OPTIMUS (M0, conatus 16): equal on 1,119 search networks,
+  below on 2,481, by at most 1.58 bits. OPTIMUS overestimates the
+  optimal tree on small networks; P5's 3-bit allowance (review II M2)
+  covers it there.
+- The oracle was written by a separate agent from this plan alone (it
+  was told not to read `main.c`). It agrees on every block: brute-force
+  values, A1 in exact arithmetic, M0opt, M1, M1w, M2, M2w, and M2 / M2w
+  with every pair rotated at each h, including one block per pairing of
+  the search fixtures.
+
+**Readings the oracle's author had to choose** (none suspected wrong;
+all agree with `main.c`, since every number matches). Recorded so the
+conventions read unambiguously:
+
+- C3: mu and mu' are both over r = |R| pairs, h = -1 .. r; Nc's d runs
+  f .. r (the "Shape" definition's "d = f..h" is the rows case).
+- C6: `M2ALL` / `M2WALL` include the join-slicing minimum (they are not
+  "all joins kept").
+- C1: merging a tensor that has no legs costs one multiplication (2^0),
+  so on a dense 2x2 gadget top(0) = 1.
+- C3: the "+1" is once per slice even when join slicing splits a side
+  into several networks; each side's scalars are added first, which
+  works because a sliced join is a sum or difference of two fixings.
+- Per-bit states: x = TL end and v = BR end of the TL-BR edge, u = TR
+  end and y = BL end of the TR-BL edge.
+- The oracle does not execute slices by the C1 mechanics; the link from
+  a slice network to its value is `main.c`'s P1 and P2 alone.
+
+**Finding: with optimal trees, slicing a join never wins.** A join
+index at most doubles every step of a side's tree (4x for the two joins
+of the whole form), which is exactly what slicing it costs, and ties
+keep the join. So in the search the join choice of "Methods" is moot:
+the best choice keeps every join. It stays in the code as a check
+(`floor_checks`, "joins"), and it matters only under OPTIMUS (families).
+
+**Bug found by that check.** A first version cached the join-free whole
+networks by kept set across the pairings of a network. Which edges a
+kept pair keeps depends on the pairing, so M2w was wrong for every
+pairing but the first. The gadget checks and the first oracle run did
+not see it (they evaluate one pairing); the join check went red on 5 of
+30 shadow networks. The cache is gone, and the multi-pairing path now
+has its own fixtures with one oracle block per pairing.
+
+Plants (each on a copy of `main.c`, the tree file untouched; script and
+log under `build/d137_t1/`):
+
+| plant | red in |
+| --- | --- |
+| eigenvalue sign: (-1)^i dropped in mu' | P1 (840 of 1,570) |
+| eigenvalue sign: top Z not negated | P1 (646) |
+| \|01> / \|10> not swapped between top and bottom | P1 (646) |
+| dropped join index (cost network) | P2 (774); oracle (154) |
+| join realised as a tensor node | P2 (every gadget) |
+| miscounted shape (2^(f-1)) | A2 (106,314 counts), P2 (1,202); oracle (180) |
+| DP step exponent wrong (extra) | DP against all trees (389 of 400) |
+| join slicing costed 4x per side (extra) | P2 (122); not the oracle (DP never slices) |
+| search path ignores the pairing (extra) | fixtures (minimum over pairings) |
+| kept pair's edges deleted (extra) | P2 (302) |
+
+**Grid timing: no cut.** One shadow network per (q, lambda) at two
+cells: 0.000-0.15 s at q <= 2; q = 3: 0.01 s (lambda 2), 0.1 (3), 1.5
+(4, 24 pairings), 1.6 (5), 5 (6). Estimated grid 0.6-0.9 h over four
+runs (the machine was shared) against the 4 h budget. The registered
+grid of 3,600 networks stands.
+
+## T2 conventions (2026-11-17; written before any M2 or M2w of a registered network)
+
+**C7. Records.** One record per search network (`R idx ...`: number of
+pairings, check mask, the exact integers M0opt, M1, M1w, min M2, min
+M2w, min M2w with no pair kept, and where the two minima sit). Records
+are deterministic. Workers take the networks with idx mod W = w
+(`D137_T2_PARS="w W"`, `D137_T2_ACTA=path`); the report is printed from
+the records (`D137_T2_ACTA` alone), and refuses unless all 3,600 are
+present once. `D137_PARS=t2` with neither computes and reports in one
+process. The records are kept as `t2_acta.txt`.
+
+**C8. Margins.** margin = log2 M0opt - log2 min(M2, M2w), never
+negative (all kept is an M2w assignment). "Rotation strictly wins" is
+min(M2, M2w) < M0opt on the exact integers. P6 / POSITIVE is
+2 min(M2, M2w) <= min(M0opt, M1, M1w) on the exact integers. Bins for
+the distribution: 0; (0, 0.1]; (0.1, 0.25]; (0.25, 0.5]; (0.5, 1);
+>= 1 bit. Reported per (q, lambda), per side bundle, per c, per p, and
+the six margins of every cell.
+
+**C9. Where a minimum sits.** The first found: pairings in registered
+order, then the lowest rotated mask (M2) or assignment code (M2w, base
+3, digit k = pair k: 0 plain, 1 kept, 2 rotated), then the lowest h.
+A win's structure = its cell and rep, sizes, cut sizes, the winning
+form, pairing, assignment and h. Other minimisers may exist.
+
+**C10. Literal clause.** Counted separately: networks with M2 < M1
+(halves: rotating some pairs beats plain slicing of the same cut) and
+with M2w (no pair kept) < M1w, each with its largest gap.
+
+**C11. Oracle.** The report dumps one block per strict win (at the
+pairing where the minimum sits) and one per sample network (idx mod 60
+= 7, the index-order pairing; 60 networks). `oracle_d137.py` reruns
+them. It is Python and a 12-tensor block at lambda 5-6 may take many
+minutes, so if the q = 3 blocks do not fit an hour the findings say
+which blocks were rerun; a network satisfying the POSITIVE test is
+rerun regardless.
+
+## T2 (2026-11-17): the positive-control search
+
+Output: `t2_output.txt` (the report) and `t2_acta.txt` (the 3,600
+records, C7). Three workers, 20 minutes each (61 core-minutes against
+the 4 h budget); 34,560 pairings evaluated, every contraction by the
+subset DP. The T1 output is unchanged with the T2 binary.
+
+| prediction | result |
+| --- | --- |
+| P3 (A3, A3b, containment, joins never sliced) | holds on 3,600 of 3,600 |
+| P6 (no network with min(M2, M2w) <= M0opt - 1 bit) | holds: 0 networks meet the POSITIVE test |
+| P7 (reported) | rotation strictly wins on 32 networks; largest margin 0.671 bits |
+
+**The search finds no positive case.** The largest margin is 0.671
+bits (network 2879: q 3, lambda 4, bundles 4 and 4, p 0.5, c 1, rep 5;
+M0opt 501,540 against M2w 314,952).
+
+**P7: the 32 strict wins.** The "forced" conjecture (the optimal tree
+is never beaten at all) is refuted at these sizes: 32 of 3,600 networks
+(0.9%) have min(M2, M2w) < M0opt.
+
+- Every win is the same move: the whole form, exactly one pair rotated,
+  every other pair kept, no pair plain, h = 0. At one rotated pair and
+  h = 0 there are two slices (N_min(1) = 2): one rows network (the
+  pair's two edges reconnected as x-u and y-v) and one columns network
+  (x-y and u-v). So the crossing is replaced by its two uncrossed
+  reconnections, and the two reconnected networks together cost less
+  than the best tree of the crossed one. The cap for this move is
+  Delta_s(1) = 1 bit, which is why no win reaches the POSITIVE line;
+  the best seen is 0.671.
+- The halves form never wins against the tree (M2 < M0opt on 0
+  networks), and no winner slices a pair plainly or rotates two.
+- Where: none at q = 1 (0 of 900); q = 2: 15 of 900; q = 3: 17 of
+  1,800. By lambda (2..6): 6, 11, 9, 1, 5. Side bundles: 22 of the 32
+  at (4, 4), 8 more at (2, 4) or (4, 2), one each at (1, 4) and (2, 2);
+  none with a bundle of 0 and none at (1, 1), (1, 2), (2, 1). Correlated
+  endpoints (c = 1): 24, uniform: 8. q = 3 with the third edge
+  (p = 0.5): 12, without: 5.
+- Margins: 11 at most 0.1 bit, 14 in (0.1, 0.25], 6 in (0.25, 0.5], 1
+  in (0.5, 1), none at 1 or above. Mean margin over the grid 0.0016
+  bits.
+
+**Literal clause (C10).** M2 < M1 on 840 networks (largest gap 0.828
+bits): rotating some pairs beats plain slicing of the same cut, in the
+halves form. M2w with no pair kept < M1w on 2,549 (largest gap 1.280
+bits). Neither is a win against the tree: plain slicing is on average
+3.96 bits (M1) and 3.29 bits (M1w) above M0opt, growing with lambda
+(q = 3, lambda 6: 7.57 and 6.59).
+
+**Checks on the report.** The headline counts (wins, POSITIVE test,
+literal-clause counts and gaps, largest margin, pairings, the
+containments) were recounted from `t2_acta.txt` by a separate Python
+script: identical.
+
+**Oracle (C11).** `oracle_d137.py` reran 92 blocks: the 32 wins at
+the pairing where the minimum sits and the 60 sample networks at the
+index-order pairing. M0opt, M1, M1w, M2, M2w and M2 / M2w with every
+pair rotated at each h: 1,459 checks, 0 mismatches; 81 checks on the
+nine 12-tensor lambda = 6 blocks (3 wins, 6 samples) were skipped by
+the oracle's own work budget. Those nine were rerun with the budget
+constant raised from a wrapper (the oracle file itself untouched): 189
+checks, 0 mismatches, so every block is fully checked. What the oracle
+does not cover: it sees one pairing per network, so "no other pairing
+is lower" rests on `main.c` (checked on T1's fixtures and by the dump
+itself, which refuses a pairing below the recorded minimum).
 
 ## Design review (2026-11-06, consiliarius-d137, before any data)
 
