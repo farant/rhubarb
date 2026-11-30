@@ -496,6 +496,43 @@ _sectio_inscriptio_renovata (
     CREDO_VERUM(chorda_incipit(missa(m, III)->signum, lit("f")));
 }
 
+/* recensio finalis: signum idem sub apparatu novo (reinstallatio,
+ * exitus et introitus) - telephonum unum, notificatio una */
+interior vacuum
+_sectio_signum_migratum (
+    CredoContextus* c)
+{
+    Mundus* m;
+       Xar* l;
+       i32  i;
+       i32  cum_a1;
+
+    m = (Mundus*)c->datum;
+    CREDO_VERUM(pulsus_inscribere(m->pulsus, app(m, A_TABULA),
+        lit("a1"), lit("sandbox"), lit("earth.golden.pictor")));
+    CREDO_VERUM(nuntiare(m, F_TELEPHONUM, "R:a", VERUM));
+    CREDO_AEQUALIS_I32(xar_numerus(m->missae), I);
+    si (xar_numerus(m->missae) >= I)
+    {
+        CREDO_CHORDA_AEQUALIS_LITERIS(missa(m, ZEPHYRUM)->signum, "a1");
+    }
+    l = pulsus_inscriptiones_enumerare(m->pulsus, piscina);
+    CREDO_NECESSE(l != NIHIL);
+    cum_a1 = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < xar_numerus(l); i++)
+    {
+        PulsusInscriptio* r = (PulsusInscriptio*)xar_obtinere(l, i);
+
+        si (chorda_aequalis_literis(r->tessera, "a1"))
+        {
+            cum_a1++;
+            CREDO_CHORDA_AEQUALIS_LITERIS(r->apparatus,
+                m->apparatus[A_TABULA]);
+        }
+    }
+    CREDO_AEQUALIS_I32(cum_a1, I);
+}
+
 interior vacuum
 _sectio_mortuum (
     CredoContextus* c)
@@ -927,6 +964,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "inscriptio renovata", _sectio_inscriptio_renovata, _parare,
         _purgare, NIHIL, NIHIL },
+    { "signum migratum", _sectio_signum_migratum, _parare, _purgare,
+        NIHIL, NIHIL },
     { "mortuum", _sectio_mortuum, _parare, _purgare, NIHIL, NIHIL },
     { "revocatus", _sectio_revocatus, _parare, _purgare, NIHIL, NIHIL },
     { "probare", _sectio_probare, _parare, _purgare, NIHIL, NIHIL },
