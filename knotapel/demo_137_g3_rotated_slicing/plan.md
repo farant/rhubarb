@@ -16,8 +16,11 @@ M0* and tau only. T1 done (2026-11-16, sections "T1 conventions" and
 "T1"): machinery, oracles, plants, grid timing, on gadgets and shadow
 networks only. T2 done (2026-11-17, sections "T2 conventions" and
 "T2"): the registered search; P3 and P6 hold, 32 strict wins below one
-bit. No M1, M1w, M2 or M2w has been computed on any registered family
-instance (T3).
+bit. T3 done (2026-11-24, sections "T3 conventions" and "T3"): the
+families; all 99 instances negative, none unresolved; P1 and P2 hold;
+P4 and P5 fail as stated (see "T3"). T4 done (2026-11-30, section
+"T4"): `findings.md` and the G3 verdict in the spec, NEGATIVE in the
+registered scope. T5 (review and freeze) is next.
 
 Context: project-specs/crossings-contraction-counting-brainstorm.md §1
 (definition of success, third clause), §8 phase 3 ("Write up the G3
@@ -718,6 +721,231 @@ checks, 0 mismatches, so every block is fully checked. What the oracle
 does not cover: it sees one pairing per network, so "no other pairing
 is lower" rests on `main.c` (checked on T1's fixtures and by the dump
 itself, which refuses a pairing below the recorded minimum).
+
+## T3 conventions (2026-11-24; written before any M1, M1w, M2 or M2w of a registered family instance)
+
+Choices the plan left open for the families. T2's result was known
+when these were written (one rotated pair can win by under a bit with
+optimal trees); no family slicing cost was.
+
+**C12. Base costs.** M0, the spread over 8 semen values, M0\* and tau
+per size are recomputed as at T0 and must reprint T0's numbers.
+
+**C13. Slice costs.** Every slice network (C1) is costed by OPTIMUS
+with M0's options (conatus 16, semen 2026, limen 0), exactly as in
+T1's gadgets. M1 and M1w as in C3.
+
+**C14. M2 (halves), exact.** Every subset R, every h, per-side join
+choice (C3), for lambda <= 14. Computed on every instance with
+lambda <= 6 (cheap, and the executed instances need it); at
+7 <= lambda <= 14 on family A always and on B, C, R3 only when the
+instance is not floor-decided.
+
+**C15. M2w, greedy (the registered rule made exact).** Start with
+every pair kept (the M0 tree). A step tries, for every kept pair,
+moving it to rotated and moving it to plain; the cost of an assignment
+is its minimum over h with tied join choice (C3). The move with the
+lowest cost is taken if it is strictly below the current cost (ties:
+rotated before plain, then the lowest pair); stop when no move gains.
+Same instances as C14. At lambda <= 6 the exhaustive minimum over all
+3^lambda assignments is also computed (as in the search, with
+OPTIMUS); both are printed, and an instance's M2w is the lower.
+
+**C16. All-join upper bounds (every instance).** U2 = min over h of
+2^o_rows N_rows(h) (top(all) + bot(all) + 1) + 2^o_cols N_cols(h)
+(left(all) + right(all) + 1), and Uw = min over h of N_rows(h)
+rows(0, all) + N_cols(h) cols(0, all): every pair rotated, every slice
+charged the all-join network. Each is a valid algorithm (a slice with
+fixings run on the all-join tree costs no more than that tree). N
+exact (lambda up to 32).
+
+**C17. Join price.** alpha of a group = (all-join cost / no-join
+cost)^(1/lambda) for top, bottom, left, right (one join index per
+pair) and for the whole network in rows and in columns (two per pair).
+alpha\*(lambda) by the review's bisection (`consilium/formula.py`).
+"Join-decided" = the smallest of the six is at least alpha\*;
+descriptive only.
+
+**C18. Apex and slab.** Of OPTIMUS's winning order: apex = log2
+elements of the largest intermediate (`latitudo`), slab = log2 bytes
+of the work table (`octeti_officinae`). Per method, the largest over
+its slice networks (per slice): M0, M0\* (its winning run), M1 (the
+two halves of its cut), M1w, M2 and M2w at the reported minimiser (the
+greedy one for M2w), and the all-join networks.
+
+**C19. Classification of an instance.**
+
+- floor-decided (P5's test): M1w - Delta_s > M0\* + tau + 3 and
+  M1 - Delta_s > M0\* + tau + 3;
+- POSITIVE test (per instance): min(M2, M2w) <= min(M0\*, M1, M1w) -
+  tau, on exact M2 / M2w; where they are not computed the same test on
+  min(U2, Uw) ("bound below the threshold" - a valid algorithm, so it
+  counts);
+- UNRESOLVED: not floor-decided, lambda > 14, bound not below;
+- otherwise NEGATIVE by the floor or by exact M2 / M2w.
+
+The family verdict (2 of 3 seeds) is T4's. A3 under OPTIMUS (M2 >=
+M1 - Delta_s and its whole-form versions) is checked where M2 / M2w
+exist; a violation is counted as a heuristic-order finding, not a
+failure.
+
+**C20. P4, exactly.** On every family-A instance: the minimum over h
+of M2 with R = every pair (best join choice) > M1, and |M1 - M0| < 0.1
+bit.
+
+**C21. Executed instances (P1, P2).** A m <= 5, B and C m <= 3, R3
+n <= 30, values as C4. Reference value: enumeration of all edge
+assignments up to 30 edges; above that (R3 n = 24, 30: 36 and 45
+edges) the demo's own sweep - tensors absorbed in index order into one
+table over the open edges, plain modular arithmetic, no `contractio` -
+which is checked against enumeration on every executed instance where
+both fit. Executed configurations, each mod both primes, value against
+the reference (P1) and counting ring against aggregated cost (P2), as
+in T1 (every slice from its own basis tuple):
+
+1. the unsliced tree (whole form, every pair kept) = M0;
+2. M1 (halves, every pair plain, its best h);
+3. M1w (whole, every pair plain);
+4. M2 at its minimiser (R, h);
+5. M2w at the greedy minimiser, and at the exhaustive one if different;
+6. every pair rotated, halves and whole, each at its best h.
+
+A configuration above 2^34 multiplications is not executed and is
+listed.
+
+## T3 (2026-11-24): family measurements
+
+Output: `t3_output.txt` (`D137_PARS=t3`, one process, about 20
+minutes). The same run split by family in four processes printed the
+same lines. Base costs and tau reprint T0 on all 99 instances (C12).
+No rerun changed a number: the code ran once on the registered
+instances, then once more for the record after a self-check was added.
+
+| prediction | result |
+| --- | --- |
+| P1 (values against the reference, both primes) | 504 checks on 36 executed instances, 0 red |
+| P2 (counting ring = aggregated cost) | 504 checks, 0 red; no configuration over the 2^34 cap |
+| P4 (family A) | **fails as stated** at m = 2 only: \|M1 - M0\| = 0.126 bit (tolerance 0.1); and its side claim is false at every m (below) |
+| P5 (B, C, R3: every instance floor-decided) | **fails as stated**: B 15 of 21, C 15 of 21, R3 0 of 24 |
+
+**Classification (C19): every instance NEGATIVE, none UNRESOLVED, no
+POSITIVE test met.**
+
+| family | floor-decided | negative by exact M2 / M2w | positive | unresolved |
+| --- | --- | --- | --- | --- |
+| A (33) | 0 | 33 | 0 | 0 |
+| B (21) | 15 (m >= 8) | 6 (m = 2, 3) | 0 | 0 |
+| C (21) | 15 (m >= 8) | 6 (m = 2, 3) | 0 | 0 |
+| R3 (24) | 0 | 24 | 0 | 0 |
+
+- On the 69 instances with exact M2 / M2w, min(M0\*, M1, M1w) -
+  min(M2, M2w) is never above 0.000: no rotated scheme beats M0\* at
+  all, let alone by tau. The POSITIVE line is missed by at least 1 bit
+  everywhere.
+- Every instance with lambda > 14 (B, C at m = 16, 24, 32) is
+  floor-decided, so the all-join bounds were never needed to decide
+  (they sit 20-50 bits above M0\* there).
+
+**Family A (P4).** Join price exactly 2 in every half, so A is
+join-decided at every m (alpha\* 1.37-1.74). Rotating every pair costs
+0.21 bits more than M1 at m = 2, rising to 4.99 at m = 12, as
+predicted. Two things were not as registered:
+
+- |M1 - M0| is 0.126 at m = 2 (then 0.076, 0.042, ... below 0.001 from
+  m = 9): the 0.1 tolerance was too tight for the smallest size.
+- "No R != 0 beats R = 0" is false: at every m the M2 minimiser
+  rotates exactly one pair (h = 0) and beats M1 by a sliver - 0.082
+  bits at m = 2, 0.043, 0.022, 0.011, ... under 0.001 from m = 10. It
+  never beats M0 (M2 > M0 at every m); the greedy M2w never leaves
+  "every pair kept".
+
+**Families B and C (P5).** From m = 8 up plain slicing is so far above
+the tree (M1w - M0\* from 7 to 46 bits, M1 far more) that the floor
+decides. At m = 2, 3 it does not (M1w is 1.7-4.5 bits above M0\*, and
+the test asks for tau + 3 + Delta_s), so P5 fails there; exact M2 /
+M2w then say negative: the greedy and the exhaustive M2w both stay at
+"every pair kept" on all 12. Joins are not expensive here: the
+smallest join price is 1.02-1.36, below alpha\* on every instance. On
+B and C it is the plain-slicing gap, not the join price, that rules
+rotation out.
+
+**Family R3 (P5).** No instance is floor-decided: lambda is small
+(1-7), so Delta_s is small, but M1w is only 1.0-9.2 bits above M0\*
+and tau + 3 is 4-10.7 bits. All 24 were decided by exact M2 / M2w
+(lambda = 7 at n = 160 included). Nothing beats M0\*. Against the
+weaker M0 (conatus 16) a sliced scheme is cheaper on 8 instances
+(n >= 60), by up to 3.13 bits (R3 160 s1, where plainly slicing four
+pairs beats the conatus-16 tree): OPTIMUS at conatus 16 is weak on
+these graphs, as T0's spread already said, and M0\* (conatus 1000) is
+below all of them. One A3 violation under OPTIMUS (the same instance),
+counted as a heuristic-order finding. The exhaustive M2w is below the
+greedy on 2 instances (the greedy takes one step and stops).
+
+**Literal clause.** M2 < M1 (rotating some pairs beats plain slicing
+of the same cut, halves form) on every family-A instance and on most
+small B, C and larger R3 instances, by at most 0.79 bits. Never
+against the tree.
+
+**Memory (C18).** Printed per instance. On A the slices are tiny (M1
+and M2 halves: single tensors; M1w: 2^(2m) elements) against 2^(4m)
+for the tree, which is the only thing slicing buys there.
+
+**Reference values (C21).** Enumeration on 30 instances (up to 30
+edges), equal to the sweep on all 30; the sweep alone on R3 n = 24, 30
+(6 instances, 36 and 45 edges).
+
+**Checks on the code.** At lambda <= 6 the new subset path for M2 must
+equal T1's oracle-checked tables (it refuses otherwise), the greedy
+may not go below the exhaustive minimum, every executed
+configuration's cost must equal the reported one, and the survivor
+totals must equal the sums of shape counts for lambda <= 14. The
+classification (floor tests, margins, classes) was recounted from
+`t3_output.txt` by a separate Python script: 99 of 99 agree. Plants,
+each on a copy (script and log under `build/d137_t3/`):
+
+| plant | red in |
+| --- | --- |
+| sweep reads a wrong entry | reference disagreement (6 of 6 instances of B) |
+| enumeration with a reversed leg order | P1 (84 of 84), reference disagreement |
+| exact M2: plain pairs counted 2x, not 4x | refusal: M1 from the tables differs |
+| greedy M2w: plain pairs counted 2x, not 4x | refusal: greedy below the exhaustive minimum |
+| M1: rows-cut exponent short | refusal: M1 from the tables differs |
+| whole-network memo ignores rows / columns | refusal: greedy below the exhaustive minimum |
+| survivor total drops 3^d | refusal: total differs from the shape counts |
+
+A first version of the sweep plant (flip the last leg's value)
+survived, correctly: in B every tensor's last leg is a diagonal that
+is also the last leg at its other end, so the flip cancels. Replaced
+by a corruption that cannot cancel.
+
+Not covered: no independent oracle reran the family costs (the Python
+oracle is too slow at these sizes); the links are the cross-checks
+above and P1 / P2 on the 36 executed instances. The all-join bounds
+(C16) are checked only through the survivor totals.
+
+## T4 (2026-11-30): findings and the G3 verdict
+
+No new computation. Every number in `findings.md` comes from the T0-T3
+sections above or was read again from `t2_output.txt` and
+`t3_output.txt`.
+
+- `findings.md`: the verdict rule applied as registered (search: 0
+  networks meet the POSITIVE test; families: 0 instances, so no size
+  has 2 of 3 seeds; no UNRESOLVED) -> NEGATIVE, with P7's 32 strict
+  wins stated beside it and the scope sentence.
+- Spec: section "G3 verdict (2026-11-30)" at the end of §11; phase 3's
+  last box ticked; notes at §11 item 5 and §12.1.3.
+- Read again from the outputs for the findings, and differing from a
+  sentence above: the literal clause holds on 24 of 33 family-A
+  instances at the printed precision (the gap is under 0.0005 from
+  m = 10), not "every"; on R3 the heuristic join price of the whole
+  network ranges 0.91-3.39 (outside the 1-2 an optimal tree allows);
+  of the 8 R3 instances where a sliced scheme beats M0 (conatus 16),
+  4 rotate one pair and keep the rest, 4 slice pairs plainly and
+  rotate none, and M0\* is 0.7-3.0 bits below all 8.
+- KC entry: a candidate text is in `findings.md`; `claims.md` is not
+  touched until the T5 reviewer agrees it is a claim (as the task
+  says).
 
 ## Design review (2026-11-06, consiliarius-d137, before any data)
 

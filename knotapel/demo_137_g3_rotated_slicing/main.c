@@ -81,6 +81,12 @@
  * idx mod W = w and writes their records; D137_T2_ACTA alone prints the
  * report from the records; neither computes and reports in one process
  * (about an hour). D137_ORACULUM=path adds the oracle dump (C11).
+ *
+ * T3 (D137_PARS=t3; plan.md "T3 conventions" C12-C21): the families -
+ * M1, M1w, the floor, join prices, all-join bounds, exact M2 and greedy
+ * M2w where the plan asks, apex and slab, and P1 / P2 on the executed
+ * instances. D137_T3_FAM=A|B|C|R3 runs one family;
+ * D137_T3_SINE_EXSECUTIONE=1 skips the executions.
  */
 
 #include <stdio.h>
@@ -421,6 +427,7 @@ eval_order (
 static int sat_calls = 0;       /* OPTIMUS winners saturated (>= 2^64 - 1) */
 static double sat_gain_max = 0; /* bits the exact choice saved there */
 static int verify_calls = 0;    /* unsaturated calls checked by forced candidates */
+static ContractioSumptus last_sum;  /* sumptus of the last winner (T3: apex, slab) */
 
 /* steps of an ordo in global tensor numbering; results n->nt + j */
 static int
@@ -584,8 +591,10 @@ optimus_steps (
             if (gain > sat_gain_max) sat_gain_max = gain;
             memcpy(la, fa, sizeof(int) * (size_t)g);
             memcpy(lb, fb, sizeof(int) * (size_t)g);
+            s = bs;
         }
     }
+    last_sum = s;
     base = *nsteps;
     for (k = 0; k < g; k++) {
         sa[base + k] = la[k] < n->nt ? la[k] : la[k] + base;
@@ -4076,6 +4085,1186 @@ run_t2 (
     if (dump != NIHIL) fclose(dump);
 }
 
+/* ====================================================================
+ * T3: family measurements (plan.md "T3 conventions", C12-C21)
+ * ==================================================================== */
+
+#define FL 14                   /* largest lambda with exact M2 / greedy M2w */
+#define FSUB (1 << FL)
+#define WCAP (1L << 18)         /* whole-network memo entries */
+#define EXEC_CAP_LOG 34.0       /* configurations above 2^34 are not executed */
+
+typedef struct {
+    int lat;                    /* log2 elements of the largest intermediate */
+    double oct;                 /* log2 bytes of the work table */
+} Mem;
+
+static Mem
+mem_last (void)
+{
+    Mem m;
+
+    m.lat = (int)last_sum.latitudo;
+    if (last_sum.octeti_officinae == CONTRACTIO_SATURATUM) m.oct = 64.0;
+    else if (last_sum.octeti_officinae == 0) m.oct = 0.0;
+    else m.oct = log2((double)last_sum.octeti_officinae);
+    return m;
+}
+
+static void
+mem_up (
+    Mem *a,
+    Mem  b)
+{
+    if (b.lat > a->lat) a->lat = b.lat;
+    if (b.oct > a->oct) a->oct = b.oct;
+}
+
+static Mem
+mem_none (void)
+{
+    Mem m;
+
+    m.lat = -1;
+    m.oct = -1.0;
+    return m;
+}
+
+static int fsel[4][MAXT];       /* top, bottom, left, right */
+static unsigned long shape_big[2][FL + 1][FL + 2][FL + 1];
+static Cost fam_half[4][FSUB], fam_val[4][FSUB];
+static Mem fam_half_mem[4][FSUB];
+static int fam_arg[4][FSUB];
+static Cost wc[2][FSUB], wval[2][FSUB];
+static Mem wm[2][FSUB];
+static int warg[2][FSUB];
+
+typedef struct {
+    long key;
+    Cost c;
+    Mem m;
+} WEnt;
+
+static WEnt *wtab = NIHIL;
+static long wcount = 0;
+
+static void
+wtab_clear (void)
+{
+    long i;
+
+    if (wtab == NIHIL) {
+        wtab = (WEnt *)malloc(sizeof(WEnt) * (size_t)WCAP);
+        if (wtab == NIHIL) fatal("T3: memo memory");
+    }
+    for (i = 0; i < WCAP; i++) wtab[i].key = -1;
+    wcount = 0;
+}
+
+static void
+fam_sel (
+    const Net *n)
+{
+    int i;
+
+    for (i = 0; i < n->nt; i++) {
+        fsel[0][i] = quad_top(n->quad[i]);
+        fsel[1][i] = !fsel[0][i];
+        fsel[2][i] = quad_left(n->quad[i]);
+        fsel[3][i] = !fsel[2][i];
+    }
+}
+
+static void
+fam_cuts (
+    const Net *n,
+    int       *o_rows,
+    int       *o_cols)
+{
+    static int pair_of[MAXE];
+    int e, k;
+
+    *o_rows = *o_cols = 0;
+    for (e = 0; e < n->ne; e++) pair_of[e] = -1;
+    for (k = 0; k < n->npair; k++)
+        pair_of[n->pair_d1[k]] = pair_of[n->pair_d2[k]] = k;
+    for (e = 0; e < n->ne; e++) {
+        int qa = n->quad[n->ea[e]], qb = n->quad[n->eb[e]];
+        if (pair_of[e] >= 0) continue;
+        if (quad_top(qa) != quad_top(qb)) (*o_rows)++;
+        if (quad_left(qa) != quad_left(qb)) (*o_cols)++;
+    }
+}
+
+/* one half (side 0..3) of the slice network with pair states ps */
+static void
+fam_side (
+    const Net  *n,
+    int         side,
+    const char *ps,
+    Piscina    *pool,
+    Cost       *out,
+    Mem        *mem)
+{
+    static Net tmp;
+
+    slice_net(n, side < 2 ? TYPE_ROWS : TYPE_COLS, ps, side < 2 ? 1 : 2, &tmp);
+    cost_optimus(&tmp, fsel[side], pool, out);
+    *mem = mem_last();
+}
+
+static void
+fam_whole (
+    const Net  *n,
+    int         type,
+    const char *ps,
+    Piscina    *pool,
+    Cost       *out,
+    Mem        *mem)
+{
+    static Net tmp;
+
+    slice_net(n, type, ps, 0, &tmp);
+    cost_optimus(&tmp, NIHIL, pool, out);
+    *mem = mem_last();
+}
+
+/* fam_whole through the memo (lambda <= FL) */
+static void
+whole_get (
+    const Net  *n,
+    int         type,
+    const char *ps,
+    Piscina    *pool,
+    Cost       *out,
+    Mem        *mem)
+{
+    long key = 0, i;
+    int k, has_join = 0;
+
+    for (k = n->npair - 1; k >= 0; k--) {
+        key = key * 3 + (long)ps[k];
+        if (ps[k] == PS_JOIN) has_join = 1;
+    }
+    if (!has_join) type = 0;
+    key = key * 2 + (long)type;
+    if (wcount > 3 * WCAP / 4) wtab_clear();
+    i = (long)(((unsigned long)key * 11400714819323198485UL) >> 46);
+    while (wtab[i].key != -1) {
+        if (wtab[i].key == key) {
+            *out = wtab[i].c;
+            *mem = wtab[i].m;
+            return;
+        }
+        i = (i + 1) & (WCAP - 1);
+    }
+    fam_whole(n, type, ps, pool, out, mem);
+    wtab[i].key = key;
+    wtab[i].c = *out;
+    wtab[i].m = *mem;
+    wcount++;
+}
+
+/* sum over d with mu != 0 of C(lam, d) 3^d x: N_type(h) times x */
+static void
+surv_times (
+    int         type,
+    int         lam,
+    int         h,
+    const Cost *x,
+    Cost       *out)
+{
+    unsigned long p3 = 1;
+    int d;
+
+    cost_zero(out);
+    for (d = 0; d <= lam; d++) {
+        if (mu_of(type, lam, h, d) != 0) {
+            Cost v = *x;
+            cost_mul_ul(&v, binom[lam][d]);
+            cost_mul_ul(&v, p3);
+            cost_add(out, &v);
+        }
+        p3 *= 3UL;
+    }
+}
+
+/* alpha*(lambda): the largest join price at which rotation still beats 4^lambda */
+static double
+alpha_star (
+    int lam)
+{
+    double lo = 1.0, hi = 2.0, full = pow(4.0, (double)lam);
+    int it, h, d, type;
+
+    for (it = 0; it < 40; it++) {
+        double mid = 0.5 * (lo + hi), best = 0.0;
+        for (h = -1; h <= lam; h++) {
+            double v = 0.0;
+            for (type = 0; type < 2; type++)
+                for (d = 0; d <= lam; d++)
+                    if (mu_of(type, lam, h, d) != 0)
+                        v += (double)binom[lam][d] * pow(mid, (double)(lam - d))
+                             * pow(mid + 2.0, (double)d);
+            if (h == -1 || v < best) best = v;
+        }
+        if (best < full) lo = mid;
+        else hi = mid;
+    }
+    return lo;
+}
+
+/* ---------- M2 (halves), exact over every subset (C14) ---------- */
+
+static void
+fam_halves (
+    const Net *n,
+    Piscina   *pool)
+{
+    char ps[MAXP];
+    int lam = n->npair, jm, k, side;
+
+    for (jm = 0; jm < (1 << lam); jm++) {
+        for (k = 0; k < lam; k++) ps[k] = (char)(((jm >> k) & 1) ? PS_JOIN : PS_REMOVED);
+        for (side = 0; side < 4; side++)
+            fam_side(n, side, ps, pool, &fam_half[side][jm], &fam_half_mem[side][jm]);
+    }
+}
+
+static void
+fam_m2_prepare (
+    int rm)
+{
+    int side;
+
+    for (side = 0; side < 4; side++)
+        join_choice(fam_half[side], rm, 1, MODE_BEST, fam_val[side], fam_arg[side]);
+}
+
+static void
+fam_m2_sum (
+    int   lam,
+    int   o_rows,
+    int   o_cols,
+    int   rm,
+    int   h,
+    Cost *out)
+{
+    int r = popcount_int(rm), type;
+
+    cost_zero(out);
+    for (type = 0; type < 2; type++) {
+        Cost s;
+        int fm = rm;
+
+        cost_zero(&s);
+        for (;;) {
+            unsigned long cnt = shape_big[type][r][h + 1][popcount_int(fm)];
+            if (cnt != 0) {
+                Cost v = fam_val[2 * type][fm];
+                cost_add(&v, &fam_val[2 * type + 1][fm]);
+                cost_add_pow2(&v, 0);
+                cost_mul_ul(&v, cnt);
+                cost_add(&s, &v);
+            }
+            if (fm == 0) break;
+            fm = (fm - 1) & rm;
+        }
+        cost_shl(&s, (type == TYPE_ROWS ? o_rows : o_cols) + 2 * (lam - r));
+        cost_add(out, &s);
+    }
+}
+
+typedef struct {
+    Cost m1, m2, m2all;
+    int rm, h, hall, sliced;
+    Mem mem;
+} HalvesRes;
+
+static void
+fam_m2_search (
+    int        lam,
+    int        o_rows,
+    int        o_cols,
+    HalvesRes *res)
+{
+    int full = (1 << lam) - 1, rm, h, type, side, have = 0, have1 = 0, havea = 0;
+    Cost c;
+
+    for (rm = 0; rm <= full; rm++) {
+        fam_m2_prepare(rm);
+        for (h = -1; h <= popcount_int(rm); h++) {
+            fam_m2_sum(lam, o_rows, o_cols, rm, h, &c);
+            if (rm == 0 && (!have1 || cost_cmp(&c, &res->m1) < 0)) {
+                res->m1 = c;
+                have1 = 1;
+            }
+            if (rm == full && (!havea || cost_cmp(&c, &res->m2all) < 0)) {
+                res->m2all = c;
+                res->hall = h;
+                havea = 1;
+            }
+            if (!have || cost_cmp(&c, &res->m2) < 0) {
+                res->m2 = c;
+                res->rm = rm;
+                res->h = h;
+                have = 1;
+            }
+        }
+    }
+    /* memory and sliced joins at the minimiser */
+    fam_m2_prepare(res->rm);
+    res->mem.lat = 0;
+    res->mem.oct = 0.0;
+    res->sliced = 0;
+    for (type = 0; type < 2; type++) {
+        int fm = res->rm, r = popcount_int(res->rm);
+        for (;;) {
+            if (shape_big[type][r][res->h + 1][popcount_int(fm)] != 0)
+                for (side = 2 * type; side < 2 * type + 2; side++) {
+                    mem_up(&res->mem, fam_half_mem[side][res->rm ^ fam_arg[side][fm]]);
+                    if (fam_arg[side][fm] != fm) res->sliced++;
+                }
+            if (fm == 0) break;
+            fm = (fm - 1) & res->rm;
+        }
+    }
+}
+
+/* ---------- M2w: one assignment, and the greedy rule (C15) ---------- */
+
+static void
+fam_m2w_eval (
+    const Net  *n,
+    const char *st,
+    Piscina    *pool,
+    Cost       *out,
+    int        *best_h,
+    Mem        *mem,
+    int        *sliced)
+{
+    char ps[MAXP];
+    int lam = n->npair, rm = 0, np = 0, r, k, type, h, have = 0;
+
+    for (k = 0; k < lam; k++) {
+        if (st[k] == PS_JOIN) rm |= 1 << k;
+        else if (st[k] == PS_REMOVED) np++;
+    }
+    r = popcount_int(rm);
+    for (type = 0; type < 2; type++) {
+        int jm = rm;
+        for (;;) {
+            for (k = 0; k < lam; k++)
+                ps[k] = (char)(st[k] == PS_KEPT ? PS_KEPT
+                               : ((jm >> k) & 1) ? PS_JOIN : PS_REMOVED);
+            whole_get(n, type, ps, pool, &wc[type][jm], &wm[type][jm]);
+            if (jm == 0) break;
+            jm = (jm - 1) & rm;
+        }
+        join_choice(wc[type], rm, 2, MODE_BEST, wval[type], warg[type]);
+    }
+    for (h = -1; h <= r; h++) {
+        Cost s;
+
+        cost_zero(&s);
+        for (type = 0; type < 2; type++) {
+            int fm = rm;
+            for (;;) {
+                unsigned long cnt = shape_big[type][r][h + 1][popcount_int(fm)];
+                if (cnt != 0) {
+                    Cost v = wval[type][fm];
+                    cost_mul_ul(&v, cnt);
+                    cost_add(&s, &v);
+                }
+                if (fm == 0) break;
+                fm = (fm - 1) & rm;
+            }
+        }
+        cost_shl(&s, 2 * np);
+        if (!have || cost_cmp(&s, out) < 0) {
+            *out = s;
+            *best_h = h;
+            have = 1;
+        }
+    }
+    if (mem != NIHIL) {
+        mem->lat = 0;
+        mem->oct = 0.0;
+        *sliced = 0;
+        for (type = 0; type < 2; type++) {
+            int fm = rm;
+            for (;;) {
+                if (shape_big[type][r][*best_h + 1][popcount_int(fm)] != 0) {
+                    mem_up(mem, wm[type][rm ^ warg[type][fm]]);
+                    if (warg[type][fm] != fm) (*sliced)++;
+                }
+                if (fm == 0) break;
+                fm = (fm - 1) & rm;
+            }
+        }
+    }
+}
+
+typedef struct {
+    Cost cost;
+    char st[MAXP];
+    int h, steps, sliced;
+    Mem mem;
+} WholeRes;
+
+static void
+fam_greedy (
+    const Net *n,
+    Piscina   *pool,
+    WholeRes  *res)
+{
+    int lam = n->npair, k, mv, h;
+    Cost cur;
+
+    for (k = 0; k < lam; k++) res->st[k] = PS_KEPT;
+    fam_m2w_eval(n, res->st, pool, &cur, &h, NIHIL, NIHIL);
+    res->steps = 0;
+    for (;;) {
+        Cost best = cur, c;
+        int bk = -1, bmv = 0;
+
+        for (mv = 0; mv < 2; mv++)
+            for (k = 0; k < lam; k++) {
+                if (res->st[k] != PS_KEPT) continue;
+                res->st[k] = (char)(mv == 0 ? PS_JOIN : PS_REMOVED);
+                fam_m2w_eval(n, res->st, pool, &c, &h, NIHIL, NIHIL);
+                res->st[k] = PS_KEPT;
+                if (cost_cmp(&c, &best) < 0) {
+                    best = c;
+                    bk = k;
+                    bmv = mv;
+                }
+            }
+        if (bk < 0) break;
+        res->st[bk] = (char)(bmv == 0 ? PS_JOIN : PS_REMOVED);
+        cur = best;
+        res->steps++;
+    }
+    fam_m2w_eval(n, res->st, pool, &res->cost, &res->h, &res->mem, &res->sliced);
+    if (cost_cmp(&res->cost, &cur) != 0) fatal("greedy: final cost differs");
+}
+
+static void
+state_string (
+    const char *st,
+    int         lam,
+    char       *out)
+{
+    int k;
+
+    for (k = 0; k < lam; k++)
+        out[k] = st[k] == PS_KEPT ? 'K' : st[k] == PS_JOIN ? 'R' : 'P';
+    out[lam] = '\0';
+}
+
+/* ---------- reference values (C21) ---------- */
+
+/* enumeration of all edge assignments, up to 30 edges */
+static unsigned long
+brute_fast (
+    const Net     *n,
+    unsigned long  p)
+{
+    static unsigned int *lo[MAXT], *hi[MAXT], *vm[MAXT];
+    int nlo = n->ne < 15 ? n->ne : 15, nhi = n->ne - nlo, t, q;
+    unsigned long a, b, total = 0;
+
+    if (n->ne > 30) fatal("brute_fast: more than 30 edges");
+    for (t = 0; t < n->nt; t++) {
+        unsigned long size = 1UL << gdeg[t];
+        lo[t] = (unsigned int *)calloc((size_t)1 << nlo, sizeof(unsigned int));
+        hi[t] = (unsigned int *)calloc((size_t)1 << nhi, sizeof(unsigned int));
+        vm[t] = (unsigned int *)malloc(sizeof(unsigned int) * (size_t)size);
+        if (lo[t] == NIHIL || hi[t] == NIHIL || vm[t] == NIHIL) fatal("brute_fast: memory");
+        for (a = 0; a < size; a++) vm[t][a] = (unsigned int)((unsigned long)gvals[t][a] % p);
+        for (q = 0; q < gdeg[t]; q++) {
+            int e = gleg_e[t][q];
+            unsigned int bit = 1U << (gdeg[t] - 1 - q);
+            if (e < nlo) {
+                for (a = 0; a < (1UL << nlo); a++) if ((a >> e) & 1UL) lo[t][a] |= bit;
+            } else {
+                for (a = 0; a < (1UL << nhi); a++) if ((a >> (e - nlo)) & 1UL) hi[t][a] |= bit;
+            }
+        }
+    }
+    for (b = 0; b < (1UL << nhi); b++)
+        for (a = 0; a < (1UL << nlo); a++) {
+            unsigned long prod = 1;
+            for (t = 0; t < n->nt; t++) prod = prod * vm[t][lo[t][a] | hi[t][b]] % p;
+            total += prod;
+            if (total >= p) total -= p;
+        }
+    for (t = 0; t < n->nt; t++) {
+        free(lo[t]);
+        free(hi[t]);
+        free(vm[t]);
+    }
+    return total;
+}
+
+/*
+ * The demo's own sweep: tensors absorbed one at a time into one table
+ * over the open edges (next tensor: the one leaving the fewest open
+ * edges, ties to the lowest index), plain modular arithmetic, no
+ * contractio. *ok = 0 if a step would span more than 26 edges.
+ */
+static unsigned long
+sweep_value (
+    const Net     *n,
+    unsigned long  p,
+    int           *ok)
+{
+    static char done[MAXT], is_open[MAXE];
+    int open_e[MAXE];
+    int no = 0, step, t, q, j;
+    unsigned long *cur, *nxt, a, result;
+
+    memset(done, 0, sizeof(done));
+    memset(is_open, 0, sizeof(is_open));
+    cur = (unsigned long *)malloc(sizeof(unsigned long));
+    if (cur == NIHIL) fatal("sweep: memory");
+    cur[0] = 1 % p;
+    *ok = 1;
+    for (step = 0; step < n->nt; step++) {
+        int ue[64], pos_old[64], pos_t[64], pos_new[64], keep[64];
+        int nu = 0, nn = 0, best_t = -1, best_open = 0, idx;
+
+        for (t = 0; t < n->nt; t++) {
+            int after = no;
+            if (done[t]) continue;
+            for (q = 0; q < gdeg[t]; q++) after += is_open[gleg_e[t][q]] ? -1 : 1;
+            if (best_t < 0 || after < best_open) {
+                best_t = t;
+                best_open = after;
+            }
+        }
+        t = best_t;
+        for (j = 0; j < no; j++) {
+            ue[nu] = open_e[j];
+            pos_old[nu] = no - 1 - j;
+            pos_t[nu] = -1;
+            keep[nu] = 1;
+            nu++;
+        }
+        for (q = 0; q < gdeg[t]; q++) {
+            int e = gleg_e[t][q];
+            for (j = 0; j < no; j++) if (ue[j] == e) break;
+            if (j < no) {
+                pos_t[j] = gdeg[t] - 1 - q;
+                keep[j] = 0;
+            } else {
+                if (nu >= 64) fatal("sweep: union above 64");
+                ue[nu] = e;
+                pos_old[nu] = -1;
+                pos_t[nu] = gdeg[t] - 1 - q;
+                keep[nu] = 1;
+                nu++;
+            }
+        }
+        if (nu > 26) {
+            *ok = 0;
+            free(cur);
+            return 0;
+        }
+        for (j = 0; j < nu; j++) if (keep[j]) nn++;
+        idx = 0;
+        for (j = 0; j < nu; j++) pos_new[j] = keep[j] ? nn - 1 - idx++ : -1;
+        nxt = (unsigned long *)calloc((size_t)1 << nn, sizeof(unsigned long));
+        if (nxt == NIHIL) fatal("sweep: memory");
+        for (a = 0; a < (1UL << nu); a++) {
+            unsigned long io = 0, it = 0, in = 0;
+            for (j = 0; j < nu; j++) {
+                if (!((a >> j) & 1UL)) continue;
+                if (pos_old[j] >= 0) io |= 1UL << pos_old[j];
+                if (pos_t[j] >= 0) it |= 1UL << pos_t[j];
+                if (pos_new[j] >= 0) in |= 1UL << pos_new[j];
+            }
+            nxt[in] = (nxt[in] + cur[io] * ((unsigned long)gvals[t][it] % p)) % p;
+        }
+        free(cur);
+        cur = nxt;
+        for (j = 0; j < no; j++) is_open[open_e[j]] = 0;
+        no = 0;
+        for (j = 0; j < nu; j++)
+            if (keep[j]) {
+                open_e[no++] = ue[j];
+                is_open[ue[j]] = 1;
+            }
+        done[t] = 1;
+    }
+    if (no != 0) fatal("sweep: edges left open");
+    result = cur[0];
+    free(cur);
+    return result;
+}
+
+/* ---------- one instance ---------- */
+
+typedef struct {
+    Cost m0, star;
+    double spread;
+    Mem m0_mem, star_mem;
+    int star_src;
+} Base;
+
+static void
+t3_base (
+    const Net *n,
+    Piscina   *pool,
+    Base      *b)
+{
+    Cost c, pr, pc;
+    double lo, hi, l;
+    int k;
+
+    whole_cost(n, CONATUS_M0, (unsigned long)SEMEN_BASE, 1, pool, &b->m0);
+    b->m0_mem = mem_last();
+    lo = hi = cost_log2(&b->m0);
+    for (k = 1; k < NUM_SPREAD; k++) {
+        whole_cost(n, CONATUS_M0, (unsigned long)(SEMEN_BASE + k), 1, pool, &c);
+        l = cost_log2(&c);
+        if (l < lo) lo = l;
+        if (l > hi) hi = l;
+    }
+    b->spread = hi - lo;
+    for (k = 0; k < NUM_STAR; k++) {
+        whole_cost(n, CONATUS_STAR, (unsigned long)(SEMEN_BASE + k), 0, pool, &c);
+        if (k == 0 || cost_cmp(&c, &b->star) < 0) {
+            b->star = c;
+            b->star_mem = mem_last();
+        }
+    }
+    b->star_src = 0;
+    partition_cost(n, 0, pool, &pr);
+    partition_cost(n, 1, pool, &pc);
+    if (cost_cmp(&pr, &b->star) < 0) {
+        b->star = pr;
+        b->star_src = 1;
+        b->star_mem = mem_none();
+    }
+    if (cost_cmp(&pc, &b->star) < 0) {
+        b->star = pc;
+        b->star_src = 2;
+        b->star_mem = mem_none();
+    }
+}
+
+typedef struct {
+    Net net;
+    R3Info info;
+    Base base;
+    int o_rows, o_cols;
+    Cost side0[4], sideJ[4], whole0, wholeJ[2];
+    Mem side0_mem[4], sideJ_mem[4], whole0_mem, wholeJ_mem[2];
+    Cost m1, m1w, u2, uw;
+    int m1_type, u2_h, uw_h;
+    double alpha[6];
+} Inst;
+
+static Inst inst[3];
+
+/* everything that needs no tau: base costs, M1, M1w, the all-join networks */
+static void
+t3_first (
+    Inst    *in,
+    Piscina *pool)
+{
+    const Net *n = &in->net;
+    char ps[MAXP];
+    int lam = n->npair, k, side, type, h;
+    Cost a, b, c;
+
+    fam_sel(n);
+    fam_cuts(n, &in->o_rows, &in->o_cols);
+    t3_base(n, pool, &in->base);
+    for (k = 0; k < lam; k++) ps[k] = PS_REMOVED;
+    for (side = 0; side < 4; side++)
+        fam_side(n, side, ps, pool, &in->side0[side], &in->side0_mem[side]);
+    fam_whole(n, TYPE_ROWS, ps, pool, &in->whole0, &in->whole0_mem);
+    for (k = 0; k < lam; k++) ps[k] = PS_JOIN;
+    for (side = 0; side < 4; side++)
+        fam_side(n, side, ps, pool, &in->sideJ[side], &in->sideJ_mem[side]);
+    for (type = 0; type < 2; type++)
+        fam_whole(n, type, ps, pool, &in->wholeJ[type], &in->wholeJ_mem[type]);
+
+    /* M1 (C3): the cheaper cut */
+    a = in->side0[0];
+    cost_add(&a, &in->side0[1]);
+    cost_add_pow2(&a, 0);
+    cost_shl(&a, in->o_rows + 2 * lam);
+    b = in->side0[2];
+    cost_add(&b, &in->side0[3]);
+    cost_add_pow2(&b, 0);
+    cost_shl(&b, in->o_cols + 2 * lam);
+    in->m1_type = cost_cmp(&b, &a) < 0 ? TYPE_COLS : TYPE_ROWS;
+    in->m1 = in->m1_type == TYPE_COLS ? b : a;
+    in->m1w = in->whole0;
+    cost_shl(&in->m1w, 2 * lam);
+
+    /* all-join bounds (C16) */
+    for (h = -1; h <= lam; h++) {
+        Cost x, y;
+
+        x = in->sideJ[0];
+        cost_add(&x, &in->sideJ[1]);
+        cost_add_pow2(&x, 0);
+        surv_times(TYPE_ROWS, lam, h, &x, &a);
+        cost_shl(&a, in->o_rows);
+        y = in->sideJ[2];
+        cost_add(&y, &in->sideJ[3]);
+        cost_add_pow2(&y, 0);
+        surv_times(TYPE_COLS, lam, h, &y, &b);
+        cost_shl(&b, in->o_cols);
+        cost_add(&a, &b);
+        if (h == -1 || cost_cmp(&a, &in->u2) < 0) {
+            in->u2 = a;
+            in->u2_h = h;
+        }
+        surv_times(TYPE_ROWS, lam, h, &in->wholeJ[0], &a);
+        surv_times(TYPE_COLS, lam, h, &in->wholeJ[1], &c);
+        cost_add(&a, &c);
+        if (h == -1 || cost_cmp(&a, &in->uw) < 0) {
+            in->uw = a;
+            in->uw_h = h;
+        }
+    }
+    for (side = 0; side < 4; side++)
+        in->alpha[side] = pow(2.0, (cost_log2(&in->sideJ[side]) - cost_log2(&in->side0[side]))
+                                   / (double)lam);
+    for (type = 0; type < 2; type++)
+        in->alpha[4 + type] = pow(2.0, (cost_log2(&in->wholeJ[type]) - cost_log2(&in->whole0))
+                                       / (double)lam);
+}
+
+static long t3_p1 = 0, t3_p2 = 0, t3_p1_bad = 0, t3_p2_bad = 0, t3_skipped = 0, t3_ref_bad = 0;
+
+/* one executed configuration at h (C21): P1 and P2 mod both primes */
+static void
+t3_exec (
+    const Net           *n,
+    const Tables        *tab,
+    int                  halves,
+    const char          *state,
+    int                  h,
+    const Cost          *expect,
+    const char          *what,
+    const unsigned long *ref,
+    Piscina             *pool,
+    Piscina             *ring_pool)
+{
+    static int garg[4][NSUB];
+    Cost c;
+    unsigned long w = 0;
+    int ip;
+
+    cost_config(tab, halves, state, h, MODE_BEST, garg, &c);
+    if (expect != NIHIL && cost_cmp(&c, expect) != 0) fatal("T3: executed configuration's cost differs");
+    if (cost_log2(&c) > EXEC_CAP_LOG) {
+        t3_skipped++;
+        printf("      not executed (%s, 2^%.2f multiplications)\n", what, cost_log2(&c));
+        return;
+    }
+    for (ip = 0; ip < 2; ip++) {
+        unsigned long p = ip == 0 ? PRIME_A : PRIME_B, v;
+
+        ring_set(p, ring_pool);
+        mult_count = 0;
+        v = exec_config(n, halves, state, h, garg, p, pool);
+        t3_p1++;
+        t3_p2++;
+        if (v != ref[ip]) {
+            t3_p1_bad++;
+            printf("      RED P1: %s mod %lu: %lu, reference %lu\n", what, p, v, ref[ip]);
+        }
+        if (!cost_word(&c, &w) || w != mult_count) {
+            t3_p2_bad++;
+            printf("      RED P2: %s mod %lu: counted %lu, cost 2^%.4f\n",
+                   what, p, mult_count, cost_log2(&c));
+        }
+    }
+}
+
+/* the best h of a configuration by aggregated cost */
+static int
+t3_best_h (
+    const Tables *tab,
+    int           halves,
+    const char   *state,
+    Cost         *out)
+{
+    static int garg[4][NSUB];
+    int r = 0, k, h, bh = -1;
+    Cost c;
+
+    for (k = 0; k < tab->lam; k++) if (state[k] == PS_JOIN) r++;
+    for (h = -1; h <= r; h++) {
+        cost_config(tab, halves, state, h, MODE_BEST, garg, &c);
+        if (h == -1 || cost_cmp(&c, out) < 0) {
+            *out = c;
+            bh = h;
+        }
+    }
+    return bh;
+}
+
+typedef struct {
+    int n, floor_dec, exact, positive, bound_pos, unresolved, a3_findings, join_dec;
+    int p4_bad, greedy_above;
+} FamTally;
+
+static void
+mem_print (
+    const char *label,
+    Mem         m)
+{
+    if (m.lat < 0) printf(" %s -/-", label);
+    else printf(" %s %d/%.0f", label, m.lat, m.oct);
+}
+
+/* the second pass: tau known */
+static void
+t3_second (
+    int         fam,
+    const char *fname,
+    int         size,
+    int         seed,
+    Inst       *in,
+    double      tau,
+    int         executed,
+    FamTally   *ft,
+    Piscina    *pool,
+    Piscina    *ring_pool)
+{
+    static Tables tab;
+    const Net *n = &in->net;
+    int lam = n->npair, k, do_exact, floor_dec, have_ex = 0, positive = 0;
+    double l0 = cost_log2(&in->base.m0), ls = cost_log2(&in->base.star);
+    double l1 = cost_log2(&in->m1), l1w = cost_log2(&in->m1w), ds = delta_s(lam);
+    double thr = ls + tau + 3.0, base_min, rot = 0.0, amin, astar = alpha_star(lam);
+    double lu2 = cost_log2(&in->u2), luw = cost_log2(&in->uw);
+    HalvesRes hr;
+    WholeRes wr;
+    Eval ev;
+    Mem m1_mem;
+    char as[MAXP + 1];
+    clock_t t0 = clock();
+
+    fam_sel(n);
+    floor_dec = (l1w - ds > thr) && (l1 - ds > thr);
+    do_exact = lam <= LS || (lam <= FL && (fam == FAM_A || !floor_dec));
+    base_min = ls < l1 ? ls : l1;
+    if (l1w < base_min) base_min = l1w;
+    amin = in->alpha[0];
+    for (k = 1; k < 6; k++) if (in->alpha[k] < amin) amin = in->alpha[k];
+    m1_mem = in->side0_mem[2 * in->m1_type];
+    mem_up(&m1_mem, in->side0_mem[2 * in->m1_type + 1]);
+
+    printf("%-3s %4d s%d  T %3d E %3d lam %2d rows %3d cols %3d | M0 %7.2f M0* %7.2f tau %5.2f "
+           "| M1 %7.2f (%s) M1w %7.2f | Delta_s %5.2f | floor: M1-Ds %7.2f M1w-Ds %7.2f against "
+           "M0*+tau+3 %7.2f: %s\n",
+           fname, size, seed, n->nt, n->ne, lam, cut_rows(n), cut_cols(n), l0, ls, tau,
+           l1, in->m1_type == TYPE_ROWS ? "rows" : "cols", l1w, ds, l1 - ds, l1w - ds, thr,
+           floor_dec ? "FLOOR-DECIDED" : "not decided");
+    printf("      join price alpha: top %.3f bottom %.3f left %.3f right %.3f whole-rows %.3f "
+           "whole-cols %.3f | alpha* %.3f: %s | all-join bounds U2 %7.2f (h %d) Uw %7.2f (h %d)\n",
+           in->alpha[0], in->alpha[1], in->alpha[2], in->alpha[3], in->alpha[4], in->alpha[5],
+           astar, amin >= astar ? "join-decided" : "not join-decided", lu2, in->u2_h, luw,
+           in->uw_h);
+    if (amin >= astar) ft->join_dec++;
+
+    if (do_exact) {
+        Cost mw;
+        int a3 = 0;
+        double lm2, lmw;
+
+        fam_halves(n, pool);
+        fam_m2_search(lam, in->o_rows, in->o_cols, &hr);
+        if (cost_cmp(&hr.m1, &in->m1) != 0) fatal("T3: M1 from the tables differs");
+        wtab_clear();
+        fam_greedy(n, pool, &wr);
+        mw = wr.cost;
+        if (lam <= LS) {
+            build_tables(n, cost_optimus, pool, &tab);
+            eval_tables(&tab, &ev);
+            have_ex = 1;
+            if (cost_cmp(&ev.m2, &hr.m2) != 0 || cost_cmp(&ev.m1, &in->m1) != 0
+                || cost_cmp(&ev.m1w, &in->m1w) != 0 || cost_cmp(&ev.m0opt, &in->base.m0) != 0)
+                fatal("T3: the two cost paths disagree at lambda <= 6");
+            if (cost_cmp(&wr.cost, &ev.m2w) < 0) fatal("T3: greedy below the exhaustive minimum");
+            if (cost_cmp(&ev.m2w, &wr.cost) < 0) {
+                mw = ev.m2w;
+                ft->greedy_above++;
+            }
+            a3 = floor_checks(&ev, lam, 0);
+        } else {
+            /* A3 under OPTIMUS from what exists: M2 against M1, greedy M2w against M0 */
+            if (cost_log2(&hr.m2) < l1 - ds - 1e-9) a3 |= 1;
+            if (cost_log2(&wr.cost) < l0 - ds - 1e-9) a3 |= 4;
+        }
+        if (a3 & 7) ft->a3_findings++;
+        lm2 = cost_log2(&hr.m2);
+        lmw = cost_log2(&mw);
+        rot = lm2 < lmw ? lm2 : lmw;
+        positive = rot <= base_min - tau;
+        state_string(wr.st, lam, as);
+        printf("      M2 %7.2f (rotated %d of %d, mask %d, h %d, joins sliced in %d shapes; "
+               "M1 - M2 %.3f) | every pair rotated: M2 %7.2f (h %d) | M2w greedy %7.2f (%s, "
+               "h %d, %d steps, joins sliced in %d shapes)",
+               lm2, popcount_int(hr.rm), lam, hr.rm, hr.h, hr.sliced, l1 - lm2,
+               cost_log2(&hr.m2all), hr.hall, cost_log2(&wr.cost), as, wr.h, wr.steps,
+               wr.sliced);
+        if (have_ex) {
+            char es[LS + 1];
+            int cc = ev.aw_code;
+            for (k = 0; k < lam; k++) {
+                es[k] = (cc % 3) == PS_KEPT ? 'K' : (cc % 3) == PS_JOIN ? 'R' : 'P';
+                cc /= 3;
+            }
+            es[lam] = '\0';
+            printf(" | M2w exhaustive %7.2f (%s, h %d)", cost_log2(&ev.m2w), es, ev.aw_h);
+        }
+        printf(" | A3 under OPTIMUS: %s\n", (a3 & 7) ? "violated (heuristic-order finding)" : "ok");
+        if (fam == FAM_A) {
+            int ok = cost_cmp(&hr.m2all, &in->m1) > 0 && fabs(l1 - l0) < 0.1;
+            printf("      P4: M2 (every pair rotated) - M1 = %.3f bits, |M1 - M0| = %.3f: %s\n",
+                   cost_log2(&hr.m2all) - l1, fabs(l1 - l0), ok ? "holds" : "FAILS");
+            if (!ok) ft->p4_bad++;
+        }
+        ft->exact++;
+    }
+    printf("      memory apex/slab (log2 elements / log2 bytes, per slice):");
+    mem_print("M0", in->base.m0_mem);
+    mem_print("M0*", in->base.star_mem);
+    mem_print("M1", m1_mem);
+    mem_print("M1w", in->whole0_mem);
+    if (do_exact) {
+        mem_print("M2", hr.mem);
+        mem_print("M2w", wr.mem);
+    }
+    {
+        Mem hj = in->sideJ_mem[0], wj = in->wholeJ_mem[0];
+        mem_up(&hj, in->sideJ_mem[1]);
+        mem_up(&hj, in->sideJ_mem[2]);
+        mem_up(&hj, in->sideJ_mem[3]);
+        mem_up(&wj, in->wholeJ_mem[1]);
+        mem_print("all-join halves", hj);
+        mem_print("all-join whole", wj);
+    }
+    printf("\n");
+
+    ft->n++;
+    if (floor_dec) ft->floor_dec++;
+    if (do_exact) {
+        printf("      class: %s; min(M0*, M1, M1w) - min(M2, M2w) = %.3f bits (tau %.2f)%s\n",
+               positive ? "POSITIVE test met (instance)"
+               : floor_dec ? "NEGATIVE (floor-decided; exact M2 / M2w agree)"
+               : "NEGATIVE (exact M2 / M2w)",
+               base_min - rot, tau, floor_dec && positive ? " - floor-decided yet positive" : "");
+        if (positive) ft->positive++;
+    } else {
+        double bnd = lu2 < luw ? lu2 : luw;
+        int bpos = bnd <= base_min - tau;
+        printf("      class: %s; min(M0*, M1, M1w) - min(U2, Uw) = %.3f bits (tau %.2f)\n",
+               floor_dec ? "NEGATIVE (floor-decided)"
+               : bpos ? "POSITIVE by the all-join bound" : "UNRESOLVED",
+               base_min - bnd, tau);
+        if (!floor_dec && bpos) ft->bound_pos++;
+        if (!floor_dec && !bpos) ft->unresolved++;
+    }
+
+    if (executed) {
+        int tup[3], how = 0, ok = 0, r;
+        unsigned long ref[2], sw[2];
+        long p1b = t3_p1, p2b = t3_p2, b1 = t3_p1_bad, b2 = t3_p2_bad, skb = t3_skipped;
+        char st[LS];
+        Sors vs;
+        Cost c;
+        int h;
+
+        if (!have_ex) fatal("T3: executed instance without tables");
+        tup[0] = fam;
+        tup[1] = size;
+        tup[2] = seed;
+        vs = tuple_stream(tup, 3, 2);
+        instance_values(n, &vs);
+        if (n->ne <= 30) {
+            ref[0] = brute_fast(n, PRIME_A);
+            ref[1] = brute_fast(n, PRIME_B);
+            how = 1;
+            if (n->ne <= 22 && (brute_value(n, PRIME_A) != ref[0] || brute_value(n, PRIME_B) != ref[1]))
+                t3_ref_bad++;
+            sw[0] = sweep_value(n, PRIME_A, &ok);
+            if (ok) {
+                sw[1] = sweep_value(n, PRIME_B, &ok);
+                how = 3;
+                if (sw[0] != ref[0] || sw[1] != ref[1]) t3_ref_bad++;
+            }
+        } else {
+            ref[0] = sweep_value(n, PRIME_A, &ok);
+            if (!ok) fatal("T3: no reference value (sweep too wide)");
+            ref[1] = sweep_value(n, PRIME_B, &ok);
+            how = 2;
+        }
+        /* 1: the unsliced tree */
+        for (k = 0; k < lam; k++) st[k] = PS_KEPT;
+        h = t3_best_h(&tab, 0, st, &c);
+        t3_exec(n, &tab, 0, st, h, &in->base.m0, "M0 tree", ref, pool, ring_pool);
+        /* 2, 3: M1 and M1w */
+        for (k = 0; k < lam; k++) st[k] = PS_REMOVED;
+        h = t3_best_h(&tab, 1, st, &c);
+        t3_exec(n, &tab, 1, st, h, &in->m1, "M1", ref, pool, ring_pool);
+        h = t3_best_h(&tab, 0, st, &c);
+        t3_exec(n, &tab, 0, st, h, &in->m1w, "M1w", ref, pool, ring_pool);
+        /* 4: M2 at its minimiser */
+        for (k = 0; k < lam; k++) st[k] = (char)(((hr.rm >> k) & 1) ? PS_JOIN : PS_REMOVED);
+        t3_exec(n, &tab, 1, st, hr.h, &hr.m2, "M2 minimiser", ref, pool, ring_pool);
+        /* 5: M2w greedy, and exhaustive if different */
+        for (k = 0; k < lam; k++) st[k] = wr.st[k];
+        t3_exec(n, &tab, 0, st, wr.h, &wr.cost, "M2w greedy", ref, pool, ring_pool);
+        if (cost_cmp(&ev.m2w, &wr.cost) != 0) {
+            int cc = ev.aw_code;
+            for (k = 0; k < lam; k++) {
+                st[k] = (char)(cc % 3);
+                cc /= 3;
+            }
+            t3_exec(n, &tab, 0, st, ev.aw_h, &ev.m2w, "M2w exhaustive", ref, pool, ring_pool);
+        }
+        /* 6: every pair rotated, halves and whole */
+        for (k = 0; k < lam; k++) st[k] = PS_JOIN;
+        h = t3_best_h(&tab, 1, st, &c);
+        t3_exec(n, &tab, 1, st, h, &hr.m2all, "M2 every pair rotated", ref, pool, ring_pool);
+        h = t3_best_h(&tab, 0, st, &c);
+        t3_exec(n, &tab, 0, st, h, NIHIL, "M2w every pair rotated", ref, pool, ring_pool);
+        r = (int)(t3_skipped - skb);
+        printf("      executed: reference %lu %lu (%s); P1 %ld (red %ld) P2 %ld (red %ld); "
+               "configurations not executed %d\n",
+               ref[0], ref[1],
+               how == 1 ? "enumeration" : how == 2 ? "sweep" : "enumeration = sweep",
+               t3_p1 - p1b, t3_p1_bad - b1, t3_p2 - p2b, t3_p2_bad - b2, r);
+        instance_free(n);
+    }
+    if (show_times) printf("      [%.1f s]\n", seconds_since(t0));
+    fflush(stdout);
+}
+
+static void
+run_t3 (
+    Piscina *pool)
+{
+    static const int sizes_A[] = { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+    static const int sizes_BC[] = { 2, 3, 8, 12, 16, 24, 32 };
+    static const int sizes_R3[] = { 16, 20, 24, 30, 40, 60, 100, 160 };
+    Piscina *ring_pool = piscina_generare_dynamicum("d137-anuli", (memoriae_index)1 << 16);
+    const char *only = getenv("D137_T3_FAM");
+    int no_exec = getenv("D137_T3_SINE_EXSECUTIONE") != NIHIL;
+    int fam, type, r, h, f, red = 0;
+
+    init_counts();
+    for (type = 0; type < 2; type++)
+        for (r = 0; r <= FL; r++)
+            for (h = -1; h <= r; h++)
+                for (f = 0; f <= r; f++)
+                    shape_big[type][r][h + 1][f] = shape_count(type, r, h, f);
+    /* A2 again, for the bounds: N_type(h) = sum over shapes, lambda <= FL */
+    for (type = 0; type < 2; type++)
+        for (r = 1; r <= FL; r++)
+            for (h = -1; h <= r; h++) {
+                Cost one, tot, sum;
+                cost_from_ul(&one, 1UL);
+                surv_times(type, r, h, &one, &tot);
+                cost_zero(&sum);
+                for (f = 0; f <= r; f++) {
+                    Cost v;
+                    cost_from_ul(&v, binom[r][f]);
+                    cost_mul_ul(&v, shape_big[type][r][h + 1][f]);
+                    cost_add(&sum, &v);
+                }
+                if (cost_cmp(&tot, &sum) != 0) fatal("T3: survivor total differs from the shape counts");
+            }
+    wtab_clear();
+    printf("costs log2 multiplications; OPTIMUS conatus %d semen %d limen 0 for every slice "
+           "network; M0* conatus %d semen %d..%d\n\n",
+           CONATUS_M0, SEMEN_BASE, CONATUS_STAR, SEMEN_BASE, SEMEN_BASE + NUM_STAR - 1);
+    for (fam = FAM_A; fam <= FAM_R3; fam++) {
+        const int *sizes;
+        int nsizes, ix, seed;
+        const char *fname = fam == FAM_A ? "A" : fam == FAM_B ? "B" : fam == FAM_C ? "C" : "R3";
+        FamTally ft;
+        long p1b = t3_p1, p2b = t3_p2, b1 = t3_p1_bad, b2 = t3_p2_bad, skb = t3_skipped;
+        long rb = t3_ref_bad;
+        clock_t t0 = clock();
+
+        if (only != NIHIL && strcmp(only, fname) != 0) continue;
+        memset(&ft, 0, sizeof(ft));
+        if (fam == FAM_A) { sizes = sizes_A; nsizes = 11; }
+        else if (fam == FAM_R3) { sizes = sizes_R3; nsizes = 8; }
+        else { sizes = sizes_BC; nsizes = 7; }
+        printf("=== family %s ===\n", fname);
+        for (ix = 0; ix < nsizes; ix++) {
+            double size_spread = 0.0, tau;
+            int executed;
+
+            for (seed = 0; seed < 3; seed++) {
+                Inst *in = &inst[seed];
+                int tup[3];
+                Sors s;
+
+                tup[0] = fam;
+                tup[1] = sizes[ix];
+                tup[2] = seed;
+                s = structure_stream(tup, 3);
+                if (fam == FAM_A) gen_A(&in->net, sizes[ix]);
+                else if (fam == FAM_B) gen_BC(&in->net, sizes[ix], 0, &s);
+                else if (fam == FAM_C) gen_BC(&in->net, sizes[ix], 1, &s);
+                else gen_R3(&in->net, sizes[ix], &s, &in->info);
+                count_diagonals(&in->net);
+                check_net(&in->net);
+                if (in->net.npair < 1) fatal("T3: an instance without a crossing pair");
+                t3_first(in, pool);
+                if (in->base.spread > size_spread) size_spread = in->base.spread;
+                piscina_vacare(pool);
+            }
+            tau = 2.0 * size_spread > 1.0 ? 2.0 * size_spread : 1.0;
+            executed = !no_exec && (fam == FAM_A ? sizes[ix] <= 5
+                                    : fam == FAM_R3 ? sizes[ix] <= 30 : sizes[ix] <= 3);
+            for (seed = 0; seed < 3; seed++) {
+                t3_second(fam, fname, sizes[ix], seed, &inst[seed], tau, executed, &ft,
+                          pool, ring_pool);
+                piscina_vacare(pool);
+            }
+        }
+        printf("  family %s: instances %d; floor-decided %d; exact M2 / M2w on %d; POSITIVE "
+               "test met on %d; positive by bound %d; UNRESOLVED %d; join-decided %d; A3 "
+               "violations under OPTIMUS %d; exhaustive M2w below greedy on %d\n",
+               fname, ft.n, ft.floor_dec, ft.exact, ft.positive, ft.bound_pos, ft.unresolved,
+               ft.join_dec, ft.a3_findings, ft.greedy_above);
+        if (fam == FAM_A)
+            printf("  P4 (family A): %s (%d of %d instances fail)\n",
+                   ft.p4_bad == 0 ? "holds" : "FAILS", ft.p4_bad, ft.n);
+        else
+            printf("  P5 (family %s, every instance floor-decided): %s (%d of %d floor-decided)\n",
+                   fname, ft.floor_dec == ft.n ? "holds" : "FAILS", ft.floor_dec, ft.n);
+        printf("  P1 %ld (red %ld); P2 %ld (red %ld); configurations not executed %ld; "
+               "reference disagreements %ld\n",
+               t3_p1 - p1b, t3_p1_bad - b1, t3_p2 - p2b, t3_p2_bad - b2, t3_skipped - skb,
+               t3_ref_bad - rb);
+        if (show_times) printf("  [time %s: %.1f s]\n", fname, seconds_since(t0));
+        printf("\n");
+        fflush(stdout);
+    }
+    red = (t3_p1_bad != 0) + (t3_p2_bad != 0) + (t3_ref_bad != 0);
+    printf("T3 execution checks: P1 %ld (red %ld), P2 %ld (red %ld), reference disagreements "
+           "%ld: %s\n", t3_p1, t3_p1_bad, t3_p2, t3_p2_bad, t3_ref_bad,
+           red == 0 ? "ALL GREEN" : "RED");
+    piscina_destruere(ring_pool);
+    if (red != 0) exit(1);
+}
+
 int
 main (void)
 {
@@ -4087,6 +5276,12 @@ main (void)
     if (pars != NIHIL && strcmp(pars, "t2") == 0) {
         printf("KNOTAPEL DEMO 137 - T2: positive-control search on the registered grid\n");
         run_t2(pool);
+        piscina_destruere(pool);
+        return 0;
+    }
+    if (pars != NIHIL && strcmp(pars, "t3") == 0) {
+        printf("KNOTAPEL DEMO 137 - T3: family measurements\n");
+        run_t3(pool);
         piscina_destruere(pool);
         return 0;
     }
