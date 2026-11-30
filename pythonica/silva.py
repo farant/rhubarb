@@ -1690,6 +1690,10 @@ PORTAE = {
     # nominati in materia/oraculum_silvae.dispares, stali rubent
     'oraculum-silvae': (['./materia/oraculum_probare.sh'],
                         r'VERDICTUM: ORACULUM SILVAE (sanum|FRACTUM|NIHIL CURSUM)'),
+    # crepido cursoris officinae (M5b I.8): suitae indicis
+    # fixa/cursor_transitus.txt in machinula, effusio = nativa
+    'cursor': (['./officina/cursor_porta.sh'],
+               r'PORTA CURSORIS: \d+ sanae \| \d+ regressae / \d+'),
     # portae M3 (acceptio phasis V, silva-migratio-plan T1): sex
     # portae silvae contra pignora; 'NIHIL CURSUM' quoque verdictum est
     'silva-m3': (['./silva/m3_probare.sh'],

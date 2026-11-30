@@ -6404,3 +6404,51 @@ vicus_stratum vicus_systemata volumen volumen_rivi. BearSSL (4):
 nundinae_apple and tessera_es256 (`br_hmac_drbg_init`),
 tls13_machina (`br_ec_get_default`), tls13_recordum
 (`br_hmac_key_init`).
+
+## 2026-11-30 — M5b I.8: the cursor gate and the list
+
+Sweep line (four sweeps, 11-24 and 11-30; last):
+`215 praeteritae | 12 exitus mali | 1 sisterae | 223 decipulae |
+3 vitia | 0 ruinae | 22 tempora | 0 nexus fracti / 476`
+(I.7: 210 | 9 | 1 | 222 | 3 | 0 | 31). Stdout lane:
+`210 eaedem | 2 DIFFERUNT | 0 sine nativa | 3 exclusae`
+(I.7: 0 | 55 | 152 | 3 - the old goldens were stale).
+
+Changed from the plan, by Fran's decision (2026-11-18):
+- native stdout is captured from the present tree at gate time, not
+  committed (`fixa/stdout_nativa/`, 67 files, deleted);
+- `-porta` runs only the listed suites (2 min 40 s, 60 s ceiling),
+  not the whole sweep; NOVA is reported by the plain sweep;
+- the gate also covers `lib/`, `include/` and `probationes/`.
+
+Built: `cursor.sh -porta [-transitus <via>] [-nativa <dir>]`,
+`captare.sh -transitus <via>`, `officina/cursor_porta.sh` (gate
+`cursor`, merge tier, registered in pythonica PORTAE),
+`fixa/cursor_transitus.txt` (199 suites). The cursor refuses unknown
+options (found when the red tests ran the whole sweep).
+
+The list: passed three sweeps, under 10 s each, stdout equal each
+time. 16 pass but are not listed: ten slow, xar (slow and passed
+once in the first three), energia and psalmodia_tabula (stdout
+depends on the host), commandi, entitas, multipart (excluded
+before). NOVA marks all 16; it does not look at the stdout column.
+
+Tests: launcher suite sections "cursor porta", "cursor porta sana",
+"cursor porta effusio", "cursor optio ignota" (21/21). The plan's
+"real list exits 0" test is the gate itself, not a suite section.
+Plants, four, all red then green, source IDEM: comparison forced
+equal; regressions not counted; `#` lines not skipped; unknown
+option accepted. The plan's plant "NOVA counted as failure" has no
+object: the gate never runs an unlisted suite. Officina 19/19.
+
+Left for slice 2 (input to the RELATIO table):
+- timeouts, 22, stable across sweeps: aemulator_hospes auscultatio
+  cantor cellae cellae_lenta concentus dependentia extensio gabc
+  icones interpolatio laqueus matrix psalmodia radices reticulum
+  runae_graphemata situs surdus temperley thesaurus tintinnabulum;
+- bad exits, 12 (real assertion failures under the interpreter, not
+  investigated; ledger question 01M7JVEN): antiphonale_latus argon2id
+  calendarium cantus contractio credo_volumina glyphae_ductae http2
+  json sonitus specula tls13_nuntii;
+- 13 suites with no native capture, cause not told apart (see
+  captare.worklog.md).

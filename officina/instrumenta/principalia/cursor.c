@@ -10,9 +10,9 @@
  * classificationis, tempus per suitem, -custodia/-mora/-sola,
  * -enumerare (captare.sh consumit), columna stdout VIVA: pullus
  * effusionem in officina/build/capturae/ scribit, parens post
- * waitpid contra aureum fixum (fixa/stdout_nativa/, captare.sh
- * figit) octetim comparat - exclusiones nominatae supra. Vectis:
- * exitus != 0 si quaevis effusio DIFFERT.
+ * waitpid contra effusionem nativam (officina/build/nativa/,
+ * captare.sh capit) octetim comparat - exclusiones nominatae supra.
+ * Vectis: exitus != 0 si quaevis effusio DIFFERT.
  *
  * Fistula bis-analysans ex fusore exscripta (superficies publica
  * silva.h). Piscinae arborum per TU destructae (arbores numquam
@@ -25,8 +25,18 @@
  * (spec B2): cursus qui in latere prolis fork interpretati finitur
  * versum tabulae non imprimit - vide _prolem_finire.
  *
+ * M5b I.8: effusio NATIVA non iam in repositorio figitur (aurea
+ * senescebant quoties suita sectionem acquirebat): captare.sh eam in
+ * officina/build/nativa/ capit, cursor contra eam confert (-nativa
+ * <dir> aliud directorium dat). -porta suitas INDICIS solas currit
+ * (fixa/cursor_transitus.txt; -transitus <via> alium): quaeque
+ * PRAETERIIT cum effusione = nativa, aliter REGRESSA et exitus 1.
+ * Cursus plenus suitam praetereuntem extra indicem NOVA notat. Optio
+ * ignota recusatur (olim tacite neglecta - cursus totus pro errore).
+ *
  * Usus: ./officina/cursor.sh   (ex radice repositorii)
  *       ./officina/cursor.sh -plagula <via>
+ *       ./officina/cursor.sh -porta [-transitus <via>] [-nativa <dir>]
  */
 
 #include "postulata_posix.h"
@@ -86,6 +96,20 @@ hic_manens b32 enumerare_petita = FALSUM;        /* -enumerare:
 hic_manens b32 census_petita = FALSUM;           /* -census:
     numeri_op per suitem in build/census/ (datum quaestionis
     dispatch parcatae - superinstructiones ex mensura, non fide) */
+
+hic_manens b32 porta_petita = FALSUM;            /* -porta: suitae
+    indicis solae; REGRESSA = exitus 1 */
+hic_manens b32 mora_data = FALSUM;               /* -mora expressa */
+hic_manens constans character* via_transitus =   /* -transitus <via> */
+    "officina/probationes/fixa/cursor_transitus.txt";
+hic_manens constans character* directorium_nativae = /* -nativa <dir> */
+    "officina/build/nativa";
+hic_manens Xar* index_transitus = NIHIL;         /* character*: tituli
+    sine ".c"; NIHIL = index non lectus */
+
+/* tectum portae: suitae indicis infra X s currunt - LX s spatium
+ * sub onere machinae dat */
+#define MORA_PORTAE 60U
 
 /* UNDAE 0+1: exclusiones nominatae (M2d Chunk C - Unda 1
  * filesystem INTRAVIT; quaeque exclusio causam habet) */
@@ -150,7 +174,7 @@ _exclusio_stdout_causa (
     redde NIHIL;
 }
 
-/* comparatio plagularum octetim (aureum vs captura) */
+/* comparatio plagularum octetim (nativa vs captura) */
 hic_manens b32
 _plagulae_aequae (
     constans character* via_a,
@@ -189,21 +213,101 @@ _plagulae_aequae (
     redde aequae;
 }
 
-/* viae capturae/aurei ex via suitae ("probationes/probatio_x.c") */
+/* viae capturae/nativae ex via suitae ("probationes/probatio_x.c");
+ * receptacula DXII (directorium nativae liberum est) */
 hic_manens vacuum
 _vias_effusionis (
     constans character* via_suitae,
              character* via_capturae,
-             character* via_aurei)
+             character* via_nativae)
 {
     constans character* titulus  = via_suitae + XII;
     integer mensura              = (integer)strlen(titulus) - II; /* sine ".c" */
 
     sprintf(via_capturae, "officina/build/capturae/%.*s.stdout",
         mensura, titulus);
-    sprintf(via_aurei,
-        "officina/probationes/fixa/stdout_nativa/%.*s.stdout",
+    sprintf(via_nativae, "%.300s/%.*s.stdout", directorium_nativae,
         mensura, titulus);
+}
+
+/* index transitus legere: titulus per lineam; linea vacua et linea
+ * '#' praetereuntur. FALSUM si plagula legi nequit. */
+hic_manens b32
+_indicem_legere (
+               Piscina* piscina,
+    constans character* via)
+{
+         FILE* pl = lectiones_fopen(via, "rb");
+    character  linea[CCLVI];
+
+    si (pl == NIHIL)
+    {
+        redde FALSUM;
+    }
+    index_transitus = xar_creare(piscina, (i32)magnitudo(character*));
+    dum (   index_transitus                             != NIHIL
+         && fgets(linea, (integer)magnitudo(linea), pl) != NIHIL)
+    {
+        memoriae_index   m = strlen(linea);
+             character*  titulus;
+             character** locellus;
+
+        dum (   m > ZEPHYRUM
+             && (   linea[m - I] == '\n' || linea[m - I] == '\r'
+                 || linea[m - I] == ' '))
+        {
+            linea[--m] = '\0';
+        }
+        si (m == ZEPHYRUM || linea[ZEPHYRUM] == '#')
+        {
+            perge;
+        }
+        titulus   = (character*)piscina_allocare(piscina, m + I);
+        locellus  = (character**)xar_addere(index_transitus);
+        si (titulus == NIHIL || locellus == NIHIL)
+        {
+            index_transitus = NIHIL;
+            frange;
+        }
+        strcpy(titulus, linea);
+        *locellus = titulus;
+    }
+    fclose(pl);
+    redde (b32)(index_transitus != NIHIL);
+}
+
+/* estne suita ("probationes/probatio_x.c") in indice? */
+hic_manens b32
+_in_indice (
+    constans character* via_suitae)
+{
+    constans character* titulus = via_suitae + XII;
+        memoriae_index  mensura = strlen(titulus) - II;
+                   i32  i;
+
+    si (index_transitus == NIHIL)
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; i < xar_numerus(index_transitus); i++)
+    {
+        constans character* t = *(character**)xar_obtinere(
+            index_transitus, i);
+
+        si (   strlen(t)                    == mensura
+            && strncmp(t, titulus, mensura) == ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* cauda versus suitae NON praetereuntis: in porta REGRESSA */
+hic_manens constans character*
+_cauda_fractae (vacuum)
+{
+    redde porta_petita ? "  REGRESSA\n" : "\n";
 }
 
 /* plagulam systematis in piscinam legere */
@@ -662,6 +766,29 @@ _suitas_colligere (
         *locellus = via;
         redde VERUM;
     }
+    /* -porta: suitae indicis solae, ordine indicis */
+    si (porta_petita)
+    {
+        i32 i;
+
+        per (i = ZEPHYRUM; i < xar_numerus(index_transitus); i++)
+        {
+            constans character* t = *(character**)xar_obtinere(
+                                         index_transitus, i);
+                     character** locellus = (character**)xar_addere(
+                                         suites_out);
+                     character* via = (character*)piscina_allocare(
+                                         piscina, strlen(t) + XVI);
+
+            si (locellus == NIHIL || via == NIHIL)
+            {
+                redde FALSUM;
+            }
+            sprintf(via, "probationes/%s.c", t);
+            *locellus = via;
+        }
+        redde VERUM;
+    }
     iterator = directorium_iterator_aperire("probationes", piscina);
     si (iterator == NIHIL)
     {
@@ -752,7 +879,26 @@ principale (
                      && a + I < argc)
         {
             a++;
-            mora_secunda = (insignatus integer)atoi(argv[a]);
+            mora_secunda  = (insignatus integer)atoi(argv[a]);
+            mora_data     = VERUM;
+        }
+        alioquin si (strcmp(argv[a], "-porta") == ZEPHYRUM)
+        {
+            porta_petita = VERUM;
+        }
+        alioquin si (   (   strcmp(argv[a], "-transitus") == ZEPHYRUM
+                         || strcmp(argv[a], "-nativa") == ZEPHYRUM)
+                     && a + I < argc)
+        {
+            si (argv[a][I] == 't')
+            {
+                via_transitus = argv[a + I];
+            }
+            alioquin
+            {
+                directorium_nativae = argv[a + I];
+            }
+            a++;
         }
         alioquin si (   strcmp(argv[a], "-sola") == ZEPHYRUM
                      && a + I < argc)
@@ -777,6 +923,42 @@ principale (
         alioquin si (strcmp(argv[a], "-census") == ZEPHYRUM)
         {
             census_petita = VERUM;
+        }
+        alioquin
+        {
+            /* optio ignota (aut argumento carens) ANTE mundum
+             * recusatur - numquam cursus totus tacitus */
+            fprintf(stderr, "cursor: optio ignota: %s\n", argv[a]);
+            redde II;
+        }
+    }
+
+    /* index transitus: porta eum POSCIT; cursus plenus eo utitur si
+     * adest (nota NOVA) */
+    {
+        Piscina* piscina_indicis = piscina_generare_dynamicum(
+            "cursor_index", 65536);
+
+        si (   piscina_indicis == NIHIL
+            || !_indicem_legere(piscina_indicis, via_transitus))
+        {
+            si (porta_petita)
+            {
+                fprintf(stderr, "cursor: index deest: %s\n",
+                    via_transitus);
+                redde II;
+            }
+        }
+        si (   porta_petita
+            && xar_numerus(index_transitus) == ZEPHYRUM)
+        {
+            fprintf(stderr, "cursor: index vacuus: %s\n",
+                via_transitus);
+            redde II;
+        }
+        si (porta_petita && !mora_data)
+        {
+            mora_secunda = MORA_PORTAE;
         }
     }
 
@@ -991,6 +1173,8 @@ principale (
              long  effusiones_differentes  = 0L;
              long  effusiones_sine_aureo   = 0L;
              long  effusiones_exclusae     = 0L;
+             long  sanae_portae            = 0L;
+             long  novae                   = 0L;
 
         /* directorium capturarum (stdout interpretatum per suitem) */
         (vacuum)filum_directorium_creare("officina/build/capturae");
@@ -1020,10 +1204,17 @@ principale (
               pid_t pullus;
             integer status;
 
+            /* porta: suita indicis sine plagula = REGRESSA nominata */
+            si (porta_petita && !filum_existit(suita))
+            {
+                fprintf(stderr, "%-44s REGRESSA (plagula deest)\n",
+                    suita);
+                perge;
+            }
             si (modulus_suitae == NIHIL)
             {
-                fprintf(stderr, "%-44s RUINA (demissio)\n",
-                    suita);
+                fprintf(stderr, "%-44s RUINA (demissio)%s",
+                    suita, _cauda_fractae());
                 vitia++;
                 perge;
             }
@@ -1048,11 +1239,11 @@ principale (
                  * (diagnosis: asserta credo videnda) */
                 si (!_effusio_visibilis())
                 {
-                    character via_capturae[CCLVI];
-                    character via_aurei[CCLVI];
+                    character via_capturae[DXII];
+                    character via_nativae[DXII];
 
                     _vias_effusionis(suita, via_capturae,
-                        via_aurei);
+                        via_nativae);
                     lectiones_notare(LECTIO_SCRIPSIT, via_capturae);
                     /* <tolera codex="CANALIS_PRAETERITUS" (>captura stdout
                      * <tolera codex="SCRIPTURA_PRAETERITA" (>captura stdout
@@ -1218,15 +1409,15 @@ principale (
             /* PARENS: classis per codicem exitus pulli */
             si (pullus < ZEPHYRUM)
             {
-                fprintf(stderr, "%-44s RUINA (fork fractum)\n",
-                    suita);
+                fprintf(stderr, "%-44s RUINA (fork fractum)%s",
+                    suita, _cauda_fractae());
                 vitia++;
                 perge;
             }
             si (waitpid(pullus, &status, 0) < ZEPHYRUM)
             {
-                fprintf(stderr, "%-44s RUINA (waitpid)\n",
-                    suita);
+                fprintf(stderr, "%-44s RUINA (waitpid)%s",
+                    suita, _cauda_fractae());
                 vitia++;
                 perge;
             }
@@ -1234,14 +1425,15 @@ principale (
             {
                 si (WTERMSIG(status) == SIGALRM)
                 {
-                    fprintf(stderr, "%-44s TEMPUS (>%us)\n",
-                        suita, mora_secunda);
+                    fprintf(stderr, "%-44s TEMPUS (>%us)%s",
+                        suita, mora_secunda, _cauda_fractae());
                     tempora++;
                 }
                 alioquin
                 {
-                    fprintf(stderr, "%-44s RUINA (signum %d)\n",
-                        suita, (int)WTERMSIG(status));
+                    fprintf(stderr, "%-44s RUINA (signum %d)%s",
+                        suita, (int)WTERMSIG(status),
+                        _cauda_fractae());
                     ruinae++;
                 }
             }
@@ -1255,49 +1447,72 @@ principale (
                 si (   codex_pulli == ZEPHYRUM
                     && !_effusio_visibilis())
                 {
-                             character  via_capturae[CCLVI];
-                             character  via_aurei[CCLVI];
+                             character  via_capturae[DXII];
+                             character  via_nativae[DXII];
                     constans character* causa;
 
                     _vias_effusionis(suita, via_capturae,
-                        via_aurei);
+                        via_nativae);
                     causa = _exclusio_stdout_causa(
                         suita + XII);
-                    si (causa != NIHIL)
+                    si (porta_petita)
                     {
-                        fprintf(stderr, "  exclusa (%s)\n", causa);
-                        effusiones_exclusae++;
-                    }
-                    alioquin
-                    {
-                        FILE* pa = lectiones_fopen(via_aurei, "rb");
-
-                        si (pa == NIHIL)
+                        /* porta: sana solum si effusio = nativa;
+                         * exclusiones columnae hic non valent */
+                        si (!filum_existit(via_nativae))
                         {
-                            fprintf(stderr, "  sine aureo\n");
-                            effusiones_sine_aureo++;
+                            fprintf(stderr,
+                                "  REGRESSA (nativa deest)\n");
+                        }
+                        alioquin si (_plagulae_aequae(via_capturae,
+                                     via_nativae))
+                        {
+                            fprintf(stderr, "  idem\n");
+                            sanae_portae++;
                         }
                         alioquin
                         {
-                            fclose(pa);
-                            si (_plagulae_aequae(via_capturae,
-                                    via_aurei))
-                            {
-                                fprintf(stderr, "  idem\n");
-                                effusiones_eaedem++;
-                            }
-                            alioquin
-                            {
-                                fprintf(stderr, "  DIFFERT\n");
-                                effusiones_differentes++;
-                            }
+                            fprintf(stderr,
+                                "  REGRESSA (stdout differt)\n");
                         }
+                    }
+                    alioquin
+                    {
+                        si (causa != NIHIL)
+                        {
+                            fprintf(stderr, "  exclusa (%s)", causa);
+                            effusiones_exclusae++;
+                        }
+                        alioquin si (!filum_existit(via_nativae))
+                        {
+                            fprintf(stderr, "  sine nativa");
+                            effusiones_sine_aureo++;
+                        }
+                        alioquin si (_plagulae_aequae(via_capturae,
+                                     via_nativae))
+                        {
+                            fprintf(stderr, "  idem");
+                            effusiones_eaedem++;
+                        }
+                        alioquin
+                        {
+                            fprintf(stderr, "  DIFFERT");
+                            effusiones_differentes++;
+                        }
+                        /* praeteriit extra indicem: candidata */
+                        si (   index_transitus != NIHIL
+                            && !_in_indice(suita))
+                        {
+                            fprintf(stderr, "  NOVA");
+                            novae++;
+                        }
+                        fprintf(stderr, "\n");
                     }
                 }
                 alioquin si (   codex_pulli >= 40
                              && codex_pulli <= 44)
                 {
-                    fprintf(stderr, "\n");
+                    fprintf(stderr, "%s", _cauda_fractae());
                 }
                 alioquin si (codex_pulli == ZEPHYRUM)
                 {
@@ -1313,8 +1528,8 @@ principale (
                     casus 44: nexus_fracti++; frange;
                     ordinarius:
                         fprintf(stderr, "%-44s RUINA (codex pulli"
-                            " %d)\n", suita,
-                            (int)codex_pulli);
+                            " %d)%s", suita,
+                            (int)codex_pulli, _cauda_fractae());
                         ruinae++;
                         frange;
                 }
@@ -1327,13 +1542,27 @@ principale (
             praeteritae, exitus_mali, sisterae, decipulae_l, vitia,
             ruinae, tempora, nexus_fracti,
             (long)numerus_suitarum);
+        si (porta_petita)
+        {
+            /* porta: regressa = quaevis suita indicis non sana */
+            long regressae = (long)numerus_suitarum - sanae_portae;
+
+            fprintf(stderr, "=== PORTA CURSORIS: %ld sanae |"
+                " %ld regressae / %ld ===\n", sanae_portae,
+                regressae, (long)numerus_suitarum);
+            redde regressae == 0L ? ZEPHYRUM : I;
+        }
         si (!_effusio_visibilis())
         {
             fprintf(stderr, "=== STDOUT: %ld eaedem |"
-                " %ld DIFFERUNT | %ld sine aureo | %ld exclusae"
+                " %ld DIFFERUNT | %ld sine nativa | %ld exclusae"
                 " ===\n",
                 effusiones_eaedem, effusiones_differentes,
                 effusiones_sine_aureo, effusiones_exclusae);
+            si (index_transitus != NIHIL)
+            {
+                fprintf(stderr, "=== INDEX: %ld novae ===\n", novae);
+            }
         }
         /* vectis: virides omnes ET nulla effusio differens */
         redde (praeteritae == (long)numerus_suitarum

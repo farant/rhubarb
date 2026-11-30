@@ -361,6 +361,136 @@ _sectio_cursor_vendor (
         chorda_ex_literis("0 nexus fracti / 1 suites", piscina));
 }
 
+/* M5b I.8: cursor -porta suitas INDICIS solas currit (-transitus
+ * <via> indicem alium dat) et effusionem cum NATIVA confert (-nativa
+ * <dir>: nativa iam capta, sine captare.sh) */
+interior ProcessusResultus
+_cursorem_portae_currere (
+               Piscina* piscina,
+    constans character* via_indicis,
+    constans character* dir_nativae)
+{
+     ProcessusOptiones  optiones;
+    constans character* argumenta[VII];
+                   i32  n = ZEPHYRUM;
+
+    argumenta[n++] = "officina/cursor.sh";
+    argumenta[n++] = "-porta";
+    argumenta[n++] = "-transitus";
+    argumenta[n++] = via_indicis;
+    si (dir_nativae != NIHIL)
+    {
+        argumenta[n++] = "-nativa";
+        argumenta[n++] = dir_nativae;
+    }
+    argumenta[n] = NIHIL;
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    redde processus_exsequi_cum(argumenta, &optiones,
+        MORA_AEDIFICATIONIS, piscina);
+}
+
+/* suita indicis quae non praeterit (hic: non exstat) = REGRESSA,
+ * exitus non 0; suita sana iuxta eam numeratur */
+interior vacuum
+_sectio_cursor_porta (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+            character  via[DXII];
+    ProcessusResultus  r;
+
+    sprintf(via, "%s/index.txt", credo_area(c));
+    CREDO_VERUM(filum_scribere_literis(via,
+        "probatio_nulla_est\nprobatio_piscina\n"));
+    r = _cursorem_portae_currere(piscina, via, NIHIL);
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("REGRESSA", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("probatio_nulla_est", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis(
+            "=== PORTA CURSORIS: 1 sanae | 1 regressae / 2 ===",
+            piscina));
+}
+
+/* index sanus (commentarium licet): exitus 0, effusio interpretata
+ * = nativa hic capta */
+interior vacuum
+_sectio_cursor_porta_sana (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+            character  via[DXII];
+    ProcessusResultus  r;
+
+    sprintf(via, "%s/index.txt", credo_area(c));
+    CREDO_VERUM(filum_scribere_literis(via,
+        "# commentarium\nprobatio_piscina\n"));
+    r = _cursorem_portae_currere(piscina, via, NIHIL);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("REGRESSA", piscina)));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis(
+            "=== PORTA CURSORIS: 1 sanae | 0 regressae / 1 ===",
+            piscina));
+}
+
+/* suita PRAETERIIT sed effusio a nativa differt = REGRESSA cum causa
+ * (nativa falsa per -nativa data) */
+interior vacuum
+_sectio_cursor_porta_effusio (
+    CredoContextus* c)
+{
+               Piscina* piscina  = c->piscina;
+    constans character* area     = credo_area(c);
+             character  via[DXII];
+             character  via_nativae[DXII];
+     ProcessusResultus  r;
+
+    sprintf(via, "%s/index.txt", area);
+    sprintf(via_nativae, "%s/probatio_piscina.stdout", area);
+    CREDO_VERUM(filum_scribere_literis(via, "probatio_piscina\n"));
+    CREDO_VERUM(filum_scribere_literis(via_nativae, "falsum\n"));
+    r = _cursorem_portae_currere(piscina, via, area);
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("REGRESSA (stdout differt)", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis(
+            "=== PORTA CURSORIS: 0 sanae | 1 regressae / 1 ===",
+            piscina));
+}
+
+/* optio ignota recusatur ANTE mundum - olim tacite neglecta: cursus
+ * TOTUS (XX minuta) pro errore scripturae (M5b I.8) */
+interior vacuum
+_sectio_cursor_optio_ignota (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+    constans character* argumenta[] = {
+        "officina/cursor.sh",
+        "-ignotum",
+        NIHIL
+    };
+
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    r = processus_exsequi_cum(argumenta, &optiones, MORA_AEDIFICATIONIS,
+        piscina);
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("cursor: optio ignota: -ignotum", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("=== TABULA", piscina)));
+}
+
 interior vacuum
 _sectio_cursor_tectum (
     CredoContextus* c)
@@ -740,6 +870,14 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "cursor vendor", _sectio_cursor_vendor, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "cursor porta", _sectio_cursor_porta, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "cursor porta sana", _sectio_cursor_porta_sana, NIHIL, NIHIL,
+      NIHIL, NIHIL },
+    { "cursor porta effusio", _sectio_cursor_porta_effusio, NIHIL,
+      NIHIL, NIHIL, NIHIL },
+    { "cursor optio ignota", _sectio_cursor_optio_ignota, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { "cursor sine tecto", _sectio_cursor_tectum, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "interpretare mundus totus", _sectio_interpretare_totus, NIHIL,

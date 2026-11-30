@@ -75,3 +75,28 @@ Security / WebKit) no longer links - undefined IOKit symbols
 (energia_macos.o) and bearssl symbols (tls13_recordum.o; the vendor
 list here has only sqlite3). Not fixed here; it must be before the
 goldens are re-pinned (M5b I.8, noted on its ledger entry).
+
+## 2026-11-30 — M5b I.8: output to build/, link through the archive, -transitus
+
+- The main loop still linked every `build/*.o` by name; since
+  2026-11-02 the root tests link through
+  `build/probationes/libradix.a`. Both paths now share `_nectere`
+  (archive form, IOKit included). The vendor object list and the
+  generated source list are no longer read.
+- A stale archive is refused by name (any `lib/` or `include/` file
+  newer than it): a native run of old code would make the comparison
+  lie.
+- Output moved from `probationes/fixa/stdout_nativa/` (committed) to
+  `officina/build/nativa/` (not committed). The old capture is removed
+  before each suite is tried, so a suite that no longer links or
+  passes shows as `sine nativa`, never compared against old output.
+- `-transitus <via>`: listed suites only, one run each, exit 0 even
+  when a suite has no native output (the cursor names it REGRESSA).
+- Full run 2026-11-24: 456 captured of 476. The 20 without: five
+  generated-capsule exclusions, entitas and multipart
+  (nondeterministic), and 13 whose summary line was lost with the
+  scratch folder (argon2id, communio, conspectus,
+  exemplar_applicatio, gabc_pictura, horreum, horreum_cliens,
+  horreum_probatio, horreum_vocatio, indagatio, pictor_bibliotheca,
+  pictor_documentum, vitrea_servus) - nondeterministic or failing
+  natively, not yet told apart.

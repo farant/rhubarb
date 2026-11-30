@@ -120,9 +120,20 @@ When narrowing scope: name the deferred use case and the path back.
   NOT standing), -enumerare (print wave paths; captare.sh consumes),
   -celer (FIRST arg: -O2+LTO build ~3.6x, objects in build/celer/ —
   for lapifex-class blessing runs; daily driver stays -O0).
-- ./officina/captare.sh — pins native stdout goldens
-  (fixa/stdout_nativa/) via double-run w/ 1s sleep; nondeterministic
-  suites become named exclusions in cursor.c. `-fixa`: pins only the
+  -porta (the gate: only the suites in
+  probationes/fixa/cursor_transitus.txt, each must be PRAETERIIT with
+  stdout equal to a native run captured from the present tree;
+  anything else is REGRESSA and exit 1; -transitus <via> = another
+  list, -nativa <dir> = native outputs already captured). An unknown
+  option is refused. Gate `cursor` = ./officina/cursor_porta.sh
+  (merge tier; needs a fresh build/probationes/libradix.a).
+  A full sweep marks a passing suite outside the list NOVA.
+- ./officina/captare.sh — captures native stdout into
+  officina/build/nativa/ (NOT committed since M5b I.8: committed
+  goldens went stale whenever a suite gained a section) via double-run
+  w/ 1s sleep; nondeterministic suites become named exclusions in
+  cursor.c. `-transitus <via>`: listed suites only, single run (the
+  gate calls it). `-fixa`: pins only the
   cursor fixtures (fixa/cursor/probatio_fixa_*.c), golden beside the
   source; a non-zero native exit is allowed there.
 - ./officina/auspex_posix.sh — clang-certifies systema_posix.h layouts
@@ -161,4 +172,5 @@ When narrowing scope: name the deferred use case and the path back.
 - Dev-time mains in instrumenta/principalia/.
 - Goldens: probationes/fixa/ — .medulla hand-written fixtures +
   .c/.medulla golden pairs (re-pin = delete + suite run + BLESS by
-  reading) + stdout_nativa/ pinned captures.
+  reading) + cursor_transitus.txt (the cursor gate's list; a line is
+  removed only with a `#` comment naming the cause).
