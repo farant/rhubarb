@@ -36,9 +36,8 @@ every object's header.
 | Unit | Header | Depends on |
 |---|---|---|
 | Cipher | `aead.h` | vendored BearSSL |
-| Random bytes | `fortuita.h` | - |
 | Sealed object format | `arca_forma.h` | aead, anulus |
-| Keyring and phrase | `arca_anulus.h` | aead, sigillum, fortuita |
+| Keyring and phrase | `arca_anulus.h` | aead, sigillum, moneta, argon2id |
 | Volumen side | `arca_volumen.h` | volumen, scrinium |
 | Sealer, restore, verify | `arca.h` | all above, horreum_cliens |
 | Tool | `tools/arca.c` | arca |
@@ -63,15 +62,12 @@ b32 aead_aperire (constans i8* clavis, constans i8* vector,
 `lib/tls13_recordum.c` calls these for its ChaCha20 suite and loses
 its private copy. Tag comparison is constant time.
 
-### II.2 `fortuita.h` - random bytes for keys
+### II.2 Random bytes: `moneta_octeti_fortuiti`
 
-```c
-/* octeti ex fonte systematis; FALSUM = nihil scriptum est credendum */
-b32 fortuita_implere (i8* exitus, i32 n);
-```
-
-Reads `/dev/urandom` through `lectiones`. The two private readers in
-`moneta.c` and `uuid.c` stay as they are in this slice.
+Already in the house (`include/moneta.h`): bytes from `/dev/urandom`
+with no fallback; FALSUM leaves the output untouched and the caller
+refuses. Every key, vector and salt here comes from it. (The draft
+proposed a new `fortuita.h`; amended 2026-12-01 when this was found.)
 
 ### II.3 The sealed object format
 
@@ -91,8 +87,10 @@ caput (LXXVI octeti)
  60  XVI   signum involucri
  genus 4:
  16  XXXII sal (fortuitus)
- 48  IV    iterationes
- 52  XXIV  0
+ 48  IV    m_cost_kib
+ 52  IV    t_cost
+ 56  IV    lanae
+ 60  XVI   0
 corpus
   frusta: quodque = planum sigillatum + signum (XVI)
 ```
@@ -108,8 +106,11 @@ corpus
   Associated data = the 76 header bytes. An empty object is one last
   chunk of zero bytes. A missing, repeated, reordered or cut-off chunk
   fails to open.
-- **Kind 4** has no wrapped key: its object key is
-  PBKDF2-HMAC-SHA256(phrase, salt, iterations), 600000 iterations.
+- **Kind 4** has no wrapped key: its object key is Argon2id (the
+  house `argon2id.h`, as `custodia` uses for passwords) of the
+  canonical phrase and the salt, 32 bytes out, with the parameters in
+  the header: 65536 KiB, 3 passes, 1 lane. (The draft said PBKDF2,
+  which would have been new code; amended 2026-12-01.)
 
 `arca_forma.h` gives a sealer and an opener that work chunk by chunk
 (one chunk of memory each), so callers stream.
@@ -324,7 +325,7 @@ One smoke script against a real R2 bucket, run only on Fran's word.
 
 ## V. Order of work
 
-- **Plan 1**: aead, fortuita, forma, anulus. Useful alone, and it
+- **Plan 1** (`arca-plan-1.md`): aead, forma, anulus. Useful alone, and it
   fixes the on-bucket format.
 - **Plan 2**: arca_volumen, sealer, snapshot, restore, verify, the
   tool, the `servus` line in communio_servus.
@@ -341,7 +342,7 @@ horreum-spec II.7 (the local record overlaps it).
 
 ## VII. Open, for Fran
 
-Settled 2026-12-01: the names `arca`, `fortuita`, `aead`; the phrase
+Settled 2026-12-01: the names `arca` and `aead`; the phrase
 form; the arca's id (II.4a).
 
 1. **The word list**: 256 Latin words, to be drafted in plan 1 and
@@ -359,6 +360,6 @@ form; the arca's id (II.4a).
 - That copying tables by their stored definitions reproduces every
   table the server has (no virtual tables were looked for).
 - How long a full resync takes on a phone with the real log.
-- 600000 PBKDF2 iterations were not timed on the server.
+- Argon2id at 64 MiB was not timed on the server (1 GB of memory).
 - The bucket lock's 409 was read in Cloudflare's documentation, not
   probed.
