@@ -43,3 +43,32 @@ lemma (the counterpart of codificator). My first coinages
 `IMAGO_DECODITOR_VERSIO` / `FORMA_NON_DECODITUR` were renamed to
 `IMAGO_DECODIFICATOR_VERSIO` / `IMAGO_STATUS_FORMA_NON_DECODIFICATA`
 (the house verb is decodificare).
+
+## 2026-12-01 — T2 imago_forma
+
+- `lib/imago_forma.c` + `probationes/probatio_imago_forma.c`, 4 sections
+  (signa, breves, tituli, partes). The aedilis corpus tag is back on
+  `include/imago_forma.h`; all 6 imago suites green, caller closures derive.
+- **Closure test.** No C test checked a lib's closure before, and per-test
+  manifests under build/aedilis/ are only fresh after the aedilis gate
+  (compile_tests.sh links its own object list). So `_partes_probare` runs
+  `./bin/aedilis lib/imago_forma.c --partes` through processus_exsequi
+  (TSV on stdout) and declares `<aedilis instrumentum="bin/aedilis"/>`
+  (the probatio_generare pattern). Today's closure is just imago_forma.h
+  + latina.h.
+  TRAP: the first version used `--exitus <dir>` and read the manifest.
+  fabrica's radix gate refused it, "scripsit extra vestigium":
+  aedilis writes build/aedilis/commissum.<pid>.tmp to get HEAD for the
+  manifest comments. `--partes` writes nothing.
+- **Stricter than the plan in two places**, both to cut false positives:
+  BMP needs "BM" plus a whole 14-byte file header (a bare "BM" is common
+  in text); JPEG needs FF D8 FF (3 bytes), so FF D8 alone is unknown.
+  ftyp box: declared size 0 = to the end; 1 (largesize) or under 16 =
+  unknown. Brand order: AVIF anywhere > HEIF-specific > mif1/msf1 alone.
+  isom/mp41 (video) stay unknown.
+- Plants (silva.planta, porta radix, filtrum imago_forma): major `avif` ->
+  HEIF went red at `FORMA(avif)`; dropping the BM length check went red at
+  `constans_manet` (canary 'M' after a 1-byte "B"). Both restored green.
+- Lint: renamed brand->signum, _iso_bmff->_capsa_typi, and the test's
+  format-named arrays (heic, mif1_*, gif87, tiff_mm...) to Latin
+  rather than add 10 glossary entries.

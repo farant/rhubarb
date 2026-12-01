@@ -200,6 +200,7 @@ declare -a SOURCE_FILES=(
     "lib/icones.c"
     "lib/imago.c"
     "lib/imago_collatio.c"
+    "lib/imago_forma.c"
     "lib/imago_opus.c"
     "lib/imago_png.c"
     "lib/imperium.c"

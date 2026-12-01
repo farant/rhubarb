@@ -804,3 +804,26 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
 ## Executed
 
 (One note per task, appended as each task closes.)
+- **T1 (42c246d2c):** five headers, Fran approved as drafted. AUDIENDA 1–2
+  closed by measurement (djpeg default == `-dct int`; `-scale 1/2` uses
+  `jpeg_idct_4x4`, max delta 11 / mean 0.36 against a 2×2 box). Renamed
+  coinages: `IMAGO_DECODIFICATOR_VERSIO`, `IMAGO_STATUS_FORMA_NON_DECODIFICATA`.
+  Glossary: `decodificator` and 7 format abbreviations. `lib/imago.c` sets
+  `ImagoFructus.status` on its stb paths. Rulings:
+  - **T2 must restore `<aedilis corpus="lib/imago_forma.c"/>`.** It was
+    removed because `imago.h` includes `imago_forma.h`, so every image
+    caller's closure hit "corpus absens" in `generata`.
+  - **Before each commissio, heal the speculum capsule**
+    (`bin/fabrica sanare build/speculum/hospes/capsula_speculi_hospes.c`).
+  
+  `../libjpeg-turbo` 3.0.3 is cloned read-only.
+- **T2:** `imago_forma` agnitio + tituli; corpus tag restored on
+  `imago_forma.h`. Rulings:
+  - `_partes_probare` runs `bin/aedilis lib/imago_forma.c --partes`
+    itself and reads the TSV on stdout. No closure test existed, and
+    build/aedilis manifests are gate-fresh only.
+  - `--exitus` failed the footprint check (commissum tmp file).
+  - BMP requires the 14-byte file header, not bare `BM`.
+  - ftyp size 1/<16 = IGNOTA.
+
+  Plants: avif->HEIF (signa red), BM length check removed (breves red).

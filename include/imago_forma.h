@@ -36,6 +36,7 @@
  *   si (forma == IMAGO_FORMA_HEIF) ... "HEIF non decodificatur" ...
  *   imprimere("%s\n", imago_status_titulus(relatio.status));
  */
+/* <aedilis corpus="lib/imago_forma.c"/> */
 #ifndef IMAGO_FORMA_H
 #define IMAGO_FORMA_H
 
