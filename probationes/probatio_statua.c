@@ -7,6 +7,8 @@
  * rotatio: slerp. sine canali: nodus quietem tenet. finire: ordo
  * parentes ante liberos; circulus, parens et indices extra fines,
  * claves decrescentes recusantur. sphaera: quietem tegit, non cyclos.
+ * mixta: positurae duae per articulum miscentur (locus, rotatio per
+ * sphaeram, scala); pondus 0 et I posituras simplices ipsas dant.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -417,6 +419,138 @@ _sectio_sphaera (
     CREDO_FALSUM (statua_finire(s, c->piscina));
 }
 
+/* cyclum alterum post priores adiungere (canalis unus in nodo 0) */
+interior vacuum
+_cyclum_adiungere (
+      CredoContextus* c,
+              Statua* s,
+    StatuaProprietas  proprietas,
+                 i32  clavium,
+        constans f32* tempora,
+        constans f32* valores)
+{
+    StatuaCyclus* priores = s->cycli;
+             i32  numerus = s->cyclorum;
+    StatuaCyclus* omnes;
+
+    _cyclum_addere(c, s, ZEPHYRUM, proprietas, clavium, tempora,
+        valores);
+    omnes = (StatuaCyclus*)_locus(c,
+        (numerus + I) * magnitudo(StatuaCyclus));
+    si (numerus > ZEPHYRUM)
+    {
+        memcpy(omnes, priores, numerus * magnitudo(StatuaCyclus));
+    }
+    omnes[numerus]  = s->cycli[ZEPHYRUM];
+    s->cycli        = omnes;
+    s->cyclorum     = numerus + I;
+}
+
+hic_manens constans f32 MOTUS_Z[VI]     = {
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.0f
+};
+/* XC gradus circa y, constans */
+hic_manens constans f32 VERSIO_Y[VIII]  = {
+    0.0f, 0.70710678f, 0.0f, 0.70710678f,
+    0.0f, 0.70710678f, 0.0f, 0.70710678f
+};
+hic_manens constans f32 SCALA_TRIA[VI]  = {
+    3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f
+};
+
+/* cycli: 0 motus x (0 -> 2), 1 motus z (0 -> 4), 2 versio XC circa
+ * y, 3 scala III */
+interior Statua*
+_statuam_mixtam (
+    CredoContextus* c)
+{
+    Statua* s = _statuam_parare(c);
+
+    _cyclum_adiungere(c, s, STATUA_TRANSLATIO, II, TEMPORA_DUO,
+        MOTUS_DUO);
+    _cyclum_adiungere(c, s, STATUA_TRANSLATIO, II, TEMPORA_DUO,
+        MOTUS_Z);
+    _cyclum_adiungere(c, s, STATUA_ROTATIO, II, TEMPORA_DUO, VERSIO_Y);
+    _cyclum_adiungere(c, s, STATUA_SCALA, II, TEMPORA_DUO, SCALA_TRIA);
+    redde s;
+}
+
+interior vacuum
+_sectio_mixta (
+    CredoContextus* c)
+{
+                Statua* s = _statuam_mixtam(c);
+    StereometriaMatrix  m[II];
+    StereometriaMatrix  simplex[II];
+    StereometriaVector  v;
+         volatilis f32  nihilum = 0.0f;
+                   f32  malum;
+
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    CREDO_AEQUALIS_S32 ((s32)s->cyclorum, IV);
+    /* rotatio quietis liberi non normalis: mixtio eam normalem
+     * redderet, positura simplex non - fines 0 et I nihil miscent */
+    s->nodi[I].rotatio.y = 1.0f;
+    /* pondus 0: positura prima ipsa, octetum pro octeto */
+    statua_positura(s, ZEPHYRUM, 0.5f, simplex);
+    memset(m, 0x55, magnitudo(m));
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, II, 0.25f, 0.0f, m);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
+    /* (0,1,0,1) ut est: axis x ad (-1,0,-2); normalis (0,0,-1) esset */
+    v = stereometria_directionem_transformare(m[I],
+        stereometria_vector(1.0f, 0.0f, 0.0f));
+    CREDO_VECTOR (v, -1.0f, 0.0f, -2.0f);
+    /* pondus I: altera ipsa */
+    statua_positura(s, II, 0.25f, simplex);
+    memset(m, 0x55, magnitudo(m));
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, II, 0.25f, 1.0f, m);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
+    /* extra fines cogitur; non numerus = 0 */
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, II, 0.25f, 7.0f, m);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
+    statua_positura(s, ZEPHYRUM, 0.5f, simplex);
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, II, 0.25f, -3.0f, m);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
+    malum = nihilum / nihilum;
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, II, 0.25f, malum, m);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
+    /* intra fines miscetur: rotatio liberi normalis fit */
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, II, 0.25f, 0.5f, m);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) != ZEPHYRUM);
+    s->nodi[I].rotatio.y = 0.0f;
+    /* locus: (1,0,0) et (0,0,2) in medio; liber cum parente */
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, I, 0.5f, 0.5f, m);
+    CREDO_VECTOR (_origo(m, ZEPHYRUM), 0.5f, 0.0f, 1.0f);
+    CREDO_VECTOR (_origo(m, I), 0.5f, 1.0f, 1.0f);
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, I, 0.5f, 0.25f, m);
+    CREDO_VECTOR (_origo(m, ZEPHYRUM), 0.75f, 0.0f, 0.5f);
+    /* tempus utrumque per durationem suam involvitur */
+    statua_positura_mixta(s, ZEPHYRUM, 1.5f, I, -0.5f, 0.5f, m);
+    CREDO_VECTOR (_origo(m, ZEPHYRUM), 0.5f, 0.0f, 1.0f);
+    /* cyclus -1 (aut extra fines) = quies */
+    statua_positura_mixta(s, -I, 0.0f, ZEPHYRUM, 0.5f, 0.5f, m);
+    CREDO_VECTOR (_origo(m, ZEPHYRUM), 0.5f, 0.0f, 0.0f);
+    statua_positura_mixta(s, I, 0.5f, IX, 0.0f, 0.5f, m);
+    CREDO_VECTOR (_origo(m, ZEPHYRUM), 0.0f, 0.0f, 1.0f);
+    /* rotatio per sphaeram: tertia pars XC graduum = XXX */
+    statua_positura_mixta(s, -I, 0.0f, II, 0.0f, 1.0f / 3.0f, m);
+    v = stereometria_directionem_transformare(m[I],
+        stereometria_vector(1.0f, 0.0f, 0.0f));
+    CREDO_VECTOR (v, 0.8660254f, 0.0f, -0.5f);
+    CREDO_VECTOR (_origo(m, I), 0.0f, 1.0f, 0.0f);
+    /* scala: I et III in medio II (liber ad altitudinem II) */
+    statua_positura_mixta(s, -I, 0.0f, III, 0.0f, 0.5f, m);
+    CREDO_VECTOR (_origo(m, I), 0.0f, 2.0f, 0.0f);
+    statua_positura_mixta(s, III, 0.0f, -I, 0.0f, 0.25f, m);
+    CREDO_VECTOR (_origo(m, I), 0.0f, 2.5f, 0.0f);
+    /* argumenta NIHIL: nihil scribitur, nihil ruit */
+    memset(m, 0x55, magnitudo(m));
+    memset(simplex, 0x55, magnitudo(simplex));
+    statua_positura_mixta(NIHIL, ZEPHYRUM, 0.5f, I, 0.5f, 0.5f, m);
+    statua_positura_mixta(s, ZEPHYRUM, 0.5f, I, 0.5f, 0.5f, NIHIL);
+    CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "linearis", _sectio_linearis, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -426,6 +560,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "sine_canali", _sectio_sine_canali, NIHIL, NIHIL, NIHIL, NIHIL },
     { "finire", _sectio_finire, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sphaera", _sectio_sphaera, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mixta", _sectio_mixta, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

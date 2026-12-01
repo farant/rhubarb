@@ -1115,6 +1115,11 @@ _scaenam_applicare (
     }
     radices    = _tabulatum(json_tabulatum_obtinere(scaenae, scaena),
         "nodes");
+    /* extras.units scaenae "world": statua unitates mundi tenet
+     * (plastica). Forma alia praeteritur - extras liberum est */
+    s->unitates_mundi = _chorda_est(json_objectum_capere(
+        json_tabulatum_obtinere(scaenae, scaena), "extras"), "units",
+        "world");
     in_scaena  = (b32*)_locus(l, s->nodorum * magnitudo(b32));
     per (k = ZEPHYRUM; k < _numerus_in(radices); k++)
     {

@@ -274,3 +274,32 @@ and probatio_auris_relatio).
     "-1000 ms" and "(-1000) Hz" before.
 - The praeparata TSV was rewritten: flatness changed on every preset and
   radius's centroid moved because of DC. No other column changed.
+
+## 2026-11-18 - click detector: edge pairs of summed squares are not clicks
+
+The cantus spikes (nota 01M7N3H17R, `auditio -cantus "c4 e4 g4 c5" -inspicere` ->
+"crepitus ... numerus 10") were NOT a render bug. A per-voice trace in mixtura showed two
+square voices sounding at once (the c4 release tail ~0.32 under e4 0.35), nearly in
+antiphase so they mostly cancel. When their edges land one sample apart, that one sample
+is a+b between +-(a-b): 0.6734 raw, 0.476 after the sum gain, against neighbours of
+~0.02. Every spike fit spike = a+b, neighbours = +-(a-b). Single notes, "c4 c4" and
+"c4 r4" made none; "c4 d4" made a negative one. It is the correct sum of two naive
+(non-band-limited) squares.
+
+The detector flagged it because the old rule only compared the jump with the MEAN |d|
+in +-256 samples, and flat-topped squares make that mean tiny. New rule: a candidate is
+a click only if its smaller jump is > 1.1 x the largest OTHER step within +-1024
+samples (`_saltus_vicinus_maximus`; computed only for candidates, which are rare). The
+wider window lets a bass square's edge fall inside it (a 65 Hz half-cycle is 7 ms).
+Python prototype first: two squares 6 -> 0, bass+tenor 2 -> 0, sine+click 1 -> 1,
+square+click 0.8 -> 1 -> 1.
+
+Cost: a click smaller than the waveform's own edges (a small glitch on a sawtooth or
+square) is no longer reported; it is masked to the ear as well. korobeiniki's 14
+"clicks" were the same thing (7 per channel, jumps ~0.13 against neighbouring edges of
+0.20-0.29) and are gone too. All 17 presets report byte-identically old vs new; the
+`crepitus` preset (a crackle effect) reported no fault before and after.
+
+Tests: probatio_auris vitia gains two cases: two near-antiphase squares (261.63 Hz 0.32
++ 329.63 Hz 0.35) -> no crepitus (RED before: 1 vitium), and a 0.8 click on a 0.25
+square -> one crepitus at 24010/48000 s.

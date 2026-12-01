@@ -434,6 +434,29 @@ _titulus_continet (
     redde FALSUM;
 }
 
+/* scala statuae cuius positura quietis 'altitudo' alta est (> 0):
+ * statua mensurae ignotae ad altitudinem corporis aptatur; statua
+ * in unitatibus mundi magnitudinem suam servat, intra fines */
+interior f32
+_scala_altitudinis (
+    constans Statua* statua,
+                f32  altitudo)
+{
+    si (!statua->unitates_mundi)
+    {
+        redde MUNDUS_CORPORIS_ALTITUDO / altitudo;
+    }
+    si (altitudo < MUNDUS_CORPORIS_ALTITUDO_MINIMA)
+    {
+        redde MUNDUS_CORPORIS_ALTITUDO_MINIMA / altitudo;
+    }
+    si (altitudo > MUNDUS_CORPORIS_ALTITUDO_MAXIMA)
+    {
+        redde MUNDUS_CORPORIS_ALTITUDO_MAXIMA / altitudo;
+    }
+    redde 1.0f;
+}
+
 MundusForma
 mundus_forma (
     constans Statua* statua,
@@ -461,6 +484,7 @@ mundus_forma (
     f.cyclus_ambulandi  = -I;
     f.cyclus_quietis    = -I;
     f.scala             = 1.0f;
+    f.altitudo          = MUNDUS_CORPORIS_ALTITUDO;
     si (!statua)
     {
         redde f;
@@ -533,8 +557,9 @@ mundus_forma (
         si (statua->radius > 0.000001f)
         {
             /* sine capsa: sphaera ambiens */
-            f.scala     = MUNDUS_CORPORIS_ALTITUDO
-                / (2.0f * statua->radius);
+            f.scala     = _scala_altitudinis(statua,
+                2.0f * statua->radius);
+            f.altitudo  = 2.0f * statua->radius * f.scala;
             f.imum      = statua->centrum.y - statua->radius;
             f.medium_x  = statua->centrum.x;
             f.medium_z  = statua->centrum.z;
@@ -549,11 +574,15 @@ mundus_forma (
     }
     si (altitudo > 0.000001f)
     {
-        f.scala = MUNDUS_CORPORIS_ALTITUDO / altitudo;
+        f.scala = _scala_altitudinis(statua, altitudo);
     }
     si (latitudo * f.scala > MUNDUS_CORPORIS_LATITUDO_MAXIMA)
     {
         f.scala = MUNDUS_CORPORIS_LATITUDO_MAXIMA / latitudo;
+    }
+    si (altitudo > 0.000001f)
+    {
+        f.altitudo = altitudo * f.scala;
     }
     f.imum      = minima[I];
     f.medium_x  = (minima[ZEPHYRUM] + maxima[ZEPHYRUM]) * 0.5f;
@@ -672,7 +701,8 @@ _corpus_pingere (
     /* capsa: sphaera ambiens scalata circa medium corporis, ad
      * reticulum pixelorum MUNDI (dithering corporis cum visu labente
      * non natat), intra quadrum */
-    mundus_pixelum_puncti(_medium_corporis(c), &medium_x, &medium_y);
+    mundus_pixelum_puncti(stereometria_vector(c->x,
+        c->y + forma->altitudo * 0.5f, c->z), &medium_x, &medium_y);
     radius = (s32)ceil((f64)(statua->radius * forma->scala
         * MUNDUS_PIXELA_PER_UNITATEM)) + (s32)STATUAE_FINIUM_MARGO;
     si (radius > (s32)MUNDUS_CAPSA_MAXIMA / II)
@@ -712,9 +742,14 @@ _corpus_pingere (
     {
         redde FALSUM;
     }
-    statua_positura(statua,
+    /* dum transitus restat, a positura cycli relicti (ad tempus
+     * prius) in novam; pondus 0 gradu mutationis ipso */
+    statua_positura_mixta(statua,
+        c->movetur ? forma->cyclus_quietis : forma->cyclus_ambulandi,
+        c->tempus_prius,
         c->movetur ? forma->cyclus_ambulandi : forma->cyclus_quietis,
-        c->movetur ? c->tempus_motus : c->tempus_quietis, matrices);
+        c->movetur ? c->tempus_motus : c->tempus_quietis,
+        1.0f - c->transitus_restat / MUNDUS_TRANSITUS, matrices);
     /* locatio: pedes et medium statuae ad locum corporis, scalata,
      * facie versa (0 = +z, crescit versus +x: rotatio circa y) */
     dimidium         = c->facies * STEREOMETRIA_PI / 360.0f;

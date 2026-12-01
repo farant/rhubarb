@@ -460,13 +460,19 @@ _sectio_quies (
     CREDO_VERUM (w->m.corpus.movetur);
     CREDO_F32_PROXIMUS (w->m.corpus.tempus_quietis, 0.0f, 0.0001f);
     CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
-    /* sistit: pulsus quietis redit, cyclus a nihilo */
+    /* sistit: dum transitus restat pulsus motus manet; deinde
+     * pulsus quietis redit, cyclus a nihilo */
     _solvere(w, 'd');
     _pulsus_multi(w, II);
     CREDO_FALSUM (w->m.corpus.movetur);
+    CREDO_VERUM (w->m.corpus.transitus_restat > 0.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.corpus.tempus_quietis < 0.1f);
+    _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.corpus.transitus_restat == 0.0f);
     CREDO_VERUM (mundus_latus_mora(&w->m)
         == MUNDUS_LATUS_MORA_QUIETIS);
-    CREDO_VERUM (w->m.corpus.tempus_quietis < 0.1f);
+    CREDO_VERUM (w->m.corpus.tempus_quietis < 0.2f);
     _finire(w);
     /* persona cum cyclo quietis sed locus nullus (non posita):
      * pulsus rari */
@@ -491,6 +497,80 @@ _sectio_quies (
     CREDO_VERUM (w->m.persona == NIHIL);
     CREDO_VERUM (mundus_latus_mora(&w->m)
         == MUNDUS_LATUS_MORA_INSPECTIONIS);
+    _finire(w);
+}
+
+/* ut NUTANS sed sine cyclo quietis */
+hic_manens constans character* GRADIENS =
+    "<figura titulus=\"gradiens\">"
+    "<articulus titulus=\"corpus\">"
+    "<capsa magnitudo=\"1 2 1\" color=\"#c04040\"/>"
+    "<articulus titulus=\"caput\" locus=\"0 2 0\">"
+    "<capsa magnitudo=\"0.8 0.8 0.8\" color=\"#40c040\"/>"
+    "</articulus></articulus>"
+    "<positura titulus=\"p\">"
+    "<art titulus=\"corpus\" scala=\"1.4 0.6 1.4\"/></positura>"
+    "<cyclus titulus=\"walk\" duratio=\"1\" circulus=\"verum\">"
+    "<clavis tempus=\"0\" positura=\"quies\"/>"
+    "<clavis tempus=\"0.5\" positura=\"p\"/></cyclus>"
+    "</figura>";
+
+/* persona sine cyclo quietis sistit: dum transitus restat pulsus
+ * motus manet et quadrum mutatur, quamquam corpus stat */
+interior vacuum
+_sectio_transitus (
+    CredoContextus* c)
+{
+                  Volumen* v = volumen_temporarium(c->piscina,
+                      "mundus_transitus");
+    PlasticaFiguraFructus f = plastica_figura_legere(
+        chorda_ex_literis(GRADIENS, c->piscina), ZEPHYRUM, c->piscina);
+                    Orbis* w;
+                       i8* prius;
+           memoriae_index  n;
+
+    CREDO_NECESSE (v != NIHIL && f.successus);
+    (vacuum)statuae_addere_generis(v, _ch(c, "clearing"),
+        filum_legere_totum(VIA_PLANI, c->piscina), STATUAE_GENUS_LOCUS);
+    CREDO_NECESSE (statuae_addere(v, _ch(c, "gradiens"),
+        statua_glb_scribere(f.statua, f.partes, c->piscina)));
+    w = _orbem(c, v, LATITUDO, ALTITUDO);
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (_quadrum(w) != NIHIL && w->m.positum);
+    CREDO_VERUM (w->m.forma.cyclus_quietis < ZEPHYRUM);
+    CREDO_VERUM (w->m.forma.cyclus_ambulandi >= ZEPHYRUM);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_INSPECTIONIS);
+    n = (memoriae_index)_quadrum(w)->latitudo * _quadrum(w)->altitudo
+        * IV;
+    prius = (i8*)piscina_allocare(c->piscina, n);
+    /* ambulat donec medium gressus attingit */
+    _premere(w, 'd');
+    _pulsus_multi(w, XII);
+    CREDO_VERUM (w->m.corpus.movetur);
+    CREDO_VERUM (w->m.corpus.transitus_restat == 0.0f);
+    /* sistit: clavis nulla, cyclus quietis nullus - pulsus motus */
+    _solvere(w, 'd');
+    _pulsus_multi(w, I);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    CREDO_F32_PROXIMUS (w->m.corpus.transitus_restat, MUNDUS_TRANSITUS,
+        0.0001f);
+    CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
+    /* corpus stat, quadrum tamen mutatur */
+    memcpy(prius, _quadrum(w)->pixela, n);
+    CREDO_VERUM (_pulsus(w, MUNDUS_LATUS_MORA_MOTUS));
+    CREDO_FALSUM (w->m.corpus.movetur);
+    CREDO_VERUM (memcmp(prius, _quadrum(w)->pixela, n) != ZEPHYRUM);
+    CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
+    /* transitus finitus: pulsus rari, quadrum quiescit */
+    _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.corpus.transitus_restat == 0.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_INSPECTIONIS);
+    memcpy(prius, _quadrum(w)->pixela, n);
+    _pulsus_multi(w, II);
+    CREDO_VERUM (memcmp(prius, _quadrum(w)->pixela, n) == ZEPHYRUM);
     _finire(w);
 }
 
@@ -530,9 +610,9 @@ _sectio_ambulat (
     CREDO_VERUM (memcmp(prius, _quadrum(w)->pixela,
         (memoriae_index)_quadrum(w)->latitudo * _quadrum(w)->altitudo
             * IV) != ZEPHYRUM);
-    /* liberata: sistit; pulsus rari redeunt */
+    /* liberata: sistit; transitu finito pulsus rari redeunt */
     _solvere(w, 'd');
-    _pulsus_multi(w, III);
+    _pulsus_multi(w, V);
     x1 = w->m.corpus.x;
     z1 = w->m.corpus.z;
     CREDO_FALSUM (w->m.corpus.movetur);
@@ -566,7 +646,7 @@ _sectio_focus (
     CREDO_VERUM (w->m.corpus.movetur);
     /* focus amissus: liberatio numquam venit, persona tamen sistit */
     mundus_latus_focus_amissus(&w->m);
-    _pulsus_multi(w, II);
+    _pulsus_multi(w, V);
     x1 = w->m.corpus.x;
     z1 = w->m.corpus.z;
     CREDO_FALSUM (w->m.corpus.movetur);
@@ -2421,6 +2501,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "focus", _sectio_focus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "persona", _sectio_persona, NIHIL, NIHIL, NIHIL, NIHIL },

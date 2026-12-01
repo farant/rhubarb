@@ -680,6 +680,150 @@ _sectio_forma (
     /* sine piscina: per sphaeram, scala finita et positiva */
     f = mundus_forma(lapis, NIHIL);
     CREDO_VERUM (f.scala > 0.2f && f.scala < 3.0f);
+    CREDO_VERUM (!lapis->unitates_mundi);
+    /* altitudo corporis: statua aptata II alta est; vacua II */
+    f = mundus_forma(lapis, c->piscina);
+    CREDO_F32_PROXIMUS (f.altitudo, MUNDUS_CORPORIS_ALTITUDO, 0.001f);
+    f = mundus_forma(NIHIL, c->piscina);
+    CREDO_F32_PROXIMUS (f.altitudo, MUNDUS_CORPORIS_ALTITUDO, 0.001f);
+    /* lata et humilis (IV x I, alta I): scala et altitudo III / IV */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 4.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, ZEPHYRUM);
+    f = mundus_forma(loci_ficti_statua(c, q, I), c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 0.75f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 0.75f, 0.001f);
+}
+
+/* statua quae unitates mundi tenet magnitudinem suam servat */
+interior vacuum
+_sectio_unitates (
+    CredoContextus* c)
+{
+    LociFictiQuadratum  q[I];
+           MundusForma  f;
+                Statua* s;
+
+    /* clivus altus I: sine signo scala II, cum signo I */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, ZEPHYRUM);
+    s = loci_ficti_statua(c, q, I);
+    f = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 2.0f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 2.0f, 0.001f);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 1.0f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 1.0f, 0.001f);
+    CREDO_F32_PROXIMUS (f.imum, 0.0f, 0.001f);
+    /* sine piscina (per sphaeram): etiam I */
+    f = mundus_forma(s, NIHIL);
+    CREDO_F32_PROXIMUS (f.scala, 1.0f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 2.0f * s->radius, 0.001f);
+    s->unitates_mundi  = FALSUM;
+    f                  = mundus_forma(s, NIHIL);
+    CREDO_F32_PROXIMUS (f.scala, 1.0f / s->radius, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 2.0f, 0.001f);
+    /* in finibus ipsis: nihil mutatur */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        0.25f, ZEPHYRUM);
+    s                  = loci_ficti_statua(c, q, I);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 1.0f, 0.001f);
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        4.0f, ZEPHYRUM);
+    s                  = loci_ficti_statua(c, q, I);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 1.0f, 0.001f);
+    /* inter II et IV (alta III): adhuc magnitudo sua */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        3.0f, ZEPHYRUM);
+    s                  = loci_ficti_statua(c, q, I);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 1.0f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 3.0f, 0.001f);
+    /* nimis brevis (0.1): ad 0.25 crescit */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        0.1f, ZEPHYRUM);
+    s                  = loci_ficti_statua(c, q, I);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 2.5f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 0.25f, 0.001f);
+    /* nimis alta (VIII): ad IV minuitur */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        8.0f, ZEPHYRUM);
+    s                  = loci_ficti_statua(c, q, I);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 0.5f, 0.001f);
+    CREDO_F32_PROXIMUS (f.altitudo, 4.0f, 0.001f);
+    /* lata (IV x I, alta I): latitudo maxima adhuc regit */
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 4.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, ZEPHYRUM);
+    s                  = loci_ficti_statua(c, q, I);
+    s->unitates_mundi  = VERUM;
+    f                  = mundus_forma(s, c->piscina);
+    CREDO_F32_PROXIMUS (f.scala, 0.75f, 0.001f);
+}
+
+hic_manens constans character* PARVA =
+    "<res titulus=\"parva\">"
+    "<capsa magnitudo=\"0.4 0.4 0.4\" color=\"#e02020\"/>"
+    "</res>";
+
+/* res parva (0.4) magnitudine sua pingitur, tota: capsa picturae
+ * altitudinem corporis sequitur, non II unitates */
+interior vacuum
+_sectio_parva (
+    CredoContextus* c)
+{
+           Theatrum* t = _theatrum(c, loci_ficti_locus(c));
+    PlasticaFructus  f = plastica_legere(
+        chorda_ex_literis(PARVA, c->piscina), c->piscina);
+             Statua  aptata;
+                 i8* humus;
+                i32  parva;
+                i32  magna;
+                s32  fines[IV];
+                s32  fines_magnae[IV];
+
+    CREDO_NECESSE (f.successus);
+    CREDO_VERUM (f.statua->unitates_mundi);
+    aptata                 = *f.statua;
+    aptata.unitates_mundi  = FALSUM;
+    t->formae[ZEPHYRUM]    = mundus_forma(f.statua, c->piscina);
+    t->formae[I]           = mundus_forma(&aptata, c->piscina);
+    CREDO_F32_PROXIMUS (t->formae[ZEPHYRUM].scala, 1.0f, 0.001f);
+    CREDO_F32_PROXIMUS (t->formae[I].scala, 5.0f, 0.01f);
+    (vacuum)_corpus_addere(t, ZEPHYRUM, 4.0f, 6.0f);
+    humus = _humus_quadri(c, t, ZEPHYRUM);
+    parva = _pixela_corporum(_quadrum(c, t, ZEPHYRUM), humus, fines);
+    t->corpora[ZEPHYRUM].forma = I;
+    magna  = _pixela_corporum(_quadrum(c, t, ZEPHYRUM), humus,
+        fines_magnae);
+    /* parva pingitur (non extra capsam cadit) et multo minor est:
+     * latera quinquies breviora */
+    CREDO_VERUM (parva > XL);
+    CREDO_VERUM (magna > parva * XII);
+    CREDO_VERUM ((fines_magnae[I] - fines_magnae[ZEPHYRUM])
+        > (fines[I] - fines[ZEPHYRUM]) * IV);
+    /* in loco eodem stat: parva intra fines magnae iacet, et supra
+     * eam multum spatii magnae manet (pedes, non caput, communes) */
+    printf("  parva %u px (%d..%d, %d..%d); magna %u px (%d..%d,"
+        " %d..%d)\n", (insignatus)parva, (integer)fines[ZEPHYRUM],
+        (integer)fines[I], (integer)fines[II], (integer)fines[III],
+        (insignatus)magna, (integer)fines_magnae[ZEPHYRUM],
+        (integer)fines_magnae[I], (integer)fines_magnae[II],
+        (integer)fines_magnae[III]);
+    CREDO_VERUM (fines[ZEPHYRUM] >= fines_magnae[ZEPHYRUM]
+        && fines[I] <= fines_magnae[I]);
+    CREDO_VERUM (fines[II] >= fines_magnae[II]
+        && fines[III] <= fines_magnae[III]);
+    CREDO_VERUM (fines[II] - fines_magnae[II]
+        > (fines_magnae[III] - fines[III]) * II);
 }
 
 interior vacuum
@@ -924,6 +1068,7 @@ _sectio_quies (
            memoriae_index  n = QUADRI_LATUS * QUADRI_LATUS;
 
     CREDO_NECESSE (f.successus);
+    CREDO_VERUM (f.statua->unitates_mundi);
     t->formae[ZEPHYRUM] = mundus_forma(f.statua, c->piscina);
     CREDO_AEQUALIS_S32 (t->formae[ZEPHYRUM].cyclus_quietis, ZEPHYRUM);
     CREDO_AEQUALIS_S32 (t->formae[ZEPHYRUM].cyclus_ambulandi, I);
@@ -960,6 +1105,94 @@ _sectio_quies (
     CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
 }
 
+/* pixela quae inter duo quadra differunt */
+interior i32
+_differentiae (
+    constans i8* a,
+    constans i8* b,
+ memoriae_index  n)
+{
+    memoriae_index k;
+               i32 summa = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (a[k] != b[k])
+        {
+            summa++;
+        }
+    }
+    redde summa;
+}
+
+/* dum transitus restat, positura cycli prioris (ad tempus_prius) in
+ * novam miscetur: totus = prior ipsa, 0 = nova ipsa */
+interior vacuum
+_sectio_transitus (
+    CredoContextus* c)
+{
+                 Theatrum* t = _theatrum(c, loci_ficti_locus(c));
+    PlasticaFiguraFructus  f = plastica_figura_legere(
+        chorda_ex_literis(NUTANS, c->piscina), ZEPHYRUM, c->piscina);
+             MundusCorpus* corpus;
+                       i8* initium;
+                       i8* medium;
+                       i8* prope;
+                       i8* procul;
+                       i8* q;
+           memoriae_index  n = QUADRI_LATUS * QUADRI_LATUS;
+
+    CREDO_NECESSE (f.successus);
+    t->formae[ZEPHYRUM] = mundus_forma(f.statua, c->piscina);
+    (vacuum)_corpus_addere(t, ZEPHYRUM, 4.0f, 6.0f);
+    corpus                  = &t->corpora[ZEPHYRUM];
+    initium                 = _quadrum(c, t, ZEPHYRUM);
+    corpus->tempus_quietis  = 0.5f;
+    medium                  = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, medium, n) != ZEPHYRUM);
+    /* positurae eaedem mixtae: eadem (tempus cycli novi currit) */
+    corpus->tempus_prius      = 0.5f;
+    corpus->transitus_restat  = MUNDUS_TRANSITUS * 0.5f;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+    /* figura sine cyclo quietis: stans quietem tenet */
+    t->formae[ZEPHYRUM].cyclus_quietis  = -I;
+    corpus->tempus_quietis              = 0.0f;
+    corpus->transitus_restat            = 0.0f;
+    q                                   = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
+    /* modo stetit: transitus totus = gressus ad tempus prius */
+    corpus->transitus_restat  = MUNDUS_TRANSITUS;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+    corpus->tempus_prius  = 0.0f;
+    q                     = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
+    /* in medio: neutra; pars maior restans priori propior */
+    corpus->tempus_prius      = 0.5f;
+    corpus->transitus_restat  = MUNDUS_TRANSITUS * 0.75f;
+    prope                     = _quadrum(c, t, ZEPHYRUM);
+    corpus->transitus_restat  = MUNDUS_TRANSITUS * 0.25f;
+    procul                    = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(prope, medium, n) != ZEPHYRUM);
+    CREDO_VERUM (memcmp(procul, initium, n) != ZEPHYRUM);
+    CREDO_VERUM (_differentiae(prope, medium, n)
+        < _differentiae(procul, medium, n));
+    CREDO_VERUM (_differentiae(procul, initium, n)
+        < _differentiae(prope, initium, n));
+    /* modo incepit: transitus totus = quies, non gressus */
+    corpus->movetur           = VERUM;
+    corpus->tempus_motus      = 0.5f;
+    corpus->tempus_prius      = 0.5f;
+    corpus->transitus_restat  = MUNDUS_TRANSITUS;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(initium, q, n) == ZEPHYRUM);
+    /* finitus: gressus ipse */
+    corpus->transitus_restat  = 0.0f;
+    q                         = _quadrum(c, t, ZEPHYRUM);
+    CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "stabilis", _sectio_stabilis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pigra", _sectio_pigra, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -971,6 +1204,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "modus", _sectio_modus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "forma", _sectio_forma, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "unitates", _sectio_unitates, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "parva", _sectio_parva, NIHIL, NIHIL, NIHIL, NIHIL },
     { "medium", _sectio_medium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "occultum", _sectio_occultum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ordo", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },

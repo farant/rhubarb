@@ -880,6 +880,53 @@ _sectio_momenta (
         momenta, III, c->piscina).datum != NIHIL);
 }
 
+/* statua plasticae unitates mundi tenet; signum per GLB servatur
+ * (extras scaenae); sine signo nihil scribitur */
+interior vacuum
+_sectio_unitates (
+    CredoContextus* c)
+{
+    PlasticaFructus f = _res(c);
+             chorda g;
+             chorda nudum;
+             chorda mutatum;
+             Statua nuda;
+                i32 k;
+                b32 inventum = FALSUM;
+
+    CREDO_VERUM (f.statua->unitates_mundi);
+    g = statua_glb_scribere(f.statua, f.partes, c->piscina);
+    CREDO_NECESSE (g.datum != NIHIL);
+    CREDO_VERUM (_continet(c, g, "\"extras\":{\"units\":\"world\"}"));
+    CREDO_VERUM (_lege_glb(c, g)->unitates_mundi);
+    /* sine signo */
+    nuda                 = *f.statua;
+    nuda.unitates_mundi  = FALSUM;
+    nudum                = statua_glb_scribere(&nuda, f.partes,
+        c->piscina);
+    CREDO_NECESSE (nudum.datum != NIHIL);
+    CREDO_VERUM (!_continet(c, nudum, "units"));
+    CREDO_VERUM (!_lege_glb(c, nudum)->unitates_mundi);
+    CREDO_VERUM (!_lege_glb(c, filum_legere_totum(VIA_LAPIDIS,
+        c->piscina))->unitates_mundi);
+    /* valor alius quam "world": signum non est */
+    mutatum.mensura  = g.mensura;
+    mutatum.datum    = (i8*)piscina_allocare(c->piscina, g.mensura);
+    CREDO_NECESSE (mutatum.datum != NIHIL);
+    memcpy(mutatum.datum, g.datum, g.mensura);
+    per (k = ZEPHYRUM; k + V <= g.mensura; k++)
+    {
+        si (memcmp(mutatum.datum + k, "world", V) == ZEPHYRUM)
+        {
+            mutatum.datum[k + I]  = (i8)'u';
+            inventum              = VERUM;
+            frange;
+        }
+    }
+    CREDO_VERUM (inventum);
+    CREDO_VERUM (!_lege_glb(c, mutatum)->unitates_mundi);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "continens", _sectio_continens, NIHIL, NIHIL, NIHIL, NIHIL },
     { "res", _sectio_res, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -890,6 +937,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "planum", _sectio_planum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cyclus", _sectio_cyclus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "momenta", _sectio_momenta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "unitates", _sectio_unitates, NIHIL, NIHIL, NIHIL, NIHIL },
     { "communes", _sectio_communes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "otiosi", _sectio_otiosi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,

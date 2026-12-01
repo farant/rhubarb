@@ -357,6 +357,27 @@ _initia_probare (
     piscina_destruere(p);
 }
 
+/* unda quadrata non limitata (ut sonus_unda: phasis 2^32 insignata,
+ * acies in exemplo) in x ADDITA; phasis initialis in cyclo */
+interior vacuum
+_quadratam_addere (
+         f32* x,
+         i32  quadra,
+         f64  amplitudo,
+         f64  frequentia_soni,
+         i32  phasis)
+{
+    i32 incrementum = (i32)(frequentia_soni / 48000.0 * 4294967296.0
+                            + 0.5);
+    i32 t;
+
+    per (t = ZEPHYRUM; t < quadra; t++)
+    {
+        x[t]    += (f32)(phasis < 0x80000000U ? amplitudo : -amplitudo);
+        phasis  += incrementum;   /* circumvolutio insignata */
+    }
+}
+
 /* sinus CDXL Hz -6 dBFS, I s (CDXL cycli integri) */
 interior f32*
 _basis (
@@ -401,6 +422,30 @@ _vitia_probare (
     CREDO_AEQUALIS_I32(_vitia(a, AURIS_VITIUM_CREPITUS, &tempus, NIHIL),
                        I);
     CREDO_F32_PROXIMUS(tempus, 0.5f, 0.001f);
+    /* duae quadratae in antiphasi fere (cauda c4 sub e4, ut cantus
+     * "c4 e4"): acies uno exemplo distantes exemplum a+b inter -(a-b)
+     * et a-b dant - summa recta, non crepitus (nota 01M7N3H17R) */
+    y = (f32*)piscina_allocare(p, 48000 * magnitudo(f32));
+    per (t = ZEPHYRUM; t < 48000; t++)
+    {
+        y[t] = 0.0f;
+    }
+    _quadratam_addere(y, 48000, 0.32, 261.63, ZEPHYRUM);
+    _quadratam_addere(y, 48000, 0.35, 329.63, 0x80000000U);
+    a = auris_metiri(y, 48000, I, 48000, NIHIL, p);
+    CREDO_AEQUALIS_I32(_vitia(a, AURIS_VITIUM_CREPITUS, NIHIL, NIHIL),
+                       ZEPHYRUM);
+    /* crepitus super quadratam: saltus maior quam acies undae ipsius */
+    per (t = ZEPHYRUM; t < 48000; t++)
+    {
+        y[t] = 0.0f;
+    }
+    _quadratam_addere(y, 48000, 0.25, 220.0, ZEPHYRUM);
+    y[24010]  += 0.8f;
+    a         = auris_metiri(y, 48000, I, 48000, NIHIL, p);
+    CREDO_AEQUALIS_I32(_vitia(a, AURIS_VITIUM_CREPITUS, &tempus, NIHIL),
+                       I);
+    CREDO_F32_PROXIMUS(tempus, 24010.0f / 48000.0f, 0.001f);
     /* tonsura: X exempla 1.2 */
     x = _basis(p);
     per (t = 30000; t < 30010; t++)

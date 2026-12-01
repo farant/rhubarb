@@ -121,3 +121,57 @@ gives the humus its own arena, empties it and creates a new one.
 
 Test section "modus": different picture, same coverage, and the
 exemplaria ground is as stable under a shifted copy as Atkinson's.
+
+## 2026-11-17 - characters keep their own size (world units)
+
+`mundus_forma` fitted every model to 2 units tall. Right for bought
+models (arbitrary units), wrong for plastica figures, which are
+written in world units: a slime and a boar came out as tall as a
+person. Now `Statua.unitates_mundi` (set by `plastica_legere`, carried
+through the GLB as scene `extras: {"units":"world"}`) makes the scale
+1, held between 0.25 and 4 units of height; the width cap (3 units)
+still applies to both kinds.
+
+Trap found on the way: the body's picture box was centred a fixed 1
+unit above the feet (`_medium_corporis`), with the scaled bounding
+sphere as radius. A 0.4-unit figure at scale 1 fell entirely outside
+its own box and drew nothing. `MundusForma.altitudo` (scaled rest
+height) now places the box at half the real height. The camera still
+uses the fixed 1 unit, so the view does not shift with the character.
+
+Not changed: collision radius, door prompt height. Creatures built
+before this date have no flag in their GLB and are still fitted to 2
+units until rebuilt with `bin/plastica condere`.
+
+Test note: in the oblique view a bigger body's footprint reaches
+further DOWN the screen, so "same bottom pixel row" is not a valid
+check for "same feet"; the test checks the small picture lies inside
+the big one, near its bottom.
+
+## 2026-11-17 - cross-fade when the cycle changes
+
+When a body starts or stops walking, the old pose now fades into the
+new one over MUNDUS_TRANSITUS (0.12 s) instead of snapping.
+
+- statua: `statua_positura_mixta` mixes two poses per joint (position
+  and scale linear, rotation slerp) BEFORE composing with the parent,
+  so limbs turn rather than shrink. Weight <= 0 (or NaN) and >= 1 do
+  no mixing at all: byte-identical to `statua_positura`. This matters
+  because slerp normalises; a rest rotation that is not unit length
+  would otherwise change at the ends. The test pins that with a
+  (0,1,0,1) rest rotation.
+- mundus: `MundusCorpus.transitus_restat` counts DOWN (seconds of fade
+  left), not up, so a zeroed body means "no fade". Counting up from 0
+  would start every freshly placed body mid-fade. `tempus_prius` keeps
+  the old cycle's time at the change; the old pose stays frozen there
+  during the fade. On the change step the weight is 0, so the picture
+  is exactly the old pose: no jump.
+- mundus_latus: fast ticks (33 ms) while a fade is left, and the frame
+  key includes the fade (a body with no idle cycle stands still while
+  its pose still changes). Tests that expected slow ticks right after
+  stopping now wait out the fade (probatio_mundus_latus ambulat/focus/
+  quies, probatio_vicus_mundus).
+- Trap: `./compile_tests.sh mundus | grep | head` hid a failing
+  probatio_vicus_mundus behind the head limit. Do not cut gate output.
+- Plants: 24, all red after the non-unit rotation case was added (the
+  two "ends do not mix" plants were green before it).

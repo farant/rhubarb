@@ -115,8 +115,8 @@
 #include "mundus_ostia.h"
 #include "scaena_latus.h"
 
-/* pulsus (ms): dum movetur; dum stat et cyclum quietis habet;
- * inspectio voluminis */
+/* pulsus (ms): dum movetur aut transitus inter cyclos restat; dum
+ * stat et cyclum quietis habet; inspectio voluminis */
 #define MUNDUS_LATUS_MORA_MOTUS        XXXIII
 #define MUNDUS_LATUS_MORA_QUIETIS      LXVI
 #define MUNDUS_LATUS_MORA_INSPECTIONIS M

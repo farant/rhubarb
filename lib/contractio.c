@@ -88,6 +88,17 @@ nomen structura {
     i32 tensor;
 } IntervallumTabulae;
 
+/* multiplicationes EXACTAE candidati (contractio-plan T5c): XXXII
+ * cifrae basis 2^32 (cifra 0 minima), usque ad 2^1024; ultra
+ * saturata (cifrae tunc sine sensu). Cifra 32 bitorum: cifra *
+ * dimensio + portatio < 2^64 in i64. */
+#define CONTRACTIO_CIFRAE_LATAE XXXII
+
+nomen structura {
+    i32 cifrae[CONTRACTIO_CIFRAE_LATAE];
+    b32 saturata;
+} MultiplicationesLatae;
+
 
 /* ==================================================
  * Arithmetica saturata
@@ -119,6 +130,102 @@ _addere_saturate (
         redde CONTRACTIO_SATURATUM;
     }
     redde a + b;
+}
+
+interior vacuum
+_latas_ponere (
+    MultiplicationesLatae* x,
+                      i64  valor)
+{
+    i32 u;
+
+    x->cifrae[0] = (i32)(valor & (i64)0xFFFFFFFFUL);
+    x->cifrae[I] = (i32)(valor >> XXXII);
+    per (u = II; u < CONTRACTIO_CIFRAE_LATAE; u++)
+    {
+        x->cifrae[u] = ZEPHYRUM;
+    }
+    x->saturata = FALSUM;
+}
+
+/* x += y; portatio ultra cifram summam -> saturata */
+interior vacuum
+_latas_addere (
+                 MultiplicationesLatae* x,
+        constans MultiplicationesLatae* y)
+{
+    i64 portatio = ZEPHYRUM;
+    i32 u;
+
+    si (x->saturata || y->saturata)
+    {
+        x->saturata = VERUM;
+        redde;
+    }
+    per (u = ZEPHYRUM; u < CONTRACTIO_CIFRAE_LATAE; u++)
+    {
+        i64 summa = (i64)x->cifrae[u] + (i64)y->cifrae[u] + portatio;
+
+        x->cifrae[u]  = (i32)(summa & (i64)0xFFFFFFFFUL);
+        portatio      = summa >> XXXII;
+    }
+    si (portatio != ZEPHYRUM)
+    {
+        x->saturata = VERUM;
+    }
+}
+
+/* x *= d (d < 2^32) */
+interior vacuum
+_latas_multiplicare (
+    MultiplicationesLatae* x,
+                      i32  d)
+{
+    i64 portatio = ZEPHYRUM;
+    i32 u;
+
+    si (x->saturata)
+    {
+        redde;
+    }
+    per (u = ZEPHYRUM; u < CONTRACTIO_CIFRAE_LATAE; u++)
+    {
+        i64 productum = (i64)x->cifrae[u] * (i64)d + portatio;
+
+        x->cifrae[u]  = (i32)(productum & (i64)0xFFFFFFFFUL);
+        portatio      = productum >> XXXII;
+    }
+    si (portatio != ZEPHYRUM)
+    {
+        x->saturata = VERUM;
+    }
+}
+
+/* -1, 0, 1 ut x <, =, > y; saturata maior non saturata, saturatae
+ * aequales */
+interior s32
+_latas_comparare (
+    constans MultiplicationesLatae* x,
+    constans MultiplicationesLatae* y)
+{
+    i32 u;
+
+    si (x->saturata || y->saturata)
+    {
+        si (x->saturata == y->saturata)
+        {
+            redde ZEPHYRUM;
+        }
+        redde x->saturata ? I : -I;
+    }
+    per (u = CONTRACTIO_CIFRAE_LATAE; u > ZEPHYRUM; u--)
+    {
+        si (x->cifrae[u - I] != y->cifrae[u - I])
+        {
+            redde x->cifrae[u - I] < y->cifrae[u - I] ? -I : I;
+        }
+    }
+    redde ZEPHYRUM;
 }
 
 /* numerus bitorum x: 0 pro 0, k + 1 pro 2^k <= x < 2^(k+1) */
@@ -882,17 +989,23 @@ nomen structura {
               i64* passus_a;            /* NIHIL: sine consiliis ansae */
               i64* passus_b;
               i64  limes;               /* abicere si multiplicationes > */
+    /* T5c: summa exacta candidati; limes_latae = incumbentis exacta
+     * (NIHIL: nullus). Adhibetur solum ubi summa et limes saturantur
+     * (limes == SATURATUM): infra, i64 exacta est et sufficit. */
+             MultiplicationesLatae  latae;
+    constans MultiplicationesLatae* limes_latae;
 } StatusOrdinis;
 
 /* ordo novus cum tensoribus initialibus; consilia: passus pro consiliis
  * ansae (materializatio), aliter simulatio sola */
 interior vacuum
 _statum_incipere (
-    constans ContractioRete* rete,
-                        b32  consilia,
-                        i64  limes,
-                   Piscina* piscina,
-             StatusOrdinis* st)
+           constans ContractioRete* rete,
+                               b32  consilia,
+                               i64  limes,
+    constans MultiplicationesLatae* limes_latae,
+                          Piscina* piscina,
+                    StatusOrdinis* st)
 {
     ContractioOrdo* ordo;
                i32  n = xar_numerus(rete->tensores);
@@ -925,6 +1038,8 @@ _statum_incipere (
     st->passus_a                    = NIHIL;
     st->passus_b                    = NIHIL;
     st->limes                       = limes;
+    st->limes_latae                 = limes_latae;
+    _latas_ponere(&st->latae, ZEPHYRUM);
     si (n == ZEPHYRUM)
     {
         redde;
@@ -1007,8 +1122,50 @@ _statum_incipere (
     }
 }
 
+/* multiplicationes gradus EXACTAE (via tarda, solum si i64
+ * saturatur): productum dimensionum unionis = indices effectus c et
+ * indices a communes (in a, non in c) */
+interior vacuum
+_productum_latum (
+    constans TensorOrdinis* tensores,
+              constans i32* dimensiones,
+                       i32  a,
+                       i32  c,
+     MultiplicationesLatae* productum)
+{
+    i32 j;
+    i32 q;
+
+    _latas_ponere(productum, (i64)I);
+    per (j = ZEPHYRUM; j < tensores[a].numerus; j++)
+    {
+        i32 index     = tensores[a].indices[j];
+        b32 servatus  = FALSUM;
+
+        per (q = ZEPHYRUM; q < tensores[c].numerus; q++)
+        {
+            si (tensores[c].indices[q] == index)
+            {
+                servatus = VERUM;
+                frange;
+            }
+        }
+        si (!servatus)
+        {
+            _latas_multiplicare(productum, dimensiones[index]);
+        }
+    }
+    per (q = ZEPHYRUM; q < tensores[c].numerus; q++)
+    {
+        _latas_multiplicare(productum,
+            dimensiones[tensores[c].indices[q]]);
+    }
+}
+
 /* gradus unus: a < b vivi in c = n + s contrahuntur. FALSUM si
- * multiplicationes summae limitem superant (candidatus abicitur). */
+ * multiplicationes summae limitem superant (candidatus abicitur):
+ * infra 2^64 per i64 (exactam); summa et limite saturatis per summas
+ * exactas (T5c). */
 interior b32
 _gradum_facere (
     StatusOrdinis* st,
@@ -1043,6 +1200,20 @@ _gradum_facere (
     }
     ordo->sumptus.multiplicationes = _addere_saturate(
         ordo->sumptus.multiplicationes, multiplicationes);
+    {
+        MultiplicationesLatae gradus_latus;
+
+        si (multiplicationes != CONTRACTIO_SATURATUM)
+        {
+            _latas_ponere(&gradus_latus, multiplicationes);
+        }
+        alioquin
+        {
+            _productum_latum(ordo->tensores, st->dimensiones, a, c,
+                &gradus_latus);
+        }
+        _latas_addere(&st->latae, &gradus_latus);
+    }
     si (ordo->tensores[c].elementa > ordo->sumptus.apex)
     {
         ordo->sumptus.apex = ordo->tensores[c].elementa;
@@ -1058,7 +1229,13 @@ _gradum_facere (
     st->vivi[k++]        = c;
     st->numerus_vivorum  = k;
     st->gradus_facti++;
-    redde ordo->sumptus.multiplicationes <= st->limes;
+    si (   ordo->sumptus.multiplicationes != CONTRACTIO_SATURATUM
+        || st->limes                      != CONTRACTIO_SATURATUM)
+    {
+        redde ordo->sumptus.multiplicationes <= st->limes;
+    }
+    redde st->limes_latae == NIHIL
+        || _latas_comparare(&st->latae, st->limes_latae) <= ZEPHYRUM;
 }
 
 interior vacuum
@@ -1376,18 +1553,19 @@ _implendo_producere (
 /* candidatus k: producere et finire in statu novo */
 interior b32
 _candidatum_currere (
-        constans ContractioRete* rete,
-                            i32  k,
-    constans ContractioOptiones* optiones,
-                            b32  consilia,
-                            i64  limes,
-                        Piscina* piscina,
-                  StatusOrdinis* st)
+         constans ContractioRete* rete,
+                             i32  k,
+     constans ContractioOptiones* optiones,
+                             b32  consilia,
+                             i64  limes,
+  constans MultiplicationesLatae* limes_latae,
+                         Piscina* piscina,
+                   StatusOrdinis* st)
 {
      b32 bene;
     Sors sors;
 
-    _statum_incipere(rete, consilia, limes, piscina, st);
+    _statum_incipere(rete, consilia, limes, limes_latae, piscina, st);
     si (   k == CONTRACTIO_CANDIDATUS_AVIDUS
         || k == CONTRACTIO_CANDIDATUS_REDUCTIO)
     {
@@ -1411,14 +1589,18 @@ _candidatum_currere (
 }
 
 /* clavis electionis: aptus (octeti <= limes) ante non aptum; inter
- * aptos (multiplicationes, octeti, k); inter non aptos (octeti, k) */
+ * aptos (multiplicationes EXACTAE, octeti, k); inter non aptos
+ * (octeti, k). Multiplicationes ambae saturatae: summae latae (T5c;
+ * ultra 2^1024 aequales) */
 interior b32
 _melior (
-    constans ContractioSumptus* s,
-                           i32  k,
-    constans ContractioSumptus* optimus,
-                           i32  optimus_k,
-                           i64  octeti_maximi)
+       constans ContractioSumptus* s,
+    constans MultiplicationesLatae* s_latae,
+                              i32  k,
+       constans ContractioSumptus* optimus,
+    constans MultiplicationesLatae* optimi_latae,
+                              i32  optimus_k,
+                              i64  octeti_maximi)
 {
     b32 aptus          = s->octeti_officinae <= octeti_maximi;
     b32 optimus_aptus  = optimus->octeti_officinae <= octeti_maximi;
@@ -1430,6 +1612,15 @@ _melior (
     si (aptus && s->multiplicationes != optimus->multiplicationes)
     {
         redde s->multiplicationes < optimus->multiplicationes;
+    }
+    si (aptus && s->multiplicationes == CONTRACTIO_SATURATUM)
+    {
+        s32 r = _latas_comparare(s_latae, optimi_latae);
+
+        si (r != ZEPHYRUM)
+        {
+            redde r < ZEPHYRUM;
+        }
     }
     si (s->octeti_officinae != optimus->octeti_officinae)
     {
@@ -1444,14 +1635,15 @@ contractio_ordinare (
     constans ContractioOptiones* optiones,
                        Piscina* piscina)
 {
-        StatusOrdinis  st;
-    ContractioSumptus* candidati;
-                  b32* aestimati;
-                  i32* optimi_gradus;
-                  i32  numerus;
-                  i32  optimus_k = ZEPHYRUM;
-                  i32  k;
-                  i32  s;
+            StatusOrdinis  st;
+        ContractioSumptus* candidati;
+                      b32* aestimati;
+                      i32* optimi_gradus;
+                      i32  numerus;
+                      i32  optimus_k = ZEPHYRUM;
+                      i32  k;
+                      i32  s;
+    MultiplicationesLatae  optimi_latae;
 
     si (   rete == NIHIL || optiones == NIHIL || piscina == NIHIL
         || (   optiones->methodus != CONTRACTIO_AVIDUS
@@ -1469,7 +1661,7 @@ contractio_ordinare (
     si (optiones->methodus == CONTRACTIO_AVIDUS)
     {
         (vacuum)_candidatum_currere(rete, CONTRACTIO_CANDIDATUS_AVIDUS,
-            optiones, VERUM, CONTRACTIO_SATURATUM, piscina, &st);
+            optiones, VERUM, CONTRACTIO_SATURATUM, NIHIL, piscina, &st);
         st.ordo->numerus_candidatorum  = I;
         st.ordo->candidati             = (ContractioSumptus*)
             piscina_allocare(piscina, magnitudo(ContractioSumptus));
@@ -1481,6 +1673,7 @@ contractio_ordinare (
     }
 
     /* OPTIMUS: candidati in regione refecta, gradus victoris servati */
+    _latas_ponere(&optimi_latae, ZEPHYRUM);
     numerus        = CONTRACTIO_CANDIDATUS_IMPLETIO + optiones->conatus;
     candidati      = (ContractioSumptus*)piscina_allocare(piscina,
         (memoriae_index)numerus * magnitudo(ContractioSumptus));
@@ -1491,8 +1684,9 @@ contractio_ordinare (
         * magnitudo(i32));
     per (k = I; k <= numerus; k++)
     {
-        PiscinaNotatio nota;
-                   i64 limes = CONTRACTIO_SATURATUM;
+                        PiscinaNotatio  nota;
+                                   i64  limes = CONTRACTIO_SATURATUM;
+        constans MultiplicationesLatae* limes_latae = NIHIL;
 
         aestimati[k - I] = FALSUM;
         si (   optiones->candidatus != CONTRACTIO_CANDIDATUS_OMNES
@@ -1504,27 +1698,25 @@ contractio_ordinare (
             && candidati[optimus_k - I].octeti_officinae
                <= optiones->octeti_maximi)
         {
-            limes = candidati[optimus_k - I].multiplicationes;
-            si (limes == CONTRACTIO_SATURATUM)
-            {
-                /* incumbens saturatus: candidatus saturans abicitur
-                 * (officina ordinem saturatum utcumque refutat) */
-                limes = CONTRACTIO_SATURATUM - I;
-            }
+            /* incumbens aptus: multiplicationes eius limes; summa
+             * exacta solum si saturatae (T5c; olim limes 2^64 - 2,
+             * candidatus saturans abiciebatur) */
+            limes        = candidati[optimus_k - I].multiplicationes;
+            limes_latae  = &optimi_latae;
         }
         nota = piscina_notare(piscina);
         si (_candidatum_currere(rete, k, optiones, FALSUM, limes,
-            piscina,
-            &st))
+            limes_latae, piscina, &st))
         {
             candidati[k - I] = st.ordo->sumptus;
             aestimati[k - I] = VERUM;
             si (   optimus_k == ZEPHYRUM
-                || _melior(&candidati[k - I], k,
-                       &candidati[optimus_k - I], optimus_k,
-                       optiones->octeti_maximi))
+                || _melior(&candidati[k - I], &st.latae, k,
+                       &candidati[optimus_k - I], &optimi_latae,
+                       optimus_k, optiones->octeti_maximi))
             {
-                optimus_k = k;
+                optimus_k     = k;
+                optimi_latae  = st.latae;
                 per (s = ZEPHYRUM; s < st.ordo->numerus_graduum; s++)
                 {
                     optimi_gradus[II * s] =
@@ -1551,7 +1743,8 @@ contractio_ordinare (
     }
 
     /* victor materializatur: gradus iterantur cum consiliis ansae */
-    _statum_incipere(rete, VERUM, CONTRACTIO_SATURATUM, piscina, &st);
+    _statum_incipere(rete, VERUM, CONTRACTIO_SATURATUM, NIHIL, piscina,
+        &st);
     per (s = ZEPHYRUM; s < st.ordo->numerus_graduum; s++)
     {
         (vacuum)_gradum_facere(&st, optimi_gradus[II * s],

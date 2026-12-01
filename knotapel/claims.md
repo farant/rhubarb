@@ -187,6 +187,14 @@ ranked by how much it bears on KC 47.
   (82.93%, 55.45%; the syncretism clause marked as interpretation). No
   address removed or renumbered.
 
+- **D137 (2026-11-30).** Appended Part XII (62): rotated slicing of
+  crossing pairs against the best contraction tree (the G3 verdict).
+  Written after the demo's review (T5), which split the candidate
+  claim by strength: the grid negative (62.1), the 32 sub-bit wins
+  (62.2), the one-pair bound proved in the review (62.2.1), and the
+  families with their limits (62.3, 62.3.1). [checked] in 62 = the T5
+  reviewer's scratch runs, not a committed demo.
+
 ## Part I. Definitions
 
 ```text
@@ -1992,4 +2000,58 @@ ranked by how much it bears on KC 47.
         stack is shallow (depth at most 3), and only dependent-first
         displacement deepens it (61.3.2.1). [interpretation] (T4 review
         M1, L1)
+```
+
+## Part XII. Tensor network contraction
+
+```text
+62. Does rotated (singlet) slicing of the crossing pairs of a 2 x 2
+    quadrant split beat the best single contraction tree, in
+    multiplications with unlimited memory? (D137, the G3 verdict of
+    project-specs/crossings-contraction-counting-brainstorm.md 11.
+    Scope: one level, one rectangle, dense binary tensors, rotated
+    basis states enumerated as slices. Not covered: finer grids,
+    recursion, brute-forced groups where a join is free, sector-sparse
+    tensors, a decomposition nested inside a tree.)
+62.1. No, not by one bit on the registered grid: 3,600 entries (2,759
+      distinct networks of at most 12 tensors, 2-6 crossing pairs, side
+      bundles up to 4), optimal trees by subset dynamic programming on
+      both sides, every kept / plain / rotated assignment and every h,
+      every pairing up to 4 pairs and 8 pairings at 5 and 6.
+      [exact-search] (D137 T2; two independent oracles: 1,540 checks
+      on 92 dumped networks each, and the T5 review's on every pairing
+      of the 1,800 entries with one or two tensors per quadrant)
+62.1.1. The grid does not bracket the effect: the wins of 62.2 sit at
+        its largest bundles, and with bundles up to 16 the review found
+        wins up to 0.808 bits (191 of 1,000 networks, four rotating two
+        pairs, none at one bit). [checked] (T5 review, one stream, not
+        registered data; not a committed demo)
+62.2. Yes, by less than a bit: on 32 of those networks rotation
+      strictly beats the optimal tree, by up to 0.671 bits (501,540
+      against 314,952 multiplications); the cheapest scheme replaces
+      one crossing pair by its two uncrossed reconnections and keeps
+      the rest. [exact] (D137 T2; costs and the value identity
+      re-derived in the T5 review, 599 executed configurations)
+62.2.1. One rotated pair gains strictly less than one bit against an
+        optimal tree, on any network: with the pair's two edges deleted
+        the network D has opt(N) <= 4 opt(D), and each reconnection
+        costs more than opt(D). [proved] (T5 review,
+        consilium/recensio_d137.md)
+62.2.2. For two or more rotated pairs the same argument gives only the
+        floor Delta_s(r) > 1 bit; there the one-bit bar is held by the
+        search of 62.1 alone. [exact-search] (D137 T2)
+62.3. On four families up to 160 tensors (four dense quadrants; paths
+      with aligned and with random sides; independent sets on random
+      cubic graphs; 99 instances, 77 distinct networks) no scheme found
+      is below the best tree found by the registered margin tau.
+      [exact-search] (D137 T3; heuristic orders: 4,000 attempts for the
+      tree, 16 per slice network)
+62.3.1. This is weaker than it reads. The floor test that decides 30
+        instances bounds only schemes that slice every pair (the
+        review's greedy over the others ends at most 0.42 bits below
+        the best tree found); on 29 instances tau is at least the
+        largest gain an optimal tree allows; and at equal order effort
+        one instance has a sliced scheme 0.81 bits below the best tree
+        found, which measures the tree. The verdict rests on 62.1.
+        [checked] (T5 review M1-M3)
 ```

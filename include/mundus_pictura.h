@@ -123,6 +123,11 @@ mundus_humus_regiones (
 /* corpus latius quam hoc (unitates) minuitur etiam si altitudo II non
  * attingitur (aranea lata et humilis) */
 #define MUNDUS_CORPORIS_LATITUDO_MAXIMA 3.0f
+/* fines altitudinis statuae quae unitates mundi tenet: brevior aut
+ * altior ad finem scalatur (plagula male mensa nec evanescit nec
+ * quadrum implet) */
+#define MUNDUS_CORPORIS_ALTITUDO_MINIMA 0.25f
+#define MUNDUS_CORPORIS_ALTITUDO_MAXIMA 4.0f
 /* capsa corporis maxima (pixela per latus); maior praeciditur */
 #define MUNDUS_CAPSA_MAXIMA             DXII
 
@@ -132,7 +137,11 @@ nomen structura {
                 s32  cyclus_ambulandi;  /* -1 = nullus (quies) */
                 s32  cyclus_quietis;    /* -1 = positura quietis */
                 f32  scala;             /* ad altitudinem II (aut
-                                         * latitudinem maximam) */
+                                         * latitudinem maximam); I si
+                                         * statua unitates mundi tenet
+                                         * (intra fines altitudinis) */
+                f32 altitudo;          /* altitudo corporis in mundo
+                                         * (quies, scalata) */
                 f32 imum;              /* y infimum positurae quietis
                                          * (pedes), in spatio statuae */
                 f32 medium_x;          /* medium capsae quietis */
@@ -146,6 +155,11 @@ nomen structura {
  * primus; aliter -1. cyclus_quietis: primus cuius titulus "idle"
  * continet; aliter -1. scala: capsa positurae quietis ad altitudinem
  * MUNDUS_CORPORIS_ALTITUDO, nisi latitudo tunc MAXIMAM excedat.
+ * Statua quae unitates mundi tenet (Statua.unitates_mundi: plastica)
+ * magnitudinem suam servat - scala I - nisi altitudo extra
+ * MUNDUS_CORPORIS_ALTITUDO_MINIMA .. _MAXIMA cadat (tunc ad finem)
+ * aut latitudo MAXIMAM excedat. altitudo: altitudo scalata; capsa
+ * picturae corporis circa dimidium eius ponitur.
  * Statua NIHIL aut sine verticibus: scala I, cycli -1.
  *
  * @piscina: memoria temporaria (matrices quietis); NIHIL: capsa per
@@ -192,6 +206,9 @@ mundus_quadri_origo (
  * @indices:  latitudo * altitudo, a vocante praebiti
  * @piscina:  memoria temporaria quadri
  *
+ * Dum transitus_restat corporis positivum est, positura cycli
+ * relicti (ad tempus_prius) in novam miscetur (statua_positura_mixta;
+ * pondus 1 - restat / MUNDUS_TRANSITUS).
  * Positura corporis: cyclus_ambulandi ad tempus_motus dum movetur;
  * aliter cyclus_quietis ad tempus_quietis (aut positura quietis si
  * cyclus nullus).

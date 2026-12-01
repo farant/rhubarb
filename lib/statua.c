@@ -69,9 +69,15 @@ _canalem_sumere (
     exitus[III]       = a.w;
 }
 
-/* matrix localis nodi: quies, canalibus cycli superscripta */
-interior StereometriaMatrix
-_matrix_localis (
+/* partes locales nodi: quies, canalibus cycli superscripta */
+nomen structura {
+       StereometriaVector translatio;
+    StereometriaQuaternio rotatio;
+       StereometriaVector scala;
+} Partes;
+
+interior Partes
+_partes_locales (
            constans Statua* s,
      constans StatuaCyclus* cyclus,
                        i32  nodus,
@@ -80,8 +86,10 @@ _matrix_localis (
        StereometriaVector translatio  = s->nodi[nodus].translatio;
     StereometriaQuaternio rotatio     = s->nodi[nodus].rotatio;
        StereometriaVector scala       = s->nodi[nodus].scala;
+                   Partes partes;
                       f32 v[IV];
                       i32 n;
+
 
     per (n = ZEPHYRUM; cyclus && n < cyclus->canalium; n++)
     {
@@ -109,25 +117,58 @@ _matrix_localis (
                 frange;
         }
     }
-    redde stereometria_ex_trs(translatio, rotatio, scala);
+    partes.translatio  = translatio;
+    partes.rotatio     = rotatio;
+    partes.scala       = scala;
+    redde partes;
 }
 
-/* positura ad tempus iam involutum; cyclus NIHIL = quies */
+/* a + (b - a) * t per axem */
+interior StereometriaVector
+_vectores_miscere (
+    StereometriaVector a,
+    StereometriaVector b,
+                   f32 t)
+{
+    redde stereometria_vector(a.x + (b.x - a.x) * t,
+        a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+}
+
+/* positura ad tempora iam involuta; cyclus NIHIL = quies. pondus 0:
+ * cyclus_a solus (cyclus_b non legitur); aliter partes utriusque per
+ * nodum miscentur ANTE compositionem */
 interior vacuum
 _positura (
            constans Statua* s,
-     constans StatuaCyclus* cyclus,
-                       f32  tempus,
+     constans StatuaCyclus* cyclus_a,
+                       f32  tempus_a,
+     constans StatuaCyclus* cyclus_b,
+                       f32  tempus_b,
+                       f32  pondus,
         StereometriaMatrix* matrices)
 {
     StereometriaMatrix localis;
+                Partes a;
+                Partes b;
                    i32 k;
                    i32 nodus;
 
     per (k = ZEPHYRUM; k < s->nodorum; k++)
     {
-        nodus    = s->ordo[k];
-        localis  = _matrix_localis(s, cyclus, nodus, tempus);
+        nodus  = s->ordo[k];
+        a      = _partes_locales(s, cyclus_a, nodus, tempus_a);
+        si (pondus > 0.0f)
+        {
+            b             = _partes_locales(s, cyclus_b, nodus,
+                tempus_b);
+            a.translatio  = _vectores_miscere(a.translatio,
+                b.translatio, pondus);
+            a.rotatio     = stereometria_quaternio_slerp(a.rotatio,
+                b.rotatio, pondus);
+            a.scala       = _vectores_miscere(a.scala, b.scala, pondus);
+        }
+        localis = stereometria_ex_trs(a.translatio, a.rotatio, a.scala);
+
         si (s->nodi[nodus].parens < ZEPHYRUM)
         {
             matrices[nodus] = localis;
@@ -140,6 +181,38 @@ _positura (
     }
 }
 
+/* cyclus indicis (NIHIL = quies: -1 aut extra fines); tempus per
+ * durationem eius involvitur */
+interior constans StatuaCyclus*
+_cyclum_involvere (
+    constans Statua* statua,
+                s32  cyclus,
+                f32* tempus)
+{
+    constans StatuaCyclus* c;
+
+    si (cyclus < ZEPHYRUM || cyclus >= (s32)statua->cyclorum)
+    {
+        redde NIHIL;
+    }
+    c = &statua->cycli[cyclus];
+    si (c->duratio > 0.0f)
+    {
+        *tempus = *tempus - (f32)floor((f64)(*tempus / c->duratio))
+            * c->duratio;
+        /* rotundatio: numquam ad durationem ipsam */
+        si (*tempus >= c->duratio || *tempus < 0.0f)
+        {
+            *tempus = 0.0f;
+        }
+    }
+    alioquin
+    {
+        *tempus = 0.0f;
+    }
+    redde c;
+}
+
 vacuum
 statua_positura (
        constans Statua* statua,
@@ -147,31 +220,43 @@ statua_positura (
                    f32  tempus,
     StereometriaMatrix* matrices)
 {
-    constans StatuaCyclus* c = NIHIL;
+    constans StatuaCyclus* c;
 
     si (!statua || !matrices)
     {
         redde;
     }
-    si (cyclus >= ZEPHYRUM && cyclus < (s32)statua->cyclorum)
+    c = _cyclum_involvere(statua, cyclus, &tempus);
+    _positura(statua, c, tempus, NIHIL, 0.0f, 0.0f, matrices);
+}
+
+vacuum
+statua_positura_mixta (
+       constans Statua* statua,
+                   s32  cyclus_a,
+                   f32  tempus_a,
+                   s32  cyclus_b,
+                   f32  tempus_b,
+                   f32  pondus,
+    StereometriaMatrix* matrices)
+{
+    constans StatuaCyclus* a;
+    constans StatuaCyclus* b;
+
+    si (!statua || !matrices)
     {
-        c = &statua->cycli[cyclus];
-        si (c->duratio > 0.0f)
-        {
-            tempus = tempus - (f32)floor((f64)(tempus / c->duratio))
-                * c->duratio;
-            /* rotundatio: numquam ad durationem ipsam */
-            si (tempus >= c->duratio || tempus < 0.0f)
-            {
-                tempus = 0.0f;
-            }
-        }
-        alioquin
-        {
-            tempus = 0.0f;
-        }
+        redde;
     }
-    _positura(statua, c, tempus, matrices);
+    a = _cyclum_involvere(statua, cyclus_a, &tempus_a);
+    b = _cyclum_involvere(statua, cyclus_b, &tempus_b);
+    /* pondus non positivum (aut non numerus): _positura a solum
+     * sumit */
+    si (pondus >= 1.0f)
+    {
+        _positura(statua, b, tempus_b, NIHIL, 0.0f, 0.0f, matrices);
+        redde;
+    }
+    _positura(statua, a, tempus_a, b, tempus_b, pondus, matrices);
 }
 
 
@@ -467,7 +552,7 @@ _sphaeram_computare (
     {
         redde FALSUM;
     }
-    _positura(s, NIHIL, 0.0f, matrices);
+    _positura(s, NIHIL, 0.0f, NIHIL, 0.0f, 0.0f, matrices);
     per (radium = FALSUM; radium <= VERUM; radium++)
     {
         _vertices_metiri(s, matrices, radium, &minimum, &maximum,

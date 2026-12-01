@@ -22,12 +22,14 @@ mundus_corpus_ponere (
     {
         redde FALSUM;
     }
-    c->x               = x;
-    c->z               = z;
-    c->y               = y;
-    c->movetur         = FALSUM;
-    c->tempus_motus    = 0.0f;
-    c->tempus_quietis  = 0.0f;
+    c->x                 = x;
+    c->z                 = z;
+    c->y                 = y;
+    c->movetur           = FALSUM;
+    c->tempus_motus      = 0.0f;
+    c->tempus_quietis    = 0.0f;
+    c->transitus_restat  = 0.0f;
+    c->tempus_prius      = 0.0f;
     redde VERUM;
 }
 
@@ -64,6 +66,33 @@ _faciem_vertere (
     redde _angulum_cogere(facies + differentia);
 }
 
+/* statum motus gradu peracto scribere: tempora cyclorum et
+ * transitus (mutatio 'movetur' eum incipit) */
+interior vacuum
+_statum_scribere (
+    MundusCorpus* c,
+             b32  motum,
+             f32  dt)
+{
+    si (motum != c->movetur)
+    {
+        c->tempus_prius      = c->movetur ? c->tempus_motus
+                                          : c->tempus_quietis;
+        c->transitus_restat  = MUNDUS_TRANSITUS;
+    }
+    alioquin
+    {
+        c->transitus_restat  -= dt;
+        si (!(c->transitus_restat > 0.0f))
+        {
+            c->transitus_restat = 0.0f;
+        }
+    }
+    c->movetur         = motum;
+    c->tempus_motus    = motum ? c->tempus_motus + dt : 0.0f;
+    c->tempus_quietis  = motum ? 0.0f : c->tempus_quietis + dt;
+}
+
 /* corpus unum promovere */
 interior vacuum
 _corpus_gradi (
@@ -85,9 +114,7 @@ _corpus_gradi (
         : 0.0f;
     si (!(longitudo > LONGITUDO_MINIMA) || !(dt > 0.0f))
     {
-        c->movetur         = FALSUM;
-        c->tempus_motus    = 0.0f;
-        c->tempus_quietis  += dt;
+        _statum_scribere(c, FALSUM, dt);
         redde;
     }
     directio_x = c->intentum_x / longitudo;
@@ -130,9 +157,7 @@ _corpus_gradi (
     {
         c->y = y;
     }
-    c->movetur         = motum;
-    c->tempus_motus    = motum ? c->tempus_motus + dt : 0.0f;
-    c->tempus_quietis  = motum ? 0.0f : c->tempus_quietis + dt;
+    _statum_scribere(c, motum, dt);
 }
 
 vacuum

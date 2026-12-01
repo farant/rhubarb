@@ -19,6 +19,7 @@
 #define AURIS_PLENA_SCALA      0.99997f  /* codex extremus (XVI) */
 #define AURIS_INVOLUCRUM_RET   X         /* blocci I ms retentionis */
 #define AURIS_CREPITUS_DIM     CCLVI     /* dimidia fenestra |d| */
+#define AURIS_CREPITUS_ACIES   MXXIV     /* dimidia fenestra acierum */
 #define AURIS_NOVITAS_MINIMA   0.1       /* potentia nova / potentia */
 
 hic_manens constans f32 AURIS_FINES_BANDARUM[VIII] = {
@@ -865,6 +866,42 @@ _partialia_metiri (
     redde VERUM;
 }
 
+/* |d| maximus intra AURIS_CREPITUS_ACIES circa t, praeter d(t) et
+ * d(t + I) ipsos: acies quas unda ipsa habet. Fenestra latior quam
+ * AURIS_CREPITUS_DIM ut acies quadratae gravis (semicyclus LXV Hz =
+ * VII ms) intra eam cadat. */
+interior f64
+_saltus_vicinus_maximus (
+    constans f32* x,
+             i32  canales,
+             i32  c,
+             i32  t,
+             i32  quadra)
+{
+    i32 ab = t > AURIS_CREPITUS_ACIES ? t - AURIS_CREPITUS_ACIES : I;
+    i32 ad = t + AURIS_CREPITUS_ACIES < quadra
+           ? t + AURIS_CREPITUS_ACIES : quadra - I;
+    f64 maximum = 0.0;
+    i32 j;
+
+    per (j = ab; j <= ad; j++)
+    {
+        f64 d;
+
+        si (j == t || j == t + I)
+        {
+            perge;
+        }
+        d = fabs((f64)x[j * canales + c] - (f64)x[(j - I) * canales
+            + c]);
+        si (d > maximum)
+        {
+            maximum = d;
+        }
+    }
+    redde maximum;
+}
+
 AurisAnalysis*
 auris_metiri (
            constans f32* exempla,
@@ -1670,8 +1707,17 @@ auris_metiri (
                     + c];
                 d1 = (f64)x[(t + I) * canales + c] - (f64)x[t * canales
                     + c];
+                /* saltus singularis et reditus; sed saltus non maior
+                 * quam acies vicinae undae ipsius (duae quadratae
+                 * quarum acies uno exemplo distant: exemplum a+b
+                 * inter +-(a-b), summa recta - nota 01M7N3H17R)
+                 * crepitus non est. Acies solum pro candidatis
+                 * quaeruntur (rari). */
                 si (   fabs(d0) > 8.0 * medium_d && fabs(d0) > 0.01
-                    && fabs(d1) > 4.0 * medium_d && d0 * d1 < 0.0)
+                    && fabs(d1) > 4.0 * medium_d && d0 * d1 < 0.0
+                    && (fabs(d0) < fabs(d1) ? fabs(d0) : fabs(d1))
+                       > 1.1 * _saltus_vicinus_maximus(x, canales, c,
+                                                      t, quadra))
                 {
                     crepitus++;
                     si (primus < 0 || (s32)t < primus)

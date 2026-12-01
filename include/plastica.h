@@ -135,6 +135,10 @@
  *
  * DETERMINATA: textus idem statuam eandem dat, octetum pro octeto.
  *
+ * Statua lecta unitates mundi tenet (Statua.unitates_mundi VERUM):
+ * mundus eam magnitudine sua pingit, non ad altitudinem personae
+ * aptat.
+ *
  * FIGURA (radix altera): res cum articulis, quae moveri potest
  * (project-specs/plastica-motus-spec.md IV.1).
  *

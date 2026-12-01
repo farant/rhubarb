@@ -128,6 +128,11 @@ nomen structura {
                                        * tegens (statua_finire);
                                        * cycli eam excedere possunt */
                    f32 radius;
+                   b32 unitates_mundi; /* mensurae statuae unitates
+                                       * mundi sunt (plastica: persona
+                                       * II alta); FALSUM: mensura
+                                       * ignota, mundus statuam ad
+                                       * altitudinem suam aptat */
 } Statua;
 
 /*
@@ -167,5 +172,31 @@ statua_positura (
                    s32  cyclus,
                    f32  tempus,
     StereometriaMatrix* matrices);
+
+/*
+ * statua_positura_mixta - positura inter duas posituras mixta
+ *
+ * @cyclus_a, @tempus_a: positura prima (ut statua_positura)
+ * @cyclus_b, @tempus_b: positura altera
+ * @pondus:   0 = prima, 1 = altera; extra [0, 1] cogitur; non
+ *            numerus = 0
+ * @matrices: ut statua_positura
+ *
+ * Cuiusque nodi locus et scala linealiter miscentur, rotatio per
+ * sphaeram (via brevior), ANTE compositionem cum parente: membra
+ * vertuntur, non breviantur. Pondus 0 et 1 matrices easdem ac
+ * statua_positura dant, octetum pro octeto. Pro transitu inter
+ * cyclos (stare -> ambulare).
+ */
+vacuum
+statua_positura_mixta (
+       constans Statua* statua,
+                   s32  cyclus_a,
+                   f32  tempus_a,
+                   s32  cyclus_b,
+                   f32  tempus_b,
+                   f32  pondus,
+    StereometriaMatrix* matrices);
+
 
 #endif /* STATUA_H */
