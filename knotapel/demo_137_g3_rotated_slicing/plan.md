@@ -20,7 +20,8 @@ bit. T3 done (2026-11-24, sections "T3 conventions" and "T3"): the
 families; all 99 instances negative, none unresolved; P1 and P2 hold;
 P4 and P5 fail as stated (see "T3"). T4 done (2026-11-30, section
 "T4"): `findings.md` and the G3 verdict in the spec, NEGATIVE in the
-registered scope. T5 (review and freeze) is next.
+registered scope. T5 (review and freeze) done 2026-11-30: no H, seven M, nine L, all
+applied; KC 62 opened in `claims.md`; `demo-snapshot.c` frozen.
 
 Context: project-specs/crossings-contraction-counting-brainstorm.md §1
 (definition of success, third clause), §8 phase 3 ("Write up the G3
@@ -946,6 +947,33 @@ sections above or was read again from `t2_output.txt` and
 - KC entry: a candidate text is in `findings.md`; `claims.md` is not
   touched until the T5 reviewer agrees it is a claim (as the task
   says).
+
+## T5 (2026-11-30): post-data review and freeze
+
+- Reviewer: recensor-d137, scratch only (`build/d137_t5/`), own Python
+  oracle written from this plan before reading `main.c`'s cost code;
+  `oracle_d137.py` neither read nor run. Report:
+  `consilium/recensio_d137.md`.
+- Outcome: no H. NEGATIVE, none UNRESOLVED, and every headline number
+  stand. The oracle reproduces the 32 wins, network 2879, all six cost
+  fields on the q ≤ 2 half of the grid (10,800 of 10,800), M0opt, M1,
+  M1w on the q = 3 half (5,400 of 5,400), and 599 executed sliced
+  configurations (value and counted multiplications). T3 rerun in
+  scratch: 517 of 517 cost lines.
+- Seven M, nine L, all wording and interpretation; applied to
+  `findings.md` (list in its Review section), the spec's verdict
+  section and `claims.md`. The three that limit what the family half
+  says: the floor test covers only schemes that slice every pair (M1);
+  tree and slices were ordered with unequal effort (M2); on 29
+  instances τ ≥ Δ_s(λ), so no true gain could meet the test (M3).
+  `main.c` was not changed.
+- New: one rotated pair gains strictly less than 1 bit on any network
+  (proof in the report). Off the grid (review data, not registered)
+  wins are common at large bundles, up to 0.808 bits, none at 1 bit.
+- `claims.md`: Part XII, KC 62 (62.1, 62.2, 62.2.1, 62.3).
+- Freeze: `./knotapel/archive.sh
+  knotapel/demo_137_g3_rotated_slicing/main.c` in the default mode
+  (T0, deterministic); live and snapshot outputs byte-identical.
 
 ## Design review (2026-11-06, consiliarius-d137, before any data)
 
