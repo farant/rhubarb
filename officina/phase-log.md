@@ -6569,3 +6569,48 @@ still red is park 01M8QDNV (slice 2), which now holds the open
 question on failing assertions (01M7JVEN) and the two wishes
 (01M7EKXS, 01M7NECY). The slice 2 plan is to be written from the
 table above; the five suspected computation differences come first.
+
+## 2026-11-30 — M5b II.1: address constants in static initialisers
+
+INTENTIO: five root suites failed assertions interpreted and passed
+native (slice 1 RELATIO). Three of them, and a fourth that halted by
+name, come from static initialisers demissio could not evaluate
+(plan `officina-m5b-plan-2.md`, task 1).
+
+RELATIO: demissio evaluates three forms it left at zero: the
+lexicon's `offsetof` (`&` of a member path on a null base), an
+address plus or minus an integer constant, and the address of a
+function-local static. And the rule Fran set: a global whose
+initialiser is still unevaluable is never read silently - every
+later use in the module halts with `datum initiatore inaestimabili:
+<titulus>`. Details, limits and the reason a non-null base is not
+taken: demissio worklog.
+
+Grown from the plan: the plan named `offsetof` only. The other two
+forms and the rule came out of step 1 (which branch writes the
+zero: none - the failure was only noted). The fix is in officina;
+silva and the oracle pin are untouched.
+
+Still open, by decision: a use from another module, and a use before
+the initialised definition. The first is taken with ledger wish
+01M7NECY as the next small task.
+
+Tests: fixture `inscriptiones.c` (nine functions, clang's values),
+demissio sections for its golden and "imago statica incompleta",
+machinula section "inscriptiones". Plants: six, all red then green
+(member offset dropped; subscript ignored; minus sign lost; local
+static refused; incomplete mark not consulted; non-null base
+accepted); the fifth was re-cut once because its first form did not
+compile. Source IDEM. Officina 19/19; examen-corpus holds.
+
+Fusor over the whole tree: notes "initiator staticus inaestimabilis"
+12 -> 8, halts with that text 2 -> 0. lib/ has none left (were:
+sonitus, calendarium_liturgicum, fiducia_diffisa_tabula,
+tabula_nodorum_data); the eight are BearSSL (7) and a tessera tool.
+
+Cursor sweep: `219 praeteritae | 9 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 22 tempora | 0 nexus fracti / 476`
+(I.9: 215 | 12 | 1 | 223 | 3 | 0 | 22). Released by this task:
+sonitus, calendarium, cantus (bad exit -> pass), unitates (sistere
+-> pass). Load noise: temperley passed, xar timed out. Gate
+`cursor`: 199 sanae.

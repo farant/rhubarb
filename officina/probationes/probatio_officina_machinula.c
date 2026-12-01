@@ -1947,6 +1947,61 @@ _sectio_magnitudines (
     regio_destruere(regio);
 }
 
+
+/* ==================================================
+ * PROBARE: constantes inscriptionis staticae (M5b II.1) - aureum
+ * fixa/inscriptiones.medulla currit; valores = quos clang pro
+ * fixa/inscriptiones.c dat (extra arborem computati, hic fixi)
+ * ================================================== */
+
+interior vacuum
+_sectio_inscriptiones (
+    CredoContextus* c)
+{
+    hic_manens constans structura {
+        constans character* titulus;
+                       s64  codex;
+    } casus_clang[] = {
+        { "loci_solius", 8 },
+        { "campi_summa", 12 },
+        { "campi_imum", 3 },
+        { "loci_nidi", 16 },
+        { "loci_in_functione", 8 },
+        { "segmentorum_summa", 54 },
+        { "segmenti_secundum", 14 },
+        { "ad_quintum_legere", 15 },
+        { "statici_localis", 22 }
+    };
+              Regio* regio = NIHIL;
+             chorda  textus = _plagulam_legere(c->piscina,
+                 "officina/probationes/fixa/inscriptiones.medulla");
+          Machinula* machinula;
+    MachinulaExitus  exitus;
+                s32  k;
+
+    CREDO_NECESSE (textus.mensura > ZEPHYRUM);
+    machinula = _machinulam_parare(c->piscina, textus, &regio);
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(casus_clang)
+            / magnitudo(casus_clang[ZEPHYRUM]));
+        k++)
+    {
+        exitus = machinula_currere(machinula,
+            _ch(casus_clang[k].titulus));
+        si (   exitus.genus != MACHINULA_BENE
+            || exitus.codex != casus_clang[k].codex)
+        {
+            imprimere("DISPAR %s: genus %d codex %ld (clang %ld)\n",
+                casus_clang[k].titulus, (int)exitus.genus,
+                (long)exitus.codex, (long)casus_clang[k].codex);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == casus_clang[k].codex);
+    }
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1976,6 +2031,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aedificata pura II", _sectio_pura_altera, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "magnitudines", _sectio_magnitudines, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "inscriptiones", _sectio_inscriptiones, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

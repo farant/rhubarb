@@ -411,3 +411,59 @@ sessions would close that; not built.
 
 Plant: suffix reduced to a newline -> unit section "lexicon
 officinae" red and launcher section "cursor sigillum" red.
+
+## 2026-11-30 — M5b II.1: address constants in static initialisers; an incomplete image is never read silently
+
+**The fault.** A file-scope initialiser that `_imaginem_scribere`
+could not evaluate was only NOTED (`_notare` outside a function =
+a module cause the fusor counts) and the bytes stayed zero. Nothing
+halted at run time. Inside a function the same failure is a SISTERE.
+Found through five root suites whose assertions failed interpreted:
+`offsetof` tables read 0 for every member (sonitus, calendarium,
+cantus through sonitus).
+
+**Three forms were not evaluated; all three are now.**
+1. `&` of a member path on a NULL base, the lexicon's `offsetof`:
+   `(size_t)&(((T*)0)->a.b[2])`. New `_locus_nullus` ->
+   `_via_nulla` -> `_basis_nulla`. Tried BEFORE the relocation
+   branch; the result is a plain integer of the field's width. The
+   base must be a null pointer constant: `&((T*)8)->b` is NOT taken
+   (clang folds it to 12; we leave it incomplete rather than return
+   a bare offset).
+2. Address plus or minus an integer constant: `octeti + 3`,
+   `5 + octeti`, `octeti + 7 - 1`. A BINARIUM case in
+   `_inscriptio_statica`, addend scaled by the element size of the
+   address side. `integer - address` is refused.
+   lib/fiducia_diffisa_tabula.c (1258 rows of `octeti + n`) was
+   lowered with every pointer zero until now; no red suite pointed
+   at it because both fiducia suites stop earlier at `pipe`.
+3. The address of a FUNCTION-LOCAL static in another local static's
+   initialiser (`{ "x", NIHIL, politica_mala }` in
+   probatio_unitates.c). `_locum_staticum` refused every symbol with
+   depth > 0; it now takes the datum symbol from the local's sedes
+   (`index_symboli_moduli`). An automatic local is still refused.
+
+**The rule (Fran, 2026-11-30).** A global whose initialiser is still
+unevaluable is recorded in `Demissio.manca`; every later use of it in
+the same module (value or address, the two global-reference sites)
+emits SISTERE `datum initiatore inaestimabili: <titulus>`. The module
+note stays, so the fusor count is unchanged in meaning.
+
+**Limits, named.**
+- A use BEFORE the initialised definition (a tentative declaration
+  first, the table later) is not caught: the pass is single and in
+  source order.
+- A use from ANOTHER module is not caught. Decided with Fran: it is
+  done together with the ledger wish for unresolved external data
+  (01M7NECY), by withholding the definition, so the medulla text
+  format gains no word. No instance in the world today
+  (lib/tabula_nodorum_data.c is outside it).
+- Pointer difference inside one object
+  (`(char*)&s.b - (char*)&s.a`) stays unevaluable; the test uses it
+  as the incomplete case.
+
+**Tests.** fixa/inscriptiones.c (nine functions, clang's values
+8 12 3 16 8 54 14 15 22 pinned in the machinula section
+"inscriptiones"); demissio sections for the golden and "imago
+statica incompleta" (two readers halt by name, a third function is
+untouched, a non-null base is not an offset).

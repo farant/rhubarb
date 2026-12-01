@@ -1,0 +1,182 @@
+modulus "inscriptiones.c"
+
+functio $loci_solius () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.locus_solus
+    %t1 = legere.i64 %t0
+    redde %t1
+
+functio $campi_summa () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.campi
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %t0, %t1
+    %t3 = addere.i64 %t2, 8
+    %t4 = legere.i64 %t3
+    %t5 = locus $inscriptiones_c.campi
+    %t6 = movere.i64 24
+    %t7 = addere.i64 %t5, %t6
+    %t8 = addere.i64 %t7, 8
+    %t9 = legere.i64 %t8
+    %t10 = addere.i64 %t4, %t9
+    %t11 = locus $inscriptiones_c.campi
+    %t12 = movere.i64 48
+    %t13 = addere.i64 %t11, %t12
+    %t14 = addere.i64 %t13, 8
+    %t15 = legere.i64 %t14
+    %t16 = addere.i64 %t10, %t15
+    redde %t16
+
+functio $campi_imum () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.campi
+    %t1 = movere.i64 48
+    %t2 = addere.i64 %t0, %t1
+    %t3 = addere.i64 %t2, 16
+    %t4 = legere.f32 %t3
+    %t5 = integrare.f32.s64 %t4
+    redde %t5
+
+functio $loci_nidi () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.locus_nidi
+    %t1 = legere.i64 %t0
+    redde %t1
+
+functio $loci_in_functione () -> s64
+@initium_0:
+    %t0 = movere.i64 0
+    %t1 = addere.i64 %t0, 8
+    redde %t1
+
+functio $segmentorum_summa () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.segmenta
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %t0, %t1
+    %t3 = addere.i64 %t2, 8
+    %t4 = legere.i64 %t3
+    %t5 = movere.i64 0
+    %t6 = addere.i64 %t4, %t5
+    %t7 = legere.i8 %t6
+    %t8 = extendere.i8.s32 %t7
+    %t9 = locus $inscriptiones_c.segmenta
+    %t10 = movere.i64 24
+    %t11 = addere.i64 %t9, %t10
+    %t12 = addere.i64 %t11, 8
+    %t13 = legere.i64 %t12
+    %t14 = movere.i64 0
+    %t15 = addere.i64 %t13, %t14
+    %t16 = legere.i8 %t15
+    %t17 = extendere.i8.s32 %t16
+    %t18 = addere.s32 %t8, %t17
+    %t19 = locus $inscriptiones_c.segmenta
+    %t20 = movere.i64 48
+    %t21 = addere.i64 %t19, %t20
+    %t22 = addere.i64 %t21, 8
+    %t23 = legere.i64 %t22
+    %t24 = movere.i64 0
+    %t25 = addere.i64 %t23, %t24
+    %t26 = legere.i8 %t25
+    %t27 = extendere.i8.s32 %t26
+    %t28 = addere.s32 %t18, %t27
+    %t29 = locus $inscriptiones_c.segmenta
+    %t30 = movere.i64 72
+    %t31 = addere.i64 %t29, %t30
+    %t32 = addere.i64 %t31, 8
+    %t33 = legere.i64 %t32
+    %t34 = movere.i64 0
+    %t35 = addere.i64 %t33, %t34
+    %t36 = legere.i8 %t35
+    %t37 = extendere.i8.s32 %t36
+    %t38 = addere.s32 %t28, %t37
+    %t39 = extendere.s32.s64 %t38
+    redde %t39
+
+functio $segmenti_secundum () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.segmenta
+    %t1 = movere.i64 24
+    %t2 = addere.i64 %t0, %t1
+    %t3 = addere.i64 %t2, 8
+    %t4 = legere.i64 %t3
+    %t5 = movere.i64 1
+    %t6 = addere.i64 %t4, %t5
+    %t7 = legere.i8 %t6
+    %t8 = extendere.i8.s64 %t7
+    redde %t8
+
+functio $ad_quintum_legere () -> s64
+@initium_0:
+    %t0 = locus $inscriptiones_c.ad_quintum
+    %t1 = legere.i64 %t0
+    %t2 = legere.i8 %t1
+    %t3 = extendere.i8.s64 %t2
+    redde %t3
+
+functio $statici_localis () -> s64
+@initium_0:
+    %t0 = locus $statici_localis.unum
+    %t1 = movere.i64 24
+    %t2 = addere.i64 %t0, %t1
+    %t3 = addere.i64 %t2, 8
+    %t4 = legere.i64 %t3
+    %t5 = movere.i64 0
+    %t6 = addere.i64 %t4, %t5
+    %t7 = legere.i8 %t6
+    %t8 = extendere.i8.s64 %t7
+    redde %t8
+
+datum $inscriptiones_c.locus_solus magnitudo 8 ordinatio 8
+    octeti 08000000 00000000
+
+datum $inscriptiones_c.campi magnitudo 72 ordinatio 8
+    octeti 00000000 00000000 00000000 00000000
+    octeti 0000803f 00000000 00000000 00000000
+    octeti 04000000 00000000 00000040 00000000
+    octeti 00000000 00000000 08000000 00000000
+    octeti 00004040 00000000
+    relocatio 0 $inscriptiones_c.chorda_0
+    relocatio 24 $inscriptiones_c.chorda_1
+    relocatio 48 $inscriptiones_c.chorda_2
+
+datum $inscriptiones_c.chorda_0 magnitudo 2 ordinatio 1
+    octeti 6100
+
+datum $inscriptiones_c.chorda_1 magnitudo 2 ordinatio 1
+    octeti 6200
+
+datum $inscriptiones_c.chorda_2 magnitudo 2 ordinatio 1
+    octeti 6300
+
+datum $inscriptiones_c.locus_nidi magnitudo 8 ordinatio 8
+    octeti 10000000 00000000
+
+datum $inscriptiones_c.octeti magnitudo 8 ordinatio 1
+    octeti 0a0b0c0d 0e0f1011
+
+datum $inscriptiones_c.segmenta magnitudo 96 ordinatio 8
+    octeti 01000000 00000000 00000000 00000000
+    octeti 02000000 00000000 02000000 00000000
+    octeti 03000000 00000000 02000000 00000000
+    octeti 03000000 00000000 05000000 00000000
+    octeti 01000000 00000000 04000000 00000000
+    octeti 06000000 00000000 01000000 00000000
+    relocatio 8 $inscriptiones_c.octeti
+    relocatio 32 $inscriptiones_c.octeti
+    relocatio 56 $inscriptiones_c.octeti
+    relocatio 80 $inscriptiones_c.octeti
+
+datum $inscriptiones_c.ad_quintum magnitudo 8 ordinatio 8
+    octeti 05000000 00000000
+    relocatio 0 $inscriptiones_c.octeti
+
+datum $statici_localis.parvi magnitudo 3 ordinatio 1
+    octeti 151617
+
+datum $statici_localis.unum magnitudo 48 ordinatio 8
+    octeti 01000000 00000000 00000000 00000000
+    octeti 03000000 00000000 02000000 00000000
+    octeti 01000000 00000000 02000000 00000000
+    relocatio 8 $statici_localis.parvi
+    relocatio 32 $statici_localis.parvi
