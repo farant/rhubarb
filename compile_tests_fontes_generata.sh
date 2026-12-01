@@ -255,6 +255,7 @@ declare -a SOURCE_FILES=(
     "lib/mimen.c"
     "lib/mixtura.c"
     "lib/moderamen.c"
+    "lib/moderamen_sedes.c"
     "lib/modulus.c"
     "lib/moneta.c"
     "lib/motus.c"
