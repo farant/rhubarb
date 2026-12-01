@@ -2,9 +2,10 @@
  * vector recordi (nonce) = iv XOR numerus sequentiae (64 bit,
  * dextrorsum); TLSInnerPlaintext = contentum || genus || zeri; AES-GCM
  * (br_aes_ct64_ctr + ghash_ctmul64, tempore constanti - P8) aut
- * ChaCha20-Poly1305 (br_poly1305_ctmul_run + br_chacha20_ct_run). */
+ * ChaCha20-Poly1305 (per aead.h). */
 #include "../vendor/bearssl_amalgama.h"
 #include "latina.h"
+#include "aead.h"
 #include "piscina.h"
 #include "tls13_clavis.h"
 #include "tls13_recordum.h"
@@ -105,24 +106,16 @@ _aead (
     _vectorem_formare(pr, vector_recordi);
     si (pr->cifra == TLS13_CHACHA20_POLY1305_SHA256)
     {
-         i8 computatus[XVI];
-        i32 k;
-         i8 differentia = ZEPHYRUM;
-
-        br_poly1305_ctmul_run(pr->clavis, vector_recordi, data,
-            (size_t)n, aad,
-            V,
-            cifrare ? tag : computatus, &br_chacha20_ct_run,
-            cifrare ? I : ZEPHYRUM);
+        /* aead.h (arca-plan-1 T1): primitiva eadem, nunc publica;
+         * apertio fracta data delet */
         si (cifrare)
         {
+            aead_sigillare(pr->clavis, vector_recordi, aad, V, data, n,
+                tag);
             redde VERUM;
         }
-        per (k = ZEPHYRUM; k < XVI; k++)
-        {
-            differentia = (i8)(differentia | (computatus[k] ^ tag[k]));
-        }
-        redde differentia == ZEPHYRUM;
+        redde aead_aperire(pr->clavis, vector_recordi, aad, V, data, n,
+            tag);
     }
     br_gcm_reset(&pr->gcm, vector_recordi, XII);
     br_gcm_aad_inject(&pr->gcm, aad, V);
