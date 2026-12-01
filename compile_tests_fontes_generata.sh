@@ -36,6 +36,7 @@ declare -a SOURCE_FILES=(
     "lib/apns.c"
     "lib/apns_mittens.c"
     "lib/arca_anulus.c"
+    "lib/arca_forma.c"
     "lib/argon2id.c"
     "lib/argumenta.c"
     "lib/articulus.c"

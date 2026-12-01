@@ -72,3 +72,71 @@ One worklog for aead, arca_anulus, arca_forma, arca_phrasis.
   accepted; leftover `.novum` not removed; a failed read not wiped;
   65 hex characters accepted.
 - Lint: `abc` in a test constant was refused; renamed.
+
+## 2026-12-01 - T3: arca_forma (the sealed object)
+
+Layout (all integers big-endian), now pinned:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | "ARCA" |
+| 4 | 1 | forma = 1 |
+| 5 | 1 | genus: 1 segmentum, 2 imago, 3 massa, 4 anulus |
+| 6 | 2 | 0 |
+| 8 | 4 | master number (genus 4: 0) |
+| 12 | 4 | plain chunk size = 1048576 |
+| 16 | 12 | wrap vector (genera 1-3) |
+| 28 | 32 | wrapped object key |
+| 60 | 16 | wrap tag |
+
+Body: chunks of plain bytes + 16-byte tag. Chunk vector = 7 zero
+bytes, chunk index (4), last flag (1). Chunk aad = the 76 header
+bytes. Wrap aad = header bytes 0..15 + the object's bucket name.
+
+- **How the format is pinned** (three independent ways):
+  1. `probationes/fixa/arca/obiectum_aureum.bin` (192 bytes: a
+     100-byte plain text as genus 3, name `a/massae/x`, counting-byte
+     keyring and randomness). Written once with
+     `ARCA_AUREUM_SCRIBERE=1 ./compile_tests.sh arca_forma`.
+  2. The test rebuilds that object, and the first and last chunk of a
+     three-chunk one, by hand from `aead_sigillare` and the table
+     above, without calling `arca_forma`.
+  3. `probationes/fixa/arca/lector_independens.py`: ChaCha20-Poly1305
+     in pure Python written from the RFC, sharing no code with ours.
+     It passes the RFC vectors, opens the golden object, and with
+     `-tria` rebuilds the 2.6 MB three-chunk object and gets the
+     SHA-256 pinned in the test (`SIGILLUM_TRIUM`). Not a gate; run by
+     hand when the format is touched.
+- **Ruling (deviates from the plan):** the golden file is the small
+  object, and the three-chunk object is pinned by its SHA-256, not
+  committed (2.6 MB of binary in git for no extra evidence). Cost if
+  wrong: none for correctness; a reader wanting a multi-chunk sample
+  must generate it.
+- **Ruling:** a genus-4 header must carry master number 0 and genera
+  1-3 a non-zero one; `arca_caput_inspicere` refuses the mix. (My
+  first test had genus 4 with master 1 and was wrong.)
+- A stream must be zeroed before first use (`arca_rivum_delere`);
+  `incipere` refuses a live one. After the last chunk or any refusal
+  the stream is dead and its key wiped.
+- An exact multiple of the chunk size is sealed with the last full
+  chunk marked last; the opener also accepts a trailing empty last
+  chunk (a streaming sealer that learns of the end late).
+- `arca_aperire_totum` opens in place inside one buffer the size of
+  the body; each chunk's tag is overwritten by the next chunk.
+- **TDD lapse:** I wrote the library straight after the test file and
+  did not run the failing step first. The red I did observe: the
+  golden file absent, the wrong genus-4 test input, and the unfilled
+  hash pin. The hand-built comparisons passed on the first run.
+- Tests: `probatio_arca_forma` 11 sections, 267 checks.
+- Plants (13; file restored identical). Red: last flag out of the
+  vector; index out of the vector; name out of the wrap aad; short
+  non-last chunk accepted when sealing; `incipere` on a live stream;
+  reserved byte ignored; chunk-size field ignored; chunk aad not the
+  whole header; key not wiped after the last chunk. One did not
+  compile (tautological compare) and was rewritten. **One was green
+  and found a gap:** nothing tested that the opener refuses a short
+  chunk that is not the last; a test now builds such a chunk by hand
+  with a valid tag, and the plant is red. One stays green and is an
+  equivalent change: `aperire_incipere` refusing genus 4 explicitly
+  is unreachable, because genus 4 has master 0 and no master 0 is in
+  a keyring.
