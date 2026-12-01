@@ -529,3 +529,17 @@ distinguishable. Breathing + accent: breathing in cols 0-1, accent in
 Perispomeni drawn as a circumflex-like cap in both positions.
 Old test VIII asserted ϊ (U+03CA) was NOT ours; it is now - the
 "unassigned neighbour" check moved to ϐ (U+03D0).
+
+## 2026-12-01 - diagonals at the exact threshold (officina M5b II.3)
+
+`viam_pingere` paints a pixel when its centre is strictly nearer the
+path than half the stroke width. On 6x8 diagonals some centres sit
+at exactly that distance, so the last bit of `distantia_segmenti`
+decides. With clang's fused multiply-add (the default until today)
+row 6 of ╱ came out `##....`; with `-ffp-contract=off` (now in
+tools/vexilla.sh, and what officina's interpreter always computed) it
+is `.#....`. The pictures of ╱ and ╳ in probatio_glyphae_ductae.c
+were re-pinned by one pixel each. ╱ is now symmetric under a half
+turn. ╲ still has `##....` in row 1 - the mirror tie, which rounding
+happens to put just under the threshold. A comparison with a small
+margin would settle both; noted in ledger wish 01M8SRTR, not done.

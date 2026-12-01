@@ -6693,3 +6693,37 @@ and contractio still time out. `json` is not yet in the gated list
 
 Open: float.h section in the lexicon; demissio does not fold a
 floating constant product in a function body.
+
+## 2026-12-01 — M5b II.3: fused multiply-add - clang follows us
+
+RELATIO. The plan's question went to Fran with a measurement. Fran
+chose option (b): `-ffp-contract=off` in tools/vexilla.sh. The
+discrepancy was never a missing feature here - the interpreter and
+the native backend compute `a * b + c` in two steps, as the source
+says; clang fused it. Now clang does not. Numbers, the gate and the
+principle (result-changing optimisation belongs in the source; `fma`
+by hand if ever wanted, wish 01M8SRTR): tools/vexilla.worklog.md.
+
+The plan assumed one suite depended on fusion. The measurement found
+three (glyphae_ductae, dithering_exemplaria_velox, tibia); the other
+two trap interpreted today for other reasons and would have surfaced
+later. Seven pinned values re-pinned.
+
+Tests: vexilla_fumus VIII (red before the flag, plant red, restored);
+lanceatores "productum et summa" (interpreted and -nativum agree on
+the two-step answer; green from birth, not planted).
+
+Cursor sweep: `220 praeteritae | 6 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 24 tempora | 0 nexus fracti / 476`
+(II.2: 219 | 7). Per-suite verdicts differ in one line:
+glyphae_ductae EXITUS -> PRAETERIIT (stdout idem). Not yet gated
+(first of three sweeps).
+
+The first commit attempt was refused by gate `radix`: aedilis.stml
+holds a second copy of the flag table and still fused. Flag added
+there; vexilla_fumus IX now holds the two tables equal (born red).
+fabrica probare probationes_radicis: 501/501.
+
+Open: ╲ keeps one tie pixel (glyphae_ductae worklog); a flaky
+http_vocatio failure under full-suite load during the cold rebuild
+(passes alone; not caused by the flag).

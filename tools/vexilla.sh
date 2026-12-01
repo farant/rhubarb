@@ -18,6 +18,17 @@
 # 53 ms sub -O2; -Werror mundum super radicem et silvam probatum).
 # Porta: ./tools/vexilla_fumus.sh (tabula vera, scripta sine copia).
 #
+# -ffp-contract=off (officina M5b II.3, 2026-12-01): clang per
+# defaltam 'a * b + c' in unum instructum fusum contrahit (fmadd
+# arm64; una rotundatio pro duabus) - fructus bito ultimo differt et
+# valores fixi ab instructo processoris pendebant (glyphae_ductae,
+# dithering_exemplaria_velox, tibia). Interpres officinae et dorsum
+# nativum gradus duos faciunt, ut fons dicit. Vexillum clang cum eis
+# aequat, in omni processore. Pretium mensum: ~5-7% in ansis
+# fluitantibus gravissimis (cellae, dithering), alibi nihil. Fusio
+# VOLITA olim per 'fma' explicitum in fonte (desideratum in
+# tabulario). Porta: tools/vexilla_fumus.sh VIII.
+#
 # CLAUDE.md radicis tabulam brevem exhibet (sine -std=c89 etc.) -
 # haec est tabula VERA (memoria: 'the real compile flags').
 
@@ -36,6 +47,7 @@ declare -a VEXILLA_C89=(
     "-Wno-long-long"
     "-Wno-overlength-strings"
     "-fbracket-depth=512"
+    "-ffp-contract=off"
     "-O2"
     "-g"
 )

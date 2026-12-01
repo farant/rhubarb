@@ -789,6 +789,36 @@ _sectio_valor_ingens (
         "nativum: fixum_valor_ingens compilata", piscina));
 }
 
+/* M5b II.3: 'a * b + c' gradibus duobus, interpretatum et nativum
+ * (fixa/nativum/productum_summa.c; I = nihil, II = fusum). Clang idem
+ * facere tools/vexilla_fumus.sh VIII probat (-ffp-contract=off). */
+interior vacuum
+_sectio_productum_summa (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+    constans character* interpretata[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/productum_summa.c",
+        "fixum_productum_summa", NIHIL
+    };
+    constans character* nativa[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/productum_summa.c",
+        "-nativum", "fixum_productum_summa", NIHIL
+    };
+    ProcessusResultus r = _interpretare_currere(piscina,
+        interpretata);
+    ProcessusResultus n = _interpretare_currere(piscina, nativa);
+
+    CREDO_VERUM(r.successus);
+    CREDO_VERUM(n.successus);
+    CREDO_VERUM(chorda_aequalis_literis(r.effusio, "1\n"));
+    CREDO_VERUM(chorda_aequalis_literis(n.effusio, "1\n"));
+    CREDO_CHORDA_CONTINET(n.erratum, chorda_ex_literis(
+        "nativum: fixum_productum_summa compilata", piscina));
+}
+
 /* M5 T10: onera mensurae (fixa/nativum) per lanceatorem. -fons cum
  * -plagulae = plagula data ET plagulae lib/ nominatae; -tempus lineam
  * '[tempus  cursus N us  compilatio M us]' in stderr addit. Fructus
@@ -943,6 +973,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "valor ingens", _sectio_valor_ingens, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "productum et summa", _sectio_productum_summa, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "onera mensurae", _sectio_onera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

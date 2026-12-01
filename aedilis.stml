@@ -52,6 +52,10 @@
     <vexillum! (>-Wno-long-long
     <vexillum! (>-Wno-overlength-strings
     <vexillum! (>-fbracket-depth=512
+    <!-- -ffp-contract=off (officina M5b II.3, 2026-12-01): 'a * b + c'
+         gradibus duobus, non instructo fuso - causa et mensura in
+         tools/vexilla.sh; tabulae pares per vexilla_fumus IX -->
+    <vexillum! (>-ffp-contract=off
     <!-- -O2 -g (fabrica-6 T8, Franus 2026-10-08): fons vexillorum UNUS -
          cursores omnes (tools/vexilla.sh VEXILLA_C89) iam sic
          compilabant; sine eis probatio_toml_totalitas in gradu

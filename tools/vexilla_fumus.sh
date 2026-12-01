@@ -22,6 +22,18 @@ source "$(dirname "${BASH_SOURCE[0]}")/cursus.sh"
 #      tools/radices_manu.tsv utrimque - scriptum NOVUM cum radicibus
 #      manu RUBET; scriptum in tabula sine eis RUBET (linea delenda) -
 #      tabula tantum decrescit.
+# VIII. ARITHMETICA FLUITANS SINE CONTRACTIONE (officina M5b II.3):
+#      tabula 'a * b + c' in DUOBUS gradibus computat (productum
+#      rotundatum, deinde summa), non uno instructo fuso (fmadd arm64,
+#      clang per defaltam). Interpres officinae et dorsum nativum
+#      gradus duos faciunt; valores fixi domus ab instructo processoris
+#      pendere non debent. Probatio: (1 + 2^-27)^2 - (1 + 2^-26) = 0
+#      gradibus duobus, 2^-54 fusum.
+# IX.  DUAE SEDES, TABULA UNA: aedilis.stml <vexilla> (gradus
+#      fabricae per aedilem) == VEXILLA_C89 (cursores), ordine. Sine
+#      hac porta vexillum in una sede additum alteram tacite
+#      relinquebat (M5b II.3: -ffp-contract=off in vexilla.sh solo -
+#      porta radix per fabricam valores fusos adhuc dabat).
 # Exitus 0 sanum | 1 FRACTUM | 2 nihil actum.
 # <porta titulus="vexilla" genus="praeiudicium" tegit="*.sh" legit="*unitas.stml include/unitates*.h"/>
 set -u
@@ -100,6 +112,26 @@ grep -q VEXILLUM_FICTUM "$VT/tools/vexilla.sh" && _tactus "$notum"
 credo $? "VII tabula mutata cum cksum vetere exportato: latina.h TAMEN tacta"
 radix_rel=$(cd "$VT/tools" && env -u VEXILLA_CKSUM bash -c 'source ./vexilla.sh; printf "%s" "$_vexilla_radix"' 2>/dev/null)
 [ "$radix_rel" = "$(cd "$VT" && pwd)" ]; credo $? "VII via relativa: radix eadem ($radix_rel)"
+
+# VIII. productum et summa non funduntur (volatile: sine plicatione)
+cat > "$T/fusio.c" <<'FUSIO'
+int main(void)
+{
+    volatile double a = 1.0 + 1.0 / 134217728.0;
+    volatile double c = -(1.0 + 1.0 / 67108864.0);
+    double r = a * a + c;
+
+    return r == 0.0 ? 0 : 1;
+}
+FUSIO
+clang "${VEXILLA_C89[@]}" "$T/fusio.c" -o "$T/fusio" 2>/dev/null && "$T/fusio"
+credo $? "VIII a * b + c gradibus duobus (sine contractione fluitante)"
+
+# IX. aedilis.stml <vexilla> == VEXILLA_C89 (ordine)
+vexilla_aedilis=$(sed -n '/<vexilla>/,/<\/vexilla>/p' aedilis.stml | sed -n 's/^ *<vexillum! (>\(.*\)$/\1/p')
+vexilla_tabulae=$(printf '%s\n' "${VEXILLA_C89[@]}")
+[ -n "$vexilla_aedilis" ] && [ "$vexilla_aedilis" = "$vexilla_tabulae" ]
+credo $? "IX aedilis.stml <vexilla> == VEXILLA_C89 ($(echo "$vexilla_aedilis" | grep -c .) et ${#VEXILLA_C89[@]})"
 
 echo
 if [ "$fracta" -eq 0 ]; then echo "fumus vexilla: sanum"; exit 0; fi

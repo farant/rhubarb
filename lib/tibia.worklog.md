@@ -218,3 +218,12 @@ N(w); conjugating it conjugates a factor common to all five, and |sum| is unchan
 
 Caveat: this evens RMS, not perceived loudness — at equal RMS, e/i (energy at 2-3 kHz) will read a
 little brighter than u. A perceptual weighting could come later if it bothers the ear.
+
+## 2026-12-01 - "vetera" fingerprints re-pinned (officina M5b II.3)
+
+`-ffp-contract=off` entered tools/vexilla.sh (clang no longer fuses
+`a * b + c`). The FNV fingerprints of "aether" and "quadrans" in
+probatio_tibia.c depended on the fused arm64 instruction and were
+re-pinned; "triangulum" did not move. The fingerprint hashes raw f32
+sample bytes, so any last-bit change moves it. Why: tools/
+vexilla.worklog.md.

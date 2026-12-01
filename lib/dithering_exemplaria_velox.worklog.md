@@ -354,3 +354,13 @@ dated "VIII. Result" section (table, verdict, per-task progression,
 departures, tried-and-dropped, what's left); the public header carries
 the table. Tabularium wishes: pictor paste B -> velox (after Fran's look
 verdict on the `_par.png` images); the remaining 1-3% exact list.
+
+## 2026-12-01 - three digests re-pinned (officina M5b II.3)
+
+`-ffp-contract=off` entered tools/vexilla.sh (clang no longer fuses
+`a * b + c`). VELOX_DIGESTA[0], HACHURAE_DIGESTUM and TECTA_DIGESTUM
+in probatio_dithering_exemplaria_velox.c depended on the fused arm64
+instruction and were re-pinned; VELOX_DIGESTA[1] and both classic
+digests did not move. Images already rendered into a live volume
+with the old binaries are not re-rendered by this. Why: tools/
+vexilla.worklog.md.

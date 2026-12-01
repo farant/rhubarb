@@ -60,9 +60,11 @@ hic_manens constans character* CLASSICA_DIGESTA[FIXA_NUMERUS] = {
 };
 
 /* blake2b-256 indicum velocium (T3, 6cc3089d5: plana f32, ante
- * obscurationem divisam T4) */
+ * obscurationem divisam T4). Primum, HACHURAE et TECTA iterum fixa
+ * 2026-12-01 (officina M5b II.3): -ffp-contract=off in vexillis -
+ * olim ab instructo fuso arm64 pendebant (tools/vexilla.sh) */
 hic_manens constans character* VELOX_DIGESTA[FIXA_NUMERUS] = {
-    "0d160512a8ace113ad9fd8d815ee9151bf45ecbcbe7944d2071c05ba1ebb9936",
+    "dff6312e7c51a341349b435b57a01063536cc4c1fde703ee9eea05a2f0d7488f",
     "4b99fcaea0b96f51be58fdd041d84b989a927d6539340b5d56959030b49e19b4"
 };
 
@@ -263,7 +265,7 @@ _sectio_velox_fixa (
  * praesupputatio 0.50; fascia striarum totam latitudinem tegit) -
  * digestum velocis (T5, 3035b41e4) */
 hic_manens constans character* HACHURAE_DIGESTUM =
-    "2f79dbea73fc439f1950992fd6a71ba3770abcb970a4d261f05d11e06c9f341a";
+    "ea5c21fec095cb372e7cb74c468d90d66b2a7ec4ade34be177d1fb628c18fa5a";
 
 interior vacuum
 _sectio_hachurae_fixae (
@@ -294,7 +296,7 @@ _sectio_hachurae_fixae (
  * areae basis multae partim tectae - digestum velocis (T6,
  * c1c6498f9) */
 hic_manens constans character* TECTA_DIGESTUM =
-    "aa8f1707897433fc3b98cf3f8448c85f36e086936d9f51155dbcaa4b460e2c42";
+    "cdb691f35f56f3bcdf6b5fb0cc3af730877cf47b9469e77401b482d50bae674d";
 
 interior vacuum
 _sectio_tecta_fixa (
