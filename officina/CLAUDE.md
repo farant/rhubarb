@@ -57,6 +57,10 @@ When narrowing scope: name the deferred use case and the path back.
 - **The corpus bar is the acceptance bar.** Machinula passes the existing
   credo suites UNMODIFIED (Waves 0+1 ≈ 80/106 = v1). The monorepo is the
   test corpus, as byte-exactness was for silva.
+  STATE 2026-11-30 (M5b slice 1): the bar is alive again after credo
+  v2 killed it - 215 of 476 root suites pass interpreted, 199 are
+  held by the gate `cursor` (fixa/cursor_transitus.txt). What is red
+  and why: phase-log "M5b sectio I ... RELATIO".
 - **Real pointers in one owned region.** Interpreted pointers ARE host
   pointers; every allocation provably lives in the VM-owned mmap region.
   Preserves determinism, snapshots, and the time-travel v2 flagship.
@@ -169,6 +173,22 @@ When narrowing scope: name the deferred use case and the path back.
   probatio_officina_nativum.c (differential: interpreted, compile,
   again; classes AEQUALE / MACHINULA_STRICTIOR / DIFFERT). Limits and
   M5b: phase-log "M5 RELATIO".
+- ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
+  1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)
+     if missing; certify with ./officina/auspex_posix.sh; log in
+     silva/fontes/systema_posix.worklog.md;
+  2. `_aed_<nomen>` in fontes/officina_machinula.c plus a row in the
+     built-in table (third field: the host function for a PURE one
+     the native backend may call directly, NIHIL for a stateful one,
+     which goes through the bridge);
+  3. a stateful one sets errno back (`_errno_retro`), notes reads and
+     writes (`lectiones_notare`), and states its session behaviour:
+     refused by a flag with the text "<nomen> in sessione recusatum",
+     or allowed;
+  4. test in probatio_officina_machinula.c or the cursor fixtures
+     (probationes/fixa/cursor/), then formator, amalgamare, a full
+     sweep. Which built-in to add next: the RELATIO table's "first
+     stop" column.
 - Dev-time mains in instrumenta/principalia/.
 - Goldens: probationes/fixa/ — .medulla hand-written fixtures +
   .c/.medulla golden pairs (re-pin = delete + suite run + BLESS by

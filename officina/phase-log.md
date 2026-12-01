@@ -6452,3 +6452,120 @@ Left for slice 2 (input to the RELATIO table):
   json sonitus specula tls13_nuntii;
 - 13 suites with no native capture, cause not told apart (see
   captare.worklog.md).
+
+## M5b sectio I — credo in machinula: RELATIO (2026-11-30)
+
+Slice 1 is complete (tasks 1-8 of `officina-m5b-plan-1.md`, all from
+quinta). The root credo suites run in the interpreter again,
+unmodified: 215 of 476 pass, and 199 of those are held by a gate.
+Before the slice the cursor could run none (every suite stopped at
+`getpid`; parcum 01M6H28D).
+
+THE SWEEP AFTER EACH TASK (`./officina/cursor.sh`, 476 suites, 30 s
+ceiling; loads differed between runs, so timeouts are not comparable
+row to row):
+
+| task | passing | bad exit | sistere | traps | faults | crashes | timeouts |
+|---|---|---|---|---|---|---|---|
+| before | 0 | 0 | 1 | 475 | 0 | 0 | - |
+| 1 setjmp / longjmp | 0 | 0 | 1 | 475 | 0 | 0 | - |
+| 2 directory, environment, identity | 92 | 2 | 45 | 325 | 2 | 1 | 9 |
+| 3 process built-ins | 97 | 4 | 46 | 314 | 2 | 1 | 12 |
+| 4 one suite by path, honest children | 96 | 3 | 46 | 313 | 2 | 1 | 15 |
+| 5 pure built-ins II, assert hook | 138 | 5 | 80 | 230 | 2 | 1 | 20 |
+| 6 `sizeof` SISTERE | 178 | 9 | 8 | 258 | 2 | 1 | 20 |
+| 6b `sizeof` of a local type | 178 | 8 | 1 | 263 | 2 | 1 | 23 |
+| 7 the world, the vector branch | 210 | 9 | 1 | 222 | 3 | 0 | 31 |
+| 8 the gate and the list | 215 | 12 | 1 | 223 | 3 | 0 | 22 |
+
+Task 8
+changed no interpreter code; its row differs from task 7's by
+machine load only.
+
+What exists after the slice:
+- machinula built-ins: setjmp/longjmp (I.1); getpid, lstat,
+  opendir/readdir/closedir, rmdir, setenv/unsetenv (I.2); fork,
+  waitpid, kill, nanosleep, _exit and the child mark (I.3); the pure
+  set II and the assert hook (I.5). Each states its session
+  behaviour ("<nomen> in sessione recusatum" or allowed).
+- the cursor: `-plagula <via>`, honest forked children (a halt in a
+  child kills it as native would die, I.4), `-porta`, the list, NOVA,
+  unknown options refused (I.8).
+- silva: `sizeof(T)` resolved during analysis, also for a type
+  declared inside a function (I.6, I.6b); the oracle pin moved to
+  23e9b5b1 for it.
+- the world: an unloadable source is skipped and named, house code
+  above it stays; officina's lexicon takes the portable SHA branch
+  (I.7).
+- gate `cursor` (merge tier): 199 suites, interpreted stdout equal to
+  a native run of the present tree.
+
+WHAT IS STILL RED AND WHY (final sweep, 261 of 476; input for the
+slice 2 plan). Stable across four sweeps except where noted.
+
+| class | suites | first stop |
+|---|---|---|
+| vendor code | 105 | sqlite3 101, BearSSL 4 (ledger 01M7DZE7; not this line's work) |
+| missing built-in: processes and descriptors | 46 | pipe 23, open 10, chmod 6, poll 3, system 2, fcntl 1, signal 1 |
+| missing built-in: network | 20 | socket 17, getaddrinfo 2, getifaddrs 1 |
+| missing built-in: libc | 34 | qsort 14 (a callback into interpreted code), sscanf 9, clock_gettime 7, strncat 2, ungetc 2 |
+| missing built-in: one suite each | 8 | log, log10, atan2, mmap, tmpfile, vfprintf, __atomic_store_n, fixa_norma_usus |
+| house code outside the world | 10 | fenestra_* 4 (macOS sources), tabula_nodorum_* 3 (6 MB data file), exemplar_creare, clonatio_facere, memoria_exsecutabilis_reservare (cause not looked at) |
+| timeout at 30 s | 22 | not yet told apart: slow or hung |
+| bad exit | 12 | a real assertion fails under the interpreter (question 01M7JVEN) |
+| fault | 3 | speculum, speculum_fontium, vitrea_servus: unresolved extern DATA, halt has no name (wish 01M7NECY) |
+| sistere | 1 | unitates: "initiator staticus inaestimabilis" |
+| passing, not listed | 16 | ten slow, xar, five with host-dependent stdout |
+
+(The first six rows are the 223 traps; `fixa_norma_usus` is a
+test-local helper, not libc. mcp_servus_canalis is counted under
+socket: its line in the sweep is interleaved with a child's halt
+report.)
+
+Timeouts (22): aemulator_hospes auscultatio cantor cellae
+cellae_lenta concentus dependentia extensio gabc icones interpolatio
+laqueus matrix psalmodia radices reticulum runae_graphemata situs
+surdus temperley thesaurus tintinnabulum.
+Bad exits (12), first failing assertion read on 2026-11-30, causes
+NOT investigated (`cursor.sh -plagula` each):
+- slow only (2): argon2id (a wall-time bound, `ms < M`), contractio
+  (a CREDO_NON_PENDET child killed at its own time limit);
+- a child or a host call that is not there yet (4): credo_volumina
+  and tls13_nuntii (a CREDO_NON_RUIT child dies with ABRT - a trap
+  inside the child), http2 (`memoria_processus_legere` fails),
+  specula (the watcher handle is NIHIL);
+- THE INTERPRETER COMPUTES SOMETHING ELSE (5, suspected - these are
+  the ones spec IV forbids leaving silent): sonitus (`offsetof` in a
+  static table), cantus (rendered samples are 0.0f), json (a number
+  the native parser refuses as "extra f64" is accepted),
+  calendarium (rank 5 for 4, another title), glyphae_ductae (three
+  glyph pictures differ);
+- not classed (1): antiphonale_latus (`antiphonale_mora` gives 250,
+  -1 expected).
+
+Changed from the spec and the plan on the way:
+- 6b was not in the plan (a second `sizeof` cause, fixed in silva);
+- the oracle pin moved, and five named divergences retired with it;
+- task 7's rule: a header whose own body is skipped keeps ALL its
+  sources out of the world (the per-source rule read missing data);
+- task 8: native stdout is captured at gate time, not committed; the
+  gate runs the list only; it covers lib/, include/, probationes/;
+- `officina-spec-v2.md` I.1 said "ZERO setjmp/longjmp"; credo v2
+  uses both. Corrected in place with a dated note.
+
+Named limits left open: praeparator.c still defines
+`__ARM_FEATURE_SHA2`, so a session that loads sigillum.c stops at
+`vld1q_u32`; eight `sizeof` stops remain in lib/tcp_posix.c;
+`getenv` under -custodia (wish 01M7EKXS); the cold-tree time of the
+`cursor` gate is unmeasured (warm: 2 min 40 s); 13 suites have no
+native capture, cause not told apart (captare.worklog.md);
+`tools/icones_fumus.sh` is owed by hand.
+
+Bars at the end: officina 19/19, launcher suite 21 sections, gate
+`cursor` 199/199.
+
+Ledger: the slice's park 01M6H28D closes with this report; what is
+still red is park 01M8QDNV (slice 2), which now holds the open
+question on failing assertions (01M7JVEN) and the two wishes
+(01M7EKXS, 01M7NECY). The slice 2 plan is to be written from the
+table above; the five suspected computation differences come first.

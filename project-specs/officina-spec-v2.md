@@ -16,6 +16,12 @@ consumer's-guide, credo corpus-bar mechanics, infrastructure conventions.
    interpret a variadic body), ZERO bitfields, ZERO threads, ZERO alloca,
    ZERO inline asm, ZERO __attribute__/#pragma pack. Pure C89, natural
    alignment. The machinula core stays simple.
+   CORRECTION 2026-11-30 (M5b slice 1): "ZERO setjmp/longjmp" stopped
+   being true when credo v2 arrived - `lib/credo.c` leaves a failed
+   section with longjmp, so every root suite needs the pair. Both are
+   machinula built-ins since M5b I.1 (the record lives in the
+   caller's `jmp_buf`; a natively compiled function that calls either
+   is refused by name). The rest of the list still holds.
 2. **The corpus bar is exit-code-only.** Nothing parses test output;
    credo folds pass/fail into principale's return. Machinula's obligation:
    run principale, return its int, 0 = pass.
