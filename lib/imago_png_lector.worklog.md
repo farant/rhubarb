@@ -61,3 +61,41 @@ stb comparison: all 8 repo PNGs exact, including the briar icon's private
 Lint: bpp/plte/trns/_lege32/_defiltrare renamed (octeti_pixeli, tabula_*,
 perspicuitas*, _legere_quattuor, _filtrum_solvere). Glossary: `paeth`
 (proper name) and `perspicuitas` (classical Latin) added.
+
+## 2026-12-01 — T5: Adam7 + round trip
+
+Adam7 is a constant table (x0, y0, dx, dy) plus `_octeti_transitus`, the
+ONE place that says how many inflated bytes a pass carries. Zero width or
+height means 0 bytes, not even a filter byte. The expected size and the
+unfilter walk both go through it, so they cannot disagree. A plain image is
+"one pass" with the full width and height, so unfiltering and the palette
+check are per-pass functions (`_versus_solvere`, `_indices_probare`) with no
+interlaced/plain fork.
+
+Interlaced images are scattered into a whole-image RGBA buffer in aperire.
+That buffer IS the single band (header: "Intertexta: fascia una, imago
+tota"), and decodere hands it over with no copy. Peak memory then is
+inflated + image + one RGBA row. The size check in caput now limits the band
+as the whole image when interlaced.
+
+Fixtures (fontes.py): every matrix file has an `_i` twin with the same
+pixels. generare.sh has magick decode each twin and cmp it with the plain
+golden (ORACULUM DISCREPAT aborts), so no twin goldens are stored. libpng's
+own Adam7 comes from `magick -interlace PNG` (m_rgba8_i, m_p8_i). Tiny
+images: a1x1, a3x2, a1x9 (rgba8) and a3x2_g1 (1-bit gray, sub-byte rows in
+tiny passes), each with its own magick golden. The regeneration left all 13x7
+T4 fixtures byte-identical (fons(lat, alt) with defaults reproduces the
+old sequence). Fixtures are now 29,494 bytes.
+
+Tests: 15/15 (adam7: 24 twins == plain golden, with interlace byte asserted
+1; adam7 minimae; adam7 fasciae: one band of 7 rows, then FALSUM;
+reditus: imago_png_codificare of alpha 0 / 1 / 255, 1x1, 257x3 back
+exactly). T4's "Adam7 -> NON_SUSTENTATUM" check became "interlace method 2
+-> CAPUT_MALUM".
+
+Plants:
+- Empty pass given a filter byte: only adam7 minimae went red. The 13x7
+  twins have no empty passes, so Review Focus 1 is the only guard.
+- Pass 6 starting at column 0: adam7 went red.
+
+Glossary: `adam7` (proper name). Lint: alphae -> valores_alpha.

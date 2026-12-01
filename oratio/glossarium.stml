@@ -2162,6 +2162,7 @@
     <forma textus="installatio" nota="nomen actionis"/>
     <forma textus="installationes" nota="nomen actionis, pluralis (officina_effugium_installationes)"/>
   </vocabulum>
+  <vocabulum lemma="adam7" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adam7 (Adam M. Costello): nomen proprium intertexturae PNG septem transituum, imago_png_lector 2026-12-01"/>
   <vocabulum lemma="paeth" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Paeth (Alan W. Paeth): nomen proprium, filtrum PNG IV (praedictor Paeth), imago_png_lector 2026-12-01"/>
   <vocabulum lemma="jpeg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="JPEG (Joint Photographic Experts Group): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
   <vocabulum lemma="heif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HEIF (High Efficiency Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>

@@ -333,13 +333,13 @@ _capitis_probare (
     CREDO_AEQUALIS_I32((i32)_status_fixi(c, "h_filtrum5"),
         (i32)IMAGO_STATUS_DATUM_MALUM);
 
-    /* Adam7 usque ad T5: NON_SUSTENTATUM (octetus intexturae, CRC
-     * recomputatus) */
+    /* methodus intexturae II ignota (0 planum, I Adam7): CRC
+     * recomputatus, caput malum */
     datum = _copia(c, _legere(c, "rgb8", ".png"));
-    datum.datum[VIII + VIII + XII] = (i8)I;
+    datum.datum[VIII + VIII + XII] = (i8)II;
     _crc_reficere(datum, VIII);
     CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &imago, &relatio),
-        (i32)IMAGO_STATUS_NON_SUSTENTATUM);
+        (i32)IMAGO_STATUS_CAPUT_MALUM);
 
     /* signum non PNG */
     datum           = _copia(c, _legere(c, "rgb8", ".png"));
@@ -645,6 +645,151 @@ _stb_collatio_probare (
 }
 
 
+/* ==================================================
+ * Adam7 (T5)
+ * ================================================== */
+
+/* omne fixum matricis intertextum == aureum gemini plani */
+interior vacuum
+_adam7_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "g1", "g2", "g4", "g8", "g16", "g2_trns", "g8_trns",
+        "g16_trns", "rgb8", "rgb16", "rgb8_trns", "rgb16_trns", "p1",
+        "p2", "p4", "p8", "p2_trns", "p8_trns", "ga8", "ga16", "rgba8",
+        "rgba16", "m_rgba8", "m_p8", NIHIL
+    };
+    i32 i;
+
+    per (i = ZEPHYRUM; tituli[i] != NIHIL; i++)
+    {
+        character titulus_i[LXIV];
+           chorda datum;
+
+        sprintf(titulus_i, "%s_i", tituli[i]);
+        datum = _legere(c, titulus_i, ".png");
+        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+        /* octetus intexturae re vera I */
+        CREDO_AEQUALIS_I32((i32)datum.datum[XXVIII], I);
+        CREDO_VERUM(_aureo_aequalis(c, datum, tituli[i]));
+    }
+}
+
+/* minimae (Review Focus 1): transitus sine pixelis nullos octetos
+ * ferunt; aureum proprium (magick) */
+interior vacuum
+_adam7_minimae_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "a1x1", "a3x2", "a1x9", "a3x2_g1", NIHIL };
+    constans i32 latitudines[] = { I, III, I, III };
+    constans i32 altitudines[] = { I, II, IX, II };
+             i32 i;
+
+    per (i = ZEPHYRUM; tituli[i] != NIHIL; i++)
+    {
+                chorda datum;
+                chorda aureum;
+                 Imago imago;
+          ImagoRelatio relatio;
+
+        datum   = _legere(c, tituli[i], ".png");
+        aureum  = _legere(c, tituli[i], ".rgba");
+        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &imago, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_AEQUALIS_I32(imago.latitudo, latitudines[i]);
+        CREDO_AEQUALIS_I32(imago.altitudo, altitudines[i]);
+        CREDO_AEQUALIS_I32(aureum.mensura,
+            latitudines[i] * altitudines[i] * IV);
+        CREDO_NECESSE_NON_NIHIL(imago.pixela);
+        CREDO_VERUM(memcmp(imago.pixela, aureum.datum,
+            (size_t)aureum.mensura) == ZEPHYRUM);
+    }
+}
+
+/* intertextum: fascia una, imago tota */
+interior vacuum
+_adam7_fasciae_probare (
+    CredoContextus* c)
+{
+            chorda  datum;
+            chorda  aureum;
+      ImagoRelatio  relatio;
+     ImagoOptiones  optiones;
+    ImagoPngLector* lector;
+       ImagoFascia  fascia;
+
+    datum   = _legere(c, "rgba8_i", ".png");
+    aureum  = _legere(c, "rgba8", ".rgba");
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    lector = imago_png_lector_aperire(datum.datum, (i32)datum.mensura,
+        &optiones, c->piscina, &relatio);
+    CREDO_NECESSE_NON_NIHIL(lector);
+    CREDO_VERUM(imago_png_lector_fascia(lector, &fascia));
+    CREDO_AEQUALIS_I32(fascia.linea_prima, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(fascia.lineae, ALTITUDO_FIXI);
+    CREDO_AEQUALIS_I32(fascia.latitudo, LATITUDO_FIXI);
+    CREDO_VERUM(memcmp(fascia.pixela, aureum.datum,
+        (size_t)aureum.mensura) == ZEPHYRUM);
+    CREDO_FALSUM(imago_png_lector_fascia(lector, &fascia));
+    CREDO_AEQUALIS_I32((i32)relatio.status, (i32)IMAGO_STATUS_BENE);
+}
+
+
+/* ==================================================
+ * Reditus cum imago_png_codificare (spec V.2)
+ * ================================================== */
+
+interior vacuum
+_reditus_probare (
+    CredoContextus* c)
+{
+    /* alpha 0 (colores tamen servandi), alpha I, alpha CCLV, 1x1,
+     * CCLVII x III (latitudo ultra CCLVI) */
+    constans i32 latitudines[]    = { XVII, XVII, XVII, I, CCLVII };
+    constans i32 altitudines[]    = { IX, IX, IX, I, III };
+    constans s32 valores_alpha[]  = { 0, I, CCLV, -1, -1 };
+             i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)V; k++)
+    {
+               Imago fons;
+               Imago reddita;
+        ImagoRelatio relatio;
+          PngFructus png;
+              chorda codificata;
+                 i32 n;
+                 i32 i;
+
+        fons.latitudo  = latitudines[k];
+        fons.altitudo  = altitudines[k];
+        n              = latitudines[k] * altitudines[k];
+        fons.pixela = (i8*)piscina_allocare(c->piscina,
+            (memoriae_index)(n * IV));
+        per (i = ZEPHYRUM; i < n; i++)
+        {
+            fons.pixela[i * IV]       = (i8)(i * XXXVII);
+            fons.pixela[i * IV + I]   = (i8)(i * XI + k);
+            fons.pixela[i * IV + II]  = (i8)(CCLV - i);
+            fons.pixela[i * IV + III] = valores_alpha[k] >= 0
+                ? (i8)valores_alpha[k] : (i8)(i * XIII);
+        }
+        png = imago_png_codificare(&fons, c->piscina);
+        CREDO_NECESSE(png.successus);
+        codificata.mensura  = png.mensura;
+        codificata.datum    = png.datum;
+        CREDO_AEQUALIS_I32((i32)_decodere(c, codificata, &reddita,
+            &relatio), (i32)IMAGO_STATUS_BENE);
+        CREDO_AEQUALIS_I32(reddita.latitudo, latitudines[k]);
+        CREDO_AEQUALIS_I32(reddita.altitudo, altitudines[k]);
+        CREDO_VERUM(memcmp(reddita.pixela, fons.pixela,
+            (size_t)(n * IV)) == ZEPHYRUM);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "matrix", _matrix_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "crc", _crc_probare, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -657,6 +802,12 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "segmenta", _segmenta_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fasciae", _fasciae_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput", _caput_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "adam7", _adam7_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "adam7 minimae", _adam7_minimae_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "adam7 fasciae", _adam7_fasciae_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "reditus", _reditus_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "stb collatio (temporaria)", _stb_collatio_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

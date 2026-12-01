@@ -8,6 +8,11 @@
  * MEMORIA: crudum = altitudo * (1 + octeti versus) (exacte, ex IHDR),
  * fascia = XVI versus RGBA. Decodere imaginem totam addit.
  *
+ * ADAM7 (T5): septem transitus, quisque cum latitudine sua filtratus;
+ * transitus vacuus (latitudo aut altitudo nulla) NULLOS octetos fert,
+ * ne octetum filtri quidem. Imago in aperire tota in RGBA spargitur:
+ * ea est fascia una, et decodere eam sine copia reddit.
+ *
  * ARITHMETICA INTEGRA SOLA (spec D3). Mensurae in i64 ante omnem
  * allocationem; numquam ultra datum + mensura legitur.
  */
@@ -38,6 +43,17 @@ nomen structura {
     i32 intertextura;
 } PngCaput;
 
+/* Adam7: initium x, initium y, gradus x, gradus y per transitum */
+hic_manens constans i32 ADAM7[VII][IV] = {
+    { 0, 0, VIII, VIII },
+    { IV, 0, VIII, VIII },
+    { 0, IV, IV, VIII },
+    { II, 0, IV, IV },
+    { 0, II, II, IV },
+    { I, 0, II, II },
+    { 0, I, I, II }
+};
+
 structura ImagoPngLector {
       ImagoRelatio* relatio;
                i32  latitudo;
@@ -53,6 +69,7 @@ structura ImagoPngLector {
                i32  perspicuitas_valores[III];
                 i8* fascia;
                i32  linea_proxima;
+               b32  intertextum;     /* fascia = imago tota */
 };
 
 
@@ -107,6 +124,77 @@ _canales (
     }
 }
 
+/* octeti versus sine octeto filtri */
+interior i64
+_octeti_versus (
+    i64 latitudo,
+    i32 canales,
+    i32 profunditas)
+{
+    redde (latitudo * (i64)canales * (i64)profunditas + (i64)VII)
+        / (i64)VIII;
+}
+
+/* mensurae transitus Adam7 k (0 = vacuus) */
+interior vacuum
+_transitus_mensurae (
+     i32  latitudo,
+     i32  altitudo,
+     i32  k,
+     i32* latitudo_transitus,
+     i32* altitudo_transitus)
+{
+    *latitudo_transitus = latitudo > ADAM7[k][0]
+        ? (latitudo - ADAM7[k][0] + ADAM7[k][II] - I)
+            / ADAM7[k][II] : 0;
+    *altitudo_transitus = altitudo > ADAM7[k][I]
+        ? (altitudo - ADAM7[k][I] + ADAM7[k][III] - I) / ADAM7[k][III]
+        : 0;
+}
+
+/* octeti transitus inflati (aut imaginis planae): vacuus nullos fert */
+interior i64
+_octeti_transitus (
+    i64 latitudo,
+    i64 altitudo,
+    i32 canales,
+    i32 profunditas)
+{
+    si (latitudo == 0 || altitudo == 0)
+    {
+        redde 0;
+    }
+    redde altitudo * ((i64)I + _octeti_versus(latitudo, canales,
+        profunditas));
+}
+
+/* mensura exacta datorum inflatorum ex IHDR */
+interior i64
+_crudum_mensura (
+    constans PngCaput* caput)
+{
+    i32 canales  = _canales(caput->genus);
+    i64 summa    = 0;
+    i32 k;
+
+    si (caput->intertextura == 0)
+    {
+        redde _octeti_transitus((i64)caput->latitudo,
+            (i64)caput->altitudo, canales, caput->profunditas);
+    }
+    per (k = 0; k < VII; k++)
+    {
+        i32 lat;
+        i32 alt;
+
+        _transitus_mensurae(caput->latitudo, caput->altitudo, k, &lat,
+            &alt);
+        summa += _octeti_transitus((i64)lat, (i64)alt, canales,
+            caput->profunditas);
+    }
+    redde summa;
+}
+
 /* profunditates a norma permissae per genus */
 interior b32
 _profunditas_licita (
@@ -158,8 +246,8 @@ _caput_legere (
      constans i8* ihdr;
              i32  scala;
              i64  pixela;
-             i64  octeti_versus;
              i64  crudum;
+             i64  fascia;
 
     _relationem_initiare(relatio);
     si (datum == NIHIL)
@@ -244,21 +332,15 @@ _caput_legere (
         redde _recusare(relatio, IMAGO_STATUS_NIMIS_MAGNA,
             "pixela ultra limitem durum");
     }
-    octeti_versus = ((i64)caput->latitudo * (i64)_canales(caput->genus)
-        * (i64)caput->profunditas + (i64)VII) / (i64)VIII;
-    crudum = (i64)caput->altitudo * ((i64)I + octeti_versus);
+    /* fascia: XVI versus, aut imago tota si intertexta */
+    crudum = _crudum_mensura(caput);
+    fascia = (i64)caput->latitudo * (i64)IV * (caput->intertextura == I
+        ? (i64)caput->altitudo : (i64)FASCIA_VERSUS);
     si (   crudum > (i64)LONGITUDO_MAXIMA
-        || (i64)caput->latitudo * (i64)IV * (i64)FASCIA_VERSUS
-           > (i64)LONGITUDO_MAXIMA)
+        || fascia > (i64)LONGITUDO_MAXIMA)
     {
         redde _recusare(relatio, IMAGO_STATUS_NIMIS_MAGNA,
             "data inflata ultra i32");
-    }
-
-    si (caput->intertextura == I)
-    {
-        redde _recusare(relatio, IMAGO_STATUS_NON_SUSTENTATUM,
-            "intertextura Adam7");
     }
     redde IMAGO_STATUS_BENE;
 }
@@ -420,14 +502,15 @@ _octetus (
 
 interior vacuum
 _versum_expandere (
-    constans ImagoPngLector* lector,
-                constans i8* versus,
-                         i8* ex)
+     constans ImagoPngLector* lector,
+                 constans i8* versus,
+                         i32  latitudo,
+                          i8* ex)
 {
     i32 x;
     i32 prof = lector->profunditas;
 
-    per (x = 0; x < lector->latitudo; x++)
+    per (x = 0; x < latitudo; x++)
     {
         i8* p = ex + x * IV;
 
@@ -541,6 +624,65 @@ _segmentum_addere (
 
 
 /* ==================================================
+ * Transitus: defiltratio et indices
+ * ================================================== */
+
+/* versus altitudo (gradus 1 + octeti) defiltrare in loco; FALSUM si
+ * filtrum ignotum */
+interior b32
+_versus_solvere (
+     i8* initium,
+    i32  altitudo,
+    i32  octeti_versus,
+    i32  octeti_pixeli)
+{
+    i32 gradus = I + octeti_versus;
+    i32 y;
+
+    per (y = 0; y < altitudo; y++)
+    {
+        i8* versus = initium + y * gradus;
+
+        si (!_filtrum_solvere((i32)versus[0], versus + I,
+            y > 0 ? versus + I - gradus : NIHIL, octeti_versus,
+            octeti_pixeli))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* omnis index < numerus tabulae? */
+interior b32
+_indices_probare (
+    constans i8* initium,
+            i32  latitudo,
+            i32  altitudo,
+            i32  octeti_versus,
+            i32  profunditas,
+            i32  numerus)
+{
+    i32 y;
+    i32 x;
+
+    per (y = 0; y < altitudo; y++)
+    {
+        constans i8* versus = initium + y * (I + octeti_versus) + I;
+
+        per (x = 0; x < latitudo; x++)
+        {
+            si (_specimen(versus, x, profunditas) >= numerus)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
  * Aperire
  * ================================================== */
 
@@ -575,7 +717,6 @@ imago_png_lector_aperire (
                  i32  crudum_mensura;
                  i32  scripta;
                  i32  consumpta;
-                 i32  y;
 
     si (piscina == NIHIL)
     {
@@ -829,11 +970,13 @@ imago_png_lector_aperire (
         idat = idat_copia;
     }
 
-    /* INFLATIO LIMITATA in buffer exacte magnum */
-    octeti_versus = (i32)(((i64)caput.latitudo * (i64)lector->canales
-        * (i64)caput.profunditas + (i64)VII) / (i64)VIII);
-    lector->gradus = I + octeti_versus;
-    crudum_mensura = caput.altitudo * lector->gradus;
+    /* INFLATIO LIMITATA in buffer exacte magnum (summa transituum si
+     * intertexta; caput eam iam intra i32 probavit) */
+    octeti_versus = (i32)_octeti_versus((i64)caput.latitudo,
+        lector->canales, caput.profunditas);
+    lector->gradus       = I + octeti_versus;
+    lector->intertextum  = caput.intertextura == I;
+    crudum_mensura       = (i32)_crudum_mensura(&caput);
     lector->crudum = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)crudum_mensura);
     si (lector->crudum == NIHIL)
@@ -878,56 +1021,112 @@ imago_png_lector_aperire (
     }
     (vacuum)abruptum;
 
-    /* DEFILTRATIO in loco, versus post versum */
+    /* DEFILTRATIO in loco, transitus post transitum (planum = unus) */
     octeti_pixeli = (lector->canales * caput.profunditas) / VIII;
     si (octeti_pixeli < I)
     {
         octeti_pixeli = I;
     }
-    per (y = 0; y < caput.altitudo; y++)
     {
-        i8* versus = lector->crudum + y * lector->gradus;
+         i8* initium = lector->crudum;
+        i32  k;
 
-        si (!_filtrum_solvere((i32)versus[0], versus + I,
-            y > 0 ? versus + I - lector->gradus : NIHIL, octeti_versus,
-            octeti_pixeli))
+        per (k = 0; k < (lector->intertextum ? VII : I); k++)
         {
-            _recusare(relatio, IMAGO_STATUS_DATUM_MALUM,
-                "filtrum ignotum");
-            redde NIHIL;
-        }
-    }
+            i32 lat = caput.latitudo;
+            i32 alt = caput.altitudo;
+            i32 octeti;
 
-    /* indices tabulae: pixelum ignotum = recusatio (spec D9) */
-    si (caput.genus == GENUS_TABULA)
-    {
-        per (y = 0; y < caput.altitudo; y++)
-        {
-            constans i8* versus = lector->crudum + y * lector->gradus
-                + I;
-                    i32 x;
-
-            per (x = 0; x < caput.latitudo; x++)
+            si (lector->intertextum)
             {
-                si (_specimen(versus, x, caput.profunditas)
-                    >= lector->tabula_numerus)
-                {
-                    _recusare(relatio, IMAGO_STATUS_DATUM_MALUM,
-                        "index tabulae colorum extra tabulam");
-                    redde NIHIL;
-                }
+                _transitus_mensurae(caput.latitudo, caput.altitudo, k,
+                    &lat, &alt);
             }
+            si (_octeti_transitus((i64)lat, (i64)alt, lector->canales,
+                caput.profunditas) == 0)
+            {
+                perge;
+            }
+            octeti = (i32)_octeti_versus((i64)lat, lector->canales,
+                caput.profunditas);
+            si (!_versus_solvere(initium, alt, octeti, octeti_pixeli))
+            {
+                _recusare(relatio, IMAGO_STATUS_DATUM_MALUM,
+                    "filtrum ignotum");
+                redde NIHIL;
+            }
+            /* indices tabulae: pixelum ignotum = recusatio (spec D9) */
+            si (   caput.genus == GENUS_TABULA
+                && !_indices_probare(initium, lat, alt, octeti,
+                       caput.profunditas, lector->tabula_numerus))
+            {
+                _recusare(relatio, IMAGO_STATUS_DATUM_MALUM,
+                    "index tabulae colorum extra tabulam");
+                redde NIHIL;
+            }
+            initium += alt * (I + octeti);
         }
     }
 
     lector->fascia = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)caput.latitudo * IV * (memoriae_index)
-        (caput.altitudo
-            < FASCIA_VERSUS ? caput.altitudo : FASCIA_VERSUS));
+        (lector->intertextum || caput.altitudo < FASCIA_VERSUS
+            ? caput.altitudo : FASCIA_VERSUS));
     si (lector->fascia == NIHIL)
     {
         _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
         redde NIHIL;
+    }
+
+    /* ADAM7: transitus in imaginem totam spargere (fascia una) */
+    si (lector->intertextum)
+    {
+         i8* versus_rgba;
+         i8* initium = lector->crudum;
+        i32  k;
+
+        versus_rgba = (i8*)piscina_conari_allocare(piscina,
+            (memoriae_index)caput.latitudo * IV);
+        si (versus_rgba == NIHIL)
+        {
+            _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
+            redde NIHIL;
+        }
+        per (k = 0; k < VII; k++)
+        {
+            i32 lat;
+            i32 alt;
+            i32 octeti;
+            i32 j;
+
+            _transitus_mensurae(caput.latitudo, caput.altitudo, k, &lat,
+                &alt);
+            si (_octeti_transitus((i64)lat, (i64)alt, lector->canales,
+                caput.profunditas) == 0)
+            {
+                perge;
+            }
+            octeti = (i32)_octeti_versus((i64)lat, lector->canales,
+                caput.profunditas);
+            per (j = 0; j < alt; j++)
+            {
+                i32 y = ADAM7[k][I] + j * ADAM7[k][III];
+                i32 i;
+
+                _versum_expandere(lector, initium + j * (I + octeti)
+                    + I,
+                    lat, versus_rgba);
+                per (i = 0; i < lat; i++)
+                {
+                    i32 x = ADAM7[k][0] + i * ADAM7[k][II];
+
+                    memcpy(lector->fascia + (y * caput.latitudo
+                        + x) * IV,
+                        versus_rgba + i * IV, IV);
+                }
+            }
+            initium += alt * (I + octeti);
+        }
     }
     relatio->status = IMAGO_STATUS_BENE;
     redde lector;
@@ -951,15 +1150,23 @@ imago_png_lector_fascia (
         redde FALSUM;
     }
     lineae = lector->altitudo - lector->linea_proxima;
-    si (lineae > FASCIA_VERSUS)
+    si (lector->intertextum)
     {
-        lineae = FASCIA_VERSUS;
+        /* iam sparsa in aperire: fascia una, imago tota */
     }
-    per (r = 0; r < lineae; r++)
+    alioquin
     {
-        _versum_expandere(lector, lector->crudum
-            + (lector->linea_proxima + r) * lector->gradus + I,
-            lector->fascia + r * lector->latitudo * IV);
+        si (lineae > FASCIA_VERSUS)
+        {
+            lineae = FASCIA_VERSUS;
+        }
+        per (r = 0; r < lineae; r++)
+        {
+            _versum_expandere(lector, lector->crudum
+                + (lector->linea_proxima + r) * lector->gradus + I,
+                lector->latitudo, lector->fascia
+                + r * lector->latitudo * IV);
+        }
     }
     fascia->pixela         = lector->fascia;
     fascia->linea_prima    = lector->linea_proxima;
@@ -1006,6 +1213,15 @@ imago_png_lector_decodere (
     si (imago == NIHIL)
     {
         redde relatio->status;
+    }
+    /* intertexta: imago iam tota in fascia (piscinae est), sine copia
+     * redditur */
+    si (lector->intertextum)
+    {
+        imago->pixela    = lector->fascia;
+        imago->latitudo  = lector->latitudo;
+        imago->altitudo  = lector->altitudo;
+        redde IMAGO_STATUS_BENE;
     }
     versus_octeti = lector->latitudo * IV;
     pixela = (i8*)piscina_conari_allocare(piscina,

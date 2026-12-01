@@ -12,6 +12,10 @@ bitorum octetos humiles ex strepitu ferunt, ut regula 'octetus altus'
 
 Filtra: versus y filtrum y % 5 fert (0..4 omnia in quaque imagine).
 
+Adam7 (T5): quodque fixum matricis geminum intertextum habet (*_i),
+pixelis iisdem; generare.sh per magick probat aureum gemini idem esse.
+Imagines minimae (a*) transitus vacuos habent.
+
 Usus: python3 -I fontes.py <directorium>
 """
 import struct
@@ -30,16 +34,16 @@ class Sors:
         return (self.s >> 16) & 0x7FFF
 
 
-def fons():
+def fons(lat=LAT, alt=ALT):
     """RGBA XVI bitorum per pixelum: (r, g, b, a) in 0..65535"""
     sors = Sors(20261201)
     pix = []
-    for y in range(ALT):
+    for y in range(alt):
         versus = []
-        for x in range(LAT):
-            r = (x * 255 // (LAT - 1)) << 8
-            g = (y * 255 // (ALT - 1)) << 8
-            b = ((x + y) * 255 // (LAT + ALT - 2)) << 8
+        for x in range(lat):
+            r = (x * 255 // max(1, lat - 1)) << 8
+            g = (y * 255 // max(1, alt - 1)) << 8
+            b = ((x + y) * 255 // max(1, lat + alt - 2)) << 8
             a = (255 - x * 10) << 8
             n = [sors.proximum() for _ in range(4)]
             versus.append(tuple(
@@ -124,9 +128,9 @@ def crudum(pix, genus, prof, tabula_index=None):
     """versus crudi (sine filtro) et bpp"""
     canales = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[genus]
     versus = []
-    for y in range(ALT):
+    for y in range(len(pix)):
         valores = []
-        for x in range(LAT):
+        for x in range(len(pix[0])):
             p = pix[y][x]
             if genus == 0:
                 valores.append(griseus(p) >> (16 - prof))
@@ -143,13 +147,38 @@ def crudum(pix, genus, prof, tabula_index=None):
     return versus, bpp
 
 
+ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+         (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+
+
+def data_filtrata(pix, genus, prof, index, intertextura, filtrum_vis):
+    """data cruda filtrata; Adam7: transitus deinceps, vacui (latitudo
+    aut altitudo nulla) NULLOS octetos ferunt, ne octetum filtri
+    quidem"""
+    if not intertextura:
+        versus, bpp = crudum(pix, genus, prof, index)
+        return filtrare(versus, bpp, filtrum_vis)
+    lat, alt = len(pix[0]), len(pix)
+    ex = b''
+    for (x0, y0, dx, dy) in ADAM7:
+        xs, ys = range(x0, lat, dx), range(y0, alt, dy)
+        if not xs or not ys:
+            continue
+        sub = [[pix[y][x] for x in xs] for y in ys]
+        subi = [[index[y][x] for x in xs] for y in ys] if index else None
+        versus, bpp = crudum(sub, genus, prof, subi)
+        ex += filtrare(versus, bpp, filtrum_vis)
+    return ex
+
+
 def imago(genus, prof, pix, ante=b'', post_caput=b'', tabula=None,
-          index=None, idat_mutare=None, filtrum_vis=None, lat=LAT):
-    versus, bpp = crudum(pix, genus, prof, index)
-    data = filtrare(versus, bpp, filtrum_vis)
+          index=None, idat_mutare=None, filtrum_vis=None, intertextura=0):
+    data = data_filtrata(pix, genus, prof, index, intertextura,
+                         filtrum_vis)
     if idat_mutare:
         data = idat_mutare(data)
-    corpus = SIGNUM + caput(lat, ALT, prof, genus) + post_caput
+    corpus = SIGNUM + caput(len(pix[0]), len(pix), prof, genus,
+                            intertextura) + post_caput
     if tabula is not None:
         corpus += fragmentum(b'PLTE', b''.join(bytes(c) for c in tabula))
     corpus += ante + fragmentum(b'IDAT', zlib.compress(data, 9)) + FINIS
@@ -179,6 +208,35 @@ def scribere(d, titulus, octeti):
 
 def principale(d):
     pix = fons()
+    matrix(d, pix, imago_plana=imago)
+
+    # gemini Adam7: pixela eadem, intertextura I
+    def imago_intertexta(*a, **k):
+        return imago(*a, intertextura=1, **k)
+
+    def scribere_i(d2, titulus, octeti):
+        scribere(d2, titulus + '_i', octeti)
+    matrix(d, pix, imago_plana=imago_intertexta, scriptor=scribere_i)
+
+    # minimae Adam7 (Review Focus 1): transitus sine pixelis
+    for lat, alt in ((1, 1), (3, 2), (1, 9)):
+        scribere(d, 'a%dx%d' % (lat, alt),
+                 imago(6, 8, fons(lat, alt), intertextura=1))
+    scribere(d, 'a3x2_g1', imago(0, 1, fons(3, 2), intertextura=1))
+
+    hostiles(d, pix)
+
+    # fons VIII bitorum crudus pro magick (generare.sh PNG32/PNG8 ex eo
+    # scribit - encoder libpng realis, filtra adaptiva; deinde delet)
+    with open('%s/_fons.rgba' % d, 'wb') as f:
+        for versus in pix:
+            for p in versus:
+                f.write(bytes(c >> 8 for c in p))
+
+
+def matrix(d, pix, imago_plana, scriptor=scribere):
+    imago = imago_plana
+    scribere = scriptor
 
     # genus 0 (griseus): 1, 2, 4, 8, 16; tRNS ad 2, 8, 16
     for prof in (1, 2, 4, 8, 16):
@@ -213,15 +271,6 @@ def principale(d):
     for prof in (8, 16):
         scribere(d, 'ga%d' % prof, imago(4, prof, pix))
         scribere(d, 'rgba%d' % prof, imago(6, prof, pix))
-
-    hostiles(d, pix)
-
-    # fons VIII bitorum crudus pro magick (generare.sh PNG32/PNG8 ex eo
-    # scribit - encoder libpng realis, filtra adaptiva; deinde delet)
-    with open('%s/_fons.rgba' % d, 'wb') as f:
-        for versus in pix:
-            for p in versus:
-                f.write(bytes(c >> 8 for c in p))
 
 
 def hostiles(d, pix):

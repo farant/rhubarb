@@ -852,3 +852,14 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
     (magick rounds; RGBA: 16 is little-endian by default).
   - Adam7 is also NON_SUSTENTATUM in caput until T5.
   - PLTE in types 0/4 and tRNS in 4/6 are ignored (pixels unaffected).
+- **T5:** Adam7 (one geometry helper drives both size and walk; interlaced
+  images are scattered at open into the single whole-image band, and
+  decodere hands it over with no copy) + round trip. Fixtures: 29,494 bytes.
+  15/15. Rulings:
+  - Twins have no golden of their own: magick must decode each `_i` to
+    the plain golden, or generation aborts.
+  - Added a3x2_g1 (1-bit, sub-byte) to the tiny images.
+  - T4's Adam7 refusal check became interlace 2 -> CAPUT_MALUM.
+
+  Plants: empty pass + filter byte (only minimae red, as Review Focus 1
+  predicts), pass 6 column 0 (adam7 red).
