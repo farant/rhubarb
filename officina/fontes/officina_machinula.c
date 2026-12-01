@@ -334,6 +334,28 @@ _vitium (
     _halitum_ponere(m, MACHINULA_VITIUM, I, nuntius);
 }
 
+/* halitus nominatus: accessus ad datum externum absens */
+interior vacuum
+_absens_vitium (
+    Machinula* m,
+          i64  inscriptio)
+{
+    constans chorda* titulus = conexio_absens_obtinere(m->conexio,
+        regio_absentiae_index(
+            (constans vacuum*)(memoriae_index)inscriptio));
+          character nuntius[CLX];
+
+    si (titulus == NIHIL)
+    {
+        _vitium(m, "datum externum non solutum");
+        redde;
+    }
+    sprintf(nuntius, "datum externum non solutum: %.*s",
+        (titulus->mensura < C) ? (int)titulus->mensura : C,
+        (constans character*)titulus->datum);
+    _vitium(m, nuntius);
+}
+
 interior constans MedullaModulus*
 _modulum (
     constans Machinula* m,
@@ -3341,6 +3363,14 @@ _memoriam_probare (
     si (inscriptio < (i64)4096)
     {
         _vitium(m, "memoria: monstrator nullus/humilis");
+        redde FALSUM;
+    }
+    /* spatium absentiae: datum externum quod nullus modulus definit
+     * (M5b II.1b) - comparatio una contra constantes */
+    si ((memoriae_index)inscriptio - REGIO_ABSENTIA_BASIS
+        < REGIO_ABSENTIA_TOTA)
+    {
+        _absens_vitium(m, inscriptio);
         redde FALSUM;
     }
     si (   regio_custodia(m->regio)

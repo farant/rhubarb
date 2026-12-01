@@ -263,3 +263,10 @@ DISSENTIT each time; restored, certified. The si_status offset was
 added because of the plants: with size and si_addr alone, dropping one
 of the six leading ints went unseen (the pointer re-aligns to 24 and
 the size stays 104).
+
+## 2026-11-30 — PROT_NONE (M5b II.1b)
+
+`PROT_NONE 0x00` added beside the other protection constants: the
+regio reserves an unreadable range for absent external data
+(officina_regio.c). Certified in officina/auspex_posix.sh (one
+assertion). Plant: value 0x01 -> TU nostrum DISSENTIT; restored.

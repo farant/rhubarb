@@ -350,6 +350,10 @@ int medulla_functio_terminata(const MedullaFunctio* functio);
 MedullaDatum* medulla_datum_creare(MedullaModulus* modulus,
     OfficinaChorda titulus, unsigned int magnitudo_octetorum,
     unsigned int ordinatio);
+/* definitionem dati NOVISSIMI retrahere (symbolum iterum externum);
+ * 0 si datum non novissimum moduli est */
+int medulla_datum_retrahere(MedullaModulus* modulus,
+    MedullaDatum* datum);
 int medulla_datum_scribere(MedullaDatum* datum, unsigned int offset,
     const unsigned char* octeti, unsigned int numerus);
 int medulla_relocationem_addere(MedullaDatum* datum,
@@ -410,6 +414,10 @@ void* regio_basis(const Regio* regio);
 size_t regio_magnitudo_tota(const Regio* regio);
 int regio_continet(const Regio* regio, const void* locus);
 
+/* spatium absentiae (M5b II.1b): loculus numquam legibilis per
+ * symbolum datorum externum insolutum */
+void* regio_absentiae_sedes(const Regio* regio, int index);
+int regio_absentiae_index(const void* locus);
 void regio_custodiam_ponere(Regio* regio, int custodia);
 int regio_custodia(const Regio* regio);
 
@@ -444,7 +452,8 @@ typedef enum {
     CONEXIO_SYMBOLUM_FUNCTIO,
     CONEXIO_SYMBOLUM_DATUM,
     CONEXIO_SYMBOLUM_CELLA,
-    CONEXIO_SYMBOLUM_DECIPULA
+    CONEXIO_SYMBOLUM_DECIPULA,
+    CONEXIO_SYMBOLUM_ABSENS
 } ConexioSymbolumGenus;
 
 #define CONEXIO_SIGNUM_INTERPRETATUM 1
@@ -498,6 +507,9 @@ const MedullaModulus* conexio_modulum_obtinere(
 
 unsigned int conexio_numerus_datorum(const Conexio* conexio);
 unsigned int conexio_numerus_cellarum(const Conexio* conexio);
+unsigned int conexio_numerus_absentium(const Conexio* conexio);
+const OfficinaChorda* conexio_absens_obtinere(
+    const Conexio* conexio, int index);
 unsigned int conexio_numerus_decipularum(const Conexio* conexio);
 const OfficinaChorda* conexio_decipulam_obtinere(
     const Conexio* conexio, int index);
@@ -5964,6 +5976,15 @@ medulla_datum_creare (
             OfficinaChorda  titulus,
                i32  magnitudo_octetorum,
                i32  ordinatio);
+
+/* definitionem dati NOVISSIMI retrahere: symbolum iterum EXTERNUM
+ * fit (M5b II.1b - globale exportatum imagine manca non definitur,
+ * ut moduli alii insolutum videant). FALSUM si datum non novissimum
+ * moduli est (nihil mutatur). */
+b32
+medulla_datum_retrahere (
+    MedullaModulus* modulus,
+      MedullaDatum* datum);
 b32
 medulla_datum_scribere (
     MedullaDatum* datum,
@@ -6101,6 +6122,30 @@ regio_magnitudo_tota (
 b32
 regio_continet (
      constans Regio* regio,
+    constans vacuum* locus);
+
+/* SPATIUM ABSENTIAE (M5b II.1b). Symbolum datorum externum quod
+ * nullus modulus definit sedem in spatio RESERVATO accipit, numquam
+ * legibili (PROT_NONE): loculus unus per symbolum, tam latus ut
+ * offset quivis verisimilis in loculo suo maneat. Machinula omnem
+ * accessum contra hoc spatium probat et halitu NOMINATO sistit;
+ * codex nativus aut hospes qui eo tangit vitium paginae accipit,
+ * numquam data aliena legit. Basis fixa statim post regionem
+ * (determinismus). */
+#define REGIO_ABSENTIA_BASIS    ((memoriae_index)0x301000000000UL)
+#define REGIO_ABSENTIA_LOCULUS  ((memoriae_index)0x40000000UL) /* 1GB */
+#define REGIO_ABSENTIA_LOCULI   512
+#define REGIO_ABSENTIA_TOTA \
+    (REGIO_ABSENTIA_LOCULUS * (memoriae_index)REGIO_ABSENTIA_LOCULI)
+
+/* sedes loculi 'index'; NIHIL extra [0, REGIO_ABSENTIA_LOCULI) */
+vacuum*
+regio_absentiae_sedes (
+    constans Regio* regio,
+               s32  index);
+/* index loculi qui 'locus' continet; -I si extra spatium */
+s32
+regio_absentiae_index (
     constans vacuum* locus);
 
 vacuum
@@ -6312,6 +6357,15 @@ conexio_numerus_datorum (
 i32
 conexio_numerus_cellarum (
     constans Conexio* conexio);
+/* data externa absentia: numerus et titulus per indicem loculi
+ * (regio_absentiae_index inscriptionis = hic index) */
+i32
+conexio_numerus_absentium (
+    constans Conexio* conexio);
+constans OfficinaChorda*
+conexio_absens_obtinere (
+    constans Conexio* conexio,
+                 s32  index);
 i32
 conexio_numerus_decipularum (
     constans Conexio* conexio);
@@ -11228,6 +11282,41 @@ medulla_datum_creare (
 }
 
 b32
+medulla_datum_retrahere (
+    MedullaModulus* modulus,
+      MedullaDatum* datum)
+{
+    MedullaSymbolum* symbolum;
+                s32  index_symboli;
+                i32  numerus;
+
+    si (modulus == NIHIL || datum == NIHIL)
+    {
+        redde FALSUM;
+    }
+    numerus = officina_xar_numerus(modulus->data);
+    si (   numerus < I
+        || *(MedullaDatum**)officina_xar_obtinere(modulus->data, numerus - I)
+            != datum)
+    {
+        redde FALSUM;   /* non novissimum: non retrahitur */
+    }
+    index_symboli = medulla_symbolum_internare(modulus, datum->titulus);
+    symbolum = (MedullaSymbolum*)officina_xar_obtinere_s(modulus->symbola,
+        index_symboli);
+    si (   symbolum        == NIHIL
+        || symbolum->genus != (s32)MEDULLA_SYMBOLUM_DATUM
+        || symbolum->index != (s32)(numerus - I))
+    {
+        redde FALSUM;
+    }
+    officina_xar_removere_ultimum(modulus->data);
+    symbolum->genus = MEDULLA_SYMBOLUM_EXTERNUM;
+    symbolum->index = -I;
+    redde VERUM;
+}
+
+b32
 medulla_datum_scribere (
     MedullaDatum* datum,
              i32  offset,
@@ -13466,6 +13555,9 @@ medulla_textum_legere (
 #define REGIO_GLOBALIA_MAG  ((memoriae_index)0x200000000UL)   /*  8GB */
 #define REGIO_STIVA_MAG     ((memoriae_index)0x100000000UL)   /*  4GB */
 
+/* spatium absentiae (M5b II.1b) statim post regionem: constantes
+ * publicae in capite (REGIO_ABSENTIA_*) */
+
 #define ACERVUS_ORDINATIO   ((memoriae_index)16)
 #define ACERVUS_VENENUM_ALLOCATIONIS  0xAA
 #define ACERVUS_VENENUM_LIBERATIONIS  0xDD
@@ -13533,9 +13625,30 @@ regio_generare (
         redde NIHIL;
     }
 
+    /* spatium absentiae: reservatum, numquam legibile nec
+     * scriptibile (PROT_NONE - nulla pagina umquam datur) */
+    {
+        vacuum* absentia = mmap((vacuum*)REGIO_ABSENTIA_BASIS,
+            REGIO_ABSENTIA_TOTA, PROT_NONE, MAP_PRIVATE | MAP_ANON,
+            -1, 0);
+
+        si (absentia == MAP_FAILED)
+        {
+            munmap(datus, REGIO_TOTA);
+            redde NIHIL;
+        }
+        si (absentia != (vacuum*)REGIO_ABSENTIA_BASIS)
+        {
+            munmap(absentia, REGIO_ABSENTIA_TOTA);
+            munmap(datus, REGIO_TOTA);
+            redde NIHIL;
+        }
+    }
+
     regio = officina_piscina_allocare(piscina, magnitudo(Regio));
     si (regio == NIHIL)
     {
+        munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
         munmap(datus, REGIO_TOTA);
         redde NIHIL;
     }
@@ -13568,6 +13681,7 @@ regio_destruere (
         redde;
     }
     munmap((vacuum*)regio->basis, REGIO_TOTA);
+    munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
     regio->basis = NIHIL;
 }
 
@@ -13603,6 +13717,34 @@ regio_continet (
         redde FALSUM;
     }
     redde (b32)(p >= regio->basis && p < regio->basis + REGIO_TOTA);
+}
+
+vacuum*
+regio_absentiae_sedes (
+    constans Regio* regio,
+               s32  index)
+{
+    si (   regio == NIHIL || index < ZEPHYRUM
+        || index >= (s32)REGIO_ABSENTIA_LOCULI)
+    {
+        redde NIHIL;
+    }
+    redde (vacuum*)(REGIO_ABSENTIA_BASIS
+        + (memoriae_index)index * REGIO_ABSENTIA_LOCULUS);
+}
+
+s32
+regio_absentiae_index (
+    constans vacuum* locus)
+{
+    memoriae_index distantia = (memoriae_index)locus
+        - REGIO_ABSENTIA_BASIS;
+
+    si (distantia >= REGIO_ABSENTIA_TOTA)
+    {
+        redde -I;
+    }
+    redde (s32)(distantia / REGIO_ABSENTIA_LOCULUS);
 }
 
 vacuum
@@ -13991,6 +14133,12 @@ structura Conexio {
                OfficinaXar* translationes;     /* s32* (una per modulum) */
                OfficinaXar* functiones_nexae;  /* ConexioFunctioNexa valore */
                OfficinaXar* decipulae;         /* chorda valore (tituli) */
+               OfficinaXar* absentia;          /* chorda valore: data externa
+                                        * insoluta, index = loculus */
+               OfficinaXar* vocata;            /* b32 valore, parallela
+                                        * symbolis: symbolum alicubi
+                                        * directe VOCATUR (ergo
+                                        * functio, non datum) */
                OfficinaXar* signaturae_visae;  /* ConexioSignaturaVisa,
                                         * parallela symbolis */
                b32 nexum;
@@ -14176,7 +14324,9 @@ conexio_creare (
         (i32)magnitudo(s32*));
     conexio->functiones_nexae = officina_xar_creare(piscina,
         (i32)magnitudo(ConexioFunctioNexa));
-    conexio->decipulae = officina_xar_creare(piscina, (i32)magnitudo(OfficinaChorda));
+    conexio->decipulae  = officina_xar_creare(piscina, (i32)magnitudo(OfficinaChorda));
+    conexio->absentia   = officina_xar_creare(piscina, (i32)magnitudo(OfficinaChorda));
+    conexio->vocata     = officina_xar_creare(piscina, (i32)magnitudo(b32));
     conexio->signaturae_visae = officina_xar_creare(piscina,
         (i32)magnitudo(ConexioSignaturaVisa));
 
@@ -14185,7 +14335,8 @@ conexio_creare (
         || conexio->index_titulorum == NIHIL
         || conexio->translationes == NIHIL
         || conexio->functiones_nexae == NIHIL
-        || conexio->decipulae == NIHIL)
+        || conexio->decipulae == NIHIL || conexio->absentia == NIHIL
+        || conexio->vocata == NIHIL)
     {
         redde NIHIL;
     }
@@ -14319,6 +14470,57 @@ conexio_modulum_addere (
             redde FALSUM;
         }
         *locellus_translationis = translatio;
+
+        /* symbola directe vocata notare (M5b II.1b): externum sine
+         * signatura quod VOCATUR functio est (fixurae manu scriptae
+         * signaturas omittunt), non datum absens */
+        {
+            i32 f;
+            i32 nf = officina_xar_numerus(modulus->functiones);
+
+            dum (officina_xar_numerus(conexio->vocata)
+                < officina_xar_numerus(conexio->symbola))
+            {
+                b32* signum = officina_xar_addere(conexio->vocata);
+
+                si (signum == NIHIL)
+                {
+                    redde FALSUM;
+                }
+                *signum = FALSUM;
+            }
+            per (f = ZEPHYRUM; f < nf; f += I)
+            {
+                constans MedullaFunctio* functio =
+                    *(MedullaFunctio**)officina_xar_obtinere(
+                        modulus->functiones, f);
+                i32 b;
+                i32 nb = officina_xar_numerus(functio->blocci);
+
+                per (b = ZEPHYRUM; b < nb; b += I)
+                {
+                    constans MedullaBloccus* bloccus =
+                        officina_xar_obtinere(functio->blocci, b);
+                    i32 k;
+                    i32 nk = officina_xar_numerus(bloccus->instructiones);
+
+                    per (k = ZEPHYRUM; k < nk; k += I)
+                    {
+                        constans MedullaInstructio* instructio =
+                            officina_xar_obtinere(bloccus->instructiones, k);
+
+                        si (   instructio->op == (s32)MEDULLA_OP_VOCARE
+                            && instructio->a.genus
+                                == MEDULLA_OPERANDUM_SYMBOLUM)
+                        {
+                            *(b32*)officina_xar_obtinere(conexio->vocata,
+                                (i32)translatio[
+                                    instructio->a.datum.index]) = VERUM;
+                        }
+                    }
+                }
+            }
+        }
         redde !fractum;
     }
 }
@@ -14424,6 +14626,37 @@ conexio_nectere (
                 symbolum->genus            = CONEXIO_SYMBOLUM_CELLA;
                 symbolum->sedes            = cella;
                 conexio->numerus_cellarum  += I;
+            }
+            alioquin si (   ((ConexioSignaturaVisa*)officina_xar_obtinere(
+                                 conexio->signaturae_visae, i))
+                                 ->signatura == NIHIL
+                         && !*(b32*)officina_xar_obtinere(conexio->vocata, i))
+            {
+                /* insolutum SINE signatura = DATUM externum absens
+                 * (M5b II.1b): sedes in spatio numquam legibili -
+                 * olim descriptor decipulae inter globalia, cuius
+                 * octeti (et vicinorum) ut data legebantur */
+                OfficinaChorda* titulus_absentis;
+                   s32  loculus = (s32)officina_xar_numerus(conexio->absentia);
+                vacuum* sedes   = regio_absentiae_sedes(
+                    conexio->regio, loculus);
+
+                si (sedes == NIHIL)
+                {
+                    _querelam_ponere(conexio,
+                        "data externa absentia nimia");
+                    conexio->querela_symbolum = symbolum->titulus;
+                    redde FALSUM;
+                }
+                titulus_absentis = officina_xar_addere(conexio->absentia);
+                si (titulus_absentis == NIHIL)
+                {
+                    _querelam_ponere(conexio, "globalia exhausta");
+                    redde FALSUM;
+                }
+                *titulus_absentis  = symbolum->titulus;
+                symbolum->genus    = CONEXIO_SYMBOLUM_ABSENS;
+                symbolum->sedes    = sedes;
             }
             alioquin
             {
@@ -14636,6 +14869,21 @@ conexio_numerus_cellarum (
     constans Conexio* conexio)
 {
     redde conexio->numerus_cellarum;
+}
+
+i32
+conexio_numerus_absentium (
+    constans Conexio* conexio)
+{
+    redde officina_xar_numerus(conexio->absentia);
+}
+
+constans OfficinaChorda*
+conexio_absens_obtinere (
+    constans Conexio* conexio,
+                 s32  index)
+{
+    redde officina_xar_obtinere_s(conexio->absentia, index);
 }
 
 i32
@@ -14949,6 +15197,28 @@ _vitium (
     constans character* nuntius)
 {
     _halitum_ponere(m, MACHINULA_VITIUM, I, nuntius);
+}
+
+/* halitus nominatus: accessus ad datum externum absens */
+interior vacuum
+_absens_vitium (
+    Machinula* m,
+          i64  inscriptio)
+{
+    constans OfficinaChorda* titulus = conexio_absens_obtinere(m->conexio,
+        regio_absentiae_index(
+            (constans vacuum*)(memoriae_index)inscriptio));
+          character nuntius[CLX];
+
+    si (titulus == NIHIL)
+    {
+        _vitium(m, "datum externum non solutum");
+        redde;
+    }
+    sprintf(nuntius, "datum externum non solutum: %.*s",
+        (titulus->mensura < C) ? (int)titulus->mensura : C,
+        (constans character*)titulus->datum);
+    _vitium(m, nuntius);
 }
 
 interior constans MedullaModulus*
@@ -17958,6 +18228,14 @@ _memoriam_probare (
     si (inscriptio < (i64)4096)
     {
         _vitium(m, "memoria: monstrator nullus/humilis");
+        redde FALSUM;
+    }
+    /* spatium absentiae: datum externum quod nullus modulus definit
+     * (M5b II.1b) - comparatio una contra constantes */
+    si ((memoriae_index)inscriptio - REGIO_ABSENTIA_BASIS
+        < REGIO_ABSENTIA_TOTA)
+    {
+        _absens_vitium(m, inscriptio);
         redde FALSUM;
     }
     si (   regio_custodia(m->regio)
@@ -25195,6 +25473,14 @@ _data_globalia (
         {
             _notare(d, nodus, "initiator staticus inaestimabilis");
             _mancum_notare(d, symbolum);
+            /* exportatum mancum NON definitur (M5b II.1b): moduli
+             * alii symbolum insolutum vident - lectio eorum 'datum
+             * externum non solutum' sistit. Staticum manet (usus in
+             * hoc modulo iam sistunt). */
+            si ((symbolum->repositio & REPOSITIO_STATICA) == ZEPHYRUM)
+            {
+                (vacuum)medulla_datum_retrahere(d->modulus, datum);
+            }
         }
     }
 }

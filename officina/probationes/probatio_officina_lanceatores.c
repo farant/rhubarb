@@ -465,6 +465,24 @@ _sectio_cursor_porta_effusio (
             piscina));
 }
 
+/* M5b II.1b: suita quae datum externum extra mundum legit (capsula
+ * speculi generata) halitu NOMINATO sistit - olim 'memoria:
+ * monstrator nullus/humilis' sine nomine */
+interior vacuum
+_sectio_cursor_datum_absens (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+    ProcessusResultus  r = _cursorem_plagulae_currere(piscina,
+        "probationes/probatio_speculum.c");
+
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("datum externum non solutum: ", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("monstrator nullus/humilis", piscina)));
+}
+
 /* optio ignota recusatur ANTE mundum - olim tacite neglecta: cursus
  * TOTUS (XX minuta) pro errore scripturae (M5b I.8) */
 interior vacuum
@@ -876,6 +894,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL, NIHIL },
     { "cursor porta effusio", _sectio_cursor_porta_effusio, NIHIL,
       NIHIL, NIHIL, NIHIL },
+    { "cursor datum absens", _sectio_cursor_datum_absens, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { "cursor optio ignota", _sectio_cursor_optio_ignota, NIHIL,
         NIHIL, NIHIL, NIHIL },
     { "cursor sine tecto", _sectio_cursor_tectum, NIHIL, NIHIL, NIHIL,

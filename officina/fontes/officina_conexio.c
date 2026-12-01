@@ -46,6 +46,12 @@ structura Conexio {
                Xar* translationes;     /* s32* (una per modulum) */
                Xar* functiones_nexae;  /* ConexioFunctioNexa valore */
                Xar* decipulae;         /* chorda valore (tituli) */
+               Xar* absentia;          /* chorda valore: data externa
+                                        * insoluta, index = loculus */
+               Xar* vocata;            /* b32 valore, parallela
+                                        * symbolis: symbolum alicubi
+                                        * directe VOCATUR (ergo
+                                        * functio, non datum) */
                Xar* signaturae_visae;  /* ConexioSignaturaVisa,
                                         * parallela symbolis */
                b32 nexum;
@@ -231,7 +237,9 @@ conexio_creare (
         (i32)magnitudo(s32*));
     conexio->functiones_nexae = xar_creare(piscina,
         (i32)magnitudo(ConexioFunctioNexa));
-    conexio->decipulae = xar_creare(piscina, (i32)magnitudo(chorda));
+    conexio->decipulae  = xar_creare(piscina, (i32)magnitudo(chorda));
+    conexio->absentia   = xar_creare(piscina, (i32)magnitudo(chorda));
+    conexio->vocata     = xar_creare(piscina, (i32)magnitudo(b32));
     conexio->signaturae_visae = xar_creare(piscina,
         (i32)magnitudo(ConexioSignaturaVisa));
 
@@ -240,7 +248,8 @@ conexio_creare (
         || conexio->index_titulorum == NIHIL
         || conexio->translationes == NIHIL
         || conexio->functiones_nexae == NIHIL
-        || conexio->decipulae == NIHIL)
+        || conexio->decipulae == NIHIL || conexio->absentia == NIHIL
+        || conexio->vocata == NIHIL)
     {
         redde NIHIL;
     }
@@ -374,6 +383,57 @@ conexio_modulum_addere (
             redde FALSUM;
         }
         *locellus_translationis = translatio;
+
+        /* symbola directe vocata notare (M5b II.1b): externum sine
+         * signatura quod VOCATUR functio est (fixurae manu scriptae
+         * signaturas omittunt), non datum absens */
+        {
+            i32 f;
+            i32 nf = xar_numerus(modulus->functiones);
+
+            dum (xar_numerus(conexio->vocata)
+                < xar_numerus(conexio->symbola))
+            {
+                b32* signum = xar_addere(conexio->vocata);
+
+                si (signum == NIHIL)
+                {
+                    redde FALSUM;
+                }
+                *signum = FALSUM;
+            }
+            per (f = ZEPHYRUM; f < nf; f += I)
+            {
+                constans MedullaFunctio* functio =
+                    *(MedullaFunctio**)xar_obtinere(
+                        modulus->functiones, f);
+                i32 b;
+                i32 nb = xar_numerus(functio->blocci);
+
+                per (b = ZEPHYRUM; b < nb; b += I)
+                {
+                    constans MedullaBloccus* bloccus =
+                        xar_obtinere(functio->blocci, b);
+                    i32 k;
+                    i32 nk = xar_numerus(bloccus->instructiones);
+
+                    per (k = ZEPHYRUM; k < nk; k += I)
+                    {
+                        constans MedullaInstructio* instructio =
+                            xar_obtinere(bloccus->instructiones, k);
+
+                        si (   instructio->op == (s32)MEDULLA_OP_VOCARE
+                            && instructio->a.genus
+                                == MEDULLA_OPERANDUM_SYMBOLUM)
+                        {
+                            *(b32*)xar_obtinere(conexio->vocata,
+                                (i32)translatio[
+                                    instructio->a.datum.index]) = VERUM;
+                        }
+                    }
+                }
+            }
+        }
         redde !fractum;
     }
 }
@@ -479,6 +539,37 @@ conexio_nectere (
                 symbolum->genus            = CONEXIO_SYMBOLUM_CELLA;
                 symbolum->sedes            = cella;
                 conexio->numerus_cellarum  += I;
+            }
+            alioquin si (   ((ConexioSignaturaVisa*)xar_obtinere(
+                                 conexio->signaturae_visae, i))
+                                 ->signatura == NIHIL
+                         && !*(b32*)xar_obtinere(conexio->vocata, i))
+            {
+                /* insolutum SINE signatura = DATUM externum absens
+                 * (M5b II.1b): sedes in spatio numquam legibili -
+                 * olim descriptor decipulae inter globalia, cuius
+                 * octeti (et vicinorum) ut data legebantur */
+                chorda* titulus_absentis;
+                   s32  loculus = (s32)xar_numerus(conexio->absentia);
+                vacuum* sedes   = regio_absentiae_sedes(
+                    conexio->regio, loculus);
+
+                si (sedes == NIHIL)
+                {
+                    _querelam_ponere(conexio,
+                        "data externa absentia nimia");
+                    conexio->querela_symbolum = symbolum->titulus;
+                    redde FALSUM;
+                }
+                titulus_absentis = xar_addere(conexio->absentia);
+                si (titulus_absentis == NIHIL)
+                {
+                    _querelam_ponere(conexio, "globalia exhausta");
+                    redde FALSUM;
+                }
+                *titulus_absentis  = symbolum->titulus;
+                symbolum->genus    = CONEXIO_SYMBOLUM_ABSENS;
+                symbolum->sedes    = sedes;
             }
             alioquin
             {
@@ -691,6 +782,21 @@ conexio_numerus_cellarum (
     constans Conexio* conexio)
 {
     redde conexio->numerus_cellarum;
+}
+
+i32
+conexio_numerus_absentium (
+    constans Conexio* conexio)
+{
+    redde xar_numerus(conexio->absentia);
+}
+
+constans chorda*
+conexio_absens_obtinere (
+    constans Conexio* conexio,
+                 s32  index)
+{
+    redde xar_obtinere_s(conexio->absentia, index);
 }
 
 i32

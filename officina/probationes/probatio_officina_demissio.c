@@ -364,6 +364,43 @@ _imaginem_mancam_probare (
         "datum initiatore inaestimabili: falsus") >= I);
 }
 
+/* M5b II.1b: globale EXPORTATUM cuius imago manca est NON definitur
+ * - moduli alii symbolum insolutum vident et lectio eorum halitu
+ * nominato finitur ('datum externum non solutum'), numquam octetos
+ * zephyros legit. Staticum mancum definitum manet (usus in modulo
+ * iam sistit). */
+interior vacuum
+_mancum_patens_probare (
+    CredoContextus* c)
+{
+    constans character* fons =
+        "struct Par { int a; int b; };\n"
+        "struct Par par;\n"
+        "const long patens =\n"
+        "    (long)((char*)&par.b - (char*)&par.a);\n"
+        "static const long clausum =\n"
+        "    (long)((char*)&par.b - (char*)&par.a);\n"
+        "const long integrum = 9;\n"
+        "long alia(void) { return integrum; }\n";
+    MedullaModulus* modulus;
+            chorda  scriptura;
+
+    si (c->datum == NIHIL)
+    {
+        redde;
+    }
+    modulus = _demittere(c->piscina, (SilvaPiscina*)c->datum,
+        _ch(fons), "patens.c");
+    CREDO_NECESSE_NON_NIHIL (modulus);
+    scriptura = medulla_textum_scribere(c->piscina, modulus);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura, "datum $patens "),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura, "datum $integrum "), I);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura, "datum $par "), I);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura,
+        "datum $patens_c.clausum "), I);
+}
+
 /* M5b I.7: lexicon officinae = ISO + '\n' + POSIX + suffixum quod
  * __ARM_FEATURE_SHA2 tollit (post definitionem lexici POSIX) */
 interior vacuum
@@ -917,6 +954,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "demissionem: officina/probationes/fixa/inscriptiones.c",
         _inscriptiones_probare, _silvam_parare, _silvam_purgare, NIHIL,
         NIHIL },
+    { "imago manca exportata", _mancum_patens_probare,
+        _silvam_parare, _silvam_purgare, NIHIL, NIHIL },
     { "imago statica incompleta", _imaginem_mancam_probare,
         _silvam_parare, _silvam_purgare, NIHIL, NIHIL },
     { "lexicon officinae", _lexicon_probare, NIHIL, NIHIL, NIHIL,

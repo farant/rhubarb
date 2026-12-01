@@ -6614,3 +6614,52 @@ decipulae | 3 vitia | 0 ruinae | 22 tempora | 0 nexus fracti / 476`
 sonitus, calendarium, cantus (bad exit -> pass), unitates (sistere
 -> pass). Load noise: temperley passed, xar timed out. Gate
 `cursor`: 199 sanae.
+
+## 2026-11-30 — M5b II.1b: absent external data halts by name
+
+INTENTIO: II.1 left a use of an incomplete object from another
+module uncaught, and the linker gave every unresolved external a
+trap descriptor among the globals that a data read took for the
+data (ledger wish 01M7NECY; plan task 1b, added today).
+
+RELATIO: an unresolved external with no function signature and no
+direct call is ABSENT DATA. It gets a slot in a range the regio
+reserves unreadable (512 slots of 1 GiB at 0x301000000000), and the
+interpreter's memory check halts VITIUM `datum externum non solutum:
+<titulus>` on any access. demissio no longer defines a non-static
+global whose image is incomplete, so other modules get that halt.
+The medulla text format gained nothing. Full account, the reason for
+the "no direct call" clause and the limits: conexio worklog.
+
+The red tests showed the fault was worse than an unnamed halt: four
+probes, one 5,000,000 bytes into an absent symbol, returned
+normally.
+
+Changed from the header text: no `regio_absentiam_reservare` (the
+range is mapped with the regio, at a fixed address); the branch for
+calling an absent symbol was removed as unreachable. Lexicon:
+`PROT_NONE`, certified (auspex plant red, restored).
+
+Speed, interpreted ms before -> after (mensura_nativa, median of 5):
+180.0 -> 179.1, 985.4 -> 969.5, 1012.9 -> 1026.4.
+
+Tests: conexio "data externa absentia", machinula "datum externum
+absens", demissio "imago manca exportata", lanceatores "cursor datum
+absens". One older conexio expectation changed (a function external
+now carries a signature). Plants: five, all red then green, sources
+IDEM (range check off; slots coincide; call mark ignored; signature
+ignored; incomplete exported global still defined). Officina 19/19;
+examen-corpus holds.
+
+Cursor sweep: `218 praeteritae | 8 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 24 tempora | 0 nexus fracti / 476`
+(II.1: 219 | 9 | 0 | 223 | 3 | 0 | 22). The three faults are now
+named: speculum and speculum_fontium (`capsula_speculi_hospes`),
+vitrea_servus (`capsula_templates`) - generated capsules outside the
+world. No suite newly passes, as expected. Load noise: temperley and
+contractio timed out. Gate `cursor`: 199 sanae.
+
+Named limits: a host built-in handed a pointer into the range kills
+the process (a RUINA line, never wrong data); native code faults
+unnamed; a signature-less symbol only ever called through a pointer
+halts with the data text.

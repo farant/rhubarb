@@ -5337,6 +5337,14 @@ _data_globalia (
         {
             _notare(d, nodus, "initiator staticus inaestimabilis");
             _mancum_notare(d, symbolum);
+            /* exportatum mancum NON definitur (M5b II.1b): moduli
+             * alii symbolum insolutum vident - lectio eorum 'datum
+             * externum non solutum' sistit. Staticum manet (usus in
+             * hoc modulo iam sistunt). */
+            si ((symbolum->repositio & REPOSITIO_STATICA) == ZEPHYRUM)
+            {
+                (vacuum)medulla_datum_retrahere(d->modulus, datum);
+            }
         }
     }
 }

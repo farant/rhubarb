@@ -2002,6 +2002,94 @@ _sectio_inscriptiones (
     regio_destruere(regio);
 }
 
+
+/* ==================================================
+ * PROBARE: datum externum absens (M5b II.1b) - lectio, scriptura et
+ * index longinquus per symbolum datorum insolutum HALITU NOMINATO
+ * finiuntur (olim: octeti descriptoris decipulae, globalia vicina,
+ * aut ruina interpretis)
+ * ================================================== */
+
+interior vacuum
+_sectio_datum_absens (
+    CredoContextus* c)
+{
+    constans character* textus =
+        "modulus \"absens.c\"\n"
+        "\n"
+        "functio $legit () -> s64\n"
+        "@initium:\n"
+        "    %p = locus $tabula_absens\n"
+        "    %v = legere.i64 %p\n"
+        "    redde %v\n"
+        "\n"
+        "functio $scribit () -> s64\n"
+        "@initium:\n"
+        "    %p = locus $tabula_absens\n"
+        "    %k = movere.i64 7\n"
+        "    scribere.i64 %p, %k\n"
+        "    redde %k\n"
+        "\n"
+        "functio $procul () -> s64\n"
+        "@initium:\n"
+        "    %p = locus $tabula_absens\n"
+        "    %q = addere.i64 %p, 5000000\n"
+        "    %v = legere.i64 %q\n"
+        "    redde %v\n"
+        "\n"
+        "functio $altera () -> s64\n"
+        "@initium:\n"
+        "    %p = locus $altera_absens\n"
+        "    %v = legere.i64 %p\n"
+        "    redde %v\n"
+        "\n"
+        "functio $sana () -> s64\n"
+        "@initium:\n"
+        "    %k = movere.i64 42\n"
+        "    redde %k\n";
+    hic_manens constans structura {
+        constans character* functio;
+        constans character* nuntius;
+    } casus_absentes[] = {
+        { "legit", "datum externum non solutum: tabula_absens" },
+        { "scribit", "datum externum non solutum: tabula_absens" },
+        { "procul", "datum externum non solutum: tabula_absens" },
+        { "altera", "datum externum non solutum: altera_absens" }
+    };
+              Regio* regio = NIHIL;
+          Machinula* machinula = _machinulam_parare(c->piscina,
+              _ch(textus), &regio);
+    MachinulaExitus exitus;
+                s32 k;
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(casus_absentes)
+            / magnitudo(casus_absentes[ZEPHYRUM]));
+        k++)
+    {
+        exitus = machinula_currere(machinula,
+            _ch(casus_absentes[k].functio));
+        si (   exitus.genus != MACHINULA_VITIUM
+            || !chorda_aequalis_literis(exitus.nuntius,
+                   casus_absentes[k].nuntius))
+        {
+            imprimere("DISPAR %s: genus %d '%.*s'\n",
+                casus_absentes[k].functio, (int)exitus.genus,
+                (int)exitus.nuntius.mensura,
+                (constans character*)exitus.nuntius.datum);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+        CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+            casus_absentes[k].nuntius));
+    }
+    /* functio quae absentia non tangit integra currit */
+    exitus = machinula_currere(machinula, _ch("sana"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == 42);
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -2034,6 +2122,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "inscriptiones", _sectio_inscriptiones, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "datum externum absens", _sectio_datum_absens, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -182,6 +182,52 @@ Five suites fail assertions interpreted and pass native. Causes:
   ignored; the refusal case accepted. All red, IDEM.
 - [ ] **Step 7:** sweep, gate, commit on Fran's word.
 
+### Task 1b: absent external data halts by name (added 2026-11-30)
+
+Added after Task 1 by Fran's decision: Task 1 left a use of an
+incomplete object from ANOTHER module uncaught, and the linker gives
+every unresolved external a 16-byte trap record among the globals,
+which a data read takes for the data (ledger wish 01M7NECY: three
+unnamed faults in the sweep, one interpreter crash in slice 1).
+
+**Files:**
+- Modify: `officina/fontes/officina_conexio.{c,h}`,
+  `officina/fontes/officina_regio.{c,h}`,
+  `officina/fontes/officina_machinula.c`,
+  `officina/fontes/officina_demissio.c`; `officina/amalgama/officina.h`
+  by hand, amalgam regenerated.
+- Test: `probatio_officina_conexio.c`, `_machinula.c`, `_demissio.c`,
+  `_lanceatores.c`.
+
+**Interfaces:**
+- Produces: an unresolved external with no function signature is
+  ABSENT DATA: `conexio_numerus_absentium`,
+  `conexio_absens_obtinere`; its address lies in a range reserved
+  unreadable (`regio_absentiam_reservare`, one 4 GiB slot per
+  symbol). Any interpreted read or write through it halts VITIUM
+  `datum externum non solutum: <titulus>`. A call to it keeps
+  `decipula vocata: <titulus>`.
+- demissio does not define a non-static global whose image is
+  incomplete (Task 1's rule across modules). The medulla text format
+  gains no word.
+- Named limit unless cheap: natively compiled code touching absent
+  data comes back as the existing unnamed memory fault.
+
+- [ ] **Step 1: Write the failing tests.** conexio `"data externa
+  absentia"`; machinula `"datum externum absens"` (read, write, an
+  index 5,000,000 bytes in, a second symbol, an untouched function);
+  demissio `"imago manca exportata"`; lanceatores `"cursor datum
+  absens"` (probatio_speculum).
+- [ ] **Step 2:** -> FRACTA. **Step 3:** implement; measure the
+  interpreted column of `./officina/mensura_nativa.sh` before and
+  after (one more comparison per memory access) and report it.
+- [ ] **Step 4:** green; sweep; gate.
+- [ ] **Step 5: Plants:** range check off; slots overlapping (second
+  symbol named as the first); signature ignored (a function external
+  becomes absent data); incomplete exported global still defined.
+  All red, IDEM.
+- [ ] **Step 6:** commit on Fran's word.
+
 ### Task 2: `HUGE_VAL` is infinity
 
 **Files:**

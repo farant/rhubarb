@@ -316,6 +316,10 @@ int medulla_functio_terminata(const MedullaFunctio* functio);
 MedullaDatum* medulla_datum_creare(MedullaModulus* modulus,
     OfficinaChorda titulus, unsigned int magnitudo_octetorum,
     unsigned int ordinatio);
+/* definitionem dati NOVISSIMI retrahere (symbolum iterum externum);
+ * 0 si datum non novissimum moduli est */
+int medulla_datum_retrahere(MedullaModulus* modulus,
+    MedullaDatum* datum);
 int medulla_datum_scribere(MedullaDatum* datum, unsigned int offset,
     const unsigned char* octeti, unsigned int numerus);
 int medulla_relocationem_addere(MedullaDatum* datum,
@@ -376,6 +380,10 @@ void* regio_basis(const Regio* regio);
 size_t regio_magnitudo_tota(const Regio* regio);
 int regio_continet(const Regio* regio, const void* locus);
 
+/* spatium absentiae (M5b II.1b): loculus numquam legibilis per
+ * symbolum datorum externum insolutum */
+void* regio_absentiae_sedes(const Regio* regio, int index);
+int regio_absentiae_index(const void* locus);
 void regio_custodiam_ponere(Regio* regio, int custodia);
 int regio_custodia(const Regio* regio);
 
@@ -410,7 +418,8 @@ typedef enum {
     CONEXIO_SYMBOLUM_FUNCTIO,
     CONEXIO_SYMBOLUM_DATUM,
     CONEXIO_SYMBOLUM_CELLA,
-    CONEXIO_SYMBOLUM_DECIPULA
+    CONEXIO_SYMBOLUM_DECIPULA,
+    CONEXIO_SYMBOLUM_ABSENS
 } ConexioSymbolumGenus;
 
 #define CONEXIO_SIGNUM_INTERPRETATUM 1
@@ -464,6 +473,9 @@ const MedullaModulus* conexio_modulum_obtinere(
 
 unsigned int conexio_numerus_datorum(const Conexio* conexio);
 unsigned int conexio_numerus_cellarum(const Conexio* conexio);
+unsigned int conexio_numerus_absentium(const Conexio* conexio);
+const OfficinaChorda* conexio_absens_obtinere(
+    const Conexio* conexio, int index);
 unsigned int conexio_numerus_decipularum(const Conexio* conexio);
 const OfficinaChorda* conexio_decipulam_obtinere(
     const Conexio* conexio, int index);
