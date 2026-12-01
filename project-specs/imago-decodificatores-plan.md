@@ -524,6 +524,20 @@ samplings are refused as `NON_SUSTENTATUM` until T7.
 **Interfaces:** Consumes T6. Produces sequential decode for all four
 samplings; this is what T9 scales.
 
+**Added 2026-12-01 (Fran: "if we can reasonably decode the jpeg file its
+probably better to do so"):** default Huffman tables. A scan that needs a
+DC/AC table slot never defined by DHT gets the JPEG standard's Annex K
+tables (typed in from the standard), as libjpeg does for Motion JPEG
+(`std_huff_tables`). This replaces T6's "tabula Huffman absens"
+CAPUT_MALUM refusal, and sets the new flag `IMAGO_NOTA_TABULAE_PRAEFINITAE`
+(0x10, `imago_forma.h`; Fran approved the header addition 2026-12-01). A
+missing **quantisation** table stays CAPUT_MALUM:
+there is no convention for that. Test `_tabulae_praefinitae_probare`:
+every DHT stripped from a 4:4:4 q75 fixture (cjpeg without `-optimize`
+writes exactly the Annex K tables) decodes == the djpeg golden of the
+unstripped file, with `notae & IMAGO_NOTA_TABULAE_PRAEFINITAE` set; the
+unstripped file has notae 0.
+
 - [ ] **Step 1: Measure.**
   - Which upsampler djpeg 3.0.3 uses for h1v2 (4:4:0): fancy or
     replicate. Compare a 1x2 fixture's chroma against both by a quick
@@ -876,3 +890,12 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   - `_caput_probare` checks dims + status + causa. Component count and
     the progressive flag are not ImagoRelatio fields (T1 header).
   - 16-bit DQT > 32767 is not wrapped as libjpeg's SIMD build does.
+- **T7:** subsampling + fancy upsampling (exact djpeg model: clamp
+  neighbours to the real component size, fancy only when chroma width
+  > 2 except h1v2), streaming vs full planes, separate scans, Annex K
+  default tables + IMAGO_NOTA_TABULAE_PRAEFINITAE, repo JPEGs by SHA-256.
+  15/15 on the first run. stb frozen at max delta 3. Rulings:
+  - h1v2 = fancy (read from jdsample.c, not modelled in Python).
+  - The last-column plant is not caught by minimae (cjpeg edge-replicated
+    padding) but is caught by 4 other sections; no change.
+  - The band lags one MCU row in streaming mode.

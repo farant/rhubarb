@@ -140,6 +140,8 @@ imago_status_titulus (
 #define IMAGO_NOTA_POST_FINEM      0x04 /* data post EOI, IEND, zlib */
 /* fragmentum accessorium omissum */
 #define IMAGO_NOTA_CRC_ACCESSORII  0x08
+/* JPEG sine DHT: tabulae Huffman Annex K suppositae (Motion JPEG) */
+#define IMAGO_NOTA_TABULAE_PRAEFINITAE 0x10
 
 
 /* ==================================================

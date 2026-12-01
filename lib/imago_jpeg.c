@@ -112,10 +112,24 @@ nomen structura {
     i32 tabula_dc;
     i32 tabula_ac;
     /* arithmetica insignata: involutio definita */
-    i32  praedictor;
-    i32  quadra_versus;     /* quadra per versum (MCU impleta) */
-     i8* plana;             /* quadra_versus*8 x v*8 specimina */
+    i32 praedictor;
+    i32 quadra_versus;     /* quadra per versum (MCU impleta) */
+    i32 latitudo_vera;     /* ceil(latitudo * h / hmax) */
+    i32 altitudo_vera;     /* ceil(altitudo * v / vmax) */
+    i32 ratio_h;           /* hmax / h: I aut II */
+    i32 ratio_v;           /* vmax / v: I aut II */
+    /* plena: planum totum; fluens: versus MCU currens */
+     i8* plana;
+    /* fluens: versus MCU sequens (upsampling versum infra poscit) */
+     i8* plana_proxima;
+    /* fluens: versus ultimus versus MCU prioris */
+     i8* supra;
+    /* versus post upsampling (latitudo specimina) */
+     i8* versus_ampliatus;
+    /* quo quadra scansionis currentis scribuntur */
+     i8* scopus;
     i32  gradus_planae;
+    b32  decodificatus;
 } JpegComponens;
 
 structura ImagoJpeg {
@@ -169,7 +183,10 @@ structura ImagoJpeg {
     /* fascia */
                i8* fascia;
               i32  fascia_versus;
+              i32  fascia_proxima;
               b32  finitum;
+              b32  plena;         /* scansiones plures: plana tota */
+              b32  finis_visus;   /* EOI aut finis datorum */
 };
 
 
@@ -886,10 +903,18 @@ _sof_legere (
         j->hmax       = I;
         j->vmax       = I;
     }
-    si (j->hmax > I || j->vmax > I)
+    /* rationes subsampulationis I aut II in utroque axe (4:4:4,
+     * 4:2:2, 4:2:0, 4:4:0); aliae nominatim recusantur */
+    per (k = 0; k < III && k < j->componentes; k++)
     {
-        _differre(j, IMAGO_STATUS_NON_SUSTENTATUM,
-            "chroma deminutum (T7)");
+        si (   j->hmax % j->comp[k].h != 0
+            || j->vmax % j->comp[k].v != 0
+            || j->hmax / j->comp[k].h > II
+            || j->vmax / j->comp[k].v > II)
+        {
+            _differre(j, IMAGO_STATUS_NON_SUSTENTATUM,
+                "factores subsampulationis ultra II");
+        }
     }
 
     /* scala (T9) et limites */
@@ -994,6 +1019,7 @@ _sos_legere (
 #define AMBULATIO_CAPUT    I   /* usque ad SOF */
 #define AMBULATIO_TABULAE  II  /* usque ad SOS primum */
 #define AMBULATIO_FINIS    III /* post scansionem usque ad EOI */
+#define AMBULATIO_INTER    IV  /* inter scansiones: ad SOS aut EOI */
 
 /* positus = initium (post SOI aut ad signum post scansionem); redde
  * status. In TABULAE consistit post segmentum SOS (j->positus = initium
@@ -1031,9 +1057,10 @@ _signa_ambulare (
         }
         si (i + I >= j->mensura)
         {
-            si (modus == AMBULATIO_FINIS)
+            si (modus == AMBULATIO_FINIS || modus == AMBULATIO_INTER)
             {
-                j->relatio->notae |= IMAGO_NOTA_SINE_FINE;
+                j->relatio->notae  |= IMAGO_NOTA_SINE_FINE;
+                j->finis_visus     = VERUM;
                 redde IMAGO_STATUS_BENE;
             }
             redde _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
@@ -1043,7 +1070,7 @@ _signa_ambulare (
 
         si (m == SIGNUM_EOI)
         {
-            si (modus != AMBULATIO_FINIS)
+            si (modus != AMBULATIO_FINIS && modus != AMBULATIO_INTER)
             {
                 redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
                     "EOI ante scansionem");
@@ -1052,6 +1079,7 @@ _signa_ambulare (
             {
                 j->relatio->notae |= IMAGO_NOTA_POST_FINEM;
             }
+            j->finis_visus = VERUM;
             redde IMAGO_STATUS_BENE;
         }
         si (   (m >= SIGNUM_RST_PRIMUM && m <= SIGNUM_RST_PRIMUM + VII)
@@ -1230,143 +1258,148 @@ imago_jpeg_caput (
 
 
 /* ==================================================
- * Aperire
+ * Tabulae Huffman praefinitae (norma JPEG, Annex K)
  * ================================================== */
 
-ImagoJpeg*
-imago_jpeg_aperire (
-               constans i8* datum,
-                       i32  mensura,
-    constans ImagoOptiones* optiones,
-                   Piscina* piscina,
-              ImagoRelatio* relatio)
+/* Motion JPEG DHT omittit: tabulae Annex K in sedes 0 et I, ut libjpeg
+ * (std_huff_tables). Ex norma; cjpeg sine -optimize easdem scribit. */
+hic_manens constans i8 K_DC_LUCIS_BITS[XVI] = {
+    0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 };
+hic_manens constans i8 K_DC_CHROMA_BITS[XVI] = {
+    0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0 };
+hic_manens constans i8 K_DC_VALORES[XII] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+hic_manens constans i8 K_AC_LUCIS_BITS[XVI] = {
+    0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 0x7D };
+hic_manens constans i8 K_AC_LUCIS_VALORES[CLXII] = {
+    0x01, 0x02, 0x03, 0x00, 0x04, 0x11, 0x05, 0x12, 0x21, 0x31, 0x41,
+    0x06, 0x13, 0x51, 0x61, 0x07, 0x22, 0x71, 0x14, 0x32, 0x81, 0x91,
+    0xA1, 0x08, 0x23, 0x42, 0xB1, 0xC1, 0x15, 0x52, 0xD1, 0xF0, 0x24,
+    0x33, 0x62, 0x72, 0x82, 0x09, 0x0A, 0x16, 0x17, 0x18, 0x19, 0x1A,
+    0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x34, 0x35, 0x36, 0x37, 0x38,
+    0x39, 0x3A, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x53,
+    0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A, 0x63, 0x64, 0x65, 0x66,
+    0x67, 0x68, 0x69, 0x6A, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79,
+    0x7A, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8A, 0x92, 0x93,
+    0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9A, 0xA2, 0xA3, 0xA4, 0xA5,
+    0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7,
+    0xB8, 0xB9, 0xBA, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9,
+    0xCA, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9, 0xDA, 0xE1,
+    0xE2, 0xE3, 0xE4, 0xE5, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xF1, 0xF2,
+    0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA };
+hic_manens constans i8 K_AC_CHROMA_BITS[XVI] = {
+    0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 0x77 };
+hic_manens constans i8 K_AC_CHROMA_VALORES[CLXII] = {
+    0x00, 0x01, 0x02, 0x03, 0x11, 0x04, 0x05, 0x21, 0x31, 0x06, 0x12,
+    0x41, 0x51, 0x07, 0x61, 0x71, 0x13, 0x22, 0x32, 0x81, 0x08, 0x14,
+    0x42, 0x91, 0xA1, 0xB1, 0xC1, 0x09, 0x23, 0x33, 0x52, 0xF0, 0x15,
+    0x62, 0x72, 0xD1, 0x0A, 0x16, 0x24, 0x34, 0xE1, 0x25, 0xF1, 0x17,
+    0x18, 0x19, 0x1A, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x35, 0x36, 0x37,
+    0x38, 0x39, 0x3A, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A,
+    0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A, 0x63, 0x64, 0x65,
+    0x66, 0x67, 0x68, 0x69, 0x6A, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78,
+    0x79, 0x7A, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8A,
+    0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9A, 0xA2, 0xA3,
+    0xA4, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xB2, 0xB3, 0xB4, 0xB5,
+    0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7,
+    0xC8, 0xC9, 0xCA, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9,
+    0xDA, 0xE2, 0xE3, 0xE4, 0xE5, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xF2,
+    0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA };
+
+/* tabulam Annex K in sedem (0 aut I) construere */
+interior vacuum
+_tabulam_praefinitam (
+     JpegHuffman* tabula,
+             b32  continuus,
+             i32  sedes)
 {
-      ImagoJpeg* j;
-    ImagoStatus  status;
+    constans i8* bits;
+    constans i8* valores;
             i32  k;
 
-    si (piscina == NIHIL)
+    si (continuus)
     {
-        redde NIHIL;
+        bits     = sedes == 0 ? K_DC_LUCIS_BITS : K_DC_CHROMA_BITS;
+        valores  = K_DC_VALORES;
     }
-    si (relatio == NIHIL)
+    alioquin
     {
-        relatio = (ImagoRelatio*)piscina_conari_allocare(piscina,
-            magnitudo(ImagoRelatio));
-        si (relatio == NIHIL)
-        {
-            redde NIHIL;
-        }
+        bits = sedes == 0 ? K_AC_LUCIS_BITS : K_AC_CHROMA_BITS;
+        valores = sedes
+            == 0 ? K_AC_LUCIS_VALORES : K_AC_CHROMA_VALORES;
     }
-    status = _initium_probare(datum, mensura, relatio);
-    si (status != IMAGO_STATUS_BENE)
+    tabula->numerus = 0;
+    per (k = 0; k < XVI; k++)
     {
-        redde NIHIL;
+        tabula->numerus += (i32)bits[k];
     }
-    j = (ImagoJpeg*)piscina_conari_allocare(piscina,
-        magnitudo(ImagoJpeg));
-    si (j == NIHIL)
-    {
-        _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
-        redde NIHIL;
-    }
-    memset(j, ZEPHYRUM, magnitudo(*j));
-    j->datum            = datum;
-    j->mensura          = mensura;
-    j->relatio          = relatio;
-    j->piscina          = piscina;
-    j->dilata           = IMAGO_STATUS_BENE;
-    j->segmenta_petita  = optiones != NIHIL && optiones->segmenta;
-
-    status = _signa_ambulare(j, II, AMBULATIO_TABULAE, optiones);
-    si (status != IMAGO_STATUS_BENE)
-    {
-        redde NIHIL;
-    }
-    si (j->dilata != IMAGO_STATUS_BENE)
-    {
-        _recusare(relatio, j->dilata, j->dilata_causa);
-        redde NIHIL;
-    }
-    si (j->scansio_numerus != j->componentes)
-    {
-        _recusare(relatio, IMAGO_STATUS_NON_SUSTENTATUM,
-            "scansiones separatae (T7)");
-        redde NIHIL;
-    }
-
-    /* tabulae scansionis definitae? (tabulae K.3 praefinitae non
-     * supplentur: Motion JPEG solum eas omittit) */
-    per (k = 0; k < j->componentes; k++)
-    {
-        JpegComponens* c = &j->comp[k];
-
-        si (   !j->quant_definita[c->tabula_quant]
-            || !j->dc[c->tabula_dc].definita
-            || !j->ac[c->tabula_ac].definita)
-        {
-            _recusare(relatio, IMAGO_STATUS_CAPUT_MALUM,
-                "tabula quantizationis aut Huffman absens");
-            redde NIHIL;
-        }
-    }
-
-    /* spatium coloris (default_decompress_parms libjpeg) */
-    si (j->componentes == III)
-    {
-        si (j->jfif)
-        {
-            j->rgb = FALSUM;
-        }
-        alioquin si (j->adobe)
-        {
-            j->rgb = j->adobe_transformatio == 0;
-        }
-        alioquin
-        {
-            j->rgb = j->comp[0].identitas == 'R'
-                && j->comp[1].identitas == 'G'
-                && j->comp[2].identitas == 'B';
-        }
-    }
-
-    /* geometria MCU et planae */
-    j->mcu_latitudo = (j->latitudo + VIII * j->hmax - I)
-        / (VIII * j->hmax);
-    j->mcu_altitudo = (j->altitudo + VIII * j->vmax - I)
-        / (VIII * j->vmax);
-    per (k = 0; k < j->componentes; k++)
-    {
-        JpegComponens* c = &j->comp[k];
-
-        c->quadra_versus = j->mcu_latitudo * c->h;
-        c->gradus_planae = c->quadra_versus * VIII;
-        c->plana = (i8*)piscina_conari_allocare(piscina,
-            (memoriae_index)c->gradus_planae * (memoriae_index)(c->v
-            * VIII));
-        si (c->plana == NIHIL)
-        {
-            _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
-            redde NIHIL;
-        }
-    }
-    j->fascia_versus = VIII * j->vmax;
-    j->fascia = (i8*)piscina_conari_allocare(piscina,
-        (memoriae_index)j->latitudo * IV
-        * (memoriae_index)j->fascia_versus);
-    si (j->fascia == NIHIL)
-    {
-        _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
-        redde NIHIL;
-    }
-    relatio->status = IMAGO_STATUS_BENE;
-    redde j;
+    memcpy(tabula->valores, valores, (size_t)tabula->numerus);
+    (vacuum)_huffman_construere(tabula, bits, continuus);
 }
 
 
 /* ==================================================
- * Decodificatio MCU
+ * Scansio: initium, quadra, versus
  * ================================================== */
+
+/* tabulas scansionis probare (Annex K pro sedibus 0/I vacuis), lectorem
+ * et praedictores renovare */
+interior ImagoStatus
+_scansionem_incipere (
+    ImagoJpeg* j)
+{
+    i32 s;
+
+    per (s = 0; s < j->scansio_numerus; s++)
+    {
+        JpegComponens* c = &j->comp[j->scansio_ordo[s]];
+
+        si (!j->quant_definita[c->tabula_quant])
+        {
+            redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+                "tabula quantizationis absens");
+        }
+        si (!j->dc[c->tabula_dc].definita)
+        {
+            si (c->tabula_dc > I)
+            {
+                redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+                    "tabula Huffman absens");
+            }
+            _tabulam_praefinitam(&j->dc[c->tabula_dc], VERUM,
+                c->tabula_dc);
+            j->relatio->notae |= IMAGO_NOTA_TABULAE_PRAEFINITAE;
+        }
+        si (!j->ac[c->tabula_ac].definita)
+        {
+            si (c->tabula_ac > I)
+            {
+                redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+                    "tabula Huffman absens");
+            }
+            _tabulam_praefinitam(&j->ac[c->tabula_ac], FALSUM,
+                c->tabula_ac);
+            j->relatio->notae |= IMAGO_NOTA_TABULAE_PRAEFINITAE;
+        }
+        si (j->plena)
+        {
+            si (c->decodificatus)
+            {
+                redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+                    "componens in scansionibus duabus");
+            }
+            c->decodificatus = VERUM;
+        }
+        c->praedictor = 0;
+    }
+    j->alveus             = 0;
+    j->bitus              = 0;
+    j->ficti              = 0;
+    j->signum_pendens     = 0;
+    j->restitutiones      = 0;
+    j->mcu_in_intervallo  = 0;
+    redde IMAGO_STATUS_BENE;
+}
 
 /* recusare in medio scansionis: fictis consumptis truncatio est */
 interior b32
@@ -1451,7 +1484,7 @@ _restituere (
 {
     i32 exspectatum;
     i32 integri;
-    i32 k;
+    i32 s;
 
     integri = (j->bitus - j->ficti) / VIII;
     si (integri > 0)
@@ -1473,73 +1506,154 @@ _restituere (
     j->ficti           = 0;
     j->signum_pendens  = 0;
     j->restitutiones++;
-    per (k = 0; k < j->componentes; k++)
+    per (s = 0; s < j->scansio_numerus; s++)
     {
-        j->comp[k].praedictor = 0;
+        j->comp[j->scansio_ordo[s]].praedictor = 0;
     }
     redde VERUM;
 }
 
-/* versum MCU decodificare in planas componentium */
+/* quadra scansionis non intertextae: ceil(cw/8) x ceil(ch/8), NON
+ * MCU impleta (Review Focus 2) */
+interior vacuum
+_quadra_separata (
+    constans JpegComponens* c,
+                       i32* per_versum,
+                       i32* versus)
+{
+    *per_versum  = (c->latitudo_vera + VII) / VIII;
+    *versus      = (c->altitudo_vera + VII) / VIII;
+}
+
+interior i32
+_versus_scansionis (
+    constans ImagoJpeg* j)
+{
+    i32 per_versum;
+    i32 versus;
+
+    si (j->scansio_numerus == I)
+    {
+        _quadra_separata(&j->comp[j->scansio_ordo[0]], &per_versum,
+            &versus);
+        redde versus;
+    }
+    redde j->mcu_altitudo;
+}
+
+/* restitutio ante MCU proximum si intervallum plenum */
 interior b32
-_versum_mcu_decodere (
+_restitutionem_curare (
     ImagoJpeg* j)
+{
+    si (j->intervallum > 0 && j->mcu_in_intervallo == j->intervallum)
+    {
+        si (!_restituere(j))
+        {
+            redde FALSUM;
+        }
+        j->mcu_in_intervallo = 0;
+    }
+    redde VERUM;
+}
+
+interior b32
+_post_mcu (
+    ImagoJpeg* j)
+{
+    si (_fictos_consumpsit(j))
+    {
+        _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
+        j->finitum = VERUM;
+        redde FALSUM;
+    }
+    j->mcu_in_intervallo++;
+    redde VERUM;
+}
+
+/* versum my scansionis currentis decodificare; quadra in c->scopus
+ * (planum plenum: offset versus iam additum a vocante) */
+interior b32
+_versum_scansionis_decodere (
+    ImagoJpeg* j,
+          i32  my)
 {
     s32 coef[LXIV];
     i32 mx;
+
+    si (j->scansio_numerus == I)
+    {
+         JpegComponens* c = &j->comp[j->scansio_ordo[0]];
+                   i32  per_versum;
+                   i32  versus;
+                    i8* scopus;
+
+        _quadra_separata(c, &per_versum, &versus);
+        scopus = c->scopus + (j->plena ? (memoriae_index)my * VIII
+            * (memoriae_index)c->gradus_planae : 0);
+        per (mx = 0; mx < per_versum; mx++)
+        {
+            si (   !_restitutionem_curare(j)
+                || !_quadrum_decodere(j, c, coef))
+            {
+                redde FALSUM;
+            }
+            _idct_integra(coef, j->quant[c->tabula_quant], scopus + mx
+                * VIII, c->gradus_planae);
+            si (!_post_mcu(j))
+            {
+                redde FALSUM;
+            }
+        }
+        redde VERUM;
+    }
 
     per (mx = 0; mx < j->mcu_latitudo; mx++)
     {
         i32 s;
 
-        si (   j->intervallum > 0
-            && j->mcu_in_intervallo == j->intervallum)
+        si (!_restitutionem_curare(j))
         {
-            si (!_restituere(j))
-            {
-                redde FALSUM;
-            }
-            j->mcu_in_intervallo = 0;
+            redde FALSUM;
         }
         per (s = 0; s < j->scansio_numerus; s++)
         {
-            JpegComponens* c = &j->comp[j->scansio_ordo[s]];
-                      i32  ordo_quadri;
-                      i32  columna_quadri;
+             JpegComponens* c = &j->comp[j->scansio_ordo[s]];
+                        i8* scopus;
+                       i32  ordo_quadri;
+                       i32  columna_quadri;
 
+            scopus = c->scopus + (j->plena ? (memoriae_index)my * c->v
+                * VIII * (memoriae_index)c->gradus_planae : 0);
             per (ordo_quadri = 0; ordo_quadri < c->v; ordo_quadri++)
             {
-                per (columna_quadri = 0; columna_quadri
-                    < c->h; columna_quadri++)
+                per (columna_quadri = 0; columna_quadri < c->h;
+                     columna_quadri++)
                 {
                     si (!_quadrum_decodere(j, c, coef))
                     {
                         redde FALSUM;
                     }
                     _idct_integra(coef, j->quant[c->tabula_quant],
-                        c->plana + ordo_quadri * VIII * c->gradus_planae
+                        scopus + ordo_quadri * VIII * c->gradus_planae
                         + (mx * c->h + columna_quadri) * VIII,
                         c->gradus_planae);
                 }
             }
         }
-        si (_fictos_consumpsit(j))
+        si (!_post_mcu(j))
         {
-            _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
-            j->finitum = VERUM;
             redde FALSUM;
         }
-        j->mcu_in_intervallo++;
     }
     redde VERUM;
 }
 
-/* post MCU ultimum: signa usque ad EOI (notae) */
-interior b32
-_finem_legere (
+/* post scansionem: octeti residui, positus signi proximi */
+interior i32
+_post_scansionem (
     ImagoJpeg* j)
 {
-    i32 positus;
     i32 integri;
 
     integri = (j->bitus - j->ficti) / VIII;
@@ -1548,56 +1662,396 @@ _finem_legere (
         j->relatio->notae            |= IMAGO_NOTA_OCTETI_ERRANTES;
         j->relatio->octeti_errantes  += integri;
     }
-    si (j->signum_pendens == FINIS_DATORUM)
+    redde j->signum_pendens != 0 ? j->positus_signi : j->positus;
+}
+
+/* scansiones plures (sequentialis separata): omnes in plana tota */
+interior b32
+_scansiones_omnes_decodere (
+    ImagoJpeg* j)
+{
+    i32 k;
+
+    dum (VERUM)
     {
-        j->relatio->notae |= IMAGO_NOTA_SINE_FINE;
-        redde VERUM;
+        i32 versus;
+        i32 my;
+        i32 s;
+
+        si (_scansionem_incipere(j) != IMAGO_STATUS_BENE)
+        {
+            redde FALSUM;
+        }
+        per (s = 0; s < j->scansio_numerus; s++)
+        {
+            JpegComponens* c = &j->comp[j->scansio_ordo[s]];
+
+            c->scopus = c->plana;
+        }
+        versus = _versus_scansionis(j);
+        per (my = 0; my < versus; my++)
+        {
+            si (!_versum_scansionis_decodere(j, my))
+            {
+                redde FALSUM;
+            }
+        }
+        si (j->signum_pendens == FINIS_DATORUM)
+        {
+            (vacuum)_post_scansionem(j);
+            j->relatio->notae |= IMAGO_NOTA_SINE_FINE;
+            frange;
+        }
+        si (_signa_ambulare(j, _post_scansionem(j), AMBULATIO_INTER,
+            NIHIL)
+            != IMAGO_STATUS_BENE)
+        {
+            redde FALSUM;
+        }
+        si (j->finis_visus)
+        {
+            frange;
+        }
     }
-    positus = j->signum_pendens != 0 ? j->positus_signi : j->positus;
-    redde _signa_ambulare(j, positus, AMBULATIO_FINIS, NIHIL)
-        == IMAGO_STATUS_BENE;
+    per (k = 0; k < j->componentes; k++)
+    {
+        si (!j->comp[k].decodificatus)
+        {
+            _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM,
+                "componens sine scansione");
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
 }
 
 
 /* ==================================================
- * Fasciae et decodere
+ * Aperire
  * ================================================== */
 
-b32
-imago_jpeg_fascia (
-      ImagoJpeg* j,
-    ImagoFascia* fascia)
+ImagoJpeg*
+imago_jpeg_aperire (
+               constans i8* datum,
+                       i32  mensura,
+    constans ImagoOptiones* optiones,
+                   Piscina* piscina,
+              ImagoRelatio* relatio)
 {
-    i32 lineae;
+      ImagoJpeg* j;
+    ImagoStatus  status;
+            i32  k;
+
+    si (piscina == NIHIL)
+    {
+        redde NIHIL;
+    }
+    si (relatio == NIHIL)
+    {
+        relatio = (ImagoRelatio*)piscina_conari_allocare(piscina,
+            magnitudo(ImagoRelatio));
+        si (relatio == NIHIL)
+        {
+            redde NIHIL;
+        }
+    }
+    status = _initium_probare(datum, mensura, relatio);
+    si (status != IMAGO_STATUS_BENE)
+    {
+        redde NIHIL;
+    }
+    j = (ImagoJpeg*)piscina_conari_allocare(piscina,
+        magnitudo(ImagoJpeg));
+    si (j == NIHIL)
+    {
+        _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
+        redde NIHIL;
+    }
+    memset(j, ZEPHYRUM, magnitudo(*j));
+    j->datum            = datum;
+    j->mensura          = mensura;
+    j->relatio          = relatio;
+    j->piscina          = piscina;
+    j->dilata           = IMAGO_STATUS_BENE;
+    j->segmenta_petita  = optiones != NIHIL && optiones->segmenta;
+
+    status = _signa_ambulare(j, II, AMBULATIO_TABULAE, optiones);
+    si (status != IMAGO_STATUS_BENE)
+    {
+        redde NIHIL;
+    }
+    si (j->dilata != IMAGO_STATUS_BENE)
+    {
+        _recusare(relatio, j->dilata, j->dilata_causa);
+        redde NIHIL;
+    }
+
+    /* spatium coloris (default_decompress_parms libjpeg) */
+    si (j->componentes == III)
+    {
+        si (j->jfif)
+        {
+            j->rgb = FALSUM;
+        }
+        alioquin si (j->adobe)
+        {
+            j->rgb = j->adobe_transformatio == 0;
+        }
+        alioquin
+        {
+            j->rgb = j->comp[0].identitas == 'R'
+                && j->comp[1].identitas == 'G'
+                && j->comp[2].identitas == 'B';
+        }
+    }
+
+    /* geometria: MCU, componentes, modus (fluens aut plenus) */
+    j->mcu_latitudo = (j->latitudo + VIII * j->hmax - I)
+        / (VIII * j->hmax);
+    j->mcu_altitudo = (j->altitudo + VIII * j->vmax - I)
+        / (VIII * j->vmax);
+    j->plena          = j->scansio_numerus != j->componentes;
+    j->fascia_versus  = VIII * j->vmax;
+    per (k = 0; k < j->componentes; k++)
+    {
+         JpegComponens* c = &j->comp[k];
+        memoriae_index  versus;
+
+        c->ratio_h = j->hmax / c->h;
+        c->ratio_v = j->vmax / c->v;
+        c->latitudo_vera = (j->latitudo * c->h + j->hmax - I)
+            / j->hmax;
+        c->altitudo_vera = (j->altitudo * c->v + j->vmax - I)
+            / j->vmax;
+        c->quadra_versus = j->mcu_latitudo * c->h;
+        c->gradus_planae = c->quadra_versus * VIII;
+        versus = (memoriae_index)c->v * VIII * (j->plena
+            ? (memoriae_index)j->mcu_altitudo : I);
+        c->plana = (i8*)piscina_conari_allocare(piscina,
+            (memoriae_index)c->gradus_planae * versus);
+        c->versus_ampliatus = (i8*)piscina_conari_allocare(piscina,
+            (memoriae_index)j->latitudo);
+        si (c->plana == NIHIL || c->versus_ampliatus == NIHIL)
+        {
+            _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
+            redde NIHIL;
+        }
+        si (!j->plena)
+        {
+            c->plana_proxima = (i8*)piscina_conari_allocare(piscina,
+                (memoriae_index)c->gradus_planae * versus);
+            c->supra = (i8*)piscina_conari_allocare(piscina,
+                (memoriae_index)c->gradus_planae);
+            si (c->plana_proxima == NIHIL || c->supra == NIHIL)
+            {
+                _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
+                redde NIHIL;
+            }
+        }
+    }
+    j->fascia = (i8*)piscina_conari_allocare(piscina,
+        (memoriae_index)j->latitudo * IV
+        * (memoriae_index)j->fascia_versus);
+    si (j->fascia == NIHIL)
+    {
+        _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
+        redde NIHIL;
+    }
+
+    si (j->plena)
+    {
+        /* scansiones separatae: omnes nunc, in plana tota */
+        si (!_scansiones_omnes_decodere(j))
+        {
+            redde NIHIL;
+        }
+    }
+    alioquin si (_scansionem_incipere(j) != IMAGO_STATUS_BENE)
+    {
+        redde NIHIL;
+    }
+    relatio->status = IMAGO_STATUS_BENE;
+    redde j;
+}
+
+
+/* ==================================================
+ * Upsampling 'fancy' (jdsample.c) et fasciae
+ * ================================================== */
+
+/* columna dextra vicina, ad marginem replicata */
+interior i32
+_columna_dextra (
+    i32 i,
+    i32 latitudo_vera)
+{
+    redde i + I < latitudo_vera ? i + I : latitudo_vera - I;
+}
+
+interior i32
+_columna_sinistra (
+    i32 i)
+{
+    redde i > 0 ? i - I : 0;
+}
+
+/* versus r componentis (r iam intra [0, altitudo_vera - 1]) */
+interior constans i8*
+_versus_componentis (
+        constans ImagoJpeg* j,
+    constans JpegComponens* c,
+                       i32  r)
+{
+    i32 altitudo_quadri;
+    i32 basis;
+
+    si (j->plena)
+    {
+        redde c->plana + (memoriae_index)r
+            * (memoriae_index)c->gradus_planae;
+    }
+    altitudo_quadri  = c->v * VIII;
+    basis            = j->fascia_proxima * altitudo_quadri;
+    si (r < basis)
+    {
+        redde c->supra;
+    }
+    si (r < basis + altitudo_quadri)
+    {
+        redde c->plana + (r - basis) * c->gradus_planae;
+    }
+    redde c->plana_proxima + (r - basis - altitudo_quadri)
+        * c->gradus_planae;
+}
+
+interior i32
+_versum_coercere (
+    s32 r,
+    i32 altitudo_vera)
+{
+    si (r < 0)
+    {
+        redde 0;
+    }
+    redde (i32)r >= altitudo_vera ? altitudo_vera - I : (i32)r;
+}
+
+/* versum y imaginis componentis c ad latitudinem plenam ampliare:
+ * h2v1 / h2v2 'fancy' si latitudo vera > II (aliter replicatio),
+ * h1v2 'fancy' semper; vicini ad margines replicati (forma clausa
+ * casuum specialium libjpeg) */
+interior constans i8*
+_versum_ampliare (
+     constans ImagoJpeg* j,
+          JpegComponens* c,
+                    i32  y)
+{
+             i32  cw = c->latitudo_vera;
+             i32  r;
+     constans i8* proximus;
+     constans i8* remotus;
+              i8* ex = c->versus_ampliatus;
+             i32  i;
+             i32  x;
+
+    r = _versum_coercere((s32)(y / c->ratio_v), c->altitudo_vera);
+    proximus = _versus_componentis(j, c, r);
+    si (c->ratio_v == I && c->ratio_h == I)
+    {
+        redde proximus;
+    }
+    si (c->ratio_v == I)
+    {
+        si (cw > II)
+        {
+            per (i = 0; i < cw; i++)
+            {
+                s32 a = (s32)proximus[i] * III;
+
+                ex[i * II] = (i8)((a
+                    + (s32)proximus[_columna_sinistra(i)]
+                    + I) >> II);
+                si (i * II + I < j->latitudo)
+                {
+                    ex[i * II + I] = (i8)((a
+                        + (s32)proximus[_columna_dextra(i, cw)] + II)
+                        >> II);
+                }
+            }
+        }
+        alioquin
+        {
+            per (x = 0; x < j->latitudo; x++)
+            {
+                ex[x] = proximus[x / II];
+            }
+        }
+        redde ex;
+    }
+
+    /* ratio_v II: versus remotus supra (y par) aut infra (y impar) */
+    remotus = _versus_componentis(j, c, _versum_coercere((y & I) == 0
+        ? (s32)r - I : (s32)r + I, c->altitudo_vera));
+    si (c->ratio_h == I)
+    {
+        s32 inclinatio = (y & I) == 0 ? I : II;
+
+        per (x = 0; x < j->latitudo; x++)
+        {
+            ex[x] = (i8)(((s32)proximus[x] * III + (s32)remotus[x]
+                + inclinatio) >> II);
+        }
+        redde ex;
+    }
+    si (cw > II)
+    {
+        per (i = 0; i < cw; i++)
+        {
+            i32 sn         = _columna_sinistra(i);
+            i32 dx         = _columna_dextra(i, cw);
+            s32 hic_summa  = (s32)proximus[i] * III + (s32)remotus[i];
+            s32 summa_sinistra = (s32)proximus[sn] * III
+                + (s32)remotus[sn];
+            s32 summa_dextra = (s32)proximus[dx] * III
+                + (s32)remotus[dx];
+
+            ex[i * II] = (i8)((hic_summa * III + summa_sinistra + VIII)
+                >> IV);
+            si (i * II + I < j->latitudo)
+            {
+                ex[i * II + I] = (i8)((hic_summa * III + summa_dextra
+                    + VII) >> IV);
+            }
+        }
+    }
+    alioquin
+    {
+        per (x = 0; x < j->latitudo; x++)
+        {
+            ex[x] = proximus[x / II];
+        }
+    }
+    redde ex;
+}
+
+/* fasciam k ex planis in RGBA */
+interior vacuum
+_fasciam_convertere (
+    ImagoJpeg* j,
+          i32  linea_prima,
+          i32  lineae)
+{
     i32 y;
     i32 x;
-    i32 linea_prima;
 
-    si (   j == NIHIL || j->finitum || j->mcu_versus_proximus
-        >= j->mcu_altitudo)
-    {
-        redde FALSUM;
-    }
-    si (!_versum_mcu_decodere(j))
-    {
-        redde FALSUM;
-    }
-    linea_prima  = j->mcu_versus_proximus * j->fascia_versus;
-    lineae       = j->altitudo - linea_prima;
-    si (lineae > j->fascia_versus)
-    {
-        lineae = j->fascia_versus;
-    }
-
-    /* conversio coloris (T6: factores 1x1) */
     per (y = 0; y < lineae; y++)
     {
         i8* ex = j->fascia + y * j->latitudo * IV;
 
         si (j->componentes == I)
         {
-            constans i8* g = j->comp[0].plana
-                + y * j->comp[0].gradus_planae;
+            constans i8* g = _versum_ampliare(j, &j->comp[0],
+                linea_prima + y);
 
             per (x = 0; x < j->latitudo; x++)
             {
@@ -1607,12 +2061,12 @@ imago_jpeg_fascia (
         }
         alioquin
         {
-            constans i8* c0 = j->comp[0].plana
-                + y * j->comp[0].gradus_planae;
-            constans i8* c1 = j->comp[1].plana
-                + y * j->comp[1].gradus_planae;
-            constans i8* c2 = j->comp[2].plana
-                + y * j->comp[2].gradus_planae;
+            constans i8* c0 = _versum_ampliare(j, &j->comp[0],
+                linea_prima + y);
+            constans i8* c1 = _versum_ampliare(j, &j->comp[1],
+                linea_prima + y);
+            constans i8* c2 = _versum_ampliare(j, &j->comp[2],
+                linea_prima + y);
 
             per (x = 0; x < j->latitudo; x++)
             {
@@ -1628,29 +2082,114 @@ imago_jpeg_fascia (
                     s32 cb   = (s32)c1[x] - CXXVIII;
                     s32 cr   = (s32)c2[x] - CXXVIII;
 
-                    ex[x * IV] = _coercere(lux
-                        + ((CR_R * cr + DIMIDIUM_XVI) >> XVI));
-                    ex[x * IV + I] = _coercere(lux
-                        + ((-CB_G * cb - CR_G * cr + DIMIDIUM_XVI)
-                        >> XVI));
-                    ex[x * IV + II] = _coercere(lux
-                        + ((CB_B * cb + DIMIDIUM_XVI) >> XVI));
+                    ex[x * IV] = _coercere(lux + ((CR_R * cr
+                        + DIMIDIUM_XVI) >> XVI));
+                    ex[x * IV + I] = _coercere(lux + ((-CB_G * cb
+                        - CR_G * cr + DIMIDIUM_XVI) >> XVI));
+                    ex[x * IV + II] = _coercere(lux + ((CB_B * cb
+                        + DIMIDIUM_XVI) >> XVI));
                 }
                 ex[x * IV + III] = (i8)CCLV;
             }
         }
     }
+}
+
+/* fluens: versum MCU my in planas (scopus datus) decodificare */
+interior b32
+_versum_mcu_in (
+    ImagoJpeg* j,
+          i32  my,
+          b32  proximus)
+{
+    i32 k;
+
+    per (k = 0; k < j->componentes; k++)
+    {
+        j->comp[k].scopus = proximus ? j->comp[k].plana_proxima
+            : j->comp[k].plana;
+    }
+    redde _versum_scansionis_decodere(j, my);
+}
+
+/* post MCU ultimum (fluens): signa usque ad EOI (notae) */
+interior b32
+_finem_legere (
+    ImagoJpeg* j)
+{
+    i32 positus;
+
+    positus = _post_scansionem(j);
+    si (j->signum_pendens == FINIS_DATORUM)
+    {
+        j->relatio->notae |= IMAGO_NOTA_SINE_FINE;
+        redde VERUM;
+    }
+    redde _signa_ambulare(j, positus, AMBULATIO_FINIS, NIHIL)
+        == IMAGO_STATUS_BENE;
+}
+
+b32
+imago_jpeg_fascia (
+      ImagoJpeg* j,
+    ImagoFascia* fascia)
+{
+    i32 k;
+    i32 lineae;
+    i32 linea_prima;
+    i32 c;
+
+    si (   j                 == NIHIL || j->finitum
+        || j->fascia_proxima >= j->mcu_altitudo)
+    {
+        redde FALSUM;
+    }
+    k = j->fascia_proxima;
+    si (!j->plena)
+    {
+        /* mora unius versus MCU: upsampling versum infra poscit */
+        si (k == 0 && !_versum_mcu_in(j, 0, FALSUM))
+        {
+            redde FALSUM;
+        }
+        si (k + I < j->mcu_altitudo && !_versum_mcu_in(j, k + I, VERUM))
+        {
+            redde FALSUM;
+        }
+    }
+    linea_prima  = k * j->fascia_versus;
+    lineae       = j->altitudo - linea_prima;
+    si (lineae > j->fascia_versus)
+    {
+        lineae = j->fascia_versus;
+    }
+    _fasciam_convertere(j, linea_prima, lineae);
 
     fascia->pixela       = j->fascia;
     fascia->linea_prima  = linea_prima;
     fascia->lineae       = lineae;
     fascia->latitudo     = j->latitudo;
-    j->mcu_versus_proximus++;
 
-    si (j->mcu_versus_proximus >= j->mcu_altitudo)
+    si (!j->plena)
+    {
+        per (c = 0; c < j->componentes; c++)
+        {
+            JpegComponens* comp = &j->comp[c];
+                       i8* tempus;
+
+            memcpy(comp->supra, comp->plana + (comp->v * VIII - I)
+                * comp->gradus_planae, (size_t)comp->gradus_planae);
+            tempus               = comp->plana;
+            comp->plana          = comp->plana_proxima;
+            comp->plana_proxima  = tempus;
+        }
+    }
+    j->fascia_proxima++;
+
+    si (j->fascia_proxima >= j->mcu_altitudo)
     {
         j->finitum = VERUM;
-        si (!_finem_legere(j))
+        si (!j->plena && !_finem_legere(j))
         {
             redde FALSUM;
         }
@@ -1667,12 +2206,12 @@ imago_jpeg_decodere (
                      Imago* imago,
               ImagoRelatio* relatio)
 {
-     ImagoRelatio  localis;
-        ImagoJpeg* j;
-      ImagoFascia  fascia;
-               i8* pixela;
-              i32  versus_octeti;
-              i32  versus_facti = 0;
+    ImagoRelatio  localis;
+       ImagoJpeg* j;
+     ImagoFascia  fascia;
+              i8* pixela;
+             i32  versus_octeti;
+             i32  versus_facti = 0;
 
     si (relatio == NIHIL)
     {

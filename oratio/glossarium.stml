@@ -2173,6 +2173,7 @@
   <vocabulum lemma="rst" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="RST (signum restitutionis JPEG, RST0-RST7); imago_jpeg 2026-12-01"/>
   <vocabulum lemma="mcu" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="MCU (Minimum Coded Unit): unitas codificata minima JPEG; imago_jpeg 2026-12-01"/>
   <vocabulum lemma="pnm" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="PNM (portable anymap: PPM/PGM): forma imaginis cruda, aurea djpeg; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="adobe" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adobe: nomen proprium signi APP14 JPEG (transformatio coloris 0 = RGB); imago_jpeg 2026-12-01"/>
   <vocabulum lemma="adam7" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adam7 (Adam M. Costello): nomen proprium intertexturae PNG septem transituum, imago_png_lector 2026-12-01"/>
   <vocabulum lemma="paeth" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Paeth (Alan W. Paeth): nomen proprium, filtrum PNG IV (praedictor Paeth), imago_png_lector 2026-12-01"/>
   <vocabulum lemma="jpeg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="JPEG (Joint Photographic Experts Group): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
@@ -2187,6 +2188,12 @@
     <forma textus="decodificatoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
     <forma textus="decodificatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
     <forma textus="decodificatores" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="scansio" lingua="latina" classis="substantivum" nota="Latinum classicum (scandere; scansio versuum): hic scansio JPEG (SOS cum datis entropiae); imago_jpeg 2026-12-01">
+    <forma textus="scansio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansiones" casus="nominativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="sequentialis" lingua="latina" classis="adiectivum" nota="Latinum seriorum (sequi): JPEG sequentialis (scansio una per componentem ordine), contra progressivum; imago_jpeg 2026-12-01">
     <forma textus="sequentialis" casus="nominativus" numerus="singularis" genus="masculinum"/>

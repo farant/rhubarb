@@ -43,6 +43,8 @@ for f in gradus margines; do
     c "${f}_separatus_r7b" "$f.ppm" -quality 75 -sample 2x2 \
         -scans sequentialis_separatus.txt -restart 7B
 done
+# RGB sine YCbCr: Adobe APP14 transformatio 0, sine JFIF (T7)
+c gradus_rgb gradus.ppm -quality 75 -rgb
 for m in minima_1x1 minima_1x17 minima_17x1; do
     for s in 1x1 2x1 2x2 1x2; do
         c "${m}_${s}" "$m.ppm" -quality 75 -sample $s
@@ -71,4 +73,23 @@ python3 -I segmenta.py "$DIR/../../.." exaltation-of-the-cross.jpg \
     probationes/fixa/quadrans/assumptio.jpg \
     probationes/fixa/quadrans/christus_sculptus.jpg \
     vindex-screenshot.jpg > segmenta.tsv
+
+# JPEG repositorii: SHA-256 octetorum pixelorum djpeg (RGB, sine capite
+# PPM) - PPM ipsa ~27 MB essent (T7)
+radix="$DIR/../../.."
+for via in exaltation-of-the-cross.jpg probationes/fixa/quadrans/assumptio.jpg \
+        probationes/fixa/quadrans/christus_sculptus.jpg \
+        vindex-screenshot.jpg; do
+    djpeg -dct int -ppm "$radix/$via" | python3 -I -c '
+import hashlib, sys
+d = sys.stdin.buffer.read()
+# caput P6: quattuor signa (P6, latitudo, altitudo, 255) spatiis separata
+i, n = 0, 0
+while n < 4:
+    while d[i] in b" \t\r\n": i += 1
+    while d[i] not in b" \t\r\n": i += 1
+    n += 1
+w, h = (int(x) for x in d[:i].split()[1:3])
+print("%s\t%d\t%d\t%s" % (sys.argv[1], w, h, hashlib.sha256(d[i + 1:]).hexdigest()))' "$via"
+done > reposita.tsv
 ls -l ./*.jpg ./*.pnm | awk '{s += $5} END {print "octeti fixorum:", s}'

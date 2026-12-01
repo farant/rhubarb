@@ -15,6 +15,8 @@
 #include "credo.h"
 #include "filum.h"
 #include "imago_jpeg.h"
+#include "imago.h"
+#include "friatio.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -681,6 +683,375 @@ _caput_probare (
 }
 
 
+/* ==================================================
+ * T7: subsampulatio, upsampling 'fancy', fasciae, repositorium
+ * ================================================== */
+
+interior vacuum
+_tituli_probare (
+         CredoContextus* c,
+    constans character** tituli)
+{
+    i32 i;
+
+    per (i = 0; tituli[i] != NIHIL; i++)
+    {
+        chorda datum = _legere(c, tituli[i], ".jpg");
+
+        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+        CREDO_VERUM(_aureo_aequalis(c, datum, tituli[i]));
+    }
+}
+
+interior vacuum
+_plena_deminuta_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_2x1_q50", "gradus_2x1_q50_r1", "gradus_2x1_q95",
+        "gradus_2x1_q95_r1", "gradus_2x2_q50", "gradus_2x2_q50_r1",
+        "gradus_2x2_q95", "gradus_2x2_q95_r1", "gradus_1x2_q50",
+        "gradus_1x2_q50_r1", "gradus_1x2_q95", "gradus_1x2_q95_r1",
+        "gradus_2x2_opt", "margines_2x1_q50", "margines_2x1_q50_r1",
+        "margines_2x1_q95", "margines_2x1_q95_r1", "margines_2x2_q50",
+        "margines_2x2_q50_r1", "margines_2x2_q95",
+            "margines_2x2_q95_r1",
+        "margines_1x2_q50", "margines_1x2_q50_r1", "margines_1x2_q95",
+        "margines_1x2_q95_r1", "margines_2x2_opt", NIHIL
+    };
+
+    _tituli_probare(c, tituli);
+}
+
+/* Review Focus 1: chroma specimen unum, upsampling sine vicino */
+interior vacuum
+_minimae_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "minima_1x1_2x1", "minima_1x1_2x2", "minima_1x1_1x2",
+        "minima_1x17_2x1", "minima_1x17_2x2", "minima_1x17_1x2",
+        "minima_17x1_2x1", "minima_17x1_2x2", "minima_17x1_1x2", NIHIL
+    };
+
+    _tituli_probare(c, tituli);
+}
+
+/* Review Focus 2: scansio una per componentem (quadra ceil(cw/8),
+ * non MCU impleta); restitutio VII quadrorum versum non dividens */
+interior vacuum
+_scansiones_separatae_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_separatus", "gradus_separatus_r7b",
+            "margines_separatus",
+        "margines_separatus_r7b", NIHIL
+    };
+
+    _tituli_probare(c, tituli);
+}
+
+interior vacuum
+_adobe_rgb_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = { "gradus_rgb", NIHIL };
+
+    _tituli_probare(c, tituli);
+}
+
+/* DHT omnia remota: tabulae Annex K suppositae (cjpeg sine -optimize
+ * eas ipsas scribit), nota TABULAE_PRAEFINITAE */
+interior vacuum
+_tabulae_praefinitae_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_1x1_q50", "gradus_gray_q50", "margines_2x2_q95",
+            NIHIL };
+    i32 t;
+
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+              chorda fons;
+              chorda datum;
+               Imago imago;
+               Imago pura;
+        ImagoRelatio relatio;
+                 i32 ex      = 0;
+                 i32 i       = 0;
+                 i32 remota  = 0;
+
+        fons = _legere(c, tituli[t], ".jpg");
+        CREDO_NECESSE(fons.mensura > ZEPHYRUM);
+        CREDO_AEQUALIS_I32((i32)_decodere(c, fons, &pura, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_AEQUALIS_I32(relatio.notae, ZEPHYRUM);
+
+        /* segmenta DHT ante SOS omittere */
+        datum = _copia(c, fons, 0);
+        memcpy(datum.datum, fons.datum, II);
+        ex  = II;
+        i   = II;
+        dum (i + III < fons.mensura)
+        {
+             i8 m = fons.datum[i + I];
+            i32 longitudo = ((i32)fons.datum[i + II] << VIII)
+                | (i32)fons.datum[i + III];
+
+            si (m == 0xDA)
+            {
+                frange;
+            }
+            si (m == 0xC4)
+            {
+                remota++;
+            }
+            alioquin
+            {
+                memcpy(datum.datum + ex, fons.datum + i,
+                    (size_t)(II + longitudo));
+                ex += II + longitudo;
+            }
+            i += II + longitudo;
+        }
+        memcpy(datum.datum + ex, fons.datum + i, (size_t)(fons.mensura
+            - i));
+        datum.mensura = ex + fons.mensura - i;
+        CREDO_VERUM(remota > 0);
+
+        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &imago, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_VERUM((relatio.notae & IMAGO_NOTA_TABULAE_PRAEFINITAE)
+            != ZEPHYRUM);
+        CREDO_NECESSE_NON_NIHIL(imago.pixela);
+        CREDO_VERUM(memcmp(imago.pixela, pura.pixela,
+            (size_t)(pura.latitudo * pura.altitudo * IV)) == ZEPHYRUM);
+    }
+}
+
+/* fasciae concatenatae == decodificatio tota; altitudo 8 * vmax,
+ * ultima brevis */
+interior vacuum
+_fasciae_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "margines_2x2_q50", "gradus_1x2_q95", "margines_1x1_q50_r1",
+        NIHIL };
+    constans i32 altitudines[] = { XVI, XVI, VIII };
+             i32 t;
+
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+               chorda  datum;
+                Imago  tota;
+         ImagoRelatio  relatio;
+        ImagoOptiones  optiones;
+            ImagoJpeg* jpeg;
+          ImagoFascia  fascia;
+                  i32  linea = 0;
+
+        datum = _legere(c, tituli[t], ".jpg");
+        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &tota, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_NECESSE_NON_NIHIL(tota.pixela);
+        memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+        jpeg = imago_jpeg_aperire(datum.datum, (i32)datum.mensura,
+            &optiones, c->piscina, &relatio);
+        CREDO_NECESSE_NON_NIHIL(jpeg);
+        dum (imago_jpeg_fascia(jpeg, &fascia))
+        {
+            CREDO_AEQUALIS_I32(fascia.linea_prima, linea);
+            CREDO_AEQUALIS_I32(fascia.latitudo, tota.latitudo);
+            CREDO_VERUM(fascia.lineae == altitudines[t]
+                || linea + fascia.lineae == tota.altitudo);
+            CREDO_VERUM(memcmp(fascia.pixela, tota.pixela
+                + linea * tota.latitudo * IV, (size_t)(fascia.lineae
+                * tota.latitudo * IV)) == ZEPHYRUM);
+            linea += fascia.lineae;
+        }
+        CREDO_AEQUALIS_I32(linea, tota.altitudo);
+        CREDO_AEQUALIS_I32((i32)relatio.status, (i32)IMAGO_STATUS_BENE);
+    }
+}
+
+/* reposita.tsv: via, latitudo, altitudo, SHA-256 octetorum RGB djpeg */
+interior b32
+_reposita_linea (
+    constans chorda  tsv,
+                i32* positus,
+          character* via,
+                i32* latitudo,
+                i32* altitudo,
+          character* hex)
+{
+    i32 n = 0;
+    i32 k;
+
+    si (*positus >= tsv.mensura)
+    {
+        redde FALSUM;
+    }
+    dum (*positus < tsv.mensura && tsv.datum[*positus] != '\t')
+    {
+        via[n++] = (character)tsv.datum[(*positus)++];
+    }
+    via[n] = '\0';
+    (*positus)++;
+    per (k = 0; k < (i32)II; k++)
+    {
+        i32 v = 0;
+
+        dum (tsv.datum[*positus] >= '0' && tsv.datum[*positus] <= '9')
+        {
+            v = v * X + (i32)(tsv.datum[(*positus)++] - '0');
+        }
+        (*positus)++;
+        si (k == 0)
+        {
+            *latitudo = v;
+        }
+        alioquin
+        {
+            *altitudo = v;
+        }
+    }
+    n = 0;
+    dum (*positus < tsv.mensura && tsv.datum[*positus] != '\n')
+    {
+        hex[n++] = (character)tsv.datum[(*positus)++];
+    }
+    hex[n] = '\0';
+    (*positus)++;
+    redde VERUM;
+}
+
+interior vacuum
+_reposita_probare (
+    CredoContextus* c)
+{
+       chorda tsv;
+          i32 positus = 0;
+    character via[CCLVI];
+    character hex[LXXX];
+          i32 lat;
+          i32 alt;
+          i32 probata = 0;
+
+    tsv = _legere(c, "reposita", ".tsv");
+    CREDO_NECESSE(tsv.mensura > ZEPHYRUM);
+    dum (_reposita_linea(tsv, &positus, via, &lat, &alt, hex))
+    {
+              chorda  datum;
+               Imago  imago;
+        ImagoRelatio  relatio;
+                  i8  digestum[SHA256_DIGEST_MENSURA];
+           character  noster[LXXX];
+                  i8* rgb;
+                 i32  n;
+                 i32  i;
+
+        /* progressivus (exaltation) in T8 */
+        si (strstr(via, "exaltation") != NIHIL)
+        {
+            perge;
+        }
+        datum = filum_legere_totum(via, c->piscina);
+        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &imago, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_AEQUALIS_I32(imago.latitudo, lat);
+        CREDO_AEQUALIS_I32(imago.altitudo, alt);
+        CREDO_NECESSE_NON_NIHIL(imago.pixela);
+        n = lat * alt;
+        rgb = (i8*)piscina_allocare(c->piscina,
+            (memoriae_index)(n * III));
+        per (i = 0; i < n; i++)
+        {
+            rgb[i * III]       = imago.pixela[i * IV];
+            rgb[i * III + I]   = imago.pixela[i * IV + I];
+            rgb[i * III + II]  = imago.pixela[i * IV + II];
+        }
+        sha256_friare(rgb, n * III, digestum);
+        per (i = 0; i < SHA256_DIGEST_MENSURA; i++)
+        {
+            sprintf(noster + i * II, "%02x",
+                (insignatus integer)digestum[i]);
+        }
+        si (strcmp(noster, hex) != ZEPHYRUM)
+        {
+            imprimere("  repositum discrepat: %s\n", via);
+        }
+        CREDO_VERUM(strcmp(noster, hex) == ZEPHYRUM);
+        probata++;
+    }
+    CREDO_AEQUALIS_I32(probata, III);
+}
+
+/* TEMPORARIUM (T12 delet): contra stb - differentia maxima et numerus
+ * speciminum differentium mensurata et congelata */
+interior vacuum
+_stb_collatio_probare (
+    CredoContextus* c)
+{
+    constans character* viae[] = {
+        "probationes/fixa/quadrans/assumptio.jpg",
+        "probationes/fixa/quadrans/christus_sculptus.jpg",
+        "vindex-screenshot.jpg", NIHIL };
+    /* mensurata 2026-12-01 (T7), congelata: mensurata + 0 */
+    constans i32 delta_maxima[]        = { III, III, III };
+    constans i32 differentia_maxima[]  = { 75684, 45706, 98385 };
+             i32 v;
+
+    per (v = 0; viae[v] != NIHIL; v++)
+    {
+              chorda datum;
+        ImagoFructus stb;
+               Imago nostra;
+        ImagoRelatio relatio;
+                 i32 i;
+                 i32 n;
+                 i32 delta        = 0;
+                 i32 differentes  = 0;
+
+        datum = filum_legere_totum(viae[v], c->piscina);
+        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+        stb = imago_caricare_ex_memoria(datum.datum, (i32)datum.mensura,
+            c->piscina);
+        CREDO_NECESSE(stb.successus);
+        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &nostra, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_NECESSE_NON_NIHIL(nostra.pixela);
+        CREDO_AEQUALIS_I32(nostra.latitudo, stb.imago.latitudo);
+        CREDO_AEQUALIS_I32(nostra.altitudo, stb.imago.altitudo);
+        n = nostra.latitudo * nostra.altitudo * IV;
+        per (i = 0; i < n; i++)
+        {
+            s32 d = (s32)nostra.pixela[i] - (s32)stb.imago.pixela[i];
+
+            si (d != 0)
+            {
+                differentes++;
+                si (d < 0)
+                {
+                    d = -d;
+                }
+                si ((i32)d > delta)
+                {
+                    delta = (i32)d;
+                }
+            }
+        }
+        imprimere("  stb %s: delta maxima %u, specimina differentia "
+            "%u ex %u\n", viae[v], (insignatus integer)delta,
+            (insignatus integer)differentes, (insignatus integer)n);
+        CREDO_VERUM(delta <= delta_maxima[v]);
+        CREDO_VERUM(differentes <= differentia_maxima[v]);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "plena 4:4:4 et grisea", _plena_444_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -692,6 +1063,18 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "notae", _notae_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "segmenta", _segmenta_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput", _caput_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "plena subsampulata", _plena_deminuta_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "minimae", _minimae_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scansiones separatae", _scansiones_separatae_probare, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "adobe rgb", _adobe_rgb_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tabulae praefinitae", _tabulae_praefinitae_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "fasciae", _fasciae_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reposita", _reposita_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "stb collatio (temporaria)", _stb_collatio_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

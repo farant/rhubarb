@@ -136,3 +136,69 @@ Lint: libjpeg names renamed (tmpN -> tN, pq/tq/th/tc, islow ->
 _idct_integra, LOOKAHEAD -> PROSPECTUS, DESCALE -> REDUCERE). Glossary:
 JPEG acronyms (idct dqt dht sof sos soi dnl dri rst mcu) + pnm as
 abbreviations; sequentialis / progressivus as Latin adjectives.
+
+## 2026-12-01 — T7: subsampling, fancy upsampling, separate scans, Annex K, repo files
+
+**Bit exact again on the first full run** (15/15): every 2x1/2x2/1x2
+fixture (q50/q95 x restart, optimize), tiny 1x1/1x17/17x1 in every
+sampling, separate scans with and without `-restart 7B`, Adobe RGB, the
+three sequential repo JPEGs by SHA-256 of djpeg's RGB bytes
+(reposita.tsv; vindex's PPM would be 24 MB).
+
+**Upsampling as djpeg 3.0.3 actually runs it** (read from jdsample.c,
+jdmainct.c, jdmaster.c):
+- Fancy is the default, so the merged upsampler (jdmerge) is never used.
+- h2v1/h2v2 fancy only when the chroma's real width is > 2
+  (`downsampled_width > 2`); otherwise plain replication. h1v2 (4:4:0) is
+  always fancy.
+- Biases: h2v1 +1/+2 (left/right output), h1v2 +1 (row above)/+2 (row
+  below), h2v2 column sums 3*near+far, then +8/+7.
+- Edges: libjpeg's first/last-column special cases are exactly the general
+  formula with the neighbour clamped (checked algebraically). Context rows
+  duplicate row 0 at the top and the last REAL row (downsampled_height) at
+  the bottom (set_bottom_pointers), never the block padding. So one model:
+  neighbour = clamp(r +/- 1, 0, real - 1), the same for columns.
+- Real component size = ceil(W*h/hmax) x ceil(H*v/vmax)
+  (jdinput.c jdiv_round_up).
+
+**Two plane modes.**
+- Streaming (one interleaved scan): current + next MCU row per component,
+  swapped by pointer, plus one saved row above. Band k is emitted after
+  MCU row k+1 is decoded (one row of lag, because fancy needs the chroma
+  row below). Peak for 12 MP 4:2:0 ~0.5 MB.
+- Full (separate scans): every scan decoded at open into whole-image
+  planes, IDCT applied at once, walking DHT/DQT/DRI between scans
+  (AMBULATIO_INTER). A component in two scans -> CAPUT_MALUM; one never
+  scanned -> TRUNCATUM. ~1.5 bytes per pixel for 4:2:0.
+- Non-interleaved scans walk ceil(cw/8) x ceil(ch/8) blocks, with restart
+  counted in blocks (Review Focus 2).
+
+**Annex K default Huffman tables** (Fran 2026-12-01, reversing T6's
+refusal): a scan using an undefined DC/AC slot 0 or 1 gets the standard's
+table, as libjpeg's std_huff_tables does for motion JPEG, and sets
+IMAGO_NOTA_TABULAE_PRAEFINITAE (0x10, new in imago_forma.h, header
+approved by Fran). Slots 2/3 or a missing DQT stay CAPUT_MALUM. The 4
+tables were extracted from a plain-cjpeg fixture's DHT and checked against
+the standard's bit counts; the test strips every DHT and gets djpeg's
+golden of the original exactly.
+
+**stb comparison** (temporary, T12 deletes it), measured and frozen at
+measured + 0. Max channel delta 3 on all three. Differing samples (of
+RGBA samples):
+- assumptio: 75,684 of 1,827,200
+- christus_sculptus: 45,706 of 2,332,800
+- vindex: 98,385 of 32,931,920
+
+**Plants:**
+- h2v2 bias +7 -> +8: red in plena / minimae / separatae / reposita.
+- Separate-scan rows MCU-padded: red in separatae only.
+- Last column not replicated (`<` -> `<=` in `_columna_dextra`): red in
+  plena / separatae / reposita / stb, but NOT in minimae. cjpeg pads blocks
+  by repeating edge pixels, so in the tiny images the padding column next
+  to the last real chroma column holds ~the same value. The defect is
+  caught; minimae alone does not pin it. Ruling, no change.
+
+Fixtures: + gradus_rgb (cjpeg -rgb: Adobe transform 0, ids R/G/B, no JFIF)
++ reposita.tsv; directory now 1,316,769 bytes (old fixtures byte-identical
+on regeneration). Lint: LUMA -> LUCIS, subsampling -> deminuta; glossary
+adobe (proper name) and scansio's forms.
