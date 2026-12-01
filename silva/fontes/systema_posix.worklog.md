@@ -270,3 +270,30 @@ the size stays 104).
 regio reserves an unreadable range for absent external data
 (officina_regio.c). Certified in officina/auspex_posix.sh (one
 assertion). Plant: value 0x01 -> TU nostrum DISSENTIT; restored.
+
+## 2026-12-01 — HUGE_VAL is infinity (M5b II.2, systema_c89.h)
+
+`HUGE_VAL` in systema_c89.h was `1e308`, a finite number. Nothing in
+silva reads its value, but officina's interpreter takes the lexicon as
+its libc headers, so `strtod("1e400", 0) == HUGE_VAL` was false there
+and lib/json.c accepted an overflowing number (suite `json` failed
+interpreted only). Now `(1e300 * 1e300)`.
+
+Why that spelling and not `1e999`: both give infinity interpreted,
+native and in a static initialiser (probed), but an out-of-range
+literal is not valid C89 (clang: `-Wliteral-range`, an error under the
+house flags) and works only because the host strtod returns infinity
+on overflow. The product is what Microsoft's runtime uses
+(`_HUGE_ENUF * _HUGE_ENUF`). Cost: demissio does not fold it in a
+function body, so each use there is one multiply; in a static
+initialiser it is folded.
+
+auspex_posix does not cover systema_c89.h. The certification is the
+test: lanceatores "valor ingens" runs
+officina/probationes/fixa/nativum/valor_ingens.c through the real
+`<math.h>`, interpreted and native (six checks, a bitmask, 63).
+Plants: `1e308` and `1.7976931348623157e308` (largest finite) -> red
+both; restored.
+
+Still open: the lexicon has no float.h section (`DBL_MAX`, `FLT_MAX`
+unknown to examen and to the interpreter).

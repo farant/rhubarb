@@ -755,6 +755,40 @@ _sectio_fasti_nativa (
     }
 }
 
+/* M5b II.2: HUGE_VAL lexici infinitum est, interpretatum et nativum
+ * (fixa/nativum/valor_ingens.c per lexicon verum, <math.h>). Fructus
+ * = signa bitorum: I maior maximo finito | II, IV idem ac strtod
+ * superfluens | VIII imago statica | XVI vere infinitum | XXXII
+ * maximus finitus finitus manet. LXIII = omnia. */
+interior vacuum
+_sectio_valor_ingens (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+    constans character* interpretata[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/valor_ingens.c",
+        "fixum_valor_ingens", NIHIL
+    };
+    constans character* nativa[] = {
+        "officina/interpretare.sh", "-fons",
+        "officina/probationes/fixa/nativum/valor_ingens.c",
+        "-nativum", "fixum_valor_ingens", NIHIL
+    };
+    ProcessusResultus r = _interpretare_currere(piscina,
+        interpretata);
+    ProcessusResultus n = _interpretare_currere(piscina, nativa);
+
+    CREDO_VERUM(r.successus);
+    CREDO_VERUM(n.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(n.codex_exitus, ZEPHYRUM);
+    CREDO_VERUM(chorda_aequalis_literis(r.effusio, "63\n"));
+    CREDO_VERUM(chorda_aequalis_literis(n.effusio, "63\n"));
+    CREDO_CHORDA_CONTINET(n.erratum, chorda_ex_literis(
+        "nativum: fixum_valor_ingens compilata", piscina));
+}
+
 /* M5 T10: onera mensurae (fixa/nativum) per lanceatorem. -fons cum
  * -plagulae = plagula data ET plagulae lib/ nominatae; -tempus lineam
  * '[tempus  cursus N us  compilatio M us]' in stderr addit. Fructus
@@ -906,6 +940,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "interpretare -nativum", _sectio_interpretare_nativum, NIHIL,
         NIHIL, NIHIL, NIHIL },
     { "fasti nativa", _sectio_fasti_nativa, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "valor ingens", _sectio_valor_ingens, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "onera mensurae", _sectio_onera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

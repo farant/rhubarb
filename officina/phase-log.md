@@ -6663,3 +6663,33 @@ Named limits: a host built-in handed a pointer into the range kills
 the process (a RUINA line, never wrong data); native code faults
 unnamed; a signature-less symbol only ever called through a pointer
 halts with the data text.
+
+## 2026-12-01 — M5b II.2: `HUGE_VAL` is infinity
+
+RELATIO. The lexicon's `HUGE_VAL` (silva/fontes/systema_c89.h) was
+`1e308`, finite; the interpreter takes the lexicon as its libc
+headers, so `strtod("1e400", 0) == HUGE_VAL` was false interpreted
+and true native-by-clang. Now `(1e300 * 1e300)`. Reasons for the
+spelling (against the literal `1e999`) and the cost: lexicon worklog
+(silva/fontes/systema_posix.worklog.md).
+
+Changed from the plan: the test is in lanceatores ("valor ingens",
+fixture fixa/nativum/valor_ingens.c, interpreted and `-nativum`), not
+machinula - machinula fixtures never include system headers, so they
+cannot see the lexicon. The plan's `DBL_MAX` / `FLT_MAX` guard has no
+object: the lexicon has no float.h section. A check that the largest
+finite literal stays finite stands in, and the second plant became
+"`HUGE_VAL` = largest finite double".
+
+Tests: six checks as a bitmask, 63 both ways (red: 32 both ways).
+Plants: `1e308`; `1.7976931348623157e308` - both red, restored, IDEM.
+
+Cursor sweep: `219 praeteritae | 7 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 24 tempora | 0 nexus fracti / 476`
+(II.1b: 218 | 8). Per-suite verdicts differ from II.1b in exactly one
+line: `json` EXITUS -> PRAETERIIT (38 ms, stdout idem). temperley
+and contractio still time out. `json` is not yet in the gated list
+(rule: three consecutive full sweeps).
+
+Open: float.h section in the lexicon; demissio does not fold a
+floating constant product in a function body.
