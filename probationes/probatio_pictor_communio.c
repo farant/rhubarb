@@ -73,168 +73,8 @@ lit (
     redde chorda_ex_literis(s, piscina);
 }
 
-/* veredarius notans: petitiones numerat, ceterum domesticus */
-nomen structura {
-    Veredarius  v;
-    Veredarius* fundus;
-           i32  petitiones;
-           i32  abrumptiones;
-    /* tergum (recensio): GET /communio/acta proxima n deficiunt */
-           i32 deficiant;
-} VeredariusNotans;
+#include "communio_orbis.h"
 
-interior b32
-_notans_petere (
-                        vacuum* sui,
-    constans VeredariusPetitio* p,
-                       Piscina* pi,
-               VeredariusFinis  finis,
-                        vacuum* ctx,
-                           i32* signum)
-{
-    VeredariusNotans* n = (VeredariusNotans*)sui;
-
-    n->petitiones++;
-    si (   n->deficiant > ZEPHYRUM && p->methodus == VEREDARIUS_GET
-        && strstr(p->url, "/communio/acta"))
-    {
-        n->deficiant--;
-        redde FALSUM;
-    }
-    redde n->fundus->petere(n->fundus->sui, p, pi, finis, ctx, signum);
-}
-
-interior vacuum
-_notans_abrumpere (
-    vacuum* sui,
-       i32  signum)
-{
-    VeredariusNotans* n = (VeredariusNotans*)sui;
-
-    n->abrumptiones++;
-    n->fundus->abrumpere(n->fundus->sui, signum);
-}
-
-/* servus in processu: Franciscus "Mac", Amanda "iPhone" */
-nomen structura {
-             Volumen* vs;
-               Cives* cives;
-      CommunioServus* servus;
-             Reactor* reactor;
-          Veredarius* domesticus;
-    VeredariusNotans  notans;
-    VeredariusPulsus  pulsus;     /* pulsus-plan T9 */
-           Hospitium* hospitium;
-                 i32  portus;
-           character  basis[LXIV];
-           character  via_a[CXXVIII];
-           character  via_b[CXXVIII];
-           character  id_a[MONETA_ULID_MENSURA];
-} Orbis;
-
-interior b32
-hospitium_aperire (
-    Orbis* o)
-{
-    HospitiumConfiguratio cfg;
-
-    memset(&cfg, ZEPHYRUM, magnitudo(cfg));
-    cfg.reactor   = o->reactor;
-    cfg.portus    = o->portus;
-    o->hospitium  = hospitium_creare(piscina, &cfg);
-    si (   !o->hospitium || !communio_servum_montare(o->servus,
-            o->hospitium))
-    {
-        redde FALSUM;
-    }
-    o->portus = (i32)hospitium_portus(o->hospitium);
-    sprintf(o->basis, "http://127.0.0.1:%d", (integer)o->portus);
-    redde VERUM;
-}
-
-/* tesseram in filo cudere, digestum apud servum inscribere */
-interior b32
-apparatum_dare (
-                 Orbis* o,
-                chorda  civis,
-    constans character* titulus,
-             character* via,
-             character* id)
-{
-    character moneta[MONETA_ULID_MENSURA];
-    character digestum[LXV];
-
-    moneta_ulid(moneta);
-    sprintf(via, "/tmp/probatio_pictor_communio_%s", moneta);
-    redde communio_membrum_addere(o->servus, lit("familia"), civis)
-        && communio_tesseram_scribere(via, digestum)
-        && communio_apparatum_addere(o->servus, civis, lit("familia"),
-               lit(titulus), lit(digestum), id);
-}
-
-interior b32
-orbem_parare (
-    Orbis* o)
-{
-       chorda primus;
-       chorda amanda;
-    character id_b[MONETA_ULID_MENSURA];
-
-    memset(o, ZEPHYRUM, magnitudo(*o));
-    o->vs = volumen_temporarium(piscina, "probatio_pictor_communio_s");
-    o->cives = o->vs ? cives_aperire(o->vs, NIHIL, piscina) : NIHIL;
-    si (!o->cives || !volumen_transactionem_incipere(o->vs))
-    {
-        redde FALSUM;
-    }
-    (vacuum)cives_creare(o->cives, lit("franciscus"), lit("Franciscus"),
-        &primus, piscina);
-    (vacuum)cives_creare(o->cives, lit("amanda"), lit("Amanda"),
-        &amanda,
-        piscina);
-    (vacuum)volumen_transactionem_committere(o->vs);
-    o->servus = communio_servum_creare(piscina, o->vs, o->cives,
-        NIHIL);
-    o->reactor = reactor_creare(piscina);
-    o->domesticus = o->reactor ? veredarium_domesticum_creare(piscina,
-        o->reactor) : NIHIL;
-    veredarium_pulsus_parare(&o->pulsus, o->domesticus, o->reactor);
-    o->notans.v.petere     = _notans_petere;
-    o->notans.v.abrumpere  = _notans_abrumpere;
-    o->notans.v.sui        = &o->notans;
-    o->notans.fundus       = &o->pulsus.v;
-    redde o->servus && o->domesticus && hospitium_aperire(o)
-        && apparatum_dare(o, primus, "Mac", o->via_a, o->id_a)
-        && apparatum_dare(o, amanda, "iPhone", o->via_b, id_b);
-}
-
-interior vacuum
-orbem_purgare (
-    Orbis* o)
-{
-    (vacuum)filum_delere(o->via_a);
-    (vacuum)filum_delere(o->via_b);
-    communio_servum_destruere(o->servus);
-    si (o->hospitium)
-    {
-        hospitium_destruere(o->hospitium);
-    }
-    reactor_destruere(o->reactor);
-    volumen_claudere(o->vs);
-}
-
-interior vacuum
-agere (
-    Orbis* o,
-      i32  ms)
-{
-    i32 gyri;
-
-    per (gyri = ZEPHYRUM; gyri < ms / X; gyri++)
-    {
-        (vacuum)reactor_poll(o->reactor, X);
-    }
-}
 
 interior vacuum
 _mutata (
@@ -360,7 +200,8 @@ _sectio_advenit (
 
     (vacuum)c;
     mutationes = ZEPHYRUM;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     intern = internamentum_creare(piscina);
     va = volumen_temporarium(piscina,
         "probatio_pictor_communio_a");
@@ -409,7 +250,8 @@ _sectio_sine_tessera (
      PictorCommunio* pa;
 
     (vacuum)c;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     va = volumen_temporarium(piscina, "probatio_pictor_communio_c");
     CREDO_NECESSE_NON_NIHIL(va);
     pa = communionem(&o, va, "/tmp/probatio_pictor_communio_nulla");
@@ -444,7 +286,8 @@ _sectio_resumptio (
                     i32  k;
 
     (vacuum)c;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     intern = internamentum_creare(piscina);
     va = volumen_temporarium(piscina,
         "probatio_pictor_communio_d");
@@ -511,7 +354,8 @@ _sectio_somnus (
                 i32  petitiones;
 
     (vacuum)c;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     va = volumen_temporarium(piscina, "probatio_pictor_communio_g");
     CREDO_NECESSE_NON_NIHIL(va);
     pa = communionem(&o, va, o.via_a);
@@ -544,7 +388,8 @@ _sectio_revocatus (
 
     (vacuum)c;
     mutationes = ZEPHYRUM;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     va = volumen_temporarium(piscina, "probatio_pictor_communio_f");
     CREDO_NECESSE_NON_NIHIL(va);
     pa = communionem(&o, va, o.via_a);
@@ -681,7 +526,8 @@ _sectio_pulsus_eventus (
      constans character* corpus;
 
     (vacuum)c;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     intern = internamentum_creare(piscina);
     va = volumen_temporarium(piscina, "probatio_pictor_communio_h");
     CREDO_NECESSE(intern && va);
@@ -820,7 +666,8 @@ _sectio_grex_tactus (
                     i32  gyri;
 
     (vacuum)c;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     intern = internamentum_creare(piscina);
     va = volumen_temporarium(piscina, "probatio_pictor_communio_j");
     vb = volumen_temporarium(piscina, "probatio_pictor_communio_k");
@@ -1023,7 +870,8 @@ _sectio_excitatio (
                     i32  k;
 
     (vacuum)c;
-    CREDO_NECESSE(orbem_parare(&o));
+    CREDO_NECESSE(orbem_parare(&o, piscina,
+        "probatio_pictor_communio"));
     intern = internamentum_creare(piscina);
     va = volumen_temporarium(piscina,
         "probatio_pictor_communio_xa");
@@ -1045,7 +893,7 @@ _sectio_excitatio (
     CREDO_NECESSE(pa && pb);
     ambitum_fictum(&a);
     pictor_communio_pulsum_parare(pa, &a);
-    CREDO_NECESSE(excitatio_capta != NIHIL && excitatio_ctx == pa);
+    CREDO_NECESSE(excitatio_capta != NIHIL && excitatio_ctx != NIHIL);
     pictor_communio_incipere(pa);
     pictor_communio_incipere(pb);
     ambo_agere(&o, ra, CCC);

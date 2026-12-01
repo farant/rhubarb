@@ -584,6 +584,25 @@ pulsus_inscribere (
     {
         redde FALSUM;
     }
+    /* signum uni institutioni est: apparatus novus (reinstallatio,
+     * introitus iterum) signum idem accipere potest - inscriptio vetus
+     * sub alio apparatu deletur, aliter telephonum bis notificatur */
+    e = scrinium_praeparare(pulsus->scrinium,
+        "DELETE FROM pulsus_inscriptiones"
+        " WHERE thema = ? AND tessera = ? AND apparatus != ?");
+    si (!e)
+    {
+        redde FALSUM;
+    }
+    scrinium_ligare_textum(e, I, thema);
+    scrinium_ligare_textum(e, II, tessera);
+    scrinium_ligare_textum(e, III, apparatus);
+    bene = scrinium_gradi(e) != SCRINIUM_ERROR;
+    scrinium_finire(e);
+    si (!bene)
+    {
+        redde FALSUM;
+    }
     e = scrinium_praeparare(pulsus->scrinium,
         "INSERT OR REPLACE INTO pulsus_inscriptiones"
         " (apparatus, thema, tessera, ambitus, creatus_ms,"

@@ -37,3 +37,27 @@ punctum = 0.135 s, the same as solarium's blip.wav.
 **Fran listened 2026-10-20** (auditio, all eight presets + solarium's
 blip.wav for comparison): "those all sound good!" - first time the
 house made a sound of its own.
+
+## 2026-11-16 — reader (auris plan T3)
+
+`sonus_wav_decodificare` / `_legere` (header in T1, 184fea2ce). Chunk
+walk from byte 12: each chunk's size is checked against the bytes
+left BEFORE it is used (`mensura > n - corpus`, no overflow on a huge
+size), odd sizes skip their pad byte, `fmt ` is read (extensible: the
+real code is the first two bytes of the SubFormat GUID at fmt+24),
+the walk stops at `data`. The output struct is written only after
+every check passed (test fills it with 777 sentinels and checks them
+after each refusal).
+
+16-bit reads code/32767 - the writer's own scale - so writer → reader
+is exact sample for sample; 0x8000 gives -32768/32767 and is kept.
+24-bit: code/8388607. Float: raw bits through memcpy, so NaN, inf and
+values above 1.0 survive (auris counts them; D11).
+
+Refusal reasons print the value found in Arabic digits ("bits 8",
+"canales 3", "forma 85") - they quote the file, not house prose.
+
+Tests: 5 new sections in probatio_sonus_wav (the writer's suite, plan
+"extend if one exists"), 8/8 sections, 63 checks, first run green
+after the link failure. Plants red, restored: /32768 (:342), pad byte
+ignored (:424), float clamped (:390), data length unchecked (:442).

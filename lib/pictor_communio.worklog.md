@@ -138,3 +138,42 @@ instead of XXV); dropping earlier pending finishes fails "duae excitationes".
 
 New read-only accessor `pictor_communio_status(pc)` (client status, ZEPHYRUM if
 none) - the tests need the client's mora/recepta, and nothing else exposed it.
+
+## 2026-11-16 — communio-applicatio T4: pictor on top of the library
+
+`lib/pictor_communio.c` is now a wrapper over `lib/communio_applicatio.c`
+(1,467 -> 534 lines; the plan guessed ~400 - the montatio binding with its
+nine adapters is about 150 of them and stays verbatim). `PictorCommunio` holds
+a `CommunioApplicatio*`, the volume, the user's `mutata`, and the montatio
+binding. What is left here is what is pictor's:
+
+- formae: the `PULSUS_*` constants;
+- `_mutata_uncus` = the old `_nuntiare` (montatio refresh, keyboard hidden on
+  sign-in, recompose, user callback);
+- `_res_uncus` = `pictor_spatia_actorum`; `_replicae_uncus` = distinct replicas
+  of `pictor_documenta_aliena_enumerare`;
+- `_tactus_uncus` = `_gregem_temptare` + `communia.onerans`, by mode;
+- `pictor_communionem_ligare` and its adapters, unchanged.
+
+Every function of the header keeps its signature and delegates. Everything
+else (client lifecycle, token file, device list, sign-in, push, tap wait, wake
+window) is documented in lib/communio_applicatio.worklog.md.
+
+Behavior differences from before, all small:
+1. The context pictor hands to the shell for the push / tap / wake handlers is
+   now the library's object, not the `PictorCommunio`. The shell only passes it
+   back. One test assertion compared it to `pa` (`excitatio_ctx == pa`); it now
+   checks `!= NIHIL`. That is the ONLY edit to the pictor suites.
+2. A 401 ends an open wake window and a waiting tap at once (library T3);
+   before, the window waited for its next C ms check and the tap for XV s.
+3. A tap with no montatio bound used to be ignored. Now the library calls the
+   hook, which answers FALSUM, so the library waits (wakes sync, one `mutata`,
+   a last hook call after XV s that again does nothing). apps/pictor always
+   binds the montatio before `pulsum_parare`, so this cannot happen there.
+4. On a new tap or close, `onerans` is cleared only if a wait was alive
+   (FINIS); before it was cleared unconditionally. It can only be set while a
+   wait is alive, so the result is the same.
+
+Evidence: baseline before the rewrite 8/8 (166 checks) and 10/10 (409); after
+it the same counts; `./compile_tests.sh pictor` 27/27, `communio` 5/5; Mac
+build (`aedilis` + struere) and iOS simulator build both exit 0.
