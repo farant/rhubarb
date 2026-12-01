@@ -2162,6 +2162,7 @@
     <forma textus="installatio" nota="nomen actionis"/>
     <forma textus="installationes" nota="nomen actionis, pluralis (officina_effugium_installationes)"/>
   </vocabulum>
+  <vocabulum lemma="paeth" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Paeth (Alan W. Paeth): nomen proprium, filtrum PNG IV (praedictor Paeth), imago_png_lector 2026-12-01"/>
   <vocabulum lemma="jpeg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="JPEG (Joint Photographic Experts Group): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
   <vocabulum lemma="heif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HEIF (High Efficiency Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
   <vocabulum lemma="avif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="AVIF (AV1 Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
@@ -2174,5 +2175,9 @@
     <forma textus="decodificatoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
     <forma textus="decodificatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
     <forma textus="decodificatores" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="perspicuitas" lingua="latina" classis="substantivum" nota="vox classica (Cicero: perspicuitas, 'pelluciditas'); hic fragmentum PNG tRNS - valores coloris perspicui (alpha 0) aut alpha tabulae colorum; sedes lib/imago_png_lector.c, imago decodificatores T4 2026-12-01">
+    <forma textus="perspicuitas" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="perspicuitatis" casus="genitivus" numerus="singularis" genus="femininum"/>
   </vocabulum>
 </glossarium>

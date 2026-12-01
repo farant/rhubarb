@@ -203,6 +203,7 @@ declare -a SOURCE_FILES=(
     "lib/imago_forma.c"
     "lib/imago_opus.c"
     "lib/imago_png.c"
+    "lib/imago_png_lector.c"
     "lib/imperium.c"
     "lib/importatio_visus.c"
     "lib/indagatio.c"

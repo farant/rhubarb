@@ -840,3 +840,15 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   Plants: limit `>=`->`>` (limes red: status/canary/scripta), Adler not
   compared (caput red). Found and parked, not fixed: `saltare_ad_byte`
   drops the whole bit buffer (park 01M8SEVRT62D).
+- **T4:** `imago_png_lector` (aperire refuses everything, fascia only
+  expands). Fixtures: 20,532 bytes (24 decodable + 13 hostile), 11
+  sections green, 4 plants red. Rulings:
+  - **Fixtures are written by Python (`fontes.py`), not drawn by magick.**
+    magick is the oracle decoder only. The plan's magick-drawn source
+    could not control type × depth × tRNS or hostile chunks; a hand
+    writer plus an independent decoder keeps writer and oracle separate.
+    m_rgba8 / m_p8 are still real libpng output.
+  - The 16-bit golden is the high byte of `-depth 16 -endian MSB`
+    (magick rounds; RGBA: 16 is little-endian by default).
+  - Adam7 is also NON_SUSTENTATUM in caput until T5.
+  - PLTE in types 0/4 and tRNS in 4/6 are ignored (pixels unaffected).
