@@ -1,12 +1,15 @@
-# progressivus cum approximatione successiva (cjpeg -scans): DC primum
-# cum Al 1, deinde AC per bandas, deinde refinementa
-0,1,2: 0-0, 0, 1 ;
-0: 1-5, 0, 2 ;
-2: 1-63, 0, 1 ;
-1: 1-63, 0, 1 ;
-0: 6-63, 0, 2 ;
-0: 1-63, 2, 1 ;
-0,1,2: 0-0, 1, 0 ;
-2: 1-63, 1, 0 ;
-1: 1-63, 1, 0 ;
+# progressivus cum approximatione successiva (cjpeg -scans), a scripto
+# praefinito cjpeg DIVERSUS (T8): DC lucis solum et ter refinitum (Al 2
+# -> 1 -> 0), DC chromatis duorum componentium intertextum, bandae AC
+# bis refinitae deinde in 1-63 unitae.
+0: 0-0, 0, 2 ;
+1,2: 0-0, 0, 0 ;
+0: 0-0, 2, 1 ;
+0: 0-0, 1, 0 ;
+0: 1-9, 0, 3 ;
+0: 10-63, 0, 1 ;
+1: 1-63, 0, 0 ;
+2: 1-63, 0, 0 ;
+0: 1-9, 3, 2 ;
+0: 1-9, 2, 1 ;
 0: 1-63, 1, 0 ;

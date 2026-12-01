@@ -953,11 +953,6 @@ _reposita_probare (
                  i32  n;
                  i32  i;
 
-        /* progressivus (exaltation) in T8 */
-        si (strstr(via, "exaltation") != NIHIL)
-        {
-            perge;
-        }
         datum = filum_legere_totum(via, c->piscina);
         CREDO_NECESSE(datum.mensura > ZEPHYRUM);
         CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &imago, &relatio),
@@ -987,7 +982,7 @@ _reposita_probare (
         CREDO_VERUM(strcmp(noster, hex) == ZEPHYRUM);
         probata++;
     }
-    CREDO_AEQUALIS_I32(probata, III);
+    CREDO_AEQUALIS_I32(probata, IV);
 }
 
 /* TEMPORARIUM (T12 delet): contra stb - differentia maxima et numerus
@@ -999,10 +994,11 @@ _stb_collatio_probare (
     constans character* viae[] = {
         "probationes/fixa/quadrans/assumptio.jpg",
         "probationes/fixa/quadrans/christus_sculptus.jpg",
-        "vindex-screenshot.jpg", NIHIL };
+        "vindex-screenshot.jpg", "exaltation-of-the-cross.jpg", NIHIL };
     /* mensurata 2026-12-01 (T7), congelata: mensurata + 0 */
-    constans i32 delta_maxima[]        = { III, III, III };
-    constans i32 differentia_maxima[]  = { 75684, 45706, 98385 };
+    constans i32 delta_maxima[]        = { III, III, III, III };
+    constans i32 differentia_maxima[]  = { 75684, 45706, 98385,
+        121462 };
              i32 v;
 
     per (v = 0; viae[v] != NIHIL; v++)
@@ -1052,6 +1048,178 @@ _stb_collatio_probare (
     }
 }
 
+
+/* ==================================================
+ * T8: progressivus
+ * ================================================== */
+
+interior vacuum
+_progressivus_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_1x1_prog", "gradus_2x1_prog", "gradus_2x2_prog",
+        "gradus_1x2_prog", "gradus_gray_prog", "gradus_sa",
+        "gradus_1x1_prog_r1", "gradus_2x2_prog_r1",
+            "gradus_gray_prog_r1",
+        "margines_1x1_prog", "margines_2x1_prog", "margines_2x2_prog",
+        "margines_1x2_prog", "margines_gray_prog", "margines_sa",
+        "margines_1x1_prog_r1", "margines_2x2_prog_r1",
+        "margines_gray_prog_r1", NIHIL
+    };
+
+    _tituli_probare(c, tituli);
+}
+
+/* positus signi SOS numero n (I = primum); -1 si abest */
+interior s32
+_sos_numero (
+    constans chorda datum,
+                i32 n)
+{
+    i32 positus[CCLVI];
+    i32 numerus;
+    i32 k;
+    i32 visa = 0;
+
+    numerus = _signa_invenire(datum, positus, CCLVI);
+    per (k = 0; k < numerus; k++)
+    {
+        si (datum.datum[positus[k] + I] == 0xDA && ++visa == n)
+        {
+            redde (s32)positus[k];
+        }
+    }
+    redde -1;
+}
+
+/* octetos inserere in positu (copia cum spatio) */
+interior chorda
+_inserere (
+         CredoContextus* c,
+        constans chorda  fons,
+                    i32  positus,
+            constans i8* octeti,
+                    i32  numerus)
+{
+    chorda datum = _copia(c, fons, numerus);
+
+    memcpy(datum.datum + positus, octeti, (size_t)numerus);
+    memcpy(datum.datum + positus + numerus, fons.datum + positus,
+        (size_t)(fons.mensura - positus));
+    datum.mensura = fons.mensura + numerus;
+    redde datum;
+}
+
+interior vacuum
+_progressivus_mali_probare (
+    CredoContextus* c)
+{
+         chorda fons;
+         chorda datum;
+            s32 sos;
+    constans i8 dri[VI] = { 0xFF, 0xDD, 0x00, 0x04, 0x00, 0x03 };
+
+    /* refinitio DC ante scansionem DC primam (Ah II) */
+    fons = _legere(c, "gradus_gray_prog", ".jpg");
+    CREDO_NECESSE(fons.mensura > ZEPHYRUM);
+    datum  = _copia(c, fons, 0);
+    sos    = _sos_numero(datum, I);
+    CREDO_NECESSE(sos > ZEPHYRUM);
+    datum.datum[sos + VIII] = 0x21;
+    CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
+        (i32)IMAGO_STATUS_CAPUT_MALUM);
+
+    /* Ss > Se (scansio secunda 1-5 -> 6-5) */
+    datum  = _copia(c, fons, 0);
+    sos    = _sos_numero(datum, II);
+    CREDO_NECESSE(sos > ZEPHYRUM);
+    datum.datum[sos + VI] = VI;
+    CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
+        (i32)IMAGO_STATUS_CAPUT_MALUM);
+
+    /* scansio AC cum duobus componentibus (norma vetat) */
+    fons = _legere(c, "gradus_2x2_prog", ".jpg");
+    CREDO_NECESSE(fons.mensura > ZEPHYRUM);
+    sos = _sos_numero(fons, III);
+    CREDO_NECESSE(sos > ZEPHYRUM);
+    {
+        constans i8 componens[II] = { 0x02, 0x11 };
+
+        /* post Cs/Td primum componentem alterum inserere, L et Ns
+         * augere */
+        datum = _inserere(c, fons, (i32)sos + VII, componens, II);
+        datum.datum[sos + III] = (i8)(datum.datum[sos + III] + II);
+        datum.datum[sos + IV] = II;
+    }
+    CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
+        (i32)IMAGO_STATUS_CAPUT_MALUM);
+
+    /* cursus EOB trans restitutionem: DRI III quadrorum ante scansionem
+     * AC 6-63 inserta - cursus EOB primus plura quadra tegit */
+    fons  = _legere(c, "gradus_gray_prog", ".jpg");
+    sos   = _sos_numero(fons, III);
+    CREDO_NECESSE(sos > ZEPHYRUM);
+    datum = _inserere(c, fons, (i32)sos, dri, VI);
+    CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
+        (i32)IMAGO_STATUS_HUFFMAN_MALUM);
+}
+
+/* fasciae == tota; apex piscinae post aperire = acervus coefficientium
+ * + tabulae (dictus) */
+interior vacuum
+_progressivus_fasciae_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_2x2_prog", "margines_gray_prog", NIHIL };
+    /* quadra MCU impleta: 2x2 96x64 -> Y 12x8, Cb/Cr 6x4; grisea 75x53
+     * -> 10x7 */
+    constans i32 quadra[] = { XII * VIII + II * VI * IV, X * VII };
+             i32 t;
+
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+               chorda  datum;
+                Imago  tota;
+         ImagoRelatio  relatio;
+        ImagoOptiones  optiones;
+            ImagoJpeg* jpeg;
+          ImagoFascia  fascia;
+                  i32  linea = 0;
+       memoriae_index  ante;
+       memoriae_index  post;
+       memoriae_index  acervus;
+
+        datum = _legere(c, tituli[t], ".jpg");
+        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &tota, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        CREDO_NECESSE_NON_NIHIL(tota.pixela);
+        memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+        ante = piscina_summa_apex_usus(c->piscina);
+        jpeg = imago_jpeg_aperire(datum.datum, (i32)datum.mensura,
+            &optiones, c->piscina, &relatio);
+        post = piscina_summa_apex_usus(c->piscina);
+        CREDO_NECESSE_NON_NIHIL(jpeg);
+        acervus = (memoriae_index)quadra[t] * LXIV * II;
+        imprimere("  %s: apex post aperire %lu octeti, acervus "
+            "coefficientium %lu\n", tituli[t], (insignatus longus)(post
+            - ante), (insignatus longus)acervus);
+        CREDO_VERUM(post - ante >= acervus);
+        CREDO_VERUM(post - ante <= acervus + LXIV * MXXIV);
+        dum (imago_jpeg_fascia(jpeg, &fascia))
+        {
+            CREDO_AEQUALIS_I32(fascia.linea_prima, linea);
+            CREDO_VERUM(memcmp(fascia.pixela, tota.pixela
+                + linea * tota.latitudo * IV, (size_t)(fascia.lineae
+                * tota.latitudo * IV)) == ZEPHYRUM);
+            linea += fascia.lineae;
+        }
+        CREDO_AEQUALIS_I32(linea, tota.altitudo);
+        CREDO_AEQUALIS_I32((i32)relatio.status, (i32)IMAGO_STATUS_BENE);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "plena 4:4:4 et grisea", _plena_444_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1075,6 +1243,12 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "reposita", _reposita_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "stb collatio (temporaria)", _stb_collatio_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "progressivus", _progressivus_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "progressivus malus", _progressivus_mali_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "progressivus fasciae", _progressivus_fasciae_probare, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

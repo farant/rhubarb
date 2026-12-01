@@ -899,3 +899,13 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   - The last-column plant is not caught by minimae (cjpeg edge-replicated
     padding) but is caught by 4 other sections; no change.
   - The band lags one MCU row in streaming mode.
+- **T8:** progressive (coefficient store s16 x 64, all scans at open, bands
+  IDCT from the store, no full planes), strict scan-order history, EOB run
+  across a restart -> HUFFMAN_MALUM. 18/18 bit exact incl. exaltation.
+  Rulings:
+  - progressivus_sa.txt rewritten (it equalled cjpeg's default script).
+  - Added _prog_r1 fixtures.
+  - exaltation joins `_reposita_probare` (no separate section).
+  - No Annex K for progressive (libjpeg doesn't either).
+  - Plant "EOBRUN not reset" replaced by "check removed" (equivalent).
+  - DC-refine restart read-ahead bug found and fixed.

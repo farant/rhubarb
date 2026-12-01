@@ -202,3 +202,72 @@ Fixtures: + gradus_rgb (cjpeg -rgb: Adobe transform 0, ids R/G/B, no JFIF)
 + reposita.tsv; directory now 1,316,769 bytes (old fixtures byte-identical
 on regeneration). Lint: LUMA -> LUCIS, subsampling -> deminuta; glossary
 adobe (proper name) and scansio's forms.
+
+## 2026-12-01 — T8: progressive
+
+**Bit exact against djpeg** on all progressive fixtures (4 samplings + gray,
+the default script, a NEW SA script, restart variants) and on
+exaltation-of-the-cross.jpg (SHA-256 in reposita.tsv; stb max delta 3,
+121,462 differing samples, frozen). 18/18.
+
+**Scan scripts measured.** exaltation and cjpeg's default use the same
+10 scans:
+`DC all 0,1 | Y 1-5 0,2 | Cr 1-63 0,1 | Cb 1-63 0,1 | Y 6-63 0,2 |
+Y 1-63 2,1 | DC all 1,0 | Cr/Cb/Y 1-63 1,0`.
+The plan's progressivus_sa.txt was IDENTICAL to that default (no extra
+coverage), so it was rewritten (11 scans):
+- DC luma alone with Al 2 -> 1 -> 0
+- 2-component chroma DC interleaved
+- AC bands 1-9 refined twice
+- a merged 1-63 refinement
+
+The _sa goldens did not change (complete scans give the same image
+whatever the script). Added _prog_r1 for 1x1 / 2x2 / gray.
+
+**Semantics from jdphuff.c** (read, not copied):
+- DC first: pred << Al, truncated to JCOEF.
+- DC refine: OR the bit at 1 << Al.
+- AC first: ZRL, EOBr = 2^r + r bits, then -1 for this block.
+- AC refine: new coefficient is +/-(1 << Al). A correction bit applies
+  only if `(coef & p1) == 0` (not already set), adding p1 or m1 by sign.
+  The EOB tail corrects the remaining nonzero coefficients, then EOBRUN--.
+- Stricter than libjpeg:
+  - Scan-order inconsistencies (Ah != the history of each coefficient, AC
+    before DC, refinement before first) are only WARNINGS in libjpeg ->
+    CAPUT_MALUM here (D9: the pixels would be unknown).
+  - A run past Se, or a new refinement coefficient past Se ->
+    HUFFMAN_MALUM (libjpeg writes into the spare natural-order slots).
+- Annex K defaults are installed only by jdhuff.c (sequential), never by
+  jdphuff.c, so a progressive file without DHT stays CAPUT_MALUM, as in
+  djpeg.
+
+**Store:** per component s16 x 64 per block over the MCU-padded grid,
+zeroed, plus per-coefficient history (-1 = never sent). All scans decoded
+at open; bands then IDCT each MCU row from the store into T7's streaming
+planes (one-row lag kept for fancy upsampling). No full image planes.
+- Measured after open: gradus_2x2_prog store 18,432 B, apex 43,456 B;
+  margines_gray_prog store 8,960 B, apex 26,596 B.
+- Overhead ~25 KB = 8 Huffman tables in the struct + planes + band.
+- Stated for 8064x6048 4:2:0 at full scale (spec II.4): luma 1008x756
+  blocks x 128 B = 97.5 MB, chroma 2 x 504x378 x 128 B = 48.8 MB, so the
+  store is 146.3 MB. T9 shrinks it (D4).
+
+**Bug found by the restart fixtures (root cause confirmed with a temporary
+print):** a DC refinement scan reads ONE bit per block, and a 1-bit read
+refills one byte, never looking ahead. At the end of a restart interval
+the reader can stand just before the RST without having fetched it
+(signum_pendens 0), and the strict check said SIGNUM_MALUM. Sequential and
+the other scan types always look 16 bits ahead, so T6/T7 never showed it.
+Fix: `_restituere` reads forward to the marker, counting any data bytes on
+the way as stray; the RSTn order check is unchanged.
+
+**EOB run across a restart -> HUFFMAN_MALUM** (ruled the honest name: the
+entropy data promises more blocks than the interval has). Test: a DRI of
+3 blocks inserted before the 6-63 AC scan of gradus_gray_prog. The plan's
+plant "EOBRUN not reset at RST" is equivalent under this check (EOBRUN is
+always 0 at a restart that passes), so the plant used is "check removed"
+(-> SIGNUM_MALUM, red).
+
+**Plants (red):** correction bits skipped in the AC-refine EOB tail
+(progressive files and exaltation); EOB-at-restart check removed
+(progressivus malus).

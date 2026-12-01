@@ -29,6 +29,12 @@ for f in gradus margines; do
         done
         c "${f}_${s}_prog" "$f.ppm" -quality 75 -sample $s -progressive
     done
+    # progressivus cum restitutione (T8): cursus EOB ad fines intervalli
+    for s in 1x1 2x2; do
+        c "${f}_${s}_prog_r1" "$f.ppm" -quality 75 -sample $s \
+            -progressive -restart 1
+    done
+    c "${f}_gray_prog_r1" "$f.pgm" -quality 75 -progressive -restart 1
     for q in 50 95; do
         c "${f}_gray_q${q}" "$f.pgm" -quality $q
         c "${f}_gray_q${q}_r1" "$f.pgm" -quality $q -restart 1
