@@ -1960,6 +1960,9 @@
 
   <vocabulum lemma="phrasis" lingua="latina" classis="substantivum" nota="Latina (Quintilianus, Seneca): phrasis, -is f. ex Gr. phrasis - dictio, modus loquendi; hic phrasis schedulae ut persona eam scripsit (include/recursus.h, pensa K1)">
     <forma textus="phrasis" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phrasim" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phrasi" casus="ablativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phrases" casus="nominativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="aetherophonum" lingua="latina" classis="substantivum" nota="Latina nova (aetherophonum, -i n.; aether + phonum, ut 'etherphone' Termen 1920): theremin - latus vici sonus-spec S5c (include/aetherophonum.h); WORDS caret">
     <forma textus="aetherophonum" casus="nominativus" numerus="singularis" genus="neutrum"/>

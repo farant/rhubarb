@@ -140,3 +140,60 @@ bytes. Wrap aad = header bytes 0..15 + the object's bucket name.
   equivalent change: `aperire_incipere` refusing genus 4 explicitly
   is unreachable, because genus 4 has master 0 and no master 0 is in
   a keyring.
+
+## 2026-12-01 - T4: arca_phrasis (the phrase; the keyring under it)
+
+- `lib/arca_verba.c`: the 256 words. Fran read the list and approved
+  it on 2026-12-01 ("i think that list looks good"). It is part of the
+  format.
+- Phrase: 10 random bytes. Bytes 0-4 as one 40-bit number; its top 35
+  bits give characters 1-7 (the low 5 bits of byte 4 are unused);
+  bytes 5-9 index the word list. Character 8 = Crockford symbol
+  number (first byte of SHA-256("arca/phrasis/1:" + 7 characters +
+  " " + words) & 31). 75 random bits.
+- Canonical form `1109NF60 arca furca miles remus virga`; display
+  form `1109-NF60 arca ...`. Expected values in the test come from a
+  Python computation (in the test's header comment), not from our
+  code.
+- **Reading rules as built:** in the code part, spaces, tabs, line
+  ends and `-` are skipped, case ignored, O read as 0, I and L as 1.
+  After the eighth character everything is words: separated by white
+  space only, letters only, case ignored. A word is accepted if it is
+  at least three letters and a prefix of exactly one list word (the
+  list guarantees uniqueness at three). `arcam` or `virgax` are
+  refused: a typed word must be a prefix of the real one, not merely
+  share three letters. Input over 256 bytes is refused.
+- **Keyring object (genus 4):** header bytes 16-47 salt, 48
+  `m_cost_kib`, 52 `t_cost`, 56 lanes, 60-75 zero. Key =
+  Argon2id(canonical phrase, salt), 32 bytes. Written: 65536 KiB, 3
+  passes, 1 lane. Read bounds: 8192..1048576 KiB, 1..16 passes, 1..4
+  lanes, checked before anything is allocated. The whole suite,
+  including one derivation at the written parameters, runs in 0.7 s
+  on this Mac; not timed on the server.
+- Order in `arca_anulum_aperire`: header and bounds, then the phrase
+  and its check character, then Argon2id. A mistyped phrase costs no
+  derivation (the test measures the arena: under 1 KiB used).
+- `arca_anulum_sigillare_cum` takes the Argon2id parameters so tests
+  can use 8 MiB and 1 pass; `arca_anulum_sigillare` writes the
+  defaults. The salt is an argument (the tool will draw it).
+- `ARCA_ANULUS_TEXTUS_MAXIMUS` moved into `arca_anulus.h` (the opener
+  needs the bound for its stack buffer).
+- The red step was run this time: undefined symbols before the
+  library existed.
+- Tests: `probatio_arca_phrasis` 9 sections, 168 checks.
+- Plants (10; file restored identical). Red: check character not
+  verified; O not read as 0; no upper bound on passes; phrase checked
+  after an allocation; a wrong tail of a word accepted; salt not in
+  the key. **Green, found a weak test:** a two-letter word was
+  refused only because the check character happened to fail (`ar`
+  resolved to `ara`); the test now uses `mi`, which can only mean
+  `miles`, and the plant is red. **Green, equivalent:** (a) the
+  "sixth word" guard: a sixth word is refused at the end anyway, the
+  guard only stops the canonical buffer from overflowing; (b) the
+  check that header bytes 60-75 are zero: the whole header is
+  authenticated by the chunk, so a changed byte fails the tag
+  regardless.
+- Lint: `phrasim`, `phrasi`, `phrases` added as forms of the existing
+  glossary entry `phrasis`; `ARCA_ARGON_*` renamed `ARCA_ARGON2ID_*`
+  (`argon2id` is a permitted word, `argon` and `kib` are not);
+  two test and local names renamed.

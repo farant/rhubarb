@@ -34,6 +34,8 @@
 #define ARCA_CLAVIS                  XXXII
 #define ARCA_MAGISTRAE_MAXIMAE       LXIV
 #define ARCA_TITULUS_MASSAE_MENSURA  LXV    /* LXIV hex + terminator */
+/* textus anuli maximus (LXIV magistrae): infra VI milia octetorum */
+#define ARCA_ANULUS_TEXTUS_MAXIMUS (VI * MXXIV)
 
 nomen structura {
     character arca[MONETA_ULID_MENSURA];   /* cum terminatore */

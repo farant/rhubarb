@@ -22,7 +22,7 @@
 
 /* textus maximus: linea prima + arca + nomina + LXIV magistrae
  * ("magistra NN " + LXIV hex + '\n' = LXXVII) - infra VI milia */
-#define TEXTUS_MAXIMUS    (VI * MXXIV)
+#define TEXTUS_MAXIMUS    ARCA_ANULUS_TEXTUS_MAXIMUS
 #define VIA_MAXIMA        MXXIV
 
 
