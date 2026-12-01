@@ -121,6 +121,8 @@ imago_caricare_ex_file (
     fructus.imago.altitudo  = 0;
     fructus.error.datum     = NIHIL;
     fructus.error.mensura   = 0;
+    fructus.status          = IMAGO_STATUS_DATUM_MALUM; /* stb causam non
+                                                         * nominat (T12) */
 
     si (via == NIHIL || piscina == NIHIL)
     {
@@ -165,6 +167,7 @@ imago_caricare_ex_file (
     fructus.imago.latitudo  = (i32)lat;
     fructus.imago.altitudo  = (i32)alt;
     fructus.successus       = VERUM;
+    fructus.status          = IMAGO_STATUS_BENE;
 
     redde fructus;
 }
@@ -188,6 +191,8 @@ imago_caricare_ex_memoria (
     fructus.imago.altitudo  = 0;
     fructus.error.datum     = NIHIL;
     fructus.error.mensura   = 0;
+    fructus.status          = IMAGO_STATUS_DATUM_MALUM; /* stb causam non
+                                                         * nominat (T12) */
 
     si (datum == NIHIL || mensura <= 0 || piscina == NIHIL)
     {
@@ -233,6 +238,7 @@ imago_caricare_ex_memoria (
     fructus.imago.latitudo  = (i32)lat;
     fructus.imago.altitudo  = (i32)alt;
     fructus.successus       = VERUM;
+    fructus.status          = IMAGO_STATUS_BENE;
 
     redde fructus;
 }

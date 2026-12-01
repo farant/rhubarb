@@ -2162,4 +2162,17 @@
     <forma textus="installatio" nota="nomen actionis"/>
     <forma textus="installationes" nota="nomen actionis, pluralis (officina_effugium_installationes)"/>
   </vocabulum>
+  <vocabulum lemma="jpeg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="JPEG (Joint Photographic Experts Group): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="heif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HEIF (High Efficiency Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="avif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="AVIF (AV1 Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="webp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="WebP: forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="gif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="GIF (Graphics Interchange Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="bmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="BMP (bitmap Windows): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="tiff" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="TIFF (Tagged Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="decodificator" lingua="latina" classis="substantivum" nota="vox domus (nomen agentis ex decodificare, verbo domus: sonus_wav_decodificare), par codificatoris: qui octetos formae in pixela vertit; sedes include/imago_forma.h (IMAGO_DECODIFICATOR_VERSIO), imago decodificatores 2026-11-30">
+    <forma textus="decodificator" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatores" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
 </glossarium>
