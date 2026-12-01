@@ -17,6 +17,7 @@ declare -a RADIX_FONTES=(
     "friatio"
     "glyphae_ductae"
     "imago"
+    "imago_forma"
     "imago_opus"
     "internamentum"
     "interpres_terminalis"

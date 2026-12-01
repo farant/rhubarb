@@ -827,3 +827,16 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   - ftyp size 1/<16 = IGNOTA.
 
   Plants: avif->HEIF (signa red), BM length check removed (breves red).
+- **T3:** `flatura_zlib_inflare_in` (bounded, no window: copies read the
+  caller's buffer) + `flatura_adler32`; nuntium cases. Inflate core split
+  into `_flatura_inflare_nucleus` (status) + the old wrapper, so
+  `flatura_inflare` is unchanged. Rulings:
+  - Grow only when not bounded (plant 1 exposed a NULL-piscina grow).
+  - An extra real-zlib section (Python, dynamic + sync flush), since
+    `flatura_deflare` emits fixed Huffman only and T4 meets libpng
+    streams.
+  - CINFO > 7 is refused too.
+
+  Plants: limit `>=`->`>` (limes red: status/canary/scripta), Adler not
+  compared (caput red). Found and parked, not fixed: `saltare_ad_byte`
+  drops the whole bit buffer (park 01M8SEVRT62D).

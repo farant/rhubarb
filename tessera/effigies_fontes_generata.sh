@@ -7,6 +7,7 @@ declare -a RADIX_FONTES=(
     "dithering"
     "eventus_cauda"
     "imago"
+    "imago_forma"
     "imago_opus"
     "interpres_terminalis"
     "piscina"

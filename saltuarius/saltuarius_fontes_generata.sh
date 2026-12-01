@@ -6,6 +6,7 @@ declare -a RADIX_FONTES=(
     "filum"
     "friatio"
     "imago"
+    "imago_forma"
     "imago_opus"
     "iter_directoria"
     "lectiones"
