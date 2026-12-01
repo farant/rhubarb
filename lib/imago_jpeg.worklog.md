@@ -271,3 +271,81 @@ always 0 at a restart that passes), so the plant used is "check removed"
 **Plants (red):** correction bits skipped in the AC-refine EOB tail
 (progressive files and exaltation); EOB-at-restart check removed
 (progressivus malus).
+
+## 2026-12-01 — T9: scaled decode 1/2, 1/4, 1/8
+
+**Reduced IDCTs are ours (D4: top-left coefficients only).** Derivation
+(also in the head comment above `_nucleus_reductus`):
+- A box average over s x s samples of the 8-point cosine
+  cos((2x+1) u pi/16) lands, at the box centre, on the n-point cosine
+  cos((2i+1) u pi/(2n)) (n = 8/s), WEIGHTED:
+  - mean of 2 = cos(u pi/16)
+  - mean of 4 = (cos(u pi/16) + cos(3u pi/16)) / 2
+  - mean of 8 = 0 for u >= 1
+- So the output = n-point IDCT of the first n coefficients, each times its
+  weight, with JPEG's C(u)/2 normalisation. That is EXACTLY the box
+  average of the low-frequency part. The only error against a true box
+  is the dropped high frequencies.
+- Every side gives outputs 2*sqrt(2) times larger, as islow, so the +3
+  final descale is shared and sides mix (8 x 4 for 4:2:2 chroma at 1/2).
+- Constants at CONST_BITS 13:
+  - 4-point: 7568 (w2); O0 = 10498 F1 + 3686 F3; O1 = 4348 F1 - 8900 F3
+  - 2-point: 7423
+  - 1x1 = (DC q + 4) >> 3 + 128, which is libjpeg's jpeg_idct_1x1
+- My first version had no weights (pure "sqrt(n/8) projection"): mean
+  5.5 at 1/2 against the box. With the weights, 5.15 (1/4: 3.17 -> 2.60).
+  Kept: it is the exact low-pass box.
+
+**Oracle sanity check (Python, djpeg's own outputs):** on gradus djpeg's
+scaled output is mean ~0.5 / max 5 from a box of djpeg full, closer than
+ours at 1/2 (2.4). That is D4's chosen trade: djpeg's jidctred reads
+extra odd coefficients, we read only the corner. Two findings:
+- On 4:4:4 and gray at 1/8 we equal djpeg EXACTLY (32 fixtures, delta 0).
+- On 4:2:2 / 4:4:0 we are MORE accurate than djpeg. libjpeg-turbo picks
+  one SQUARE DCT size per component, so with an odd ratio it decodes chroma
+  smaller and box-upsamples. gradus_1x2 at 1/8: ours 0.57 vs box, djpeg
+  10.6.
+
+**Geometry.**
+- Side per axis = min(8, 8 (vmax/v) / s).
+- Remaining upsampling ratio = output px per MCU / component samples per
+  MCU (1 at every scale > 1 for our ratios; 2 only at full scale).
+- Real component size at scale = ceil(W h side / (hmax 8)) (jdmaster.c).
+- Block counts always from the FULL component size (latitudo_plena).
+- Band height 8 vmax / s; output ceil(W/s) x ceil(H/s).
+
+**Progressive store at scale:** side_h x side_v coefficients per block,
+PLUS a 64-bit nonzero mask per block whenever not all 64 are kept. AC
+refinement reads a correction bit only for coefficients that are already
+nonzero, so dropping them without the mask desyncs the stream (the plan's
+"~2 B per block at 1/8" missed this). Per block and scan: rebuild a
+64-entry temp (kept values + mask bits as 1s), run the unchanged
+progressive decoder, write back. gradus_2x2_prog at 1/8: store 1,728 B
+(vs 18,432 at full), apex after open 15,937 B. 48 MP 4:2:0 at 1/8:
+luma 762,048 blocks x 10 B + chroma 2 x 190,512 x 16 B = 13.7 MB (vs
+146 MB at full).
+
+**Tolerances (frozen at measured + 0, max over sequential and
+progressive):**
+
+| scale | box: max / mean x 1000 | djpeg: max / mean x 1000 |
+|---|---|---|
+| 1/2 | 79 / 5165 | 105 / 5339 |
+| 1/4 | 46 / 2599 | 97 / 3357 |
+| 1/8 | 49 / 787 | 27 / 1937 |
+
+The 1/8 box max is vindex's 49 (sharp screenshot text, saturated pixels);
+the fixtures alone gave 26. vindex 1/8 = 475 x 272, mean 0.06.
+Sizes: all 82 fixtures x 3 scales == djpeg's golden size (984 checks).
+
+**Process slip:** I implemented before writing the T9 tests. The red was
+recovered by running the new tests against the pre-T9 decoder (copy kept
+in build/): 4 sections red on NON_SUSTENTATUM, then green on the new one.
+
+**Plants:**
+- 1/8 DC without +128 -> red (box max delta).
+- Chroma side cap removed -> the suite crashed (exit 134: 4:2:0 chroma
+  asked for a 16-wide IDCT at full scale).
+
+Lint: DJPEG_* -> ALTERIUS_* (second oracle), yy/xx -> y_plena/x_plena (xx
+is a Roman numeral), glossary + sequentialia.

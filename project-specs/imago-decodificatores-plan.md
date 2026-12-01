@@ -909,3 +909,20 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   - No Annex K for progressive (libjpeg doesn't either).
   - Plant "EOBRUN not reset" replaced by "check removed" (equivalent).
   - DC-refine restart read-ahead bug found and fixed.
+- **T9:** reduced IDCTs, our own (box-weighted n-point IDCT of the corner
+  coefficients), mixed sides per axis, progressive store side² + a nonzero
+  mask, tolerances frozen. 22/22.
+  - Rulings:
+    - The progressive store needs a 64-bit nonzero mask per block (AC
+      refinement depends on it): 10 B per block at 1/8, not 2.
+    - `_scala_djpeg_probare` is folded into `_scalas_probare`, which
+      checks both oracles.
+    - The 1/8 box tolerance includes vindex (49).
+    - Box weights added after the oracle check showed the unweighted
+      projection over-weighted AC.
+  - Findings:
+    - We beat djpeg on 4:2:2 / 4:4:0 at scale, because libjpeg's DCT
+      scaling is square-only.
+    - We equal djpeg exactly at 1/8 for 4:4:4 and gray.
+  - TDD slip: implementation came before the tests; red was recovered
+    against the pre-T9 decoder.

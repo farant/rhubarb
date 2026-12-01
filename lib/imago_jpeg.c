@@ -144,6 +144,18 @@ nomen structura {
      * quadra_versus x quadra_altitudo (MCU impleta) */
     s16* coefficientes;
     i32  quadra_altitudo;
+    /* scala (T9): latus IDCT reductae per axem (VIII, IV, II, I); in
+     * acervo servantur solum latus_v x latus_h coefficientes primi */
+    i32 latus_h;
+    i32 latus_v;
+    i32 servati;
+    /* coefficientes non servati: bitus 'non nullus' per quadrum
+     * (refinitio AC eum poscit ad bitus correctionis legendos); NIHIL
+     * si omnes servantur */
+    i64* larva;
+    /* magnitudo componentis plena (numerus quadrorum ex ea) */
+    i32 latitudo_plena;
+    i32 altitudo_plena;
     /* Al ultimus cuiusque coefficientis; -1 = numquam missus */
     s32 historia[LXIV];
 } JpegComponens;
@@ -203,6 +215,9 @@ structura ImagoJpeg {
               b32  finitum;
               b32  plena;         /* scansiones plures: plana tota */
               b32  progressivus;
+              i32  scala;
+              i32  latitudo_emissa;
+              i32  altitudo_emissa;
               i32  ss;
               i32  se;
               i32  ah;
@@ -665,6 +680,183 @@ _idct_integra (
 
 
 /* ==================================================
+ * IDCT reducta (T9, spec D4) - NOSTRA, non jidctred libjpeg
+ * ==================================================
+ *
+ * DERIVATIO: arca s x s speciminum basis cosinus VIII punctorum
+ * cos((2x+1) u pi/16) in medio arcae cadit in cosinum n punctorum
+ * cos((2i+1) u pi/(2n)) (n = 8/s), sed PONDERE: media duorum = factor
+ * cos(u pi/16), media quattuor = (cos(u pi/16) + cos(3u pi/16)) / 2,
+ * media octo = 0 pro u >= 1. Ergo emissio = IDCT n punctorum primorum n
+ * coefficientium, quoque pondere suo multiplicato, cum normalizatione
+ * JPEG C(u)/2: EXACTE media arcae partis frequentiarum humilium. Error
+ * contra arcam veram solum ex frequentiis altis omissis (D4). Quodque
+ * latus emissiones 2*sqrt(2) maiores dat, ut islow: reductio finalis
+ * +III bitorum eadem; latera misceri possunt (8 x 4 pro 4:2:2 ad 1/2).
+ * Solum coefficientes superiores sinistri leguntur.
+ *
+ * Nuclei unius axis, ad CONST_BITS XIII ut islow:
+ *   VIII: islow ipsum.
+ *   IV (pondera cos(u pi/16)): T0,1 = F0 << 13 +- 7568 F2;
+ *         O0 = 10498 F1 + 3686 F3; O1 = 4348 F1 - 8900 F3; emissio
+ *         T0+O0, T1+O1, T1-O1, T0-O0 (constantiae = FIX(sqrt2 w(u)
+ *         cos(k pi/8))).
+ *   II (pondus w(1) = 0.906127): F0 << 13 +- 7423 F1.
+ *   I:    F0 << 13 -> in 2D (DC q + 4) >> 3 + 128 (= jpeg_idct_1x1).
+ */
+
+#define IV_W2       7568
+#define IV_O0_F1    10498
+#define IV_O0_F3    3686
+#define IV_O1_F1    4348
+#define IV_O1_F3    8900
+#define II_W1       7423
+
+/* nucleus unius axis n punctorum: in[k * gradus_in] (k < n) -> ex[0..n)
+ * scalata 2^13 */
+interior vacuum
+_nucleus_reductus (
+    constans s64* in,
+             i32  gradus_in,
+             i32  n,
+             s64* ex)
+{
+    s64 t0, t1, t2, t3, t10, t11, t12, t13;
+    s64 z1, z2, z3, z4, z5;
+
+    si (n == I)
+    {
+        ex[0] = in[0] * ((s64)I << IDCT_CONST);
+        redde;
+    }
+    si (n == II)
+    {
+        ex[0] = in[0] * ((s64)I << IDCT_CONST) + in[gradus_in] * II_W1;
+        ex[1] = in[0] * ((s64)I << IDCT_CONST) - in[gradus_in] * II_W1;
+        redde;
+    }
+    si (n == IV)
+    {
+        t0 = in[0] * ((s64)I << IDCT_CONST)
+            + in[II * gradus_in] * IV_W2;
+        t1 = in[0] * ((s64)I << IDCT_CONST)
+            - in[II * gradus_in] * IV_W2;
+        t2 = in[gradus_in] * IV_O0_F1 + in[III * gradus_in] * IV_O0_F3;
+        t3 = in[gradus_in] * IV_O1_F1 - in[III * gradus_in] * IV_O1_F3;
+        ex[0] = t0 + t2;
+        ex[3] = t0 - t2;
+        ex[1] = t1 + t3;
+        ex[2] = t1 - t3;
+        redde;
+    }
+    /* VIII: islow (jidctint.c), pars par et impar */
+    z2     = in[II * gradus_in];
+    z3     = in[VI * gradus_in];
+    z1     = (z2 + z3) * F_0_541196100;
+    t2     = z1 + z3 * (-F_1_847759065);
+    t3     = z1 + z2 * F_0_765366865;
+    t0     = (in[0] + in[IV * gradus_in]) * ((s64)I << IDCT_CONST);
+    t1     = (in[0] - in[IV * gradus_in]) * ((s64)I << IDCT_CONST);
+    t10    = t0 + t3;
+    t13    = t0 - t3;
+    t11    = t1 + t2;
+    t12    = t1 - t2;
+    t0     = in[VII * gradus_in];
+    t1     = in[V * gradus_in];
+    t2     = in[III * gradus_in];
+    t3     = in[gradus_in];
+    z1     = t0 + t3;
+    z2     = t1 + t2;
+    z3     = t0 + t2;
+    z4     = t1 + t3;
+    z5     = (z3 + z4) * F_1_175875602;
+    t0     = t0 * F_0_298631336;
+    t1     = t1 * F_2_053119869;
+    t2     = t2 * F_3_072711026;
+    t3     = t3 * F_1_501321110;
+    z1     = z1 * (-F_0_899976223);
+    z2     = z2 * (-F_2_562915447);
+    z3     = z3 * (-F_1_961570560);
+    z4     = z4 * (-F_0_390180644);
+    z3     += z5;
+    z4     += z5;
+    t0     += z1 + z3;
+    t1     += z2 + z4;
+    t2     += z2 + z3;
+    t3     += z1 + z4;
+    ex[0]  = t10 + t3;
+    ex[7]  = t10 - t3;
+    ex[1]  = t11 + t2;
+    ex[6]  = t11 - t2;
+    ex[2]  = t12 + t1;
+    ex[5]  = t12 - t1;
+    ex[3]  = t13 + t0;
+    ex[4]  = t13 - t0;
+}
+
+/* IDCT latus_h x latus_v ex coefficientibus superioribus sinistris;
+ * VIII x VIII = _idct_integra (octetim islow) */
+interior vacuum
+_idct_reducta (
+    constans s32* coef,
+    constans i32* quant,
+             i8* ex,
+             i32  gradus,
+             i32  latus_h,
+             i32  latus_v)
+{
+    s64 columna[VIII];
+    s64 temp[VIII];
+    s32 spatium[LXIV];
+    i32 c;
+    i32 r;
+    i32 k;
+
+    si (latus_h == VIII && latus_v == VIII)
+    {
+        _idct_integra(coef, quant, ex, gradus);
+        redde;
+    }
+    si (latus_h == I && latus_v == I)
+    {
+        /* solus coefficiens primus: (DC q + 4) >> 3, +128 (ut 1x1) */
+        ex[0] = _limitare_idct(REDUCERE((s64)(coef[0] * (s32)quant[0]),
+            III));
+        redde;
+    }
+    /* transitus I: columnae c < latus_h, latus_v puncta */
+    per (c = 0; c < latus_h; c++)
+    {
+        per (k = 0; k < latus_v; k++)
+        {
+            columna[k] = (s64)(coef[k * VIII + c]
+                * (s32)quant[k * VIII + c]);
+        }
+        _nucleus_reductus(columna, I, latus_v, temp);
+        per (r = 0; r < latus_v; r++)
+        {
+            spatium[r * VIII + c] = (s32)REDUCERE(temp[r],
+                IDCT_CONST - IDCT_BITUS_PRIMI);
+        }
+    }
+    /* transitus II: versus r < latus_v, latus_h puncta */
+    per (r = 0; r < latus_v; r++)
+    {
+        per (k = 0; k < latus_h; k++)
+        {
+            columna[k] = (s64)spatium[r * VIII + k];
+        }
+        _nucleus_reductus(columna, I, latus_h, temp);
+        per (k = 0; k < latus_h; k++)
+        {
+            ex[r * gradus + k] = _limitare_idct(REDUCERE(temp[k],
+                IDCT_CONST + IDCT_BITUS_PRIMI + III));
+        }
+    }
+}
+
+
+/* ==================================================
  * Segmenta (tabulae, SOF, SOS)
  * ================================================== */
 
@@ -938,15 +1130,22 @@ _sof_legere (
         }
     }
 
-    /* scala (T9) et limites */
-    si (optiones != NIHIL && optiones->scala > I)
+    /* scala 1/1, 1/2, 1/4, 1/8 (D4): emissio ceil(w/s) x ceil(h/s), ut
+     * jdiv_round_up libjpeg; limites in magnitudine plena */
+    j->scala = optiones != NIHIL
+        && optiones->scala > I ? optiones->scala
+        : I;
+    si (   j->scala != I && j->scala != II && j->scala != IV
+        && j->scala != VIII)
     {
-        _differre(j, IMAGO_STATUS_NON_SUSTENTATUM,
-            optiones->scala == II || optiones->scala == IV
-            || optiones->scala
-                == VIII ? "scala (T9)" : "scala illicita");
+        _differre(j, IMAGO_STATUS_NON_SUSTENTATUM, "scala illicita");
+        j->scala = I;
     }
-    pixela = (i64)j->latitudo * (i64)j->altitudo;
+    j->latitudo_emissa    = (j->latitudo + j->scala - I) / j->scala;
+    j->altitudo_emissa    = (j->altitudo + j->scala - I) / j->scala;
+    j->relatio->latitudo  = j->latitudo_emissa;
+    j->relatio->altitudo  = j->altitudo_emissa;
+    pixela                = (i64)j->latitudo * (i64)j->altitudo;
     si (   optiones != NIHIL && optiones->latus_maximum > 0
         && (   j->latitudo > optiones->latus_maximum
             || j->altitudo > optiones->latus_maximum))
@@ -1633,8 +1832,8 @@ _quadra_separata (
                        i32* per_versum,
                        i32* versus)
 {
-    *per_versum  = (c->latitudo_vera + VII) / VIII;
-    *versus      = (c->altitudo_vera + VII) / VIII;
+    *per_versum  = (c->latitudo_plena + VII) / VIII;
+    *versus      = (c->altitudo_plena + VII) / VIII;
 }
 
 interior i32
@@ -1855,8 +2054,25 @@ _quadrum_progressivum (
     redde VERUM;
 }
 
+/* positus coefficientis naturalis in acervo; -1 si non servatur */
+interior s32
+_servatus (
+    constans JpegComponens* c,
+                       i32  naturalis)
+{
+    i32 r   = naturalis >> III;
+    i32 co  = naturalis & VII;
+
+    si (r >= c->latus_v || co >= c->latus_h)
+    {
+        redde -1;
+    }
+    redde (s32)(r * c->latus_h + co);
+}
+
 /* quadrum (columna, ordo globales) tractare: sequentialis decodificat
- * et IDCT in scopum facit; progressivus in acervum decodificat */
+ * et IDCT (reductam) in scopum facit; progressivus in acervum
+ * decodificat (coefficientes non servati per larvam 'non nullus') */
 interior b32
 _quadrum_tractare (
         ImagoJpeg* j,
@@ -1869,18 +2085,53 @@ _quadrum_tractare (
 
     si (j->progressivus)
     {
-        redde _quadrum_progressivum(j, c, c->coefficientes
-            + ((memoriae_index)ordo * (memoriae_index)c->quadra_versus
-            + (memoriae_index)columna) * LXIV);
+        memoriae_index index = (memoriae_index)ordo
+            * (memoriae_index)c->quadra_versus
+                + (memoriae_index)columna;
+                  s16* acervus = c->coefficientes
+                      + index * (memoriae_index)c->servati;
+                   s16 q[LXIV];
+                   i32 m;
+
+        si (c->larva == NIHIL)
+        {
+            redde _quadrum_progressivum(j, c, acervus);
+        }
+        per (m = 0; m < LXIV; m++)
+        {
+            s32 positus = _servatus(c, m);
+
+            q[m] = positus >= 0 ? acervus[positus]
+                : (s16)((c->larva[index] >> m) & I);
+        }
+        si (!_quadrum_progressivum(j, c, q))
+        {
+            redde FALSUM;
+        }
+        per (m = 0; m < LXIV; m++)
+        {
+            s32 positus = _servatus(c, m);
+
+            si (positus >= 0)
+            {
+                acervus[positus] = q[m];
+            }
+            alioquin si (q[m] != 0)
+            {
+                c->larva[index] |= (i64)I << m;
+            }
+        }
+        redde VERUM;
     }
     si (!_quadrum_decodere(j, c, coef))
     {
         redde FALSUM;
     }
-    _idct_integra(coef, j->quant[c->tabula_quant], c->scopus
-        + (memoriae_index)(j->plena ? ordo : ordo_localis) * VIII
-        * (memoriae_index)c->gradus_planae + columna * VIII,
-        c->gradus_planae);
+    _idct_reducta(coef, j->quant[c->tabula_quant], c->scopus
+        + (memoriae_index)(j->plena ? ordo : ordo_localis)
+        * (memoriae_index)c->latus_v * (memoriae_index)c->gradus_planae
+        + columna * c->latus_h, c->gradus_planae, c->latus_h,
+        c->latus_v);
     redde VERUM;
 }
 
@@ -2111,26 +2362,49 @@ imago_jpeg_aperire (
     j->progressivus   = j->varians == VARIANS_PROGRESSIVUS;
     j->plena          = !j->progressivus
         && j->scansio_numerus != j->componentes;
-    j->fascia_versus  = VIII * j->vmax;
+    /* fascia emissa: versus MCU ad scalam */
+    j->fascia_versus  = VIII * j->vmax / j->scala;
     per (k = 0; k < j->componentes; k++)
     {
          JpegComponens* c = &j->comp[k];
         memoriae_index  versus;
+                   i32  per_mcu;
 
-        c->ratio_h = j->hmax / c->h;
-        c->ratio_v = j->vmax / c->v;
-        c->latitudo_vera = (j->latitudo * c->h + j->hmax - I)
+        /* latus IDCT: (8/s) (hmax/h), capta ad VIII (spec D4) */
+        c->latus_h = VIII * (j->hmax / c->h) / j->scala;
+        c->latus_v = VIII * (j->vmax / c->v) / j->scala;
+        si (c->latus_h > VIII)
+        {
+            c->latus_h = VIII;
+        }
+        si (c->latus_v > VIII)
+        {
+            c->latus_v = VIII;
+        }
+        c->servati = c->latus_h * c->latus_v;
+        /* upsampling restans: pixela emissa per MCU / specimina
+         * componentis per MCU (I aut II) */
+        per_mcu     = VIII * j->hmax / j->scala;
+        c->ratio_h  = per_mcu / (c->h * c->latus_h);
+        per_mcu     = VIII * j->vmax / j->scala;
+        c->ratio_v  = per_mcu / (c->v * c->latus_v);
+        c->latitudo_plena = (j->latitudo * c->h + j->hmax - I)
             / j->hmax;
-        c->altitudo_vera = (j->altitudo * c->v + j->vmax - I)
+        c->altitudo_plena = (j->altitudo * c->v + j->vmax - I)
             / j->vmax;
+        /* magnitudo vera ad scalam (jdmaster.c) */
+        c->latitudo_vera = (j->latitudo * c->h * c->latus_h
+            + j->hmax * VIII - I) / (j->hmax * VIII);
+        c->altitudo_vera = (j->altitudo * c->v * c->latus_v
+            + j->vmax * VIII - I) / (j->vmax * VIII);
         c->quadra_versus = j->mcu_latitudo * c->h;
-        c->gradus_planae = c->quadra_versus * VIII;
-        versus = (memoriae_index)c->v * VIII * (j->plena
-            ? (memoriae_index)j->mcu_altitudo : I);
+        c->gradus_planae = c->quadra_versus * c->latus_h;
+        versus = (memoriae_index)c->v * (memoriae_index)c->latus_v
+            * (j->plena ? (memoriae_index)j->mcu_altitudo : I);
         c->plana = (i8*)piscina_conari_allocare(piscina,
             (memoriae_index)c->gradus_planae * versus);
         c->versus_ampliatus = (i8*)piscina_conari_allocare(piscina,
-            (memoriae_index)j->latitudo);
+            (memoriae_index)j->latitudo_emissa);
         si (c->plana == NIHIL || c->versus_ampliatus == NIHIL)
         {
             _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
@@ -2150,14 +2424,17 @@ imago_jpeg_aperire (
         }
         si (j->progressivus)
         {
-            /* acervus: II octeti x LXIV x quadra (MCU impleta) */
+            /* acervus: II octeti x servati x quadra (MCU impleta), et
+             * larva LXIV bitorum si non omnes servantur (D4/D5) */
+            memoriae_index quadra;
             memoriae_index octeti;
                        i32 m;
 
             c->quadra_altitudo = j->mcu_altitudo * c->v;
-            octeti = (memoriae_index)c->quadra_versus
-                * (memoriae_index)c->quadra_altitudo * LXIV
-                * magnitudo(s16);
+            quadra = (memoriae_index)c->quadra_versus
+                * (memoriae_index)c->quadra_altitudo;
+            octeti =
+                quadra * (memoriae_index)c->servati * magnitudo(s16);
             c->coefficientes = (s16*)piscina_conari_allocare(piscina,
                 octeti);
             si (c->coefficientes == NIHIL)
@@ -2166,6 +2443,18 @@ imago_jpeg_aperire (
                 redde NIHIL;
             }
             memset(c->coefficientes, ZEPHYRUM, (size_t)octeti);
+            si (c->servati < LXIV)
+            {
+                c->larva = (i64*)piscina_conari_allocare(piscina,
+                    quadra * magnitudo(i64));
+                si (c->larva == NIHIL)
+                {
+                    _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
+                    redde NIHIL;
+                }
+                memset(c->larva, ZEPHYRUM, (size_t)(quadra
+                    * magnitudo(i64)));
+            }
             per (m = 0; m < LXIV; m++)
             {
                 c->historia[m] = -1;
@@ -2173,7 +2462,7 @@ imago_jpeg_aperire (
         }
     }
     j->fascia = (i8*)piscina_conari_allocare(piscina,
-        (memoriae_index)j->latitudo * IV
+        (memoriae_index)j->latitudo_emissa * IV
         * (memoriae_index)j->fascia_versus);
     si (j->fascia == NIHIL)
     {
@@ -2233,7 +2522,7 @@ _versus_componentis (
         redde c->plana + (memoriae_index)r
             * (memoriae_index)c->gradus_planae;
     }
-    altitudo_quadri  = c->v * VIII;
+    altitudo_quadri  = c->v * c->latus_v;
     basis            = j->fascia_proxima * altitudo_quadri;
     si (r < basis)
     {
@@ -2294,7 +2583,7 @@ _versum_ampliare (
                 ex[i * II] = (i8)((a
                     + (s32)proximus[_columna_sinistra(i)]
                     + I) >> II);
-                si (i * II + I < j->latitudo)
+                si (i * II + I < j->latitudo_emissa)
                 {
                     ex[i * II + I] = (i8)((a
                         + (s32)proximus[_columna_dextra(i, cw)] + II)
@@ -2304,7 +2593,7 @@ _versum_ampliare (
         }
         alioquin
         {
-            per (x = 0; x < j->latitudo; x++)
+            per (x = 0; x < j->latitudo_emissa; x++)
             {
                 ex[x] = proximus[x / II];
             }
@@ -2319,7 +2608,7 @@ _versum_ampliare (
     {
         s32 inclinatio = (y & I) == 0 ? I : II;
 
-        per (x = 0; x < j->latitudo; x++)
+        per (x = 0; x < j->latitudo_emissa; x++)
         {
             ex[x] = (i8)(((s32)proximus[x] * III + (s32)remotus[x]
                 + inclinatio) >> II);
@@ -2340,7 +2629,7 @@ _versum_ampliare (
 
             ex[i * II] = (i8)((hic_summa * III + summa_sinistra + VIII)
                 >> IV);
-            si (i * II + I < j->latitudo)
+            si (i * II + I < j->latitudo_emissa)
             {
                 ex[i * II + I] = (i8)((hic_summa * III + summa_dextra
                     + VII) >> IV);
@@ -2349,7 +2638,7 @@ _versum_ampliare (
     }
     alioquin
     {
-        per (x = 0; x < j->latitudo; x++)
+        per (x = 0; x < j->latitudo_emissa; x++)
         {
             ex[x] = proximus[x / II];
         }
@@ -2369,14 +2658,14 @@ _fasciam_convertere (
 
     per (y = 0; y < lineae; y++)
     {
-        i8* ex = j->fascia + y * j->latitudo * IV;
+        i8* ex = j->fascia + y * j->latitudo_emissa * IV;
 
         si (j->componentes == I)
         {
             constans i8* g = _versum_ampliare(j, &j->comp[0],
                 linea_prima + y);
 
-            per (x = 0; x < j->latitudo; x++)
+            per (x = 0; x < j->latitudo_emissa; x++)
             {
                 ex[x * IV] = ex[x * IV + I] = ex[x * IV + II] = g[x];
                 ex[x * IV + III] = (i8)CCLV;
@@ -2391,7 +2680,7 @@ _fasciam_convertere (
             constans i8* c2 = _versum_ampliare(j, &j->comp[2],
                 linea_prima + y);
 
-            per (x = 0; x < j->latitudo; x++)
+            per (x = 0; x < j->latitudo_emissa; x++)
             {
                 si (j->rgb)
                 {
@@ -2434,7 +2723,7 @@ _versum_mcu_in (
     }
     si (j->progressivus)
     {
-        /* scansiones iam lectae: IDCT ex acervo coefficientium */
+        /* scansiones iam lectae: IDCT (reducta) ex acervo */
         per (k = 0; k < j->componentes; k++)
         {
              JpegComponens* c = &j->comp[k];
@@ -2448,18 +2737,27 @@ _versum_mcu_in (
                     constans s16* q = c->coefficientes
                         + ((memoriae_index)(my * c->v + ordo)
                         * (memoriae_index)c->quadra_versus
-                        + (memoriae_index)columna) * LXIV;
+                        + (memoriae_index)columna)
+                        * (memoriae_index)c->servati;
                              s32 coef[LXIV];
+                             i32 r;
                              i32 m;
 
-                    per (m = 0; m < LXIV; m++)
+                    memset(coef, ZEPHYRUM, magnitudo(coef));
+                    per (r = 0; r < c->latus_v; r++)
                     {
-                        coef[m] = (s32)q[m];
+                        per (m = 0; m < c->latus_h; m++)
+                        {
+                            coef[r * VIII + m] = (s32)q[r * c->latus_h
+                                + m];
+                        }
                     }
-                    _idct_integra(coef, j->quant[c->tabula_quant],
-                        c->scopus + (memoriae_index)ordo * VIII
+                    _idct_reducta(coef, j->quant[c->tabula_quant],
+                        c->scopus + (memoriae_index)ordo
+                        * (memoriae_index)c->latus_v
                         * (memoriae_index)c->gradus_planae + columna
-                        * VIII, c->gradus_planae);
+                        * c->latus_h, c->gradus_planae, c->latus_h,
+                        c->latus_v);
                 }
             }
         }
@@ -2514,7 +2812,7 @@ imago_jpeg_fascia (
         }
     }
     linea_prima  = k * j->fascia_versus;
-    lineae       = j->altitudo - linea_prima;
+    lineae       = j->altitudo_emissa - linea_prima;
     si (lineae > j->fascia_versus)
     {
         lineae = j->fascia_versus;
@@ -2524,7 +2822,7 @@ imago_jpeg_fascia (
     fascia->pixela       = j->fascia;
     fascia->linea_prima  = linea_prima;
     fascia->lineae       = lineae;
-    fascia->latitudo     = j->latitudo;
+    fascia->latitudo     = j->latitudo_emissa;
 
     si (!j->plena)
     {
@@ -2533,7 +2831,8 @@ imago_jpeg_fascia (
             JpegComponens* comp = &j->comp[c];
                        i8* tempus;
 
-            memcpy(comp->supra, comp->plana + (comp->v * VIII - I)
+            memcpy(comp->supra, comp->plana + (comp->v * comp->latus_v
+                - I)
                 * comp->gradus_planae, (size_t)comp->gradus_planae);
             tempus               = comp->plana;
             comp->plana          = comp->plana_proxima;
@@ -2591,9 +2890,10 @@ imago_jpeg_decodere (
     {
         redde relatio->status;
     }
-    versus_octeti = j->latitudo * IV;
+    versus_octeti = j->latitudo_emissa * IV;
     pixela = (i8*)piscina_conari_allocare(piscina,
-        (memoriae_index)versus_octeti * (memoriae_index)j->altitudo);
+        (memoriae_index)versus_octeti
+        * (memoriae_index)j->altitudo_emissa);
     si (pixela == NIHIL)
     {
         redde _recusare(relatio, IMAGO_STATUS_MEMORIA, "");
@@ -2609,12 +2909,12 @@ imago_jpeg_decodere (
     {
         redde relatio->status;
     }
-    si (versus_facti != j->altitudo)
+    si (versus_facti != j->altitudo_emissa)
     {
         redde _recusare(relatio, IMAGO_STATUS_TRUNCATUM, "");
     }
     imago->pixela    = pixela;
-    imago->latitudo  = j->latitudo;
-    imago->altitudo  = j->altitudo;
+    imago->latitudo  = j->latitudo_emissa;
+    imago->altitudo  = j->altitudo_emissa;
     redde IMAGO_STATUS_BENE;
 }

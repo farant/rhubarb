@@ -1220,6 +1220,362 @@ _progressivus_fasciae_probare (
     }
 }
 
+
+/* ==================================================
+ * T9: scala 1/2, 1/4, 1/8 (spec D4)
+ * ================================================== */
+
+hic_manens constans character* constans FIXA_SEQUENTIALIA[] = {
+    "gradus_1x1_opt", "gradus_1x1_q50", "gradus_1x1_q50_r1",
+    "gradus_1x1_q95", "gradus_1x1_q95_r1", "gradus_1x2_q50",
+    "gradus_1x2_q50_r1", "gradus_1x2_q95", "gradus_1x2_q95_r1",
+    "gradus_2x1_q50", "gradus_2x1_q50_r1", "gradus_2x1_q95",
+    "gradus_2x1_q95_r1", "gradus_2x2_opt", "gradus_2x2_q50",
+    "gradus_2x2_q50_r1", "gradus_2x2_q95", "gradus_2x2_q95_r1",
+    "gradus_gray_q50", "gradus_gray_q50_r1", "gradus_gray_q95",
+    "gradus_gray_q95_r1", "gradus_rgb", "gradus_separatus",
+    "gradus_separatus_r7b", "margines_1x1_opt", "margines_1x1_q50",
+    "margines_1x1_q50_r1", "margines_1x1_q95", "margines_1x1_q95_r1",
+    "margines_1x2_q50", "margines_1x2_q50_r1", "margines_1x2_q95",
+    "margines_1x2_q95_r1", "margines_2x1_q50", "margines_2x1_q50_r1",
+    "margines_2x1_q95", "margines_2x1_q95_r1", "margines_2x2_opt",
+    "margines_2x2_q50", "margines_2x2_q50_r1", "margines_2x2_q95",
+    "margines_2x2_q95_r1", "margines_gray_q50", "margines_gray_q50_r1",
+    "margines_gray_q95", "margines_gray_q95_r1", "margines_separatus",
+    "margines_separatus_r7b", "minima_17x1_1x1", "minima_17x1_1x2",
+    "minima_17x1_2x1", "minima_17x1_2x2", "minima_17x1_gray",
+    "minima_1x17_1x1", "minima_1x17_1x2", "minima_1x17_2x1",
+    "minima_1x17_2x2", "minima_1x17_gray", "minima_1x1_1x1",
+    "minima_1x1_1x2", "minima_1x1_2x1", "minima_1x1_2x2",
+    "minima_1x1_gray", NIHIL
+};
+
+hic_manens constans character* constans FIXA_PROGRESSIVA[] = {
+    "gradus_1x1_prog", "gradus_1x1_prog_r1", "gradus_1x2_prog",
+    "gradus_2x1_prog", "gradus_2x2_prog", "gradus_2x2_prog_r1",
+    "gradus_gray_prog", "gradus_gray_prog_r1", "gradus_sa",
+    "margines_1x1_prog", "margines_1x1_prog_r1", "margines_1x2_prog",
+    "margines_2x1_prog", "margines_2x2_prog", "margines_2x2_prog_r1",
+    "margines_gray_prog", "margines_gray_prog_r1", "margines_sa", NIHIL
+};
+
+/* tolerantiae mensuratae 2026-12-01 et congelatae (T9; mensurata
+ * + 0): per scalam II, IV, VIII; media in milesimis (summa |d| * 1000
+ * / specimina RGB); maximum sequentialium et progressivorum.
+ * ARCA (oraculum primum): contra nostram decodificationem plenam per
+ * arcam exactam contractam - error solum ex frequentiis altis omissis
+ * (D4), maximus in marginibus duris et strepitu. Delta 1/8 includit
+ * vindex (49: textus acutus, pixela saturata). ALTERIUS (djpeg): IDCT
+ * quadratam solam habet, ergo 4:2:2 et 4:4:0 ad scalam chroma minus
+ * accurate dat quam nos (gradus_1x2 1/8: nos 0.57 contra arcam,
+ * djpeg 10.6). */
+hic_manens constans i32 ARCA_DELTA[III]   = { 79, 46, 49 };
+hic_manens constans i32 ARCA_MEDIA[III]   = { 5165, 2599, 787 };
+hic_manens constans i32 ALTERIUS_DELTA[III]  = { 105, 97, 27 };
+hic_manens constans i32 ALTERIUS_MEDIA[III]  = { 5339, 3357, 1937 };
+
+nomen structura {
+    i32 delta;
+    i64 summa;
+    i64 specimina;
+} Discrepantia;
+
+interior ImagoStatus
+_decodere_scala (
+     CredoContextus* c,
+    constans chorda  datum,
+                i32  scala,
+              Imago* imago,
+       ImagoRelatio* relatio)
+{
+    ImagoOptiones optiones;
+
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.scala = scala;
+    memset(imago, ZEPHYRUM, magnitudo(*imago));
+    memset(relatio, ZEPHYRUM, magnitudo(*relatio));
+    redde imago_jpeg_decodere(datum.datum, (i32)datum.mensura,
+        &optiones, c->piscina, imago, relatio);
+}
+
+/* imago plena per arcam s x s exactam contracta (arcae marginales
+ * pixela sua mediant, rotunde) */
+interior i8*
+_arca (
+         CredoContextus* c,
+         constans Imago* plena,
+                    i32  scala,
+                    i32  latitudo,
+                    i32  altitudo)
+{
+     i8* ex;
+    i32  x;
+    i32  y;
+    i32  k;
+
+    ex = (i8*)piscina_allocare(c->piscina, (memoriae_index)(latitudo
+        * altitudo * IV));
+    per (y = 0; y < altitudo; y++)
+    {
+        per (x = 0; x < latitudo; x++)
+        {
+            per (k = 0; k < (i32)IV; k++)
+            {
+                i32 summa  = 0;
+                i32 n      = 0;
+                i32 y_plena;
+                i32 x_plena;
+
+                per (y_plena = y * scala; y_plena < (y + I) * scala
+                     && y_plena < plena->altitudo; y_plena++)
+                {
+                    per (x_plena = x * scala; x_plena < (x + I) * scala
+                         && x_plena < plena->latitudo; x_plena++)
+                    {
+                        summa += (i32)plena->pixela[(y_plena
+                            * plena->latitudo + x_plena) * IV + k];
+                        n++;
+                    }
+                }
+                ex[(y * latitudo + x) * IV + k] = (i8)((summa + n / II)
+                    / n);
+            }
+        }
+    }
+    redde ex;
+}
+
+interior vacuum
+_discrepantiam_addere (
+      Discrepantia* d,
+       constans i8* a,
+       constans i8* b,
+               i32  pixela)
+{
+    i32 i;
+    i32 k;
+
+    per (i = 0; i < pixela; i++)
+    {
+        per (k = 0; k < (i32)III; k++)
+        {
+            s32 v = (s32)a[i * IV + k] - (s32)b[i * IV + k];
+
+            si (v < 0)
+            {
+                v = -v;
+            }
+            si ((i32)v > d->delta)
+            {
+                d->delta = (i32)v;
+            }
+            d->summa += (i64)v;
+            d->specimina++;
+        }
+    }
+}
+
+interior i32
+_media (
+    constans Discrepantia* d)
+{
+    redde d->specimina == 0 ? 0 : (i32)(d->summa * M / d->specimina);
+}
+
+/* fixa ad scalas: mensurae == aurea djpeg; contra arcam et djpeg
+ * discrepantiae per scalam */
+interior vacuum
+_scalas_probare (
+                   CredoContextus* c,
+    constans character* constans* tituli,
+                              b32  tolerantias)
+{
+    constans i32 scalae[III] = { II, IV, VIII };
+             i32 si_index;
+
+    per (si_index = 0; si_index < (i32)III; si_index++)
+    {
+        Discrepantia arca;
+        Discrepantia alterius;
+                 i32 t;
+
+        memset(&arca, ZEPHYRUM, magnitudo(arca));
+        memset(&alterius, ZEPHYRUM, magnitudo(alterius));
+        per (t = 0; tituli[t] != NIHIL; t++)
+        {
+                  chorda  datum;
+                   Imago  plena;
+                   Imago  reducta;
+            ImagoRelatio  relatio;
+               character  suffixum[XVI];
+                      i8* aureum;
+                     i32  lat  = 0;
+                     i32  alt  = 0;
+                     i32  s    = scalae[si_index];
+
+            datum = _legere(c, tituli[t], ".jpg");
+            CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+            sprintf(suffixum, "_s%u.pnm", (insignatus integer)s);
+            aureum = _pnm_legere(c, _legere(c, tituli[t], suffixum),
+                &lat,
+                &alt);
+            CREDO_NECESSE_NON_NIHIL(aureum);
+            CREDO_AEQUALIS_I32((i32)_decodere_scala(c, datum, s,
+                &reducta,
+                &relatio), (i32)IMAGO_STATUS_BENE);
+            CREDO_NECESSE_NON_NIHIL(reducta.pixela);
+            CREDO_AEQUALIS_I32(reducta.latitudo, lat);
+            CREDO_AEQUALIS_I32(reducta.altitudo, alt);
+            CREDO_AEQUALIS_I32(relatio.latitudo, lat);
+            si (reducta.latitudo != lat || reducta.altitudo != alt)
+            {
+                perge;
+            }
+            CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &plena,
+                &relatio),
+                (i32)IMAGO_STATUS_BENE);
+            CREDO_NECESSE_NON_NIHIL(plena.pixela);
+            _discrepantiam_addere(&arca, reducta.pixela, _arca(c,
+                &plena,
+                s, lat, alt), lat * alt);
+            _discrepantiam_addere(&alterius, reducta.pixela, aureum,
+                lat * alt);
+        }
+        imprimere("  scala 1/%u: arca delta %u media %u/1000; djpeg "
+            "delta %u media %u/1000\n",
+            (insignatus integer)scalae[si_index],
+            (insignatus integer)arca.delta,
+            (insignatus integer)_media(&arca),
+            (insignatus integer)alterius.delta,
+            (insignatus integer)_media(&alterius));
+        si (tolerantias)
+        {
+            CREDO_VERUM(arca.delta <= ARCA_DELTA[si_index]);
+            CREDO_VERUM(_media(&arca) <= ARCA_MEDIA[si_index]);
+            CREDO_VERUM(alterius.delta <= ALTERIUS_DELTA[si_index]);
+            CREDO_VERUM(_media(&alterius) <= ALTERIUS_MEDIA[si_index]);
+        }
+    }
+}
+
+/* mensurae ad omnes scalas == aurea djpeg (ceil(w/s) x ceil(h/s)) */
+interior vacuum
+_dimensiones_titulorum (
+                   CredoContextus* c,
+    constans character* constans* tituli)
+{
+    constans i32 scalae[III] = { II, IV, VIII };
+             i32 t;
+             i32 si_index;
+
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+        per (si_index = 0; si_index < (i32)III; si_index++)
+        {
+                    chorda datum;
+             ImagoOptiones optiones;
+              ImagoRelatio relatio;
+                 character suffixum[XVI];
+                       i32 lat = 0;
+                       i32 alt = 0;
+
+            datum = _legere(c, tituli[t], ".jpg");
+            sprintf(suffixum, "_s%u.pnm",
+                (insignatus integer)scalae[si_index]);
+            CREDO_NECESSE_NON_NIHIL(_pnm_legere(c, _legere(c, tituli[t],
+                suffixum), &lat, &alt));
+            memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+            optiones.scala = scalae[si_index];
+            memset(&relatio, ZEPHYRUM, magnitudo(relatio));
+            CREDO_AEQUALIS_I32((i32)imago_jpeg_caput(datum.datum,
+                (i32)datum.mensura, &optiones, &relatio),
+                (i32)IMAGO_STATUS_BENE);
+            CREDO_AEQUALIS_I32(relatio.latitudo, lat);
+            CREDO_AEQUALIS_I32(relatio.altitudo, alt);
+        }
+    }
+}
+
+interior vacuum
+_scala_dimensiones_probare (
+    CredoContextus* c)
+{
+    _dimensiones_titulorum(c, FIXA_SEQUENTIALIA);
+    _dimensiones_titulorum(c, FIXA_PROGRESSIVA);
+}
+
+interior vacuum
+_scala_arca_probare (
+    CredoContextus* c)
+{
+    _scalas_probare(c, FIXA_SEQUENTIALIA, VERUM);
+}
+
+interior vacuum
+_scala_progressivus_probare (
+    CredoContextus* c)
+{
+            chorda  datum;
+      ImagoRelatio  relatio;
+     ImagoOptiones  optiones;
+         ImagoJpeg* jpeg;
+    memoriae_index  ante;
+    memoriae_index  post;
+    memoriae_index  acervus;
+
+    _scalas_probare(c, FIXA_PROGRESSIVA, VERUM);
+
+    /* acervus ad 1/8: gradus_2x2_prog (96x64, 4:2:0) - Y 12x8 quadra,
+     * latus 1 (DC solum, II octeti) + larva VIII; Cb/Cr 6x4, latus II
+     * (IV coefficientes, VIII octeti) + larva VIII */
+    datum = _legere(c, "gradus_2x2_prog", ".jpg");
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.scala  = VIII;
+    ante            = piscina_summa_apex_usus(c->piscina);
+    jpeg = imago_jpeg_aperire(datum.datum, (i32)datum.mensura,
+        &optiones,
+        c->piscina, &relatio);
+    post = piscina_summa_apex_usus(c->piscina);
+    CREDO_NECESSE_NON_NIHIL(jpeg);
+    acervus = (memoriae_index)(XII * VIII) * (II + VIII)
+        + (memoriae_index)(II * VI * IV) * (VIII + VIII);
+    imprimere("  gradus_2x2_prog 1/8: apex post aperire %lu octeti, "
+        "acervus %lu (plena scala 18432)\n", (insignatus longus)(post
+        - ante), (insignatus longus)acervus);
+    CREDO_VERUM(post - ante >= acervus);
+    CREDO_VERUM(post - ante <= acervus + LXIV * MXXIV);
+}
+
+/* vindex 3794x2170 ad 1/8 = 475x272, intra tolerantiam primam */
+interior vacuum
+_scala_reposita_probare (
+    CredoContextus* c)
+{
+          chorda datum;
+           Imago plena;
+           Imago reducta;
+    ImagoRelatio relatio;
+    Discrepantia d;
+
+    datum = filum_legere_totum("vindex-screenshot.jpg", c->piscina);
+    CREDO_NECESSE(datum.mensura > ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)_decodere_scala(c, datum, VIII, &reducta,
+        &relatio), (i32)IMAGO_STATUS_BENE);
+    CREDO_NECESSE_NON_NIHIL(reducta.pixela);
+    CREDO_AEQUALIS_I32(reducta.latitudo, CDLXXV);
+    CREDO_AEQUALIS_I32(reducta.altitudo, CCLXXII);
+    CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &plena, &relatio),
+        (i32)IMAGO_STATUS_BENE);
+    CREDO_NECESSE_NON_NIHIL(plena.pixela);
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    _discrepantiam_addere(&d, reducta.pixela, _arca(c, &plena, VIII,
+        CDLXXV, CCLXXII), CDLXXV * CCLXXII);
+    imprimere("  vindex 1/8: arca delta %u media %u/1000\n",
+        (insignatus integer)d.delta, (insignatus integer)_media(&d));
+    CREDO_VERUM(d.delta <= ARCA_DELTA[II]);
+    CREDO_VERUM(_media(&d) <= ARCA_MEDIA[II]);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "plena 4:4:4 et grisea", _plena_444_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1249,6 +1605,13 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL },
     { "progressivus fasciae", _progressivus_fasciae_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
+    { "scala dimensiones", _scala_dimensiones_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "scala arca", _scala_arca_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scala progressivus", _scala_progressivus_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "scala reposita", _scala_reposita_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

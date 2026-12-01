@@ -2198,6 +2198,7 @@
   <vocabulum lemma="sequentialis" lingua="latina" classis="adiectivum" nota="Latinum seriorum (sequi): JPEG sequentialis (scansio una per componentem ordine), contra progressivum; imago_jpeg 2026-12-01">
     <forma textus="sequentialis" casus="nominativus" numerus="singularis" genus="masculinum"/>
     <forma textus="sequentiale" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="sequentialia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
   </vocabulum>
   <vocabulum lemma="progressivus" lingua="latina" classis="adiectivum" nota="Latinum seriorum (progredi): JPEG progressivus (scansiones plures, coefficientes per gradus); imago_jpeg 2026-12-01">
     <forma textus="progressivus" casus="nominativus" numerus="singularis" genus="masculinum"/>
