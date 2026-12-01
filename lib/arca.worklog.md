@@ -197,3 +197,98 @@ bytes. Wrap aad = header bytes 0..15 + the object's bucket name.
   glossary entry `phrasis`; `ARCA_ARGON_*` renamed `ARCA_ARGON2ID_*`
   (`argon2id` is a permitted word, `argon` and `kib` are not);
   two test and local names renamed.
+
+## 2026-12-01 - whole-branch review and fix pass
+
+A fresh reviewer (most capable model, read-only) reviewed
+0d26b6b92..4780f7b71. No critical finding; four important; minors.
+It ran the suites, the Python reader, and its own scratch programs.
+
+**Fixed (each with a test that failed first):**
+
+- **I1 - a cut at a chunk boundary was invisible to a streaming
+  caller.** The opener trusts the caller's "last" flag; a caller that
+  takes it from a short read gets every remaining chunk of a cut
+  object with no error. New `arca_aperire_finire`: VERUM only if the
+  last chunk was opened, and it wipes the stream. `arca_aperire_totum`
+  and `arca_anulum_aperire` now call it. Test: "finire" steps in
+  `probatio_arca_forma` (the reviewer's scenario, a whole object, a
+  refused stream, a zeroed stream, a sealing stream live and
+  finished). Red first: the function did not exist.
+- **I2 - the keyring object (kind 4) was pinned by nothing.** Now:
+  `probationes/fixa/arca/anulus_aureus.bin` (362 bytes, default
+  parameters, fixed phrase and salt); the test rebuilds it by hand
+  from `argon2id_computare` and `aead_sigillare`; the derived key is
+  pinned (`CLAVIS_AUREA`); `lector_independens.py -anulus` opens the
+  golden file with that key and checks the text. Limit, stated in the
+  script: no Argon2id outside the house was available (no `argon2`
+  tool or module on this machine), so the derivation itself rests on
+  the house library, which is tested against the RFC 9106 vector; the
+  Python reader witnesses the composition, not the derivation.
+- **I3 - the keyring sealer took its salt from the caller.** For kind
+  4 the salt is all that keeps (key, vector) unique; the reviewer
+  showed two rings under one phrase and salt leak their XOR. Now
+  `arca_anulum_sigillare(anulus, canonica, piscina)` draws the salt;
+  the `_cum` variant keeps the argument and is marked "tests and
+  golden files only", as are `arca_sigillare_incipere` and
+  `arca_sigillare_totum_cum`. Test: "sal fortuitum". Red first: the
+  three-argument call did not compile.
+- **I4 - my ruling on the "sixth word" guard was wrong.** I called
+  its removal an equivalent change. It is the only thing bounding
+  writes into the 64-byte canonical buffer; the reviewer got a stack
+  overflow with 25 words under a sanitizer. The shipped code was
+  right; the test was missing. Two 25-word cases added to
+  "recusatio"; with the guard removed the suite now dies (exit 134).
+- **M1, re-graded important - a hostile header inside the old bounds
+  could kill a restore.** `piscina_allocare` ends the process when
+  memory runs out, so 1 GiB and 16 passes (17 s and a 1 GiB arena,
+  measured by the reviewer) is a killed restore on a 1 GB server, not
+  a refusal. Read bounds are now 8192..262144 KiB and 1..8 passes.
+  Reader policy, not format. Test asserts the ceilings.
+- M6 (test only): an empty last chunk after a full one opens; added.
+- M5 (spec only): hyphens are skipped among the eight characters, not
+  between words; the spec said "ignored". Spec amended to the code.
+
+Plants on the fixes, all red: sixth-word guard removed; salt fixed in
+the sealer; `finire` true without a last chunk; `finire` accepting a
+finished sealing stream (this one was green until an assertion was
+added).
+
+Suites after the pass: aead 4 sections; arca_anulus 5; arca_forma 11
+(294 checks); arca_phrasis 10. `lector_independens.py` in all three
+modes agrees.
+
+**Deferred minors (not fixed; Fran decides):**
+
+- M2 secret residue: `_signum_probationis` leaves an unsalted SHA-256
+  of the phrase (without its check character) on the stack, and
+  `verbum` is not wiped: two one-line wipes in `arca_phrasis.c`, not
+  testable. `sigillum_hmac` leaves the key in its stack blocks, and
+  `moneta_octeti_fortuiti` reads through buffered stdio; both are
+  older shared libraries.
+- M3 `arca_sigillare_totum_cum` overflows for a plain text within
+  1 MiB of 4 GiB (it is for small objects; a stated cap would do).
+- M4 no fsync of the directory after the keyring rename; and
+  `arca_anulum_in_filum` replaces an existing keyring silently.
+- M8 `arca_anulum_ex_filo` can block on a FIFO and does not check the
+  owner; `arca_aperire_totum` writes `*genus` before the body is
+  verified.
+- The "dead" `si (!capsa)` checks after `piscina_allocare`.
+
+**Open decision for Fran (format, cheap now, impossible later):**
+M7 - a keyring object is bound to neither its name nor its version.
+`claves/1` copied over `claves/9` opens under the same phrase and
+lacks the newer masters. Needs bucket write access; costs
+availability only.
+
+**Carried to plan 2:**
+- restore must call `arca_aperire_finire` and take "last" from the
+  object's length; verify must not infer plain size from object size;
+- `init` must refuse to overwrite a keyring file, and upload
+  `claves/<n>` before the first object uses a new master;
+- fresh randomness on every retried upload;
+- cut multipart parts by bytes of the sealed stream, not by chunk
+  count (the 76-byte header makes "eight chunks" parts unequal; the
+  reviewer recalls R2 wanting equal parts - not verified);
+- the tool's wording must not suggest that changing the phrase
+  revokes an old kit.

@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 > **House rule (Fran):** executed INLINE, one task per turn, Fran approves each before the next.
 
-**Status: PROPOSITUM 2026-12-01**, written after the spec was approved; awaiting Fran's reading before Task 1.
+**Status: BUILT 2026-12-01** in quarta, Fran approving each task: T1 9d25875b5, T2 3dd0f5e81, T3 2415ac547, T4 4780f7b71, then one whole-branch review and its fix pass (worklog `lib/arca.worklog.md`). Not in main.
 
 **Goal:** the pieces of `arca` that touch neither a volumen nor a bucket: a public ChaCha20-Poly1305 library, the keyring, the sealed object format, and the recovery phrase. After this plan the on-bucket format is fixed and proven by a committed golden object.
 
@@ -21,7 +21,7 @@
 - **C4 The keyring file is written raw** (open `O_EXCL | O_NOFOLLOW`, 0600, fsync, then rename over the old one), never through `filum`/`lectiones`, following `custodia_secretum_parare` (`lib/custodia.c:680-730`) including its per-site `<tolera>` marks for examen 96/97.
 - **C5 Phrase check character** = Crockford symbol number `b & 31`, where `b` is the first byte of SHA-256 over `"arca/phrasis/1:"` + the seven characters + a space + the five words joined by single spaces.
 - **C6 Phrase bits.** Ten random bytes: bytes 0-4 give the seven characters (the top 35 bits, 5 bits each), bytes 5-9 give the five words (one byte each, index into the list).
-- **C7 Argon2id bounds on reading a kind-4 header:** `m_cost_kib` 8192..1048576, `t_cost` 1..16, `lanae` 1..4; outside these the header is refused before any memory is asked for. Written values: 65536, 3, 1.
+- **C7 Argon2id bounds on reading a kind-4 header:** `m_cost_kib` 8192..1048576, `t_cost` 1..16, `lanae` 1..4; outside these the header is refused before any memory is asked for. Written values: 65536, 3, 1. *(Tightened to 8192..262144 and 1..8 passes in the review fix pass, 2026-12-01: see worklog.)*
 - **C8 RFC vectors are fetched, not typed.** RFC 8439 sections 2.8.2 and A.5 are taken from rfc-editor.org at task time into `probationes/fixa/arca/rfc8439.txt`, with the URL and date on its first line.
 
 ## Global Constraints

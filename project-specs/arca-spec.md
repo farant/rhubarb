@@ -115,6 +115,25 @@ corpus
 `arca_forma.h` gives a sealer and an opener that work chunk by chunk
 (one chunk of memory each), so callers stream.
 
+Added after the plan-1 review (2026-12-01):
+- **An opened object is whole only if `arca_aperire_finire` says
+  so.** The library cannot know which chunk is the last; the caller
+  says, and must derive that from the object's byte length, never
+  from a short read. An object cut after a full chunk opens every
+  chunk it still has; only `finire` reports the cut.
+- **An exact multiple of 1 MiB has two valid sealed sizes**: with the
+  last full chunk marked last, or followed by an empty last chunk (a
+  streaming sealer that learns of the end late). Nothing may infer
+  the plain size from the object size.
+- The entry points that take randomness or a salt as an argument are
+  for tests and golden files only. Production code calls the variants
+  that draw it, and draws fresh bytes on every retry.
+- When reading a kind-4 header the Argon2id parameters must lie in
+  8192..262144 KiB, 1..8 passes, 1..4 lanes. These are reader limits,
+  not format: the arena ends the process when memory runs out, so a
+  hostile header must not be able to ask for more than a small server
+  has.
+
 ### II.4 Keyring, phrase, kit
 
 The keyring is a small text, the same in the sealed bucket object and
@@ -147,9 +166,12 @@ magistra 2 <LXIV hex>
     file in the repository; Fran reads it before it is used. It is
     part of the format: changing it needs a new format number.
   - 75 random bits in all.
-  - Reading a phrase is forgiving: case, spaces and hyphens ignored;
-    O read as 0, I and L as 1; a word accepted by its first three
-    letters. What is derived from is the canonical form: the eight
+  - Reading a phrase is forgiving. Among the eight characters:
+    case, spaces and hyphens ignored; O read as 0, I and L as 1.
+    After them: words separated by white space only (a hyphen or
+    punctuation between words is refused), case ignored, and a word
+    accepted from three letters up if what was typed is a prefix of
+    the list word. What is derived from is the canonical form: the eight
     characters in capitals, a space, the words in full and lower
     case, single spaces.
 - **Kit**: a printable text holding the bucket address and name, the

@@ -29,8 +29,11 @@
  *   16 XXXII sal | 48 IV m_cost_kib | 52 IV t_cost | 56 IV lanae |
  *   60 XVI 0
  * Scripti: 65536 KiB, III transitus, I lana. Lecti intra fines:
- * m_cost_kib 8192..1048576, t_cost 1..16, lanae 1..4 - extra fines
- * caput recusatur ANTE ullam allocationem.
+ * m_cost_kib 8192..262144, t_cost 1..8, lanae 1..4 - extra fines
+ * caput recusatur ANTE ullam allocationem. Fines LECTORIS sunt, non
+ * formae (recensio M1): piscina in defectu memoriae processum finit,
+ * ergo caput hostile intra fines priores (I GiB, XVI transitus)
+ * restitutionem in servo I GiB necaret.
  *
  * MEMORIA: derivatio m_cost_kib KiB ex piscina vocantis sumit (LXIV
  * MiB scriptis ordinariis) - vocator piscinam brevem det.
@@ -57,8 +60,8 @@
 #define ARCA_ARGON2ID_TRANSITUS       III
 #define ARCA_ARGON2ID_LANAE           I
 #define ARCA_ARGON2ID_MEMORIA_MINIMA  8192
-#define ARCA_ARGON2ID_MEMORIA_MAXIMA  1048576
-#define ARCA_ARGON2ID_TRANSITUS_MAXIMI XVI
+#define ARCA_ARGON2ID_MEMORIA_MAXIMA  262144
+#define ARCA_ARGON2ID_TRANSITUS_MAXIMI VIII
 #define ARCA_ARGON2ID_LANAE_MAXIMAE   IV
 
 /* CCLVI verba: a-z minuscula, III..VIII signa, ordine alphabeti,
@@ -94,18 +97,21 @@ arca_phrasim_monstrare (
     constans character* canonica,
                Piscina* piscina);
 
-/* anulum sub phrasi canonica sigillare: obiectum generis IV, sal
- * (ARCA_SAL_MENSURA octeti fortuiti a vocatore), parametri scripti
- * ordinarii. Vacua si anulus aut phrasis mala. */
+/* anulum sub phrasi canonica sigillare: obiectum generis IV,
+ * parametri scripti ordinarii. Sal (ARCA_SAL_MENSURA octeti) HIC ex
+ * moneta_octeti_fortuiti sumitur (recensio I3): in genere IV sal
+ * solum par (clavis, vector) unicum facit - sal iteratum sub eadem
+ * phrasi clavem eandem duobus obiectis daret. Vacua si anulus aut
+ * phrasis mala aut fons fortuitus deficit. */
 chorda
 arca_anulum_sigillare (
     constans ArcaAnulus* anulus,
      constans character* canonica,
-            constans i8* sal,
                 Piscina* piscina);
 
-/* idem cum parametris Argon2id datis (intra fines lectionis;
- * 'memoria' in KiB) - nucleus; probationes eo celeres manent */
+/* NUCLEUS, PRO PROBATIONIBUS ET PLAGULIS AUREIS SOLUM: sal et
+ * parametri Argon2id a vocatore (intra fines lectionis; 'memoria' in
+ * KiB). Codex productionis arca_anulum_sigillare vocat. */
 chorda
 arca_anulum_sigillare_cum (
     constans ArcaAnulus* anulus,

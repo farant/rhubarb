@@ -449,13 +449,20 @@ chorda
 arca_anulum_sigillare (
     constans ArcaAnulus* anulus,
      constans character* canonica,
-            constans i8* sal,
                 Piscina* piscina)
 {
+        i8 sal[ARCA_SAL_MENSURA];
+    chorda exitus;
+
+    exitus.datum    = NIHIL;
+    exitus.mensura  = ZEPHYRUM;
+    si (!moneta_octeti_fortuiti(sal, ARCA_SAL_MENSURA))
+    {
+        redde exitus;
+    }
     redde arca_anulum_sigillare_cum(anulus, canonica, sal,
         ARCA_ARGON2ID_MEMORIA, ARCA_ARGON2ID_TRANSITUS,
-        ARCA_ARGON2ID_LANAE,
-        piscina);
+        ARCA_ARGON2ID_LANAE, piscina);
 }
 
 b32
@@ -523,7 +530,7 @@ arca_anulum_aperire (
         memcpy(capsa, obiectum.datum + ARCA_CAPUT_MENSURA,
             (size_t)corpus);
         plana = arca_aperire_frustum(&rivus, capsa, corpus, VERUM);
-        si (plana > ZEPHYRUM)
+        si (plana > ZEPHYRUM && arca_aperire_finire(&rivus))
         {
             textus.datum    = capsa;
             textus.mensura  = (i32)plana;

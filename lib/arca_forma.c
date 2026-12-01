@@ -282,6 +282,7 @@ arca_aperire_incipere (
     si (bene)
     {
         _rivum_vivificare(rivus, clavis, caput);
+        rivus->aperiens = VERUM;
         si (genus)
         {
             *genus = g;
@@ -329,9 +330,25 @@ arca_aperire_frustum (
     si (ultimum)
     {
         arca_rivum_delere(rivus);
-        rivus->finitus = VERUM;
+        rivus->finitus   = VERUM;
+        rivus->aperiens  = VERUM;
     }
     redde (s32)plana;
+}
+
+b32
+arca_aperire_finire (
+    ArcaRivus* rivus)
+{
+    b32 totum;
+
+    si (!rivus)
+    {
+        redde FALSUM;
+    }
+    totum = rivus->finitus && rivus->aperiens && !rivus->vivus;
+    arca_rivum_delere(rivus);
+    redde totum;
 }
 
 b32
@@ -503,6 +520,11 @@ arca_aperire_totum (
         sedes += pars;
     }
     dum (!ultimum);
+    si (!arca_aperire_finire(&rivus))
+    {
+        memset(capsa, ZEPHYRUM, (size_t)corpus);
+        redde FALSUM;
+    }
     planum->datum    = capsa;
     planum->mensura  = locus;
     redde VERUM;

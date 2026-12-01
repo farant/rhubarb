@@ -508,6 +508,113 @@ _sectio_truncatio (
     CREDO_AEQUALIS_S32(arca_aperire_frustum(&r, capsa,
         ARCA_FRUSTUM + ARCA_SIGNUM, FALSUM), -I);
 
+    CREDO_GRADUS("finire: vocator qui 'ultimum' ex lectione brevi sumit");
+    /* recensio I1: obiectum post frustum plenum sectum; vocator
+     * frusta plena ut non ultima legit et finem fili invenit - frusta
+     * aperiuntur, sed arca_aperire_finire obiectum NON totum dicit */
+    arca_rivum_delere(&r);
+    CREDO_NECESSE(arca_aperire_incipere(&r, &a, _titulus(p),
+        obiectum.datum, &genus));
+    memcpy(capsa, obiectum.datum + SEDES_FRUSTI(0),
+        ARCA_FRUSTUM + ARCA_SIGNUM);
+    CREDO_NECESSE(arca_aperire_frustum(&r, capsa,
+        ARCA_FRUSTUM + ARCA_SIGNUM, FALSUM) == (s32)ARCA_FRUSTUM);
+    memcpy(capsa, obiectum.datum + SEDES_FRUSTI(1),
+        ARCA_FRUSTUM + ARCA_SIGNUM);
+    CREDO_NECESSE(arca_aperire_frustum(&r, capsa,
+        ARCA_FRUSTUM + ARCA_SIGNUM, FALSUM) == (s32)ARCA_FRUSTUM);
+    CREDO_FALSUM(arca_aperire_finire(&r));
+    CREDO_FALSUM(r.vivus);
+    CREDO_FALSUM(arca_aperire_finire(&r));
+
+    CREDO_GRADUS("finire: obiectum totum");
+    arca_rivum_delere(&r);
+    CREDO_NECESSE(arca_aperire_incipere(&r, &a, _titulus(p),
+        obiectum.datum, &genus));
+    memcpy(capsa, obiectum.datum + SEDES_FRUSTI(0),
+        ARCA_FRUSTUM + ARCA_SIGNUM);
+    (vacuum)arca_aperire_frustum(&r, capsa, ARCA_FRUSTUM + ARCA_SIGNUM,
+        FALSUM);
+    memcpy(capsa, obiectum.datum + SEDES_FRUSTI(1),
+        ARCA_FRUSTUM + ARCA_SIGNUM);
+    (vacuum)arca_aperire_frustum(&r, capsa, ARCA_FRUSTUM + ARCA_SIGNUM,
+        FALSUM);
+    memcpy(capsa, obiectum.datum + SEDES_FRUSTI(2), V + ARCA_SIGNUM);
+    CREDO_NECESSE(arca_aperire_frustum(&r, capsa, V + ARCA_SIGNUM,
+        VERUM) == (s32)V);
+    CREDO_VERUM(arca_aperire_finire(&r));
+    /* semel: rivus deletus */
+    CREDO_FALSUM(arca_aperire_finire(&r));
+
+    CREDO_GRADUS("finire: post recusationem; rivus nullus; NIHIL");
+    arca_rivum_delere(&r);
+    CREDO_NECESSE(arca_aperire_incipere(&r, &a, _titulus(p),
+        obiectum.datum, &genus));
+    memcpy(capsa, obiectum.datum + SEDES_FRUSTI(1),
+        ARCA_FRUSTUM + ARCA_SIGNUM);
+    CREDO_AEQUALIS_S32(arca_aperire_frustum(&r, capsa,
+        ARCA_FRUSTUM + ARCA_SIGNUM, FALSUM), -I);
+    CREDO_FALSUM(arca_aperire_finire(&r));
+    arca_rivum_delere(&r);
+    CREDO_FALSUM(arca_aperire_finire(&r));
+    CREDO_FALSUM(arca_aperire_finire(NIHIL));
+    /* rivus sigillans finitus non est obiectum apertum totum */
+    {
+        i8 fortuita[ARCA_FORTUITA_MENSURA];
+        i8 caput[ARCA_CAPUT_MENSURA];
+
+        _fortuita_fixa(fortuita, V);
+        arca_rivum_delere(&r);
+        CREDO_NECESSE(arca_sigillare_incipere(&r, &a, ARCA_MASSA,
+            _titulus(p), fortuita, caput));
+        CREDO_FALSUM(arca_aperire_finire(&r));
+        /* nec rivus sigillans qui frustum ultimum SCRIPSIT */
+        arca_rivum_delere(&r);
+        CREDO_NECESSE(arca_sigillare_incipere(&r, &a, ARCA_MASSA,
+            _titulus(p), fortuita, caput));
+        memset(capsa, 0x44, X);
+        CREDO_NECESSE(arca_sigillare_frustum(&r, capsa, X, VERUM)
+            == X + ARCA_SIGNUM);
+        CREDO_VERUM(r.finitus);
+        CREDO_FALSUM(arca_aperire_finire(&r));
+    }
+
+    CREDO_GRADUS("frustum ultimum vacuum post plenum (recensio M6)");
+    /* sigillator rivalis qui finem sero discit: I MiB plenum non
+     * ultimum + ultimum vacuum - aperitur, planum I MiB */
+    {
+        ArcaRivus s;
+               i8 fortuita[ARCA_FORTUITA_MENSURA];
+               i8 caput[ARCA_CAPUT_MENSURA];
+               i8 cauda[ARCA_SIGNUM];
+           chorda geminum;
+           chorda apertum;
+
+        _fortuita_fixa(fortuita, VI);
+        arca_rivum_delere(&s);
+        CREDO_NECESSE(arca_sigillare_incipere(&s, &a, ARCA_MASSA,
+            _titulus(p), fortuita, caput));
+        memcpy(capsa, planum.datum, ARCA_FRUSTUM);
+        CREDO_NECESSE(arca_sigillare_frustum(&s, capsa, ARCA_FRUSTUM,
+            FALSUM) == ARCA_FRUSTUM + ARCA_SIGNUM);
+        CREDO_NECESSE(arca_sigillare_frustum(&s, cauda, ZEPHYRUM, VERUM)
+            == ARCA_SIGNUM);
+        geminum.mensura  = ARCA_CAPUT_MENSURA + ARCA_FRUSTUM
+            + II * ARCA_SIGNUM;
+        geminum.datum    = (i8*)piscina_allocare(p,
+            (memoriae_index)geminum.mensura);
+        memcpy(geminum.datum, caput, ARCA_CAPUT_MENSURA);
+        memcpy(geminum.datum + ARCA_CAPUT_MENSURA, capsa,
+            ARCA_FRUSTUM + ARCA_SIGNUM);
+        memcpy(geminum.datum + ARCA_CAPUT_MENSURA + ARCA_FRUSTUM
+            + ARCA_SIGNUM, cauda, ARCA_SIGNUM);
+        CREDO_VERUM(arca_aperire_totum(&a, _titulus(p), geminum, p,
+            &apertum, &genus));
+        CREDO_AEQUALIS_I32((i32)apertum.mensura, ARCA_FRUSTUM);
+        CREDO_VERUM(memcmp(apertum.datum, planum.datum, ARCA_FRUSTUM)
+            == ZEPHYRUM);
+    }
+
     CREDO_GRADUS("totum: post frustum II sectum");
     truncatum          = obiectum;
     truncatum.mensura  = SEDES_FRUSTI(2);

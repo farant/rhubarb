@@ -11,9 +11,16 @@ cum lib/aead.c aut lib/arca_forma.c communicat. Testis ALTER formae:
       SHA-256 cum pinna in probatio_arca_forma.c (SIGILLUM_TRIUM)
       comparat
 
+  python3 probationes/fixa/arca/lector_independens.py -anulus  (~1 s)
+      anulus_aureus.bin (genus IV) aperit: caput, frustum unum sub
+      clave pinnata, textus anuli. Argon2id Pythone puro NON reficitur:
+      clavis ex pinna CLAVIS_AUREA in probatio_arca_phrasis.c sumitur
+      (argon2id domus contra RFC 9106 probatur) - testis hic est
+      COMPOSITIONIS (clavis directe, vector, aad), non derivationis.
+
 Ex radice repositorii currendum. Claves hic octeti numerantes sunt
 (eaedem ac in probatione), numquam verae. Non est porta: manu curritur
-cum forma tangitur. Ultimum cursum: 2026-12-01, utrumque bonum.
+cum forma tangitur. Ultimum cursum: 2026-12-01, omnes tres boni.
 """
 import struct, hmac, hashlib, sys
 def rotl(v,c): return ((v<<c)&0xffffffff)|(v>>(32-c))
@@ -77,3 +84,19 @@ if '-tria' in sys.argv:
     pinna=[l for l in open('probationes/probatio_arca_forma.c') if l.strip().startswith('"') and len(l.strip())==66][0].strip().strip('"')
     assert hashlib.sha256(o).hexdigest()==pinna,(hashlib.sha256(o).hexdigest(),pinna)
     print('LECTOR INDEPENDENS: obiectum trium frustorum', len(o), 'octeti = pinna', pinna[:16]+'...')
+
+if '-anulus' in sys.argv:
+    import re
+    fons=open('probationes/probatio_arca_phrasis.c').read()
+    K=bytes.fromhex(re.search(r'#define CLAVIS_AUREA \\\n\s*"([0-9a-f]{64})"',fons).group(1))
+    o=open('probationes/fixa/arca/anulus_aureus.bin','rb').read()
+    c=o[:76]
+    assert c[:4]==b'ARCA' and c[4]==1 and c[5]==4 and c[6:8]==b'\0\0' and c[8:12]==b'\0'*4
+    assert struct.unpack('>I',c[12:16])[0]==1048576
+    assert c[16:48]==bytes(0x32+i for i in range(32)), 'sal'
+    assert struct.unpack('>III',c[48:60])==(65536,3,1) and c[60:76]==b'\0'*16
+    t=aperire(K,b'\0'*7+struct.pack('>I',0)+b'\x01',c,o[76:-16],o[-16:]).decode()
+    exp='arca-anulus 1\narca 01M7K0QRG4AW6EX0XFECK5RV6M\nnomina '+bytes(0xA0+i for i in range(32)).hex()+'\n'
+    exp+=''.join('magistra %d %s\n'%(m,bytes(((m*16)+i)&255 for i in range(32)).hex()) for m in (1,2))
+    assert t==exp,t
+    print('LECTOR INDEPENDENS: anulus aureus (genus IV) apertus, textus', len(t), 'octeti congruit')

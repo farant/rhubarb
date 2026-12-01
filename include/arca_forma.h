@@ -31,11 +31,17 @@
  * RIVUS: ArcaRivus ante usum primum NULLUS esse debet (memset 0 aut
  * arca_rivum_delere) - incipere rivum VIVUM recusat. Rivus post
  * frustum ultimum aut post errorem MORTUUS est et clavis deleta.
+ * Apertor post frusta arca_aperire_finire vocat: sine ea obiectum
+ * truncatum a toto non distinguitur.
  *
  * Fortuita in nucleo ARGUMENTUM sunt (ARCA_FORTUITA_MENSURA octeti:
  * clavis obiecti XXXII + vector involucri XII) ut forma octetim
- * pinnari possit; variantes "_fortuito" ea ex moneta sumunt. Qui
- * nucleum vocat fortuita NUMQUAM iterat. */
+ * pinnari possit; variantes "_fortuito" ea ex moneta sumunt.
+ * NUCLEUS (arca_sigillare_incipere, arca_sigillare_totum_cum) PRO
+ * PROBATIONIBUS ET PLAGULIS AUREIS EST: fortuita iterata clavem
+ * obiecti eandem duobus obiectis dant (recensio I3) - codex
+ * productionis variantes "_fortuito" et arca_sigillare_totum vocat,
+ * et in omni conatu iterato fortuita NOVA sumit. */
 #ifndef ARCA_FORMA_H
 #define ARCA_FORMA_H
 
@@ -64,7 +70,8 @@ nomen structura {
      i8 caput[ARCA_CAPUT_MENSURA];
     i32 index;       /* frustum proximum */
     b32 vivus;
-    b32 finitus;
+    b32 finitus;     /* frustum ultimum transiit */
+    b32 aperiens;    /* rivus apertionis (non sigillationis) */
 } ArcaRivus;
 
 /* sigillationem incipere (genera 1-3): magistra SUMMA anuli; caput
@@ -121,6 +128,16 @@ arca_aperire_frustum (
            i8* data,
           i32  n,
           b32  ultimum);
+
+/* apertio finita? VERUM solum si frustum ULTIMUM apertum est; rivus
+ * deletur. OBIECTUM TOTUM EST SOLUM SI HAEC VERUM REDDIT (recensio
+ * I1): bibliotheca finem obiecti nescit - 'ultimum' a vocatore
+ * accipit, et vocator id ex MENSURA OBIECTI in octetis sumere debet,
+ * numquam ex lectione brevi. Obiectum post frustum plenum sectum
+ * frusta sua omnia bene aperit; sola haec functio sectionem dicit. */
+b32
+arca_aperire_finire (
+    ArcaRivus* rivus);
 
 /* caput sine clavibus inspicere (genera 1-4): FALSUM si signum
  * "ARCA", forma, genus, octeti reservati aut mensura frusti mala */

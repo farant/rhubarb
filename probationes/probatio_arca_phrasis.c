@@ -17,7 +17,12 @@
 #include "arca_anulus.h"
 #include "arca_forma.h"
 #include "arca_phrasis.h"
+#include "aead.h"
+#include "argon2id.h"
+#include "filum.h"
+#include "sigillum.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define PHRASIS_NULLA   "00000008 abies abies abies abies abies"
@@ -25,6 +30,14 @@
 #define PHRASIS_FIXA    "1109NF60 arca furca miles remus virga"
 #define PHRASIS_MONSTRATA "1109-NF60 arca furca miles remus virga"
 #define ARCA_FIXA       "01M7K0QRG4AW6EX0XFECK5RV6M"
+#define VIA_ANULI_AUREI "probationes/fixa/arca/anulus_aureus.bin"
+
+/* clavis Argon2id(PHRASIS_FIXA, sal fixum II, 65536 KiB, III, I),
+ * XXXII octeti - pinna regressionis ex argon2id domus (quod ipsum
+ * contra RFC 9106 probatur); lector_independens.py -anulus eadem
+ * clave anulum aureum aperit */
+#define CLAVIS_AUREA \
+    "397064f3250792da437bb938f29922457563517facc24bbfab51f1604e4b5665"
 
 /* parametri celeres (intra fines lectionis) */
 #define MEMORIA_CELERIS  ARCA_ARGON2ID_MEMORIA_MINIMA
@@ -327,6 +340,18 @@ _sectio_recusatio (
     CREDO_GRADUS("quattuor verba; sex verba");
     _recusatur(p, "1109NF60 arca furca miles remus");
     _recusatur(p, "1109NF60 arca furca miles remus virga zona");
+    CREDO_GRADUS("XXV verba (recensio I4: capsa canonicae LXIV)");
+    /* custodia verbi sexti sola scripturam ultra capsam vetat: sine
+     * ea haec phrasis (CCXVII octeti, intra finem scriptae) acervum
+     * corrumpit */
+    _recusatur(p, "1109NF60 arca furca miles remus virga zona zona "
+        "zona zona zona zona zona zona zona zona zona zona zona zona "
+        "zona zona zona zona zona zona");
+    _recusatur(p, "1109NF60 argentum argentum argentum argentum "
+        "argentum argentum argentum argentum argentum argentum "
+        "argentum argentum argentum argentum argentum argentum "
+        "argentum argentum argentum argentum argentum argentum "
+        "argentum argentum argentum argentum");
     CREDO_GRADUS("signa VII; signum U");
     _recusatur(p, "1109NF6 arca furca miles remus virga");
     _recusatur(p, "1109NFU0 arca furca miles remus virga");
@@ -475,59 +500,6 @@ _sectio_anulus_sub_phrasi (
     piscina_destruere(p);
 }
 
-/* parametri ordinarii scripti (LXIV MiB, III transitus): semel */
-interior vacuum
-_sectio_ordinarii (
-    CredoContextus* c)
-{
-       Piscina* p = piscina_generare_dynamicum("arca_ordinarii",
-                     LXXX * MXXIV * MXXIV);
-    ArcaAnulus a;
-    ArcaAnulus lectus;
-            i8 sal[ARCA_SAL_MENSURA];
-        chorda obiectum;
-
-    (vacuum)c;
-    _anulus_fixus(&a, II);
-    _sal_fixum(sal, II);
-    obiectum = arca_anulum_sigillare(&a, PHRASIS_FIXA, sal, p);
-    CREDO_NECESSE(obiectum.mensura > ARCA_CAPUT_MENSURA);
-    /* caput: 48 m_cost_kib = 65536, 52 t_cost = 3, 56 lanae = 1,
-     * 60..75 zephyri */
-    CREDO_VERUM(   obiectum.datum[48] == 0x00
-        && obiectum.datum[49] == 0x01
-                && obiectum.datum[50] == 0x00
-                && obiectum.datum[51] == 0x00);
-    CREDO_VERUM(   obiectum.datum[52] == 0 && obiectum.datum[53] == 0
-                && obiectum.datum[54] == 0
-                && obiectum.datum[55] == III);
-    CREDO_VERUM(   obiectum.datum[56] == 0 && obiectum.datum[57] == 0
-                && obiectum.datum[58] == 0 && obiectum.datum[59] == I);
-    {
-        i32 k;
-        i32 non_nulli = ZEPHYRUM;
-
-        per (k = LX; k < ARCA_CAPUT_MENSURA; k++)
-        {
-            si (obiectum.datum[k] != ZEPHYRUM)
-            {
-                non_nulli++;
-            }
-        }
-        CREDO_AEQUALIS_I32(non_nulli, ZEPHYRUM);
-    }
-    piscina_destruere(p);
-    p = piscina_generare_dynamicum("arca_ordinarii_b",
-        LXXX * MXXIV * MXXIV);
-    /* obiectum in piscina deleta erat: denuo */
-    obiectum = arca_anulum_sigillare(&a, PHRASIS_FIXA, sal, p);
-    CREDO_NECESSE(obiectum.mensura > ARCA_CAPUT_MENSURA);
-    CREDO_VERUM(arca_anulum_aperire(obiectum, _lit(PHRASIS_MONSTRATA,
-        p), &lectus, p));
-    CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
-    piscina_destruere(p);
-}
-
 interior vacuum
 _ordo_magnus (
      i8* exitus,
@@ -537,6 +509,138 @@ _ordo_magnus (
     exitus[1] = (i8)((valor >> XVI) & 0xff);
     exitus[2] = (i8)((valor >> VIII) & 0xff);
     exitus[3] = (i8)(valor & 0xff);
+}
+
+/* anulus AUREUS (recensio I2): obiectum generis IV octetim pinnatum -
+ * parametri ordinarii scripti, phrasis et sal fixa. Compositio hic
+ * MANU reficitur: clavis = Argon2id(canonica sine terminatore, sal
+ * XXXII) XXXII octeti, directe clavis obiecti; frustum unum, vector
+ * VII zephyri + index 0 + ultimum 1; aad = caput totum. */
+interior vacuum
+_sectio_aureus (
+    CredoContextus* c)
+{
+              Piscina* p = piscina_generare_dynamicum("arca_aureus",
+                            LXXX * MXXIV * MXXIV);
+           ArcaAnulus  a;
+           ArcaAnulus  lectus;
+    Argon2idParametri  par;
+                   i8  sal[ARCA_SAL_MENSURA];
+                   i8  clavis[ARCA_CLAVIS];
+                   i8  caput[ARCA_CAPUT_MENSURA];
+                   i8  vector[XII];
+                   i8* manu;
+               chorda  obiectum;
+               chorda  aureus;
+               chorda  textus;
+             Sigillum  s;
+            character  hex[SIGILLUM_HEX_MENSURA];
+
+    (vacuum)c;
+    _anulus_fixus(&a, II);
+    _sal_fixum(sal, II);
+
+    CREDO_GRADUS("clavis pinnata");
+    memset(&par, ZEPHYRUM, magnitudo(par));
+    par.t_cost      = ARCA_ARGON2ID_TRANSITUS;
+    par.m_cost_kib  = ARCA_ARGON2ID_MEMORIA;
+    par.lanae       = ARCA_ARGON2ID_LANAE;
+    par.longitudo   = ARCA_CLAVIS;
+    CREDO_NECESSE(argon2id_computare(&par, (constans i8*)PHRASIS_FIXA,
+        (i32)strlen(PHRASIS_FIXA), sal, ARCA_SAL_MENSURA, clavis, p));
+    memcpy(s.octeti, clavis, SIGILLUM_OCTETI);
+    sigillum_hex(&s, hex);
+    CREDO_LITERAE_AEQUALES(hex, CLAVIS_AUREA);
+    piscina_destruere(p);
+    p = piscina_generare_dynamicum("arca_aureus_b",
+        LXXX * MXXIV * MXXIV);
+
+    CREDO_GRADUS("obiectum = manu");
+    obiectum = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
+        ARCA_ARGON2ID_MEMORIA, ARCA_ARGON2ID_TRANSITUS,
+        ARCA_ARGON2ID_LANAE, p);
+    textus   = arca_anulum_scribere(&a, p);
+    CREDO_NECESSE(obiectum.mensura == ARCA_CAPUT_MENSURA
+        + textus.mensura + ARCA_SIGNUM);
+    memset(caput, ZEPHYRUM, magnitudo(caput));
+    memcpy(caput, "ARCA", IV);
+    caput[4] = I;
+    caput[5] = IV;
+    _ordo_magnus(caput + XII, (i32)1048576);
+    memcpy(caput + XVI, sal, ARCA_SAL_MENSURA);
+    _ordo_magnus(caput + XLVIII, (i32)65536);
+    _ordo_magnus(caput + LII, III);
+    _ordo_magnus(caput + LVI, I);
+    CREDO_OCTETI_AEQUALES(obiectum.datum, caput, ARCA_CAPUT_MENSURA);
+    manu = (i8*)piscina_allocare(p, (memoriae_index)(textus.mensura
+        + ARCA_SIGNUM));
+    memcpy(manu, textus.datum, (size_t)textus.mensura);
+    memset(vector, ZEPHYRUM, magnitudo(vector));
+    vector[XI] = I;
+    aead_sigillare(clavis, vector, caput, ARCA_CAPUT_MENSURA, manu,
+        (i32)textus.mensura, manu + textus.mensura);
+    CREDO_OCTETI_AEQUALES(obiectum.datum + ARCA_CAPUT_MENSURA, manu,
+        textus.mensura + ARCA_SIGNUM);
+
+    CREDO_GRADUS("obiectum = plagula aurea");
+    si (getenv("ARCA_AUREUM_SCRIBERE"))
+    {
+        CREDO_NECESSE(filum_scribere(VIA_ANULI_AUREI, obiectum));
+    }
+    aureus = filum_legere_totum(VIA_ANULI_AUREI, p);
+    CREDO_NECESSE(aureus.mensura == obiectum.mensura);
+    CREDO_OCTETI_AEQUALES(aureus.datum, obiectum.datum,
+        obiectum.mensura);
+    CREDO_VERUM(arca_anulum_aperire(aureus, _lit(PHRASIS_MONSTRATA, p),
+        &lectus, p));
+    CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
+    piscina_destruere(p);
+}
+
+/* arca_anulum_sigillare salem IPSA sumit (recensio I3): duo obiecta
+ * eiusdem anuli et phrasis nihil commune habent praeter caput fixum */
+interior vacuum
+_sectio_sal_fortuitum (
+    CredoContextus* c)
+{
+       Piscina* p = piscina_generare_dynamicum("arca_sal",
+                     CC * MXXIV * MXXIV);
+    ArcaAnulus a;
+    ArcaAnulus lectus;
+        chorda primum;
+        chorda secundum;
+           i32 k;
+           i32 pares = ZEPHYRUM;
+
+    (vacuum)c;
+    _anulus_fixus(&a, II);
+    primum    = arca_anulum_sigillare(&a, PHRASIS_FIXA, p);
+    secundum  = arca_anulum_sigillare(&a, PHRASIS_FIXA, p);
+    CREDO_NECESSE(primum.mensura > ARCA_CAPUT_MENSURA);
+    CREDO_NECESSE(secundum.mensura == primum.mensura);
+    CREDO_OCTETI_AEQUALES(primum.datum, secundum.datum, XVI);
+    CREDO_VERUM(memcmp(primum.datum + XVI, secundum.datum + XVI,
+        ARCA_SAL_MENSURA) != ZEPHYRUM);
+    /* parametri scripti ordinarii */
+    CREDO_OCTETI_AEQUALES(primum.datum + XLVIII, secundum.datum
+        + XLVIII,
+        XXVIII);
+    CREDO_VERUM(   primum.datum[49] == I && primum.datum[55] == III
+                && primum.datum[59] == I);
+    per (k = ARCA_CAPUT_MENSURA; k < (i32)primum.mensura; k++)
+    {
+        si (primum.datum[k] == secundum.datum[k])
+        {
+            pares++;
+        }
+    }
+    CREDO_VERUM(pares < XVI);
+    CREDO_VERUM(arca_anulum_aperire(primum, _lit(PHRASIS_FIXA, p),
+        &lectus, p));
+    CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
+    CREDO_VERUM(arca_anulum_aperire(secundum, _lit(PHRASIS_FIXA, p),
+        &lectus, p));
+    piscina_destruere(p);
 }
 
 /* caput cum parametris datis: aperire recusat SINE allocatione */
@@ -598,9 +702,17 @@ _sectio_caput_hostile (
         TRANSITUS_CELER, I);
     _hostile(c, bonum, ZEPHYRUM, TRANSITUS_CELER, I);
     _hostile(c, bonum, 0xffffffff, TRANSITUS_CELER, I);
-    CREDO_GRADUS("transitus 0 et XVII");
+    CREDO_GRADUS("fines lectionis (recensio M1): servus I GiB");
+    /* piscina_allocare in defectu processum finit: caput hostile
+     * intra fines restitutionem necaret - fines ergo infra CCLVI MiB
+     * et VIII transitus */
+    CREDO_VERUM(ARCA_ARGON2ID_MEMORIA_MAXIMA <= (i32)262144);
+    CREDO_VERUM(ARCA_ARGON2ID_TRANSITUS_MAXIMI <= VIII);
+    CREDO_VERUM(ARCA_ARGON2ID_MEMORIA <= ARCA_ARGON2ID_MEMORIA_MAXIMA);
+    CREDO_GRADUS("transitus 0 et maximum + I");
     _hostile(c, bonum, MEMORIA_CELERIS, ZEPHYRUM, I);
-    _hostile(c, bonum, MEMORIA_CELERIS, XVII, I);
+    _hostile(c, bonum, MEMORIA_CELERIS,
+        ARCA_ARGON2ID_TRANSITUS_MAXIMI + I, I);
     CREDO_GRADUS("lanae 0 et IX");
     _hostile(c, bonum, MEMORIA_CELERIS, TRANSITUS_CELER, ZEPHYRUM);
     _hostile(c, bonum, MEMORIA_CELERIS, TRANSITUS_CELER, IX);
@@ -675,7 +787,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "recusatio", _sectio_recusatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "anulus sub phrasi", _sectio_anulus_sub_phrasi, NIHIL, NIHIL,
         NIHIL, NIHIL },
-    { "parametri ordinarii", _sectio_ordinarii, NIHIL, NIHIL, "gravis",
+    { "anulus aureus", _sectio_aureus, NIHIL, NIHIL, "gravis", NIHIL },
+    { "sal fortuitum", _sectio_sal_fortuitum, NIHIL, NIHIL, "gravis",
         NIHIL },
     { "caput hostile", _sectio_caput_hostile, NIHIL, NIHIL, NIHIL,
         NIHIL },
