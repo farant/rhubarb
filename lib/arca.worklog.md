@@ -292,3 +292,31 @@ availability only.
   reviewer recalls R2 wanting equal parts - not verified);
 - the tool's wording must not suggest that changing the phrase
   revokes an old kit.
+
+## 2026-12-01 - the keyring object carries its version (review M7)
+
+Fran: "i think putting the version number in makes sense". Header
+bytes 60-63 of a kind-4 object now hold `versio` (big-endian, >= 1),
+the `n` of `claves/<n>`; bytes 64-75 stay zero. Still `forma` 1:
+nothing has been sealed outside tests.
+
+- `arca_anulum_sigillare(anulus, canonica, versio, piscina)` and the
+  `_cum` variant take the version; 0 is refused.
+- `arca_anulum_aperire(obiectum, scripta, versio, anulus, piscina)`
+  takes the EXPECTED version (from the object's name) and refuses a
+  mismatch before the phrase is parsed or Argon2id runs.
+- `arca_anuli_versionem_legere(obiectum)` reads the number without
+  the phrase, for listing; it is not authenticated until the object
+  opens.
+- The number is authenticated because the whole header is the chunk's
+  associated data: changing byte 63 of a version-1 object and asking
+  for version 9 passes the comparison and then fails the tag (tested).
+- Golden file regenerated (version 3); the pinned derived key did not
+  change, since the version is not an input to the derivation. The
+  Python reader checks the version field.
+- Tests: new section "versio"; `probatio_arca_phrasis` 11 sections,
+  208 checks. Red first: the calls did not compile.
+- Plants, all red: expected version not compared; version not
+  written; version 0 sealed.
+- Carried to plan 2: restore lists `claves/`, takes the highest `n`,
+  and passes that `n` to the opener.

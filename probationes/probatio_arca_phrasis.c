@@ -30,6 +30,8 @@
 #define PHRASIS_FIXA    "1109NF60 arca furca miles remus virga"
 #define PHRASIS_MONSTRATA "1109-NF60 arca furca miles remus virga"
 #define ARCA_FIXA       "01M7K0QRG4AW6EX0XFECK5RV6M"
+/* versio anuli (n in claves/<n>) in probationibus */
+#define VERSIO_FIXA      III
 #define VIA_ANULI_AUREI "probationes/fixa/arca/anulus_aureus.bin"
 
 /* clavis Argon2id(PHRASIS_FIXA, sal fixum II, 65536 KiB, III, I),
@@ -405,7 +407,7 @@ _sectio_anulus_sub_phrasi (
 
     CREDO_GRADUS("sigillare: caput generis IV");
     obiectum = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
-        MEMORIA_CELERIS, TRANSITUS_CELER, I, p);
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, VERSIO_FIXA, p);
     CREDO_NECESSE(obiectum.mensura > ARCA_CAPUT_MENSURA + ARCA_SIGNUM);
     CREDO_AEQUALIS_I32((i32)obiectum.mensura, ARCA_CAPUT_MENSURA
         + (i32)arca_anulum_scribere(&a, p).mensura + ARCA_SIGNUM);
@@ -418,13 +420,15 @@ _sectio_anulus_sub_phrasi (
     CREDO_GRADUS("aperire phrasi indulgenter scripta");
     _anulus_fixus(&lectus, I);
     CREDO_NECESSE(arca_anulum_aperire(obiectum,
-        _lit("ilo9-nf6o arc fur mil rem vir", p), &lectus, p));
+        _lit("ilo9-nf6o arc fur mil rem vir", p), VERSIO_FIXA, &lectus,
+        p));
     CREDO_AEQUALIS_I32(lectus.numerus, III);
     CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
 
     CREDO_GRADUS("phrasis alia valida");
     _anulus_fixus(&lectus, I);
     CREDO_FALSUM(arca_anulum_aperire(obiectum, _lit(PHRASIS_NULLA, p),
+        VERSIO_FIXA,
         &lectus, p));
     CREDO_VERUM(_nullus(&lectus));
 
@@ -435,7 +439,8 @@ _sectio_anulus_sub_phrasi (
                            "virga", p);
         memoriae_index ante = piscina_summa_usus(p);
 
-        CREDO_FALSUM(arca_anulum_aperire(obiectum, mala, &lectus, p));
+        CREDO_FALSUM(arca_anulum_aperire(obiectum, mala, VERSIO_FIXA,
+            &lectus, p));
         /* Argon2id VIII MiB sumeret */
         CREDO_VERUM(piscina_summa_usus(p) - ante
             < (memoriae_index)MXXIV);
@@ -444,24 +449,28 @@ _sectio_anulus_sub_phrasi (
 
     CREDO_GRADUS("sal aliud: obiectum aliud, utrumque aperitur");
     alterum = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal_alterum,
-        MEMORIA_CELERIS, TRANSITUS_CELER, I, p);
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, VERSIO_FIXA, p);
     CREDO_NECESSE(alterum.mensura == obiectum.mensura);
     CREDO_VERUM(memcmp(alterum.datum + ARCA_CAPUT_MENSURA,
         obiectum.datum + ARCA_CAPUT_MENSURA, LXIV) != ZEPHYRUM);
     CREDO_VERUM(arca_anulum_aperire(alterum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
 
     CREDO_GRADUS("phrasis mutata: vetus novum non aperit");
     novum = arca_anulum_sigillare_cum(&a, PHRASIS_SUMMA, sal_alterum,
-        MEMORIA_CELERIS, TRANSITUS_CELER, I, p);
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, VERSIO_FIXA, p);
     CREDO_NECESSE(novum.mensura > ZEPHYRUM);
     CREDO_FALSUM(arca_anulum_aperire(novum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     CREDO_VERUM(arca_anulum_aperire(novum, _lit(PHRASIS_SUMMA, p),
+        VERSIO_FIXA,
         &lectus, p));
     CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
     /* et vetus obiectum phrasi vetere adhuc aperitur */
     CREDO_VERUM(arca_anulum_aperire(obiectum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
 
     CREDO_GRADUS("obiectum mutatum aut truncatum");
@@ -473,29 +482,34 @@ _sectio_anulus_sub_phrasi (
         = (i8)(alterum.datum[obiectum.mensura - I] ^ I);
     _anulus_fixus(&lectus, I);
     CREDO_FALSUM(arca_anulum_aperire(alterum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     CREDO_VERUM(_nullus(&lectus));
     alterum          = obiectum;
     alterum.mensura  = obiectum.mensura - I;
     CREDO_FALSUM(arca_anulum_aperire(alterum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     alterum.mensura = ARCA_CAPUT_MENSURA;
     CREDO_FALSUM(arca_anulum_aperire(alterum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
 
     CREDO_GRADUS("sigillare recusat");
     CREDO_AEQUALIS_I32((i32)arca_anulum_sigillare_cum(&a,
         "1109NF61 arca furca miles remus virga", sal, MEMORIA_CELERIS,
-        TRANSITUS_CELER, I, p).mensura, ZEPHYRUM);
+        TRANSITUS_CELER, I, VERSIO_FIXA, p).mensura, ZEPHYRUM);
     CREDO_AEQUALIS_I32((i32)arca_anulum_sigillare_cum(&a,
         "1109-NF60 arca furca miles remus virga", sal, MEMORIA_CELERIS,
-        TRANSITUS_CELER, I, p).mensura, ZEPHYRUM);
+        TRANSITUS_CELER, I, VERSIO_FIXA, p).mensura, ZEPHYRUM);
     CREDO_AEQUALIS_I32((i32)arca_anulum_sigillare_cum(&a, PHRASIS_FIXA,
-        sal, MEMORIA_CELERIS - I, TRANSITUS_CELER, I, p).mensura,
+        sal, MEMORIA_CELERIS - I, TRANSITUS_CELER, I, VERSIO_FIXA,
+        p).mensura,
         ZEPHYRUM);
     memset(&lectus, ZEPHYRUM, magnitudo(lectus));
     CREDO_AEQUALIS_I32((i32)arca_anulum_sigillare_cum(&lectus,
         PHRASIS_FIXA, sal, MEMORIA_CELERIS, TRANSITUS_CELER, I,
+        VERSIO_FIXA,
         p).mensura, ZEPHYRUM);
     piscina_destruere(p);
 }
@@ -558,7 +572,7 @@ _sectio_aureus (
     CREDO_GRADUS("obiectum = manu");
     obiectum = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
         ARCA_ARGON2ID_MEMORIA, ARCA_ARGON2ID_TRANSITUS,
-        ARCA_ARGON2ID_LANAE, p);
+        ARCA_ARGON2ID_LANAE, VERSIO_FIXA, p);
     textus   = arca_anulum_scribere(&a, p);
     CREDO_NECESSE(obiectum.mensura == ARCA_CAPUT_MENSURA
         + textus.mensura + ARCA_SIGNUM);
@@ -571,6 +585,7 @@ _sectio_aureus (
     _ordo_magnus(caput + XLVIII, (i32)65536);
     _ordo_magnus(caput + LII, III);
     _ordo_magnus(caput + LVI, I);
+    _ordo_magnus(caput + LX, VERSIO_FIXA);
     CREDO_OCTETI_AEQUALES(obiectum.datum, caput, ARCA_CAPUT_MENSURA);
     manu = (i8*)piscina_allocare(p, (memoriae_index)(textus.mensura
         + ARCA_SIGNUM));
@@ -592,8 +607,104 @@ _sectio_aureus (
     CREDO_OCTETI_AEQUALES(aureus.datum, obiectum.datum,
         obiectum.mensura);
     CREDO_VERUM(arca_anulum_aperire(aureus, _lit(PHRASIS_MONSTRATA, p),
+        VERSIO_FIXA,
         &lectus, p));
     CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
+    piscina_destruere(p);
+}
+
+/* versio anuli in capite (recensio M7; Franus 2026-12-01): obiectum
+ * claves/<n> numerum suum intra octetos authenticatos fert - claves/1
+ * super claves/9 copiatum non aperitur ut versio IX */
+interior vacuum
+_sectio_versio (
+    CredoContextus* c)
+{
+        Piscina* p = piscina_generare_dynamicum("arca_versio",
+                      XVI * MXXIV * MXXIV);
+     ArcaAnulus a;
+     ArcaAnulus lectus;
+             i8 sal[ARCA_SAL_MENSURA];
+         chorda prima;
+         chorda nona;
+         chorda mutata;
+ memoriae_index ante;
+
+    (vacuum)c;
+    _anulus_fixus(&a, II);
+    _sal_fixum(sal, V);
+    prima = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, I, p);
+    nona  = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, IX, p);
+    CREDO_NECESSE(prima.mensura > ARCA_CAPUT_MENSURA);
+    CREDO_NECESSE(nona.mensura == prima.mensura);
+
+    CREDO_GRADUS("versio in capite, octeti 60..63; 64..75 nulli");
+    CREDO_VERUM(   prima.datum[60] == 0 && prima.datum[61] == 0
+                && prima.datum[62] == 0 && prima.datum[63] == I);
+    CREDO_VERUM(nona.datum[63] == IX);
+    {
+        i32 k;
+        i32 non_nulli = ZEPHYRUM;
+
+        per (k = LXIV; k < ARCA_CAPUT_MENSURA; k++)
+        {
+            si (prima.datum[k] != ZEPHYRUM)
+            {
+                non_nulli++;
+            }
+        }
+        CREDO_AEQUALIS_I32(non_nulli, ZEPHYRUM);
+    }
+    CREDO_AEQUALIS_I32(arca_anuli_versionem_legere(prima), I);
+    CREDO_AEQUALIS_I32(arca_anuli_versionem_legere(nona), IX);
+
+    CREDO_GRADUS("versio recta aperit");
+    CREDO_VERUM(arca_anulum_aperire(prima, _lit(PHRASIS_FIXA, p), I,
+        &lectus, p));
+    CREDO_VERUM(arca_anulum_aperire(nona, _lit(PHRASIS_FIXA, p), IX,
+        &lectus, p));
+
+    CREDO_GRADUS("claves/1 ut claves/9: recusatum ante Argon2id");
+    _anulus_fixus(&lectus, I);
+    ante = piscina_summa_usus(p);
+    CREDO_FALSUM(arca_anulum_aperire(prima, _lit(PHRASIS_FIXA, p), IX,
+        &lectus, p));
+    CREDO_VERUM(piscina_summa_usus(p) - ante < (memoriae_index)MXXIV);
+    CREDO_VERUM(_nullus(&lectus));
+    CREDO_FALSUM(arca_anulum_aperire(nona, _lit(PHRASIS_FIXA, p), I,
+        &lectus, p));
+
+    CREDO_GRADUS("numerus in capite mutatus: signum non congruit");
+    mutata.datum    = (i8*)piscina_allocare(p,
+        (memoriae_index)prima.mensura);
+    mutata.mensura  = prima.mensura;
+    memcpy(mutata.datum, prima.datum, (size_t)prima.mensura);
+    mutata.datum[63] = IX;
+    CREDO_AEQUALIS_I32(arca_anuli_versionem_legere(mutata), IX);
+    CREDO_FALSUM(arca_anulum_aperire(mutata, _lit(PHRASIS_FIXA, p), IX,
+        &lectus, p));
+
+    CREDO_GRADUS("versio 0 recusatur");
+    CREDO_AEQUALIS_I32((i32)arca_anulum_sigillare_cum(&a, PHRASIS_FIXA,
+        sal, MEMORIA_CELERIS, TRANSITUS_CELER, I, ZEPHYRUM, p).mensura,
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)arca_anulum_sigillare(&a, PHRASIS_FIXA,
+        ZEPHYRUM, p).mensura, ZEPHYRUM);
+    CREDO_FALSUM(arca_anulum_aperire(prima, _lit(PHRASIS_FIXA, p),
+        ZEPHYRUM, &lectus, p));
+    memcpy(mutata.datum, prima.datum, (size_t)prima.mensura);
+    mutata.datum[63] = ZEPHYRUM;
+    CREDO_AEQUALIS_I32(arca_anuli_versionem_legere(mutata), ZEPHYRUM);
+
+    CREDO_GRADUS("versionem_legere: non anulus, brevius");
+    mutata.mensura = ARCA_CAPUT_MENSURA - I;
+    CREDO_AEQUALIS_I32(arca_anuli_versionem_legere(mutata), ZEPHYRUM);
+    mutata.mensura = prima.mensura;
+    memcpy(mutata.datum, prima.datum, (size_t)prima.mensura);
+    mutata.datum[5] = III;
+    CREDO_AEQUALIS_I32(arca_anuli_versionem_legere(mutata), ZEPHYRUM);
     piscina_destruere(p);
 }
 
@@ -614,8 +725,8 @@ _sectio_sal_fortuitum (
 
     (vacuum)c;
     _anulus_fixus(&a, II);
-    primum    = arca_anulum_sigillare(&a, PHRASIS_FIXA, p);
-    secundum  = arca_anulum_sigillare(&a, PHRASIS_FIXA, p);
+    primum    = arca_anulum_sigillare(&a, PHRASIS_FIXA, VERSIO_FIXA, p);
+    secundum  = arca_anulum_sigillare(&a, PHRASIS_FIXA, VERSIO_FIXA, p);
     CREDO_NECESSE(primum.mensura > ARCA_CAPUT_MENSURA);
     CREDO_NECESSE(secundum.mensura == primum.mensura);
     CREDO_OCTETI_AEQUALES(primum.datum, secundum.datum, XVI);
@@ -636,9 +747,11 @@ _sectio_sal_fortuitum (
     }
     CREDO_VERUM(pares < XVI);
     CREDO_VERUM(arca_anulum_aperire(primum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     CREDO_VERUM(memcmp(&lectus, &a, magnitudo(a)) == ZEPHYRUM);
     CREDO_VERUM(arca_anulum_aperire(secundum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     piscina_destruere(p);
 }
@@ -669,6 +782,7 @@ _hostile (
     _anulus_fixus(&lectus, I);
     ante = piscina_summa_usus(p);
     CREDO_FALSUM(arca_anulum_aperire(malum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     /* _lit ipsum paucos octetos sumit; Argon2id >= VIII MiB sumeret */
     CREDO_VERUM(piscina_summa_usus(p) - ante < (memoriae_index)MXXIV);
@@ -691,7 +805,7 @@ _sectio_caput_hostile (
     _anulus_fixus(&a, I);
     _sal_fixum(sal, III);
     bonum = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
-        MEMORIA_CELERIS, TRANSITUS_CELER, I, p);
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, VERSIO_FIXA, p);
     CREDO_NECESSE(bonum.mensura > ZEPHYRUM);
 
     CREDO_GRADUS("memoria IV GiB; I GiB + I; infra minimum; 0");
@@ -717,21 +831,24 @@ _sectio_caput_hostile (
     _hostile(c, bonum, MEMORIA_CELERIS, TRANSITUS_CELER, ZEPHYRUM);
     _hostile(c, bonum, MEMORIA_CELERIS, TRANSITUS_CELER, IX);
 
-    CREDO_GRADUS("octeti 60..75 non nulli; genus non IV; nimis magnum");
+    CREDO_GRADUS("octeti 64..75 non nulli; genus non IV; nimis magnum");
     malum.datum    = (i8*)piscina_allocare(p,
         (memoriae_index)(bonum.mensura + VIII * MXXIV));
     malum.mensura  = bonum.mensura;
     memcpy(malum.datum, bonum.datum, (size_t)bonum.mensura);
     malum.datum[LXXV] = I;
     CREDO_FALSUM(arca_anulum_aperire(malum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     memcpy(malum.datum, bonum.datum, (size_t)bonum.mensura);
     malum.datum[V] = III;
     CREDO_FALSUM(arca_anulum_aperire(malum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     memcpy(malum.datum, bonum.datum, (size_t)bonum.mensura);
     malum.mensura = bonum.mensura + VIII * MXXIV;
     CREDO_FALSUM(arca_anulum_aperire(malum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
 
     CREDO_GRADUS("parametri mutati intra fines: clavis alia");
@@ -739,6 +856,7 @@ _sectio_caput_hostile (
     malum.mensura = bonum.mensura;
     _ordo_magnus(malum.datum + LII, II);
     CREDO_FALSUM(arca_anulum_aperire(malum, _lit(PHRASIS_FIXA, p),
+        VERSIO_FIXA,
         &lectus, p));
     piscina_destruere(p);
 }
@@ -759,7 +877,7 @@ _sectio_sine_secreto (
     _anulus_fixus(&a, III);
     _sal_fixum(sal, IV);
     obiectum = arca_anulum_sigillare_cum(&a, PHRASIS_FIXA, sal,
-        MEMORIA_CELERIS, TRANSITUS_CELER, I, p);
+        MEMORIA_CELERIS, TRANSITUS_CELER, I, VERSIO_FIXA, p);
     CREDO_NECESSE(obiectum.mensura > ZEPHYRUM);
     textus = arca_anulum_scribere(&a, p);
 
@@ -788,6 +906,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "anulus sub phrasi", _sectio_anulus_sub_phrasi, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "anulus aureus", _sectio_aureus, NIHIL, NIHIL, "gravis", NIHIL },
+    { "versio", _sectio_versio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sal fortuitum", _sectio_sal_fortuitum, NIHIL, NIHIL, "gravis",
         NIHIL },
     { "caput hostile", _sectio_caput_hostile, NIHIL, NIHIL, NIHIL,

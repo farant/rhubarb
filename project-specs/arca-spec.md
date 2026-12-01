@@ -90,7 +90,8 @@ caput (LXXVI octeti)
  48  IV    m_cost_kib
  52  IV    t_cost
  56  IV    lanae
- 60  XVI   0
+ 60  IV    versio (n in claves/<n>, >= 1)
+ 64  XII   0
 corpus
   frusta: quodque = planum sigillatum + signum (XVI)
 ```
@@ -154,6 +155,11 @@ magistra 2 <LXIV hex>
   the blob's SHA-256 in hex). The naming secret never changes.
 - The keyring is stored in the bucket as `claves/<n>` (kind 4),
   `n` counting up; the highest opens with the current phrase.
+- **Each keyring object carries its own `n` inside the sealed
+  header** (Fran 2026-12-01, after the review). The reader passes the
+  number from the object's name and a mismatch is refused, so
+  `claves/1` copied over `claves/9` does not open as version 9 and a
+  restore cannot be handed an older ring unnoticed.
 - **Phrase** (Fran 2026-12-01): generated, never chosen; shown once
   at `init` and at `phrase`. Never stored on the server. Form:
   eight Crockford characters in two groups, then five words, e.g.

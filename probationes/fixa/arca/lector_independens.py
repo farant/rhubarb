@@ -94,7 +94,8 @@ if '-anulus' in sys.argv:
     assert c[:4]==b'ARCA' and c[4]==1 and c[5]==4 and c[6:8]==b'\0\0' and c[8:12]==b'\0'*4
     assert struct.unpack('>I',c[12:16])[0]==1048576
     assert c[16:48]==bytes(0x32+i for i in range(32)), 'sal'
-    assert struct.unpack('>III',c[48:60])==(65536,3,1) and c[60:76]==b'\0'*16
+    assert struct.unpack('>III',c[48:60])==(65536,3,1)
+    assert struct.unpack('>I',c[60:64])[0]==3 and c[64:76]==b'\0'*12, 'versio'
     t=aperire(K,b'\0'*7+struct.pack('>I',0)+b'\x01',c,o[76:-16],o[-16:]).decode()
     exp='arca-anulus 1\narca 01M7K0QRG4AW6EX0XFECK5RV6M\nnomina '+bytes(0xA0+i for i in range(32)).hex()+'\n'
     exp+=''.join('magistra %d %s\n'%(m,bytes(((m*16)+i)&255 for i in range(32)).hex()) for m in (1,2))

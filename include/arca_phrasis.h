@@ -27,7 +27,12 @@
  * ANULUS SUB PHRASI: obiectum generis IV (arca_forma.h). Clavis =
  * Argon2id(phrasis canonica, sal) XXXII octeti; parametri in capite:
  *   16 XXXII sal | 48 IV m_cost_kib | 52 IV t_cost | 56 IV lanae |
- *   60 XVI 0
+ *   60 IV versio | 64 XII 0
+ * VERSIO (>= 1) = numerus n obiecti claves/<n> in situla. Intra
+ * octetos authenticatos stat (caput totum aad frusti est), ergo
+ * claves/1 super claves/9 copiatum ut versio IX NON aperitur
+ * (recensio M7; Franus 2026-12-01). Lector versionem ex titulo
+ * obiecti exspectatam dat.
  * Scripti: 65536 KiB, III transitus, I lana. Lecti intra fines:
  * m_cost_kib 8192..262144, t_cost 1..8, lanae 1..4 - extra fines
  * caput recusatur ANTE ullam allocationem. Fines LECTORIS sunt, non
@@ -107,6 +112,7 @@ chorda
 arca_anulum_sigillare (
     constans ArcaAnulus* anulus,
      constans character* canonica,
+                    i32  versio,
                 Piscina* piscina);
 
 /* NUCLEUS, PRO PROBATIONIBUS ET PLAGULIS AUREIS SOLUM: sal et
@@ -120,16 +126,26 @@ arca_anulum_sigillare_cum (
                     i32  memoria,
                     i32  transitus,
                     i32  lanae,
+                    i32  versio,
                 Piscina* piscina);
 
-/* anulum ex obiecto aperire cum phrasi scripta (indulgenter lecta).
- * FALSUM -> anulus nullus. Ordo: caput et fines (nulla allocatio),
- * phrasis et signum probationis, DEINDE Argon2id. */
+/* anulum ex obiecto aperire cum phrasi scripta (indulgenter lecta)
+ * et versione EXSPECTATA (n ex titulo claves/<n>; 0 recusatur).
+ * FALSUM -> anulus nullus. Ordo: caput, fines et versio (nulla
+ * allocatio), phrasis et signum probationis, DEINDE Argon2id. */
 b32
 arca_anulum_aperire (
         chorda  obiectum,
         chorda  scripta,
+           i32  versio,
     ArcaAnulus* anulus,
        Piscina* piscina);
+
+/* versio in capite obiecti generis IV, sine phrasi (NON
+ * authenticata donec arca_anulum_aperire succedit); 0 si obiectum
+ * brevius, caput malum aut genus aliud */
+i32
+arca_anuli_versionem_legere (
+    chorda obiectum);
 
 #endif /* ARCA_PHRASIS_H */

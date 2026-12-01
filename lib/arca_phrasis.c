@@ -22,7 +22,8 @@
 #define LOCUS_MEMORIAE   XLVIII
 #define LOCUS_TRANSITUS  LII
 #define LOCUS_LANARUM    LVI
-#define LOCUS_RESERVATI  LX
+#define LOCUS_VERSIONIS  LX
+#define LOCUS_RESERVATI  LXIV
 
 
 /* ==================================================
@@ -380,6 +381,7 @@ arca_anulum_sigillare_cum (
                     i32  memoria,
                     i32  transitus,
                     i32  lanae,
+                    i32  versio,
                 Piscina* piscina)
 {
        chorda  exitus;
@@ -392,7 +394,7 @@ arca_anulum_sigillare_cum (
     exitus.datum    = NIHIL;
     exitus.mensura  = ZEPHYRUM;
     si (   !piscina || !sal || !_canonica_vera(canonica)
-        || !_parametri_boni(memoria, transitus, lanae))
+        || !_parametri_boni(memoria, transitus, lanae) || versio < I)
     {
         redde exitus;
     }
@@ -417,6 +419,7 @@ arca_anulum_sigillare_cum (
     _ordo_magnus_scribere(capsa + LOCUS_MEMORIAE, memoria);
     _ordo_magnus_scribere(capsa + LOCUS_TRANSITUS, transitus);
     _ordo_magnus_scribere(capsa + LOCUS_LANARUM, lanae);
+    _ordo_magnus_scribere(capsa + LOCUS_VERSIONIS, versio);
     memcpy(capsa + ARCA_CAPUT_MENSURA, textus.datum,
         (size_t)textus.mensura);
     memset(textus.datum, ZEPHYRUM, (size_t)textus.mensura);
@@ -449,6 +452,7 @@ chorda
 arca_anulum_sigillare (
     constans ArcaAnulus* anulus,
      constans character* canonica,
+                    i32  versio,
                 Piscina* piscina)
 {
         i8 sal[ARCA_SAL_MENSURA];
@@ -462,13 +466,14 @@ arca_anulum_sigillare (
     }
     redde arca_anulum_sigillare_cum(anulus, canonica, sal,
         ARCA_ARGON2ID_MEMORIA, ARCA_ARGON2ID_TRANSITUS,
-        ARCA_ARGON2ID_LANAE, piscina);
+        ARCA_ARGON2ID_LANAE, versio, piscina);
 }
 
 b32
 arca_anulum_aperire (
         chorda  obiectum,
         chorda  scripta,
+           i32  versio,
     ArcaAnulus* anulus,
        Piscina* piscina)
 {
@@ -511,7 +516,9 @@ arca_anulum_aperire (
     memoria    = _ordo_magnus_legere(obiectum.datum + LOCUS_MEMORIAE);
     transitus  = _ordo_magnus_legere(obiectum.datum + LOCUS_TRANSITUS);
     lanae      = _ordo_magnus_legere(obiectum.datum + LOCUS_LANARUM);
-    si (!_parametri_boni(memoria, transitus, lanae))
+    si (   !_parametri_boni(memoria, transitus, lanae) || versio < I
+        || _ordo_magnus_legere(obiectum.datum + LOCUS_VERSIONIS)
+               != versio)
     {
         redde FALSUM;
     }
@@ -546,4 +553,19 @@ arca_anulum_aperire (
         arca_anulum_delere(anulus);
     }
     redde bene;
+}
+
+i32
+arca_anuli_versionem_legere (
+    chorda obiectum)
+{
+    ArcaGenus genus;
+
+    si (   !obiectum.datum || obiectum.mensura < ARCA_CAPUT_MENSURA
+        || !arca_caput_inspicere(obiectum.datum, &genus, NIHIL)
+        || genus != ARCA_ANULUS)
+    {
+        redde ZEPHYRUM;
+    }
+    redde _ordo_magnus_legere(obiectum.datum + LOCUS_VERSIONIS);
 }
