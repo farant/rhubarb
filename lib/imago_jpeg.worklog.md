@@ -72,3 +72,67 @@ lemma (the counterpart of codificator). My first coinages
 - Lint: renamed brand->signum, _iso_bmff->_capsa_typi, and the test's
   format-named arrays (heic, mif1_*, gif87, tiff_mm...) to Latin
   rather than add 10 glossary entries.
+
+## 2026-12-01 — T6: markers, Huffman, baseline 4:4:4 + gray, bit exact
+
+**Bit exact against `djpeg -dct int` on the first full run** (24 fixtures:
+gradus/margines 4:4:4 q50/q95 with and without restart, optimize, gray,
+tiny 1x1/1x17/17x1). What exactness rests on, read from libjpeg-turbo
+3.0.3 (not copied):
+- islow (jidctint.c): CONST_BITS 13, PASS1_BITS 2, the 12 FIX constants
+  as libjpeg's literal integers. Intermediates are 64-bit (JLONG = long
+  on LP64 arm64); the workspace between passes is 32-bit (`int`). The
+  zero-AC column/row shortcuts equal the full path (checked
+  algebraically), so they are only speed.
+- The post-IDCT range limit (prepare_range_limit_table + RANGE_MASK
+  1023) in closed form: wrap the descaled value to signed 10 bits, +128,
+  clamp to 0..255.
+- Coefficients truncated to 16 bits (JCOEF short). The DC predictor uses
+  unsigned arithmetic (libjpeg's int overflow is UB they suppress).
+- YCbCr->RGB (jdcolor.c) inline with SCALEBITS 16 integer constants:
+  91881, 116130, 46802, 22554 (the FIX() floats libjpeg folds at compile
+  time). It equals the table form exactly (Cb_g carries ONE_HALF).
+- Colour space as default_decompress_parms: JFIF -> YCbCr; Adobe
+  transform 0 -> RGB; else component ids R,G,B -> RGB.
+- NOT mimicked: with SIMD, libjpeg casts quant values to `short`, so 16-bit
+  DQT values > 32767 wrap there. We keep the true value (pathological).
+
+**Strict where libjpeg is lenient (D9):**
+- A block that consumes the zero bits fed past a marker or the end of
+  data -> TRUNCATUM. libjpeg warns and pads.
+- RST must be the next RSTn exactly; anything else, or no marker at the
+  interval end, -> SIGNUM_MALUM. libjpeg resyncs.
+- A run past coefficient 63 -> HUFFMAN_MALUM. libjpeg writes into the
+  extra natural-order slots.
+- Missing Huffman tables -> CAPUT_MALUM. libjpeg installs the Annex K
+  tables (jstdhuff.c, for motion JPEG). Phones never omit DHT. Ruling;
+  T11's sweep would show any real file that needs it.
+
+**Header walk:** one function serves caput (stop at SOF), aperire (stop
+after the first SOS) and the post-scan walk (to EOI: notes, trailing
+segments). Unsupported variants and limits are DEFERRED to SOS, so the
+segment index and causa are complete even when refused. The four repo
+JPEGs (all 4:2:0, one progressive) are refused in T6 yet their APPn index
+already matches segmenta.tsv (an independent Python walker). The deferred
+refusal also wins over SOS validation: CMYK's SOS names a 4th component
+that would otherwise be "unknown component" CAPUT_MALUM. That was the one
+failure on the first run.
+
+**Fixtures (probationes/fixa/imago_jpeg/, 1,295,816 bytes, budget 2 MB with
+PNG's 29,494):** fontes.py (gradus 96x64 gradients+noise, margines 75x53
+edges/lines/glyph blocks, minima 1x1/1x17/17x1) -> cjpeg over the whole
+spec V.1 matrix now (78 JPEGs: 4 samplings x q50/q95 x restart, gray,
+optimize, progressive, SA script, separate scans, separate + -restart 7B,
+tiny in every sampling, 3 refusals) -> djpeg goldens at 1, 1/2, 1/4, 1/8
+(300 PNM). T6 tests use only the 4:4:4 + gray subset; T7-T9 turn on the
+rest.
+
+**Plants (all red):** IDCT pass-1 descale +1 bit (plena); predictor not
+reset at RST (only the _r1 fixtures); RST order unchecked (restitutio
+mala); SOF9 into baseline, the anti-goal `alioquin` (recusationes:
+causa).
+
+Lint: libjpeg names renamed (tmpN -> tN, pq/tq/th/tc, islow ->
+_idct_integra, LOOKAHEAD -> PROSPECTUS, DESCALE -> REDUCERE). Glossary:
+JPEG acronyms (idct dqt dht sof sos soi dnl dri rst mcu) + pnm as
+abbreviations; sequentialis / progressivus as Latin adjectives.

@@ -863,3 +863,16 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
 
   Plants: empty pass + filter byte (only minimae red, as Review Focus 1
   predicts), pass 6 column 0 (adam7 red).
+- **T6:** `imago_jpeg` markers + Huffman + islow + JFIF colour, 4:4:4 and
+  gray bit exact vs djpeg on the first full run. Fixtures 1,295,816 bytes
+  (whole V.1 matrix generated now; total with PNG 1.33 MB <= 2 MB). 7/7,
+  4 plants red. Rulings:
+  - Goldens stay plain PNM (fits the budget, diffable).
+  - Missing DHT -> CAPUT_MALUM. libjpeg would install the Annex K tables
+    (motion JPEG); phones never omit DHT.
+  - Unsupported variants and limits are deferred to SOS, so the segment
+    index and causa are complete on refusal; a deferred refusal wins
+    over SOS validation (CMYK).
+  - `_caput_probare` checks dims + status + causa. Component count and
+    the progressive flag are not ImagoRelatio fields (T1 header).
+  - 16-bit DQT > 32767 is not wrapped as libjpeg's SIMD build does.
