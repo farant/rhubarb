@@ -187,8 +187,11 @@ Let P = output pixels at the chosen scale and F = full-size pixels.
 
 - **Sequential, whole image:** 4P (output) + one MCU row of component
   planes + tables. No second copy (D6).
-- **Sequential, rows on demand:** one MCU row of planes + one band of
-  RGBA. Independent of image size apart from width.
+- **Sequential, rows on demand:** two MCU rows of planes per component
+  (current + next: fancy upsampling needs the row below, so the band lags
+  one MCU row) + one saved row + one widened row, + one band of RGBA.
+  Independent of image size apart from width. (Corrected in T10: this
+  line first said one MCU row.)
 - **Progressive:** coefficient store + output. Per component, the
   store is 2 B × (stored coefficients per block) × blocks, where
   stored = (side of that component's reduced IDCT)² ≤ 64 (D4). At 1/8
@@ -201,6 +204,29 @@ Let P = output pixels at the chosen scale and F = full-size pixels.
 The builder states these as numbers for 8064×6048 (a 48 MP iPhone
 frame) in the test that measures them (§V.4), through the piscina's
 high-water mark.
+
+**Stated (T10, measured by `_memoria_probare`).** Piscina high-water
+mark in bytes. The image is a synthetic baseline/progressive 4:2:0
+JPEG. In all 32 cases the measured value equals the formulas above plus
+13,872 B, which is the decoder struct with its tables.
+
+| 8064×6048 | 1/1 | 1/2 | 1/4 | 1/8 |
+|---|---|---|---|---|
+| sequential, whole | 196,041,648 | 49,131,696 | 12,299,376 | 3,088,272 |
+| sequential, bands | 957,360 | 360,624 | 106,608 | 40,080 |
+| progressive, whole | 342,354,864 | 128,384,688 | 39,733,104 | 16,805,136 |
+| progressive, bands | 147,270,576 | 79,613,616 | 27,540,336 | 13,756,944 |
+
+| 4032×3024 | 1/1 | 1/2 | 1/4 | 1/8 |
+|---|---|---|---|---|
+| sequential, whole | 49,256,688 | 12,380,016 | 3,108,432 | 789,024 |
+| sequential, bands | 485,616 | 187,248 | 60,240 | 26,976 |
+| progressive, whole | 85,834,992 | 32,193,264 | 9,966,864 | 4,218,240 |
+| progressive, bands | 37,063,920 | 20,000,496 | 6,918,672 | 3,456,192 |
+
+A header that promises more blocks than its first scan carries bits
+for is refused TRUNCATUM before any plane is allocated (JPEG: at least
+1 bit per block; PNG: deflate expands at most 1032:1).
 
 ## III. PNG decoder
 

@@ -1165,6 +1165,58 @@ _progressivus_mali_probare (
         (i32)IMAGO_STATUS_HUFFMAN_MALUM);
 }
 
+/* progressivus truncatus inter scansiones (T10, verritio truncationis):
+ * sine EOI imago perfecta esse debet - coefficiens quisque cuiusque
+ * componentis ad Al 0 perductus; aliter fluxus truncatus est (D9) et
+ * pixela falsa darentur. Cum EOI scansiones paucae propositum
+ * codificatoris sunt (libjpeg idem decodificat): accipitur. */
+interior vacuum
+_progressivus_truncatus_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_2x2_prog", "gradus_sa", "gradus_gray_prog", NIHIL };
+    i32 t;
+
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+        chorda fons = _legere(c, tituli[t], ".jpg");
+        chorda datum;
+           i32 n;
+           s32 sos;
+           i32 truncata = 0;
+
+        CREDO_NECESSE(fons.mensura > ZEPHYRUM);
+        per (n = II; (sos = _sos_numero(fons, n)) > 0; n++)
+        {
+            datum          = _copia(c, fons, II);
+            datum.mensura  = (i32)sos;
+            si (_status_fixi(c, datum, NIHIL) == IMAGO_STATUS_TRUNCATUM)
+            {
+                truncata++;
+            }
+            /* cum EOI: propositum codificatoris */
+            datum.datum[sos]      = 0xFF;
+            datum.datum[sos + I]  = 0xD9;
+            datum.mensura         = (i32)sos + II;
+            CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
+                (i32)IMAGO_STATUS_BENE);
+        }
+        imprimere("  %s: %u scansiones, %u praefixa sine EOI "
+            "truncata\n",
+            tituli[t], (insignatus integer)(n - I),
+            (insignatus integer)truncata);
+        CREDO_VERUM(n > III);
+        CREDO_AEQUALIS_I32(truncata, n - II);
+
+        /* scansio ultima integra sine EOI: perfecta, accipitur */
+        datum          = _copia(c, fons, 0);
+        datum.mensura  = fons.mensura - II;
+        CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
+            (i32)IMAGO_STATUS_BENE);
+    }
+}
+
 /* fasciae == tota; apex piscinae post aperire = acervus coefficientium
  * + tabulae (dictus) */
 interior vacuum
@@ -1604,6 +1656,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "progressivus malus", _progressivus_mali_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "progressivus fasciae", _progressivus_fasciae_probare, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "progressivus truncatus", _progressivus_truncatus_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
     { "scala dimensiones", _scala_dimensiones_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },

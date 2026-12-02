@@ -99,3 +99,24 @@ Plants:
 - Pass 6 starting at column 0: adam7 went red.
 
 Glossary: `adam7` (proper name). Lint: alphae -> valores_alpha.
+
+## 2026-12-01 — T10: hostile input
+
+Fuzz (probatio_imago_hostilis: every prefix, every offset x 4 values, with
+and without recomputed CRCs, 20,000 seeded mutations; input flush
+against an unmapped page) found no crash or over-read in the reader.
+
+One real finding, the header lie: IHDR 20000 x 20000 RGBA with an 11-byte
+IDAT made aperire allocate the 1.6 GB inflate buffer before inflating 9
+bytes into it. Fix: deflate cannot expand one input byte past 1032
+output bytes (a length-258 match with 1-bit length and distance codes:
+258 bytes per 2 bits), so `crudum > idat_summa * 1032` = TRUNCATUM
+"fluxus brevior capite" before the reader struct, the IDAT copy or the
+buffer is allocated. Red first in `_mendacia_probare` (apex 1.6 GB),
+then apex 0.
+
+Plant (plan): the chunk-length check in the walk removed -> the
+truncation sweep faults on the guard page (red), restored (green).
+
+Truncation of any PNG yields 12 images: the prefixes that cut inside the
+IEND chunk (accepted with IMAGO_NOTA_SINE_FINE, per D9).

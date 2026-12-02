@@ -20,6 +20,9 @@
 #include "flatura.h"
 #include <string.h>
 
+/* deflate: octeti emissi per octetum fluxus, summum (RFC 1951) */
+#define INFLATIO_RATIO_MAXIMA 1032
+
 #define FASCIA_VERSUS        XVI
 #define LONGITUDO_MAXIMA     0x7FFFFFFF
 #define SEGMENTA_PRIMA       VIII
@@ -859,6 +862,18 @@ imago_png_lector_aperire (
     {
         _recusare(relatio, iend_visus ? IMAGO_STATUS_CAPUT_MALUM
             : IMAGO_STATUS_TRUNCATUM, "IDAT absens");
+        redde NIHIL;
+    }
+
+    /* caput mendax ante allocationem capitur (T10): deflate octetum
+     * unum in MXXXII summum inflat (par longitudinis 258 et distantiae
+     * codicibus I bit utroque: 258 octeti per II bits). IDAT breviores
+     * quam crudum / MXXXII imaginem implere non possunt - IHDR 20000 x
+     * 20000 cum IDAT XI octetorum aliter 1.6 GB peteret. */
+    si (_crudum_mensura(&caput) > idat_summa * INFLATIO_RATIO_MAXIMA)
+    {
+        _recusare(relatio, IMAGO_STATUS_TRUNCATUM,
+            "fluxus brevior capite");
         redde NIHIL;
     }
 

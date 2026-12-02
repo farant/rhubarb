@@ -202,7 +202,7 @@ structura ImagoJpeg {
 
     /* lector bitorum */
               i32 positus;
-              i32 alveus;
+              i64 alveus;
               i32 bitus;
               i32 ficti;
               i32 signum_pendens;
@@ -261,6 +261,20 @@ _differre (
         j->dilata        = status;
         j->dilata_causa  = causa;
     }
+}
+
+/* data desinunt: recusatio dilata vincit (eadem quae ad SOS
+ * redderetur) - caput 65535 x 65535 sine datis NIMIS_MAGNA est, non
+ * TRUNCATUM, etiam cum indice segmentorum petito */
+interior ImagoStatus
+_truncatum (
+    ImagoJpeg* j)
+{
+    si (j->dilata != IMAGO_STATUS_BENE)
+    {
+        redde _recusare(j->relatio, j->dilata, j->dilata_causa);
+    }
+    redde _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
 }
 
 interior vacuum
@@ -430,17 +444,52 @@ _octetum_capere (
     redde 0;
 }
 
-/* alveum implere usque ad n bitos (n <= XXIV) */
+/* alveum implere ut n bitos saltem habeat (n <= XXIV). Avide usque
+ * ad LVII-LXIV bitos: octetus sine FF et sine signo pendente via
+ * rapida legitur, ceteri per _octetum_capere (T10: refectio octetim
+ * per viam plenam XXXV centesimas temporis tenebat). Lector signum
+ * numquam transit, ergo bitus in alveo semper scansionis currentis
+ * sunt (integri ad finem et ad RST iidem numerantur). */
 interior vacuum
 _implere (
     ImagoJpeg* j,
           i32  n)
 {
-    dum (j->bitus < n)
+             i64  alveus;
+             i32  bitus;
+             i32  positus;
+     constans i8* datum;
+
+    si (j->bitus >= n)
     {
-        j->alveus  = (j->alveus << VIII) | _octetum_capere(j);
-        j->bitus   += VIII;
+        redde;
     }
+    /* in variabilibus localibus: datum (i8*) omnia aliasare potest,
+     * ergo
+     * campi j post omnem octetum aliter relegerentur */
+    alveus   = j->alveus;
+    bitus    = j->bitus;
+    positus  = j->positus;
+    datum    = j->datum;
+    dum (bitus <= LVI)
+    {
+        si (   j->signum_pendens == 0 && positus < j->mensura
+            && datum[positus]    != 0xFF)
+        {
+            alveus = (alveus << VIII) | (i64)datum[positus];
+            positus++;
+        }
+        alioquin
+        {
+            j->positus  = positus;
+            alveus      = (alveus << VIII) | (i64)_octetum_capere(j);
+            positus     = j->positus;
+        }
+        bitus += VIII;
+    }
+    j->alveus   = alveus;
+    j->bitus    = bitus;
+    j->positus  = positus;
 }
 
 interior i32
@@ -455,7 +504,8 @@ _bitus_legere (
         redde 0;
     }
     _implere(j, n);
-    v         = (j->alveus >> (j->bitus - n)) & (i32)((I << n) - I);
+    v         = (i32)((j->alveus >> (j->bitus - n))
+        & (i64)((I << n) - I));
     j->bitus  -= n;
     redde v;
 }
@@ -480,7 +530,7 @@ _symbolum (
     i32 codex;
 
     _implere(j, XVI);
-    aspectus  = (j->alveus >> (j->bitus - PROSPECTUS)) & 0x1FF;
+    aspectus  = (i32)((j->alveus >> (j->bitus - PROSPECTUS)) & 0x1FF);
     e         = (i32)(s32)tabula->rapida[aspectus];
     si (e != 0)
     {
@@ -489,7 +539,8 @@ _symbolum (
     }
     per (l = PROSPECTUS + I; l <= XVI; l++)
     {
-        codex = (j->alveus >> (j->bitus - l)) & (i32)((I << l) - I);
+        codex = (i32)((j->alveus >> (j->bitus - l))
+            & (i64)((I << l) - I));
         si (tabula->maximus[l] >= 0 && (s32)codex <= tabula->maximus[l])
         {
             j->bitus -= l;
@@ -1287,7 +1338,7 @@ _signa_ambulare (
                 j->finis_visus     = VERUM;
                 redde IMAGO_STATUS_BENE;
             }
-            redde _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
+            redde _truncatum(j);
         }
         m = (i32)j->datum[i + I];
         i += II;
@@ -1318,7 +1369,7 @@ _signa_ambulare (
         }
         si (i + II > j->mensura)
         {
-            redde _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
+            redde _truncatum(j);
         }
         longitudo = _legere_duo(j->datum + i);
         si (longitudo < II)
@@ -1328,7 +1379,7 @@ _signa_ambulare (
         }
         si (i + longitudo > j->mensura)
         {
-            redde _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM, "");
+            redde _truncatum(j);
         }
         onus = j->datum + i + II;
 
@@ -2213,6 +2264,28 @@ _post_scansionem (
     redde j->signum_pendens != 0 ? j->positus_signi : j->positus;
 }
 
+/* progressivus perfectus: coefficiens quisque cuiusque componentis ad
+ * Al 0 perductus (historia scansionum) */
+interior b32
+_progressivus_perfectus (
+    constans ImagoJpeg* j)
+{
+    i32 k;
+    i32 m;
+
+    per (k = 0; k < j->componentes && k < III; k++)
+    {
+        per (m = 0; m < LXIV; m++)
+        {
+            si (j->comp[k].historia[m] != 0)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
 /* scansiones plures: sequentialis separata (in plana tota) aut
  * progressivus (in acervum coefficientium) */
 interior b32
@@ -2262,6 +2335,19 @@ _scansiones_omnes_decodere (
             frange;
         }
     }
+    /* progressivus sine EOI: scansionum numerus ignotus, ergo solum
+     * imago perfecta est 'scansio integra sine EOI' (D9); imperfecta =
+     * fluxus inter scansiones truncatus, pixela falsa. Cum EOI
+     * scansiones
+     * paucae propositum codificatoris sunt (libjpeg idem reddit). */
+    si (   j->progressivus
+        && (j->relatio->notae & IMAGO_NOTA_SINE_FINE) != 0
+        && !_progressivus_perfectus(j))
+    {
+        _recusare(j->relatio, IMAGO_STATUS_TRUNCATUM,
+            "progressivus sine EOI imperfectus");
+        redde FALSUM;
+    }
     per (k = 0; k < j->componentes && !j->progressivus; k++)
     {
         si (!j->comp[k].decodificatus)
@@ -2278,6 +2364,58 @@ _scansiones_omnes_decodere (
 /* ==================================================
  * Aperire
  * ================================================== */
+
+/*
+ * _data_sufficiunt - caput mendax ante allocationem capitur: in
+ * scansione
+ * prima quadrum quodque symbolum Huffman unum saltem fert (>= I bit) -
+ * sequentialis (continuus et AC), aut progressivus, cuius scansio prima
+ * continuorum est (AC ante DC vetitum; cursus EOB solum in AC). Data
+ * entropiae breviora quam quadra / VIII imaginem implere non possunt:
+ * caput 20000 x 20000 cum XVI octetis aliter 1.6 GB peteret (T10).
+ * Octeti RST, impletio, data post finem modo augent: limes inferior
+ * tutus manet.
+ */
+interior b32
+_data_sufficiunt (
+    constans ImagoJpeg* j)
+{
+    i64 quadra = 0;
+
+    si (j->progressivus && j->ss != 0)
+    {
+        /* scansio AC prima: _progressionem_probare eam nominatim
+         * recusat */
+        redde VERUM;
+    }
+    si (j->scansio_numerus == I)
+    {
+         constans JpegComponens* c = &j->comp[j->scansio_ordo[0]];
+                            i64  cw;
+                            i64  ch;
+
+        cw = ((i64)j->latitudo * c->h + j->hmax - I) / j->hmax;
+        ch = ((i64)j->altitudo * c->v + j->vmax - I) / j->vmax;
+
+        quadra = ((cw + VII) / VIII) * ((ch + VII) / VIII);
+    }
+    alioquin
+    {
+        i64 mcu = (((i64)j->latitudo + VIII * j->hmax - I)
+            / (VIII * j->hmax)) * (((i64)j->altitudo + VIII * j->vmax
+            - I)
+            / (VIII * j->vmax));
+        i32 s;
+
+        per (s = 0; s < j->scansio_numerus && s < III; s++)
+        {
+            constans JpegComponens* c = &j->comp[j->scansio_ordo[s]];
+
+            quadra += mcu * c->h * c->v;
+        }
+    }
+    redde (i64)(j->mensura - j->positus) * VIII >= quadra;
+}
 
 ImagoJpeg*
 imago_jpeg_aperire (
@@ -2309,6 +2447,20 @@ imago_jpeg_aperire (
     {
         redde NIHIL;
     }
+    /* limites ANTE allocationem ullam (spec V.3: apex piscinae
+     * immutatus): caput in acervo usque ad SOF. Cum indice petito
+     * recusatio ad SOS differtur ut index plenus sit (T6); index ipse
+     * allocatio petita est, plana numquam. */
+    si (optiones == NIHIL || !optiones->segmenta)
+    {
+        si (imago_jpeg_caput(datum, mensura, optiones, relatio)
+            == IMAGO_STATUS_NIMIS_MAGNA)
+        {
+            redde NIHIL;
+        }
+        /* ambulatio plena notas (octetos errantes) iterum numerat */
+        _relationem_initiare(relatio);
+    }
     j = (ImagoJpeg*)piscina_conari_allocare(piscina,
         magnitudo(ImagoJpeg));
     si (j == NIHIL)
@@ -2332,6 +2484,13 @@ imago_jpeg_aperire (
     si (j->dilata != IMAGO_STATUS_BENE)
     {
         _recusare(relatio, j->dilata, j->dilata_causa);
+        redde NIHIL;
+    }
+    j->progressivus = j->varians == VARIANS_PROGRESSIVUS;
+    si (!_data_sufficiunt(j))
+    {
+        _recusare(relatio, IMAGO_STATUS_TRUNCATUM,
+            "data breviora quam quadra capitis");
         redde NIHIL;
     }
 
@@ -2359,7 +2518,6 @@ imago_jpeg_aperire (
         / (VIII * j->hmax);
     j->mcu_altitudo = (j->altitudo + VIII * j->vmax - I)
         / (VIII * j->vmax);
-    j->progressivus   = j->varians == VARIANS_PROGRESSIVUS;
     j->plena          = !j->progressivus
         && j->scansio_numerus != j->componentes;
     /* fascia emissa: versus MCU ad scalam */

@@ -349,3 +349,110 @@ in build/): 4 sections red on NON_SUSTENTATUM, then green on the new one.
 
 Lint: DJPEG_* -> ALTERIUS_* (second oracle), yy/xx -> y_plena/x_plena (xx
 is a Roman numeral), glossary + sequentialia.
+
+## 2026-12-01 — T10: hostile input, memory, speed
+
+New suite `probationes/probatio_imago_hostilis.c` (7 sections) and the
+benchmark `probationes/probatio_imago_velocitas_benchmark.c` (outside the
+gates by its `_benchmark` suffix, like flatura's; run lines in its head).
+
+**Guard region, not a canary.** Each fuzzed input sits flush against an
+unmapped page (mmap 2 x 64 KiB, munmap the upper half: the TLS sweep's
+recipe). One byte read past `datum + mensura` faults, and
+CREDO_NON_PENDET sees the abnormal exit. A canary after the input only
+catches writes, and the decoders take `constans i8*`. The danger is
+reads. One fork per sweep (not per prefix); the child abort()s on an
+illegal result after printing offset and value. Children end with
+`_exit`, so the child must `fflush(stdout)` or its lines vanish (first
+run printed nothing).
+
+**Fuzz found no crash.** Sweeps: 7 JPEGs (baseline, progressive, RST,
+gray, SA, separate scans + RST-in-blocks, progressive + RST), 5 PNGs
+(one per colour type: g2, rgb16, p8_trns, ga8, rgba8_i), every prefix and
+every offset x {00, FF, ^01, ^80}. For PNG also with every CRC recomputed
+after the corruption, or nearly all corruptions stop at CRC_MALUM and
+never reach inflate/unfilter. 20,000 seeded mutations per format (1-8
+byte hits, 1/4 also truncated, JPEG at a random scale, PNG CRC repaired
+half the time). Seeds: JPEG 0x4A504547, PNG 0x504E4720; mutation n =
+sors_derivare(radix, n), printed on failure. Also clean under
+ASan + UBSan (hand build in the scratchpad, all three imago suites). ASan
+sees only malloc boundaries, since the piscina carves big blocks, so an
+over-read inside the arena (a plane row) is caught by neither tool. The
+guard page covers the input.
+
+**What it did find (4 bugs, each red first, then fixed):**
+1. *Header lies allocate.* A 2 KB JPEG whose SOF says 20000 x 20000
+   (inside the 2^29 ceiling) made decodere ask for 1.6 GB before
+   learning the data was 16 bytes. Progressive asked 1.2 GB (store
+   memset, so real pages). Fix `_data_sufficiunt`: in the first scan
+   every block carries at least one Huffman symbol (>= 1 bit):
+   sequential always, progressive because the first scan must be DC
+   (no EOB runs in DC). So entropy bytes * 8 < blocks = TRUNCATUM before
+   any plane, store or output. RST bytes, fill, trailing data only add
+   bytes: the bound stays safe. Same lie in PNG (1.6 GB crudum for an
+   11-byte IDAT) is in the PNG worklog.
+2. *Limit refusals allocated the decoder.* NIMIS_MAGNA was right but the
+   ImagoJpeg (13,872 B with tables) was already allocated; spec V.3 says
+   high-water unchanged. aperire now walks to SOF on the stack
+   (imago_jpeg_caput) first, when no segment index is asked, and returns
+   on NIMIS_MAGNA with nothing allocated. With segmenta asked the
+   refusal still waits for SOS so the index is complete (T6 ruling); the
+   index is itself a requested allocation, planes never.
+3. *65535^2 header-only gave TRUNCATUM.* Data ending before SOS returned
+   TRUNCATUM and lost the pending NIMIS_MAGNA. `_truncatum(j)`: a pending
+   deferred refusal wins, the same one SOS would have returned.
+4. *Progressive cut at a scan boundary was an image.* 36 prefixes of
+   gradus_2x2_prog decoded BENE + SINE_FINE (cut exactly between scans).
+   Those pixels are false (missing refinement), so D9 refuses them. Rule:
+   without EOI a progressive image must be complete, every coefficient
+   of every component brought to Al 0 (the scan history already tracks
+   it); else TRUNCATUM "progressivus sine EOI imperfectus". With EOI, few
+   scans are the encoder's intent and are accepted (libjpeg decodes
+   them too). Reproducer: `_progressivus_truncatus_probare` in the JPEG
+   suite (red: 0 of 9 refused). After: every JPEG truncation sweep has
+   exactly 2 images (the two EOI bytes missing).
+
+Fuzz time fell with fix 1: corruption 10.5 s -> 1.6 s, mutation 24 s ->
+0.6 s (the cost was decoding 16 MP lies). Whole suite ~6 s.
+
+**Memory, measured (piscina high-water, planum JPEG 4:2:0, apex = spec
+II.4 formula + 13,872 B exactly in all 32 cases).** The planum
+generator (Annex K tables, q = 8 everywhere, AC all EOB, DC per block)
+is itself checked: decodes to 128 + block value exactly at every scale
+in gray, 4:4:4, 4:2:2, 4:2:0, baseline and progressive.
+
+| 8064 x 6048 | 1/1 | 1/2 | 1/4 | 1/8 |
+|---|---|---|---|---|
+| seq whole | 196,041,648 | 49,131,696 | 12,299,376 | 3,088,272 |
+| seq bands | 957,360 | 360,624 | 106,608 | 40,080 |
+| prog whole | 342,354,864 | 128,384,688 | 39,733,104 | 16,805,136 |
+| prog bands | 147,270,576 | 79,613,616 | 27,540,336 | 13,756,944 |
+
+| 4032 x 3024 | 1/1 | 1/2 | 1/4 | 1/8 |
+|---|---|---|---|---|
+| seq whole | 49,256,688 | 12,380,016 | 3,108,432 | 789,024 |
+| seq bands | 485,616 | 187,248 | 60,240 | 26,976 |
+| prog whole | 85,834,992 | 32,193,264 | 9,966,864 | 4,218,240 |
+| prog bands | 37,063,920 | 20,000,496 | 6,918,672 | 3,456,192 |
+
+Spec II.4 said "one MCU row of planes" for streaming; the real cost is
+two MCU rows (current + next: fancy upsampling needs the row below, the
+band lags one MCU row) + one saved row + one widened row per component.
+Spec corrected. The memory section carries `gravis` (342 MB > credo's
+256 MiB default ceiling).
+
+**Speed (12 MP textured, cjpeg -quality 90, 3.87 MB, best of 3, CPU
+time, M-series):** first run ours 141 ms vs stb 96 ms = 1.47 (D12 limit
+1.50), 1/8 73 ms. `sample` put 35-46% in `_implere`, the bit refill: a
+32-bit buffer refilled a byte at a time through the full marker path.
+Now a 64-bit buffer refilled greedily to 57-64 bits, plain bytes on a
+fast path, the loop on locals (`datum` is `i8*`, which may alias every
+field of j, so each byte forced reloads). After: ours 128 ms, stb 96 ms,
+ratio 1.34 (three runs identical), 1/8 61 ms. No pixel changed (JPEG
+suite bit-exact 23/23, so no D13 version bump). The rest of the gap is
+the entropy decoder proper (`_symbolum`, `_quadrum_tractare`): parked as
+a follow-up (local bit state per block, combined fast-AC table with the
+extend value, as stb and libjpeg do).
+
+T12 note: the benchmark compares with stb through imago.h; when stb is
+deleted it must freeze stb's 96 ms here or drop the comparison.

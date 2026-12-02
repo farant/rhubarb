@@ -926,3 +926,35 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
     - We equal djpeg exactly at 1/8 for 4:4:4 and gray.
   - TDD slip: implementation came before the tests; red was recovered
     against the pre-T9 decoder.
+- **T10:** `probatio_imago_hostilis.c` (7 sections) +
+  `probatio_imago_velocitas_benchmark.c` (outside the gates by suffix).
+  The fuzz sweeps (every prefix, every offset x 4 values, PNG also with
+  CRCs recomputed, 20,000 seeded mutations per format) found no crash
+  and no over-read. They are also clean under a hand-built ASan + UBSan
+  run of all three suites. Four real bugs found, each red first:
+  - header lies allocated 1.6 GB (JPEG fixed by a 1 bit per block
+    bound in the first scan, PNG by deflate's 1032:1 bound);
+  - limit refusals allocated the decoder struct (fixed by a stack walk
+    to SOF first);
+  - a 65535² header with no data said TRUNCATUM (fixed: a deferred
+    refusal wins at end of data);
+  - a progressive file cut between scans decoded as an image (fixed:
+    without EOI the image must be complete).
+
+  Memory equals spec §II.4 + 13,872 B in all 32 cases; the numbers are
+  in the spec. Speed: 1.47x stb at first, 1.34x after the bit-refill
+  fix, with no pixel changed. 6 plants red. Rulings:
+  - Guard page instead of a canary: the danger is reads, and a canary
+    sees only writes.
+  - One fork per sweep, not per input; the timeout covers the whole
+    sweep.
+  - The fuzz runs with `pixela_maxima` 2^24 so the suite's memory stays
+    bounded; the hard ceiling has its own sections.
+  - With a segment index requested, limit refusals still wait for SOS.
+  - Progressive without EOI must be complete; with EOI, few scans are
+    accepted.
+  - Spec §II.4 corrected: streaming keeps two MCU rows, not one.
+  - The benchmark depends on stb, so T12 must freeze stb's 96 ms or drop
+    the comparison.
+
+  Parked: entropy decoder speed (01M8T23GXZ3P).
