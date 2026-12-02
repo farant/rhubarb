@@ -1,5 +1,5 @@
 /* probatio_imago_velocitas_benchmark.c - velocitas decodificatoris JPEG
- * domus contra stb_image (spec D12, V.4; imago T10)
+ * domus (spec D12, V.4; imago T10)
  *
  * EXTRA PORTAS: suffixum _benchmark (compile_tests.sh, aedilis_porta
  * et fontes generati id praetereunt, ut probatio_flatura_benchmark).
@@ -16,12 +16,12 @@
  * repositorio. cjpeg absens -> "omissum", exitus 0.
  *
  * MENSURA: clock() (tempus CPU processus), minimum trium cursuum,
- * piscina recens per cursum (allocatio inclusa; stb malloc suum habet).
- * Nostrum <= 1.5 x stb ad scalam plenam asseritur (D12); 1/8
- * refertur.
+ * piscina recens per cursum (allocatio inclusa). Nostrum <= 1.5 x stb
+ * ad scalam plenam asseritur (D12); 1/8 refertur.
  *
- * T12: stb deletur - collatio tunc numerum stb ultimum hic mensuratum
- * (worklog imago_jpeg, T10) fixum adhibet aut tollitur.
+ * stb DELETUM (T12): numerus eius ultimus, in T10 hic mensuratus (Mac
+ * M, eadem imago, minimum trium), congelatus est - STB_MS. In machina
+ * alia non valet.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -30,7 +30,6 @@
 #include "filum.h"
 #include "sors.h"
 #include "processus.h"
-#include "imago.h"
 #include "imago_jpeg.h"
 #include <stdio.h>
 #include <string.h>
@@ -39,6 +38,9 @@
 #define LATITUDO 4032
 #define ALTITUDO 3024
 #define CURSUS   III
+
+/* stb_image 2.30, 1/1, T10 2026-12-01 (worklog imago_jpeg) */
+#define STB_MS   96.0
 
 /* textura photographica similis: gradus lenti, tegulae cum marginibus
  * acutis, strepitus - ut entropia ad imaginem veram accedat */
@@ -130,36 +132,6 @@ _nostrum (
     redde optimum;
 }
 
-interior f64
-_stb (
-    constans chorda jpeg)
-{
-    f64 optimum = 1.0e9;
-    i32 k;
-
-    per (k = 0; k < CURSUS; k++)
-    {
-        Piscina* piscina = piscina_generare_dynamicum("stb",
-                               MXXIV * MXXIV);
-    ImagoFructus fructus;
-         clock_t initium;
-         clock_t finis;
-
-        initium = clock();
-        fructus = imago_caricare_ex_memoria(jpeg.datum,
-            (i32)jpeg.mensura,
-            piscina);
-        finis = clock();
-        CREDO_VERUM(fructus.successus);
-        si (_secundae(initium, finis) < optimum)
-        {
-            optimum = _secundae(initium, finis);
-        }
-        piscina_destruere(piscina);
-    }
-    redde optimum;
-}
-
 interior vacuum
 _velocitas_probare (
     CredoContextus* c)
@@ -172,7 +144,6 @@ _velocitas_probare (
                  Imago  plena;
                  Imago  octava;
                    f64  nostrum;
-                   f64  stb;
                    f64  nostrum_octava;
      ProcessusResultus  r;
     constans character* argumenta[VII];
@@ -200,7 +171,6 @@ _velocitas_probare (
     CREDO_NECESSE_NON_NIHIL(jpeg.datum);
 
     nostrum         = _nostrum(jpeg, I, &plena);
-    stb             = _stb(jpeg);
     nostrum_octava  = _nostrum(jpeg, VIII, &octava);
     CREDO_AEQUALIS_I32(plena.latitudo, LATITUDO);
     CREDO_AEQUALIS_I32(octava.latitudo, LATITUDO / VIII);
@@ -209,11 +179,11 @@ _velocitas_probare (
         (insignatus integer)LATITUDO, (insignatus integer)ALTITUDO,
         (insignatus integer)jpeg.mensura);
     imprimere("  nostrum 1/1: %.1f ms\n", nostrum * 1000.0);
-    imprimere("  stb     1/1: %.1f ms\n", stb * 1000.0);
+    imprimere("  stb     1/1: %.1f ms (congelatum T10)\n", STB_MS);
     imprimere("  nostrum 1/8: %.1f ms\n", nostrum_octava * 1000.0);
-    imprimere("  ratio nostrum/stb: %.2f (D12: <= 1.50)\n", nostrum
-        / stb);
-    CREDO_VERUM(nostrum <= stb * 1.5);
+    imprimere("  ratio nostrum/stb: %.2f (D12: <= 1.50)\n",
+        nostrum * 1000.0 / STB_MS);
+    CREDO_VERUM(nostrum * 1000.0 <= STB_MS * 1.5);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

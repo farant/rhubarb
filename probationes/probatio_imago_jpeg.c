@@ -15,7 +15,6 @@
 #include "credo.h"
 #include "filum.h"
 #include "imago_jpeg.h"
-#include "imago.h"
 #include "friatio.h"
 #include <stdio.h>
 #include <string.h>
@@ -985,69 +984,6 @@ _reposita_probare (
     CREDO_AEQUALIS_I32(probata, IV);
 }
 
-/* TEMPORARIUM (T12 delet): contra stb - differentia maxima et numerus
- * speciminum differentium mensurata et congelata */
-interior vacuum
-_stb_collatio_probare (
-    CredoContextus* c)
-{
-    constans character* viae[] = {
-        "probationes/fixa/quadrans/assumptio.jpg",
-        "probationes/fixa/quadrans/christus_sculptus.jpg",
-        "vindex-screenshot.jpg", "exaltation-of-the-cross.jpg", NIHIL };
-    /* mensurata 2026-12-01 (T7), congelata: mensurata + 0 */
-    constans i32 delta_maxima[]        = { III, III, III, III };
-    constans i32 differentia_maxima[]  = { 75684, 45706, 98385,
-        121462 };
-             i32 v;
-
-    per (v = 0; viae[v] != NIHIL; v++)
-    {
-              chorda datum;
-        ImagoFructus stb;
-               Imago nostra;
-        ImagoRelatio relatio;
-                 i32 i;
-                 i32 n;
-                 i32 delta        = 0;
-                 i32 differentes  = 0;
-
-        datum = filum_legere_totum(viae[v], c->piscina);
-        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
-        stb = imago_caricare_ex_memoria(datum.datum, (i32)datum.mensura,
-            c->piscina);
-        CREDO_NECESSE(stb.successus);
-        CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &nostra, &relatio),
-            (i32)IMAGO_STATUS_BENE);
-        CREDO_NECESSE_NON_NIHIL(nostra.pixela);
-        CREDO_AEQUALIS_I32(nostra.latitudo, stb.imago.latitudo);
-        CREDO_AEQUALIS_I32(nostra.altitudo, stb.imago.altitudo);
-        n = nostra.latitudo * nostra.altitudo * IV;
-        per (i = 0; i < n; i++)
-        {
-            s32 d = (s32)nostra.pixela[i] - (s32)stb.imago.pixela[i];
-
-            si (d != 0)
-            {
-                differentes++;
-                si (d < 0)
-                {
-                    d = -d;
-                }
-                si ((i32)d > delta)
-                {
-                    delta = (i32)d;
-                }
-            }
-        }
-        imprimere("  stb %s: delta maxima %u, specimina differentia "
-            "%u ex %u\n", viae[v], (insignatus integer)delta,
-            (insignatus integer)differentes, (insignatus integer)n);
-        CREDO_VERUM(delta <= delta_maxima[v]);
-        CREDO_VERUM(differentes <= differentia_maxima[v]);
-    }
-}
-
 
 /* ==================================================
  * T8: progressivus
@@ -1649,8 +1585,6 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL },
     { "fasciae", _fasciae_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "reposita", _reposita_probare, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "stb collatio (temporaria)", _stb_collatio_probare, NIHIL, NIHIL,
-        NIHIL, NIHIL },
     { "progressivus", _progressivus_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "progressivus malus", _progressivus_mali_probare, NIHIL, NIHIL,

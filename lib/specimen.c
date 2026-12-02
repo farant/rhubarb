@@ -12,7 +12,7 @@
  */
 
 #include "specimen.h"
-#include "imago.h"       /* decodificator exemplarium (stb_image) */
+#include "imago.h"       /* decodificator exemplarium (PNG domus) */
 #include "imago_png.h"
 #include "filum.h"
 #include <stdio.h>

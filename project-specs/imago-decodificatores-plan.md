@@ -976,3 +976,22 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   No GLB image in another format (AUDIENDA 6 closed). Nothing needed
   Fran. Rulings: the 10 pixel lines stand (oracle is djpeg, not stb);
   the 3 refusals stand (D9/II.2).
+- **T12:** `lib/imago.c` is dispatch only and the four new calls are
+  implemented; `vendor/stb_image.h` is deleted.
+  `probatio_imago_caricare` (8 sections) was red at link first. Plant:
+  PNG sent to the JPEG decoder (red). The caller grep matched spec §I.
+  Every caller suite was green before and after: 65 root suites,
+  tessera 15, saltuarius 13, briar 20. One golden moved:
+  probatio_quadrans's error ratchet, by 4 on christus_sculptus (stb
+  rounding gone; diff looked at x40 first, then re-blessed). Rulings:
+  - The hand-kept link lists of tessera, ludus_tessera and briar gain
+    the decoder objects.
+  - The Linux pins for the stb warnings are removed (AUDIENDA 5); the
+    gate is Docker, debt at merge.
+  - The benchmark freezes stb's 96 ms.
+  - docs/bibliothecae pages come from tabularium cells in main:
+    regenerated at merge, not here.
+  - natura/census stb records kept as history.
+  - The round-trip test loses its foreign oracle (Python zlib numbers
+    remain).
+  - imago_mensuras_ex_file reads through a temporary piscina.

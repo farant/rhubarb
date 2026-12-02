@@ -55,6 +55,9 @@ declare -a SOURCE_FILES=(
     "lib/librarium_lector.c"
     "lib/elementa.c"
     "lib/imago.c"
+    "lib/imago_forma.c"
+    "lib/imago_jpeg.c"
+    "lib/imago_png_lector.c"
     "lib/imago_opus.c"
     "lib/dithering.c"
 )

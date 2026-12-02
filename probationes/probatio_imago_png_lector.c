@@ -7,9 +7,6 @@
  *
  * Severitas (spec D9): CRC omnis fragmenti, Adler, inflatio exacta;
  * fragmentum accessorium cum CRC malo omittitur cum nota.
- *
- * TEMPORARIUM: _stb_collatio_probare stb hodiernum contra lectorem
- * novum comparat; cum stb in T12 deletur.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -17,7 +14,6 @@
 #include "credo.h"
 #include "filum.h"
 #include "flatura.h"
-#include "imago.h"
 #include "imago_png.h"
 #include "imago_png_lector.h"
 #include <stdio.h>
@@ -596,56 +592,6 @@ _caput_probare (
 
 
 /* ==================================================
- * stb hodiernum (TEMPORARIUM, T12 delet)
- * ================================================== */
-
-interior vacuum
-_stb_collatio_probare (
-    CredoContextus* c)
-{
-    constans character* viae[] = {
-        "apps/pictor/icon.png",
-        "briar/icon/app-icon-transparent.png",
-        "probationes/fixa/exemplaria/lapis_600.png",
-        "probationes/fixa/exemplaria/pratum_600.png",
-        "probationes/fixa/icones/fons_256.png",
-        "probationes/fixa/icones/sips_16.png",
-        "probationes/pictor/specimina/mandata_prima.png",
-        "probationes/pictor/specimina/pictor_prima.png",
-        NIHIL
-    };
-    i32 i;
-
-    per (i = ZEPHYRUM; viae[i] != NIHIL; i++)
-    {
-              chorda datum;
-        ImagoFructus stb;
-               Imago nostra;
-        ImagoRelatio relatio;
-         ImagoStatus status;
-
-        datum = filum_legere_totum(viae[i], c->piscina);
-        CREDO_NECESSE(datum.mensura > ZEPHYRUM);
-        stb = imago_caricare_ex_memoria(datum.datum, (i32)datum.mensura,
-            c->piscina);
-        CREDO_NECESSE(stb.successus);
-        status = _decodere(c, datum, &nostra, &relatio);
-        si (   status          != IMAGO_STATUS_BENE
-            || nostra.latitudo != stb.imago.latitudo
-            || nostra.altitudo != stb.imago.altitudo
-            || memcmp(nostra.pixela, stb.imago.pixela,
-                   (size_t)(nostra.latitudo * nostra.altitudo * IV))
-               != ZEPHYRUM)
-        {
-            imprimere("  stb discrepat: %s (status %s)\n", viae[i],
-                imago_status_titulus(status));
-            CREDO_VERUM(FALSUM);
-        }
-    }
-}
-
-
-/* ==================================================
  * Adam7 (T5)
  * ================================================== */
 
@@ -808,8 +754,6 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "adam7 fasciae", _adam7_fasciae_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "reditus", _reditus_probare, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "stb collatio (temporaria)", _stb_collatio_probare, NIHIL, NIHIL,
-        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

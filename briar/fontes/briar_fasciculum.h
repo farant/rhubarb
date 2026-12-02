@@ -5,7 +5,7 @@
  * plagulae omnia decernit quae sine disco decerni possunt - identitas,
  * nomen, versio, fons iconis, via fasciculi. Scriptor (opus IV plani
  * 7) pixela IAM decodificata accipit: decodificatio in tools/briar.c
- * vivit, ergo nulla porta briar stb_image nectit (icones D7). */
+ * vivit, ergo nulla porta briar decodificatorem nectit (icones D7). */
 
 #ifndef BRIAR_FASCICULUM_H
 #define BRIAR_FASCICULUM_H
