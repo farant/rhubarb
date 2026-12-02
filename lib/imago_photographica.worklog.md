@@ -39,3 +39,31 @@ for the record's text (not in the plan's interface list).
 `ImagoInstans` (UTC ms) for the receipt's sender and receive times:
 those are instants, unlike EXIF's local capture time (`ImagoTempus`).
 `_nuntius` is English (Fran). Byte default 64 MiB (awaiting Fran).
+
+## 2026-12-02 — T2 EXIF reader and locator
+
+`lib/imago_exif.c`, `probationes/probatio_imago_exif.c` (9 sections).
+The test writes its own TIFF blocks (IFD0 + Exif IFD + a GPS IFD with
+plainly fake rationals) in II and MM; values are the Safari upload's.
+Red first (link: symbols absent), green on the first implementation;
+plants P1–P5 all red: orientation default 0, loop check off, GPS
+presence dropped, locator takes the first APP1 (the XMP one), sub-second
+digits not right-padded.
+
+**Rulings.**
+- Partial refusal keeps what was read: an entry whose value lies outside
+  the block is skipped and the status says TRUNCATUM, but the other tags
+  stand (a bad Make must not cost the orientation). Structural failures
+  of IFD0 (not TIFF, magic, IFD0 out of range, count over 512) leave the
+  defaults. The header comment now says so (comment only).
+- An Exif IFD that loops back (CIRCULUS) or exceeds the caps keeps IFD0's
+  fields. The GPS IFD is never visited, so it can never loop.
+- Orientation must be SHORT, count 1, value 1–8; anything else (LONG
+  included) → 1 with `orientatio_mala`.
+- SubSecTime: first three digits, right-padded ("09" → 90 ms, "5" →
+  500 ms). Seconds ≤ 59; ":60" makes the date absent.
+- Time parse local (AUDIENDA 5): `fasti_ex_iso` refuses fractions and
+  EXIF splits them into SubSecTime anyway.
+
+Hostile sweep: 358-byte block, every truncation + 4 corruptions at
+every offset, II and MM: 3582 attempts against a guard page, no fault.

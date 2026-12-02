@@ -34,6 +34,7 @@
  *   si (imago_exif_ex_datis(datum, mensura, &r, &e) == IMAGO_EXIF_BENE)
  *       ... e.orientatio, e.captio, e.gps_praesens ...
  */
+/* <aedilis corpus="lib/imago_exif.c"/> */
 #ifndef IMAGO_EXIF_H
 #define IMAGO_EXIF_H
 
@@ -79,8 +80,10 @@ nomen enumeratio {
 /*
  * imago_exif_legere - capsam TIFF legere
  *
- * exif semper impletur (praefinita si recusatur: orientatio I, cetera
- * nulla).
+ * exif semper impletur: praefinita (orientatio I absens, cetera
+ * nulla), deinde quod legi potuit. Status vitium primum nominat;
+ * introitus cuius valor extra capsam stat praetermittitur (TRUNCATUM),
+ * cetera servantur - orientatio non perit propter Make malum.
  */
 ImagoExifStatus
 imago_exif_legere (

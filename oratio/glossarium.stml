@@ -2241,4 +2241,6 @@
   <vocabulum lemma="oriento" lingua="latina" classis="verbum" nota="Neolatina (orientare, ad orientem vertere; hic imaginem erigere per orientationem EXIF); imago_orientatio 2026-12-02">
     <forma textus="orientare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
   </vocabulum>
+  <vocabulum lemma="gps" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="GPS (Global Positioning System): IFD GPS in EXIF, cuius praesentia sola legitur (D6); imago_photographica 2026-12-02"/>
+  <vocabulum lemma="xmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="XMP (Extensible Metadata Platform): segmentum APP1 metadatorum Adobe; imago_photographica 2026-12-02"/>
 </glossarium>
