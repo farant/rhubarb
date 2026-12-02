@@ -958,3 +958,21 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
     the comparison.
 
   Parked: entropy decoder speed (01M8T23GXZ3P).
+- **T11 (sweep, worklog only):** 449 images. Sources:
+  - the repo: 162 files + 14 GLB textures;
+  - silex: 3;
+  - the live volume: 270 GLB textures, out of 10,577 blobs in 51 GLBs.
+
+  All volumes were copied (with -wal/-shm) and only the copies opened.
+  Results:
+  - Live volume: 270/270 byte-identical to stb.
+  - silex: 3/3.
+  - Repo: 153 agree, 10 both refuse, 3 refused by ours only (the CMYK,
+    bad palette index and over-long inflate fixtures, all deliberate per
+    D9/II.2), 10 differ beyond 3. Those 10 are 4:2:2 or tiny 2x1/2x2
+    fixtures where ours equals djpeg exactly, so stb is the one that
+    departs.
+
+  No GLB image in another format (AUDIENDA 6 closed). Nothing needed
+  Fran. Rulings: the 10 pixel lines stand (oracle is djpeg, not stb);
+  the 3 refusals stand (D9/II.2).

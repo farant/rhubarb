@@ -456,3 +456,59 @@ extend value, as stb and libjpeg do).
 
 T12 note: the benchmark compares with stb through imago.h; when stb is
 deleted it must freeze stb's 96 ms here or drop the comparison.
+
+## 2026-12-01 — T11: the sweep (D14)
+
+One-off `build/adiutoria/imago_collatio.c` (git-ignored, not committed).
+Each input is sorted by `imago_forma_agnoscere`. A GLB is walked as
+statua_glb walks it (images[] -> bufferView -> byteOffset/byteLength in
+the BIN chunk). Every JPEG/PNG is decoded by ours (zero options) and by
+stb (`imago_caricare_ex_memoria`). Verdict per image:
+- CONCORS
+- A (refused by one only)
+- B (size)
+- C (pixels beyond the T7 tolerance: JPEG 3, PNG 0)
+
+Volumes were copied into the scratchpad with their -wal/-shm first, and
+only the copies were opened (sqlite3 -readonly, blobs written out with
+writefile).
+
+**Sources and counts:**
+- repo (`git ls-files` *.png *.jpg *.jpeg *.glb): 89 JPEG, 73 PNG, 3
+  GLB (14 embedded PNGs); 176 images in all.
+- `~/.rhubarb/*.volumen` (8 volumes): six hold no blobs at all
+  (mensurae is all acts). silex: 3 blobs, all JPEG. paginae-proba (the
+  live volume): 10,577 blobs, of which 51 are GLB and the rest raw RGBA,
+  STML and so on. No bare JPEG/PNG.
+- GLB textures in the live volume: 270 images, all PNG; 11 models have
+  no images (built by plastica, flat colour).
+
+**Result:**
+- Live volume, 270/270 textures: CONCORS, byte-identical to stb. No model
+  changes when stb goes.
+- silex, 3/3: CONCORS.
+- Repo, 176 images: 153 CONCORS, 10 both refuse (the h_* and recusatio_*
+  hostile fixtures), 3 refused by ours only, 10 C_PIXELA.
+- No GLB image in another format (AUDIENDA 6 closed: none).
+
+**The 13 disagreements, ruled:**
+- C_PIXELA x 10, all 4:2:2 (h2v1) or tiny 2x1/2x2 fixtures:
+  gradus_2x1_{prog,q95,q95_r1} (max 5-20), margines_2x1_{prog,q50,
+  q50_r1,q95,q95_r1} (37-113, at sharp edges), minima_17x1_2x1 (21),
+  minima_1x17_2x2 (17). Ours equals djpeg byte for byte on every one
+  (`_plena_deminuta_probare`, `_minimae_probare`, `_progressivus_probare`
+  compare against the djpeg goldens). So stb is the one that departs
+  from libjpeg on 4:2:2 chroma and one-pixel-wide images. Ruling: ours
+  stands, no change. The 4:2:0 fixtures and the 4 real photos (vindex,
+  exaltation, pictor) are within 3.
+- A_NOSTRA_RECUSAT x 3, each a deliberate refusal fixture:
+  - recusatio_cmyk.jpg: NON_SUSTENTATUM (spec II.2 names CMYK/YCCK; stb
+    converts it).
+  - h_index.png: palette index past PLTE, DATUM_MALUM (D9, Review Focus 4;
+    stb shows an unknown colour).
+  - h_nimis.png: inflate past the header size, NIMIS_DATORUM (D9; stb
+    ignores the excess).
+
+  Expected, and none is a GLB texture or a file a caller loads.
+
+Nothing needs Fran: no model stops loading.

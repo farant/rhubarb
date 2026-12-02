@@ -434,7 +434,9 @@ disagreement list is in the ledger and ruled on line by line.
   least 8 B/px", from reading the code, not measured).
 - How the Linux build (`tools/linux/`) consumes `exspectata_*.txt`,
   and what changes when the vendored symbol disappears.
-- Whether any caller depends on a format other than JPEG and PNG
+- ~~Whether any caller depends on a format other than JPEG and PNG
   outside `git ls-files` (Fran's live volume: GLB textures there
   could, in principle, be another format; the GLB spec allows only
-  PNG and JPEG).
+  PNG and JPEG).~~ Checked 2026-12-01 (T11 sweep): the live volume's 51
+  GLBs carry 270 images, all PNG. No bare images elsewhere except 3
+  JPEGs in silex. No other format.
