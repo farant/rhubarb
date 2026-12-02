@@ -732,3 +732,96 @@ shorter guard for this); blobs skipped when acts are present.
 cannot be written - the check at the end of the run reports it.
 
 Lint: `scriptiones` renamed `scripturae`.
+
+## 2026-12-02 - plan 2 T7: restore (`arca_volumen_restituere`)
+
+In `include/arca.h` / `lib/arca.c`; tests in `probatio_arca.c` (now
+13 sections, 983 checks).
+
+Order: incarnation (given, or the newest of the replica) -> its
+segments (full checked listing) and snapshots -> the snapshot, or an
+empty volume with the replica id -> segments beyond the snapshot ->
+blobs -> new incarnation id -> close -> rename. Built at
+`<target>.restituens`; a leftover one is deleted first. The bucket is
+never written (asserted: zero writes).
+
+**Rulings:**
+
+1. **Which snapshot:** the newest one whose `M` and `B` are not
+   beyond the stream's end. A snapshot may be ahead of the last
+   segment (taken between sealing runs); what it holds beyond the
+   stream's end has no promise behind it - its blobs may not be
+   uploaded yet. Such a snapshot is passed over and the restore gives
+   the state of the last sealing run. Tested ("imago ultra finem
+   rivi"). With no segments at all, the newest snapshot is used.
+2. **A damaged snapshot is a refusal**, not a silent fall back to
+   segments only (as the plan says). The operator can see the name
+   and decide.
+3. **Each applied segment is checked three ways:** its header
+   against its name (`k`, `M`, `B`, replica, incarnation), against
+   the segment before it (`ab` = previous `M` + 1, blob range starts
+   at previous `B`), and the count of listed blobs against the blob
+   range. After applying, the volume's last act number and last blob
+   row must equal the name's. Blob rows are created in listed order
+   before the acts, so row numbers come out as in the source.
+4. **Blobs:** every row with empty content (except the empty-string
+   blob) is fetched to a temp file, its SHA-256 checked by
+   `arca_volumen_massam_supplere`, filled. At the end no empty row
+   may remain.
+5. A segment is applied in one transaction (volumen's own), so a
+   25000-act restore is three transactions, not 25000.
+6. After closing, a non-empty `-wal` beside the built file is a
+   refusal (a rename would leave acts behind). Not reachable in the
+   tests.
+
+**Tests.** The world (`_mundus`): own acts (one with a basis), an
+imported foreign act with a file, files created, overwritten and
+removed, a bare blob, an empty-content file, an app table with an
+index; sealed three times with a snapshot in the middle that was
+ahead of the stream when taken, so the third segment straddles it.
+- "restitutio tota": from the middle snapshot + segment 3; equal to
+  the source in every act column, manifest, file table, NULL
+  columns, blob rows in order with contents; replica same,
+  incarnation new; the app table as of that snapshot; the next act
+  gets the next number; mode 0600; nothing left in the work
+  directory. Then with the snapshots removed from a copy of the
+  bucket: equal again from three segments, no app table. The two
+  restores equal each other.
+- "incarnatio nominata": the restored volume gets two acts and is
+  sealed: its own stream from act 1, a snapshot, no blob uploaded
+  (two writes). Default restore = the new incarnation; the first one
+  by name = the original state. Unknown incarnation / replica refused.
+- "situla laesa" (Review Focus 3), ten damages on a bucket copy, each
+  refused with the object named and nothing left at the target: a
+  middle segment gone (names `k`); a segment byte flipped; a blob
+  gone; a blob byte flipped; the snapshot byte flipped; a blob
+  replaced by a properly sealed object with other content (only the
+  blob's hash can tell); a segment replaced by another segment's
+  text properly sealed under its name; a segment whose header says
+  another `k`; another keyring; the snapshot download failing.
+- Existing target refused before any request and left untouched; a
+  stale `.restituens` replaced; the snapshot-ahead case.
+
+**TDD note.** Red at link first. The implementation passed 12 of 13
+sections on its first run; the one failure was my test (it compared
+against a volume I had appended an act to).
+
+**Plants** (24 attempts; file restored identical). Red 18: snapshot
+ahead chosen; oldest snapshot instead of newest fit; first
+incarnation instead of newest; blob rows not created; snapshot's acts
+applied again; blobs not filled; blob hash failure ignored;
+incarnation not renewed; existing target accepted; act count; `prior`
+not advanced; transaction not committed; empty volume not 0600;
+stale file not removed; no cleanup after failure; plain blob file
+left; every segment applied under a snapshot; header not compared
+with the name (red only after I added the "header says another k"
+case - before that it was green).
+**Green, equivalent (3):** the numbers-after-segment check (the
+header checks refuse first); the final "no empty row" check (each
+fill is already checked); fetching the empty-string blob too (it is
+in the bucket; only wasteful).
+**Bad plants (2)** rewritten and red: one did not compile, one
+changed half of a two-part condition.
+
+House note: `/tmp` is a symlink on this machine; `find /tmp
+-maxdepth 1` matches nothing. Clean with `find /private/tmp ...`.

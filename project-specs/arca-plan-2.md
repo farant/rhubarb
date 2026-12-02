@@ -159,8 +159,10 @@
 - Produces: `b32 arca_volumen_restituere(ArcaSitula* s, chorda replica, chorda incarnatio, constans character* via_exitus, ArcaRelatio* relatio, chorda* causa, Piscina* p);` - C9; `incarnatio` empty = the newest; `via_exitus` must not exist; built as `<via_exitus>.restituens` and renamed.
 
 - [ ] **Step 1: failing tests:** "restitutio tota" (the world of T6 after several runs -> the restored volumen equals the source: acts in every column and `seq`, the manifest, every blob by hash, the app table as of the snapshot; the replica id equal and the incarnation different; no blob row left empty); "sine imagine" (segments only, the snapshot object absent from a copy of the bucket -> acts, manifest and blobs equal; the app table empty); "imago et segmenta = segmenta sola" (the two restores agree on acts, manifest and blobs); "bis" (two restores give two different incarnations); "incarnatio nominata" (after restore + new acts + seal there are two incarnations; each restores to its own state; the default is the newer); "situla laesa" (Review Focus 3: for each of: a middle segment removed, a segment with one byte flipped, a blob removed, a blob altered, the snapshot altered -> FALSUM, `causa` holds the object's name, no file at the target or at `.restituens`); "meta existens" (target exists -> refused, untouched); "sigillare post restitutionem" (sealing the restored volumen starts its own stream with a snapshot and uploads no blob again).
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
-- [ ] **Step 5:** worklog; commit.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
+- [x] **Step 5:** worklog; commit.
+
+**As built (2026-12-02):** rulings in `lib/arca.worklog.md` under "plan 2 T7". For T8: restore picks the newest snapshot not beyond the stream's end; the test world is `_mundus` in `probatio_arca.c` (three segments, a middle snapshot, an app table).
 
 ### Task 8: `arca` - verify and status
 

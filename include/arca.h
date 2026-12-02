@@ -78,4 +78,36 @@ arca_volumen_imaginem_sigillare (
          chorda* causa,
         Piscina* piscina);
 
+/* RESTITUTIO (arca-spec II.9; arca-plan-2 T7). In viam quae NON
+ * exsistere debet; iuxta eam ut "<via_exitus>.restituens" aedificatur
+ * et in fine renominatur (relictum prius deletur: restitutio
+ * interrupta ab initio incipit). SITULA NUMQUAM SCRIBITUR.
+ *
+ *   1. incarnatio: data, aut (vacua) NOVISSIMA replicae.
+ *   2. imago novissima cuius (M, B) finem rivi non superat (rivus
+ *      sine segmentis: novissima); nulla: volumen vacuum cum replica
+ *      data.
+ *   3. segmenta ordine k quae ultra imaginem eunt: caput cum titulo
+ *      et cum segmento priore congruere debet; ordines massarum vacui
+ *      ANTE acta; acta supra M imaginis verbatim.
+ *   4. omnis massa cuius contentum vacuum est ex situla capitur,
+ *      sigillum eius probatur, ordo impletur. Nulla vacua manet.
+ *   5. incarnatio NOVA notatur (replica eadem).
+ *
+ * FALSUM: causa obiectum nominat (titulum, aut k segmenti absentis);
+ * nec via_exitus nec ".restituens" relinquitur. Imago laesa recusatio
+ * est, non lapsus ad segmenta sola.
+ *
+ * relatio: segmenta et acta APPLICATA, massae captae, octeti plani
+ * capti, imago = imago adhibita, finis = finis rivi. */
+b32
+arca_volumen_restituere (
+            ArcaSitula* s,
+                chorda  replica,
+                chorda  incarnatio,
+    constans character* via_exitus,
+           ArcaRelatio* relatio,
+                chorda* causa,
+               Piscina* piscina);
+
 #endif /* ARCA_H */
