@@ -12,6 +12,7 @@
 #include "scrinium.h"
 #include "communio_servus.h"
 #include "communio_forma.h"
+#include "arca_volumen.h"
 #include "epistula.h"
 #include "custodia.h"
 #include "sigillum.h"
@@ -1304,6 +1305,7 @@ _sectio_servus_nominatur (
     character  corpus[CXXVIII];
     character  tessera[XLIV];
     character  replica[MONETA_ULID_MENSURA];
+       chorda  incarnatio;
 
     m = (Mundus*)c->datum;
     CREDO_NECESSE(m && m->servus);
@@ -1324,6 +1326,24 @@ _sectio_servus_nominatur (
     CREDO_CHORDA_AEQUALIS(json_capere_chorda(radix(q), "servus",
         lit("")),
         volumen_replica(m->volumen));
+
+    /* arca-plan-2 T9: volumen restitutum incarnationem novam habet
+     * (replica eadem) - servus EAM dicit, ut apparatus ab initio
+     * synchronizent */
+    CREDO_GRADUS("incarnatio nova: servus eam dicit, non replicam");
+    CREDO_NECESSE(arca_volumen_incarnationem_novare(m->volumen));
+    incarnatio = arca_volumen_incarnatio(m->volumen, piscina);
+    CREDO_FALSUM(chorda_aequalis(incarnatio, volumen_replica(
+        m->volumen)));
+    q = rogare_json(r, HTTP_POST, "/communio/apparatus", tessera,
+        corpus);
+    CREDO_AEQUALIS_I32(q.status, CC);
+    CREDO_CHORDA_AEQUALIS(json_capere_chorda(radix(q), "servus", lit(
+        "")), incarnatio);
+    q = rogare_json(r, HTTP_GET, "/communio/acta?post=0", r->ty, NIHIL);
+    CREDO_AEQUALIS_I32(q.status, CC);
+    CREDO_CHORDA_AEQUALIS(json_capere_chorda(radix(q), "servus", lit(
+        "")), incarnatio);
     rete_purgare(r);
 }
 

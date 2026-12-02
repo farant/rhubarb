@@ -946,3 +946,64 @@ and re-sealed volume was added and the plant is red. Four cases were
 sharpened before the run because I expected their plants to be
 equivalent (same-length fake blob, first act dropped, snapshot under
 another name, exact finding counts).
+
+## 2026-12-02 - plan 2 T9: the server says its incarnation; devices resync after a restore
+
+Code change: two lines in `lib/communio_servus.c` (see its worklog).
+Tests: "servus nominatur" in `probatio_communio_servus` gained a step
+(after `arca_volumen_incarnationem_novare` both answers carry the new
+id and not the replica id); `probatio_arca` gained "restitutio per
+orbem" (Review Focus 5), now 19 sections, 1362 checks. It includes
+`communio_orbis.h` next to `arca_orbis.h`: a real server in process,
+two real clients over HTTP on the loopback, and the fake bucket.
+
+**What "restitutio per orbem" does.** Devices A and B each make a
+file (act + blob) and plain acts and sync. The server volume is
+sealed. A makes one more act and syncs: the server and B have it.
+The server is torn down, its volume closed, and a restore from the
+bucket is opened in its place on the same port. Checked before any
+device runs: same replica id, new incarnation, A's late act is NOT
+there. Then both devices run: A's late act is on the server again;
+neither device imported anything twice (their last `seq` is
+unchanged); no error, not refused; each device's count of acts
+accepted by the server grew by at least all its own acts (the
+cursors went back to zero); A's blob is on the server with its
+contents; the restored server then seals its own stream with a
+snapshot and uploads no blob.
+
+**Rulings.**
+1. The first test lives in `probatio_communio_servus.c`, not in
+   `probatio_arca.c` as the plan's file list says: that suite already
+   has the HTTP helpers and the existing "servus" assertions. Cost if
+   wrong: move twenty lines.
+2. `arca_orbis.h` was not changed; the plan listed it. The two rigs
+   compose as they are.
+3. The devices in the test are plain `CommunioCliens` with acts and
+   files, not pictor documents. The plan says "pictures drawn"; what
+   is under test is the cursor reset and the re-push, which is below
+   pictor. `./compile_tests.sh pictor` (27 suites) still passes.
+
+**A limit this test made visible (for Fran).** The server's registry
+tables are not acts. They come back as of the snapshot the restore
+used. Sealing runs between snapshots carry acts and blobs only. So
+after a restore, anything registered since the last snapshot (a new
+device, a new member, a push token) is gone and must be redone;
+acts are complete up to the last segment. In the test the devices
+were registered before the first sealing run, whose snapshot holds
+them. Options, none built: take a snapshot whenever the registry
+changes; take one in every sealing run when the registry tables
+changed since the last one; or accept it and say so in the tool's
+restore output. Not decided here.
+
+**Not tested.** A device that registered after the snapshot (it would
+get 401 from the restored server: the client then stops for good,
+"recusata"). A restore while a device is in the middle of a request.
+
+**TDD.** Both tests red first for the right reason: the server step
+answered the replica id; in the rig the late act never came back and
+nothing was re-sent (3 of 53 checks failed).
+
+**Plants.** Each of the two answers set back to the replica id, each
+run against both suites: all four runs red. With only the bind
+answer wrong the clients never settle (the two answers disagree, so
+the cursors reset on every pull).

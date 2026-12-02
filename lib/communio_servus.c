@@ -4,6 +4,7 @@
 #include "postulata_posix.h"
 #include "communio_servus.h"
 #include "communio_forma.h"
+#include "arca_volumen.h"
 #include "json.h"
 #include "moneta.h"
 #include "sigillum.h"
@@ -869,7 +870,7 @@ _ligare_post (
     json_objectum_ponere(o, "spatium", json_chorda_creare(p,
         a.spatium));
     json_objectum_ponere(o, "servus", json_chorda_creare(p,
-        volumen_replica(s->volumen)));
+        arca_volumen_incarnatio(s->volumen, p)));
     _json_respondere(col, CC, o);
 }
 
@@ -1308,7 +1309,7 @@ _tractio (
         xar_numerus(acta) >= COMMUNIO_ACTA_MAXIMA));
     json_objectum_ponere(o, "massae", m);
     json_objectum_ponere(o, "servus", json_chorda_creare(p,
-        volumen_replica(s->volumen)));
+        arca_volumen_incarnatio(s->volumen, p)));
     redde o;
 }
 

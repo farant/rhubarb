@@ -189,8 +189,10 @@
 - Consumes: `arca_volumen_incarnatio` (T2), T6, T7, `probationes/communio_orbis.h`.
 
 - [ ] **Step 1: failing tests:** "servus incarnationem dicit" (a server volumen with no incarnation recorded answers its replica id as today; after `incarnationem_novare` the answer is the new id); "restitutio per orbem" (Review Focus 5: two devices and a server in the sync rig; pictures drawn and synced; the server volumen sealed; one more act pushed by device A after the seal; the server volumen replaced by a restore; both devices run: each resets its two positions, binds again without error, and afterwards the server holds A's late act and both devices hold the same acts as before).
-- [ ] **Step 2:** FAIL (the answer is still the replica id). **Step 3:** change the two answers. **Step 4:** PASS; `./compile_tests.sh 'communio|pictor'` green.
-- [ ] **Step 5:** worklogs; commit.
+- [x] **Step 2:** FAIL (the answer is still the replica id). **Step 3:** change the two answers. **Step 4:** PASS; `./compile_tests.sh 'communio|pictor'` green.
+- [x] **Step 5:** worklogs; commit.
+
+**As built (2026-12-02):** rulings in `lib/arca.worklog.md` under "plan 2 T9" ("servus incarnationem dicit" is a step of "servus nominatur" in `probatio_communio_servus.c`; `arca_orbis.h` untouched). For T10 and the report: the server's registry tables (devices, members, push tokens) come back as of the snapshot used, not the last segment.
 
 ### Task 10: `bin/arca` and the live smoke script
 

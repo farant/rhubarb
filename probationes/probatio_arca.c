@@ -21,6 +21,8 @@
 #include "arca_situla.h"
 #include "arca.h"
 #include "arca_orbis.h"
+#include "communio.h"
+#include "communio_orbis.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -2788,6 +2790,252 @@ _sectio_status (
     arca_orbis_claudere(&orbis);
 }
 
+
+/* ==================================================
+ * RESTITUTIO PER ORBEM (T9; Review Focus 5)
+ * ================================================== */
+
+interior i32
+_acta_replicae (
+    Volumen* v,
+     chorda  replica,
+    Piscina* p)
+{
+    Xar* l = volumen_acta_legere(v, ZEPHYRUM, p);
+    i32  n = ZEPHYRUM;
+    i32  k;
+
+    per (k = ZEPHYRUM; l && k < (i32)xar_numerus(l); k++)
+    {
+        si (chorda_aequalis(((VolumenActum*)xar_obtinere(l,
+                k))->identitas.replica, replica))
+        {
+            n++;
+        }
+    }
+    redde n;
+}
+
+/* acta propria non derivata (quae communicantur) */
+interior i32
+_acta_communicanda (
+    Volumen* v,
+    Piscina* p)
+{
+    Xar* l = volumen_acta_propria_legere(v, ZEPHYRUM, p);
+    i32  n = ZEPHYRUM;
+    i32  k;
+
+    per (k = ZEPHYRUM; l && k < (i32)xar_numerus(l); k++)
+    {
+        si (!communio_actum_derivatum((VolumenActum*)xar_obtinere(l, k),
+                p))
+        {
+            n++;
+        }
+    }
+    redde n;
+}
+
+/* A mittit, deinde B trahit; bis (B quoque mittit, A trahit) */
+interior b32
+_synchronizare (
+             Orbis* o,
+    CommunioCliens* ca,
+    CommunioCliens* cb)
+{
+    CommunioCliens* ordo[IV];
+               i32  k;
+               i32  gyri;
+
+    ordo[ZEPHYRUM]  = ca;
+    ordo[I]         = cb;
+    ordo[II]        = ca;
+    ordo[III]       = cb;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        communio_cliens_excitare(ordo[k]);
+        per (gyri = ZEPHYRUM; !communio_cliens_otiosus(ordo[k])
+            && gyri < D; gyri++)
+        {
+            (vacuum)reactor_poll(o->reactor, X);
+        }
+        si (!communio_cliens_otiosus(ordo[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_sectio_restitutio_per_orbem (
+    CredoContextus* c)
+{
+           Piscina* p = c->piscina;
+             Orbis  o;
+         ArcaOrbis  orbis;
+           Volumen* va;
+           Volumen* vb;
+    CommunioCliens* ca;
+    CommunioCliens* cb;
+       ArcaRelatio  relatio;
+         character  tessera_a[XLIV];
+         character  tessera_b[XLIV];
+         character  via[CCLVI];
+         character  hex_ante[SIGILLUM_HEX_MENSURA];
+            chorda  causa;
+            chorda  vacua;
+            chorda  replica_servi;
+            chorda  replica_a;
+            chorda  replica_b;
+            chorda  incarnatio;
+               i32  propria_a;
+               i32  propria_b;
+               i32  tota_a;
+               i32  tota_b;
+               i32  missa_a;
+               i32  missa_b;
+               i32  k;
+               b32  inventum = FALSUM;
+
+    _vacuare_chordam(&vacua);
+    CREDO_NECESSE(orbem_parare(&o, p, "arca_per_orbem"));
+    CREDO_NECESSE(arca_orbis_creare(&orbis, p));
+    va = volumen_temporarium(p, "arca_per_orbem_a");
+    vb = volumen_temporarium(p, "arca_per_orbem_b");
+    CREDO_NECESSE(va && vb);
+    replica_servi  = chorda_transcribere(volumen_replica(o.vs), p);
+    replica_a      = volumen_replica(va);
+    replica_b      = volumen_replica(vb);
+    CREDO_NECESSE(communio_tesseram_legere(o.via_a, tessera_a));
+    CREDO_NECESSE(communio_tesseram_legere(o.via_b, tessera_b));
+    ca = communio_clientem_creare(p, o.reactor, &o.notans.v, va,
+        o.basis, _lit(tessera_a, p), NIHIL, NIHIL);
+    cb = communio_clientem_creare(p, o.reactor, &o.notans.v, vb,
+        o.basis, _lit(tessera_b, p), NIHIL, NIHIL);
+    CREDO_NECESSE(ca && cb);
+    communio_cliens_moram_ponere(ca, ZEPHYRUM);
+    communio_cliens_moram_ponere(cb, ZEPHYRUM);
+    communio_cliens_incipere(ca);
+    communio_cliens_incipere(cb);
+
+    CREDO_GRADUS("duo apparatus pingunt et synchronizant");
+    CREDO_NECESSE(volumen_plagulam_condere(va, _lit("picturae/a.png",
+        p), _lit("pictura apparatus A", p), "genita"));
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        CREDO_NECESSE(volumen_actum_appendere(va, "x/actum", _lit(
+            "{\"a\":\"1\"}", p)) > ZEPHYRUM);
+    }
+    CREDO_NECESSE(volumen_plagulam_condere(vb, _lit("picturae/b.png",
+        p), _lit("pictura apparatus B", p), "genita"));
+    CREDO_NECESSE(volumen_actum_appendere(vb, "x/actum", _lit(
+        "{\"b\":\"1\"}", p)) > ZEPHYRUM);
+    CREDO_NECESSE(_synchronizare(&o, ca, cb));
+    propria_a = _acta_communicanda(va, p);
+    propria_b = _acta_communicanda(vb, p);
+    CREDO_VERUM(propria_a >= IV && propria_b >= II);
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_a, p), propria_a);
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_b, p), propria_b);
+    CREDO_AEQUALIS_I32(_acta_replicae(vb, replica_a, p), propria_a);
+    CREDO_AEQUALIS_I32(_acta_replicae(va, replica_b, p), propria_b);
+
+    CREDO_GRADUS("volumen servi sigillatur; A deinde actum serum"
+        " mittit");
+    CREDO_NECESSE(arca_volumen_sigillare(&orbis.situla, o.vs, NIHIL,
+        &relatio, &causa, p));
+    CREDO_VERUM(relatio.imago && relatio.segmenta == I);
+    CREDO_NECESSE(volumen_actum_appendere(va, "x/actum", _lit(
+        "{\"a\":\"serum\"}", p)) > ZEPHYRUM);
+    CREDO_NECESSE(_synchronizare(&o, ca, cb));
+    propria_a++;
+    CREDO_AEQUALIS_I32(_acta_communicanda(va, p), propria_a);
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_a, p), propria_a);
+    CREDO_AEQUALIS_I32(_acta_replicae(vb, replica_a, p), propria_a);
+    tota_a   = (i32)volumen_seq_ultimum(va);
+    tota_b   = (i32)volumen_seq_ultimum(vb);
+    missa_a  = communio_cliens_status(ca).missa;
+    missa_b  = communio_cliens_status(cb).missa;
+    _sigillum_fili(volumen_via(o.vs), hex_ante);
+
+    CREDO_GRADUS("servus perit; volumen eius ex situla restituitur");
+    communio_servum_destruere(o.servus);
+    hospitium_destruere(o.hospitium);
+    o.hospitium = NIHIL;
+    volumen_claudere(o.vs);
+    /* apparatus interim servum absentem pulsant */
+    (vacuum)veredarius_pulsus_corpus;
+    communio_cliens_excitare(ca);
+    communio_cliens_excitare(cb);
+    agere(&o, CC);
+    sprintf(via, "%s.servus.volumen", orbis.opus);
+    CREDO_NECESSE(arca_volumen_restituere(&orbis.situla, replica_servi,
+        vacua, via, &relatio, &causa, p));
+    o.vs = volumen_aperire(p, via);
+    CREDO_NECESSE_NON_NIHIL(o.vs);
+    o.cives = cives_aperire(o.vs, NIHIL, p);
+    CREDO_NECESSE_NON_NIHIL(o.cives);
+    /* replica eadem, incarnatio nova; actum serum PERIIT */
+    CREDO_VERUM(chorda_aequalis(volumen_replica(o.vs), replica_servi));
+    incarnatio = arca_volumen_incarnatio(o.vs, p);
+    CREDO_FALSUM(chorda_aequalis(incarnatio, replica_servi));
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_a, p), propria_a
+        - I);
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_b, p), propria_b);
+    o.servus = communio_servum_creare(p, o.vs, o.cives, NIHIL);
+    CREDO_NECESSE(o.servus && hospitium_aperire(&o));
+
+    CREDO_GRADUS("apparatus servum novum agnoscunt et ab initio"
+        " synchronizant");
+    CREDO_NECESSE(_synchronizare(&o, ca, cb));
+    CREDO_NECESSE(_synchronizare(&o, ca, cb));
+    /* actum serum iterum in servo */
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_a, p), propria_a);
+    CREDO_AEQUALIS_I32(_acta_replicae(o.vs, replica_b, p), propria_b);
+    /* apparatus eadem acta tenent ac prius: nihil bis importatum */
+    CREDO_VERUM(volumen_seq_ultimum(va) == (s64)tota_a);
+    CREDO_VERUM(volumen_seq_ultimum(vb) == (s64)tota_b);
+    CREDO_AEQUALIS_I32(_acta_replicae(vb, replica_a, p), propria_a);
+    CREDO_AEQUALIS_I32(_acta_replicae(va, replica_b, p), propria_b);
+    /* sine errore, non recusati, et OMNIA propria iterum missa
+     * (positiones ad zephyrum redierunt) */
+    CREDO_CHORDA_VACUA(communio_cliens_status(ca).error);
+    CREDO_CHORDA_VACUA(communio_cliens_status(cb).error);
+    CREDO_FALSUM(communio_cliens_status(ca).recusata);
+    CREDO_FALSUM(communio_cliens_status(cb).recusata);
+    CREDO_VERUM(communio_cliens_status(ca).missa >= missa_a
+        + propria_a);
+    CREDO_VERUM(communio_cliens_status(cb).missa >= missa_b
+        + propria_b);
+    /* massa picturae A in servo restituto, cum contento */
+    {
+         Sigillum sigillum = sigillum_computare((constans i8*)
+                                "pictura apparatus A", XIX);
+        character hex[SIGILLUM_HEX_MENSURA];
+
+        sigillum_hex(&sigillum, hex);
+        CREDO_CHORDA_AEQUALIS_LITERIS(volumen_massam_promere(o.vs, _lit(
+            hex, p), p, &inventum), "pictura apparatus A");
+        CREDO_VERUM(inventum);
+    }
+    CREDO_AEQUALIS_S32(arca_volumen_massae_vacuae(o.vs), ZEPHYRUM);
+
+    CREDO_GRADUS("servus restitutus rivum suum sigillat");
+    CREDO_NECESSE(arca_volumen_sigillare(&orbis.situla, o.vs, NIHIL,
+        &relatio, &causa, p));
+    CREDO_VERUM(relatio.imago && relatio.segmenta == I);
+    CREDO_AEQUALIS_I32(relatio.massae, ZEPHYRUM);
+
+    communio_clientem_destruere(ca);
+    communio_clientem_destruere(cb);
+    volumen_claudere(va);
+    volumen_claudere(vb);
+    orbem_purgare(&o);
+    _volumen_delere(via);
+    arca_orbis_claudere(&orbis);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "prima sigillatio et nihil novi", _sectio_prima, NIHIL, NIHIL,
         NIHIL, NIHIL },
@@ -2823,6 +3071,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "acta comparata", _sectio_acta_comparata, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "restitutio per orbem", _sectio_restitutio_per_orbem, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
