@@ -1,0 +1,79 @@
+/* arca_volumen.h - quae arca in PLAGULA voluminis tangit (arca-spec
+ * II.7; arca-plan-2 T2-T4): incarnatio, acta et massae ordine,
+ * imago, acta verbatim restituta.
+ *
+ * Per volumen_scrinium laborat et tabulas voluminis NOVIT ('acta',
+ * 'massae', 'praesentia'): haec cognitio probationibus contra
+ * volumen more solito factum pinnatur (probatio_arca_volumen).
+ *
+ * PARS LEGENS (T2) nihil scribit praeter
+ * arca_volumen_incarnationem_novare. Volumen ipsum modum "solum
+ * legendi" non habet (scrinium READWRITE aperit): sigillator volumen
+ * vivum more solito aperit et SOLOS lectores huius capitis vocat.
+ *
+ * INCARNATIO (arca-spec I, II.9): identitas huius VITAE voluminis.
+ * Restitutio ex situla replicam servat et incarnationem novat;
+ * servus communionis incarnationem apparatibus dicit, qui mutatam
+ * videntes ab initio resynchronizant. In 'praesentia' sub clave
+ * "volumen/incarnatio" stat; absens = replica ipsa (volumen numquam
+ * restitutum nihil mutat). */
+#ifndef ARCA_VOLUMEN_H
+#define ARCA_VOLUMEN_H
+
+/* <aedilis corpus="lib/arca_volumen.c"/> */
+
+#include "latina.h"
+#include "chorda.h"
+#include "piscina.h"
+#include "xar.h"
+#include "volumen.h"
+#include "arca_segmentum.h"
+
+#define ARCA_CLAVIS_INCARNATIONIS "volumen/incarnatio"
+
+/* incarnatio voluminis: valor notatus, aliter replica. Nihil scribit. */
+chorda
+arca_volumen_incarnatio (
+    Volumen* volumen,
+    Piscina* piscina);
+
+/* incarnationem novam (ULID fortuitum) notare; replica immutata */
+b32
+arca_volumen_incarnationem_novare (
+    Volumen* volumen);
+
+/* acta cum seq > post_seq, ordine seq: Xar de VolumenActum, omnes
+ * columnae ut volumen_acta_legere. Sistit post 'limes' acta AUT cum
+ * lineae eorum (arca_segmentum_actum_metiri) 'octeti_maximi'
+ * excederent - sed SEMPER saltem unum actum reddit si ullum est
+ * (actum fine maius solum segmentum facit). Xar vacuum si nulla;
+ * NIHIL si vitium. */
+Xar*
+arca_volumen_acta_post (
+    Volumen* volumen,
+        s64  post_seq,
+        i32  limes,
+        i32  octeti_maximi,
+    Piscina* piscina);
+
+/* massae cum ordine (rowid tabulae) > post_ordine, ordine tabulae,
+ * ad plurimum 'limes': Xar de ArcaMassaNota (sigillum, mensura
+ * contenti). *ad_ordinem = ordo ultimae redditae (post_ordine si
+ * nulla). NIHIL si vitium. */
+Xar*
+arca_volumen_massae_post (
+    Volumen* volumen,
+        s64  post_ordine,
+        i32  limes,
+        s64* ad_ordinem,
+    Piscina* piscina);
+
+/* termini praesentes: seq actus ultimi et ordo massae ultimae (0 si
+ * nulla), in transactione legendi UNA */
+b32
+arca_volumen_terminos (
+    Volumen* volumen,
+        s64* seq_ultimum,
+        s64* massa_ultima);
+
+#endif /* ARCA_VOLUMEN_H */

@@ -40,6 +40,7 @@ declare -a SOURCE_FILES=(
     "lib/arca_phrasis.c"
     "lib/arca_segmentum.c"
     "lib/arca_verba.c"
+    "lib/arca_volumen.c"
     "lib/argon2id.c"
     "lib/argumenta.c"
     "lib/articulus.c"

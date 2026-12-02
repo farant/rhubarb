@@ -357,3 +357,51 @@ nothing has been sealed outside tests.
   not checked; measure one byte short.
 - `project-specs/communio-spec.md`: the two changed rulings recorded
   under D8 and D8b, pointing at arca-spec, as that spec promised.
+
+## 2026-12-01 - P2 T2: arca_volumen, reading side
+
+- `include/arca_volumen.h` + `lib/arca_volumen.c`: the incarnation
+  id, acts after a number with limits, blobs after a table position,
+  and both current ends.
+- **Table knowledge this file relies on** (pinned by the test "acta
+  post", which compares every column against `volumen_acta_legere`):
+  `acta` columns in the order of `ACTA_COLUMNAE` in `lib/volumen.c`,
+  with `seq_originis` NULL for own acts read as `seq`; `massae` with
+  its implicit `rowid`, which only grows because blobs are never
+  deleted.
+- **Ruling (the plan asked for something impossible):** the plan's
+  test "works on a volumen whose file is mode 0400" cannot hold.
+  `scrinium` opens every file read-write and volumen has no
+  read-only open, and WAL mode needs write access to its side files.
+  What is tested instead: the readers leave act and blob counts
+  unchanged, write no `praesentia` key, and leave no transaction
+  open (a writer continues afterwards). The sealer will open the live
+  volumen the ordinary way and call only these readers. Cost if
+  wrong: a future sealer bug could write; nothing here prevents it at
+  the file level.
+- **Two facts found by the failing fixture, both matter for restore
+  (T4):**
+  1. A new volumen already holds one act, `volumen-creatum`
+     (`lib/volumen.c:364`). A volumen made for restore must start
+     with an EMPTY act table or the first restored act collides.
+  2. volumen refuses an act with empty content (`NOT NULL`, and an
+     empty chorda binds as NULL). So no act with an empty `datum`
+     exists; the segment format allows one anyway.
+- The byte limit never stops the first act: one act larger than the
+  limit still comes back alone, so it can form its own segment.
+- Order of reading for the sealer (noted here because it follows from
+  how the server writes): acts first, then blobs. The server stores a
+  blob before the act that names it, so blobs read after the acts
+  always include every blob those acts refer to.
+- `arca_volumen_terminos` joins the caller's transaction if one is
+  open; otherwise it opens a deferred one (no write lock) and closes
+  it.
+- Tests: `probatio_arca_volumen` 5 sections, 108 checks; red first
+  (link). The acts read here also go through `arca_segmentum` and
+  back unchanged. `./compile_tests.sh volumen` still passes.
+- Plants (12; file restored identical), all red: `seq_originis` not
+  defaulted; acts out of order; inclusive start; two columns
+  swapped; byte limit one too loose; first act subject to the limit;
+  blob limit ignored; blob position not advanced; blob size wrong;
+  incarnation never read; transaction left open; last blob position
+  off by one.
