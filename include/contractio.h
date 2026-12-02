@@ -104,8 +104,10 @@ contractio_rete_clausum (
 /* methodi: AVIDUS = clavis T2 (ordinaria; ordo manu probabilis,
  * invarians sub renumeratione indicum). OPTIMUS (contractio-plan T5b) =
  * plures candidati, vilissimus per multiplicationes EXACTAS (deinde
- * octeti tabulae, deinde numerus candidati); effectus contractionis
- * idem, solum tempus et memoria mutantur. OPTIMUS deterministicus pro
+ * octeti tabulae, deinde numerus candidati); EXACTAS etiam ultra 2^64
+ * (T5c: summa interna usque ad 2^1024, ultra aequales), quamquam
+ * sumptus publici saturantur; effectus contractionis idem, solum
+ * tempus et memoria mutantur. OPTIMUS deterministicus pro
  * semine et conatibus datis; sub renumeratione indicum non invarians
  * (min-fill nexus per id indicum frangit). */
 #define CONTRACTIO_AVIDUS  I

@@ -654,6 +654,125 @@ Dropped after review: union-first key, min-degree, randomized greedy (they add n
 
 **Design review (2026-10-27): approve after fixes, no H.** M1 evidence replaced by multi-seed totals, memory reading corrected (here and brainstorm §11); M2 candidate set (AVIDUS, size key, MF64, 16 randomized MF64); M3 forced-candidate equality, counting anulus, one first-fit routine; M4 laqueus wiring test; M5 exact winners at conatus = 0, properties otherwise, braid networks built in-test; M6 candidates in a reset arena region, online conversion with incumbent pruning, bucket queue; L1 invalid methodus III; L2 octeti_maximi default SATURATUM; L3 `contractio_ordo_candidatus`, named default semen; L4 size key exact definition; L5 cap kept; L6 multiplications are the right objective; L7 refactor traps checked; L8 laqueus test time measured; L9 AVIDUS stays default. Review scripts: scratchpad/recensio_t5b/ (session of 2026-10-27).
 
+## T5c. Exact choice above 2^64 (approved 2026-11-06, from D137 T0)
+
+**Why.** T5b decided "saturated candidates tie and fall to candidate
+number (the officina refuses them anyway)". In code that means: in
+`_melior`, two saturated `multiplicationes` compare equal; and once the
+incumbent is saturated, the pruning limit becomes 2^64 - 2, so every
+later saturating candidate is abandoned. Above 2^64, OPTIMUS therefore
+returns the first candidate to finish, not the cheapest. That was
+harmless while every caller executed its orders (an execution that
+large never happens). D137 is the first caller that orders networks
+only to cost them. On its family C (96-128 binary tensors, random
+ladders) the library's pick was up to 41.83 bits worse than the
+cheapest of the same candidates (C m = 32 seed 0: 2^124.00 against
+2^89.17). The header promises "vilissimus per multiplicationes
+EXACTAS"; above 2^64 that promise is broken. Desideratum
+01M6S3C1S4C7FWGQQ5FS0QG7J6; lib/contractio.worklog.md 2026-11-06.
+
+**Change (internal only; no API change).**
+
+- A wide, exact multiplication count per candidate, kept beside the
+  saturated i64: XVI words of 64 bits (2^1024; the widest network the
+  plan names, 3-SAT at width ~660, fits). Name: `MultiplicationesLatae`,
+  internal to lib/contractio.c.
+- Per step: if the saturated i64 product of the union dimensions is
+  below 2^64 - 1, that value is exact and is added into the wide sum.
+  Only when it saturates is the product recomputed in wide form
+  (multiply by each dimension, < 2^32, with carry). Below 2^64 the hot
+  path gains one wide addition per step and nothing else.
+- `_melior`: the first key becomes the wide count. Below 2^64 this is
+  the same comparison as today, so every order chosen today stays
+  identical (checked below). Then octets, then k, as today.
+- Pruning: a candidate is abandoned when its partial wide count exceeds
+  the incumbent's wide count. This replaces the i64 `limes` and the
+  "2^64 - 2 when the incumbent is saturated" rule. Same rule as T5b
+  below 2^64, so the same candidates are abandoned there.
+- Above 2^1024 the wide count saturates (flagged) and the comparison
+  falls back to octets, then k (T5b's rule, now 2^960 times further
+  out). Documented in the header's OPTIMUS comment.
+- `ContractioSumptus`, `contractio_ordo_candidati` and every public
+  field stay saturated i64, as the header promises.
+
+**Tests** (`probatio_contractio`, new section `_probare_optimum_latum`):
+
+- Networks: the five in-test braid closures (CASUS_TRICARUM) and the
+  300 random networks, with every index dimension raised to 2^20. Then
+  any step with 4 or more indices in its union costs at least 2^80, and
+  the networks whose candidates do not all pass 2^64 are reported and
+  left out (C1 prints how many remain).
+- For each network and each forced candidate k (1 .. 3 + conatus,
+  conatus = 16): the test costs the order itself, from
+  `contractio_ordo_gradus` and `contractio_ordo_indices`. With every
+  dimension 2^20 a step costs 2^(20 x |union|), so an exponent
+  histogram is exact; this is independent of the library's wide sum.
+- OPTIMUS (OMNES) must return the argmin under (exact count, octets,
+  k). Every candidate it reports as abandoned must cost more than the
+  winner.
+- Not vacuous: on at least one network the first saturating candidate
+  must not be the cheapest. The section asserts that count is > 0 and
+  prints it. Before the fix the section is red on exactly those
+  networks.
+- Unchanged below 2^64: OPTIMUS winner and sumptus identical to today on
+  the 300 random networks and the braids at their real dimensions. The
+  existing sections stay as they are; one added check compares against
+  the pre-fix winners, recorded in the test as a table before the change.
+
+**Plants** (each must turn the new section red): `_melior` compares the
+saturated i64 again; pruning uses the saturated i64 again; the wide
+product omits one dimension on the slow path.
+
+**Regression and measurement.**
+
+- Every contraction suite and `probatio_laqueus_rete` green. Rebuild
+  tools/uncinus_mensura and `bin/` tools that link contractio.
+- D137 T0 rerun: every M0, M0\*, spread and search line byte-identical.
+  The demo's "OPTIMUS winners saturated ... re-chosen exactly" line for
+  C must read "largest saving 0.00 bits": the library now picks what
+  the demo's forced path picks. D137 keeps its forced path as an
+  independent check.
+- Time: probatio_contractio, probatio_laqueus_rete and D137 T0 before
+  and after (the extra wide addition per step should be noise; the
+  numbers are reported either way).
+
+**Tasks.**
+
+- C1. The new test section, red on the current library (and a table of
+  current winners below 2^64).
+- C2. `MultiplicationesLatae`, `_melior`, pruning; header comment.
+- C3. Plants.
+- C4. Regression: suites, laqueus, D137 rerun, timing; worklog;
+  desideratum closed.
+- C5. Independent review of the diff (recensor, not building in the
+  live tree), as T5b had.
+
+*(2026-11-07: C1-C4 done; C1-C2 in 0d76eb27b. Digits of 32 bits, not
+words of 64: a digit times a dimension fits the 64-bit type, so no
+128-bit product. 135 of 212 fully saturated test networks were picked
+wrong before; 3/3 plants red. D137 T0: old library byte-identical to
+t0_output.txt, new one differs only in C's "largest saving 41.83 ->
+0.00 bits". Time: laqueus_rete unchanged; D137 503 -> 521 s and
+fully saturated tori +20% ordering, from candidates now run to their
+exact cost; their winners are far cheaper (100x100 torus apex 2^368 ->
+2^256). See lib/contractio.worklog.md 2026-11-07.)*
+
+*(2026-11-07, C5 independent review of 52569da54: approve, no H; 46,000
+fuzzed networks against a big-integer oracle, 0 mismatches; sanitizers
+clean. C6 fixed M1 (no carry between digits ever tested), M2 (nothing
+reached 2^1024), L1 (comment), L4 (slab limit with saturated sums) with
+section "optimus magnus" (magnus-costed, mixed and fat networks); its
+plants F1-F3 red. L2 (no pruning above 2^1024) left as documented.)*
+
+**Decided (Fran, 2026-11-06: both as recommended).**
+
+- Q1. Expose the exact count (e.g. a log2 accessor on the ordo)?
+  Not now. D137 has its own evaluator and the tests cost
+  orders themselves; adding public API can wait for a second caller.
+- Q2. Review before C1 (design) or only after C4 (code)? After C4
+  only. The change is small, follows T5b's own structure and
+  the plan above is mostly tests.
+
 ## Not in v1
 
 Min-fill ordering, slicing, open (output) indices (the `exitus` layout

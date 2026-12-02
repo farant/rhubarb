@@ -291,6 +291,7 @@ declare -a RADIX_FONTES=(
     "fiducia_diffisa"
     "tls13_clavis"
     "tls13_nuntii"
+    "aead"           # arca-plan-1 T1: tls13_recordum eo utitur
     "tls13_recordum"
     "fiducia_posix"
     "tls13"

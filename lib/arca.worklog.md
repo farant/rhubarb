@@ -1,0 +1,322 @@
+# arca worklog
+
+Spec `project-specs/arca-spec.md`, plan 1 `project-specs/arca-plan-1.md`.
+One worklog for aead, arca_anulus, arca_forma, arca_phrasis.
+
+## 2026-12-01 - T1: aead (ChaCha20-Poly1305 as a library)
+
+- `include/aead.h` + `lib/aead.c`: two functions over
+  `br_poly1305_ctmul_run` + `br_chacha20_ct_run`, the same primitives
+  `tls13_recordum` used privately. `tls13_recordum.c` now calls them
+  for its ChaCha20 suite; the AES-GCM branch is untouched.
+- **BearSSL decrypts before the tag can be judged.** In open mode
+  `br_poly1305_ctmul_run` computes the tag over the ciphertext and
+  then decrypts in place, so the (unauthenticated) plain bytes are in
+  the caller's buffer by the time we compare. `aead_aperire` therefore
+  zeroes `data` on a mismatch. The old private TLS copy did not; TLS
+  discards the record on failure, so nothing observable changed there.
+- **Vectors are not typed by hand** (plan C8). The RFC text was
+  fetched from rfc-editor.org and a script pulled the hex dumps of
+  sections 2.8.2 and A.5 into `probationes/fixa/arca/rfc8439.txt` as
+  `campus=hex` lines (it checks each dump line's offset, and steps
+  over the RFC's page breaks). For 2.8.2 the nonce is the "32-bit
+  fixed-common part" followed by the IV, as the RFC builds it.
+- Hand source lists: only `ludus_tessera/compile_probationes.sh` names
+  `tls13_recordum`; `aead` added before it.
+- Tests: `probatio_aead` 4 sections, 86 checks. Suites that link the
+  record layer, all green after the switch: tls13 6, http 10, horreum
+  5, communio 5, ludus_tessera 8/8, tessera 15/15.
+- Plants (silva.planta, file restored identical): no zeroing on
+  failure -> red ("mutatio"); tag compared over 15 bytes -> red
+  ("signum"). A third plant (ignore aad when opening) did not compile
+  (unused parameter); the RFC vectors cover aad, since both carry it.
+
+## 2026-12-01 - T2: arca_anulus (keyring, derived keys, the 0600 file)
+
+- `include/arca_anulus.h` + `lib/arca_anulus.c`. The keyring is a
+  plain struct (id, naming secret, up to 64 masters); no heap. The
+  text form is the one in spec II.4; reading is strict (exact first
+  line, masters 1..n in order, lower-case hex of exact length,
+  nothing after the last line) and a refused read leaves the struct
+  all zero.
+- Wrapping key of master n = HMAC-SHA256(master, "arca/involucrum/1");
+  blob name = hex(HMAC-SHA256(naming secret, "arca/massa/1:" + the
+  blob's SHA-256 hex)). Expected values in the test were computed
+  with Python's `hmac`/`hashlib`, not with our own code (the Python
+  lines are in the test's header comment).
+- **Ruling (deviates from the plan's signature):**
+  `arca_anulum_titulum_massae` returns `b32`, not `vacuum`. It
+  refuses anything that is not 64 lower-case hex characters, so a
+  caller cannot turn a wrong string into a plausible bucket name.
+  Cost if wrong: one ignored return value.
+- The parameter could not be called `sigillum_hex`: that is the name
+  of the function in `sigillum.h`, and the call inside failed to
+  compile ("called object is not a function").
+- **The file**: written as `<via>.novum` (O_EXCL | O_NOFOLLOW, 0600,
+  fsync) and renamed over the old one, so the old keyring stays whole
+  until the new one is entirely on disk. A leftover `.novum` from a
+  crash is removed first. Reading refuses a symlink, a non-regular
+  file, any mode bit in 077 and anything larger than the largest
+  possible keyring. Raw open/read/write/rename with per-site
+  `<tolera>` marks, as `custodia_secretum_parare` does: a secret must
+  not pass through the read ledger.
+- The id comes from `moneta_ulid_fortuita` (no monotonic counter: two
+  keyrings made in the same millisecond must not differ in one
+  character only).
+- Tests: `probatio_arca_anulus` 5 sections, 176 checks; red before the
+  library (link), green after. In tests, `stat`/`chmod` go through
+  `filum_status`/`filum_modum_ponere` (examen refuses the raw calls);
+  the symlink fixture carries a `<tolera>` like `probatio_filum`.
+- Plants, all red, file restored identical: mode check only on
+  "other" bits; read follows a symlink; a gap in master numbers
+  accepted; leftover `.novum` not removed; a failed read not wiped;
+  65 hex characters accepted.
+- Lint: `abc` in a test constant was refused; renamed.
+
+## 2026-12-01 - T3: arca_forma (the sealed object)
+
+Layout (all integers big-endian), now pinned:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | "ARCA" |
+| 4 | 1 | forma = 1 |
+| 5 | 1 | genus: 1 segmentum, 2 imago, 3 massa, 4 anulus |
+| 6 | 2 | 0 |
+| 8 | 4 | master number (genus 4: 0) |
+| 12 | 4 | plain chunk size = 1048576 |
+| 16 | 12 | wrap vector (genera 1-3) |
+| 28 | 32 | wrapped object key |
+| 60 | 16 | wrap tag |
+
+Body: chunks of plain bytes + 16-byte tag. Chunk vector = 7 zero
+bytes, chunk index (4), last flag (1). Chunk aad = the 76 header
+bytes. Wrap aad = header bytes 0..15 + the object's bucket name.
+
+- **How the format is pinned** (three independent ways):
+  1. `probationes/fixa/arca/obiectum_aureum.bin` (192 bytes: a
+     100-byte plain text as genus 3, name `a/massae/x`, counting-byte
+     keyring and randomness). Written once with
+     `ARCA_AUREUM_SCRIBERE=1 ./compile_tests.sh arca_forma`.
+  2. The test rebuilds that object, and the first and last chunk of a
+     three-chunk one, by hand from `aead_sigillare` and the table
+     above, without calling `arca_forma`.
+  3. `probationes/fixa/arca/lector_independens.py`: ChaCha20-Poly1305
+     in pure Python written from the RFC, sharing no code with ours.
+     It passes the RFC vectors, opens the golden object, and with
+     `-tria` rebuilds the 2.6 MB three-chunk object and gets the
+     SHA-256 pinned in the test (`SIGILLUM_TRIUM`). Not a gate; run by
+     hand when the format is touched.
+- **Ruling (deviates from the plan):** the golden file is the small
+  object, and the three-chunk object is pinned by its SHA-256, not
+  committed (2.6 MB of binary in git for no extra evidence). Cost if
+  wrong: none for correctness; a reader wanting a multi-chunk sample
+  must generate it.
+- **Ruling:** a genus-4 header must carry master number 0 and genera
+  1-3 a non-zero one; `arca_caput_inspicere` refuses the mix. (My
+  first test had genus 4 with master 1 and was wrong.)
+- A stream must be zeroed before first use (`arca_rivum_delere`);
+  `incipere` refuses a live one. After the last chunk or any refusal
+  the stream is dead and its key wiped.
+- An exact multiple of the chunk size is sealed with the last full
+  chunk marked last; the opener also accepts a trailing empty last
+  chunk (a streaming sealer that learns of the end late).
+- `arca_aperire_totum` opens in place inside one buffer the size of
+  the body; each chunk's tag is overwritten by the next chunk.
+- **TDD lapse:** I wrote the library straight after the test file and
+  did not run the failing step first. The red I did observe: the
+  golden file absent, the wrong genus-4 test input, and the unfilled
+  hash pin. The hand-built comparisons passed on the first run.
+- Tests: `probatio_arca_forma` 11 sections, 267 checks.
+- Plants (13; file restored identical). Red: last flag out of the
+  vector; index out of the vector; name out of the wrap aad; short
+  non-last chunk accepted when sealing; `incipere` on a live stream;
+  reserved byte ignored; chunk-size field ignored; chunk aad not the
+  whole header; key not wiped after the last chunk. One did not
+  compile (tautological compare) and was rewritten. **One was green
+  and found a gap:** nothing tested that the opener refuses a short
+  chunk that is not the last; a test now builds such a chunk by hand
+  with a valid tag, and the plant is red. One stays green and is an
+  equivalent change: `aperire_incipere` refusing genus 4 explicitly
+  is unreachable, because genus 4 has master 0 and no master 0 is in
+  a keyring.
+
+## 2026-12-01 - T4: arca_phrasis (the phrase; the keyring under it)
+
+- `lib/arca_verba.c`: the 256 words. Fran read the list and approved
+  it on 2026-12-01 ("i think that list looks good"). It is part of the
+  format.
+- Phrase: 10 random bytes. Bytes 0-4 as one 40-bit number; its top 35
+  bits give characters 1-7 (the low 5 bits of byte 4 are unused);
+  bytes 5-9 index the word list. Character 8 = Crockford symbol
+  number (first byte of SHA-256("arca/phrasis/1:" + 7 characters +
+  " " + words) & 31). 75 random bits.
+- Canonical form `1109NF60 arca furca miles remus virga`; display
+  form `1109-NF60 arca ...`. Expected values in the test come from a
+  Python computation (in the test's header comment), not from our
+  code.
+- **Reading rules as built:** in the code part, spaces, tabs, line
+  ends and `-` are skipped, case ignored, O read as 0, I and L as 1.
+  After the eighth character everything is words: separated by white
+  space only, letters only, case ignored. A word is accepted if it is
+  at least three letters and a prefix of exactly one list word (the
+  list guarantees uniqueness at three). `arcam` or `virgax` are
+  refused: a typed word must be a prefix of the real one, not merely
+  share three letters. Input over 256 bytes is refused.
+- **Keyring object (genus 4):** header bytes 16-47 salt, 48
+  `m_cost_kib`, 52 `t_cost`, 56 lanes, 60-75 zero. Key =
+  Argon2id(canonical phrase, salt), 32 bytes. Written: 65536 KiB, 3
+  passes, 1 lane. Read bounds: 8192..1048576 KiB, 1..16 passes, 1..4
+  lanes, checked before anything is allocated. The whole suite,
+  including one derivation at the written parameters, runs in 0.7 s
+  on this Mac; not timed on the server.
+- Order in `arca_anulum_aperire`: header and bounds, then the phrase
+  and its check character, then Argon2id. A mistyped phrase costs no
+  derivation (the test measures the arena: under 1 KiB used).
+- `arca_anulum_sigillare_cum` takes the Argon2id parameters so tests
+  can use 8 MiB and 1 pass; `arca_anulum_sigillare` writes the
+  defaults. The salt is an argument (the tool will draw it).
+- `ARCA_ANULUS_TEXTUS_MAXIMUS` moved into `arca_anulus.h` (the opener
+  needs the bound for its stack buffer).
+- The red step was run this time: undefined symbols before the
+  library existed.
+- Tests: `probatio_arca_phrasis` 9 sections, 168 checks.
+- Plants (10; file restored identical). Red: check character not
+  verified; O not read as 0; no upper bound on passes; phrase checked
+  after an allocation; a wrong tail of a word accepted; salt not in
+  the key. **Green, found a weak test:** a two-letter word was
+  refused only because the check character happened to fail (`ar`
+  resolved to `ara`); the test now uses `mi`, which can only mean
+  `miles`, and the plant is red. **Green, equivalent:** (a) the
+  "sixth word" guard: a sixth word is refused at the end anyway, the
+  guard only stops the canonical buffer from overflowing; (b) the
+  check that header bytes 60-75 are zero: the whole header is
+  authenticated by the chunk, so a changed byte fails the tag
+  regardless.
+- Lint: `phrasim`, `phrasi`, `phrases` added as forms of the existing
+  glossary entry `phrasis`; `ARCA_ARGON_*` renamed `ARCA_ARGON2ID_*`
+  (`argon2id` is a permitted word, `argon` and `kib` are not);
+  two test and local names renamed.
+
+## 2026-12-01 - whole-branch review and fix pass
+
+A fresh reviewer (most capable model, read-only) reviewed
+0d26b6b92..4780f7b71. No critical finding; four important; minors.
+It ran the suites, the Python reader, and its own scratch programs.
+
+**Fixed (each with a test that failed first):**
+
+- **I1 - a cut at a chunk boundary was invisible to a streaming
+  caller.** The opener trusts the caller's "last" flag; a caller that
+  takes it from a short read gets every remaining chunk of a cut
+  object with no error. New `arca_aperire_finire`: VERUM only if the
+  last chunk was opened, and it wipes the stream. `arca_aperire_totum`
+  and `arca_anulum_aperire` now call it. Test: "finire" steps in
+  `probatio_arca_forma` (the reviewer's scenario, a whole object, a
+  refused stream, a zeroed stream, a sealing stream live and
+  finished). Red first: the function did not exist.
+- **I2 - the keyring object (kind 4) was pinned by nothing.** Now:
+  `probationes/fixa/arca/anulus_aureus.bin` (362 bytes, default
+  parameters, fixed phrase and salt); the test rebuilds it by hand
+  from `argon2id_computare` and `aead_sigillare`; the derived key is
+  pinned (`CLAVIS_AUREA`); `lector_independens.py -anulus` opens the
+  golden file with that key and checks the text. Limit, stated in the
+  script: no Argon2id outside the house was available (no `argon2`
+  tool or module on this machine), so the derivation itself rests on
+  the house library, which is tested against the RFC 9106 vector; the
+  Python reader witnesses the composition, not the derivation.
+- **I3 - the keyring sealer took its salt from the caller.** For kind
+  4 the salt is all that keeps (key, vector) unique; the reviewer
+  showed two rings under one phrase and salt leak their XOR. Now
+  `arca_anulum_sigillare(anulus, canonica, piscina)` draws the salt;
+  the `_cum` variant keeps the argument and is marked "tests and
+  golden files only", as are `arca_sigillare_incipere` and
+  `arca_sigillare_totum_cum`. Test: "sal fortuitum". Red first: the
+  three-argument call did not compile.
+- **I4 - my ruling on the "sixth word" guard was wrong.** I called
+  its removal an equivalent change. It is the only thing bounding
+  writes into the 64-byte canonical buffer; the reviewer got a stack
+  overflow with 25 words under a sanitizer. The shipped code was
+  right; the test was missing. Two 25-word cases added to
+  "recusatio"; with the guard removed the suite now dies (exit 134).
+- **M1, re-graded important - a hostile header inside the old bounds
+  could kill a restore.** `piscina_allocare` ends the process when
+  memory runs out, so 1 GiB and 16 passes (17 s and a 1 GiB arena,
+  measured by the reviewer) is a killed restore on a 1 GB server, not
+  a refusal. Read bounds are now 8192..262144 KiB and 1..8 passes.
+  Reader policy, not format. Test asserts the ceilings.
+- M6 (test only): an empty last chunk after a full one opens; added.
+- M5 (spec only): hyphens are skipped among the eight characters, not
+  between words; the spec said "ignored". Spec amended to the code.
+
+Plants on the fixes, all red: sixth-word guard removed; salt fixed in
+the sealer; `finire` true without a last chunk; `finire` accepting a
+finished sealing stream (this one was green until an assertion was
+added).
+
+Suites after the pass: aead 4 sections; arca_anulus 5; arca_forma 11
+(294 checks); arca_phrasis 10. `lector_independens.py` in all three
+modes agrees.
+
+**Deferred minors (not fixed; Fran decides):**
+
+- M2 secret residue: `_signum_probationis` leaves an unsalted SHA-256
+  of the phrase (without its check character) on the stack, and
+  `verbum` is not wiped: two one-line wipes in `arca_phrasis.c`, not
+  testable. `sigillum_hmac` leaves the key in its stack blocks, and
+  `moneta_octeti_fortuiti` reads through buffered stdio; both are
+  older shared libraries.
+- M3 `arca_sigillare_totum_cum` overflows for a plain text within
+  1 MiB of 4 GiB (it is for small objects; a stated cap would do).
+- M4 no fsync of the directory after the keyring rename; and
+  `arca_anulum_in_filum` replaces an existing keyring silently.
+- M8 `arca_anulum_ex_filo` can block on a FIFO and does not check the
+  owner; `arca_aperire_totum` writes `*genus` before the body is
+  verified.
+- The "dead" `si (!capsa)` checks after `piscina_allocare`.
+
+**Open decision for Fran (format, cheap now, impossible later):**
+M7 - a keyring object is bound to neither its name nor its version.
+`claves/1` copied over `claves/9` opens under the same phrase and
+lacks the newer masters. Needs bucket write access; costs
+availability only.
+
+**Carried to plan 2:**
+- restore must call `arca_aperire_finire` and take "last" from the
+  object's length; verify must not infer plain size from object size;
+- `init` must refuse to overwrite a keyring file, and upload
+  `claves/<n>` before the first object uses a new master;
+- fresh randomness on every retried upload;
+- cut multipart parts by bytes of the sealed stream, not by chunk
+  count (the 76-byte header makes "eight chunks" parts unequal; the
+  reviewer recalls R2 wanting equal parts - not verified);
+- the tool's wording must not suggest that changing the phrase
+  revokes an old kit.
+
+## 2026-12-01 - the keyring object carries its version (review M7)
+
+Fran: "i think putting the version number in makes sense". Header
+bytes 60-63 of a kind-4 object now hold `versio` (big-endian, >= 1),
+the `n` of `claves/<n>`; bytes 64-75 stay zero. Still `forma` 1:
+nothing has been sealed outside tests.
+
+- `arca_anulum_sigillare(anulus, canonica, versio, piscina)` and the
+  `_cum` variant take the version; 0 is refused.
+- `arca_anulum_aperire(obiectum, scripta, versio, anulus, piscina)`
+  takes the EXPECTED version (from the object's name) and refuses a
+  mismatch before the phrase is parsed or Argon2id runs.
+- `arca_anuli_versionem_legere(obiectum)` reads the number without
+  the phrase, for listing; it is not authenticated until the object
+  opens.
+- The number is authenticated because the whole header is the chunk's
+  associated data: changing byte 63 of a version-1 object and asking
+  for version 9 passes the comparison and then fails the tag (tested).
+- Golden file regenerated (version 3); the pinned derived key did not
+  change, since the version is not an input to the derivation. The
+  Python reader checks the version field.
+- Tests: new section "versio"; `probatio_arca_phrasis` 11 sections,
+  208 checks. Red first: the calls did not compile.
+- Plants, all red: expected version not compared; version not
+  written; version 0 sealed.
+- Carried to plan 2: restore lists `claves/`, takes the highest `n`,
+  and passes that `n` to the opener.
