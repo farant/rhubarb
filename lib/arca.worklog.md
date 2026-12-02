@@ -1007,3 +1007,12 @@ nothing was re-sent (3 of 53 checks failed).
 run against both suites: all four runs red. With only the bind
 answer wrong the clients never settle (the two answers disagree, so
 the cursors reset on every pull).
+
+## 2026-12-02 - plan 2 T10: `bin/arca` and the smoke script
+
+Full notes in `tools/arca.worklog.md`. In short: the commands live in
+a new module, `include/arca_instrumentum.h` + `lib/arca_instrumentum.c`
+(profile, result lines, the eight commands), tested in
+`probationes/probatio_arca_instrumentum.c` against the fake bucket;
+`tools/arca.c` is arguments, the horreum profile, standard input and
+output. `tools/arca_fumus.sh` is written and has NOT been run.

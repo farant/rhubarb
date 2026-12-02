@@ -38,6 +38,7 @@ declare -a SOURCE_FILES=(
     "lib/arca.c"
     "lib/arca_anulus.c"
     "lib/arca_forma.c"
+    "lib/arca_instrumentum.c"
     "lib/arca_phrasis.c"
     "lib/arca_segmentum.c"
     "lib/arca_situla.c"

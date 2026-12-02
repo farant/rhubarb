@@ -205,6 +205,8 @@
 - [ ] **Step 2:** FAIL. **Step 3:** implement the two functions and the tool. **Step 4:** PASS; `./tools/arca_struere.sh` builds `bin/arca` in the worktree (never installed from a worktree); `bin/arca` with no arguments exits 2 with usage.
 - [ ] **Step 5:** `tools/arca_fumus.sh <profile>`: `init`, seal a scratch volumen, `status`, `verify -specimen 5`, restore into a temporary directory and compare, all under a prefix `arca-fumus/<random>/`; it prints what it left in the bucket (nothing is deleted). **Not run** until Fran says so. Worklog; commit.
 
+**As built (2026-12-02):** done; `tools/arca_fumus.sh` written and NOT run. Rulings in `tools/arca.worklog.md`: the commands are in a new module `arca_instrumentum` (not two functions in `lib/arca.c`) with its own test file; profile attribute `arca` and optional `anulus`; `status` and `verify` take an optional REPLICA; `snapshot` seals first; `restore` from the phrase writes the keyring file; the smoke script uses a new arca's id as its prefix and takes the horreum profile and the bucket name.
+
 ---
 
 ## After the last task
