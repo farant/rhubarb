@@ -27,10 +27,14 @@
 #include "piscina.h"
 #include "imago_typus.h"
 
+/* <aedilis corpus="lib/imago_orientatio.c"/> */
+
 /*
  * imago_orientare - imaginem novam erectam reddere
  *
- * orientatio extra I..VIII ut I (copia). Pixela in piscina.
+ * orientatio extra I..VIII ut I (copia). Pixela in piscina. Latus 0:
+ * magnitudo permutata, pixela NIHIL. Memoria deficiens (aut fons sine
+ * pixelis): 0x0, pixela NIHIL.
  */
 Imago
 imago_orientare (

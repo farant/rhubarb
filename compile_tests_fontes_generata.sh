@@ -209,6 +209,7 @@ declare -a SOURCE_FILES=(
     "lib/imago_forma.c"
     "lib/imago_jpeg.c"
     "lib/imago_opus.c"
+    "lib/imago_orientatio.c"
     "lib/imago_png.c"
     "lib/imago_png_lector.c"
     "lib/imperium.c"

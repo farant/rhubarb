@@ -67,3 +67,20 @@ digits not right-padded.
 
 Hostile sweep: 358-byte block, every truncation + 4 corruptions at
 every offset, II and MM: 3582 attempts against a guard page, no fault.
+
+## 2026-12-02 — T3 orientation (lib/imago_orientatio.c)
+
+- One loop, no per-pixel branching: each orientation is an origin in the
+  source plus two signed strides (per destination x, per destination y),
+  in source pixels. The table is in the file's head comment.
+- The test's oracle is independent of the library: 2×2 integer matrices
+  on doubled centred coordinates (2x − (W − 1)), so even sides keep an
+  integer centre. The matrices are themselves pinned against eight
+  hand-written 5×3 tables, so a wrong matrix cannot vouch for a wrong
+  library. Composition = M[b]·M[a], looked up by matrix equality; the
+  library's constant 9×9 table is checked against it and byte for byte
+  on 5×3 and 4×6 (64 pairs each).
+- Out-of-range orientation (0, 9+) is 1 in both `orientare` and
+  `componere`, matching the header. Zero side: dims swapped as usual,
+  pixela NIHIL; allocation failure or a source with no pixels: 0×0.
+- Plants: 6 acting as 8, 8 acting as 6, size swap dropped — all red.
