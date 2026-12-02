@@ -130,8 +130,10 @@
   - Local record: `b32 arca_memoria_legere(constans character* via, chorda* incarnatio, ArcaTerminus*, Piscina*)`, `arca_memoria_scribere(...)`.
 
 - [ ] **Step 1: failing tests:** "tituli" (each name equals the string written out in the test; parse round trips; a name with a short number, a sign, extra text is refused); "enumeratio paginata" (Review Focus 4: 2500 segment names put straight into the simulacrum -> the end is 2500; remove name 1700 -> FALSUM naming 1700); "ponere et capere" (a 3 MiB object through memory and a 40 MiB one through files round trip; the object in the simulacrum opens with `arca_forma` under its name and not under another; a second `ponere` of the same name reports `iam_aderat` and the stored bytes are unchanged); "genus alienum" (a blob fetched as a segment -> refused); "obiectum laesum" (one byte flipped, cut at a chunk boundary, cut mid-chunk -> refused, no output file left); "vitia transitoria" (a 503 then success -> success, one object); "claves" (C10: `condere` leaves `claves/1` and a 0600 file that agree; a second `condere` refused both ways; `magistram_addere` leaves `claves/2` holding both masters and the file likewise; `phrasim_mutare` leaves `claves/3` that the new phrase opens and the old does not; a fault injected on the upload leaves the file untouched; `aperire` picks the highest `n`); "memoria" (round trip; a damaged file is treated as absent).
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS; `./compile_tests.sh horreum` still passes.
-- [ ] **Step 5:** worklog; commit.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS; `./compile_tests.sh horreum` still passes.
+- [x] **Step 5:** worklog; commit.
+
+**As built (2026-12-01):** ten rulings changed this task's wording; they are listed in `lib/arca.worklog.md` under "plan 2 T5". The ones later tasks rely on: `ArcaSitula` has an `arca` field; `arca_situla_finem_rivi(s, replica, incarnatio, notus, finis, causa, p)` takes an optional known point; listings return `Xar` of `ArcaInscriptio { ArcaTerminus terminus; i64 mensura; MomentumSec mutatum; }`; `arca_situla_adest(s, titulus, &adest, &mensura, causa, p)`; `arca_claves_aperire(h, situla, arca, phrasis, anulus, &versio, &versio_summa, causa, p)` walks versions downward; `arca_claves_magistram_addere` takes the current phrase; the rig's volumen is added in T6.
 
 ### Task 6: `arca` - sealing a volumen
 

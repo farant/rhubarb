@@ -505,3 +505,137 @@ nothing has been sealed outside tests.
   my first plants were bad (one did not compile, one did not change
   behaviour) and were rewritten.
 - `volumen` and `communio` suites still pass.
+
+## 2026-12-01 - plan 2 T5: `arca_situla` (the bucket layer)
+
+New: `include/arca_situla.h`, `lib/arca_situla.c`, the test rig
+`probationes/arca_orbis.h` (fixed keyring with counting bytes, the S3
+fake, a horreum over it with a fake clock and no sleeping, a work
+directory), `probationes/probatio_arca_situla.c` (11 sections, 505
+checks).
+
+What it does: object names and their strict parsers; paged listings
+(end of a stream, all segments, snapshots, incarnations); sealed
+objects up and down, through memory and through files; "is it
+there"; the keyring objects `claves/<n>`; the local record.
+
+**Rulings (deviations from the plan's wording), for Fran's reading:**
+
+1. `ArcaSitula` has a field `arca` (the arca id). A reader with no
+   keyring (status) still needs the top of every name. With a
+   keyring, the two must agree or sealing and opening are refused.
+2. `arca_situla_finem_rivi` takes an optional known point (from the
+   local record). With it, only the block of 1000 names holding that
+   `k` is listed (the listing prefix is the first five digits of
+   `k`), then the next block only if this one is full. The known name
+   must be there with the same `M` and `B`, else the whole stream is
+   listed and the listing wins (C6). Cost of a sealing run: one
+   listing request, not one per thousand segments ever sealed. What
+   it gives up: a gap BEFORE the known point is not seen by this
+   call; `arca_situla_segmenta` (the whole walk, for verify) sees it.
+   Tested both ways.
+3. Names that do not parse are ignored in listings, not errors. A
+   locked bucket cannot delete a stray object, so a stray object must
+   not be able to stop a stream or a restore. A gap, a repeated `k`,
+   or `M`/`B` going down are errors and name the `k`.
+4. `arca_situla_adest` returns three things: failed (FALSUM), there,
+   not there. A failed HEAD must never read as "absent".
+5. Keyring `init` (`arca_claves_condere`): the plan said "refuses if
+   `claves/` is not empty". With a fresh arca id that listing is
+   always empty, so the check means nothing; what it refuses on is
+   the keyring FILE existing. Several arcae may share a bucket
+   (spec II.4a), so a second arca is not an error in itself.
+6. `arca_claves_aperire` tries versions from the highest DOWN until
+   one opens with the phrase, and reports both the version opened and
+   the highest present. The plan said "picks the highest". Reasons:
+   (a) a phrase change with no master rotation leaves the old kit
+   fully valid, and the likeliest human failure is "the new kit was
+   never printed"; (b) a crash between uploading the new keyring
+   object and showing the new phrase would otherwise leave a highest
+   version nobody can open; (c) junk under a higher number cannot
+   block a restore. The per-object version check (review M7) stands:
+   each object still opens only as its own number. When the two
+   numbers differ the ring may lack newer masters; the tool must say
+   so. A NETWORK failure on a higher version never falls through to
+   an older one - only "this phrase does not open it" does.
+7. Rotation (`arca_claves_magistram_addere`) needs the current
+   phrase: the new keyring object must be sealed under it, and the
+   server does not keep it. The phrase must open the HIGHEST version
+   and that ring must agree with the file. A phrase change
+   (`arca_claves_phrasim_mutare`) needs no old phrase (the file is
+   the authority) and does not touch the file.
+8. A rotation that died after the upload and before the file write
+   is completed by the next rotation: if the bucket's ring is the
+   file's ring plus masters, the file is brought up to it and no
+   further master is added.
+9. For keyring objects "already there" is a refusal, not success
+   (someone else wrote that number). For every other kind it is
+   success (C3).
+10. The rig has no volumen yet; that part is added in T6 where it is
+    first used.
+
+**How the two carried rules are kept.** Reading a sealed file takes
+"last chunk" from the object's length (remaining bytes after the
+header: more than one full sealed chunk means not last; otherwise
+last), never from a short read, and requires `arca_aperire_finire`.
+Every sealing draws fresh randomness (`_fortuito` / `sigillare_totum`
+/ `arca_anulum_sigillare`); no `_cum` call in the library.
+
+**Create-only.** Sealed size at or under 16 MiB: one PUT with
+`solum_si_abest`. Larger: HEAD, then multipart. horreum's own "412
+after a lost response, same hash" case reports the object as ours,
+so `iam_aderat` stays FALSUM there. The library never sets
+`periculum_accipere`; R2's row has the condition probed. The rig
+calls `horreum_omnia_permittere` because the fake uses the `generic`
+provider, which has nothing probed.
+
+**Memory and temp files.** Every call works in its own short arena
+and writes only the reason and the plain result into the caller's.
+A listing page is parsed in a per-page arena. The spool file is
+`<opus>/<random>.arca` and is removed on every path; a failed
+download-to-file leaves neither the spool nor the target. The plain
+target is made 0600 and must not exist beforehand. Keyring work
+takes a 72 MiB arena per Argon2id run and frees it.
+
+**TDD note.** The tests were written first and failed at link. The
+implementation then passed all 11 sections on its first run, so the
+plants carry the proof. Four tests were added after the code
+(condere with a failed upload; a keyring object of another arca
+copied under ours; file ring differing from the bucket ring three
+ways; a cut five bytes into a chunk) - each is covered by a plant.
+
+**Plants** (46 attempts; file restored identical each time). Red:
+36 distinct faults, among them: `k` in 7 digits; `k` = 0 parsed;
+identities with `/`; gap, repeated `k`, falling `M` not seen; known
+point not compared; next block of 1000 not asked; first page only;
+"already there" not success; no create-only (memory, small file);
+no HEAD before multipart; oversize plain accepted; kind never
+checked (memory and file); damaged target left behind; existing
+target overwritten; mode not set; spool left behind; HEAD error read
+as absent; network failure falling to an older keyring; foreign
+arca's keyring accepted; rotation without checking the phrase; file
+written although the upload failed (rotate and init); interrupted
+rotation not completed; ring comparison without names or masters;
+phrase change not raising the version; init over an existing file;
+leading zero accepted; text after the record's end; versions in
+rising order; an incarnation listed twice; incarnations from
+segments only; arca id not compared.
+**Green, equivalent (5):** each of the two kind checks alone (the
+other one refuses), `arca_aperire_finire` not required and "chunk
+shorter than a tag" not refused (under the by-length rule the last
+chunk is always marked last, so the AEAD refuses first - the two
+checks stay as the stated contract of plan 1), and "file ring longer
+than the bucket's" (the master comparison refuses it).
+**Bad plants (2)** rewritten and red: one did not compile, one
+neutered only half of a two-part condition.
+**A flaky test found by a plant run:** "mistyped phrase makes no
+request" changed the first character; one time in 32 the check
+character still matched. It now changes the check character itself.
+
+**Not tested (no way to produce it offline):** a plain file growing
+while it is sealed (the code refuses); a provider that says
+"truncated" with no continuation token (refused, never taken as the
+end); two writers racing for the same keyring number (create-only).
+
+Lint: `millenarius`, `vk`, `paginata` renamed. `horreum` suites and
+the six arca suites pass.
