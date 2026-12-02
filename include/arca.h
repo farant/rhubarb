@@ -36,6 +36,8 @@
 #include "latina.h"
 #include "chorda.h"
 #include "piscina.h"
+#include "xar.h"
+#include "fasti.h"
 #include "volumen.h"
 #include "arca_situla.h"
 
@@ -109,5 +111,112 @@ arca_volumen_restituere (
            ArcaRelatio* relatio,
                 chorda* causa,
                Piscina* piscina);
+
+
+/* ==================================================
+ * VERIFICATIO ET STATUS (arca-spec II.10; arca-plan-2 T8)
+ *
+ * VITIUM = quod in situla (aut in comparatione) inventum est; functio
+ * tunc VERUM reddit et vitia enumerat. FALSUM = probatio ipsa currere
+ * non potuit (enumeratio defecit, anulus abest, nulla incarnatio):
+ * causa dicit cur. Vocator ergo ET reditum ET numerum vitiorum
+ * spectet. SITULA NUMQUAM SCRIBITUR.
+ * ================================================== */
+
+/* vitia ad summum; ultra hunc numerum vitium unum "plura" additur et
+ * probatio sistit */
+#define ARCA_VITIA_MAXIMA C
+
+/* titulus: obiectum situlae (segmentum absens: directorium + k VIII
+ * signorum; M et B eius nesciuntur) aut "actum <seq>". vitium: quid,
+ * numquam secretum. */
+nomen structura {
+    chorda titulus;
+    chorda vitium;
+} ArcaVitium;
+
+/* quid verificatio inspexit */
+nomen structura {
+          chorda incarnatio;    /* incarnatio inspecta (novissima) */
+             i32 segmenta;      /* segmenta aperta et sana */
+             i32 massae;        /* massae nominatae quae adsunt */
+             i32 imagines;      /* imagines enumeratae */
+             i32 specimen;      /* obiecta capta et aperta */
+    ArcaTerminus finis;         /* segmentum ultimum enumeratum */
+} ArcaInspectio;
+
+/* incarnationem NOVISSIMAM replicae verificare. Anulum poscit.
+ *
+ * SEMPER (enumeratio): k ab I sine lacuna et sine iteratione, M et B
+ * non decrescentes; OMNE segmentum capitur, aperitur, legitur, caput
+ * contra titulum et contra segmentum prius probatur (ut restitutio);
+ * omnis massa quam segmentum nominat obiectum habere debet
+ * (enumeratio una "<arca>/massae/", non HEAD per massam). Segmenta
+ * rivi OMNES massas nominant (rivus ab acto I et massa I incipit):
+ * imago ergo ad hoc non capitur.
+ *
+ * specimen > 0: praeterea tot obiecta FORTUITA ET DISTINCTA ex massis
+ * praesentibus et imaginibus capiuntur et aperiuntur: massae SHA-256
+ * contra segmentum, imago ut volumen aperta contra titulum
+ * suum. specimen >= copia: omnia. Spatium operis: obiectum maximum
+ * bis (sigillatum et planum).
+ *
+ * Quae NON videt: segmentum ULTIMUM deletum (rivus brevior apparet;
+ * sigillatio proxima id iterum ponit); massam aut imaginem mutatam
+ * extra specimen.
+ *
+ * inspectio NIHIL licet; vitia (Xar de ArcaVitium, in piscina
+ * vocantis) necessaria. */
+b32
+arca_volumen_verificare (
+       ArcaSitula*  s,
+           chorda   replica,
+              i32   specimen,
+    ArcaInspectio*  inspectio,
+              Xar** vitia,
+           chorda*  causa,
+          Piscina*  piscina);
+
+/* acta rivi cum volumine VIVO comparare (incarnatio VIVI, non
+ * novissima situlae). Acta sola restituuntur (sine imagine, sine
+ * massis) in "<opus>/<fortuitum>.comparatio", quod semper deletur:
+ * ergo simul probatur omne segmentum applicari posse. Deinde actum
+ * quodque usque ad M rivi omni columna comparatur; acta viva ultra M
+ * non spectantur. Vivum SOLUM LEGITUR.
+ *
+ * vitia: "actum <seq>" (differt, aut in vivo abest), aut
+ * titulus segmenti quod capi, legi aut applicari non potuit (tunc
+ * nihil comparatur). Lacuna in rivo: FALSUM (verificare eam nominat).
+ * *comparata (NIHIL licet): acta comparata. */
+b32
+arca_volumen_acta_comparare (
+    ArcaSitula*  s,
+       Volumen*  vivum,
+           s64*  comparata,
+           Xar** vitia,
+        chorda*  causa,
+       Piscina*  piscina);
+
+/* momenta: tempus mutationis obiecti secundum situlam (0 = nullum
+ * tale obiectum); aetas = nunc - momentum, vocatoris est */
+nomen structura {
+          chorda incarnatio;            /* novissima replicae */
+    ArcaTerminus finis;                 /* finis rivi (k 0 = vacuus) */
+     MomentumSec segmentum_novissimum;
+     MomentumSec imago_novissima;
+             i32 claves_versio;         /* summa in situla; 0 = nulla */
+} ArcaStatus;
+
+/* status incarnationis novissimae. Solum enumerat: s->anulus NIHIL
+ * licet (credentiale solum legens sufficit). Situla sine incarnatione
+ * huius replicae: FALSUM, causa plana. Lacuna in rivo: FALSUM, causa
+ * numerum nominat. */
+b32
+arca_volumen_status (
+    ArcaSitula* s,
+        chorda  replica,
+    ArcaStatus* status,
+        chorda* causa,
+       Piscina* piscina);
 
 #endif /* ARCA_H */

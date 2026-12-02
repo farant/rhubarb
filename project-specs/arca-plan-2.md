@@ -176,8 +176,10 @@
   - `nomen structura { chorda incarnatio; ArcaTerminus finis; MomentumSec segmentum_novissimum; MomentumSec imago_novissima; i32 claves_versio; } ArcaStatus;` and `b32 arca_volumen_status(ArcaSitula* s, chorda replica, ArcaStatus* status, chorda* causa, Piscina* p);` - works with `anulus` NIHIL.
 
 - [ ] **Step 1: failing tests:** "sana" (no finding); "obiectum absens" (a blob, a middle segment: each reported by name); "obiectum mutatum" (found only with `specimen` covering it; reported by name); "lacuna" (a gap in `k` reported with the missing number); "acta comparata" (equal -> none; one act's `datum` changed in the live copy -> reported with its `seq`); "status" (ages from the simulacrum's clock; the highest keyring version; works with no keyring; an empty bucket -> FALSUM with a plain reason).
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
-- [ ] **Step 5:** worklog; commit.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
+- [x] **Step 5:** worklog; commit.
+
+**As built (2026-12-02):** rulings in `lib/arca.worklog.md` under "plan 2 T8". For T10: `arca_volumen_verificare(s, replica, specimen, &inspectio, &vitia, causa, p)` and `arca_volumen_acta_comparare(s, vivum, &comparata, &vitia, causa, p)` return VERUM with findings listed (FALSUM = the check could not run), so the tool exits 1 on either; `ArcaInspectio { incarnatio; segmenta; massae; imagines; specimen; finis; }` feeds the result line; status gives times, the tool subtracts; `arca_claves_versio_summa` exists for the "opened version below the highest" warning.
 
 ### Task 9: the server says its incarnation; a device resyncs after a restore
 

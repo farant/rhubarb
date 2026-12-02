@@ -151,6 +151,25 @@ arca_situla_segmenta (
         chorda* causa,
        Piscina* piscina);
 
+/* segmenta ut situla ea enumerat, SINE probatione ordinis (lacunae
+ * et iterationes manent): pro verificatione, quae omnes nominare
+ * vult. Nomina sine forma neglecta. NIHIL = enumeratio defecit. */
+Xar*
+arca_situla_segmenta_cruda (
+    ArcaSitula* s,
+        chorda  replica,
+        chorda  incarnatio,
+        chorda* causa,
+       Piscina* piscina);
+
+/* tituli TOTI omnium obiectorum sub "<arca>/massae/" (Xar de chorda;
+ * massae arcae totius, non unius voluminis). NIHIL = defectus. */
+Xar*
+arca_situla_massae (
+    ArcaSitula* s,
+        chorda* causa,
+       Piscina* piscina);
+
 /* imagines incarnationis ordine (M, B) crescente */
 Xar*
 arca_situla_imagines (
@@ -266,6 +285,17 @@ arca_claves_aperire (
            i32* versio_summa,
         chorda* causa,
        Piscina* piscina);
+
+/* versio summa sub "<arca>/claves/" (0 = nulla). Solum enumerat:
+ * nec anulus nec phrasis. */
+b32
+arca_claves_versio_summa (
+    Horreum* horreum,
+     chorda  situla,
+     chorda  arca,
+        i32* versio,
+     chorda* causa,
+    Piscina* piscina);
 
 /* magistram novam: phrasis versionem SUMMAM aperire debet et anulus
  * eius cum filo congruere; claves/<n+1> sub eadem phrasi, deinde

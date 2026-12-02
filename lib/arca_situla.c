@@ -664,6 +664,68 @@ arca_situla_segmenta (
     redde x;
 }
 
+Xar*
+arca_situla_segmenta_cruda (
+    ArcaSitula* s,
+        chorda  replica,
+        chorda  incarnatio,
+        chorda* causa,
+       Piscina* piscina)
+{
+    chorda directorium;
+
+    _vacuare(causa);
+    si (!_situla_parata(s, FALSUM, causa, piscina))
+    {
+        redde NIHIL;
+    }
+    directorium = _directorium(s->arca, replica, "acta", incarnatio,
+        VERUM, piscina);
+    si (directorium.mensura == ZEPHYRUM)
+    {
+        (vacuum)_recusare(causa, piscina, "identitas mala", directorium,
+            NIHIL);
+        redde NIHIL;
+    }
+    redde _segmenta_sub(s, directorium, directorium, causa, piscina);
+}
+
+Xar*
+arca_situla_massae (
+    ArcaSitula* s,
+        chorda* causa,
+       Piscina* piscina)
+{
+          chorda  directorium;
+             Xar* cruda;
+             Xar* exitus;
+    HorreumError  e;
+             i32  k;
+
+    _vacuare(causa);
+    si (!_situla_parata(s, FALSUM, causa, piscina))
+    {
+        redde NIHIL;
+    }
+    directorium  = _cum_cauda(s->arca, "/massae/", piscina);
+    cruda        = xar_creare(piscina, (i32)magnitudo(Enumeratum));
+    exitus       = xar_creare(piscina, (i32)magnitudo(chorda));
+    /* radix 0: cauda = titulus totus */
+    si (!_enumerare(s->horreum, s->situla, directorium, ZEPHYRUM,
+            FALSUM, cruda, &e, piscina))
+    {
+        (vacuum)_recusare(causa, piscina, "enumeratio defecit",
+            directorium, &e);
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < (i32)xar_numerus(cruda); k++)
+    {
+        *(chorda*)xar_addere(exitus) = ((Enumeratum*)xar_obtinere(cruda,
+            k))->cauda;
+    }
+    redde exitus;
+}
+
 /* a noto: VERUM = iudicatum (*successus dicit quid); FALSUM = notus
  * non adest aut non congruit - rivus totus enumerandus */
 interior b32
@@ -1626,6 +1688,36 @@ _claves_versiones (
         *(i32*)xar_obtinere(exitus, sedes) = (i32)valor;
     }
     redde exitus;
+}
+
+b32
+arca_claves_versio_summa (
+    Horreum* horreum,
+     chorda  situla,
+     chorda  arca,
+        i32* versio,
+     chorda* causa,
+    Piscina* piscina)
+{
+    Xar* versiones;
+
+    _vacuare(causa);
+    si (!versio)
+    {
+        redde FALSUM;
+    }
+    *versio    = ZEPHYRUM;
+    versiones  = _claves_versiones(horreum, situla, arca, causa,
+        piscina);
+    si (!versiones)
+    {
+        redde FALSUM;
+    }
+    si (xar_numerus(versiones) > ZEPHYRUM)
+    {
+        *versio = *(i32*)xar_obtinere(versiones, ZEPHYRUM);
+    }
+    redde VERUM;
 }
 
 /* anulum sub phrasi sigillare et ut claves/<versio> ponere (solum

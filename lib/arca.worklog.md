@@ -825,3 +825,124 @@ changed half of a two-part condition.
 
 House note: `/tmp` is a symlink on this machine; `find /tmp
 -maxdepth 1` matches nothing. Clean with `find /private/tmp ...`.
+
+## 2026-12-02 - plan 2 T8: verify, act comparison, status
+
+`arca_volumen_verificare`, `arca_volumen_acta_comparare`,
+`arca_volumen_status` in `lib/arca.c`; three listing helpers in
+`arca_situla` (`arca_situla_segmenta_cruda`, `arca_situla_massae`,
+`arca_claves_versio_summa`). `probatio_arca`: 18 sections, 1309
+checks. None of the three ever writes the bucket (asserted) and
+nothing is left in the work directory (asserted after every case).
+
+**Finding versus failure.** A defect of the bucket (or a difference
+from the live volume) is a FINDING: the function returns VERUM and
+lists `ArcaVitium { titulus, vitium }`. FALSUM means the check itself
+could not run (a listing failed, no keyring, no incarnation). The
+caller must look at both. Findings are capped at
+`ARCA_VITIA_MAXIMA` (100); one more entry says "plura" and the check
+stops.
+
+**Rulings (deviations from the plan's wording).**
+1. *Extra out-parameters.* `verificare` takes an `ArcaInspectio*`
+   (incarnation checked, segments opened and sound, blobs present,
+   snapshots listed, objects sampled, stream end) and `acta_comparare`
+   takes `s64* comparata`. Why: "no findings" after checking nothing
+   and after checking everything must not look the same in the tool's
+   result line. Cost if wrong: two parameters to drop.
+2. *Three functions added to `arca_situla`* although the plan said
+   "the same three files". Verify must name every gap, so it needs
+   the listing without the order check that turns the first gap into
+   a refusal; blob presence is one paged listing of
+   `<arca>/massae/` into a hash set instead of one HEAD per blob
+   (1000 times fewer requests); status needs the highest keyring
+   version without a keyring.
+3. *The listing check opens every segment* (download, AEAD, strict
+   parse, header against its name and against the previous segment).
+   The spec asks that "every blob named by its snapshot and segments
+   has an object", and blob names are only known from inside the
+   segments. So an altered segment is always found; an altered blob
+   or snapshot only when the sample covers it.
+4. *The snapshot is not downloaded for the listing check.* Every
+   incarnation's stream starts at act 1 and blob 1 (T6), so the
+   segments name every blob the stream promises; a snapshot ahead of
+   the stream promises nothing restore relies on (T7).
+5. *The sample is drawn from blobs present and snapshots* (segments
+   are all opened already), without repetition (partial
+   Fisher-Yates, 4 bytes of `moneta_octeti_fortuiti` per draw;
+   modulo bias ignored). A blob is re-hashed against the hash in its
+   segment; a snapshot is opened as a volume and checked against its
+   name, as restore does. `specimen` at or above the population
+   means everything.
+6. *A missing segment's name* is the directory plus the 8 digits of
+   `k`: its `M` and `B` cannot be known.
+7. *`acta_comparare` follows the live volume's incarnation*, not the
+   newest in the bucket, and really rebuilds the acts (empty volume
+   with the replica id, each segment applied by the same
+   `_segmentum_applicare` restore uses) in
+   `<opus>/<random>.comparatio`. So it is also a dry run of the act
+   half of a restore, with no blob downloaded. A segment that cannot
+   be applied is one finding naming it, and nothing is compared. A
+   gap in the stream is FALSUM here (verify names it).
+8. *Comparison is by `seq`, every column, up to the stream's `M`.*
+   A live act that differs: "actum N ... differt". A live act that is
+   gone: "actum N in volumine vivo abest" (each one, up to the cap).
+   Live acts beyond `M` are not looked at. It cannot say which side
+   is wrong.
+9. *Status refuses on a gap* (it uses the checked listing) and names
+   `k`. The snapshot time is that of the snapshot with the highest
+   (M, B). Times are the bucket's; the age is the caller's
+   subtraction.
+10. *Dropped:* a size check next to the blob hash (the hash already
+    decides it; a plant showed it never fired alone).
+
+**What verify cannot see** (written into the header): the LAST
+segment deleted (the stream just looks shorter; the next sealing run
+uploads it again because the listing wins over the local record); a
+blob or snapshot altered outside the sample; a deleted snapshot.
+
+**Not done / for later.** No repair. A blob missing from the bucket
+while the live volume still has it could be uploaded again (the name
+is free, so create-only allows it), but the sealer will not do it:
+its stream is past that blob. That would be a small "repair" verb in
+the tool; not in the plan. Verify downloads every segment on every
+run; for a long stream a cheaper daily mode (listing only) may be
+wanted. Not tested: a real provider's `LastModified`; a listing of
+`massae/` with many thousands of names (paging itself is tested in
+T5).
+
+**Refactor.** `_caput_congruit`, `_imaginem_aperire` and
+`_incarnatio_novissima` were lifted out of restore and are shared
+with verify, compare and status; T7's sections still pass.
+
+**Tests added.** "verificatio sana" (listing only, full sample,
+partial sample of exactly 3, the newest incarnation after a restore
+and seal, comparison following the live incarnation, refusals);
+"obiectum absens et lacuna" (blob gone; middle segment gone; two
+gone; blob and segment; `M` going down; `k` twice); "obiectum
+mutatum" (blob byte; blob replaced by a sealed object of the SAME
+length; snapshot byte; another snapshot sealed under the name;
+segment byte; segment with its first act dropped, which only the
+previous segment's name can show; header `k`; another segment's
+text; everything damaged with a sample one short of the population:
+exactly that many findings, all different); "acta comparata" (equal;
+live acts past the end; `datum` changed at 7; `momentum` at 30; live
+shorter; damaged segment; no stream, gap, no keyring; 250 differing
+acts hit the cap); "status" (segment and snapshot times an hour
+apart from the simulacrum's clock; keyring version 12 among 1, 3, 12
+and a junk name; no keyring; empty bucket and unknown replica with a
+plain reason; snapshot only; gap).
+
+**TDD note.** Red at link first. On the first real run all five new
+sections passed; the one crash before that was a 128-byte name
+buffer in my test.
+
+**Plants** (32 single-line faults; files restored identical). All 32
+red in the end: 29 at once; 2 did not compile and were rewritten
+(both red); 1 was GREEN and showed a real gap: nothing compared a
+volume whose incarnation differs from its replica id, so "use the
+replica id as the incarnation" passed. A comparison on a restored
+and re-sealed volume was added and the plant is red. Four cases were
+sharpened before the run because I expected their plants to be
+equivalent (same-length fake blob, first act dropped, snapshot under
+another name, exact finding counts).
