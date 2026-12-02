@@ -1,5 +1,5 @@
 /* probatio_arca_volumen.c - quae arca in plagula voluminis tangit
- * (arca-plan-2 T2: pars legens; T3: imago) */
+ * (arca-plan-2 T2: pars legens; T3: imago; T4: restitutio) */
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
@@ -856,6 +856,604 @@ _sectio_imago_recusationes (
     volumen_claudere(fons);
 }
 
+
+/* ==================================================
+ * T4: restitutio
+ * ================================================== */
+
+#define SIGILLUM_VACUI \
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+/* fons restitutionis: _volumen_cum_actis + plagula ALIENA condita
+ * (massa prius) + plagula propria remota + plagula propria altera +
+ * massa nuda */
+interior Volumen*
+_fons_restitutionis (
+    Piscina* p)
+{
+             Volumen* v = _volumen_cum_actis(p);
+    VolumenIdentitas  prima;
+        VolumenActum  alienum;
+           character  hex[SIGILLUM_HEX_MENSURA];
+           character  datum[CCLVI];
+
+    si (!v || !volumen_actum_identitas(v, II, p, &prima))
+    {
+        redde NIHIL;
+    }
+    si (!volumen_massam_condere(v, _lit("pictura aliena", p), hex))
+    {
+        redde NIHIL;
+    }
+    sprintf(datum, "{\"via\":\"communia/b.png\",\"sigillum\":\"%s\","
+        "\"origo\":\"genita\"}", hex);
+    memset(&alienum, ZEPHYRUM, magnitudo(alienum));
+    alienum.momentum           = _lit("2026-11-30T09:00:00.000Z", p);
+    alienum.genus              = _lit("plagula-condita", p);
+    alienum.datum              = _lit(datum, p);
+    alienum.identitas.hora     = prima.hora + II;
+    alienum.identitas.machina  = _lit("machina-aliena", p);
+    alienum.identitas.replica  = _lit(REPLICA_ALIENA, p);
+    alienum.seq_originis       = (s64)LXXVIII;
+    si (volumen_actum_importare(v, &alienum) != VOLUMEN_IMPORTATUM)
+    {
+        redde NIHIL;
+    }
+    si (   !volumen_plagulam_condere(v, _lit("imagines/c.txt", p),
+               _lit("contentum tertium", p), "genita")
+        || !volumen_plagulam_removere(v, _lit("imagines/a.txt", p))
+        || !volumen_massam_condere(v, _lit("massa nuda", p), hex))
+    {
+        redde NIHIL;
+    }
+    redde v;
+}
+
+/* massam fontis in filum temporarium promere; via in exitus */
+interior b32
+_massam_in_filum (
+      Volumen* fons,
+       chorda  sigillum,
+    character* via,
+      Piscina* p)
+{
+    character n[MONETA_NANOID_PLAGULAE_MENSURA];
+       chorda contentum;
+          b32 inventum = FALSUM;
+
+    contentum = volumen_massam_promere(fons, sigillum, p, &inventum);
+    si (!inventum)
+    {
+        redde FALSUM;
+    }
+    (vacuum)moneta_nanoid_plagulae(n);
+    sprintf(via, "/tmp/arca_massa_%s.bin", n);
+    si (contentum.mensura == ZEPHYRUM)
+    {
+        redde filum_scribere_literis(via, "");
+    }
+    redde filum_scribere(via, contentum);
+}
+
+/* acta, manifestum, replica et massae duorum voluminum aequalia? */
+interior vacuum
+_volumina_aequalia (
+    Volumen* fons,
+    Volumen* meta,
+    Piscina* p)
+{
+    Xar* acta_fontis   = volumen_acta_legere(fons, ZEPHYRUM, p);
+    Xar* acta_metae    = volumen_acta_legere(meta, ZEPHYRUM, p);
+    Xar* plica_fontis  = volumen_plicam_ad(fons, ZEPHYRUM, p);
+    Xar* plica_metae   = volumen_plicam_ad(meta, ZEPHYRUM, p);
+    i32  k;
+    i32  discrepantia  = ZEPHYRUM;
+
+    CREDO_NECESSE(acta_fontis && acta_metae && plica_fontis
+        && plica_metae);
+    CREDO_AEQUALIS_I32(xar_numerus(acta_metae),
+        xar_numerus(acta_fontis));
+    per (k = ZEPHYRUM; k < xar_numerus(acta_fontis)
+        && k < xar_numerus(acta_metae); k++)
+    {
+        si (!_acta_aequalia((VolumenActum*)xar_obtinere(acta_fontis, k),
+                (VolumenActum*)xar_obtinere(acta_metae, k)))
+        {
+            discrepantia++;
+        }
+    }
+    CREDO_AEQUALIS_I32(discrepantia, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(xar_numerus(plica_metae),
+        xar_numerus(plica_fontis));
+    discrepantia = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < xar_numerus(plica_fontis)
+        && k < xar_numerus(plica_metae); k++)
+    {
+        VolumenPlagula* a = (VolumenPlagula*)xar_obtinere(plica_fontis,
+                                k);
+        VolumenPlagula* b = (VolumenPlagula*)xar_obtinere(plica_metae,
+                                k);
+
+        si (   !chorda_aequalis(a->via, b->via)
+            || !chorda_aequalis(a->sigillum_hex, b->sigillum_hex)
+            || !chorda_aequalis(a->origo, b->origo))
+        {
+            discrepantia++;
+        }
+    }
+    CREDO_AEQUALIS_I32(discrepantia, ZEPHYRUM);
+    /* tabula plagularum ipsa (non solum replicatio actorum) */
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae")
+        == _numerus(fons, "SELECT COUNT(*) FROM plagulae"));
+    CREDO_VERUM(chorda_aequalis(volumen_replica(meta),
+        volumen_replica(fons)));
+    /* columnae NULL ut in fonte */
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM acta WHERE"
+        " seq_originis IS NULL")
+        == _numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " seq_originis IS NULL"));
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_hora IS NULL")
+        == _numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_hora IS NULL"));
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_machina IS NULL")
+        == _numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_machina IS NULL"));
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_replica IS NULL")
+        == _numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_replica IS NULL"));
+    /* et fons utrumque genus habet (aliter comparatio vacua) */
+    CREDO_VERUM(_numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_hora IS NULL") > ZEPHYRUM);
+    CREDO_VERUM(_numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_hora IS NOT NULL") > ZEPHYRUM);
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM massae")
+        == _numerus(fons, "SELECT COUNT(*) FROM massae"));
+}
+
+/* omnes massas fontis post ordinem datum in metam: vacuas ponere */
+interior b32
+_massas_vacuas_ponere (
+    Volumen* fons,
+    Volumen* meta,
+        s64  post_ordine,
+    Piscina* p)
+{
+    Xar* massae;
+    s64  ad = ZEPHYRUM;
+    i32  k;
+
+    massae = arca_volumen_massae_post(fons, post_ordine, M, &ad, p);
+    si (!massae)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < xar_numerus(massae); k++)
+    {
+        si (!arca_volumen_massam_vacuam_ponere(meta,
+                ((ArcaMassaNota*)xar_obtinere(massae, k))->sigillum))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* contenta omnium massarum fontis in metam supplere */
+interior b32
+_massas_supplere (
+    Volumen* fons,
+    Volumen* meta,
+    Piscina* p)
+{
+    Xar* massae;
+    s64  ad = ZEPHYRUM;
+    i32  k;
+
+    massae = arca_volumen_massae_post(fons, ZEPHYRUM, M, &ad, p);
+    si (!massae)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < xar_numerus(massae); k++)
+    {
+        ArcaMassaNota* m = (ArcaMassaNota*)xar_obtinere(massae, k);
+            character  via[CXXVIII];
+                  b32  bene;
+
+        si (!_massam_in_filum(fons, m->sigillum, via, p))
+        {
+            redde FALSUM;
+        }
+        bene = arca_volumen_massam_supplere(meta, m->sigillum, via);
+        (vacuum)filum_delere(via);
+        si (!bene)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_sectio_condere (
+    CredoContextus* c)
+{
+      Piscina* p = c->piscina;
+      Volumen* v;
+    character  via[CXXVIII];
+       chorda  replica = _lit(REPLICA_ALIENA, p);
+
+    _via_nova(via, "condere");
+    CREDO_GRADUS("volumen vacuum cum replica data");
+    v = arca_volumen_condere(p, via, replica);
+    CREDO_NECESSE_NON_NIHIL(v);
+    CREDO_VERUM(chorda_aequalis(volumen_replica(v), replica));
+    CREDO_VERUM(volumen_seq_ultimum(v) == ZEPHYRUM);
+    CREDO_VERUM(_numerus(v, "SELECT COUNT(*) FROM acta") == ZEPHYRUM);
+    CREDO_VERUM(_numerus(v, "SELECT COUNT(*) FROM massae") == ZEPHYRUM);
+    CREDO_VERUM(chorda_aequalis(arca_volumen_incarnatio(v, p),
+        replica));
+
+    CREDO_GRADUS("reapertum: replica manet, nullum actum additur");
+    volumen_claudere(v);
+    v = volumen_aperire_aut_creare(p, via);
+    CREDO_NECESSE_NON_NIHIL(v);
+    CREDO_VERUM(chorda_aequalis(volumen_replica(v), replica));
+    CREDO_VERUM(volumen_seq_ultimum(v) == ZEPHYRUM);
+
+    CREDO_GRADUS("actum proprium primum: seq I, replica data");
+    CREDO_VERUM(volumen_actum_appendere(v, "nota.scripta", _lit("{}",
+        p))
+        == (s64)I);
+    {
+        VolumenIdentitas identitas;
+
+        CREDO_NECESSE(volumen_actum_identitas(v, I, p, &identitas));
+        CREDO_VERUM(chorda_aequalis(identitas.replica, replica));
+    }
+    volumen_claudere(v);
+
+    CREDO_GRADUS("recusationes: via exsistens, replica mala");
+    CREDO_NIHIL(arca_volumen_condere(p, via, replica));
+    _plagulam_delere(via);
+    _via_nova(via, "condere_b");
+    CREDO_NIHIL(arca_volumen_condere(p, via, _lit("brevis", p)));
+    CREDO_FALSUM(filum_existit(via));
+    CREDO_NIHIL(arca_volumen_condere(p, via,
+        _lit("01M7K0QRG4AW6EX0XFECK5RVUL", p)));
+    CREDO_FALSUM(filum_existit(via));
+    CREDO_NIHIL(arca_volumen_condere(p, NIHIL, replica));
+}
+
+interior vacuum
+_sectio_iter_per_acta (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _fons_restitutionis(p);
+      Volumen* meta;
+    character  via[CXXVIII];
+          Xar* acta;
+          i32  k;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    _via_nova(via, "iter");
+    meta = arca_volumen_condere(p, via, volumen_replica(fons));
+    CREDO_NECESSE_NON_NIHIL(meta);
+    CREDO_NECESSE(_massas_vacuas_ponere(fons, meta, ZEPHYRUM, p));
+    acta = arca_volumen_acta_post(fons, ZEPHYRUM, M, M * M, p);
+    CREDO_NECESSE(acta && xar_numerus(acta) == IX);
+    per (k = ZEPHYRUM; k < xar_numerus(acta); k++)
+    {
+        CREDO_NECESSE(arca_volumen_actum_restituere(meta,
+            (VolumenActum*)xar_obtinere(acta, k)));
+    }
+
+    CREDO_GRADUS("acta, manifestum, replica");
+    _volumina_aequalia(fons, meta, p);
+    /* manifestum: plagula aliena sub aliena/, a.txt remota, c.txt */
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae WHERE via"
+        " = 'aliena/" REPLICA_ALIENA "/communia/b.png'") == (s64)I);
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae WHERE via"
+        " = 'imagines/a.txt'") == ZEPHYRUM);
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae WHERE via"
+        " = 'imagines/c.txt'") == (s64)I);
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae")
+        == (s64)II);
+
+    CREDO_GRADUS("massae suppletae: contenta eadem");
+    CREDO_VERUM(arca_volumen_massae_vacuae(meta) == (s32)IV);
+    CREDO_NECESSE(_massas_supplere(fons, meta, p));
+    CREDO_VERUM(arca_volumen_massae_vacuae(meta) == ZEPHYRUM);
+    CREDO_VERUM(_numerus(meta, "SELECT SUM(length(contentum)) FROM"
+        " massae")
+        == _numerus(fons, "SELECT SUM(length(contentum)) FROM massae"));
+    {
+                   b32  inventum = FALSUM;
+                   Xar* plica = volumen_plicam_ad(meta, ZEPHYRUM, p);
+        VolumenPlagula* tertia;
+
+        CREDO_NECESSE(plica && xar_numerus(plica) == II);
+        tertia = (VolumenPlagula*)xar_obtinere(plica, I);
+        CREDO_CHORDA_AEQUALIS_LITERIS(tertia->via, "imagines/c.txt");
+        CREDO_CHORDA_AEQUALIS_LITERIS(volumen_massam_promere(meta,
+            tertia->sigillum_hex, p, &inventum), "contentum tertium");
+    }
+
+    CREDO_GRADUS("volumen restitutum pergit: actum proximum");
+    CREDO_VERUM(volumen_actum_appendere(meta, "nota.scripta", _lit("{}",
+        p)) == (s64)X);
+    CREDO_FALSUM(volumen_in_transactione(meta));
+    volumen_claudere(meta);
+    _plagulam_delere(via);
+    volumen_claudere(fons);
+}
+
+interior vacuum
+_sectio_ordo_strictus (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _fons_restitutionis(p);
+      Volumen* meta;
+    character  via[CXXVIII];
+          Xar* acta;
+ VolumenActum  mutatum;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    _via_nova(via, "ordo");
+    meta = arca_volumen_condere(p, via, volumen_replica(fons));
+    CREDO_NECESSE_NON_NIHIL(meta);
+    acta = arca_volumen_acta_post(fons, ZEPHYRUM, M, M * M, p);
+    CREDO_NECESSE(acta && xar_numerus(acta) == IX);
+
+    CREDO_GRADUS("actum II ante I");
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, I)));
+    CREDO_VERUM(volumen_seq_ultimum(meta) == ZEPHYRUM);
+
+    CREDO_GRADUS("actum I, deinde idem iterum, deinde III");
+    CREDO_VERUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, ZEPHYRUM)));
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, ZEPHYRUM)));
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, II)));
+    CREDO_VERUM(volumen_seq_ultimum(meta) == (s64)I);
+
+    CREDO_GRADUS("plagula condita sine ordine massae: nihil scriptum");
+    CREDO_VERUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, I)));
+    CREDO_VERUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, II)));
+    CREDO_VERUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, III)));
+    CREDO_VERUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, IV)));
+    /* actum VI = plagula-condita propria; massa abest */
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, V)));
+    CREDO_VERUM(volumen_seq_ultimum(meta) == (s64)V);
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae")
+        == ZEPHYRUM);
+    CREDO_FALSUM(volumen_in_transactione(meta));
+    CREDO_NECESSE(_massas_vacuas_ponere(fons, meta, ZEPHYRUM, p));
+    CREDO_VERUM(arca_volumen_actum_restituere(meta,
+        (VolumenActum*)xar_obtinere(acta, V)));
+    CREDO_VERUM(_numerus(meta, "SELECT COUNT(*) FROM plagulae")
+        == (s64)I);
+
+    CREDO_GRADUS("actum malum: hora 0, genus vacuum, datum plagulae");
+    mutatum                 = *(VolumenActum*)xar_obtinere(acta, VI);
+    mutatum.identitas.hora  = ZEPHYRUM;
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta, &mutatum));
+    mutatum        = *(VolumenActum*)xar_obtinere(acta, VI);
+    mutatum.genus  = _lit("", p);
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta, &mutatum));
+    mutatum        = *(VolumenActum*)xar_obtinere(acta, VI);
+    mutatum.datum  = _lit("non json", p);
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta, &mutatum));
+    mutatum                    = *(VolumenActum*)xar_obtinere(acta, VI);
+    mutatum.identitas.replica  = _lit("", p);
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta, &mutatum));
+    CREDO_VERUM(volumen_seq_ultimum(meta) == (s64)VI);
+    CREDO_FALSUM(arca_volumen_actum_restituere(NIHIL,
+        (VolumenActum*)xar_obtinere(acta, VI)));
+    CREDO_FALSUM(arca_volumen_actum_restituere(meta, NIHIL));
+    volumen_claudere(meta);
+    _plagulam_delere(via);
+    volumen_claudere(fons);
+}
+
+interior vacuum
+_sectio_supplere (
+    CredoContextus* c)
+{
+      Piscina* p = piscina_generare_dynamicum("arca_supplere",
+                    LXIV * M * M);
+      Volumen* v;
+    character  via[CXXVIII];
+    character  filum_bonum[CXXVIII];
+    character  filum_malum[CXXVIII];
+    character  hex[SIGILLUM_HEX_MENSURA];
+     Sigillum  s;
+       chorda  magna;
+       chorda  sigillum;
+          b32  inventum = FALSUM;
+          i32  k;
+
+    (vacuum)c;
+    _via_nova(via, "supplere");
+    v = arca_volumen_condere(p, via, _lit(REPLICA_ALIENA, p));
+    CREDO_NECESSE_NON_NIHIL(v);
+    /* massa XX MiB: per partes */
+    magna.mensura  = XX * MXXIV * MXXIV;
+    magna.datum    = (i8*)piscina_allocare(p,
+        (memoriae_index)magna.mensura);
+    per (k = ZEPHYRUM; k < (i32)magna.mensura; k++)
+    {
+        magna.datum[k] = (i8)((k * VII + (k >> X)) & 0xff);
+    }
+    s = sigillum_computare(magna.datum, (memoriae_index)magna.mensura);
+    sigillum_hex(&s, hex);
+    sigillum = _lit(hex, p);
+    sprintf(filum_bonum, "%s.bonum", via);
+    sprintf(filum_malum, "%s.malum", via);
+    CREDO_NECESSE(filum_scribere(filum_bonum, magna));
+    magna.datum[magna.mensura / II]
+        = (i8)(magna.datum[magna.mensura / II] ^ I);
+    CREDO_NECESSE(filum_scribere(filum_malum, magna));
+    magna.datum[magna.mensura / II]
+        = (i8)(magna.datum[magna.mensura / II] ^ I);
+
+    CREDO_GRADUS("ordo absens");
+    CREDO_FALSUM(arca_volumen_massam_supplere(v, sigillum,
+        filum_bonum));
+
+    CREDO_GRADUS("octeti falsi: recusatum, ordo vacuus manet");
+    CREDO_NECESSE(arca_volumen_massam_vacuam_ponere(v, sigillum));
+    CREDO_VERUM(arca_volumen_massam_vacuam_ponere(v, sigillum));
+    CREDO_VERUM(_numerus(v, "SELECT COUNT(*) FROM massae") == (s64)I);
+    CREDO_FALSUM(arca_volumen_massam_supplere(v, sigillum,
+        filum_malum));
+    CREDO_VERUM(_numerus(v, "SELECT length(contentum) FROM massae")
+        == ZEPHYRUM);
+    CREDO_VERUM(arca_volumen_massae_vacuae(v) == (s32)I);
+    CREDO_FALSUM(volumen_in_transactione(v));
+
+    CREDO_GRADUS("filum brevius; filum absens");
+    CREDO_NECESSE(filum_scribere_literis(filum_malum, "brevis"));
+    CREDO_FALSUM(arca_volumen_massam_supplere(v, sigillum,
+        filum_malum));
+    CREDO_FALSUM(arca_volumen_massam_supplere(v, sigillum,
+        "/tmp/arca_filum_absens.bin"));
+    CREDO_VERUM(_numerus(v, "SELECT length(contentum) FROM massae")
+        == ZEPHYRUM);
+
+    CREDO_GRADUS("octeti veri: suppletum");
+    CREDO_NECESSE(arca_volumen_massam_supplere(v, sigillum,
+        filum_bonum));
+    CREDO_VERUM(_numerus(v, "SELECT length(contentum) FROM massae")
+        == (s64)(XX * MXXIV * MXXIV));
+    CREDO_VERUM(arca_volumen_massae_vacuae(v) == ZEPHYRUM);
+    {
+        chorda lecta = volumen_massam_promere(v, sigillum, p,
+            &inventum);
+
+        CREDO_VERUM(inventum && lecta.mensura == magna.mensura);
+        CREDO_VERUM(inventum && memcmp(lecta.datum, magna.datum,
+            (size_t)magna.mensura) == ZEPHYRUM);
+    }
+
+    CREDO_GRADUS("iterum: nihil agit, filum non legitur");
+    CREDO_VERUM(arca_volumen_massam_supplere(v, sigillum, filum_malum));
+    CREDO_VERUM(arca_volumen_massam_supplere(v, sigillum,
+        "/tmp/arca_filum_absens.bin"));
+    CREDO_VERUM(_numerus(v, "SELECT length(contentum) FROM massae")
+        == (s64)(XX * MXXIV * MXXIV));
+
+    CREDO_GRADUS("massa chordae vacuae: plena iam, non numeratur");
+    CREDO_NECESSE(arca_volumen_massam_vacuam_ponere(v,
+        _lit(SIGILLUM_VACUI, p)));
+    CREDO_VERUM(arca_volumen_massae_vacuae(v) == ZEPHYRUM);
+    CREDO_NECESSE(filum_scribere_literis(filum_malum, ""));
+    CREDO_VERUM(arca_volumen_massam_supplere(v, _lit(SIGILLUM_VACUI, p),
+        filum_malum));
+
+    CREDO_GRADUS("sigillum malum; NIHIL");
+    CREDO_FALSUM(arca_volumen_massam_vacuam_ponere(v, _lit("ba7816bf",
+        p)));
+    CREDO_FALSUM(arca_volumen_massam_vacuam_ponere(NIHIL, sigillum));
+    CREDO_FALSUM(arca_volumen_massam_supplere(NIHIL, sigillum,
+        filum_bonum));
+    CREDO_VERUM(arca_volumen_massae_vacuae(NIHIL) == (s32)-I);
+    volumen_claudere(v);
+    _plagulam_delere(via);
+    (vacuum)filum_delere(filum_bonum);
+    (vacuum)filum_delere(filum_malum);
+    piscina_destruere(p);
+}
+
+/* imago ad S + acta post S + massae suppletae = fons */
+interior vacuum
+_sectio_ex_imagine (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _fons_restitutionis(p);
+      Volumen* meta;
+    character  via[CXXVIII];
+    character  hex[SIGILLUM_HEX_MENSURA];
+          Xar* acta;
+          s64  seq    = -I;
+          s64  massa  = -I;
+          i32  k;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    _via_nova(via, "ex_imagine");
+    CREDO_NECESSE(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+    CREDO_VERUM(seq == (s64)IX);
+
+    /* fons pergit post imaginem */
+    CREDO_NECESSE(volumen_plagulam_condere(fons, _lit("post/d.txt", p),
+        _lit("post imaginem", p), "genita"));
+    /* eadem via iterum cum contento novo: manifestum mutatur */
+    CREDO_NECESSE(volumen_plagulam_condere(fons, _lit("post/d.txt", p),
+        _lit("post imaginem iterum", p), "vendicata:x"));
+    CREDO_NECESSE(volumen_plagulam_removere(fons, _lit("imagines/c.txt",
+        p)));
+    CREDO_NECESSE(volumen_massam_condere(fons, _lit("nuda post", p),
+        hex));
+    CREDO_NECESSE(volumen_actum_appendere(fons, "nota.scripta",
+        _lit("{\"post\":1}", p)) == (s64)XIII);
+
+    meta = volumen_aperire_aut_creare(p, via);
+    CREDO_NECESSE_NON_NIHIL(meta);
+    CREDO_NECESSE(_massas_vacuas_ponere(fons, meta, massa, p));
+    acta = arca_volumen_acta_post(fons, seq, M, M * M, p);
+    CREDO_NECESSE(acta && xar_numerus(acta) == IV);
+    per (k = ZEPHYRUM; k < xar_numerus(acta); k++)
+    {
+        CREDO_NECESSE(arca_volumen_actum_restituere(meta,
+            (VolumenActum*)xar_obtinere(acta, k)));
+    }
+    CREDO_NECESSE(_massas_supplere(fons, meta, p));
+
+    _volumina_aequalia(fons, meta, p);
+    CREDO_VERUM(arca_volumen_massae_vacuae(meta) == ZEPHYRUM);
+    CREDO_VERUM(_numerus(meta, "SELECT SUM(length(contentum)) FROM"
+        " massae")
+        == _numerus(fons, "SELECT SUM(length(contentum)) FROM massae"));
+    {
+                   b32  inventum = FALSUM;
+                   Xar* plica = volumen_plicam_ad(meta, ZEPHYRUM, p);
+        VolumenPlagula* ultima;
+
+        CREDO_NECESSE(plica && xar_numerus(plica) == II);
+        ultima = (VolumenPlagula*)xar_obtinere(plica, I);
+        CREDO_CHORDA_AEQUALIS_LITERIS(ultima->via, "post/d.txt");
+        CREDO_CHORDA_AEQUALIS_LITERIS(ultima->origo, "vendicata:x");
+        CREDO_CHORDA_AEQUALIS_LITERIS(volumen_massam_promere(meta,
+            ultima->sigillum_hex, p, &inventum),
+            "post imaginem iterum");
+        /* tabula plagularum ipsa sigillum novum tenet */
+        CREDO_VERUM(_numerus(meta,
+            "SELECT COUNT(*) FROM plagulae p JOIN"
+            " massae m ON m.sigillum = p.sigillum WHERE p.via ="
+            " 'post/d.txt' AND length(m.contentum) = 20") == (s64)I);
+    }
+    /* ordines massarum idem ac in fonte */
+    CREDO_VERUM(_numerus(meta, "SELECT MAX(rowid) FROM massae")
+        == _numerus(fons, "SELECT MAX(rowid) FROM massae"));
+    volumen_claudere(meta);
+    _plagulam_delere(via);
+    volumen_claudere(fons);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "incarnatio", _sectio_incarnatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta post", _sectio_acta_post, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -872,6 +1470,13 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "imago: recusationes", _sectio_imago_recusationes, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "condere", _sectio_condere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "iter per acta", _sectio_iter_per_acta, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "ordo strictus", _sectio_ordo_strictus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "supplere", _sectio_supplere, NIHIL, NIHIL, "gravis", NIHIL },
+    { "ex imagine", _sectio_ex_imagine, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

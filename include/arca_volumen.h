@@ -110,4 +110,56 @@ arca_volumen_imaginem_scribere (
 constans character*
 arca_volumen_causa (vacuum);
 
+
+/* ==================================================
+ * RESTITUTIO (T4; arca-spec II.7, II.9) - volumen quod NEMO ALIUS
+ * apertum tenet
+ * ================================================== */
+
+/* volumen NOVUM VACUUM cum replica data: tabula actorum vacua (sine
+ * acto "volumen-creatum" quod volumen novum more solito scribit -
+ * acta restituenda seq I incipiunt). NIHIL si via iam exsistit aut
+ * replica non XXVI signa Crockford. */
+Volumen*
+arca_volumen_condere (
+               Piscina* piscina,
+    constans character* via,
+                chorda  replica);
+
+/* ordinem massae cum contento VACUO ponere si nullus est (ordo
+ * tabulae: ordo vocationum). VERUM etiam si iam aderat. */
+b32
+arca_volumen_massam_vacuam_ponere (
+    Volumen* volumen,
+     chorda  sigillum);
+
+/* actum VERBATIM restituere: actum->seq debet esse numerus proximus
+ * (seq ultimum + I); omnes columnae ut datae (seq_originis actus
+ * proprii cum seq aequalis NULL scribitur, basis absens NULL - ut
+ * volumen ipsum scribit). Effectus plagulae ut volumen originale
+ * fecit: "plagula-condita" ponit, "plagula-remota" tollit - actus
+ * replicae PROPRIAE in via sua, alienae sub "aliena/<replica>/".
+ * Massa quam plagula condita nominat iam adesse debet (vel vacua).
+ * FALSUM = nihil scriptum. */
+b32
+arca_volumen_actum_restituere (
+                  Volumen* volumen,
+    constans VolumenActum* actum);
+
+/* contentum massae ex filo supplere: ordo sigilli adesse debet;
+ * SHA-256 fili sigillo aequalis esse debet (aliter FALSUM, ordo
+ * vacuus manet). Ordo iam plenus: VERUM, filum non legitur. Per
+ * partes (memoria finita). */
+b32
+arca_volumen_massam_supplere (
+               Volumen* volumen,
+                chorda  sigillum,
+    constans character* via_fili);
+
+/* massae quarum contentum adhuc vacuum est (praeter massam chordae
+ * vacuae, cuius contentum vere vacuum est); -I si vitium */
+s32
+arca_volumen_massae_vacuae (
+    Volumen* volumen);
+
 #endif /* ARCA_VOLUMEN_H */

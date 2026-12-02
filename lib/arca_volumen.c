@@ -11,8 +11,10 @@
  *   praesentia(clavis, valor) - per volumen_praesens_* */
 #include "arca_volumen.h"
 #include "filum.h"
+#include "json.h"
 #include "moneta.h"
 #include "scrinium.h"
+#include "sigillum.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -654,5 +656,500 @@ arca_volumen_imaginem_scribere (
     {
         _imaginem_delere(via_exitus);
     }
+    redde bene;
+}
+
+
+/* ==================================================
+ * restitutio (T4)
+ * ================================================== */
+
+#define CROCKFORD        "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+#define SIGILLUM_VACUI \
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+#define CAPSA_RIVI       (LXIV * MXXIV)
+
+interior b32
+_replica_valida (
+    chorda replica)
+{
+    i32 k;
+
+    si (!replica.datum || replica.mensura != MONETA_ULID_MENSURA - I)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < (i32)replica.mensura; k++)
+    {
+        si (   replica.datum[k] == ZEPHYRUM
+            || !strchr(CROCKFORD, (integer)replica.datum[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior b32
+_sigillum_validum (
+    chorda sigillum)
+{
+    i32 k;
+
+    si (!sigillum.datum || sigillum.mensura != II * SIGILLUM_OCTETI)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < (i32)sigillum.mensura; k++)
+    {
+        i8 o = sigillum.datum[k];
+
+        si (!((o >= '0' && o <= '9') || (o >= 'a' && o <= 'f')))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+Volumen*
+arca_volumen_condere (
+               Piscina* piscina,
+    constans character* via,
+                chorda  replica)
+{
+      Volumen* v;
+     Scrinium* s;
+    character  titulus[XXXII];
+       chorda  clavis;
+          b32  bene;
+
+    si (   !piscina || !via || !_replica_valida(replica)
+        || filum_existit(via))
+    {
+        redde NIHIL;
+    }
+    v = volumen_aperire_aut_creare(piscina, via);
+    si (!v)
+    {
+        _imaginem_delere(via);
+        redde NIHIL;
+    }
+    /* volumen novum actum "volumen-creatum" et replicam novam habet:
+     * tabula actorum vacuatur (cum numeratore) et replica data
+     * ponitur; reapertum eam legit */
+    s = volumen_scrinium(v);
+    strcpy(titulus, "volumen/replica");
+    clavis.datum    = (i8*)titulus;
+    clavis.mensura  = (i32)strlen(titulus);
+    bene =    scrinium_exsequi(s, "DELETE FROM acta")
+           && scrinium_exsequi(s, "DELETE FROM sqlite_sequence WHERE"
+                  " name = 'acta'")
+           && volumen_praesens_ponere(v, clavis, replica);
+    volumen_claudere(v);
+    v = bene ? volumen_aperire_aut_creare(piscina, via) : NIHIL;
+    si (   !v || !chorda_aequalis(volumen_replica(v), replica)
+        || volumen_seq_ultimum(v) != ZEPHYRUM)
+    {
+        si (v)
+        {
+            volumen_claudere(v);
+        }
+        _imaginem_delere(via);
+        redde NIHIL;
+    }
+    redde v;
+}
+
+b32
+arca_volumen_massam_vacuam_ponere (
+    Volumen* volumen,
+     chorda  sigillum)
+{
+    ScriniumEnuntiatum* e;
+               integer  gradus;
+
+    si (!volumen || !_sigillum_validum(sigillum))
+    {
+        redde FALSUM;
+    }
+    e = scrinium_praeparare(volumen_scrinium(volumen),
+        "INSERT OR IGNORE INTO massae (sigillum, contentum) VALUES"
+        " (?, zeroblob(0))");
+    si (!e)
+    {
+        redde FALSUM;
+    }
+    scrinium_ligare_textum(e, I, sigillum);
+    gradus = scrinium_gradi(e);
+    scrinium_finire(e);
+    redde gradus == SCRINIUM_FACTUM;
+}
+
+s32
+arca_volumen_massae_vacuae (
+    Volumen* volumen)
+{
+    s64 numerus = ZEPHYRUM;
+
+    si (   !volumen
+        || !_numerum_quaerere(volumen_scrinium(volumen),
+               "SELECT COUNT(*) FROM massae WHERE length(contentum) = 0"
+               " AND sigillum != '" SIGILLUM_VACUI "'", &numerus))
+    {
+        redde -I;
+    }
+    redde (s32)numerus;
+}
+
+/* via manifesti pro acto plagulae: actus proprii via ipsa, alieni
+ * "aliena/<replica>/<via>" (ut volumen_actum_importare) */
+interior chorda
+_via_manifesti (
+                  Volumen* volumen,
+    constans VolumenActum* a,
+                   chorda  via,
+                  Piscina* p)
+{
+    chorda exitus;
+       i32 n;
+
+    si (chorda_aequalis(a->identitas.replica, volumen_replica(volumen)))
+    {
+        redde via;
+    }
+    n = VII + (i32)a->identitas.replica.mensura + I + (i32)via.mensura;
+    exitus.datum = (i8*)piscina_allocare(p, (memoriae_index)(n + I));
+    exitus.mensura = n;
+    memcpy(exitus.datum, "aliena/", VII);
+    memcpy(exitus.datum + VII, a->identitas.replica.datum,
+        (size_t)a->identitas.replica.mensura);
+    exitus.datum[VII + a->identitas.replica.mensura] = '/';
+    memcpy(exitus.datum + VII + a->identitas.replica.mensura + I,
+        via.datum, (size_t)via.mensura);
+    redde exitus;
+}
+
+b32
+arca_volumen_actum_restituere (
+                  Volumen* volumen,
+    constans VolumenActum* actum)
+{
+    ScriniumEnuntiatum* e;
+              Scrinium* s;
+               Piscina* p;
+                chorda  via;
+                chorda  sigillum;
+                chorda  origo;
+                   s64  ultimum = ZEPHYRUM;
+                   b32  condita;
+                   b32  remota;
+                   b32  propria = FALSUM;
+                   b32  proprius;
+                   b32  bene = FALSUM;
+               integer  gradus;
+
+    si (   !volumen || !actum || actum->identitas.hora <= ZEPHYRUM
+        || actum->genus.mensura < I
+        || actum->identitas.replica.mensura < I
+        || volumen_replica(volumen).mensura < I)
+    {
+        redde FALSUM;
+    }
+    s = volumen_scrinium(volumen);
+    si (   !_numerum_quaerere(s,
+        "SELECT COALESCE(MAX(seq), 0) FROM acta",
+               &ultimum)
+        || actum->seq != ultimum + I)
+    {
+        redde FALSUM;
+    }
+    p = piscina_generare_dynamicum("arca_restituere", IV * MXXIV);
+    si (!p)
+    {
+        redde FALSUM;
+    }
+    via.datum = NIHIL;
+    via.mensura = ZEPHYRUM;
+    sigillum = via;
+    origo = via;
+    condita = chorda_aequalis_literis(actum->genus, "plagula-condita");
+    remota = chorda_aequalis_literis(actum->genus, "plagula-remota");
+    si (condita || remota)
+    {
+        JsonResultus r = json_legere(actum->datum, p);
+
+        si (!r.successus)
+        {
+            salta finis;
+        }
+        via = json_capere_chorda(r.radix, "via", via);
+        si (via.mensura < I)
+        {
+            salta finis;
+        }
+        via = _via_manifesti(volumen, actum, via, p);
+        si (condita)
+        {
+            sigillum = json_capere_chorda(r.radix, "sigillum",
+                sigillum);
+            origo = json_capere_chorda(r.radix, "origo", origo);
+            si (!_sigillum_validum(sigillum))
+            {
+                salta finis;
+            }
+            e = scrinium_praeparare(s,
+                "SELECT 1 FROM massae WHERE sigillum = ?");
+            si (!e)
+            {
+                salta finis;
+            }
+            scrinium_ligare_textum(e, I, sigillum);
+            gradus = scrinium_gradi(e);
+            scrinium_finire(e);
+            si (gradus != SCRINIUM_ORDO)
+            {
+                salta finis;
+            }
+        }
+    }
+    propria = !volumen_in_transactione(volumen);
+    si (propria && !scrinium_incipere(s))
+    {
+        propria = FALSUM;
+        salta finis;
+    }
+    e = scrinium_praeparare(s,
+        "INSERT INTO acta (seq, momentum, genus, datum, hora, machina,"
+        " basis_hora, basis_machina, replica, basis_replica,"
+        " seq_originis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    si (!e)
+    {
+        salta revolve;
+    }
+    proprius = chorda_aequalis(actum->identitas.replica,
+        volumen_replica(volumen));
+    scrinium_ligare_numerum(e, I, actum->seq);
+    scrinium_ligare_textum(e, II, actum->momentum);
+    scrinium_ligare_textum(e, III, actum->genus);
+    scrinium_ligare_textum(e, IV, actum->datum);
+    scrinium_ligare_numerum(e, V, actum->identitas.hora);
+    scrinium_ligare_textum(e, VI, actum->identitas.machina);
+    si (actum->basis.hora > ZEPHYRUM)
+    {
+        scrinium_ligare_numerum(e, VII, actum->basis.hora);
+        scrinium_ligare_textum(e, VIII, actum->basis.machina);
+        scrinium_ligare_textum(e, X, actum->basis.replica);
+    }
+    alioquin
+    {
+        scrinium_ligare_nihil(e, VII);
+        scrinium_ligare_nihil(e, VIII);
+        scrinium_ligare_nihil(e, X);
+    }
+    scrinium_ligare_textum(e, IX, actum->identitas.replica);
+    /* actus proprius in numeratione sua: NULL, ut volumen scribit */
+    si (   proprius
+        && (   actum->seq_originis <= ZEPHYRUM
+            || actum->seq_originis == actum->seq))
+    {
+        scrinium_ligare_nihil(e, XI);
+    }
+    alioquin
+    {
+        scrinium_ligare_numerum(e, XI, actum->seq_originis > ZEPHYRUM
+            ? actum->seq_originis : actum->seq);
+    }
+    gradus = scrinium_gradi(e);
+    scrinium_finire(e);
+    si (gradus != SCRINIUM_FACTUM)
+    {
+        salta revolve;
+    }
+    si (condita || remota)
+    {
+        e = scrinium_praeparare(s, condita
+            ? "INSERT INTO plagulae (via, sigillum, origo, momentum)"
+              " VALUES (?, ?, ?, ?) ON CONFLICT(via) DO UPDATE SET"
+              " sigillum = excluded.sigillum, origo = excluded.origo,"
+              " momentum = excluded.momentum"
+            : "DELETE FROM plagulae WHERE via = ?");
+        si (!e)
+        {
+            salta revolve;
+        }
+        scrinium_ligare_textum(e, I, via);
+        si (condita)
+        {
+            scrinium_ligare_textum(e, II, sigillum);
+            scrinium_ligare_textum(e, III, origo);
+            scrinium_ligare_textum(e, IV, actum->momentum);
+        }
+        gradus = scrinium_gradi(e);
+        scrinium_finire(e);
+        si (gradus != SCRINIUM_FACTUM)
+        {
+            salta revolve;
+        }
+    }
+    bene = !propria || scrinium_committere(s);
+    si (bene)
+    {
+        salta finis;
+    }
+
+revolve:
+    si (propria)
+    {
+        (vacuum)scrinium_revolvere(s);
+    }
+    bene = FALSUM;
+
+finis:
+    piscina_destruere(p);
+    redde bene;
+}
+
+b32
+arca_volumen_massam_supplere (
+               Volumen* volumen,
+                chorda  sigillum,
+    constans character* via_fili)
+{
+      ScriniumEnuntiatum* e;
+                Scrinium* s;
+           ScriniumMassa* massa   = NIHIL;
+    FilumOctetorumLector* lector  = NIHIL;
+                 Piscina* p;
+       SigillumContextus  contextus;
+                Sigillum  computatum;
+               character  hex[SIGILLUM_HEX_MENSURA];
+                      i8* capsa;
+          memoriae_index  mensura;
+                     s64  ordo       = ZEPHYRUM;
+                     s64  longitudo  = ZEPHYRUM;
+                     s64  scripta    = ZEPHYRUM;
+                 integer  gradus;
+                     b32  bene = FALSUM;
+
+    si (!volumen || !via_fili || !_sigillum_validum(sigillum))
+    {
+        redde FALSUM;
+    }
+    s = volumen_scrinium(volumen);
+    e = scrinium_praeparare(s,
+        "SELECT rowid, length(contentum) FROM massae WHERE sigillum = ?");
+    si (!e)
+    {
+        redde FALSUM;
+    }
+    scrinium_ligare_textum(e, I, sigillum);
+    gradus = scrinium_gradi(e);
+    si (gradus == SCRINIUM_ORDO)
+    {
+        ordo       = scrinium_columna_numerus(e, 0);
+        longitudo  = scrinium_columna_numerus(e, I);
+    }
+    scrinium_finire(e);
+    si (gradus != SCRINIUM_ORDO)
+    {
+        redde FALSUM;
+    }
+    /* iam plena (aut massa chordae vacuae, vere vacua): nihil */
+    si (   longitudo > ZEPHYRUM
+        || (   sigillum.mensura == II * SIGILLUM_OCTETI
+            && memcmp(sigillum.datum, SIGILLUM_VACUI,
+                   II * SIGILLUM_OCTETI) == ZEPHYRUM))
+    {
+        redde VERUM;
+    }
+    si (!filum_existit(via_fili))
+    {
+        redde FALSUM;
+    }
+    mensura = filum_mensura(via_fili);
+    si (mensura == ZEPHYRUM || mensura > (memoriae_index)0x7fffffff)
+    {
+        redde FALSUM;
+    }
+    p = piscina_generare_dynamicum("arca_supplere", II * CAPSA_RIVI);
+    si (!p)
+    {
+        redde FALSUM;
+    }
+    si (!scrinium_exsequi(s, "SAVEPOINT arca_supplere"))
+    {
+        piscina_destruere(p);
+        redde FALSUM;
+    }
+    e = scrinium_praeparare(s,
+        "UPDATE massae SET contentum = ? WHERE rowid = ?");
+    si (!e)
+    {
+        salta revolve;
+    }
+    scrinium_ligare_massam_nullam(e, I, (i32)mensura);
+    scrinium_ligare_numerum(e, II, ordo);
+    gradus = scrinium_gradi(e);
+    scrinium_finire(e);
+    si (gradus != SCRINIUM_FACTUM)
+    {
+        salta revolve;
+    }
+    lector  = filum_octeti_aperire(via_fili, p);
+    massa   = scrinium_massam_aperire(s, "massae", "contentum", ordo,
+        VERUM);
+    capsa   = (i8*)piscina_allocare(p, CAPSA_RIVI);
+    si (!lector || !massa || !capsa)
+    {
+        salta revolve;
+    }
+    sigillum_incipere(&contextus);
+    per (;;)
+    {
+        s32 k = filum_octeti_legere(lector, capsa, CAPSA_RIVI);
+
+        si (k < ZEPHYRUM)
+        {
+            salta revolve;
+        }
+        si (k == ZEPHYRUM)
+        {
+            frange;
+        }
+        si (   scripta + (s64)k > (s64)mensura
+            || !scrinium_massam_scribere(massa, capsa, (i32)k,
+                   (i32)scripta))
+        {
+            salta revolve;
+        }
+        sigillum_addere(&contextus, capsa, (memoriae_index)k);
+        scripta += (s64)k;
+    }
+    computatum = sigillum_finire(&contextus);
+    sigillum_hex(&computatum, hex);
+    si (   scripta != (s64)mensura
+        || memcmp(hex, sigillum.datum, II * SIGILLUM_OCTETI)
+            != ZEPHYRUM)
+    {
+        salta revolve;
+    }
+    bene = VERUM;
+
+revolve:
+    si (massa)
+    {
+        scrinium_massam_claudere(massa);
+    }
+    si (lector)
+    {
+        filum_octeti_claudere(lector);
+    }
+    si (!bene)
+    {
+        (vacuum)scrinium_exsequi(s, "ROLLBACK TO arca_supplere");
+    }
+    (vacuum)scrinium_exsequi(s, "RELEASE arca_supplere");
+    piscina_destruere(p);
     redde bene;
 }

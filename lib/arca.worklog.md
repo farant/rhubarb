@@ -453,3 +453,55 @@ nothing has been sealed outside tests.
   The test now requires the exact reason, and the plant is red.
 - Plant runs that abort mid-test leave `/tmp/arca_*.volumen` files;
   removed by hand afterwards.
+
+## 2026-12-01 - P2 T4: arca_volumen, restore side
+
+- `arca_volumen_condere` (an empty volumen with a given replica id),
+  `arca_volumen_massam_vacuam_ponere`, `arca_volumen_actum_restituere`,
+  `arca_volumen_massam_supplere`, `arca_volumen_massae_vacuae`.
+- **`condere`**: volumen creates a file with a `volumen-creatum` act
+  and a fresh replica id. So: create it the ordinary way, empty the
+  act table and its counter, write the wanted replica id into
+  `praesentia`, close, reopen. The reopened volumen reads the replica
+  id and adds no act (the creation act is only written when the file
+  did not exist).
+- **`actum_restituere`** writes one act with its own number, which
+  must be the next one. It writes NULL where volumen itself writes
+  NULL: `seq_originis` of an own act in its own numbering, and the
+  three basis columns when there is no basis. Then the file effect,
+  as the original volumen applied it: `plagula-condita` upserts the
+  manifest row, `plagula-remota` deletes it; an own act at its path,
+  a foreign one under `aliena/<replica>/`. "Own" means the act's
+  replica equals this volumen's, which is why restore keeps the
+  replica id. The manifest row's time is the act's time.
+- The whole act (row + manifest change) is one transaction, joining
+  the caller's if one is open, so a restore can batch.
+- **`massam_supplere`** fills a row whose content is empty: sets a
+  zero blob of the file's size, streams the file in 64 KiB pieces
+  while hashing, and rolls back to a savepoint if the SHA-256 is not
+  the row's hash. A row already full is left alone and the file is
+  not read. A 20 MiB blob is tested.
+- The empty-string blob has truly empty content, so it is "full" by
+  definition and is not counted by `massae_vacuae`.
+- **The key equality test** ("ex imagine"): snapshot at act 9; the
+  source goes on (a file created, the same path overwritten, another
+  removed, a bare blob, a plain act); the snapshot + the later acts
+  written back + blobs filled equals the source in acts (every
+  column and number), manifest, blob table positions and contents.
+- Tests: `probatio_arca_volumen` now 15 sections, 352 checks; the
+  five new sections were red first (link) and green on the first run
+  of the implementation.
+- Plants (17 attempts; file restored identical). Red: foreign path
+  not prefixed; next number not checked; own `seq_originis` not NULL;
+  removal not applied; overwrite not applied (after I added an
+  overwrite to the test); hash not compared; no rollback after a bad
+  file; act table not emptied; counter not reset; empty-string blob
+  counted; full row rewritten; transaction never committed.
+  **Green, weak test:** "basis absent stored as 0 instead of NULL"
+  passed because one query lumped three columns together; now one
+  check per column, plus a check that the fixture has both kinds.
+  **Green, equivalent:** skipping the hash-format check on a
+  `plagula-condita` (the blob-row lookup refuses it anyway). Two of
+  my first plants were bad (one did not compile, one did not change
+  behaviour) and were rewritten.
+- `volumen` and `communio` suites still pass.
