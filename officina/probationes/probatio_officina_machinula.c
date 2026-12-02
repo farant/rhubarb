@@ -2319,6 +2319,119 @@ _sectio_aedificata_altera (
 
 
 /* ==================================================
+ * PROBARE: qsort (M5b II.6b) per aureum fixa/ordinatio.medulla -
+ * aedificatum quod comparatorem interpretatum, aedificatum aut
+ * absentem REVOCAT; ordo aequalium idem ac qsort hospitis
+ * ================================================== */
+
+nomen structura {
+    s32 clavis;
+    s32 index;
+} ParOrdinationis;
+
+interior integer
+_claves_hospitis_comparare (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    redde (integer)(((constans ParOrdinationis*)a)->clavis
+        - ((constans ParOrdinationis*)b)->clavis);
+}
+
+interior vacuum
+_sectio_qsort (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans sanae[] = {
+        "integri_ascendentes", "vacua_et_singula",
+        "catenae_per_aedificatum", "ordinatio_interior",
+        "multa_ordinata", "paria_ordinat"
+    };
+                chorda textus = _plagulam_legere(c->piscina,
+                    "officina/probationes/fixa/ordinatio.medulla");
+                   i32 linea_erroris = ZEPHYRUM;
+        MedullaModulus* modulus;
+                 Regio* regio;
+               Conexio* conexio;
+             Machinula* machinula;
+       MachinulaExitus  exitus;
+       ParOrdinationis  hospitis[LXIV];
+       constans vacuum* paria;
+          constans s32* vocationes;
+                   s32  k;
+
+    CREDO_NECESSE (textus.mensura > ZEPHYRUM);
+    modulus = medulla_textum_legere(c->piscina, textus,
+        &linea_erroris);
+    CREDO_NECESSE_NON_NIHIL (modulus);
+    regio    = regio_generare(c->piscina);
+    conexio  = conexio_creare(c->piscina, regio);
+    CREDO_NECESSE (conexio_modulum_addere(conexio, modulus)
+        && conexio_nectere(conexio));
+    machinula = machinula_creare(c->piscina, conexio, regio);
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    _sanas_currere(machinula, sanae,
+        (s32)(magnitudo(sanae) / magnitudo(sanae[ZEPHYRUM])));
+
+    /* ordo aequalium: idem ac qsort hospitis super eadem data */
+    per (k = ZEPHYRUM; k < LXIV; k++)
+    {
+        hospitis[k].clavis  = (k * VII) % V;
+        hospitis[k].index   = k;
+    }
+    qsort(hospitis, LXIV, magnitudo(ParOrdinationis),
+        _claves_hospitis_comparare);
+    paria = conexio_sedes_quaerere(conexio, _ch("paria"));
+    CREDO_NECESSE_NON_NIHIL (paria);
+    CREDO_AEQUALIS_S32 ((s32)memcmp(paria, hospitis,
+        magnitudo(hospitis)), ZEPHYRUM);
+
+    /* comparator ruit: halitus eius stat, interpres superest */
+    exitus = machinula_currere(machinula, _ch("comparator_ruit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "divisio per zephyrum"));
+    /* post halitum comparator NON iterum vocatur */
+    vocationes = conexio_sedes_quaerere(conexio, _ch("vocationes"));
+    CREDO_NECESSE_NON_NIHIL (vocationes);
+    CREDO_AEQUALIS_S32 (*vocationes, I);
+    exitus = machinula_currere(machinula, _ch("post_ruinam"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+
+    /* comparator absens: decipula nominata */
+    exitus = machinula_currere(machinula, _ch("comparator_abest"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_DECIPULA);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "decipula vocata: ignota_comparatio"));
+
+    /* longjmp ex comparatore: nominatim */
+    exitus = machinula_currere(machinula, _ch("comparator_salit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "qsort: longjmp ex comparatore"));
+
+    /* tabula non mappata: vitium ANTE comparationem ullam */
+    exitus = machinula_currere(machinula, _ch("tabula_insana"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_CHORDA_CONTINET (exitus.nuntius, _ch("memoria"));
+    vocationes = conexio_sedes_quaerere(conexio, _ch("vocationes"));
+    CREDO_NECESSE_NON_NIHIL (vocationes);
+    CREDO_AEQUALIS_S32 (*vocationes, ZEPHYRUM);
+
+    exitus = machinula_currere(machinula, _ch("mensura_superfluens"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "qsort: mensura superfluens"));
+
+    exitus = machinula_currere(machinula, _ch("post_ruinam"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+    regio_destruere(regio);
+}
+
+
+/* ==================================================
  * PROBARE: datum externum absens (M5b II.1b) - lectio, scriptura et
  * index longinquus per symbolum datorum insolutum HALITU NOMINATO
  * finiuntur (olim: octeti descriptoris decipulae, globalia vicina,
@@ -2444,6 +2557,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "sscanf", _sectio_sscanf, NIHIL, NIHIL, NIHIL, NIHIL },
     { "libc II", _sectio_aedificata_altera, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "qsort", _sectio_qsort, NIHIL, NIHIL, NIHIL, NIHIL },
     { "datum externum absens", _sectio_datum_absens, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

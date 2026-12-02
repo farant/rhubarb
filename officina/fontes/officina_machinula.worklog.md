@@ -698,3 +698,81 @@ zero - the test now dirties and frees a block first) and calloc
 without the overflow check (2^32 * 2^32 wraps to exactly 0, which the
 allocator refuses anyway - the test now also uses a product that
 wraps to 2).
+
+## 2026-12-02 — M5b II.6b: qsort (a built-in that calls back)
+
+First built-in that calls back into interpreted code. Added outside
+the plan with Fran's word (20 suites stopped at the qsort trap).
+
+How it works. `_aed_qsort` runs the HOST qsort over the guest array
+(same order of equal elements as the clang build; the test compares
+64 pairs with tied keys against the host's own result). The host
+comparator `_ordinationis_comparator` is a thunk: the host qsort has
+no context argument, so the current sort sits in the static
+`_ordinatio` and is saved and restored around the call (a comparator
+may itself call qsort). The thunk calls `_functionem_revocare`, which
+handles all four descriptor kinds:
+
+- INTERPRETATUM: push a frame, remember its `series` in
+  `m->revocatio_series`, and step `machinula_gradus` until REDDE sees
+  that series, stores the value in `m->revocatio_fructus` and pops.
+  The prior series is restored, so callbacks nest.
+- NATIVUM: `_nativum_vocare` directly (all arguments i64, s64 back).
+- AEDIFICATUM: `_aedificatum_vocare` (strcmp as a comparator works).
+- DECIPULA: halt "decipula vocata: <name>", genus DECIPULA.
+
+Things that are not obvious:
+
+- The host qsort cannot be interrupted. After a halt in the
+  comparator the thunk sets `defecit` and answers 0 (equal) to every
+  further comparison without calling anything, and `_aed_qsort`
+  returns FALSUM once the host returns. For an interpreted comparator
+  the halted machine would refuse to step anyway; for a NATIVE
+  comparator it would run and fault again on every comparison - the
+  flag is what stops that (test: counter `ictus` must be 1).
+- longjmp out of a comparator would unwind interpreter frames under a
+  host qsort that is still on the C stack. Detected after each step
+  (frame depth below the callback frame, or a different series at
+  that depth) and halted by name: "qsort: longjmp ex comparatore".
+- A pause point (PAUSA) inside the comparator is stepped over: pausing
+  would leave the host qsort half done.
+- The whole array is probed before the host touches it, and
+  numerus * mensura is checked for overflow ("qsort: mensura
+  superfluens") - otherwise a wrapped product probes 2 bytes and the
+  host sorts the real size.
+- Native code may not call qsort: the escape mechanism holds ONE
+  pending call, and a callback from inside a built-in would need a
+  second. `machinula_aedificatum_interpretis` is true for qsort, so
+  the backend refuses the CALLER by name ("dorsum: aedificatum
+  interpretis solius") and it stays interpreted; the comparator
+  itself may be native. Census: 56 functions refused for this reason.
+
+Speed: the REDDE path gained one compare (`t->series ==
+m->revocatio_series`). Measured back to back on a quiet machine,
+median of 5: 185.0 / 1014.5 / 1063.4 ms before, 180.7 / 1015.8 /
+1051.0 ms after. No measurable cost.
+
+Plants: 13, all red, source IDEM. The road there found three weak
+tests and one mistake of mine:
+
+- The nested-sort fixture could not see "inner comparator left in
+  place": both orders agreed. Rows are now {4,9,8} {5,3,6} {7,2,9}
+  {8,9,0}: ascending by first element, descending by minimum. (My
+  first rewrite had tied minimums and a wrong expectation; the suite
+  went red on a correct interpreter and 11 plants ran against a red
+  baseline - void, all rerun.)
+- "Array not probed" was green: the comparator read its arguments
+  BEFORE counting the call, so "zero calls" held either way. The
+  fixture now uses a comparator that counts first.
+- "Halt in the comparator not remembered" was green: see the first
+  bullet above; only a native comparator shows it. New native test.
+
+A hang worth knowing. One plant made `_functionem_revocare` return
+FALSUM with no halt recorded. The test binary then spun for 3 h 45
+min (224 CPU minutes) until killed. No real path does this - every
+FALSUM today follows a `_vitium` - but a future built-in that returns
+FALSUM and forgets the halt would hang the interpreter instead of
+stopping with a message. Not fixed here (outside the task); filed as
+a wish. The plant was replaced by one that skips the call.
+
+Not built: bsearch (no callers in the sweep).

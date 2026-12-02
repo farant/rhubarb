@@ -2921,6 +2921,126 @@ _sectio_dorsum_aedificata_altera (
         machinula_aedificatum_quaerere(_ch("calloc"))));
 }
 
+/* M5b II.6b: qsort tabulata interpretis tangit (revocatio) - functio
+ * quae eum vocat nativa fieri non potest, recusatur nominatim et
+ * interpretata currit; comparator NATIVUS ab ea revocatur.
+ * $ordinat: {3, 1, 2, 0} ordinata -> 0 * M + 1 * C + 2 * X + 3 =
+ * CXXIII. */
+#define TEXTUS_ORDINATIONIS \
+    "modulus \"ordinatio_nativa.medulla\"\n" \
+    "\n" \
+    "externum $qsort (i64, i64, i64, i64) -> vacuum\n" \
+    "\n" \
+    "functio $comparat (i64 %a, i64 %b) -> s32\n" \
+    "@initium:\n" \
+    "    %x = legere.s32 %a\n" \
+    "    %y = legere.s32 %b\n" \
+    "    %d = subtrahere.s32 %x, %y\n" \
+    "    redde %d\n" \
+    "\n" \
+    "functio $ruens (i64 %a, i64 %b) -> s32\n" \
+    "@initium:\n" \
+    "    %p = locus $ictus\n" \
+    "    %v = legere.s32 %p\n" \
+    "    %w = addere.s32 %v, 1\n" \
+    "    scribere.s32 %p, %w\n" \
+    "    %z = subtrahere.i64 %a, %a\n" \
+    "    %x = legere.s32 %z\n" \
+    "    redde %x\n" \
+    "\n" \
+    "functio $ruit () -> s32\n" \
+    "@initium:\n" \
+    "    %p = arca 16, 4\n" \
+    "    scribere.s32 %p, 3\n" \
+    "    %q = addere.i64 %p, 4\n" \
+    "    scribere.s32 %q, 1\n" \
+    "    %r = addere.i64 %p, 8\n" \
+    "    scribere.s32 %r, 2\n" \
+    "    %s = addere.i64 %p, 12\n" \
+    "    scribere.s32 %s, 0\n" \
+    "    %f = locus $ruens\n" \
+    "    vocare $qsort, i64 %p, i64 4, i64 4, i64 %f\n" \
+    "    redde 7\n" \
+    "\n" \
+    "functio $ordinat () -> s32\n" \
+    "@initium:\n" \
+    "    %p = arca 16, 4\n" \
+    "    scribere.s32 %p, 3\n" \
+    "    %q = addere.i64 %p, 4\n" \
+    "    scribere.s32 %q, 1\n" \
+    "    %r = addere.i64 %p, 8\n" \
+    "    scribere.s32 %r, 2\n" \
+    "    %s = addere.i64 %p, 12\n" \
+    "    scribere.s32 %s, 0\n" \
+    "    %f = locus $comparat\n" \
+    "    vocare $qsort, i64 %p, i64 4, i64 4, i64 %f\n" \
+    "    %a = legere.s32 %p\n" \
+    "    %b = legere.s32 %q\n" \
+    "    %c = legere.s32 %r\n" \
+    "    %d = legere.s32 %s\n" \
+    "    %t = multiplicare.s32 %a, 10\n" \
+    "    %t = addere.s32 %t, %b\n" \
+    "    %t = multiplicare.s32 %t, 10\n" \
+    "    %t = addere.s32 %t, %c\n" \
+    "    %t = multiplicare.s32 %t, 10\n" \
+    "    %t = addere.s32 %t, %d\n" \
+    "    redde %t\n" \
+    "\n" \
+    "datum $ictus magnitudo 4 ordinatio 4\n" \
+    "    octeti 00000000\n"
+
+interior vacuum
+_sectio_dorsum_ordinatio (
+    CredoContextus* c)
+{
+       Machinula* m;
+    StatusCursus  s;
+          chorda  causa;
+             s32* ictus;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina, TEXTUS_ORDINATIONIS);
+    CREDO_NECESSE_NON_NIHIL (m);
+    /* lex (interpretata, comparator interpretatus) */
+    s = _statum_capere(c->piscina, m, "ordinat");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)CXXIII);
+    /* vocans recusatur nominatim; comparator nativus fit */
+    CREDO_FALSUM (machinula_nativum_compilare(m, _ch("ordinat"),
+        &causa));
+    CREDO_CHORDA_CONTINET (causa, chorda_ex_literis(
+        "dorsum: aedificatum interpretis solius", c->piscina));
+    CREDO_VERUM (machinula_nativum_compilare(m, _ch("comparat"),
+        &causa));
+    CREDO_VERUM (_signum_functionis("comparat")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    CREDO_VERUM (_signum_functionis("ordinat")
+        == (s64)CONEXIO_SIGNUM_INTERPRETATUM);
+    /* vocans interpretata comparatorem NATIVUM revocat */
+    s = _statum_capere(c->piscina, m, "ordinat");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)CXXIII);
+    CREDO_VERUM (machinula_aedificatum_interpretis(
+        machinula_aedificatum_quaerere(_ch("qsort"))));
+    /* comparator ruens post halitum NON iterum revocatur:
+     * interpretatus, deinde nativus - semel quisque */
+    ictus = conexio_sedes_quaerere(_conexio_sectionis, _ch("ictus"));
+    CREDO_NECESSE_NON_NIHIL (ictus);
+    s = _statum_capere(c->piscina, m, "ruit");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_VITIUM);
+    CREDO_AEQUALIS_S32 (*ictus, I);
+    CREDO_VERUM (machinula_nativum_compilare(m, _ch("ruens"), &causa));
+    CREDO_VERUM (_signum_functionis("ruens")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    *ictus  = ZEPHYRUM;
+    s       = _statum_capere(c->piscina, m, "ruit");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_VITIUM);
+    CREDO_AEQUALIS_S32 (*ictus, I);
+    s = _statum_capere(c->piscina, m, "ordinat");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)CXXIII);
+}
+
 interior vacuum
 _sectio_dorsum_aedificata (
     CredoContextus* c)
@@ -7291,6 +7411,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
         _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum libc altera", _sectio_dorsum_aedificata_altera,
+        _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
+    { "dorsum ordinatio", _sectio_dorsum_ordinatio,
         _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum argumenta multa", _sectio_dorsum_argumenta_multa,

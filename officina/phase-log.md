@@ -6857,3 +6857,57 @@ plan said one suite; five stop there), fscanf (3 suites, new).
 
 Tests: machinula "sscanf", "libc II"; sessio B3; nativum "dorsum
 libc altera"; demissio fixture. Plants: 28 red, IDEM.
+
+## 2026-12-02 — M5b II.6b: qsort (added outside the plan)
+
+INTENTIO. After II.6, 20 suites stopped at the qsort trap. qsort is
+different from every built-in so far: it calls back into the
+program. Fran approved adding it as its own task before II.7.
+
+RELATIO. Built: `qsort` as a built-in over the HOST qsort, with a
+callback helper `_functionem_revocare` that can call an interpreted,
+native or built-in function, or halt by name on a trap. Callbacks
+nest (qsort inside a comparator). Halts inside the comparator, a
+longjmp out of it, an unmapped array and an overflowing size all stop
+with a named message, and the interpreter runs on afterwards. Details
+in `fontes/officina_machinula.worklog.md`.
+
+Limit, named: native code cannot call qsort (the escape mechanism
+holds one pending call). The backend refuses such callers by name and
+they stay interpreted; comparators may be native.
+
+Sweep (476): 252 pass | 15 bad exit | 0 | 176 traps | 4 faults | 0
+crashes | 29 timeouts | 0 broken links. II.6 was 234 | 13 | 0 | 192 |
+4 | 0 | 33. STDOUT: 245 same, 3 differ (the same three), 1 without
+native, 3 excluded.
+
+- Newly passing (18): calendarium censura colloquia explicatio
+  fasciculum fasti_fontes functio herbarium mensura_quaestio
+  musicxml_suite musicxml norma_inferre plist sonus temperley tibia
+  vates xar.
+- New bad exits: argon2id, natura_quaesitor, tls_servus (the process
+  chain again), contractio (its own CREDO_NON_PENDET time guard, no
+  qsort involved).
+- New timeouts: musicxml_totalitas, natura_canones, plexus,
+  recensio_carminis - suites that used to stop at qsort and now run
+  into the 30 s limit.
+- New stops behind qsort: tanh (dithering_exemplaria), fstat
+  (horreum), tabula_nodorum_numerus (cyclotomia).
+
+Next stops, suites: sqlite3_vfs_find 103, socket 22, select 6,
+fscanf 3.
+
+Census: unchanged at 10,432 / 13,068 (79.8%), as predicted - the 56
+functions that call qsort moved from "trap" to "dorsum: aedificatum
+interpretis solius". Native support for them needs a nested escape;
+filed as a wish.
+
+Speed, interpreted, median of 5: 185.0 / 1014.5 / 1063.4 ms before,
+180.7 / 1015.8 / 1051.0 ms after.
+
+Tests: fixture `fixa/ordinatio.c` (golden pinned by demissio),
+machinula "qsort", nativum "dorsum ordinatio". Plants: 13 red, IDEM,
+after three weak tests were strengthened and one wrong expectation of
+mine was corrected (worklog). One plant hung the interpreter for
+hours: a built-in that fails without recording a halt loops forever.
+No real path does that today; filed as a wish.

@@ -177,6 +177,11 @@ structura Machinula {
      * instructionem promovet */
     i64 series_proxima;
     b32 saltus_factus;
+    /* M5b II.6b: revocatio - aedificatum functionem hospitatam vocat
+     * et fructum exspectat. series tabulati exspectati (0 = nulla;
+     * redde eam ad 0 ponit cum id tabulatum solvit) et valor eius */
+    i64 revocatio_series;
+    i64 revocatio_fructus;
     /* M5b I.2: directoria aperta (catena; nodi liberi iterum
      * adhibentur); machinula_ansas_claudere reliqua claudit */
     DirectoriumApertum* directoria;
@@ -3168,6 +3173,107 @@ _aed_atan2 (
     redde VERUM;
 }
 
+
+/* ==================================================
+ * M5b II.6b: qsort - aedificatum quod comparatorem REVOCAT
+ * ================================================== */
+
+interior b32
+_functionem_revocare (
+              Machinula* m,
+                    i64  inscriptio,
+           constans i64* argumenta,
+                    s32  numerus,
+     constans character* nuntius_saltus,
+                    i64* fructus);
+
+/* qsort hospitis comparatori contextum non tradit: ordinatio currens
+ * hic stat (servata et restituta circa qsort in comparatore) */
+hic_manens structura {
+    Machinula* machinula;
+          i64  comparator;
+          b32  defecit;
+} _ordinatio;
+
+/* comparator lateris hospitis: comparatorem hospitatum revocat. Post
+ * halitum omnia AEQUALIA reddit - qsort hospitis interrumpi nequit,
+ * ergo sine revocationibus ad finem currit */
+interior integer
+_ordinationis_comparator (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    i64 argumenta[II];
+    i64 fructus = ZEPHYRUM;
+
+    si (_ordinatio.defecit)
+    {
+        redde ZEPHYRUM;
+    }
+    argumenta[ZEPHYRUM]  = (i64)(memoriae_index)a;
+    argumenta[I]         = (i64)(memoriae_index)b;
+    si (!_functionem_revocare(_ordinatio.machinula,
+            _ordinatio.comparator, argumenta, II,
+            "qsort: longjmp ex comparatore", &fructus))
+    {
+        _ordinatio.defecit = VERUM;
+        redde ZEPHYRUM;
+    }
+    redde (integer)(s64)_canonicum(fructus, MEDULLA_TYPUS_S32);
+}
+
+/* qsort HOSPITIS (non algorithmus proprius): ordo aequalium idem ac
+ * in aedificato clang. Tabula tota ante probatur. */
+interior b32
+_aed_qsort (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    memoriae_index numerus = (memoriae_index)a[I];
+    memoriae_index mensura = (memoriae_index)a[II];
+               b32 defecit;
+    structura {
+        Machinula* machinula;
+              i64  comparator;
+              b32  defecit;
+    } prior;
+
+    (vacuum)n;
+    si (mensura != ZEPHYRUM && numerus > (memoriae_index)-I / mensura)
+    {
+        _vitium(m, "qsort: mensura superfluens");
+        redde FALSUM;
+    }
+    si (   numerus * mensura != ZEPHYRUM
+        && !_memoriam_probare(m, a[ZEPHYRUM], numerus * mensura))
+    {
+        redde FALSUM;
+    }
+    prior.machinula        = _ordinatio.machinula;
+    prior.comparator       = _ordinatio.comparator;
+    prior.defecit          = _ordinatio.defecit;
+    _ordinatio.machinula   = m;
+    _ordinatio.comparator  = a[III];
+    _ordinatio.defecit     = FALSUM;
+    si (numerus * mensura != ZEPHYRUM)
+    {
+        qsort((vacuum*)(memoriae_index)a[ZEPHYRUM], numerus, mensura,
+            _ordinationis_comparator);
+    }
+    defecit                = _ordinatio.defecit;
+    _ordinatio.machinula   = prior.machinula;
+    _ordinatio.comparator  = prior.comparator;
+    _ordinatio.defecit     = prior.defecit;
+    si (defecit)
+    {
+        redde FALSUM;   /* halitus iam positus */
+    }
+    *fr = ZEPHYRUM;
+    redde VERUM;
+}
+
 /* M5b I.3: aedificata processuum. fork NON purgat flumina (nec
  * nativum purgat - programma fflush ante vocat); in latere prolis
  * signum ponitur. */
@@ -3632,6 +3738,8 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "poll", _aed_poll, NIHIL },
     { "chmod", _aed_chmod, NIHIL },
     { "system", _aed_system, NIHIL },
+    /* M5b II.6b: revocatio */
+    { "qsort", _aed_qsort, NIHIL },
     /* M5b II.6: libc altera */
     { "sscanf", _aed_sscanf, NIHIL },
     { "clock_gettime", _aed_clock_gettime, NIHIL },
@@ -4291,7 +4399,8 @@ machinula_aedificatum_interpretis (
     redde aedificatum >= ZEPHYRUM
         && (i32)aedificatum < (i32)AEDIFICATA_NUMERUS
         && (   AEDIFICATA[aedificatum].pons == _aed_setjmp
-            || AEDIFICATA[aedificatum].pons == _aed_longjmp);
+            || AEDIFICATA[aedificatum].pons == _aed_longjmp
+            || AEDIFICATA[aedificatum].pons == _aed_qsort);
 }
 
 vacuum*
@@ -5604,6 +5713,17 @@ machinula_gradus (Machinula* m)
             }
             /* tabulatum solvere */
             m->stiva_cursor = t->basis_stivae;
+            si (t->series == m->revocatio_series)
+            {
+                /* tabulatum ab aedificato revocatum: valor
+                 * aedificato, non registro vocantis */
+                m->revocatio_fructus  = verbum;
+                m->revocatio_series   = ZEPHYRUM;
+                (vacuum)xar_removere_ultimum(m->tabulata);
+                m->tabulatum_summum = xar_obtinere(m->tabulata,
+                    (i32)xar_numerus(m->tabulata) - I);
+                frange;
+            }
             si (xar_numerus(m->tabulata) == I)
             {
                 _halitum_ponere(m, MACHINULA_BENE, (s64)verbum,
@@ -5932,6 +6052,125 @@ machinula_punctum_tollere (
             redde VERUM;
         }
     }
+    redde FALSUM;
+}
+
+/* M5b II.6b: REVOCATIO - aedificatum functionem per monstratorem
+ * (descriptorem) vocat et fructum eius accipit. Interpretata:
+ * tabulatum impellitur et gradus currunt donec ID tabulatum redit
+ * (redde series agnoscit). Nativa et aedificata directe. FALSUM =
+ * halitus positus (vitium in vocata, decipula, exit, longjmp extra
+ * vocatam). Punctum pausae in vocata NON sistit (transitur): pausa
+ * aedificatum hospitis in medio relinqueret.
+ * Solum ab interpretata: codex nativus aedificata revocantia non
+ * vocat (machinula_aedificatum_interpretis) - effugium vocationem
+ * pendentem UNAM tenet. */
+interior b32
+_functionem_revocare (
+              Machinula* m,
+                    i64  inscriptio,
+           constans i64* argumenta,
+                    s32  numerus,
+    constans character*  nuntius_saltus,
+                    i64* fructus)
+{
+    constans ConexioDescriptor* descriptor;
+
+    *fructus = ZEPHYRUM;
+    si (!_memoriam_probare(m, inscriptio, magnitudo(ConexioDescriptor)))
+    {
+        redde FALSUM;
+    }
+    descriptor = (constans ConexioDescriptor*)
+        (memoriae_index)inscriptio;
+    si (descriptor->signum == CONEXIO_SIGNUM_INTERPRETATUM)
+    {
+        constans ConexioFunctioNexa* nexa =
+            conexio_functionem_obtinere(m->conexio, descriptor->index);
+        i64 prior = m->revocatio_series;
+        i64 series;
+        i32 profunditas;
+
+        si (!_tabulatum_impellere(m, nexa->functio,
+                &m->planae[descriptor->index], nexa->modulus_index,
+                -I, argumenta, numerus))
+        {
+            redde FALSUM;
+        }
+        series               = m->tabulatum_summum->series;
+        profunditas          = (i32)xar_numerus(m->tabulata);
+        m->revocatio_series  = series;
+        dum (m->revocatio_series == series)
+        {
+            si (!machinula_gradus(m))
+            {
+                si (   m->halitus_genus == MACHINULA_PAUSA
+                    && xar_numerus(m->tabulata) > ZEPHYRUM)
+                {
+                    perge;   /* punctum transitur */
+                }
+                frange;
+            }
+            si (   m->revocatio_series == series
+                && (   (i32)xar_numerus(m->tabulata) < profunditas
+                    || ((constans Tabulatum*)xar_obtinere(m->tabulata,
+                           profunditas - I))->series != series))
+            {
+                /* longjmp tabulatum exspectatum sustulit */
+                _vitium(m, nuntius_saltus);
+                frange;
+            }
+        }
+        si (m->revocatio_series != ZEPHYRUM)
+        {
+            m->revocatio_series = prior;
+            redde FALSUM;
+        }
+        m->revocatio_series  = prior;
+        *fructus             = m->revocatio_fructus;
+        redde VERUM;
+    }
+    si (descriptor->signum == CONEXIO_SIGNUM_NATIVUM)
+    {
+        MedullaTypusLiminis typi[ARGUMENTA_MAXIMA];
+                        s32 k;
+
+        si (numerus > (s32)ARGUMENTA_MAXIMA)
+        {
+            _vitium(m, "revocatio: argumenta nimia");
+            redde FALSUM;
+        }
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            typi[k].typus                = MEDULLA_TYPUS_I64;
+            typi[k].magnitudo_octetorum  = ZEPHYRUM;
+            typi[k].hfa_typus            = MEDULLA_TYPUS_NIHIL;
+            typi[k].est_reditus          = FALSUM;
+        }
+        redde _nativum_vocare(m, descriptor->index, typi, argumenta,
+            numerus, FALSUM, MEDULLA_TYPUS_S64, fructus);
+    }
+    si (descriptor->signum == CONEXIO_SIGNUM_AEDIFICATUM)
+    {
+        redde _aedificatum_vocare(m, descriptor->index, argumenta,
+            numerus, fructus);
+    }
+    si (descriptor->signum == CONEXIO_SIGNUM_DECIPULA)
+    {
+        constans chorda* titulus = conexio_decipulam_obtinere(
+            m->conexio, (s32)descriptor->index);
+        character nuntius[CXXVIII];
+
+        sprintf(nuntius, "decipula vocata: %.*s",
+            (titulus != NIHIL && titulus->mensura < C)
+                ? (int)titulus->mensura : ZEPHYRUM,
+            (titulus != NIHIL)
+                ? (constans character*)titulus->datum : "");
+        _vitium(m, nuntius);
+        m->halitus_genus = MACHINULA_DECIPULA;
+        redde FALSUM;
+    }
+    _vitium(m, "vocatio per monstratorem insanum");
     redde FALSUM;
 }
 
