@@ -37,6 +37,8 @@
 #include <signal.h>
 #include <unistd.h>
 #include <dirent.h>
+#include <fcntl.h>
+#include <poll.h>
 
 #define ANULUS_MENSURA        4096
 #define ANULUS_LARVA          (ANULUS_MENSURA - 1)
@@ -2332,6 +2334,324 @@ _aed_getpid (
     redde VERUM;
 }
 
+
+/* ==================================================
+ * M5b II.5: aedificata descriptorum (open, close, read, write, pipe,
+ * dup2, fcntl, poll), chmod, system.
+ *
+ * Descriptores hospitis UT SUNT: numerus quem programma tenet
+ * descriptor processus ipsius est (0, 1, 2 flumina interpretis;
+ * programma quod alienum claudit interpretem laedit - interpres non
+ * est carcer, ut de kill dictum). Sessio familiam totam recusat
+ * (MACHINULA_RECUSARE_DESCRIPTORES): descriptor crudus status est
+ * quem replicatio reddere nequit. Sedes et acies ANTE vocationem
+ * hospitis probantur (_memoriam_probare): monstrator insanus halitus
+ * est, numquam scriptura hospitis in memoriam alienam.
+ * ================================================== */
+
+/* VERUM si familia descriptorum recusata (halitus positus) */
+interior b32
+_descriptores_recusati (
+             Machinula* m,
+    constans character* nuntius)
+{
+    si (m->recusationes & MACHINULA_RECUSARE_DESCRIPTORES)
+    {
+        _recusare(m, nuntius);
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+/* open(via, vexilla) aut open(via, vexilla, modus): modus solum cum
+ * argumento tertio legitur. Liber lectionum: scriptura si vexilla
+ * scribunt aut creant, alioquin lectio. */
+interior b32
+_aed_open (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    constans character* via = (constans character*)(memoriae_index)
+        a[ZEPHYRUM];
+               integer vexilla;
+               integer modus = ZEPHYRUM;
+               integer fossa;
+
+    si (_descriptores_recusati(m, "open in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], I))
+    {
+        redde FALSUM;
+    }
+    vexilla = (integer)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32);
+    si (n >= III)
+    {
+        modus = (integer)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32);
+    }
+    errno = ZEPHYRUM;
+    /* <tolera codex="CANALIS_PRAETERITUS" (>machinula: open hospitis
+     * exactum (errno, vexilla quaevis) - notatur infra */
+    fossa = open(via, vexilla, modus);
+    lectiones_notare(
+        (vexilla & (O_WRONLY | O_RDWR | O_CREAT | O_TRUNC | O_APPEND))
+            ? LECTIO_SCRIPSIT
+            : (fossa >= ZEPHYRUM ? LECTIO_LEGIT : LECTIO_ABSENS),
+        via);
+    *fr = (i64)(s64)fossa;
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_close (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "close in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)close(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_read (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "read in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   a[II] != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[I], (memoriae_index)a[II]))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    /* read hospitis exactum super descriptorem programmatis (via
+     * ignota - liber lectionum viam in open notavit) */
+    *fr = (i64)(s64)read(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (vacuum*)(memoriae_index)a[I], (memoriae_index)a[II]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_write (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "write in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   a[II] != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[I], (memoriae_index)a[II]))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    /* write hospitis exactum super descriptorem programmatis (via
+     * ignota - liber lectionum viam in open notavit) */
+    *fr = (i64)(s64)write(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (constans vacuum*)(memoriae_index)a[I],
+        (memoriae_index)a[II]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_pipe (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "pipe in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], II * magnitudo(integer)))
+    {
+        redde FALSUM;
+    }
+    errno  = ZEPHYRUM;
+    *fr    = (i64)(s64)pipe((integer*)(memoriae_index)a[ZEPHYRUM]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_dup2 (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "dup2 in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)dup2(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (integer)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* fcntl: F_GETFL, F_SETFL, F_GETFD, F_SETFD solum (argumentum
+ * tertium integer). Mandatum aliud (clausurae, F_DUPFD...) formam
+ * argumenti aliam habet: halitus nominatus, numquam coniectura. */
+interior b32
+_aed_fcntl (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    integer fossa;
+    integer mandatum;
+    integer argumentum = ZEPHYRUM;
+
+    si (_descriptores_recusati(m, "fcntl in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    fossa = (integer)(s64)_canonicum(a[ZEPHYRUM],
+        MEDULLA_TYPUS_S32);
+    mandatum = (integer)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32);
+    si (   mandatum != F_GETFL && mandatum != F_SETFL
+        && mandatum != F_GETFD && mandatum != F_SETFD)
+    {
+        character nuntius[LXXX];
+
+        sprintf(nuntius, "fcntl: mandatum non sustentum: %d",
+            mandatum);
+        _vitium(m, nuntius);
+        redde FALSUM;
+    }
+    si (n >= III)
+    {
+        argumentum = (integer)(s64)_canonicum(a[II],
+            MEDULLA_TYPUS_S32);
+    }
+    errno  = ZEPHYRUM;
+    *fr    = (i64)(s64)fcntl(fossa, mandatum, argumentum);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* struct pollfd: forma nostra ≡ forma hospitis CERTIFICATA
+ * (auspex_posix.sh) - acies directe per monstratorem hospitis */
+interior b32
+_aed_poll (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    i64 numerus = _canonicum(a[I], MEDULLA_TYPUS_I32);
+
+    (vacuum)n;
+    si (_descriptores_recusati(m, "poll in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   numerus != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[ZEPHYRUM],
+               (memoriae_index)numerus * magnitudo(structura pollfd)))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)poll(
+        (structura pollfd*)(memoriae_index)a[ZEPHYRUM],
+        (nfds_t)numerus,
+        (integer)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_chmod (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "chmod in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], I))
+    {
+        redde FALSUM;
+    }
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    errno = ZEPHYRUM;
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: libc hospitis
+     * exacta (errno, valor int, modus quivis) - notatur supra */
+    *fr = (i64)(s64)chmod(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (mode_t)_canonicum(a[I], MEDULLA_TYPUS_I16));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* system: mandatum hospiti UT EST (testa hospitis); flumina NON
+ * purgantur (nec nativum purgat). Monstrator NIHIL licet (quaestio
+ * 'adestne testa'). */
+interior b32
+_aed_system (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "system in sessione recusatum");
+        redde FALSUM;
+    }
+    si (   a[ZEPHYRUM] != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[ZEPHYRUM], I))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)system(
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
 /* M5b I.3: aedificata processuum. fork NON purgat flumina (nec
  * nativum purgat - programma fflush ante vocat); in latere prolis
  * signum ponitur. */
@@ -2785,6 +3105,17 @@ interior constans AedificatumNota AEDIFICATA[] = {
         (AedificatumPurum)ceil },
     { "fputs", _aed_fputs, NIHIL },
     { "fgetc", _aed_fgetc, NIHIL },
+    /* M5b II.5: descriptores, chmod, system */
+    { "open", _aed_open, NIHIL },
+    { "close", _aed_close, NIHIL },
+    { "read", _aed_read, NIHIL },
+    { "write", _aed_write, NIHIL },
+    { "pipe", _aed_pipe, NIHIL },
+    { "dup2", _aed_dup2, NIHIL },
+    { "fcntl", _aed_fcntl, NIHIL },
+    { "poll", _aed_poll, NIHIL },
+    { "chmod", _aed_chmod, NIHIL },
+    { "system", _aed_system, NIHIL },
     { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra

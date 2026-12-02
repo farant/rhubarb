@@ -61,6 +61,13 @@ nomen enumeratio {
 #define MACHINULA_RECUSARE_INITUM      IV   /* lectiones stdin */
 #define MACHINULA_RECUSARE_PROCESSUS   VIII /* fork, waitpid, kill,
                                              * _exit, getpid (M5b I.3) */
+#define MACHINULA_RECUSARE_DESCRIPTORES XVI /* open, close, read,
+                                             * write, pipe, dup2,
+                                             * fcntl, poll (M5b II.5):
+                                             * descriptor crudus
+                                             * status est quem
+                                             * replicatio non
+                                             * reddit */
 #endif
 
 nomen structura {

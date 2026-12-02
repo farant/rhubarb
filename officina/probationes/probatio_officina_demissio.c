@@ -299,6 +299,22 @@ _inscriptiones_probare (
         "inscriptiones.c");
 }
 
+/* M5b II.5: fixura aedificatorum descriptorum - aureum a
+ * probatio_officina_machinula curritur */
+interior vacuum
+_descriptores_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/descriptores.c",
+        "officina/probationes/fixa/descriptores.medulla",
+        "descriptores.c");
+}
+
 /* quoties textus in chorda occurrit */
 interior i32
 _quoties (
@@ -950,6 +966,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "demissionem: officina/probationes/fixa/magnitudines.c",
         _magnitudines_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/descriptores.c",
+        _descriptores_probare, _silvam_parare, _silvam_purgare, NIHIL,
         NIHIL },
     { "demissionem: officina/probationes/fixa/inscriptiones.c",
         _inscriptiones_probare, _silvam_parare, _silvam_purgare, NIHIL,

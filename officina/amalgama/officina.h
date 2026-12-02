@@ -504,6 +504,9 @@ typedef enum {
 #define MACHINULA_RECUSARE_INITUM      4
 #define MACHINULA_RECUSARE_PROCESSUS   8   /* fork, waitpid, kill,
                                            * _exit, getpid (M5b I.3) */
+#define MACHINULA_RECUSARE_DESCRIPTORES 16 /* open, close, read,
+                                           * write, pipe, dup2, fcntl,
+                                           * poll (M5b II.5) */
 
 typedef struct {
     int            genus;

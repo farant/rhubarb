@@ -590,3 +590,63 @@ machine's redirect), `_systema_assertio_fracta`.
   (acta)"); everything else is allowed in sessions.
 - The tests for both suites read one fixture,
   `officina/probationes/fixa/machinula/pura_altera.medulla`.
+
+## 2026-12-01 — M5b II.5: descriptors, chmod, system
+
+Ten built-ins, all bridge rows (third field NIHIL): open, close,
+read, write, pipe, dup2, fcntl, poll, chmod, system. Each sets errno
+back (`_errno_retro`).
+
+- **Descriptors are the host's own.** The number an interpreted
+  program holds is a descriptor of the interpreter's process (0, 1, 2
+  are the interpreter's streams). A program that closes one the
+  interpreter relies on hurts the interpreter; same stance as `kill`
+  ("interpres non est carcer"). Sessions refuse the family.
+- **New refusal flag `MACHINULA_RECUSARE_DESCRIPTORES` (16)** for the
+  eight descriptor functions: a raw descriptor is state a replay
+  cannot reproduce, and none of the four older flags says that. chmod
+  is under SCRIPTURAS, system under PROCESSUS. sessio.c and hospes.c
+  set the new flag with the others; officina.h (hand-written amalgam
+  header) mirrors the value.
+- **Buffers and arrays are probed before the host call**
+  (`_memoriam_probare`): read/write the whole range, pipe the two
+  ints, poll numerus * sizeof(struct pollfd), open/chmod/system the
+  first byte of the path. A bad pointer is a halt, never a host write
+  into foreign memory. Without custodia the probe only catches null,
+  low and absent-range pointers (as everywhere else).
+- **open**: the mode is read only when a third argument is present
+  (`n >= III`). The read channel notes a write if the flags write or
+  create, else a read (or ABSENS when it failed).
+- **fcntl**: F_GETFL, F_SETFL, F_GETFD, F_SETFD only. Another command
+  halts VITIUM `fcntl: mandatum non sustentum: <n>` - other commands
+  take a different third-argument shape (struct flock, a pointer),
+  and guessing would pass garbage.
+- **poll**: struct pollfd's layout was already certified in
+  auspex_posix.sh; the array goes to the host directly.
+- **system** flushes nothing (native does not either); a NULL command
+  is allowed.
+- examen: of the raw calls only `open` (channel, 96) and `chmod`
+  (write, 97) need a `<tolera>`; read and write on a descriptor are
+  not flagged, and a tolera there is reported as rotten.
+
+Tests: fixture officina/probationes/fixa/descriptores.c (plain C with
+its own declarations - demissio fixtures include no system headers),
+golden descriptores.medulla pinned by the demissio suite and run by
+machinula "descriptores" / "descriptores recusati"; sessio "recusationes
+(B3)" with a POSIX session (a plain session does not declare `close`
+at all); nativum "dorsum descriptores" (pipe, write, read, close
+through the bridge from compiled code). The fixture gets its
+temporary directory through a global the test fills
+(`conexio_sedes_quaerere("via_areae")`).
+
+Plants: 15, all red, sources IDEM - one inside each built-in (value
+or argument), errno write-back of open, the descriptor flag ignored,
+fcntl 99 let through, read's probe inverted, sessio.c not setting the
+flag. A first cut that swapped table rows did not compile (the real
+function became unused).
+
+Found on the way, not fixed: the native backend refuses a data symbol
+passed directly as a call argument (`i64 $verbum` -> "dorsum:
+operandum non sustentum"); the interpreter takes it. Lowered C never
+produces that form (it emits `locus` first), so only hand-written
+medulla meets it.

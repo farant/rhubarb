@@ -2747,6 +2747,77 @@ _scripturam_capere (
     redde filum_legere_totum(via, c->piscina);
 }
 
+/* M5b II.5: aedificata descriptorum per pontem a codice nativo.
+ * $fistula: pipe, write V octetorum, read -> scripti * X + lecti = LV;
+ * $claudit_malum: close(-I) = -I. */
+#define TEXTUS_DESCRIPTORUM \
+    "modulus \"descriptores_nativi.medulla\"\n" \
+    "\n" \
+    "externum $pipe (i64) -> s32\n" \
+    "externum $write (s32, i64, i64) -> s64\n" \
+    "externum $read (s32, i64, i64) -> s64\n" \
+    "externum $close (s32) -> s32\n" \
+    "\n" \
+    "functio $fistula () -> s64\n" \
+    "@initium:\n" \
+    "    %f = arca 8, 4\n" \
+    "    %s = arca 8, 8\n" \
+    "    scribere.i64 %s, 0\n" \
+    "    %r = vocare.s32 $pipe, i64 %f\n" \
+    "    %a = legere.s32 %f\n" \
+    "    %q = addere.i64 %f, 4\n" \
+    "    %b = legere.s32 %q\n" \
+    "    %v = locus $verbum\n" \
+    "    %w = vocare.s64 $write, s32 %b, i64 %v, i64 5\n" \
+    "    %l = vocare.s64 $read, s32 %a, i64 %s, i64 8\n" \
+    "    %x = vocare.s32 $close, s32 %a\n" \
+    "    %y = vocare.s32 $close, s32 %b\n" \
+    "    %t = multiplicare.s64 %w, 10\n" \
+    "    %t = addere.s64 %t, %l\n" \
+    "    redde %t\n" \
+    "\n" \
+    "functio $claudit_malum () -> s32\n" \
+    "@initium:\n" \
+    "    %x = vocare.s32 $close, s32 -1\n" \
+    "    redde %x\n" \
+    "\n" \
+    "datum $verbum magnitudo 8 ordinatio 1\n" \
+    "    octeti 73616c76 65000000\n"
+
+interior vacuum
+_sectio_dorsum_descriptores (
+    CredoContextus* c)
+{
+    constans character* cursus[] = { "fistula", "claudit_malum" };
+       Machinula* m;
+    StatusCursus  s;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina, TEXTUS_DESCRIPTORUM);
+    CREDO_NECESSE_NON_NIHIL (m);
+    /* lex (interpretata) */
+    s = _statum_capere(c->piscina, m, "fistula");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)LV);
+    s = _statum_capere(c->piscina, m, "claudit_malum");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)-I);
+    /* nativa: idem per pontem */
+    _cursus_conferre(c, m, cursus, II, cursus, II);
+    CREDO_VERUM (_signum_functionis("fistula")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    CREDO_VERUM (_signum_functionis("claudit_malum")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    s = _statum_capere(c->piscina, m, "fistula");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)LV);
+    /* pons, non vocatio directa: aedificata cum statu */
+    CREDO_FALSUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("close"))));
+    CREDO_VERUM (machinula_aedificatum_quaerere(_ch("pipe"))
+        >= ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_dorsum_aedificata (
     CredoContextus* c)
@@ -7112,6 +7183,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "dorsum memoria", _sectio_dorsum_memoria, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum aedificata", _sectio_dorsum_aedificata, _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
+    { "dorsum descriptores", _sectio_dorsum_descriptores,
+        _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum argumenta multa", _sectio_dorsum_argumenta_multa,
         _sectionem_parare,

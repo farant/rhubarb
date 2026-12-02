@@ -6763,3 +6763,39 @@ apart here).
 Tests: three lanceatores sections; three plants red, restored, IDEM.
 The interpreter and the lexicon are untouched, so no cursor sweep
 was owed.
+
+## 2026-12-01 — M5b II.5: host functions I (descriptors, chmod, system)
+
+RELATIO. Ten built-ins through the bridge: open, close, read, write,
+pipe, dup2, fcntl, poll, chmod, system. A fifth session refusal flag,
+MACHINULA_RECUSARE_DESCRIPTORES. Behaviour, limits and tests:
+officina_machinula.worklog.md.
+
+Numbers, before -> after:
+- Cursor sweep: `221 praeteritae | 6 exitus mali | 0 sisterae | 220
+  decipulae | 3 vitia | 0 ruinae | 26 tempora | 0 nexus fracti /
+  476` (II.3: 220 | 6 | 0 | 223 | 3 | 0 | 24). Three verdicts
+  changed: reactor_mutatio DECIPULA -> PRAETERIIT; custodia and
+  cyclotomia DECIPULA -> TEMPUS (they now run past their old stop
+  into the 30 s limit).
+- Census: 10,118 / 13,068 (77.4%), from 10,094 (77.2%).
+
+The gain is small and both tables say why (the census worklog's
+caveat: a function is counted under the FIRST refused callee):
+- the 23 suites that stopped at `pipe` now stop at `clock_gettime`
+  (7 -> 29 suites). The header text predicted `sigaction` as their
+  next stop; wrong - clock_gettime comes first.
+- the 474 functions under `close` moved to `calloc` (456), which has
+  no built-in and was invisible in the sweep.
+
+Next stops, suites: sqlite3_vfs_find 101, clock_gettime 29, socket
+19, qsort 15, sscanf 9, fsync 7. Census: calloc 456, clock_gettime
+80, sscanf 43. For Task 6 beyond the plan's list: calloc and fsync.
+
+Changed from the plan: chmod's mode is checked by the host's stat
+from the test, not inside interpreted code; the session check uses a
+POSIX session; `signal` was not touched (no suite reached it).
+
+Tests: machinula "descriptores", "descriptores recusati"; sessio
+B3; nativum "dorsum descriptores"; demissio fixture. Plants: 15 red,
+IDEM.

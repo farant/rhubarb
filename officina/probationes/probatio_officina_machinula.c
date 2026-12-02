@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/stat.h>
 
 interior chorda
 _ch (
@@ -2004,6 +2005,175 @@ _sectio_inscriptiones (
 
 
 /* ==================================================
+ * PROBARE: aedificata descriptorum et processuum (M5b II.5) - aureum
+ * fixa/descriptores.medulla (ex fixa/descriptores.c): open, close,
+ * read, write, pipe, dup2, chmod, fcntl, poll, system. Functio
+ * quaeque 0 reddit aut numerum gradus qui cecidit.
+ * ================================================== */
+
+/* aureum descriptorum paratum; via_areae fixurae impletur */
+interior Machinula*
+_descriptores_parare (
+    CredoContextus*  c,
+             Regio** regio_out)
+{
+                chorda textus = _plagulam_legere(c->piscina,
+                    "officina/probationes/fixa/descriptores.medulla");
+                   i32 linea_erroris = ZEPHYRUM;
+        MedullaModulus* modulus;
+                 Regio* regio;
+               Conexio* conexio;
+             character* via_areae;
+    constans character* area = credo_area(c);
+
+    si (textus.mensura == ZEPHYRUM || strlen(area) >= DXII)
+    {
+        redde NIHIL;
+    }
+    modulus = medulla_textum_legere(c->piscina, textus,
+        &linea_erroris);
+    si (modulus == NIHIL)
+    {
+        imprimere("FRACTA lectio (linea %d)\n", (int)linea_erroris);
+        redde NIHIL;
+    }
+    regio    = regio_generare(c->piscina);
+    conexio  = conexio_creare(c->piscina, regio);
+    si (   !conexio_modulum_addere(conexio, modulus)
+        || !conexio_nectere(conexio))
+    {
+        redde NIHIL;
+    }
+    via_areae = conexio_sedes_quaerere(conexio, _ch("via_areae"));
+    si (via_areae == NIHIL)
+    {
+        redde NIHIL;
+    }
+    strcpy(via_areae, area);
+    *regio_out = regio;
+    redde machinula_creare(c->piscina, conexio, regio);
+}
+
+interior vacuum
+_sectio_descriptores (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans sanae[] = {
+        "fistula_circuitus", "plagula_circuitus", "plagula_absens",
+        "modus_ponere", "fistula_parata", "vexilla_fossae",
+        "fossa_duplicata", "mandatum_systematis"
+    };
+              Regio* regio      = NIHIL;
+          Machinula* machinula  = _descriptores_parare(c, &regio);
+    MachinulaExitus  exitus;
+     structura stat  status;
+          character via[DCCLXVIII];
+                s32 k;
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(sanae) / magnitudo(sanae[ZEPHYRUM])); k++)
+    {
+        exitus = machinula_currere(machinula, _ch(sanae[k]));
+        si (   exitus.genus != MACHINULA_BENE
+            || exitus.codex != (s64)ZEPHYRUM)
+        {
+            imprimere("DISPAR %s: genus %d gradus %ld (%.*s)\n",
+                sanae[k], (int)exitus.genus, (long)exitus.codex,
+                (int)exitus.nuntius.mensura,
+                (constans character*)exitus.nuntius.datum);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+    }
+    /* chmod per hospitem visus: modus 0640 */
+    sprintf(via, "%s/descriptor.txt", credo_area(c));
+    memset(&status, ZEPHYRUM, magnitudo(status));
+    CREDO_AEQUALIS_S32 ((s32)lectiones_stat(via, &status), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 ((i32)(status.st_mode & 0777), (i32)0640);
+
+    /* fcntl: mandatum extra quattuor sustenta - halitus nominatus */
+    exitus = machinula_currere(machinula, _ch("mandatum_ignotum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "fcntl: mandatum non sustentum: 99"));
+    /* sedes lectionis insana: vitium memoriae, non scriptura
+     * hospitis */
+    exitus = machinula_currere(machinula, _ch("lectio_in_nihilum"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_CHORDA_CONTINET (exitus.nuntius, _ch("memoria"));
+    regio_destruere(regio);
+}
+
+/* sessio: descriptores sub vexillo proprio, chmod sub scripturis,
+ * system sub processibus - quisque nominatim */
+interior vacuum
+_sectio_descriptores_recusati (
+    CredoContextus* c)
+{
+    hic_manens constans structura {
+        constans character* functio;
+        constans character* nuntius;
+    } descriptorum[] = {
+        { "claudit", "close in sessione recusatum" },
+        { "aperit", "open in sessione recusatum" },
+        { "legit", "read in sessione recusatum" },
+        { "scribit", "write in sessione recusatum" },
+        { "fistulat", "pipe in sessione recusatum" },
+        { "duplicat", "dup2 in sessione recusatum" },
+        { "vexillat", "fcntl in sessione recusatum" },
+        { "exspectat", "poll in sessione recusatum" }
+    };
+              Regio* regio      = NIHIL;
+          Machinula* machinula  = _descriptores_parare(c, &regio);
+    MachinulaExitus  exitus;
+                s32  k;
+
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_DESCRIPTORES);
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(descriptorum)
+            / magnitudo(descriptorum[ZEPHYRUM]));
+        k++)
+    {
+        exitus = machinula_currere(machinula,
+            _ch(descriptorum[k].functio));
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+        CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+            descriptorum[k].nuntius));
+    }
+    /* chmod et system vexilli descriptorum NON sunt */
+    exitus = machinula_currere(machinula, _ch("modum_mutat"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-I);
+    exitus = machinula_currere(machinula, _ch("mandat"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_SCRIPTURAS);
+    exitus = machinula_currere(machinula, _ch("modum_mutat"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "chmod in sessione recusatum"));
+    /* ... descriptores sub scripturis licent */
+    exitus = machinula_currere(machinula, _ch("claudit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-I);
+
+    machinula_recusationes_ponere(machinula,
+        MACHINULA_RECUSARE_PROCESSUS);
+    exitus = machinula_currere(machinula, _ch("mandat"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "system in sessione recusatum"));
+    machinula_recusationes_ponere(machinula, ZEPHYRUM);
+    regio_destruere(regio);
+}
+
+
+/* ==================================================
  * PROBARE: datum externum absens (M5b II.1b) - lectio, scriptura et
  * index longinquus per symbolum datorum insolutum HALITU NOMINATO
  * finiuntur (olim: octeti descriptoris decipulae, globalia vicina,
@@ -2122,6 +2292,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "inscriptiones", _sectio_inscriptiones, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "descriptores", _sectio_descriptores, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "descriptores recusati", _sectio_descriptores_recusati, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { "datum externum absens", _sectio_datum_absens, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
