@@ -1,0 +1,1663 @@
+modulus "libc_altera.c"
+externum $sscanf (i64, i64, ...) -> s32
+externum $clock_gettime (s32, i64) -> s32
+externum $strncat (i64, i64, i64) -> i64
+externum $strpbrk (i64, i64) -> i64
+externum $log (f64) -> f64
+externum $log10 (f64) -> f64
+externum $atan2 (f64, f64) -> f64
+externum $malloc (i64) -> i64
+externum $free (i64) -> vacuum
+externum $calloc (i64, i64) -> i64
+externum $tmpfile () -> i64
+externum $fputc (s32, i64) -> s32
+externum $fseek (i64, s64, s32) -> s32
+externum $fgetc (i64) -> s32
+externum $ungetc (s32, i64) -> s32
+externum $fclose (i64) -> s32
+externum $open (i64, s32, ...) -> s32
+externum $fsync (s32) -> s32
+externum $close (s32) -> s32
+
+functio $scansio_integrorum () -> s32
+@initium_0:
+    %d = arca 12, 4
+    %u = arca 12, 4
+    %sedecim = arca 4, 4
+    %octo = arca 4, 4
+    %decem = arca 4, 4
+    %sedecimale = arca 4, 4
+    %t6 = movere.s32 1515870810
+    scribere.s32 %d, %t6
+    %t7 = addere.i64 %d, 4
+    %t8 = movere.s32 0
+    scribere.s32 %t7, %t8
+    %t9 = addere.i64 %d, 8
+    %t10 = movere.s32 1515870810
+    scribere.s32 %t9, %t10
+    %t11 = movere.s32 1515870810
+    scribere.s32 %u, %t11
+    %t12 = addere.i64 %u, 4
+    %t13 = movere.i32 0
+    scribere.i32 %t12, %t13
+    %t14 = addere.i64 %u, 8
+    %t15 = movere.s32 1515870810
+    scribere.s32 %t14, %t15
+    %t16 = locus $libc_altera_c.chorda_0
+    %t17 = locus $libc_altera_c.chorda_1
+    %t18 = addere.i64 %d, 4
+    %t19 = vocare.s32 $sscanf, i64 %t16, i64 %t17 ... i64 %t18
+    %t20 = inaequalis.s32 %t19, 1
+    ramus %t20 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t21 = addere.i64 %d, 4
+    %t22 = legere.s32 %t21
+    %t23 = negare.s32 42
+    %t24 = inaequalis.s32 %t22, %t23
+    ramus %t24 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t25 = movere.s32 1
+    %t26 = legere.s32 %d
+    %t27 = inaequalis.s32 %t26, 1515870810
+    ramus %t27 -> @vel_finis_9 | @vel_alter_7
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t31 = locus $libc_altera_c.chorda_2
+    %t32 = locus $libc_altera_c.chorda_3
+    %t33 = addere.i64 %u, 4
+    %t34 = vocare.s32 $sscanf, i64 %t31, i64 %t32 ... i64 %t33
+    %t35 = inaequalis.s32 %t34, 1
+    ramus %t35 -> @si_verum_10 | @si_finis_11
+@vel_alter_7:
+    %t28 = addere.i64 %d, 8
+    %t29 = legere.s32 %t28
+    %t30 = inaequalis.s32 %t29, 1515870810
+    ramus %t30 -> @vel_finis_9 | @vel_zephyrum_8
+@vel_zephyrum_8:
+    %t25 = movere.s32 0
+    salire @vel_finis_9
+@vel_finis_9:
+    ramus %t25 -> @si_verum_5 | @si_finis_6
+@si_verum_10:
+    redde 4
+@si_finis_11:
+    %t36 = addere.i64 %u, 4
+    %t37 = legere.i32 %t36
+    %t38 = inaequalis.i32 %t37, 4000000000
+    ramus %t38 -> @si_verum_12 | @si_finis_13
+@si_verum_12:
+    redde 5
+@si_finis_13:
+    %t39 = movere.s32 1
+    %t40 = legere.s32 %u
+    %t41 = inaequalis.s32 %t40, 1515870810
+    ramus %t41 -> @vel_finis_18 | @vel_alter_16
+@si_verum_14:
+    redde 6
+@si_finis_15:
+    %t45 = locus $libc_altera_c.chorda_4
+    %t46 = locus $libc_altera_c.chorda_5
+    %t47 = vocare.s32 $sscanf, i64 %t45, i64 %t46 ... i64 %sedecim, i64 %octo, i64 %decem
+    %t48 = inaequalis.s32 %t47, 3
+    ramus %t48 -> @si_verum_19 | @si_finis_20
+@vel_alter_16:
+    %t42 = addere.i64 %u, 8
+    %t43 = legere.s32 %t42
+    %t44 = inaequalis.s32 %t43, 1515870810
+    ramus %t44 -> @vel_finis_18 | @vel_zephyrum_17
+@vel_zephyrum_17:
+    %t39 = movere.s32 0
+    salire @vel_finis_18
+@vel_finis_18:
+    ramus %t39 -> @si_verum_14 | @si_finis_15
+@si_verum_19:
+    redde 7
+@si_finis_20:
+    %t49 = movere.s32 1
+    %t50 = movere.s32 1
+    %t51 = legere.s32 %sedecim
+    %t52 = inaequalis.s32 %t51, 31
+    ramus %t52 -> @vel_finis_28 | @vel_alter_26
+@si_verum_21:
+    redde 8
+@si_finis_22:
+    %t57 = locus $libc_altera_c.chorda_6
+    %t58 = locus $libc_altera_c.chorda_7
+    %t59 = vocare.s32 $sscanf, i64 %t57, i64 %t58 ... i64 %sedecimale
+    %t60 = inaequalis.s32 %t59, 1
+    ramus %t60 -> @si_verum_29 | @si_finis_30
+@vel_alter_23:
+    %t55 = legere.s32 %decem
+    %t56 = inaequalis.s32 %t55, 19
+    ramus %t56 -> @vel_finis_25 | @vel_zephyrum_24
+@vel_zephyrum_24:
+    %t49 = movere.s32 0
+    salire @vel_finis_25
+@vel_finis_25:
+    ramus %t49 -> @si_verum_21 | @si_finis_22
+@vel_alter_26:
+    %t53 = legere.s32 %octo
+    %t54 = inaequalis.s32 %t53, 15
+    ramus %t54 -> @vel_finis_28 | @vel_zephyrum_27
+@vel_zephyrum_27:
+    %t50 = movere.s32 0
+    salire @vel_finis_28
+@vel_finis_28:
+    ramus %t50 -> @vel_finis_25 | @vel_alter_23
+@si_verum_29:
+    redde 9
+@si_finis_30:
+    %t61 = legere.i32 %sedecimale
+    %t62 = inaequalis.i32 %t61, 255
+    ramus %t62 -> @si_verum_31 | @si_finis_32
+@si_verum_31:
+    redde 10
+@si_finis_32:
+    %t63 = movere.s32 1
+    %t64 = locus $libc_altera_c.chorda_8
+    %t65 = locus $libc_altera_c.chorda_9
+    %t66 = addere.i64 %d, 4
+    %t67 = vocare.s32 $sscanf, i64 %t64, i64 %t65 ... i64 %t66
+    %t68 = inaequalis.s32 %t67, 1
+    ramus %t68 -> @vel_finis_37 | @vel_alter_35
+@si_verum_33:
+    redde 11
+@si_finis_34:
+    redde 0
+@vel_alter_35:
+    %t69 = addere.i64 %d, 4
+    %t70 = legere.s32 %t69
+    %t71 = inaequalis.s32 %t70, 7
+    ramus %t71 -> @vel_finis_37 | @vel_zephyrum_36
+@vel_zephyrum_36:
+    %t63 = movere.s32 0
+    salire @vel_finis_37
+@vel_finis_37:
+    ramus %t63 -> @si_verum_33 | @si_finis_34
+
+functio $scansio_longorum () -> s32
+@initium_0:
+    %a = arca 8, 8
+    %b = arca 8, 8
+    %c = arca 8, 8
+    %d = arca 8, 8
+    scribere.s64 %a, 0
+    scribere.i64 %b, 0
+    scribere.s64 %c, 0
+    scribere.i64 %d, 0
+    %t4 = locus $libc_altera_c.chorda_10
+    %t5 = locus $libc_altera_c.chorda_11
+    %t6 = vocare.s32 $sscanf, i64 %t4, i64 %t5 ... i64 %a, i64 %b
+    %t7 = inaequalis.s32 %t6, 2
+    ramus %t7 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t8 = legere.s64 %a
+    %t9 = negare.s64 5000000000
+    %t10 = inaequalis.s64 %t8, %t9
+    ramus %t10 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t11 = legere.i64 %b
+    %t12 = inaequalis.i64 %t11, -1
+    ramus %t12 -> @si_verum_5 | @si_finis_6
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t13 = locus $libc_altera_c.chorda_12
+    %t14 = locus $libc_altera_c.chorda_13
+    %t15 = vocare.s32 $sscanf, i64 %t13, i64 %t14 ... i64 %c, i64 %d
+    %t16 = inaequalis.s32 %t15, 2
+    ramus %t16 -> @si_verum_7 | @si_finis_8
+@si_verum_7:
+    redde 4
+@si_finis_8:
+    %t17 = legere.s64 %c
+    %t18 = negare.s64 9000000000000000000
+    %t19 = inaequalis.s64 %t17, %t18
+    ramus %t19 -> @si_verum_9 | @si_finis_10
+@si_verum_9:
+    redde 5
+@si_finis_10:
+    %t20 = legere.i64 %d
+    %t21 = inaequalis.i64 %t20, 9000000000000000001
+    ramus %t21 -> @si_verum_11 | @si_finis_12
+@si_verum_11:
+    redde 6
+@si_finis_12:
+    redde 0
+
+functio $scansio_fluitantium () -> s32
+@initium_0:
+    %f = arca 8, 4
+    %g = arca 8, 8
+    %h = arca 8, 8
+    scribere.f64 %g, 0.0
+    scribere.f64 %h, 0.0
+    %t3 = movere.f32 0.0
+    scribere.f32 %f, %t3
+    %t4 = addere.i64 %f, 4
+    %t5 = movere.s32 1515870810
+    scribere.s32 %t4, %t5
+    %t6 = locus $libc_altera_c.chorda_14
+    %t7 = locus $libc_altera_c.chorda_15
+    %t8 = vocare.s32 $sscanf, i64 %t6, i64 %t7 ... i64 %f
+    %t9 = inaequalis.s32 %t8, 1
+    ramus %t9 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t10 = legere.f32 %f
+    %t11 = inaequalis.f32 %t10, 1.5
+    ramus %t11 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t12 = addere.i64 %f, 4
+    %t13 = legere.s32 %t12
+    %t14 = inaequalis.s32 %t13, 1515870810
+    ramus %t14 -> @si_verum_5 | @si_finis_6
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t15 = locus $libc_altera_c.chorda_16
+    %t16 = locus $libc_altera_c.chorda_17
+    %t17 = vocare.s32 $sscanf, i64 %t15, i64 %t16 ... i64 %g, i64 %h
+    %t18 = inaequalis.s32 %t17, 2
+    ramus %t18 -> @si_verum_7 | @si_finis_8
+@si_verum_7:
+    redde 4
+@si_finis_8:
+    %t19 = movere.s32 1
+    %t20 = legere.f64 %g
+    %t21 = negare.f64 225.0
+    %t22 = inaequalis.f64 %t20, %t21
+    ramus %t22 -> @vel_finis_13 | @vel_alter_11
+@si_verum_9:
+    redde 5
+@si_finis_10:
+    redde 0
+@vel_alter_11:
+    %t23 = legere.f64 %h
+    %t24 = inaequalis.f64 %t23, 0.5
+    ramus %t24 -> @vel_finis_13 | @vel_zephyrum_12
+@vel_zephyrum_12:
+    %t19 = movere.s32 0
+    salire @vel_finis_13
+@vel_finis_13:
+    ramus %t19 -> @si_verum_9 | @si_finis_10
+
+functio $scansio_signorum () -> s32
+@initium_0:
+    %a = arca 1, 1
+    %b = arca 1, 1
+    %tria = arca 4, 1
+    %verbum = arca 8, 1
+    scribere.s8 %a, 0
+    scribere.s8 %b, 0
+    %t4 = movere.i64 3
+    %t5 = addere.i64 %tria, %t4
+    %t6 = movere.s8 35
+    scribere.s8 %t5, %t6
+    %t7 = locus $libc_altera_c.chorda_18
+    %t8 = locus $libc_altera_c.chorda_19
+    %t9 = vocare.s32 $sscanf, i64 %t7, i64 %t8 ... i64 %a, i64 %b
+    %t10 = inaequalis.s32 %t9, 2
+    ramus %t10 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t11 = movere.s32 1
+    %t12 = legere.s8 %a
+    %t13 = extendere.s8.s32 %t12
+    %t14 = inaequalis.s32 %t13, 120
+    ramus %t14 -> @vel_finis_7 | @vel_alter_5
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t18 = locus $libc_altera_c.chorda_20
+    %t19 = locus $libc_altera_c.chorda_21
+    %t20 = vocare.s32 $sscanf, i64 %t18, i64 %t19 ... i64 %tria
+    %t21 = inaequalis.s32 %t20, 1
+    ramus %t21 -> @si_verum_8 | @si_finis_9
+@vel_alter_5:
+    %t15 = legere.s8 %b
+    %t16 = extendere.s8.s32 %t15
+    %t17 = inaequalis.s32 %t16, 32
+    ramus %t17 -> @vel_finis_7 | @vel_zephyrum_6
+@vel_zephyrum_6:
+    %t11 = movere.s32 0
+    salire @vel_finis_7
+@vel_finis_7:
+    ramus %t11 -> @si_verum_3 | @si_finis_4
+@si_verum_8:
+    redde 3
+@si_finis_9:
+    %t22 = movere.s32 1
+    %t23 = movere.i64 0
+    %t24 = addere.i64 %tria, %t23
+    %t25 = legere.s8 %t24
+    %t26 = extendere.s8.s32 %t25
+    %t27 = inaequalis.s32 %t26, 97
+    ramus %t27 -> @vel_finis_14 | @vel_alter_12
+@si_verum_10:
+    redde 4
+@si_finis_11:
+    %t33 = movere.i64 3
+    %t34 = addere.i64 %tria, %t33
+    %t35 = legere.s8 %t34
+    %t36 = extendere.s8.s32 %t35
+    %t37 = inaequalis.s32 %t36, 35
+    ramus %t37 -> @si_verum_15 | @si_finis_16
+@vel_alter_12:
+    %t28 = movere.i64 2
+    %t29 = addere.i64 %tria, %t28
+    %t30 = legere.s8 %t29
+    %t31 = extendere.s8.s32 %t30
+    %t32 = inaequalis.s32 %t31, 99
+    ramus %t32 -> @vel_finis_14 | @vel_zephyrum_13
+@vel_zephyrum_13:
+    %t22 = movere.s32 0
+    salire @vel_finis_14
+@vel_finis_14:
+    ramus %t22 -> @si_verum_10 | @si_finis_11
+@si_verum_15:
+    redde 5
+@si_finis_16:
+    %t38 = movere.i64 5
+    %t39 = addere.i64 %verbum, %t38
+    %t40 = movere.s8 35
+    scribere.s8 %t39, %t40
+    %t41 = locus $libc_altera_c.chorda_22
+    %t42 = locus $libc_altera_c.chorda_23
+    %t43 = vocare.s32 $sscanf, i64 %t41, i64 %t42 ... i64 %verbum
+    %t44 = inaequalis.s32 %t43, 1
+    ramus %t44 -> @si_verum_17 | @si_finis_18
+@si_verum_17:
+    redde 6
+@si_finis_18:
+    %t45 = movere.s32 1
+    %t46 = movere.i64 0
+    %t47 = addere.i64 %verbum, %t46
+    %t48 = legere.s8 %t47
+    %t49 = extendere.s8.s32 %t48
+    %t50 = inaequalis.s32 %t49, 108
+    ramus %t50 -> @vel_finis_23 | @vel_alter_21
+@si_verum_19:
+    redde 7
+@si_finis_20:
+    %t56 = movere.s32 1
+    %t57 = movere.i64 4
+    %t58 = addere.i64 %verbum, %t57
+    %t59 = legere.s8 %t58
+    %t60 = extendere.s8.s32 %t59
+    %t61 = inaequalis.s32 %t60, 0
+    ramus %t61 -> @vel_finis_28 | @vel_alter_26
+@vel_alter_21:
+    %t51 = movere.i64 3
+    %t52 = addere.i64 %verbum, %t51
+    %t53 = legere.s8 %t52
+    %t54 = extendere.s8.s32 %t53
+    %t55 = inaequalis.s32 %t54, 103
+    ramus %t55 -> @vel_finis_23 | @vel_zephyrum_22
+@vel_zephyrum_22:
+    %t45 = movere.s32 0
+    salire @vel_finis_23
+@vel_finis_23:
+    ramus %t45 -> @si_verum_19 | @si_finis_20
+@si_verum_24:
+    redde 8
+@si_finis_25:
+    %t67 = locus $libc_altera_c.chorda_24
+    %t68 = locus $libc_altera_c.chorda_25
+    %t69 = vocare.s32 $sscanf, i64 %t67, i64 %t68 ... i64 %verbum
+    %t70 = inaequalis.s32 %t69, 1
+    ramus %t70 -> @si_verum_29 | @si_finis_30
+@vel_alter_26:
+    %t62 = movere.i64 5
+    %t63 = addere.i64 %verbum, %t62
+    %t64 = legere.s8 %t63
+    %t65 = extendere.s8.s32 %t64
+    %t66 = inaequalis.s32 %t65, 35
+    ramus %t66 -> @vel_finis_28 | @vel_zephyrum_27
+@vel_zephyrum_27:
+    %t56 = movere.s32 0
+    salire @vel_finis_28
+@vel_finis_28:
+    ramus %t56 -> @si_verum_24 | @si_finis_25
+@si_verum_29:
+    redde 9
+@si_finis_30:
+    %t71 = movere.s32 1
+    %t72 = movere.i64 2
+    %t73 = addere.i64 %verbum, %t72
+    %t74 = legere.s8 %t73
+    %t75 = extendere.s8.s32 %t74
+    %t76 = inaequalis.s32 %t75, 111
+    ramus %t76 -> @vel_finis_35 | @vel_alter_33
+@si_verum_31:
+    redde 10
+@si_finis_32:
+    redde 0
+@vel_alter_33:
+    %t77 = movere.i64 3
+    %t78 = addere.i64 %verbum, %t77
+    %t79 = legere.s8 %t78
+    %t80 = extendere.s8.s32 %t79
+    %t81 = inaequalis.s32 %t80, 0
+    ramus %t81 -> @vel_finis_35 | @vel_zephyrum_34
+@vel_zephyrum_34:
+    %t71 = movere.s32 0
+    salire @vel_finis_35
+@vel_finis_35:
+    ramus %t71 -> @si_verum_31 | @si_finis_32
+
+functio $scansio_mixta () -> s32
+@initium_0:
+    %n = arca 4, 4
+    %w = arca 32, 8
+    %t = arca 24, 4
+    %l = arca 24, 8
+    %s = arca 1, 1
+    %titulus = arca 32, 1
+    scribere.s32 %n, 0
+    scribere.s8 %s, 0
+    %t6 = locus $libc_altera_c.chorda_26
+    %t7 = locus $libc_altera_c.chorda_27
+    %t8 = movere.i64 0
+    %t9 = addere.i64 %w, %t8
+    %t10 = movere.i64 8
+    %t11 = addere.i64 %w, %t10
+    %t12 = movere.i64 16
+    %t13 = addere.i64 %w, %t12
+    %t14 = movere.i64 24
+    %t15 = addere.i64 %w, %t14
+    %t16 = vocare.s32 $sscanf, i64 %t6, i64 %t7 ... i64 %n, i64 %t9, i64 %t11, i64 %t13, i64 %t15
+    %t17 = inaequalis.s32 %t16, 5
+    ramus %t17 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t18 = movere.s32 1
+    %t19 = movere.s32 1
+    %t20 = legere.s32 %n
+    %t21 = inaequalis.s32 %t20, 7
+    ramus %t21 -> @vel_finis_10 | @vel_alter_8
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t30 = locus $libc_altera_c.chorda_28
+    %t31 = locus $libc_altera_c.chorda_29
+    %t32 = movere.i64 0
+    %t33 = addere.i64 %t, %t32
+    %t34 = movere.i64 4
+    %t35 = addere.i64 %t, %t34
+    %t36 = movere.i64 8
+    %t37 = addere.i64 %t, %t36
+    %t38 = movere.i64 12
+    %t39 = addere.i64 %t, %t38
+    %t40 = movere.i64 16
+    %t41 = addere.i64 %t, %t40
+    %t42 = movere.i64 20
+    %t43 = addere.i64 %t, %t42
+    %t44 = vocare.s32 $sscanf, i64 %t30, i64 %t31 ... i64 %t33, i64 %t35, i64 %t37, i64 %t39, i64 %t41, i64 %t43
+    %t45 = inaequalis.s32 %t44, 6
+    ramus %t45 -> @si_verum_11 | @si_finis_12
+@vel_alter_5:
+    %t26 = movere.i64 24
+    %t27 = addere.i64 %w, %t26
+    %t28 = legere.f64 %t27
+    %t29 = inaequalis.f64 %t28, 4.5
+    ramus %t29 -> @vel_finis_7 | @vel_zephyrum_6
+@vel_zephyrum_6:
+    %t18 = movere.s32 0
+    salire @vel_finis_7
+@vel_finis_7:
+    ramus %t18 -> @si_verum_3 | @si_finis_4
+@vel_alter_8:
+    %t22 = movere.i64 0
+    %t23 = addere.i64 %w, %t22
+    %t24 = legere.f64 %t23
+    %t25 = inaequalis.f64 %t24, 1.5
+    ramus %t25 -> @vel_finis_10 | @vel_zephyrum_9
+@vel_zephyrum_9:
+    %t19 = movere.s32 0
+    salire @vel_finis_10
+@vel_finis_10:
+    ramus %t19 -> @vel_finis_7 | @vel_alter_5
+@si_verum_11:
+    redde 3
+@si_finis_12:
+    %t46 = movere.s32 1
+    %t47 = movere.s32 1
+    %t48 = movere.i64 0
+    %t49 = addere.i64 %t, %t48
+    %t50 = legere.s32 %t49
+    %t51 = inaequalis.s32 %t50, 12
+    ramus %t51 -> @vel_finis_20 | @vel_alter_18
+@si_verum_13:
+    redde 4
+@si_finis_14:
+    %t60 = locus $libc_altera_c.chorda_30
+    %t61 = locus $libc_altera_c.chorda_31
+    %t62 = movere.i64 0
+    %t63 = addere.i64 %l, %t62
+    %t64 = movere.i64 8
+    %t65 = addere.i64 %l, %t64
+    %t66 = movere.i64 16
+    %t67 = addere.i64 %l, %t66
+    %t68 = vocare.s32 $sscanf, i64 %t60, i64 %t61 ... i64 %t63, i64 %t65, i64 %t67, i64 %s, i64 %titulus
+    %t69 = inaequalis.s32 %t68, 5
+    ramus %t69 -> @si_verum_21 | @si_finis_22
+@vel_alter_15:
+    %t56 = movere.i64 20
+    %t57 = addere.i64 %t, %t56
+    %t58 = legere.s32 %t57
+    %t59 = inaequalis.s32 %t58, 9
+    ramus %t59 -> @vel_finis_17 | @vel_zephyrum_16
+@vel_zephyrum_16:
+    %t46 = movere.s32 0
+    salire @vel_finis_17
+@vel_finis_17:
+    ramus %t46 -> @si_verum_13 | @si_finis_14
+@vel_alter_18:
+    %t52 = movere.i64 12
+    %t53 = addere.i64 %t, %t52
+    %t54 = legere.s32 %t53
+    %t55 = inaequalis.s32 %t54, 45
+    ramus %t55 -> @vel_finis_20 | @vel_zephyrum_19
+@vel_zephyrum_19:
+    %t47 = movere.s32 0
+    salire @vel_finis_20
+@vel_finis_20:
+    ramus %t47 -> @vel_finis_17 | @vel_alter_15
+@si_verum_21:
+    redde 5
+@si_finis_22:
+    %t70 = movere.s32 1
+    %t71 = movere.s32 1
+    %t72 = movere.i64 0
+    %t73 = addere.i64 %l, %t72
+    %t74 = legere.s64 %t73
+    %t75 = inaequalis.s64 %t74, 3
+    ramus %t75 -> @vel_finis_30 | @vel_alter_28
+@si_verum_23:
+    redde 6
+@si_finis_24:
+    %t83 = movere.s32 1
+    %t84 = movere.i64 0
+    %t85 = addere.i64 %titulus, %t84
+    %t86 = legere.s8 %t85
+    %t87 = extendere.s8.s32 %t86
+    %t88 = inaequalis.s32 %t87, 118
+    ramus %t88 -> @vel_finis_35 | @vel_alter_33
+@vel_alter_25:
+    %t80 = legere.s8 %s
+    %t81 = extendere.s8.s32 %t80
+    %t82 = inaequalis.s32 %t81, 120
+    ramus %t82 -> @vel_finis_27 | @vel_zephyrum_26
+@vel_zephyrum_26:
+    %t70 = movere.s32 0
+    salire @vel_finis_27
+@vel_finis_27:
+    ramus %t70 -> @si_verum_23 | @si_finis_24
+@vel_alter_28:
+    %t76 = movere.i64 16
+    %t77 = addere.i64 %l, %t76
+    %t78 = legere.s64 %t77
+    %t79 = inaequalis.s64 %t78, 500
+    ramus %t79 -> @vel_finis_30 | @vel_zephyrum_29
+@vel_zephyrum_29:
+    %t71 = movere.s32 0
+    salire @vel_finis_30
+@vel_finis_30:
+    ramus %t71 -> @vel_finis_27 | @vel_alter_25
+@si_verum_31:
+    redde 7
+@si_finis_32:
+    %t94 = locus $libc_altera_c.chorda_32
+    %t95 = locus $libc_altera_c.chorda_33
+    %t96 = movere.i64 0
+    %t97 = addere.i64 %t, %t96
+    %t98 = movere.i64 4
+    %t99 = addere.i64 %t, %t98
+    %t100 = vocare.s32 $sscanf, i64 %t94, i64 %t95 ... i64 %t97, i64 %t99
+    %t101 = inaequalis.s32 %t100, 2
+    ramus %t101 -> @si_verum_36 | @si_finis_37
+@vel_alter_33:
+    %t89 = movere.i64 6
+    %t90 = addere.i64 %titulus, %t89
+    %t91 = legere.s8 %t90
+    %t92 = extendere.s8.s32 %t91
+    %t93 = inaequalis.s32 %t92, 0
+    ramus %t93 -> @vel_finis_35 | @vel_zephyrum_34
+@vel_zephyrum_34:
+    %t83 = movere.s32 0
+    salire @vel_finis_35
+@vel_finis_35:
+    ramus %t83 -> @si_verum_31 | @si_finis_32
+@si_verum_36:
+    redde 8
+@si_finis_37:
+    %t102 = movere.s32 1
+    %t103 = movere.i64 0
+    %t104 = addere.i64 %t, %t103
+    %t105 = legere.s32 %t104
+    %t106 = inaequalis.s32 %t105, 50
+    ramus %t106 -> @vel_finis_42 | @vel_alter_40
+@si_verum_38:
+    redde 9
+@si_finis_39:
+    redde 0
+@vel_alter_40:
+    %t107 = movere.i64 4
+    %t108 = addere.i64 %t, %t107
+    %t109 = legere.s32 %t108
+    %t110 = inaequalis.s32 %t109, 3
+    ramus %t110 -> @vel_finis_42 | @vel_zephyrum_41
+@vel_zephyrum_41:
+    %t102 = movere.s32 0
+    salire @vel_finis_42
+@vel_finis_42:
+    ramus %t102 -> @si_verum_38 | @si_finis_39
+
+functio $scansio_brevis () -> s32
+@initium_0:
+    %a = arca 4, 4
+    %b = arca 4, 4
+    scribere.s32 %a, 0
+    scribere.s32 %b, 1515870810
+    %t2 = locus $libc_altera_c.chorda_34
+    %t3 = locus $libc_altera_c.chorda_35
+    %t4 = vocare.s32 $sscanf, i64 %t2, i64 %t3 ... i64 %a, i64 %b
+    %t5 = inaequalis.s32 %t4, 1
+    ramus %t5 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t6 = movere.s32 1
+    %t7 = legere.s32 %a
+    %t8 = inaequalis.s32 %t7, 7
+    ramus %t8 -> @vel_finis_7 | @vel_alter_5
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t11 = locus $libc_altera_c.chorda_36
+    %t12 = locus $libc_altera_c.chorda_37
+    %t13 = vocare.s32 $sscanf, i64 %t11, i64 %t12 ... i64 %a
+    %t14 = negare.s32 1
+    %t15 = inaequalis.s32 %t13, %t14
+    ramus %t15 -> @si_verum_8 | @si_finis_9
+@vel_alter_5:
+    %t9 = legere.s32 %b
+    %t10 = inaequalis.s32 %t9, 1515870810
+    ramus %t10 -> @vel_finis_7 | @vel_zephyrum_6
+@vel_zephyrum_6:
+    %t6 = movere.s32 0
+    salire @vel_finis_7
+@vel_finis_7:
+    ramus %t6 -> @si_verum_3 | @si_finis_4
+@si_verum_8:
+    redde 3
+@si_finis_9:
+    %t16 = locus $libc_altera_c.chorda_38
+    %t17 = locus $libc_altera_c.chorda_39
+    %t18 = vocare.s32 $sscanf, i64 %t16, i64 %t17 ... i64 %a
+    %t19 = negare.s32 1
+    %t20 = inaequalis.s32 %t18, %t19
+    ramus %t20 -> @si_verum_10 | @si_finis_11
+@si_verum_10:
+    redde 4
+@si_finis_11:
+    %t21 = locus $libc_altera_c.chorda_40
+    %t22 = locus $libc_altera_c.chorda_41
+    %t23 = vocare.s32 $sscanf, i64 %t21, i64 %t22 ... i64 %a
+    %t24 = inaequalis.s32 %t23, 0
+    ramus %t24 -> @si_verum_12 | @si_finis_13
+@si_verum_12:
+    redde 5
+@si_finis_13:
+    %t25 = locus $libc_altera_c.chorda_42
+    %t26 = locus $libc_altera_c.chorda_43
+    %t27 = vocare.s32 $sscanf, i64 %t25, i64 %t26 ... i64 %a, i64 %b
+    %t28 = inaequalis.s32 %t27, 1
+    ramus %t28 -> @si_verum_14 | @si_finis_15
+@si_verum_14:
+    redde 6
+@si_finis_15:
+    %t29 = legere.s32 %b
+    %t30 = inaequalis.s32 %t29, 1515870810
+    ramus %t30 -> @si_verum_16 | @si_finis_17
+@si_verum_16:
+    redde 7
+@si_finis_17:
+    %t31 = locus $libc_altera_c.chorda_44
+    %t32 = locus $libc_altera_c.chorda_45
+    %t33 = vocare.s32 $sscanf, i64 %t31, i64 %t32 ... i64 %a
+    %t34 = inaequalis.s32 %t33, 0
+    ramus %t34 -> @si_verum_18 | @si_finis_19
+@si_verum_18:
+    redde 8
+@si_finis_19:
+    redde 0
+
+functio $scansio_omissa () -> s32
+@initium_0:
+    %a = arca 4, 4
+    %b = arca 4, 4
+    %x = arca 4, 4
+    scribere.s32 %a, 0
+    scribere.s32 %b, 0
+    scribere.i32 %x, 0
+    %t3 = locus $libc_altera_c.chorda_46
+    %t4 = locus $libc_altera_c.chorda_47
+    %t5 = vocare.s32 $sscanf, i64 %t3, i64 %t4 ... i64 %a
+    %t6 = inaequalis.s32 %t5, 1
+    ramus %t6 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t7 = legere.s32 %a
+    %t8 = inaequalis.s32 %t7, 6
+    ramus %t8 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t9 = locus $libc_altera_c.chorda_48
+    %t10 = locus $libc_altera_c.chorda_49
+    %t11 = vocare.s32 $sscanf, i64 %t9, i64 %t10 ... i64 %a, i64 %b
+    %t12 = inaequalis.s32 %t11, 2
+    ramus %t12 -> @si_verum_5 | @si_finis_6
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t13 = movere.s32 1
+    %t14 = legere.s32 %a
+    %t15 = inaequalis.s32 %t14, 12
+    ramus %t15 -> @vel_finis_11 | @vel_alter_9
+@si_verum_7:
+    redde 4
+@si_finis_8:
+    %t18 = locus $libc_altera_c.chorda_50
+    %t19 = locus $libc_altera_c.chorda_51
+    %t20 = vocare.s32 $sscanf, i64 %t18, i64 %t19 ... i64 %x
+    %t21 = inaequalis.s32 %t20, 1
+    ramus %t21 -> @si_verum_12 | @si_finis_13
+@vel_alter_9:
+    %t16 = legere.s32 %b
+    %t17 = inaequalis.s32 %t16, 34
+    ramus %t17 -> @vel_finis_11 | @vel_zephyrum_10
+@vel_zephyrum_10:
+    %t13 = movere.s32 0
+    salire @vel_finis_11
+@vel_finis_11:
+    ramus %t13 -> @si_verum_7 | @si_finis_8
+@si_verum_12:
+    redde 5
+@si_finis_13:
+    %t22 = legere.i32 %x
+    %t23 = inaequalis.i32 %t22, 255
+    ramus %t23 -> @si_verum_14 | @si_finis_15
+@si_verum_14:
+    redde 6
+@si_finis_15:
+    redde 0
+
+functio $conversio_numeri () -> s32
+@initium_0:
+    %a = arca 4, 4
+    %k = arca 4, 4
+    %t2 = locus $libc_altera_c.chorda_52
+    %t3 = locus $libc_altera_c.chorda_53
+    %t4 = vocare.s32 $sscanf, i64 %t2, i64 %t3 ... i64 %a, i64 %k
+    redde %t4
+
+functio $conversio_classis () -> s32
+@initium_0:
+    %s = arca 8, 1
+    %t1 = locus $libc_altera_c.chorda_54
+    %t2 = locus $libc_altera_c.chorda_55
+    %t3 = vocare.s32 $sscanf, i64 %t1, i64 %t2 ... i64 %s
+    redde %t3
+
+functio $conversio_brevis () -> s32
+@initium_0:
+    %s = arca 2, 2
+    %t1 = locus $libc_altera_c.chorda_56
+    %t2 = locus $libc_altera_c.chorda_57
+    %t3 = vocare.s32 $sscanf, i64 %t1, i64 %t2 ... i64 %s
+    redde %t3
+
+functio $verbum_sine_latitudine () -> s32
+@initium_0:
+    %s = arca 8, 1
+    %t1 = locus $libc_altera_c.chorda_58
+    %t2 = locus $libc_altera_c.chorda_59
+    %t3 = vocare.s32 $sscanf, i64 %t1, i64 %t2 ... i64 %s
+    redde %t3
+
+functio $argumenta_desunt () -> s32
+@initium_0:
+    %a = arca 4, 4
+    %t1 = locus $libc_altera_c.chorda_60
+    %t2 = locus $libc_altera_c.chorda_61
+    %t3 = vocare.s32 $sscanf, i64 %t1, i64 %t2 ... i64 %a
+    redde %t3
+
+functio $scansio_in_nihilum () -> s32
+@initium_0:
+    %t0 = locus $libc_altera_c.chorda_62
+    %t1 = locus $libc_altera_c.chorda_63
+    %t2 = movere.i64 8
+    %t3 = vocare.s32 $sscanf, i64 %t0, i64 %t1 ... i64 %t2
+    redde %t3
+
+functio $horologia () -> s32
+@initium_0:
+    %a = arca 16, 8
+    %b = arca 16, 8
+    %t2 = vocare.s32 $clock_gettime, s32 6, i64 %a
+    %t3 = inaequalis.s32 %t2, 0
+    ramus %t3 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t4 = vocare.s32 $clock_gettime, s32 6, i64 %b
+    %t5 = inaequalis.s32 %t4, 0
+    ramus %t5 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t6 = legere.s64 %b
+    %t7 = legere.s64 %a
+    %t8 = minor.s64 %t6, %t7
+    ramus %t8 -> @si_verum_5 | @si_finis_6
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t9 = movere.s32 0
+    %t10 = legere.s64 %b
+    %t11 = legere.s64 %a
+    %t12 = aequalis.s64 %t10, %t11
+    ramus %t12 -> @et_alter_9 | @et_finis_11
+@si_verum_7:
+    redde 4
+@si_finis_8:
+    %t18 = movere.s32 1
+    %t19 = addere.i64 %a, 8
+    %t20 = legere.s64 %t19
+    %t21 = minor.s64 %t20, 0
+    ramus %t21 -> @vel_finis_16 | @vel_alter_14
+@et_alter_9:
+    %t13 = addere.i64 %b, 8
+    %t14 = legere.s64 %t13
+    %t15 = addere.i64 %a, 8
+    %t16 = legere.s64 %t15
+    %t17 = minor.s64 %t14, %t16
+    ramus %t17 -> @et_verum_10 | @et_finis_11
+@et_verum_10:
+    %t9 = movere.s32 1
+    salire @et_finis_11
+@et_finis_11:
+    ramus %t9 -> @si_verum_7 | @si_finis_8
+@si_verum_12:
+    redde 5
+@si_finis_13:
+    %t25 = vocare.s32 $clock_gettime, s32 0, i64 %a
+    %t26 = inaequalis.s32 %t25, 0
+    ramus %t26 -> @si_verum_17 | @si_finis_18
+@vel_alter_14:
+    %t22 = addere.i64 %a, 8
+    %t23 = legere.s64 %t22
+    %t24 = maior.s64 %t23, 999999999
+    ramus %t24 -> @vel_finis_16 | @vel_zephyrum_15
+@vel_zephyrum_15:
+    %t18 = movere.s32 0
+    salire @vel_finis_16
+@vel_finis_16:
+    ramus %t18 -> @si_verum_12 | @si_finis_13
+@si_verum_17:
+    redde 6
+@si_finis_18:
+    %t27 = movere.s32 1
+    %t28 = legere.s64 %a
+    %t29 = minor.s64 %t28, 1700000000
+    ramus %t29 -> @vel_finis_23 | @vel_alter_21
+@si_verum_19:
+    redde 7
+@si_finis_20:
+    %t32 = locus $errno
+    %t33 = movere.s32 0
+    scribere.s32 %t32, %t33
+    %t34 = vocare.s32 $clock_gettime, s32 99, i64 %a
+    %t35 = negare.s32 1
+    %t36 = inaequalis.s32 %t34, %t35
+    ramus %t36 -> @si_verum_24 | @si_finis_25
+@vel_alter_21:
+    %t30 = legere.s64 %a
+    %t31 = maior.s64 %t30, 4000000000
+    ramus %t31 -> @vel_finis_23 | @vel_zephyrum_22
+@vel_zephyrum_22:
+    %t27 = movere.s32 0
+    salire @vel_finis_23
+@vel_finis_23:
+    ramus %t27 -> @si_verum_19 | @si_finis_20
+@si_verum_24:
+    redde 8
+@si_finis_25:
+    %t37 = locus $errno
+    %t38 = legere.s32 %t37
+    %t39 = inaequalis.s32 %t38, 22
+    ramus %t39 -> @si_verum_26 | @si_finis_27
+@si_verum_26:
+    redde 9
+@si_finis_27:
+    redde 0
+
+functio $catenae () -> s32
+@initium_0:
+    %sedes = arca 16, 1
+    %t2 = movere.i64 0
+    %t3 = addere.i64 %sedes, %t2
+    %t4 = movere.s8 97
+    scribere.s8 %t3, %t4
+    %t5 = movere.i64 1
+    %t6 = addere.i64 %sedes, %t5
+    %t7 = movere.s8 98
+    scribere.s8 %t6, %t7
+    %t8 = movere.i64 2
+    %t9 = addere.i64 %sedes, %t8
+    %t10 = movere.s8 0
+    scribere.s8 %t9, %t10
+    %t11 = movere.i64 5
+    %t12 = addere.i64 %sedes, %t11
+    %t13 = movere.s8 35
+    scribere.s8 %t12, %t13
+    %t14 = locus $libc_altera_c.chorda_64
+    %t15 = vocare.i64 $strncat, i64 %sedes, i64 %t14, i64 2
+    %t16 = inaequalis.i64 %t15, %sedes
+    ramus %t16 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t17 = movere.s32 1
+    %t18 = movere.i64 2
+    %t19 = addere.i64 %sedes, %t18
+    %t20 = legere.s8 %t19
+    %t21 = extendere.s8.s32 %t20
+    %t22 = inaequalis.s32 %t21, 99
+    ramus %t22 -> @vel_finis_7 | @vel_alter_5
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t28 = movere.s32 1
+    %t29 = movere.i64 4
+    %t30 = addere.i64 %sedes, %t29
+    %t31 = legere.s8 %t30
+    %t32 = extendere.s8.s32 %t31
+    %t33 = inaequalis.s32 %t32, 0
+    ramus %t33 -> @vel_finis_12 | @vel_alter_10
+@vel_alter_5:
+    %t23 = movere.i64 3
+    %t24 = addere.i64 %sedes, %t23
+    %t25 = legere.s8 %t24
+    %t26 = extendere.s8.s32 %t25
+    %t27 = inaequalis.s32 %t26, 100
+    ramus %t27 -> @vel_finis_7 | @vel_zephyrum_6
+@vel_zephyrum_6:
+    %t17 = movere.s32 0
+    salire @vel_finis_7
+@vel_finis_7:
+    ramus %t17 -> @si_verum_3 | @si_finis_4
+@si_verum_8:
+    redde 3
+@si_finis_9:
+    %t39 = locus $libc_altera_c.chorda_65
+    %t40 = vocare.i64 $strncat, i64 %sedes, i64 %t39, i64 9
+    %t41 = movere.s32 1
+    %t42 = movere.i64 5
+    %t43 = addere.i64 %sedes, %t42
+    %t44 = legere.s8 %t43
+    %t45 = extendere.s8.s32 %t44
+    %t46 = inaequalis.s32 %t45, 121
+    ramus %t46 -> @vel_finis_17 | @vel_alter_15
+@vel_alter_10:
+    %t34 = movere.i64 5
+    %t35 = addere.i64 %sedes, %t34
+    %t36 = legere.s8 %t35
+    %t37 = extendere.s8.s32 %t36
+    %t38 = inaequalis.s32 %t37, 35
+    ramus %t38 -> @vel_finis_12 | @vel_zephyrum_11
+@vel_zephyrum_11:
+    %t28 = movere.s32 0
+    salire @vel_finis_12
+@vel_finis_12:
+    ramus %t28 -> @si_verum_8 | @si_finis_9
+@si_verum_13:
+    redde 4
+@si_finis_14:
+    %t52 = locus $libc_altera_c.chorda_66
+    %t53 = locus $libc_altera_c.chorda_67
+    %t54 = vocare.i64 $strpbrk, i64 %t52, i64 %t53
+    %p = movere.i64 %t54
+    %t55 = movere.s32 1
+    %t56 = aequalis.i64 %p, 0
+    ramus %t56 -> @vel_finis_22 | @vel_alter_20
+@vel_alter_15:
+    %t47 = movere.i64 6
+    %t48 = addere.i64 %sedes, %t47
+    %t49 = legere.s8 %t48
+    %t50 = extendere.s8.s32 %t49
+    %t51 = inaequalis.s32 %t50, 0
+    ramus %t51 -> @vel_finis_17 | @vel_zephyrum_16
+@vel_zephyrum_16:
+    %t41 = movere.s32 0
+    salire @vel_finis_17
+@vel_finis_17:
+    ramus %t41 -> @si_verum_13 | @si_finis_14
+@si_verum_18:
+    redde 5
+@si_finis_19:
+    %t60 = locus $libc_altera_c.chorda_68
+    %t61 = locus $libc_altera_c.chorda_69
+    %t62 = vocare.i64 $strpbrk, i64 %t60, i64 %t61
+    %t63 = inaequalis.i64 %t62, 0
+    ramus %t63 -> @si_verum_23 | @si_finis_24
+@vel_alter_20:
+    %t57 = legere.s8 %p
+    %t58 = extendere.s8.s32 %t57
+    %t59 = inaequalis.s32 %t58, 44
+    ramus %t59 -> @vel_finis_22 | @vel_zephyrum_21
+@vel_zephyrum_21:
+    %t55 = movere.s32 0
+    salire @vel_finis_22
+@vel_finis_22:
+    ramus %t55 -> @si_verum_18 | @si_finis_19
+@si_verum_23:
+    redde 6
+@si_finis_24:
+    redde 0
+
+functio $libc_altera_c.prope (f64 %a, f64 %b) -> s32
+@initium_0:
+    %t3 = subtrahere.f64 %a, %b
+    %d = movere.f64 %t3
+    %t4 = movere.s32 0
+    %t5 = minor.f64 %d, 9.9999999999999998e-13
+    ramus %t5 -> @et_alter_1 | @et_finis_3
+@et_alter_1:
+    %t6 = negare.f64 9.9999999999999998e-13
+    %t7 = maior.f64 %d, %t6
+    ramus %t7 -> @et_verum_2 | @et_finis_3
+@et_verum_2:
+    %t4 = movere.s32 1
+    salire @et_finis_3
+@et_finis_3:
+    redde %t4
+
+functio $mathematica () -> s32
+@initium_0:
+    %t0 = vocare.f64 $log, f64 1.0
+    %t1 = inaequalis.f64 %t0, 0.0
+    ramus %t1 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t2 = vocare.f64 $log, f64 2.7182818284590451
+    %t3 = vocare.s32 $libc_altera_c.prope, f64 %t2, f64 1.0
+    %t4 = aequalis.s32 %t3, 0
+    ramus %t4 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t5 = vocare.f64 $log10, f64 1000.0
+    %t6 = vocare.s32 $libc_altera_c.prope, f64 %t5, f64 3.0
+    %t7 = aequalis.s32 %t6, 0
+    ramus %t7 -> @si_verum_5 | @si_finis_6
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t8 = vocare.f64 $atan2, f64 1.0, f64 1.0
+    %t9 = multiplicare.f64 %t8, 4.0
+    %t10 = vocare.s32 $libc_altera_c.prope, f64 %t9, f64 3.1415926535897931
+    %t11 = aequalis.s32 %t10, 0
+    ramus %t11 -> @si_verum_7 | @si_finis_8
+@si_verum_7:
+    redde 4
+@si_finis_8:
+    %t12 = negare.f64 1.0
+    %t13 = vocare.f64 $atan2, f64 0.0, f64 %t12
+    %t14 = vocare.s32 $libc_altera_c.prope, f64 %t13, f64 3.1415926535897931
+    %t15 = aequalis.s32 %t14, 0
+    ramus %t15 -> @si_verum_9 | @si_finis_10
+@si_verum_9:
+    redde 5
+@si_finis_10:
+    %t16 = negare.f64 1.0
+    %t17 = vocare.f64 $atan2, f64 %t16, f64 0.0
+    %t18 = multiplicare.f64 %t17, 2.0
+    %t19 = negare.f64 3.1415926535897931
+    %t20 = vocare.s32 $libc_altera_c.prope, f64 %t18, f64 %t19
+    %t21 = aequalis.s32 %t20, 0
+    ramus %t21 -> @si_verum_11 | @si_finis_12
+@si_verum_11:
+    redde 6
+@si_finis_12:
+    redde 0
+
+functio $memoria_nulla () -> s32
+@initium_0:
+    %t3 = vocare.i64 $malloc, i64 128
+    %sordes = movere.i64 %t3
+    %t4 = aequalis.i64 %sordes, 0
+    ramus %t4 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 4
+@si_finis_2:
+    %t5 = movere.s32 0
+    %k = movere.s32 %t5
+    salire @per_proba_3
+@per_proba_3:
+    %t6 = minor.s32 %k, 128
+    ramus %t6 -> @per_corpus_4 | @per_finis_6
+@per_corpus_4:
+    %t7 = extendere.s32.s64 %k
+    %t8 = multiplicare.i64 %t7, 1
+    %t9 = addere.i64 %sordes, %t8
+    %t10 = movere.s8 90
+    scribere.s8 %t9, %t10
+    salire @per_passus_5
+@per_passus_5:
+    %t11 = movere.s32 %k
+    %t12 = addere.s32 %k, 1
+    %k = movere.s32 %t12
+    salire @per_proba_3
+@per_finis_6:
+    vocare $free, i64 %sordes
+    %t14 = vocare.i64 $calloc, i64 16, i64 8
+    %p = movere.i64 %t14
+    %t15 = aequalis.i64 %p, 0
+    ramus %t15 -> @si_verum_7 | @si_finis_8
+@si_verum_7:
+    redde 1
+@si_finis_8:
+    %t16 = movere.s32 0
+    %k = movere.s32 %t16
+    salire @per_proba_9
+@per_proba_9:
+    %t17 = minor.s32 %k, 16
+    ramus %t17 -> @per_corpus_10 | @per_finis_12
+@per_corpus_10:
+    %t18 = extendere.s32.s64 %k
+    %t19 = multiplicare.i64 %t18, 8
+    %t20 = addere.i64 %p, %t19
+    %t21 = legere.s64 %t20
+    %t22 = inaequalis.s64 %t21, 0
+    ramus %t22 -> @si_verum_13 | @si_finis_14
+@per_passus_11:
+    %t23 = movere.s32 %k
+    %t24 = addere.s32 %k, 1
+    %k = movere.s32 %t24
+    salire @per_proba_9
+@per_finis_12:
+    %t25 = movere.i64 120
+    %t26 = addere.i64 %p, %t25
+    %t27 = movere.s64 7
+    scribere.s64 %t26, %t27
+    vocare $free, i64 %p
+    %t29 = vocare.i64 $calloc, i64 4294967296, i64 4294967296
+    %t30 = inaequalis.i64 %t29, 0
+    ramus %t30 -> @si_verum_15 | @si_finis_16
+@si_verum_13:
+    redde 2
+@si_finis_14:
+    salire @per_passus_11
+@si_verum_15:
+    redde 3
+@si_finis_16:
+    %t31 = vocare.i64 $calloc, i64 -9223372036854775807, i64 2
+    %t32 = inaequalis.i64 %t31, 0
+    ramus %t32 -> @si_verum_17 | @si_finis_18
+@si_verum_17:
+    redde 5
+@si_finis_18:
+    redde 0
+
+functio $plagula_temporaria () -> s32
+@initium_0:
+    %t1 = vocare.i64 $tmpfile
+    %pl = movere.i64 %t1
+    %t2 = aequalis.i64 %pl, 0
+    ramus %t2 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t3 = vocare.s32 $fputc, s32 97, i64 %pl
+    %t4 = inaequalis.s32 %t3, 97
+    ramus %t4 -> @si_verum_3 | @si_finis_4
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    %t5 = vocare.s32 $fputc, s32 98, i64 %pl
+    %t6 = inaequalis.s32 %t5, 98
+    ramus %t6 -> @si_verum_5 | @si_finis_6
+@si_verum_5:
+    redde 3
+@si_finis_6:
+    %t7 = vocare.s32 $fseek, i64 %pl, s64 0, s32 0
+    %t8 = inaequalis.s32 %t7, 0
+    ramus %t8 -> @si_verum_7 | @si_finis_8
+@si_verum_7:
+    redde 4
+@si_finis_8:
+    %t9 = vocare.s32 $fgetc, i64 %pl
+    %t10 = inaequalis.s32 %t9, 97
+    ramus %t10 -> @si_verum_9 | @si_finis_10
+@si_verum_9:
+    redde 5
+@si_finis_10:
+    %t11 = vocare.s32 $ungetc, s32 122, i64 %pl
+    %t12 = inaequalis.s32 %t11, 122
+    ramus %t12 -> @si_verum_11 | @si_finis_12
+@si_verum_11:
+    redde 6
+@si_finis_12:
+    %t13 = vocare.s32 $fgetc, i64 %pl
+    %t14 = inaequalis.s32 %t13, 122
+    ramus %t14 -> @si_verum_13 | @si_finis_14
+@si_verum_13:
+    redde 7
+@si_finis_14:
+    %t15 = vocare.s32 $fgetc, i64 %pl
+    %t16 = inaequalis.s32 %t15, 98
+    ramus %t16 -> @si_verum_15 | @si_finis_16
+@si_verum_15:
+    redde 8
+@si_finis_16:
+    %t17 = negare.s32 1
+    %t18 = vocare.s32 $ungetc, s32 %t17, i64 %pl
+    %t19 = negare.s32 1
+    %t20 = inaequalis.s32 %t18, %t19
+    ramus %t20 -> @si_verum_17 | @si_finis_18
+@si_verum_17:
+    redde 9
+@si_finis_18:
+    %t21 = vocare.s32 $fclose, i64 %pl
+    %t22 = inaequalis.s32 %t21, 0
+    ramus %t22 -> @si_verum_19 | @si_finis_20
+@si_verum_19:
+    redde 10
+@si_finis_20:
+    redde 0
+
+functio $firmatio () -> s32
+@initium_0:
+    %via = arca 600, 1
+    %k = movere.s32 0
+    salire @dum_proba_1
+@dum_proba_1:
+    %t3 = locus $via_areae
+    %t4 = extendere.s32.s64 %k
+    %t5 = multiplicare.i64 %t4, 1
+    %t6 = addere.i64 %t3, %t5
+    %t7 = legere.s8 %t6
+    %t8 = extendere.s8.s32 %t7
+    %t9 = inaequalis.s32 %t8, 0
+    ramus %t9 -> @dum_corpus_2 | @dum_finis_3
+@dum_corpus_2:
+    %t10 = extendere.s32.s64 %k
+    %t11 = multiplicare.i64 %t10, 1
+    %t12 = addere.i64 %via, %t11
+    %t13 = locus $via_areae
+    %t14 = extendere.s32.s64 %k
+    %t15 = multiplicare.i64 %t14, 1
+    %t16 = addere.i64 %t13, %t15
+    %t17 = legere.s8 %t16
+    scribere.s8 %t12, %t17
+    %t18 = movere.s32 %k
+    %t19 = addere.s32 %k, 1
+    %k = movere.s32 %t19
+    salire @dum_proba_1
+@dum_finis_3:
+    %t20 = movere.s32 %k
+    %t21 = addere.s32 %k, 1
+    %k = movere.s32 %t21
+    %t22 = extendere.s32.s64 %t20
+    %t23 = multiplicare.i64 %t22, 1
+    %t24 = addere.i64 %via, %t23
+    %t25 = movere.s8 47
+    scribere.s8 %t24, %t25
+    %t26 = movere.s32 %k
+    %t27 = addere.s32 %k, 1
+    %k = movere.s32 %t27
+    %t28 = extendere.s32.s64 %t26
+    %t29 = multiplicare.i64 %t28, 1
+    %t30 = addere.i64 %via, %t29
+    %t31 = movere.s8 102
+    scribere.s8 %t30, %t31
+    %t32 = movere.s32 %k
+    %t33 = addere.s32 %k, 1
+    %k = movere.s32 %t33
+    %t34 = extendere.s32.s64 %t32
+    %t35 = multiplicare.i64 %t34, 1
+    %t36 = addere.i64 %via, %t35
+    %t37 = movere.s8 0
+    scribere.s8 %t36, %t37
+    %t38 = vel.s32 1, 512
+    %t39 = vel.s32 %t38, 1024
+    %t40 = vocare.s32 $open, i64 %via, s32 %t39 ... s32 420
+    %fossa = movere.s32 %t40
+    %t41 = minor.s32 %fossa, 0
+    ramus %t41 -> @si_verum_4 | @si_finis_5
+@si_verum_4:
+    redde 1
+@si_finis_5:
+    %t42 = vocare.s32 $fsync, s32 %fossa
+    %t43 = inaequalis.s32 %t42, 0
+    ramus %t43 -> @si_verum_6 | @si_finis_7
+@si_verum_6:
+    redde 2
+@si_finis_7:
+    %t44 = vocare.s32 $close, s32 %fossa
+    %t45 = inaequalis.s32 %t44, 0
+    ramus %t45 -> @si_verum_8 | @si_finis_9
+@si_verum_8:
+    redde 3
+@si_finis_9:
+    %t46 = locus $errno
+    %t47 = movere.s32 0
+    scribere.s32 %t46, %t47
+    %t48 = negare.s32 1
+    %t49 = vocare.s32 $fsync, s32 %t48
+    %t50 = negare.s32 1
+    %t51 = inaequalis.s32 %t49, %t50
+    ramus %t51 -> @si_verum_10 | @si_finis_11
+@si_verum_10:
+    redde 4
+@si_finis_11:
+    %t52 = locus $errno
+    %t53 = legere.s32 %t52
+    %t54 = inaequalis.s32 %t53, 9
+    ramus %t54 -> @si_verum_12 | @si_finis_13
+@si_verum_12:
+    redde 5
+@si_finis_13:
+    redde 0
+
+functio $horologium_legit () -> s32
+@initium_0:
+    %t = arca 16, 8
+    %t1 = vocare.s32 $clock_gettime, s32 6, i64 %t
+    redde %t1
+
+functio $firmat () -> s32
+@initium_0:
+    %t0 = negare.s32 1
+    %t1 = vocare.s32 $fsync, s32 %t0
+    redde %t1
+
+functio $temporariam_aperit () -> s32
+@initium_0:
+    %t0 = vocare.i64 $tmpfile
+    %t1 = inaequalis.i64 %t0, 0
+    redde %t1
+
+datum $via_areae magnitudo 512 ordinatio 1
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+
+datum $libc_altera_c.chorda_0 magnitudo 4 ordinatio 1
+    octeti 2d343200
+
+datum $libc_altera_c.chorda_1 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_2 magnitudo 11 ordinatio 1
+    octeti 34303030 30303030 303000
+
+datum $libc_altera_c.chorda_3 magnitudo 3 ordinatio 1
+    octeti 257500
+
+datum $libc_altera_c.chorda_4 magnitudo 12 ordinatio 1
+    octeti 30783166 20303137 20313900
+
+datum $libc_altera_c.chorda_5 magnitudo 9 ordinatio 1
+    octeti 25692025 69202569 00
+
+datum $libc_altera_c.chorda_6 magnitudo 3 ordinatio 1
+    octeti 664600
+
+datum $libc_altera_c.chorda_7 magnitudo 3 ordinatio 1
+    octeti 257800
+
+datum $libc_altera_c.chorda_8 magnitudo 3 ordinatio 1
+    octeti 2b3700
+
+datum $libc_altera_c.chorda_9 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_10 magnitudo 33 ordinatio 1
+    octeti 2d353030 30303030 30303020 31383434
+    octeti 36373434 30373337 30393535 31363135
+    octeti 00
+
+datum $libc_altera_c.chorda_11 magnitudo 8 ordinatio 1
+    octeti 256c6420 256c7500
+
+datum $libc_altera_c.chorda_12 magnitudo 41 ordinatio 1
+    octeti 2d393030 30303030 30303030 30303030
+    octeti 30303030 20393030 30303030 30303030
+    octeti 30303030 30303031 00
+
+datum $libc_altera_c.chorda_13 magnitudo 10 ordinatio 1
+    octeti 256c6c64 20256c6c 7500
+
+datum $libc_altera_c.chorda_14 magnitudo 4 ordinatio 1
+    octeti 312e3500
+
+datum $libc_altera_c.chorda_15 magnitudo 3 ordinatio 1
+    octeti 256600
+
+datum $libc_altera_c.chorda_16 magnitudo 11 ordinatio 1
+    octeti 2d322e32 35653220 2e3500
+
+datum $libc_altera_c.chorda_17 magnitudo 8 ordinatio 1
+    octeti 256c6620 256c6600
+
+datum $libc_altera_c.chorda_18 magnitudo 4 ordinatio 1
+    octeti 78207900
+
+datum $libc_altera_c.chorda_19 magnitudo 5 ordinatio 1
+    octeti 25632563 00
+
+datum $libc_altera_c.chorda_20 magnitudo 7 ordinatio 1
+    octeti 61626364 656600
+
+datum $libc_altera_c.chorda_21 magnitudo 4 ordinatio 1
+    octeti 25336300
+
+datum $libc_altera_c.chorda_22 magnitudo 15 ordinatio 1
+    octeti 20206c6f 6e67756d 76657262 756d00
+
+datum $libc_altera_c.chorda_23 magnitudo 4 ordinatio 1
+    octeti 25347300
+
+datum $libc_altera_c.chorda_24 magnitudo 9 ordinatio 1
+    octeti 64756f20 74726573 00
+
+datum $libc_altera_c.chorda_25 magnitudo 4 ordinatio 1
+    octeti 25377300
+
+datum $libc_altera_c.chorda_26 magnitudo 24 ordinatio 1
+    octeti 6e6f6475 73203720 312e3520 322e3520
+    octeti 332e3520 342e3500
+
+datum $libc_altera_c.chorda_27 magnitudo 25 ordinatio 1
+    octeti 6e6f6475 73202564 20256c66 20256c66
+    octeti 20256c66 20256c66 00
+
+datum $libc_altera_c.chorda_28 magnitudo 16 ordinatio 1
+    octeti 31323a33 302d3134 3a343540 332d3900
+
+datum $libc_altera_c.chorda_29 magnitudo 18 ordinatio 1
+    octeti 25643a25 642d2564 3a256440 25642d25
+    octeti 6400
+
+datum $libc_altera_c.chorda_30 magnitudo 18 ordinatio 1
+    octeti 33093430 09353030 09780976 65726275
+    octeti 6d00
+
+datum $libc_altera_c.chorda_31 magnitudo 20 ordinatio 1
+    octeti 256c6409 256c6409 256c6409 25630925
+    octeti 33317300
+
+datum $libc_altera_c.chorda_32 magnitudo 6 ordinatio 1
+    octeti 35302520 3300
+
+datum $libc_altera_c.chorda_33 magnitudo 8 ordinatio 1
+    octeti 25642525 20256400
+
+datum $libc_altera_c.chorda_34 magnitudo 4 ordinatio 1
+    octeti 37207800
+
+datum $libc_altera_c.chorda_35 magnitudo 6 ordinatio 1
+    octeti 25642025 6400
+
+datum $libc_altera_c.chorda_36 magnitudo 1 ordinatio 1
+    octeti 00
+
+datum $libc_altera_c.chorda_37 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_38 magnitudo 4 ordinatio 1
+    octeti 20202000
+
+datum $libc_altera_c.chorda_39 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_40 magnitudo 4 ordinatio 1
+    octeti 61626300
+
+datum $libc_altera_c.chorda_41 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_42 magnitudo 4 ordinatio 1
+    octeti 372f3800
+
+datum $libc_altera_c.chorda_43 magnitudo 6 ordinatio 1
+    octeti 25642d25 6400
+
+datum $libc_altera_c.chorda_44 magnitudo 2 ordinatio 1
+    octeti 2d00
+
+datum $libc_altera_c.chorda_45 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_46 magnitudo 4 ordinatio 1
+    octeti 35203600
+
+datum $libc_altera_c.chorda_47 magnitudo 7 ordinatio 1
+    octeti 252a6420 256400
+
+datum $libc_altera_c.chorda_48 magnitudo 5 ordinatio 1
+    octeti 31323334 00
+
+datum $libc_altera_c.chorda_49 magnitudo 7 ordinatio 1
+    octeti 25326425 326400
+
+datum $libc_altera_c.chorda_50 magnitudo 5 ordinatio 1
+    octeti 66663030 00
+
+datum $libc_altera_c.chorda_51 magnitudo 4 ordinatio 1
+    octeti 25327800
+
+datum $libc_altera_c.chorda_52 magnitudo 2 ordinatio 1
+    octeti 3500
+
+datum $libc_altera_c.chorda_53 magnitudo 5 ordinatio 1
+    octeti 2564256e 00
+
+datum $libc_altera_c.chorda_54 magnitudo 4 ordinatio 1
+    octeti 61626300
+
+datum $libc_altera_c.chorda_55 magnitudo 8 ordinatio 1
+    octeti 25375b61 2d7a5d00
+
+datum $libc_altera_c.chorda_56 magnitudo 2 ordinatio 1
+    octeti 3500
+
+datum $libc_altera_c.chorda_57 magnitudo 4 ordinatio 1
+    octeti 25686400
+
+datum $libc_altera_c.chorda_58 magnitudo 4 ordinatio 1
+    octeti 61626300
+
+datum $libc_altera_c.chorda_59 magnitudo 3 ordinatio 1
+    octeti 257300
+
+datum $libc_altera_c.chorda_60 magnitudo 4 ordinatio 1
+    octeti 35203600
+
+datum $libc_altera_c.chorda_61 magnitudo 6 ordinatio 1
+    octeti 25642025 6400
+
+datum $libc_altera_c.chorda_62 magnitudo 2 ordinatio 1
+    octeti 3500
+
+datum $libc_altera_c.chorda_63 magnitudo 3 ordinatio 1
+    octeti 256400
+
+datum $libc_altera_c.chorda_64 magnitudo 5 ordinatio 1
+    octeti 63646566 00
+
+datum $libc_altera_c.chorda_65 magnitudo 3 ordinatio 1
+    octeti 787900
+
+datum $libc_altera_c.chorda_66 magnitudo 13 ordinatio 1
+    octeti 73616c76 652c206d 756e6465 00
+
+datum $libc_altera_c.chorda_67 magnitudo 3 ordinatio 1
+    octeti 202c00
+
+datum $libc_altera_c.chorda_68 magnitudo 6 ordinatio 1
+    octeti 73616c76 6500
+
+datum $libc_altera_c.chorda_69 magnitudo 4 ordinatio 1
+    octeti 78797a00

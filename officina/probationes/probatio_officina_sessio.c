@@ -534,6 +534,21 @@ _recusationes_probare (
         CREDO_VERUM(_chorda_continet(r.halitus_nuntius,
             "close in sessione recusatum"));
         CREDO_AEQUALIS_I32(sessio_turni_numerus(s), ZEPHYRUM);
+        /* M5b II.6: horologium POSIX et fsync item */
+        r = sessio_turnum_offerre(s, _ch(
+            "{ structura timespec t; clock_gettime(6, &t); }",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_REIECTUM);
+        CREDO_AEQUALIS_I32((i32)r.halitus_genus,
+            (i32)MACHINULA_RECUSATIO);
+        CREDO_VERUM(_chorda_continet(r.halitus_nuntius,
+            "clock_gettime in sessione recusatum"));
+        r = sessio_turnum_offerre(s, _ch(
+            "{ integer (*g)(integer) = fsync; g(-1); }", piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_REIECTUM);
+        CREDO_VERUM(_chorda_continet(r.halitus_nuntius,
+            "fsync in sessione recusatum"));
+        CREDO_AEQUALIS_I32(sessio_turni_numerus(s), ZEPHYRUM);
         sessio_destruere(s);
     }
 }

@@ -2818,6 +2818,109 @@ _sectio_dorsum_descriptores (
         >= ZEPHYRUM);
 }
 
+/* M5b II.6: libc altera a codice nativo. $mathematica: log10, atan2,
+ * log purae (vocatio directa) -> 300 + 31 + 0 = CCCXXXI; $scansio:
+ * sscanf per pontem cum argumentis variis -> (12 + 30) * 10 + numerus
+ * assignationum II = CDXXII; $nulla: calloc -> bloccus nullus, 1. */
+#define TEXTUS_AEDIFICATORUM_ALTERORUM \
+    "modulus \"libc_altera_nativa.medulla\"\n" \
+    "\n" \
+    "externum $log (f64) -> f64\n" \
+    "externum $log10 (f64) -> f64\n" \
+    "externum $atan2 (f64, f64) -> f64\n" \
+    "externum $sscanf (i64, i64, ...) -> s32\n" \
+    "externum $calloc (i64, i64) -> i64\n" \
+    "externum $free (i64) -> vacuum\n" \
+    "\n" \
+    "functio $mathematica () -> s32\n" \
+    "@initium:\n" \
+    "    %a = vocare.f64 $log10, f64 1000.0\n" \
+    "    %b = vocare.f64 $atan2, f64 1.0, f64 1.0\n" \
+    "    %c = vocare.f64 $log, f64 1.0\n" \
+    "    %a = multiplicare.f64 %a, 100.0\n" \
+    "    %a = addere.f64 %a, 0.5\n" \
+    "    %b = multiplicare.f64 %b, 40.0\n" \
+    "    %t = addere.f64 %a, %b\n" \
+    "    %t = addere.f64 %t, %c\n" \
+    "    %r = integrare.f64.s32 %t\n" \
+    "    redde %r\n" \
+    "\n" \
+    "functio $scansio () -> s32\n" \
+    "@initium:\n" \
+    "    %p = arca 8, 4\n" \
+    "    %f = locus $forma_scansionis\n" \
+    "    %s = locus $fons_scansionis\n" \
+    "    %q = addere.i64 %p, 4\n" \
+    "    %n = vocare.s32 $sscanf, i64 %s, i64 %f, i64 %p, i64 %q\n" \
+    "    %a = legere.s32 %p\n" \
+    "    %b = legere.s32 %q\n" \
+    "    %t = addere.s32 %a, %b\n" \
+    "    %t = multiplicare.s32 %t, 10\n" \
+    "    %t = addere.s32 %t, %n\n" \
+    "    redde %t\n" \
+    "\n" \
+    "functio $nulla () -> s32\n" \
+    "@initium:\n" \
+    "    %p = vocare.i64 $calloc, i64 4, i64 8\n" \
+    "    %q = addere.i64 %p, 24\n" \
+    "    %v = legere.s32 %q\n" \
+    "    vocare $free, i64 %p\n" \
+    "    %w = addere.s32 %v, 1\n" \
+    "    redde %w\n" \
+    "\n" \
+    "datum $forma_scansionis magnitudo 8 ordinatio 1\n" \
+    "    octeti 25643a25 64000000\n" \
+    "datum $fons_scansionis magnitudo 8 ordinatio 1\n" \
+    "    octeti 31323a33 30000000\n"
+
+interior vacuum
+_sectio_dorsum_aedificata_altera (
+    CredoContextus* c)
+{
+    constans character* cursus[] = {
+        "mathematica", "scansio", "nulla"
+    };
+       Machinula* m;
+    StatusCursus  s;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina, TEXTUS_AEDIFICATORUM_ALTERORUM);
+    CREDO_NECESSE_NON_NIHIL (m);
+    /* lex (interpretata) */
+    s = _statum_capere(c->piscina, m, "mathematica");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)CCCXXXI);
+    s = _statum_capere(c->piscina, m, "scansio");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)CDXXII);
+    s = _statum_capere(c->piscina, m, "nulla");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)I);
+    /* nativa: idem */
+    _cursus_conferre(c, m, cursus, III, cursus, III);
+    CREDO_VERUM (_signum_functionis("mathematica")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    CREDO_VERUM (_signum_functionis("scansio")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    CREDO_VERUM (_signum_functionis("nulla")
+        == (s64)CONEXIO_SIGNUM_NATIVUM);
+    s = _statum_capere(c->piscina, m, "scansio");
+    CREDO_VERUM (s.codex == (s64)CDXXII);
+    /* purae directe vocantur; sscanf et calloc per pontem */
+    CREDO_VERUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("log10"))));
+    CREDO_VERUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("atan2"))));
+    CREDO_VERUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("strncat"))));
+    CREDO_VERUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("strpbrk"))));
+    CREDO_FALSUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("sscanf"))));
+    CREDO_FALSUM (machinula_aedificatum_purum(
+        machinula_aedificatum_quaerere(_ch("calloc"))));
+}
+
 interior vacuum
 _sectio_dorsum_aedificata (
     CredoContextus* c)
@@ -7185,6 +7288,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "dorsum aedificata", _sectio_dorsum_aedificata, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum descriptores", _sectio_dorsum_descriptores,
+        _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
+    { "dorsum libc altera", _sectio_dorsum_aedificata_altera,
         _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum argumenta multa", _sectio_dorsum_argumenta_multa,

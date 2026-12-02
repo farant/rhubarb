@@ -6799,3 +6799,61 @@ POSIX session; `signal` was not touched (no suite reached it).
 Tests: machinula "descriptores", "descriptores recusati"; sessio
 B3; nativum "dorsum descriptores"; demissio fixture. Plants: 15 red,
 IDEM.
+
+## 2026-12-01 — M5b II.6: host functions II (libc)
+
+INTENTIO: the plan's list (sscanf, clock_gettime, strncat, ungetc,
+log, log10, atan2, tmpfile) plus three the tables asked for (calloc
+456 census functions, fsync 7 suites, strpbrk 9 functions). Fran
+approved the additions and the sscanf rule (`%s` needs a width).
+qsort (the largest remaining libc stop) becomes its own task, 6b,
+because the built-in must call back into interpreted code.
+
+RELATIO: done; details and the sscanf decisions in
+officina_machinula.worklog.md. No lexicon change (everything was
+declared; `struct timespec` already certified).
+
+The plan's open check - "the listed conversions cover the suites
+that stop at sscanf" - holds: all 16 distinct formats in the tree
+use only d, ld, u, x, lf, c, s with widths, and every `%s` has a
+width.
+
+Numbers, before -> after:
+- Cursor sweep: `234 praeteritae | 13 exitus mali | 0 sisterae | 192
+  decipulae | 4 vitia | 0 ruinae | 33 tempora | 0 nexus fracti / 476`
+  (II.5: 221 | 6 | 0 | 220 | 3 | 0 | 26). Fifteen suites released:
+  admonitiones_visus, admonitiones_volantes, carmen, dispositio,
+  fenestra_tempus, gabc_carmen, gabc_pictura, importatio_visus,
+  ludus_fenestra, membrum__elenchi, praeconium_cantus, sancti_visus,
+  syllabae_latinae, testa, vicus_sonus_porta.
+- Census: 10,432 / 13,068 (79.8%), from 10,118 (77.4%).
+
+What got worse on paper, and why:
+- 8 suites went from DECIPULA to EXITUS 1 (fiducia_der,
+  fiducia_diffisa, git, lectiones, secretum_mittere, tls_alpn,
+  tls_bearssl, tls13_servus) and multiplexor to VITIUM. All of them
+  now get past clock_gettime / calloc into `processus_exsequi`: fork
+  works, the child cannot exec (the process chain is not built), so
+  the parent sees a failed child or a missing file. Checked by hand
+  for five; the verdict even varies between runs (tls_alpn: EXITUS
+  once, DECIPULA select once) with the timing of the child. This is
+  the process-chain decision already open for Fran, now visible as
+  unnamed failures instead of a named trap.
+- 7 more TEMPUS. Five are suites that used to stop early and now run
+  into the 30 s limit (argon2id, dithering_exemplaria_velox,
+  horreum_cliens, horreum_probatio, tibia). Two passed before
+  (calendarium 19 s, sonus 25 s) and timed out under the heavier
+  sweep load; see the gate run below.
+- STDOUT differs for 3 (energia, psalmodia_tabula as before; testa
+  new).
+
+Next stops, suites: sqlite3_vfs_find 102, socket 21, qsort 20,
+select 6. Census: narrow compare 1185, sqlite 517+, mutual recursion
+348, qsort 52.
+
+Named, not built: vfprintf (a va_list crossing the bridge),
+__atomic_load_n / __atomic_store_n (compiler intrinsics), mmap (the
+plan said one suite; five stop there), fscanf (3 suites, new).
+
+Tests: machinula "sscanf", "libc II"; sessio B3; nativum "dorsum
+libc altera"; demissio fixture. Plants: 28 red, IDEM.

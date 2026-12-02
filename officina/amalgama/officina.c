@@ -17526,6 +17526,522 @@ _aed_system (
     redde VERUM;
 }
 
+
+/* ==================================================
+ * M5b II.6: libc altera - sscanf, clock_gettime, calloc, ungetc,
+ * tmpfile, fsync (strncat, strpbrk, log, log10, atan2 purae sunt)
+ * ================================================== */
+
+#define SCANSIO_SIGNUM_MAXIMUM CXXVII
+
+/* signum numeri ex fonte in sedem localem: usque ad latitudinem (0 =
+ * sine fine), spatium aut finem; strtol / strtod hospitis deinde
+ * quantum VERE numerus sit iudicat */
+interior s32
+_scansio_signum (
+    constans character* fons,
+                   s32  latitudo,
+             character* sedes)
+{
+    s32 k = ZEPHYRUM;
+
+    dum (   fons[k] != '\0' && !isspace((insignatus character)fons[k])
+         && k < SCANSIO_SIGNUM_MAXIMUM
+         && (latitudo == ZEPHYRUM || k < latitudo))
+    {
+        sedes[k] = fons[k];
+        k++;
+    }
+    sedes[k] = '\0';
+    redde k;
+}
+
+/* sscanf: scansor PROPRIUS, non hospitis - quaeque scriptura per
+ * monstratorem it cuius latitudo ANTE probata est. Conversiones:
+ * d i u x (l, ll), f (l), c, s; latitudo et '*'; '%%'. Cetera
+ * halitus nominatus. %s sine latitudine recusatur (scriptura sine
+ * fine); argumentum deficiens vitium est, non lectio acervi. */
+interior b32
+_aed_sscanf (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    constans character* fons;
+    constans character* forma;
+             character  signum[SCANSIO_SIGNUM_MAXIMUM + I];
+                   s32  proximum   = II;
+                   s32  assignata  = ZEPHYRUM;
+                   b32  defecit    = FALSUM;
+
+    si (n < II)
+    {
+        _vitium(m, "sscanf: argumenta desunt");
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[ZEPHYRUM], I)
+        || !_memoriam_probare(m, a[I], I))
+    {
+        redde FALSUM;
+    }
+    fons   = (constans character*)(memoriae_index)a[ZEPHYRUM];
+    forma  = (constans character*)(memoriae_index)a[I];
+    dum (*forma != '\0')
+    {
+        character  conversio;
+              s32  latitudo   = ZEPHYRUM;
+              s32  longitudo  = ZEPHYRUM;
+              b32  omissa     = FALSUM;
+              i64  meta       = ZEPHYRUM;
+        character* finis;
+              s32  sumpta;
+
+        si (isspace((insignatus character)*forma))
+        {
+            dum (isspace((insignatus character)*forma))
+            {
+                forma++;
+            }
+            dum (isspace((insignatus character)*fons))
+            {
+                fons++;
+            }
+            perge;
+        }
+        si (*forma != '%')
+        {
+            si (*fons == '\0')
+            {
+                defecit = VERUM;
+                frange;
+            }
+            si (*fons != *forma)
+            {
+                frange;
+            }
+            fons++;
+            forma++;
+            perge;
+        }
+        forma++;
+        si (*forma == '%')
+        {
+            dum (isspace((insignatus character)*fons))
+            {
+                fons++;
+            }
+            si (*fons == '\0')
+            {
+                defecit = VERUM;
+                frange;
+            }
+            si (*fons != '%')
+            {
+                frange;
+            }
+            fons++;
+            forma++;
+            perge;
+        }
+        si (*forma == '*')
+        {
+            omissa = VERUM;
+            forma++;
+        }
+        dum (isdigit((insignatus character)*forma))
+        {
+            si (latitudo < (s32)M * M)
+            {
+                latitudo = latitudo * X + (s32)(*forma - '0');
+            }
+            forma++;
+        }
+        si (*forma == 'l')
+        {
+            longitudo = I;
+            forma++;
+            si (*forma == 'l')
+            {
+                longitudo = II;
+                forma++;
+            }
+        }
+        conversio = *forma;
+        si (   conversio                    == '\0'
+            || strchr("diuxfcs", conversio) == NIHIL
+            || (longitudo != ZEPHYRUM
+                && (conversio == 'c' || conversio == 's'))
+            || (longitudo == II && conversio == 'f'))
+        {
+            character nuntius[LXXX];
+
+            si (   longitudo != ZEPHYRUM && conversio != '\0'
+                && strchr("diuxfcs", conversio) != NIHIL)
+            {
+                conversio = 'l';
+            }
+            sprintf(nuntius, "sscanf: conversio non sustenta: %%%c",
+                conversio);
+            _vitium(m, nuntius);
+            redde FALSUM;
+        }
+        forma++;
+        si (conversio == 's' && latitudo == ZEPHYRUM && !omissa)
+        {
+            _vitium(m, "sscanf: %s sine latitudine");
+            redde FALSUM;
+        }
+        /* meta ANTE lectionem probatur, latitudine conversionis */
+        si (!omissa)
+        {
+            memoriae_index octeti;
+
+            si (proximum >= n)
+            {
+                _vitium(m, "sscanf: argumenta desunt");
+                redde FALSUM;
+            }
+            meta = a[proximum++];
+            si (conversio == 's')
+            {
+                octeti = (memoriae_index)latitudo + I;
+            }
+            alioquin si (conversio == 'c')
+            {
+                octeti = latitudo == ZEPHYRUM
+                    ? (memoriae_index)I : (memoriae_index)latitudo;
+            }
+            alioquin
+            {
+                octeti = longitudo == ZEPHYRUM
+                    ? (memoriae_index)IV : (memoriae_index)VIII;
+            }
+            si (!_memoriam_probare(m, meta, octeti))
+            {
+                redde FALSUM;
+            }
+        }
+        si (conversio == 'c')
+        {
+            memoriae_index numerus = latitudo == ZEPHYRUM
+                ? (memoriae_index)I : (memoriae_index)latitudo;
+            memoriae_index k;
+
+            per (k = ZEPHYRUM; k < numerus; k++)
+            {
+                si (fons[k] == '\0')
+                {
+                    defecit = VERUM;
+                    frange;
+                }
+            }
+            si (defecit)
+            {
+                frange;
+            }
+            si (!omissa)
+            {
+                memcpy((vacuum*)(memoriae_index)meta, fons, numerus);
+                assignata++;
+            }
+            fons += numerus;
+            perge;
+        }
+        dum (isspace((insignatus character)*fons))
+        {
+            fons++;
+        }
+        si (*fons == '\0')
+        {
+            defecit = VERUM;
+            frange;
+        }
+        si (conversio == 's')
+        {
+            s32 k = ZEPHYRUM;
+
+            dum (   fons[k] != '\0'
+                 && !isspace((insignatus character)fons[k])
+                 && (latitudo == ZEPHYRUM || k < latitudo))
+            {
+                k++;
+            }
+            si (!omissa)
+            {
+                character* sedes = (character*)(memoriae_index)meta;
+
+                memcpy(sedes, fons, (memoriae_index)k);
+                sedes[k] = '\0';
+                assignata++;
+            }
+            fons += k;
+            perge;
+        }
+        (vacuum)_scansio_signum(fons, latitudo, signum);
+        si (conversio == 'f')
+        {
+            duplex valor = strtod(signum, &finis);
+
+            sumpta = (s32)(finis - signum);
+            si (sumpta == ZEPHYRUM)
+            {
+                frange;
+            }
+            si (!omissa)
+            {
+                si (longitudo == ZEPHYRUM)
+                {
+                    fluitans angustus = (fluitans)valor;
+
+                    memcpy((vacuum*)(memoriae_index)meta, &angustus,
+                        magnitudo(angustus));
+                }
+                alioquin
+                {
+                    memcpy((vacuum*)(memoriae_index)meta, &valor,
+                        magnitudo(valor));
+                }
+                assignata++;
+            }
+        }
+        alioquin
+        {
+            i64 verbum;
+
+            si (conversio == 'd' || conversio == 'i')
+            {
+                verbum = (i64)(s64)strtol(signum, &finis,
+                    conversio == 'd' ? X : ZEPHYRUM);
+            }
+            alioquin
+            {
+                verbum = (i64)strtoul(signum, &finis,
+                    conversio == 'u' ? X : XVI);
+            }
+            sumpta = (s32)(finis - signum);
+            si (sumpta == ZEPHYRUM)
+            {
+                frange;
+            }
+            si (!omissa)
+            {
+                memcpy((vacuum*)(memoriae_index)meta, &verbum,
+                    longitudo == ZEPHYRUM
+                        ? (memoriae_index)IV : (memoriae_index)VIII);
+                assignata++;
+            }
+        }
+        fons += sumpta;
+    }
+    *fr = (defecit && assignata == ZEPHYRUM)
+        ? (i64)(s64)-I : (i64)(s64)assignata;
+    redde VERUM;
+}
+
+/* clock_gettime: horologium quodvis hospiti traditur (ignotum -1 et
+ * EINVAL reddit); structura timespec XVI octetorum eadem utrimque */
+interior b32
+_aed_clock_gettime (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m, "clock_gettime in sessione recusatum"
+            " - determinismus replicationis");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[I], magnitudo(structura timespec)))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)clock_gettime(
+        (clockid_t)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (structura timespec*)(memoriae_index)a[I]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* calloc: productum superfluens NIHIL reddit, non bloccum brevem */
+interior b32
+_aed_calloc (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    memoriae_index  numerus = (memoriae_index)a[ZEPHYRUM];
+    memoriae_index  mensura = (memoriae_index)a[I];
+            vacuum* bloccus = NIHIL;
+
+    (vacuum)n;
+    si (mensura == ZEPHYRUM || numerus <= (memoriae_index)-I / mensura)
+    {
+        bloccus = regio_allocare(m->regio, numerus * mensura);
+        si (bloccus != NIHIL)
+        {
+            memset(bloccus, ZEPHYRUM, numerus * mensura);
+        }
+    }
+    *fr = (i64)(memoriae_index)bloccus;
+    redde VERUM;
+}
+
+interior b32
+_aed_ungetc (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[I]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "ungetc: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)ungetc(
+        (int)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32), pl);
+    redde VERUM;
+}
+
+/* tmpfile: plagula scribenda - in sessione sub scripturis recusatur */
+interior b32
+_aed_tmpfile (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl;
+     i64  ansa = ZEPHYRUM;
+
+    (vacuum)a;
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "tmpfile in sessione recusatum");
+        redde FALSUM;
+    }
+    errno  = ZEPHYRUM;
+    pl     = tmpfile();
+    si (pl != NIHIL)
+    {
+        i64 k;
+
+        per (k = III; k < (i64)ANSAE_MAXIMAE; k++)
+        {
+            si (m->ansae[k] == NIHIL)
+            {
+                m->ansae[k]  = pl;
+                ansa         = k;
+                frange;
+            }
+        }
+        si (ansa == ZEPHYRUM)
+        {
+            fclose(pl);
+            _vitium(m, "ansae exhaustae");
+            redde FALSUM;
+        }
+    }
+    _errno_retro(m);
+    *fr = ansa;
+    redde VERUM;
+}
+
+interior b32
+_aed_fsync (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "fsync in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)fsync(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32));
+    _errno_retro(m);
+    redde VERUM;
+}
+
+interior b32
+_aed_strncat (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(memoriae_index)strncat(
+        (character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I],
+        (memoriae_index)a[II]);
+    redde VERUM;
+}
+
+interior b32
+_aed_strpbrk (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(memoriae_index)strpbrk(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    redde VERUM;
+}
+
+interior b32
+_aed_log (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(log(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+interior b32
+_aed_log10 (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(log10(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+interior b32
+_aed_atan2 (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(atan2(_f64_de_verbo(a[ZEPHYRUM]),
+        _f64_de_verbo(a[I])));
+    redde VERUM;
+}
+
 /* M5b I.3: aedificata processuum. fork NON purgat flumina (nec
  * nativum purgat - programma fflush ante vocat); in latere prolis
  * signum ponitur. */
@@ -17990,6 +18506,23 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "poll", _aed_poll, NIHIL },
     { "chmod", _aed_chmod, NIHIL },
     { "system", _aed_system, NIHIL },
+    /* M5b II.6: libc altera */
+    { "sscanf", _aed_sscanf, NIHIL },
+    { "clock_gettime", _aed_clock_gettime, NIHIL },
+    { "calloc", _aed_calloc, NIHIL },
+    { "ungetc", _aed_ungetc, NIHIL },
+    { "tmpfile", _aed_tmpfile, NIHIL },
+    { "fsync", _aed_fsync, NIHIL },
+    { "strncat", _aed_strncat,
+        (AedificatumPurum)strncat },
+    { "strpbrk", _aed_strpbrk,
+        (AedificatumPurum)strpbrk },
+    { "log", _aed_log,
+        (AedificatumPurum)log },
+    { "log10", _aed_log10,
+        (AedificatumPurum)log10 },
+    { "atan2", _aed_atan2,
+        (AedificatumPurum)atan2 },
     { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra

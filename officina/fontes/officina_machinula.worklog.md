@@ -650,3 +650,51 @@ passed directly as a call argument (`i64 $verbum` -> "dorsum:
 operandum non sustentum"); the interpreter takes it. Lowered C never
 produces that form (it emits `locus` first), so only hand-written
 medulla meets it.
+
+## 2026-12-01 — M5b II.6: libc II (sscanf, clock_gettime, calloc, ...)
+
+Eleven built-ins. Bridge rows: `sscanf`, `clock_gettime`, `calloc`,
+`ungetc`, `tmpfile`, `fsync`. Pure rows (native code calls the host
+function directly): `strncat`, `strpbrk`, `log`, `log10`, `atan2`.
+`calloc`, `fsync` and `strpbrk` are not in the plan; the Task 4/5
+tables asked for them.
+
+`sscanf` is our own scanner, not the host's with a rebuilt va_list:
+every write goes through a pointer whose width was probed
+(`_memoriam_probare`) BEFORE the input is read. Conversions d i u x
+(with l / ll), f (with l), c, s; width; `*`; `%%`; literals;
+whitespace. Numbers: the token is copied (to the width, a space, or
+127 characters) into a local buffer and the host's strtol / strtoul /
+strtod decides how much of it is a number - so base prefixes, signs
+and exponents are the host's rules, not a second copy of them.
+Decisions:
+- anything else halts: "sscanf: conversio non sustenta: %<c>" (`%n`,
+  `%[`, `%h`, `%p`, `%L`; `%lc`, `%ls`, `%llf` report `%l`);
+- `%s` with no width halts ("sscanf: %s sine latitudine") - stricter
+  than C, an unbounded write; `%*s` is allowed. With a width, width + 1
+  bytes are probed. The interpreter knows mapped ranges, not object
+  sizes, so a width larger than a small buffer inside mapped memory is
+  NOT caught (ledger wish 01M8T354, checked memory);
+- fewer pointers than conversions halts ("sscanf: argumenta desunt")
+  where C reads a garbage pointer; the bridge knows the count;
+- result -1 only when the input ends before the first assignment.
+Not done: a number token longer than 127 characters is cut there.
+
+`clock_gettime` hands any clock id to the host (an unknown one comes
+back -1 / EINVAL) and lets the host write the 16-byte timespec in
+place; refused under the time flag. `fsync` is under the descriptor
+flag, `tmpfile` under the write flag. `calloc` returns 0 when
+count * size overflows.
+
+Tests: fixture `fixa/libc_altera.c` (golden pinned by demissio),
+machinula "sscanf" and "libc II", sessio B3, nativum "dorsum libc
+altera" (green from birth - the bridge and the pure-row call are
+generic). Integer and float targets sit between sentinels so a write
+of the wrong width fails.
+
+Plants: 28, all red, source IDEM. Two were green at first and found
+weak tests: calloc without the memset (fresh region memory is already
+zero - the test now dirties and frees a block first) and calloc
+without the overflow check (2^32 * 2^32 wraps to exactly 0, which the
+allocator refuses anyway - the test now also uses a product that
+wraps to 2).
