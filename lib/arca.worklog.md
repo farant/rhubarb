@@ -320,3 +320,40 @@ nothing has been sealed outside tests.
   written; version 0 sealed.
 - Carried to plan 2: restore lists `claves/`, takes the highest `n`,
   and passes that `n` to the opener.
+
+# Plan 2 (`project-specs/arca-plan-2.md`)
+
+## 2026-12-01 - P2 T1: arca_segmentum (the plain text of a segment)
+
+- `include/arca_segmentum.h` + `lib/arca_segmentum.c`, pure: no
+  volumen, no bucket. One JSON line for the header, one per act, one
+  for the blob list; keys in a fixed order; every number a decimal
+  string.
+- **Own writer and reader, not `json.h`.** The text must be byte for
+  byte the same for the same acts, and an act's `datum` can hold any
+  bytes (a NUL, invalid UTF-8). One escaping rule: `"` and `\` with a
+  backslash, bytes below 0x20 and 0x7f as `\u00xx` in lower-case hex,
+  every other byte as itself. The reader refuses every other escape,
+  including `\n` and `A`, so a text has exactly one spelling.
+- Ranges: acts `ab..ad` inclusive (`ad = ab - 1` for none); blobs of
+  table order above `massae_ab` up to `massae_ad` inclusive. An act
+  without a basis has `basis_hora` "0".
+- The writer and the measuring function run the same code path (a
+  sink that either appends or only counts), so the measure cannot
+  drift from what is written.
+- The writer refuses a header that disagrees with the acts (count,
+  first number, a skipped number), `k` 0, an act with clock 0 or an
+  empty kind, and a blob hash that is not 64 lower-case hex.
+- The reader caps a segment at 10000 acts but not at 8 MiB: one act
+  larger than that must still form a segment.
+- Tests: `probatio_arca_segmentum` 7 sections, 89 checks. "forma
+  fixa" compares against a text written out by hand in the test. Red
+  first (link), green after.
+- Plants (11; file restored identical), all red: reader not checking
+  act numbers; 0x7f not escaped; reader accepting an escape of an
+  ordinary byte (first attempt did not compile, rewritten); leading
+  zero accepted; trailing text accepted; dangling comma in the blob
+  list; writer not checking act numbers; clock 0 accepted; act count
+  not checked; measure one byte short.
+- `project-specs/communio-spec.md`: the two changed rulings recorded
+  under D8 and D8b, pointing at arca-spec, as that spec promised.
