@@ -1,0 +1,41 @@
+# imago_photographica worklog
+
+## 2026-12-02 — T1 headers
+
+Spec `project-specs/imago-photographica-spec.md`, plan
+`project-specs/imago-photographica-plan.md`; parcum 01M8TTZG0AN0W0MA63DE9BK6PH.
+
+**Road measured before the plan** (spec §I): AirDrop gives HEIC (not a
+target road); Safari's file input gives full-size JPEG (5712×4284) with
+EXIF whole — orientation tag (pixels not rotated), DateTimeOriginal with
+offset and sub-seconds, make/model, GPS IFD — plus an MPF gain map and a
+Display P3 ICC. `File.lastModified` = capture time. iOS mints a UUID in
+Apple's maker note per transcode, so the same photo re-uploaded has a
+different SHA-256 (D13 amended: key stays the SHA, capture identity
+added as an index field).
+
+**T1 measurements.**
+- Closures (`bin/aedilis X --partes`): `lib/stml.c` 8 objects (selectio,
+  chorda, chorda_aedificator, piscina, xar, internamentum,
+  tabula_dispersa, friatio) — no decoder, fine for part 5;
+  `lib/fasti.c` 3; `lib/imago_opus.c` pulls imago.c and both decoders
+  (so orientation lives in its own module, `imago_orientatio`).
+- `./compile_tools.sh NAME` builds `tools/NAME.c` → `bin/NAME`.
+- `IMAGO_SCALA_AREA` under a horizontal mirror (random RGBA): 252×189 →
+  200×150 differs in 63 bytes; 75×53 → 16×11 and 97×61 → 13×9 happen
+  to commute. T4's "known red neighbour" uses the iPhone ratio.
+- ICC: the iPhone P3 profile (536 B, from an upload) carries
+  `rXYZ/gXYZ/bXYZ` and `para` type 3 curves (g 2.4, sRGB curve). macOS
+  `sRGB Profile.icc` states wtpt D65 (0.9505, 1, 1.0891) while
+  `Display P3.icc` states D50 — so recognition compares primaries only.
+  Primaries (D50-adapted, s15Fixed16): P3 r (0.515121, 0.241196,
+  −0.001053) g (0.291977, 0.692245, 0.041885) b (0.157104, 0.066574,
+  0.784073); sRGB r (0.436066, 0.222488, 0.013916) g (0.385147,
+  0.716873, 0.097076) b (0.143066, 0.060608, 0.714096).
+
+**Header decisions.** Five headers, no aedilis corpus tags yet (each
+added in the task that writes its .c). `imago_profilum_titulus` added
+for the record's text (not in the plan's interface list).
+`ImagoInstans` (UTC ms) for the receipt's sender and receive times:
+those are instants, unlike EXIF's local capture time (`ImagoTempus`).
+`_nuntius` is English (Fran). Byte default 64 MiB (awaiting Fran).

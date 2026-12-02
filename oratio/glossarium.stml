@@ -329,6 +329,7 @@
     <forma textus="orientationis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="orientationem" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="orientatione" casus="ablativus" numerus="singularis" genus="femininum"/>
+    <forma textus="orientationes" casus="nominativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="polynomium" lingua="latina" classis="substantivum" nota="Neolatina: polynomium (Gk. poly + Lat. nomen), expressio multorum terminorum; WORDS caret">
     <forma textus="polynomium" casus="nominativus" numerus="singularis" genus="neutrum"/>
@@ -2221,5 +2222,23 @@
   <vocabulum lemma="subsampulatio" lingua="latina" classis="substantivum" nota="vox domus: subsampulatio chromae JPEG (4:4:4, 4:2:2, 4:2:0) - specimina componentis rarius quam lucis capta; in commentariis lib/imago_jpeg.c iam adhibita, imago decodificatores T10 2026-12-01">
     <forma textus="subsampulatio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="subsampulationes" casus="nominativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="exif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="EXIF (Exchangeable Image File Format): metadata photographiae in capsa TIFF; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="ifd" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="IFD (Image File Directory): index introituum TIFF/EXIF; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="iccp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="iCCP: fragmentum PNG profili ICC compressi; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="profilum" lingua="latina" classis="substantivum" nota="Neolatina (profilum, Lexicon Recentis Latinitatis): hic profilum coloris ICC (sRGB, Display P3); imago_profilum 2026-12-02">
+    <forma textus="profilum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="profili" casus="genitivus" numerus="singularis" genus="neutrum"/>
+    <forma textus="profilo" casus="ablativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="profila" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="deminutor" lingua="latina" classis="substantivum" nota="nomen agentis ex deminuere (Latinum seriorum): qui imaginem deminuit; imago_deminutio 2026-12-02">
+    <forma textus="deminutor" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="deminutoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="deminutori" casus="dativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="deminutorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="oriento" lingua="latina" classis="verbum" nota="Neolatina (orientare, ad orientem vertere; hic imaginem erigere per orientationem EXIF); imago_orientatio 2026-12-02">
+    <forma textus="orientare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
   </vocabulum>
 </glossarium>

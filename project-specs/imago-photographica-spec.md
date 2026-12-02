@@ -48,7 +48,7 @@ Refusals, by type, cut across all five.
 | D9 | **Derived copies are keyed by original SHA-256 + box + recipe version.** The recipe version is a constant in imago_photographica, raised whenever decoder, filter, colour or encoder output can change. "Delete every derived copy and regenerate: byte-identical" holds **within** a recipe version. A new version makes new copies beside the old, so a filter improvement never breaks a store. | Claude |
 | D10 | Derived copies are **PNG** for now (the in-house deterministic encoder). The record names each copy's format, so a later JPEG or WebP encoder adds a format without migrating records. | brief; format field Claude |
 | D11 | **The limits are arguments**: bytes, pixels, long side. They are not constants, so the VPS, the Mac and a later phone app can set their own. Each is checked from the header before any decode. Defaults are in §IX. | Claude |
-| D13 | **One record per original; receipts are separate.** The record is keyed by the original's SHA-256 and holds only what the bytes determine (format, size, EXIF, profile, derived copies). Each **receipt** (who sent it, when, the note, the sender's time of D7) is its own entry pointing at that hash. The same photograph sent twice is one record and two receipts. This is the volumen rule: "a massa is content, not an event; the truth of its use lives in the acta" (`include/volumen.h:248-250`). imago_photographica defines both shapes; the consumer stores them. | Claude (builder check) |
+| D13 | **One record per original; receipts are separate.** The record is keyed by the original's SHA-256 and holds only what the bytes determine (format, size, EXIF, profile, derived copies). Each **receipt** (who sent it, when, the note, the sender's time of D7) is its own entry pointing at that hash. The same photograph sent twice is one record and two receipts. This is the volumen rule: "a massa is content, not an event; the truth of its use lives in the acta" (`include/volumen.h:248-250`). imago_photographica defines both shapes; the consumer stores them. **Amended 2026-12-02 (Fran: "a+b"), after the Safari measurement (§I):** iOS mints a fresh UUID in Apple's maker note on every upload transcode, so the same photograph sent twice arrives as different bytes. The key stays the SHA-256 of the bytes as received (exact resends are one record; D3 untouched). The record also carries a **capture identity** (make, model, DateTimeOriginal, SubSecTimeOriginal, OffsetTimeOriginal), absent when EXIF lacks them and never guessed, so a store can find "the same shot" across uploads. It is an index field, not a key: two records may share it. | Claude (builder check); amended Fran 2026-12-02 |
 | D14 | **A thin tool, `bin/imago_photographica`**, over the library: run on a file, it prints the metadata and the record and writes the upright derived copies (and with `-imago`, a PNG to Read). It is how Fran and Claude look at §VI.1's photographs and at every derived copy, the feedback-loop rule. The library stays pure; the tool does the file I/O. | Claude (builder check) |
 | D15 | **The pixel limit is a flat policy on header size**, the same for every scale, so the phone page can explain a refusal simply. **Memory** is stated per input class (§V.2): sequential JPEG, progressive JPEG and interlaced PNG each get their own stated bound, all within the default limit. | Claude (builder check) |
 | D16 | **Coding does not wait for the real-road photographs.** Parts 1–4 are built on synthetic fixtures. The §VI.1 measurement runs alongside and feeds only D7's sender-time field and the C3 contract. | Claude (builder check) |
@@ -99,6 +99,57 @@ Refusals, by type, cut across all five.
   is what re-encoded it. It shows the metadata the brief counts on may not
   survive the road. Hence D7, and why the fixtures must come through
   the real road (§VI.1).
+
+- **AirDrop, measured 2026-12-02** (four photographs, iPhone 15 Pro
+  Max, iOS 26.4, one per holding; Fran's, never committed: they
+  carry GPS):
+  - HEIC, 5712×4284 (24.5 MP: the default frame is 24 MP, not the 12
+    or 48 assumed above), ~2.1 MB, Display P3, an HDR gain map
+    (`tmap` item)
+  - EXIF intact: Orientation 1, 6, 8, 3; DateTimeOriginal with
+    OffsetTimeOriginal (−05:00) and SubSecTimeOriginal; make, model;
+    a GPS IFD present
+  - pixels **not** rotated: the rotation is in both EXIF and the HEIF
+    `irot` property, and they agree. For a future HEIF path MIAF makes
+    `irot`/`imir` authoritative; EXIF is the cross-check.
+  - `sips` reports orientation `<nil>` for all four: do not use it as
+    an oracle on HEIC.
+- **The roads (Fran, 2026-12-02, decision 01M8TRDYS2H11JWYWKXCAP64VF):**
+  AirDrop is not a target. Photographs arrive by the phone page's
+  file input or by a native app (photo picker, share target). On each
+  of those the sending side can ask for JPEG: `accept="image/*"`
+  without `image/heic`; PHPicker's or the share extension's
+  "compatible" representation. So HEIC stays a named refusal (D12)
+  and no HEIC decoder is planned.
+- **Safari upload, measured 2026-12-02** (same four photographs, iOS
+  26.4 Safari, throwaway page and listener on the LAN; three inputs:
+  `accept="image/*"`, `accept="image/*,image/heic,.heic"`, no accept):
+  - **All three inputs** got JPEG: the name becomes `IMG_2318.jpeg`,
+    `type` `image/jpeg`. Even an explicit HEIC accept does not get
+    HEIC.
+  - **Full size**: 5712×4284, baseline 4:2:0, ~3.9–4.4 MB. No size
+    option was offered or applied.
+  - **EXIF kept whole**: Orientation tag (1, 6, 8, 3; pixels **not**
+    rotated), DateTimeOriginal + OffsetTimeOriginal + SubSec, make,
+    model, **and the GPS IFD**. So D6 is the library's job, not
+    the road's: the original as received carries location.
+  - Segments: JFIF, Exif, XMP (one photo), **MPF + ISO 21496-1 gain
+    map** (the HDR secondary image after the primary's EOI: our decoder
+    reports `IMAGO_NOTA_POST_FINEM`), Display P3 ICC, APP10 `AROT`.
+  - `File.lastModified` = the capture time to the second (equals
+    DateTimeOriginal in −05:00). The sender time of D7 is the capture
+    time on this road, not the share time.
+  - Our decoder: all four `bene` at 1/1–1/8 (O2 build: 182–196 ms at
+    1/1 with a 94 MB peak, 56–78 ms at 1/4 with 5.9 MB, 1.5 MB at 1/8).
+  - **The bytes differ per upload.** The three uploads of one photo are
+    the same length but not byte-identical: 31 bytes differ, a UUID in
+    Apple's maker note that iOS mints on each transcode. **The SHA-256
+    of the received bytes is not stable across uploads of the same
+    photograph**, so D13's "the same photograph sent twice is one
+    record" does not follow from keying by SHA-256 on this road.
+    Answered (Fran, decision 01M8TT8CBW6V7NBQ34NVXWNWDK): keep the
+    SHA-256 of the bytes as received as the key, and add a capture
+    identity as an index field (D13 amended).
 
 ## II. EXIF reader
 
