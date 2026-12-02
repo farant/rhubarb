@@ -819,6 +819,164 @@ _sectio_productum_summa (
         "nativum: fixum_productum_summa compilata", piscina));
 }
 
+/* M5b II.4: census nativus (officina/census_nativus.sh) - omnem
+ * functionem mundi per dorsum compilat; linea una per causam
+ * radicalem recusationis, deinde summa. Recusata quia vocata
+ * recusata est sub causa RADICALI vocatae numeratur. */
+interior ProcessusResultus
+_censum_currere (
+                Piscina*  piscina,
+     constans character** argumenta)
+{
+    ProcessusOptiones optiones;
+
+    memset(&optiones, ZEPHYRUM, magnitudo(ProcessusOptiones));
+    optiones.directorium = _radix();
+    redde processus_exsequi_cum(argumenta, &optiones,
+        MORA_AEDIFICATIONIS, piscina);
+}
+
+/* mundus fixi (fixa/nativum/census.c): numeri exacti */
+interior vacuum
+_sectio_census_fixi (
+    CredoContextus* c)
+{
+               Piscina* piscina  = c->piscina;
+    constans character* area     = credo_area(c);
+             character  via[DXII];
+                chorda  tabula;
+     ProcessusResultus  r;
+    constans character* cum_tabula[VI];
+    constans character* infra[VI];
+    constans character* supra[VI];
+
+    sprintf(via, "%s/census.tsv", area);
+    cum_tabula[ZEPHYRUM] = "officina/census_nativus.sh";
+    cum_tabula[I] = "-fons";
+    cum_tabula[II] = "officina/probationes/fixa/nativum/census.c";
+    cum_tabula[III] = "-tsv";
+    cum_tabula[IV] = via;
+    cum_tabula[V] = NIHIL;
+    r = _censum_currere(piscina, cum_tabula);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_VERUM(chorda_aequalis_literis(r.effusio,
+        "    3  recursio mutua\n"
+        "    1  vocatum absens: census_hospes_absens\n"
+        "=== CENSUS NATIVUS: 2 compilatae | 4 recusatae / 6"
+        " (33.3%) ===\n"));
+    tabula = filum_legere_totum(via, piscina);
+    CREDO_AEQUALIS_I32((i32)chorda_numerare_occurrentia(tabula,
+        chorda_ex_literis("\n", piscina)), VI);
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_planum\tCOMPILATA\t\t\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_duplex\tCOMPILATA\t\t\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_par\tRECUSATA\t"
+        "vocat $fixum_census_impar interpretatum\t"
+        "recursio mutua\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_impar\tRECUSATA\t"
+        "vocat $fixum_census_par interpretatum\t"
+        "recursio mutua\n", piscina));
+    /* causa radicalis vocatae, non textus dorsi */
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_vocans\tRECUSATA\t"
+        "vocat $fixum_census_par interpretatum\t"
+        "recursio mutua\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_hospes\tRECUSATA\t"
+        "vocat $census_hospes_absens interpretatum\t"
+        "vocatum absens: census_hospes_absens\n", piscina));
+
+    /* -minimum: 33.3% infra XXXIV (exitus I), non infra XXXIII */
+    infra[ZEPHYRUM]  = "officina/census_nativus.sh";
+    infra[I]         = "-fons";
+    infra[II]        = "officina/probationes/fixa/nativum/census.c";
+    infra[III]       = "-minimum";
+    infra[IV]        = "34";
+    infra[V]         = NIHIL;
+    r                = _censum_currere(piscina, infra);
+    CREDO_AEQUALIS_I32(r.codex_exitus, I);
+    CREDO_CHORDA_CONTINET(r.effusio, chorda_ex_literis(
+        "=== CENSUS NATIVUS: 2 compilatae | 4 recusatae / 6", piscina));
+    memcpy(supra, infra, magnitudo(infra));
+    supra[IV]  = "33";
+    r          = _censum_currere(piscina, supra);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+}
+
+/* optio ignota et -minimum sine numero: exitus II ante mundum */
+interior vacuum
+_sectio_census_usus (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+     ProcessusResultus  r;
+    constans character* ignota[] = {
+        "officina/census_nativus.sh", "-ignotum", NIHIL
+    };
+    constans character* sine_numero[] = {
+        "officina/census_nativus.sh", "-minimum", "multum", NIHIL
+    };
+
+    r = _censum_currere(piscina, ignota);
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("optio ignota: -ignotum", piscina));
+    r = _censum_currere(piscina, sine_numero);
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+}
+
+/* mundus totus (idem ac cursoris): forma summae, K supra VII milia,
+ * tabula K lineas habet, numeri summae congruunt */
+interior vacuum
+_sectio_census_mundi (
+    CredoContextus* c)
+{
+               Piscina* piscina  = c->piscina;
+    constans character* area     = credo_area(c);
+             character  via[DXII];
+             character  summa[CCLVI];
+                chorda  tabula;
+                chorda  signum;
+     ProcessusResultus  r;
+    constans character* argumenta[IV];
+                   s32  locus;
+               integer  compilatae  = ZEPHYRUM;
+               integer  recusatae   = ZEPHYRUM;
+               integer  omnes       = ZEPHYRUM;
+
+    sprintf(via, "%s/mundus.tsv", area);
+    argumenta[ZEPHYRUM]  = "officina/census_nativus.sh";
+    argumenta[I]         = "-tsv";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    r                    = _censum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    signum  = chorda_ex_literis("=== CENSUS NATIVUS: ", piscina);
+    locus   = (s32)chorda_invenire_index(r.effusio, signum);
+    CREDO_NECESSE(locus >= ZEPHYRUM);
+    CREDO_NECESSE(r.effusio.mensura - (i32)locus < CCLVI);
+    memcpy(summa, r.effusio.datum + locus,
+        (memoriae_index)(r.effusio.mensura - (i32)locus));
+    summa[r.effusio.mensura - (i32)locus] = '\0';
+    CREDO_AEQUALIS_I32((i32)sscanf(summa,
+        "=== CENSUS NATIVUS: %d compilatae | %d recusatae / %d",
+        &compilatae, &recusatae, &omnes), III);
+    CREDO_VERUM(omnes > 7000);
+    CREDO_VERUM(compilatae + recusatae == omnes);
+    CREDO_VERUM(compilatae > ZEPHYRUM && recusatae > ZEPHYRUM);
+    tabula = filum_legere_totum(via, piscina);
+    CREDO_AEQUALIS_I32((i32)chorda_numerare_occurrentia(tabula,
+        chorda_ex_literis("\n", piscina)), (i32)omnes);
+    CREDO_AEQUALIS_I32((i32)chorda_numerare_occurrentia(tabula,
+        chorda_ex_literis("\tCOMPILATA\t", piscina)),
+        (i32)compilatae);
+}
+
 /* M5 T10: onera mensurae (fixa/nativum) per lanceatorem. -fons cum
  * -plagulae = plagula data ET plagulae lib/ nominatae; -tempus lineam
  * '[tempus  cursus N us  compilatio M us]' in stderr addit. Fructus
@@ -974,6 +1132,12 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "valor ingens", _sectio_valor_ingens, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "productum et summa", _sectio_productum_summa, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "census nativus fixi", _sectio_census_fixi, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "census nativus usus", _sectio_census_usus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "census nativus mundi", _sectio_census_mundi, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "onera mensurae", _sectio_onera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

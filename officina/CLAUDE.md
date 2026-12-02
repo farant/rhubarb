@@ -142,6 +142,11 @@ When narrowing scope: name the deferred use case and the path back.
   source; a non-zero native exit is allowed there.
 - ./officina/auspex_posix.sh — clang-certifies systema_posix.h layouts
   ≡ host (sizeof + offsets + macros). Gate for any systema_posix edit.
+- ./officina/census_nativus.sh — native backend census (M5b II.4):
+  compiles every function of the cursor's world, one line per ROOT
+  cause of refusal, then `=== CENSUS NATIVUS: N compilatae | M
+  recusatae / K (P%) ===`; `-tsv <via>`, `-minimum <P>` (exit 1),
+  `-fons <via>` (one-file world). ~12 s. Worklog beside its source.
 - ./officina/fusor.sh — corpus lowering sweep (sistere census,
   byte-idem circuli). Probes: -causa <str> (origin lines),
   -textus <file-substr> (dump one TU's medulla).

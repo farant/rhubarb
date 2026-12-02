@@ -6727,3 +6727,39 @@ fabrica probare probationes_radicis: 501/501.
 Open: ╲ keeps one tie pixel (glyphae_ductae worklog); a flaky
 http_vocatio failure under full-suite load during the cold rebuild
 (passes alone; not caused by the flag).
+
+## 2026-12-01 — M5b II.4: the census (`officina/census_nativus.sh`)
+
+RELATIO. A standing tool now answers "how much of the world does the
+native backend compile, and why not the rest". Surface, the root
+cause rule and the first table: officina/instrumenta/principalia/
+census_nativus.worklog.md.
+
+First run: **10,094 compiled | 2,974 refused / 13,068 (77.2%)**, 12
+seconds. The 11-14 hand count was 6,754 / 7,926 (85%); the world has
+grown by 5,142 functions since, so the two shares are not comparable
+and this one is the baseline for Task 10's ratchet.
+
+Roots, largest first: narrow compare 1,134 (Task 7); host functions
+without a built-in 816 over 55 names; vendor sqlite 542; mutual
+recursion 299 (Task 8); vendor bearssl 121; house code outside the
+world 35.
+
+Order for Tasks 5 and 6 by the plan's rule (a host function enters
+if it stops at least 5 functions): close 474, clock_gettime 67,
+sscanf 43, poll 20, open 16, pipe 15, strpbrk 9, write 6, atan2 5,
+fcntl 5. Out of the slice by earlier decision: qsort 49 (callback),
+killpg 14, getaddrinfo 13 and socket 10 (network / process groups).
+Below 5 but named in the plan: read 4, system 4, log10 3, chmod 2,
+dup2 0, strncat 0, ungetc 1, log 0, tmpfile 0 - these enter by the
+other half of the rule (a suite they stop), to be checked per
+function in Tasks 5 and 6.
+
+Changed from the plan: the tsv has a fifth column, `radix`; `-fons`
+added for exact tests; the label is `vocatum absens` (a host
+function and a house function outside the world cannot be told
+apart here).
+
+Tests: three lanceatores sections; three plants red, restored, IDEM.
+The interpreter and the lexicon are untouched, so no cursor sweep
+was owed.
