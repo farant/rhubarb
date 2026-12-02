@@ -146,8 +146,10 @@
   - `b32 arca_volumen_imaginem_sigillare(ArcaSitula* s, Volumen* v, ArcaRelatio* relatio, chorda* causa, Piscina* p);`
 
 - [ ] **Step 1: failing tests:** "prima sigillatio" (a volumen with 25 acts and 3 blobs -> one snapshot, the blobs, segments whose `k` run from 1 and whose `M` ends at 25; every name equals the expected string); "nihil novi" (a second run makes no bucket write at all: the simulacrum's request log shows listings and HEADs only); "sine memoria" (delete the record, run: no new object, the record is back; then new acts -> the next segment is `k` + 1 and its plain text equals what T1 gives for those acts); "limites" (25000 acts -> three segments cut at 10000); "massa sine acto" (a blob stored with no new act is sealed in a segment with `ad` = `ab` - 1); "ruina in quoque gradu" (Review Focus 1: for i in 1..N, a fresh world where the i-th bucket write fails hard and the run returns FALSUM; then an unfaulted run; then the bucket holds exactly what an uninterrupted run gives: same names, no gap, and no object whose bytes changed between the two runs); "scriptor vivus" (Review Focus 2: a hook between the read and the upload appends 2 acts and a blob; they are in the next segment and in no other); "memoria finita" (a 40 MiB blob: the arena's peak stays under 2 * `HORREUM_PARS_ORDINARIA` + 4 MiB); "volumen solum lectum" (the source file's bytes are identical before and after a run).
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
-- [ ] **Step 5:** worklog; commit.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
+- [x] **Step 5:** worklog; commit.
+
+**As built (2026-12-02):** rulings in `lib/arca.worklog.md` under "plan 2 T6". For T7: every incarnation's stream starts at act 1 (a restore needs only the chosen incarnation); acts are read before blobs, so a blob may be listed one segment before the act that names it; the rig (`arca_orbis.h`) has `arca_orbis_volumen(p, acta, massae)` and a transport wrapper with `ruina_ad` / `ruina_post` / `uncus`.
 
 ### Task 7: `arca` - restore
 

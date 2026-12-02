@@ -639,3 +639,96 @@ end); two writers racing for the same keyring number (create-only).
 
 Lint: `millenarius`, `vk`, `paginata` renamed. `horreum` suites and
 the six arca suites pass.
+
+## 2026-12-02 - plan 2 T6: sealing a volumen (`arca.h`)
+
+New: `include/arca.h`, `lib/arca.c`, `probationes/probatio_arca.c`
+(9 sections, 718 checks). The rig `probationes/arca_orbis.h` gained
+a transport wrapper that counts writes and reads, can call a hook
+before a chosen write, and can "kill" the run at a chosen write
+(every later request fails, as if the process died; optionally the
+write itself is applied by the bucket and only the answer is lost),
+plus a volume builder.
+
+`arca_volumen_sigillare`: (1) end of the stream - the local record
+is only a starting point for the listing, never trusted alone; (2)
+empty stream with no snapshot: snapshot first; (3) until nothing is
+new: acts after `M` (at most 10000 and 7 MiB), then blobs after `B`
+(at most 5000), each new blob up unless a HEAD shows it, then the
+segment, then the record. `arca_volumen_imaginem_sigillare` takes a
+snapshot now.
+
+**Rulings:**
+
+1. **Every incarnation's stream starts at act 1.** A volume sealed
+   after a restore re-seals all its acts under the new incarnation;
+   blobs cost one HEAD each and are not uploaded again. So a stream
+   is complete by itself: a restore never needs an older incarnation,
+   and the acts-only drill works for every incarnation. The other
+   choice (start the new stream at the restore point) saves one
+   re-seal of the acts after a rare event and makes every later
+   restore depend on one snapshot object.
+2. **Acts are read first, blobs second**, not in one transaction as
+   the spec's step 3 says. Blobs are never deleted, so a blob named
+   by an act already read is in the table when the blobs are read:
+   it lands in the same segment or an earlier one, never a later
+   one. A blob may arrive one segment before its act; restore makes
+   empty rows first, so that is harmless. This needs no long read
+   transaction on a live server volume. NOT covered by a test: the
+   rig can only interleave at bucket writes, not between the two
+   reads.
+3. **The volume went backwards** (an old file put back by hand, same
+   incarnation): the bucket's `M` or `B` is beyond the volume's. The
+   run refuses and says a new incarnation is needed. Not in the plan;
+   without it such a run would report "nothing new" for ever.
+4. A failed write of the local record fails the run (the segment is
+   in the bucket; the next run finds it by listing).
+5. Acts take at most 7 MiB of a segment so the blob list always fits
+   under the 8 MiB limit and the sealed object under 16 MiB.
+6. One writer per volume is assumed (stated in the header). Two
+   sealers at once could each put a segment with the same `k` under
+   different names; listings then report it as an error. A lock
+   belongs to the tool (T10).
+
+**Memory.** Each segment, each blob and the snapshot work in their
+own short arena; the caller's arena receives only the reason. With a
+40 MiB blob the caller's arena peaks under 1 MiB and the largest
+request body seen by the fake is one 16 MiB part. A blob goes
+volume -> plain temp file -> sealed spool file -> bucket, so the work
+directory needs about twice the largest blob for a moment (C2 said
+once).
+
+**Tests.** Written first, red at link; the implementation passed all
+sections on its first run, so the plants carry the proof.
+- "ruina in quoque gradu": one volume (25 acts, 3 small blobs, one
+  17 MiB blob that goes multipart), 9 bucket writes in a clean run.
+  For each write index and for both kinds of death (before the write
+  is applied / after it is applied): a fresh bucket, a run that dies
+  there, a second run, then: same object names as the clean run, no
+  object that existed after the death has changed bytes, the stream
+  has no gap, and a third run writes nothing. 18 worlds.
+- "scriptor vivus": 2 acts and a blob appended just before write 1
+  (snapshot upload), 2 (first blob) and 5 (segment). Before 1 they
+  are in the first segment (read after the snapshot file was made);
+  before 2 and 5 they are in the second segment and in no other.
+- "nihil novi": no write at all and exactly one read (one listing).
+- Others: record deleted / behind / ahead / of another incarnation;
+  25000 acts in three segments; a blob with no act; a blob already
+  in the bucket; snapshot repeated; new incarnation; record
+  unwritable; volume gone backwards; source file and its WAL
+  byte-identical after sealing and snapshotting.
+
+**Plants** (24; file restored identical). Red 23: `k` + 2; record of
+another incarnation believed; record never rewritten (two ways);
+backwards volume not seen; snapshots listed on every run; snapshot
+always attempted; blob uploaded with no HEAD; five counters; plain
+blob file and snapshot file left in the work directory; no act
+limit; `massae_ab` from zero; `ad` wrong with no acts; "already
+there" snapshot reported as put; segment and snapshot named under
+the replica instead of the incarnation; end not advanced (the run
+never ends; killed by the runner after 70 minutes - the suite has no
+shorter guard for this); blobs skipped when acts are present.
+**Green, equivalent (1):** not failing at once when the record
+cannot be written - the check at the end of the run reports it.
+
+Lint: `scriptiones` renamed `scripturae`.
