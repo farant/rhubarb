@@ -57,6 +57,15 @@ for m in minima_1x1 minima_1x17 minima_17x1; do
     done
     c "${m}_gray" "$m.pgm" -quality 75
 done
+# factores subsampulationis III et IV, rationes I aut II (recensio
+# imago): decodificator eos accipit, hic pinnati. cjpeg scansionem
+# intertextam plus X quadrorum per MCU recusat (4x2,2x1,2x1).
+for s in 2x1,2x1,2x1 4x1,2x1,2x1 2x2,1x1,2x2 1x2,1x2,1x2 3x1,3x1,3x1; do
+    c "margines_f${s//,/_}" margines.ppm -quality 75 -sample "$s"
+done
+# segmenta mutata quae cjpeg non scribit (DQT redefinita, progressio
+# inconstans): aurea tamen djpeg dat
+python3 -I mutata.py "$DIR"
 
 # recusationes (aureum nullum)
 c recusatio_arithmeticus gradus.ppm -quality 75 -arithmetic

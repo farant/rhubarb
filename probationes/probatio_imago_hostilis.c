@@ -923,6 +923,161 @@ _png_mendax (
     }
 }
 
+/* PNG 4x4 RGBA cuius IDAT n blocos fixos vacuos habet, deinde blocum
+ * repositum cum datis crudis (recensio imago C3: tabulae Huffman olim
+ * per blocum ex piscina vocantis, C M blocorum 176 MB) */
+interior chorda
+_png_bloccorum_multorum (
+         i32  n,
+     Piscina* piscina)
+{
+     i8  crudum[LXVIII];
+     i8* d;
+    i32  capacitas  = C + n / IV + LXVIII;
+    i32  k          = 0;
+    i32  acervus    = 0;
+    i32  bits       = 0;
+    i32  i;
+    i32  idat;
+    i32  adler;
+
+    per (i = 0; i < (i32)LXVIII; i++)
+    {
+        crudum[i] = (i8)(i % XVII == 0 ? 0 : (i * XXXVII) & 0xFF);
+    }
+    adler  = flatura_adler32(crudum, LXVIII);
+    d      = (i8*)piscina_allocare(piscina, (memoriae_index)capacitas);
+    memcpy(d, "\x89PNG\r\n\x1a\n", VIII);
+    k     = VIII;
+    d[k]  = 0; d[k + I] = 0; d[k + II] = 0; d[k + III] = XIII;
+    memcpy(d + k + IV, "IHDR", IV);
+    memset(d + k + VIII, 0, XIII);
+    d[k + XI]    = IV;
+    d[k + XV]    = IV;
+    d[k + XVI]   = VIII;
+    d[k + XVII]  = VI;
+    k            += XXV;
+    idat         = k;
+    memcpy(d + k + IV, "IDAT", IV);
+    k       += VIII;
+    d[k++]  = 0x78;
+    d[k++]  = 0x01;
+    /* blocus fixus vacuus: BFINAL 0, BTYPE 01, EOB (VII zephyri) = X
+     * bitus, ab infimo */
+    per (i = 0; i < n; i++)
+    {
+        acervus  |= (i32)II << bits;
+        bits     += X;
+        dum (bits >= (i32)VIII)
+        {
+            d[k++]   = (i8)(acervus & 0xFF);
+            acervus  >>= VIII;
+            bits     -= (i32)VIII;
+        }
+    }
+    /* blocus repositus finalis: BFINAL I, BTYPE 00, ad octetum */
+    acervus  |= (i32)I << bits;
+    bits     += III;
+    dum (bits > 0)
+    {
+        d[k++]   = (i8)(acervus & 0xFF);
+        acervus  >>= VIII;
+        bits     = bits > (i32)VIII ? bits - (i32)VIII : 0;
+    }
+    d[k++] = LXVIII;
+    d[k++] = 0;
+    d[k++] = (i8)(LXVIII ^ 0xFF);
+    d[k++] = 0xFF;
+    memcpy(d + k, crudum, LXVIII);
+    k              += LXVIII;
+    d[k++]         = (i8)(adler >> XXIV);
+    d[k++]         = (i8)(adler >> XVI);
+    d[k++]         = (i8)(adler >> VIII);
+    d[k++]         = (i8)adler;
+    i              = k - idat - VIII;
+    d[idat]        = (i8)(i >> XXIV);
+    d[idat + I]    = (i8)(i >> XVI);
+    d[idat + II]   = (i8)(i >> VIII);
+    d[idat + III]  = (i8)i;
+    k              += IV;
+    d[k]           = 0; d[k + I] = 0; d[k + II] = 0; d[k + III] = 0;
+    memcpy(d + k + IV, "IEND", IV);
+    k += XII;
+    _crc_reficere(d, k);
+    {
+        chorda fructus;
+
+        fructus.datum    = d;
+        fructus.mensura  = k;
+        redde fructus;
+    }
+}
+
+/* JPEG griseum 72 x 8 (IX quadra): DQT XVI bitorum, q[0] = 32767, DC
+ * quisque +2047 (quadrum IX: 18423). In via brevi IDCT DC x q x 4
+ * XXXII bitos excedit (recensio imago M4) */
+interior chorda
+_jpeg_continuus_magnus (
+    Piscina* piscina)
+{
+    ScriptorBitorum s;
+     CodicesHuffman dc_lucis;
+     CodicesHuffman ac_lucis;
+                i32 k;
+             chorda fructus;
+
+    s.capacitas = MXXIV;
+    s.datum     = (i8*)piscina_allocare(piscina,
+        (memoriae_index)s.capacitas);
+    s.positus  = 0;
+    s.acervus  = 0;
+    s.bits     = 0;
+    _codices_construere(K_DC_LUCIS_BITS, K_DC_VALORES, &dc_lucis);
+    _codices_construere(K_AC_LUCIS_BITS, K_AC_LUCIS_VALORES, &ac_lucis);
+    _duo_scribere(&s, 0xFFD8);
+    _duo_scribere(&s, 0xFFDB);
+    _duo_scribere(&s, II + I + CXXVIII);
+    _octetum_scribere(&s, 0x10);
+    _duo_scribere(&s, 32767);
+    per (k = I; k < LXIV; k++)
+    {
+        _duo_scribere(&s, I);
+    }
+    _duo_scribere(&s, 0xFFC0);
+    _duo_scribere(&s, XI);
+    _octetum_scribere(&s, VIII);
+    _duo_scribere(&s, VIII);
+    _duo_scribere(&s, LXXII);
+    _octetum_scribere(&s, I);
+    _octetum_scribere(&s, I);
+    _octetum_scribere(&s, 0x11);
+    _octetum_scribere(&s, 0);
+    _duo_scribere(&s, 0xFFC4);
+    _duo_scribere(&s, II + (XVII + XII) + (XVII + CLXII));
+    _tabulam_huffman_scribere(&s, 0x00, K_DC_LUCIS_BITS, K_DC_VALORES,
+        XII);
+    _tabulam_huffman_scribere(&s, 0x10, K_AC_LUCIS_BITS,
+        K_AC_LUCIS_VALORES, CLXII);
+    _duo_scribere(&s, 0xFFDA);
+    _duo_scribere(&s, VIII);
+    _octetum_scribere(&s, I);
+    _octetum_scribere(&s, I);
+    _octetum_scribere(&s, 0x00);
+    _octetum_scribere(&s, 0);
+    _octetum_scribere(&s, LXIII);
+    _octetum_scribere(&s, 0);
+    per (k = 0; k < (i32)IX; k++)
+    {
+        _continuum_scribere(&s, &dc_lucis, 2047);
+        _bits_scribere(&s, ac_lucis.codex[0], ac_lucis.longitudo[0]);
+    }
+    _bits_complere(&s);
+    _duo_scribere(&s, 0xFFD9);
+    fructus.datum    = s.datum;
+    fructus.mensura  = s.positus;
+    redde fructus;
+}
+
 
 /* ==================================================
  * Sectiones: verritio
@@ -1006,6 +1161,526 @@ _mutatio_probare (
 
 
 /* ==================================================
+ * Segmenta hostilia: longitudo congrua, campi mali (recensio imago
+ * I3 - verritio per octetos mendacium coordinatum numquam facit)
+ * ================================================== */
+
+#define SEGMENTA_MAXIMA LXIV
+
+/* segmenta capitis (signum, initium FF, finis capitis) per totum
+ * fluxum; data entropiae transiliuntur. Numerus redditur. */
+interior i32
+_segmenta_legere (
+    constans chorda  d,
+                i32* signa,
+                i32* initia,
+                i32* fines)
+{
+    i32 i = II;
+    i32 n = 0;
+
+    dum (i + III < (i32)d.mensura && n < SEGMENTA_MAXIMA)
+    {
+        i32 m;
+        i32 longitudo;
+
+        si (d.datum[i] != 0xFF)
+        {
+            i++;
+            perge;
+        }
+        m = (i32)d.datum[i + I];
+        si (m == 0x00 || m == 0xFF || (m >= 0xD0 && m <= 0xD7))
+        {
+            i += m == 0xFF ? I : II;
+            perge;
+        }
+        si (m == 0xD9)
+        {
+            frange;
+        }
+        longitudo  = ((i32)d.datum[i + II] << VIII)
+            | (i32)d.datum[i + III];
+        signa[n]   = m;
+        initia[n]  = i;
+        fines[n]   = i + II + longitudo;
+        n++;
+        i += II + longitudo;
+    }
+    redde n;
+}
+
+/* d[0..initium) + FF signum L onus + d[finis..) */
+interior chorda
+_segmentum_reponere (
+    constans chorda  d,
+                i32  initium,
+                i32  finis,
+                i32  signum,
+        constans i8* onus,
+                i32  n,
+            Piscina* piscina)
+{
+    chorda ex;
+       i32 k = 0;
+
+    ex.datum = (i8*)piscina_allocare(piscina, (memoriae_index)(
+        (i32)d.mensura + n + VIII));
+    memcpy(ex.datum, d.datum, (size_t)initium);
+    k              = initium;
+    ex.datum[k++]  = 0xFF;
+    ex.datum[k++]  = (i8)signum;
+    ex.datum[k++]  = (i8)((n + II) >> VIII);
+    ex.datum[k++]  = (i8)(n + II);
+    memcpy(ex.datum + k, onus, (size_t)n);
+    k += n;
+    memcpy(ex.datum + k, d.datum + finis, (size_t)((i32)d.mensura
+        - finis));
+    ex.mensura = k + (i32)d.mensura - finis;
+    redde ex;
+}
+
+/* segmentum n-tum signi m; -1 si abest */
+interior s32
+_segmentum_quaerere (
+    constans chorda  d,
+                i32  signum,
+                i32  occurrentia,
+                i32* finis)
+{
+    i32 signa[SEGMENTA_MAXIMA];
+    i32 initia[SEGMENTA_MAXIMA];
+    i32 fines[SEGMENTA_MAXIMA];
+    i32 n = _segmenta_legere(d, signa, initia, fines);
+    i32 k;
+    i32 visa = 0;
+
+    per (k = 0; k < n; k++)
+    {
+        si (signa[k] == signum && visa++ == occurrentia)
+        {
+            *finis = fines[k];
+            redde (s32)initia[k];
+        }
+    }
+    redde -1;
+}
+
+/* in filio: caput et decodificatio (cum indice et sine) in custodia;
+ * status alienus aut ruina = fractura */
+interior vacuum
+_casum_probare (
+       constans chorda  d,
+           ImagoStatus  speratum,
+    constans character* titulus)
+{
+         Piscina* piscina   = piscina_generare_dynamicum("casus",
+                                  LXIV * MXXIV);
+                i8* custodia  = _custodiam_creare();
+     ImagoOptiones  optiones;
+      ImagoRelatio  relatio;
+             Imago  imago;
+       ImagoStatus  status;
+                i8* datum;
+               i32  modus;
+
+    si (piscina == NIHIL || custodia == NIHIL)
+    {
+        _fractura("praeparatio", titulus, 0, 0, IMAGO_STATUS_MEMORIA);
+    }
+    datum   = _in_custodia(custodia, d.datum, (i32)d.mensura);
+    status  = imago_jpeg_caput(datum, (i32)d.mensura, NIHIL, &relatio);
+    si (status != IMAGO_STATUS_BENE && status != speratum)
+    {
+        _fractura("caput", titulus, 0, 0, status);
+    }
+    per (modus = 0; modus < (i32)II; modus++)
+    {
+        memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+        optiones.segmenta       = (b32)modus;
+        optiones.pixela_maxima  = VERRITIO_PIXELA;
+        memset(&relatio, ZEPHYRUM, magnitudo(relatio));
+        status = imago_jpeg_decodere(datum, (i32)d.mensura, &optiones,
+            piscina, &imago, &relatio);
+        imprimere("  %-34s modus %u: %s '%s'\n", titulus,
+            (insignatus integer)modus, imago_status_titulus(status),
+            relatio.causa != NIHIL ? relatio.causa : "");
+        si (   status != speratum || !_fructus_licitus(status, &imago,
+            &relatio))
+        {
+            _fractura("casus", titulus, modus, 0, status);
+        }
+        piscina_vacare(piscina);
+    }
+    fflush(stdout);
+    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    piscina_destruere(piscina);
+}
+
+/* DHT unius tabulae: classis/sedes, BITS, valores 0.. */
+interior i32
+_dht_onus (
+              i8* onus,
+             i32  classis_sedes,
+     constans i8* bits)
+{
+    i32 numerus = 0;
+    i32 k;
+
+    onus[0] = (i8)classis_sedes;
+    per (k = 0; k < (i32)XVI; k++)
+    {
+        onus[I + k]  = bits[k];
+        numerus      += (i32)bits[k];
+    }
+    per (k = 0; k < numerus; k++)
+    {
+        onus[XVII + k] = (i8)k;
+    }
+    redde XVII + numerus;
+}
+
+interior vacuum
+_segmenta_hostilia_probare (
+    CredoContextus* c)
+{
+    hic_manens constans i8  BITS_TRES[XVI]     = { 3 };
+    hic_manens constans i8  BITS_QUINQUE[XVI]  = { 0, 5 };
+    hic_manens constans i8  BITS_MULTI[XVI]    = { 255 };
+               constans i8* bits[III];
+                    chorda  sequ;
+                    chorda  progressiva;
+                    chorda  d;
+                        i8  onus[CCCXX];
+                       i32  n;
+                       i32  k;
+                       s32  initium;
+                       i32  finis;
+
+    sequ         = _legere(c, VIA_JPEG, "gradus_1x1_q50", ".jpg");
+    progressiva  = _legere(c, VIA_JPEG, "gradus_2x2_prog", ".jpg");
+    CREDO_NECESSE_NON_NIHIL(sequ.datum);
+    CREDO_NECESSE_NON_NIHIL(progressiva.datum);
+    bits[0]   = BITS_TRES;
+    bits[I]   = BITS_QUINQUE;
+    bits[II]  = BITS_MULTI;
+
+    /* C1: DHT codicibus nimiis (codex > 2^l) - ante SOF (caput in
+     * acervo) et post SOF (in piscina) */
+    per (k = 0; k < (i32)III; k++)
+    {
+        n = _dht_onus(onus, k == II ? 0x10 : 0x00, bits[k]);
+        d = _segmentum_reponere(sequ, II, II, 0xC4, onus, n,
+            c->piscina);
+        CREDO_NON_RUIT(_casum_probare(d, IMAGO_STATUS_HUFFMAN_MALUM,
+            k == 0 ? "DHT {3} ante SOF" : k == I ? "DHT {0,5} ante SOF"
+            : "DHT {255} ante SOF"));
+        initium = _segmentum_quaerere(sequ, 0xC4, 0, &finis);
+        CREDO_NECESSE(initium > 0);
+        d = _segmentum_reponere(sequ, (i32)initium, (i32)initium, 0xC4,
+            onus, n, c->piscina);
+        CREDO_NON_RUIT(_casum_probare(d, IMAGO_STATUS_HUFFMAN_MALUM,
+            k == 0 ? "DHT {3} post SOF" : k == I ? "DHT {0,5} post SOF"
+            : "DHT {255} post SOF"));
+    }
+
+    /* C2: SOS cum componentibus plus quam SOF aut iteratis */
+    initium = _segmentum_quaerere(sequ, 0xDA, 0, &finis);
+    CREDO_NECESSE(initium > 0);
+    {
+        hic_manens constans i8 QUATTUOR[XI] = { 4, 1, 0x00, 2, 0x11, 3,
+            0x11, 1, 0x00, 0, 63 };
+        hic_manens constans i8 ITERATUS[IX] = { 3, 1, 0x00, 2, 0x11, 2,
+            0x11, 0, 63 };
+
+        memcpy(onus, QUATTUOR, XI);
+        onus[XI] = 0;
+        d = _segmentum_reponere(sequ, (i32)initium, finis, 0xDA, onus,
+            XII, c->piscina);
+        CREDO_NON_RUIT(_casum_probare(d, IMAGO_STATUS_CAPUT_MALUM,
+            "SOS IV componentes in III"));
+        memcpy(onus, ITERATUS, IX);
+        onus[IX] = 0;
+        d = _segmentum_reponere(sequ, (i32)initium, finis, 0xDA, onus,
+            X,
+            c->piscina);
+        CREDO_NON_RUIT(_casum_probare(d, IMAGO_STATUS_CAPUT_MALUM,
+            "SOS componens iteratus"));
+    }
+    initium = _segmentum_quaerere(progressiva, 0xDA, 0, &finis);
+    CREDO_NECESSE(initium > 0);
+    {
+        /* scansio DC prima progressiva (Ss 0, Se 0, Ah 0, Al I) */
+        hic_manens constans i8 QUATTUOR_DC[XII] = { 4, 1, 0x00, 2, 0x00,
+            3, 0x00, 1, 0x00, 0, 0, 1 };
+        hic_manens constans i8 ITERATUS_DC[X] = { 3, 1, 0x00, 1, 0x00,
+            2,
+            0x00, 0, 0, 1 };
+
+        d = _segmentum_reponere(progressiva, (i32)initium, finis, 0xDA,
+            QUATTUOR_DC, XII, c->piscina);
+        CREDO_NON_RUIT(_casum_probare(d, IMAGO_STATUS_CAPUT_MALUM,
+            "SOS progressivus IV in III"));
+        d = _segmentum_reponere(progressiva, (i32)initium, finis, 0xDA,
+            ITERATUS_DC, X, c->piscina);
+        CREDO_NON_RUIT(_casum_probare(d, IMAGO_STATUS_CAPUT_MALUM,
+            "SOS progressivus iteratus"));
+    }
+}
+
+/* mutatio structurata: segmentum capitis rescriptum, longitudine
+ * congrua, campis fortuitis */
+#define MUTATIONES_SEGMENTORUM 3000
+
+interior chorda
+_segmentum_mutare (
+    constans chorda  d,
+               Sors* s,
+            Piscina* piscina)
+{
+    i32 signa[SEGMENTA_MAXIMA];
+    i32 initia[SEGMENTA_MAXIMA];
+    i32 fines[SEGMENTA_MAXIMA];
+    i32 scansiones[SEGMENTA_MAXIMA];
+     i8 onus[CCCXX];
+    i32 n                   = _segmenta_legere(d, signa, initia, fines);
+    i32 numerus_scansionum  = 0;
+    i32 k;
+    i32 genus  = sors_intra(s, VI);
+    i32 m      = 0;
+    i32 sedes;
+
+    per (k = 0; k < n; k++)
+    {
+        si (signa[k] == 0xDA)
+        {
+            scansiones[numerus_scansionum++] = k;
+        }
+    }
+    si (n == 0 || numerus_scansionum == 0)
+    {
+        redde d;
+    }
+    /* locus insertionis: post SOI aut ante scansionem fortuitam */
+    sedes = sors_intra(s, III) == 0 ? II
+        : initia[scansiones[sors_intra(s, numerus_scansionum)]];
+    commutatio (genus)
+    {
+        casus 0:
+        {
+            /* DHT: BITS fortuiti (saepe nimii), valores fortuiti */
+            i32 summa = 0;
+
+            onus[0] = (i8)((sors_intra(s, II) << IV) | sors_intra(s,
+                sors_intra(s, IV) == 0 ? XVI : II));
+            per (k = 0; k < (i32)XVI; k++)
+            {
+                i32 b = sors_intra(s, IV) == 0 ? sors_intra(s, CCLVI)
+                    : sors_intra(s, V);
+
+                si (summa + b > CCLVI)
+                {
+                    b = CCLVI - summa;
+                }
+                onus[I + k]  = (i8)b;
+                summa        += b;
+            }
+            per (k = 0; k < summa; k++)
+            {
+                onus[XVII + k] = (i8)sors_intra(s, CCLVI);
+            }
+            m = XVII + summa;
+            redde _segmentum_reponere(d, sedes, sedes, 0xC4, onus, m,
+                piscina);
+        }
+        casus I:
+        {
+            /* SOS: Ns I..IV, componentes et tabulae fortuitae */
+            i32 q   = scansiones[sors_intra(s, numerus_scansionum)];
+            i32 ns  = I + sors_intra(s, IV);
+
+            onus[0] = (i8)ns;
+            per (k = 0; k < ns; k++)
+            {
+                onus[I + k * II]  = (i8)(I + sors_intra(s, IV));
+                onus[II + k * II] = (i8)(sors_intra(s, IV) == 0
+                    ? sors_intra(s, CCLVI)
+                    : (sors_intra(s, II) << IV) | sors_intra(s, II));
+            }
+            per (k = 0; k < (i32)III; k++)
+            {
+                onus[I + ns * II + k] = sors_intra(s, II) == 0
+                    ? d.datum[fines[q] - III + k]
+                    : (i8)sors_intra(s, k == 0 ? LXIV : CCLVI);
+            }
+            m = I + ns * II + III;
+            redde _segmentum_reponere(d, initia[q], fines[q], 0xDA,
+                onus,
+                m, piscina);
+        }
+        casus II:
+        {
+            /* SOF eiusdem signi: dimensiones parvae, componentes et
+             * factores fortuiti */
+            per (k = 0; k < n && signa[k] != 0xC0 && signa[k] != 0xC1
+                && signa[k] != 0xC2; k++)
+            {
+            }
+            si (k == n)
+            {
+                redde d;
+            }
+            {
+                i32 f   = k;
+                i32 nc  = I + sors_intra(s, IV);
+
+                onus[0]    = VIII;
+                onus[I]    = 0;
+                onus[II]   = (i8)(I + sors_intra(s, CC));
+                onus[III]  = 0;
+                onus[IV]   = (i8)(I + sors_intra(s, CC));
+                onus[V]    = (i8)nc;
+                per (k = 0; k < nc; k++)
+                {
+                    onus[VI + k * III] = (i8)(I + sors_intra(s, IV));
+                    onus[VII + k * III] = (i8)(sors_intra(s, IV) == 0
+                        ? sors_intra(s, CCLVI)
+                        : ((I + sors_intra(s, IV)) << IV)
+                          | (I + sors_intra(s, IV)));
+                    onus[VIII + k * III] = (i8)sors_intra(s, V);
+                }
+                m = VI + nc * III;
+                redde _segmentum_reponere(d, initia[f], fines[f],
+                    signa[f], onus, m, piscina);
+            }
+        }
+        casus III:
+        {
+            /* DQT: praecisio et sedes fortuitae */
+            i32 praecisio = sors_intra(s, II);
+
+            onus[0] = (i8)((praecisio << IV) | sors_intra(s,
+                sors_intra(s, IV)
+                == 0 ? XVI : IV));
+            per (k = 0; k < LXIV * (praecisio + I); k++)
+            {
+                onus[I + k] = (i8)(sors_intra(s, VIII) == 0 ? 0
+                    : sors_intra(s, CCLVI));
+            }
+            m = I + LXIV * (praecisio + I);
+            redde _segmentum_reponere(d, sedes, sedes, 0xDB, onus, m,
+                piscina);
+        }
+        casus IV:
+        {
+            /* DRI intervallo fortuito */
+            onus[0] = 0;
+            onus[I] = (i8)sors_intra(s, XII);
+            redde _segmentum_reponere(d, sedes, sedes, 0xDD, onus, II,
+                piscina);
+        }
+        ordinarius:
+        {
+            /* segmentum capitis duplicatum ante scansionem */
+            i32 q          = sors_intra(s, n);
+            i32 longitudo  = fines[q] - initia[q] - IV;
+
+            si (longitudo < 0 || longitudo > (i32)CCCXX)
+            {
+                redde d;
+            }
+            memcpy(onus, d.datum + initia[q] + IV, (size_t)longitudo);
+            redde _segmentum_reponere(d, sedes, sedes, signa[q], onus,
+                longitudo, piscina);
+        }
+    }
+}
+
+/* in filio: MUTATIONES_SEGMENTORUM mutationes unius fixi */
+interior vacuum
+_segmenta_verrere (
+       constans chorda  integrum,
+                   i32  index,
+    constans character* titulus)
+{
+         Piscina* piscina   = piscina_generare_dynamicum("segmenta",
+                                  LXIV * MXXIV);
+         Piscina* fabrica   = piscina_generare_dynamicum("fabrica",
+                                  LXIV * MXXIV);
+               i8* custodia  = _custodiam_creare();
+             Sors  radix;
+     ImagoRelatio  relatio;
+            Imago  imago;
+      ImagoStatus  status;
+              i32  i;
+              i32  imagines  = 0;
+
+    si (piscina == NIHIL || fabrica == NIHIL || custodia == NIHIL)
+    {
+        _fractura("praeparatio", titulus, 0, 0, IMAGO_STATUS_MEMORIA);
+    }
+    sors_seminare(&radix, SEMEN_JPEG + (i32)index, 0);
+    per (i = 0; i < MUTATIONES_SEGMENTORUM; i++)
+    {
+          Sors  s      = sors_derivare(&radix, (i64)i);
+        chorda  d      = integrum;
+           i32  ictus  = I + sors_intra(&s, III);
+           i32  scala  = I << sors_intra(&s, IV);
+           i32  m;
+            i8* datum;
+
+        per (m = 0; m < ictus; m++)
+        {
+            d = _segmentum_mutare(d, &s, fabrica);
+        }
+        si ((i32)d.mensura > CUSTODIA_SPATIUM)
+        {
+            piscina_vacare(fabrica);
+            perge;
+        }
+        datum = _in_custodia(custodia, d.datum, (i32)d.mensura);
+        (vacuum)imago_jpeg_caput(datum, (i32)d.mensura, NIHIL,
+            &relatio);
+        status = _decodere(FALSUM, datum, (i32)d.mensura, scala,
+            piscina,
+            &imago, &relatio);
+        si (!_fructus_licitus(status, &imago, &relatio))
+        {
+            imprimere("  mutatio segmentorum %u (fixum %s)\n",
+                (insignatus integer)i, titulus);
+            _fractura("segmenta", titulus, i, 0, status);
+        }
+        imagines += status == IMAGO_STATUS_BENE ? I : 0;
+        piscina_vacare(piscina);
+        piscina_vacare(fabrica);
+    }
+    imprimere("  %-22s segmenta: %u mutationes, %u imagines\n", titulus,
+        (insignatus integer)MUTATIONES_SEGMENTORUM,
+        (insignatus integer)imagines);
+    fflush(stdout);
+    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    piscina_destruere(fabrica);
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_segmenta_mutata_probare (
+    CredoContextus* c)
+{
+    i32 k;
+
+    per (k = 0; k < FIXA_JPEG_NUMERUS; k++)
+    {
+        chorda d = _legere(c, VIA_JPEG, FIXA_JPEG[k], ".jpg");
+
+        CREDO_NECESSE_NON_NIHIL(d.datum);
+        CREDO_NON_PENDET(_segmenta_verrere(d, k, FIXA_JPEG[k]),
+            MORA_VERRITIONIS);
+    }
+}
+
+
+/* ==================================================
  * Sectiones: mendacia et limes durus
  * ================================================== */
 
@@ -1069,6 +1744,47 @@ _mendacia_probare (
         imago_status_titulus(status), (insignatus longus)apex);
     CREDO_AEQUALIS_I32((i32)status, (i32)IMAGO_STATUS_TRUNCATUM);
     CREDO_VERUM(apex < (memoriae_index)(MXXIV * MXXIV));
+
+    /* progressivus cuius scansio prima AC est (recensio imago I2): AC
+     * ante DC ante allocationem recusatur - limes 'unus bitus per
+     * quadrum' solum scansioni DC valet (cursus EOB quadra XXXII milia
+     * paucis bitis tegit) */
+    {
+        hic_manens constans i8 AC_PRIMA[VI] = { 1, 1, 0x00, 1, 63, 0 };
+                           s32 initium;
+                           i32 finis;
+
+        d        = _jpeg_mendax(4000, 4000, VERUM, c->piscina);
+        initium  = _segmentum_quaerere(d, 0xDA, 0, &finis);
+        CREDO_NECESSE(initium > 0);
+        d = _segmentum_reponere(d, (i32)initium, finis, 0xDA, AC_PRIMA,
+            VI,
+            c->piscina);
+        apex = _apex_totius(FALSUM, d, &optiones, &status, &relatio);
+        imprimere("  jpeg progressivus AC primum mendax: status %s "
+            "apex %lu\n", imago_status_titulus(status),
+            (insignatus longus)apex);
+        CREDO_AEQUALIS_I32((i32)status, (i32)IMAGO_STATUS_CAPUT_MALUM);
+        CREDO_VERUM(apex < (memoriae_index)(MXXIV * MXXIV));
+    }
+
+    /* PNG cuius IDAT C M blocos vacuos habet: apex idem ac blocus unus
+     * (recensio imago C3) */
+    {
+        memoriae_index apex_unius;
+
+        d = _png_bloccorum_multorum(I, c->piscina);
+        apex_unius = _apex_totius(VERUM, d, &optiones, &status,
+            &relatio);
+        CREDO_AEQUALIS_I32((i32)status, (i32)IMAGO_STATUS_BENE);
+        d     = _png_bloccorum_multorum((i32)C * (i32)M, c->piscina);
+        apex  = _apex_totius(VERUM, d, &optiones, &status, &relatio);
+        imprimere("  png C M bloci vacui: status %s apex %lu (blocus "
+            "unus %lu)\n", imago_status_titulus(status),
+            (insignatus longus)apex, (insignatus longus)apex_unius);
+        CREDO_AEQUALIS_I32((i32)status, (i32)IMAGO_STATUS_BENE);
+        CREDO_VERUM(apex == apex_unius);
+    }
 
     /* fixum verum cum pixela_maxima infra mensuram: NIMIS_MAGNA, apex
      * nullus (ne structura quidem decodificatoris) */
@@ -1214,6 +1930,37 @@ _planum_probare (
                 CREDO_AEQUALIS_I32(errata, 0);
             }
         }
+    }
+}
+
+/* continuus magnus (recensio imago M4): DC x q x 4 in via brevi IDCT
+ * XXXII bitos excedit (quadrum IX). Valores ex JSIMD_FORCENONE=1 djpeg
+ * -dct int (libjpeg-turbo 3.0.3, jidctint.c: LEFT_SHIFT insignatum
+ * involvit); djpeg cum NEON quadra III-VI aliter dat (multiplicatio XVI
+ * bitorum in via SIMD) - oraculum est via C. Olim s32: mores
+ * indefiniti, sub UBSan 'signed integer overflow'. */
+interior vacuum
+_continuus_magnus_probare (
+    CredoContextus* c)
+{
+    hic_manens constans i32 SPERATA[IX] = { 0, 0, 255, 129, 0, 0, 255,
+        129, 0 };
+          chorda d = _jpeg_continuus_magnus(c->piscina);
+           Imago imago;
+    ImagoRelatio relatio;
+     ImagoStatus status;
+             i32 k;
+
+    status = _decodere(FALSUM, d.datum, (i32)d.mensura, I, c->piscina,
+        &imago, &relatio);
+    CREDO_AEQUALIS_I32((i32)status, (i32)IMAGO_STATUS_BENE);
+    CREDO_NECESSE_NON_NIHIL(imago.pixela);
+    per (k = 0; k < (i32)IX; k++)
+    {
+        imprimere("  quadrum %u: %u\n", (insignatus integer)k,
+            (insignatus integer)imago.pixela[k * VIII * IV]);
+        CREDO_AEQUALIS_I32((i32)imago.pixela[k * VIII * IV],
+            SPERATA[k]);
     }
 }
 
@@ -1363,7 +2110,8 @@ _memoria_probare (
                         "%12ld\n",
                         (insignatus integer)LATITUDINES[m],
                         (insignatus integer)ALTITUDINES[m],
-                        p ? "prog" : "seq", t == 0 ? "tota" : "fasc",
+                        p ? "prog" : "seq", t
+                            == 0 ? "tota" : "fasc",
                         (insignatus integer)scala,
                         (insignatus longus)apex,
                         (insignatus longus)formula,
@@ -1382,11 +2130,18 @@ _memoria_probare (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "planum", _planum_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "continuus magnus", _continuus_magnus_probare, NIHIL, NIHIL,
+        NIHIL,
+        NIHIL },
     { "limes durus", _limes_durus_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mendacia", _mendacia_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "truncatio", _truncatio_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "corruptio", _corruptio_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mutatio", _mutatio_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "segmenta hostilia", _segmenta_hostilia_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "segmenta mutata", _segmenta_mutata_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "memoria", _memoria_probare, NIHIL, NIHIL, "gravis lentus",
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

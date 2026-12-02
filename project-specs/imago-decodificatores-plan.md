@@ -995,3 +995,24 @@ and `imago_lectorem_aperire` / `imago_lector_fascia`.
   - The round-trip test loses its foreign oracle (Python zlib numbers
     remain).
   - imago_mensuras_ex_file reads through a temporary piscina.
+- **Final review (2026-12-01).** A fresh reviewer (Fable) read
+  53ff2ab64..1f6e2bff1: not ready, with fixes. One fix pass, each fix
+  with a test red first:
+  - C1 over-subscribed DHT wrote past the lookahead table (check moved
+    before the fill); C2 SOS with more components than the frame or a
+    repeated one (refused); C3 inflate tables per block from the
+    caller's piscina, 176 MB for a 125 KB PNG (tables once, stores
+    reused, FRACTA_ALLOCATIO instead of exit).
+  - I1 DQT between progressive scans (table latched at the
+    component's first scan); I2 AC-first progressive header lie
+    allocated 48-96 MB (first scan judged before allocation); I3
+    structure-aware hostile sections and a one-off strict-bounds
+    sanitizer run.
+  - Promoted by effect: M2 cut trailing segment after a complete scan
+    (SINE_FINE), M4 DC-shortcut overflow (libjpeg LEFT_SHIFT), M5
+    `_flatura_saltare_ad_byte` (park 01M8SEVRT62D).
+  - Fran's decisions: inconsistent progression accepted with
+    IMAGO_NOTA_PROGRESSIO_INCONSTANS (AC before DC still refused);
+    sampling factors 3/4 kept and pinned (spec II.1 amended).
+  - Minors deferred in the ledger. Root 532/532, tessera 15, ludus
+    tessera 8, saltuarius 13, briar 20.

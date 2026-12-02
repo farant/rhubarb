@@ -142,6 +142,10 @@ imago_status_titulus (
 #define IMAGO_NOTA_CRC_ACCESSORII  0x08
 /* JPEG sine DHT: tabulae Huffman Annex K suppositae (Motion JPEG) */
 #define IMAGO_NOTA_TABULAE_PRAEFINITAE 0x10
+/* JPEG progressivus: ordo approximationis successivae inconstans (Ah
+ * scansionis non Al prior coefficientis); decodificatum ut libjpeg,
+ * quae solum monet (JWRN_BOGUS_PROGRESSION) */
+#define IMAGO_NOTA_PROGRESSIO_INCONSTANS 0x20
 
 
 /* ==================================================

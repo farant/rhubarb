@@ -21,16 +21,19 @@
  * RST STRICTE: post omne intervallum signum RSTn proximum ordine
  * exspectatur; aliud aut nullum = SIGNUM_MALUM (non resynchronizatio).
  *
- * T6-T8: componentes I aut III; rationes subsampulationis I aut II;
- * scansio una intertexta (fluens), scansiones separatae (plana tota),
- * progressivus (acervus coefficientium, fasciae per IDCT ex eo).
- * Scala (T9) NON_SUSTENTATUM.
+ * T6-T8: componentes I aut III; factores I..IV, rationes
+ * subsampulationis (hmax/h, vmax/v) I aut II; scansio una intertexta
+ * (fluens), scansiones separatae (plana tota), progressivus (acervus
+ * coefficientium, fasciae per IDCT ex eo). T9: scala 1/2, 1/4, 1/8.
  *
  * PROGRESSIVUS (jdphuff.c lectum): DC primum/refinitio, AC primum
  * (cursus EOB) et refinitio (bitus correctionis 'nisi iam positus',
- * ZRL, cursus EOB). Ordo scansionum STRICTE probatur per historiam
- * cuiusque coefficientis (libjpeg solum monet); cursus EOB trans
- * restitutionem = HUFFMAN_MALUM. Tabulae Annex K solum sequentialibus,
+ * ZRL, cursus EOB). Historia cuiusque coefficientis: Ah inconstans
+ * accipitur cum IMAGO_NOTA_PROGRESSIO_INCONSTANS ut libjpeg (quae
+ * solum monet); AC ante DC recusatur (limes datorum ante allocationem,
+ * recensio I2); cursus EOB trans restitutionem = HUFFMAN_MALUM.
+ * Tabula quantizationis in scansione prima componentis ligatur
+ * (latch_quant_tables). Tabulae Annex K solum sequentialibus,
  * ut libjpeg. Refinitio DC (lectio unius biti) ad signum non prospicit:
  * restitutio usque ad signum legit.
  *
@@ -119,6 +122,11 @@ nomen structura {
     i32 h;
     i32 v;
     i32 tabula_quant;
+    /* tabula in scansione prima componentis ligata (libjpeg
+     * latch_quant_tables): DQT inter scansiones progressivas
+     * componentes iam coeptos non mutat (recensio I1) */
+    b32 quant_ligata;
+    i32 quant[LXIV];
     i32 tabula_dc;
     i32 tabula_ac;
     /* arithmetica insignata: involutio definita */
@@ -341,6 +349,13 @@ _huffman_construere (
     {
         i32 n = (i32)bits[l - I];
 
+        /* codices nimii ANTE impletionem: codex ex unitatibus solis non
+         * licet (ut libjpeg). Olim post impletionem probabatur - DHT
+         * {3} tabulam rapidam ultra finem scribebat (recensio C1) */
+        si (codex + n >= (I << l))
+        {
+            redde FALSUM;
+        }
         si (n > 0)
         {
             tabula->delta[l]    = (s32)k - (s32)codex;
@@ -367,12 +382,7 @@ _huffman_construere (
         }
         codex  += n;
         k      += n;
-        /* codex ex unitatibus solis non licet (ut libjpeg) */
-        si (codex >= (I << l))
-        {
-            redde FALSUM;
-        }
-        codex <<= I;
+        codex  <<= I;
     }
     tabula->maximus[XVII] = 0x7FFFFFFF;
     /* symbola DC (magnitudines) ultra XV non licent */
@@ -596,7 +606,12 @@ _idct_integra (
             && in[XXXII] == 0 && in[XL] == 0 && in[XLVIII] == 0
             && in[LVI]   == 0)
         {
-            s32 dc = (in[0] * (s32)q[0]) * (s32)(I << IDCT_BITUS_PRIMI);
+            /* LEFT_SHIFT libjpeg: translatio insignata, XXXII bitis
+             * involuta (olim multiplicatio s32: mores indefiniti cum
+             * DQT XVI bitorum - recensio M4); productum in s32 capit
+             * (|coef| <= 32768, q <= 65535) */
+            s32 dc = (s32)((i32)(in[0] * (s32)q[0])
+                << IDCT_BITUS_PRIMI);
 
             w[0]      = w[VIII] = w[XVI] = w[XXIV] = dc;
             w[XXXII]  = w[XL] = w[XLVIII] = w[LVI] = dc;
@@ -1167,8 +1182,10 @@ _sof_legere (
         j->hmax       = I;
         j->vmax       = I;
     }
-    /* rationes subsampulationis I aut II in utroque axe (4:4:4,
-     * 4:2:2, 4:2:0, 4:4:0); aliae nominatim recusantur */
+    /* rationes subsampulationis (hmax/h, vmax/v) I aut II in utroque
+     * axe (4:4:4, 4:2:2, 4:2:0, 4:4:0); factores ipsi I..IV
+     * (4x1,2x1,2x1; 3x1 ter - fixa margines_f*, octetim ut djpeg);
+     * aliae nominatim recusantur */
     per (k = 0; k < III && k < j->componentes; k++)
     {
         si (   j->hmax % j->comp[k].h != 0
@@ -1243,6 +1260,14 @@ _sos_legere (
         redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
             "SOS longitudo mala");
     }
+    /* scansio_ordo III sedes habet; componentes plures quam SOF aut
+     * iterati recusantur (recensio C2: IV in III ultra ordinem legebat,
+     * componens iteratus planum non scriptum emittebat) */
+    si (ns > j->componentes)
+    {
+        redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+            "SOS componentes plures quam SOF");
+    }
     per (k = 0; k < ns; k++)
     {
         i32 cs = (i32)p[I + k * II];
@@ -1263,12 +1288,17 @@ _sos_legere (
             redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
                 "componens ignotus in SOS");
         }
-        si (k < III)
+        per (m = 0; m < k; m++)
         {
-            j->scansio_ordo[k] = (i32)index;
+            si (j->scansio_ordo[m] == (i32)index)
+            {
+                redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+                    "componens iteratus in SOS");
+            }
         }
-        j->comp[(i32)index].tabula_dc = td;
-        j->comp[(i32)index].tabula_ac = ta;
+        j->scansio_ordo[k]             = (i32)index;
+        j->comp[(i32)index].tabula_dc  = td;
+        j->comp[(i32)index].tabula_ac  = ta;
     }
     j->scansio_numerus  = ns;
     j->ss               = (i32)p[I + ns * II];
@@ -1367,6 +1397,15 @@ _signa_ambulare (
             redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
                 "SOI iteratum");
         }
+        /* post scansionem segmentum abscisum = finis sine EOI (D9:
+         * scansio integra sine EOI accipitur); recensio M2 */
+        si (   i + II > j->mensura
+            && (modus == AMBULATIO_FINIS || modus == AMBULATIO_INTER))
+        {
+            j->relatio->notae  |= IMAGO_NOTA_SINE_FINE;
+            j->finis_visus     = VERUM;
+            redde IMAGO_STATUS_BENE;
+        }
         si (i + II > j->mensura)
         {
             redde _truncatum(j);
@@ -1376,6 +1415,13 @@ _signa_ambulare (
         {
             redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
                 "longitudo segmenti mala");
+        }
+        si (   i + longitudo > j->mensura
+            && (modus == AMBULATIO_FINIS || modus == AMBULATIO_INTER))
+        {
+            j->relatio->notae  |= IMAGO_NOTA_SINE_FINE;
+            j->finis_visus     = VERUM;
+            redde IMAGO_STATUS_BENE;
         }
         si (i + longitudo > j->mensura)
         {
@@ -1619,15 +1665,13 @@ _tabulam_praefinitam (
 
 /* tabulas scansionis probare (Annex K pro sedibus 0/I vacuis), lectorem
  * et praedictores renovare */
-/* progressio (jdphuff start_pass): parametra scansionis et historia
- * cuiusque coefficientis STRICTE */
+/* parametra scansionis progressivae (jdphuff start_pass: 'bad' ->
+ * ERREXIT); sine historia, ergo etiam ante allocationem */
 interior ImagoStatus
-_progressionem_probare (
+_parametra_progressiva_probare (
     ImagoJpeg* j)
 {
     b32 continuus = j->ss == 0;
-    i32 s;
-    i32 k;
 
     si (   (continuus && j->se != 0)
         || (!continuus && (j->ss > j->se || j->se > LXIII
@@ -1636,6 +1680,26 @@ _progressionem_probare (
     {
         redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
             "scansio progressiva illicita (Ss/Se/Ah/Al)");
+    }
+    redde IMAGO_STATUS_BENE;
+}
+
+/* progressio: parametra, deinde historia cuiusque coefficientis. Ah
+ * non Al prior: libjpeg monet (JWRN_BOGUS_PROGRESSION) et decodificat
+ * - nos idem cum nota (decisio Frani, recensio). AC ante DC recusatur:
+ * limes datorum ante allocationem (_data_sufficiunt) scansionem DC
+ * primam supponit (ruling recensionis I2). */
+interior ImagoStatus
+_progressionem_probare (
+    ImagoJpeg* j)
+{
+    b32 continuus = j->ss == 0;
+    i32 s;
+    i32 k;
+
+    si (_parametra_progressiva_probare(j) != IMAGO_STATUS_BENE)
+    {
+        redde j->relatio->status;
     }
     per (s = 0; s < j->scansio_numerus; s++)
     {
@@ -1652,8 +1716,7 @@ _progressionem_probare (
 
             si ((s32)j->ah != exspectatum)
             {
-                redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
-                    "ordo scansionum progressivarum malus");
+                j->relatio->notae |= IMAGO_NOTA_PROGRESSIO_INCONSTANS;
             }
             c->historia[k] = (s32)j->al;
         }
@@ -1685,10 +1748,16 @@ _scansionem_incipere (
     {
         JpegComponens* c = &j->comp[j->scansio_ordo[s]];
 
-        si (!j->quant_definita[c->tabula_quant])
+        si (!c->quant_ligata)
         {
-            redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
-                "tabula quantizationis absens");
+            si (!j->quant_definita[c->tabula_quant])
+            {
+                redde _recusare(j->relatio, IMAGO_STATUS_CAPUT_MALUM,
+                    "tabula quantizationis absens");
+            }
+            memcpy(c->quant, j->quant[c->tabula_quant],
+                magnitudo(c->quant));
+            c->quant_ligata = VERUM;
         }
         si (j->progressivus)
         {
@@ -2178,7 +2247,7 @@ _quadrum_tractare (
     {
         redde FALSUM;
     }
-    _idct_reducta(coef, j->quant[c->tabula_quant], c->scopus
+    _idct_reducta(coef, c->quant, c->scopus
         + (memoriae_index)(j->plena ? ordo : ordo_localis)
         * (memoriae_index)c->latus_v * (memoriae_index)c->gradus_planae
         + columna * c->latus_h, c->gradus_planae, c->latus_h,
@@ -2370,7 +2439,9 @@ _scansiones_omnes_decodere (
  * scansione
  * prima quadrum quodque symbolum Huffman unum saltem fert (>= I bit) -
  * sequentialis (continuus et AC), aut progressivus, cuius scansio prima
- * continuorum est (AC ante DC vetitum; cursus EOB solum in AC). Data
+ * continuorum est (AC prima ante hanc functionem recusatur, recensio
+ * I2; refinitio DC unum bitum per quadrum legit; cursus EOB solum in
+ * AC). Data
  * entropiae breviora quam quadra / VIII imaginem implere non possunt:
  * caput 20000 x 20000 cum XVI octetis aliter 1.6 GB peteret (T10).
  * Octeti RST, impletio, data post finem modo augent: limes inferior
@@ -2382,12 +2453,6 @@ _data_sufficiunt (
 {
     i64 quadra = 0;
 
-    si (j->progressivus && j->ss != 0)
-    {
-        /* scansio AC prima: _progressionem_probare eam nominatim
-         * recusat */
-        redde VERUM;
-    }
     si (j->scansio_numerus == I)
     {
          constans JpegComponens* c = &j->comp[j->scansio_ordo[0]];
@@ -2487,6 +2552,21 @@ imago_jpeg_aperire (
         redde NIHIL;
     }
     j->progressivus = j->varians == VARIANS_PROGRESSIVUS;
+    /* progressivus: scansio prima ante allocationem iudicatur - AC
+     * prima limitem datorum fallit (cursus EOB quadra XXXII milia
+     * paucis bitis tegit: caput mendax CCLVIII octetorum 96 MB
+     * petebat, recensio I2) */
+    si (   j->progressivus
+        && (_parametra_progressiva_probare(j) != IMAGO_STATUS_BENE))
+    {
+        redde NIHIL;
+    }
+    si (j->progressivus && j->ss != 0)
+    {
+        _recusare(relatio, IMAGO_STATUS_CAPUT_MALUM,
+            "scansio AC ante DC");
+        redde NIHIL;
+    }
     si (!_data_sufficiunt(j))
     {
         _recusare(relatio, IMAGO_STATUS_TRUNCATUM,
@@ -2910,7 +2990,7 @@ _versum_mcu_in (
                                 + m];
                         }
                     }
-                    _idct_reducta(coef, j->quant[c->tabula_quant],
+                    _idct_reducta(coef, c->quant,
                         c->scopus + (memoriae_index)ordo
                         * (memoriae_index)c->latus_v
                         * (memoriae_index)c->gradus_planae + columna

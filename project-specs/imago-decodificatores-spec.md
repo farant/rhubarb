@@ -147,12 +147,26 @@ can read, fuzz and make faster.
   approximation, DC and AC, first and refining scans.
 - 1 component (grayscale) or 3 (YCbCr per JFIF). A 3-component
   stream with Adobe APP14 transform 0 is RGB, not YCbCr.
-- Sampling factors 1..2 on each axis per component, so 4:4:4, 4:2:2
-  (h2v1), 4:2:0 (h2v2) and 4:4:0 (h1v2). Anything else the frame
-  header allows (up to 4) is refused as `NON_SUSTENTATUM` until a
-  real file needs it.
+- Subsampling ratios (h_max/h, v_max/v) of 1 or 2 on each axis, so
+  4:4:4, 4:2:2 (h2v1), 4:2:0 (h2v2) and 4:4:0 (h1v2). The factors
+  themselves may be 1..4 (4x1,2x1,2x1 is 4:2:2; 3x1 on every
+  component is 4:4:4): the decoder accepted them from the start and
+  they decode byte for byte like djpeg, so the final review pinned
+  them with fixtures instead of refusing them (Fran, 2026-12-01).
+  Ratios of 3 or 4, or ones that do not divide, are refused as
+  `NON_SUSTENTATUM`.
 - Restart intervals (DRI, RST0–7), with the predictor reset.
-- Multiple DQT/DHT segments, redefinition between scans.
+- Multiple DQT/DHT segments, redefinition between scans. A
+  component's quantisation table is fixed at the first scan that
+  includes it, as libjpeg does (`latch_quant_tables`); a DQT between
+  progressive scans changes only components not yet started.
+- Progressive scans whose successive-approximation order is
+  inconsistent (Ah not equal to the coefficient's previous Al) are
+  decoded as libjpeg decodes them, which only warns, with the flag
+  `IMAGO_NOTA_PROGRESSIO_INCONSTANS` (Fran, 2026-12-01). An AC scan
+  before the component's first DC scan is still refused: the
+  before-allocation data bound (1 bit per block) holds only for DC
+  scans.
 - Markers before the frame read into a **segment index**: the
   position and length of each APPn (APP1 `Exif`, APP1 XMP, APP2
   `ICC_PROFILE` possibly split across chunks, APP2 `MPF`, APP14

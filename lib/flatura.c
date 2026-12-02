@@ -210,9 +210,15 @@ interior vacuum
 _flatura_saltare_ad_byte (
     FlaturaLector* lector)
 {
-    /* Discardere bits residuos in byte currenti */
-    lector->bit_buffer      = 0;
-    lector->bits_in_buffer  = 0;
+    /* bitus partiales solum abiciuntur: lector Huffman bitus non
+     * usatos reponit, ergo alveus octetos integros nondum consumptos
+     * tenere potest (EOB XIV bitis brevior quam codex longissimus:
+     * octetus perditus, blocus repositus sequens falso legebatur -
+     * recensio imago M5, parcum 01M8SEVRT62D) */
+    i32 partiales = lector->bits_in_buffer & VII;
+
+    lector->bit_buffer      >>= partiales;
+    lector->bits_in_buffer  -= partiales;
 }
 
 
@@ -319,7 +325,49 @@ nomen structura {
      i8* longitudines;  /* Longitudo codi pro quoque codice */
     i32  numerus;       /* Numerus symbolorum */
     i32  maxima_bits;   /* Maxima longitudo codi */
+    /* introitus allocati: tabula per blocos iterum adhibetur, crescit
+     * solum si codex longior venit (recensio imago C3: olim tabulae
+     * novae per blocum, apex piscinae numero blocorum crescebat) */
+    i32 capacitas;
 } HuffmanTabula;
+
+interior vacuum
+_flatura_tabulam_initiare (
+    HuffmanTabula* tabula)
+{
+    tabula->symbola       = NIHIL;
+    tabula->longitudines  = NIHIL;
+    tabula->numerus       = 0;
+    tabula->maxima_bits   = 0;
+    tabula->capacitas     = 0;
+}
+
+/* introitus 2^bits praeparare (allocatio solum si capacitas minor);
+ * FALSUM si piscina deficit */
+interior b32
+_flatura_tabulam_parare (
+    HuffmanTabula* tabula,
+              i32  maxima_bits,
+          Piscina* piscina)
+{
+    i32 magnitudo_tabulae = I << maxima_bits;
+
+    si (tabula->capacitas < magnitudo_tabulae)
+    {
+        tabula->symbola = (s16*)piscina_conari_allocare(piscina,
+            (memoriae_index)magnitudo_tabulae * magnitudo(s16));
+        tabula->longitudines = (i8*)piscina_conari_allocare(piscina,
+            (memoriae_index)magnitudo_tabulae);
+        si (tabula->symbola == NIHIL || tabula->longitudines == NIHIL)
+        {
+            tabula->capacitas = 0;
+            redde FALSUM;
+        }
+        tabula->capacitas = magnitudo_tabulae;
+    }
+    tabula->maxima_bits = maxima_bits;
+    redde VERUM;
+}
 
 
 /* Extra bits pro longitudinibus (symbola 257-285) */
@@ -360,22 +408,26 @@ hic_manens constans i8 codex_longitudo_ordo[XIX] = {
 };
 
 
-interior b32
+interior FlaturaStatus
 _flatura_huffman_construere (
     HuffmanTabula* tabula,
       constans i8* longitudines,
               i32  numerus,
           Piscina* piscina)
 {
-    i32  bl_count[XVI];  /* Numerus codicum per longitudinem */
-    i32  next_code[XVI]; /* Proximus codex pro quaque longitudine */
-    s32* codices;
-    i32  i;
-    i32  bits;
-    i32  codex;
-    i32  maxima_bits;
-    i32  tabula_magnitudo;
+    i32 bl_count[XVI];  /* Numerus codicum per longitudinem */
+    i32 next_code[XVI]; /* Proximus codex pro quaque longitudine */
+    s32 codices[288];   /* HLIT <= CCLXXXVIII, HDIST <= XXXII */
+    i32 i;
+    i32 bits;
+    i32 codex;
+    i32 maxima_bits;
+    i32 tabula_magnitudo;
 
+    si (numerus > 288)
+    {
+        redde FLATURA_STATUS_FRACTA_HUFFMAN;
+    }
     /* Initium */
     per (i = 0; i < XVI; i++)
     {
@@ -399,7 +451,7 @@ _flatura_huffman_construere (
 
     si (maxima_bits == 0)
     {
-        redde FALSUM;
+        redde FLATURA_STATUS_FRACTA_HUFFMAN;
     }
 
     /* Calculare initium codicum */
@@ -411,8 +463,6 @@ _flatura_huffman_construere (
     }
 
     /* Assignare codices */
-    codices = (s32*)piscina_allocare(piscina,
-        (memoriae_index)((i32)numerus * (s32)magnitudo(s32)));
     per (i = 0; i < numerus; i++)
     {
         si (longitudines[i] > 0)
@@ -428,12 +478,11 @@ _flatura_huffman_construere (
 
     /* Construere tabula lookup */
     tabula_magnitudo = I << maxima_bits;
-    tabula->symbola = (s16*)piscina_allocare(piscina,
-        (memoriae_index)((i32)tabula_magnitudo * (s32)magnitudo(s16)));
-    tabula->longitudines = (i8*)piscina_allocare(piscina,
-        (memoriae_index)tabula_magnitudo);
-    tabula->numerus      = numerus;
-    tabula->maxima_bits  = maxima_bits;
+    si (!_flatura_tabulam_parare(tabula, maxima_bits, piscina))
+    {
+        redde FLATURA_STATUS_FRACTA_ALLOCATIO;
+    }
+    tabula->numerus = numerus;
 
     /* Initium cum valoribus invalidis */
     per (i = 0; i < tabula_magnitudo; i++)
@@ -471,7 +520,7 @@ _flatura_huffman_construere (
         }
     }
 
-    redde VERUM;
+    redde FLATURA_STATUS_OK;
 }
 
 interior s32
@@ -580,7 +629,7 @@ _flatura_huffman_legere (
  * FIXED HUFFMAN TABULAE
  * ======================================================================== */
 
-interior b32
+interior FlaturaStatus
 _flatura_construere_tabulam_fixam_literarum (
     HuffmanTabula* tabula,
           Piscina* piscina)
@@ -594,13 +643,11 @@ _flatura_construere_tabulam_fixam_literarum (
     i32 incrementum;
 
     /* Fixed Huffman: 9 bits maxima */
-    tabula->maxima_bits  = IX;
-    tabula_magnitudo     = I << IX;
-
-    tabula->symbola = (s16*)piscina_allocare(piscina,
-        (memoriae_index)((i32)tabula_magnitudo * (s32)magnitudo(s16)));
-    tabula->longitudines = (i8*)piscina_allocare(piscina,
-        (memoriae_index)tabula_magnitudo);
+    tabula_magnitudo = I << IX;
+    si (!_flatura_tabulam_parare(tabula, IX, piscina))
+    {
+        redde FLATURA_STATUS_FRACTA_ALLOCATIO;
+    }
     tabula->numerus = 288;
 
     /* Initium */
@@ -686,10 +733,10 @@ _flatura_construere_tabulam_fixam_literarum (
         }
     }
 
-    redde VERUM;
+    redde FLATURA_STATUS_OK;
 }
 
-interior b32
+interior FlaturaStatus
 _flatura_construere_tabulam_fixam_distantiarum (
     HuffmanTabula* tabula,
           Piscina* piscina)
@@ -887,10 +934,19 @@ _flatura_inflare_nucleus (
           Piscina* piscina)
 {
     FlaturaFenestra fenestra;
-      HuffmanTabula tabula_literarum;
-      HuffmanTabula tabula_distantiarum;
-                b32 finalis;
-                s32 modus;
+    /* tabulae semel per inflationem (recensio imago C3): fixae semel
+     * constructae, dynamicae per blocos iterum adhibitae */
+      HuffmanTabula  fixa_literarum;
+      HuffmanTabula  fixa_distantiarum;
+      HuffmanTabula  dynamica_literarum;
+      HuffmanTabula  dynamica_distantiarum;
+      HuffmanTabula  tabula_cl;
+      HuffmanTabula* tabula_literarum     = NIHIL;
+      HuffmanTabula* tabula_distantiarum  = NIHIL;
+      FlaturaStatus  constructio;
+                b32  fixae_paratae        = FALSUM;
+                b32  finalis;
+                s32  modus;
 #if FLATURA_DEBUG
     i32              symbola_count;
     symbola_count = 0;
@@ -898,6 +954,11 @@ _flatura_inflare_nucleus (
     fenestra.datum      = NIHIL;
     fenestra.amplitudo  = 0;
     fenestra.positus    = 0;
+    _flatura_tabulam_initiare(&fixa_literarum);
+    _flatura_tabulam_initiare(&fixa_distantiarum);
+    _flatura_tabulam_initiare(&dynamica_literarum);
+    _flatura_tabulam_initiare(&dynamica_distantiarum);
+    _flatura_tabulam_initiare(&tabula_cl);
     si (!output->limitatum)
     {
         _flatura_fenestra_initium(&fenestra, piscina);
@@ -954,14 +1015,26 @@ _flatura_inflare_nucleus (
 
             si (modus == I)
             {
-                /* Fixed Huffman */
-                si (   !_flatura_construere_tabulam_fixam_literarum(&tabula_literarum,
-                    piscina)
-                    || !_flatura_construere_tabulam_fixam_distantiarum(&tabula_distantiarum,
-                    piscina))
+                /* Fixed Huffman: tabulae semel */
+                si (!fixae_paratae)
                 {
-                    redde FLATURA_STATUS_FRACTA_HUFFMAN;
+                    constructio =
+                        _flatura_construere_tabulam_fixam_literarum(
+                            &fixa_literarum, piscina);
+                    si (constructio == FLATURA_STATUS_OK)
+                    {
+                        constructio =
+                            _flatura_construere_tabulam_fixam_distantiarum(
+                                &fixa_distantiarum, piscina);
+                    }
+                    si (constructio != FLATURA_STATUS_OK)
+                    {
+                        redde constructio;
+                    }
+                    fixae_paratae = VERUM;
                 }
+                tabula_literarum     = &fixa_literarum;
+                tabula_distantiarum  = &fixa_distantiarum;
             }
             alioquin
             {
@@ -971,7 +1044,6 @@ _flatura_inflare_nucleus (
                           s32 hclen;
                            i8 cl_lengths[XIX];
                            i8 all_lengths[288 + XXXII];
-                HuffmanTabula tabula_cl;
                           i32 i;
                           s32 total;
                           s32 index;
@@ -1003,10 +1075,11 @@ _flatura_inflare_nucleus (
                 }
 
                 /* Construere code length tabula */
-                si (!_flatura_huffman_construere(&tabula_cl, cl_lengths,
-                    XIX, piscina))
+                constructio = _flatura_huffman_construere(&tabula_cl,
+                    cl_lengths, XIX, piscina);
+                si (constructio != FLATURA_STATUS_OK)
                 {
-                    redde FLATURA_STATUS_FRACTA_HUFFMAN;
+                    redde constructio;
                 }
 
                 /* Legere literal/length et distance lengths */
@@ -1079,17 +1152,21 @@ _flatura_inflare_nucleus (
                 }
 
                 /* Construere tabulae */
-                si (!_flatura_huffman_construere(&tabula_literarum,
-                    all_lengths, (i32)hlit, piscina))
+                constructio = _flatura_huffman_construere(
+                    &dynamica_literarum, all_lengths, (i32)hlit,
+                    piscina);
+                si (constructio == FLATURA_STATUS_OK)
                 {
-                    redde FLATURA_STATUS_FRACTA_HUFFMAN;
+                    constructio = _flatura_huffman_construere(
+                        &dynamica_distantiarum, all_lengths + hlit,
+                        (i32)hdist, piscina);
                 }
-
-                si (!_flatura_huffman_construere(&tabula_distantiarum,
-                    all_lengths + hlit, (i32)hdist, piscina))
+                si (constructio != FLATURA_STATUS_OK)
                 {
-                    redde FLATURA_STATUS_FRACTA_HUFFMAN;
+                    redde constructio;
                 }
+                tabula_literarum     = &dynamica_literarum;
+                tabula_distantiarum  = &dynamica_distantiarum;
             }
 
             /* Decodificare symbola */
@@ -1098,7 +1175,7 @@ _flatura_inflare_nucleus (
                 s32 sym;
 
                 sym = _flatura_huffman_legere(lector,
-                    &tabula_literarum);
+                    tabula_literarum);
                 si (sym < 0)
                 {
 #if FLATURA_DEBUG
@@ -1174,7 +1251,7 @@ _flatura_inflare_nucleus (
                     }
 
                     dist_sym = _flatura_huffman_legere(lector,
-                        &tabula_distantiarum);
+                        tabula_distantiarum);
                     si (dist_sym < 0 || dist_sym >= XXX)
                     {
 #if FLATURA_DEBUG

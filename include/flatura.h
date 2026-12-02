@@ -115,7 +115,10 @@ flatura_gzip_inflare (
  * destinatio:      buffer vocantis, capacitas octetorum
  * scripta:         octeti scripti
  * consumpta:       octeti datorum usque ad finem caudae Adler
- * piscina:         tabulae Huffman et scrinium solum
+ * piscina:         tabulae Huffman (semel per inflationem, non per
+ *                  blocum: crescentes, CD KB ad summum) et scrinium;
+ *                  piscina deficiente FRACTA_ALLOCATIO, numquam
+ *                  exitus
  *
  * Redde: OK; NIMIS si fluxus plus vult; INCOMPLETUS si ante finem
  *        desinit; ZLIB_FRACTA si caput malum (CM != 8, FCHECK,

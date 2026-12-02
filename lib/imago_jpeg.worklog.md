@@ -512,3 +512,22 @@ writefile).
   Expected, and none is a GLB texture or a file a caller loads.
 
 Nothing needs Fran: no model stops loading.
+
+## 2026-12-01 — final whole-branch review: fix pass
+
+A fresh reviewer read 53ff2ab64..1f6e2bff1 and built crafted files. Fixed here, each with a test that failed first:
+
+- **C1 over-subscribed DHT wrote past `rapida`.** `_huffman_construere` filled the lookahead table for all `n` codes of a length before checking `codex >= 2^l`. 255 one-bit codes wrote ~130 KB past the table. Before SOF the table is in `imago_jpeg_caput`'s stack struct (SIGSEGV through `imago_caput`, so even a size query crashed); after SOF it is in the piscina and the write was silent. The check now runs before the fill (`codex + n >= 2^l`, same condition as libjpeg's, earlier).
+- **C2 SOS with more components than SOF, or a repeated one.** `ns` up to 4 indexed `scansio_ordo[3]` (reads `mcu_latitudo`); `1,2,2` returned BENE with the third plane never written (piscina leftovers as pixels). `_sos_legere` refuses both, CAPUT_MALUM.
+- **I1 DQT redefined between progressive scans.** The IDCT read `j->quant[...]` at band time. Each component now copies its table at its first scan (`quant_ligata`, `quant[64]`), like libjpeg's `latch_quant_tables`. Fixture `gradus_1x1_prog_dqt` (mutata.py): djpeg gives the unpatched pixels, so do we.
+- **I2 AC-first progressive header lie.** `_data_sufficiunt` waved AC-first scans through on the grounds that `_progressionem_probare` would refuse them, but that runs after the coefficient store is allocated (258-byte file, 4000x4000 header: 48-96 MB). Scan parameters and "first scan must be DC" are now checked in `aperire` before any allocation.
+- **D1 (Fran): inconsistent progression accepted.** Ah != previous Al is a libjpeg warning (JWRN_BOGUS_PROGRESSION), not an error; we now decode the same way with `IMAGO_NOTA_PROGRESSIO_INCONSTANS`. AC before DC stays refused (ruling: the 1-bit-per-block bound only holds for DC scans, and an EOB run covers 32767 blocks in a few bits). Fixtures `gradus_sa_iterata` (DC refinement sent twice — idempotent, same pixels) and `gradus_gray_prog_ah` (refinement first), djpeg goldens.
+- **D2 (Fran): factors 3 and 4 kept.** The SOF check always accepted factors 1..4 when the ratio is 1 or 2; five cjpeg fixtures `margines_f*` pin them byte for byte at 1/1 and within the frozen max-delta at 1/2..1/8. The frozen *mean* tolerance is a property of the frozen set, so these fixtures are checked separately (TOLERANTIAE_DELTA).
+- **M2 trailing segment cut after a complete scan** was TRUNCATUM. In FINIS/INTER walks a cut segment is now SINE_FINE (D9: complete scan without EOI). INTER covers progressive and separate scans; later checks (perfectus, componens sine scansione) still decide.
+- **M4 DC shortcut overflowed s32** (`dc * q * 4`, UB). Now `(s32)((i32)(dc * q) << 2)`, libjpeg's LEFT_SHIFT. Product fits in s32 (|coef| <= 32768, q <= 65535).
+
+**djpeg SIMD vs C.** On the M4 file (16-bit DQT, q0 = 32767, DC up to 18423) Homebrew djpeg gives different pixels in blocks 3-6 than `JSIMD_FORCENONE=1 djpeg`: the NEON islow multiplies in 16-bit lanes. Our output equals the C path, which is the reference (jidctint.c); all normal-range goldens agree on both paths. If a future golden from extreme quant values disagrees, check with JSIMD_FORCENONE=1 first.
+
+**Old test offsets were wrong.** `_progressivus_mali_probare` patched `sos + 8` thinking it was Ah/Al and `sos + 6` thinking it was Ss; for Ns = 1 the bytes are FF DA L L Ns Cs TdTa Ss Se AhAl, so they changed Se and TdTa. Both still refused, for the wrong reasons. Fixed (Ss at +7).
+
+**Why the T10 suite missed C1/C2.** Byte-level truncation/corruption/mutation never rewrites a segment length together with its content, and ASan cannot see inside the piscina while UBSan treats `rapida` (last member) as a flexible array. New hostile sections: `segmenta hostilia` (hand-built cases) and `segmenta mutata` (3000 structure-aware mutations per fixture: DHT with random BITS, SOS with random Ns/components, SOF factors, DQT, DRI, duplicated segments, inserted before SOF or before a scan). One-off run: ASan + UBSan with `-fstrict-flex-arrays=3` on the old code catches all six DHT cases (including the in-arena ones), both SOS indexes and the M4 overflow; the fixed code is clean on flatura, jpeg, png_lector and hostilis.

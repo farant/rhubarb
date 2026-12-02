@@ -3,8 +3,10 @@
  * Accipit (spec II.1): SOF0 (baseline), SOF1 (sequentialis extensus,
  * VIII bitorum, Huffman), SOF2 (progressivus, Huffman); componentes I
  * (cinereum) aut III (YCbCr JFIF; RGB si Adobe APP14 transformatio 0);
- * factores I..II in utroque axe (4:4:4, 4:2:2, 4:2:0, 4:4:0);
- * intervalla restitutionis; tabulae plures et redefinitae.
+ * rationes subsampulationis (hmax/h, vmax/v) I aut II in utroque axe
+ * (4:4:4, 4:2:2, 4:2:0, 4:4:0), factores ipsi I..IV; intervalla
+ * restitutionis; tabulae plures et redefinitae (DQT in scansione prima
+ * componentis ligata); progressio inconstans cum nota (ut libjpeg).
  * Recusat NOMINATIM (spec II.2, NON_SUSTENTATUM cum causa): sine damno,
  * hierarchicum, arithmeticum, praecisio non VIII, componentes II aut IV
  * (CMYK/YCCK), DNL.

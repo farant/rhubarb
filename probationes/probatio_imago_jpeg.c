@@ -751,6 +751,21 @@ _scansiones_separatae_probare (
     _tituli_probare(c, tituli);
 }
 
+/* factores III et IV cum rationibus I aut II (recensio imago): spec
+ * olim solum I..II dicebat, decodificator tamen accipit - pinnati */
+interior vacuum
+_factores_magni_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "margines_f2x1_2x1_2x1", "margines_f4x1_2x1_2x1",
+        "margines_f2x2_1x1_2x2", "margines_f1x2_1x2_1x2",
+        "margines_f3x1_3x1_3x1", NIHIL
+    };
+
+    _tituli_probare(c, tituli);
+}
+
 interior vacuum
 _adobe_rgb_probare (
     CredoContextus* c)
@@ -1056,21 +1071,31 @@ _progressivus_mali_probare (
             s32 sos;
     constans i8 dri[VI] = { 0xFF, 0xDD, 0x00, 0x04, 0x00, 0x03 };
 
-    /* refinitio DC ante scansionem DC primam (Ah II) */
+    /* scansio prima AC (Ss I, Se V): AC ante DC recusatur (ruling
+     * recensionis: limes 'unus bitus per quadrum' ante allocationem
+     * solum pro scansione DC valet) - refinitio DC prima accipitur,
+     * vide _progressio_inconstans_probare */
     fons = _legere(c, "gradus_gray_prog", ".jpg");
     CREDO_NECESSE(fons.mensura > ZEPHYRUM);
     datum  = _copia(c, fons, 0);
     sos    = _sos_numero(datum, I);
     CREDO_NECESSE(sos > ZEPHYRUM);
-    datum.datum[sos + VIII] = 0x21;
+    /* FF DA L L Ns Cs TdTa Ss Se AhAl: Ss ad VII */
+    datum.datum[sos + VII]   = I;
+    datum.datum[sos + VIII]  = V;
+    datum.datum[sos + IX]    = 0x00;
     CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
         (i32)IMAGO_STATUS_CAPUT_MALUM);
 
-    /* Ss > Se (scansio secunda 1-5 -> 6-5) */
+    /* Ss > Se (scansio secunda 1-5 -> 6-5). Olim positus VI (TdTa)
+     * mutabatur: recusatio ex tabula AC VI, non ex Ss > Se (recensio
+     * imago) */
     datum  = _copia(c, fons, 0);
     sos    = _sos_numero(datum, II);
     CREDO_NECESSE(sos > ZEPHYRUM);
-    datum.datum[sos + VI] = VI;
+    CREDO_AEQUALIS_I32((i32)datum.datum[sos + VII], I);
+    CREDO_AEQUALIS_I32((i32)datum.datum[sos + VIII], V);
+    datum.datum[sos + VII] = VI;
     CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
         (i32)IMAGO_STATUS_CAPUT_MALUM);
 
@@ -1099,6 +1124,98 @@ _progressivus_mali_probare (
     datum = _inserere(c, fons, (i32)sos, dri, VI);
     CREDO_AEQUALIS_I32((i32)_status_fixi(c, datum, NIHIL),
         (i32)IMAGO_STATUS_HUFFMAN_MALUM);
+}
+
+/* progressio inconstans (Ah != Al prior): libjpeg solum monet et
+ * decodificat, ergo nos quoque, cum nota (decisio Frani, recensio
+ * imago). Aurea djpeg ex fixis mutata.py. */
+interior vacuum
+_progressio_inconstans_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = {
+        "gradus_sa_iterata", "gradus_gray_prog_ah", NIHIL };
+           ImagoRelatio relatio;
+                  Imago imago;
+                    i32 t;
+
+    _tituli_probare(c, tituli);
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+        CREDO_AEQUALIS_I32((i32)_decodere(c, _legere(c, tituli[t],
+            ".jpg"), &imago, &relatio), (i32)IMAGO_STATUS_BENE);
+        CREDO_VERUM((relatio.notae & IMAGO_NOTA_PROGRESSIO_INCONSTANS)
+            != ZEPHYRUM);
+    }
+    /* progressio constans: nota nulla */
+    CREDO_AEQUALIS_I32((i32)_decodere(c, _legere(c, "gradus_sa",
+        ".jpg"),
+        &imago, &relatio), (i32)IMAGO_STATUS_BENE);
+    CREDO_AEQUALIS_I32(relatio.notae & IMAGO_NOTA_PROGRESSIO_INCONSTANS,
+        ZEPHYRUM);
+}
+
+/* DQT redefinita inter scansiones progressivas: tabula in scansione
+ * prima componentis ligatur (libjpeg latch_quant_tables) - recensio
+ * imago I1: olim IDCT tabulam novam legebat, XVIII milia speciminum
+ * falsa sine errore */
+interior vacuum
+_dqt_inter_scansiones_probare (
+    CredoContextus* c)
+{
+    constans character* tituli[] = { "gradus_1x1_prog_dqt", NIHIL };
+
+    _tituli_probare(c, tituli);
+}
+
+/* scansio integra, sine EOI, segmentum sequens abscisum: pixela omnia
+ * nota (D9 accipit) -> BENE cum SINE_FINE, non TRUNCATUM (recensio
+ * imago M2) */
+interior vacuum
+_cauda_abscisa_probare (
+    CredoContextus* c)
+{
+    hic_manens constans i8 CAUDA[VI] = { 0xFF, 0xE1, 0x00, 0x40, 0x41,
+        0x42 };
+    constans character* tituli[] = {
+        "margines_1x1_q95", "gradus_sa", "margines_separatus", NIHIL };
+                    i32 t;
+
+    per (t = 0; tituli[t] != NIHIL; t++)
+    {
+        chorda fons = _legere(c, tituli[t], ".jpg");
+         Imago pura;
+  ImagoRelatio relatio;
+           i32 abscisio;
+
+        CREDO_NECESSE(fons.mensura > ZEPHYRUM);
+        CREDO_AEQUALIS_I32((i32)_decodere(c, fons, &pura, &relatio),
+            (i32)IMAGO_STATUS_BENE);
+        /* FF E1 | 00 | 40 41 42: signum solum, longitudo dimidia,
+         * segmentum breve */
+        per (abscisio = II; abscisio <= (i32)VI; abscisio++)
+        {
+            chorda datum = _copia(c, fons, VI);
+             Imago imago;
+
+            si (abscisio == IV || abscisio == V)
+            {
+                perge;
+            }
+            datum.mensura = fons.mensura - II;
+            memcpy(datum.datum + datum.mensura, CAUDA,
+                (size_t)abscisio);
+            datum.mensura += abscisio;
+            CREDO_AEQUALIS_I32((i32)_decodere(c, datum, &imago,
+                &relatio),
+                (i32)IMAGO_STATUS_BENE);
+            CREDO_VERUM((relatio.notae & IMAGO_NOTA_SINE_FINE)
+                != ZEPHYRUM);
+            CREDO_VERUM(imago.pixela != NIHIL && memcmp(imago.pixela,
+                pura.pixela, (size_t)(pura.latitudo * pura.altitudo
+                * IV)) == ZEPHYRUM);
+        }
+    }
 }
 
 /* progressivus truncatus inter scansiones (T10, verritio truncationis):
@@ -1268,6 +1385,11 @@ nomen structura {
     i64 specimina;
 } Discrepantia;
 
+/* gradus tolerantiae _scalas_probare */
+#define TOLERANTIAE_NULLAE  0
+#define TOLERANTIAE_OMNES   I
+#define TOLERANTIAE_DELTA   II
+
 interior ImagoStatus
 _decodere_scala (
      CredoContextus* c,
@@ -1376,7 +1498,7 @@ interior vacuum
 _scalas_probare (
                    CredoContextus* c,
     constans character* constans* tituli,
-                              b32  tolerantias)
+                              i32  tolerantiae)
 {
     constans i32 scalae[III] = { II, IV, VIII };
              i32 si_index;
@@ -1436,11 +1558,15 @@ _scalas_probare (
             (insignatus integer)_media(&arca),
             (insignatus integer)alterius.delta,
             (insignatus integer)_media(&alterius));
-        si (tolerantias)
+        si (tolerantiae != TOLERANTIAE_NULLAE)
         {
             CREDO_VERUM(arca.delta <= ARCA_DELTA[si_index]);
-            CREDO_VERUM(_media(&arca) <= ARCA_MEDIA[si_index]);
             CREDO_VERUM(alterius.delta <= ALTERIUS_DELTA[si_index]);
+        }
+        /* media summa totius copiae est: solum pro copiis congelatis */
+        si (tolerantiae == TOLERANTIAE_OMNES)
+        {
+            CREDO_VERUM(_media(&arca) <= ARCA_MEDIA[si_index]);
             CREDO_VERUM(_media(&alterius) <= ALTERIUS_MEDIA[si_index]);
         }
     }
@@ -1492,11 +1618,28 @@ _scala_dimensiones_probare (
     _dimensiones_titulorum(c, FIXA_PROGRESSIVA);
 }
 
+/* factores III et IV ad scalas: delta maxima intra tolerantias
+ * congelatas (media copiae congelatae non mutatur: margines duri
+ * mediam augent) */
+interior vacuum
+_scala_factorum_probare (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans tituli[] = {
+        "margines_f2x1_2x1_2x1", "margines_f4x1_2x1_2x1",
+        "margines_f2x2_1x1_2x2", "margines_f1x2_1x2_1x2",
+        "margines_f3x1_3x1_3x1", NIHIL
+    };
+
+    _dimensiones_titulorum(c, tituli);
+    _scalas_probare(c, tituli, TOLERANTIAE_DELTA);
+}
+
 interior vacuum
 _scala_arca_probare (
     CredoContextus* c)
 {
-    _scalas_probare(c, FIXA_SEQUENTIALIA, VERUM);
+    _scalas_probare(c, FIXA_SEQUENTIALIA, TOLERANTIAE_OMNES);
 }
 
 interior vacuum
@@ -1511,7 +1654,7 @@ _scala_progressivus_probare (
     memoriae_index  post;
     memoriae_index  acervus;
 
-    _scalas_probare(c, FIXA_PROGRESSIVA, VERUM);
+    _scalas_probare(c, FIXA_PROGRESSIVA, TOLERANTIAE_OMNES);
 
     /* acervus ad 1/8: gradus_2x2_prog (96x64, 4:2:0) - Y 12x8 quadra,
      * latus 1 (DC solum, II octeti) + larva VIII; Cb/Cr 6x4, latus II
@@ -1580,6 +1723,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "minimae", _minimae_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scansiones separatae", _scansiones_separatae_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
+    { "factores III et IV", _factores_magni_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "adobe rgb", _adobe_rgb_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabulae praefinitae", _tabulae_praefinitae_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
@@ -1593,9 +1738,18 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL, NIHIL },
     { "progressivus truncatus", _progressivus_truncatus_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
+    { "progressio inconstans", _progressio_inconstans_probare, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "DQT inter scansiones", _dqt_inter_scansiones_probare, NIHIL,
+        NIHIL,
+        NIHIL, NIHIL },
+    { "cauda abscisa", _cauda_abscisa_probare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "scala dimensiones", _scala_dimensiones_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "scala arca", _scala_arca_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scala factorum III et IV", _scala_factorum_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "scala progressivus", _scala_progressivus_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "scala reposita", _scala_reposita_probare, NIHIL, NIHIL, NIHIL,

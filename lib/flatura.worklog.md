@@ -86,3 +86,8 @@ Huffman block the buffer can hold more than 7 bits. A byte is lost only if
 longest codes, so the Python sync-flush stream decodes fine; a valid
 hand-made table would break it. Fix = drop only `bits_in_buffer & 7`, but it
 needs a red test first (hand-written dynamic block).
+
+## 2026-12-01 — inflate: tables once per stream, byte alignment (imago final review)
+
+- **C3: Huffman tables were allocated per block from the caller's piscina, with `piscina_allocare` (exits on failure).** Every fixed block rebuilt both fixed tables, every dynamic block allocated three tables (up to ~200 KB at 15-bit codes). A 125 KB PNG of 100,000 empty fixed blocks reached a 176 MB apex; on a fixed-size piscina the process exited instead of returning. Now: fixed tables built once per inflation; dynamic tables kept in stores that grow only when a longer code arrives (`HuffmanTabula.capacitas`, `_flatura_tabulam_parare`, `piscina_conari_allocare`); `codices` on the stack; builders return FlaturaStatus and an allocation failure is `FRACTA_ALLOCATIO`. Apex no longer depends on block count (test: 1 vs 10,000 fixed blocks, 1 vs 200 dynamic blocks; PNG 1 vs 100,000 blocks in the hostile suite).
+- **M5 / park 01M8SEVRT62D: `_flatura_saltare_ad_byte` dropped whole bytes.** The Huffman reader pushes unused bits back, so after an EOB code at least 4 bits shorter than the table's longest code the buffer holds whole unread bytes; the stored-block alignment threw them away. Now it drops only `bits_in_buffer & 7`. zlib never produced the shape (the reviewer's 150 streams), so the red test is a hand-built dynamic block (EOB 1 bit, longest code 15) followed by a stored block; Python's zlib decodes the same stream to "AXYZ".

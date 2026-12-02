@@ -2195,6 +2195,7 @@
     <forma textus="scansionis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="scansionem" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="scansiones" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="scansionum" casus="genitivus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="sequentialis" lingua="latina" classis="adiectivum" nota="Latinum seriorum (sequi): JPEG sequentialis (scansio una per componentem ordine), contra progressivum; imago_jpeg 2026-12-01">
     <forma textus="sequentialis" casus="nominativus" numerus="singularis" genus="masculinum"/>

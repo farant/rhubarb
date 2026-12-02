@@ -926,6 +926,379 @@ _adler_probare (
         _adler_lentus(magnus, 5553));
 }
 
+
+/* ==================================================
+ * PROBATIONES - BLOCI MANU SCRIPTI (recensio imago)
+ * ================================================== */
+
+/* scriptor fluxus deflate: bitus ab infimo (RFC 1951 3.1.1); codices
+ * Huffman a bito summo */
+nomen structura {
+     i8* datum;
+    i32  positus;
+    i32  capacitas;
+    i32  acervus;
+    i32  bits;
+} ScriptorFluxus;
+
+interior vacuum
+_scriptorem_parare (
+    ScriptorFluxus* s,
+           Piscina* piscina,
+               i32  capacitas)
+{
+    s->datum      = (i8*)piscina_allocare(piscina,
+        (memoriae_index)capacitas);
+    s->positus    = ZEPHYRUM;
+    s->capacitas  = capacitas;
+    s->acervus    = ZEPHYRUM;
+    s->bits       = ZEPHYRUM;
+    /* caput zlib 78 01 */
+    s->datum[s->positus++] = (i8)0x78;
+    s->datum[s->positus++] = (i8)0x01;
+}
+
+interior vacuum
+_bitus_addere (
+    ScriptorFluxus* s,
+               i32  valor,
+               i32  numerus)
+{
+    s->acervus  |= (valor & (((i32)I << numerus) - I)) << s->bits;
+    s->bits     += numerus;
+    dum (s->bits >= (i32)VIII)
+    {
+        si (s->positus < s->capacitas)
+        {
+            s->datum[s->positus] = (i8)(s->acervus & 0xFF);
+        }
+        s->positus++;
+        s->acervus  >>= VIII;
+        s->bits     -= (i32)VIII;
+    }
+}
+
+/* codex Huffman: bitus summus primus */
+interior vacuum
+_codicem_addere (
+    ScriptorFluxus* s,
+               i32  codex,
+               i32  longitudo)
+{
+    i32 versus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < longitudo; k++)
+    {
+        versus = (versus << I) | ((codex >> k) & I);
+    }
+    _bitus_addere(s, versus, longitudo);
+}
+
+interior vacuum
+_ad_octetum_complere (
+    ScriptorFluxus* s)
+{
+    si (s->bits > ZEPHYRUM)
+    {
+        _bitus_addere(s, ZEPHYRUM, (i32)VIII - s->bits);
+    }
+}
+
+/* codices canonici ex longitudinibus (RFC 1951 3.2.2) */
+interior vacuum
+_codices_canonici (
+    constans i8* longitudines,
+            i32  numerus,
+            i32* codices)
+{
+    i32 numeri[XVI];
+    i32 proximus[XVI];
+    i32 codex = ZEPHYRUM;
+    i32 l;
+    i32 k;
+
+    memset(numeri, ZEPHYRUM, magnitudo(numeri));
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        numeri[(i32)longitudines[k]]++;
+    }
+    numeri[0] = ZEPHYRUM;
+    per (l = I; l < (i32)XVI; l++)
+    {
+        codex        = (codex + numeri[l - I]) << I;
+        proximus[l]  = codex;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (longitudines[k] != 0)
+        {
+            codices[k] = proximus[(i32)longitudines[k]]++;
+        }
+    }
+}
+
+/* blocus fixus cum litteris (octeti < CXLIV: codex 0x30 + octetus, VIII
+ * bitus) */
+interior vacuum
+_blocum_fixum_addere (
+        ScriptorFluxus* s,
+                   b32  finalis,
+    constans character* litterae)
+{
+    _bitus_addere(s, finalis ? I : ZEPHYRUM, I);
+    _bitus_addere(s, I, II);
+    dum (*litterae != '\0')
+    {
+        _codicem_addere(s, 0x30 + (i32)(i8)*litterae, VIII);
+        litterae++;
+    }
+    /* EOB: VII zephyri */
+    _codicem_addere(s, ZEPHYRUM, VII);
+}
+
+/* blocus repositus finalis (post octetum completum) */
+interior vacuum
+_blocum_repositum_addere (
+        ScriptorFluxus* s,
+    constans character* litterae)
+{
+    i32 n = (i32)strlen(litterae);
+    i32 k;
+
+    _bitus_addere(s, I, I);
+    _bitus_addere(s, ZEPHYRUM, II);
+    _ad_octetum_complere(s);
+    _bitus_addere(s, n, XVI);
+    _bitus_addere(s, n ^ 0xFFFF, XVI);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        _bitus_addere(s, (i32)(i8)litterae[k], VIII);
+    }
+}
+
+/*
+ * blocus dynamicus: EOB codex unius biti, 'A'..'N' longitudinibus
+ * II..XV, 'O' XV (summa Kraft = I, codex plenus); distantia una unius
+ * biti. Codex longitudinum: symbola 0..XV quaeque IV bitorum (plenus),
+ * XVI-XVIII nulla; longitudines CCLVIII directe scriptae. EOB XIV
+ * bitis brevior quam codex longissimus: lector post EOB octetos
+ * integros in alveo retinet.
+ */
+interior vacuum
+_blocum_dynamicum_addere (
+        ScriptorFluxus* s,
+                   b32  finalis,
+    constans character* litterae)
+{
+    hic_manens constans i8 ORDO[XIX] = {
+        16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15
+    };
+     i8 longitudines[CCLVIII];
+     i8 longitudines_cl[XIX];
+    i32 codices[CCLVIII];
+    i32 codices_cl[XIX];
+    i32 k;
+
+    memset(longitudines, ZEPHYRUM, magnitudo(longitudines));
+    longitudines[CCLVI] = I;
+    per (k = ZEPHYRUM; k < (i32)XIV; k++)
+    {
+        longitudines['A' + k] = (i8)(II + k);
+    }
+    longitudines['O'] = XV;
+    /* distantia 0: unus bitus (index CCLVII) */
+    longitudines[CCLVII] = I;
+    memset(longitudines_cl, ZEPHYRUM, magnitudo(longitudines_cl));
+    per (k = ZEPHYRUM; k < (i32)XVI; k++)
+    {
+        longitudines_cl[k] = IV;
+    }
+    _codices_canonici(longitudines, CCLVII, codices);
+    _codices_canonici(longitudines_cl, XIX, codices_cl);
+
+    _bitus_addere(s, finalis ? I : ZEPHYRUM, I);
+    _bitus_addere(s, II, II);
+    _bitus_addere(s, ZEPHYRUM, V);      /* HLIT: CCLVII */
+    _bitus_addere(s, ZEPHYRUM, V);      /* HDIST: I */
+    _bitus_addere(s, XV, IV);           /* HCLEN: XIX */
+    per (k = ZEPHYRUM; k < (i32)XIX; k++)
+    {
+        _bitus_addere(s, (i32)longitudines_cl[(i32)ORDO[k]], III);
+    }
+    per (k = ZEPHYRUM; k < (i32)CCLVIII; k++)
+    {
+        i32 l = (i32)longitudines[k];
+
+        _codicem_addere(s, codices_cl[l], IV);
+    }
+    dum (*litterae != '\0')
+    {
+        i32 symbolum = (i32)(i8)*litterae;
+
+        _codicem_addere(s, codices[symbolum],
+            (i32)longitudines[symbolum]);
+        litterae++;
+    }
+    _codicem_addere(s, codices[CCLVI], I);
+}
+
+/* cauda Adler-32 (magno-endiana) post octetum completum */
+interior vacuum
+_caudam_addere (
+        ScriptorFluxus* s,
+    constans character* textus)
+{
+    i32 adler = _adler_lentus((constans i8*)textus,
+        (i32)strlen(textus));
+
+    _ad_octetum_complere(s);
+    _bitus_addere(s, (adler >> XXIV) & 0xFF, VIII);
+    _bitus_addere(s, (adler >> XVI) & 0xFF, VIII);
+    _bitus_addere(s, (adler >> VIII) & 0xFF, VIII);
+    _bitus_addere(s, adler & 0xFF, VIII);
+}
+
+/* fluxus: n bloci vacui (fixi aut dynamici), deinde blocus fixus
+ * finalis "rhubarb" */
+interior ScriptorFluxus
+_fluxus_blocorum (
+    Piscina* piscina,
+        i32  n,
+        b32  dynamici)
+{
+    ScriptorFluxus s;
+               i32 k;
+
+    _scriptorem_parare(&s, piscina, (i32)LXIV + n * (i32)CCLX);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (dynamici)
+        {
+            _blocum_dynamicum_addere(&s, FALSUM, "");
+        }
+        alioquin
+        {
+            _blocum_fixum_addere(&s, FALSUM, "");
+        }
+    }
+    _blocum_fixum_addere(&s, VERUM, "rhubarb");
+    _caudam_addere(&s, "rhubarb");
+    redde s;
+}
+
+/* apex piscinae recentis unius inflationis */
+interior memoriae_index
+_apex_inflationis (
+     constans ScriptorFluxus* s,
+               FlaturaStatus* status)
+{
+          Piscina* piscina = piscina_generare_dynamicum("apex",
+                                 IV * MXXIV);
+                i8 destinatio[XVI];
+               i32 scripta;
+               i32 consumpta;
+    memoriae_index apex;
+
+    *status = flatura_zlib_inflare_in(s->datum, s->positus, destinatio,
+        XVI, &scripta, &consumpta, piscina);
+    si (   *status == FLATURA_STATUS_OK
+        && (scripta != VII || memcmp(destinatio, "rhubarb", VII) != 0))
+    {
+        *status = FLATURA_STATUS_FRACTA_DATUM;
+    }
+    apex = piscina_summa_apex_usus(piscina);
+    piscina_destruere(piscina);
+    redde apex;
+}
+
+/* tabulae Huffman semel, non per blocum: apex a numero blocorum non
+ * pendet (recensio C3: C M blocorum fixorum vacuorum 176 MB
+ * petebant) */
+interior vacuum
+_bloci_multi_probare (
+    CredoContextus* c)
+{
+    ScriptorFluxus pauci;
+    ScriptorFluxus multi;
+     FlaturaStatus status;
+    memoriae_index apex_pauci;
+    memoriae_index apex_multi;
+
+    pauci       = _fluxus_blocorum(c->piscina, I, FALSUM);
+    multi       = _fluxus_blocorum(c->piscina, (i32)X * (i32)M, FALSUM);
+    apex_pauci  = _apex_inflationis(&pauci, &status);
+    CREDO_AEQUALIS_I32((i32)status, (i32)FLATURA_STATUS_OK);
+    apex_multi  = _apex_inflationis(&multi, &status);
+    CREDO_AEQUALIS_I32((i32)status, (i32)FLATURA_STATUS_OK);
+    imprimere("  fixi: I blocus apex %lu, X M bloci apex %lu\n",
+        (insignatus longus)apex_pauci, (insignatus longus)apex_multi);
+    CREDO_VERUM(apex_multi == apex_pauci);
+
+    pauci       = _fluxus_blocorum(c->piscina, I, VERUM);
+    multi       = _fluxus_blocorum(c->piscina, CC, VERUM);
+    apex_pauci  = _apex_inflationis(&pauci, &status);
+    CREDO_AEQUALIS_I32((i32)status, (i32)FLATURA_STATUS_OK);
+    apex_multi  = _apex_inflationis(&multi, &status);
+    CREDO_AEQUALIS_I32((i32)status, (i32)FLATURA_STATUS_OK);
+    imprimere("  dynamici: I blocus apex %lu, CC bloci apex %lu\n",
+        (insignatus longus)apex_pauci, (insignatus longus)apex_multi);
+    CREDO_VERUM(apex_multi == apex_pauci);
+}
+
+/* piscina certae magnitudinis parva: tabula XV bitorum non capit ->
+ * FRACTA_ALLOCATIO redditur. Olim piscina_allocare processum finiebat
+ * (exitus I): suita tota hic cadebat, ergo sine filio probatur. */
+interior vacuum
+_allocatio_fracta_probare (
+    CredoContextus* c)
+{
+    ScriptorFluxus  s        = _fluxus_blocorum(c->piscina, I, VERUM);
+           Piscina* piscina  = piscina_generare_certae_magnitudinis(
+                                  "parva", MMXLVIII);
+                i8 destinatio[XVI];
+               i32 scripta;
+               i32 consumpta;
+     FlaturaStatus status;
+
+    CREDO_NECESSE_NON_NIHIL(piscina);
+    status = flatura_zlib_inflare_in(s.datum, s.positus, destinatio,
+        XVI,
+        &scripta, &consumpta, piscina);
+    CREDO_AEQUALIS_I32((i32)status,
+        (i32)FLATURA_STATUS_FRACTA_ALLOCATIO);
+    piscina_destruere(piscina);
+}
+
+/* blocus repositus post blocum dynamicum cuius EOB XIV bitis brevior
+ * est quam codex longissimus: lector octetos integros reposuit, saltus
+ * ad octetum solum bitus partiales abicere debet (parcum 01M8SEVRT62D;
+ * recensio M5). zlib Pythonis eundem fluxum "AXYZ" reddere
+ * confirmavit. */
+interior vacuum
+_saltus_ad_octetum_probare (
+    CredoContextus* c)
+{
+    ScriptorFluxus s;
+     FlaturaStatus status;
+                i8 destinatio[XVI];
+               i32 scripta;
+               i32 consumpta;
+
+    _scriptorem_parare(&s, c->piscina, CCLVI);
+    _blocum_dynamicum_addere(&s, FALSUM, "A");
+    _blocum_repositum_addere(&s, "XYZ");
+    _caudam_addere(&s, "AXYZ");
+    CREDO_NECESSE(s.positus <= s.capacitas);
+    status = flatura_zlib_inflare_in(s.datum, s.positus, destinatio,
+        XVI,
+        &scripta, &consumpta, c->piscina);
+    CREDO_AEQUALIS_I32((i32)status, (i32)FLATURA_STATUS_OK);
+    CREDO_AEQUALIS_I32(scripta, IV);
+    CREDO_VERUM(memcmp(destinatio, "AXYZ", IV) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32(consumpta, s.positus);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "CRC-32 vector", _sectio_prima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "CRC-32 vacuus", _sectio_secunda, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -955,6 +1328,13 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "zlib caput et cauda", _zlib_capitis_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "adler-32", _adler_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "bloci multi: tabulae semel", _bloci_multi_probare, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "allocatio fracta reddit", _allocatio_fracta_probare, NIHIL,
+        NIHIL,
+        NIHIL, NIHIL },
+    { "saltus ad octetum post EOB brevem", _saltus_ad_octetum_probare,
+        NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
