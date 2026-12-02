@@ -1,5 +1,5 @@
 /* probatio_arca_volumen.c - quae arca in plagula voluminis tangit
- * (arca-plan-2 T2: pars legens) */
+ * (arca-plan-2 T2: pars legens; T3: imago) */
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
@@ -8,6 +8,7 @@
 #include "moneta.h"
 #include "sigillum.h"
 #include "volumen.h"
+#include "scrinium.h"
 #include "credo.h"
 #include "arca_segmentum.h"
 #include "arca_volumen.h"
@@ -432,6 +433,429 @@ _sectio_lector_solus (
     volumen_claudere(v);
 }
 
+
+/* ==================================================
+ * T3: imago
+ * ================================================== */
+
+interior vacuum
+_plagulam_delere (
+    constans character* via)
+{
+    character comes[CCLVI];
+
+    (vacuum)filum_delere(via);
+    sprintf(comes, "%s-wal", via);
+    (vacuum)filum_delere(comes);
+    sprintf(comes, "%s-shm", via);
+    (vacuum)filum_delere(comes);
+}
+
+interior vacuum
+_via_nova (
+             character* via,
+    constans character* titulus)
+{
+    character n[MONETA_NANOID_PLAGULAE_MENSURA];
+
+    (vacuum)moneta_nanoid_plagulae(n);
+    sprintf(via, "/tmp/arca_%s_%s.volumen", titulus, n);
+}
+
+/* SELECT unius numeri; -I si vitium */
+interior s64
+_numerus (
+               Volumen* v,
+    constans character* sql)
+{
+    ScriniumEnuntiatum* e = scrinium_praeparare(volumen_scrinium(v),
+                              sql);
+                   s64 valor = -I;
+
+    si (!e)
+    {
+        redde -I;
+    }
+    si (scrinium_gradi(e) == SCRINIUM_ORDO)
+    {
+        valor = scrinium_columna_numerus(e, 0);
+    }
+    scrinium_finire(e);
+    redde valor;
+}
+
+interior b32
+_exsequi (
+               Volumen* v,
+    constans character* sql)
+{
+    redde scrinium_exsequi(volumen_scrinium(v), sql);
+}
+
+/* fons imaginis: _volumen_cum_actis + massae II nudae + praesentia +
+ * tabulae applicationis (cum indice, conspectu, incitamento et
+ * numeratore AUTOINCREMENT cuius cauda deleta est) */
+interior Volumen*
+_fons_imaginis (
+    Piscina* p)
+{
+      Volumen* v = _volumen_cum_actis(p);
+    character  hex[SIGILLUM_HEX_MENSURA];
+
+    si (!v)
+    {
+        redde NIHIL;
+    }
+    si (   !volumen_massam_condere(v, _lit("massa nuda magna satis", p),
+               hex)
+        || !volumen_massam_condere(v, _lit("altera massa nuda", p), hex)
+        || !volumen_praesens_ponere(v, _lit("status/proba", p),
+               _lit("valor status", p))
+        || !_exsequi(v, "CREATE TABLE IF NOT EXISTS proba_cives"
+               " (id TEXT PRIMARY KEY, titulus TEXT NOT NULL,"
+               " aetas INTEGER NOT NULL)")
+        || !_exsequi(v, "CREATE INDEX proba_cives_aetas ON proba_cives"
+               " (aetas)")
+        || !_exsequi(v, "INSERT INTO proba_cives VALUES"
+               " ('c1', 'Franciscus', 40), ('c2', 'Amanda', 39),"
+               " ('c3', 'it''s \"quoted\"', 7)")
+        || !_exsequi(v, "CREATE TABLE proba_numerata"
+               " (n INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT)")
+        || !_exsequi(v, "INSERT INTO proba_numerata (t) VALUES ('a'),"
+               " ('b'), ('c'), ('d')")
+        || !_exsequi(v, "DELETE FROM proba_numerata WHERE n >= 3")
+        || !_exsequi(v, "CREATE VIEW proba_adulti AS SELECT id FROM"
+               " proba_cives WHERE aetas >= 18")
+        || !_exsequi(v, "CREATE TABLE proba_acta_log (id TEXT)")
+        || !_exsequi(v, "CREATE TRIGGER proba_incitamentum AFTER INSERT"
+               " ON proba_cives BEGIN INSERT INTO proba_acta_log VALUES"
+               " (NEW.id); END"))
+    {
+        redde NIHIL;
+    }
+    redde v;
+}
+
+interior vacuum
+_sectio_imago_tota (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _fons_imaginis(p);
+      Volumen* imago;
+    character  via[CXXVIII];
+          Xar* acta_fontis;
+          Xar* acta_imaginis;
+          Xar* plica_fontis;
+          Xar* plica_imaginis;
+          s64  seq    = -I;
+          s64  massa  = -I;
+          i32  k;
+          b32  inventum = FALSUM;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    _via_nova(via, "imago");
+    CREDO_NECESSE(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+
+    CREDO_GRADUS("termini");
+    CREDO_VERUM(seq == volumen_seq_ultimum(fons));
+    CREDO_VERUM(seq == (s64)VI);
+    CREDO_VERUM(massa == (s64)III);
+
+    CREDO_GRADUS("imago ut volumen aperitur; replica eadem");
+    imago = volumen_aperire_aut_creare(p, via);
+    CREDO_NECESSE_NON_NIHIL(imago);
+    CREDO_VERUM(chorda_aequalis(volumen_replica(imago),
+        volumen_replica(fons)));
+    /* apertio nullum actum addidit (migrationes iam notatae) */
+    CREDO_VERUM(volumen_seq_ultimum(imago) == (s64)VI);
+
+    CREDO_GRADUS("acta ordine et seq eadem");
+    acta_fontis    = volumen_acta_legere(fons, ZEPHYRUM, p);
+    acta_imaginis  = volumen_acta_legere(imago, ZEPHYRUM, p);
+    CREDO_NECESSE(acta_fontis && acta_imaginis);
+    CREDO_NECESSE(xar_numerus(acta_imaginis) == VI);
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        CREDO_VERUM(_acta_aequalia(
+            (VolumenActum*)xar_obtinere(acta_fontis, k),
+            (VolumenActum*)xar_obtinere(acta_imaginis, k)));
+    }
+    /* columnae NULL ut in fonte (seq_originis propriorum, basis) */
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM acta WHERE"
+        " seq_originis IS NULL")
+        == _numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " seq_originis IS NULL"));
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_hora IS NULL")
+        == _numerus(fons, "SELECT COUNT(*) FROM acta WHERE"
+        " basis_hora IS NULL"));
+
+    CREDO_GRADUS("manifestum et praesentia");
+    plica_fontis    = volumen_plicam_ad(fons, ZEPHYRUM, p);
+    plica_imaginis  = volumen_plicam_ad(imago, ZEPHYRUM, p);
+    CREDO_NECESSE(plica_fontis && plica_imaginis);
+    CREDO_NECESSE(xar_numerus(plica_imaginis) == I);
+    CREDO_VERUM(chorda_aequalis(
+        ((VolumenPlagula*)xar_obtinere(plica_fontis, ZEPHYRUM))->via,
+        ((VolumenPlagula*)xar_obtinere(plica_imaginis,
+        ZEPHYRUM))->via));
+    CREDO_VERUM(chorda_aequalis(
+        ((VolumenPlagula*)xar_obtinere(plica_fontis,
+            ZEPHYRUM))->sigillum_hex,
+        ((VolumenPlagula*)xar_obtinere(plica_imaginis,
+            ZEPHYRUM))->sigillum_hex));
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM plagulae")
+        == (s64)I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(volumen_praesens_legere(imago,
+        _lit("status/proba", p), p, &inventum), "valor status");
+    CREDO_VERUM(inventum);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM praesentia")
+        == _numerus(fons, "SELECT COUNT(*) FROM praesentia"));
+
+    CREDO_GRADUS("tabulae applicationis: ordines, index, conspectus");
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM proba_cives")
+        == (s64)III);
+    CREDO_VERUM(_numerus(imago, "SELECT aetas FROM proba_cives WHERE"
+        " id = 'c2'") == (s64)XXXIX);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM proba_cives WHERE"
+        " titulus = 'it''s \"quoted\"'") == (s64)I);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM sqlite_master"
+        " WHERE type = 'index' AND name = 'proba_cives_aetas'")
+        == (s64)I);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM proba_adulti")
+        == (s64)II);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM proba_numerata")
+        == (s64)II);
+    /* incitamentum in copia non arsit */
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM proba_acta_log")
+        == ZEPHYRUM);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM sqlite_master"
+        " WHERE type = 'trigger' AND name = 'proba_incitamentum'")
+        == (s64)I);
+    /* numerus rerum in sqlite_master idem (tabulae, indices, ...) */
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM sqlite_master")
+        == _numerus(fons, "SELECT COUNT(*) FROM sqlite_master"));
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM _migrationes")
+        == _numerus(fons, "SELECT COUNT(*) FROM _migrationes"));
+
+    CREDO_GRADUS("fons intactus");
+    CREDO_VERUM(volumen_seq_ultimum(fons) == (s64)VI);
+    CREDO_FALSUM(volumen_in_transactione(fons));
+    CREDO_VERUM(volumen_actum_appendere(fons, "nota.scripta",
+        _lit("{}", p)) == (s64)VII);
+    volumen_claudere(imago);
+    _plagulam_delere(via);
+    volumen_claudere(fons);
+}
+
+interior vacuum
+_sectio_massae_vacuae (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = volumen_temporarium(p, "arca_imago_massae");
+      Volumen* imago;
+    character  via[CXXVIII];
+    character  hex[SIGILLUM_HEX_MENSURA];
+       chorda  magna;
+          s64  seq    = -I;
+          s64  massa  = -I;
+  FilumStatus  status_fontis;
+  FilumStatus  status_imaginis;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    magna.mensura  = II * M * M;
+    magna.datum    = (i8*)piscina_allocare(p,
+        (memoriae_index)magna.mensura);
+    memset(magna.datum, 0x5a, (size_t)magna.mensura);
+    CREDO_NECESSE(volumen_massam_condere(fons, magna, hex));
+    CREDO_NECESSE(volumen_plagulam_condere(fons, _lit("a.txt", p),
+        _lit("parva", p), "genita"));
+    _via_nova(via, "vacuae");
+    CREDO_NECESSE(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+    CREDO_VERUM(massa == (s64)II);
+    imago = volumen_aperire_aut_creare(p, via);
+    CREDO_NECESSE_NON_NIHIL(imago);
+
+    CREDO_GRADUS("sigilla et ordines adsunt, contenta vacua");
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM massae")
+        == (s64)II);
+    CREDO_VERUM(_numerus(imago,
+        "SELECT COALESCE(SUM(length(contentum)),"
+        " -1) FROM massae") == ZEPHYRUM);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM massae WHERE"
+        " contentum IS NULL") == ZEPHYRUM);
+    CREDO_VERUM(_numerus(imago, "SELECT rowid FROM massae WHERE"
+        " sigillum = (SELECT sigillum FROM plagulae)") == (s64)II);
+    CREDO_VERUM(volumen_massam_habet(imago, _lit(hex, p)));
+    /* fons contenta sua tenet */
+    CREDO_VERUM(_numerus(fons, "SELECT SUM(length(contentum)) FROM"
+        " massae") == (s64)(II * M * M + V));
+
+    CREDO_GRADUS("plagula imaginis sine octetis massarum");
+    volumen_claudere(imago);
+    CREDO_NECESSE(filum_status(via, &status_imaginis));
+    CREDO_NECESSE(filum_status(volumen_via(fons), &status_fontis));
+    CREDO_VERUM(status_imaginis.mensura < (memoriae_index)(M * M));
+    _plagulam_delere(via);
+    volumen_claudere(fons);
+}
+
+/* scriptor alius (connexio secunda) transactionem APERTAM tenet cum
+ * acto nondum commisso: imago statum commissum solum capit, nec
+ * scriptorem impedit nec ab eo impeditur */
+interior vacuum
+_sectio_imago_iuxta_scriptorem (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _volumen_cum_actis(p);
+      Volumen* scriptor;
+      Volumen* imago;
+    character  via[CXXVIII];
+          s64  seq    = -I;
+          s64  massa  = -I;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    scriptor = volumen_aperire_aut_creare(p, volumen_via(fons));
+    CREDO_NECESSE_NON_NIHIL(scriptor);
+    CREDO_NECESSE(volumen_transactionem_incipere(scriptor));
+    CREDO_NECESSE(volumen_actum_appendere(scriptor, "nota.scripta",
+        _lit("{\"pendens\":1}", p)) == (s64)VII);
+
+    _via_nova(via, "iuxta");
+    CREDO_NECESSE(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+    CREDO_VERUM(seq == (s64)VI);
+
+    CREDO_GRADUS("scriptor committit post imaginem");
+    CREDO_NECESSE(volumen_transactionem_committere(scriptor));
+    CREDO_VERUM(volumen_seq_ultimum(fons) == (s64)VII);
+
+    CREDO_GRADUS("imago acta usque ad seq redditum tenet, nulla alia");
+    imago = volumen_aperire_aut_creare(p, via);
+    CREDO_NECESSE_NON_NIHIL(imago);
+    CREDO_VERUM(volumen_seq_ultimum(imago) == (s64)VI);
+    CREDO_VERUM(_numerus(imago, "SELECT COUNT(*) FROM acta")
+        == (s64)VI);
+    volumen_claudere(imago);
+    _plagulam_delere(via);
+
+    CREDO_GRADUS("imago altera actum commissum videt");
+    _via_nova(via, "iuxta_b");
+    CREDO_NECESSE(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+    CREDO_VERUM(seq == (s64)VII);
+    _plagulam_delere(via);
+    volumen_claudere(scriptor);
+    volumen_claudere(fons);
+}
+
+interior vacuum
+_sectio_numeri_servati (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _fons_imaginis(p);
+      Volumen* imago;
+    character  via[CXXVIII];
+          s64  seq    = -I;
+          s64  massa  = -I;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+    _via_nova(via, "numeri");
+    CREDO_NECESSE(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+    imago = volumen_aperire_aut_creare(p, via);
+    CREDO_NECESSE_NON_NIHIL(imago);
+
+    CREDO_GRADUS("actum novum in imagine: seq + I");
+    CREDO_VERUM(volumen_actum_appendere(imago, "nota.scripta",
+        _lit("{}", p)) == seq + I);
+
+    CREDO_GRADUS("numerator AUTOINCREMENT cum cauda deleta");
+    /* fons n = 1, 2 tenet sed numerator IV est: proximum V */
+    CREDO_NECESSE(_exsequi(imago,
+        "INSERT INTO proba_numerata (t) VALUES"
+        " ('e')"));
+    CREDO_VERUM(_numerus(imago, "SELECT MAX(n) FROM proba_numerata")
+        == (s64)V);
+    CREDO_NECESSE(_exsequi(fons, "INSERT INTO proba_numerata (t) VALUES"
+        " ('e')"));
+    CREDO_VERUM(_numerus(fons, "SELECT MAX(n) FROM proba_numerata")
+        == (s64)V);
+
+    CREDO_GRADUS("massa nova in imagine: ordo post ultimam");
+    {
+        character hex[SIGILLUM_HEX_MENSURA];
+
+        CREDO_NECESSE(volumen_massam_condere(imago, _lit("nova massa",
+            p), hex));
+        CREDO_VERUM(_numerus(imago, "SELECT MAX(rowid) FROM massae")
+            == massa + I);
+    }
+    volumen_claudere(imago);
+    _plagulam_delere(via);
+    volumen_claudere(fons);
+}
+
+interior vacuum
+_sectio_imago_recusationes (
+    CredoContextus* c)
+{
+      Piscina* p     = c->piscina;
+      Volumen* fons  = _volumen_cum_actis(p);
+    character  via[CXXVIII];
+          s64  seq    = -I;
+          s64  massa  = -I;
+
+    CREDO_NECESSE_NON_NIHIL(fons);
+
+    CREDO_GRADUS("meta iam exsistit: intacta manet");
+    _via_nova(via, "recusata");
+    CREDO_NECESSE(filum_scribere_literis(via, "non volumen"));
+    CREDO_FALSUM(arca_volumen_imaginem_scribere(fons, via, &seq,
+        &massa));
+    CREDO_CHORDA_AEQUALIS_LITERIS(filum_legere_totum(via, p),
+        "non volumen");
+    CREDO_VERUM(strlen(arca_volumen_causa()) > ZEPHYRUM);
+    _plagulam_delere(via);
+
+    CREDO_GRADUS("directorium absens: nihil relictum");
+    CREDO_FALSUM(arca_volumen_imaginem_scribere(fons,
+        "/tmp/arca_directorium_absens/imago.volumen", &seq, &massa));
+
+    CREDO_GRADUS("argumenta nulla");
+    _via_nova(via, "nulla");
+    CREDO_FALSUM(arca_volumen_imaginem_scribere(NIHIL, via, &seq,
+        &massa));
+    CREDO_FALSUM(arca_volumen_imaginem_scribere(fons, NIHIL, &seq,
+        &massa));
+    CREDO_FALSUM(filum_existit(via));
+
+    CREDO_GRADUS("tabula virtualis: recusata et nominata");
+    si (_exsequi(fons, "CREATE VIRTUAL TABLE proba_virtualis USING"
+            " fts5(textus)"))
+    {
+        CREDO_FALSUM(arca_volumen_imaginem_scribere(fons, via, &seq,
+            &massa));
+        /* causa PROPRIA (non defectus fortuitus tabularum umbrae) */
+        CREDO_LITERAE_AEQUALES(arca_volumen_causa(),
+            "tabula virtualis: proba_virtualis");
+        CREDO_FALSUM(filum_existit(via));
+    }
+    alioquin
+    {
+        /* sqlite sine fts5: gradus non applicabilis - notatur */
+        imprimere("  (fts5 abest: tabula virtualis non probata)\n");
+    }
+    CREDO_FALSUM(volumen_in_transactione(fons));
+    volumen_claudere(fons);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "incarnatio", _sectio_incarnatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta post", _sectio_acta_post, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -439,6 +863,15 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "termini", _sectio_termini, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lector solus", _sectio_lector_solus, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "imago tota", _sectio_imago_tota, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "massae vacuae", _sectio_massae_vacuae, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "imago iuxta scriptorem", _sectio_imago_iuxta_scriptorem, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "numeri servati", _sectio_numeri_servati, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "imago: recusationes", _sectio_imago_recusationes, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

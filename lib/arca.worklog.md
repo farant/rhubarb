@@ -405,3 +405,51 @@ nothing has been sealed outside tests.
   blob limit ignored; blob position not advanced; blob size wrong;
   incarnation never read; transaction left open; last blob position
   off by one.
+
+## 2026-12-01 - P2 T3: arca_volumen, the snapshot
+
+- `arca_volumen_imaginem_scribere(volumen, via, &seq, &massa_ordo)`
+  and `arca_volumen_causa()` (the reason for the last refusal).
+- **How it is built.** A second database connection is opened on the
+  NEW file and the source file is attached to it as `fons`. Every
+  definition in `fons.sqlite_master` then runs verbatim in the new
+  file: no schema prefix has to be spliced into anybody's `CREATE`
+  text. Tables first (rows copied with `INSERT ... SELECT *`), then
+  the AUTOINCREMENT counters, then indexes, views and triggers, so no
+  trigger fires during the copy. All inside one transaction, so the
+  source is read at one consistent state and never written.
+- The blob table is the one special case: `rowid` and hash are
+  copied, the content is `zeroblob(0)`. A 2 MB blob leaves a snapshot
+  under 1 MB.
+- `_migrationes` (how `scrinium_migrare` remembers what ran) is an
+  ordinary table and comes across, so opening the snapshot as a
+  volumen runs no migration and writes no `volumen-creatum` act.
+- `sqlite_sequence` is copied explicitly: a table whose last rows
+  were deleted keeps its counter (tested: next id is 5 in both).
+- Foreign keys are switched off on the new connection for the copy
+  (tables are copied in creation order, which need not be dependency
+  order).
+- NULL columns stay NULL (`seq_originis` of own acts, `basis_hora`):
+  the copy is row for row, not through `VolumenActum`.
+- **Not promised:** implicit `rowid`s of app tables (only the blob
+  table's are kept). Nothing in the house reads them.
+- **Deviation from the plan's test wording.** The plan said "with the
+  snapshot's read transaction open, the test appends acts". The
+  snapshot is one call, so the test does the nearest thing a single
+  process can: a second connection holds an OPEN write transaction
+  with an uncommitted act while the snapshot is taken. The snapshot
+  succeeds, holds only committed acts, and the writer then commits.
+- A virtual table is refused by name ("tabula virtualis: <name>") and
+  no file is left. fts5 is available in this build, so that case ran.
+- Tests: `probatio_arca_volumen` now 10 sections, 198 checks; the
+  five new sections were red first (link).
+- Plants (9; file restored identical). Red: blob contents copied;
+  counters not copied; indexes/views/triggers skipped; existing
+  target not refused; file left after a failure; returned `seq` off
+  by one; last table not copied; blob order not kept. **One was
+  green and showed a weak assertion:** without the explicit
+  virtual-table refusal the copy still failed later (on fts5's shadow
+  tables) with a reason that happened to contain the table's name.
+  The test now requires the exact reason, and the plant is red.
+- Plant runs that abort mid-test leave `/tmp/arca_*.volumen` files;
+  removed by hand afterwards.

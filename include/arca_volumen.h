@@ -76,4 +76,38 @@ arca_volumen_terminos (
         s64* seq_ultimum,
         s64* massa_ultima);
 
+
+/* ==================================================
+ * IMAGO (T3; arca-spec II.7, arca-plan-2 C8)
+ * ================================================== */
+
+/* imago voluminis in plagulam NOVAM: omnes tabulae, indices,
+ * conspectus et incitamenta ex definitionibus servatis
+ * (sqlite_master), omnes ordines copiati - PRAETER contenta massarum:
+ * quaeque massa sigillum et ordinem suum servat, contentum vacuum.
+ * Tabulae quas arca ignorat (applicationum) quoque copiantur.
+ *
+ * In transactione legendi UNA super fontem (per connexionem
+ * secundam): imago statum unum et constantem tenet etiam dum scriptor
+ * alius appendit; nihil in fonte scribitur.
+ *
+ * *seq et *massa_ordo: termini fontis in illo statu (acta cum seq <=
+ * *seq in imagine sunt, nulla alia).
+ *
+ * Recusat (FALSUM, nulla plagula relicta): via_exitus iam exsistit;
+ * fons tabulam virtualem habet (nominatur in arca_volumen_causa).
+ * Ordines implicitos (rowid) tabularum applicationis non promittit;
+ * massarum servat. */
+b32
+arca_volumen_imaginem_scribere (
+               Volumen* volumen,
+    constans character* via_exitus,
+                   s64* seq,
+                   s64* massa_ordo);
+
+/* causa recusationis ultimae huius capitis (litterae staticae aut
+ * nomen tabulae; numquam secretum); vacua si nulla */
+constans character*
+arca_volumen_causa (vacuum);
+
 #endif /* ARCA_VOLUMEN_H */
