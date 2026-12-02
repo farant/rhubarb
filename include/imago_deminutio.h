@@ -19,8 +19,9 @@
  *
  * FASCIAE: versus ordine dandi (ImagoFascia decodificatorum). Memoria:
  * duo versus accumulatorum (versus fontis duos destinationis tangit ad
- * summum) + imago emissa. Numquam auget: destinatio maior quam fons in
- * axe quovis recusatur.
+ * summum; XXXII octeti per pixelum destinationis) + tabula columnarum
+ * (VIII octeti per columnam fontis) + imago emissa. Numquam auget:
+ * destinatio maior quam fons in axe quovis recusatur.
  *
  * USUS:
  *   ImagoDeminutor* d = imago_deminutorem_aperire(lat, alt, 1600, 1200,
@@ -36,6 +37,8 @@
 #include "piscina.h"
 #include "imago_typus.h"
 #include "imago_forma.h"
+
+/* <aedilis corpus="lib/imago_deminutio.c"/> */
 
 nomen structura ImagoDeminutor ImagoDeminutor;
 

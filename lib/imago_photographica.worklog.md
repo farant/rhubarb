@@ -84,3 +84,27 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
   `componere`, matching the header. Zero side: dims swapped as usual,
   pixela NIHIL; allocation failure or a source with no pixels: 0×0.
 - Plants: 6 acting as 8, 8 acting as 6, size swap dropped — all red.
+
+## 2026-12-02 — T4 band-fed exact area reducer (lib/imago_deminutio.c)
+
+- D4 holds: reduce-then-orient == orient-then-reduce byte for byte for
+  all eight orientations at 75×53→16×11, 252×189→200×150 and
+  97×61→13×9, first run. The red neighbour (IMAGO_SCALA_AREA, mirror,
+  252×189→200×150) differs, as T1 measured.
+- Σ(weight) per destination pixel is always W·H (its area in units), so
+  it is a constant, not an accumulator: 4 i64 sums per destination
+  pixel (premultiplied R, G, B and Σ a·p), two rows of them.
+- Per source column, a table gives the first destination column and the
+  part of the pixel's w units that fall in it; the rest (if any) falls
+  in the next column. Vertically the same split is done per source row
+  inline; a destination row is finished when a source row reaches its
+  bottom edge.
+- Limit: Σ(c·a·p) ≤ 255²·W·H and the rounding takes 2n + d, so
+  W·H ≤ 2^46 is enforced at open (far beyond the 50 MP default).
+- examen caught `px = latitudo - px; if (px > 0)` on unsigned —
+  rewritten as compare-then-subtract.
+- A refused band consumes nothing (all checks before the first row),
+  so a caller can retry with the right band.
+- Oracle: brute force over every source pixel per destination pixel,
+  overlap by interval max/min, sharing no code or table with the
+  library. 3×5000→1×1600 and 5000×3→1600×1 also against it.
