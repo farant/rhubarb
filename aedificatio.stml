@@ -140,6 +140,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/statuae" provenientia="relatio"/>
   </actio>
+  <!-- imago_photographica (imago-photographica-plan T8, D14):
+       photographia telephoni -> recordum STML et exemplaria erecta;
+       -imago = oculi Claudii in exemplari -->
+  <actio titulus="imago_photographica" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/imago_photographica_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/imago_photographica"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/imago_photographica/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/imago_photographica_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/imago_photographica" provenientia="relatio"/>
+  </actio>
   <!-- plastica (plastica-plan T3): res plasticae (descriptiones
        STML) in paginam aspectuum PNG (specimen) - oculi Claudii in
        rem quam finxit -->

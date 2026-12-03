@@ -203,3 +203,37 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
   one (tab, `\x01`, Latin-1 byte, `& <c> %`) stays inline. Both round
   trip byte for byte (tests). No record had been stored yet, so the
   format change costs nothing; recipe stays I.
+
+## 2026-12-03 — T8 bin/imago_photographica
+
+- Tool = argument parsing + filum only (tools/imago_photographica.c);
+  built the house way (tools/imago_photographica_struere.sh + actio
+  `imago_photographica` in aedificatio.stml, provenance via
+  provenientia_scribere) rather than the plan's compile_tools.sh.
+- stdout is the record STML only, even on refusal (whatever is known:
+  hash, size, format), so it can be piped; file notices and the
+  English refusal sentence go to stderr. Exit 0 / 1 refused or file /
+  2 usage.
+- The 64 MiB byte limit is checked from filum_mensura BEFORE reading:
+  the library would refuse too, but only after the read. The fumus
+  pins this through the tool's own message ("limes 67108864").
+- -exire names each copy by the SHA-256 of its own PNG bytes (content
+  addressed; the record maps latus -> friatio). -imago writes the
+  largest side's copy (latus 0 = full size counts as largest).
+- aedilis refuses an annotation split over two lines ("annotatio
+  malformata"), so the provenance tag stays one 76-column line — the
+  only formator divergence in the file; the binary name fixes the
+  path.
+- Fumus: fons.jpg + an APP1 Exif inserted by an inline Python
+  (orientation 6, capture date, fake GPS rationals); greps the
+  flattened record (pretty-printed attributes span lines). Plants
+  P1 -imago smallest side, P2 limit after the read, P3 copies named by
+  the original's hash, P4 record only on success: all red, green after
+  revert.
+- Fran's four uploads (scratchpad, never committed): tags 3, 8, 6, 1;
+  all four 1600 copies viewed upright. IMG_2316 against ImageMagick
+  `-auto-orient -profile sRGB -filter Box`: PSNR 47.1 dB (36.8 dB
+  without the P3 conversion). 0.9 s and ~43 MB peak per photo for
+  256 + 1600 (two erections summed in one piscina; 4 MB file held).
+  The preview's banding on the walls is the viewer's palette — the
+  PNG has 387k colours.

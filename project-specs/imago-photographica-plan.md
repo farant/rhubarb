@@ -663,3 +663,20 @@ modify `lib/imago_photographica.worklog.md`, `MAP.txt`, a new
 ## Executed
 
 (Notes per task, appended as they finish.)
+
+**T8 (2026-12-03).** `bin/imago_photographica` +
+`tools/imago_photographica_struere.sh` + actio + fumus (born red:
+tool absent; plants P1–P4 red). Ruling: house struere/actio pattern
+instead of `compile_tools.sh`. Ruling: the fixture is 400×300, so the
+fumus expects 300×400 (no upscale) and 192×256, not "1200×…". Four
+uploads, all upright when viewed:
+
+| upload | tag | captio | identity | time / peak |
+|---|---|---|---|---|
+| IMG_2315 | 1 | 2026-12-02 01:33:27.461 −05:00 | Apple\|iPhone 15 Pro Max\|2026:12:02 01:33:27\|461\|-05:00 | 0.90 s / 35 MB |
+| IMG_2316 | 6 | 01:33:32.281 −05:00 | …01:33:32\|281\|-05:00 | 0.88 s / 43 MB |
+| IMG_2317 | 8 | 01:33:38.837 −05:00 | …01:33:38\|837\|-05:00 | 0.88 s / 43 MB |
+| IMG_2318 | 3 | 01:33:48.090 −05:00 | …01:33:48\|090\|-05:00 | 0.92 s / 44 MB |
+
+All Display P3, `gps praesens="ita"`, no coordinate in any output.
+IMG_2316 vs ImageMagick colour-managed: PSNR 47.1 dB.
