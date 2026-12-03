@@ -224,9 +224,9 @@ imago_recordum_facere (
 
 /* textus STML (legibilis homini et horreo); legere FALSUM si malum.
  * Forma in lib/imago_photographica_recordum.c. Textus liber
- * (fabricator, exemplar, identitas, mittens, nota) per %XX effugitur
- * ('%', '"', '&', '<', '>', octeti < 0x20 et >= 0x7F): STML valores
- * attributorum non effugit. scribere(legere(t)) == t. */
+ * (fabricator, exemplar, identitas, mittens, nota) ut est: valor cum
+ * '"' in forma <@titulus=> (stml_attributum_addere).
+ * scribere(legere(t)) == t. */
 chorda
 imago_recordum_scribere (
     constans ImagoRecordum* recordum,

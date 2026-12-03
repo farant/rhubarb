@@ -192,3 +192,14 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
   GPS rationals as decimal text, hex text or 4-byte big-endian values
   (the original does — asserted, so the test can see them), and no
   eXIf chunk.
+
+## 2026-12-02 — T7 record: %XX escaping removed
+
+- The STML builder now writes values containing `"` as `<@titulus=>`
+  itself (lib/stml.worklog.md, same day), so the record writes Make,
+  Model, identity, sender and note as they are, and reads them with
+  `stml_attributum_capere` (both forms). A quoted model string reads
+  `<@exemplar=>x "q" &amp; &lt;y&gt; 100% é</>`; an unquoted hostile
+  one (tab, `\x01`, Latin-1 byte, `& <c> %`) stays inline. Both round
+  trip byte for byte (tests). No record had been stored yet, so the
+  format change costs nothing; recipe stays I.

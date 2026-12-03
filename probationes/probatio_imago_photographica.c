@@ -1822,7 +1822,7 @@ _recordum_probare (
     imprimere("%.*s\n", (integer)textus.mensura,
         (character*)textus.datum);
 
-    CREDO_GRADUS("textus hostilis in exemplari: effugitur");
+    CREDO_GRADUS("textus hostilis cum virgula: <@exemplar=>");
     f.exemplar  = "x \"q\" & <y> 100% \xC3\xA9";
     d           = _jpeg_photographiae(&f, c->piscina);
     CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
@@ -1835,6 +1835,18 @@ _recordum_probare (
         r.identitas_captionis);
     iterum = imago_recordum_scribere(&lectum, c->piscina);
     CREDO_CHORDA_AEQUALIS(textus, iterum);
+
+    CREDO_GRADUS("textus hostilis sine virgula: inscriptum");
+    f.exemplar  = "a\tb <c> & 100% \xE9\x01";
+    d           = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &r, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    textus = imago_recordum_scribere(&r, c->piscina);
+    CREDO_VERUM(imago_recordum_legere(textus, c->piscina, &lectum));
+    CREDO_LITERAE_AEQUALES(lectum.exif.exemplar, f.exemplar);
+    CREDO_CHORDA_AEQUALIS(imago_recordum_scribere(&lectum, c->piscina),
+        textus);
 
     CREDO_GRADUS("textus malus: FALSUM");
     CREDO_FALSUM(imago_recordum_legere(chorda_ex_literis(

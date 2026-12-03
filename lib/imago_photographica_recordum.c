@@ -22,11 +22,12 @@
  *     <tempus fons="receptio" millesimae="..."/>
  *   </receptio>
  *
- * EFFUGIUM: STML valores attributorum non effugit ('"' documentum
- * frangit, mensuratum 2026-12-02). Textus liber (fabricator,
- * exemplar, identitas, mittens, nota) per centesimas scribitur: '%',
- * '"', '&', '<', '>', octeti < 0x20 et >= 0x7F -> %XX. Nomina usitata
- * legibilia manent; iter circulare sine damno.
+ * TEXTUS LIBER (fabricator, exemplar, identitas, mittens, nota) ut est
+ * scribitur: stml_attributum_addere valorem cum '"' in forma elementi
+ * attributi ponit (<@exemplar=>x "q" &amp; ...</>, par. 6.3; scriptor
+ * olim documentum fractum scribebat, emendatum 2026-12-02), et
+ * stml_attributum_capere utramque formam legit. Iter circulare sine
+ * damno, sine effugio proprio.
  *
  * IDENTITAS (D13 emendata): fabricator|exemplar|DateTimeOriginal|
  * millesimae (III cifrae)|offset (vacuum si ignotum). Sine
@@ -107,48 +108,6 @@ _hex_addere (
     }
     buf[LXIV] = '\0';
     stml_attributum_addere(nodus, piscina, intern, titulus, buf);
-}
-
-interior b32
-_effugiendus (
-    i8 c)
-{
-    redde c < 0x20 || c >= 0x7F || c == '%' || c == '"' || c == '&'
-        || c == '<' || c == '>';
-}
-
-interior vacuum
-_textum_addere (
-              StmlNodus* nodus,
-                Piscina* piscina,
-    InternamentumChorda* intern,
-     constans character* titulus,
-            constans i8* textus,
-                    i32  mensura)
-{
-    chorda valor;
-       i32 k;
-       i32 n;
-
-    valor.datum = (i8*)piscina_allocare(piscina,
-        (memoriae_index)mensura * III + I);
-    n = 0;
-    per (k = 0; k < mensura; k++)
-    {
-        si (_effugiendus(textus[k]))
-        {
-            valor.datum[n++] = '%';
-            valor.datum[n++] = (i8)CIFRAE_HEX[textus[k] >> IV];
-            valor.datum[n++] = (i8)CIFRAE_HEX[textus[k] & 0x0F];
-        }
-        alioquin
-        {
-            valor.datum[n++] = textus[k];
-        }
-    }
-    valor.mensura = n;
-    stml_attributum_addere_chorda(nodus, piscina, intern, titulus,
-        valor);
 }
 
 interior constans character*
@@ -402,10 +361,9 @@ imago_recordum_scribere (
     }
 
     n = _liberum(radix, piscina, in, "instrumentum");
-    _textum_addere(n, piscina, in, "fabricator",
-        (constans i8*)e->fabricator, (i32)strlen(e->fabricator));
-    _textum_addere(n, piscina, in, "exemplar",
-        (constans i8*)e->exemplar, (i32)strlen(e->exemplar));
+    /* textus liber ut est: valor cum '"' -> <@titulus=> (par. 6.3) */
+    stml_attributum_addere(n, piscina, in, "fabricator", e->fabricator);
+    stml_attributum_addere(n, piscina, in, "exemplar", e->exemplar);
 
     n = _liberum(radix, piscina, in, "gps");
     stml_attributum_addere(n, piscina, in, "praesens",
@@ -421,9 +379,8 @@ imago_recordum_scribere (
     si (recordum->identitas_captionis.mensura > 0)
     {
         n = _liberum(radix, piscina, in, "identitas");
-        _textum_addere(n, piscina, in, "captionis",
-            recordum->identitas_captionis.datum,
-            recordum->identitas_captionis.mensura);
+        stml_attributum_addere_chorda(n, piscina, in, "captionis",
+            recordum->identitas_captionis);
     }
 
     per (k = 0; k < recordum->exemplaria_numerus
@@ -541,54 +498,21 @@ _hex_legere (
     redde VERUM;
 }
 
-/* %XX resolvere; NIHIL -> vacua */
+/* textus liber ut est (capere utramque formam legit); NIHIL ->
+ * vacua */
 interior b32
 _textum_legere (
      chorda* valor,
     Piscina* piscina,
      chorda* ex)
 {
-    i32 k;
-    i32 n;
-    s32 a;
-    s32 b;
-
+    (vacuum)piscina;
     ex->datum    = NIHIL;
     ex->mensura  = 0;
-    si (valor == NIHIL || valor->mensura == 0)
+    si (valor != NIHIL)
     {
-        redde VERUM;
+        *ex = *valor;
     }
-    ex->datum = (i8*)piscina_allocare(piscina,
-        (memoriae_index)valor->mensura + I);
-    si (ex->datum == NIHIL)
-    {
-        redde FALSUM;
-    }
-    n = 0;
-    per (k = 0; k < (i32)valor->mensura; k++)
-    {
-        si (valor->datum[k] == '%')
-        {
-            si (k + II >= (i32)valor->mensura)
-            {
-                redde FALSUM;
-            }
-            a = _cifra_hex(valor->datum[k + I]);
-            b = _cifra_hex(valor->datum[k + II]);
-            si (a < 0 || b < 0)
-            {
-                redde FALSUM;
-            }
-            ex->datum[n++]  = (i8)(a * XVI + b);
-            k               += II;
-        }
-        alioquin
-        {
-            ex->datum[n++] = valor->datum[k];
-        }
-    }
-    ex->mensura = n;
     redde VERUM;
 }
 
@@ -932,11 +856,10 @@ imago_receptionem_scribere (
     radix  = stml_elementum_creare(piscina, in, "receptio");
     _hex_addere(radix, piscina, in, "originalis",
         receptio->friatio_originalis);
-    _textum_addere(radix, piscina, in, "mittens",
-        receptio->mittens.datum,
-        (i32)receptio->mittens.mensura);
-    _textum_addere(radix, piscina, in, "nota", receptio->nota.datum,
-        (i32)receptio->nota.mensura);
+    stml_attributum_addere_chorda(radix, piscina, in, "mittens",
+        receptio->mittens);
+    stml_attributum_addere_chorda(radix, piscina, in, "nota",
+        receptio->nota);
     _tempus_addere(radix, piscina, in, "mittens",
         &receptio->tempus_mittentis);
     _tempus_addere(radix, piscina, in, "receptio",
