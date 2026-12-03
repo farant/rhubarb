@@ -263,6 +263,11 @@ components). Per full-size pixel, at 2 B a coefficient:
 - 1/4: luma 4 → 0.125 B, chroma 16 → 0.25 B; total 0.375 B/px, ~18 MB
   at 48.8 MP
 - 1/8: luma 1 → 0.031 B, chroma 4 → 0.063 B; total ~0.09 B/px, ~4.6 MB
+- *Measured in T6 (2026-12-02): the decoder also keeps an 8-byte mask
+  per block whenever it stores fewer than all 64 coefficients, which
+  the figures above leave out. Real stores: 48 MP at 1/4 ~27 MB, at
+  1/8 ~13 MB; 24 MP at 1/2 ~40 MB. Stated bounds and measurements:
+  `include/imago_photographica.h`, MEMORIA.*
 
 **Interlaced PNG** holds the whole image (4F + the inflated stream).
 Phones do not produce it, so the builder either gives it its own

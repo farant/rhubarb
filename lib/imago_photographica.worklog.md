@@ -136,3 +136,34 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
   codices, APP2 → GENUS_APPLICATIO_SECUNDA, icc → profilum), because an
   English-looking glossary lemma can move the oracle's EWT pin (the
   'sos' lesson). Only 'oneratio' (real Latin) added to the glossary.
+
+## 2026-12-02 — T6 the call (lib/imago_photographica.c)
+
+- The scale can be chosen before EXIF is read: the exact-size formula
+  is symmetric in long/short, so the box in *stored* orientation is the
+  upright box with sides swapped, and the scale test on stored sides
+  gives the same s whatever the orientation. Order: bytes (piscina
+  untouched) → imago_caput (allocates nothing) → side, pixels → box →
+  scale → lector with segment index → EXIF, profile → bands → orient
+  (skipped for 1: no second copy) → P3.
+- No reduction (box ≥ image, or latus 0) forces s = 1 and copies bands
+  straight into the output — no accumulators, and no DC-only pixel for
+  a 1×1 JPEG that a scale-8 decode would give.
+- inspicere opens the lector at scale 8 (JPEG) and asks for no band:
+  33 KB on a 24 MP sequential plane. Progressive inspicere still reads
+  every scan (coefficient store) — stated in the header.
+- Memory, measured (piscina apex) vs stated bound: sequential 89–94% at
+  1600, 26–27% at 256 (fixed decoder allowance dominates); progressive
+  91–98%. The spec's §V.2 progressive estimate omitted the decoder's
+  8-byte per-block mask (`larva`, kept when < 64 coefficients are
+  stored): 24 MP→1600 progressive at scale 2 is 55.5 MB with
+  orientation 6, MORE than 48 MP→1600 progressive at scale 4 (43 MB).
+  Spec §V.2 amended with a dated note.
+- Plant "orient before reducing" gives identical bytes (D4) — only the
+  memory test can catch it, and it does (24 MP sequential bound). A
+  first version of the plant reset de->exif.orientatio and went red on
+  the wrong assertion; rewritten to span the region and leave `de`
+  alone.
+- Fixture fons.jpg (400×300, cjpeg q85 4:2:0) from fontes.py: sky,
+  ground, sun top-right, post left, slanted line — asymmetric under all
+  eight. The test inserts APP1/APP2 itself.

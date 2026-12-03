@@ -35,11 +35,24 @@
  * octetim eadem. Versio augetur cum decodificator, filtrum, color aut
  * codificator exitum mutare potest.
  *
- * MEMORIA (V.2), 24 MP (5712x4284) -> 1600: decodificatio ad scalam II
- * per fascias + duo versus accumulatorum + emissio 7.7 MB + copia
- * erecta 7.7 MB. Progressivus etiam acervum coefficientium tenet (II
- * octeti per coefficientem servatum). Termini exacti in T6 mensurantur
- * et hic scribuntur.
+ * MEMORIA (V.2; mensurata T6, probatio_imago_photographica memoria):
+ * capsa w x h, fons L x A ad scalam s (Ls = ceil(L / s)), octeti:
+ *   emissio 4wh, + 4wh copia erecta si orientatio non I
+ *   + accumulatores 64w + tabula columnarum 8 Ls
+ *   + decodificator sequentialis <= 256 Ls + 512 KiB
+ *   + progressivus (4:2:0), per MCU impletam: IV quadra lucis et II
+ *     chromatis, quodque II octeti per coefficientem servatum + VIII
+ *     (larva) si non omnes LXIV servantur; lux (8/s)^2, chroma
+ *     min(8, 16/s)^2. (Spec V.2 larvam omisit: 48 MP ad 1/4 acervus
+ *     ~27 MB, non 18.)
+ * Mensurata: 24 MP -> 1600 sequentialis 8.1 MB (orientatio I), 15.7
+ * MB (VI), progressivus VI 55.5 MB (scala II); 48 MP -> 1600
+ * sequentialis VI 15.6 MB, progressivus VI 43.0 MB (scala IV); -> 256
+ * sequentialis 0.26 MB, progressivus 7.1 / 14.0 MB. inspicere 24 MP
+ * sequentialis 33 KB (lector ad scalam VIII, nulla fascia; progressivus
+ * tamen scansiones omnes legit). PNG Adam7 imaginem totam tenet (4F +
+ * fluxus inflatus; telephona non mittunt). Magnitudo plena erecta
+ * (latus 0): 4F, + 4F si orientatio non I.
  *
  * USUS:
  *   Imago erecta; ImagoPhotographiae de;
@@ -57,6 +70,8 @@
 #include "imago_forma.h"
 #include "imago_exif.h"
 #include "imago_profilum.h"
+
+/* <aedilis corpus="lib/imago_photographica.c"/> */
 
 #define IMAGO_PHOTOGRAPHICA_RECEPTA_VERSIO    I
 
