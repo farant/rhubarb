@@ -156,6 +156,36 @@ _sectio_incarnatio (
     CREDO_VERUM(_ulid_valida(altera));
     CREDO_FALSUM(chorda_aequalis(altera, nova));
 
+    CREDO_GRADUS("novare supra: tempus infimae uno augetur");
+    CREDO_NECESSE(arca_volumen_incarnationem_novare_supra(v, _lit(
+        "5000000000ZZZZZZZZZZZZZZZZ", p)));
+    altera = arca_volumen_incarnatio(v, p);
+    CREDO_VERUM(_ulid_valida(altera));
+    CREDO_VERUM(chorda_incipit(altera, _lit("5000000001", p)));
+    CREDO_NECESSE(arca_volumen_incarnationem_novare_supra(v, _lit(
+        "500000000ZZZZZZZZZZZZZZZZZ", p)));
+    altera = arca_volumen_incarnatio(v, p);
+    CREDO_VERUM(_ulid_valida(altera));
+    CREDO_VERUM(chorda_incipit(altera, _lit("5000000010", p)));
+
+    CREDO_GRADUS("novare supra: infima praeterita, ULID horologii");
+    CREDO_NECESSE(arca_volumen_incarnationem_novare_supra(v, _lit(
+        "0000000001ZZZZZZZZZZZZZZZZ", p)));
+    altera = arca_volumen_incarnatio(v, p);
+    CREDO_VERUM(_ulid_valida(altera));
+    CREDO_FALSUM(chorda_incipit(altera, _lit("00000000", p)));
+
+    CREDO_GRADUS("novare supra: recusationes nihil scribunt");
+    CREDO_FALSUM(arca_volumen_incarnationem_novare_supra(v, _lit(
+        "7ZZZZZZZZZZZZZZZZZZZZZZZZZ", p)));
+    CREDO_FALSUM(arca_volumen_incarnationem_novare_supra(v, _lit(
+        "5U00000000ZZZZZZZZZZZZZZZZ", p)));
+    CREDO_FALSUM(arca_volumen_incarnationem_novare_supra(v, _lit(
+        "5000000000ZZZZZZZZZZZZZZZU", p)));
+    CREDO_FALSUM(arca_volumen_incarnationem_novare_supra(v, _lit("ZZZ",
+        p)));
+    CREDO_VERUM(chorda_aequalis(arca_volumen_incarnatio(v, p), altera));
+
     CREDO_GRADUS("post reapertionem manet");
     volumen_claudere(v);
     v = volumen_aperire_aut_creare(p, via);

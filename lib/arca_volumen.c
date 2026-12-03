@@ -57,9 +57,74 @@ arca_volumen_incarnatio (
     redde volumen_replica(volumen);
 }
 
+/* ULID in loco supra 'infima' tollere (vide caput) */
+interior b32
+_ulid_supra (
+    character* ulid,
+       chorda  infima)
+{
+    hic_manens constans character signa[] =
+        "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+                           chorda nostra;
+                              s32 k;
+
+    nostra.datum    = (i8*)ulid;
+    nostra.mensura  = MONETA_ULID_MENSURA - I;
+    si (   infima.mensura == ZEPHYRUM
+        || chorda_comparare(nostra, infima) > ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    si (infima.mensura != MONETA_ULID_MENSURA - I)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < MONETA_ULID_MENSURA - I; k++)
+    {
+        si (   infima.datum[k] == ZEPHYRUM
+            || !strchr(signa, (integer)infima.datum[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    /* pars temporis (X signa) ex infima, uno aucta; pars fortuita
+     * nostra manet */
+    memcpy(ulid, infima.datum, (size_t)X);
+    per (k = IX; k >= ZEPHYRUM; k--)
+    {
+        constans character* locus = ulid[k] != '\0'
+            ? strchr(signa, ulid[k]) : NIHIL;
+
+        si (!locus)
+        {
+            redde FALSUM;
+        }
+        si (locus[I] != '\0')
+        {
+            ulid[k] = locus[I];
+            frange;
+        }
+        ulid[k] = signa[ZEPHYRUM];
+    }
+    /* signum primum ULID ad summum '7' (XLVIII bit temporis) */
+    redde k >= ZEPHYRUM && ulid[ZEPHYRUM] <= '7';
+}
+
 b32
 arca_volumen_incarnationem_novare (
     Volumen* volumen)
+{
+    chorda vacua;
+
+    vacua.datum    = NIHIL;
+    vacua.mensura  = ZEPHYRUM;
+    redde arca_volumen_incarnationem_novare_supra(volumen, vacua);
+}
+
+b32
+arca_volumen_incarnationem_novare_supra (
+    Volumen* volumen,
+     chorda  infima)
 {
     character ulid[MONETA_ULID_MENSURA];
     character titulus[XXXII];
@@ -71,6 +136,10 @@ arca_volumen_incarnationem_novare (
         redde FALSUM;
     }
     moneta_ulid_fortuita(ulid);
+    si (!_ulid_supra(ulid, infima))
+    {
+        redde FALSUM;
+    }
     strcpy(titulus, ARCA_CLAVIS_INCARNATIONIS);
     clavis.datum    = (i8*)titulus;
     clavis.mensura  = (i32)strlen(titulus);

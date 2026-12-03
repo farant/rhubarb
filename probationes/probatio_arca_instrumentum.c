@@ -697,7 +697,8 @@ _sectio_cursus (
     sprintf(via, "%s/restitutum.volumen", u.d);
     _purgare(&u);
     CREDO_AEQUALIS_S32(arca_instrumentum_restituere(&u.instrumentum,
-        _lit(replica, p), via, vacua, vacua, p), ARCA_EXITUS_BENE);
+        _lit(replica, p), via, vacua, FALSUM, vacua, p),
+        ARCA_EXITUS_BENE);
     sprintf(linea, "arca restore %s: segmenta ", replica);
     CREDO_VERUM(chorda_incipit(_exitus(&u), _lit(linea, p)));
     CREDO_VERUM(_continet(_exitus(&u), " imago 1 finis 00000003-", p));
@@ -715,7 +716,8 @@ _sectio_cursus (
     CREDO_GRADUS("restore in viam exsistentem recusatur");
     _purgare(&u);
     CREDO_AEQUALIS_S32(arca_instrumentum_restituere(&u.instrumentum,
-        _lit(replica, p), via, vacua, vacua, p), ARCA_EXITUS_DEFECTUS);
+        _lit(replica, p), via, vacua, FALSUM, vacua, p),
+        ARCA_EXITUS_DEFECTUS);
     CREDO_VERUM(_continet(_exitus(&u), "DEFECTUS", p));
 
     CREDO_GRADUS("machina nova: sine anulo phrasis poscitur");
@@ -732,7 +734,8 @@ _sectio_cursus (
         _purgare(&u);
         k = (s32)u.orbis.lectiones;
         CREDO_AEQUALIS_S32(arca_instrumentum_restituere(
-            &u.instrumentum, _lit(replica, p), via, vacua, vacua, p),
+            &u.instrumentum, _lit(replica, p), via, vacua, FALSUM,
+            vacua, p),
             ARCA_EXITUS_DEFECTUS);
         CREDO_VERUM(_continet(_exitus(&u), "phrasis ex introitu", p));
         CREDO_AEQUALIS_S32((s32)u.orbis.lectiones, k);
@@ -741,7 +744,7 @@ _sectio_cursus (
         CREDO_GRADUS("phrasis mala: recusatur et tacetur");
         _purgare(&u);
         CREDO_AEQUALIS_S32(arca_instrumentum_restituere(
-            &u.instrumentum, _lit(replica, p), via, vacua, _lit(
+            &u.instrumentum, _lit(replica, p), via, vacua, FALSUM, _lit(
             "0000-0000 arca arca arca arca arca", p), p),
             ARCA_EXITUS_DEFECTUS);
         CREDO_VERUM(_tacet(&u, "0000-0000", p));
@@ -752,7 +755,7 @@ _sectio_cursus (
             " scribitur");
         _purgare(&u);
         CREDO_AEQUALIS_S32(arca_instrumentum_restituere(
-            &u.instrumentum, _lit(replica, p), via, vacua, _lit(
+            &u.instrumentum, _lit(replica, p), via, vacua, FALSUM, _lit(
             monstrata, p), p), ARCA_EXITUS_BENE);
         CREDO_VERUM(filum_existit(via));
         CREDO_VERUM(_continet(_monita(&u), "versio", p));
@@ -764,7 +767,8 @@ _sectio_cursus (
         sprintf(via, "%s/novum-b.volumen", u.d);
         _purgare(&u);
         CREDO_AEQUALIS_S32(arca_instrumentum_restituere(
-            &u.instrumentum, _lit(replica, p), via, vacua, _lit(nova,
+            &u.instrumentum, _lit(replica, p), via, vacua, FALSUM,
+            _lit(nova,
             p), p), ARCA_EXITUS_BENE);
         CREDO_VERUM(_tacet(&u, nova, p));
         CREDO_NECESSE(filum_status(anulus_novus, &status_fili));
@@ -786,6 +790,70 @@ _sectio_cursus (
         CREDO_VERUM(chorda_incipit(_exitus(&u), _lit(linea, p)));
         u.instrumentum.profilum = &u.profilum;
     }
+
+    CREDO_GRADUS("verify: volumen vivum non est incarnatio novissima");
+    _purgare(&u);
+    CREDO_AEQUALIS_S32(arca_instrumentum_verificare(&u.instrumentum,
+        vacua, ZEPHYRUM, FALSUM, p), ARCA_EXITUS_DEFECTUS);
+    CREDO_VERUM(_continet(_monita(&u), "incarnatio", p));
+    CREDO_VERUM(_continet(_monita(&u), "volumen vivum", p));
+
+    CREDO_GRADUS("claves summae laesae: monitum obiectum nominat");
+    {
+        ArcaProfilum novum = u.profilum;
+           character anulus_novus[CCCLXXXIV];
+
+        k = _obiectum_cum(&u.orbis, "/claves/3", p);
+        CREDO_NECESSE(k >= ZEPHYRUM);
+        clavis  = u.orbis.simulacrum->obiecta[k].clavis;
+        corpus  = chorda_transcribere(
+            u.orbis.simulacrum->obiecta[k].corpus, p);
+        corpus.datum[corpus.mensura / II] ^= (i8)I;
+        simulacrum_obiectum_ponere(u.orbis.simulacrum, clavis, corpus);
+        sprintf(anulus_novus, "%s/anulus.tertius", u.d);
+        novum.anulus             = anulus_novus;
+        novum.arca               = _lit(arca, p);
+        novum.volumina           = xar_creare(p, magnitudo(chorda));
+        u.instrumentum.profilum  = &novum;
+        sprintf(via, "%s/novum-c.volumen", u.d);
+        _purgare(&u);
+        CREDO_AEQUALIS_S32(arca_instrumentum_restituere(
+            &u.instrumentum, _lit(replica, p), via, vacua, FALSUM, _lit(
+            monstrata, p), p), ARCA_EXITUS_BENE);
+        CREDO_VERUM(_continet(_monita(&u), "/claves/3", p));
+        CREDO_VERUM(_continet(_monita(&u), "laesum", p));
+        CREDO_FALSUM(filum_existit(anulus_novus));
+        u.instrumentum.profilum = &u.profilum;
+    }
+
+    CREDO_GRADUS("imago laesa: monitum -sine-imagine; deinde ex"
+        " segmentis");
+    per (k = ZEPHYRUM; k < (s32)u.orbis.simulacrum->numerus; k++)
+    {
+        si (_continet(u.orbis.simulacrum->obiecta[k].clavis,
+            "/imagines/", p))
+        {
+            clavis  = u.orbis.simulacrum->obiecta[k].clavis;
+            corpus  = chorda_transcribere(
+                u.orbis.simulacrum->obiecta[k].corpus, p);
+            corpus.datum[corpus.mensura / II] ^= (i8)I;
+            simulacrum_obiectum_ponere(u.orbis.simulacrum, clavis,
+                corpus);
+        }
+    }
+    sprintf(via, "%s/novum-d.volumen", u.d);
+    _purgare(&u);
+    CREDO_AEQUALIS_S32(arca_instrumentum_restituere(&u.instrumentum,
+        _lit(replica, p), via, vacua, FALSUM, vacua, p),
+        ARCA_EXITUS_DEFECTUS);
+    CREDO_VERUM(_continet(_monita(&u), "-sine-imagine", p));
+    CREDO_FALSUM(filum_existit(via));
+    _purgare(&u);
+    CREDO_AEQUALIS_S32(arca_instrumentum_restituere(&u.instrumentum,
+        _lit(replica, p), via, vacua, VERUM, vacua, p),
+        ARCA_EXITUS_BENE);
+    CREDO_VERUM(_continet(_exitus(&u), " imago 0 finis ", p));
+    CREDO_VERUM(filum_existit(via));
 
     arca_orbis_claudere(&u.orbis);
 }

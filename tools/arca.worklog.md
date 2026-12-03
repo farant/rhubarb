@@ -89,3 +89,12 @@ volumen opened. One did not compile at first (rewritten, red). Two
 were green at first: the missing volumen (a lock file was left next
 to nothing; a check added) and the empty phrase (refused either way,
 only the wording differed; the wording is now pinned).
+
+
+## 2026-12-02 — after the whole-branch review
+
+`restore` takes `-sine-imagine` (segments only; printed as advice when a
+restore is refused because of a snapshot). `verify` over the profile's
+volumes reports when the live volume's incarnation is not the bucket's
+newest. The keyring warning names the object. Full account, rulings
+and deferred minors: lib/arca.worklog.md, entry of the same date.

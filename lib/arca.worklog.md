@@ -1016,3 +1016,112 @@ a new module, `include/arca_instrumentum.h` + `lib/arca_instrumentum.c`
 `probationes/probatio_arca_instrumentum.c` against the fake bucket;
 `tools/arca.c` is arguments, the horreum profile, standard input and
 output. `tools/arca_fumus.sh` is written and has NOT been run.
+
+
+## 2026-12-02 — whole-branch review of plan 2 and the fix pass
+
+Reviewer: one fresh agent on Fable 5.2 over 9014e26ae..84f70f162, given
+the spec, the plan (Review Focus), and these worklogs. It confirmed
+three Criticals with probes against the fake bucket and listed five
+Importants and seventeen Minors. Its "agree" list covers every ruling
+not named below.
+
+### Fixed (each test written first and seen red against the old code)
+
+- **C1 — more than 5000 new blobs in one sealing window.** The act page
+  (10000) and the blob page (5000) were read independently, so an act
+  could land one segment BEFORE the blob it names; restore then refused
+  the segment. T6 ruling 2 was only true when the blob page was not
+  full. Fix: a full blob page is sealed as a blobs-only segment and the
+  acts go with the first page that is not full. Test: section "massae
+  ultra limitem segmenti" (5200 files in one transaction; default
+  restore, segments-only restore, acta_comparare).
+- **C2 — a volume whose history differs from the stream** (an older
+  file put back, then grown past the bucket's M). The "went backwards"
+  check only refused while the volume was behind. Fix: `_cauda_congruit`
+  downloads the last segment on every run with a non-empty stream and
+  compares its last act (all columns) and last blob with the volume;
+  a blobs-only tail walks back to the last segment that has acts.
+  Test: "volumen a rivo discedens".
+- **C3 — "greatest incarnation = newest" trusted the clock at restore
+  time.** Fix: restore lists the replica's incarnations and the new id
+  must sort above all of them (`arca_volumen_incarnationem_novare_supra`:
+  when the clock's ULID is not above, the time field of the greatest is
+  taken and incremented; refuses past the end of ULID time or when the
+  floor is not 26 Crockford signs). The sealer refuses to START a stream
+  under an incarnation older than one the bucket already holds for the
+  replica. Tests: "incarnatio supra omnes"; unit steps in
+  probatio_arca_volumen "incarnatio".
+- **I1 (b, c)** — blob content is hashed while it is spooled and a blob
+  that does not match its `sigillum` stops the run before anything of
+  it is uploaded; `arca_volumen_restituere_sine_imagine` and
+  `restore ... -sine-imagine` rebuild from segments alone, and a
+  refusal caused by a snapshot says so. Tests: "fons vitiosus",
+  "restitutio sine imagine", tool suite.
+- **I2** — the warning after a keyring walk-down now names
+  `<arca>/claves/<n>` and says "newer phrase, or the object is damaged".
+- **I3** — `verify` over the profile's volumes compares the live
+  volume's incarnation with the one inspected; a difference is a
+  finding (exit 1).
+- **I4 (the silent part)** — a gap in `massae.rowid` made the sealer
+  write a segment restore refuses; the sealer now applies restore's own
+  count check and refuses.
+
+Plants on the fixes: 15, all red in the end. One (time field not
+incremented) was green at first: the test's floor had a random part
+that the fresh ULID beat by luck; the floor is now `...ZZZ` and the
+increment, the carry, the end of ULID time and an invalid floor have
+unit steps. That plant also showed that only the incremented signs of
+the floor were validated; now all 26 are.
+
+### Rulings made in the fix pass
+
+1. **C2 by download, not by a fingerprint in `<volumen>.arca`.** The
+   reviewer suggested storing the last act's identity in the local
+   record and downloading only when it is absent. I download the tail
+   segment every run: the local record stays "a known point, never
+   trusted", and the file format does not change. Cost: one GET per
+   sealing run (the "nothing new" run is now one listing and one GET).
+   If that cost matters, the fingerprint can be added later without
+   changing the bucket.
+2. **A tail segment that cannot be fetched or read now stops sealing.**
+   Before, the sealer appended after it. Appending after a damaged
+   segment only lengthens a stream restore refuses.
+3. **C3 in the sealer only when the stream is empty.** A non-empty
+   stream with a newer incarnation elsewhere is reported by `verify`
+   (I3), not refused: refusing would stop the live server's backups
+   because someone sealed a restore drill.
+4. **I1 (a) not done**: opening the snapshot before upload has no test
+   that can fail without fault injection inside the snapshot writer,
+   and the writer is one transaction (T3). `-sine-imagine` is the way
+   out if a snapshot is ever bad. Deferred.
+5. **I4 narrowed.** A gap in `acta.seq`, `hora <= 0`, an empty `genus`
+   and a single act over 16 MiB make every sealing run fail loudly with
+   the same message; nothing wrong reaches the bucket. A pre-flight
+   that names the offending row is deferred.
+6. **I5 (kit, spec II.4) not built.** It was already an open question
+   for Fran (where the kit copies live); `init` prints the arca id and
+   the phrase only.
+7. **Segments-only restore is not column-equal** (M4: `basis_replica`
+   NULL comes back as `''`; M5: manifest time of imported acts). Known
+   and stated in arca.h; `-sine-imagine` is the emergency path.
+
+### Deferred minors (reviewer's numbering)
+
+M1 temp-file modes before chmod; `opus` not required 0700. M2 no sweep
+of leftovers after a real kill. M3 phrase copy in the keyring arena and
+stdio buffers not wiped. M4, M5 as above. M6 restore stricter than
+volumen on a corrupt file act. M7 four identity validators with three
+rules, duplicated helpers, VIA_MAXIMA 512 vs 1024. M8 provider error
+text verbatim in result lines. M9 `arca_situla_capere` without a size
+cap. M10 a stray object under a far-future incarnation prefix becomes
+"newest". M11 `phrasim_mutare` publishes the file's ring without
+checking it contains the bucket's. M12 `volumen_aperire` migrates on
+open, so a newer `bin/arca` would migrate the live file. M13 no
+directory fsync after the final rename. M14 seal and snapshot share a
+non-waiting lock. M15 smoke script never seals under master 2. M16 the
+ruin test never restores from its 18 worlds; paging tested for
+segments only. M17 `/tmp/arca_opus_*` left by aborted test runs.
+Also: restore's "segmentum applicari nequit" does not name the missing
+blob; a deleted LAST blob row would let SQLite reuse its rowid (nothing
+deletes blobs today).

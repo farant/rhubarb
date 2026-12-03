@@ -805,6 +805,7 @@ arca_instrumentum_restituere (
                  chorda  replica,
      constans character* via_exitus,
                  chorda  incarnatio,
+                    b32  sine_imagine,
                  chorda  phrasis,
                 Piscina* piscina)
 {
@@ -843,11 +844,20 @@ arca_instrumentum_restituere (
         s.anulus = &anulus;
         si (versio < summa)
         {
-            _monitum(instrumentum, "restore",
-                "phrasis versionem clavium veterem aperuit (versio"
-                " summa recentior est): phrasis recentior exstat,"
+            character numerus[XXXII];
+
+            chorda_aedificator_appendere_literis(instrumentum->monita,
+                "arca restore: ");
+            chorda_aedificator_appendere_chorda(instrumentum->monita,
+                s.arca);
+            sprintf(numerus, "/claves/%lu", (insignatus longus)summa);
+            chorda_aedificator_appendere_literis(instrumentum->monita,
+                numerus);
+            chorda_aedificator_appendere_literis(instrumentum->monita,
+                " hac phrasi non aperitur (phrasis recentior exstat,"
+                " aut obiectum laesum est); versio vetustior aperta:"
                 " magistrae recentiores deesse possunt; filum anuli"
-                " non scribitur");
+                " non scribitur\n");
         }
         alioquin si (profilum->anulus)
         {
@@ -858,11 +868,21 @@ arca_instrumentum_restituere (
         }
     }
     memset(&relatio, ZEPHYRUM, magnitudo(relatio));
-    bene = arca_volumen_restituere(&s, replica, incarnatio, via_exitus,
-        &relatio, &causa, piscina);
+    bene = sine_imagine
+        ? arca_volumen_restituere_sine_imagine(&s, replica, incarnatio,
+            via_exitus, &relatio, &causa, piscina)
+        : arca_volumen_restituere(&s, replica, incarnatio, via_exitus,
+            &relatio, &causa, piscina);
     arca_anulum_delere(&anulus);
     si (!bene)
     {
+        si (   !sine_imagine
+            && chorda_continet(causa, _l("imago", piscina)))
+        {
+            _monitum(instrumentum, "restore",
+                "imago adhiberi non potuit: restore ... -sine-imagine"
+                " volumen ex segmentis solis restituit");
+        }
         redde _defectus(instrumentum, "restore", replica, causa,
             piscina);
     }
@@ -912,6 +932,7 @@ _replicam_verificare (
           ArcaSitula* s,
               chorda  replica,
                  i32  specimen,
+             Volumen* praesens,
              Volumen* vivum,
              Piscina* pv,
              Piscina* p)
@@ -937,6 +958,26 @@ _replicam_verificare (
     }
     n = _vitia_scribere(instrumentum, vitia);
     n += _vitia_scribere(instrumentum, differentiae);
+    /* verificatio NOVISSIMAM situlae inspicit; volumen vivum aliam
+     * gerere potest (restitutum nondum sigillatum, aut incarnatio
+     * recentior ab alio posita): tunc rivus inspectus non est is
+     * quem volumen vivum scribit */
+    si (   praesens
+        && !chorda_aequalis(arca_volumen_incarnatio(praesens,
+        pv), inspectio.incarnatio))
+    {
+        chorda_aedificator_appendere_literis(instrumentum->monita,
+            "arca verify: volumen vivum incarnationem ");
+        chorda_aedificator_appendere_chorda(instrumentum->monita,
+            arca_volumen_incarnatio(praesens, pv));
+        chorda_aedificator_appendere_literis(instrumentum->monita,
+            " gerit, situla novissimam ");
+        chorda_aedificator_appendere_chorda(instrumentum->monita,
+            inspectio.incarnatio);
+        chorda_aedificator_appendere_literis(instrumentum->monita,
+            " tenet (haec inspecta est et ordinarie restituitur)\n");
+        n++;
+    }
     _lineam(instrumentum->exitus, arca_inspectionem_formare(replica,
         &inspectio, comparata, n, p));
     redde n > ZEPHYRUM ? ARCA_EXITUS_DEFECTUS : ARCA_EXITUS_BENE;
@@ -983,7 +1024,7 @@ arca_instrumentum_verificare (
                           INSTRUMENTI_PISCINA);
 
         exitus = _replicam_verificare(instrumentum, &s, replica,
-            specimen, NIHIL, pv, piscina);
+            specimen, NIHIL, NIHIL, pv, piscina);
         piscina_destruere(pv);
         arca_anulum_delere(&anulus);
         redde exitus;
@@ -1012,7 +1053,7 @@ arca_instrumentum_verificare (
         alioquin
         {
             si (_replicam_verificare(instrumentum, &s, volumen_replica(
-                v), specimen, acta ? v : NIHIL, pv, piscina)
+                v), specimen, v, acta ? v : NIHIL, pv, piscina)
                 != ARCA_EXITUS_BENE)
             {
                 exitus = ARCA_EXITUS_DEFECTUS;

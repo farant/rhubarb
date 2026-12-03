@@ -13,6 +13,20 @@
  *      nomine suo clavato ponitur nisi iam adest; segmentum ponitur;
  *      memoria scribitur.
  *
+ *      Pagina massarum PLENA (ARCA_SEGMENTI_MASSAE_MAXIMAE): segmentum
+ *      massas SOLAS fert et acta cursu proximo eunt - aliter actum
+ *      segmento PRIORE quam massa sua caderet (recensio C1).
+ *
+ * ANTE gradum 2 et 3 (recensio C2, C3, I4):
+ *   - rivus non vacuus: segmentum ULTIMUM capitur et actum eius
+ *     ultimum (et massa ultima) cum volumine comparatur; cauda sine
+ *     actis: retro donec acta inveniuntur. Volumen cuius historia
+ *     alia est recusatur ("discedit"). Sumptus: lectio una per cursum.
+ *   - rivus vacuus: si situla incarnationem huius replicae RECENTIOREM
+ *     tenet, recusatur (restitutio ordinaria novissimam sumit).
+ *   - massa cuius contentum sigillo suo non congruit, et lacuna in
+ *     ordine massarum: recusantur antequam segmentum ponitur.
+ *
  * Ergo segmentum in situla = massae eius ibi sunt. Ruina in quovis
  * gradu statum relinquit quem cursus proximus complet: nihil
  * superscribitur, nulla lacuna. Nihil novi = nulla scriptio.
@@ -94,7 +108,9 @@ arca_volumen_imaginem_sigillare (
  *      ANTE acta; acta supra M imaginis verbatim.
  *   4. omnis massa cuius contentum vacuum est ex situla capitur,
  *      sigillum eius probatur, ordo impletur. Nulla vacua manet.
- *   5. incarnatio NOVA notatur (replica eadem).
+ *   5. incarnatio NOVA notatur (replica eadem), ordine nominum SUPRA
+ *      omnes incarnationes replicae in situla - etiam si horologium
+ *      huius machinae retro est (recensio C3).
  *
  * FALSUM: causa obiectum nominat (titulum, aut k segmenti absentis);
  * nec via_exitus nec ".restituens" relinquitur. Imago laesa recusatio
@@ -104,6 +120,21 @@ arca_volumen_imaginem_sigillare (
  * capti, imago = imago adhibita, finis = finis rivi. */
 b32
 arca_volumen_restituere (
+            ArcaSitula* s,
+                chorda  replica,
+                chorda  incarnatio,
+    constans character* via_exitus,
+           ArcaRelatio* relatio,
+                chorda* causa,
+               Piscina* piscina);
+
+/* idem, sed NULLA imago adhibetur: volumen vacuum cum replica et
+ * OMNIA segmenta ab acto I (rivus per se sufficit). Via cum imago
+ * laesa est aut titulo suo non congruit. Tabulae extra acta NON
+ * redeunt; columnae NULL actorum et momenta manifesti non omnino ut
+ * in fonte sunt (worklog). */
+b32
+arca_volumen_restituere_sine_imagine (
             ArcaSitula* s,
                 chorda  replica,
                 chorda  incarnatio,

@@ -148,13 +148,16 @@ arca_instrumentum_imaginem (
  * phrasi (tunc profilum 'arca' dare debet). Phrasis versionem
  * veterem aperiens: monitum. Si profilum anulum nominat qui abest et
  * phrasis versionem SUMMAM aperuit, filum anuli scribitur (servus
- * restitutus iterum sigillare potest). incarnatio vacua = novissima. */
+ * restitutus iterum sigillare potest). incarnatio vacua = novissima.
+ * sine_imagine: ex segmentis solis (cum imago laesa est; recusatio
+ * ob imaginem hoc in monitis suadet). */
 s32
 arca_instrumentum_restituere (
        ArcaInstrumentum* instrumentum,
                  chorda  replica,
      constans character* via_exitus,
                  chorda  incarnatio,
+                    b32  sine_imagine,
                  chorda  phrasis,
                 Piscina* piscina);
 

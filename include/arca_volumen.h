@@ -42,6 +42,16 @@ b32
 arca_volumen_incarnationem_novare (
     Volumen* volumen);
 
+/* idem, sed incarnatio nova ordine octetorum SUPRA 'infima' est
+ * (vacua = sine limite): si ULID horologii eam non superat (horologium
+ * retro), pars temporis ex 'infima' sumitur et uno augetur. FALSUM
+ * (nihil scriptum) si 'infima' non XXVI signa Crockford est et ULID
+ * eam non superat, aut tempus ultra finem ULID iret. */
+b32
+arca_volumen_incarnationem_novare_supra (
+    Volumen* volumen,
+     chorda  infima);
+
 /* acta cum seq > post_seq, ordine seq: Xar de VolumenActum, omnes
  * columnae ut volumen_acta_legere. Sistit post 'limes' acta AUT cum
  * lineae eorum (arca_segmentum_actum_metiri) 'octeti_maximi'

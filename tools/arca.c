@@ -7,6 +7,7 @@
  *   arca -profilum P seal
  *   arca -profilum P snapshot
  *   arca -profilum P restore REPLICA VIA [-incarnatio I]
+ *                                        [-sine-imagine]
  *   arca -profilum P verify [REPLICA] [-specimen N] [-acta]
  *   arca -profilum P status [REPLICA]
  *   arca -profilum P rotate
@@ -58,7 +59,7 @@ _usus (vacuum)
         " semel monstrat)\n"
         "  seal                          volumina profili sigillare\n"
         "  snapshot                      sigillare et imaginem ponere\n"
-        "  restore REPLICA VIA [-incarnatio I]\n"
+        "  restore REPLICA VIA [-incarnatio I] [-sine-imagine]\n"
         "                                volumen ex situla in VIAM"
         " novam\n"
         "  verify [REPLICA] [-specimen N] [-acta]\n"
@@ -103,6 +104,7 @@ nomen structura {
                    i32  specimen;
                    b32  specimen_datum;
                    b32  acta;
+                   b32  sine_imagine;
 } Argumenta;
 
 /* argumenta post mandatum; FALSUM = usus malus */
@@ -120,6 +122,10 @@ _argumenta_legere (
         si (strcmp(argv[i], "-acta") == ZEPHYRUM)
         {
             a->acta = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-sine-imagine") == ZEPHYRUM)
+        {
+            a->sine_imagine = VERUM;
         }
         alioquin si (strcmp(argv[i], "-incarnatio") == ZEPHYRUM)
         {
@@ -195,7 +201,8 @@ _usus_bonus (
        constans character* mandatum,
        constans Argumenta* a)
 {
-    b32 optiones = a->incarnatio || a->specimen_datum || a->acta;
+    b32 optiones = a->incarnatio || a->specimen_datum || a->acta
+                   || a->sine_imagine;
 
     si (   strcmp(mandatum, "init")     == ZEPHYRUM
         || strcmp(mandatum, "seal")     == ZEPHYRUM
@@ -213,7 +220,7 @@ _usus_bonus (
     }
     si (strcmp(mandatum, "verify") == ZEPHYRUM)
     {
-        redde a->positionum <= I && !a->incarnatio
+        redde a->positionum <= I && !a->incarnatio && !a->sine_imagine
             && (a->positionum == ZEPHYRUM || (!a->acta && _replica_bona(
                 a->positiones[ZEPHYRUM])));
     }
@@ -381,7 +388,7 @@ _mandatum (
         exitus = arca_instrumentum_restituere(instrumentum,
             chorda_ex_literis(a->positiones[ZEPHYRUM], p),
             a->positiones[I], a->incarnatio ? chorda_ex_literis(
-            a->incarnatio, p) : vacua, phrasis, p);
+            a->incarnatio, p) : vacua, a->sine_imagine, phrasis, p);
         memset(linea, ZEPHYRUM, magnitudo(linea));
         redde exitus;
     }

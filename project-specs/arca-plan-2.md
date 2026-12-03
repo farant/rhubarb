@@ -212,3 +212,11 @@
 ## After the last task
 
 Whole-branch review by a fresh reviewer (most capable model), one fix pass, the report to Fran with rulings and deferred minors, then the gates and the merge on Fran's word. Live steps after that, each on Fran's go: the R2 smoke run; `init` for the household and the timer on the server.
+
+
+## After the last task: done 2026-12-02
+
+Whole-branch review (one fresh reviewer, Fable 5.2) and one fix pass:
+three Criticals (blob page overflow, forked volume, incarnation order
+under a clock that is behind) and four Importants fixed test-first;
+rulings and deferred minors in `lib/arca.worklog.md`, entry 2026-12-02.

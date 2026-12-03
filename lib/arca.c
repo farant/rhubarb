@@ -23,6 +23,16 @@
 #define PISCINA_GRADUS   (MXXIV * MXXIV)
 #define CAPSA_MASSAE     (MXXIV * MXXIV)
 
+interior b32
+_cauda_congruit (
+               ArcaSitula* s,
+                  Volumen* v,
+                   chorda  replica,
+                   chorda  incarnatio,
+    constans ArcaTerminus* finis,
+                   chorda* causa,
+                  Piscina* p);
+
 interior vacuum
 _vacuare (
     chorda* c)
@@ -96,38 +106,58 @@ _plagulam_delere (
     (vacuum)filum_delere(comes);
 }
 
-/* massam ex volumine per partes in filum (0600) scribere */
+/* massam ex volumine per partes in filum (0600) scribere. Contentum
+ * dum scribitur SHA-256 probatur: *discrepat = contentum sigillo suo
+ * non congruit (obiectum situlae numquam superscribitur - massa
+ * corrupta ergo numquam ponenda). */
 interior b32
 _massam_in_filum (
                Volumen* v,
                 chorda  sigillum,
     constans character* via,
                    i64* mensura,
+                   b32* discrepat,
                Piscina* tp)
 {
     VolumenMassaLector* lector = volumen_massam_aperire(v, sigillum,
                                     mensura, tp);
          FilumScriptor* scriptor;
+     SigillumContextus  contextus;
+              Sigillum  computatum;
+             character  hex[SIGILLUM_HEX_MENSURA];
                     i8* capsa;
                    i64  scripta  = ZEPHYRUM;
                    s32  lecta    = ZEPHYRUM;
                    b32  bene;
 
+    *discrepat = FALSUM;
     si (!lector)
     {
         redde FALSUM;
     }
+    sigillum_incipere(&contextus);
     scriptor  = filum_scriptor_aperire(via, FILUM_MODUS_CREARE, tp);
     bene      = scriptor != NIHIL && filum_modum_ponere(via, 0600);
     capsa     = (i8*)piscina_allocare(tp, (memoriae_index)CAPSA_MASSAE);
     dum (   bene && (lecta = volumen_massam_legere(lector, capsa,
         CAPSA_MASSAE)) > ZEPHYRUM)
     {
+        sigillum_addere(&contextus, capsa, (memoriae_index)lecta);
         bene = filum_scriptor_octetos_scribere(scriptor, capsa,
             (i32)lecta);
         scripta += (i64)lecta;
     }
     bene = bene && lecta == ZEPHYRUM && scripta == *mensura;
+    si (bene)
+    {
+        computatum = sigillum_finire(&contextus);
+        sigillum_hex(&computatum, hex);
+        si (!chorda_aequalis_literis(sigillum, hex))
+        {
+            *discrepat  = VERUM;
+            bene        = FALSUM;
+        }
+    }
     si (scriptor)
     {
         bene = filum_scriptor_sync(scriptor) && bene;
@@ -238,10 +268,11 @@ _massas_ponere (
                                     nota->sigillum, tp);
                chorda infra;
             character via[VIA_MAXIMA];
-                  i64 mensura  = ZEPHYRUM;
-                  b32 adest    = FALSUM;
-                  b32 iam      = FALSUM;
-                  b32 bene     = VERUM;
+                  i64 mensura    = ZEPHYRUM;
+                  b32 adest      = FALSUM;
+                  b32 iam        = FALSUM;
+                  b32 discrepat  = FALSUM;
+                  b32 bene       = VERUM;
 
         _vacuare(&infra);
         si (titulus.mensura == ZEPHYRUM)
@@ -265,10 +296,15 @@ _massas_ponere (
         }
         alioquin
         {
-            si (!_massam_in_filum(v, nota->sigillum, via, &mensura, tp))
+            si (!_massam_in_filum(v, nota->sigillum, via, &mensura,
+                    &discrepat, tp))
             {
-                bene = _defectus(causa, p,
-                    "massa ex volumine legi nequit", titulus);
+                bene = discrepat
+                    ? _defectus(causa, p,
+                        "massa in volumine sigillo suo non congruit"
+                        " (nihil positum)", nota->sigillum)
+                    : _defectus(causa, p,
+                        "massa ex volumine legi nequit", titulus);
             }
             alioquin si (!arca_situla_ponere_ex_filo(s, ARCA_MASSA,
                              titulus, via, &iam, &infra, tp))
@@ -363,6 +399,40 @@ arca_volumen_sigillare (
             " nova poscitur)", incarnatio);
     }
 
+    /* volumen quod crevit sed cuius historia ALIA est (plagula vetus
+     * reposita quae deinde aliter crevit): cauda rivi in volumine
+     * eadem esse debet, aliter rivus mixtus fieret quem restitutio
+     * sine querela acciperet */
+    si (bene && finis.k > ZEPHYRUM)
+    {
+        bene = _cauda_congruit(s, volumen, replica, incarnatio, &finis,
+            causa, piscina);
+    }
+
+    /* rivus vacuus: incarnatio haec novissima replicae esse debet -
+     * restitutio ordinaria NOVISSIMAM sumit, et rivus sub vetustiore
+     * inceptus numquam restitueretur */
+    si (bene && finis.k == ZEPHYRUM)
+    {
+        Xar* omnes = arca_situla_incarnationes(s, replica, &infra, cp);
+
+        si (!omnes)
+        {
+            bene = _defectus(causa, piscina,
+                "incarnationes enumerari nequeunt", infra);
+        }
+        alioquin si (   xar_numerus(omnes) > ZEPHYRUM
+                     && chorda_comparare(*(chorda*)xar_obtinere(omnes,
+                            xar_numerus(omnes) - I), incarnatio)
+                        > ZEPHYRUM)
+        {
+            bene = _defectus(causa, piscina,
+                "situla incarnationem recentiorem huius replicae tenet"
+                " (rivus novus sub vetustiore incipi nequit)",
+                *(chorda*)xar_obtinere(omnes, xar_numerus(omnes) - I));
+        }
+    }
+
     /* 2. rivus vacuus et nulla imago: imago prima */
     si (bene && finis.k == ZEPHYRUM)
     {
@@ -401,10 +471,28 @@ arca_volumen_sigillare (
             ARCA_SEGMENTI_ACTA_MAXIMA, ARCA_SEGMENTI_ACTA_OCTETI, ip);
         massae = acta ? arca_volumen_massae_post(volumen, finis.b,
             ARCA_SEGMENTI_MASSAE_MAXIMAE, &ad_massam, ip) : NIHIL;
+        /* pagina massarum PLENA: tabula forte ultra it, et acta lecta
+         * massas nominare possunt quae in hac pagina non sunt.
+         * Segmentum ergo massas SOLAS fert; acta cursu proximo iterum
+         * leguntur et cum pagina non plena (quae finem tabulae post
+         * acta lecta attingit) eunt. */
+        si (   acta && massae && (i32)xar_numerus(massae)
+            >= ARCA_SEGMENTI_MASSAE_MAXIMAE)
+        {
+            acta = xar_creare(ip, (i32)magnitudo(VolumenActum));
+        }
         si (!acta || !massae)
         {
             bene = _defectus(causa, piscina, "volumen legi nequit",
                 infra);
+        }
+        alioquin si ((s64)xar_numerus(massae) != ad_massam - finis.b)
+        {
+            /* restitutio et verificatio numerum massarum contra
+             * ambitum probant: segmentum tale numquam ponendum */
+            bene = _defectus(causa, piscina,
+                "ordo massarum voluminis lacunam habet (segmentum"
+                " restitui non posset)", incarnatio);
         }
         alioquin si (   xar_numerus(acta)   == ZEPHYRUM
                      && xar_numerus(massae) == ZEPHYRUM)
@@ -794,6 +882,7 @@ _restituere_in (
                 chorda  replica,
                 chorda  incarnatio,
     constans character* via,
+                   b32  sine_imagine,
            ArcaRelatio* r,
                 chorda* causa,
                Piscina* p)
@@ -808,21 +897,24 @@ _restituere_in (
       ArcaTerminus  finis;
       ArcaTerminus  prior;
     ArcaInscriptio* imago  = NIHIL;
-               s64  m      = ZEPHYRUM;
-               s64  b      = ZEPHYRUM;
+            chorda  novissima;
+               s64  m = ZEPHYRUM;
+               s64  b = ZEPHYRUM;
                i32  k;
                b32  bene = VERUM;
 
     _vacuare(&infra);
+    _vacuare(&novissima);
     memset(&finis, ZEPHYRUM, magnitudo(finis));
     memset(&prior, ZEPHYRUM, magnitudo(prior));
     replica = chorda_transcribere(replica, cp);
 
-    /* 1. incarnatio */
+    /* 1. incarnatio. Novissima SEMPER quaeritur: incarnatio nova
+     * supra eam notanda est (gradus 5) */
+    bene = _incarnatio_novissima(s, replica, &novissima, causa, p, cp);
     si (incarnatio.mensura == ZEPHYRUM)
     {
-        bene = _incarnatio_novissima(s, replica, &incarnatio, causa, p,
-            cp);
+        incarnatio = novissima;
     }
     alioquin
     {
@@ -850,10 +942,11 @@ _restituere_in (
         }
     }
     si (   bene && xar_numerus(segmenta) == ZEPHYRUM
-        && xar_numerus(imagines) == ZEPHYRUM)
+        && (sine_imagine || xar_numerus(imagines) == ZEPHYRUM))
     {
-        bene = _defectus(causa, p,
-            "incarnatio nec segmenta nec imaginem habet", incarnatio);
+        bene = _defectus(causa, p, sine_imagine
+            ? "incarnatio nulla segmenta habet"
+            : "incarnatio nec segmenta nec imaginem habet", incarnatio);
     }
     si (bene)
     {
@@ -865,8 +958,8 @@ _restituere_in (
         /* imago novissima quae finem rivi non superat: quod imago
          * ultra finem tenet (massae forte nondum positae) rivus non
          * promittit */
-        per (k = (i32)xar_numerus(imagines); k > ZEPHYRUM
-            && !imago; k--)
+        per (k = sine_imagine ? ZEPHYRUM : (i32)xar_numerus(imagines);
+            k > ZEPHYRUM && !imago; k--)
         {
             ArcaInscriptio* i = (ArcaInscriptio*)xar_obtinere(imagines,
                                    k - I);
@@ -929,10 +1022,13 @@ _restituere_in (
 
     /* 4. massae; 5. incarnatio nova */
     bene = bene && _massas_implere(s, v, r, causa, p);
-    si (bene && !arca_volumen_incarnationem_novare(v))
+    /* supra OMNES incarnationes situlae: horologium huius machinae
+     * retro esse potest, et "novissima" ordine nominum iudicatur */
+    si (bene && !arca_volumen_incarnationem_novare_supra(v, novissima))
     {
-        bene = _defectus(causa, p, "incarnatio nova notari nequit",
-            replica);
+        bene = _defectus(causa, p,
+            "incarnatio nova supra novissimam situlae notari nequit",
+            novissima);
     }
     si (v)
     {
@@ -943,12 +1039,13 @@ _restituere_in (
     redde bene;
 }
 
-b32
-arca_volumen_restituere (
+interior b32
+_restituere (
             ArcaSitula* s,
                 chorda  replica,
                 chorda  incarnatio,
     constans character* via_exitus,
+                   b32  sine_imagine,
            ArcaRelatio* relatio,
                 chorda* causa,
                Piscina* piscina)
@@ -984,8 +1081,8 @@ arca_volumen_restituere (
     /* restitutio interrupta ab initio incipit */
     sprintf(via, "%s.restituens", via_exitus);
     _plagulam_delere(via);
-    bene = _restituere_in(s, replica, incarnatio, via, &r, causa,
-        piscina);
+    bene = _restituere_in(s, replica, incarnatio, via, sine_imagine, &r,
+        causa, piscina);
     si (bene)
     {
         /* volumen clausum: diarium sqlite vacuum esse debet, aliter
@@ -1017,6 +1114,34 @@ arca_volumen_restituere (
         *relatio = r;
     }
     redde bene;
+}
+
+b32
+arca_volumen_restituere (
+            ArcaSitula* s,
+                chorda  replica,
+                chorda  incarnatio,
+    constans character* via_exitus,
+           ArcaRelatio* relatio,
+                chorda* causa,
+               Piscina* piscina)
+{
+    redde _restituere(s, replica, incarnatio, via_exitus, FALSUM,
+        relatio, causa, piscina);
+}
+
+b32
+arca_volumen_restituere_sine_imagine (
+            ArcaSitula* s,
+                chorda  replica,
+                chorda  incarnatio,
+    constans character* via_exitus,
+           ArcaRelatio* relatio,
+                chorda* causa,
+               Piscina* piscina)
+{
+    redde _restituere(s, replica, incarnatio, via_exitus, VERUM,
+        relatio, causa, piscina);
 }
 
 
@@ -1500,6 +1625,121 @@ _actum_aequale (
         && chorda_aequalis(a->basis.machina, b->basis.machina)
         && chorda_aequalis(a->basis.replica, b->basis.replica)
         && a->seq_originis == b->seq_originis;
+}
+
+/* actum ultimum rivi (et massa ultima segmenti ultimi) in volumine
+ * EADEM sunt? Segmentum ultimum capitur; si acta non fert (massae
+ * solae), retro itur donec segmentum cum actis invenitur. FALSUM:
+ * causa posita (discessus, aut cauda legi non potuit - tunc nihil
+ * addendum est). */
+interior b32
+_cauda_congruit (
+               ArcaSitula* s,
+                  Volumen* v,
+                   chorda  replica,
+                   chorda  incarnatio,
+    constans ArcaTerminus* finis,
+                   chorda* causa,
+                  Piscina* p)
+{
+         Piscina* ip = piscina_generare_dynamicum("arca_cauda",
+                          PISCINA_GRADUS);
+    ArcaTerminus  t         = *finis;
+             Xar* segmenta  = NIHIL;
+          chorda  infra;
+             s32  index        = -I;
+             b32  massa_visa   = FALSUM;
+             b32  actum_visum  = FALSUM;
+             b32  bene         = VERUM;
+
+    _vacuare(&infra);
+    dum (bene && !actum_visum)
+    {
+        ArcaSegmentiCaput caput;
+                   chorda titulus = arca_titulus_segmenti(s->arca,
+                                        replica, incarnatio, &t, ip);
+                   chorda  textus;
+                      Xar* acta    = NIHIL;
+                      Xar* massae  = NIHIL;
+                      Xar* nostra;
+                      s64  ad;
+
+        si (!arca_situla_capere(s, titulus, ARCA_SEGMENTUM, &textus,
+                &infra, ip))
+        {
+            bene = _defectus(causa, p, "cauda rivi capi nequit", infra);
+            frange;
+        }
+        si (!arca_segmentum_legere(textus, &caput, &acta, &massae, ip))
+        {
+            bene = _defectus(causa, p, "cauda rivi legi nequit",
+                titulus);
+            frange;
+        }
+        si (!massa_visa && xar_numerus(massae) > ZEPHYRUM)
+        {
+            ArcaMassaNota* ultima = (ArcaMassaNota*)xar_obtinere(massae,
+                                       xar_numerus(massae) - I);
+
+            nostra = arca_volumen_massae_post(v, caput.massae_ad - I, I,
+                &ad, ip);
+            si (   !nostra || xar_numerus(nostra) != I
+                || !chorda_aequalis(((ArcaMassaNota*)xar_obtinere(
+                       nostra, ZEPHYRUM))->sigillum, ultima->sigillum))
+            {
+                bene = _defectus(causa, p,
+                    "volumen a rivo discedit (massa ultima rivi in"
+                    " volumine alia est: incarnatio nova poscitur)",
+                    titulus);
+                frange;
+            }
+        }
+        massa_visa = VERUM;
+        si (xar_numerus(acta) > ZEPHYRUM)
+        {
+            VolumenActum* ultimum = (VolumenActum*)xar_obtinere(acta,
+                                       xar_numerus(acta) - I);
+
+            nostra = arca_volumen_acta_post(v, ultimum->seq - I, I,
+                OCTETI_SINE_LIMITE, ip);
+            si (   !nostra || xar_numerus(nostra) != I
+                || !_actum_aequale((VolumenActum*)xar_obtinere(nostra,
+                       ZEPHYRUM), ultimum))
+            {
+                bene = _defectus(causa, p,
+                    "volumen a rivo discedit (actum ultimum rivi in"
+                    " volumine aliud est: incarnatio nova poscitur)",
+                    titulus);
+                frange;
+            }
+            actum_visum = VERUM;
+        }
+        alioquin
+        {
+            si (!segmenta)
+            {
+                segmenta = arca_situla_segmenta(s, replica, incarnatio,
+                    &infra, ip);
+                si (!segmenta)
+                {
+                    bene = _defectus(causa, p,
+                        "rivus enumerari nequit", infra);
+                    frange;
+                }
+                index = (s32)xar_numerus(segmenta) - I;
+            }
+            /* rivus sine ullo acto: nihil comparandum */
+            si (index <= ZEPHYRUM)
+            {
+                frange;
+            }
+            index--;
+            t = ((ArcaInscriptio*)xar_obtinere(segmenta,
+                (i32)index))->terminus;
+        }
+    }
+    piscina_destruere(ip);
+    redde bene;
 }
 
 /* acta 'restituti' (I..finis) cum vivo comparare */
