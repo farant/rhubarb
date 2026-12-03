@@ -2166,4 +2166,61 @@
     <forma textus="installatio" nota="nomen actionis"/>
     <forma textus="installationes" nota="nomen actionis, pluralis (officina_effugium_installationes)"/>
   </vocabulum>
+  <vocabulum lemma="idct" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="IDCT (transformatio cosinus discreta inversa): abbreviatio JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dqt" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DQT (Define Quantization Table): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dht" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DHT (Define Huffman Table): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="sof" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="SOF (Start Of Frame): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="sos" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="SOS (Start Of Scan): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="soi" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="SOI (Start Of Image): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dnl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DNL (Define Number of Lines): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dri" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DRI (Define Restart Interval): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="rst" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="RST (signum restitutionis JPEG, RST0-RST7); imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="mcu" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="MCU (Minimum Coded Unit): unitas codificata minima JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="pnm" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="PNM (portable anymap: PPM/PGM): forma imaginis cruda, aurea djpeg; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="ppm" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="PPM (portable pixmap): forma imaginis RGB cruda quam cjpeg legit; probatio_imago_velocitas_benchmark 2026-12-01"/>
+  <vocabulum lemma="adobe" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adobe: nomen proprium signi APP14 JPEG (transformatio coloris 0 = RGB); imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="adam7" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adam7 (Adam M. Costello): nomen proprium intertexturae PNG septem transituum, imago_png_lector 2026-12-01"/>
+  <vocabulum lemma="paeth" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Paeth (Alan W. Paeth): nomen proprium, filtrum PNG IV (praedictor Paeth), imago_png_lector 2026-12-01"/>
+  <vocabulum lemma="jpeg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="JPEG (Joint Photographic Experts Group): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="heif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HEIF (High Efficiency Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="avif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="AVIF (AV1 Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="webp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="WebP: forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="gif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="GIF (Graphics Interchange Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="bmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="BMP (bitmap Windows): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="tiff" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="TIFF (Tagged Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="decodificator" lingua="latina" classis="substantivum" nota="vox domus (nomen agentis ex decodificare, verbo domus: sonus_wav_decodificare), par codificatoris: qui octetos formae in pixela vertit; sedes include/imago_forma.h (IMAGO_DECODIFICATOR_VERSIO), imago decodificatores 2026-11-30">
+    <forma textus="decodificator" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatores" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="scansio" lingua="latina" classis="substantivum" nota="Latinum classicum (scandere; scansio versuum): hic scansio JPEG (SOS cum datis entropiae); imago_jpeg 2026-12-01">
+    <forma textus="scansio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansiones" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="scansionum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="sequentialis" lingua="latina" classis="adiectivum" nota="Latinum seriorum (sequi): JPEG sequentialis (scansio una per componentem ordine), contra progressivum; imago_jpeg 2026-12-01">
+    <forma textus="sequentialis" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="sequentiale" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="sequentialia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="progressivus" lingua="latina" classis="adiectivum" nota="Latinum seriorum (progredi): JPEG progressivus (scansiones plures, coefficientes per gradus); imago_jpeg 2026-12-01">
+    <forma textus="progressivus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="progressiva" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="progressivum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="perspicuitas" lingua="latina" classis="substantivum" nota="vox classica (Cicero: perspicuitas, 'pelluciditas'); hic fragmentum PNG tRNS - valores coloris perspicui (alpha 0) aut alpha tabulae colorum; sedes lib/imago_png_lector.c, imago decodificatores T4 2026-12-01">
+    <forma textus="perspicuitas" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="perspicuitatis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="verritio" lingua="latina" classis="substantivum" nota="vox domus ex verrere ('everrere, percurrere'): verritio datorum - omne praefixum aut omnis positus ordine probatus (Anglice 'sweep'); probatio_imago_hostilis, imago decodificatores T10 2026-12-01">
+    <forma textus="verritio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="verritionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="subsampulatio" lingua="latina" classis="substantivum" nota="vox domus: subsampulatio chromae JPEG (4:4:4, 4:2:2, 4:2:0) - specimina componentis rarius quam lucis capta; in commentariis lib/imago_jpeg.c iam adhibita, imago decodificatores T10 2026-12-01">
+    <forma textus="subsampulatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="subsampulationes" casus="nominativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
 </glossarium>

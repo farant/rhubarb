@@ -6,8 +6,9 @@
  *
  * NON DECODIFICAT: vocans Imaginem iam decodificatam praebet, ergo
  * clausura huius bibliothecae imago_typus + imago_png + flatura est,
- * omnia nostra. stb_image in instrumento vivit, non hic (imago_typus.h
- * ob hoc ipsum a imago.h scissum est: forum vendores I -> 0).
+ * omnia nostra. Decodificator in instrumento vivit, non hic
+ * (imago_typus.h ob hoc ipsum a imago.h scissum est: forum vendores I
+ * -> 0, tunc stb_image).
  *
  * Specificatio: project-specs/icones-spec.md v1.
  *

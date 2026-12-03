@@ -234,8 +234,12 @@ LIBRARY DEPENDENCY TIERS  (include/ + lib/ core libraries)
     │  │  delineare ────────── 2D drawing primitives         │    │
     │  │  imago_typus ──────── the Imago struct ALONE (no    │    │
     │  │                  impl file, so wanting the type does│    │
-    │  │                  not import stb_image - measured)   │    │
-    │  │  imago, imago_opus ── image load (stb_image) + scale│    │
+    │  │                  not import a decoder - measured)   │    │
+    │  │  imago, imago_opus ── image load (dispatch) + scale │    │
+    │  │  imago_jpeg ───────── JPEG decoder, own: integer    │    │
+    │  │                  only, scale 1/2-1/8, bands         │    │
+    │  │  imago_png_lector ─── PNG decoder, own (stb gone    │    │
+    │  │                  in imago T12, 2026-12-01)          │    │
     │  │  imago_collatio ───── image DIFF: verdict + counts  │    │
     │  │                  + bounding box; antialias-aware    │    │
     │  │                  (Kotsarenko/Ramos), tolerance is   │    │

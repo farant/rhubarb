@@ -82,6 +82,11 @@ declare -a RADIX_FONTES=(
     "dithering_exemplaria_fontes"  # fontes communes (velox T2)
     "imago"
     "imago_opus"
+    # imago T12 (2026-12-01): imago.c ad decodificatores domus mittit
+    # (stb deletum)
+    "imago_forma"
+    "imago_jpeg"
+    "imago_png_lector"
     "color"
     "delineare"
     "exemplaria"

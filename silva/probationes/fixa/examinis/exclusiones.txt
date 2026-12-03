@@ -93,4 +93,3 @@
 ./silva/probationes/fixa/censoris/flagrationes.c	probatio: fixtura censoris consulto fracta (syntaxis + redeclarationes)
 ./tessera/instrumenta/principalia/fontes_generata.h	generatum: fragmentum listarum amalgamatoris sine contextu includentis
 ./vendor/bearssl_amalgama.c	venditum: amalgama BearSSL GENERATA (C99 - inline, stdint, // ; tools/bearssl_amalgamare.py) extra normam domus; porta bearssl eam custodit (tls-bearssl R5)
-./vendor/stb_image.h	venditum: codex alienus - // (C99) et __attribute__ (91), extra normam domus

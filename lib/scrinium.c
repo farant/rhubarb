@@ -2,7 +2,7 @@
 
 /* sqlite3.h ANTE latina.h: numeri Romani (C = 100...) parametros
  * capitis vendicati aliter vorant ("char C" -> "char 100") -
- * exemplar imago.c/stb_image */
+ * exemplar olim imago.c/stb_image (stb deletum, imago T12) */
 #include "../vendor/sqlite3.h"
 
 #include "scrinium.h"

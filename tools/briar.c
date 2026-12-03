@@ -747,8 +747,8 @@ _effusionem_scribere (
 }
 
 /* -app (par. 4.8): consilium, icon DECODIFICATUS, fasciculus. Hic
- * SOLUM stb_image vivit (per imago.h): moduli briar pixela accipiunt,
- * numquam vias imaginum (icones D7). */
+ * SOLUM decodificator vivit (per imago.h): moduli briar pixela
+ * accipiunt, numquam vias imaginum (icones D7). */
 interior s32
 _fasciculum_facere (
                    Piscina* piscina,

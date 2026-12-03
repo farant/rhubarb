@@ -63,12 +63,17 @@ const char briar_aedificatio_fontes[] = "$AED_FONTES";
 const char briar_aedificatio_commissum[] = "$AED_COMMISSUM";
 AEDIFICATIO
 
-# decodificator (stb_image per lib/imago.c) SOLUM in binario (spec par.
-# 4.8 A1): nulla porta briar eum nectit, ergo obiectum RADICIS sumitur
-if [ ! -f build/imago.o ]; then
-    echo "briar_struere: build/imago.o abest - ./compile_tests.sh prius" >&2
-    exit 1
-fi
+# decodificator (lib/imago.c -> imago_jpeg + imago_png_lector, domus
+# post imago T12) SOLUM in binario (spec par. 4.8 A1): nulla porta
+# briar eum nectit, ergo obiecta RADICIS sumuntur (flatura, filum in
+# briar/build iam sunt)
+IMAGO_OBJ="build/imago.o build/imago_jpeg.o build/imago_png_lector.o build/imago_forma.o"
+for o in $IMAGO_OBJ; do
+    if [ ! -f "$o" ]; then
+        echo "briar_struere: $o abest - ./compile_tests.sh prius" >&2
+        exit 1
+    fi
+done
 
 # obiecta: omnia briar/build/*.o praeter probationes (obiecta
 # probationum ibi non cadunt, sed custodia eadem quae silex_struere)
@@ -88,7 +93,7 @@ clang "${GCC_FLAGS[@]}" -Iinclude -Imateria/fontes -Imd/fontes \
     tools/briar.c lib/provenientia.c "$PROV_OBJ" build/capsula_corpus_silicis.c \
     build/capsula_icon_briar.c build/capsula_mutationes_briar.c \
     build/briar_aedificatio.c \
-    build/imago.o $OBJ \
+    $IMAGO_OBJ $OBJ \
     -o bin/briar || exit 1
 echo "aedificatum: bin/briar"
 

@@ -92,10 +92,10 @@ them name one element of a declaration or one verb of the tool.</p>
 </table>
 
 <h2>Declarations</h2>
-<p>The root <code>fabrica.stml</code> names 10 subsystems; each declares
+<p>The root <code>fabrica.stml</code> names 11 subsystems; each declares
 its actions in an <code>aedificatio.stml</code>, judged by the canon
-<code>aedificatio.canon</code>. Today: 99 actions with
-186 outputs and 4 composites. An installed binary: what
+<code>aedificatio.canon</code>. Today: 128 actions with
+216 outputs and 4 composites. An installed binary: what
 builds it, what it may write (its footprint), what it reads, and how its
 output is judged (<code>relatio</code>: the binary reports the digest it
 was built from):</p>
@@ -182,18 +182,20 @@ after the composite runs only the members whose name contains it. The
 gate is the same call with <code>-machina</code>: pythonica reads the
 <code>PROBARE</code> record (a pass only when every member passes), not
 the printed text.</p>
-<p>Suites declared this way today (8, 449 members):</p>
+<p>Suites declared this way today (10, 1255 members):</p>
 <table>
 <thead><tr><th>Composite</th><th>Members from</th><th>Members</th></tr></thead>
 <tbody>
-<tr><td><code>probationes_radicis</code></td><td><code>probationes/probatio_*.c</code></td><td>316</td></tr>
-<tr><td><code>probationes_silva</code></td><td><code>silva/probationes/probatio_*.c</code></td><td>55</td></tr>
+<tr><td><code>probationes_radicis</code></td><td><code>probationes/probatio_*.c</code></td><td>554</td></tr>
+<tr><td><code>probationes_veneni</code></td><td><code>probationes/probatio_*.c</code></td><td>554</td></tr>
+<tr><td><code>probationes_silva</code></td><td><code>silva/probationes/probatio_*.c</code></td><td>57</td></tr>
 <tr><td><code>probationes_toml</code></td><td><code>toml/probationes/probatio_*.c</code></td><td>13</td></tr>
 <tr><td><code>probationes_css</code></td><td><code>css/probationes/probatio_*.c</code></td><td>10</td></tr>
 <tr><td><code>probationes_md</code></td><td><code>md/probationes/probatio_*.c</code></td><td>14</td></tr>
 <tr><td><code>probationes_html</code></td><td><code>html/probationes/probatio_*.c</code></td><td>14</td></tr>
 <tr><td><code>probationes_saltuarius</code></td><td><code>saltuarius/probationes/probatio_*.c</code></td><td>13</td></tr>
 <tr><td><code>probationes_materia</code></td><td><code>materia/probationes/probatio_*.c</code></td><td>14</td></tr>
+<tr><td><code>probationes_xml</code></td><td><code>xml/probationes/probatio_*.c</code></td><td>12</td></tr>
 </tbody>
 </table>
 <p class="nota">The other suites (briar, crusta, gesta, ludus_tessera,

@@ -1,2 +1,1 @@
 # exspectata_musl.txt - fracturae EXSPECTATAE portae Linux (musl)
-lib/imago.c	stb_image venditum in capite - interna classis D

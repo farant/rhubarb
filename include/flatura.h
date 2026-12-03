@@ -35,7 +35,13 @@ nomen enumeratio {
     FLATURA_STATUS_FRACTA_DISTANTIA,    /* Distantia invalida */
     FLATURA_STATUS_FRACTA_ALLOCATIO,    /* Allocatio fallita */
     FLATURA_STATUS_INCOMPLETUS,         /* Plus datum necessarium */
-    FLATURA_STATUS_GZIP_FRACTA          /* Gzip caput/cauda invalida */
+    FLATURA_STATUS_GZIP_FRACTA,         /* Gzip caput/cauda invalida */
+    /* Fluxus plus vult quam capacitas */
+    FLATURA_STATUS_NIMIS,
+    /* Caput zlib invalidum (CM, FCHECK, FDICT) */
+    FLATURA_STATUS_ZLIB_FRACTA,
+    /* Cauda Adler-32 non congruit */
+    FLATURA_STATUS_ADLER_FRACTA
 } FlaturaStatus;
 
 
@@ -94,6 +100,39 @@ FlaturaFructus
 flatura_gzip_inflare (
     constans i8* datum,
             i32  mensura,
+        Piscina* piscina);
+
+
+/* Inflare fluxum zlib (RFC 1950) in buffer VOCANTIS, limite certo
+ *
+ * CUR: PNG mensuram inflatam exactam ex IHDR scit. flatura_inflare
+ * buffer suum sine fine auget, ergo PNG fictum ultra caput suum
+ * inflari posset. Hic scriptura numquam ultra capacitatem it.
+ *
+ * datum, mensura:  caput zlib (II octeti) + deflate + cauda Adler-32;
+ *                  octeti post caudam non leguntur (consumpta dicit
+ *                  ubi fluxus desinit)
+ * destinatio:      buffer vocantis, capacitas octetorum
+ * scripta:         octeti scripti
+ * consumpta:       octeti datorum usque ad finem caudae Adler
+ * piscina:         tabulae Huffman (semel per inflationem, non per
+ *                  blocum: crescentes, CD KB ad summum) et scrinium;
+ *                  piscina deficiente FRACTA_ALLOCATIO, numquam
+ *                  exitus
+ *
+ * Redde: OK; NIMIS si fluxus plus vult; INCOMPLETUS si ante finem
+ *        desinit; ZLIB_FRACTA si caput malum (CM != 8, FCHECK,
+ *        FDICT); ADLER_FRACTA si cauda non congruit; FRACTA_* ut
+ *        flatura_inflare.
+ */
+FlaturaStatus
+flatura_zlib_inflare_in (
+    constans i8* datum,
+            i32  mensura,
+             i8* destinatio,
+            i32  capacitas,
+            i32* scripta,
+            i32* consumpta,
         Piscina* piscina);
 
 
@@ -163,6 +202,13 @@ flatura_crc32 (
 i32
 flatura_crc32_continuare (
             i32  crc,
+    constans i8* datum,
+            i32  mensura);
+
+
+/* Calculare Adler-32 (RFC 1950): 1 pro datis vacuis */
+i32
+flatura_adler32 (
     constans i8* datum,
             i32  mensura);
 
