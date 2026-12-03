@@ -2243,4 +2243,8 @@
   </vocabulum>
   <vocabulum lemma="gps" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="GPS (Global Positioning System): IFD GPS in EXIF, cuius praesentia sola legitur (D6); imago_photographica 2026-12-02"/>
   <vocabulum lemma="xmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="XMP (Extensible Metadata Platform): segmentum APP1 metadatorum Adobe; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="oneratio" lingua="latina" classis="substantivum" nota="oneratio, -onis (Latinum seriorum): impositio oneris; hic oneratio segmenti, octeti post caput (payload); imago_profilum 2026-12-02">
+    <forma textus="oneratio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="onerationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>

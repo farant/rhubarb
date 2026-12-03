@@ -213,6 +213,8 @@ declare -a SOURCE_FILES=(
     "lib/imago_orientatio.c"
     "lib/imago_png.c"
     "lib/imago_png_lector.c"
+    "lib/imago_profilum.c"
+    "lib/imago_profilum_tabulae.c"
     "lib/imperium.c"
     "lib/importatio_visus.c"
     "lib/indagatio.c"

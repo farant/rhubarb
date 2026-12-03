@@ -108,3 +108,31 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
 - Oracle: brute force over every source pixel per destination pixel,
   overlap by interval max/min, sharing no code or table with the
   library. 3×5000→1×1600 and 5000×3→1600×1 also against it.
+
+## 2026-12-02 — T5 colour profiles and P3 → sRGB (lib/imago_profilum.c)
+
+- Measured: the iPhone's embedded profile (536 bytes) has exactly the
+  rXYZ/gXYZ/bXYZ of macOS "Display P3.icc"; macOS "sRGB Profile.icc"
+  states wtpt D65 while P3 states D50 — so a wtpt comparison would have
+  split the two systems' own profiles. Primaries only, ±131.
+- Generator (tools/imago_profilum_tabulae.sh, Python embedded in the
+  house generator wrapper with -probare and FABRICA_SCRIPTURA; fabrica
+  action imago_profilum_tabulae, python3 as an instrument input):
+  matrix from the published chromaticities, rows forced to sum to
+  16384 by correcting the diagonal (greys exact); encode table from
+  each bucket's midpoint — zero round-trip corrections were needed,
+  the generator still asserts round-trip and monotonicity.
+- The integer pipeline gives exactly the float references for the three
+  frozen colours, so the test freezes them exactly (no ±1).
+- iCCP is inflated twice: first 132 bytes (to read the declared size),
+  then exactly the declared size. Memory = the profile, and a stream
+  longer than its header claims is NIMIS → MALUM.
+- PNG precedence cICP > iCCP > sRGB (PNG 3rd edition). cICP needs
+  transfer 13 (sRGB curve) and matrix 0; P3 with PQ/HLG is IGNOTUM,
+  since converting HDR as SDR would be wrong.
+- iPhone JPEGs carry an APP2 "MPF" segment; the reassembler skips any
+  APP2 not starting "ICC_PROFILE\0" (the test includes one).
+- Lint: abbreviations renamed to Latin rather than glossed (cICP →
+  codices, APP2 → GENUS_APPLICATIO_SECUNDA, icc → profilum), because an
+  English-looking glossary lemma can move the oracle's EWT pin (the
+  'sos' lesson). Only 'oneratio' (real Latin) added to the glossary.
