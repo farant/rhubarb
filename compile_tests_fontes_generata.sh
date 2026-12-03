@@ -212,6 +212,7 @@ declare -a SOURCE_FILES=(
     "lib/imago_opus.c"
     "lib/imago_orientatio.c"
     "lib/imago_photographica.c"
+    "lib/imago_photographica_recordum.c"
     "lib/imago_png.c"
     "lib/imago_png_lector.c"
     "lib/imago_profilum.c"

@@ -167,3 +167,28 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
 - Fixture fons.jpg (400×300, cjpeg q85 4:2:0) from fontes.py: sky,
   ground, sun top-right, post left, slanted line — asymmetric under all
   eight. The test inserts APP1/APP2 itself.
+
+## 2026-12-02 — T7 record and receipts (lib/imago_photographica_recordum.c)
+
+- **STML does not escape attribute values.** `stml_attributum_addere`
+  with a value containing `"` produces `<a b="x "q" ...">`, which
+  `stml_legere` then rejects (status 3, TAG_NON_CLAUSUM). EXIF Make /
+  Model and the receipt's sender / note are free text, so the record
+  percent-encodes `%`, `"`, `&`, `<`, `>`, bytes < 0x20 and ≥ 0x7F,
+  and decodes on read. Ordinary names stay readable; a hostile model
+  string `x "q" & <y> 100% é` round-trips byte for byte (test).
+  Filed in the tabularium as a stml writer gap.
+- Record shape as fixed in the plan, plus `notae`, `mala` on
+  orientatio, `fons="subsidium"` when the date came from DateTime,
+  and `<dimensiones>` when EXIF states a size — every ImagoRecordum
+  field round-trips, so scribere(legere(t)) == t.
+- Identity = make|model|DateTimeOriginal|millesimae (3 digits)|offset
+  (empty when unknown). Empty when the date is absent OR came from the
+  DateTime fallback: D13 names DateTimeOriginal, never guess.
+- recordum_facere does one erigere per requested side, in the caller's
+  piscina (memory sums); count above EXEMPLARIA_MAXIMA is truncated;
+  0 sides = inspection only.
+- D6 check: the record, receipt and both PNGs contain none of the fake
+  GPS rationals as decimal text, hex text or 4-byte big-endian values
+  (the original does — asserted, so the test can see them), and no
+  eXIf chunk.

@@ -21,6 +21,11 @@
  *
  * PROFILUM: _profilum_facere COPIATUM ex probatio_imago_profilum.c
  * (primariae mensuratae).
+ *
+ * RECORDUM (T7): JPEG cum Exif pleniore (Make, Model, Orientation,
+ * DateTimeOriginal, SubSec, OffsetTimeOriginal, MakerNote, IFD GPS cum
+ * rationalibus PLANE FICTIS) in fons.jpg insertum; nulla forma
+ * rationalium in recordo, receptione aut exemplaribus (D6).
  */
 #include "latina.h"
 #include "piscina.h"
@@ -28,6 +33,7 @@
 #include "credo.h"
 #include "filum.h"
 #include "flatura.h"
+#include "friatio.h"
 #include "imago.h"
 #include "imago_png.h"
 #include "imago_orientatio.h"
@@ -1509,6 +1515,594 @@ _memoria_probare (
 }
 
 
+/* ==================================================
+ * T7: recordum et receptiones (spec V.3, D6, D7, D9, D13)
+ * ================================================== */
+
+/* TIFF MM plenior: IFD0 (Make, Model, Orientation, Exif, GPS) ad VIII,
+ * IFD Exif (DateTimeOriginal, OffsetTimeOriginal, SubSecTimeOriginal,
+ * MakerNote) ad 0x60, IFD GPS ad 0xA0, data ab 0x100. GPS rationalia
+ * PLANE FICTA ut in probatio_imago_exif.c: 12/1 34/1 5678/100 N,
+ * 98/1 76/1 5432/100 W. */
+nomen structura {
+    constans character* fabricator;
+    constans character* exemplar;
+                   i32  orientatio;
+    constans character* dies;        /* NIHIL = absens */
+    constans character* subsec;
+    constans character* offset;      /* NIHIL = absens */
+                   i32  nota_fabricatoris;  /* octetus in MakerNote */
+                   b32  gps;
+} CampiPhotographiae;
+
+#define TIFF_DATA_INITIUM 0x100
+
+hic_manens constans i32 GPS_RATIONALIA[XII] = {
+    12, 1, 34, 1, 5678, 100,
+    98, 1, 76, 1, 5432, 100
+};
+
+nomen structura {
+     i8 datum[DCCLXVIII];
+    i32 data;   /* positus proximus in area datorum */
+} TiffPlenus;
+
+/* valor > IV octetis in aream datorum; redde offset */
+interior i32
+_tiff_data (
+       TiffPlenus* t,
+      constans i8* valor,
+              i32  n)
+{
+    i32 positus;
+
+    positus = t->data;
+    memcpy(t->datum + positus, valor, (size_t)n);
+    t->data += (n + I) & ~(i32)I;
+    redde positus;
+}
+
+interior vacuum
+_tiff_ascii (
+                TiffPlenus* t,
+                       i32  sedes,
+                       i32  signum,
+        constans character* textus)
+{
+    i32 n;
+
+    n = (i32)strlen(textus) + I;
+    _duo_ponere(t->datum + sedes, signum);
+    _duo_ponere(t->datum + sedes + II, II);
+    _quattuor_ponere(t->datum + sedes + IV, n);
+    si (n <= IV)
+    {
+        memset(t->datum + sedes + VIII, 0, (size_t)IV);
+        memcpy(t->datum + sedes + VIII, textus, (size_t)n);
+    }
+    alioquin
+    {
+        _quattuor_ponere(t->datum + sedes + VIII, _tiff_data(t,
+            (constans i8*)textus, n));
+    }
+}
+
+interior vacuum
+_tiff_simplex (
+    TiffPlenus* t,
+           i32  sedes,
+           i32  signum,
+           i32  typus,
+           i32  numerus,
+           i32  valor)
+{
+    _duo_ponere(t->datum + sedes, signum);
+    _duo_ponere(t->datum + sedes + II, typus);
+    _quattuor_ponere(t->datum + sedes + IV, numerus);
+    _quattuor_ponere(t->datum + sedes + VIII, valor);
+}
+
+interior i32
+_tiff_plenum_scribere (
+                     TiffPlenus* t,
+    constans CampiPhotographiae* f)
+{
+    i32 n;
+    i32 sedes;
+     i8 rationalia[XXIV];
+     i8 nota[XVI];
+    i32 k;
+
+    memset(t, 0, magnitudo(*t));
+    t->data = TIFF_DATA_INITIUM;
+    memcpy(t->datum, "MM\0*\0\0\0\x08", (size_t)VIII);
+
+    /* IFD0 */
+    n = f->gps ? V : IV;
+    _duo_ponere(t->datum + VIII, n);
+    sedes = X;
+    _tiff_ascii(t, sedes, 0x010F, f->fabricator);
+    sedes += XII;
+    _tiff_ascii(t, sedes, 0x0110, f->exemplar);
+    sedes += XII;
+    _tiff_simplex(t, sedes, 0x0112, III, I, f->orientatio << XVI);
+    sedes += XII;
+    _tiff_simplex(t, sedes, 0x8769, IV, I, 0x60);
+    sedes += XII;
+    si (f->gps)
+    {
+        _tiff_simplex(t, sedes, 0x8825, IV, I, 0xA0);
+        sedes += XII;
+    }
+    _quattuor_ponere(t->datum + sedes, 0);
+
+    /* IFD Exif */
+    n = (f->dies != NIHIL ? I : 0) + (f->offset != NIHIL ? I : 0)
+        + (f->subsec != NIHIL ? I : 0) + I;
+    _duo_ponere(t->datum + 0x60, n);
+    sedes = 0x62;
+    si (f->dies != NIHIL)
+    {
+        _tiff_ascii(t, sedes, 0x9003, f->dies);
+        sedes += XII;
+    }
+    si (f->offset != NIHIL)
+    {
+        _tiff_ascii(t, sedes, 0x9011, f->offset);
+        sedes += XII;
+    }
+    si (f->subsec != NIHIL)
+    {
+        _tiff_ascii(t, sedes, 0x9291, f->subsec);
+        sedes += XII;
+    }
+    memcpy(nota, "Apple iOS\0\0\x01MM", (size_t)XIV);
+    nota[XIV]  = (i8)f->nota_fabricatoris;
+    nota[XV]   = 0;
+    _tiff_simplex(t, sedes, 0x927C, VII, XVI, _tiff_data(t, nota, XVI));
+    sedes += XII;
+    _quattuor_ponere(t->datum + sedes, 0);
+
+    /* IFD GPS */
+    si (f->gps)
+    {
+        _duo_ponere(t->datum + 0xA0, IV);
+        _tiff_ascii(t, 0xA2, 0x0001, "N");
+        per (k = 0; k < VI; k++)
+        {
+            _quattuor_ponere(rationalia + k * IV, GPS_RATIONALIA[k]);
+        }
+        _tiff_simplex(t, 0xAE, 0x0002, V, III, _tiff_data(t, rationalia,
+            XXIV));
+        _tiff_ascii(t, 0xBA, 0x0003, "W");
+        per (k = 0; k < VI; k++)
+        {
+            _quattuor_ponere(rationalia + k * IV, GPS_RATIONALIA[VI
+                + k]);
+        }
+        _tiff_simplex(t, 0xC6, 0x0004, V, III, _tiff_data(t, rationalia,
+            XXIV));
+        _quattuor_ponere(t->datum + 0xD2, 0);
+    }
+    redde t->data;
+}
+
+interior chorda
+_jpeg_photographiae (
+    constans CampiPhotographiae* f,
+                        Piscina* piscina)
+{
+        TiffPlenus  t;
+    SegmentumNovum  s;
+                i8* p;
+               i32  n;
+
+    n = _tiff_plenum_scribere(&t, f);
+    p = (i8*)piscina_allocare(piscina, (memoriae_index)(n + VI));
+    memcpy(p, "Exif\0\0", (size_t)VI);
+    memcpy(p + VI, t.datum, (size_t)n);
+    s.signum     = 0xE1;
+    s.oneratio   = p;
+    s.longitudo  = n + VI;
+    redde _jpeg_inserere(_fons(piscina), &s, I, piscina);
+}
+
+/* campi missionis Safari (iPhone 15 Pro Max, 2026-12-02) */
+interior CampiPhotographiae
+_campi_telephoni (vacuum)
+{
+    CampiPhotographiae f;
+
+    f.fabricator         = "Apple";
+    f.exemplar           = "iPhone 15 Pro Max";
+    f.orientatio         = VI;
+    f.dies               = "2026:12:02 01:33:32";
+    f.subsec             = "281";
+    f.offset             = "-05:00";
+    f.nota_fabricatoris  = 0x11;
+    f.gps                = VERUM;
+    redde f;
+}
+
+hic_manens constans i32 LATERA[II] = { CCLVI, MDC };
+
+interior b32
+_continet (
+           chorda  fenum,
+      constans i8* acus,
+              i32  n)
+{
+    i32 k;
+
+    per (k = 0; k + n <= (i32)fenum.mensura; k++)
+    {
+        si (memcmp(fenum.datum + k, acus, (size_t)n) == 0)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior b32
+_continet_literas (
+                 chorda  fenum,
+     constans character* acus)
+{
+    redde _continet(fenum, (constans i8*)acus, (i32)strlen(acus));
+}
+
+interior vacuum
+_recordum_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae f;
+                chorda d;
+                chorda exemplaria[II];
+                chorda textus;
+                chorda iterum;
+         ImagoRecordum r;
+         ImagoRecordum lectum;
+                 Imago ex;
+    ImagoPhotographiae de;
+                    i8 friatio[XXXII];
+          ImagoFructus png;
+
+    f = _campi_telephoni();
+    d = _jpeg_photographiae(&f, c->piscina);
+    CREDO_GRADUS("campi");
+    CREDO_AEQUALIS_I32((i32)imago_recordum_facere(d.datum,
+        (i32)d.mensura,
+        LATERA, II, NIHIL, c->piscina, &r, exemplaria),
+        (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    sha256_friare(d.datum, (i32)d.mensura, friatio);
+    CREDO_OCTETI_AEQUALES(r.friatio, friatio, XXXII);
+    CREDO_AEQUALIS_I32((i32)r.octeti, (i32)d.mensura);
+    CREDO_AEQUALIS_I32((i32)r.forma, (i32)IMAGO_FORMA_JPEG);
+    CREDO_AEQUALIS_I32(r.latitudo, CD);
+    CREDO_AEQUALIS_I32(r.altitudo, CCC);
+    CREDO_AEQUALIS_I32(r.exif.orientatio, VI);
+    CREDO_VERUM(r.exif.gps_praesens);
+    CREDO_AEQUALIS_I32((i32)r.profilum, (i32)IMAGO_PROFILUM_NULLUM);
+    CREDO_AEQUALIS_I32(r.recepta_versio,
+        IMAGO_PHOTOGRAPHICA_RECEPTA_VERSIO);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.identitas_captionis,
+        "Apple|iPhone 15 Pro Max|2026:12:02 01:33:32|281|-05:00");
+
+    CREDO_GRADUS("exemplaria");
+    CREDO_AEQUALIS_I32(r.exemplaria_numerus, II);
+    CREDO_AEQUALIS_I32(r.exemplaria[0].latus_longum, CCLVI);
+    CREDO_AEQUALIS_I32(r.exemplaria[0].latitudo, CXCII);
+    CREDO_AEQUALIS_I32(r.exemplaria[0].altitudo, CCLVI);
+    CREDO_LITERAE_AEQUALES(r.exemplaria[0].forma, "PNG");
+    sha256_friare(exemplaria[0].datum, (i32)exemplaria[0].mensura,
+        friatio);
+    CREDO_OCTETI_AEQUALES(r.exemplaria[0].friatio, friatio, XXXII);
+    /* capsa 1600 maior: magnitudo propria erecta */
+    CREDO_AEQUALIS_I32(r.exemplaria[I].latitudo, CCC);
+    CREDO_AEQUALIS_I32(r.exemplaria[I].altitudo, CD);
+    /* exemplar PNG = imago vocationis */
+    png = imago_caricare_ex_memoria(exemplaria[0].datum,
+        (i32)exemplaria[0].mensura, c->piscina);
+    CREDO_NECESSE(png.successus);
+    CREDO_NECESSE((i32)_erigere(d, CCLVI, c->piscina, &ex, &de)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    _aequales(&png.imago, &ex);
+
+    CREDO_GRADUS("iter circulare octetim");
+    textus = imago_recordum_scribere(&r, c->piscina);
+    CREDO_VERUM(imago_recordum_legere(textus, c->piscina, &lectum));
+    iterum = imago_recordum_scribere(&lectum, c->piscina);
+    CREDO_CHORDA_AEQUALIS(textus, iterum);
+    CREDO_OCTETI_AEQUALES(lectum.friatio, r.friatio, XXXII);
+    CREDO_AEQUALIS_I32(lectum.exif.captio.millesimae, CCLXXXI);
+    CREDO_AEQUALIS_I32(lectum.exemplaria_numerus, II);
+    CREDO_CHORDA_AEQUALIS(lectum.identitas_captionis,
+        r.identitas_captionis);
+    imprimere("%.*s\n", (integer)textus.mensura,
+        (character*)textus.datum);
+
+    CREDO_GRADUS("textus hostilis in exemplari: effugitur");
+    f.exemplar  = "x \"q\" & <y> 100% \xC3\xA9";
+    d           = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &r, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    textus = imago_recordum_scribere(&r, c->piscina);
+    CREDO_VERUM(imago_recordum_legere(textus, c->piscina, &lectum));
+    CREDO_LITERAE_AEQUALES(lectum.exif.exemplar, f.exemplar);
+    CREDO_CHORDA_AEQUALIS(lectum.identitas_captionis,
+        r.identitas_captionis);
+    iterum = imago_recordum_scribere(&lectum, c->piscina);
+    CREDO_CHORDA_AEQUALIS(textus, iterum);
+
+    CREDO_GRADUS("textus malus: FALSUM");
+    CREDO_FALSUM(imago_recordum_legere(chorda_ex_literis(
+        "<photographia", c->piscina), c->piscina, &lectum));
+    CREDO_FALSUM(imago_recordum_legere(chorda_ex_literis(
+        "<photographia friatio=\"zz\"/>", c->piscina), c->piscina,
+        &lectum));
+}
+
+interior vacuum
+_sine_loco_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae  f;
+                chorda  d;
+                chorda  exemplaria[II];
+                chorda  textus;
+         ImagoRecordum  r;
+         ImagoReceptio  receptio;
+                    i8  rationalia[XII];
+                   i32  k;
+                   i32  m;
+    constans character* formae[VIII] = {
+        "5678", "5432", "12.58", "99.28", "162e", "162E", "1538",
+            "56.78"
+    };
+
+    f = _campi_telephoni();
+    d = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, II, NIHIL, c->piscina, &r, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    /* originale ipsum rationalia tenet (probatio probationis) */
+    per (k = 0; k < III; k++)
+    {
+        _quattuor_ponere(rationalia + k * IV, GPS_RATIONALIA[k * II]);
+    }
+    CREDO_VERUM(_continet(d, rationalia + VIII, IV));
+
+    memset(&receptio, 0, magnitudo(receptio));
+    memcpy(receptio.friatio_originalis, r.friatio, (size_t)XXXII);
+    receptio.mittens  = chorda_ex_literis("telephonum", c->piscina);
+    receptio.nota     = chorda_ex_literis("hortus", c->piscina);
+
+    per (m = 0; m < III; m++)
+    {
+        textus = m == 0 ? imago_recordum_scribere(&r, c->piscina)
+            : m == I ? imago_receptionem_scribere(&receptio, c->piscina)
+            : exemplaria[0];
+        CREDO_GRADUS(m == 0 ? "recordum" : m == I ? "receptio"
+            : "exemplaria PNG");
+        per (k = 0; k < VIII; k++)
+        {
+            CREDO_FALSUM(_continet_literas(textus, formae[k]));
+        }
+        per (k = 0; k < VI; k++)
+        {
+            _quattuor_ponere(rationalia, GPS_RATIONALIA[k]);
+            si (GPS_RATIONALIA[k] > C)
+            {
+                CREDO_FALSUM(_continet(textus, rationalia, IV));
+            }
+        }
+    }
+    CREDO_FALSUM(_continet_literas(exemplaria[0], "eXIf"));
+    CREDO_FALSUM(_continet_literas(exemplaria[I], "eXIf"));
+    CREDO_FALSUM(_continet_literas(exemplaria[I], "5678"));
+}
+
+interior vacuum
+_regeneratio_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae  f;
+                chorda  d;
+                chorda  exemplaria[II];
+         ImagoRecordum  prima;
+         ImagoRecordum  secunda;
+               Piscina* p;
+                   i32  k;
+
+    f = _campi_telephoni();
+    d = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, II, NIHIL, c->piscina, &prima, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    /* exemplaria deleta: piscina nova, iterum facta */
+    p = piscina_generare_dynamicum("regeneratio", (memoriae_index)
+        (MXXIV * MXXIV));
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, II, NIHIL, p, &secunda, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    per (k = 0; k < II; k++)
+    {
+        CREDO_OCTETI_AEQUALES(prima.exemplaria[k].friatio,
+            secunda.exemplaria[k].friatio, XXXII);
+    }
+    CREDO_CHORDA_AEQUALIS(imago_recordum_scribere(&prima, c->piscina),
+        imago_recordum_scribere(&secunda, c->piscina));
+    piscina_destruere(p);
+}
+
+interior vacuum
+_receptiones_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae f;
+                chorda d;
+                chorda exemplaria[II];
+         ImagoRecordum prima;
+         ImagoRecordum secunda;
+         ImagoReceptio a;
+         ImagoReceptio b;
+         ImagoReceptio lecta;
+                chorda textus;
+
+    f = _campi_telephoni();
+    d = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &prima, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &secunda, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_GRADUS("idem octeti: clavis una");
+    CREDO_OCTETI_AEQUALES(prima.friatio, secunda.friatio, XXXII);
+
+    CREDO_GRADUS("receptiones duae ad eandem clavem");
+    memset(&a, 0, magnitudo(a));
+    memcpy(a.friatio_originalis, prima.friatio, (size_t)XXXII);
+    a.mittens = chorda_ex_literis("telephonum Frani", c->piscina);
+    a.nota = chorda_ex_literis("prima", c->piscina);
+    a.tempus_receptionis.millesimae_unix = 1764660815000;
+    a.tempus_receptionis.praesens = VERUM;
+    b = a;
+    memcpy(b.friatio_originalis, secunda.friatio, (size_t)XXXII);
+    b.nota = chorda_ex_literis("iterum missa", c->piscina);
+    b.tempus_receptionis.millesimae_unix = 1764661000000;
+    textus = imago_receptionem_scribere(&b, c->piscina);
+    CREDO_VERUM(imago_receptionem_legere(textus, c->piscina, &lecta));
+    CREDO_OCTETI_AEQUALES(lecta.friatio_originalis, prima.friatio,
+        XXXII);
+    CREDO_CHORDA_AEQUALIS_LITERIS(lecta.nota, "iterum missa");
+    CREDO_CHORDA_AEQUALIS(imago_receptionem_scribere(&lecta,
+        c->piscina),
+        textus);
+    CREDO_FALSUM(imago_receptionem_legere(chorda_ex_literis(
+        "<receptio/>", c->piscina), c->piscina, &lecta));
+}
+
+interior vacuum
+_identitas_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae f;
+                chorda d;
+                chorda e;
+                chorda exemplaria[II];
+         ImagoRecordum prima;
+         ImagoRecordum secunda;
+
+    CREDO_GRADUS("nota fabricatoris alia: claves duae, identitas una");
+    f                    = _campi_telephoni();
+    d                    = _jpeg_photographiae(&f, c->piscina);
+    f.nota_fabricatoris  = 0x22;
+    e                    = _jpeg_photographiae(&f, c->piscina);
+    CREDO_AEQUALIS_I32((i32)d.mensura, (i32)e.mensura);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &prima, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_NECESSE((i32)imago_recordum_facere(e.datum, (i32)e.mensura,
+        LATERA, 0, NIHIL, c->piscina, &secunda, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_VERUM(memcmp(prima.friatio, secunda.friatio, (size_t)XXXII)
+        != 0);
+    CREDO_CHORDA_AEQUALIS(prima.identitas_captionis,
+        secunda.identitas_captionis);
+    CREDO_CHORDA_NON_VACUA(prima.identitas_captionis);
+
+    CREDO_GRADUS("sine DateTimeOriginal: identitas vacua");
+    f       = _campi_telephoni();
+    f.dies  = NIHIL;
+    d       = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &prima, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_CHORDA_VACUA(prima.identitas_captionis);
+    CREDO_FALSUM(_continet_literas(imago_recordum_scribere(&prima,
+        c->piscina), "identitas"));
+
+    CREDO_GRADUS("sine EXIF: identitas vacua");
+    d = _fons(c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &prima, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_CHORDA_VACUA(prima.identitas_captionis);
+}
+
+interior vacuum
+_tempora_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae f;
+                chorda d;
+                chorda exemplaria[II];
+                chorda textus;
+         ImagoRecordum r;
+         ImagoRecordum lectum;
+         ImagoReceptio receptio;
+         ImagoReceptio lecta;
+
+    CREDO_GRADUS("captio cum offset");
+    f = _campi_telephoni();
+    d = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &r, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    textus = imago_recordum_scribere(&r, c->piscina);
+    CREDO_VERUM(_continet_literas(textus, "dies=\"2026-12-02\""));
+    CREDO_VERUM(_continet_literas(textus, "hora=\"01:33:32\""));
+    CREDO_VERUM(_continet_literas(textus, "offset=\"-05:00\""));
+    CREDO_VERUM(_continet_literas(textus, "fons=\"exif\""));
+    CREDO_FALSUM(_continet_literas(textus, "zona=\"ignota\""));
+
+    CREDO_GRADUS("offset absens: zona ignota");
+    f.offset  = NIHIL;
+    d         = _jpeg_photographiae(&f, c->piscina);
+    CREDO_NECESSE((i32)imago_recordum_facere(d.datum, (i32)d.mensura,
+        LATERA, 0, NIHIL, c->piscina, &r, exemplaria)
+        == (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    textus = imago_recordum_scribere(&r, c->piscina);
+    CREDO_VERUM(_continet_literas(textus, "zona=\"ignota\""));
+    CREDO_FALSUM(_continet_literas(textus, "offset="));
+    CREDO_VERUM(imago_recordum_legere(textus, c->piscina, &lectum));
+    CREDO_FALSUM(lectum.exif.captio.zona_nota);
+    CREDO_VERUM(lectum.exif.captio.praesens);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.identitas_captionis,
+        "Apple|iPhone 15 Pro Max|2026:12:02 01:33:32|281|");
+
+    CREDO_GRADUS("receptio: mittens et receptio separata");
+    memset(&receptio, 0, magnitudo(receptio));
+    memcpy(receptio.friatio_originalis, r.friatio, (size_t)XXXII);
+    receptio.mittens = chorda_ex_literis("telephonum", c->piscina);
+    receptio.nota = chorda_ex_literis("", c->piscina);
+    receptio.tempus_mittentis.millesimae_unix = 1764660812281;
+    receptio.tempus_mittentis.praesens = VERUM;
+    receptio.tempus_receptionis.millesimae_unix = 1764660815000;
+    receptio.tempus_receptionis.praesens = VERUM;
+    textus = imago_receptionem_scribere(&receptio, c->piscina);
+    CREDO_VERUM(_continet_literas(textus, "fons=\"mittens\""));
+    CREDO_VERUM(_continet_literas(textus, "fons=\"receptio\""));
+    CREDO_VERUM(imago_receptionem_legere(textus, c->piscina, &lecta));
+    CREDO_VERUM(lecta.tempus_mittentis.praesens);
+    CREDO_VERUM(lecta.tempus_mittentis.millesimae_unix
+        == 1764660812281);
+    CREDO_VERUM(lecta.tempus_receptionis.millesimae_unix
+        == 1764660815000);
+
+    CREDO_GRADUS("tempus mittentis absens");
+    receptio.tempus_mittentis.praesens = FALSUM;
+    textus = imago_receptionem_scribere(&receptio, c->piscina);
+    CREDO_FALSUM(_continet_literas(textus, "fons=\"mittens\""));
+    CREDO_VERUM(imago_receptionem_legere(textus, c->piscina, &lecta));
+    CREDO_FALSUM(lecta.tempus_mittentis.praesens);
+    CREDO_VERUM(lecta.tempus_receptionis.praesens);
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "inspicere", _inspicere_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "signum tantum", _signum_tantum_probare, NIHIL, NIHIL, NIHIL,
@@ -1526,6 +2120,12 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "memoria", _memoria_probare, NIHIL, NIHIL, "gravis lentus",
         NIHIL },
+    { "recordum", _recordum_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sine loco", _sine_loco_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "regeneratio", _regeneratio_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "receptiones", _receptiones_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "identitas", _identitas_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tempora", _tempora_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

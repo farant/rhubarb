@@ -72,6 +72,7 @@
 #include "imago_profilum.h"
 
 /* <aedilis corpus="lib/imago_photographica.c"/> */
+/* <aedilis corpus="lib/imago_photographica_recordum.c"/> */
 
 #define IMAGO_PHOTOGRAPHICA_RECEPTA_VERSIO    I
 
@@ -204,7 +205,11 @@ nomen structura {
 /*
  * imago_recordum_facere - SHA-256, inspectio, et exemplar PNG unum per
  * latus in 'latera' (spec: 256, 1600). exemplaria[k] = octeti PNG
- * lateris k (in piscina); vocans eos servat.
+ * lateris k (in piscina; NIHIL licet); vocans eos servat. Numerus
+ * supra IMAGO_PHOTOGRAPHICA_EXEMPLARIA_MAXIMA ad eum truncatur; 0 =
+ * inspectio sola. Memoria: erectiones in eadem piscina summantur (una
+ * per latus). Identitas captionis ex EXIF (vacua sine
+ * DateTimeOriginal). In defectu recordum quantum notum est fert.
  */
 ImagoPhotographicaStatus
 imago_recordum_facere (
@@ -217,7 +222,11 @@ imago_recordum_facere (
                           ImagoRecordum* recordum,
                                  chorda* exemplaria);
 
-/* textus STML (legibilis homini et horreo); legere FALSUM si malum */
+/* textus STML (legibilis homini et horreo); legere FALSUM si malum.
+ * Forma in lib/imago_photographica_recordum.c. Textus liber
+ * (fabricator, exemplar, identitas, mittens, nota) per %XX effugitur
+ * ('%', '"', '&', '<', '>', octeti < 0x20 et >= 0x7F): STML valores
+ * attributorum non effugit. scribere(legere(t)) == t. */
 chorda
 imago_recordum_scribere (
     constans ImagoRecordum* recordum,
