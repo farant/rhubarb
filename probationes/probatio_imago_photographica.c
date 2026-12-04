@@ -2335,6 +2335,16 @@ _via_vera_probare (
 #define MORA_HOSTILIS   600000
 #define PAGINA_MAGNA    (XVI * MXXIV)
 
+/* in filio: exit() quisquam (piscina_allocare fatalis exire(I)
+ * vocat) in signum vertitur - credo exitum normalem cum quovis codice
+ * praeterire sinit; finis bonus per _exit (credo_processus_filium_
+ * finire) hunc tractatorem non vocat */
+interior vacuum
+_exitus_vetitus (vacuum)
+{
+    abort();
+}
+
 /* regio 'spatium' octetorum cui regio NON MAPPATA sequitur: lectio
  * ultra datum + mensura = SIGSEGV (receptum probatio_imago_hostilis) */
 interior i8*
@@ -2485,6 +2495,7 @@ _hostilis_verrere (
                          i32  conatus   = 0;
                          i32  imagines  = 0;
 
+    (vacuum)atexit(_exitus_vetitus);
     si (piscina == NIHIL || custodia == NIHIL)
     {
         imprimere("  FRACTURA %s: praeparatio\n", titulus);
@@ -2602,6 +2613,175 @@ _hostilis_probare (
         "png corruptio+crc"), MORA_HOSTILIS);
 }
 
+
+/* ==================================================
+ * Circulus structurae (recensio finalis): legere(scribere(r)) per
+ * CAMPOS, non per textum - scribere(legere(t)) == t vitia stabilia non
+ * videt (vacuum -> "true" iterum nudum scribitur)
+ * ================================================== */
+
+/* receptio cum nota et mittente datis; redde notam lectam */
+interior chorda
+_nota_circumire (
+    constans character* nota,
+    constans character* mittens,
+               Piscina* piscina,
+                chorda* mittens_lectus)
+{
+    ImagoReceptio receptio;
+    ImagoReceptio lecta;
+           chorda vacua;
+
+    memset(&receptio, 0, magnitudo(receptio));
+    receptio.nota = chorda_ex_literis(nota, piscina);
+    receptio.mittens = chorda_ex_literis(mittens, piscina);
+    receptio.tempus_receptionis.praesens = VERUM;
+    receptio.tempus_receptionis.millesimae_unix = 1764660815000;
+    vacua.datum = NIHIL;
+    vacua.mensura = 0;
+    *mittens_lectus = vacua;
+    si (!imago_receptionem_legere(imago_receptionem_scribere(&receptio,
+        piscina), piscina, &lecta))
+    {
+        redde chorda_ex_literis("<legi non potuit>", piscina);
+    }
+    *mittens_lectus = lecta.mittens;
+    redde lecta.nota;
+}
+
+interior vacuum
+_circulus_structurae_probare (
+    CredoContextus* c)
+{
+    ImagoRecordum r;
+    ImagoRecordum lectum;
+           chorda mittens;
+
+    CREDO_GRADUS("sine Make/Model");
+    (vacuum)imago_recordum_facere(_fons(c->piscina).datum,
+        (i32)_fons(c->piscina).mensura, LATERA, 0, NIHIL, c->piscina,
+        &r, NIHIL);
+    CREDO_LITERAE_AEQUALES(r.exif.fabricator, "");
+    CREDO_VERUM(imago_recordum_legere(imago_recordum_scribere(&r,
+        c->piscina), c->piscina, &lectum));
+    CREDO_LITERAE_AEQUALES(lectum.exif.fabricator, "");
+    CREDO_LITERAE_AEQUALES(lectum.exif.exemplar, "");
+    CREDO_AEQUALIS_I32(lectum.identitas_captionis.mensura, 0);
+
+    CREDO_GRADUS("receptio sine nota et mittente");
+    CREDO_AEQUALIS_I32(_nota_circumire("", "", c->piscina,
+        &mittens).mensura, 0);
+    CREDO_AEQUALIS_I32(mittens.mensura, 0);
+
+    CREDO_GRADUS("textus ut est");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("  margo  ", "a",
+        c->piscina, &mittens), "  margo  ");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("prima\nsecunda",
+        "a", c->piscina, &mittens), "prima\nsecunda");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("dixit \"ita\"\tet",
+        "a", c->piscina, &mittens), "dixit \"ita\"\tet");
+
+    /* STML: '\r' repraesentari non potest, cursus spatiorum in margine
+     * cum linea nova trivia est - recordum normalizat, lex in capite */
+    CREDO_GRADUS("normalizatio CR et marginum");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("a\r\nb\rc", "a",
+        c->piscina, &mittens), "a\nb\nc");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("dixit \"ita\"\r\n",
+        "a", c->piscina, &mittens), "dixit \"ita\"");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("\n \"x\"", "a",
+        c->piscina, &mittens), "\"x\"");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("sine \n", "a",
+        c->piscina, &mittens), "sine");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_nota_circumire("\n\r\n", "a",
+        c->piscina, &mittens), "");
+    CREDO_CHORDA_AEQUALIS_LITERIS(mittens, "a");
+}
+
+
+/* ==================================================
+ * Memoria angusta (recensio finalis I2): piscina certae magnitudinis
+ * ab IV KiB ad III MiB; omnis fructus BENE cum pixelis aut MEMORIA cum
+ * ex nulla - numquam ruina (piscina_allocare fatalis erat)
+ * ================================================== */
+
+interior vacuum
+_angusta_verrere (
+    chorda d)
+{
+                         i32 latera[II];
+                         i32 k;
+                         i32 mensura;
+                         i32 memoriae  = 0;
+                         i32 bona      = 0;
+                       Imago ex;
+          ImagoPhotographiae de;
+    ImagoPhotographicaStatus status;
+
+    (vacuum)atexit(_exitus_vetitus);
+    latera[0] = 0;
+    latera[I] = CCLVI;
+    per (k = 0; k < II; k++)
+    {
+        per (mensura = IV * MXXIV; mensura <= III * MXXIV * MXXIV;
+            mensura += XVI * MXXIV)
+        {
+            Piscina* p = piscina_generare_certae_magnitudinis("angusta",
+                (memoriae_index)mensura);
+
+            si (p == NIHIL)
+            {
+                abort();
+            }
+            status = imago_photographiam_erigere(d.datum,
+                (i32)d.mensura,
+                latera[k], NIHIL, p, &ex, &de);
+            si (   status    == IMAGO_PHOTOGRAPHICA_BENE
+                && ex.pixela != NIHIL)
+            {
+                bona++;
+            }
+            alioquin si (   status      == IMAGO_PHOTOGRAPHICA_MEMORIA
+                         && ex.pixela   == NIHIL && ex.latitudo == 0
+                         && ex.altitudo == 0)
+            {
+                memoriae++;
+            }
+            alioquin
+            {
+                imprimere("  FRACTURA angusta: latus %u mensura %u"
+                    " status %u\n", (insignatus integer)latera[k],
+                    (insignatus integer)mensura,
+                    (insignatus integer)status);
+                fflush(stdout);
+                abort();
+            }
+            piscina_destruere(p);
+        }
+    }
+    imprimere("  angusta: %u MEMORIA, %u BENE\n",
+        (insignatus integer)memoriae, (insignatus integer)bona);
+    fflush(stdout);
+    si (memoriae == 0 || bona == 0)
+    {
+        abort();
+    }
+}
+
+interior vacuum
+_memoria_angusta_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae f;
+                chorda jpeg;
+                   i32 sequentiae[I];
+
+    f              = _campi_telephoni();
+    sequentiae[0]  = I;
+    jpeg = _jpeg_cum_profilo(_jpeg_photographiae(&f, c->piscina),
+        PRIMARIAE_P3, sequentiae, I, I, c->piscina);
+    CREDO_NON_RUIT(_angusta_verrere(jpeg));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "inspicere", _inspicere_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "signum tantum", _signum_tantum_probare, NIHIL, NIHIL, NIHIL,
@@ -2625,6 +2805,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "receptiones", _receptiones_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "identitas", _identitas_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempora", _tempora_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "circulus structurae", _circulus_structurae_probare, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "memoria angusta", _memoria_angusta_probare, NIHIL, NIHIL,
+        "gravis", NIHIL },
     { "via vera", _via_vera_probare, NIHIL, NIHIL, "gravis lentus",
         NIHIL },
     { "hostilis", _hostilis_probare, NIHIL, NIHIL, "gravis lentus",

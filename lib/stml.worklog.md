@@ -1799,3 +1799,14 @@ and probatio_stml_aurea (:731) FRACTA.
   written.
 - Not done (rest of the wish): choosing the element form for LONG
   values for layout.
+
+## 2026-12-04 — correction to the 2026-12-02 entry (<@titulus=> round trip)
+
+The 2026-12-02 entry says spaces and bytes survive the element form and
+cites a measured round trip with a newline. True for INTERIOR newlines
+and for edge spaces/tabs, not for an edge whitespace run that CONTAINS
+a newline: that run is trivia in the element form and is dropped on
+read (`x "q"\n` reads `x "q"`). And CRLF becomes LF in every form
+(the CRLF law). Found by the imago_photographica final review (I1);
+the record layer now normalizes before writing. The STML behaviour is
+by design (trivia model) and unchanged.

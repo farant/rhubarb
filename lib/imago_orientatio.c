@@ -101,7 +101,8 @@ imago_orientare (
         ex.altitudo = 0;
         redde ex;
     }
-    ex.pixela = (i8*)piscina_allocare(piscina, (memoriae_index)octeti);
+    ex.pixela = (i8*)piscina_conari_allocare(piscina,
+        (memoriae_index)octeti);
     si (ex.pixela == NIHIL)
     {
         ex.latitudo = 0;

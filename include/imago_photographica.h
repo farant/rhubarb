@@ -224,8 +224,11 @@ imago_recordum_facere (
 
 /* textus STML (legibilis homini et horreo); legere FALSUM si malum.
  * Forma in lib/imago_photographica_recordum.c. Textus liber
- * (fabricator, exemplar, identitas, mittens, nota) ut est: valor cum
- * '"' in forma <@titulus=> (stml_attributum_addere).
+ * (fabricator, exemplar, identitas, mittens, nota): valor cum '"' in
+ * forma <@titulus=> (stml_attributum_addere). NORMALIZATUR quia STML
+ * id non reddit: "\r\n" et "\r" -> "\n", cursus spatiorum in margine
+ * qui lineam novam continet removetur, vacuum = absens. Ergo
+ * legere(scribere(r)) campos normalizatos reddit et
  * scribere(legere(t)) == t. */
 chorda
 imago_recordum_scribere (

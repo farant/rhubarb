@@ -219,7 +219,8 @@ _ex_jpeg (
     {
         redde IMAGO_PROFILUM_MALUM;
     }
-    profilum = (i8*)piscina_allocare(piscina, (memoriae_index)summa
+    profilum = (i8*)piscina_conari_allocare(piscina,
+        (memoriae_index)summa
         + I);
     si (profilum == NIHIL)
     {
@@ -276,7 +277,7 @@ _ex_iccp (
     {
         redde IMAGO_PROFILUM_MALUM;
     }
-    profilum = (i8*)piscina_allocare(piscina,
+    profilum = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)declarata);
     si (profilum == NIHIL)
     {

@@ -63,7 +63,7 @@ imago_deminutorem_aperire (
         redde NIHIL;
     }
 
-    d = (ImagoDeminutor*)piscina_allocare(piscina,
+    d = (ImagoDeminutor*)piscina_conari_allocare(piscina,
         (memoriae_index)magnitudo(ImagoDeminutor));
     si (d == NIHIL)
     {
@@ -76,17 +76,17 @@ imago_deminutorem_aperire (
     d->area             = (i64)latitudo_fontis * (i64)altitudo_fontis;
     d->versus_proximus  = 0;
     d->destinatio       = 0;
-    d->columna_prima = (i32*)piscina_allocare(piscina,
+    d->columna_prima = (i32*)piscina_conari_allocare(piscina,
         (memoriae_index)latitudo_fontis * magnitudo(i32));
-    d->pars_prima = (i32*)piscina_allocare(piscina,
+    d->pars_prima = (i32*)piscina_conari_allocare(piscina,
         (memoriae_index)latitudo_fontis * magnitudo(i32));
-    d->praesens = (i64*)piscina_allocare(piscina,
+    d->praesens = (i64*)piscina_conari_allocare(piscina,
         (memoriae_index)latitudo * IV * magnitudo(i64));
-    d->proximus = (i64*)piscina_allocare(piscina,
+    d->proximus = (i64*)piscina_conari_allocare(piscina,
         (memoriae_index)latitudo * IV * magnitudo(i64));
     d->ex.latitudo = latitudo;
     d->ex.altitudo = altitudo;
-    d->ex.pixela = (i8*)piscina_allocare(piscina,
+    d->ex.pixela = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)latitudo * altitudo * IV);
     si (   d->columna_prima == NIHIL || d->pars_prima == NIHIL
         || d->praesens      == NIHIL || d->proximus == NIHIL

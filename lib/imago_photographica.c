@@ -254,7 +254,7 @@ _copiare (
     ex->latitudo  = relatio->latitudo;
     ex->altitudo  = relatio->altitudo;
     gradus        = (i64)relatio->latitudo * IV;
-    ex->pixela = (i8*)piscina_allocare(piscina,
+    ex->pixela = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)(gradus * relatio->altitudo));
     si (ex->pixela == NIHIL)
     {

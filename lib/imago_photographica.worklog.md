@@ -298,3 +298,36 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
 - Docs: lib/imago_photographica.interrogationes.stml (upright at 1600,
   same shot across uploads, why no location), MAP graphics box, spec
   AUDIENDA closed (Fire tablets stays open: no device run).
+
+## 2026-12-04 — final whole-branch review: fix pass (C1, I1, I2)
+
+Fresh reviewer over fc12a0339..b58fb5f87: "With fixes". Three findings
+fixed, each with a test red first; minors deferred (plan ledger).
+
+- C1: empty free text (no Make/Model; receipt without note/sender) was
+  written as a BARE attribute (house STML interns a="" as NIHIL and
+  the pretty writer emits it bare) and read back as "true". The T7
+  tests and the T10 sweep compared text (scribere(legere(t)) == t),
+  which stays stable because "true" is written bare again. Now an
+  empty value is an ABSENT attribute. New section `circulus
+  structurae` compares FIELDS after write -> read.
+- I1: STML cannot represent '\r' (CRLF law), and a whitespace run at a
+  value's edge that contains a newline is trivia in the <@t=> element
+  form (quoted values only; inline values kept edges and even a lone
+  CR). The record now normalizes ALL free text before writing, one rule
+  whatever form STML picks: CRLF and CR -> LF; an edge whitespace run
+  containing a newline is removed. Header and file comment state it;
+  edge spaces/tabs without a newline and interior lines are kept.
+- I2: every allocation in the new libraries used piscina_allocare,
+  which exit(1)s on failure, so the NIHIL checks were dead and
+  MEMORIA unreachable. Now piscina_conari_allocare (deminutio,
+  orientatio, photographica, profilum, recordum identity). Section
+  `memoria angusta`: fixed arenas 4 KiB..3 MiB step 16 KiB, latus 0
+  and 256, on the tag-6 JPEG with P3: 92 MEMORIA (ex empty), 292 BENE,
+  no crash.
+- TEST HARNESS LESSON: CREDO_NON_RUIT passes a child that EXITS with
+  any code (credo: an exit code is not a crash) - the fatal piscina
+  path exit(1)s, so the first version of the test passed while the
+  child died. Children now register atexit(abort); the good path ends
+  with _exit and skips it. The hostile sweep's children got the same
+  guard (they had the same blind spot).

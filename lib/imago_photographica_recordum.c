@@ -22,12 +22,17 @@
  *     <tempus fons="receptio" millesimae="..."/>
  *   </receptio>
  *
- * TEXTUS LIBER (fabricator, exemplar, identitas, mittens, nota) ut est
- * scribitur: stml_attributum_addere valorem cum '"' in forma elementi
- * attributi ponit (<@exemplar=>x "q" &amp; ...</>, par. 6.3; scriptor
- * olim documentum fractum scribebat, emendatum 2026-12-02), et
- * stml_attributum_capere utramque formam legit. Iter circulare sine
- * damno, sine effugio proprio.
+ * TEXTUS LIBER (fabricator, exemplar, identitas, mittens, nota):
+ * stml_attributum_addere valorem cum '"' in forma elementi attributi
+ * ponit (<@exemplar=>x "q" &amp; ...</>, par. 6.3), et
+ * stml_attributum_capere utramque formam legit. Duo tamen STML non
+ * reddit, ergo recordum ante scriptionem NORMALIZAT (_textum_addere;
+ * recensio finalis 2026-12-03): fines linearum "\r\n" et "\r" ->
+ * "\n" ('\r' in textu STML repraesentari non potest), et cursus
+ * spatiorum in margine qui lineam novam continet removetur (trivia in
+ * forma elementi). Valor vacuus attributum ABSENS est (a="" ut NIHIL
+ * internatur et nudum "true" legeretur). Spatia et tabulae in
+ * margine sine linea nova, lineae interiores, octeti ceteri servantur.
  *
  * IDENTITAS (D13 emendata): fabricator|exemplar|DateTimeOriginal|
  * millesimae (III cifrae)|offset (vacuum si ignotum). Sine
@@ -88,6 +93,99 @@ _numerum_addere (
 
     _numerum_ponere(buf, valor, I);
     stml_attributum_addere(nodus, piscina, intern, titulus, buf);
+}
+
+/* TEXTUS LIBER in formam quam STML reddit (lex in capite): "\r\n" et
+ * "\r" -> "\n" (STML '\r' repraesentare non potest); cursus spatiorum
+ * (' ', '\t', '\n') in margine qui '\n' continet removetur (trivia in
+ * forma elementi attributi). Recensio finalis 2026-12-03. */
+interior b32
+_spatium (
+    i8 c)
+{
+    redde c == ' ' || c == '\t' || c == '\n';
+}
+
+interior chorda
+_textum_normalizare (
+    constans i8* datum,
+            i32  n,
+        Piscina* piscina)
+{
+    chorda  ex;
+        i8* p;
+       i32  k;
+       i32  m        = 0;
+       i32  initium  = 0;
+       i32  finis;
+       b32  nova    = FALSUM;
+
+    ex.datum    = NIHIL;
+    ex.mensura  = 0;
+    si (datum == NIHIL || n == 0)
+    {
+        redde ex;
+    }
+    p = (i8*)piscina_allocare(piscina, (memoriae_index)n);
+    per (k = 0; k < n; k++)
+    {
+        si (datum[k] == '\r')
+        {
+            p[m++] = '\n';
+            si (k + I < n && datum[k + I] == '\n')
+            {
+                k++;
+            }
+        }
+        alioquin
+        {
+            p[m++] = datum[k];
+        }
+    }
+    dum (initium < m && _spatium(p[initium]))
+    {
+        nova = nova || p[initium] == '\n';
+        initium++;
+    }
+    si (!nova)
+    {
+        initium = 0;
+    }
+    finis  = m;
+    nova   = FALSUM;
+    dum (finis > initium && _spatium(p[finis - I]))
+    {
+        nova = nova || p[finis - I] == '\n';
+        finis--;
+    }
+    si (!nova)
+    {
+        finis = m;
+    }
+    ex.datum    = p + initium;
+    ex.mensura  = finis > initium ? finis - initium : 0;
+    redde ex;
+}
+
+/* textus liber normalizatus; vacuum = attributum ABSENS (STML a=""
+ * ut NIHIL internat, scriptor pulcher nudum scribit, lector "true"
+ * legit) */
+interior vacuum
+_textum_addere (
+              StmlNodus* nodus,
+                Piscina* piscina,
+    InternamentumChorda* intern,
+     constans character* titulus,
+            constans i8* datum,
+                    i32  n)
+{
+    chorda t = _textum_normalizare(datum, n, piscina);
+
+    si (t.mensura > 0)
+    {
+        stml_attributum_addere_chorda(nodus, piscina, intern, titulus,
+            t);
+    }
 }
 
 interior vacuum
@@ -154,7 +252,7 @@ _identitatem_facere (
         redde ex;
     }
     t = &e->captio.dies_hora;
-    p = (character*)piscina_allocare(piscina,
+    p = (character*)piscina_conari_allocare(piscina,
         (memoriae_index)(LXIV * II + LX));
     si (p == NIHIL)
     {
@@ -361,9 +459,11 @@ imago_recordum_scribere (
     }
 
     n = _liberum(radix, piscina, in, "instrumentum");
-    /* textus liber ut est: valor cum '"' -> <@titulus=> (par. 6.3) */
-    stml_attributum_addere(n, piscina, in, "fabricator", e->fabricator);
-    stml_attributum_addere(n, piscina, in, "exemplar", e->exemplar);
+    /* textus liber normalizatus; valor cum '"' -> <@titulus=> */
+    _textum_addere(n, piscina, in, "fabricator",
+        (constans i8*)e->fabricator, (i32)strlen(e->fabricator));
+    _textum_addere(n, piscina, in, "exemplar",
+        (constans i8*)e->exemplar, (i32)strlen(e->exemplar));
 
     n = _liberum(radix, piscina, in, "gps");
     stml_attributum_addere(n, piscina, in, "praesens",
@@ -379,8 +479,9 @@ imago_recordum_scribere (
     si (recordum->identitas_captionis.mensura > 0)
     {
         n = _liberum(radix, piscina, in, "identitas");
-        stml_attributum_addere_chorda(n, piscina, in, "captionis",
-            recordum->identitas_captionis);
+        _textum_addere(n, piscina, in, "captionis",
+            recordum->identitas_captionis.datum,
+            (i32)recordum->identitas_captionis.mensura);
     }
 
     per (k = 0; k < recordum->exemplaria_numerus
@@ -858,10 +959,10 @@ imago_receptionem_scribere (
     radix  = stml_elementum_creare(piscina, in, "receptio");
     _hex_addere(radix, piscina, in, "originalis",
         receptio->friatio_originalis);
-    stml_attributum_addere_chorda(radix, piscina, in, "mittens",
-        receptio->mittens);
-    stml_attributum_addere_chorda(radix, piscina, in, "nota",
-        receptio->nota);
+    _textum_addere(radix, piscina, in, "mittens",
+        receptio->mittens.datum, (i32)receptio->mittens.mensura);
+    _textum_addere(radix, piscina, in, "nota", receptio->nota.datum,
+        (i32)receptio->nota.mensura);
     _tempus_addere(radix, piscina, in, "mittens",
         &receptio->tempus_mittentis);
     _tempus_addere(radix, piscina, in, "receptio",
