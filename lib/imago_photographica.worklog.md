@@ -237,3 +237,29 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
   256 + 1600 (two erections summed in one piscina; 4 MB file held).
   The preview's banding on the walls is the viewer's palette — the
   PNG has 387k colours.
+
+## 2026-12-03 — T9 the real-road fixture
+
+- gps_delere.py walks every APP1 Exif block in the file (iPhone embeds
+  MPF secondary images; here only the primary had a GPS IFD) and
+  zeroes each GPS entry's value bytes in place: 15 entries, 147 value
+  bytes, 56 actually changed; length, offsets and pixels unchanged.
+- Checked: ImageMagick lists 16 GPS fields, all zero except GPSInfo
+  (the IFD pointer); mdimport finds no location keys; no original
+  coordinate triple, decimal form or GPS/latitude text anywhere in the
+  file. `sips -g all` lists no GPS fields even for the original, so it
+  proves nothing. One raw 8-byte hit was a coincidence with the 72/1
+  X/YResolution fields (IFD0 and IFD1).
+- LESSON: locating that hit printed which tag matched, which leaked a
+  whole-degree coordinate to the terminal. Checks on real location
+  data report counts and zero/non-zero only, never where or what.
+- Test `via vera` (gravis lentus): a fixture guard (_gps_nullum: GPS
+  IFD present, every value byte zero), erigere 1600 -> 1200x1600,
+  record (hash, identity, captio, gps praesens), both PNG copies
+  pinned by SHA-256 after Fran's look. Born red (fixture absent);
+  P1 skip orientation (library plant) red on dims + goldens; P2 the
+  unblanked original over the fixture red on the guard ALONE (pixels
+  identical, so only the guard can catch it) - restored by finally,
+  hash verified.
+- Fran approved committing the fixture with its non-location personal
+  content (room, capture time, maker note) on 2026-12-03.

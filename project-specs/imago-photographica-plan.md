@@ -680,3 +680,13 @@ uploads, all upright when viewed:
 
 All Display P3, `gps praesens="ita"`, no coordinate in any output.
 IMG_2316 vs ImageMagick colour-managed: PSNR 47.1 dB.
+
+**T9 (2026-12-03).** Fran: "yes, i think those are okay to commit".
+`gps_delere.py` (15 GPS entries zeroed in place, 3,883,032 bytes
+unchanged); ImageMagick / mdimport / whole-file search find no
+coordinates. `iphone_safari_6.jpg` + test `via vera` (fixture guard,
+1200×1600, captio 2026-12-02 01:33:32.281 −05:00, identity, PNG
+goldens `1ba7cbaa…` 256 and `5d28c18a…` 1600). Plants: orientation
+skipped (red on dims and goldens), unblanked original over the fixture
+(red on the guard alone).
+

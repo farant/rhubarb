@@ -26,6 +26,10 @@
  * DateTimeOriginal, SubSec, OffsetTimeOriginal, MakerNote, IFD GPS cum
  * rationalibus PLANE FICTIS) in fons.jpg insertum; nulla forma
  * rationalium in recordo, receptione aut exemplaribus (D6).
+ *
+ * VIA VERA (T9): iphone_safari_6.jpg, photographia vera telephoni
+ * (Franus 2026-12-03 permisit) cum IFD GPS IN LOCO nullato
+ * (gps_delere.py); custos fixi valores nullos ipse probat.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -2115,6 +2119,209 @@ _tempora_probare (
 }
 
 
+/* ==================================================
+ * Via vera (T9): photographia telephoni vera (IMG_2316, iPhone 15 Pro
+ * Max per Safari, orientatio VI), IFD GPS per gps_delere.py nullato.
+ * Exemplaria aurea post aspectum Frani (2026-12-03) fixa.
+ * ================================================== */
+
+#define VERA_VIA \
+    "probationes/fixa/imago_photographica/iphone_safari_6.jpg"
+
+/* numerus TIFF n octetorum (II aut IV) ordine dato */
+interior i64
+_tiff_numerus (
+     constans i8* p,
+             b32  ordo_magnus,
+             i32  n)
+{
+    i64 valor = 0;
+    i32 k;
+
+    per (k = 0; k < n; k++)
+    {
+        valor = (valor << VIII) | p[ordo_magnus ? k : n - I - k];
+    }
+    redde valor;
+}
+
+/* CUSTOS FIXI: IFD GPS primi APP1 Exif adest et OMNES octeti valorum
+ * eius nulli sunt (in introitu et extra). Redde numerum introituum, aut
+ * 0 si structura mala aut valor quisquam non nullus - photographia non
+ * deleta hic numquam stare potest. Numquam valores imprimit. */
+interior i32
+_gps_nullum (
+    chorda d)
+{
+    hic_manens constans i64 MAGNITUDINES[XIII] = {
+        0, I, I, II, IV, VIII, I, I, II, IV, VIII, IV, VIII
+    };
+             i64 p;
+             i64 basis;
+             i64 finis;
+             i64 ifd;
+             i64 gps = 0;
+             i64 numerus;
+             i64 k;
+             i64 j;
+             b32 ordo_magnus;
+
+    per (p = 0; p + X <= (i64)d.mensura; p++)
+    {
+        si (   d.datum[p] == 0xFF && d.datum[p + I] == 0xE1
+            && memcmp(d.datum + p + IV, "Exif\0\0", (size_t)VI) == 0)
+        {
+            frange;
+        }
+    }
+    si (p + X > (i64)d.mensura)
+    {
+        redde 0;
+    }
+    finis = p + II + _tiff_numerus(d.datum + p + II, VERUM, II);
+    basis = p + X;
+    si (finis > (i64)d.mensura || basis + VIII > finis)
+    {
+        redde 0;
+    }
+    ordo_magnus  = d.datum[basis] == 'M';
+    ifd          = basis + _tiff_numerus(d.datum + basis + IV,
+        ordo_magnus, IV);
+    si (ifd + II > finis)
+    {
+        redde 0;
+    }
+    numerus = _tiff_numerus(d.datum + ifd, ordo_magnus, II);
+    per (k = 0; k < numerus && ifd + II + XII * (k + I) <= finis; k++)
+    {
+        constans i8* introitus = d.datum + ifd + II + XII * k;
+
+        si (_tiff_numerus(introitus, ordo_magnus, II) == 0x8825)
+        {
+            gps = basis + _tiff_numerus(introitus + VIII, ordo_magnus,
+                IV);
+        }
+    }
+    si (gps == 0 || gps + II > finis)
+    {
+        redde 0;
+    }
+    numerus = _tiff_numerus(d.datum + gps, ordo_magnus, II);
+    per (k = 0; k < numerus; k++)
+    {
+         constans i8* introitus = d.datum + gps + II + XII * k;
+                 i64  genus;
+                 i64  n;
+                 i64  sedes;
+
+        si (gps + II + XII * (k + I) > finis)
+        {
+            redde 0;
+        }
+        genus  = _tiff_numerus(introitus + II, ordo_magnus, II);
+        n      = (genus < XIII ? MAGNITUDINES[genus] : I)
+            * _tiff_numerus(introitus + IV, ordo_magnus, IV);
+        sedes  = n <= IV ? (i64)(introitus + VIII - d.datum)
+            : basis + _tiff_numerus(introitus + VIII, ordo_magnus, IV);
+        si (sedes + n > finis)
+        {
+            redde 0;
+        }
+        per (j = 0; j < n; j++)
+        {
+            si (d.datum[sedes + j] != 0)
+            {
+                redde 0;
+            }
+        }
+    }
+    redde (i32)numerus;
+}
+
+/* friatio ut hex minusculae (LXV) */
+interior vacuum
+_hex_ponere (
+    constans i8* friatio,
+      character* hex)
+{
+    i32 k;
+
+    per (k = 0; k < XXXII; k++)
+    {
+        (vacuum)sprintf(hex + k * II, "%02x", (insignatus)friatio[k]);
+    }
+}
+
+interior vacuum
+_via_vera_probare (
+    CredoContextus* c)
+{
+                chorda d;
+                chorda exemplaria[II];
+                chorda textus;
+         ImagoRecordum r;
+                 Imago ex;
+    ImagoPhotographiae de;
+                    i8 friatio[XXXII];
+             character hex[LXV];
+
+    d = filum_legere_totum(VERA_VIA, c->piscina);
+    CREDO_NECESSE(d.mensura == 3883032);
+
+    CREDO_GRADUS("fixum sine loco");
+    CREDO_AEQUALIS_I32(_gps_nullum(d), XV);
+
+    CREDO_GRADUS("erigere 1600");
+    CREDO_AEQUALIS_I32((i32)imago_photographiam_erigere(d.datum,
+        (i32)d.mensura, MDC, NIHIL, c->piscina, &ex, &de),
+        (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    CREDO_AEQUALIS_I32(ex.latitudo, MCC);
+    CREDO_AEQUALIS_I32(ex.altitudo, MDC);
+    CREDO_AEQUALIS_I32(de.latitudo, 5712);
+    CREDO_AEQUALIS_I32(de.altitudo, 4284);
+    CREDO_AEQUALIS_I32(de.exif.orientatio, VI);
+    CREDO_AEQUALIS_I32((i32)de.profilum,
+        (i32)IMAGO_PROFILUM_DISPLAY_P3);
+    CREDO_VERUM(de.exif.gps_praesens);
+
+    CREDO_GRADUS("recordum");
+    CREDO_AEQUALIS_I32((i32)imago_recordum_facere(d.datum,
+        (i32)d.mensura, LATERA, II, NIHIL, c->piscina, &r, exemplaria),
+        (i32)IMAGO_PHOTOGRAPHICA_BENE);
+    sha256_friare(d.datum, (i32)d.mensura, friatio);
+    CREDO_OCTETI_AEQUALES(r.friatio, friatio, XXXII);
+    CREDO_VERUM(r.exif.gps_praesens);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.identitas_captionis,
+        "Apple|iPhone 15 Pro Max|2026:12:02 01:33:32|281|-05:00");
+    textus = imago_recordum_scribere(&r, c->piscina);
+    CREDO_VERUM(_continet_literas(textus, "dies=\"2026-12-02\""));
+    CREDO_VERUM(_continet_literas(textus, "hora=\"01:33:32\""));
+    CREDO_VERUM(_continet_literas(textus, "millesimae=\"281\""));
+    CREDO_VERUM(_continet_literas(textus, "offset=\"-05:00\""));
+    CREDO_VERUM(_continet_literas(textus, "fons=\"exif\""));
+    CREDO_VERUM(_continet_literas(textus, "fabricator=\"Apple\""));
+    CREDO_VERUM(_continet_literas(textus, "<gps praesens=\"ita\"/>"));
+
+    CREDO_GRADUS("exemplaria aurea");
+    CREDO_AEQUALIS_I32(r.exemplaria_numerus, II);
+    CREDO_AEQUALIS_I32(r.exemplaria[0].latitudo, CXCII);
+    CREDO_AEQUALIS_I32(r.exemplaria[0].altitudo, CCLVI);
+    CREDO_AEQUALIS_I32(r.exemplaria[I].latitudo, MCC);
+    CREDO_AEQUALIS_I32(r.exemplaria[I].altitudo, MDC);
+    _hex_ponere(r.exemplaria[0].friatio, hex);
+    CREDO_LITERAE_AEQUALES(hex,
+        "1ba7cbaa7d86f9ee94a22cf863223bac"
+        "084b16974800c88da2795a58ccf07384");
+    _hex_ponere(r.exemplaria[I].friatio, hex);
+    CREDO_LITERAE_AEQUALES(hex,
+        "5d28c18ae422504388f29ea6ee1f5a41"
+        "31e89869b74efa107f562217dcdaa270");
+    CREDO_FALSUM(_continet_literas(exemplaria[0], "eXIf"));
+    CREDO_FALSUM(_continet_literas(exemplaria[I], "eXIf"));
+    CREDO_FALSUM(_continet_literas(exemplaria[I], "Exif"));
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "inspicere", _inspicere_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "signum tantum", _signum_tantum_probare, NIHIL, NIHIL, NIHIL,
@@ -2138,6 +2345,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "receptiones", _receptiones_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "identitas", _identitas_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempora", _tempora_probare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "via vera", _via_vera_probare, NIHIL, NIHIL, "gravis lentus",
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

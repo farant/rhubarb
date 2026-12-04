@@ -8,6 +8,14 @@
 # tantum. Plana magna (24 MP, 48 MP) et PNG sine damno in probatione
 # scribuntur. Fixum congelatum: probatio sine cjpeg currit.
 #
+# iphone_safari_6.jpg (T9): photographia VERA (IMG_2316, iPhone 15 Pro
+# Max per Safari, 5712 x 4284, orientatio VI, Display P3), Franus
+# 2026-12-03 permisit. Non generatur: originale (cum GPS) numquam in
+# arbore. IFD GPS IN LOCO nullatum per gps_delere.py (longitudo et
+# offset intacta, pixela eadem):
+#   python3 -I gps_delere.py <originale.jpg> iphone_safari_6.jpg
+# probatio_imago_photographica 'via vera' valores nullos ipsa probat.
+#
 # Usus: ./probationes/fixa/imago_photographica/generare.sh
 
 set -eu
