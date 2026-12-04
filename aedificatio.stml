@@ -205,6 +205,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/scaena" provenientia="relatio"/>
   </actio>
+  <!-- arca (arca-plan-2 T10): volumina in situlam S3 sigillata -
+       init, seal, snapshot, restore, verify, status, rotate, phrase -->
+  <actio titulus="arca" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/arca_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/arca"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/arca/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/arca_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/arca" provenientia="relatio"/>
+  </actio>
   <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
        volumen, et pictura rei in loco ut latus $world eam pingeret -->
   <actio titulus="mundus" genus="institutio">

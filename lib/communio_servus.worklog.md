@@ -153,3 +153,27 @@ small HTML page). Calls:
   leaves the state-changing URL.
 - Device titles: 1..64 bytes, no control characters (no newlines in the mail
   from our domain) - otherwise 400, the same for known and unknown addresses.
+
+## 2026-12-02 - "servus" is now the volume's incarnation (arca plan 2 T9)
+
+The two answers that name the server (`POST /communio/apparatus` and
+`GET /communio/acta`) send `arca_volumen_incarnatio(s->volumen)`
+instead of `volumen_replica`. For a volume that was never restored
+the two are the same string, so nothing changes for live devices.
+After a restore from the arca the replica id is kept and the
+incarnation is new, so every client sees "another server", zeroes
+both cursors, binds again and pushes everything from the start (the
+server already drops acts it has, by identity). That is how an act a
+device pushed after the last sealing run gets back onto the server.
+
+This file now includes `arca_volumen.h`, which links `arca_volumen.c`
+and `arca_segmentum.c` into anything that links the server. No hand
+source list names `communio_servus.c` (checked), so no runner broke.
+
+Found while writing the test, not a bug in this change: the server's
+own tables (`communio_apparatus`, `communio_membra`,
+`communio_permissi`, `cives`, `pulsus_*`) are not derived from acts.
+A restore brings them back as of the SNAPSHOT used, not as of the
+last segment. A device registered after that snapshot is unknown to
+the restored server and must be registered again. See the arca
+worklog, plan 2 T9.
