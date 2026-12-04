@@ -2248,4 +2248,28 @@
     <forma textus="oneratio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="onerationis" casus="genitivus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="datetimeoriginal" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF DateTimeOriginal (0x9003): tempus captionis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="offsettimeoriginal" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF OffsetTimeOriginal (0x9011): offset zonae captionis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="subsectimeoriginal" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF SubSecTimeOriginal (0x9291): fractiones secundi captionis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="datetime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF DateTime (0x0132); etiam typi temporis nomen; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="subsectime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF SubSecTime (0x9290); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="subsec" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="praefixum tagorum EXIF SubSec*; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="offsettime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF OffsetTime (0x9010); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="yresolution" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag TIFF YResolution (0x011B); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="imagemagick" lingua="anglica" classis="nomen-proprium" contextus="anglicus" nota="ImageMagick (instrumentum imaginum externum, solum in probationibus/mensuris); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="xmllint" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="xmllint (libxml2), instrumentum externum comparationis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="memchr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio C memchr (string.h); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="mdimport" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="mdimport (macOS Spotlight), instrumentum inspectionis metadatorum; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="psnr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="PSNR (peak signal-to-noise ratio), mensura similitudinis imaginum; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="app1" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="segmentum JPEG APP1 (Exif, XMP); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="app2" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="segmentum JPEG APP2 (ICC_PROFILE, MPF); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="mpf" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="MPF (Multi-Picture Format): imagines secundariae in JPEG; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="ifd0" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="IFD0 TIFF/EXIF (directorium imaginis primae); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="ifd1" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="IFD1 TIFF/EXIF (directorium imaguncula); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="hdr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="HDR (high dynamic range); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="sdr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="SDR (standard dynamic range); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="cicp" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="fragmentum PNG cICP (code points coloris, H.273); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="wtpt" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag ICC wtpt (punctum album); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="rxyz" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag ICC rXYZ (primaria rubra); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="s15fixed16" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="typus ICC s15Fixed16Number; imago_photographica 2026-12-04"/>
 </glossarium>
