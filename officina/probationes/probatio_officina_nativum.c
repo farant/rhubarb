@@ -1269,12 +1269,14 @@ _sectio_dorsum_recusatio_operationis (
         "\n"
         "functio $main () -> s32\n"
         "@initium:\n"
-        "    %p = addere.s16 7, 1\n"
+        "    %f = movere.f64 1.5\n"
+        "    %p = et.f64 %f, %f\n"
         "    redde 42\n");
     CREDO_NECESSE_NON_NIHIL (m);
+    /* (olim addere.s16: angusta a M5b II.7 compilantur) */
     CREDO_FALSUM (_nativam_facere(c->piscina, m, "main", &causa));
     CREDO_VERUM (chorda_aequalis_literis(causa,
-        "operatio addere nondum nativa"));
+        "operatio et nondum nativa"));
     exitus = machinula_currere(m, _ch("main"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)XLII);
@@ -2293,7 +2295,8 @@ _sectio_dorsum_recusationes (
         "\n"
         "functio $g (s32 %a) -> s32\n"
         "@initium:\n"
-        "    %p = addere.s16 %a, 1\n"
+        "    %f = movere.f64 1.5\n"
+        "    %p = et.f64 %f, %f\n"
         "    %b = addere.s32 %a, 1\n"
         "    redde %b\n"
         "\n"
@@ -6921,6 +6924,310 @@ _corpus_conferre (
     CREDO_AEQUALIS_S32 (differentes, ZEPHYRUM);
 }
 
+
+/* ==================================================
+ * DORSUM M5b II.7: operationes angustae (VIII et XVI bitorum).
+ * Omnis operatio x typus x par valorum orae: interpretata, deinde
+ * nativa, classis AEQUALE (halitus divisionis per zephyrum inclusi).
+ * Formae: _r ambo registra (lecta ut s32, NON aptata), _i immediatum
+ * dextrum, _s immediatum sinistrum, _p comparatio in ramum plicata.
+ * ================================================== */
+
+#define ANGUSTA_VALORES  XII
+#define ANGUSTA_PARIA    (ANGUSTA_VALORES * ANGUSTA_VALORES)
+#define ANGUSTA_BINARIA  ZEPHYRUM
+#define ANGUSTA_UNARIA   I
+#define ANGUSTA_COMPARANS II
+
+nomen structura {
+    constans character* titulus;
+                   s32  genus;
+} OperatioAngusta;
+
+hic_manens constans OperatioAngusta OPERATIONES_ANGUSTAE[] = {
+    { "addere", ANGUSTA_BINARIA },
+    { "subtrahere", ANGUSTA_BINARIA },
+    { "multiplicare", ANGUSTA_BINARIA },
+    { "dividere", ANGUSTA_BINARIA },
+    { "residuum", ANGUSTA_BINARIA },
+    { "et", ANGUSTA_BINARIA },
+    { "vel", ANGUSTA_BINARIA },
+    { "aut", ANGUSTA_BINARIA },
+    { "sinistrorsum", ANGUSTA_BINARIA },
+    { "dextrorsum", ANGUSTA_BINARIA },
+    { "negare", ANGUSTA_UNARIA },
+    { "complementum", ANGUSTA_UNARIA },
+    { "aequalis", ANGUSTA_COMPARANS },
+    { "inaequalis", ANGUSTA_COMPARANS },
+    { "minor", ANGUSTA_COMPARANS },
+    { "minor_aequalis", ANGUSTA_COMPARANS },
+    { "maior", ANGUSTA_COMPARANS },
+    { "maior_aequalis", ANGUSTA_COMPARANS }
+};
+
+#define ANGUSTAE_OPERATIONES XVIII
+
+/* orae plani (0, -1, 127, 128, 255, 32767, 32768, 65535) + numeri
+ * gyri (1, 3, 9: 9 sub typo VIII bitorum est 1) + 200 */
+hic_manens constans s32 VALORES_ANGUSTI[ANGUSTA_VALORES] = {
+    0, -1, 127, 128, 255, 32767, 32768, 65535, 1, 3, 9, 200
+};
+
+#define CAPUT_ANGUSTAE \
+    "functio $%s_%s () -> s32\n" \
+    "@initium:\n" \
+    "    %%p = locus $sin\n" \
+    "    %%a = legere.s32 %%p\n" \
+    "    %%q = locus $dex\n" \
+    "    %%b = legere.s32 %%q\n"
+
+/* textum moduli pro typo uno struit; NIHIL si memoria deest */
+interior character*
+_textum_angustum_struere (
+               Piscina* piscina,
+    constans character* typus,
+                   s32  immediatum)
+{
+    memoriae_index  capacitas  = (memoriae_index)LXIV * MXXIV;
+         character* textus     = piscina_allocare(piscina, capacitas);
+         character* cursor     = textus;
+               s32  k;
+
+    si (textus == NIHIL)
+    {
+        redde NIHIL;
+    }
+    cursor += sprintf(cursor,
+        "modulus \"probatio/angusta_%s.medulla\"\n"
+        "\n", typus);
+    per (k = ZEPHYRUM; k < ANGUSTAE_OPERATIONES; k++)
+    {
+        constans character* op = OPERATIONES_ANGUSTAE[k].titulus;
+
+        si (OPERATIONES_ANGUSTAE[k].genus == ANGUSTA_UNARIA)
+        {
+            cursor += sprintf(cursor, CAPUT_ANGUSTAE
+                "    %%r = %s.%s %%a\n"
+                "    redde %%r\n\n", op, "r", op, typus);
+            perge;
+        }
+        cursor += sprintf(cursor, CAPUT_ANGUSTAE
+            "    %%r = %s.%s %%a, %%b\n"
+            "    redde %%r\n\n", op, "r", op, typus);
+        cursor += sprintf(cursor, CAPUT_ANGUSTAE
+            "    %%r = %s.%s %%a, %d\n"
+            "    redde %%r\n\n", op, "i", op, typus, (int)immediatum);
+        cursor += sprintf(cursor, CAPUT_ANGUSTAE
+            "    %%r = %s.%s %d, %%b\n"
+            "    redde %%r\n\n", op, "s", op, typus, (int)immediatum);
+        si (OPERATIONES_ANGUSTAE[k].genus == ANGUSTA_COMPARANS)
+        {
+            cursor += sprintf(cursor, CAPUT_ANGUSTAE
+                "    %%c = %s.%s %%a, %%b\n"
+                "    ramus %%c -> @ita | @non\n"
+                "@ita:\n"
+                "    redde 7\n"
+                "@non:\n"
+                "    redde 3\n\n", op, "p", op, typus);
+        }
+    }
+    cursor += sprintf(cursor,
+        "datum $sin magnitudo 4 ordinatio 4\n"
+        "    octeti 00000000\n"
+        "datum $dex magnitudo 4 ordinatio 4\n"
+        "    octeti 00000000\n");
+    si ((memoriae_index)(cursor - textus) >= capacitas)
+    {
+        redde NIHIL;
+    }
+    redde textus;
+}
+
+/* functionem unam super omnia paria: interpretata, compilata, nativa.
+ * Numerum parium DIFFERENTIUM reddit (-I si dorsum recusat). */
+interior s32
+_angustam_conferre (
+        CredoContextus* c,
+             Machinula* m,
+    constans character* titulus,
+                   s32* sin,
+                   s32* dex)
+{
+               StatusCursus  ante[ANGUSTA_PARIA];
+               StatusCursus  post;
+         constans character* causa_classis;
+                     chorda  causa;
+                        s32  differentes = ZEPHYRUM;
+                        s32  a;
+                        s32  b;
+
+    per (a = ZEPHYRUM; a < ANGUSTA_VALORES; a++)
+    {
+        per (b = ZEPHYRUM; b < ANGUSTA_VALORES; b++)
+        {
+            *sin = VALORES_ANGUSTI[a];
+            *dex = VALORES_ANGUSTI[b];
+            ante[a * ANGUSTA_VALORES + b] = _statum_capere(c->piscina,
+                m, titulus);
+        }
+    }
+    si (!machinula_nativum_compilare(m, _ch(titulus), &causa))
+    {
+        imprimere("RECUSATA %s: %.*s\n", titulus, (int)causa.mensura,
+            (constans character*)causa.datum);
+        redde -I;
+    }
+    per (a = ZEPHYRUM; a < ANGUSTA_VALORES; a++)
+    {
+        per (b = ZEPHYRUM; b < ANGUSTA_VALORES; b++)
+        {
+            constans StatusCursus* prior =
+                &ante[a * ANGUSTA_VALORES + b];
+
+            *sin = VALORES_ANGUSTI[a];
+            *dex = VALORES_ANGUSTI[b];
+            post = _statum_capere(c->piscina, m, titulus);
+            si (_classem_conferre(prior, &post, &causa_classis)
+                != COLLATIO_AEQUALE)
+            {
+                si (differentes == ZEPHYRUM)
+                {
+                    imprimere("DISPAR %s(%d, %d): genus %d/%d codex "
+                        "%ld/%ld\n", titulus,
+                        (int)VALORES_ANGUSTI[a],
+                        (int)VALORES_ANGUSTI[b], (int)prior->genus,
+                        (int)post.genus, (long)prior->codex,
+                        (long)post.codex);
+                }
+                differentes++;
+            }
+        }
+    }
+    redde differentes;
+}
+
+/* ancorae: valores quos regula ipsa dicit (non solum 'nativa =
+ * interpretata') - post compilationem, ergo NATIVI */
+nomen structura {
+    constans character* typus;
+    constans character* functio;
+                   s32  sin;
+                   s32  dex;
+                   s32  genus;
+                   s64  codex;
+} AncoraAngusta;
+
+hic_manens constans AncoraAngusta ANCORAE_ANGUSTAE[] = {
+    { "i8", "addere_r", 255, 1, MACHINULA_BENE, 0 },
+    { "i8", "minor_r", 128, 127, MACHINULA_BENE, 0 },
+    { "i8", "sinistrorsum_r", 1, 9, MACHINULA_BENE, 2 },
+    { "i8", "multiplicare_r", 200, 200, MACHINULA_BENE, 64 },
+    { "i8", "dextrorsum_r", 128, 1, MACHINULA_BENE, 64 },
+    { "i8", "negare_r", 1, 0, MACHINULA_BENE, 255 },
+    { "i8", "complementum_r", 0, 0, MACHINULA_BENE, 255 },
+    { "i8", "dividere_r", 200, 32768, MACHINULA_VITIUM, 0 },
+    { "s8", "subtrahere_r", 128, 1, MACHINULA_BENE, 127 },
+    { "s8", "minor_r", 128, 127, MACHINULA_BENE, 1 },
+    { "s8", "minor_p", 128, 127, MACHINULA_BENE, 7 },
+    { "s8", "dividere_r", 128, -1, MACHINULA_BENE, -128 },
+    { "s8", "residuum_r", 128, -1, MACHINULA_BENE, 0 },
+    { "s8", "dextrorsum_r", 128, 1, MACHINULA_BENE, -64 },
+    { "s8", "aequalis_r", 255, -1, MACHINULA_BENE, 1 },
+    { "s8", "aequalis_i", -55, 0, MACHINULA_BENE, 1 },
+    { "s8", "residuum_r", 127, 0, MACHINULA_VITIUM, 0 },
+    { "i16", "multiplicare_r", 65535, 65535, MACHINULA_BENE, 1 },
+    { "i16", "addere_r", 65535, 1, MACHINULA_BENE, 0 },
+    { "i16", "minor_r", 32768, 32767, MACHINULA_BENE, 0 },
+    { "i16", "sinistrorsum_r", 1, 17, MACHINULA_BENE, 2 },
+    { "s16", "minor_r", 32768, 32767, MACHINULA_BENE, 1 },
+    { "s16", "addere_r", 32767, 1, MACHINULA_BENE, -32768 },
+    { "s16", "dividere_r", 32768, -1, MACHINULA_BENE, -32768 },
+    { "s16", "maior_aequalis_p", 65535, 0, MACHINULA_BENE, 3 }
+};
+
+#define ANCORAE_ANGUSTAE_NUMERUS XXV
+
+interior vacuum
+_sectio_dorsum_angusta (
+    CredoContextus* c)
+{
+    hic_manens constans character* typi[] = {
+        "i8", "s8", "i16", "s16"
+    };
+    hic_manens constans character* formae[] = { "r", "i", "s", "p" };
+                              s32  t;
+
+    per (t = ZEPHYRUM; t < IV; t++)
+    {
+        /* immediatum: 201 sub VIII bitis -55 aut 201 (gyrus 1), 40001
+         * sub XVI bitis -25535 aut 40001 (gyrus 1) */
+        character* textus = _textum_angustum_struere(c->piscina,
+            typi[t], (t < II) ? (s32)201 : (s32)40001);
+        Machinula* m;
+              s32* sin;
+              s32* dex;
+              s32  k;
+              s32  f;
+
+        CREDO_NECESSE_NON_NIHIL (textus);
+        CREDO_NECESSE (_parare(c->piscina));
+        m = _machinulam_parare(c->piscina, textus);
+        CREDO_NECESSE_NON_NIHIL (m);
+        sin = conexio_sedes_quaerere(_conexio_sectionis, _ch("sin"));
+        dex = conexio_sedes_quaerere(_conexio_sectionis, _ch("dex"));
+        CREDO_NECESSE_NON_NIHIL (sin);
+        CREDO_NECESSE_NON_NIHIL (dex);
+        per (k = ZEPHYRUM; k < ANGUSTAE_OPERATIONES; k++)
+        {
+            s32 genus   = OPERATIONES_ANGUSTAE[k].genus;
+            s32 formae_numerus = (genus == ANGUSTA_UNARIA) ? I
+                : ((genus == ANGUSTA_COMPARANS) ? IV : III);
+
+            per (f = ZEPHYRUM; f < formae_numerus; f++)
+            {
+                character titulus[LXIV];
+
+                sprintf(titulus, "%s_%s",
+                    OPERATIONES_ANGUSTAE[k].titulus, formae[f]);
+                CREDO_AEQUALIS_S32 (_angustam_conferre(c, m, titulus,
+                    sin, dex), ZEPHYRUM);
+            }
+        }
+        per (k = ZEPHYRUM; k < ANCORAE_ANGUSTAE_NUMERUS; k++)
+        {
+            constans AncoraAngusta* ancora = &ANCORAE_ANGUSTAE[k];
+                      StatusCursus  s;
+
+            si (strcmp(ancora->typus, typi[t]) != ZEPHYRUM)
+            {
+                perge;
+            }
+            *sin  = ancora->sin;
+            *dex  = ancora->dex;
+            s     = _statum_capere(c->piscina, m, ancora->functio);
+            si (   s.genus != ancora->genus
+                || (   s.genus == MACHINULA_BENE
+                    && s.codex != ancora->codex))
+            {
+                imprimere("ANCORA %s %s(%d, %d): genus %d codex %ld\n",
+                    ancora->typus, ancora->functio, (int)ancora->sin,
+                    (int)ancora->dex, (int)s.genus, (long)s.codex);
+            }
+            CREDO_AEQUALIS_S32 (s.genus, ancora->genus);
+            si (s.genus == MACHINULA_BENE)
+            {
+                CREDO_VERUM (s.codex == ancora->codex);
+            }
+            alioquin
+            {
+                CREDO_VERUM (chorda_aequalis_literis(s.nuntius,
+                    "divisio per zephyrum"));
+            }
+        }
+        _sectionem_purgare(c);
+    }
+}
+
 /* fixa/scalaria.c: orae 0, +-1, INT_MIN, INT_MAX; NaN fluitantibus.
  * EXCLUSA nominata: summa(INT_MAX) numquam desinit (i <= n semper) */
 interior vacuum
@@ -7444,6 +7751,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         _sectio_dorsum_aggregata_fluitantia,
         _sectionem_parare, _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum nullus", _sectio_dorsum_nullus, _sectionem_parare,
+        _sectionem_purgare, NIHIL, NIHIL },
+    { "dorsum angusta", _sectio_dorsum_angusta, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
     /* gravis: recursio INTERPRETATA sine fine (collatio classis
      * 'recursio') stivam regionis machinulae totam tangit - apex

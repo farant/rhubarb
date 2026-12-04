@@ -196,18 +196,19 @@ _typus_fluitans (
 }
 
 interior b32
-_typus_integer_latus (
-    s32 typus)
-{
-    redde typus == MEDULLA_TYPUS_I32 || typus == MEDULLA_TYPUS_S32
-        || typus == MEDULLA_TYPUS_I64 || typus == MEDULLA_TYPUS_S64;
-}
-
-interior b32
 _typus_integer (
     s32 typus)
 {
     redde typus >= MEDULLA_TYPUS_I8 && typus <= MEDULLA_TYPUS_S64;
+}
+
+/* typus integer VIII aut XVI bitorum */
+interior b32
+_typus_angustus (
+    s32 typus)
+{
+    redde typus == MEDULLA_TYPUS_I8 || typus == MEDULLA_TYPUS_S8
+        || typus == MEDULLA_TYPUS_I16 || typus == MEDULLA_TYPUS_S16;
 }
 
 /* typus signatus XXXII bitorum aut minor: registrum eo scriptum
@@ -980,7 +981,8 @@ _typi_instructionis_probare (
     casus MEDULLA_OP_MINOR_AEQUALIS:
     casus MEDULLA_OP_MAIOR:
     casus MEDULLA_OP_MAIOR_AEQUALIS:
-        si (   !_typus_integer_latus(ins->typus)
+        /* integra angusta (VIII, XVI) per _angustam_emittere */
+        si (   !_typus_integer(ins->typus)
             && !_typus_fluitans(ins->typus))
         {
             _operationem_recusare(k, ins->op);
@@ -1067,7 +1069,7 @@ _typi_instructionis_probare (
         redde VERUM;
     }
     ordinarius:
-        si (!_typus_integer_latus(ins->typus))
+        si (!_typus_integer(ins->typus))
         {
             _operationem_recusare(k, ins->op);
             redde FALSUM;
@@ -2378,7 +2380,8 @@ _conditio_comparationis (
     s32 typus)
 {
     b32 signata = typus == MEDULLA_TYPUS_S32
-        || typus == MEDULLA_TYPUS_S64;
+        || typus == MEDULLA_TYPUS_S64 || typus == MEDULLA_TYPUS_S8
+        || typus == MEDULLA_TYPUS_S16;
 
     commutatio (op)
     {
@@ -3231,6 +3234,183 @@ _fluitantem_emittere (
     }
 }
 
+/* operationes super typum ANGUSTUM (VIII aut XVI bitorum; M5b II.7)
+ * ad legem machinulae: "aptare" = bitos imos typi servare, signo typi
+ * extendere (_latitudinem_aptare; valor aptatus in XXXII bitis stat).
+ *  - addere, subtrahere, multiplicare, negare, et, vel, aut,
+ *    complementum: in XXXII bitis computantur, FRUCTUS aptatur (bitI
+ *    imi a bitis imis solis pendent);
+ *  - comparationes: AMBO operanda aptantur, conditio per signum typi;
+ *  - dividere, residuum: ambo aptantur, divisor APTATUS zephyrus
+ *    halitum dat; superfluxus minimi / -1 NON probatur (machinula
+ *    eum solum s32 et s64 probat: -128 / -1 = 128, aptatum -128);
+ *  - gyri: operandum sinistrum aptatur, numerus = b & (latitudo
+ *    typi - I) - NON mos C (ibi promotio in int), sed lex machinulae;
+ *    dextrorsum signati arithmeticum (per aptationem, vide infra).
+ * Registra operanda NON aptata sumuntur (machinula in lectione aptat).
+ * Omnia in registris operis fiunt; destinatio ULTIMA scribitur (sedes
+ * eius operandum esse potest). VERUM = emissa. */
+interior b32
+_angustam_emittere (
+                    Compilatio* k,
+    constans MedullaInstructio* ins,
+    constans MedullaInstructio* sequens)
+{
+    s32 typus    = ins->typus;
+    b32 signata  = typus == MEDULLA_TYPUS_S8
+        || typus == MEDULLA_TYPUS_S16;
+    b32 octo     = typus == MEDULLA_TYPUS_S8
+        || typus == MEDULLA_TYPUS_I8;
+    s32 forma    = -I;
+    s32 ra;
+    s32 rb;
+    s32 rd;
+
+    commutatio (ins->op)
+    {
+    casus MEDULLA_OP_NEGARE:
+    casus MEDULLA_OP_COMPLEMENTUM:
+        ra = _fons(k, &ins->a, XXXII, R_OPERIS_A);
+        rd = _destinatio(k, ins->destinatio);
+        _a64(k, (ins->op == MEDULLA_OP_NEGARE)
+            ? CODIFICATOR_A64_SUB_REG : CODIFICATOR_A64_ORN_REG,
+            XXXII, R_OPERIS_A, R_NULLUM, ra, 0, 0);
+        _latitudinem_aptare(k, typus, rd, R_OPERIS_A);
+        _destinationem_condere(k, ins->destinatio, rd);
+        redde VERUM;
+    casus MEDULLA_OP_ADDERE:
+        forma = CODIFICATOR_A64_ADD_REG;
+        frange;
+    casus MEDULLA_OP_SUBTRAHERE:
+        forma = CODIFICATOR_A64_SUB_REG;
+        frange;
+    casus MEDULLA_OP_MULTIPLICARE:
+        forma = CODIFICATOR_A64_MADD;
+        frange;
+    casus MEDULLA_OP_ET:
+        forma = CODIFICATOR_A64_AND_REG;
+        frange;
+    casus MEDULLA_OP_VEL:
+        forma = CODIFICATOR_A64_ORR_REG;
+        frange;
+    casus MEDULLA_OP_AUT:
+        forma = CODIFICATOR_A64_EOR_REG;
+        frange;
+    casus MEDULLA_OP_AEQUALIS:
+    casus MEDULLA_OP_INAEQUALIS:
+    casus MEDULLA_OP_MINOR:
+    casus MEDULLA_OP_MINOR_AEQUALIS:
+    casus MEDULLA_OP_MAIOR:
+    casus MEDULLA_OP_MAIOR_AEQUALIS:
+        ra = _fons(k, &ins->a, XXXII, R_OPERIS_A);
+        rb = _fons(k, &ins->b, XXXII, R_OPERIS_B);
+        _latitudinem_aptare(k, typus, R_OPERIS_A, ra);
+        _latitudinem_aptare(k, typus, R_OPERIS_B, rb);
+        _a64(k, CODIFICATOR_A64_SUBS_REG, XXXII, R_NULLUM, R_OPERIS_A,
+            R_OPERIS_B, 0, 0);
+        _fructum_comparationis_emittere(k, ins, sequens,
+            _conditio_comparationis(ins->op, typus));
+        redde VERUM;
+    casus MEDULLA_OP_DIVIDERE:
+    casus MEDULLA_OP_RESIDUUM:
+    {
+        s32 nota_non_zephyrus = codificator_a64_notam_creare(k->c);
+
+        ra = _fons(k, &ins->a, XXXII, R_OPERIS_A);
+        rb = _fons(k, &ins->b, XXXII, R_OPERIS_B);
+        rd = _destinatio(k, ins->destinatio);
+        _latitudinem_aptare(k, typus, R_OPERIS_A, ra);
+        _latitudinem_aptare(k, typus, R_OPERIS_B, rb);
+        _saltum_localem_emittere(k, CODIFICATOR_A64_CBNZ, XXXII,
+            R_OPERIS_B, CODIFICATOR_A64_AL, nota_non_zephyrus);
+        _stipitem_emittere(k, DORSUM_SALTUS_DIVISIO_ZEPHYRUM, ZEPHYRUM);
+        codificator_a64_notam_ponere(k->c, nota_non_zephyrus);
+        /* quotiens in x0 (liberum: argumenta in prologo mota) */
+        _a64(k, signata ? CODIFICATOR_A64_SDIV : CODIFICATOR_A64_UDIV,
+            XXXII, 0, R_OPERIS_A, R_OPERIS_B, 0, 0);
+        si (ins->op == MEDULLA_OP_DIVIDERE)
+        {
+            _latitudinem_aptare(k, typus, rd, 0);
+        }
+        alioquin
+        {
+            CodificatorA64Instructio i;
+
+            /* residuum = a - quotiens * b (msub). Residuum
+             * operandorum aptatorum iam aptatum est (|r| < |b|):
+             * directe in destinationem */
+            si (!k->fractum)
+            {
+                memset(&i, ZEPHYRUM, magnitudo(i));
+                i.forma     = CODIFICATOR_A64_MSUB;
+                i.latitudo  = XXXII;
+                i.rd        = rd;
+                i.rn        = 0;
+                i.rm        = R_OPERIS_B;
+                i.ra        = R_OPERIS_A;
+                si (!codificator_a64_emittere(k->c, &i))
+                {
+                    _compilationem_recusare(k,
+                        "dorsum: instructio non codificabilis");
+                }
+            }
+        }
+        _destinationem_condere(k, ins->destinatio, rd);
+        redde VERUM;
+    }
+    casus MEDULLA_OP_SINISTRORSUM:
+    casus MEDULLA_OP_DEXTRORSUM:
+        ra = _fons(k, &ins->a, XXXII, R_OPERIS_A);
+        rb = _fons(k, &ins->b, XXXII, R_OPERIS_B);
+        rd = _destinatio(k, ins->destinatio);
+        _latitudinem_aptare(k, typus, R_OPERIS_A, ra);
+        /* numerus gyri modulo latitudinis TYPI: bitI imi III aut IV */
+        _a64(k, CODIFICATOR_A64_UBFM, XXXII, R_OPERIS_B, rb, 0, 0,
+            octo ? II : III);
+        /* dextrorsum: lsr sufficit etiam signatis - operandum signo
+         * in XXXII extensum est et numerus <= XV, ergo bitI imi
+         * fructus idem ac gyri arithmetici; aptatio signum reddit */
+        _a64(k, (ins->op == MEDULLA_OP_SINISTRORSUM)
+            ? CODIFICATOR_A64_LSLV : CODIFICATOR_A64_LSRV,
+            XXXII, R_OPERIS_A, R_OPERIS_A, R_OPERIS_B, 0, 0);
+        _latitudinem_aptare(k, typus, rd, R_OPERIS_A);
+        _destinationem_condere(k, ins->destinatio, rd);
+        redde VERUM;
+    ordinarius:
+        redde FALSUM;   /* movere, legere, scribere, ...: viae latae */
+    }
+    ra = _fons(k, &ins->a, XXXII, R_OPERIS_A);
+    rb = _fons(k, &ins->b, XXXII, R_OPERIS_B);
+    rd = _destinatio(k, ins->destinatio);
+    si (forma == CODIFICATOR_A64_MADD)
+    {
+        CodificatorA64Instructio i;
+
+        si (!k->fractum)
+        {
+            memset(&i, ZEPHYRUM, magnitudo(i));
+            i.forma     = CODIFICATOR_A64_MADD;
+            i.latitudo  = XXXII;
+            i.rd        = R_OPERIS_A;
+            i.rn        = ra;
+            i.rm        = rb;
+            i.ra        = R_NULLUM;
+            si (!codificator_a64_emittere(k->c, &i))
+            {
+                _compilationem_recusare(k,
+                    "dorsum: instructio non codificabilis");
+            }
+        }
+    }
+    alioquin
+    {
+        _a64(k, forma, XXXII, R_OPERIS_A, ra, rb, 0, 0);
+    }
+    _latitudinem_aptare(k, typus, rd, R_OPERIS_A);
+    _destinationem_condere(k, ins->destinatio, rd);
+    redde VERUM;
+}
+
 /* sequens = instructio proxima in blocco (NIHIL ultima) */
 interior vacuum
 _instructionem_emittere (
@@ -3241,6 +3421,11 @@ _instructionem_emittere (
     s32 lat = _latitudo(ins->typus);
 
     si (_fluitantem_emittere(k, ins, sequens))
+    {
+        redde;
+    }
+    si (   _typus_angustus(ins->typus)
+        && _angustam_emittere(k, ins, sequens))
     {
         redde;
     }

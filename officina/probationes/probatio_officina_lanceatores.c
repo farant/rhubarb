@@ -819,6 +819,55 @@ _sectio_productum_summa (
         "nativum: fixum_productum_summa compilata", piscina));
 }
 
+/* M5b II.7: comparationes et incrementa VIII et XVI bitorum ut C ea
+ * scribit (fixa/nativum/angusta.c) - functio COMPILATUR (olim
+ * "operatio addere nondum nativa") et idem reddit ac interpretata.
+ * Exspectata ex regulis C: signa bitorum condicionum. */
+interior vacuum
+_sectio_angusta (
+    CredoContextus* c)
+{
+    hic_manens constans character* semina[] = {
+        "255", "0", "97", "200", "127", "128"
+    };
+    hic_manens constans character* exspectata[] = {
+        "511\n", "64\n", "64\n", "98\n", "64\n", "98\n"
+    };
+    Piscina* piscina = c->piscina;
+        s32  k;
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        constans character* interpretata[VI];
+        constans character* nativa[VII];
+         ProcessusResultus  r;
+         ProcessusResultus  n;
+
+        interpretata[ZEPHYRUM]  = "officina/interpretare.sh";
+        interpretata[I]         = "-fons";
+        interpretata[II] =
+            "officina/probationes/fixa/nativum/angusta.c";
+        interpretata[III] = "fixum_angusta";
+        interpretata[IV] = semina[k];
+        interpretata[V] = NIHIL;
+        nativa[ZEPHYRUM] = "officina/interpretare.sh";
+        nativa[I] = "-fons";
+        nativa[II] = "officina/probationes/fixa/nativum/angusta.c";
+        nativa[III] = "-nativum";
+        nativa[IV] = "fixum_angusta";
+        nativa[V] = semina[k];
+        nativa[VI] = NIHIL;
+        r = _interpretare_currere(piscina, interpretata);
+        n = _interpretare_currere(piscina, nativa);
+        CREDO_VERUM(r.successus);
+        CREDO_VERUM(n.successus);
+        CREDO_VERUM(chorda_aequalis_literis(r.effusio, exspectata[k]));
+        CREDO_CHORDA_AEQUALIS(n.effusio, r.effusio);
+        CREDO_CHORDA_CONTINET(n.erratum, chorda_ex_literis(
+            "nativum: fixum_angusta compilata", piscina));
+    }
+}
+
 /* M5b II.4: census nativus (officina/census_nativus.sh) - omnem
  * functionem mundi per dorsum compilat; linea una per causam
  * radicalem recusationis, deinde summa. Recusata quia vocata
@@ -1133,6 +1182,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "productum et summa", _sectio_productum_summa, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "angusta", _sectio_angusta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "census nativus fixi", _sectio_census_fixi, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "census nativus usus", _sectio_census_usus, NIHIL, NIHIL,

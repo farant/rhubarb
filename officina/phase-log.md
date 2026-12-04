@@ -6911,3 +6911,47 @@ after three weak tests were strengthened and one wrong expectation of
 mine was corrected (worklog). One plant hung the interpreter for
 hours: a built-in that fails without recording a halt loops forever.
 No real path does that today; filed as a wish.
+
+## 2026-12-03 — M5b II.7: narrow operations in the backend (C1)
+
+INTENTIO: the backend refused every arithmetic or compare typed 8 or
+16 bits; the census put 1,185 functions at a narrow compare. Compile
+them, with the interpreter's rule exactly.
+
+RELATIO: done. `_angustam_emittere` in officina_dorsum.c: compute in
+32 bits and fit the result (add, sub, mul, negate, and, or, xor,
+not); fit both operands first (compares, divide, remainder); shifts
+fit the left operand and mask the count to the narrow width. The
+rule table and the points that are not C behaviour are in
+officina_dorsum.worklog.md. The interpreter did not change.
+
+Census: 10,772 / 13,068 native (82.4%), from 10,432 (79.8%). The
+narrow refusal is at zero. Most of those functions now stop at the
+next cause: "recursio mutua" 1,080 (was 348) - Task 8's subject;
+sqlite3_prepare_v2 626; "aedificatum interpretis solius" 57.
+
+Sweep (476), second run on a quiet machine: 251 pass | 13 bad exit |
+0 | 177 traps | 4 faults | 1 crash | 30 timeouts | 0 broken links.
+II.6b was 252 | 15 | 0 | 176 | 4 | 0 | 29. STDOUT: 244 same, 3
+differ (the same three), 1 without native, 3 excluded. The sweep
+does not call the backend, so nothing here comes from this task.
+Seven verdicts moved:
+
+- compilator: trap -> CRASH (signal 11). Reproduces solo in 9 of 12
+  runs, and in 8 of 12 with the pre-task backend built in, so it
+  predates II.7; it sits on the child-process path. It breaks the
+  "never a crash" rule of the sweep. Open question in the ledger
+  (01M8X331449AXCGVT5YZ1K6RSA), not chased inside this task.
+- temperley: pass -> timeout (it runs close to the 30 s limit; timed
+  out in both runs today).
+- contractio, git, multiplexor, natura_canones, colloquia_visus:
+  moved between bad exit / trap / fault / timeout, the process-chain
+  suites that change from run to run.
+
+Tests: nativum "dorsum angusta" (18 operations x 4 operand forms x
+144 value pairs, interpreted against native, plus 25 pinned
+results); fixture `fixa/nativum/angusta.c` through the lanceatores
+row "angusta"; two older tests that leaned on the narrow refusal now
+use a float `et`. Plants: 19 red, IDEM. One of them hung the suite
+for 22 h 45 min instead of failing (worklog; wish 01M8V3W2..., second
+hit).
