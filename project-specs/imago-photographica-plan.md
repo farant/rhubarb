@@ -690,3 +690,13 @@ goldens `1ba7cbaa…` 256 and `5d28c18a…` 1600). Plants: orientation
 skipped (red on dims and goldens), unblanked original over the fixture
 (red on the guard alone).
 
+**T10 (2026-12-03).** `hostilis`: 212,946 calls (every truncation,
+4 corruptions × every offset, PNG also with CRC refreshed) against a
+guard page, each checked for typed status / exact size / empty on
+failure AND a record round trip. Found and fixed two bugs: the record
+reader capped `i32` at 0x7FFFFFFF (T7; refused header with a huge
+width), and signed overflow in `_primariae_congruunt` (T5; found by
+the one-off ASan+UBSan run, which is now clean over all five suites).
+Plant (EXIF value bound dropped) red. Docs: interrogationes, MAP,
+AUDIENDA (Fire tablets still open). Suite cost: ~199 s.
+

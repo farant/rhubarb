@@ -455,16 +455,31 @@ as in §VI.1, with location removed from any that are committed.
 
 ## AUDIENDA (not verified when written)
 
-- That iOS Safari's file input transcodes HEIC to JPEG, applies the
-  orientation and/or strips EXIF/GPS. Plausible from memory,
-  **unmeasured**. §VI.1 measures it.
-- What the Fire tablets' camera app writes (orientation tag vs
-  rotated pixels; EXIF date; resolution) and how Silk uploads.
+*Closed 2026-12-03 at T10, each with what settled it; one stays open.*
+
+- ~~That iOS Safari's file input transcodes HEIC to JPEG, applies the
+  orientation and/or strips EXIF/GPS.~~ **Measured 2026-12-02 (§I):**
+  it transcodes to JPEG (even with an explicit HEIC accept), keeps
+  full size, does **not** rotate the pixels (tags 1, 6, 8, 3 arrive),
+  and keeps EXIF whole **including GPS**. Hence D6 is the library's
+  job. Re-confirmed on the same four uploads by
+  `bin/imago_photographica` at T8 (all upright after our rotation).
+- **STILL OPEN:** what the Fire tablets' camera app writes
+  (orientation tag vs rotated pixels; EXIF date; resolution) and how
+  Silk uploads. No device run yet; the library handles every case the
+  spec names (tag, no tag, no date), so this is a measurement, not a
+  design question.
 - ~~That reduce-then-orient is byte-identical for
   `IMAGO_SCALA_AREA`.~~ **False**, found by the builder check (D4
-  now specifies an exact-rational reducer instead). That the new
-  reducer commutes is argued, not yet tested.
-- That Display P3 profiles from iPhones carry `rXYZ/gXYZ/bXYZ` tags
-  (rather than only an A2B table), so recognition by primaries works.
-- Whether `fasti` should own the EXIF time parse (it refuses
-  fractional seconds today) or imago_photographica keeps it local.
+  now specifies an exact-rational reducer instead). ~~That the new
+  reducer commutes is argued, not yet tested.~~ **Tested:** T4
+  `commutatio` (all 8 orientations at three sizes, exact) and T6
+  `sine damno` (eight PNGs, one reduced image, through the whole
+  call).
+- ~~That Display P3 profiles from iPhones carry `rXYZ/gXYZ/bXYZ`
+  tags.~~ **Measured T5:** they do; recognition by primaries within
+  ±131 of the measured iPhone values (test `imago_profilum`), and all
+  four real uploads read as Display P3 (T8).
+- ~~Whether `fasti` should own the EXIF time parse.~~ **Decided T2:**
+  kept local in `imago_exif` - `fasti_ex_iso` refuses fractional
+  seconds and EXIF carries them separately (SubSecTime) anyway.

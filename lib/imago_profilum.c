@@ -57,11 +57,13 @@ _primariae_congruunt (
     constans s32* norma)
 {
     i32 k;
-    s32 d;
+    s64 d;
 
+    /* s64: primaria corrupta prope 2^31 minus norma negativa in s32
+     * redundaret (UBSan, verritio T10) */
     per (k = 0; k < IX; k++)
     {
-        d = lectae[k] - norma[k];
+        d = (s64)lectae[k] - (s64)norma[k];
         si (d > TOLERANTIA || d < -TOLERANTIA)
         {
             redde FALSUM;

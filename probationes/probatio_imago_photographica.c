@@ -31,6 +31,7 @@
  * (Franus 2026-12-03 permisit) cum IFD GPS IN LOCO nullato
  * (gps_delere.py); custos fixi valores nullos ipse probat.
  */
+#include "postulata_posix.h"
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
@@ -45,7 +46,9 @@
 #include "imago_profilum.h"
 #include "imago_photographica.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 
 #define FONS_VIA "probationes/fixa/imago_photographica/fons.jpg"
 
@@ -2322,6 +2325,283 @@ _via_vera_probare (
 }
 
 
+/* ==================================================
+ * Hostilis (T10): truncatio ad omnem longitudinem et corruptio ad omnem
+ * positum (0x00, 0xFF, ^0x01, ^0x80; PNG etiam CRC refecto) per
+ * vocationem totam, in filio, datum ad finem custodiae
+ * ================================================== */
+
+#define HOSTILIS_LATUS  CCLVI
+#define MORA_HOSTILIS   600000
+#define PAGINA_MAGNA    (XVI * MXXIV)
+
+/* regio 'spatium' octetorum cui regio NON MAPPATA sequitur: lectio
+ * ultra datum + mensura = SIGSEGV (receptum probatio_imago_hostilis) */
+interior i8*
+_custodiam_creare (
+    i32 spatium)
+{
+    i8* sedes = (i8*)mmap(NIHIL, (size_t)(II * spatium),
+        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -I, 0);
+
+    si ((vacuum*)sedes == MAP_FAILED)
+    {
+        redde NIHIL;
+    }
+    (vacuum)munmap(sedes + spatium, (size_t)spatium);
+    redde sedes;
+}
+
+/* CRC omnium fragmentorum PNG reficere, ut corruptio ultra CRC ad
+ * eXIf et IDAT perveniat (COPIA ex probatio_imago_hostilis.c) */
+interior vacuum
+_crc_reficere (
+     i8* datum,
+    i32  n)
+{
+    i32 positus = VIII;
+
+    dum (positus + XII <= n)
+    {
+        i32 longitudo = ((i32)datum[positus] << XXIV)
+            | ((i32)datum[positus + I] << XVI)
+            | ((i32)datum[positus + II] << VIII)
+            | (i32)datum[positus + III];
+        i32 crc;
+
+        si (longitudo > n - positus - XII)
+        {
+            redde;
+        }
+        crc = flatura_crc32(datum + positus + IV, longitudo + IV);
+        _quattuor_ponere(datum + positus + VIII + longitudo, crc);
+        positus += longitudo + XII;
+    }
+}
+
+/* status typatus; BENE = imago tota magnitudinis exactae quam caput,
+ * orientatio et capsa dicunt; aliter nulla (numquam partialis) */
+interior b32
+_hostilis_licitus (
+          ImagoPhotographicaStatus  status,
+                    constans Imago* ex,
+       constans ImagoPhotographiae* de)
+{
+    i32 latitudo;
+    i32 altitudo;
+    i32 longum;
+    i32 breve;
+    i32 latus;
+    i32 minor;
+
+    si ((i32)status > (i32)IMAGO_PHOTOGRAPHICA_MEMORIA)
+    {
+        redde FALSUM;
+    }
+    si (status != IMAGO_PHOTOGRAPHICA_BENE)
+    {
+        redde ex->pixela == NIHIL && ex->latitudo == 0
+            && ex->altitudo == 0;
+    }
+    si (de->exif.orientatio < I || de->exif.orientatio > VIII)
+    {
+        redde FALSUM;
+    }
+    latitudo  = de->exif.orientatio >= V ? de->altitudo : de->latitudo;
+    altitudo  = de->exif.orientatio >= V ? de->latitudo : de->altitudo;
+    longum    = latitudo >= altitudo ? latitudo : altitudo;
+    breve     = latitudo >= altitudo ? altitudo : latitudo;
+    latus     = longum < HOSTILIS_LATUS ? longum : HOSTILIS_LATUS;
+    minor    = (i32)(((i64)II * breve * latus + longum)
+        / ((i64)II * longum));
+    minor    = minor < I ? I : minor;
+    redde ex->pixela != NIHIL
+        && ex->latitudo == (latitudo >= altitudo ? latus : minor)
+        && ex->altitudo == (latitudo >= altitudo ? minor : latus);
+}
+
+/* recordum eorundem octetorum: scribere(legere(t)) == t etiam cum
+ * textu EXIF hostili */
+interior b32
+_recordum_circulus (
+    constans i8* datum,
+            i32  n,
+        Piscina* piscina)
+{
+    ImagoRecordum r;
+    ImagoRecordum lectum;
+           chorda t;
+           chorda iterum;
+
+    (vacuum)imago_recordum_facere(datum, n, LATERA, 0, NIHIL, piscina,
+        &r, NIHIL);
+    t = imago_recordum_scribere(&r, piscina);
+    si (!imago_recordum_legere(t, piscina, &lectum))
+    {
+        redde FALSUM;
+    }
+    iterum = imago_recordum_scribere(&lectum, piscina);
+    redde t.mensura == iterum.mensura
+        && memcmp(t.datum, iterum.datum, (size_t)t.mensura) == 0;
+}
+
+interior i8
+_corrumpere (
+     i8 octetus,
+    i32 genus)
+{
+    commutatio (genus)
+    {
+        casus 0:
+            redde 0x00;
+        casus I:
+            redde 0xFF;
+        casus II:
+            redde (i8)(octetus ^ 0x01);
+        ordinarius:
+            redde (i8)(octetus ^ 0x80);
+    }
+}
+
+/* in filio: fructus illicitus -> nuntius (positus, genus) et abort() */
+interior vacuum
+_hostilis_verrere (
+                 chorda  integrum,
+                    b32  truncatio,
+                    b32  crc,
+    constans character*  titulus)
+{
+               Piscina* piscina   = piscina_generare_dynamicum(
+                   "hostilis", LXIV * MXXIV);
+                   i32 n         = (i32)integrum.mensura;
+                   i32 spatium   = (n / PAGINA_MAGNA + I)
+                       * PAGINA_MAGNA;
+                          i8* custodia  = _custodiam_creare(spatium);
+                       Imago  ex;
+          ImagoPhotographiae  de;
+    ImagoPhotographicaStatus  status;
+                         i32  k;
+                         i32  g;
+                         i32  conatus   = 0;
+                         i32  imagines  = 0;
+
+    si (piscina == NIHIL || custodia == NIHIL)
+    {
+        imprimere("  FRACTURA %s: praeparatio\n", titulus);
+        fflush(stdout);
+        abort();
+    }
+    per (k = 0; k < n; k++)
+    {
+        per (g = 0; g < (truncatio ? I : IV); g++)
+        {
+            i32  longitudo  = truncatio ? k : n;
+             i8* datum      = custodia + spatium - longitudo;
+
+            memcpy(datum, integrum.datum, (size_t)longitudo);
+            si (!truncatio)
+            {
+                datum[k] = _corrumpere(datum[k], g);
+                si (crc)
+                {
+                    _crc_reficere(datum, longitudo);
+                }
+            }
+            status = imago_photographiam_erigere(datum, longitudo,
+                HOSTILIS_LATUS, NIHIL, piscina, &ex, &de);
+            si (   !_hostilis_licitus(status, &ex, &de)
+                || !_recordum_circulus(datum, longitudo, piscina))
+            {
+                imprimere("  FRACTURA %s: positus %u genus %u status"
+                    " %u (%u x %u)\n", titulus, (insignatus integer)k,
+                    (insignatus integer)g, (insignatus integer)status,
+                    (insignatus integer)ex.latitudo,
+                    (insignatus integer)ex.altitudo);
+                fflush(stdout);
+                abort();
+            }
+            imagines += status == IMAGO_PHOTOGRAPHICA_BENE ? I : 0;
+            conatus++;
+            piscina_vacare(piscina);
+        }
+    }
+    imprimere("  %-24s %u conatus, %u imagines\n", titulus,
+        (insignatus integer)conatus, (insignatus integer)imagines);
+    fflush(stdout);
+    (vacuum)munmap(custodia, (size_t)spatium);
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_hostilis_probare (
+    CredoContextus* c)
+{
+    CampiPhotographiae f;
+                 Imago referentia;
+                chorda jpeg;
+                chorda png;
+                   i32 sequentiae[I];
+
+    /* JPEG 400 x 300: Exif plenum (orientatio VI, textus, GPS fictum,
+     * MakerNote) + APP2 ICC P3. PNG sine damno 60 x 40 cum eXIf
+     * (VI). */
+    f              = _campi_telephoni();
+    sequentiae[0]  = I;
+    jpeg = _jpeg_cum_profilo(_jpeg_photographiae(&f, c->piscina),
+        PRIMARIAE_P3, sequentiae, I, I, c->piscina);
+    referentia  = _referentia(LX, XL, c->piscina);
+    png         = _png_cum_exif(&referentia, VI, c->piscina);
+    CREDO_NECESSE(jpeg.mensura > 0 && png.mensura > 0);
+    imprimere("  JPEG %u octeti, PNG %u octeti\n",
+        (insignatus integer)jpeg.mensura,
+        (insignatus integer)png.mensura);
+
+    /* inventum verritionis primae: caput latitudinem 0xFF00003C dicit
+     * (CRC refecto) - recordum eam scribit, lector olim supra
+     * 0x7FFFFFFF recusabat (i32 sine signo est) */
+    CREDO_GRADUS("recordum capitis mendacis");
+    {
+               chorda mendax;
+               chorda textus;
+        ImagoRecordum r;
+        ImagoRecordum lectum;
+
+        mendax.mensura  = png.mensura;
+        mendax.datum    = (i8*)piscina_allocare(c->piscina,
+            (memoriae_index)png.mensura);
+        memcpy(mendax.datum, png.datum, (size_t)png.mensura);
+        mendax.datum[XVI] = 0xFF;
+        _crc_reficere(mendax.datum, (i32)mendax.mensura);
+        CREDO_VERUM(imago_recordum_facere(mendax.datum,
+            (i32)mendax.mensura, LATERA, 0, NIHIL, c->piscina, &r,
+            NIHIL)
+            != IMAGO_PHOTOGRAPHICA_BENE);
+        textus = imago_recordum_scribere(&r, c->piscina);
+        CREDO_VERUM(_continet_literas(textus,
+            "latitudo=\"4278190140\""));
+        CREDO_VERUM(imago_recordum_legere(textus, c->piscina, &lectum));
+        CREDO_AEQUALIS_I32(lectum.latitudo, r.latitudo);
+        CREDO_CHORDA_AEQUALIS(imago_recordum_scribere(&lectum,
+            c->piscina), textus);
+    }
+
+    CREDO_GRADUS("JPEG truncatio");
+    CREDO_NON_PENDET(_hostilis_verrere(jpeg, VERUM, FALSUM,
+        "jpeg truncatio"), MORA_HOSTILIS);
+    CREDO_GRADUS("JPEG corruptio");
+    CREDO_NON_PENDET(_hostilis_verrere(jpeg, FALSUM, FALSUM,
+        "jpeg corruptio"), MORA_HOSTILIS);
+    CREDO_GRADUS("PNG truncatio");
+    CREDO_NON_PENDET(_hostilis_verrere(png, VERUM, FALSUM,
+        "png truncatio"), MORA_HOSTILIS);
+    CREDO_GRADUS("PNG corruptio");
+    CREDO_NON_PENDET(_hostilis_verrere(png, FALSUM, FALSUM,
+        "png corruptio"), MORA_HOSTILIS);
+    CREDO_GRADUS("PNG corruptio CRC refecto");
+    CREDO_NON_PENDET(_hostilis_verrere(png, FALSUM, VERUM,
+        "png corruptio+crc"), MORA_HOSTILIS);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "inspicere", _inspicere_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "signum tantum", _signum_tantum_probare, NIHIL, NIHIL, NIHIL,
@@ -2346,6 +2626,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "identitas", _identitas_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempora", _tempora_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "via vera", _via_vera_probare, NIHIL, NIHIL, "gravis lentus",
+        NIHIL },
+    { "hostilis", _hostilis_probare, NIHIL, NIHIL, "gravis lentus",
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

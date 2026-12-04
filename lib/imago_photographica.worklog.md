@@ -263,3 +263,38 @@ every offset, II and MM: 3582 attempts against a guard page, no fault.
   hash verified.
 - Fran approved committing the fixture with its non-location personal
   content (room, capture time, maker note) on 2026-12-03.
+
+## 2026-12-03 — T10 hostile sweep, sanitizers, docs
+
+- `hostilis` section: the T7 JPEG (full Exif with fake GPS, maker note,
+  text) + one-chunk APP2 P3 profile (24,357 bytes), and a 60x40
+  lossless PNG with eXIf (10,129 bytes). Every truncation length and
+  four corruptions (0x00, 0xFF, ^0x01, ^0x80) at every offset, PNG
+  also with CRCs refreshed so corruption reaches eXIf/IDAT: 212,946
+  calls of erigere(…, 256), data at the end of a guard region, one
+  forked child per sweep (abort on the first bad result). Each result
+  must be a typed status; BENE = the exact size implied by header,
+  orientation and box; otherwise ex empty. AND the record of the same
+  bytes must survive write -> read -> write (hostile EXIF text).
+- FOUND (T7 bug): a refused PNG whose IHDR claims width 0xFF00003C
+  gives a record with latitudo="4278190140", and `_i32_legere` capped
+  at 0x7FFFFFFF (a signed habit; house i32 is unsigned) so the record
+  could not be read back. Cap now 0xFFFFFFFF. Regression gradus
+  "recordum capitis mendacis" with the exact input, red before.
+- FOUND by the one-off ASan+UBSan -fstrict-flex-arrays=3 run over the
+  five suites (T5 bug): `_primariae_congruunt` subtracted s32 - s32;
+  a corrupted primary near 2^31 minus the P3 reference -69 is signed
+  overflow (UB). No well-defined input changes the verdict, so no
+  plain test can go red; the UBSan run is the red. Now s64. Gradus
+  "primariae extremae" in probatio_imago_profilum (red under UBSan,
+  green after). After the fix all five suites are sanitizer-clean,
+  including the full sweep. Harness: scratchpad asan_t10/currere.sh
+  (aedilis manifest per suite -> clang -fsanitize=address,undefined).
+- Plant for the sweep: _valorem_invenire's bound check -> VERUM: the
+  JPEG-corruption child dies on a signal (guard page) before it can
+  print; only `hostilis` red.
+- Cost: probatio_imago_photographica now ~199 s (was ~20 s), almost
+  all the sweep (the JPEG corruption pass is ~97k full decodes).
+- Docs: lib/imago_photographica.interrogationes.stml (upright at 1600,
+  same shot across uploads, why no location), MAP graphics box, spec
+  AUDIENDA closed (Fire tablets stays open: no device run).

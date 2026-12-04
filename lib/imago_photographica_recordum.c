@@ -444,8 +444,10 @@ _i32_legere (
 {
     i64 v;
 
+    /* i32 sine signo: totum spatium (caput recusatum latitudinem
+     * 0xFF00003C dicere potest, et recordum eam ut dicta est fert) */
     si (   !_numerum_legere(stml_attributum_capere(nodus, titulus), &v)
-        || v > 0x7FFFFFFF)
+        || v > 0xFFFFFFFFUL)
     {
         redde FALSUM;
     }

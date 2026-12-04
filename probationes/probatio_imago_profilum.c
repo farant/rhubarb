@@ -158,6 +158,21 @@ _agnitio_probare (
     CREDO_AEQUALIS_I32((i32)imago_profilum_agnoscere(p,
         PROFILUM_MENSURA), (i32)IMAGO_PROFILUM_DISPLAY_P3);
 
+    /* inventum T10 (UBSan in verritione photographica): primaria
+     * corrupta prope 2^31 minus norma negativa = redundantia signata
+     * (comparatio nunc in s64) */
+    CREDO_GRADUS("primariae extremae");
+    memcpy(mutatae, PRIMARIAE_P3, magnitudo(mutatae));
+    mutatae[II] = (s32)0x7FFFFFBB;
+    _profilum_facere(p, mutatae, ALBUM_D50);
+    CREDO_AEQUALIS_I32((i32)imago_profilum_agnoscere(p,
+        PROFILUM_MENSURA), (i32)IMAGO_PROFILUM_IGNOTUM);
+    memcpy(mutatae, PRIMARIAE_P3, magnitudo(mutatae));
+    mutatae[0] = -0x7FFFFFFF - I;
+    _profilum_facere(p, mutatae, ALBUM_D50);
+    CREDO_AEQUALIS_I32((i32)imago_profilum_agnoscere(p,
+        PROFILUM_MENSURA), (i32)IMAGO_PROFILUM_IGNOTUM);
+
     CREDO_GRADUS("spatium non RGB ignotum");
     _profilum_facere(p, PRIMARIAE_P3, ALBUM_D50);
     memcpy(p + XVI, "CMYK", (size_t)IV);
