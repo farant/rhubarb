@@ -6955,3 +6955,51 @@ row "angusta"; two older tests that leaned on the narrow refusal now
 use a float `et`. Plants: 19 red, IDEM. One of them hung the suite
 for 22 h 45 min instead of failing (worklog; wish 01M8V3W2..., second
 hit).
+
+## 2026-12-08 — M5b II.7b: built-ins check their pointers (added outside the plan)
+
+INTENTIO: the sweep after II.7 showed one crash (probatio_compilator,
+signal 11), which breaks the rule that the sweep never crashes. Find
+the root and fix the class, on Fran's word ("yes, lets fix the whole
+class").
+
+RELATIO: done. Root: the built-in strstr gave its pointers straight
+to libc; the suite reached strstr(NULL, ...) after an interpreted
+compile failed. Deterministic once reached - the apparent flakiness
+was a timing race deciding whether the suite got that far. 45
+built-ins had the same hole.
+
+Now every pointer handed to a built-in is checked as an interpreted
+load or store of the same bytes would be: a bad one is a named fault
+and the interpreter runs on. getenv and localtime copy their results
+into the region (they returned host pointers no interpreted code
+could read) and left the pure list. Details and the rule per kind of
+argument: officina_machinula.worklog.md.
+
+Sweep (476): 249 pass | 12 bad exit | 0 | 178 traps | 5 faults | 0
+CRASHES | 32 timeouts | 0 broken links. II.7 was 251 | 13 | 0 | 177 |
+4 | 1 | 30. STDOUT: 242 same, 3 differ (the same three), 1 without
+native, 3 excluded.
+
+- compilator: crash -> fault ("memoria: monstrator nullus/humilis"),
+  as intended.
+- tibia, xar: pass -> timeout. They take 27 to 30 s against the 30 s
+  limit (26,950 and 29,712 ms in the II.7 run); the sweep ran while
+  the machine was loaded. temperley, which timed out in II.7, passed
+  here (25,770 ms). Three suites sit on the limit.
+- fiducia_der, fiducia_diffisa, natura_glossae, natura_quaesitor,
+  secretum_mittere: moved between bad exit and trap, the
+  process-chain suites that change from run to run.
+
+Census: unchanged, 10,772 / 13,068 (82.4%).
+
+Speed, interpreted: 176.1 / 988.8 / 1012.5 ms before, 180.3 / 985.6 /
+1016.9 ms after. Within noise.
+
+Tests: new suite probatio_officina_monstratores (a table of all 110
+built-ins; each pointer argument tried null and outside the region;
+legal nulls; ranges; getenv and localtime results). Officina 20/20.
+Plants: 57 red, IDEM; one hung the suite for 4 days (worklog).
+
+Open, named: three suites on the 30 s limit make the pass count move
+by up to three between runs; the process-chain suites move it too.

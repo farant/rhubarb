@@ -174,6 +174,10 @@ machinula_nativum_compilare (
 s32
 machinula_aedificatum_quaerere (
     chorda titulus);                 /* index; -I si ignotum */
+/* enumeratio: titulus aedificati per indicem; NIHIL ultra finem */
+constans character*
+machinula_aedificatum_titulus (
+    s32 aedificatum);
 b32
 machinula_aedificatum_purum (
     s32 aedificatum);

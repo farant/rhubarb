@@ -776,3 +776,89 @@ stopping with a message. Not fixed here (outside the task); filed as
 a wish. The plant was replaced by one that skips the call.
 
 Not built: bsearch (no callers in the sweep).
+
+## 2026-12-04 — M5b II.7b: built-ins check their pointers
+
+Found through `probatio_compilator` crashing the sweep (signal 11).
+The built-in `strstr` passed its pointers straight to libc; the suite
+reached `strstr(NULL, "/blobi/")` after an interpreted compile failed
+and `chorda_ut_cstr` of an empty chorda returned NULL. Deterministic
+once reached; it LOOKED flaky because reaching it depended on a
+timing race with a forked child (whether the parent got past the
+`select` trap). The crash reports in ~/Library/Logs misled: every one
+was `_prolem_finire` (an honest child copying a signal), none was the
+real crash.
+
+It was a class: 45 built-ins handed pointers to the host unchecked
+(39 string, memory, file and path functions, the four printf
+variants through the formatter, getenv and localtime).
+
+Rule now: a pointer given to a built-in is checked as an interpreted
+load or store of the same bytes would be (`_memoriam_probare`), so a
+bad one is a named VITIUM and the interpreter keeps running.
+
+- String read: first byte only (`_catenam_probare`). The region is
+  one 64 GB mapping whose untouched pages are zero, so a string that
+  starts inside ends inside; scanning twice would slow strlen/strcmp
+  for nothing.
+- Sized buffer: first and last byte (`_octetos_probare`); size 0
+  never touches the pointer, so memcpy(NULL, NULL, 0) stays legal. A
+  size that wraps the address is refused before `_memoriam_probare`
+  (start + size - 1 would land back inside the region).
+- String written: range from the source length (strcpy, strcat,
+  strncat).
+- fread/fwrite: size * count overflow is its own halt ("fread:
+  mensura superfluens"), as qsort already had.
+- sprintf/snprintf: the formatter runs TWICE - first counting only
+  (which also checks the format and every %s), then the destination
+  is checked for the bytes that will really be written (not the
+  declared capacity: snprintf(buf, huge, "abc") is legal), then the
+  real pass. No partial write before a fault.
+- Where C allows NULL it still does: time(NULL), the end pointer of
+  strtod/strtol/strtoul, gettimeofday(NULL), printf("%s", NULL)
+  prints "(nihil)" as before.
+
+Host-owned results now live in the region:
+
+- getenv copies the value into a region block, kept per variable
+  name on the machinula (`AmbitusExscriptus`). Unchanged value = same
+  pointer; changed value = new block, the old one is NOT freed (the
+  program may still hold it).
+- localtime copies the host's static tm into ONE region block per
+  machinula, rewritten by the next call (as the host's static is).
+  tm_zone inside it is still a host pointer.
+- Both left the PURE list: native code now goes through the bridge
+  and gets the same region pointer the interpreter gets. Before,
+  native code got a host pointer that an interpreted callee could
+  not read.
+
+Not covered, by design: native code calls the PURE built-ins
+(strstr, strlen, ...) in libc directly; a bad pointer there is the
+native fault handler's business (effugium), not these checks.
+
+The check order is: session refusal first, then handle, then
+pointers - except fopen, which checks its two strings first because
+the refusal test reads the mode string.
+
+Test: new suite probatio_officina_monstratores. A table lists all
+110 built-ins: 60 with the kind of each argument, 50 with no pointer
+handed to the host. The suite fails if a built-in is in neither or
+both, so a new built-in cannot be added without declaring its
+pointers. `machinula_aedificatum_titulus(index)` was added for that
+enumeration.
+
+Plants (2026-12-08): 57 against probatio_officina_monstratores, all
+red, source IDEM: one per built-in with its check deleted (39), plus
+18 by hand (size-0 shortcut, wrapped range, fread overflow, format
+and %s checks, sprintf/snprintf destination, snprintf capacity versus
+bytes written, one right-hand string, time(NULL), four on the getenv
+cache, two on localtime, getenv back on the pure list, the
+enumeration's end). One of mine was badly made: it returned failure
+from the formatter without recording a halt, and the interpreter
+looped for 4 days 9 hours until I killed my own test process (the
+known halt-less FALSUM trap; wish 01M8V3W2, third hit). Rewritten to
+fall through to the host call, then red.
+
+Speed, interpreted, median of 5, quiet machine: 176.1 / 988.8 /
+1012.5 ms before; 180.3 / 985.6 / 1016.9 ms after (two runs
+averaged). Within noise.

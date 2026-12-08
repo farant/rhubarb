@@ -125,6 +125,17 @@ nomen structura DirectoriumApertum {
     structura DirectoriumApertum* proximum;
 } DirectoriumApertum;
 
+/* M5b II.7b: valor getenv in regionem exscriptus. Valor hospitis
+ * EXTRA regionem habitat (sub custodia illegibilis); bloccus per
+ * titulum servatur - valor immutatus monstratorem EUNDEM reddit,
+ * mutatus bloccum novum (vetus non liberatur: programma eum adhuc
+ * tenere potest). */
+nomen structura AmbitusExscriptus {
+                       character* titulus;    /* in piscina */
+                       character* bloccus;    /* in regione */
+    structura AmbitusExscriptus* proximum;
+} AmbitusExscriptus;
+
 nomen b32 (*MachinulaPons)(Machinula* machinula,
     constans i64* argumenta, s32 numerus, i64* fructus);
 
@@ -187,6 +198,11 @@ structura Machinula {
     DirectoriumApertum* directoria;
     /* M5b I.3: latus prolis fork interpretati (numquam purgatur) */
     b32 proles;
+    /* M5b II.7b: fructus hospitis in regionem exscripti - valores
+     * getenv (catena) et tm localtime (bloccus unus, ut staticum
+     * hospitis) */
+    AmbitusExscriptus* ambitus;
+               vacuum* tempus_locale;
 };
 
 interior FILE*
@@ -507,6 +523,66 @@ _relationem_imprimere (constans Machinula* m)
 
 
 /* ==================================================
+ * MONSTRATORES AEDIFICATORUM (M5b II.7b). Monstrator hospiti
+ * traditus probatur UT lectio aut scriptura interpretata eorundem
+ * octetorum: malus = halitus nominatus, numquam ruina hospitis.
+ *   catena:  octetus primus (regio mappatio UNA est cuius paginae
+ *            intactae zephyra sunt - catena in ea incepta in ea
+ *            finit);
+ *   octeti:  primus et ultimus; numerus NULLUS monstratorem non
+ *            tangit (memcpy(p, q, 0) licet etiam p nullo).
+ * Codex NATIVUS aedificata PURA in libc ipsa vocat - ibi tractator
+ * vitiorum effugii custodit, non haec.
+ * ================================================== */
+
+interior b32
+_catenam_probare (
+    Machinula* m,
+          i64  inscriptio)
+{
+    redde _memoriam_probare(m, inscriptio, I);
+}
+
+interior b32
+_octetos_probare (
+         Machinula* m,
+               i64  inscriptio,
+    memoriae_index  numerus)
+{
+    si (numerus == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    /* inscriptio + numerus revoluta: finis ante initium caderet */
+    si ((memoriae_index)inscriptio + (numerus - I)
+        < (memoriae_index)inscriptio)
+    {
+        _vitium(m, "memoria: extra regionem");
+        redde FALSUM;
+    }
+    redde _memoriam_probare(m, inscriptio, numerus);
+}
+
+/* mensura * numerus (fread, fwrite): superfluxus = halitus nominatus;
+ * deinde octeti probantur */
+interior b32
+_tabulam_probare (
+             Machinula* m,
+                   i64  inscriptio,
+        memoriae_index  mensura,
+        memoriae_index  numerus,
+    constans character* nuntius)
+{
+    si (mensura != ZEPHYRUM && numerus > (memoriae_index)-I / mensura)
+    {
+        _vitium(m, nuntius);
+        redde FALSUM;
+    }
+    redde _octetos_probare(m, inscriptio, mensura * numerus);
+}
+
+
+/* ==================================================
  * Formator (pons printf-familiae)
  * ================================================== */
 
@@ -547,11 +623,16 @@ _formare (
                    s32  numerus)
 {
     memoriae_index i                 = ZEPHYRUM;
-    memoriae_index longitudo_formae  = strlen(forma);
+    memoriae_index longitudo_formae  = ZEPHYRUM;
                s32 arg               = ZEPHYRUM;
          character dirbuf[XLVIII];
          character tempus[DXII];
 
+    si (!_catenam_probare(m, (i64)(memoriae_index)forma))
+    {
+        redde -I;
+    }
+    longitudo_formae = strlen(forma);
     dum (i < longitudo_formae)
     {
         /* cursus litteralis */
@@ -711,6 +792,11 @@ _formare (
                 si (littera == NIHIL)
                 {
                     littera = "(nihil)";
+                }
+                alioquin si (!_catenam_probare(m,
+                                 argumenta[arg - I]))
+                {
+                    redde -I;
                 }
                 longitudo_litterae = strlen(littera);
                 si (   praecisio >= ZEPHYRUM
@@ -942,6 +1028,10 @@ _aed_strlen (
 {
     (vacuum)m;
     (vacuum)numerus;
+    si (!_catenam_probare(m, argumenta[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     *fructus = (i64)strlen(
         (constans character*)(memoriae_index)argumenta[ZEPHYRUM]);
     redde VERUM;
@@ -956,6 +1046,13 @@ _aed_strcpy (
 {
     (vacuum)m;
     (vacuum)numerus;
+    si (   !_catenam_probare(m, argumenta[I])
+        || !_octetos_probare(m, argumenta[ZEPHYRUM],
+               strlen((constans character*)(memoriae_index)
+                   argumenta[I]) + I))
+    {
+        redde FALSUM;
+    }
     strcpy((character*)(memoriae_index)argumenta[ZEPHYRUM],
         (constans character*)(memoriae_index)argumenta[I]);
     *fructus = argumenta[ZEPHYRUM];
@@ -971,6 +1068,13 @@ _aed_memcpy (
 {
     (vacuum)m;
     (vacuum)numerus;
+    si (   !_octetos_probare(m, argumenta[ZEPHYRUM],
+               (memoriae_index)argumenta[II])
+        || !_octetos_probare(m, argumenta[I],
+               (memoriae_index)argumenta[II]))
+    {
+        redde FALSUM;
+    }
     memcpy((vacuum*)(memoriae_index)argumenta[ZEPHYRUM],
         (constans vacuum*)(memoriae_index)argumenta[I],
         (memoriae_index)argumenta[II]);
@@ -987,6 +1091,11 @@ _aed_memset (
 {
     (vacuum)m;
     (vacuum)numerus;
+    si (!_octetos_probare(m, argumenta[ZEPHYRUM],
+            (memoriae_index)argumenta[II]))
+    {
+        redde FALSUM;
+    }
     memset((vacuum*)(memoriae_index)argumenta[ZEPHYRUM],
         (int)(s64)_canonicum(argumenta[I], MEDULLA_TYPUS_S32),
         (memoriae_index)argumenta[II]);
@@ -1003,6 +1112,13 @@ _aed_memcmp (
 {
     (vacuum)m;
     (vacuum)numerus;
+    si (   !_octetos_probare(m, argumenta[ZEPHYRUM],
+               (memoriae_index)argumenta[II])
+        || !_octetos_probare(m, argumenta[I],
+               (memoriae_index)argumenta[II]))
+    {
+        redde FALSUM;
+    }
     *fructus = (i64)(s64)memcmp(
         (constans vacuum*)(memoriae_index)argumenta[ZEPHYRUM],
         (constans vacuum*)(memoriae_index)argumenta[I],
@@ -1097,6 +1213,26 @@ _aed_snprintf (
     Formatio f;
          s64 n;
 
+    /* cursus primus: longitudo sola (forma et catenae probantur);
+     * deinde meta - quot octeti VERE scribentur */
+    f.regio_buf  = NIHIL;
+    f.cap        = ZEPHYRUM;
+    f.scriptum   = ZEPHYRUM;
+    f.fluxus     = NIHIL;
+    n = _formare(m, &f,
+        (constans character*)(memoriae_index)argumenta[II],
+        argumenta + III, numerus - III);
+    si (n < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    si (!_octetos_probare(m, argumenta[ZEPHYRUM],
+            ((memoriae_index)n + I < (memoriae_index)argumenta[I])
+                ? (memoriae_index)n + I
+                : (memoriae_index)argumenta[I]))
+    {
+        redde FALSUM;
+    }
     f.regio_buf  = (i8*)(memoriae_index)argumenta[ZEPHYRUM];
     f.cap        = (memoriae_index)argumenta[I];
     f.scriptum   = ZEPHYRUM;
@@ -1118,6 +1254,23 @@ _aed_sprintf (
     Formatio f;
          s64 n;
 
+    /* cursus primus: longitudo sola; deinde meta tota probatur */
+    f.regio_buf  = NIHIL;
+    f.cap        = ZEPHYRUM;
+    f.scriptum   = ZEPHYRUM;
+    f.fluxus     = NIHIL;
+    n = _formare(m, &f,
+        (constans character*)(memoriae_index)argumenta[I],
+        argumenta + II, numerus - II);
+    si (n < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    si (!_octetos_probare(m, argumenta[ZEPHYRUM],
+            (memoriae_index)n + I))
+    {
+        redde FALSUM;
+    }
     f.regio_buf  = (i8*)(memoriae_index)argumenta[ZEPHYRUM];
     f.cap        = (memoriae_index)0x7FFFFFFF;
     f.scriptum   = ZEPHYRUM;
@@ -1149,6 +1302,11 @@ _aed_strcmp (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(s64)strcmp(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I]);
@@ -1163,6 +1321,12 @@ _aed_strncmp (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   a[II] != (i64)ZEPHYRUM
+        && (   !_catenam_probare(m, a[ZEPHYRUM])
+            || !_catenam_probare(m, a[I])))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(s64)strncmp(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I],
@@ -1178,6 +1342,10 @@ _aed_strchr (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(memoriae_index)strchr(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (int)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
@@ -1194,6 +1362,10 @@ _aed_memchr (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (!_octetos_probare(m, a[ZEPHYRUM], (memoriae_index)a[II]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(memoriae_index)memchr(
         (constans vacuum*)(memoriae_index)a[ZEPHYRUM],
         (int)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32),
@@ -1209,6 +1381,15 @@ _aed_strcat (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I])
+        || !_octetos_probare(m, a[ZEPHYRUM],
+               strlen((constans character*)(memoriae_index)a[ZEPHYRUM])
+               + strlen((constans character*)(memoriae_index)a[I])
+               + I))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(memoriae_index)strcat(
         (character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I]);
@@ -1223,6 +1404,10 @@ _aed_strrchr (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(memoriae_index)strrchr(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (int)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
@@ -1291,6 +1476,11 @@ _aed_strstr (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(memoriae_index)strstr(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I]);
@@ -1305,6 +1495,11 @@ _aed_strncpy (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_octetos_probare(m, a[ZEPHYRUM], (memoriae_index)a[II])
+        || (a[II] != (i64)ZEPHYRUM && !_catenam_probare(m, a[I])))
+    {
+        redde FALSUM;
+    }
     strncpy((character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I],
         (memoriae_index)a[II]);
@@ -1320,6 +1515,11 @@ _aed_memmove (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_octetos_probare(m, a[ZEPHYRUM], (memoriae_index)a[II])
+        || !_octetos_probare(m, a[I], (memoriae_index)a[II]))
+    {
+        redde FALSUM;
+    }
     memmove((vacuum*)(memoriae_index)a[ZEPHYRUM],
         (constans vacuum*)(memoriae_index)a[I],
         (memoriae_index)a[II]);
@@ -1335,6 +1535,10 @@ _aed_atoi (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(s64)atoi(
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
     redde VERUM;
@@ -1348,6 +1552,10 @@ _aed_atof (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     *fr = _verbum_de_f64(atof(
         (constans character*)(memoriae_index)a[ZEPHYRUM]));
     redde VERUM;
@@ -1379,6 +1587,12 @@ _aed_strtod (
           f64  v;
 
     (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I], magnitudo(i64))))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     v = strtod((constans character*)(memoriae_index)a[ZEPHYRUM],
         &finis);
@@ -1405,6 +1619,12 @@ _aed_strtol (
        longus  v;
 
     (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I], magnitudo(i64))))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     v = strtol((constans character*)(memoriae_index)a[ZEPHYRUM],
         &finis, (int)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
@@ -1431,6 +1651,12 @@ _aed_strtoul (
     insignatus longus  v;
 
     (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I], magnitudo(i64))))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     v = strtoul((constans character*)(memoriae_index)a[ZEPHYRUM],
         &finis, (int)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
@@ -1561,6 +1787,11 @@ _aed_time (
             " - determinismus replicationis");
         redde FALSUM;
     }
+    si (   n >= I && a[ZEPHYRUM] != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[ZEPHYRUM], magnitudo(i64)))
+    {
+        redde FALSUM;
+    }
     v = time(NIHIL);
     si (n >= I && a[ZEPHYRUM] != ZEPHYRUM)
     {
@@ -1624,6 +1855,11 @@ _aed_fopen (
     i64 ansa = ZEPHYRUM;
 
     (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
     si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
     {
         constans character* modus =
@@ -1710,6 +1946,11 @@ _aed_fread (
         _vitium(m, "fread: ansa ignota");
         redde FALSUM;
     }
+    si (!_tabulam_probare(m, a[ZEPHYRUM], (memoriae_index)a[I],
+            (memoriae_index)a[II], "fread: mensura superfluens"))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)fread((vacuum*)(memoriae_index)a[ZEPHYRUM],
         (memoriae_index)a[I], (memoriae_index)a[II], pl);
     redde VERUM;
@@ -1728,6 +1969,11 @@ _aed_fwrite (
     si (pl == NIHIL)
     {
         _vitium(m, "fwrite: ansa ignota");
+        redde FALSUM;
+    }
+    si (!_tabulam_probare(m, a[ZEPHYRUM], (memoriae_index)a[I],
+            (memoriae_index)a[II], "fwrite: mensura superfluens"))
+    {
         redde FALSUM;
     }
     *fr = (i64)fwrite((constans vacuum*)(memoriae_index)a[ZEPHYRUM],
@@ -1797,6 +2043,12 @@ _aed_fgets (
         _vitium(m, "fgets: ansa ignota");
         redde FALSUM;
     }
+    si (   (s64)_canonicum(a[I], MEDULLA_TYPUS_S32) > (s64)ZEPHYRUM
+        && !_memoriam_probare(m, a[ZEPHYRUM], (memoriae_index)(s64)
+               _canonicum(a[I], MEDULLA_TYPUS_S32)))
+    {
+        redde FALSUM;
+    }
     fructus_hospitis = fgets((character*)(memoriae_index)a[ZEPHYRUM],
         (int)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32), pl);
     /* fructus = monstrator HOSPITIS (= hospes verus) aut NIHIL */
@@ -1839,6 +2091,10 @@ _aed_fputs (
     si (pl == NIHIL)
     {
         _vitium(m, "fputs: ansa ignota");
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
         redde FALSUM;
     }
     *fr = (i64)(s64)fputs(
@@ -1886,6 +2142,10 @@ _aed_remove (
         _recusare(m, "remove in sessione recusatum");
         redde FALSUM;
     }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     lectiones_notare(LECTIO_SCRIPSIT,
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
     errno = ZEPHYRUM;
@@ -1908,6 +2168,11 @@ _aed_rename (
     si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
     {
         _recusare(m, "rename in sessione recusatum");
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
         redde FALSUM;
     }
     lectiones_notare(LECTIO_SCRIPSIT,
@@ -1934,6 +2199,11 @@ _aed_stat (
              i64* fr)
 {
     (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_memoriam_probare(m, a[I], magnitudo(structura stat)))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     *fr = (i64)(s64)lectiones_stat(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
@@ -1953,6 +2223,10 @@ _aed_mkdir (
     si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
     {
         _recusare(m, "mkdir in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
         redde FALSUM;
     }
     lectiones_notare(LECTIO_SCRIPSIT,
@@ -1977,6 +2251,10 @@ _aed_getcwd (
     character* fructus_hospitis;
 
     (vacuum)n;
+    si (!_octetos_probare(m, a[ZEPHYRUM], (memoriae_index)a[I]))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     fructus_hospitis = getcwd(
         (character*)(memoriae_index)a[ZEPHYRUM],
@@ -1998,6 +2276,12 @@ _aed_gettimeofday (
     {
         _recusare(m, "gettimeofday in sessione recusatum"
             " - determinismus replicationis");
+        redde FALSUM;
+    }
+    si (   a[ZEPHYRUM] != (i64)ZEPHYRUM
+        && !_memoriam_probare(m, a[ZEPHYRUM],
+               magnitudo(structura timeval)))
+    {
         redde FALSUM;
     }
     *fr = (i64)(s64)gettimeofday(
@@ -2036,6 +2320,10 @@ _aed_unlink (
         _recusare(m, "unlink in sessione recusatum");
         redde FALSUM;
     }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     lectiones_notare(LECTIO_SCRIPSIT,
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
     errno = ZEPHYRUM;
@@ -2047,10 +2335,13 @@ _aed_unlink (
     redde VERUM;
 }
 
-/* tm hospitis staticum EXTRA regionem redditur - lectio sola per
- * novem campos normae (praefixum idem); mktime cum tm hospitis
- * PERICULUM nominatum (tm_gmtoff ultra formam systematis) - corpus
- * mktime non vocat (auditum M2d) */
+/* tm hospitis staticum EXTRA regionem habitat: in bloccum regionis
+ * UNUM exscribitur (M5b II.7b; ut staticum hospitis, vocatio proxima
+ * eum rescribit). Novem campi normae legibiles; tm_zone monstrator
+ * HOSPITIS manet (sub custodia illegibilis) et mktime cum eo
+ * PERICULUM nominatum - corpus mktime non vocat (auditum M2d).
+ * NON purum: codex nativus per pontem venit et monstratorem
+ * regionis accipit, ut interpretatus. */
 interior b32
 _aed_localtime (
        Machinula* m,
@@ -2058,9 +2349,32 @@ _aed_localtime (
              s32  n,
              i64* fr)
 {
-    (vacuum)m; (vacuum)n;
-    *fr = (i64)(memoriae_index)localtime(
+    constans structura tm* hospitis;
+
+    (vacuum)n;
+    *fr = ZEPHYRUM;
+    si (!_memoriam_probare(m, a[ZEPHYRUM], magnitudo(time_t)))
+    {
+        redde FALSUM;
+    }
+    hospitis = localtime(
         (constans time_t*)(memoriae_index)a[ZEPHYRUM]);
+    si (hospitis == NIHIL)
+    {
+        redde VERUM;
+    }
+    si (m->tempus_locale == NIHIL)
+    {
+        m->tempus_locale = regio_allocare(m->regio,
+            magnitudo(structura tm));
+        si (m->tempus_locale == NIHIL)
+        {
+            _vitium(m, "localtime: memoria exhausta");
+            redde FALSUM;
+        }
+    }
+    memcpy(m->tempus_locale, hospitis, magnitudo(structura tm));
+    *fr = (i64)(memoriae_index)m->tempus_locale;
     redde VERUM;
 }
 
@@ -2078,10 +2392,65 @@ _aed_getenv (
              s32  n,
              i64* fr)
 {
-    (vacuum)m;
+    constans character* titulus;
+    constans character* valor;
+     AmbitusExscriptus* nodus;
+             character* bloccus;
+        memoriae_index  longitudo;
+
     (vacuum)n;
-    *fr = (i64)(memoriae_index)getenv(
-        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    *fr = ZEPHYRUM;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+    titulus  = (constans character*)(memoriae_index)a[ZEPHYRUM];
+    valor    = getenv(titulus);
+    si (valor == NIHIL)
+    {
+        redde VERUM;
+    }
+    per (nodus = m->ambitus; nodus != NIHIL; nodus = nodus->proximum)
+    {
+        si (strcmp(nodus->titulus, titulus) == ZEPHYRUM)
+        {
+            frange;
+        }
+    }
+    si (nodus != NIHIL && strcmp(nodus->bloccus, valor) == ZEPHYRUM)
+    {
+        *fr = (i64)(memoriae_index)nodus->bloccus;
+        redde VERUM;
+    }
+    longitudo  = strlen(valor) + I;
+    bloccus    = regio_allocare(m->regio, longitudo);
+    si (nodus == NIHIL && bloccus != NIHIL)
+    {
+        nodus = piscina_allocare(m->piscina, magnitudo(*nodus));
+        si (nodus != NIHIL)
+        {
+            nodus->titulus = piscina_allocare(m->piscina,
+                strlen(titulus) + I);
+            si (nodus->titulus == NIHIL)
+            {
+                nodus = NIHIL;
+            }
+        }
+        si (nodus != NIHIL)
+        {
+            strcpy(nodus->titulus, titulus);
+            nodus->proximum  = m->ambitus;
+            m->ambitus       = nodus;
+        }
+    }
+    si (nodus == NIHIL || bloccus == NIHIL)
+    {
+        _vitium(m, "getenv: memoria exhausta");
+        redde FALSUM;
+    }
+    memcpy(bloccus, valor, longitudo);
+    nodus->bloccus  = bloccus;
+    *fr             = (i64)(memoriae_index)bloccus;
     redde VERUM;
 }
 
@@ -2127,6 +2496,10 @@ _aed_opendir (
                 vacuum* bloccus;
 
     (vacuum)n;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
     *fr    = ZEPHYRUM;
     errno  = ZEPHYRUM;
     /* <tolera codex="CANALIS_PRAETERITUS" (>machinula: libc hospitis
@@ -2239,6 +2612,11 @@ _aed_lstat (
                    s32 fructus;
 
     (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_memoriam_probare(m, a[I], magnitudo(structura stat)))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     /* <tolera codex="CANALIS_PRAETERITUS" (>machinula: libc hospitis
      * exacta (errno, valor int) - notatur infra */
@@ -2262,6 +2640,10 @@ _aed_rmdir (
     si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
     {
         _recusare(m, "rmdir in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
         redde FALSUM;
     }
     lectiones_notare(LECTIO_SCRIPSIT,
@@ -2290,6 +2672,11 @@ _aed_setenv (
         _recusare(m, "setenv in sessione recusatum");
         redde FALSUM;
     }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
     errno = ZEPHYRUM;
     *fr = (i64)(s64)setenv(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
@@ -2310,6 +2697,10 @@ _aed_unsetenv (
     si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
     {
         _recusare(m, "unsetenv in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
         redde FALSUM;
     }
     errno = ZEPHYRUM;
@@ -3115,6 +3506,28 @@ _aed_strncat (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (a[II] != (i64)ZEPHYRUM && !_catenam_probare(m, a[I])))
+    {
+        redde FALSUM;
+    }
+    si (a[II] != (i64)ZEPHYRUM)
+    {
+        constans character* fons =
+            (constans character*)(memoriae_index)a[I];
+        constans character* finis = memchr(fons, ZEPHYRUM,
+            (memoriae_index)a[II]);
+            memoriae_index addenda = (finis != NIHIL)
+                ? (memoriae_index)(finis
+                    - fons) : (memoriae_index)a[II];
+
+        si (!_octetos_probare(m, a[ZEPHYRUM],
+                strlen((constans character*)(memoriae_index)
+                    a[ZEPHYRUM]) + addenda + I))
+        {
+            redde FALSUM;
+        }
+    }
     *fr = (i64)(memoriae_index)strncat(
         (character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I],
@@ -3130,6 +3543,11 @@ _aed_strpbrk (
              i64* fr)
 {
     (vacuum)m; (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
     *fr = (i64)(memoriae_index)strpbrk(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I]);
@@ -3685,13 +4103,11 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "mkdir", _aed_mkdir, NIHIL },
     { "getcwd", _aed_getcwd, NIHIL },
     { "gettimeofday", _aed_gettimeofday, NIHIL },
-    { "localtime", _aed_localtime,
-        (AedificatumPurum)localtime },
+    { "localtime", _aed_localtime, NIHIL },
     { "unlink", _aed_unlink, NIHIL },
     { "clock", _aed_clock, NIHIL },
     /* canalis lectionum: lib/lectiones.c legit FABRICA_LECTIONES */
-    { "getenv", _aed_getenv,
-        (AedificatumPurum)getenv },
+    { "getenv", _aed_getenv, NIHIL },
     /* M5b I.1: saltus non locales (interpretis solius) */
     { "setjmp", _aed_setjmp, NIHIL },
     { "longjmp", _aed_longjmp, NIHIL },
@@ -4381,6 +4797,18 @@ machinula_aedificatum_quaerere (
         }
     }
     redde -I;
+}
+
+constans character*
+machinula_aedificatum_titulus (
+    s32 aedificatum)
+{
+    si (   aedificatum < ZEPHYRUM
+        || (i32)aedificatum >= (i32)AEDIFICATA_NUMERUS)
+    {
+        redde NIHIL;
+    }
+    redde AEDIFICATA[aedificatum].titulus;
 }
 
 b32
