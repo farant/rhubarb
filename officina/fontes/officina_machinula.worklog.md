@@ -862,3 +862,22 @@ fall through to the host call, then red.
 Speed, interpreted, median of 5, quiet machine: 176.1 / 988.8 /
 1012.5 ms before; 180.3 / 985.6 / 1016.9 ms after (two runs
 averaged). Within noise.
+
+## 2026-12-08 — M5b II.7c: a built-in that fails must have halted
+
+Every call site of `_aedificatum_vocare` treats FALSUM as "halt
+already recorded" and breaks out without moving the instruction
+pointer. If the built-in returned FALSUM WITHOUT a halt, `m->currens`
+stayed VERUM and the outer loop re-entered the same call for ever.
+No honest built-in does this, but a plant did (`_formare` returning
+-1 for a null format with no `_vitium`): the suite hung for 4 days.
+
+The channel now checks the contract: pons returned FALSUM and
+`m->currens` is still VERUM -> `_vitium` "aedificatum sine halitu
+defecit: <titulus>". `_aed_exit` is not affected: it returns FALSUM
+after a BENE halt, so `currens` is already FALSUM. A longjmp returns
+VERUM with `saltus_factus`. On the native path (`_pons_aedificati`)
+FALSUM leads to the escape jump as before, now with a fault recorded.
+
+When writing a new built-in: every `redde FALSUM` needs a halt before
+it. Forgetting one is now a named fault, not a hang.

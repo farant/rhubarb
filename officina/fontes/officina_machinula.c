@@ -4180,7 +4180,12 @@ interior constans AedificatumNota AEDIFICATA[] = {
 #define AEDIFICATA_NUMERUS \
     ((i32)(magnitudo(AEDIFICATA) / magnitudo(AEDIFICATA[ZEPHYRUM])))
 
-/* CANALIS UNUS aedificatorum - sedes memoriae/reddendi v2 (Q12) */
+/* CANALIS UNUS aedificatorum - sedes memoriae/reddendi v2 (Q12).
+ * CUSTOS HALITUS (II.7c): pons FALSUM reddens halitum posuisse debet
+ * (m->currens FALSUM; etiam exit, cuius halitus BENE est). Pons
+ * FALSUM sine halitu reddens ansam interpretis in eadem instructione
+ * sine fine volvebat (planta 'forma non probata' IV dies pependit) -
+ * hic in VITIUM nominatum vertitur. */
 interior b32
 _aedificatum_vocare (
        Machinula* m,
@@ -4190,7 +4195,19 @@ _aedificatum_vocare (
              i64* fructus)
 {
     m->numerus_aedificatorum += I;
-    redde AEDIFICATA[index].pons(m, argumenta, numerus, fructus);
+    si (AEDIFICATA[index].pons(m, argumenta, numerus, fructus))
+    {
+        redde VERUM;
+    }
+    si (m->currens)
+    {
+        character nuntius[CLX];
+
+        sprintf(nuntius, "aedificatum sine halitu defecit: %.100s",
+            AEDIFICATA[index].titulus);
+        _vitium(m, nuntius);
+    }
+    redde FALSUM;
 }
 
 

@@ -7003,3 +7003,47 @@ Plants: 57 red, IDEM; one hung the suite for 4 days (worklog).
 
 Open, named: three suites on the 30 s limit make the pass count move
 by up to three between runs; the process-chain suites move it too.
+
+## 2026-12-08 — M5b II.7c: two hang guards (added outside the plan)
+
+INTENTIO. Two plants in II.7 and II.7b turned a test run into an
+infinite loop (22 h 45 min, then 4 days 9 h) with the mutated source
+on disk the whole time. Fran: "lets go ahead with the hang guard
+next". Two guards, one per layer.
+
+RELATIO.
+
+Guard A, interpreter (`_aedificatum_vocare`, the one channel all 110
+built-ins go through). A built-in that returns FALSUM must have
+recorded a halt (`m->currens` FALSUM; `exit` records a BENE halt).
+One that returned FALSUM with no halt left the interpreter loop on
+the same instruction for ever. The channel now turns that into a
+named fault: "aedificatum sine halitu defecit: <titulus>". One branch
+per built-in call; no honest built-in takes it (sweep: 0 mentions).
+
+Guard B, plants (`silva.planta`, new argument `mora`, default
+`PLANTA_MORA` = 1800 s per gate run). A watchdog thread (`_Vigil`)
+snapshots the descendants of the Python process before the gate
+runs; on expiry it kills every NEW descendant and keeps killing until
+the gate returns. The plant then raises `planta PENDET (...)` after
+the source is restored: a third outcome, neither red nor green.
+Descendants rather than one command runner, because gates spawn
+through several paths (`_curre`, bin/fabrica, raw subprocess).
+
+Proof. Pythonica: a fake gate whose child waits on a sleeping
+grandchild, limit 2 s: PENDET named, source restored, back in 2.1 s,
+no survivor; an ordinary plant under a wide limit unchanged. Red
+first: both `mora` checks failed before the change. Guard A has no
+direct test (no honest built-in fails without a halt); its proof is
+the II.7b mutant that hung 4 days (`si (forma == NIHIL)` in
+`_formare`): before, still spinning at 120 s; after, red in 6 s with
+the fault naming printf, fprintf, snprintf. Source IDEM.
+
+Officina 20/20; pythonica sana; amalgam VERIFICATUM; NOVA 0.
+Sweep: 249 pass (same); 15 | 0 | 176 | 5 | 0 | 31 - seven
+process-chain suites changed category among the non-passing, as they
+do run to run. STDOUT 242 same, 3 differ, as before.
+
+Lesson: do not run another build step (amalgamare) while the
+pythonica suite runs; it cost one false failure here (umbra test,
+missing build directory), green when run alone.
