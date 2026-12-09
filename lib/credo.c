@@ -1,20 +1,30 @@
 /* credo.c */
 #include "postulata_posix.h"
+#ifdef _WIN32
+/* ANTE latina.h (per credo.h): numeri Romani et verba latina macra
+ * sunt quae capita Windows ut nomina adhibent */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 #include "credo.h"
 #include "memoria_processus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <unistd.h>
 #include <signal.h>
 #include <time.h>
 #include <setjmp.h>
+#include <sys/stat.h>
+#include <errno.h>
+#ifdef _WIN32
+#include "credo_windows.h"   /* lexicon POSIX minimum super Win32 */
+#else
+#include <unistd.h>
 #include <sys/time.h>
 #include <sys/wait.h>
-#include <sys/stat.h>
 #include <dirent.h>
-#include <errno.h>
+#endif
 
 
 /* ======================================================
@@ -1268,6 +1278,8 @@ _credo_notare_f64_ulp (
  * Assertiones processus (spec stml-instrumentum 7.5.0)
  * ================================================== */
 
+#ifndef _WIN32
+
 interior constans character*
 _credo_signi_nomen (
     s32 signum)
@@ -1434,6 +1446,55 @@ credo_processus_iudicare (
                   filum, versus, praeteritus);
 }
 
+#else /* _WIN32 */
+
+/* FURCA IN WINDOWS NONDUM: fork() ibi non est, et forma 'redit bis'
+ * (in_filio) per CreateProcess imitari nequit sine cursore qui se
+ * ipsum iterum vocat - consilium apertum (credo.worklog 2026-12-09).
+ * Interim assertio processus FRACTA nominatim nuntiatur, numquam
+ * viridis tacita: corpus non curritur (in_filio FALSUM), iudicium
+ * causam dicit. */
+CredoProcessusFructus
+credo_processus_incipere (
+    vacuum)
+{
+    CredoProcessusFructus fructus;
+
+    fructus.in_filio  = FALSUM;
+    fructus.pid       = -I;
+    redde fructus;
+}
+
+vacuum
+credo_processus_filium_finire (
+    vacuum)
+{
+    _exit(ZEPHYRUM);
+}
+
+vacuum
+credo_processus_iudicare (
+    CredoProcessusFructus* fructus,
+       constans character* genus,
+       constans character* expressio,
+                      i32  mora_ms,
+                      s32  signum_exspectatum,
+       constans character* filum,
+                      s32  versus)
+{
+    (vacuum)mora_ms;
+    (vacuum)signum_exspectatum;
+    si (fructus == NIHIL || fructus->in_filio)
+    {
+        redde;
+    }
+    _credo_notare(genus, expressio,
+        "isolatio processus in Windows nondum sustentatur", "",
+        filum, versus, FALSUM);
+}
+
+#endif /* _WIN32 */
+
 
 /* ==================================================
  * Sectiones (credo v2; vide credo.h)
@@ -1445,6 +1506,17 @@ interior f64
 _credo_ms_nunc (
     vacuum)
 {
+#ifdef _WIN32
+    /* FILETIME: intervalla C ns ab anno MDCI; epocha Unix
+     * 11644473600 s posterior */
+          FILETIME ft;
+    ULARGE_INTEGER u;
+
+    GetSystemTimeAsFileTime(&ft);
+    u.LowPart   = ft.dwLowDateTime;
+    u.HighPart  = ft.dwHighDateTime;
+    redde (f64)(s64)(u.QuadPart / 10000) - 11644473600000.0;
+#else
     structura timeval tv;
 
     si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
@@ -1452,6 +1524,7 @@ _credo_ms_nunc (
         redde 0.0;
     }
     redde (f64)tv.tv_sec * 1000.0 + (f64)tv.tv_usec / 1000.0;
+#endif
 }
 
 /* campus TSV: '\t' '\n' '\\' effugiuntur (forma machinae domus) */
@@ -1780,6 +1853,13 @@ _credo_aream_ponere (
     tmp = _credo_temporarii_positum
         ? (_credo_temporarii_habuit ? _credo_temporarii_vetus : NIHIL)
         : getenv("TMPDIR");
+#ifdef _WIN32
+    /* Windows TMPDIR non ponit et '/tmp' ibi non est: TEMP ambitus */
+    si (tmp == NIHIL || tmp[0] == '\0')
+    {
+        tmp = getenv("TEMP");
+    }
+#endif
     si (tmp == NIHIL || tmp[0] == '\0')
     {
         tmp = "/tmp";

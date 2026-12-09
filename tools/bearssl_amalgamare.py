@@ -16,6 +16,7 @@ clang: -ast-dump=json per fontem -> nomina in fonte IPSO definita;
 C89 (caput): 'static inline' -> sub C89 'inline' fit
 '__attribute__((unused))' (silva __attribute__ ut vacuum legit; 'unused'
 monitum functionis non adhibitae tacet). Fons ipse C99: nihil mutatur.
+Sub MSVC (_MSC_VER) limen non adhibetur: 'inline' ibi verbum est.
 
 Usus: tools/bearssl_amalgamare.py [radix]
 """
@@ -245,8 +246,13 @@ def main():
     with open(CAPUT_EXITUS, 'w', encoding='utf-8', newline='\n') as o:
         o.write(PRAEFATIO.format('bearssl_amalgama.h'))
         o.write('/* capita: ' + ' '.join(sorted(capita)) + ' */\n')
-        o.write('#if !defined(__STDC_VERSION__) '
-                '|| __STDC_VERSION__ < 199901L\n'
+        # _MSC_VER exclusus (porta Windows, 2026-12-09): cl sub /TC
+        # 'inline' verbum ipse novit et __STDC_VERSION__ non definit,
+        # ergo limen eum caperet et '__attribute__' (GNU) ei daret,
+        # quod parsare nequit (DCCXXXVI errores ex hac linea una).
+        o.write('#if (!defined(__STDC_VERSION__) '
+                '|| __STDC_VERSION__ < 199901L) '
+                '&& !defined(_MSC_VER)\n'
                 '#define inline __attribute__((unused))'
                 ' /* <tolera codex="EXTENSIO_COMPILATORIS" (>limen C89 '
                 '(tls-bearssl R2): inline -> unused; silva __attribute__ '

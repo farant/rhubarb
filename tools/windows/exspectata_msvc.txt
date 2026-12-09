@@ -1,0 +1,64 @@
+# exspectata_msvc.txt - fracturae EXSPECTATAE portae Windows (MSVC)
+# forma domus: via<TAB>causa (ut tools/linux/exspectata_glibc.txt)
+# Pinna quae non cadit = VANA nuntiatur (suppressiones putrescunt)
+#
+# Status primae lucis (2026-12-09): haec tabula MAPPA operis est, non
+# tolerantia perpetua. Pinna quaeque tollitur cum plagula portatur.
+lib/admissio.c	caput abest: sys/time.h
+lib/aead.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/aedilis_silva.c	caput abest: unistd.h
+lib/apns.c	caput abest: sys/time.h
+lib/apns_mittens.c	caput abest: sys/time.h
+lib/arca_anulus.c	caput abest: unistd.h
+lib/atomus.c	C2065 '__ATOMIC_RELEASE': undeclared identifier
+lib/canalis_posix.c	caput abest: sys/socket.h
+lib/cives.c	caput abest: sys/time.h
+lib/clonatio_macos.c	caput abest: sys/clonefile.h
+lib/communio_cliens.c	caput abest: unistd.h
+lib/communio_servus.c	caput abest: sys/time.h
+lib/compilator.c	caput abest: unistd.h
+lib/credentialia.c	caput abest: sys/time.h
+lib/custodia.c	caput abest: unistd.h
+lib/diurna.c	caput abest: unistd.h
+lib/fasti.c	caput abest: sys/time.h
+lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
+lib/fenestra_tempus_posix.c	C2065 'CLOCK_MONOTONIC': undeclared identifier
+lib/fiducia_posix.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/hora_hybrida.c	caput abest: sys/time.h
+lib/horreum.c	caput abest: unistd.h
+lib/horreum_cliens.c	caput abest: unistd.h
+lib/ianua.c	caput abest: sys/time.h
+lib/invitationes.c	caput abest: sys/time.h
+lib/iter_directoria.c	caput abest: dirent.h
+lib/lectiones.c	caput abest: unistd.h
+lib/machina_posix.c	caput abest: unistd.h
+lib/manus.c	caput abest: sys/time.h
+lib/mcp_servus_canalis.c	caput abest: poll.h
+lib/memoria_exsecutabilis_macos.c	caput abest: sys/mman.h
+lib/memoria_processus_macos.c	caput abest: unistd.h
+lib/mensura.c	caput abest: unistd.h
+lib/mensura_contextus.c	caput abest: unistd.h
+lib/moneta.c	caput abest: sys/time.h
+lib/nomina_posix.c	caput abest: sys/socket.h
+lib/nundinae_apple.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/oceanus.c	caput abest: unistd.h
+lib/processus_posix.c	caput abest: sys/wait.h
+lib/pseudoterminale_posix.c	caput abest: sys/wait.h
+lib/pulsus.c	caput abest: sys/time.h
+lib/reactor.c	caput abest: poll.h
+lib/rete_posix.c	caput abest: sys/socket.h
+lib/specula_macos.c	caput abest: unistd.h
+lib/tcp_posix.c	caput abest: sys/time.h
+lib/terminalis_posix.c	caput abest: termios.h
+lib/tessera_es256.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/testa_android.c	caput abest: android/native_activity.h
+lib/thesaurus.c	caput abest: unistd.h
+lib/tls.c	caput abest: poll.h
+lib/tls13.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/tls13_clavis.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/tls13_recordum.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/tls_bearssl.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/uuid.c	caput abest: sys/time.h
+lib/vates.c	caput abest: sys/time.h
+lib/via.c	caput abest: unistd.h
+lib/vigilia.c	C2039 'st_mtimespec': is not a member of 'stat'

@@ -1043,3 +1043,39 @@ Own slip worth recording: in the amalgama loop I renamed `piscina` ->
 asserts on (`_allocare_interna_piscina`, `#undef _credo_piscina`). The
 checker caught it (MALUM, 6 failed asserts). Same trap as the converter's
 `c` rename: never substitute identifiers without skipping literals.
+
+## 2026-12-09 - first light on Windows (MSVC)
+
+credo.c now compiles and links under `cl` (branch porta-windows), and
+probatio_piscina runs: 146/147 assertions, 19/20 sections.
+
+How: `lib/credo_windows.h` (private, in lib/) implements the handful of
+POSIX names the body calls on top of Win32 - opendir/readdir/closedir,
+lstat + S_ISDIR, unlink/rmdir/mkdir, getpid, setenv/unsetenv - so the
+body of credo.c is untouched apart from three `#ifdef _WIN32` sites
+(the include block, `_credo_ms_nunc`, the TEMP fallback for the area
+root). A shim rather than the house sutura because credo deliberately
+pulls in nothing but chorda and piscina.
+
+Non-obvious points:
+- `<windows.h>` must come BEFORE latina.h (Roman numerals and Latin
+  keywords are macros; the Windows headers use those spellings as
+  ordinary identifiers). credo.c includes it right after
+  postulata_posix.h, before credo.h. Same rule as the bearssl header.
+- lstat never reports a reparse point (symlink, junction) as a
+  directory, so `_credo_arborem_delere` removes the link itself and
+  never descends into its target - the same contract POSIX lstat gives.
+- Windows has no TMPDIR and no /tmp; the area root falls back to TEMP.
+
+OPEN DESIGN QUESTION - process isolation. `credo_processus_incipere`
+is fork-shaped (it "returns twice", `in_filio`), which CreateProcess
+cannot imitate. On Windows it is stubbed: the body does not run and the
+assertion FAILS by name ("isolatio processus in Windows nondum
+sustentatur") - never a silent green. That is the one failing assertion
+in probatio_piscina (`credo_non_pendet`, section "exundatio mensurae").
+A real port needs the test binary to re-invoke itself for one named
+assertion (CreateProcess + a job object for the timeout, exit/exception
+code in place of the signal). That touches the macro contract in
+credo.h, so it is Fran's call, not a shim detail. SIGBUS and SIGKILL do
+not exist in MSVC's signal.h either - tests that name them will not
+compile until that design lands.
