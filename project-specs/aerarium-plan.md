@@ -96,7 +96,7 @@ aerarium delere TITULUS
 - Exit codes: 0 done, 1 failed, 2 misuse. For `aperire`: the command's own exit code if it ran; **125** if aerarium failed before starting it (wrong phrase, damaged file, command not found).
 - `-radix DIR` overrides the store directory (tests; default `~/.rhubarb/aerarium`).
 
-How Claude uses it: Claude writes the command, Fran runs `aerarium aperire ... -- command` in a terminal and types the phrase, Claude reads the command's output. If the `!` prefix in Claude Code gives no terminal, Fran runs it in another pane with `| tee <file>`; the prompt goes to `/dev/tty`, so piping the output works.
+How Claude uses it: Claude writes the command, Fran runs `aerarium aperire ... -- command` in a terminal and types the phrase, Claude reads the command's output. The `!` prefix in Claude Code gives no terminal (tried 2026-12-09: the tool refuses), so Fran runs it in another pane with `| tee <file>`; the prompt goes to `/dev/tty`, so piping the output works.
 
 ### R2 provisioning
 
@@ -253,6 +253,8 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 
 ### Task 6: `r2_gubernatio` - Cloudflare calls for buckets and lock rules
 
+> **As built (2026-12-09):** a fourth rule kind `R2_SERA_ALIA` for a rule read back that the tool does not describe (`Date`, an unknown type, an `Age` that is not whole days in 1..36500): reading it succeeds and it never matches. `R2SitulaStatus` also carries `titulus`, `R2Regula` also carries `identitas`. Two validators are public: `r2_rationarium_validum`, `r2_titulus_validus` (3..63, no hyphen first or last). The four request builders return NIHIL on a bad account id, bucket name, jurisdiction, location or token (the token must be 1..4096 bytes of 0x21..0x7E). `iurisdictio` is required in the description. Stripping the token from a JSON error message that echoed it is left to `r2_condere` (Task 7), which has the token.
+
 **Files:** Create `include/r2_gubernatio.h`, `lib/r2_gubernatio.c`, `probationes/probatio_r2_gubernatio.c`, `lib/r2_gubernatio.worklog.md`.
 
 **Interfaces:**
@@ -309,9 +311,9 @@ Whole-branch review by a fresh reviewer, one fix pass, a report with rulings and
 
 ## AUDIENDA (not verified while writing)
 
-- The path and response shape of `GET .../r2/buckets/<name>` and `GET .../lock` were inferred from the documented `POST` and `PUT`; the pages read did not show them. Task 8 settles it.
+- The path and response shape of `GET .../r2/buckets/<name>` and `GET .../lock` were inferred from the documented `POST` and `PUT`; the pages read did not show them. Read again 2026-12-09: the API reference shows both paths as assumed, and a third condition type `Date`. Still not seen live (Task 8): the case of `location` in the answer, and what a bucket with no lock rules answers.
 - Whether a lock rule's JSON carries other required fields than `id`, `enabled`, `prefix`, `condition`.
-- Whether the `!` prefix in Claude Code gives the command a terminal for the phrase prompt.
+- Whether the `!` prefix in Claude Code gives the command a terminal for the phrase prompt. Answered 2026-12-09: it does not; the tool refuses and Fran runs it in another pane.
 - Argon2id at 64 MiB and 3 passes was timed for arca, not for this tool; it should be about a second on the Mac.
 - That `api.cloudflare.com` verifies under the house trust store on macOS (R2's S3 host does; this host was not tried).
 

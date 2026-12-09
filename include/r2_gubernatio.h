@@ -1,0 +1,181 @@
+/* r2_gubernatio.h - R2 GUBERNATIO: vocationes Cloudflare pro situlis
+ * et seris (project-specs/aerarium-plan.md T6).
+ *
+ * PURA: petitiones (HttpPetitio) aedificat et responsa (HttpResponsum)
+ * legit; nihil mittit, nihil ex disco legit. Instrumentum (T7) per
+ * HttpVecturam exsequitur.
+ *
+ * VOCATIONES (documenta Cloudflare lecta 2026-12-08 et 2026-12-09;
+ * hospes api.cloudflare.com, praefixum /client/v4):
+ *
+ *   GET  /accounts/<id>/r2/buckets/<titulus>        situlam legere
+ *   POST /accounts/<id>/r2/buckets                  situlam creare
+ *   GET  /accounts/<id>/r2/buckets/<titulus>/lock   seram legere
+ *   PUT  /accounts/<id>/r2/buckets/<titulus>/lock   seram ponere
+ *
+ * Capita: Authorization: Bearer <signum>; cf-r2-jurisdiction.
+ * NULLA petitio DELETE hic aedificatur. Sera ponenda regulam UNAM
+ * fert; vocatio Cloudflare indicem regularum TOTUM substituit, ergo
+ * vocator eam mittit SOLUM cum index lectus vacuus est.
+ *
+ * SIGNUM (tessera administrationis) SECRETUM est: in capite
+ * Authorization stat et nusquam alibi - numquam in via, corpore aut
+ * causa. Petitio in piscina vocatoris iacet (cum signo): piscina
+ * brevis sit. Causae responsorum ex statu et ex nuntiis Cloudflare
+ * fiunt (JSON solum; corpus non JSON numquam transcribitur). */
+#ifndef R2_GUBERNATIO_H
+#define R2_GUBERNATIO_H
+
+/* <aedilis corpus="lib/r2_gubernatio.c"/> */
+
+#include "latina.h"
+#include "chorda.h"
+#include "piscina.h"
+#include "xar.h"
+#include "http.h"
+
+#define R2_HOSPES             "api.cloudflare.com"
+#define R2_SERA_IDENTITAS     "aerarium-sera"
+#define R2_RATIONARIUM_MENSURA XXXII
+#define R2_TITULUS_MINIMUS    III
+#define R2_TITULUS_MAXIMUS    LXIII
+#define R2_DIES_MAXIMI        36500
+#define R2_SECUNDAE_DIEI      86400
+#define R2_SIGNUM_MAXIMUM     4096
+
+nomen enumeratio {
+    R2_SERA_NULLA = 0,
+    R2_SERA_DIES,
+    R2_SERA_PERPETUA,
+    R2_SERA_ALIA       /* lecta solum: condicio quam non describimus */
+} R2SeraGenus;
+
+nomen structura {
+    R2SeraGenus genus;
+            i32 dies;   /* R2_SERA_DIES solum */
+} R2Sera;
+
+nomen structura {
+    chorda titulus;
+    chorda iurisdictio;
+    chorda locus;        /* vacua = sine monitu loci */
+    R2Sera sera;
+} R2Situla;
+
+nomen structura {
+    chorda  rationarium;
+       Xar* situlae;      /* Xar de R2Situla */
+} R2Descriptio;
+
+nomen structura {
+       b32 adest;
+    chorda titulus;
+    chorda locus;
+    chorda iurisdictio;
+    chorda classis;
+} R2SitulaStatus;
+
+nomen structura {
+    chorda identitas;
+    chorda prefixum;
+       b32 activa;
+    R2Sera sera;
+} R2Regula;
+
+/* rationarium: XXXII characteres ex 0-9 a-f */
+b32
+r2_rationarium_validum (
+    chorda rationarium);
+
+/* titulus situlae: III..LXIII ex a-z 0-9 - ; nec primus nec ultimus
+ * hyphen */
+b32
+r2_titulus_validus (
+    chorda titulus);
+
+/* descriptionem legere, STRICTE:
+ *
+ *   <r2 rationarium="...">
+ *     <situla titulus="..." iurisdictio="default|eu|us" [locus="..."]>
+ *       <sera dies="N"/>   aut   <sera perpetua="verum"/>
+ *     </situla>
+ *   </r2>
+ *
+ * locus: apac eeur enam weur wnam oc, aut abest. dies I..36500.
+ * Attributum aut elementum ignotum, titulus iteratus, sera absens aut
+ * duplex: FALSUM, causa rem NOMINAT ("descriptio: ..."). */
+b32
+r2_descriptionem_legere (
+          chorda  stml,
+    R2Descriptio* descriptio,
+          chorda* causa,
+         Piscina* p);
+
+/* PETITIONES. NIHIL si rationarium aut titulus invalidus, iurisdictio
+ * aut locus ignotus, aut signum vacuum, supra R2_SIGNUM_MAXIMUM aut
+ * cum charactere extra 0x21..0x7E (caput iniici non potest). */
+HttpPetitio*
+r2_petitio_situlam_legere (
+               chorda  rationarium,
+    constans R2Situla* situla,
+               chorda  signum,
+              Piscina* p);
+
+/* corpus {"name","locationHint"?,"storageClass":"Standard"} */
+HttpPetitio*
+r2_petitio_situlam_creare (
+               chorda  rationarium,
+    constans R2Situla* situla,
+               chorda  signum,
+              Piscina* p);
+
+HttpPetitio*
+r2_petitio_seram_legere (
+               chorda  rationarium,
+    constans R2Situla* situla,
+               chorda  signum,
+              Piscina* p);
+
+/* regula una: id R2_SERA_IDENTITAS, activa, praefixum vacuum; Age cum
+ * maxAgeSeconds = dies * 86400, aut Indefinite. NIHIL etiam si sera
+ * situlae NULLA aut ALIA aut dies extra I..R2_DIES_MAXIMI. */
+HttpPetitio*
+r2_petitio_seram_ponere (
+               chorda  rationarium,
+    constans R2Situla* situla,
+               chorda  signum,
+              Piscina* p);
+
+/* RESPONSA. Involucrum Cloudflare: {"success","errors":[{"code",
+ * "message"}],"messages","result"}. FALSUM: causa "r2: status N[:
+ * <codex> <nuntius>]..." aut "r2: status N: <quid deest>".
+ *
+ * situla (GET aut POST): 404 = adest FALSUM, VERUM redditur. 2xx:
+ * result.name necessarium; location, jurisdiction, storage_class si
+ * absunt vacuae. */
+b32
+r2_responsum_situlae (
+    constans HttpResponsum* responsum,
+            R2SitulaStatus* status,
+                    chorda* causa,
+                   Piscina* p);
+
+/* sera (GET aut PUT): regulae = Xar de R2Regula (vacuum si result
+ * regulas non fert). Age cuius maxAgeSeconds multiplum dierum intra
+ * I..R2_DIES_MAXIMI non est, Date, et genus ignotum: R2_SERA_ALIA
+ * (lectio non deficit - regula ALIA est, nihil mutabitur). */
+b32
+r2_responsum_serae (
+    constans HttpResponsum*  responsum,
+                       Xar** regulae,
+                    chorda*  causa,
+                   Piscina*  p);
+
+/* VERUM solum si regula EXACTE una, activa, praefixo vacuo, condicione
+ * eadem ac petita (DIES cum diebus aequis, aut PERPETUA). */
+b32
+r2_sera_congruit (
+       constans Xar* regulae,
+    constans R2Sera* petita);
+
+#endif /* R2_GUBERNATIO_H */

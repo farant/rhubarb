@@ -361,6 +361,7 @@ declare -a SOURCE_FILES=(
     "lib/quaestio.c"
     "lib/quaestiones_lectio.c"
     "lib/quaternio.c"
+    "lib/r2_gubernatio.c"
     "lib/radices.c"
     "lib/reactor.c"
     "lib/recensio_carminis.c"

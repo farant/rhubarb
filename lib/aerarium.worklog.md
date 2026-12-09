@@ -179,9 +179,10 @@ task 1".
 - **How Fran and Claude use it**: Claude writes the command; Fran runs
   `aerarium aperire TITULUS -- command` in a terminal and types the
   phrase; Claude reads the command's output. The prompt goes to
-  `/dev/tty`, so `| tee file` on the tool works. OPEN: whether the
-  `!` prefix in Claude Code gives the tool a controlling terminal -
-  Fran has not tried it yet.
+  `/dev/tty`, so `| tee file` on the tool works. ANSWERED 2026-12-09
+  (Fran tried `condere`): the `!` prefix in Claude Code gives NO
+  controlling terminal - the tool refuses there, as designed. It must
+  be run in a separate terminal pane.
 - examen lexicon: `ECHO`, `struct rlimit`, `RLIMIT_CORE`, `setrlimit`
   added to `silva/fontes/systema_posix.h`, certified by
   `officina/auspex_posix.sh` (CONSENTIT).
