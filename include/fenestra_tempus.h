@@ -53,4 +53,18 @@ vacuum
 fenestra_dormire (
     i32 microsecundae);
 
+/* Tempus PARIETIS in millisecundis ab epocha Unix (1970-01-01 UTC).
+ *
+ * Horologium ALTERUM: fenestra_tempus_ms monotonum est et ab initio
+ * arbitrario numerat (intervalla); hoc tempus civile est (signa
+ * temporis, identitates, expirationes) et SALIRE potest (NTP, usor).
+ * Sedes UNICA gettimeofday domus - olim XVIII plagulae exemplar
+ * privatum trium linearum ferebant (porta Windows, 2026-12-09).
+ *
+ * Reddit: millisecundae ab epocha; ZEPHYRUM si horologium defecit
+ */
+s64
+fenestra_tempus_parietis_ms (
+    vacuum);
+
 #endif /* FENESTRA_TEMPUS_H */

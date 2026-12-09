@@ -4,7 +4,7 @@
 
 #include "hora_hybrida.h"
 
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 /* numerator maximus: XVI bita inferiora omnia posita */
 #define NUMERATOR_MAXIMUS ((s64)LXV * (s64)M + (s64)DXXXV)
@@ -49,11 +49,5 @@ Momentum
 hora_hybrida_physica (
     vacuum)
 {
-    structura timeval tv;
-
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (Momentum)tv.tv_sec * M + (Momentum)(tv.tv_usec / M);
+    redde (Momentum)fenestra_tempus_parietis_ms();
 }

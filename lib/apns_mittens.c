@@ -14,7 +14,7 @@
 #include "apns_mittens.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 #define AMBITUS_PRODUCTIO     ZEPHYRUM
 #define AMBITUS_SANDBOX       I
@@ -93,14 +93,11 @@ interior s64
 _nunc (
     constans ApnsMittens* m)
 {
-    structura timeval tv;
-
     si (m->nunc_ms)
     {
         redde m->nunc_ms();
     }
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 /* tessera nova in tamponem proprium; piscina temporaria zephyrata et

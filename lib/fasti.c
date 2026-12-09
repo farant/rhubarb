@@ -1,6 +1,5 @@
 #include "postulata_posix.h"
 #include "fasti.h"
-#include <sys/time.h>
 #include <time.h>
 
 
@@ -112,13 +111,11 @@ Dies
 fasti_dies_hodie (
     vacuum)
 {
-    structura timeval  tv;
          structura tm* tm_info;
                time_t secunda;
                  Dies d;
 
-    gettimeofday(&tv, NIHIL);
-    secunda = tv.tv_sec;
+    secunda = time(NIHIL);
     tm_info = localtime(&secunda);
 
     d.annus   = (s32)(tm_info->tm_year + MCM);
@@ -132,13 +129,11 @@ DiesHora
 fasti_nunc (
     vacuum)
 {
-    structura timeval  tv;
          structura tm* tm_info;
                time_t secunda;
              DiesHora dh;
 
-    gettimeofday(&tv, NIHIL);
-    secunda = tv.tv_sec;
+    secunda = time(NIHIL);
     tm_info = localtime(&secunda);
 
     dh.dies.annus     = (s32)(tm_info->tm_year + MCM);

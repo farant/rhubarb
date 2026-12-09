@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 structura Diurna {
     character  radix[DXII];
@@ -35,13 +35,7 @@ nomen structura {
 interior s64
 _momentum_nunc (vacuum)
 {
-    structura timeval tv;
-
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde (s64)ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * (s64)M + (s64)tv.tv_usec / (s64)M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior b32

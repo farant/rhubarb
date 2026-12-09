@@ -15,7 +15,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <unistd.h>
 
@@ -124,9 +124,7 @@ hic_manens Reactor*  _signorum_possessor   = NIHIL;
 interior i64
 _obtinere_tempus_ms (vacuum)
 {
-    structura timeval tv;
-    gettimeofday(&tv, NIHIL);
-    redde (i64)tv.tv_sec * M + (i64)tv.tv_usec / M;
+    redde (i64)fenestra_tempus_parietis_ms();
 }
 
 

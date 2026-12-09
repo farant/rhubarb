@@ -4,7 +4,7 @@
 #include "lectiones.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 #include <stdlib.h>  /* arc4random_buf on macOS */
 
 
@@ -16,9 +16,7 @@
 interior i64
 _tempus_milliseconds (vacuum)
 {
-    structura timeval tv;
-    gettimeofday(&tv, NIHIL);
-    redde ((i64)tv.tv_sec * M) + ((i64)tv.tv_usec / M);
+    redde (i64)fenestra_tempus_parietis_ms();
 }
 
 /* Generare bytes randomos */

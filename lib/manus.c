@@ -10,7 +10,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 #include <time.h>
 #include <unistd.h>
 
@@ -127,10 +127,7 @@ interior Momentum
 _nunc (
     vacuum)
 {
-    structura timeval tv;
-    gettimeofday(&tv, NIHIL);
-    redde (Momentum)((s64)tv.tv_sec * (s64)M + (s64)tv.tv_usec
-        / (s64)M);
+    redde (Momentum)fenestra_tempus_parietis_ms();
 }
 
 /* nanosleep, non usleep: XPG7 usleep sustulit, et sub postulatis

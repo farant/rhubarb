@@ -10,7 +10,7 @@
 #include "fasti.h"   /* Momentum: millisecunda ab epocha (canon) */
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 hic_manens constans character ULID_LITTERAE[] =
     "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -54,15 +54,10 @@ vacuum
 moneta_ulid (
     character* effusio)
 {
-    structura timeval nunc_tv;
              Momentum nunc;
               integer k;
 
-    gettimeofday(&nunc_tv, NIHIL);
-    /* instans = secunda scalata + residuum microsecundorum ut MORA
-     * (punctum + spatium; punctum + punctum machina recte vetuit) */
-    nunc = (Momentum)nunc_tv.tv_sec * 1000
-         + (Mora)nunc_tv.tv_usec / 1000;
+    nunc = (Momentum)fenestra_tempus_parietis_ms();
 
     si (nunc <= _ulid_tempus_ultimum)
     {
@@ -128,15 +123,12 @@ vacuum
 moneta_ulid_fortuita (
     character* effusio)
 {
-    structura timeval nunc_tv;
              Momentum nunc;
                    i8 octeti[10];
               integer k;
               integer pars;
 
-    gettimeofday(&nunc_tv, NIHIL);
-    nunc = (Momentum)nunc_tv.tv_sec * 1000
-         + (Mora)nunc_tv.tv_usec / 1000;
+    nunc = (Momentum)fenestra_tempus_parietis_ms();
 
     {
         i64 t = (i64)nunc;

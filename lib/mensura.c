@@ -1,7 +1,7 @@
 /*
  * mensura.c - Mensurae nidificatae
  *
- * Horologium: gettimeofday. NON monotonum est (NTP saltare potest),
+ * Horologium: tempus parietis (fenestra_tempus_parietis_ms). NON monotonum est (NTP saltare potest),
  * ergo delta negativa fieri potest. s64 eam MONSTRAT; typus
  * insignatus eam in numerum immanem verteret et ramum tacite
  * numquam currentem pareret (vide codicem 80).
@@ -20,7 +20,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 #define MENSURA_CAMPI VII
 
@@ -41,14 +41,7 @@ interior i32 _numerator = ZEPHYRUM;
 s64
 mensura_momentum_nunc (vacuum)
 {
-    structura timeval nunc;
-
-    si (gettimeofday(&nunc, NIHIL) != 0)
-    {
-        redde (s64)0;
-    }
-
-    redde (s64)nunc.tv_sec * (s64)M + (s64)nunc.tv_usec / (s64)M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 chorda

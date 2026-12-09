@@ -17,7 +17,7 @@
 #include "apns.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 #define APNS_PORTUS           CDXLIII
 #define APNS_MORA_MS          (XV * M)
@@ -184,10 +184,7 @@ _status (
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior constans character*

@@ -8,6 +8,7 @@
 #include "fenestra_tempus.h"
 
 #include <time.h>
+#include <sys/time.h>
 
 i64
 fenestra_tempus_obtinere_pulsus (
@@ -49,4 +50,17 @@ fenestra_dormire (
     t.tv_sec   = (time_t)(microsecundae / 1000000U);
     t.tv_nsec  = (longus)(microsecundae % 1000000U) * 1000L;
     (vacuum)nanosleep(&t, NIHIL);
+}
+
+s64
+fenestra_tempus_parietis_ms (
+    vacuum)
+{
+    structura timeval tv;
+
+    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde (s64)tv.tv_sec * (s64)M + (s64)tv.tv_usec / (s64)M;
 }

@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 #define VATES_SIGNA_ORDINARIA        (XVI * M)   /* max_tokens */
 #define VATES_PUNCTA_THESAURI_MAXIMA IV
@@ -1894,10 +1894,7 @@ vates_fictus_petitio (
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior vacuum

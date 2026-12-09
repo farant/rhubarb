@@ -17,7 +17,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 #define TESSERA_MAXIMA     XLIV
 #define BASIS_MAXIMA       CCLVI
@@ -1676,10 +1676,7 @@ structura CommunioInscriptio {
 interior s64
 _nunc_ms (vacuum)
 {
-    structura timeval tv;
-
-    (vacuum)gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * (s64)M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior b32

@@ -17,6 +17,9 @@
 #     (/W4 /WX = opus posterius); errores soli numerantur.
 #   _CRT_SECURE_NO_WARNINGS: C4996 (sprintf, strcpy, getenv "non tuta")
 #     querela MSVC de C norma ipso est, non vitium domus (CM monita).
+#   /we4013: functio non declarata ERROR est, non monitum - aliter
+#     vocatio POSIX (nanosleep, getpid) sub /Zs munda videretur et in
+#     nexu demum caderet (inventum 2026-12-09: vates.c).
 #   radices inclusae: aedilis.stml <inclusa> (una sedes, ut vexilla_radices)
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2
@@ -41,7 +44,7 @@ esac
 # plagula responsi: vexilla, radices, fontes (viae cum '/')
 RSP="$SCRATCH/responsum.rsp"
 {
-    echo "/TC /W3 /D_CRT_SECURE_NO_WARNINGS"
+    echo "/TC /W3 /we4013 /D_CRT_SECURE_NO_WARNINGS"
     sed -n '/<inclusa>/,/<\/inclusa>/s/^ *<via (>\(.*\)$/\/I\1/p' aedilis.stml \
         | tr -d '\r'
     for f in lib/*.c gesta/fontes/*.c; do

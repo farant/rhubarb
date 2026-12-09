@@ -13,7 +13,7 @@
 
 #include <string.h>
 #include <stdio.h>
-#include <sys/time.h>
+#include "fenestra_tempus.h"
 
 #define DIGESTUM_LONGITUDO   LXIV
 
@@ -98,17 +98,11 @@ interior s64
 _nunc (
     CommunioServus* s)
 {
-    structura timeval tv;
-
     si (s->nunc_ms)
     {
         redde s->nunc_ms();
     }
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 /* tessera -> SHA-256 hex in buffer (LXV) */
