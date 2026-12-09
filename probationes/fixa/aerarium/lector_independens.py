@@ -8,7 +8,8 @@ cum lib/aead.c aut lib/aerarium.c communicat.
       vectores RFC 8439 (probationes/fixa/arca/rfc8439.txt); deinde
       CLAUSTRUM ex integro construit (caput + clavis aerarii sigillata)
       et cum CLAUSTRUM_AUREUM in probationes/probatio_aerarium.c
-      comparat.
+      comparat; item SECRETUM ("abcde" sub titulo "alpha", clavis
+      per HMAC-SHA256 Pythonis) cum SECRETUM_AUREUM.
 
 Argon2id Pythone puro NON reficitur: clavis ex pinna CLAVIS_PHRASIS in
 probatione sumitur (argon2id domus contra RFC 9106 probatur, et
@@ -75,9 +76,26 @@ assert len(caput)==96
 ct,tag=sigillare(clavis_phrasis,b'\x00'*12,caput,clavis_aerarii)
 claustrum=caput+ct+tag
 assert len(claustrum)==144
-if '-scribere' in sys.argv:
-    x=claustrum.hex()
+# SECRETUM: caput CXLIV, secretum sigillatum, signum XVI. Clavis per
+# HMAC-SHA256 bibliothecae Pythonis (nihil cum lib/sigillum.c commune).
+import hashlib
+titulus=b'alpha'; secretum=b'abcde'
+clavis_secreti=hmac.new(clavis_aerarii,b'aerarium/secretum/1:'+sal,hashlib.sha256).digest()
+caput2=(b'AERARIUM'+struct.pack('>II',1,2)+sal+struct.pack('>II',len(secretum),len(titulus))
+        +titulus+b'\x00'*(64-len(titulus))+b'\x00'*24)
+assert len(caput2)==144
+ct2,tag2=sigillare(clavis_secreti,b'\x00'*12,caput2,secretum)
+plagula=caput2+ct2+tag2
+assert len(plagula)==165
+assert aperire(clavis_secreti,b'\x00'*12,caput2,ct2,tag2)==secretum
+
+def scribere(x):
+    x=x.hex()
     print('\n'.join('    "%s"%s'%(x[i:i+64],' \\' if i+64<len(x) else '') for i in range(0,len(x),64)))
+if '-scribere' in sys.argv:
+    scribere(claustrum); print(); scribere(plagula)
     sys.exit(0)
 assert pinna('CLAUSTRUM_AUREUM')==claustrum,'CLAUSTRUM_AUREUM differt'
 print('lector independens: claustrum bonum')
+assert pinna('SECRETUM_AUREUM')==plagula,'SECRETUM_AUREUM differt'
+print('lector independens: secretum bonum')

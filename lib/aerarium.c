@@ -1,13 +1,14 @@
 /* aerarium.c - AERARIUM: clavis aerarii sub phrasi (aerarium-plan
- * T1). Forma in aerarium.h.
+ * T1) et secretum unum sub clave aerarii (T2). Forma in aerarium.h.
  *
- * Omnes capsae secretae (clavis phrasis, copia clavis aerarii) per
- * _purgare ante reditum nullae fiunt. */
+ * Omnes capsae secretae (clavis phrasis, copia clavis aerarii, clavis
+ * secreti) per _purgare ante reditum nullae fiunt. */
 #include "aerarium.h"
 #include "aead.h"
 #include "argon2id.h"
 #include "moneta.h"
 #include "piscina.h"
+#include "sigillum.h"
 #include <string.h>
 
 #define FORMA_PRIMA        I
@@ -21,6 +22,15 @@
 #define LOCUS_LANARUM      LVI
 #define LOCUS_IMPLETIONIS  LX
 #define LOCUS_SIGNI        (AERARIUM_CLAUSTRI_CAPUT + AERARIUM_CLAVIS)
+
+/* secretum (genus II) */
+#define GENUS_SECRETI           II
+#define LOCUS_MENSURAE_SECRETI  XLVIII
+#define LOCUS_MENSURAE_TITULI   LII
+#define LOCUS_TITULI            LVI
+#define LOCUS_CAUDAE            CXX
+#define SIGNACULUM_CLAVIS       "aerarium/secretum/1:"
+#define SIGNACULUM_CLAVIS_N     XX
 
 hic_manens constans character SIGNUM_MAGICUM[] = "AERARIUM";
 
@@ -243,4 +253,190 @@ aerarium_claustrum_aperire (
     _purgare(clavis, AERARIUM_CLAVIS);
     _purgare(corpus, AERARIUM_CLAVIS);
     redde bene;
+}
+
+b32
+aerarium_titulus_validus (
+    chorda titulus)
+{
+    i32 k;
+     i8 c;
+
+    si (   !titulus.datum || titulus.mensura < I
+        || titulus.mensura > AERARIUM_TITULUS_MAXIMUS
+        || titulus.datum[ZEPHYRUM] == '.'
+        || titulus.datum[ZEPHYRUM] == '-')
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < titulus.mensura; k++)
+    {
+        c = titulus.datum[k];
+        si (!(   (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+              || c == '.' || c == '_' || c == '-'))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* clavis secreti = HMAC-SHA256(clavis aerarii, signaculum + sal) */
+interior vacuum
+_clavem_secreti (
+    constans i8* clavis_aerarii,
+    constans i8* sal,
+             i8* clavis)
+{
+    Sigillum sigillum;
+          i8 nuntius[SIGNACULUM_CLAVIS_N + AERARIUM_SAL];
+
+    memcpy(nuntius, SIGNACULUM_CLAVIS, SIGNACULUM_CLAVIS_N);
+    memcpy(nuntius + SIGNACULUM_CLAVIS_N, sal, AERARIUM_SAL);
+    sigillum = sigillum_hmac(clavis_aerarii, AERARIUM_CLAVIS, nuntius,
+        magnitudo(nuntius));
+    memcpy(clavis, sigillum.octeti, AERARIUM_CLAVIS);
+    _purgare(&sigillum, (i32)magnitudo(sigillum));
+}
+
+chorda
+aerarium_secretum_sigillare_cum (
+    constans i8* clavis_aerarii,
+         chorda  titulus,
+    constans i8* secretum,
+            i32  n,
+    constans i8* sal,
+        Piscina* p)
+{
+    chorda  fructus;
+        i8  clavis[AERARIUM_CLAVIS];
+        i8  vector[AEAD_VECTOR];
+        i8* o;
+
+    fructus.datum    = NIHIL;
+    fructus.mensura  = ZEPHYRUM;
+    si (   !clavis_aerarii || !secretum || !sal || !p || n < I
+        || n > AERARIUM_SECRETUM_MAXIMUM
+        || !aerarium_titulus_validus(titulus))
+    {
+        redde fructus;
+    }
+    o = (i8*)piscina_conari_allocare(p,
+        (memoriae_index)(AERARIUM_SECRETI_CAPUT + n + AERARIUM_SIGNUM));
+    si (!o)
+    {
+        redde fructus;
+    }
+    memset(o, ZEPHYRUM, AERARIUM_SECRETI_CAPUT);
+    memcpy(o, SIGNUM_MAGICUM, VIII);
+    _numerum_ponere(o + LOCUS_FORMAE, FORMA_PRIMA);
+    _numerum_ponere(o + LOCUS_GENERIS, GENUS_SECRETI);
+    memcpy(o + LOCUS_SALIS, sal, AERARIUM_SAL);
+    _numerum_ponere(o + LOCUS_MENSURAE_SECRETI, n);
+    _numerum_ponere(o + LOCUS_MENSURAE_TITULI, titulus.mensura);
+    memcpy(o + LOCUS_TITULI, titulus.datum, titulus.mensura);
+    memcpy(o + AERARIUM_SECRETI_CAPUT, secretum, n);
+
+    _clavem_secreti(clavis_aerarii, sal, clavis);
+    memset(vector, ZEPHYRUM, magnitudo(vector));
+    aead_sigillare(clavis, vector, o, AERARIUM_SECRETI_CAPUT,
+        o + AERARIUM_SECRETI_CAPUT, n,
+        o + AERARIUM_SECRETI_CAPUT + n);
+    _purgare(clavis, AERARIUM_CLAVIS);
+    fructus.datum    = o;
+    fructus.mensura  = AERARIUM_SECRETI_CAPUT + n + AERARIUM_SIGNUM;
+    redde fructus;
+}
+
+chorda
+aerarium_secretum_sigillare (
+    constans i8* clavis_aerarii,
+         chorda  titulus,
+    constans i8* secretum,
+            i32  n,
+        Piscina* p)
+{
+    chorda vacua;
+        i8 sal[AERARIUM_SAL];
+
+    si (!moneta_octeti_fortuiti(sal, AERARIUM_SAL))
+    {
+        vacua.datum    = NIHIL;
+        vacua.mensura  = ZEPHYRUM;
+        redde vacua;
+    }
+    redde aerarium_secretum_sigillare_cum(clavis_aerarii, titulus,
+        secretum, n, sal, p);
+}
+
+b32
+aerarium_secretum_aperire (
+    constans i8* clavis_aerarii,
+         chorda  titulus_exspectatus,
+         chorda  sigillatum,
+             i8* exitus,
+            i32  capacitas,
+            i32* n)
+{
+    constans i8* caput = sigillatum.datum;
+             i8  clavis[AERARIUM_CLAVIS];
+             i8  vector[AEAD_VECTOR];
+            i32  mensura;
+            i32  tituli_n;
+            i32  k;
+            b32  bene;
+
+    si (n)
+    {
+        *n = ZEPHYRUM;
+    }
+    si (exitus && capacitas > ZEPHYRUM)
+    {
+        memset(exitus, ZEPHYRUM, capacitas);
+    }
+    si (   !clavis_aerarii || !exitus || !n || !caput
+        || sigillatum.mensura < AERARIUM_SECRETI_CAPUT
+        || !aerarium_titulus_validus(titulus_exspectatus)
+        || memcmp(caput, SIGNUM_MAGICUM, VIII)    != ZEPHYRUM
+        || _numerum_legere(caput + LOCUS_FORMAE)  != FORMA_PRIMA
+        || _numerum_legere(caput + LOCUS_GENERIS) != GENUS_SECRETI)
+    {
+        redde FALSUM;
+    }
+    mensura   = _numerum_legere(caput + LOCUS_MENSURAE_SECRETI);
+    tituli_n  = _numerum_legere(caput + LOCUS_MENSURAE_TITULI);
+    si (   mensura < I || mensura > AERARIUM_SECRETUM_MAXIMUM
+        || sigillatum.mensura
+               != AERARIUM_SECRETI_CAPUT + mensura + AERARIUM_SIGNUM
+        || tituli_n != titulus_exspectatus.mensura
+        || memcmp(caput + LOCUS_TITULI, titulus_exspectatus.datum,
+               tituli_n) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (k = LOCUS_TITULI + tituli_n; k < AERARIUM_SECRETI_CAPUT; k++)
+    {
+        si (caput[k] != ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    si (capacitas < mensura)
+    {
+        redde FALSUM;
+    }
+
+    _clavem_secreti(clavis_aerarii, caput + LOCUS_SALIS, clavis);
+    memset(vector, ZEPHYRUM, magnitudo(vector));
+    memcpy(exitus, caput + AERARIUM_SECRETI_CAPUT, mensura);
+    bene = aead_aperire(clavis, vector, caput, AERARIUM_SECRETI_CAPUT,
+        exitus, mensura, caput + AERARIUM_SECRETI_CAPUT + mensura);
+    _purgare(clavis, AERARIUM_CLAVIS);
+    si (!bene)
+    {
+        _purgare(exitus, capacitas);
+        redde FALSUM;
+    }
+    *n = mensura;
+    redde VERUM;
 }

@@ -55,3 +55,39 @@ task 1".
   itself fails. That path is not reachable from a test (inside the
   bounds Argon2id only fails when memory cannot be had); the code
   stays.
+
+## 2026-12-08 — T2: one sealed secret
+
+- **Format** (in `include/aerarium.h`): 144-byte header (genus 2, salt,
+  secret length, titulus length, titulus zero padded, 24 zero), sealed
+  secret, 16-byte tag. Key = HMAC-SHA256(store key,
+  "aerarium/secretum/1:" + salt); zero vector; whole header is aad.
+- **Ruling: a titulus may not start with a hyphen** (the plan said only
+  "not a dot"). `aerarium ponere -renovare` would otherwise be a name
+  or a flag depending on the reader. Plan text updated. Cost if wrong:
+  nobody can name a secret `-x`.
+- **Open decrypts in the caller's buffer.** The sealed bytes are copied
+  into `exitus` and opened in place, so no second copy of the secret
+  exists in this library. On any refusal the whole `capacitas` is zero
+  and `*n` is 0. `aead_aperire` checks the tag before it decrypts.
+- **Not wiped:** whatever `sigillum_hmac` leaves on its own stack (the
+  returned struct is wiped). Same class as Argon2id's working memory
+  in T1, which goes back with its arena.
+- **Test helpers**: `_caput_secreti` builds a correct header that the
+  test then alters, and `_secretum_claudere` seals under ANY header
+  with `sigillum_hmac` + `aead`, outside the library. That is what
+  makes the strict header checks testable: a flipped byte fails on the
+  tag whatever the reader checks, a correctly sealed foreign header
+  does not.
+- **Independent witness**: `lector_independens.py` now also rebuilds
+  the 165-byte secret file ("abcde" as "alpha") with Python's own HMAC
+  and its own ChaCha20-Poly1305, and compares with `SECRETUM_AUREUM`.
+  Unlike the claustrum, nothing here is taken from our code.
+- **Plants** (`build/plantae_aerarium/plantae_t2.py`, `_t2b.py`): 26
+  red. Green and kept: wiping `exitus` after a bad tag (the buffer was
+  zeroed on entry and `aead_aperire` zeroes its own data, so this is a
+  second belt); the "file shorter than a header" guard (it prevents a
+  read past the end, and the length equality refuses the same files).
+  One redundancy removed after the plants showed it: the minimum
+  length used to include one body byte and the tag, which made the
+  `mensura < 1` check unreachable.

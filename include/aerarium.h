@@ -24,7 +24,27 @@
  * (memoria 8192..262144 KiB, transitus 1..8, lanae 1..4) recusat
  * ANTE ullam allocationem.
  *
- * OMNIA HIC SECRETA: phrasis, clavis aerarii, claves derivatae.
+ * SECRETUM (caput CXLIV, secretum sigillatum, signum XVI):
+ *
+ *    0 VIII  "AERARIUM"
+ *    8 IV    forma = 1
+ *   12 IV    genus = 2
+ *   16 XXXII sal
+ *   48 IV    mensura secreti (1..65536)
+ *   52 IV    mensura tituli (1..64)
+ *   56 LXIV  titulus, nullis impletus
+ *  120 XXIV  0
+ *
+ * Clavis = HMAC-SHA256(clavis aerarii, "aerarium/secretum/1:" + sal);
+ * vector nullus (sal cuique scripturae novus); caput TOTUM aad est.
+ * Titulus in capite signato stat et lectori titulus EXSPECTATUS
+ * datur: plagula super aliud nomen posita non aperitur.
+ *
+ * TITULUS: I..LXIV characteres ex a-z 0-9 . _ - ; primus nec punctum
+ * nec hyphen (hyphen primus vexillum instrumenti simularet).
+ *
+ * OMNIA HIC SECRETA: phrasis, clavis aerarii, claves derivatae,
+ * secretum apertum.
  * Nihil in errores aut acta; capsae a vocatore datae in defectu
  * nullae fiunt. Argon2id in piscina propria brevi currit (memoria
  * post opus redditur). */
@@ -34,6 +54,8 @@
 /* <aedilis corpus="lib/aerarium.c"/> */
 
 #include "latina.h"
+#include "chorda.h"
+#include "piscina.h"
 
 #define AERARIUM_CLAVIS             XXXII
 #define AERARIUM_SAL                XXXII
@@ -41,6 +63,9 @@
 #define AERARIUM_CLAUSTRI_CAPUT     XCVI
 #define AERARIUM_CLAUSTRUM_MENSURA  CXLIV
 #define AERARIUM_PHRASIS_MINIMA     XII
+#define AERARIUM_SECRETI_CAPUT      CXLIV
+#define AERARIUM_TITULUS_MAXIMUS    LXIV
+#define AERARIUM_SECRETUM_MAXIMUM   65536
 
 /* memoria in KiB (m_cost_kib Argon2id) */
 #define AERARIUM_ARGON2ID_MEMORIA           65536
@@ -85,5 +110,48 @@ aerarium_claustrum_aperire (
     constans i8* phrasis,
             i32  phrasis_n,
              i8* clavis_aerarii);
+
+/* titulus secreti validus? (regula supra) */
+b32
+aerarium_titulus_validus (
+    chorda titulus);
+
+/* secretum sub clave aerarii sigillare: sal HIC ex
+ * moneta_octeti_fortuiti. Reddit caput + sigillatum + signum
+ * (AERARIUM_SECRETI_CAPUT + n + AERARIUM_SIGNUM octeti) in piscina;
+ * chorda vacua si titulus invalidus, n nullus aut supra
+ * AERARIUM_SECRETUM_MAXIMUM, aut fons fortuitus deficit. Fructus
+ * secretum NON est (plagula sigillata). */
+chorda
+aerarium_secretum_sigillare (
+    constans i8* clavis_aerarii,
+         chorda  titulus,
+    constans i8* secretum,
+            i32  n,
+        Piscina* p);
+
+/* NUCLEUS, PRO PROBATIONIBUS ET PLAGULIS AUREIS SOLUM: sal a
+ * vocatore. Codex productionis aerarium_secretum_sigillare vocat. */
+chorda
+aerarium_secretum_sigillare_cum (
+    constans i8* clavis_aerarii,
+         chorda  titulus,
+    constans i8* secretum,
+            i32  n,
+    constans i8* sal,
+        Piscina* p);
+
+/* secretum aperire: lectio STRICTA (mensura exacta, caput exactum,
+ * titulus in capite = titulus_exspectatus), deinde signum. VERUM:
+ * exitus[0..*n) secretum. FALSUM (etiam si capacitas minor secreto):
+ * exitus per capacitatem TOTAM nullus, *n nullus. */
+b32
+aerarium_secretum_aperire (
+    constans i8* clavis_aerarii,
+         chorda  titulus_exspectatus,
+         chorda  sigillatum,
+             i8* exitus,
+            i32  capacitas,
+            i32* n);
 
 #endif /* AERARIUM_H */

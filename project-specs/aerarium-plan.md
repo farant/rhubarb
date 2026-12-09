@@ -39,7 +39,7 @@ One change from villa-spec IX: it names Monocypher for the crypto. The house now
 
 - The **phrase** is chosen by Fran and typed twice at `condere`. At least 12 characters. It is the only thing to remember; losing it loses the store, so every secret in it must be one that can be made again at its provider.
 - The **store key** is 32 random bytes made at `condere`. Changing the phrase rewrites `claustrum` only.
-- A **titulus** is 1 to 64 characters of `a-z 0-9 . _ -`, not starting with a dot.
+- A **titulus** is 1 to 64 characters of `a-z 0-9 . _ -`, not starting with a dot or a hyphen (a leading hyphen would read as a flag of the tool; added in Task 2).
 - A **secret** is 1 to 65536 bytes, stored and delivered byte for byte.
 
 ### File formats
