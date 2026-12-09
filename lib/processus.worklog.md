@@ -371,3 +371,44 @@ reaps it, and kill(pid,0) still succeeds on a zombie - wait for reaping
 Side finding: older sections of probatio_processus itself leave
 `sleep 30` x2 and `sleep 3` x2 behind - the new MONITUM correctly names
 it (parked).
+
+## 2026-12-09 introitus + effusio_hereditata (aerarium-plan T4)
+
+Why: `aerarium aperire T -- mandatum` hands a secret to a command as
+the whole of its standard input and lets the command print straight to
+the terminal. Two fields at the END of `ProcessusOptiones` (callers
+memset the struct, so nobody else changes).
+
+`introitus` (chorda): the child's stdin is a pipe; the bytes are
+written from the shared loop (`_ansam_pulsare` polls the write end for
+POLLOUT, non-blocking) and the pipe is closed when all are written.
+The bytes are NOT copied (they may be a secret); `Processus` keeps the
+caller's pointer, which is safe because options exist only on the
+blocking call. `effusio_hereditata`: the capture pipes are not created
+and the child keeps the parent's stdout and stderr.
+
+- **SIGPIPE**: a child that does not read (or exits early) makes the
+  parent's write fail with EPIPE, and by default kills the parent with
+  SIGPIPE first. `_introitum_scribere` sets SIG_IGN around the write
+  only and restores the previous disposition (the house has no
+  threads, so a process-wide change for the length of a write is
+  safe). EPIPE is not an error: the pipe is closed and the run goes on.
+- **Ruling: the limit is 1 MiB, not the plan's 65536.** Found by the
+  plants: with 65536 the tests could not tell a correct implementation
+  from one without the SIGPIPE guard or with a blocking write, because
+  64 KiB always fits an empty pipe in ONE write, before the child has
+  done anything. Above the pipe capacity the first write is partial
+  and both paths are real. (In the field they were reachable anyway:
+  macOS falls back to 16 KiB pipes under pipe-memory pressure.)
+- `_fistulae_apertae` (capture pipes OR pending input) replaces the
+  four `ef_apertus || er_apertus` tests in `_perficere`: with
+  inherited output there are no capture pipes, and the loop must still
+  run until the input is delivered.
+- Plants (`build/plantae_aerarium/plantae_t4.py`): the blocking-write
+  mutant DEADLOCKS the test (parent stuck in write, `cat` stuck on a
+  full output pipe; the run's timeout cannot fire inside a blocked
+  write) - it had to be killed by hand. That is the bug the
+  non-blocking write prevents. Green and kept: closing on EPIPE (the
+  reap closes it a moment later; without it the loop spins on POLLERR
+  until then).
+- examen: `POLLNVAL` is not in the lexicon; not needed, left out.
