@@ -91,3 +91,50 @@ task 1".
   One redundancy removed after the plants showed it: the minimum
   length used to include one body byte and the tag, which made the
   `mensura < 1` check unreachable.
+
+## 2026-12-09 — T3: the store on disk
+
+- **What is on disk**: directory 0700, `claustrum` and
+  `<titulus>.secretum` 0600. The reader refuses (`AERARIUM_MODUS`) a
+  directory or file with any group/other bit, one owned by another
+  user, a symlink, or a non-regular file. It never repairs modes: a
+  wrong mode is something Fran should see.
+- **Why raw file calls** (examen `tolera` at each site, with cause):
+  the mode and type checks must be made on the SAME descriptor that is
+  read (`open` with `O_NOFOLLOW`, then `fstat`), and writes need
+  `O_EXCL | O_NOFOLLOW` with 0600 from birth. `filum` offers neither.
+  One `lstat` site (`_status_ipsius`); everything else goes through it.
+- **The `.novum` rule**: every write goes to `<via>.novum`, is
+  fsynced, then moved. A leftover `.novum` from a crash is removed by
+  the next write of the same file; the old file is whole meanwhile.
+  `enumerare` never lists a `.novum`.
+- **Create-only writes use `link`, not `rename`** (condere, and ponere
+  without renovare): `link` fails with EEXIST if the name exists, so
+  the kernel decides and there is no check-then-write window. I first
+  wrote an `lstat` check before sealing plus `link`; the plants showed
+  the two covered each other (swapping `link` for `rename` stayed
+  green), so the early check went and `link` is the only judge. Cost:
+  a refused `condere` runs Argon2id once before saying "already there".
+- **examen lexicon**: `link` added to `silva/fontes/systema_posix.h`
+  (unistd section, genus scriptura) - it was unknown, so its `tolera`
+  absorbed nothing. `ELOOP`/`ENOTDIR`/`fchmod` are also unknown there;
+  I wrote around them instead (a symlink is recognised by `lstat`
+  after `open` fails; no `fchmod`, since `open(..., 0600)` under a
+  umask can only be narrower).
+- **Rulings (enum)**: two values the plan did not have:
+  `AERARIUM_PHRASIS_BREVIS` (new phrase under 12 characters) and
+  `AERARIUM_MENSURA` (secret empty or over 65536, or the caller's
+  buffer smaller than the secret). Without them those cases had to
+  borrow a misleading name. Plan updated.
+- **Ruling: wrong phrase and damaged claustrum body are one answer**
+  (`AERARIUM_PHRASIS`): the tag cannot tell them apart. A claustrum of
+  the wrong length is `LAESUM`.
+- **Not testable here, kept**: the owner check (`st_uid`), the
+  directory fsync after a move, `O_EXCL | O_NOFOLLOW` on the `.novum`
+  itself (the stale one is removed first; the flags matter only in a
+  race), and the sort in `enumerare` (APFS happens to return names in
+  order; Linux does not promise it - plant green).
+- **Plants** (`plantae_t3.py`, `_t3b.py`): 34 red, 1 green (the sort).
+- The test takes about 5 s now: every store is made with the real
+  Argon2id parameters (64 MiB, 3 passes), on purpose. A failing
+  section leaves its `/tmp/aerarium_probatio_*` directory behind.

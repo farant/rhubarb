@@ -43,6 +43,14 @@
  * TITULUS: I..LXIV characteres ex a-z 0-9 . _ - ; primus nec punctum
  * nec hyphen (hyphen primus vexillum instrumenti simularet).
  *
+ * IN DISCO: directorium 0700 usoris ipsius; fila 0600. Lector
+ * directorium aut filum modo latiore, alieni domini, aut nexum
+ * symbolicum RECUSAT (AERARIUM_MODUS) - nihil ipse corrigit. Scriptura:
+ * <via>.novum (O_EXCL | O_NOFOLLOW, 0600), fsync, deinde rename (aut
+ * link, ubi filum vetus superscribi non licet). Fragmentum .novum
+ * ruinae prioris a scriptura proxima tollitur; filum vetus interea
+ * integrum manet.
+ *
  * OMNIA HIC SECRETA: phrasis, clavis aerarii, claves derivatae,
  * secretum apertum.
  * Nihil in errores aut acta; capsae a vocatore datae in defectu
@@ -56,6 +64,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "piscina.h"
+#include "xar.h"
 
 #define AERARIUM_CLAVIS             XXXII
 #define AERARIUM_SAL                XXXII
@@ -153,5 +162,87 @@ aerarium_secretum_aperire (
              i8* exitus,
             i32  capacitas,
             i32* n);
+
+/* ===== aerarium in disco (T3) ===== */
+
+nomen enumeratio {
+    AERARIUM_BENE = 0,
+    AERARIUM_ABEST,           /* aerarium, claustrum aut secretum */
+    AERARIUM_IAM_ADEST,
+    AERARIUM_PHRASIS,         /* phrasis falsa (aut claustrum laesum) */
+    AERARIUM_PHRASIS_BREVIS,
+    AERARIUM_LAESUM,          /* filum non aperitur aut mensura mala */
+    AERARIUM_MODUS,           /* modus latior, dominus alienus, nexus */
+    AERARIUM_TITULUS,
+    AERARIUM_MENSURA,         /* secretum vacuum, nimium, capsa parva */
+    AERARIUM_SYSTEMA
+} AerariumExitus;
+
+/* sententia fixa cuique valori: sine via, sine secreto */
+constans character*
+aerarium_exitus_nomen (
+    AerariumExitus exitus);
+
+/* aerarium condere: directorium 0700 (si abest, creatur; parens adesse
+ * debet) et claustrum cum clave aerarii nova fortuita. IAM_ADEST si
+ * claustrum (quodcumque) iam adest - nihil tangitur. */
+AerariumExitus
+aerarium_condere (
+     constans character* radix,
+            constans i8* phrasis,
+                    i32  phrasis_n);
+
+/* claustrum legere et aperire. Non BENE -> clavis_aerarii
+ * (AERARIUM_CLAVIS octeti) nulla. */
+AerariumExitus
+aerarium_reserare (
+     constans character* radix,
+            constans i8* phrasis,
+                    i32  phrasis_n,
+                     i8* clavis_aerarii);
+
+/* secretum sub titulo ponere. Titulus exsistens: IAM_ADEST nisi
+ * renovare (tunc substituitur, rename atomicum). */
+AerariumExitus
+aerarium_ponere (
+     constans character* radix,
+            constans i8* clavis_aerarii,
+                 chorda  titulus,
+            constans i8* secretum,
+                    i32  n,
+                    b32  renovare);
+
+/* secretum capere in exitus[0..*n). Non BENE -> exitus per
+ * capacitatem totam nullus, *n nullus. Capsa minor secreto: MENSURA. */
+AerariumExitus
+aerarium_capere (
+     constans character* radix,
+            constans i8* clavis_aerarii,
+                 chorda  titulus,
+                     i8* exitus,
+                    i32  capacitas,
+                    i32* n);
+
+/* tituli secretorum (Xar chordarum in p, ordinati); clave non eget.
+ * Fila aliena, nexus et nomina invalida omittuntur. */
+AerariumExitus
+aerarium_enumerare (
+    constans character*  radix,
+                   Xar** tituli,
+               Piscina*  p);
+
+AerariumExitus
+aerarium_delere (
+    constans character* radix,
+                chorda  titulus);
+
+/* claustrum sub phrasi nova rescribere; secreta non tanguntur */
+AerariumExitus
+aerarium_phrasim_mutare (
+     constans character* radix,
+            constans i8* vetus,
+                    i32  vetus_n,
+            constans i8* nova,
+                    i32  nova_n);
 
 #endif /* AERARIUM_H */

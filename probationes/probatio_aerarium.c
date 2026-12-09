@@ -1,5 +1,6 @@
 /* probatio_aerarium.c - aerarium: clavis aerarii sub phrasi
- * (aerarium-plan T1) et secretum unum sub clave aerarii (T2)
+ * (aerarium-plan T1), secretum unum sub clave aerarii (T2),
+ * aerarium in disco (T3)
  *
  * CLAUSTRUM_AUREUM extra codicem nostrum computatum est:
  * probationes/fixa/aerarium/lector_independens.py (ChaCha20-Poly1305
@@ -8,6 +9,7 @@
  * domus contra RFC 9106 probatur), quam haec probatio ipsa per
  * argon2id_computare confirmat.
  * Claves et phrases hic fixae sunt, numquam verae. */
+#include "postulata_posix.h"
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
@@ -16,9 +18,14 @@
 #include "argon2id.h"
 #include "chorda.h"
 #include "sigillum.h"
+#include "filum.h"
+#include "iter_directoria.h"
+#include "moneta.h"
+#include "xar.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define PHRASIS_FIXA     "phrasis probationis"
 #define PHRASIS_FIXA_N   XIX
@@ -1094,6 +1101,852 @@ _sectio_capacitas (
         exitus, X, NIHIL));
 }
 
+/* ===== T3: aerarium in disco ===== */
+
+#define VIA_PROBATIONIS  CCLVI
+#define CAPSA_SECRETI    CXXVIII
+
+/* radix nova sub /tmp (nondum creata) */
+interior vacuum
+_radix_nova (
+    character* radix)
+{
+    character n[MONETA_NANOID_PLAGULAE_MENSURA];
+
+    (vacuum)moneta_nanoid_plagulae(n);
+    sprintf(radix, "/tmp/aerarium_probatio_%s", n);
+}
+
+interior vacuum
+_via (
+              character* via,
+     constans character* radix,
+     constans character* titulus)
+{
+    sprintf(via, "%s/%s", radix, titulus);
+}
+
+/* aerarium novum conditum et reseratum */
+interior vacuum
+_aerarium_novum (
+    character* radix,
+           i8* clavis)
+{
+    _radix_nova(radix);
+    CREDO_NECESSE(aerarium_condere(radix, (constans i8*)PHRASIS_FIXA,
+        PHRASIS_FIXA_N) == AERARIUM_BENE);
+    CREDO_NECESSE(aerarium_reserare(radix, (constans i8*)PHRASIS_FIXA,
+        PHRASIS_FIXA_N, clavis) == AERARIUM_BENE);
+}
+
+interior AerariumExitus
+_ponere (
+     constans character* radix,
+            constans i8* clavis,
+         CredoContextus* cx,
+     constans character* titulus,
+     constans character* secretum,
+                    b32  renovare)
+{
+    redde aerarium_ponere(radix, clavis, _titulus(cx, titulus),
+        (constans i8*)secretum, (i32)strlen(secretum), renovare);
+}
+
+/* secretum sub titulo litteris datis aequale est */
+interior vacuum
+_capitur (
+     constans character* radix,
+            constans i8* clavis,
+        CredoContextus* cx,
+     constans character* titulus,
+     constans character* secretum)
+{
+     i8 capsa[CAPSA_SECRETI];
+    i32 n = 0x5a5a;
+
+    memset(capsa, 0x5a, magnitudo(capsa));
+    CREDO_AEQUALIS_I32((i32)aerarium_capere(radix, clavis,
+        _titulus(cx, titulus), capsa, CAPSA_SECRETI, &n),
+        (i32)AERARIUM_BENE);
+    CREDO_AEQUALIS_I32(n, (i32)strlen(secretum));
+    si (n == (i32)strlen(secretum))
+    {
+        CREDO_OCTETI_AEQUALES(capsa, (constans i8*)secretum, n);
+    }
+}
+
+/* captio exitu dato recusatur, capsa nulla */
+interior vacuum
+_non_capitur (
+     constans character* radix,
+            constans i8* clavis,
+        CredoContextus* cx,
+     constans character* titulus,
+         AerariumExitus  exspectatus)
+{
+     i8 capsa[CAPSA_SECRETI];
+    i32 n = 0x5a5a;
+
+    memset(capsa, 0x5a, magnitudo(capsa));
+    CREDO_AEQUALIS_I32((i32)aerarium_capere(radix, clavis,
+        _titulus(cx, titulus), capsa, CAPSA_SECRETI, &n),
+        (i32)exspectatus);
+    CREDO_AEQUALIS_I32(n, ZEPHYRUM);
+    CREDO_VERUM(_nulli(capsa, CAPSA_SECRETI));
+}
+
+interior b32
+_continet (
+                chorda  fenum,
+    constans character* acus)
+{
+    i32 n = (i32)strlen(acus);
+    i32 k;
+
+    per (k = ZEPHYRUM; k + n <= fenum.mensura; k++)
+    {
+        si (memcmp(fenum.datum + k, acus, n) == ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* numerus introituum directorii (omnium generum) */
+interior i32
+_introitus_numerare (
+    constans character* radix,
+               Piscina* p)
+{
+     DirectoriumIterator* iter = directorium_iterator_aperire(radix, p);
+                     i32  numerus = ZEPHYRUM;
+
+    si (!iter)
+    {
+        redde ZEPHYRUM;
+    }
+    dum (directorium_iterator_proximum(iter) != NIHIL)
+    {
+        numerus++;
+    }
+    directorium_iterator_claudere(iter);
+    redde numerus;
+}
+
+interior vacuum
+_sectio_condere (
+    CredoContextus* cx)
+{
+      character radix[VIA_PROBATIONIS];
+      character via[VIA_PROBATIONIS];
+    FilumStatus st;
+             i8 clavis[AERARIUM_CLAVIS];
+             i8 altera[AERARIUM_CLAVIS];
+         chorda ante;
+         chorda post;
+
+    _radix_nova(radix);
+    _via(via, radix, "claustrum");
+
+    CREDO_GRADUS("phrasis brevis nihil creat");
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(radix,
+        (constans i8*)"undecim sig", XI), (i32)AERARIUM_PHRASIS_BREVIS);
+    CREDO_FALSUM(filum_existit(via));
+
+    CREDO_GRADUS("condere: 0700 et 0600");
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N),
+        (i32)AERARIUM_BENE);
+    CREDO_NECESSE(filum_status(radix, &st));
+    CREDO_VERUM(st.est_directorium);
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0700);
+    CREDO_NECESSE(filum_status(via, &st));
+    CREDO_VERUM(st.est_filum);
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0600);
+    CREDO_AEQUALIS_I32((i32)st.mensura, AERARIUM_CLAUSTRUM_MENSURA);
+    _via(via, radix, "claustrum.novum");
+    CREDO_FALSUM(filum_existit(via));
+    _via(via, radix, "claustrum");
+
+    CREDO_GRADUS("iterum: iam adest, filum intactum");
+    ante = filum_legere_totum(via, cx->piscina);
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(radix,
+        (constans i8*)"alia phrasis longa", XVIII),
+        (i32)AERARIUM_IAM_ADEST);
+    post = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(ante.mensura == AERARIUM_CLAUSTRUM_MENSURA
+        && post.mensura == ante.mensura);
+    CREDO_OCTETI_AEQUALES(ante.datum, post.datum, ante.mensura);
+
+    CREDO_GRADUS("reserare");
+    memset(clavis, ZEPHYRUM, magnitudo(clavis));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, clavis),
+        (i32)AERARIUM_BENE);
+    CREDO_FALSUM(_nulli(clavis, AERARIUM_CLAVIS));
+    memset(altera, 0x5a, magnitudo(altera));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)"phrasis probationiz", PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_PHRASIS);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_BENE);
+    CREDO_OCTETI_AEQUALES(altera, clavis, AERARIUM_CLAVIS);
+    (vacuum)filum_arborem_delere(radix);
+
+    CREDO_GRADUS("clavis cuique aerario nova");
+    _aerarium_novum(radix, altera);
+    CREDO_VERUM(memcmp(altera, clavis, AERARIUM_CLAVIS) != ZEPHYRUM);
+    (vacuum)filum_arborem_delere(radix);
+
+    CREDO_GRADUS("directorium vacuum 0700 praeexsistens sufficit");
+    _radix_nova(radix);
+    CREDO_NECESSE(filum_directorium_creare_cum_modo(radix, 0700));
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N),
+        (i32)AERARIUM_BENE);
+    (vacuum)filum_arborem_delere(radix);
+
+    CREDO_GRADUS("directorium 0755 praeexsistens recusatur");
+    _radix_nova(radix);
+    _via(via, radix, "claustrum");
+    CREDO_NECESSE(filum_directorium_creare_cum_modo(radix, 0755));
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N),
+        (i32)AERARIUM_MODUS);
+    CREDO_FALSUM(filum_existit(via));
+    CREDO_NECESSE(filum_status(radix, &st));
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0755);
+    (vacuum)filum_arborem_delere(radix);
+
+    CREDO_GRADUS("parens absens");
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(
+        "/tmp/aerarium_probatio_parens_absens/aerarium",
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N),
+        (i32)AERARIUM_SYSTEMA);
+}
+
+interior vacuum
+_sectio_ponere_et_capere (
+    CredoContextus* cx)
+{
+      character  radix[VIA_PROBATIONIS];
+      character  via[VIA_PROBATIONIS];
+      character  nexus[VIA_PROBATIONIS];
+    FilumStatus  st;
+             i8  clavis[AERARIUM_CLAVIS];
+             i8  mixtum[CCC];
+             i8  capsa[CCC];
+            i32  n;
+            i32  k;
+            Xar* tituli = NIHIL;
+
+    _aerarium_novum(radix, clavis);
+    per (k = ZEPHYRUM; k < CCC; k++)
+    {
+        mixtum[k] = (i8)((k * VII) & 0xff);
+    }
+
+    CREDO_GRADUS("aerarium vacuum");
+    CREDO_AEQUALIS_I32((i32)aerarium_enumerare(radix, &tituli,
+        cx->piscina), (i32)AERARIUM_BENE);
+    CREDO_NECESSE(tituli != NIHIL);
+    CREDO_AEQUALIS_I32(xar_numerus(tituli), ZEPHYRUM);
+
+    CREDO_GRADUS("tria secreta");
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "beta",
+        "secretum-beta-0002", FALSUM), (i32)AERARIUM_BENE);
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "gamma.x_y-9",
+        "g", FALSUM), (i32)AERARIUM_BENE);
+    CREDO_AEQUALIS_I32((i32)aerarium_ponere(radix, clavis,
+        _titulus(cx, "alpha"), mixtum, CCC, FALSUM),
+        (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "beta", "secretum-beta-0002");
+    _capitur(radix, clavis, cx, "gamma.x_y-9", "g");
+    n = ZEPHYRUM;
+    CREDO_AEQUALIS_I32((i32)aerarium_capere(radix, clavis,
+        _titulus(cx, "alpha"), capsa, CCC, &n), (i32)AERARIUM_BENE);
+    CREDO_AEQUALIS_I32(n, CCC);
+    CREDO_OCTETI_AEQUALES(capsa, mixtum, CCC);
+
+    CREDO_GRADUS("plagulae 0600, nullum .novum");
+    _via(via, radix, "beta.secretum");
+    CREDO_NECESSE(filum_status(via, &st));
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0600);
+    CREDO_AEQUALIS_I32((i32)st.mensura,
+        AERARIUM_SECRETI_CAPUT + XVIII + AERARIUM_SIGNUM);
+    _via(via, radix, "beta.secretum.novum");
+    CREDO_FALSUM(filum_existit(via));
+
+    CREDO_GRADUS("enumerare: ordinata, aliena omissa");
+    _via(via, radix, "nota.txt");
+    CREDO_NECESSE(filum_scribere_literis(via, "aliena"));
+    _via(via, radix, "delta.secretum.novum");
+    CREDO_NECESSE(filum_scribere_literis(via, "fragmentum"));
+    _via(via, radix, "Malus.secretum");
+    CREDO_NECESSE(filum_scribere_literis(via, "aliena"));
+    _via(via, radix, ".secretum");
+    CREDO_NECESSE(filum_scribere_literis(via, "aliena"));
+    _via(via, radix, "cella.secretum");
+    CREDO_NECESSE(filum_directorium_creare(via));
+    _via(via, radix, "beta.secretum");
+    _via(nexus, radix, "nexus.secretum");
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus ut
+     * fixura probationis (filum nexum non creat) */
+    CREDO_NECESSE(symlink(via, nexus) == ZEPHYRUM);
+    tituli = NIHIL;
+    CREDO_AEQUALIS_I32((i32)aerarium_enumerare(radix, &tituli,
+        cx->piscina), (i32)AERARIUM_BENE);
+    CREDO_NECESSE(tituli != NIHIL && xar_numerus(tituli) == III);
+    CREDO_CHORDA_AEQUALIS_LITERIS(*(chorda*)xar_obtinere(tituli,
+        ZEPHYRUM), "alpha");
+    CREDO_CHORDA_AEQUALIS_LITERIS(*(chorda*)xar_obtinere(tituli, I),
+        "beta");
+    CREDO_CHORDA_AEQUALIS_LITERIS(*(chorda*)xar_obtinere(tituli, II),
+        "gamma.x_y-9");
+
+    CREDO_GRADUS("absens, titulus malus, mensura mala");
+    _non_capitur(radix, clavis, cx, "delta", AERARIUM_ABEST);
+    _non_capitur(radix, clavis, cx, "Malus", AERARIUM_TITULUS);
+    _non_capitur(radix, clavis, cx, "../beta", AERARIUM_TITULUS);
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "a/b", "x",
+        FALSUM), (i32)AERARIUM_TITULUS);
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "vacuum", "",
+        FALSUM), (i32)AERARIUM_MENSURA);
+    _via(via, radix, "vacuum.secretum");
+    CREDO_FALSUM(filum_existit(via));
+    memset(capsa, 0x5a, magnitudo(capsa));
+    n = 0x5a5a;
+    CREDO_AEQUALIS_I32((i32)aerarium_capere(radix, clavis,
+        _titulus(cx, "alpha"), capsa, CCXCIX, &n),
+        (i32)AERARIUM_MENSURA);
+    CREDO_AEQUALIS_I32(n, ZEPHYRUM);
+    CREDO_VERUM(_nulli(capsa, CCXCIX));
+    CREDO_AEQUALIS_I32(capsa[CCXCIX], 0x5a);
+
+    CREDO_GRADUS("clavis aliena: laesum");
+    clavis[ZEPHYRUM] = (i8)(clavis[ZEPHYRUM] ^ I);
+    _non_capitur(radix, clavis, cx, "beta", AERARIUM_LAESUM);
+    (vacuum)filum_arborem_delere(radix);
+}
+
+interior vacuum
+_sectio_renovare (
+    CredoContextus* cx)
+{
+      character radix[VIA_PROBATIONIS];
+      character via[VIA_PROBATIONIS];
+    FilumStatus st;
+             i8 clavis[AERARIUM_CLAVIS];
+
+    _aerarium_novum(radix, clavis);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", "vetus-secretum",
+        FALSUM) == AERARIUM_BENE);
+
+    CREDO_GRADUS("sine renovare recusatur, vetus manet");
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "alpha",
+        "novum-secretum-longius", FALSUM), (i32)AERARIUM_IAM_ADEST);
+    _capitur(radix, clavis, cx, "alpha", "vetus-secretum");
+    _via(via, radix, "alpha.secretum.novum");
+    CREDO_FALSUM(filum_existit(via));
+
+    CREDO_GRADUS("cum renovare substituitur");
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "alpha",
+        "novum-secretum-longius", VERUM), (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "alpha", "novum-secretum-longius");
+    CREDO_FALSUM(filum_existit(via));
+    _via(via, radix, "alpha.secretum");
+    CREDO_NECESSE(filum_status(via, &st));
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0600);
+
+    CREDO_GRADUS("renovare titulum absentem creat");
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "beta", "b",
+        VERUM), (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "beta", "b");
+    (vacuum)filum_arborem_delere(radix);
+}
+
+interior vacuum
+_sectio_delere (
+    CredoContextus* cx)
+{
+    character  radix[VIA_PROBATIONIS];
+    character  via[VIA_PROBATIONIS];
+           i8  clavis[AERARIUM_CLAVIS];
+          Xar* tituli = NIHIL;
+
+    _aerarium_novum(radix, clavis);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", "a", FALSUM)
+        == AERARIUM_BENE);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "beta", "b", FALSUM)
+        == AERARIUM_BENE);
+
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(radix,
+        _titulus(cx, "alpha")), (i32)AERARIUM_BENE);
+    _via(via, radix, "alpha.secretum");
+    CREDO_FALSUM(filum_existit(via));
+    _non_capitur(radix, clavis, cx, "alpha", AERARIUM_ABEST);
+    _capitur(radix, clavis, cx, "beta", "b");
+    CREDO_AEQUALIS_I32((i32)aerarium_enumerare(radix, &tituli,
+        cx->piscina), (i32)AERARIUM_BENE);
+    CREDO_NECESSE(tituli != NIHIL && xar_numerus(tituli) == I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(*(chorda*)xar_obtinere(tituli,
+        ZEPHYRUM), "beta");
+
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(radix,
+        _titulus(cx, "alpha")), (i32)AERARIUM_ABEST);
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(radix,
+        _titulus(cx, "../claustrum")), (i32)AERARIUM_TITULUS);
+    /* claustrum per delere attingi nequit */
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(radix,
+        _titulus(cx, "claustrum")), (i32)AERARIUM_ABEST);
+    _via(via, radix, "claustrum");
+    CREDO_VERUM(filum_existit(via));
+    (vacuum)filum_arborem_delere(radix);
+}
+
+interior vacuum
+_sectio_phrasis_mutata (
+    CredoContextus* cx)
+{
+    constans character* nova = "phrasis altera nova";
+             character  radix[VIA_PROBATIONIS];
+             character  via[VIA_PROBATIONIS];
+                    i8  clavis[AERARIUM_CLAVIS];
+                    i8  altera[AERARIUM_CLAVIS];
+                chorda  ante_alpha;
+                chorda  ante_beta;
+                chorda  ante_claustrum;
+                chorda  post;
+           FilumStatus  st;
+
+    _aerarium_novum(radix, clavis);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", "secretum-a",
+        FALSUM) == AERARIUM_BENE);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "beta", "secretum-b",
+        FALSUM) == AERARIUM_BENE);
+    _via(via, radix, "alpha.secretum");
+    ante_alpha = filum_legere_totum(via, cx->piscina);
+    _via(via, radix, "beta.secretum");
+    ante_beta = filum_legere_totum(via, cx->piscina);
+    _via(via, radix, "claustrum");
+    ante_claustrum = filum_legere_totum(via, cx->piscina);
+
+    CREDO_GRADUS("phrasis vetus falsa: nihil mutatur");
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(radix,
+        (constans i8*)"phrasis probationiz", PHRASIS_FIXA_N,
+        (constans i8*)nova, (i32)strlen(nova)), (i32)AERARIUM_PHRASIS);
+    post = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(post.mensura == AERARIUM_CLAUSTRUM_MENSURA);
+    CREDO_OCTETI_AEQUALES(post.datum, ante_claustrum.datum,
+        post.mensura);
+
+    CREDO_GRADUS("phrasis nova brevis: nihil mutatur");
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)"undecim sig", XI),
+        (i32)AERARIUM_PHRASIS_BREVIS);
+    post = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(post.mensura == AERARIUM_CLAUSTRUM_MENSURA);
+    CREDO_OCTETI_AEQUALES(post.datum, ante_claustrum.datum,
+        post.mensura);
+
+    CREDO_GRADUS("mutare");
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)nova, (i32)strlen(nova)), (i32)AERARIUM_BENE);
+    CREDO_NECESSE(filum_status(via, &st));
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0600);
+    post = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(post.mensura == AERARIUM_CLAUSTRUM_MENSURA);
+    CREDO_VERUM(memcmp(post.datum, ante_claustrum.datum, post.mensura)
+        != ZEPHYRUM);
+    _via(via, radix, "claustrum.novum");
+    CREDO_FALSUM(filum_existit(via));
+
+    CREDO_GRADUS("vetus recusatur, nova eandem clavem dat");
+    memset(altera, 0x5a, magnitudo(altera));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_PHRASIS);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)nova, (i32)strlen(nova), altera),
+        (i32)AERARIUM_BENE);
+    CREDO_OCTETI_AEQUALES(altera, clavis, AERARIUM_CLAVIS);
+
+    CREDO_GRADUS("secreta intacta et aperta");
+    _via(via, radix, "alpha.secretum");
+    post = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(post.mensura == ante_alpha.mensura);
+    CREDO_OCTETI_AEQUALES(post.datum, ante_alpha.datum, post.mensura);
+    _via(via, radix, "beta.secretum");
+    post = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(post.mensura == ante_beta.mensura);
+    CREDO_OCTETI_AEQUALES(post.datum, ante_beta.datum, post.mensura);
+    _capitur(radix, altera, cx, "alpha", "secretum-a");
+    _capitur(radix, altera, cx, "beta", "secretum-b");
+    (vacuum)filum_arborem_delere(radix);
+}
+
+interior vacuum
+_sectio_recusationes (
+    CredoContextus* cx)
+{
+      character  radix[VIA_PROBATIONIS];
+      character  absens[VIA_PROBATIONIS];
+      character  via[VIA_PROBATIONIS];
+      character  alia[VIA_PROBATIONIS];
+      character  extra[VIA_PROBATIONIS];
+             i8  clavis[AERARIUM_CLAVIS];
+             i8  altera[AERARIUM_CLAVIS];
+         chorda  plagula;
+            Xar* tituli = NIHIL;
+    FilumStatus  st;
+
+    _aerarium_novum(radix, clavis);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", "secretum-a",
+        FALSUM) == AERARIUM_BENE);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "beta", "secretum-b",
+        FALSUM) == AERARIUM_BENE);
+
+    CREDO_GRADUS("claustrum modo latiore");
+    _via(via, radix, "claustrum");
+    CREDO_NECESSE(filum_modum_ponere(via, 0644));
+    memset(altera, 0x5a, magnitudo(altera));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_MODUS);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)"phrasis altera nova", XIX),
+        (i32)AERARIUM_MODUS);
+    CREDO_NECESSE(filum_modum_ponere(via, 0640));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_MODUS);
+    CREDO_NECESSE(filum_modum_ponere(via, 0600));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_BENE);
+
+    CREDO_GRADUS("secretum modo latiore");
+    _via(via, radix, "alpha.secretum");
+    CREDO_NECESSE(filum_modum_ponere(via, 0644));
+    _non_capitur(radix, clavis, cx, "alpha", AERARIUM_MODUS);
+    CREDO_NECESSE(filum_modum_ponere(via, 0600));
+    _capitur(radix, clavis, cx, "alpha", "secretum-a");
+
+    CREDO_GRADUS("directorium pro secreto");
+    _via(alia, radix, "cella.secretum");
+    CREDO_NECESSE(filum_directorium_creare_cum_modo(alia, 0700));
+    _non_capitur(radix, clavis, cx, "cella", AERARIUM_MODUS);
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(radix,
+        _titulus(cx, "cella")), (i32)AERARIUM_MODUS);
+    CREDO_VERUM(filum_directorium_existit(alia));
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "cella", "c",
+        FALSUM), (i32)AERARIUM_IAM_ADEST);
+
+    CREDO_GRADUS("nexus pro secreto");
+    _via(alia, radix, "nexus.secretum");
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus ut
+     * fixura probationis (filum nexum non creat) */
+    CREDO_NECESSE(symlink(via, alia) == ZEPHYRUM);
+    _non_capitur(radix, clavis, cx, "nexus", AERARIUM_MODUS);
+    /* sine renovare: iam adest; cum renovare: nexus ipse cedit,
+     * destinatio intacta */
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "nexus", "n",
+        FALSUM), (i32)AERARIUM_IAM_ADEST);
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "nexus", "n",
+        VERUM), (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "nexus", "n");
+    _capitur(radix, clavis, cx, "alpha", "secretum-a");
+
+    CREDO_GRADUS("plagula laesa, truncata, sub alio nomine");
+    plagula = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(plagula.mensura > AERARIUM_SECRETI_CAPUT);
+    _via(alia, radix, "gamma.secretum");
+    CREDO_NECESSE(filum_scribere(alia, plagula));
+    CREDO_NECESSE(filum_modum_ponere(alia, 0600));
+    _non_capitur(radix, clavis, cx, "gamma", AERARIUM_LAESUM);
+    plagula.datum[AERARIUM_SECRETI_CAPUT] =
+        (i8)(plagula.datum[AERARIUM_SECRETI_CAPUT] ^ I);
+    CREDO_NECESSE(filum_scribere(alia, plagula));
+    _non_capitur(radix, clavis, cx, "gamma", AERARIUM_LAESUM);
+    plagula.mensura = AERARIUM_SECRETI_CAPUT + AERARIUM_SIGNUM;
+    CREDO_NECESSE(filum_scribere(alia, plagula));
+    _non_capitur(radix, clavis, cx, "gamma", AERARIUM_LAESUM);
+    plagula.mensura = X;
+    CREDO_NECESSE(filum_scribere(alia, plagula));
+    _non_capitur(radix, clavis, cx, "gamma", AERARIUM_LAESUM);
+
+    CREDO_GRADUS("claustrum truncatum et auctum");
+    _via(via, radix, "claustrum");
+    plagula = filum_legere_totum(via, cx->piscina);
+    CREDO_NECESSE(plagula.mensura == AERARIUM_CLAUSTRUM_MENSURA);
+    _via(extra, radix, "claustrum.servatum");
+    CREDO_NECESSE(filum_scribere(extra, plagula));
+    plagula.mensura = C;
+    CREDO_NECESSE(filum_scribere(via, plagula));
+    CREDO_NECESSE(filum_modum_ponere(via, 0600));
+    memset(altera, 0x5a, magnitudo(altera));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_LAESUM);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    CREDO_NECESSE(filum_scribere_literis(via,
+        "0123456789012345678901234567890123456789012345678901234567890"
+        "0123456789012345678901234567890123456789012345678901234567890"
+        "0123456789012345678901234567890123456789"));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_LAESUM);
+
+    CREDO_GRADUS("nexus pro claustro");
+    CREDO_NECESSE(filum_delere(via));
+    CREDO_NECESSE(filum_modum_ponere(extra, 0600));
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus ut
+     * fixura probationis (filum nexum non creat) */
+    CREDO_NECESSE(symlink(extra, via) == ZEPHYRUM);
+    memset(altera, 0x5a, magnitudo(altera));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_MODUS);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    /* condere super nexum: iam adest, nexus manet */
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N),
+        (i32)AERARIUM_IAM_ADEST);
+    CREDO_NECESSE(filum_delere(via));
+    CREDO_NECESSE(filum_movere(extra, via));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_BENE);
+
+    CREDO_GRADUS("directorium modo latiore: omnia recusantur");
+    CREDO_NECESSE(filum_modum_ponere(radix, 0755));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_MODUS);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    _non_capitur(radix, clavis, cx, "alpha", AERARIUM_MODUS);
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "delta", "d",
+        FALSUM), (i32)AERARIUM_MODUS);
+    _via(alia, radix, "delta.secretum");
+    CREDO_FALSUM(filum_existit(alia));
+    CREDO_AEQUALIS_I32((i32)aerarium_enumerare(radix, &tituli,
+        cx->piscina), (i32)AERARIUM_MODUS);
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(radix,
+        _titulus(cx, "alpha")), (i32)AERARIUM_MODUS);
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)"phrasis altera nova", XIX),
+        (i32)AERARIUM_MODUS);
+    CREDO_NECESSE(filum_modum_ponere(radix, 0700));
+    _capitur(radix, clavis, cx, "alpha", "secretum-a");
+
+    CREDO_GRADUS("radix nexus est");
+    _radix_nova(absens);
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus ut
+     * fixura probationis (filum nexum non creat) */
+    CREDO_NECESSE(symlink(radix, absens) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(absens,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_MODUS);
+    CREDO_NECESSE(filum_delere(absens));
+
+    CREDO_GRADUS("radix filum est");
+    CREDO_NECESSE(filum_scribere_literis(absens, "filum"));
+    CREDO_NECESSE(filum_modum_ponere(absens, 0600));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(absens,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_MODUS);
+    CREDO_AEQUALIS_I32((i32)aerarium_condere(absens,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N),
+        (i32)AERARIUM_MODUS);
+    CREDO_NECESSE(filum_delere(absens));
+
+    CREDO_GRADUS("aerarium absens");
+    memset(altera, 0x5a, magnitudo(altera));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(absens,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_ABEST);
+    CREDO_VERUM(_nulli(altera, AERARIUM_CLAVIS));
+    _non_capitur(absens, clavis, cx, "alpha", AERARIUM_ABEST);
+    CREDO_AEQUALIS_I32((i32)_ponere(absens, clavis, cx, "alpha", "a",
+        FALSUM), (i32)AERARIUM_ABEST);
+    CREDO_FALSUM(filum_status(absens, &st));
+    CREDO_AEQUALIS_I32((i32)aerarium_enumerare(absens, &tituli,
+        cx->piscina), (i32)AERARIUM_ABEST);
+    CREDO_AEQUALIS_I32((i32)aerarium_delere(absens,
+        _titulus(cx, "alpha")), (i32)AERARIUM_ABEST);
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(absens,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)"phrasis altera nova", XIX),
+        (i32)AERARIUM_ABEST);
+
+    CREDO_GRADUS("directorium sine claustro");
+    CREDO_NECESSE(filum_directorium_creare_cum_modo(absens, 0700));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(absens,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_ABEST);
+    (vacuum)filum_arborem_delere(absens);
+    (vacuum)filum_arborem_delere(radix);
+}
+
+interior vacuum
+_sectio_scriptura_interrupta (
+    CredoContextus* cx)
+{
+    character radix[VIA_PROBATIONIS];
+    character via[VIA_PROBATIONIS];
+    character extra[VIA_PROBATIONIS];
+           i8 clavis[AERARIUM_CLAVIS];
+           i8 altera[AERARIUM_CLAVIS];
+       chorda lectum;
+
+    _aerarium_novum(radix, clavis);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", "secretum-a",
+        FALSUM) == AERARIUM_BENE);
+
+    CREDO_GRADUS("fragmenta relicta: vetera aperiuntur");
+    _via(via, radix, "claustrum.novum");
+    CREDO_NECESSE(filum_scribere_literis(via, "fragmentum ruinae"));
+    _via(via, radix, "alpha.secretum.novum");
+    CREDO_NECESSE(filum_scribere_literis(via, "fragmentum ruinae"));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N, altera),
+        (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "alpha", "secretum-a");
+
+    CREDO_GRADUS("scriptura proxima succedit, nullum .novum");
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "alpha",
+        "secretum-novum", VERUM), (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "alpha", "secretum-novum");
+    CREDO_FALSUM(filum_existit(via));
+    CREDO_AEQUALIS_I32((i32)aerarium_phrasim_mutare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)"phrasis altera nova", XIX), (i32)AERARIUM_BENE);
+    _via(via, radix, "claustrum.novum");
+    CREDO_FALSUM(filum_existit(via));
+    CREDO_AEQUALIS_I32((i32)aerarium_reserare(radix,
+        (constans i8*)"phrasis altera nova", XIX, altera),
+        (i32)AERARIUM_BENE);
+    CREDO_OCTETI_AEQUALES(altera, clavis, AERARIUM_CLAVIS);
+
+    CREDO_GRADUS("fragmentum relictum titulo novo (sine renovare)");
+    _via(via, radix, "beta.secretum.novum");
+    CREDO_NECESSE(filum_scribere_literis(via, "fragmentum ruinae"));
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "beta", "b",
+        FALSUM), (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "beta", "b");
+    CREDO_FALSUM(filum_existit(via));
+
+    CREDO_GRADUS(".novum nexus ad filum externum: externum intactum");
+    _radix_nova(extra);
+    CREDO_NECESSE(filum_scribere_literis(extra, "externum"));
+    _via(via, radix, "alpha.secretum.novum");
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus ut
+     * fixura probationis (filum nexum non creat) */
+    CREDO_NECESSE(symlink(extra, via) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)_ponere(radix, clavis, cx, "alpha",
+        "secretum-tertium", VERUM), (i32)AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "alpha", "secretum-tertium");
+    lectum = filum_legere_totum(extra, cx->piscina);
+    CREDO_CHORDA_AEQUALIS_LITERIS(lectum, "externum");
+    (vacuum)filum_delere(extra);
+    (vacuum)filum_arborem_delere(radix);
+}
+
+/* post omnia opera: nullum filum sub radice secretum aut phrasim
+ * planam continet */
+interior vacuum
+_sectio_nihil_planum (
+    CredoContextus* cx)
+{
+    constans character* secreta[] = {
+        "secretum-primum-AAAA", "secretum-alterum-BBBB",
+        "secretum-tertium-CCCC", PHRASIS_FIXA, "phrasis altera nova"
+    };
+    constans character* fila[] = {
+        "claustrum", "alpha.secretum", "beta.secretum"
+    };
+    character  radix[VIA_PROBATIONIS];
+    character  via[VIA_PROBATIONIS];
+           i8  clavis[AERARIUM_CLAVIS];
+       chorda  lectum;
+          Xar* tituli = NIHIL;
+          i32  k;
+          i32  j;
+
+    lectum = chorda_ex_literis("ante secretum-primum-AAAA post",
+        cx->piscina);
+    CREDO_VERUM(_continet(lectum, secreta[ZEPHYRUM]));
+    CREDO_FALSUM(_continet(lectum, secreta[I]));
+    _aerarium_novum(radix, clavis);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", secreta[ZEPHYRUM],
+        FALSUM) == AERARIUM_BENE);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "beta", secreta[I], FALSUM)
+        == AERARIUM_BENE);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "gamma", secreta[I],
+        FALSUM) == AERARIUM_BENE);
+    CREDO_NECESSE(_ponere(radix, clavis, cx, "alpha", secreta[II],
+        VERUM) == AERARIUM_BENE);
+    CREDO_NECESSE(aerarium_delere(radix, _titulus(cx, "gamma"))
+        == AERARIUM_BENE);
+    CREDO_NECESSE(aerarium_phrasim_mutare(radix,
+        (constans i8*)PHRASIS_FIXA, PHRASIS_FIXA_N,
+        (constans i8*)"phrasis altera nova", XIX) == AERARIUM_BENE);
+    _capitur(radix, clavis, cx, "alpha", secreta[II]);
+
+    /* in directorio haec tria fila sola */
+    CREDO_NECESSE(aerarium_enumerare(radix, &tituli, cx->piscina)
+        == AERARIUM_BENE);
+    CREDO_AEQUALIS_I32(xar_numerus(tituli), II);
+    CREDO_AEQUALIS_I32(_introitus_numerare(radix, cx->piscina), III);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        _via(via, radix, fila[k]);
+        lectum = filum_legere_totum(via, cx->piscina);
+        CREDO_VERUM(lectum.mensura > ZEPHYRUM);
+        per (j = ZEPHYRUM; j < V; j++)
+        {
+            CREDO_FALSUM(_continet(lectum, secreta[j]));
+        }
+    }
+    (vacuum)filum_arborem_delere(radix);
+}
+
+/* sententia cuique exitui: non vacua, inter se diversae */
+interior vacuum
+_sectio_nomina_exituum (
+    CredoContextus* cx)
+{
+    i32 k;
+    i32 j;
+
+    (vacuum)cx;
+    per (k = ZEPHYRUM; k <= (i32)AERARIUM_SYSTEMA; k++)
+    {
+        constans character* a =
+            aerarium_exitus_nomen((AerariumExitus)k);
+
+        CREDO_NECESSE(a != NIHIL);
+        CREDO_VERUM(strlen(a) > ZEPHYRUM);
+        CREDO_VERUM(strcmp(a, "exitus ignotus") != ZEPHYRUM);
+        per (j = ZEPHYRUM; j < k; j++)
+        {
+            CREDO_VERUM(strcmp(a,
+                aerarium_exitus_nomen((AerariumExitus)j)) != ZEPHYRUM);
+        }
+    }
+    CREDO_VERUM(strcmp(aerarium_exitus_nomen((AerariumExitus)XCIX),
+        "exitus ignotus") == ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "iter", _sectio_iter, NIHIL, NIHIL, NIHIL, NIHIL },
     { "forma fixa", _sectio_forma_fixa, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1125,6 +1978,26 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tituli", _sectio_tituli, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "capacitas", _sectio_capacitas, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "condere", _sectio_condere, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "ponere et capere", _sectio_ponere_et_capere, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "renovare", _sectio_renovare, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "delere", _sectio_delere, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "phrasis mutata", _sectio_phrasis_mutata, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "scriptura interrupta", _sectio_scriptura_interrupta, NIHIL,
+        NIHIL, NIHIL,
+        NIHIL },
+    { "nihil planum in disco", _sectio_nihil_planum, NIHIL, NIHIL,
+        NIHIL,
+        NIHIL },
+    { "nomina exituum", _sectio_nomina_exituum, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

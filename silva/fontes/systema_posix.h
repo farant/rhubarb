@@ -182,6 +182,11 @@ int   rmdir(const char* via);
 /* <gradus titulus="symlink" genus="scriptura"/> (codex 97;
  * fixurae probationum: tolera per sedem) */
 int   symlink(const char* fons, const char* nexus);
+/* link: aerarium (2026-12-09) - creatio atomica SINE superscriptione
+ * (link recusat si destinatio adest; rename superscriberet) */
+/* <gradus titulus="link" genus="scriptura"/> (codex 97; tolera per
+ * sedem) */
+int   link(const char* fons, const char* nexus);
 
 
 /* ==================================================

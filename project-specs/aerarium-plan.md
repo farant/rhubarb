@@ -135,7 +135,7 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 - **C1 Files.** `include/aerarium.h` + `lib/aerarium.c`; `tools/aerarium.c`, `tools/aerarium_struere.sh`; `include/r2_gubernatio.h` + `lib/r2_gubernatio.c`; `tools/r2_situla.c`, `tools/r2_situla_struere.sh`; tests `probationes/probatio_aerarium.c`, `probatio_aerarium_instrumentum.c`, `probatio_r2_gubernatio.c`; worklogs `lib/aerarium.worklog.md`, `lib/r2_gubernatio.worklog.md`; two `actio` entries in `aedificatio.stml` modelled on `arca` (line 194).
 - **C2 A store key between phrase and secrets**, instead of sealing each secret under the phrase. One Argon2id per unlock, a phrase change that touches one file, and one key for a future daemon to hold.
 - **C3 The secret travels on standard input.** `processus` gains two options: `introitus` (bytes written to the child's standard input, which is then closed) and `effusio_hereditata` (the child keeps the parent's output and error; nothing is captured).
-- **C4 Raw file access for sealed files**, as `arca_anulum_in_filum` does it: `<via>.novum` with `O_EXCL | O_NOFOLLOW`, mode 0600, `fsync`, then `rename`. Never through `filum` or `lectiones` (examen 96 `tolera` with cause).
+- **C4 Raw file access for sealed files**, as `arca_anulum_in_filum` does it: `<via>.novum` with `O_EXCL | O_NOFOLLOW`, mode 0600, `fsync`, then `rename` (or `link` where an existing file must not be replaced: `condere`, and `ponere` without `-renovare`). Never through `filum` or `lectiones` (examen 96 `tolera` with cause).
 - **C5 Memory.** Phrase, store key, derived keys and the opened secret live in fixed buffers that are zeroed before return; Argon2id runs in its own short-lived piscina. The tool sets `RLIMIT_CORE` to 0 first.
 - **C6 `_cum` variants** (caller-given salt and Argon2id parameters) exist for tests and golden bytes only; production code calls the entry points that draw their own randomness. Tests use 8192 KiB and 1 pass to stay fast.
 - **C7 One phrase attempt per run.** A wrong phrase is exit 1 (125 for `aperire`).
@@ -204,7 +204,7 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 **Interfaces:**
 - Consumes: Tasks 1 and 2; the write pattern of `arca_anulum_in_filum` (`lib/arca_anulus.c`).
 - Produces:
-  - `nomen enumeratio { AERARIUM_BENE = 0, AERARIUM_ABEST, AERARIUM_IAM_ADEST, AERARIUM_PHRASIS, AERARIUM_LAESUM, AERARIUM_MODUS, AERARIUM_TITULUS, AERARIUM_SYSTEMA } AerariumExitus;`
+  - `nomen enumeratio { AERARIUM_BENE = 0, AERARIUM_ABEST, AERARIUM_IAM_ADEST, AERARIUM_PHRASIS, AERARIUM_PHRASIS_BREVIS, AERARIUM_LAESUM, AERARIUM_MODUS, AERARIUM_TITULUS, AERARIUM_MENSURA, AERARIUM_SYSTEMA } AerariumExitus;` (`PHRASIS_BREVIS` and `MENSURA` added in Task 3.)
   - `constans character* aerarium_exitus_nomen(AerariumExitus e);` - a fixed Latin sentence per value, no path and no secret.
   - `AerariumExitus aerarium_condere(constans character* radix, constans i8* phrasis, i32 phrasis_n);` - makes the directory 0700 and `claustrum`; `IAM_ADEST` if `claustrum` exists.
   - `AerariumExitus aerarium_reserare(constans character* radix, constans i8* phrasis, i32 phrasis_n, i8* clavis_aerarii);`
