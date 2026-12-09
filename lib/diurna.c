@@ -15,11 +15,11 @@
 #include "tabula_dispersa.h"
 #include "chorda_aedificator.h"
 
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include "fenestra_tempus.h"
 
 structura Diurna {
     character  radix[DXII];

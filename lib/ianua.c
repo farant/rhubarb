@@ -18,10 +18,10 @@
 #include "scrinium.h"
 #include "sigillum.h"
 
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "fenestra_tempus.h"
 #include <time.h>
 
 #define PRAEFIXUM_MAXIMUM CXXVIII

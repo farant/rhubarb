@@ -11,9 +11,9 @@
 #include "base64.h"
 #include "scrinium.h"
 
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include "fenestra_tempus.h"
 
 #define DIGESTUM_LONGITUDO   LXIV
 

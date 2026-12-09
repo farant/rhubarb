@@ -12,12 +12,12 @@
 #include "scrinium.h"
 #include "pulsus_forma.h"
 
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "fenestra_tempus.h"
 
 #define TESSERA_MAXIMA     XLIV
 #define BASIS_MAXIMA       CCLVI

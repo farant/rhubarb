@@ -3,8 +3,8 @@
 #include "postulata_posix.h"
 
 #include "hora_hybrida.h"
-
 #include "fenestra_tempus.h"
+
 
 /* numerator maximus: XVI bita inferiora omnia posita */
 #define NUMERATOR_MAXIMUS ((s64)LXV * (s64)M + (s64)DXXXV)

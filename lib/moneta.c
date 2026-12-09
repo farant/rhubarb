@@ -8,9 +8,9 @@
 #include "moneta.h"
 #include "lectiones.h"
 #include "fasti.h"   /* Momentum: millisecunda ab epocha (canon) */
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
-#include "fenestra_tempus.h"
 
 hic_manens constans character ULID_LITTERAE[] =
     "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

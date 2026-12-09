@@ -11,11 +11,11 @@
 #include "postulata_posix.h"
 #include "reactor.h"
 
+#include "fenestra_tempus.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
-#include "fenestra_tempus.h"
 #include <string.h>
 #include <unistd.h>
 

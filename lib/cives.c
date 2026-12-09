@@ -10,8 +10,8 @@
 #include "json.h"
 #include "scrinium.h"
 
-#include <string.h>
 #include "fenestra_tempus.h"
+#include <string.h>
 
 structura Cives {
      Volumen* volumen;

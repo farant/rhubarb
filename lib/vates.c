@@ -12,11 +12,11 @@
 #include "rivus_eventuum.h"
 #include "http_vocatio.h"
 
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "fenestra_tempus.h"
 
 #define VATES_SIGNA_ORDINARIA        (XVI * M)   /* max_tokens */
 #define VATES_PUNCTA_THESAURI_MAXIMA IV

@@ -12,8 +12,8 @@
 #include "scrinium.h"
 #include "sigillum.h"
 
-#include <string.h>
 #include "fenestra_tempus.h"
+#include <string.h>
 
 #define OCTETI_CODICIS XVI
 

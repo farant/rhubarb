@@ -15,9 +15,9 @@
 #include "http.h"
 #include "pulsus_forma.h"
 #include "pulsus.h"
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include "fenestra_tempus.h"
 
 structura Pulsus {
            Piscina* piscina;
