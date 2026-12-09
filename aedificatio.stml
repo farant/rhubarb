@@ -204,6 +204,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/arca" provenientia="relatio"/>
   </actio>
+  <!-- aerarium (aerarium-plan T5): secreta domus sub phrasi sigillata -
+       condere, ponere, enumerare, aperire, phrasim, delere -->
+  <actio titulus="aerarium" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/aerarium_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/aerarium"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/aerarium/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/aerarium_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/aerarium" provenientia="relatio"/>
+  </actio>
   <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
        volumen, et pictura rei in loco ut latus $world eam pingeret -->
   <actio titulus="mundus" genus="institutio">

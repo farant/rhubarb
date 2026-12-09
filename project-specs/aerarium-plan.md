@@ -83,7 +83,7 @@ Numbers are big-endian. Readers are strict: exact length for the stated sizes, z
 ```
 aerarium condere                      make the store (phrase typed twice)
 aerarium ponere TITULUS [-ex-filo VIA] [-renovare]
-aerarium enumerare                    names and dates; needs no phrase
+aerarium enumerare                    names; needs no phrase
 aerarium aperire TITULUS -- MANDATUM [ARGUMENTA...]
 aerarium phrasim                      change the phrase
 aerarium delere TITULUS
@@ -234,6 +234,8 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 - [ ] **Step 5:** worklog entry in `lib/processus.worklog.md`; commit.
 
 ### Task 5: `bin/aerarium` - the tool
+
+> **As built (2026-12-09):** the tool's logic is in `include/aerarium_instrumentum.h` + `lib/aerarium_instrumentum.c` (`aerarium_instrumentum_currere`, and the terminal reader), and `tools/aerarium.c` is only `principale`. The test runs itself as the tool on a pseudo-terminal instead of running `bin/aerarium`, so it cannot pass against a stale binary. `enumerare` prints names only (no dates).
 
 **Files:** Create `tools/aerarium.c`, `tools/aerarium_struere.sh`, `probationes/probatio_aerarium_instrumentum.c`. Modify `aedificatio.stml` (actio `aerarium`), `include/aerarium.h` + `lib/aerarium.c` (the terminal reader).
 

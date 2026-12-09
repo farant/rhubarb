@@ -138,3 +138,54 @@ task 1".
 - The test takes about 5 s now: every store is made with the real
   Argon2id parameters (64 MiB, 3 passes), on purpose. A failing
   section leaves its `/tmp/aerarium_probatio_*` directory behind.
+
+## 2026-12-09 — T5: the tool (`bin/aerarium`)
+
+- **Ruling: the tool lives in a library** (`lib/aerarium_instrumentum.c`,
+  `include/aerarium_instrumentum.h`); `tools/aerarium.c` is only
+  `principale`. The plan had the logic in `tools/aerarium.c` and the
+  tests running the built binary. A test that depends on `bin/` can
+  pass against a stale binary; here the test binary runs ITSELF as the
+  tool (`probatio -instrumentum ARGS`) on a pseudo-terminal, so it
+  always tests the code just compiled. `-sine-terminali` does the same
+  after `setsid()` (no controlling terminal). The test's own path goes
+  to the sections through credo's suite fixture (`cx->suita`): examen
+  94 refuses a static that sections touch.
+- **The terminal reader** (`aerarium_ex_terminali_legere`, here and
+  not in `lib/aerarium.c`, to keep termios out of the store library):
+  opens `/dev/tty`, echo off with TCSAFLUSH, reads byte by byte to the
+  newline, prints the newline itself, restores. SIGINT / SIGTERM /
+  SIGHUP / SIGQUIT are caught WITHOUT SA_RESTART so the read returns;
+  the settings are restored, the buffer wiped, and the signal is sent
+  again so the process dies as it would have. Tested through
+  `sh -c 'trap : INT; tool ...; echo codex=$?; stty -a'` with a ^C on
+  the pseudo-terminal: exit 130 and echo back on.
+- **Limits**: a phrase or a typed secret is at most 1024 bytes (the
+  canonical-mode line limit on macOS is the same number, so the "line
+  too long" branch cannot be reached from a real terminal; kept).
+  Longer secrets go through `-ex-filo`, which is byte for byte - a
+  trailing newline in the file IS part of the secret.
+- **`ponere` asks for the phrase first**, then says "iam adest" before
+  asking for the secret (a 1-byte `capere` probe); the real judge is
+  still `aerarium_ponere`'s `link`.
+- **`aperire`**: phrase -> `reserare` -> `capere` -> key wiped -> the
+  command runs with the secret as its whole stdin and the caller's
+  stdout/stderr (`processus` T4), no timeout. Exit: the command's
+  code, 128 + signal, or 125 if anything failed before it started.
+  `RLIMIT_CORE` is set to 0 at the start of every run and the command
+  inherits it (test: `ulimit -c` in the command prints 0).
+- **Not done from the plan**: `enumerare` prints names only, no dates
+  (the store call returns names; a date needs an mtime call).
+- **How Fran and Claude use it**: Claude writes the command; Fran runs
+  `aerarium aperire TITULUS -- command` in a terminal and types the
+  phrase; Claude reads the command's output. The prompt goes to
+  `/dev/tty`, so `| tee file` on the tool works. OPEN: whether the
+  `!` prefix in Claude Code gives the tool a controlling terminal -
+  Fran has not tried it yet.
+- examen lexicon: `ECHO`, `struct rlimit`, `RLIMIT_CORE`, `setrlimit`
+  added to `silva/fontes/systema_posix.h`, certified by
+  `officina/auspex_posix.sh` (CONSENTIT).
+- **Plants** (`plantae_t5.py`, `_t5b.py`): 17 red. One (skipping the
+  isatty/tcgetattr check) did not compile as written and was not
+  re-run: the two checks cover each other and `open` fails first when
+  there is no terminal.

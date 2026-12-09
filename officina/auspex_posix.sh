@@ -158,6 +158,7 @@ emittere_asserta() {
         echo "IUNGO_ASSERTA(sizeof(((struct termios*)0)->$campus) == $mensura);"
     done <<< "$TABULA_TERMIOS"
     echo "IUNGO_ASSERTA(TCSAFLUSH == 2 && ISIG == 0x00000080);"
+    echo "IUNGO_ASSERTA(ECHO == 0x00000008);"
     echo "IUNGO_ASSERTA(VMIN == 16 && VTIME == 17);"
     echo "IUNGO_ASSERTA(VINTR == 8 && VQUIT == 9);"
     echo "IUNGO_ASSERTA(_POSIX_VDISABLE == 0xff);"
@@ -260,6 +261,9 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(sizeof(struct rusage) == 144);"
     echo "IUNGO_ASSERTA(OFF(rusage, ru_utime) == 0 && OFF(rusage, ru_stime) == 16);"
     echo "IUNGO_ASSERTA(OFF(rusage, ru_maxrss) == 32 && OFF(rusage, ru_nivcsw) == 136);"
+    # aerarium (2026-12-09): rlimit (setrlimit RLIMIT_CORE)
+    echo "IUNGO_ASSERTA(sizeof(struct rlimit) == 16 && RLIMIT_CORE == 4);"
+    echo "IUNGO_ASSERTA(OFF(rlimit, rlim_cur) == 0 && OFF(rlimit, rlim_max) == 8);"
     # credo memoria T1 (2026-10-19): rusage_info_v4 (proc_pid_rusage)
     echo "IUNGO_ASSERTA(RUSAGE_INFO_V4 == 4);"
     echo "IUNGO_ASSERTA(sizeof(struct rusage_info_v4) == 296);"

@@ -29,6 +29,7 @@ declare -a SOURCE_FILES=(
     "lib/aemulator.c"
     "lib/aemulator_hospes.c"
     "lib/aerarium.c"
+    "lib/aerarium_instrumentum.c"
     "lib/aetherophonum.c"
     "lib/agenda.c"
     "lib/agmen.c"
