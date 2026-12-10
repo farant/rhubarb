@@ -50578,7 +50578,7 @@ silva_extentum_continens (
  * primus vincit, mos pristinus). Si hospes ordinem suum requirit:
  * sutura = comparator in SilvaExpansio ponendus, hic vocandus. */
 interior insignatus integer
-_praebitionis_gradus (
+_gradus_praebendi (
     SilvaChorda via)
 {
     constans i8* d = via.datum;
@@ -50693,14 +50693,14 @@ silva_includendum_praebere (
             {
                 /* basis DUPLEX: gradus melior vincit, ordo
                  * praebitionis solum inter pares (vide
-                 * _praebitionis_gradus) */
+                 * _gradus_praebendi) */
                 SilvaFons* fons_prior = (SilvaFons*)silva_xar_obtinere(
                     exp->fontes,
                     (i32)((SilvaIncludendum*)prior)->fons_index);
 
                 si (   fons_prior != NIHIL && fons_prior->via != NIHIL
-                    && _praebitionis_gradus(plena)
-                        < _praebitionis_gradus(*fons_prior->via))
+                    && _gradus_praebendi(plena)
+                        < _gradus_praebendi(*fons_prior->via))
                 {
                     silva_tabula_dispersa_inserere(exp->includenda, basis,
                         (vacuum*)incl);

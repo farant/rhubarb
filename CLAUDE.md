@@ -291,3 +291,29 @@ harmless and shows nowhere.
 
 
 
+
+
+
+MEMORIA COMMUNIS (shared memory)
+
+claude's memory for this repo is its own small git repo, rhubarb-memory,
+shared by every machine in the house (laptop, mac mini, the windows
+machine). on each machine claude's memory folder for this project is a
+link (symlink / junction) to a clone of it, so notes written on one
+machine reach the others. the hub is a bare repo on the mini
+(mini:code/rhubarb-memory.git) - house network only, never github,
+because the notes name hosts.
+
+- start of a session: `git -C <clone> pull`
+- when you save or change a memory: commit and push it
+  (`git -C <clone> add -A && git -C <clone> commit -m "..." && git -C
+  <clone> push`). MEMORY.md merges by union so two machines adding
+  lines do not conflict.
+- a note that only applies to one machine says so in its first line.
+- clones: ~/code/rhubarb-memory on the macs, D:\code\rhubarb-memory on
+  windows. LEGE.md in that repo has the rest.
+
+if the memory folder is NOT a link on the machine you are on, say so -
+that machine has not been joined yet.
+
+/MEMORIA COMMUNIS

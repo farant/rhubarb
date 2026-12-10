@@ -1,11 +1,12 @@
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "via.h"
 #include "chorda_aedificator.h"
 #include "lectiones.h"
 #include <string.h>
-#ifdef _WIN32
-#include <direct.h>   /* _getcwd */
-#else
+#ifndef _WIN32
 #include <unistd.h>
 #endif
 #include <sys/stat.h>

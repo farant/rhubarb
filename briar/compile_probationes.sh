@@ -111,6 +111,7 @@ declare -a RADIX_FONTES=(
     "fasti"
     "volumen"
     "hora_hybrida"   # volumen D2: identitas actuum
+    "fenestra_tempus_macos"   # tempus parietis (moneta, hora_hybrida; 2026-12-09)
     "machina_posix"
     "silex"
     # briar -app (spec par. 4.8): fasciculum et quae trahit

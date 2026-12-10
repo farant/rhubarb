@@ -8906,6 +8906,21 @@ officina_xar_removere_cum_ultimo (
 }
 
 /* ================= ex lib/lectiones.c ================= */
+#ifdef _WIN32
+#endif
+#ifdef _WIN32
+/* lexicon POSIX super CRT Microsoft. _O_BINARY: finis lineae numquam
+ * convertitur. _O_NOINHERIT locum O_CLOEXEC tenet. NB: O_APPEND hic
+ * quaerit-tum-scribit, non atomice inter processus ut in POSIX. */
+nomen integer ssize_t;
+#define O_CLOEXEC (_O_NOINHERIT | _O_BINARY)
+#define _LECTIONES_MODUS (_S_IREAD | _S_IWRITE)
+#define open _open
+#define close _close
+#define write(d, b, m) _write((d), (b), (insignatus integer)(m))
+#else
+#define _LECTIONES_MODUS 0644
+#endif
 
 
 hic_manens  integer  _descriptor = -I;
@@ -9061,7 +9076,7 @@ _lectionem_notare (
         /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
          * liber lectionum ipse (se ipsum non notat) */
         _descriptor = open(liber, O_WRONLY | O_APPEND | O_CREAT
-            | O_CLOEXEC, 0644);
+            | O_CLOEXEC, _LECTIONES_MODUS);
         si (_descriptor < 0)
         {
             redde;

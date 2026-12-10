@@ -6,13 +6,15 @@
  * fork descriptorem patris heredat - O_APPEND lineas integras servat.
  */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "lectiones.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32
-#include <io.h>
 /* lexicon POSIX super CRT Microsoft. _O_BINARY: finis lineae numquam
  * convertitur. _O_NOINHERIT locum O_CLOEXEC tenet. NB: O_APPEND hic
  * quaerit-tum-scribit, non atomice inter processus ut in POSIX. */

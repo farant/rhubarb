@@ -6,6 +6,7 @@ declare -a RADIX_FONTES=(
     "chorda_aedificator"
     "excerptum"
     "fasti"
+    "fenestra_tempus_macos"
     "filum"
     "friatio"
     "internamentum"

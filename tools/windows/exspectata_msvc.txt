@@ -4,7 +4,6 @@
 #
 # Status primae lucis (2026-12-09): haec tabula MAPPA operis est, non
 # tolerantia perpetua. Pinna quaeque tollitur cum plagula portatur.
-lib/aead.c	bearssl_amalgama.h: limen inline (regenerandum)
 lib/aedilis_silva.c	caput abest: unistd.h
 lib/arca_anulus.c	caput abest: unistd.h
 lib/atomus.c	C4013 '__atomic_store_n' undefined; assuming extern returning int
@@ -16,7 +15,7 @@ lib/custodia.c	caput abest: unistd.h
 lib/diurna.c	caput abest: unistd.h
 lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
 lib/fenestra_tempus_posix.c	caput abest: sys/time.h
-lib/fiducia_posix.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/fiducia_posix.c	caput abest: sys/socket.h
 lib/filum.c	C4013 '_mkdir' undefined; assuming extern returning int
 lib/herbarium.c	C4013 'S_ISDIR' undefined; assuming extern returning int
 lib/horreum.c	caput abest: unistd.h
@@ -29,7 +28,7 @@ lib/memoria_processus_macos.c	caput abest: unistd.h
 lib/mensura.c	caput abest: unistd.h
 lib/mensura_contextus.c	caput abest: unistd.h
 lib/nomina_posix.c	caput abest: sys/socket.h
-lib/nundinae_apple.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/nundinae_apple.c	caput abest: unistd.h
 lib/oceanus.c	caput abest: unistd.h
 lib/praeconium.c	C4013 'realpath' undefined; assuming extern returning int
 lib/processus_posix.c	caput abest: sys/wait.h
@@ -39,12 +38,8 @@ lib/rete_posix.c	caput abest: sys/socket.h
 lib/specula_macos.c	caput abest: unistd.h
 lib/tcp_posix.c	caput abest: sys/time.h
 lib/terminalis_posix.c	caput abest: termios.h
-lib/tessera_es256.c	bearssl_amalgama.h: limen inline (regenerandum)
+lib/tessera_es256.c	caput abest: unistd.h
 lib/testa_android.c	caput abest: android/native_activity.h
 lib/thesaurus.c	caput abest: unistd.h
 lib/tls.c	caput abest: poll.h
-lib/tls13.c	bearssl_amalgama.h: limen inline (regenerandum)
-lib/tls13_clavis.c	bearssl_amalgama.h: limen inline (regenerandum)
-lib/tls13_recordum.c	bearssl_amalgama.h: limen inline (regenerandum)
-lib/tls_bearssl.c	bearssl_amalgama.h: limen inline (regenerandum)
 lib/vates.c	C4013 'nanosleep' undefined; assuming extern returning int

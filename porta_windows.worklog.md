@@ -136,3 +136,28 @@ the `_WIN32` branches were added. silva.c was regenerated on the mini
 
 WSL: Ubuntu-24.04 installed (WSL2) but first-run setup not finished, so
 the Linux gate has not been tried here yet.
+
+## 2026-12-09 (late) - what the Mac suites found once they could run
+
+Homebrew Python on the mini let the suites run for real. They found
+three breaks from this branch's own commits, none visible to a compile
+check:
+
+- Link: `briar` keeps its lib list by hand and lacked the new clock
+  file; four generated source lists were stale for the same reason.
+- Latin lint: three new identifier words. Renamed to known words
+  (`_credo_vicarius_*`, `_gradus_praebendi`); `dirent` got a glossary
+  entry. The prose ceiling (29 %) was crossed by the Windows terms in
+  these worklogs: 21 glossary entries.
+- Officina amalgam: its generator lifts every `#include <...>` line of
+  a vendored file to the top, ignoring `#ifdef`. `<io.h>` in
+  lectiones.c broke the Mac build. Windows system headers now live in
+  one private header, `lib/systema_windows.h`, included by name.
+
+Rule learned: a commit made on Windows passes none of the house gates.
+Before committing here, apply the diff on the mini and run the lint and
+the suites that link the touched files.
+
+Final state on the mini: silva 57/57, officina 19/19, briar 20/20,
+gesta 7/7, oratio vocabula green, lint NOVA 0, both amalgams verified.
+Windows: sweep 460/499, examen output equal to the Mac's.

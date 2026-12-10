@@ -45,7 +45,7 @@ nomen structura
 } DIR;
 
 interior DIR*
-_credo_win_opendir (
+_credo_vicarius_opendir (
     constans character* via)
 {
               DIR* d;
@@ -76,7 +76,7 @@ _credo_win_opendir (
 }
 
 interior structura dirent*
-_credo_win_readdir (
+_credo_vicarius_readdir (
     DIR* d)
 {
     si (d->primum_pendet)
@@ -92,7 +92,7 @@ _credo_win_readdir (
 }
 
 interior integer
-_credo_win_closedir (
+_credo_vicarius_closedir (
     DIR* d)
 {
     (vacuum)FindClose(d->ansa);
@@ -101,7 +101,7 @@ _credo_win_closedir (
 }
 
 interior integer
-_credo_win_lstat (
+_credo_vicarius_lstat (
     constans character* via,
         structura stat* st)
 {
@@ -131,7 +131,7 @@ _credo_win_lstat (
 
 /* nexus ad directorium per RemoveDirectoryA solum tollitur */
 interior integer
-_credo_win_unlink (
+_credo_vicarius_unlink (
     constans character* via)
 {
     si (DeleteFileA(via) || RemoveDirectoryA(via))
@@ -141,12 +141,12 @@ _credo_win_unlink (
     redde -I;
 }
 
-#define opendir(v)   _credo_win_opendir(v)
-#define readdir(d)   _credo_win_readdir(d)
-#define closedir(d)  _credo_win_closedir(d)
-#define lstat(v, s)  _credo_win_lstat((v), (s))
+#define opendir(v)   _credo_vicarius_opendir(v)
+#define readdir(d)   _credo_vicarius_readdir(d)
+#define closedir(d)  _credo_vicarius_closedir(d)
+#define lstat(v, s)  _credo_vicarius_lstat((v), (s))
 #define S_ISDIR(m)   (((m) & _S_IFMT) == _S_IFDIR)
-#define unlink(v)    _credo_win_unlink(v)
+#define unlink(v)    _credo_vicarius_unlink(v)
 #define rmdir(v)     (RemoveDirectoryA(v) ? ZEPHYRUM : -I)
 #define mkdir(v, m)  (CreateDirectoryA((v), NIHIL) ? ZEPHYRUM : -I)
 #define getpid()     ((integer)GetCurrentProcessId())

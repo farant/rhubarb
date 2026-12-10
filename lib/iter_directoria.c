@@ -1,9 +1,6 @@
 #include "postulata_posix.h"
 #ifdef _WIN32
-/* ANTE latina.h (per iter_directoria.h): numeri Romani et verba latina
- * macra sunt quae capita Windows ut nomina adhibent */
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#include "systema_windows.h"   /* ANTE latina.h */
 #endif
 #include "iter_directoria.h"
 #include "via.h"
