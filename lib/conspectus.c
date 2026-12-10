@@ -1282,14 +1282,22 @@ introitum_quaerere (
        chorda  inscriptio;
        vacuum* valor;
     character  buffer[CCLVI];
+       size_t  mensura_tituli = strlen(titulus);
 
-    si (strlen(titulus) + (size_t)clavis.mensura + II
+    si (mensura_tituli + (size_t)clavis.mensura + II
         > magnitudo(buffer))
     {
         redde NIHIL;
     }
-    sprintf(buffer, "%s/%.*s", titulus, (integer)clavis.mensura,
-        (constans character*)clavis.datum);
+    /* mensura supra custodita; partes manu iunguntur */
+    memcpy(buffer, titulus, mensura_tituli);
+    buffer[mensura_tituli] = '/';
+    si (clavis.mensura > ZEPHYRUM)
+    {
+        memcpy(buffer + mensura_tituli + I, clavis.datum,
+            (size_t)clavis.mensura);
+    }
+    buffer[mensura_tituli + I + (size_t)clavis.mensura] = '\0';
     inscriptio = chorda_ex_literis(buffer, r->tempus);
     redde tabula_dispersa_invenire(r->tabula, inscriptio, &valor)
         ? (Introitus*)valor : NIHIL;

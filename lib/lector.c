@@ -471,6 +471,7 @@ _positio_paginae (
                         i32  b;
                         i32  i;
 
+    t                    = NIHIL;
     q.caput              = (i32)f->caput_arcae;
     q.initium            = ZEPHYRUM;
     q.vestigium          = f->caput->textus;
@@ -494,7 +495,7 @@ _positio_paginae (
                 t->finis);
         }
     }
-    si (i < xar_numerus(f->sententiae))
+    si (t != NIHIL && i < xar_numerus(f->sententiae))
     {
         q.initium    = t->initium;
         q.vestigium  = chorda_sectio(f->caput->textus, t->initium,

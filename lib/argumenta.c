@@ -166,7 +166,8 @@ argumenta_creare (
 
     si (!piscina) redde NIHIL;
 
-    parser = (ArgumentaParser*)piscina_allocare(piscina, magnitudo(ArgumentaParser));
+    parser = (ArgumentaParser*)piscina_allocare(piscina,
+        magnitudo(ArgumentaParser));
     si (!parser) redde NIHIL;
 
     memset(parser, ZEPHYRUM, magnitudo(ArgumentaParser));
@@ -194,9 +195,11 @@ argumenta_addere_vexillum (
 
     si (parser->numerus_definitionum >= ARGUMENTA_MAXIMUS_DEFINITIONES)
     {
-        fprintf(stderr, "FATALIS: Nimis multae definitiones (max: %d)\n",
+        fprintf(stderr,
+            "FATALIS: Nimis multae definitiones (max: %d)\n",
                 ARGUMENTA_MAXIMUS_DEFINITIONES);
-        fprintf(stderr, "Considera augere ARGUMENTA_MAXIMUS_DEFINITIONES vel usa xar\n");
+        fprintf(stderr,
+            "Considera augere ARGUMENTA_MAXIMUS_DEFINITIONES vel usa xar\n");
         exit(I);
     }
 
@@ -229,9 +232,11 @@ argumenta_addere_optionem (
 
     si (parser->numerus_definitionum >= ARGUMENTA_MAXIMUS_DEFINITIONES)
     {
-        fprintf(stderr, "FATALIS: Nimis multae definitiones (max: %d)\n",
+        fprintf(stderr,
+            "FATALIS: Nimis multae definitiones (max: %d)\n",
                 ARGUMENTA_MAXIMUS_DEFINITIONES);
-        fprintf(stderr, "Considera augere ARGUMENTA_MAXIMUS_DEFINITIONES vel usa xar\n");
+        fprintf(stderr,
+            "Considera augere ARGUMENTA_MAXIMUS_DEFINITIONES vel usa xar\n");
         exit(I);
     }
 
@@ -264,9 +269,11 @@ argumenta_addere_positionalem (
 
     si (parser->numerus_definitionum >= ARGUMENTA_MAXIMUS_DEFINITIONES)
     {
-        fprintf(stderr, "FATALIS: Nimis multae definitiones (max: %d)\n",
+        fprintf(stderr,
+            "FATALIS: Nimis multae definitiones (max: %d)\n",
                 ARGUMENTA_MAXIMUS_DEFINITIONES);
-        fprintf(stderr, "Considera augere ARGUMENTA_MAXIMUS_DEFINITIONES vel usa xar\n");
+        fprintf(stderr,
+            "Considera augere ARGUMENTA_MAXIMUS_DEFINITIONES vel usa xar\n");
         exit(I);
     }
 
@@ -291,7 +298,8 @@ argumenta_ponere_descriptionem (
 {
     si (!parser) redde;
 
-    parser->descriptio_programmi = _duplicare_cstr(descriptio, parser->piscina);
+    parser->descriptio_programmi = _duplicare_cstr(descriptio,
+        parser->piscina);
 }
 
 vacuum
@@ -332,7 +340,8 @@ _addere_valorem (
     {
         fprintf(stderr, "FATALIS: Nimis multi valores (max: %d)\n",
                 ARGUMENTA_MAXIMUS_VALORES);
-        fprintf(stderr, "Considera augere ARGUMENTA_MAXIMUS_VALORES vel usa xar\n");
+        fprintf(stderr,
+            "Considera augere ARGUMENTA_MAXIMUS_VALORES vel usa xar\n");
         exit(I);
     }
 
@@ -353,7 +362,8 @@ _addere_positionale (
     {
         fprintf(stderr, "FATALIS: Nimis multa positionalia (max: %d)\n",
                 ARGUMENTA_MAXIMUS_VALORES);
-        fprintf(stderr, "Considera augere ARGUMENTA_MAXIMUS_VALORES vel usa xar\n");
+        fprintf(stderr,
+            "Considera augere ARGUMENTA_MAXIMUS_VALORES vel usa xar\n");
         exit(I);
     }
 
@@ -398,14 +408,16 @@ _parsere_longum (
     }
 
     /* Construere nomen completum cum "--" */
-    snprintf(nomen_completum, CCLVI, "--%s", titulus);
+    snprintf(nomen_completum, CCLVI, "--%.250s", titulus);
 
     /* Invenire definitionem */
     def = _invenire_definitionem(parser, nomen_completum);
     si (!def)
     {
-        snprintf(buffer, CCLVI, "Optio ignota: %s", nomen_completum);
-        parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+        snprintf(buffer, CCLVI, "Optio ignota: %.200s",
+            nomen_completum);
+        parser->nuntius_erroris = _duplicare_cstr(buffer,
+            parser->piscina);
         redde FALSUM;
     }
 
@@ -414,8 +426,10 @@ _parsere_longum (
     {
         si (valor)
         {
-            snprintf(buffer, CCLVI, "Vexillum %s non accipit valorem", nomen_completum);
-            parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+            snprintf(buffer, CCLVI,
+                "Vexillum %.200s non accipit valorem", nomen_completum);
+            parser->nuntius_erroris = _duplicare_cstr(buffer,
+                parser->piscina);
             redde FALSUM;
         }
         /* Addere sub forma brevis */
@@ -437,8 +451,10 @@ _parsere_longum (
         /* Valor debet esse argumentum sequens */
         si (!arg_sequens)
         {
-            snprintf(buffer, CCLVI, "Optio %s requirit valorem", nomen_completum);
-            parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+            snprintf(buffer, CCLVI, "Optio %.200s requirit valorem",
+                nomen_completum);
+            parser->nuntius_erroris = _duplicare_cstr(buffer,
+                parser->piscina);
             redde FALSUM;
         }
         valor   = arg_sequens;
@@ -479,7 +495,8 @@ _parsere_breve (
     si (strlen(arg) < II || arg[I] == '\0')
     {
         snprintf(buffer, CCLVI, "Vexillum breve invalidum: %s", arg);
-        parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+        parser->nuntius_erroris = _duplicare_cstr(buffer,
+            parser->piscina);
         redde FALSUM;
     }
 
@@ -488,7 +505,8 @@ _parsere_breve (
     si (!def)
     {
         snprintf(buffer, CCLVI, "Optio ignota: %s", arg);
-        parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+        parser->nuntius_erroris = _duplicare_cstr(buffer,
+            parser->piscina);
         redde FALSUM;
     }
 
@@ -512,7 +530,8 @@ _parsere_breve (
     si (!arg_sequens)
     {
         snprintf(buffer, CCLVI, "Optio %s requirit valorem", arg);
-        parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+        parser->nuntius_erroris = _duplicare_cstr(buffer,
+            parser->piscina);
         redde FALSUM;
     }
 
@@ -562,13 +581,15 @@ argumenta_conari_parsere (
     per (i = I; i < argc; i++)
     {
         constans character* arg = argv[i];
-        constans character* arg_sequens = (i + I < argc) ? argv[i + I] : NIHIL;
-                       i32  salti = ZEPHYRUM;
+        constans character* arg_sequens = (i + I < argc) ? argv[i
+            + I] : NIHIL;
+                       i32 salti = ZEPHYRUM;
 
         si (_incipit_cum(arg, "--"))
         {
             /* Argumentum longum */
-            si (!_parsere_longum(parser, fructus, arg, arg_sequens, &salti))
+            si (!_parsere_longum(parser, fructus, arg, arg_sequens,
+                &salti))
             {
                 redde NIHIL;
             }
@@ -577,7 +598,8 @@ argumenta_conari_parsere (
         alioquin si (_incipit_cum(arg, "-") && strlen(arg) > I)
         {
             /* Argumentum breve */
-            si (!_parsere_breve(parser, fructus, arg, arg_sequens, &salti))
+            si (!_parsere_breve(parser, fructus, arg, arg_sequens,
+                &salti))
             {
                 redde NIHIL;
             }
@@ -602,7 +624,8 @@ argumenta_conari_parsere (
     numerus_positionalium_necessariorum = ZEPHYRUM;
     per (i = ZEPHYRUM; i < parser->numerus_definitionum; i++)
     {
-        si (   parser->definitiones[i].genus == ARGUMENTA_GENUS_POSITIONALIS
+        si (   parser->definitiones[i].genus
+            == ARGUMENTA_GENUS_POSITIONALIS
 
             && parser->definitiones[i].necessarius)
         {
@@ -610,11 +633,14 @@ argumenta_conari_parsere (
         }
     }
 
-    si (fructus->numerus_positionalium < numerus_positionalium_necessariorum)
+    si (fructus->numerus_positionalium
+        < numerus_positionalium_necessariorum)
     {
         character buffer[CCLVI];
-        snprintf(buffer, CCLVI, "Argumenta positionalia necessaria desunt");
-        parser->nuntius_erroris = _duplicare_cstr(buffer, parser->piscina);
+        snprintf(buffer, CCLVI,
+            "Argumenta positionalia necessaria desunt");
+        parser->nuntius_erroris = _duplicare_cstr(buffer,
+            parser->piscina);
         redde NIHIL;
     }
 
@@ -757,7 +783,8 @@ argumenta_imprimere_auxilium (
     numerus_positionalium = ZEPHYRUM;
     per (i = ZEPHYRUM; i < parser->numerus_definitionum; i++)
     {
-        si (parser->definitiones[i].genus == ARGUMENTA_GENUS_POSITIONALIS)
+        si (parser->definitiones[i].genus
+            == ARGUMENTA_GENUS_POSITIONALIS)
         {
             si (parser->definitiones[i].necessarius)
             {

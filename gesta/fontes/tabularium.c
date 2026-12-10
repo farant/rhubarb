@@ -3340,6 +3340,8 @@ _parata_computare (
                       s32  p;
                       i32  gradus;
 
+        /* numeri solum pro expeditione implentur; nulli alioquin */
+        memset(&nu_exp, ZEPHYRUM, magnitudo(nu_exp));
         /* visio numquam parata (decretum 01M3565C2A): in nulla
          * classe - pagina regionis eam monstrat */
         si (   n == NIHIL || !n->apertus || n->visio

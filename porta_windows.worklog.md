@@ -223,3 +223,61 @@ shared lib files (maybe-uninitialized, unused-result of fread/write,
 sprintf sizes). The sweep (percursus.sh) has no -O2 and so is green;
 the two scripts disagree and the sweep should gain -O2 once the
 files are fixed.
+
+## 2026-12-10 (later) - gcc 13 -O2 warnings in 20 lib files; sweep gains -O2
+
+`tools/linux/percursus.sh` now compiles with -O2, like the house
+flags. gcc gives maybe-uninitialized, format-overflow and
+unused-result only when optimising, so the sweep had been green while
+200 test programs could not be built. With -O2: 493/499, same 6 pins.
+
+Two of the 20 were REAL bugs, both the same shape - a value written
+and read inside one call's argument list:
+
+    mensuram_capere(co, caput_notae(&notae[a], &d), d, &m);
+
+C does not define the order arguments are evaluated in. clang goes
+left to right, so on the Mac `d` was written first; gcc may read the
+old `d`. Five sites in `gabc_compositio.c` (now through a helper,
+`mensuram_notae`) and one in `cellae.c` (`_imago_clavis(..., &epsilon),
+epsilon`). Rule for the house: never pass `&x` and `x` to the same
+call.
+
+Also real, smaller:
+- `uuid.c`: a short read of /dev/urandom left bytes undefined; now
+  falls to the rand() branch.
+- `nervus.c`: result of `nervus_creare` was thrown away, then `rete`
+  used; now checked.
+- `adumbratio.c`: a NULL pointer handed to `%.*s` (length 0, still
+  undefined).
+- `thesaurus.c` `_viam_struere`: the last unbounded sprintf of a path;
+  now through `_viam_iungere` (empty, never truncated).
+
+The rest are things gcc cannot prove: guarded sprintf joins rewritten
+as memcpy (compilator, conspectus, herbarium), buffers sized for the
+worst case of the format (fictio, kalendarium, stilus_terminalis),
+`%.200s` in argumenta, variables given a starting value (tabularium,
+gabc spatium, imago_jpeg columna, laqueus, lector, navigator).
+
+`(void)` does NOT silence glibc's warn_unused_result (system, write,
+fread): the value must be stored or tested. cliens_tabularii got a
+small helper `_imperium_currere`; pseudoterminale tests the write.
+
+formator -scribere on the mini rewrapped long lines elsewhere in
+argumenta.c (it was not conformant before); the rest of the diff is
+only the fixes.
+
+Root tests under Ubuntu after this (564): 470 green, 18 failing,
+76 not built (was 352 / 12 / 200). The 76:
+- 35 need a window or clipboard backend, or a Mac-only module
+  (fenestra_*, clonatio, memoria_exsecutabilis): no Linux
+  implementation exists. Platform work, not warnings.
+- 3 need the generated speculum capsule.
+- 38 are warnings in the TEST files themselves (probationes/, about
+  85 sites: sprintf sizes, unused results of system/write, `%zu`,
+  setenv undeclared, st_mtimespec). The sweep does not compile
+  probationes/, which is why they were not seen.
+The 6 new failures are tests that ran for the first time
+(pseudoterminale expects a /dev/tty* name, Linux gives /dev/pts/N;
+aemulator_hospes, antiphonale_latus, communio, communio_servus,
+dithering_exemplaria_velox). Not looked into yet.

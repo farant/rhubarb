@@ -32,14 +32,17 @@ _generare_randomos (
     /* Linux/Unix: usus /dev/urandom */
     FILE* urandom;
     i32   i;
+    b32   lectum = FALSUM;
 
     urandom = lectiones_fopen("/dev/urandom", "rb");
     si (urandom)
     {
-        fread(bytes, I, (memoriae_index)mensura, urandom);
+        /* lectio brevis: octeti indefiniti manerent - ad rand() cadit */
+        lectum = fread(bytes, I, (memoriae_index)mensura, urandom)
+            == (memoriae_index)mensura;
         fclose(urandom);
     }
-    alioquin
+    si (!lectum)
     {
         /* Fallback: usus rand() (non cryptographice securus!) */
         per (i = ZEPHYRUM; i < mensura; i++)

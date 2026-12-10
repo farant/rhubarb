@@ -48,6 +48,19 @@ _chorda_est (
  * cliens daemonis (per-petitionem, ut fori)
  * ================================================== */
 
+/* imperium per testam currere; exitus non curatur (glibc system()
+ * neglectum monet, et coniectio in vacuum monitum non tollit) */
+interior vacuum
+_imperium_currere (
+    constans character* imperium)
+{
+    integer exitus;
+
+    lectiones_notare(LECTIO_EXSECUTIO, "/bin/sh");   /* system() */
+    exitus = system(imperium);
+    (vacuum)exitus;
+}
+
 interior TcpConnexio*
 _conectere_aut_gignere (
     ClientTabularii* cliens,
@@ -76,16 +89,14 @@ _conectere_aut_gignere (
             (int)cliens->portus);
         sprintf(imperium, "%s -portus %d > /dev/null 2>&1 &",
             cliens->launcher, (int)cliens->portus);
-        lectiones_notare(LECTIO_EXSECUTIO, "/bin/sh");   /* system() */
-        (vacuum)system(imperium);
+        _imperium_currere(imperium);
     }
     /* CC ms per gradum; gradus = mora_excitationis_ms / CC (V s
      * ordinarie = XXV gradus). Probatio launcheris falsi moram
      * brevem ponit ne V s dormiat. */
     per (k = ZEPHYRUM; k < cliens->mora_excitationis_ms / CC; k++)
     {
-        lectiones_notare(LECTIO_EXSECUTIO, "/bin/sh");   /* system() */
-        (vacuum)system("sleep 0.2");
+        _imperium_currere("sleep 0.2");
         rc = tcp_connectere("127.0.0.1", cliens->portus, pn);
         si (rc.successus)
         {

@@ -1709,10 +1709,14 @@ _activatio_cella_intra (
         {
             s32 epsilon;
              i8 octeti[CELLAE_IMAGO_CLAVIS];
+         chorda clavis;
 
             activatio->numerus_imagine++;
-            si (!_punctum_imaginis(activatio, summa, _imago_clavis(t,
-                octeti, &epsilon), epsilon, opus, NIHIL, ZEPHYRUM, &p))
+            /* clavis PRIUS: ordo aestimationis argumentorum in C non
+             * definitur, et epsilon in eadem vocatione legebatur */
+            clavis = _imago_clavis(t, octeti, &epsilon);
+            si (!_punctum_imaginis(activatio, summa, clavis, epsilon,
+                opus, NIHIL, ZEPHYRUM, &p))
             {
                 redde FALSUM;
             }

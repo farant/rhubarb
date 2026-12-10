@@ -890,6 +890,8 @@ _idct_reducta (
             III));
         redde;
     }
+    /* nucleus solum n puncta legit; reliqua nulla ne indefinita sint */
+    memset(columna, ZEPHYRUM, magnitudo(columna));
     /* transitus I: columnae c < latus_h, latus_v puncta */
     per (c = 0; c < latus_h; c++)
     {

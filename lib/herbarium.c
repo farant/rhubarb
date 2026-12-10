@@ -672,7 +672,14 @@ herbarium_sedes_ordinaria (
             }
             redde vacua;
         }
-        sprintf(via, "%s/%s", ambitus, hospes);
+        /* mensura supra custodita; partes manu iunguntur */
+        {
+            memoriae_index mensura_ambitus = strlen(ambitus);
+
+            memcpy(via, ambitus, mensura_ambitus);
+            via[mensura_ambitus] = '/';
+            strcpy(via + mensura_ambitus + I, hospes);
+        }
         redde chorda_ex_literis(via, piscina);
     }
     domus = getenv("HOME");

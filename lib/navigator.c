@@ -837,6 +837,7 @@ _dominia (
             perge;
         }
         r = _radix_dominii(_hospes(a->url));
+        d = NIHIL;
         per (j = ZEPHYRUM; j < xar_numerus(o); j++)
         {
             d = (DominiumFavorum*)xar_obtinere(o, j);
@@ -845,7 +846,7 @@ _dominia (
                 frange;
             }
         }
-        si (j < xar_numerus(o))
+        si (d != NIHIL && j < xar_numerus(o))
         {
             d->numerus++;
             perge;

@@ -337,7 +337,11 @@ infantem_agere (
     {
         d.gradus           = GRADUS_DIRECTORIUM;
         d.numerus_erroris  = errno;
-        (vacuum)write(fistula, &d, magnitudo(d));
+        /* scriptura fracta: parens finem fistulae sine nuntio videt */
+        si (write(fistula, &d, magnitudo(d)) < ZEPHYRUM)
+        {
+            _exit(CXXVII);
+        }
         _exit(CXXVII);
     }
     /* "NOMEN=valor" ponit, "NOMEN" tollit; titulus longior omittitur */
@@ -367,7 +371,10 @@ infantem_agere (
     (vacuum)execvp(cfg->argumenta[ZEPHYRUM], u.m);
     d.gradus           = GRADUS_EXEC;
     d.numerus_erroris  = errno;
-    (vacuum)write(fistula, &d, magnitudo(d));
+    si (write(fistula, &d, magnitudo(d)) < ZEPHYRUM)
+    {
+        _exit(CXXVII);
+    }
     _exit(CXXVII);
 }
 

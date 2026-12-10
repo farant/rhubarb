@@ -72,13 +72,23 @@ _viam_struere (
               character* dir_out)
 {
     character hex[SIGILLUM_HEX_MENSURA];
+    character cauda[SIGILLUM_HEX_MENSURA + IV];
 
     sigillum_hex(sigillum, hex);
-    sprintf(via_out, "%s/%s/%.2s/%s", thesaurus->radix, genus, hex,
-        hex + II);
+    /* cauda = "/<II hex>/<LXII hex>"; via quae non capit VACUA fit
+     * (_viam_iungere), numquam truncata */
+    cauda[ZEPHYRUM]  = '/';
+    cauda[I]         = hex[ZEPHYRUM];
+    cauda[II]        = hex[I];
+    cauda[III]       = '/';
+    strcpy(cauda + IV, hex + II);
+    (vacuum)_viam_iungere(via_out, VIA_MAXIMA, thesaurus->radix, genus,
+        strlen(genus), cauda);
     si (dir_out != NIHIL)
     {
-        sprintf(dir_out, "%s/%s/%.2s", thesaurus->radix, genus, hex);
+        cauda[III] = '\0';
+        (vacuum)_viam_iungere(dir_out, VIA_MAXIMA, thesaurus->radix,
+            genus, strlen(genus), cauda);
     }
 }
 
