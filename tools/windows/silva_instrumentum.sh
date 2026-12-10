@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # tools/windows/silva_instrumentum.sh - instrumentum silvae unum sub MSVC
-# aedificat (pons, ut tools/windows/probatio.sh).
+# aedificat (pons, ut tools/windows/probationes.sh).
 #
 # Usus: ./tools/windows/silva_instrumentum.sh <titulus>
 #       (e.g. examen -> build/porta_windows/silva/examen.exe)

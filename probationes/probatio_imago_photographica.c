@@ -2372,6 +2372,17 @@ _exitum_permittere (vacuum)
     _exitus_vetatur = FALSUM;
 }
 
+/* purgare sectionum quae exitum vetant: status inter sectiones non
+ * manet. Tractator iterum poni potest - sine vetatione nihil agit */
+interior vacuum
+_exitus_purgare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    _exitus_vetatur = FALSUM;
+    _exitus_positus = FALSUM;
+}
+
 /* regio 'spatium' octetorum cui regio NON MAPPATA sequitur: lectio
  * ultra datum + mensura = SIGSEGV (receptum probatio_imago_hostilis) */
 interior i8*
@@ -2836,12 +2847,12 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tempora", _tempora_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "circulus structurae", _circulus_structurae_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
-    { "memoria angusta", _memoria_angusta_probare, NIHIL, NIHIL,
-        "gravis", NIHIL },
+    { "memoria angusta", _memoria_angusta_probare, NIHIL,
+        _exitus_purgare, "gravis", NIHIL },
     { "via vera", _via_vera_probare, NIHIL, NIHIL, "gravis lentus",
         NIHIL },
-    { "hostilis", _hostilis_probare, NIHIL, NIHIL, "gravis lentus",
-        NIHIL },
+    { "hostilis", _hostilis_probare, NIHIL, _exitus_purgare,
+        "gravis lentus", NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -348,3 +348,41 @@ The 19 failures, first look only:
   capsula, capsula_caudae, auris, tibia, generare, glyphae_ductae,
   dithering_exemplaria_velox: not looked into. Five of these also
   fail under Ubuntu, so they may be "not macOS" rather than Windows.
+
+## 2026-12-10 - the merge check (fusio_probare) run on the mini
+
+`silva.fusio_probare('main')` is the house check before a merge: every
+gate the branch's files owe (58 here), then a fresh-clone test if all
+are green. It needs a clean committed tree ON A BRANCH (a detached
+head makes probatio_git fail), so on the scratch tree: check out a
+scratch branch, commit the candidate there, run it detached (about 25
+minutes).
+
+First run stopped at the pre-checks, three real finds that the
+hand-run gates of the earlier commits never covered:
+- generata: tessera/amalgama/tessera.c was stale since the
+  stilus_terminalis.c buffer fix (only the silva and officina
+  amalgams were being regenerated). ANY lib change can stale any of
+  the amalgams - run tools/generata_iudicare.sh, not two amalgamators.
+- vexilla: tools/windows/probatio.sh wrote `-Iinclude` by hand and
+  tools/radices_manu.tsv only shrinks. The script was a bridge until a
+  runner existed; deleted in favour of tools/windows/probationes.sh.
+- examen-corpus: probatio_imago_photographica.c wrote two statics in
+  a section without resetting them (now a purgare hook on the two
+  sections); lib/credo_windows.h cannot be checked standalone (a
+  fragment included by credo.c after <windows.h>) and is pinned in
+  silva/probationes/fixa/examinis/exclusiones.txt with its reason.
+
+Second run: 51 of 58 green. The 7 red, none from the branch:
+- credo (check XVII under ASan) and venenum (ASan "CHECK failed
+  ... asan_init_is_running"): fail the same way on unmodified main
+  on the mini.
+- radix: 561/562, probatio_fiducia_der. The test asserts the
+  generated localhost certificate has a two-byte inner length
+  (30 82); the mini's Homebrew OpenSSL 4.1.1 writes a 339-byte
+  certificate whose inner length is one byte (30 81). The branch
+  touches neither the test nor the generator script.
+- android-struere, ios-struere (no NDK / Xcode on the mini),
+  briar-fumus (a tool binary not built in the scratch tree), frigida
+  (no live annals beside a scratch tree): apparatus, exit 2.
+Because of the reds the fresh-clone step did not run.
