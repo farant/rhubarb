@@ -1719,6 +1719,58 @@ silva_extentum_continens (
     redde (optimum != NIHIL) ? optimum->lamina : NIHIL;
 }
 
+/* Gradus praebitionis sub clave BASENAME (2026-12-09): 0 = caput
+ * publicum (membrum viae "include"), II = fixum (membrum viae "fixa";
+ * fixum praevalet), I = cetera. Via relativa aut absoluta. Idem ordo ac
+ * nexus_ordines_capitis_gradus (instrumenta, 2026-09-07) - hic in
+ * UNA sede ubi "primus vincit" deciditur, ne quodque instrumentum
+ * ordinem praebendi ipsum curet.
+ *
+ * CUR: tria latina.h in arbore sunt (verum + duo fixa). Sub "primus
+ * vincit" nudo victor ex ordine enumerationis directoriorum pendebat:
+ * APFS forte verum primum dabat, NTFS (alphabeticus) fixum briar -
+ * examen in Windows XLV plagulas reiecit quas Mac accepit. Nunc
+ * gradus STRICTE melior basim occupat quocumque ordine venit; inter
+ * pares primus manet (ordo vocantis explicitus servatur).
+ *
+ * POLITIA REPOSITORII in nucleo est (nomina "include", "fixa"):
+ * hospes cum dispositione alia nihil perdit (omnia gradus I =
+ * primus vincit, mos pristinus). Si hospes ordinem suum requirit:
+ * sutura = comparator in SilvaExpansio ponendus, hic vocandus. */
+interior insignatus integer
+_praebitionis_gradus (
+    chorda via)
+{
+    constans i8* d = via.datum;
+            i32  m = via.mensura;
+            i32  k;
+
+    si (d == NIHIL)
+    {
+        redde I;
+    }
+    /* fixum PRIUS quaeritur: "fixa/.../include/x.h" fixum manet */
+    per (k = ZEPHYRUM; k + V <= m; k++)
+    {
+        si (   (k == ZEPHYRUM || d[k - I] == '/')
+            && memcmp(d + k, "fixa/", (size_t)V) == ZEPHYRUM)
+        {
+            redde II;
+        }
+    }
+    /* membrum "include" UBICUMQUE: vocantes viam absolutam quoque
+     * praebent ("/radix/include/x.h" - probatio_officina_vindex) */
+    per (k = ZEPHYRUM; k + VIII <= m; k++)
+    {
+        si (   (k == ZEPHYRUM || d[k - I] == '/')
+            && memcmp(d + k, "include/", (size_t)VIII) == ZEPHYRUM)
+        {
+            redde ZEPHYRUM;
+        }
+    }
+    redde I;
+}
+
 s32
 silva_includendum_praebere (
          SilvaExpansio* exp,
@@ -1787,11 +1839,33 @@ silva_includendum_praebere (
                 frange;
             }
         }
-        si (basis.mensura != plena.mensura && basis.mensura > ZEPHYRUM
-            && !tabula_dispersa_continet(exp->includenda, basis))
+        si (basis.mensura != plena.mensura && basis.mensura > ZEPHYRUM)
         {
-            tabula_dispersa_inserere(exp->includenda, basis,
-                (vacuum*)incl);
+            vacuum* prior = NIHIL;
+
+            si (!tabula_dispersa_invenire(exp->includenda, basis,
+                    &prior))
+            {
+                tabula_dispersa_inserere(exp->includenda, basis,
+                    (vacuum*)incl);
+            }
+            alioquin si (prior != NIHIL)
+            {
+                /* basis DUPLEX: gradus melior vincit, ordo
+                 * praebitionis solum inter pares (vide
+                 * _praebitionis_gradus) */
+                SilvaFons* fons_prior = (SilvaFons*)xar_obtinere(
+                    exp->fontes,
+                    (i32)((SilvaIncludendum*)prior)->fons_index);
+
+                si (   fons_prior != NIHIL && fons_prior->via != NIHIL
+                    && _praebitionis_gradus(plena)
+                        < _praebitionis_gradus(*fons_prior->via))
+                {
+                    tabula_dispersa_inserere(exp->includenda, basis,
+                        (vacuum*)incl);
+                }
+            }
         }
     }
     redde fons_index;

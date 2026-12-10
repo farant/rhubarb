@@ -84,3 +84,55 @@ green, 6 red, none of them from the Windows work:
   error when run by hand over SSH. Cause not found yet.
 - oratio: one test, probatio_oratio_vocabula ("absens" entries); cause
   not found yet.
+
+## 2026-12-09 (evening) - examen.exe links and runs; one real divergence found
+
+Goal: get silva's `examen` running natively. Silva's own 68 sources were
+66/68 clean under `cl /Zs` (only popen/pclose in arbor.c, computus.c -
+not needed by examen). What actually blocked the link was four lib files
+in examen's closure, now ported with `_WIN32` branches:
+
+- `iter_directoria.c`: FindFirstFileA/FindNextFileA branch, shaped like
+  the macOS getattrlistbulk branch (name, kind, size, mtime from the one
+  call; stat() only for reparse points = est_nexus). Names come back in
+  the ANSI code page, NOT UTF-8 - open gap for non-ASCII file names.
+- `lectiones.c`: `<io.h>` _open/_write/_close; O_CLOEXEC -> _O_NOINHERIT
+  | _O_BINARY; mode _S_IREAD|_S_IWRITE (CRT rejects 0644). O_APPEND on
+  the Microsoft CRT is seek-then-write, not atomic across processes -
+  the fabrica read-ledger's shared-descriptor assumption does not hold.
+- `via.c`: _getcwd, backslashes normalised to '/'. via_est_absoluta
+  etc. still know nothing of drive letters ("D:/...") - untested.
+- `vigilia.c`: st_mtime (whole seconds). The same-second window that
+  nanosecond mtimes closed on macOS/Linux is OPEN on Windows.
+
+`tools/windows/silva_instrumentum.sh <titulus>` builds one silva tool
+(bridge, like probatio.sh): it reads the SAME source lists as the Mac
+script (silva/<t>_fontes_generata.sh, materia_substratum.sh), so the
+closure is not restated. examen: 56 sources, 0 warnings, links.
+
+Differential against the mini over lib/*.c (493 files): 448 identical
+verdicts, 45 REICE on Windows that are ACCIPE on the Mac. Cause is NOT
+the port: examen offers every .h under "." to the expander, and a bare
+`#include "latina.h"` from lib/x.c resolves by basename, FIRST WINS.
+There are three latina.h in the tree. NTFS enumerates alphabetically, so
+`briar/probationes/fixa/amalgama/fabrica/include/latina.h` (a 32-line
+fixture) beats `include/latina.h`; APFS order happens to favour the real
+one. The 45 are exactly the lib files that include latina.h directly
+(45 of 48). So the Mac verdicts rest on directory enumeration order - a
+latent fragility in examen (and presumably the other tools sharing the
+walk), surfaced by Windows. Not fixed: silva design decision (Fran).
+11 header basenames are duplicated in the tree.
+
+## 2026-12-09 (night) - the 45-file divergence is fixed in silva, not in the port
+
+Resolution of the entry above: the basename "first wins" rule now ranks
+duplicates inside `silva_includendum_praebere` (see
+silva/fontes/silva_expandere.worklog.md, same date). examen.exe: 493/493
+ACCIPE, byte-identical to the Mac. Sorting `directorium_ambulare` was
+tried and withdrawn (breaks two officina tests on the Mac for a reason
+not yet found); the walker's logic is unchanged from before today, only
+the `_WIN32` branches were added. silva.c was regenerated on the mini
+(amalgamare VERIFICATUM) and carried back as a patch.
+
+WSL: Ubuntu-24.04 installed (WSL2) but first-run setup not finished, so
+the Linux gate has not been tried here yet.

@@ -3,7 +3,11 @@
 #include "chorda_aedificator.h"
 #include "lectiones.h"
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>   /* _getcwd */
+#else
 #include <unistd.h>
+#endif
 #include <sys/stat.h>
 
 
@@ -535,7 +539,24 @@ via_directorium_currens (
         redde vacua;
     }
 
+#ifdef _WIN32
+    fructus = _getcwd(buffer, IV * MXXIV);
+    si (fructus)
+    {
+        /* viae domus per "/" separantur; Win32 utrumque accipit */
+        character* p;
+
+        per (p = buffer; *p != '\0'; p++)
+        {
+            si (*p == '\\')
+            {
+                *p = '/';
+            }
+        }
+    }
+#else
     fructus = getcwd(buffer, IV * MXXIV);
+#endif
     si (!fructus)
     {
         /* Errore */

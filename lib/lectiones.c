@@ -11,7 +11,21 @@
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <io.h>
+/* lexicon POSIX super CRT Microsoft. _O_BINARY: finis lineae numquam
+ * convertitur. _O_NOINHERIT locum O_CLOEXEC tenet. NB: O_APPEND hic
+ * quaerit-tum-scribit, non atomice inter processus ut in POSIX. */
+nomen integer ssize_t;
+#define O_CLOEXEC (_O_NOINHERIT | _O_BINARY)
+#define _LECTIONES_MODUS (_S_IREAD | _S_IWRITE)
+#define open _open
+#define close _close
+#define write(d, b, m) _write((d), (b), (insignatus integer)(m))
+#else
 #include <unistd.h>
+#define _LECTIONES_MODUS 0644
+#endif
 #include <sys/stat.h>
 
 
@@ -168,7 +182,7 @@ _lectionem_notare (
         /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
          * liber lectionum ipse (se ipsum non notat) */
         _descriptor = open(liber, O_WRONLY | O_APPEND | O_CREAT
-            | O_CLOEXEC, 0644);
+            | O_CLOEXEC, _LECTIONES_MODUS);
         si (_descriptor < 0)
         {
             redde;

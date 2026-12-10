@@ -54,6 +54,10 @@ _mtempus_ns (
     redde (s64)status_disci->st_mtim.tv_sec
             * (s64)1000000000
         + (s64)status_disci->st_mtim.tv_nsec;
+#elif defined(_WIN32)
+    /* stat CRT Microsoft secunda sola fert: fenestra eiusdem
+     * secundi in Windows APERTA manet (parcum notum) */
+    redde (s64)status_disci->st_mtime * (s64)1000000000;
 #else
     redde (s64)status_disci->st_mtimespec.tv_sec
             * (s64)1000000000

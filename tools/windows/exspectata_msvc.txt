@@ -21,8 +21,6 @@ lib/filum.c	C4013 '_mkdir' undefined; assuming extern returning int
 lib/herbarium.c	C4013 'S_ISDIR' undefined; assuming extern returning int
 lib/horreum.c	caput abest: unistd.h
 lib/horreum_cliens.c	caput abest: unistd.h
-lib/iter_directoria.c	caput abest: dirent.h
-lib/lectiones.c	caput abest: unistd.h
 lib/machina_posix.c	caput abest: unistd.h
 lib/manus.c	caput abest: unistd.h
 lib/mcp_servus_canalis.c	caput abest: poll.h
@@ -50,5 +48,3 @@ lib/tls13_clavis.c	bearssl_amalgama.h: limen inline (regenerandum)
 lib/tls13_recordum.c	bearssl_amalgama.h: limen inline (regenerandum)
 lib/tls_bearssl.c	bearssl_amalgama.h: limen inline (regenerandum)
 lib/vates.c	C4013 'nanosleep' undefined; assuming extern returning int
-lib/via.c	caput abest: unistd.h
-lib/vigilia.c	C2039 'st_mtimespec': is not a member of 'stat'
