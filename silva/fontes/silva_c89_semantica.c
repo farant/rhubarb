@@ -19685,17 +19685,25 @@ _expressionem_typare (
                     frange;
                 casus SILVA_LEX_PLUS_ASSIGNATIO:
                 casus SILVA_LEX_MINUS_ASSIGNATIO:
-                    si (t->genus == TYPUS_C89_MONSTRATOR)
-                    {
-                        frange;   /* monstrator +/- integrale */
-                    }
-                    /* <tolera codex="CASUS_LAPSUS" (>cadit in arithmeticam consulto */
                 casus SILVA_LEX_STAR_ASSIGNATIO:
                 casus SILVA_LEX_SOLIDUS_ASSIGNATIO:
                 casus SILVA_LEX_PERCENTUM_ASSIGNATIO:
                 casus SILVA_LEX_AMPERSAND_ASSIGNATIO:
                 casus SILVA_LEX_CARET_ASSIGNATIO:
                 casus SILVA_LEX_BARRA_ASSIGNATIO:
+                    /* monstrator +/- integrale: nihil annotandum.
+                     * Olim casus proprius in arithmeticam CADEBAT
+                     * (lapsus consultus): gcc commentarium lapsus
+                     * ante macrum "casus" non agnoscit, ergo
+                     * condicio hic stat et lapsus nullus est */
+                    si (   t->genus == TYPUS_C89_MONSTRATOR
+                        && (   (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_PLUS_ASSIGNATIO
+                            || (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_MINUS_ASSIGNATIO))
+                    {
+                        frange;
+                    }
                     si (   _est_arithmeticum(ts)
                         && _est_arithmeticum(td))
                     {

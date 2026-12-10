@@ -5,6 +5,12 @@
  * vendicatae in lib/. Regenerare: silva/amalgamare.sh
  */
 
+/* ANTE capita systematis (ut postulata_posix.h in fontibus):
+ * glibc sub -std=c89 snprintf et cetera celat nisi hoc
+ * definitum est ANTE primum caput. Definitio infra (ex
+ * postulata_posix.h verbatim) eadem est - iteratio licita. */
+#define _DEFAULT_SOURCE 1
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -27304,11 +27310,11 @@ _commutationem_perscrutari (
                                    "non-nihil") != NIHIL;
             est_forma        = _bracchii_est_forma(bracchium,
                                                    &est_nodus, &forma);
-            formae = (est != NIHIL ? I : ZEPHYRUM)
+            formae = (i32)(  (est != NIHIL ? I : ZEPHYRUM)
                    + (tag != NIHIL ? I : ZEPHYRUM)
                    + (habet_nihil ? I : ZEPHYRUM)
                    + (habet_non_nihil ? I : ZEPHYRUM)
-                   + (est_forma != ZEPHYRUM ? I : ZEPHYRUM);
+                   + (est_forma != ZEPHYRUM ? I : ZEPHYRUM));
             si (formae != I || est_forma == II)
             {
                 _vitium_ponere(ctx,
@@ -112103,17 +112109,25 @@ _expressionem_typare (
                     frange;
                 casus SILVA_LEX_PLUS_ASSIGNATIO:
                 casus SILVA_LEX_MINUS_ASSIGNATIO:
-                    si (t->genus == TYPUS_C89_MONSTRATOR)
-                    {
-                        frange;   /* monstrator +/- integrale */
-                    }
-                    /* <tolera codex="CASUS_LAPSUS" (>cadit in arithmeticam consulto */
                 casus SILVA_LEX_STAR_ASSIGNATIO:
                 casus SILVA_LEX_SOLIDUS_ASSIGNATIO:
                 casus SILVA_LEX_PERCENTUM_ASSIGNATIO:
                 casus SILVA_LEX_AMPERSAND_ASSIGNATIO:
                 casus SILVA_LEX_CARET_ASSIGNATIO:
                 casus SILVA_LEX_BARRA_ASSIGNATIO:
+                    /* monstrator +/- integrale: nihil annotandum.
+                     * Olim casus proprius in arithmeticam CADEBAT
+                     * (lapsus consultus): gcc commentarium lapsus
+                     * ante macrum "casus" non agnoscit, ergo
+                     * condicio hic stat et lapsus nullus est */
+                    si (   t->genus == TYPUS_C89_MONSTRATOR
+                        && (   (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_PLUS_ASSIGNATIO
+                            || (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_MINUS_ASSIGNATIO))
+                    {
+                        frange;
+                    }
                     si (   _est_arithmeticum(ts)
                         && _est_arithmeticum(td))
                     {

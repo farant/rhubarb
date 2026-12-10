@@ -194,3 +194,32 @@ Traps:
   as an empty FILE and later tests break. Not yet traced.
 - `compile_tests.sh` cannot run on the mini over SSH: its osascript
   check needs a display session. Root tests were hand-built there.
+
+## 2026-12-10 - aedilis under Linux; tests through real closures
+
+`bin/aedilis` builds and runs under Ubuntu (gcc 13). By hand so far:
+`tools/aedilis_struere.sh` calls `clang` by name and sources
+vexilla.sh (clang-only `-fbracket-depth`), so it does not run there
+as-is. Recipe: lib files of `tools/aedilis_fontes_generata.sh` + silva.c
+(-O2) + tools/aedilis.c + the provenance object from
+`tools/provenientia_scribere.sh` (PROVENIENTIA_TOLERANS not needed
+when bin/fabrica is absent).
+
+silva.c had never been compiled on Linux. Three errors:
+- `snprintf` undeclared: the amalgam defined `_DEFAULT_SOURCE` after
+  the system headers. The amalgamator's preamble now defines it first.
+- a stale copy of the stml_macros sign fix (the previous commit
+  changed lib/stml_macros.c without regenerating silva.c).
+- one deliberate switch fallthrough. gcc's "fall through" comment is
+  NOT recognised before `casus`: the comment must precede the `case`
+  token, and `casus` is a macro. Restructured so nothing falls
+  through. Rule for the house: a fallthrough cannot be annotated for
+  gcc in Latin C; write the condition instead.
+
+All 564 root tests through aedilis closures, flags of
+tools/linux/probatio.sh (which has -O2): 352 green, 12 failing,
+200 not built. Nearly all 200 are gcc 13 -O2 warnings in about 20
+shared lib files (maybe-uninitialized, unused-result of fread/write,
+sprintf sizes). The sweep (percursus.sh) has no -O2 and so is green;
+the two scripts disagree and the sweep should gain -O2 once the
+files are fixed.
