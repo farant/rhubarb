@@ -16,6 +16,7 @@
 
 #include <windows.h>
 #include <io.h>       /* _open, _write, _close */
-#include <direct.h>   /* _getcwd */
+#include <direct.h>   /* _getcwd, _mkdir */
+#include <process.h>  /* _getpid */
 
 #endif /* SYSTEMA_WINDOWS_H */

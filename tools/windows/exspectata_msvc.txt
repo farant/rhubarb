@@ -4,7 +4,6 @@
 #
 # Status primae lucis (2026-12-09): haec tabula MAPPA operis est, non
 # tolerantia perpetua. Pinna quaeque tollitur cum plagula portatur.
-lib/aedilis_silva.c	caput abest: unistd.h
 lib/arca_anulus.c	caput abest: unistd.h
 lib/atomus.c	C4013 '__atomic_store_n' undefined; assuming extern returning int
 lib/canalis_posix.c	caput abest: sys/socket.h
@@ -16,7 +15,6 @@ lib/diurna.c	caput abest: unistd.h
 lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
 lib/fenestra_tempus_posix.c	caput abest: sys/time.h
 lib/fiducia_posix.c	caput abest: sys/socket.h
-lib/filum.c	C4013 '_mkdir' undefined; assuming extern returning int
 lib/herbarium.c	C4013 'S_ISDIR' undefined; assuming extern returning int
 lib/horreum.c	caput abest: unistd.h
 lib/horreum_cliens.c	caput abest: unistd.h
@@ -40,6 +38,5 @@ lib/tcp_posix.c	caput abest: sys/time.h
 lib/terminalis_posix.c	caput abest: termios.h
 lib/tessera_es256.c	caput abest: unistd.h
 lib/testa_android.c	caput abest: android/native_activity.h
-lib/thesaurus.c	caput abest: unistd.h
 lib/tls.c	caput abest: poll.h
 lib/vates.c	C4013 'nanosleep' undefined; assuming extern returning int

@@ -16,6 +16,10 @@
 /* <aedilis obiectum="build/fabrica/provenientia/aedilis.c"/> */
 
 #include "postulata_posix.h"   /* getpid: plagulae temporariae per processum */
+#ifdef _WIN32
+#include <process.h>   /* _getpid; ANTE latina.h */
+#define getpid _getpid
+#endif
 #include "latina.h"
 #include "provenientia.h"
 #include "lectiones.h"
@@ -36,7 +40,9 @@
 #include "silva.h"
 
 #include <stdio.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>

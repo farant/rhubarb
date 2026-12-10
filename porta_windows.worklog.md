@@ -293,3 +293,58 @@ probatio_credo_processus (planted crash, planted infinite loop) 4/4.
 The blocker "root tests cannot run as suites on Windows until
 isolation is settled" is gone; what remains is a runner (aedilis and
 compile_tests.sh do not exist on Windows yet) and the 39 pinned files.
+
+## 2026-12-11 - aedilis and a root test runner on Windows
+
+`./tools/windows/aedilis_struere.sh` builds `bin/aedilis.exe` under
+MSVC (no warnings, about 17 s), from the same lists the Mac uses:
+tools/aedilis_fontes_generata.sh + silva.c (/O2) + tools/aedilis.c +
+the provenance file. Four files needed a _WIN32 arm, all small:
+aedilis_silva.c, thesaurus.c and tools/aedilis.c only wanted `getpid`
+(`_getpid`, <process.h> now in lib/systema_windows.h); filum.c wanted
+<direct.h> for `_mkdir` and an `S_ISDIR`. Three files are called
+aedilis.c (lib/, tools/, provenance) and cl names objects by basename,
+so two of them get explicit object names.
+
+`bin/aedilis <test> --varians windows --partes` gives the closure
+with the `_windows.c` variants chosen. That is all a runner needs.
+
+`./tools/windows/probationes.sh [name...]` is the runner: closures
+through aedilis, every closure source compiled once (per source
+directory, cl /MP), then each test compiled, linked and run, eight at
+a time. The MSVC environment is captured ONCE and cl.exe is called
+straight from bash; going through ambitus.bat costs about 2 s per
+call. Results in build/porta_windows/probationes/summa.txt, one line
+per test: VIRIDIS, FRACTA <code>, or NON_AEDIFICATA <cause>. Trap:
+`/TC` on a command line that also lists .obj files makes cl read the
+objects as C source; the test source is given with `/Tc` instead.
+
+First full run, 564 root tests, about 4 minutes: 279 green, 19
+failing, 266 not built. 489 of 512 closure sources compile.
+
+Not built, by what blocks them (a test can wait on several):
+- sources that do not compile yet, by number of tests waiting:
+  reactor 113, tls 91, communio_cliens 58, praeconium 36, mensura 31,
+  diurna 30, custodia 11, herbarium 8, horreum 7, vates 6,
+  horreum_cliens 6, arca_anulus 6, tessera_es256 5, manus 4, and a
+  tail of ones and twos.
+- link: no Windows variant exists for machina_identitas (54 tests),
+  fenestra (window, about 30), processus (10), tcp (about 8),
+  clipboard, pseudoterminale, rete.
+- 27 test files that do not compile themselves (mostly a POSIX header
+  included by the test).
+reactor, tls and machina_identitas alone stand in front of roughly
+half of what is not built.
+
+The 19 failures, first look only:
+- chorda: `chorda_ut_s32("2147483648")` does not report overflow -
+  `long` is 32 bits on Windows, so the range check through a long
+  cannot see it.
+- via: the current directory is not recognised as absolute (drive
+  letter).
+- fasciculum: writes a "#!/bin/sh" script and runs it.
+- cellae, cellae_lenta, flatura_benchmark: time limit (300 s).
+- vigilia, moneta, pecunia, extensio, laqueus_rete, codificator_a64,
+  capsula, capsula_caudae, auris, tibia, generare, glyphae_ductae,
+  dithering_exemplaria_velox: not looked into. Five of these also
+  fail under Ubuntu, so they may be "not macOS" rather than Windows.

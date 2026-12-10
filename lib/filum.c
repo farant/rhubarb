@@ -11,6 +11,10 @@
 #ifdef _WIN32
     #include <sys/stat.h>
     #include <io.h>
+    #include <direct.h>   /* _mkdir */
+    #ifndef S_ISDIR
+    #define S_ISDIR(modus) (((modus) & _S_IFMT) == _S_IFDIR)
+    #endif
 #else
     #include <sys/stat.h>
     #include <unistd.h>

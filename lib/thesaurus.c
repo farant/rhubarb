@@ -5,6 +5,10 @@
  * radicem thesauri e vestigiis eicit - cache non est ingressus) et
  * sigillum. Hex in disco: LXIV minusculae, numquam truncatae. */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#define getpid _getpid
+#endif
 #include "thesaurus.h"
 #include "filum.h"
 #include "iter_directoria.h"
@@ -12,7 +16,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 
 #define VIA_MAXIMA DXII
 
