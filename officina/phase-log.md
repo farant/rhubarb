@@ -7047,3 +7047,59 @@ do run to run. STDOUT 242 same, 3 differ, as before.
 Lesson: do not run another build step (amalgamare) while the
 pythonica suite runs; it cost one false failure here (umbra test,
 missing build directory), green when run alone.
+
+## 2026-12-09 — M5b II.8: recursion groups
+
+INTENTIO. Plan task 8 (C2): functions that call each other in a
+cycle compile as a group. Census top cause, "recursio mutua", 1,080
+functions. Step 1 decision (Fran: "i think that looks like a good
+approach to me"): the group is found by a call-graph pass in the
+backend, not during the compile walk (the walk makes the refusal text
+depend on which member was asked first) and not in fluxus (one
+function at a time; cycles cross files).
+
+RELATIO. Mechanism in the dorsum worklog: group = strongly connected
+component over direct calls; members emitted to buffers, calls
+between members are fixed-width address holes, everything installed
+only when every member compiled. Refusal text
+"circulus: $<membrum> recusatum: <causa>", identical from every
+member. `officina_dorsum.h` unchanged.
+
+Census reads the new text: the root cause of a failed group is the
+root of the INNER cause, looked up from the named member
+(`_circulum_ex_causa`). Census fixture grew from 6 to 11 functions
+(good cycle, two failed cycles, a plain chain).
+
+Launcher: `recusanda.c` (the stable refusal example) was a mutual
+recursion; it now calls setjmp ("dorsum: aedificatum interpretis
+solius"). New fixture `circulus.c`.
+
+Census, whole world: 10,772 -> 11,614 of 13,068 native (82.4% ->
+88.8%); "recursio mutua" 1,080 -> 0. Top causes now: vocatum absens
+sqlite3_prepare_v2 762 (was 626), aedificatum interpretis solius 128
+(was 57), br_ssl_client_zero 73, setpgid 44. The rises are former
+cycle members now counted under what really blocks their group.
+
+Tests: nativum section "dorsum circulus" (par/impar through an
+outside caller, 0/1/10/1001; three-cycle asked through its middle
+member; failed three-cycle, same text three times; member calling a
+refused outsider; self-recursion alone; member that calls itself and
+another), launcher section "circulus", census fixture. Red first
+(22/38 and 44/55). Officina 20/20; amalgam VERIFICATUM; NOVA 0;
+examen corpus holds.
+
+Plants: 11. Ten red, sources IDEM. Two were green on the first run
+and exposed weak tests, now strengthened (worklog: self-call as first
+member; "installed" only visible after a later successful compile).
+One (hole with the upper address half dropped) spun and was cut off
+by the plant limit at 900 s: PENDET, proves nothing, not replaced -
+"hole bound to the wrong entry" covers the fill.
+
+Cursor sweep (interpreted; this task does not touch the interpreter):
+245 | 15 | 0 | 175 | 5 | 0 | 36 / 476 against 249 passing in II.7c.
+The machine was under load from the middle of the run (suites at
+half speed); sigillum, sonus, stilus_terminalis, stml_pulchrum timed
+out and pass alone with IDENTICAL instruction counts (sonus
+1,597,904,982; sigillum 1,146,861,546). Cursor gate 199/199.
+Speed not re-measured: straight-line native code is unchanged; a call
+inside a group costs a 4-instruction address load instead of 1-4.

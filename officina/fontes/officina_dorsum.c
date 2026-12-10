@@ -73,7 +73,34 @@ nomen structura {
                i32  mappa_numerus;
                b32  in_opere;        /* compilatio pendet (recursio
                                       * mutua agnoscitur) */
+    /* GREX (M5b II.8): functiones quae se invicem in circulo vocant
+     * (componens fortiter conexa graphi vocationum directarum).
+     * grex_caput: GREX_IGNOTUS nondum quaesitum; GREX_SOLUS extra
+     * omnem circulum (se ipsam vocans quoque); aliter index MINIMUS
+     * membrorum. grex_sequens: membrum proximum ordine indicis
+     * crescente (-I ultimum). */
+               s32 grex_caput;
+               s32 grex_sequens;
 } DorsumFunctio;
+
+#define GREX_IGNOTUS    (-II)
+#define GREX_SOLUS      (-I)
+
+/* status quaestionis gregum (ambulatio in profundum iterativa cum
+ * acervo componentis; tabulae semel allocatae, magnitudo = numerus
+ * functionum) */
+nomen structura {
+    s32*  ordo;             /* numerus visitationis; 0 = non visa */
+    s32*  imus;             /* ordo minimus ex subarbore attingibilis */
+    b32*  in_acervo;
+    s32*  acervus;          /* functiones componentium apertarum */
+    s32   acervus_numerus;
+    s32*  via;              /* acervus ambulationis */
+    s32*  via_cursor;       /* vocata proxima tabulati */
+    s32** via_vocatae;
+    s32*  via_vocatae_numerus;
+    s32   numerator;
+} DorsumGreges;
 
 structura OfficinaDorsum {
                  Piscina* piscina;
@@ -86,6 +113,7 @@ structura OfficinaDorsum {
      * functio interpretata); in creare lectum, ante omnem versionem */
                      s32* functio_symboli;
                      i32  numerus_symbolorum;
+            DorsumGreges  greges;
 };
 
 /* intervallum vitae registri medullae */
@@ -160,6 +188,16 @@ nomen structura {
                         s32 conditio_plicata;
                         s32 functio_index;
                         s32 modulus_index;
+    /* GREX (II.8): caput gregis qui compilatur (GREX_SOLUS: functio
+     * sola, via vetus). Vocatio ad membrum gregis = FORAMEN: onus
+     * inscriptionis IV instructionum fixarum cum immediatis nullis,
+     * cuius positio (index verbi) et membrum notantur; inscriptio
+     * vera in locatione gregis inseritur, cum introitus omnes noti
+     * sunt. */
+                        s32  grex;
+                        i32* foramina_positio;
+                        s32* foramina_membrum;
+                        s32  foramina_numerus;
 } Compilatio;
 
 
@@ -347,6 +385,51 @@ _constantem_ponere (
     si (primum)
     {
         _a64(k, CODIFICATOR_A64_MOVZ, latitudo, rd, 0, 0, 0, 0);
+    }
+}
+
+/* FORAMEN: onus inscriptionis LXIV bitorum in R_OPERIS_A forma FIXA
+ * (movz + III movk, immediata nulla) - longitudo a valore non pendet,
+ * ergo post emissionem inseri potest (_foramen_implere) */
+#define FORAMEN_VERBA IV
+
+interior vacuum
+_foramen_emittere (
+    Compilatio* k,
+           s32  membrum)
+{
+    s32 p;
+
+    si (k->fractum)
+    {
+        redde;
+    }
+    k->foramina_positio[k->foramina_numerus] =
+        codificator_a64_numerus(k->c);
+    k->foramina_membrum[k->foramina_numerus] = membrum;
+    k->foramina_numerus++;
+    per (p = ZEPHYRUM; p < FORAMEN_VERBA; p++)
+    {
+        _a64(k, (p == ZEPHYRUM) ? CODIFICATOR_A64_MOVZ
+            : CODIFICATOR_A64_MOVK, LXIV, R_OPERIS_A, 0, 0, 0, p * XVI);
+    }
+}
+
+/* inscriptionem in foramen verborum iam copiatorum inserit (imm16 in
+ * bitis V - XX verbi cuiusque) */
+interior vacuum
+_foramen_implere (
+               i32* verba,
+    memoriae_index  inscriptio)
+{
+    s32 p;
+
+    per (p = ZEPHYRUM; p < FORAMEN_VERBA; p++)
+    {
+        i32 pars = (i32)((inscriptio >> (p * XVI))
+            & (memoriae_index)0xFFFF);
+
+        verba[p] = (verba[p] & ~((i32)0xFFFF << V)) | (pars << V);
     }
 }
 
@@ -3602,6 +3685,17 @@ _instructionem_emittere (
                 machinula_aedificatum_inscriptio(
                     AEDIFICATUM_VOCATI(vocatus));
         }
+        alioquin si (   k->grex                              >= ZEPHYRUM
+                     && k->d->functiones[vocatus].grex_caput == k->grex)
+        {
+            /* membrum gregis (haec ipsa quoque - cursor areae in
+             * grege introitus eius NON est): foramen */
+            _foramen_emittere(k, vocatus);
+            _a64(k, CODIFICATOR_A64_BLR, LXIV, 0, R_OPERIS_A, 0, 0, 0);
+            _reditum_parvum_condere(k, &reditus);
+            _fructum_vocationis_condere(k, ins);
+            frange;
+        }
         alioquin si (vocatus == k->functio_index)
         {
             inscriptio = (memoriae_index)memoria_exsecutabilis_basis(
@@ -3875,8 +3969,10 @@ _functionem_compilare (
             chorda* causa_out);
 
 /* clausura: vocatae directae ante emissionem compilantur (introitus
- * earum in 'bl' vocantis intrant). Vocata recusata aut in opere
- * (recursio mutua) -> vocans recusatur nominans eam. */
+ * earum in 'bl' vocantis intrant). Vocata recusata -> vocans
+ * recusatur nominans eam. Membra gregis vocantis praetereuntur
+ * (foramina); vocata in opere extra gregem fieri non debet (grex
+ * circulum omnem continet) - si fit, recusatio ut olim. */
 interior vacuum
 _clausuram_compilare (
     Compilatio* k)
@@ -3912,6 +4008,11 @@ _clausuram_compilare (
             {
                 perge;
             }
+            si (   k->grex                              >= ZEPHYRUM
+                && k->d->functiones[vocatus].grex_caput == k->grex)
+            {
+                perge;   /* membrum gregis: foramen, non clausura */
+            }
             causa_vocatae.datum    = NIHIL;
             causa_vocatae.mensura  = ZEPHYRUM;
             si (   k->d->functiones[vocatus].in_opere
@@ -3934,123 +4035,615 @@ _clausuram_compilare (
     }
 }
 
+/* functionem in codificatorem suum emittit (NIHIL in area locatur).
+ * grex: caput gregis cuius membrum compilatur, aut GREX_SOLUS. */
 interior b32
-_functionem_compilare_intus (
+_functionem_emittere (
     OfficinaDorsum* d,
                s32  functio_index,
+               s32  grex,
+        Compilatio* kp,
             chorda* causa_out)
 {
     constans ConexioFunctioNexa* nexa = conexio_functionem_obtinere(
         d->conexio, (s64)functio_index);
-                  DorsumFunctio* df = &d->functiones[functio_index];
-                     Compilatio  k;
-                            i32  numerus_bloccorum;
-                            i32  numerus_instructionum = ZEPHYRUM;
-                            i32  b;
-                 memoriae_index  octeti;
-                             i8* basis;
+                            i32 numerus_bloccorum;
+                            i32 numerus_instructionum = ZEPHYRUM;
+                            i32 b;
 
-    memset(&k, ZEPHYRUM, magnitudo(k));
-    k.d = d;
-    k.piscina = d->piscina;
-    k.functio = nexa->functio;
-    k.causa_out = causa_out;
-    k.conditio_plicata = -I;
-    k.bloccus_sequens = -I;
-    k.functio_index = functio_index;
-    k.modulus_index = nexa->modulus_index;
-    k.fluxus = medulla_fluxus_computare(d->piscina, k.functio);
-    si (k.fluxus == NIHIL)
+    memset(kp, ZEPHYRUM, magnitudo(Compilatio));
+    kp->grex = grex;
+    kp->d = d;
+    kp->piscina = d->piscina;
+    kp->functio = nexa->functio;
+    kp->causa_out = causa_out;
+    kp->conditio_plicata = -I;
+    kp->bloccus_sequens = -I;
+    kp->functio_index = functio_index;
+    kp->modulus_index = nexa->modulus_index;
+    kp->fluxus = medulla_fluxus_computare(d->piscina, kp->functio);
+    si (kp->fluxus == NIHIL)
     {
-        _compilationem_recusare(&k, "dorsum: functio sine bloccis");
+        _compilationem_recusare(kp, "dorsum: functio sine bloccis");
         redde FALSUM;
     }
-    numerus_bloccorum      = (i32)xar_numerus(k.functio->blocci);
-    k.numerus_registrorum  = (s32)xar_numerus(k.functio->registra);
-    k.sedes = piscina_allocare(d->piscina, (memoriae_index)
-        (k.numerus_registrorum + I) * magnitudo(s32));
-    k.notae = piscina_allocare(d->piscina, (memoriae_index)
+    numerus_bloccorum        = (i32)xar_numerus(kp->functio->blocci);
+    kp->numerus_registrorum  = (s32)xar_numerus(kp->functio->registra);
+    kp->sedes = piscina_allocare(d->piscina, (memoriae_index)
+        (kp->numerus_registrorum + I) * magnitudo(s32));
+    kp->notae = piscina_allocare(d->piscina, (memoriae_index)
         (numerus_bloccorum + I) * magnitudo(s32));
-    k.basis_plana = piscina_allocare(d->piscina, (memoriae_index)
+    kp->basis_plana = piscina_allocare(d->piscina, (memoriae_index)
         (numerus_bloccorum + I) * magnitudo(i32));
-    k.c = codificator_a64_creare(d->piscina);
-    si (   k.sedes       == NIHIL || k.notae == NIHIL
-        || k.basis_plana == NIHIL || k.c == NIHIL)
+    kp->c = codificator_a64_creare(d->piscina);
+    si (   kp->sedes       == NIHIL || kp->notae == NIHIL
+        || kp->basis_plana == NIHIL || kp->c == NIHIL)
     {
-        _compilationem_recusare(&k, "dorsum: memoria deest");
+        _compilationem_recusare(kp, "dorsum: memoria deest");
         redde FALSUM;
     }
     /* index planus: ambulatio canonica (pactum officina_medulla.h) */
     per (b = ZEPHYRUM; b < numerus_bloccorum; b++)
     {
         constans MedullaBloccus* bloccus = xar_obtinere(
-            k.functio->blocci, b);
+            kp->functio->blocci, b);
 
-        k.basis_plana[b]  = numerus_instructionum;
-        k.notae[b]        = codificator_a64_notam_creare(k.c);
+        kp->basis_plana[b]  = numerus_instructionum;
+        kp->notae[b]        = codificator_a64_notam_creare(kp->c);
         numerus_instructionum += (i32)xar_numerus(
             bloccus->instructiones);
     }
-    k.mappa_offset = piscina_allocare(d->piscina, (memoriae_index)
+    kp->mappa_offset = piscina_allocare(d->piscina, (memoriae_index)
         (numerus_instructionum + I) * magnitudo(i32));
-    k.mappa_index = piscina_allocare(d->piscina, (memoriae_index)
+    kp->mappa_index = piscina_allocare(d->piscina, (memoriae_index)
         (numerus_instructionum + I) * magnitudo(i32));
-    si (k.mappa_offset == NIHIL || k.mappa_index == NIHIL)
+    si (kp->mappa_offset == NIHIL || kp->mappa_index == NIHIL)
     {
-        _compilationem_recusare(&k, "dorsum: memoria deest");
+        _compilationem_recusare(kp, "dorsum: memoria deest");
         redde FALSUM;
     }
 
-    k.numerus_instructionum = numerus_instructionum;
-    _functionem_probare(&k);
-    si (!k.fractum)
+    kp->numerus_instructionum = numerus_instructionum;
+    si (grex >= ZEPHYRUM)
     {
-        _arcas_tabulati_disponere(&k);
+        /* foramina: ad summum unum per instructionem */
+        kp->foramina_positio = piscina_allocare(d->piscina,
+            (memoriae_index)(numerus_instructionum + I)
+            * magnitudo(i32));
+        kp->foramina_membrum = piscina_allocare(d->piscina,
+            (memoriae_index)(numerus_instructionum + I)
+            * magnitudo(s32));
+        si (   kp->foramina_positio == NIHIL
+            || kp->foramina_membrum == NIHIL)
+        {
+            _compilationem_recusare(kp, "dorsum: memoria deest");
+            redde FALSUM;
+        }
     }
-    si (!k.fractum)
+    _functionem_probare(kp);
+    si (!kp->fractum)
     {
-        _clausuram_compilare(&k);
+        _arcas_tabulati_disponere(kp);
     }
-    si (!k.fractum)
+    si (!kp->fractum)
     {
-        _registra_allocare(&k);
+        _clausuram_compilare(kp);
     }
-    si (!k.fractum)
+    si (!kp->fractum)
     {
-        _prologum_emittere(&k);
-        _corpus_emittere(&k);
+        _registra_allocare(kp);
     }
-    si (!k.fractum && !codificator_a64_finire(k.c, causa_out))
+    si (!kp->fractum)
     {
-        k.fractum = VERUM;
+        _prologum_emittere(kp);
+        _corpus_emittere(kp);
     }
-    si (k.fractum)
+    si (!kp->fractum && !codificator_a64_finire(kp->c, causa_out))
+    {
+        kp->fractum = VERUM;
+    }
+    si (kp->fractum)
     {
         redde FALSUM;
     }
+    redde VERUM;
+}
 
-    octeti = (memoriae_index)codificator_a64_numerus(k.c) * IV;
+/* octeti codicis functionis emissae */
+interior memoriae_index
+_octeti_emissi (
+    constans Compilatio* k)
+{
+    redde (memoriae_index)codificator_a64_numerus(k->c) * IV;
+}
+
+/* codicem emissum in aream ad 'offset' copiat, foramina implet
+ * (introitus membrorum: basis + offset_membri[positio in grege]) et
+ * sigillat. Tabulam functionum NON tangit (vocans eam scribit cum
+ * omnia membra locata sunt). */
+interior b32
+_codicem_locare (
+             OfficinaDorsum* d,
+                 Compilatio* k,
+             memoriae_index  offset,
+        constans Compilatio* membra,
+    constans memoriae_index* offset_membri,
+                        s32  numerus_membrorum)
+{
+    memoriae_index  octeti  = _octeti_emissi(k);
+                i8* basis   = (i8*)memoria_exsecutabilis_basis(d->area)
+                    + offset;
+               s32 h;
+
+    memoria_exsecutabilis_aperire(d->area);
+    memcpy(basis, codificator_a64_verba(k->c), octeti);
+    per (h = ZEPHYRUM; h < k->foramina_numerus; h++)
+    {
+        s32 g;
+
+        per (g = ZEPHYRUM; g < numerus_membrorum; g++)
+        {
+            si (membra[g].functio_index == k->foramina_membrum[h])
+            {
+                frange;
+            }
+        }
+        si (g == numerus_membrorum)
+        {
+            /* aream apertam non relinquimus */
+            (vacuum)memoria_exsecutabilis_sigillare(d->area, offset,
+                octeti);
+            _compilationem_recusare(k,
+                "dorsum: foramen sine membro");
+            redde FALSUM;
+        }
+        _foramen_implere(
+            (i32*)(vacuum*)(basis + (memoriae_index)
+                k->foramina_positio[h] * IV),
+            (memoriae_index)memoria_exsecutabilis_basis(d->area)
+                + offset_membri[g]);
+    }
+    si (!memoria_exsecutabilis_sigillare(d->area, offset, octeti))
+    {
+        _compilationem_recusare(k, "dorsum: codex sigillari nequit");
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+/* tabulam functionis locatae scribit */
+interior vacuum
+_functionem_inscribere (
+    OfficinaDorsum* d,
+        Compilatio* k,
+    memoriae_index  offset)
+{
+    DorsumFunctio* df = &d->functiones[k->functio_index];
+
+    df->introitus      = (i8*)memoria_exsecutabilis_basis(d->area)
+        + offset;
+    df->initium        = offset;
+    df->finis          = offset + _octeti_emissi(k);
+    df->mappa_offset   = k->mappa_offset;
+    df->mappa_index    = k->mappa_index;
+    df->mappa_numerus  = k->mappa_numerus;
+}
+
+/* functio sola (extra omnem gregem): emissio et locatio ad cursorem */
+interior b32
+_functionem_compilare_solam (
+    OfficinaDorsum* d,
+               s32  functio_index,
+            chorda* causa_out)
+{
+        Compilatio k;
+    memoriae_index octeti;
+
+    si (!_functionem_emittere(d, functio_index, GREX_SOLUS, &k,
+            causa_out))
+    {
+        redde FALSUM;
+    }
+    octeti = _octeti_emissi(&k);
     si (d->cursor + octeti > memoria_exsecutabilis_mensura(d->area))
     {
         _compilationem_recusare(&k, "dorsum: area codicis plena");
         redde FALSUM;
     }
-    basis = (i8*)memoria_exsecutabilis_basis(d->area) + d->cursor;
-    memoria_exsecutabilis_aperire(d->area);
-    memcpy(basis, codificator_a64_verba(k.c), octeti);
-    si (!memoria_exsecutabilis_sigillare(d->area, d->cursor, octeti))
+    si (!_codicem_locare(d, &k, d->cursor, NIHIL, NIHIL, ZEPHYRUM))
     {
-        _compilationem_recusare(&k, "dorsum: codex sigillari nequit");
         redde FALSUM;
     }
-    df->introitus = basis;
-    df->initium = d->cursor;
-    df->finis = d->cursor + octeti;
-    df->mappa_offset = k.mappa_offset;
-    df->mappa_index = k.mappa_index;
-    df->mappa_numerus = k.mappa_numerus;
+    _functionem_inscribere(d, &k, d->cursor);
     d->cursor = (d->cursor + octeti + XV) & ~(memoriae_index)XV;
     redde VERUM;
+}
+
+
+/* ==================================================
+ * V. Greges: circuli vocationum (M5b II.8)
+ * ================================================== */
+
+/* vocata directa instructionis ut index functionis (-I: non functio
+ * interpretata - indirecta, aedificatum, ignota) */
+interior s32
+_vocatam_functionem (
+       constans OfficinaDorsum* d,
+                           s32  modulus_index,
+    constans MedullaInstructio* ins)
+{
+    s32 globale;
+
+    si (   ins->op      != MEDULLA_OP_VOCARE
+        || ins->a.genus != MEDULLA_OPERANDUM_SYMBOLUM)
+    {
+        redde -I;
+    }
+    globale = conexio_symbolum_globale(d->conexio, modulus_index,
+        ins->a.datum.index);
+    si (globale < ZEPHYRUM || (i32)globale >= d->numerus_symbolorum)
+    {
+        redde -I;
+    }
+    redde d->functio_symboli[globale];
+}
+
+/* vocatae directae functionis (omnes blocci - etiam non attingibiles:
+ * grex fortasse maior quam necesse, numquam minor); *numerus_out */
+interior s32*
+_vocatas_colligere (
+    OfficinaDorsum* d,
+               s32  functio_index,
+               s32* numerus_out)
+{
+    constans ConexioFunctioNexa* nexa = conexio_functionem_obtinere(
+        d->conexio, (s64)functio_index);
+        constans MedullaFunctio* f       = nexa->functio;
+                            s32* vocatae;
+                            s32  numerus = ZEPHYRUM;
+                            s32  transitus;
+                            i32  b;
+                            i32  j;
+
+    *numerus_out  = ZEPHYRUM;
+    vocatae       = NIHIL;
+    per (transitus = ZEPHYRUM; transitus < II; transitus++)
+    {
+        si (transitus == I)
+        {
+            vocatae = piscina_allocare(d->piscina, (memoriae_index)
+                (numerus + I) * magnitudo(s32));
+            si (vocatae == NIHIL)
+            {
+                redde NIHIL;
+            }
+            numerus = ZEPHYRUM;
+        }
+        per (b = ZEPHYRUM; b < (i32)xar_numerus(f->blocci); b++)
+        {
+            constans MedullaBloccus* bloccus = xar_obtinere(f->blocci,
+                b);
+
+            per (j = ZEPHYRUM;
+                 j < (i32)xar_numerus(bloccus->instructiones); j++)
+            {
+                s32 vocata = _vocatam_functionem(d,
+                    nexa->modulus_index,
+                    xar_obtinere(bloccus->instructiones, j));
+
+                si (vocata < ZEPHYRUM)
+                {
+                    perge;
+                }
+                si (transitus == I)
+                {
+                    vocatae[numerus] = vocata;
+                }
+                numerus++;
+            }
+        }
+    }
+    *numerus_out = numerus;
+    redde vocatae;
+}
+
+interior b32
+_greges_parare (
+    OfficinaDorsum* d)
+{
+      DorsumGreges* g        = &d->greges;
+    memoriae_index  numerus  = (memoriae_index)d->numerus + I;
+
+    si (g->ordo != NIHIL)
+    {
+        redde VERUM;
+    }
+    g->ordo        = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32));
+    g->imus        = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32));
+    g->in_acervo   = piscina_allocare(d->piscina, numerus
+        * magnitudo(b32));
+    g->acervus     = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32));
+    g->via         = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32));
+    g->via_cursor  = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32));
+    g->via_vocatae = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32*));
+    g->via_vocatae_numerus = piscina_allocare(d->piscina, numerus
+        * magnitudo(s32));
+    si (   g->ordo        == NIHIL || g->imus == NIHIL
+        || g->in_acervo   == NIHIL || g->acervus == NIHIL
+        || g->via         == NIHIL || g->via_cursor == NIHIL
+        || g->via_vocatae == NIHIL || g->via_vocatae_numerus == NIHIL)
+    {
+        g->ordo = NIHIL;
+        redde FALSUM;
+    }
+    memset(g->ordo, ZEPHYRUM, numerus * magnitudo(s32));
+    memset(g->in_acervo, ZEPHYRUM, numerus * magnitudo(b32));
+    g->numerator = ZEPHYRUM;
+    redde VERUM;
+}
+
+/* componentem clausam (acervus a 'radice' sursum) in gregem vertit:
+ * membrum unum = GREX_SOLUS; plura = catena ordine indicis crescente,
+ * caput = index minimus */
+interior vacuum
+_gregem_claudere (
+    OfficinaDorsum* d,
+               s32  radix)
+{
+    DorsumGreges* g        = &d->greges;
+             s32  initium  = g->acervus_numerus;
+             s32  numerus;
+             s32  a;
+             s32  b;
+
+    fac
+    {
+        initium--;
+        g->in_acervo[g->acervus[initium]] = FALSUM;
+    }
+    dum (g->acervus[initium] != radix);
+    numerus             = g->acervus_numerus - initium;
+    g->acervus_numerus  = initium;
+    si (numerus == I)
+    {
+        d->functiones[radix].grex_caput    = GREX_SOLUS;
+        d->functiones[radix].grex_sequens  = -I;
+        redde;
+    }
+    /* ordinatio per insertionem (greges parvi) */
+    per (a = initium + I; a < initium + numerus; a++)
+    {
+        s32 membrum = g->acervus[a];
+
+        per (b = a; b > initium && g->acervus[b - I] > membrum; b--)
+        {
+            g->acervus[b] = g->acervus[b - I];
+        }
+        g->acervus[b] = membrum;
+    }
+    per (a = initium; a < initium + numerus; a++)
+    {
+        DorsumFunctio* df = &d->functiones[g->acervus[a]];
+
+        df->grex_caput    = g->acervus[initium];
+        df->grex_sequens  = (a + I < initium + numerus)
+            ? g->acervus[a + I] : -I;
+    }
+}
+
+/* gregem functionis invenit (si nondum notus): ambulatio in profundum
+ * iterativa per vocatas directas, componentes fortiter conexae.
+ * FALSUM si memoria deest (grex ignotus manet). */
+interior b32
+_gregem_invenire (
+    OfficinaDorsum* d,
+               s32  functio_index)
+{
+    DorsumGreges* g = &d->greges;
+             s32  altitudo;
+
+    si (d->functiones[functio_index].grex_caput != GREX_IGNOTUS)
+    {
+        redde VERUM;
+    }
+    si (!_greges_parare(d))
+    {
+        redde FALSUM;
+    }
+    altitudo                 = ZEPHYRUM;
+    g->via[ZEPHYRUM]         = functio_index;
+    g->via_cursor[ZEPHYRUM]  = -I;       /* -I: nondum aperta */
+    dum (altitudo >= ZEPHYRUM)
+    {
+        s32 haec       = g->via[altitudo];
+        b32 descensum  = FALSUM;
+
+        si (g->via_cursor[altitudo] < ZEPHYRUM)
+        {
+            g->numerator++;
+            g->ordo[haec]                   = g->numerator;
+            g->imus[haec]                   = g->numerator;
+            g->in_acervo[haec]              = VERUM;
+            g->acervus[g->acervus_numerus]  = haec;
+            g->acervus_numerus++;
+            g->via_vocatae[altitudo] = _vocatas_colligere(d, haec,
+                &g->via_vocatae_numerus[altitudo]);
+            si (g->via_vocatae[altitudo] == NIHIL)
+            {
+                /* memoria deest: status purgatur, omnia ignota */
+                dum (g->acervus_numerus > ZEPHYRUM)
+                {
+                    g->acervus_numerus--;
+                    g->in_acervo[g->acervus[g->acervus_numerus]] =
+                        FALSUM;
+                    g->ordo[g->acervus[g->acervus_numerus]] = ZEPHYRUM;
+                }
+                redde FALSUM;
+            }
+            g->via_cursor[altitudo] = ZEPHYRUM;
+        }
+        dum (g->via_cursor[altitudo] < g->via_vocatae_numerus[altitudo])
+        {
+            s32 vocata = g->via_vocatae[altitudo][
+                g->via_cursor[altitudo]];
+
+            g->via_cursor[altitudo]++;
+            si (g->in_acervo[vocata])
+            {
+                si (g->ordo[vocata] < g->imus[haec])
+                {
+                    g->imus[haec] = g->ordo[vocata];
+                }
+                perge;
+            }
+            si (   d->functiones[vocata].grex_caput != GREX_IGNOTUS
+                || g->ordo[vocata]                  != ZEPHYRUM)
+            {
+                perge;   /* componens iam clausa */
+            }
+            altitudo++;
+            g->via[altitudo]         = vocata;
+            g->via_cursor[altitudo]  = -I;
+            descensum                = VERUM;
+            frange;
+        }
+        si (descensum)
+        {
+            perge;
+        }
+        si (g->imus[haec] == g->ordo[haec])
+        {
+            _gregem_claudere(d, haec);
+        }
+        altitudo--;
+        si (   altitudo >= ZEPHYRUM && g->imus[haec] < g->imus[
+                g->via[altitudo]])
+        {
+            g->imus[g->via[altitudo]] = g->imus[haec];
+        }
+    }
+    redde VERUM;
+}
+
+/* gregem totum compilat: membra omnia in codificatores suos emissa,
+ * TUM DEMUM locata (foramina introitibus impleta). Membrum unum
+ * recusatum = NIHIL locatum; causa membrum et causam eius nominat:
+ * "circulus: $<membrum> recusatum: <causa>". */
+interior b32
+_gregem_compilare (
+    OfficinaDorsum* d,
+               s32  caput,
+            chorda* causa_out)
+{
+        Compilatio* membra;
+    memoriae_index* offset_membri;
+    memoriae_index  cursor;
+               s32  numerus = ZEPHYRUM;
+               s32  membrum;
+               s32  g;
+               b32  bene    = VERUM;
+
+    per (membrum = caput; membrum >= ZEPHYRUM;
+         membrum = d->functiones[membrum].grex_sequens)
+    {
+        numerus++;
+    }
+    membra = piscina_allocare(d->piscina, (memoriae_index)numerus
+        * magnitudo(Compilatio));
+    offset_membri = piscina_allocare(d->piscina, (memoriae_index)numerus
+        * magnitudo(memoriae_index));
+    si (membra == NIHIL || offset_membri == NIHIL)
+    {
+        si (causa_out != NIHIL)
+        {
+            *causa_out = chorda_ex_literis("dorsum: memoria deest",
+                d->piscina);
+        }
+        redde FALSUM;
+    }
+    per (membrum = caput; membrum >= ZEPHYRUM;
+         membrum = d->functiones[membrum].grex_sequens)
+    {
+        d->functiones[membrum].in_opere = VERUM;
+    }
+    g = ZEPHYRUM;
+    per (membrum = caput; membrum >= ZEPHYRUM && bene;
+         membrum = d->functiones[membrum].grex_sequens)
+    {
+        chorda causa_membri;
+
+        causa_membri.datum    = NIHIL;
+        causa_membri.mensura  = ZEPHYRUM;
+        si (!_functionem_emittere(d, membrum, caput, &membra[g],
+                &causa_membri))
+        {
+            constans ConexioFunctioNexa* nexa =
+                conexio_functionem_obtinere(d->conexio, (s64)membrum);
+                              character nuntius[DXII];
+
+            sprintf(nuntius, "circulus: $%.*s recusatum: %.*s",
+                (nexa->functio->titulus.mensura < LXXX)
+                    ? (int)nexa->functio->titulus.mensura : LXXX,
+                (constans character*)nexa->functio->titulus.datum,
+                (causa_membri.mensura < CCC)
+                    ? (int)causa_membri.mensura : CCC,
+                (constans character*)causa_membri.datum);
+            si (causa_out != NIHIL)
+            {
+                *causa_out = chorda_ex_literis(nuntius, d->piscina);
+            }
+            bene = FALSUM;
+        }
+        g++;
+    }
+    /* locatio: offset omnium ante copiam primam notus */
+    cursor = d->cursor;
+    per (g = ZEPHYRUM; g < numerus && bene; g++)
+    {
+        offset_membri[g]  = cursor;
+        cursor            = (cursor + _octeti_emissi(&membra[g]) + XV)
+            & ~(memoriae_index)XV;
+    }
+    si (bene && cursor > memoria_exsecutabilis_mensura(d->area))
+    {
+        si (causa_out != NIHIL)
+        {
+            *causa_out = chorda_ex_literis(
+                "dorsum: area codicis plena", d->piscina);
+        }
+        bene = FALSUM;
+    }
+    per (g = ZEPHYRUM; g < numerus && bene; g++)
+    {
+        membra[g].causa_out = causa_out;
+        si (!_codicem_locare(d, &membra[g], offset_membri[g], membra,
+                offset_membri, numerus))
+        {
+            bene = FALSUM;
+        }
+    }
+    si (bene)
+    {
+        /* tabula functionum NUNC DEMUM: membrum nullum introitum
+         * habet nisi omnia locata et sigillata sunt */
+        per (g = ZEPHYRUM; g < numerus; g++)
+        {
+            _functionem_inscribere(d, &membra[g], offset_membri[g]);
+        }
+        d->cursor = cursor;
+    }
+    per (membrum = caput; membrum >= ZEPHYRUM;
+         membrum = d->functiones[membrum].grex_sequens)
+    {
+        d->functiones[membrum].in_opere = FALSUM;
+    }
+    redde bene;
 }
 
 interior b32
@@ -4061,8 +4654,22 @@ _functionem_compilare (
 {
     b32 bene;
 
+    si (!_gregem_invenire(d, functio_index))
+    {
+        si (causa_out != NIHIL)
+        {
+            *causa_out = chorda_ex_literis("dorsum: memoria deest",
+                d->piscina);
+        }
+        redde FALSUM;
+    }
+    si (d->functiones[functio_index].grex_caput >= ZEPHYRUM)
+    {
+        redde _gregem_compilare(d,
+            d->functiones[functio_index].grex_caput, causa_out);
+    }
     d->functiones[functio_index].in_opere = VERUM;
-    bene = _functionem_compilare_intus(d, functio_index, causa_out);
+    bene = _functionem_compilare_solam(d, functio_index, causa_out);
     d->functiones[functio_index].in_opere = FALSUM;
     redde bene;
 }
@@ -4106,6 +4713,11 @@ officina_dorsum_creare (
     }
     memset(d->functiones, ZEPHYRUM, (memoriae_index)(numerus + I)
         * magnitudo(DorsumFunctio));
+    per (g = ZEPHYRUM; g <= numerus; g++)
+    {
+        d->functiones[g].grex_caput    = GREX_IGNOTUS;
+        d->functiones[g].grex_sequens  = -I;
+    }
     /* symbola functionum interpretatarum -> index conexionis */
     d->numerus_symbolorum = conexio_numerus_symbolorum(conexio);
     d->functio_symboli = piscina_allocare(piscina, (memoriae_index)

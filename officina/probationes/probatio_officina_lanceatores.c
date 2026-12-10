@@ -639,14 +639,14 @@ _sectio_interpretare_nativum (
         "0.5",
         NIHIL
     };
-    /* recusata (recursio mutua - fixum, -fons): causa in stderr,
+    /* recusata (setjmp, ex consilio - fixum, -fons): causa in stderr,
      * interpretata currit, fructus idem */
     constans character* recusanda[] = {
         "officina/interpretare.sh",
         "-fons",
         "officina/probationes/fixa/nativum/recusanda.c",
         "-nativum",
-        "fixum_est_par",
+        "fixum_recusanda",
         "10",
         NIHIL
     };
@@ -689,7 +689,8 @@ _sectio_interpretare_nativum (
     CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
     CREDO_VERUM(chorda_aequalis_literis(r.effusio, "1\n"));
     CREDO_CHORDA_CONTINET(r.erratum, chorda_ex_literis(
-        "nativum recusatum: ", piscina));
+        "nativum recusatum: dorsum: aedificatum interpretis solius",
+        piscina));
     CREDO_CHORDA_CONTINET(r.erratum, chorda_ex_literis(
         "mundus: 1 moduli", piscina));
     CREDO_CHORDA_CONTINET(r.erratum,
@@ -868,6 +869,86 @@ _sectio_angusta (
     }
 }
 
+/* M5b II.8: functiones quae se invicem vocant (fixa/nativum/
+ * circulus.c) ut grex COMPILANTUR (olim "vocat $x interpretatum") et
+ * idem reddunt ac interpretatae; grex cuius membrum unum recusatur
+ * totus interpretatus manet et causa membrum VITIOSUM nominat, a
+ * quocumque membro petitur. */
+nomen structura {
+    constans character* functio;
+    constans character* numerus;
+    constans character* exspectatum;
+} CasusCirculi;
+
+interior vacuum
+_sectio_circulus (
+    CredoContextus* c)
+{
+    hic_manens constans CasusCirculi boni[] = {
+        { "fixum_circulus_par", "0", "1\n" },
+        { "fixum_circulus_par", "1", "0\n" },
+        { "fixum_circulus_par", "10", "1\n" },
+        { "fixum_circulus_par", "1001", "0\n" },
+        { "fixum_circulus_impar", "1001", "1\n" },
+        { "fixum_gyrus_a", "10", "22\n" },
+        { "fixum_gyrus_b", "10", "33\n" },
+        { "fixum_gyrus_c", "10", "11\n" }
+    };
+    hic_manens constans CasusCirculi vitiosi[] = {
+        { "fixum_vitiosus_a", "10", "22\n" },
+        { "fixum_vitiosus_b", "10", "33\n" },
+        { "fixum_vitiosus_c", "10", "11\n" }
+    };
+    Piscina* piscina = c->piscina;
+        s32  k;
+
+    per (k = ZEPHYRUM; k < VIII + III; k++)
+    {
+        constans CasusCirculi* casus_circuli = (k < VIII) ? &boni[k]
+            : &vitiosi[k - VIII];
+           constans character* interpretata[VI];
+           constans character* nativa[VII];
+                    character  nuntius[CXXVIII];
+            ProcessusResultus  r;
+            ProcessusResultus  n;
+
+        interpretata[ZEPHYRUM]  = "officina/interpretare.sh";
+        interpretata[I]         = "-fons";
+        interpretata[II] =
+            "officina/probationes/fixa/nativum/circulus.c";
+        interpretata[III] = casus_circuli->functio;
+        interpretata[IV] = casus_circuli->numerus;
+        interpretata[V] = NIHIL;
+        nativa[ZEPHYRUM] = "officina/interpretare.sh";
+        nativa[I] = "-fons";
+        nativa[II] = "officina/probationes/fixa/nativum/circulus.c";
+        nativa[III] = "-nativum";
+        nativa[IV] = casus_circuli->functio;
+        nativa[V] = casus_circuli->numerus;
+        nativa[VI] = NIHIL;
+        r = _interpretare_currere(piscina, interpretata);
+        n = _interpretare_currere(piscina, nativa);
+        CREDO_VERUM(r.successus);
+        CREDO_VERUM(n.successus);
+        CREDO_VERUM(chorda_aequalis_literis(r.effusio,
+            casus_circuli->exspectatum));
+        CREDO_CHORDA_AEQUALIS(n.effusio, r.effusio);
+        si (k < VIII)
+        {
+            sprintf(nuntius, "nativum: %s compilata",
+                casus_circuli->functio);
+        }
+        alioquin
+        {
+            sprintf(nuntius, "nativum recusatum: circulus: "
+                "$fixum_vitiosus_c recusatum: dorsum: aedificatum "
+                "interpretis solius");
+        }
+        CREDO_CHORDA_CONTINET(n.erratum, chorda_ex_literis(nuntius,
+            piscina));
+    }
+}
+
 /* M5b II.4: census nativus (officina/census_nativus.sh) - omnem
  * functionem mundi per dorsum compilat; linea una per causam
  * radicalem recusationis, deinde summa. Recusata quia vocata
@@ -910,48 +991,65 @@ _sectio_census_fixi (
     CREDO_VERUM(r.successus);
     CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
     CREDO_VERUM(chorda_aequalis_literis(r.effusio,
-        "    3  recursio mutua\n"
-        "    1  vocatum absens: census_hospes_absens\n"
-        "=== CENSUS NATIVUS: 2 compilatae | 4 recusatae / 6"
-        " (33.3%) ===\n"));
+        "    4  vocatum absens: census_hospes_absens\n"
+        "    2  dorsum: aedificatum interpretis solius\n"
+        "=== CENSUS NATIVUS: 5 compilatae | 6 recusatae / 11"
+        " (45.4%) ===\n"));
     tabula = filum_legere_totum(via, piscina);
     CREDO_AEQUALIS_I32((i32)chorda_numerare_occurrentia(tabula,
-        chorda_ex_literis("\n", piscina)), VI);
+        chorda_ex_literis("\n", piscina)), XI);
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_planum\tCOMPILATA\t\t\n", piscina));
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_duplex\tCOMPILATA\t\t\n", piscina));
+    /* circulus bonus (M5b II.8): membra et vocans compilata */
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
-        "\tfixum_census_par\tRECUSATA\t"
-        "vocat $fixum_census_impar interpretatum\t"
-        "recursio mutua\n", piscina));
+        "\tfixum_census_par\tCOMPILATA\t\t\n", piscina));
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
-        "\tfixum_census_impar\tRECUSATA\t"
-        "vocat $fixum_census_par interpretatum\t"
-        "recursio mutua\n", piscina));
+        "\tfixum_census_impar\tCOMPILATA\t\t\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_vocans\tCOMPILATA\t\t\n", piscina));
     /* causa radicalis vocatae, non textus dorsi */
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
-        "\tfixum_census_vocans\tRECUSATA\t"
-        "vocat $fixum_census_par interpretatum\t"
-        "recursio mutua\n", piscina));
+        "\tfixum_census_catena\tRECUSATA\t"
+        "vocat $fixum_census_hospes interpretatum\t"
+        "vocatum absens: census_hospes_absens\n", piscina));
+    /* grex recusatus: radix causae INTERIORIS membri nominati, a
+     * quocumque membro */
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_gyrus_a\tRECUSATA\t"
+        "circulus: $fixum_census_gyrus_b recusatum: "
+        "vocat $census_hospes_absens interpretatum\t"
+        "vocatum absens: census_hospes_absens\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_gyrus_b\tRECUSATA\t"
+        "circulus: $fixum_census_gyrus_b recusatum: "
+        "vocat $census_hospes_absens interpretatum\t"
+        "vocatum absens: census_hospes_absens\n", piscina));
+    CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
+        "\tfixum_census_rota_a\tRECUSATA\t"
+        "circulus: $fixum_census_rota_b recusatum: "
+        "dorsum: aedificatum interpretis solius\t"
+        "dorsum: aedificatum interpretis solius\n", piscina));
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_hospes\tRECUSATA\t"
         "vocat $census_hospes_absens interpretatum\t"
         "vocatum absens: census_hospes_absens\n", piscina));
 
-    /* -minimum: 33.3% infra XXXIV (exitus I), non infra XXXIII */
+    /* -minimum: 45.4% infra XLVI (exitus I), non infra XLV */
     infra[ZEPHYRUM]  = "officina/census_nativus.sh";
     infra[I]         = "-fons";
     infra[II]        = "officina/probationes/fixa/nativum/census.c";
     infra[III]       = "-minimum";
-    infra[IV]        = "34";
+    infra[IV]        = "46";
     infra[V]         = NIHIL;
     r                = _censum_currere(piscina, infra);
     CREDO_AEQUALIS_I32(r.codex_exitus, I);
     CREDO_CHORDA_CONTINET(r.effusio, chorda_ex_literis(
-        "=== CENSUS NATIVUS: 2 compilatae | 4 recusatae / 6", piscina));
+        "=== CENSUS NATIVUS: 5 compilatae | 6 recusatae / 11",
+        piscina));
     memcpy(supra, infra, magnitudo(infra));
-    supra[IV]  = "33";
+    supra[IV]  = "45";
     r          = _censum_currere(piscina, supra);
     CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
 }
@@ -1183,6 +1281,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "productum et summa", _sectio_productum_summa, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "angusta", _sectio_angusta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "circulus", _sectio_circulus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "census nativus fixi", _sectio_census_fixi, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "census nativus usus", _sectio_census_usus, NIHIL, NIHIL,

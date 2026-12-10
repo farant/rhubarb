@@ -66,3 +66,55 @@ afterwards. Two notes:
 The capture array in `_angustam_conferre` (144 runs) was a function
 static; examen refuses that (state that survives between sections).
 It is a plain local now.
+
+## 2026-12-09 — M5b II.8: recursion groups (circuli)
+
+Before: callees are compiled first so their entries are known; a
+callee still being compiled (`in_opere`) was refused, so every member
+of a call cycle refused every other ("vocat $x interpretatum"). The
+census called it "recursio mutua": 1,080 functions.
+
+Now, section V of the file:
+
+- `_gregem_invenire`: the group of a function = its strongly
+  connected component over DIRECT calls, found on demand by an
+  iterative depth-first walk (explicit stack, no C recursion) and
+  remembered in `DorsumFunctio.grex_caput` / `grex_sequens` (members
+  chained in ascending index, head = lowest index). `GREX_SOLUS` =
+  in no cycle; a function that only calls itself is SOLUS and takes
+  the old path. The walk reads ALL blocks, reachable or not: the
+  group can be larger than strictly needed, never smaller.
+- `_gregem_compilare`: every member is emitted into its own encoder
+  buffer, in ascending order. A call to a member (itself included) is
+  a FORAMEN: a fixed movz + 3 movk with zero immediates, position and
+  target recorded. Only when all members have emitted are offsets
+  assigned, code copied, holes filled (`_foramen_implere`), memory
+  sealed, and ONLY THEN the function table written. A refused member
+  means nothing was installed; there is no undo path.
+- Refusal: "circulus: $<membrum> recusatum: <causa>", the same text
+  from whichever member is asked (ascending order makes the first
+  failing member the same every time). An outside caller of a failed
+  group still gets "vocat $x interpretatum".
+- `_functionem_compilare_intus` was split: `_functionem_emittere`
+  (to buffer), `_codicem_locare` (copy, fill, seal),
+  `_functionem_inscribere` (table).
+
+Traps met:
+
+- A self-call inside a group must be a hole. The old self-call path
+  uses "area base + cursor" as the future entry; in a group that is
+  the entry of the FIRST member. A test with the self-caller as first
+  member passed by luck; the test now has it second (`mixta_a`).
+- "No member installed" is only visible AFTER a later successful
+  compile: `machinula_nativum_compilare` flips every function that
+  has an entry, and only on success. The test re-checks the failed
+  group after other compiles succeed.
+- A wrong hole address is a wild jump, not a tidy failure: the plant
+  that dropped the upper half of the address spun until the plant
+  time limit (900 s, PENDET - the II.7c guard's first real catch).
+  Dropping only bits 48-63 is an equivalent mutant (always zero).
+
+Not done: one bad member blocks its whole group (plan). Letting good
+members call a bad one through the interpreter is a different
+mechanism (native code calling interpreted code); the census's
+"circulus" rows show what it would be worth.

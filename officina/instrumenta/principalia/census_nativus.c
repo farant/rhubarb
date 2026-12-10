@@ -13,7 +13,12 @@
  * celat. Census catenam sequitur:
  *   - x functio mundi et ipsa recusata: vocans sub causa radicali
  *     ipsius x numeratur;
- *   - catena ad functionem iam in catena redit: 'recursio mutua';
+ *   - catena ad functionem iam in catena redit: 'recursio mutua'
+ *     (a M5b II.8 dorsum circulos ut greges compilat - linea haec
+ *     vacua esse debet);
+ *   - 'circulus: $m recusatum: <causa>' (grex cuius membrum m
+ *     recusatum est; membra omnia textum eundem ferunt): radix est
+ *     radix causae INTERIORIS, a membro m quaesita;
  *   - x functio mundi non est (functio hospitis sine aedificato, aut
  *     functio domus extra mundum: vendor, .m): 'vocatum absens: x'
  *     - linea una per titulum;
@@ -399,6 +404,42 @@ _vocatum_ex_causa (
     redde VERUM;
 }
 
+#define PRAEFIXUM_CIRCULI "circulus: $"
+#define MEDIUM_CIRCULI    " recusatum: "
+
+/* 'circulus: $m recusatum: <causa>' -> m et causa interior (in
+ * loco); FALSUM si forma alia */
+hic_manens b32
+_circulum_ex_causa (
+    chorda  causa,
+    chorda* membrum_out,
+    chorda* interior_out)
+{
+    i32 praefixum  = (i32)strlen(PRAEFIXUM_CIRCULI);
+    i32 medium     = (i32)strlen(MEDIUM_CIRCULI);
+    i32 p;
+
+    si (   causa.mensura <= praefixum + medium
+        || memcmp(causa.datum, PRAEFIXUM_CIRCULI,
+               (memoriae_index)praefixum) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (p = praefixum; p + medium <= causa.mensura; p++)
+    {
+        si (memcmp(causa.datum + p, MEDIUM_CIRCULI,
+                (memoriae_index)medium) == ZEPHYRUM)
+        {
+            membrum_out->datum     = causa.datum + praefixum;
+            membrum_out->mensura   = p - praefixum;
+            interior_out->datum    = causa.datum + p + medium;
+            interior_out->mensura  = causa.mensura - p - medium;
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 /* titulus (ad LXXX truncatus, ut dorsum scribit) == vocatum? */
 hic_manens b32
 _titulus_congruit (
@@ -486,7 +527,11 @@ _radicem_quaerere (
                  s32  index,
              Piscina* piscina)
 {
-    Sententia* s = &sententiae[index];
+    Sententia* s        = &sententiae[index];
+       chorda  efficax  = s->causa;   /* causa cuius radix quaeritur */
+          s32  fons     = index;      /* functio cuius vocatio est */
+       chorda  membrum;
+       chorda  causa_interior;
        chorda  vocatum;
           s32  vocata;
 
@@ -494,11 +539,32 @@ _radicem_quaerere (
     {
         redde s->radix;
     }
-    s->status  = SENTENTIA_IN_OPERE;
-    s->radix   = s->causa;
-    si (_vocatum_ex_causa(s->causa, &vocatum))
+    s->status = SENTENTIA_IN_OPERE;
+    si (_circulum_ex_causa(s->causa, &membrum, &causa_interior))
     {
-        vocata = _vocatam_quaerere(conexio, index, vocatum);
+        /* grex recusatus: causa interior membri nominati est. Membrum
+         * = functio eiusdem textus (grex totus eum fert) cuius
+         * titulus congruit */
+        i32 numerus = conexio_numerus_functionum(conexio);
+        i32 j;
+
+        efficax = causa_interior;
+        per (j = ZEPHYRUM; j < numerus; j++)
+        {
+            si (   !sententiae[j].compilata
+                && chorda_aequalis(sententiae[j].causa, s->causa)
+                && _titulus_congruit(conexio_functionem_obtinere(
+                       conexio, (s64)j)->functio->titulus, membrum))
+            {
+                fons = (s32)j;
+                frange;
+            }
+        }
+    }
+    s->radix = efficax;
+    si (_vocatum_ex_causa(efficax, &vocatum))
+    {
+        vocata = _vocatam_quaerere(conexio, fons, vocatum);
         si (vocata == -I)
         {
             s->radix = chorda_concatenare(
