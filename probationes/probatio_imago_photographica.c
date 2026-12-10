@@ -2337,12 +2337,39 @@ _via_vera_probare (
 
 /* in filio: exit() quisquam (piscina_allocare fatalis exire(I)
  * vocat) in signum vertitur - credo exitum normalem cum quovis codice
- * praeterire sinit; finis bonus per _exit (credo_processus_filium_
- * finire) hunc tractatorem non vocat */
+ * praeterire sinit. Tractator solum DUM expressio currit vetat
+ * (_exitum_vetare ... _exitum_permittere): sub furca filius per
+ * _exit finit et tractatorem numquam vocat, sed sub custode Windows
+ * aut CREDO_ISOLATIO=intra expressio IN HOC processu currit, et
+ * tractator perpetuus finem bonum probationis ipsius abrumperet
+ * (inventum experimento intra, 2026-12-10) */
+hic_manens b32 _exitus_vetatur  = FALSUM;
+hic_manens b32 _exitus_positus  = FALSUM;
+
 interior vacuum
 _exitus_vetitus (vacuum)
 {
-    abort();
+    si (_exitus_vetatur)
+    {
+        abort();
+    }
+}
+
+interior vacuum
+_exitum_vetare (vacuum)
+{
+    si (!_exitus_positus)
+    {
+        (vacuum)atexit(_exitus_vetitus);
+        _exitus_positus = VERUM;
+    }
+    _exitus_vetatur = VERUM;
+}
+
+interior vacuum
+_exitum_permittere (vacuum)
+{
+    _exitus_vetatur = FALSUM;
 }
 
 /* regio 'spatium' octetorum cui regio NON MAPPATA sequitur: lectio
@@ -2495,7 +2522,7 @@ _hostilis_verrere (
                          i32  conatus   = 0;
                          i32  imagines  = 0;
 
-    (vacuum)atexit(_exitus_vetitus);
+    _exitum_vetare();
     si (piscina == NIHIL || custodia == NIHIL)
     {
         imprimere("  FRACTURA %s: praeparatio\n", titulus);
@@ -2541,6 +2568,7 @@ _hostilis_verrere (
     fflush(stdout);
     (vacuum)munmap(custodia, (size_t)spatium);
     piscina_destruere(piscina);
+    _exitum_permittere();
 }
 
 interior vacuum
@@ -2717,7 +2745,7 @@ _angusta_verrere (
           ImagoPhotographiae de;
     ImagoPhotographicaStatus status;
 
-    (vacuum)atexit(_exitus_vetitus);
+    _exitum_vetare();
     latera[0] = 0;
     latera[I] = CCLVI;
     per (k = 0; k < II; k++)
@@ -2765,6 +2793,7 @@ _angusta_verrere (
     {
         abort();
     }
+    _exitum_permittere();
 }
 
 interior vacuum

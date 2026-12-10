@@ -281,3 +281,15 @@ The 6 new failures are tests that ran for the first time
 (pseudoterminale expects a /dev/tty* name, Linux gives /dev/pts/N;
 aemulator_hospes, antiphonale_latus, communio, communio_servus,
 dithering_exemplaria_velox). Not looked into yet.
+
+## 2026-12-10 (night) - process isolation on Windows: the supervisor
+
+Decided and built; the detail is in lib/credo.worklog.md of this
+date. In short: on Windows the test binary re-runs itself as a child
+and watches it; isolated expressions run inline in the child, and a
+child that dies or hangs inside one is restarted past it. POSIX keeps
+fork. probatio_piscina is now 189/189 on Windows and
+probatio_credo_processus (planted crash, planted infinite loop) 4/4.
+The blocker "root tests cannot run as suites on Windows until
+isolation is settled" is gone; what remains is a runner (aedilis and
+compile_tests.sh do not exist on Windows yet) and the 39 pinned files.

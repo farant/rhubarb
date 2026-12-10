@@ -792,6 +792,38 @@ nomen structura {
 CredoProcessusFructus
 credo_processus_incipere (vacuum);
 
+/* Ut credo_processus_incipere, sed assertionem NOMINAT antequam
+ * expressio currat (macra infra hanc vocant). Nomen duo permittit:
+ *   - CREDO_ISOLATIO=intra (ambitus): assertiones quae exitum normalem
+ *     sperant (signum_exspectatum == ZEPHYRUM) SINE furca in processu
+ *     ipso currunt - {in_filio VERUM, pid CREDO_PID_INTRA}, et
+ *     credo_processus_filium_finire tunc REDIT, non exit. Instrumentum
+ *     experimenti (quae probationes ab effectibus filii abiectis
+ *     pendent?), non ordinarium: ruina vera suitam totam occidit.
+ *   - custodem (Windows, ubi furca non est) qui diarium assertionum
+ *     tenet. */
+CredoProcessusFructus
+credo_processus_incipere_nominatum (
+    constans character* genus,
+    constans character* expressio,
+                   i32  mora_ms,
+                   s32  signum_exspectatum,
+    constans character* filum,
+                   s32  versus);
+
+#define CREDO_PID_INTRA (-II)
+
+/* Windows: signal.h SIGKILL et SIGBUS non habet. Custos ea ex codice
+ * exitus filii reddit (mora excessa; error paginae). Numeri POSIX. */
+#ifdef _WIN32
+#ifndef SIGKILL
+#define SIGKILL 9
+#endif
+#ifndef SIGBUS
+#define SIGBUS 10
+#endif
+#endif
+
 /* _exit(0) - NUMQUAM exit(): filius buffra parentis hereditavit,
  * et exit() ea eiceret, ergo omnis linea prior BIS emitteretur. */
 vacuum
@@ -812,45 +844,37 @@ credo_processus_iudicare (
 
 #define CREDO_MORA_ORDINARIA_MS 5000
 
-#define CREDO_NON_RUIT(expressio) \
+/* corpus commune macrorum processus. 'textus' a macro EXTERNO per
+ * #expressio fit: hic factus macra Latina iam expansa ferret */
+#define CREDO_PROCESSUS_CORPUS(expressio, textus, genus, mora, signum) \
     fac { \
-        CredoProcessusFructus _cpf = credo_processus_incipere(); \
+        CredoProcessusFructus _cpf = \
+            credo_processus_incipere_nominatum((genus), (textus), \
+            (mora), (signum), __FILE__, __LINE__); \
         si (_cpf.in_filio) \
         { \
             (expressio); \
             credo_processus_filium_finire(); \
         } \
-        credo_processus_iudicare(&_cpf, "credo_non_ruit", #expressio, \
-            CREDO_MORA_ORDINARIA_MS, ZEPHYRUM, __FILE__, __LINE__); \
+        credo_processus_iudicare(&_cpf, (genus), (textus), \
+            (mora), (signum), __FILE__, __LINE__); \
     } dum (FALSUM)
 
+#define CREDO_NON_RUIT(expressio) \
+    CREDO_PROCESSUS_CORPUS(expressio, #expressio, "credo_non_ruit", \
+        CREDO_MORA_ORDINARIA_MS, ZEPHYRUM)
+
 #define CREDO_NON_PENDET(expressio, mora_ms) \
-    fac { \
-        CredoProcessusFructus _cpf = credo_processus_incipere(); \
-        si (_cpf.in_filio) \
-        { \
-            (expressio); \
-            credo_processus_filium_finire(); \
-        } \
-        credo_processus_iudicare(&_cpf, "credo_non_pendet", \
-            #expressio, (mora_ms), ZEPHYRUM, __FILE__, __LINE__); \
-    } dum (FALSUM)
+    CREDO_PROCESSUS_CORPUS(expressio, #expressio, "credo_non_pendet", \
+        (mora_ms), ZEPHYRUM)
 
 /* _INTRA: terminum nominat. Pro filio qui NUMQUAM redit (gyrus
  * infinitus, SIGKILL exspectatum) forma nuda V secunda dormit
  * antequam occidat - terminus brevis ibi non est somnus sed
  * mensura: quam cito detector eum capiat. */
 #define CREDO_RUIT_CUM_INTRA(expressio, signum, mora_ms) \
-    fac { \
-        CredoProcessusFructus _cpf = credo_processus_incipere(); \
-        si (_cpf.in_filio) \
-        { \
-            (expressio); \
-            credo_processus_filium_finire(); \
-        } \
-        credo_processus_iudicare(&_cpf, "credo_ruit_cum", #expressio, \
-            (mora_ms), (signum), __FILE__, __LINE__); \
-    } dum (FALSUM)
+    CREDO_PROCESSUS_CORPUS(expressio, #expressio, "credo_ruit_cum", \
+        (mora_ms), (signum))
 
 #define CREDO_RUIT_CUM(expressio, signum) \
     CREDO_RUIT_CUM_INTRA(expressio, signum, CREDO_MORA_ORDINARIA_MS)

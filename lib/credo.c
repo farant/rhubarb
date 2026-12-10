@@ -3,8 +3,9 @@
 #ifdef _WIN32
 /* ANTE latina.h (per credo.h): numeri Romani et verba latina macra
  * sunt quae capita Windows ut nomina adhibent */
-#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <io.h>      /* _dup, _dup2, _open, _close (custos) */
+#include <fcntl.h>   /* _O_WRONLY */
 #endif
 #include "credo.h"
 #include "memoria_processus.h"
@@ -49,6 +50,18 @@ hic_manens memoriae_index _credo_fracti_exspectati = ZEPHYRUM;
 interior        jmp_buf  _credo_saltus;
 interior            b32  _credo_in_sectione = FALSUM;
 interior            b32  _credo_in_filio    = FALSUM;
+/* expressio CREDO_ISOLATIO=intra currit (filium_finire tunc redit) */
+interior            b32  _credo_intra_currit = FALSUM;
+
+/* custos (Windows) et clausura expressionis intra: definita apud
+ * 'Assertiones processus' */
+interior vacuum
+_credo_custodem_intrare (
+    vacuum);
+
+interior vacuum
+_credo_intra_claudere (
+    vacuum);
 
 
 /* ======================================================
@@ -108,6 +121,7 @@ vacuum
 credo_aperire (
     Piscina* piscina)
 {
+    _credo_custodem_intrare();   /* Windows: custos aut filius */
     _credo_piscina            = piscina;
     _credo_primus             = NIHIL;
     _credo_nunc               = NIHIL;
@@ -1278,8 +1292,6 @@ _credo_notare_f64_ulp (
  * Assertiones processus (spec stml-instrumentum 7.5.0)
  * ================================================== */
 
-#ifndef _WIN32
-
 interior constans character*
 _credo_signi_nomen (
     s32 signum)
@@ -1301,6 +1313,39 @@ _credo_signi_nomen (
         ordinarius:
             redde "signum ignotum";
     }
+}
+
+/* CREDO_ISOLATIO=intra lectum semel (vide credo.h) */
+interior b32
+_credo_modus_intra (
+    vacuum)
+{
+    hic_manens              s32  lectum = -I;
+             constans character* ambitus;
+
+    si (lectum < ZEPHYRUM)
+    {
+        ambitus = getenv("CREDO_ISOLATIO");
+        lectum  = (ambitus != NIHIL && strcmp(ambitus, "intra")
+            == ZEPHYRUM) ? I : ZEPHYRUM;
+    }
+    redde lectum == I;
+}
+
+#ifndef _WIN32
+
+/* sine custode: nihil agendum */
+interior vacuum
+_credo_custodem_intrare (
+    vacuum)
+{
+}
+
+interior vacuum
+_credo_intra_claudere (
+    vacuum)
+{
+    _credo_intra_currit = FALSUM;
 }
 
 CredoProcessusFructus
@@ -1330,10 +1375,43 @@ credo_processus_incipere (
     redde fructus;
 }
 
+CredoProcessusFructus
+credo_processus_incipere_nominatum (
+    constans character* genus,
+    constans character* expressio,
+                   i32  mora_ms,
+                   s32  signum_exspectatum,
+    constans character* filum,
+                   s32  versus)
+{
+    CredoProcessusFructus fructus;
+
+    (vacuum)genus;
+    (vacuum)expressio;
+    (vacuum)mora_ms;
+    (vacuum)filum;
+    (vacuum)versus;
+    si (   signum_exspectatum == ZEPHYRUM && !_credo_in_filio
+        && _credo_modus_intra())
+    {
+        /* sine furca: expressio in hoc processu, effectus MANENT */
+        fructus.in_filio     = VERUM;
+        fructus.pid          = CREDO_PID_INTRA;
+        _credo_intra_currit  = VERUM;
+        redde fructus;
+    }
+    redde credo_processus_incipere();
+}
+
 vacuum
 credo_processus_filium_finire (
     vacuum)
 {
+    si (_credo_intra_currit)
+    {
+        _credo_intra_claudere();   /* intra: redit, non exit */
+        redde;
+    }
     /* _exit, NON exit: buffra parentis hereditata sunt, et exit()
      * ea eiceret. */
     _exit(ZEPHYRUM);
@@ -1358,6 +1436,14 @@ credo_processus_iudicare (
   constans character* exspectatum;
   constans character* acceptum;
 
+    si (   fructus      != NIHIL && fructus->in_filio
+        && fructus->pid == CREDO_PID_INTRA)
+    {
+        /* intra: expressio rediit, ergo exitus normalis */
+        _credo_notare(genus, expressio, "exitus normalis (intra)",
+            "exitus normalis (nullum signum)", filum, versus, VERUM);
+        redde;
+    }
     si (fructus == NIHIL || fructus->in_filio)
     {
         redde;   /* filius numquam iudicat */
@@ -1448,20 +1534,470 @@ credo_processus_iudicare (
 
 #else /* _WIN32 */
 
-/* FURCA IN WINDOWS NONDUM: fork() ibi non est, et forma 'redit bis'
- * (in_filio) per CreateProcess imitari nequit sine cursore qui se
- * ipsum iterum vocat - consilium apertum (credo.worklog 2026-12-09).
- * Interim assertio processus FRACTA nominatim nuntiatur, numquam
- * viridis tacita: corpus non curritur (in_filio FALSUM), iudicium
- * causam dicit. */
+
+/* ==================================================
+ * CUSTOS (Windows): isolatio processus sine furca
+ * ==================================================
+ *
+ * fork() in Windows non est, et forma 'redit bis' per CreateProcess
+ * imitari nequit. Loco eius CUSTOS (credo.worklog 2026-12-10):
+ *
+ *   - Processus primus CUSTOS fit (ad credo_aperire aut
+ *     credo_suitam_currere): se ipsum ut FILIUM iterum vocat (eadem
+ *     linea imperii) et solum spectat. Numquam probationes currit.
+ *   - Filius probationem totam currit; expressiones macrorum
+ *     processus INTRA currunt (sine furca). Ante quamque ordinalem
+ *     eius in memoria communi APERIT, post eam claudit.
+ *   - Si filius perit aut pendet dum assertio aperta est, custos
+ *     ACTUM notat (ordinalis, versus, codex exitus) et filium ITERUM
+ *     vocat cum actis: filius novus tacet usque ad actum ultimum,
+ *     expressiones actorum NON currit sed ex codice iudicat, deinde
+ *     pergit. Effusio ergo continua est ut sub furca.
+ *   - Omnia transeunt (casus ordinarius): processus unus, nulla
+ *     iteratio.
+ *
+ * DISCRIMEN A FURCA: effectus expressionis quae redit MANENT (sub
+ * furca cum filio abiciuntur). Experimentum CREDO_ISOLATIO=intra in
+ * Mac et Linux nullam probationem invenit quae inde pendeat.
+ *
+ * Iteratio statum initialem DETERMINISTICUM supponit: actum versum
+ * fontis fert, et filius qui eodem ordinali alium versum invenit
+ * 'iteratio divergit' nuntiat et exit. CREDO_ORDO=mixtus sine semine
+ * a custode semen accipit ut iterationes eundem ordinem habeant.
+ *
+ * CREDO_ISOLATIO=intra: sine custode (sub emendatore utile) -
+ * expressiones intra currunt, ruina vera suitam occidit, et
+ * assertiones quae signum sperant FRACTAE nominatim sunt.
+ */
+
+#define CREDO_CUSTOS_ACTA_MAXIMA  CCLVI
+#define CREDO_CODEX_MORAE         0xE0000009u   /* custos occidit */
+
+nomen structura {
+    volatilis LONG  apertus;   /* ordinalis assertionis currentis;
+                                * ZEPHYRUM = nulla aperta */
+    volatilis LONG  mora_ms;
+    volatilis LONG  versus;
+} CredoCustosMemoria;
+
+nomen structura {
+    s32  ordinalis;
+    s32  versus;
+    i32  codex;   /* codex exitus filii, aut CREDO_CODEX_MORAE */
+} CredoCustosActum;
+
+interior CredoCustosMemoria* _credo_custos_memoria    = NIHIL;
+interior   CredoCustosActum
+    _credo_custos_acta[CREDO_CUSTOS_ACTA_MAXIMA];
+interior                s32  _credo_custos_actorum    = ZEPHYRUM;
+interior                s32  _credo_custos_ordinalis  = ZEPHYRUM;
+interior                b32  _credo_custos_decisum    = FALSUM;
+interior            integer  _credo_custos_exitus_servatus  = -I;
+interior            integer  _credo_custos_errores_servati  = -I;
+
+/* filius iterans: effusio in NUL donec actum ultimum attingitur */
+interior vacuum
+_credo_custos_silere (
+    vacuum)
+{
+    integer nullum;
+
+    (vacuum)fflush(NIHIL);
+    _credo_custos_exitus_servatus  = _dup(I);
+    _credo_custos_errores_servati  = _dup(II);
+    nullum = _open("NUL", _O_WRONLY);
+    si (nullum >= ZEPHYRUM)
+    {
+        (vacuum)_dup2(nullum, I);
+        (vacuum)_dup2(nullum, II);
+        (vacuum)_close(nullum);
+    }
+}
+
+interior vacuum
+_credo_custos_loqui (
+    vacuum)
+{
+    si (_credo_custos_exitus_servatus < ZEPHYRUM)
+    {
+        redde;
+    }
+    (vacuum)fflush(NIHIL);
+    (vacuum)_dup2(_credo_custos_exitus_servatus, I);
+    (vacuum)_dup2(_credo_custos_errores_servati, II);
+    (vacuum)_close(_credo_custos_exitus_servatus);
+    (vacuum)_close(_credo_custos_errores_servati);
+    _credo_custos_exitus_servatus  = -I;
+    _credo_custos_errores_servati  = -I;
+}
+
+/* FILIUS: memoriam communem aperit, acta legit ("o:v:c,o:v:c"),
+ * ambitum purgat (nepotes custodes proprii fiunt), dialogos ruinae
+ * vetat */
+interior vacuum
+_credo_custos_filium_parare (
+    constans character* titulus)
+{
+                 HANDLE  tabula;
+    constans character* acta;
+             character* finis;
+
+    tabula = OpenFileMappingA(FILE_MAP_ALL_ACCESS, FALSE, titulus);
+    si (tabula != NIHIL)
+    {
+        _credo_custos_memoria = (CredoCustosMemoria*)MapViewOfFile(
+            tabula, FILE_MAP_ALL_ACCESS, ZEPHYRUM, ZEPHYRUM,
+            magnitudo(CredoCustosMemoria));
+    }
+    si (_credo_custos_memoria == NIHIL)
+    {
+        fprintf(stderr, "credo custos: memoria communis '%s' non"
+            " aperta\n", titulus);
+        exit(II);
+    }
+    acta = getenv("CREDO_CUSTOS_ACTA");
+    dum (acta != NIHIL && *acta != '\0'
+        && _credo_custos_actorum < CREDO_CUSTOS_ACTA_MAXIMA)
+    {
+        CredoCustosActum* a =
+            &_credo_custos_acta[_credo_custos_actorum];
+
+        a->ordinalis = (s32)strtol(acta, &finis, X);
+        si (*finis != ':')
+        {
+            frange;
+        }
+        a->versus = (s32)strtol(finis + I, &finis, X);
+        si (*finis != ':')
+        {
+            frange;
+        }
+        a->codex = (i32)strtoul(finis + I, &finis, X);
+        _credo_custos_actorum++;
+        si (*finis != ',')
+        {
+            frange;
+        }
+        acta = finis + I;
+    }
+    (vacuum)_putenv_s("CREDO_CUSTOS_MEMORIA", "");
+    (vacuum)_putenv_s("CREDO_CUSTOS_ACTA", "");
+    (vacuum)SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX
+        | SEM_NOOPENFILEERRORBOX);
+    (vacuum)_set_abort_behavior(ZEPHYRUM, _WRITE_ABORT_MSG
+        | _CALL_REPORTFAULT);
+    si (_credo_custos_actorum > ZEPHYRUM)
+    {
+        _credo_custos_silere();
+    }
+}
+
+/* CUSTOS: filios vocat donec unus extra assertionem apertam finit;
+ * cum codice eius exit. NUMQUAM redit. */
+interior vacuum
+_credo_custodem_agere (
+    vacuum)
+{
+    hic_manens         character  textus[CREDO_CUSTOS_ACTA_MAXIMA * XL];
+                       character  titulus[LXIV];
+                       character  semen[LXIV];
+                       character  via[MAX_PATH];
+             constans character*  ordo;
+                          HANDLE  tabula;
+                          HANDLE  opus;
+              CredoCustosMemoria* memoria;
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION  limites;
+                    STARTUPINFOA  initium;
+             PROCESS_INFORMATION  processus;
+                           DWORD  codex;
+                           DWORD  tempus_visum;
+                            LONG  apertus;
+                            LONG  visus;
+                             b32  occisus;
+                             s32  k;
+                             s32  n;
+
+    sprintf(titulus, "credo_custos_%lu",
+        (insignatus longus)GetCurrentProcessId());
+    memoria = NIHIL;
+    tabula  = CreateFileMappingA(INVALID_HANDLE_VALUE, NIHIL,
+        PAGE_READWRITE, ZEPHYRUM, (DWORD)magnitudo(CredoCustosMemoria),
+        titulus);
+    si (tabula != NIHIL)
+    {
+        memoria = (CredoCustosMemoria*)MapViewOfFile(tabula,
+            FILE_MAP_ALL_ACCESS, ZEPHYRUM, ZEPHYRUM,
+            magnitudo(CredoCustosMemoria));
+    }
+    si (memoria == NIHIL
+        || GetModuleFileNameA(NIHIL, via, MAX_PATH) == ZEPHYRUM)
+    {
+        fprintf(stderr, "credo custos: apparatus fractus (memoria"
+            " communis aut via propria)\n");
+        exit(II);
+    }
+    (vacuum)_putenv_s("CREDO_CUSTOS_MEMORIA", titulus);
+    /* ordo mixtus sine semine: semen FIXUM ut iterationes eundem
+     * ordinem currant */
+    ordo = getenv("CREDO_ORDO");
+    si (ordo != NIHIL && strcmp(ordo, "mixtus") == ZEPHYRUM)
+    {
+        sprintf(semen, "mixtus:%lu",
+            (insignatus longus)(GetTickCount() % 999999999u) + I);
+        (vacuum)_putenv_s("CREDO_ORDO", semen);
+    }
+    /* custos occisus filium secum trahit */
+    opus = CreateJobObjectA(NIHIL, NIHIL);
+    si (opus != NIHIL)
+    {
+        memset(&limites, ZEPHYRUM, magnitudo(limites));
+        limites.BasicLimitInformation.LimitFlags =
+            JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        (vacuum)SetInformationJobObject(opus,
+            JobObjectExtendedLimitInformation, &limites,
+            (DWORD)magnitudo(limites));
+    }
+    n = ZEPHYRUM;
+    dum (VERUM)
+    {
+        textus[ZEPHYRUM] = '\0';
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            sprintf(textus + strlen(textus), "%s%d:%d:%lu",
+                k > ZEPHYRUM ? "," : "",
+                (integer)_credo_custos_acta[k].ordinalis,
+                (integer)_credo_custos_acta[k].versus,
+                (insignatus longus)_credo_custos_acta[k].codex);
+        }
+        (vacuum)_putenv_s("CREDO_CUSTOS_ACTA", textus);
+        (vacuum)InterlockedExchange(&memoria->apertus, ZEPHYRUM);
+        memset(&initium, ZEPHYRUM, magnitudo(initium));
+        initium.cb = (DWORD)magnitudo(initium);
+        (vacuum)fflush(NIHIL);
+        si (!CreateProcessA(via, GetCommandLineA(), NIHIL, NIHIL, TRUE,
+                ZEPHYRUM, NIHIL, NIHIL, &initium, &processus))
+        {
+            fprintf(stderr, "credo custos: filius non creatus (error"
+                " %lu)\n", (insignatus longus)GetLastError());
+            exit(II);
+        }
+        si (opus != NIHIL)
+        {
+            (vacuum)AssignProcessToJobObject(opus, processus.hProcess);
+        }
+        visus         = ZEPHYRUM;
+        tempus_visum  = ZEPHYRUM;
+        occisus       = FALSUM;
+        dum (WaitForSingleObject(processus.hProcess, V) == WAIT_TIMEOUT)
+        {
+            apertus = memoria->apertus;
+            si (apertus == ZEPHYRUM)
+            {
+                visus = ZEPHYRUM;
+                perge;
+            }
+            si (apertus != visus)
+            {
+                visus         = apertus;
+                tempus_visum  = GetTickCount();
+                perge;
+            }
+            si (GetTickCount() - tempus_visum
+                >= (DWORD)memoria->mora_ms)
+            {
+                /* pendet: NOS eum occidimus (ut SIGKILL sub furca) */
+                occisus = VERUM;
+                (vacuum)TerminateProcess(processus.hProcess,
+                    CREDO_CODEX_MORAE);
+                (vacuum)WaitForSingleObject(processus.hProcess,
+                    INFINITE);
+                frange;
+            }
+        }
+        codex = ZEPHYRUM;
+        (vacuum)GetExitCodeProcess(processus.hProcess, &codex);
+        apertus = occisus ? visus : memoria->apertus;
+        (vacuum)CloseHandle(processus.hProcess);
+        (vacuum)CloseHandle(processus.hThread);
+        si (apertus == ZEPHYRUM)
+        {
+            /* extra assertionem: finis verus (aut ruina vera) */
+            si (codex >= 0x80000000u)
+            {
+                fprintf(stderr, "credo custos: filius ruit EXTRA"
+                    " assertionem processus (codex 0x%08lX)\n",
+                    (insignatus longus)codex);
+            }
+            exit((integer)codex);
+        }
+        si (n >= CREDO_CUSTOS_ACTA_MAXIMA)
+        {
+            fprintf(stderr, "credo custos: acta plena (%d)\n",
+                (integer)n);
+            exit(II);
+        }
+        /* actum inserere, ordine ordinalium */
+        per (k = n; k > ZEPHYRUM
+            && _credo_custos_acta[k - I].ordinalis > (s32)apertus; k--)
+        {
+            _credo_custos_acta[k] = _credo_custos_acta[k - I];
+        }
+        _credo_custos_acta[k].ordinalis  = (s32)apertus;
+        _credo_custos_acta[k].versus     = (s32)memoria->versus;
+        _credo_custos_acta[k].codex      = (i32)codex;
+        n++;
+    }
+}
+
+interior vacuum
+_credo_custodem_intrare (
+    vacuum)
+{
+    constans character* titulus;
+
+    si (_credo_custos_decisum)
+    {
+        redde;
+    }
+    _credo_custos_decisum = VERUM;
+    si (_credo_modus_intra())
+    {
+        redde;   /* sine custode */
+    }
+    titulus = getenv("CREDO_CUSTOS_MEMORIA");
+    si (titulus != NIHIL && titulus[ZEPHYRUM] != '\0')
+    {
+        _credo_custos_filium_parare(titulus);
+        redde;
+    }
+    _credo_custodem_agere();   /* numquam redit */
+}
+
+interior vacuum
+_credo_intra_claudere (
+    vacuum)
+{
+    _credo_intra_currit = FALSUM;
+    si (_credo_custos_memoria != NIHIL)
+    {
+        (vacuum)InterlockedExchange(&_credo_custos_memoria->apertus,
+            ZEPHYRUM);
+    }
+}
+
+/* codex exitus Windows -> signum POSIX quod probationes nominant.
+ * *normaliter: exitus ordinarius (exit(n)), nullum signum. */
+interior s32
+_credo_custos_signum (
+    i32  codex,
+    b32* normaliter)
+{
+    *normaliter = FALSUM;
+    commutatio (codex)
+    {
+        casus CREDO_CODEX_MORAE:
+            redde SIGKILL;
+        casus 0xC0000005u:   /* ACCESS_VIOLATION */
+        casus 0xC00000FDu:   /* STACK_OVERFLOW */
+            redde SIGSEGV;
+        casus 0xC0000006u:   /* IN_PAGE_ERROR */
+        casus 0x80000002u:   /* DATATYPE_MISALIGNMENT */
+            redde SIGBUS;
+        casus 0xC000001Du:   /* ILLEGAL_INSTRUCTION */
+        casus 0xC0000096u:   /* PRIV_INSTRUCTION */
+            redde SIGILL;
+        casus 0xC0000094u:   /* INT_DIVIDE_BY_ZERO */
+        casus 0xC0000095u:   /* INT_OVERFLOW */
+        casus 0xC000008Eu:   /* FLT_DIVIDE_BY_ZERO */
+        casus 0xC0000090u:   /* FLT_INVALID_OPERATION */
+        casus 0xC0000091u:   /* FLT_OVERFLOW */
+            redde SIGFPE;
+        casus 0xC0000409u:   /* abort() per __fastfail */
+        casus III:           /* abort() et raise() CRT: exit(3) */
+            redde SIGABRT;
+        ordinarius:
+            frange;
+    }
+    si (codex >= 0x80000000u)
+    {
+        redde -I;   /* exceptio alia: signum ignotum */
+    }
+    *normaliter = VERUM;
+    redde ZEPHYRUM;
+}
+
 CredoProcessusFructus
 credo_processus_incipere (
     vacuum)
 {
     CredoProcessusFructus fructus;
 
+    /* forma nuda (sine nomine): custos eam servare nequit */
     fructus.in_filio  = FALSUM;
     fructus.pid       = -I;
+    redde fructus;
+}
+
+CredoProcessusFructus
+credo_processus_incipere_nominatum (
+    constans character* genus,
+    constans character* expressio,
+                   i32  mora_ms,
+                   s32  signum_exspectatum,
+    constans character* filum,
+                   s32  versus)
+{
+    CredoProcessusFructus fructus;
+                      s32 k;
+
+    (vacuum)genus;
+    (vacuum)expressio;
+    fructus.in_filio  = FALSUM;
+    fructus.pid       = -I;
+    si (_credo_custos_memoria == NIHIL)
+    {
+        si (signum_exspectatum == ZEPHYRUM && _credo_modus_intra())
+        {
+            fructus.in_filio      = VERUM;
+            fructus.pid           = CREDO_PID_INTRA;
+            _credo_intra_currit   = VERUM;
+        }
+        redde fructus;
+    }
+    (vacuum)fflush(NIHIL);
+    _credo_custos_ordinalis++;
+    per (k = ZEPHYRUM; k < _credo_custos_actorum; k++)
+    {
+        si (_credo_custos_acta[k].ordinalis != _credo_custos_ordinalis)
+        {
+            perge;
+        }
+        si (k == _credo_custos_actorum - I)
+        {
+            _credo_custos_loqui();   /* hic filius prior periit */
+        }
+        si (_credo_custos_acta[k].versus != versus)
+        {
+            _credo_custos_loqui();
+            fprintf(stderr, "credo custos: iteratio divergit -"
+                " assertio %d olim versu %d, nunc %s:%d\n",
+                (integer)_credo_custos_ordinalis,
+                (integer)_credo_custos_acta[k].versus, filum,
+                (integer)versus);
+            exit(II);
+        }
+        fructus.pid = k;   /* iudicare ex acto; expressio NON currit */
+        redde fructus;
+    }
+    (vacuum)InterlockedExchange(&_credo_custos_memoria->versus,
+        (LONG)versus);
+    (vacuum)InterlockedExchange(&_credo_custos_memoria->mora_ms,
+        (LONG)mora_ms);
+    (vacuum)InterlockedExchange(&_credo_custos_memoria->apertus,
+        (LONG)_credo_custos_ordinalis);
+    fructus.in_filio      = VERUM;
+    fructus.pid           = CREDO_PID_INTRA;
+    _credo_intra_currit   = VERUM;
     redde fructus;
 }
 
@@ -1469,6 +2005,11 @@ vacuum
 credo_processus_filium_finire (
     vacuum)
 {
+    si (_credo_intra_currit)
+    {
+        _credo_intra_claudere();   /* intra: redit, non exit */
+        redde;
+    }
     _exit(ZEPHYRUM);
 }
 
@@ -1482,15 +2023,56 @@ credo_processus_iudicare (
        constans character* filum,
                       s32  versus)
 {
+                    s32  signum_acceptum;
+                    b32  normaliter;
+                    b32  praeteritus;
+    constans character* exspectatum;
+    constans character* acceptum;
+
     (vacuum)mora_ms;
-    (vacuum)signum_exspectatum;
-    si (fructus == NIHIL || fructus->in_filio)
+    si (fructus == NIHIL)
     {
         redde;
     }
-    _credo_notare(genus, expressio,
-        "isolatio processus in Windows nondum sustentatur", "",
-        filum, versus, FALSUM);
+    si (fructus->in_filio)
+    {
+        si (fructus->pid != CREDO_PID_INTRA)
+        {
+            redde;
+        }
+        /* intra: expressio rediit */
+        signum_acceptum  = ZEPHYRUM;
+        normaliter       = VERUM;
+    }
+    alioquin si (fructus->pid < ZEPHYRUM
+        || fructus->pid >= _credo_custos_actorum)
+    {
+        _credo_notare(genus, expressio,
+            "isolatio processus sine custode in Windows non"
+            " sustentatur",
+            "", filum, versus, FALSUM);
+        redde;
+    }
+    alioquin
+    {
+        signum_acceptum = _credo_custos_signum(
+            _credo_custos_acta[fructus->pid].codex, &normaliter);
+    }
+
+    si (signum_exspectatum == ZEPHYRUM)
+    {
+        praeteritus  = normaliter;
+        exspectatum  = "exitus normalis (nullum signum)";
+    }
+    alioquin
+    {
+        praeteritus  = (b32)(signum_acceptum == signum_exspectatum);
+        exspectatum  = _credo_signi_nomen(signum_exspectatum);
+    }
+    acceptum = normaliter ? "exitus normalis"
+        : _credo_signi_nomen(signum_acceptum);
+    _credo_notare(genus, expressio, acceptum, exspectatum,
+                  filum, versus, praeteritus);
 }
 
 #endif /* _WIN32 */
@@ -1600,6 +2182,11 @@ _credo_necesse (
     }
     si (_credo_in_sectione)
     {
+        si (_credo_intra_currit)
+        {
+            /* intra expressionem processus: assertio clauditur */
+            _credo_intra_claudere();
+        }
         longjmp(_credo_saltus, I);
     }
     /* extra sectionem: ut CREDO_VERUM (iam notatum) */
@@ -2520,6 +3107,7 @@ credo_suitam_currere_cum (
                     b32  mixtus;
       insignatus longus  semen;
 
+    _credo_custodem_intrare();   /* Windows: custos aut filius */
     si (_credo_piscina == NIHIL)
     {
         Piscina* piscina;
