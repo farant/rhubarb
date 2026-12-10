@@ -219,6 +219,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/aerarium" provenientia="relatio"/>
   </actio>
+  <!-- r2_situla (aerarium-plan T7): situlae R2 et serae earum ex
+       descriptione - condere, inspicere; signum ex introitu ordinario -->
+  <actio titulus="r2_situla" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/r2_situla_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/r2_situla"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/r2_situla/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/r2_situla_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/r2_situla" provenientia="relatio"/>
+  </actio>
   <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
        volumen, et pictura rei in loco ut latus $world eam pingeret -->
   <actio titulus="mundus" genus="institutio">

@@ -282,6 +282,8 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 
 ### Task 7: `bin/r2_situla` - the tool
 
+> **As built (2026-12-09):** as for `bin/aerarium`, the tool's logic is in a library file (`include/r2_instrumentum.h` + `lib/r2_instrumentum.c`, `r2_instrumentum_currere`, which takes the token's descriptor and the transport) and `tools/r2_situla.c` is only `principale`; the test runs it in-process against a scripted Cloudflare. A failure stops the run; a difference does not. After a change the bucket and its rules are read again and the line shows what was read. An absent bucket under `inspicere` prints `abest locus - iurisdictio - sera nulla`. Exit 2 is misuse or a bad token; an unreadable or bad description is exit 1; neither sends a request. Every output line passes a filter that replaces the token with `[signum]`.
+
 **Files:** Create `tools/r2_situla.c`, `tools/r2_situla_struere.sh`. Modify `include/r2_gubernatio.h`, `lib/r2_gubernatio.c`, `probationes/probatio_r2_gubernatio.c`, `aedificatio.stml`.
 
 **Interfaces:**

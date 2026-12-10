@@ -105,3 +105,92 @@ Still to be seen live in T8:
 - A fact worth keeping: `36500 * 86400 = 3 153 600 000` fits the
   house's unsigned `i32`, but not a signed 32-bit integer. The body is
   built from `s64`.
+
+## 2026-12-09 - T7: the whole run and the tool `bin/r2_situla`
+
+`r2_condere` (in `lib/r2_gubernatio.c`) is the whole behaviour of both
+verbs. `lib/r2_instrumentum.c` holds the tool's own logic (arguments,
+reading the description, reading the token from a descriptor) and
+`tools/r2_situla.c` is only `principale`, which passes descriptor 0 and
+the ordinary HTTP transport and prints the two text buffers. Same
+split as `bin/aerarium` (T5), for the same reason: the test calls the
+tool's logic in its own process with a scripted transport, so it
+cannot pass against a stale binary and can never reach the network.
+
+### What one bucket costs in requests
+
+- nothing to do: read bucket, read lock (2 GET)
+- bucket exists, no rule: GET, GET, PUT, then both read again (5)
+- bucket absent: GET, POST, GET, PUT, GET, GET (6)
+
+After any change both are read again and the line is printed from
+what was read back, not from what was sent.
+
+### Decisions
+
+- **The lock PUT is sent in exactly one case:** `condere`, and the
+  rule list just read is empty. Any non-empty list is left alone; if
+  it does not match, the line says `ALIA`, a warning shows described
+  and found, exit 1. The run goes on to the next bucket (a difference
+  is not a failure).
+- **A failure stops the run** (transport error, bad status, answer
+  that cannot be read, an answer naming another bucket, a bucket gone
+  after its own creation). Buckets later in the description are not
+  touched. Lines already printed stay.
+- **A rule set but not read back** (the server said yes and the list
+  is still empty) is a difference: line `sera nulla`, exit 1.
+- **Location** is compared without regard to case and a different one
+  is only a remark; a different jurisdiction or storage class is a
+  difference (exit 1), nothing is changed.
+- **The token never reaches output.** Every line and warning passes
+  through one function that replaces the token with `[signum]`, turns
+  bytes outside printable ASCII into `?` and cuts at 800 bytes. This
+  closes the gap noted in T6 (a JSON error message that echoes the
+  token).
+- **Exit codes of the tool:** 0 all as described; 1 a difference or a
+  failure (also an unreadable or bad description); 2 misuse (argument
+  count, unknown verb, token empty, over 4096 bytes, or with a
+  character outside 0x21..0x7E). On 2 and on a bad description no
+  request is sent. The description is read before the token.
+- The token is read to the end of input into a stack buffer that is
+  zeroed before return; surrounding white space is dropped. It is
+  also copied into each request inside the tool's piscina, which dies
+  with the process. `RLIMIT_CORE` is set to 0 first.
+- `r2_responsum_successus` was added for the PUT answer: status 2xx
+  and `success: true`, `result` not looked at (its shape for this
+  call is not documented clearly, and the read-back is the real
+  check).
+
+### The scripted world in the test
+
+`probatio_r2_gubernatio.c` has a small in-memory Cloudflare
+(`Mundus`): buckets with a location, a jurisdiction and the lock
+result as JSON text; it records every request; it answers 403 to any
+request whose `Authorization` header is not exactly the test token;
+it can inject one fault (method + path ending + status + body, after
+skipping N matches), break the transport, ignore a PUT, or lie about
+a bucket's name or storage class. Created buckets report their
+location in upper case on purpose.
+
+A trap met while writing it: the house `i32` is unsigned, so
+`saltus-- <= 0` wrapped and silenced the fault for every later run on
+the same world. Count down only when above zero.
+
+### Evidence
+
+- 15 sections, 1191 assertions, 0.2 s; seen failing first at link.
+- Mutation plants: 37 in the two library files (26 in `r2_condere`
+  and its helpers, 11 in the tool logic), 37 red. Among them: the
+  lock PUT sent although rules exist; `inspicere` creating or
+  setting; the token not stripped from output; the run going on after
+  a failure. Listing the targets first showed seven untested paths;
+  tests were added for each before the run, and two redundant bits of
+  code were removed.
+- Every run in the test also asserts: no DELETE, no unknown method,
+  the right token on every request, the token in no output; and for
+  `inspicere`, no POST and no PUT.
+- By hand: `printf '' | bin/r2_situla inspicere /dev/null` prints
+  "descriptio legi nequit aut vacua est", exit 1; `bin/r2_situla`
+  alone prints usage, exit 2. Neither touches the network.
+- Not verified: any real call (T8); TLS to `api.cloudflare.com` under
+  the house trust store.

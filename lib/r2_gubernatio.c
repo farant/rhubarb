@@ -115,9 +115,8 @@ r2_titulus_validus (
     redde VERUM;
 }
 
-/* signum in caput tuto poni potest? */
-interior b32
-_signum_validum (
+b32
+r2_signum_validum (
     chorda signum)
 {
     i32 k;
@@ -607,7 +606,7 @@ _petitio (
 
     si (   !situla || !p || !r2_rationarium_validum(rationarium)
         || !r2_titulus_validus(situla->titulus)
-        || !_signum_validum(signum))
+        || !r2_signum_validum(signum))
     {
         redde NIHIL;
     }
@@ -823,20 +822,20 @@ _regulam_recusare (
     redde FALSUM;
 }
 
-/* nuntius Cloudflare in causam: characteres ASCII impressibiles soli
- * (ceteri '?'), ad summum NUNTIUS_MAXIMUS */
+/* textus alienus in exitum: characteres ASCII impressibiles soli
+ * (ceteri '?'), ad summum 'maximum' octeti */
 interior vacuum
-_nuntium_appendere (
+_tutum_appendere (
     ChordaAedificator* a,
-               chorda  nuntius)
+               chorda  textus,
+                  i32  maximum)
 {
     i32 k;
-    i32 n = nuntius.mensura > NUNTIUS_MAXIMUS ? NUNTIUS_MAXIMUS
-            : nuntius.mensura;
+    i32 n = textus.mensura > maximum ? maximum : textus.mensura;
 
     per (k = ZEPHYRUM; k < n; k++)
     {
-        i8 s = nuntius.datum[k];
+        i8 s = textus.datum[k];
 
         chorda_aedificator_appendere_character(a,
             (s >= 0x20 && s <= 0x7E) ? (character)s : '?');
@@ -875,14 +874,14 @@ _errores_appendere (
         chorda_aedificator_appendere_chorda(a, chorda_ex_s64(
             json_est_integer(codex) ? json_ad_integer(codex) : 0, p));
         chorda_aedificator_appendere_character(a, ' ');
-        _nuntium_appendere(a, json_ad_chorda(nuntius));
+        _tutum_appendere(a, json_ad_chorda(nuntius), NUNTIUS_MAXIMUS);
         appensi++;
     }
     redde appensi;
 }
 
 /* involucrum legere: VERUM solum si status 2xx, success verum et
- * result objectum (in *result). */
+ * result objectum (in *result). result NIHIL datum: non inspicitur. */
 interior b32
 _involucrum (
     constans HttpResponsum*  responsum,
@@ -896,7 +895,10 @@ _involucrum (
                   i32  status = responsum->status;
                   b32  objectum;
 
-    *result = NIHIL;
+    si (result)
+    {
+        *result = NIHIL;
+    }
     memset(&j, ZEPHYRUM, magnitudo(j));
     si (responsum->corpus.mensura > ZEPHYRUM)
     {
@@ -938,6 +940,10 @@ _involucrum (
         }
         *causa = chorda_aedificator_finire(a);
         redde FALSUM;
+    }
+    si (!result)
+    {
+        redde VERUM;
     }
     *result = json_objectum_capere(j.radix, "result");
     si (!json_est_objectum(*result))
@@ -1023,6 +1029,21 @@ r2_responsum_situlae (
     }
     *status = lectus;
     redde VERUM;
+}
+
+b32
+r2_responsum_successus (
+    constans HttpResponsum* responsum,
+                    chorda* causa,
+                   Piscina* p)
+{
+    *causa = _vacua();
+    si (!responsum)
+    {
+        *causa = chorda_ex_literis("r2: responsum deest", p);
+        redde FALSUM;
+    }
+    redde _involucrum(responsum, NIHIL, causa, p);
 }
 
 /* condicio regulae in seram: FALSUM (quid nominatum) si forma mala */
@@ -1178,4 +1199,416 @@ r2_sera_congruit (
             && regula->sera.dies == petita->dies;
     }
     redde FALSUM;
+}
+
+
+/* ==================================================
+ * CURSUS TOTUS (T7)
+ * ================================================== */
+
+#define LINEA_MAXIMA   DCCC
+#define LOCUS_MAXIMUS  XXXII
+#define REGULAE_MONITAE V
+
+nomen structura {
+               chorda  rationarium;
+               chorda  signum;
+          HttpVectura  vectura;
+    ChordaAedificator* lineae;
+    ChordaAedificator* monita;
+              Piscina* p;
+} Cursus;
+
+/* textum in exitum scribere: signum ubicumque stat "[signum]" fit,
+ * characteres extra ASCII impressibile '?', linea LINEA_MAXIMA secta */
+interior vacuum
+_emittere (
+               Cursus* c,
+    ChordaAedificator* exitus,
+               chorda  textus)
+{
+    chorda purgatus = chorda_substituere(textus, c->signum,
+                          chorda_ex_literis("[signum]", c->p), c->p);
+
+    _tutum_appendere(exitus, purgatus, LINEA_MAXIMA);
+    chorda_aedificator_appendere_character(exitus, '\n');
+}
+
+/* monitum "r2 <titulus>: <quid>[<nominatum>]" */
+interior vacuum
+_monere (
+                Cursus* c,
+                chorda  titulus,
+    constans character* quid,
+                chorda  nominatum)
+{
+    ChordaAedificator* a = chorda_aedificator_creare(c->p, CCLVI);
+
+    chorda_aedificator_appendere_literis(a, "r2 ");
+    chorda_aedificator_appendere_chorda(a, titulus);
+    chorda_aedificator_appendere_literis(a, ": ");
+    chorda_aedificator_appendere_literis(a, quid);
+    chorda_aedificator_appendere_chorda(a, nominatum);
+    _emittere(c, c->monita, chorda_aedificator_finire(a));
+}
+
+/* "dies N" / "perpetua" / "nulla" / "ALIA" */
+interior vacuum
+_seram_describere (
+    ChordaAedificator* a,
+               R2Sera  sera)
+{
+    si (sera.genus == R2_SERA_DIES)
+    {
+        chorda_aedificator_appendere_literis(a, "dies ");
+        chorda_aedificator_appendere_i32(a, sera.dies);
+    }
+    alioquin si (sera.genus == R2_SERA_PERPETUA)
+    {
+        chorda_aedificator_appendere_literis(a, "perpetua");
+    }
+    alioquin si (sera.genus == R2_SERA_NULLA)
+    {
+        chorda_aedificator_appendere_literis(a, "nulla");
+    }
+    alioquin
+    {
+        chorda_aedificator_appendere_literis(a, "ALIA");
+    }
+}
+
+/* petitionem mittere; FALSUM (monitum scriptum) si aedificari aut
+ * vehi non potuit */
+interior b32
+_mittere (
+               Cursus*  c,
+               chorda   titulus,
+          HttpPetitio*  petitio,
+        HttpResponsum** responsum)
+{
+    HttpResultus res;
+
+    *responsum = NIHIL;
+    si (!petitio)
+    {
+        _monere(c, titulus, "petitio aedificari non potuit", _vacua());
+        redde FALSUM;
+    }
+    res = http_vectura_exsequi(c->vectura, petitio, c->p);
+    si (!res.successus || !res.responsum)
+    {
+        _monere(c, titulus, "vectura: ", res.error_descriptio.mensura
+            ? res.error_descriptio : chorda_ex_literis(
+            http_error_descriptio(res.error), c->p));
+        redde FALSUM;
+    }
+    *responsum = res.responsum;
+    redde VERUM;
+}
+
+/* situlam legere; FALSUM = defectus (monitum scriptum) */
+interior b32
+_situlam_inspicere (
+               Cursus* c,
+    constans R2Situla* situla,
+       R2SitulaStatus* status)
+{
+    HttpResponsum* responsum;
+           chorda  causa;
+
+    si (!_mittere(c, situla->titulus, r2_petitio_situlam_legere(
+        c->rationarium, situla, c->signum, c->p), &responsum))
+    {
+        redde FALSUM;
+    }
+    si (!r2_responsum_situlae(responsum, status, &causa, c->p))
+    {
+        _monere(c, situla->titulus, "", causa);
+        redde FALSUM;
+    }
+    si (   status->adest
+        && !chorda_aequalis(status->titulus, situla->titulus))
+    {
+        _monere(c, situla->titulus, "responsum situlam aliam nominat",
+            _vacua());
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+/* seram legere; FALSUM = defectus (monitum scriptum) */
+interior b32
+_seram_inspicere (
+               Cursus*  c,
+    constans R2Situla*  situla,
+                  Xar** regulae)
+{
+    HttpResponsum* responsum;
+           chorda  causa;
+
+    si (!_mittere(c, situla->titulus, r2_petitio_seram_legere(
+        c->rationarium, situla, c->signum, c->p), &responsum))
+    {
+        redde FALSUM;
+    }
+    si (!r2_responsum_serae(responsum, regulae, &causa, c->p))
+    {
+        _monere(c, situla->titulus, "", causa);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+/* monitum "sera ALIA: descripta <d>; inventae: <r>, <r>..." */
+interior vacuum
+_seram_aliam_monere (
+               Cursus* c,
+    constans R2Situla* situla,
+         constans Xar* regulae)
+{
+    ChordaAedificator* a = chorda_aedificator_creare(c->p, CCLVI);
+                  i32  n = xar_numerus(regulae);
+                  i32  k;
+
+    chorda_aedificator_appendere_literis(a, "sera ALIA: descripta ");
+    _seram_describere(a, situla->sera);
+    chorda_aedificator_appendere_literis(a, "; inventae: ");
+    per (k = ZEPHYRUM; k < n && k < REGULAE_MONITAE; k++)
+    {
+        constans R2Regula* regula = (constans R2Regula*)xar_obtinere(
+                                        regulae, k);
+
+        si (k > ZEPHYRUM)
+        {
+            chorda_aedificator_appendere_literis(a, ", ");
+        }
+        _seram_describere(a, regula->sera);
+        si (regula->prefixum.mensura > ZEPHYRUM)
+        {
+            chorda_aedificator_appendere_literis(a, " praefixo '");
+            _tutum_appendere(a, regula->prefixum, LOCUS_MAXIMUS);
+            chorda_aedificator_appendere_character(a, '\'');
+        }
+        si (!regula->activa)
+        {
+            chorda_aedificator_appendere_literis(a, " inactiva");
+        }
+    }
+    si (n > REGULAE_MONITAE)
+    {
+        chorda_aedificator_appendere_literis(a, ", ...");
+    }
+    _monere(c, situla->titulus, "", chorda_aedificator_finire(a));
+}
+
+/* campus lineae: valor tutus minusculis, aut "-" si vacuus */
+interior vacuum
+_campum_appendere (
+               Cursus* c,
+    ChordaAedificator* a,
+               chorda  valor)
+{
+    si (valor.mensura == ZEPHYRUM)
+    {
+        chorda_aedificator_appendere_character(a, '-');
+        redde;
+    }
+    _tutum_appendere(a, chorda_minuscula(valor, c->p), LOCUS_MAXIMUS);
+}
+
+/* situlam unam curare. FALSUM = defectus (cursus sistit); *differt
+ * VERUM si status descriptioni non congruit. */
+interior b32
+_situlam_curare (
+               Cursus* c,
+    constans R2Situla* situla,
+                  b32  solum_inspicere,
+                  b32* differt)
+{
+     ChordaAedificator* a;
+        R2SitulaStatus  status;
+         HttpResponsum* responsum;
+                   Xar* regulae;
+                chorda  causa;
+                R2Sera  inventa;
+    constans character* verbum = "iam aderat";
+                   b32  mutata = FALSUM;
+
+    si (!_situlam_inspicere(c, situla, &status))
+    {
+        redde FALSUM;
+    }
+    si (!status.adest && solum_inspicere)
+    {
+        a = chorda_aedificator_creare(c->p, CXXVIII);
+        chorda_aedificator_appendere_literis(a, "r2 ");
+        chorda_aedificator_appendere_chorda(a, situla->titulus);
+        chorda_aedificator_appendere_literis(a,
+            ": abest locus - iurisdictio - sera nulla");
+        _emittere(c, c->lineae, chorda_aedificator_finire(a));
+        _monere(c, situla->titulus, "abest", _vacua());
+        *differt = VERUM;
+        redde VERUM;
+    }
+    si (!status.adest)
+    {
+        si (!_mittere(c, situla->titulus, r2_petitio_situlam_creare(
+            c->rationarium, situla, c->signum, c->p), &responsum))
+        {
+            redde FALSUM;
+        }
+        si (!r2_responsum_situlae(responsum, &status, &causa, c->p))
+        {
+            _monere(c, situla->titulus, "", causa);
+            redde FALSUM;
+        }
+        si (!status.adest)
+        {
+            _monere(c, situla->titulus, "creatio: situla non reddita",
+                _vacua());
+            redde FALSUM;
+        }
+        verbum = "creata";
+    }
+    si (!_seram_inspicere(c, situla, &regulae))
+    {
+        redde FALSUM;
+    }
+    /* SERA NUMQUAM LAXATUR: PUT indicem totum substituit, ergo solum
+     * cum index lectus VACUUS est mittitur */
+    si (xar_numerus(regulae) == ZEPHYRUM && !solum_inspicere)
+    {
+        si (!_mittere(c, situla->titulus, r2_petitio_seram_ponere(
+            c->rationarium, situla, c->signum, c->p), &responsum))
+        {
+            redde FALSUM;
+        }
+        si (!r2_responsum_successus(responsum, &causa, c->p))
+        {
+            _monere(c, situla->titulus, "", causa);
+            redde FALSUM;
+        }
+        mutata = VERUM;
+    }
+    si (mutata)
+    {
+        si (!_situlam_inspicere(c, situla, &status))
+        {
+            redde FALSUM;
+        }
+        si (!status.adest)
+        {
+            _monere(c, situla->titulus, "post creationem abest",
+                _vacua());
+            redde FALSUM;
+        }
+        si (!_seram_inspicere(c, situla, &regulae))
+        {
+            redde FALSUM;
+        }
+    }
+
+    inventa.genus  = R2_SERA_ALIA;
+    inventa.dies   = ZEPHYRUM;
+    si (xar_numerus(regulae) == ZEPHYRUM)
+    {
+        inventa.genus  = R2_SERA_NULLA;
+        a              = chorda_aedificator_creare(c->p, LXIV);
+        chorda_aedificator_appendere_literis(a,
+            "sera nulla: descripta ");
+        _seram_describere(a, situla->sera);
+        _monere(c, situla->titulus, "", chorda_aedificator_finire(a));
+        *differt = VERUM;
+    }
+    alioquin si (r2_sera_congruit(regulae, &situla->sera))
+    {
+        inventa = situla->sera;
+    }
+    alioquin
+    {
+        _seram_aliam_monere(c, situla, regulae);
+        *differt = VERUM;
+    }
+    si (   situla->locus.mensura > ZEPHYRUM
+        && status.locus.mensura > ZEPHYRUM
+        && !chorda_aequalis_case_insensitivus(status.locus,
+        situla->locus))
+    {
+        _monere(c, situla->titulus,
+            "locus alius ac monitus (non differt): ", chorda_minuscula(
+            status.locus, c->p));
+    }
+    si (   status.iurisdictio.mensura > ZEPHYRUM
+        && !chorda_aequalis(status.iurisdictio, situla->iurisdictio))
+    {
+        _monere(c, situla->titulus, "iurisdictio alia: ",
+            status.iurisdictio);
+        *differt = VERUM;
+    }
+    si (   status.classis.mensura > ZEPHYRUM
+        && !chorda_aequalis_literis(status.classis, "Standard"))
+    {
+        _monere(c, situla->titulus, "classis alia: ", status.classis);
+        *differt = VERUM;
+    }
+
+    a = chorda_aedificator_creare(c->p, CXXVIII);
+    chorda_aedificator_appendere_literis(a, "r2 ");
+    chorda_aedificator_appendere_chorda(a, situla->titulus);
+    chorda_aedificator_appendere_literis(a, ": ");
+    chorda_aedificator_appendere_literis(a, verbum);
+    chorda_aedificator_appendere_literis(a, " locus ");
+    _campum_appendere(c, a, status.locus);
+    chorda_aedificator_appendere_literis(a, " iurisdictio ");
+    _campum_appendere(c, a, status.iurisdictio);
+    chorda_aedificator_appendere_literis(a, " sera ");
+    _seram_describere(a, inventa);
+    _emittere(c, c->lineae, chorda_aedificator_finire(a));
+    redde VERUM;
+}
+
+i32
+r2_condere (
+    constans R2Descriptio* descriptio,
+                   chorda  signum,
+              HttpVectura  vectura,
+                      b32  solum_inspicere,
+        ChordaAedificator* lineae,
+        ChordaAedificator* monita,
+                  Piscina* p)
+{
+    Cursus c;
+       b32 differt = FALSUM;
+       i32 k;
+       i32 n;
+
+    si (!lineae || !monita || !p)
+    {
+        redde I;
+    }
+    si (   !descriptio || !descriptio->situlae || !r2_signum_validum(
+        signum))
+    {
+        chorda_aedificator_appendere_literis(monita,
+            "r2: descriptio aut signum invalidum\n");
+        redde I;
+    }
+    c.rationarium  = descriptio->rationarium;
+    c.signum       = signum;
+    c.vectura      = vectura;
+    c.lineae       = lineae;
+    c.monita       = monita;
+    c.p            = p;
+    n              = xar_numerus(descriptio->situlae);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans R2Situla* situla = (constans R2Situla*)xar_obtinere(
+                                        descriptio->situlae, k);
+
+        si (!_situlam_curare(&c, situla, solum_inspicere, &differt))
+        {
+            redde I;
+        }
+    }
+    redde differt ? I : ZEPHYRUM;
 }

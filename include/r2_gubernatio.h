@@ -33,6 +33,7 @@
 #include "piscina.h"
 #include "xar.h"
 #include "http.h"
+#include "chorda_aedificator.h"
 
 #define R2_HOSPES             "api.cloudflare.com"
 #define R2_SERA_IDENTITAS     "aerarium-sera"
@@ -92,6 +93,12 @@ r2_rationarium_validum (
 b32
 r2_titulus_validus (
     chorda titulus);
+
+/* signum in caput tuto poni potest: I..R2_SIGNUM_MAXIMUM octeti,
+ * quisque 0x21..0x7E */
+b32
+r2_signum_validum (
+    chorda signum);
 
 /* descriptionem legere, STRICTE:
  *
@@ -177,5 +184,49 @@ b32
 r2_sera_congruit (
        constans Xar* regulae,
     constans R2Sera* petita);
+
+/* responsum sine fructu (seram ponere): VERUM si status 2xx et
+ * success verum; result non inspicitur. */
+b32
+r2_responsum_successus (
+    constans HttpResponsum* responsum,
+                    chorda* causa,
+                   Piscina* p);
+
+/* ===== cursus totus (T7) ===== */
+
+/* CONDERE aut (solum_inspicere) INSPICERE: per situlam descriptionis,
+ * ordine:
+ *
+ *   situlam legit; si abest, creat (inspicere: "abest", differt);
+ *   seram legit; si index regularum VACUUS, seram descriptam ponit
+ *   (inspicere: "nulla", differt); post mutationem relegit;
+ *   lineam unam scribit:
+ *
+ *   r2 <titulus>: <creata|iam aderat|abest> locus <l> iurisdictio <i>
+ *       sera <dies N|perpetua|nulla|ALIA>          (in linea una)
+ *
+ * SERA NUMQUAM LAXATUR: si index lectus non vacuus est, NIHIL
+ * mittitur - regula quae descriptioni non congruit "ALIA" dicitur,
+ * monitum descriptam et inventas ostendit, exitus I. Nulla petitio
+ * DELETE umquam mittitur.
+ *
+ * Defectus (vectura, status, responsum malum): monitum causam nominat,
+ * cursus SISTIT (situlae sequentes non tanguntur), exitus I. Locus
+ * alius ac monitus solum monetur (locationHint petitio est, non
+ * iussum). Signum in nullam lineam nec monitum venit: omnis exitus
+ * ante scriptionem purgatur ("[signum]").
+ *
+ * Reddit 0 (omnia congruunt) aut I. Petitiones cum signo in p iacent:
+ * p brevis sit. */
+i32
+r2_condere (
+    constans R2Descriptio* descriptio,
+                   chorda  signum,
+              HttpVectura  vectura,
+                      b32  solum_inspicere,
+        ChordaAedificator* lineae,
+        ChordaAedificator* monita,
+                  Piscina* p);
 
 #endif /* R2_GUBERNATIO_H */

@@ -1,17 +1,26 @@
 /* probatio_r2_gubernatio.c - r2_gubernatio: petitiones et responsa
- * Cloudflare pro situlis et seris (aerarium-plan T6).
+ * Cloudflare pro situlis et seris (aerarium-plan T6); cursus totus
+ * et instrumentum contra mundum scriptum (T7).
  *
  * Nulla rete: petitiones per http_petitio_visus inspiciuntur, responsa
  * manu scripta sunt forma documentorum Cloudflare. Signum et
  * rationarium hic FICTA sunt, numquam vera. */
+#include "postulata_posix.h"
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
 #include "chorda.h"
+#include "chorda_aedificator.h"
+#include "filum.h"
+#include "json.h"
+#include "moneta.h"
 #include "xar.h"
 #include "http.h"
 #include "r2_gubernatio.h"
+#include "r2_instrumentum.h"
+#include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #define RATIONARIUM_FICTUM  "0123456789abcdef0123456789abcdef"
 #define SIGNUM_FICTUM       "signum-fictum-0123456789"
@@ -892,6 +901,882 @@ _sectio_congruentia (
     CREDO_FALSUM(r2_sera_congruit(regulae, &dies_septem));
 }
 
+
+/* ==================================================
+ * T7: cursus totus contra MUNDUM SCRIPTUM (vectura quae situlas et
+ * seras in memoria tenet et omnem petitionem notat)
+ * ================================================== */
+
+#define MUNDI_SITULAE     IV
+#define MUNDI_ACTA        LXIV
+#define MUNDI_TEXTUS      DXII
+#define LOCUS_ORDINARIUS  "weur"
+#define SERA_VACUA        "{\"rules\":[]}"
+#define SERA_DIERUM_VII \
+    "{\"rules\":[" REG("true", "", AGE("604800")) "]}"
+#define SERA_PERPETUA \
+    "{\"rules\":[" REG("true", "", INDEFINITA) "]}"
+
+nomen structura {
+    character titulus[LXIV];
+          b32 adest;
+    character locus[XVI];
+    character iurisdictio[XVI];
+    character sera[MUNDI_TEXTUS];    /* objectum result serae */
+} SitulaMundi;
+
+nomen structura {
+    HttpMethodus methodus;
+       character via[CCLVI];
+} ActumMundi;
+
+nomen structura {
+            SitulaMundi situlae[MUNDI_SITULAE];
+                    i32 situlae_numerus;
+             ActumMundi acta[MUNDI_ACTA];
+                    i32 acta_numerus;
+                    b32 signum_alienum;   /* petitio sine signo recto */
+                    b32 vectura_fracta;
+                    b32 sera_neglecta;    /* PUT 200, nihil servatur */
+    /* defectus: petitio huius methodi cuius via hac cauda finitur
+     * hoc responsum accipit */
+     constans character* defectus_cauda;
+           HttpMethodus  defectus_methodus;
+                    i32  defectus_status;
+     constans character* defectus_corpus;
+    /* GET situlae nomen hoc mendax reddit */
+    constans character* titulus_mendax;
+    /* defectus primos tot congruentes praeterit */
+                   i32 defectus_saltus;
+    /* GET situlae classem hanc reddit (NIHIL: Standard) */
+    constans character* classis_mendax;
+} Mundus;
+
+interior vacuum
+_in_capsam (
+    character* capsa,
+          i32  capacitas,
+       chorda  textus)
+{
+    i32 n = textus.mensura < capacitas - I ? textus.mensura
+            : capacitas - I;
+
+    memcpy(capsa, textus.datum, n);
+    capsa[n] = '\0';
+}
+
+interior SitulaMundi*
+_mundi_situla (
+    Mundus* m,
+    chorda  titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < m->situlae_numerus; k++)
+    {
+        si (chorda_aequalis_literis(titulus, m->situlae[k].titulus))
+        {
+            redde &m->situlae[k];
+        }
+    }
+    redde NIHIL;
+}
+
+/* situlam exsistentem mundo addere */
+interior vacuum
+_mundo_addere (
+                Mundus* m,
+    constans character* titulus,
+    constans character* locus,
+    constans character* iurisdictio,
+    constans character* sera)
+{
+    SitulaMundi* s = &m->situlae[m->situlae_numerus++];
+
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    strcpy(s->titulus, titulus);
+    strcpy(s->locus, locus);
+    strcpy(s->iurisdictio, iurisdictio);
+    strcpy(s->sera, sera);
+    s->adest = VERUM;
+}
+
+interior HttpResultus
+_mundus_respondere (
+                   i32  status,
+    constans character* corpus,
+               Piscina* p)
+{
+     HttpResultus  res;
+    HttpResponsum* r;
+
+    memset(&res, ZEPHYRUM, magnitudo(res));
+    r = (HttpResponsum*)piscina_allocare(p, magnitudo(*r));
+    memset(r, ZEPHYRUM, magnitudo(*r));
+    r->status      = status;
+    r->corpus      = chorda_ex_literis(corpus, p);
+    res.successus  = VERUM;
+    res.responsum  = r;
+    redde res;
+}
+
+interior HttpResultus
+_mundus_situlam_reddere (
+    constans SitulaMundi* s,
+      constans character* titulus,
+      constans character* classis,
+                 Piscina* p)
+{
+    character* corpus = (character*)piscina_allocare(p, MXXIV);
+
+    sprintf(corpus,
+        INVOLUCRUM_ANTE "{\"name\":\"%s\",\"creation_date\":"
+        "\"2026-12-09T10:00:00.000Z\",\"location\":\"%s\","
+        "\"jurisdiction\":\"%s\",\"storage_class\":\"%s\"}}",
+        titulus, s->locus, s->iurisdictio, classis ? classis
+        : "Standard");
+    redde _mundus_respondere(200, corpus, p);
+}
+
+#define ABEST_404 \
+    "{\"success\":false,\"errors\":[{\"code\":10006,\"message\":" \
+    "\"The specified bucket does not exist.\"}],\"messages\":[]," \
+    "\"result\":null}"
+
+interior HttpResultus
+_mundus_creare (
+              Mundus* m,
+    HttpPetitioVisus  visus,
+             Piscina* p)
+{
+    JsonResultus  j = json_legere(visus.corpus, p);
+          chorda  titulus;
+          chorda  monitus;
+          chorda  iurisdictio;
+     SitulaMundi* s;
+             i32  numerus;
+
+    si (!j.successus)
+    {
+        redde _mundus_respondere(400, "{}", p);
+    }
+    titulus  = json_capere_chorda(j.radix, "name", _l("", p));
+    monitus  = json_capere_chorda(j.radix, "locationHint", _l("", p));
+    s        = _mundi_situla(m, titulus);
+    si (s && s->adest)
+    {
+        redde _mundus_respondere(409, "{}", p);
+    }
+    si (!s)
+    {
+        s = &m->situlae[m->situlae_numerus++];
+        memset(s, ZEPHYRUM, magnitudo(*s));
+        _in_capsam(s->titulus, LXIV, titulus);
+    }
+    /* locus maiusculis redditur: comparatio casum neglegere debet */
+    _in_capsam(s->locus, XVI, monitus.mensura ? chorda_maiuscula(
+        monitus, p) : _l(LOCUS_ORDINARIUS, p));
+    iurisdictio = _caput(visus, "cf-r2-jurisdiction", &numerus, p);
+    _in_capsam(s->iurisdictio, XVI, iurisdictio);
+    strcpy(s->sera, SERA_VACUA);
+    s->adest = VERUM;
+    redde _mundus_situlam_reddere(s, s->titulus, NIHIL, p);
+}
+
+interior HttpResultus
+_mundus_exsequi (
+    HttpPetitio* petitio,
+        Piscina* p,
+         vacuum* datum)
+{
+              Mundus* m      = (Mundus*)datum;
+    HttpPetitioVisus  visus  = http_petitio_visus(petitio);
+        HttpResultus  res;
+              chorda  reliqua;
+              chorda  titulus;
+         SitulaMundi* s;
+           character* corpus;
+                 i32  numerus;
+                 b32  ad_seram;
+
+    si (m->acta_numerus < MUNDI_ACTA)
+    {
+        ActumMundi* a = &m->acta[m->acta_numerus++];
+
+        a->methodus = visus.methodus;
+        _in_capsam(a->via, CCLVI, visus.via);
+    }
+    si (m->vectura_fracta)
+    {
+        memset(&res, ZEPHYRUM, magnitudo(res));
+        res.error             = HTTP_ERROR_CONNEXIO;
+        res.error_descriptio  = _l("connexio fracta", p);
+        redde res;
+    }
+    si (   !chorda_aequalis_literis(_caput(visus, "Authorization",
+        &numerus, p), "Bearer " SIGNUM_FICTUM)
+        || !chorda_aequalis_literis(visus.hospes, R2_HOSPES))
+    {
+        m->signum_alienum = VERUM;
+        redde _mundus_respondere(403, ERRORES_403, p);
+    }
+    si (   m->defectus_cauda && visus.methodus == m->defectus_methodus
+        && chorda_terminatur(visus.via, _l(m->defectus_cauda, p)))
+    {
+        si (m->defectus_saltus == ZEPHYRUM)
+        {
+            redde _mundus_respondere(m->defectus_status,
+                m->defectus_corpus, p);
+        }
+        m->defectus_saltus--;
+    }
+    si (!chorda_incipit(visus.via, _l(VIA_SITULARUM, p)))
+    {
+        redde _mundus_respondere(404, "{}", p);
+    }
+    reliqua = chorda_sectio(visus.via, (i32)strlen(VIA_SITULARUM),
+                  visus.via.mensura);
+    si (reliqua.mensura == ZEPHYRUM)
+    {
+        si (visus.methodus == HTTP_POST)
+        {
+            redde _mundus_creare(m, visus, p);
+        }
+        redde _mundus_respondere(405, "{}", p);
+    }
+    ad_seram  = chorda_terminatur(reliqua, _l("/lock", p));
+    titulus   = chorda_sectio(reliqua, I, ad_seram ? reliqua.mensura
+                    - V : reliqua.mensura);
+    s = _mundi_situla(m, titulus);
+    si (!s || !s->adest)
+    {
+        redde _mundus_respondere(404, ABEST_404, p);
+    }
+    si (!ad_seram && visus.methodus == HTTP_GET)
+    {
+        redde _mundus_situlam_reddere(s, m->titulus_mendax
+            ? m->titulus_mendax : s->titulus, m->classis_mendax, p);
+    }
+    si (ad_seram && visus.methodus == HTTP_GET)
+    {
+        corpus = (character*)piscina_allocare(p, MXXIV);
+        sprintf(corpus, INVOLUCRUM_ANTE "%s}", s->sera);
+        redde _mundus_respondere(200, corpus, p);
+    }
+    si (ad_seram && visus.methodus == HTTP_PUT)
+    {
+        si (!m->sera_neglecta)
+        {
+            _in_capsam(s->sera, MUNDI_TEXTUS, visus.corpus);
+        }
+        redde _mundus_respondere(200, INVOLUCRUM_ANTE "{}}", p);
+    }
+    redde _mundus_respondere(405, "{}", p);
+}
+
+/* methodi actorum ut litterae: G GET, P POST, U PUT, D DELETE */
+interior chorda
+_acta_methodi (
+    constans Mundus* m,
+            Piscina* p)
+{
+    character* textus = (character*)piscina_allocare(p, MUNDI_ACTA + I);
+          i32  k;
+
+    per (k = ZEPHYRUM; k < m->acta_numerus; k++)
+    {
+        HttpMethodus methodus = m->acta[k].methodus;
+
+        textus[k] = methodus == HTTP_GET ? 'G' : methodus == HTTP_POST
+                    ? 'P' : methodus == HTTP_PUT ? 'U' : methodus
+                    == HTTP_DELETE ? 'D' : '?';
+    }
+    textus[m->acta_numerus] = '\0';
+    redde chorda_ex_literis(textus, p);
+}
+
+#define DESCRIPTIO_CURSUS \
+    "<r2 rationarium=\"" RATIONARIUM_FICTUM "\">" \
+    "<situla titulus=\"arca-proba\" iurisdictio=\"default\"" \
+    " locus=\"enam\"><sera dies=\"7\"/></situla>" \
+    "<situla titulus=\"domus-arca\" iurisdictio=\"eu\">" \
+    "<sera perpetua=\"verum\"/></situla></r2>"
+
+#define LINEA_PROBAE(status, sera) \
+    "r2 arca-proba: " status " locus enam iurisdictio default sera " \
+    sera "\n"
+#define LINEA_DOMUS(status, sera) \
+    "r2 domus-arca: " status " locus weur iurisdictio eu sera " sera \
+    "\n"
+
+/* cursum unum currere: acta prius vacantur. Post cursum invarianta
+ * omnis cursus probantur: nulla petitio DELETE, signum rectum in omni
+ * petitione, signum in nullo exitu. */
+interior i32
+_currere (
+    CredoContextus* cx,
+            Mundus* m,
+               b32  solum_inspicere,
+            chorda* lineae,
+            chorda* monita)
+{
+              Piscina* p = cx->piscina;
+    ChordaAedificator* a = chorda_aedificator_creare(p, CCLVI);
+    ChordaAedificator* b = chorda_aedificator_creare(p, CCLVI);
+         R2Descriptio  d;
+          HttpVectura  vectura;
+               chorda  causa;
+                  i32  exitus;
+
+    CREDO_NECESSE(r2_descriptionem_legere(_l(DESCRIPTIO_CURSUS, p), &d,
+        &causa, p));
+    vectura.exsequi  = _mundus_exsequi;
+    vectura.datum    = m;
+    m->acta_numerus  = ZEPHYRUM;
+    exitus           = r2_condere(&d, _l(SIGNUM_FICTUM, p), vectura,
+                           solum_inspicere, a, b, p);
+    *lineae = chorda_aedificator_finire(a);
+    *monita = chorda_aedificator_finire(b);
+    CREDO_FALSUM(chorda_continet(_acta_methodi(m, p), _l("D", p)));
+    CREDO_FALSUM(chorda_continet(_acta_methodi(m, p), _l("?", p)));
+    CREDO_FALSUM(m->signum_alienum);
+    CREDO_FALSUM(chorda_continet(*lineae, _l(SIGNUM_FICTUM, p)));
+    CREDO_FALSUM(chorda_continet(*monita, _l(SIGNUM_FICTUM, p)));
+    si (solum_inspicere)
+    {
+        CREDO_FALSUM(chorda_continet(_acta_methodi(m, p), _l("P", p)));
+        CREDO_FALSUM(chorda_continet(_acta_methodi(m, p), _l("U", p)));
+    }
+    redde exitus;
+}
+
+interior vacuum
+_sectio_omnia_nova (
+    CredoContextus* cx)
+{
+    Piscina* p = cx->piscina;
+     Mundus  m;
+     chorda  lineae;
+     chorda  monita;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+
+    CREDO_GRADUS("duae situlae absentes creantur, serae ponuntur");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("creata",
+        "dies 7") LINEA_DOMUS("creata", "perpetua"));
+    CREDO_AEQUALIS_I32(monita.mensura, ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GPGUGGGPGUGG");
+    CREDO_LITERAE_AEQUALES(m.acta[ZEPHYRUM].via, VIA_SITULARUM
+        "/arca-proba");
+    CREDO_LITERAE_AEQUALES(m.acta[I].via, VIA_SITULARUM);
+    CREDO_LITERAE_AEQUALES(m.acta[II].via, VIA_SITULARUM
+        "/arca-proba/lock");
+    CREDO_LITERAE_AEQUALES(m.acta[III].via, VIA_SITULARUM
+        "/arca-proba/lock");
+    CREDO_LITERAE_AEQUALES(m.acta[IV].via, VIA_SITULARUM "/arca-proba");
+    CREDO_LITERAE_AEQUALES(m.acta[V].via, VIA_SITULARUM
+        "/arca-proba/lock");
+    CREDO_LITERAE_AEQUALES(m.acta[VI].via, VIA_SITULARUM "/domus-arca");
+
+    CREDO_GRADUS("mundus seras descriptas tenet");
+    CREDO_NECESSE(m.situlae_numerus == II);
+    CREDO_VERUM(strstr(m.situlae[ZEPHYRUM].sera,
+        "\"maxAgeSeconds\":604800") != NIHIL);
+    CREDO_VERUM(strstr(m.situlae[I].sera, "\"Indefinite\"") != NIHIL);
+    CREDO_LITERAE_AEQUALES(m.situlae[I].iurisdictio, "eu");
+}
+
+interior vacuum
+_sectio_iterum (
+    CredoContextus* cx)
+{
+    Piscina* p = cx->piscina;
+     Mundus  m;
+     chorda  lineae;
+     chorda  monita;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    CREDO_NECESSE(_currere(cx, &m, FALSUM, &lineae, &monita)
+        == ZEPHYRUM);
+
+    CREDO_GRADUS("cursus alter nihil mittit praeter lectiones");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "dies 7") LINEA_DOMUS("iam aderat", "perpetua"));
+    CREDO_AEQUALIS_I32(monita.mensura, ZEPHYRUM);
+
+    CREDO_GRADUS("locus alius monetur, non differt");
+    strcpy(m.situlae[ZEPHYRUM].locus, "APAC");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
+        ZEPHYRUM);
+    CREDO_CHORDA_INCIPIT(lineae, _l(
+        "r2 arca-proba: iam aderat locus apac iurisdictio", p));
+    CREDO_CHORDA_CONTINET(monita, _l("r2 arca-proba: locus", p));
+
+    CREDO_GRADUS("locus non redditus: linea '-' fert");
+    strcpy(m.situlae[ZEPHYRUM].locus, "enam");
+    m.situlae[I].locus[ZEPHYRUM] = '\0';
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "dies 7")
+        "r2 domus-arca: iam aderat locus - iurisdictio eu sera"
+        " perpetua\n");
+    CREDO_AEQUALIS_I32(monita.mensura, ZEPHYRUM);
+
+    CREDO_GRADUS("iurisdictio alia et classis alia differunt");
+    strcpy(m.situlae[I].locus, "weur");
+    strcpy(m.situlae[I].iurisdictio, "us");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 domus-arca: iurisdictio alia: us\n");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+    strcpy(m.situlae[I].iurisdictio, "eu");
+    m.classis_mendax = "InfrequentAccess";
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 arca-proba: classis alia: InfrequentAccess\n"
+        "r2 domus-arca: classis alia: InfrequentAccess\n");
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+}
+
+hic_manens constans character* SERAE_ALIAE[] = {
+    "{\"rules\":[" REG("true", "", AGE("2592000")) "]}",
+    "{\"rules\":[" REG("true", "", AGE("86400")) "]}",
+    "{\"rules\":[" REG("true", "acta/", AGE("604800")) "]}",
+    "{\"rules\":[" REG("false", "", AGE("604800")) "]}",
+    "{\"rules\":[" REG("true", "", AGE("604800")) ","
+    REG("true", "", AGE("604800")) "]}",
+    "{\"rules\":[" REG("true", "", AGE("3600")) "]}",
+    "{\"rules\":[" REG("true", "", "{\"type\":\"Date\",\"date\":"
+        "\"2030-01-01T00:00:00Z\"}") "]}",
+    SERA_PERPETUA,
+    NIHIL
+};
+
+interior vacuum
+_sectio_sera_numquam_laxatur (
+    CredoContextus* cx)
+{
+    Piscina* p = cx->piscina;
+     Mundus  m;
+     chorda  lineae;
+     chorda  monita;
+        i32  k;
+
+    per (k = ZEPHYRUM; SERAE_ALIAE[k]; k++)
+    {
+        CREDO_GRADUS(SERAE_ALIAE[k]);
+        memset(&m, ZEPHYRUM, magnitudo(m));
+        _mundo_addere(&m, "arca-proba", "enam", "default",
+            SERAE_ALIAE[k]);
+        _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_PERPETUA);
+        CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
+            I);
+        CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+        CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE(
+            "iam aderat", "ALIA") LINEA_DOMUS("iam aderat",
+            "perpetua"));
+        CREDO_CHORDA_INCIPIT(monita, _l(
+            "r2 arca-proba: sera ALIA: descripta dies 7; inventae: ",
+            p));
+        CREDO_LITERAE_AEQUALES(m.situlae[ZEPHYRUM].sera,
+            SERAE_ALIAE[k]);
+    }
+
+    CREDO_GRADUS("descripta perpetua, inventa dierum");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_DIERUM_VII);
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_DIERUM_VII);
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "dies 7") LINEA_DOMUS("iam aderat", "ALIA"));
+    CREDO_CHORDA_CONTINET(monita, _l(
+        "r2 domus-arca: sera ALIA: descripta perpetua; inventae: dies"
+        " 7",
+        p));
+}
+
+interior vacuum
+_sectio_situla_sine_sera (
+    CredoContextus* cx)
+{
+    Piscina* p = cx->piscina;
+     Mundus  m;
+     chorda  lineae;
+     chorda  monita;
+
+    CREDO_GRADUS("index vacuus et result sine regulis: sera ponitur");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
+    _mundo_addere(&m, "domus-arca", "weur", "eu", "{}");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGUGGGGUGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "dies 7") LINEA_DOMUS("iam aderat", "perpetua"));
+    CREDO_AEQUALIS_I32(monita.mensura, ZEPHYRUM);
+    CREDO_VERUM(strstr(m.situlae[ZEPHYRUM].sera,
+        "\"maxAgeSeconds\":604800") != NIHIL);
+
+    CREDO_GRADUS("sera posita sed non relecta: differt");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_PERPETUA);
+    m.sera_neglecta = VERUM;
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGUGGGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "nulla") LINEA_DOMUS("iam aderat", "perpetua"));
+    CREDO_CHORDA_CONTINET(monita, _l("r2 arca-proba: sera nulla", p));
+}
+
+interior vacuum
+_sectio_inspicere (
+    CredoContextus* cx)
+{
+    Piscina* p = cx->piscina;
+     Mundus  m;
+     chorda  lineae;
+     chorda  monita;
+
+    CREDO_GRADUS("situla absens et sera alia: nihil mutatur");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_DIERUM_VII);
+    CREDO_AEQUALIS_I32(_currere(cx, &m, VERUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae,
+        "r2 arca-proba: abest locus - iurisdictio - sera nulla\n"
+        LINEA_DOMUS("iam aderat", "ALIA"));
+    CREDO_CHORDA_CONTINET(monita, _l("r2 arca-proba: abest", p));
+    CREDO_CHORDA_CONTINET(monita, _l("r2 domus-arca: sera ALIA", p));
+    CREDO_AEQUALIS_I32(m.situlae_numerus, I);
+
+    CREDO_GRADUS("situla sine sera: nulla, nihil ponitur");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_PERPETUA);
+    CREDO_AEQUALIS_I32(_currere(cx, &m, VERUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "nulla") LINEA_DOMUS("iam aderat", "perpetua"));
+    CREDO_CHORDA_CONTINET(monita, _l(
+        "r2 arca-proba: sera nulla: descripta dies 7", p));
+    CREDO_LITERAE_AEQUALES(m.situlae[ZEPHYRUM].sera, SERA_VACUA);
+
+    CREDO_GRADUS("situla absens sola differentia");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_PERPETUA);
+    CREDO_AEQUALIS_I32(_currere(cx, &m, VERUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita, "r2 arca-proba: abest\n");
+
+    CREDO_GRADUS("omnia congruunt");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_PERPETUA);
+    strcpy(m.situlae[ZEPHYRUM].sera, SERA_DIERUM_VII);
+    CREDO_AEQUALIS_I32(_currere(cx, &m, VERUM, &lineae, &monita),
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+    CREDO_AEQUALIS_I32(monita.mensura, ZEPHYRUM);
+}
+
+#define ERRORES_CUM_SIGNO \
+    "{\"success\":false,\"errors\":[{\"code\":10000,\"message\":" \
+    "\"Authentication error for Bearer " SIGNUM_FICTUM "\"}]," \
+    "\"messages\":[],\"result\":null}"
+
+interior vacuum
+_sectio_defectus_in_medio (
+    CredoContextus* cx)
+{
+              Piscina* p = cx->piscina;
+               Mundus  m;
+               chorda  lineae;
+               chorda  monita;
+         R2Descriptio  d;
+          HttpVectura  vectura;
+    ChordaAedificator* a;
+    ChordaAedificator* b;
+
+    CREDO_GRADUS("creatio situlae alterius 403: prima manet scripta");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_DIERUM_VII);
+    m.defectus_cauda     = "/r2/buckets";
+    m.defectus_methodus  = HTTP_POST;
+    m.defectus_status    = 403;
+    m.defectus_corpus    = ERRORES_CUM_SIGNO;
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGP");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "dies 7"));
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 domus-arca: r2: status 403: 10000 Authentication error for"
+        " Bearer [signum]\n");
+
+    CREDO_GRADUS("lectio serae 500: cursus sistit, nihil ponitur");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_VACUA);
+    m.defectus_cauda     = "/arca-proba/lock";
+    m.defectus_methodus  = HTTP_GET;
+    m.defectus_status    = 500;
+    m.defectus_corpus    = "<html>" SIGNUM_FICTUM "</html>";
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GG");
+    CREDO_AEQUALIS_I32(lineae.mensura, ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita, "r2 arca-proba: r2: status"
+        " 500: responsum non objectum JSON\n");
+
+    CREDO_GRADUS("positio serae 400");
+    m.defectus_methodus  = HTTP_PUT;
+    m.defectus_status    = 400;
+    m.defectus_corpus    = "{\"success\":false,\"errors\":[{\"code\":"
+                           "10040,\"message\":\"Regula mala\"}]}";
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGU");
+    CREDO_AEQUALIS_I32(lineae.mensura, ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 arca-proba: r2: status 400: 10040 Regula mala\n");
+    CREDO_LITERAE_AEQUALES(m.situlae[I].sera, SERA_VACUA);
+
+    CREDO_GRADUS("positio serae 200 cum success falso");
+    m.defectus_status = 200;
+    m.defectus_corpus = "{\"success\":false,\"errors\":[]}";
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGU");
+    CREDO_CHORDA_CONTINET(monita, _l("success falsum", p));
+
+    CREDO_GRADUS("creatio 404: situla non reddita");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.defectus_cauda     = "/r2/buckets";
+    m.defectus_methodus  = HTTP_POST;
+    m.defectus_status    = 404;
+    m.defectus_corpus    = ABEST_404;
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GP");
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 arca-proba: creatio: situla non reddita\n");
+
+    CREDO_GRADUS("post creationem situla abest");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.defectus_cauda     = "/arca-proba";
+    m.defectus_methodus  = HTTP_GET;
+    m.defectus_status    = 404;
+    m.defectus_corpus    = ABEST_404;
+    m.defectus_saltus    = I;
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GPGUG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 arca-proba: post creationem abest\n");
+    CREDO_AEQUALIS_I32(lineae.mensura, ZEPHYRUM);
+
+    CREDO_GRADUS("vectura fracta");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.vectura_fracta = VERUM;
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "G");
+    CREDO_AEQUALIS_I32(lineae.mensura, ZEPHYRUM);
+    CREDO_CHORDA_INCIPIT(monita, _l("r2 arca-proba: vectura: ", p));
+
+    CREDO_GRADUS("responsum situlam aliam nominat");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
+    m.titulus_mendax = "alia-situla";
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "G");
+    CREDO_CHORDA_CONTINET(monita, _l("situlam aliam nominat", p));
+
+    CREDO_GRADUS("signum invalidum aut argumenta nulla: nil mittitur");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    CREDO_NECESSE(r2_descriptionem_legere(_l(DESCRIPTIO_CURSUS, p), &d,
+        &lineae, p));
+    vectura.exsequi  = _mundus_exsequi;
+    vectura.datum    = &m;
+    a                = chorda_aedificator_creare(p, CCLVI);
+    b                = chorda_aedificator_creare(p, CCLVI);
+    CREDO_AEQUALIS_I32(r2_condere(&d, _l("signum malum", p), vectura,
+        FALSUM, a, b, p), I);
+    CREDO_AEQUALIS_I32(r2_condere(NIHIL, _l(SIGNUM_FICTUM, p), vectura,
+        FALSUM, a, b, p), I);
+    CREDO_AEQUALIS_I32(m.acta_numerus, ZEPHYRUM);
+    monita = chorda_aedificator_finire(b);
+    CREDO_FALSUM(chorda_continet(monita, _l("signum malum", p)));
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2: descriptio aut signum invalidum\n"
+        "r2: descriptio aut signum invalidum\n");
+    CREDO_AEQUALIS_I32(chorda_aedificator_finire(a).mensura, ZEPHYRUM);
+}
+
+/* instrumentum currere cum signo per fossam dato */
+interior integer
+_instrumentum (
+     CredoContextus*  cx,
+             Mundus*  m,
+            integer   argc,
+          character** argv,
+    constans character* signum,
+             chorda*  lineae,
+             chorda*  monita)
+{
+              Piscina* p = cx->piscina;
+    ChordaAedificator* a = chorda_aedificator_creare(p, CCLVI);
+    ChordaAedificator* b = chorda_aedificator_creare(p, CCLVI);
+          HttpVectura  vectura;
+              integer  fossae[II];
+              integer  exitus;
+
+    vectura.exsequi  = _mundus_exsequi;
+    vectura.datum    = m;
+    m->acta_numerus  = ZEPHYRUM;
+    CREDO_NECESSE(pipe(fossae) == ZEPHYRUM);
+    CREDO_NECESSE(write(fossae[I], signum, strlen(signum))
+        == (ssize_t)strlen(signum));
+    close(fossae[I]);
+    exitus = r2_instrumentum_currere(argc, argv, fossae[ZEPHYRUM],
+                 vectura, a, b, p);
+    close(fossae[ZEPHYRUM]);
+    *lineae = chorda_aedificator_finire(a);
+    *monita = chorda_aedificator_finire(b);
+    CREDO_FALSUM(m->signum_alienum);
+    CREDO_FALSUM(chorda_continet(_acta_methodi(m, p), _l("D", p)));
+    redde exitus;
+}
+
+interior vacuum
+_sectio_instrumentum (
+    CredoContextus* cx)
+{
+      Piscina* p = cx->piscina;
+       Mundus  m;
+       chorda  lineae;
+       chorda  monita;
+    character  identitas[MONETA_NANOID_PLAGULAE_MENSURA];
+    character  via[CXXVIII];
+    character  via_mala[CXXVIII];
+    character  nomen_instrumenti[]  = "r2_situla";
+    character  verbum_condere[]     = "condere";
+    character  verbum_inspicere[]   = "inspicere";
+    character  verbum_delere[]      = "delere";
+    character* argumenta[V];
+    character* longum;
+
+    (vacuum)moneta_nanoid_plagulae(identitas);
+    sprintf(via, "/tmp/r2_instrumentum_%s.stml", identitas);
+    sprintf(via_mala, "/tmp/r2_instrumentum_%s_mala.stml", identitas);
+    CREDO_NECESSE(filum_scribere_literis(via, DESCRIPTIO_CURSUS));
+    CREDO_NECESSE(filum_scribere_literis(via_mala, "<r2/>"));
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    argumenta[ZEPHYRUM]  = nomen_instrumenti;
+    argumenta[I]         = verbum_condere;
+    argumenta[II]        = via;
+    argumenta[III]       = via;
+    argumenta[IV]        = NIHIL;
+
+    CREDO_GRADUS("usus malus: exitus II, nihil mittitur");
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, I, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_CONTINET(monita, _l("usus: r2_situla", p));
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, II, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, IV, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_USUS);
+    argumenta[I] = verbum_delere;
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_CONTINET(monita, _l("usus: r2_situla", p));
+    CREDO_AEQUALIS_I32(m.acta_numerus, ZEPHYRUM);
+
+    CREDO_GRADUS("signum malum: exitus II, nihil mittitur");
+    argumenta[I] = verbum_condere;
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta, "",
+        &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_CONTINET(monita, _l("signum", p));
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        " \n\t\r\n",
+        &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        "signum malum\n", &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_FALSUM(chorda_continet(monita, _l("signum malum", p)));
+    longum = (character*)piscina_allocare(p, R2_SIGNUM_MAXIMUM + III);
+    memset(longum, 'a', R2_SIGNUM_MAXIMUM + I);
+    longum[R2_SIGNUM_MAXIMUM + I]   = '\n';
+    longum[R2_SIGNUM_MAXIMUM + II]  = '\0';
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta, longum,
+        &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_AEQUALIS_I32(m.acta_numerus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(lineae.mensura, ZEPHYRUM);
+
+    CREDO_GRADUS("descriptio absens aut mala: exitus I, nil mittitur");
+    argumenta[II] = via_mala;
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_DIFFERT);
+    CREDO_CHORDA_CONTINET(monita, _l("descriptio: ", p));
+    CREDO_NECESSE(filum_delere(via_mala));
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_DIFFERT);
+    CREDO_CHORDA_CONTINET(monita, _l("descriptio legi nequit", p));
+    CREDO_AEQUALIS_I32(m.acta_numerus, ZEPHYRUM);
+
+    CREDO_GRADUS("inspicere in mundo vacuo nihil creat");
+    argumenta[I]   = verbum_inspicere;
+    argumenta[II]  = via;
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_DIFFERT);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GG");
+    CREDO_AEQUALIS_I32(m.situlae_numerus, ZEPHYRUM);
+    argumenta[I] = verbum_condere;
+
+    CREDO_GRADUS("condere: signum spatio circumdatum purgatur");
+    argumenta[II] = via;
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        "  " SIGNUM_FICTUM "\r\n", &lineae, &monita), R2_EXITUS_BENE);
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("creata",
+        "dies 7") LINEA_DOMUS("creata", "perpetua"));
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GPGUGGGPGUGG");
+
+    CREDO_GRADUS("signum longitudinis maximae accipitur");
+    longum[R2_SIGNUM_MAXIMUM]      = '\n';
+    longum[R2_SIGNUM_MAXIMUM + I]  = '\0';
+    m.signum_alienum               = FALSUM;
+    {
+        ChordaAedificator* a = chorda_aedificator_creare(p, CCLVI);
+        ChordaAedificator* b = chorda_aedificator_creare(p, CCLVI);
+              HttpVectura  vectura;
+                  integer  fossae[II];
+
+        vectura.exsequi  = _mundus_exsequi;
+        vectura.datum    = &m;
+        m.acta_numerus   = ZEPHYRUM;
+        CREDO_NECESSE(pipe(fossae) == ZEPHYRUM);
+        CREDO_NECESSE(write(fossae[I], longum, strlen(longum))
+            == (ssize_t)strlen(longum));
+        close(fossae[I]);
+        /* signum alienum mundo: 403, sed petitio MISSA est */
+        CREDO_AEQUALIS_S32(r2_instrumentum_currere(III, argumenta,
+            fossae[ZEPHYRUM], vectura, a, b, p), R2_EXITUS_DIFFERT);
+        close(fossae[ZEPHYRUM]);
+        CREDO_AEQUALIS_I32(m.acta_numerus, I);
+        CREDO_VERUM(m.signum_alienum);
+        m.signum_alienum = FALSUM;
+    }
+
+    CREDO_GRADUS("inspicere: lectiones solae");
+    argumenta[I] = verbum_inspicere;
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        SIGNUM_FICTUM, &lineae, &monita), R2_EXITUS_BENE);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGGG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(lineae, LINEA_PROBAE("iam aderat",
+        "dies 7") LINEA_DOMUS("iam aderat", "perpetua"));
+    CREDO_NECESSE(filum_delere(via));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "petitiones", _sectio_petitiones, NIHIL, NIHIL, NIHIL, NIHIL },
     { "petitiones recusatae", _sectio_petitiones_recusatae, NIHIL,
@@ -905,6 +1790,17 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "responsa mala", _sectio_responsa_mala, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "congruentia", _sectio_congruentia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "omnia nova", _sectio_omnia_nova, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "iterum", _sectio_iterum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sera numquam laxatur", _sectio_sera_numquam_laxatur, NIHIL,
+      NIHIL, NIHIL, NIHIL },
+    { "situla sine sera", _sectio_situla_sine_sera, NIHIL, NIHIL,
+      NIHIL, NIHIL },
+    { "inspicere", _sectio_inspicere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "defectus in medio", _sectio_defectus_in_medio, NIHIL, NIHIL,
+      NIHIL, NIHIL },
+    { "instrumentum", _sectio_instrumentum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
