@@ -11,7 +11,7 @@
 # Fractae in TSV; comparatio contra pinnas HOSPITIS fit.
 set -u
 
-FLAGS="-std=c89 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -Iinclude -Igesta/fontes"
+FLAGS="-std=c89 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -Iinclude -Igesta/fontes -Isilva/amalgama -Ixml/fontes -Imateria/fontes -Icrusta/fontes -Imd/fontes -Ihtml/fontes"
 SUMMA=/ex/percursus_summa.tsv
 : > "$SUMMA"
 mkdir -p /ex/errores

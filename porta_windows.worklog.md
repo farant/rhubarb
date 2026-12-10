@@ -161,3 +161,36 @@ the suites that link the touched files.
 Final state on the mini: silva 57/57, officina 19/19, briar 20/20,
 gesta 7/7, oratio vocabula green, lint NOVA 0, both amalgams verified.
 Windows: sweep 460/499, examen output equal to the Mac's.
+
+## 2026-12-09 (night) - Linux under WSL: sweep green, first test run
+
+Ubuntu 24.04 under WSL2 (gcc 13.3) is now a Linux judge on this
+machine, without Docker. It is stricter than the gcc 11 container the
+Mac gate uses: the pin list was empty and 31 files failed.
+
+Sweep now 493/499 clean, 6 pinned (Mac/Android-only files):
+
+- `tools/linux/percursus.sh` lacked six subsystem include folders.
+- 13 files: gcc 13 proves `sprintf` can overflow, or flags an int/i32
+  mix. Buffers sized for the worst case; shifts and sums cast.
+- `thesaurus.c` built paths with `%.*s` of unbounded length. New
+  `_viam_iungere`: checked join; on overflow the result is EMPTY, never
+  truncated (a truncated path could name another file, and this code
+  deletes).
+- `mundus_latus.c` had a function named `exire`, which latina.h maps
+  to `exit`. Renamed `egredi`.
+- `pseudoterminale_posix.c`: `<util.h>` is macOS; Linux has `<pty.h>`.
+
+First test run (helper scripts in build/porta_linux_wsl, not
+committed): objects of the sweep in one archive, each
+`probationes/probatio_*.c` linked against it. Of 564: 305 green,
+15 failing, 244 not built (they need sqlite, bearssl, fenestra or
+subsystem sources that this quick method does not link).
+
+Traps:
+- Run on Ubuntu's own filesystem (a clone in ~), not /mnt/d: the
+  thesaurus concurrency test fails on the Windows mount.
+- A fresh clone has no build/ folder; some test then creates `build`
+  as an empty FILE and later tests break. Not yet traced.
+- `compile_tests.sh` cannot run on the mini over SSH: its osascript
+  check needs a display session. Root tests were hand-built there.

@@ -719,9 +719,9 @@ conspectus_declarare (
               i32  genera;
              Fons* f;
 
-        genera = (documentum.mensura > ZEPHYRUM ? I : ZEPHYRUM)
-               + (spatium.mensura > ZEPHYRUM ? I : ZEPHYRUM)
-               + (pura.mensura > ZEPHYRUM ? I : ZEPHYRUM);
+        genera = (i32)(  (documentum.mensura > ZEPHYRUM ? I : ZEPHYRUM)
+                       + (spatium.mensura > ZEPHYRUM ? I : ZEPHYRUM)
+                       + (pura.mensura > ZEPHYRUM ? I : ZEPHYRUM));
         si (genera != I)
         {
             sprintf(buffer, "linea %d: fons genere uno: documentum, "

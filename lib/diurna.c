@@ -370,7 +370,7 @@ diurna_ponere (
           character  via[DXII + C];
           character  via_compressa[DXII + C];
           character  directorium[DXII + XVI];
-          character  temporaria[DXII + C];
+          character  temporaria[DXII + CC];
           character  linea_numeri[CXXVIII];
   ChordaAedificator* linea;
                 s64  momentum;
@@ -705,7 +705,7 @@ _comprimere (
 {
          character via[DXII + C];
          character via_compressa[DXII + C];
-         character temporaria[DXII + C];
+         character temporaria[DXII + CC];
             chorda crudum;
     FlaturaFructus f;
             chorda compressum;
@@ -955,7 +955,7 @@ diurna_purgare (
     }
     si (!siccum)
     {
-        character temporaria[DXII + C];
+        character temporaria[DXII + CC];
 
         sprintf(temporaria, "%s.%ld.tmp", via, (longus)getpid());
         bene =    filum_scribere(temporaria,

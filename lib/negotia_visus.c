@@ -530,7 +530,7 @@ momentum_locale (
        DiesHora dh;
          time_t t;
     structura tm* tm_info;
-      character textus[XXXII];
+      character textus[LXIV];
          chorda iso;
 
     si (momentum.mensura < XIX)
@@ -761,7 +761,7 @@ tempus_locale (
 {
          time_t t;
     structura tm* tm_info;
-      character textus[XXXII];
+      character textus[LXIV];
 
     t        = (time_t)(ms / (s64)M);
     tm_info  = localtime(&t);

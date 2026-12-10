@@ -25,6 +25,39 @@ structura Thesaurus {
     character  generatio[VIA_MAXIMA];
 };
 
+/* viam ex duabus partibus iungere: prima + '/' + secunda (mensura
+ * data, non terminata) + cauda (literae, potest esse ""). Si scopus
+ * non capit, scopus VACUUS fit et FALSUM redditur - numquam truncatur
+ * (via truncata plagulam ALIAM nominare posset, et hic delemus). */
+interior b32
+_viam_iungere (
+              character* scopus,
+         memoriae_index  capacitas,
+     constans character* prima,
+     constans character* secunda,
+         memoriae_index  mensura_secundae,
+     constans character* cauda)
+{
+    memoriae_index mensura_primae = strlen(prima);
+    memoriae_index mensura_caudae = strlen(cauda);
+
+    scopus[0] = '\0';
+    si (   mensura_primae   >= capacitas
+        || mensura_secundae >= capacitas
+        || mensura_caudae   >= capacitas
+        || mensura_primae + mensura_secundae + mensura_caudae + II
+           > capacitas)
+    {
+        redde FALSUM;
+    }
+    memcpy(scopus, prima, mensura_primae);
+    scopus[mensura_primae] = '/';
+    memcpy(scopus + mensura_primae + I, secunda, mensura_secundae);
+    memcpy(scopus + mensura_primae + I + mensura_secundae, cauda,
+        mensura_caudae + I);
+    redde VERUM;
+}
+
 /* numerus scripturarum temporariarum per processum: nomina unica */
 hic_manens i32 _temporaria   = ZEPHYRUM;
 
@@ -344,13 +377,16 @@ _generationem_parare (
             redde FALSUM;
         }
     }
-    sprintf(directorium, "%s/generationes", thesaurus->radix);
-    si (!filum_directorium_creare_cum_parentibus(directorium))
+    si (   !_viam_iungere(directorium, magnitudo(directorium),
+               thesaurus->radix, "generationes", (memoriae_index)XII,
+               "")
+        || !filum_directorium_creare_cum_parentibus(directorium))
     {
         redde FALSUM;
     }
-    sprintf(thesaurus->generatio, "%s/%s.lst", directorium, titulus);
-    redde VERUM;
+    redde _viam_iungere(thesaurus->generatio,
+        magnitudo(thesaurus->generatio), directorium, titulus,
+        strlen(titulus), ".lst");
 }
 
 vacuum
@@ -477,7 +513,8 @@ _genus_purgare (
           i32  i;
 
     deleta = ZEPHYRUM;
-    sprintf(directorium, "%s/%s", thesaurus->radix, genus);
+    (vacuum)_viam_iungere(directorium, magnitudo(directorium),
+        thesaurus->radix, genus, strlen(genus), "");
     praefixa = _nomina(directorium, piscina);
     per (i = ZEPHYRUM; praefixa != NIHIL && i < xar_numerus(praefixa);
          i++)
@@ -491,8 +528,9 @@ _genus_purgare (
         {
             perge;
         }
-        sprintf(sub, "%s/%.2s", directorium,
-            (character*)praefixum.datum);
+        (vacuum)_viam_iungere(sub, magnitudo(sub), directorium,
+            (constans character*)praefixum.datum, (memoriae_index)II,
+            "");
         plagulae = _nomina(sub, piscina);
         per (j = ZEPHYRUM; plagulae != NIHIL
             && j < xar_numerus(plagulae);
@@ -503,8 +541,9 @@ _genus_purgare (
             Sigillum sigillum;
 
             titulus = *(chorda*)xar_obtinere(plagulae, j);
-            sprintf(via, "%s/%.*s", sub, (integer)titulus.mensura,
-                (character*)titulus.datum);
+            (vacuum)_viam_iungere(via, magnitudo(via), sub,
+                (constans character*)titulus.datum,
+                (memoriae_index)titulus.mensura, "");
             si (titulus.mensura != LXII)
             {
                 /* temporarium relictum (scriptor mortuus) */
@@ -565,7 +604,8 @@ thesaurus_purgare (
 
     piscina  = thesaurus->piscina;
     deleta   = ZEPHYRUM;
-    sprintf(directorium, "%s/generationes", thesaurus->radix);
+    (vacuum)_viam_iungere(directorium, magnitudo(directorium),
+        thesaurus->radix, "generationes", (memoriae_index)XII, "");
     omnia    = _nomina(directorium, piscina);
     indices  = xar_creare(piscina, (i32)magnitudo(chorda));
     claves   = tabula_dispersa_creare_chorda(piscina, MXXIV);
@@ -599,8 +639,9 @@ thesaurus_purgare (
         chorda titulus;
 
         titulus = *(chorda*)xar_obtinere(indices, i);
-        sprintf(via, "%s/%.*s", directorium, (integer)titulus.mensura,
-            (character*)titulus.datum);
+        (vacuum)_viam_iungere(via, magnitudo(via), directorium,
+            (constans character*)titulus.datum,
+            (memoriae_index)titulus.mensura, "");
         si (i < primus_servatus)
         {
             si (filum_delere(via))

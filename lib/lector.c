@@ -3771,7 +3771,7 @@ lector_locus_titulus (
            LectorFigurae* f;
     constans LectorLiber* l;
                      s32  k;
-               character  numeri[XXIV];
+               character  numeri[XLVIII];
 
     m = (LectorMontatio*)ctx;
     l = m ? _liber_currens(m) : NIHIL;

@@ -3737,7 +3737,7 @@ _paginam_pingere (
                        s32  supra;
                        i32  i;
                        i32  j;
-                 character  numeri[XXIV];
+                 character  numeri[XLVIII];
 
     f = _paginas_parare(m);
     si (!f)
@@ -4781,7 +4781,7 @@ navigator_locus_titulus (
 {
      NavigatorMontatio* m;
       NavigatorFigurae* f;
-             character  numeri[XXIV];
+             character  numeri[XLVIII];
 
     m = (NavigatorMontatio*)ctx;
     si (m && _visus(m) == VISUS_EVENTUUM)

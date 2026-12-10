@@ -1071,7 +1071,7 @@ cyclotomicus_ad_ostendendum (
           s32 e;
     /* |x| >= 10^15 per %e scribitur: longitudo finita (C89 snprintf
      * caret; olim %.*f numeri magni alveum CXXVIII excedebat) */
-    character alveus[CCLVI];
+    character alveus[DXII];
     character pars_re[CXXVIII];
     character pars_im[CXXVIII];
 

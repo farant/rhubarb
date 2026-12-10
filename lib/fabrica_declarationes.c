@@ -1316,9 +1316,9 @@ fabrica_composita_legere (
             artificium  = stml_attributum_capere(filius, "artificium");
             actio       = stml_attributum_capere(filius, "actio");
             aliud       = stml_attributum_capere(filius, "compositum");
-            numerus     = (artificium != NIHIL ? I : ZEPHYRUM)
+            numerus     = (i32)(  (artificium != NIHIL ? I : ZEPHYRUM)
                 + (actio != NIHIL ? I : ZEPHYRUM)
-                + (aliud != NIHIL ? I : ZEPHYRUM);
+                + (aliud != NIHIL ? I : ZEPHYRUM));
             si (numerus != I)
             {
                 redde _recusare(piscina, causa_out, pars.sedes,

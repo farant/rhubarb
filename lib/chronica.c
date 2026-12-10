@@ -2624,7 +2624,7 @@ chronica_locus_titulus (
     ChronicaMontatio* m = (ChronicaMontatio*)ctx;
      ChronicaFigurae* f;
                  s32  annus;
-           character  textus[LXIV];
+           character  textus[CXXVIII];
            character  anni[XXIV];
 
     /* C5b: "People - 1/3", "Moses - 1/2" */

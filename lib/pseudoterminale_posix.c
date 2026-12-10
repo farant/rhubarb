@@ -31,7 +31,11 @@
 #include <sys/wait.h>
 #include <sys/ioctl.h>
 #include <termios.h>
-#include <util.h>
+#ifdef __APPLE__
+#include <util.h>   /* openpty, forkpty */
+#else
+#include <pty.h>    /* glibc, musl */
+#endif
 #include <poll.h>
 #include <fcntl.h>
 #include <signal.h>

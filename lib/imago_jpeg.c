@@ -352,7 +352,7 @@ _huffman_construere (
         /* codices nimii ANTE impletionem: codex ex unitatibus solis non
          * licet (ut libjpeg). Olim post impletionem probabatur - DHT
          * {3} tabulam rapidam ultra finem scribebat (recensio C1) */
-        si (codex + n >= (I << l))
+        si (codex + n >= ((i32)I << l))
         {
             redde FALSUM;
         }
@@ -368,7 +368,7 @@ _huffman_construere (
                     i32 basis = (codex + i) << (PROSPECTUS - l);
                     i32 r;
 
-                    per (r = 0; r < (I << (PROSPECTUS - l)); r++)
+                    per (r = 0; r < ((i32)I << (PROSPECTUS - l)); r++)
                     {
                         tabula->rapida[basis + r] = (i16)((l << VIII)
                             | (i32)tabula->valores[k + i]);
@@ -570,7 +570,7 @@ _extendere (
     {
         redde 0;
     }
-    si (v < (I << (s - I)))
+    si (v < ((i32)I << (s - I)))
     {
         redde (s32)v - ((s32)I << s) + I;
     }
