@@ -251,7 +251,8 @@ directorium_iterator_aperire (
         redde NIHIL;
     }
 #elif defined(_WIN32)
-    /* exemplar "via/*": FindFirstFileA introitum primum statim reddit
+    /* exemplar: via, "/", stella. FindFirstFileA introitum primum
+     * statim reddit
      * (etiam "." in directorio vacuo); lectiones: notatur */
     longitudo_viae = strlen(via);
     si (longitudo_viae + III > magnitudo(exemplar))
