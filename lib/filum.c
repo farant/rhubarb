@@ -1023,8 +1023,18 @@ filum_delere (
      * filum_delere notat SCRIPSIT */
     si (remove(via) != ZEPHYRUM)
     {
+#ifdef _WIN32
+        /* remove POSIX et directorium vacuum delet; CRT Windows
+         * fila sola - directorium per _rmdir */
+        si (_rmdir(via) != ZEPHYRUM)
+        {
+            _filum_error_ponere("remove fracta");
+            redde FALSUM;
+        }
+#else
         _filum_error_ponere("remove fracta");
         redde FALSUM;
+#endif
     }
     /* deletio = scriptura in libro (lectiones.h: 'S' scripta, deleta,
      * mota) - olim deerat: compilator obiectum temporarium legit et

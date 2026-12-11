@@ -119,13 +119,15 @@ _hex_ad_bin (
  * SHA-1 (FIPS 180-1) - interior, formae git servus
  * -------------------------------------------------- */
 
+/* nomen: _rotl in MSVC intrinsecum est (sub /O2 "intrinsic function,
+ * cannot be defined") */
 interior i32
-_rotl (
+_git_rotare (
     i32 x,
     i32 n);
 
 interior i32
-_rotl (
+_git_rotare (
     i32 x,
     i32 n)
 {
@@ -156,7 +158,7 @@ _sha1_massam (
     }
     per (i = 16; i < 80; i = i + 1)
     {
-        w[i] = _rotl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16],
+        w[i] = _git_rotare(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16],
             1);
     }
     per (i = 0; i < 80; i = i + 1)
@@ -185,10 +187,10 @@ _sha1_massam (
             f = b ^ c ^ d;
             k = 0xCA62C1D6u;
         }
-        novum  = _rotl(a, 5) + f + e + k + w[i];
+        novum  = _git_rotare(a, 5) + f + e + k + w[i];
         e      = d;
         d      = c;
-        c      = _rotl(b, 30);
+        c      = _git_rotare(b, 30);
         b      = a;
         a      = novum;
     }

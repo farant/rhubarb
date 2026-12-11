@@ -5,6 +5,7 @@
 #include "piscina.h"
 #include <string.h>
 #include <ctype.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -1050,9 +1051,14 @@ chorda_ut_s32 (
     memcpy(cstr_temporalis, s.datum, s.mensura);
     cstr_temporalis[s.mensura] = '\0';
 
-    longus_valor = strtol(cstr_temporalis, &terminus, X);
+    /* errno: ubi longus XXXII bitorum est (Windows), strtol valorem
+     * nimium ad LONG_MAX premit et solum ERANGE exundationem prodit;
+     * comparatio finium infra eam ibi videre non potest. */
+    errno         = ZEPHYRUM;
+    longus_valor  = strtol(cstr_temporalis, &terminus, X);
 
     si (   terminus     != cstr_temporalis && *terminus == '\0'
+        && errno        != ERANGE
         && longus_valor <= 2147483647L
         && longus_valor >= -2147483647L - 1L)
     {
@@ -1089,11 +1095,13 @@ chorda_ut_i32 (
     memcpy(cstr_temporalis, s.datum, s.mensura);
     cstr_temporalis[s.mensura] = '\0';
 
+    /* errno: vide chorda_ut_s32 (strtoul ad ULONG_MAX premit) */
+    errno = ZEPHYRUM;
     valor = strtoul(cstr_temporalis, &terminus, X);
-
 
     /* Confer si tota chorda parata est */
     si (   terminus != cstr_temporalis && *terminus == '\0'
+        && errno    != ERANGE
         && valor    <= 4294967295UL)
     {
         *fructus = (i32)valor;

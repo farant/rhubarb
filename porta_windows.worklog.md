@@ -386,3 +386,86 @@ Second run: 51 of 58 green. The 7 red, none from the branch:
   briar-fumus (a tool binary not built in the scratch tree), frigida
   (no live annals beside a scratch tree): apparatus, exit 2.
 Because of the reds the fresh-clone step did not run.
+
+## 2026-12-10 (evening) - the 19 failing root tests on Windows, triaged
+
+Windows root tests: 288 green / 10 failing / 266 not built (was
+279 / 19 / 266). Linux (WSL): 472 / 16 / 76 (was 470 / 18 / 76),
+sweep 493/499. Windows sweep 463/499, unchanged.
+
+Real bugs in lib, fixed:
+- `chorda_ut_s32` / `chorda_ut_i32`: where `long` is 32 bits, strtol
+  clamps an overflowing value to LONG_MAX and the range comparison
+  after it can never see it. Now errno/ERANGE is checked too.
+- `via.c` knew nothing of drive letters. Under `_WIN32` only (on POSIX
+  "C:" is a legal file name): `via_est_absoluta("C:/x")` is true,
+  "C:x" stays relative; `via_normalizare` keeps the prefix and
+  normalises the rest (".." cannot climb above "C:/");
+  `via_directorium("C:/foo")` is "C:/"; `via_nomen("C:/")` is "".
+  Backslashes and UNC are still not recognised - the house separator
+  is "/" and `via_directorium_currens` already converts. New
+  Windows-only section in probatio_via.c.
+- `filum_delere`: POSIX remove() also deletes an empty directory, the
+  Microsoft CRT's deletes files only. Now falls back to _rmdir.
+  Showed as probatio_icones green on a clean D:\tmp and red on every
+  later run (its cleanup left the folders behind).
+- `lib/git.c` had a static function `_rotl`. That is an MSVC intrinsic
+  and under /O2 it "cannot be defined". Renamed `_git_rotare`.
+
+Bugs in tests, fixed:
+- probatio_pecunia: `_congruit(..., f(..., &x), x, ...)` - x written
+  and read in one call. Argument order is unspecified; MSVC goes right
+  to left and passed the untouched x (4752 "oracle" mismatches). Same
+  class as the gcc finds of 12-09. Worth a lint rule some day.
+- probatio_laqueus_rete: `-3183514275L`. Under C89 rules a decimal
+  constant that does not fit `long` becomes `unsigned long`; with a
+  32-bit long the minus then wraps (cl warns C4146). Written as
+  `-(s64)3183514275UL`. Only values between 2^31 and 2^32 are hit.
+- probatio_codificator_a64: `~0x0UL` is 32 ones on Windows, not 64.
+  Now `~(i64)0`.
+
+Runner (tools/windows/probationes.sh):
+- /O2, like compile_tests.sh. Without it cellae, cellae_lenta and
+  extensio hit the 300 s limit under 8 workers. /O2 also turns on
+  intrinsics, which is how the `_rotl` clash surfaced - the sweep
+  (no /O2) does not see that class.
+- creates <drive>:\tmp. 47 tests write "/tmp/..." by hand; on Windows
+  that is the root of the current drive and does not exist by itself,
+  so results depended on which test created it first (capsula,
+  fasciculum).
+
+The 10 that remain, by cause:
+- Port gaps (real work): moneta - `moneta_octeti_fortuiti` reads
+  /dev/urandom and fails closed on Windows; uuid.c falls back to
+  unseeded rand() there, which is worse. One house source of system
+  randomness is wanted (BCryptGenRandom or rand_s on Windows) - an
+  API decision, not made. vigilia - needs sub-second file times
+  (st_mtime is whole seconds; GetFileTime has them); the test then
+  passes NULL to strstr and crashes (0xC0000005).
+- Bit-exact float output pinned on macOS/arm64: tibia, dithering_
+  exemplaria_velox, glyphae_ductae, auris. All four also fail on
+  Linux/gcc, so this is "not Apple clang", not Windows. Either the
+  tests get per-platform digests or a tolerance, or they are marked
+  Mac-only.
+- POSIX / Mac only: generare (writes #!/bin/sh scripts, chmod),
+  fasciculum (.app bundle, executable bit), capsula_caudae (needs
+  assets appended to the binary by a build step the runner lacks;
+  also red on Linux).
+- flatura_benchmark: a benchmark, over 300 s here and on Linux.
+
+Linux reds not shared with Windows (not looked into): aemulator_
+hospes, antiphonale_latus, apns_vivum (exit 2), nundinae_apple,
+processus, pseudoterminale, specula, tls_gradus. probatio_git is red
+there only on a detached HEAD.
+
+Mac mini (scratch tree): formatter back to baseline counts, lint NOVA
+0, generata sana (after `bin/fabrica sanare` of bin/compilator and
+compile_tests_fontes_generata.sh - a lib change stales the judge's own
+tools), examen-corpus holds, vexilla ok, amalgams verified, root tests
+git, chorda, via, pecunia, laqueus_rete, codificator_a64, filum,
+icones, thesaurus green, suites silva 57/57, officina 19/19, oratio
+19/19 (silva and officina before the git.c rename).
+
+Aside: the machine bugchecked (0x119, video scheduler) around 20:26
+during these runs. Nothing here uses the GPU; noted in case it recurs
+under load.

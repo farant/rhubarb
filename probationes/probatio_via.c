@@ -955,6 +955,77 @@ _sectio_tricesima_octava (
     }
 }
 
+#ifdef _WIN32
+
+
+    /* ==================================================
+     * PROBARE: littera disci (Windows solum)
+     * ================================================== */
+
+interior vacuum
+_sectio_tricesima_nona (
+    CredoContextus* c)
+{
+    Piscina* piscina;
+
+    piscina = c->piscina;
+    {
+        /* absoluta: littera, ':' et separator */
+        CREDO_VERUM(via_est_absoluta(chorda_ex_literis("C:/foo",
+            piscina)));
+        CREDO_VERUM(via_est_absoluta(chorda_ex_literis("d:/",
+            piscina)));
+        CREDO_FALSUM(via_est_absoluta(chorda_ex_literis("C:foo",
+            piscina)));
+        CREDO_FALSUM(via_est_absoluta(chorda_ex_literis("C:",
+            piscina)));
+        CREDO_FALSUM(via_est_absoluta(chorda_ex_literis("1:/foo",
+            piscina)));
+
+        /* normalizare: praefixum manet, ".." supra radicem non it */
+        CREDO_CHORDA_AEQUALIS(
+            via_normalizare(chorda_ex_literis("C:/a/../b", piscina),
+                piscina),
+            chorda_ex_literis("C:/b", piscina));
+        CREDO_CHORDA_AEQUALIS(
+            via_normalizare(chorda_ex_literis("C:/../..", piscina),
+                piscina),
+            chorda_ex_literis("C:/", piscina));
+        CREDO_CHORDA_AEQUALIS(
+            via_normalizare(chorda_ex_literis("C:a/./b", piscina),
+                piscina),
+            chorda_ex_literis("C:a/b", piscina));
+
+        /* via iam absoluta cum disco non mutatur */
+        CREDO_CHORDA_AEQUALIS(
+            via_absoluta(chorda_ex_literis("C:/usr/bin", piscina),
+                piscina),
+            chorda_ex_literis("C:/usr/bin", piscina));
+
+        /* directorium et nomen: radix disci est "C:/" */
+        CREDO_CHORDA_AEQUALIS(
+            via_directorium(chorda_ex_literis("C:/foo", piscina),
+                piscina),
+            chorda_ex_literis("C:/", piscina));
+        CREDO_CHORDA_AEQUALIS(
+            via_directorium(chorda_ex_literis("C:/", piscina),
+                piscina),
+            chorda_ex_literis("C:/", piscina));
+        CREDO_CHORDA_AEQUALIS(
+            via_directorium(chorda_ex_literis("C:/foo/bar", piscina),
+                piscina),
+            chorda_ex_literis("C:/foo", piscina));
+        CREDO_CHORDA_AEQUALIS(
+            via_nomen(chorda_ex_literis("C:/foo", piscina), piscina),
+            chorda_ex_literis("foo", piscina));
+        CREDO_AEQUALIS_I32(
+            via_nomen(chorda_ex_literis("C:/", piscina),
+                piscina).mensura, ZEPHYRUM);
+    }
+}
+
+#endif /* _WIN32 */
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "via_iungere (simplex)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1032,6 +1103,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL, NIHIL },
     { "via_absoluta (cum ..)", _sectio_tricesima_octava, NIHIL, NIHIL,
         NIHIL, NIHIL },
+#ifdef _WIN32
+    { "littera disci (Windows)", _sectio_tricesima_nona, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+#endif
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

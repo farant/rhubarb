@@ -167,7 +167,9 @@ via_extensio (
 /* Verificare si via absoluta est
  *
  * Unix: incipt cum '/'
- * Windows (futura): incipit cum littera motoris (C:) vel UNC (\\)
+ * Windows: et littera disci cum separatore ("C:/foo"); "C:foo"
+ *   relativa in disco manet. Separator domus "/" solus est:
+ *   "\" et UNC ("\\") nondum agnoscuntur.
  */
 b32
 via_est_absoluta (

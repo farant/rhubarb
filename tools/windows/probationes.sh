@@ -54,6 +54,11 @@ EX="build/porta_windows/probationes"
 rm -rf "$EX"
 mkdir -p "$EX/partes" "$EX/acta" "$EX/fontes" "$EX/obi" "$EX/exe" "$EX/rsp"
 
+# XLVII probationes "/tmp/..." manu scribunt; in Windows id radix disci
+# currentis est (D:\tmp), non /tmp huius testae, et per se non exsistit:
+# probationes quae eo scribunt ante alias quae id creant cadebant.
+mkdir -p "$(pwd -W | cut -c1-2)/tmp"
+
 # ---- I. ambitus MSVC semel ------------------------------------------
 cmd //c 'tools\windows\ambitus.bat' set > "$EX/ambitus.txt" 2>/dev/null \
     || { echo "probationes.sh: ambitus MSVC defecit" >&2; exit 2; }
@@ -99,7 +104,9 @@ export EX
 xargs -P "$OPERARII" -I{} bash -c 'clausura_una {}' < "$EX/electae.txt"
 
 RADICES="$(bin/aedilis --radices | tr -d '\r' | sed 's|^|/I|' | tr '\n' ' ')"
-VEXILLA_COMMUNIA="/nologo /W3 /we4013 /D_CRT_SECURE_NO_WARNINGS $RADICES"
+# /O2: par cum compile_tests.sh (-O2); sine eo probationes graves
+# (cellae, extensio) sub VIII operariis terminum CCC s superabant.
+VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"
 VEXILLA="/TC $VEXILLA_COMMUNIA"
 VEXILLA_PROBATIONIS="$VEXILLA_COMMUNIA"   # sine /TC: vide gradum IV
 VEXILLA_VENDITA="/nologo /TC /W0 /O2 /D_CRT_SECURE_NO_WARNINGS /DBR_ENABLE_INTRINSICS=1 /DSQLITE_ENABLE_FTS5 /DSQLITE_THREADSAFE=0 /DSQLITE_DQS=0 /DSQLITE_DEFAULT_MEMSTATUS=0 /DSQLITE_OMIT_LOAD_EXTENSION /DSQLITE_OMIT_DEPRECATED /DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 /Ivendor"

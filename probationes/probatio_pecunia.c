@@ -537,15 +537,19 @@ _sectio_oraculum (CredoContextus* c)
         CREDO_NECESSE(_modus(_verbum(linea, &pos), &modus));
         si (chorda_aequalis_literis(genus, "M"))
         {
-                s64 q;
-            Fractio f;
-            Pecunia x = _signum_intactum();
+                      s64 q;
+                  Fractio f;
+                  Pecunia x = _signum_intactum();
+            PecuniaVitium v;
 
             CREDO_NECESSE(chorda_ut_s64(_verbum(linea, &pos), &q));
             CREDO_NECESSE(fractio_ex_chorda(_verbum(linea, &pos), p,
                 &f));
-            bene = _congruit(_verbum(linea, &pos), pecunia_multiplica(
-                _p(q, "USD", p), f, modus, p, &x), x, "USD");
+            /* vocatio PRIUS, deinde x legitur: in eadem vocatione
+             * scriptus (&x) et lectus (x) ordini aestimationis
+             * argumentorum subest (MSVC a dextra: x intactum) */
+            v = pecunia_multiplica(_p(q, "USD", p), f, modus, p, &x);
+            bene = _congruit(_verbum(linea, &pos), v, x, "USD");
             multiplicationes++;
         }
         alioquin
@@ -554,13 +558,14 @@ _sectio_oraculum (CredoContextus* c)
                            s64  q;
                        Pecunia  x = _signum_intactum();
             constans character* codex;
+                 PecuniaVitium  v;
 
             CREDO_NECESSE(chorda_aequalis_literis(genus, "U"));
             CREDO_NECESSE(chorda_ut_s64(_verbum(linea, &pos), &e));
             CREDO_NECESSE(chorda_ut_s64(_verbum(linea, &pos), &q));
-            codex = _moneta_exponentis(e);
-            bene = _congruit(_verbum(linea, &pos), pecunia_ad_unitatem(
-                _p(q, codex, p), modus, &x), x, codex);
+            codex  = _moneta_exponentis(e);
+            v      = pecunia_ad_unitatem(_p(q, codex, p), modus, &x);
+            bene   = _congruit(_verbum(linea, &pos), v, x, codex);
             unitates++;
         }
         si (!bene)
