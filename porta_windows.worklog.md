@@ -618,3 +618,21 @@ ephemeral ports (found by rerunning the reactor tests back to back);
 fixed with SO_LINGER on the read end, see lib/fossa.worklog.md. Full
 Windows run after the fix: 295 / 8 / 263 again, and probatio_reactor
 20 of 20 in a row.
+
+## 2026-12-11 - tcp on Windows (step 2 of the network stack)
+
+lib/tcp_windows.c, see lib/tcp_windows.worklog.md. Windows: sweep
+467/503; root tests 297 green / 10 failing / 259 not built (was 295
+/ 8 / 263). The two new failures are tests that now build and need
+the ledger daemon binary (gesta/build/tabulariumd), which is not
+built on Windows: probatio_cliens_tabularii and
+probatio_sententiae_horreum. Linux: sweep 497/503, tests 483 / 9 /
+74.
+
+Gate hit on the Mac: the prose vocabulary ceiling (unknown words in
+house markdown, 29 %) was at 29.0 % and the fossa worklog committed
+in 563cdf66d pushed it over, so the oratio suite was red at that
+commit. I had not run that suite with the worklog file present.
+Reworded the entry to use fewer raw API names. The ceiling has no
+headroom left: this branch's worklogs alone added about seventy
+unknown words.

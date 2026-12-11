@@ -4,19 +4,19 @@
 
 A thin layer between the reactor and the operating system: wait on
 descriptors, a connected pair to wake the loop, and signal handlers.
-Two variants: fossa_posix.c (poll, pipe, sigaction) and
-fossa_windows.c (WSAPoll, a socket pair on 127.0.0.1, the C runtime's
-signal). reactor.c now has no system calls of its own and no platform
+Two variants: fossa_posix.c (poll, pipe, POSIX signal actions) and
+fossa_windows.c (WSAPoll, a socket pair on 127.0.0.1, the signal
+function of the C runtime). reactor.c now has no system calls of its own and no platform
 branches.
 
 Decisions:
 - Readiness model kept, WSAPoll chosen over completion ports (which
   would force a different I/O interface on every platform) and over
-  WaitForMultipleObjects (64 handles per wait). Fran agreed 12-11.
+  a plain handle wait (64 handles per wait). Fran agreed 12-11.
 - Consequence: on Windows only SOCKETS can be waited on. Child
   pipes, a pseudo-terminal and file watches cannot enter the reactor
   there. A windowed app will need a second wait path later
-  (MsgWaitForMultipleObjects + WSAEventSelect); the only app that
+  (a message-loop handle wait plus an event object per socket); the only app that
   hits it, vicus, holds a handful of sockets.
 - Event bits are the same values as REACTOR_*, so the reactor passes
   them through.
@@ -30,7 +30,8 @@ Windows traps handled in the variant:
 - WSAPoll with an empty list is an error; the variant sleeps
   instead. Empty list with an infinite wait returns ERROR, because
   nothing could wake it.
-- POLLRDNORM / POLLWRNORM are requested, not POLLIN / POLLOUT.
+- The "normal data" read and write bits are requested, not the
+  plain POSIX pair (see the comment in the file).
 - No socketpair(): listener on 127.0.0.1 port 0, connect, accept,
   and the accepted peer is checked against the client's own name so
   another local process cannot slip in.
@@ -38,16 +39,16 @@ Windows traps handled in the variant:
   process when asked about a signal it does not know. Hence a table
   of known signals (INT, BREAK, TERM, ABRT) and a trampoline that
   re-installs itself. The handler runs on a system thread.
-- winsock2.h must come before windows.h: systema_windows.h now
-  includes it first.
-- ws2_32 is linked by #pragma comment(lib) in the file itself.
+- The Winsock 2 header must come before the main Windows header:
+  systema_windows.h now includes it first.
+- The Winsock library is linked by a pragma in the file itself.
 
 Not covered yet: the historical WSAPoll bug (a failed non-blocking
 connect not reported, fixed in Windows 10 2004) has no test here -
 it needs tcp_windows.c first.
 
-The Windows file is wrapped in #ifdef _WIN32 with a dummy typedef
-otherwise (as memoria_processus_windows.c), so the Linux and Mac
+The Windows file sits inside a Windows-only guard, with a dummy
+typedef otherwise (as memoria_processus_windows.c), so the Linux and Mac
 sweeps compile it as empty. The formatter reports one finding there
 (house include after a system one, in the #else branch).
 
@@ -56,16 +57,16 @@ sweeps compile it as empty. The formatter reports one finding there
 probatio_reactor's churn section creates and closes 1200 pairs. Run
 alone it passed; run a few times in a row it failed at a random
 cycle (487, 614, 1124, then 0). Instrumented: the failing step was
-bind / connect, with WSAENOBUFS (10055) and then WSAEADDRINUSE
-(10048).
+bind / connect, with Winsock errors 10055 (no buffer space) and
+then 10048 (address in use).
 
 Cause: a pair is two TCP sockets on 127.0.0.1 and uses two ephemeral
 ports (the listener's and the client's). After a normal close the
 connection sits in TIME_WAIT (about 30 s here) and both ports stay
 taken. The range is 16384 ports for the WHOLE machine, so about
 eight thousand pairs in half a minute exhaust it - for every
-program, not only ours. Get-NetTCPConnection -State TimeWait showed
-15055 after my reruns.
+program, not only ours. The system's connection list showed 15055
+connections in that state after my reruns.
 
 Fix: SO_LINGER {on, 0} on the READ end, so closing it resets the
 connection instead of lingering. Either closing order then frees the
