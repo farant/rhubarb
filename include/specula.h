@@ -9,8 +9,8 @@
  *
  * Variantes aedilis: lib/specula_macos.c (kqueue EVFILT_VNODE in
  * descriptore O_EVTONLY; etiam iOS), lib/specula_posix.c (Linux,
- * Android: inotify nondum - specula_creare NIHIL, vocator ad pulsus
- * crebros redit). */
+ * Android: inotify; posix aliud: specula_creare NIHIL, vocator ad
+ * pulsus crebros redit). */
 
 #ifndef SPECULA_H
 #define SPECULA_H

@@ -570,3 +570,17 @@ Linux after: sweep 494/500; root tests 478 green / 11 failing / 76
 not built (was 472 / 17 / 76). The 11: the three above plus git,
 plus the seven shared with Windows (four float digests, generare,
 capsula_caudae, flatura_benchmark).
+
+## 2026-12-11 - Linux file watcher (specula) via inotify
+
+lib/specula_posix.c was a stub returning NIHIL; it is now a real
+inotify watcher (details in lib/specula.worklog.md). probatio_specula
+gained a "rotatio" section (rename + recreate, unrelated file in the
+same directory stays quiet, delete while a writer holds the file
+open). Linux: probatio_specula and probatio_antiphonale_latus 10 of
+10 each. That leaves 9 red root tests on Linux: apns_vivum (no Go),
+git (detached checkout of my script), and the seven shared with
+Windows. Mac mini: formatter CONFORMIS, examen ACCIPE on the new
+file, examen-corpus holds, lint NOVA 0, amalgams verified, root
+tests specula, antiphonale (2), vicus (37) green. Windows sweep
+464/500 unchanged (the stub branch compiles there).
