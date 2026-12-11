@@ -182,9 +182,15 @@ _statum_secutum_implere (
         iterator->introitus_nunc.mensura =
             (memoriae_index)status.st_size;
 #ifdef _WIN32
-        /* stat CRT Microsoft secunda sola fert */
+        /* stat CRT Microsoft secunda sola fert; FILETIME per viam
+         * centena nanosecundorum (lectiones.h). In defectu secunda. */
         iterator->introitus_nunc.tempus_ns =
-            (s64)status.st_mtime * (s64)M * (s64)M * (s64)M;
+            lectiones_mtempus_ns_windows(via_plena);
+        si (iterator->introitus_nunc.tempus_ns == (s64)ZEPHYRUM)
+        {
+            iterator->introitus_nunc.tempus_ns =
+                (s64)status.st_mtime * (s64)M * (s64)M * (s64)M;
+        }
 #else
         iterator->introitus_nunc.tempus_ns =
             (s64)_MTIME(status).tv_sec * (s64)M * (s64)M * (s64)M

@@ -487,3 +487,37 @@ Trap: over SSH the Macs run zsh, which does not split `$VAR` into
 words - `bin/fabrica sanare $LIST` passed one argument and fabrica
 answered "a nulla actione productum". Put such loops in a script run
 by `sh`.
+
+## 2026-12-10 (late) - vigilia: sub-second file times on Windows
+
+The Microsoft CRT's stat gives whole seconds, so vigilia's "written
+later within the same second is newer" did not hold. New Windows-only
+function `lectiones_mtempus_ns_windows(via)` (lectiones.c already has
+<windows.h>): GetFileAttributesExA, FILETIME (100 ns units since 1601)
+converted to nanoseconds since the Unix epoch, so it stays comparable
+with `st_mtime * 10^9`. Returns 0 when the path cannot be read; both
+callers then fall back to the whole second. Used by vigilia's
+`_mtempus_ns` (which now takes the path) and by iter_directoria's
+Windows arm. The Mac and Linux arms are untouched.
+
+What is NOT closed: NTFS stamps a write with the system clock, and
+that clock advances in ticks (1 to about 16 ms). Two writes inside one
+tick get the SAME time. With only the lib change the test passed 21
+runs of 25. So the window went from one second to one tick, not to
+zero. The test's `_scribere` now, on Windows only, rewrites a probe
+file until its time is newer than the file just written, so the next
+write is certainly later: 60 of 60, and green under the full parallel
+run. Real callers have no such wait - a source edited within ~16 ms
+of the binary being written can still be missed on Windows.
+
+Windows root tests 291 green / 8 failing / 266 not built; sweep
+464/500. The 8 left are all "not a Windows bug": four float digests
+pinned on macOS (also red on Linux), three POSIX/Mac-only tests,
+one benchmark. Linux 472 / 17 / 76, sweep 494/500; the extra red
+there, probatio_fiducia, passes 5 of 5 alone (a flake under the
+8-way run, not looked into). Mac mini: formatter unchanged counts,
+lint NOVA 0, generata sana, examen-corpus holds, root tests vigilia,
+iter_directoria, lectiones, thesaurus, filum, fabrica green, silva
+57/57, officina 19/19, gesta 7/7, briar 20/20, tessera 15/15, oratio
+19/19 (the suites before the test-only change). officina's amalgam
+regenerated (lectiones is in it).

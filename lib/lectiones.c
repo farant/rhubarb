@@ -308,3 +308,31 @@ lectiones_stat (
     }
     redde r;
 }
+
+#ifdef _WIN32
+s64
+lectiones_mtempus_ns_windows (
+    constans character* via)
+{
+    WIN32_FILE_ATTRIBUTE_DATA attributa;
+               ULARGE_INTEGER tempus;
+               ULARGE_INTEGER epocha;
+
+    si (   via == NIHIL
+        || !GetFileAttributesExA(via, GetFileExInfoStandard,
+               &attributa))
+    {
+        redde (s64)ZEPHYRUM;
+    }
+    tempus.LowPart   = attributa.ftLastWriteTime.dwLowDateTime;
+    tempus.HighPart  = attributa.ftLastWriteTime.dwHighDateTime;
+    /* FILETIME: centena nanosecundorum ab anno 1601; epocha Unix
+     * 11644473600 secundis posterior */
+    epocha.QuadPart = (ULONGLONG)116444736 * (ULONGLONG)1000000000;
+    si (tempus.QuadPart < epocha.QuadPart)
+    {
+        redde (s64)ZEPHYRUM;
+    }
+    redde (s64)((tempus.QuadPart - epocha.QuadPart) * (ULONGLONG)100);
+}
+#endif

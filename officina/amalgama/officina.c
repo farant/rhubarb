@@ -5532,6 +5532,17 @@ lectiones_stat (
     constans character* via,
        structura stat* status);
 
+#ifdef _WIN32
+/* MTEMPUS NANOSECUNDIS (Windows solum): stat CRT Microsoft secunda
+ * sola fert; systema plagularum centena nanosecundorum servat
+ * (FILETIME). Tempus ultimae scriptionis viae, nanosecundis ab epocha
+ * Unix - cum st_mtime * 10^9 comparabile. Librum NON notat (vocans
+ * iam lectiones_stat vocavit). Redde ZEPHYRUM si via legi nequit. */
+static s64
+lectiones_mtempus_ns_windows (
+    constans character* via);
+#endif
+
 #endif /* LECTIONES_H */
 
 /* ================= ex include/codificator_a64.h ================= */
@@ -9173,6 +9184,34 @@ lectiones_stat (
     }
     redde r;
 }
+
+#ifdef _WIN32
+static s64
+lectiones_mtempus_ns_windows (
+    constans character* via)
+{
+    WIN32_FILE_ATTRIBUTE_DATA attributa;
+               ULARGE_INTEGER tempus;
+               ULARGE_INTEGER epocha;
+
+    si (   via == NIHIL
+        || !GetFileAttributesExA(via, GetFileExInfoStandard,
+               &attributa))
+    {
+        redde (s64)ZEPHYRUM;
+    }
+    tempus.LowPart   = attributa.ftLastWriteTime.dwLowDateTime;
+    tempus.HighPart  = attributa.ftLastWriteTime.dwHighDateTime;
+    /* FILETIME: centena nanosecundorum ab anno 1601; epocha Unix
+     * 11644473600 secundis posterior */
+    epocha.QuadPart = (ULONGLONG)116444736 * (ULONGLONG)1000000000;
+    si (tempus.QuadPart < epocha.QuadPart)
+    {
+        redde (s64)ZEPHYRUM;
+    }
+    redde (s64)((tempus.QuadPart - epocha.QuadPart) * (ULONGLONG)100);
+}
+#endif
 
 /* ================= ex lib/codificator_a64.c ================= */
 

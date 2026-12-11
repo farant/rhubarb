@@ -3,7 +3,8 @@
  * Fixturae = plagulae fictae in build/. Determinismus SINE mora:
  * mtempora nanosecundis (APFS) - plagula post alteram scripta
  * strictissime recentior est etiam intra idem secundum (lex ns,
- * parcum 'Mtimes nanosecundorum'). */
+ * parcum 'Mtimes nanosecundorum'). In Windows horologium plagularum
+ * gradibus procedit: _scribere gradum proximum exspectat. */
 
 #include "latina.h"
 #include "piscina.h"
@@ -22,6 +23,9 @@
 /* stampa commissionis PROPRIA (vigilia_viam_commissi_ponere): vera
  * radicis (VIGILIA_VIA_COMMISSI) residentium est, numquam tangenda */
 #define VIA_COM "build/probatio_vigilia_commissum"
+#ifdef _WIN32
+#define VIA_SON "build/probatio_vigilia_sonda"
+#endif
 
 interior vacuum
 _purgare (
@@ -32,6 +36,9 @@ _purgare (
     (vacuum)filum_delere(VIA_MAN);
     (vacuum)filum_delere(VIA_FON);
     (vacuum)filum_delere(VIA_COM);
+#ifdef _WIN32
+    (vacuum)filum_delere(VIA_SON);
+#endif
 }
 
 interior b32
@@ -47,6 +54,33 @@ _scribere (
     }
     fputs(contentum, pl);
     fclose(pl);
+#ifdef _WIN32
+    /* Horologium systematis plagularum Windows GRADIBUS procedit
+     * (I ad XVI ms): duae scriptiones intra gradum eundem mtempus
+     * IDEM ferunt, et "post scriptus = recentior" non valet. Sonda
+     * iterum scribitur donec mtempus recentius accipiat - scriptio
+     * proxima tunc certe recentior est. Limes: nullus gyrus
+     * infinitus si horologium haeret. */
+    {
+        s64 scriptum = lectiones_mtempus_ns_windows(via);
+        i32 k;
+
+        per (k = ZEPHYRUM; k < C * M; k++)
+        {
+            FILE* sonda = lectiones_fopen(VIA_SON, "wb");
+
+            si (sonda != NIHIL)
+            {
+                fputc('x', sonda);
+                fclose(sonda);
+            }
+            si (lectiones_mtempus_ns_windows(VIA_SON) > scriptum)
+            {
+                frange;
+            }
+        }
+    }
+#endif
     redde VERUM;
 }
 

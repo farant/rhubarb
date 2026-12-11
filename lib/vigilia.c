@@ -48,15 +48,28 @@ structura Vigilia {
  * nota ferre debet (via aestimata = bracchium sine custodia). */
 interior s64
 _mtempus_ns (
+          constans character* via,
     constans structura stat* status_disci)
 {
+    (vacuum)via;   /* Windows solum */
 #ifdef __linux__
     redde (s64)status_disci->st_mtim.tv_sec
             * (s64)1000000000
         + (s64)status_disci->st_mtim.tv_nsec;
 #elif defined(_WIN32)
-    /* stat CRT Microsoft secunda sola fert: fenestra eiusdem
-     * secundi in Windows APERTA manet (parcum notum) */
+    /* stat CRT Microsoft secunda sola fert; FILETIME per viam
+     * centena nanosecundorum (lectiones.h). In defectu secunda.
+     * Fenestra residua: horologium plagularum Windows gradibus
+     * procedit (I ad XVI ms) - scriptiones intra gradum eundem
+     * mtempus idem ferunt. */
+    {
+        s64 tempus = lectiones_mtempus_ns_windows(via);
+
+        si (tempus != (s64)ZEPHYRUM)
+        {
+            redde tempus;
+        }
+    }
     redde (s64)status_disci->st_mtime * (s64)1000000000;
 #else
     redde (s64)status_disci->st_mtimespec.tv_sec
@@ -271,7 +284,8 @@ vigilia_creare (
         {
             v->via_binarii = _litterae_copiare(piscina,
                 cfg->via_binarii);
-            v->ortus_mtempus    = _mtempus_ns(&status_disci);
+            v->ortus_mtempus    = _mtempus_ns(cfg->via_binarii,
+                &status_disci);
             v->ortus_magnitudo  = (s64)status_disci.st_size;
         }
     }
@@ -304,7 +318,8 @@ vigilia_inspicere (
 
         si (   lectiones_stat(vigilia->via_binarii, &status_disci)
                == ZEPHYRUM
-            && (_mtempus_ns(&status_disci) != vigilia->ortus_mtempus
+            && (_mtempus_ns(vigilia->via_binarii, &status_disci)
+                    != vigilia->ortus_mtempus
                 || (s64)status_disci.st_size
                     != vigilia->ortus_magnitudo))
         {
@@ -325,7 +340,8 @@ vigilia_inspicere (
                 {
                     /* contentum idem - tactum/reaedificatum par */
                     vigilia->ortus_mtempus =
-                        _mtempus_ns(&status_disci);
+                        _mtempus_ns(vigilia->via_binarii,
+                            &status_disci);
                     vigilia->ortus_magnitudo =
                         (s64)status_disci.st_size;
                 }
@@ -355,7 +371,7 @@ vigilia_inspicere (
                 perge;
             }
             si (   lectiones_stat(*via, &status_disci) == ZEPHYRUM
-                && _mtempus_ns(&status_disci)
+                && _mtempus_ns(*via, &status_disci)
                     > vigilia->ortus_mtempus)
             {
                 _figere(vigilia, VIGILIA_FONTES_SUPERANT, *via);
@@ -406,7 +422,7 @@ _commissi_mtempus (
     {
         redde (s64)ZEPHYRUM;
     }
-    redde _mtempus_ns(&status_disci);
+    redde _mtempus_ns(vigilia->via_commissi, &status_disci);
 }
 
 vacuum

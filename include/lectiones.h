@@ -66,4 +66,15 @@ lectiones_stat (
     constans character* via,
        structura stat* status);
 
+#ifdef _WIN32
+/* MTEMPUS NANOSECUNDIS (Windows solum): stat CRT Microsoft secunda
+ * sola fert; systema plagularum centena nanosecundorum servat
+ * (FILETIME). Tempus ultimae scriptionis viae, nanosecundis ab epocha
+ * Unix - cum st_mtime * 10^9 comparabile. Librum NON notat (vocans
+ * iam lectiones_stat vocavit). Redde ZEPHYRUM si via legi nequit. */
+s64
+lectiones_mtempus_ns_windows (
+    constans character* via);
+#endif
+
 #endif /* LECTIONES_H */
