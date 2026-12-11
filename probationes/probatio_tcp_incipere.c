@@ -4,6 +4,9 @@
  * error nominatus; fossa post clausuram paris VERE clauditur (R5:
  * olim tcp_claudere close() omittebat); tcp_ex_fossa. */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "../lib/systema_windows.h"   /* getsockopt; ANTE latina */
+#endif
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
@@ -11,11 +14,12 @@
 #include "reactor.h"
 #include "nomina.h"
 #include "tcp.h"
+#include "fossa.h"
+#include "fenestra_tempus.h"
 #include <string.h>
-#include <unistd.h>
+#ifndef _WIN32
 #include <fcntl.h>
-#include <poll.h>
-#include <sys/time.h>
+#endif
 
 nomen structura {
                 i32 vocatus;
@@ -30,10 +34,23 @@ nomen structura {
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
+    redde (s64)fenestra_tempus_parietis_ms();
+}
 
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+/* fossa VERE clausa: systema numerum iam nescit */
+interior b32
+_fossa_clausa (
+    integer fossa)
+{
+    #ifdef _WIN32
+    integer genus;
+    integer mensura = (integer)magnitudo(genus);
+
+    redde getsockopt((SOCKET)(UINT_PTR)fossa, SOL_SOCKET, SO_TYPE,
+        (character*)&genus, &mensura) == SOCKET_ERROR;
+    #else
+    redde fcntl(fossa, F_GETFD) == -I;
+    #endif
 }
 
 /* acceptio cum exspectatione: in loopback cliens "connexus" esse
@@ -44,16 +61,16 @@ _accipere (
     TcpServus* servus,
       Piscina* p)
 {
-    structura pollfd pf;
-         TcpResultus acc;
-                 s64 initium = _ms_nunc();
+    FossaExspectata pf;
+        TcpResultus acc;
+                s64 initium = _ms_nunc();
 
     fac
     {
-        pf.fd       = tcp_servus_obtinere_fd(servus);
-        pf.events   = POLLIN;
-        pf.revents  = 0;
-        (vacuum)poll(&pf, I, (integer)L);
+        pf.fossa    = (integer)tcp_servus_obtinere_fd(servus);
+        pf.petita   = FOSSA_LEGERE;
+        pf.reddita  = ZEPHYRUM;
+        (vacuum)fossa_exspectare(&pf, I, L);
         acc = tcp_servus_accipere(servus, p);
     } dum (!acc.successus && acc.error == TCP_ERROR_ITERUM
            && _ms_nunc() - initium < II * M);
@@ -116,6 +133,8 @@ _parata_ad_scribendum (
     ((Signum*)datum)->parata++;
 }
 
+/* tectum V secunda: Windows connexionem recusatam in loopback circa
+ * II secunda tenet (SYN iteratur) antequam errorem nuntiat */
 interior b32
 _exspectare_paratam (
         Reactor* r,
@@ -127,7 +146,7 @@ _exspectare_paratam (
     s.parata = ZEPHYRUM;
     (vacuum)reactor_adicere(r, (integer)tcp_obtinere_fd(conn),
         REACTOR_SCRIBERE, _parata_ad_scribendum, &s);
-    dum (s.parata == ZEPHYRUM && _ms_nunc() - initium < II * M)
+    dum (s.parata == ZEPHYRUM && _ms_nunc() - initium < V * M)
     {
         (vacuum)reactor_poll(r, L);
     }
@@ -252,7 +271,7 @@ _sectio_clausura_paris (
     fossa = tcp_obtinere_fd(res.connexio);
     CREDO_NECESSE(fossa >= ZEPHYRUM);
     tcp_claudere(res.connexio);
-    CREDO_VERUM(fcntl((integer)fossa, F_GETFD) == -I);
+    CREDO_VERUM(_fossa_clausa((integer)fossa));
     tcp_claudere(res.connexio);
     tcp_servus_claudere(servus);
 }
@@ -264,14 +283,15 @@ _sectio_ex_fossa (
          integer  pipa[II];
      TcpConnexio* conn;
 
-    CREDO_NECESSE(pipe(pipa) == ZEPHYRUM);
+    /* POSIX fistula, Windows par socketorum */
+    CREDO_NECESSE(fossa_par_creare(pipa));
     conn = tcp_ex_fossa(pipa[ZEPHYRUM], c->piscina);
     CREDO_NECESSE_NON_NIHIL(conn);
     CREDO_AEQUALIS_I32((i32)tcp_obtinere_fd(conn), (i32)pipa[ZEPHYRUM]);
     tcp_claudere(conn);
-    CREDO_VERUM(fcntl(pipa[ZEPHYRUM], F_GETFD) == -I);
+    CREDO_VERUM(_fossa_clausa(pipa[ZEPHYRUM]));
     CREDO_VERUM(tcp_ex_fossa(-I, c->piscina) == NIHIL);
-    (vacuum)close(pipa[I]);
+    fossa_claudere(pipa[I]);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

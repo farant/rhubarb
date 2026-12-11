@@ -6,17 +6,22 @@
  * sockaddr_in6 (BSD: sa_len, sa_family, portus; Linux: sa_family II
  * octeti, portus). */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "../lib/systema_windows.h"   /* AF_INET; ANTE latina */
+#endif
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
 #include "credo.h"
 #include "reactor.h"
 #include "nomina.h"
+#include "fenestra_tempus.h"
 #include <string.h>
+#ifndef _WIN32
 #include <sys/socket.h>
-#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#endif
 
 #define PORTUS_PROBATIONIS (VIII * M + LXXX)   /* 8080 */
 
@@ -32,10 +37,7 @@ nomen structura {
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior vacuum
@@ -108,8 +110,11 @@ _sectio_hospes_localis (
     CREDO_AEQUALIS_I32(x.portus_primi, PORTUS_PROBATIONIS);
     CREDO_AEQUALIS_I32(reactor_numerus_fd(r), ZEPHYRUM);
     CREDO_AEQUALIS_I32(reactor_numerus_timer(r), ZEPHYRUM);
-    /* POSIX: filius post responsum messus (nullus zombie) */
+    /* POSIX: filius post responsum messus (nullus zombie); Windows
+     * filium numquam habet */
+    #ifndef _WIN32
     CREDO_VERUM(waitpid((pid_t)-I, NIHIL, WNOHANG) == (pid_t)-I);
+    #endif
 }
 
 /* IP litteralis: sine DNS, finis post transitum primum, non ante */
@@ -202,7 +207,9 @@ _sectio_abruptum_filius (
     CREDO_AEQUALIS_I32(x.vocatus, ZEPHYRUM);
     /* WNOHANG: -1 solum si nullus filius exstat (0 = vivus, pid =
      * zombie) */
+    #ifndef _WIN32
     CREDO_VERUM(waitpid((pid_t)-I, NIHIL, WNOHANG) == (pid_t)-I);
+    #endif
 }
 
 /* hospes vacuus: NIHIL + error nominatus, nihil in reactore */

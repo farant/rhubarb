@@ -636,3 +636,10 @@ commit. I had not run that suite with the worklog file present.
 Reworded the entry to use fewer raw API names. The ceiling has no
 headroom left: this branch's worklogs alone added about seventy
 unknown words.
+
+## 2026-12-11 - names on Windows (step 3 of the network stack)
+
+lib/nomina_windows.c, see lib/nomina_windows.worklog.md. The lookup
+runs in the process itself and a real name makes the caller wait;
+the asynchronous form is a later step. probatio_nomina and
+probatio_tcp_incipere build and pass on Windows.
