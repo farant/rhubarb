@@ -1,6 +1,7 @@
 /* reactor.c - Implementatio Reactor (Event Loop)
  *
- * Utitur poll() pro I/O multiplexing. Labores cooperativi post fd et
+ * Utitur fossa_exspectare (fossa.h: poll() sub POSIX, WSAPoll sub
+ * Windows) pro I/O multiplexing. Labores cooperativi post fd et
  * timers currunt (gradus unus per cyclum; labor in cyclo natus cyclo
  * proximo primum). Signa per fistulam sui: tractator systematis octetum
  * signi scribit, fd internum (non numeratum) in ansa legit et
@@ -12,17 +13,13 @@
 #include "reactor.h"
 
 #include "fenestra_tempus.h"
+#include "fossa.h"
 #include <errno.h>
-#include <fcntl.h>
-#include <poll.h>
-#include <signal.h>
 #include <string.h>
-#include <unistd.h>
 
-/* Superficies poll.h olim hic ut blocus externa stabat (iudici
- * soli); 2026-07-27 in silva/fontes/systema_posix.h promota et
- * per auspex_posix certificata (01KYB2Z7XA) - derivatio ex
- * inclusionibus eam nunc sponte praebet. */
+/* Systema (poll, fistula, sigaction) per fossa.h solum tangitur
+ * (porta Windows, 2026-12-11): haec plagula bracchia systematis non
+ * habet. */
 
 /* Sentinel pro "non invenit" */
 #define REACTOR_NON_INVENIT 0xFFFFFFFFu
@@ -78,7 +75,7 @@ structura Reactor {
 
     /* FD tracking */
       ReactorFdEntry fd_entries[REACTOR_FD_MAXIMA];
-    structura pollfd poll_fds[REACTOR_FD_MAXIMA];
+     FossaExspectata poll_fds[REACTOR_FD_MAXIMA];
                  i32 fd_numerus;
 
     /* imago transitus: poll_fds[k] pertinet ad
@@ -152,52 +149,6 @@ _invenire_fd_index (
     redde REACTOR_NON_INVENIT;
 }
 
-/* Convertere reactor eventus ad poll eventus */
-interior brevis
-_eventus_ad_poll (
-    i32 eventus)
-{
-    brevis poll_events = 0;
-
-    si (eventus & REACTOR_LEGERE)
-    {
-        poll_events = (brevis)(poll_events | POLLIN);
-    }
-    si (eventus & REACTOR_SCRIBERE)
-    {
-        poll_events = (brevis)(poll_events | POLLOUT);
-    }
-
-    redde poll_events;
-}
-
-/* Convertere poll eventus ad reactor eventus */
-interior i32
-_poll_ad_eventus (
-    brevis revents)
-{
-    i32 eventus = 0;
-
-    si (revents & POLLIN)
-    {
-        eventus |= (i32)REACTOR_LEGERE;
-    }
-    si (revents & POLLOUT)
-    {
-        eventus |= (i32)REACTOR_SCRIBERE;
-    }
-    si (revents & POLLERR)
-    {
-        eventus |= (i32)REACTOR_ERROR;
-    }
-    si (revents & POLLHUP)
-    {
-        eventus |= (i32)REACTOR_CLAUSUM;
-    }
-
-    redde eventus;
-}
-
 /* Rebuilere poll_fds array ex fd_entries */
 interior vacuum
 _rebuilere_poll_fds (
@@ -211,11 +162,13 @@ _rebuilere_poll_fds (
     {
         si (reactor->fd_entries[i].activus)
         {
-            reactor->poll_fds[poll_idx].fd =
+            /* eventus REACTOR_* et FOSSA_* valores eosdem habent */
+            reactor->poll_fds[poll_idx].fossa =
                 (integer)reactor->fd_entries[i].fd;
-            reactor->poll_fds[poll_idx].events =
-                _eventus_ad_poll(reactor->fd_entries[i].eventus);
-            reactor->poll_fds[poll_idx].revents  = 0;
+            reactor->poll_fds[poll_idx].petita =
+                reactor->fd_entries[i].eventus
+                & (i32)(REACTOR_LEGERE | REACTOR_SCRIBERE);
+            reactor->poll_fds[poll_idx].reddita  = 0;
             reactor->poll_index[poll_idx]        = i;
             reactor->poll_generatio[poll_idx] =
                 reactor->fd_entries[i].generatio;
@@ -421,7 +374,7 @@ _processare_labores (
 }
 
 /* Tractator systematis: octetum signi in fistulam, nihil aliud
- * (async-signal-safe: write et errno solum) */
+ * (async-signal-safe: fossa_scribere et errno solum) */
 interior vacuum
 _signum_excipere (
     integer signum)
@@ -429,7 +382,7 @@ _signum_excipere (
     integer servatum  = errno;
          i8 octetus   = (i8)signum;
 
-    si (write(_fistula_signorum[I], &octetus, I) < 0)
+    si (fossa_scribere(_fistula_signorum[I], &octetus, I) < ZEPHYRUM)
     {
         /* fistula plena: signum iam pendet - confluit */
     }
@@ -445,10 +398,10 @@ _signa_legere (
 {
      Reactor* reactor = (Reactor*)data;
           i8  capsa[XVI];
-     ssize_t  n;
+         s32  n;
 
     (vacuum)eventus;
-    dum ((n = read(fd, capsa, magnitudo(capsa))) > 0)
+    dum ((n = fossa_legere(fd, capsa, (i32)magnitudo(capsa))) > 0)
     {
         i32 k;
 
@@ -467,20 +420,6 @@ _signa_legere (
             }
         }
     }
-}
-
-/* fistula non-obstruens, clausa in exec */
-interior b32
-_fistulam_parare (
-    integer fd)
-{
-    integer vexilla = fcntl(fd, F_GETFL, 0);
-
-    si (vexilla < 0 || fcntl(fd, F_SETFL, vexilla | O_NONBLOCK) < 0)
-    {
-        redde FALSUM;
-    }
-    redde fcntl(fd, F_SETFD, FD_CLOEXEC) >= 0;
 }
 
 
@@ -543,15 +482,10 @@ reactor_destruere (
 
         per (k = 0; k < reactor->signa_numerus; k++)
         {
-            structura sigaction sa;
-
-            memset(&sa, 0, magnitudo(sa));
-            sa.sa_handler = SIG_DFL;
-            (vacuum)sigemptyset(&sa.sa_mask);
-            (vacuum)sigaction(reactor->signa[k].signum, &sa, NIHIL);
+            fossa_signum_dimittere(reactor->signa[k].signum);
         }
-        (vacuum)close(_fistula_signorum[0]);
-        (vacuum)close(_fistula_signorum[I]);
+        fossa_claudere(_fistula_signorum[0]);
+        fossa_claudere(_fistula_signorum[I]);
         _fistula_signorum[0]    = -I;
         _fistula_signorum[I]    = -I;
         _signorum_possessor     = NIHIL;
@@ -823,8 +757,6 @@ reactor_signum_adicere (
     ReactorSigniTractator  tractator,
                    vacuum* datum)
 {
-    structura sigaction sa;
-
     si (!reactor || !tractator || signum <= 0)
     {
         redde FALSUM;
@@ -842,19 +774,18 @@ reactor_signum_adicere (
     {
         i32 index;
 
-        si (pipe(_fistula_signorum) != 0)
+        /* par non obstruens, a filiis non hereditatum */
+        si (!fossa_par_creare(_fistula_signorum))
         {
             _fistula_signorum[0] = -I;
             _fistula_signorum[I] = -I;
             redde FALSUM;
         }
-        si (   !_fistulam_parare(_fistula_signorum[0])
-            || !_fistulam_parare(_fistula_signorum[I])
-            || !reactor_adicere(reactor, _fistula_signorum[0],
-                   (i32)REACTOR_LEGERE, _signa_legere, reactor))
+        si (!reactor_adicere(reactor, _fistula_signorum[0],
+                (i32)REACTOR_LEGERE, _signa_legere, reactor))
         {
-            (vacuum)close(_fistula_signorum[0]);
-            (vacuum)close(_fistula_signorum[I]);
+            fossa_claudere(_fistula_signorum[0]);
+            fossa_claudere(_fistula_signorum[I]);
             _fistula_signorum[0] = -I;
             _fistula_signorum[I] = -I;
             redde FALSUM;
@@ -864,11 +795,7 @@ reactor_signum_adicere (
         _signorum_possessor = reactor;
     }
 
-    memset(&sa, 0, magnitudo(sa));
-    sa.sa_handler  = _signum_excipere;
-    sa.sa_flags    = SA_RESTART;
-    (vacuum)sigemptyset(&sa.sa_mask);
-    si (sigaction(signum, &sa, NIHIL) != 0)
+    si (!fossa_signum_capere(signum, _signum_excipere))
     {
         redde FALSUM;
     }
@@ -890,7 +817,7 @@ reactor_poll (
         i32  timeout_ms)
 {
         i32 timeout;
-    integer poll_result;
+        s32 poll_result;
         i32 events_processati = 0;
         i32 i;
         i32 poll_idx;
@@ -932,9 +859,9 @@ reactor_poll (
             redde 0;
         }
 
-        /* Vocare poll() */
-        poll_result = poll(reactor->poll_fds,
-            (nfds_t)reactor->poll_numerus, (integer)timeout);
+        /* Exspectare (poll() aut WSAPoll per fossa.h) */
+        poll_result = fossa_exspectare(reactor->poll_fds,
+            reactor->poll_numerus, (s32)timeout);
     }
 
     /* Processare FD events per imaginem (vide _rebuilere_poll_fds) */
@@ -946,7 +873,7 @@ reactor_poll (
         {
             ReactorFdEntry* e;
 
-            si (reactor->poll_fds[poll_idx].revents == 0)
+            si (reactor->poll_fds[poll_idx].reddita == 0)
             {
                 perge;
             }
@@ -959,8 +886,8 @@ reactor_poll (
             }
             si (e->callback)
             {
-                e->callback(e->fd, _poll_ad_eventus(
-                    reactor->poll_fds[poll_idx].revents), e->data);
+                e->callback(e->fd,
+                    reactor->poll_fds[poll_idx].reddita, e->data);
             }
             events_processati++;
         }
@@ -969,7 +896,7 @@ reactor_poll (
     /* poll() a signo interruptus (EINTR - SA_RESTART poll() NON
      * restituit, nec Darwin nec Linux): fistula signorum hic hauritur,
      * aliter signum cyclum integrum exspectaret */
-    si (   poll_result < 0 && errno == EINTR
+    si (   poll_result         == FOSSA_EXSPECTATIO_INTERRUPTA
         && _signorum_possessor == reactor)
     {
         _signa_legere(_fistula_signorum[0], 0, reactor);

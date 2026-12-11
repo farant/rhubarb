@@ -8,9 +8,8 @@
 #include "piscina.h"
 #include "credo.h"
 #include "reactor.h"
-#include <unistd.h>
-#include <fcntl.h>
-#include <sys/time.h>
+#include "fossa.h"
+#include "fenestra_tempus.h"
 
 nomen structura {
      Reactor* reactor;
@@ -30,10 +29,7 @@ nomen structura {
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior vacuum
@@ -60,7 +56,7 @@ _notare (
     character  octetus;
 
     (vacuum)eventus;
-    (vacuum)read(fossa, &octetus, I);
+    (vacuum)fossa_legere(fossa, &octetus, I);
     n->vocatus++;
     si (n->removenda >= ZEPHYRUM)
     {
@@ -82,23 +78,22 @@ interior b32
 _pipam (
     integer* pipa)
 {
-    redde pipe(pipa) == ZEPHYRUM
-        && fcntl(pipa[ZEPHYRUM], F_SETFL, O_NONBLOCK) == ZEPHYRUM;
+    redde fossa_par_creare(pipa);
 }
 
 interior vacuum
 _scribere (
     integer* pipa)
 {
-    (vacuum)write(pipa[I], "x", I);
+    (vacuum)fossa_scribere(pipa[I], "x", I);
 }
 
 interior vacuum
 _claudere (
     integer* pipa)
 {
-    (vacuum)close(pipa[ZEPHYRUM]);
-    (vacuum)close(pipa[I]);
+    fossa_claudere(pipa[ZEPHYRUM]);
+    fossa_claudere(pipa[I]);
 }
 
 /* A removet B (posteriorem): B non vocatur, D tamen vocatur (olim

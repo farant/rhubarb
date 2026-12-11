@@ -5,14 +5,24 @@
 
 #include "postulata_posix.h"
 #include "reactor.h"
+#include "fossa.h"
+#include "fenestra_tempus.h"
 #include "credo.h"
 #include "piscina.h"
 
 #include <stdio.h>
-#include <unistd.h>
-#include <fcntl.h>
 #include <signal.h>
 #include <string.h>
+
+/* Signa probationis: USR1 et USR2 sub Windows non sunt - CRT
+ * SIGINT et SIGTERM capit (fossa.h) */
+#ifdef _WIN32
+#define SIGNUM_PRIMUM   SIGINT
+#define SIGNUM_ALTERUM  SIGTERM
+#else
+#define SIGNUM_PRIMUM   SIGUSR1
+#define SIGNUM_ALTERUM  SIGUSR2
+#endif
 
 
 /* ========================================================================
@@ -165,7 +175,7 @@ _sectio_secunda (
     CREDO_NON_NIHIL(reactor);
 
     /* Creare pipe pro testing */
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere read end */
     res = reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
@@ -179,8 +189,8 @@ _sectio_secunda (
     CREDO_VERUM(res);
     CREDO_VERUM(reactor_numerus_fd(reactor) == II);
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -198,7 +208,7 @@ _sectio_tertia (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere cum LEGERE */
     res = reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
@@ -213,8 +223,8 @@ _sectio_tertia (
     res = reactor_modificare(reactor, CXXVIII, REACTOR_LEGERE);
     CREDO_FALSUM(res);
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -232,7 +242,7 @@ _sectio_quarta (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere */
     res = reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
@@ -249,8 +259,8 @@ _sectio_quarta (
     res = reactor_removere(reactor, pipe_fds[0]);
     CREDO_FALSUM(res);
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -275,14 +285,14 @@ _sectio_quinta (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere read end */
     reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
                     callback_simplex, &o);
 
     /* Scribere data ad pipe */
-    write(pipe_fds[I], msg, V);
+    (vacuum)fossa_scribere(pipe_fds[I], msg, V);
 
     /* Poll - debet triggerare callback */
     events = reactor_poll(reactor, C);
@@ -291,8 +301,8 @@ _sectio_quinta (
     CREDO_VERUM((o.eventus_receptus & (i32)REACTOR_LEGERE) != 0);
     printf("  Events processati: %u\n", events);
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -312,7 +322,7 @@ _sectio_sexta (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere write end - pipe semper paratus ad scribendum */
     reactor_adicere(reactor, pipe_fds[I], REACTOR_SCRIBERE,
@@ -325,8 +335,8 @@ _sectio_sexta (
     CREDO_VERUM((o.eventus_receptus & (i32)REACTOR_SCRIBERE) != 0);
     printf("  Events processati: %u\n", events);
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -346,7 +356,7 @@ _sectio_septima (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere read end (nullus data) */
     reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
@@ -358,8 +368,8 @@ _sectio_septima (
     CREDO_VERUM(o.callback_vocatus == 0);
     printf("  Timeout correcte (nulla events)\n");
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -392,7 +402,7 @@ _sectio_octava (
     CREDO_VERUM(reactor_numerus_timer(reactor) == I);
 
     /* Expectare et poll */
-    usleep(LX * M);  /* 60ms */
+    fenestra_dormire(LX * M);  /* 60ms */
     events = reactor_poll(reactor, C);
 
     CREDO_VERUM(events >= I);
@@ -429,7 +439,7 @@ _sectio_nona (
     /* Poll multiples - debet fire multiples */
     per (i = 0; i < V; i++)
     {
-        usleep(XXV * M);  /* 25ms */
+        fenestra_dormire(XXV * M);  /* 25ms */
         reactor_poll(reactor, L);
     }
 
@@ -469,7 +479,7 @@ _sectio_decima (
     CREDO_VERUM(reactor_numerus_timer(reactor) == 0);
 
     /* Expectare et poll - timer non debet fire */
-    usleep(LX * M);
+    fenestra_dormire(LX * M);
     reactor_poll(reactor, C);
 
     CREDO_VERUM(counter == 0);
@@ -545,7 +555,7 @@ _sectio_decima_secunda (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere FD */
     res = reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
@@ -560,8 +570,8 @@ _sectio_decima_secunda (
     CREDO_VERUM(reactor_numerus_fd(reactor) == I);  /* Still 1 */
     printf("  FD actualizatus correcte\n");
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -622,14 +632,14 @@ _sectio_decima_quarta (
     CREDO_NON_NIHIL(reactor);
     o.reactor_ref = reactor;
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere FD pro legere */
     reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
                     callback_simplex, &o);
 
     /* Scribere data */
-    write(pipe_fds[I], msg, VIII);
+    (vacuum)fossa_scribere(pipe_fds[I], msg, VIII);
 
     /* Timer pro sistere post 100ms */
     id = reactor_timer_adicere(reactor, C, FALSUM, callback_sistere,
@@ -645,8 +655,8 @@ _sectio_decima_quarta (
     printf("  FD callbacks: %u, Timer callbacks: %u\n",
            o.callback_vocatus, o.timer_vocatus);
 
-    close(pipe_fds[0]);
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[0]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 
@@ -723,14 +733,14 @@ _sectio_decima_sexta (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Adicere read end */
     reactor_adicere(reactor, pipe_fds[0], REACTOR_LEGERE,
                     callback_fd_clausum, &o);
 
     /* Claudere write end - debet causare POLLHUP in read end */
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[I]);
 
     /* Poll */
     events = reactor_poll(reactor, C);
@@ -743,7 +753,7 @@ _sectio_decima_sexta (
         || (o.eventus_receptus & (i32)REACTOR_LEGERE) != 0);
     printf("  Eventus receptus: 0x%x\n", o.eventus_receptus);
 
-    close(pipe_fds[0]);
+    fossa_claudere(pipe_fds[0]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -770,7 +780,7 @@ _sectio_decima_septima (
 
     per (cyclus = 0; cyclus < M + CC; cyclus++)
     {
-        si (pipe(pipe_fds) != 0)
+        si (!fossa_par_creare(pipe_fds))
         {
             frange;
         }
@@ -791,8 +801,8 @@ _sectio_decima_septima (
 
         reactor_removere(reactor, pipe_fds[0]);
         reactor_removere(reactor, pipe_fds[I]);
-        close(pipe_fds[0]);
-        close(pipe_fds[I]);
+        fossa_claudere(pipe_fds[0]);
+        fossa_claudere(pipe_fds[I]);
     }
 
     CREDO_VERUM(cyclus == M + CC);
@@ -820,8 +830,8 @@ _sectio_decima_octava (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipa_a) == 0);
-    CREDO_VERUM(pipe(pipa_b) == 0);
+    CREDO_VERUM(fossa_par_creare(pipa_a));
+    CREDO_VERUM(fossa_par_creare(pipa_b));
 
     o.reactor_ref      = reactor;
     o.fd_subsidiarius  = pipa_b[0];
@@ -830,7 +840,7 @@ _sectio_decima_octava (
                     callback_reentrans, &o);
 
     /* Excitare: intra callback removere-se + adicere subsidiarium */
-    write(pipa_a[I], msg, I);
+    (vacuum)fossa_scribere(pipa_a[I], msg, I);
     events = reactor_poll(reactor, C);
     CREDO_VERUM(events >= I);
     CREDO_VERUM(o.callback_vocatus == I);
@@ -838,17 +848,17 @@ _sectio_decima_octava (
     /* Permutatio reflexa: unus fd monitoratus, subsidiarius respondet */
     CREDO_VERUM(reactor_numerus_fd(reactor) == I);
 
-    write(pipa_b[I], msg, I);
+    (vacuum)fossa_scribere(pipa_b[I], msg, I);
     events = reactor_poll(reactor, C);
     CREDO_VERUM(events >= I);
     CREDO_VERUM(o.callback_vocatus == II);
     CREDO_VERUM(o.fd_receptus == (i32)pipa_b[0]);
     printf("  Permutatio intra callback sine fragore\n");
 
-    close(pipa_a[0]);
-    close(pipa_a[I]);
-    close(pipa_b[0]);
-    close(pipa_b[I]);
+    fossa_claudere(pipa_a[0]);
+    fossa_claudere(pipa_a[I]);
+    fossa_claudere(pipa_b[0]);
+    fossa_claudere(pipa_b[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -868,10 +878,10 @@ _sectio_decima_nona (
     reactor = reactor_creare(piscina);
     CREDO_NON_NIHIL(reactor);
 
-    CREDO_VERUM(pipe(pipe_fds) == 0);
+    CREDO_VERUM(fossa_par_creare(pipe_fds));
 
     /* Extremum lectionis clausum - scriptio in pipe orbam = error */
-    close(pipe_fds[0]);
+    fossa_claudere(pipe_fds[0]);
 
     reactor_adicere(reactor, pipe_fds[I], REACTOR_SCRIBERE,
                     callback_fd_clausum, &o);
@@ -885,7 +895,7 @@ _sectio_decima_nona (
         || (o.eventus_receptus & (i32)REACTOR_CLAUSUM) != 0);
     printf("  Eventus receptus: 0x%x\n", o.eventus_receptus);
 
-    close(pipe_fds[I]);
+    fossa_claudere(pipe_fds[I]);
     reactor_destruere(reactor);
     printf("\n");
 }
@@ -1022,8 +1032,8 @@ _sectio_fossae_versio (
     reset_globals(&o);
     reactor = reactor_creare(c->piscina);
     CREDO_NON_NIHIL(reactor);
-    CREDO_VERUM(pipe(a) == 0);
-    CREDO_VERUM(pipe(b) == 0);
+    CREDO_VERUM(fossa_par_creare(a));
+    CREDO_VERUM(fossa_par_creare(b));
 
     CREDO_GRADUS("adicere: versio crescit, fossae visae cum eventibus");
     fv = fossas_videre(reactor);
@@ -1073,7 +1083,8 @@ _sectio_fossae_versio (
     CREDO_AEQUALIS_I32(reactor_versio_fossarum(reactor), v);
 
     CREDO_GRADUS("signum: fistula interna visa (legenda)");
-    CREDO_VERUM(reactor_signum_adicere(reactor, SIGUSR2, signum_nullum,
+    CREDO_VERUM(reactor_signum_adicere(reactor, SIGNUM_ALTERUM,
+        signum_nullum,
         NIHIL));
     CREDO_VERUM(reactor_versio_fossarum(reactor) != v);
     fv = fossas_videre(reactor);
@@ -1089,10 +1100,10 @@ _sectio_fossae_versio (
     }
 
     reactor_destruere(reactor);
-    close(a[0]);
-    close(a[I]);
-    close(b[0]);
-    close(b[I]);
+    fossa_claudere(a[0]);
+    fossa_claudere(a[I]);
+    fossa_claudere(b[0]);
+    fossa_claudere(b[I]);
 }
 
 

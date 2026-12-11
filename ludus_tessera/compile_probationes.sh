@@ -226,6 +226,7 @@ declare -a RADIX_FONTES=(
     "vicus"
     "vicus_applicatio"
     "reactor"         # vicus quies T6: fossae laterum in reactore
+    "fossa_posix"   # reactor per fossa.h (porta Windows, 2026-12-11)
     "specula_macos"   # vicus quies T6c: specula libri praeconii
     "aetherophonum"   # sonus S5c: latus theremin (sine sono: porta)
     "antiphonale"     # gabc pars II P6: latus cantus gabc

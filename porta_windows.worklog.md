@@ -584,3 +584,37 @@ Windows. Mac mini: formatter CONFORMIS, examen ACCIPE on the new
 file, examen-corpus holds, lint NOVA 0, amalgams verified, root
 tests specula, antiphonale (2), vicus (37) green. Windows sweep
 464/500 unchanged (the stub branch compiles there).
+
+## 2026-12-11 - reactor on Windows (step 1 of the network stack)
+
+New module fossa (include/fossa.h, lib/fossa_posix.c,
+lib/fossa_windows.c; see lib/fossa.worklog.md) and reactor.c moved
+onto it. The three reactor tests were converted from raw pipe / read
+/ write / close / usleep / gettimeofday to the module; they use
+SIGINT and SIGTERM on Windows where POSIX uses USR1 and USR2, and
+the alarm() section is POSIX-only. New probatio_fossa.c.
+
+Windows: probatio_fossa, probatio_reactor, _labores, _mutatio green.
+Sweep 466/502 (reactor.c unpinned, fossa_posix.c pinned). Root tests
+295 green / 8 failing / 263 not built (was 291 / 8 / 266). reactor
+is gone from the blocker list; the top blockers are now tls (91),
+communio_cliens (58), praeconium (36), mensura (31), diurna (30).
+Linux: sweep 496/502; tests 483 / 9 / 74. Mac mini: examen ACCIPE on
+the new files, examen-corpus holds, lint NOVA 0, generata sana after
+regenerating compile_tests_fontes_generata.sh, amalgams verified,
+root 547 of 548 (probatio_fiducia_der), ludus_tessera 8/8, tessera
+15/15, briar 20/20, officina 19/19, silva 57/57, gesta 7/7, oratio
+19/19.
+
+Trap: my conversion script replaced SIGUSR1 inside the macro it had
+just inserted (`#define SIGNUM_PRIMUM SIGNUM_PRIMUM`). Windows never
+saw it (other branch); the Mac did.
+
+Next in order: tcp_windows.c, then nomina, then the two poll() calls
+in tls.c.
+
+Later the same day: socket pairs were exhausting the machine's
+ephemeral ports (found by rerunning the reactor tests back to back);
+fixed with SO_LINGER on the read end, see lib/fossa.worklog.md. Full
+Windows run after the fix: 295 / 8 / 263 again, and probatio_reactor
+20 of 20 in a row.

@@ -176,6 +176,7 @@ declare -a SOURCE_FILES=(
     "lib/fons.c"
     "lib/fons_visus.c"
     "lib/fortuita.c"
+    "lib/fossa_posix.c"
     "lib/fourier.c"
     "lib/fractio.c"
     "lib/friatio.c"

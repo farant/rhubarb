@@ -14,6 +14,10 @@
 #ifndef SYSTEMA_WINDOWS_H
 #define SYSTEMA_WINDOWS_H
 
+/* winsock2 ANTE windows.h: hoc aliter <winsock.h> (versionem I)
+ * trahit, quae cum winsock2 pugnat (fossa_windows.c) */
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
 #include <io.h>       /* _open, _write, _close */
 #include <direct.h>   /* _getcwd, _mkdir */

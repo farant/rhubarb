@@ -15,6 +15,7 @@ lib/diurna.c	caput abest: unistd.h
 lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
 lib/fenestra_tempus_posix.c	caput abest: sys/time.h
 lib/fiducia_posix.c	caput abest: sys/socket.h
+lib/fossa_posix.c	caput abest: poll.h
 lib/herbarium.c	C4013 'S_ISDIR' undefined; assuming extern returning int
 lib/horreum.c	caput abest: unistd.h
 lib/horreum_cliens.c	caput abest: unistd.h
@@ -31,7 +32,6 @@ lib/oceanus.c	caput abest: unistd.h
 lib/praeconium.c	C4013 'realpath' undefined; assuming extern returning int
 lib/processus_posix.c	caput abest: sys/wait.h
 lib/pseudoterminale_posix.c	caput abest: sys/wait.h
-lib/reactor.c	caput abest: poll.h
 lib/rete_posix.c	caput abest: sys/socket.h
 lib/specula_macos.c	caput abest: unistd.h
 lib/tcp_posix.c	caput abest: sys/time.h
