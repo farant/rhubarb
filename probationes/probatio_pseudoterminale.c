@@ -27,6 +27,13 @@
 #include <string.h>
 #include <time.h>
 
+/* stty: plagulam terminalis BSD per "-f" accipit, GNU per "-F" */
+#ifdef __linux__
+#define SIGNUM_TERMINALIS "-F"
+#else
+#define SIGNUM_TERMINALIS "-f"
+#endif
+
 /* litterae in chorda (non NUL-terminata) */
 interior b32
 continet (
@@ -284,7 +291,8 @@ posix_probare (
                    vacuum (*pristinus)(integer);
     constans character* effusio[]   = { "/bin/sh", "-c",
         "printf 'a\\nb'", NIHIL };
-    constans character* regens[]    = { "/bin/stty", "-f", "/dev/tty",
+    constans character* regens[]    = { "/bin/stty", SIGNUM_TERMINALIS,
+        "/dev/tty",
         "size", NIHIL };
     constans character* mensura[]   = { "/bin/sh", "-c", "stty size",
         NIHIL };
@@ -349,7 +357,9 @@ posix_probare (
     {
         character exspectatum[LXIV];
 
-        CREDO_VERUM(strncmp(pt->tty, "/dev/tty", VIII) == ZEPHYRUM);
+        /* macOS "/dev/ttysNNN"; Linux "/dev/pts/N" */
+        CREDO_VERUM(   strncmp(pt->tty, "/dev/tty", VIII) == ZEPHYRUM
+                    || strncmp(pt->tty, "/dev/pts/", IX) == ZEPHYRUM);
         sprintf(exspectatum, "%.50s\r\n", pt->tty);
         CREDO_VERUM(chorda_aequalis_literis(omnia_legere(pt, piscina),
             exspectatum));

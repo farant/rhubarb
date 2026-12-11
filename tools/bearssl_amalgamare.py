@@ -274,6 +274,17 @@ def main():
     renominata = 0
     with open(FONS_EXITUS, 'w', encoding='utf-8', newline='\n') as o:
         o.write(PRAEFATIO.format('bearssl_amalgama.c'))
+        # Accessus non ordinati EXSTINCTI (porta Linux, 2026-12-11).
+        # In x86 inner.h BR_LE_UNALIGNED sibi ponit et br_dec32le /
+        # br_enc64le per uniones diversas (br_union_u32, _u64) in
+        # eundem alveum octetorum legunt et scribunt. Supra, ubi
+        # quisque fons seorsum compilatur, id latet; in plagula UNA
+        # gcc -O2 (strict aliasing) scriptionem post lectionem ponit:
+        # MD5 "abc" digestum ALIUD omni cursu reddebat. Via octetorum
+        # (quam arm64 semper sequitur) C pura est; compilatores eam in
+        # mandatum unum vertunt.
+        o.write('#define BR_LE_UNALIGNED 0\n'
+                '#define BR_BE_UNALIGNED 0\n')
         o.write('#line 1 "vendor/bearssl/src/inner.h"\n')
         o.write(interius)
         for s in fontes:

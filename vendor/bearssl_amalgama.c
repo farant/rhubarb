@@ -1,4 +1,6 @@
 /* bearssl_amalgama.c - GENERATUM a tools/bearssl_amalgamare.py ex vendor/bearssl (BearSSL 7bea48e, MIT) - NE MANU EDITES */
+#define BR_LE_UNALIGNED 0
+#define BR_BE_UNALIGNED 0
 #line 1 "vendor/bearssl/src/inner.h"
 /*
  * Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>

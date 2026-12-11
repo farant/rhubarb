@@ -521,3 +521,52 @@ iter_directoria, lectiones, thesaurus, filum, fabrica green, silva
 57/57, officina 19/19, gesta 7/7, briar 20/20, tessera 15/15, oratio
 19/19 (the suites before the test-only change). officina's amalgam
 regenerated (lectiones is in it).
+
+## 2026-12-11 - the Linux-only failing root tests, triaged
+
+Eight tests failed on Ubuntu (WSL, gcc 13.3 -O2) and nowhere else.
+
+ONE REAL BUG, in the vendored TLS amalgam: `nundinae_apple` -
+`br_md5` of "abc" gave a DIFFERENT digest on every run. BearSSL's
+inner.h turns on BR_LE_UNALIGNED on x86, and then br_dec32le /
+br_enc64le read and write the same byte buffer through different
+union types (br_union_u32, br_union_u64). Upstream compiles each
+source file on its own, so the compiler never sees both sides. In
+our ONE-file amalgam gcc -O2 inlines them into br_md5_out and its
+strict-aliasing pass moves the store after the load: the round ran
+on uninitialised stack. Evidence: -O0 and -O1 right, -O2 wrong and
+different every run, -O2 -fno-strict-aliasing right, sanitizers
+right. Never seen before because the Macs are arm64 (no unaligned
+path) and MSVC has no such pass. SHA-1 and SHA-256 happened to come
+out right, so this was a latent miscompile of anything on x86 gcc
+that uses the amalgam, not only MD5. Fix in the GENERATOR
+(tools/bearssl_amalgamare.py): the amalgam now starts with
+`#define BR_LE_UNALIGNED 0` / `BR_BE_UNALIGNED 0`, i.e. the plain
+byte path every platform, the one arm64 always took. Chosen over
+adding -fno-strict-aliasing because the vendored file is compiled
+from at least four hand-written places (aedilis.stml,
+compile_tests.sh, ludus_tessera, the Windows and Linux runners) and
+a flag would have to be remembered in each. Not measured: speed of
+the byte path on x86 (compilers normally fold it to one load).
+
+FOUR TEST ASSUMPTIONS (BSD userland / macOS), fixed in the tests:
+- processus: `dd bs=256m` - GNU dd rejects the lowercase suffix, so
+  the "big" child exited at once and was never killed for memory.
+  Now `256M` / `8M` (BSD dd takes both).
+- pseudoterminale: `stty -f` is BSD, GNU wants `-F`; and a pty is
+  /dev/ttysNNN on macOS but /dev/pts/N on Linux.
+- aemulator_hospes: `read -d` under /bin/sh - Ubuntu's sh is dash,
+  which has no -d. That one command now runs under /bin/bash.
+- tls_gradus: looped over three transports including SecureTransport;
+  now two off macOS, the convention probatio_tls_servus already had.
+
+NOT BUGS, left red:
+- specula, antiphonale_latus: specula_posix.c is a stub ("inotify
+  nondum"); the pane test expects the watcher. A real port gap.
+- apns_vivum: exit 2, "go deest" - the oracle server needs Go.
+- git: fails only on the detached checkout my WSL script makes.
+
+Linux after: sweep 494/500; root tests 478 green / 11 failing / 76
+not built (was 472 / 17 / 76). The 11: the three above plus git,
+plus the seven shared with Windows (four float digests, generare,
+capsula_caudae, flatura_benchmark).

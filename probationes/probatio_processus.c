@@ -1004,7 +1004,8 @@ _sectio_vicesima_octava (
 }
 
 /* XXIX. tectum memoriae (credo memoria T5): dd cum alveo CCLVI MiB
- * (bs=256m, count=400: ~V s natura) sub tecto LXIV MiB occisus MEMORIA
+ * (bs=256M, count=400: ~V s natura; littera MAGNA - dd GNU parvam
+ * recusat) sub tecto LXIV MiB occisus MEMORIA
  * multo ante finem, descriptio vestigium nominat; dd parvus (VIII MiB)
  * sub eodem tecto intactus; tectum ZEPHYRUM nihil custodit */
 interior vacuum
@@ -1020,13 +1021,13 @@ _sectio_vicesima_nona (
     magnus[0]    = "/bin/dd";
     magnus[I]    = "if=/dev/zero";
     magnus[II]   = "of=/dev/null";
-    magnus[III]  = "bs=256m";
+    magnus[III]  = "bs=256M";
     magnus[IV]   = "count=400";
     magnus[V]    = NIHIL;
     parvus[0]    = "/bin/dd";
     parvus[I]    = "if=/dev/zero";
     parvus[II]   = "of=/dev/null";
-    parvus[III]  = "bs=8m";
+    parvus[III]  = "bs=8M";
     parvus[IV]   = "count=1";
     parvus[V]    = NIHIL;
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));

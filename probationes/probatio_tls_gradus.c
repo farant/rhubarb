@@ -260,8 +260,13 @@ principale (vacuum)
     i32 k;
 
     /* matrix (tls-bearssl R10, tls13 T8): sectiones EAEDEM sub vectura
-     * quaque */
+     * quaque. SecureTransport sub macOS solum (ut
+     * probatio_tls_servus) */
+#ifdef __APPLE__
     per (k = ZEPHYRUM; k < III; k++)
+#else
+    per (k = ZEPHYRUM; k < II; k++)
+#endif
     {
         s32 r;
 
