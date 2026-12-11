@@ -218,6 +218,7 @@ declare -a RADIX_FONTES=(
     "json"
     "fasti"
     "moneta"
+    "fortuita"   # fons fortuitus systematis (moneta; 2026-12-10)
     "scrinium"
     "codificator_terminalis"
     "manus_ludus"

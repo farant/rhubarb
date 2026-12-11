@@ -108,6 +108,7 @@ declare -a RADIX_FONTES=(
     "scrinium"
     "flatura"
     "moneta"
+    "fortuita"       # fons fortuitus systematis (moneta; 2026-12-10)
     "fasti"
     "volumen"
     "hora_hybrida"   # volumen D2: identitas actuum

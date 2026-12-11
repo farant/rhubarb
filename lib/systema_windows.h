@@ -18,5 +18,6 @@
 #include <io.h>       /* _open, _write, _close */
 #include <direct.h>   /* _getcwd, _mkdir */
 #include <process.h>  /* _getpid */
+#include <bcrypt.h>   /* BCryptGenRandom (fortuita.c) */
 
 #endif /* SYSTEMA_WINDOWS_H */

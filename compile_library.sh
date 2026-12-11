@@ -36,6 +36,7 @@ declare -a SOURCE_FILES=(
     "lib/symbola.c"
     "lib/entitas.c"
     "lib/uuid.c"
+    "lib/fortuita.c"
     "lib/graphus_entitatum.c"
     "lib/color.c"
     "lib/thema.c"

@@ -469,3 +469,21 @@ icones, thesaurus green, suites silva 57/57, officina 19/19, oratio
 Aside: the machine bugchecked (0x119, video scheduler) around 20:26
 during these runs. Nothing here uses the GPU; noted in case it recurs
 under load.
+
+## 2026-12-10 (night) - system randomness: lib/fortuita.c
+
+`moneta` is green on Windows: new module `fortuita` (one function,
+`fortuita_systematis`, no fallback; BCryptGenRandom on Windows,
+/dev/urandom elsewhere), and moneta and uuid now draw from it. See
+lib/fortuita.worklog.md for the decisions and the build-list fallout.
+
+Windows root tests 290 green / 9 failing / 266 not built (of 565);
+sweep 464/500. Linux 473 / 16 / 76; sweep 494/500. Mac mini: full
+root suite 548 of 549 (probatio_fiducia_der, the known OpenSSL 4
+one), all 15 subsystem suites green, generata sana, examen-corpus
+holds, lint NOVA 0, formatter conformis on the new files.
+
+Trap: over SSH the Macs run zsh, which does not split `$VAR` into
+words - `bin/fabrica sanare $LIST` passed one argument and fabrica
+answered "a nulla actione productum". Put such loops in a script run
+by `sh`.
