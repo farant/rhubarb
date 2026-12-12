@@ -296,6 +296,7 @@ declare -a RADIX_FONTES=(
     "aead"           # arca-plan-1 T1: tls13_recordum eo utitur
     "tls13_recordum"
     "fiducia_posix"
+    "fiducia_catena"
     "tls13"
     "tls_bearssl"
     "tls_securetransport_posix"

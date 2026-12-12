@@ -643,3 +643,19 @@ lib/nomina_windows.c, see lib/nomina_windows.worklog.md. The lookup
 runs in the process itself and a real name makes the caller wait;
 the asynchronous form is a later step. probatio_nomina and
 probatio_tcp_incipere build and pass on Windows.
+
+## 2026-12-11 - tls.c compiles on Windows (step 4 of the network stack)
+
+Two waits and a sleep moved onto fossa, see lib/tls.worklog.md.
+Sweep 469/504 with the tls.c pin removed. Root tests unchanged at
+299 / 10 / 257: every TLS test now stops one layer further on, at
+certificate trust (fiducia has no Windows variant), at the
+SecureTransport stub, or at the test server helper.
+
+## 2026-12-11 - certificate trust on Windows (step 5)
+
+The Windows trust file and the shared fiducia_catena module, see
+lib/fiducia_windows.worklog.md; plus the stub
+lib/tls_securetransport_windows.c. Real TLS handshakes work from
+Windows by hand. The TLS tests still do not build there: their test
+server and certificate generator need child processes.

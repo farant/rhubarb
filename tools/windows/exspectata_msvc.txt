@@ -38,5 +38,4 @@ lib/tcp_posix.c	caput abest: sys/time.h
 lib/terminalis_posix.c	caput abest: termios.h
 lib/tessera_es256.c	caput abest: unistd.h
 lib/testa_android.c	caput abest: android/native_activity.h
-lib/tls.c	caput abest: poll.h
 lib/vates.c	C4013 'nanosleep' undefined; assuming extern returning int

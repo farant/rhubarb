@@ -14,9 +14,8 @@
 #include "tls_bearssl.h"
 #include "tls_tls13.h"
 #include "lectiones.h"
-#include <poll.h>
+#include "fossa.h"
 #include <string.h>
-#include <unistd.h>
 
 /* ordinaria domus: TLS 1.3 proprius (tls13 T8), hospites 1.2 per
  * descensum BearSSL cum signo DOWNGRD. RHUBARB_TLS=bearssl: solum 1.2
@@ -207,12 +206,12 @@ interior b32
 _scribibilis (
     TcpConnexio* tcp)
 {
-    structura pollfd pf;
+    FossaExspectata f;
 
-    pf.fd       = (integer)tcp_obtinere_fd(tcp);
-    pf.events   = POLLOUT;
-    pf.revents  = ZEPHYRUM;
-    redde poll(&pf, I, ZEPHYRUM) > ZEPHYRUM;
+    f.fossa    = (integer)tcp_obtinere_fd(tcp);
+    f.petita   = FOSSA_SCRIBERE;
+    f.reddita  = ZEPHYRUM;
+    redde fossa_exspectare(&f, I, ZEPHYRUM) > ZEPHYRUM;
 }
 
 interior chorda
@@ -226,7 +225,10 @@ _causa (
 }
 
 /* gradatim: hospes 1.2 -> fossa redintegratur (non-blocans), deinde
- * _connexionem_novam_perficere (SCRIBERE donec connexa) */
+ * _connexionem_novam_perficere (SCRIBERE donec connexa). In Windows
+ * NUMERUS FOSSAE post redintegrationem MUTATUR (tcp.h): vocans post
+ * TLS_GRADUS_SCRIBERE tcp_obtinere_fd iterum roget et in reactore
+ * iterum inscribat (http_vocatio et http2_nexus id iam faciunt) */
 interior TlsGradus
 _descendere_gradatim (
     TlsConnexio* c)
@@ -600,7 +602,8 @@ tls_mittere_omnia (
         }
         si (n <= ZEPHYRUM)
         {
-            (vacuum)usleep(M);
+            /* I ms dormire (sine fossis exspectatio dormit) */
+            (vacuum)fossa_exspectare(NIHIL, ZEPHYRUM, I);
             perge;
         }
         totalis += (i32)n;
