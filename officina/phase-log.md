@@ -7103,3 +7103,35 @@ out and pass alone with IDENTICAL instruction counts (sonus
 1,597,904,982; sigillum 1,146,861,546). Cursor gate 199/199.
 Speed not re-measured: straight-line native code is unchanged; a call
 inside a group costs a 4-instruction address load instead of 1-4.
+
+## 2026-12-10 — M5b II.9: the refusal text split
+
+INTENTIO. Plan task 9 (C3, spec VI.5): "vocat $x interpretatum" was
+used both for a refused house function and for a callee that is not
+in the world at all. Fran kept the plan's text for the second case
+("keeping the plan sounds good"), knowing it is slightly off for
+unloaded vendor code (sqlite3_prepare_v2, 762 functions).
+
+RELATIO. Backend: callee not in the linked world ->
+"vocat $x: aedificatum deest"; refused house function -> old text.
+A failed group wraps whichever applies. Census: the new form goes
+straight to "vocatum absens: x" (no second lookup); the old lookup
+branch stays as a defence.
+
+Census, whole world: output byte-identical to II.8 (11,614 / 13,068,
+88.8%, same root lines). In the table's cause column 144 functions
+now carry the new text and 1,277 the old one.
+
+Tests: nativum section "recusatio nominata" (missing callee -> new
+text; refused house callee -> old; a caller one level above the
+missing callee -> old, naming the house function; failed group wraps
+the new text; refused functions still run interpreted); the old
+"$ignota" assertion and the census fixture's cause column updated.
+Red first (6/8, 37/38, 14/17). Officina 20/20; amalgam VERIFICATUM;
+NOVA 0; cursor gate 199/199. No full sweep: neither the interpreter
+nor the lexicon is touched.
+
+Plants: 4 (texts swapped both ways; census not reading the new form;
+census root without the title). All red, sources IDEM. The machine
+slept during the two census plants (wall times of hours); both
+completed red then green.

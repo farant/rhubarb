@@ -909,7 +909,11 @@ _vocatum_resolvere (
         redde VOCATUS_AEDIFICATUM((s32)((constans ConexioDescriptor*)
             symbolum->sedes)->index);
     }
-    sprintf(nuntius, "vocat $%.*s interpretatum",
+    /* symbolum in mundo nexo non est (functio hospitis sine
+     * aedificato, aut codex non oneratus): textus PROPRIUS (M5b II.9,
+     * C3). 'vocat $x interpretatum' functioni DOMUS recusatae
+     * reservatur (_clausuram_compilare). */
+    sprintf(nuntius, "vocat $%.*s: aedificatum deest",
         (symbolum->titulus.mensura < LXXX)
             ? (int)symbolum->titulus.mensura : LXXX,
         (constans character*)symbolum->titulus.datum);

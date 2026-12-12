@@ -1019,12 +1019,12 @@ _sectio_census_fixi (
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_gyrus_a\tRECUSATA\t"
         "circulus: $fixum_census_gyrus_b recusatum: "
-        "vocat $census_hospes_absens interpretatum\t"
+        "vocat $census_hospes_absens: aedificatum deest\t"
         "vocatum absens: census_hospes_absens\n", piscina));
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_gyrus_b\tRECUSATA\t"
         "circulus: $fixum_census_gyrus_b recusatum: "
-        "vocat $census_hospes_absens interpretatum\t"
+        "vocat $census_hospes_absens: aedificatum deest\t"
         "vocatum absens: census_hospes_absens\n", piscina));
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_rota_a\tRECUSATA\t"
@@ -1033,7 +1033,7 @@ _sectio_census_fixi (
         "dorsum: aedificatum interpretis solius\n", piscina));
     CREDO_CHORDA_CONTINET(tabula, chorda_ex_literis(
         "\tfixum_census_hospes\tRECUSATA\t"
-        "vocat $census_hospes_absens interpretatum\t"
+        "vocat $census_hospes_absens: aedificatum deest\t"
         "vocatum absens: census_hospes_absens\n", piscina));
 
     /* -minimum: 45.4% infra XLVI (exitus I), non infra XLV */

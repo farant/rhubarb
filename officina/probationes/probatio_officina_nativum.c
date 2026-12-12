@@ -3106,7 +3106,7 @@ _sectio_dorsum_aedificata (
     CREDO_FALSUM (machinula_nativum_compilare(m, _ch("ignotam"),
         &causa));
     CREDO_VERUM (chorda_aequalis_literis(causa,
-        "vocat $ignota interpretatum"));
+        "vocat $ignota: aedificatum deest"));
 
     /* superficies pontis publica */
     CREDO_VERUM (machinula_aedificatum_quaerere(_ch("strlen"))
@@ -7416,6 +7416,88 @@ _causa_recusationis_est (
     redde VERUM;
 }
 
+/* M5b II.9 (C3): textus recusationis duo. 'vocat $x interpretatum' =
+ * x functio DOMUS est quae ipsa recusata est (interpretata manet);
+ * 'vocat $x: aedificatum deest' = x in mundo nexo non est (functio
+ * hospitis sine aedificato, aut codex non oneratus). Textus vetus
+ * pro casu altero numquam. */
+interior vacuum
+_sectio_recusatio_nominata (
+    CredoContextus* c)
+{
+       Machinula* m;
+    StatusCursus  s;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina,
+        "modulus \"probatio/recusatio_nominata.medulla\"\n"
+        "\n"
+        "externum $nusquam_definita (s32) -> s32\n"
+        "\n"
+        "functio $domus_mala (s32 %a) -> s32\n"
+        "@initium:\n"
+        "    %f = movere.f64 1.5\n"
+        "    %p = et.f64 %f, %f\n"
+        "    %b = addere.s32 %a, 1\n"
+        "    redde %b\n"
+        "\n"
+        "functio $domus_vocans (s32 %a) -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $domus_mala, s32 %a\n"
+        "    redde %t\n"
+        "\n"
+        "functio $hospitem_vocans (s32 %a) -> s32\n"
+        "@initium:\n"
+        "    %c = minor.s32 %a, 100\n"
+        "    ramus %c -> @sine | @cum\n"
+        "@sine:\n"
+        "    redde 7\n"
+        "@cum:\n"
+        "    %t = vocare.s32 $nusquam_definita, s32 %a\n"
+        "    redde %t\n"
+        "\n"
+        "functio $supra_hospitem (s32 %a) -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $hospitem_vocans, s32 %a\n"
+        "    redde %t\n"
+        "\n"
+        GRADUS_CIRCULI("rota_a", "1", "rota_b")
+        "functio $rota_b (s32 %n) -> s32\n"
+        "@initium:\n"
+        "    %c = minor.s32 %n, 100\n"
+        "    ramus %c -> @sine | @cum\n"
+        "@sine:\n"
+        "    %r = vocare.s32 $rota_a, s32 %n\n"
+        "    redde %r\n"
+        "@cum:\n"
+        "    %t = vocare.s32 $nusquam_definita, s32 %n\n"
+        "    redde %t\n"
+        "\n"
+        "functio $m_hospes () -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $supra_hospitem, s32 5\n"
+        "    redde %t\n");
+    CREDO_NECESSE_NON_NIHIL (m);
+    /* vocata in mundo non est: textus NOVUS */
+    CREDO_VERUM (_causa_recusationis_est(m, "hospitem_vocans",
+        "vocat $nusquam_definita: aedificatum deest"));
+    /* vocata functio domus recusata: textus VETUS */
+    CREDO_VERUM (_causa_recusationis_est(m, "domus_vocans",
+        "vocat $domus_mala interpretatum"));
+    /* vocans functionis quae hospitem absentem vocat: vocata eius
+     * functio domus est - textus vetus, illam nominans */
+    CREDO_VERUM (_causa_recusationis_est(m, "supra_hospitem",
+        "vocat $hospitem_vocans interpretatum"));
+    /* grex: causa interior textum novum fert */
+    CREDO_VERUM (_causa_recusationis_est(m, "rota_a",
+        "circulus: $rota_b recusatum: "
+        "vocat $nusquam_definita: aedificatum deest"));
+    /* recusatae interpretatae currunt (ramus sine vocata absente) */
+    s = _statum_capere(c->piscina, m, "m_hospes");
+    CREDO_AEQUALIS_S32 (s.genus, MACHINULA_BENE);
+    CREDO_VERUM (s.codex == (s64)VII);
+}
+
 interior vacuum
 _sectio_dorsum_circulus (
     CredoContextus* c)
@@ -8078,6 +8160,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         _sectionem_purgare, NIHIL, NIHIL },
     { "dorsum circulus", _sectio_dorsum_circulus, _sectionem_parare,
         _sectionem_purgare, NIHIL, NIHIL },
+    { "recusatio nominata", _sectio_recusatio_nominata,
+        _sectionem_parare, _sectionem_purgare, NIHIL, NIHIL },
     /* gravis: recursio INTERPRETATA sine fine (collatio classis
      * 'recursio') stivam regionis machinulae totam tangit - apex
      * ~CDXXXII MiB; cursus nativus stivam hospitis VIII MiB solum */

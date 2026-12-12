@@ -118,3 +118,15 @@ Not done: one bad member blocks its whole group (plan). Letting good
 members call a bad one through the interpreter is a different
 mechanism (native code calling interpreted code); the census's
 "circulus" rows show what it would be worth.
+
+## 2026-12-10 — M5b II.9: two refusal texts for a call
+
+`_vocatum_resolvere` falls through when the callee symbol is neither
+an interpreted function nor a built-in: it is not in the linked world
+(host function with no built-in, or code never loaded - vendor, .m).
+That case now reads "vocat $x: aedificatum deest". "vocat $x
+interpretatum" is left to `_clausuram_compilare` alone: x is a house
+function that was itself refused. The backend cannot tell a missing
+libc built-in from unloaded vendor code (both are an unresolved
+symbol), so one text covers both; the census root line "vocatum
+absens: x" stays the neutral name.

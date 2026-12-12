@@ -8,11 +8,15 @@
  *
  *   === CENSUS NATIVUS: N compilatae | M recusatae / K (P%) ===
  *
- * CAUSA RADICALIS. Dorsum vocantem cuius vocata nativa non est
- * textu 'vocat $x interpretatum' recusat - textus causam veram
- * celat. Census catenam sequitur:
+ * CAUSA RADICALIS. Dorsum vocantem cuius vocata functio domus
+ * recusata est textu 'vocat $x interpretatum' recusat - textus causam
+ * veram celat. Census catenam sequitur:
  *   - x functio mundi et ipsa recusata: vocans sub causa radicali
  *     ipsius x numeratur;
+ *   - 'vocat $x: aedificatum deest' (M5b II.9: x in mundo nexo non
+ *     est - functio hospitis sine aedificato, aut functio domus extra
+ *     mundum: vendor, .m): 'vocatum absens: x' - linea una per
+ *     titulum;
  *   - catena ad functionem iam in catena redit: 'recursio mutua'
  *     (a M5b II.8 dorsum circulos ut greges compilat - linea haec
  *     vacua esse debet);
@@ -377,25 +381,27 @@ _comites_demittere (
 
 #define PRAEFIXUM_VOCAT  "vocat $"
 #define SUFFIXUM_VOCAT   " interpretatum"
+#define SUFFIXUM_DEEST   ": aedificatum deest"
 #define RADIX_RECURSIO   "recursio mutua"
 #define RADIX_ABSENS     "vocatum absens: "
 /* dorsum titulum vocati in textu ad LXXX octetos truncat */
 #define TITULUS_IN_CAUSA LXXX
 
-/* 'vocat $x interpretatum' -> x (in loco); FALSUM si forma alia */
+/* 'vocat $x<suffixum>' -> x (in loco); FALSUM si forma alia */
 hic_manens b32
 _vocatum_ex_causa (
-    chorda  causa,
-    chorda* vocatum_out)
+                chorda  causa,
+    constans character* suffixum_textus,
+                chorda* vocatum_out)
 {
     i32 praefixum  = (i32)strlen(PRAEFIXUM_VOCAT);
-    i32 suffixum   = (i32)strlen(SUFFIXUM_VOCAT);
+    i32 suffixum   = (i32)strlen(suffixum_textus);
 
     si (   causa.mensura <= praefixum + suffixum
         || memcmp(causa.datum, PRAEFIXUM_VOCAT,
                (memoriae_index)praefixum) != ZEPHYRUM
         || memcmp(causa.datum + causa.mensura - suffixum,
-               SUFFIXUM_VOCAT, (memoriae_index)suffixum) != ZEPHYRUM)
+               suffixum_textus, (memoriae_index)suffixum) != ZEPHYRUM)
     {
         redde FALSUM;
     }
@@ -562,7 +568,13 @@ _radicem_quaerere (
         }
     }
     s->radix = efficax;
-    si (_vocatum_ex_causa(efficax, &vocatum))
+    si (_vocatum_ex_causa(efficax, SUFFIXUM_DEEST, &vocatum))
+    {
+        /* dorsum ipsum dicit: vocata in mundo non est */
+        s->radix = chorda_concatenare(
+            chorda_ex_literis(RADIX_ABSENS, piscina), vocatum, piscina);
+    }
+    alioquin si (_vocatum_ex_causa(efficax, SUFFIXUM_VOCAT, &vocatum))
     {
         vocata = _vocatam_quaerere(conexio, fons, vocatum);
         si (vocata == -I)
