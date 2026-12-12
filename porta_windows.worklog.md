@@ -711,3 +711,31 @@ to the read ledger as the database library gives them, which on
 Windows is with backslashes, so the ledger held two forms of the
 same path. The ledger now turns them to forward slashes on Windows
 before it writes a line.
+
+## 2026-12-12 - step 10: child processes on Windows
+
+New lib/processus_windows.c; the library's test now starts itself as
+its child, so it needs no shell and is the same on every system.
+Details and the list of differences are in
+lib/processus_windows.worklog.md. Before this step 30 Windows tests
+failed to link on the three process functions.
+
+Windows root tests after the step: 411 green, 18 failing, 139 not
+built (before: 403 / 10 / 155). The eight new failures are tests that
+link for the first time and then need something this machine lacks or
+show a gap of their own; none is in the process library:
+- probatio_fiducia, _der, _diffisa start a shell script that makes
+  certificates;
+- probatio_natura_canones, _glossae, _quaesitor need house programs
+  under bin/ that are not built on Windows;
+- probatio_git: a path in a work tree's ".git" file comes back in a
+  form the test does not expect (not looked into);
+- probatio_silex: files come back with "\r\n" line ends, then a
+  crash (not looked into).
+
+Two traps met in the test on the Mac. The child's environment cannot
+be compared as a whole list: macOS adds variables of its own to a
+child, so the mode prints named variables and says which are absent.
+And the static checker rejects a section that reaches a writable
+file-level array; the two path buffers live inside the set-up
+function and sections see them through pointers to constant text.

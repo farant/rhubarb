@@ -1,8 +1,10 @@
 /* probatio_processus.c - Probationes bibliothecae processuum.
  *
- * OFFLINE integre: /bin/echo, /bin/sh, /bin/cat et stipes localis
- * sola adhibentur - nulla rete, nullus daemon, nullum binarium
- * generatum.
+ * OFFLINE integre: infans est PROGRAMMA HOC IPSUM, cum "--infans
+ * <modus>" denuo vocatum (vide _infans). Nulla concha: /bin/sh in
+ * Windows non est, et bibliotheca ipsa concham non pollicetur - concha
+ * solum via commoda erat infantem male se gerentem parandi. Sic
+ * probatio una in omni systemate eadem asserit.
  *
  * Probat inter alia duas res quas system() praestare NON potest et
  * propter quas haec bibliotheca exsistit:
@@ -12,17 +14,355 @@
  */
 
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "../lib/systema_windows.h"   /* ANTE latina */
+#include <fcntl.h>
+#endif
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
 #include "credo.h"
 #include "processus.h"
+#include "fossa.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifndef _WIN32
 #include <signal.h>
 #include <sys/types.h>
+#include <unistd.h>
+#endif
+
+#define VIA_MAXIMA 4096
+
+/* via absoluta programmatis huius (separatores "/"), directorium eius
+ * et nomen nudum - ex quibus vector infantis fit */
+hic_manens constans character* _via_propria           = "";
+hic_manens constans character* _directorium_proprium  = "";
+hic_manens constans character* _nomen_proprium        = "";
+
+interior vacuum
+_viam_propriam_parare (
+    constans character* argumentum)
+{
+    /* alvei hic manent; sectiones eos per indices constantes solum
+     * LEGUNT (semel implentur, ante suitam) */
+    hic_manens character  _via_alveus[VIA_MAXIMA];
+    hic_manens character  _directorium_alveus[VIA_MAXIMA];
+               character* p;
+               character* ultima = NIHIL;
+
+#ifdef _WIN32
+    (vacuum)argumentum;
+    si (GetModuleFileNameA(NIHIL, _via_alveus,
+        (DWORD)(VIA_MAXIMA - I)) == ZEPHYRUM)
+    {
+        _via_alveus[0] = '\0';
+    }
+#else
+    si (realpath(argumentum, _via_alveus) == NIHIL)
+    {
+        _via_alveus[0] = '\0';
+    }
+#endif
+    per (p = _via_alveus; *p != '\0'; p++)
+    {
+        si (*p == '\\')
+        {
+            *p = '/';
+        }
+        si (*p == '/')
+        {
+            ultima = p;
+        }
+    }
+    strcpy(_directorium_alveus, _via_alveus);
+    si (ultima != NIHIL)
+    {
+        _directorium_alveus[ultima - _via_alveus]  = '\0';
+        _nomen_proprium                            = ultima + I;
+    }
+    _via_propria           = _via_alveus;
+    _directorium_proprium  = _directorium_alveus;
+}
+
+/* vector infantis: programma hoc cum modo et argumentis duobus ad
+ * summum (NIHIL = finis). Tabula VI elementa capiat. */
+interior vacuum
+_infantem_parare (
+    constans character** argumenta,
+    constans character*  modus,
+    constans character*  primum,
+    constans character*  secundum)
+{
+    argumenta[0]    = _via_propria;
+    argumenta[I]    = "--infans";
+    argumenta[II]   = modus;
+    argumenta[III]  = primum;
+    argumenta[IV]   = (primum != NIHIL) ? secundum : NIHIL;
+    argumenta[V]    = NIHIL;
+}
+
+interior vacuum
+_dormire (
+    s32 ms)
+{
+    (vacuum)fossa_exspectare(NIHIL, ZEPHYRUM, ms);
+}
+
+/* vivitne processus 'pid'? (POSIX: larva nondum messa adhuc vivit) */
+interior b32
+_vivit (
+    s32 pid)
+{
+#ifdef _WIN32
+    HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)pid);
+       b32 vivus;
+
+    si (h == NIHIL)
+    {
+        redde FALSUM;
+    }
+    vivus = (WaitForSingleObject(h, 0) == WAIT_TIMEOUT)
+        ? VERUM : FALSUM;
+    CloseHandle(h);
+    redde vivus;
+#else
+    redde (kill((pid_t)pid, 0) == ZEPHYRUM) ? VERUM : FALSUM;
+#endif
+}
+
+interior vacuum
+_necare (
+    s32 pid)
+{
+#ifdef _WIN32
+    HANDLE h = OpenProcess(PROCESS_TERMINATE, FALSE, (DWORD)pid);
+
+    si (h != NIHIL)
+    {
+        (vacuum)TerminateProcess(h, I);
+        CloseHandle(h);
+    }
+#else
+    (vacuum)kill((pid_t)pid, SIGKILL);
+#endif
+}
+
+/* usque ad II s exspectare donec 'pid' abierit */
+interior vacuum
+_mortem_exspectare (
+    s32 pid)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < CC && _vivit(pid); k++)
+    {
+        _dormire(X);
+    }
+}
+
+
+/* ==============================================================
+ * INFANS - modi quos probatio de se ipsa vocat
+ * ============================================================== */
+
+/* nepotem generare qui 'ms' dormit. tacitus: effusionem et
+ * erratum claudit; aliter fistulas avi TENET (ssh ControlPersist).
+ * Redde pid, ZEPHYRUM si generatio fallit. */
+interior s32
+_nepotem_generare (
+    constans character* ms,
+                   b32  tacitus)
+{
+#ifdef _WIN32
+    intptr_t h = _spawnl(_P_NOWAIT, _via_propria, "infans",
+        "--infans", tacitus ? "claude" : "dormi", ms, NIHIL);
+
+    si (h == (intptr_t)-I)
+    {
+        redde ZEPHYRUM;
+    }
+    redde (s32)GetProcessId((HANDLE)h);
+#else
+    pid_t pid = fork();
+
+    si (pid == (pid_t)ZEPHYRUM)
+    {
+        si (tacitus)
+        {
+            fclose(stdout);
+            fclose(stderr);
+        }
+        _dormire((s32)atoi(ms));
+        _exit(ZEPHYRUM);
+    }
+    redde (pid > (pid_t)ZEPHYRUM) ? (s32)pid : ZEPHYRUM;
+#endif
+}
+
+interior s32
+_infans (
+       integer   argc,
+     character** argv)
+{
+    constans character* modus   = argv[II];
+    constans character* primum  = (argc > III) ? argv[III] : "0";
+               integer  k;
+
+#ifdef _WIN32
+    /* modus textus "\n" in "\r\n" verteret */
+    (vacuum)_setmode(_fileno(stdout), _O_BINARY);
+    (vacuum)_setmode(_fileno(stderr), _O_BINARY);
+#endif
+
+    /* dic: argumenta spatiis iuncta + linea nova (ut echo) */
+    si (strcmp(modus, "dic") == ZEPHYRUM)
+    {
+        per (k = III; k < argc; k++)
+        {
+            printf("%s%s", (k > III) ? " " : "", argv[k]);
+        }
+        printf("\n");
+        redde ZEPHYRUM;
+    }
+    /* argumenta: quodque inter uncos, linea propria */
+    si (strcmp(modus, "argumenta") == ZEPHYRUM)
+    {
+        per (k = III; k < argc; k++)
+        {
+            printf("[%s]\n", argv[k]);
+        }
+        redde ZEPHYRUM;
+    }
+    si (strcmp(modus, "exi") == ZEPHYRUM)
+    {
+        redde (s32)atoi(primum);
+    }
+    /* ambo: linea in effusionem, linea in erratum, codex datus */
+    si (strcmp(modus, "ambo") == ZEPHYRUM)
+    {
+        printf("ad-effusionem\n");
+        fflush(stdout);
+        fprintf(stderr, "ad-erratum\n");
+        redde (s32)atoi(primum);
+    }
+    si (strcmp(modus, "dormi") == ZEPHYRUM)
+    {
+        _dormire((s32)atoi(primum));
+        redde ZEPHYRUM;
+    }
+    /* flumen: MMM lineae (plus quam sinus fistulae) */
+    si (strcmp(modus, "flumen") == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < 3000; k++)
+        {
+            printf("linea-longa-ad-sacculum-implendum\n");
+        }
+        redde ZEPHYRUM;
+    }
+    /* claude: fistulas claudit sed vivere pergit */
+    si (strcmp(modus, "claude") == ZEPHYRUM)
+    {
+        fclose(stdout);
+        fclose(stderr);
+        _dormire((s32)atoi(primum));
+        redde ZEPHYRUM;
+    }
+    /* nepos: salutat, nepotem fistulas tenentem relinquit, abit */
+    si (strcmp(modus, "nepos") == ZEPHYRUM)
+    {
+        printf("salve\n");
+        fflush(stdout);
+        (vacuum)_nepotem_generare(primum, FALSUM);
+        redde ZEPHYRUM;
+    }
+    /* nepos_tacitus: nepotem tacitum relinquit, pid eius nuntiat */
+    si (strcmp(modus, "nepos_tacitus") == ZEPHYRUM)
+    {
+        printf("%d\n", (integer)_nepotem_generare(primum, VERUM));
+        redde ZEPHYRUM;
+    }
+    /* ubi: directorium currens, separatores "/" */
+    si (strcmp(modus, "ubi") == ZEPHYRUM)
+    {
+        character  via[VIA_MAXIMA];
+        character* p;
+
+#ifdef _WIN32
+        si (_getcwd(via, VIA_MAXIMA) == NIHIL)
+#else
+        si (getcwd(via, VIA_MAXIMA) == NIHIL)
+#endif
+        {
+            redde I;
+        }
+        per (p = via; *p != '\0'; p++)
+        {
+            si (*p == '\\')
+            {
+                *p = '/';
+            }
+        }
+        printf("%s\n", via);
+        redde ZEPHYRUM;
+    }
+    /* ambitus: pro quoque nomine dato "N=V" aut "N abest". Non index
+     * totus: systema infanti variabiles suas addere potest (macOS). */
+    si (strcmp(modus, "ambitus") == ZEPHYRUM)
+    {
+        per (k = III; k < argc; k++)
+        {
+            constans character* valor = getenv(argv[k]);
+
+            si (valor != NIHIL)
+            {
+                printf("%s=%s\n", argv[k], valor);
+            }
+            alioquin
+            {
+                printf("%s abest\n", argv[k]);
+            }
+        }
+        redde ZEPHYRUM;
+    }
+    si (strcmp(modus, "pid") == ZEPHYRUM)
+    {
+#ifdef _WIN32
+        printf("%d\n", (integer)_getpid());
+#else
+        printf("%d\n", (integer)getpid());
+#endif
+        redde ZEPHYRUM;
+    }
+    /* memoria: tot MiB allocat ET tangit, deinde tot ms dormit */
+    si (strcmp(modus, "memoria") == ZEPHYRUM)
+    {
+        memoriae_index n = (memoriae_index)atoi(primum)
+            * (memoriae_index)MXXIV * (memoriae_index)MXXIV;
+           volatile i8* m = (volatile i8*)malloc(n);
+        memoriae_index  i;
+                   i32  summa = ZEPHYRUM;
+
+        si (m == NIHIL)
+        {
+            redde I;
+        }
+        per (i = ZEPHYRUM; i < n; i += (memoriae_index)MXXIV)
+        {
+            m[i] = (i8)I;
+        }
+        _dormire((argc > IV) ? (s32)atoi(argv[IV]) : ZEPHYRUM);
+        per (i = ZEPHYRUM; i < n; i += (memoriae_index)MXXIV)
+        {
+            summa += (i32)m[i];
+        }
+        redde (summa > ZEPHYRUM) ? ZEPHYRUM : I;
+    }
+    fprintf(stderr, "infans: modus ignotus '%s'\n", modus);
+    redde II;
+}
 
 /* chordam ut litterae NUL-terminatas in piscina (pro strstr/strcmp) */
 interior constans character*
@@ -54,12 +394,10 @@ _sectio_prima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0]   = "/bin/echo";
-        argumenta[I]   = "salve";
-        argumenta[II]  = NIHIL;
+        _infantem_parare(argumenta, "dic", "salve", NIHIL);
         r              = processus_exsequi(argumenta, 5000, piscina);
 
         CREDO_VERUM (r.successus);
@@ -82,13 +420,10 @@ _sectio_secunda (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "exit 5";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "exi", "5", NIHIL);
         r               = processus_exsequi(argumenta, 5000, piscina);
 
         CREDO_VERUM (r.successus);
@@ -106,15 +441,12 @@ _sectio_tertia (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
         constans character* ef;
         constans character* er;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "echo ad-effusionem; echo ad-erratum 1>&2";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "ambo", "0", NIHIL);
         r               = processus_exsequi(argumenta, 5000, piscina);
 
         CREDO_VERUM (r.successus);
@@ -139,14 +471,14 @@ _sectio_quarta (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
         constans character* ef;
 
-        argumenta[0] = "/bin/echo";
-        argumenta[I] = "spatium 'virgula' \"duplex\" ; rm -rf /\n"
+        _infantem_parare(argumenta, "dic", NIHIL, NIHIL);
+        argumenta[III] = "spatium 'virgula' \"duplex\" ; rm -rf /\n"
             "linea nova";
-        argumenta[II]  = NIHIL;
+        argumenta[IV]  = NIHIL;
         r              = processus_exsequi(argumenta, 5000, piscina);
 
         CREDO_VERUM (r.successus);
@@ -167,13 +499,10 @@ _sectio_quinta (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "sleep 10";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "dormi", "10000", NIHIL);
         r               = processus_exsequi(argumenta, 300, piscina);
 
         CREDO_FALSUM (r.successus);
@@ -207,13 +536,10 @@ _sectio_sexta (
 
         /* contra: processus VERUS qui 127 reddit */
         {
-            constans character* arg2[IV];
+            constans character* arg2[VI];
              ProcessusResultus  r2;
 
-            arg2[0]    = "/bin/sh";
-            arg2[I]    = "-c";
-            arg2[II]   = "exit 127";
-            arg2[III]  = NIHIL;
+            _infantem_parare(arg2, "exi", "127", NIHIL);
             r2         = processus_exsequi(arg2, 5000, piscina);
 
             CREDO_VERUM (r2.successus);
@@ -232,14 +558,10 @@ _sectio_septima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0] = "/bin/sh";
-        argumenta[I] = "-c";
-        argumenta[II] = "i=0; while [ $i -lt 3000 ]; do "
-            "echo linea-longa-ad-sacculum-implendum; i=$((i+1)); done";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "flumen", NIHIL, NIHIL);
         r               = processus_exsequi(argumenta, 10000, piscina);
 
         CREDO_VERUM (r.successus);
@@ -293,16 +615,12 @@ _sectio_nona (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  obstans;
          ProcessusResultus  incrementalis;
                  Processus* p;
 
-        argumenta[0] = "/bin/sh";
-        argumenta[I] = "-c";
-        argumenta[II] = "echo ad-effusionem; echo ad-erratum 1>&2;"
-            " exit 3";
-        argumenta[III] = NIHIL;
+        _infantem_parare(argumenta, "ambo", "3", NIHIL);
 
         obstans = processus_exsequi(argumenta, 5000, piscina);
 
@@ -345,15 +663,12 @@ _sectio_decima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  r;
                        i32  pulsus = ZEPHYRUM;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "sleep 0.3";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "dormi", "300", NIHIL);
 
         p = processus_incipere(argumenta, 10000, piscina);
         CREDO_NON_NIHIL (p);
@@ -386,15 +701,12 @@ _sectio_decima_prima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  r;
                        i32  pulsus = ZEPHYRUM;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "sleep 10";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "dormi", "10000", NIHIL);
 
         p = processus_incipere(argumenta, 300, piscina);
         CREDO_NON_NIHIL (p);
@@ -423,15 +735,12 @@ _sectio_decima_secunda (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  r;
                        i32  i;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "sleep 10";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "dormi", "10000", NIHIL);
 
         p = processus_incipere(argumenta, 30000, piscina);
         CREDO_NON_NIHIL (p);
@@ -489,14 +798,12 @@ _sectio_decima_quarta (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  prima;
          ProcessusResultus  secunda;
 
-        argumenta[0]   = "/bin/echo";
-        argumenta[I]   = "salve";
-        argumenta[II]  = NIHIL;
+        _infantem_parare(argumenta, "dic", "salve", NIHIL);
 
         p = processus_incipere(argumenta, 5000, piscina);
         CREDO_NON_NIHIL (p);
@@ -525,16 +832,12 @@ _sectio_decima_quinta (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  r;
                        i32  pulsus = ZEPHYRUM;
 
-        argumenta[0] = "/bin/sh";
-        argumenta[I] = "-c";
-        argumenta[II] = "i=0; while [ $i -lt 3000 ]; do "
-            "echo linea-longa-ad-sacculum-implendum; i=$((i+1)); done";
-        argumenta[III] = NIHIL;
+        _infantem_parare(argumenta, "flumen", NIHIL, NIHIL);
 
         p = processus_incipere(argumenta, 10000, piscina);
         CREDO_NON_NIHIL (p);
@@ -607,13 +910,10 @@ _sectio_decima_septima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "echo salve; sleep 30 &";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "nepos", "8000", NIHIL);
         r               = processus_exsequi(argumenta, 10000, piscina);
 
         CREDO_VERUM (r.successus);
@@ -637,15 +937,12 @@ _sectio_decima_octava (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  r;
                        i32  pulsus = ZEPHYRUM;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "echo salve; sleep 30 &";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "nepos", "8000", NIHIL);
 
         p = processus_incipere(argumenta, 10000, piscina);
         CREDO_NON_NIHIL (p);
@@ -706,13 +1003,10 @@ _sectio_vicesima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "exec >&- 2>&-; sleep 3";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "claude", "3000", NIHIL);
         r               = processus_exsequi(argumenta, 500, piscina);
 
         CREDO_FALSUM (r.successus);
@@ -735,15 +1029,12 @@ _sectio_vicesima_prima (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
                  Processus* p;
          ProcessusResultus  r;
                        i32  pulsus = ZEPHYRUM;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "exec >&- 2>&-; sleep 3";
-        argumenta[III]  = NIHIL;
+        _infantem_parare(argumenta, "claude", "3000", NIHIL);
 
         p = processus_incipere(argumenta, 500, piscina);
         CREDO_NON_NIHIL (p);
@@ -771,19 +1062,26 @@ _sectio_vicesima_secunda (
 
     piscina = c->piscina;
     {
-         constans character* argumenta[II];
+         constans character* argumenta[VI];
           ProcessusOptiones  optiones;
           ProcessusResultus  r;
+                  character  exspectata[VIA_MAXIMA + II];
 
-        argumenta[0] = "/bin/pwd";
-        argumenta[I] = NIHIL;
+        _infantem_parare(argumenta, "ubi", NIHIL, NIHIL);
         memset(&optiones, ZEPHYRUM, magnitudo(optiones));
-        optiones.directorium = "/usr/bin";
+        optiones.directorium = _directorium_proprium;
         optiones.ambitus = NIHIL;
         r = processus_exsequi_cum(argumenta, &optiones, 5000, piscina);
         CREDO_VERUM (r.successus);
+        sprintf(exspectata, "%s\n", _directorium_proprium);
+#ifdef _WIN32
+        /* littera agri et forma nominum a systemate normantur */
+        CREDO_VERUM (_stricmp(_litterae_ex(piscina, r.effusio),
+            exspectata) == ZEPHYRUM);
+#else
         CREDO_VERUM (strcmp(_litterae_ex(piscina, r.effusio),
-            "/usr/bin\n") == ZEPHYRUM);
+            exspectata) == ZEPHYRUM);
+#endif
     }
 }
 
@@ -796,29 +1094,35 @@ _sectio_vicesima_tertia (
 
     piscina = c->piscina;
     {
-         constans character* argumenta[II];
+         constans character* argumenta[VIII];
          constans character* ambitus[III];
           ProcessusOptiones  optiones;
           ProcessusResultus  r;
 
-        argumenta[0]  = "/usr/bin/env";
-        argumenta[I]  = NIHIL;
-        ambitus[0]    = "A=1";
-        ambitus[I]    = "PATH=/usr/bin:/bin";
-        ambitus[II]   = NIHIL;
+        /* variabilis parentis: infans eam videre NON debet */
+        (vacuum)setenv("PROCESSUS_PARENTIS", "1", I);
+        _infantem_parare(argumenta, "ambitus", "A", "PATH");
+        argumenta[V]   = "PROCESSUS_PARENTIS";
+        argumenta[VI]  = NIHIL;
+        ambitus[0]     = "A=1";
+        ambitus[I]     = "PATH=/usr/bin:/bin";
+        ambitus[II]    = NIHIL;
         memset(&optiones, ZEPHYRUM, magnitudo(optiones));
         optiones.directorium = NIHIL;
         optiones.ambitus = ambitus;
         r = processus_exsequi_cum(argumenta, &optiones, 5000, piscina);
         CREDO_VERUM (r.successus);
         CREDO_VERUM (strcmp(_litterae_ex(piscina, r.effusio),
-            "A=1\nPATH=/usr/bin:/bin\n") == ZEPHYRUM);
+            "A=1\nPATH=/usr/bin:/bin\nPROCESSUS_PARENTIS abest\n")
+            == ZEPHYRUM);
+        (vacuum)unsetenv("PROCESSUS_PARENTIS");
         CREDO_NON_NIHIL (getenv("PATH"));
         CREDO_NIHIL (getenv("A"));
     }
 }
 
-/* XXIV. quaestio PATH per ambitum datum */
+/* XXIV. quaestio PATH per ambitum datum: nomen NUDUM programmatis
+ * huius per PATH infantis invenitur, non per PATH parentis */
 interior vacuum
 _sectio_vicesima_quarta (
     CredoContextus* c)
@@ -827,22 +1131,26 @@ _sectio_vicesima_quarta (
 
     piscina = c->piscina;
     {
-         constans character* argumenta[II];
+         constans character* argumenta[VI];
          constans character* ambitus[II];
           ProcessusOptiones  optiones;
           ProcessusResultus  r;
+                  character  semita[VIA_MAXIMA + VIII];
+                  character  exspectata[VIA_MAXIMA + X];
 
-        argumenta[0]  = "env";
-        argumenta[I]  = NIHIL;
-        ambitus[0]    = "PATH=/usr/bin";
-        ambitus[I]    = NIHIL;
+        _infantem_parare(argumenta, "ambitus", "PATH", NIHIL);
+        argumenta[0]  = _nomen_proprium;
+        sprintf(semita, "PATH=%s", _directorium_proprium);
+        sprintf(exspectata, "%s\n", semita);
+        ambitus[0] = semita;
+        ambitus[I] = NIHIL;
         memset(&optiones, ZEPHYRUM, magnitudo(optiones));
         optiones.directorium = NIHIL;
         optiones.ambitus = ambitus;
         r = processus_exsequi_cum(argumenta, &optiones, 5000, piscina);
         CREDO_VERUM (r.successus);
         CREDO_VERUM (strcmp(_litterae_ex(piscina, r.effusio),
-            "PATH=/usr/bin\n") == ZEPHYRUM);
+            exspectata) == ZEPHYRUM);
         ambitus[0] = "PATH=/nusquam_directorium";
         r = processus_exsequi_cum(argumenta, &optiones, 5000, piscina);
         CREDO_FALSUM (r.successus);
@@ -859,12 +1167,11 @@ _sectio_vicesima_quinta (
 
     piscina = c->piscina;
     {
-         constans character* argumenta[II];
+         constans character* argumenta[VI];
           ProcessusOptiones  optiones;
           ProcessusResultus  r;
 
-        argumenta[0] = "/bin/pwd";
-        argumenta[I] = NIHIL;
+        _infantem_parare(argumenta, "ubi", NIHIL, NIHIL);
         memset(&optiones, ZEPHYRUM, magnitudo(optiones));
         optiones.directorium = "/nusquam_directorium";
         optiones.ambitus = NIHIL;
@@ -886,12 +1193,10 @@ _sectio_vicesima_sexta (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[III];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
 
-        argumenta[0] = "/bin/echo";
-        argumenta[I] = "salve";
-        argumenta[II] = NIHIL;
+        _infantem_parare(argumenta, "dic", "salve", NIHIL);
         r = processus_exsequi_cum(argumenta, NIHIL, 5000, piscina);
         CREDO_VERUM (r.successus);
         CREDO_VERUM (strcmp(_litterae_ex(piscina, r.effusio),
@@ -949,8 +1254,8 @@ _sectio_vicesima_septima (
     }
 }
 
-/* XXVIII. vivus: processus ipse (parens conchae) exstat et nuper
- * coepit; concha messa non exstat; pid nullus/negativus FALSUM */
+/* XXVIII. vivus: processus ipse exstat et nuper coepit; infans messus
+ * non exstat; pid nullus/negativus FALSUM */
 interior vacuum
 _sectio_vicesima_octava (
     CredoContextus* c)
@@ -959,24 +1264,22 @@ _sectio_vicesima_octava (
 
     piscina = c->piscina;
     {
-        constans character* argumenta[IV];
+        constans character* argumenta[VI];
          ProcessusResultus  r;
                        s32  ipse;
                        s32  mortuus;
                        s64  initium;
                        s64  nunc;
 
-        argumenta[0]    = "/bin/sh";
-        argumenta[I]    = "-c";
-        argumenta[II]   = "echo $PPID";
-        argumenta[III]  = NIHIL;
-        r               = processus_exsequi(argumenta, 5000, piscina);
+#ifdef _WIN32
+        ipse = (s32)_getpid();
+#else
+        ipse = (s32)getpid();
+#endif
+        _infantem_parare(argumenta, "pid", NIHIL, NIHIL);
+        r = processus_exsequi(argumenta, 5000, piscina);
         CREDO_NECESSE (r.successus && r.codex_exitus == ZEPHYRUM);
-        ipse           = (s32)atoi(_litterae_ex(piscina, r.effusio));
-        argumenta[II]  = "echo $$";
-        r              = processus_exsequi(argumenta, 5000, piscina);
-        CREDO_NECESSE (r.successus && r.codex_exitus == ZEPHYRUM);
-        mortuus        = (s32)atoi(_litterae_ex(piscina, r.effusio));
+        mortuus = (s32)atoi(_litterae_ex(piscina, r.effusio));
         CREDO_VERUM (ipse > ZEPHYRUM && mortuus > ZEPHYRUM);
 
         nunc     = (s64)time(NIHIL) * (s64)M;
@@ -986,10 +1289,13 @@ _sectio_vicesima_octava (
         CREDO_VERUM (initium >= nunc - (s64)DC * (s64)M);
         CREDO_VERUM (initium <= nunc + (s64)II * (s64)M);
 
-        /* aetas vere subtrahitur: launchd (pid I) ab initio machinae */
+#ifndef _WIN32
+        /* aetas vere subtrahitur: launchd (pid I) ab initio machinae.
+         * Windows pid I non habet. */
         CREDO_VERUM (processus_vivus((s32)I, &initium, piscina));
         CREDO_VERUM (initium > (s64)ZEPHYRUM);
         CREDO_VERUM (initium < nunc - (s64)LX * (s64)M);
+#endif
 
         initium = (s64)I;
         CREDO_FALSUM (processus_vivus(mortuus, &initium, piscina));
@@ -1003,11 +1309,11 @@ _sectio_vicesima_octava (
     }
 }
 
-/* XXIX. tectum memoriae (credo memoria T5): dd cum alveo CCLVI MiB
- * (bs=256M, count=400: ~V s natura; littera MAGNA - dd GNU parvam
- * recusat) sub tecto LXIV MiB occisus MEMORIA
- * multo ante finem, descriptio vestigium nominat; dd parvus (VIII MiB)
- * sub eodem tecto intactus; tectum ZEPHYRUM nihil custodit */
+/* XXIX. tectum memoriae (credo memoria T5): infans CCLVI MiB allocat
+ * et tangit, deinde V s dormit - sub tecto LXIV MiB occisus MEMORIA
+ * multo ante finem, descriptio vestigium nominat; infans parvus
+ * (VIII MiB) sub eodem tecto intactus; tectum ZEPHYRUM nihil
+ * custodit */
 interior vacuum
 _sectio_vicesima_nona (
     CredoContextus* c)
@@ -1018,18 +1324,8 @@ _sectio_vicesima_nona (
      ProcessusOptiones  optiones;
      ProcessusResultus  r;
 
-    magnus[0]    = "/bin/dd";
-    magnus[I]    = "if=/dev/zero";
-    magnus[II]   = "of=/dev/null";
-    magnus[III]  = "bs=256M";
-    magnus[IV]   = "count=400";
-    magnus[V]    = NIHIL;
-    parvus[0]    = "/bin/dd";
-    parvus[I]    = "if=/dev/zero";
-    parvus[II]   = "of=/dev/null";
-    parvus[III]  = "bs=8M";
-    parvus[IV]   = "count=1";
-    parvus[V]    = NIHIL;
+    _infantem_parare(magnus, "memoria", "256", "5000");
+    _infantem_parare(parvus, "memoria", "8", "0");
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
     optiones.memoria_maxima = (i64)LXIV * (i64)MXXIV * (i64)MXXIV;
 
@@ -1049,8 +1345,8 @@ _sectio_vicesima_nona (
     CREDO_AEQUALIS_I32 ((i32)r.error, (i32)PROCESSUS_OK);
     CREDO_AEQUALIS_I32 (r.codex_exitus, ZEPHYRUM);
 
-    /* tectum nullum: dd magnus (count=4, breviter) perficit */
-    magnus[IV] = "count=4";
+    /* tectum nullum: infans magnus (sine somno) perficit */
+    _infantem_parare(magnus, "memoria", "256", "0");
     optiones.memoria_maxima = (i64)ZEPHYRUM;
     r = processus_exsequi_cum(magnus, &optiones, LX * M, piscina);
     CREDO_VERUM (r.successus);
@@ -1062,90 +1358,96 @@ _sectio_vicesima_nona (
  * vicus_admonitiones): infans nepotem in tergo relinquens - cum grege
  * proprio nepos occiditur et relicti VERUM; sine grege nepos vivit
  * (relicti FALSUM) et probatio eum ipsa occidit */
-interior pid_t
-_nepotem_legere (
-    chorda effusio)
-{
-    pid_t pid = ZEPHYRUM;
-      i32 i;
-
-    per (i = ZEPHYRUM; i < effusio.mensura
-         && effusio.datum[i] >= '0' && effusio.datum[i] <= '9'; i++)
-    {
-        pid = pid * (pid_t)X + (pid_t)(effusio.datum[i] - '0');
-    }
-    redde pid;
-}
-
 interior vacuum
 _sectio_grex_proprius (
     CredoContextus* c)
 {
-    constans character* argumenta[] = {
-        "/bin/sh", "-c", "sleep 30 > /dev/null 2>&1 & echo $!", NIHIL
-    };
-      ProcessusOptiones optiones;
-      ProcessusResultus r;
-                  pid_t nepos;
+     constans character* argumenta[VI];
+      ProcessusOptiones  optiones;
+      ProcessusResultus  r;
+                    s32  nepos;
+
+    _infantem_parare(argumenta, "nepos_tacitus", "30000", NIHIL);
 
     /* cum grege: nepos occisus, relicti */
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
     optiones.grex_proprius = VERUM;
     r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
     CREDO_NECESSE(r.successus);
-    nepos = _nepotem_legere(r.effusio);
-    CREDO_NECESSE(nepos > (pid_t)ZEPHYRUM);
+    nepos = (s32)atoi(_litterae_ex(c->piscina, r.effusio));
+    CREDO_NECESSE(nepos > ZEPHYRUM);
     CREDO_VERUM(r.relicti);
-    /* SIGKILL datum; nepos orbatus a launchd/init metitur (zombie usque
-     * ad messem: kill(pid, 0) adhuc VERUM) - II s ad summum */
-    {
-        i32 k;
-
-        per (k = ZEPHYRUM; k < CC && kill(nepos, 0) == ZEPHYRUM; k++)
-        {
-            structura timespec t;
-
-            t.tv_sec   = 0;
-            t.tv_nsec  = 10000000L;
-            (vacuum)nanosleep(&t, NIHIL);
-        }
-    }
-    CREDO_VERUM(kill(nepos, 0) != ZEPHYRUM);
+    /* occisio data; POSIX: nepos orbatus a launchd/init metitur (larva
+     * usque ad messem adhuc "vivit") - II s ad summum */
+    _mortem_exspectare(nepos);
+    CREDO_FALSUM(_vivit(nepos));
 
     /* sine grege: nepos vivit, relicti FALSUM - deinde occisus manu */
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
     r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
     CREDO_NECESSE(r.successus);
-    nepos = _nepotem_legere(r.effusio);
-    CREDO_NECESSE(nepos > (pid_t)ZEPHYRUM);
+    nepos = (s32)atoi(_litterae_ex(c->piscina, r.effusio));
+    CREDO_NECESSE(nepos > ZEPHYRUM);
     CREDO_FALSUM(r.relicti);
-    CREDO_VERUM(kill(nepos, 0) == ZEPHYRUM);
-    (vacuum)kill(nepos, SIGKILL);
-    /* messis per launchd/init expectatur: aliter zombie in grege
+    CREDO_VERUM(_vivit(nepos));
+    _necare(nepos);
+    /* messis per launchd/init expectatur: aliter larva in grege
      * membri relinquitur et fabrica 'relicti' nuntiat */
-    {
-        i32 k;
-
-        per (k = ZEPHYRUM; k < CC && kill(nepos, 0) == ZEPHYRUM; k++)
-        {
-            structura timespec t;
-
-            t.tv_sec   = 0;
-            t.tv_nsec  = 10000000L;
-            (vacuum)nanosleep(&t, NIHIL);
-        }
-    }
+    _mortem_exspectare(nepos);
 
     /* grex sine relictis: relicti FALSUM */
     {
-        constans character* simplex[] = { "/usr/bin/true", NIHIL };
-
+        _infantem_parare(argumenta, "exi", "0", NIHIL);
         memset(&optiones, ZEPHYRUM, magnitudo(optiones));
         optiones.grex_proprius = VERUM;
-        r = processus_exsequi_cum(simplex, &optiones, 5000, c->piscina);
+        r = processus_exsequi_cum(argumenta, &optiones, 5000,
+            c->piscina);
         CREDO_VERUM(r.successus);
         CREDO_FALSUM(r.relicti);
     }
+}
+
+/* ARGUMENTA DURA: quodque argumentum infanti INTACTUM advenit. Sub
+ * POSIX vector ipse traditur; in Windows infans lineam UNAM accipit
+ * quam bibliotheca citare debet - hic citatio probatur: vacuum,
+ * spatia, virgulae duplices, obliquae inversae ante virgulam et in
+ * fine, tabula, signa conchae. */
+interior vacuum
+_sectio_argumenta_dura (
+    CredoContextus* c)
+{
+    constans character* argumenta[XVI];
+     ProcessusResultus  r;
+
+    argumenta[0]     = _via_propria;
+    argumenta[I]     = "--infans";
+    argumenta[II]    = "argumenta";
+    argumenta[III]   = "";
+    argumenta[IV]    = "a b";
+    argumenta[V]     = "c\"d";
+    argumenta[VI]    = "e\\";
+    argumenta[VII]   = "f\\\"g";
+    argumenta[VIII]  = "h i\\";
+    argumenta[IX]    = "j\\\\k";
+    argumenta[X]     = "tab\tula";
+    argumenta[XI]    = "%PATH% & | < > ^ $HOME `x` *";
+    argumenta[XII]   = "\"";
+    argumenta[XIII]  = NIHIL;
+    r                = processus_exsequi(argumenta, 5000, c->piscina);
+
+    CREDO_VERUM (r.successus);
+    CREDO_AEQUALIS_I32 (r.codex_exitus, ZEPHYRUM);
+    CREDO_LITERAE_AEQUALES (_litterae_ex(c->piscina, r.effusio),
+        "[]\n"
+        "[a b]\n"
+        "[c\"d]\n"
+        "[e\\]\n"
+        "[f\\\"g]\n"
+        "[h i\\]\n"
+        "[j\\\\k]\n"
+        "[tab\tula]\n"
+        "[%PATH% & | < > ^ $HOME `x` *]\n"
+        "[\"]\n");
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
@@ -1156,6 +1458,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "III. effusio et erratum separata", _sectio_tertia, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "IV. argumenta sine concha", _sectio_quarta, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "argumenta dura", _sectio_argumenta_dura, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "V. mora excessa", _sectio_quinta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "VI. exec fallitum vs codex CXXVII", _sectio_sexta, NIHIL, NIHIL,
@@ -1212,7 +1516,14 @@ hic_manens constans CredoSectio SECTIONES[] = {
 };
 
 s32
-principale (vacuum)
+principale (
+       integer   argc,
+     character** argv)
 {
+    _viam_propriam_parare(argv[0]);
+    si (argc >= III && strcmp(argv[I], "--infans") == ZEPHYRUM)
+    {
+        redde _infans(argc, argv);
+    }
     redde credo_suitam_currere("processus", SECTIONES);
 }
