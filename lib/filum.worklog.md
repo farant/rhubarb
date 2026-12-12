@@ -279,3 +279,20 @@ rmdir (its children were already noted; `filum_directorium_creare` notes creatio
 function needed for raw rmdir: `filum_delere` uses remove(), which removes an empty directory too.
 Test: probatio_lectiones 'IIe. modus et arbor deleta' (paths in the credo area); plants removing
 either notare line are red at their own assertion.
+
+## 2026-12-11 - durable append and file lock on Windows
+
+Two functions were stubs on Windows and made the file identity in
+machina fail there.
+
+filum_appendere_firmiter: one write and then a commit of the file to
+disk, the same contract as write plus fsync. The file is opened in
+binary mode so line endings are not translated.
+
+filum_seram_capere: the first byte of the lock file is held
+exclusively through the C runtime, tried without waiting and
+repeated every ten milliseconds up to the limit, like the flock
+loop. Children do not inherit the descriptor. One difference: on
+POSIX the lock is advisory, on Windows that byte is really closed to
+other readers; the lock file holds nothing, so it does not matter.
+The file now includes the Windows system header for the sleep.

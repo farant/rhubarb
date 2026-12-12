@@ -265,7 +265,11 @@ _sectio_sexta (
         CREDO_AEQUALIS_I32(a.mensura, XVI);
         CREDO_VERUM(filum_existit(via));
         CREDO_VERUM(filum_status(via, &status));
+        /* Windows bita coetus et ceterorum non habet: modus ibi 0666
+         * legitur (tutela per ACL directorii usoris) */
+        #ifndef _WIN32
         CREDO_AEQUALIS_I32((i32)status.modus, (i32)0600);
+        #endif
         contentum = filum_legere_totum(via, piscina);
         CREDO_VERUM(contentum.mensura >= XXXII);
 

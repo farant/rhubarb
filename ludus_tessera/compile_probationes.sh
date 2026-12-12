@@ -212,6 +212,7 @@ declare -a RADIX_FONTES=(
     # genera-datorum D2: identitas actuum (hora, machina)
     "hora_hybrida"
     "machina_posix"
+    "machina"
     "filum"
     "sigillum"
     "lectiones"

@@ -659,3 +659,8 @@ lib/fiducia_windows.worklog.md; plus the stub
 lib/tls_securetransport_windows.c. Real TLS handshakes work from
 Windows by hand. The TLS tests still do not build there: their test
 server and certificate generator need child processes.
+
+## 2026-12-11 - machine identity on Windows (step 6)
+
+lib/machina_windows.c and the shared lib/machina.c, see
+lib/machina_windows.worklog.md; two filum stubs filled in.

@@ -83,3 +83,14 @@ Windows.
 How it was found: the full Windows run passed; the failure only
 showed when I reran the reactor tests several times in a few
 minutes. A single green run would have hidden it.
+
+## 2026-12-11 - a one millisecond wait takes about fifteen on Windows
+
+Measured: twenty waits of one millisecond took 0.31 s, with a
+descriptor in the list and without. Windows wakes sleepers on its
+timer tick, about 15.6 ms by default, so every short wait is rounded
+up to it. probatio_admissio_fluxus, which builds on Windows since
+machina got its variant, steps its server with one millisecond waits
+and misses its "answer within 100 ms" guard at a steady 121 ms. Not
+fixed. The usual cure is to ask Windows for a one millisecond tick
+for the life of the process, at some cost in power; Fran's call.
