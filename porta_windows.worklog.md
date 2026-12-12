@@ -822,3 +822,16 @@ profile tables and both BearSSL amalgam files regenerate byte for byte
 equal to the committed ones. Not checked: the toml and xml reference
 outputs live under build/ and are not committed, so there is nothing
 to compare them with; `xmllint` is not installed in WSL.
+
+## 2026-12-12 - the hooks no longer need jq
+
+The post-edit hooks read their input and wrote their answers through
+`jq`, which only the Mac has. A small house tool, `bin/json`, now does
+both jobs (read the text at a path; build an object from key=value
+arguments), and the nine hook scripts call it. Details and decisions
+are in `tools/json.worklog.md`.
+
+On Ubuntu `tools/json_struere.sh` builds the tool unchanged and the
+generated-file guard hook answers there. The other hooks still wait
+for the house programs they call. On Windows only the tool's test
+runs so far.
