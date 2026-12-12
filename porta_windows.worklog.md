@@ -664,3 +664,25 @@ server and certificate generator need child processes.
 
 lib/machina_windows.c and the shared lib/machina.c, see
 lib/machina_windows.worklog.md; two filum stubs filled in.
+
+## 2026-12-11 - small POSIX uses in five library files (step 7)
+
+mensura, its context file, diurna, praeconium and herbarium now
+compile on Windows. Each needed one small thing: the process id, the
+working directory, a full path, setting a variable in the
+environment, a directory test. All are behind a Windows branch in
+the file itself; the other branch is the old code, unchanged.
+
+One difference to know: on Windows setting a variable to the empty
+text removes it, so a child process sees it as absent and computes
+the value again. On POSIX the empty value is inherited.
+
+Left alone on purpose: the sync client and the server guard read and
+write secret files and check that only the owner can read them.
+Windows has no such permission bits, so that needs a decision about
+how a secret file is protected there, not a quick substitution.
+
+Found once the tests built: mensura wrote and read its timestamps
+through the 'long' type, which is 32 bits on Windows, so every
+timestamp was truncated there. It now uses two small 64-bit helpers
+of its own that keep the old parsing rules.

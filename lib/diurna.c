@@ -7,6 +7,9 @@
  */
 
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 
 #include "latina.h"
 #include "diurna.h"
@@ -19,7 +22,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define getpid _getpid   /* <process.h> per systema_windows.h */
+#else
 #include <unistd.h>
+#endif
 
 structura Diurna {
     character  radix[DXII];

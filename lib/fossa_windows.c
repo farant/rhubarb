@@ -21,7 +21,27 @@
 
 #include <signal.h>
 
+#include <mmsystem.h>   /* timeBeginPeriod */
+
 #pragma comment(lib, "ws2_32")
+#pragma comment(lib, "winmm")
+
+/* ICTUS HOROLOGII I ms (Franus 2026-12-11): Windows dormientes in
+ * ictu suo excitat, ordinarie circa 15.6 ms - exspectatio I ms XV
+ * durabat. timeBeginPeriod(I) semel, per vitam processus (numquam
+ * timeEndPeriod - cum processu perit); pretium: potentia dum processus
+ * currit. Effectus processum totum tangit: Sleep alibi quoque. */
+interior vacuum
+_ictum_ponere (vacuum)
+{
+    hic_manens b32 positus = FALSUM;
+
+    si (!positus)
+    {
+        (vacuum)timeBeginPeriod(I);
+        positus = VERUM;
+    }
+}
 
 /* WSAStartup semel (numeratur a systemate; numquam WSACleanup - cum
  * processu perit) */
@@ -54,6 +74,7 @@ fossa_exspectare (
           i32  k;
           s32  paratae = ZEPHYRUM;
 
+    _ictum_ponere();
     si (   numerus > FOSSA_EXSPECTATAE_MAXIMAE
         || (numerus > ZEPHYRUM && fossae == NIHIL))
     {

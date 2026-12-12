@@ -8,6 +8,9 @@
  */
 
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 
 #include "mensura.h"
 #include "chorda_aedificator.h"
@@ -19,8 +22,76 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define getpid _getpid   /* <process.h> per systema_windows.h */
+#else
 #include <unistd.h>
+#endif
 #include <sys/stat.h>
+
+/* NUMERI LXIV BITORUM sine 'long': in Windows 'long' XXXII bita
+ * habet, et momenta (ms ab epocha) per "%ld" et strtol truncabantur.
+ * Mores strtol servati: spatia ducentia, signum optionale, cifrae;
+ * 'finis' post cifram ultimam (aut ad initium si nulla cifra). */
+interior s64
+_numerum_ex_literis (
+    character*  litterae,
+    character** finis)
+{
+    character* p        = litterae;
+          s64  valor    = ZEPHYRUM;
+          b32  negatus  = FALSUM;
+          b32  cifrae   = FALSUM;
+
+    dum (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')
+    {
+        p++;
+    }
+    si (*p == '-' || *p == '+')
+    {
+        negatus = (*p == '-');
+        p++;
+    }
+    dum (*p >= '0' && *p <= '9')
+    {
+        valor   = valor * X + (s64)(*p - '0');
+        cifrae  = VERUM;
+        p++;
+    }
+    *finis = cifrae ? p : litterae;
+    redde negatus ? -valor : valor;
+}
+
+/* alveus: XXXII sufficit (XX cifrae + signum + finis) */
+interior vacuum
+_numerum_scribere (
+    character* alveus,
+          s64  n)
+{
+    character inversa[XXIV];
+      integer k        = ZEPHYRUM;
+      integer j        = ZEPHYRUM;
+          b32 negatus  = n < ZEPHYRUM;
+
+    fac
+    {
+        integer cifra = (integer)(n % X);
+
+        inversa[k++]  = (character)('0' + (cifra < ZEPHYRUM ? -cifra
+            : cifra));
+        n             = n / X;
+    }
+    dum (n != ZEPHYRUM);
+    si (negatus)
+    {
+        alveus[j++] = '-';
+    }
+    dum (k > ZEPHYRUM)
+    {
+        alveus[j++] = inversa[--k];
+    }
+    alveus[j] = '\0';
+}
 
 #define MENSURA_CAMPI VII
 
@@ -159,7 +230,7 @@ mensura_ad_lineam (
     chorda_aedificator_appendere_chorda(aedificator, mensura->unitas);
     chorda_aedificator_appendere_character(aedificator, '\t');
 
-    sprintf(numeri, "%ld", (longus)mensura->momentum);
+    _numerum_scribere(numeri, mensura->momentum);
     chorda_aedificator_appendere_literis(aedificator, numeri);
     chorda_aedificator_appendere_character(aedificator, '\n');
 
@@ -240,7 +311,7 @@ mensura_ex_linea (
     }
     memcpy(tabula, campi[VI].datum, (size_t)campi[VI].mensura);
     tabula[campi[VI].mensura]  = '\0';
-    exitus->momentum           = (s64)strtol(tabula, &finis, X);
+    exitus->momentum           = _numerum_ex_literis(tabula, &finis);
     si (finis == tabula)
     {
         redde FALSUM;
@@ -530,7 +601,7 @@ _numerum_addere (
 {
     character numeri[XXXII];
 
-    sprintf(numeri, "%ld", (longus)n);
+    _numerum_scribere(numeri, n);
     chorda_aedificator_appendere_character(a, '\t');
     chorda_aedificator_appendere_literis(a, numeri);
 }
@@ -685,7 +756,7 @@ _numerum_legere (
     }
     memcpy(tabula, campus.datum, (size_t)campus.mensura);
     tabula[campus.mensura]  = '\0';
-    *exitus                 = (s64)strtol(tabula, &finis, X);
+    *exitus                 = _numerum_ex_literis(tabula, &finis);
     redde (finis != tabula && *finis == '\0') ? VERUM : FALSUM;
 }
 

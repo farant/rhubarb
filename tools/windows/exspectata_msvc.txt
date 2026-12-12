@@ -11,12 +11,10 @@ lib/clonatio_macos.c	caput abest: sys/clonefile.h
 lib/communio_cliens.c	caput abest: unistd.h
 lib/compilator.c	caput abest: unistd.h
 lib/custodia.c	caput abest: unistd.h
-lib/diurna.c	caput abest: unistd.h
 lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
 lib/fenestra_tempus_posix.c	caput abest: sys/time.h
 lib/fiducia_posix.c	caput abest: sys/socket.h
 lib/fossa_posix.c	caput abest: poll.h
-lib/herbarium.c	C4013 'S_ISDIR' undefined; assuming extern returning int
 lib/horreum.c	caput abest: unistd.h
 lib/horreum_cliens.c	caput abest: unistd.h
 lib/machina_posix.c	caput abest: unistd.h
@@ -24,12 +22,9 @@ lib/manus.c	caput abest: unistd.h
 lib/mcp_servus_canalis.c	caput abest: poll.h
 lib/memoria_exsecutabilis_macos.c	caput abest: sys/mman.h
 lib/memoria_processus_macos.c	caput abest: unistd.h
-lib/mensura.c	caput abest: unistd.h
-lib/mensura_contextus.c	caput abest: unistd.h
 lib/nomina_posix.c	caput abest: sys/socket.h
 lib/nundinae_apple.c	caput abest: unistd.h
 lib/oceanus.c	caput abest: unistd.h
-lib/praeconium.c	C4013 'realpath' undefined; assuming extern returning int
 lib/processus_posix.c	caput abest: sys/wait.h
 lib/pseudoterminale_posix.c	caput abest: sys/wait.h
 lib/rete_posix.c	caput abest: sys/socket.h

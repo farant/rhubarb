@@ -16,6 +16,11 @@
 #include <string.h>
 #include <sys/stat.h>
 
+/* MSVC: S_ISDIR deest (ut in filum.c) */
+#ifndef S_ISDIR
+#define S_ISDIR(modus) (((modus) & _S_IFMT) == _S_IFDIR)
+#endif
+
 #define HERBARIUM_VIA_MAXIMA  MXXIV
 
 structura Herbarium {

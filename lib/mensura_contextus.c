@@ -6,6 +6,9 @@
  */
 
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 
 #include "latina.h"
 #include "mensura_contextus.h"
@@ -17,7 +20,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define getcwd _getcwd   /* <direct.h> per systema_windows.h */
+/* omnes vocationes hic superscribunt (I). NOTA: _putenv_s cum valore
+ * vacuo variabilem TOLLIT - filius eam absentem videt et iterum
+ * computat (sub POSIX vacua hereditatur) */
+#define setenv(n, v, superscribe) _putenv_s((n), (v))
+#else
 #include <unistd.h>
+#endif
 #include <sys/stat.h>
 
 interior constans character*
@@ -73,6 +84,16 @@ _arborem_invenire (
     {
         redde chorda_ex_literis("", piscina);
     }
+#ifdef _WIN32
+    /* viae domus per "/" separantur; Win32 utrumque accipit */
+    per (ultima = via; *ultima != '\0'; ultima++)
+    {
+        si (*ultima == '\\')
+        {
+            *ultima = '/';
+        }
+    }
+#endif
     dum (VERUM)
     {
         sprintf(proba, "%s/.git", via);

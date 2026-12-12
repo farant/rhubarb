@@ -94,3 +94,10 @@ machina got its variant, steps its server with one millisecond waits
 and misses its "answer within 100 ms" guard at a steady 121 ms. Not
 fixed. The usual cure is to ask Windows for a one millisecond tick
 for the life of the process, at some cost in power; Fran's call.
+
+## 2026-12-11 - one millisecond timer tick turned on
+
+Fran approved the cure for the note above. The first wait in a
+process asks Windows for a one millisecond tick and keeps it for the
+life of the process. It affects every sleep in the process, not only
+the waits here. The cost is power while a house program runs.
