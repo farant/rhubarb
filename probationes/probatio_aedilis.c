@@ -1596,6 +1596,82 @@ _sectio_decima_quinta (
     }
 }
 
+/* HOSPES: attributum nomine hospitis praelationem variantium vincit;
+ * regula nexus cum 'hospes' solum in illo systemate valet, et sine
+ * 'obiectum' vexilla sua omni nexui addit. */
+interior vacuum
+_sectio_hospitis (
+    CredoContextus* c)
+{
+                Piscina* piscina = c->piscina;
+     constans character* area;
+     constans character* hospes;
+              character  via[MXXIV];
+              character  textus[MXXIV];
+    AedilisConfiguratio* configuratio;
+                 chorda  causa;
+
+    area    = credo_area(c);
+    hospes  = aedilis_hospes();
+    CREDO_NECESSE_NON_NIHIL(area);
+    CREDO_VERUM(   strcmp(hospes, "macos")   == ZEPHYRUM
+                || strcmp(hospes, "linux")   == ZEPHYRUM
+                || strcmp(hospes, "windows") == ZEPHYRUM
+                || strcmp(hospes, "posix")   == ZEPHYRUM);
+    sprintf(via, "%s/aedilis.stml", area);
+
+    /* I: attributum hospitis adest - vincit */
+    sprintf(textus,
+        "<aedilis>\n"
+        "  <variantes praelatio=\"alpha beta\" %s=\"gamma\"/>\n"
+        "  <nexus>\n"
+        "    <regula hospes=\"%s\">\n"
+        "      <vexillum! (>-lhoc\n"
+        "    </regula>\n"
+        "    <regula hospes=\"nusquam\">\n"
+        "      <vexillum! (>-lnon\n"
+        "    </regula>\n"
+        "    <regula obiectum=\"res\" hospes=\"nusquam\">\n"
+        "      <vexillum! (>-lnon\n"
+        "    </regula>\n"
+        "    <regula obiectum=\"res\" hospes=\"%s\">\n"
+        "      <vexillum! (>-lres\n"
+        "    </regula>\n"
+        "  </nexus>\n"
+        "</aedilis>\n", hospes, hospes, hospes);
+    CREDO_NECESSE(filum_scribere_literis(via, textus));
+    causa.datum = NIHIL;
+    causa.mensura = ZEPHYRUM;
+    configuratio = aedilis_configurationem_legere(piscina, via, &causa);
+    CREDO_NECESSE_NON_NIHIL(configuratio);
+    CREDO_AEQUALIS_I32(xar_numerus(configuratio->variantes), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(
+        *(chorda*)xar_obtinere(configuratio->variantes, ZEPHYRUM),
+        "gamma");
+    CREDO_AEQUALIS_I32(
+        xar_numerus(configuratio->vexilla_nexus_hospitis), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(
+        *(chorda*)xar_obtinere(configuratio->vexilla_nexus_hospitis,
+            ZEPHYRUM), "-lhoc");
+    /* regula alterius hospitis cum 'obiectum' praeteritur */
+    CREDO_AEQUALIS_I32(xar_numerus(configuratio->regulae_nexus), I);
+
+    /* II: attributum hospitis abest - praelatio communis manet,
+     * vexilla hospitis nulla */
+    CREDO_NECESSE(filum_scribere_literis(via,
+        "<aedilis>\n"
+        "  <variantes praelatio=\"alpha beta\" nusquam=\"gamma\"/>\n"
+        "</aedilis>\n"));
+    configuratio = aedilis_configurationem_legere(piscina, via, &causa);
+    CREDO_NECESSE_NON_NIHIL(configuratio);
+    CREDO_AEQUALIS_I32(xar_numerus(configuratio->variantes), II);
+    CREDO_CHORDA_AEQUALIS_LITERIS(
+        *(chorda*)xar_obtinere(configuratio->variantes, ZEPHYRUM),
+        "alpha");
+    CREDO_AEQUALIS_I32(
+        xar_numerus(configuratio->vexilla_nexus_hospitis), ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "via_normalizare (pinnae)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1620,6 +1696,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
       _sectio_exstantia_per_derivationem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nexum purum", _sectio_decima_tertia, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "hospitem", _sectio_hospitis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "facultatem", _sectio_decima_quarta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "instrumentum", _sectio_decima_quinta, NIHIL, NIHIL, NIHIL,
         NIHIL },

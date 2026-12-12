@@ -92,11 +92,25 @@ nomen structura {
        Xar* vexilla;    /* chorda: vexilla basis compilationis */
        Xar* variantes;  /* chorda: praelatio variantium, ordine */
        Xar* regulae_nexus;   /* AedilisRegulaNexus (valore) */
+       Xar* vexilla_nexus_hospitis; /* chorda: omni nexui in hoc
+                                     * hospite addita */
        Xar* regulae_vendor;  /* AedilisRegulaVendor (valore) */
        Xar* regulae_compilationis; /* AedilisRegulaCompilationis */
        Xar* irregularia;     /* AedilisIrregulare (valore) */
        Xar* oracula;         /* AedilisOraculum (valore) */
 } AedilisConfiguratio;
+
+/* Systema in quo aedilis ipse currit: "macos", "linux", "windows"
+ * (aliud: "posix"). Duo loci in aedilis.stml id legunt:
+ *   <variantes praelatio="macos posix" linux="posix"/> - attributum
+ *     nomine hospitis praelationem communem vincit (--varians
+ *     utrumque vincit);
+ *   <regula hospes="linux"> in sectione 'nexus' - regula solum in
+ *     illo hospite valet; sine 'obiectum' vexilla eius omni nexui
+ *     adduntur. */
+constans character*
+aedilis_hospes (
+    vacuum);
 
 /* Legere configurationem ex via data; radix = directorium eius.
  * NIHIL + causa si absens aut malformata. */

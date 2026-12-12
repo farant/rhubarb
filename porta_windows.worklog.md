@@ -764,3 +764,14 @@ wrong repository.
 Still true: `via` does not accept backslash paths. Anything that takes
 a path from the environment or a Windows API has to convert at the
 boundary.
+
+## 2026-12-12 - fabrica builds on Ubuntu
+
+`bin/fabrica` had never been built off the Mac. On Ubuntu every source
+compiled at the first try; three things in the build path stopped it,
+all in aedilis (see tools/aedilis.worklog.md): the default platform
+variant was the Mac's, the link lacked `-lm`, and install scripts ran
+the generated bash script with `sh` (dash). With those fixed
+`./tools/fabrica_struere.sh` runs unmodified and `fabrica iudicare`
+judges the binary fresh. The gates fabrica runs are the next layer and
+are untried there.

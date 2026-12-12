@@ -60,13 +60,20 @@
     <vexillum! (>-O2
     <vexillum! (>-g
   </vexilla>
-  <variantes praelatio="macos posix"/>
+  <!-- attributum nomine hospitis (aedilis_hospes) praelationem vincit
+       ubi aedilis in illo systemate currit -->
+  <variantes praelatio="macos posix" linux="posix" windows="windows"/>
   <!-- fontes .m capita per clang -MM: lib/X_ios.m UIKit ex SDK iOS
        trahit (testa-ios T3); ceteri "clang" (macOS) -->
   <oracula>
     <oraculum varians="ios" mandatum="xcrun --sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator"/>
   </oracula>
   <nexus>
+    <!-- Linux: functiones mathematicae in libm sunt (macOS eas in
+         bibliotheca systematis habet) -->
+    <regula hospes="linux">
+      <vexillum! (>-lm
+    </regula>
     <regula obiectum="fenestra_macos">
       <vexillum! (>-framework Cocoa
     </regula>
