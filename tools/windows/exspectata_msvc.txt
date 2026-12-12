@@ -4,7 +4,6 @@
 #
 # Status primae lucis (2026-12-09): haec tabula MAPPA operis est, non
 # tolerantia perpetua. Pinna quaeque tollitur cum plagula portatur.
-lib/arca_anulus.c	caput abest: unistd.h
 lib/atomus.c	C4013 '__atomic_store_n' undefined; assuming extern returning int
 lib/canalis_posix.c	caput abest: sys/socket.h
 lib/clonatio_macos.c	caput abest: sys/clonefile.h
@@ -13,7 +12,6 @@ lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
 lib/fenestra_tempus_posix.c	caput abest: sys/time.h
 lib/fiducia_posix.c	caput abest: sys/socket.h
 lib/fossa_posix.c	caput abest: poll.h
-lib/horreum.c	caput abest: unistd.h
 lib/horreum_cliens.c	caput abest: unistd.h
 lib/machina_posix.c	caput abest: unistd.h
 lib/manus.c	caput abest: unistd.h
@@ -22,13 +20,11 @@ lib/memoria_exsecutabilis_macos.c	caput abest: sys/mman.h
 lib/memoria_processus_macos.c	caput abest: unistd.h
 lib/nomina_posix.c	caput abest: sys/socket.h
 lib/nundinae_apple.c	caput abest: unistd.h
-lib/oceanus.c	caput abest: unistd.h
 lib/processus_posix.c	caput abest: sys/wait.h
 lib/pseudoterminale_posix.c	caput abest: sys/wait.h
 lib/rete_posix.c	caput abest: sys/socket.h
 lib/specula_macos.c	caput abest: unistd.h
 lib/tcp_posix.c	caput abest: sys/time.h
 lib/terminalis_posix.c	caput abest: termios.h
-lib/tessera_es256.c	caput abest: unistd.h
 lib/testa_android.c	caput abest: android/native_activity.h
 lib/vates.c	C4013 'nanosleep' undefined; assuming extern returning int

@@ -12,13 +12,10 @@
 #include "chorda_aedificator.h"
 #include "lectiones.h"
 
-#include <errno.h>
-#include <fcntl.h>
+#include "secretum.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #define OCEANUS_BASIS            "https://api.digitalocean.com"
 #define OCEANUS_CLAVIS_MAXIMA    CCLVI
@@ -45,41 +42,37 @@ _clavem_legere (
      constans character* via,
               character* exitus)
 {
-       integer fd;
-    structura stat st;
-       ssize_t n;
-           i32 a = 0;
-           i32 b;
+    SecretumStatus status;
+               i32 n = 0;
+               i32 a = 0;
+               i32 b;
 
-    /* <tolera codex="CANALIS_PRAETERITUS" (>clavis secreta DO */
-    fd = open(via, O_RDONLY | O_NOFOLLOW);
-    si (fd < 0)
+    /* secretum.h: regularis, non nexus, domino soli patens */
+    status = secretum_legere(via, (i8*)exitus,
+        (i32)(OCEANUS_CLAVIS_MAXIMA - I), &n);
+    si (status == SECRETUM_NON_REGULARE)
     {
-        fprintf(stderr, "oceanus: clavis legi nequit: %s\n", via);
-        redde FALSUM;
-    }
-    si (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode))
-    {
-        close(fd);
         fprintf(stderr, "oceanus: clavis non filum regulare: %s\n",
             via);
         redde FALSUM;
     }
-    si ((st.st_mode & 077) != 0)
+    si (status == SECRETUM_PATET)
     {
-        close(fd);
         fprintf(stderr, "oceanus: clavis modus latior quam 0600 (chmod "
             "600 %s)\n", via);
         redde FALSUM;
     }
-    n = read(fd, exitus, OCEANUS_CLAVIS_MAXIMA - I);
-    close(fd);
-    si (n <= 0)
+    si (status != SECRETUM_BENE)
+    {
+        fprintf(stderr, "oceanus: clavis legi nequit: %s\n", via);
+        redde FALSUM;
+    }
+    si (n == 0)
     {
         fprintf(stderr, "oceanus: clavis vacua: %s\n", via);
         redde FALSUM;
     }
-    b          = (i32)n;
+    b          = n;
     exitus[b]  = '\0';
     dum (   b > 0 && (exitus[b - I] == '\n' || exitus[b - I] == '\r'
          || exitus[b - I] == ' ' || exitus[b - I] == '\t'))

@@ -36,3 +36,16 @@ refused and nothing of it is returned.
 
 Not done: no check of who owns the file, on either system; the POSIX
 code never had one.
+
+## 2026-12-12 - the other four copies moved
+
+arca_anulus, horreum, oceanus and tessera_es256 now read their
+secret files through this module; arca_anulus writes through it too.
+Their messages are unchanged, so on Windows the "too open" message
+still names chmod, which does not exist there. Only the copy in
+tools/nundinae_apple.c is left.
+
+arca_anulus replaces the old key ring file by writing a new one and
+moving it over the old. The C runtime's rename refuses to replace an
+existing file on Windows, so that one line uses the Windows move
+call there. The access list of the new file travels with it.

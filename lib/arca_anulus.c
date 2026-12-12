@@ -3,16 +3,16 @@
  * Nihil hic in errores aut acta scribit: omnia secreta sunt. Capsae
  * quae secreta tenuerunt ante reditum delentur. */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* MoveFileEx; ANTE latina.h */
+#endif
 #include "arca_anulus.h"
 #include "filum.h"
+#include "secretum.h"
 #include "sigillum.h"
 
-#include <errno.h>
-#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #define LINEA_PRIMA       "arca-anulus 1\n"
 #define TITULUS_INVOLUCRI "arca/involucrum/1"
@@ -406,9 +406,7 @@ arca_anulum_in_filum (
 {
     character capsa[TEXTUS_MAXIMUS];
     character nova[VIA_MAXIMA];
-      integer fd;
           i32 n;
-          i32 scripta = ZEPHYRUM;
           b32 bene;
 
     si (!via || strlen(via) + VIII > VIA_MAXIMA)
@@ -423,31 +421,22 @@ arca_anulum_in_filum (
     sprintf(nova, "%s.novum", via);
     /* fragmentum ruinae prioris: vetus 'via' integra manet */
     (vacuum)filum_delere(nova);
-    /* anulus secretum est: per librum lectionum fabrica contentum
-     * sigillaret - ergo scriptura cruda (exemplar custodia.c) */
-    /* <tolera codex="CANALIS_PRAETERITUS" (>anulus arcae, secretum */
-    fd = open(nova, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
-    si (fd < ZEPHYRUM)
-    {
-        memset(capsa, ZEPHYRUM, magnitudo(capsa));
-        redde FALSUM;
-    }
-    dum (scripta < n)
-    {
-        ssize_t w = write(fd, capsa + scripta, (size_t)(n - scripta));
-
-        si (w <= ZEPHYRUM)
-        {
-            frange;
-        }
-        scripta += (i32)w;
-    }
+    /* anulus secretum est: per secretum.h (plagula nova, domino soli,
+     * firmata), numquam per librum lectionum */
+    bene = secretum_scribere_novum(nova, (constans i8*)capsa, n)
+        == SECRETUM_BENE;
     memset(capsa, ZEPHYRUM, magnitudo(capsa));
-    bene = scripta == n && fsync(fd) == ZEPHYRUM;
-    close(fd);
+#ifdef _WIN32
+    /* rename CRT supra exsistentem deficit: MoveFileEx substituit.
+     * Index aditus plagulae novae cum ea migrat. */
+    si (   !bene
+        || !MoveFileExA(nova, via, MOVEFILE_REPLACE_EXISTING
+            | MOVEFILE_WRITE_THROUGH))
+#else
     /* <tolera codex="SCRIPTURA_PRAETERITA" (>anulus arcae: rename
      * atomicum super filum vetus, extra librum consulto */
     si (!bene || rename(nova, via) != ZEPHYRUM)
+#endif
     {
         (vacuum)filum_delere(nova);
         redde FALSUM;
@@ -461,9 +450,7 @@ arca_anulum_ex_filo (
             ArcaAnulus* anulus)
 {
          character capsa[TEXTUS_MAXIMUS + I];
-    structura stat st;
             chorda textus;
-           integer fd;
                i32 lecta = ZEPHYRUM;
                b32 bonum;
 
@@ -476,28 +463,10 @@ arca_anulum_ex_filo (
     {
         redde FALSUM;
     }
-    /* <tolera codex="CANALIS_PRAETERITUS" (>anulus arcae, secretum */
-    fd = open(via, O_RDONLY | O_NOFOLLOW);
-    si (fd < ZEPHYRUM)
-    {
-        redde FALSUM;
-    }
-    bonum = fstat(fd, &st) == ZEPHYRUM && S_ISREG(st.st_mode)
-        && (st.st_mode & 077) == ZEPHYRUM
-        && st.st_size > (off_t)ZEPHYRUM
-        && st.st_size <= (off_t)TEXTUS_MAXIMUS;
-    dum (bonum && lecta < TEXTUS_MAXIMUS + I)
-    {
-        ssize_t r = read(fd, capsa + lecta,
-            (size_t)(TEXTUS_MAXIMUS + I - lecta));
-
-        si (r <= ZEPHYRUM)
-        {
-            frange;
-        }
-        lecta += (i32)r;
-    }
-    close(fd);
+    /* secretum.h: regularis, non nexus, domino soli patens. Capacitas
+     * uno maior: plagula longior limitem infra excedit */
+    bonum = secretum_legere(via, (i8*)capsa, (i32)(TEXTUS_MAXIMUS + I),
+        &lecta) == SECRETUM_BENE;
     si (bonum && lecta > ZEPHYRUM && lecta <= TEXTUS_MAXIMUS)
     {
         textus.datum    = (i8*)capsa;

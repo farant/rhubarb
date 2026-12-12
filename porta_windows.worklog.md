@@ -691,3 +691,23 @@ of its own that keep the old parsing rules.
 
 New module secretum, see lib/secretum.worklog.md. The sync client
 and the server guard use it and compile on Windows.
+
+## 2026-12-12 - setenv for tests, four more secret files (step 9)
+
+Forty-four test files set environment variables with setenv, which
+Windows lacks. The mapping onto the Windows call lived in a header
+private to the test framework; it moved into credo.h so every test
+gets it. All calls in the house pass "overwrite", which is the only
+behaviour the Windows call has.
+
+The other four secret-file copies moved onto secretum, see
+lib/secretum.worklog.md.
+
+The prose ceiling went from 29 to 30 percent with Fran's word; the
+port worklogs had it exactly at the limit.
+
+Found once the tests built: the database layer hands its file paths
+to the read ledger as the database library gives them, which on
+Windows is with backslashes, so the ledger held two forms of the
+same path. The ledger now turns them to forward slashes on Windows
+before it writes a line.

@@ -6,6 +6,18 @@
 #include "chorda.h"
 #include "piscina.h"
 
+/* AMBITUS IN PROBATIONIBUS sub Windows: probationes ambitum per
+ * setenv / unsetenv POSIX ponunt, quae Windows non habet. Hic super
+ * _putenv_s implentur, ut quaeque probatio (et credo.c ipse) ea sine
+ * bracchio suo vocet. _putenv_s valorem SEMPER superscribit (omnes
+ * vocationes domus 'superscribe' I dant); valor vacuus variabilem
+ * TOLLIT. */
+#ifdef _WIN32
+#include <stdlib.h>
+#define setenv(n, v, superscribe)  _putenv_s((n), (v))
+#define unsetenv(n)                _putenv_s((n), "")
+#endif
+
 
 /* ============================================
  * Creatio Recodationis

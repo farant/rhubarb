@@ -9102,6 +9102,21 @@ _lectionem_notare (
     linea[0] = _littera(genus);
     linea[I] = '\t';
     memcpy(linea + II, via, mensura_viae);
+#ifdef _WIN32
+    /* viae domus per "/" separantur: vocantes alieni (sqlite) vias cum
+     * '\\' dant, et liber unam formam teneat */
+    {
+        memoriae_index k;
+
+        per (k = ZEPHYRUM; k < mensura_viae; k++)
+        {
+            si (linea[II + k] == '\\')
+            {
+                linea[II + k] = '/';
+            }
+        }
+    }
+#endif
     linea[II + mensura_viae] = '\n';
     si (_linea_iam_scripta(linea, mensura_viae + III))
     {

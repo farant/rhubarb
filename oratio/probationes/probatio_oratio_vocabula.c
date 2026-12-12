@@ -1179,10 +1179,14 @@ _prosam_domus_probare (
          * prosae est (numerus 'solum cadens' identificatorum hic nimis
          * fragilis: prosa cotidie verba nova fert); rubrum = regula aut
          * glossarium fractum, non verbum novum unum. Causa nominata
-         * movet. */
+         * movet.
+         * TECTUM XXX % ab 2026-12-12 (ante XXIX): acta portae Windows
+         * et Linux nomina systematum aliorum ferunt et tectum in ipso
+         * limite tenebant (23437 ex 80818); Franus: "if we need to bump
+         * the prose ceiling that's not a problem". */
         CREDO_VERUM ((nota + permissa + latina) * (i32)X
             > n * (i32)VII);
-        CREDO_VERUM (ignota * (i32)C <= n * (i32)XXIX);
+        CREDO_VERUM (ignota * (i32)C <= n * (i32)XXX);
     }
 }
 

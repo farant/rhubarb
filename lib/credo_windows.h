@@ -11,7 +11,7 @@
  *   unlink / rmdir / mkdir          DeleteFileA / RemoveDirectoryA /
  *                                   CreateDirectoryA
  *   getpid                          GetCurrentProcessId
- *   setenv / unsetenv               _putenv_s
+ *   setenv / unsetenv               _putenv_s (in credo.h)
  *
  * NON hic: furca (fork/waitpid) - Windows eam non habet; vide ramum
  * _WIN32 circa credo_processus_incipere in credo.c.
@@ -38,9 +38,9 @@ structura dirent
 
 nomen structura
 {
-              HANDLE  ansa;
-    WIN32_FIND_DATAA  inventum;
-                 b32  primum_pendet;
+              HANDLE ansa;
+    WIN32_FIND_DATAA inventum;
+                 b32 primum_pendet;
     structura dirent  introitus;
 } DIR;
 
@@ -48,8 +48,8 @@ interior DIR*
 _credo_vicarius_opendir (
     constans character* via)
 {
-              DIR* d;
-        character  exemplar[MAX_PATH];
+               DIR* d;
+         character  exemplar[MAX_PATH];
     memoriae_index  ln;
 
     ln = strlen(via);
@@ -117,7 +117,7 @@ _credo_vicarius_lstat (
                  || error == ERROR_PATH_NOT_FOUND) ? ENOENT : EACCES;
         redde -I;
     }
-    si (   (attributa & FILE_ATTRIBUTE_DIRECTORY) != ZEPHYRUM
+    si (   (attributa & FILE_ATTRIBUTE_DIRECTORY)     != ZEPHYRUM
         && (attributa & FILE_ATTRIBUTE_REPARSE_POINT) == ZEPHYRUM)
     {
         st->st_mode = (insignatus brevis)_S_IFDIR;
@@ -150,9 +150,6 @@ _credo_vicarius_unlink (
 #define rmdir(v)     (RemoveDirectoryA(v) ? ZEPHYRUM : -I)
 #define mkdir(v, m)  (CreateDirectoryA((v), NIHIL) ? ZEPHYRUM : -I)
 #define getpid()     ((integer)GetCurrentProcessId())
-/* _putenv_s valorem semper superscribit (credo 'superscribe' I solum
- * vocat); valor vacuus = variabilis sublata */
-#define setenv(n, v, superscribe)  _putenv_s((n), (v))
-#define unsetenv(n)                _putenv_s((n), "")
+/* setenv / unsetenv: in credo.h (probationibus quoque patent) */
 
 #endif /* CREDO_WINDOWS_H */
