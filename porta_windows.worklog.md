@@ -775,3 +775,28 @@ the generated bash script with `sh` (dash). With those fixed
 `./tools/fabrica_struere.sh` runs unmodified and `fabrica iudicare`
 judges the binary fresh. The gates fabrica runs are the next layer and
 are untried there.
+
+## 2026-12-12 - compilator on Ubuntu; what fabrica sees there
+
+`./tools/compilator_struere.sh` runs unmodified on Ubuntu. With it,
+`fabrica iudicare` judges the whole tree: 1 fresh, 16 stale, 73
+unknown, 120 skipped by the quick mode. `fabrica sanare -siccum` lists
+77 actions to run. The causes, by kind:
+
+- Tools not built there yet: `bin/capsula_generare` (8 actions),
+  `bin/canon_coquere`, and about twenty tools with no manifest.
+- `/opt/homebrew/bin/python3` named as an input by five actions. That
+  path is the Mac's.
+- The three amalgams (silva, officina, tessera) have no closure
+  directory yet.
+- Ten embedded-data generators (`tools/*_infigere.sh`) gave a different
+  file. BSD `od -An` ends with an empty line, GNU `od` does not, and
+  the awk after it turned that line into three spaces. The awk now
+  skips empty lines and prints that last line itself, so both give the
+  bytes that are committed. Checked on the Mac: all ten regenerate to
+  no diff.
+- Eleven generated source lists (`*_fontes_generata.sh`) differ, and
+  this one is structural: the committed lists name the Mac's variant
+  files (`fenestra_tempus_macos`), and on Linux the generator now
+  lists the POSIX ones. A committed, generated, per-platform list can
+  be fresh on one system only. Open question for Fran.

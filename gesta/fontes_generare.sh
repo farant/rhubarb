@@ -23,14 +23,38 @@ clausurae="build/fabrica/clausurae/gesta"
 rm -rf "$clausurae"
 mkdir -p "$clausurae"
 
-lista="$(
+# index cuiusque hospitis (tools/fontes_hospitum.sh): pars communis +
+# additamenta; macos extra macOS ex indice exstante servatur
+. tools/fontes_hospitum.sh
+HOSPES="$(fontes_hospes_praesens)"
+partes="$(mktemp -d)"
+trap 'rm -rf "$partes"' EXIT
+for hospes in $FONTES_HOSPITES; do
+    if ! fontes_computabilis "$hospes"; then
+        if ! fontes_ex_plagula gesta/fontes_generata.sh RADIX_FONTES \
+                "$hospes" > "$partes/$hospes"; then
+            echo "fontes_generare: pars $hospes hic computari nequit et index deest" >&2
+            exit 1
+        fi
+        continue
+    fi
     for p in gesta/probationes/probatio_*.c; do
-        ./bin/aedilis "$p" --enumerare --thesaurus build/aedilis/obiecta \
-            --manifestum "$clausurae/$(echo "$p" | sed 's|/|__|g').stml" \
-            || exit 1
+        if [ "$hospes" = "$HOSPES" ]; then
+            ./bin/aedilis "$p" --enumerare --thesaurus build/aedilis/obiecta \
+                --manifestum "$clausurae/$(echo "$p" | sed 's|/|__|g').stml" \
+                || exit 1
+        else
+            ./bin/aedilis "$p" --enumerare --thesaurus build/aedilis/obiecta \
+                --varians "$(fontes_varians "$hospes")" || exit 1
+        fi
     done | awk '/^lib\/.*\.c$/ { sub(/^lib\//,""); sub(/\.c$/,""); print }' \
-         | sort -u
-)"
+         | LC_ALL=C sort -u > "$partes/$hospes"
+    if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+        echo "fontes_generare: derivatio fracta (hospes $hospes)" >&2
+        exit 1
+    fi
+done
+lista="$(cat "$partes/$HOSPES")"
 if [ -z "$lista" ]; then
     echo "fontes_generare: derivatio vacua - recusatum" >&2
     exit 1
@@ -48,11 +72,7 @@ fi
     echo "# gesta/fontes_generata.sh - GENERATUM AB AEDILE - NE MANU EDITES"
     echo "# regeneratio: ./gesta/fontes_generare.sh"
     echo "# fons veritatis: clausurae probationum gestarum (bin/aedilis --enumerare)"
-    echo "declare -a RADIX_FONTES=("
-    echo "$lista" | while IFS= read -r f; do
-        echo "    \"$f\""
-    done
-    echo ")"
+    fontes_tabulam_scribere RADIX_FONTES "$partes"
 } > "$destinatio"
 
 echo "gesta/fontes_generata.sh scriptum ($(echo "$lista" | wc -l | tr -d ' ') fontes)"

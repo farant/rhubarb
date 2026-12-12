@@ -6,7 +6,6 @@ declare -a RADIX_FONTES=(
     "chorda_aedificator"
     "excerptum"
     "fasti"
-    "fenestra_tempus_macos"
     "filum"
     "fortuita"
     "friatio"
@@ -26,3 +25,17 @@ declare -a RADIX_FONTES=(
     "via"
     "xar"
 )
+case "${FONTES_HOSPES:-$(uname -s)}" in
+    macos|Darwin)
+        RADIX_FONTES+=(
+            "fenestra_tempus_macos"
+        ) ;;
+    linux|Linux)
+        RADIX_FONTES+=(
+            "fenestra_tempus_posix"
+        ) ;;
+    windows|MINGW*|MSYS*|CYGWIN*)
+        RADIX_FONTES+=(
+            "fenestra_tempus_windows"
+        ) ;;
+esac

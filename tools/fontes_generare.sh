@@ -34,14 +34,39 @@ clausurae="build/fabrica/clausurae/$(echo "${exitus%.sh}" | sed 's|/|__|g')"
 rm -rf "$clausurae"
 mkdir -p "$clausurae"
 
-lista="$(
+# index cuiusque hospitis (tools/fontes_hospitum.sh): hospes praesens
+# manifesta scribit ut ante; ceteri per --varians, sine manifestis;
+# qui hic computari nequit (macos extra macOS) ex indice exstante
+. tools/fontes_hospitum.sh
+HOSPES="$(fontes_hospes_praesens)"
+partes="$(mktemp -d)"
+trap 'rm -rf "$partes"' EXIT
+for hospes in $FONTES_HOSPITES; do
+    if ! fontes_computabilis "$hospes"; then
+        if ! fontes_ex_plagula "$exitus" RADIX_FONTES "$hospes" \
+                > "$partes/$hospes"; then
+            echo "fontes_generare: pars $hospes hic computari nequit et $exitus deest" >&2
+            exit 1
+        fi
+        continue
+    fi
     for scopus in "$@"; do
-        ./bin/aedilis "$scopus" --enumerare --thesaurus build/aedilis/obiecta \
-            --manifestum "$clausurae/$(echo "$scopus" | sed 's|/|__|g').stml" \
-            || exit 1
+        if [ "$hospes" = "$HOSPES" ]; then
+            ./bin/aedilis "$scopus" --enumerare --thesaurus build/aedilis/obiecta \
+                --manifestum "$clausurae/$(echo "$scopus" | sed 's|/|__|g').stml" \
+                || exit 1
+        else
+            ./bin/aedilis "$scopus" --enumerare --thesaurus build/aedilis/obiecta \
+                --varians "$(fontes_varians "$hospes")" || exit 1
+        fi
     done | awk '/^lib\/.*\.c$/ { sub(/^lib\//,""); sub(/\.c$/,""); print }' \
-         | sort -u
-)"
+         | LC_ALL=C sort -u > "$partes/$hospes"
+    if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+        echo "fontes_generare: derivatio fracta (hospes $hospes)" >&2
+        exit 1
+    fi
+done
+lista="$(cat "$partes/$HOSPES")"
 if [ -z "$lista" ]; then
     echo "fontes_generare: derivatio vacua - recusatum" >&2
     exit 1
@@ -62,11 +87,7 @@ novum="$destinatio.novum.$$"
 {
     echo "# $(basename "$exitus") - GENERATUM AB AEDILE - NE MANU EDITES"
     echo "# regeneratio: ./tools/fontes_generare.sh $exitus $*"
-    echo "declare -a RADIX_FONTES=("
-    echo "$lista" | while IFS= read -r f; do
-        echo "    \"$f\""
-    done
-    echo ")"
+    fontes_tabulam_scribere RADIX_FONTES "$partes"
 } > "$novum"
 if cmp -s "$novum" "$destinatio"; then
     rm -f "$novum"

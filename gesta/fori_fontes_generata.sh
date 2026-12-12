@@ -9,7 +9,20 @@ declare -a RADIX_FONTES=(
     "piscina"
     "tabellarius"
     "tabula_dispersa"
-    "tcp_posix"
     "utf8"
     "xar"
 )
+case "${FONTES_HOSPES:-$(uname -s)}" in
+    macos|Darwin)
+        RADIX_FONTES+=(
+            "tcp_posix"
+        ) ;;
+    linux|Linux)
+        RADIX_FONTES+=(
+            "tcp_posix"
+        ) ;;
+    windows|MINGW*|MSYS*|CYGWIN*)
+        RADIX_FONTES+=(
+            "tcp_windows"
+        ) ;;
+esac

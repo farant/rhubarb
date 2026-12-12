@@ -27,7 +27,7 @@ paria () {
     paria | while read -r titulus via; do
         printf '/* %s */\n' "$via"
         printf 'interior constans insignatus character _declaratio_%s[] = {\n' "$titulus"
-        od -An -v -tx1 "$via" | awk '{ s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s }'
+        od -An -v -tx1 "$via" | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
         printf '};\n\n'
     done
     printf 'nomen structura {\n'

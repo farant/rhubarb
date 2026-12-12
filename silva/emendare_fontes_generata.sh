@@ -10,9 +10,7 @@ declare -a RADIX_FONTES=(
     "internamentum"
     "iter_directoria"
     "lectiones"
-    "memoria_processus_macos"
     "piscina"
-    "processus_posix"
     "runae"
     "runae_tabulae"
     "selectio"
@@ -24,3 +22,20 @@ declare -a RADIX_FONTES=(
     "via"
     "xar"
 )
+case "${FONTES_HOSPES:-$(uname -s)}" in
+    macos|Darwin)
+        RADIX_FONTES+=(
+            "memoria_processus_macos"
+            "processus_posix"
+        ) ;;
+    linux|Linux)
+        RADIX_FONTES+=(
+            "memoria_processus_posix"
+            "processus_posix"
+        ) ;;
+    windows|MINGW*|MSYS*|CYGWIN*)
+        RADIX_FONTES+=(
+            "memoria_processus_windows"
+            "processus_windows"
+        ) ;;
+esac
