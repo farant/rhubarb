@@ -42,6 +42,12 @@ FONS_EXITUS = os.path.join(EXITUS_RADIX, 'vendor', 'bearssl_amalgama.c')
 CAPUT_EXITUS = os.path.join(EXITUS_RADIX, 'vendor', 'bearssl_amalgama.h')
 CLANG = ['clang', '-std=c99', '-I' + os.path.join(ARBOR, 'inc'),
          '-I' + os.path.join(ARBOR, 'src')]
+# LINUX: -std=c99 in glibc declarationes extra ISO C celat (getentropy in
+# rand/sysrng.c), et clang functionem non declaratam recusat. In macOS
+# capita eas semper monstrant, ergo ibi argumenta (et clavis
+# promptuarii) immutata.
+if sys.platform.startswith('linux'):
+    CLANG.append('-D_DEFAULT_SOURCE')
 DEFINE = re.compile(r'^[ \t]*#[ \t]*define[ \t]+([A-Za-z_][A-Za-z_0-9]*)',
                     re.M)
 UNDEF = re.compile(r'^[ \t]*#[ \t]*undef[ \t]+([A-Za-z_][A-Za-z_0-9]*)',

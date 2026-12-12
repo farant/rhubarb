@@ -4,4 +4,8 @@
 # instrumentum, ut entitates_html_generare.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-exec /opt/homebrew/bin/python3 -I tools/bearssl_amalgamare.py "$PWD"
+# python: locus Homebrew in macOS (ut in aedificatio.stml declaratus);
+# alibi python3 ex PATH (in Linux /usr/bin/python3, ibidem declaratus)
+PYTHON=/opt/homebrew/bin/python3
+[ -x "$PYTHON" ] || PYTHON=python3
+exec "$PYTHON" -I tools/bearssl_amalgamare.py "$PWD"

@@ -800,3 +800,25 @@ unknown, 120 skipped by the quick mode. `fabrica sanare -siccum` lists
   files (`fenestra_tempus_macos`), and on Linux the generator now
   lists the POSIX ones. A committed, generated, per-platform list can
   be fresh on one system only. Open question for Fran.
+
+## 2026-12-12 - tool inputs by host (python on Ubuntu)
+
+Five actions declare python as an input by its Mac path
+(`/opt/homebrew/bin/python3`), so fabrica on Ubuntu could not seal
+them. An `<ingressus>` may now carry an attribute named after the host
+(`linux="/usr/bin/python3"`) that replaces `via` there, the same idea
+as `<variantes>` in aedilis.stml. Without it nothing changes, so the
+Mac seals what it sealed before. Read in `fabrica_declarationes.c`
+through `aedilis_hospes()`.
+
+Two more things stood between Ubuntu and the BearSSL amalgam:
+`tools/bearssl_amalgamare.sh` ran the Mac path directly (it now falls
+back to `python3` from PATH), and the generator's clang call uses
+`-std=c99`, under which glibc hides `getentropy`; on Linux only it adds
+`-D_DEFAULT_SOURCE`.
+
+Checked on Ubuntu (python 3.12.3): the HTML entity table, the colour
+profile tables and both BearSSL amalgam files regenerate byte for byte
+equal to the committed ones. Not checked: the toml and xml reference
+outputs live under build/ and are not committed, so there is nothing
+to compare them with; `xmllint` is not installed in WSL.
