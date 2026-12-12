@@ -739,3 +739,28 @@ child, so the mode prints named variables and says which are absent.
 And the static checker rejects a section that reaches a writable
 file-level array; the two path buffers live inside the set-up
 function and sections see them through pointers to constant text.
+
+## 2026-12-12 - probatio_silex and probatio_git on Windows
+
+Both looked like one bug each; they were five.
+
+silex: (1) text-mode opens in filum wrote "\r\n" (see
+lib/filum.worklog.md); (2) the test cleaned its work area with
+`/bin/rm -rf`, so a second run found the old area - it now calls
+`filum_arborem_delere`, which gained a Windows arm. The crash at the
+end (0xC0000005) was a consequence of the earlier failures, not a
+separate fault: it is gone with them.
+
+git: (3) credo built test areas from TEMP, which has backslashes. The
+path library only knows "/", took "C:\Users\..." for a relative path,
+joined it to the working directory, and `git_aperire` then climbed to
+the real repository - the test was reading this checkout's index
+(14724 entries where it expected 2). credo now turns the separators
+to "/" on Windows, as `via_directorium_currens` already does. (4) With
+a proper "C:/..." path, creating parents failed on the "C:" segment
+(filum, above). (5) The large-pack and index failures were the same
+wrong repository.
+
+Still true: `via` does not accept backslash paths. Anything that takes
+a path from the environment or a Windows API has to convert at the
+boundary.

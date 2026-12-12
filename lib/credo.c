@@ -2461,6 +2461,17 @@ _credo_aream_ponere (
         n = CD;
     }
     memcpy(area->via, tmp, n);
+#ifdef _WIN32
+    /* viae domus per "/" separantur (TEMP "\\" habet); Win32
+     * utrumque accipit, via.h solum "/" novit */
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        si (area->via[i] == '\\')
+        {
+            area->via[i] = '/';
+        }
+    }
+#endif
     area->via[n] = '/';
     n++;
     per (i = ZEPHYRUM; titulus_suitae[i] != '\0' && i < LXIV; i++)
