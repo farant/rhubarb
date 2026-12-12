@@ -9,15 +9,13 @@
 #include "json.h"
 #include "xar.h"
 #include "filum.h"
+#include "secretum.h"
 #include "scrinium.h"
 #include "pulsus_forma.h"
 
 #include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <sys/stat.h>
 
 #define TESSERA_MAXIMA     XLIV
 #define BASIS_MAXIMA       CCLVI
@@ -1509,37 +1507,32 @@ communio_tesseram_scribere (
      constans character* via,
               character  digestum[LXV])
 {
-     character tessera[XLIV];
-       integer fd;
-       ssize_t n;
-           b32 bene;
+         character tessera[XLIV];
+    SecretumStatus status;
 
     si (   !via || !digestum
         || !communio_tesseram_facere(tessera, digestum))
     {
         redde FALSUM;
     }
-    /* <tolera codex="CANALIS_PRAETERITUS" (>tessera secreta */
-    fd = open(via, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
-    si (fd < 0)
+    /* secretum.h: plagula nova, domino soli patens, firmata */
+    status = secretum_scribere_novum(via, (constans i8*)tessera,
+        (i32)COMMUNIO_TESSERA_MENSURA);
+    memset(tessera, ZEPHYRUM, magnitudo(tessera));
+    si (status == SECRETUM_EXSTAT)
     {
-        memset(tessera, ZEPHYRUM, magnitudo(tessera));
         fprintf(stderr,
             "communio: tessera scribi nequit (iam exsistit?):"
             " %s\n", via);
         redde FALSUM;
     }
-    n     = write(fd, tessera, (size_t)COMMUNIO_TESSERA_MENSURA);
-    bene  = n == (ssize_t)COMMUNIO_TESSERA_MENSURA;
-    bene  = close(fd) == ZEPHYRUM && bene;
-    memset(tessera, ZEPHYRUM, magnitudo(tessera));
-    si (!bene)
+    si (status != SECRETUM_BENE)
     {
-        (vacuum)filum_delere(via);
         memset(digestum, ZEPHYRUM, (size_t)LXV);
         fprintf(stderr, "communio: tessera scribi nequit: %s\n", via);
+        redde FALSUM;
     }
-    redde bene;
+    redde VERUM;
 }
 
 b32
@@ -1547,43 +1540,44 @@ communio_tesseram_legere (
      constans character* via,
               character  exitus[XLIV])
 {
-    structura stat st;
-         integer fd;
-         ssize_t n;
+    SecretumStatus status;
+               i32 n = ZEPHYRUM;
 
     si (!via || !exitus)
     {
         redde FALSUM;
     }
-    /* <tolera codex="CANALIS_PRAETERITUS" (>tessera secreta */
-    fd = open(via, O_RDONLY | O_NOFOLLOW);
-    si (fd < 0)
+    status = secretum_legere(via, (i8*)exitus, (i32)(XLIV - I), &n);
+    si (status == SECRETUM_NON_REGULARE)
     {
-        fprintf(stderr, "communio: tessera legi nequit: %s\n", via);
-        redde FALSUM;
-    }
-    si (fstat(fd, &st) != ZEPHYRUM || !S_ISREG(st.st_mode))
-    {
-        (vacuum)close(fd);
         fprintf(stderr, "communio: tessera non filum regulare: %s\n",
             via);
         redde FALSUM;
     }
-    si ((st.st_mode & 077) != ZEPHYRUM)
+    si (status == SECRETUM_PATET)
     {
-        (vacuum)close(fd);
+#ifdef _WIN32
+        fprintf(stderr,
+            "communio: tessera aliis quam domino patet (icacls"
+            " \"%s\" /inheritance:r /grant:r \"%%USERNAME%%\":F)\n",
+            via);
+#else
         fprintf(stderr,
             "communio: tessera modus latior quam 0600 (chmod"
             " 600 %s)\n", via);
+#endif
         redde FALSUM;
     }
-    n = read(fd, exitus, (size_t)(XLIV - I));
-    (vacuum)close(fd);
+    si (status != SECRETUM_BENE)
+    {
+        fprintf(stderr, "communio: tessera legi nequit: %s\n", via);
+        redde FALSUM;
+    }
     si (n > ZEPHYRUM && exitus[n - I] == '\n')
     {
         n--;
     }
-    si (n != (ssize_t)COMMUNIO_TESSERA_MENSURA)
+    si (n != (i32)COMMUNIO_TESSERA_MENSURA)
     {
         memset(exitus, ZEPHYRUM, (size_t)XLIV);
         fprintf(stderr, "communio: tessera mala (XLIII signa): %s\n",

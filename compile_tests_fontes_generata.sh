@@ -401,6 +401,7 @@ declare -a SOURCE_FILES=(
     "lib/scriba_figurae.c"
     "lib/scriba_liber.c"
     "lib/scrinium.c"
+    "lib/secretum_posix.c"
     "lib/sectio.c"
     "lib/selectio.c"
     "lib/semita.c"

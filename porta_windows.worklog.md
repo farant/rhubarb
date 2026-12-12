@@ -686,3 +686,8 @@ Found once the tests built: mensura wrote and read its timestamps
 through the 'long' type, which is 32 bits on Windows, so every
 timestamp was truncated there. It now uses two small 64-bit helpers
 of its own that keep the old parsing rules.
+
+## 2026-12-12 - secret files (step 8)
+
+New module secretum, see lib/secretum.worklog.md. The sync client
+and the server guard use it and compile on Windows.

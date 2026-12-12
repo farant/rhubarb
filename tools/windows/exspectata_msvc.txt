@@ -8,9 +8,7 @@ lib/arca_anulus.c	caput abest: unistd.h
 lib/atomus.c	C4013 '__atomic_store_n' undefined; assuming extern returning int
 lib/canalis_posix.c	caput abest: sys/socket.h
 lib/clonatio_macos.c	caput abest: sys/clonefile.h
-lib/communio_cliens.c	caput abest: unistd.h
 lib/compilator.c	caput abest: unistd.h
-lib/custodia.c	caput abest: unistd.h
 lib/fenestra_tempus_macos.c	caput abest: mach/mach_time.h
 lib/fenestra_tempus_posix.c	caput abest: sys/time.h
 lib/fiducia_posix.c	caput abest: sys/socket.h
