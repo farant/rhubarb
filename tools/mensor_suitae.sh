@@ -26,6 +26,7 @@
 # ./tools/mensor_suitae_fumus.sh (volumen temporarium).
 
 MSU_RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$MSU_RADIX/tools/horologium.sh"
 MSU_PRAEFIXUM=""
 MSU_MENSOR=""
 MSU_INITIUM=""
@@ -35,7 +36,7 @@ MSU_ULTIMA=""
 
 # <tolera codex="lint:effectus-mandatum-ignotum" (>tempus horologii (mensura, canalis lateralis), non plagula
 mensor_suitae_nunc () {
-    perl -MTime::HiRes -e 'print Time::HiRes::time'
+    hor_nunc
 }
 
 # <tolera codex="lint:effectus-mandatum-ignotum" (>eval sessionis mensoris: ambitus mensurae (canalis lateralis, spec 3 par. III.7)
@@ -69,7 +70,7 @@ mensor_suitae_incipere () {
 _mensor_suitae_duratio () {
     local t1
     t1=$(mensor_suitae_nunc)
-    MSU_ULTIMA=$(echo "$t1 - $1" | bc)
+    MSU_ULTIMA=$(hor_differentia "$t1" "$1")
     case "$MSU_ULTIMA" in .*) MSU_ULTIMA="0$MSU_ULTIMA" ;; esac
 }
 
@@ -160,10 +161,11 @@ mensor_suitae_finire () {
         summa_compilationis=$(awk '{s+=$1} END {printf "%.6f", s+0}' \
             "$MSU_COMPILATIO" 2>/dev/null || echo 0)
         if [ "$fila" -gt 1 ] 2>/dev/null && [ -n "$murus" ]; then
-            praevolatus=$(echo "$totum - $murus" | bc 2>/dev/null || echo 0)
+            praevolatus=$(hor_differentia "$totum" "$murus" 2>/dev/null || echo 0)
         else
-            praevolatus=$(echo "$totum - $summa_compilationis - $summa_cursus" \
-                | bc 2>/dev/null || echo 0)
+            praevolatus=$(hor_differentia "$totum" \
+                "$summa_compilationis" "$summa_cursus" \
+                2>/dev/null || echo 0)
         fi
 
         radix=$(_msu_nodus "suita.tempus.totum" "$totum" secunda)

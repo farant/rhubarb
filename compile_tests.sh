@@ -72,6 +72,10 @@ BUILD_DIR="build"
 # (cwd = radix): -g eas infigit, obiecta cursori veteri octetim aequalia.
 RADIX_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$RADIX_DIR/tools/cursor_communis.sh"
+# tempus et intervalla: bin/horologium (instrumentum domus; olim perl
+# -MTime::HiRes et bc). Functiones hor_* exportantur, ergo operarii
+# (bash -c) eas vident.
+source "$RADIX_DIR/tools/horologium.sh"
 # SERA cursoris (tools/sera.sh, 2026-09-07): vide sub-cursores; via
 # absoluta ut involucra et pythonica (SERA_TENTA) eandem videant.
 mkdir -p "$BUILD_DIR"
@@ -96,7 +100,7 @@ FAILED_TESTS=""
 
 # Timing
 START_TIME=0
-TOTAL_START_TIME=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+TOTAL_START_TIME=$(hor_nunc)
 TEST_TIMES_FILE=$(mktemp)
 COMPILE_TIMES_FILE=$(mktemp)
 
@@ -372,18 +376,18 @@ compile_gui_app() {
         # suitae latebant - LXXIII s invisibilia cum librarium totum
         # appendebatur. Appensio = gradus aedificationis (compilatio),
         # cursus = probatio (cursus): utrumque in compendio et mensura.
-        local start_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+        local start_time=$(hor_nunc)
         if ./bin/capsula_caudae_adiungere "$caudae_config" "$output_binary" 2>&1; then
-            local end_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-            local duration=$(echo "$end_time - $start_time" | bc)
+            local end_time=$(hor_nunc)
+            local duration=$(hor_differentia "$end_time" "$start_time")
             echo "$duration ${app_name}_caudae_adiungere" >> "$COMPILE_TIMES_FILE"
             echo -e "${GREEN}✓ Assets appended (${duration}s)${RESET}"
             # Run the test after appending
             echo -e "${BLUE}Running $app_name...${RESET}"
-            start_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+            start_time=$(hor_nunc)
             if $output_binary 2>&1; then
-                end_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-                duration=$(echo "$end_time - $start_time" | bc)
+                end_time=$(hor_nunc)
+                duration=$(hor_differentia "$end_time" "$start_time")
                 echo "$duration $app_name" >> "$TEST_TIMES_FILE"
                 echo -e "${GREEN}✓ TEST PASSED: $app_name ${YELLOW}(${duration}s)${RESET}"
                 TESTS_PASSED=$((TESTS_PASSED + 1))
@@ -438,7 +442,7 @@ compile_and_run_test() {
     local compilatio_initium
     local compilatio_finis
     mkdir -p build/probationes
-    compilatio_initium=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+    compilatio_initium=$(hor_nunc)
     # COMPILATIO ET NEXUS SEORSUM (2026-09-02): fons + nexus uno
     # vocamine cum -g = clang dsymutil post nexum currit (~0.2 s per
     # probationem, CXLI probationes = XXV s); ex obiecto nexus eum
@@ -451,12 +455,12 @@ compile_and_run_test() {
         echo ""
         return 1
     fi
-    compilatio_finis=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-    echo "$(echo "$compilatio_finis - $compilatio_initium" | bc) $test_name" \
+    compilatio_finis=$(hor_nunc)
+    echo "$(hor_differentia "$compilatio_finis" "$compilatio_initium") $test_name" \
         >> "$COMPILE_TIMES_FILE"
 
     # Run with timing
-    test_start_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+    test_start_time=$(hor_nunc)
 
     if [ $DEBUG_MODE -eq 1 ]; then
         echo -e "${YELLOW}Running in lldb batch mode${RESET}"
@@ -467,8 +471,8 @@ compile_and_run_test() {
     fi
 
     if ! $output_binary 2>&1; then
-        test_end_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-        test_duration=$(echo "$test_end_time - $test_start_time" | bc)
+        test_end_time=$(hor_nunc)
+        test_duration=$(hor_differentia "$test_end_time" "$test_start_time")
         echo "$test_duration $test_name" >> "$TEST_TIMES_FILE"
         echo -e "${RED}✗ TEST FAILED: $test_name ${YELLOW}(${test_duration}s)${RESET}"
         TESTS_FAILED=$((TESTS_FAILED + 1))
@@ -477,8 +481,8 @@ compile_and_run_test() {
         return 1
     fi
 
-    test_end_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-    test_duration=$(echo "$test_end_time - $test_start_time" | bc)
+    test_end_time=$(hor_nunc)
+    test_duration=$(hor_differentia "$test_end_time" "$test_start_time")
     echo "$test_duration $test_name" >> "$TEST_TIMES_FILE"
     echo -e "${GREEN}✓ TEST PASSED: $test_name ${YELLOW}(${test_duration}s)${RESET}"
     TESTS_PASSED=$((TESTS_PASSED + 1))
@@ -697,7 +701,7 @@ probatio_una() {
             obj_files="$obj_files build/speculum/hospes/capsula_speculi_hospes.o" ;;
     esac
     mkdir -p build/probationes
-    t0=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+    t0=$(hor_nunc)
     # per thesaurum (COMPILATOR, CLAUSURAE_DIR exportata a parente)
     printf '%s\t%s\n' "$output_binary.o" "${VEXILLA_C89[*]} ${INC[*]} -c $test_file" \
         >> "$CLAUSURAE_DIR/mandata.tsv"
@@ -706,13 +710,13 @@ probatio_una() {
         echo "2 0 0" > "$SINGULAE/$name.res"
         return 0
     fi
-    t1=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-    tc=$(echo "$t1 - $t0" | bc); case "$tc" in .*) tc="0$tc" ;; esac
+    t1=$(hor_nunc)
+    tc=$(hor_differentia "$t1" "$t0"); case "$tc" in .*) tc="0$tc" ;; esac
     t0=$t1
     "$output_binary" >> "$SINGULAE/$name.log" 2>&1
     rc=$?
-    t1=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-    tr=$(echo "$t1 - $t0" | bc); case "$tr" in .*) tr="0$tr" ;; esac
+    t1=$(hor_nunc)
+    tr=$(hor_differentia "$t1" "$t0"); case "$tr" in .*) tr="0$tr" ;; esac
     echo "$rc $tc $tr" > "$SINGULAE/$name.res"
     return 0
 }
@@ -829,10 +833,10 @@ run_all_tests() {
             rm -rf "$SINGULAE"; mkdir -p "$SINGULAE"
             export SINGULAE COMPILATOR CLAUSURAE_DIR
             echo -e "${BLUE}probationes parallelae: $(echo "$test_files" | grep -c .) per $FILA fila${RESET}"
-            murus_t0=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+            murus_t0=$(hor_nunc)
             echo "$test_files" | grep . | xargs -P "$FILA" -n 1 -I{} bash -c 'probatio_una "$1"' _ {}
-            murus_t1=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-            MURUS_FASCIS=$(echo "$murus_t1 - $murus_t0" | bc)
+            murus_t1=$(hor_nunc)
+            MURUS_FASCIS=$(hor_differentia "$murus_t1" "$murus_t0")
             echo -e "${BLUE}murus fascis: ${MURUS_FASCIS}s${RESET}"
             while IFS= read -r test_file; do
                 [ -z "$test_file" ] && continue
@@ -939,8 +943,8 @@ print_summary() {
     local total_duration
     local titulus
 
-    total_end_time=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-    total_duration=$(echo "$total_end_time - $TOTAL_START_TIME" | bc)
+    total_end_time=$(hor_nunc)
+    total_duration=$(hor_differentia "$total_end_time" "$TOTAL_START_TIME")
 
     # Compendium machinae-legibile in fistulam III (-machina).
     # Schema STABILE est: claves omnes semper emittuntur, etiam
@@ -1052,12 +1056,12 @@ print_summary() {
         # cum fila > I summae SIMUL currentium sunt: praevolatus = totum
         # - murus fascis (a fasce datus), non totum - summae
         if [ -n "$MURUS_FASCIS" ]; then
-            praevolatus=$(echo "$total_duration - $MURUS_FASCIS" \
-                | bc 2>/dev/null || echo 0)
+            praevolatus=$(hor_differentia "$total_duration" \
+                "$MURUS_FASCIS" 2>/dev/null || echo 0)
         else
-            praevolatus=$(echo \
-                "$total_duration - $summa_compilationis - $summa_cursus" \
-                | bc 2>/dev/null || echo 0)
+            praevolatus=$(hor_differentia "$total_duration" \
+                "$summa_compilationis" "$summa_cursus" \
+                2>/dev/null || echo 0)
         fi
         mensura_addere "suita.tempus.praevolatus" "$praevolatus" \
             secunda "$radix"

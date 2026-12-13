@@ -860,3 +860,19 @@ Still failing, by cause:
   take objects from build/ and bin/capsula_generare, which
   `./compile_tests.sh` makes. That runner names clang, the Mac
   frameworks, -ObjC and sysctl directly, so it has never run on Linux.
+
+## 2026-12-12 - suite scripts no longer need perl or bc for timing
+
+A house tool, `bin/horologium`, reads the clock and does the interval
+arithmetic that `perl -MTime::HiRes` and `bc` did in the suite
+scripts. Details and decisions are in `tools/horologium.worklog.md`.
+`bc` was the one of the two missing on Windows.
+
+Found by the fabrica smoke test while checking this: two schema files
+had not followed earlier changes on this branch. `aedificatio.canon`
+did not know the per-host path on tool inputs (`linux=`, from the
+python change), so smoke check XXXII has failed on main since then;
+`aedilis.canon` did not know the per-host `variantes` attributes or
+the `hospes` link rule. Both now do. `aedilis.canon` still rejects an
+older `oracula` element in `aedilis.stml`; that mismatch was there
+before this branch and nothing gates that file.
