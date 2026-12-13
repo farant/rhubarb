@@ -291,6 +291,15 @@ def main():
         # mandatum unum vertunt.
         o.write('#define BR_LE_UNALIGNED 0\n'
                 '#define BR_BE_UNALIGNED 0\n')
+        # Intrinseca x86 (fabrica in Ubuntu, 2026-12-12). Supra
+        # quisque fons qui intrinsecis utitur BR_ENABLE_INTRINSICS
+        # ANTE inner.h ponit; hic inner.h semel et primum legitur,
+        # ergo pars eius x86 (br_cpuid, BR_TARGETS_X86_UP) deerat et
+        # plagula in x86 non compilabat nisi vocator vexillum ipse
+        # dabat. In arm64 pars illa vacua est: nihil mutatur.
+        o.write('#ifndef BR_ENABLE_INTRINSICS\n'
+                '#define BR_ENABLE_INTRINSICS 1\n'
+                '#endif\n')
         o.write('#line 1 "vendor/bearssl/src/inner.h"\n')
         o.write(interius)
         for s in fontes:

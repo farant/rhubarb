@@ -835,3 +835,28 @@ On Ubuntu `tools/json_struere.sh` builds the tool unchanged and the
 generated-file guard hook answers there. The other hooks still wait
 for the house programs they call. On Windows only the tool's test
 runs so far.
+
+## 2026-12-12 - house tools on Ubuntu: 18 of 26 build scripts pass
+
+Ran every `tools/*_struere.sh` on Ubuntu (clang 18). Passing with no
+change: aedilis, fabrica, compilator, json, auditio, canon, graphis,
+imago_photographica, mensor, mundus, natura, negotia, neumae,
+plastica, praeco, scaena, statuae.
+
+Four failed on the BearSSL amalgam (arca, manus, mensor_ui, norma).
+Upstream, each source that uses x86 intrinsics defines
+BR_ENABLE_INTRINSICS before including inner.h. In the amalgam inner.h
+is read once, first, so its x86 part was left out and the file did
+not compile on x86 unless the caller passed the define by hand (my
+Linux and Windows runners did; aedilis does not). The generator now
+writes the define at the top, guarded by #ifndef. On arm64 that part
+of inner.h is empty, so the Mac object should not change. After it
+arca, manus and norma build.
+
+Still failing, by cause:
+- windowing: mensor_ui, terminale (no Linux fenestra backend).
+- Mac only: clonare (clonatio has only a Mac variant).
+- need the root runner first: briar, briar_spectator, silex, stml
+  take objects from build/ and bin/capsula_generare, which
+  `./compile_tests.sh` makes. That runner names clang, the Mac
+  frameworks, -ObjC and sysctl directly, so it has never run on Linux.
