@@ -76,6 +76,11 @@ source "$RADIX_DIR/tools/cursor_communis.sh"
 # -MTime::HiRes et bc). Functiones hor_* exportantur, ergo operarii
 # (bash -c) eas vident.
 source "$RADIX_DIR/tools/horologium.sh"
+# HOSPES (tools/hospes.sh): vexilla nexus systematis, forma archivi,
+# nuclei, inodi - quae olim hic ut macOS directe scripta erant.
+# Gradus qui instrumenta Apple vocant (osascript, CoreImage) et
+# applicationes GUI extra macOS NOMINATIM praetermittuntur.
+source "$RADIX_DIR/tools/hospes.sh"
 # SERA cursoris (tools/sera.sh, 2026-09-07): vide sub-cursores; via
 # absoluta ut involucra et pythonica (SERA_TENTA) eandem videant.
 mkdir -p "$BUILD_DIR"
@@ -174,7 +179,11 @@ compile_libraries() {
     # manualis, fructus fractus commissus, caput manu scriptum a
     # corpore divergens). Semitam REGENERATIONIS NON capit: vide
     # tools/amalgamata_probare.sh pro discrimine, quod momenti est.
-    if [ -x tools/amalgamata_probare.sh ]; then
+    # Extra macOS PRAETERMISSA: amalgamata commissa variantes macOS
+    # continent (indices eorum nondum per hospitem scripti).
+    if [ "$HOSPES" != "macos" ]; then
+        echo -e "${YELLOW}amalgamata commissa: PRAETERMISSA ($HOSPES; artificia macOS)${RESET}"
+    elif [ -x tools/amalgamata_probare.sh ]; then
         if ! tools/amalgamata_probare.sh > "$BUILD_DIR/amalgamata.txt" 2>&1; then
             echo -e "${RED}AMALGAMATA FRACTA:${RESET}"
             head -12 "$BUILD_DIR/amalgamata.txt"
@@ -202,7 +211,7 @@ compile_libraries() {
     local ante post numerus vocationes
     vocationes="$CLAUSURAE_DIR/bibliothecae.vocationes"
     : > "$vocationes"
-    ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+    ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 
     for src_file in "${SOURCE_FILES[@]}" "${OBJC_SOURCES[@]}"; do
         obj_name="${src_file##*/}"
@@ -249,7 +258,7 @@ compile_libraries() {
         return 1
     fi
 
-    post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+    post="$(hospes_inodi "$BUILD_DIR"/*.o)"
     mutata=$(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .)
     [ "$mutata" -gt 0 ] && LIBS_COMPILED=1
     echo -e "${BLUE}Bibliothecae: $numerus obiecta per bin/compilator, $mutata mutata${RESET}"
@@ -317,11 +326,28 @@ nexus_radicis_parare() {
         return 1
     fi
     printf 'int main(void) { return 0; }\n' > build/probationes/nexus_plenus.c
+    # Extra macOS nexus plenus NON IUDICAT: bibliothecae quae fenestram
+    # et similia vocant ibi symbola irresoluta habent (tergum deest),
+    # ergo proprietas bibliothecae totius ibi probari nondum potest.
+    # Numerus nominatur, acta servantur; cursus pergit.
+    if [ "$HOSPES" != "macos" ]; then
+        if clang "${VEXILLA_C89[@]}" -c build/probationes/nexus_plenus.c \
+                -o build/probationes/nexus_plenus.o \
+           && clang "${VEXILLA_C89[@]}" build/probationes/nexus_plenus.o \
+                $(hospes_nexus_totus "$ARCHIVUM_RADICIS") $HOSPES_NEXUS \
+                -o build/probationes/nexus_plenus \
+                > build/probationes/nexus_plenus.log 2>&1; then
+            echo -e "${BLUE}nexus plenus: $numerus obiecta simul nexa (archivum radicis)${RESET}"
+        else
+            echo -e "${YELLOW}nexus plenus: NON IUDICATUS ($HOSPES): $(grep -c "undefined reference" build/probationes/nexus_plenus.log) relationes irresolutae (build/probationes/nexus_plenus.log)${RESET}"
+        fi
+        return 0
+    fi
     if ! clang "${VEXILLA_C89[@]}" -c build/probationes/nexus_plenus.c \
             -o build/probationes/nexus_plenus.o \
        || ! clang "${VEXILLA_C89[@]}" build/probationes/nexus_plenus.o \
-            -Wl,-all_load "$ARCHIVUM_RADICIS" \
-            -framework Cocoa -framework Security -framework WebKit -framework IOKit \
+            $(hospes_nexus_totus "$ARCHIVUM_RADICIS") \
+            $HOSPES_NEXUS \
             -o build/probationes/nexus_plenus; then
         echo -e "${RED}✗ NEXUS PLENUS FRACTUS: bibliothecae omnes simul non nectuntur (symbola duplicata aut irresoluta supra)${RESET}"
         return 1
@@ -356,7 +382,7 @@ compile_gui_app() {
     # -Wno-overlength-strings: GUI apps may have long STML layout strings
     # seorsum ut probationes (dsymutil vitatur)
     if ! clang ${GCC_FLAGS[@]} -Wno-overlength-strings ${INCLUDE_FLAGS[@]} -c "$app_file" -o "build/$app_name.o" 2>&1 \
-       || ! clang ${GCC_FLAGS[@]} "build/$app_name.o" $obj_files -framework Cocoa -framework Security -framework WebKit -framework IOKit -o "$output_binary" 2>&1; then
+       || ! clang ${GCC_FLAGS[@]} "build/$app_name.o" $obj_files $HOSPES_NEXUS -o "$output_binary" 2>&1; then
         echo -e "${RED}✗ BUILD FAILED: $app_name${RESET}"
         GUI_APPS_FAILED=$((GUI_APPS_FAILED + 1))
         FAILED_GUI_APPS="$FAILED_GUI_APPS $app_name"
@@ -448,7 +474,7 @@ compile_and_run_test() {
     # probationem, CXLI probationes = XXV s); ex obiecto nexus eum
     # omittit, et lldb per tabulam depurationis obiecta tamen legit.
     if ! _cursor_compilare "$test_file" "$output_binary.o" 2>&1 \
-       || ! clang ${GCC_FLAGS[@]} "$output_binary.o" $obj_files -ObjC "$ARCHIVUM_RADICIS" -framework Cocoa -framework Security -framework WebKit -framework IOKit -o "$output_binary" 2>&1; then
+       || ! clang ${GCC_FLAGS[@]} "$output_binary.o" $obj_files $HOSPES_NEXUS_ARCHIVI "$ARCHIVUM_RADICIS" $HOSPES_NEXUS -o "$output_binary" 2>&1; then
         echo -e "${RED}✗ COMPILATION FAILED: $test_name${RESET}"
         TESTS_FAILED=$((TESTS_FAILED + 1))
         FAILED_TESTS="$FAILED_TESTS $test_name"
@@ -508,7 +534,21 @@ compile_tool_if_needed() {
     obj_files=$(get_object_files)
 
     echo -e "  Compiling tool: $tool_source"
-    if ! clang ${GCC_FLAGS[@]} ${INCLUDE_FLAGS[@]} "$tool_source" $obj_files -framework Cocoa -framework Security -framework WebKit -framework IOKit -o "$tool_binary" 2>&1; then
+    # Extra macOS: bibliothecae per ARCHIVUM (membra sola quae
+    # instrumentum vocat). Nexus omnium obiectorum symbola fenestrae
+    # posceret, quae ibi desunt.
+    if [ "$HOSPES" != "macos" ]; then
+        mkdir -p build/probationes
+        rm -f "$ARCHIVUM_RADICIS"
+        # shellcheck disable=SC2086 (obj_files: verba consulto scissa)
+        if ! ar rcs "$ARCHIVUM_RADICIS" $obj_files \
+           || ! clang ${GCC_FLAGS[@]} ${INCLUDE_FLAGS[@]} "$tool_source" "$ARCHIVUM_RADICIS" $HOSPES_NEXUS -o "$tool_binary" 2>&1; then
+            echo -e "${RED}✗ FAILED: $tool_source${RESET}"
+            return 1
+        fi
+        return 0
+    fi
+    if ! clang ${GCC_FLAGS[@]} ${INCLUDE_FLAGS[@]} "$tool_source" $obj_files $HOSPES_NEXUS -o "$tool_binary" 2>&1; then
         echo -e "${RED}✗ FAILED: $tool_source${RESET}"
         return 1
     fi
@@ -619,7 +659,12 @@ run_speculum() {
     #
     # ANTE velamina consulto: plagula prava eas quoque frangit, sed
     # cum nuntio obscuro ('probatio fracta'). Hic causa NOMINATUR.
-    if [ -x "./tools/js_syntaxis.sh" ]; then
+    # Quattuor gradus sequentes instrumenta Apple vocant (osascript =
+    # JavaScriptCore, CoreImage): extra macOS nominatim praetermissi.
+    if [ "$HOSPES" != "macos" ]; then
+        echo -e "${YELLOW}syntaxis JS, velamina JS, gyrus QR: PRAETERMISSA ($HOSPES; instrumenta Apple)${RESET}"
+    fi
+    if [ "$HOSPES" = "macos" ] && [ -x "./tools/js_syntaxis.sh" ]; then
         js_plagulae=$(find lib tools apps probationes \
             -name '*.js' -not -path '*/node_modules/*' 2>/dev/null \
             | grep -v '^tools/js_syntaxis.js$' | sort)
@@ -635,7 +680,7 @@ run_speculum() {
 
     # Probatio velaminis JS sine navigatro (JavaScriptCore/JXA) -
     # porta per codicem exitus (iactus in plagula -> non-zephyrum)
-    if [ -f "lib/speculum_assets/probatio_velaminis.js" ]; then
+    if [ "$HOSPES" = "macos" ] && [ -f "lib/speculum_assets/probatio_velaminis.js" ]; then
         if ! osascript -l JavaScript lib/speculum_assets/probatio_velaminis.js > /dev/null 2>&1; then
             echo -e "${RED}✗ speculum velamen probatio fracta (curre: osascript -l JavaScript lib/speculum_assets/probatio_velaminis.js)${RESET}"
             return 1
@@ -647,7 +692,7 @@ run_speculum() {
     # aequatio ADDITIVA definitionum viventium, cribrum indicis).
     # Aequatio tacite fallit - optiones non auctae = species nova a
     # machina recusata, et velamen causam non monstrat.
-    if [ -f "apps/forum/assets/probatio_fori.js" ]; then
+    if [ "$HOSPES" = "macos" ] && [ -f "apps/forum/assets/probatio_fori.js" ]; then
         if ! osascript -l JavaScript apps/forum/assets/probatio_fori.js > /dev/null 2>&1; then
             echo -e "${RED}✗ forum velamen probatio fracta (curre: osascript -l JavaScript apps/forum/assets/probatio_fori.js)${RESET}"
             return 1
@@ -658,7 +703,7 @@ run_speculum() {
     # Logica mensae: arbiter gestuum (tene/trahe/duplex) + plica JS
     # (speculum plicae C) + filtrum tabularum + derivatio retro -
     # logica.js SINE DOM consulto, ergo probatio synchrona simplex.
-    if [ -f "lib/mensa_assets/probatio_mensae.js" ]; then
+    if [ "$HOSPES" = "macos" ] && [ -f "lib/mensa_assets/probatio_mensae.js" ]; then
         if ! osascript -l JavaScript lib/mensa_assets/probatio_mensae.js > /dev/null 2>&1; then
             echo -e "${RED}✗ mensa logica probatio fracta (curre: osascript -l JavaScript lib/mensa_assets/probatio_mensae.js)${RESET}"
             return 1
@@ -672,7 +717,7 @@ run_speculum() {
     # Sub --residua (porta radix) OMISSUM: porta sua 'qr-gyrus' eum
     # currit cum qr aut clausura eius mutatur (2026-10-23, ~IV.VIII s
     # omni commissione olim); cursus plenus (frigida) eum retinet.
-    if [ "$RESIDUA_MODE" -eq 0 ] && [ -x "probationes/probatio_qr_gyrus.sh" ]; then
+    if [ "$HOSPES" = "macos" ] && [ "$RESIDUA_MODE" -eq 0 ] && [ -x "probationes/probatio_qr_gyrus.sh" ]; then
         if ! ./probationes/probatio_qr_gyrus.sh > /dev/null 2>&1; then
             echo -e "${RED}✗ qr gyrus fractus (curre: ./probationes/probatio_qr_gyrus.sh)${RESET}"
             return 1
@@ -706,7 +751,7 @@ probatio_una() {
     printf '%s\t%s\n' "$output_binary.o" "${VEXILLA_C89[*]} ${INC[*]} -c $test_file" \
         >> "$CLAUSURAE_DIR/mandata.tsv"
     if ! "$COMPILATOR" "${VEXILLA_C89[@]}" "${INC[@]}" -c "$test_file" -o "$output_binary.o" > "$SINGULAE/$name.log" 2>&1 \
-       || ! clang "${VEXILLA_C89[@]}" "$output_binary.o" $obj_files -ObjC "$ARCHIVUM_RADICIS" -framework Cocoa -framework Security -framework WebKit -framework IOKit -o "$output_binary" >> "$SINGULAE/$name.log" 2>&1; then
+       || ! clang "${VEXILLA_C89[@]}" "$output_binary.o" $obj_files $HOSPES_NEXUS_ARCHIVI "$ARCHIVUM_RADICIS" $HOSPES_NEXUS -o "$output_binary" >> "$SINGULAE/$name.log" 2>&1; then
         echo "2 0 0" > "$SINGULAE/$name.res"
         return 0
     fi
@@ -834,7 +879,7 @@ run_all_tests() {
             export SINGULAE COMPILATOR CLAUSURAE_DIR
             echo -e "${BLUE}probationes parallelae: $(echo "$test_files" | grep -c .) per $FILA fila${RESET}"
             murus_t0=$(hor_nunc)
-            echo "$test_files" | grep . | xargs -P "$FILA" -n 1 -I{} bash -c 'probatio_una "$1"' _ {}
+            echo "$test_files" | grep . | xargs -P "$FILA" -I{} bash -c 'probatio_una "$1"' _ {}
             murus_t1=$(hor_nunc)
             MURUS_FASCIS=$(hor_differentia "$murus_t1" "$murus_t0")
             echo -e "${BLUE}murus fascis: ${MURUS_FASCIS}s${RESET}"
@@ -925,7 +970,9 @@ run_all_tests() {
     fi
 
     # Build GUI apps (but don't run them)
-    if [ -n "$gui_apps" ]; then
+    if [ -n "$gui_apps" ] && [ "$HOSPES" != "macos" ]; then
+        echo -e "${YELLOW}applicationes GUI: PRAETERMISSAE ($HOSPES; fenestra ibi deest): $(echo "$gui_apps" | grep -c .)${RESET}"
+    elif [ -n "$gui_apps" ]; then
         echo -e "${BLUE}═══════════════════════════════════════${RESET}"
         echo -e "${BLUE}BUILDING GUI APPS${RESET}"
         echo -e "${BLUE}═══════════════════════════════════════${RESET}"
@@ -1093,7 +1140,7 @@ print_summary() {
 }
 
 # Parse arguments
-FILA="${PROBATIONES_FILA:-$(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
+FILA="${PROBATIONES_FILA:-$(hospes_nuclei)}"
 MURUS_FASCIS=""
 WATCH_MODE=0
 DEBUG_MODE=0
