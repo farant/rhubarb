@@ -23543,6 +23543,71 @@ silva_stml_commentum_creare (
     redde nodus;
 }
 
+/* Valor cum '"' inscribi non potest (attributum inscriptum effugium
+ * non habet: '"' tagum finiret et documentum frangeret). Forma
+ * elementi attributi '<@titulus=>valor</>' (par. 6.3) eligitur:
+ * textus scriptione effugitur ('&amp;' '&lt;'), spatia et octeti
+ * servantur. Elementum in PRAEFIXO liberorum ponitur - post elementa
+ * attributorum priora, ante liberos ceteros (lex positionis) - quia
+ * stml_attributum_capere ibi solum quaerit. Parens crudus,
+ * multilinea, percentum aut ipsum elementum attributi liberos tales
+ * ferre non potest: FALSUM (documentum fractum numquam scribitur).
+ * Desideratum 01M5632W; mensuratum imago_photographica T7 2026-12-02.
+ */
+interior b32
+_attributum_elementum_addere (
+              SilvaStmlNodus* nodus,
+                SilvaPiscina* piscina,
+    SilvaInternamentumChorda* intern,
+     constans character* titulus,
+              SilvaStmlNodus* textus)
+{
+    SilvaStmlNodus*  elementum;
+    SilvaStmlNodus** slot;
+    SilvaStmlNodus** prius;
+          i32   i;
+
+    si (   nodus->crudus
+        || nodus->multilinea
+        || nodus->augmentum_clavis   != NIHIL
+        || nodus->attributum_titulus != NIHIL
+        || textus                    == NIHIL)
+    {
+        redde FALSUM;
+    }
+    elementum = silva_stml_elementum_creare(piscina, intern, "@");
+    si (!elementum)
+    {
+        redde FALSUM;
+    }
+    elementum->attributum_titulus = silva_chorda_internare_ex_literis(intern,
+        titulus);
+    si (   !silva_stml_liberum_addere(elementum, textus)
+        || !silva_stml_liberum_addere(nodus, elementum))
+    {
+        redde FALSUM;
+    }
+
+    /* ad praefixum movere */
+    i = silva_xar_numerus(nodus->liberi) - I;
+    dum (i > ZEPHYRUM)
+    {
+        prius = (SilvaStmlNodus**)silva_xar_obtinere(nodus->liberi, i - I);
+        si (   prius == NIHIL
+            || (   *prius != NIHIL
+                && (*prius)->genus == STML_NODUS_ELEMENTUM
+                && (*prius)->attributum_titulus != NIHIL))
+        {
+            frange;
+        }
+        slot    = (SilvaStmlNodus**)silva_xar_obtinere(nodus->liberi, i);
+        *slot   = *prius;
+        *prius  = elementum;
+        i--;
+    }
+    redde VERUM;
+}
+
 static b32
 silva_stml_attributum_addere (
               SilvaStmlNodus* nodus,
@@ -23558,6 +23623,11 @@ silva_stml_attributum_addere (
     si (!nodus || nodus->genus != STML_NODUS_ELEMENTUM)
     {
         redde FALSUM;
+    }
+    si (valor != NIHIL && strchr(valor, '"') != NIHIL)
+    {
+        redde _attributum_elementum_addere(nodus, piscina, intern,
+            titulus, silva_stml_textum_creare(piscina, intern, valor));
     }
 
     attr = _attributum_novum(&nodus->attributa, piscina);
@@ -23599,6 +23669,13 @@ silva_stml_attributum_addere_chorda (
     si (!nodus || nodus->genus != STML_NODUS_ELEMENTUM)
     {
         redde FALSUM;
+    }
+    si (   valor.datum                                     != NIHIL
+        && memchr(valor.datum, '"', (size_t)valor.mensura) != NIHIL)
+    {
+        redde _attributum_elementum_addere(nodus, piscina, intern,
+            titulus, silva_stml_textum_creare_ex_chorda(piscina, intern,
+            valor));
     }
 
     attr = _attributum_novum(&nodus->attributa, piscina);

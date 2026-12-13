@@ -240,6 +240,15 @@ LIBRARY DEPENDENCY TIERS  (include/ + lib/ core libraries)
     │  │                  only, scale 1/2-1/8, bands         │    │
     │  │  imago_png_lector ─── PNG decoder, own (stb gone    │    │
     │  │                  in imago T12, 2026-12-01)          │    │
+    │  │  imago_exif ───────── EXIF: orientation, dates,     │    │
+    │  │                  make/model, gps_praesens ONLY (D6) │    │
+    │  │  imago_orientatio ─── the 8 EXIF orientations, exact│    │
+    │  │  imago_deminutio ──── band-fed EXACT area reducer   │    │
+    │  │  imago_profilum ───── ICC/cICP: sRGB, P3 -> sRGB    │    │
+    │  │  imago_photographica  phone photo -> upright sRGB   │    │
+    │  │                  copy at exact size + record (SHA,  │    │
+    │  │                  capture identity) + receipts.      │    │
+    │  │                  Pure; bin/imago_photographica      │    │
     │  │  imago_collatio ───── image DIFF: verdict + counts  │    │
     │  │                  + bounding box; antialias-aware    │    │
     │  │                  (Kotsarenko/Ramos), tolerance is   │    │

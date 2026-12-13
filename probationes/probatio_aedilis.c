@@ -5,10 +5,11 @@
  *   - via_normalizare / via_iungere: catena resolutionis
  *     inclusionum ("dirname includentis + rogata -> normalizata")
  *   - stml scriptio/lectio: valores attributorum VERBATIM redeunt
- *     (lector effugia numquam solvit), SED quota duplex (") in
- *     valore NON repraesentabilis est - scriptor crude scribit,
- *     documentum frangitur. Aedilis ergo quotam in valoribus
- *     recusabit (phasis A).
+ *     (lector effugia numquam solvit). Quota duplex (") olim
+ *     repraesentari non poterat (scriptor crude scribebat, documentum
+ *     frangebatur), ergo aedilis quotam recusaturus erat (phasis A;
+ *     custodia numquam scripta). Ab 2026-12-02 scriptor formam
+ *     <@titulus=> pro tali valore eligit: custodia non iam necessaria.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -469,27 +470,26 @@ _sectio_quarta (
         CREDO_NON_NIHIL(valor);
         CREDO_CHORDA_AEQUALIS_LITERIS(*valor, "a<b>c&d'e");
 
-        /* quota duplex: scriptor CRUDE scribit (nullum effugium) -
-         * documentum emissum quotam praematuram continet, valor
-         * relectus truncatur. PINNA LIMITIS: si stml umquam
-         * effugia discit, haec probatio frangitur et aedilis
-         * custodiam suam relaxare potest. */
+        /* quota duplex: olim scriptor CRUDE scribebat et valor
+         * relectus truncabatur (pinna limitis). Ab 2026-12-02
+         * stml_attributum_addere valorem cum '"' in forma elementi
+         * attributi <@quota=> ponit (par. 6.3) et valor integer
+         * redit - PINNA MUTATA: custodia aedilis contra '"'
+         * (phasis A, numquam scripta) non iam necessaria. */
         nodus = stml_elementum_creare(piscina, intern, "res");
         CREDO_VERUM(stml_attributum_addere(nodus, piscina, intern,
             "quota", "a\"b"));
         scriptum = stml_scribere(nodus, piscina, FALSUM);
-        CREDO_CHORDA_CONTINET(scriptum,
-            chorda_ex_literis("a\"b", piscina));
+        CREDO_CHORDA_AEQUALIS_LITERIS(scriptum,
+            "<res><@quota=>a\"b</></res>");
         relectum = stml_legere(scriptum, piscina, intern);
+        CREDO_VERUM(relectum.successus);
         valor = stml_attributum_capere(relectum.elementum_radix,
             "quota");
+        CREDO_NON_NIHIL(valor);
         si (valor != NIHIL)
         {
-            CREDO_FALSUM(chorda_aequalis_literis(*valor, "a\"b"));
-        }
-        alioquin
-        {
-            CREDO_NIHIL(valor);
+            CREDO_CHORDA_AEQUALIS_LITERIS(*valor, "a\"b");
         }
     }
 }

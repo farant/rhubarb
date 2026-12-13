@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">829 questions in 98 units · quomodo 373 · possumne 232 · quid 131 · cur 93</p>
+<p class="nota">832 questions in 99 units · quomodo 375 · possumne 232 · quid 131 · cur 94</p>
 <ul>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
 <li><a href="#aedilis">aedilis</a> <span class="nota">11</span></li>
@@ -50,6 +50,7 @@
 <li><a href="#http">http</a> <span class="nota">13</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_opus">imago_opus</a> <span class="nota">8</span></li>
+<li><a href="#imago_photographica">imago_photographica</a> <span class="nota">3</span></li>
 <li><a href="#imago_png">imago_png</a> <span class="nota">7</span></li>
 <li><a href="#insula">insula</a> <span class="nota">12</span></li>
 <li><a href="#internamentum">internamentum</a> <span class="nota">5</span></li>
@@ -884,6 +885,17 @@
 <div class="responsum">imago_rectangulum(dest, x, y, latitudo, altitudo, crassitudo, r, g, b, a) draws the outline with its thickness INSIDE [x, x + latitudo) x [y, y + altitudo), clipped to the image; x and y may be negative. 0 draws nothing. A thickness from half the shorter side (rounded up) up to the shorter side fills it. Never go above the shorter side, whatever the header says: the bands are not clamped to the rectangle, so a thicker value paints outside it (w 4, h 20, thickness 5 paints columns x - 1 and x + 4).<br><span class="nota">symbolum <code>imago_rectangulum</code></span></div></li>
 <li id="imago_opus-8"><span class="status">possumne</span>can these functions handle very large images?
 <div class="responsum">Only moderately. The AREA path computes in s64, but the nearest and bilinear paths index the source in s32 and wrap near a 23170 x 23170 source; buffer sizes are latitudo * altitudo * 4 in i32, which is UNSIGNED and wraps above 4 GB; and the fit-within paths multiply the limit by 65536 in s32, so limits must stay below 32768.<br><span class="nota">symbolum <code>imago_scalare</code> <code>imago_scalare_ad_limites</code> <code>imago_creare</code></span></div></li>
+</ol>
+
+<h2 id="imago_photographica">imago_photographica</h2>
+<p class="nota"><a href="../include/imago_photographica.h"><code>include/imago_photographica.h</code></a> · <a href="../lib/imago_photographica.interrogationes.stml"><code>lib/imago_photographica.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="imago_photographica-1"><span class="status">quomodo</span>how do I show a phone photo upright at 1600?
+<div class="responsum">Call imago_photographiam_erigere(datum, mensura, 1600, NIHIL, piscina, &amp;ex, &amp;de) on the bytes exactly as received (JPEG or PNG). It reads the EXIF orientation and the colour profile itself, reduces first and rotates second (exact area reduction, never the truncating imago_scalare_ad_limites), and converts Display P3 to sRGB, so ex is an upright sRGB image whose long side is 1600 and whose short side is rounded exactly (5712 x 4284 tagged 6 gives 1200 x 1600). It never enlarges: a photo smaller than the box comes back upright at its own size. Anything but IMAGO_PHOTOGRAPHICA_BENE leaves ex empty (pixela NIHIL, 0 x 0); imago_photographica_nuntius(status, de.forma) gives one English sentence to show the sender (HEIF is named). Memory for a 24 MP photo is about 8 to 16 MB sequential, more for progressive (the header's MEMORIA comment). bin/imago_photographica VIA -imago out.png does the same from the shell.<br><span class="nota">symbolum <code>imago_photographiam_erigere</code> <code>ImagoPhotographiae</code> <code>imago_photographica_nuntius</code> · via <a href="../tools/imago_photographica.c"><code>tools/imago_photographica.c</code></a></span></div></li>
+<li id="imago_photographica-2"><span class="status">quomodo</span>how do I tell whether two uploads are the same shot?
+<div class="responsum">Compare ImagoRecordum.identitas_captionis, not the hash. The record is keyed by the SHA-256 of the bytes as received, but iOS writes a fresh UUID into the maker note on every Safari conversion, so the same photo sent twice has two different hashes (measured 2026-12-02). The identity is make|model|DateTimeOriginal|millisecond|offset, for example &quot;Apple|iPhone 15 Pro Max|2026:12:02 01:33:32|281|-05:00&quot;, and is an index field: equal identities mean the same shot from the same camera. It is empty when the photo has no DateTimeOriginal (including when only the DateTime fallback dated it), because a guessed identity would merge different photos.<br><span class="nota">symbolum <code>imago_recordum_facere</code> <code>ImagoRecordum</code> · via <a href="../lib/imago_photographica.worklog.md"><code>lib/imago_photographica.worklog.md</code></a></span></div></li>
+<li id="imago_photographica-3"><span class="status">cur</span>why is there no location in the record?
+<div class="responsum">By decision D6 the location is never kept: the EXIF reader returns only whether a GPS block exists (gps_praesens), no function returns coordinates, the record writes only gps praesens, and the derived copies are re-encoded PNG with no EXIF. The ORIGINAL still carries the GPS block exactly as the camera wrote it (Safari keeps it), because the original is never modified, so anything that leaves the house should be a derived copy, not the original. The test fixture iphone_safari_6.jpg had its GPS values zeroed in place by gps_delere.py, and its test checks that every GPS value byte is zero.<br><span class="nota">symbolum <code>ImagoRecordum</code> <code>imago_recordum_scribere</code> · via <a href="../project-specs/imago-photographica-spec.md"><code>project-specs/imago-photographica-spec.md</code></a></span></div></li>
 </ol>
 
 <h2 id="imago_png">imago_png</h2>

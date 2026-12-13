@@ -158,6 +158,111 @@ _probare_stml_attributum_addere (
 
 
     /* ==================================================
+     * Probare attributum cum virgula duplici: aedificator formam
+     * elementi attributi <@titulus=> (par. 6.3) sponte eligit
+     * (desideratum 01M5632W; imago_photographica T7 2026-12-02)
+     * ================================================== */
+
+interior b32
+_valor_aequat (
+             StmlNodus* nodus,
+    constans character* titulus,
+    constans character* exspectatum)
+{
+    chorda* valor;
+
+    valor = stml_attributum_capere(nodus, titulus);
+    redde valor != NIHIL
+        && (i32)valor->mensura == (i32)strlen(exspectatum)
+        && memcmp(valor->datum, exspectatum, valor->mensura)
+            == ZEPHYRUM;
+}
+
+interior vacuum
+_probare_attributum_cum_virgula (
+    CredoContextus* c)
+{
+                Piscina* piscina;
+    InternamentumChorda* intern;
+              StmlNodus* nodus;
+              StmlNodus* crudum;
+           StmlResultus  res;
+                 chorda  textus;
+                 chorda  iterum;
+                 chorda  f;
+     constans character* b       = "x \"q\" & <y>";
+     constans character* spatia  = "  Canon \"x\"  ";
+
+    piscina  = c->piscina;
+    intern   = internamentum_creare(piscina);
+    CREDO_NECESSE_NON_NIHIL(intern);
+
+    CREDO_GRADUS("aedificatum: liberum prius, attributa postea");
+    nodus = stml_elementum_creare(piscina, intern, "e");
+    CREDO_NECESSE_NON_NIHIL(nodus);
+    CREDO_VERUM(stml_liberum_addere(nodus,
+        stml_elementum_creare(piscina,
+        intern, "d")));
+    CREDO_VERUM(stml_attributum_addere(nodus, piscina, intern, "c",
+        "1"));
+    CREDO_VERUM(stml_attributum_addere(nodus, piscina, intern, "b", b));
+    f = chorda_ex_literis("\"", piscina);
+    CREDO_VERUM(stml_attributum_addere_chorda(nodus, piscina, intern,
+        "f",
+        f));
+    /* capere in arbore aedificata, ante scriptionem */
+    CREDO_VERUM(_valor_aequat(nodus, "c", "1"));
+    CREDO_VERUM(_valor_aequat(nodus, "b", b));
+    CREDO_VERUM(_valor_aequat(nodus, "f", "\""));
+
+    CREDO_GRADUS("scriptio compacta: praefixum liberorum");
+    textus = stml_scribere(nodus, piscina, FALSUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(textus, "<e c=\"1\"><@b=>x \"q\" "
+        "&amp; &lt;y&gt;</><@f=>\"</><d/></e>");
+
+    CREDO_GRADUS("lectio et fidelitas");
+    res = stml_legere(textus, piscina, intern);
+    CREDO_AEQUALIS_I32((i32)res.status, (i32)STML_SUCCESSUS);
+    CREDO_NECESSE_NON_NIHIL(res.elementum_radix);
+    CREDO_VERUM(_valor_aequat(res.elementum_radix, "b", b));
+    CREDO_VERUM(_valor_aequat(res.elementum_radix, "f", "\""));
+    CREDO_VERUM(_valor_aequat(res.elementum_radix, "c", "1"));
+    iterum = stml_scribere(res.elementum_radix, piscina, FALSUM);
+    CREDO_CHORDA_AEQUALIS(iterum, textus);
+
+    CREDO_GRADUS("scriptio pulchra: valores servati, spatia incluse");
+    nodus = stml_elementum_creare(piscina, intern, "e");
+    CREDO_VERUM(stml_attributum_addere(nodus, piscina, intern, "s",
+        spatia));
+    CREDO_VERUM(stml_liberum_addere(nodus,
+        stml_elementum_creare(piscina,
+        intern, "d")));
+    textus  = stml_scribere(nodus, piscina, VERUM);
+    res     = stml_legere(textus, piscina, intern);
+    CREDO_AEQUALIS_I32((i32)res.status, (i32)STML_SUCCESSUS);
+    CREDO_NECESSE_NON_NIHIL(res.elementum_radix);
+    CREDO_VERUM(_valor_aequat(res.elementum_radix, "s", spatia));
+    CREDO_CHORDA_AEQUALIS(stml_scribere(res.elementum_radix, piscina,
+        VERUM), textus);
+
+    CREDO_GRADUS("sine virgula: inscriptum ut antea");
+    nodus = stml_elementum_creare(piscina, intern, "e");
+    CREDO_VERUM(stml_attributum_addere(nodus, piscina, intern, "a",
+        "x & <y> 'z'"));
+    CREDO_CHORDA_AEQUALIS_LITERIS(stml_scribere(nodus, piscina, FALSUM),
+        "<e a=\"x & <y> 'z'\"/>");
+
+    CREDO_GRADUS("elementum crudum: virgula recusatur");
+    crudum = stml_elementum_crudum_creare(piscina, intern, "r");
+    CREDO_NECESSE_NON_NIHIL(crudum);
+    CREDO_FALSUM(stml_attributum_addere(crudum, piscina, intern, "b",
+        b));
+    CREDO_VERUM(stml_attributum_addere(crudum, piscina, intern, "a",
+        "1"));
+}
+
+
+    /* ==================================================
      * Probare stml_attributum_boolean_addere
      * ================================================== */
 
@@ -6794,6 +6899,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "magnitudo nodi", _probare_magnitudinem_nodi, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "captio numerus maximus", _probare_captionem_maximam, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+    { "attributum cum virgula", _probare_attributum_cum_virgula, NIHIL,
         NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
