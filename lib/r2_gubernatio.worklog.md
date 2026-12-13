@@ -302,3 +302,17 @@ transport and both now pinned by tests that were seen failing first:
    truncate or transform the text, not after.
 
 Deferred minors are listed in the plan ("Whole-branch review").
+
+## 2026-12-12 - live check after the review fix
+
+`condere` with a second throwaway bucket in the description, with the
+stricter reader (61c0631e7):
+
+    r2 arca-proba: iam aderat locus enam iurisdictio default sera dies 1
+    r2 arca-proba-2: creata locus enam iurisdictio default sera dies 1
+
+So a bucket with no lock rules answers with an explicit empty list
+(`"rules":[]`): the tool only sends the PUT for that shape now, and it
+was sent. The open question from the review is closed; no reader
+change was needed. Two throwaway buckets exist on the account
+(`arca-proba`, `arca-proba-2`), each with a 1-day lock.

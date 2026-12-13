@@ -324,7 +324,7 @@ Wording fixed: the 1023-byte limit of the terminal prompt (help text and design 
 
 Deferred minors (reviewer's numbers): 3 `fsync` without `F_FULLFSYNC` on macOS; 4 a small signal window in the phrase prompt, and an ignored SIGINT becoming active during it; 6 Ctrl-C during `aperire` ends aerarium while a command that traps it runs on; 7 the independent Python format check is run by hand only; 9 T5 "nihil effluit" searches the store directory but not the temporary directory; 10 any 404 on the bucket read means absent, whatever the body; 11 a real write error to the child is treated as "reader gone"; 12 timing assertions in the new processus sections depend on load.
 
-Open after the fix: what a bucket with no rules really answers (`[]` or no field). A second throwaway bucket settles it live.
+Settled live the same day: a second throwaway bucket (`arca-proba-2`) was created by the stricter tool, so a bucket with no rules answers `"rules":[]`.
 
 ## AUDIENDA (not verified while writing)
 
