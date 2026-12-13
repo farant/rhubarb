@@ -16,6 +16,7 @@
 #                           structuras macOS numquam nominabant
 #   hospes_nexus_totus A    vexilla quae archivum A TOTUM nectunt
 #   hospes_inodi PLAGULAE   "inodus nomen" per lineam
+#   hospes_status PLAGULAE  "nomen inodus tempus magnitudo" per lineam
 #   hospes_nuclei           nuclei ad probationes parallelas
 #
 # Valores CHORDAE sunt, non tabulae: operarii (bash -c) tabulas non
@@ -59,6 +60,13 @@ hospes_inodi () {
     esac
 }
 
+hospes_status () {
+    case "$HOSPES" in
+        macos) stat -f '%N %i %m %z' "$@" 2>/dev/null ;;
+        *)     stat -c '%n %i %Y %s' "$@" 2>/dev/null ;;
+    esac
+}
+
 hospes_nuclei () {
     case "$HOSPES" in
         macos)
@@ -71,4 +79,4 @@ hospes_nuclei () {
     esac
 }
 
-export -f hospes_nexus_totus hospes_inodi hospes_nuclei
+export -f hospes_nexus_totus hospes_inodi hospes_status hospes_nuclei

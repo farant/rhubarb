@@ -916,3 +916,31 @@ the windowing layer or a Mac-only module, two test files call
 object in build/, so the windowing references stop it, and names the
 frameworks itself), `briar` and `briar_spectator` (want
 `briar/compile_probationes.sh` run first; not tried).
+
+## 2026-12-12 - briar suite and bin/briar on Ubuntu
+
+`briar/compile_probationes.sh` and `tools/briar_struere.sh` run on
+Ubuntu: suite 20/20, `bin/briar -versio` answers. Three causes:
+
+- The suite's hand-written `RADIX_FONTES` names two Mac variants
+  (`memoria_processus_macos`, `fenestra_tempus_macos`). Off the Mac
+  the `_macos` suffix becomes `_posix`; what the POSIX variants pull
+  in besides (filum) was already in the list. This is the hand-list
+  problem again: `oratio`, `tessera`, `ludus_tessera` and `officina`
+  stop on Ubuntu at the same two files (officina also at
+  `memoria_exsecutabilis_macos`). Not fixed here.
+- `tools/nexus_probationis.sh` (the link helper five suites share)
+  links with `$HOSPES_MATHEMATICA`, and its signature uses
+  `hospes_status`. It used `stat -f`, BSD only: on Linux that failed
+  silently, the signature was the flags alone, and a stale test
+  binary would have been taken for fresh.
+- `tools/briar_struere.sh` adds `$HOSPES_MATHEMATICA` to its link.
+
+`silex` and `briar_spectator` are windowed programs themselves
+(`tools/silex.c` calls `fenestra_creare` and `vitrea_creare`), so
+they wait for a Linux windowing backend; a change to the silex script
+was tried and reverted.
+
+Other suites on Ubuntu, first try: gesta 7/7, silva 57/57; crusta
+20/20 tests but its fixture comparison step reports a difference
+(not looked at).

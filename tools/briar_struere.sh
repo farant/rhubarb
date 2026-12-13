@@ -13,6 +13,8 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/.."
 source "$SCRIPT_DIR/vexilla.sh"
+# HOSPES_MATHEMATICA: -lm extra macOS (sqlite FTS5), in macOS vacuum
+source "$SCRIPT_DIR/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 
 if [ -z "$(ls -A briar/build/briar_*.o 2>/dev/null)" ]; then
@@ -93,7 +95,7 @@ clang "${GCC_FLAGS[@]}" -Iinclude -Imateria/fontes -Imd/fontes \
     tools/briar.c lib/provenientia.c "$PROV_OBJ" build/capsula_corpus_silicis.c \
     build/capsula_icon_briar.c build/capsula_mutationes_briar.c \
     build/briar_aedificatio.c \
-    $IMAGO_OBJ $OBJ \
+    $IMAGO_OBJ $OBJ $HOSPES_MATHEMATICA \
     -o bin/briar || exit 1
 echo "aedificatum: bin/briar"
 
