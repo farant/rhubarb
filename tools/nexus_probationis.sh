@@ -24,8 +24,13 @@ _nexus_probationis_signum () {   # <binarium> <vexilla> <obiecta...>
     local binarium="$1" vexilla="$2"
     shift 2
     echo "$vexilla"
-    stat -f '%N %i %m %z' "$@" "$binarium" 2>/dev/null
+    hospes_status "$@" "$binarium"
 }
+
+# HOSPES (tools/hospes.sh): forma 'stat' et -lm. Olim 'stat -f' (BSD):
+# in Linux tacite deficiebat, signum vacuum fiebat et nexus stalus
+# pro recenti habebatur.
+source "$(dirname "${BASH_SOURCE[0]}")/hospes.sh"
 
 probationem_nectere () {   # <binarium> <vexilla nexus> <obiecta...>
     local binarium="$1" vexilla="$2" signum
@@ -37,6 +42,7 @@ probationem_nectere () {   # <binarium> <vexilla nexus> <obiecta...>
     fi
     rm -f "$binarium.nexus"
     # shellcheck disable=SC2086 (vexilla: verba consulto scissa)
-    clang $vexilla "$@" -o "$binarium" || return 1
+    # HOSPES_MATHEMATICA: -lm extra macOS, in macOS vacuum
+    clang $vexilla "$@" $HOSPES_MATHEMATICA -o "$binarium" || return 1
     _nexus_probationis_signum "$binarium" "$vexilla" "$@" > "$binarium.nexus"
 }

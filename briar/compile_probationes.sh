@@ -58,6 +58,8 @@ fi
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes_inodi (olim stat -f, forma BSD sola)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 
 declare -a INCLUDE_FLAGS=(
@@ -133,6 +135,12 @@ declare -a RADIX_FONTES=(
     "imago_png"
     "icones"
 )
+# Extra macOS: variantes posix (memoria_processus, fenestra_tempus) -
+# variantes macOS capita Apple includunt. Nomina solum mutantur;
+# quae variantes posix praeterea trahunt (filum) iam in indice stant.
+if [ "$HOSPES" != "macos" ]; then
+    RADIX_FONTES=("${RADIX_FONTES[@]/%_macos/_posix}")
+fi
 
 # --obiecta (fabrica 1b T5): SOLA obiecta briar/build/*.o (cum
 # adiumentis) struuntur, exitus 0 - nulla probatio. Actio 'obiecta_briar'
@@ -269,11 +277,11 @@ for src in "$BRIAR_DIR"/probationes/*.c; do
     case "$base" in probatio_*) continue ;; esac
     _vocatio_addere "$src" "$BUILD_DIR/$base.o" "${INCLUDE_FLAGS[@]}"
 done
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _cursor_plures_currere "$VOCATIONES"; then
     echo "FRACTA: obiecta (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 
 # metra suitae in volumen mensoris (tools/mensor_suitae.sh; praefixum
