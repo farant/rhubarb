@@ -1,0 +1,172 @@
+# mundus_latus worklog
+
+## 2026-11-10 - the pane (mundus-plan T9)
+
+Modelled on `lib/statuae.c` (mount, tick, `mora`, image source, header
+row, volume poll). What differs:
+
+**Held keys.** W A S D need press AND release, so they are handled
+directly in `agere` before the command table (which is press-only and
+carries `[` and `]`). Four flags; the intent is rebuilt from them on
+every tick, screen-relative, turned into world x/z by the view's yaw
+(right = (cos g, sin g), up = (sin g, -cos g); at 45 degrees W is
++x -z). A key with Cmd, Ctrl or Alt is not a walking key; Shift is
+allowed.
+
+**Releases that never come.** `mundus_latus_focus_amissus` (wired to
+`VicusFacies.focus_amissus`, T1) clears the flags. The plan's extra
+guard ("no key event for a second") was dropped: T1 showed releases
+are delivered, and a timer would stop a character whose key is
+legitimately held on a machine where the OS does not send repeats.
+
+**The first step after standing still.** A standing pane is ticked
+once a second. A key pressed 700 ms after the last tick would have
+made the first step cover 700 ms, capped to 100 ms: a visible lurch
+of 0.4 units. On the press that starts movement, `hora_gradus` is set
+to the press's own time. (The first version of the test did not let
+time pass between the last tick and the press, so the plant that
+removes this line was green; the test now advances the clock.)
+
+**Only the tick advances the world.** The compositor refreshes the
+frame (an event may have changed the character) but never steps the
+world, so composing twice cannot move a body twice.
+
+**Frame key** = character digest, body position (mm), facing (tenths
+of a degree), moving flag, walk time (ms), size. A standing character
+yields the same key every tick and costs nothing.
+
+**Outside the level** the frame is transparent (index 0xFF from
+`mundus_quadrum_pingere` becomes alpha 0), and the theme background
+drawn under the picture shows through, as in `$models`.
+
+**Default character:** the status field `persona`; else the first
+title containing "mushroom" (Fran: "the mushroom guy is best to
+start"); else the first.
+
+**Place:** the first entry of kind LOCUS. Its arena also holds the
+walk map and the ground regions, so replacing the place frees them
+all at once. A place whose map has no standable cell (any character
+model added with `-locus`) says "nowhere to walk".
+
+Not done: a pinned picture of the start view (plan T9 "imago"); the
+headless screenshot in T10 is where Fran first sees the pane. Idle
+clips are still unexercised (no model has one).
+
+Plants, six red: releases ignored; focus loss does not clear the
+keys; first step measured from the last tick; screen-up inverted;
+modifiers not checked; default character not the mushroom man.
+
+## 2026-11-10 - ground dither toggle
+
+`g`, or the button at the right end of the header, switches the
+ground between Atkinson and exemplaria. Status field `humus`
+("exemplaria"; absent = Atkinson), persistent like `persona`. The
+ground now lives in its own arena (`piscina_humi`); `humum_curare`
+empties it and makes a new humus when the place is new or the mode
+differs from the status, and clears the frame key. The character
+stays where it is.
+
+Test section "humus": the frame changes, the character does not move,
+the new ground has made the same number of regions (old ones were
+dropped, not piled up), and switching back gives the first frame
+again byte for byte. Plants, four red (mode ignored in the picture
+library; mode change does not remake the ground; `g` never returns to
+Atkinson; the button does nothing).
+
+Headless picture: `build/statuae/vicus_mundus_humus_exemplaria.png`.
+
+## 2026-11-13 — doorway prompt (ostium-plan T3)
+
+The pane reads the level's doorways (`mundus_ostia.h`) and shows
+`[E]` over the nearest one in range.
+
+**Doorways are re-read with the indices**, in `indices_relegere`, on
+every volume sequence change - not in `locum_curare`, which only
+runs when the level's seal changes. `bin/mundus condere` can change
+doorways and leave the level's bytes alone. The list lives in
+`piscina_indicis`, so a re-read can never leave a stale pointer.
+
+**One function says where the prompt is.** `mundus_latus_signum`
+computes the box from the present state; the figure draws it and the
+compositor puts the click area `ostium` on the same rectangle, so
+they cannot disagree. The pulse alone decides WHICH doorway
+(`ostium_curare`, after the world step); the guard `m->positum` in
+its loop matters: a level with nowhere to walk leaves the body at
+the origin, and a doorway near (0, 0) would otherwise count as near.
+
+**Height.** The prompt floats 2.5 above the ground AT THE DOORWAY
+(`mundus_solum_altitudo`), which can differ from the character's
+(ledge). A door in a wall has no walkable ground under it; then the
+character's height is used.
+
+**Test lesson.** `planum.glb` is not flat. A test that reused one
+ground height for four points saw the prompt 160 pixels off. Each
+point asks the walk table for its own height. Also: the fixed view
+is inclined, so 8 units "up" or "down" the screen stay inside a
+450-pixel pane; the top and bottom clamps are tested in a pane 100
+high.
+
+Screen directions in world terms (for the next person writing such
+a test): right = +x +z, left = -x -z, up = +x -z, down = -x +z.
+
+## 2026-11-14 — ostium T4: enter, leave, memory
+
+The pane embeds a hosted `ScaenaLatusMontatio` on its OWN branch
+(fields `prospectus`, `tactum`, `ostium` in `apps/mundus/organum.stml`).
+"Inside" is nothing but `prospectus` being non-empty, read from the
+state every time, never cached: a remount starts inside for free.
+
+- Inside, level and character keep being read in the pulse (leaving
+  needs the level), but the world does not step and the world frame is
+  not rebuilt. The pulse still advances `hora_gradus`, so time spent
+  inside is not replayed on leaving.
+- Leaving places the character with `mundus_ostia_locus_proximus`
+  (new, in mundus_ostia: same rule as the build-time doorway check)
+  using the spot AND radius stored in `ostium` ("x z radius",
+  thousandths); anything else (field missing, trailing junk, spot no
+  longer usable after a rebuild) falls back to the level start.
+- `scaenam_scribere` does not set the writer: it is only called from
+  inside the pane's action, where the dispatcher has already set it.
+  A plant that swapped the order of set and write stayed green, which
+  is how this was noticed; the set was removed rather than tested.
+- `agere_intus` calls `scaena_latus_pulsare` before asking
+  `scaena_latus_valet`: validity is otherwise as of the last pulse or
+  composition, and a scene added to the volume in between would be
+  judged "cannot be shown" and E would leave it.
+- Plants that stayed green and what became of them: hosted scene not
+  released (now asserted through its pools after
+  `mundus_latus_dimittere`); negative radius guard in
+  `mundus_ostia_locus_proximus` (a small negative radius squared still
+  caught the centre cell: test now uses -0.05).
+- Removed as untestable/redundant before planting: clearing held keys
+  on leaving (they are cleared on entering and nothing sets them
+  inside), a `positum` guard in `exire` (both placements refuse
+  without a walk table), resetting `hora_gradus` on leaving.
+- Not planted: the index clamps in `mundus_ostia_locus_proximus`
+  (removing one only makes a corrupt huge radius loop for minutes;
+  a test with radius 2,000,000 passes quickly with them).
+
+## 2026-11-16 - the idle cycle plays while the character stands
+
+Fran: "can we make it also so that in mundus it uses the idle
+animation when still if a model does?" The world already chose the
+`idle` cycle for a standing character but drew it at time 0 and
+stopped ticking, so it was one frozen frame.
+
+- `MundusCorpus.tempus_quietis` (mundus.h): seconds standing still;
+  grows by dt in every step where the body does not move (not
+  intending, or blocked), cleared when it moves and by
+  `mundus_corpus_ponere`.
+- `mundus_pictura` draws the idle cycle at `tempus_quietis`.
+- `mundus_latus_mora`: `MUNDUS_LATUS_MORA_QUIETIS` (66 ms, 15 per
+  second) while placed, outside a scene, standing, with a character
+  that has an idle cycle; characters without one keep the 1 s
+  inspection tick and cost nothing. The frame key includes the idle
+  time only when there is an idle cycle.
+- A zeroed `forma` (no character) has `cyclus_quietis == 0`, which
+  reads as "has idle": the `m->persona` check in the tick is needed.
+  A plant found the test for it missing.
+- Cost: with `$world` open and a creature with `idle`, the body is
+  re-rendered 15 times a second while standing. The ground is a copy.
+- 13 plants, all red after two edge tests were added (no place, no
+  character). Rebuild with `AEDIFICARE_SOLUM=1 ./apps/vicus/vicus.sh`.

@@ -11,7 +11,7 @@
 
 <p class="nota"><a href="index.html">Rhubarb</a></p>
 <h1>Examen</h1>
-<p class="subtitulus">Every rule the house's C89 judge checks: 97 codes</p>
+<p class="subtitulus">Every rule the house's C89 judge checks: 98 codes</p>
 
 <p><code>examen</code> is silva's judge of a single C file: it parses the
 file with silva, analyses its types and its flow, and gives a verdict,
@@ -32,7 +32,7 @@ decree or a pinned count always means the same rule.</p>
 <table>
 <thead><tr><th>Severity</th><th>Codes</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td><strong>violatio</strong></td><td>54</td><td>A breach of C89 as the standard defines it: the compiler would reject it, or the program is not valid C89. Any violatio makes the verdict REICE.</td></tr>
+<tr><td><strong>violatio</strong></td><td>55</td><td>A breach of C89 as the standard defines it: the compiler would reject it, or the program is not valid C89. Any violatio makes the verdict REICE.</td></tr>
 <tr><td><strong>suspectum</strong></td><td>7</td><td>Legal C89, but suspicious: the kind of thing a compiler warns about (an implicit declaration, a path with no return, a variable read before it is written).</td></tr>
 <tr><td><strong>domesticum</strong></td><td>30</td><td>A house rule: legal and often unremarkable elsewhere, but against this house&#x27;s discipline (sign conversions the -Werror flags would reject, chorda treated as NUL-terminated, Latin and identity rules, contracts, portability). They count against the house&#x27;s own code; a stricter mode that makes them block outright is a named future step.</td></tr>
 <tr><td><strong>infra</strong></td><td>6</td><td>A gap in the tools, never a verdict: something examen cannot yet analyse (a missing system lexicon, a parked feature such as bit-fields). Verdicts exclude these rows as provisional.</td></tr>
@@ -160,13 +160,14 @@ to see the codes clustered by kind.</p>
 <tr id="c94"><td>94</td><td><code>CREDO_SUITA_MUTATA</code></td><td><span class="gradus-violatio">violatio</span></td><td>credo suites: c-&gt;suita written or converted to a non-const pointer - sections read suite state, never change it. Pointer members reached from it (o-&gt;list read through a const S*) count too: writing through them, or passing them to a non-const prototyped parameter, is flagged (dataflow provenance, within one function). One exception: the fixture&#x27;s own InternamentumChorda* may be passed anywhere (interning).<br><span class="nota">credo: c-&gt;suita mutatum (sectiones statum suitae legunt, numquam mutant; internatio in internamentum fixurae sola licet)</span></td></tr>
 <tr id="c95"><td>95</td><td><code>CREDO_TITULUS_IMPRESSUS</code></td><td><span class="gradus-domesticum">domesticum</span></td><td>credo suites: a hand-printed &#x27;--- ... ---&#x27; title inside a section - credo prints section titles; name steps with CREDO_GRADUS.<br><span class="nota">credo: titulus &#x27;--- ... ---&#x27; manu impressus in sectione (credo titulum imprimit; gradus = CREDO_GRADUS)</span></td></tr>
 <tr id="c96"><td>96</td><td><code>CANALIS_PRAETERITUS</code></td><td><span class="gradus-violatio">violatio</span></td><td>a raw file-IO call (fopen, freopen, open, opendir, stat, lstat, access) that bypasses the filum channel - fabrica records no read, so a test or tool keyed by its reads can keep a stale pass; files that predate the rule are listed in silva/probationes/fixa/examinis/canalis_debita.tsv (warning only), and a listed file with no raw call left must lose its line.<br><span class="nota">vocatio IO cruda extra canalem lectionum (filum) - fabrica ingressum non videt · 2026-10-14</span></td></tr>
+<tr id="c97"><td>97</td><td><code>SCRIPTURA_PRAETERITA</code></td><td><span class="gradus-violatio">violatio</span></td><td><em>gloss needed</em><br><span class="nota">scriptura cruda extra canalem lectionum (filum) - fabrica scripturam non videt · 2026-10-27</span></td></tr>
 </tbody>
 </table>
 
 <table class="codices ordo-gradus">
 <thead><tr><th><label for="ordo-numerus" class="ordinator">#</label></th><th>Code</th><th><label for="ordo-gradus" class="ordinator">Severity &#9650;</label></th><th>What it catches</th></tr></thead>
 <tbody>
-<tr class="grex-gradus"><td colspan="4"><span class="gradus-violatio">violatio</span> <span class="nota">54 codes</span></td></tr>
+<tr class="grex-gradus"><td colspan="4"><span class="gradus-violatio">violatio</span> <span class="nota">55 codes</span></td></tr>
 <tr><td>0</td><td><code>REDECLARATIO_GENERIS</code></td><td><span class="gradus-violatio">violatio</span></td><td>A name redeclared as a different kind of thing in the same scope.<br><span class="nota">redeclaratio generis diversi eodem scopo</span></td></tr>
 <tr><td>1</td><td><code>TAG_SINE_CORPORE</code></td><td><span class="gradus-violatio">violatio</span></td><td>A struct or union with neither a tag nor a body.<br><span class="nota">tag sine titulo sine corpore</span></td></tr>
 <tr><td>2</td><td><code>ENUMERATIO_SINE_CORPORE</code></td><td><span class="gradus-violatio">violatio</span></td><td>An enum with neither a tag nor a body.<br><span class="nota">enumeratio sine titulo sine corpore</span></td></tr>
@@ -221,6 +222,7 @@ to see the codes clustered by kind.</p>
 <tr><td>93</td><td><code>CREDO_SECTIO_SINE_ASSERTIONE</code></td><td><span class="gradus-violatio">violatio</span></td><td>credo suites: a section whose probare reaches no assertion - it would run VACUA.<br><span class="nota">credo: sectio nullam assertionem attingit (VACUA)</span></td></tr>
 <tr><td>94</td><td><code>CREDO_SUITA_MUTATA</code></td><td><span class="gradus-violatio">violatio</span></td><td>credo suites: c-&gt;suita written or converted to a non-const pointer - sections read suite state, never change it. Pointer members reached from it (o-&gt;list read through a const S*) count too: writing through them, or passing them to a non-const prototyped parameter, is flagged (dataflow provenance, within one function). One exception: the fixture&#x27;s own InternamentumChorda* may be passed anywhere (interning).<br><span class="nota">credo: c-&gt;suita mutatum (sectiones statum suitae legunt, numquam mutant; internatio in internamentum fixurae sola licet)</span></td></tr>
 <tr><td>96</td><td><code>CANALIS_PRAETERITUS</code></td><td><span class="gradus-violatio">violatio</span></td><td>a raw file-IO call (fopen, freopen, open, opendir, stat, lstat, access) that bypasses the filum channel - fabrica records no read, so a test or tool keyed by its reads can keep a stale pass; files that predate the rule are listed in silva/probationes/fixa/examinis/canalis_debita.tsv (warning only), and a listed file with no raw call left must lose its line.<br><span class="nota">vocatio IO cruda extra canalem lectionum (filum) - fabrica ingressum non videt · 2026-10-14</span></td></tr>
+<tr><td>97</td><td><code>SCRIPTURA_PRAETERITA</code></td><td><span class="gradus-violatio">violatio</span></td><td><em>gloss needed</em><br><span class="nota">scriptura cruda extra canalem lectionum (filum) - fabrica scripturam non videt · 2026-10-27</span></td></tr>
 <tr class="grex-gradus"><td colspan="4"><span class="gradus-suspectum">suspectum</span> <span class="nota">7 codes</span></td></tr>
 <tr><td>49</td><td><code>REDDE_SINE_VALORE</code></td><td><span class="gradus-suspectum">suspectum</span></td><td>return without a value in a function that returns one.<br><span class="nota">redde sine valore in functione non vacua</span></td></tr>
 <tr><td>51</td><td><code>VOCATIO_IMPLICITA</code></td><td><span class="gradus-suspectum">suspectum</span></td><td>A call to an undeclared function (C89 would silently assume &#x27;extern int&#x27;).<br><span class="nota">vocatio implicita (extern int synthetizatum)</span></td></tr>
@@ -276,7 +278,7 @@ enumeration and the _codices[] table in
 hand-written English glosses in
 <code>docs/instrumenta/examen_glossae.tsv</code>; regenerate with
 <code>./docs/instrumenta/regenerare.sh</code>. A new code appears here
-marked "gloss needed" until its gloss is written.</p>
+marked "gloss needed" until its gloss is written. Missing now: SCRIPTURA_PRAETERITA.</p>
 
 </body>
 </html>

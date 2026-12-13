@@ -5,12 +5,21 @@
  * XLVIII milia = 0xBB80, 0.5 x 32767 = 16383.5 -> 16384 = 0x4000
  * (rotundatio a zephyro, ergo -0.5 -> -16384 = 0xC000), 2.0 coercetur
  * ad 0x7FFF. Vide lib/sonus_wav.worklog.md.
+ *
+ * LECTIO (auris planum T3): iter rotundum cum scriptore
+ * (codex/32767 exactus), plagulae MANU structae (XXIV bitorum,
+ * fluitans, extensibile, fragmenta ignota et impletio imparis),
+ * recusationes causa nominata, NaN/inf servata (Review Focus IV),
+ * lectio ex plagula.
  */
 #include "latina.h"
 #include "credo.h"
 #include "filum.h"
 #include "sonus.h"
 #include "sonus_wav.h"
+#include "chorda_aedificator.h"
+#include <stdio.h>
+#include <string.h>
 
 interior b32
 _octeti_pares (
@@ -155,10 +164,414 @@ _sectio_scribere (
 }
 
 
+    /* ==================================================
+     * LECTIO: plagulae manu structae
+     * ================================================== */
+
+nomen structura {
+     i8* p;
+    i32  n;
+} Struens;
+
+interior vacuum
+_o8 (
+     Struens* s,
+         i32  v)
+{
+    s->p[s->n] = (i8)(v & 0xFFU);
+    s->n++;
+}
+
+interior vacuum
+_o16 (
+     Struens* s,
+         i32  v)
+{
+    _o8(s, v);
+    _o8(s, v >> VIII);
+}
+
+interior vacuum
+_o24 (
+     Struens* s,
+         i32  v)
+{
+    _o16(s, v);
+    _o8(s, v >> XVI);
+}
+
+interior vacuum
+_o32 (
+     Struens* s,
+         i32  v)
+{
+    _o16(s, v);
+    _o16(s, v >> XVI);
+}
+
+interior vacuum
+_literae (
+               Struens* s,
+    constans character* l)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        _o8(s, (i32)(insignatus character)l[k]);
+    }
+}
+
+interior vacuum
+_f32_scribere (
+     Struens* s,
+         f32  v)
+{
+    i32 bita;
+
+    memcpy(&bita, &v, IV);
+    _o32(s, bita);
+}
+
+/* RIFF/WAVE + fmt; forma 1 PCM, 3 fluitans, 0xFFFE extensibile (cum
+ * forma_interior); RIFF mensura in _finire scribitur */
+interior vacuum
+_incipere (
+     Struens* s,
+     Piscina* piscina,
+         i32  forma,
+         i32  canales,
+         i32  frequentia,
+         i32  bita,
+         i32  forma_interior)
+{
+    i32 quadrum = canales * (bita / VIII);
+
+    s->p = (i8*)piscina_allocare(piscina, MMXLVIII);
+    s->n = ZEPHYRUM;
+    _literae(s, "RIFF");
+    _o32(s, ZEPHYRUM);
+    _literae(s, "WAVE");
+    _literae(s, "fmt ");
+    _o32(s, (forma == 0xFFFE) ? XL : XVI);
+    _o16(s, forma);
+    _o16(s, canales);
+    _o32(s, frequentia);
+    _o32(s, frequentia * quadrum);
+    _o16(s, quadrum);
+    _o16(s, bita);
+    si (forma == 0xFFFE)
+    {
+        _o16(s, XXII);
+        _o16(s, bita);
+        _o32(s, ZEPHYRUM);
+        _o16(s, forma_interior);
+        _o16(s, ZEPHYRUM);
+        _o32(s, 0x00100000);
+        _o32(s, 0xAA000080);
+        _o32(s, 0x719B3800);
+    }
+}
+
+interior chorda
+_finire (
+    Struens* s)
+{
+    chorda c;
+       i32 n = s->n;
+
+    s->n = IV;
+    _o32(s, n - VIII);
+    s->n       = n;
+    c.datum    = s->p;
+    c.mensura  = n;
+    redde c;
+}
+
+/* causa (aedificator) continetne literas? */
+interior b32
+_causa_continet (
+     ChordaAedificator* causa,
+    constans character* literae)
+{
+     chorda c = chorda_aedificator_spectare(causa);
+        i32 n = (i32)strlen(literae);
+        i32 k;
+
+    per (k = ZEPHYRUM; k + n <= c.mensura; k++)
+    {
+        si (memcmp(c.datum + k, literae, n) == ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_sectio_reditus (
+    CredoContextus* c)
+{
+    hic_manens constans f32 x[VIII] = {
+        0.0f, 1.0f, -1.0f, 0.5f, -0.5f, 0.25f, 2.0f, -0.123f
+    };
+                chorda octeti;
+              SonusWav w;
+               Struens s;
+                   i32 k;
+                   b32 aequalia = VERUM;
+
+    octeti = sonus_wav_codificare(x, VIII, I, SONUS_FREQUENTIA,
+                                  c->piscina);
+    CREDO_VERUM(sonus_wav_decodificare(octeti, c->piscina, &w, NIHIL));
+    CREDO_AEQUALIS_I32(w.quadra, VIII);
+    CREDO_AEQUALIS_I32(w.canales, I);
+    CREDO_AEQUALIS_I32(w.frequentia, SONUS_FREQUENTIA);
+    per (k = ZEPHYRUM; k < VIII && w.exempla != NIHIL; k++)
+    {
+        f64 v = (f64)x[k];
+        s32 codex;
+
+        v      = v > 1.0 ? 1.0 : (v < -1.0 ? -1.0 : v);
+        v      *= 32767.0;
+        codex  = (v >= 0.0) ? (s32)(v + 0.5) : -(s32)(-v + 0.5);
+        si (w.exempla[k] != (f32)codex / 32767.0f)
+        {
+            aequalia = FALSUM;
+        }
+    }
+    CREDO_VERUM(aequalia);
+    /* stereo */
+    octeti = sonus_wav_codificare(x, IV, II, 22050, c->piscina);
+    CREDO_VERUM(sonus_wav_decodificare(octeti, c->piscina, &w, NIHIL));
+    CREDO_AEQUALIS_I32(w.quadra, IV);
+    CREDO_AEQUALIS_I32(w.canales, II);
+    CREDO_AEQUALIS_I32(w.frequentia, 22050);
+    /* -32768 paulo infra -1 servatur */
+    _incipere(&s, c->piscina, I, I, SONUS_FREQUENTIA, XVI, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, II);
+    _o16(&s, 0x8000);
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_VERUM(w.quadra == I && w.exempla[ZEPHYRUM]
+                                 == -32768.0f / 32767.0f);
+}
+
+interior vacuum
+_sectio_formae (
+    CredoContextus* c)
+{
+     Struens s;
+    SonusWav w;
+
+    /* XXIV bitorum */
+    _incipere(&s, c->piscina, I, I, SONUS_FREQUENTIA, XXIV, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, XII);
+    _o24(&s, 0x7FFFFF);
+    _o24(&s, 0x800001);
+    _o24(&s, ZEPHYRUM);
+    _o24(&s, 0x400000);
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_AEQUALIS_I32(w.quadra, IV);
+    CREDO_VERUM(w.quadra == IV && w.exempla[ZEPHYRUM] == 1.0f
+                && w.exempla[I] == -1.0f && w.exempla[II] == 0.0f
+                && w.exempla[III] == 4194304.0f / 8388607.0f);
+    /* fluitans: 1.5 servatur */
+    _incipere(&s, c->piscina, III, I, SONUS_FREQUENTIA, XXXII,
+        ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, VIII);
+    _f32_scribere(&s, 1.5f);
+    _f32_scribere(&s, -0.25f);
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_VERUM(w.quadra == II && w.exempla[ZEPHYRUM] == 1.5f
+                && w.exempla[I] == -0.25f);
+    /* extensibile: PCM XVI et fluitans, frequentia 22050 */
+    _incipere(&s, c->piscina, 0xFFFE, II, 22050, XVI, I);
+    _literae(&s, "data");
+    _o32(&s, IV);
+    _o16(&s, 16384);
+    _o16(&s, 0xC000);   /* -16384 */
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_VERUM(w.quadra == I && w.canales == II
+        && w.frequentia == 22050
+                && w.exempla[ZEPHYRUM] == 16384.0f / 32767.0f
+                && w.exempla[I] == -16384.0f / 32767.0f);
+    _incipere(&s, c->piscina, 0xFFFE, I, SONUS_FREQUENTIA, XXXII, III);
+    _literae(&s, "data");
+    _o32(&s, IV);
+    _f32_scribere(&s, 0.75f);
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_VERUM(w.quadra == I && w.exempla[ZEPHYRUM] == 0.75f);
+    /* LIST et fragmentum imparis (III + impletio) ante data */
+    _incipere(&s, c->piscina, I, I, SONUS_FREQUENTIA, XVI, ZEPHYRUM);
+    _literae(&s, "LIST");
+    _o32(&s, IV);
+    _literae(&s, "INFO");
+    _literae(&s, "junk");
+    _o32(&s, III);
+    _o8(&s, I);
+    _o8(&s, II);
+    _o8(&s, III);
+    _o8(&s, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, II);
+    _o16(&s, 32767);
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_VERUM(w.quadra == I && w.exempla[ZEPHYRUM] == 1.0f);
+}
+
+/* recusatio: FALSUM, causa literas continet, exitus intactus */
+interior vacuum
+_recusare (
+    CredoContextus* c,
+            chorda  octeti,
+    constans character* literae)
+{
+    ChordaAedificator* causa = chorda_aedificator_creare(c->piscina, C);
+             SonusWav  w;
+
+    w.exempla     = NIHIL;
+    w.quadra      = DCCLXXVII;
+    w.canales     = DCCLXXVII;
+    w.frequentia  = DCCLXXVII;
+    CREDO_VERUM(!sonus_wav_decodificare(octeti, c->piscina, &w, causa));
+    CREDO_VERUM(_causa_continet(causa, literae));
+    si (!_causa_continet(causa, literae))
+    {
+        chorda t = chorda_aedificator_spectare(causa);
+
+        imprimere("  causa: '%.*s' (exspectatum '%s')\n",
+            (int)t.mensura,
+                  (constans character*)t.datum, literae);
+    }
+    CREDO_VERUM(w.exempla == NIHIL && w.quadra == DCCLXXVII
+                && w.canales == DCCLXXVII && w.frequentia == DCCLXXVII);
+}
+
+interior vacuum
+_sectio_recusationes (
+    CredoContextus* c)
+{
+    Struens s;
+
+    _incipere(&s, c->piscina, I, I, SONUS_FREQUENTIA, VIII, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, I);
+    _o8(&s, CXXVIII);
+    _o8(&s, ZEPHYRUM);
+    _recusare(c, _finire(&s), "8");
+    _incipere(&s, c->piscina, I, I, SONUS_FREQUENTIA, XXXII, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, IV);
+    _o32(&s, ZEPHYRUM);
+    _recusare(c, _finire(&s), "32");
+    _incipere(&s, c->piscina, I, III, SONUS_FREQUENTIA, XVI, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, VI);
+    _o16(&s, ZEPHYRUM);
+    _o16(&s, ZEPHYRUM);
+    _o16(&s, ZEPHYRUM);
+    _recusare(c, _finire(&s), "3");
+    _incipere(&s, c->piscina, 0x55, I, SONUS_FREQUENTIA, XVI, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, II);
+    _o16(&s, ZEPHYRUM);
+    _recusare(c, _finire(&s), "85");
+    /* data ultra plagulam */
+    _incipere(&s, c->piscina, I, I, SONUS_FREQUENTIA, XVI, ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, M);
+    _o16(&s, ZEPHYRUM);
+    _recusare(c, _finire(&s), "data");
+    /* fmt absens */
+    s.p = (i8*)piscina_allocare(c->piscina, LXIV);
+    s.n = ZEPHYRUM;
+    _literae(&s, "RIFF");
+    _o32(&s, ZEPHYRUM);
+    _literae(&s, "WAVE");
+    _literae(&s, "data");
+    _o32(&s, II);
+    _o16(&s, ZEPHYRUM);
+    _recusare(c, _finire(&s), "fmt");
+    /* non RIFF */
+    s.n = ZEPHYRUM;
+    _literae(&s, "RIFX");
+    _o32(&s, ZEPHYRUM);
+    _literae(&s, "WAVE");
+    _recusare(c, _finire(&s), "RIFF");
+}
+
+interior vacuum
+_sectio_non_finita (
+    CredoContextus* c)
+{
+     Struens s;
+    SonusWav w;
+         f32 nihil = 0.0f;
+
+    _incipere(&s, c->piscina, III, I, SONUS_FREQUENTIA, XXXII,
+        ZEPHYRUM);
+    _literae(&s, "data");
+    _o32(&s, XII);
+    _f32_scribere(&s, nihil / nihil);
+    _f32_scribere(&s, 1.0f / nihil);
+    _f32_scribere(&s, 0.5f);
+    CREDO_VERUM(sonus_wav_decodificare(_finire(&s), c->piscina, &w,
+                                       NIHIL));
+    CREDO_VERUM(w.quadra == III
+        && w.exempla[ZEPHYRUM] != w.exempla[ZEPHYRUM]
+                && w.exempla[I] > 1e30f && w.exempla[II] == 0.5f);
+}
+
+interior vacuum
+_sectio_legere (
+    CredoContextus* c)
+{
+    hic_manens constans f32  x[IV]  = { 0.0f, 0.5f, -0.5f, 1.0f };
+         constans character* area   = credo_area(c);
+                  character  via[DXII];
+                  character  absens[DXII];
+                   SonusWav  w;
+          ChordaAedificator* causa;
+
+    causa = chorda_aedificator_creare(c->piscina, C);
+    CREDO_NON_NIHIL(area);
+    si (area == NIHIL)
+    {
+        redde;
+    }
+    sprintf(via, "%s/lectio.wav", area);
+    sprintf(absens, "%s/nusquam.wav", area);
+    CREDO_VERUM(sonus_wav_scribere(via, x, IV, I, SONUS_FREQUENTIA,
+                                   c->piscina));
+    CREDO_VERUM(sonus_wav_legere(via, c->piscina, &w, NIHIL));
+    CREDO_VERUM(w.quadra == IV && w.exempla[I] == 16384.0f / 32767.0f);
+    CREDO_VERUM(!sonus_wav_legere(absens, c->piscina, &w, causa));
+    CREDO_VERUM(_causa_continet(causa, absens));
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "aurea", _sectio_aurea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "refutatio", _sectio_refutatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scribere", _sectio_scribere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lectio: iter rotundum", _sectio_reditus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "lectio: formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lectio: recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "lectio: non finita", _sectio_non_finita, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "lectio: ex plagula", _sectio_legere, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

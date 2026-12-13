@@ -17,11 +17,9 @@
 #include "internamentum.h"
 #include "chorda_aedificator.h"
 
-#include <fcntl.h>
+#include "secretum.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #define HORREUM_HOSPES_MAXIMUS   CCLVI
 #define HORREUM_TABELLA_MAXIMA (IV * MXXIV)
@@ -729,39 +727,34 @@ _tabellam_legere (
            HorreumError* e,
                 Piscina* p)
 {
-       integer fd;
-    structura stat st;
-       ssize_t n;
-     character nuntius[CCLVI];
+    SecretumStatus status;
+               i32 n = ZEPHYRUM;
+         character nuntius[CCLVI];
 
-    /* <tolera codex="CANALIS_PRAETERITUS" (>clavis secreta horrei */
-    fd = open(via, O_RDONLY | O_NOFOLLOW);
-    si (fd < ZEPHYRUM)
+    /* secretum.h: regularis, non nexus, domino soli patens */
+    status = secretum_legere(via, (i8*)capsa, capacitas - I, &n);
+    si (status == SECRETUM_NON_REGULARE)
     {
-        sprintf(nuntius, "horreum: tabella legi nequit: %.200s", via);
-        _errorem_ponere(e, HORREUM_MALUM, ZEPHYRUM, nuntius, p);
-        redde -I;
-    }
-    si (fstat(fd, &st) != ZEPHYRUM || !S_ISREG(st.st_mode))
-    {
-        close(fd);
         sprintf(nuntius, "horreum: tabella non filum regulare: %.200s",
             via);
         _errorem_ponere(e, HORREUM_MALUM, ZEPHYRUM, nuntius, p);
         redde -I;
     }
-    si ((st.st_mode & 077) != ZEPHYRUM)
+    si (status == SECRETUM_PATET)
     {
-        close(fd);
         sprintf(nuntius,
             "horreum: tabella modus latior quam 0600 (chmod "
             "600 %.200s)", via);
         _errorem_ponere(e, HORREUM_MALUM, ZEPHYRUM, nuntius, p);
         redde -I;
     }
-    n = read(fd, capsa, (size_t)(capacitas - I));
-    close(fd);
-    si (n <= ZEPHYRUM)
+    si (status != SECRETUM_BENE)
+    {
+        sprintf(nuntius, "horreum: tabella legi nequit: %.200s", via);
+        _errorem_ponere(e, HORREUM_MALUM, ZEPHYRUM, nuntius, p);
+        redde -I;
+    }
+    si (n == ZEPHYRUM)
     {
         sprintf(nuntius, "horreum: tabella vacuum: %.200s", via);
         _errorem_ponere(e, HORREUM_MALUM, ZEPHYRUM, nuntius, p);

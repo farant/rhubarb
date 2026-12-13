@@ -1,15 +1,16 @@
 /*
  * probatio_imago_png.c - Probationes codificationis PNG
  *
- * ORACULUM I: stb_image. Decodificator est quem NOS non scripsimus,
- * ergo si imago nostra per eum redit incolumis, duo implementa
- * independentia de PIXELIS ET STRUCTURA consentiunt.
+ * ORACULUM I: circuitus per imago_caricare. Usque ad imago T12 id
+ * stb_image erat (decodificator alienus); nunc imago_png_lector domus,
+ * qui ipse contra magick in probatio_imago_png_lector iudicatur et CRC
+ * et Adler-32 STRICTE probat (stb neutrum probabat: mensuratum
+ * 2026-08-13, Adler corruptus omnes circuitus virides reliquit).
  *
- * SED stb_image SUMMAS NON PROBAT (mensuratum: Adler corruptus
- * omnes probationes circuitus virides reliquit). Ideo ORACULUM II
- * adest - valores ex Python zlib computati et infixi (sectio IX).
- * Circuitus solus probaret "stb legere potest", quod minus est
- * quam "plagula recta est".
+ * ORACULUM II manet - valores ex Python zlib computati et infixi
+ * (sectio IX): nec scriptor nec lector domus eos fecit. Circuitus
+ * solus probaret "lector noster legere potest", quod minus est quam
+ * "plagula recta est".
  *
  * Praeterea imago_conferre adhibetur - bibliotheca hesterna
  * bibliothecam hodiernam iudicat.
@@ -84,7 +85,7 @@ _be32_legere (
          | ((i32)d[II] << VIII) | (i32)d[III];
 }
 
-/* Imaginem codificare, per stb_image reducere, et cum fonte conferre */
+/* Imaginem codificare, per imago_caricare reducere, cum fonte conferre */
 interior CollatioFructus
 _circuitus (
     constans Imago* fons,
@@ -178,7 +179,7 @@ _sectio_prima (
 
 
     /* ========================================================
-     * II. Circuitus per stb_image (oraculum alienum)
+     * II. Circuitus per imago_caricare (lector domus post T12)
      * ======================================================== */
 
 interior vacuum
@@ -467,13 +468,14 @@ _sectio_nona (
     /* ========================================================
      * IX. Summae contra ORACULUM EXTERNUM
      *
-     * MENSURATUM 2026-08-13: stb_image Adler-32 NON probat. Cum
-     * summa consulto corrupta esset (adler + I), omnes LIV
-     * probationes circuitus VIRIDES manserunt. Ergo circuitus
-     * probat "stb legere potest", non "plagula recta est".
+     * MENSURATUM 2026-08-13: stb_image (tunc lector) Adler-32 NON
+     * probabat. Cum summa consulto corrupta esset (adler + I), omnes
+     * LIV probationes circuitus VIRIDES manserunt. Lector domus (T12)
+     * eam probat, sed circuitus scriptorem et lectorem eiusdem domus
+     * tantum consentire ostendit.
      *
-     * Hi numeri ex Python (zlib) veniunt - implementum quod nec
-     * nos scripsimus nec stb. Valores infixi algorithmum ipsum
+     * Hi numeri ex Python (zlib) veniunt - implementum quod nos non
+     * scripsimus. Valores infixi algorithmum ipsum
      * ligant, non solum collocationem bytorum.
      * ======================================================== */
 

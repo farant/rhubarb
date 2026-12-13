@@ -11,7 +11,6 @@ declare -a RADIX_FONTES=(
     "internamentum"
     "iter_directoria"
     "lectiones"
-    "memoria_exsecutabilis_macos"
     "piscina"
     "selectio"
     "sigillum"
@@ -21,3 +20,9 @@ declare -a RADIX_FONTES=(
     "via"
     "xar"
 )
+case "${FONTES_HOSPES:-$(uname -s)}" in
+    macos|Darwin)
+        RADIX_FONTES+=(
+            "memoria_exsecutabilis_macos"
+        ) ;;
+esac

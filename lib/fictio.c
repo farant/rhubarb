@@ -306,7 +306,7 @@ fictio_tempus (
           s64 annus;
           s64 mensis;
           s64 dies;
-    character buffer[LXIV];
+    character buffer[CC];   /* VI numeri longi casu pessimo */
 
     _dies_civiles(dies_ep, &annus, &mensis, &dies);
     sprintf(buffer, "%04ld-%02ld-%02ldT%02ld:%02ld:%02ldZ",

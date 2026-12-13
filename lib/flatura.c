@@ -210,9 +210,15 @@ interior vacuum
 _flatura_saltare_ad_byte (
     FlaturaLector* lector)
 {
-    /* Discardere bits residuos in byte currenti */
-    lector->bit_buffer      = 0;
-    lector->bits_in_buffer  = 0;
+    /* bitus partiales solum abiciuntur: lector Huffman bitus non
+     * usatos reponit, ergo alveus octetos integros nondum consumptos
+     * tenere potest (EOB XIV bitis brevior quam codex longissimus:
+     * octetus perditus, blocus repositus sequens falso legebatur -
+     * recensio imago M5, parcum 01M8SEVRT62D) */
+    i32 partiales = lector->bits_in_buffer & VII;
+
+    lector->bit_buffer      >>= partiales;
+    lector->bits_in_buffer  -= partiales;
 }
 
 
@@ -319,7 +325,49 @@ nomen structura {
      i8* longitudines;  /* Longitudo codi pro quoque codice */
     i32  numerus;       /* Numerus symbolorum */
     i32  maxima_bits;   /* Maxima longitudo codi */
+    /* introitus allocati: tabula per blocos iterum adhibetur, crescit
+     * solum si codex longior venit (recensio imago C3: olim tabulae
+     * novae per blocum, apex piscinae numero blocorum crescebat) */
+    i32 capacitas;
 } HuffmanTabula;
+
+interior vacuum
+_flatura_tabulam_initiare (
+    HuffmanTabula* tabula)
+{
+    tabula->symbola       = NIHIL;
+    tabula->longitudines  = NIHIL;
+    tabula->numerus       = 0;
+    tabula->maxima_bits   = 0;
+    tabula->capacitas     = 0;
+}
+
+/* introitus 2^bits praeparare (allocatio solum si capacitas minor);
+ * FALSUM si piscina deficit */
+interior b32
+_flatura_tabulam_parare (
+    HuffmanTabula* tabula,
+              i32  maxima_bits,
+          Piscina* piscina)
+{
+    i32 magnitudo_tabulae = I << maxima_bits;
+
+    si (tabula->capacitas < magnitudo_tabulae)
+    {
+        tabula->symbola = (s16*)piscina_conari_allocare(piscina,
+            (memoriae_index)magnitudo_tabulae * magnitudo(s16));
+        tabula->longitudines = (i8*)piscina_conari_allocare(piscina,
+            (memoriae_index)magnitudo_tabulae);
+        si (tabula->symbola == NIHIL || tabula->longitudines == NIHIL)
+        {
+            tabula->capacitas = 0;
+            redde FALSUM;
+        }
+        tabula->capacitas = magnitudo_tabulae;
+    }
+    tabula->maxima_bits = maxima_bits;
+    redde VERUM;
+}
 
 
 /* Extra bits pro longitudinibus (symbola 257-285) */
@@ -360,22 +408,26 @@ hic_manens constans i8 codex_longitudo_ordo[XIX] = {
 };
 
 
-interior b32
+interior FlaturaStatus
 _flatura_huffman_construere (
     HuffmanTabula* tabula,
       constans i8* longitudines,
               i32  numerus,
           Piscina* piscina)
 {
-    i32  bl_count[XVI];  /* Numerus codicum per longitudinem */
-    i32  next_code[XVI]; /* Proximus codex pro quaque longitudine */
-    s32* codices;
-    i32  i;
-    i32  bits;
-    i32  codex;
-    i32  maxima_bits;
-    i32  tabula_magnitudo;
+    i32 bl_count[XVI];  /* Numerus codicum per longitudinem */
+    i32 next_code[XVI]; /* Proximus codex pro quaque longitudine */
+    s32 codices[288];   /* HLIT <= CCLXXXVIII, HDIST <= XXXII */
+    i32 i;
+    i32 bits;
+    i32 codex;
+    i32 maxima_bits;
+    i32 tabula_magnitudo;
 
+    si (numerus > 288)
+    {
+        redde FLATURA_STATUS_FRACTA_HUFFMAN;
+    }
     /* Initium */
     per (i = 0; i < XVI; i++)
     {
@@ -399,7 +451,7 @@ _flatura_huffman_construere (
 
     si (maxima_bits == 0)
     {
-        redde FALSUM;
+        redde FLATURA_STATUS_FRACTA_HUFFMAN;
     }
 
     /* Calculare initium codicum */
@@ -411,8 +463,6 @@ _flatura_huffman_construere (
     }
 
     /* Assignare codices */
-    codices = (s32*)piscina_allocare(piscina,
-        (memoriae_index)((i32)numerus * (s32)magnitudo(s32)));
     per (i = 0; i < numerus; i++)
     {
         si (longitudines[i] > 0)
@@ -428,12 +478,11 @@ _flatura_huffman_construere (
 
     /* Construere tabula lookup */
     tabula_magnitudo = I << maxima_bits;
-    tabula->symbola = (s16*)piscina_allocare(piscina,
-        (memoriae_index)((i32)tabula_magnitudo * (s32)magnitudo(s16)));
-    tabula->longitudines = (i8*)piscina_allocare(piscina,
-        (memoriae_index)tabula_magnitudo);
-    tabula->numerus      = numerus;
-    tabula->maxima_bits  = maxima_bits;
+    si (!_flatura_tabulam_parare(tabula, maxima_bits, piscina))
+    {
+        redde FLATURA_STATUS_FRACTA_ALLOCATIO;
+    }
+    tabula->numerus = numerus;
 
     /* Initium cum valoribus invalidis */
     per (i = 0; i < tabula_magnitudo; i++)
@@ -471,7 +520,7 @@ _flatura_huffman_construere (
         }
     }
 
-    redde VERUM;
+    redde FLATURA_STATUS_OK;
 }
 
 interior s32
@@ -580,7 +629,7 @@ _flatura_huffman_legere (
  * FIXED HUFFMAN TABULAE
  * ======================================================================== */
 
-interior b32
+interior FlaturaStatus
 _flatura_construere_tabulam_fixam_literarum (
     HuffmanTabula* tabula,
           Piscina* piscina)
@@ -594,13 +643,11 @@ _flatura_construere_tabulam_fixam_literarum (
     i32 incrementum;
 
     /* Fixed Huffman: 9 bits maxima */
-    tabula->maxima_bits  = IX;
-    tabula_magnitudo     = I << IX;
-
-    tabula->symbola = (s16*)piscina_allocare(piscina,
-        (memoriae_index)((i32)tabula_magnitudo * (s32)magnitudo(s16)));
-    tabula->longitudines = (i8*)piscina_allocare(piscina,
-        (memoriae_index)tabula_magnitudo);
+    tabula_magnitudo = I << IX;
+    si (!_flatura_tabulam_parare(tabula, IX, piscina))
+    {
+        redde FLATURA_STATUS_FRACTA_ALLOCATIO;
+    }
     tabula->numerus = 288;
 
     /* Initium */
@@ -686,10 +733,10 @@ _flatura_construere_tabulam_fixam_literarum (
         }
     }
 
-    redde VERUM;
+    redde FLATURA_STATUS_OK;
 }
 
-interior b32
+interior FlaturaStatus
 _flatura_construere_tabulam_fixam_distantiarum (
     HuffmanTabula* tabula,
           Piscina* piscina)
@@ -755,11 +802,17 @@ _flatura_fenestra_legere (
  * OUTPUT BUFFER
  * ======================================================================== */
 
+/* LIMITATUM (imago T3): buffer VOCANTIS, numquam crescit; scriptura
+ * ultra capacitatem non fit sed 'nimis' ponit (adhaerens) et nucleus
+ * NIMIS reddit. Fenestra tunc ex ipso output legitur (continuum
+ * est). */
 nomen structura {
-         i8* datum;
-        i32  capacitas;
-        i32  positus;
-    Piscina* piscina;
+          i8* datum;
+         i32  capacitas;
+         i32  positus;
+     Piscina* piscina;
+         b32  limitatum;
+         b32  nimis;
 } FlaturaOutput;
 
 
@@ -773,7 +826,23 @@ _flatura_output_initium (
     output->capacitas  = capacitas_initialis;
     output->datum = (i8*)piscina_allocare(piscina,
         (memoriae_index)capacitas_initialis);
-    output->positus = 0;
+    output->positus    = 0;
+    output->limitatum  = FALSUM;
+    output->nimis      = FALSUM;
+}
+
+interior vacuum
+_flatura_output_externum_initium (
+    FlaturaOutput* output,
+               i8* destinatio,
+              i32  capacitas)
+{
+    output->piscina    = NIHIL;
+    output->capacitas  = capacitas;
+    output->datum      = destinatio;
+    output->positus    = 0;
+    output->limitatum  = VERUM;
+    output->nimis      = FALSUM;
 }
 
 interior vacuum
@@ -797,17 +866,30 @@ _flatura_output_scribere (
     FlaturaFenestra* fenestra,
                  i8  valor)
 {
-    si (output->positus >= output->capacitas)
+    /* limes ANTE scripturam: octetus ultra capacitatem numquam
+     * scribitur */
+    si (output->limitatum && output->positus >= output->capacitas)
+    {
+        output->nimis = VERUM;
+        redde;
+    }
+    /* crescit solum buffer proprium (piscina NIHIL in modo limitato) */
+    si (!output->limitatum && output->positus >= output->capacitas)
     {
         _flatura_output_crescere(output);
     }
     output->datum[output->positus] = valor;
     output->positus++;
 
-    _flatura_fenestra_scribere(fenestra, valor);
+    si (fenestra->datum != NIHIL)
+    {
+        _flatura_fenestra_scribere(fenestra, valor);
+    }
 }
 
-interior vacuum
+/* FALSUM = distantia ultra initium output (solum in modo limitato
+ * probatur; modus crescens fenestram suam legit ut antea) */
+interior b32
 _flatura_output_copiare (
       FlaturaOutput* output,
     FlaturaFenestra* fenestra,
@@ -817,11 +899,25 @@ _flatura_output_copiare (
     i32 i;
      i8 valor;
 
+    si (output->limitatum)
+    {
+        si (distantia == 0 || distantia > output->positus)
+        {
+            redde FALSUM;
+        }
+        per (i = 0; i < longitudo && !output->nimis; i++)
+        {
+            valor = output->datum[output->positus - distantia];
+            _flatura_output_scribere(output, fenestra, valor);
+        }
+        redde VERUM;
+    }
     per (i = 0; i < longitudo; i++)
     {
         valor = _flatura_fenestra_legere(fenestra, distantia);
         _flatura_output_scribere(output, fenestra, valor);
     }
+    redde VERUM;
 }
 
 
@@ -829,24 +925,44 @@ _flatura_output_copiare (
  * INFLATIO (Decompressio)
  * ======================================================================== */
 
-interior FlaturaFructus
-_flatura_inflare_internus (
+/* Nucleus inflationis: output a vocante paratum (crescens aut
+ * limitatum). Fenestra propria solum in modo crescenti. */
+interior FlaturaStatus
+_flatura_inflare_nucleus (
     FlaturaLector* lector,
+    FlaturaOutput* output,
           Piscina* piscina)
 {
-     FlaturaFructus fructus;
     FlaturaFenestra fenestra;
-      FlaturaOutput output;
-      HuffmanTabula tabula_literarum;
-      HuffmanTabula tabula_distantiarum;
-                b32 finalis;
-                s32 modus;
+    /* tabulae semel per inflationem (recensio imago C3): fixae semel
+     * constructae, dynamicae per blocos iterum adhibitae */
+      HuffmanTabula  fixa_literarum;
+      HuffmanTabula  fixa_distantiarum;
+      HuffmanTabula  dynamica_literarum;
+      HuffmanTabula  dynamica_distantiarum;
+      HuffmanTabula  tabula_cl;
+      HuffmanTabula* tabula_literarum     = NIHIL;
+      HuffmanTabula* tabula_distantiarum  = NIHIL;
+      FlaturaStatus  constructio;
+                b32  fixae_paratae        = FALSUM;
+                b32  finalis;
+                s32  modus;
 #if FLATURA_DEBUG
     i32              symbola_count;
     symbola_count = 0;
 #endif
-    _flatura_fenestra_initium(&fenestra, piscina);
-    _flatura_output_initium(&output, piscina, IV * MXXIV);
+    fenestra.datum      = NIHIL;
+    fenestra.amplitudo  = 0;
+    fenestra.positus    = 0;
+    _flatura_tabulam_initiare(&fixa_literarum);
+    _flatura_tabulam_initiare(&fixa_distantiarum);
+    _flatura_tabulam_initiare(&dynamica_literarum);
+    _flatura_tabulam_initiare(&dynamica_distantiarum);
+    _flatura_tabulam_initiare(&tabula_cl);
+    si (!output->limitatum)
+    {
+        _flatura_fenestra_initium(&fenestra, piscina);
+    }
 
     finalis = FALSUM;
 
@@ -858,10 +974,7 @@ _flatura_inflare_internus (
 
         si (modus < 0)
         {
-            fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-            fructus.datum    = NIHIL;
-            fructus.mensura  = 0;
-            redde fructus;
+            redde FLATURA_STATUS_FRACTA_DATUM;
         }
 
         si (modus == 0)
@@ -878,10 +991,7 @@ _flatura_inflare_internus (
 
             si (len < 0 || nlen < 0 || (len ^ 0xFFFF) != nlen)
             {
-                fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                fructus.datum    = NIHIL;
-                fructus.mensura  = 0;
-                redde fructus;
+                redde FLATURA_STATUS_FRACTA_DATUM;
             }
 
             per (i = 0; (s32)i < len; i++)
@@ -890,12 +1000,13 @@ _flatura_inflare_internus (
                 b = _flatura_legere_bits(lector, VIII);
                 si (b < 0)
                 {
-                    fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    redde FLATURA_STATUS_FRACTA_DATUM;
                 }
-                _flatura_output_scribere(&output, &fenestra, (i8)b);
+                _flatura_output_scribere(output, &fenestra, (i8)b);
+                si (output->nimis)
+                {
+                    redde FLATURA_STATUS_NIMIS;
+                }
             }
         }
         alioquin si (modus == I || modus == II)
@@ -904,17 +1015,26 @@ _flatura_inflare_internus (
 
             si (modus == I)
             {
-                /* Fixed Huffman */
-                si (   !_flatura_construere_tabulam_fixam_literarum(&tabula_literarum,
-                    piscina)
-                    || !_flatura_construere_tabulam_fixam_distantiarum(&tabula_distantiarum,
-                    piscina))
+                /* Fixed Huffman: tabulae semel */
+                si (!fixae_paratae)
                 {
-                    fructus.status   = FLATURA_STATUS_FRACTA_HUFFMAN;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    constructio =
+                        _flatura_construere_tabulam_fixam_literarum(
+                            &fixa_literarum, piscina);
+                    si (constructio == FLATURA_STATUS_OK)
+                    {
+                        constructio =
+                            _flatura_construere_tabulam_fixam_distantiarum(
+                                &fixa_distantiarum, piscina);
+                    }
+                    si (constructio != FLATURA_STATUS_OK)
+                    {
+                        redde constructio;
+                    }
+                    fixae_paratae = VERUM;
                 }
+                tabula_literarum     = &fixa_literarum;
+                tabula_distantiarum  = &fixa_distantiarum;
             }
             alioquin
             {
@@ -924,7 +1044,6 @@ _flatura_inflare_internus (
                           s32 hclen;
                            i8 cl_lengths[XIX];
                            i8 all_lengths[288 + XXXII];
-                HuffmanTabula tabula_cl;
                           i32 i;
                           s32 total;
                           s32 index;
@@ -936,10 +1055,7 @@ _flatura_inflare_internus (
 
                 si (hlit < 0 || hdist < 0 || hclen < 0)
                 {
-                    fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    redde FLATURA_STATUS_FRACTA_DATUM;
                 }
 
                 /* Legere code length code lengths */
@@ -953,22 +1069,17 @@ _flatura_inflare_internus (
                     len = _flatura_legere_bits(lector, III);
                     si (len < 0)
                     {
-                        fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                        fructus.datum    = NIHIL;
-                        fructus.mensura  = 0;
-                        redde fructus;
+                        redde FLATURA_STATUS_FRACTA_DATUM;
                     }
                     cl_lengths[(i32)codex_longitudo_ordo[i]] = (i8)len;
                 }
 
                 /* Construere code length tabula */
-                si (!_flatura_huffman_construere(&tabula_cl, cl_lengths,
-                    XIX, piscina))
+                constructio = _flatura_huffman_construere(&tabula_cl,
+                    cl_lengths, XIX, piscina);
+                si (constructio != FLATURA_STATUS_OK)
                 {
-                    fructus.status   = FLATURA_STATUS_FRACTA_HUFFMAN;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    redde constructio;
                 }
 
                 /* Legere literal/length et distance lengths */
@@ -982,10 +1093,7 @@ _flatura_inflare_internus (
 
                     si (sym < 0)
                     {
-                        fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                        fructus.datum    = NIHIL;
-                        fructus.mensura  = 0;
-                        redde fructus;
+                        redde FLATURA_STATUS_FRACTA_DATUM;
                     }
 
                     si (sym < XVI)
@@ -1002,11 +1110,7 @@ _flatura_inflare_internus (
 
                         si (index == 0)
                         {
-                            fructus.status =
-                                FLATURA_STATUS_FRACTA_DATUM;
-                            fructus.datum    = NIHIL;
-                            fructus.mensura  = 0;
-                            redde fructus;
+                            redde FLATURA_STATUS_FRACTA_DATUM;
                         }
 
                         count  = _flatura_legere_bits(lector, II) + 3;
@@ -1048,23 +1152,21 @@ _flatura_inflare_internus (
                 }
 
                 /* Construere tabulae */
-                si (!_flatura_huffman_construere(&tabula_literarum,
-                    all_lengths, (i32)hlit, piscina))
+                constructio = _flatura_huffman_construere(
+                    &dynamica_literarum, all_lengths, (i32)hlit,
+                    piscina);
+                si (constructio == FLATURA_STATUS_OK)
                 {
-                    fructus.status   = FLATURA_STATUS_FRACTA_HUFFMAN;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    constructio = _flatura_huffman_construere(
+                        &dynamica_distantiarum, all_lengths + hlit,
+                        (i32)hdist, piscina);
                 }
-
-                si (!_flatura_huffman_construere(&tabula_distantiarum,
-                    all_lengths + hlit, (i32)hdist, piscina))
+                si (constructio != FLATURA_STATUS_OK)
                 {
-                    fructus.status   = FLATURA_STATUS_FRACTA_HUFFMAN;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    redde constructio;
                 }
+                tabula_literarum     = &dynamica_literarum;
+                tabula_distantiarum  = &dynamica_distantiarum;
             }
 
             /* Decodificare symbola */
@@ -1073,17 +1175,14 @@ _flatura_inflare_internus (
                 s32 sym;
 
                 sym = _flatura_huffman_legere(lector,
-                    &tabula_literarum);
+                    tabula_literarum);
                 si (sym < 0)
                 {
 #if FLATURA_DEBUG
                     printf("  [DEBUG] sym < 0 at output=%d, count=%d\n",
-                        output.positus, symbola_count);
+                        output->positus, symbola_count);
 #endif
-                    fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                    fructus.datum    = NIHIL;
-                    fructus.mensura  = 0;
-                    redde fructus;
+                    redde FLATURA_STATUS_FRACTA_DATUM;
                 }
 
 #if FLATURA_DEBUG
@@ -1093,8 +1192,12 @@ _flatura_inflare_internus (
                 si (sym < CCLVI)
                 {
                     /* Literal byte */
-                    _flatura_output_scribere(&output, &fenestra,
+                    _flatura_output_scribere(output, &fenestra,
                         (i8)sym);
+                    si (output->nimis)
+                    {
+                        redde FLATURA_STATUS_NIMIS;
+                    }
 #if FLATURA_DEBUG
                     si (symbola_count <= X)
                     {
@@ -1108,7 +1211,7 @@ _flatura_inflare_internus (
                     /* End of block */
 #if FLATURA_DEBUG
                     printf("  [DEBUG] End of block at output=%d, count=%d\n",
-                        output.positus, symbola_count);
+                        output->positus, symbola_count);
 #endif
                     frange;
                 }
@@ -1129,10 +1232,7 @@ _flatura_inflare_internus (
                         printf("  [DEBUG] len_index >= 29: sym=%d, len_index=%d\n",
                             sym, len_index);
 #endif
-                        fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-                        fructus.datum    = NIHIL;
-                        fructus.mensura  = 0;
-                        redde fructus;
+                        redde FLATURA_STATUS_FRACTA_DATUM;
                     }
 
                     longitudo = longitudo_basis[len_index];
@@ -1145,28 +1245,20 @@ _flatura_inflare_internus (
 #if FLATURA_DEBUG
                             printf("  [DEBUG] Failed to read length extra bits\n");
 #endif
-                            fructus.status =
-                                FLATURA_STATUS_FRACTA_DATUM;
-                            fructus.datum    = NIHIL;
-                            fructus.mensura  = 0;
-                            redde fructus;
+                            redde FLATURA_STATUS_FRACTA_DATUM;
                         }
                         longitudo += (i32)extra;
                     }
 
                     dist_sym = _flatura_huffman_legere(lector,
-                        &tabula_distantiarum);
+                        tabula_distantiarum);
                     si (dist_sym < 0 || dist_sym >= XXX)
                     {
 #if FLATURA_DEBUG
                         printf("  [DEBUG] Invalid dist_sym=%d at output=%d\n",
-                            dist_sym, output.positus);
+                            dist_sym, output->positus);
 #endif
-                        fructus.status =
-                            FLATURA_STATUS_FRACTA_DISTANTIA;
-                        fructus.datum    = NIHIL;
-                        fructus.mensura  = 0;
-                        redde fructus;
+                        redde FLATURA_STATUS_FRACTA_DISTANTIA;
                     }
 
                     distantia = distantia_basis[dist_sym];
@@ -1179,11 +1271,7 @@ _flatura_inflare_internus (
 #if FLATURA_DEBUG
                             printf("  [DEBUG] Failed to read distance extra bits\n");
 #endif
-                            fructus.status =
-                                FLATURA_STATUS_FRACTA_DATUM;
-                            fructus.datum    = NIHIL;
-                            fructus.mensura  = 0;
-                            redde fructus;
+                            redde FLATURA_STATUS_FRACTA_DATUM;
                         }
                         distantia += (i32)extra;
                     }
@@ -1195,25 +1283,48 @@ _flatura_inflare_internus (
                             symbola_count, longitudo, distantia);
                     }
 #endif
-                    _flatura_output_copiare(&output, &fenestra,
-                        distantia, longitudo);
+                    si (!_flatura_output_copiare(output, &fenestra,
+                        distantia, longitudo))
+                    {
+                        redde FLATURA_STATUS_FRACTA_DISTANTIA;
+                    }
+                    si (output->nimis)
+                    {
+                        redde FLATURA_STATUS_NIMIS;
+                    }
                 }
             }
         }
         alioquin
         {
             /* modus == 3: reservatus, error */
-            fructus.status   = FLATURA_STATUS_FRACTA_DATUM;
-            fructus.datum    = NIHIL;
-            fructus.mensura  = 0;
-            redde fructus;
+            redde FLATURA_STATUS_FRACTA_DATUM;
         }
     }
 
-    fructus.status   = FLATURA_STATUS_OK;
+    redde FLATURA_STATUS_OK;
+}
+
+/* Modus crescens (flatura_inflare, gzip): output ex piscina, fructus
+ * ut antea */
+interior FlaturaFructus
+_flatura_inflare_internus (
+    FlaturaLector* lector,
+          Piscina* piscina)
+{
+    FlaturaFructus fructus;
+     FlaturaOutput output;
+
+    _flatura_output_initium(&output, piscina, IV * MXXIV);
+    fructus.status = _flatura_inflare_nucleus(lector, &output, piscina);
+    si (fructus.status != FLATURA_STATUS_OK)
+    {
+        fructus.datum    = NIHIL;
+        fructus.mensura  = 0;
+        redde fructus;
+    }
     fructus.datum    = output.datum;
     fructus.mensura  = output.positus;
-
     redde fructus;
 }
 
@@ -1393,6 +1504,138 @@ flatura_gzip_inflare (
     }
 
     redde fructus;
+}
+
+
+/* ==================================================
+ * ZLIB INFLATIO IN BUFFER VOCANTIS (RFC 1950)
+ * ================================================== */
+
+/* Adler-32: summae modulo 65521; modulus semel per 5552 octetos (NMAX
+ * RFC 1950 - maximus n ubi 255 n (n + 1) / 2 + (n + 1) (BASE - 1) in
+ * i32 manet) */
+#define FLATURA_ADLER_BASIS    65521
+#define FLATURA_ADLER_BLOCUS   5552
+
+i32
+flatura_adler32 (
+    constans i8* datum,
+            i32  mensura)
+{
+    i32 a;
+    i32 b;
+    i32 i;
+
+    a = I;
+    b = 0;
+    i = 0;
+    dum (i < mensura)
+    {
+        i32 finis;
+
+        finis = mensura - i;
+        si (finis > FLATURA_ADLER_BLOCUS)
+        {
+            finis = FLATURA_ADLER_BLOCUS;
+        }
+        finis += i;
+        per (; i < finis; i++)
+        {
+            a += (i32)datum[i];
+            b += a;
+        }
+        a %= FLATURA_ADLER_BASIS;
+        b %= FLATURA_ADLER_BASIS;
+    }
+    redde (b << XVI) | a;
+}
+
+FlaturaStatus
+flatura_zlib_inflare_in (
+    constans i8* datum,
+            i32  mensura,
+             i8* destinatio,
+            i32  capacitas,
+            i32* scripta,
+            i32* consumpta,
+        Piscina* piscina)
+{
+    FlaturaLector lector;
+    FlaturaOutput output;
+    FlaturaStatus status;
+              i32 methodus;
+              i32 vexilla;
+              i32 finis;
+              i32 adler;
+
+    si (scripta != NIHIL)
+    {
+        *scripta = 0;
+    }
+    si (consumpta != NIHIL)
+    {
+        *consumpta = 0;
+    }
+    si (   datum == NIHIL || piscina == NIHIL
+        || (destinatio == NIHIL && capacitas > 0))
+    {
+        redde FLATURA_STATUS_FRACTA_DATUM;
+    }
+    si (mensura < II)
+    {
+        redde FLATURA_STATUS_INCOMPLETUS;
+    }
+
+    /* CMF: CM = 8 (deflate), CINFO <= 7 (fenestra <= 32K); FLG: FCHECK
+     * (CMF * 256 + FLG multiplex XXXI), FDICT (dictionarium
+     * praepositum) non sustinetur */
+    methodus  = (i32)datum[0];
+    vexilla   = (i32)datum[I];
+    si (   (methodus & 0x0F)                     != VIII
+        || (methodus >> IV) > VII
+        || ((methodus << VIII) | vexilla) % XXXI != 0
+        || (vexilla & 0x20)                      != 0)
+    {
+        redde FLATURA_STATUS_ZLIB_FRACTA;
+    }
+
+    _flatura_lector_initium(&lector, datum + II, mensura - II);
+    _flatura_output_externum_initium(&output, destinatio, capacitas);
+    status = _flatura_inflare_nucleus(&lector, &output, piscina);
+    si (scripta != NIHIL)
+    {
+        *scripta = output.positus;
+    }
+    si (status != FLATURA_STATUS_OK)
+    {
+        /* fractura post datum exhaustum = fluxus truncatus (NIMIS
+         * tamen manet: limes vocantis, non truncatio) */
+        si (status != FLATURA_STATUS_NIMIS && lector.exhaustus)
+        {
+            redde FLATURA_STATUS_INCOMPLETUS;
+        }
+        redde status;
+    }
+
+    /* finis deflate: octeti integri in bit_buffer nondum consumpti
+     * sunt (lector Huffman bits reponit); bits partiales = impletio
+     * octeti ultimi */
+    finis = II + lector.positus - (lector.bits_in_buffer >> III);
+    si (finis + IV > mensura)
+    {
+        redde FLATURA_STATUS_INCOMPLETUS;
+    }
+    adler = ((i32)datum[finis] << XXIV) | ((i32)datum[finis + I] << XVI)
+        | ((i32)datum[finis + II] << VIII) | (i32)datum[finis + III];
+    si (adler != flatura_adler32(destinatio, output.positus))
+    {
+        redde FLATURA_STATUS_ADLER_FRACTA;
+    }
+    si (consumpta != NIHIL)
+    {
+        *consumpta = finis + IV;
+    }
+    redde FLATURA_STATUS_OK;
 }
 
 
@@ -2040,6 +2283,12 @@ flatura_status_nuntium (
             redde "Datum incompletus";
         casus FLATURA_STATUS_GZIP_FRACTA:
             redde "Gzip format invalidum";
+        casus FLATURA_STATUS_NIMIS:
+            redde "Fluxus plus vult quam capacitas";
+        casus FLATURA_STATUS_ZLIB_FRACTA:
+            redde "Caput zlib invalidum";
+        casus FLATURA_STATUS_ADLER_FRACTA:
+            redde "Adler-32 non congruit";
         ordinarius:
             redde "Error ignotus";
     }

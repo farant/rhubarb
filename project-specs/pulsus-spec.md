@@ -1,7 +1,13 @@
 # pulsus - notifications for our apps: device tokens, quiet-period batches, APNs from the server (spec)
 
-**STATUS: PROPOSITUM 2026-11-02** (quarta; brainstorm with Fran the
-same afternoon, right after http2 phase 1 reached main as 424b4a6b).
+**STATUS: IMPLETUM 2026-11-06, phase 1 only** (iPhone; live since
+2026-11-03/04). Phase 2, the Mac (III.5), dropped by Fran on
+2026-11-06: desktop notifications will come through vicus (decretum
+01M6SR4FJHNJ75M78EJQTB1QC4). Final review fixes: a token registered
+under a new device id replaces the old row (no double banner), and
+payload trimming uses a binary search (1000 long ids peaked at ~1 GB
+before). Proposed 2026-11-02 (quarta; brainstorm with Fran the same
+afternoon, right after http2 phase 1 reached main as 424b4a6b).
 
 *Fran 2026-11-02, on what should happen: "i think we'll want a manual
 notification trigger or maybe some kind of debounced but like with a

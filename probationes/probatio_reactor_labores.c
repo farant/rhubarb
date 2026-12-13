@@ -9,18 +9,28 @@
 #include "piscina.h"
 #include "credo.h"
 #include "reactor.h"
+#include "fossa.h"
+#include "fenestra_tempus.h"
 #include <signal.h>
 #include <string.h>
-#include <sys/time.h>
-#include <unistd.h>
+#ifndef _WIN32
+#include <unistd.h>   /* alarm */
+#endif
+
+/* Signa probationis: USR1 et USR2 sub Windows non sunt - CRT
+ * SIGINT et SIGTERM capit (fossa.h) */
+#ifdef _WIN32
+#define SIGNUM_PRIMUM   SIGINT
+#define SIGNUM_ALTERUM  SIGTERM
+#else
+#define SIGNUM_PRIMUM   SIGUSR1
+#define SIGNUM_ALTERUM  SIGUSR2
+#endif
 
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 /* labor numerans: VERUM post 'finis' gradus */
@@ -44,7 +54,7 @@ _numerare (
     {
         i8 c = 'x';
 
-        CREDO_AEQUALIS_S32((s32)write(n->scribenda, &c, I), (s32)I);
+        CREDO_AEQUALIS_S32(fossa_scribere(n->scribenda, &c, I), (s32)I);
     }
     redde n->finis > ZEPHYRUM && n->gradus >= n->finis;
 }
@@ -104,7 +114,7 @@ _legere (
 
     (vacuum)eventus;
     {
-        ssize_t lecta = read(fd, &c, I);   /* glibc warn_unused_result */
+        s32 lecta = fossa_legere(fd, &c, I);
 
         (vacuum)lecta;
     }
@@ -157,7 +167,7 @@ _sectio_sine_mora (CredoContextus* c)
          s64  initium;
          s64  duratio;
 
-    CREDO_NECESSE(pipe(fistula) == ZEPHYRUM);
+    CREDO_NECESSE(fossa_par_creare(fistula));
     CREDO_VERUM(reactor_adicere(r, fistula[ZEPHYRUM],
         (i32)REACTOR_LEGERE, _tacere, NIHIL));
     initium = _ms_nunc();
@@ -171,8 +181,8 @@ _sectio_sine_mora (CredoContextus* c)
     CREDO_VERUM(duratio < L);
     CREDO_AEQUALIS_I32(n->gradus, I);
     reactor_destruere(r);
-    (vacuum)close(fistula[ZEPHYRUM]);
-    (vacuum)close(fistula[I]);
+    fossa_claudere(fistula[ZEPHYRUM]);
+    fossa_claudere(fistula[I]);
 }
 
 /* I/O inter gradus laboris */
@@ -185,7 +195,7 @@ _sectio_alternatio (CredoContextus* c)
       Lectio  l;
          i32  k;
 
-    CREDO_NECESSE(pipe(fistula) == ZEPHYRUM);
+    CREDO_NECESSE(fossa_par_creare(fistula));
     memset(&l, ZEPHYRUM, magnitudo(l));
     l.labor       = n;
     n->scribenda  = fistula[I];
@@ -200,8 +210,8 @@ _sectio_alternatio (CredoContextus* c)
     CREDO_AEQUALIS_I32(l.vocationes, I);
     CREDO_VERUM(l.gradus_laboris < X);
     reactor_destruere(r);
-    (vacuum)close(fistula[ZEPHYRUM]);
-    (vacuum)close(fistula[I]);
+    fossa_claudere(fistula[ZEPHYRUM]);
+    fossa_claudere(fistula[I]);
 }
 
 interior vacuum
@@ -301,22 +311,26 @@ _sectio_signum (CredoContextus* c)
     Signatum  s;
 
     s.vocationes = ZEPHYRUM;
-    CREDO_VERUM(reactor_signum_adicere(r, SIGUSR1, _signum_venit, &s));
+    CREDO_VERUM(reactor_signum_adicere(r, SIGNUM_PRIMUM, _signum_venit,
+        &s));
     CREDO_AEQUALIS_I32(reactor_numerus_fd(r), ZEPHYRUM);
-    CREDO_AEQUALIS_S32((s32)raise(SIGUSR1), ZEPHYRUM);
+    CREDO_AEQUALIS_S32((s32)raise(SIGNUM_PRIMUM), ZEPHYRUM);
     /* nondum: tractator in ansa, non in contextu signi */
     CREDO_AEQUALIS_I32(s.vocationes, ZEPHYRUM);
     (vacuum)reactor_poll(r, C);
     CREDO_AEQUALIS_I32(s.vocationes, I);
-    CREDO_AEQUALIS_S32((s32)raise(SIGUSR1), ZEPHYRUM);
-    CREDO_AEQUALIS_S32((s32)raise(SIGUSR1), ZEPHYRUM);
+    CREDO_AEQUALIS_S32((s32)raise(SIGNUM_PRIMUM), ZEPHYRUM);
+    CREDO_AEQUALIS_S32((s32)raise(SIGNUM_PRIMUM), ZEPHYRUM);
     (vacuum)reactor_poll(r, C);
     (vacuum)reactor_poll(r, ZEPHYRUM);
     CREDO_VERUM(s.vocationes >= II && s.vocationes <= III);
     reactor_destruere(r);
 }
 
-/* solum signum registratum: poll exspectat donec signum venit */
+/* solum signum registratum: poll exspectat donec signum venit.
+ * alarm() POSIX solum; sub Windows ansa sine fossis propriis
+ * exspectare nequit (fossa.h) */
+#ifndef _WIN32
 interior vacuum
 _sectio_signum_solum (CredoContextus* c)
 {
@@ -335,6 +349,7 @@ _sectio_signum_solum (CredoContextus* c)
     CREDO_VERUM(duratio >= DCCC && duratio < MM);
     reactor_destruere(r);
 }
+#endif
 
 interior vacuum
 _sectio_signum_alter (CredoContextus* c)
@@ -344,11 +359,14 @@ _sectio_signum_alter (CredoContextus* c)
     Signatum  s;
 
     s.vocationes = ZEPHYRUM;
-    CREDO_VERUM(reactor_signum_adicere(a, SIGUSR2, _signum_venit, &s));
-    CREDO_FALSUM(reactor_signum_adicere(b, SIGUSR2, _signum_venit, &s));
+    CREDO_VERUM(reactor_signum_adicere(a, SIGNUM_ALTERUM, _signum_venit,
+        &s));
+    CREDO_FALSUM(reactor_signum_adicere(b, SIGNUM_ALTERUM,
+        _signum_venit, &s));
     reactor_destruere(a);
-    CREDO_VERUM(reactor_signum_adicere(b, SIGUSR2, _signum_venit, &s));
-    CREDO_AEQUALIS_S32((s32)raise(SIGUSR2), ZEPHYRUM);
+    CREDO_VERUM(reactor_signum_adicere(b, SIGNUM_ALTERUM, _signum_venit,
+        &s));
+    CREDO_AEQUALIS_S32((s32)raise(SIGNUM_ALTERUM), ZEPHYRUM);
     (vacuum)reactor_poll(b, C);
     CREDO_AEQUALIS_I32(s.vocationes, I);
     reactor_destruere(b);
@@ -363,8 +381,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "locus_iteratus", _sectio_locus_iteratus, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "signum", _sectio_signum, NIHIL, NIHIL, NIHIL, NIHIL },
+#ifndef _WIN32
     { "signum_solum", _sectio_signum_solum, NIHIL, NIHIL, NIHIL,
         NIHIL },
+#endif
     { "signum_alter", _sectio_signum_alter, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

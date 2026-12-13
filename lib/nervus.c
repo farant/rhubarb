@@ -890,7 +890,12 @@ nervus_componere (
     }
     exitus_novi = (s32*)piscina_allocare(temporaria,
         (memoriae_index)(b->exitus_numerus + I) * magnitudo(s32));
-    (vacuum)nervus_creare(a->introitus, piscina, &rete);
+    rete = NIHIL;
+    si (!nervus_creare(a->introitus, piscina, &rete) || rete == NIHIL)
+    {
+        piscina_destruere(temporaria);
+        redde FALSUM;
+    }
     per (k = ZEPHYRUM; k < a->numerus && bene; k++)
     {
          constans NervusInstructio* instructio = &a->instructiones[k];

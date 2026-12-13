@@ -73,6 +73,13 @@ declare -a RADIX_FONTES=(
     "dithering"
     "imago"
     "imago_opus"
+    # imago T12 (2026-12-01): imago.c ad decodificatores domus mittit
+    # (stb deletum) - clausura per bin/aedilis tessera/.../effigies.c
+    "imago_forma"
+    "imago_jpeg"
+    "imago_png_lector"
+    "flatura"
+    "filum"
     "credo"
     "memoria_processus_macos"   # credo memoria T2 (2026-10-19)
     "lectiones"   # probatio folium per librum scribit (fabrica-8, 2026-10-27)

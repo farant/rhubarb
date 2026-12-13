@@ -13,6 +13,7 @@
 #include "sigillum.h"
 #include "internamentum.h"
 #include "fabrica.h"
+#include "aedilis.h"
 #include "credo.h"
 #include "fabrica_mundus_fictus.h"
 #include <stdio.h>
@@ -700,6 +701,61 @@ _probare_familias (
     }
 }
 
+
+/* ==================================================
+ * Via hospitis: attributum nomine hospitis viam vincit
+ * ================================================== */
+
+interior vacuum
+_probare_viam_hospitis (
+    CredoContextus* c)
+{
+                Piscina* piscina;
+    InternamentumChorda* intern;
+                 chorda  contentum;
+                 chorda  causa;
+                    Xar* actiones;
+           FabricaActio* actio;
+       FabricaIngressus* ingressus;
+              character  textus[DXII];
+
+    piscina        = c->piscina;
+    intern         = internamentum_creare(piscina);
+    causa.datum    = NIHIL;
+    causa.mensura  = ZEPHYRUM;
+
+    /* ingressus primus viam huius hospitis fert, secundus alterius
+     * hospitis solum, tertius nullam: solum primus vincitur */
+    sprintf(textus,
+        "<aedificatio>\n"
+        "  <actio titulus=\"o\" genus=\"generator\">\n"
+        "    <ingressus genus=\"fasciculus\" via=\"communis\""
+        " %s=\"propria\"/>\n"
+        "    <ingressus genus=\"fasciculus\" via=\"altera\""
+        " nullus_hospes=\"aliena\"/>\n"
+        "    <ingressus genus=\"fasciculus\" via=\"nuda\"/>\n"
+        "    <exitus via=\"build/o\" provenientia=\"ignota\"/>\n"
+        "  </actio>\n"
+        "</aedificatio>\n", aedilis_hospes());
+    contentum = chorda_ex_literis(textus, piscina);
+    actiones = fabrica_declarationes_legere(contentum, "d.stml",
+        piscina, intern, &causa);
+    CREDO_NON_NIHIL(actiones);
+    si (actiones == NIHIL)
+    {
+        redde;
+    }
+    actio = (FabricaActio*)xar_obtinere(actiones, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(xar_numerus(actio->ingressus), III);
+    ingressus = (FabricaIngressus*)xar_obtinere(actio->ingressus,
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(ingressus->via, "propria");
+    ingressus = (FabricaIngressus*)xar_obtinere(actio->ingressus, I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(ingressus->via, "altera");
+    ingressus = (FabricaIngressus*)xar_obtinere(actio->ingressus, II);
+    CREDO_CHORDA_AEQUALIS_LITERIS(ingressus->via, "nuda");
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "declarationes",
       _probare_declarationes,
@@ -709,6 +765,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL, NIHIL, NIHIL, NIHIL },
     { "familias",
       _probare_familias,
+      NIHIL, NIHIL, NIHIL, NIHIL },
+    { "viam hospitis",
+      _probare_viam_hospitis,
       NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

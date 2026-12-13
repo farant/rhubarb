@@ -1,9 +1,14 @@
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "via.h"
 #include "chorda_aedificator.h"
 #include "lectiones.h"
 #include <string.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <sys/stat.h>
 
 
@@ -27,6 +32,33 @@ _est_separator (
     character c)
 {
     redde c == VIA_SEPARATOR;
+}
+
+/* Longitudo praefixi disci ("C:") in capite viae; ZEPHYRUM si
+ * nullus. Extra Windows semper ZEPHYRUM: ibi "C:" nomen fili
+ * legitimum est, non discus. */
+interior i32
+_praefixum_disci (
+    chorda via)
+{
+#ifdef _WIN32
+    character c;
+
+    si (via.mensura < II || (character)via.datum[I] != ':')
+    {
+        redde ZEPHYRUM;
+    }
+
+    c = (character)via.datum[ZEPHYRUM];
+    si ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))
+    {
+        redde II;
+    }
+    redde ZEPHYRUM;
+#else
+    (vacuum)via;
+    redde ZEPHYRUM;
+#endif
 }
 
 /* Invenire ultimum separatorem in chorda */
@@ -164,10 +196,29 @@ via_normalizare (
                     chorda* stack;
                        i32  stack_numerus;
                     chorda  fructus;
+                       i32  praefixum;
 
     si (!piscina || via.mensura == ZEPHYRUM)
     {
         redde via;
+    }
+
+    /* Praefixum disci ("C:") pars viae non est: reliquum
+     * normalizatur, praefixum intactum redditur ("C:/a/../b" ->
+     * "C:/b", et ".." supra "C:/" non ascendit). */
+    praefixum = _praefixum_disci(via);
+    si (praefixum > ZEPHYRUM)
+    {
+        chorda reliqua;
+
+        reliqua = chorda_sectio(via, praefixum, via.mensura);
+        si (reliqua.mensura == ZEPHYRUM)
+        {
+            redde via;
+        }
+        reliqua = via_normalizare(reliqua, piscina);
+        redde chorda_concatenare(
+            chorda_sectio(via, ZEPHYRUM, praefixum), reliqua, piscina);
     }
 
     est_absoluta = via_est_absoluta(via);
@@ -301,11 +352,24 @@ via_directorium (
      chorda  via,
     Piscina* piscina)
 {
-    s32 positus;
+       s32 positus;
+       i32 praefixum;
+    chorda radix_disci;
 
     si (!piscina || via.mensura == ZEPHYRUM)
     {
         redde chorda_ex_literis(VIA_DIRECTORIUM_CURRENS, piscina);
+    }
+
+    /* Radix disci ("C:/"): directorium "C:/foo" et "C:/" ipsius
+     * est "C:/", non "C:" (quod via relativa in disco esset). */
+    praefixum            = _praefixum_disci(via);
+    radix_disci          = via;
+    radix_disci.mensura  = ZEPHYRUM;
+    si (   praefixum > ZEPHYRUM && via.mensura > praefixum
+        && _est_separator((character)via.datum[praefixum]))
+    {
+        radix_disci = chorda_sectio(via, ZEPHYRUM, praefixum + I);
     }
 
     /* Separatores terminales non nomen claudunt (POSIX dirname):
@@ -315,6 +379,10 @@ via_directorium (
     si (via.mensura == ZEPHYRUM)
     {
         redde chorda_ex_literis(VIA_SEPARATOR_CHORDA, piscina);
+    }
+    si (radix_disci.mensura > ZEPHYRUM && via.mensura == praefixum)
+    {
+        redde radix_disci;
     }
 
     /* Invenire ultimum separatorem */
@@ -334,6 +402,10 @@ via_directorium (
     si (via.mensura == ZEPHYRUM)
     {
         redde chorda_ex_literis(VIA_SEPARATOR_CHORDA, piscina);
+    }
+    si (radix_disci.mensura > ZEPHYRUM && via.mensura == praefixum)
+    {
+        redde radix_disci;
     }
 
     /* Redde partem ante separatorem */
@@ -356,6 +428,9 @@ via_nomen (
         vacua.mensura  = ZEPHYRUM;
         redde vacua;
     }
+
+    /* Praefixum disci ("C:") nomen non est: "C:/" -> "" */
+    via = chorda_sectio(via, _praefixum_disci(via), via.mensura);
 
     /* Separatores terminales praetermittere (POSIX basename):
      * "/foo/bar/" -> "bar" (olim "" - lapide briar-feedback
@@ -462,8 +537,13 @@ b32
 via_est_absoluta (
     chorda via)
 {
-    si (via.mensura == ZEPHYRUM) redde FALSUM;
-    redde _est_separator((character)via.datum[ZEPHYRUM]);
+    i32 praefixum;
+
+    /* In Windows et "C:/foo" absoluta est; "C:foo" (sine
+     * separatore) relativa in disco manet. */
+    praefixum = _praefixum_disci(via);
+    si (via.mensura <= praefixum) redde FALSUM;
+    redde _est_separator((character)via.datum[praefixum]);
 }
 
 b32
@@ -535,7 +615,24 @@ via_directorium_currens (
         redde vacua;
     }
 
+#ifdef _WIN32
+    fructus = _getcwd(buffer, IV * MXXIV);
+    si (fructus)
+    {
+        /* viae domus per "/" separantur; Win32 utrumque accipit */
+        character* p;
+
+        per (p = buffer; *p != '\0'; p++)
+        {
+            si (*p == '\\')
+            {
+                *p = '/';
+            }
+        }
+    }
+#else
     fructus = getcwd(buffer, IV * MXXIV);
+#endif
     si (!fructus)
     {
         /* Errore */

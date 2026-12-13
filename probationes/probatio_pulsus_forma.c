@@ -252,6 +252,51 @@ _sectio_corpus (
     }
 }
 
+/* recensio finalis: M res CCL signorum (limites C10) - truncatio
+ * paucis serializationibus, non una per rem (piscina servi numquam
+ * contrahitur, ergo apex manet) */
+interior vacuum
+_sectio_truncatio_ampla (
+    CredoContextus* c)
+{
+         Piscina* propria;
+             Xar* multa;
+          chorda  corpus;
+          chorda  id;
+             i32  i;
+    PulsusTactus  t;
+
+    (vacuum)c;
+    propria = piscina_generare_dynamicum("truncatio_ampla",
+        (memoriae_index)LXIV * (memoriae_index)MXXIV);
+    CREDO_NECESSE(propria != NIHIL);
+    multa = xar_creare(piscina, magnitudo(chorda));
+    per (i = ZEPHYRUM; i < M; i++)
+    {
+        id.datum = (i8*)piscina_allocare(piscina, CCL);
+        memset(id.datum, 'a' + (i % XXVI), CCL);
+        sprintf((character*)id.datum, "%04u", (unsigned)i);
+        id.datum[IV]                 = 'x';
+        id.mensura                   = CCL;
+        *(chorda*)xar_addere(multa)  = id;
+    }
+    corpus = pulsus_corpus_facere(lit("pictor"),
+        lit("Fran shared 1000"),
+        lit("pictor.picturae"), lit("CIVIS1"), multa, propria);
+    CREDO_MINOR_AUT_AEQUALIS_I32(corpus.mensura, PULSUS_CORPUS_MAXIMUM);
+    CREDO_MINOR_I32((i32)piscina_summa_usus(propria),
+        (i32)XVI * (i32)MXXIV * (i32)MXXIV);
+    CREDO_VERUM(pulsus_tactum_legere(corpus, piscina, &t));
+    CREDO_VERUM(t.plures);
+    CREDO_MAIOR_I32(xar_numerus(t.res), ZEPHYRUM);
+    per (i = ZEPHYRUM; i < xar_numerus(t.res); i++)
+    {
+        CREDO_CHORDA_AEQUALIS(*(chorda*)xar_obtinere(t.res, i),
+            *(chorda*)xar_obtinere(multa, i));
+    }
+    piscina_destruere(propria);
+}
+
 interior vacuum
 _sectio_tactus (
     CredoContextus* c)
@@ -282,6 +327,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "textus", _sectio_textus, _parare, _purgare, NIHIL, NIHIL },
     { "corpus", _sectio_corpus, _parare, _purgare, NIHIL, NIHIL },
+    { "truncatio ampla", _sectio_truncatio_ampla, _parare, _purgare,
+        NIHIL, NIHIL },
     { "tactus", _sectio_tactus, _parare, _purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

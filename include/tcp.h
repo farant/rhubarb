@@ -1,7 +1,7 @@
 /* tcp.h - Bibliotheca TCP (Connexiones Rete)
  *
  * API platform-agnostica pro connexionibus TCP.
- * Implementatio: tcp_posix.c (macOS, Linux)
+ * Implementatio: tcp_posix.c (macOS, Linux), tcp_windows.c (Winsock)
  *
  * USUS:
  *   TcpResultus res = tcp_connectere("httpbin.org", 80, piscina);
@@ -24,7 +24,7 @@
  * TYPI
  * ======================================================================== */
 
-/* Opaque handle - implementatio in tcp_posix.c */
+/* Opaque handle - implementatio in tcp_posix.c / tcp_windows.c */
 nomen structura TcpConnexio TcpConnexio;
 
 /* Error codes */
@@ -108,7 +108,12 @@ tcp_incipere_perficere (
  * tcp_incipere_perficere (ut tcp_incipere). Aliter: connexio obstruens
  * (ut tcp_connectere_cum_optionibus), deinde optiones (moris fossae)
  * applicantur. FALSUM si par ignotus (connexio clausa) aut connexio
- * fallit - connexio tunc non mutatur. */
+ * fallit - connexio tunc non mutatur.
+ *
+ * WINDOWS: dup2 socketorum non est - connexio eadem manet sed NUMERUS
+ * FOSSAE MUTATUR. Vocans qui numerum veterem in reactore inscripsit
+ * post successum tcp_obtinere_fd iterum roget, veterem removeat,
+ * novum inscribat. Numerus idem sub POSIX solo promittitur. */
 TcpResultus
 tcp_redintegrare (
              TcpConnexio* connexio,
@@ -117,7 +122,7 @@ tcp_redintegrare (
 
 /* Fossam exsistentem involvit (probationes, fossae aliunde acceptae);
  * fossa a connexione possidetur - tcp_claudere eam claudit. Fossa
- * negativa -> NIHIL. */
+ * negativa -> NIHIL. Sub Windows fossa SOCKETUM esse debet. */
 TcpConnexio*
 tcp_ex_fossa (
     integer  fossa,
@@ -214,7 +219,9 @@ nomen structura {
 /* Server optiones */
 nomen structura {
     i32 tergum;              /* listen() backlog (default CXXVIII) */
-    b32 reuti_inscriptio;    /* SO_REUSEADDR (default VERUM) */
+    b32 reuti_inscriptio;    /* SO_REUSEADDR (default VERUM); sub
+                              * Windows SO_EXCLUSIVEADDRUSE - ibi
+                              * REUSEADDR raptum portus permittit */
     b32 non_blocans;         /* O_NONBLOCK (default VERUM) */
 } TcpServusOptiones;
 

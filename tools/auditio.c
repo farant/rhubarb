@@ -107,6 +107,25 @@
  *                                      tacitae; -json pro MCP; exitus
  *                                      3 si monita
  *
+ *   auditio radius 7 -inspicere        auris (auris.h, spec auris):
+ *       [-imago x.png] [-json]         relatio textus in stdout -
+ *       [-conferre B] [-circulus]      buffer idem quod -via scriberet
+ *   auditio -cantus ... -inspicere     (f32, D11), pro omni modo
+ *   auditio -carmen T -inspicere       (praeparatum, -cantus, -genus,
+ *   auditio -gabc x.gabc -inspicere    -cantilena, -carmen, -gabc,
+ *   auditio -wav x.wav -inspicere      -musicxml, -psalmus) aut WAV;
+ *                                      -imago pictura MCC x DC (PNG);
+ *                                      -json omnia per tabulam;
+ *                                      -conferre B = x.wav aut
+ *                                      praeparatum[:semen]: verba B ad
+ *                                      A; -circulus (praeparatum aut
+ *                                      -wav): sine sutura reddit et
+ *                                      suturam metitur (linea
+ *                                      'sutura').
+ *                                      Exitus 0 metitum (vitia in
+ *                                      relatione), 1 lectio/memoria, 2
+ *                                      usus
+ *
  *   auditio -carmen T -mensura P M     emendatio.h: textus mensurae
  *                                      M partis P, status initii (o l
  *                                      v @) - textus novus in eo
@@ -177,6 +196,9 @@
 #include "psalmodia.h"
 #include "toni_psalmorum_infixum.h"
 #include "json.h"
+#include "auris.h"
+#include "auris_relatio.h"
+#include "auris_pictura.h"
 #include "chorda_aedificator.h"
 #include "filum.h"
 #include "provenientia.h"
@@ -193,6 +215,11 @@
 /* cantus vivus: L ms ultra moram exitus, ne nota prima tarda sit */
 #define AUDITIO_MARGO   (II * M + CD)
 #define AUDITIO_PRAEFIXUM "auditio: cantus: "
+/* -circulus: transitus sonitus_reddere_sine_sutura (C ms) */
+#define AUDITIO_TRANSITUS_CIRCULI (IV * M + DCCC)
+/* -imago: mensura picturae auris */
+#define AUDITIO_IMAGO_LATITUDO    MCC
+#define AUDITIO_IMAGO_ALTITUDO    DC
 
 interior vacuum
 _praeparata_monstrare (
@@ -212,6 +239,41 @@ _praeparata_monstrare (
     }
 }
 
+/* praeparatum in exempla mono (buffer quod -via scribit et -inspicere
+ * metitur); circulus: sine sutura (D13, transitus C ms). FALSUM cum
+ * vitio monstrato */
+interior b32
+_praeparatum_reddere (
+    constans character* titulus,
+                   i64  semen,
+                   b32  circulus,
+               Piscina* piscina,
+                  f32** exempla,
+                   i32* quadra)
+{
+     constans SonitusParametra* p = sonitus_praeparatum(titulus);
+                           i32  n;
+
+    si (p == NIHIL)
+    {
+        fprintf(stderr, "auditio: praeparatum ignotum '%s'\n", titulus);
+        redde FALSUM;
+    }
+    n = sonitus_longitudo(p, semen);
+    *exempla = (f32*)piscina_allocare(piscina, (memoriae_index)n
+                                               * magnitudo(f32));
+    si (*exempla == NIHIL)
+    {
+        fprintf(stderr, "auditio: memoria deest\n");
+        redde FALSUM;
+    }
+    *quadra = circulus
+        ? sonitus_reddere_sine_sutura(p, semen, *exempla, n,
+                                      AUDITIO_TRANSITUS_CIRCULI)
+        : sonitus_reddere(p, semen, *exempla, n);
+    redde VERUM;
+}
+
 /* reddit, scribit, et (si sonare) per afplay sonat; FALSUM si deficit */
 interior b32
 _audire (
@@ -221,29 +283,18 @@ _audire (
                    b32  sonare,
                Piscina* piscina)
 {
-     constans SonitusParametra* p = sonitus_praeparatum(titulus);
-                           i32  n;
-                           f32* exempla;
-                           i32  scripta;
+    f32* exempla;
+    i32  scripta;
 
-    si (p == NIHIL)
-    {
-        fprintf(stderr, "auditio: praeparatum ignotum '%s'\n", titulus);
-        redde FALSUM;
-    }
     si (via == NIHIL)
     {
         redde FALSUM;
     }
-    n = sonitus_longitudo(p, semen);
-    exempla = (f32*)piscina_allocare(piscina,
-                                     (memoriae_index)n * magnitudo(f32));
-    si (exempla == NIHIL)
+    si (!_praeparatum_reddere(titulus, semen, FALSUM, piscina, &exempla,
+                              &scripta))
     {
-        fprintf(stderr, "auditio: memoria deest\n");
         redde FALSUM;
     }
-    scripta = sonitus_reddere(p, semen, exempla, n);
     si (!sonus_wav_scribere(via, exempla, scripta, I, SONUS_FREQUENTIA,
                             piscina))
     {
@@ -287,6 +338,212 @@ _via_temporaria (
     }
     sprintf(via, "/tmp/auditio_%s.wav", titulus);
     redde via;
+}
+
+
+/* ==================================================
+ * -inspicere (auris, spec auris IV; D4: analysis in lib/auris*, hic
+ * testa sola)
+ * ================================================== */
+
+/* sonus inspiciendus: buffer f32 modi cuiusque (aut WAV) et fons */
+nomen structura {
+                   f32* exempla;
+                   i32  quadra;
+                   i32  canales;
+                   i32  frequentia;
+    constans character* fons;
+} AuditioSonus;
+
+/* "radius (semen 7)" aut "radius (semen 7, circulus)" */
+interior constans character*
+_fons_praeparati (
+    constans character* titulus,
+                   i64  semen,
+                   b32  circulus,
+               Piscina* piscina)
+{
+    character* s = (character*)piscina_allocare(piscina,
+                       (memoriae_index)strlen(titulus) + LXIV);
+
+    si (s != NIHIL)
+    {
+        sprintf(s, "%s (semen %lu%s)", titulus,
+            (longus insignatus)semen,
+                circulus ? ", circulus" : "");
+    }
+    redde s;
+}
+
+/* WAV in sonum; FALSUM cum causa lectoris monstrata */
+interior b32
+_wav_legere (
+    constans character* via,
+               Piscina* piscina,
+          AuditioSonus* s)
+{
+    ChordaAedificator* causa = chorda_aedificator_creare(piscina,
+        CCLVI);
+              SonusWav wav;
+                chorda c;
+
+    si (causa == NIHIL)
+    {
+        fprintf(stderr, "auditio: memoria deest\n");
+        redde FALSUM;
+    }
+    si (!sonus_wav_legere(via, piscina, &wav, causa))
+    {
+        c = chorda_aedificator_spectare(causa);
+        fprintf(stderr, "auditio: %s: %.*s\n", via, (integer)c.mensura,
+                (constans character*)c.datum);
+        redde FALSUM;
+    }
+    s->exempla     = wav.exempla;
+    s->quadra      = wav.quadra;
+    s->canales     = wav.canales;
+    s->frequentia  = wav.frequentia;
+    s->fons        = via;
+    redde VERUM;
+}
+
+/* praeparatum in sonum mono */
+interior b32
+_praeparatum_sonus (
+    constans character* titulus,
+                   i64  semen,
+                   b32  circulus,
+               Piscina* piscina,
+          AuditioSonus* s)
+{
+    si (!_praeparatum_reddere(titulus, semen, circulus, piscina,
+                              &s->exempla, &s->quadra))
+    {
+        redde FALSUM;
+    }
+    s->canales     = I;
+    s->frequentia  = SONUS_FREQUENTIA;
+    s->fons = _fons_praeparati(titulus, semen, circulus,
+        piscina);
+    redde s->fons != NIHIL;
+}
+
+/* sonus B collationis: WAV (via cum '/' aut ".wav") aut
+ * praeparatum[:semen] (semen absens = I); circulus ut A */
+interior b32
+_sonum_alterum (
+    constans character* b,
+                   b32  circulus,
+               Piscina* piscina,
+          AuditioSonus* s)
+{
+    memoriae_index  n = strlen(b);
+         character* titulus;
+         character* duo;
+               i64  semen = I;
+
+    si (   strchr(b, '/') != NIHIL
+        || (n >= IV && strcmp(b + n - IV, ".wav") == ZEPHYRUM))
+    {
+        redde _wav_legere(b, piscina, s);
+    }
+    titulus = (character*)piscina_allocare(piscina, n + I);
+    si (titulus == NIHIL)
+    {
+        fprintf(stderr, "auditio: memoria deest\n");
+        redde FALSUM;
+    }
+    memcpy(titulus, b, n + I);
+    duo = strchr(titulus, ':');
+    si (duo != NIHIL)
+    {
+        character* finis;
+
+        *duo   = '\0';
+        semen  = (i64)strtoul(duo + I, &finis, X);
+        si (*finis != '\0' || finis == duo + I)
+        {
+            fprintf(stderr, "auditio: -conferre B: via.wav aut "
+                    "praeparatum[:semen] (non '%s')\n", b);
+            redde FALSUM;
+        }
+    }
+    redde _praeparatum_sonus(titulus, semen, circulus, piscina, s);
+}
+
+/* sonum A metitur; relatio, -json aut collatio cum B in stdout;
+ * -imago pictura A. Exitus 0, 1 (memoria, B, scriptio) */
+interior integer
+_inspicere (
+    constans AuditioSonus* s,
+                      b32  circulus,
+       constans character* imago,
+                      b32  json,
+       constans character* conferre,
+                  Piscina* piscina)
+{
+         AurisOptiones  optiones;
+         AurisAnalysis* a;
+         AurisAnalysis* b;
+          AuditioSonus  alter;
+     ChordaAedificator* t;
+                chorda  textus;
+
+    optiones.circulus  = circulus;
+    optiones.ordines   = ZEPHYRUM;
+    a = auris_metiri(s->exempla, s->quadra, s->canales, s->frequentia,
+                     &optiones, piscina);
+    t = chorda_aedificator_creare(piscina, M * IV);
+    si (a == NIHIL || t == NIHIL)
+    {
+        fprintf(stderr, "auditio: memoria deest\n");
+        redde I;
+    }
+    si (conferre != NIHIL)
+    {
+        si (!_sonum_alterum(conferre, circulus, piscina, &alter))
+        {
+            redde I;
+        }
+        b = auris_metiri(alter.exempla, alter.quadra, alter.canales,
+                         alter.frequentia, &optiones, piscina);
+        si (b == NIHIL)
+        {
+            fprintf(stderr, "auditio: memoria deest\n");
+            redde I;
+        }
+        auris_conferre(a, chorda_ex_literis(s->fons, piscina), b,
+                       chorda_ex_literis(alter.fons, piscina), t);
+    }
+    alioquin si (json)
+    {
+        si (!auris_json_scribere(a, chorda_ex_literis(s->fons, piscina),
+                                 t, piscina))
+        {
+            fprintf(stderr, "auditio: memoria deest\n");
+            redde I;
+        }
+        chorda_aedificator_appendere_literis(t, "\n");
+    }
+    alioquin
+    {
+        auris_relationem_scribere(a, chorda_ex_literis(s->fons,
+            piscina),
+                                  t);
+    }
+    textus = chorda_aedificator_spectare(t);
+    (vacuum)fwrite(textus.datum, (size_t)I, (size_t)textus.mensura,
+                   stdout);
+    si (   imago != NIHIL
+        && !auris_picturam_scribere(a, AUDITIO_IMAGO_LATITUDO,
+                                    AUDITIO_IMAGO_ALTITUDO, imago,
+                                    piscina))
+    {
+        fprintf(stderr, "auditio: imago scribi non potuit '%s'\n",
+                imago);
+        redde I;
+    }
+    redde ZEPHYRUM;
 }
 
 interior vacuum
@@ -1437,13 +1694,15 @@ nomen structura {
 } AuditioCantus;
 
 /* legit, mixturam et rectorem creat, iussa ad momentum 0 parat;
- * FALSUM cum vitio monstrato */
+ * FALSUM cum vitio monstrato. nuntiare: linea 'cantus: N notae' in
+ * stdout (-inspicere eam tacet: stdout relatio sola) */
 interior b32
 _cantum_parare (
     constans character* textus,
     constans character* praeparatum,
                    b32  intactus,
                    i64  semen,
+                   b32  nuntiare,
                Piscina* piscina,
          AuditioCantus* a)
 {
@@ -1513,6 +1772,10 @@ _cantum_parare (
             a->finis = cauda;
         }
     }
+    si (!nuntiare)
+    {
+        redde VERUM;
+    }
     imprimere("cantus: %u notae, %.3f s (caudis inclusis %.3f s)\n",
               a->cantilena.numerus,
               (duplex)a->cantilena.longitudo / (duplex)SONUS_FREQUENTIA,
@@ -1520,17 +1783,18 @@ _cantum_parare (
     redde VERUM;
 }
 
-/* offline: iussa in mixturam, finis quadra semel redduntur, WAV stereo */
+/* offline: iussa in mixturam, finis quadra semel redduntur (stereo);
+ * buffer quod -via scribit et -inspicere metitur */
 interior b32
-_cantum_scribere (
-         AuditioCantus* a,
-    constans character* via,
-               Piscina* piscina)
+_cantum_reddere (
+    AuditioCantus*  a,
+          Piscina*  piscina,
+              f32** exitus,
+              i32*  quadra)
 {
-    f32* exitus;
-    i32  quadra = (i32)a->finis;
-    i32  i;
+    i32 i;
 
+    *quadra = (i32)a->finis;
     per (i = ZEPHYRUM; i < a->cantilena.numerus; i++)
     {
         si (!mixtura_ansa_nulla(a->iussa[i].ansa))
@@ -1538,14 +1802,31 @@ _cantum_scribere (
             (vacuum)mixtura_iubere(a->mixtura, &a->iussa[i]);
         }
     }
-    exitus = (f32*)piscina_allocare(piscina,
-        (memoriae_index)quadra * II * magnitudo(f32));
-    si (exitus == NIHIL)
+    *exitus = (f32*)piscina_allocare(piscina,
+        (memoriae_index)*quadra * II * magnitudo(f32));
+    si (*exitus == NIHIL)
     {
         fprintf(stderr, "auditio: memoria deest\n");
         redde FALSUM;
     }
-    mixtura_reddere(a->mixtura, exitus, quadra);
+    mixtura_reddere(a->mixtura, *exitus, *quadra);
+    redde VERUM;
+}
+
+/* offline in WAV stereo */
+interior b32
+_cantum_scribere (
+         AuditioCantus* a,
+    constans character* via,
+               Piscina* piscina)
+{
+    f32* exitus;
+    i32  quadra;
+
+    si (!_cantum_reddere(a, piscina, &exitus, &quadra))
+    {
+        redde FALSUM;
+    }
     si (!sonus_wav_scribere(via, exitus, quadra, II, SONUS_FREQUENTIA,
                             piscina))
     {
@@ -2096,6 +2377,12 @@ principale (
                      b32  strictus        = FALSUM;
                      b32  sonare          = FALSUM;
       constans character* titulus_dandus  = NIHIL;
+                     b32  inspicere       = FALSUM;
+      constans character* imago           = NIHIL;
+      constans character* conferre        = NIHIL;
+                     b32  circulus        = FALSUM;
+      constans character* via_wav         = NIHIL;
+            AuditioSonus  sonus;
                   chorda  liber_conversus;
                      b32  bene            = VERUM;
                  integer  k_exitus;
@@ -2330,6 +2617,29 @@ principale (
         {
             copia_repetitiones = (i32)strtoul(argv[++k], NIHIL, X);
         }
+        alioquin si (strcmp(argv[k], "-inspicere") == ZEPHYRUM)
+        {
+            inspicere = VERUM;
+        }
+        alioquin si (   strcmp(argv[k], "-imago") == ZEPHYRUM
+                     && k + I < argc)
+        {
+            imago = argv[++k];
+        }
+        alioquin si (   strcmp(argv[k], "-conferre") == ZEPHYRUM
+                     && k + I < argc)
+        {
+            conferre = argv[++k];
+        }
+        alioquin si (strcmp(argv[k], "-circulus") == ZEPHYRUM)
+        {
+            circulus = VERUM;
+        }
+        alioquin si (   strcmp(argv[k], "-wav") == ZEPHYRUM
+                     && k + I < argc)
+        {
+            via_wav = argv[++k];
+        }
         alioquin si (argv[k][ZEPHYRUM] == '-')
         {
             fprintf(stderr, "auditio: vexillum ignotum '%s'\n",
@@ -2403,7 +2713,7 @@ principale (
             && !partitura)
         || (partitura && (iterare || via != NIHIL))
         || (regulae != NIHIL && !censura && !recensio)
-        || (forma_json && !recensio)
+        || (forma_json && !recensio && !inspicere)
         || (recensio && (censura || auscultare || iterare
                          || via != NIHIL || pars != NIHIL
                          || mensurae_datae))
@@ -2457,6 +2767,36 @@ principale (
                 "aut analysi)\n");
         redde II;
     }
+    si (   (   (imago != NIHIL || conferre != NIHIL || circulus
+                || via_wav != NIHIL)
+            && !inspicere)
+        || (inspicere
+            && (   via != NIHIL || sonare || iterare || partitura
+                || censura || recensio || auscultare || tonum || omnes
+                || indicare || carmina || instrumenta || modus != '\0'))
+        || (circulus
+            && (   carmen != NIHIL || conversum != NIHIL
+            || cantus != NIHIL
+                || genus != NIHIL || cantilena != NIHIL))
+        || (via_wav != NIHIL
+            && (   titulus != NIHIL || carmen != NIHIL
+            || conversum != NIHIL
+                || cantus != NIHIL || genus != NIHIL
+                || cantilena != NIHIL))
+        || (   inspicere && via_wav == NIHIL && titulus == NIHIL
+            && carmen == NIHIL && conversum == NIHIL && cantus == NIHIL
+            && genus == NIHIL && cantilena == NIHIL))
+    {
+        fprintf(stderr,
+            "auditio: -inspicere [-imago x.png] [-json] [-conferre "
+                "B.wav|praeparatum[:semen]] cum praeparato, -cantus, "
+                "-genus, -cantilena, -carmen, -gabc, -musicxml, "
+                "-psalmus "
+                "aut -wav VIA (non cum -via, -sonare, analysi alia); "
+                "-circulus solum cum praeparato aut -wav; -imago, "
+                "-conferre, -circulus, -wav solum cum -inspicere\n");
+        redde II;
+    }
     si (instrumenta)
     {
         piscina = piscina_generare_dynamicum("auditio", M * M);
@@ -2470,7 +2810,7 @@ principale (
     }
     si (   !omnes && !indicare && titulus == NIHIL && cantus == NIHIL
         && genus == NIHIL && cantilena == NIHIL && carmen == NIHIL
-        && !carmina && conversum == NIHIL)
+        && !carmina && conversum == NIHIL && via_wav == NIHIL)
     {
         imprimere("auditio: praeparata sonitus (auditio TITULUS [semen] "
                   "[-via x.wav] | -omnes | -cantus TEXTUS [-praeparatum T] "
@@ -2489,7 +2829,10 @@ principale (
                   "[-do P] [-strictus] [-titulus T] [-sonare | -carmen T "
                   "...] | -psalmus VIA -signum S [-titulus T] "
                   "[-sine-gloria] [-antiqua] [-sonare | -carmen T "
-                  "...]\n");
+                  "...] | (TITULUS [semen] [-circulus] | -cantus ... | "
+                  "-carmen T | -gabc/-musicxml/-psalmus ... | -wav VIA "
+                  "[-circulus]) -inspicere [-imago x.png] [-json] "
+                  "[-conferre B.wav|praeparatum[:semen]]\n");
         _praeparata_monstrare();
         redde ZEPHYRUM;
     }
@@ -2499,13 +2842,22 @@ principale (
     {
         redde I;
     }
+    si (via_wav != NIHIL)
+    {
+        k_exitus = _wav_legere(via_wav, piscina, &sonus)
+            ? _inspicere(&sonus, circulus, imago, forma_json, conferre,
+                         piscina)
+            : I;
+        piscina_destruere(piscina);
+        redde k_exitus;
+    }
     si (conversum != NIHIL)
     {
         constans character* titulus_conversus = NIHIL;
                        b32  solum = carmen == NIHIL && !sonare
                            && !censura
                            && !partitura && !recensio && !auscultare
-                           && !tonum
+                           && !tonum && !inspicere
                            && !iterare && pars == NIHIL && via == NIHIL;
 
         si (psalmus != NIHIL)
@@ -2570,7 +2922,35 @@ principale (
             carmen, pars,
             !partitura, piscina, &bene);
 
-        si (k != NIHIL && recensio)
+        si (k != NIHIL && inspicere)
+        {
+            character* fons = (character*)piscina_allocare(piscina,
+                (memoriae_index)k->titulus.mensura + XVI);
+
+            sonus.canales     = II;
+            sonus.frequentia  = SONUS_FREQUENTIA;
+            k_exitus          = I;
+            si (   fons == NIHIL
+                || !auscultatio_reddere(k, NIHIL, piscina,
+                &sonus.exempla,
+                                        &sonus.quadra))
+            {
+                fprintf(stderr, "auditio: memoria deest\n");
+            }
+            alioquin
+            {
+                sprintf(fons, "carmen %.*s",
+                    (integer)k->titulus.mensura,
+                        (constans character*)k->titulus.datum);
+                sonus.fons  = fons;
+                k_exitus    = _inspicere(&sonus, FALSUM, imago,
+                    forma_json,
+                                         conferre, piscina);
+            }
+            piscina_destruere(piscina);
+            redde k_exitus;
+        }
+        alioquin si (k != NIHIL && recensio)
         {
             k_exitus = _recensere(k, regulae, partitura, harmonia,
                 forma_json, piscina);
@@ -2638,8 +3018,26 @@ principale (
     {
         AuditioCantus a;
 
-        bene = _cantum_parare(cantus, color, intactus, semen, piscina,
-            &a)
+        bene = _cantum_parare(cantus, color, intactus, semen,
+            !inspicere,
+                              piscina, &a);
+        si (bene && inspicere)
+        {
+            sonus.canales     = II;
+            sonus.frequentia  = SONUS_FREQUENTIA;
+            sonus.fons        = _fons_praeparati("cantus", semen,
+                FALSUM,
+                                                 piscina);
+            k_exitus = _cantum_reddere(&a, piscina, &sonus.exempla,
+                                       &sonus.quadra)
+                ? _inspicere(&sonus, FALSUM, imago, forma_json,
+                conferre,
+                             piscina)
+                : I;
+            piscina_destruere(piscina);
+            redde k_exitus;
+        }
+        bene = bene
             && (via != NIHIL ? _cantum_scribere(&a, via, piscina)
                              : _cantum_sonare(&a, piscina));
     }
@@ -2656,6 +3054,16 @@ principale (
                 bene = FALSUM;
             }
         }
+    }
+    alioquin si (inspicere)
+    {
+        k_exitus = _praeparatum_sonus(titulus, semen, circulus, piscina,
+                                      &sonus)
+            ? _inspicere(&sonus, circulus, imago, forma_json, conferre,
+                         piscina)
+            : I;
+        piscina_destruere(piscina);
+        redde k_exitus;
     }
     alioquin
     {

@@ -145,7 +145,6 @@ backlinks
 backspace
 backward
 bad
-banda
 bar
 bare
 barra

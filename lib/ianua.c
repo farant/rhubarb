@@ -18,10 +18,10 @@
 #include "scrinium.h"
 #include "sigillum.h"
 
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/time.h>
 #include <time.h>
 
 #define PRAEFIXUM_MAXIMUM CXXVIII
@@ -93,13 +93,7 @@ nomen structura {
 interior s64
 _tempus_verum_ms (vacuum)
 {
-    structura timeval tv;
-
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior s64

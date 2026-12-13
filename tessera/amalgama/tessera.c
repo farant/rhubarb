@@ -14939,7 +14939,7 @@ tessera_stilus_terminalis_codificare (
     }
     alioquin si (st->sublinea != STILUS_SUBLINEA_NULLA)
     {
-        character textus[VIII];
+        character textus[XVI];
 
         sprintf(textus, "4:%u", (unsigned)st->sublinea);
         /* sub-parametrum ut parametrum numeratur */

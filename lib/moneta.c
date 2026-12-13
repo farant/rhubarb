@@ -6,11 +6,11 @@
 
 #include "postulata_posix.h"
 #include "moneta.h"
-#include "lectiones.h"
+#include "fortuita.h"
 #include "fasti.h"   /* Momentum: millisecunda ab epocha (canon) */
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
 
 hic_manens constans character ULID_LITTERAE[] =
     "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -18,23 +18,16 @@ hic_manens constans character ULID_LITTERAE[] =
 hic_manens Momentum _ulid_tempus_ultimum = 0;
 hic_manens i32 _ulid_fortuita[16];
 
-/* octeti fortuiti ex /dev/urandom (stdio purum - semita POSIX sed
- * mechanismus vulgaris); in defectu, miscela temporis */
+/* octeti fortuiti systematis (fortuita.h);
+ * in defectu, miscela temporis */
 interior vacuum
 _fortuita_implere (
                 i8* effusio,
     memoriae_index  mensura)
 {
-    FILE* fons = lectiones_fopen("/dev/urandom", "rb");
-
-    si (fons != NIHIL)
+    si (fortuita_systematis(effusio, (i32)mensura))
     {
-        si (fread(effusio, I, mensura, fons) == mensura)
-        {
-            fclose(fons);
-            redde;
-        }
-        fclose(fons);
+        redde;
     }
     {
         memoriae_index k;
@@ -54,15 +47,10 @@ vacuum
 moneta_ulid (
     character* effusio)
 {
-    structura timeval nunc_tv;
              Momentum nunc;
               integer k;
 
-    gettimeofday(&nunc_tv, NIHIL);
-    /* instans = secunda scalata + residuum microsecundorum ut MORA
-     * (punctum + spatium; punctum + punctum machina recte vetuit) */
-    nunc = (Momentum)nunc_tv.tv_sec * 1000
-         + (Mora)nunc_tv.tv_usec / 1000;
+    nunc = (Momentum)fenestra_tempus_parietis_ms();
 
     si (nunc <= _ulid_tempus_ultimum)
     {
@@ -128,15 +116,12 @@ vacuum
 moneta_ulid_fortuita (
     character* effusio)
 {
-    structura timeval nunc_tv;
              Momentum nunc;
                    i8 octeti[10];
               integer k;
               integer pars;
 
-    gettimeofday(&nunc_tv, NIHIL);
-    nunc = (Momentum)nunc_tv.tv_sec * 1000
-         + (Mora)nunc_tv.tv_usec / 1000;
+    nunc = (Momentum)fenestra_tempus_parietis_ms();
 
     {
         i64 t = (i64)nunc;
@@ -176,24 +161,7 @@ moneta_octeti_fortuiti (
      i8* effusio,
     i32  mensura)
 {
-    FILE* fons;
-
-    si (effusio == NIHIL || mensura <= ZEPHYRUM)
-    {
-        redde FALSUM;
-    }
-    fons = lectiones_fopen("/dev/urandom", "rb");
-    si (fons == NIHIL)
-    {
-        redde FALSUM;
-    }
-    si (fread(effusio, I, (size_t)mensura, fons) != (size_t)mensura)
-    {
-        fclose(fons);
-        redde FALSUM;
-    }
-    fclose(fons);
-    redde VERUM;
+    redde fortuita_systematis(effusio, mensura);
 }
 
 /* nanoid configurabile: larva + abiectio (contractus in moneta.h) */

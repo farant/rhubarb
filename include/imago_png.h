@@ -25,8 +25,8 @@
  * (Regula Eskilis: interfaciem primo recte facere, implementationem
  * postea meliorem.)
  *
- * DECODIFICATIO hic NON est. Ea per imago_caricare_ex_* fit, quae
- * stb_image vendoratum adhibet. Asymmetria consulta est:
+ * DECODIFICATIO hic NON est. Ea per imago_caricare_ex_* fit
+ * (imago_png_lector domus, post imago T12). Asymmetria consulta est:
  * codificatio unam viam scribit, decodificatio omnes legere debet
  * (profunditates, palettas, intertexturam, quinque filtra) - opus
  * multo maius.

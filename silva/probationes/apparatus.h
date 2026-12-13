@@ -35,9 +35,12 @@
  * semel (2026-10-14) caput gracilius pro limite elevato electum erat.
  * CXCII -> CCLVI 2026-11-02 (Franus): clausura CCXVIII post fusionem
  * main in secundam (navigator, chronica + http2, pictor_communio) -
- * ~38 MB.
+ * ~38 MB. CCLVI -> CCCXX 2026-11-17 (Claudius, more Frani): clausura
+ * CCLX post fusionem main in secundam (statuae, mundus, scaena +
+ * psalterium; b7cbe648c) - frigida_probare silvam rubram dabat
+ * (clausurae truncatae 1); CDLXX plagulae lib/ -> ~77 MB.
  * Mensura: bin/aedilis <f> --partes | grep -c '^C'. */
-#define CLAUSURA_MAXIMA  CCLVI
+#define CLAUSURA_MAXIMA  CCCXX
 #define VIA_MAXIMA       512
 #define CAUSAE_MAXIMAE   32
 

@@ -3,7 +3,8 @@
  *
  * tcp_servus in 127.0.0.1 (portus ephemerus) in EODEM reactore ac
  * cliens probatus: processus unus, ansa una, ordo determinatus.
- * Connexiones SINGULAE: dum una aperta est, ceterae clauduntur; post
+ * Connexiones SINGULAE: dum una aperta est, ceterae clauduntur (nisi
+ * prior scriptum totum iam accepit: tunc novae cedit); post
  * clausuram connexio proxima scriptum AB INITIO recipit (iteratio
  * clientis idem scriptum videt - acceptae numerat). Petitio colligitur
  * (capita + corpus Content-Length), deinde gradus scripti: post mora_ms
@@ -230,6 +231,17 @@ _servi_acceptio (
         redde;
     }
     s->acceptae++;
+    /* Connexio prior scriptum suum TOTUM iam accepit: cliens eam
+     * relinquit et novam aperit (redirectio). Acceptio novae ante
+     * EOF prioris advenire potest (ordo eventuum in una inspectione
+     * non promittitur) - tunc prior cedit, nova non clauditur.
+     * Sine hoc "redirectio circulus" sub onere ~XX% rubebat
+     * (HTTP_ERROR_IO pro REDIRECTIO; 2026-11-17). */
+    si (   s->cliens && s->petitio_plena && !s->mora_posita
+        && s->numerus > ZEPHYRUM && s->index >= s->numerus)
+    {
+        _servi_clientem_claudere(s);
+    }
     si (s->cliens)
     {
         tcp_claudere(acc.connexio);      /* una simul */

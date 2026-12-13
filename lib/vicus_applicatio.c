@@ -29,6 +29,10 @@
 #include "praeconium.h"
 #include "aetherophonum.h"
 #include "antiphonale.h"
+#include "statuae.h"
+#include "mundus_latus.h"
+#include "scaena_latus.h"
+#include "psalterium.h"
 #include "filum.h"
 #include "specula.h"
 #include <stdio.h>
@@ -3103,6 +3107,215 @@ aetherophonum_describere (
 
 
 /* ==================================================
+ * Statuae (statuae-plan T9): simulacra GLB animata, $models
+ * ================================================== */
+
+/* horologium lateris: tempus fenestrae (ms, monotonicum) */
+interior s64
+statuarum_nunc (
+    vacuum* ctx)
+{
+    (vacuum)ctx;
+    redde fenestra_tempus_ms();
+}
+
+/* ctx = ContextusSoni (systemata vici solum inde sumuntur; latus
+ * sonum non habet) */
+interior b32
+statuae_montare_in_vico (
+                 vacuum* sedes,
+                Piscina* piscina,
+    InternamentumChorda* intern,
+                Volumen* volumen,
+     InsulaRepositorium* repo,
+     constans character* id,
+     constans character* argumentum,
+                    i32  latitudo,
+                    i32  altitudo,
+                 vacuum* ctx)
+{
+    ContextusSoni* soni = (ContextusSoni*)ctx;
+     StatuaePorta  porta;
+
+    (vacuum)argumentum;
+    porta.nunc  = statuarum_nunc;
+    porta.ctx   = NIHIL;
+    redde statuae_montare((StatuaeMontatio*)sedes, piscina, intern,
+        volumen, repo, id, &porta, latitudo, altitudo,
+        soni ? soni->systemata : NIHIL);
+}
+
+interior VicusPulsus
+statuae_pulsare_in_vico (
+    vacuum* ctx)
+{
+    VicusPulsus p;
+
+    p.mutatum = statuae_pulsare(ctx);
+    p.finitus = FALSUM;
+    redde p;
+}
+
+interior vacuum
+statuae_describere (
+         vacuum* montatio,
+    VicusFacies* f)
+{
+    StatuaeMontatio* m = (StatuaeMontatio*)montatio;
+
+    f->actiones       = m->actiones;
+    f->figurae        = m->figurae;
+    f->componere      = statuae_componere;
+    f->componere_ctx  = m;
+    f->fons           = statuae_imago_fons;
+    f->fons_ctx       = m;
+    /* cyclus currens: pulsus XXXIII ms; quiescens: inspectio
+     * voluminis sola (vicus quies) */
+    f->pulsare      = statuae_pulsare_in_vico;
+    f->pulsare_ctx  = m;
+    f->mora         = statuae_mora;
+    /* Esc: latus prius */
+    f->effugium_redit     = VERUM;
+    /* ictus qui latus focat iam trahit */
+    f->ictus_primus       = statuae_ictus_primus;
+    f->ictus_primus_ctx   = m;
+    f->locus_titulus      = statuae_titulus;
+    f->locus_titulus_ctx  = m;
+}
+
+
+/* ==================================================
+ * Scaena (graphis-plan T8): pictura stans cum rebus tangendis, $scene
+ * ================================================== */
+
+/* ctx = ContextusSoni (systemata vici solum inde sumuntur) */
+interior b32
+scaenam_montare_in_vico (
+                 vacuum* sedes,
+                Piscina* piscina,
+    InternamentumChorda* intern,
+                Volumen* volumen,
+     InsulaRepositorium* repo,
+     constans character* id,
+     constans character* argumentum,
+                    i32  latitudo,
+                    i32  altitudo,
+                 vacuum* ctx)
+{
+    ContextusSoni* soni = (ContextusSoni*)ctx;
+
+    (vacuum)argumentum;
+    redde scaena_latus_montare((ScaenaLatusMontatio*)sedes, piscina,
+        intern, volumen, repo, id, latitudo, altitudo,
+        soni ? soni->systemata : NIHIL);
+}
+
+interior VicusPulsus
+scaenam_pulsare_in_vico (
+    vacuum* ctx)
+{
+    VicusPulsus p;
+
+    p.mutatum = scaena_latus_pulsare(ctx);
+    p.finitus = FALSUM;
+    redde p;
+}
+
+interior vacuum
+scaenam_describere (
+         vacuum* montatio,
+    VicusFacies* f)
+{
+    ScaenaLatusMontatio* m = (ScaenaLatusMontatio*)montatio;
+
+    f->actiones       = m->actiones;
+    f->figurae        = m->figurae;
+    f->componere      = scaena_latus_componere;
+    f->componere_ctx  = m;
+    f->fons           = scaena_latus_imago_fons;
+    f->fons_ctx       = m;
+    /* inspectio voluminis semel per secundam (prospectus ab
+     * instrumento mutatus apparet) */
+    f->pulsare      = scaenam_pulsare_in_vico;
+    f->pulsare_ctx  = m;
+    f->mora         = scaena_latus_mora;
+    /* Esc: latus prius */
+    f->effugium_redit     = VERUM;
+    f->locus_titulus      = scaena_latus_titulus;
+    f->locus_titulus_ctx  = m;
+}
+
+
+/* ==================================================
+ * Mundus (mundus-plan T10): persona per locum ambulat, $world
+ * ================================================== */
+
+/* ctx = ContextusSoni (systemata vici solum inde sumuntur) */
+interior b32
+mundum_montare_in_vico (
+                 vacuum* sedes,
+                Piscina* piscina,
+    InternamentumChorda* intern,
+                Volumen* volumen,
+     InsulaRepositorium* repo,
+     constans character* id,
+     constans character* argumentum,
+                    i32  latitudo,
+                    i32  altitudo,
+                 vacuum* ctx)
+{
+       ContextusSoni* soni = (ContextusSoni*)ctx;
+    MundusLatusPorta  porta;
+
+    (vacuum)argumentum;
+    porta.nunc  = statuarum_nunc;
+    porta.ctx   = NIHIL;
+    redde mundus_latus_montare((MundusLatusMontatio*)sedes, piscina,
+        intern, volumen, repo, id, &porta, latitudo, altitudo,
+        soni ? soni->systemata : NIHIL);
+}
+
+interior VicusPulsus
+mundum_pulsare_in_vico (
+    vacuum* ctx)
+{
+    VicusPulsus p;
+
+    p.mutatum = mundus_latus_pulsare(ctx);
+    p.finitus = FALSUM;
+    redde p;
+}
+
+interior vacuum
+mundum_describere (
+         vacuum* montatio,
+    VicusFacies* f)
+{
+    MundusLatusMontatio* m = (MundusLatusMontatio*)montatio;
+
+    f->actiones       = m->actiones;
+    f->figurae        = m->figurae;
+    f->componere      = mundus_latus_componere;
+    f->componere_ctx  = m;
+    f->fons           = mundus_latus_imago_fons;
+    f->fons_ctx       = m;
+    /* clavis tenta aut persona movens: pulsus XXXIII ms; stans:
+     * inspectio voluminis sola (vicus quies) */
+    f->pulsare      = mundum_pulsare_in_vico;
+    f->pulsare_ctx  = m;
+    f->mora         = mundus_latus_mora;
+    /* Esc: latus prius */
+    f->effugium_redit     = VERUM;
+    /* focus amissus: claves tentae purgantur (liberatio fortasse
+     * numquam venit), persona sistit */
+    f->focus_amissus      = mundus_latus_focus_amissus;
+    f->focus_amissus_ctx  = m;
+    f->locus_titulus      = mundus_latus_titulus;
+    f->locus_titulus_ctx  = m;
+}
+
+
+/* ==================================================
  * Antiphonale (gabc pars II P6)
  * ================================================== */
 
@@ -3303,6 +3516,151 @@ antiphonale_iussum (
     {
         effectus->error = chorda_ex_literis(
             "antiphonale: aperiri non potest", piscina);
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * Psalterium (psalterium planum T7)
+ * ================================================== */
+
+/* porta soni ut antiphonale (PortaAntiphonae per latus: cantor unus
+ * vici - latus alterum incipiens priorem tacite sistit) */
+interior b32
+psalterium_montare_in_vico (
+                 vacuum* sedes,
+                Piscina* piscina,
+    InternamentumChorda* intern,
+                Volumen* volumen,
+     InsulaRepositorium* repo,
+     constans character* id,
+     constans character* argumentum,
+                    i32  latitudo,
+                    i32  altitudo,
+                 vacuum* ctx)
+{
+      ContextusSoni* soni = (ContextusSoni*)ctx;
+     GabcVisusPorta  porta;
+    PortaAntiphonae* pa;
+
+    (vacuum)volumen;
+    pa = soni ? (PortaAntiphonae*)piscina_allocare(piscina,
+        magnitudo(PortaAntiphonae)) : NIHIL;
+    si (pa == NIHIL)
+    {
+        redde FALSUM;
+    }
+    pa->soni        = soni;
+    porta.incipere  = antiphonae_incipere;
+    porta.quaerere  = antiphonae_quaerere;
+    porta.sistere   = antiphonae_sistere;
+    porta.pulsus    = antiphonae_pulsus;
+    porta.ctx       = pa;
+    redde psalterium_montare((PsalteriumMontatio*)sedes, piscina,
+        intern,
+        repo, id, argumentum, latitudo, altitudo, &porta,
+        soni->systemata);
+}
+
+interior VicusPulsus
+psalterium_pulsare_in_vico (
+    vacuum* ctx)
+{
+    VicusPulsus p;
+
+    p.mutatum = psalterium_pulsare(ctx);
+    p.finitus = FALSUM;
+    redde p;
+}
+
+interior b32
+psalterii_argumentum_ponere (
+                 vacuum* ctx,
+     constans character* argumentum)
+{
+    redde psalterium_argumentum_ponere((PsalteriumMontatio*)ctx,
+        argumentum);
+}
+
+interior vacuum
+psalterium_describere (
+         vacuum* montatio,
+    VicusFacies* f)
+{
+    PsalteriumMontatio* m = (PsalteriumMontatio*)montatio;
+
+    f->actiones       = m->actiones;
+    f->figurae        = m->figurae;
+    f->componere      = psalterium_componere;
+    f->componere_ctx  = m;
+    f->pulsare        = psalterium_pulsare_in_vico;
+    f->pulsare_ctx    = m;
+    f->mora           = psalterium_mora;
+    f->ramus          = &m->ramus;
+    /* Esc quod index non consumpsit (visus psalmi id consumit: ad
+     * indicem): latus prius */
+    f->effugium_redit         = VERUM;
+    f->argumentum_ponere      = psalterii_argumentum_ponere;
+    f->argumentum_ponere_ctx  = m;
+    f->semitam_secuta         = psalterium_semitam_secuta;
+    f->semitam_secuta_ctx     = m;
+    /* D5: argumentum ("109,8 G") statum ponit, non identitatem - aliter
+     * initium novum argumentum iterum applicat et tonum postea
+     * electum delet (recensio finalis) */
+    f->argumentum_transiens  = VERUM;
+    f->locus_titulus         = psalterium_titulus;
+    f->locus_titulus_ctx     = m;
+}
+
+/* $psalterium, $psalterium(109), $psalterium(109, 8 G) (spec III.3):
+ * argumenta "109,8 G" iuncta, psalterium_argumentum_legere iudicat
+ * (vitium in linea status), latus frontale accipit
+ * (vicus_acervo_mutare; nullum: montatur) */
+interior b32
+psalterium_iussum (
+    constans Iussum* iussum,
+             vacuum* ctx,
+            Piscina* piscina,
+     IussumEffectus* effectus)
+{
+        ContextusSoni* soni = (ContextusSoni*)ctx;
+    ChordaAedificator* causa;
+               chorda  argumentum;
+               chorda  signum;
+                  s32  psalmus;
+
+    si (iussum->numerus_argumentorum > II)
+    {
+        effectus->error = chorda_ex_literis(
+            "psalterium: psalm number 1-150 and a tone (109, 8 G)",
+            piscina);
+        redde VERUM;
+    }
+    argumentum = iussum->numerus_argumentorum >= I
+        ? iussum->argumenta[ZEPHYRUM] : chorda_ex_literis("", piscina);
+    si (iussum->numerus_argumentorum == II)
+    {
+        argumentum = chorda_concatenare(chorda_concatenare(argumentum,
+            chorda_ex_literis(",", piscina), piscina),
+            iussum->argumenta[I], piscina);
+    }
+    causa = chorda_aedificator_creare(piscina, LXIV);
+    si (   !causa
+        || !psalterium_argumentum_legere(argumentum, piscina, &psalmus,
+               &signum, causa))
+    {
+        effectus->error = causa ? chorda_aedificator_finire(causa)
+            : chorda_ex_literis("psalterium: psalm number 1-150",
+            piscina);
+        redde VERUM;
+    }
+    si (   !soni || !soni->vicus
+        || !vicus_acervo_mutare(soni->vicus, "psalterium",
+               chorda_ut_cstr(argumentum, piscina)))
+    {
+        effectus->error = chorda_ex_literis(
+            "psalterium: aperiri non potest", piscina);
     }
     redde VERUM;
 }
@@ -6522,9 +6880,21 @@ ContextusNomenclatoris* cn;
                "sessions", "colloquia", NIHIL, piscina)
         || !aperiens_fixum_registrare(cs->iussa, app->vicus,
                "theremin", "aetherophonum", NIHIL, piscina)
+        /* statuae-plan T9: $models */
+        || !aperiens_fixum_registrare(cs->iussa, app->vicus,
+               "models", "statuae", NIHIL, piscina)
+        /* mundus-plan T10: $world */
+        || !aperiens_fixum_registrare(cs->iussa, app->vicus,
+               "world", "mundus", NIHIL, piscina)
+        /* graphis-plan T8: $scene */
+        || !aperiens_fixum_registrare(cs->iussa, app->vicus,
+               "scene", "scaena", NIHIL, piscina)
         /* gabc pars II P6: $antiphonale(via) */
         || !iussum_registrare(cs->iussa, "antiphonale", FALSUM,
                antiphonale_iussum, soni)
+        /* psalterium planum T7: $psalterium(109, 8 G) */
+        || !iussum_registrare(cs->iussa, "psalterium", FALSUM,
+               psalterium_iussum, soni)
         || !sanctorum
         || !aperiens_fixum_registrare(cs->iussa, app->vicus, "saints",
                "sancti", NIHIL, piscina)
@@ -6596,6 +6966,19 @@ ContextusNomenclatoris* cn;
         || !vicus_genus_addere(app->vicus, "antiphonale",
                magnitudo(AntiphonaleMontatio),
                antiphonale_montare_in_vico, antiphonale_describere,
+               soni)
+        || !vicus_genus_addere(app->vicus, "statuae",
+               magnitudo(StatuaeMontatio), statuae_montare_in_vico,
+               statuae_describere, soni)
+        || !vicus_genus_addere(app->vicus, "mundus",
+               magnitudo(MundusLatusMontatio), mundum_montare_in_vico,
+               mundum_describere, soni)
+        || !vicus_genus_addere(app->vicus, "scaena",
+               magnitudo(ScaenaLatusMontatio), scaenam_montare_in_vico,
+               scaenam_describere, soni)
+        || !vicus_genus_addere(app->vicus, "psalterium",
+               magnitudo(PsalteriumMontatio),
+               psalterium_montare_in_vico, psalterium_describere,
                soni)
         || !vicus_genus_addere(app->vicus, "sancti",
                magnitudo(SanctorumMontatio), sanctos_montare_in_vico,

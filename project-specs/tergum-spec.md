@@ -354,8 +354,49 @@ TestFlight build 11 is published on Fran's go, as always.
     The stricter check is airplane mode on, draw, swipe home, then
     airplane mode off and lock; the upload can then only happen in
     the background.
+- **Rollout, 2026-11-05.** main fast-forwarded to f50d5c15 (T1-T6
+  plus the review fix; the merge gate had two flakes, vicus and
+  http_vocatio, and Fran chose to ff). exemplar deployed 05:49 UTC
+  with `*.volumen.ante-tergum` backups taken first; about a minute
+  of downtime, because the first backup command stopped the service
+  and then failed before restarting it. `pulsus_probare amanda`
+  answered `missa:true`. TestFlight pictor 11 (commit f50d5c15) went
+  VALID in Familia, with `UIBackgroundModes` = `remote-notification`
+  in its Info.plist.
+- **Prefetch (V test a), 2026-11-06, build 11 on both phones.** Fran
+  drew two pictures and closed pictor; Amanda's phone was locked with
+  pictor in the background. Exemplar log:
+  - 18:38:11 to 18:39:00: Fran's uploads, each `POST /communio/acta
+    200` with its `POST /communio/pulsus/eventus 202`.
+  - 18:44:00.5: push delivered to Amanda's iPhone (`usus_ultimus_ms`
+    of her registration). This is 5 min after the last event: that
+    is pictor's quiet window (`PULSUS_MORA` 300 s), not tergum.
+    Closing pictor does not shorten it; "Notify family now" does.
+  - 18:44:02: `GET /communio/acta 200 25694B` (the two pictures),
+    then `GET /communio/acta 200 88B` (caught up). That is 1.5 s
+    after delivery, before anyone touched the phone.
+  - Fran reported the notifications, the push and the fetch all
+    worked. **Passed.** The log has no device column; this fetch is
+    put down to Amanda's phone because it came at delivery time, and
+    the only other polling (empty 25 s long-polls) had stopped at
+    18:39:24.
+- **Not run:** layer #1 again on build 11 (test b) and the foreground
+  check (test c). Fran judged the prefetch result enough. Layer #1
+  passed on build 10, and nothing since then touched the upload path.
+- **Build 12, 2026-11-06** (commit 8ae9405d, after merging main
+  391782958): Fran's own icon (hedgehog wizard, 634 px). To support
+  it, `icones_amplificare` now scales pictures smoothly when 1024 is
+  not a whole multiple of the source size (e93a7231). VALID in
+  Familia; the icon shows on both phones.
 
 ## AUDIENDA (not verified while writing)
+
+Answered 2026-11-06: **alert plus content-available** - yes, the
+banner showed and the app woke (the fetch at 18:44:02); **URLSession
+in the background** - yes for downloads (test a); uploads are covered
+only by layer #1 on build 10. Still open: **relaunch after the system
+ends pictor** (not tested; pictor was suspended, not ended) and
+**delivery conditions** (Low Power Mode, poor signal, long idle).
 
 - **Alert plus content-available.** I believe iOS wakes the app for
   an alert push carrying `content-available` and still shows the

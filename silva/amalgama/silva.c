@@ -5,10 +5,17 @@
  * vendicatae in lib/. Regenerare: silva/amalgamare.sh
  */
 
+/* ANTE capita systematis (ut postulata_posix.h in fontibus):
+ * glibc sub -std=c89 snprintf et cetera celat nisi hoc
+ * definitum est ANTE primum caput. Definitio infra (ex
+ * postulata_posix.h verbatim) eadem est - iteratio licita. */
+#define _DEFAULT_SOURCE 1
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <errno.h>
 #include <time.h>
 
 /* ================= silva.h (verbatim) ================= */
@@ -23543,6 +23550,71 @@ silva_stml_commentum_creare (
     redde nodus;
 }
 
+/* Valor cum '"' inscribi non potest (attributum inscriptum effugium
+ * non habet: '"' tagum finiret et documentum frangeret). Forma
+ * elementi attributi '<@titulus=>valor</>' (par. 6.3) eligitur:
+ * textus scriptione effugitur ('&amp;' '&lt;'), spatia et octeti
+ * servantur. Elementum in PRAEFIXO liberorum ponitur - post elementa
+ * attributorum priora, ante liberos ceteros (lex positionis) - quia
+ * stml_attributum_capere ibi solum quaerit. Parens crudus,
+ * multilinea, percentum aut ipsum elementum attributi liberos tales
+ * ferre non potest: FALSUM (documentum fractum numquam scribitur).
+ * Desideratum 01M5632W; mensuratum imago_photographica T7 2026-12-02.
+ */
+interior b32
+_attributum_elementum_addere (
+              SilvaStmlNodus* nodus,
+                SilvaPiscina* piscina,
+    SilvaInternamentumChorda* intern,
+     constans character* titulus,
+              SilvaStmlNodus* textus)
+{
+    SilvaStmlNodus*  elementum;
+    SilvaStmlNodus** slot;
+    SilvaStmlNodus** prius;
+          i32   i;
+
+    si (   nodus->crudus
+        || nodus->multilinea
+        || nodus->augmentum_clavis   != NIHIL
+        || nodus->attributum_titulus != NIHIL
+        || textus                    == NIHIL)
+    {
+        redde FALSUM;
+    }
+    elementum = silva_stml_elementum_creare(piscina, intern, "@");
+    si (!elementum)
+    {
+        redde FALSUM;
+    }
+    elementum->attributum_titulus = silva_chorda_internare_ex_literis(intern,
+        titulus);
+    si (   !silva_stml_liberum_addere(elementum, textus)
+        || !silva_stml_liberum_addere(nodus, elementum))
+    {
+        redde FALSUM;
+    }
+
+    /* ad praefixum movere */
+    i = silva_xar_numerus(nodus->liberi) - I;
+    dum (i > ZEPHYRUM)
+    {
+        prius = (SilvaStmlNodus**)silva_xar_obtinere(nodus->liberi, i - I);
+        si (   prius == NIHIL
+            || (   *prius != NIHIL
+                && (*prius)->genus == STML_NODUS_ELEMENTUM
+                && (*prius)->attributum_titulus != NIHIL))
+        {
+            frange;
+        }
+        slot    = (SilvaStmlNodus**)silva_xar_obtinere(nodus->liberi, i);
+        *slot   = *prius;
+        *prius  = elementum;
+        i--;
+    }
+    redde VERUM;
+}
+
 static b32
 silva_stml_attributum_addere (
               SilvaStmlNodus* nodus,
@@ -23558,6 +23630,11 @@ silva_stml_attributum_addere (
     si (!nodus || nodus->genus != STML_NODUS_ELEMENTUM)
     {
         redde FALSUM;
+    }
+    si (valor != NIHIL && strchr(valor, '"') != NIHIL)
+    {
+        redde _attributum_elementum_addere(nodus, piscina, intern,
+            titulus, silva_stml_textum_creare(piscina, intern, valor));
     }
 
     attr = _attributum_novum(&nodus->attributa, piscina);
@@ -23599,6 +23676,13 @@ silva_stml_attributum_addere_chorda (
     si (!nodus || nodus->genus != STML_NODUS_ELEMENTUM)
     {
         redde FALSUM;
+    }
+    si (   valor.datum                                     != NIHIL
+        && memchr(valor.datum, '"', (size_t)valor.mensura) != NIHIL)
+    {
+        redde _attributum_elementum_addere(nodus, piscina, intern,
+            titulus, silva_stml_textum_creare_ex_chorda(piscina, intern,
+            valor));
     }
 
     attr = _attributum_novum(&nodus->attributa, piscina);
@@ -27227,11 +27311,11 @@ _commutationem_perscrutari (
                                    "non-nihil") != NIHIL;
             est_forma        = _bracchii_est_forma(bracchium,
                                                    &est_nodus, &forma);
-            formae = (est != NIHIL ? I : ZEPHYRUM)
+            formae = (i32)(  (est != NIHIL ? I : ZEPHYRUM)
                    + (tag != NIHIL ? I : ZEPHYRUM)
                    + (habet_nihil ? I : ZEPHYRUM)
                    + (habet_non_nihil ? I : ZEPHYRUM)
-                   + (est_forma != ZEPHYRUM ? I : ZEPHYRUM);
+                   + (est_forma != ZEPHYRUM ? I : ZEPHYRUM));
             si (formae != I || est_forma == II)
             {
                 _vitium_ponere(ctx,
@@ -50482,6 +50566,58 @@ silva_extentum_continens (
     redde (optimum != NIHIL) ? optimum->lamina : NIHIL;
 }
 
+/* Gradus praebitionis sub clave BASENAME (2026-12-09): 0 = caput
+ * publicum (membrum viae "include"), II = fixum (membrum viae "fixa";
+ * fixum praevalet), I = cetera. Via relativa aut absoluta. Idem ordo ac
+ * nexus_ordines_capitis_gradus (instrumenta, 2026-09-07) - hic in
+ * UNA sede ubi "primus vincit" deciditur, ne quodque instrumentum
+ * ordinem praebendi ipsum curet.
+ *
+ * CUR: tria latina.h in arbore sunt (verum + duo fixa). Sub "primus
+ * vincit" nudo victor ex ordine enumerationis directoriorum pendebat:
+ * APFS forte verum primum dabat, NTFS (alphabeticus) fixum briar -
+ * examen in Windows XLV plagulas reiecit quas Mac accepit. Nunc
+ * gradus STRICTE melior basim occupat quocumque ordine venit; inter
+ * pares primus manet (ordo vocantis explicitus servatur).
+ *
+ * POLITIA REPOSITORII in nucleo est (nomina "include", "fixa"):
+ * hospes cum dispositione alia nihil perdit (omnia gradus I =
+ * primus vincit, mos pristinus). Si hospes ordinem suum requirit:
+ * sutura = comparator in SilvaExpansio ponendus, hic vocandus. */
+interior insignatus integer
+_gradus_praebendi (
+    SilvaChorda via)
+{
+    constans i8* d = via.datum;
+            i32  m = via.mensura;
+            i32  k;
+
+    si (d == NIHIL)
+    {
+        redde I;
+    }
+    /* fixum PRIUS quaeritur: "fixa/.../include/x.h" fixum manet */
+    per (k = ZEPHYRUM; k + V <= m; k++)
+    {
+        si (   (k == ZEPHYRUM || d[k - I] == '/')
+            && memcmp(d + k, "fixa/", (size_t)V) == ZEPHYRUM)
+        {
+            redde II;
+        }
+    }
+    /* membrum "include" UBICUMQUE: vocantes viam absolutam quoque
+     * praebent ("/radix/include/x.h" - probatio_officina_vindex) */
+    per (k = ZEPHYRUM; k + VIII <= m; k++)
+    {
+        si (   (k == ZEPHYRUM || d[k - I] == '/')
+            && memcmp(d + k, "include/", (size_t)VIII) == ZEPHYRUM)
+        {
+            redde ZEPHYRUM;
+        }
+    }
+    redde I;
+}
+
 s32
 silva_includendum_praebere (
          SilvaExpansio* exp,
@@ -50550,11 +50686,33 @@ silva_includendum_praebere (
                 frange;
             }
         }
-        si (basis.mensura != plena.mensura && basis.mensura > ZEPHYRUM
-            && !silva_tabula_dispersa_continet(exp->includenda, basis))
+        si (basis.mensura != plena.mensura && basis.mensura > ZEPHYRUM)
         {
-            silva_tabula_dispersa_inserere(exp->includenda, basis,
-                (vacuum*)incl);
+            vacuum* prior = NIHIL;
+
+            si (!silva_tabula_dispersa_invenire(exp->includenda, basis,
+                    &prior))
+            {
+                silva_tabula_dispersa_inserere(exp->includenda, basis,
+                    (vacuum*)incl);
+            }
+            alioquin si (prior != NIHIL)
+            {
+                /* basis DUPLEX: gradus melior vincit, ordo
+                 * praebitionis solum inter pares (vide
+                 * _gradus_praebendi) */
+                SilvaFons* fons_prior = (SilvaFons*)silva_xar_obtinere(
+                    exp->fontes,
+                    (i32)((SilvaIncludendum*)prior)->fons_index);
+
+                si (   fons_prior != NIHIL && fons_prior->via != NIHIL
+                    && _gradus_praebendi(plena)
+                        < _gradus_praebendi(*fons_prior->via))
+                {
+                    silva_tabula_dispersa_inserere(exp->includenda, basis,
+                        (vacuum*)incl);
+                }
+            }
         }
     }
     redde fons_index;
@@ -111989,17 +112147,25 @@ _expressionem_typare (
                     frange;
                 casus SILVA_LEX_PLUS_ASSIGNATIO:
                 casus SILVA_LEX_MINUS_ASSIGNATIO:
-                    si (t->genus == TYPUS_C89_MONSTRATOR)
-                    {
-                        frange;   /* monstrator +/- integrale */
-                    }
-                    /* <tolera codex="CASUS_LAPSUS" (>cadit in arithmeticam consulto */
                 casus SILVA_LEX_STAR_ASSIGNATIO:
                 casus SILVA_LEX_SOLIDUS_ASSIGNATIO:
                 casus SILVA_LEX_PERCENTUM_ASSIGNATIO:
                 casus SILVA_LEX_AMPERSAND_ASSIGNATIO:
                 casus SILVA_LEX_CARET_ASSIGNATIO:
                 casus SILVA_LEX_BARRA_ASSIGNATIO:
+                    /* monstrator +/- integrale: nihil annotandum.
+                     * Olim casus proprius in arithmeticam CADEBAT
+                     * (lapsus consultus): gcc commentarium lapsus
+                     * ante macrum "casus" non agnoscit, ergo
+                     * condicio hic stat et lapsus nullus est */
+                    si (   t->genus == TYPUS_C89_MONSTRATOR
+                        && (   (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_PLUS_ASSIGNATIO
+                            || (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_MINUS_ASSIGNATIO))
+                    {
+                        frange;
+                    }
                     si (   _est_arithmeticum(ts)
                         && _est_arithmeticum(td))
                     {

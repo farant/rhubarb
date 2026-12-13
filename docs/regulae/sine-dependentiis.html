@@ -79,12 +79,13 @@ has begun: <code>runae</code> generates its tables from Unicode data
 (2026-09-28). The three sources are cloned beside the repo
 (<code>../freetype</code>, <code>../harfbuzz</code>, <code>../icu</code>)
 to be read, not linked.</td></tr>
-<tr><td><strong>stb_image</strong></td><td>vendored<br><code>vendor/stb_image.h</code></td>
-<td>For now we have it: <code>lib/imago.c</code> decodes images with it,
-as an implementation detail kept out of imago's API. We have already
-written part of our own (<code>lib/imago_png.c</code>), and will have full
-support for PNG, JPEG and the rest at some point; then stb_image can be
-sunset. Not a short-term priority.</td></tr>
+<tr><td><strong>stb_image</strong></td><td>retired<br>2026-12-01</td>
+<td>Gone. <code>lib/imago.c</code> now hands JPEG to <code>imago_jpeg</code>
+and PNG to <code>imago_png_lector</code>, decoders of our own (integer
+arithmetic only, typed refusals, JPEG scaled to 1/2, 1/4 or 1/8, rows on
+demand). <code>vendor/stb_image.h</code> was deleted after every JPEG and
+PNG in the repo and in the live volume had been decoded by both and the
+differences ruled on (project-specs/imago-decodificatores-spec.md).</td></tr>
 </tbody>
 </table>
 <p class="nota">History: the original list is Fran's record

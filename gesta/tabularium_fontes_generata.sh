@@ -5,17 +5,16 @@ declare -a RADIX_FONTES=(
     "chorda_aedificator"
     "fasti"
     "filum"
+    "fortuita"
     "friatio"
     "internamentum"
     "iter_directoria"
     "json"
     "lectiones"
-    "memoria_processus_macos"
     "moneta"
     "numerus_romanus"
     "paginatio"
     "piscina"
-    "processus_posix"
     "scrinium"
     "sigillum"
     "similitudo"
@@ -26,3 +25,23 @@ declare -a RADIX_FONTES=(
     "vigilia"
     "xar"
 )
+case "${FONTES_HOSPES:-$(uname -s)}" in
+    macos|Darwin)
+        RADIX_FONTES+=(
+            "fenestra_tempus_macos"
+            "memoria_processus_macos"
+            "processus_posix"
+        ) ;;
+    linux|Linux)
+        RADIX_FONTES+=(
+            "fenestra_tempus_posix"
+            "memoria_processus_posix"
+            "processus_posix"
+        ) ;;
+    windows|MINGW*|MSYS*|CYGWIN*)
+        RADIX_FONTES+=(
+            "fenestra_tempus_windows"
+            "memoria_processus_windows"
+            "processus_windows"
+        ) ;;
+esac

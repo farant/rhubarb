@@ -1,0 +1,4 @@
+# sequentialis, scansio una per componentem (non intertexta)
+0: 0-63, 0, 0 ;
+1: 0-63, 0, 0 ;
+2: 0-63, 0, 0 ;

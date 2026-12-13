@@ -490,8 +490,12 @@ pulsus_corpus_facere (
          Piscina* piscina)
 {
     chorda corpus;
-       i32 n;
+    chorda temptatum;
+    chorda optimum;
        i32 totum;
+       i32 infra;
+       i32 supra;
+       i32 medium;
 
     corpus.datum    = NIHIL;
     corpus.mensura  = ZEPHYRUM;
@@ -502,15 +506,39 @@ pulsus_corpus_facere (
     totum  = res ? xar_numerus(res) : ZEPHYRUM;
     corpus = _corpus(titulus, textus, clavis, a, res, totum, FALSUM,
         piscina);
-    /* truncatio: a fine, una res per gradum, plures notatur */
-    per (n = totum; n > ZEPHYRUM
-        && corpus.mensura > PULSUS_CORPUS_MAXIMUM; )
+    si (totum == ZEPHYRUM || corpus.mensura <= PULSUS_CORPUS_MAXIMUM)
     {
-        n--;
-        corpus = _corpus(titulus, textus, clavis, a, res, n, VERUM,
-            piscina);
+        redde corpus;
     }
-    redde corpus;
+    /* truncatio: praefixum longissimum quod capit, plures notatur.
+     * Quaestio bipartita (mensura cum n crescit): log2(totum)
+     * serializationes, non una per rem - M res CCL signorum aliter
+     * ~M corpora usque ad CCLX KB in piscina servi (recensio finalis) */
+    optimum.datum    = NIHIL;
+    optimum.mensura  = ZEPHYRUM;
+    infra            = ZEPHYRUM;
+    supra            = totum;
+    dum (infra < supra)
+    {
+        medium     = infra + (supra - infra) / II;
+        temptatum  = _corpus(titulus, textus, clavis, a, res, medium,
+            VERUM, piscina);
+        si (temptatum.mensura <= PULSUS_CORPUS_MAXIMUM)
+        {
+            optimum  = temptatum;
+            infra    = medium + I;
+        }
+        alioquin
+        {
+            supra = medium;
+        }
+    }
+    si (optimum.datum)
+    {
+        redde optimum;
+    }
+    redde _corpus(titulus, textus, clavis, a, res, ZEPHYRUM, VERUM,
+        piscina);
 }
 
 

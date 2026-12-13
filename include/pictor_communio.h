@@ -7,7 +7,13 @@
  * in praesentia "communio/apparatus" servatur ut attributiones ("by
  * Amanda · iPhone") etiam sine rete respondeant. Tessera recusata
  * (401: revocatus) -> desinit, filum tesserae delet, mutata - "Sign
- * in..." redit. Sine veredario (Android) nulla communio. */
+ * in..." redit. Sine veredario (Android) nulla communio.
+ *
+ * communio-applicatio-plan T4: involucrum super communio_applicatio.h
+ * (latus commune omnis applicationis communicantis). Pictor formas
+ * (thema, clavis, textus notificationum) et uncos IV dat; functiones
+ * infra bibliothecae delegant. Mores ibi descripti valent - nota: 401
+ * fenestram excitationis apertam et tactum exspectantem STATIM finit. */
 #ifndef PICTOR_COMMUNIO_H
 #define PICTOR_COMMUNIO_H
 /* <aedilis corpus="lib/pictor_communio.c"/> */

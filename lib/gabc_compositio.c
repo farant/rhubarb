@@ -808,6 +808,23 @@ caput_notae (
     redde NEUMAE_PUNCTUM;
 }
 
+/* mensura capitis notae. caput_notae PRIUS vocatur: ordo aestimationis
+ * argumentorum in C non definitur, et parametrum in eadem vocatione
+ * legebatur (sub gcc ante scriptum) */
+interior vacuum
+mensuram_notae (
+    constans Compositor* co,
+      constans GabcNota* nota,
+          NeumaeMensura* m)
+{
+           s32 parametrum;
+    NeumaePars pars;
+
+    pars = caput_notae(nota, &parametrum);
+    mensuram_capere(co, pars, parametrum, m);
+}
+
+
 /* capsa capitis (capsa interna) et lineae additae */
 interior vacuum
 capsam_et_additas (
@@ -991,7 +1008,7 @@ segmentum_componere (
         casus GABC_FIGURA_EPIPHONUS:
             c0 = caput_ponere(co, ad, a, ii, x0, syllaba, elementum);
             /* superius SUPRA ad marginem dextrum */
-            mensuram_capere(co, caput_notae(&notae[a + I], &d), d, &m);
+            mensuram_notae(co, &notae[a + I], &m);
             caput_ponere(co, ad, a + I, ii + I,
                 x0 + c0 - (s32)m.capitis_latitudo, syllaba, elementum);
             lineam_connectere(co, ad, x0 + c0 - co->k, y_notae(co, a),
@@ -1040,9 +1057,7 @@ segmentum_componere (
                     && !(notae[a + i].formae & GABC_FORMA_INCLINATUM))
                 {
                     /* ancus: deminuta sub secunda, eadem columna */
-                    mensuram_capere(co, caput_notae(&notae[a + i], &d),
-                        d,
-                        &m);
+                    mensuram_notae(co, &notae[a + i], &m);
                     caput_ponere(co, ad, a + i, ii + i,
                         x - (s32)m.capitis_latitudo, syllaba,
                         elementum);
@@ -1155,9 +1170,7 @@ segmentum_componere (
                 co->capita[ii + i + I].imum          =
                     co->capita[ii + i + I].summum + (s32)m.altitudo;
                 /* tertia SUPRA finem obliquae */
-                mensuram_capere(co, caput_notae(&notae[a + i + II], &d),
-                    d,
-                    &m);
+                mensuram_notae(co, &notae[a + i + II], &m);
                 caput_ponere(co, ad, a + i + II, ii + i + II,
                     x + II * co->s - (s32)m.capitis_latitudo, syllaba,
                     elementum);
@@ -1206,8 +1219,7 @@ segmentum_componere (
             }
             alioquin
             {
-                mensuram_capere(co, caput_notae(&notae[a + II], &d), d,
-                    &m);
+                mensuram_notae(co, &notae[a + II], &m);
                 caput_ponere(co, ad, a + II, ii + II,
                     x + c1 - (s32)m.capitis_latitudo, syllaba,
                     elementum);
@@ -1243,8 +1255,7 @@ segmentum_componere (
             {
                 c0 = caput_ponere(co, ad, a, ii, x0, syllaba,
                     elementum);
-                mensuram_capere(co, caput_notae(&notae[a + I], &d), d,
-                    &m);
+                mensuram_notae(co, &notae[a + I], &m);
                 caput_ponere(co, ad, a + I, ii + I,
                     x0 + c0 - (s32)m.capitis_latitudo, syllaba,
                     elementum);
@@ -1800,6 +1811,7 @@ frusta_aedificare (
     f->elementum_primum  = ZEPHYRUM;
     x                    = ZEPHYRUM;
     hiatus               = -I;
+    spatium              = ZEPHYRUM;
     per (e = ZEPHYRUM; e < (s32)sy->numerus_elementorum; e++)
     {
         el = &sy->elementa[e];

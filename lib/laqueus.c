@@ -692,6 +692,9 @@ laqueus_diagramma_minimum (
     {
         redde FALSUM;
     }
+    optima[ZEPHYRUM]  = ZEPHYRUM;
+    optima[I]         = ZEPHYRUM;
+    optima[II]        = ZEPHYRUM;
     per (a = -r; a <= r; a++)
     {
         per (b = -r; b <= r; b++)

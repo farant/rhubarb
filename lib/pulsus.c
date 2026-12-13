@@ -15,9 +15,9 @@
 #include "http.h"
 #include "pulsus_forma.h"
 #include "pulsus.h"
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include <sys/time.h>
 
 structura Pulsus {
            Piscina* piscina;
@@ -77,17 +77,11 @@ interior s64
 _nunc (
     Pulsus* p)
 {
-    structura timeval tv;
-
     si (p->nunc_ms)
     {
         redde p->nunc_ms();
     }
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * (s64)M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 /* "earth.golden.pictor" -> "pictor" */
@@ -581,6 +575,25 @@ pulsus_inscribere (
     si (   !pulsus || apparatus.mensura == ZEPHYRUM
         || tessera.mensura == ZEPHYRUM || ambitus.mensura == ZEPHYRUM
         || thema.mensura   == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    /* signum uni institutioni est: apparatus novus (reinstallatio,
+     * introitus iterum) signum idem accipere potest - inscriptio vetus
+     * sub alio apparatu deletur, aliter telephonum bis notificatur */
+    e = scrinium_praeparare(pulsus->scrinium,
+        "DELETE FROM pulsus_inscriptiones"
+        " WHERE thema = ? AND tessera = ? AND apparatus != ?");
+    si (!e)
+    {
+        redde FALSUM;
+    }
+    scrinium_ligare_textum(e, I, thema);
+    scrinium_ligare_textum(e, II, tessera);
+    scrinium_ligare_textum(e, III, apparatus);
+    bene = scrinium_gradi(e) != SCRINIUM_ERROR;
+    scrinium_finire(e);
+    si (!bene)
     {
         redde FALSUM;
     }

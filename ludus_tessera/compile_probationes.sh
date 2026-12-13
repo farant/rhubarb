@@ -82,6 +82,11 @@ declare -a RADIX_FONTES=(
     "dithering_exemplaria_fontes"  # fontes communes (velox T2)
     "imago"
     "imago_opus"
+    # imago T12 (2026-12-01): imago.c ad decodificatores domus mittit
+    # (stb deletum)
+    "imago_forma"
+    "imago_jpeg"
+    "imago_png_lector"
     "color"
     "delineare"
     "exemplaria"
@@ -207,12 +212,14 @@ declare -a RADIX_FONTES=(
     # genera-datorum D2: identitas actuum (hora, machina)
     "hora_hybrida"
     "machina_posix"
+    "machina"
     "filum"
     "sigillum"
     "lectiones"
     "json"
     "fasti"
     "moneta"
+    "fortuita"   # fons fortuitus systematis (moneta; 2026-12-10)
     "scrinium"
     "codificator_terminalis"
     "manus_ludus"
@@ -220,13 +227,46 @@ declare -a RADIX_FONTES=(
     "vicus"
     "vicus_applicatio"
     "reactor"         # vicus quies T6: fossae laterum in reactore
+    "fossa_posix"   # reactor per fossa.h (porta Windows, 2026-12-11)
     "specula_macos"   # vicus quies T6c: specula libri praeconii
     "aetherophonum"   # sonus S5c: latus theremin (sine sono: porta)
     "antiphonale"     # gabc pars II P6: latus cantus gabc
+    "gabc_visus"      # psalterium T2: visus cantus ex antiphonale extractus
     "gabc"
     "gabc_compositio"
     "gabc_pictura"
     "neumae_ductae"    "gabc_carmen"     # gabc pars II P7: textus carminis (porta legit)
+    # statuae-plan T9: latus statuarum ($models) et quae trahit
+    "statuae"
+    "statuae_quadrum"
+    "statuae_repositorium"
+    "statua"
+    "statua_glb"
+    "statua_pictura"
+    "stereometria"
+    "membrum__delectus"
+    "dithering_ordinatum"
+    "dithering_exemplaria_velox"
+    "dithering_exemplaria_tabulae"
+    # mundus-plan T10: latus mundi ($world) et quae trahit
+    "mundus_latus"
+    "mundus_pictura"
+    "mundus"
+    "mundus_solum"
+    # ostium-plan T3: ostia loci (signum "[E]" lateris mundi)
+    "mundus_ostia"
+    # graphis-plan T8: latus scaenae ($scene) et quae trahit
+    "scaena_latus"
+    "scaena_repositorium"
+    "scaena"
+    "graphis"
+    "graphis_lumen"
+    "psalterium"      # psalterium T7: latus psalmorum ($psalterium)
+    "psalterium_infixum"
+    "psalmodia"
+    "psalmodia_tabula"
+    "syllabae_latinae"
+    "toni_psalmorum_infixum"
 # aemulator A3: reditus (tessera -> octeti -> aemulator)
     "aemulator"
     "sors"
@@ -254,8 +294,10 @@ declare -a RADIX_FONTES=(
     "fiducia_diffisa"
     "tls13_clavis"
     "tls13_nuntii"
+    "aead"           # arca-plan-1 T1: tls13_recordum eo utitur
     "tls13_recordum"
     "fiducia_posix"
+    "fiducia_catena"
     "tls13"
     "tls_bearssl"
     "tls_securetransport_posix"

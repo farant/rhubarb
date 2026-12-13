@@ -90,8 +90,15 @@ _sectio_configuratio (
         piscina));
     CREDO_AEQUALIS_I32(cfg.portus, 0x20fb);
     CREDO_CHORDA_AEQUALIS_LITERIS(cfg.ancora, "/x/ca.der");
+    /* expansa: POSIX via absoluta a '/' incipit; in Windows domus
+     * litteram agri habet (C:...), ergo solum '~' abesse probatur */
+    #ifdef _WIN32
+    CREDO_VERUM(cfg.clavis_via.mensura > ZEPHYRUM
+        && cfg.clavis_via.datum[ZEPHYRUM] != '~');
+    #else
     CREDO_VERUM(cfg.clavis_via.mensura > ZEPHYRUM
         && cfg.clavis_via.datum[ZEPHYRUM] == '/');
+    #endif
 
     CREDO_GRADUS("campus absens nominatur; plagula absens");
     CREDO_NECESSE(configurationem_scribere(via,

@@ -116,9 +116,10 @@ Findings: `fontes/briar.worklog.md`.
   `./briar/fabrica.sh` has no page. Fumus IV (the page equals `-html`'s,
   byte for byte) and XIV (`manus clavis Cmd+Shift+v`).
 - **Decoding lives ONLY in `tools/briar.c`** (`_fasciculum_facere`,
-  stb_image via `lib/imago.c`): briar modules take an `Imago`, and no
+  the house decoders via `lib/imago.c`): briar modules take an `Imago`, and no
   briar gate links a decoder (`nm`: icones/imago_opus/imago_png need no
-  symbol from imago.o). `briar_struere.sh` links `build/imago.o` and
+  symbol from imago.o). `briar_struere.sh` links `build/imago.o` (+ the
+  decoder objects `imago_jpeg.o`, `imago_png_lector.o`, `imago_forma.o`) and
   `build/capsula_icon_briar.c` (`tools/briar_icon_capsula.sh`, which
   regenerates when the table does not NAME the icon path, not only on
   timestamps).

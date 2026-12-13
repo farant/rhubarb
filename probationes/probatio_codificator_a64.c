@@ -627,7 +627,7 @@ _sectio_constans (
         { 0x0UL,                LXIV,  I   },
         { 0xFFFFUL,             LXIV,  I   },
         { 0x10000UL,            LXIV,  I   },
-        { ~0x0UL,               LXIV,  I   },
+        { ~(i64)0,              LXIV,  I   },
         { 0x300000000000UL,     LXIV,  I   },
         { 0x123456789ABCDEF0UL, LXIV,  IV  },
         { 0xFFFF1234UL,         LXIV,  II  },

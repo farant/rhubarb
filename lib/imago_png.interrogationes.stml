@@ -28,7 +28,8 @@
     <quaestio! (>can I read or decode a PNG with imago_png?
     <responsum symbolum="imago_caricare_ex_file imago_caricare_ex_memoria">No,
       it only encodes. Decoding goes through imago_caricare_ex_file
-      or imago_caricare_ex_memoria (lib/imago.c, vendored stb_image).
+      or imago_caricare_ex_memoria (lib/imago.c, which sends PNG to the
+      house reader imago_png_lector).
       The asymmetry is deliberate: the encoder writes one fixed
       layout, while a decoder must accept every bit depth, palette,
       interlace mode and filter type.</responsum>

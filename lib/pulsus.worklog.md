@@ -74,3 +74,22 @@ The key costs 22 octets; truncation measures the rendered body, so the
 the key, `plures:true`). Takes effect on devices only after the exemplar
 deploy (tergum T7); until testa has the handler, iOS ignores the key for
 an app without `UIBackgroundModes` remote-notification.
+
+## 2026-11-06 - final review (pulsus T14): two fixes
+
+- **Same token, two device ids.** Registrations were keyed by
+  (apparatus, thema) only. After a reinstall or a sign-out/sign-in,
+  pictor gets a new communio device id while the old device record
+  stays active, and iOS often returns the same APNs token: both rows
+  matched, so the phone got every notification twice, forever.
+  `pulsus_inscribere` now first deletes rows for the same thema and
+  token under any other device. Test "signum migratum" (RED: two
+  sends, two rows).
+- **Trimming was quadratic and the arena keeps it.** `pulsus_corpus_facere`
+  re-serialised the whole body once per dropped id. With 1000 ids of
+  250 chars that peaked at ~1 GB (credo measured 1033 MiB), and
+  `tempus` never shrinks: every later `piscina_vacare` zeroes all of
+  it. Now a binary search for the longest prefix that fits (size grows
+  with n, so the result equals the old linear scan): about 10
+  serialisations. Test "truncatio ampla" in probatio_pulsus_forma
+  (arena under 16 MB).

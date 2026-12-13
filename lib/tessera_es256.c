@@ -7,11 +7,9 @@
 #include "chorda.h"
 #include "base64.h"
 #include "tessera_es256.h"
-#include <fcntl.h>
+#include "secretum.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #define CAPSA_CLAVIS  MMXLVIII
 
@@ -175,9 +173,8 @@ tessera_clavem_legere (
                 chorda*  causa,
                Piscina*  piscina)
 {
-                    integer fd;
-             structura stat st;
-                    ssize_t lecta;
+             SecretumStatus status;
+                        i32 lecta = ZEPHYRUM;
                   character textus_clavis[CAPSA_CLAVIS];
                   character signa[CAPSA_CLAVIS];
                         s32 k;
@@ -192,22 +189,17 @@ tessera_clavem_legere (
     }
     *der      = NIHIL;
     *mensura  = ZEPHYRUM;
-    /* <tolera codex="CANALIS_PRAETERITUS" (>clavis secreta (Apple .p8) -
-     * per lectiones numquam (secretum) */
-    fd = open(via, O_RDONLY | O_NOFOLLOW);
-    si (fd < ZEPHYRUM)
+    /* clavis secreta (Apple .p8): per secretum.h, numquam per
+     * lectiones */
+    status = secretum_legere(via, (i8*)textus_clavis,
+        (i32)(magnitudo(textus_clavis) - I), &lecta);
+    si (status == SECRETUM_NON_REGULARE)
     {
-        redde _causa(causa, "clavis legi nequit: ", via, piscina);
-    }
-    si (fstat(fd, &st) != ZEPHYRUM || !S_ISREG(st.st_mode))
-    {
-        close(fd);
         redde _causa(causa, "clavis non filum regulare: ", via,
             piscina);
     }
-    si ((st.st_mode & 077) != ZEPHYRUM)
+    si (status == SECRETUM_PATET)
     {
-        close(fd);
         (vacuum)_causa(causa,
             "clavis modus latior quam 0600 (chmod 600 ",
             via, piscina);
@@ -215,9 +207,11 @@ tessera_clavem_legere (
             piscina), piscina);
         redde FALSUM;
     }
-    lecta = read(fd, textus_clavis, magnitudo(textus_clavis) - I);
-    close(fd);
-    si (lecta <= ZEPHYRUM)
+    si (status != SECRETUM_BENE)
+    {
+        redde _causa(causa, "clavis legi nequit: ", via, piscina);
+    }
+    si (lecta == ZEPHYRUM)
     {
         redde _causa(causa, "clavis vacua: ", via, piscina);
     }

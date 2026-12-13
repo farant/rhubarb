@@ -108,10 +108,13 @@ declare -a RADIX_FONTES=(
     "scrinium"
     "flatura"
     "moneta"
+    "fortuita"       # fons fortuitus systematis (moneta; 2026-12-10)
     "fasti"
     "volumen"
     "hora_hybrida"   # volumen D2: identitas actuum
+    "fenestra_tempus_macos"   # tempus parietis (moneta, hora_hybrida; 2026-12-09)
     "machina_posix"
+    "machina"
     "silex"
     # briar -app (spec par. 4.8): fasciculum et quae trahit
     # (bin/aedilis lib/fasciculum.c --partes, 2026-09-14; plist super
@@ -123,7 +126,7 @@ declare -a RADIX_FONTES=(
     "plist"
     "fasciculum"
     # icones (opus IV): imago NON additur - nm: icones, imago_opus,
-    # imago_png nullum symbolum ex imago.o poscunt (stb_image extra
+    # imago_png nullum symbolum ex imago.o poscunt (decodificator extra
     # omnem portam briar manet); aedilis imago.c per imago.h nominat
     "imago_opus"
     "imago_png"

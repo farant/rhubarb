@@ -26,6 +26,7 @@ declare -a SOURCE_FILES=(
     "lib/via.c"
     "lib/argumenta.c"
     "lib/uuid.c"
+    "lib/fortuita.c"
     "lib/nuntium.c"
     "lib/entitas.c"
     "lib/persistentia_memoria.c"

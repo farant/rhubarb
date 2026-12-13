@@ -3,11 +3,12 @@
  *
  * CUR SEPARATIM: typus decodificatorem trahere non debet. Qui
  * imaginem SCRIBIT (imago_png) aut CONFERT (imago_collatio) typo
- * eget, stb_image non eget.
+ * eget, decodificatore non eget.
  *
  * MENSURATUM 2026-08-13: cum hic typus in imago.h solo habitaret,
  * vitrea (quae imago_png includit) lib/imago.c ET vendor/stb_image.h
- * in clausuram OMNIS applicationis trahebat - in apps/forum/forum.c
+ * (tunc decodificator; deletum imago T12) in clausuram OMNIS
+ * applicationis trahebat - in apps/forum/forum.c
  * visum per `bin/aedilis --partes`.
  *
  * Idem vitium quod limes PNG habebat, gradu inferiore: res quae

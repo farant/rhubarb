@@ -6,6 +6,7 @@
 
 #include "fabrica.h"
 #include "fabrica_interna.h"
+#include "aedilis.h"
 #include "chorda_aedificator.h"
 #include "stml.h"
 #include "stml_macros.h"
@@ -895,9 +896,25 @@ _ingressus_legere (
                   chorda* genus;
                   chorda* ingressus_via;
 
-        filius = *(StmlNodus**)xar_obtinere(filii, j);
-        genus = stml_attributum_capere(filius, "genus");
-        ingressus_via = stml_attributum_capere(filius, "via");
+        filius         = *(StmlNodus**)xar_obtinere(filii, j);
+        genus          = stml_attributum_capere(filius, "genus");
+        ingressus_via  = stml_attributum_capere(filius, "via");
+        {
+            /* VIA HOSPITIS: attributum nomine hospitis ("linux",
+             * "windows") viam communem ibi vincit - instrumentum
+             * systematis alibi alio loco iacet
+             * (/opt/homebrew/bin/python3 in macOS, /usr/bin/python3
+             * in Linux). Ut <variantes> in aedilis.stml. Absens: via
+             * communis, ergo in macOS nihil mutatur. */
+            chorda* via_hospitis;
+
+            via_hospitis = stml_attributum_capere(filius,
+                aedilis_hospes());
+            si (via_hospitis != NIHIL)
+            {
+                ingressus_via = via_hospitis;
+            }
+        }
         ingressus = (FabricaIngressus*)xar_addere(actio->ingressus);
         {
             /* AXES DUO (fabrica-6 T2): genus (alias) AUT res+clavis */
@@ -1316,9 +1333,9 @@ fabrica_composita_legere (
             artificium  = stml_attributum_capere(filius, "artificium");
             actio       = stml_attributum_capere(filius, "actio");
             aliud       = stml_attributum_capere(filius, "compositum");
-            numerus     = (artificium != NIHIL ? I : ZEPHYRUM)
+            numerus     = (i32)(  (artificium != NIHIL ? I : ZEPHYRUM)
                 + (actio != NIHIL ? I : ZEPHYRUM)
-                + (aliud != NIHIL ? I : ZEPHYRUM);
+                + (aliud != NIHIL ? I : ZEPHYRUM));
             si (numerus != I)
             {
                 redde _recusare(piscina, causa_out, pars.sedes,

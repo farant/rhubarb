@@ -153,8 +153,11 @@ communio_replicam_ligare (
  * GET  /communio/acta?post=N -> {"acta":[...],"cursor":M,"plura":b,
  *      "massae":[hex]}: acta (seq servi > N) apparatuum ALIORUM spatii,
  *      CC ad plurimum; cursor = seq servi ultimi (N si nulla); massae =
- *      quas acta nominant et servus habet; "servus" = replica voluminis
- *      servi (recensio 3: cursores clientis ad eam ligati).
+ *      quas acta nominant et servus habet; "servus" = INCARNATIO
+ *      voluminis servi (arca_volumen_incarnatio: replica donec volumen ex arca
+ *      restituitur, deinde identitas nova - arca-plan-2 T9; recensio
+ *      3: cursores clientis ad eam ligati, ergo post restitutionem
+ *      cliens ab initio synchronizat).
  *      &mora=S (T5, XXV s ad
  *      plurimum): si nihil est, petitio exspectat donec apparatus alius
  *      spatii acta nova mittit (responsum idem ac tractio recens) aut S

@@ -4,15 +4,16 @@
 #include "postulata_posix.h"
 #include "communio_servus.h"
 #include "communio_forma.h"
+#include "arca_volumen.h"
 #include "json.h"
 #include "moneta.h"
 #include "sigillum.h"
 #include "base64.h"
 #include "scrinium.h"
 
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include <sys/time.h>
 
 #define DIGESTUM_LONGITUDO   LXIV
 
@@ -97,17 +98,11 @@ interior s64
 _nunc (
     CommunioServus* s)
 {
-    structura timeval tv;
-
     si (s->nunc_ms)
     {
         redde s->nunc_ms();
     }
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 /* tessera -> SHA-256 hex in buffer (LXV) */
@@ -869,7 +864,7 @@ _ligare_post (
     json_objectum_ponere(o, "spatium", json_chorda_creare(p,
         a.spatium));
     json_objectum_ponere(o, "servus", json_chorda_creare(p,
-        volumen_replica(s->volumen)));
+        arca_volumen_incarnatio(s->volumen, p)));
     _json_respondere(col, CC, o);
 }
 
@@ -1308,7 +1303,7 @@ _tractio (
         xar_numerus(acta) >= COMMUNIO_ACTA_MAXIMA));
     json_objectum_ponere(o, "massae", m);
     json_objectum_ponere(o, "servus", json_chorda_creare(p,
-        volumen_replica(s->volumen)));
+        arca_volumen_incarnatio(s->volumen, p)));
     redde o;
 }
 

@@ -70,7 +70,12 @@ _tabulae (
 #define LLCT_DEV_TECTA_PINNA   922
 #define LLCT_TEST_TECTA_PINNA  913
 #define EWT_DEV_TECTA_PINNA    913
-#define EWT_TEST_TECTA_PINNA   918
+/* 2026-12-01 (fusio main in sextam, imago decodificatores): glossarium
+ * 'sos' (anglica, ignotum-permissum, signum JPEG Start Of Scan - nomen
+ * normae, non mutabile) verbum 'SOS' (PROPN) EWT test umbrat: 918 ->
+ * 917; causa sola probata (sine 'sos' 918), dev 913 immotum. Ut 'shut'
+ * (EWT_DEV_PRIMARIA_PINNA), decretum Frani 2026-10-06: repinna. */
+#define EWT_TEST_TECTA_PINNA   917
 /* PRIMARIUM permille, solum crescens ab regula prima (T17, decisio
  * XXXIV): programma oratio/partes/resolutio.stml regulis II (adpositio
  * accusativum / ablativum regit) - crudum CIRCSE 674, LLCT 678 / 677,

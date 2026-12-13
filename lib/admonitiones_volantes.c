@@ -451,7 +451,7 @@ aetas (
              s64  ms,
          Piscina* p)
 {
-    character textus[XVI];
+    character textus[XXXII];
 
     si (ms < (s64)M)
     {

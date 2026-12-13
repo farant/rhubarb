@@ -1066,3 +1066,33 @@ makes fabrica stale -> `fabrica sanare` refuses (exit 2) -> silva.porta
 falls back to the raw gate WITHOUT rebuilding bin/aedilis -> "porta cum
 planta VIRIDIS" (a false mute gate). Plant with a callable gate that runs
 ./tools/aedilis_struere.sh and then silva._porta_cruda('aedilis').
+
+## 2026-12-12 - aedilis knows its host (fabrica on Ubuntu)
+
+Fran approved two host-keyed facts in aedilis.stml, so that the build
+tool gives the right answer on Linux and Windows without every caller
+passing a flag. About ninety scripts call `bin/aedilis` bare.
+
+- `aedilis_hospes()` names the system aedilis itself runs on: "macos",
+  "linux", "windows", else "posix". Compile-time.
+- `<variantes praelatio="macos posix" linux="posix" windows="windows"/>`:
+  an attribute named after the host replaces the common preference
+  there. `--varians` still beats both. Before this, a bare call on
+  Ubuntu chose `memoria_processus_macos.c`.
+- `<regula hospes="linux">` in the `nexus` section: the rule counts only
+  on that host. With no `obiectum` its flags go to every link; that is
+  how Linux gets `-lm` (macOS keeps the math functions in its system
+  library). The flags travel as annotated link flags, so they appear in
+  the manifest and the script the same way.
+- Generated build scripts use bash arrays and about thirty install
+  scripts run them as `sh build/aedilis/X/struere.sh`. On Ubuntu `sh`
+  is dash and stops at the first array. The generated script now
+  re-runs itself under bash when it finds it is not in bash. This adds
+  one line to every generated script on every host; the first two
+  changes leave Mac output as it was.
+
+With these, `./tools/aedilis_struere.sh` and `./tools/fabrica_struere.sh`
+run unmodified on Ubuntu 24.04 (clang 18) and `bin/fabrica iudicare`
+judges `bin/fabrica` fresh. Not tried yet: `fabrica sanare`, any gate
+through `fabrica probare`, and the other house tools. Generated scripts
+call `clang` by name, so Ubuntu needs clang; the port sweeps use gcc.
