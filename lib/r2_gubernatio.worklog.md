@@ -194,3 +194,29 @@ the same world. Count down only when above zero.
   alone prints usage, exit 2. Neither touches the network.
 - Not verified: any real call (T8); TLS to `api.cloudflare.com` under
   the house trust store.
+
+## 2026-12-12 - T8, first live try: two findings before any request
+
+Fran made the vault, stored the token and ran
+`aerarium aperire cloudflare-r2-admin -- r2_situla inspicere ...`.
+The vault opened and started the tool; the tool refused the token
+before sending anything (exit 2). Nothing reached Cloudflare.
+
+1. **`aerarium` printed its own usage text after the command exited
+   with code 2.** Its dispatcher printed usage whenever the result
+   equalled its own "misuse" code, and `aperire` returns the command's
+   code. Fixed in `lib/aerarium_instrumentum.c`: usage is printed at
+   the misuse sites themselves; test "codex infantis" now runs
+   `exit 2` and asserts no usage text (seen failing first).
+2. **The refusal did not say why.** One message covered empty, too
+   long and bad character. `r2_situla` now names the case, and for a
+   bad character gives the token's length, the position, and the kind
+   (space, tab, ESC, control, non-ASCII). No byte of the token is
+   printed. The stored secret was 39 bytes, so the likely cause is a
+   stray character from the paste (possibly bracketed-paste markers,
+   since the vault reads the terminal with echo off).
+
+Open question for the vault: should `aerarium ponere` warn (not
+refuse) when a typed secret contains ESC or other control characters?
+A secret is arbitrary bytes by design, but from a terminal a control
+character is almost always a paste accident.

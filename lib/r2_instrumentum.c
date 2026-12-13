@@ -78,6 +78,50 @@ _signum_legere (
     signum->mensura  = finis - initium;
 }
 
+/* cur signum recusetur: mensura et genus characteris primi illiciti
+ * SOLA nominantur, numquam octeti signi ipsi */
+interior vacuum
+_signum_malum_nuntiare (
+    ChordaAedificator* monita,
+               chorda  signum)
+{
+    i32 k;
+
+    chorda_aedificator_appendere_literis(monita, "r2_situla: signum ");
+    si (signum.mensura == ZEPHYRUM)
+    {
+        chorda_aedificator_appendere_literis(monita,
+            "vacuum (ex introitu ordinario legitur)\n");
+        redde;
+    }
+    si (signum.mensura > R2_SIGNUM_MAXIMUM)
+    {
+        chorda_aedificator_appendere_literis(monita,
+            "nimium (supra 4096 octetos)\n");
+        redde;
+    }
+    per (k = ZEPHYRUM; k < signum.mensura; k++)
+    {
+        i8 s = signum.datum[k];
+
+        si (s >= 0x21 && s <= 0x7E)
+        {
+            perge;
+        }
+        chorda_aedificator_appendere_i32(monita, signum.mensura);
+        chorda_aedificator_appendere_literis(monita,
+            " octetorum characterem illicitum habet in loco ");
+        chorda_aedificator_appendere_i32(monita, k + I);
+        chorda_aedificator_appendere_literis(monita, s
+            == ' ' ? " (spatium)\n"
+            : s == '\t' ? " (tabula)\n" : s == 0x1B
+            ? " (ESC: signa conglutinationis terminalis?)\n"
+            : s < 0x20 || s == 0x7F ? " (character regens)\n"
+            : " (octetus extra ASCII)\n");
+        redde;
+    }
+}
+
 interior integer
 _usus (
     ChordaAedificator* monita)
@@ -148,10 +192,8 @@ r2_instrumentum_currere (
     _signum_legere(descriptor_signi, capsa, &signum);
     si (!r2_signum_validum(signum))
     {
+        _signum_malum_nuntiare(monita, signum);
         _purgare(capsa, CAPSA_SIGNI);
-        chorda_aedificator_appendere_literis(monita,
-            "r2_situla: signum vacuum, nimium aut cum charactere"
-            " illicito (ex introitu ordinario legitur)\n");
         redde R2_EXITUS_USUS;
     }
     exitus = (integer)r2_condere(&descriptio, signum, vectura,

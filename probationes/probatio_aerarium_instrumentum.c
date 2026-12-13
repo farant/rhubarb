@@ -653,6 +653,14 @@ _sectio_codex_infantis (
     CREDO_VERUM(c.finitus);
     CREDO_AEQUALIS_I32(c.codex, VII);
 
+    /* codex II mandati (= AERARIUM_EXITUS_USUS) usus aerarii non est:
+     * auxilium non imprimitur (inventum in cursu vivo 2026-12-12) */
+    argumenta[VII]  = "exit 2";
+    c               = _currere(cx, argumenta, responsa, I);
+    CREDO_VERUM(c.finitus);
+    CREDO_AEQUALIS_I32(c.codex, II);
+    CREDO_FALSUM(_continet(c.effusio, "usus: aerarium"));
+
     /* infans introitum non legit et signo perit: CXXVIII + XV */
     argumenta[VII]  = "kill -TERM $$";
     c               = _currere(cx, argumenta, responsa, I);

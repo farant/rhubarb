@@ -1698,18 +1698,40 @@ _sectio_instrumentum (
     CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta, "",
         &lineae, &monita), R2_EXITUS_USUS);
     CREDO_CHORDA_CONTINET(monita, _l("signum", p));
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2_situla: signum vacuum (ex introitu ordinario legitur)\n");
     CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
         " \n\t\r\n",
         &lineae, &monita), R2_EXITUS_USUS);
     CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
         "signum malum\n", &lineae, &monita), R2_EXITUS_USUS);
     CREDO_FALSUM(chorda_continet(monita, _l("signum malum", p)));
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita, "r2_situla: signum 12"
+        " octetorum characterem illicitum habet in loco 7 (spatium)\n");
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        "\033[200~abc\033[201~\n", &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita, "r2_situla: signum 15"
+        " octetorum characterem illicitum habet in loco 1 (ESC: signa"
+        " conglutinationis terminalis?)\n");
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta, "ab\tc",
+        &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_CONTINET(monita, _l("in loco 3 (tabula)", p));
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta, "ab\001c",
+        &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_CONTINET(monita, _l("in loco 3 (character regens)",
+        p));
+    CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta,
+        "ab\303\251c", &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_CONTINET(monita, _l("in loco 3 (octetus extra ASCII)",
+        p));
     longum = (character*)piscina_allocare(p, R2_SIGNUM_MAXIMUM + III);
     memset(longum, 'a', R2_SIGNUM_MAXIMUM + I);
     longum[R2_SIGNUM_MAXIMUM + I]   = '\n';
     longum[R2_SIGNUM_MAXIMUM + II]  = '\0';
     CREDO_AEQUALIS_S32(_instrumentum(cx, &m, III, argumenta, longum,
         &lineae, &monita), R2_EXITUS_USUS);
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2_situla: signum nimium (supra 4096 octetos)\n");
     CREDO_AEQUALIS_I32(m.acta_numerus, ZEPHYRUM);
     CREDO_AEQUALIS_I32(lineae.mensura, ZEPHYRUM);
 

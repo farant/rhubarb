@@ -406,6 +406,7 @@ _ponere (
 
     si (argc < I)
     {
+        _usus();
         redde AERARIUM_EXITUS_USUS;
     }
     per (k = I; k < argc; k++)
@@ -421,6 +422,7 @@ _ponere (
         }
         alioquin
         {
+            _usus();
             redde AERARIUM_EXITUS_USUS;
         }
     }
@@ -529,6 +531,7 @@ _aperire (
 
     si (argc < III || strcmp(argv[I], "--") != ZEPHYRUM)
     {
+        _usus();
         redde AERARIUM_EXITUS_USUS;
     }
     si (!aerarium_titulus_validus(_chorda_ex(argv[ZEPHYRUM])))
@@ -713,8 +716,10 @@ aerarium_instrumentum_currere (
     {
         exitus = _delere(radix, argv[i + I]);
     }
-    si (exitus == AERARIUM_EXITUS_USUS)
+    alioquin
     {
+        /* verbum ignotum aut argumenta verbi mala. Codex II MANDATI
+         * (aperire) huc non venit: usus aerarii non est. */
         _usus();
     }
     redde exitus;
