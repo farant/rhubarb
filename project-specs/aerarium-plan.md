@@ -301,6 +301,8 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 
 No code unless the live answers differ from the documentation.
 
+> **As run (2026-12-12):** steps 1 to 3 done on the test bucket `arca-proba` (1-day lock): `inspicere` said `abest`, `condere` said `creata locus enam iurisdictio default sera dies 1`, `inspicere` again said `iam aderat ... sera dies 1`, exit 0. The live answers matched the documentation; no reader changed. Two findings came before any request and were fixed with tests (`8ce5c4e8d`): `aerarium` printed its usage when the command exited 2, and the token refusal did not say why. Pasting a secret or a long command into the terminal proved fragile: the token goes in through `ponere -ex-filo`, and the two commands live in `~/.rhubarb/r2/inspicere.sh` and `condere.sh`. Step 5 (the real bucket) waits for Fran's separate word.
+
 - [ ] **Step 1 (Fran):** in the Cloudflare dashboard, make an R2 "Admin Read & Write" API token with an expiry date; `bin/aerarium condere`; `bin/aerarium ponere cloudflare-r2-admin` and paste the token; write `~/.rhubarb/r2/arca.stml` with the test bucket only.
 - [ ] **Step 2 (Fran runs, Claude reads the output):** `bin/aerarium aperire cloudflare-r2-admin -- bin/r2_situla inspicere ~/.rhubarb/r2/arca.stml` -> Expected: `abest`, exit 1, nothing created.
 - [ ] **Step 3:** the same with `condere` -> Expected: `creata ... sera dies 1`, exit 0; then `inspicere` again -> exit 0.

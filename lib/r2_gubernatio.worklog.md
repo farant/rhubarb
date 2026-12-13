@@ -220,3 +220,57 @@ Open question for the vault: should `aerarium ponere` warn (not
 refuse) when a typed secret contains ESC or other control characters?
 A secret is arbitrary bytes by design, but from a terminal a control
 character is almost always a paste accident.
+
+## 2026-12-12 - T8 step 2: first real answer from Cloudflare
+
+After the token was stored again (from the clipboard through a file
+with `ponere -ex-filo ... -renovare`; the first stored value was not
+the token: 39 bytes with a space at position 13), the read-only run
+printed:
+
+    r2 arca-proba: abest
+    r2 arca-proba: abest locus - iurisdictio - sera nulla
+
+Seen live for the first time:
+- TLS to `api.cloudflare.com` verifies under the house trust store.
+- The token (53 bytes, so the newer prefixed form) is accepted in
+  `Authorization: Bearer`.
+- An absent bucket is read as absent (so the answer was a 404).
+One request was sent (GET bucket); nothing was created.
+
+Practical notes: a long command pasted into the terminal broke in
+two once (the tool printed its usage); `~/.rhubarb/r2/inspicere.sh`
+now holds the read-only command with full paths. Pasting a secret at
+the echo-off prompt is fragile; the clipboard-to-file route worked.
+
+Still not seen live: creating a bucket, the case of `location`, the
+answer for a bucket with no lock rules, the PUT answer.
+
+## 2026-12-12 - T8 step 3: the test bucket made live
+
+On Fran's word ("yes, lets go for it"), `condere` against the real
+account, test bucket only:
+
+    r2 arca-proba: creata locus enam iurisdictio default sera dies 1
+
+and `inspicere` right after:
+
+    r2 arca-proba: iam aderat locus enam iurisdictio default sera dies 1
+
+No warning line in either run, exit 0 both times. So, live and as the
+documentation said, with no code change needed:
+- create bucket (POST) and its answer;
+- a new bucket's lock list reads as empty (the PUT was sent, which
+  only happens for an empty list);
+- set lock rule (PUT) and its answer;
+- the rule reads back as one enabled `Age` rule of 86400 seconds with
+  an empty prefix (it matched, otherwise the line would say `ALIA`);
+- the bucket answer carries location and jurisdiction; the location
+  matched the hint (no remark was printed). Its letter case is not
+  visible in the output, which lowers it; not needed.
+
+Not exercised live: `Indefinite`, a jurisdiction other than default,
+an existing bucket with a foreign rule (tested offline only).
+
+The bucket `arca-proba` now exists with a 1-day lock. The tool never
+deletes; removing it is a dashboard action for Fran.
