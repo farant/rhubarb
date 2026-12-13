@@ -497,9 +497,11 @@ _larva_disci (
 }
 
 /* digestum indicum necessariorum (non necessaria ut 0xFF) - T
- * larvae, 2026-11-10 */
+ * larvae, 2026-11-10; iterum fixum 2026-12-12 (fusio main in
+ * quintam): -ffp-contract=off in vexillis (officina M5b II.3) -
+ * digestum vetus sub instructo fuso arm64 computatum erat */
 hic_manens constans character* LARVA_DIGESTUM =
-    "d5dfde94b1ec9dc91c5d686f266bc698288b0787230300f832ea602c87520ef1";
+    "3cd637a5ffb2e3f2c5d3e25a67c59c219da46581e247cd0060d4efd3e008fd7e";
 
 /* idem, scaena CXXVIII x XCVI, hachurae 0.50, larva dimidii
  * sinistri (hachurae et campus striarum intra larvam) */

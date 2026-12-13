@@ -243,6 +243,14 @@
             per identitatem compilatoris (spec 3 par. III.3); effectus:
             scriptum cuius summarium effectuum (crusta/effectus.sh
             -clavis) clavem intrat (effectus-plan T7)"/>
+    <attributum nomen="linux" genus="textus"
+      nota="VIA HOSPITIS: in hospite Linux viam communem 'via' vincit
+            (instrumentum systematis alibi iacet: /usr/bin/python3 pro
+            /opt/homebrew/bin/python3). Absens = via communis. Lector:
+            lib/fabrica_declarationes.c per aedilis_hospes() (porta
+            Linux, ac3e67ca0; canon 2026-12-12 secutus)"/>
+    <attributum nomen="windows" genus="textus"
+      nota="VIA HOSPITIS in Windows, ut 'linux'"/>
     <attributum nomen="suffixa" genus="textus"
       nota="plagulae solum: suffixa spatio separata ('.c .h'); absens =
             omnes plagulae directorii (profunditate 0)"/>
