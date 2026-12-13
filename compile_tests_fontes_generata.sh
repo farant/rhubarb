@@ -193,6 +193,7 @@ declare -a SOURCE_FILES=(
     "lib/herbarium.c"
     "lib/historia.c"
     "lib/hora_hybrida.c"
+    "lib/horologium_instrumentum.c"
     "lib/horreum.c"
     "lib/horreum_cliens.c"
     "lib/horreum_probatio.c"

@@ -69,6 +69,11 @@
     <attributum nomen="praelatio" genus="textus" necessarium="verum"
       nota="ordo praelationis, spatiis separatus ('macos posix') -
             ergo textus, non nomen"/>
+    <attributum nomen="macos" genus="textus"
+      nota="praelatio in hospite nominato: ubi aedilis in illo
+            systemate currit, praelationem communem vincit"/>
+    <attributum nomen="linux" genus="textus"/>
+    <attributum nomen="windows" genus="textus"/>
   </elementum>
 
   <!-- ================= NEXUS ================= -->
@@ -78,8 +83,12 @@
   </elementum>
 
   <elementum nomen="regula" intra="nexus">
-    <attributum nomen="obiectum" genus="nomen" necessarium="verum"
-      nota="obiectum cuius nexus haec vexilla poscit"/>
+    <attributum nomen="obiectum" genus="nomen"
+      nota="obiectum cuius nexus haec vexilla poscit; absens (cum
+            hospes): vexilla OMNI nexui in illo hospite adduntur"/>
+    <attributum nomen="hospes" genus="nomen"
+      nota="regula solum in hoc systemate valet (macos, linux,
+            windows); absens: ubique"/>
     <liberum nomen="vexillum" minimum="1"/>
   </elementum>
 

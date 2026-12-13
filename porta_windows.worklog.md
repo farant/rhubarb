@@ -860,3 +860,59 @@ Still failing, by cause:
   take objects from build/ and bin/capsula_generare, which
   `./compile_tests.sh` makes. That runner names clang, the Mac
   frameworks, -ObjC and sysctl directly, so it has never run on Linux.
+
+## 2026-12-12 - suite scripts no longer need perl or bc for timing
+
+A house tool, `bin/horologium`, reads the clock and does the interval
+arithmetic that `perl -MTime::HiRes` and `bc` did in the suite
+scripts. Details and decisions are in `tools/horologium.worklog.md`.
+`bc` was the one of the two missing on Windows.
+
+Found by the fabrica smoke test while checking this: two schema files
+had not followed earlier changes on this branch. `aedificatio.canon`
+did not know the per-host path on tool inputs (`linux=`, from the
+python change), so smoke check XXXII has failed on main since then;
+`aedilis.canon` did not know the per-host `variantes` attributes or
+the `hospes` link rule. Both now do. `aedilis.canon` still rejects an
+older `oracula` element in `aedilis.stml`; that mismatch was there
+before this branch and nothing gates that file.
+
+## 2026-12-12 - compile_tests.sh runs on Ubuntu
+
+The root runner named the Mac directly: the four frameworks on every
+link, `-ObjC`, `-Wl,-all_load`, `stat -f`, `sysctl`. New
+`tools/hospes.sh` (sourced) holds those per host; on the Mac the
+values are word for word what stood inline. `HOSPES_MATHEMATICA` is a
+separate value (`-lm` off the Mac, empty on it) for links that never
+named the frameworks; `gesta/tabulariumd.sh` uses it, since sqlite's
+FTS5 calls `log`.
+
+Off the Mac the runner skips BY NAME, with a yellow line each: the
+committed-amalgam check (the amalgams are Mac builds), the JS syntax
+and JS logic checks and the QR round trip (they call Apple tools),
+and the GUI app builds. The whole-library link there reports and does
+not judge: 60 unresolved references on Linux, all from libraries that
+call the windowing layer, which has no backend there. Helper tools
+(`generare`, `capsula_generare`) link through the archive off the
+Mac for the same reason; on the Mac they link every object as before.
+
+One change that also reaches the Mac: `xargs -P N -n 1 -I{}` lost its
+`-n 1`. GNU xargs warns that the two exclude each other; with `-I`
+each line is one call on both.
+
+Ubuntu, full run through the house runner (clang 18): 516 passed, 14
+failed, 22 not built; after the daemon fix three of the 14 pass. My
+own Linux runner (gcc 13) stays at 487 / 9 / 74 - the difference is
+mostly the 38 test files with gcc-only warnings. The remaining
+eleven failures: four float digests (auris, tibia, dithering velox,
+glyphae ductae); go absent (apns_vivum, http2_nexus); git (detached
+checkout); speculum_fontium (asserts a `.m` source); tls_vectura,
+secretum_mittere and vicus_quies not looked at. Not built: 19 need
+the windowing layer or a Mac-only module, two test files call
+`setenv` under strict C89, one reads `st_mtimespec`.
+
+`tools/stml_struere.sh` now builds on Ubuntu (it needed
+`bin/capsula_generare`). Still failing there: `silex` (links every
+object in build/, so the windowing references stop it, and names the
+frameworks itself), `briar` and `briar_spectator` (want
+`briar/compile_probationes.sh` run first; not tried).
