@@ -7217,3 +7217,124 @@ a comment line -> exit 0 sana; four bad files -> exit 2). Red first
 Plants: 6 (census comparison inverted; INFRA exits 0; sana / INFRA
 swapped; two numbers accepted; comments not skipped; bad file read
 as minimum 0). All red, sources IDEM.
+
+## M5b sectio II — oraculum sanatum, dorsum dilatatum: RELATIO (2026-12-12)
+
+Slice 2 is complete (tasks 1-10 of `officina-m5b-plan-2.md` and four
+added on the way: 1b, 6b, 7b, 7c; all from quinta). The interpreter
+and the native binary agree on the five suites that disagreed after
+slice 1; the backend accepts narrow operations and recursion groups;
+both counts are held by gates.
+
+BOTH COUNTS AFTER EACH TASK (sweep: `./officina/cursor.sh`, 476
+suites, 30 s ceiling, loads differed so timeouts are not comparable
+row to row; census: `./officina/census_nativus.sh`, 13,068
+functions):
+
+| task | passing | bad exit | sistere | traps | faults | crashes | timeouts | native |
+|---|---|---|---|---|---|---|---|---|
+| before (I.9) | 215 | 12 | 1 | 223 | 3 | 0 | 22 | - |
+| 1 static initialisers | 219 | 9 | 0 | 223 | 3 | 0 | 22 | - |
+| 1b absent data named | 218 | 8 | 0 | 223 | 3 | 0 | 24 | - |
+| 2 `HUGE_VAL` | 219 | 7 | 0 | 223 | 3 | 0 | 24 | - |
+| 3 fused multiply-add | 220 | 6 | 0 | 223 | 3 | 0 | 24 | - |
+| 4 the census | no sweep | | | | | | | 10,094 (77.2%) |
+| 5 host functions I | 221 | 6 | 0 | 220 | 3 | 0 | 26 | 10,118 (77.4%) |
+| 6 host functions II | 234 | 13 | 0 | 192 | 4 | 0 | 33 | 10,432 (79.8%) |
+| 6b qsort | 252 | 15 | 0 | 176 | 4 | 0 | 29 | 10,432 |
+| 7 narrow operations | 251 | 13 | 0 | 177 | 4 | 1 | 30 | 10,772 (82.4%) |
+| 7b pointer checks | 249 | 12 | 0 | 178 | 5 | 0 | 32 | 10,772 |
+| 7c hang guards | 249 | 15 | 0 | 176 | 5 | 0 | 31 | 10,772 |
+| 8 recursion groups | 245 | 15 | 0 | 175 | 5 | 0 | 36 | 11,614 (88.8%) |
+| 9 refusal text split | no sweep | | | | | | | 11,614 |
+| 10 the ratchets | 251 | 15 | 0 | 175 | 5 | 0 | 30 | 11,614 |
+
+(Row 10 is sweeps 2 and 3 of three; the first gave 252. With a 300 s
+ceiling: 267 | 20 | 0 | 178 | 6 | 0 | 5. The 11-14 hand count of 85%
+was 6,754 / 7,926 in a smaller world and is not comparable.)
+
+Gated: `cursor` 199 -> 229 suites; `census-nativus` (new) at a floor
+of 88%.
+
+What exists after the slice:
+- demissio: `offsetof`, address plus constant and the address of a
+  function-local static in static initialisers; an unevaluable
+  initialiser halts by name at use (II.1); absent external data
+  halts by name (II.1b).
+- lexicon: `HUGE_VAL` is infinity (II.2). House flags:
+  `-ffp-contract=off`, so clang computes `a * b + c` as written
+  (II.3).
+- machinula built-ins: descriptors, chmod, system (II.5); the libc
+  set with sscanf (II.6); qsort calling back into the program
+  (II.6b). Every built-in checks its pointers like an interpreted
+  read or write (II.7b). A built-in that fails without a halt is a
+  VITIUM (II.7c).
+- dorsum: narrow compare and arithmetic (II.7); recursion groups
+  compiled together (II.8); "vocat $x: aedificatum deest" for a
+  callee outside the linked world, "vocat $x interpretatum" only for
+  a refused house function (II.9).
+- tools: `census_nativus.sh` (II.4), `census_porta.sh` (II.10);
+  `silva.planta` has a time limit and kills what it started (II.7c).
+
+WHAT IS STILL RED AND WHY (long sweep, 209 of 476 not passing):
+
+| class | suites | first stop |
+|---|---|---|
+| vendor code | 112 | sqlite3 103, BearSSL 9 (ledger 01M7DZE7) |
+| missing built-in: network | 28 | socket 21, select 4, getaddrinfo 2, getifaddrs 1 |
+| missing built-in: processes and descriptors | 17 | openpty 3, fstat 3, flock 2, usleep 2, symlink, signal, sigemptyset, realpath, mmap, fdopen, execvp |
+| missing built-in: libc | 10 | fscanf 3, tanh 2, tan, vfprintf, rewind, difftime, __atomic_store_n |
+| house code outside the world | 10 | fenestra_* 4, tabula_nodorum_* 3, memoria_exsecutabilis_reservare, exemplar_creare, clonatio_facere |
+| test-local helper | 1 | fixa_norma_usus |
+| bad exit | 20 | a real assertion fails interpreted; not investigated |
+| fault | 6 | named data absent 4 (plexus, speculum, speculum_fontium, vitrea_servus); null pointer 2 (colloquia_visus, compilator) |
+| not finished in 300 s | 5 | cellae_lenta horreum_cliens laqueus psalmodia surdus |
+| passing, not listed | 38 | 16 slow, 15 only under 300 s, 6 host-dependent stdout, 1 without native capture |
+
+(The first six rows are the 178 traps.)
+
+Bad exits (20): antiphonale_latus argon2id contractio credo_volumina
+extensio fiducia_diffisa http2 lectiones musicxml_totalitas
+natura_canones natura_glossae natura_quaesitor reticulum
+secretum_mittere specula tls13_nuntii tls13_servus tls_alpn
+tls_bearssl tls_servus. Seven are left from slice 1's twelve; the
+other thirteen used to stop earlier at a trap or a timeout. The five
+that slice 1 suspected of computing something else (sonitus, cantus,
+calendarium, json, glyphae_ductae) all pass.
+
+Native refusals (1,454 functions, 107 root causes): sqlite3 839
+over 23 names (sqlite3_prepare_v2 alone 762), BearSSL 227 over 21
+names, a built-in the backend does not have 128, and 260 over 62
+other causes (setpgid 44, fstat 21, getaddrinfo 18, socket 16, too
+many arguments 12, variadic 5).
+
+Spec acceptance: VI.5 met (pinned at 88; target set from the
+measurement; the old text now has one meaning). VI.6 met (narrow rows
+at the edges; `circulus.c` compiled; `recusanda.c` refuses through
+setjmp). VI.7 held at every commit.
+
+Changed from the plan on the way:
+- 1b, 6b, 7b, 7c were not planned: each came from a sweep finding
+  (a nameless fault; qsort stopping 15 suites; a crash; a four-day
+  hang in a plant);
+- 3 was a decision, not a feature: clang follows the interpreter;
+- 8: `recusanda.c` could not stay the refusal example once groups
+  compile, so it refuses through setjmp;
+- 10: the census gate is tested on the fixture, and a bad minimum
+  file is exit 2.
+
+Named limits left open: three suites end differently from sweep to
+sweep (question 01M9PBQH); explicit `fma` in source (wish 01M8SRTR);
+one group plant hung instead of failing (II.8, cut at 900 s, not
+understood); speed was not re-measured after II.7b's checks beyond
+the three benchmark rows.
+
+Bars at the end: officina 20/20, launcher suite 30 sections, gate
+`cursor` 229/229, gate `census-nativus` 88.8% over 88.
+
+Ledger: the slice's park 01M8QDNV closes with this report. What
+remains is in a new park for slice 3 (native code calling interpreted
+code, `qsort` first; spec V outline), which takes the open question
+on unstable suites, a new question on the twenty bad exits, and the
+`fma` wish. Next named milestone after M5b: M6, x86-64 (wish
+01M9PD5N).

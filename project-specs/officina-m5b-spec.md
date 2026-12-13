@@ -153,9 +153,17 @@ Numbers marked (measured) are today's. The two counts are ratchets
    native binary.
 5. **Census:** 85% (measured, 6,754 / 7,926) -> target set in the
    slice 2 plan; pinned as a ratchet. No refusal with the old ambiguous text.
+   MEASURED 2026-12-12 (slice 2 RELATIO): 88.8% (11,614 / 13,068; the
+   world grew, so 85% of 7,926 is not comparable; first census run
+   77.2%). Pinned at 88 by gate `census-nativus`. "vocat $x
+   interpretatum" now only means a refused house function; a callee
+   outside the linked world reads "vocat $x: aedificatum deest".
 6. **Differential suite:** narrow-type rows and a mutual-recursion
    fixture (the present `recusanda.c` becomes a compiled case; a new
    fixture is needed for the launcher's refusal example).
+   MET 2026-12-12: narrow rows at the edges (II.7); `circulus.c`
+   compiled as a group (II.8); `recusanda.c` stays the refusal
+   example by calling setjmp.
 7. **Every gate green** at each commit, plants red for each new
    assertion, as in M5.
 

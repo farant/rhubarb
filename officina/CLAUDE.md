@@ -147,6 +147,13 @@ When narrowing scope: name the deferred use case and the path back.
   cause of refusal, then `=== CENSUS NATIVUS: N compilatae | M
   recusatae / K (P%) ===`; `-tsv <via>`, `-minimum <P>` (exit 1),
   `-fons <via>` (one-file world). ~12 s. Worklog beside its source.
+- ./officina/census_porta.sh — gate `census-nativus` (merge tier,
+  M5b II.10): the native share may not fall below the one number in
+  probationes/fixa/census_minimum.txt (88; raised by hand, lowered
+  only with a dated `#` line). Prints `PORTA CENSUS: P% nativae,
+  minimum M% - sana|INFRA`; exit 0 / 1 / 2 (bad minimum file or no
+  census summary). `-minimum-via <via>` and `-fons <via>` are for
+  tests.
 - ./officina/fusor.sh — corpus lowering sweep (sistere census,
   byte-idem circuli). Probes: -causa <str> (origin lines),
   -textus <file-substr> (dump one TU's medulla).
