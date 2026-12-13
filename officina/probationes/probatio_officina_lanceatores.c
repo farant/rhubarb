@@ -1124,6 +1124,75 @@ _sectio_census_mundi (
         (i32)compilatae);
 }
 
+/* M5b II.10: porta 'census-nativus' (officina/census_porta.sh) -
+ * pars nativa infra minimum plagulae fixae cadere non potest. Hic
+ * contra mundum fixi (45.4%) cum plagula minimi temporaria; plagula
+ * vera contra mundum totum est porta ipsa. */
+interior ProcessusResultus
+_portam_census_currere (
+                Piscina* piscina,
+     constans character* via_minimi)
+{
+    constans character* argumenta[VI];
+
+    argumenta[ZEPHYRUM]  = "officina/census_porta.sh";
+    argumenta[I]         = "-minimum-via";
+    argumenta[II]        = via_minimi;
+    argumenta[III]       = "-fons";
+    argumenta[IV]        = "officina/probationes/fixa/nativum/census.c";
+    argumenta[V]         = NIHIL;
+    redde _censum_currere(piscina, argumenta);
+}
+
+interior vacuum
+_sectio_census_porta (
+    CredoContextus* c)
+{
+              Piscina* piscina = c->piscina;
+            character  via[DXII];
+            character  absens[DXII];
+    ProcessusResultus  r;
+
+    sprintf(via, "%s/minimum.txt", credo_area(c));
+    sprintf(absens, "%s/nulla.txt", credo_area(c));
+
+    /* minimum supra partem: INFRA, exitus I */
+    CREDO_VERUM(filum_scribere_literis(via, "46\n"));
+    r = _portam_census_currere(piscina, via);
+    CREDO_AEQUALIS_I32(r.codex_exitus, I);
+    CREDO_CHORDA_CONTINET(r.effusio, chorda_ex_literis(
+        "PORTA CENSUS: 45.4% nativae, minimum 46% - INFRA\n",
+        piscina));
+
+    /* minimum infra partem (commentarium licet): sana, exitus 0 */
+    CREDO_VERUM(filum_scribere_literis(via,
+        "# commentarium\n45\n"));
+    r = _portam_census_currere(piscina, via);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.effusio, chorda_ex_literis(
+        "PORTA CENSUS: 45.4% nativae, minimum 45% - sana\n",
+        piscina));
+
+    /* plagula minimi vitiosa NUMQUAM minimum nullum est: sine
+     * numero, numerus non integer, numeri duo, absens - exitus II */
+    CREDO_VERUM(filum_scribere_literis(via, "# solum\n"));
+    r = _portam_census_currere(piscina, via);
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+    CREDO_CHORDA_CONTINET(r.erratum, chorda_ex_literis(
+        "plagula minimi vitiosa", piscina));
+    CREDO_VERUM(filum_scribere_literis(via, "multum\n"));
+    r = _portam_census_currere(piscina, via);
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+    CREDO_VERUM(filum_scribere_literis(via, "45\n46\n"));
+    r = _portam_census_currere(piscina, via);
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+    r = _portam_census_currere(piscina, absens);
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+    CREDO_CHORDA_CONTINET(r.erratum, chorda_ex_literis(
+        "plagula minimi vitiosa", piscina));
+}
+
 /* M5 T10: onera mensurae (fixa/nativum) per lanceatorem. -fons cum
  * -plagulae = plagula data ET plagulae lib/ nominatae; -tempus lineam
  * '[tempus  cursus N us  compilatio M us]' in stderr addit. Fructus
@@ -1288,6 +1357,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL },
     { "census nativus mundi", _sectio_census_mundi, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "census porta", _sectio_census_porta, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "onera mensurae", _sectio_onera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

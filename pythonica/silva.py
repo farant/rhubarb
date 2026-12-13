@@ -1696,6 +1696,11 @@ PORTAE = {
     # fixa/cursor_transitus.txt in machinula, effusio = nativa
     'cursor': (['./officina/cursor_porta.sh'],
                r'PORTA CURSORIS: \d+ sanae \| \d+ regressae / \d+'),
+    # crepido census nativi (M5b II.10): pars functionum domus
+    # nativarum infra fixa/census_minimum.txt cadere non potest
+    'census-nativus': (['./officina/census_porta.sh'],
+                       r'PORTA CENSUS: [\d.]+% nativae, minimum \d+% - '
+                       r'(sana|INFRA)'),
     # portae M3 (acceptio phasis V, silva-migratio-plan T1): sex
     # portae silvae contra pignora; 'NIHIL CURSUM' quoque verdictum est
     'silva-m3': (['./silva/m3_probare.sh'],

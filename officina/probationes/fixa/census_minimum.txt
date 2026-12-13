@@ -1,0 +1,10 @@
+# census_minimum.txt - MINIMUM portae 'census-nativus' (M5b II.10,
+# spec VI.5; officina/census_porta.sh). Numerus unus: centesimae
+# functionum domus quas dorsum nativum compilare DEBET. Pars
+# mensurata ad centesimam integram demissa.
+#
+# Crescit manu cum census crescit. Minuitur NUMQUAM tacite: qui
+# minuit, lineam '#' cum die et causa hic addit.
+#
+# 2026-12-12 (II.10): mensurata 11614 / 13068 = 88.8%.
+88

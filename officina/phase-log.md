@@ -7135,3 +7135,85 @@ Plants: 4 (texts swapped both ways; census not reading the new form;
 census root without the title). All red, sources IDEM. The machine
 slept during the two census plants (wall times of hours); both
 completed red then green.
+
+## 2026-12-12 — M5b II.10: the ratchets
+
+INTENTIO. Both counts of the slice end as gates: the cursor list
+grows from fresh sweeps, and the native share gets a floor.
+
+RELATIO.
+
+Sweeps (`./officina/cursor.sh`, 476 suites, native capture renewed
+first: 455 pinned, 11 non-deterministic, 5 link failures):
+
+| sweep | passing | bad exit | sistere | traps | faults | crashes | timeouts |
+|---|---|---|---|---|---|---|---|
+| 1 (30 s) | 252 | 16 | 0 | 174 | 5 | 0 | 29 |
+| 2 (30 s) | 251 | 15 | 0 | 175 | 5 | 0 | 30 |
+| 3 (30 s) | 251 | 15 | 0 | 175 | 5 | 0 | 30 |
+| long (`-mora 300`) | 267 | 20 | 0 | 178 | 6 | 0 | 5 |
+
+Stdout lane, sweeps 2-3: 244 eaedem | 3 DIFFERUNT | 1 sine nativa |
+3 exclusae (long: 259 | 3 | 2 | 3).
+
+The 30 timeouts at 30 s, told apart by the long sweep:
+- pass, slow (16): temperley 26 s (passed once at 30 s), matrix 28 s,
+  situs 34 s, thesaurus 51 s, icones 69 s, gabc 72 s,
+  tintinnabulum 77 s, radices 80 s, interpolatio 85 s,
+  auscultatio 91 s, concentus 98 s, dependentia 121 s,
+  runae_graphemata 142 s, cantor 148 s, horreum_probatio 274 s (no
+  native capture), recensio_carminis 287 s;
+- end in a real failure (9): plexus 36 s (VITIUM, datum externum
+  non solutum: TABULA_NODORUM_NUMERUS), aemulator_hospes 38 s
+  (trap openpty), reticulum 73 s (EXITUS 1), cellae 98 s (trap tan),
+  natura_canones 117 s (EXITUS 1), extensio 131 s (EXITUS 1),
+  dithering_exemplaria_velox 152 s (trap tanh), musicxml_totalitas
+  184 s (EXITUS 1), custodia 199 s (trap fstat);
+- non finita CCC s (5): cellae_lenta, horreum_cliens, laqueus,
+  psalmodia, surdus.
+
+Unstable class, found here: compilator, multiplexor and
+secretum_mittere end differently from sweep to sweep (trap `select`
+in some, VITIUM "monstrator nullus/humilis" or EXITUS 1 in others).
+None passes; the list is not affected. For compilator this
+contradicts the II.7b entry ("deterministic") - filed in the ledger,
+not investigated in this task.
+
+The list (`fixa/cursor_transitus.txt`): 199 -> 229. 30 new by the
+slice 1 rule (three sweeps, under 10 s, stdout idem); every listed
+suite still meets the rule, none removed. The header names what
+passes and stays out: 16 slow (10 s or more), energia /
+psalmodia_tabula / testa (stdout depends on the host; testa prints
+timings, new here), commandi / entitas / multipart (excluded in
+cursor.c), gabc_pictura (native output non-deterministic, so no
+capture), and the 15 that pass only under the 300 s ceiling.
+
+Gate `cursor` with the new list: 229 sanae | 0 regressae / 229.
+Warm 208 s; COLD (`officina/build/captare_bin` removed) 298 s - the
+number slice 1 left unmeasured.
+
+Gate `census-nativus` (new): `officina/census_porta.sh`, merge tier,
+covers officina/fontes, silva/fontes, lib/*.c, include, the census
+tool and the minimum file; registered in pythonica PORTAE. Reads
+`fixa/census_minimum.txt` (one number; `#` and empty lines ignored),
+runs `census_nativus.sh -minimum N`, prints
+`PORTA CENSUS: P% nativae, minimum M% - sana|INFRA`. Exit 0 / 1 / 2.
+Minimum pinned at 88 (measured 11,614 / 13,068 = 88.8%, rounded
+down). The gate takes 12 s warm.
+
+Two decisions beyond the plan (Fran approved the surface):
+- the launcher test runs the gate on the census fixture (45.4%) with
+  a temporary minimum file (`-minimum-via`, `-fons`), not on the
+  world; "the real file exits 0" is the gate itself;
+- a bad minimum file (absent, no number, not an integer, two
+  numbers) is exit 2 "plagula minimi vitiosa", never a minimum of 0.
+Also: no census summary line = exit 2, because a failed build of the
+census tool exits 1 and would otherwise read as "below minimum".
+
+Tests: launcher section "census porta" (46 -> exit 1 INFRA; 45 with
+a comment line -> exit 0 sana; four bad files -> exit 2). Red first
+(6/16). Officina 20/20; pythonica sana; NOVA 0.
+
+Plants: 6 (census comparison inverted; INFRA exits 0; sana / INFRA
+swapped; two numbers accepted; comments not skipped; bad file read
+as minimum 0). All red, sources IDEM.
