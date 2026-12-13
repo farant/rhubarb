@@ -203,6 +203,8 @@ _usus (vacuum)
         "  delere TITULUS\n"
         "phrasis ex terminali (/dev/tty) legitur, numquam ex introitu"
         " ordinario\n"
+        "ad rogationem terminale lineam ad summum 1023 octetorum"
+        " tradit; secretum longius: ponere -ex-filo\n"
         "exitus: 0 factum, 1 defectus, 2 usus; aperire: codex mandati,"
         " 125 ante initium\n");
 }

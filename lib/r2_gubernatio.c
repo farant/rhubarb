@@ -1123,11 +1123,9 @@ r2_responsum_serae (
         redde FALSUM;
     }
     lectae = xar_creare(p, magnitudo(R2Regula));
-    si (!json_objectum_habet(result, "rules"))
-    {
-        *regulae = lectae;
-        redde VERUM;
-    }
+    /* clavis rules ABSENS index vacuus NON est: forma male intellecta
+     * (regulae sub alia clave) ad positionem serae duceret, quae
+     * indicem totum substituit. Vacuus est solum "rules":[]. */
     tabulatum = json_objectum_capere(result, "rules");
     si (!json_est_tabulatum(tabulatum))
     {
@@ -1302,6 +1300,12 @@ _mittere (
             http_error_descriptio(res.error), c->p));
         redde FALSUM;
     }
+    /* signum ex corpore responsi ANTE omnem lectionem tollitur:
+     * lectores nuntios secant et litteras minuunt, et pars signi
+     * secti purgationem exitus effugeret */
+    res.responsum->corpus = chorda_substituere(res.responsum->corpus,
+                                c->signum, chorda_ex_literis("[signum]",
+                                c->p), c->p);
     *responsum = res.responsum;
     redde VERUM;
 }

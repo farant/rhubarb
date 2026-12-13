@@ -539,13 +539,6 @@ _sectio_responsa_bona (
     CREDO_NECESSE(regulae != NIHIL);
     CREDO_AEQUALIS_I32((i32)xar_numerus(regulae), ZEPHYRUM);
 
-    CREDO_GRADUS("result sine regulis");
-    r        = _responsum(200, INVOLUCRUM_ANTE "{}}", p);
-    regulae  = NIHIL;
-    CREDO_NECESSE(r2_responsum_serae(&r, &regulae, &causa, p));
-    CREDO_NECESSE(regulae != NIHIL);
-    CREDO_AEQUALIS_I32((i32)xar_numerus(regulae), ZEPHYRUM);
-
     CREDO_GRADUS("regula Age");
     r = _responsum(200, INVOLUCRUM_ANTE "{\"rules\":[" REGULA_DIEI
             "]}}", p);
@@ -679,6 +672,12 @@ hic_manens constans ResponsumMalum SERAE_MALAE[] = {
       "\"message\":\"The specified bucket does not exist.\"}]}",
       "r2: status 404", "exist." },
     { 200, REG_ANTE "{}}}", "r2: status 200", "rules non tabulatum" },
+    /* clavis rules ABSENS index vacuus NON est (recensio rami, I):
+     * forma male intellecta ad positionem serae duceret */
+    { 200, INVOLUCRUM_ANTE "{}}", "r2: status 200",
+      "rules non tabulatum" },
+    { 200, INVOLUCRUM_ANTE "{\"lockRules\":[" REGULA_PERPETUA "]}}",
+      "r2: status 200", "rules non tabulatum" },
     { 200, REG_ANTE "null}}", "r2: status 200", "rules non tabulatum" },
     { 200, REG_ANTE "[7]}}", "r2: status 200", "regula 0" },
     { 200, REG_ANTE "[" REGULA_DIEI ",{\"id\":\"b\",\"prefix\":\"\","
@@ -1411,10 +1410,27 @@ _sectio_situla_sine_sera (
      chorda  lineae;
      chorda  monita;
 
-    CREDO_GRADUS("index vacuus et result sine regulis: sera ponitur");
+    CREDO_GRADUS("result sine clave rules: NIHIL ponitur");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default",
+        "{\"lockRules\":[" REG("true", "", INDEFINITA) "]}");
+    _mundo_addere(&m, "domus-arca", "weur", "eu", "{}");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GG");
+    CREDO_CHORDA_AEQUALIS_LITERIS(monita,
+        "r2 arca-proba: r2: status 200: rules non tabulatum\n");
+    CREDO_VERUM(strstr(m.situlae[ZEPHYRUM].sera, "lockRules")
+        != NIHIL);
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default", "{}");
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GG");
+    CREDO_LITERAE_AEQUALES(m.situlae[ZEPHYRUM].sera, "{}");
+
+    CREDO_GRADUS("index vacuus: sera ponitur");
     memset(&m, ZEPHYRUM, magnitudo(m));
     _mundo_addere(&m, "arca-proba", "enam", "default", SERA_VACUA);
-    _mundo_addere(&m, "domus-arca", "weur", "eu", "{}");
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_VACUA);
     CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita),
         ZEPHYRUM);
     CREDO_CHORDA_AEQUALIS_LITERIS(_acta_methodi(&m, p), "GGUGGGGUGG");
@@ -1492,6 +1508,15 @@ _sectio_inspicere (
     "\"Authentication error for Bearer " SIGNUM_FICTUM "\"}]," \
     "\"messages\":[],\"result\":null}"
 
+/* nuntius CXXX characterum, deinde signum: sectio nuntii (CL) signum
+ * mediat (recensio rami, II) */
+#define ERRORES_CUM_SIGNO_SECTO \
+    "{\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"" \
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+    SIGNUM_FICTUM "\"}],\"messages\":[],\"result\":null}"
+
 interior vacuum
 _sectio_defectus_in_medio (
     CredoContextus* cx)
@@ -1519,6 +1544,26 @@ _sectio_defectus_in_medio (
     CREDO_CHORDA_AEQUALIS_LITERIS(monita,
         "r2 domus-arca: r2: status 403: 10000 Authentication error for"
         " Bearer [signum]\n");
+
+    CREDO_GRADUS("signum in nuntio longo: nulla pars eius effluit");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.defectus_cauda     = "/arca-proba";
+    m.defectus_methodus  = HTTP_GET;
+    m.defectus_status    = 403;
+    m.defectus_corpus    = ERRORES_CUM_SIGNO_SECTO;
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_CONTINET(monita, _l("r2: status 403: 10000 ", p));
+    CREDO_FALSUM(chorda_continet(monita, _l("signum-f", p)));
+
+    CREDO_GRADUS("signum in praefixo regulae: nulla pars eius effluit");
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mundo_addere(&m, "arca-proba", "enam", "default",
+        "{\"rules\":[" REG("true", "aaaaaaaaaaaaaaaaaaaa" SIGNUM_FICTUM,
+        AGE("604800")) "]}");
+    _mundo_addere(&m, "domus-arca", "weur", "eu", SERA_PERPETUA);
+    CREDO_AEQUALIS_I32(_currere(cx, &m, FALSUM, &lineae, &monita), I);
+    CREDO_CHORDA_CONTINET(monita, _l("sera ALIA", p));
+    CREDO_FALSUM(chorda_continet(monita, _l("signum-f", p)));
 
     CREDO_GRADUS("lectio serae 500: cursus sistit, nihil ponitur");
     memset(&m, ZEPHYRUM, magnitudo(m));

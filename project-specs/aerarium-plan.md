@@ -90,7 +90,7 @@ aerarium delere TITULUS
 ```
 
 - The phrase is always read from `/dev/tty` with echo off, never from standard input. No terminal means refusal.
-- `ponere` reads the secret from `/dev/tty` with echo off (one line, the newline dropped), or from a file with `-ex-filo` (refused if it is a symlink or wider than 0600). An existing titulus is refused without `-renovare`.
+- `ponere` reads the secret from `/dev/tty` with echo off (one line, the newline dropped), or from a file with `-ex-filo` (refused if it is a symlink or wider than 0600). An existing titulus is refused without `-renovare`. At the prompt the terminal itself hands over at most 1023 bytes in a line (beyond that it delivers nothing and the tool seems to hang), so a longer secret goes in with `-ex-filo`; so does anything pasted, since a paste at an echo-off prompt proved fragile (2026-12-12).
 - `aperire` opens the secret and runs the command with **the secret as the whole of its standard input**. The command's output and error go straight to the caller's. The secret is never in an argument, the environment or a file.
 - **No verb prints a secret.** `aperire T -- cat` would, and that is accepted: the tool protects the secret at rest and makes every use an act of Fran's, it does not police the command Fran chooses to run.
 - Exit codes: 0 done, 1 failed, 2 misuse. For `aperire`: the command's own exit code if it ran; **125** if aerarium failed before starting it (wrong phrase, damaged file, command not found).
@@ -152,7 +152,7 @@ Cloudflare calls used (read in Cloudflare's documentation 2026-12-08):
 
 ## Review Focus
 
-1. A wrong phrase, a file cut short, one flipped byte anywhere, or a secret file copied over another name -> refusal that names the file, no bytes of plain text returned, and for `aperire` the command is never started -> T1 "claustrum laesum", T2 "secretum laesum", T5 "mandatum non incipit".
+1. A wrong phrase, a file cut short, one flipped byte anywhere, or a secret file copied over another name -> refusal with a fixed sentence that names neither file nor titulus (as built: naming nothing is the safer message; the plan first said "names the file"), no bytes of plain text returned, and for `aperire` the command is never started -> T1 "claustrum laesum", T2 "secretum laesum", T5 "mandatum non incipit".
 2. The secret leaking sideways: into the child's arguments or environment, an error line, a leftover file in the store or the temporary directory -> none -> T5 "nihil effluit" (the child prints its arguments and environment; every output and every file in the store directory is searched for the secret's bytes).
 3. A crash while writing (`ponere -renovare`, `phrasim`) -> the old file opens with the old phrase, a stale `.novum` is cleaned on the next write -> T3 "scriptura interrupta".
 4. A command that never reads its input, or exits before the secret is written -> aerarium is not killed by `SIGPIPE` and returns the command's exit code -> T4 "infans non legit", T5 "codex infantis".
@@ -312,6 +312,19 @@ No code unless the live answers differ from the documentation.
 ### After the last task
 
 Whole-branch review by a fresh reviewer, one fix pass, a report with rulings and deferred minors; then gates and ff main on Fran's word. arca plan 3 starts from the buckets this made.
+
+## Whole-branch review (2026-12-12)
+
+A fresh reviewer read `fb5dca97b..HEAD`. No critical finding; two important ones, both fixed with tests seen failing first:
+
+1. **A missing `rules` field was read as an empty rule list**, and `condere` then sent the lock PUT, which replaces the whole list. Now only `"rules":[]` is empty; a missing field or a non-list is refused with a cause and nothing is sent.
+2. **Part of the token could reach the output** when a long error message that echoed it was cut before the token filter ran. The token is now stripped from the response body before any reader sees it.
+
+Wording fixed: the 1023-byte limit of the terminal prompt (help text and design section); Review Focus 1 ("names the file").
+
+Deferred minors (reviewer's numbers): 3 `fsync` without `F_FULLFSYNC` on macOS; 4 a small signal window in the phrase prompt, and an ignored SIGINT becoming active during it; 6 Ctrl-C during `aperire` ends aerarium while a command that traps it runs on; 7 the independent Python format check is run by hand only; 9 T5 "nihil effluit" searches the store directory but not the temporary directory; 10 any 404 on the bucket read means absent, whatever the body; 11 a real write error to the child is treated as "reader gone"; 12 timing assertions in the new processus sections depend on load.
+
+Open after the fix: what a bucket with no rules really answers (`[]` or no field). A second throwaway bucket settles it live.
 
 ## AUDIENDA (not verified while writing)
 

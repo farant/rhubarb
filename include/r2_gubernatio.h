@@ -167,9 +167,11 @@ r2_responsum_situlae (
                     chorda* causa,
                    Piscina* p);
 
-/* sera (GET aut PUT): regulae = Xar de R2Regula (vacuum si result
- * regulas non fert). Age cuius maxAgeSeconds multiplum dierum intra
- * I..R2_DIES_MAXIMI non est, Date, et genus ignotum: R2_SERA_ALIA
+/* sera (GET): regulae = Xar de R2Regula. Index VACUUS est solum
+ * "rules":[]; clavis rules absens aut non tabulatum RECUSATUR (forma
+ * male intellecta ad positionem serae duceret). Age cuius
+ * maxAgeSeconds multiplum dierum intra I..R2_DIES_MAXIMI non est,
+ * Date, et genus ignotum: R2_SERA_ALIA
  * (lectio non deficit - regula ALIA est, nihil mutabitur). */
 b32
 r2_responsum_serae (

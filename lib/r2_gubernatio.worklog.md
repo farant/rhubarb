@@ -274,3 +274,31 @@ an existing bucket with a foreign rule (tested offline only).
 
 The bucket `arca-proba` now exists with a 1-day lock. The tool never
 deletes; removing it is a dashboard action for Fran.
+
+## 2026-12-12 - whole-branch review: two fixes
+
+A fresh reviewer read the branch (no critical finding). Two important
+findings in this library, both reproduced by the reviewer with a fake
+transport and both now pinned by tests that were seen failing first:
+
+1. **A missing `rules` field was read as an empty list**
+   (`r2_responsum_serae`), and `r2_condere` then sent the PUT, which
+   replaces the whole list. An answer with the rules under any other
+   field name would have had real rules overwritten. Now only
+   `"rules":[]` is empty; a missing field falls into the existing
+   "rules non tabulatum" refusal and nothing is sent. The earlier test
+   that pinned "result without rules -> rule is set" was wrong and is
+   replaced by its opposite.
+   **Consequence to watch:** if a rule-less bucket really answers with
+   no `rules` field, `condere` now stops right after creating a bucket
+   (bucket present, no rule, cause printed). A second throwaway bucket
+   will show which it is.
+2. **A token cut in half survived the output filter.** Readers cut
+   Cloudflare's message at 150 bytes (a rule prefix at 32, and
+   `locus` is lower-cased) before `_emittere` replaced the token, so a
+   token straddling the cut came through in part. `_mittere` now
+   replaces the token in the response BODY before any reader sees it.
+   Lesson: a filter on output must run before anything that can
+   truncate or transform the text, not after.
+
+Deferred minors are listed in the plan ("Whole-branch review").
