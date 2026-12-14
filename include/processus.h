@@ -129,14 +129,35 @@ processus_exsequi (
  *               Signum SIGINT/SIGTERM/SIGHUP parentis greges vivos
  *               occidit, deinde actio prior restituitur et signum
  *               iteratur (Ctrl-C fabricae membra non relinquit).
+ * introitus:   si datum non NIHIL: stdin infantis fistula est, hi
+ *               octeti in eam scribuntur, deinde clauditur (infans
+ *               EOF videt). Mensura ZEPHYRUM = EOF statim. Ad summum
+ *               PROCESSUS_INTROITUS_MAXIMUS octeti; plures =
+ *               PROCESSUS_ERROR_ARGUMENTA, nihil incipit. Octeti NON
+ *               copiantur (secretum esse possunt): vocator eos servat
+ *               donec processus_exsequi_cum redit. Infans qui
+ *               introitum non legit aut ante finem exit error NON
+ *               est, et parens SIGPIPE non occiditur (SIGPIPE solum
+ *               circa scripturam ignoratur, deinde dispositio prior
+ *               restituitur). datum NIHIL = stdin parentis, ut semper.
+ * effusio_hereditata: infans stdout et stderr PARENTIS tenet; nihil
+ *               capitur (effusio et erratum resultus vacua).
  * Parens numquam mutatur (omnia in infante post furcam) - praeter
- * custodiam signorum grex_proprius.
+ * custodiam signorum grex_proprius et SIGPIPE circa scripturam
+ * introitus.
  * MEMSET ante usum: campus novus aliter purgamentum acervi legit. */
+/* I MiB: supra capacitatem fistulae nuclei (LXIV KiB), ergo scriptura
+ * per gradus et lector absens VERE probantur (cum 65536 scriptura una
+ * in fistulam vacuam semper tota intrabat) */
+#define PROCESSUS_INTROITUS_MAXIMUS 1048576
+
 nomen structura {
     constans character* directorium;
     constans character* constans* ambitus;
                     i64 memoria_maxima;
                     b32 grex_proprius;
+                 chorda introitus;
+                    b32 effusio_hereditata;
 } ProcessusOptiones;
 
 /* processus_exsequi cum optionibus (NIHIL = processus_exsequi) */

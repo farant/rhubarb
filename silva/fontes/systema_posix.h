@@ -187,6 +187,11 @@ int   rmdir(const char* via);
 /* <gradus titulus="symlink" genus="scriptura"/> (codex 97;
  * fixurae probationum: tolera per sedem) */
 int   symlink(const char* fons, const char* nexus);
+/* link: aerarium (2026-12-09) - creatio atomica SINE superscriptione
+ * (link recusat si destinatio adest; rename superscriberet) */
+/* <gradus titulus="link" genus="scriptura"/> (codex 97; tolera per
+ * sedem) */
+int   link(const char* fons, const char* nexus);
 
 
 /* ==================================================
@@ -577,6 +582,8 @@ struct termios {
 
 #define TCSAFLUSH 2
 #define ISIG      0x00000080
+/* ECHO: aerarium (2026-12-09) - phrasis sine resonantia legitur */
+#define ECHO      0x00000008
 #define VINTR     8
 #define VQUIT     9
 #define VMIN      16
@@ -831,6 +838,17 @@ struct rusage {
 #define RUSAGE_CHILDREN (-1)
 
 int getrusage(int quis, struct rusage* usus);
+
+/* rlimit: aerarium (2026-12-09) - RLIMIT_CORE nullus, ne imago
+ * memoriae secreta in discum effundat. Forma Darwin XVI octeti. */
+struct rlimit {
+    unsigned long long rlim_cur;
+    unsigned long long rlim_max;
+};
+
+#define RLIMIT_CORE 4
+
+int setrlimit(int opes, const struct rlimit* finis);
 
 /* rusage_info_v4 (credo memoria T1, 2026-10-19: lib/memoria_processus_
  * macos.c) - forma Darwin CCXCVI octeti: uuid XVI, deinde XXXV
