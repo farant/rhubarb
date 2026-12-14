@@ -944,3 +944,26 @@ was tried and reverted.
 Other suites on Ubuntu, first try: gesta 7/7, silva 57/57; crusta
 20/20 tests but its fixture comparison step reports a difference
 (not looked at).
+
+## 2026-12-12 - seven of eight subsystem suites run on Ubuntu
+
+`oratio`, `tessera` and `ludus_tessera` got the same treatment as
+`briar`: source `tools/hospes.sh`, the `_macos` suffix in the
+hand-written `RADIX_FONTES` becomes `_posix` off the Mac, `stat -f`
+goes through `hospes_inodi`. `ludus_tessera` links its tests itself
+and adds `$HOSPES_MATHEMATICA`; its core count goes through
+`hospes_nuclei`.
+
+`crusta`'s fixture step failed for one reason: it filters `git
+archive` output with `tar --include`, a bsdtar option. GNU tar wants
+`--wildcards`; the script asks `tar --version` which it has.
+
+Ubuntu (clang 18): crusta 20/20 with the fixture step, oratio 19/19,
+tessera 15/15, ludus_tessera 8/8, briar 20/20, gesta 7/7, silva
+57/57.
+
+`officina` does not run there and was left alone. Two real causes:
+`memoria_exsecutabilis` exists only as a Mac variant (the native
+backend's executable memory), and the suite compiles the committed
+`tessera` amalgam, which is a Mac build (signal and terminal calls
+without the POSIX feature macro).
