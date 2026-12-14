@@ -6,26 +6,28 @@
  * fossa clausa amitteret). Par vetus EOF videt. Modus obstruens: mora
  * tcp_recipere honoratur. */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "../lib/systema_windows.h"   /* sockaddr_in; ANTE latina */
+#endif
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
 #include "credo.h"
 #include "reactor.h"
 #include "tcp.h"
+#include "fossa.h"
+#include "fenestra_tempus.h"
+#include <string.h>
+#ifndef _WIN32
 #include <netinet/in.h>
 #include <arpa/inet.h>
-#include <poll.h>
-#include <string.h>
 #include <sys/socket.h>
-#include <sys/time.h>
+#endif
 
 interior s64
 _ms_nunc (vacuum)
 {
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior vacuum
@@ -33,12 +35,12 @@ _exspectare (
     integer fd,
         b32 scribere)
 {
-    structura pollfd pf;
+    FossaExspectata f;
 
-    pf.fd       = fd;
-    pf.events   = (brevis)(scribere ? POLLOUT : POLLIN);
-    pf.revents  = ZEPHYRUM;
-    (vacuum)poll(&pf, I, D);
+    f.fossa    = fd;
+    f.petita   = (i32)(scribere ? FOSSA_SCRIBERE : FOSSA_LEGERE);
+    f.reddita  = ZEPHYRUM;
+    (vacuum)fossa_exspectare(&f, I, D);
 }
 
 interior TcpResultus
@@ -85,9 +87,10 @@ _legibilis (
     ((Numerator*)datum)->vocationes++;
 }
 
-/* gradatim: fossa F in reactore; redintegratio -> idem F, servus
- * connexionem SECUNDAM accipit, data in ea reactorem per F excitant,
- * prima EOF videt */
+/* gradatim: fossa F in reactore; redintegratio -> idem F (POSIX;
+ * sub Windows numerus NOVUS, et vocans iterum inscribit - tcp.h),
+ * servus connexionem SECUNDAM accipit, data in ea reactorem
+ * excitant, prima EOF videt */
 interior vacuum
 _sectio_gradatim (CredoContextus* c)
 {
@@ -121,13 +124,23 @@ _sectio_gradatim (CredoContextus* c)
 
     r = tcp_redintegrare(r.connexio, NIHIL, c->piscina);
     CREDO_NECESSE(r.successus);
+#ifndef _WIN32
     CREDO_AEQUALIS_I32((i32)tcp_obtinere_fd(r.connexio), (i32)f);
+#endif
+    si ((integer)tcp_obtinere_fd(r.connexio) != f)
+    {
+        /* numerus mutatus (Windows): officium vocantis */
+        (vacuum)reactor_removere(reactor, f);
+        f = (integer)tcp_obtinere_fd(r.connexio);
+        CREDO_NECESSE(reactor_adicere(reactor, f, (i32)REACTOR_LEGERE,
+            _legibilis, &numerator));
+    }
     _exspectare(f, VERUM);
     CREDO_AEQUALIS_I32((i32)tcp_incipere_perficere(r.connexio, NIHIL,
         c->piscina), (i32)TCP_OK);
     secunda = _accipere(servus, c->piscina);
     CREDO_NECESSE(secunda.successus);
-    /* prima: EOF (fossa vetus a dup2 clausa) */
+    /* prima: EOF (fossa vetus clausa) */
     per (k = ZEPHYRUM; k < XX && n != ZEPHYRUM; k++)
     {
         _exspectare((integer)tcp_obtinere_fd(prima.connexio), FALSUM);
@@ -154,7 +167,8 @@ _sectio_gradatim (CredoContextus* c)
 }
 
 /* obstruens: connexio cum optionibus; redintegratio cum mora CC ms ->
- * idem numerus, tcp_recipere sine datis post ~CC ms TCP_ITERUM */
+ * idem numerus (POSIX), tcp_recipere sine datis post ~CC ms
+ * TCP_ITERUM */
 interior vacuum
 _sectio_obstruens (CredoContextus* c)
 {
@@ -177,7 +191,11 @@ _sectio_obstruens (CredoContextus* c)
     opt.timeout_ms  = CC;
     r               = tcp_redintegrare(r.connexio, &opt, c->piscina);
     CREDO_NECESSE(r.successus);
+#ifndef _WIN32
     CREDO_AEQUALIS_I32((i32)tcp_obtinere_fd(r.connexio), (i32)f);
+#else
+    (vacuum)f;
+#endif
     secunda = _accipere(servus, c->piscina);
     CREDO_NECESSE(secunda.successus);
     initium  = _ms_nunc();
@@ -233,7 +251,7 @@ _sectio_abrupta (CredoContextus* c)
     CREDO_NECESSE(prima.successus);
     /* datum servo missum, numquam lectum: close() -> RST */
     CREDO_VERUM(tcp_mittere_omnia(r.connexio, (constans i8*)"z", I));
-    (vacuum)poll(NIHIL, ZEPHYRUM, L);
+    (vacuum)fossa_exspectare(NIHIL, ZEPHYRUM, L);
     tcp_claudere(prima.connexio);
     per (k = ZEPHYRUM; k < XX && n > ZEPHYRUM; k++)
     {
@@ -260,11 +278,57 @@ _sectio_abrupta (CredoContextus* c)
     tcp_servus_claudere(servus);
 }
 
+/* connexio non-obstruens ad portum CLAUSUM: exspectatio ad scribendum
+ * EXCITATUR (WSAPoll ante Windows 10 2004 hic in aeternum tacebat) et
+ * tcp_incipere_perficere errorem nominat. Windows SYN ter iterat:
+ * usque ad V secunda. */
+interior vacuum
+_sectio_recusata (CredoContextus* c)
+{
+                TcpServus* servus = _servum_creare(c->piscina);
+    structura sockaddr_in  sa;
+          FossaExspectata f;
+              TcpResultus r;
+                   chorda descriptio;
+                      s64 initium;
+                      s32 paratae = ZEPHYRUM;
+
+    memset(&sa, ZEPHYRUM, magnitudo(sa));
+    memset(&descriptio, ZEPHYRUM, magnitudo(descriptio));
+    sa.sin_family = AF_INET;
+    sa.sin_port = htons((i16)tcp_servus_obtinere_portum(servus));
+    sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    tcp_servus_claudere(servus);
+    r = tcp_incipere((constans i8*)&sa, (i32)magnitudo(sa), c->piscina);
+    si (!r.successus)
+    {
+        /* recusatio statim visa: etiam recte */
+        CREDO_AEQUALIS_I32((i32)r.error, (i32)TCP_ERROR_CONNEXIO);
+        redde;
+    }
+    f.fossa    = (integer)tcp_obtinere_fd(r.connexio);
+    f.petita   = (i32)FOSSA_SCRIBERE;
+    f.reddita  = ZEPHYRUM;
+    initium    = _ms_nunc();
+    dum (paratae == ZEPHYRUM && _ms_nunc() - initium < V * M)
+    {
+        paratae = fossa_exspectare(&f, I, D);
+    }
+    CREDO_AEQUALIS_S32(paratae, I);
+    CREDO_VERUM(f.reddita != ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)tcp_incipere_perficere(r.connexio,
+        &descriptio, c->piscina), (i32)TCP_ERROR_CONNEXIO);
+    CREDO_VERUM(descriptio.mensura > ZEPHYRUM);
+    tcp_claudere(r.connexio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+
     { "gradatim", _sectio_gradatim, NIHIL, NIHIL, NIHIL, NIHIL },
     { "obstruens", _sectio_obstruens, NIHIL, NIHIL, NIHIL, NIHIL },
     { "clausa", _sectio_clausa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "post_rst", _sectio_abrupta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "recusata", _sectio_recusata, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

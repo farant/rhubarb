@@ -1285,3 +1285,94 @@ Probe (scratchpad s22/probe: counts per call site and phase, mach time) over `pe
 - **Differential** (scratchpad s22/diff: old name lookup beside the new path at every site, outcomes compared): 1,331,016 arguments, symbol and spelling identical; 33 flow-site calls identical; 2,217,816 constant evaluations, 1,477,141 bind to a different symbol (all locals that the name lookup misses), 0 change the outcome. Differential plant (callee not passed): 1,331,016 symbols / 1,289,021 spellings differ.
 - **Plants** 6/6 red: binding ignored (examen), callee not passed (intervalla XLVI, signata), spelling not passed to the contract (intervalla), gradus 3 skipped (signata), flow-site symbol not passed (signata).
 - **Effect** (HEAD vs new, 3 interleaved runs): `percursus -semantica` 340.06 -> 337.27 G (-2.8 G, -0.8%); report identical; examen over 596 files identical (outputs and rc). Scope lookups 9.85 M -> ~5.2 M by construction.
+
+## 2026-11-16 — the constant evaluator's `sizeof expr` branch poisoned recorded types (officina M5b I.6)
+
+Same family as the "latent scoping bug" above (11-07), one branch
+that item 8 did not reach.
+
+- **Symptom (officina):** 140 `sistere "magnitudo inaestimabilis"`
+  in the corpus (64 in lib/, 76 in probationes/), 79 root suites
+  stopped under the cursor. Nearly all were `magnitudo(local_array)`.
+  The same operand lowered in a plain `return` and stopped in an
+  `if` condition, a `while` condition or a declaration initializer.
+- **Cause:** flow analysis (`_fluxum_examinare` ->
+  `_intervallum_fluxus_expr`) asks `silva_c89_constans_aestimare`
+  about every sub-expression of the conditions and initializers it
+  visits. The MAGNITUDO_EXPRESSIONIS case typed the operand AGAIN
+  with `_expressionem_typare`. Flow analysis runs after the body's
+  scopes are closed, so a local name no longer resolves; the result
+  is the error type, and `_typationem_ponere` overwrote the good
+  recorded type with it. Anything reading the operand's type after
+  analysis saw TYPUS_C89_ERROR (the lowering asked its size, got
+  none, and stopped).
+- **How it was found:** a throwaway `backtrace` in
+  `_typationem_ponere` (in the amalgam, restored byte-identical)
+  firing when a non-error type is replaced by the error type. Two
+  stacks, both through `silva_c89_constans_aestimare` from
+  `_intervallum_fluxus_expr`.
+- **Fix:** the case reads the type ALREADY RECORDED for the operand
+  (`_typus_notatus`, a pure read of the typationes table) and types
+  afresh only when nothing is recorded yet (an array dimension
+  evaluated mid-analysis, before the operand was visited).
+- **Rule worth keeping:** a constant evaluator that may run after
+  analysis must not write to the typationes table for a node the
+  analysis has typed. `_expressionem_typare` is not memoised - every
+  call re-types and re-records.
+- Test: `probatio_silva_semantica` "typum operandi sizeof servatum":
+  four functions, the recorded operand type of each `sizeof` is an
+  array of 16 after analysis (three were the error type before).
+
+## 2026-11-16 — `sizeof(type)` of a type declared inside a function (officina M5b I.6b)
+
+The remainder of the entry above, through the other branch.
+
+- **Symptom:** every `sizeof(T)` where `T` is declared INSIDE a
+  function stopped the officina lowering - a block-scope typedef
+  (struct, scalar, array) or a block-scope struct tag - in any
+  position. `sizeof(T)` of a file-scope type worked, and so did
+  `sizeof(g)` of a variable of a block-scope type. Three sites in
+  xml/fontes, seven root suites.
+- **Cause:** analysis never resolved the species of a
+  MAGNITUDO_TYPI node; it only recorded the node's own type
+  (size_t). The size was worked out later, by the constant
+  evaluator, with `silva_c89_typus_ex_specie` - a scope lookup.
+  After analysis the block's scope is closed: a file-scope name is
+  still found, a block-scope name is not.
+- **Fix, symmetric with the one above:** (1) when
+  `_expressionem_typare` reaches a MAGNITUDO_TYPI node (scopes
+  open) it resolves the species once and records the type against
+  the SPECIES node in the typationes table; (2) the evaluator's
+  MAGNITUDO_TYPI case reads that record first and falls back to the
+  lookup only when there is none.
+- **Costs:** one type resolution per `sizeof(type)` site during
+  analysis; one more typationes entry per such site
+  (`silva_c89_typationes_numerus` rises - the corpus tool prints
+  it).
+- **Recorded once:** if the species already has a record it is not
+  overwritten, so a re-typing after the scopes close cannot poison
+  it the way the operand of `sizeof expr` was poisoned.
+- **A trap for tests:** `silva_c89_semantica_analysare` alone (no
+  oraculum, no clausura) leaves `sizeof(T)` with a block-scope `T`
+  UNDECIDED between "type" and "expression", so nothing is typed or
+  lowered correctly whatever the evaluator does. The tools use
+  `silva_c89_parsare` with an oraculum and
+  `silva_c89_semantica_analysare_clausa`; a test of local type
+  names must do the same. (The new silva test does; the officina
+  lowering suite's helper was switched to it.)
+
+## 2026-11-17 - I.6b follow-up: unknown type inside sizeof(type) is now reported
+
+Side effect of resolving the species of `sizeof(type)` during analysis
+(I.6b): `silva_c89_typus_ex_specie` reports an unknown type name, so
+`sizeof(Unknown*)` now carries one EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS
+at the name, as a declaration would. Before, the species was only
+resolved by the evaluator after analysis, and plain analysis said
+nothing. Kept on purpose (Fran, 2026-11-17) rather than silenced: a
+silent special case would have been the one place an unknown type
+name goes unreported. The result is recorded on the species node
+(poison type included), so the evaluator does not resolve it again and
+the diagnostic is not doubled. Test "sizeof typi ignoti" pins both;
+plants: dropping the analysis-time resolution -> count 0, resolving
+without recording -> count 2. This changed the oracle seal of 136
+files; the pin moved (materia/instrumenta/oraculum_silvae.worklog.md).

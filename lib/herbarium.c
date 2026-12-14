@@ -16,6 +16,11 @@
 #include <string.h>
 #include <sys/stat.h>
 
+/* MSVC: S_ISDIR deest (ut in filum.c) */
+#ifndef S_ISDIR
+#define S_ISDIR(modus) (((modus) & _S_IFMT) == _S_IFDIR)
+#endif
+
 #define HERBARIUM_VIA_MAXIMA  MXXIV
 
 structura Herbarium {
@@ -672,7 +677,14 @@ herbarium_sedes_ordinaria (
             }
             redde vacua;
         }
-        sprintf(via, "%s/%s", ambitus, hospes);
+        /* mensura supra custodita; partes manu iunguntur */
+        {
+            memoriae_index mensura_ambitus = strlen(ambitus);
+
+            memcpy(via, ambitus, mensura_ambitus);
+            via[mensura_ambitus] = '/';
+            strcpy(via + mensura_ambitus + I, hospes);
+        }
         redde chorda_ex_literis(via, piscina);
     }
     domus = getenv("HOME");

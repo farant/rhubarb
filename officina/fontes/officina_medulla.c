@@ -731,6 +731,41 @@ medulla_datum_creare (
 }
 
 b32
+medulla_datum_retrahere (
+    MedullaModulus* modulus,
+      MedullaDatum* datum)
+{
+    MedullaSymbolum* symbolum;
+                s32  index_symboli;
+                i32  numerus;
+
+    si (modulus == NIHIL || datum == NIHIL)
+    {
+        redde FALSUM;
+    }
+    numerus = xar_numerus(modulus->data);
+    si (   numerus < I
+        || *(MedullaDatum**)xar_obtinere(modulus->data, numerus - I)
+            != datum)
+    {
+        redde FALSUM;   /* non novissimum: non retrahitur */
+    }
+    index_symboli = medulla_symbolum_internare(modulus, datum->titulus);
+    symbolum = (MedullaSymbolum*)xar_obtinere_s(modulus->symbola,
+        index_symboli);
+    si (   symbolum        == NIHIL
+        || symbolum->genus != (s32)MEDULLA_SYMBOLUM_DATUM
+        || symbolum->index != (s32)(numerus - I))
+    {
+        redde FALSUM;
+    }
+    xar_removere_ultimum(modulus->data);
+    symbolum->genus = MEDULLA_SYMBOLUM_EXTERNUM;
+    symbolum->index = -I;
+    redde VERUM;
+}
+
+b32
 medulla_datum_scribere (
     MedullaDatum* datum,
              i32  offset,

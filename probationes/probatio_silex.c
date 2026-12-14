@@ -488,15 +488,7 @@ _sectio_octava (
 
     piscina = c->piscina;
     /* tabula rasa (percursus prior) - hic, ante usum primum AREA */
-    {
-        constans character* argumenta_rm[4];
-
-        argumenta_rm[0] = "/bin/rm";
-        argumenta_rm[1] = "-rf";
-        argumenta_rm[2] = AREA;
-        argumenta_rm[3] = NIHIL;
-        processus_exsequi(argumenta_rm, 5000, piscina);
-    }
+    filum_arborem_delere(AREA);
     {
         interior constans ParFictum PARIA[] = {
             { "corpus.versio", "commit=abc123 dies=2026-08-10\n" },

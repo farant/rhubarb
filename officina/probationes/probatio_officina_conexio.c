@@ -147,7 +147,19 @@ _sectio_prima (
             _ch("verba"));
         medulla_symbolum_internare(modulus_a, _ch("stderr"));
         medulla_symbolum_internare(modulus_a, _ch("errno"));
-        medulla_symbolum_internare(modulus_a, _ch("ignotus"));
+        /* $ignotus FUNCTIO externa est (signatura): sine ea
+         * insolutum datum absens haberetur (M5b II.1b) */
+        {
+            MedullaSignatura signatura;
+
+            signatura.typus_reditus = MEDULLA_TYPUS_NIHIL;
+            signatura.est_variadica = FALSUM;
+            signatura.parametra      = xar_creare(piscina,
+                (i32)magnitudo(MedullaTypusLiminis));
+            CREDO_VERUM (medulla_signaturam_ponere(modulus_a,
+                medulla_symbolum_internare(modulus_a, _ch("ignotus")),
+                &signatura) >= ZEPHYRUM);
+        }
 
         /* $tabula: [0] = &adiutor (addendum 0); [8] = &verba + 4 */
         {
@@ -499,6 +511,51 @@ _par_nectere (
     redde bene;
 }
 
+/* M5b II.1b: externum INSOLUTUM sine signatura = DATUM ABSENS -
+ * numeratum et nominatum, sedes in spatio numquam legibili (non
+ * descriptor decipulae inter globalia, cuius octeti ut data
+ * legebantur). Externum cum signatura decipula manet. */
+interior vacuum
+_sectio_absentia (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+    constans character* textus =
+        "modulus \"a.c\"\n"
+        "externum $f (s32) -> s32\n"
+        "\n"
+        "functio $legit () -> s64\n"
+        "@initium:\n"
+        "    %p = locus $tabula_absens\n"
+        "    %v = legere.i64 %p\n"
+        "    redde %v\n"
+        "\n"
+        "functio $vocat () -> s32\n"
+        "@initium:\n"
+        "    %r = vocare.s32 $f, s32 1\n"
+        "    redde %r\n";
+    MedullaModulus* modulus  = _modulum_legere(piscina, textus);
+             Regio* regio    = regio_generare(piscina);
+           Conexio* conexio  = conexio_creare(piscina, regio);
+            vacuum* sedes;
+
+    CREDO_NECESSE_NON_NIHIL (modulus);
+    CREDO_VERUM (conexio_modulum_addere(conexio, modulus));
+    CREDO_VERUM (conexio_nectere(conexio));
+    CREDO_AEQUALIS_I32 (conexio_numerus_decipularum(conexio), I);
+    CREDO_VERUM (chorda_aequalis_literis(
+        *conexio_decipulam_obtinere(conexio, ZEPHYRUM), "f"));
+    CREDO_AEQUALIS_I32 (conexio_numerus_absentium(conexio), I);
+    CREDO_VERUM (chorda_aequalis_literis(
+        *conexio_absens_obtinere(conexio, ZEPHYRUM),
+        "tabula_absens"));
+    /* sedes extra regionem: nullus octetus globalium eam tegit */
+    sedes = conexio_sedes_quaerere(conexio, _ch("tabula_absens"));
+    CREDO_NON_NIHIL (sedes);
+    CREDO_FALSUM (regio_continet(regio, sedes));
+    regio_destruere(regio);
+}
+
 interior vacuum
 _sectio_signaturae (
     CredoContextus* c)
@@ -572,6 +629,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "viam lectoris", _sectio_tertia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fixturas machinulae (oneratio)", _sectio_quarta, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "data externa absentia", _sectio_absentia, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "signaturae discordes", _sectio_signaturae, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

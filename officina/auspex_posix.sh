@@ -119,6 +119,7 @@ emittere_asserta() {
     done <<< "$TABULA_DIRENT"
     echo "IUNGO_ASSERTA(DT_DIR == 4);"
     echo "IUNGO_ASSERTA(DT_UNKNOWN == 0 && DT_LNK == 10);"
+    echo "IUNGO_ASSERTA(PROT_NONE == 0x00);"
     echo "IUNGO_ASSERTA(PROT_READ == 0x01 && PROT_WRITE == 0x02);"
     # dlfcn (runae U3, 2026-09-28)
     echo "IUNGO_ASSERTA(RTLD_LAZY == 0x1 && RTLD_NOW == 0x2);"

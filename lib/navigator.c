@@ -837,6 +837,7 @@ _dominia (
             perge;
         }
         r = _radix_dominii(_hospes(a->url));
+        d = NIHIL;
         per (j = ZEPHYRUM; j < xar_numerus(o); j++)
         {
             d = (DominiumFavorum*)xar_obtinere(o, j);
@@ -845,7 +846,7 @@ _dominia (
                 frange;
             }
         }
-        si (j < xar_numerus(o))
+        si (d != NIHIL && j < xar_numerus(o))
         {
             d->numerus++;
             perge;
@@ -3737,7 +3738,7 @@ _paginam_pingere (
                        s32  supra;
                        i32  i;
                        i32  j;
-                 character  numeri[XXIV];
+                 character  numeri[XLVIII];
 
     f = _paginas_parare(m);
     si (!f)
@@ -4781,7 +4782,7 @@ navigator_locus_titulus (
 {
      NavigatorMontatio* m;
       NavigatorFigurae* f;
-             character  numeri[XXIV];
+             character  numeri[XLVIII];
 
     m = (NavigatorMontatio*)ctx;
     si (m && _visus(m) == VISUS_EVENTUUM)

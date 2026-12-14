@@ -663,6 +663,32 @@ try:
     credo(open(via).read() == FONS, 'planta: erratum alienum in actis (non compilatoris) rubra vera, reversa')
 except silva.SilvaError as ex:
     credo(False, 'planta: erratum alienum pro fractura aedificationis habitum (%s)' % ex)
+# TECTUM TEMPORIS (M5b II.7c): porta sub planta PENDENS (hic: proles
+# quae nepotem dormientem exspectat) ultra moram necatur CUM POSTERIS,
+# fons restituitur, SilvaError 'PENDET' - eventus tertius, nec ruber
+# nec viridis. Ante hoc planta pendens dies totos volvebat (tres ictus).
+def porta_pendens(v):
+    silva._curre(['sh', '-c', 'sleep 3141 & wait'])
+    return silva.Porta('pendens', True, False, 'pendens', 1, '')
+initium_pendentis = time.time()
+try:
+    silva.planta(via, ANC, PLA, porta_pendens, mora=2)
+    credo(False, 'planta: porta pendens levat')
+except silva.SilvaError as ex:
+    credo('PENDET' in str(ex) and open(via).read() == FONS,
+          'planta: porta pendens nominata ET reversa (%s)' % str(ex)[:90])
+except TypeError as ex:
+    credo(False, 'planta: tectum temporis deest (%s)' % ex)
+credo(time.time() - initium_pendentis < 30,
+      'planta: pendens intra tectum necata (%.1f s)' % (time.time() - initium_pendentis))
+credo(subprocess.run(['pgrep', '-f', 'sleep 3141'], capture_output=True).returncode != 0,
+      'planta: nullus posterus portae pendentis superstes')
+# tectum non tactum: ritus ut prius
+try:
+    r, g = silva.planta(via, ANC, PLA, porta_ficta, mora=60)
+    credo(open(via).read() == FONS, 'planta: sub tecto ampla ritus integer')
+except TypeError as ex:
+    credo(False, 'planta: argumentum mora deest (%s)' % ex)
 
 _grex('umbra: receptum sigillo ligatum')
 via_r = silva.porta_umbra('formator-intra')

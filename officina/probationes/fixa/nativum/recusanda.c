@@ -1,41 +1,30 @@
 /* recusanda.c - fixum lanceatorum (probatio_officina_lanceatores,
  * 'interpretare -nativum'): functio quam dorsum nativum RECUSAT, ut
  * via recusationis lanceatoris (causa in stderr, cursus interpretatus,
- * fructus idem) exemplum stabile habeat. Recursio MUTUA: dorsum
- * functionem in opere vocatam recusat (limes notus M5; functiones
- * bibliothecarum scalares omnes iam nativae sunt - exemplum
- * color_srgb_ad_linearem a T9 gradu II compilatur).
+ * fructus idem) exemplum stabile habeat. setjmp: tabulata interpretis
+ * mutat, ergo dorsum functionem EX CONSILIO recusat ("dorsum:
+ * aedificatum interpretis solius", M5b I.1). Olim exemplum recursio
+ * mutua erat; a M5b II.8 ea compilatur (fixum circulus.c).
  *
- * Usus: interpretare -fons <haec plagula> -nativum fixum_est_par 10 */
+ * Usus: interpretare -fons <haec plagula> -nativum
+ *           fixum_recusanda 10 */
 
 #include "latina.h"
+#include <setjmp.h>
 
 s32
-fixum_est_par (
+fixum_recusanda (
     s32 numerus);
 
 s32
-fixum_est_impar (
-    s32 numerus);
-
-s32
-fixum_est_par (
+fixum_recusanda (
     s32 numerus)
 {
-    si (numerus == ZEPHYRUM)
-    {
-        redde VERUM;
-    }
-    redde fixum_est_impar(numerus - I);
-}
+    jmp_buf sedes;
 
-s32
-fixum_est_impar (
-    s32 numerus)
-{
-    si (numerus == ZEPHYRUM)
+    si (setjmp(sedes) != ZEPHYRUM)
     {
-        redde FALSUM;
+        redde -I;
     }
-    redde fixum_est_par(numerus - I);
+    redde (numerus % II == ZEPHYRUM) ? VERUM : FALSUM;
 }

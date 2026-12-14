@@ -13,8 +13,11 @@
 # unam lineam accipit (decretum Fran 2026-08-06): linea absens =
 # dialectus nondum descriptus, NON dialectus sanus.
 
+# bin/json: instrumentum domus (olim jq); absens -> FILE vacuum,
+# uncus tacet (fabrica-celer.sh absentiam semel per sessionem nuntiat)
+JSON="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/json"
 INPUT=$(cat)
-FILE=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty')
+FILE=$(printf '%s' "$INPUT" | "$JSON" legere tool_input.file_path)
 
 case "$FILE" in
     *.genera) exit 0 ;;
@@ -43,14 +46,16 @@ PORTA="$RADIX/bin/canon_examen"
 
 # porta absens = silentium non est successus tacitus
 if [ ! -x "$PORTA" ]; then
-    jq -n '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:"CANON: bin/canon_examen abest - porta .canon/.stml TACET. Strue: ./tools/canon_struere.sh"}}'
+    "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+        "hookSpecificOutput.additionalContext=CANON: bin/canon_examen abest - porta .canon/.stml TACET. Strue: ./tools/canon_struere.sh"
     exit 0
 fi
 
 # porta stala = iudicium vetus se recens fingens (lex -o /dev/null)
 for f in lib/canon.c include/canon.h tools/canon_examen.c lib/stml.c; do
     if ! [ "$PORTA" -nt "$RADIX/$f" ]; then
-        jq -n '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:"CANON: bin/canon_examen STALUS (fontes recentiores binario) - iudicium non currit. Strue: ./tools/canon_struere.sh"}}'
+        "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+            "hookSpecificOutput.additionalContext=CANON: bin/canon_examen STALUS (fontes recentiores binario) - iudicium non currit. Strue: ./tools/canon_struere.sh"
         exit 0
     fi
 done
@@ -75,9 +80,12 @@ esac
 # aut defectus portae (loquere totum)
 if [ "$STATUS" -eq 2 ]; then
     if printf '%s' "$OUT" | grep -q "canonem in"; then
-        jq -n --arg f "$FILE" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:("CANON: dialectus nondum descriptus - " + $f + " canonem in canones.registrum non habet. Absentia non est sanitas; canon scribendus cum dialectus stabilis erit.")}}'
+        "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+            "hookSpecificOutput.additionalContext=CANON: dialectus nondum descriptus - $FILE canonem in canones.registrum non habet. Absentia non est sanitas; canon scribendus cum dialectus stabilis erit."
     else
-        jq -n --arg o "$OUT" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:("CANON: porta NIHIL iudicavit (exitus II) - defectus portae, non sanitas:\n" + $o)}}'
+        "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+            "hookSpecificOutput.additionalContext=CANON: porta NIHIL iudicavit (exitus II) - defectus portae, non sanitas:
+$OUT"
     fi
     exit 0
 fi
@@ -88,11 +96,16 @@ if [ "$STATUS" -eq 1 ]; then
         ROWS="$ROWS
 $COCTA_NUNTIUS"
     fi
-    jq -n --arg r "$ROWS" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:("CANON (uncus post-editionem): contractus violatus in plagula modo scripta:\n" + $r + "\nCanones: canones.registrum; totum: bin/canon_examen <via>")}}'
+    "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+        "hookSpecificOutput.additionalContext=CANON (uncus post-editionem): contractus violatus in plagula modo scripta:
+$ROWS
+Canones: canones.registrum; totum: bin/canon_examen <via>"
     exit 0
 fi
 
 if [ -n "$COCTA_NUNTIUS" ]; then
-    jq -n --arg r "$COCTA_NUNTIUS" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:("CANON: canon sanus, sed lectores cocti eius RANCIDI:\n" + $r)}}'
+    "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+        "hookSpecificOutput.additionalContext=CANON: canon sanus, sed lectores cocti eius RANCIDI:
+$COCTA_NUNTIUS"
 fi
 exit 0

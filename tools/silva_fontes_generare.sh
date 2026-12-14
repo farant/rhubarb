@@ -38,14 +38,26 @@ trap 'rm -rf "$promptuarium"' EXIT
 
 # exitus aedilis radicis (obiecta) - semel derivatus, deinde e
 # promptuario; manifestum simul scriptum
+# derivare <scopus> <hospes>: hospes praesens manifestum scribit ut ante;
+# ceteri per --varians, sine manifesto (tools/fontes_hospitum.sh)
+. tools/fontes_hospitum.sh
+HOSPES="$(fontes_hospes_praesens)"
 derivare() {
     local clavis
-    clavis="$(echo "$1" | sed 's|/|__|g')"
+    clavis="$(echo "$1" | sed 's|/|__|g').$2"
     if [ ! -f "$promptuarium/$clavis" ]; then
-        if ! ./bin/aedilis "$1" --enumerare --thesaurus build/aedilis/obiecta \
-                --manifestum "$clausurae/$clavis.stml" \
-                > "$promptuarium/$clavis.nov"; then
-            return 1
+        if [ "$2" = "$HOSPES" ]; then
+            if ! ./bin/aedilis "$1" --enumerare --thesaurus build/aedilis/obiecta \
+                    --manifestum "$clausurae/$(echo "$1" | sed 's|/|__|g').stml" \
+                    > "$promptuarium/$clavis.nov"; then
+                return 1
+            fi
+        else
+            if ! ./bin/aedilis "$1" --enumerare --thesaurus build/aedilis/obiecta \
+                    --varians "$(fontes_varians "$2")" \
+                    > "$promptuarium/$clavis.nov"; then
+                return 1
+            fi
         fi
         mv "$promptuarium/$clavis.nov" "$promptuarium/$clavis"
     fi
@@ -68,17 +80,31 @@ for snip in silva/*_fontes_generata.sh; do
     # derivatio EXTRA fistulas - exitus aedilis numquam absorbetur
     # (lectio: $() fistulatum truncare tacite potest)
     acc="silva/build/fontes_acc.$$"
-    : > "$acc"
-    for scopus in $principalia silva/fontes/*.c; do
-        if ! derivare "$scopus" >> "$acc"; then
-            echo "silva_fontes_generare: derivatio fracta in $scopus ($snip)" >&2
-            rm -f "$acc"
-            exit 1
+    partes="$promptuarium/partes"
+    rm -rf "$partes"
+    mkdir -p "$partes"
+    for hospes in $FONTES_HOSPITES; do
+        if ! fontes_computabilis "$hospes"; then
+            if ! fontes_ex_plagula "$snip" RADIX_FONTES "$hospes" \
+                    > "$partes/$hospes"; then
+                echo "silva_fontes_generare: pars $hospes ex $snip legi nequit" >&2
+                exit 1
+            fi
+            continue
         fi
+        : > "$acc"
+        for scopus in $principalia silva/fontes/*.c; do
+            if ! derivare "$scopus" "$hospes" >> "$acc"; then
+                echo "silva_fontes_generare: derivatio fracta in $scopus ($snip, hospes $hospes)" >&2
+                rm -f "$acc"
+                exit 1
+            fi
+        done
+        awk '/^lib\/.*\.c$/ { sub(/^lib\//,""); sub(/\.c$/,""); print }' \
+            "$acc" | LC_ALL=C sort -u > "$partes/$hospes"
+        rm -f "$acc"
     done
-    lista="$(awk '/^lib\/.*\.c$/ { sub(/^lib\//,""); sub(/\.c$/,""); print }' \
-        "$acc" | sort -u)"
-    rm -f "$acc"
+    lista="$(cat "$partes/$HOSPES")"
     if [ -z "$lista" ]; then
         echo "silva_fontes_generare: derivatio vacua ($snip) - recusatum" >&2
         exit 1
@@ -94,11 +120,7 @@ for snip in silva/*_fontes_generata.sh; do
         echo "# $(basename "$snip") - GENERATUM AB AEDILE - NE MANU EDITES"
         echo "# regeneratio: ./tools/silva_fontes_generare.sh"
         echo "# principalia: $principalia"
-        echo "declare -a RADIX_FONTES=("
-        echo "$lista" | while IFS= read -r f; do
-            echo "    \"$f\""
-        done
-        echo ")"
+        fontes_tabulam_scribere RADIX_FONTES "$partes"
     } > "$destinatio"
     echo "$snip scriptum ($(echo "$lista" | wc -l | tr -d ' ') fontes)"
 done

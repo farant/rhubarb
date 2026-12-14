@@ -10,12 +10,9 @@
 #include "base64.h"
 #include "filum.h"
 #include "moneta.h"
+#include "secretum.h"
 
-#include <errno.h>
-#include <fcntl.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #define CUSTODIA_FRENA          MXXIV
 #define CUSTODIA_MORA_BASIS     CCL      /* ms */
@@ -670,38 +667,22 @@ custodia_secretum_parare (
     constans character* via,
                     i8* secretum)
 {
-       integer fd;
-    structura stat st;
-            i8 capsa[CUSTODIA_SECRETUM + I];
-           i32 lecta = 0;
+    SecretumStatus status;
+                i8 capsa[CUSTODIA_SECRETUM + I];
+               i32 lecta = ZEPHYRUM;
 
     si (!via || !secretum)
     {
         redde FALSUM;
     }
-    /* secretum tempore cursus: per librum lectionum fabrica contentum
-     * sigillaret - ergo lectio cruda (exemplar anthropic.clavis) */
-    /* <tolera codex="CANALIS_PRAETERITUS" (>secretum servi */
-    fd = open(via, O_RDONLY | O_NOFOLLOW);
-    si (fd >= 0)
+    /* secretum tempore cursus: lectio cruda per secretum.h, numquam
+     * per librum lectionum. Capacitas uno maior: plagula longior
+     * mensuram exactam fallit */
+    status = secretum_legere(via, capsa, (i32)(CUSTODIA_SECRETUM + I),
+        &lecta);
+    si (status == SECRETUM_BENE)
     {
-        b32 bonum = fstat(fd, &st) == 0 && S_ISREG(st.st_mode)
-            && (st.st_mode & 077) == 0
-            && st.st_size == (off_t)CUSTODIA_SECRETUM;
-
-        dum (bonum && lecta < CUSTODIA_SECRETUM + I)
-        {
-            ssize_t n = read(fd, capsa + lecta,
-                (size_t)(CUSTODIA_SECRETUM + I - lecta));
-
-            si (n <= 0)
-            {
-                frange;
-            }
-            lecta += (i32)n;
-        }
-        close(fd);
-        si (!bonum || lecta != CUSTODIA_SECRETUM)
+        si (lecta != (i32)CUSTODIA_SECRETUM)
         {
             memset(capsa, 0, magnitudo(capsa));
             redde FALSUM;
@@ -710,7 +691,7 @@ custodia_secretum_parare (
         memset(capsa, 0, magnitudo(capsa));
         redde VERUM;
     }
-    si (errno != ENOENT)
+    si (status != SECRETUM_ABEST)
     {
         redde FALSUM;
     }
@@ -718,32 +699,12 @@ custodia_secretum_parare (
     {
         redde FALSUM;
     }
-    /* <tolera codex="CANALIS_PRAETERITUS" (>secretum servi novum */
-    fd = open(via, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
-    si (fd < 0)
+    si (secretum_scribere_novum(via, capsa, (i32)CUSTODIA_SECRETUM)
+        != SECRETUM_BENE)
     {
         memset(capsa, 0, magnitudo(capsa));
         redde FALSUM;
     }
-    dum (lecta < CUSTODIA_SECRETUM)
-    {
-        ssize_t n = write(fd, capsa + lecta,
-            (size_t)(CUSTODIA_SECRETUM - lecta));
-
-        si (n <= 0)
-        {
-            frange;
-        }
-        lecta += (i32)n;
-    }
-    si (lecta != CUSTODIA_SECRETUM || fsync(fd) != 0)
-    {
-        close(fd);
-        (vacuum)filum_delere(via);
-        memset(capsa, 0, magnitudo(capsa));
-        redde FALSUM;
-    }
-    close(fd);
     memcpy(secretum, capsa, CUSTODIA_SECRETUM);
     memset(capsa, 0, magnitudo(capsa));
     redde VERUM;

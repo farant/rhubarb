@@ -1,0 +1,303 @@
+modulus "magnitudines.c"
+
+functio $magnitudines_c.mensura_lit (i64 %t) -> i64
+@initium_0:
+    %n = movere.i64 0
+    salire @dum_proba_1
+@dum_proba_1:
+    %t2 = multiplicare.i64 %n, 1
+    %t3 = addere.i64 %t, %t2
+    %t4 = legere.s8 %t3
+    %t5 = extendere.s8.s32 %t4
+    %t6 = inaequalis.s32 %t5, 0
+    ramus %t6 -> @dum_corpus_2 | @dum_finis_3
+@dum_corpus_2:
+    %t7 = movere.i64 %n
+    %t8 = addere.i64 %n, 1
+    %n = movere.i64 %t8
+    salire @dum_proba_1
+@dum_finis_3:
+    redde %n
+
+functio $in_condicione_vel (s32 %n) -> s64
+@initium_0:
+    %b = arca 16, 1
+    %t2 = movere.s32 1
+    %t3 = minor.s32 %n, 0
+    ramus %t3 -> @vel_finis_5 | @vel_alter_3
+@si_verum_1:
+    %t7 = negare.s32 1
+    %t8 = extendere.s32.s64 %t7
+    redde %t8
+@si_finis_2:
+    %t9 = movere.i64 16
+    redde %t9
+@vel_alter_3:
+    %t4 = movere.i64 16
+    %t5 = amputare.i64.s32 %t4
+    %t6 = maior_aequalis.s32 %n, %t5
+    ramus %t6 -> @vel_finis_5 | @vel_zephyrum_4
+@vel_zephyrum_4:
+    %t2 = movere.s32 0
+    salire @vel_finis_5
+@vel_finis_5:
+    ramus %t2 -> @si_verum_1 | @si_finis_2
+
+functio $in_condicione_vocationis () -> s64
+@initium_0:
+    %b = arca 24, 1
+    %t1 = locus $magnitudines_c.chorda_3
+    %t2 = vocare.i64 $magnitudines_c.mensura_lit, i64 %t1
+    %t3 = movere.i64 24
+    %t4 = maior_aequalis.i64 %t2, %t3
+    ramus %t4 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    %t5 = negare.s32 1
+    %t6 = extendere.s32.s64 %t5
+    redde %t6
+@si_finis_2:
+    %t7 = movere.i64 24
+    redde %t7
+
+functio $in_initiatore () -> s64
+@initium_0:
+    %b = arca 40, 1
+    %t2 = movere.i64 40
+    %t3 = amputare.i64.s32 %t2
+    %k = movere.s32 %t3
+    %t4 = extendere.s32.s64 %k
+    redde %t4
+
+functio $in_ternario () -> s64
+@initium_0:
+    %m = arca 256, 1
+    %n = movere.i64 7
+    %t4 = movere.i64 256
+    %t5 = minor_aequalis.i64 %n, %t4
+    ramus %t5 -> @tern_verum_1 | @tern_falsum_2
+@tern_verum_1:
+    %t3 = movere.i64 %m
+    salire @tern_finis_3
+@tern_falsum_2:
+    %t3 = movere.i64 0
+    salire @tern_finis_3
+@tern_finis_3:
+    %p = movere.i64 %t3
+    %t7 = inaequalis.i64 %p, 0
+    ramus %t7 -> @tern_verum_4 | @tern_falsum_5
+@tern_verum_4:
+    %t8 = movere.i64 256
+    %t6 = movere.s64 %t8
+    salire @tern_finis_6
+@tern_falsum_5:
+    %t9 = negare.s32 1
+    %t10 = extendere.s32.s64 %t9
+    %t6 = movere.s64 %t10
+    salire @tern_finis_6
+@tern_finis_6:
+    redde %t6
+
+functio $tabulae_longitudo () -> s64
+@initium_0:
+    %s = movere.s64 0
+    %t2 = movere.s32 0
+    %i = movere.s32 %t2
+    salire @per_proba_1
+@per_proba_1:
+    %t3 = movere.i64 48
+    %t4 = movere.i64 16
+    %t5 = dividere.i64 %t3, %t4
+    %t6 = amputare.i64.s32 %t5
+    %t7 = minor.s32 %i, %t6
+    ramus %t7 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %t8 = locus $magnitudines_c.TABULA
+    %t9 = extendere.s32.s64 %i
+    %t10 = multiplicare.i64 %t9, 16
+    %t11 = addere.i64 %t8, %t10
+    %t12 = addere.i64 %t11, 8
+    %t13 = legere.s32 %t12
+    %t14 = extendere.s32.s64 %t13
+    %t15 = addere.s64 %s, %t14
+    %s = movere.s64 %t15
+    salire @per_passus_3
+@per_passus_3:
+    %t16 = movere.s32 %i
+    %t17 = addere.s32 %i, 1
+    %i = movere.s32 %t17
+    salire @per_proba_1
+@per_finis_4:
+    %t18 = multiplicare.s64 %s, 100
+    %t19 = movere.i64 48
+    %t20 = movere.i64 16
+    %t21 = dividere.i64 %t19, %t20
+    %t22 = addere.s64 %t18, %t21
+    redde %t22
+
+functio $litterae () -> s64
+@initium_0:
+    %t0 = locus $magnitudines_c.chorda_4
+    %t1 = vocare.i64 $magnitudines_c.mensura_lit, i64 %t0
+    %t2 = movere.i64 6
+    %t3 = maior_aequalis.i64 %t1, %t2
+    ramus %t3 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    %t4 = negare.s32 1
+    %t5 = extendere.s32.s64 %t4
+    redde %t5
+@si_finis_2:
+    %t6 = movere.i64 6
+    redde %t6
+
+functio $structurae () -> s64
+@initium_0:
+    %p = arca 24, 8
+    %n = movere.i64 3
+    %t2 = movere.i64 24
+    %t3 = maior.i64 %n, %t2
+    ramus %t3 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    %t4 = negare.s32 1
+    %t5 = extendere.s32.s64 %t4
+    redde %t5
+@si_finis_2:
+    %t6 = movere.i64 24
+    %t7 = multiplicare.s64 %t6, 100
+    %t8 = movere.i64 12
+    %t9 = addere.s64 %t7, %t8
+    redde %t9
+
+functio $per_monstratorem () -> s64
+@initium_0:
+    %q = arca 24, 8
+    %p = movere.i64 %q
+    %n = movere.i64 3
+    %t3 = movere.i64 12
+    %t4 = minor_aequalis.i64 %n, %t3
+    ramus %t4 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    %t5 = movere.i64 24
+    %t6 = movere.i64 12
+    %t7 = addere.s64 %t5, %t6
+    redde %t7
+@si_finis_2:
+    %t8 = negare.s32 1
+    %t9 = extendere.s32.s64 %t8
+    redde %t9
+
+functio $static_localis () -> s64
+@initium_0:
+    %t1 = movere.i64 9
+    %t2 = subtrahere.i64 %t1, 1
+    %t3 = amputare.i64.s32 %t2
+    %c = movere.s32 %t3
+    %t4 = extendere.s32.s64 %c
+    redde %t4
+
+functio $in_dum () -> s64
+@initium_0:
+    %b = arca 10, 1
+    %i = movere.i64 0
+    salire @dum_proba_1
+@dum_proba_1:
+    %t2 = movere.i64 10
+    %t3 = minor.i64 %i, %t2
+    ramus %t3 -> @dum_corpus_2 | @dum_finis_3
+@dum_corpus_2:
+    %t4 = movere.i64 %i
+    %t5 = addere.i64 %i, 1
+    %i = movere.i64 %t5
+    salire @dum_proba_1
+@dum_finis_3:
+    redde %i
+
+functio $in_per () -> s64
+@initium_0:
+    %v = arca 20, 4
+    %s = movere.s64 0
+    %t3 = movere.s32 0
+    %i = movere.s32 %t3
+    salire @per_proba_1
+@per_proba_1:
+    %t4 = movere.i64 20
+    %t5 = movere.i64 4
+    %t6 = dividere.i64 %t4, %t5
+    %t7 = amputare.i64.s32 %t6
+    %t8 = minor.s32 %i, %t7
+    ramus %t8 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %t9 = movere.s64 %s
+    %t10 = addere.s64 %s, 1
+    %s = movere.s64 %t10
+    salire @per_passus_3
+@per_passus_3:
+    %t11 = movere.s32 %i
+    %t12 = addere.s32 %i, 1
+    %i = movere.s32 %t12
+    salire @per_proba_1
+@per_finis_4:
+    redde %s
+
+functio $typi_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 12
+    redde %t0
+
+functio $typi_localis_initiator () -> s64
+@initium_0:
+    %g = arca 12, 4
+    %t2 = movere.i64 12
+    %n = movere.i64 %t2
+    %t3 = movere.s32 1
+    scribere.s32 %g, %t3
+    %t4 = legere.s32 %g
+    %t5 = extendere.s32.s64 %t4
+    %t6 = addere.s64 %n, %t5
+    redde %t6
+
+functio $typi_scalaris_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 4
+    redde %t0
+
+functio $signi_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 8
+    redde %t0
+
+functio $aciei_localis () -> s64
+@initium_0:
+    %t0 = movere.i64 12
+    redde %t0
+
+functio $in_blocco_interiore () -> s64
+@initium_0:
+    %t1 = movere.i64 16
+    %s = movere.s64 %t1
+    redde %s
+
+datum $magnitudines_c.TABULA magnitudo 48 ordinatio 8
+    octeti 00000000 00000000 01000000 00000000
+    octeti 00000000 00000000 02000000 00000000
+    octeti 00000000 00000000 03000000 00000000
+    relocatio 0 $magnitudines_c.chorda_0
+    relocatio 16 $magnitudines_c.chorda_1
+    relocatio 32 $magnitudines_c.chorda_2
+
+datum $magnitudines_c.chorda_0 magnitudo 2 ordinatio 1
+    octeti 6100
+
+datum $magnitudines_c.chorda_1 magnitudo 2 ordinatio 1
+    octeti 6200
+
+datum $magnitudines_c.chorda_2 magnitudo 2 ordinatio 1
+    octeti 6300
+
+datum $magnitudines_c.chorda_3 magnitudo 4 ordinatio 1
+    octeti 61626300
+
+datum $magnitudines_c.chorda_4 magnitudo 2 ordinatio 1
+    octeti 7800
+
+datum $static_localis.cauda magnitudo 9 ordinatio 1
+    octeti 2f706167 696e6165 00

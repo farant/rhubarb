@@ -212,12 +212,14 @@ declare -a RADIX_FONTES=(
     # genera-datorum D2: identitas actuum (hora, machina)
     "hora_hybrida"
     "machina_posix"
+    "machina"
     "filum"
     "sigillum"
     "lectiones"
     "json"
     "fasti"
     "moneta"
+    "fortuita"   # fons fortuitus systematis (moneta; 2026-12-10)
     "scrinium"
     "codificator_terminalis"
     "manus_ludus"
@@ -225,6 +227,7 @@ declare -a RADIX_FONTES=(
     "vicus"
     "vicus_applicatio"
     "reactor"         # vicus quies T6: fossae laterum in reactore
+    "fossa_posix"   # reactor per fossa.h (porta Windows, 2026-12-11)
     "specula_macos"   # vicus quies T6c: specula libri praeconii
     "aetherophonum"   # sonus S5c: latus theremin (sine sono: porta)
     "antiphonale"     # gabc pars II P6: latus cantus gabc
@@ -294,6 +297,7 @@ declare -a RADIX_FONTES=(
     "aead"           # arca-plan-1 T1: tls13_recordum eo utitur
     "tls13_recordum"
     "fiducia_posix"
+    "fiducia_catena"
     "tls13"
     "tls_bearssl"
     "tls_securetransport_posix"

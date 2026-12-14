@@ -12,9 +12,18 @@
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$RADIX" || exit 0
 
+# bin/json: instrumentum domus quo unci JSON legunt et scribunt (olim
+# jq). Absens = OMNES unci post-editionem tacent; id semel hic dicitur,
+# textu fixo (sine effugiis, quia instrumentum ipsum deest).
+JSON="$RADIX/bin/json"
+if [ ! -x "$JSON" ]; then
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"UNCI: bin/json deest - unci post-editionem (examen, formator, censor, canon, natura, generata) TACENT. Strue: ./tools/json_struere.sh"}}'
+    exit 0
+fi
+
 if [ ! -x bin/fabrica ]; then
-    jq -n --arg r "FABRICA (uncus sessionis): bin/fabrica deest - iudex aedificationis non currit. Strue: ./tools/fabrica_struere.sh" \
-        '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$r}}'
+    "$JSON" condere "hookSpecificOutput.hookEventName=SessionStart" \
+        "hookSpecificOutput.additionalContext=FABRICA (uncus sessionis): bin/fabrica deest - iudex aedificationis non currit. Strue: ./tools/fabrica_struere.sh"
     exit 0
 fi
 
@@ -24,7 +33,7 @@ LINEAE="$(printf '%s\n' "$EFFUSIO" \
     | grep -E '^(STALUM|IGNOTUM) [^:]|^SANATIO:|^  ')"
 [ -z "$LINEAE" ] && exit 0
 
-jq -n --arg r "FABRICA (uncus sessionis, bin/fabrica iudicare celer): artificia NON ex fontibus hodiernis facta - sana ante laborem aut dic Frano:
-$LINEAE" \
-    '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$r}}'
+"$JSON" condere "hookSpecificOutput.hookEventName=SessionStart" \
+        "hookSpecificOutput.additionalContext=FABRICA (uncus sessionis, bin/fabrica iudicare celer): artificia NON ex fontibus hodiernis facta - sana ante laborem aut dic Frano:
+$LINEAE"
 exit 0

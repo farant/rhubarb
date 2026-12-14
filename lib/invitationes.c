@@ -12,8 +12,8 @@
 #include "scrinium.h"
 #include "sigillum.h"
 
+#include "fenestra_tempus.h"
 #include <string.h>
-#include <sys/time.h>
 
 #define OCTETI_CODICIS XVI
 
@@ -47,13 +47,7 @@ hic_manens constans character* constans SCHEMA[] = {
 interior s64
 _tempus_verum_ms (vacuum)
 {
-    structura timeval tv;
-
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior s64

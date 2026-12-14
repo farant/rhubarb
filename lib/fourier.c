@@ -81,7 +81,7 @@ fourier_consilium_creare (
         c->cosinus[k]  = (f32)cos(angulus);
         c->sinus[k]    = (f32)(-sin(angulus));
     }
-    dum ((I << bita) < m)
+    dum (((i32)I << bita) < m)
     {
         bita++;
     }

@@ -250,6 +250,36 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/r2_situla" provenientia="relatio"/>
   </actio>
+  <!-- json: valorem ex JSON legere, objectum condere - locum 'jq' in
+       uncis (.claude/hooks) tenet, ne ab instrumento externo pendeant -->
+  <actio titulus="json" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/json_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/json"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/json/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/json_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/json" provenientia="relatio"/>
+  </actio>
+  <!-- horologium: tempus nunc et arithmetica intervallorum - locum
+       'perl -MTime::HiRes' et 'bc' in scriptis suitarum tenet -->
+  <actio titulus="horologium" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/horologium_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/horologium"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/horologium/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/horologium_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/horologium" provenientia="relatio"/>
+  </actio>
   <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
        volumen, et pictura rei in loco ut latus $world eam pingeret -->
   <actio titulus="mundus" genus="institutio">
@@ -736,7 +766,7 @@
       <verbum! (>./tools/entitates_html_generare.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/entitates_html_generare.sh"/>
-    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
     <exitus via="lib/entitates_html_tabula.c" provenientia="regeneratio"/>
   </actio>
   <!-- tabulae conversionis Display P3 -> sRGB (imago_photographica
@@ -747,7 +777,7 @@
       <verbum! (>./tools/imago_profilum_tabulae.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/imago_profilum_tabulae.sh"/>
-    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
     <exitus via="lib/imago_profilum_tabulae.c" provenientia="regeneratio"/>
   </actio>
   <!-- BearSSL amalgama (tls-bearssl-plan T1, R1): oraculum clang
@@ -780,7 +810,7 @@
     <ingressus genus="plagulae" via="vendor/bearssl/src/x509" suffixa=".c .h"/>
     <ingressus genus="directorium" via="vendor/bearssl/src"/>
     <ingressus genus="plagulae" via="vendor/bearssl/inc" suffixa=".h"/>
-    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
     <ingressus genus="identitas_clang" via="clang"/>
     <!-- promptuarium nominum per fontem (2026-10-23): clavis = octeti
          fontis + capita + argumenta + versio clang; LXII s -> 0.15 s -->

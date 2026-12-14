@@ -5,6 +5,9 @@
 #
 # Usage:
 #   ./officina/cursor.sh            # ex radice repositorii
+#   ./officina/cursor.sh -porta     # suitae indicis solae contra
+#       nativam ex arbore praesenti (porta 'cursor':
+#       officina/cursor_porta.sh)
 #   ./officina/cursor.sh -celer ... # variante VELOCI (-O2 + LTO,
 #       ~3.6x mensuratum; obiecta in build/celer/ - numquam mixta
 #       cum -O0!) - pro cursibus benedictionis lapifex-classis.
@@ -91,5 +94,22 @@ source "$RADIX_DIR/tools/instrumentum_nectere.sh"
 instrumentum_nectere "$CURSOR_BIN" "$CURSOR_SRC" $obj_files \
     "$OFF_DIR"/instrumenta/*.h "$OFF_DIR"/instrumenta/principalia/*.h -- \
     "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$CURSOR_SRC" $obj_files || exit 1
+
+# -porta sine -nativa: effusio nativa suitarum INDICIS ex arbore
+# praesenti capitur (captare.sh -transitus) antequam cursor confert
+PORTA=0
+NATIVA_DATA=0
+INDEX="$OFF_DIR/probationes/fixa/cursor_transitus.txt"
+PRIOR=""
+for arg in "$@"; do
+    [ "$arg" = "-porta" ] && PORTA=1
+    [ "$arg" = "-nativa" ] && NATIVA_DATA=1
+    [ "$PRIOR" = "-transitus" ] && INDEX="$arg"
+    PRIOR="$arg"
+done
+if [ $PORTA -eq 1 ] && [ $NATIVA_DATA -eq 0 ]; then
+    (cd "$RADIX_DIR" && ./officina/captare.sh -transitus "$INDEX") \
+        >&2 || exit 1
+fi
 
 exec "$CURSOR_BIN" "$@"

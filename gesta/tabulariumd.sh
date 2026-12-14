@@ -20,6 +20,8 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# HOSPES_MATHEMATICA: -lm extra macOS (sqlite FTS5 log vocat)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 declare -a INCLUDE_FLAGS=(
     "-I$RADIX_DIR/include" "-I$GESTA_DIR/fontes"
@@ -105,7 +107,7 @@ for o in $obj_files; do
 done
 if [ ! -f "$BIN" ] || ! [ "$BIN" -nt "$main_src" ] || [ -n "$obj_recentius" ] || fons_stalus tabulariumd_principale "$BIN"; then
     echo "  [nexus] tabulariumd" >&2
-    clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$main_src" $obj_files -o "$BIN" >&2 || exit 1
+    clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$main_src" $obj_files $HOSPES_MATHEMATICA -o "$BIN" >&2 || exit 1
 fi
 
 # vigilia: manifestum proprium (tabulariumd.vigilia) - resident

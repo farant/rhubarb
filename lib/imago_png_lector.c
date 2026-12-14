@@ -899,7 +899,7 @@ imago_png_lector_aperire (
 
         si (   tabula_positus         == 0 || tabula_longitudo == 0
             || tabula_longitudo % III != 0
-            || tabula_longitudo / III > (I << caput.profunditas))
+            || tabula_longitudo / III > ((i32)I << caput.profunditas))
         {
             _recusare(relatio, IMAGO_STATUS_CAPUT_MALUM,
                 tabula_positus == 0 ? "tabula colorum absens"

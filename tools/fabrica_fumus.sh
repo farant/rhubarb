@@ -403,16 +403,21 @@ if [ "$rc1" -eq 0 ] && grep -q '^RECENS o/probatio_a ' "$T/o" && grep -q '^RECEN
 
 # XXVIII-XXX (plan 2 T6): sanare simul. gen.sh dormit SOLUM in loco
 # (sub iudice FABRICA_SCRIPTURA ponitur): tempus = schedula, non iudicium
-nunc () { perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/horologium.sh"
+nunc () { hor_nunc; }
 simul_radix () {   # $1: actiones "titulus:tuta" ..., $2: dependens extra
     radix '<fabrica titulus="t"><subsystema via="."/></fabrica>'
     mkdir -p "$T/r/o"
-    cat > "$T/r/gen.sh" <<'GEN'
+    # via horologii in scriptum infigitur: fabrica ambitum actionis
+    # non necessario tradit
+    printf 'H=%q\n' "$HOROLOGIUM" > "$T/r/gen.sh"
+    cat >> "$T/r/gen.sh" <<'GEN'
+hn () { if [ -n "$H" ]; then "$H" nunc; else date +%s; fi; }
 n="$1"; D="${FABRICA_SCRIPTURA:-.}"; mkdir -p "$D/o"
 if [ -z "${FABRICA_SCRIPTURA:-}" ]; then
-    mkdir -p "v/$n"; perl -MTime::HiRes=time -e 'printf "%.3f\n", time' > "v/$n/initium"
+    mkdir -p "v/$n"; hn > "v/$n/initium"
     sleep "${MORA:-2}"
-    perl -MTime::HiRes=time -e 'printf "%.3f\n", time' > "v/$n/finis"
+    hn > "v/$n/finis"
     [ "$n" = "${FRANGE:-}" ] && exit 3
 fi
 printf '%s\n' "$n" > "$D/o/$n"
@@ -431,8 +436,8 @@ GEN
 }
 simul_radix "a:t b:t c:t d:t"
 t0=$(nunc); (cd "$T/r" && FABRICA_FILA=4 "$F" sanare) > "$T/o" 2>&1; rc=$?; t1=$(nunc)
-dur=$(echo "$t1 - $t0" | bc)
-if [ "$rc" -eq 0 ] && [ "$(grep -c '^SANATUM' "$T/o")" -eq 4 ] && [ "$(echo "$dur < 4" | bc)" -eq 1 ]; then echo "  XXVIII simul: IV x II s in $dur s     OK"; else echo "  XXVIII FRACTUM (rc=$rc, $dur s)"; cat "$T/o"; fracta=1; fi
+dur=$(hor_differentia "$t1" "$t0")
+if [ "$rc" -eq 0 ] && [ "$(grep -c '^SANATUM' "$T/o")" -eq 4 ] && hor_minor "$dur" 4; then echo "  XXVIII simul: IV x II s in $dur s     OK"; else echo "  XXVIII FRACTUM (rc=$rc, $dur s)"; cat "$T/o"; fracta=1; fi
 
 simul_radix "a:t b:t c:t d:t" '  <actio titulus="e" genus="generator" lectiones="verum">\n    <mandatum>\n      <verbum! (>sh\n      <verbum! (>gen.sh\n      <verbum! (>e\n    </mandatum>\n    <vestigium via="v/e"/>\n    <ingressus genus="fasciculus" via="o/b"/>\n    <exitus via="o/e" provenientia="regeneratio"/>\n  </actio>\n'
 printf 'vetus\n' > "$T/r/o/e"
@@ -446,7 +451,7 @@ tangit=0
 ui=$(cat "$T/r/v/u/initium" 2>/dev/null || echo 0); uf=$(cat "$T/r/v/u/finis" 2>/dev/null || echo 0)
 for n in a b c; do
     i=$(cat "$T/r/v/$n/initium" 2>/dev/null || echo 0); f=$(cat "$T/r/v/$n/finis" 2>/dev/null || echo 0)
-    [ "$(echo "$i < $uf && $ui < $f" | bc)" -eq 1 ] && tangit=1
+    hor_minor "$i" "$uf" && hor_minor "$ui" "$f" && tangit=1
 done
 if [ "$rc" -eq 0 ] && [ "$(grep -c '^SANATUM' "$T/o")" -eq 4 ] && [ "$tangit" -eq 0 ] && [ "$ui" != 0 ]; then echo "  XXX  non tuta numquam simul           OK"; else echo "  XXX  FRACTUM (rc=$rc, tangit=$tangit)"; cat "$T/o"; fracta=1; fi
 
@@ -459,9 +464,9 @@ printf '%s\n' "$n" > "$D/o/$n"
 GEN
 printf 'a\n' > "$T/r/o/a"; printf 'b\n' > "$T/r/o/b"
 t0=$(nunc); (cd "$T/r" && FABRICA_FILA=4 "$F" iudicare -plenus -omnia) > "$T/o" 2>&1; rc=$?; t1=$(nunc)
-dur=$(echo "$t1 - $t0" | bc)
+dur=$(hor_differentia "$t1" "$t0")
 if [ "$rc" -eq 1 ] && grep -q '^RECENS o/a ' "$T/o" && grep -q '^RECENS o/b ' "$T/o" \
-   && grep -q '^STALUM o/c ' "$T/o" && grep -q '^STALUM o/d ' "$T/o" && [ "$(echo "$dur < 4" | bc)" -eq 1 ]; then echo "  XXXI iudicium simul: IV x II s in $dur s OK"; else echo "  XXXI FRACTUM (rc=$rc, $dur s)"; cat "$T/o"; fracta=1; fi
+   && grep -q '^STALUM o/c ' "$T/o" && grep -q '^STALUM o/d ' "$T/o" && hor_minor "$dur" 4; then echo "  XXXI iudicium simul: IV x II s in $dur s OK"; else echo "  XXXI FRACTUM (rc=$rc, $dur s)"; cat "$T/o"; fracta=1; fi
 
 # XXXII (parcum ...9XNXY, 2026-10-05): DECLARATIONES CONTRA CANONEM.
 # aedificatio.canon post fabrica slice 3 stalus erat (VI vitia in

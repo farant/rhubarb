@@ -12,7 +12,8 @@ fi
 # initium scripti (2026-10-22): mensor_suitae 'totum' hinc metitur, ut
 # praevolatus (totum - compilatio - cursus) PRAEPARATIONEM obiectorum
 # ante ansam probationum nominet (olim ab ansa ipsa - invisa)
-SUITA_INITIUM="$(perl -MTime::HiRes -e 'print Time::HiRes::time')"
+source "$(dirname "$0")/../tools/horologium.sh"
+SUITA_INITIUM="$(hor_nunc)"
 
 # briar/compile_probationes.sh - Probationes thistle (cliens materiae; md consumit)
 #
@@ -57,6 +58,8 @@ fi
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes_inodi (olim stat -f, forma BSD sola)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 
 declare -a INCLUDE_FLAGS=(
@@ -108,10 +111,13 @@ declare -a RADIX_FONTES=(
     "scrinium"
     "flatura"
     "moneta"
+    "fortuita"       # fons fortuitus systematis (moneta; 2026-12-10)
     "fasti"
     "volumen"
     "hora_hybrida"   # volumen D2: identitas actuum
+    "fenestra_tempus_macos"   # tempus parietis (moneta, hora_hybrida; 2026-12-09)
     "machina_posix"
+    "machina"
     "silex"
     # briar -app (spec par. 4.8): fasciculum et quae trahit
     # (bin/aedilis lib/fasciculum.c --partes, 2026-09-14; plist super
@@ -129,6 +135,12 @@ declare -a RADIX_FONTES=(
     "imago_png"
     "icones"
 )
+# Extra macOS: variantes posix (memoria_processus, fenestra_tempus) -
+# variantes macOS capita Apple includunt. Nomina solum mutantur;
+# quae variantes posix praeterea trahunt (filum) iam in indice stant.
+if [ "$HOSPES" != "macos" ]; then
+    RADIX_FONTES=("${RADIX_FONTES[@]/%_macos/_posix}")
+fi
 
 # --obiecta (fabrica 1b T5): SOLA obiecta briar/build/*.o (cum
 # adiumentis) struuntur, exitus 0 - nulla probatio. Actio 'obiecta_briar'
@@ -265,11 +277,11 @@ for src in "$BRIAR_DIR"/probationes/*.c; do
     case "$base" in probatio_*) continue ;; esac
     _vocatio_addere "$src" "$BUILD_DIR/$base.o" "${INCLUDE_FLAGS[@]}"
 done
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _cursor_plures_currere "$VOCATIONES"; then
     echo "FRACTA: obiecta (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 
 # metra suitae in volumen mensoris (tools/mensor_suitae.sh; praefixum

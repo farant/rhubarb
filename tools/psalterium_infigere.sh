@@ -37,7 +37,7 @@ mkdir -p "$RADIX/lib" || exit 2
     printf '};\n\n'
     printf 'interior constans insignatus character _octeti[] = {\n'
     cat "${PLAGULAE[@]}" | od -An -v -tx1 \
-        | awk '{ s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s }'
+        | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
     printf '};\n\n'
     printf 'interior chorda\n_copia (\n         i32  initium,\n         i32  finis,\n     Piscina* piscina)\n{\n'
     printf '    chorda c;\n\n'

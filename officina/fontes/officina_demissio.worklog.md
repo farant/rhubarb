@@ -341,3 +341,129 @@ register in a 64-bit use ("registrum s32 in usu 64"), EXCEPT the count
 operand of a 64-bit shift: aarch64 LSLV/LSRV/ASRV read the count mod 64,
 and a count >= 64 is undefined behavior in C anyway, so the upper 32 bits
 never matter. No sxtw is needed anywhere.
+
+## 2026-11-16 — "magnitudo inaestimabilis" was silva's, not ours (M5b I.6)
+
+The plan expected to classify the `sizeof` stops by operand form and
+fix them here (around the MAGNITUDO_EXPRESSIONIS case). The
+classification showed one class, independent of form: the operand's
+recorded type was the ERROR type by the time we asked for it,
+because silva's constant evaluator had re-typed it after the scopes
+were closed (silva_c89_semantica worklog, same date). The fix is in
+silva; this file is unchanged. The comment at our case ("NON per
+aestimatorem: scopi post analysim clausi") was describing the same
+hazard from our side.
+
+Fixture `fixa/magnitudines.c` + golden `magnitudines.medulla`:
+eleven functions with a `sizeof` where flow analysis visits it
+(conditions, initializers, loops, the table-length idiom, a string
+literal). Zero stops; the machine returns the values clang gives for
+the same file (pinned in the machine suite).
+
+Tool: `fusor.sh -causa` now prints the function beside the line. The
+line alone was useless for this cause: it is the line of the first
+token, and `magnitudo` is a macro, so every hit read `latina.h:42`.
+
+## 2026-11-16 — `sizeof(T)` of a block-scope type; the test helper now uses the real pipeline (M5b I.6b)
+
+Second half of the "magnitudo inaestimabilis" story, again fixed in
+silva (its worklog, same date): `sizeof(T)` where `T` is declared
+inside the function. Our MAGNITUDO_TYPI case is unchanged - it still
+asks silva's constant evaluator, which now finds the type recorded
+during analysis.
+
+`fixa/magnitudines.c` gained six functions (typedef struct, the same
+in an initializer, `typedef int`, a struct tag, an array typedef, use
+in an inner block); golden regenerated, clang's values pinned in the
+machine suite.
+
+**The lowering suite's `_demittere` helper changed:** it parsed
+without an oraculum and analysed without the clausura, which is not
+what fusor, cursor and interpretare do. On that path a local type
+name stays undecided and `sizeof(T)` stops regardless of silva's
+fix. The helper now parses with an oraculum and calls
+`silva_c89_semantica_analysare_clausa`. The four older goldens
+(scalaria, fluxus, aggregata, statica) are byte-identical under the
+new path.
+
+## 2026-11-17 - M5b I.7: officina's lexicon, one function
+
+`officina_lexicon_componere` builds the system text the world
+launchers hand to silva: ISO file + newline + POSIX file +
+`OFFICINA_LEXICON_SUFFIXUM`. cursor, fusor and interpretare each had
+their own copy of the concatenation; they now call this.
+
+The suffix is `#undef __ARM_FEATURE_SHA2`. silva's lexicon defines
+that macro on purpose so examen judges the NEON branch of
+lib/sigillum.c (Fran's decree 2026-10-20, include/postulata_neon.h).
+The launchers load the whole POSIX file, so lowering took the NEON
+branch and stopped on `vld1q_u32` (24 suites). With the suffix,
+lowering takes the portable branch. Named difference: the
+interpreter runs the portable SHA-256, a clang binary the vector
+one. probatio_sigillum already compares the two natively.
+
+NOT changed: `officina/instrumenta/praeparator.c`. It composes the
+lexicon per file through silva and is shared with legatus (the
+language server) and vindex, whose verdicts must keep judging the
+vector branch. Consequence: an interactive session that loads
+sigillum.c still stops on `vld1q_u32`. An opt-in field set only by
+sessions would close that; not built.
+
+Plant: suffix reduced to a newline -> unit section "lexicon
+officinae" red and launcher section "cursor sigillum" red.
+
+## 2026-11-30 — M5b II.1: address constants in static initialisers; an incomplete image is never read silently
+
+**The fault.** A file-scope initialiser that `_imaginem_scribere`
+could not evaluate was only NOTED (`_notare` outside a function =
+a module cause the fusor counts) and the bytes stayed zero. Nothing
+halted at run time. Inside a function the same failure is a SISTERE.
+Found through five root suites whose assertions failed interpreted:
+`offsetof` tables read 0 for every member (sonitus, calendarium,
+cantus through sonitus).
+
+**Three forms were not evaluated; all three are now.**
+1. `&` of a member path on a NULL base, the lexicon's `offsetof`:
+   `(size_t)&(((T*)0)->a.b[2])`. New `_locus_nullus` ->
+   `_via_nulla` -> `_basis_nulla`. Tried BEFORE the relocation
+   branch; the result is a plain integer of the field's width. The
+   base must be a null pointer constant: `&((T*)8)->b` is NOT taken
+   (clang folds it to 12; we leave it incomplete rather than return
+   a bare offset).
+2. Address plus or minus an integer constant: `octeti + 3`,
+   `5 + octeti`, `octeti + 7 - 1`. A BINARIUM case in
+   `_inscriptio_statica`, addend scaled by the element size of the
+   address side. `integer - address` is refused.
+   lib/fiducia_diffisa_tabula.c (1258 rows of `octeti + n`) was
+   lowered with every pointer zero until now; no red suite pointed
+   at it because both fiducia suites stop earlier at `pipe`.
+3. The address of a FUNCTION-LOCAL static in another local static's
+   initialiser (`{ "x", NIHIL, politica_mala }` in
+   probatio_unitates.c). `_locum_staticum` refused every symbol with
+   depth > 0; it now takes the datum symbol from the local's sedes
+   (`index_symboli_moduli`). An automatic local is still refused.
+
+**The rule (Fran, 2026-11-30).** A global whose initialiser is still
+unevaluable is recorded in `Demissio.manca`; every later use of it in
+the same module (value or address, the two global-reference sites)
+emits SISTERE `datum initiatore inaestimabili: <titulus>`. The module
+note stays, so the fusor count is unchanged in meaning.
+
+**Limits, named.**
+- A use BEFORE the initialised definition (a tentative declaration
+  first, the table later) is not caught: the pass is single and in
+  source order.
+- A use from ANOTHER module is not caught. Decided with Fran: it is
+  done together with the ledger wish for unresolved external data
+  (01M7NECY), by withholding the definition, so the medulla text
+  format gains no word. No instance in the world today
+  (lib/tabula_nodorum_data.c is outside it).
+- Pointer difference inside one object
+  (`(char*)&s.b - (char*)&s.a`) stays unevaluable; the test uses it
+  as the incomplete case.
+
+**Tests.** fixa/inscriptiones.c (nine functions, clang's values
+8 12 3 16 8 54 14 15 22 pinned in the machinula section
+"inscriptiones"); demissio sections for the golden and "imago
+statica incompleta" (two readers halt by name, a third function is
+untouched, a non-null base is not an offset).

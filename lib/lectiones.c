@@ -6,12 +6,28 @@
  * fork descriptorem patris heredat - O_APPEND lineas integras servat.
  */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "lectiones.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+/* lexicon POSIX super CRT Microsoft. _O_BINARY: finis lineae numquam
+ * convertitur. _O_NOINHERIT locum O_CLOEXEC tenet. NB: O_APPEND hic
+ * quaerit-tum-scribit, non atomice inter processus ut in POSIX. */
+nomen integer ssize_t;
+#define O_CLOEXEC (_O_NOINHERIT | _O_BINARY)
+#define _LECTIONES_MODUS (_S_IREAD | _S_IWRITE)
+#define open _open
+#define close _close
+#define write(d, b, m) _write((d), (b), (insignatus integer)(m))
+#else
 #include <unistd.h>
+#define _LECTIONES_MODUS 0644
+#endif
 #include <sys/stat.h>
 
 
@@ -168,7 +184,7 @@ _lectionem_notare (
         /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
          * liber lectionum ipse (se ipsum non notat) */
         _descriptor = open(liber, O_WRONLY | O_APPEND | O_CREAT
-            | O_CLOEXEC, 0644);
+            | O_CLOEXEC, _LECTIONES_MODUS);
         si (_descriptor < 0)
         {
             redde;
@@ -183,6 +199,21 @@ _lectionem_notare (
     linea[0] = _littera(genus);
     linea[I] = '\t';
     memcpy(linea + II, via, mensura_viae);
+#ifdef _WIN32
+    /* viae domus per "/" separantur: vocantes alieni (sqlite) vias cum
+     * '\\' dant, et liber unam formam teneat */
+    {
+        memoriae_index k;
+
+        per (k = ZEPHYRUM; k < mensura_viae; k++)
+        {
+            si (linea[II + k] == '\\')
+            {
+                linea[II + k] = '/';
+            }
+        }
+    }
+#endif
     linea[II + mensura_viae] = '\n';
     si (_linea_iam_scripta(linea, mensura_viae + III))
     {
@@ -292,3 +323,31 @@ lectiones_stat (
     }
     redde r;
 }
+
+#ifdef _WIN32
+s64
+lectiones_mtempus_ns_windows (
+    constans character* via)
+{
+    WIN32_FILE_ATTRIBUTE_DATA attributa;
+               ULARGE_INTEGER tempus;
+               ULARGE_INTEGER epocha;
+
+    si (   via == NIHIL
+        || !GetFileAttributesExA(via, GetFileExInfoStandard,
+               &attributa))
+    {
+        redde (s64)ZEPHYRUM;
+    }
+    tempus.LowPart   = attributa.ftLastWriteTime.dwLowDateTime;
+    tempus.HighPart  = attributa.ftLastWriteTime.dwHighDateTime;
+    /* FILETIME: centena nanosecundorum ab anno 1601; epocha Unix
+     * 11644473600 secundis posterior */
+    epocha.QuadPart = (ULONGLONG)116444736 * (ULONGLONG)1000000000;
+    si (tempus.QuadPart < epocha.QuadPart)
+    {
+        redde (s64)ZEPHYRUM;
+    }
+    redde (s64)((tempus.QuadPart - epocha.QuadPart) * (ULONGLONG)100);
+}
+#endif

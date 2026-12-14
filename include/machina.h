@@ -43,6 +43,8 @@
 #include "chorda.h"
 #include "piscina.h"
 
+/* <aedilis corpus="lib/machina.c"/> */
+
 /* XVI litterae hex = LXIV bita entropiae - collisio inter machinas
  * paucas impossibilis, et in tabulis legibile manet */
 #define MACHINA_IDENTITAS_LONGITUDO XVI
@@ -126,6 +128,11 @@ machina_identitas_ex_plagula (
  *   II'. iOS: $HOME/Library/.rhubarb/machina (idem; HOME =
  *        receptaculum applicationis, Library/ servatur; testa-ios R2)
  *   III. Linux: /etc/machine-id
+ *   IV.  Windows: MachineGuid in registro systematis
+ *        (HKLM\SOFTWARE\Microsoft\Cryptography) - id quod
+ *        /etc/machine-id Linux est: in institutione systematis semel
+ *        scriptum. Institutio nova aut imago clonata id mutat aut
+ *        communicat.
  *
  * Nullus praesto (Android sine HOME quoque)? Chorda VACUA - vide
  * RECUSAT supra.

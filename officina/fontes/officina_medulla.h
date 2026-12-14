@@ -419,6 +419,15 @@ medulla_datum_creare (
             chorda  titulus,
                i32  magnitudo_octetorum,
                i32  ordinatio);
+
+/* definitionem dati NOVISSIMI retrahere: symbolum iterum EXTERNUM
+ * fit (M5b II.1b - globale exportatum imagine manca non definitur,
+ * ut moduli alii insolutum videant). FALSUM si datum non novissimum
+ * moduli est (nihil mutatur). */
+b32
+medulla_datum_retrahere (
+    MedullaModulus* modulus,
+      MedullaDatum* datum);
 b32
 medulla_datum_scribere (
     MedullaDatum* datum,

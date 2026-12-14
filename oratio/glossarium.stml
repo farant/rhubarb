@@ -2272,4 +2272,26 @@
   <vocabulum lemma="wtpt" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag ICC wtpt (punctum album); imago_photographica 2026-12-04"/>
   <vocabulum lemma="rxyz" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag ICC rXYZ (primaria rubra); imago_photographica 2026-12-04"/>
   <vocabulum lemma="s15fixed16" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="typus ICC s15Fixed16Number; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="msvc" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="compilator Microsoft Visual C (cl.exe); porta Windows 2026-12-09"/>
+  <vocabulum lemma="ntfs" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="systema plagularum Windows; directoria alphabetice enumerat; porta Windows 2026-12-09"/>
+  <vocabulum lemma="wsl2" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="Windows Subsystem for Linux, versio II; porta Windows 2026-12-09"/>
+  <vocabulum lemma="win64" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="Windows LXIV bitorum; porta Windows 2026-12-09"/>
+  <vocabulum lemma="llp64" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="exemplar datorum Win64: long XXXII bitorum, long long et monstrator LXIV; porta Windows 2026-12-09"/>
+  <vocabulum lemma="vcvars" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="vcvars64.bat: scriptum ambitus Visual Studio; porta Windows 2026-12-09"/>
+  <vocabulum lemma="vswhere" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="vswhere.exe: inventor installationum Visual Studio; porta Windows 2026-12-09"/>
+  <vocabulum lemma="readdir" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX enumerationis directorii; porta Windows 2026-12-09"/>
+  <vocabulum lemma="closedir" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: directorium claudere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="getpid" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: identitas processus; porta Windows 2026-12-09"/>
+  <vocabulum lemma="setenv" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: variabilem ambitus ponere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="unsetenv" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: variabilem ambitus tollere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="popen" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: processum cum canali aperire; porta Windows 2026-12-09"/>
+  <vocabulum lemma="pclose" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: canalem popen claudere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="createprocess" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="CreateProcess: functio Win32 processum creandi; porta Windows 2026-12-09"/>
+  <vocabulum lemma="findfirstfilea" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="FindFirstFileA: functio Win32 enumerationis directorii; porta Windows 2026-12-09"/>
+  <vocabulum lemma="findnextfilea" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="FindNextFileA: functio Win32, introitus proximus; porta Windows 2026-12-09"/>
+  <vocabulum lemma="queryperformancecounter" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="QueryPerformanceCounter: horologium monotonicum Win32; porta Windows 2026-12-09"/>
+  <vocabulum lemma="getsystemtimeasfiletime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="GetSystemTimeAsFileTime: tempus parietis Win32; porta Windows 2026-12-09"/>
+  <vocabulum lemma="reparse" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="reparse point: nexus symbolicus et similia in NTFS; porta Windows 2026-12-09"/>
+  <vocabulum lemma="noinherit" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="_O_NOINHERIT: vexillum CRT Microsoft, locum O_CLOEXEC tenens; porta Windows 2026-12-09"/>
+  <vocabulum lemma="dirent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="struct dirent POSIX: lib/credo_windows.h eam super Win32 definit; porta Windows 2026-12-09"/>
 </glossarium>

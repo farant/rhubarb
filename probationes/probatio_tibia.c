@@ -511,16 +511,19 @@ _vestigium (
 }
 
 /* praeparata vetera (genus UNDA) octetim eadem ac ante genera nova
- * (vestigia 2026-10-23, ante CHORDA et FM computata) */
+ * (vestigia 2026-10-23, ante CHORDA et FM computata; aether et
+ * quadrans iterum fixa 2026-12-01, officina M5b II.3:
+ * -ffp-contract=off in vexillis - olim ab instructo fuso arm64
+ * pendebant, tools/vexilla.sh) */
 interior vacuum
 _sectio_vetera (
     CredoContextus* c)
 {
     (vacuum)c;
     CREDO_VERUM (_vestigium(tibia_praeparatum("aether"))
-                 == 17283308480231307402ULL);
+                 == 853124671499037718ULL);
     CREDO_VERUM (_vestigium(tibia_praeparatum("quadrans"))
-                 == 11789016554117580620ULL);
+                 == 13646628651947819356ULL);
     CREDO_VERUM (_vestigium(tibia_praeparatum("triangulum"))
                  == 398703613805126966ULL);
 }

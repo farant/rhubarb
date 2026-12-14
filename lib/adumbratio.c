@@ -142,7 +142,7 @@ vitium_ponere (
     sprintf(textus, "linea %u: %s '%.*s'", (insignatus integer)linea,
         nuntius,
         (integer)(verbum.mensura < C ? verbum.mensura : C),
-        (constans character*)verbum.datum);
+        verbum.datum != NIHIL ? (constans character*)verbum.datum : "");
     f->vitium = chorda_ex_literis(textus, f->piscina);
 }
 

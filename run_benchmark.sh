@@ -9,6 +9,8 @@
 # Compiler flags
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$(dirname "$0")/tools/vexilla.sh"
+# tempus et quotientes: bin/horologium (olim perl -MTime::HiRes et bc)
+source "$(dirname "$0")/tools/horologium.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}" "-O2")
 
 # Include paths
@@ -101,24 +103,24 @@ perl -e '
 ' "$MEGABYTES" > "$TEMP_FILE" 2>/dev/null
 
 FILESIZE=$(wc -c < "$TEMP_FILE" | tr -d ' ')
-FILEMB=$(echo "scale=1; $FILESIZE / 1048576" | bc)
+FILEMB=$(hor_quotiens "$FILESIZE" 1048576)
 
 echo "  Test data: ${FILEMB} MB"
 
 # Benchmark gzip -1
-START=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+START=$(hor_nunc)
 gzip -1 < "$TEMP_FILE" > /dev/null
-END=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-ELAPSED=$(echo "$END - $START" | bc)
-MB_SEC=$(echo "scale=1; $FILEMB / $ELAPSED" | bc 2>/dev/null || echo "?")
+END=$(hor_nunc)
+ELAPSED=$(hor_differentia "$END" "$START")
+MB_SEC=$(hor_quotiens "$FILEMB" "$ELAPSED" 2>/dev/null || echo "?")
 echo "  gzip -1:   ${ELAPSED}s  ${MB_SEC} MB/s"
 
 # Benchmark gzip -6
-START=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
+START=$(hor_nunc)
 gzip -6 < "$TEMP_FILE" > /dev/null
-END=$(perl -MTime::HiRes -e 'print Time::HiRes::time')
-ELAPSED=$(echo "$END - $START" | bc)
-MB_SEC=$(echo "scale=1; $FILEMB / $ELAPSED" | bc 2>/dev/null || echo "?")
+END=$(hor_nunc)
+ELAPSED=$(hor_differentia "$END" "$START")
+MB_SEC=$(hor_quotiens "$FILEMB" "$ELAPSED" 2>/dev/null || echo "?")
 echo "  gzip -6:   ${ELAPSED}s  ${MB_SEC} MB/s"
 
 rm -f "$TEMP_FILE"

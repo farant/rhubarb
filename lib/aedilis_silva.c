@@ -11,6 +11,10 @@
 
 /* getpid: plagulae temporariae per processum */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#define getpid _getpid
+#endif
 #include "latina.h"
 #include "lectiones.h"
 #include "piscina.h"
@@ -28,7 +32,9 @@
 #include "silva.h"
 
 #include <stdio.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 

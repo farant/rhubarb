@@ -5,10 +5,17 @@
  * vendicatae in lib/. Regenerare: silva/amalgamare.sh
  */
 
+/* ANTE capita systematis (ut postulata_posix.h in fontibus):
+ * glibc sub -std=c89 snprintf et cetera celat nisi hoc
+ * definitum est ANTE primum caput. Definitio infra (ex
+ * postulata_posix.h verbatim) eadem est - iteratio licita. */
+#define _DEFAULT_SOURCE 1
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <errno.h>
 #include <time.h>
 
 /* ================= silva.h (verbatim) ================= */
@@ -27304,11 +27311,11 @@ _commutationem_perscrutari (
                                    "non-nihil") != NIHIL;
             est_forma        = _bracchii_est_forma(bracchium,
                                                    &est_nodus, &forma);
-            formae = (est != NIHIL ? I : ZEPHYRUM)
+            formae = (i32)(  (est != NIHIL ? I : ZEPHYRUM)
                    + (tag != NIHIL ? I : ZEPHYRUM)
                    + (habet_nihil ? I : ZEPHYRUM)
                    + (habet_non_nihil ? I : ZEPHYRUM)
-                   + (est_forma != ZEPHYRUM ? I : ZEPHYRUM);
+                   + (est_forma != ZEPHYRUM ? I : ZEPHYRUM));
             si (formae != I || est_forma == II)
             {
                 _vitium_ponere(ctx,
@@ -50559,6 +50566,58 @@ silva_extentum_continens (
     redde (optimum != NIHIL) ? optimum->lamina : NIHIL;
 }
 
+/* Gradus praebitionis sub clave BASENAME (2026-12-09): 0 = caput
+ * publicum (membrum viae "include"), II = fixum (membrum viae "fixa";
+ * fixum praevalet), I = cetera. Via relativa aut absoluta. Idem ordo ac
+ * nexus_ordines_capitis_gradus (instrumenta, 2026-09-07) - hic in
+ * UNA sede ubi "primus vincit" deciditur, ne quodque instrumentum
+ * ordinem praebendi ipsum curet.
+ *
+ * CUR: tria latina.h in arbore sunt (verum + duo fixa). Sub "primus
+ * vincit" nudo victor ex ordine enumerationis directoriorum pendebat:
+ * APFS forte verum primum dabat, NTFS (alphabeticus) fixum briar -
+ * examen in Windows XLV plagulas reiecit quas Mac accepit. Nunc
+ * gradus STRICTE melior basim occupat quocumque ordine venit; inter
+ * pares primus manet (ordo vocantis explicitus servatur).
+ *
+ * POLITIA REPOSITORII in nucleo est (nomina "include", "fixa"):
+ * hospes cum dispositione alia nihil perdit (omnia gradus I =
+ * primus vincit, mos pristinus). Si hospes ordinem suum requirit:
+ * sutura = comparator in SilvaExpansio ponendus, hic vocandus. */
+interior insignatus integer
+_gradus_praebendi (
+    SilvaChorda via)
+{
+    constans i8* d = via.datum;
+            i32  m = via.mensura;
+            i32  k;
+
+    si (d == NIHIL)
+    {
+        redde I;
+    }
+    /* fixum PRIUS quaeritur: "fixa/.../include/x.h" fixum manet */
+    per (k = ZEPHYRUM; k + V <= m; k++)
+    {
+        si (   (k == ZEPHYRUM || d[k - I] == '/')
+            && memcmp(d + k, "fixa/", (size_t)V) == ZEPHYRUM)
+        {
+            redde II;
+        }
+    }
+    /* membrum "include" UBICUMQUE: vocantes viam absolutam quoque
+     * praebent ("/radix/include/x.h" - probatio_officina_vindex) */
+    per (k = ZEPHYRUM; k + VIII <= m; k++)
+    {
+        si (   (k == ZEPHYRUM || d[k - I] == '/')
+            && memcmp(d + k, "include/", (size_t)VIII) == ZEPHYRUM)
+        {
+            redde ZEPHYRUM;
+        }
+    }
+    redde I;
+}
+
 s32
 silva_includendum_praebere (
          SilvaExpansio* exp,
@@ -50627,11 +50686,33 @@ silva_includendum_praebere (
                 frange;
             }
         }
-        si (basis.mensura != plena.mensura && basis.mensura > ZEPHYRUM
-            && !silva_tabula_dispersa_continet(exp->includenda, basis))
+        si (basis.mensura != plena.mensura && basis.mensura > ZEPHYRUM)
         {
-            silva_tabula_dispersa_inserere(exp->includenda, basis,
-                (vacuum*)incl);
+            vacuum* prior = NIHIL;
+
+            si (!silva_tabula_dispersa_invenire(exp->includenda, basis,
+                    &prior))
+            {
+                silva_tabula_dispersa_inserere(exp->includenda, basis,
+                    (vacuum*)incl);
+            }
+            alioquin si (prior != NIHIL)
+            {
+                /* basis DUPLEX: gradus melior vincit, ordo
+                 * praebitionis solum inter pares (vide
+                 * _gradus_praebendi) */
+                SilvaFons* fons_prior = (SilvaFons*)silva_xar_obtinere(
+                    exp->fontes,
+                    (i32)((SilvaIncludendum*)prior)->fons_index);
+
+                si (   fons_prior != NIHIL && fons_prior->via != NIHIL
+                    && _gradus_praebendi(plena)
+                        < _gradus_praebendi(*fons_prior->via))
+                {
+                    silva_tabula_dispersa_inserere(exp->includenda, basis,
+                        (vacuum*)incl);
+                }
+            }
         }
     }
     redde fons_index;
@@ -92629,6 +92710,10 @@ interior vacuum
 _valorem_typare (
     SilvaSemantica* sem,
         SilvaValor  v);
+interior TypusC89*
+_typus_notatus (
+    constans SilvaSemantica* sem,
+        constans SilvaNodus* nodus);
 interior b32
 _est_acies_characterum (
     TypusC89* t);
@@ -103384,6 +103469,11 @@ silva_c89_constans_aestimare (
         }
         casus (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI:
         {
+            /* typus speciei MEDIA ANALYSI notatus praefertur (M5b
+             * I.6b): aestimator etiam post analysim vocatur, ubi
+             * nomen typi INTRA functionem declarati (typedef aut
+             * signum scopi blocci) per scopum clausum non iam
+             * solvitur. Sine notato ut antea per scopum quaeritur. */
             SilvaValor typus_v = silva_c89_magnitudo_typi_typus(
                 expressio);
             TypusC89* typus;
@@ -103392,8 +103482,13 @@ silva_c89_constans_aestimare (
             {
                 redde FALSUM;
             }
-            typus = silva_c89_typus_ex_specie(sem,
-                typus_v.datum.nodus);
+            typus = _typus_notatus(sem,
+                _canonicum(typus_v.datum.nodus));
+            si (typus == NIHIL)
+            {
+                typus = silva_c89_typus_ex_specie(sem,
+                    typus_v.datum.nodus);
+            }
             si (!silva_c89_formam_computare(sem, typus))
             {
                 redde FALSUM;
@@ -103405,7 +103500,13 @@ silva_c89_constans_aestimare (
         {
             /* EXPARCATUM (M0b C): typus operandi per typationem -
              * recursio triplex aestimator<->forma<->typatio.
-             * Naturalis metitur (acies manet acies - sizeof). */
+             * Naturalis metitur (acies manet acies - sizeof).
+             * Typus IAM NOTATUS praefertur (M5b I.6): aestimator
+             * etiam POST analysim vocatur (intervalla fluxus,
+             * demissio officinae) scopis clausis - ibi typatio
+             * nova nomen locale non solvit et typum bonum typo
+             * ERRORIS superscribebat. Sine notato (dimensio aciei
+             * media analysi) ut antea typatur. */
             SilvaValor v = silva_c89_magnitudo_expressionis_internum(
                 expressio);
             TypusC89* t;
@@ -103414,7 +103515,12 @@ silva_c89_constans_aestimare (
             {
                 redde FALSUM;
             }
-            t = _expressionem_typare(sem, _canonicum(v.datum.nodus));
+            t = _typus_notatus(sem, _canonicum(v.datum.nodus));
+            si (t == NIHIL)
+            {
+                t = _expressionem_typare(sem,
+                    _canonicum(v.datum.nodus));
+            }
             si (   t                          == NIHIL
                 || _qualibus_exutum(t)->genus == TYPUS_C89_ERROR)
             {
@@ -103453,6 +103559,18 @@ _typationem_invenire (
 {
     redde (SemanticaTypatio*)tabula_monstratorum_invenire(
         sem->typationes, nodus);
+}
+
+/* typus naturalis nodo IAM notatus (NIHIL si nondum typatus) -
+ * lectio pura: tabulam typationum numquam mutat */
+interior TypusC89*
+_typus_notatus (
+    constans SilvaSemantica* sem,
+        constans SilvaNodus* nodus)
+{
+    SemanticaTypatio* t = _typationem_invenire(sem, nodus);
+
+    redde (t != NIHIL) ? t->naturalis : NIHIL;
 }
 
 interior SemanticaTypatio*
@@ -112029,17 +112147,25 @@ _expressionem_typare (
                     frange;
                 casus SILVA_LEX_PLUS_ASSIGNATIO:
                 casus SILVA_LEX_MINUS_ASSIGNATIO:
-                    si (t->genus == TYPUS_C89_MONSTRATOR)
-                    {
-                        frange;   /* monstrator +/- integrale */
-                    }
-                    /* <tolera codex="CASUS_LAPSUS" (>cadit in arithmeticam consulto */
                 casus SILVA_LEX_STAR_ASSIGNATIO:
                 casus SILVA_LEX_SOLIDUS_ASSIGNATIO:
                 casus SILVA_LEX_PERCENTUM_ASSIGNATIO:
                 casus SILVA_LEX_AMPERSAND_ASSIGNATIO:
                 casus SILVA_LEX_CARET_ASSIGNATIO:
                 casus SILVA_LEX_BARRA_ASSIGNATIO:
+                    /* monstrator +/- integrale: nihil annotandum.
+                     * Olim casus proprius in arithmeticam CADEBAT
+                     * (lapsus consultus): gcc commentarium lapsus
+                     * ante macrum "casus" non agnoscit, ergo
+                     * condicio hic stat et lapsus nullus est */
+                    si (   t->genus == TYPUS_C89_MONSTRATOR
+                        && (   (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_PLUS_ASSIGNATIO
+                            || (s32)op_v.datum.token->genus
+                               == (s32)SILVA_LEX_MINUS_ASSIGNATIO))
+                    {
+                        frange;
+                    }
                     si (   _est_arithmeticum(ts)
                         && _est_arithmeticum(td))
                     {
@@ -112176,9 +112302,25 @@ _expressionem_typare (
         }
         casus (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI:
         {
-            /* species non expressio est; typus nodi = size_t */
+            /* species non expressio est; typus nodi = size_t.
+             * Species HIC solvitur (scopi adhuc aperti) et typus eius
+             * ad nodum SPECIEI notatur - aestimator constantium eum
+             * post analysim legit (M5b I.6b). Semel: typatio iterata
+             * post scopos clausos notatum bonum non superscribit. */
             TypusC89* t = sem->primitivi[PRIMITIVUM_LONGUS_INSIGNATUM];
+            SilvaValor typus_v = silva_c89_magnitudo_typi_typus(nodus);
 
+            si (typus_v.genus == SILVA_VALOR_NODUS)
+            {
+                constans SilvaNodus* species = _canonicum(
+                    typus_v.datum.nodus);
+
+                si (_typus_notatus(sem, species) == NIHIL)
+                {
+                    (vacuum)_typationem_ponere(sem, species,
+                        silva_c89_typus_ex_specie(sem, species));
+                }
+            }
             (vacuum)_typationem_ponere(sem, nodus, t);
             redde t;
         }

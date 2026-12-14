@@ -427,3 +427,20 @@ With a mask (the unmasked path is untouched, digests unmoved):
   from the rectangle; hatching left outside the mask; stripe field
   computed outside the mask instead of inside.
 
+## 2026-12-01 - three digests re-pinned (officina M5b II.3)
+
+`-ffp-contract=off` entered tools/vexilla.sh (clang no longer fuses
+`a * b + c`). VELOX_DIGESTA[0], HACHURAE_DIGESTUM and TECTA_DIGESTUM
+in probatio_dithering_exemplaria_velox.c depended on the fused arm64
+instruction and were re-pinned; VELOX_DIGESTA[1] and both classic
+digests did not move. Images already rendered into a live volume
+with the old binaries are not re-rendered by this. Why: tools/
+vexilla.worklog.md.
+
+## 2026-12-12 — LARVA_DIGESTUM re-fixed after merge into quinta
+
+The mask digest (section `larva`, added in main on 2026-11-10) was
+computed under clang's fused multiply-add. Quinta's officina M5b II.3
+put `-ffp-contract=off` in the house flags and re-fixed the three
+older digests then; this one arrived later through the merge of main
+and needed the same treatment. Same cause, same kind of change.

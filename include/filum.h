@@ -214,7 +214,9 @@ filum_delere (
  * VERUM (nihil delendum). Filum aut nexus = ipse removetur. Directorium
  * relegitur donec vacuum sit (readdir post unlink introitus omittere
  * potest). FALSUM ad primum defectum; quod iam deletum est manet
- * deletum. POSIX solum (sub _WIN32 recusat). */
+ * deletum. In Windows: puncta iterationis ut nexus tractantur, radix
+ * per viam plenam resolutam recusatur, signum "lectioni soli" ante
+ * deletionem tollitur. */
 b32
 filum_arborem_delere (
     constans character* via);

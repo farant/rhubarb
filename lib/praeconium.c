@@ -1,5 +1,8 @@
 /* praeconium.c - acta colloquiorum (include/praeconium.h) */
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "praeconium.h"
 #include "filum.h"
 #include "chorda_aedificator.h"
@@ -558,10 +561,30 @@ praeconium_antiphonale_parare (
     }
     plena = (character*)piscina_allocare(piscina,
         PRAECONIUM_VIA_MAXIMA);
+#ifdef _WIN32
+    /* _fullpath: via absoluta sine resolutione nexuum; separatores
+     * ad "/" domus versi */
+    si (!plena || !_fullpath(plena, via, PRAECONIUM_VIA_MAXIMA))
+    {
+        redde FALSUM;
+    }
+    {
+        character* p;
+
+        per (p = plena; *p != '\0'; p++)
+        {
+            si (*p == '\\')
+            {
+                *p = '/';
+            }
+        }
+    }
+#else
     si (!plena || !realpath(via, plena))
     {
         redde FALSUM;
     }
+#endif
     /* nuntius in libro ad PRAECONIUM_NUNTIUS_MAXIMUS praeciditur: via
      * praecisa latus "missing" monstraret - recusare */
     si (strlen(plena) > PRAECONIUM_NUNTIUS_MAXIMUS)
