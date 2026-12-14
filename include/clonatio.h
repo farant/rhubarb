@@ -5,6 +5,11 @@
  * macOS: clonefile(2) - systema fasciculorum APFS, eadem area; arbor
  * tota uno vocamine in nucleo, spatium nullum donec scribatur.
  * Implementatio: lib/clonatio_macos.c (variantes aedilis.stml).
+ *
+ * Alibi (Linux): lib/clonatio_posix.c - arbor res post rem copiatur,
+ * plagula quaeque per ioctl FICLONE ubi systema id praebet, aliter
+ * octeti. Non atomica (pars scripta in defectu deletur), inter areas
+ * copiat (EXDEV numquam), res speciales (fifo, socket) ENOTSUP.
  */
 
 #ifndef CLONATIO_H

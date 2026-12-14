@@ -171,6 +171,8 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(O_RDONLY == 0x0000 && O_RDWR == 0x0002);"
     # *at (oraculum effectuum, effectus T5, 2026-10-05)
     echo "IUNGO_ASSERTA(AT_FDCWD == -2);"
+    # clonatio_posix (2026-12-14): utimensat nexum non sequens
+    echo "IUNGO_ASSERTA(AT_SYMLINK_NOFOLLOW == 0x0020);"
     # flock (filum_seram_capere, 2026-09-29)
     echo "IUNGO_ASSERTA(LOCK_SH == 0x01 && LOCK_EX == 0x02);"
     echo "IUNGO_ASSERTA(LOCK_NB == 0x04 && LOCK_UN == 0x08);"
@@ -242,6 +244,8 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(EEXIST == 17);"
     # filum_arborem_delere (2026-09-14): lstat ENOENT = nihil delendum
     echo "IUNGO_ASSERTA(ENOENT == 2);"
+    # clonatio_posix (2026-12-14)
+    echo "IUNGO_ASSERTA(ENAMETOOLONG == 63 && ENOTSUP == 45);"
     echo "IUNGO_ASSERTA(EINPROGRESS == 36);"
     # canalis T1 (2026-10-21): AF_UNIX, sockaddr_un, S_ISSOCK, ECONNABORTED
     echo "IUNGO_ASSERTA(AF_UNIX == 1 && ECONNABORTED == 53);"

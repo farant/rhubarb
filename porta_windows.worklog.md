@@ -967,3 +967,70 @@ tessera 15/15, ludus_tessera 8/8, briar 20/20, gesta 7/7, silva
 backend's executable memory), and the suite compiles the committed
 `tessera` amalgam, which is a Mac build (signal and terminal calls
 without the POSIX feature macro).
+
+## 2026-12-14 - main merged in (8eea45be5); float digests now agree
+
+GitHub's main had taken the quinta line (34 commits; it had already
+merged this branch up to f361c2f76). Merged into porta-windows with
+no conflicts and verified on three machines.
+
+The merge brought `-ffp-contract=off` into the house flags
+(tools/vexilla.sh) and re-pinned the float digests. Result: the four
+float-digest tests that were red off the Mac (auris, tibia,
+dithering_exemplaria_velox, glyphae_ductae) pass on Ubuntu AND on
+Windows. That closes the open question about per-platform digests:
+the cause was fused multiply-add on arm64, not the platforms.
+
+Numbers after the merge: Mac root 551/552 (fiducia_der), all eight
+suites green (officina 20/20). Ubuntu through the house runner 523 /
+7 / 22 (was 516 / 14 / 22); the seven: apns_vivum and http2_nexus
+(go absent), git (detached checkout), speculum_fontium (asserts a
+.m source), tls_vectura, secretum_mittere, vicus_quies (not looked
+at). Windows sweep 490/514 holds, tests 419 / 12 / 139 (was 415 /
+16 / 139).
+
+One Ubuntu regression from the merge: the silva suite, which is a
+fabrica gate (`bin/fabrica probare probationes_silva`) and passed
+57/57 there before, now stops at 16/57. Fabrica heals the gate's
+prerequisites first, `clonare` is now among them, and `clonare`
+cannot link on Linux: `clonatio` has only a Mac variant
+(clonefile). After the first failed prerequisite fabrica starts
+nothing new, so 41 tests are skipped, not failed.
+
+## 2026-12-14 - clonatio on Linux (lib/clonatio_posix.c)
+
+The Linux variant of `clonatio_facere` copies the tree item by item.
+Each regular file first tries `ioctl(FICLONE)` (a real copy-on-write
+clone on btrfs and reflink xfs) and falls back to copying bytes;
+ext4, which WSL uses, always takes the fallback. Mode and times are
+kept, owner is not. Symlinks inside the tree stay symlinks; a
+symlink given as the source itself is followed, as on the Mac.
+
+Where it differs from clonefile, on purpose:
+- not atomic: on a failure the partial destination is removed
+  (`filum_arborem_delere`) and the first errno is returned;
+- it copies across filesystems, so EXDEV never comes back;
+- a fifo, socket or device in the tree gives ENOTSUP;
+- a destination INSIDE the source is skipped by device and inode,
+  otherwise the copy would descend into itself.
+
+Channel: directories and modes go through filum
+(`filum_directorium_creare_cum_modo`, `filum_modum_ponere`). The
+reads (stat, lstat, opendir, open) and three writes (the new file,
+symlink, utimensat) are raw with a per-site `<tolera>`: a clone
+moves a tree, it does not read it, and the photograph must not
+become an input in fabrica's ledger. The file compiles to an empty
+stub under `_WIN32`, like secretum_posix.c.
+
+Examen first said REICE: its lexicon lacked ENAMETOOLONG, ENOTSUP,
+AT_SYMLINK_NOFOLLOW, readlink and utimensat. Added to
+silva/fontes/systema_posix.h with value assertions in
+officina/auspex_posix.sh (certified on the mini) and four glossary
+lines; see silva/fontes/systema_posix.worklog.md.
+
+Result on Ubuntu: `bin/clonare` builds, `probatio_clonatio` passes,
+and the silva gate goes from 16/57 back to 52/57. The last five
+are still skipped, by ONE prerequisite: `terminale`, a windowed
+program in the `installata` composite, cannot link without a
+windowing backend. `pecunia_monetae` and the amalgam lists are only
+"not started after the first failure", they did not fail.

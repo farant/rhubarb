@@ -540,6 +540,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     linux|Linux)
         SOURCE_FILES+=(
+            "lib/clonatio_posix.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
             "lib/fiducia_posix.c"

@@ -297,3 +297,19 @@ both; restored.
 
 Still open: the lexicon has no float.h section (`DBL_MAX`, `FLT_MAX`
 unknown to examen and to the interpreter).
+
+## 2026-12-14 - names for clonatio_posix
+
+lib/clonatio_posix.c (the Linux tree copy) used five names the
+lexicon lacked; examen said REICE on the three macros. Added:
+- errno.h: `ENAMETOOLONG` 63, `ENOTSUP` 45 (Darwin values);
+- fcntl.h: `AT_SYMLINK_NOFOLLOW` 0x0020, beside `AT_FDCWD`;
+- sys/stat.h: `utimensat`, marked `gradus` scriptura (codex 97)
+  like `utime`, since fabrica's photographs compare times;
+- unistd.h: `readlink` (no mark: it reads a link's target, not a
+  file's content).
+
+The three macro values are asserted in officina/auspex_posix.sh
+and certified on the Mac mini (TU verum and TU nostrum agree). The
+prototypes are not certified, as before. Glossary: readlink,
+utimensat, enametoolong, enotsup as `ignotum-permissum`.
