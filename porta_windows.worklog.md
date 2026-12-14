@@ -1099,3 +1099,51 @@ None was a bug in ported library code; each was a Mac assumption.
   foreground group never changed. Found by printing what the pty
   read. The test types `/bin/sleep 1` now. `tcgetpgrp` on the pty
   master works on Linux as on the Mac (probed separately).
+
+## 2026-12-14 - all 67 commit gates run on Ubuntu, first time
+
+Each gate's command from silva.PORTAE, one after another, at
+c1dec68b0 (WSL Ubuntu 24.04, clang 18). 30 exit 0, 37 do not. No
+gate left the tree dirty. Logs were in
+build/porta_linux_wsl/portae/ (not committed). By cause:
+
+OFFICINA / INTERPRETER (another branch works on this - do not fix
+here): `officina` (its runner's hand list names
+memoria_exsecutabilis_macos), `cursor` and `census-nativus` (link
+lacks -lm: log, log10, atan2), `amalgamata` (the COMMITTED
+officina.c is a Mac build: libkern/OSCacheControl.h), `generata`
+(three officina files "GENERATUM sine iudicio" - a CONSEQUENCE of
+the three hospes="macos" marks of 9f390c9fb: the files carry the
+GENERATUM line but no action declares them on Linux).
+
+BSD `stat -f` / `sed -i ''` / mktemp in gate scripts: `compilator`,
+`vexilla`, `nexus-instrumentorum`, `excubitor` (probably), `aedilis`
+(one check), `ios-struere`.
+
+Hand lists naming Mac variants (memoria_processus_macos,
+fenestra_macos): `unci`, `credo`, `unitas-percursus`, `villa`,
+`instrumenta` (16 of 178), `aedilis` (structure of windowed tests).
+
+Tool or program not on the machine: `xml` (xmllint; 0/12 only for
+that), `mensor-suitae` (sqlite3), `pythonica` (zsh),
+`pythonica-arboris` (macOS `sample`), `android-struere` (NDK),
+`briar-fumus` (bin/fasciculum_instrumentum not built),
+`silex-semen` (bin/silex, windowed), `frigida`, `annales` (ledger
+not set up), `aequivalentia` (no baseline).
+
+glibc strictness: `bearssl` (getentropy undeclared in the vendored
+sysrng.c), `oraculum-silvae` (snprintf in an OLD pinned silva
+amalgam).
+
+Real differences worth a look, not diagnosed: `toml` 9/13 (corpus
+sections find 0 files judged), `html` 13/14 (a test EXPECTS a
+segfault at 50 000 nesting; Linux's stack survives it),
+`examen-corpus` (bis-probare did not run; 78 exclusion lines
+differ), `diagnostica` (47 checks, examen exits 2),
+`fabrica-fumus` and `-vivus` (XLVII a query runs without an index;
+LXIII a fixture calls a function glibc does not declare),
+`mensor-cursus` (1: pid liveness), `scribe` (1: stdin).
+
+`radix`: 528 pass, 24 "fail" of which about 20 are windowed tests
+that do not compile; the rest are the known four (apns_vivum,
+http2_nexus need Go; git; speculum_fontium).
