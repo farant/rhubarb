@@ -1078,3 +1078,24 @@ chosen address and the three fork cases all pass on Ubuntu.
 Known and left: on Ubuntu a gate run still regenerates
 tessera/amalgama/tessera.c from Linux variants in the working tree
 (committed amalgams are Mac builds).
+
+## 2026-12-14 - the three uninvestigated Ubuntu failures
+
+None was a bug in ported library code; each was a Mac assumption.
+
+- `probatio_secretum_mittere`: tools/secretum_mittere.sh read the
+  key file's mode with `stat -f %Lp ... || stat -c %a`. GNU `stat
+  -f` means "file SYSTEM status": it prints a block of text AND
+  fails, so the fallback's answer was appended to garbage and the
+  mode check refused a 0600 key. GNU form first now; BSD `stat -c`
+  fails with no output. (Same trap as tools/nexus_probationis.sh.)
+- `probatio_tls_vectura`: the "meminit" section connects with an
+  explicit non-default transport and asked for SecureTransport,
+  which exists only on the Mac. Off the Mac it asks for BearSSL.
+- `probatio_vicus_quies`: the test sets PATH to its fake-tmux
+  directory only and types `sleep 1` into a login `/bin/sh`. On
+  macOS /etc/profile runs path_helper, which rebuilds PATH; on
+  Ubuntu nothing does, so the shell said "sleep: not found" and the
+  foreground group never changed. Found by printing what the pty
+  read. The test types `/bin/sleep 1` now. `tcgetpgrp` on the pty
+  master works on Linux as on the Mac (probed separately).

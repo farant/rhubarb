@@ -820,9 +820,11 @@ _probare_frontem (
     CREDO_AEQUALIS_I32(pulsare_usque(s, c->piscina, V * M + D,
         ZEPHYRUM), n);
 
+    /* via plena: PATH probationis solum tmux fictum habet, et extra
+     * macOS concha -l eam non restituit (ibi path_helper facit) */
     CREDO_GRADUS("programma incipit: quaestio; finit: quaestio");
     CREDO_AEQUALIS_I32(aemulator_hospes_scribere(t->hospes,
-        (constans i8*)"sleep 1\n", VIII), VIII);
+        (constans i8*)"/bin/sleep 1\n", XIII), XIII);
     CREDO_AEQUALIS_I32(pulsare_usque(s, c->piscina, VI * M, n + I),
         n + I);
     /* finis programmatis et confirmationes (exspectatio usque ad metam:
@@ -837,7 +839,7 @@ _probare_frontem (
         (constans character*)tty.datum);
     CREDO_NECESSE(filum_scribere_literis(s->clientes, linea));
     CREDO_AEQUALIS_I32(aemulator_hospes_scribere(t->hospes,
-        (constans i8*)"sleep 1\n", VIII), VIII);
+        (constans i8*)"/bin/sleep 1\n", XIII), XIII);
     /* frontes mutatae, confirmationes - omnia quiescant */
     n = pulsare_usque(s, c->piscina, III * M + D, ZEPHYRUM);
     CREDO_CHORDA_AEQUALIS_LITERIS(l->argumentum, "tmux - beta");
@@ -889,7 +891,7 @@ _probare_frontes_multas (
 
     CREDO_GRADUS("programma in latere PRIMO incipit: quaestio");
     CREDO_AEQUALIS_I32(aemulator_hospes_scribere(prima->hospes,
-        (constans i8*)"sleep 1\n", VIII), VIII);
+        (constans i8*)"/bin/sleep 1\n", XIII), XIII);
     CREDO_AEQUALIS_I32(pulsare_usque(s, c->piscina, VI * M, n + I),
         n + I);
 }
@@ -928,14 +930,14 @@ _probare_quaestionem_defectam (
 
     CREDO_GRADUS("cliens notatus: argumentum 'tmux - beta'");
     CREDO_AEQUALIS_I32(aemulator_hospes_scribere(t->hospes,
-        (constans i8*)"sleep 1\n", VIII), VIII);
+        (constans i8*)"/bin/sleep 1\n", XIII), XIII);
     (vacuum)pulsare_usque(s, c->piscina, III * M + D, ZEPHYRUM);
     CREDO_CHORDA_AEQUALIS_LITERIS(l->argumentum, "tmux - beta");
 
     CREDO_GRADUS("quaestiones defectae: argumentum manet");
     CREDO_NECESSE(filum_scribere_literis(s->deficit, "\n"));
     CREDO_AEQUALIS_I32(aemulator_hospes_scribere(t->hospes,
-        (constans i8*)"sleep 1\n", VIII), VIII);
+        (constans i8*)"/bin/sleep 1\n", XIII), XIII);
     (vacuum)pulsare_usque(s, c->piscina, III * M + D, ZEPHYRUM);
     CREDO_CHORDA_AEQUALIS_LITERIS(l->argumentum, "tmux - beta");
 
@@ -943,7 +945,7 @@ _probare_quaestionem_defectam (
     CREDO_NECESSE(filum_delere(s->deficit));
     CREDO_NECESSE(filum_delere(s->clientes));
     CREDO_AEQUALIS_I32(aemulator_hospes_scribere(t->hospes,
-        (constans i8*)"sleep 1\n", VIII), VIII);
+        (constans i8*)"/bin/sleep 1\n", XIII), XIII);
     (vacuum)pulsare_usque(s, c->piscina, III * M + D, ZEPHYRUM);
     CREDO_AEQUALIS_I32(l->argumentum.mensura, ZEPHYRUM);
 }

@@ -18,6 +18,14 @@
  * BEARSSL (tls-bearssl T6), SECURETRANSPORT (T3-T5) */
 #define VECTURA_DOMUS TLS_VECTURA_TLS13
 
+/* vectura explicita non ordinaria quae VERE nectit: SecureTransport
+ * in macOS; alibi vectura illa deest, ergo BearSSL */
+#ifdef __APPLE__
+#define VECTURA_ALTERA TLS_VECTURA_SECURETRANSPORT
+#else
+#define VECTURA_ALTERA TLS_VECTURA_BEARSSL
+#endif
+
 nomen structura {
     character dir[DXII];
     character fixa[DXII];
@@ -110,14 +118,14 @@ _sectio_meminit (
         (i32)TLS_VECTURA_ORDINARIA);
     opt.ancora_via  = l->ancora;
     opt.timeout_ms  = V * M;
-    opt.vectura     = TLS_VECTURA_SECURETRANSPORT;
+    opt.vectura     = VECTURA_ALTERA;
     CREDO_NECESSE(servum_tls_incipere(&s, l->dir, l->fixa, "localhost",
         c->piscina));
     tr = tls_connectere_cum_optionibus("localhost", s.portus, &opt,
         c->piscina);
     CREDO_NECESSE(tr.successus);
     CREDO_AEQUALIS_I32((i32)tls_vectura(tr.connexio),
-        (i32)TLS_VECTURA_SECURETRANSPORT);
+        (i32)VECTURA_ALTERA);
     tls_claudere(tr.connexio);
     servum_tls_claudere(&s);
 }
