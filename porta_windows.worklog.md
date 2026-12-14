@@ -1147,3 +1147,39 @@ LXIII a fixture calls a function glibc does not declare),
 `radix`: 528 pass, 24 "fail" of which about 20 are windowed tests
 that do not compile; the rest are the known four (apns_vivum,
 http2_nexus need Go; git; speculum_fontium).
+
+## 2026-12-14 - gate scripts off BSD-only commands and Mac variants
+
+Seven gates go green on Ubuntu: unci, compilator, diagnostica,
+vexilla, excubitor, credo, unitas-percursus.
+
+- tools/hospes.sh gains `hospes_tempus` (mtime of one file) and
+  `HOSPES_VARIANS` ("macos" or "posix": the suffix a hand list
+  puts on a library variant file).
+- `stat -f` -> hospes helpers: compilator_fumus, vexilla_fumus,
+  instrumenta_nexus_fumus, silva/unitas_probare. excubitor.sh
+  detects the stat form itself (its smoke test copies it alone
+  into a temp directory, so it cannot source hospes.sh).
+- `sed -i ''` -> write to a new file and mv: vexilla_fumus,
+  aedilis_porta. vexilla_fumus also relied on `\n` in a sed
+  replacement, which BSD sed does not expand (it wrote a letter n
+  and the check passed anyway); the flag now goes on the same line.
+- tools/diagnostica.sh and tools/credo_fumus.sh named
+  memoria_processus_macos. This one line was the whole of the
+  `unci` and `diagnostica` failures (47 checks). The POSIX variant
+  reads /proc through filum, so credo_fumus adds filum.c and
+  lectiones.c to its link off the Mac.
+- tools/instrumentum_unitas.sh (the unit build behind percursus):
+  `md5` -> md5sum off BSD; `-Wl,-dead_strip` -> -ffunction-sections
+  -Wl,--gc-sections with the GNU linker; `nm -U` -> `nm
+  --defined-only`; the leading underscore is stripped from symbol
+  names only on Mach-O (on ELF it would have turned `_recusare`
+  into `recusare`); `xcrun llvm-profdata` -> llvm-profdata from
+  PATH, with or without a version suffix. unitas_probare reads
+  the text size with `size -A` on ELF.
+
+Left: nexus-instrumentorum still fails for fusor, cursor,
+interpretare (officina tools; the interpreter branch). aedilis
+gate's `sed -i` is fixed but its 37 windowed "structura" failures
+remain. ios-struere is Mac-only by nature. villa and instrumenta
+need windowing.

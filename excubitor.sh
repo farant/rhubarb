@@ -101,6 +101,15 @@ fi
 FLUMEN="$(mktemp)"
 trap 'rm -f "$FLUMEN"' EXIT
 
+# stat: forma GNU (Linux) aut BSD (macOS); effusio eadem
+# "<littera> <tempus> <via>". Scriptum solum stare debet (fumus id
+# in directorium temporarium copiat), ergo sine tools/hospes.sh.
+if stat -c %Y . > /dev/null 2>&1; then
+    STAT_OPTIO="-c"; STAT_FORMA="%Y %n"
+else
+    STAT_OPTIO="-f"; STAT_FORMA="%m %N"
+fi
+
 {
     # fontes et capita (extra build/ et fixa/ - plagulae fixae
     # nomina fontium verorum communicant sed inputus constructionis
@@ -109,7 +118,7 @@ trap 'rm -f "$FLUMEN"' EXIT
             -o -name results -o -name censoris -o -name fixa \) \
         -prune -o \
         \( -name '*.c' -o -name '*.h' -o -name '*.m' \) -print0 \
-        2>/dev/null | xargs -0 stat -f 'M %m %N' 2>/dev/null
+        2>/dev/null | xargs -0 stat $STAT_OPTIO "M $STAT_FORMA" 2>/dev/null
 
     # obiecta. FILTRUM finale '/' (canales scriptorum: 'gesta/build/')
     # et directorium exstans: solum id scrutandum (budget B2 H2) -
@@ -120,13 +129,13 @@ trap 'rm -f "$FLUMEN"' EXIT
     if [ -n "$FILTRUM" ] && [ "${FILTRUM%/}" != "$FILTRUM" ] \
             && [ -d "./${FILTRUM%/}" ]; then
         find "./${FILTRUM%/}" -name '*.o' -print0 2>/dev/null \
-            | xargs -0 stat -f 'O %m %N' 2>/dev/null
+            | xargs -0 stat $STAT_OPTIO "O $STAT_FORMA" 2>/dev/null
     else
         # obiecta sub omnibus directoriis build/
         find . -type d -name build -not -path '*/node_modules/*' \
             2>/dev/null | while read -r d; do
             find "$d" -name '*.o' -print0 2>/dev/null \
-                | xargs -0 stat -f 'O %m %N' 2>/dev/null
+                | xargs -0 stat $STAT_OPTIO "O $STAT_FORMA" 2>/dev/null
         done
     fi
 
@@ -134,7 +143,7 @@ trap 'rm -f "$FLUMEN"' EXIT
     awk -F'\t' '!/^#/ && ($1=="generatum" || $1=="binarium") {
         print $2; if ($3 !~ /\/$/) print $3
     }' "$FABRICA" 2>/dev/null | sort -u | while read -r p; do
-        stat -f 'M %m %N' "$p" 2>/dev/null
+        stat $STAT_OPTIO "M $STAT_FORMA" "$p" 2>/dev/null
     done
 
     # directoria fabricae: plagulae omnes sub eis
@@ -142,10 +151,10 @@ trap 'rm -f "$FLUMEN"' EXIT
         && $3 ~ /\/$/ { print $3 }' "$FABRICA" 2>/dev/null \
         | sort -u | while read -r d; do
         find "$d" -type f -print0 2>/dev/null \
-            | xargs -0 stat -f 'M %m %N' 2>/dev/null
+            | xargs -0 stat $STAT_OPTIO "M $STAT_FORMA" 2>/dev/null
     done
 
-    stat -f 'G %m %N' "$GRAPHUS" 2>/dev/null
+    stat $STAT_OPTIO "G $STAT_FORMA" "$GRAPHUS" 2>/dev/null
 } > "$FLUMEN"
 
 # --------------------------------------------------
