@@ -151,6 +151,11 @@ int mkdir(const char* via, mode_t modus);
 /* <gradus titulus="chmod" genus="scriptura"
  *  pro="filum_modum_ponere"/> (codex 97) */
 int chmod(const char* via, mode_t modus);
+/* utimensat: tempora nanosecundorum, nexum ipsum si vexillum
+ * AT_SYMLINK_NOFOLLOW (clonatio_posix, 2026-12-14) */
+/* <gradus titulus="utimensat" genus="scriptura"/> (codex 97) */
+int utimensat(int fossa, const char* via,
+    const struct timespec tempora[2], int vexilla);
 /* lstat: nexum IPSUM describit, non destinationem
  * (filum_arborem_delere, 2026-09-14) */
 /* <gradus titulus="lstat" genus="canalis" pro="filum_status"/> (codex 96) */
@@ -307,6 +312,9 @@ int open(const char* via, int vexilla, ...);
 /* openat + AT_FDCWD (Darwin -2): oraculum effectuum (effectus T5,
  * 2026-10-05); valor per auspex_posix certificatur */
 #define AT_FDCWD   -2
+/* *at: nexum ipsum, non destinationem (Darwin 0x0020; clonatio_posix,
+ * 2026-12-14); valor per auspex_posix certificatur */
+#define AT_SYMLINK_NOFOLLOW 0x0020
 int openat(int fossa, const char* via, int vexilla, ...);
 
 /* flock(2) - BSD, non POSIX (filum_seram_capere, 2026-09-29) */
@@ -622,6 +630,9 @@ int   pclose(FILE* fluxus);
 /* <sectio caput="unistd.h"/> unistd.h - supplementa Undae 3 */
 int dup(int fossa);
 int isatty(int fossa);
+/* readlink: scopus nexus, SINE terminatore (clonatio_posix,
+ * 2026-12-14) */
+ssize_t readlink(const char* via, char* alveus, size_t capacitas);
 
 /* <sectio caput="signal.h"/> signal.h POSIX (sigaction + signa
  * terminalia; sig_atomic_t/signal/raise in systema_c89.h ut C89) */
@@ -738,6 +749,10 @@ void siglongjmp(sigjmp_buf ambitus, int valor);
 
 /* <sectio caput="errno.h"/> errno.h - supplementa Undae 3 */
 #define EEXIST 17
+/* clonatio_posix (2026-12-14): via nimis longa; res non sustenta
+ * (valores Darwin) */
+#define ENAMETOOLONG 63
+#define ENOTSUP      45
 /* pseudoterminale (B3): latus servum clausum -> lectio magistri */
 #define EIO    5
 

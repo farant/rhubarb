@@ -86,7 +86,13 @@ CORPUS="$TEMP/corpus"
 mkdir -p "$CORPUS" || exit 2
 # LECTIO SOLA: git archive arborem commissionis in fluxum tar scribit;
 # arbor laboris, index, HEAD, stash non tanguntur
-git archive "$CORPUS_COMMISSIO" | tar -x -C "$CORPUS" --include='*.sh' \
+# cribrum plagularum: bsdtar (macOS) --include, tar GNU --wildcards
+if tar --version 2>/dev/null | grep -q "GNU tar"; then
+    TAR_CRIBRUM=(--wildcards '*.sh')
+else
+    TAR_CRIBRUM=(--include='*.sh')
+fi
+git archive "$CORPUS_COMMISSIO" | tar -x -C "$CORPUS" "${TAR_CRIBRUM[@]}" \
     || { echo "differentia: extractio corporis fracta - nihil mensuratum" >&2; exit 2; }
 
 VIAE=()

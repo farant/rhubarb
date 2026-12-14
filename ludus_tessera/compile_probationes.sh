@@ -41,6 +41,8 @@ sera_capere "$BUILD_DIR/cursor.sera" || exit 2
 
 # vexilla: tools/vexilla.sh (una sedes)
 source "$RADIX_DIR/tools/vexilla.sh"
+# HOSPES (tools/hospes.sh): variantes fontium, inodi, nuclei per hospitem
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 
 declare -a INCLUDE_FLAGS=(
@@ -309,6 +311,11 @@ declare -a RADIX_FONTES=(
     "http"
     "http_vocatio"
 )
+# Extra macOS: variantes posix. Variantes macOS capita Apple
+# includunt; nomina solum mutantur (suffixum _macos -> _posix).
+if [ "$HOSPES" != "macos" ]; then
+    RADIX_FONTES=("${RADIX_FONTES[@]/%_macos/_posix}")
+fi
 
 FILTER="${1:-}"
 
@@ -340,7 +347,7 @@ _vocationem_addere () {   # <fons absolutus> <obiectum>
 _vocationes_compilare () {
     local fila numerus pars rc=0
     local -a natos=()
-    fila="${LUDUS_TESSERA_FILA:-$(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo 4)}"
+    fila="${LUDUS_TESSERA_FILA:-$(hospes_nuclei)}"
     numerus=$(grep -c . "$VOCATIONES")
     if [ "$fila" -gt 1 ] && [ "$numerus" -gt "$fila" ]; then
         rm -f "$VOCATIONES".pars.*
@@ -452,11 +459,11 @@ for src in "$LT_DIR"/fontes/*.c; do
     obj_files="$obj_files $BUILD_DIR/$base.o"
 done
 shopt -u nullglob
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _vocationes_compilare; then
     echo "FRACTA: bibliothecae (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 shopt -s nullglob
 
@@ -472,7 +479,8 @@ for test_file in "$LT_DIR"/probationes/probatio_*.c; do
     echo ""
     echo "=== $name ==="
     # shellcheck disable=SC2086
-    if ! clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$test_file" $obj_files -o "$bin"; then
+    # HOSPES_MATHEMATICA: -lm extra macOS, in macOS vacuum
+    if ! clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$test_file" $obj_files $HOSPES_MATHEMATICA -o "$bin"; then
         echo "FRACTA (compilatio): $name"
         failed_names="$failed_names $name"
         continue
