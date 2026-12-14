@@ -50,6 +50,76 @@ _nodus (
     redde e->datum.nodus;
 }
 
+/* nodos generis dati subarboris colligit (lectio canonica
+ * ambiguorum sola - interpretationes reiectae numquam typantur) */
+interior vacuum
+_magnitudines_colligere (
+                 SilvaValor   v,
+        constans SilvaNodus** collecti,
+                        i32*  numerus,
+                        s32   genus,
+                        i32   profunditas)
+{
+    si (profunditas > CC)
+    {
+        redde;
+    }
+    si (v.genus == SILVA_VALOR_LISTA)
+    {
+               i32  i = ZEPHYRUM;
+        SilvaValor* e;
+
+        dum ((e = silva_valor_lista_obtinere(v, (insignatus integer)i))
+            != NIHIL)
+        {
+            _magnitudines_colligere(*e, collecti, numerus, genus,
+                profunditas + I);
+            i++;
+        }
+        redde;
+    }
+    si (v.genus != SILVA_VALOR_NODUS || v.datum.nodus == NIHIL)
+    {
+        redde;
+    }
+    {
+        constans SilvaNodus* nodus = v.datum.nodus;
+                        i32  i;
+
+        si (nodus->genus == (s32)SILVA_C89_GENUS_AMBIGUUS)
+        {
+            SilvaValor canonica = silva_c89_ambiguus_canonica(nodus);
+
+            si (canonica.genus == SILVA_VALOR_INDEX)
+            {
+                SilvaValor* electa = silva_valor_lista_obtinere(
+                    silva_c89_ambiguus_interpretationes(nodus),
+                    (insignatus integer)canonica.datum.index);
+
+                si (electa != NIHIL)
+                {
+                    _magnitudines_colligere(*electa, collecti, numerus,
+                        genus, profunditas + I);
+                }
+                redde;
+            }
+            _magnitudines_colligere(canonica, collecti, numerus, genus,
+                profunditas + I);
+            redde;
+        }
+        si (nodus->genus == genus && *numerus < XVI)
+        {
+            collecti[*numerus] = nodus;
+            (*numerus)++;
+        }
+        per (i = ZEPHYRUM; i < (i32)nodus->numerus_locorum; i++)
+        {
+            _magnitudines_colligere(nodus->loci[i], collecti, numerus,
+                genus, profunditas + I);
+        }
+    }
+}
+
 interior SilvaParsura*
 _parsare (
                Piscina* piscina,
@@ -2367,6 +2437,214 @@ s32 principale (vacuum)
             }
             _commenta_conferre(piscina, parsura, II);
         }
+    }
+
+
+    /* ========================================================
+     * PROBARE (M5b I.6): typus operandi 'sizeof' post analysim
+     * SERVATUR. Analysis fluxus (intervalla) aestimatorem
+     * constantium vocat; ramus 'sizeof expressio' eius operandum
+     * ITERUM typabat scopis iam clausis - nomen locale non solvebatur
+     * et typus bonus typo ERRORIS superscribebatur (officina:
+     * 'magnitudo inaestimabilis' in CXL locis).
+     * ======================================================== */
+
+    {
+        constans character* fons_m =
+            "static unsigned long m(const char* t)\n"
+            "{ unsigned long n = 0; while (t[n] != 0) n++; return n; }\n"
+            "long f(const char* t)\n"
+            "{ char b[16]; if (m(t) >= sizeof(b)) return 1; return 0; }\n"
+            "long g(void)\n"
+            "{ char b[16]; int k = (int)sizeof(b); return k; }\n"
+            "long h(int n)\n"
+            "{ char b[16]; if (n < 0 || n >= (int)sizeof(b)) return 1;\n"
+            "  return 0; }\n"
+            "long q(void)\n"
+            "{ char b[16]; return (long)sizeof(b); }\n";
+               SilvaParsura* parsura = _parsare(piscina, fons_m);
+             SilvaSemantica* sem;
+        constans SilvaNodus* collecti[XVI];
+                        i32  numerus = ZEPHYRUM;
+                        i32  k;
+
+        imprimere("\n--- Probans typum operandi sizeof servatum"
+            " (M5b I.6) ---\n");
+        CREDO_NON_NIHIL (parsura);
+        CREDO_AEQUALIS_I32 (parsura->numerus_errorum, ZEPHYRUM);
+        sem = silva_c89_semantica_analysare(piscina, parsura);
+        CREDO_NON_NIHIL (sem);
+        _magnitudines_colligere(parsura->commissio->radix, collecti,
+            &numerus, (s32)SILVA_C89_GENUS_MAGNITUDO_EXPRESSIONIS,
+            ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (numerus, IV);
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            SilvaValor internum =
+                silva_c89_magnitudo_expressionis_internum(collecti[k]);
+            constans TypusC89* typus = NIHIL;
+
+            CREDO_VERUM (internum.genus == SILVA_VALOR_NODUS);
+            si (internum.genus == SILVA_VALOR_NODUS)
+            {
+                typus = silva_c89_typus_expressionis(sem,
+                    internum.datum.nodus);
+            }
+            CREDO_NON_NIHIL (typus);
+            si (typus != NIHIL)
+            {
+                unio { constans TypusC89* c; TypusC89* m; } u;
+
+                u.c = typus;
+                si (typus->genus != TYPUS_C89_ACIES)
+                {
+                    imprimere("sizeof %d: genus typi %d (non acies)\n",
+                        (int)k, (int)typus->genus);
+                }
+                CREDO_VERUM (typus->genus == TYPUS_C89_ACIES);
+                CREDO_VERUM (silva_c89_formam_computare(sem, u.m));
+                CREDO_AEQUALIS_I32 ((i32)typus->magnitudo_octetorum,
+                    XVI);
+            }
+        }
+    }
+
+
+    /* ========================================================
+     * PROBARE (M5b I.6b): 'sizeof(typus)' typi INTRA functionem
+     * declarati post analysim aestimatur. Olim species media
+     * analysi numquam solvebatur; aestimator eam post analysim per
+     * scopum quaerebat - scopo blocci clauso nomen non inveniebatur.
+     * ======================================================== */
+
+    {
+        constans character* fons_l =
+            "typedef struct { int a; int b; } Extra;\n"
+            "unsigned long f1(void)\n"
+            "{ typedef struct { int x; int i; int l; } Gradus;\n"
+            "  return sizeof(Gradus); }\n"
+            "unsigned long f2(void)\n"
+            "{ typedef int Numerus; return sizeof(Numerus); }\n"
+            "unsigned long f3(void)\n"
+            "{ struct Loc { int a; char c; };\n"
+            "  return sizeof(struct Loc); }\n"
+            "unsigned long f4(void)\n"
+            "{ typedef char Buf[12]; return sizeof(Buf); }\n"
+            "unsigned long f5(void)\n"
+            "{ return sizeof(Extra); }\n";
+        hic_manens constans s64  sperata[]  = { 12, 4, 8, 12, 8 };
+                  SilvaOraculum* oraculum = silva_oraculum_creare(
+                      piscina);
+                   SilvaParsura* parsura;
+                 SilvaSemantica* sem;
+           SilvaClausuraFructus  fructus;
+            constans SilvaNodus* collecti[XVI];
+                            i32  numerus = ZEPHYRUM;
+                            i32  k;
+
+        imprimere("\n--- Probans sizeof typi localis (M5b I.6b) ---\n");
+        /* via VERA fistulae (fusor, cursor): parsura cum oraculo et
+         * analysis clausa - nomen typi localis ibi TYPUS deciditur */
+        parsura = silva_c89_parsare(piscina, "probatio.c", fons_l,
+            (i32)strlen(fons_l), oraculum);
+        CREDO_NON_NIHIL (parsura);
+        CREDO_AEQUALIS_I32 (parsura->numerus_errorum, ZEPHYRUM);
+        sem = silva_c89_semantica_analysare_clausa(piscina, parsura,
+            NIHIL, oraculum, SILVA_CLAUSURA_ORDINARIA, &fructus);
+        CREDO_NON_NIHIL (sem);
+        CREDO_AEQUALIS_I32 (silva_c89_diagnostica_numerus(sem),
+            ZEPHYRUM);
+        _magnitudines_colligere(parsura->commissio->radix, collecti,
+            &numerus, (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (numerus, V);
+        per (k = ZEPHYRUM; k < numerus && k < V; k++)
+        {
+            s64 valor = -I;
+            b32 aestimatum = silva_c89_constans_aestimare(sem,
+                collecti[k], &valor);
+
+            si (!aestimatum || valor != sperata[k])
+            {
+                imprimere("sizeof typi %d: aestimatum %d valor %ld"
+                    " (speratus %ld)\n", (int)k, (int)aestimatum,
+                    (long)valor, (long)sperata[k]);
+            }
+            CREDO_VERUM (aestimatum);
+            CREDO_VERUM (valor == sperata[k]);
+        }
+        /* aestimatio diagnostica nova non addit */
+        CREDO_AEQUALIS_I32 (silva_c89_diagnostica_numerus(sem),
+            ZEPHYRUM);
+    }
+
+
+    /* ========================================================
+     * PROBARE (M5b I.6b): nomen typi IGNOTUM intra 'sizeof(typus)'
+     * SEMEL nuntiatur (codex TYPUS_NOMINATUS_IGNOTUS, in ipso
+     * nomine), ut in declaratione quavis. Olim species sizeof media
+     * analysi non solvebatur et nomen ignotum ibi tacebat. Plagula
+     * sola (sine capitibus) analysatur - via oraculi silvae.
+     * Aestimatio posterior nuntium alterum non addit.
+     * ======================================================== */
+
+    {
+        constans character* fons_i =
+            "unsigned long g1(void)\n"
+            "{ return sizeof(Ignotus*); }\n";
+               SilvaParsura* parsura;
+             SilvaSemantica* sem;
+        constans SilvaNodus* collecti[IV];
+                        i32  numerus  = ZEPHYRUM;
+                        i32  ignoti   = ZEPHYRUM;
+                        i32  iterum   = ZEPHYRUM;
+                        i32  k;
+                        i32  m;
+
+        imprimere("\n--- Probans sizeof typi ignoti (M5b I.6b) ---\n");
+        parsura = _parsare(piscina, fons_i);
+        CREDO_NON_NIHIL (parsura);
+        sem = silva_c89_semantica_analysare(piscina, parsura);
+        CREDO_NON_NIHIL (sem);
+        m = (i32)silva_c89_diagnostica_numerus(sem);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            constans SemanticaDiagnosticum* d =
+                silva_c89_diagnosticum_per_indicem(sem, k);
+
+            si (   d != NIHIL
+                && d->codex
+                       == (s32)EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS)
+            {
+                ignoti++;
+                CREDO_AEQUALIS_I32 (d->linea, II);
+                CREDO_AEQUALIS_I32 (d->columna, XVII);
+            }
+        }
+        CREDO_AEQUALIS_I32 (ignoti, I);
+        _magnitudines_colligere(parsura->commissio->radix, collecti,
+            &numerus, (s32)SILVA_C89_GENUS_MAGNITUDO_TYPI, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (numerus, I);
+        per (k = ZEPHYRUM; k < numerus && k < IV; k++)
+        {
+            s64 valor = -I;
+
+            (vacuum)silva_c89_constans_aestimare(sem, collecti[k],
+                &valor);
+        }
+        m = (i32)silva_c89_diagnostica_numerus(sem);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            constans SemanticaDiagnosticum* d =
+                silva_c89_diagnosticum_per_indicem(sem, k);
+
+            si (   d != NIHIL
+                && d->codex
+                       == (s32)EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS)
+            {
+                iterum++;
+            }
+        }
+        CREDO_AEQUALIS_I32 (iterum, I);
     }
 
     credo_imprimere_compendium();

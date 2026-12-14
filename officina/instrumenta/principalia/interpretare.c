@@ -20,7 +20,9 @@
  * -index <via> = index alius (ordinarie build/nexus.tsv).
  * -fons <via> = mundus ex plagula UNA data (via quaelibet, etiam
  * extra lib/ - fixum probationis, schedula): nec index nec aedilis
- * consuluntur; plagula se ipsa stare debet.
+ * consuluntur; plagula se ipsa stare debet. Cum -plagulae (M5 T10):
+ * plagula data ET plagulae lib/ nominatae (onus quod functionem
+ * bibliothecae vocat - fixa/nativum/fasti_ansa.c).
  *
  * v0 (DECISUS #5): scalaria + literae chordarum; aggregata =
  * dilatio nominata. Argumenta per typum PARAMETRI evaluantur
@@ -34,9 +36,14 @@
  * recusat interpretatum currit - 'nativum recusatum: <causa>' in
  * stderr, fructus et exitus idem.
  *
+ * -tempus (M5 T10): linea '[tempus  cursus N us  compilatio M us]' in
+ * stderr - N = machinula_currere solum (horologium monotonum), M =
+ * compilatio nativa (0 sine -nativum). Demissio et nexus mundi extra
+ * mensuram manent (officina/mensura_nativa.sh hanc lineam legit).
+ *
  * Usus: ./officina/interpretare.sh [-plagulae a,b,c] [-textus]
- *           [-nativum] [-mora n] [-index via] [-fons via] <functio>
- *           [argumenta...]
+ *           [-nativum] [-tempus] [-mora n] [-index via] [-fons via]
+ *           <functio> [argumenta...]
  * Exitus: 0 = BENE | 1 = halitus/functio absens | 2 = usus/mundus
  */
 
@@ -53,6 +60,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #define PLAGULAE_MAXIMAE XXXII
@@ -310,6 +318,20 @@ _capita_praeparare (
         CAPITA_PRAETERMITTENDA, _caput_visum, &a, piscina);
 }
 
+/* horologium monotonum in microsecundis (-tempus) */
+hic_manens s64
+_horologium_microsecunda (vacuum)
+{
+    structura timespec momentum;
+
+    si (clock_gettime(CLOCK_MONOTONIC, &momentum) != ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde (s64)momentum.tv_sec * 1000000L
+        + (s64)momentum.tv_nsec / 1000L;
+}
+
 
 /* ==================================================
  * mundus scopo datus: plagulae .c sub lib/ filtro congruentes
@@ -467,7 +489,8 @@ _mundum_totum_demittere (
     causa.mensura  = ZEPHYRUM;
     b              = bibliothecae_creare(temporaria, ".", &causa);
     viae = (b != NIHIL)
-        ? bibliothecae_mundum_totum(b, temporaria, NIHIL, &causa)
+        ? bibliothecae_mundum_totum(b, temporaria, NIHIL, NIHIL,
+            &causa)
         : NIHIL;
     si (viae == NIHIL)
     {
@@ -633,6 +656,9 @@ principale (
     i32 numerus_argumentorum = ZEPHYRUM;
     b32 textus_petitus = FALSUM;
     b32 nativum_petitum = FALSUM;
+    b32 tempus_petitum = FALSUM;
+    s64 tempus_cursus = ZEPHYRUM;
+    s64 tempus_compilationis = ZEPHYRUM;
     insignatus integer mora_secunda = 60;
     integer a;
 
@@ -661,6 +687,10 @@ principale (
         alioquin si (strcmp(argv[a], "-nativum") == ZEPHYRUM)
         {
             nativum_petitum = VERUM;
+        }
+        alioquin si (strcmp(argv[a], "-tempus") == ZEPHYRUM)
+        {
+            tempus_petitum = VERUM;
         }
         alioquin si (strcmp(argv[a], "-omnia") == ZEPHYRUM)
         {
@@ -697,7 +727,7 @@ principale (
     si (titulus_functionis == NIHIL)
     {
         fprintf(stderr, "usus: interpretare [-plagulae a,b,c]"
-            " [-textus] [-nativum] [-mora n] [-index via]"
+            " [-textus] [-nativum] [-tempus] [-mora n] [-index via]"
             " [-fons via] <functio> [argumenta...]\n"
             "      (ex radice repositorii; scalaria + literae"
             " chordarum)\n");
@@ -744,14 +774,13 @@ principale (
                 " ex radice repositorii)\n");
             redde II;
         }
-        mensura_sys = m_iso + 1L + m_posix;
-        fons_sys = (character*)piscina_allocare(piscina_ctx,
-            (memoriae_index)(mensura_sys + 1L));
-        si (fons_sys == NIHIL) redde II;
-        memcpy(fons_sys, fons_iso, (memoriae_index)m_iso);
-        fons_sys[m_iso] = '\n';
-        memcpy(fons_sys + m_iso + 1L, fons_posix,
-            (memoriae_index)m_posix);
+        /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */
+        fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,
+            m_iso, fons_posix, m_posix, &mensura_sys);
+        si (fons_sys == NIHIL)
+        {
+            redde II;
+        }
         si (!silva_contextus_lexicon_addere(ctx, "systema_c89.h",
                 fons_sys, (unsigned int)mensura_sys))
         {
@@ -781,8 +810,13 @@ principale (
 
     si (via_fontis != NIHIL)
     {
-        /* plagula una data: mundus totus */
+        /* plagula una data: mundus totus; cum -plagulae etiam
+         * plagulae lib/ nominatae */
         _modulum_addere(ctx, via_fontis);
+        si (numerus_quaesitarum > ZEPHYRUM)
+        {
+            _bibliothecam_demittere(ctx);
+        }
     }
     alioquin si (numerus_quaesitarum == ZEPHYRUM)
     {
@@ -1131,6 +1165,7 @@ principale (
             {
                 chorda titulus_scopi;
                 chorda causa_nativi;
+                   b32 compilata;
                 unio { constans character* c; i8* m; } iunctio;
 
                 iunctio.c            = titulus_functionis;
@@ -1139,8 +1174,12 @@ principale (
                     (i32)strlen(titulus_functionis);
                 causa_nativi.datum    = NIHIL;
                 causa_nativi.mensura  = ZEPHYRUM;
-                si (machinula_nativum_compilare(machinula,
-                        titulus_scopi, &causa_nativi))
+                tempus_compilationis  = _horologium_microsecunda();
+                compilata = machinula_nativum_compilare(machinula,
+                    titulus_scopi, &causa_nativi);
+                tempus_compilationis = _horologium_microsecunda()
+                    - tempus_compilationis;
+                si (compilata)
                 {
                     fprintf(stderr, "nativum: %s compilata\n",
                         titulus_functionis);
@@ -1166,11 +1205,20 @@ principale (
                 um.c                  = "main";
                 titulus_main.datum    = um.m;
                 titulus_main.mensura  = IV;
+                tempus_cursus         = _horologium_microsecunda();
                 fructus = machinula_currere(machinula,
                     titulus_main);
+                tempus_cursus = _horologium_microsecunda()
+                    - tempus_cursus;
             }
             (vacuum)alarm(0U);
             fflush(stdout);
+            si (tempus_petitum)
+            {
+                fprintf(stderr, "[tempus  cursus %lld us  compilatio"
+                    " %lld us]\n", (longus longus)tempus_cursus,
+                    (longus longus)tempus_compilationis);
+            }
 
             si (fructus.genus == MACHINULA_BENE)
             {

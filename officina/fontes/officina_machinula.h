@@ -56,8 +56,18 @@ nomen enumeratio {
  * custos: officina.h amalgami eadem valoribus arabicis definit */
 #ifndef MACHINULA_RECUSARE_SCRIPTURAS
 #define MACHINULA_RECUSARE_SCRIPTURAS  I    /* fopen w/a, remove... */
-#define MACHINULA_RECUSARE_TEMPUS      II   /* time/clock/gettimeofday */
+#define MACHINULA_RECUSARE_TEMPUS      II   /* time/clock/gettimeofday,
+                                             * nanosleep */
 #define MACHINULA_RECUSARE_INITUM      IV   /* lectiones stdin */
+#define MACHINULA_RECUSARE_PROCESSUS   VIII /* fork, waitpid, kill,
+                                             * _exit, getpid (M5b I.3) */
+#define MACHINULA_RECUSARE_DESCRIPTORES XVI /* open, close, read,
+                                             * write, pipe, dup2,
+                                             * fcntl, poll (M5b II.5):
+                                             * descriptor crudus
+                                             * status est quem
+                                             * replicatio non
+                                             * reddit */
 #endif
 
 nomen structura {
@@ -99,6 +109,17 @@ machinula_recusationes_ponere (
     Machinula* machinula,
           i32  vexilla);
 
+/* M5b I.3: VERUM in processu qui latus PROLIS fork interpretati est
+ * (fork per hanc machinulam vocatum 0 reddidit). Signum numquam
+ * purgatur - nec currere nec aperire id tollunt; proles prolis
+ * etiam proles. Hospes eo utitur ut halitum in prole honeste finiat
+ * (cursor, M5b I.4). Machinula ALTERA eiusdem processus signum non
+ * habet. */
+b32
+machinula_est_proles (
+    constans Machinula* machinula);
+
+/* M5b I.2: etiam directoria per opendir aperta et relicta claudit. */
 /* M4b: ansae 3+ (plagulae fopen programmatis) claudere - hygiene
  * demolitionis generationis (C6; fd non effluunt) */
 vacuum
@@ -153,12 +174,22 @@ machinula_nativum_compilare (
 s32
 machinula_aedificatum_quaerere (
     chorda titulus);                 /* index; -I si ignotum */
+/* enumeratio: titulus aedificati per indicem; NIHIL ultra finem */
+constans character*
+machinula_aedificatum_titulus (
+    s32 aedificatum);
 b32
 machinula_aedificatum_purum (
     s32 aedificatum);
 vacuum*
 machinula_aedificatum_inscriptio (
     s32 aedificatum);                /* purum: functio libc; NIHIL */
+/* M5b I.1: aedificatum quod tabulata INTERPRETIS mutat (setjmp,
+ * longjmp) - a codice nativo vocari non potest, ne per pontem
+ * quidem; dorsum functionem vocantem recusat. */
+b32
+machinula_aedificatum_interpretis (
+    s32 aedificatum);
 
 /* pons: codex nativus aedificatum cum statu vocat - argumenta verba
  * canonica LXIV (f64 ut figura bitorum), pc et fp vocantis (halitus

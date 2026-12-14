@@ -34,7 +34,6 @@ MSU_CURSUS=""
 MSU_COMPILATIO=""
 MSU_ULTIMA=""
 
-# <tolera codex="lint:effectus-mandatum-ignotum" (>tempus horologii (mensura, canalis lateralis), non plagula
 mensor_suitae_nunc () {
     hor_nunc
 }

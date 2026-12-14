@@ -248,9 +248,15 @@ _modulum_numerare (
                                    strlen(causa_quaesita))
                                 == ZEPHYRUM)
                         {
-                            imprimere("  [causa] %s:%u\n", via,
+                            /* functio nominatur: linea sola fallit
+                             * cum lexema primum ex macro venit
+                             * (magnitudo -> latina.h:42) */
+                            imprimere("  [causa] %s:%u  %.*s\n", via,
                                 _linea_nodi(instructio->origo,
-                                    ZEPHYRUM));
+                                    ZEPHYRUM),
+                                (int)(*functio)->titulus.mensura,
+                                (constans character*)
+                                    (*functio)->titulus.datum);
                         }
                     }
                 }
@@ -713,18 +719,14 @@ principale (
                 " radice repositorii)\n");
             redde I;
         }
-        mensura_sys = m_iso + 1L + m_posix;
-        fons_sys = (character*)piscina_allocare(piscina_ctx,
-            (memoriae_index)(mensura_sys + 1L));
+        /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */
+        fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,
+            m_iso, fons_posix, m_posix, &mensura_sys);
         si (fons_sys == NIHIL)
         {
             fprintf(stderr, "fusor: systema non lectum\n");
             redde I;
         }
-        memcpy(fons_sys, fons_iso, (memoriae_index)m_iso);
-        fons_sys[m_iso] = '\n';
-        memcpy(fons_sys + m_iso + 1L, fons_posix,
-            (memoriae_index)m_posix);
         si (!silva_contextus_lexicon_addere(ctx, "systema_c89.h",
                 fons_sys, (unsigned int)mensura_sys))
         {

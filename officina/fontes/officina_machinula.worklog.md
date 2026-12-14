@@ -413,3 +413,471 @@ reported with step 1.
 Test: probatio_officina_nativum "dorsum fluitantia", `$rotundatio`
 asserts the C value on the interpreted run, then parity. Plant (old
 double cast restored): FRACTA.
+
+## 2026-11-14 — the native gap is measured (M5 T10); the "30-60x" above was a guess
+
+The headroom note above says "~100-150M instr/s (~30-60x slower than
+native)". Neither number had a source. Measured with
+`./officina/mensura_nativa.sh` (Apple M2, launcher -O0, median of 5,
+machinula_currere only):
+
+- interpreter speed: 107 M instr/s (call-heavy loop), 124 M (pure
+  integer kernel), 108 M (struct moves in memory);
+- native (the M5 backend) against it: 25.4x, 34.3x, 54.7x.
+
+The ratio is against the M5 backend, which loads addresses as
+constants and folds nothing; against optimized native code the gap
+is larger and unmeasured. Table and context: phase-log, "M5 RELATIO".
+
+## 2026-11-14 — setjmp / longjmp as interpreter built-ins (M5b I.1)
+
+credo v2 aborts a section with longjmp, so no root suite ran in the
+interpreter. The two are now rows in `AEDIFICATA`.
+
+The jump record is six 64-bit words written into the caller's
+`jmp_buf` (`int[48]`, 192 bytes): frame count, stack cursor, index of
+the `vocare` that called setjmp, its destination register, the
+frame's serial, a magic word. longjmp truncates the frame list to the
+count, restores the stack cursor, writes the value into the register
+and resumes after the setjmp call.
+
+Non-obvious points:
+
+- **Why a serial.** "Frame count <= current count" does not prove the
+  setjmp frame is still alive: it may have returned and a different
+  frame may sit at the same depth. Each pushed frame gets
+  `Tabulatum.series` from `Machinula.series_proxima`, which is never
+  reset (not even by `machinula_aperire`), so a buffer from an
+  earlier run on the same machinula is stale too.
+- **Why a flag and not an index adjustment.** The built-in call site
+  writes the result register and does `t->instructio += I` after the
+  bridge returns, on its own `t`, which after a jump may be a popped
+  frame (or, in a same-frame jump, the target itself). The trial code
+  compensated with "minus one if same frame". Instead longjmp sets
+  `saltus_factus`; the call site sees it, clears it and touches
+  nothing.
+- **Interpreter only.** The bridges edit the interpreter's frame
+  list. Native code has no frame there, so the backend refuses any
+  function that calls them ("dorsum: aedificatum interpretis
+  solius"), through `machinula_aedificatum_interpretis`. When native
+  code can call interpreted code (slice 3), a longjmp across a native
+  frame must be decided there; today it cannot happen.
+- **Named difference.** After a jump the setjmp frame's registers
+  hold their values from the time of the jump, not from the time of
+  setjmp. C says modified non-volatile locals are indeterminate;
+  memory (arca) is exact.
+
+Halts (VITIUM): "longjmp: ambitus insanus" (no magic word, or a
+record whose instruction / register is out of range), "longjmp:
+ambitus obsoletus" (count too high, or serial differs).
+
+## 2026-11-14 — directory, environment and identity built-ins (M5b I.2)
+
+Eight bridge rows: `getpid`, `lstat`, `opendir`, `readdir`,
+`closedir`, `rmdir`, `setenv`, `unsetenv`. With these (and I.1) the
+cursor goes from 0 to 92 of 476 root suites.
+
+- **The directory handle is a region block; the host `DIR*` is not in
+  program memory.** `readdir` in libc returns a pointer into libc's
+  buffer, which a program under custodia may not read. So `opendir`
+  allocates a `struct dirent` block in the region and hands its
+  address to the program as the `DIR*`. The host handle lives in a
+  host-side node (`DirectoriumApertum`, piscina, chained off
+  `Machinula.directoria`, free nodes reused). A handle is valid only
+  if a live node points at it, so a garbage pointer, a null and a
+  twice-closed handle all halt ("readdir: ansa insana" / "closedir:
+  ansa insana") and the program can never corrupt a host pointer.
+- **`readdir` copies `d_reclen` bytes, not `sizeof(struct dirent)`.**
+  The host entry sits in a packed buffer and can be shorter than the
+  struct; copying 1048 bytes could read past the buffer.
+- **Leftover directories are closed by `machinula_ansas_claudere`**,
+  not at the start of the next run: like `fopen` handles they must
+  survive between runs of one machinula (a session turn may open,
+  a later one read).
+- Session behaviour: `rmdir`, `setenv`, `unsetenv` refused under
+  `MACHINULA_RECUSARE_SCRIPTURAS`; the read calls allowed and noted
+  to lectiones (opendir D / A, lstat X / A). `getpid` is allowed for
+  now; its refusal comes with the process flag in I.3 (Fran's ruling).
+- `struct dirent` was already certified by auspex_posix (size 1048,
+  all offsets, `DT_DIR`), so no lexicon change.
+
+Found on the way: `getenv` returns a host pointer, unreadable under
+custodia (same class as readdir; `localtime` too). Not fixed here -
+desideratum 01M7EKXS9M9VPZBE0Z7EGT0AQ8.
+
+Test lesson: an "errno is written back" assertion must use an error
+code different from the previous call's, or a stale cell passes it.
+Two plants survived for that reason (lstat, rmdir) until the cases
+used ENOTDIR and ENOTEMPTY.
+
+## 2026-11-16 — process built-ins and the child mark (M5b I.3)
+
+Nine bridge rows: `fork`, `waitpid`, `kill`, `nanosleep`, `_exit`,
+`WIFEXITED`, `WIFSIGNALED`, `WTERMSIG`, `WEXITSTATUS`; one public
+predicate, `machinula_est_proles`; one new session flag,
+`MACHINULA_RECUSARE_PROCESSUS` (VIII).
+
+- **The child mark is a field of the machine, set on the child side
+  of an interpreted `fork` and never cleared** (not by `currere`, not
+  by `aperire`; a child's child is a child too). It is per machine,
+  not per process: a second `Machinula` in the same child process
+  reports FALSUM. The cursor has one machine per suite, which is the
+  consumer (I.4).
+- **`_exit` has two behaviours.** In a child it is the host `_exit`
+  at once, no flush - what the native program does, and what keeps a
+  child from replaying the parent's stdio buffer. Outside a child it
+  is a BENE halt with the code, exactly like `exit`: a real `_exit`
+  there would end the cursor or the test runner mid-report. NAMED
+  difference from native (no "skip the atexit handlers and the
+  flush" meaning outside a child).
+- **`fork` does not flush.** Native `fork` does not either; credo
+  calls `fflush(NIHIL)` first and that row already reaches host
+  stdio. The duplicate-line test is I.4's.
+- **`kill` passes pid and signal straight to the host.** The
+  interpreter is not a sandbox; sessions refuse the row entirely
+  (Fran's ruling 11-16, with the alternative "only pids this machine
+  forked" declined).
+- **`waitpid` checks the status pointer BEFORE the host call** (null
+  allowed), so a bad pointer halts without reaping the child.
+  `nanosleep` checks both (second may be null).
+- The four status readers are macros in libc, so they are bridge
+  rows without a `purum` address; pure arithmetic, allowed in
+  sessions.
+- Session behaviour: `fork`, `waitpid`, `kill`, `_exit`, `getpid`
+  refused under the new PROCESSUS flag (the plan said SCRIPTURAS;
+  Fran's ruling in I.2 was a flag of its own, and `getpid` joined
+  it); `nanosleep` under TEMPUS. `sessio.c` and `hospes.c` set the
+  new flag. The amalgam's public `officina.h` is HAND-WRITTEN: the
+  flag (arabic 8) and the predicate's prototype were added there by
+  hand, amalgamare does not carry them.
+- From native code the rows go through the bridge like any stateful
+  built-in; a compiled function that forks and waits gives the same
+  result as interpreted, and `_exit` outside a child halts through
+  the bridge as `exit` does (nativum suite, "processus nativus").
+
+Test note: every test that forks compares `getpid()` with the pid
+taken before the run and leaves with `_exit(99)` if it finds itself
+in a child. Without it a broken built-in lets the child side fall
+back into credo and run the rest of the suite a second time.
+
+## 2026-11-16 — pure built-ins II and the assert hook (M5b I.5)
+
+Eight rows. Pure (interpreter function plus the libc address in
+`purum`, so compiled code calls libc directly): `memchr`, `strcat`,
+`strrchr`, `exp`, `ceil`. Bridge rows: `fputs`, `fgetc` (stream
+handles through `_ansam_solvere`, so streams 1 and 2 follow the
+machine's redirect), `_systema_assertio_fracta`.
+
+- **A failed assert halts SISTERE, not VITIUM** (the plan said
+  VITIUM; Fran approved the change 11-16). The native program dies
+  by `abort` (SIGABRT). The cursor turns a VITIUM in a forked child
+  into SIGSEGV and every other halt into SIGABRT (I.4), so with
+  SISTERE a `CREDO_RUIT_CUM(assert(0), SIGABRT)` sees the same
+  signal both ways. Text: `"assertio fracta: <expressio>
+  (<via>:<linea>)"`; expression and path are cut at 200 characters
+  each. Both pointers are checked first (a null one is the ordinary
+  memory VITIUM). Cost: failed asserts are counted in the cursor's
+  "sisterae" column beside the lowering refusals; the text tells
+  them apart.
+- **C5 of the spec (pure built-ins as bare table rows, no hand
+  function) does not hold with the table as it is.** The interpreter
+  side needs a function per signature to unpack the argument words
+  (pointer, s32 canonical form, f64 bit pattern); every existing
+  pure row has one. Not built here; a signature-coded generic row
+  would be its own piece of work.
+- `fgetc` on stream 0 in a session is refused with the same text as
+  `fgets` ("lectio stdin in sessione recusata - dilatio nominata
+  (acta)"); everything else is allowed in sessions.
+- The tests for both suites read one fixture,
+  `officina/probationes/fixa/machinula/pura_altera.medulla`.
+
+## 2026-12-01 — M5b II.5: descriptors, chmod, system
+
+Ten built-ins, all bridge rows (third field NIHIL): open, close,
+read, write, pipe, dup2, fcntl, poll, chmod, system. Each sets errno
+back (`_errno_retro`).
+
+- **Descriptors are the host's own.** The number an interpreted
+  program holds is a descriptor of the interpreter's process (0, 1, 2
+  are the interpreter's streams). A program that closes one the
+  interpreter relies on hurts the interpreter; same stance as `kill`
+  ("interpres non est carcer"). Sessions refuse the family.
+- **New refusal flag `MACHINULA_RECUSARE_DESCRIPTORES` (16)** for the
+  eight descriptor functions: a raw descriptor is state a replay
+  cannot reproduce, and none of the four older flags says that. chmod
+  is under SCRIPTURAS, system under PROCESSUS. sessio.c and hospes.c
+  set the new flag with the others; officina.h (hand-written amalgam
+  header) mirrors the value.
+- **Buffers and arrays are probed before the host call**
+  (`_memoriam_probare`): read/write the whole range, pipe the two
+  ints, poll numerus * sizeof(struct pollfd), open/chmod/system the
+  first byte of the path. A bad pointer is a halt, never a host write
+  into foreign memory. Without custodia the probe only catches null,
+  low and absent-range pointers (as everywhere else).
+- **open**: the mode is read only when a third argument is present
+  (`n >= III`). The read channel notes a write if the flags write or
+  create, else a read (or ABSENS when it failed).
+- **fcntl**: F_GETFL, F_SETFL, F_GETFD, F_SETFD only. Another command
+  halts VITIUM `fcntl: mandatum non sustentum: <n>` - other commands
+  take a different third-argument shape (struct flock, a pointer),
+  and guessing would pass garbage.
+- **poll**: struct pollfd's layout was already certified in
+  auspex_posix.sh; the array goes to the host directly.
+- **system** flushes nothing (native does not either); a NULL command
+  is allowed.
+- examen: of the raw calls only `open` (channel, 96) and `chmod`
+  (write, 97) need a `<tolera>`; read and write on a descriptor are
+  not flagged, and a tolera there is reported as rotten.
+
+Tests: fixture officina/probationes/fixa/descriptores.c (plain C with
+its own declarations - demissio fixtures include no system headers),
+golden descriptores.medulla pinned by the demissio suite and run by
+machinula "descriptores" / "descriptores recusati"; sessio "recusationes
+(B3)" with a POSIX session (a plain session does not declare `close`
+at all); nativum "dorsum descriptores" (pipe, write, read, close
+through the bridge from compiled code). The fixture gets its
+temporary directory through a global the test fills
+(`conexio_sedes_quaerere("via_areae")`).
+
+Plants: 15, all red, sources IDEM - one inside each built-in (value
+or argument), errno write-back of open, the descriptor flag ignored,
+fcntl 99 let through, read's probe inverted, sessio.c not setting the
+flag. A first cut that swapped table rows did not compile (the real
+function became unused).
+
+Found on the way, not fixed: the native backend refuses a data symbol
+passed directly as a call argument (`i64 $verbum` -> "dorsum:
+operandum non sustentum"); the interpreter takes it. Lowered C never
+produces that form (it emits `locus` first), so only hand-written
+medulla meets it.
+
+## 2026-12-01 — M5b II.6: libc II (sscanf, clock_gettime, calloc, ...)
+
+Eleven built-ins. Bridge rows: `sscanf`, `clock_gettime`, `calloc`,
+`ungetc`, `tmpfile`, `fsync`. Pure rows (native code calls the host
+function directly): `strncat`, `strpbrk`, `log`, `log10`, `atan2`.
+`calloc`, `fsync` and `strpbrk` are not in the plan; the Task 4/5
+tables asked for them.
+
+`sscanf` is our own scanner, not the host's with a rebuilt va_list:
+every write goes through a pointer whose width was probed
+(`_memoriam_probare`) BEFORE the input is read. Conversions d i u x
+(with l / ll), f (with l), c, s; width; `*`; `%%`; literals;
+whitespace. Numbers: the token is copied (to the width, a space, or
+127 characters) into a local buffer and the host's strtol / strtoul /
+strtod decides how much of it is a number - so base prefixes, signs
+and exponents are the host's rules, not a second copy of them.
+Decisions:
+- anything else halts: "sscanf: conversio non sustenta: %<c>" (`%n`,
+  `%[`, `%h`, `%p`, `%L`; `%lc`, `%ls`, `%llf` report `%l`);
+- `%s` with no width halts ("sscanf: %s sine latitudine") - stricter
+  than C, an unbounded write; `%*s` is allowed. With a width, width + 1
+  bytes are probed. The interpreter knows mapped ranges, not object
+  sizes, so a width larger than a small buffer inside mapped memory is
+  NOT caught (ledger wish 01M8T354, checked memory);
+- fewer pointers than conversions halts ("sscanf: argumenta desunt")
+  where C reads a garbage pointer; the bridge knows the count;
+- result -1 only when the input ends before the first assignment.
+Not done: a number token longer than 127 characters is cut there.
+
+`clock_gettime` hands any clock id to the host (an unknown one comes
+back -1 / EINVAL) and lets the host write the 16-byte timespec in
+place; refused under the time flag. `fsync` is under the descriptor
+flag, `tmpfile` under the write flag. `calloc` returns 0 when
+count * size overflows.
+
+Tests: fixture `fixa/libc_altera.c` (golden pinned by demissio),
+machinula "sscanf" and "libc II", sessio B3, nativum "dorsum libc
+altera" (green from birth - the bridge and the pure-row call are
+generic). Integer and float targets sit between sentinels so a write
+of the wrong width fails.
+
+Plants: 28, all red, source IDEM. Two were green at first and found
+weak tests: calloc without the memset (fresh region memory is already
+zero - the test now dirties and frees a block first) and calloc
+without the overflow check (2^32 * 2^32 wraps to exactly 0, which the
+allocator refuses anyway - the test now also uses a product that
+wraps to 2).
+
+## 2026-12-02 — M5b II.6b: qsort (a built-in that calls back)
+
+First built-in that calls back into interpreted code. Added outside
+the plan with Fran's word (20 suites stopped at the qsort trap).
+
+How it works. `_aed_qsort` runs the HOST qsort over the guest array
+(same order of equal elements as the clang build; the test compares
+64 pairs with tied keys against the host's own result). The host
+comparator `_ordinationis_comparator` is a thunk: the host qsort has
+no context argument, so the current sort sits in the static
+`_ordinatio` and is saved and restored around the call (a comparator
+may itself call qsort). The thunk calls `_functionem_revocare`, which
+handles all four descriptor kinds:
+
+- INTERPRETATUM: push a frame, remember its `series` in
+  `m->revocatio_series`, and step `machinula_gradus` until REDDE sees
+  that series, stores the value in `m->revocatio_fructus` and pops.
+  The prior series is restored, so callbacks nest.
+- NATIVUM: `_nativum_vocare` directly (all arguments i64, s64 back).
+- AEDIFICATUM: `_aedificatum_vocare` (strcmp as a comparator works).
+- DECIPULA: halt "decipula vocata: <name>", genus DECIPULA.
+
+Things that are not obvious:
+
+- The host qsort cannot be interrupted. After a halt in the
+  comparator the thunk sets `defecit` and answers 0 (equal) to every
+  further comparison without calling anything, and `_aed_qsort`
+  returns FALSUM once the host returns. For an interpreted comparator
+  the halted machine would refuse to step anyway; for a NATIVE
+  comparator it would run and fault again on every comparison - the
+  flag is what stops that (test: counter `ictus` must be 1).
+- longjmp out of a comparator would unwind interpreter frames under a
+  host qsort that is still on the C stack. Detected after each step
+  (frame depth below the callback frame, or a different series at
+  that depth) and halted by name: "qsort: longjmp ex comparatore".
+- A pause point (PAUSA) inside the comparator is stepped over: pausing
+  would leave the host qsort half done.
+- The whole array is probed before the host touches it, and
+  numerus * mensura is checked for overflow ("qsort: mensura
+  superfluens") - otherwise a wrapped product probes 2 bytes and the
+  host sorts the real size.
+- Native code may not call qsort: the escape mechanism holds ONE
+  pending call, and a callback from inside a built-in would need a
+  second. `machinula_aedificatum_interpretis` is true for qsort, so
+  the backend refuses the CALLER by name ("dorsum: aedificatum
+  interpretis solius") and it stays interpreted; the comparator
+  itself may be native. Census: 56 functions refused for this reason.
+
+Speed: the REDDE path gained one compare (`t->series ==
+m->revocatio_series`). Measured back to back on a quiet machine,
+median of 5: 185.0 / 1014.5 / 1063.4 ms before, 180.7 / 1015.8 /
+1051.0 ms after. No measurable cost.
+
+Plants: 13, all red, source IDEM. The road there found three weak
+tests and one mistake of mine:
+
+- The nested-sort fixture could not see "inner comparator left in
+  place": both orders agreed. Rows are now {4,9,8} {5,3,6} {7,2,9}
+  {8,9,0}: ascending by first element, descending by minimum. (My
+  first rewrite had tied minimums and a wrong expectation; the suite
+  went red on a correct interpreter and 11 plants ran against a red
+  baseline - void, all rerun.)
+- "Array not probed" was green: the comparator read its arguments
+  BEFORE counting the call, so "zero calls" held either way. The
+  fixture now uses a comparator that counts first.
+- "Halt in the comparator not remembered" was green: see the first
+  bullet above; only a native comparator shows it. New native test.
+
+A hang worth knowing. One plant made `_functionem_revocare` return
+FALSUM with no halt recorded. The test binary then spun for 3 h 45
+min (224 CPU minutes) until killed. No real path does this - every
+FALSUM today follows a `_vitium` - but a future built-in that returns
+FALSUM and forgets the halt would hang the interpreter instead of
+stopping with a message. Not fixed here (outside the task); filed as
+a wish. The plant was replaced by one that skips the call.
+
+Not built: bsearch (no callers in the sweep).
+
+## 2026-12-04 — M5b II.7b: built-ins check their pointers
+
+Found through `probatio_compilator` crashing the sweep (signal 11).
+The built-in `strstr` passed its pointers straight to libc; the suite
+reached `strstr(NULL, "/blobi/")` after an interpreted compile failed
+and `chorda_ut_cstr` of an empty chorda returned NULL. Deterministic
+once reached; it LOOKED flaky because reaching it depended on a
+timing race with a forked child (whether the parent got past the
+`select` trap). The crash reports in ~/Library/Logs misled: every one
+was `_prolem_finire` (an honest child copying a signal), none was the
+real crash.
+
+It was a class: 45 built-ins handed pointers to the host unchecked
+(39 string, memory, file and path functions, the four printf
+variants through the formatter, getenv and localtime).
+
+Rule now: a pointer given to a built-in is checked as an interpreted
+load or store of the same bytes would be (`_memoriam_probare`), so a
+bad one is a named VITIUM and the interpreter keeps running.
+
+- String read: first byte only (`_catenam_probare`). The region is
+  one 64 GB mapping whose untouched pages are zero, so a string that
+  starts inside ends inside; scanning twice would slow strlen/strcmp
+  for nothing.
+- Sized buffer: first and last byte (`_octetos_probare`); size 0
+  never touches the pointer, so memcpy(NULL, NULL, 0) stays legal. A
+  size that wraps the address is refused before `_memoriam_probare`
+  (start + size - 1 would land back inside the region).
+- String written: range from the source length (strcpy, strcat,
+  strncat).
+- fread/fwrite: size * count overflow is its own halt ("fread:
+  mensura superfluens"), as qsort already had.
+- sprintf/snprintf: the formatter runs TWICE - first counting only
+  (which also checks the format and every %s), then the destination
+  is checked for the bytes that will really be written (not the
+  declared capacity: snprintf(buf, huge, "abc") is legal), then the
+  real pass. No partial write before a fault.
+- Where C allows NULL it still does: time(NULL), the end pointer of
+  strtod/strtol/strtoul, gettimeofday(NULL), printf("%s", NULL)
+  prints "(nihil)" as before.
+
+Host-owned results now live in the region:
+
+- getenv copies the value into a region block, kept per variable
+  name on the machinula (`AmbitusExscriptus`). Unchanged value = same
+  pointer; changed value = new block, the old one is NOT freed (the
+  program may still hold it).
+- localtime copies the host's static tm into ONE region block per
+  machinula, rewritten by the next call (as the host's static is).
+  tm_zone inside it is still a host pointer.
+- Both left the PURE list: native code now goes through the bridge
+  and gets the same region pointer the interpreter gets. Before,
+  native code got a host pointer that an interpreted callee could
+  not read.
+
+Not covered, by design: native code calls the PURE built-ins
+(strstr, strlen, ...) in libc directly; a bad pointer there is the
+native fault handler's business (effugium), not these checks.
+
+The check order is: session refusal first, then handle, then
+pointers - except fopen, which checks its two strings first because
+the refusal test reads the mode string.
+
+Test: new suite probatio_officina_monstratores. A table lists all
+110 built-ins: 60 with the kind of each argument, 50 with no pointer
+handed to the host. The suite fails if a built-in is in neither or
+both, so a new built-in cannot be added without declaring its
+pointers. `machinula_aedificatum_titulus(index)` was added for that
+enumeration.
+
+Plants (2026-12-08): 57 against probatio_officina_monstratores, all
+red, source IDEM: one per built-in with its check deleted (39), plus
+18 by hand (size-0 shortcut, wrapped range, fread overflow, format
+and %s checks, sprintf/snprintf destination, snprintf capacity versus
+bytes written, one right-hand string, time(NULL), four on the getenv
+cache, two on localtime, getenv back on the pure list, the
+enumeration's end). One of mine was badly made: it returned failure
+from the formatter without recording a halt, and the interpreter
+looped for 4 days 9 hours until I killed my own test process (the
+known halt-less FALSUM trap; wish 01M8V3W2, third hit). Rewritten to
+fall through to the host call, then red.
+
+Speed, interpreted, median of 5, quiet machine: 176.1 / 988.8 /
+1012.5 ms before; 180.3 / 985.6 / 1016.9 ms after (two runs
+averaged). Within noise.
+
+## 2026-12-08 — M5b II.7c: a built-in that fails must have halted
+
+Every call site of `_aedificatum_vocare` treats FALSUM as "halt
+already recorded" and breaks out without moving the instruction
+pointer. If the built-in returned FALSUM WITHOUT a halt, `m->currens`
+stayed VERUM and the outer loop re-entered the same call for ever.
+No honest built-in does this, but a plant did (`_formare` returning
+-1 for a null format with no `_vitium`): the suite hung for 4 days.
+
+The channel now checks the contract: pons returned FALSUM and
+`m->currens` is still VERUM -> `_vitium` "aedificatum sine halitu
+defecit: <titulus>". `_aed_exit` is not affected: it returns FALSUM
+after a BENE halt, so `currens` is already FALSUM. A longjmp returns
+VERUM with `saltus_factus`. On the native path (`_pons_aedificati`)
+FALSUM leads to the escape jump as before, now with a fault recorded.
+
+When writing a new built-in: every `redde FALSUM` needs a halt before
+it. Forgetting one is now a named fault, not a hang.

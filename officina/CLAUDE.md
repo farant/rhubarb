@@ -57,6 +57,10 @@ When narrowing scope: name the deferred use case and the path back.
 - **The corpus bar is the acceptance bar.** Machinula passes the existing
   credo suites UNMODIFIED (Waves 0+1 ≈ 80/106 = v1). The monorepo is the
   test corpus, as byte-exactness was for silva.
+  STATE 2026-11-30 (M5b slice 1): the bar is alive again after credo
+  v2 killed it - 215 of 476 root suites pass interpreted, 199 are
+  held by the gate `cursor` (fixa/cursor_transitus.txt). What is red
+  and why: phase-log "M5b sectio I ... RELATIO".
 - **Real pointers in one owned region.** Interpreted pointers ARE host
   pointers; every allocation provably lives in the VM-owned mmap region.
   Preserves determinism, snapshots, and the time-travel v2 flagship.
@@ -74,8 +78,8 @@ When narrowing scope: name the deferred use case and the path back.
 - **Format-first debugger.** Vindex drives the VM only through the debug
   format — the format is battle-tested before native codegen exists.
 - **No dead ends for execution or native.** Medulla serves interpreter AND
-  the M5 linear-scan aarch64 backend; value representations must admit
-  native code pointers later.
+  the M5 linear-scan aarch64 backend (built 2026-11: see THE NATIVE PATH
+  below); the interpreter stays the oracle.
 
 ## CULTURA
 
@@ -113,16 +117,43 @@ When narrowing scope: name the deferred use case and the path back.
   runs gates (standalone strict compile, hospes, nm-intersection 0).
 - ./officina/cursor.sh — THE corpus sweep (Waves 0+1, world-link from
   cache, fork-per-suite, classification TABULA + stdout-diff column).
-  Flags: -sola <substr> (solo suites, stdout visible), -mora <n>
+  Flags: -sola <substr> (solo suites, stdout visible), -plagula <via>
+  (exactly that one suite file by repo-root path, also outside
+  probationes/; stdout visible; exit 0 only for PRAETERIIT), -mora <n>
   (per-suite ceiling, default 30s), -custodia (wild-deref diagnosis,
   NOT standing), -enumerare (print wave paths; captare.sh consumes),
   -celer (FIRST arg: -O2+LTO build ~3.6x, objects in build/celer/ —
   for lapifex-class blessing runs; daily driver stays -O0).
-- ./officina/captare.sh — pins native stdout goldens
-  (fixa/stdout_nativa/) via double-run w/ 1s sleep; nondeterministic
-  suites become named exclusions in cursor.c.
+  -porta (the gate: only the suites in
+  probationes/fixa/cursor_transitus.txt, each must be PRAETERIIT with
+  stdout equal to a native run captured from the present tree;
+  anything else is REGRESSA and exit 1; -transitus <via> = another
+  list, -nativa <dir> = native outputs already captured). An unknown
+  option is refused. Gate `cursor` = ./officina/cursor_porta.sh
+  (merge tier; needs a fresh build/probationes/libradix.a).
+  A full sweep marks a passing suite outside the list NOVA.
+- ./officina/captare.sh — captures native stdout into
+  officina/build/nativa/ (NOT committed since M5b I.8: committed
+  goldens went stale whenever a suite gained a section) via double-run
+  w/ 1s sleep; nondeterministic suites become named exclusions in
+  cursor.c. `-transitus <via>`: listed suites only, single run (the
+  gate calls it). `-fixa`: pins only the
+  cursor fixtures (fixa/cursor/probatio_fixa_*.c), golden beside the
+  source; a non-zero native exit is allowed there.
 - ./officina/auspex_posix.sh — clang-certifies systema_posix.h layouts
   ≡ host (sizeof + offsets + macros). Gate for any systema_posix edit.
+- ./officina/census_nativus.sh — native backend census (M5b II.4):
+  compiles every function of the cursor's world, one line per ROOT
+  cause of refusal, then `=== CENSUS NATIVUS: N compilatae | M
+  recusatae / K (P%) ===`; `-tsv <via>`, `-minimum <P>` (exit 1),
+  `-fons <via>` (one-file world). ~12 s. Worklog beside its source.
+- ./officina/census_porta.sh — gate `census-nativus` (merge tier,
+  M5b II.10): the native share may not fall below the one number in
+  probationes/fixa/census_minimum.txt (88; raised by hand, lowered
+  only with a dated `#` line). Prints `PORTA CENSUS: P% nativae,
+  minimum M% - sana|INFRA`; exit 0 / 1 / 2 (bad minimum file or no
+  census summary). `-minimum-via <via>` and `-fons <via>` are for
+  tests.
 - ./officina/fusor.sh — corpus lowering sweep (sistere census,
   byte-idem circuli). Probes: -causa <str> (origin lines),
   -textus <file-substr> (dump one TU's medulla).
@@ -141,7 +172,37 @@ When narrowing scope: name the deferred use case and the path back.
   ':' Latin commands (punctum, dele, memoria, curre). -imago =
   headless one-frame render to stdout (smoke/CI). App on three
   amalgams; loader = instrumenta/vindex_onerator.{c,h}.
+- THE NATIVE PATH (M5, 2026-11): `interpretare.sh -nativum <functio>`
+  compiles the target and what it calls to arm64 in memory
+  (machinula_nativum_compilare -> fontes/officina_dorsum.c, behind
+  NATIVUM descriptors; faults come back as VITIUM halts through
+  officina_effugium). What the backend refuses runs interpreted and
+  says why on stderr ("nativum recusatum: <causa>"). `-tempus` adds
+  `[tempus  cursus N us  compilatio M us]`; `-fons <via>` = a world
+  from one file (with `-plagulae a,b` also those lib files).
+  `./officina/mensura_nativa.sh [-cursus N]` = the measured pair
+  (workloads in probationes/fixa/nativum/; 25x-55x on an M2). Tests:
+  probatio_officina_nativum.c (differential: interpreted, compile,
+  again; classes AEQUALE / MACHINULA_STRICTIOR / DIFFERT). Limits and
+  M5b: phase-log "M5 RELATIO".
+- ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
+  1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)
+     if missing; certify with ./officina/auspex_posix.sh; log in
+     silva/fontes/systema_posix.worklog.md;
+  2. `_aed_<nomen>` in fontes/officina_machinula.c plus a row in the
+     built-in table (third field: the host function for a PURE one
+     the native backend may call directly, NIHIL for a stateful one,
+     which goes through the bridge);
+  3. a stateful one sets errno back (`_errno_retro`), notes reads and
+     writes (`lectiones_notare`), and states its session behaviour:
+     refused by a flag with the text "<nomen> in sessione recusatum",
+     or allowed;
+  4. test in probatio_officina_machinula.c or the cursor fixtures
+     (probationes/fixa/cursor/), then formator, amalgamare, a full
+     sweep. Which built-in to add next: the RELATIO table's "first
+     stop" column.
 - Dev-time mains in instrumenta/principalia/.
 - Goldens: probationes/fixa/ — .medulla hand-written fixtures +
   .c/.medulla golden pairs (re-pin = delete + suite run + BLESS by
-  reading) + stdout_nativa/ pinned captures.
+  reading) + cursor_transitus.txt (the cursor gate's list; a line is
+  removed only with a `#` comment naming the cause).

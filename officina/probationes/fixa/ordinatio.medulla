@@ -1,0 +1,1393 @@
+modulus "ordinatio.c"
+externum $qsort (i64, i64, i64, i64) -> vacuum
+externum $strcmp (i64, i64) -> s32
+externum $ignota_comparatio (i64, i64) -> s32
+externum $longjmp (i64, s32) -> vacuum
+externum $setjmp (i64) -> s32
+
+functio $ordinatio_c.integros_comparare (i64 %a, i64 %b) -> s32
+@initium_0:
+    %t4 = legere.s32 %a
+    %x = movere.s32 %t4
+    %t5 = legere.s32 %b
+    %y = movere.s32 %t5
+    %t6 = locus $vocationes
+    %t7 = legere.s32 %t6
+    %t8 = movere.s32 %t7
+    %t9 = addere.s32 %t7, 1
+    scribere.s32 %t6, %t9
+    %t10 = maior.s32 %x, %y
+    %t11 = minor.s32 %x, %y
+    %t12 = subtrahere.s32 %t10, %t11
+    redde %t12
+
+functio $ordinatio_c.claves_comparare (i64 %a, i64 %b) -> s32
+@initium_0:
+    %t2 = legere.s32 %a
+    %t3 = legere.s32 %b
+    %t4 = subtrahere.s32 %t2, %t3
+    redde %t4
+
+functio $integri_ascendentes () -> s32
+@initium_0:
+    %v = arca 36, 4
+    %t2 = movere.i64 0
+    %t3 = addere.i64 %v, %t2
+    %t4 = movere.s32 5
+    scribere.s32 %t3, %t4
+    %t5 = movere.i64 4
+    %t6 = addere.i64 %v, %t5
+    %t7 = negare.s32 3
+    scribere.s32 %t6, %t7
+    %t8 = movere.i64 8
+    %t9 = addere.i64 %v, %t8
+    %t10 = movere.s32 9
+    scribere.s32 %t9, %t10
+    %t11 = movere.i64 12
+    %t12 = addere.i64 %v, %t11
+    %t13 = movere.s32 0
+    scribere.s32 %t12, %t13
+    %t14 = movere.i64 16
+    %t15 = addere.i64 %v, %t14
+    %t16 = movere.s32 5
+    scribere.s32 %t15, %t16
+    %t17 = movere.i64 20
+    %t18 = addere.i64 %v, %t17
+    %t19 = movere.s32 2147483647
+    scribere.s32 %t18, %t19
+    %t20 = movere.i64 24
+    %t21 = addere.i64 %v, %t20
+    %t22 = negare.s32 2147483647
+    scribere.s32 %t21, %t22
+    %t23 = movere.i64 28
+    %t24 = addere.i64 %v, %t23
+    %t25 = movere.s32 1
+    scribere.s32 %t24, %t25
+    %t26 = movere.i64 32
+    %t27 = addere.i64 %v, %t26
+    %t28 = movere.s32 4
+    scribere.s32 %t27, %t28
+    %t29 = locus $vocationes
+    %t30 = movere.s32 0
+    scribere.s32 %t29, %t30
+    %t31 = movere.i64 4
+    %t32 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %v, i64 9, i64 %t31, i64 %t32
+    %t34 = movere.s32 1
+    %k = movere.s32 %t34
+    salire @per_proba_1
+@per_proba_1:
+    %t35 = minor.s32 %k, 9
+    ramus %t35 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %t36 = subtrahere.s32 %k, 1
+    %t37 = extendere.s32.s64 %t36
+    %t38 = multiplicare.i64 %t37, 4
+    %t39 = addere.i64 %v, %t38
+    %t40 = legere.s32 %t39
+    %t41 = extendere.s32.s64 %k
+    %t42 = multiplicare.i64 %t41, 4
+    %t43 = addere.i64 %v, %t42
+    %t44 = legere.s32 %t43
+    %t45 = maior.s32 %t40, %t44
+    ramus %t45 -> @si_verum_5 | @si_finis_6
+@per_passus_3:
+    %t46 = movere.s32 %k
+    %t47 = addere.s32 %k, 1
+    %k = movere.s32 %t47
+    salire @per_proba_1
+@per_finis_4:
+    %t48 = movere.s32 1
+    %t49 = movere.i64 0
+    %t50 = addere.i64 %v, %t49
+    %t51 = legere.s32 %t50
+    %t52 = negare.s32 2147483647
+    %t53 = inaequalis.s32 %t51, %t52
+    ramus %t53 -> @vel_finis_11 | @vel_alter_9
+@si_verum_5:
+    redde 1
+@si_finis_6:
+    salire @per_passus_3
+@si_verum_7:
+    redde 2
+@si_finis_8:
+    %t58 = movere.s32 1
+    %t59 = movere.s32 1
+    %t60 = movere.i64 16
+    %t61 = addere.i64 %v, %t60
+    %t62 = legere.s32 %t61
+    %t63 = inaequalis.s32 %t62, 4
+    ramus %t63 -> @vel_finis_19 | @vel_alter_17
+@vel_alter_9:
+    %t54 = movere.i64 32
+    %t55 = addere.i64 %v, %t54
+    %t56 = legere.s32 %t55
+    %t57 = inaequalis.s32 %t56, 2147483647
+    ramus %t57 -> @vel_finis_11 | @vel_zephyrum_10
+@vel_zephyrum_10:
+    %t48 = movere.s32 0
+    salire @vel_finis_11
+@vel_finis_11:
+    ramus %t48 -> @si_verum_7 | @si_finis_8
+@si_verum_12:
+    redde 3
+@si_finis_13:
+    %t72 = locus $vocationes
+    %t73 = legere.s32 %t72
+    %t74 = minor.s32 %t73, 8
+    ramus %t74 -> @si_verum_20 | @si_finis_21
+@vel_alter_14:
+    %t68 = movere.i64 24
+    %t69 = addere.i64 %v, %t68
+    %t70 = legere.s32 %t69
+    %t71 = inaequalis.s32 %t70, 5
+    ramus %t71 -> @vel_finis_16 | @vel_zephyrum_15
+@vel_zephyrum_15:
+    %t58 = movere.s32 0
+    salire @vel_finis_16
+@vel_finis_16:
+    ramus %t58 -> @si_verum_12 | @si_finis_13
+@vel_alter_17:
+    %t64 = movere.i64 20
+    %t65 = addere.i64 %v, %t64
+    %t66 = legere.s32 %t65
+    %t67 = inaequalis.s32 %t66, 5
+    ramus %t67 -> @vel_finis_19 | @vel_zephyrum_18
+@vel_zephyrum_18:
+    %t59 = movere.s32 0
+    salire @vel_finis_19
+@vel_finis_19:
+    ramus %t59 -> @vel_finis_16 | @vel_alter_14
+@si_verum_20:
+    redde 4
+@si_finis_21:
+    redde 0
+
+functio $vacua_et_singula () -> s32
+@initium_0:
+    %v = arca 8, 4
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %v, %t1
+    %t3 = movere.s32 7
+    scribere.s32 %t2, %t3
+    %t4 = movere.i64 4
+    %t5 = addere.i64 %v, %t4
+    %t6 = movere.s32 3
+    scribere.s32 %t5, %t6
+    %t7 = locus $vocationes
+    %t8 = movere.s32 0
+    scribere.s32 %t7, %t8
+    %t9 = movere.i64 4
+    %t10 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %v, i64 0, i64 %t9, i64 %t10
+    %t12 = movere.i64 4
+    %t13 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %v, i64 1, i64 %t12, i64 %t13
+    %t15 = locus $vocationes
+    %t16 = legere.s32 %t15
+    %t17 = inaequalis.s32 %t16, 0
+    ramus %t17 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t18 = movere.s32 1
+    %t19 = movere.i64 0
+    %t20 = addere.i64 %v, %t19
+    %t21 = legere.s32 %t20
+    %t22 = inaequalis.s32 %t21, 7
+    ramus %t22 -> @vel_finis_7 | @vel_alter_5
+@si_verum_3:
+    redde 2
+@si_finis_4:
+    redde 0
+@vel_alter_5:
+    %t23 = movere.i64 4
+    %t24 = addere.i64 %v, %t23
+    %t25 = legere.s32 %t24
+    %t26 = inaequalis.s32 %t25, 3
+    ramus %t26 -> @vel_finis_7 | @vel_zephyrum_6
+@vel_zephyrum_6:
+    %t18 = movere.s32 0
+    salire @vel_finis_7
+@vel_finis_7:
+    ramus %t18 -> @si_verum_3 | @si_finis_4
+
+functio $catenae_per_aedificatum () -> s32
+@initium_0:
+    %ordines = arca 32, 1
+    %fontes = arca 32, 8
+    %t4 = movere.i64 0
+    %t5 = addere.i64 %fontes, %t4
+    %t6 = locus $ordinatio_c.chorda_0
+    scribere.i64 %t5, %t6
+    %t7 = movere.i64 8
+    %t8 = addere.i64 %fontes, %t7
+    %t9 = locus $ordinatio_c.chorda_1
+    scribere.i64 %t8, %t9
+    %t10 = movere.i64 16
+    %t11 = addere.i64 %fontes, %t10
+    %t12 = locus $ordinatio_c.chorda_2
+    scribere.i64 %t11, %t12
+    %t13 = movere.i64 24
+    %t14 = addere.i64 %fontes, %t13
+    %t15 = locus $ordinatio_c.chorda_3
+    scribere.i64 %t14, %t15
+    %t16 = movere.s32 0
+    %k = movere.s32 %t16
+    salire @per_proba_1
+@per_proba_1:
+    %t17 = minor.s32 %k, 4
+    ramus %t17 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %j = movere.s32 0
+    salire @dum_proba_5
+@per_passus_3:
+    %t51 = movere.s32 %k
+    %t52 = addere.s32 %k, 1
+    %k = movere.s32 %t52
+    salire @per_proba_1
+@per_finis_4:
+    %t53 = locus $strcmp
+    vocare $qsort, i64 %ordines, i64 4, i64 8, i64 %t53
+    %t55 = movere.s32 1
+    %t56 = movere.i64 0
+    %t57 = addere.i64 %ordines, %t56
+    %t58 = movere.i64 0
+    %t59 = addere.i64 %t57, %t58
+    %t60 = legere.s8 %t59
+    %t61 = extendere.s8.s32 %t60
+    %t62 = inaequalis.s32 %t61, 102
+    ramus %t62 -> @vel_finis_12 | @vel_alter_10
+@dum_proba_5:
+    %t18 = extendere.s32.s64 %k
+    %t19 = multiplicare.i64 %t18, 8
+    %t20 = addere.i64 %fontes, %t19
+    %t21 = legere.i64 %t20
+    %t22 = extendere.s32.s64 %j
+    %t23 = multiplicare.i64 %t22, 1
+    %t24 = addere.i64 %t21, %t23
+    %t25 = legere.s8 %t24
+    %t26 = extendere.s8.s32 %t25
+    %t27 = inaequalis.s32 %t26, 0
+    ramus %t27 -> @dum_corpus_6 | @dum_finis_7
+@dum_corpus_6:
+    %t28 = extendere.s32.s64 %k
+    %t29 = multiplicare.i64 %t28, 8
+    %t30 = addere.i64 %ordines, %t29
+    %t31 = extendere.s32.s64 %j
+    %t32 = multiplicare.i64 %t31, 1
+    %t33 = addere.i64 %t30, %t32
+    %t34 = extendere.s32.s64 %k
+    %t35 = multiplicare.i64 %t34, 8
+    %t36 = addere.i64 %fontes, %t35
+    %t37 = legere.i64 %t36
+    %t38 = extendere.s32.s64 %j
+    %t39 = multiplicare.i64 %t38, 1
+    %t40 = addere.i64 %t37, %t39
+    %t41 = legere.s8 %t40
+    scribere.s8 %t33, %t41
+    %t42 = movere.s32 %j
+    %t43 = addere.s32 %j, 1
+    %j = movere.s32 %t43
+    salire @dum_proba_5
+@dum_finis_7:
+    %t44 = extendere.s32.s64 %k
+    %t45 = multiplicare.i64 %t44, 8
+    %t46 = addere.i64 %ordines, %t45
+    %t47 = extendere.s32.s64 %j
+    %t48 = multiplicare.i64 %t47, 1
+    %t49 = addere.i64 %t46, %t48
+    %t50 = movere.s8 0
+    scribere.s8 %t49, %t50
+    salire @per_passus_3
+@si_verum_8:
+    redde 1
+@si_finis_9:
+    %t70 = movere.s32 1
+    %t71 = movere.i64 16
+    %t72 = addere.i64 %ordines, %t71
+    %t73 = movere.i64 0
+    %t74 = addere.i64 %t72, %t73
+    %t75 = legere.s8 %t74
+    %t76 = extendere.s8.s32 %t75
+    %t77 = inaequalis.s32 %t76, 112
+    ramus %t77 -> @vel_finis_17 | @vel_alter_15
+@vel_alter_10:
+    %t63 = movere.i64 8
+    %t64 = addere.i64 %ordines, %t63
+    %t65 = movere.i64 0
+    %t66 = addere.i64 %t64, %t65
+    %t67 = legere.s8 %t66
+    %t68 = extendere.s8.s32 %t67
+    %t69 = inaequalis.s32 %t68, 109
+    ramus %t69 -> @vel_finis_12 | @vel_zephyrum_11
+@vel_zephyrum_11:
+    %t55 = movere.s32 0
+    salire @vel_finis_12
+@vel_finis_12:
+    ramus %t55 -> @si_verum_8 | @si_finis_9
+@si_verum_13:
+    redde 2
+@si_finis_14:
+    %t85 = movere.s32 1
+    %t86 = movere.i64 24
+    %t87 = addere.i64 %ordines, %t86
+    %t88 = movere.i64 2
+    %t89 = addere.i64 %t87, %t88
+    %t90 = legere.s8 %t89
+    %t91 = extendere.s8.s32 %t90
+    %t92 = inaequalis.s32 %t91, 97
+    ramus %t92 -> @vel_finis_22 | @vel_alter_20
+@vel_alter_15:
+    %t78 = movere.i64 24
+    %t79 = addere.i64 %ordines, %t78
+    %t80 = movere.i64 0
+    %t81 = addere.i64 %t79, %t80
+    %t82 = legere.s8 %t81
+    %t83 = extendere.s8.s32 %t82
+    %t84 = inaequalis.s32 %t83, 117
+    ramus %t84 -> @vel_finis_17 | @vel_zephyrum_16
+@vel_zephyrum_16:
+    %t70 = movere.s32 0
+    salire @vel_finis_17
+@vel_finis_17:
+    ramus %t70 -> @si_verum_13 | @si_finis_14
+@si_verum_18:
+    redde 3
+@si_finis_19:
+    redde 0
+@vel_alter_20:
+    %t93 = movere.i64 24
+    %t94 = addere.i64 %ordines, %t93
+    %t95 = movere.i64 3
+    %t96 = addere.i64 %t94, %t95
+    %t97 = legere.s8 %t96
+    %t98 = extendere.s8.s32 %t97
+    %t99 = inaequalis.s32 %t98, 0
+    ramus %t99 -> @vel_finis_22 | @vel_zephyrum_21
+@vel_zephyrum_21:
+    %t85 = movere.s32 0
+    salire @vel_finis_22
+@vel_finis_22:
+    ramus %t85 -> @si_verum_18 | @si_finis_19
+
+functio $ordinatio_c.per_summam_ordinatam (i64 %a, i64 %b) -> s32
+@initium_0:
+    %x = arca 12, 4
+    %y = arca 12, 4
+    %t5 = movere.s32 0
+    %k = movere.s32 %t5
+    salire @per_proba_1
+@per_proba_1:
+    %t6 = minor.s32 %k, 3
+    ramus %t6 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %t7 = extendere.s32.s64 %k
+    %t8 = multiplicare.i64 %t7, 4
+    %t9 = addere.i64 %x, %t8
+    %t10 = subtrahere.s32 2, %k
+    %t11 = extendere.s32.s64 %t10
+    %t12 = multiplicare.i64 %t11, 4
+    %t13 = addere.i64 %a, %t12
+    %t14 = legere.s32 %t13
+    scribere.s32 %t9, %t14
+    %t15 = extendere.s32.s64 %k
+    %t16 = multiplicare.i64 %t15, 4
+    %t17 = addere.i64 %y, %t16
+    %t18 = subtrahere.s32 2, %k
+    %t19 = extendere.s32.s64 %t18
+    %t20 = multiplicare.i64 %t19, 4
+    %t21 = addere.i64 %b, %t20
+    %t22 = legere.s32 %t21
+    scribere.s32 %t17, %t22
+    salire @per_passus_3
+@per_passus_3:
+    %t23 = movere.s32 %k
+    %t24 = addere.s32 %k, 1
+    %k = movere.s32 %t24
+    salire @per_proba_1
+@per_finis_4:
+    %t25 = movere.i64 4
+    %t26 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %x, i64 3, i64 %t25, i64 %t26
+    %t28 = movere.i64 4
+    %t29 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %y, i64 3, i64 %t28, i64 %t29
+    %t31 = movere.i64 0
+    %t32 = addere.i64 %x, %t31
+    %t33 = legere.s32 %t32
+    %t34 = movere.i64 0
+    %t35 = addere.i64 %y, %t34
+    %t36 = legere.s32 %t35
+    %t37 = maior.s32 %t33, %t36
+    %t38 = movere.i64 0
+    %t39 = addere.i64 %x, %t38
+    %t40 = legere.s32 %t39
+    %t41 = movere.i64 0
+    %t42 = addere.i64 %y, %t41
+    %t43 = legere.s32 %t42
+    %t44 = minor.s32 %t40, %t43
+    %t45 = subtrahere.s32 %t37, %t44
+    redde %t45
+
+functio $ordinatio_interior () -> s32
+@initium_0:
+    %t = arca 48, 4
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %t, %t1
+    %t3 = movere.i64 0
+    %t4 = addere.i64 %t2, %t3
+    %t5 = movere.s32 4
+    scribere.s32 %t4, %t5
+    %t6 = movere.i64 0
+    %t7 = addere.i64 %t, %t6
+    %t8 = movere.i64 4
+    %t9 = addere.i64 %t7, %t8
+    %t10 = movere.s32 9
+    scribere.s32 %t9, %t10
+    %t11 = movere.i64 0
+    %t12 = addere.i64 %t, %t11
+    %t13 = movere.i64 8
+    %t14 = addere.i64 %t12, %t13
+    %t15 = movere.s32 8
+    scribere.s32 %t14, %t15
+    %t16 = movere.i64 12
+    %t17 = addere.i64 %t, %t16
+    %t18 = movere.i64 0
+    %t19 = addere.i64 %t17, %t18
+    %t20 = movere.s32 5
+    scribere.s32 %t19, %t20
+    %t21 = movere.i64 12
+    %t22 = addere.i64 %t, %t21
+    %t23 = movere.i64 4
+    %t24 = addere.i64 %t22, %t23
+    %t25 = movere.s32 3
+    scribere.s32 %t24, %t25
+    %t26 = movere.i64 12
+    %t27 = addere.i64 %t, %t26
+    %t28 = movere.i64 8
+    %t29 = addere.i64 %t27, %t28
+    %t30 = movere.s32 6
+    scribere.s32 %t29, %t30
+    %t31 = movere.i64 24
+    %t32 = addere.i64 %t, %t31
+    %t33 = movere.i64 0
+    %t34 = addere.i64 %t32, %t33
+    %t35 = movere.s32 7
+    scribere.s32 %t34, %t35
+    %t36 = movere.i64 24
+    %t37 = addere.i64 %t, %t36
+    %t38 = movere.i64 4
+    %t39 = addere.i64 %t37, %t38
+    %t40 = movere.s32 2
+    scribere.s32 %t39, %t40
+    %t41 = movere.i64 24
+    %t42 = addere.i64 %t, %t41
+    %t43 = movere.i64 8
+    %t44 = addere.i64 %t42, %t43
+    %t45 = movere.s32 9
+    scribere.s32 %t44, %t45
+    %t46 = movere.i64 36
+    %t47 = addere.i64 %t, %t46
+    %t48 = movere.i64 0
+    %t49 = addere.i64 %t47, %t48
+    %t50 = movere.s32 8
+    scribere.s32 %t49, %t50
+    %t51 = movere.i64 36
+    %t52 = addere.i64 %t, %t51
+    %t53 = movere.i64 4
+    %t54 = addere.i64 %t52, %t53
+    %t55 = movere.s32 9
+    scribere.s32 %t54, %t55
+    %t56 = movere.i64 36
+    %t57 = addere.i64 %t, %t56
+    %t58 = movere.i64 8
+    %t59 = addere.i64 %t57, %t58
+    %t60 = movere.s32 0
+    scribere.s32 %t59, %t60
+    %t61 = movere.i64 4
+    %t62 = multiplicare.i64 3, %t61
+    %t63 = locus $ordinatio_c.per_summam_ordinatam
+    vocare $qsort, i64 %t, i64 4, i64 %t62, i64 %t63
+    %t65 = movere.s32 1
+    %t66 = movere.i64 0
+    %t67 = addere.i64 %t, %t66
+    %t68 = movere.i64 0
+    %t69 = addere.i64 %t67, %t68
+    %t70 = legere.s32 %t69
+    %t71 = inaequalis.s32 %t70, 8
+    ramus %t71 -> @vel_finis_5 | @vel_alter_3
+@si_verum_1:
+    redde 1
+@si_finis_2:
+    %t78 = movere.s32 1
+    %t79 = movere.i64 24
+    %t80 = addere.i64 %t, %t79
+    %t81 = movere.i64 0
+    %t82 = addere.i64 %t80, %t81
+    %t83 = legere.s32 %t82
+    %t84 = inaequalis.s32 %t83, 5
+    ramus %t84 -> @vel_finis_10 | @vel_alter_8
+@vel_alter_3:
+    %t72 = movere.i64 12
+    %t73 = addere.i64 %t, %t72
+    %t74 = movere.i64 0
+    %t75 = addere.i64 %t73, %t74
+    %t76 = legere.s32 %t75
+    %t77 = inaequalis.s32 %t76, 7
+    ramus %t77 -> @vel_finis_5 | @vel_zephyrum_4
+@vel_zephyrum_4:
+    %t65 = movere.s32 0
+    salire @vel_finis_5
+@vel_finis_5:
+    ramus %t65 -> @si_verum_1 | @si_finis_2
+@si_verum_6:
+    redde 2
+@si_finis_7:
+    %t91 = movere.s32 1
+    %t92 = movere.i64 12
+    %t93 = addere.i64 %t, %t92
+    %t94 = movere.i64 4
+    %t95 = addere.i64 %t93, %t94
+    %t96 = legere.s32 %t95
+    %t97 = inaequalis.s32 %t96, 2
+    ramus %t97 -> @vel_finis_15 | @vel_alter_13
+@vel_alter_8:
+    %t85 = movere.i64 36
+    %t86 = addere.i64 %t, %t85
+    %t87 = movere.i64 0
+    %t88 = addere.i64 %t86, %t87
+    %t89 = legere.s32 %t88
+    %t90 = inaequalis.s32 %t89, 4
+    ramus %t90 -> @vel_finis_10 | @vel_zephyrum_9
+@vel_zephyrum_9:
+    %t78 = movere.s32 0
+    salire @vel_finis_10
+@vel_finis_10:
+    ramus %t78 -> @si_verum_6 | @si_finis_7
+@si_verum_11:
+    redde 3
+@si_finis_12:
+    redde 0
+@vel_alter_13:
+    %t98 = movere.i64 12
+    %t99 = addere.i64 %t, %t98
+    %t100 = movere.i64 8
+    %t101 = addere.i64 %t99, %t100
+    %t102 = legere.s32 %t101
+    %t103 = inaequalis.s32 %t102, 9
+    ramus %t103 -> @vel_finis_15 | @vel_zephyrum_14
+@vel_zephyrum_14:
+    %t91 = movere.s32 0
+    salire @vel_finis_15
+@vel_finis_15:
+    ramus %t91 -> @si_verum_11 | @si_finis_12
+
+functio $multa_ordinata () -> s32
+@initium_0:
+    %semen = movere.i32 12345
+    %t2 = movere.s32 0
+    %k = movere.s32 %t2
+    salire @per_proba_1
+@per_proba_1:
+    %t3 = minor.s32 %k, 2000
+    ramus %t3 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %t4 = multiplicare.i32 %semen, 1103515245
+    %t5 = addere.i32 %t4, 12345
+    %semen = movere.i32 %t5
+    %t6 = locus $multa_ordinata.v
+    %t7 = extendere.s32.s64 %k
+    %t8 = multiplicare.i64 %t7, 4
+    %t9 = addere.i64 %t6, %t8
+    %t10 = dextrorsum.i32 %semen, 8
+    %t11 = et.i32 %t10, 65535
+    %t12 = subtrahere.s32 %t11, 30000
+    scribere.s32 %t9, %t12
+    salire @per_passus_3
+@per_passus_3:
+    %t13 = movere.s32 %k
+    %t14 = addere.s32 %k, 1
+    %k = movere.s32 %t14
+    salire @per_proba_1
+@per_finis_4:
+    %t15 = locus $multa_ordinata.v
+    %t16 = movere.i64 4
+    %t17 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %t15, i64 2000, i64 %t16, i64 %t17
+    %t19 = movere.s32 1
+    %k = movere.s32 %t19
+    salire @per_proba_5
+@per_proba_5:
+    %t20 = minor.s32 %k, 2000
+    ramus %t20 -> @per_corpus_6 | @per_finis_8
+@per_corpus_6:
+    %t21 = locus $multa_ordinata.v
+    %t22 = subtrahere.s32 %k, 1
+    %t23 = extendere.s32.s64 %t22
+    %t24 = multiplicare.i64 %t23, 4
+    %t25 = addere.i64 %t21, %t24
+    %t26 = legere.s32 %t25
+    %t27 = locus $multa_ordinata.v
+    %t28 = extendere.s32.s64 %k
+    %t29 = multiplicare.i64 %t28, 4
+    %t30 = addere.i64 %t27, %t29
+    %t31 = legere.s32 %t30
+    %t32 = maior.s32 %t26, %t31
+    ramus %t32 -> @si_verum_9 | @si_finis_10
+@per_passus_7:
+    %t33 = movere.s32 %k
+    %t34 = addere.s32 %k, 1
+    %k = movere.s32 %t34
+    salire @per_proba_5
+@per_finis_8:
+    redde 0
+@si_verum_9:
+    redde 1
+@si_finis_10:
+    salire @per_passus_7
+
+functio $paria_ordinat () -> s32
+@initium_0:
+    %t1 = movere.s32 0
+    %k = movere.s32 %t1
+    salire @per_proba_1
+@per_proba_1:
+    %t2 = minor.s32 %k, 64
+    ramus %t2 -> @per_corpus_2 | @per_finis_4
+@per_corpus_2:
+    %t3 = locus $paria
+    %t4 = extendere.s32.s64 %k
+    %t5 = multiplicare.i64 %t4, 8
+    %t6 = addere.i64 %t3, %t5
+    %t7 = multiplicare.s32 %k, 7
+    %t8 = residuum.s32 %t7, 5
+    scribere.s32 %t6, %t8
+    %t9 = locus $paria
+    %t10 = extendere.s32.s64 %k
+    %t11 = multiplicare.i64 %t10, 8
+    %t12 = addere.i64 %t9, %t11
+    %t13 = addere.i64 %t12, 4
+    scribere.s32 %t13, %k
+    salire @per_passus_3
+@per_passus_3:
+    %t14 = movere.s32 %k
+    %t15 = addere.s32 %k, 1
+    %k = movere.s32 %t15
+    salire @per_proba_1
+@per_finis_4:
+    %t16 = locus $paria
+    %t17 = movere.i64 8
+    %t18 = locus $ordinatio_c.claves_comparare
+    vocare $qsort, i64 %t16, i64 64, i64 %t17, i64 %t18
+    redde 0
+
+functio $ordinatio_c.comparator_ruens (i64 %a, i64 %b) -> s32
+@initium_0:
+    %t2 = locus $vocationes
+    %t3 = legere.s32 %t2
+    %t4 = movere.s32 %t3
+    %t5 = addere.s32 %t3, 1
+    scribere.s32 %t2, %t5
+    %t6 = legere.s32 %a
+    %t7 = locus $nihilum
+    %t8 = legere.s32 %t7
+    %t9 = dividere.s32 %t6, %t8
+    %t10 = legere.s32 %b
+    %t11 = addere.s32 %t9, %t10
+    redde %t11
+
+functio $ordinatio_c.comparator_numerans (i64 %a, i64 %b) -> s32
+@initium_0:
+    %t2 = locus $vocationes
+    %t3 = legere.s32 %t2
+    %t4 = movere.s32 %t3
+    %t5 = addere.s32 %t3, 1
+    scribere.s32 %t2, %t5
+    %t6 = legere.s32 %a
+    %t7 = legere.s32 %b
+    %t8 = subtrahere.s32 %t6, %t7
+    redde %t8
+
+functio $comparator_ruit () -> s32
+@initium_0:
+    %v = arca 16, 4
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %v, %t1
+    %t3 = movere.s32 4
+    scribere.s32 %t2, %t3
+    %t4 = movere.i64 4
+    %t5 = addere.i64 %v, %t4
+    %t6 = movere.s32 3
+    scribere.s32 %t5, %t6
+    %t7 = movere.i64 8
+    %t8 = addere.i64 %v, %t7
+    %t9 = movere.s32 2
+    scribere.s32 %t8, %t9
+    %t10 = movere.i64 12
+    %t11 = addere.i64 %v, %t10
+    %t12 = movere.s32 1
+    scribere.s32 %t11, %t12
+    %t13 = locus $vocationes
+    %t14 = movere.s32 0
+    scribere.s32 %t13, %t14
+    %t15 = movere.i64 4
+    %t16 = locus $ordinatio_c.comparator_ruens
+    vocare $qsort, i64 %v, i64 4, i64 %t15, i64 %t16
+    redde 77
+
+functio $comparator_abest () -> s32
+@initium_0:
+    %v = arca 8, 4
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %v, %t1
+    %t3 = movere.s32 2
+    scribere.s32 %t2, %t3
+    %t4 = movere.i64 4
+    %t5 = addere.i64 %v, %t4
+    %t6 = movere.s32 1
+    scribere.s32 %t5, %t6
+    %t7 = movere.i64 4
+    %t8 = locus $ignota_comparatio
+    vocare $qsort, i64 %v, i64 2, i64 %t7, i64 %t8
+    redde 77
+
+functio $ordinatio_c.comparator_saliens (i64 %a, i64 %b) -> s32
+@initium_0:
+    %t2 = locus $sedes_saltus
+    vocare $longjmp, i64 %t2, s32 5
+    redde 0
+
+functio $comparator_salit () -> s32
+@initium_0:
+    %v = arca 8, 4
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %v, %t1
+    %t3 = movere.s32 2
+    scribere.s32 %t2, %t3
+    %t4 = movere.i64 4
+    %t5 = addere.i64 %v, %t4
+    %t6 = movere.s32 1
+    scribere.s32 %t5, %t6
+    %t7 = locus $sedes_saltus
+    %t8 = vocare.s32 $setjmp, i64 %t7
+    %t9 = inaequalis.s32 %t8, 0
+    ramus %t9 -> @si_verum_1 | @si_finis_2
+@si_verum_1:
+    redde 78
+@si_finis_2:
+    %t10 = movere.i64 4
+    %t11 = locus $ordinatio_c.comparator_saliens
+    vocare $qsort, i64 %v, i64 2, i64 %t10, i64 %t11
+    redde 77
+
+functio $tabula_insana () -> s32
+@initium_0:
+    %t0 = locus $vocationes
+    %t1 = movere.s32 0
+    scribere.s32 %t0, %t1
+    %t2 = movere.i64 8
+    %t3 = movere.i64 4
+    %t4 = locus $ordinatio_c.comparator_numerans
+    vocare $qsort, i64 %t2, i64 4, i64 %t3, i64 %t4
+    redde 77
+
+functio $mensura_superfluens () -> s32
+@initium_0:
+    %v = arca 8, 4
+    %t1 = movere.i64 0
+    %t2 = addere.i64 %v, %t1
+    %t3 = movere.s32 2
+    scribere.s32 %t2, %t3
+    %t4 = movere.i64 4
+    %t5 = addere.i64 %v, %t4
+    %t6 = movere.s32 1
+    scribere.s32 %t5, %t6
+    %t7 = locus $ordinatio_c.integros_comparare
+    vocare $qsort, i64 %v, i64 -9223372036854775807, i64 2, i64 %t7
+    redde 77
+
+functio $post_ruinam () -> s32
+@initium_0:
+    %t0 = vocare.s32 $integri_ascendentes
+    redde %t0
+
+datum $paria magnitudo 512 ordinatio 4
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+
+datum $vocationes magnitudo 4 ordinatio 4
+    octeti 00000000
+
+datum $nihilum magnitudo 4 ordinatio 4
+    octeti 00000000
+
+datum $sedes_saltus magnitudo 384 ordinatio 8
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+
+datum $ordinatio_c.chorda_0 magnitudo 6 ordinatio 1
+    octeti 70697275 6d00
+
+datum $ordinatio_c.chorda_1 magnitudo 6 ordinatio 1
+    octeti 6d616c75 6d00
+
+datum $ordinatio_c.chorda_2 magnitudo 4 ordinatio 1
+    octeti 75766100
+
+datum $ordinatio_c.chorda_3 magnitudo 6 ordinatio 1
+    octeti 66696375 7300
+
+datum $multa_ordinata.v magnitudo 8000 ordinatio 4
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000
+    octeti 00000000 00000000 00000000 00000000

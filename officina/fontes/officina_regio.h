@@ -68,6 +68,30 @@ regio_continet (
      constans Regio* regio,
     constans vacuum* locus);
 
+/* SPATIUM ABSENTIAE (M5b II.1b). Symbolum datorum externum quod
+ * nullus modulus definit sedem in spatio RESERVATO accipit, numquam
+ * legibili (PROT_NONE): loculus unus per symbolum, tam latus ut
+ * offset quivis verisimilis in loculo suo maneat. Machinula omnem
+ * accessum contra hoc spatium probat et halitu NOMINATO sistit;
+ * codex nativus aut hospes qui eo tangit vitium paginae accipit,
+ * numquam data aliena legit. Basis fixa statim post regionem
+ * (determinismus). */
+#define REGIO_ABSENTIA_BASIS    ((memoriae_index)0x301000000000UL)
+#define REGIO_ABSENTIA_LOCULUS  ((memoriae_index)0x40000000UL) /* 1GB */
+#define REGIO_ABSENTIA_LOCULI   512
+#define REGIO_ABSENTIA_TOTA \
+    (REGIO_ABSENTIA_LOCULUS * (memoriae_index)REGIO_ABSENTIA_LOCULI)
+
+/* sedes loculi 'index'; NIHIL extra [0, REGIO_ABSENTIA_LOCULI) */
+vacuum*
+regio_absentiae_sedes (
+    constans Regio* regio,
+               s32  index);
+/* index loculi qui 'locus' continet; -I si extra spatium */
+s32
+regio_absentiae_index (
+    constans vacuum* locus);
+
 vacuum
 regio_custodiam_ponere (
     Regio* regio,

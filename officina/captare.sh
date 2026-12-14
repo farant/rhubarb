@@ -1,14 +1,19 @@
 #!/bin/bash
 
-# officina/captare.sh - effusiones nativas FIGERE (aurea columnae
-# stdout cursoris; deliverable M2c "native capture pinning")
+# officina/captare.sh - effusiones nativas CAPERE (columna stdout
+# cursoris; deliverable M2c "native capture pinning")
 #
 # Quisque suitem undae (cursor -enumerare = UNUS fons veritatis)
 # nativam BIS currit:
 #   - effusiones inter se differunt -> NONDETERMINISTA (candidata
-#     exclusionis nominatae in cursor.c; NON figitur)
-#   - aequae -> figitur in
-#     officina/probationes/fixa/stdout_nativa/<titulus>.stdout
+#     exclusionis nominatae in cursor.c; NON capitur)
+#   - aequae -> capitur in
+#     officina/build/nativa/<titulus>.stdout
+#
+# M5b I.8: effusio nativa NON in repositorio (olim
+# fixa/stdout_nativa/, LXVII aurea a Iulio senuerunt: suita quae
+# sectionem acquirit effusionem mutat). Capitur ex arbore PRAESENTI,
+# quoties opus est.
 #
 # NOTA: generare NON curritur - cursor plagulas ut-sunt demittit,
 # ergo nativum easdem ut-sunt aedificet (paritas).
@@ -18,6 +23,19 @@
 #                officina/build/).
 #
 # Usus: ./officina/captare.sh    # ex radice repositorii
+#       ./officina/captare.sh -transitus <via>
+#           suitas INDICIS solas (titulus per lineam, '#'
+#           commentarium) capit - cursor.sh -porta id vocat. Cursus
+#           SIMPLEX (determinismus ad inscriptionem in indicem
+#           probatur). Suita quae nectere aut currere nequit
+#           nativam NON habet (vetus tollitur) - porta eam REGRESSAM
+#           (nativa deest) nominat; exitus hic 0.
+#       ./officina/captare.sh -fixa
+#           fixturas cursoris (FIXTURAE_CURSORIS infra) nativas
+#           aedificat et effusionem IUXTA fontem figit
+#           (<titulus>.stdout). Exitus nativus non 0 LICET (fixtura
+#           consulto fracta esse potest); nondeterminista aut nexus
+#           fractus = exitus 1. Suitas undae NON tangit.
 
 set -u
 
@@ -26,7 +44,7 @@ RADIX_DIR="$(cd "$OFF_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 
 CURSOR_BIN="$OFF_DIR/build/cursor"
-AUREA_DIR="$OFF_DIR/probationes/fixa/stdout_nativa"
+AUREA_DIR="$OFF_DIR/build/nativa"
 BIN_DIR="$OFF_DIR/build/captare_bin"
 CAP_DIR="$OFF_DIR/build/captare_effusiones"
 
@@ -42,11 +60,6 @@ mkdir -p "$AUREA_DIR" "$BIN_DIR" "$CAP_DIR"
 source "$RADIX_DIR/tools/vexilla.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 declare -a INCLUDE_FLAGS=("-Iinclude" "-Iprobationes" "-Ibook_assets")
-
-# fontes venditi: compile_tests.sh eosdem tenet (linea ~41). Si illic
-# additur et hic non, nexus CLAMAT (symbola indefinita -> NEXUS
-# FRACTUS -> porta finalis exit 1). Rotatio ergo sonora, non tacita.
-declare -a VENDOR_SOURCES=("vendor/sqlite3.c")
 
 # EXCLUSIONES NEXUS - suitae quas captare nectere NON potest, quaeque
 # causam nominatam habent (mos cursoris: quaeque exclusio causam).
@@ -76,71 +89,120 @@ _causa_exclusionis() {
     return 1
 }
 
-# compagines: PARITAS cum compile_tests.sh linea 321 (nexus probationum).
+# compagines: PARITAS cum compile_tests.sh (nexus probationum).
 declare -a COMPAGES=(
     "-framework" "Cocoa" "-framework" "Security" "-framework" "WebKit"
+    "-framework" "IOKit"
 )
 
-# obiecta ex FONTIBUS GENERATIS (unus fons veritatis - aedilis ea
-# scribit; compile_tests.sh eosdem haurit). HAURIMUS, non radimus:
-# radere formam alterius plagulae fragile est - ita hic fractum est
-# a 7e1d1de (SOURCE_FILES ex compile_tests.sh in fontes generata
-# migravit; radendo NIHIL redditum est, OBJS vacua, nexus omnis
-# fractus, captare tamen exitu 0 "successit").
-FONTES_GENERATA="$RADIX_DIR/compile_tests_fontes_generata.sh"
-if [ ! -f "$FONTES_GENERATA" ]; then
-    echo "captare: fontes generata desunt ($FONTES_GENERATA)" >&2
-    echo "         curre bin/aedilis" >&2
+# NEXUS PER ARCHIVUM radicis (ut compile_tests.sh ab 2026-11-02:
+# probatio membra sola trahit quae vocat). Olim hic omnia obiecta
+# build/*.o nominatim - linea post migrationem ad archivum senuit.
+ARCHIVUM_RADICIS="build/probationes/libradix.a"
+if [ ! -f "$ARCHIVUM_RADICIS" ]; then
+    echo "captare: $ARCHIVUM_RADICIS deest -" \
+         "curre ./compile_tests.sh" >&2
     exit 1
 fi
-# shellcheck source=/dev/null
-. "$FONTES_GENERATA"
-
-if [ -z "${SOURCE_FILES+x}" ] || [ "${#SOURCE_FILES[@]}" -eq 0 ]; then
-    echo "captare: SOURCE_FILES vacua post haustum -" \
-         "fontes generata fracta" >&2
-    exit 1
-fi
-
-OBJS=""
-for src in "${SOURCE_FILES[@]}"; do
-    obj="build/$(basename "$src" .c).o"
-    if [ ! -f "$obj" ]; then
-        echo "captare: obiectum deest ($obj) - curre ./compile_tests.sh" >&2
-        exit 1
-    fi
-    OBJS="$OBJS $obj"
-done
-for src in "${OBJC_SOURCES[@]}"; do
-    obj="build/$(basename "$src" .m).o"
-    if [ ! -f "$obj" ]; then
-        echo "captare: obiectum deest ($obj) - curre ./compile_tests.sh" >&2
-        exit 1
-    fi
-    OBJS="$OBJS $obj"
-done
-
-# obiecta VENDITA (sqlite3 - scrinium ea vocat)
-for src in "${VENDOR_SOURCES[@]}"; do
-    obj="build/$(basename "$src" .c).o"
-    if [ ! -f "$obj" ]; then
-        echo "captare: obiectum venditum deest ($obj) -" \
-             "curre ./compile_tests.sh" >&2
-        exit 1
-    fi
-    OBJS="$OBJS $obj"
-done
-
-# PORTA: OBJS vacua = nexus omnis frangetur silenter. Recusa CLARE.
-if [ -z "$OBJS" ]; then
-    echo "captare: OBJS vacua - nihil nectendum. Recusatum." >&2
+# archivum vetustius quam fons bibliothecae = nativa ex codice SENE
+# (comparatio falsa). Recusa clare.
+RECENTIOR="$(find lib include -newer "$ARCHIVUM_RADICIS" \
+    \( -name '*.c' -o -name '*.h' -o -name '*.m' \) 2>/dev/null \
+    | head -1)"
+if [ -n "$RECENTIOR" ]; then
+    echo "captare: $ARCHIVUM_RADICIS vetustius quam $RECENTIOR -" \
+         "curre ./compile_tests.sh" >&2
     exit 1
 fi
 
-# obiectum novissimum: binarium cached vetustius quam obiecta
-# effusionem OBSOLETAM figeret (aureum ex binario sene = vitium
-# subdolum). Relige si quodvis obiectum binario novius est.
-NOVISSIMUM_OBIECTUM="$(ls -t build/*.o 2>/dev/null | head -1)"
+_nectere() {   # <via fontis> <binarium> <plagula erroris>
+    clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$1" \
+        -ObjC "$ARCHIVUM_RADICIS" "${COMPAGES[@]}" \
+        -o "$2" 2>"$3"
+}
+
+_stalum() {    # <binarium> <via fontis>: 0 si nectendum
+    [ ! -x "$1" ] || ! [ "$1" -nt "$2" ] \
+        || ! [ "$1" -nt "$ARCHIVUM_RADICIS" ]
+}
+
+# -fixa: fixturae cursoris (M5b I.4) - aureum iuxta fontem
+declare -a FIXTURAE_CURSORIS=(
+    "officina/probationes/fixa/cursor/probatio_fixa_saltus.c"
+    "officina/probationes/fixa/cursor/probatio_fixa_proles.c"
+)
+if [ "${1:-}" = "-fixa" ]; then
+    MALAE=0
+    for via in "${FIXTURAE_CURSORIS[@]}"; do
+        titulus="$(basename "$via" .c)"
+        bin="$BIN_DIR/$titulus"
+        cap1="$CAP_DIR/$titulus.1"
+        cap2="$CAP_DIR/$titulus.2"
+        # nexus per ARCHIVUM radicis (ut compile_tests.sh: membra
+        # sola quae fixtura poscit - sine venditis et compagibus
+        # totius corporis)
+        if ! _nectere "$via" "$bin" "$CAP_DIR/$titulus.nexus_error"; then
+            printf '%-60s NEXUS FRACTUS (%s)\n' "$via" \
+                "$CAP_DIR/$titulus.nexus_error"
+            MALAE=$((MALAE + 1))
+            continue
+        fi
+        "$bin" >"$cap1" 2>/dev/null
+        exitus_nativus=$?
+        sleep 1
+        "$bin" >"$cap2" 2>/dev/null
+        if ! cmp -s "$cap1" "$cap2"; then
+            printf '%-60s NONDETERMINISTA\n' "$via"
+            MALAE=$((MALAE + 1))
+            continue
+        fi
+        cp "$cap1" "${via%.c}.stdout"
+        printf '%-60s FIXA (%s octeti, exitus nativus %s)\n' "$via" \
+            "$(wc -c <"$cap1" | tr -d ' ')" "$exitus_nativus"
+    done
+    [ "$MALAE" -gt 0 ] && exit 1
+    exit 0
+fi
+
+# -transitus <via>: suitae indicis solae, cursus simplex
+if [ "${1:-}" = "-transitus" ]; then
+    INDEX="${2:-}"
+    if [ -z "$INDEX" ] || [ ! -f "$INDEX" ]; then
+        echo "captare: index deest: $INDEX" >&2
+        exit 1
+    fi
+    CAPTAE=0
+    CARENTES=0
+    while IFS= read -r titulus; do
+        case "$titulus" in ''|'#'*) continue ;; esac
+        via="probationes/$titulus.c"
+        bin="$BIN_DIR/$titulus"
+        nativa="$AUREA_DIR/$titulus.stdout"
+        rm -f "$nativa"
+        if [ ! -f "$via" ]; then
+            printf '%-44s PLAGULA DEEST\n' "$via"
+            CARENTES=$((CARENTES + 1))
+            continue
+        fi
+        if _stalum "$bin" "$via" \
+            && ! _nectere "$via" "$bin" "$CAP_DIR/$titulus.nexus_error"
+        then
+            printf '%-44s NEXUS FRACTUS (%s)\n' "$via" \
+                "$CAP_DIR/$titulus.nexus_error"
+            CARENTES=$((CARENTES + 1))
+            continue
+        fi
+        if ! "$bin" >"$CAP_DIR/$titulus.1" 2>/dev/null; then
+            printf '%-44s FRACTA (exitus nativus non 0)\n' "$via"
+            CARENTES=$((CARENTES + 1))
+            continue
+        fi
+        cp "$CAP_DIR/$titulus.1" "$nativa"
+        CAPTAE=$((CAPTAE + 1))
+    done <"$INDEX"
+    echo "=== CAPTARE (index): $CAPTAE captae | $CARENTES sine nativa ==="
+    exit 0
+fi
 
 FIXAE=0
 NONDETERMINISTAE=0
@@ -164,12 +226,9 @@ while IFS= read -r via; do
     fi
 
     # nectere (si fons OPPURE obiectum quodvis binario novius)
-    if [ ! -x "$bin" ] || ! [ "$bin" -nt "$via" ] \
-        || ! [ -z "$NOVISSIMUM_OBIECTUM" -o \
-               "$bin" -nt "$NOVISSIMUM_OBIECTUM" ]; then
-        if ! clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$via" \
-            $OBJS "${COMPAGES[@]}" \
-            -o "$bin" 2>"$CAP_DIR/$titulus.nexus_error"; then
+    rm -f "$AUREA_DIR/$titulus.stdout"
+    if _stalum "$bin" "$via"; then
+        if ! _nectere "$via" "$bin" "$CAP_DIR/$titulus.nexus_error"; then
             printf '%-44s NEXUS FRACTUS\n' "$via"
             NEXUS_FRACTI=$((NEXUS_FRACTI + 1))
             LISTA_NEXUS_FRACTI="$LISTA_NEXUS_FRACTI $titulus"
@@ -219,14 +278,14 @@ if [ -n "$SUSPECTAE" ]; then
     echo "$SUSPECTAE"
 fi
 
-# PORTA: nexus fracti / fractae = aurea TACITE senescunt (suita
-# quae nectere non potest aureum vetus servat, et cursor id postea
-# ut DIFFERT ostendit - indiscernibile a divergentia machinulae).
+# PORTA: nexus fracti / fractae nativam non habent (vetus sublata
+# est - cursor eas 'sine nativa' ostendit, numquam contra nativam
+# senem confert). Exitus 1 ut videantur.
 # Nondeterministae NON obstant: exclusiones nominatae sunt.
 if [ "$NEXUS_FRACTI" -gt 0 ] || [ "$FRACTAE" -gt 0 ]; then
     echo ""
-    echo "CAPTARE RECUSAT: $NEXUS_FRACTI nexus fracti," \
-         "$FRACTAE fractae - aurea eorum SENESCUNT." >&2
+    echo "CAPTARE: $NEXUS_FRACTI nexus fracti," \
+         "$FRACTAE fractae - sine nativa." >&2
     exit 1
 fi
 exit 0

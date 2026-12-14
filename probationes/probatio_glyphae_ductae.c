@@ -172,7 +172,11 @@ interruptas_probare (
 
 /* arcus et diagonales: Ghostty cum levigatione pingit, nos sine -
  * picturae oculis inspectae (6x8 et 12x16, D7c) deinde pinnatae; arcus
- * lineas puras in ordine III et columna II tangunt */
+ * lineas puras in ordine III et columna II tangunt. Ascendens et
+ * crux ordine VI iterum pinnatae 2026-12-01 (officina M5b II.3,
+ * -ffp-contract=off): pixelum in ipso limine (centrum dimidia
+ * crassitudine a linea) instructo fuso arm64 pingebatur, gradibus
+ * duobus non pingitur - ut limen strictum viam_pingere vult */
 interior vacuum
 arcus_probare (
     i8* larva)
@@ -185,10 +189,10 @@ arcus_probare (
         "......", "......", "......", "......" };
     constans character* ascendens[] = {
         ".....#", "....#.", "....#.", "...#..",
-        "..#...", ".#....", "##....", "#....." };
+        "..#...", ".#....", ".#....", "#....." };
     constans character* crux_obliqua[] = {
         "#....#", "##..#.", ".#..#.", "..##..",
-        "..##..", ".#..#.", "##..#.", "#....#" };
+        "..##..", ".#..#.", ".#..#.", "#....#" };
 
     CREDO_VERUM(pictura_est(0x256D, arcus_dextrorsum_deorsum, larva));
     CREDO_VERUM(pictura_est(0x256F, arcus_sinistrorsum_sursum, larva));

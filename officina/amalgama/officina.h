@@ -316,6 +316,10 @@ int medulla_functio_terminata(const MedullaFunctio* functio);
 MedullaDatum* medulla_datum_creare(MedullaModulus* modulus,
     OfficinaChorda titulus, unsigned int magnitudo_octetorum,
     unsigned int ordinatio);
+/* definitionem dati NOVISSIMI retrahere (symbolum iterum externum);
+ * 0 si datum non novissimum moduli est */
+int medulla_datum_retrahere(MedullaModulus* modulus,
+    MedullaDatum* datum);
 int medulla_datum_scribere(MedullaDatum* datum, unsigned int offset,
     const unsigned char* octeti, unsigned int numerus);
 int medulla_relocationem_addere(MedullaDatum* datum,
@@ -376,6 +380,10 @@ void* regio_basis(const Regio* regio);
 size_t regio_magnitudo_tota(const Regio* regio);
 int regio_continet(const Regio* regio, const void* locus);
 
+/* spatium absentiae (M5b II.1b): loculus numquam legibilis per
+ * symbolum datorum externum insolutum */
+void* regio_absentiae_sedes(const Regio* regio, int index);
+int regio_absentiae_index(const void* locus);
 void regio_custodiam_ponere(Regio* regio, int custodia);
 int regio_custodia(const Regio* regio);
 
@@ -410,7 +418,8 @@ typedef enum {
     CONEXIO_SYMBOLUM_FUNCTIO,
     CONEXIO_SYMBOLUM_DATUM,
     CONEXIO_SYMBOLUM_CELLA,
-    CONEXIO_SYMBOLUM_DECIPULA
+    CONEXIO_SYMBOLUM_DECIPULA,
+    CONEXIO_SYMBOLUM_ABSENS
 } ConexioSymbolumGenus;
 
 #define CONEXIO_SIGNUM_INTERPRETATUM 1
@@ -464,6 +473,9 @@ const MedullaModulus* conexio_modulum_obtinere(
 
 unsigned int conexio_numerus_datorum(const Conexio* conexio);
 unsigned int conexio_numerus_cellarum(const Conexio* conexio);
+unsigned int conexio_numerus_absentium(const Conexio* conexio);
+const OfficinaChorda* conexio_absens_obtinere(
+    const Conexio* conexio, int index);
 unsigned int conexio_numerus_decipularum(const Conexio* conexio);
 const OfficinaChorda* conexio_decipulam_obtinere(
     const Conexio* conexio, int index);
@@ -490,6 +502,11 @@ typedef enum {
 #define MACHINULA_RECUSARE_SCRIPTURAS  1
 #define MACHINULA_RECUSARE_TEMPUS      2
 #define MACHINULA_RECUSARE_INITUM      4
+#define MACHINULA_RECUSARE_PROCESSUS   8   /* fork, waitpid, kill,
+                                           * _exit, getpid (M5b I.3) */
+#define MACHINULA_RECUSARE_DESCRIPTORES 16 /* open, close, read,
+                                           * write, pipe, dup2, fcntl,
+                                           * poll (M5b II.5) */
 
 typedef struct {
     int            genus;
@@ -508,6 +525,9 @@ void machinula_ansam_ponere(Machinula* machinula, int ansa,
 void machinula_recusationes_ponere(Machinula* machinula,
     unsigned int vexilla);
 void machinula_ansas_claudere(Machinula* machinula);
+/* M5b I.3: 1 in processu qui latus PROLIS fork interpretati est
+ * (signum numquam purgatur; per machinulam, non per processum) */
+int machinula_est_proles(const Machinula* machinula);
 MachinulaExitus machinula_currere(Machinula* machinula,
     OfficinaChorda titulus_functionis);
 unsigned long long machinula_numerus_instructionum(
@@ -569,6 +589,16 @@ MedullaModulus* demissio_currere(OfficinaPiscina* piscina,
 MedullaLineae* demissio_lineas_colligere(OfficinaPiscina* piscina,
     const MedullaModulus* modulus,
     const struct SilvaParsura* parsura);
+
+/* LEXICON OFFICINAE (M5b I.7): plagula ISO + '\n' + supplementum
+ * POSIX + suffixum quod __ARM_FEATURE_SHA2 tollit (demissio ramum
+ * portabilem sigilli capit; silva et examen lexicon suum servant).
+ * Fructus NUL terminatur; *mensura_out sine NUL. */
+#define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
+
+char* officina_lexicon_componere(OfficinaPiscina* piscina,
+    const char* iso, long mensura_iso, const char* posix,
+    long mensura_posix, long* mensura_out);
 
 /* ==================================================
  * Indicium (M3): forma debug plana - sectiones typatae, indices

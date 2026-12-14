@@ -26,6 +26,9 @@
 #define REGIO_GLOBALIA_MAG  ((memoriae_index)0x200000000UL)   /*  8GB */
 #define REGIO_STIVA_MAG     ((memoriae_index)0x100000000UL)   /*  4GB */
 
+/* spatium absentiae (M5b II.1b) statim post regionem: constantes
+ * publicae in capite (REGIO_ABSENTIA_*) */
+
 #define ACERVUS_ORDINATIO   ((memoriae_index)16)
 #define ACERVUS_VENENUM_ALLOCATIONIS  0xAA
 #define ACERVUS_VENENUM_LIBERATIONIS  0xDD
@@ -93,9 +96,30 @@ regio_generare (
         redde NIHIL;
     }
 
+    /* spatium absentiae: reservatum, numquam legibile nec
+     * scriptibile (PROT_NONE - nulla pagina umquam datur) */
+    {
+        vacuum* absentia = mmap((vacuum*)REGIO_ABSENTIA_BASIS,
+            REGIO_ABSENTIA_TOTA, PROT_NONE, MAP_PRIVATE | MAP_ANON,
+            -1, 0);
+
+        si (absentia == MAP_FAILED)
+        {
+            munmap(datus, REGIO_TOTA);
+            redde NIHIL;
+        }
+        si (absentia != (vacuum*)REGIO_ABSENTIA_BASIS)
+        {
+            munmap(absentia, REGIO_ABSENTIA_TOTA);
+            munmap(datus, REGIO_TOTA);
+            redde NIHIL;
+        }
+    }
+
     regio = piscina_allocare(piscina, magnitudo(Regio));
     si (regio == NIHIL)
     {
+        munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
         munmap(datus, REGIO_TOTA);
         redde NIHIL;
     }
@@ -128,6 +152,7 @@ regio_destruere (
         redde;
     }
     munmap((vacuum*)regio->basis, REGIO_TOTA);
+    munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
     regio->basis = NIHIL;
 }
 
@@ -163,6 +188,34 @@ regio_continet (
         redde FALSUM;
     }
     redde (b32)(p >= regio->basis && p < regio->basis + REGIO_TOTA);
+}
+
+vacuum*
+regio_absentiae_sedes (
+    constans Regio* regio,
+               s32  index)
+{
+    si (   regio == NIHIL || index < ZEPHYRUM
+        || index >= (s32)REGIO_ABSENTIA_LOCULI)
+    {
+        redde NIHIL;
+    }
+    redde (vacuum*)(REGIO_ABSENTIA_BASIS
+        + (memoriae_index)index * REGIO_ABSENTIA_LOCULUS);
+}
+
+s32
+regio_absentiae_index (
+    constans vacuum* locus)
+{
+    memoriae_index distantia = (memoriae_index)locus
+        - REGIO_ABSENTIA_BASIS;
+
+    si (distantia >= REGIO_ABSENTIA_TOTA)
+    {
+        redde -I;
+    }
+    redde (s32)(distantia / REGIO_ABSENTIA_LOCULUS);
 }
 
 vacuum

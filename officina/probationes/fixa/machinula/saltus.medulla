@@ -1,0 +1,66 @@
+; fixtura machinulae: saltus non locales (setjmp/longjmp, M5b I.1)
+; exspectatum: $main -> 42
+; I.   saltus ex sex tabulatis profundioribus, valor 7; arca tabulati
+;      setjmp valorem ante saltum scriptum (5) servat: 7 + 5 = 12
+; II.  saltus ex EODEM tabulato, valor 0 ut 1 traditur: 1
+; III. saltus iterati ad ambitum unum (valores 1, 2, 3): 0+1+2+3 = 6
+; 12 + 1 + 6 + 23 = 42
+; SOLUM interpretata: dorsum functionem setjmp vocantem recusat
+modulus "fixa/machinula/saltus.medulla"
+
+externum $setjmp (i64) -> s32
+externum $longjmp (i64, s32) -> vacuum
+
+functio $profundum (i64 %b, s32 %n, s32 %v) -> vacuum
+@initium:
+    %z = aequalis.s32 %n, 0
+    ramus %z -> @salit | @descendit
+@salit:
+    vocare $longjmp, i64 %b, s32 %v
+    redde
+@descendit:
+    %m = subtrahere.s32 %n, 1
+    vocare $profundum, i64 %b, s32 %m, s32 %v
+    redde
+
+functio $main () -> s32
+@initium:
+    %b = arca 192, 8
+    %c = arca 8, 8
+    scribere.s32 %c, 0
+    %r = vocare.s32 $setjmp, i64 %b
+    %z = aequalis.s32 %r, 0
+    ramus %z -> @primum | @post_primum
+@primum:
+    scribere.s32 %c, 5
+    vocare $profundum, i64 %b, s32 6, s32 7
+    redde 0
+@post_primum:
+    %v = legere.s32 %c
+    %s = addere.s32 %r, %v
+    %d = arca 192, 8
+    %r = vocare.s32 $setjmp, i64 %d
+    %z = aequalis.s32 %r, 0
+    ramus %z -> @secundum | @post_secundum
+@secundum:
+    vocare $longjmp, i64 %d, s32 0
+    redde 0
+@post_secundum:
+    %s = addere.s32 %s, %r
+    %e = arca 192, 8
+    %a = arca 8, 8
+    scribere.s32 %a, %s
+    %r = vocare.s32 $setjmp, i64 %e
+    %t = legere.s32 %a
+    %t = addere.s32 %t, %r
+    scribere.s32 %a, %t
+    %z = minor.s32 %r, 3
+    ramus %z -> @iterum | @finis
+@iterum:
+    %w = addere.s32 %r, 1
+    vocare $longjmp, i64 %e, s32 %w
+    redde 0
+@finis:
+    %t = legere.s32 %a
+    %t = addere.s32 %t, 23
+    redde %t

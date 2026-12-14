@@ -44,4 +44,30 @@ demissio_lineas_colligere (
     constans MedullaModulus* modulus,
       constans SilvaParsura* parsura);
 
+/* LEXICON OFFICINAE (M5b I.7): textus systematis quem oneratores
+ * mundi (cursor, fusor, interpretare) silvae tradunt = plagula ISO
+ * + '\n' + supplementum POSIX + OFFICINA_LEXICON_SUFFIXUM. Unus
+ * locus pro tribus.
+ *
+ * Suffixum __ARM_FEATURE_SHA2 TOLLIT. Lexicon silvae id consulto
+ * definit ut examen ramum vectorum iudicet (decretum Frani
+ * 2026-10-20, include/postulata_neon.h); officina vectores ARMv8 non
+ * interpretatur, ergo demissio ramum PORTABILEM capit (sigillum).
+ * DIFFERENTIA NOMINATA: interpres SHA-256 portabile currit, binarium
+ * clang vectorum. Silva et examen (et praeparator: legatus, vindex,
+ * sessio) lexicon suum integrum servant.
+ *
+ * Fructus NUL terminatur; *mensura_out sine NUL. NIHIL si piscina
+ * deficit aut argumentum NIHIL. */
+#define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
+
+character*
+officina_lexicon_componere (
+               Piscina* piscina,
+    constans character* iso,
+                  long  mensura_iso,
+    constans character* posix,
+                  long  mensura_posix,
+                  long* mensura_out);
+
 #endif /* OFFICINA_DEMISSIO_H */

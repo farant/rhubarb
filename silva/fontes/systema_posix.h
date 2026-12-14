@@ -525,6 +525,7 @@ struct dirent* readdir(DIR* dir);
 int            closedir(DIR* dir);
 
 /* <sectio caput="sys/mman.h"/> sys/mman.h (valores Darwin) */
+#define PROT_NONE   0x00     /* spatium absentiae (M5b II.1b) */
 #define PROT_READ   0x01
 #define PROT_WRITE  0x02
 #define PROT_EXEC   0x04     /* memoria_exsecutabilis (M5 T4) */

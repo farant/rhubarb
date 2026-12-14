@@ -26,8 +26,18 @@
 # Binarium VIVUM ex clausura sua struitur (cursores ad gradus T5; olim
 # obiecta silva/build quae cursor silvae vetus struebat).
 
+# PIGNUS MOTUM 2026-11-17 (decretum Frani; officina M5b I.6b):
+# 7a4847b0 -> 23e9b5b1. Causa: silva speciem 'sizeof(typus)' nunc
+# MEDIA ANALYSI solvit (23e9b5b1, typus localis blocci), ergo nomen
+# typi ignotum ibi nuntiatur ut in declaratione quavis (codex
+# TYPUS_NOMINATUS_IGNOTUS). Plagula sola analysata (via oraculi) typos
+# capitum nescit: CXXXVI plagulae, DCCCLXII diagnostica addita, omnia
+# huius codicis in linea sizeof, nullum duplex, nihil aliud mutatum
+# (mensura in oraculum_silvae.worklog.md). Nominare non valet: plagula
+# quaelibet quae sizeof typi capitis POSTEA acquirit iterum rubesceret.
+# Pignus vetus: 7a4847b0 (ab T2, 458cb6474).
 set -u
-PIGNUS=7a4847b0
+PIGNUS=23e9b5b1
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASIS="$RADIX/build/oraculum_silvae"
 SEDES="$BASIS/$PIGNUS"

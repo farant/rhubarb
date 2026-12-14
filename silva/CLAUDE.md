@@ -37,8 +37,9 @@ Quid hoc significat si silvam nunc tangis:
   (rc 3) post quamque editionem silva.h curre, ante consumptores
   aedificandos (T19b-1: argumentum novum tacite numquam scriptum).
 - Iudices manent: `./materia/oraculum_probare.sh` (silva viva contra
-  pignus 7a4847b0) + `./silva/m3_probare.sh`. Divergentia intenta =
-  NOMINATA in dispares, numquam numerata.
+  pignus 23e9b5b1; motum 2026-11-17 a 7a4847b0, causa in
+  `materia/oraculum_silvae_struere.sh`) + `./silva/m3_probare.sh`.
+  Divergentia intenta = NOMINATA in dispares, numquam numerata.
 - Gradus 5–6 PERFECTI (planum B, `project-specs/silva-migratio-plan-B.md`):
   diagnostica C89 (T14), mors GLR locata + excerpta (T15), macra
   systematis (T16), `__attribute__` = macrum internum + examen 91

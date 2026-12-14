@@ -67,3 +67,19 @@ after machinula_creare every module gets machinula_lineas_praebere.
 Halt reports here now carry [via:linea] call stacks (demo:
 piscina_allocare(42,16) → piscina.c:141 ← piscina.c:348 ← main).
 The wrapper module is honestly bare (textual medulla, origo NIHIL).
+
+## 2026-11-14 — `-tempus`, and `-fons` with `-plagulae` (M5 T10)
+
+- `-tempus` prints `[tempus  cursus N us  compilatio M us]` on stderr
+  before the `[BENE ...]` line. N covers machinula_currere only, M the
+  machinula_nativum_compilare call (0 without -nativum);
+  CLOCK_MONOTONIC. World building (lowering, linking) is outside both
+  on purpose: it is the same for the two modes and many times larger
+  than a short run. `officina/mensura_nativa.sh` parses this line.
+- `-fons <via> -plagulae a,b`: the given file plus the lib files
+  matching the names (same substring scan as plain -plagulae). Before,
+  -plagulae was silently ignored when -fons was given. `-plagulae
+  fasti` also pulls lib/fasti_fontes.c (substring), harmless here.
+- With a native target the instruction count is 3: only the wrapper
+  `$main` is interpreted. The launcher test uses that as evidence the
+  target really ran native.

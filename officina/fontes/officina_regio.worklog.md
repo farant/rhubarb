@@ -26,3 +26,14 @@ honest halt.
 
 Landmine log: `externus` = latina's `extern` — 8th macro firing
 (probatio variable renamed `alienus`).
+
+## 2026-11-30 — M5b II.1b: the absence range
+
+A second mapping, PROT_NONE, at `REGIO_ABSENTIA_BASIS`
+(0x301000000000, directly after the 64 GB region), 512 slots of
+1 GiB. The linker places absent external data there; nothing is ever
+readable. Fixed address for the same reason as the region's: a
+different address is refused, not accepted silently. Constants are
+public so the machinula's check costs one subtraction and compare.
+Unmapped in `regio_destruere`. Full account:
+officina_conexio.worklog.md, same date.

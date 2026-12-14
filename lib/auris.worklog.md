@@ -303,3 +303,12 @@ square) is no longer reported; it is masked to the ear as well. korobeiniki's 14
 Tests: probatio_auris vitia gains two cases: two near-antiphase squares (261.63 Hz 0.32
 + 329.63 Hz 0.35) -> no crepitus (RED before: 1 vitium), and a 0.8 click on a 0.25
 square -> one crepitus at 24010/48000 s.
+
+## 2026-12-12 — pin re-fixed after merge into quinta (-ffp-contract=off)
+
+`probationes/fixa/auris/praeparata.tsv` line 5 (`fragor`, mean pitch)
+moved 81.98 -> 81.99. Cause: officina M5b II.3 added
+`-ffp-contract=off` to the house flags (tools/vexilla.sh), so clang no
+longer fuses `a * b + c` into one arm64 instruction; the pin had been
+written under the fused instruction. One last-digit change, nothing
+else in the file moved. Regenerated with `AURIS_SCRIBERE=1`.

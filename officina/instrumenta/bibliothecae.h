@@ -59,18 +59,31 @@ bibliothecae_ex_via (
 /* Mundus totus (cursor; interpretare cum functio in indice ignota):
  * pro omni capite include/ *.h, clausura variantis "posix" per
  * bibliothecae_ex_textu - una implementatio per caput, ergo
- * testa_android.c et *_macos.c numquam intrant. Capita recusata
- * (implementatio sola .m, fons nimis magnus, caput ignotum) totum
- * NON frangunt: in *omissa_out colliguntur, chorda
- * "include/x.h: causa" singula. Capita sine implementatione
- * (latina.h) nihil addunt nec omittuntur. Fructus: Xar de chorda,
- * viae .c radici relativae, sine duplicatis, ordine alphabetico
- * (determinismus). NIHIL + causa solum si include/ legi nequit. */
+ * testa_android.c et *_macos.c numquam intrant.
+ *
+ * CODEX DOMUS SUPER VENDOREM MANET (M5b I.7): fons qui onerari
+ * nequit (vendor, .m, supra MENSURA_MAXIMA, absens) clausuram NON
+ * frangit - PRAETERITUR et in *praeterita_out semel nominatur
+ * ("vendor/sqlite3.c: fons vendoris"); fontes domus eiusdem
+ * clausurae manent (vocatio in fontem praeteritum = decipula
+ * nominata). In *omissa_out ("include/x.h: causa") caput stat cuius
+ * corpus IPSIUS praeteritum est (fenestra.h -> .m, biblia.h -> data
+ * nimis magna): fontes capitis talis NUSQUAM in mundum intrant,
+ * etiam per clausuram capitis alterius (codex domus sine datis aut
+ * implementatione sua symbolum absens legeret - vitium sine nomine;
+ * sic vocatus decipulam nominatam dat). Ibidem caput quod caput
+ * nusquam inventum citat (clausura eius tota tollitur). Capita
+ * sine implementatione (latina.h)
+ * nihil addunt nec omittuntur. Fructus: Xar de chorda, viae .c
+ * radici relativae, sine duplicatis; tres indices ordine
+ * alphabetico (determinismus). NIHIL + causa solum si include/
+ * legi nequit. */
 Xar*
 bibliothecae_mundum_totum (
      Bibliothecae*  b,
           Piscina*  piscina,
               Xar** omissa_out,
+              Xar** praeterita_out,
            chorda*  causa_out);
 
 nomen enumeratio {

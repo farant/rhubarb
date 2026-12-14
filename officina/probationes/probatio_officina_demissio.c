@@ -96,16 +96,22 @@ _demittere (
                 chorda  fons,
     constans character* titulus)
 {
-    SilvaParsura* parsura = silva_c89_parsare(piscina_silvae,
-        "probatio.c", (constans character*)fons.datum, fons.mensura,
-        NIHIL);
-    SilvaSemantica* sem;
+    /* via VERA fistulae (fusor, cursor, interpretare): parsura cum
+     * oraculo et analysis CLAUSA. Sine clausura nomen typi intra
+     * functionem declarati indecisum manet et 'sizeof(T)' sistit
+     * (M5b I.6b) - probatio viam instrumentorum sequi debet. */
+       SilvaOraculum* oraculum = silva_oraculum_creare(piscina_silvae);
+        SilvaParsura* parsura  = silva_c89_parsare(piscina_silvae,
+            "probatio.c", (constans character*)fons.datum, fons.mensura,
+            oraculum);
+      SilvaSemantica* sem;
 
     si (parsura == NIHIL || parsura->numerus_errorum != ZEPHYRUM)
     {
         redde NIHIL;
     }
-    sem = silva_c89_semantica_analysare(piscina_silvae, parsura);
+    sem = silva_c89_semantica_analysare_clausa(piscina_silvae, parsura,
+        NIHIL, oraculum, SILVA_CLAUSURA_ORDINARIA, NIHIL);
     si (sem == NIHIL)
     {
         redde NIHIL;
@@ -258,6 +264,214 @@ _statica_probare (
     _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
         "officina/probationes/fixa/statica.c",
         "officina/probationes/fixa/statica.medulla", "statica.c");
+}
+
+/* M5b I.6: sizeof operandi localis in conditione, initiatore,
+ * ternario, ansa - nulla 'magnitudo inaestimabilis' */
+interior vacuum
+_magnitudines_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/magnitudines.c",
+        "officina/probationes/fixa/magnitudines.medulla",
+        "magnitudines.c");
+}
+
+/* M5b II.1: constantes inscriptionis in initiatoribus staticis -
+ * forma offsetof (& viae membri super basim nullam) et acies plus
+ * integer plene demittuntur (nulla nota 'inaestimabilis') */
+interior vacuum
+_inscriptiones_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/inscriptiones.c",
+        "officina/probationes/fixa/inscriptiones.medulla",
+        "inscriptiones.c");
+}
+
+/* M5b II.5: fixura aedificatorum descriptorum - aureum a
+ * probatio_officina_machinula curritur */
+interior vacuum
+_descriptores_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/descriptores.c",
+        "officina/probationes/fixa/descriptores.medulla",
+        "descriptores.c");
+}
+
+/* M5b II.6: fixura aedificatorum libc alterius (sscanf et cetera) */
+interior vacuum
+_aedificata_altera_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/libc_altera.c",
+        "officina/probationes/fixa/libc_altera.medulla",
+        "libc_altera.c");
+}
+
+/* M5b II.6b: fixura aedificati qsort (revocatio comparatoris) */
+interior vacuum
+_ordinationem_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/ordinatio.c",
+        "officina/probationes/fixa/ordinatio.medulla",
+        "ordinatio.c");
+}
+
+/* quoties textus in chorda occurrit */
+interior i32
+_quoties (
+                chorda  textus,
+    constans character* quaesitum)
+{
+    memoriae_index m = strlen(quaesitum);
+               i32 n = ZEPHYRUM;
+               i32 i;
+
+    per (i = ZEPHYRUM; i + (i32)m <= textus.mensura; i++)
+    {
+        si (memcmp(textus.datum + i, quaesitum, m) == ZEPHYRUM)
+        {
+            n++;
+        }
+    }
+    redde n;
+}
+
+/* M5b II.1: imago statica INCOMPLETA numquam tacite legitur.
+ * Initiator globalis quem demissio aestimare nequit (differentia
+ * monstratorum - clang eam plicat, nos nondum) notam moduli relinquit
+ * ET functio quae datum legit SISTIT nominans; functio quae id non
+ * tangit integra manet. */
+interior vacuum
+_imaginem_mancam_probare (
+    CredoContextus* c)
+{
+    constans character* fons =
+        "struct Par { int a; int b; };\n"
+        "static struct Par par;\n"
+        "static const long distantia =\n"
+        "    (long)((char*)&par.b - (char*)&par.a);\n"
+        "static const long sanum = 7;\n"
+        /* basis NON nulla: forma offsetof non est (clang 12 dat;
+         * nos nondum - manca, numquam offset nudus 4) */
+        "static const long falsus =\n"
+        "    (long)&((struct Par*)8)->b;\n"
+        "long legit_falsum(void) { return falsus; }\n"
+        "long legit(void) { return distantia; }\n"
+        "long legit_iterum(void) { return distantia + 1; }\n"
+        "long non_tangit(void) { return sanum; }\n";
+    MedullaModulus* modulus;
+            chorda  scriptura;
+
+    si (c->datum == NIHIL)
+    {
+        redde;
+    }
+    modulus = _demittere(c->piscina, (SilvaPiscina*)c->datum,
+        _ch(fons), "incompleta.c");
+    CREDO_NECESSE_NON_NIHIL (modulus);
+    scriptura = medulla_textum_scribere(c->piscina, modulus);
+    /* nota moduli manet (fusor eam numerat) */
+    CREDO_VERUM (xar_numerus(modulus->causae) >= I);
+    /* utraque lectio sistit nominans datum; tertia functio non */
+    CREDO_VERUM (_quoties(scriptura,
+        "datum initiatore inaestimabili: distantia") >= II);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura,
+        "datum initiatore inaestimabili: sanum"), ZEPHYRUM);
+    CREDO_VERUM (_quoties(scriptura,
+        "datum initiatore inaestimabili: falsus") >= I);
+}
+
+/* M5b II.1b: globale EXPORTATUM cuius imago manca est NON definitur
+ * - moduli alii symbolum insolutum vident et lectio eorum halitu
+ * nominato finitur ('datum externum non solutum'), numquam octetos
+ * zephyros legit. Staticum mancum definitum manet (usus in modulo
+ * iam sistit). */
+interior vacuum
+_mancum_patens_probare (
+    CredoContextus* c)
+{
+    constans character* fons =
+        "struct Par { int a; int b; };\n"
+        "struct Par par;\n"
+        "const long patens =\n"
+        "    (long)((char*)&par.b - (char*)&par.a);\n"
+        "static const long clausum =\n"
+        "    (long)((char*)&par.b - (char*)&par.a);\n"
+        "const long integrum = 9;\n"
+        "long alia(void) { return integrum; }\n";
+    MedullaModulus* modulus;
+            chorda  scriptura;
+
+    si (c->datum == NIHIL)
+    {
+        redde;
+    }
+    modulus = _demittere(c->piscina, (SilvaPiscina*)c->datum,
+        _ch(fons), "patens.c");
+    CREDO_NECESSE_NON_NIHIL (modulus);
+    scriptura = medulla_textum_scribere(c->piscina, modulus);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura, "datum $patens "),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura, "datum $integrum "), I);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura, "datum $par "), I);
+    CREDO_AEQUALIS_I32 (_quoties(scriptura,
+        "datum $patens_c.clausum "), I);
+}
+
+/* M5b I.7: lexicon officinae = ISO + '\n' + POSIX + suffixum quod
+ * __ARM_FEATURE_SHA2 tollit (post definitionem lexici POSIX) */
+interior vacuum
+_lexicon_probare (
+    CredoContextus* c)
+{
+    constans character* sperata =
+        "AB\nCDE\n#undef __ARM_FEATURE_SHA2\n";
+                  long  mensura = -1L;
+             character* textus  = officina_lexicon_componere(
+                 c->piscina, "ABx", 2L, "CDEx", 3L, &mensura);
+
+    CREDO_NECESSE(textus != NIHIL);
+    CREDO_VERUM(mensura == (long)strlen(sperata));
+    CREDO_VERUM(strcmp(textus, sperata) == ZEPHYRUM);
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, NIHIL, 0L,
+        "C", 1L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", 1L,
+        NIHIL, 0L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", -1L,
+        "C", 1L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", 1L,
+        "C", -1L, &mensura));
+    CREDO_NIHIL(officina_lexicon_componere(c->piscina, "A", 1L,
+        "C", 1L, NIHIL));
 }
 
 
@@ -779,6 +993,28 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "demissionem: officina/probationes/fixa/statica.c",
         _statica_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/magnitudines.c",
+        _magnitudines_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/descriptores.c",
+        _descriptores_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/libc_altera.c",
+        _aedificata_altera_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/ordinatio.c",
+        _ordinationem_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/inscriptiones.c",
+        _inscriptiones_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "imago manca exportata", _mancum_patens_probare,
+        _silvam_parare, _silvam_purgare, NIHIL, NIHIL },
+    { "imago statica incompleta", _imaginem_mancam_probare,
+        _silvam_parare, _silvam_purgare, NIHIL, NIHIL },
+    { "lexicon officinae", _lexicon_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "structuram (duplum)", _structuram_probare, _silvam_parare,
         _silvam_purgare, NIHIL, NIHIL },

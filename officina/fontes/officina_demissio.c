@@ -63,7 +63,10 @@ nomen structura {
     TabulaDispersa* lexemata;     /* SilvaToken* -> symbolum */
     TabulaDispersa* sedes;        /* symbolum -> DemissioSedes* */
     TabulaDispersa* capti;        /* symbola inscriptione capta */
-            chorda  stirps;       /* "lib/chorda.c" ->
+    TabulaDispersa* manca;        /* symbola globalia quorum imago
+                                   * statica INCOMPLETA est (initiator
+                                   * inaestimabilis) - lectio sistit */
+            chorda stirps;       /* "lib/chorda.c" ->
                                            * "chorda_c" (praefixum
                                            * staticorum plagulae) */
 } Demissio;
@@ -1319,6 +1322,62 @@ _notare (
     }
 }
 
+/* M5b II.1: imago statica incompleta numquam TACITE legitur.
+ * Symbolum globale cuius initiator aestimari nequit hic notatur;
+ * omnis usus posterior in eodem modulo sistit nominans. (Usus ANTE
+ * definitionem initiatam - declaratio tentativa prior - et usus ex
+ * alio modulo hic non capiuntur: vide worklog.) */
+interior vacuum
+_mancum_notare (
+                      Demissio* d,
+    constans SemanticaSymbolum* symbolum)
+{
+    si (d->manca == NIHIL)
+    {
+        d->manca = tabula_dispersa_creare_chorda(d->piscina, LXIV);
+    }
+    si (d->manca != NIHIL)
+    {
+        _tabulam_ponere(d, d->manca, (constans vacuum*)symbolum,
+            _sine_constante((constans vacuum*)symbolum));
+    }
+}
+
+/* VERUM si symbolum mancum est (sistere iam emissum) */
+interior b32
+_mancum_sistere (
+                      Demissio* d,
+           constans SilvaNodus* nodus,
+    constans SemanticaSymbolum* symbolum)
+{
+    constans character* praefixum =
+        "datum initiatore inaestimabili: ";
+        memoriae_index  mp = strlen(praefixum);
+                chorda  titulus;
+             character* causa;
+
+    si (   d->manca == NIHIL
+        || _tabulam_invenire(d->manca, (constans vacuum*)symbolum)
+            == NIHIL)
+    {
+        redde FALSUM;
+    }
+    titulus  = _ch_de_silva(symbolum->titulus);
+    causa    = (character*)piscina_allocare(d->piscina,
+        mp + (memoriae_index)titulus.mensura + I);
+    si (causa == NIHIL)
+    {
+        _sistere(d, nodus, "datum initiatore inaestimabili");
+        redde VERUM;
+    }
+    memcpy(causa, praefixum, mp);
+    memcpy(causa + mp, titulus.datum,
+        (memoriae_index)titulus.mensura);
+    causa[mp + (memoriae_index)titulus.mensura] = '\0';
+    _sistere(d, nodus, causa);
+    redde VERUM;
+}
+
 interior MedullaDatum*
 _datum_moduli (
     constans Demissio* d,
@@ -1461,9 +1520,28 @@ _locum_staticum (
         constans SemanticaSymbolum* symbolum =
             silva_c89_symbolum_nodi(d->sem, nodus);
 
-        si (symbolum == NIHIL || symbolum->profunditas > ZEPHYRUM)
+        si (symbolum == NIHIL)
         {
-            redde FALSUM;   /* localia non statice */
+            redde FALSUM;
+        }
+        si (symbolum->profunditas > ZEPHYRUM)
+        {
+            /* staticum LOCALE iam demissum constans inscriptionis
+             * est (datum moduli proprium habet, M5b II.1); locale
+             * automaticum numquam */
+            DemissioSedes* sedes = (d->sedes != NIHIL)
+                ? (DemissioSedes*)_tabulam_invenire(d->sedes,
+                      (constans vacuum*)symbolum)
+                : NIHIL;
+
+            si (   sedes == NIHIL
+                || sedes->index_symboli_moduli < ZEPHYRUM)
+            {
+                redde FALSUM;
+            }
+            *symbolum_fructus = sedes->index_symboli_moduli;
+            *addendum_fructus = 0;
+            redde VERUM;
         }
         *symbolum_fructus = _symbolum_internare(d, symbolum);
         *addendum_fructus = 0;
@@ -1582,9 +1660,234 @@ _inscriptio_statica (
             && _locum_staticum(d, v.datum.nodus, symbolum_fructus,
                    addendum_fructus);
     }
+    /* inscriptio plus aut minus integer constans (M5b II.1):
+     * 'octeti + 3', '5 + octeti', 'octeti + 7 - 1' - addendum per
+     * magnitudinem elementi scalatur */
+    si (nodus->genus == (s32)SILVA_C89_GENUS_BINARIUM)
+    {
+        SilvaChorda operator = _tok_textus(
+            silva_c89_binarium_tok_operator(nodus));
+                 SilvaValor s_v =
+                     silva_c89_binarium_sinister(nodus);
+                 SilvaValor d_v =
+                     silva_c89_binarium_dexter(nodus);
+                        b32  minus          = _op_est(operator, "-");
+                        s64  integer_valor  = 0;
+        constans SilvaNodus* basis;
+        constans SilvaNodus* addendus;
+                        s32  mensura;
+
+        si (   (!minus && !_op_est(operator, "+"))
+            || s_v.genus != SILVA_VALOR_NODUS
+            || d_v.genus != SILVA_VALOR_NODUS)
+        {
+            redde FALSUM;
+        }
+        basis     = s_v.datum.nodus;
+        addendus  = d_v.datum.nodus;
+        /* 'integer + inscriptio' (numquam 'integer - inscriptio') */
+        si (   !minus
+            && silva_c89_constans_aestimare(d->sem, basis,
+                   &integer_valor))
+        {
+            basis     = d_v.datum.nodus;
+            addendus  = s_v.datum.nodus;
+        }
+        si (   !silva_c89_constans_aestimare(d->sem, addendus,
+                   &integer_valor)
+            || !_inscriptio_statica(d, basis, symbolum_fructus,
+                   addendum_fructus))
+        {
+            redde FALSUM;
+        }
+        mensura = _mensura_elementi_monstratoris(d,
+            _typus_finalis(d, _canonicus(basis)));
+        si (mensura <= ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        *addendum_fructus += (minus ? -integer_valor : integer_valor)
+            * (s64)mensura;
+        redde VERUM;
+    }
     /* identificator functionis / aciei (lapsus) */
     redde _locum_staticum(d, nodus, symbolum_fructus,
         addendum_fructus);
+}
+
+/* estne expressio monstrator NULLUS constans ('(T*)0', involucris
+ * exutis)? */
+interior b32
+_basis_nulla (
+               Demissio* d,
+    constans SilvaNodus* nodus)
+{
+    s64 valor   = I;
+    s32 custos  = ZEPHYRUM;
+
+    dum (nodus != NIHIL && custos < XVI)
+    {
+        custos++;
+        nodus = _canonicus(nodus);
+        si (nodus->genus == (s32)SILVA_C89_GENUS_CONVERSIO)
+        {
+            SilvaValor v = silva_c89_conversio_internum(nodus);
+
+            nodus = (v.genus == SILVA_VALOR_NODUS)
+                ? v.datum.nodus : NIHIL;
+            perge;
+        }
+        si (nodus->genus == (s32)SILVA_C89_GENUS_PARENTHESIS)
+        {
+            SilvaValor v = silva_c89_parenthesis_internum(nodus);
+
+            nodus = (v.genus == SILVA_VALOR_NODUS)
+                ? v.datum.nodus : NIHIL;
+            perge;
+        }
+        frange;
+    }
+    redde nodus != NIHIL
+        && silva_c89_constans_aestimare(d->sem, nodus, &valor)
+        && valor == 0;
+}
+
+/* via membri super basim nullam: '((T*)0)->m', '.n', '[k]' - offset
+ * a basi (forma offsetof, M5b II.1) */
+interior b32
+_via_nulla (
+               Demissio* d,
+    constans SilvaNodus* nodus,
+                    s64* offset_fructus)
+{
+    nodus = _canonicus(nodus);
+    si (nodus == NIHIL)
+    {
+        redde FALSUM;
+    }
+    si (nodus->genus == (s32)SILVA_C89_GENUS_PARENTHESIS)
+    {
+        SilvaValor v = silva_c89_parenthesis_internum(nodus);
+
+        redde v.genus == SILVA_VALOR_NODUS
+            && _via_nulla(d, v.datum.nodus, offset_fructus);
+    }
+    si (nodus->genus == (s32)SILVA_C89_GENUS_ACCESSUS)
+    {
+         SilvaValor basis_v = silva_c89_accessus_basis(nodus);
+        SilvaChorda operator = _tok_textus(
+            silva_c89_accessus_tok_operator(nodus));
+        SilvaChorda titulus = _tok_textus(
+            silva_c89_accessus_tok_titulus(nodus));
+        constans TypusC89* typus_basis;
+        constans TypusC89* typus_membri  = NIHIL;
+                      s32  offset        = ZEPHYRUM;
+
+        si (basis_v.genus != SILVA_VALOR_NODUS)
+        {
+            redde FALSUM;
+        }
+        typus_basis = silva_c89_typus_expressionis(d->sem,
+            _canonicus(basis_v.datum.nodus));
+        si (_op_est(operator, "."))
+        {
+            si (!_via_nulla(d, basis_v.datum.nodus, offset_fructus))
+            {
+                redde FALSUM;
+            }
+        }
+        alioquin
+        {
+            constans TypusC89* exutus = _exutus(typus_basis);
+
+            si (   exutus        == NIHIL
+                || exutus->genus != TYPUS_C89_MONSTRATOR
+                || !_basis_nulla(d, basis_v.datum.nodus))
+            {
+                redde FALSUM;
+            }
+            typus_basis      = exutus->datum.monstrator.internum;
+            *offset_fructus  = 0;
+        }
+        si (!_membrum_invenire(d, typus_basis, titulus, &offset,
+                &typus_membri))
+        {
+            redde FALSUM;
+        }
+        *offset_fructus += (s64)offset;
+        redde VERUM;
+    }
+    si (nodus->genus == (s32)SILVA_C89_GENUS_SUBSCRIPTIO)
+    {
+        SilvaValor basis_v  = silva_c89_subscriptio_basis(nodus);
+        SilvaValor index_v  = silva_c89_subscriptio_index(nodus);
+               s64 index    = 0;
+               s32 mensura;
+
+        si (   basis_v.genus != SILVA_VALOR_NODUS
+            || index_v.genus != SILVA_VALOR_NODUS
+            || !silva_c89_constans_aestimare(d->sem,
+                   index_v.datum.nodus, &index)
+            || !_via_nulla(d, basis_v.datum.nodus, offset_fructus))
+        {
+            redde FALSUM;
+        }
+        mensura = _mensura_elementi_monstratoris(d,
+            silva_c89_typus_expressionis(d->sem,
+                _canonicus(basis_v.datum.nodus)));
+        si (mensura <= ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        *offset_fructus += index * (s64)mensura;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+/* forma offsetof tota: [conversiones] & via_nulla -> integer */
+interior b32
+_locus_nullus (
+               Demissio* d,
+    constans SilvaNodus* nodus,
+                    s64* valor_fructus)
+{
+    s32 custos = ZEPHYRUM;
+
+    dum (nodus != NIHIL && custos < XVI)
+    {
+        custos++;
+        nodus = _canonicus(nodus);
+        si (nodus->genus == (s32)SILVA_C89_GENUS_CONVERSIO)
+        {
+            SilvaValor v = silva_c89_conversio_internum(nodus);
+
+            nodus = (v.genus == SILVA_VALOR_NODUS)
+                ? v.datum.nodus : NIHIL;
+            perge;
+        }
+        si (nodus->genus == (s32)SILVA_C89_GENUS_PARENTHESIS)
+        {
+            SilvaValor v = silva_c89_parenthesis_internum(nodus);
+
+            nodus = (v.genus == SILVA_VALOR_NODUS)
+                ? v.datum.nodus : NIHIL;
+            perge;
+        }
+        frange;
+    }
+    si (   nodus        != NIHIL
+        && nodus->genus == (s32)SILVA_C89_GENUS_UNARIUM)
+    {
+        SilvaChorda operator = _tok_textus(
+            silva_c89_unarium_tok_operator(nodus));
+         SilvaValor v = silva_c89_unarium_internum(nodus);
+
+        redde _op_est(operator, "&")
+            && v.genus == SILVA_VALOR_NODUS
+            && _via_nulla(d, v.datum.nodus, valor_fructus);
+    }
+    redde FALSUM;
 }
 
 /* imaginem staticam scribere (recursiva); FALSUM = inaestimabilis
@@ -1732,6 +2035,13 @@ _imaginem_scribere (
                 (i32)mensura);
         }
         si (silva_c89_constans_aestimare(d->sem, initiator, &valor))
+        {
+            _octetos_integri(valor, octeti, mensura);
+            redde medulla_datum_scribere(datum, (i32)offset, octeti,
+                (i32)mensura);
+        }
+        /* forma offsetof: integer purus, sine relocatione */
+        si (_locus_nullus(d, initiator, &valor))
         {
             _octetos_integri(valor, octeti, mensura);
             redde medulla_datum_scribere(datum, (i32)offset, octeti,
@@ -2004,6 +2314,10 @@ _identificatorem (
         && (symbolum->repositio & REPOSITIO_STATICA) != ZEPHYRUM)
     {
         _sistere(d, nodus, "staticum ante declarationem");
+        redde _registrum_temporarium(d);
+    }
+    si (_mancum_sistere(d, nodus, symbolum))
+    {
         redde _registrum_temporarium(d);
     }
     {
@@ -3270,6 +3584,10 @@ _ut_locum (
                 != ZEPHYRUM)
         {
             redde locus;   /* staticum ante declarationem? */
+        }
+        si (_mancum_sistere(d, nodus, symbolum))
+        {
+            redde locus;
         }
         /* globale */
         {
@@ -5018,6 +5336,15 @@ _data_globalia (
                    symbolum->typus, initiator))
         {
             _notare(d, nodus, "initiator staticus inaestimabilis");
+            _mancum_notare(d, symbolum);
+            /* exportatum mancum NON definitur (M5b II.1b): moduli
+             * alii symbolum insolutum vident - lectio eorum 'datum
+             * externum non solutum' sistit. Staticum manet (usus in
+             * hoc modulo iam sistunt). */
+            si ((symbolum->repositio & REPOSITIO_STATICA) == ZEPHYRUM)
+            {
+                (vacuum)medulla_datum_retrahere(d->modulus, datum);
+            }
         }
     }
 }
@@ -5250,6 +5577,44 @@ _lineam_colligere (
     }
     (vacuum)medulla_lineam_ponere(lineae, origo, via,
         (i32)lexema->linea);
+}
+
+character*
+officina_lexicon_componere (
+               Piscina* piscina,
+    constans character* iso,
+                  long  mensura_iso,
+    constans character* posix,
+                  long  mensura_posix,
+                  long* mensura_out)
+{
+          long mensura_suffixi = (long)strlen(
+              OFFICINA_LEXICON_SUFFIXUM);
+          long  mensura;
+     character* textus;
+
+    si (   piscina     == NIHIL || iso == NIHIL || posix == NIHIL
+        || mensura_out == NIHIL || mensura_iso < 0L
+        || mensura_posix < 0L)
+    {
+        redde NIHIL;
+    }
+    mensura = mensura_iso + 1L + mensura_posix + mensura_suffixi;
+    textus  = (character*)piscina_allocare(piscina,
+        (memoriae_index)(mensura + 1L));
+    si (textus == NIHIL)
+    {
+        redde NIHIL;
+    }
+    memcpy(textus, iso, (memoriae_index)mensura_iso);
+    textus[mensura_iso] = '\n';
+    memcpy(textus + mensura_iso + 1L, posix,
+        (memoriae_index)mensura_posix);
+    memcpy(textus + mensura_iso + 1L + mensura_posix,
+        OFFICINA_LEXICON_SUFFIXUM, (memoriae_index)mensura_suffixi);
+    textus[mensura]  = '\0';
+    *mensura_out     = mensura;
+    redde textus;
 }
 
 MedullaLineae*
