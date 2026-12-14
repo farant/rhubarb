@@ -412,3 +412,21 @@ and the child keeps the parent's stdout and stderr.
   reap closes it a moment later; without it the loop spins on POLLERR
   until then).
 - examen: `POLLNVAL` is not in the lexicon; not needed, left out.
+
+## 2026-12-14 - merge with the Windows port: the two new options are POSIX-only for now
+
+Main gained `lib/processus_windows.c` and a restructured
+`probatio_processus.c` (the test runs itself as the child, no shell)
+while the aerarium branch was open. Merged by taking main's test and
+re-adding sections XXX-XXXV (`introitus`, `effusio_hereditata`) under
+`#ifndef _WIN32`: they redirect the test's own descriptors and run
+`cat` / `sh`.
+
+**Debt:** `processus_windows.c` does not implement `introitus` or
+`effusio_hereditata`. The fields sit at the end of
+`ProcessusOptiones`, so Windows callers compile and the options are
+silently ignored there. The only user today is `aerarium aperire`,
+which is POSIX-only anyway (it reads the phrase from `/dev/tty`). When
+Windows needs them: implement, or refuse a non-NIHIL `introitus` with
+`PROCESSUS_ERROR_ARGUMENTA`, and convert the six sections to
+self-child modes so they run everywhere.

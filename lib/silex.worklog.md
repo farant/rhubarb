@@ -689,3 +689,31 @@ posix"`). Added "_macos.c" between _macos.m and _posix.c (aedilis's
 preference order). briar-fumus red (link error) -> green after a
 rebake. The suffix list is still a COPY of aedilis's rule - park
 …V2ET: read it from aedilis instead.
+
+## 2026-12-14 - platform file is taken even when a common file exists
+
+Found by the `silex-semen` gate while merging main into quarta (the
+aerarium branch): a scaffolded project failed to link with
+`_machina_identitas` undefined.
+
+Cause: the Windows port split `machina` into a common file and a
+per-host file (`lib/machina.c` + `lib/machina_posix.c` /
+`machina_windows.c`). aedilis links both (twin plus variant). silex's
+own copy of that rule only tried the variant suffixes when the twin
+`lib/X.c` was MISSING, so the scaffold got `machina.c` alone. No
+library that a scaffold pulls in had both files before, which is why
+this never showed (`nomina` and `pseudoterminale` have both but are
+not in a scaffold's closure).
+
+Fix: the variant suffixes (`_macos.m`, `_macos.c`, `_posix.c`, first
+found, same order as aedilis' "macos posix") are now tried after the
+twin as well; `_impl.c` is still tried only when there is no twin.
+
+Not covered: there is no unit test with a twin-plus-variant fixture;
+the `silex-semen` gate is what pins it (red before, green after).
+The commits that made the split came from the Windows machine, where
+house gates do not run, so main carried this red gate unnoticed.
+A trap met while fixing: the first rebuild of `bin/silex` did not
+compile (declaration after statement) and the gate then ran the OLD
+binary and stayed red; check the build's last lines before trusting a
+gate result.
