@@ -1125,3 +1125,20 @@ segments only. M17 `/tmp/arca_opus_*` left by aborted test runs.
 Also: restore's "segmentum applicari nequit" does not name the missing
 blob; a deleted LAST blob row would let SQLite reuse its rowid (nothing
 deletes blobs today).
+
+## 2026-12-08 — a locked bucket answers 409, not 412 (found in documentation, not yet probed)
+
+Cloudflare's bucket-lock page says the lock check runs BEFORE
+`If-None-Match`: a create-only PUT of an object that already exists
+in a locked bucket fails with 409 `ObjectLockedByBucketPolicy`, not
+412. Today `lib/horreum.c` maps only 412/`PreconditionFailed` to
+`HORREUM_CONDITIO` (409 falls to `HORREUM_MALUM`), and
+`lib/arca_situla.c` (lines 1154, 1325) accepts only `HORREUM_CONDITIO`
+as "already there". So on the real (locked) bucket, re-putting a small
+blob or keyring object that exists - a crash between blob and segment,
+or the same blob in two volumina - would fail the sealing run for good.
+The simulacrum has no lock, so no test sees it. For plan 3: probe it on
+the 1-day-lock test bucket, then either map that 409 to "already
+there" or HEAD before every create-only PUT. Also from that page: a
+locked bucket refuses "completing uploads that started earlier" after a
+rule change, and lifecycle deletes are blocked by the lock.

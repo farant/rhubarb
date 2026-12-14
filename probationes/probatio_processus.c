@@ -24,6 +24,7 @@
 #include "credo.h"
 #include "processus.h"
 #include "fossa.h"
+#include "filum.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,6 +32,7 @@
 #ifndef _WIN32
 #include <signal.h>
 #include <sys/types.h>
+#include <fcntl.h>
 #include <unistd.h>
 #endif
 
@@ -1450,6 +1452,363 @@ _sectio_argumenta_dura (
         "[\"]\n");
 }
 
+#ifndef _WIN32
+/* Sectiones XXX-XXXV in POSIX solo currunt: lib/processus_windows.c
+ * introitum et effusionem hereditatam NONDUM gerit, et hae sectiones
+ * descriptores processus ipsius vertunt et cat/sh adhibent. */
+/* ===== introitus et effusio hereditata (aerarium-plan T4) ===== */
+
+#define INTROITUS_MAGNUS  PROCESSUS_INTROITUS_MAXIMUS
+
+/* octeti mixti (NUL, lineae novae, 0xff inclusa) */
+interior i8*
+_octeti_mixti (
+    Piscina* piscina,
+        i32  n)
+{
+     i8* o = (i8*)piscina_allocare(piscina, (memoriae_index)n + I);
+    i32  k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        o[k] = (i8)((k * XIII + (k >> VIII)) & 0xff);
+    }
+    redde o;
+}
+
+interior vacuum
+_via_probationis (
+              character* via,
+     constans character* titulus)
+{
+    sprintf(via, "/tmp/processus_probatio_%d_%s", (integer)getpid(),
+        titulus);
+}
+
+/* XXX. introitus: octeti dati infanti in stdin, deinde EOF */
+interior vacuum
+_sectio_introitus (
+    CredoContextus* c)
+{
+    constans character* argumenta[II];
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+                    i8* magnum = _octeti_mixti(c->piscina,
+                                     INTROITUS_MAGNUS);
+                    i8 parvum[III];
+
+    argumenta[0]  = "/bin/cat";
+    argumenta[I]  = NIHIL;
+    parvum[0]     = 'a';
+    parvum[I]     = ZEPHYRUM;
+    parvum[II]    = 0xff;
+
+    CREDO_GRADUS("tres octeti");
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.introitus.datum = parvum;
+    optiones.introitus.mensura = III;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(r.effusio.mensura, III);
+    si (r.effusio.mensura == III)
+    {
+        CREDO_OCTETI_AEQUALES(r.effusio.datum, parvum, III);
+    }
+    CREDO_AEQUALIS_I32(r.erratum.mensura, ZEPHYRUM);
+
+    CREDO_GRADUS("maximum, cum NUL");
+    optiones.introitus.datum = magnum;
+    optiones.introitus.mensura = INTROITUS_MAGNUS;
+    r = processus_exsequi_cum(argumenta, &optiones, 10000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.effusio.mensura, INTROITUS_MAGNUS);
+    si (r.effusio.mensura == INTROITUS_MAGNUS)
+    {
+        CREDO_OCTETI_AEQUALES(r.effusio.datum, magnum,
+            INTROITUS_MAGNUS);
+    }
+
+    CREDO_GRADUS("lector tardus: scriptura per gradus");
+    argumenta[0] = "/bin/sh";
+    {
+        constans character* tardus[IV];
+
+        tardus[0] = "/bin/sh";
+        tardus[I] = "-c";
+        tardus[II] = "sleep 0.4; cat";
+        tardus[III] = NIHIL;
+        r = processus_exsequi_cum(tardus, &optiones, 10000, c->piscina);
+    }
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.effusio.mensura, INTROITUS_MAGNUS);
+    si (r.effusio.mensura == INTROITUS_MAGNUS)
+    {
+        CREDO_OCTETI_AEQUALES(r.effusio.datum, magnum,
+            INTROITUS_MAGNUS);
+    }
+}
+
+/* XXXI. introitus vacuus: infans EOF statim videt */
+interior vacuum
+_sectio_introitus_vacuus (
+    CredoContextus* c)
+{
+    constans character* argumenta[II];
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+                    i8  nullum[I];
+
+    argumenta[0]  = "/bin/cat";
+    argumenta[I]  = NIHIL;
+    nullum[0]     = ZEPHYRUM;
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.introitus.datum = nullum;
+    optiones.introitus.mensura = ZEPHYRUM;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32((i32)r.error, (i32)PROCESSUS_OK);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(r.effusio.mensura, ZEPHYRUM);
+    CREDO_VERUM(r.mora_ms < MM);
+}
+
+/* XXXII. infans qui introitum non legit: parens SIGPIPE non
+ * occiditur, codex infantis redditur */
+interior vacuum
+_sectio_infans_non_legit (
+    CredoContextus* c)
+{
+     constans character* argumenta[IV];
+      ProcessusOptiones  optiones;
+      ProcessusResultus  r;
+    structura sigaction  actio;
+
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.introitus.datum    = _octeti_mixti(c->piscina,
+        INTROITUS_MAGNUS);
+    optiones.introitus.mensura  = INTROITUS_MAGNUS;
+
+    CREDO_GRADUS("true");
+    argumenta[0] = "/usr/bin/true";
+    argumenta[I] = NIHIL;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(r.signum, ZEPHYRUM);
+    CREDO_VERUM(r.mora_ms < MM);
+
+    CREDO_GRADUS("exit 7");
+    argumenta[0] = "/bin/sh";
+    argumenta[I] = "-c";
+    argumenta[II] = "exit 7";
+    argumenta[III] = NIHIL;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, VII);
+    CREDO_VERUM(r.mora_ms < MM);
+
+    CREDO_GRADUS("octetum unum legit, deinde exit 3");
+    argumenta[II] = "head -c 1 >/dev/null; exit 3";
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, III);
+
+    CREDO_GRADUS("stdin clausum, infans vivere pergit");
+    argumenta[II] = "exec <&-; sleep 0.3; echo vivus";
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_VERUM(strcmp(_litterae_ex(c->piscina, r.effusio), "vivus\n")
+        == ZEPHYRUM);
+
+    CREDO_GRADUS("dispositio SIGPIPE parentis restituta");
+    memset(&actio, ZEPHYRUM, magnitudo(actio));
+    CREDO_VERUM(sigaction(SIGPIPE, NIHIL, &actio) == ZEPHYRUM);
+    CREDO_VERUM(actio.sa_handler == SIG_DFL);
+}
+
+/* XXXIII. introitus supra maximum: recusatur, nihil incipit */
+interior vacuum
+_sectio_introitus_nimius (
+    CredoContextus* c)
+{
+    constans character* argumenta[IV];
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+             character  via[CXXVIII];
+             character  mandatum[CCLVI];
+
+    _via_probationis(via, "nimius");
+    (vacuum)filum_delere(via);
+    sprintf(mandatum, "echo coepi > %s", via);
+    argumenta[0]    = "/bin/sh";
+    argumenta[I]    = "-c";
+    argumenta[II]   = mandatum;
+    argumenta[III]  = NIHIL;
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.introitus.datum    = _octeti_mixti(c->piscina,
+        INTROITUS_MAGNUS + I);
+    optiones.introitus.mensura = INTROITUS_MAGNUS + I;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_FALSUM(r.successus);
+    CREDO_AEQUALIS_I32((i32)r.error, (i32)PROCESSUS_ERROR_ARGUMENTA);
+    CREDO_FALSUM(filum_existit(via));
+
+    /* instrumentum valet: maximo ipso idem mandatum currit */
+    optiones.introitus.mensura = INTROITUS_MAGNUS;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_VERUM(r.successus);
+    CREDO_VERUM(filum_existit(via));
+    (vacuum)filum_delere(via);
+}
+
+/* descriptorem 'fd' ad filum 'via' vertere; reddit copiam prioris
+ * (restituenda per _descriptorem_restituere) */
+interior integer
+_descriptorem_vertere (
+                integer  fd,
+     constans character* via,
+                integer  vexilla)
+{
+    integer servatus = dup(fd);
+    /* <tolera codex="CANALIS_PRAETERITUS" (>fixura probationis:
+     * descriptor ordinarius processus IPSIUS ad filum vertitur */
+    integer novus = open(via, vexilla, 0600);
+
+    si (servatus < 0 || novus < 0 || dup2(novus, fd) < 0)
+    {
+        redde -I;
+    }
+    close(novus);
+    redde servatus;
+}
+
+interior vacuum
+_descriptorem_restituere (
+    integer fd,
+    integer servatus)
+{
+    si (servatus >= 0)
+    {
+        (vacuum)dup2(servatus, fd);
+        close(servatus);
+    }
+}
+
+/* XXXIV. effusio hereditata: infans stdout et stderr PARENTIS tenet,
+ * nihil capitur */
+interior vacuum
+_sectio_effusio_hereditata (
+    CredoContextus* c)
+{
+    constans character* argumenta[IV];
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+             character  via[CXXVIII];
+               integer  effusio_servata;
+               integer  erratum_servatum;
+                chorda  lectum;
+
+    _via_probationis(via, "hereditata");
+    argumenta[0]    = "/bin/sh";
+    argumenta[I]    = "-c";
+    argumenta[II]   = "printf hereditas; printf erratum >&2; exit 5";
+    argumenta[III]  = NIHIL;
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.effusio_hereditata = VERUM;
+
+    CREDO_GRADUS("effusio et erratum in filo parentis");
+    fflush(stdout);
+    fflush(stderr);
+    effusio_servata   = _descriptorem_vertere(STDOUT_FILENO, via,
+        O_WRONLY | O_CREAT | O_TRUNC);
+    erratum_servatum  = _descriptorem_vertere(STDERR_FILENO, via,
+        O_WRONLY | O_APPEND);
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    _descriptorem_restituere(STDOUT_FILENO, effusio_servata);
+    _descriptorem_restituere(STDERR_FILENO, erratum_servatum);
+    CREDO_NECESSE(effusio_servata >= 0 && erratum_servatum >= 0);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, V);
+    CREDO_AEQUALIS_I32(r.effusio.mensura, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(r.erratum.mensura, ZEPHYRUM);
+    lectum = filum_legere_totum(via, c->piscina);
+    CREDO_VERUM(strstr(_litterae_ex(c->piscina, lectum), "hereditas")
+        != NIHIL);
+    CREDO_VERUM(strstr(_litterae_ex(c->piscina, lectum), "erratum")
+        != NIHIL);
+
+    CREDO_GRADUS("cum introitu: cat in filum parentis");
+    argumenta[0] = "/bin/cat";
+    argumenta[I] = NIHIL;
+    optiones.introitus.datum    = _octeti_mixti(c->piscina,
+        INTROITUS_MAGNUS);
+    optiones.introitus.mensura  = INTROITUS_MAGNUS;
+    fflush(stdout);
+    effusio_servata = _descriptorem_vertere(STDOUT_FILENO, via,
+        O_WRONLY | O_CREAT | O_TRUNC);
+    r = processus_exsequi_cum(argumenta, &optiones, 10000, c->piscina);
+    _descriptorem_restituere(STDOUT_FILENO, effusio_servata);
+    CREDO_NECESSE(effusio_servata >= 0);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.effusio.mensura, ZEPHYRUM);
+    lectum = filum_legere_totum(via, c->piscina);
+    CREDO_AEQUALIS_I32(lectum.mensura, INTROITUS_MAGNUS);
+    si (lectum.mensura == INTROITUS_MAGNUS)
+    {
+        CREDO_OCTETI_AEQUALES(lectum.datum, optiones.introitus.datum,
+            INTROITUS_MAGNUS);
+    }
+
+    CREDO_GRADUS("terminus sine fistulis capturae");
+    argumenta[0] = "/bin/sleep";
+    argumenta[I] = "5";
+    argumenta[II] = NIHIL;
+    optiones.introitus.datum = NIHIL;
+    optiones.introitus.mensura = ZEPHYRUM;
+    r = processus_exsequi_cum(argumenta, &optiones, CCC, c->piscina);
+    CREDO_FALSUM(r.successus);
+    CREDO_AEQUALIS_I32((i32)r.error, (i32)PROCESSUS_ERROR_TEMPUS);
+    CREDO_VERUM(r.mora_ms < MM);
+
+    CREDO_GRADUS("exec fallitum");
+    argumenta[0] = "/nullum/binarium/aerarii";
+    argumenta[I] = NIHIL;
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    CREDO_FALSUM(r.successus);
+    CREDO_AEQUALIS_I32((i32)r.error, (i32)PROCESSUS_ERROR_EXEC);
+    (vacuum)filum_delere(via);
+}
+
+/* XXXV. sine introitu (datum NIHIL) infans stdin PARENTIS hereditat,
+ * ut semper */
+interior vacuum
+_sectio_introitus_hereditatus (
+    CredoContextus* c)
+{
+    constans character* argumenta[II];
+     ProcessusOptiones  optiones;
+     ProcessusResultus  r;
+             character  via[CXXVIII];
+               integer  servatus;
+
+    _via_probationis(via, "stdin");
+    CREDO_NECESSE(filum_scribere_literis(via, "parens\n"));
+    argumenta[0] = "/bin/cat";
+    argumenta[I] = NIHIL;
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    servatus = _descriptorem_vertere(STDIN_FILENO, via, O_RDONLY);
+    r = processus_exsequi_cum(argumenta, &optiones, 5000, c->piscina);
+    _descriptorem_restituere(STDIN_FILENO, servatus);
+    CREDO_NECESSE(servatus >= 0);
+    CREDO_VERUM(r.successus);
+    CREDO_VERUM(strcmp(_litterae_ex(c->piscina, r.effusio), "parens\n")
+        == ZEPHYRUM);
+    (vacuum)filum_delere(via);
+}
+#endif /* !_WIN32 */
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "I. exsecutio simplex", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -1512,6 +1871,23 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "XXIX. tectum memoriae", _sectio_vicesima_nona, NIHIL, NIHIL,
         NIHIL, NIHIL },
+#ifndef _WIN32
+    { "XXX. introitus", _sectio_introitus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "XXXI. introitus vacuus", _sectio_introitus_vacuus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "XXXII. infans non legit", _sectio_infans_non_legit, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "XXXIII. introitus nimis magnus", _sectio_introitus_nimius, NIHIL,
+        NIHIL,
+        NIHIL, NIHIL },
+    { "XXXIV. effusio hereditata", _sectio_effusio_hereditata, NIHIL,
+        NIHIL,
+        NIHIL, NIHIL },
+    { "XXXV. sine optionibus: stdin parentis",
+        _sectio_introitus_hereditatus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+#endif
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

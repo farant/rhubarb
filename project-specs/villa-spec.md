@@ -235,6 +235,11 @@ nothing to a fully modeled droplet.
 
 ## IX. The vault, scoped but not built here
 
+*2026-12-08: slice 1 (the encrypted store and opaque use, named
+`aerarium`) is planned in `project-specs/aerarium-plan.md`. The crypto
+is the house's own `aead` and `argon2id` (from arca), not Monocypher.
+The daemon, manifests and scoping by name remain as scoped below.*
+
 Separate project, interviewed alongside villa because it surfaced
 here. Recorded so the design isn't lost:
 

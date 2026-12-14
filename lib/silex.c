@@ -899,7 +899,14 @@ silex_clausuram_colligere (
             }
             inventum = _plagulam_e_fonte_colligere(piscina, fons,
                 "lib/", titulus_c, fructus, opus);
-            si (!inventum)
+            /* VARIANS POST GEMINUM QUOQUE (2026-12-14): olim suffixa
+             * solum sine gemino temptabantur. Porta Windows
+             * bibliothecas in partem communem ET partem hospitis
+             * divisit (machina.c + machina_posix.c), ut aedilis eas
+             * nectit (geminus ET varians); proiectum seminatum
+             * partem hospitis non accipiebat et nexus deficiebat
+             * (_machina_identitas, porta silex-semen). _impl.c manet
+             * solum ubi geminus deest. */
             {
                 /* SUFFIXA CONVENTIONIS. Prius duo sola temptabantur
                  * (X.c, X_macos.m) et defectus AMBORUM tacebat -
@@ -928,9 +935,12 @@ silex_clausuram_colligere (
                 constans character* constans suffixa[] = {
                     "_macos.m", "_macos.c", "_posix.c", "_impl.c"
                 };
+                b32 varians = FALSUM;
                 i32 s_i;
 
-                per (s_i = 0; s_i < IV && !inventum; s_i = s_i + I)
+                /* _impl.c (index III) solum sine gemino */
+                per (s_i = 0; s_i < IV && !varians
+                     && !(s_i == III && inventum); s_i = s_i + I)
                 {
                     ChordaAedificator* aed_s =
                         chorda_aedificator_creare(piscina,
@@ -940,9 +950,13 @@ silex_clausuram_colligere (
                         radix_capitis);
                     chorda_aedificator_appendere_literis(aed_s,
                         suffixa[s_i]);
-                    inventum = _plagulam_e_fonte_colligere(piscina,
+                    varians = _plagulam_e_fonte_colligere(piscina,
                         fons, "lib/", chorda_aedificator_finire(aed_s),
                         fructus, opus);
+                }
+                si (varians)
+                {
+                    inventum = VERUM;
                 }
             }
 

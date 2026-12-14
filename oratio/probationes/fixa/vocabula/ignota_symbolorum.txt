@@ -1803,6 +1803,7 @@ rigiditas
 rl
 rla
 rlb
+rlimit
 rm
 rn
 ro
@@ -1921,6 +1922,7 @@ setfd
 setfl
 setjmp
 setlocale
+setrlimit
 setsid
 setsockopt
 setvbuf
