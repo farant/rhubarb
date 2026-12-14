@@ -313,3 +313,8 @@ The three macro values are asserted in officina/auspex_posix.sh
 and certified on the Mac mini (TU verum and TU nostrum agree). The
 prototypes are not certified, as before. Glossary: readlink,
 utimensat, enametoolong, enotsup as `ignotum-permissum`.
+
+Same day, second addition: `mprotect` in the sys/mman.h section,
+for lib/memoria_exsecutabilis_posix.c (pages switch between
+writable and executable). A prototype only, so nothing to certify;
+glossary line `mprotect` added.

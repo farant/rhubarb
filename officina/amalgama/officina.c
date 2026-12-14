@@ -8,6 +8,12 @@
  * in lib/. Regenerare: officina/amalgamare.sh
  */
 
+/* ANTE capita systematis (ut postulata_posix.h in fontibus):
+ * glibc sub -std=c89 snprintf et cetera celat nisi hoc
+ * definitum est ANTE primum caput. Definitio infra (ex
+ * postulata_posix.h verbatim) eadem est - iteratio licita. */
+#define _DEFAULT_SOURCE 1
+
 #include "silva.h"
 
 #include <stdio.h>
@@ -5756,6 +5762,8 @@ codificator_a64_verba (
  *
  * Implementatio: lib/memoria_exsecutabilis_macos.c - SOLA plagula
  * cum MAP_JIT, pthread_jit_write_protect_np, sys_icache_invalidate.
+ * Alibi: lib/memoria_exsecutabilis_posix.c (mprotect: scriptura AUT
+ * exsecutio, status processus non fili).
  * Stratum independentiae: caput sine systemate.
  */
 
@@ -20341,6 +20349,18 @@ machinula_nativum_ponere (
     redde VERUM;
 }
 
+/* tergum nativum (officina_dorsum) arm64 solum emittit: in alio
+ * hospite codex scriptus exsequi non posset */
+interior b32
+_hospes_arm64 (vacuum)
+{
+#if defined(__aarch64__) || defined(__arm64__)
+    redde VERUM;
+#else
+    redde FALSUM;
+#endif
+}
+
 b32
 machinula_nativum_compilare (
     Machinula* m,
@@ -20360,6 +20380,16 @@ machinula_nativum_compilare (
     }
     si (m == NIHIL)
     {
+        redde FALSUM;
+    }
+    si (!_hospes_arm64())
+    {
+        si (causa_out != NIHIL)
+        {
+            *causa_out = officina_chorda_ex_literis(
+                "hospes non arm64 (tergum nativum arm64 solum emittit)",
+                m->piscina);
+        }
         redde FALSUM;
     }
     index = conexio_symbolum_quaerere(m->conexio, titulus_functionis);
@@ -30361,6 +30391,7 @@ _tractator (
     structura sigaction* prior      = NIHIL;
                     s32 k;
 
+#if defined(__APPLE__) && defined(__aarch64__)
     si (contextus != NIHIL && contextus->uc_mcontext != NIHIL)
     {
         /* arm64 (non arm64e): campi crudi sine signatura */
@@ -30369,6 +30400,12 @@ _tractator (
         lr = (memoriae_index)contextus->uc_mcontext->__ss.__lr;
         sp = (memoriae_index)contextus->uc_mcontext->__ss.__sp;
     }
+#else
+    /* alibi (Linux, x86-64): tergum nativum ibi nondum exstat, ergo
+     * area codicis nulla - pc ZEPHYRUM manet et signum ad actionem
+     * priorem transit. Forma contextus per hospitem differt. */
+    (vacuum)contextus;
+#endif
     si (_activum && pc >= _area_basis && pc < _area_finis)
     {
         memset(&_pendens, ZEPHYRUM, magnitudo(_pendens));

@@ -13,9 +13,14 @@
      (instrumentum, sine arcu: aedilis ex amalgamate struitur - manifestum
      eius cyclum faceret). Clang ambiens manet. -->
 <aedificatio>
+  <!-- hospes="macos" in tribus actionibus amalgamatis (porta
+       2026-12-14): amalgama in Linux compilatur et nectitur, sed
+       hospes eius INFIDELIS dicit (machinula in Linux x86-64 nondum
+       surgit - regio, conexio). Donec officina in Linux portetur
+       actiones hae ibi non leguntur; signa tolle cum portata erit. -->
   <!-- praelatio ordinis ex exitu COMMISSO legitur (generator
        idempotens per constructionem) - ergo exitus et ingressus -->
-  <actio titulus="fontes_officina" genus="generator" memorabilis="verum">
+  <actio titulus="fontes_officina" genus="generator" memorabilis="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/amalgama_fontes_generare.sh
       <verbum! (>officina
@@ -45,7 +50,7 @@
     <ingressus genus="fasciculus" via="officina/amalgamare.sh"/>
     <exitus via="officina/build" provenientia="ignota"/>
   </actio>
-  <actio titulus="excludenda_officina" genus="generator" memorabilis="verum">
+  <actio titulus="excludenda_officina" genus="generator" memorabilis="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/amalgama_excludenda_generare.sh
       <verbum! (>officina
@@ -69,7 +74,7 @@
          nomina solum tegens) -->
     <exitus via="officina/instrumenta/principalia/excludenda_generata.h" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="amalgama_officina" genus="generator" memorabilis="verum">
+  <actio titulus="amalgama_officina" genus="generator" memorabilis="verum" hospes="macos">
     <mandatum>
       <verbum! (>./officina/amalgamare.sh
     </mandatum>

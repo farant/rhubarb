@@ -97,6 +97,11 @@ interior constans character* constans PROOEMIUM =
     " * Fons veritatis: officina/fontes/ + bibliothecae vendicatae\n"
     " * in lib/. Regenerare: officina/amalgamare.sh\n"
     " */\n\n"
+    "/* ANTE capita systematis (ut postulata_posix.h in fontibus):\n"
+    " * glibc sub -std=c89 snprintf et cetera celat nisi hoc\n"
+    " * definitum est ANTE primum caput. Definitio infra (ex\n"
+    " * postulata_posix.h verbatim) eadem est - iteratio licita. */\n"
+    "#define _DEFAULT_SOURCE 1\n\n"
     "#include \"silva.h\"\n\n";
 
 /* Listas manifesti machinis emittere (tools/amalgama_auditor.sh) */

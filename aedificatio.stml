@@ -390,7 +390,7 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/mensor" provenientia="relatio"/>
   </actio>
-  <actio titulus="terminale" genus="institutio">
+  <actio titulus="terminale" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/terminale_struere.sh
     </mandatum>
@@ -403,7 +403,7 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/terminale" provenientia="relatio"/>
   </actio>
-  <actio titulus="mensor_ui" genus="institutio">
+  <actio titulus="mensor_ui" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/mensor_ui_struere.sh
     </mandatum>
@@ -532,7 +532,7 @@
     <ingressus genus="fasciculus" via="build/capsula_mutationes_briar.h"/>
     <exitus via="bin/briar" provenientia="relatio"/>
   </actio>
-  <actio titulus="briar_spectator" genus="institutio">
+  <actio titulus="briar_spectator" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/briar_spectator_struere.sh
     </mandatum>
@@ -553,7 +553,7 @@
     <ingressus genus="fasciculus" via="build/capsula_facies_briar.h"/>
     <exitus via="bin/briar-spectator" provenientia="relatio"/>
   </actio>
-  <actio titulus="silex" genus="institutio">
+  <actio titulus="silex" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/silex_struere.sh
     </mandatum>
@@ -1599,7 +1599,7 @@
     <ingressus genus="fasciculus" via="tools/instituere.sh"/>
     <exitus via="~/.bin/briar" scriptura="briar" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="institutio_briar_spectator" genus="institutio" memorabilis="verum" celer="verum">
+  <actio titulus="institutio_briar_spectator" genus="institutio" memorabilis="verum" celer="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/instituere.sh
       <verbum! (>bin/briar-spectator
@@ -1608,7 +1608,7 @@
     <ingressus genus="fasciculus" via="tools/instituere.sh"/>
     <exitus via="~/.bin/briar-spectator" scriptura="briar-spectator" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="institutio_silex" genus="institutio" memorabilis="verum" celer="verum">
+  <actio titulus="institutio_silex" genus="institutio" memorabilis="verum" celer="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/instituere.sh
       <verbum! (>bin/silex
@@ -1617,7 +1617,7 @@
     <ingressus genus="fasciculus" via="tools/instituere.sh"/>
     <exitus via="~/.bin/silex" scriptura="silex" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="institutio_terminale" genus="institutio" memorabilis="verum" celer="verum">
+  <actio titulus="institutio_terminale" genus="institutio" memorabilis="verum" celer="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/instituere.sh
       <verbum! (>bin/terminale

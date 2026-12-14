@@ -1148,6 +1148,7 @@
   <vocabulum lemma="tcgetpgrp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (grex processuum frontalis terminalis); systema_posix.h 2026-10-26 pro pseudoterminale_posix (vicus quies T2b)"/>
   <vocabulum lemma="symlink" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (nexum symbolicum creare); systema_posix.h 2026-09-14 pro probatio_filum"/>
   <vocabulum lemma="readlink" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (scopum nexus symbolici legere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
+  <vocabulum lemma="mprotect" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tutelam paginarum mutare); systema_posix.h 2026-12-14 pro memoria_exsecutabilis_posix"/>
   <vocabulum lemma="utimensat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tempora plagulae nanosecundis ponere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enametoolong" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (via nimis longa); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enotsup" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (operatio non sustenta); systema_posix.h 2026-12-14 pro clonatio_posix"/>

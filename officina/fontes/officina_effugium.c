@@ -268,6 +268,7 @@ _tractator (
     structura sigaction* prior      = NIHIL;
                     s32 k;
 
+#if defined(__APPLE__) && defined(__aarch64__)
     si (contextus != NIHIL && contextus->uc_mcontext != NIHIL)
     {
         /* arm64 (non arm64e): campi crudi sine signatura */
@@ -276,6 +277,12 @@ _tractator (
         lr = (memoriae_index)contextus->uc_mcontext->__ss.__lr;
         sp = (memoriae_index)contextus->uc_mcontext->__ss.__sp;
     }
+#else
+    /* alibi (Linux, x86-64): tergum nativum ibi nondum exstat, ergo
+     * area codicis nulla - pc ZEPHYRUM manet et signum ad actionem
+     * priorem transit. Forma contextus per hospitem differt. */
+    (vacuum)contextus;
+#endif
     si (_activum && pc >= _area_basis && pc < _area_finis)
     {
         memset(&_pendens, ZEPHYRUM, magnitudo(_pendens));

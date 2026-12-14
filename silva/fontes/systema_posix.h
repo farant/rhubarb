@@ -541,6 +541,9 @@ int            closedir(DIR* dir);
 #define MAP_PRIVATE 0x0002
 #define MAP_JIT     0x0800   /* memoria_exsecutabilis (M5 T4) */
 #define MAP_ANON    0x1000
+/* mprotect: tutela paginarum mutatur (memoria_exsecutabilis_posix,
+ * 2026-12-14) */
+int mprotect(void* sedes, size_t mensura, int tutela);
 #define MAP_FAILED  ((void*)-1)
 
 void* mmap(void* sedes, size_t mensura, int tutela, int vexilla,

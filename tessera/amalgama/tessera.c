@@ -7,6 +7,13 @@
  * tessera/amalgamare.sh
  */
 
+/* ANTE capita systematis (ut postulata_posix.h in fontibus):
+ * glibc sub -std=c89 sigaction, cfmakeraw, snprintf celat
+ * nisi hoc definitum est ANTE primum caput. Definitio infra
+ * (ex postulata_posix.h verbatim) eadem est - iteratio
+ * licita. */
+#define _DEFAULT_SOURCE 1
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>

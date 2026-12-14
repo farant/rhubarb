@@ -546,6 +546,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/fiducia_posix.c"
             "lib/fossa_posix.c"
             "lib/machina_posix.c"
+            "lib/memoria_exsecutabilis_posix.c"
             "lib/memoria_processus_posix.c"
             "lib/nomina_posix.c"
             "lib/processus_posix.c"

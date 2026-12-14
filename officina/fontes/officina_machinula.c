@@ -5394,6 +5394,18 @@ machinula_nativum_ponere (
     redde VERUM;
 }
 
+/* tergum nativum (officina_dorsum) arm64 solum emittit: in alio
+ * hospite codex scriptus exsequi non posset */
+interior b32
+_hospes_arm64 (vacuum)
+{
+#if defined(__aarch64__) || defined(__arm64__)
+    redde VERUM;
+#else
+    redde FALSUM;
+#endif
+}
+
 b32
 machinula_nativum_compilare (
     Machinula* m,
@@ -5413,6 +5425,16 @@ machinula_nativum_compilare (
     }
     si (m == NIHIL)
     {
+        redde FALSUM;
+    }
+    si (!_hospes_arm64())
+    {
+        si (causa_out != NIHIL)
+        {
+            *causa_out = chorda_ex_literis(
+                "hospes non arm64 (tergum nativum arm64 solum emittit)",
+                m->piscina);
+        }
         redde FALSUM;
     }
     index = conexio_symbolum_quaerere(m->conexio, titulus_functionis);

@@ -23,6 +23,8 @@ mkdir -p "$BUILD_DIR" "$AMALGAMA_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: $HOSPES_MATHEMATICA (-lm extra macOS, in macOS vacuum)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 declare -a INCLUDE_FLAGS=(
     "-I$RADIX_DIR/include"
@@ -113,7 +115,7 @@ fi
 echo "  [officina] amalgamator.c (manifestum)"
 clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" \
     "$OFF_DIR/instrumenta/principalia/amalgamator.c" $obj_files \
-    -o "$BUILD_DIR/amalgamator" || exit 1
+    $HOSPES_MATHEMATICA -o "$BUILD_DIR/amalgamator" || exit 1
 
 # AMALGAMA_COMPARARE=1: generare in build/, conferre cum COMMISSO, exire
 # ANTE verificationes (porta generata VI; generatio ~0,2 s): amalgama
@@ -165,7 +167,7 @@ echo "  [verificatio] hospes.c (pollutio + aequivalentia + demissio)"
 clang "${GCC_FLAGS[@]}" -I"$AMALGAMA_DIR" -I"$RADIX_DIR/silva/amalgama" \
     "$OFF_DIR/instrumenta/principalia/hospes.c" \
     "$BUILD_DIR/amalgama_verificatio.o" \
-    "$BUILD_DIR/amalgama_silva.o" \
+    "$BUILD_DIR/amalgama_silva.o" $HOSPES_MATHEMATICA \
     -o "$BUILD_DIR/hospes" || exit 1
 "$BUILD_DIR/hospes" || exit 1
 

@@ -1034,3 +1034,47 @@ are still skipped, by ONE prerequisite: `terminale`, a windowed
 program in the `installata` composite, cannot link without a
 windowing backend. `pecunia_monetae` and the amalgam lists are only
 "not started after the first failure", they did not fail.
+
+## 2026-12-14 - fabrica: actions that belong to one host; silva gate 57/57 on Ubuntu
+
+Why the silva gate stopped at 52/57: two tests
+(exemplaria_inutilia, exemplaria_obsoleta) walk the whole tree, so
+fabrica makes every producer of every file they enumerate a
+prerequisite. That pulled in, one behind the other:
+
+1. The windowed tools (terminale, mensor_ui, silex,
+   briar_spectator and three install steps). New in fabrica: an
+   action may carry `hospes="macos"` (space-separated host names).
+   On another host lib/fabrica_declarationes.c does not load it,
+   and a praecondicio, post or composite part that names it goes
+   quiet. The titles are kept in a small process-wide table,
+   because subsystem files name each other's actions.
+2. The tessera amalgam did not compile on glibc (`struct
+   sigaction` incomplete): the amalgam hoists system headers to
+   the top and the feature macro arrived 5000 lines later. The
+   tessera and officina amalgamators now emit `_DEFAULT_SOURCE`
+   first, as silva's already did.
+3. The officina amalgam: a Darwin arm64 fault-context read in
+   officina_effugium.c (now guarded; elsewhere the signal passes
+   to the previous handler), no executable-memory variant (new
+   lib/memoria_exsecutabilis_posix.c: mmap sealed, mprotect to
+   write, mprotect back to execute, cache flush), and `-lm` in
+   officina/amalgamare.sh.
+4. With all that the officina amalgam compiles and links on
+   Ubuntu, but its host check says INFIDELIS nine times (regio
+   generare, machinula creare, conexio...). The interpreter does
+   not come up on Linux x86-64. NOT diagnosed. Fran: "yes, we can
+   mark them as mac only for now" - fontes_officina,
+   excludenda_officina, amalgama_officina carry `hospes="macos"`.
+   Path back: port machinula, remove the three marks.
+
+Also: `machinula_nativum_compilare` refuses on a host that is not
+arm64 ("hospes non arm64"), since the backend emits arm64 only.
+probatio_memoria_exsecutabilis executed hand-written arm64 words;
+it now carries x86-64 words too (mov eax, imm32; ret), so the POSIX
+variant is really exercised on this PC: write, seal, call, rewrite,
+chosen address and the three fork cases all pass on Ubuntu.
+
+Known and left: on Ubuntu a gate run still regenerates
+tessera/amalgama/tessera.c from Linux variants in the working tree
+(committed amalgams are Mac builds).

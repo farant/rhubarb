@@ -17,4 +17,8 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         RADIX_FONTES+=(
             "memoria_exsecutabilis_macos"
         ) ;;
+    linux|Linux)
+        RADIX_FONTES+=(
+            "memoria_exsecutabilis_posix"
+        ) ;;
 esac
