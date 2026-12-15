@@ -1195,3 +1195,38 @@ Mac: root 554 of 555 (probatio_fiducia_der, known), eight suites
 green, amalgams verified, generated files clean. Ubuntu: root 531
 pass, the same 24 as before (20 windowed, 4 known); crusta, oratio,
 tessera, ludus_tessera green. The Ubuntu gcc sweep was not rerun.
+
+## 2026-12-14 - the eight undiagnosed Ubuntu gates
+
+- `scribe`: silva/scribe.sh compared inodes with `stat -f %i
+  /dev/fd/0`. On Linux /dev/fd/0 is a symlink, so the GNU form
+  needs -L. GNU first, BSD second. Fixed.
+- `bearssl`: the gate compiles the vendored amalgam with -std=c99,
+  under which glibc hides getentropy. -D_DEFAULT_SOURCE on the
+  gate's three compile lines. Fixed.
+- `fabrica-fumus` LXIII: two fixtures call usleep under -std=c89;
+  same macro at their top. Fixed. XLVII (and the same check in
+  -vivus) needs the `sqlite3` command, which is not installed in
+  WSL: environment, not code.
+- `mensor-cursus` XVI: passes when run alone. It leans on a two
+  second allowance for a process's age and failed once under the
+  load of 67 gates in a row. Flake, not ported code.
+- `diagnostica`: fixed in f39276b30 (the Mac variant name).
+- `examen-corpus`: the unit-build fix cleared most of it (the
+  double-check step now runs: 400 comparisons, 0 differences). TWO
+  files remain: briar/probationes/fixa/amalgama/fabrica/lib/
+  alpha.c and beta.c are REICE on the Mac (pinned in
+  exclusiones.txt) and ACCIPE on Ubuntu. The tree has two
+  `alpha.h` (that fixture's own and probationes/fixa/aedilis/
+  include/alpha.h) and two `postulata_posix.h`. On the Mac examen
+  picks a header under which b32 is unknown; on Ubuntu it picks
+  one that works. So the header examen resolves for a quoted
+  include appears to depend on directory enumeration order. NOT
+  confirmed in the code, NOT fixed: a silva question.
+- `toml` 9/13: by design. toml/probationes/fixa/
+  silvestria.manifestum lists 1795 live files on Fran's Macs
+  (Homebrew, cargo); the tests assert that more than zero exist.
+  On Ubuntu none do.
+- `html` 13/14: probatio_html_totalitas pins a known crash
+  (CREDO_RUIT_CUM SEGV at 50 000 nesting levels). Linux does not
+  crash there.

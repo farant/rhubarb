@@ -1169,6 +1169,7 @@ if cmp -s "$T/lxii" "$T/lxii.exp"; then echo "  LXII memoria sectionis: XIV camp
 # idem facit: synthetica 'totum', eadem causa
 radix_c
 cat > "$T/r/t/probatio_f.c" <<'CEOF'
+#define _DEFAULT_SOURCE 1 /* usleep in glibc sub -std=c89 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1194,6 +1195,7 @@ int main(void)
 }
 CEOF
 cat > "$T/r/t/probatio_g.c" <<'CEOF'
+#define _DEFAULT_SOURCE 1 /* usleep in glibc sub -std=c89 */
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
