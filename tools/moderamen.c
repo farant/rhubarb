@@ -364,7 +364,10 @@ principale (
         fprintf(stderr, "moderamen: memoria deficit\n");
         redde I;
     }
-    setvbuf(stdout, NIHIL, _IOLBF, ZEPHYRUM);
+    /* sine alveo: linea quaeque statim exit, etiam in tubum.
+     * (_IOLBF cum magnitudine 0 in Windows argumentum invalidum
+     * est et processum necat) */
+    setvbuf(stdout, NIHIL, _IONBF, ZEPHYRUM);
     cursus = (Cursus*)piscina_allocare(piscina, magnitudo(Cursus));
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
     moderamen_initiare(&cursus->moderamen);

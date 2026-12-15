@@ -6,15 +6,18 @@
  * seiunctiones et mutationes platformae in CAPTA vertit et per
  * moderamen_accipere (moderamen_introitus.h) ducit - viam EANDEM qua
  * plagula inscripta relegitur. Corpora, variantes aedilis (macos
- * posix):
+ * posix; windows):
  *   - macOS (lib/moderamen_fons_macos.m): GameController. Captum
  *     intrat cum ansa cursus fili principalis vertitur; colligere
  *     eam vertit. Tempus horologii nostri (fenestra_tempus_ms) in
  *     momento quo platforma nuntiat. Signum stabile nullum; bulla
  *     DOMUS solum si systema eam dat (in Xbox non dat).
+ *   - Windows (lib/moderamen_fons_windows.c): XInput, interrogata.
+ *     colligere de quoque loco quaerit (pars pura:
+ *     moderamen_fons_xinput.h); locus vacuus semel per secundam.
+ *     in_fundo neglegitur (semper legit). Titulus "XInput", signum
+ *     stabile nullum, bulla DOMUS numquam.
  *   - ceteri (lib/moderamen_fons_posix.c): aperire NIHIL reddit.
- * Platforma interrogata (Windows XInput) in colligere interrogabit:
- * sutura eadem.
  *
  * FILUM: omnia in filo principali vocanda. Anulus in filo vocantis
  * solo scribitur.
