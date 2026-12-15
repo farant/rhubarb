@@ -3,6 +3,7 @@
  *
  *   bin/ferramenta json legere <via>       (json_instrumentum.h)
  *   bin/ferramenta horologium nunc         (horologium_instrumentum.h)
+ *   bin/ferramenta infigere < plagula      (infixum_instrumentum.h)
  *
  * CUR: scripta testae instrumenta externa vocabant (jq, perl, bc) quae
  * non in omni machina adsunt. Quodque per instrumentum domus supplere

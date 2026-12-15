@@ -811,6 +811,7 @@
       <verbum! (>./tools/norma_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/norma_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="norma.canon"/>
     <exitus via="lib/norma_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -822,6 +823,7 @@
       <verbum! (>./tools/sancti_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/sancti_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="sancti.canon"/>
     <exitus via="lib/sancti_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -833,6 +835,7 @@
       <verbum! (>./tools/cantuale_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/cantuale_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="cantuale.stml"/>
     <exitus via="lib/cantuale_infixum.c" provenientia="regeneratio"/>
   </actio>
@@ -844,6 +847,7 @@
       <verbum! (>./tools/carmina_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/carmina_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="carmina.stml"/>
     <ingressus genus="fasciculus" via="instrumentarium.stml"/>
     <exitus via="lib/carmina_infixum.c" provenientia="regeneratio"/>
@@ -857,6 +861,7 @@
       <verbum! (>./tools/toni_psalmorum_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/toni_psalmorum_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="musica/toni_psalmorum.stml"/>
     <exitus via="lib/toni_psalmorum_infixum.c" provenientia="regeneratio"/>
   </actio>
@@ -869,6 +874,7 @@
       <verbum! (>./tools/psalterium_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/psalterium_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="plagulae" via="musica/psalmi" suffixa=".txt"/>
     <ingressus genus="fasciculus" via="musica/psalmi/LICENTIA"/>
     <exitus via="lib/psalterium_infixum.c" provenientia="regeneratio"/>
@@ -881,6 +887,7 @@
       <verbum! (>./tools/organum_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/organum_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="organum.canon"/>
     <exitus via="lib/organum_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -891,6 +898,7 @@
       <verbum! (>./tools/conspectus_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/conspectus_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="conspectus.canon"/>
     <exitus via="lib/conspectus_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -901,6 +909,7 @@
       <verbum! (>./tools/conspectus_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/conspectus_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="plagulae" via="lib" suffixa=".stml"/>
     <exitus via="lib/conspectus_infixa.c" provenientia="regeneratio"/>
   </actio>
@@ -912,6 +921,7 @@
       <verbum! (>./tools/organa_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/organa_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="plagulae" via="apps" suffixa=".stml"/>
     <exitus via="lib/organa_infixa.c" provenientia="regeneratio"/>
   </actio>

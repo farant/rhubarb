@@ -231,6 +231,7 @@ declare -a SOURCE_FILES=(
     "lib/indagatio.c"
     "lib/indagatio_genera.c"
     "lib/indagatio_visus.c"
+    "lib/infixum_instrumentum.c"
     "lib/insula.c"
     "lib/internamentum.c"
     "lib/internuntius.c"

@@ -140,6 +140,27 @@ _sectio_horologium (
 }
 
 interior vacuum
+_sectio_infigere (
+    CredoContextus* c)
+{
+    constans character* constans verba[] = { "infigere" };
+    FerramentaResponsum  r;
+                Piscina* p;
+
+    p = c->piscina;
+    CREDO_AEQUALIS_S32(_vocare(I, verba, _introitum_dare, &r, p),
+        FERRAMENTA_BENE);
+    CREDO_AEQUALIS_I32(LECTIONES, I);
+    CREDO_VERUM(_continet(r.exitus, "    0x7b, 0x22, 0x61, 0x22,", p));
+    CREDO_AEQUALIS_I32(r.nuntius.mensura, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(_vocare(I, verba, _introitum_negare, &r, p),
+        FERRAMENTA_NON);
+    CREDO_AEQUALIS_I32(r.exitus.mensura, ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.nuntius,
+        "infigere: introitus nimis magnus\n");
+}
+
+interior vacuum
 _sectio_usus (
     CredoContextus* c)
 {
@@ -149,6 +170,7 @@ _sectio_usus (
         "a", "b" };
     constans character* constans json_via_o[]  = { "json", "legere" };
     constans character* constans nudum[]       = { "horologium" };
+    constans character* constans infigere_x[]  = { "infigere", "a" };
     FerramentaResponsum  r;
                 Piscina* p;
 
@@ -177,6 +199,8 @@ _sectio_usus (
         FERRAMENTA_USUS);
     CREDO_VERUM(_continet(r.nuntius, "ferramenta horologium nunc", p));
     CREDO_FALSUM(_continet(r.nuntius, "json", p));
+    CREDO_AEQUALIS_S32(_vocare(II, infigere_x, _introitum_dare, &r, p),
+        FERRAMENTA_USUS);
     CREDO_AEQUALIS_I32(r.exitus.mensura, ZEPHYRUM);
 }
 
@@ -185,6 +209,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "horologium", _sectio_horologium, _parare, NIHIL, NIHIL,
         NIHIL },
+    { "infigere", _sectio_infigere, _parare, NIHIL, NIHIL, NIHIL },
     { "usus", _sectio_usus, _parare, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

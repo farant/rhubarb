@@ -9,6 +9,9 @@
 # Usus: ./tools/organa_infigere.sh
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+[ -x bin/ferramenta ] || {
+    echo "organa_infigere: bin/ferramenta deest (./tools/ferramenta_struere.sh)" >&2
+    exit 2; }
 RADIX="${FABRICA_SCRIPTURA:-.}"
 EXITUS="$RADIX/lib/organa_infixa.c"
 BASIS=apps/organum_commune.stml
@@ -30,9 +33,9 @@ paria () {
     paria | while read -r genus via; do
         printf '/* %s */\n' "$via"
         printf 'interior constans insignatus character _manifestum_%s[] = {\n' "$genus"
-        od -An -v -tx1 "$via" | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
+        bin/ferramenta infigere < "$via" || exit 2
         printf '};\n\n'
-    done
+    done || exit 2
     printf 'nomen structura {\n'
     printf '    constans character* genus;\n'
     printf '    constans insignatus character* octeti;\n'

@@ -2,6 +2,7 @@
 #include "ferramenta.h"
 #include "chorda_aedificator.h"
 #include "horologium_instrumentum.h"
+#include "infixum_instrumentum.h"
 #include "json_instrumentum.h"
 #include <string.h>
 
@@ -124,6 +125,32 @@ _horologium (
         ? FERRAMENTA_NON : FERRAMENTA_BENE;
 }
 
+interior s32
+_infigere (
+    constans FerramentaVocatio* vocatio,
+           FerramentaResponsum* responsum,
+                       Piscina* piscina)
+{
+    chorda introitus;
+    chorda nulla;
+
+    si (vocatio->numerus != ZEPHYRUM)
+    {
+        redde FERRAMENTA_USUS;
+    }
+    si (   !vocatio->introitum_legere(&introitus, piscina)
+        || !infixum_instrumentum_octeti(introitus, &responsum->exitus,
+                piscina))
+    {
+        nulla.datum    = NIHIL;
+        nulla.mensura  = ZEPHYRUM;
+        responsum->nuntius  = _iungere("infigere: ",
+            "introitus nimis magnus", nulla, piscina);
+        redde FERRAMENTA_NON;
+    }
+    redde FERRAMENTA_BENE;
+}
+
 
 /* ==================================================
  * Tabula
@@ -136,6 +163,9 @@ hic_manens constans Ferramentum FERRAMENTA[] = {
         "  ferramenta horologium minor A B\n"
         "  ferramenta horologium quotiens A B [N]\n",
         _horologium },
+    { "infigere",
+        "  ferramenta infigere  < plagula\n",
+        _infigere },
     { "json",
         "  ferramenta json legere <via> [-ordinarium <textus>]"
         "  < introitus\n"

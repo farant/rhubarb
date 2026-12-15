@@ -40,3 +40,26 @@ clock has an arbitrary start and is no calendar).
 
 Checked on Ubuntu against the two old binaries: 36 calls, good and
 bad, same output and exit code every time.
+
+## 2026-12-15 - infigere: a file as the body of a C array
+
+`bin/ferramenta infigere < plagula` replaces the `od -An -v -tx1 | awk`
+line that ten `tools/*_infigere.sh` generators each carried (eleven
+copies). Library: lib/infixum_instrumentum.c.
+
+- The format is fixed by the committed generated files: sixteen bytes
+  a line, then one last line of three spaces, even for empty input.
+  All ten outputs came out byte-identical, and so did six other inputs
+  compared with the old pipeline (empty, 1, 16 and 300001 random
+  bytes, a binary, a source file).
+- The scripts check that the binary exists and stop with exit 2 if a
+  conversion fails. Inside `paria | while ...` the exit only leaves
+  the loop's subshell, so the loop itself also has `|| exit 2`.
+  Before, a failed `od` would have produced an empty array silently.
+- The ten build actions name bin/ferramenta as an input, as the
+  capsula actions do with bin/capsula_generare.
+- Seven of the ten scripts are still nearly the same text around that
+  line (one array, one function returning it). Left alone here.
+- Not handled: on Windows stdin and stdout are in text mode, which
+  would damage binary input. bin/ferramenta is not built there yet;
+  set binary mode in tools/ferramenta.c when it is.

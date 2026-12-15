@@ -11,6 +11,9 @@
 # Usus: ./tools/psalterium_infigere.sh
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+[ -x bin/ferramenta ] || {
+    echo "psalterium_infigere: bin/ferramenta deest (./tools/ferramenta_struere.sh)" >&2
+    exit 2; }
 FONS=musica/psalmi
 RADIX="${FABRICA_SCRIPTURA:-.}"
 EXITUS="$RADIX/lib/psalterium_infixum.c"
@@ -36,8 +39,7 @@ mkdir -p "$RADIX/lib" || exit 2
     done
     printf '};\n\n'
     printf 'interior constans insignatus character _octeti[] = {\n'
-    cat "${PLAGULAE[@]}" | od -An -v -tx1 \
-        | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
+    cat "${PLAGULAE[@]}" | bin/ferramenta infigere || exit 2
     printf '};\n\n'
     printf 'interior chorda\n_copia (\n         i32  initium,\n         i32  finis,\n     Piscina* piscina)\n{\n'
     printf '    chorda c;\n\n'

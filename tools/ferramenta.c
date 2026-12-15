@@ -7,6 +7,7 @@
  *   bin/ferramenta horologium differentia A B...
  *   bin/ferramenta horologium minor A B  (exitus 0 si A < B, I si non)
  *   bin/ferramenta horologium quotiens A B [N]
+ *   bin/ferramenta infigere < plagula    (octeti ut corpus seriei C)
  *
  * Hic sola quae mundum externum tangunt: introitus ordinarius (usque
  * ad INTROITUS_MAXIMUS), horologium, exitus.
