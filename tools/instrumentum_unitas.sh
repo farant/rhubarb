@@ -158,6 +158,11 @@ instrumentum_unitatis_nectere () {
     # -dead_strip semper (mortua ex binario leguntur); functio static
     # facta et non vocata sub -Werror -Wunused-function caderet
     local -a vexilla_u=("-Wl,-dead_strip")
+    # nector GNU: sectio per functionem, deinde sectiones mortuae
+    # tolluntur (idem effectus ac -dead_strip nectoris Apple)
+    if [ "$(uname -s)" != Darwin ]; then
+        vexilla_u=("-ffunction-sections" "-Wl,--gc-sections")
+    fi
     if [ -s "$opus/interiora.tsv" ]; then
         vexilla_u+=("-Wno-unused-function")
     fi
@@ -177,8 +182,14 @@ instrumentum_unitatis_nectere () {
     fi
     # mortua pro aedificatione PROXIMA: candidata sine symbolo textus
     # (T externum, t internum) in binario nexo
-    nm -U "$temporarium" 2> /dev/null \
-        | awk '$2 == "T" || $2 == "t" { sub(/^_/, "", $3); print $3 }' \
+    # Mach-O symbolis C lineam subductam praeponit (tollenda); ELF non
+    # praeponit, ergo ibi nomen ut est (functio _recusare aliter
+    # "recusare" fieret)
+    local praefixum=0
+    [ "$(uname -s)" = Darwin ] && praefixum=1
+    nm --defined-only "$temporarium" 2> /dev/null \
+        | awk -v p="$praefixum" '$2 == "T" || $2 == "t" {
+              if (p) sub(/^_/, "", $3); print $3 }' \
         > "$opus/viva.txt"
     if [ -s "$opus/viva.txt" ] && [ -f "$opus/candidata.tsv" ]; then
         awk -F'\t' 'NR == FNR { viva[$1] = 1; next }
@@ -280,6 +291,41 @@ _unitatem_conflare () {
 # columna' functionum externarum cum prototypo in capite clausurae) et
 # interiora.tsv ('via linea columna' eorum quae in mortua.txt sunt) in
 # <opus>. Ingressus: <opus>/viae.txt, <opus>/sedes_nexus.tsv.
+# digesta MD5: 'md5' BSD (macOS) aut 'md5sum' GNU. Forma utriusque
+# '<digestum> <via>' per lineam legitur (campus primus).
+_unitatis_digesta () {
+    if command -v md5 > /dev/null 2>&1; then
+        md5 -r "$@"
+    else
+        md5sum "$@"
+    fi
+}
+
+# llvm-profdata: in macOS per xcrun; alibi in PATH, saepe cum numero
+# versionis (llvm-profdata-18)
+_unitatis_profdata () {
+    local instrumentum
+    if command -v xcrun > /dev/null 2>&1; then
+        xcrun llvm-profdata "$@"
+        return
+    fi
+    instrumentum="$(command -v llvm-profdata 2> /dev/null)"
+    [ -n "$instrumentum" ] || instrumentum="$(ls /usr/bin/llvm-profdata-* \
+        2> /dev/null | sort -V | tail -1)"
+    [ -n "$instrumentum" ] || { echo "[unitas] llvm-profdata deest" >&2
+        return 1; }
+    "$instrumentum" "$@"
+}
+
+# digestum solum plagulae unius, aut introitus si nulla datur
+_unitatis_digestum () {
+    if command -v md5 > /dev/null 2>&1; then
+        md5 -q "$@"
+    else
+        md5sum "$@" | cut -d' ' -f1
+    fi
+}
+
 _unitatis_interiora_scribere () {
     local opus="$1" cache="$2"
     local selector='declaratio:habet(declarator-functionis)'
@@ -293,7 +339,7 @@ _unitatis_interiora_scribere () {
     done < <(grep '\.h$' "$opus/viae.txt")
     [ "${#capita[@]}" -gt 0 ] || { : > "$opus/candidata.tsv"; return 0; }
     # claves contenti: 'md5 -r' = '<digestum> <via>' per lineam
-    md5 -r "$fons_selectae" "${capita[@]}" > "$opus/claves.txt" || return 1
+    _unitatis_digesta "$fons_selectae" "${capita[@]}" > "$opus/claves.txt" || return 1
     clavis_selectae="$(awk 'NR == 1 { print $1 }' "$opus/claves.txt")"
     k=0
     while read -r clavis caput; do
@@ -378,8 +424,8 @@ _unitatis_profilum_parare () {
     local radix_repo="$1" opus="$2" stirps="$3" cache="$4"
     shift 4
     local clavis
-    clavis="$(md5 -q "$opus/$stirps.c") $(printf '%s\n' "$@" -- \
-        "${UNITAS_EXERCITATIO[@]}" | md5 -q)"
+    clavis="$(_unitatis_digestum "$opus/$stirps.c") $(printf '%s\n' "$@" -- \
+        "${UNITAS_EXERCITATIO[@]}" | _unitatis_digestum)"
     if [ -s "$cache/profilum.profdata" ] \
             && [ "$(cat "$cache/profilum.clavis" 2> /dev/null)" \
                  = "$clavis" ]; then
@@ -402,7 +448,7 @@ _unitatis_profilum_parare () {
             "($cache/exercitatio.log)" >&2
         return 1
     fi
-    xcrun llvm-profdata merge -o "$opus/profilum.profdata" \
+    _unitatis_profdata merge -o "$opus/profilum.profdata" \
         "$opus/exercitium.profraw" \
         || { echo "[unitas] llvm-profdata fractum" >&2; return 1; }
     # profilum ante clavem: clavis nova numquam profilum vetus signat

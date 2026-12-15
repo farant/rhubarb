@@ -47,6 +47,11 @@ set -u
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$RADIX" || exit 2
 source tools/vexilla.sh
+# hospes: $HOSPES_VARIANS (memoria_processus_macos aut _posix). Varians
+# posix per filum legit (/proc), ergo filum et lectiones secum fert.
+source tools/hospes.sh
+MEMORIA_FONTES=("lib/memoria_processus_$HOSPES_VARIANS.c")
+[ "$HOSPES" = macos ] || MEMORIA_FONTES+=(lib/filum.c lib/lectiones.c)
 T="$(mktemp -d "${TMPDIR:-/tmp}/credo_fumus.XXXXXX")" || exit 2
 # CREDO_FUMUS_SERVA=1: $T servatur (inspectio effusionum)
 trap '[ -n "${CREDO_FUMUS_SERVA:-}" ] || rm -rf "${T:?}"' EXIT
@@ -54,7 +59,7 @@ fracta=0
 credo () { if [ "$1" -eq 0 ]; then echo "  ok   $2"; else echo "  FRACTUM $2"; fracta=$((fracta + 1)); fi; }
 struere () {   # $1 = fons in $T, $2 = binarium
     clang "${VEXILLA_C89[@]}" -Iinclude "$T/$1" lib/credo.c lib/piscina.c \
-        lib/memoria_processus_macos.c \
+        "${MEMORIA_FONTES[@]}" \
         lib/chorda.c lib/chorda_aedificator.c -o "$T/$2" > "$T/$2.err" 2>&1
 }
 
@@ -1260,7 +1265,7 @@ principale (vacuum)
 }
 FONS
 clang "${VEXILLA_C89[@]}" -Iinclude -g -O1 -fsanitize=address -Wno-deprecated-declarations \
-    "$T/asan.c" lib/credo.c lib/piscina.c lib/memoria_processus_macos.c \
+    "$T/asan.c" lib/credo.c lib/piscina.c "${MEMORIA_FONTES[@]}" \
     lib/chorda.c lib/chorda_aedificator.c -o "$T/asan" > "$T/asan.err" 2>&1 || cat "$T/asan.err"
 CREDO_MEMORIA_MB=16 CREDO_VERDICTA="$T/asan.tsv" "$T/asan" > "$T/asan.out" 2>&1; ra=$?
 [ "$ra" -eq 1 ] && [ "$(exitus_t "$T/asan.tsv" quarantina)" = TRANSIIT ] \

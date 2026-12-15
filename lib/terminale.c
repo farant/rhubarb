@@ -1149,9 +1149,10 @@ terminale_argumenta (
         redde v;
     }
     concha       = getenv("SHELL");
-    v[ZEPHYRUM]  = (concha && concha[ZEPHYRUM]) ? concha : "/bin/zsh";
-    v[I]         = "-l";
-    v[II]        = NIHIL;
+    v[ZEPHYRUM]  = (concha && concha[ZEPHYRUM])
+        ? concha : TERMINALE_CONCHA_ORDINARIA;
+    v[I]   = "-l";
+    v[II]  = NIHIL;
     redde v;
 }
 

@@ -194,8 +194,10 @@ done
 vr_n=$(grep -c '^compilare "' "$VR/struere.sh")
 vr1=$(bash "$VR/struere.sh" 2>&1 | grep -c '\[obiectum\]')
 touch "$VR/recens.h"
-sed -i '' -e "s|^CAPITA=\"|CAPITA=\"$VR/absens.h |" \
-    -e "/^CAPITA=/s|\"\$| $VR/recens.h\"|" "$VR/struere.sh"
+# sine 'sed -i': BSD argumentum poscit, GNU non
+sed -e "s|^CAPITA=\"|CAPITA=\"$VR/absens.h |" \
+    -e "/^CAPITA=/s|\"\$| $VR/recens.h\"|" "$VR/struere.sh" \
+    > "$VR/struere.sh.novum" && mv "$VR/struere.sh.novum" "$VR/struere.sh"
 vr2=$(bash "$VR/struere.sh" 2>&1 | grep -c '\[obiectum\]')
 rm -rf "$VR"
 if [ "$vr_n" -gt 0 ] && [ "$vr1" = 0 ] && [ "$vr2" = "$vr_n" ]; then

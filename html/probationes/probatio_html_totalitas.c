@@ -550,7 +550,15 @@ _totalitatem_probare (
         /* materia_scribere_nodum recursivus; parsura eiusdem fontis
          * supra vivit. Rubet cum remedium substrati veniat (01M1FAD8)
          * - tunc in NON_RUIT promovenda. */
+#ifdef __APPLE__
         CREDO_RUIT_CUM (_totum(fons, mensura), SIGSEGV);
+#else
+        /* pinna acervi macOS est: alibi acervus maior recursum
+         * sustinet (Linux non ruit), ergo ibi nihil asseritur */
+        (vacuum)fons;
+        (vacuum)mensura;
+        imprimere("  pinna SIGSEGV: extra macOS non asserta\n");
+#endif
     }
 
 

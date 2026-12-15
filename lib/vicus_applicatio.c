@@ -1909,7 +1909,8 @@ argumenta_resumendi (
     *via++    = '\0';
     mandatum  = colloquia_mandatum_resumendi(copia, via, piscina);
     concha    = getenv("SHELL");
-    concha    = (concha && concha[ZEPHYRUM]) ? concha : "/bin/zsh";
+    concha    = (concha && concha[ZEPHYRUM])
+        ? concha : TERMINALE_CONCHA_ORDINARIA;
     a         = chorda_aedificator_creare(piscina, CCLVI);
     v         = (constans character**)piscina_allocare(piscina,
         V * magnitudo(constans character*));
@@ -1982,7 +1983,8 @@ argumenta_terminalis (
     adhaerere = multiplexor_argumenta_adhaerendi(&mx,
         chorda_ex_literis(sessio, piscina), piscina);
     concha  = getenv("SHELL");
-    concha  = (concha && concha[ZEPHYRUM]) ? concha : "/bin/zsh";
+    concha  = (concha && concha[ZEPHYRUM])
+        ? concha : TERMINALE_CONCHA_ORDINARIA;
     a       = chorda_aedificator_creare(piscina, CCLVI);
     v      = (constans character**)piscina_allocare(piscina,
         V * magnitudo(constans character*));

@@ -32,7 +32,17 @@ nomen structura {
     TabulaDispersa*     statica;     /* titulus -> character* (via) */
     b32                 successus;
     constans AmalgamaManifestum* manifestum;
+    /* variantes hospitum (vide infra): custos plagulae currentis
+     * (NIHIL = sine custode) et includenda systematis sub custode
+     * (elementa IncludendumCustoditum) */
+    constans character* custos_currens;
+                   Xar* systematis_custodita;
 } Amalgamator;
+
+nomen structura {
+                chorda  titulus;
+    constans character* custos;
+} IncludendumCustoditum;
 
 
 /* ==================================================
@@ -99,6 +109,168 @@ _literis_figere (
         memcpy(fixum, literis, m);
     }
     redde fixum;
+}
+
+
+/* ==================================================
+ * Variantes hospitum
+ * ================================================== */
+
+/* Bibliotheca cuius corpus per hospitem differt plagulas sorores
+ * fert (x_macos.c, x_posix.c ...). Cum manifestum DUAS aut plures
+ * sorores nominat, amalgama omnes fert, quamque sub custode
+ * praeprocessoris, ut plagula una commissa in omni hospite eadem
+ * sit et compilator cuiusque hospitis ramum suum sumat. Soror SOLA
+ * (manifestum unius hospitis) sine custode manet - exitus octetim
+ * ut olim. Varians 'posix' macro proprium non habet: custos eius
+ * negatio sororum specificarum est. */
+nomen structura {
+    constans character* suffixum;
+    constans character* macro;     /* NIHIL = posix (residuum) */
+} VariansHospitis;
+
+hic_manens constans VariansHospitis VARIANTES_HOSPITUM[] = {
+    { "_macos",   "__APPLE__" },
+    { "_linux",   "__linux__" },
+    { "_windows", "_WIN32" },
+    { "_posix",   NIHIL },
+    { NIHIL,      NIHIL }
+};
+
+/* index variantis viae (-I = nulla); stirps = via sine suffixo
+ * variantis et sine extensione, extensio = cauda a puncto */
+interior s32
+_variantem_viae (
+     constans character*  via,
+                    i32*  stirps_mensura,
+     constans character** extensio)
+{
+    constans character* punctum = strrchr(via, '.');
+                   i32  corpus;
+                   s32  k;
+
+    si (punctum == NIHIL || strchr(punctum, '/') != NIHIL)
+    {
+        redde -I;
+    }
+    corpus = (i32)(punctum - via);
+    per (k = ZEPHYRUM; VARIANTES_HOSPITUM[k].suffixum != NIHIL; k++)
+    {
+        i32 m = (i32)strlen(VARIANTES_HOSPITUM[k].suffixum);
+
+        si (   corpus > m
+            && memcmp(via + (corpus - m),
+                   VARIANTES_HOSPITUM[k].suffixum,
+                   (memoriae_index)m) == ZEPHYRUM)
+        {
+            *stirps_mensura  = corpus - m;
+            *extensio        = punctum;
+            redde k;
+        }
+    }
+    redde -I;
+}
+
+/* macros sororum plagulae 'pl' in ordine uno colligere; reddit
+ * numerum sororum (cum et sine macro) */
+interior i32
+_sorores_colligere (
+    constans AmalgamaPlagula*  ordo,
+                         i32   numerus,
+    constans AmalgamaPlagula*  pl,
+                         i32   stirps_mensura,
+          constans character*  extensio,
+          constans character** macros,
+                         i32*  numerus_macrorum)
+{
+    i32 sorores = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans character* extensio_k  = NIHIL;
+                       i32  stirps_k    = ZEPHYRUM;
+                       s32  varians_k;
+
+        si (&ordo[k] == pl)
+        {
+            perge;
+        }
+        varians_k = _variantem_viae(ordo[k].via, &stirps_k,
+            &extensio_k);
+        si (   varians_k < ZEPHYRUM || stirps_k != stirps_mensura
+            || memcmp(ordo[k].via, pl->via,
+                   (memoriae_index)stirps_mensura) != ZEPHYRUM
+            || strcmp(extensio_k, extensio) != ZEPHYRUM)
+        {
+            perge;
+        }
+        sorores++;
+        si (   VARIANTES_HOSPITUM[varians_k].macro != NIHIL
+            && *numerus_macrorum < IV)
+        {
+            macros[*numerus_macrorum] =
+                VARIANTES_HOSPITUM[varians_k].macro;
+            (*numerus_macrorum)++;
+        }
+    }
+    redde sorores;
+}
+
+/* custos plagulae: NIHIL nisi soror variantis in manifesto adest */
+interior constans character*
+_custodem_derivare (
+                 Amalgamator* am,
+    constans AmalgamaPlagula* pl)
+{
+    constans AmalgamaManifestum* manifestum  = am->manifestum;
+             constans character* extensio    = NIHIL;
+             constans character* macros[IV];
+                      character  textus[CCLVI];
+                            i32  stirps    = ZEPHYRUM;
+                            i32  n_macros  = ZEPHYRUM;
+                            i32  sorores   = ZEPHYRUM;
+                            s32  varians;
+                            i32  k;
+
+    varians = _variantem_viae(pl->via, &stirps, &extensio);
+    si (varians < ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    sorores += _sorores_colligere(manifestum->capita_vendicata,
+        manifestum->numerus_capitum_vendicatorum, pl, stirps, extensio,
+        macros, &n_macros);
+    sorores += _sorores_colligere(manifestum->capita_propria,
+        manifestum->numerus_capitum_propriorum, pl, stirps, extensio,
+        macros, &n_macros);
+    sorores += _sorores_colligere(manifestum->corpora_vendicata,
+        manifestum->numerus_corporum_vendicatorum, pl, stirps, extensio,
+        macros, &n_macros);
+    sorores += _sorores_colligere(manifestum->corpora_propria,
+        manifestum->numerus_corporum_propriorum, pl, stirps, extensio,
+        macros, &n_macros);
+    si (sorores == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    si (VARIANTES_HOSPITUM[varians].macro != NIHIL)
+    {
+        sprintf(textus, "defined(%s)",
+            VARIANTES_HOSPITUM[varians].macro);
+        redde _literis_figere(am->piscina, textus);
+    }
+    si (n_macros == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    textus[ZEPHYRUM] = '\0';
+    per (k = ZEPHYRUM; k < n_macros; k++)
+    {
+        sprintf(textus + strlen(textus), "%s!defined(%s)",
+            k > ZEPHYRUM ? " && " : "", macros[k]);
+    }
+    redde _literis_figere(am->piscina, textus);
 }
 
 interior b32
@@ -290,6 +462,37 @@ _includendum_systematis_subferre (
         chorda_aedificator_appendere_chorda(titulus_aed, u->valor);
     }
     titulus = chorda_aedificator_finire(titulus_aed);
+    si (am->custos_currens != NIHIL)
+    {
+        /* plagula sub custode: includendum sub EODEM custode in
+         * prooemio emittitur (caput hospitis alieni alibi deest) */
+        IncludendumCustoditum* locus;
+
+        per (j = ZEPHYRUM; j < xar_numerus(am->systematis_custodita);
+             j++)
+        {
+            IncludendumCustoditum* c = (IncludendumCustoditum*)
+                xar_obtinere(am->systematis_custodita, j);
+
+            si (   c->titulus.mensura == titulus.mensura
+                && strcmp(c->custos, am->custos_currens) == ZEPHYRUM
+                && (titulus.mensura == ZEPHYRUM
+                    || memcmp(c->titulus.datum, titulus.datum,
+                           (memoriae_index)titulus.mensura)
+                        == ZEPHYRUM))
+            {
+                redde;
+            }
+        }
+        locus = (IncludendumCustoditum*)xar_addere(
+            am->systematis_custodita);
+        si (locus != NIHIL)
+        {
+            locus->titulus  = titulus;
+            locus->custos   = am->custos_currens;
+        }
+        redde;
+    }
     per (j = ZEPHYRUM; j < xar_numerus(am->systematis); j++)
     {
         chorda* c = (chorda*)xar_obtinere(am->systematis, j);
@@ -342,6 +545,15 @@ _plagulam_processare (
     chorda_aedificator_appendere_literis(am->aed, pl->via);
     chorda_aedificator_appendere_literis(am->aed,
         " ================= */\n");
+
+    am->custos_currens = _custodem_derivare(am, pl);
+    si (am->custos_currens != NIHIL)
+    {
+        chorda_aedificator_appendere_literis(am->aed, "#if ");
+        chorda_aedificator_appendere_literis(am->aed,
+            am->custos_currens);
+        chorda_aedificator_appendere_literis(am->aed, "\n");
+    }
 
     lexemata = silva_lexare(am->piscina, (constans character*)fons,
         mensura, ZEPHYRUM);
@@ -439,8 +651,12 @@ _plagulam_processare (
             /* S41: definitiones staticae duplicatae trans corpora =
              * error in UNO TU (vendicatae iniectae + interiores
              * silvae aeque examinantur) */
+            /* plagula sub custode excipitur: sorores EADEM nomina
+             * definiunt, una sola per hospitem compilatur
+             * (collisionem veram compilator hospitis clamat) */
             si (   pl->est_corpus && est_functio && est_definitio
-                && titulus.datum != NIHIL
+                && titulus.datum      != NIHIL
+                && am->custos_currens == NIHIL
                 && (est_statica || pl->est_vendicata))
             {
                 vacuum* valor_prior = NIHIL;
@@ -505,6 +721,96 @@ _plagulam_processare (
             i = finis;
         }
     }
+    si (am->custos_currens != NIHIL)
+    {
+        chorda_aedificator_appendere_literis(am->aed, "\n#endif /* ");
+        chorda_aedificator_appendere_literis(am->aed,
+            am->custos_currens);
+        chorda_aedificator_appendere_literis(am->aed, " */\n");
+        am->custos_currens = NIHIL;
+    }
+}
+
+/* includenda systematis plagularum sub custode: quodque sub custode
+ * suo, nisi sine custode iam emissum est */
+interior vacuum
+_includenda_custodita_emittere (
+          Amalgamator* am,
+    ChordaAedificator* totum)
+{
+    i32 n = xar_numerus(am->systematis_custodita);
+    i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        IncludendumCustoditum* c = (IncludendumCustoditum*)
+            xar_obtinere(am->systematis_custodita, k);
+        b32 custos_prior  = FALSUM;
+        b32 apertum       = FALSUM;
+        i32 j;
+
+        /* custos iam tractatus (ordo primae apparitionis) */
+        per (j = ZEPHYRUM; j < k; j++)
+        {
+            IncludendumCustoditum* p = (IncludendumCustoditum*)
+                xar_obtinere(am->systematis_custodita, j);
+
+            si (strcmp(p->custos, c->custos) == ZEPHYRUM)
+            {
+                custos_prior = VERUM;
+                frange;
+            }
+        }
+        si (custos_prior)
+        {
+            perge;
+        }
+        per (j = k; j < n; j++)
+        {
+            IncludendumCustoditum* d = (IncludendumCustoditum*)
+                xar_obtinere(am->systematis_custodita, j);
+            b32 commune = FALSUM;
+            i32 m;
+
+            si (strcmp(d->custos, c->custos) != ZEPHYRUM)
+            {
+                perge;
+            }
+            per (m = ZEPHYRUM; m < xar_numerus(am->systematis); m++)
+            {
+                chorda* s = (chorda*)xar_obtinere(am->systematis, m);
+
+                si (   s->mensura == d->titulus.mensura
+                    && (s->mensura == ZEPHYRUM
+                        || memcmp(s->datum, d->titulus.datum,
+                               (memoriae_index)s->mensura)
+                            == ZEPHYRUM))
+                {
+                    commune = VERUM;
+                    frange;
+                }
+            }
+            si (commune)
+            {
+                perge;
+            }
+            si (!apertum)
+            {
+                chorda_aedificator_appendere_literis(totum, "#if ");
+                chorda_aedificator_appendere_literis(totum,
+                    c->custos);
+                chorda_aedificator_appendere_literis(totum, "\n");
+                apertum = VERUM;
+            }
+            chorda_aedificator_appendere_literis(totum, "#include <");
+            chorda_aedificator_appendere_chorda(totum, d->titulus);
+            chorda_aedificator_appendere_literis(totum, ">\n");
+        }
+        si (apertum)
+        {
+            chorda_aedificator_appendere_literis(totum, "#endif\n");
+        }
+    }
 }
 
 
@@ -545,13 +851,16 @@ silva_amalgama_currere (
     {
         redde FALSUM;
     }
-    am.piscina     = piscina;
-    am.aed         = chorda_aedificator_creare(piscina, 262144);
-    am.radix       = radix;
-    am.systematis  = xar_creare(piscina, magnitudo(chorda));
-    am.statica     = tabula_dispersa_creare_chorda(piscina, CXXVIII);
-    am.successus   = VERUM;
-    am.manifestum  = manifestum;
+    am.piscina = piscina;
+    am.aed = chorda_aedificator_creare(piscina, 262144);
+    am.radix = radix;
+    am.systematis = xar_creare(piscina, magnitudo(chorda));
+    am.statica = tabula_dispersa_creare_chorda(piscina, CXXVIII);
+    am.successus = VERUM;
+    am.manifestum = manifestum;
+    am.custos_currens = NIHIL;
+    am.systematis_custodita  = xar_creare(piscina,
+        magnitudo(IncludendumCustoditum));
 
     /* latina.h verbatim (numquam renominata - S43) */
     sprintf(via_latinae, "%s/include/latina.h", radix);
@@ -618,6 +927,7 @@ silva_amalgama_currere (
             chorda_aedificator_appendere_chorda(totum, *c);
             chorda_aedificator_appendere_literis(totum, ">\n");
         }
+        _includenda_custodita_emittere(&am, totum);
         /* caput manu scriptum VERBATIM (vanilla C89 - S43);
          * NIHIL = sine capite manuali (ligator genericus - Phasis
          * amalgamatis D: fasciculi domestici caput generatum

@@ -29,7 +29,8 @@ interior constans AmalgamaPlagula CORPORA_VENDICATA[] = {
     { "lib/xar.c", NIHIL, EXCLUDENDA_XARIS, VERUM, VERUM },
     { "lib/lectiones.c", NIHIL, EXCLUDENDA_LECTIONUM, VERUM, VERUM },
     { "lib/codificator_a64.c", NIHIL, EXCLUDENDA_CODIFICATORIS, VERUM, VERUM },
-    { "lib/memoria_exsecutabilis_macos.c", NIHIL, EXCLUDENDA_MEMORIAE_EXSECUTABILIS, VERUM, VERUM }
+    { "lib/memoria_exsecutabilis_macos.c", NIHIL, NIHIL, VERUM, VERUM },
+    { "lib/memoria_exsecutabilis_posix.c", NIHIL, NIHIL, VERUM, VERUM }
 };
 
 interior constans AmalgamaPlagula CAPITA_PROPRIA[] = {

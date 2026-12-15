@@ -40,6 +40,8 @@ cd "$RADIX" || exit 2
 C="$RADIX/bin/compilator"
 [ -x "$C" ] || { echo "fumus compilatoris: bin/compilator deest (./tools/compilator_struere.sh)"; exit 2; }
 source tools/vexilla.sh
+# hospes: inodus per hospes_inodi (stat BSD et GNU formis differunt)
+source tools/hospes.sh
 B="build/compilator_fumus"
 rm -rf "$B"; mkdir -p "$B/fixa/radix_prior" "$B/fixa/radix_posterior" "$B/o"
 trap 'rm -rf "$B"' EXIT
@@ -110,9 +112,9 @@ n_d=$(numerus)
 if [ "$rc1" -eq 1 ] && [ "$rc2" -eq 1 ] && grep -q 'error' "$B/err" && [ "$(numerus)" -eq $((n_d + 2)) ] && [ ! -e "$B/o/fractus.o" ]; then echo "  VII  compilatio fracta: exitus 1, nihil conditum OK"; else echo "  VII  FRACTUM (rc=$rc1 $rc2, clang $n_d -> $(numerus))"; cat "$B/err"; fracta=1; fi
 
 # VIII: destinatio identica non rescribitur
-ino1=$(stat -f '%i' "$B/o/fons.o")
+ino1=$(hospes_inodi "$B/o/fons.o" | cut -d" " -f1)
 "$C" "${VF[@]}" -c "$B/fixa/fons.c" -o "$B/o/fons.o" 2> "$B/err"; rc=$?
-ino2=$(stat -f '%i' "$B/o/fons.o")
+ino2=$(hospes_inodi "$B/o/fons.o" | cut -d" " -f1)
 if [ "$rc" -eq 0 ] && [ "$ino1" = "$ino2" ]; then echo "  VIII destinatio identica non rescripta OK"; else echo "  VIII FRACTUM (rc=$rc, inode $ino1 -> $ino2)"; cat "$B/err"; fracta=1; fi
 
 # IX: liber lectionum praecisus

@@ -125,6 +125,55 @@ awk -F'\t' '$1=="C" { print $2 }' "$STATIO/partes.tsv" | sort -u \
   cat "$STATIO/radices.txt"; } | sort -u \
     | _purgare > "$STATIO/corpora.txt"
 
+# ------------------------------------------------------------------
+# VARIANTES HOSPITUM (officina M6 I.2). aedilis variantem HOSPITIS
+# PRAESENTIS derivat (lib/x_macos.c in macOS, lib/x_posix.c in Linux),
+# ergo manifestum per hospitem differret et amalgama commissa in
+# hospite altero rancida esset. Politica quae 'hospites_amalgamatis'
+# definit (e.g. "macos linux") sorores poscit: cuique corpori cum
+# suffixo variantis additur varians quam QUISQUE hospes nominatus
+# eligeret - eadem regula ac aedilis (<variantes> in aedilis.stml:
+# attributum nomine hospitis, alioquin praelatio; prima plagula quae
+# exstat vincit). Unio eadem ex utroque hospite; amalgamator sorores
+# sub custodibus praeprocessoris emittit (silva_amalgama.c). Politica
+# sine 'hospites_amalgamatis' (silva, tessera) = nihil additur.
+# ------------------------------------------------------------------
+_praelatio_hospitis() {  # $1 = hospes -> suffixa variantium, ordine
+    local linea valor
+    linea="$(grep -m1 '<variantes ' aedilis.stml)"
+    [ -n "$linea" ] || si_fracta "<variantes> in aedilis.stml deest"
+    valor="$(printf '%s\n' "$linea" | sed -n "s/.* $1=\"\([^\"]*\)\".*/\1/p")"
+    if [ -z "$valor" ]; then
+        valor="$(printf '%s\n' "$linea" | sed -n 's/.* praelatio="\([^"]*\)".*/\1/p')"
+    fi
+    [ -n "$valor" ] || si_fracta "praelatio variantium pro '$1' non lecta"
+    echo "$valor"
+}
+if command -v hospites_amalgamatis >/dev/null 2>&1; then
+    OMNES_VARIANTES="macos linux windows posix"
+    : > "$STATIO/sorores.txt"
+    while IFS= read -r v; do
+        stirps=""
+        for s in $OMNES_VARIANTES; do
+            case "$v" in
+                *"_$s.c") stirps="${v%_"$s".c}" ;;
+            esac
+        done
+        [ -n "$stirps" ] || continue
+        for h in $(hospites_amalgamatis); do
+            for s in $(_praelatio_hospitis "$h"); do
+                if [ -f "${stirps}_$s.c" ]; then
+                    echo "${stirps}_$s.c" >> "$STATIO/sorores.txt"
+                    break
+                fi
+            done
+        done
+    done < "$STATIO/corpora.txt"
+    cat "$STATIO/corpora.txt" "$STATIO/sorores.txt" | sort -u \
+        > "$STATIO/corpora_cum_sororibus.txt"
+    mv "$STATIO/corpora_cum_sororibus.txt" "$STATIO/corpora.txt"
+fi
+
 # fissio vendicata/propria (propria = sub directorio proiecti)
 grep    "^$PROIECTUM/" "$STATIO/capita.txt"  > "$STATIO/cp.txt" || true
 grep -v "^$PROIECTUM/" "$STATIO/capita.txt"  > "$STATIO/cv.txt" || true

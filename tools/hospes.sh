@@ -35,6 +35,9 @@ case "$HOSPES" in
         HOSPES_NEXUS="-framework Cocoa -framework Security -framework WebKit -framework IOKit"
         HOSPES_NEXUS_ARCHIVI="-ObjC"
         HOSPES_MATHEMATICA=""
+        # suffixum variantis plagulae bibliothecae (indices manu
+        # scripti: memoria_processus_$HOSPES_VARIANS)
+        HOSPES_VARIANS="macos"
         ;;
     *)
         # functiones mathematicae in libm (aedilis.stml: regula
@@ -42,9 +45,11 @@ case "$HOSPES" in
         HOSPES_NEXUS="-lm"
         HOSPES_NEXUS_ARCHIVI=""
         HOSPES_MATHEMATICA="-lm"
+        HOSPES_VARIANS="posix"
         ;;
 esac
 export HOSPES HOSPES_NEXUS HOSPES_NEXUS_ARCHIVI HOSPES_MATHEMATICA
+export HOSPES_VARIANS
 
 hospes_nexus_totus () {
     case "$HOSPES" in
@@ -67,6 +72,14 @@ hospes_status () {
     esac
 }
 
+# tempus mutationis plagulae unius (secundae ab epocha)
+hospes_tempus () {
+    case "$HOSPES" in
+        macos) stat -f %m "$1" 2>/dev/null ;;
+        *)     stat -c %Y "$1" 2>/dev/null ;;
+    esac
+}
+
 hospes_nuclei () {
     case "$HOSPES" in
         macos)
@@ -80,3 +93,4 @@ hospes_nuclei () {
 }
 
 export -f hospes_nexus_totus hospes_inodi hospes_status hospes_nuclei
+export -f hospes_tempus

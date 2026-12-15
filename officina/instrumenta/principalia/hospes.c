@@ -533,58 +533,63 @@ int main(void)
             && conexio_nectere(conexio), "machinula praeparatio");
         machinula = machinula_creare(piscina, conexio, regio);
         proba(machinula != NULL, "machinula creare");
-        machinula_lineas_praebere(machinula, 0, NULL);
-        /* M4b: sutura capturae + recusationes (pone-et-restitue) */
-        machinula_ansam_ponere(machinula, 1, stderr);
-        machinula_ansam_ponere(machinula, 1, NULL);
-        machinula_recusationes_ponere(machinula,
-            MACHINULA_RECUSARE_SCRIPTURAS | MACHINULA_RECUSARE_TEMPUS
-            | MACHINULA_RECUSARE_INITUM
-            | MACHINULA_RECUSARE_PROCESSUS
-            | MACHINULA_RECUSARE_DESCRIPTORES);
-        machinula_recusationes_ponere(machinula, 0);
-        machinula_ansas_claudere(machinula);
-        fructus_m = machinula_currere(machinula, ch("main"));
-        proba(fructus_m.genus == MACHINULA_BENE
-            && fructus_m.codex == 42, "machinula currere");
-        proba(machinula_numerus_instructionum(machinula) > 0
-            && machinula_numerus_op(machinula,
-                   MEDULLA_OP_MULTIPLICARE) == 1
-            && machinula_numerus_vocationum(machinula) == 2
-            && machinula_numerus_aedificatorum(machinula) == 0
-            && machinula_stiva_apex(machinula) > 0,
-            "machinula census");
-        /* M3 chunk 4: gressus + puncta + inspectio */
-        {
-            unsigned long long valor = 0;
-            int functio_index = -1;
-            unsigned int instructio = 0;
+        /* machinula negata (e.g. regio ab hospite non data): linea
+         * INFIDELIS supra dicta est; cetera sine ea ruerent */
+        if (machinula != NULL) {
+            machinula_lineas_praebere(machinula, 0, NULL);
+            /* M4b: sutura capturae + recusationes (pone-et-restitue) */
+            machinula_ansam_ponere(machinula, 1, stderr);
+            machinula_ansam_ponere(machinula, 1, NULL);
+            machinula_recusationes_ponere(machinula,
+                MACHINULA_RECUSARE_SCRIPTURAS
+                    | MACHINULA_RECUSARE_TEMPUS
+                | MACHINULA_RECUSARE_INITUM
+                | MACHINULA_RECUSARE_PROCESSUS
+                | MACHINULA_RECUSARE_DESCRIPTORES);
+            machinula_recusationes_ponere(machinula, 0);
+            machinula_ansas_claudere(machinula);
+            fructus_m = machinula_currere(machinula, ch("main"));
+            proba(fructus_m.genus == MACHINULA_BENE
+                && fructus_m.codex == 42, "machinula currere");
+            proba(machinula_numerus_instructionum(machinula) > 0
+                && machinula_numerus_op(machinula,
+                       MEDULLA_OP_MULTIPLICARE) == 1
+                && machinula_numerus_vocationum(machinula) == 2
+                && machinula_numerus_aedificatorum(machinula) == 0
+                && machinula_stiva_apex(machinula) > 0,
+                "machinula census");
+            /* M3 chunk 4: gressus + puncta + inspectio */
+            {
+                unsigned long long valor = 0;
+                int functio_index = -1;
+                unsigned int instructio = 0;
 
-            proba(machinula_aperire(machinula, ch("main")),
-                "machinula aperire");
-            proba(machinula_gradus(machinula), "machinula gradus");
-            proba(machinula_positionem_inspicere(machinula, 0,
-                      &functio_index, &instructio)
-                && functio_index >= 0 && instructio == 1,
-                "machinula positio");
-            proba(machinula_punctum_ponere(machinula,
-                      functio_index, 2)
-                && machinula_pergere(machinula) == MACHINULA_PAUSA
-                && machinula_tabulata_numerus(machinula) == 1
-                && machinula_registrum_legere(machinula, 0, 0,
-                       &valor)
-                && valor == 36
-                && machinula_punctum_tollere(machinula,
-                       functio_index, 2)
-                && machinula_pergere(machinula) == MACHINULA_BENE
-                && machinula_halitus_codex(machinula) == 42,
-                "machinula puncta + resumptio");
-            proba(machinula_anulum_inspicere(machinula, 0,
-                      &functio_index, &instructio)
-                && functio_index >= 0
-                && !machinula_anulum_inspicere(machinula, 99999,
-                       NULL, NULL),
-                "machinula anulus inspectio");
+                proba(machinula_aperire(machinula, ch("main")),
+                    "machinula aperire");
+                proba(machinula_gradus(machinula), "machinula gradus");
+                proba(machinula_positionem_inspicere(machinula, 0,
+                          &functio_index, &instructio)
+                    && functio_index >= 0 && instructio == 1,
+                    "machinula positio");
+                proba(machinula_punctum_ponere(machinula,
+                          functio_index, 2)
+                    && machinula_pergere(machinula) == MACHINULA_PAUSA
+                    && machinula_tabulata_numerus(machinula) == 1
+                    && machinula_registrum_legere(machinula, 0, 0,
+                           &valor)
+                    && valor == 36
+                    && machinula_punctum_tollere(machinula,
+                           functio_index, 2)
+                    && machinula_pergere(machinula) == MACHINULA_BENE
+                    && machinula_halitus_codex(machinula) == 42,
+                    "machinula puncta + resumptio");
+                proba(machinula_anulum_inspicere(machinula, 0,
+                          &functio_index, &instructio)
+                    && functio_index >= 0
+                    && !machinula_anulum_inspicere(machinula, 99999,
+                           NULL, NULL),
+                    "machinula anulus inspectio");
+            }
         }
         regio_destruere(regio);
     }

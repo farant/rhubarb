@@ -1078,3 +1078,184 @@ chosen address and the three fork cases all pass on Ubuntu.
 Known and left: on Ubuntu a gate run still regenerates
 tessera/amalgama/tessera.c from Linux variants in the working tree
 (committed amalgams are Mac builds).
+
+## 2026-12-14 - the three uninvestigated Ubuntu failures
+
+None was a bug in ported library code; each was a Mac assumption.
+
+- `probatio_secretum_mittere`: tools/secretum_mittere.sh read the
+  key file's mode with `stat -f %Lp ... || stat -c %a`. GNU `stat
+  -f` means "file SYSTEM status": it prints a block of text AND
+  fails, so the fallback's answer was appended to garbage and the
+  mode check refused a 0600 key. GNU form first now; BSD `stat -c`
+  fails with no output. (Same trap as tools/nexus_probationis.sh.)
+- `probatio_tls_vectura`: the "meminit" section connects with an
+  explicit non-default transport and asked for SecureTransport,
+  which exists only on the Mac. Off the Mac it asks for BearSSL.
+- `probatio_vicus_quies`: the test sets PATH to its fake-tmux
+  directory only and types `sleep 1` into a login `/bin/sh`. On
+  macOS /etc/profile runs path_helper, which rebuilds PATH; on
+  Ubuntu nothing does, so the shell said "sleep: not found" and the
+  foreground group never changed. Found by printing what the pty
+  read. The test types `/bin/sleep 1` now. `tcgetpgrp` on the pty
+  master works on Linux as on the Mac (probed separately).
+
+## 2026-12-14 - all 67 commit gates run on Ubuntu, first time
+
+Each gate's command from silva.PORTAE, one after another, at
+c1dec68b0 (WSL Ubuntu 24.04, clang 18). 30 exit 0, 37 do not. No
+gate left the tree dirty. Logs were in
+build/porta_linux_wsl/portae/ (not committed). By cause:
+
+OFFICINA / INTERPRETER (another branch works on this - do not fix
+here): `officina` (its runner's hand list names
+memoria_exsecutabilis_macos), `cursor` and `census-nativus` (link
+lacks -lm: log, log10, atan2), `amalgamata` (the COMMITTED
+officina.c is a Mac build: libkern/OSCacheControl.h), `generata`
+(three officina files "GENERATUM sine iudicio" - a CONSEQUENCE of
+the three hospes="macos" marks of 9f390c9fb: the files carry the
+GENERATUM line but no action declares them on Linux).
+
+BSD `stat -f` / `sed -i ''` / mktemp in gate scripts: `compilator`,
+`vexilla`, `nexus-instrumentorum`, `excubitor` (probably), `aedilis`
+(one check), `ios-struere`.
+
+Hand lists naming Mac variants (memoria_processus_macos,
+fenestra_macos): `unci`, `credo`, `unitas-percursus`, `villa`,
+`instrumenta` (16 of 178), `aedilis` (structure of windowed tests).
+
+Tool or program not on the machine: `xml` (xmllint; 0/12 only for
+that), `mensor-suitae` (sqlite3), `pythonica` (zsh),
+`pythonica-arboris` (macOS `sample`), `android-struere` (NDK),
+`briar-fumus` (bin/fasciculum_instrumentum not built),
+`silex-semen` (bin/silex, windowed), `frigida`, `annales` (ledger
+not set up), `aequivalentia` (no baseline).
+
+glibc strictness: `bearssl` (getentropy undeclared in the vendored
+sysrng.c), `oraculum-silvae` (snprintf in an OLD pinned silva
+amalgam).
+
+Real differences worth a look, not diagnosed: `toml` 9/13 (corpus
+sections find 0 files judged), `html` 13/14 (a test EXPECTS a
+segfault at 50 000 nesting; Linux's stack survives it),
+`examen-corpus` (bis-probare did not run; 78 exclusion lines
+differ), `diagnostica` (47 checks, examen exits 2),
+`fabrica-fumus` and `-vivus` (XLVII a query runs without an index;
+LXIII a fixture calls a function glibc does not declare),
+`mensor-cursus` (1: pid liveness), `scribe` (1: stdin).
+
+`radix`: 528 pass, 24 "fail" of which about 20 are windowed tests
+that do not compile; the rest are the known four (apns_vivum,
+http2_nexus need Go; git; speculum_fontium).
+
+## 2026-12-14 - gate scripts off BSD-only commands and Mac variants
+
+Seven gates go green on Ubuntu: unci, compilator, diagnostica,
+vexilla, excubitor, credo, unitas-percursus.
+
+- tools/hospes.sh gains `hospes_tempus` (mtime of one file) and
+  `HOSPES_VARIANS` ("macos" or "posix": the suffix a hand list
+  puts on a library variant file).
+- `stat -f` -> hospes helpers: compilator_fumus, vexilla_fumus,
+  instrumenta_nexus_fumus, silva/unitas_probare. excubitor.sh
+  detects the stat form itself (its smoke test copies it alone
+  into a temp directory, so it cannot source hospes.sh).
+- `sed -i ''` -> write to a new file and mv: vexilla_fumus,
+  aedilis_porta. vexilla_fumus also relied on `\n` in a sed
+  replacement, which BSD sed does not expand (it wrote a letter n
+  and the check passed anyway); the flag now goes on the same line.
+- tools/diagnostica.sh and tools/credo_fumus.sh named
+  memoria_processus_macos. This one line was the whole of the
+  `unci` and `diagnostica` failures (47 checks). The POSIX variant
+  reads /proc through filum, so credo_fumus adds filum.c and
+  lectiones.c to its link off the Mac.
+- tools/instrumentum_unitas.sh (the unit build behind percursus):
+  `md5` -> md5sum off BSD; `-Wl,-dead_strip` -> -ffunction-sections
+  -Wl,--gc-sections with the GNU linker; `nm -U` -> `nm
+  --defined-only`; the leading underscore is stripped from symbol
+  names only on Mach-O (on ELF it would have turned `_recusare`
+  into `recusare`); `xcrun llvm-profdata` -> llvm-profdata from
+  PATH, with or without a version suffix. unitas_probare reads
+  the text size with `size -A` on ELF.
+
+Left: nexus-instrumentorum still fails for fusor, cursor,
+interpretare (officina tools; the interpreter branch). aedilis
+gate's `sed -i` is fixed but its 37 windowed "structura" failures
+remain. ios-struere is Mac-only by nature. villa and instrumenta
+need windowing.
+
+## 2026-12-14 - merge of main f6d923be3 (aerarium from quarta)
+
+No conflicts. Three new vault files do not compile under MSVC
+(POSIX headers: lib/aerarium.c unistd.h; aerarium_instrumentum.c
+and r2_instrumentum.c sys/resource.h) - pinned in
+tools/windows/exspectata_msvc.txt, sweep 493/520 holds. Windows
+tests 419 / 12 / 142 (three more not built, the new vault tests).
+Mac: root 554 of 555 (probatio_fiducia_der, known), eight suites
+green, amalgams verified, generated files clean. Ubuntu: root 531
+pass, the same 24 as before (20 windowed, 4 known); crusta, oratio,
+tessera, ludus_tessera green. The Ubuntu gcc sweep was not rerun.
+
+## 2026-12-14 - the eight undiagnosed Ubuntu gates
+
+- `scribe`: silva/scribe.sh compared inodes with `stat -f %i
+  /dev/fd/0`. On Linux /dev/fd/0 is a symlink, so the GNU form
+  needs -L. GNU first, BSD second. Fixed.
+- `bearssl`: the gate compiles the vendored amalgam with -std=c99,
+  under which glibc hides getentropy. -D_DEFAULT_SOURCE on the
+  gate's three compile lines. Fixed.
+- `fabrica-fumus` LXIII: two fixtures call usleep under -std=c89;
+  same macro at their top. Fixed. XLVII (and the same check in
+  -vivus) needs the `sqlite3` command, which is not installed in
+  WSL: environment, not code.
+- `mensor-cursus` XVI: passes when run alone. It leans on a two
+  second allowance for a process's age and failed once under the
+  load of 67 gates in a row. Flake, not ported code.
+- `diagnostica`: fixed in f39276b30 (the Mac variant name).
+- `examen-corpus`: the unit-build fix cleared most of it (the
+  double-check step now runs: 400 comparisons, 0 differences). TWO
+  files remain: briar/probationes/fixa/amalgama/fabrica/lib/
+  alpha.c and beta.c are REICE on the Mac (pinned in
+  exclusiones.txt) and ACCIPE on Ubuntu. The tree has two
+  `alpha.h` (that fixture's own and probationes/fixa/aedilis/
+  include/alpha.h) and two `postulata_posix.h`. On the Mac examen
+  picks a header under which b32 is unknown; on Ubuntu it picks
+  one that works. So the header examen resolves for a quoted
+  include appears to depend on directory enumeration order. NOT
+  confirmed in the code, NOT fixed: a silva question.
+- `toml` 9/13: by design. toml/probationes/fixa/
+  silvestria.manifestum lists 1795 live files on Fran's Macs
+  (Homebrew, cargo); the tests assert that more than zero exist.
+  On Ubuntu none do.
+- `html` 13/14: probatio_html_totalitas pins a known crash
+  (CREDO_RUIT_CUM SEGV at 50 000 nesting levels). Linux does not
+  crash there.
+
+Same day, decided by Fran ("i think those approaches to toml/html
+make sense"): the toml tests demand "more than zero" wild files
+only on macOS (TOML_CORPUS_SILVESTRIA_POSCUNTUR in
+toml/probationes/toml_corpus_ambulare.h; every other assertion on
+the wild corpus stays everywhere), and probatio_html_totalitas
+asserts its pinned SIGSEGV only on macOS. toml 13/13 and html
+14/14 on Ubuntu.
+
+## 2026-12-15 - zsh is no longer needed
+
+One place ran it: `_vexilla()` in pythonica/silva.py, to split the
+house flags into lines. It now uses bash. VEXILLA_C89 is a bash
+ARRAY, so it must be "${VEXILLA_C89[@]}"; a bare $VEXILLA_C89 would
+give the first flag alone and the checks would silently run weak.
+
+The shell started when $SHELL is unset is now
+TERMINALE_CONCHA_ORDINARIA (include/terminale.h): /bin/zsh on macOS
+as before, /bin/sh elsewhere. Used in terminale.c and twice in
+vicus_applicatio.c.
+
+Behind it the same gate stopped at `cp -c`, the fallback used when
+bin/clonare is missing. GNU cp has no -c, so off macOS it is now
+`cp --reflink=auto -p` (_CP_CLONANS in pythonica/silva.py).
+
+The `pythonica` gate now runs to its end on Ubuntu with one failure,
+"mensurae silva: tituli praefixo exuti". It reads this machine's
+timing history and finds no `silva.` sessions. The mini's test
+checkout fails the same check with and without this change.

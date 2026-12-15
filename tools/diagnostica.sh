@@ -10,6 +10,8 @@ RADIX_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 BUILD_DIR="$RADIX_DIR/build/diagnostica"
 BIN="$BUILD_DIR/diagnostica"
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: $HOSPES_VARIANS (memoria_processus_macos aut _posix)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 declare -a INCLUDE_FLAGS=("-I$RADIX_DIR/include" "-I$RADIX_DIR/materia/fontes" "-I$RADIX_DIR/crusta/fontes" "-I$RADIX_DIR/css/fontes" "-I$RADIX_DIR/html/fontes" "-I$RADIX_DIR/silva/fontes" "-I$RADIX_DIR/silva/instrumenta")
 mkdir -p "$BUILD_DIR" || exit 2
@@ -29,7 +31,7 @@ compilare () {
 }
 for f in piscina chorda chorda_aedificator xar friatio tabula_dispersa \
          tabula_monstratorum internamentum stml stml_macros selectio similitudo canon credo \
-         memoria_processus_macos processus_posix css_lexema html_lexema entitates_html \
+         "memoria_processus_$HOSPES_VARIANS" processus_posix css_lexema html_lexema entitates_html \
          entitates_html_tabula excerptum utf8 runae runae_tabulae \
          iter_directoria via lectiones filum; do
     compilare "$RADIX_DIR/lib/$f.c" "$BUILD_DIR/$f.o"

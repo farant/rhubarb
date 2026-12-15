@@ -40,6 +40,8 @@ set -u
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$RADIX" || exit 2
 source tools/vexilla.sh
+# hospes: tempus plagulae per hospes_tempus (stat BSD et GNU differunt)
+source tools/hospes.sh
 fracta=0
 credo () { if [ "$1" -eq 0 ]; then echo "  ok   $2"; else echo "  FRACTUM $2"; fracta=$((fracta + 1)); fi; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -99,15 +101,18 @@ _tactus () {   # 0 si latina.h tacta (mtime ex praeterito mutatum)
     local m
     touch -t 202001010000 "$VT/include/latina.h"
     env -u VEXILLA_CKSUM ${1:+VEXILLA_CKSUM="$1"} bash -c "source '$VT/tools/vexilla.sh'" 2>/dev/null
-    m=$(stat -f %m "$VT/include/latina.h")
+    m=$(hospes_tempus "$VT/include/latina.h")
     touch -t 202001010000 "$VT/praeteritum"
-    [ "$m" != "$(stat -f %m "$VT/praeteritum")" ]
+    [ "$m" != "$(hospes_tempus "$VT/praeteritum")" ]
 }
 _tactus; credo $? "VII fontatio prima: latina.h tacta"
 [ -s "$VT/build/vexilla.sigillum" ]; credo $? "VII sigillum scriptum"
 _tactus; [ $? -ne 0 ]; credo $? "VII fontatio iterata: latina.h intacta"
 notum=$(env -u VEXILLA_CKSUM bash -c "source '$VT/tools/vexilla.sh'; printf '%s' \"\$VEXILLA_CKSUM\"" 2>/dev/null)
-sed -i '' 's/^    "-g"$/    "-g"\n    "-DVEXILLUM_FICTUM"/' "$VT/tools/vexilla.sh"
+# sine 'sed -i' (BSD argumentum poscit, GNU non) et sine novae lineae signo in
+# substitutione (BSD non novit): vexillum in eadem linea tabulae
+sed 's/^    "-g"$/    "-g" "-DVEXILLUM_FICTUM"/' "$VT/tools/vexilla.sh" > "$VT/tools/vexilla.sh.novum" \
+    && mv "$VT/tools/vexilla.sh.novum" "$VT/tools/vexilla.sh"
 grep -q VEXILLUM_FICTUM "$VT/tools/vexilla.sh" && _tactus "$notum"
 credo $? "VII tabula mutata cum cksum vetere exportato: latina.h TAMEN tacta"
 radix_rel=$(cd "$VT/tools" && env -u VEXILLA_CKSUM bash -c 'source ./vexilla.sh; printf "%s" "$_vexilla_radix"' 2>/dev/null)

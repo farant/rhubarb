@@ -614,7 +614,11 @@ _corpora_iudicare (
             imprimere("  %s: iudicata %d, vitiosa %d, fracta %d\n",
                 TITULI[f], (integer)s->iudicata, (integer)s->vitiosa,
                 (integer)s->fracta);
-            CREDO_MAIOR_I32 (s->iudicata, ZEPHYRUM);
+            si (   f != (i32)TOML_CORPUS_SILVESTRIA
+                || TOML_CORPUS_SILVESTRIA_POSCUNTUR)
+            {
+                CREDO_MAIOR_I32 (s->iudicata, ZEPHYRUM);
+            }
             CREDO_AEQUALIS_I32 (s->vitiosa, ZEPHYRUM);
             CREDO_AEQUALIS_I32 (s->fracta, ZEPHYRUM);
         }

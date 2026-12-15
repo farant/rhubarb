@@ -69,7 +69,10 @@ esac
 
 [ -f "$CLAVIS" ] && [ ! -L "$CLAVIS" ] \
     || deficere "clavis non filum regulare: $CLAVIS"
-MODUS_FILI="$(stat -f %Lp "$CLAVIS" 2>/dev/null || stat -c %a "$CLAVIS")"
+# forma GNU prima: "stat -f" in GNU statum SYSTEMATIS plagularum
+# imprimit et deficit, ergo effusio eius modum corrumperet; "stat -c"
+# in BSD sine effusione deficit
+MODUS_FILI="$(stat -c %a "$CLAVIS" 2>/dev/null || stat -f %Lp "$CLAVIS")"
 case "$MODUS_FILI" in
     600|400) ;;
     *) deficere "clavis modus latior quam 0600 (chmod 600 $CLAVIS)" ;;

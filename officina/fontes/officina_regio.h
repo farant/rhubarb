@@ -48,6 +48,12 @@ nomen structura Regio Regio;
 Regio*
 regio_generare (
     Piscina* piscina);
+
+/* Causa cur regio_generare novissime NIHIL reddidit (errno aut
+ * basis aliena, nominata); chorda vacua post successum. */
+constans character*
+regio_causa_ultima (
+    vacuum);
 vacuum
 regio_destruere (
     Regio* regio);
