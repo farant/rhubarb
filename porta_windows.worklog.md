@@ -1238,3 +1238,24 @@ toml/probationes/toml_corpus_ambulare.h; every other assertion on
 the wild corpus stays everywhere), and probatio_html_totalitas
 asserts its pinned SIGSEGV only on macOS. toml 13/13 and html
 14/14 on Ubuntu.
+
+## 2026-12-15 - zsh is no longer needed
+
+One place ran it: `_vexilla()` in pythonica/silva.py, to split the
+house flags into lines. It now uses bash. VEXILLA_C89 is a bash
+ARRAY, so it must be "${VEXILLA_C89[@]}"; a bare $VEXILLA_C89 would
+give the first flag alone and the checks would silently run weak.
+
+The shell started when $SHELL is unset is now
+TERMINALE_CONCHA_ORDINARIA (include/terminale.h): /bin/zsh on macOS
+as before, /bin/sh elsewhere. Used in terminale.c and twice in
+vicus_applicatio.c.
+
+Behind it the same gate stopped at `cp -c`, the fallback used when
+bin/clonare is missing. GNU cp has no -c, so off macOS it is now
+`cp --reflink=auto -p` (_CP_CLONANS in pythonica/silva.py).
+
+The `pythonica` gate now runs to its end on Ubuntu with one failure,
+"mensurae silva: tituli praefixo exuti". It reads this machine's
+timing history and finds no `silva.` sessions. The mini's test
+checkout fails the same check with and without this change.

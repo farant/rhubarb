@@ -69,10 +69,17 @@ nomen structura {
              InsulaRamus ramus;
 } TerminaleApplicatio;
 
+/* Concha cum $SHELL deest: zsh in macOS semper adest, alibi non */
+#ifdef __APPLE__
+#define TERMINALE_CONCHA_ORDINARIA "/bin/zsh"
+#else
+#define TERMINALE_CONCHA_ORDINARIA "/bin/sh"
+#endif
+
 /* Argumenta infantis: -fumus -> /bin/sh scriptum breve (imago
- * certa, exitus); aliter $SHELL (aut /bin/zsh) cum "-l" (concha
- * initialis, ut Terminal.app et Ghostty). Vector NIHIL-terminatus in
- * piscina. */
+ * certa, exitus); aliter $SHELL (aut TERMINALE_CONCHA_ORDINARIA)
+ * cum "-l" (concha initialis, ut Terminal.app et Ghostty). Vector
+ * NIHIL-terminatus in piscina. */
 constans character* constans*
 terminale_argumenta (
      Piscina*  piscina,

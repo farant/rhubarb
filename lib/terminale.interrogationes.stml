@@ -5,9 +5,9 @@
     <responsum symbolum="terminale_argumenta terminale_ambitus pseudoterminale_posix_creare terminale_applicatio_aedificare" via="apps/terminale/terminale.c">Build
       the child yourself: terminale_argumenta (argv; -fumus gives a
       short fixed script, otherwise $SHELL -l, falling back to
-      /bin/zsh) and terminale_ambitus (TERM=xterm-256color,
-      COLORTERM=truecolor, TERM_PROGRAM=terminale, TMUX and TMUX_PANE
-      removed) go into pseudoterminale_posix_creare. Then
+      /bin/zsh on macOS, /bin/sh elsewhere) and terminale_ambitus
+      (TERM=xterm-256color, COLORTERM=truecolor,
+      TERM_PROGRAM=terminale, TMUX and TMUX_PANE removed) go into pseudoterminale_posix_creare. Then
       terminale_applicatio_aedificare(app, piscina, intern, pt,
       latitudo, altitudo) builds the store, registries, dispatcher and
       emulator host; app.d and app.figurae feed the window loop.
