@@ -169,7 +169,7 @@ TEMPUS=$(git show -s --format=%cI HEAD 2>/dev/null || echo "ignotum")
 # 'sordidum': arbor mutata quae fontes speculi non tangit capsulam non
 # mutat, et speculum dicit QUID insertum sit, non solum 'sordidum'
 DIGESTUM_FONTIUM=$(sort -u "$STAGE/speculum/fontes.txt" | while IFS= read -r f; do
-    printf '%s\n' "$f"; cat "$f"; done | shasum -a 256 | awk '{print $1}')
+    printf '%s\n' "$f"; cat "$f"; done | "$(dirname "$0")/sigillum.sh" -nudum)
 COMPILATOR=$(clang --version 2>/dev/null | head -1)
 
 {

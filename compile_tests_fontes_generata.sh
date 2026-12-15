@@ -409,6 +409,7 @@ declare -a SOURCE_FILES=(
     "lib/series_terminalis.c"
     "lib/servitium.c"
     "lib/sigillum.c"
+    "lib/sigillum_instrumentum.c"
     "lib/signatura_aws.c"
     "lib/silex.c"
     "lib/similitudo.c"

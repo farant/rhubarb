@@ -75,7 +75,7 @@ fi
 DATUM="$RADIX/silva/fontes/silva_latina_datum.c"
 INITIUM='constans character silva_latina_textus[] = {'
 FINIS='constans i32 silva_latina_mensura ='
-SIGILLUM_DATI=$(shasum "$DATUM" 2>/dev/null | cut -d' ' -f1)
+SIGILLUM_DATI=$("$RADIX/tools/sigillum.sh" -1 -nudum "$DATUM" 2>/dev/null)
 [ -n "$SIGILLUM_DATI" ] || { echo "DEEST: $DATUM" >&2; exit 2; }
 _signa () {  # $1 = plagula -> "initia fines" (ancora ad initium lineae)
     awk -v I="$INITIUM" -v F="$FINIS" \

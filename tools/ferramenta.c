@@ -8,9 +8,10 @@
  *   bin/ferramenta horologium minor A B  (exitus 0 si A < B, I si non)
  *   bin/ferramenta horologium quotiens A B [N]
  *   bin/ferramenta infigere < plagula    (octeti ut corpus seriei C)
+ *   bin/ferramenta sigillum [-256|-1|-5] [-nudum] [plagula...]
  *
  * Hic sola quae mundum externum tangunt: introitus ordinarius (usque
- * ad INTROITUS_MAXIMUS), horologium, exitus.
+ * ad INTROITUS_MAXIMUS), plagulae, horologium, exitus.
  *
  * Horologium MONOTONUM est (fenestra_tempus: pulsus per frequentiam),
  * ab initio arbitrario: ad INTERVALLA valet, tempus civile non est.
@@ -27,9 +28,13 @@
 #include "chorda.h"
 #include "fenestra_tempus.h"
 #include "ferramenta.h"
+#include "lectiones.h"
 #include "provenientia.h"
+#include <errno.h>
 #include <stdio.h>
+#include <string.h>
 
+#define PARS_MENSURA       ((memoriae_index)(LXIV * MXXIV))
 #define INTROITUS_MAXIMUS  ((memoriae_index)(XVI * MXXIV * MXXIV))
 
 externus constans ProvenientiaRelatio provenientia_ferramenta;
@@ -90,6 +95,43 @@ _introitum_legere (
     redde VERUM;
 }
 
+/* plagula (via NIHIL: introitus ordinarius) per partes; per librum
+ * lectionum, ut fabrica sciat quae plagulae lectae sint */
+interior b32
+_fluere (
+    constans character*  via,
+       SigillumReceptor  receptor,
+                 vacuum* contextus,
+    constans character** causa)
+{
+     hic_manens i8 pars[LXIV * MXXIV];
+              FILE* plagula;
+    memoriae_index  n;
+               b32  bene;
+
+    plagula = via != NIHIL ? lectiones_fopen(via, "rb") : stdin;
+    si (plagula == NIHIL)
+    {
+        *causa = strerror(errno);
+        redde FALSUM;
+    }
+    dum ((n = fread(pars, (memoriae_index)I, PARS_MENSURA, plagula))
+        > ZEPHYRUM)
+    {
+        receptor(contextus, pars, (i32)n);
+    }
+    bene = ferror(plagula) == ZEPHYRUM;
+    si (!bene)
+    {
+        *causa = strerror(errno);
+    }
+    si (via != NIHIL)
+    {
+        fclose(plagula);
+    }
+    redde bene;
+}
+
 interior b32
 _emittere (
     chorda  textus,
@@ -120,6 +162,7 @@ principale (
     vocatio.verba = (constans character* constans*)(argv
         + I);
     vocatio.introitum_legere  = _introitum_legere;
+    vocatio.fluxus            = _fluere;
     vocatio.tempus_nunc       = _tempus_nunc();
 
     piscina  = piscina_generare_dynamicum("ferramenta",

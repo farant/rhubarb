@@ -171,7 +171,7 @@ MANIFEST="$BUILD_DIR/legatus.vigilia"
         echo "$OFF_DIR/instrumenta/legatus.h"
     fi
 } > "$MANIFEST" 2>/dev/null
-SIGNUM="$(shasum -a 256 "$BIN" 2>/dev/null | cut -c1-64)"
+SIGNUM="$("$RADIX_DIR/tools/sigillum.sh" -nudum "$BIN" 2>/dev/null)"
 if [ -n "$AEDIFICARE_SOLUM" ]; then
     if [ -z "$SIGNUM" ]; then
         echo "legatus.sh: signum computari non potuit" >&2

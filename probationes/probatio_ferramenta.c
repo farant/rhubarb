@@ -31,6 +31,19 @@ _introitum_negare (
     redde FALSUM;
 }
 
+interior b32
+_fluxus_vacuus (
+     constans character*  via,
+       SigillumReceptor   receptor,
+                 vacuum*  contextus,
+     constans character** causa)
+{
+    (vacuum)receptor;
+    (vacuum)contextus;
+    *causa = "deest";
+    redde via == NIHIL;
+}
+
 interior vacuum
 _parare (
     CredoContextus* c)
@@ -52,6 +65,7 @@ _vocare (
     vocatio.numerus           = numerus;
     vocatio.verba             = verba;
     vocatio.introitum_legere  = introitum_legere;
+    vocatio.fluxus            = _fluxus_vacuus;
     vocatio.tempus_nunc       = NUNC_FIXUM;
     redde ferramenta_exsequi(&vocatio, responsum, piscina);
 }
@@ -161,6 +175,30 @@ _sectio_infigere (
 }
 
 interior vacuum
+_sectio_sigillum (
+    CredoContextus* c)
+{
+    constans character* constans nuda[]   = { "sigillum", "-5",
+        "-nudum" };
+    constans character* constans deest[] = { "sigillum", "x" };
+    constans character* constans malum[] = { "sigillum", "-2" };
+            FerramentaResponsum  r;
+                        Piscina* p;
+
+    p = c->piscina;
+    CREDO_AEQUALIS_S32(_vocare(III, nuda, _introitum_negare, &r, p),
+        FERRAMENTA_BENE);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.exitus,
+        "d41d8cd98f00b204e9800998ecf8427e\n");
+    CREDO_AEQUALIS_S32(_vocare(II, deest, _introitum_negare, &r, p),
+        FERRAMENTA_NON);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.nuntius, "sigillum: x: deest\n");
+    CREDO_AEQUALIS_S32(_vocare(II, malum, _introitum_negare, &r, p),
+        FERRAMENTA_USUS);
+    CREDO_VERUM(_continet(r.nuntius, "ferramenta sigillum", p));
+}
+
+interior vacuum
 _sectio_usus (
     CredoContextus* c)
 {
@@ -210,6 +248,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "horologium", _sectio_horologium, _parare, NIHIL, NIHIL,
         NIHIL },
     { "infigere", _sectio_infigere, _parare, NIHIL, NIHIL, NIHIL },
+    { "sigillum", _sectio_sigillum, _parare, NIHIL, NIHIL, NIHIL },
     { "usus", _sectio_usus, _parare, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

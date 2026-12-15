@@ -63,3 +63,34 @@ copies). Library: lib/infixum_instrumentum.c.
 - Not handled: on Windows stdin and stdout are in text mode, which
   would damage binary input. bin/ferramenta is not built there yet;
   set binary mode in tools/ferramenta.c when it is.
+
+## 2026-12-15 - sigillum: digests instead of shasum
+
+`bin/ferramenta sigillum [-256|-1|-5] [-nudum] [plagula...]`, library
+lib/sigillum_instrumentum.c (SHA-256 from lib/sigillum, SHA-1 and MD5
+from lib/friatio). Scripts call it through `tools/sigillum.sh`.
+
+- Output is exactly shasum's `<digest>  <path>`, because some scripts
+  digest those lines again and compare with a pinned value (vendor
+  BearSSL tree, XML suite manifest, SHA256SUMS, corpus.versio).
+  `-nudum` prints the digest alone and replaces the `| cut` after it.
+- tools/sigillum.sh is run, not sourced, so `xargs -0` can call it
+  from any directory. It falls back to the system's tool when
+  bin/ferramenta is missing or too old to know `sigillum` (exit 2,
+  before stdin is read): some callers run before anything is built.
+  The digest is the same either way, so the fallback changes nothing
+  but time. That is also why the build actions declare the script and
+  not the binary as an input.
+- Files are read in pieces through a callback (the NDK archive is
+  hundreds of MB), and through lectiones, so fabrica sees them as read.
+- A path with a backslash or newline is refused: shasum escapes those.
+- tools/instrumentum_unitas.sh had its own md5/md5sum switch for cache
+  keys; it now uses `-5`. Same digests, so existing caches stay valid.
+- oraculum_silvae_struere keeps SHA-1 for a cache key; only the NDK
+  (Google's manifest) and the iOS keychain really need SHA-1.
+- fabrica_fumus used shasum as an outside witness for fabrica's
+  digests. It now uses the same library as fabrica; the independent
+  check is the published vectors in probatio_sigillum.
+- Left alone: secretum_mittere.sh (handles a secret, has its own
+  fallback, the remote side is sha256sum), its test stub, and `cksum`
+  (POSIX, present everywhere).

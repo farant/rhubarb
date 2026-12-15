@@ -24,6 +24,7 @@
 
 # shellcheck source=/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/capsula_radicis.sh"
+CORPUS_SIGILLATOR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sigillum.sh"
 
 # tabula symbolum -> plagula domus: symbolum, genus
 # (functio|macro|typedef|constans|variabile|parametrum), plagula - e
@@ -186,13 +187,13 @@ _corpus_plagulae () {
 
 # sigillum contentorum: via + SHA-256 cuiusque, deinde SHA-256 totius
 corpus_sigillum () {
-    # SHASUM UNUM (2026-10-22): olim shasum (scriptum perl) et cut per
-    # plagulam - MD+ processus, ~XVIII s; nunc shasum unus super omnes
+    # SIGILLATOR UNUS (2026-10-22): olim processus unus et cut per
+    # plagulam - MD+ processus, ~XVIII s; nunc unus super omnes
     # (xargs ordinem servat), lineae 'via<TAB>sigillum' eaedem, ergo
     # sigillum totale idem (viae corporis sine spatio aut '\\')
-    _corpus_plagulae | tr '\n' '\0' | xargs -0 shasum -a 256 \
+    _corpus_plagulae | tr '\n' '\0' | xargs -0 "$CORPUS_SIGILLATOR" \
         | awk '{ h = $1; print substr($0, length(h) + 3) "\t" h }' \
-        | shasum -a 256 | cut -c1-64
+        | "$CORPUS_SIGILLATOR" -nudum
 }
 
 corpus_infixum_regenerare () {

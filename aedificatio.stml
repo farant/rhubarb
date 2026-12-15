@@ -464,6 +464,7 @@
     <ingressus genus="fasciculus" via="natura/cocta/semina.census"/>
     <ingressus genus="fasciculus" via="tools/capsula_generare.c"/>
     <ingressus genus="fasciculus" via="tools/corpus_infixum.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="canones.registrum"/>
     <ingressus genus="fasciculus" via="natura/natura.canon"/>
     <ingressus genus="fasciculus" via="aedilis.canon"/>
@@ -535,6 +536,7 @@
     <ingressus genus="manifestum" via="build/aedilis/briar/manifestum.stml"/>
     <ingressus genus="configuratio" via="aedilis.stml"/>
     <ingressus genus="fasciculus" via="tools/briar_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_obiectum.sh"/>
     <!-- capsulae: actiones suae (1b T6) - arcus ad eas -->
@@ -682,6 +684,7 @@
     <vestigium via="build/aedilis/fiducia_diffisa_generare"/>
     <vestigium via="build/aedilis/obiecta" communis="verum"/>
     <ingressus genus="fasciculus" via="tools/fiducia_diffisa_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="tools/fiducia_diffisa_generare.c"/>
     <ingressus genus="fasciculus" via="include/fiducia_diffisa.h"/>
     <ingressus genus="fasciculus" via="include/fiducia_diffisa_tabula.h"/>
@@ -1212,6 +1215,7 @@
          T4 - prius sub compile_tests.sh solo, numquam iudicata) -->
     <vestigium via="build/aedilis/probatio_vitrea_hospes"/>
     <ingressus genus="fasciculus" via="tools/speculum_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="tools/vexilla.sh"/>
     <exitus via="build/speculum/hospes/capsula_speculi_hospes.c" provenientia="regeneratio"/>
     <exitus via="build/speculum/hospes/capsula_speculi_hospes.h" provenientia="regeneratio"/>

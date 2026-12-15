@@ -51,7 +51,7 @@ FONTES_BRIAR=(tools/briar.c briar/fontes/*.c briar/fontes/*.h
     briar/MUTATIONES.md officina/instrumenta/compendium.c
     officina/instrumenta/compendium.h)
 AED_TEMPUS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-AED_FONTES="$(cat "${FONTES_BRIAR[@]}" | shasum -a 256 | cut -c1-8)"
+AED_FONTES="$(cat "${FONTES_BRIAR[@]}" | tools/sigillum.sh -nudum | cut -c1-8)"
 AED_COMMISSUM="$(git rev-parse --short=8 HEAD 2>/dev/null || echo ignotum)"
 if [ -n "$(git status --porcelain -- "${FONTES_BRIAR[@]}" 2>/dev/null)" ]; then
     AED_COMMISSUM="$AED_COMMISSUM SORDIDUM"

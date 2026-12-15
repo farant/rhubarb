@@ -90,12 +90,12 @@ while IFS= read -r v; do CORPUS+=("$v"); done < "$BASIS/corpus.txt"
 # MB, copia tempus caperet); $DOC quoque cursu proximo deletur, memoria
 # manet. Corpus ordinarium memoriam ad usus huius cursus putat.
 BIN_SHA=$(cat "$BASIS/$PIGNUS/oraculum.o" "$BASIS/$PIGNUS/amalgama.o" \
-          | shasum -a 256 | cut -c1-16)
+          | "$RADIX/tools/sigillum.sh" -nudum | cut -c1-16)
 MEM="$BASIS/memoria/$BIN_SHA"
 NOVA="$BASIS/pignus_nova"
 mkdir -p "$MEM"
 rm -rf "$NOVA"; mkdir -p "$NOVA"
-( cd "$RADIX" && shasum -a 256 "${CORPUS[@]}" ) > "$BASIS/corpus.sha"
+( cd "$RADIX" && tools/sigillum.sh "${CORPUS[@]}" ) > "$BASIS/corpus.sha"
 DESUNT=()
 CLAVES=()
 while read -r sha via; do

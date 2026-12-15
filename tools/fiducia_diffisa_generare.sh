@@ -9,7 +9,7 @@
 # RENOVATIO (consulta, numquam porta): instantaneam novam in directorium
 # novum datatum (dies UTC 'timestamp' changeset) cape -
 #   curl -o changeset.json 'https://firefox.settings.services.mozilla.com/v1/buckets/security-state/collections/onecrl/changeset?_expected=0'
-#   shasum -a 256 changeset.json > SHA256SUMS
+#   sigillum.sh changeset.json > SHA256SUMS
 # - DATA infra muta, regenera, differentiam recense, committe, strue,
 # instrue in servis (fiducia-linux-spec II.4).
 #
@@ -58,7 +58,7 @@ sh build/aedilis/fiducia_diffisa_generare/struere.sh >/dev/null \
 BIN="build/aedilis/fiducia_diffisa_generare/fiducia_diffisa_generare"
 
 summa () {   # directorium: SHA256SUMS changeset.json
-    ( cd "$1" && shasum -a 256 changeset.json > SHA256SUMS )
+    ( cd "$1" && "$SCRIPT_DIR/sigillum.sh" changeset.json > SHA256SUMS )
 }
 
 if [ "$FUMUS" = 1 ]; then
