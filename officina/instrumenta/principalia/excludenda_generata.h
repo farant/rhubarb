@@ -148,7 +148,3 @@ interior constans character* constans EXCLUDENDA_CODIFICATORIS[] = {
     "codificator_a64_constans",
     NIHIL
 };
-
-interior constans character* constans EXCLUDENDA_MEMORIAE_EXSECUTABILIS[] = {
-    NIHIL
-};

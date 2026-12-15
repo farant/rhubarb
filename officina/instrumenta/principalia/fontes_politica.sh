@@ -37,8 +37,6 @@ excludenda_pro() {
         xar)                echo "EXCLUDENDA_XARIS" ;;
         lectiones)          echo "EXCLUDENDA_LECTIONUM" ;;
         codificator_a64)    echo "EXCLUDENDA_CODIFICATORIS" ;;
-        memoria_exsecutabilis_macos)
-                            echo "EXCLUDENDA_MEMORIAE_EXSECUTABILIS" ;;
         *)                  echo "NIHIL" ;;
     esac
 }
@@ -52,5 +50,16 @@ bases_excludendae() {
     # codificator_a64, memoria_exsecutabilis_macos (2026-11-12, M5 T6):
     # officina_effugium trampolinum codificat et aream exsecutabilem
     # reservat - formae codificatoris plures nondum consumuntur
-    echo "piscina chorda chorda_aedificator tabula_dispersa xar lectiones codificator_a64 memoria_exsecutabilis_macos"
+    # memoria_exsecutabilis_* (M6 I.2): variantes hospitum excludenda
+    # NON ferunt - messis in hospite uno ramum alterius numquam videt,
+    # ergo lista per hospitem differret. Functio inusitata in variante
+    # = 'nomen inclassificabile' hic, clare (lista eius vacua erat).
+    echo "piscina chorda chorda_aedificator tabula_dispersa xar lectiones codificator_a64"
+}
+
+# hospites quibus amalgama una servit (M6 I.2): corpora variantium
+# pro OMNIBUS in manifestum intrant, quodque sub custode suo
+# (tools/amalgama_fontes_generare.sh, silva_amalgama.c)
+hospites_amalgamatis() {
+    echo "macos linux"
 }

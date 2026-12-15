@@ -7365,3 +7365,28 @@ Linux (macOS-only sources in its list) - task 5, as planned. Until
 then single tests are hand-built on Ubuntu against the root
 library. The Ubuntu amalgam run still needs the manifest
 regenerated there, which dirties that checkout - task 2.
+
+## 2026-12-15 — M6 I.2: one amalgam for both hosts (D5)
+
+Fran chose D5 option 1: "i think one amalgam with both variants
+makes sense". The officina amalgam now carries both variants of
+its one host-dependent file (executable memory), each under a
+preprocessor guard; the manifest lists both; the three
+`hospes="macos"` marks in officina/aedificatio.stml are gone and
+both variant files are declared inputs of the amalgam actions.
+
+Test (officina/build/m6/wsl_t2_probatio.sh), on a clean Ubuntu
+checkout: before - full amalgamare failed, regenerated manifest
+differed, tree dirty; after - amalgam `recens`, `VERIFICATUM` with
+host check 81/81, manifest and exclusions regenerate identical,
+0 files modified. Mac: officina amalgam VERIFICATUM 81/81, silva
+and tessera amalgams byte-identical (`recens`), three manifests
+`recens`, officina 20/20, silva 57/57, tessera 15/15, NOVA 0.
+
+The "81 against 77" question of the plan is void: the Mac reports
+81 too (77 was an older count). Mechanism notes:
+silva/instrumenta/silva_amalgama.worklog.md.
+
+Left for others: tessera's amalgam has the same one-host problem
+on Ubuntu (the port session's open item); the same policy line
+would solve it, not done here.
