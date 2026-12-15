@@ -26,6 +26,16 @@ nomen enumeratio {
     TOML_CORPUS_NUMERUS_FONTIUM
 } TomlCorpusFons;
 
+/* corpus silvestre manifestum solum est: plagulae vivae in discis
+ * macOS Frani (Homebrew, cargo). Alibi nulla exstat, ergo portae
+ * "plus quam nulla" de silvestribus in macOS solo poscunt; ceterae
+ * assertiones (nulla vitiosa, omnes concordes) ubique manent. */
+#ifdef __APPLE__
+#define TOML_CORPUS_SILVESTRIA_POSCUNTUR VERUM
+#else
+#define TOML_CORPUS_SILVESTRIA_POSCUNTUR FALSUM
+#endif
+
 nomen vacuum (*TomlCorpusVisor)(vacuum* datum, TomlCorpusFons fons,
     constans character* via, chorda textus, Piscina* opus);
 

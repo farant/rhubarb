@@ -146,7 +146,10 @@ _currere (
     CREDO_MAIOR_I32 (domus->plagulae, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (domus->idem, domus->plagulae);
     CREDO_AEQUALIS_I32 (domus->sanae, domus->plagulae);
-    CREDO_MAIOR_I32 (silva->plagulae, ZEPHYRUM);
+    si (TOML_CORPUS_SILVESTRIA_POSCUNTUR)
+    {
+        CREDO_MAIOR_I32 (silva->plagulae, ZEPHYRUM);
+    }
     CREDO_AEQUALIS_I32 (silva->idem, silva->plagulae);
 }
 

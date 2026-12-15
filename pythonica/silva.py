@@ -108,8 +108,9 @@ def _vexilla():
     """vexilla domus (tools/vexilla.sh VEXILLA_C89) - semel lecta"""
     global _VEXILLA
     if _VEXILLA is None:
-        r = _curre(['zsh', '-c',
-                    'source tools/vexilla.sh && print -rl -- ${=VEXILLA_C89}'])
+        r = _curre(['bash', '-c',
+                    'source tools/vexilla.sh && '
+                    'printf "%s\\n" "${VEXILLA_C89[@]}"'])
         _VEXILLA = [l for l in r.stdout.splitlines() if l.strip()]
         if not _VEXILLA:
             raise SilvaError('tools/vexilla.sh: VEXILLA_C89 vacua')
@@ -4676,6 +4677,11 @@ def _ignorata():
 # II,VI s). Substituibilis in probationibus.
 CLONARE_BIN = os.path.join(RADIX, 'bin', 'clonare')
 
+# regressus: cp GNU '-c' ignorat; --reflink=auto clonat si systema
+# plagularum sinit, aliter octetos copiat
+_CP_CLONANS = (['-c'] if sys.platform == 'darwin'
+               else ['--reflink=auto', '-p'])
+
 
 def _clonare_paria(paria, arbores):
     """paria [(fons, destinatio)] copy-on-write clonare: bin/clonare
@@ -4693,7 +4699,8 @@ def _clonare_paria(paria, arbores):
         for fons, destinatio in fascis:
             if os.path.lexists(destinatio):
                 continue
-            r = subprocess.run(['cp', '-c'] + (['-R'] if arbores else [])
+            r = subprocess.run(['cp'] + _CP_CLONANS
+                               + (['-R'] if arbores else [])
                                + [fons, destinatio], capture_output=True,
                                text=True)
             if r.returncode != 0:

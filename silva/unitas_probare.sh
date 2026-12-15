@@ -31,6 +31,8 @@
 set -u
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$RADIX" || exit 2
+# hospes: sigillum plagulae per hospes_status (stat BSD et GNU differunt)
+source tools/hospes.sh
 T="$(mktemp -d "${TMPDIR:-/tmp}/unitas_probare.XXXXXX")" || exit 2
 trap 'rm -rf "${T:?}"' EXIT
 fracta=0
@@ -97,11 +99,11 @@ fi
 #    plagulae post restituitur (touch -r): contentum idem.
 TACTA="silva/fontes/silva_glr.c"
 touch -r "$TACTA" "$T/tacta.tempus"
-ante="$(stat -f '%i %m' "$UNITAS")"
+ante="$(hospes_status "$UNITAS")"
 touch "$TACTA"
 INSTRUMENTUM_NECTERE_SOLUM=1 ./silva/percursus.sh > "$T/unitas.iv" 2>&1
 rciv=$?
-post="$(stat -f '%i %m' "$UNITAS")"
+post="$(hospes_status "$UNITAS")"
 touch -r "$T/tacta.tempus" "$TACTA"
 [ "$rciv" -eq 0 ] && [ "$ante" != "$post" ]
 credo $? "IV $TACTA tacta -> unitas renexa ($ante -> $post)"
@@ -135,7 +137,15 @@ magnitudo_profili="$(wc -c < "$PROFILATA.unitas/profilum.profdata" 2> /dev/null 
     && ! grep -q 'clavis aliena' "$PROFILATA.unitas/profilum.clavis" 2> /dev/null \
     && grep -q '^\[exitus exercitii: 0\]$' "$PROFILATA.unitas/exercitatio.log" 2> /dev/null
 credo $? "VI exercitium cucurrit: profilum ${magnitudo_profili:-0} octeti, clavis renovata"
-textus () { size -m "$1" 2> /dev/null | awk '/Section __text:/ { print $3 }'; }
+# magnitudo sectionis textus: 'size -m' Mach-O; in ELF 'size -A' lineam
+# '.text <magnitudo> <sedes>' dat
+textus () {
+    if [ "$HOSPES" = macos ]; then
+        size -m "$1" 2> /dev/null | awk '/Section __text:/ { print $3 }'
+    else
+        size -A "$1" 2> /dev/null | awk '$1 == ".text" { print $2 }'
+    fi
+}
 textus_planae="$(textus "$T/plana")"
 textus_profilatae="$(textus "$PROFILATA")"
 [ -n "$textus_profilatae" ] && [ "$textus_profilatae" != "$textus_planae" ]

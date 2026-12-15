@@ -32,10 +32,10 @@ else
 fi
 B=build/bearssl_probare
 mkdir -p "$B"
-if clang -std=c99 -O2 -c vendor/bearssl_amalgama.c -o "$B/bearssl.o" 2> "$B/fons.err" \
-    && clang -std=c99 -O2 -Ivendor/bearssl/inc -Ivendor/bearssl/src \
+if clang -std=c99 -D_DEFAULT_SOURCE -O2 -c vendor/bearssl_amalgama.c -o "$B/bearssl.o" 2> "$B/fons.err" \
+    && clang -std=c99 -D_DEFAULT_SOURCE -O2 -Ivendor/bearssl/inc -Ivendor/bearssl/src \
         -o "$B/test_crypto" vendor/bearssl/test/test_crypto.c "$B/bearssl.o" 2> "$B/crypto.err" \
-    && clang -std=c99 -O2 -Ivendor/bearssl/inc -Ivendor/bearssl/src \
+    && clang -std=c99 -D_DEFAULT_SOURCE -O2 -Ivendor/bearssl/inc -Ivendor/bearssl/src \
         -o "$B/test_x509" vendor/bearssl/test/test_x509.c "$B/bearssl.o" 2> "$B/x509.err"; then
     if "$B/test_crypto" all > "$B/crypto.log" 2>&1; then
         echo "  II  test_crypto all OK ($(grep -c 'done' "$B/crypto.log") probationes)"

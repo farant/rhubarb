@@ -61,7 +61,10 @@ INVOLUCRA=(
     "officina/interpretare.sh|officina/build/interpretare|$O/interpretare.c||solum"
 )
 
-sigillum () { stat -f '%i %m' "$1" 2>/dev/null; }
+# sigillum plagulae (inodus, tempus, magnitudo) per hospitem: stat BSD
+# et GNU formis differunt
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hospes.sh"
+sigillum () { hospes_status "$1"; }
 
 for ordo in "${INVOLUCRA[@]}"; do
     IFS='|' read -r inv bin fons args modus <<< "$ordo"

@@ -407,7 +407,10 @@ _differentiam_probare (
     CREDO_AEQUALIS_I32 (st.numeri[ZEPHYRUM].concordes,
         (i32)PINNA_TOML_TEST_CONCORDES);
     CREDO_AEQUALIS_I32 (st.numeri[ZEPHYRUM].sine_auro, ZEPHYRUM);
-    CREDO_MAIOR_I32 (st.numeri[I].concordes, ZEPHYRUM);
+    si (TOML_CORPUS_SILVESTRIA_POSCUNTUR)
+    {
+        CREDO_MAIOR_I32 (st.numeri[I].concordes, ZEPHYRUM);
+    }
     CREDO_AEQUALIS_I32 (st.numeri[I].verdicto_discordes, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (st.numeri[I].valore_discordes, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (st.numeri[I].sine_auro, ZEPHYRUM);
