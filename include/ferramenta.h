@@ -5,6 +5,7 @@
  *   bin/ferramenta horologium nunc         (horologium_instrumentum.h)
  *   bin/ferramenta infigere < plagula      (infixum_instrumentum.h)
  *   bin/ferramenta sigillum plagula...     (sigillum_instrumentum.h)
+ *   bin/ferramenta status -via plagula...  (status_instrumentum.h)
  *
  * CUR: scripta testae instrumenta externa vocabant (jq, perl, bc) quae
  * non in omni machina adsunt. Quodque per instrumentum domus supplere
@@ -30,6 +31,7 @@
 #include "chorda.h"
 #include "piscina.h"
 #include "sigillum_instrumentum.h"
+#include "status_instrumentum.h"
 
 #define FERRAMENTA_BENE  ZEPHYRUM
 #define FERRAMENTA_NON   I
@@ -46,6 +48,7 @@ nomen structura {
             FerramentaIntroitus introitum_legere;
                                  /* plagulas per partes legit */
                  SigillumFluxus fluxus;
+                   StatusLector statum_legere;
                                  /* microsecundae ab aliquo initio */
                             s64 tempus_nunc;
 } FerramentaVocatio;

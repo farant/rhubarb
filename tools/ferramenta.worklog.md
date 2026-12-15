@@ -94,3 +94,30 @@ from lib/friatio). Scripts call it through `tools/sigillum.sh`.
 - Left alone: secretum_mittere.sh (handles a secret, has its own
   fallback, the remote side is sha256sum), its test stub, and `cksum`
   (POSIX, present everywhere).
+
+## 2026-12-15 - status: file facts instead of `stat`
+
+`bin/ferramenta status -via|-inodus|-tempus|-mensura|-modus...
+plagula...` prints the named fields in the order given, one line per
+file. Library: lib/status_instrumentum.c. Scripts reach it through
+tools/hospes.sh: hospes_inodi, hospes_status, hospes_tempus, and new
+hospes_mensura (bytes) and hospes_modus (octal permissions).
+
+- Why named fields: BSD and GNU `stat` share no format letters, and
+  each wrong form fails quietly (GNU `stat -f` describes the file
+  system). One signature in tools/nexus_probationis.sh was empty on
+  Linux for that reason until porta-windows.
+- hospes.sh falls back to the system `stat` when bin/ferramenta is
+  missing or too old. Both ways give the same values, so building the
+  tool in the middle of a run changes nothing.
+- Symbolic links are now followed, also in the fallback (`-L`). Plain
+  `stat` described the link itself. No caller passes a link except
+  silva/scribe.sh, which wants /dev/fd/0 followed.
+- hospes.sh's callers make one call for many files, so the cost stays
+  one process, as before (20 x 270 files: 0.08 s against 0.09 s).
+- Left alone: excubitor.sh (must run alone, copied out of the tree,
+  and already handles both forms), tools/secretum_mittere.sh, and
+  officina/compile_probationes.sh (two `stat -f` lines, used only for
+  the "mutata" count; another branch is working on officina).
+- For a future Windows build: MSVC's stat gives inode 0 for every
+  file, so -inodus would need GetFileInformationByHandle.

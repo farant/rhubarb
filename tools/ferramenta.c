@@ -9,6 +9,8 @@
  *   bin/ferramenta horologium quotiens A B [N]
  *   bin/ferramenta infigere < plagula    (octeti ut corpus seriei C)
  *   bin/ferramenta sigillum [-256|-1|-5] [-nudum] [plagula...]
+ *   bin/ferramenta status -via|-inodus|-tempus|-mensura|-modus...
+ *                         plagula...
  *
  * Hic sola quae mundum externum tangunt: introitus ordinarius (usque
  * ad INTROITUS_MAXIMUS), plagulae, horologium, exitus.
@@ -33,6 +35,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #define PARS_MENSURA       ((memoriae_index)(LXIV * MXXIV))
 #define INTROITUS_MAXIMUS  ((memoriae_index)(XVI * MXXIV * MXXIV))
@@ -133,6 +136,26 @@ _fluere (
 }
 
 interior b32
+_statum_legere (
+     constans character*  via,
+         StatusPlagulae*  status,
+     constans character** causa)
+{
+    structura stat st;
+
+    si (lectiones_stat(via, &st) != ZEPHYRUM)
+    {
+        *causa = strerror(errno);
+        redde FALSUM;
+    }
+    status->inodus   = (i64)st.st_ino;
+    status->mensura  = (i64)st.st_size;
+    status->tempus   = (s64)st.st_mtime;
+    status->modus    = (i32)(st.st_mode & 07777);
+    redde VERUM;
+}
+
+interior b32
 _emittere (
     chorda  textus,
       FILE* canalis)
@@ -163,6 +186,7 @@ principale (
         + I);
     vocatio.introitum_legere  = _introitum_legere;
     vocatio.fluxus            = _fluere;
+    vocatio.statum_legere     = _statum_legere;
     vocatio.tempus_nunc       = _tempus_nunc();
 
     piscina  = piscina_generare_dynamicum("ferramenta",

@@ -433,6 +433,7 @@ declare -a SOURCE_FILES=(
     "lib/statuae.c"
     "lib/statuae_quadrum.c"
     "lib/statuae_repositorium.c"
+    "lib/status_instrumentum.c"
     "lib/stereometria.c"
     "lib/stilus_terminalis.c"
     "lib/stml.c"

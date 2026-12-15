@@ -44,6 +44,18 @@ _fluxus_vacuus (
     redde via == NIHIL;
 }
 
+interior b32
+_statum_fingere (
+     constans character*  via,
+         StatusPlagulae*  status,
+     constans character** causa)
+{
+    memset(status, ZEPHYRUM, magnitudo(*status));
+    status->mensura  = (i64)strlen(via);
+    *causa           = "deest";
+    redde via[ZEPHYRUM] != 'x';
+}
+
 interior vacuum
 _parare (
     CredoContextus* c)
@@ -66,6 +78,7 @@ _vocare (
     vocatio.verba             = verba;
     vocatio.introitum_legere  = introitum_legere;
     vocatio.fluxus            = _fluxus_vacuus;
+    vocatio.statum_legere     = _statum_fingere;
     vocatio.tempus_nunc       = NUNC_FIXUM;
     redde ferramenta_exsequi(&vocatio, responsum, piscina);
 }
@@ -199,6 +212,26 @@ _sectio_sigillum (
 }
 
 interior vacuum
+_sectio_status (
+    CredoContextus* c)
+{
+    constans character* constans duae[]   = { "status", "-mensura",
+        "xyz", "ab" };
+    constans character* constans malum[]  = { "status", "ab" };
+            FerramentaResponsum  r;
+                        Piscina* p;
+
+    p = c->piscina;
+    CREDO_AEQUALIS_S32(_vocare(IV, duae, _introitum_negare, &r, p),
+        FERRAMENTA_NON);
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.exitus, "2\n");
+    CREDO_CHORDA_AEQUALIS_LITERIS(r.nuntius, "status: xyz: deest\n");
+    CREDO_AEQUALIS_S32(_vocare(II, malum, _introitum_negare, &r, p),
+        FERRAMENTA_USUS);
+    CREDO_VERUM(_continet(r.nuntius, "ferramenta status", p));
+}
+
+interior vacuum
 _sectio_usus (
     CredoContextus* c)
 {
@@ -249,6 +282,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "infigere", _sectio_infigere, _parare, NIHIL, NIHIL, NIHIL },
     { "sigillum", _sectio_sigillum, _parare, NIHIL, NIHIL, NIHIL },
+    { "status", _sectio_status, _parare, NIHIL, NIHIL, NIHIL },
     { "usus", _sectio_usus, _parare, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

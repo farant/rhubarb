@@ -26,6 +26,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
+source tools/hospes.sh
 PROFILUM_HORREI="$1"
 SITULA="$2"
 A="${ARCA:-bin/arca}"
@@ -59,7 +60,7 @@ ARCA_ID="$(sed -n 's/^arca init \([0-9A-Z]\{26\}\): claves 1$/\1/p' "$D/init")"
 sed -n 's/^phrasis //p' "$D/init" > "$D/phrasis"
 [ -s "$D/phrasis" ] || fractum "init: phrasis non monstrata"
 sed -i '' '/^phrasis /d' "$D/init" 2>/dev/null || sed -i '/^phrasis /d' "$D/init"
-[ "$(stat -f %Lp "$D/anulus" 2>/dev/null || stat -c %a "$D/anulus")" = "600" ] || fractum "anulus non 0600"
+[ "$(hospes_modus "$D/anulus")" = "600" ] || fractum "anulus non 0600"
 echo "arca temptaminis: $ARCA_ID"
 
 a seal > "$D/seal1" || fractum "seal primus"

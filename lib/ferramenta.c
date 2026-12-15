@@ -5,6 +5,7 @@
 #include "infixum_instrumentum.h"
 #include "json_instrumentum.h"
 #include "sigillum_instrumentum.h"
+#include "status_instrumentum.h"
 #include <string.h>
 
 nomen structura {
@@ -171,6 +172,25 @@ _sigillum (
         ? FERRAMENTA_BENE : FERRAMENTA_NON;
 }
 
+interior s32
+_status (
+    constans FerramentaVocatio* vocatio,
+           FerramentaResponsum* responsum,
+                       Piscina* piscina)
+{
+    s32 status;
+
+    status = status_instrumentum_exsequi(vocatio->numerus,
+        vocatio->verba, vocatio->statum_legere, &responsum->exitus,
+        &responsum->nuntius, piscina);
+    si (status == STATUS_INSTRUMENTUM_USUS)
+    {
+        redde FERRAMENTA_USUS;
+    }
+    redde status == STATUS_INSTRUMENTUM_BENE
+        ? FERRAMENTA_BENE : FERRAMENTA_NON;
+}
+
 
 /* ==================================================
  * Tabula
@@ -194,6 +214,10 @@ hic_manens constans Ferramentum FERRAMENTA[] = {
     { "sigillum",
         "  ferramenta sigillum [-256|-1|-5] [-nudum] [plagula...]\n",
         _sigillum },
+    { "status",
+        "  ferramenta status -via|-inodus|-tempus|-mensura|-modus..."
+        " plagula...\n",
+        _status },
     { NIHIL, NIHIL, NIHIL }
 };
 

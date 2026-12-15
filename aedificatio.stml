@@ -483,6 +483,7 @@
     <ingressus genus="fasciculus" via="silva/instrumenta/principalia/nexus.c"/>
     <ingressus genus="fasciculus" via="silva/instrumenta/principalia/nexus_percursus.c"/>
     <ingressus genus="fasciculus" via="silva/nexus.sh"/>
+    <ingressus genus="fasciculus" via="tools/hospes.sh"/>
     <ingressus genus="plagulae" via="silva" suffixa="nexus_fontes_generata.sh"/>
     <exitus via="build/capsula_corpus_silicis.c" provenientia="regeneratio"/>
     <exitus via="build/capsula_corpus_silicis.h" provenientia="regeneratio"/>

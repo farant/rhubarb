@@ -55,9 +55,9 @@ fi
 # vacua sine querela (2026-09-03: probatio_md_canon.c ita periit)
 # macOS: stat /dev/fd/0 devicem devfs reddit sed inodum plagulae subiacentis -
 # ergo inodus solus conferitur (-ef devicem quoque confert et fallit)
-# Linux: /dev/fd/0 nexus symbolicus est, ergo -L (nexum sequi); forma
-# GNU prima, BSD si illa deficit
-_inodus () { stat -L -c %i "$1" 2>/dev/null || stat -f %i "$1" 2>/dev/null; }
+# Linux: /dev/fd/0 nexus symbolicus est - hospes_inodi nexum sequitur
+source "$RADIX_DIR/tools/hospes.sh"
+_inodus () { hospes_inodi "$1" | cut -d" " -f1; }
 if [ -f "$ABSOLUTA" ] && [ -f /dev/fd/0 ] && [ "$(_inodus /dev/fd/0)" = "$(_inodus "$ABSOLUTA")" ]; then
     echo "scribe: stdin est plagula ipsa ($VIA) - truncaretur ante lectionem; nihil scriptum" >&2
     exit 2
