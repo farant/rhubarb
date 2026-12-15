@@ -345,14 +345,14 @@ _sigillum_probare (
     /* --- systema ISO+POSIX (exemplar interpretare) --- */
     CREDO_GRADUS ("Praeparans systema + capita");
     {
-        character  via_iso[CCLVI];
-        character  via_posix[CCLVI];
-             long  m_iso    = 0L;
-             long  m_posix  = 0L;
-        character* fons_iso;
-        character* fons_posix;
-        character* fons_sys;
-             long  mensura_sys;
+                 character  via_iso[CCLVI];
+                 character  via_posix[CCLVI];
+                      long  m_iso    = 0L;
+                      long  m_posix  = 0L;
+                 character* fons_iso;
+        constans character* fons_posix;
+                 character* fons_sys;
+                      long  mensura_sys;
 
         sprintf(via_iso, "%s/silva/fontes/systema_c89.h",
             radix_repositorii);
@@ -367,6 +367,43 @@ _sigillum_probare (
         si (fons_iso == NIHIL || fons_posix == NIHIL)
         {
             redde;   /* assertio supra fracta: sectio FRACTA */
+        }
+        /* lexicon hospitis (M6 I.3), ut oneratores mundi */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  via_plena[CCLVI];
+                          character  causa[CCLVI];
+                               long  m_hospitis   = 0L;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis;
+
+                sprintf(via_plena, "%s/%s", radix_repositorii,
+                    via_hospitis);
+                fons_hospitis = _plagulam_legere_cruda(piscina_ctx,
+                    via_plena, &m_hospitis);
+                CREDO_NON_NIHIL (fons_hospitis);
+                si (fons_hospitis == NIHIL)
+                {
+                    redde;
+                }
+                compositum = silva_lexicon_hospitis_componere(
+                    piscina_silvae_ctx, fons_posix, (i32)m_posix,
+                    fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                CREDO_NON_NIHIL (compositum);
+                si (compositum == NIHIL)
+                {
+                    redde;
+                }
+                fons_posix  = compositum;
+                m_posix     = (long)m_compositi;
+            }
         }
         mensura_sys = m_iso + 1L + m_posix;
         fons_sys = (character*)piscina_allocare(piscina_ctx,

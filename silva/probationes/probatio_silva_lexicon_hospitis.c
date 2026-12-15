@@ -1,0 +1,380 @@
+/* probatio_silva_lexicon_hospitis.c - lexicon systematis pro hospite
+ * (silva/fontes/silva_lexicon_hospitis.h; officina M6 gradus 1, opus 3)
+ *
+ * Par SYNTHETICUM (commune + supplementum) regulam ipsam probat:
+ * substitutio, eadem, abest, nondum, congruentia titulo ET numero
+ * occurrentiae, errores nominati. Deinde par REALE: systema_posix.h
+ * cum systema_linux.h componitur, et in hospite sine supplemento
+ * textus communis octeto non mutatur.
+ */
+#include "latina.h"
+#include "piscina.h"
+#include "chorda.h"
+#include "filum.h"
+#include "credo.h"
+#include "silva_lexicon.h"
+#include "silva_lexicon_hospitis.h"
+#include <stdio.h>
+#include <string.h>
+
+hic_manens constans character COMMUNE[] =
+    "/* praefatio communis */\n"
+    "/* <sectio semper=\"verum\"/> */\n"
+    "typedef int BASIS_COMMUNIS;\n"
+    "/* ====\n"
+    " * <sectio caput=\"sys/a.h\"/>\n"
+    " * ==== */\n"
+    "int AAA_COMMUNIS(void);\n"
+    "/* <sectio caput=\"u.h\"/> prima */\n"
+    "int U_PRIMA_COMMUNIS(void);\n"
+    "/* <sectio caput=\"sys/b.h\" poscit=\"sys/a.h\"/> */\n"
+    "int B_COMMUNIS(void);\n"
+    "/* <sectio caput=\"u.h\"/> secunda */\n"
+    "int U_SECUNDA_COMMUNIS(void);\n"
+    "/* <sectio caput=\"mac.h\"/> */\n"
+    "int MAC_COMMUNIS(void);\n";
+
+hic_manens constans character SUPPLEMENTUM[] =
+    "/* praefatio supplementi */\n"
+    "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+    "/* <sectio caput=\"sys/a.h\"/> */\n"
+    "int A_HOSPITIS(void);\n"
+    "/* <sectio caput=\"u.h\" nondum=\"verum\"/> */\n"
+    "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+    "/* <sectio caput=\"u.h\"/> */\n"
+    "int U_SECUNDA_HOSPITIS(void);\n"
+    "/* <sectio caput=\"mac.h\" abest=\"verum\"/> */\n";
+
+/* locus primus 'textus' in effusione, aut -1 */
+interior s32
+_locus (
+    constans character* effusio,
+                   i32  m,
+    constans character* textus)
+{
+    i32 n = (i32)strlen(textus);
+    i32 k;
+
+    si (effusio == NIHIL)
+    {
+        redde -I;
+    }
+    per (k = ZEPHYRUM; k + n <= m; k++)
+    {
+        si (memcmp(effusio + k, textus, (memoriae_index)n) == ZEPHYRUM)
+        {
+            redde (s32)k;
+        }
+    }
+    redde -I;
+}
+
+interior b32
+_continet (
+    constans character* effusio,
+                   i32  m,
+    constans character* textus)
+{
+    redde _locus(effusio, m, textus) >= ZEPHYRUM;
+}
+
+interior constans character*
+_componere (
+    constans character* commune,
+    constans character* hospitis,
+               Piscina* piscina,
+                   i32* m,
+                   i32* nondum,
+             character* causa)
+{
+    causa[ZEPHYRUM]  = 'x';
+    causa[I]         = '\0';
+    redde silva_lexicon_hospitis_componere(piscina, commune,
+        (i32)strlen(commune), hospitis,
+        hospitis != NIHIL ? (i32)strlen(hospitis) : ZEPHYRUM, m,
+        nondum, causa, CCLVI);
+}
+
+
+    /* ==================================================
+     * HOSPES: nomen nativum, via supplementi
+     * ================================================== */
+
+interior vacuum
+_sectio_hospes (
+    CredoContextus* c)
+{
+    constans character* nativus = silva_lexicon_hospes_nativus();
+
+    (vacuum)c;
+    CREDO_NON_NIHIL (nativus);
+    CREDO_VERUM (   strcmp(nativus, "macos") == ZEPHYRUM
+                 || strcmp(nativus, "linux") == ZEPHYRUM
+                 || strcmp(nativus, "windows") == ZEPHYRUM);
+#if defined(__APPLE__)
+    CREDO_VERUM (strcmp(nativus, "macos") == ZEPHYRUM);
+#elif defined(__linux__)
+    CREDO_VERUM (strcmp(nativus, "linux") == ZEPHYRUM);
+#endif
+    CREDO_NIHIL (silva_lexicon_hospitis_via("macos"));
+    CREDO_NON_NIHIL (silva_lexicon_hospitis_via("linux"));
+    si (silva_lexicon_hospitis_via("linux") != NIHIL)
+    {
+        CREDO_VERUM (strcmp(silva_lexicon_hospitis_via("linux"),
+            "silva/fontes/systema_linux.h") == ZEPHYRUM);
+    }
+    CREDO_NIHIL (silva_lexicon_hospitis_via("ignotus"));
+    CREDO_NIHIL (silva_lexicon_hospitis_via(NIHIL));
+}
+
+
+    /* ==================================================
+     * SINE SUPPLEMENTO: textus communis ipse, nullo octeto mutato
+     * ================================================== */
+
+interior vacuum
+_sectio_sine_supplemento (
+    CredoContextus* c)
+{
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  m       = XCIX;
+                   i32  nondum  = XCIX;
+
+    e = _componere(COMMUNE, NIHIL, c->piscina, &m, &nondum, causa);
+    CREDO_VERUM (e == COMMUNE);
+    CREDO_VERUM (m == (i32)strlen(COMMUNE));
+    CREDO_VERUM (nondum == ZEPHYRUM);
+    CREDO_VERUM (causa[ZEPHYRUM] == '\0');
+}
+
+
+    /* ==================================================
+     * REGULA: substitutio, eadem, abest, nondum, occurrentia
+     * ================================================== */
+
+interior vacuum
+_sectio_regula (
+    CredoContextus* c)
+{
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  m       = ZEPHYRUM;
+                   i32  nondum  = XCIX;
+
+    e = _componere(COMMUNE, SUPPLEMENTUM, c->piscina, &m, &nondum,
+        causa);
+    CREDO_NON_NIHIL (e);
+    si (e == NIHIL)
+    {
+        redde;
+    }
+    CREDO_VERUM (m == (i32)strlen(e));
+    CREDO_VERUM (causa[ZEPHYRUM] == '\0');
+    CREDO_VERUM (nondum == I);
+
+    /* praefatio communis manet, supplementi non intrat */
+    CREDO_VERUM (_locus(e, m, "/* praefatio communis */") == ZEPHYRUM);
+    CREDO_VERUM (!_continet(e, m, "praefatio supplementi"));
+
+    /* eadem: textus communis manet */
+    CREDO_VERUM (_continet(e, m, "BASIS_COMMUNIS"));
+    CREDO_VERUM (_continet(e, m, "B_COMMUNIS"));
+
+    /* substitutio: textus hospitis pro communi, commentarius
+     * notans plurium linearum totus cedit */
+    CREDO_VERUM (_continet(e, m, "A_HOSPITIS"));
+    CREDO_VERUM (!_continet(e, m, "AAA_COMMUNIS"));
+    CREDO_VERUM (!_continet(e, m, "===="));
+
+    /* occurrentia: responsum primum u.h primam tangit (nondum),
+     * secundum secundam (substitutio) */
+    CREDO_VERUM (_continet(e, m, "U_PRIMA_COMMUNIS"));
+    CREDO_VERUM (_continet(e, m, "U_SECUNDA_HOSPITIS"));
+    CREDO_VERUM (!_continet(e, m, "U_SECUNDA_COMMUNIS"));
+
+    /* abest: sectio tota omissa, cum signo suo */
+    CREDO_VERUM (!_continet(e, m, "MAC_COMMUNIS"));
+    CREDO_VERUM (!_continet(e, m, "mac.h"));
+
+    /* signa responsorum nudorum (eadem, nondum, abest) non intrant */
+    CREDO_VERUM (!_continet(e, m, "eadem="));
+    CREDO_VERUM (!_continet(e, m, "nondum="));
+    CREDO_VERUM (!_continet(e, m, "abest="));
+
+    /* ordo textus communis servatur */
+    CREDO_VERUM (   _locus(e, m, "BASIS_COMMUNIS")
+                 < _locus(e, m, "A_HOSPITIS"));
+    CREDO_VERUM (   _locus(e, m, "A_HOSPITIS")
+                 < _locus(e, m, "U_PRIMA_COMMUNIS"));
+    CREDO_VERUM (   _locus(e, m, "U_PRIMA_COMMUNIS")
+                 < _locus(e, m, "B_COMMUNIS"));
+    CREDO_VERUM (   _locus(e, m, "B_COMMUNIS")
+                 < _locus(e, m, "U_SECUNDA_HOSPITIS"));
+
+    /* textus compositus derivationi sectionum servit: sys/b.h
+     * poscit sys/a.h, et a est NUNC textus hospitis */
+    {
+        constans character* plagula = "#include <sys/b.h>\n";
+                 character* d;
+                       i32  dm       = ZEPHYRUM;
+
+        d = silva_lexicon_posix_derivare(e, m, plagula,
+            (i32)strlen(plagula), c->piscina, &dm);
+        CREDO_VERUM (_continet(d, dm, "B_COMMUNIS"));
+        CREDO_VERUM (_continet(d, dm, "A_HOSPITIS"));
+        CREDO_VERUM (_continet(d, dm, "BASIS_COMMUNIS"));
+        CREDO_VERUM (!_continet(d, dm, "U_PRIMA_COMMUNIS"));
+    }
+}
+
+
+    /* ==================================================
+     * ERRORES: sectio sine responso, responsum sine sectione
+     * ================================================== */
+
+interior vacuum
+_sectio_errores (
+    CredoContextus* c)
+{
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  m       = ZEPHYRUM;
+                   i32  nondum  = ZEPHYRUM;
+
+    /* u.h secunda responso caret */
+    e = _componere(COMMUNE,
+        "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" eadem=\"verum\"/> */\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa, "sectio sine responso: u.h (2)")
+        == ZEPHYRUM);
+
+    /* basis (semper) responso caret */
+    e = _componere(COMMUNE,
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" eadem=\"verum\"/> */\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa, "sectio sine responso: semper (1)")
+        == ZEPHYRUM);
+
+    /* responsum sectioni quae in communi non est */
+    e = _componere(COMMUNE,
+        "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"aliena.h\" eadem=\"verum\"/> */\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa, "responsum sine sectione: aliena.h (1)")
+        == ZEPHYRUM);
+
+    /* responsum tertium u.h, sectiones duae */
+    e = _componere(COMMUNE,
+        "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" eadem=\"verum\"/> */\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa, "responsum sine sectione: u.h (3)")
+        == ZEPHYRUM);
+
+    /* supplementum vacuum: sectio prima nominatur */
+    e = _componere(COMMUNE, "", c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa, "sectio sine responso: semper (1)")
+        == ZEPHYRUM);
+
+    /* signum 'eadem' CUM textu: ambiguum, recusatur */
+    e = _componere(COMMUNE,
+        "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+        "typedef int FURTIVUS;\n"
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" eadem=\"verum\"/> */\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa, "responsum nudum cum textu: semper (1)")
+        == ZEPHYRUM);
+}
+
+
+    /* ==================================================
+     * REALE: systema_posix.h cum systema_linux.h
+     * ================================================== */
+
+interior vacuum
+_sectio_reale (
+    CredoContextus* c)
+{
+       chorda commune     =
+           filum_legere_totum("silva/fontes/systema_posix.h",
+                              c->piscina);
+       chorda supplementum  =
+           filum_legere_totum("silva/fontes/systema_linux.h",
+                              c->piscina);
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  m       = ZEPHYRUM;
+                   i32  nondum  = XCIX;
+
+    CREDO_VERUM (commune.mensura > ZEPHYRUM);
+    CREDO_VERUM (supplementum.mensura > ZEPHYRUM);
+    si (commune.mensura <= ZEPHYRUM || supplementum.mensura <= ZEPHYRUM)
+    {
+        redde;
+    }
+    causa[ZEPHYRUM] = '\0';
+    e = silva_lexicon_hospitis_componere(c->piscina,
+        (constans character*)commune.datum, (i32)commune.mensura,
+        (constans character*)supplementum.datum,
+        (i32)supplementum.mensura, &m, &nondum, causa, CCLVI);
+    CREDO_NON_NIHIL (e);
+    CREDO_VERUM (causa[ZEPHYRUM] == '\0');
+    si (e == NIHIL)
+    {
+        imprimere("  causa: %s\n", causa);
+        redde;
+    }
+    /* opus 3: supplementum LIII signa 'nondum' fert, ergo textus
+     * compositus = communis ad octetum. Opus 4 numerum ad zephyrum
+     * ducit; tunc hae duae assertiones cum eo mutantur. */
+    CREDO_VERUM (nondum == LIII);
+    CREDO_VERUM (m == (i32)commune.mensura);
+    CREDO_VERUM (memcmp(e, commune.datum, (memoriae_index)m)
+        == ZEPHYRUM);
+}
+
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "hospes", _sectio_hospes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sine supplemento", _sectio_sine_supplemento, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "regula", _sectio_regula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "errores", _sectio_errores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reale", _sectio_reale, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("silva_lexicon_hospitis", SECTIONES);
+}

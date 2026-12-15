@@ -7390,3 +7390,42 @@ silva/instrumenta/silva_amalgama.worklog.md.
 Left for others: tessera's amalgam has the same one-host problem
 on Ubuntu (the port session's open item); the same policy line
 would solve it, not done here.
+
+### 2026-12-15 - M6 I.3: the host-aware lexicon loader
+
+Fran approved the header ("yes, that looks good to me") and the
+implementation ("yes, that sounds great").
+
+New module silva/fontes/silva_lexicon_hospitis.{c,h}: three
+functions (native host name, path of the host's supplement, compose
+common text + supplement). New file silva/fontes/systema_linux.h:
+one answer per section of systema_posix.h, all 53 `nondum` for now,
+so the composed text on Linux equals the common text byte for byte;
+Task 4 replaces them and is done at zero. Two changes from the
+plan's wording, both shown to Fran first: sections match by title
+and occurrence number (titles repeat), and the "same / differs"
+lists are marks in the supplement instead of lists in C.
+
+The six sites go through it: praeparator.c (also watches the
+supplement's mtime), cursor.c, fusor.c, interpretare.c,
+census_nativus.c, probatio_officina_vindex.c. On the Mac there is
+no supplement, so none of them reads a second file.
+
+Changed after the header was approved: the compose function returns
+`constans character*`; a bare mark followed by text is an error.
+
+Measured. Mac: new suite 58 assertions green (red first: 14 of 26
+failing against a stub), silva 58/58, officina 20/20, cursor gate
+229/229, census 88.1 % (floor 88), auspex CERTIFICATAE, both
+amalgams VERIFICATUM (silva 40/40, officina 81/81), NOVA 0, examen
+ACCIPE on nine files, generata sana. Ubuntu 24.04 (diff applied on
+6f25e8dc4): new suite and probatio_silva_lexicon green with host
+`linux` and the real pair, both amalgams VERIFICATUM (officina
+81/81).
+
+Not covered: no officina tool was RUN on Ubuntu with the loader.
+`./officina/interpretare.sh` compiles all objects there and then
+fails at link for want of `-lm` (sin, cos, sqrt...), which is the
+launcher's own gap and belongs to Task 5/6. So the refusal path
+("lexicon hospitis: ...") in the tools is compiled but not exercised
+on Linux. Notes: silva/fontes/silva_lexicon_hospitis.worklog.md.
