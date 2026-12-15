@@ -1087,8 +1087,8 @@ hic_manens constans VitiumSperatum VITIA_FORMAE[] = {
     { "separator_iteratus.gabc",
           "separator_iteratus.gabc:5:1: monitum: separator '%%' iteratus: commentarium putatur\n",
         { (s32)GABC_SEPARATOR_ITERATUS, -I } },
-    { "nul.gabc",
-          "nul.gabc:4:9: vitium: character in notis ignotus\n",
+    { "nullus.gabc",
+          "nullus.gabc:4:9: vitium: character in notis ignotus\n",
         { (s32)GABC_NOTA_IGNOTA, -I } },
     { "valor_apertus.gabc",
           "valor_apertus.gabc:3:13: vitium: valor capitis non clausus (';;' deest)\n",
@@ -1174,7 +1174,7 @@ _vitia_formae_probare (
     /* lectio pergit post vitium */
     g = _legere_fixum(c, "vitia_formae/parenthesis_aperta.gabc");
     CREDO_AEQUALIS_I32 (g->numerus_notarum, (i32)II);
-    g = _legere_fixum(c, "vitia_formae/nul.gabc");
+    g = _legere_fixum(c, "vitia_formae/nullus.gabc");
     CREDO_AEQUALIS_I32 (g->numerus_syllabarum, (i32)III);
     CREDO_AEQUALIS_I32 (g->numerus_notarum, (i32)III);
     g = _legere_fixum(c, "vitia_formae/separator_iteratus.gabc");
@@ -1240,7 +1240,7 @@ hic_manens constans character* FIXA_OMNIA[] = {
     "vitia_formae/uncinus_apertus.gabc",
     "vitia_formae/sine_separatore.gabc",
     "vitia_formae/separator_iteratus.gabc",
-    "vitia_formae/nul.gabc",
+    "vitia_formae/nullus.gabc",
     "vitia_formae/valor_apertus.gabc",
     "vitia_formae/clavis_mala.gabc",
     "vitia_formae/alteratio_sine_positione.gabc",

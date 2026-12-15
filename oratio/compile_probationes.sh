@@ -12,7 +12,8 @@ fi
 # initium scripti (2026-10-22): mensor_suitae 'totum' hinc metitur, ut
 # praevolatus (totum - compilatio - cursus) PRAEPARATIONEM obiectorum
 # ante ansam probationum nominet (olim ab ansa ipsa - invisa)
-SUITA_INITIUM="$(perl -MTime::HiRes -e 'print Time::HiRes::time')"
+source "$(dirname "$0")/../tools/horologium.sh"
+SUITA_INITIUM="$(hor_nunc)"
 
 # oratio/compile_probationes.sh - Probationes orationis (cliens quartus materiae)
 #
@@ -40,6 +41,8 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# HOSPES (tools/hospes.sh): variantes fontium, inodi, nuclei per hospitem
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 
 declare -a INCLUDE_FLAGS=(
@@ -89,6 +92,11 @@ declare -a RADIX_FONTES=(
     "filum"
     "processus_posix"
 )
+# Extra macOS: variantes posix. Variantes macOS capita Apple
+# includunt; nomina solum mutantur (suffixum _macos -> _posix).
+if [ "$HOSPES" != "macos" ]; then
+    RADIX_FONTES=("${RADIX_FONTES[@]/%_macos/_posix}")
+fi
 
 FILTER="${1:-}"
 
@@ -155,11 +163,11 @@ for src in "$ORATIO_DIR"/probationes/*.c; do
     case "$base" in probatio_*) continue ;; esac
     _obiectum_addere "$src" "$BUILD_DIR/$base.o"
 done
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _cursor_plures_currere "$VOCATIONES"; then
     echo "FRACTA: obiecta (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 
 # INDEX SYMBOLORUM (build/nexus.tsv) SANATUS ante portas (2026-09-07):

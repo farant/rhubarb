@@ -329,6 +329,7 @@
     <forma textus="orientationis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="orientationem" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="orientatione" casus="ablativus" numerus="singularis" genus="femininum"/>
+    <forma textus="orientationes" casus="nominativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="polynomium" lingua="latina" classis="substantivum" nota="Neolatina: polynomium (Gk. poly + Lat. nomen), expressio multorum terminorum; WORDS caret">
     <forma textus="polynomium" casus="nominativus" numerus="singularis" genus="neutrum"/>
@@ -1146,6 +1147,11 @@
   <vocabulum lemma="clear" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri EV_CLEAR (kqueue: nota semel redditur); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="tcgetpgrp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (grex processuum frontalis terminalis); systema_posix.h 2026-10-26 pro pseudoterminale_posix (vicus quies T2b)"/>
   <vocabulum lemma="symlink" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (nexum symbolicum creare); systema_posix.h 2026-09-14 pro probatio_filum"/>
+  <vocabulum lemma="readlink" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (scopum nexus symbolici legere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
+  <vocabulum lemma="mprotect" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tutelam paginarum mutare); systema_posix.h 2026-12-14 pro memoria_exsecutabilis_posix"/>
+  <vocabulum lemma="utimensat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tempora plagulae nanosecundis ponere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
+  <vocabulum lemma="enametoolong" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (via nimis longa); systema_posix.h 2026-12-14 pro clonatio_posix"/>
+  <vocabulum lemma="enotsup" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (operatio non sustenta); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enoent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen macri errno POSIX (via non exsistit); systema_posix.h 2026-09-14 pro filum_arborem_delere"/>
   <vocabulum lemma="numerichost" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri POSIX AI_NUMERICHOST (getaddrinfo: IP litteralis solum, numquam obstat); systema_posix.h 2026-10-22 pro nomina_posix.c"/>
   <vocabulum lemma="numericserv" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri POSIX AI_NUMERICSERV (getaddrinfo: servitium numericum); systema_posix.h 2026-10-22 pro nomina_posix.c"/>
@@ -1963,6 +1969,9 @@
 
   <vocabulum lemma="phrasis" lingua="latina" classis="substantivum" nota="Latina (Quintilianus, Seneca): phrasis, -is f. ex Gr. phrasis - dictio, modus loquendi; hic phrasis schedulae ut persona eam scripsit (include/recursus.h, pensa K1)">
     <forma textus="phrasis" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phrasim" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phrasi" casus="ablativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phrases" casus="nominativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="aetherophonum" lingua="latina" classis="substantivum" nota="Latina nova (aetherophonum, -i n.; aether + phonum, ut 'etherphone' Termen 1920): theremin - latus vici sonus-spec S5c (include/aetherophonum.h); WORDS caret">
     <forma textus="aetherophonum" casus="nominativus" numerus="singularis" genus="neutrum"/>
@@ -2160,9 +2169,137 @@
   <vocabulum lemma="partialis" lingua="latina" classis="adiectivum" nota="partialis, -e (Latina posterior, ex pars): partiale = sonus partialis, frequentia una in spectro soni (fundamentalis et superiores), include/auris.h"><forma textus="partialis"/><forma textus="partiale"/><forma textus="partialia"/><forma textus="partialium"/></vocabulum>
   <vocabulum lemma="spectrogramma" lingua="latina" classis="substantivum" nota="spectrogramma, -atis n. (vox domus ut diagramma, ex spectrum + gramma): imago spectri per tempus, frequentia contra tempus, colore energia (include/auris.h, include/auris_pictura.h)"><forma textus="spectrogramma"/><forma textus="spectrogrammatis"/><forma textus="spectrogrammata"/></vocabulum>
   <vocabulum lemma="luminositas" lingua="latina" classis="substantivum" nota="luminositas, -atis f. (Latina media, 'claritas'): luminositas coloris, 0.2126 R + 0.7152 G + 0.0722 B; scala colorum auris stricte crescens (lib/auris_pictura.c)"><forma textus="luminositas"/><forma textus="luminositatis"/><forma textus="luminositatem"/></vocabulum>
+  <vocabulum lemma="profilum" lingua="latina" classis="substantivum" nota="profilum, -i n. (vox domus, ex It. profilo; iam in mandato '-profilum' horrei): plagula parva quae instrumento dicit ubi res sint - profilum arcae horreum, situlam, anulum et volumina nominat, nullum secretum tenet (include/arca_instrumentum.h, arca-plan-2 T10)"><forma textus="profilum"/><forma textus="profili"/><forma textus="profilo"/><forma textus="profila"/></vocabulum>
   <vocabulum lemma="installo" lingua="latina" classis="verbum" nota="installo, -are (Lat. medii aevi: in stallum ponere): tractatorem signorum aut instrumentum in locum suum ponere (officina/fontes/officina_effugium.c _signa_installare)">
     <forma textus="installare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
     <forma textus="installatio" nota="nomen actionis"/>
     <forma textus="installationes" nota="nomen actionis, pluralis (officina_effugium_installationes)"/>
   </vocabulum>
+  <vocabulum lemma="idct" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="IDCT (transformatio cosinus discreta inversa): abbreviatio JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dqt" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DQT (Define Quantization Table): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dht" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DHT (Define Huffman Table): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="sof" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="SOF (Start Of Frame): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="sos" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="SOS (Start Of Scan): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="soi" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="SOI (Start Of Image): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dnl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DNL (Define Number of Lines): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="dri" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="DRI (Define Restart Interval): signum JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="rst" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="RST (signum restitutionis JPEG, RST0-RST7); imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="mcu" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="MCU (Minimum Coded Unit): unitas codificata minima JPEG; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="pnm" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="PNM (portable anymap: PPM/PGM): forma imaginis cruda, aurea djpeg; imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="ppm" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="PPM (portable pixmap): forma imaginis RGB cruda quam cjpeg legit; probatio_imago_velocitas_benchmark 2026-12-01"/>
+  <vocabulum lemma="adobe" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adobe: nomen proprium signi APP14 JPEG (transformatio coloris 0 = RGB); imago_jpeg 2026-12-01"/>
+  <vocabulum lemma="adam7" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Adam7 (Adam M. Costello): nomen proprium intertexturae PNG septem transituum, imago_png_lector 2026-12-01"/>
+  <vocabulum lemma="paeth" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Paeth (Alan W. Paeth): nomen proprium, filtrum PNG IV (praedictor Paeth), imago_png_lector 2026-12-01"/>
+  <vocabulum lemma="jpeg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="JPEG (Joint Photographic Experts Group): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="heif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HEIF (High Efficiency Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="avif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="AVIF (AV1 Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="webp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="WebP: forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="gif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="GIF (Graphics Interchange Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="bmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="BMP (bitmap Windows): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="tiff" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="TIFF (Tagged Image File Format): forma imaginis (abbreviatio aliena), imago_forma.h agnoscit, imago decodificatores 2026-11-30"/>
+  <vocabulum lemma="decodificator" lingua="latina" classis="substantivum" nota="vox domus (nomen agentis ex decodificare, verbo domus: sonus_wav_decodificare), par codificatoris: qui octetos formae in pixela vertit; sedes include/imago_forma.h (IMAGO_DECODIFICATOR_VERSIO), imago decodificatores 2026-11-30">
+    <forma textus="decodificator" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="decodificatores" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="scansio" lingua="latina" classis="substantivum" nota="Latinum classicum (scandere; scansio versuum): hic scansio JPEG (SOS cum datis entropiae); imago_jpeg 2026-12-01">
+    <forma textus="scansio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scansiones" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="scansionum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="sequentialis" lingua="latina" classis="adiectivum" nota="Latinum seriorum (sequi): JPEG sequentialis (scansio una per componentem ordine), contra progressivum; imago_jpeg 2026-12-01">
+    <forma textus="sequentialis" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="sequentiale" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="sequentialia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="progressivus" lingua="latina" classis="adiectivum" nota="Latinum seriorum (progredi): JPEG progressivus (scansiones plures, coefficientes per gradus); imago_jpeg 2026-12-01">
+    <forma textus="progressivus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="progressiva" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="progressivum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="perspicuitas" lingua="latina" classis="substantivum" nota="vox classica (Cicero: perspicuitas, 'pelluciditas'); hic fragmentum PNG tRNS - valores coloris perspicui (alpha 0) aut alpha tabulae colorum; sedes lib/imago_png_lector.c, imago decodificatores T4 2026-12-01">
+    <forma textus="perspicuitas" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="perspicuitatis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="verritio" lingua="latina" classis="substantivum" nota="vox domus ex verrere ('everrere, percurrere'): verritio datorum - omne praefixum aut omnis positus ordine probatus (Anglice 'sweep'); probatio_imago_hostilis, imago decodificatores T10 2026-12-01">
+    <forma textus="verritio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="verritionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="subsampulatio" lingua="latina" classis="substantivum" nota="vox domus: subsampulatio chromae JPEG (4:4:4, 4:2:2, 4:2:0) - specimina componentis rarius quam lucis capta; in commentariis lib/imago_jpeg.c iam adhibita, imago decodificatores T10 2026-12-01">
+    <forma textus="subsampulatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="subsampulationes" casus="nominativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="exif" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="EXIF (Exchangeable Image File Format): metadata photographiae in capsa TIFF; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="ifd" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="IFD (Image File Directory): index introituum TIFF/EXIF; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="iccp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="iCCP: fragmentum PNG profili ICC compressi; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="profilum" lingua="latina" classis="substantivum" nota="Neolatina (profilum, Lexicon Recentis Latinitatis): hic profilum coloris ICC (sRGB, Display P3); imago_profilum 2026-12-02">
+    <forma textus="profilum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="profili" casus="genitivus" numerus="singularis" genus="neutrum"/>
+    <forma textus="profilo" casus="ablativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="profila" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="deminutor" lingua="latina" classis="substantivum" nota="nomen agentis ex deminuere (Latinum seriorum): qui imaginem deminuit; imago_deminutio 2026-12-02">
+    <forma textus="deminutor" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="deminutoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="deminutori" casus="dativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="deminutorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="oriento" lingua="latina" classis="verbum" nota="Neolatina (orientare, ad orientem vertere; hic imaginem erigere per orientationem EXIF); imago_orientatio 2026-12-02">
+    <forma textus="orientare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
+  </vocabulum>
+  <vocabulum lemma="gps" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="GPS (Global Positioning System): IFD GPS in EXIF, cuius praesentia sola legitur (D6); imago_photographica 2026-12-02"/>
+  <vocabulum lemma="xmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="XMP (Extensible Metadata Platform): segmentum APP1 metadatorum Adobe; imago_photographica 2026-12-02"/>
+  <vocabulum lemma="oneratio" lingua="latina" classis="substantivum" nota="oneratio, -onis (Latinum seriorum): impositio oneris; hic oneratio segmenti, octeti post caput (payload); imago_profilum 2026-12-02">
+    <forma textus="oneratio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="onerationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="datetimeoriginal" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF DateTimeOriginal (0x9003): tempus captionis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="offsettimeoriginal" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF OffsetTimeOriginal (0x9011): offset zonae captionis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="subsectimeoriginal" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF SubSecTimeOriginal (0x9291): fractiones secundi captionis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="datetime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF DateTime (0x0132); etiam typi temporis nomen; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="subsectime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF SubSecTime (0x9290); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="subsec" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="praefixum tagorum EXIF SubSec*; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="offsettime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag EXIF OffsetTime (0x9010); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="yresolution" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag TIFF YResolution (0x011B); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="imagemagick" lingua="anglica" classis="nomen-proprium" contextus="anglicus" nota="ImageMagick (instrumentum imaginum externum, solum in probationibus/mensuris); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="xmllint" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="xmllint (libxml2), instrumentum externum comparationis; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="memchr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio C memchr (string.h); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="mdimport" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="mdimport (macOS Spotlight), instrumentum inspectionis metadatorum; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="psnr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="PSNR (peak signal-to-noise ratio), mensura similitudinis imaginum; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="app1" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="segmentum JPEG APP1 (Exif, XMP); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="app2" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="segmentum JPEG APP2 (ICC_PROFILE, MPF); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="mpf" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="MPF (Multi-Picture Format): imagines secundariae in JPEG; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="ifd0" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="IFD0 TIFF/EXIF (directorium imaginis primae); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="ifd1" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="IFD1 TIFF/EXIF (directorium imaguncula); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="hdr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="HDR (high dynamic range); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="sdr" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="SDR (standard dynamic range); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="cicp" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="fragmentum PNG cICP (code points coloris, H.273); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="wtpt" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag ICC wtpt (punctum album); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="rxyz" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="tag ICC rXYZ (primaria rubra); imago_photographica 2026-12-04"/>
+  <vocabulum lemma="s15fixed16" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="typus ICC s15Fixed16Number; imago_photographica 2026-12-04"/>
+  <vocabulum lemma="msvc" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="compilator Microsoft Visual C (cl.exe); porta Windows 2026-12-09"/>
+  <vocabulum lemma="ntfs" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="systema plagularum Windows; directoria alphabetice enumerat; porta Windows 2026-12-09"/>
+  <vocabulum lemma="wsl2" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="Windows Subsystem for Linux, versio II; porta Windows 2026-12-09"/>
+  <vocabulum lemma="win64" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="Windows LXIV bitorum; porta Windows 2026-12-09"/>
+  <vocabulum lemma="llp64" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="exemplar datorum Win64: long XXXII bitorum, long long et monstrator LXIV; porta Windows 2026-12-09"/>
+  <vocabulum lemma="vcvars" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="vcvars64.bat: scriptum ambitus Visual Studio; porta Windows 2026-12-09"/>
+  <vocabulum lemma="vswhere" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="vswhere.exe: inventor installationum Visual Studio; porta Windows 2026-12-09"/>
+  <vocabulum lemma="readdir" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX enumerationis directorii; porta Windows 2026-12-09"/>
+  <vocabulum lemma="closedir" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: directorium claudere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="getpid" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: identitas processus; porta Windows 2026-12-09"/>
+  <vocabulum lemma="setenv" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: variabilem ambitus ponere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="unsetenv" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: variabilem ambitus tollere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="popen" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: processum cum canali aperire; porta Windows 2026-12-09"/>
+  <vocabulum lemma="pclose" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="functio POSIX: canalem popen claudere; porta Windows 2026-12-09"/>
+  <vocabulum lemma="createprocess" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="CreateProcess: functio Win32 processum creandi; porta Windows 2026-12-09"/>
+  <vocabulum lemma="findfirstfilea" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="FindFirstFileA: functio Win32 enumerationis directorii; porta Windows 2026-12-09"/>
+  <vocabulum lemma="findnextfilea" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="FindNextFileA: functio Win32, introitus proximus; porta Windows 2026-12-09"/>
+  <vocabulum lemma="queryperformancecounter" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="QueryPerformanceCounter: horologium monotonicum Win32; porta Windows 2026-12-09"/>
+  <vocabulum lemma="getsystemtimeasfiletime" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="GetSystemTimeAsFileTime: tempus parietis Win32; porta Windows 2026-12-09"/>
+  <vocabulum lemma="reparse" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="reparse point: nexus symbolicus et similia in NTFS; porta Windows 2026-12-09"/>
+  <vocabulum lemma="noinherit" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="_O_NOINHERIT: vexillum CRT Microsoft, locum O_CLOEXEC tenens; porta Windows 2026-12-09"/>
+  <vocabulum lemma="dirent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="struct dirent POSIX: lib/credo_windows.h eam super Win32 definit; porta Windows 2026-12-09"/>
 </glossarium>

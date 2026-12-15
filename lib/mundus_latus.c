@@ -183,7 +183,7 @@ scaenam_ponere (
 }
 
 /* campos scaenae mutatione UNA scribere. Solum ex actione lateris
- * vocatur (intrare, exire): scriptor iam actio_mundi est */
+ * vocatur (intrare, egredi): scriptor iam actio_mundi est */
 interior b32
 scaenam_scribere (
     MundusLatusMontatio* m,
@@ -758,7 +758,7 @@ intrare (
  * puncto 'ostium' proxima (intra radium eius), aliter in initio
  * loci */
 interior b32
-exire (
+egredi (
     MundusLatusMontatio* m)
 {
        chorda* a = insula_ramus_attributum(&m->ramus, "ostium");
@@ -1200,14 +1200,14 @@ agere_intus (
             || (   ev->genus == EVENTUS_MUS_DEPRESSUS
                 && ev->datum.mus.botton == MUS_SINISTER))
         {
-            redde exire(m);
+            redde egredi(m);
         }
         redde FALSUM;
     }
     commutatio (scaena_latus_agere_hospitis(&m->scaena, des, nodus, ev))
     {
         casus SCAENA_LATUS_FORAS:
-            redde exire(m);
+            redde egredi(m);
         casus SCAENA_LATUS_MUTATUM:
             redde VERUM;
         ordinarius:

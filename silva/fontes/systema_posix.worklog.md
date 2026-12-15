@@ -263,3 +263,58 @@ DISSENTIT each time; restored, certified. The si_status offset was
 added because of the plants: with size and si_addr alone, dropping one
 of the six leading ints went unseen (the pointer re-aligns to 24 and
 the size stays 104).
+
+## 2026-11-30 — PROT_NONE (M5b II.1b)
+
+`PROT_NONE 0x00` added beside the other protection constants: the
+regio reserves an unreadable range for absent external data
+(officina_regio.c). Certified in officina/auspex_posix.sh (one
+assertion). Plant: value 0x01 -> TU nostrum DISSENTIT; restored.
+
+## 2026-12-01 — HUGE_VAL is infinity (M5b II.2, systema_c89.h)
+
+`HUGE_VAL` in systema_c89.h was `1e308`, a finite number. Nothing in
+silva reads its value, but officina's interpreter takes the lexicon as
+its libc headers, so `strtod("1e400", 0) == HUGE_VAL` was false there
+and lib/json.c accepted an overflowing number (suite `json` failed
+interpreted only). Now `(1e300 * 1e300)`.
+
+Why that spelling and not `1e999`: both give infinity interpreted,
+native and in a static initialiser (probed), but an out-of-range
+literal is not valid C89 (clang: `-Wliteral-range`, an error under the
+house flags) and works only because the host strtod returns infinity
+on overflow. The product is what Microsoft's runtime uses
+(`_HUGE_ENUF * _HUGE_ENUF`). Cost: demissio does not fold it in a
+function body, so each use there is one multiply; in a static
+initialiser it is folded.
+
+auspex_posix does not cover systema_c89.h. The certification is the
+test: lanceatores "valor ingens" runs
+officina/probationes/fixa/nativum/valor_ingens.c through the real
+`<math.h>`, interpreted and native (six checks, a bitmask, 63).
+Plants: `1e308` and `1.7976931348623157e308` (largest finite) -> red
+both; restored.
+
+Still open: the lexicon has no float.h section (`DBL_MAX`, `FLT_MAX`
+unknown to examen and to the interpreter).
+
+## 2026-12-14 - names for clonatio_posix
+
+lib/clonatio_posix.c (the Linux tree copy) used five names the
+lexicon lacked; examen said REICE on the three macros. Added:
+- errno.h: `ENAMETOOLONG` 63, `ENOTSUP` 45 (Darwin values);
+- fcntl.h: `AT_SYMLINK_NOFOLLOW` 0x0020, beside `AT_FDCWD`;
+- sys/stat.h: `utimensat`, marked `gradus` scriptura (codex 97)
+  like `utime`, since fabrica's photographs compare times;
+- unistd.h: `readlink` (no mark: it reads a link's target, not a
+  file's content).
+
+The three macro values are asserted in officina/auspex_posix.sh
+and certified on the Mac mini (TU verum and TU nostrum agree). The
+prototypes are not certified, as before. Glossary: readlink,
+utimensat, enametoolong, enotsup as `ignotum-permissum`.
+
+Same day, second addition: `mprotect` in the sys/mman.h section,
+for lib/memoria_exsecutabilis_posix.c (pages switch between
+writable and executable). A prototype only, so nothing to certify;
+glossary line `mprotect` added.

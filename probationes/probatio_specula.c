@@ -6,6 +6,7 @@
 #include "piscina.h"
 #include "filum.h"
 #include "specula.h"
+#include "lectiones.h"
 #include "credo.h"
 #include <poll.h>
 #include <stdio.h>
@@ -115,9 +116,70 @@ _sectio_absens (
     CREDO_NIHIL(specula_creare(c->piscina, NIHIL));
 }
 
+/* rotatio: renominata et recreata; plagula alia aut vetus tacetur;
+ * deleta dum scriptor eam apertam tenet statim videtur (inotify
+ * IN_DELETE_SELF tunc differt - porta Linux) */
+interior vacuum
+_sectio_rotatio (
+    CredoContextus* c)
+{
+      Specula* s;
+         FILE* scriptor;
+    character  via[CCLVI];
+    character  vetus[CCLVI];
+    character  alia[CCLVI];
+
+    sprintf(via, "%s/liber.jsonl", credo_area(c));
+    sprintf(vetus, "%s/liber.jsonl.1", credo_area(c));
+    sprintf(alia, "%s/alia.jsonl", credo_area(c));
+    CREDO_NECESSE(filum_scribere_literis(via, "a\n"));
+    s = specula_creare(c->piscina, via);
+    CREDO_NECESSE(s);
+
+    CREDO_GRADUS("plagula alia in directorio eodem: tacetur");
+    CREDO_NECESSE(filum_scribere_literis(alia, "x\n"));
+    CREDO_FALSUM(legenda(s, L));
+    CREDO_FALSUM(specula_exhaurire(s));
+
+    CREDO_GRADUS("renominata: videtur; via recreata: videtur");
+    CREDO_NECESSE(filum_movere(via, vetus));
+    CREDO_VERUM(legenda(s, CC));
+    CREDO_VERUM(specula_exhaurire(s));
+    CREDO_FALSUM(legenda(s, ZEPHYRUM));
+    CREDO_NECESSE(filum_scribere_literis(via, "b\n"));
+    CREDO_VERUM(legenda(s, CC));
+    CREDO_VERUM(specula_exhaurire(s));
+    CREDO_NECESSE(filum_appendere_literis(via, "c\n"));
+    CREDO_VERUM(legenda(s, CC));
+    CREDO_VERUM(specula_exhaurire(s));
+    CREDO_FALSUM(legenda(s, ZEPHYRUM));
+
+    CREDO_GRADUS("vetus renominata scripta: tacetur");
+    CREDO_NECESSE(filum_appendere_literis(vetus, "z\n"));
+    CREDO_FALSUM(legenda(s, L));
+    CREDO_FALSUM(specula_exhaurire(s));
+
+    CREDO_GRADUS("deleta dum scriptor apertam tenet: statim videtur");
+    scriptor = lectiones_fopen(via, "ab");
+    CREDO_NECESSE(scriptor);
+    CREDO_NECESSE(filum_delere(via));
+    CREDO_VERUM(legenda(s, CC));
+    CREDO_VERUM(specula_exhaurire(s));
+    CREDO_NECESSE(filum_scribere_literis(via, "d\n"));
+    CREDO_VERUM(legenda(s, CC));
+    CREDO_VERUM(specula_exhaurire(s));
+    fclose(scriptor);
+    CREDO_NECESSE(filum_appendere_literis(via, "e\n"));
+    CREDO_VERUM(legenda(s, CC));
+    CREDO_VERUM(specula_exhaurire(s));
+    CREDO_FALSUM(legenda(s, ZEPHYRUM));
+    specula_claudere(s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "absens", _sectio_absens, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "rotatio", _sectio_rotatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

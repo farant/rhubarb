@@ -537,3 +537,17 @@ Old test VIII asserted ϊ (U+03CA) was NOT ours; it is now - the
 3 with the crossbar on row 1; not-equal is the font's two bars (rows
 2 and 4) with a diagonal showing on rows 1, 3 and 5. ‡ (U+2021) is
 still not ours; ≡ ≤ ≥ were already there. Test section XIX.
+
+## 2026-12-01 - diagonals at the exact threshold (officina M5b II.3)
+
+`viam_pingere` paints a pixel when its centre is strictly nearer the
+path than half the stroke width. On 6x8 diagonals some centres sit
+at exactly that distance, so the last bit of `distantia_segmenti`
+decides. With clang's fused multiply-add (the default until today)
+row 6 of ╱ came out `##....`; with `-ffp-contract=off` (now in
+tools/vexilla.sh, and what officina's interpreter always computed) it
+is `.#....`. The pictures of ╱ and ╳ in probatio_glyphae_ductae.c
+were re-pinned by one pixel each. ╱ is now symmetric under a half
+turn. ╲ still has `##....` in row 1 - the mirror tie, which rounding
+happens to put just under the threshold. A comparison with a small
+margin would settle both; noted in ledger wish 01M8SRTR, not done.

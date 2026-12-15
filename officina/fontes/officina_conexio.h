@@ -42,7 +42,11 @@ nomen enumeratio {
     CONEXIO_SYMBOLUM_FUNCTIO,      /* definitum -> descriptor */
     CONEXIO_SYMBOLUM_DATUM,        /* definitum -> sedes in globalibus */
     CONEXIO_SYMBOLUM_CELLA,        /* externum notum -> cella pontis */
-    CONEXIO_SYMBOLUM_DECIPULA      /* insolutum -> descriptor decipulae */
+    CONEXIO_SYMBOLUM_DECIPULA,     /* insolutum -> descriptor decipulae */
+    CONEXIO_SYMBOLUM_ABSENS        /* datum externum insolutum (sine
+                                    * signatura) -> loculus spatii
+                                    * absentiae regionis, numquam
+                                    * legibilis (M5b II.1b) */
 } ConexioSymbolumGenus;
 
 /* signa descriptorum - numquam 0 (memoria zephyrata numquam
@@ -173,6 +177,15 @@ conexio_numerus_datorum (
 i32
 conexio_numerus_cellarum (
     constans Conexio* conexio);
+/* data externa absentia: numerus et titulus per indicem loculi
+ * (regio_absentiae_index inscriptionis = hic index) */
+i32
+conexio_numerus_absentium (
+    constans Conexio* conexio);
+constans chorda*
+conexio_absens_obtinere (
+    constans Conexio* conexio,
+                 s32  index);
 i32
 conexio_numerus_decipularum (
     constans Conexio* conexio);

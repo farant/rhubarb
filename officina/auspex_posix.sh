@@ -119,6 +119,7 @@ emittere_asserta() {
     done <<< "$TABULA_DIRENT"
     echo "IUNGO_ASSERTA(DT_DIR == 4);"
     echo "IUNGO_ASSERTA(DT_UNKNOWN == 0 && DT_LNK == 10);"
+    echo "IUNGO_ASSERTA(PROT_NONE == 0x00);"
     echo "IUNGO_ASSERTA(PROT_READ == 0x01 && PROT_WRITE == 0x02);"
     # dlfcn (runae U3, 2026-09-28)
     echo "IUNGO_ASSERTA(RTLD_LAZY == 0x1 && RTLD_NOW == 0x2);"
@@ -158,6 +159,7 @@ emittere_asserta() {
         echo "IUNGO_ASSERTA(sizeof(((struct termios*)0)->$campus) == $mensura);"
     done <<< "$TABULA_TERMIOS"
     echo "IUNGO_ASSERTA(TCSAFLUSH == 2 && ISIG == 0x00000080);"
+    echo "IUNGO_ASSERTA(ECHO == 0x00000008);"
     echo "IUNGO_ASSERTA(VMIN == 16 && VTIME == 17);"
     echo "IUNGO_ASSERTA(VINTR == 8 && VQUIT == 9);"
     echo "IUNGO_ASSERTA(_POSIX_VDISABLE == 0xff);"
@@ -170,6 +172,8 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(O_RDONLY == 0x0000 && O_RDWR == 0x0002);"
     # *at (oraculum effectuum, effectus T5, 2026-10-05)
     echo "IUNGO_ASSERTA(AT_FDCWD == -2);"
+    # clonatio_posix (2026-12-14): utimensat nexum non sequens
+    echo "IUNGO_ASSERTA(AT_SYMLINK_NOFOLLOW == 0x0020);"
     # flock (filum_seram_capere, 2026-09-29)
     echo "IUNGO_ASSERTA(LOCK_SH == 0x01 && LOCK_EX == 0x02);"
     echo "IUNGO_ASSERTA(LOCK_NB == 0x04 && LOCK_UN == 0x08);"
@@ -241,6 +245,8 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(EEXIST == 17);"
     # filum_arborem_delere (2026-09-14): lstat ENOENT = nihil delendum
     echo "IUNGO_ASSERTA(ENOENT == 2);"
+    # clonatio_posix (2026-12-14)
+    echo "IUNGO_ASSERTA(ENAMETOOLONG == 63 && ENOTSUP == 45);"
     echo "IUNGO_ASSERTA(EINPROGRESS == 36);"
     # canalis T1 (2026-10-21): AF_UNIX, sockaddr_un, S_ISSOCK, ECONNABORTED
     echo "IUNGO_ASSERTA(AF_UNIX == 1 && ECONNABORTED == 53);"
@@ -260,6 +266,9 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(sizeof(struct rusage) == 144);"
     echo "IUNGO_ASSERTA(OFF(rusage, ru_utime) == 0 && OFF(rusage, ru_stime) == 16);"
     echo "IUNGO_ASSERTA(OFF(rusage, ru_maxrss) == 32 && OFF(rusage, ru_nivcsw) == 136);"
+    # aerarium (2026-12-09): rlimit (setrlimit RLIMIT_CORE)
+    echo "IUNGO_ASSERTA(sizeof(struct rlimit) == 16 && RLIMIT_CORE == 4);"
+    echo "IUNGO_ASSERTA(OFF(rlimit, rlim_cur) == 0 && OFF(rlimit, rlim_max) == 8);"
     # credo memoria T1 (2026-10-19): rusage_info_v4 (proc_pid_rusage)
     echo "IUNGO_ASSERTA(RUSAGE_INFO_V4 == 4);"
     echo "IUNGO_ASSERTA(sizeof(struct rusage_info_v4) == 296);"

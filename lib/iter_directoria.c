@@ -1,10 +1,15 @@
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "iter_directoria.h"
 #include "via.h"
 #include "lectiones.h"
 #include "chorda_aedificator.h"
 
+#ifndef _WIN32
 #include <dirent.h>
+#endif
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,8 +25,19 @@
  * Darwin-veritas est, examen bracchium sine custodia aestimat */
 #ifdef __linux__
 #define _MTIME(st) ((st).st_mtim)
-#else
+#elif !defined(_WIN32)
 #define _MTIME(st) ((st).st_mtimespec)
+#endif
+
+#ifdef _WIN32
+/* lexicon POSIX quod CRT Microsoft non fert */
+nomen insignatus brevis mode_t;
+#define S_ISREG(m) (((m) & _S_IFMT) == _S_IFREG)
+#define S_ISDIR(m) (((m) & _S_IFMT) == _S_IFDIR)
+
+/* FILETIME (centena nanosecundorum ab anno MDCI) -> nanosecunda ab
+ * epocha Unix; ante epocham ZEPHYRUM */
+#define _EPOCHA_FILETIME ((s64)116444736 * (s64)1000000000)
 #endif
 
 /* ENUMERATIO UNO VOCAMINE (macOS, 2026-10-22): getattrlistbulk nomen,
@@ -46,6 +62,11 @@ structura DirectoriumIterator {
                character* massa;            /* getattrlistbulk (malloc) */
                character* cursor;           /* introitus proximus in massa */
                   integer  residua;          /* introitus in massa restantes */
+                      b32  finitum;
+#elif defined(_WIN32)
+                   HANDLE  manubrium;        /* FindFirstFileA */
+         WIN32_FIND_DATAA  datum;            /* lectus */
+                      b32  primus_paratus;   /* primum non redditum */
                       b32  finitum;
 #else
                      DIR* descriptum;       /* opendir() handle */
@@ -160,9 +181,21 @@ _statum_secutum_implere (
             _determinare_genus(status.st_mode);
         iterator->introitus_nunc.mensura =
             (memoriae_index)status.st_size;
+#ifdef _WIN32
+        /* stat CRT Microsoft secunda sola fert; FILETIME per viam
+         * centena nanosecundorum (lectiones.h). In defectu secunda. */
+        iterator->introitus_nunc.tempus_ns =
+            lectiones_mtempus_ns_windows(via_plena);
+        si (iterator->introitus_nunc.tempus_ns == (s64)ZEPHYRUM)
+        {
+            iterator->introitus_nunc.tempus_ns =
+                (s64)status.st_mtime * (s64)M * (s64)M * (s64)M;
+        }
+#else
         iterator->introitus_nunc.tempus_ns =
             (s64)_MTIME(status).tv_sec * (s64)M * (s64)M * (s64)M
             + (s64)_MTIME(status).tv_nsec;
+#endif
     }
 }
 
@@ -195,6 +228,11 @@ directorium_iterator_aperire (
 #ifdef __APPLE__
     integer  fd;
     character* massa;
+#elif defined(_WIN32)
+              HANDLE  manubrium;
+    WIN32_FIND_DATAA  datum;
+           character  exemplar[1024];
+      memoriae_index  longitudo_viae;
 #else
     DIR* descriptum;
 #endif
@@ -216,6 +254,26 @@ directorium_iterator_aperire (
     si (massa == NIHIL)
     {
         close(fd);
+        redde NIHIL;
+    }
+#elif defined(_WIN32)
+    /* exemplar: via, "/", stella. FindFirstFileA introitum primum
+     * statim reddit
+     * (etiam "." in directorio vacuo); lectiones: notatur */
+    longitudo_viae = strlen(via);
+    si (longitudo_viae + III > magnitudo(exemplar))
+    {
+        lectiones_notare(LECTIO_ABSENS, via);
+        redde NIHIL;
+    }
+    memcpy(exemplar, via, longitudo_viae);
+    exemplar[longitudo_viae]        = '/';
+    exemplar[longitudo_viae + I]    = '*';
+    exemplar[longitudo_viae + II]   = '\0';
+    manubrium = FindFirstFileA(exemplar, &datum);
+    si (manubrium == INVALID_HANDLE_VALUE)
+    {
+        lectiones_notare(LECTIO_ABSENS, via);
         redde NIHIL;
     }
 #else
@@ -242,6 +300,11 @@ directorium_iterator_aperire (
     iterator->cursor   = massa;
     iterator->residua  = 0;
     iterator->finitum  = FALSUM;
+#elif defined(_WIN32)
+    iterator->manubrium       = manubrium;
+    iterator->datum           = datum;
+    iterator->primus_paratus  = VERUM;
+    iterator->finitum         = FALSUM;
 #else
     iterator->descriptum  = descriptum;
 #endif
@@ -354,6 +417,63 @@ directorium_iterator_proximum (
         }
         redde &(iterator->introitus_nunc);
     }
+#elif defined(_WIN32)
+    si (   iterator == NIHIL
+        || iterator->manubrium == INVALID_HANDLE_VALUE)
+    {
+        redde NIHIL;
+    }
+    per (;;)
+    {
+        constans WIN32_FIND_DATAA* d = &iterator->datum;
+                              s64  centena;
+
+        si (iterator->finitum)
+        {
+            redde NIHIL;
+        }
+        si (iterator->primus_paratus)
+        {
+            iterator->primus_paratus = FALSUM;
+        }
+        alioquin si (!FindNextFileA(iterator->manubrium,
+            &iterator->datum))
+        {
+            iterator->finitum = VERUM;
+            redde NIHIL;
+        }
+        si (_est_punctum(d->cFileName))
+        {
+            perge;
+        }
+        _nomen_ponere(iterator, d->cFileName);
+        iterator->introitus_nunc.est_nexus = (b32)(
+            (d->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
+        si (iterator->introitus_nunc.est_nexus)
+        {
+            /* nexus: status SECUTUS (destinatio), ut in ceteris */
+            _statum_secutum_implere(iterator);
+        }
+        alioquin
+        {
+            /* genus, mensura et mtime uno vocamine (ut
+             * getattrlistbulk in macOS): nullum stat per introitum */
+            iterator->introitus_nunc.genus =
+                (d->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                    ? INTROITUS_DIRECTORIUM : INTROITUS_FILUM;
+            iterator->introitus_nunc.mensura = (memoriae_index)(
+                ((i64)d->nFileSizeHigh << XXXII)
+                | (i64)d->nFileSizeLow);
+            centena = (s64)(((i64)d->ftLastWriteTime.dwHighDateTime
+                    << XXXII)
+                | (i64)d->ftLastWriteTime.dwLowDateTime);
+            iterator->introitus_nunc.tempus_ns =
+                centena > _EPOCHA_FILETIME
+                    ? (centena - _EPOCHA_FILETIME) * (s64)C
+                    : (s64)ZEPHYRUM;
+        }
+        redde &(iterator->introitus_nunc);
+    }
 #else
     structura dirent* introitus;
 
@@ -426,6 +546,13 @@ directorium_iterator_claudere (
         liberare(iterator->massa);
         iterator->massa  = NIHIL;
         iterator->fd     = -1;
+    }
+#elif defined(_WIN32)
+    si (   iterator != NIHIL
+        && iterator->manubrium != INVALID_HANDLE_VALUE)
+    {
+        FindClose(iterator->manubrium);
+        iterator->manubrium = INVALID_HANDLE_VALUE;
     }
 #else
     si (iterator != NIHIL && iterator->descriptum != NIHIL)

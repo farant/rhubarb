@@ -11,8 +11,8 @@
  *
  * CUR EXSISTIT: icones bibliotheca imaginem DECODIFICATAM accipit
  * (spec D7), ergo sine hoc instrumento nihil in arbore iconem ex PNG
- * vero facere poterat. stb_image HIC SOLO vivit (imago.h): bibliotheca
- * ipsa clausuram sine vendoribus servat.
+ * vero facere poterat. Decodificator HIC SOLO vivit (imago.h):
+ * bibliotheca ipsa clausuram sine decodificatore servat.
  *
  * -legere tabulam chunkorum imprimit, linea per chunkum:
   *   "<codex> <longitudo> png <lat>x<alt>", "<codex> <longitudo> argb"

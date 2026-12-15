@@ -9,6 +9,8 @@
  *
  * Implementatio: lib/memoria_exsecutabilis_macos.c - SOLA plagula
  * cum MAP_JIT, pthread_jit_write_protect_np, sys_icache_invalidate.
+ * Alibi: lib/memoria_exsecutabilis_posix.c (mprotect: scriptura AUT
+ * exsecutio, status processus non fili).
  * Stratum independentiae: caput sine systemate.
  */
 

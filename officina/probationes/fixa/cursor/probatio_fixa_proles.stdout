@@ -1,0 +1,26 @@
+
+--- Probans ruinae exspectatae ---
+ante ruinam
+..post ruinam
+
+--- Probans exitus ---
+..
+--- Probans ruina inopinata ---
+F
+ FRACTA (credo_non_ruit): _scribere_ad_nihil((integer*)NIHIL) at officina/probationes/fixa/cursor/probatio_fixa_proles.c:58
+  Speratus: exitus normalis (nullum signum)
+  Receptus: SEGV
+post fracturam
+
+  sectio ruina inopinata: FRACTA (0/1)
+
+=== SECTIONES: 2/3 transierunt ===
+
+=== CREDO COMPENDIUM ===
+Totalis:    5
+Praeteriti: 4
+Fracti:     1
+
+Conditio: FRACTA
+=========================
+

@@ -48,7 +48,8 @@ if [ ! -x bin/aedilis ]; then
 fi
 
 TEMPORARIUM=$(mktemp)
-trap 'rm -f "$TEMPORARIUM"' EXIT
+PARTES=$(mktemp -d)
+trap 'rm -rf "$TEMPORARIUM" "$PARTES"' EXIT
 
 # clausurae (fabrica T6): manifestum unum per principale ->
 # build/fabrica/clausurae/compile_tests/ (ingressus 'manifesta' actionis
@@ -76,10 +77,48 @@ if ! ./bin/aedilis --enumerare --plures "$LISTA" \
     echo "compile_tests_fontes_generare: derivatio fracta (vide AEDILIS RECUSAT supra)" >&2
     exit 1
 fi
-rm -f "$LISTA"
 
 UNIO_C=$(sort -u "$TEMPORARIUM" | awk '!/^build\// && !/^vendor\// && /\.c$/')
 UNIO_M=$(sort -u "$TEMPORARIUM" | awk '!/^build\// && !/^vendor\// && /\.m$/')
+
+# INDEX CUIUSQUE HOSPITIS (tools/fontes_hospitum.sh): pars communis +
+# additamenta. Hospes praesens supra derivatus est (cum manifestis);
+# ceteri per --varians, sine manifestis; macos extra macOS ex indice
+# exstante servatur (fontes .m oraculum clang cum SDK macOS requirunt).
+. tools/fontes_hospitum.sh
+HOSPES="$(fontes_hospes_praesens)"
+mkdir -p "$PARTES/c" "$PARTES/m"
+for hospes in $FONTES_HOSPITES; do
+    if [ "$hospes" = "$HOSPES" ]; then
+        printf '%s\n' "$UNIO_C" | sed '/^$/d' > "$PARTES/c/$hospes"
+        printf '%s\n' "$UNIO_M" | sed '/^$/d' > "$PARTES/m/$hospes"
+        continue
+    fi
+    if ! fontes_computabilis "$hospes"; then
+        if    ! fontes_ex_plagula "$EXITUS" SOURCE_FILES "$hospes" \
+                    > "$PARTES/c/$hospes" \
+           || ! fontes_ex_plagula "$EXITUS" OBJC_SOURCES "$hospes" \
+                    > "$PARTES/m/$hospes"; then
+            rm -f "$LISTA"
+            echo "compile_tests_fontes_generare: pars $hospes hic computari nequit et $EXITUS deest" >&2
+            exit 1
+        fi
+        continue
+    fi
+    if ! ./bin/aedilis --enumerare --plures "$LISTA" \
+            --thesaurus build/aedilis/obiecta \
+            --varians "$(fontes_varians "$hospes")" \
+            > "$PARTES/crudum"; then
+        rm -f "$LISTA"
+        echo "compile_tests_fontes_generare: derivatio fracta (hospes $hospes)" >&2
+        exit 1
+    fi
+    sort -u "$PARTES/crudum" \
+        | awk '!/^build\// && !/^vendor\// && /\.c$/' > "$PARTES/c/$hospes"
+    sort -u "$PARTES/crudum" \
+        | awk '!/^build\// && !/^vendor\// && /\.m$/' > "$PARTES/m/$hospes"
+done
+rm -f "$LISTA"
 
 if [ -z "$UNIO_C" ]; then
     echo "compile_tests_fontes_generare: unio vacua - recusatum" >&2
@@ -104,19 +143,15 @@ if [ -n "${FABRICA_SCRIPTURA:-}" ] && [ "$PROBARE" -eq 0 ]; then
 fi
 if [ "$PROBARE" -eq 1 ]; then
     DESTINATIO="$TEMPORARIUM.novum"
-    trap 'rm -f "$TEMPORARIUM" "$TEMPORARIUM.novum"' EXIT
+    trap 'rm -rf "$TEMPORARIUM" "$TEMPORARIUM.novum" "$PARTES"' EXIT
 fi
 
 {
     echo "# $EXITUS - GENERATUM AB AEDILE - NE MANU EDITES"
     echo "# unio clausurarum omnium principalium suite (necte-omnia)"
     echo "# regeneratio: ./tools/compile_tests_fontes_generare.sh"
-    echo "declare -a SOURCE_FILES=("
-    echo "$UNIO_C" | while IFS= read -r f; do echo "    \"$f\""; done
-    echo ")"
-    echo "declare -a OBJC_SOURCES=("
-    echo "$UNIO_M" | while IFS= read -r f; do echo "    \"$f\""; done
-    echo ")"
+    fontes_tabulam_scribere SOURCE_FILES "$PARTES/c"
+    fontes_tabulam_scribere OBJC_SOURCES "$PARTES/m"
 } > "$DESTINATIO"
 
 if [ "$PROBARE" -eq 1 ]; then

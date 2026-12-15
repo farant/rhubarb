@@ -169,3 +169,34 @@ Measured at load 13: cold 91 s, warm 42-45 s. pignus.txt and all 881
 documents are byte-identical to the uncached run. Plant: corrupt one
 cached document → the live oracle names include/actio.h (lectio
 dispar, comparator lexema/valor), gate FRACTUM.
+
+## 2026-11-17 - the pin moved: 7a4847b0 -> 23e9b5b1 (Fran's decision)
+
+First move since T2. Cause: officina M5b I.6b (23e9b5b1) makes silva
+resolve the type inside `sizeof(type)` during analysis, so an unknown
+type name there is now reported (EXAMEN_CODEX_TYPUS_NOMINATUS_IGNOTUS)
+like in any declaration. The oracle analyses each file alone, without
+its headers, so every `sizeof(HeaderType)` gained one diagnostic and
+the `semantica` seal changed for 136 files (gate: nominati 5,
+innominati 136).
+
+Measured before moving (verbose copies of this tool, printing each
+symbol and diagnostic, built against the amalgam at 9896b64aa and at
+23e9b5b1, run over all 136 files): 862 diagnostics added, all code 4,
+all on a line holding `magnitudo`/`sizeof`, none duplicated, no line
+removed, order of the rest unchanged.
+
+Why not name them in dispares: a named line holds only for today's
+file content. Any file that later gains its first `sizeof` of a header
+type would diverge from the old pin again and turn the gate red, and
+any file that loses its last one would go stale. That is a standing
+tax on every edit in lib/, not a one-time record.
+
+Consequence: the five lines named under the old pin (lib/sonitus.c
+stml/lectio/comparator from a1b658d4; lib/credo.c and lib/filum.c
+semantica from c07d0259) no longer differ, because the new pin carries
+those changes itself. The gate named all five STALI on the first run
+under the new pin (so stale detection still bites); they were removed
+with a dated note in the dispares file. After that: sanum, 975 files,
+0/0/0. Cold run 59 s (cache is keyed by the pin's objects, so all 975
+files were re-run once), warm 30 s.

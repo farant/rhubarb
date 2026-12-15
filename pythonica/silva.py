@@ -44,9 +44,11 @@ import os
 import glob
 import random
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import namedtuple
 
@@ -1690,6 +1692,15 @@ PORTAE = {
     # nominati in materia/oraculum_silvae.dispares, stali rubent
     'oraculum-silvae': (['./materia/oraculum_probare.sh'],
                         r'VERDICTUM: ORACULUM SILVAE (sanum|FRACTUM|NIHIL CURSUM)'),
+    # crepido cursoris officinae (M5b I.8): suitae indicis
+    # fixa/cursor_transitus.txt in machinula, effusio = nativa
+    'cursor': (['./officina/cursor_porta.sh'],
+               r'PORTA CURSORIS: \d+ sanae \| \d+ regressae / \d+'),
+    # crepido census nativi (M5b II.10): pars functionum domus
+    # nativarum infra fixa/census_minimum.txt cadere non potest
+    'census-nativus': (['./officina/census_porta.sh'],
+                       r'PORTA CENSUS: [\d.]+% nativae, minimum \d+% - '
+                       r'(sana|INFRA)'),
     # portae M3 (acceptio phasis V, silva-migratio-plan T1): sex
     # portae silvae contra pignora; 'NIHIL CURSUM' quoque verdictum est
     'silva-m3': (['./silva/m3_probare.sh'],
@@ -5363,12 +5374,89 @@ def commissio_umbra(nuntius, viae, portae, verificare=True, tectum=1800,
 
 # ---------------------------------------------------------------- planta
 
-def planta(via, vetus, novus, porta_nomen, filtrum=None, tolerans=True):
+# TECTUM TEMPORIS plantae (II.7c, 2026-12-08): planta quae programma
+# in ansam infinitam vertit portam sine fine tenebat (officina II.7:
+# XXII horae; II.7b: IV dies) - nec rubra nec viridis, et fons
+# plantatus interim in disco manebat. Vigil post 'mora' secundas
+# PROLEM NOVAM processus huius necat (ps: descendentes qui ante cursum
+# portae non erant - legatus residens aliaque priora intacta manent)
+# et necare pergit donec porta redeat (cursor necatus gradum proximum
+# gignere potest). Portae per vias plures gignunt (_curre,
+# bin/fabrica, subprocess crudus) - ideo proles tota, non canalis unus.
+PLANTA_MORA = 1800
+
+
+def _proles(radix):
+    """pid omnium descendentium processus 'radix' (ps ipsum exceptum)"""
+    ps = subprocess.Popen(['ps', '-axo', 'pid=,ppid='],
+                          stdout=subprocess.PIPE, text=True)
+    effusum = ps.communicate()[0]
+    filii = {}
+    for linea in effusum.splitlines():
+        partes = linea.split()
+        if len(partes) == 2 and partes[0].isdigit() and partes[1].isdigit():
+            filii.setdefault(int(partes[1]), []).append(int(partes[0]))
+    omnes = set()
+    acervus = [radix]
+    while acervus:
+        for f in filii.get(acervus.pop(), ()):
+            if f not in omnes and f != ps.pid:
+                omnes.add(f)
+                acervus.append(f)
+    return omnes
+
+
+class _Vigil(object):
+    """custos temporis circa cursum unum portae: 'with _Vigil(mora) as
+    v: ...'; post exitum v.expiravit dicit an tectum transierit (tum
+    proles nova necata est et fructus portae NIHIL probat)."""
+
+    def __init__(self, mora):
+        self.mora = mora
+        self.expiravit = False
+        self.necati = 0
+        self._finis = threading.Event()
+        self._filum = None
+        self._ante = set()
+
+    def _vigilare(self):
+        if self._finis.wait(self.mora):
+            return
+        self.expiravit = True
+        while True:
+            for pid in _proles(os.getpid()) - self._ante:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                    self.necati += 1
+                except OSError:
+                    pass
+            if self._finis.wait(0.2):
+                return
+
+    def __enter__(self):
+        self._ante = _proles(os.getpid())
+        self._filum = threading.Thread(target=self._vigilare, daemon=True)
+        self._filum.start()
+        return self
+
+    def __exit__(self, *_):
+        self._finis.set()
+        self._filum.join()
+        return False
+
+
+def planta(via, vetus, novus, porta_nomen, filtrum=None, tolerans=True,
+           mora=None):
     """ritus culpae plantatae uno vocamine: ancora vetus -> novus, porta
     RUBRA esse debet (et cucurrisse, et aedificatio non fracta),
     reversio, porta VIRIDIS esse debet - reversio in 'finally' etiam
     per errorem. porta_nomen: nomen portae aut functio (via) -> Porta.
-    Reddit (rubra, viridis) compendia."""
+    Reddit (rubra, viridis) compendia. mora: tectum temporis cursus
+    cuiusque portae in secundis (None = PLANTA_MORA); transitum =
+    SilvaError 'planta PENDET' post fontem restitutum - exitus TERTIUS,
+    nec rubrum nec viride."""
+    if mora is None:
+        mora = PLANTA_MORA
     e = Editio(via)
     e.replace(vetus, novus, tolerans=tolerans)
     ante = e.originalis
@@ -5382,15 +5470,30 @@ def planta(via, vetus, novus, porta_nomen, filtrum=None, tolerans=True):
         raise SilvaError('planta non compilat (praevolatus, nihil cursum):'
                          ' %s' % causa)
 
-    def currere():
-        if callable(porta_nomen):
-            return porta_nomen(via)
-        return porta(porta_nomen, filtrum)
+    def currere(gradus):
+        pendet = ('planta PENDET (%s): porta ultra %s s cucurrit - '
+                  'proles necata, fons restitutus; nec rubra nec viridis'
+                  % (gradus, mora))
+        with _Vigil(mora) as vigil:
+            try:
+                if callable(porta_nomen):
+                    fructus = porta_nomen(via)
+                else:
+                    fructus = porta(porta_nomen, filtrum)
+            except Exception:
+                # porta cuius proles necata est saepe ipsa levat -
+                # causa vera tectum est, non error eius
+                if vigil.expiravit:
+                    raise SilvaError(pendet)
+                raise
+        if vigil.expiravit:
+            raise SilvaError(pendet)
+        return fructus
 
     with open(_absoluta(via), 'w') as f:
         f.write(plantata)
     try:
-        rubra = currere()
+        rubra = currere('cum planta')
         # fractura aedificationis = linea diagnostica compilatoris aut
         # nexoris, aut 'FRACTA (compilatio)' cursoris - NON 'error:'
         # ubicumque: porta quae erratum alienum imprimit (crusta
@@ -5411,7 +5514,7 @@ def planta(via, vetus, novus, porta_nomen, filtrum=None, tolerans=True):
     finally:
         with open(_absoluta(via), 'w') as f:
             f.write(ante)
-    viridis = currere()
+    viridis = currere('post reversionem')
     if not viridis.sana:
         raise SilvaError('porta post reversionem non viridis: %s'
                          % viridis.compendium)

@@ -153,10 +153,11 @@ echo "frigida: commissum $BREVE, arbor $ARBOR"
 if [ -x "$RADIX/bin/mensor" ]; then
     export MENSOR_BINARIUM="$RADIX/bin/mensor"
 fi
+source "$RADIX/tools/horologium.sh"
 _suitam_incipere () {   # <suita> -> SUITA_CURSUS, MENSOR_PARENS suitae
     SUITA_CURSUS=""
     SUITA_PARENS_VETUS="${MENSOR_PARENS:-}"
-    SUITA_MS0="$(perl -MTime::HiRes -e 'printf "%d", Time::HiRes::time * 1000')"
+    SUITA_MS0="$(hor_nunc_ms)"
     [ -n "${MENSOR_BINARIUM:-}" ] || return 0
     SUITA_CURSUS="$("$MENSOR_BINARIUM" cursus incipere -titulus "frigida:$1" \
         2>/dev/null | sed -n 's/^MENSOR_PARENS=//p')"
@@ -165,7 +166,7 @@ _suitam_incipere () {   # <suita> -> SUITA_CURSUS, MENSOR_PARENS suitae
 }
 _suitam_finire () {     # <exitus>
     local ms1
-    ms1="$(perl -MTime::HiRes -e 'printf "%d", Time::HiRes::time * 1000')"
+    ms1="$(hor_nunc_ms)"
     if [ -n "${SUITA_CURSUS:-}" ]; then
         "$MENSOR_BINARIUM" cursus finire -id "$SUITA_CURSUS" -exitus "$1" \
             -duratio_ms "$((ms1 - SUITA_MS0))" >/dev/null 2>&1 || true

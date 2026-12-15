@@ -1,11 +1,10 @@
 #include "postulata_posix.h"
 #include "uuid.h"
 #include "friatio.h"
-#include "lectiones.h"
+#include "fortuita.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
-#include <stdlib.h>  /* arc4random_buf on macOS */
 
 
 /* ==================================================
@@ -16,43 +15,7 @@
 interior i64
 _tempus_milliseconds (vacuum)
 {
-    structura timeval tv;
-    gettimeofday(&tv, NIHIL);
-    redde ((i64)tv.tv_sec * M) + ((i64)tv.tv_usec / M);
-}
-
-/* Generare bytes randomos */
-interior vacuum
-_generare_randomos (
-     i8* bytes,
-    i32  mensura)
-{
-#ifdef __APPLE__
-    /* macOS habet arc4random_buf */
-    arc4random_buf(bytes, (memoriae_index)mensura);
-#else
-    /* Linux/Unix: usus /dev/urandom */
-    FILE* urandom;
-    i32   i;
-
-    urandom = lectiones_fopen("/dev/urandom", "rb");
-    si (urandom)
-    {
-        fread(bytes, I, (memoriae_index)mensura, urandom);
-        fclose(urandom);
-    }
-    alioquin
-    {
-        /* Fallback: usus rand() (non cryptographice securus!) */
-        per (i = ZEPHYRUM; i < mensura; i++)
-        {
-            /* i8 iam insignatus est - "insignatus i8" C invalidum
-             * erat (typatio silvae invenit; bracchium Linux numquam
-             * compilatum) */
-            bytes[i] = (i8)(rand() & 0xFF);
-        }
-    }
-#endif
+    redde (i64)fenestra_tempus_parietis_ms();
 }
 
 
@@ -79,8 +42,16 @@ uuidv7_creare (
     /* Capere tempus in milliseconds */
     timestamp_ms = _tempus_milliseconds();
 
-    /* Generare omnes bytes randomos primo */
-    _generare_randomos(bytes, XVI);
+    /* Generare omnes bytes randomos primo. Fons systematis SINE
+     * reservo (fortuita.h): olim defectus ad rand() non seminatum
+     * cadebat - identitates eaedem in omni cursu. Nunc chorda vacua
+     * (contractus capitis: "chorda vacuum si fractura"). */
+    si (!fortuita_systematis(bytes, XVI))
+    {
+        resultus.datum    = NIHIL;
+        resultus.mensura  = ZEPHYRUM;
+        redde resultus;
+    }
 
     /* Ponere timestamp (48 bits, big-endian) in bytes 0-5 */
     bytes[ZEPHYRUM]  = (i8)((timestamp_ms >> XL) & 0xFF);

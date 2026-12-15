@@ -279,3 +279,42 @@ rmdir (its children were already noted; `filum_directorium_creare` notes creatio
 function needed for raw rmdir: `filum_delere` uses remove(), which removes an empty directory too.
 Test: probatio_lectiones 'IIe. modus et arbor deleta' (paths in the credo area); plants removing
 either notare line are red at their own assertion.
+
+## 2026-12-11 - durable append and file lock on Windows
+
+Two functions were stubs on Windows and made the file identity in
+machina fail there.
+
+filum_appendere_firmiter: one write and then a commit of the file to
+disk, the same contract as write plus fsync. The file is opened in
+binary mode so line endings are not translated.
+
+filum_seram_capere: the first byte of the lock file is held
+exclusively through the C runtime, tried without waiting and
+repeated every ten milliseconds up to the limit, like the flock
+loop. Children do not inherit the descriptor. One difference: on
+POSIX the lock is advisory, on Windows that byte is really closed to
+other readers; the lock file holds nothing, so it does not matter.
+The file now includes the Windows system header for the sleep.
+
+## 2026-12-12 - Windows: text mode, tree delete, drive segment
+
+Three finds from getting probatio_silex and probatio_git green on
+Windows.
+
+- `filum_scribere_literis`, `filum_appendere_literis` and
+  `filum_lector_aperire` opened with "w", "a" and "r". On POSIX that is
+  the same as binary; on Windows the C runtime turns "\n" into "\r\n"
+  on write and strips it on read. Every file the house wrote from a C
+  string had Windows line ends there. Now "wb", "ab", "rb" everywhere.
+  The existence probe in `filum_existit` still opens with "r"; it reads
+  nothing.
+- `filum_arborem_delere` refused on Windows. It now has a Windows arm
+  with the same contract: a reparse point is removed as itself and
+  never entered, the root is refused by resolved full path (three
+  characters or fewer, "C:\"), and the read-only attribute is cleared
+  before delete, because POSIX unlink ignores a file's mode and
+  DeleteFile does not. UNC share roots are not specially refused.
+- `filum_directorium_creare_cum_parentibus("C:/a/b")` failed: it tried
+  to create the segment "C:". The loop now skips a drive-letter
+  segment on Windows.

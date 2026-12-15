@@ -3387,7 +3387,7 @@ greges_pingere (
         {
                   s32 pagina;
                   s32 paginae;
-            character numerus[XVI];
+            character numerus[XXXII];
 
             paginae_status(contextus->m, md->piscina, &pagina,
                 &paginae);

@@ -65,3 +65,43 @@ their closure, taking their house .c files with them. Softening that
 (drop only the vendor file) is parked with "credo non
 interpretabilis" (01M6H28D) - no consumer until credo runs
 interpreted.
+
+## 2026-11-17 - M5b I.7: house code above vendor code
+
+The whole-world rule changed from "a header is dropped when anything
+in its closure cannot load" to: an unloadable SOURCE (vendor, .m,
+over 4 MB, absent) is skipped and named once in a new fourth list
+(`praeterita_out`, "via: short cause"); house sources in the same
+closure stay. Explicit loads (`bibliothecae_ex_textu`, `_ex_via`)
+keep the loud refusal - only `bibliothecae_mundum_totum` skips.
+Measured: omitted headers 132 -> 6, skipped sources 8, world 326 ->
+459 modules, 0 broken in lowering.
+
+A first version kept EVERY house source, including those of a header
+whose own body was skipped (per-source rule). The sweep showed why
+that is wrong: `lib/tabula_nodorum.c` loaded while its data source
+`tabula_nodorum_data.c` (6 MB) was skipped, so `TABULA_NODORUM[]`
+was an unresolved extern DATA symbol. Unresolved data links silently
+and reads as a null or wild address: probatio_tabula_nodorum halted
+VITIUM with no symbol name, probatio_laqueus_rete crashed the
+interpreter child (RUINA signum 11, reproducible). Final rule: a
+header whose own body is skipped is BROKEN; every source attributed
+to a broken header (aedilis `o->caput`) is kept out of the world,
+whichever closure reached it. Mechanism: all closures feed (via,
+caput) pairs and a set of broken headers into one `MundusCribrum`;
+the world is filtered once at the end. Both suites are back to a
+named trap (`tabula_nodorum_quaere`, `tabula_nodorum_numerus`).
+
+`silva/amalgama/silva.h` now appears in the omitted list (its body
+is the 5 MB amalgam). It is not an include/ header; it is listed
+because it is true, and nothing else is attributed to it.
+
+Still open (desideratum 01M7NECYPX7W1QME1CVY1J95E5): unresolved
+extern data is not a named halt. probatio_speculum reads a generated
+capsule (`capsula_speculi_hospes`) that is outside the world and
+halts VITIUM without the symbol's name. Globals defined in vendor
+code would behave the same.
+
+Plants (5, all red, source byte-identical after): vendor source kept
+in the world; a house header dropped with its vendor; the final
+filter disabled; broken header not recorded; skipped list unsorted.

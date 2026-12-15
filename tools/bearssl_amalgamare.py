@@ -16,6 +16,7 @@ clang: -ast-dump=json per fontem -> nomina in fonte IPSO definita;
 C89 (caput): 'static inline' -> sub C89 'inline' fit
 '__attribute__((unused))' (silva __attribute__ ut vacuum legit; 'unused'
 monitum functionis non adhibitae tacet). Fons ipse C99: nihil mutatur.
+Sub MSVC (_MSC_VER) limen non adhibetur: 'inline' ibi verbum est.
 
 Usus: tools/bearssl_amalgamare.py [radix]
 """
@@ -41,6 +42,12 @@ FONS_EXITUS = os.path.join(EXITUS_RADIX, 'vendor', 'bearssl_amalgama.c')
 CAPUT_EXITUS = os.path.join(EXITUS_RADIX, 'vendor', 'bearssl_amalgama.h')
 CLANG = ['clang', '-std=c99', '-I' + os.path.join(ARBOR, 'inc'),
          '-I' + os.path.join(ARBOR, 'src')]
+# LINUX: -std=c99 in glibc declarationes extra ISO C celat (getentropy in
+# rand/sysrng.c), et clang functionem non declaratam recusat. In macOS
+# capita eas semper monstrant, ergo ibi argumenta (et clavis
+# promptuarii) immutata.
+if sys.platform.startswith('linux'):
+    CLANG.append('-D_DEFAULT_SOURCE')
 DEFINE = re.compile(r'^[ \t]*#[ \t]*define[ \t]+([A-Za-z_][A-Za-z_0-9]*)',
                     re.M)
 UNDEF = re.compile(r'^[ \t]*#[ \t]*undef[ \t]+([A-Za-z_][A-Za-z_0-9]*)',
@@ -245,8 +252,13 @@ def main():
     with open(CAPUT_EXITUS, 'w', encoding='utf-8', newline='\n') as o:
         o.write(PRAEFATIO.format('bearssl_amalgama.h'))
         o.write('/* capita: ' + ' '.join(sorted(capita)) + ' */\n')
-        o.write('#if !defined(__STDC_VERSION__) '
-                '|| __STDC_VERSION__ < 199901L\n'
+        # _MSC_VER exclusus (porta Windows, 2026-12-09): cl sub /TC
+        # 'inline' verbum ipse novit et __STDC_VERSION__ non definit,
+        # ergo limen eum caperet et '__attribute__' (GNU) ei daret,
+        # quod parsare nequit (DCCXXXVI errores ex hac linea una).
+        o.write('#if (!defined(__STDC_VERSION__) '
+                '|| __STDC_VERSION__ < 199901L) '
+                '&& !defined(_MSC_VER)\n'
                 '#define inline __attribute__((unused))'
                 ' /* <tolera codex="EXTENSIO_COMPILATORIS" (>limen C89 '
                 '(tls-bearssl R2): inline -> unused; silva __attribute__ '
@@ -268,6 +280,26 @@ def main():
     renominata = 0
     with open(FONS_EXITUS, 'w', encoding='utf-8', newline='\n') as o:
         o.write(PRAEFATIO.format('bearssl_amalgama.c'))
+        # Accessus non ordinati EXSTINCTI (porta Linux, 2026-12-11).
+        # In x86 inner.h BR_LE_UNALIGNED sibi ponit et br_dec32le /
+        # br_enc64le per uniones diversas (br_union_u32, _u64) in
+        # eundem alveum octetorum legunt et scribunt. Supra, ubi
+        # quisque fons seorsum compilatur, id latet; in plagula UNA
+        # gcc -O2 (strict aliasing) scriptionem post lectionem ponit:
+        # MD5 "abc" digestum ALIUD omni cursu reddebat. Via octetorum
+        # (quam arm64 semper sequitur) C pura est; compilatores eam in
+        # mandatum unum vertunt.
+        o.write('#define BR_LE_UNALIGNED 0\n'
+                '#define BR_BE_UNALIGNED 0\n')
+        # Intrinseca x86 (fabrica in Ubuntu, 2026-12-12). Supra
+        # quisque fons qui intrinsecis utitur BR_ENABLE_INTRINSICS
+        # ANTE inner.h ponit; hic inner.h semel et primum legitur,
+        # ergo pars eius x86 (br_cpuid, BR_TARGETS_X86_UP) deerat et
+        # plagula in x86 non compilabat nisi vocator vexillum ipse
+        # dabat. In arm64 pars illa vacua est: nihil mutatur.
+        o.write('#ifndef BR_ENABLE_INTRINSICS\n'
+                '#define BR_ENABLE_INTRINSICS 1\n'
+                '#endif\n')
         o.write('#line 1 "vendor/bearssl/src/inner.h"\n')
         o.write(interius)
         for s in fontes:

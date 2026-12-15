@@ -71,6 +71,13 @@ structura Processus {
     integer fd_er;
     integer fd_exec;
 
+    /* finis SCRIBENDI stdin infantis (ProcessusOptiones.introitus);
+     * octeti vocatoris sunt, numquam copiantur */
+        integer  fd_in;
+    constans i8* in_datum;
+            i32  in_mensura;
+            i32  in_scripta;
+
     Sacculus sac_ef;
     Sacculus sac_er;
 
@@ -85,6 +92,7 @@ structura Processus {
 
     b32 ef_apertus;
     b32 er_apertus;
+    b32 in_apertus;          /* introitus nondum totus scriptus */
     b32 memoria_fracta;      /* piscina NOSTRA exhausta */
     b32 memoria_excessa;     /* vestigium INFANTIS supra tectum */
     b32 tempus_excessum;
@@ -290,6 +298,15 @@ _fd_claudere (
     }
 }
 
+/* par fistulae claudere (fines -I = numquam aperti) */
+interior vacuum
+_par_claudere (
+    integer* par)
+{
+    _fd_claudere(&par[0]);
+    _fd_claudere(&par[I]);
+}
+
 interior ProcessusResultus
 _resultus_vacuus (vacuum)
 {
@@ -470,6 +487,65 @@ _fistulam_haurire (
     }
 }
 
+/* aliqua fistula (captura aut introitus) adhuc aperta? */
+interior b32
+_fistulae_apertae (
+    constans Processus* p)
+{
+    redde p->ef_apertus || p->er_apertus || p->in_apertus;
+}
+
+interior vacuum
+_introitum_claudere (
+    Processus* p)
+{
+    _fd_claudere(&p->fd_in);
+    p->in_apertus = FALSUM;
+}
+
+/* introitum scribere quantum fistula (non-blocans) capit; toto
+ * scripto fistula clauditur (infans EOF videt). Lector qui abiit
+ * (EPIPE) error NON est: fistula clauditur, cursus pergit. SIGPIPE
+ * circa scripturam SOLAM ignoratur - aliter parens ab infante qui
+ * introitum non legit occideretur - deinde dispositio prior redit. */
+interior vacuum
+_introitum_scribere (
+    Processus* p)
+{
+    structura sigaction ignorare;
+    structura sigaction prior;
+
+    memset(&ignorare, ZEPHYRUM, magnitudo(ignorare));
+    ignorare.sa_handler = SIG_IGN;
+    (vacuum)sigemptyset(&ignorare.sa_mask);
+    (vacuum)sigaction(SIGPIPE, &ignorare, &prior);
+    dum (p->in_apertus && p->in_scripta < p->in_mensura)
+    {
+        ssize_t w = write(p->fd_in, p->in_datum + p->in_scripta,
+            (memoriae_index)(p->in_mensura - p->in_scripta));
+
+        si (w > 0)
+        {
+            p->in_scripta += (i32)w;
+            perge;
+        }
+        si (w < 0 && errno == EINTR)
+        {
+            perge;
+        }
+        si (w < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
+        {
+            frange;              /* fistula plena - gradus proximus */
+        }
+        _introitum_claudere(p);  /* EPIPE: lector abiit */
+    }
+    si (p->in_apertus && p->in_scripta >= p->in_mensura)
+    {
+        _introitum_claudere(p);
+    }
+    (vacuum)sigaction(SIGPIPE, &prior, NIHIL);
+}
+
 /* GRADUS UNUS ansae - corpus quod AMBAE semitae communicant.
  *
  * mora_gradus_ms = ZEPHYRUM : poll non obstat (pulsus faciei).
@@ -491,14 +567,15 @@ _ansam_pulsare (
     Processus* p,
           i32  mora_gradus_ms)
 {
-    structura pollfd  fossae[II];
+    structura pollfd  fossae[III];
               nfds_t numerus   = 0;
              integer index_ef  = -I;
              integer index_er  = -I;
+             integer index_in  = -I;
              integer mora_ms;
              integer paratus;
 
-    si (!p->ef_apertus && !p->er_apertus)
+    si (!_fistulae_apertae(p))
     {
         redde;
     }
@@ -517,6 +594,14 @@ _ansam_pulsare (
         fossae[numerus].events   = POLLIN;
         fossae[numerus].revents  = 0;
         index_er                 = (integer)numerus;
+        numerus++;
+    }
+    si (p->in_apertus)
+    {
+        fossae[numerus].fd       = p->fd_in;
+        fossae[numerus].events   = POLLOUT;
+        fossae[numerus].revents  = 0;
+        index_in                 = (integer)numerus;
         numerus++;
     }
 
@@ -555,6 +640,7 @@ _ansam_pulsare (
         }
         p->ef_apertus = FALSUM;
         p->er_apertus = FALSUM;
+        _introitum_claudere(p);
         redde;
     }
     si (paratus == ZEPHYRUM)
@@ -573,10 +659,18 @@ _ansam_pulsare (
     {
         _fistulam_haurire(p, p->fd_er, &p->er_apertus, &p->sac_er);
     }
+    /* POLLHUP/POLLERR: lector abiit - scriptura EPIPE dat et claudit */
+    si (   p->in_apertus && index_in >= 0
+        && (fossae[index_in].revents
+            & (POLLOUT | POLLHUP | POLLERR)))
+    {
+        _introitum_scribere(p);
+    }
     si (p->memoria_fracta)
     {
         p->ef_apertus = FALSUM;
         p->er_apertus = FALSUM;
+        _introitum_claudere(p);
     }
 }
 
@@ -684,7 +778,7 @@ _perficere (
              * cogeret; ergo 'messus cum dato pendente' significat
              * datum in sinu esse, quod paucis gradibus capitur */
             per (h = ZEPHYRUM;
-                h < (i32)VIII && (p->ef_apertus || p->er_apertus);
+                h < (i32)VIII && _fistulae_apertae(p);
                 h++)
             {
                 _ansam_pulsare(p, ZEPHYRUM);
@@ -699,7 +793,7 @@ _perficere (
      * moram integram infantis exspectaret, quod contrarium est eius
      * quod pollicetur (probatio XII id cepit: 'sleep 10' abruptum
      * decem secunda tenuit). */
-    si (   !p->messus && (p->ef_apertus || p->er_apertus)
+    si (   !p->messus && _fistulae_apertae(p)
         && !p->tempus_excessum && !p->memoria_fracta && !p->abruptus
         && !p->memoria_excessa)
     {
@@ -711,7 +805,7 @@ _perficere (
          * infantem inspicimus. Sine hoc, nepos fistulam tenens
          * ansam usque ad terminum totalem teneret - quod villa
          * contra ssh cum ControlPersist passa est. */
-        dum (   (p->ef_apertus || p->er_apertus)
+        dum (   _fistulae_apertae(p)
              && !p->tempus_excessum && !p->memoria_fracta
              && !p->memoria_excessa)
         {
@@ -721,8 +815,7 @@ _perficere (
                 i32 h;
 
                 per (h = ZEPHYRUM;
-                    h < (i32)VIII
-                        && (p->ef_apertus || p->er_apertus);
+                    h < (i32)VIII && _fistulae_apertae(p);
                     h++)
                 {
                     _ansam_pulsare(p, ZEPHYRUM);
@@ -757,6 +850,7 @@ _perficere (
     _fd_claudere(&p->fd_er);
     p->ef_apertus = FALSUM;
     p->er_apertus = FALSUM;
+    _introitum_claudere(p);
 
     /* messis obstans termino subiecta: waitpid obstans terminum
      * nullum habet, ergo anquisitio WNOHANG gradibus parvis dum
@@ -897,6 +991,7 @@ _manubrium_novum (
     p->fd_ef    = -I;
     p->fd_er    = -I;
     p->fd_exec  = -I;
+    p->fd_in    = -I;
     _sacculum_incipere(&p->sac_ef);
     _sacculum_incipere(&p->sac_er);
     p->error_initialis = PROCESSUS_OK;
@@ -957,6 +1052,9 @@ _incipere_cum (
       integer  fistula_ef[II];
       integer  fistula_er[II];
       integer  fistula_exec[II];
+      integer  fistula_in[II];
+          b32  hereditata;
+          b32  introitus;
 
     si (piscina == NIHIL)
     {
@@ -967,6 +1065,15 @@ _incipere_cum (
         redde _manubrium_fractum(piscina, PROCESSUS_ERROR_ARGUMENTA,
             "vector argumentorum vacuus");
     }
+    hereditata = optiones != NIHIL && optiones->effusio_hereditata;
+    introitus = optiones != NIHIL
+        && optiones->introitus.datum != NIHIL;
+    si (   introitus
+        && optiones->introitus.mensura > PROCESSUS_INTROITUS_MAXIMUS)
+    {
+        redde _manubrium_fractum(piscina, PROCESSUS_ERROR_ARGUMENTA,
+            "introitus nimis magnus");
+    }
     p = _manubrium_novum(piscina);
     si (p == NIHIL)
     {
@@ -976,26 +1083,26 @@ _incipere_cum (
     p->memoria_maxima = (optiones != NIHIL) ? optiones->memoria_maxima
         : (i64)ZEPHYRUM;
 
-    si (pipe(fistula_ef) != 0)
+    fistula_ef[0]    = -I;
+    fistula_ef[I]    = -I;
+    fistula_er[0]    = -I;
+    fistula_er[I]    = -I;
+    fistula_exec[0]  = -I;
+    fistula_exec[I]  = -I;
+    fistula_in[0]    = -I;
+    fistula_in[I]    = -I;
+    /* effusio hereditata: fistulae capturae NON creantur */
+    si (   (!hereditata && pipe(fistula_ef) != 0)
+        || (!hereditata && pipe(fistula_er) != 0)
+        || pipe(fistula_exec) != 0
+        || (introitus && pipe(fistula_in) != 0))
     {
+        _par_claudere(fistula_ef);
+        _par_claudere(fistula_er);
+        _par_claudere(fistula_exec);
+        _par_claudere(fistula_in);
         redde _manubrium_fractum(piscina, PROCESSUS_ERROR_GENERARE,
-            "fistula effusionis fracta");
-    }
-    si (pipe(fistula_er) != 0)
-    {
-        close(fistula_ef[0]);
-        close(fistula_ef[I]);
-        redde _manubrium_fractum(piscina, PROCESSUS_ERROR_GENERARE,
-            "fistula errati fracta");
-    }
-    si (pipe(fistula_exec) != 0)
-    {
-        close(fistula_ef[0]);
-        close(fistula_ef[I]);
-        close(fistula_er[0]);
-        close(fistula_er[I]);
-        redde _manubrium_fractum(piscina, PROCESSUS_ERROR_GENERARE,
-            "fistula exec fracta");
+            "fistula fracta");
     }
     /* CLOEXEC: exec felix fistulam tacite claudit = signum */
     (vacuum)fcntl(fistula_exec[I], F_SETFD, FD_CLOEXEC);
@@ -1007,9 +1114,10 @@ _incipere_cum (
     p->pid      = fork();
     si (p->pid < 0)
     {
-        close(fistula_ef[0]);   close(fistula_ef[I]);
-        close(fistula_er[0]);   close(fistula_er[I]);
-        close(fistula_exec[0]); close(fistula_exec[I]);
+        _par_claudere(fistula_ef);
+        _par_claudere(fistula_er);
+        _par_claudere(fistula_exec);
+        _par_claudere(fistula_in);
         redde _manubrium_fractum(piscina, PROCESSUS_ERROR_GENERARE,
             "furca fracta");
     }
@@ -1028,16 +1136,28 @@ _incipere_cum (
         {
             (vacuum)setpgid(0, 0);
         }
-        close(fistula_ef[0]);
-        close(fistula_er[0]);
         close(fistula_exec[0]);
-        si (   dup2(fistula_ef[I], STDOUT_FILENO) < 0
-            || dup2(fistula_er[I], STDERR_FILENO) < 0)
+        si (!hereditata)
         {
-            _exit(CXXVII);
+            close(fistula_ef[0]);
+            close(fistula_er[0]);
+            si (   dup2(fistula_ef[I], STDOUT_FILENO) < 0
+                || dup2(fistula_er[I], STDERR_FILENO) < 0)
+            {
+                _exit(CXXVII);
+            }
+            close(fistula_ef[I]);
+            close(fistula_er[I]);
         }
-        close(fistula_ef[I]);
-        close(fistula_er[I]);
+        si (introitus)
+        {
+            close(fistula_in[I]);
+            si (dup2(fistula_in[0], STDIN_FILENO) < 0)
+            {
+                _exit(CXXVII);
+            }
+            close(fistula_in[0]);
+        }
 
         /* OPTIONES (fabrica-6 T6): cwd et ambitus EXACTUS infantis;
          * chdir fallitum per fistulam exec (nihil cucurrit). Ambitus
@@ -1089,16 +1209,29 @@ _incipere_cum (
         p->grex = VERUM;
         _gregem_notare(p->pid);
     }
-    close(fistula_ef[I]);
-    close(fistula_er[I]);
     close(fistula_exec[I]);
-    p->fd_ef    = fistula_ef[0];
-    p->fd_er    = fistula_er[0];
-    p->fd_exec  = fistula_exec[0];
-    _non_blocantem_ponere(p->fd_ef);
-    _non_blocantem_ponere(p->fd_er);
-    p->ef_apertus = VERUM;
-    p->er_apertus = VERUM;
+    p->fd_exec = fistula_exec[0];
+    si (!hereditata)
+    {
+        close(fistula_ef[I]);
+        close(fistula_er[I]);
+        p->fd_ef = fistula_ef[0];
+        p->fd_er = fistula_er[0];
+        _non_blocantem_ponere(p->fd_ef);
+        _non_blocantem_ponere(p->fd_er);
+        p->ef_apertus = VERUM;
+        p->er_apertus = VERUM;
+    }
+    si (introitus)
+    {
+        close(fistula_in[0]);
+        p->fd_in       = fistula_in[I];
+        p->in_datum    = optiones->introitus.datum;
+        p->in_mensura  = optiones->introitus.mensura;
+        p->in_apertus  = VERUM;
+        /* introitus vacuus: gradus primus nihil scribit et claudit */
+        _non_blocantem_ponere(p->fd_in);
+    }
     redde p;
 }
 

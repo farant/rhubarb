@@ -1043,3 +1043,133 @@ Own slip worth recording: in the amalgama loop I renamed `piscina` ->
 asserts on (`_allocare_interna_piscina`, `#undef _credo_piscina`). The
 checker caught it (MALUM, 6 failed asserts). Same trap as the converter's
 `c` rename: never substitute identifiers without skipping literals.
+
+## 2026-12-09 - first light on Windows (MSVC)
+
+credo.c now compiles and links under `cl` (branch porta-windows), and
+probatio_piscina runs: 146/147 assertions, 19/20 sections.
+
+How: `lib/credo_windows.h` (private, in lib/) implements the handful of
+POSIX names the body calls on top of Win32 - opendir/readdir/closedir,
+lstat + S_ISDIR, unlink/rmdir/mkdir, getpid, setenv/unsetenv - so the
+body of credo.c is untouched apart from three `#ifdef _WIN32` sites
+(the include block, `_credo_ms_nunc`, the TEMP fallback for the area
+root). A shim rather than the house sutura because credo deliberately
+pulls in nothing but chorda and piscina.
+
+Non-obvious points:
+- `<windows.h>` must come BEFORE latina.h (Roman numerals and Latin
+  keywords are macros; the Windows headers use those spellings as
+  ordinary identifiers). credo.c includes it right after
+  postulata_posix.h, before credo.h. Same rule as the bearssl header.
+- lstat never reports a reparse point (symlink, junction) as a
+  directory, so `_credo_arborem_delere` removes the link itself and
+  never descends into its target - the same contract POSIX lstat gives.
+- Windows has no TMPDIR and no /tmp; the area root falls back to TEMP.
+
+OPEN DESIGN QUESTION - process isolation. `credo_processus_incipere`
+is fork-shaped (it "returns twice", `in_filio`), which CreateProcess
+cannot imitate. On Windows it is stubbed: the body does not run and the
+assertion FAILS by name ("isolatio processus in Windows nondum
+sustentatur") - never a silent green. That is the one failing assertion
+in probatio_piscina (`credo_non_pendet`, section "exundatio mensurae").
+A real port needs the test binary to re-invoke itself for one named
+assertion (CreateProcess + a job object for the timeout, exit/exception
+code in place of the signal). That touches the macro contract in
+credo.h, so it is Fran's call, not a shim detail. SIGBUS and SIGKILL do
+not exist in MSVC's signal.h either - tests that name them will not
+compile until that design lands.
+
+## 2026-12-10 - process isolation on Windows: the supervisor (custos)
+
+Fran: "it sounds like the supervisor is the best approach for now,
+lets go ahead and try it out". Closes the open design question of
+2026-12-09.
+
+THE EXPERIMENT FIRST. `CREDO_ISOLATIO=intra` (POSIX and Windows): the
+process macros run their expression in the test process itself, no
+fork, when the assertion expects a normal exit. Effects of the
+expression then STAY (under fork they die with the child) - which is
+exactly what the supervisor does on Windows, so this measures it
+where fork exists. All root test files that use the macros, each run
+both ways, verdict lines compared: Ubuntu 33 of 33 identical, Mac 35
+files, 34 identical. The one that differed:
+
+- `probatio_imago_photographica` installs `atexit(abort)` inside the
+  expression so that a fatal `exit()` from the arena becomes a signal
+  (credo lets a normal exit with any code pass). Under fork the child
+  ends through `_exit` and never runs the handler; inline the handler
+  outlived the expression and aborted the test's own good ending
+  (rc 134, after an all-green summary). Now the handler only forbids
+  while the expression runs (`_exitum_vetare` / `_exitum_permittere`).
+  The same trick sits in a fixture, sondae_auditus/plist_review_credo.c
+  (not a test that runs).
+
+So: the house lints keep SECTIONS apart; this is about lines inside
+one section, and nothing but that one hook relied on discarded
+effects.
+
+THE MACRO CONTRACT changed in one way: the macros call a new
+`credo_processus_incipere_nominatum(genus, expressio, mora, signum,
+filum, versus)` - the assertion is named BEFORE its expression runs.
+The bare `credo_processus_incipere()` stays for the callers that use
+the three functions by hand (probatio_credo.c). The three macros now
+share `CREDO_PROCESSUS_CORPUS`; the expression text is stringified in
+the OUTER macro, because passed down unstringified it would arrive
+with the Latin macros already expanded (`(void)` for `(vacuum)`).
+
+THE SUPERVISOR (Windows only; POSIX keeps fork as the default):
+- The first process becomes the supervisor at `credo_aperire` or
+  `credo_suitam_currere` and re-runs itself as a child with the same
+  command line. It runs no tests; it watches.
+- The child runs everything; isolated expressions run inline. Before
+  each it OPENS its ordinal (1, 2, 3 ... in execution order) in a
+  small shared memory block, after it closes it.
+- Child dies or exceeds the time limit while an ordinal is open: the
+  supervisor records an ACT (ordinal, source line, exit code) and
+  starts a new child with the acts in the environment. The new child
+  is silent (stdout and stderr to NUL) until it reaches the last act,
+  does not run the expressions of the acts but judges them from the
+  recorded code, then carries on. The transcript therefore reads
+  straight through, once, as under fork.
+- All green (the normal case): one child, no replay.
+- Exit codes map to the POSIX signals the tests name: access
+  violation and stack overflow -> SEGV, in-page error -> BUS, abort
+  (exit 3 or fastfail) -> ABRT, the supervisor's own kill -> KILL.
+  credo.h defines SIGKILL and SIGBUS on Windows (signal.h there has
+  neither).
+- Replay assumes deterministic setup. Each act carries its source
+  line; a child that finds another line at that ordinal says
+  "iteratio divergit" and exits 2. `CREDO_ORDO=mixtus` without a seed
+  gets one from the supervisor so every replay shuffles alike.
+- A job object ties the child's life to the supervisor's.
+- A crash OUTSIDE an isolated assertion ends the run as it does on
+  POSIX; the supervisor names it and passes the code on.
+- `CREDO_ISOLATIO=intra` on Windows: no supervisor (useful under a
+  debugger); assertions that expect a signal then fail by name.
+
+Also: NECESSE failing inside an inline expression closes the open
+assertion before it jumps (under fork the child `_exit`s there).
+
+First runs on Windows: probatio_piscina 189/189, 20/20 sections (the
+isolation assertion was the one red); probatio_credo_processus 4/4 -
+the planted null write is seen as SEGV and the infinite loop is
+killed at its 300 ms limit. A throwaway probe confirmed the failure
+paths: NON_RUIT that crashes and NON_PENDET that hangs are FRACTA
+with the right "Receptus", RUIT_CUM that returns is FRACTA, the same
+line crashing three times in a loop is three acts.
+
+KNOWN GAPS:
+- No committed test of the supervisor's failure paths (the probe was
+  thrown away). credo_fumus.sh is the natural home once it runs on
+  Windows.
+- MSVC `raise(SIGSEGV)` with the default action exits with code 3,
+  which the map reads as ABRT. Tests that plant a crash by `raise`
+  instead of a real fault will disagree there.
+- Code a test runs BEFORE credo_aperire runs in the supervisor too,
+  and again in every child.
+- Scratch areas of a child that died are named by ITS pid; nothing
+  removes them yet.
+- Each replay re-runs the test from the start. Fine for hostile-input
+  suites (the expected crashes are few); a suite with many expected
+  crashes after slow setup would pay for each.

@@ -39,6 +39,8 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# HOSPES (tools/hospes.sh): variantes fontium, inodi, nuclei per hospitem
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 
 declare -a INCLUDE_FLAGS=(
@@ -73,6 +75,13 @@ declare -a RADIX_FONTES=(
     "dithering"
     "imago"
     "imago_opus"
+    # imago T12 (2026-12-01): imago.c ad decodificatores domus mittit
+    # (stb deletum) - clausura per bin/aedilis tessera/.../effigies.c
+    "imago_forma"
+    "imago_jpeg"
+    "imago_png_lector"
+    "flatura"
+    "filum"
     "credo"
     "memoria_processus_macos"   # credo memoria T2 (2026-10-19)
     "lectiones"   # probatio folium per librum scribit (fabrica-8, 2026-10-27)
@@ -96,6 +105,11 @@ declare -a RADIX_FONTES=(
     "thema"
     "xar"
 )
+# Extra macOS: variantes posix. Variantes macOS capita Apple
+# includunt; nomina solum mutantur (suffixum _macos -> _posix).
+if [ "$HOSPES" != "macos" ]; then
+    RADIX_FONTES=("${RADIX_FONTES[@]/%_macos/_posix}")
+fi
 
 FILTER="${1:-}"
 
@@ -140,11 +154,11 @@ for src in "$TESSERA_DIR"/fontes/*.c "$TESSERA_DIR"/instrumenta/folium/*.c \
     _cursor_vocationem_addere "$VOCATIONES" "$src" "$BUILD_DIR/$base.o"
     obj_files="$obj_files $BUILD_DIR/$base.o"
 done
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _cursor_plures_currere "$VOCATIONES"; then
     echo "FRACTA: obiecta (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 
 # ---- 3. discover, compile, run probationes ----

@@ -1,0 +1,22 @@
+
+--- Probans abrupta ---
+.F
+ FRACTA (credo_necesse): gradus != ZEPHYRUM at officina/probationes/fixa/cursor/probatio_fixa_saltus.c:21
+  Speratus: 
+  Receptus: gradus != ZEPHYRUM
+
+  sectio abrupta: NOTA_FRACTA (1/2) - causa: fixtura: NECESSE consulto fractum
+
+--- Probans sequens ---
+...
+=== SECTIONES: 2/2 transierunt ===
+
+=== CREDO COMPENDIUM ===
+Totalis:    5
+Praeteriti: 4
+Fracti:     1
+Exspectati: 1 (NOTA_FRACTA - causa in fonte)
+
+Conditio: OMNIA PRAETERIERUNT (fracturis exspectatis exceptis)
+=========================
+

@@ -1,0 +1,15 @@
+# .gitattributes - Git fines linearum NUMQUAM convertat.
+#
+# Omnis plagula octetim servatur et octetim extrahitur, in omni
+# machina. Sine hoc Git pro Windows (core.autocrlf=true ex defalta)
+# LF in CRLF in extractione mutat: scripta .sh franguntur et fixa
+# probationum octetim comparata non iam congruunt.
+#
+# Conversio "text=auto" hic NON adhibetur: repositorium plagulas cum
+# CRLF et finibus mixtis EX PROPOSITO tenet (fixa adversaria, corpora
+# textuum, e.g. probationes/fixa/gabc/vitia_formae/crlf.gabc) -
+# normalizatio eas corrumperet.
+#
+# Fines linearum ergo cura scriptoris sunt: plagulae novae LF habeant.
+
+* -text

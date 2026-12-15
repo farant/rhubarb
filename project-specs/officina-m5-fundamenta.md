@@ -371,6 +371,11 @@ right now:**
   - about 300-600× implied by lapifex numbers (II fact 28).
 - No native wall-clock pair exists. **M5's first deliverable should
   produce one.**
+- **MEASURED 2026-11-14 (M5 T10):** native is 25x, 34x and 55x faster
+  than the -O0 interpreter on three workloads (call loop, integer
+  kernel, struct sort); the interpreter runs 107-124M instr/s on an
+  M2. None of the estimates above was right. Table: officina/
+  phase-log.md "M5 RELATIO"; rerun with `./officina/mensura_nativa.sh`.
 
 ## II. Existing surface inventory (what M5 consumes/extends)
 

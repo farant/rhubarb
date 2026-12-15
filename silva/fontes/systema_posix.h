@@ -151,6 +151,11 @@ int mkdir(const char* via, mode_t modus);
 /* <gradus titulus="chmod" genus="scriptura"
  *  pro="filum_modum_ponere"/> (codex 97) */
 int chmod(const char* via, mode_t modus);
+/* utimensat: tempora nanosecundorum, nexum ipsum si vexillum
+ * AT_SYMLINK_NOFOLLOW (clonatio_posix, 2026-12-14) */
+/* <gradus titulus="utimensat" genus="scriptura"/> (codex 97) */
+int utimensat(int fossa, const char* via,
+    const struct timespec tempora[2], int vexilla);
 /* lstat: nexum IPSUM describit, non destinationem
  * (filum_arborem_delere, 2026-09-14) */
 /* <gradus titulus="lstat" genus="canalis" pro="filum_status"/> (codex 96) */
@@ -182,6 +187,11 @@ int   rmdir(const char* via);
 /* <gradus titulus="symlink" genus="scriptura"/> (codex 97;
  * fixurae probationum: tolera per sedem) */
 int   symlink(const char* fons, const char* nexus);
+/* link: aerarium (2026-12-09) - creatio atomica SINE superscriptione
+ * (link recusat si destinatio adest; rename superscriberet) */
+/* <gradus titulus="link" genus="scriptura"/> (codex 97; tolera per
+ * sedem) */
+int   link(const char* fons, const char* nexus);
 
 
 /* ==================================================
@@ -302,6 +312,9 @@ int open(const char* via, int vexilla, ...);
 /* openat + AT_FDCWD (Darwin -2): oraculum effectuum (effectus T5,
  * 2026-10-05); valor per auspex_posix certificatur */
 #define AT_FDCWD   -2
+/* *at: nexum ipsum, non destinationem (Darwin 0x0020; clonatio_posix,
+ * 2026-12-14); valor per auspex_posix certificatur */
+#define AT_SYMLINK_NOFOLLOW 0x0020
 int openat(int fossa, const char* via, int vexilla, ...);
 
 /* flock(2) - BSD, non POSIX (filum_seram_capere, 2026-09-29) */
@@ -525,6 +538,7 @@ struct dirent* readdir(DIR* dir);
 int            closedir(DIR* dir);
 
 /* <sectio caput="sys/mman.h"/> sys/mman.h (valores Darwin) */
+#define PROT_NONE   0x00     /* spatium absentiae (M5b II.1b) */
 #define PROT_READ   0x01
 #define PROT_WRITE  0x02
 #define PROT_EXEC   0x04     /* memoria_exsecutabilis (M5 T4) */
@@ -532,6 +546,9 @@ int            closedir(DIR* dir);
 #define MAP_PRIVATE 0x0002
 #define MAP_JIT     0x0800   /* memoria_exsecutabilis (M5 T4) */
 #define MAP_ANON    0x1000
+/* mprotect: tutela paginarum mutatur (memoria_exsecutabilis_posix,
+ * 2026-12-14) */
+int mprotect(void* sedes, size_t mensura, int tutela);
 #define MAP_FAILED  ((void*)-1)
 
 void* mmap(void* sedes, size_t mensura, int tutela, int vexilla,
@@ -565,6 +582,8 @@ struct termios {
 
 #define TCSAFLUSH 2
 #define ISIG      0x00000080
+/* ECHO: aerarium (2026-12-09) - phrasis sine resonantia legitur */
+#define ECHO      0x00000008
 #define VINTR     8
 #define VQUIT     9
 #define VMIN      16
@@ -614,6 +633,9 @@ int   pclose(FILE* fluxus);
 /* <sectio caput="unistd.h"/> unistd.h - supplementa Undae 3 */
 int dup(int fossa);
 int isatty(int fossa);
+/* readlink: scopus nexus, SINE terminatore (clonatio_posix,
+ * 2026-12-14) */
+ssize_t readlink(const char* via, char* alveus, size_t capacitas);
 
 /* <sectio caput="signal.h"/> signal.h POSIX (sigaction + signa
  * terminalia; sig_atomic_t/signal/raise in systema_c89.h ut C89) */
@@ -730,6 +752,10 @@ void siglongjmp(sigjmp_buf ambitus, int valor);
 
 /* <sectio caput="errno.h"/> errno.h - supplementa Undae 3 */
 #define EEXIST 17
+/* clonatio_posix (2026-12-14): via nimis longa; res non sustenta
+ * (valores Darwin) */
+#define ENAMETOOLONG 63
+#define ENOTSUP      45
 /* pseudoterminale (B3): latus servum clausum -> lectio magistri */
 #define EIO    5
 
@@ -812,6 +838,17 @@ struct rusage {
 #define RUSAGE_CHILDREN (-1)
 
 int getrusage(int quis, struct rusage* usus);
+
+/* rlimit: aerarium (2026-12-09) - RLIMIT_CORE nullus, ne imago
+ * memoriae secreta in discum effundat. Forma Darwin XVI octeti. */
+struct rlimit {
+    unsigned long long rlim_cur;
+    unsigned long long rlim_max;
+};
+
+#define RLIMIT_CORE 4
+
+int setrlimit(int opes, const struct rlimit* finis);
 
 /* rusage_info_v4 (credo memoria T1, 2026-10-19: lib/memoria_processus_
  * macos.c) - forma Darwin CCXCVI octeti: uuid XVI, deinde XXXV

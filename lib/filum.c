@@ -1,4 +1,7 @@
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* Sleep (sera); ANTE latina.h */
+#endif
 #include "filum.h"
 #include "chorda_aedificator.h"
 #include "lectiones.h"
@@ -11,6 +14,12 @@
 #ifdef _WIN32
     #include <sys/stat.h>
     #include <io.h>
+    #include <fcntl.h>    /* _O_APPEND (filum_appendere_firmiter) */
+    #include <sys/locking.h>   /* _locking (sera) */
+    #include <direct.h>   /* _mkdir */
+    #ifndef S_ISDIR
+    #define S_ISDIR(modus) (((modus) & _S_IFMT) == _S_IFDIR)
+    #endif
 #else
     #include <sys/stat.h>
     #include <unistd.h>
@@ -231,7 +240,7 @@ filum_lector_aperire (
 
     /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
      * filum_lector_aperire notat ABSENS/LEGIT */
-    lector->descriptum = fopen(via, "r");
+    lector->descriptum = fopen(via, "rb");
     si (!lector->descriptum)
     {
         lectiones_notare(LECTIO_ABSENS, via);
@@ -827,7 +836,7 @@ filum_scribere_literis (
     /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
      * <tolera codex="SCRIPTURA_PRAETERITA" (>canalis ipse
      * filum_scribere_literis notat SCRIPSIT */
-    f = fopen(via, "w");
+    f = fopen(via, "wb");
     si (f)
     {
         lectiones_notare(LECTIO_SCRIPSIT, via);
@@ -903,10 +912,52 @@ filum_appendere_firmiter (
                 chorda  contentum)
 {
 #ifdef _WIN32
-    (vacuum)contentum;
-    _filum_error_ponere("filum_appendere_firmiter: _WIN32 nondum");
-    (vacuum)via;
-    redde FALSUM;
+    /* _write UNUM + _commit (FlushFileBuffers): idem pactum ac write +
+     * fsync. _O_BINARY: nulla translatio finium linearum. */
+    integer descriptor;
+    integer scripta = 0;
+        b32 bene;
+
+    si (!via || (contentum.mensura > 0 && !contentum.datum))
+    {
+        _filum_error_ponere("via vel contentum est NIHIL");
+        redde FALSUM;
+    }
+
+    _filum_error_purgare();
+
+    /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
+     * filum_appendere_firmiter notat SCRIPSIT */
+    descriptor = _open(via, _O_WRONLY | _O_APPEND | _O_CREAT
+        | _O_BINARY, _S_IREAD | _S_IWRITE);
+    si (descriptor < 0)
+    {
+        _filum_error_ponere("open pro appendere firmiter fracta");
+        redde FALSUM;
+    }
+    lectiones_notare(LECTIO_SCRIPSIT, via);
+
+    si (contentum.mensura > 0)
+    {
+        scripta = _write(descriptor, contentum.datum,
+                         (insignatus integer)contentum.mensura);
+    }
+    bene = (scripta == (integer)contentum.mensura);
+    si (!bene)
+    {
+        _filum_error_ponere("write fracta - non omnia scripta");
+    }
+    si (bene && _commit(descriptor) != 0)
+    {
+        _filum_error_ponere("fsync fracta");
+        bene = FALSUM;
+    }
+    si (_close(descriptor) != 0 && bene)
+    {
+        _filum_error_ponere("close fracta");
+        bene = FALSUM;
+    }
+    redde bene;
 #else
     integer descriptor;
     ssize_t scripta = 0;
@@ -974,7 +1025,7 @@ filum_appendere_literis (
     /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
      * <tolera codex="SCRIPTURA_PRAETERITA" (>canalis ipse
      * filum_appendere_literis notat SCRIPSIT */
-    f = fopen(via, "a");
+    f = fopen(via, "ab");
     si (f)
     {
         lectiones_notare(LECTIO_SCRIPSIT, via);
@@ -1019,8 +1070,18 @@ filum_delere (
      * filum_delere notat SCRIPSIT */
     si (remove(via) != ZEPHYRUM)
     {
+#ifdef _WIN32
+        /* remove POSIX et directorium vacuum delet; CRT Windows
+         * fila sola - directorium per _rmdir */
+        si (_rmdir(via) != ZEPHYRUM)
+        {
+            _filum_error_ponere("remove fracta");
+            redde FALSUM;
+        }
+#else
         _filum_error_ponere("remove fracta");
         redde FALSUM;
+#endif
     }
     /* deletio = scriptura in libro (lectiones.h: 'S' scripta, deleta,
      * mota) - olim deerat: compilator obiectum temporarium legit et
@@ -1036,9 +1097,110 @@ filum_arborem_delere (
     constans character* via)
 {
 #ifdef _WIN32
-    (vacuum)via;
-    _filum_error_ponere("filum_arborem_delere: POSIX solum");
-    redde FALSUM;
+    /* Windows: idem pactum. Nexus et puncta iterationis UT IPSA
+     * removentur, numquam in ea descenditur. Signum "lectioni
+     * soli" ante deletionem tollitur (unlink POSIX modum plagulae
+     * non curat; DeleteFile eam recusat). */
+    WIN32_FIND_DATAA  datum;
+              HANDLE  quaesitio;
+               DWORD  attributa;
+           character  plena[MAX_PATH];
+           character  filius[IV * MXXIV];
+               DWORD  longitudo;
+             integer  n;
+
+    si (!via || via[ZEPHYRUM] == '\0')
+    {
+        _filum_error_ponere("via NIHIL aut vacua");
+        redde FALSUM;
+    }
+    _filum_error_purgare();
+    attributa = GetFileAttributesA(via);
+    si (attributa == INVALID_FILE_ATTRIBUTES)
+    {
+        DWORD causa = GetLastError();
+
+        si (   causa == ERROR_FILE_NOT_FOUND
+            || causa == ERROR_PATH_NOT_FOUND)
+        {
+            redde VERUM;
+        }
+        _filum_error_ponere("GetFileAttributes fracta");
+        redde FALSUM;
+    }
+    /* RADIX per viam plenam resolutam ("C:\", "\", "\\"): "C:/x/.."
+     * radicem quoque nominat. Resolutio fracta = recusatio. */
+    longitudo = GetFullPathNameA(via, (DWORD)magnitudo(plena), plena,
+                                 NIHIL);
+    si (   longitudo == ZEPHYRUM || longitudo >= (DWORD)magnitudo(plena)
+        || longitudo <= III)
+    {
+        _filum_error_ponere("via radix systematis est - non deletur");
+        redde FALSUM;
+    }
+    lectiones_notare(LECTIO_SCRIPSIT, via);
+    si (attributa & FILE_ATTRIBUTE_READONLY)
+    {
+        SetFileAttributesA(via,
+            attributa & ~(DWORD)FILE_ATTRIBUTE_READONLY);
+    }
+    si (!(attributa & FILE_ATTRIBUTE_DIRECTORY))
+    {
+        si (!DeleteFileA(via))
+        {
+            _filum_error_ponere("DeleteFile fracta");
+            redde FALSUM;
+        }
+        redde VERUM;
+    }
+    si (attributa & FILE_ATTRIBUTE_REPARSE_POINT)
+    {
+        /* nexus ad directorium: ipse, numquam destinatio */
+        si (!RemoveDirectoryA(via))
+        {
+            _filum_error_ponere("RemoveDirectory (nexus) fracta");
+            redde FALSUM;
+        }
+        redde VERUM;
+    }
+    n = snprintf(filius, magnitudo(filius), "%s/*", via);
+    si (n < ZEPHYRUM || (size_t)n >= magnitudo(filius))
+    {
+        _filum_error_ponere("via nimis longa");
+        redde FALSUM;
+    }
+    quaesitio = FindFirstFileA(filius, &datum);
+    si (quaesitio != INVALID_HANDLE_VALUE)
+    {
+        fac
+        {
+            si (   strcmp(datum.cFileName, ".")  == ZEPHYRUM
+                || strcmp(datum.cFileName, "..") == ZEPHYRUM)
+            {
+                perge;
+            }
+            n = snprintf(filius, magnitudo(filius), "%s/%s", via,
+                         datum.cFileName);
+            si (n < ZEPHYRUM || (size_t)n >= magnitudo(filius))
+            {
+                FindClose(quaesitio);
+                _filum_error_ponere("via nimis longa");
+                redde FALSUM;
+            }
+            si (!filum_arborem_delere(filius))
+            {
+                FindClose(quaesitio);
+                redde FALSUM;
+            }
+        } dum (FindNextFileA(quaesitio, &datum));
+        FindClose(quaesitio);
+    }
+    si (!RemoveDirectoryA(via))
+    {
+        _filum_error_ponere("RemoveDirectory fracta");
+        redde FALSUM;
+    }
+    redde VERUM;
 #else
     structura stat  st;
     structura stat  radix;
@@ -1454,6 +1616,13 @@ filum_directorium_creare_cum_parentibus (
         {
             perge;   /* '//' duplicatum: segmentum vacuum */
         }
+#ifdef _WIN32
+        /* "C:" solum littera agri est, non directorium creandum */
+        si (i == II && semita[I] == ':')
+        {
+            perge;
+        }
+#endif
         semita[i] = '\0';
         si (!filum_directorium_creare_si_necesse(semita))
         {
@@ -1575,10 +1744,48 @@ filum_seram_capere (
                Piscina* piscina)
 {
 #ifdef _WIN32
-    (vacuum)via;
-    (vacuum)mora_ms;
-    (vacuum)piscina;
-    redde NIHIL;
+    /* _locking CRT: octetus PRIMUS plagulae serae exclusive tenetur
+     * (regio ultra finem plagulae quoque teneri potest). _LK_NBLCK non
+     * exspectat; nos per X ms iteramus, ut flock supra. Sera
+     * CONSULTIVA inter vocantes huius functionis, ut flock: sed in
+     * Windows octetus ille aliis lectoribus VERE clauditur.
+     * _O_NOINHERIT: filii ne hereditent. */
+     FilumSera* sera;
+       integer  descriptor;
+           i32  exspectatum = ZEPHYRUM;
+
+    si (via == NIHIL || piscina == NIHIL)
+    {
+        redde NIHIL;
+    }
+    /* <tolera codex="CANALIS_PRAETERITUS" (>canalis ipse
+     * sera non notatur - quaestio ...CAM7QN */
+    descriptor = _open(via, _O_RDWR | _O_CREAT | _O_BINARY
+        | _O_NOINHERIT, _S_IREAD | _S_IWRITE);
+    si (descriptor < ZEPHYRUM)
+    {
+        redde NIHIL;    /* e.g. directorium, permissio */
+    }
+    dum (   _lseek(descriptor, ZEPHYRUM, SEEK_SET) != ZEPHYRUM
+         || _locking(descriptor, _LK_NBLCK, I) != ZEPHYRUM)
+    {
+        si (exspectatum >= mora_ms)
+        {
+            (vacuum)_close(descriptor);
+            redde NIHIL;
+        }
+        Sleep(X);
+        exspectatum = exspectatum + X;
+    }
+    sera = (FilumSera*)piscina_allocare(piscina,
+        (memoriae_index)magnitudo(FilumSera));
+    si (sera == NIHIL)
+    {
+        (vacuum)_close(descriptor);
+        redde NIHIL;
+    }
+    sera->descriptor = descriptor;
+    redde sera;
 #else
      FilumSera* sera;
        integer  descriptor;
@@ -1636,7 +1843,11 @@ filum_seram_liberare (
     {
         redde;
     }
-#ifndef _WIN32
+#ifdef _WIN32
+    (vacuum)_lseek(sera->descriptor, ZEPHYRUM, SEEK_SET);
+    (vacuum)_locking(sera->descriptor, _LK_UNLCK, I);
+    (vacuum)_close(sera->descriptor);
+#else
     (vacuum)flock(sera->descriptor, LOCK_UN);
     (vacuum)close(sera->descriptor);
 #endif

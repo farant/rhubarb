@@ -140,6 +140,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/statuae" provenientia="relatio"/>
   </actio>
+  <!-- imago_photographica (imago-photographica-plan T8, D14):
+       photographia telephoni -> recordum STML et exemplaria erecta;
+       -imago = oculi Claudii in exemplari -->
+  <actio titulus="imago_photographica" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/imago_photographica_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/imago_photographica"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/imago_photographica/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/imago_photographica_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/imago_photographica" provenientia="relatio"/>
+  </actio>
   <!-- plastica (plastica-plan T3): res plasticae (descriptiones
        STML) in paginam aspectuum PNG (specimen) - oculi Claudii in
        rem quam finxit -->
@@ -204,6 +220,81 @@
     <ingressus genus="fasciculus" via="tools/scaena_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/scaena" provenientia="relatio"/>
+  </actio>
+  <!-- arca (arca-plan-2 T10): volumina in situlam S3 sigillata -
+       init, seal, snapshot, restore, verify, status, rotate, phrase -->
+  <actio titulus="arca" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/arca_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/arca"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/arca/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/arca_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/arca" provenientia="relatio"/>
+  </actio>
+  <!-- aerarium (aerarium-plan T5): secreta domus sub phrasi sigillata -
+       condere, ponere, enumerare, aperire, phrasim, delere -->
+  <actio titulus="aerarium" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/aerarium_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/aerarium"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/aerarium/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/aerarium_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/aerarium" provenientia="relatio"/>
+  </actio>
+  <!-- r2_situla (aerarium-plan T7): situlae R2 et serae earum ex
+       descriptione - condere, inspicere; signum ex introitu ordinario -->
+  <actio titulus="r2_situla" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/r2_situla_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/r2_situla"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/r2_situla/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/r2_situla_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/r2_situla" provenientia="relatio"/>
+  </actio>
+  <!-- json: valorem ex JSON legere, objectum condere - locum 'jq' in
+       uncis (.claude/hooks) tenet, ne ab instrumento externo pendeant -->
+  <actio titulus="json" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/json_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/json"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/json/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/json_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/json" provenientia="relatio"/>
+  </actio>
+  <!-- horologium: tempus nunc et arithmetica intervallorum - locum
+       'perl -MTime::HiRes' et 'bc' in scriptis suitarum tenet -->
+  <actio titulus="horologium" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/horologium_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/horologium"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/horologium/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/horologium_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/horologium" provenientia="relatio"/>
   </actio>
   <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
        volumen, et pictura rei in loco ut latus $world eam pingeret -->
@@ -345,7 +436,7 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/mensor" provenientia="relatio"/>
   </actio>
-  <actio titulus="terminale" genus="institutio">
+  <actio titulus="terminale" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/terminale_struere.sh
     </mandatum>
@@ -358,7 +449,7 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/terminale" provenientia="relatio"/>
   </actio>
-  <actio titulus="mensor_ui" genus="institutio">
+  <actio titulus="mensor_ui" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/mensor_ui_struere.sh
     </mandatum>
@@ -487,7 +578,7 @@
     <ingressus genus="fasciculus" via="build/capsula_mutationes_briar.h"/>
     <exitus via="bin/briar" provenientia="relatio"/>
   </actio>
-  <actio titulus="briar_spectator" genus="institutio">
+  <actio titulus="briar_spectator" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/briar_spectator_struere.sh
     </mandatum>
@@ -508,7 +599,7 @@
     <ingressus genus="fasciculus" via="build/capsula_facies_briar.h"/>
     <exitus via="bin/briar-spectator" provenientia="relatio"/>
   </actio>
-  <actio titulus="silex" genus="institutio">
+  <actio titulus="silex" genus="institutio" hospes="macos">
     <mandatum>
       <verbum! (>./tools/silex_struere.sh
     </mandatum>
@@ -691,8 +782,19 @@
       <verbum! (>./tools/entitates_html_generare.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/entitates_html_generare.sh"/>
-    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
     <exitus via="lib/entitates_html_tabula.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- tabulae conversionis Display P3 -> sRGB (imago_photographica
+       T5, recepta I): Python fluitans, plagula C integra; ingressus
+       binarium python3 (versio mutata -> sigillum mutatum) -->
+  <actio titulus="imago_profilum_tabulae" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/imago_profilum_tabulae.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/imago_profilum_tabulae.sh"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
+    <exitus via="lib/imago_profilum_tabulae.c" provenientia="regeneratio"/>
   </actio>
   <!-- BearSSL amalgama (tls-bearssl-plan T1, R1): oraculum clang
        (nomina interiora per -ast-dump=json), ergo identitas clang et
@@ -724,7 +826,7 @@
     <ingressus genus="plagulae" via="vendor/bearssl/src/x509" suffixa=".c .h"/>
     <ingressus genus="directorium" via="vendor/bearssl/src"/>
     <ingressus genus="plagulae" via="vendor/bearssl/inc" suffixa=".h"/>
-    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
     <ingressus genus="identitas_clang" via="clang"/>
     <!-- promptuarium nominum per fontem (2026-10-23): clavis = octeti
          fontis + capita + argumenta + versio clang; LXII s -> 0.15 s -->
@@ -1543,7 +1645,7 @@
     <ingressus genus="fasciculus" via="tools/instituere.sh"/>
     <exitus via="~/.bin/briar" scriptura="briar" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="institutio_briar_spectator" genus="institutio" memorabilis="verum" celer="verum">
+  <actio titulus="institutio_briar_spectator" genus="institutio" memorabilis="verum" celer="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/instituere.sh
       <verbum! (>bin/briar-spectator
@@ -1552,7 +1654,7 @@
     <ingressus genus="fasciculus" via="tools/instituere.sh"/>
     <exitus via="~/.bin/briar-spectator" scriptura="briar-spectator" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="institutio_silex" genus="institutio" memorabilis="verum" celer="verum">
+  <actio titulus="institutio_silex" genus="institutio" memorabilis="verum" celer="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/instituere.sh
       <verbum! (>bin/silex
@@ -1561,7 +1663,7 @@
     <ingressus genus="fasciculus" via="tools/instituere.sh"/>
     <exitus via="~/.bin/silex" scriptura="silex" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="institutio_terminale" genus="institutio" memorabilis="verum" celer="verum">
+  <actio titulus="institutio_terminale" genus="institutio" memorabilis="verum" celer="verum" hospes="macos">
     <mandatum>
       <verbum! (>./tools/instituere.sh
       <verbum! (>bin/terminale

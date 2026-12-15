@@ -20,7 +20,7 @@
     <ingressus genus="fasciculus" via="xml/instrumenta/expat_aurum.py"/>
     <ingressus genus="fasciculus" via="xml/instrumenta/expat_canonicum.py"/>
     <ingressus genus="fasciculus" via="xml/probationes/fixa/silvestria.manifestum"/>
-    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3"/>
+    <ingressus genus="instrumentum" via="/opt/homebrew/bin/python3" linux="/usr/bin/python3"/>
     <ingressus genus="instrumentum" via="/usr/bin/xmllint"/>
     <exitus via="xml/build/aurum_silvestre.tsv" provenientia="regeneratio"/>
   </actio>

@@ -20,10 +20,20 @@
 #include <time.h>
 #include <unistd.h>
 
+/* x86-64 (varians posix in Linux): mov eax,imm32 = B8 imm32 (V
+ * octeti), ret = C3 - in duobus verbis XXXII bitorum, octeto minimo
+ * primo: B8 2A 00 00 | 00 C3 00 00 */
+#if defined(__x86_64__)
+#define VERBUM_RESPONSUM   0x00002AB8
+#define VERBUM_VII    0x000007B8
+#define VERBUM_IX     0x000009B8
+#define VERBUM_REDDE  0x0000C300
+#else
 #define VERBUM_RESPONSUM   0x52800540
 #define VERBUM_VII    0x528000E0
 #define VERBUM_IX     0x52800120
 #define VERBUM_REDDE  0xD65F03C0
+#endif
 #define PAGINA        0x4000
 #define LOCUS_OPTATUS 0x280000000000UL
 

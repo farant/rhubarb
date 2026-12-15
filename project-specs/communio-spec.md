@@ -114,6 +114,15 @@ first client.
   VPS's DigitalOcean, so one account problem cannot take server and
   backups together). horreum already speaks R2 (create-only uploads with
   `If-None-Match: *`).
+  **Changed 2026-12-01 (Fran, arca-spec II.5-II.8):** segments are not
+  "acts of replica R, from N to M" but "acts of this volumen in its
+  own arrival order", one stream per incarnation, all writers mixed.
+  The per-writer numbering has gaps (devices push only some kinds of
+  act) and late arrivals; the volumen's own sequence is dense and
+  append-only. Restore keeps the replica id and issues a new
+  incarnation id, which the server sends to devices so they resync
+  from zero. The design and its reasons live in
+  `project-specs/arca-spec.md`.
 - **D8b Encryption: a trusted server, encrypted everywhere else (Fran).**
   The server can read data (needed for MCP/Claude, notifications, later
   guest pages); everything that leaves it is encrypted with keys the
@@ -122,7 +131,15 @@ first client.
   the server, 0600, plus a copy in Fran's password manager); rotating
   the master re-wraps only the small key records, the data stays
   immutable. Blob object names are keyed hashes (genera-datorum VIII-b)
-  so the provider cannot see which files are equal. End-to-end
+  so the provider cannot see which files are equal.
+  **Changed 2026-12-01 (Fran, arca-spec II.3-II.4):** there are no
+  separate key records. Every sealed object carries its own key,
+  wrapped under a numbered master, in its header; the bucket is then
+  write-once and the sealer needs neither overwrite nor delete.
+  Masters live in a keyring that is itself stored in the bucket under
+  a generated recovery phrase. Rotation adds a master for new objects;
+  old objects stay under the master that sealed them, and cutting off
+  a leaked master means re-sealing. End-to-end
   encryption (the server cannot read) is a later per-space option (e.g.
   a private diary), never the default.
 - **D8c Deletes are soft; real deletion is crypto-shredding (Fran).**
@@ -579,5 +596,6 @@ installed over 7 kept both sign-ins (Done 4, second half). Done 5:
 welcome, Shared grid and viewer render headless under
 `PINACOTHECA_IMAGINES` (probatio_pictor_inscriptio /
 probatio_pictor_communia). Rulings and deferred minors: the plan-5
-ledger's lists, filed in tabularium. Next: phase 4 (backups), 3b
+ledger's lists, filed in tabularium. Next: phase 4 (backups; since
+2026-12-01 this is `project-specs/arca-spec.md`, plans 1 and 2), 3b
 (device adoption), the "Sent to"-style polish items in tabularium.

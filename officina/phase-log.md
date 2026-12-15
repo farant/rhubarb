@@ -5917,3 +5917,1424 @@ not native; mutual recursion refused; 8/16-bit arithmetic refused;
 address folding and adrp (Task 10). lib/processus_posix.c shows five
 examen suspects (killpg, setpgid absent from the lexicon) - not from
 this work, left alone.
+
+### T10 — the C set, the timing pair — 2026-11-14: COMPLETE, uncommitted until Fran's word
+
+Four steps, each reported and approved separately (surface, tests,
+implementation, plants).
+
+The C set found nothing to fix. Every function in fixa/scalaria.c
+(7) and fixa/fluxus.c (4) already compiles natively; 67 rows (edges
+0, +-1, INT_MIN, INT_MAX, NaN for the float parameters) all class
+AEQUALE, none MACHINULA_STRICTIOR, none DIFFERT. Plan steps 2 and 3
+("fix what the C set exposes") were empty.
+
+Tests:
+- nativum "scalaria C", "fluxus C" (53 sections now): the golden
+  fixa/*.medulla (pinned byte-for-byte to the C by the demissio
+  suite) plus a generated driver module, one `$c_K` per row; each row
+  runs interpreted, then again after every function is compiled,
+  through _classem_conferre. Named exclusions: summa(INT_MAX) never
+  ends; salit(n <= 0) never ends or takes 2^31 steps.
+- lanceatores "fasti nativa": fasti_est_bissextilis for 1900, 2000,
+  2023, 2024, 2100, 2400, with and without -nativum. Placed here, not
+  in the native suite as planned: lib/fasti.c needs the include world
+  only the launcher builds.
+- lanceatores "onera mensurae": the three workloads both ways against
+  values computed with clang outside the tree.
+
+Launcher (interpretare):
+- `-tempus`: `[tempus  cursus N us  compilatio M us]` on stderr;
+  machinula_currere only, and the native compile (CLOCK_MONOTONIC).
+- `-fons` with `-plagulae`: the given file AND the named lib files
+  (fasti_ansa.c calls fasti_est_bissextilis).
+
+New: officina/mensura_nativa.sh [-cursus N] and three workloads in
+probationes/fixa/nativum/ (fasti_ansa.c, nucleus_integer.c,
+nucleus_memoria.c).
+
+Plants: 13, all red in the end. The C set alone caught signed `>`
+emitted as unsigned (no older section did). An unordered float `<`
+survives the C set (fluita returns NaN on either branch) and is
+caught by "dorsum nan" - a property of the fixture, left alone. Two
+weak assertions fixed: the timing line was checked for presence
+only; run time (interpreted) and compile time (native) must now be
+non-zero.
+
+Finds:
+- A static (hic_manens) array of non-const pointers passed to a
+  helper is a credo violation in examen ("status inter sectiones
+  manet"); the tables of function names are automatic now.
+- `NAN_...` as a macro name is a new word for the lint ("nan");
+  renamed NON_NUMERUM_PARARE.
+- bash 3.2 under `set -u`: expanding an empty array is an error;
+  the script appends options only when present.
+
+Not done, not planned in T10 though the T8/T9 entries said "Task
+10": address folding and adrp. They are optimizations with no
+measurement asking for them yet; filed with the other backend
+leftovers (ledger 01M7DG3Z).
+
+## M5 — dorsum nativum aarch64: RELATIO (2026-11-14)
+
+M5 is complete (tasks 0-10; T0-T5 from secunda, T6-T10 from quinta).
+Medulla compiles to arm64 in memory, one function at a time, behind
+NATIVUM descriptors inside machinula's own world; the interpreter
+stays the oracle and everything not compiled keeps running
+interpreted.
+
+THE MEASURED PAIR (spec VI.9; Apple M2, launcher built -O0, median of
+5, time = machinula_currere only, `./officina/mensura_nativa.sh`):
+
+| workload | interpreted ms | native ms | ratio | interpreted instructions | compile ms |
+|---|---|---|---|---|---|
+| fasti_ansa (fasti_est_bissextilis, years 1..10^6) | 186.5 | 7.34 | 25.4x | 19 932 510 | 0.06 |
+| nucleus_integer (bitwise CRC32, 10^6 bytes) | 1022.3 | 29.81 | 34.3x | 126 999 736 | 0.05 |
+| nucleus_memoria (insertion sort, 4096 structs) | 1070.8 | 19.58 | 54.7x | 116 066 731 | 0.07 |
+
+So native is 25x to 55x faster than the -O0 interpreter on these
+three, and the interpreter runs 107-124 M medulla instructions per
+second here. This replaces every earlier estimate, none of which had
+a source (fundamenta fact 25):
+- "~30-60x slower than native" (officina_machinula.worklog.md, the
+  headroom note) - the nearest; it was a guess for a polished
+  interpreter;
+- "native ~2-4s x 100-200" (this log, line 901) - too high for this
+  backend;
+- "~150x" (conversation 11-02) and 300-600x (implied by lapifex
+  numbers) - not supported.
+The comparison is against THIS backend (linear scan, constants
+loaded, no address folding), not against clang -O2; the gap to
+optimized native code is still unmeasured.
+
+What exists after M5:
+- T0 one whole-world resolver; T1 typed call sites; T2 arca as a
+  static slot, float branches, the E17 census;
+- T3 codificator_a64 (encoder, clang as gold); T4
+  memoria_exsecutabilis (MAP_JIT in one house library); T5
+  officina_medulla_fluxus (analyses beside the canonical walk);
+- T6 NATIVUM descriptors, the entry thunk and the escape (faults in
+  native code become VITIUM halts, the process lives);
+- T7-T9 the backend: integers, branches, memory, data, calls among
+  native functions, 61 built-ins (direct or through the bridge),
+  more than eight arguments, variadic calls, indirect calls,
+  aggregates and float aggregates under Apple AAPCS64, floats, and
+  halt reports that mark native frames;
+- T10 the C set, the timing pair, this table.
+Bars at the end: native suite 53 sections, officina 19/19.
+
+Named limits (refused by name or left as differences): callbacks
+and any native -> interpreted call; mutual recursion; 8/16-bit
+arithmetic; residuum on floats and ramus on a float register;
+out-of-range float -> integer unchecked on both sides; deep
+recursion a named difference ("stiva nativa exhausta"); a stack
+overflow inside libc or the bridge kills the process; credo v2
+suites are not interpretable, so not native either (parcum
+01M6H28D).
+
+M5b, filed as desiderata: callbacks (01M7DG3J), re-entrant machinula
+(01M7DG3N), the cursor native lane (01M7DG3S), sessio caching
+(01M7DG3W; compile cost is ~0.06 ms per function, so measure start-up
+first), backend leftovers incl. address folding and adrp (01M7DG3Z).
+
+## 2026-11-14 — M5b I.1: setjmp / longjmp in the interpreter
+
+INTENTIO: credo v2 leaves a failed section with longjmp; without the
+pair no root suite can run interpreted (plan `officina-m5b-plan-1.md`,
+task 1).
+
+RELATIO: `setjmp` and `longjmp` are built-ins of the machinula. The
+record lives in the caller's `jmp_buf` (six 64-bit words). Stale and
+garbage buffers halt by name ("longjmp: ambitus obsoletus" /
+"insanus"). The backend refuses a function that calls either
+("dorsum: aedificatum interpretis solius"); new public predicate
+`machinula_aedificatum_interpretis`. Details and the reasons for the
+frame serial and the `saltus_factus` flag: machinula worklog.
+
+Departure from the trial code: the call site skips its own
+bookkeeping after a jump (flag) instead of longjmp compensating the
+instruction index.
+
+Tests: fixture `saltus.medulla` (-> 42), section "saltus obsoletus"
+(interpreter, 22 assertions), section "saltus recusatus" (native, 15).
+Plants: 18, all red (5 of them by hanging: a wrong resume loops
+forever). One survivor on the first pass (count < 1 had no test of
+its own) fixed with a new case.
+
+Cursor sweep after the task: `0 praeteritae | 0 exitus mali | 1
+sisterae | 475 decipulae | 0 vitia | 0 ruinae / 476` - unchanged, as
+expected: every suite still stops at `getpid` (task 2).
+
+## 2026-11-14 — M5b I.2: directory, environment and identity built-ins
+
+INTENTIO: after I.1 every root suite stopped at `getpid`; credo and
+the temporary-volume code also need `lstat`, `opendir`/`readdir`/
+`closedir`, `rmdir`, `setenv`, `unsetenv` (plan task 2).
+
+RELATIO: the eight built-ins are in. The program's `DIR*` is a block
+in the region holding the copied entry; the host handle is kept
+host-side (machinula worklog). Bad handles halt by name; the three
+writing calls are refused in a session by name.
+
+Departures from the plan, told to Fran: no auspex change (dirent was
+already certified); `getpid` not yet refused in sessions (waits for
+the process flag of I.3); leftover directories close in
+`machinula_ansas_claudere`; the launcher test `cursor.sh -custodia
+-sola probatio_piscina` is deferred to the task where that suite
+first passes (custodia is covered in-process instead).
+
+Tests: sections "aedificata directorii" and "aedificata directorii
+custodita" (77 assertions each). Plants: 15, all red; four survived
+the first pass (two stale-errno cases, a handle accepted while
+another directory is open, one that did not compile) and were closed
+with new cases.
+
+Cursor sweep after the task: `92 praeteritae | 2 exitus mali | 45
+sisterae | 325 decipulae | 2 vitia | 1 ruinae | 9 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 32 differ, 58 without golden, 2
+excluded (goldens are stale; task 8). Next stops: volumen_temporarium
+83, memchr 72, sizeof SISTERE 45, pipe 17, vld1q_u32 16, fork 15.
+Not yet looked at: 9 timeouts (>30 s), 1 crash (probatio_silex,
+signal 11), 2 null-pointer halts, 2 bad exits.
+
+## 2026-11-16 — M5b I.3: process built-ins and the child mark
+
+INTENTIO: credo's CREDO_NON_RUIT / CREDO_NON_PENDET fork a child,
+wait for it and read its status; after I.2 fifteen suites stopped at
+`fork` (plan task 3). Task 4 needs to know, in the host, whether it
+is running in such a child.
+
+RELATIO: nine rows (`fork`, `waitpid`, `kill`, `nanosleep`, `_exit`,
+the four status readers), `machinula_est_proles`, and a fourth
+session flag `MACHINULA_RECUSARE_PROCESSUS` (machinula worklog has
+the reasons). `probatio_piscina` is the first credo suite to PASS
+whole under the cursor (168 assertions, 210271 instructions).
+
+Departures from the plan, approved by Fran: the process rows and
+`getpid` are refused under a flag of their own, not SCRIPTURAS;
+`_exit` outside a child is a BENE halt (it would end the host);
+`kill` passes any pid through; `fork` does not flush.
+
+Not done here: the launcher test `cursor.sh -custodia -sola
+probatio_piscina -> PRAETERIIT` promised in I.2 for "the task where
+that suite first passes". It passes now without custodia (the
+launcher section "cursor sola" asserts PRAETERIIT and exit 0), but
+under custodia it halts at lib/credo.c:1780 on the host pointer
+`getenv` returns (desideratum 01M7EKXS9M9VPZBE0Z7EGT0AQ8). The
+custodia test waits for that.
+
+Tests: machinula sections "aedificata processuum" (23), "proles"
+(5), "processus recusati" (23); nativum section "processus nativus"
+(fork, waitpid and `_exit` from compiled code). Plants: 27, all red,
+source restored byte-identical.
+
+Cursor sweep after the task: `97 praeteritae | 4 exitus mali | 46
+sisterae | 314 decipulae | 2 vitia | 1 ruinae | 12 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 34 differ, 61 without golden, 2
+excluded. `fork` is gone from the stops (was 15). Next stops:
+volumen_temporarium 89, memchr 87, sizeof SISTERE 47, pipe 17,
+vld1q_u32 16, exp 8, hospitium_creare 8, strcat 7, socket 7. Not yet
+looked at: 12 timeouts (were 9), 4 bad exits (were 2), 1 crash, the
+null-pointer halts.
+
+## 2026-11-16 — M5b I.4: the cursor - one suite by path, honest children
+
+INTENTIO: a halt inside a forked child must never read as a pass
+(spec IV "a false pass", B2; fundamenta fact 8). And the cursor
+needs to run one suite file by path so fixtures outside
+`probationes/` can be driven (plan task 4).
+
+RELATIO: `cursor.sh -plagula <via>` and the child rule
+`_prolem_finire` are in (cursor worklog has the reasons). Three
+fixtures in `officina/probationes/fixa/cursor/`; two have native
+stdout goldens beside them, pinned by the new `captare.sh -fixa`.
+`probatio_credo_processus` passes under the cursor (SEGV and SIGKILL
+both seen).
+
+Departures from the plan, approved by Fran: a BENE halt in a child
+leaves with the program's own code and prints no table row (the plan
+covered only non-BENE halts); the undeclared-function case is a
+third fixture without a golden (`probatio_fixa_decipula.c`,
+`getppid`) because native passes there; goldens have a regenerating
+command instead of being made by hand.
+
+Tests: launcher sections "cursor plagula", "cursor proles", "cursor
+decipula", "cursor plagula absens", "cursor credo processus" (26
+assertions; suite 172). The red run was stopped after ten minutes:
+the old cursor ignored `-plagula` and ran the whole sweep per test.
+Plants: 9 (8 in cursor.c, 1 in the machine's `fflush(NIHIL)`), all
+red, sources restored byte-identical.
+
+Cursor sweep after the task: `96 praeteritae | 3 exitus mali | 46
+sisterae | 313 decipulae | 2 vitia | 1 ruinae | 15 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 33 differ, 61 without golden, 2
+excluded. Against I.3 (97):
+- `probatio_credo_processus` VITIUM -> PRAETERIIT (the fix).
+- `probatio_credo_volumina` PRAETERIIT -> EXITUS 1: the I.3 pass was
+  FALSE - six children halted on `volumen_temporarium` and left with
+  code 42, which credo read as normal exits. Now red, honestly.
+- `probatio_xar` PRAETERIIT -> TEMPUS: same instruction count
+  (2529790391), 28.8 s in I.3, 40.8 s alone today with the machine's
+  load average near 7. `probatio_cyclotomia` (22.5 s) and
+  `probatio_contractio` (26.1 s) crossed the 30 s line the same way.
+  Noise of the ceiling, not a change in the interpreter; the 30 s
+  default is too close to these three for a ratchet (matter for I.8).
+The I.3 histogram of stops counted stray rows printed by forked
+children (memchr 87, volumen_temporarium 89); the honest numbers are
+volumen_temporarium 83, memchr 74, sizeof SISTERE 46, pipe 17,
+vld1q_u32 16.
+
+## 2026-11-16 — M5b I.5: pure built-ins II and the assert hook
+
+INTENTIO: after I.4, 74 suites stopped at `memchr`; `strcat`,
+`strrchr`, `exp`, `ceil`, `fputs`, `fgetc` and the house assert hook
+were the other shared stops of the two censuses (plan task 5).
+
+RELATIO: eight rows are in - five pure (libc address for compiled
+code), `fputs` / `fgetc` through stream handles, and
+`_systema_assertio_fracta` (machinula worklog has the reasons).
+
+Departure from the plan, approved by Fran: a failed assert halts
+SISTERE, not VITIUM, so that in a forked child it dies by SIGABRT as
+the native program does (I.4's rule). Spec C5 (pure rows without a
+hand function) checked: it does not hold with the table as it is;
+the existing pattern was followed.
+
+Tests: one shared fixture
+`officina/probationes/fixa/machinula/pura_altera.medulla`; machinula
+section "aedificata pura II" (51 assertions, suite 371), nativum
+section "aedificata pura II" (70, suite 1305: interpreted, compiled,
+again - equal). Plants: 18, all caught; one (`fputs` falsely marked
+pure) first HUNG the native suite, so the table checks were moved
+ahead of native execution and made fatal - it now fails cleanly.
+
+Cursor sweep after the task: `138 praeteritae | 5 exitus mali | 80
+sisterae | 230 decipulae | 2 vitia | 1 ruinae | 20 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 41 differ, 95 without golden, 2
+excluded. 96 -> 138 passing; no suite that passed after I.4 was
+lost. `memchr`, `strcat`, `exp`, `fputs` are gone from the stops.
+Next stops: volumen_temporarium 84, sizeof SISTERE 79 (was 46 -
+suites that used to stop at memchr now reach it), vld1q_u32 19,
+pipe 18, hospitium_creare 8, socket 7.
+New and not investigated:
+- two suites now run to the end and fail REAL assertions:
+  `probatio_sonitus` (an `offsetof` comparison, then f32 values) and
+  `probatio_cantus` (rendered samples are zero). Differences between
+  interpreted and native - filed as a question in the park.
+- five more timeouts (concentus, gabc, psalmodia, sonus,
+  tintinnabulum - the audio suites), 20 in all; the machine's load
+  average was about 6.5 during the sweep.
+
+## 2026-11-16 — M5b I.6: the `sizeof` SISTERE
+
+INTENTIO: 79 root suites stopped at SISTERE "magnitudo
+inaestimabilis"; the plan expected classes of operand form, fixed in
+the lowering (plan task 6).
+
+RELATIO: classified first, as the plan asks - and the picture was
+different. 140 stops in the corpus (64 lib/, 76 probationes/), almost
+all `magnitudo(local array)`; the same operand lowered in a `return`
+and stopped in a condition or an initializer. A spike (a throwaway
+backtrace where silva records a type) showed the cause in SILVA: its
+constant evaluator, called by flow analysis after the scopes close,
+re-typed the operand and overwrote the good type with the error type
+(silva_c89_semantica worklog). Fixed there, with Fran's word; the
+lowering is unchanged (officina_demissio worklog).
+
+Departures from the plan: the fix is in
+`silva/fontes/silva_c89_semantica.c`, not `officina_demissio.c`; the
+classes are by CONTEXT, not operand form; `fusor.sh -causa` now names
+the function (the line was `latina.h:42` for every hit).
+
+Tests: silva "typum operandi sizeof servatum"; fixture
+`fixa/magnitudines.c` (eleven functions) with golden
+`magnitudines.medulla`, lowering section (0 stops) and machinula
+section "magnitudines" (the eleven values clang gives, pinned).
+Plants: 5, all red (two needed a form that compiles). Lesson, in
+memory: with a plant in silva's source, the FULL silva runner
+rewrote the committed amalgam with the plant in it; restored by
+`amalgamare.sh` from the clean source, byte-identical.
+
+Census of this cause after the fix: probationes/ 0 (was 76); lib/ 8
+(was 64), all in `lib/tcp_posix.c`; xml/ 3. Named remainder:
+- **block-scope typedef**: `magnitudo(T)` where `T` is a typedef
+  declared inside the function (xml_coctum.c, xml_documentum.c,
+  xml_oraculum.c). Seven suites still stop there. Same family,
+  another branch (type name, not expression). Question 01M7K3F3 in
+  the park.
+- **tcp_posix.c**: `sizeof` of socket structs the lexicon does not
+  complete; comes with the network built-ins.
+
+Cursor sweep after the task: `178 praeteritae | 9 exitus mali | 8
+sisterae | 258 decipulae | 2 vitia | 1 ruinae | 20 tempora | 0 nexus
+fracti / 476`. Stdout lane: 0 equal, 49 differ, 127 without golden,
+2 excluded. 138 -> 178 passing; none lost. Next stops:
+volumen_temporarium 86, vld1q_u32 24, pipe 21, hospitium_creare 9,
+the sizeof remainder 7, socket 7, qsort 7. Three more suites run to
+the end and fail real assertions (calendarium, json, specula; noted
+on question 01M7JVEN), nine bad exits in all. 20 timeouts.
+
+## 2026-11-16 — M5b I.6b: `sizeof(T)` of a type declared inside a function
+
+INTENTIO: the named remainder of I.6 - three sites in xml/fontes
+(`magnitudo(GradusSpatii)` and two like it) where seven root suites
+still stopped at "magnitudo inaestimabilis" (question 01M7K3F3).
+
+RELATIO: wider than a typedef and independent of position: any
+`sizeof(T)` with `T` declared in the function (typedef of a struct,
+a scalar or an array; a struct tag). Silva resolved the type only
+after analysis, by scope lookup, when the block's scope was already
+closed. Fixed in silva, symmetric with I.6: the type is resolved and
+recorded during analysis, and the constant evaluator reads the
+record (silva_c89_semantica worklog).
+
+Found on the way: the officina lowering suite analysed its fixtures
+on a simpler path than the tools (no oraculum, no clausura), on
+which a local type name stays undecided. Its helper now uses the
+real pipeline; the four older goldens are byte-identical under it
+(officina_demissio worklog).
+
+Tests: silva "sizeof typi localis" (five `sizeof(type)` nodes, the
+evaluator's value after a CLOSED analysis); `fixa/magnitudines.c`
++6 functions, golden regenerated, clang's values pinned (machinula
+"magnitudines", 17 functions). Plants: 5 - four red; ONE SURVIVED:
+removing the "record once" guard is invisible to every test,
+because nothing reachable from the public interface re-types a
+`sizeof(type)` node after analysis. The guard stays as a defence,
+untested.
+
+Timing: `fusor lib` analysis time before/after, interleaved, two
+rounds: 6.3 / 7.5 s before, 6.7 / 5.7 s after - the machine's load
+(about 5) swamps any difference. No cost shown, none excluded.
+
+Census of the cause after: xml/ 0 (was 3), probationes/ 0, lib/ 8
+(tcp_posix.c, the network remainder).
+
+Cursor sweep: `178 praeteritae | 8 exitus mali | 1 sisterae | 263
+decipulae | 2 vitia | 1 ruinae | 23 tempora | 0 nexus fracti / 476`.
+Stdout lane: 0 equal, 48 differ, 128 without golden, 2 excluded.
+"magnitudo inaestimabilis" is gone from the sweep. Of the seven
+suites: codex and musicxml_carmen PASS; musicxml, musicxml_suite,
+musicxml_totalitas and plist stop at `qsort`, fasciculum at `chmod`.
+The count stays 178 because xar and temperley timed out in this
+sweep (load; both passed in the previous one). Next stops:
+volumen_temporarium 86, vld1q_u32 24, pipe 21, qsort 11,
+hospitium_creare 9, socket 7.
+
+
+## 2026-11-17 — M5b I.7: the world - house code above vendor code, the vector branch
+
+RELATIO. Two changes, one commit.
+
+**The world.** `bibliothecae_mundum_totum` no longer drops a header
+because something in its closure cannot load. An unloadable source
+(vendor, .m, over 4 MB, absent) is skipped and named once; the cursor
+prints `mundus praeterit <via>: <cause>` beside the existing `mundus
+omittit` lines. A header whose OWN body is skipped is omitted, and
+its sources stay out of the world everywhere (see the bibliothecae
+worklog for why the first, per-source version was wrong: unnamed
+faults and one interpreter crash from unresolved extern data).
+Explicit `#include` loads keep the loud refusal (Fran: world only).
+
+Omitted (6): include/biblia.h, clipboard_platform.h, fenestra.h,
+tabula_nodorum.h, vitrea.h, and silva/amalgama/silva.h. Skipped (8):
+lib/biblia_dr.c, lib/clipboard_platform_macos.m,
+lib/fenestra_macos.m, lib/tabula_nodorum_data.c, lib/vitrea_macos.m,
+silva/amalgama/silva.c, vendor/bearssl_amalgama.c, vendor/sqlite3.c.
+Both lists are pinned by content in probatio_officina_bibliothecae.
+World: 326 -> 459 modules, 7968 -> 13068 functions, 0 broken, 0 link
+failures over 476 suites (a duplicate definition is a link failure:
+officina_conexio "definitio duplex symboli").
+
+**The vector branch** (Fran: the `#undef`, not built-ins).
+`officina_lexicon_componere` in officina_demissio is now the one
+place cursor, fusor and interpretare assemble their lexicon; it
+appends `#undef __ARM_FEATURE_SHA2`, so lowering takes the portable
+SHA-256. silva, examen and the praeparator (legatus, vindex,
+sessions) are untouched. The plan named two launchers; there were
+three, plus the praeparator, which is deliberately left alone.
+
+Tests: bibliothecae "mundus totus" (pinned lists, lib/volumen.c in,
+no vendor/ or silva/ path, no source of a broken header);
+demissio "lexicon officinae"; lanceatores "cursor sigillum"
+(PRAETERIIT, run with `-mora 300`: the suite is 1.1e9 instructions,
+21-22 s on a quiet machine, over the default 30 s under load) and
+"cursor vendor" (probatio_admissio stops on `sqlite3_...`, skipped
+source named). Plants: 6, all red, sources and amalgam IDEM.
+
+Cursor sweep: `210 praeteritae | 9 exitus mali | 1 sisterae | 222
+decipulae | 3 vitia | 0 ruinae | 31 tempora | 0 nexus fracti / 476`
+(was 178 / 8 / 1 / 263 / 2 / 1 / 23). Stdout lane: 0 equal, 55
+differ, 152 without golden, 3 excluded. Machine load 7-10 during the
+sweep; eight suites newly time out (argon2id, calendarium,
+cyclotomia, nervus, neumae_ductae, sonus, stilus_terminalis,
+thesaurus) - the 30 s ceiling is task 8's matter. New assertion
+failures: antiphonale_latus, tls13_nuntii (both ran further than
+before). New VITIUM: speculum (unresolved extern data, desideratum
+01M7NECYPX7W1QME1CVY1J95E5). The silex RUINA is gone.
+
+Next stops: sqlite 101, pipe 23, socket 17, qsort 14, open 10,
+sscanf 9, clock_gettime 7, chmod 6.
+
+Suites behind vendor code (105; the vendor project's bar, ledger
+01M7DZE7). sqlite3 (101): admissio agenda chronica_fontes
+chronica_latus cives communio communio_servus conservatio conspectus
+conspectus_dies credentialia historia historia_observator ianua
+indagatio indagatio_genera indagatio_visus invitationes lector
+lector_bibliotheca ludus_imago membrum__charta mensa mensura
+mensura_cursus montatio navigator_bibliotheca navigator_latus
+navigator_petitio negotia negotia_visus nomenclator
+organum_montatio organum_profundum pensa personae pictor_actiones
+pictor_aspergillum pictor_bibliotheca pictor_communia
+pictor_communio pictor_documentum pictor_documentum_aurum
+pictor_exemplar pictor_figurae pictor_glutinatio pictor_imago
+pictor_inscriptio pictor_linea pictor_magnitudo pictor_montatio
+pictor_palette pictor_pinacotheca pictor_ramus pictor_relatio
+pictor_revocare pictor_semitae pictor_spongia pictor_strata
+pictor_strata_ui pulsus relatio scriba_actiones scriba_conservatio
+scriba_documentum scriba_figurae scriba_liber scriba_ramus scrinium
+vicus vicus_acervus vicus_admonitiones vicus_antiphonale
+vicus_chronica vicus_chronica_colores vicus_claves vicus_comites
+vicus_comites_terminale vicus_commutatio vicus_compositio
+vicus_conservatio vicus_horologium vicus_indagatio vicus_iussa
+vicus_kalendarium vicus_latera vicus_lector vicus_navigator
+vicus_nexus vicus_nomenclator vicus_paginae vicus_pictura
+vicus_pulsus vicus_quaestio vicus_quies vicus_saltus vicus_semitae
+vicus_stratum vicus_systemata volumen volumen_rivi. BearSSL (4):
+nundinae_apple and tessera_es256 (`br_hmac_drbg_init`),
+tls13_machina (`br_ec_get_default`), tls13_recordum
+(`br_hmac_key_init`).
+
+## 2026-11-30 — M5b I.8: the cursor gate and the list
+
+Sweep line (four sweeps, 11-24 and 11-30; last):
+`215 praeteritae | 12 exitus mali | 1 sisterae | 223 decipulae |
+3 vitia | 0 ruinae | 22 tempora | 0 nexus fracti / 476`
+(I.7: 210 | 9 | 1 | 222 | 3 | 0 | 31). Stdout lane:
+`210 eaedem | 2 DIFFERUNT | 0 sine nativa | 3 exclusae`
+(I.7: 0 | 55 | 152 | 3 - the old goldens were stale).
+
+Changed from the plan, by Fran's decision (2026-11-18):
+- native stdout is captured from the present tree at gate time, not
+  committed (`fixa/stdout_nativa/`, 67 files, deleted);
+- `-porta` runs only the listed suites (2 min 40 s, 60 s ceiling),
+  not the whole sweep; NOVA is reported by the plain sweep;
+- the gate also covers `lib/`, `include/` and `probationes/`.
+
+Built: `cursor.sh -porta [-transitus <via>] [-nativa <dir>]`,
+`captare.sh -transitus <via>`, `officina/cursor_porta.sh` (gate
+`cursor`, merge tier, registered in pythonica PORTAE),
+`fixa/cursor_transitus.txt` (199 suites). The cursor refuses unknown
+options (found when the red tests ran the whole sweep).
+
+The list: passed three sweeps, under 10 s each, stdout equal each
+time. 16 pass but are not listed: ten slow, xar (slow and passed
+once in the first three), energia and psalmodia_tabula (stdout
+depends on the host), commandi, entitas, multipart (excluded
+before). NOVA marks all 16; it does not look at the stdout column.
+
+Tests: launcher suite sections "cursor porta", "cursor porta sana",
+"cursor porta effusio", "cursor optio ignota" (21/21). The plan's
+"real list exits 0" test is the gate itself, not a suite section.
+Plants, four, all red then green, source IDEM: comparison forced
+equal; regressions not counted; `#` lines not skipped; unknown
+option accepted. The plan's plant "NOVA counted as failure" has no
+object: the gate never runs an unlisted suite. Officina 19/19.
+
+Left for slice 2 (input to the RELATIO table):
+- timeouts, 22, stable across sweeps: aemulator_hospes auscultatio
+  cantor cellae cellae_lenta concentus dependentia extensio gabc
+  icones interpolatio laqueus matrix psalmodia radices reticulum
+  runae_graphemata situs surdus temperley thesaurus tintinnabulum;
+- bad exits, 12 (real assertion failures under the interpreter, not
+  investigated; ledger question 01M7JVEN): antiphonale_latus argon2id
+  calendarium cantus contractio credo_volumina glyphae_ductae http2
+  json sonitus specula tls13_nuntii;
+- 13 suites with no native capture, cause not told apart (see
+  captare.worklog.md).
+
+## M5b sectio I — credo in machinula: RELATIO (2026-11-30)
+
+Slice 1 is complete (tasks 1-8 of `officina-m5b-plan-1.md`, all from
+quinta). The root credo suites run in the interpreter again,
+unmodified: 215 of 476 pass, and 199 of those are held by a gate.
+Before the slice the cursor could run none (every suite stopped at
+`getpid`; parcum 01M6H28D).
+
+THE SWEEP AFTER EACH TASK (`./officina/cursor.sh`, 476 suites, 30 s
+ceiling; loads differed between runs, so timeouts are not comparable
+row to row):
+
+| task | passing | bad exit | sistere | traps | faults | crashes | timeouts |
+|---|---|---|---|---|---|---|---|
+| before | 0 | 0 | 1 | 475 | 0 | 0 | - |
+| 1 setjmp / longjmp | 0 | 0 | 1 | 475 | 0 | 0 | - |
+| 2 directory, environment, identity | 92 | 2 | 45 | 325 | 2 | 1 | 9 |
+| 3 process built-ins | 97 | 4 | 46 | 314 | 2 | 1 | 12 |
+| 4 one suite by path, honest children | 96 | 3 | 46 | 313 | 2 | 1 | 15 |
+| 5 pure built-ins II, assert hook | 138 | 5 | 80 | 230 | 2 | 1 | 20 |
+| 6 `sizeof` SISTERE | 178 | 9 | 8 | 258 | 2 | 1 | 20 |
+| 6b `sizeof` of a local type | 178 | 8 | 1 | 263 | 2 | 1 | 23 |
+| 7 the world, the vector branch | 210 | 9 | 1 | 222 | 3 | 0 | 31 |
+| 8 the gate and the list | 215 | 12 | 1 | 223 | 3 | 0 | 22 |
+
+Task 8
+changed no interpreter code; its row differs from task 7's by
+machine load only.
+
+What exists after the slice:
+- machinula built-ins: setjmp/longjmp (I.1); getpid, lstat,
+  opendir/readdir/closedir, rmdir, setenv/unsetenv (I.2); fork,
+  waitpid, kill, nanosleep, _exit and the child mark (I.3); the pure
+  set II and the assert hook (I.5). Each states its session
+  behaviour ("<nomen> in sessione recusatum" or allowed).
+- the cursor: `-plagula <via>`, honest forked children (a halt in a
+  child kills it as native would die, I.4), `-porta`, the list, NOVA,
+  unknown options refused (I.8).
+- silva: `sizeof(T)` resolved during analysis, also for a type
+  declared inside a function (I.6, I.6b); the oracle pin moved to
+  23e9b5b1 for it.
+- the world: an unloadable source is skipped and named, house code
+  above it stays; officina's lexicon takes the portable SHA branch
+  (I.7).
+- gate `cursor` (merge tier): 199 suites, interpreted stdout equal to
+  a native run of the present tree.
+
+WHAT IS STILL RED AND WHY (final sweep, 261 of 476; input for the
+slice 2 plan). Stable across four sweeps except where noted.
+
+| class | suites | first stop |
+|---|---|---|
+| vendor code | 105 | sqlite3 101, BearSSL 4 (ledger 01M7DZE7; not this line's work) |
+| missing built-in: processes and descriptors | 46 | pipe 23, open 10, chmod 6, poll 3, system 2, fcntl 1, signal 1 |
+| missing built-in: network | 20 | socket 17, getaddrinfo 2, getifaddrs 1 |
+| missing built-in: libc | 34 | qsort 14 (a callback into interpreted code), sscanf 9, clock_gettime 7, strncat 2, ungetc 2 |
+| missing built-in: one suite each | 8 | log, log10, atan2, mmap, tmpfile, vfprintf, __atomic_store_n, fixa_norma_usus |
+| house code outside the world | 10 | fenestra_* 4 (macOS sources), tabula_nodorum_* 3 (6 MB data file), exemplar_creare, clonatio_facere, memoria_exsecutabilis_reservare (cause not looked at) |
+| timeout at 30 s | 22 | not yet told apart: slow or hung |
+| bad exit | 12 | a real assertion fails under the interpreter (question 01M7JVEN) |
+| fault | 3 | speculum, speculum_fontium, vitrea_servus: unresolved extern DATA, halt has no name (wish 01M7NECY) |
+| sistere | 1 | unitates: "initiator staticus inaestimabilis" |
+| passing, not listed | 16 | ten slow, xar, five with host-dependent stdout |
+
+(The first six rows are the 223 traps; `fixa_norma_usus` is a
+test-local helper, not libc. mcp_servus_canalis is counted under
+socket: its line in the sweep is interleaved with a child's halt
+report.)
+
+Timeouts (22): aemulator_hospes auscultatio cantor cellae
+cellae_lenta concentus dependentia extensio gabc icones interpolatio
+laqueus matrix psalmodia radices reticulum runae_graphemata situs
+surdus temperley thesaurus tintinnabulum.
+Bad exits (12), first failing assertion read on 2026-11-30, causes
+NOT investigated (`cursor.sh -plagula` each):
+- slow only (2): argon2id (a wall-time bound, `ms < M`), contractio
+  (a CREDO_NON_PENDET child killed at its own time limit);
+- a child or a host call that is not there yet (4): credo_volumina
+  and tls13_nuntii (a CREDO_NON_RUIT child dies with ABRT - a trap
+  inside the child), http2 (`memoria_processus_legere` fails),
+  specula (the watcher handle is NIHIL);
+- THE INTERPRETER COMPUTES SOMETHING ELSE (5, suspected - these are
+  the ones spec IV forbids leaving silent): sonitus (`offsetof` in a
+  static table), cantus (rendered samples are 0.0f), json (a number
+  the native parser refuses as "extra f64" is accepted),
+  calendarium (rank 5 for 4, another title), glyphae_ductae (three
+  glyph pictures differ);
+- not classed (1): antiphonale_latus (`antiphonale_mora` gives 250,
+  -1 expected).
+
+Changed from the spec and the plan on the way:
+- 6b was not in the plan (a second `sizeof` cause, fixed in silva);
+- the oracle pin moved, and five named divergences retired with it;
+- task 7's rule: a header whose own body is skipped keeps ALL its
+  sources out of the world (the per-source rule read missing data);
+- task 8: native stdout is captured at gate time, not committed; the
+  gate runs the list only; it covers lib/, include/, probationes/;
+- `officina-spec-v2.md` I.1 said "ZERO setjmp/longjmp"; credo v2
+  uses both. Corrected in place with a dated note.
+
+Named limits left open: praeparator.c still defines
+`__ARM_FEATURE_SHA2`, so a session that loads sigillum.c stops at
+`vld1q_u32`; eight `sizeof` stops remain in lib/tcp_posix.c;
+`getenv` under -custodia (wish 01M7EKXS); the cold-tree time of the
+`cursor` gate is unmeasured (warm: 2 min 40 s); 13 suites have no
+native capture, cause not told apart (captare.worklog.md);
+`tools/icones_fumus.sh` is owed by hand.
+
+Bars at the end: officina 19/19, launcher suite 21 sections, gate
+`cursor` 199/199.
+
+Ledger: the slice's park 01M6H28D closes with this report; what is
+still red is park 01M8QDNV (slice 2), which now holds the open
+question on failing assertions (01M7JVEN) and the two wishes
+(01M7EKXS, 01M7NECY). The slice 2 plan is to be written from the
+table above; the five suspected computation differences come first.
+
+## 2026-11-30 — M5b II.1: address constants in static initialisers
+
+INTENTIO: five root suites failed assertions interpreted and passed
+native (slice 1 RELATIO). Three of them, and a fourth that halted by
+name, come from static initialisers demissio could not evaluate
+(plan `officina-m5b-plan-2.md`, task 1).
+
+RELATIO: demissio evaluates three forms it left at zero: the
+lexicon's `offsetof` (`&` of a member path on a null base), an
+address plus or minus an integer constant, and the address of a
+function-local static. And the rule Fran set: a global whose
+initialiser is still unevaluable is never read silently - every
+later use in the module halts with `datum initiatore inaestimabili:
+<titulus>`. Details, limits and the reason a non-null base is not
+taken: demissio worklog.
+
+Grown from the plan: the plan named `offsetof` only. The other two
+forms and the rule came out of step 1 (which branch writes the
+zero: none - the failure was only noted). The fix is in officina;
+silva and the oracle pin are untouched.
+
+Still open, by decision: a use from another module, and a use before
+the initialised definition. The first is taken with ledger wish
+01M7NECY as the next small task.
+
+Tests: fixture `inscriptiones.c` (nine functions, clang's values),
+demissio sections for its golden and "imago statica incompleta",
+machinula section "inscriptiones". Plants: six, all red then green
+(member offset dropped; subscript ignored; minus sign lost; local
+static refused; incomplete mark not consulted; non-null base
+accepted); the fifth was re-cut once because its first form did not
+compile. Source IDEM. Officina 19/19; examen-corpus holds.
+
+Fusor over the whole tree: notes "initiator staticus inaestimabilis"
+12 -> 8, halts with that text 2 -> 0. lib/ has none left (were:
+sonitus, calendarium_liturgicum, fiducia_diffisa_tabula,
+tabula_nodorum_data); the eight are BearSSL (7) and a tessera tool.
+
+Cursor sweep: `219 praeteritae | 9 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 22 tempora | 0 nexus fracti / 476`
+(I.9: 215 | 12 | 1 | 223 | 3 | 0 | 22). Released by this task:
+sonitus, calendarium, cantus (bad exit -> pass), unitates (sistere
+-> pass). Load noise: temperley passed, xar timed out. Gate
+`cursor`: 199 sanae.
+
+## 2026-11-30 — M5b II.1b: absent external data halts by name
+
+INTENTIO: II.1 left a use of an incomplete object from another
+module uncaught, and the linker gave every unresolved external a
+trap descriptor among the globals that a data read took for the
+data (ledger wish 01M7NECY; plan task 1b, added today).
+
+RELATIO: an unresolved external with no function signature and no
+direct call is ABSENT DATA. It gets a slot in a range the regio
+reserves unreadable (512 slots of 1 GiB at 0x301000000000), and the
+interpreter's memory check halts VITIUM `datum externum non solutum:
+<titulus>` on any access. demissio no longer defines a non-static
+global whose image is incomplete, so other modules get that halt.
+The medulla text format gained nothing. Full account, the reason for
+the "no direct call" clause and the limits: conexio worklog.
+
+The red tests showed the fault was worse than an unnamed halt: four
+probes, one 5,000,000 bytes into an absent symbol, returned
+normally.
+
+Changed from the header text: no `regio_absentiam_reservare` (the
+range is mapped with the regio, at a fixed address); the branch for
+calling an absent symbol was removed as unreachable. Lexicon:
+`PROT_NONE`, certified (auspex plant red, restored).
+
+Speed, interpreted ms before -> after (mensura_nativa, median of 5):
+180.0 -> 179.1, 985.4 -> 969.5, 1012.9 -> 1026.4.
+
+Tests: conexio "data externa absentia", machinula "datum externum
+absens", demissio "imago manca exportata", lanceatores "cursor datum
+absens". One older conexio expectation changed (a function external
+now carries a signature). Plants: five, all red then green, sources
+IDEM (range check off; slots coincide; call mark ignored; signature
+ignored; incomplete exported global still defined). Officina 19/19;
+examen-corpus holds.
+
+Cursor sweep: `218 praeteritae | 8 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 24 tempora | 0 nexus fracti / 476`
+(II.1: 219 | 9 | 0 | 223 | 3 | 0 | 22). The three faults are now
+named: speculum and speculum_fontium (`capsula_speculi_hospes`),
+vitrea_servus (`capsula_templates`) - generated capsules outside the
+world. No suite newly passes, as expected. Load noise: temperley and
+contractio timed out. Gate `cursor`: 199 sanae.
+
+Named limits: a host built-in handed a pointer into the range kills
+the process (a RUINA line, never wrong data); native code faults
+unnamed; a signature-less symbol only ever called through a pointer
+halts with the data text.
+
+## 2026-12-01 — M5b II.2: `HUGE_VAL` is infinity
+
+RELATIO. The lexicon's `HUGE_VAL` (silva/fontes/systema_c89.h) was
+`1e308`, finite; the interpreter takes the lexicon as its libc
+headers, so `strtod("1e400", 0) == HUGE_VAL` was false interpreted
+and true native-by-clang. Now `(1e300 * 1e300)`. Reasons for the
+spelling (against the literal `1e999`) and the cost: lexicon worklog
+(silva/fontes/systema_posix.worklog.md).
+
+Changed from the plan: the test is in lanceatores ("valor ingens",
+fixture fixa/nativum/valor_ingens.c, interpreted and `-nativum`), not
+machinula - machinula fixtures never include system headers, so they
+cannot see the lexicon. The plan's `DBL_MAX` / `FLT_MAX` guard has no
+object: the lexicon has no float.h section. A check that the largest
+finite literal stays finite stands in, and the second plant became
+"`HUGE_VAL` = largest finite double".
+
+Tests: six checks as a bitmask, 63 both ways (red: 32 both ways).
+Plants: `1e308`; `1.7976931348623157e308` - both red, restored, IDEM.
+
+Cursor sweep: `219 praeteritae | 7 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 24 tempora | 0 nexus fracti / 476`
+(II.1b: 218 | 8). Per-suite verdicts differ from II.1b in exactly one
+line: `json` EXITUS -> PRAETERIIT (38 ms, stdout idem). temperley
+and contractio still time out. `json` is not yet in the gated list
+(rule: three consecutive full sweeps).
+
+Open: float.h section in the lexicon; demissio does not fold a
+floating constant product in a function body.
+
+## 2026-12-01 — M5b II.3: fused multiply-add - clang follows us
+
+RELATIO. The plan's question went to Fran with a measurement. Fran
+chose option (b): `-ffp-contract=off` in tools/vexilla.sh. The
+discrepancy was never a missing feature here - the interpreter and
+the native backend compute `a * b + c` in two steps, as the source
+says; clang fused it. Now clang does not. Numbers, the gate and the
+principle (result-changing optimisation belongs in the source; `fma`
+by hand if ever wanted, wish 01M8SRTR): tools/vexilla.worklog.md.
+
+The plan assumed one suite depended on fusion. The measurement found
+three (glyphae_ductae, dithering_exemplaria_velox, tibia); the other
+two trap interpreted today for other reasons and would have surfaced
+later. Seven pinned values re-pinned.
+
+Tests: vexilla_fumus VIII (red before the flag, plant red, restored);
+lanceatores "productum et summa" (interpreted and -nativum agree on
+the two-step answer; green from birth, not planted).
+
+Cursor sweep: `220 praeteritae | 6 exitus mali | 0 sisterae | 223
+decipulae | 3 vitia | 0 ruinae | 24 tempora | 0 nexus fracti / 476`
+(II.2: 219 | 7). Per-suite verdicts differ in one line:
+glyphae_ductae EXITUS -> PRAETERIIT (stdout idem). Not yet gated
+(first of three sweeps).
+
+The first commit attempt was refused by gate `radix`: aedilis.stml
+holds a second copy of the flag table and still fused. Flag added
+there; vexilla_fumus IX now holds the two tables equal (born red).
+fabrica probare probationes_radicis: 501/501.
+
+Open: ╲ keeps one tie pixel (glyphae_ductae worklog); a flaky
+http_vocatio failure under full-suite load during the cold rebuild
+(passes alone; not caused by the flag).
+
+## 2026-12-01 — M5b II.4: the census (`officina/census_nativus.sh`)
+
+RELATIO. A standing tool now answers "how much of the world does the
+native backend compile, and why not the rest". Surface, the root
+cause rule and the first table: officina/instrumenta/principalia/
+census_nativus.worklog.md.
+
+First run: **10,094 compiled | 2,974 refused / 13,068 (77.2%)**, 12
+seconds. The 11-14 hand count was 6,754 / 7,926 (85%); the world has
+grown by 5,142 functions since, so the two shares are not comparable
+and this one is the baseline for Task 10's ratchet.
+
+Roots, largest first: narrow compare 1,134 (Task 7); host functions
+without a built-in 816 over 55 names; vendor sqlite 542; mutual
+recursion 299 (Task 8); vendor bearssl 121; house code outside the
+world 35.
+
+Order for Tasks 5 and 6 by the plan's rule (a host function enters
+if it stops at least 5 functions): close 474, clock_gettime 67,
+sscanf 43, poll 20, open 16, pipe 15, strpbrk 9, write 6, atan2 5,
+fcntl 5. Out of the slice by earlier decision: qsort 49 (callback),
+killpg 14, getaddrinfo 13 and socket 10 (network / process groups).
+Below 5 but named in the plan: read 4, system 4, log10 3, chmod 2,
+dup2 0, strncat 0, ungetc 1, log 0, tmpfile 0 - these enter by the
+other half of the rule (a suite they stop), to be checked per
+function in Tasks 5 and 6.
+
+Changed from the plan: the tsv has a fifth column, `radix`; `-fons`
+added for exact tests; the label is `vocatum absens` (a host
+function and a house function outside the world cannot be told
+apart here).
+
+Tests: three lanceatores sections; three plants red, restored, IDEM.
+The interpreter and the lexicon are untouched, so no cursor sweep
+was owed.
+
+## 2026-12-01 — M5b II.5: host functions I (descriptors, chmod, system)
+
+RELATIO. Ten built-ins through the bridge: open, close, read, write,
+pipe, dup2, fcntl, poll, chmod, system. A fifth session refusal flag,
+MACHINULA_RECUSARE_DESCRIPTORES. Behaviour, limits and tests:
+officina_machinula.worklog.md.
+
+Numbers, before -> after:
+- Cursor sweep: `221 praeteritae | 6 exitus mali | 0 sisterae | 220
+  decipulae | 3 vitia | 0 ruinae | 26 tempora | 0 nexus fracti /
+  476` (II.3: 220 | 6 | 0 | 223 | 3 | 0 | 24). Three verdicts
+  changed: reactor_mutatio DECIPULA -> PRAETERIIT; custodia and
+  cyclotomia DECIPULA -> TEMPUS (they now run past their old stop
+  into the 30 s limit).
+- Census: 10,118 / 13,068 (77.4%), from 10,094 (77.2%).
+
+The gain is small and both tables say why (the census worklog's
+caveat: a function is counted under the FIRST refused callee):
+- the 23 suites that stopped at `pipe` now stop at `clock_gettime`
+  (7 -> 29 suites). The header text predicted `sigaction` as their
+  next stop; wrong - clock_gettime comes first.
+- the 474 functions under `close` moved to `calloc` (456), which has
+  no built-in and was invisible in the sweep.
+
+Next stops, suites: sqlite3_vfs_find 101, clock_gettime 29, socket
+19, qsort 15, sscanf 9, fsync 7. Census: calloc 456, clock_gettime
+80, sscanf 43. For Task 6 beyond the plan's list: calloc and fsync.
+
+Changed from the plan: chmod's mode is checked by the host's stat
+from the test, not inside interpreted code; the session check uses a
+POSIX session; `signal` was not touched (no suite reached it).
+
+Tests: machinula "descriptores", "descriptores recusati"; sessio
+B3; nativum "dorsum descriptores"; demissio fixture. Plants: 15 red,
+IDEM.
+
+## 2026-12-01 — M5b II.6: host functions II (libc)
+
+INTENTIO: the plan's list (sscanf, clock_gettime, strncat, ungetc,
+log, log10, atan2, tmpfile) plus three the tables asked for (calloc
+456 census functions, fsync 7 suites, strpbrk 9 functions). Fran
+approved the additions and the sscanf rule (`%s` needs a width).
+qsort (the largest remaining libc stop) becomes its own task, 6b,
+because the built-in must call back into interpreted code.
+
+RELATIO: done; details and the sscanf decisions in
+officina_machinula.worklog.md. No lexicon change (everything was
+declared; `struct timespec` already certified).
+
+The plan's open check - "the listed conversions cover the suites
+that stop at sscanf" - holds: all 16 distinct formats in the tree
+use only d, ld, u, x, lf, c, s with widths, and every `%s` has a
+width.
+
+Numbers, before -> after:
+- Cursor sweep: `234 praeteritae | 13 exitus mali | 0 sisterae | 192
+  decipulae | 4 vitia | 0 ruinae | 33 tempora | 0 nexus fracti / 476`
+  (II.5: 221 | 6 | 0 | 220 | 3 | 0 | 26). Fifteen suites released:
+  admonitiones_visus, admonitiones_volantes, carmen, dispositio,
+  fenestra_tempus, gabc_carmen, gabc_pictura, importatio_visus,
+  ludus_fenestra, membrum__elenchi, praeconium_cantus, sancti_visus,
+  syllabae_latinae, testa, vicus_sonus_porta.
+- Census: 10,432 / 13,068 (79.8%), from 10,118 (77.4%).
+
+What got worse on paper, and why:
+- 8 suites went from DECIPULA to EXITUS 1 (fiducia_der,
+  fiducia_diffisa, git, lectiones, secretum_mittere, tls_alpn,
+  tls_bearssl, tls13_servus) and multiplexor to VITIUM. All of them
+  now get past clock_gettime / calloc into `processus_exsequi`: fork
+  works, the child cannot exec (the process chain is not built), so
+  the parent sees a failed child or a missing file. Checked by hand
+  for five; the verdict even varies between runs (tls_alpn: EXITUS
+  once, DECIPULA select once) with the timing of the child. This is
+  the process-chain decision already open for Fran, now visible as
+  unnamed failures instead of a named trap.
+- 7 more TEMPUS. Five are suites that used to stop early and now run
+  into the 30 s limit (argon2id, dithering_exemplaria_velox,
+  horreum_cliens, horreum_probatio, tibia). Two passed before
+  (calendarium 19 s, sonus 25 s) and timed out under the heavier
+  sweep load; see the gate run below.
+- STDOUT differs for 3 (energia, psalmodia_tabula as before; testa
+  new).
+
+Next stops, suites: sqlite3_vfs_find 102, socket 21, qsort 20,
+select 6. Census: narrow compare 1185, sqlite 517+, mutual recursion
+348, qsort 52.
+
+Named, not built: vfprintf (a va_list crossing the bridge),
+__atomic_load_n / __atomic_store_n (compiler intrinsics), mmap (the
+plan said one suite; five stop there), fscanf (3 suites, new).
+
+Tests: machinula "sscanf", "libc II"; sessio B3; nativum "dorsum
+libc altera"; demissio fixture. Plants: 28 red, IDEM.
+
+## 2026-12-02 — M5b II.6b: qsort (added outside the plan)
+
+INTENTIO. After II.6, 20 suites stopped at the qsort trap. qsort is
+different from every built-in so far: it calls back into the
+program. Fran approved adding it as its own task before II.7.
+
+RELATIO. Built: `qsort` as a built-in over the HOST qsort, with a
+callback helper `_functionem_revocare` that can call an interpreted,
+native or built-in function, or halt by name on a trap. Callbacks
+nest (qsort inside a comparator). Halts inside the comparator, a
+longjmp out of it, an unmapped array and an overflowing size all stop
+with a named message, and the interpreter runs on afterwards. Details
+in `fontes/officina_machinula.worklog.md`.
+
+Limit, named: native code cannot call qsort (the escape mechanism
+holds one pending call). The backend refuses such callers by name and
+they stay interpreted; comparators may be native.
+
+Sweep (476): 252 pass | 15 bad exit | 0 | 176 traps | 4 faults | 0
+crashes | 29 timeouts | 0 broken links. II.6 was 234 | 13 | 0 | 192 |
+4 | 0 | 33. STDOUT: 245 same, 3 differ (the same three), 1 without
+native, 3 excluded.
+
+- Newly passing (18): calendarium censura colloquia explicatio
+  fasciculum fasti_fontes functio herbarium mensura_quaestio
+  musicxml_suite musicxml norma_inferre plist sonus temperley tibia
+  vates xar.
+- New bad exits: argon2id, natura_quaesitor, tls_servus (the process
+  chain again), contractio (its own CREDO_NON_PENDET time guard, no
+  qsort involved).
+- New timeouts: musicxml_totalitas, natura_canones, plexus,
+  recensio_carminis - suites that used to stop at qsort and now run
+  into the 30 s limit.
+- New stops behind qsort: tanh (dithering_exemplaria), fstat
+  (horreum), tabula_nodorum_numerus (cyclotomia).
+
+Next stops, suites: sqlite3_vfs_find 103, socket 22, select 6,
+fscanf 3.
+
+Census: unchanged at 10,432 / 13,068 (79.8%), as predicted - the 56
+functions that call qsort moved from "trap" to "dorsum: aedificatum
+interpretis solius". Native support for them needs a nested escape;
+filed as a wish.
+
+Speed, interpreted, median of 5: 185.0 / 1014.5 / 1063.4 ms before,
+180.7 / 1015.8 / 1051.0 ms after.
+
+Tests: fixture `fixa/ordinatio.c` (golden pinned by demissio),
+machinula "qsort", nativum "dorsum ordinatio". Plants: 13 red, IDEM,
+after three weak tests were strengthened and one wrong expectation of
+mine was corrected (worklog). One plant hung the interpreter for
+hours: a built-in that fails without recording a halt loops forever.
+No real path does that today; filed as a wish.
+
+## 2026-12-03 — M5b II.7: narrow operations in the backend (C1)
+
+INTENTIO: the backend refused every arithmetic or compare typed 8 or
+16 bits; the census put 1,185 functions at a narrow compare. Compile
+them, with the interpreter's rule exactly.
+
+RELATIO: done. `_angustam_emittere` in officina_dorsum.c: compute in
+32 bits and fit the result (add, sub, mul, negate, and, or, xor,
+not); fit both operands first (compares, divide, remainder); shifts
+fit the left operand and mask the count to the narrow width. The
+rule table and the points that are not C behaviour are in
+officina_dorsum.worklog.md. The interpreter did not change.
+
+Census: 10,772 / 13,068 native (82.4%), from 10,432 (79.8%). The
+narrow refusal is at zero. Most of those functions now stop at the
+next cause: "recursio mutua" 1,080 (was 348) - Task 8's subject;
+sqlite3_prepare_v2 626; "aedificatum interpretis solius" 57.
+
+Sweep (476), second run on a quiet machine: 251 pass | 13 bad exit |
+0 | 177 traps | 4 faults | 1 crash | 30 timeouts | 0 broken links.
+II.6b was 252 | 15 | 0 | 176 | 4 | 0 | 29. STDOUT: 244 same, 3
+differ (the same three), 1 without native, 3 excluded. The sweep
+does not call the backend, so nothing here comes from this task.
+Seven verdicts moved:
+
+- compilator: trap -> CRASH (signal 11). Reproduces solo in 9 of 12
+  runs, and in 8 of 12 with the pre-task backend built in, so it
+  predates II.7; it sits on the child-process path. It breaks the
+  "never a crash" rule of the sweep. Open question in the ledger
+  (01M8X331449AXCGVT5YZ1K6RSA), not chased inside this task.
+- temperley: pass -> timeout (it runs close to the 30 s limit; timed
+  out in both runs today).
+- contractio, git, multiplexor, natura_canones, colloquia_visus:
+  moved between bad exit / trap / fault / timeout, the process-chain
+  suites that change from run to run.
+
+Tests: nativum "dorsum angusta" (18 operations x 4 operand forms x
+144 value pairs, interpreted against native, plus 25 pinned
+results); fixture `fixa/nativum/angusta.c` through the lanceatores
+row "angusta"; two older tests that leaned on the narrow refusal now
+use a float `et`. Plants: 19 red, IDEM. One of them hung the suite
+for 22 h 45 min instead of failing (worklog; wish 01M8V3W2..., second
+hit).
+
+## 2026-12-08 — M5b II.7b: built-ins check their pointers (added outside the plan)
+
+INTENTIO: the sweep after II.7 showed one crash (probatio_compilator,
+signal 11), which breaks the rule that the sweep never crashes. Find
+the root and fix the class, on Fran's word ("yes, lets fix the whole
+class").
+
+RELATIO: done. Root: the built-in strstr gave its pointers straight
+to libc; the suite reached strstr(NULL, ...) after an interpreted
+compile failed. Deterministic once reached - the apparent flakiness
+was a timing race deciding whether the suite got that far. 45
+built-ins had the same hole.
+
+Now every pointer handed to a built-in is checked as an interpreted
+load or store of the same bytes would be: a bad one is a named fault
+and the interpreter runs on. getenv and localtime copy their results
+into the region (they returned host pointers no interpreted code
+could read) and left the pure list. Details and the rule per kind of
+argument: officina_machinula.worklog.md.
+
+Sweep (476): 249 pass | 12 bad exit | 0 | 178 traps | 5 faults | 0
+CRASHES | 32 timeouts | 0 broken links. II.7 was 251 | 13 | 0 | 177 |
+4 | 1 | 30. STDOUT: 242 same, 3 differ (the same three), 1 without
+native, 3 excluded.
+
+- compilator: crash -> fault ("memoria: monstrator nullus/humilis"),
+  as intended.
+- tibia, xar: pass -> timeout. They take 27 to 30 s against the 30 s
+  limit (26,950 and 29,712 ms in the II.7 run); the sweep ran while
+  the machine was loaded. temperley, which timed out in II.7, passed
+  here (25,770 ms). Three suites sit on the limit.
+- fiducia_der, fiducia_diffisa, natura_glossae, natura_quaesitor,
+  secretum_mittere: moved between bad exit and trap, the
+  process-chain suites that change from run to run.
+
+Census: unchanged, 10,772 / 13,068 (82.4%).
+
+Speed, interpreted: 176.1 / 988.8 / 1012.5 ms before, 180.3 / 985.6 /
+1016.9 ms after. Within noise.
+
+Tests: new suite probatio_officina_monstratores (a table of all 110
+built-ins; each pointer argument tried null and outside the region;
+legal nulls; ranges; getenv and localtime results). Officina 20/20.
+Plants: 57 red, IDEM; one hung the suite for 4 days (worklog).
+
+Open, named: three suites on the 30 s limit make the pass count move
+by up to three between runs; the process-chain suites move it too.
+
+## 2026-12-08 — M5b II.7c: two hang guards (added outside the plan)
+
+INTENTIO. Two plants in II.7 and II.7b turned a test run into an
+infinite loop (22 h 45 min, then 4 days 9 h) with the mutated source
+on disk the whole time. Fran: "lets go ahead with the hang guard
+next". Two guards, one per layer.
+
+RELATIO.
+
+Guard A, interpreter (`_aedificatum_vocare`, the one channel all 110
+built-ins go through). A built-in that returns FALSUM must have
+recorded a halt (`m->currens` FALSUM; `exit` records a BENE halt).
+One that returned FALSUM with no halt left the interpreter loop on
+the same instruction for ever. The channel now turns that into a
+named fault: "aedificatum sine halitu defecit: <titulus>". One branch
+per built-in call; no honest built-in takes it (sweep: 0 mentions).
+
+Guard B, plants (`silva.planta`, new argument `mora`, default
+`PLANTA_MORA` = 1800 s per gate run). A watchdog thread (`_Vigil`)
+snapshots the descendants of the Python process before the gate
+runs; on expiry it kills every NEW descendant and keeps killing until
+the gate returns. The plant then raises `planta PENDET (...)` after
+the source is restored: a third outcome, neither red nor green.
+Descendants rather than one command runner, because gates spawn
+through several paths (`_curre`, bin/fabrica, raw subprocess).
+
+Proof. Pythonica: a fake gate whose child waits on a sleeping
+grandchild, limit 2 s: PENDET named, source restored, back in 2.1 s,
+no survivor; an ordinary plant under a wide limit unchanged. Red
+first: both `mora` checks failed before the change. Guard A has no
+direct test (no honest built-in fails without a halt); its proof is
+the II.7b mutant that hung 4 days (`si (forma == NIHIL)` in
+`_formare`): before, still spinning at 120 s; after, red in 6 s with
+the fault naming printf, fprintf, snprintf. Source IDEM.
+
+Officina 20/20; pythonica sana; amalgam VERIFICATUM; NOVA 0.
+Sweep: 249 pass (same); 15 | 0 | 176 | 5 | 0 | 31 - seven
+process-chain suites changed category among the non-passing, as they
+do run to run. STDOUT 242 same, 3 differ, as before.
+
+Lesson: do not run another build step (amalgamare) while the
+pythonica suite runs; it cost one false failure here (umbra test,
+missing build directory), green when run alone.
+
+## 2026-12-09 — M5b II.8: recursion groups
+
+INTENTIO. Plan task 8 (C2): functions that call each other in a
+cycle compile as a group. Census top cause, "recursio mutua", 1,080
+functions. Step 1 decision (Fran: "i think that looks like a good
+approach to me"): the group is found by a call-graph pass in the
+backend, not during the compile walk (the walk makes the refusal text
+depend on which member was asked first) and not in fluxus (one
+function at a time; cycles cross files).
+
+RELATIO. Mechanism in the dorsum worklog: group = strongly connected
+component over direct calls; members emitted to buffers, calls
+between members are fixed-width address holes, everything installed
+only when every member compiled. Refusal text
+"circulus: $<membrum> recusatum: <causa>", identical from every
+member. `officina_dorsum.h` unchanged.
+
+Census reads the new text: the root cause of a failed group is the
+root of the INNER cause, looked up from the named member
+(`_circulum_ex_causa`). Census fixture grew from 6 to 11 functions
+(good cycle, two failed cycles, a plain chain).
+
+Launcher: `recusanda.c` (the stable refusal example) was a mutual
+recursion; it now calls setjmp ("dorsum: aedificatum interpretis
+solius"). New fixture `circulus.c`.
+
+Census, whole world: 10,772 -> 11,614 of 13,068 native (82.4% ->
+88.8%); "recursio mutua" 1,080 -> 0. Top causes now: vocatum absens
+sqlite3_prepare_v2 762 (was 626), aedificatum interpretis solius 128
+(was 57), br_ssl_client_zero 73, setpgid 44. The rises are former
+cycle members now counted under what really blocks their group.
+
+Tests: nativum section "dorsum circulus" (par/impar through an
+outside caller, 0/1/10/1001; three-cycle asked through its middle
+member; failed three-cycle, same text three times; member calling a
+refused outsider; self-recursion alone; member that calls itself and
+another), launcher section "circulus", census fixture. Red first
+(22/38 and 44/55). Officina 20/20; amalgam VERIFICATUM; NOVA 0;
+examen corpus holds.
+
+Plants: 11. Ten red, sources IDEM. Two were green on the first run
+and exposed weak tests, now strengthened (worklog: self-call as first
+member; "installed" only visible after a later successful compile).
+One (hole with the upper address half dropped) spun and was cut off
+by the plant limit at 900 s: PENDET, proves nothing, not replaced -
+"hole bound to the wrong entry" covers the fill.
+
+Cursor sweep (interpreted; this task does not touch the interpreter):
+245 | 15 | 0 | 175 | 5 | 0 | 36 / 476 against 249 passing in II.7c.
+The machine was under load from the middle of the run (suites at
+half speed); sigillum, sonus, stilus_terminalis, stml_pulchrum timed
+out and pass alone with IDENTICAL instruction counts (sonus
+1,597,904,982; sigillum 1,146,861,546). Cursor gate 199/199.
+Speed not re-measured: straight-line native code is unchanged; a call
+inside a group costs a 4-instruction address load instead of 1-4.
+
+## 2026-12-10 — M5b II.9: the refusal text split
+
+INTENTIO. Plan task 9 (C3, spec VI.5): "vocat $x interpretatum" was
+used both for a refused house function and for a callee that is not
+in the world at all. Fran kept the plan's text for the second case
+("keeping the plan sounds good"), knowing it is slightly off for
+unloaded vendor code (sqlite3_prepare_v2, 762 functions).
+
+RELATIO. Backend: callee not in the linked world ->
+"vocat $x: aedificatum deest"; refused house function -> old text.
+A failed group wraps whichever applies. Census: the new form goes
+straight to "vocatum absens: x" (no second lookup); the old lookup
+branch stays as a defence.
+
+Census, whole world: output byte-identical to II.8 (11,614 / 13,068,
+88.8%, same root lines). In the table's cause column 144 functions
+now carry the new text and 1,277 the old one.
+
+Tests: nativum section "recusatio nominata" (missing callee -> new
+text; refused house callee -> old; a caller one level above the
+missing callee -> old, naming the house function; failed group wraps
+the new text; refused functions still run interpreted); the old
+"$ignota" assertion and the census fixture's cause column updated.
+Red first (6/8, 37/38, 14/17). Officina 20/20; amalgam VERIFICATUM;
+NOVA 0; cursor gate 199/199. No full sweep: neither the interpreter
+nor the lexicon is touched.
+
+Plants: 4 (texts swapped both ways; census not reading the new form;
+census root without the title). All red, sources IDEM. The machine
+slept during the two census plants (wall times of hours); both
+completed red then green.
+
+## 2026-12-12 — M5b II.10: the ratchets
+
+INTENTIO. Both counts of the slice end as gates: the cursor list
+grows from fresh sweeps, and the native share gets a floor.
+
+RELATIO.
+
+Sweeps (`./officina/cursor.sh`, 476 suites, native capture renewed
+first: 455 pinned, 11 non-deterministic, 5 link failures):
+
+| sweep | passing | bad exit | sistere | traps | faults | crashes | timeouts |
+|---|---|---|---|---|---|---|---|
+| 1 (30 s) | 252 | 16 | 0 | 174 | 5 | 0 | 29 |
+| 2 (30 s) | 251 | 15 | 0 | 175 | 5 | 0 | 30 |
+| 3 (30 s) | 251 | 15 | 0 | 175 | 5 | 0 | 30 |
+| long (`-mora 300`) | 267 | 20 | 0 | 178 | 6 | 0 | 5 |
+
+Stdout lane, sweeps 2-3: 244 eaedem | 3 DIFFERUNT | 1 sine nativa |
+3 exclusae (long: 259 | 3 | 2 | 3).
+
+The 30 timeouts at 30 s, told apart by the long sweep:
+- pass, slow (16): temperley 26 s (passed once at 30 s), matrix 28 s,
+  situs 34 s, thesaurus 51 s, icones 69 s, gabc 72 s,
+  tintinnabulum 77 s, radices 80 s, interpolatio 85 s,
+  auscultatio 91 s, concentus 98 s, dependentia 121 s,
+  runae_graphemata 142 s, cantor 148 s, horreum_probatio 274 s (no
+  native capture), recensio_carminis 287 s;
+- end in a real failure (9): plexus 36 s (VITIUM, datum externum
+  non solutum: TABULA_NODORUM_NUMERUS), aemulator_hospes 38 s
+  (trap openpty), reticulum 73 s (EXITUS 1), cellae 98 s (trap tan),
+  natura_canones 117 s (EXITUS 1), extensio 131 s (EXITUS 1),
+  dithering_exemplaria_velox 152 s (trap tanh), musicxml_totalitas
+  184 s (EXITUS 1), custodia 199 s (trap fstat);
+- non finita CCC s (5): cellae_lenta, horreum_cliens, laqueus,
+  psalmodia, surdus.
+
+Unstable class, found here: compilator, multiplexor and
+secretum_mittere end differently from sweep to sweep (trap `select`
+in some, VITIUM "monstrator nullus/humilis" or EXITUS 1 in others).
+None passes; the list is not affected. For compilator this
+contradicts the II.7b entry ("deterministic") - filed in the ledger,
+not investigated in this task.
+
+The list (`fixa/cursor_transitus.txt`): 199 -> 229. 30 new by the
+slice 1 rule (three sweeps, under 10 s, stdout idem); every listed
+suite still meets the rule, none removed. The header names what
+passes and stays out: 16 slow (10 s or more), energia /
+psalmodia_tabula / testa (stdout depends on the host; testa prints
+timings, new here), commandi / entitas / multipart (excluded in
+cursor.c), gabc_pictura (native output non-deterministic, so no
+capture), and the 15 that pass only under the 300 s ceiling.
+
+Gate `cursor` with the new list: 229 sanae | 0 regressae / 229.
+Warm 208 s; COLD (`officina/build/captare_bin` removed) 298 s - the
+number slice 1 left unmeasured.
+
+Gate `census-nativus` (new): `officina/census_porta.sh`, merge tier,
+covers officina/fontes, silva/fontes, lib/*.c, include, the census
+tool and the minimum file; registered in pythonica PORTAE. Reads
+`fixa/census_minimum.txt` (one number; `#` and empty lines ignored),
+runs `census_nativus.sh -minimum N`, prints
+`PORTA CENSUS: P% nativae, minimum M% - sana|INFRA`. Exit 0 / 1 / 2.
+Minimum pinned at 88 (measured 11,614 / 13,068 = 88.8%, rounded
+down). The gate takes 12 s warm.
+
+Two decisions beyond the plan (Fran approved the surface):
+- the launcher test runs the gate on the census fixture (45.4%) with
+  a temporary minimum file (`-minimum-via`, `-fons`), not on the
+  world; "the real file exits 0" is the gate itself;
+- a bad minimum file (absent, no number, not an integer, two
+  numbers) is exit 2 "plagula minimi vitiosa", never a minimum of 0.
+Also: no census summary line = exit 2, because a failed build of the
+census tool exits 1 and would otherwise read as "below minimum".
+
+Tests: launcher section "census porta" (46 -> exit 1 INFRA; 45 with
+a comment line -> exit 0 sana; four bad files -> exit 2). Red first
+(6/16). Officina 20/20; pythonica sana; NOVA 0.
+
+Plants: 6 (census comparison inverted; INFRA exits 0; sana / INFRA
+swapped; two numbers accepted; comments not skipped; bad file read
+as minimum 0). All red, sources IDEM.
+
+## M5b sectio II — oraculum sanatum, dorsum dilatatum: RELATIO (2026-12-12)
+
+Slice 2 is complete (tasks 1-10 of `officina-m5b-plan-2.md` and four
+added on the way: 1b, 6b, 7b, 7c; all from quinta). The interpreter
+and the native binary agree on the five suites that disagreed after
+slice 1; the backend accepts narrow operations and recursion groups;
+both counts are held by gates.
+
+BOTH COUNTS AFTER EACH TASK (sweep: `./officina/cursor.sh`, 476
+suites, 30 s ceiling, loads differed so timeouts are not comparable
+row to row; census: `./officina/census_nativus.sh`, 13,068
+functions):
+
+| task | passing | bad exit | sistere | traps | faults | crashes | timeouts | native |
+|---|---|---|---|---|---|---|---|---|
+| before (I.9) | 215 | 12 | 1 | 223 | 3 | 0 | 22 | - |
+| 1 static initialisers | 219 | 9 | 0 | 223 | 3 | 0 | 22 | - |
+| 1b absent data named | 218 | 8 | 0 | 223 | 3 | 0 | 24 | - |
+| 2 `HUGE_VAL` | 219 | 7 | 0 | 223 | 3 | 0 | 24 | - |
+| 3 fused multiply-add | 220 | 6 | 0 | 223 | 3 | 0 | 24 | - |
+| 4 the census | no sweep | | | | | | | 10,094 (77.2%) |
+| 5 host functions I | 221 | 6 | 0 | 220 | 3 | 0 | 26 | 10,118 (77.4%) |
+| 6 host functions II | 234 | 13 | 0 | 192 | 4 | 0 | 33 | 10,432 (79.8%) |
+| 6b qsort | 252 | 15 | 0 | 176 | 4 | 0 | 29 | 10,432 |
+| 7 narrow operations | 251 | 13 | 0 | 177 | 4 | 1 | 30 | 10,772 (82.4%) |
+| 7b pointer checks | 249 | 12 | 0 | 178 | 5 | 0 | 32 | 10,772 |
+| 7c hang guards | 249 | 15 | 0 | 176 | 5 | 0 | 31 | 10,772 |
+| 8 recursion groups | 245 | 15 | 0 | 175 | 5 | 0 | 36 | 11,614 (88.8%) |
+| 9 refusal text split | no sweep | | | | | | | 11,614 |
+| 10 the ratchets | 251 | 15 | 0 | 175 | 5 | 0 | 30 | 11,614 |
+
+(Row 10 is sweeps 2 and 3 of three; the first gave 252. With a 300 s
+ceiling: 267 | 20 | 0 | 178 | 6 | 0 | 5. The 11-14 hand count of 85%
+was 6,754 / 7,926 in a smaller world and is not comparable.)
+
+Gated: `cursor` 199 -> 229 suites; `census-nativus` (new) at a floor
+of 88%.
+
+What exists after the slice:
+- demissio: `offsetof`, address plus constant and the address of a
+  function-local static in static initialisers; an unevaluable
+  initialiser halts by name at use (II.1); absent external data
+  halts by name (II.1b).
+- lexicon: `HUGE_VAL` is infinity (II.2). House flags:
+  `-ffp-contract=off`, so clang computes `a * b + c` as written
+  (II.3).
+- machinula built-ins: descriptors, chmod, system (II.5); the libc
+  set with sscanf (II.6); qsort calling back into the program
+  (II.6b). Every built-in checks its pointers like an interpreted
+  read or write (II.7b). A built-in that fails without a halt is a
+  VITIUM (II.7c).
+- dorsum: narrow compare and arithmetic (II.7); recursion groups
+  compiled together (II.8); "vocat $x: aedificatum deest" for a
+  callee outside the linked world, "vocat $x interpretatum" only for
+  a refused house function (II.9).
+- tools: `census_nativus.sh` (II.4), `census_porta.sh` (II.10);
+  `silva.planta` has a time limit and kills what it started (II.7c).
+
+WHAT IS STILL RED AND WHY (long sweep, 209 of 476 not passing):
+
+| class | suites | first stop |
+|---|---|---|
+| vendor code | 112 | sqlite3 103, BearSSL 9 (ledger 01M7DZE7) |
+| missing built-in: network | 28 | socket 21, select 4, getaddrinfo 2, getifaddrs 1 |
+| missing built-in: processes and descriptors | 17 | openpty 3, fstat 3, flock 2, usleep 2, symlink, signal, sigemptyset, realpath, mmap, fdopen, execvp |
+| missing built-in: libc | 10 | fscanf 3, tanh 2, tan, vfprintf, rewind, difftime, __atomic_store_n |
+| house code outside the world | 10 | fenestra_* 4, tabula_nodorum_* 3, memoria_exsecutabilis_reservare, exemplar_creare, clonatio_facere |
+| test-local helper | 1 | fixa_norma_usus |
+| bad exit | 20 | a real assertion fails interpreted; not investigated |
+| fault | 6 | named data absent 4 (plexus, speculum, speculum_fontium, vitrea_servus); null pointer 2 (colloquia_visus, compilator) |
+| not finished in 300 s | 5 | cellae_lenta horreum_cliens laqueus psalmodia surdus |
+| passing, not listed | 38 | 16 slow, 15 only under 300 s, 6 host-dependent stdout, 1 without native capture |
+
+(The first six rows are the 178 traps.)
+
+Bad exits (20): antiphonale_latus argon2id contractio credo_volumina
+extensio fiducia_diffisa http2 lectiones musicxml_totalitas
+natura_canones natura_glossae natura_quaesitor reticulum
+secretum_mittere specula tls13_nuntii tls13_servus tls_alpn
+tls_bearssl tls_servus. Seven are left from slice 1's twelve; the
+other thirteen used to stop earlier at a trap or a timeout. The five
+that slice 1 suspected of computing something else (sonitus, cantus,
+calendarium, json, glyphae_ductae) all pass.
+
+Native refusals (1,454 functions, 107 root causes): sqlite3 839
+over 23 names (sqlite3_prepare_v2 alone 762), BearSSL 227 over 21
+names, a built-in the backend does not have 128, and 260 over 62
+other causes (setpgid 44, fstat 21, getaddrinfo 18, socket 16, too
+many arguments 12, variadic 5).
+
+Spec acceptance: VI.5 met (pinned at 88; target set from the
+measurement; the old text now has one meaning). VI.6 met (narrow rows
+at the edges; `circulus.c` compiled; `recusanda.c` refuses through
+setjmp). VI.7 held at every commit.
+
+Changed from the plan on the way:
+- 1b, 6b, 7b, 7c were not planned: each came from a sweep finding
+  (a nameless fault; qsort stopping 15 suites; a crash; a four-day
+  hang in a plant);
+- 3 was a decision, not a feature: clang follows the interpreter;
+- 8: `recusanda.c` could not stay the refusal example once groups
+  compile, so it refuses through setjmp;
+- 10: the census gate is tested on the fixture, and a bad minimum
+  file is exit 2.
+
+Named limits left open: three suites end differently from sweep to
+sweep (question 01M9PBQH); explicit `fma` in source (wish 01M8SRTR);
+one group plant hung instead of failing (II.8, cut at 900 s, not
+understood); speed was not re-measured after II.7b's checks beyond
+the three benchmark rows.
+
+Bars at the end: officina 20/20, launcher suite 30 sections, gate
+`cursor` 229/229, gate `census-nativus` 88.8% over 88.
+
+Ledger: the slice's park 01M8QDNV closes with this report. What
+remains is in a new park for slice 3 (native code calling interpreted
+code, `qsort` first; spec V outline), which takes the open question
+on unstable suites, a new question on the twenty bad exits, and the
+`fma` wish. Next named milestone after M5b: M6, x86-64 (wish
+01M9PD5N).

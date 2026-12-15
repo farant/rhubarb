@@ -15,9 +15,9 @@
 #include "http.h"
 #include "pulsus_forma.h"
 #include "pulsus.h"
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include <sys/time.h>
 
 structura Pulsus {
            Piscina* piscina;
@@ -77,17 +77,11 @@ interior s64
 _nunc (
     Pulsus* p)
 {
-    structura timeval tv;
-
     si (p->nunc_ms)
     {
         redde p->nunc_ms();
     }
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * (s64)M + (s64)(tv.tv_usec / M);
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 /* "earth.golden.pictor" -> "pictor" */

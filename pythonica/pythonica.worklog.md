@@ -1558,3 +1558,26 @@ undeclared reads; `bin/fabrica iudicare -plenus -omnia -machina -audit`
 action and does. Ran it: one more, `excludenda_tessera` reading tessera.h.
 Both declared; second audit: 0 MEMORIA NEGATA (193 recentia, 9 stala all
 ~/.bin installs a worktree cannot heal).
+
+## 2026-12-08 — planta has a time limit (`mora`, PENDET)
+
+A plant that makes the program loop for ever kept the gate, and the
+mutated source on disk, for as long as nobody looked (officina:
+22 h 45 min, then 4 days 9 h). `silva.planta(..., mora=None)` now
+bounds each gate run (default `PLANTA_MORA`, 1800 s). `_Vigil` is a
+watchdog thread: it snapshots the descendants of this Python process
+(`ps -axo pid=,ppid=`) before the gate, and on expiry sends SIGKILL
+to every descendant that was not in the snapshot, every 0.2 s until
+the gate returns (a killed runner script may let the gate start its
+next step). planta then raises `SilvaError('planta PENDET (cum planta
+| post reversionem): ...')` after restoring the source. PENDET is a
+third outcome: the plant proves nothing, rewrite the mutant.
+
+Why descendants and not a timeout in `_curre`: gates spawn through
+several paths (bin/fabrica, raw subprocess.run). Limits: a process
+that was re-parented to launchd before the first kill pass is not
+found (the first pass kills a whole snapshot at once, so a waiting
+parent and its child both go); a legatus helper born DURING the gate
+would be killed (one born before is in the snapshot and survives).
+A long gate (the full officina runner, the sweep) needs a larger
+`mora` passed explicitly.

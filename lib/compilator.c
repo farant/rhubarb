@@ -517,7 +517,12 @@ _obumbrationem_addere (
         }
         alioquin
         {
-            sprintf(candidata, "%s/%s", r, relativa);
+            /* mensura supra custodita; partes manu iunguntur */
+            memoriae_index mensura_radicis = strlen(r);
+
+            memcpy(candidata, r, mensura_radicis);
+            candidata[mensura_radicis] = '/';
+            strcpy(candidata + mensura_radicis + I, relativa);
         }
         exstat = _existit(c, candidata);
         sigillum_addere(contextus, exstat ? "1" : "0", I);

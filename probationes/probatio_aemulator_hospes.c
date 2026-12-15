@@ -562,7 +562,9 @@ _sectio_quarta (
     PseudoterminaleConfiguratio  cfg;
              constans character* effusio[]  = { "/bin/sh", "-c",
         "printf 'salve\\nmunde'; exit 4", NIHIL };
-    constans character* quaestio[] = { "/bin/sh", "-c",
+    /* bash, non sh: "read -d" extensio est quam dash (sh Ubuntu)
+     * recusat; sh macOS bash est */
+    constans character* quaestio[] = { "/bin/bash", "-c",
         "stty -icanon -echo; printf 'ab\\033[6n'; "
         "IFS= read -r -d R r; printf '|%s|' \"${r#?}\"", NIHIL };
     constans character* mutata[]   = { "/bin/sh", "-c",

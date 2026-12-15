@@ -4,6 +4,7 @@
 #include "fenestra_tempus.h"
 #include <mach/mach_time.h>
 #include <unistd.h>
+#include <sys/time.h>
 
 i64
 fenestra_tempus_obtinere_pulsus (
@@ -45,4 +46,17 @@ fenestra_dormire (
     {
         usleep((unsigned int)microsecundae);
     }
+}
+
+s64
+fenestra_tempus_parietis_ms (
+    vacuum)
+{
+    structura timeval tv;
+
+    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde (s64)tv.tv_sec * (s64)M + (s64)tv.tv_usec / (s64)M;
 }

@@ -7,6 +7,9 @@
  */
 
 #include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
 
 #include "latina.h"
 #include "diurna.h"
@@ -15,11 +18,15 @@
 #include "tabula_dispersa.h"
 #include "chorda_aedificator.h"
 
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define getpid _getpid   /* <process.h> per systema_windows.h */
+#else
 #include <unistd.h>
-#include <sys/time.h>
+#endif
 
 structura Diurna {
     character  radix[DXII];
@@ -35,13 +42,7 @@ nomen structura {
 interior s64
 _momentum_nunc (vacuum)
 {
-    structura timeval tv;
-
-    si (gettimeofday(&tv, NIHIL) != ZEPHYRUM)
-    {
-        redde (s64)ZEPHYRUM;
-    }
-    redde (s64)tv.tv_sec * (s64)M + (s64)tv.tv_usec / (s64)M;
+    redde (s64)fenestra_tempus_parietis_ms();
 }
 
 interior b32
@@ -376,7 +377,7 @@ diurna_ponere (
           character  via[DXII + C];
           character  via_compressa[DXII + C];
           character  directorium[DXII + XVI];
-          character  temporaria[DXII + C];
+          character  temporaria[DXII + CC];
           character  linea_numeri[CXXVIII];
   ChordaAedificator* linea;
                 s64  momentum;
@@ -711,7 +712,7 @@ _comprimere (
 {
          character via[DXII + C];
          character via_compressa[DXII + C];
-         character temporaria[DXII + C];
+         character temporaria[DXII + CC];
             chorda crudum;
     FlaturaFructus f;
             chorda compressum;
@@ -961,7 +962,7 @@ diurna_purgare (
     }
     si (!siccum)
     {
-        character temporaria[DXII + C];
+        character temporaria[DXII + CC];
 
         sprintf(temporaria, "%s.%ld.tmp", via, (longus)getpid());
         bene =    filum_scribere(temporaria,

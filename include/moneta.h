@@ -21,8 +21,9 @@
 
 /* ULID: 26 characteres Crockford base32 in effusio (>= 27 octeti);
  * monotona intra ms eundem (fasciculus processus). Fortuita ex
- * /dev/urandom; reservum = miscela temporis (deterioris qualitatis
- * sed numquam duplicata intra processum ob monotoniam). */
+ * fonte systematis (fortuita.h); reservum = miscela temporis
+ * (deterioris qualitatis sed numquam duplicata intra processum ob
+ * monotoniam). */
 vacuum
 moneta_ulid (
     character* effusio);
@@ -37,7 +38,7 @@ vacuum
 moneta_ulid_fortuita (
     character* effusio);
 
-/* Octeti fortuiti ex /dev/urandom - SINE RESERVO.
+/* Octeti fortuiti systematis (fortuita.h) - SINE RESERVO.
  *
  * Redde FALSUM si fons abest aut deficit; effusio tunc INTACTA.
  * Vocans REFUSAT, non pergit.

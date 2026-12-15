@@ -110,7 +110,13 @@ interior constans character* constans PROOEMIUM =
     " * bibliotheca terminalis EST. Fons veritatis: tessera/fontes/\n"
     " * + bibliothecae vendicatae in lib/. Regenerare:\n"
     " * tessera/amalgamare.sh\n"
-    " */\n\n";
+    " */\n\n"
+    "/* ANTE capita systematis (ut postulata_posix.h in fontibus):\n"
+    " * glibc sub -std=c89 sigaction, cfmakeraw, snprintf celat\n"
+    " * nisi hoc definitum est ANTE primum caput. Definitio infra\n"
+    " * (ex postulata_posix.h verbatim) eadem est - iteratio\n"
+    " * licita. */\n"
+    "#define _DEFAULT_SOURCE 1\n\n";
 
 /* Listas manifesti machinis emittere (tools/amalgama_auditor.sh);
  * renominationes quoque (TE exactae, PF praefixa) - messis

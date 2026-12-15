@@ -6,6 +6,7 @@
 
 #include "fabrica.h"
 #include "fabrica_interna.h"
+#include "aedilis.h"
 #include "chorda_aedificator.h"
 #include "stml.h"
 #include "stml_macros.h"
@@ -504,6 +505,90 @@ fabrica_declarationes_legere (
         piscina, intern, causa_out);
 }
 
+/* ACTIONES ALIENAE (porta 2026-12-14): actio cum attributo hospes
+ * (exempli gratia "macos") extra hospitem nominatum NON legitur -
+ * programma fenestratum in Linux necti nequit, et probatio quae bin/
+ * enumerat aliter ab eo penderet.
+ * Tituli earum hic manent (index processus, trans plagulas:
+ * subsystemata se invicem nominant) ut praecondicio, post et pars
+ * quae eas nominant taceant, non "ignota" recusentur. Index solum
+ * crescit: processus fabricae arborem unam legit. */
+#define ALIENAE_MAXIMA    128
+#define ALIENAE_LONGITUDO 96
+
+hic_manens character alienae[ALIENAE_MAXIMA][ALIENAE_LONGITUDO];
+hic_manens       i32 alienae_numerus = ZEPHYRUM;
+
+interior b32
+_est_aliena (
+    chorda titulus)
+{
+    i32 i;
+
+    per (i = ZEPHYRUM; i < alienae_numerus; i++)
+    {
+        si (chorda_aequalis_literis(titulus, alienae[i]))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior b32
+_alienam_notare (
+    chorda titulus)
+{
+    si (_est_aliena(titulus))
+    {
+        redde VERUM;
+    }
+    si (   alienae_numerus >= ALIENAE_MAXIMA
+        || titulus.mensura >= ALIENAE_LONGITUDO)
+    {
+        redde FALSUM;
+    }
+    memcpy(alienae[alienae_numerus], titulus.datum,
+        (size_t)titulus.mensura);
+    alienae[alienae_numerus][titulus.mensura] = '\0';
+    alienae_numerus++;
+    redde VERUM;
+}
+
+/* hospes="macos linux" (nomina spatio separata, ut aedilis_hospes ea
+ * reddit): VERUM si attributum abest aut hospitem praesentem nominat */
+interior b32
+_hospes_congruit (
+    constans StmlNodus* nodus)
+{
+    constans character* hospes     = aedilis_hospes();
+                size_t  longitudo  = strlen(hospes);
+                chorda* valor;
+                   i32  initium   = ZEPHYRUM;
+                   i32  i;
+
+    valor = stml_attributum_capere(nodus, "hospes");
+    si (valor == NIHIL)
+    {
+        redde VERUM;
+    }
+    per (i = ZEPHYRUM; i <= valor->mensura; i++)
+    {
+        si (i < valor->mensura && valor->datum[i] != ' ')
+        {
+            perge;
+        }
+        si (   (size_t)(i - initium) == longitudo
+            && memcmp(valor->datum + initium, hospes, longitudo)
+                   == ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+        initium = i + I;
+    }
+    redde FALSUM;
+}
+
 /* LECTOR ACTIONUM (fabrica-6, declarationes per gradus): quae omnis
  * gradus lectionis <actio> fert - piscina, via plagulae (sedes),
  * causa recusationis */
@@ -895,9 +980,25 @@ _ingressus_legere (
                   chorda* genus;
                   chorda* ingressus_via;
 
-        filius = *(StmlNodus**)xar_obtinere(filii, j);
-        genus = stml_attributum_capere(filius, "genus");
-        ingressus_via = stml_attributum_capere(filius, "via");
+        filius         = *(StmlNodus**)xar_obtinere(filii, j);
+        genus          = stml_attributum_capere(filius, "genus");
+        ingressus_via  = stml_attributum_capere(filius, "via");
+        {
+            /* VIA HOSPITIS: attributum nomine hospitis ("linux",
+             * "windows") viam communem ibi vincit - instrumentum
+             * systematis alibi alio loco iacet
+             * (/opt/homebrew/bin/python3 in macOS, /usr/bin/python3
+             * in Linux). Ut <variantes> in aedilis.stml. Absens: via
+             * communis, ergo in macOS nihil mutatur. */
+            chorda* via_hospitis;
+
+            via_hospitis = stml_attributum_capere(filius,
+                aedilis_hospes());
+            si (via_hospitis != NIHIL)
+            {
+                ingressus_via = via_hospitis;
+            }
+        }
         ingressus = (FabricaIngressus*)xar_addere(actio->ingressus);
         {
             /* AXES DUO (fabrica-6 T2): genus (alias) AUT res+clavis */
@@ -1179,10 +1280,28 @@ fabrica_declarationes_legere_cum_sutura (
     }
     per (i = ZEPHYRUM; nodi != NIHIL && i < xar_numerus(nodi); i++)
     {
-        FabricaActio actio;
+        FabricaActio  actio;
+           StmlNodus* nodus_actionis;
 
-        si (!_actionem_legere(&lector,
-                *(StmlNodus**)xar_obtinere(nodi, i), actiones, &actio))
+        nodus_actionis = *(StmlNodus**)xar_obtinere(nodi, i);
+        si (!_hospes_congruit(nodus_actionis))
+        {
+            chorda* titulus_alienae;
+
+            titulus_alienae = stml_attributum_capere(nodus_actionis,
+                "titulus");
+            si (   titulus_alienae == NIHIL
+                || !_alienam_notare(*titulus_alienae))
+            {
+                redde _recusare(piscina, causa_out,
+                    chorda_ex_literis(via, piscina),
+                    "actio aliena sine titulo (aut index plenus)",
+                    lector.nihil);
+            }
+            perge;
+        }
+        si (!_actionem_legere(&lector, nodus_actionis, actiones,
+                &actio))
         {
             redde NIHIL;
         }
@@ -1316,9 +1435,9 @@ fabrica_composita_legere (
             artificium  = stml_attributum_capere(filius, "artificium");
             actio       = stml_attributum_capere(filius, "actio");
             aliud       = stml_attributum_capere(filius, "compositum");
-            numerus     = (artificium != NIHIL ? I : ZEPHYRUM)
+            numerus     = (i32)(  (artificium != NIHIL ? I : ZEPHYRUM)
                 + (actio != NIHIL ? I : ZEPHYRUM)
-                + (aliud != NIHIL ? I : ZEPHYRUM);
+                + (aliud != NIHIL ? I : ZEPHYRUM));
             si (numerus != I)
             {
                 redde _recusare(piscina, causa_out, pars.sedes,
@@ -1509,6 +1628,12 @@ _compositum_colligere (
                     }
                 }
             }
+        }
+        si (   !inventa && pars->forma == FABRICA_PARS_ACTIO
+            && _est_aliena(pars->titulus))
+        {
+            /* actio alterius hospitis: pars hic vacua */
+            perge;
         }
         si (!inventa)
         {
@@ -1704,6 +1829,16 @@ fabrica_praecondiciones_probare (
                     inventa = VERUM;
                 }
             }
+            si (!inventa && _est_aliena(nominata))
+            {
+                /* actio alterius hospitis: praecondicio hic vacua.
+                 * j retro (sine signo: ZEPHYRUM - I revolvitur et
+                 * j++ ansae ad ZEPHYRUM redit) */
+                (vacuum)xar_removere_cum_ultimo(actio->praecondiciones,
+                    j);
+                j--;
+                perge;
+            }
             si (!inventa)
             {
                 (vacuum)_recusare(piscina, causa_out, actio->sedes,
@@ -1727,6 +1862,13 @@ fabrica_praecondiciones_probare (
                 {
                     inventa = VERUM;
                 }
+            }
+            si (!inventa && _est_aliena(nominata))
+            {
+                /* ut praecondicio aliena supra */
+                (vacuum)xar_removere_cum_ultimo(actio->post, j);
+                j--;
+                perge;
             }
             si (!inventa)
             {

@@ -16,6 +16,7 @@
 #include "argon2id.h"
 #include "custodia.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -444,6 +445,32 @@ _sectio_frenum (CredoContextus* c)
     reactor_destruere(r);
 }
 
+/* plagulam ALIIS aperire: sub POSIX modus 0644; in Windows introitus
+ * "omnes legunt" (SID S-1-1-0) per icacls, separatoribus ad '\'
+ * versis (via a '/' incipiens ut optio legeretur) */
+interior b32
+_aliis_aperire (
+    constans character* via)
+{
+#ifdef _WIN32
+    character  iussum[CCC];
+    character* p;
+
+    sprintf(iussum, "icacls \"%.128s\" /grant *S-1-1-0:R >nul 2>&1",
+        via);
+    per (p = iussum + VIII; *p != '"' && *p != '\0'; p++)
+    {
+        si (*p == '/')
+        {
+            *p = '\\';
+        }
+    }
+    redde system(iussum) == ZEPHYRUM;
+#else
+    redde filum_modum_ponere(via, 0644);
+#endif
+}
+
 interior vacuum
 _sectio_secretum (CredoContextus* c)
 {
@@ -461,12 +488,15 @@ _sectio_secretum (CredoContextus* c)
     CREDO_VERUM(custodia_secretum_parare(via, a));
     CREDO_VERUM(memcmp(a, nihil, CUSTODIA_SECRETUM) != ZEPHYRUM);
     CREDO_VERUM(lectiones_stat(via, &st) == ZEPHYRUM);
+    /* Windows bita modi non habet (protectio per indicem aditus) */
+    #ifndef _WIN32
     CREDO_AEQUALIS_I32((i32)(st.st_mode & 0777), 0600);
+    #endif
     CREDO_VERUM(st.st_size == CUSTODIA_SECRETUM);
     CREDO_VERUM(custodia_secretum_parare(via, b));
     CREDO_VERUM(memcmp(a, b, CUSTODIA_SECRETUM) == ZEPHYRUM);
     /* modus latior recusatur */
-    CREDO_VERUM(filum_modum_ponere(via, 0644));
+    CREDO_VERUM(_aliis_aperire(via));
     CREDO_FALSUM(custodia_secretum_parare(via, b));
     (vacuum)filum_delere(via);
     /* mensura mala recusatur */

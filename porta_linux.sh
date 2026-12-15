@@ -14,7 +14,8 @@
 #
 # Decreta vexillorum (2026-08-03, in actis 01KZ40Y1ZD):
 #   -Wno-type-limits: idioma custodiae bilateralis = stilus consultus
-#   vendor (imago/stb): pinnatum - suite vera vendorem laxat
+#   vendor (imago/stb): pinnatum olim; stb deletum (imago T12,
+#   2026-12-01), pinnae sublatae
 #   arbores legatae: extra scopum (referentia congelata)
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2

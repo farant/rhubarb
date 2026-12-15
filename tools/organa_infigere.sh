@@ -30,7 +30,7 @@ paria () {
     paria | while read -r genus via; do
         printf '/* %s */\n' "$via"
         printf 'interior constans insignatus character _manifestum_%s[] = {\n' "$genus"
-        od -An -v -tx1 "$via" | awk '{ s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s }'
+        od -An -v -tx1 "$via" | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
         printf '};\n\n'
     done
     printf 'nomen structura {\n'

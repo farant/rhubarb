@@ -37,7 +37,7 @@ mensor_suitae_incipere "fumus."
 [ -n "$MSU_MENSOR" ]; credo $? "sessio incepta (mensor vivus)"
 t0=$(mensor_suitae_nunc); sleep 0.05; mensor_suitae_compilatio probatio_a "$t0"
 t0=$(mensor_suitae_nunc); sleep 0.10; mensor_suitae_cursus     probatio_a "$t0"
-[ "$(echo "$MSU_ULTIMA >= 0.09" | bc)" = "1" ]; credo $? "MSU_ULTIMA cursus probatio_a >= 0.09 ($MSU_ULTIMA)"
+! hor_minor "$MSU_ULTIMA" 0.09; credo $? "MSU_ULTIMA cursus probatio_a >= 0.09 ($MSU_ULTIMA)"
 t0=$(mensor_suitae_nunc); mensor_suitae_cursus probatio_b "$t0"
 effusum=$(mensor_suitae_tardissimae 1)
 echo "$effusum" | grep -q 'probatio_a'; credo $? "tardissimae: probatio_a prima"

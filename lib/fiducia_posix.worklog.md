@@ -59,3 +59,13 @@ see spec AUDIENDA "Answered live" for the table. Two lessons:
   bearssl) and HEADs `horreum-probatio/nusquam-linux` with the one
   profile mounted read-only. Fran ran it: 404 from DO Spaces and from
   R2 - TLS verification and SigV4 both work from Linux.
+
+## 2026-12-11 - validation moved to fiducia_catena
+
+For the Windows port the BearSSL validation, the anchor store and
+the leaf summary moved, text unchanged, into the fiducia_catena module so
+Windows can share them. This file keeps the bundle paths, the cache
+of the system bundle and the literal address check, and calls the
+shared module. Behaviour should be the same; the order of checks is
+the same except that the literal address is read before the argument
+checks (guarded for a missing host).

@@ -261,6 +261,21 @@ _vexilla_colligere (
     redde fructus;
 }
 
+constans character*
+aedilis_hospes (
+    vacuum)
+{
+#if defined(__APPLE__)
+    redde "macos";
+#elif defined(_WIN32)
+    redde "windows";
+#elif defined(__linux__)
+    redde "linux";
+#else
+    redde "posix";
+#endif
+}
+
 AedilisConfiguratio*
 aedilis_configurationem_legere (
                Piscina* piscina,
@@ -308,6 +323,7 @@ aedilis_configurationem_legere (
     configuratio->variantes  = _xar_chordarum(piscina);
     configuratio->regulae_nexus = xar_creare(piscina,
         (i32)magnitudo(AedilisRegulaNexus));
+    configuratio->vexilla_nexus_hospitis = _xar_chordarum(piscina);
     configuratio->regulae_vendor = xar_creare(piscina,
         (i32)magnitudo(AedilisRegulaVendor));
     configuratio->irregularia = xar_creare(piscina,
@@ -346,7 +362,13 @@ aedilis_configurationem_legere (
     {
         chorda* praelatio;
 
-        praelatio = stml_attributum_capere(sectio, "praelatio");
+        /* attributum nomine hospitis (linux="posix") praelationem
+         * communem vincit, ubi aedilis in illo systemate currit */
+        praelatio = stml_attributum_capere(sectio, aedilis_hospes());
+        si (praelatio == NIHIL)
+        {
+            praelatio = stml_attributum_capere(sectio, "praelatio");
+        }
         si (praelatio != NIHIL)
         {
             _verba_scindere(*praelatio, configuratio->variantes);
@@ -365,12 +387,37 @@ aedilis_configurationem_legere (
         {
                      StmlNodus* nodus;
                         chorda* obiectum;
+                        chorda* hospes;
             AedilisRegulaNexus* regula;
 
             nodus     = *(StmlNodus**)xar_obtinere(regulae, i);
             obiectum  = stml_attributum_capere(nodus, "obiectum");
+            /* regula cum 'hospes': solum ubi aedilis in illo
+             * systemate currit. Sine 'obiectum' vexilla eius OMNI
+             * nexui adduntur (linux: -lm) */
+            hospes    = stml_attributum_capere(nodus, "hospes");
+            si (   hospes != NIHIL
+                && !chorda_aequalis_literis(*hospes, aedilis_hospes()))
+            {
+                perge;
+            }
             si (obiectum == NIHIL)
             {
+                si (hospes != NIHIL)
+                {
+                           Xar* vexilla_hospitis;
+                           i32  k;
+
+                    vexilla_hospitis = _vexilla_colligere(nodus,
+                        piscina);
+                    per (k = 0; k < xar_numerus(vexilla_hospitis); k++)
+                    {
+                        _chordam_addere(
+                            configuratio->vexilla_nexus_hospitis,
+                            *(chorda*)xar_obtinere(vexilla_hospitis,
+                                k));
+                    }
+                }
                 perge;
             }
             regula = (AedilisRegulaNexus*)xar_addere(
@@ -964,6 +1011,20 @@ _derivare_interne (
     fructus->vendores = xar_creare(piscina,
         (i32)magnitudo(AedilisVendor));
     fructus->vexilla_annotata = _xar_chordarum(piscina);
+    {
+        /* vexilla nexus hospitis (aedilis.stml: regula cum 'hospes'
+         * sine 'obiectum') - in macOS nulla */
+        i32 k;
+
+        per (k = 0;
+             k < xar_numerus(configuratio->vexilla_nexus_hospitis);
+             k++)
+        {
+            _chordam_addere(fructus->vexilla_annotata,
+                *(chorda*)xar_obtinere(
+                    configuratio->vexilla_nexus_hospitis, k));
+        }
+    }
 
     fructus->inresolutae  = _xar_chordarum(piscina);
     fructus->pura         = _xar_chordarum(piscina);
@@ -2120,6 +2181,10 @@ aedilis_scriptum_scribere_ad (
     chorda_aedificator_appendere_chorda(s, fructus->scopus);
     chorda_aedificator_appendere_literis(s,
         solitarius ? " (-solitarius)\n" : "\n");
+    /* scriptum tabulas bash habet; "sh scriptum" ubi sh dash est
+     * (Ubuntu) aliter in linea prima tabulae rueret */
+    chorda_aedificator_appendere_literis(s,
+        "[ -n \"${BASH_VERSION:-}\" ] || exec bash \"$0\" \"$@\"\n");
     chorda_aedificator_appendere_literis(s,
         "set -u\n"
         "[ -f aedilis.stml ] || { echo \"AEDILIS: curre ex"

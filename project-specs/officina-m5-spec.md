@@ -39,6 +39,9 @@ M5 also measures, for the first time, how far native is from
 interpreted. The documents disagree from 30× to 600×, and nothing has
 been measured (fact 25).
 
+MEASURED 2026-11-14 (Task 10): 25×, 34× and 55× on three workloads
+(officina/phase-log.md, "M5 RELATIO"; `./officina/mensura_nativa.sh`).
+
 ## II. Goals
 
 1. **Native leaf and call-closed functions run from machinula** through

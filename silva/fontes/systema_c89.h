@@ -547,7 +547,10 @@ wcstombs (
  * math.h
  * ================================================== */
 
-#define HUGE_VAL 1e308
+/* infinitum positivum: productum superfluens (littera extra ambitum,
+ * ut 1e999, in C89 vetita est). Olim 1e308 - finitum, unde
+ * aequalitas cum fructu strtod superfluentis cadebat. */
+#define HUGE_VAL (1e300 * 1e300)
 
 double
 acos (

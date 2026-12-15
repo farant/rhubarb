@@ -12,7 +12,8 @@ fi
 # initium scripti (2026-10-22): mensor_suitae 'totum' hinc metitur, ut
 # praevolatus (totum - compilatio - cursus) PRAEPARATIONEM obiectorum
 # ante ansam probationum nominet (olim ab ansa ipsa - invisa)
-SUITA_INITIUM="$(perl -MTime::HiRes -e 'print Time::HiRes::time')"
+source "$(dirname "$0")/../tools/horologium.sh"
+SUITA_INITIUM="$(hor_nunc)"
 
 # crusta/compile_probationes.sh - Probationes clientis crusta (materia)
 #
