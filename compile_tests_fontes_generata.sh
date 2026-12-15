@@ -278,6 +278,7 @@ declare -a SOURCE_FILES=(
     "lib/mixtura.c"
     "lib/moderamen.c"
     "lib/moderamen_fons_forma.c"
+    "lib/moderamen_fons_xinput.c"
     "lib/moderamen_instrumentum.c"
     "lib/moderamen_introitus.c"
     "lib/moderamen_sedes.c"
