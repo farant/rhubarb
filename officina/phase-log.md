@@ -7338,3 +7338,55 @@ code, `qsort` first; spec V outline), which takes the open question
 on unstable suites, a new question on the twenty bad exits, and the
 `fma` wish. Next named milestone after M5b: M6, x86-64 (wish
 01M9PD5N).
+
+## 2026-12-14 — M6 gradus 1: INTENTIO + I.1 (the region on Linux)
+
+**INTENTIO.** Stage 1 of M6: the interpreter on Linux x86-64 (WSL2
+Ubuntu 24.04 on the Windows machine). Plan:
+project-specs/officina-m6-plan-1.md (commit 585bdfe0d), eight
+tasks; decisions D0-D4 approved by Fran, D5 (one amalgam for both
+hosts) to be put with task 2. Writing and commits happen in quinta
+on the Mac; runs happen in a second checkout inside WSL
+(`~/code/rhubarb-quinta`), fed by git bundle because that machine
+cannot reach GitHub unattended. Ledger: park
+01M9VDNMRXQ7Y84N2TQHZ00GBB.
+
+**I.1 done.** The region is now given on Linux: both mappings carry
+`MAP_NORESERVE` where the host defines it. New
+`regio_causa_ultima()` names why a region was refused; three tools
+print it instead of running on with a NULL region; the host check
+no longer crashes after a refused machine. Mac unchanged (officina
+20/20, cursor gate 229/229); host check 81/81 on Mac, under Rosetta
+and on Ubuntu; region test 84/84 on all three (Ubuntu under clang
+and gcc). Details: officina/fontes/officina_regio.worklog.md.
+
+**Found.** `officina/compile_probationes.sh` does not build on
+Linux (macOS-only sources in its list) - task 5, as planned. Until
+then single tests are hand-built on Ubuntu against the root
+library. The Ubuntu amalgam run still needs the manifest
+regenerated there, which dirties that checkout - task 2.
+
+## 2026-12-15 — M6 I.2: one amalgam for both hosts (D5)
+
+Fran chose D5 option 1: "i think one amalgam with both variants
+makes sense". The officina amalgam now carries both variants of
+its one host-dependent file (executable memory), each under a
+preprocessor guard; the manifest lists both; the three
+`hospes="macos"` marks in officina/aedificatio.stml are gone and
+both variant files are declared inputs of the amalgam actions.
+
+Test (officina/build/m6/wsl_t2_probatio.sh), on a clean Ubuntu
+checkout: before - full amalgamare failed, regenerated manifest
+differed, tree dirty; after - amalgam `recens`, `VERIFICATUM` with
+host check 81/81, manifest and exclusions regenerate identical,
+0 files modified. Mac: officina amalgam VERIFICATUM 81/81, silva
+and tessera amalgams byte-identical (`recens`), three manifests
+`recens`, officina 20/20, silva 57/57, tessera 15/15, NOVA 0.
+
+The "81 against 77" question of the plan is void: the Mac reports
+81 too (77 was an older count). Mechanism notes:
+silva/instrumenta/silva_amalgama.worklog.md.
+
+Left for others: tessera's amalgam has the same one-host problem
+on Ubuntu (the port session's open item); the same policy line
+would solve it, not done here.

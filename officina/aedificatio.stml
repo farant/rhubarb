@@ -13,14 +13,16 @@
      (instrumentum, sine arcu: aedilis ex amalgamate struitur - manifestum
      eius cyclum faceret). Clang ambiens manet. -->
 <aedificatio>
-  <!-- hospes="macos" in tribus actionibus amalgamatis (porta
-       2026-12-14): amalgama in Linux compilatur et nectitur, sed
-       hospes eius INFIDELIS dicit (machinula in Linux x86-64 nondum
-       surgit - regio, conexio). Donec officina in Linux portetur
-       actiones hae ibi non leguntur; signa tolle cum portata erit. -->
+  <!-- VARIANTES HOSPITUM (M6 I.2, 2026-12-15): amalgama una utrique
+       hospiti servit - manifestum sorores variantium nominat
+       (fontes_politica.sh hospites_amalgamatis), amalgamator quamque
+       sub custode emittit. Sorores hospitis ALTERIUS in clausura
+       aedilis non stant (aedilis variantem hospitis praesentis
+       derivat), ergo ut fasciculi nominatim ingrediuntur. Signa
+       hospes="macos" (porta 2026-12-14) sublata. -->
   <!-- praelatio ordinis ex exitu COMMISSO legitur (generator
        idempotens per constructionem) - ergo exitus et ingressus -->
-  <actio titulus="fontes_officina" genus="generator" memorabilis="verum" hospes="macos">
+  <actio titulus="fontes_officina" genus="generator" memorabilis="verum">
     <mandatum>
       <verbum! (>./tools/amalgama_fontes_generare.sh
       <verbum! (>officina
@@ -50,7 +52,7 @@
     <ingressus genus="fasciculus" via="officina/amalgamare.sh"/>
     <exitus via="officina/build" provenientia="ignota"/>
   </actio>
-  <actio titulus="excludenda_officina" genus="generator" memorabilis="verum" hospes="macos">
+  <actio titulus="excludenda_officina" genus="generator" memorabilis="verum">
     <mandatum>
       <verbum! (>./tools/amalgama_excludenda_generare.sh
       <verbum! (>officina
@@ -72,9 +74,11 @@
     <!-- officina/build/mech_*.o per globum nexa: praecondicio
          obiecta_mechanismi_officina (1b T5; olim ingressus directorii,
          nomina solum tegens) -->
+    <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_macos.c"/>
+    <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_posix.c"/>
     <exitus via="officina/instrumenta/principalia/excludenda_generata.h" provenientia="regeneratio"/>
   </actio>
-  <actio titulus="amalgama_officina" genus="generator" memorabilis="verum" hospes="macos">
+  <actio titulus="amalgama_officina" genus="generator" memorabilis="verum">
     <mandatum>
       <verbum! (>./officina/amalgamare.sh
     </mandatum>
@@ -95,6 +99,8 @@
     <!-- amalgamator caput amalgamae legit (lectio per librum visa
          2026-11-11: fopen legens -> lectiones_fopen) -->
     <ingressus genus="fasciculus" via="officina/amalgama/officina.h"/>
+    <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_macos.c"/>
+    <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_posix.c"/>
     <exitus via="officina/amalgama/officina.c" provenientia="regeneratio"/>
   </actio>
   <!-- FRAGMENTA RADIX_FONTES (plan 1a T6): MEMORABILIA - ingressus

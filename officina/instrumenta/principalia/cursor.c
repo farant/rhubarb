@@ -1266,6 +1266,12 @@ principale (
                 }
 
                 regio = regio_generare(piscina_ctx);
+                si (regio == NIHIL)
+                {
+                    fprintf(stderr, "%-44s REGIO NEGATA (%s)", suita,
+                        regio_causa_ultima());
+                    _exit(44);
+                }
                 si (custodia_petita)
                 {
                     regio_custodiam_ponere(regio, VERUM);

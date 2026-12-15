@@ -1101,8 +1101,14 @@ principale (
                 redde II;
             }
 
-            regio    = regio_generare(piscina_ctx);
-            conexio  = conexio_creare(piscina_ctx, regio);
+            regio = regio_generare(piscina_ctx);
+            si (regio == NIHIL)
+            {
+                fprintf(stderr, "interpretare: regio negata: %s\n",
+                    regio_causa_ultima());
+                redde II;
+            }
+            conexio = conexio_creare(piscina_ctx, regio);
             per (k = ZEPHYRUM; k < xar_numerus(moduli_mundi); k++)
             {
                 MedullaModulus* modulus_k = *(MedullaModulus**)
