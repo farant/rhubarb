@@ -329,6 +329,102 @@ _sectio_octava (
     }
 }
 
+
+/* ==================================================
+ * PROBARE: paginae extremae cuiusque partis (M6 I.1)
+ * ================================================== */
+
+/* Reservatio tota TACTILIS esse debet, non solum initium eius:
+ * pagina prima et ultima globalium, stivae, acervi scribuntur et
+ * releguntur. Hospes qui reservationem negat aut partem solam dat
+ * hic rubescit. */
+interior vacuum
+_sectio_nona (
+    CredoContextus* c)
+{
+    Regio* regio = regio_generare(c->piscina);
+
+    CREDO_NON_NIHIL (regio);
+    si (regio != NIHIL)
+    {
+         i8* basis    = (i8*)regio_basis(regio);
+         i8* stiva    = (i8*)regio_stiva_initium(regio);
+         i8* acervus  = stiva + regio_stiva_magnitudo_octetorum(regio);
+         i8* finis    = basis + regio_magnitudo_tota(regio);
+         i8* loca[VI];
+        s32  k;
+
+        loca[ZEPHYRUM]  = basis;          /* globalia: prima */
+        loca[I]         = stiva - I;      /* globalia: ultima */
+        loca[II]        = stiva;          /* stiva: prima */
+        loca[III]       = acervus - I;    /* stiva: ultima */
+        loca[IV]        = acervus;        /* acervus: prima */
+        loca[V]         = finis - I;      /* acervus: ultima */
+
+        per (k = ZEPHYRUM; k < VI; k++)
+        {
+            CREDO_VERUM (regio_continet(regio, loca[k]));
+            *loca[k] = (i8)(0x31 + k);
+        }
+        per (k = ZEPHYRUM; k < VI; k++)
+        {
+            CREDO_AEQUALIS_I32 ((i32)*loca[k], (i32)(0x31 + k));
+        }
+
+        regio_destruere(regio);
+    }
+}
+
+
+/* ==================================================
+ * PROBARE: regio negata causam dicit (M6 I.1)
+ * ================================================== */
+
+/* UNA regio uno tempore: secunda, dum prima vivit, basim fixam
+ * accipere nequit - NIHIL redditur, causa NOMINATUR, prima integra
+ * manet. Post successum causa vacua est. */
+interior vacuum
+_sectio_decima (
+    CredoContextus* c)
+{
+    Regio* prima;
+    Regio* secunda;
+       i8* basis;
+
+    prima = regio_generare(c->piscina);
+    CREDO_NON_NIHIL (prima);
+    si (prima == NIHIL)
+    {
+        /* etiam hic causa dicenda est, numquam silentium */
+        CREDO_VERUM (regio_causa_ultima()[ZEPHYRUM] != '\0');
+        redde;
+    }
+    CREDO_VERUM (regio_causa_ultima()[ZEPHYRUM] == '\0');
+    basis = (i8*)regio_basis(prima);
+
+    secunda = regio_generare(c->piscina);
+    CREDO_NIHIL (secunda);
+    CREDO_VERUM (strstr(regio_causa_ultima(), "basis aliena")
+        != NIHIL);
+    CREDO_VERUM (strstr(regio_causa_ultima(), "0x300000000000")
+        != NIHIL);
+
+    /* prima integra: scriptibilis in utroque fine */
+    basis[ZEPHYRUM]                         = 0x4D;
+    basis[regio_magnitudo_tota(prima) - I]  = 0x4E;
+    CREDO_AEQUALIS_I32 ((i32)basis[ZEPHYRUM], 0x4D);
+    CREDO_AEQUALIS_I32 (
+        (i32)basis[regio_magnitudo_tota(prima) - I], 0x4E);
+
+    regio_destruere(prima);
+
+    /* post destructionem iterum datur, causa iterum vacua */
+    prima = regio_generare(c->piscina);
+    CREDO_NON_NIHIL (prima);
+    CREDO_VERUM (regio_causa_ultima()[ZEPHYRUM] == '\0');
+    regio_destruere(prima);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vitam + basim fixam", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
@@ -341,6 +437,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "reallocare", _sectio_septima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "censum", _sectio_octava, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "paginas extremas partium", _sectio_nona, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "regionem negatam cum causa", _sectio_decima, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

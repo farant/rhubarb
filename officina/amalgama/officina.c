@@ -6127,6 +6127,12 @@ medulla_textum_legere (
 Regio*
 regio_generare (
     OfficinaPiscina* piscina);
+
+/* Causa cur regio_generare novissime NIHIL reddidit (errno aut
+ * basis aliena, nominata); chorda vacua post successum. */
+constans character*
+regio_causa_ultima (
+    vacuum);
 vacuum
 regio_destruere (
     Regio* regio);
@@ -13647,6 +13653,21 @@ medulla_textum_legere (
 #define REGIO_GLOBALIA_MAG  ((memoriae_index)0x200000000UL)   /*  8GB */
 #define REGIO_STIVA_MAG     ((memoriae_index)0x100000000UL)   /*  4GB */
 
+/* RESERVATIO SINE PIGNORE (M6 I.1). Linux reservationem scriptibilem
+ * contra memoriam et permutationem numerat (overcommit heuristicus):
+ * LXIV GB in machina XVI GB ENOMEM dat. MAP_NORESERVE pignus tollit
+ * - paginae tactu solo dantur, ut in macOS semper. Ubi hospes
+ * vexillum non definit (macOS), nihil additur. */
+#ifdef MAP_NORESERVE
+#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON | MAP_NORESERVE)
+#else
+#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON)
+#endif
+
+/* causa recusationis novissimae (regio_causa_ultima); una regio uno
+ * tempore, ergo locus unus sufficit */
+hic_manens character regio_causa[CLX];
+
 /* spatium absentiae (M5b II.1b) statim post regionem: constantes
  * publicae in capite (REGIO_ABSENTIA_*) */
 
@@ -13699,20 +13720,28 @@ regio_generare (
      Regio* regio;
     vacuum* datus;
 
+    regio_causa[ZEPHYRUM] = '\0';
     si (piscina == NIHIL)
     {
+        sprintf(regio_causa, "piscina deest");
         redde NIHIL;
     }
 
     datus = mmap((vacuum*)REGIO_BASIS_VALOR, REGIO_TOTA,
-        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+        PROT_READ | PROT_WRITE, REGIO_VEXILLA_MMAP, -1, 0);
     si (datus == MAP_FAILED)
     {
+        sprintf(regio_causa, "mmap regionis ad 0x%lx recusatum:"
+            " errno %d", (insignatus longus)REGIO_BASIS_VALOR,
+            errno);
         redde NIHIL;
     }
     si (datus != (vacuum*)REGIO_BASIS_VALOR)
     {
         /* basis aliena: determinismus periret - honeste recusa */
+        sprintf(regio_causa, "basis aliena: 0x%lx pro 0x%lx",
+            (insignatus longus)(memoriae_index)datus,
+            (insignatus longus)REGIO_BASIS_VALOR);
         munmap(datus, REGIO_TOTA);
         redde NIHIL;
     }
@@ -13721,16 +13750,22 @@ regio_generare (
      * scriptibile (PROT_NONE - nulla pagina umquam datur) */
     {
         vacuum* absentia = mmap((vacuum*)REGIO_ABSENTIA_BASIS,
-            REGIO_ABSENTIA_TOTA, PROT_NONE, MAP_PRIVATE | MAP_ANON,
+            REGIO_ABSENTIA_TOTA, PROT_NONE, REGIO_VEXILLA_MMAP,
             -1, 0);
 
         si (absentia == MAP_FAILED)
         {
+            sprintf(regio_causa, "mmap absentiae ad 0x%lx"
+                " recusatum: errno %d",
+                (insignatus longus)REGIO_ABSENTIA_BASIS, errno);
             munmap(datus, REGIO_TOTA);
             redde NIHIL;
         }
         si (absentia != (vacuum*)REGIO_ABSENTIA_BASIS)
         {
+            sprintf(regio_causa, "basis absentiae aliena: 0x%lx pro"
+                " 0x%lx", (insignatus longus)(memoriae_index)absentia,
+                (insignatus longus)REGIO_ABSENTIA_BASIS);
             munmap(absentia, REGIO_ABSENTIA_TOTA);
             munmap(datus, REGIO_TOTA);
             redde NIHIL;
@@ -13740,6 +13775,7 @@ regio_generare (
     regio = officina_piscina_allocare(piscina, magnitudo(Regio));
     si (regio == NIHIL)
     {
+        sprintf(regio_causa, "piscina structuram non dedit");
         munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
         munmap(datus, REGIO_TOTA);
         redde NIHIL;
@@ -13762,6 +13798,13 @@ regio_generare (
     regio->index_liber     = NIHIL;
 
     redde regio;
+}
+
+constans character*
+regio_causa_ultima (
+    vacuum)
+{
+    redde regio_causa;
 }
 
 vacuum

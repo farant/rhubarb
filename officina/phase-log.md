@@ -7338,3 +7338,30 @@ code, `qsort` first; spec V outline), which takes the open question
 on unstable suites, a new question on the twenty bad exits, and the
 `fma` wish. Next named milestone after M5b: M6, x86-64 (wish
 01M9PD5N).
+
+## 2026-12-14 — M6 gradus 1: INTENTIO + I.1 (the region on Linux)
+
+**INTENTIO.** Stage 1 of M6: the interpreter on Linux x86-64 (WSL2
+Ubuntu 24.04 on the Windows machine). Plan:
+project-specs/officina-m6-plan-1.md (commit 585bdfe0d), eight
+tasks; decisions D0-D4 approved by Fran, D5 (one amalgam for both
+hosts) to be put with task 2. Writing and commits happen in quinta
+on the Mac; runs happen in a second checkout inside WSL
+(`~/code/rhubarb-quinta`), fed by git bundle because that machine
+cannot reach GitHub unattended. Ledger: park
+01M9VDNMRXQ7Y84N2TQHZ00GBB.
+
+**I.1 done.** The region is now given on Linux: both mappings carry
+`MAP_NORESERVE` where the host defines it. New
+`regio_causa_ultima()` names why a region was refused; three tools
+print it instead of running on with a NULL region; the host check
+no longer crashes after a refused machine. Mac unchanged (officina
+20/20, cursor gate 229/229); host check 81/81 on Mac, under Rosetta
+and on Ubuntu; region test 84/84 on all three (Ubuntu under clang
+and gcc). Details: officina/fontes/officina_regio.worklog.md.
+
+**Found.** `officina/compile_probationes.sh` does not build on
+Linux (macOS-only sources in its list) - task 5, as planned. Until
+then single tests are hand-built on Ubuntu against the root
+library. The Ubuntu amalgam run still needs the manifest
+regenerated there, which dirties that checkout - task 2.

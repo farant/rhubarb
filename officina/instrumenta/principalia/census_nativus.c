@@ -787,8 +787,14 @@ principale (
 
     /* nexus + machinula (decipulas notas in aedificata vertit - sine
      * ea omnis vocatio libc 'absens' videretur) + dorsum proprium */
-    regio    = regio_generare(piscina_ctx);
-    conexio  = conexio_creare(piscina_ctx, regio);
+    regio = regio_generare(piscina_ctx);
+    si (regio == NIHIL)
+    {
+        fprintf(stderr, "census: regio negata: %s\n",
+            regio_causa_ultima());
+        redde II;
+    }
+    conexio = conexio_creare(piscina_ctx, regio);
     per (i = ZEPHYRUM; i < xar_numerus(moduli_mundi); i++)
     {
         si (!conexio_modulum_addere(conexio,
