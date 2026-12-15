@@ -1230,3 +1230,11 @@ tessera, ludus_tessera green. The Ubuntu gcc sweep was not rerun.
 - `html` 13/14: probatio_html_totalitas pins a known crash
   (CREDO_RUIT_CUM SEGV at 50 000 nesting levels). Linux does not
   crash there.
+
+Same day, decided by Fran ("i think those approaches to toml/html
+make sense"): the toml tests demand "more than zero" wild files
+only on macOS (TOML_CORPUS_SILVESTRIA_POSCUNTUR in
+toml/probationes/toml_corpus_ambulare.h; every other assertion on
+the wild corpus stays everywhere), and probatio_html_totalitas
+asserts its pinned SIGSEGV only on macOS. toml 13/13 and html
+14/14 on Ubuntu.

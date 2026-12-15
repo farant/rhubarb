@@ -347,7 +347,11 @@ _corpora_probare (
                 "idem %u\n",
                 TITULI[f], s->plagulae, s->octeti, s->octeti_stml,
                 s->per_causam[CIRCUITUS_IDEM]);
-            CREDO_MAIOR_I32 (s->plagulae, ZEPHYRUM);
+            si (   f != (i32)TOML_CORPUS_SILVESTRIA
+                || TOML_CORPUS_SILVESTRIA_POSCUNTUR)
+            {
+                CREDO_MAIOR_I32 (s->plagulae, ZEPHYRUM);
+            }
             CREDO_AEQUALIS_I32 (s->per_causam[CIRCUITUS_IDEM],
                 s->plagulae);
         }
