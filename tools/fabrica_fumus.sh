@@ -1209,9 +1209,9 @@ int main(void)
     return 0;
 }
 CEOF
-t0=$(date +%s)
+t0=$SECONDS
 (cd "$T/r" && FABRICA_MEMORIA_MB=64 "$F" probare -vis probationes_t probatio_f probatio_g) > "$T/lxiii" 2>&1
-t1=$(date +%s)
+t1=$SECONDS
 if grep -q "probatio_f FRACTA.*sectio 'beta' RUIT; 0 non cursae; memoria maxima excessa (vestigium [0-9]* MiB > 64 MiB) - processus occisus" "$T/lxiii" \
    && grep -q "^SECTIO	probatio_f	alpha	TRANSIIT" "$T/r/build/fabrica/area/probationes_t/probatio_f/credo.tsv" \
    && grep -q "probatio_g FRACTA.*memoria maxima excessa (vestigium [0-9]* MiB > 64 MiB)" "$T/lxiii" \

@@ -180,7 +180,7 @@ _suitam_finire () {     # <exitus>
 }
 RUBRAE=0
 for s in $SUITAE; do
-    t0=$(date +%s)
+    t0=$SECONDS
     _suitam_incipere "$s"
     if [ "$s" = radix ]; then
         ( cd "$ARBOR" && ./compile_tests.sh ) > "$ACTA/$s.log" 2>&1 &
@@ -194,7 +194,7 @@ for s in $SUITAE; do
     rc=$?
     NATUS=""
     _suitam_finire "$rc"
-    dt=$(( $(date +%s) - t0 ))
+    dt=$(( SECONDS - t0 ))
     if [ "$rc" = 0 ]; then
         printf "  %-12s viridis (%ds)\n" "$s" "$dt"
     else

@@ -73,7 +73,7 @@ if [ -f "$EXITUS_C" ] && [ -z "${FABRICA_SCRIPTURA:-}" ] \
     fi
 fi
 
-INITIUM=$(date +%s)
+INITIUM=$SECONDS
 echo -e "${CAERULEUS}speculum ($TITULUS): genero...${NULLUS}"
 
 # ------------------------------------------------------------------
@@ -249,7 +249,7 @@ GLOBAE="${GLOBAE%, }"
     || si_fracta "capsula_generare fracta"
 [ -f "$EXITUS_C" ] || si_fracta "emissio deest: $EXITUS_C"
 
-FINIS=$(date +%s)
+FINIS=$SECONDS
 NUMERUS=$(wc -l < "$STAGE/speculum/fontes.txt" | tr -d ' ')
 MAGNITUDO=$(wc -c < "$EXITUS_C" | tr -d ' ')
 echo -e "${CAERULEUS}speculum ($TITULUS): $NUMERUS plagulae + meta -> $EXITUS_C (${MAGNITUDO}B, $((FINIS - INITIUM))s)${NULLUS}"

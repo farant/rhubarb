@@ -121,3 +121,20 @@ hospes_mensura (bytes) and hospes_modus (octal permissions).
   the "mutata" count; another branch is working on officina).
 - For a future Windows build: MSVC's stat gives inode 0 for every
   file, so -inodus would need GetFileInformationByHandle.
+
+## 2026-12-15 - durations: $SECONDS instead of `date +%s`
+
+Ten scripts measured whole seconds with two `date +%s` calls. They now
+use bash's own `$SECONDS` (as tools/custos.sh already did): no process,
+same resolution. Every start and end is read in the same shell, which
+`$SECONDS` requires: it counts from the start of each bash process, so
+values from two scripts cannot be compared.
+
+`date +%s` stays where a real date is written down (silva/identitates.sh,
+tools/instituere.sh), and in the fallbacks of tools/horologium.sh and
+fabrica_fumus, whose values cross processes. The two knotapel
+demo_117 scripts are finished experiments and were left alone.
+
+That ends the list this file began with: jq, perl, bc, zsh, od,
+shasum, stat and the elapsed-time use of date. `readlink -f` and
+`cksum` stay (present on both systems).
