@@ -12,6 +12,13 @@
  * In omnibus duo moderamina conexa erant; alterum tacet nec ideo
  * seiungitur. macOS ipsum baculum quietum ad 0 reducit: zona
  * nostra hic in transitu solo probatur (lectiones intra zonam).
+ *
+ * Duo inscripta Windows (fixa/moderamen/windows/, fons XInput):
+ * ibi lectiones CRUDAE veniunt, baculus quietus numquam 0 est et
+ * tremit. quies: baculi iacti, deinde decem secundis quieti.
+ * reditus: bulla, moderamen exstinctum et iterum accensum, bulla.
+ * Moderamen Frani locus 0 est; locus 1 umbra est (conexa, semper
+ * nihil).
  */
 #include "latina.h"
 #include "piscina.h"
@@ -31,15 +38,24 @@
 #define VIA_QUIES     "probationes/fixa/moderamen/quies.stml"
 #define VIA_IMPULSUS  "probationes/fixa/moderamen/impulsus.stml"
 #define VIA_DUO       "probationes/fixa/moderamen/duo.stml"
+#define VIA_WINDOWS_QUIES \
+    "probationes/fixa/moderamen/windows/quies.stml"
+#define VIA_WINDOWS_REDITUS \
+    "probationes/fixa/moderamen/windows/reditus.stml"
 
 #define NOTITIAE_MAXIMAE  CXXVIII
 #define BULLAE_SEDECIM    0xFFFF
 #define LIMEN_TRAHENTIS   LXIV
 #define PROPE_SUMMUM      32700
 #define ORA_ZONAE         MXXIV
+#define TITULUS_XINPUT    "XInput"
+/* post hoc tempus baculi inscripti quies iacent */
+#define QUIES_AB_MS       837
 
 nomen structura {
     ModeramenNotitia notitiae[NOTITIAE_MAXIMAE];
+    /* lectio ante zonam, ut fons eam dedit */
+     ModeramenLectio crudae[NOTITIAE_MAXIMAE];
     /* sedes 0 lectionem habet post notitiam hanc */
                  b32 prima_adest[NOTITIAE_MAXIMAE];
                  i32 numerus;
@@ -78,6 +94,7 @@ _currere (
         {
             si (cursus->numerus < NOTITIAE_MAXIMAE)
             {
+                cursus->crudae[cursus->numerus] = n.lectio;
                 n.lectio = moderamen_zona_applicare(&n.lectio,
                     MODERAMEN_ZONA_ORDINARIA);
                 cursus->notitiae[cursus->numerus] = n;
@@ -317,11 +334,163 @@ _sectio_duo (
     CREDO_AEQUALIS_I32 (in_absentia, IV);
 }
 
+/* sedes moderamen XInput tenet aut tenuit: xbox, sine signo */
+interior vacuum
+_credere_xinput (
+    constans Cursus* cursus,
+                i32  sedes)
+{
+    constans ModeramenIdentitas* identitas =
+        moderamen_sedilia_identitas(&cursus->moderamen.sedilia,
+        sedes);
+
+    CREDO_NON_NIHIL (identitas);
+    si (identitas == NIHIL)
+    {
+        redde;
+    }
+    CREDO_VERUM (identitas->familia == MODERAMEN_FAMILIA_XBOX);
+    CREDO_FALSUM (identitas->signum_adest);
+    CREDO_AEQUALIS_I32 (identitas->tituli_longitudo,
+        (i32)strlen(TITULUS_XINPUT));
+    CREDO_VERUM (memcmp(identitas->titulus, TITULUS_XINPUT,
+        strlen(TITULUS_XINPUT)) == ZEPHYRUM);
+}
+
+/* VERUM si ambo baculi lectionis exacte nihil sunt */
+interior b32
+_baculi_nulli (
+    constans ModeramenLectio* lectio)
+{
+    redde lectio->sinister_x == ZEPHYRUM
+        && lectio->sinister_y == ZEPHYRUM
+        && lectio->dexter_x == ZEPHYRUM
+        && lectio->dexter_y == ZEPHYRUM;
+}
+
+interior vacuum
+_sectio_windows_quies (
+    CredoContextus* c)
+{
+    Cursus* cursus   = _currere(c, VIA_WINDOWS_QUIES);
+       s32  summum   = ZEPHYRUM;
+       s32  infimum  = ZEPHYRUM;
+       i32  quietae  = ZEPHYRUM;
+       i32  motae    = ZEPHYRUM;
+       s32  imum     = ZEPHYRUM;
+       i32  k;
+
+    _credere_margines(cursus);
+    _credere_xinput(cursus, ZEPHYRUM);
+    _credere_xinput(cursus, I);
+    per (k = II; k < cursus->numerus - II; k++)
+    {
+        constans ModeramenNotitia* n      = &cursus->notitiae[k];
+         constans ModeramenLectio* cruda  = &cursus->crudae[k];
+
+        /* umbra (sedes 1) tacet */
+        CREDO_VERUM (n->genus == MODERAMEN_NOTITIA_MUTATA);
+        CREDO_AEQUALIS_I32 (n->sedes, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (n->lectio.bullae, ZEPHYRUM);
+        si ((s32)cruda->dexter_x > summum)
+        {
+            summum = (s32)cruda->dexter_x;
+        }
+        si ((s32)cruda->sinister_x < infimum)
+        {
+            infimum = (s32)cruda->sinister_x;
+        }
+        si ((s32)n->lectio.sinister_x < imum)
+        {
+            imum = (s32)n->lectio.sinister_x;
+        }
+        si (n->tempus_ms < (s64)QUIES_AB_MS)
+        {
+            perge;
+        }
+        /* quies: fons tremorem crudum dat, zona exacte nihil */
+        CREDO_VERUM (_baculi_nulli(&n->lectio));
+        quietae++;
+        si (!_baculi_nulli(cruda))
+        {
+            motae++;
+        }
+    }
+    /* iactus crudus ad margines ipsos pervenit */
+    CREDO_AEQUALIS_S32 (summum, (s32)MODERAMEN_AXIS_MAXIMUS);
+    CREDO_AEQUALIS_S32 (infimum, -(s32)MODERAMEN_AXIS_MAXIMUS);
+    /* et zona iactum plenum transmittit */
+    CREDO_MINOR_AUT_AEQUALIS_S32 (imum, -PROPE_SUMMUM);
+    /* quindecim lectiones quietae, omnes crudae non nullae */
+    CREDO_AEQUALIS_I32 (quietae, XV);
+    CREDO_AEQUALIS_I32 (motae, XV);
+}
+
+interior vacuum
+_sectio_windows_reditus (
+    CredoContextus* c)
+{
+    Cursus* cursus        = _currere(c, VIA_WINDOWS_REDITUS);
+       i32  pressae_ante  = ZEPHYRUM;
+       i32  pressae_post  = ZEPHYRUM;
+       i32  casus_sedis   = ZEPHYRUM;
+       i32  reditus       = ZEPHYRUM;
+       b32  abest         = FALSUM;
+       i32  k;
+
+    CREDO_AEQUALIS_I32 (cursus->numerus, XXII);
+    _credere_margines(cursus);
+    per (k = II; k < cursus->numerus - II; k++)
+    {
+        constans ModeramenNotitia* n = &cursus->notitiae[k];
+
+        /* umbra (sedes 1) tacet nec cadit; sedes tertia nulla */
+        CREDO_AEQUALIS_I32 (n->sedes, ZEPHYRUM);
+        /* tota inscriptio intra zonam iacet */
+        CREDO_VERUM (_baculi_nulli(&n->lectio));
+        si (n->genus == MODERAMEN_NOTITIA_SEIUNCTA)
+        {
+            CREDO_FALSUM (abest);
+            CREDO_FALSUM (cursus->prima_adest[k]);
+            abest = VERUM;
+            casus_sedis++;
+        } alioquin si (n->genus == MODERAMEN_NOTITIA_CONEXA)
+        {
+            /* rediens sine signo sedem suam recipit */
+            CREDO_VERUM (abest);
+            CREDO_VERUM (cursus->prima_adest[k]);
+            CREDO_FALSUM (_baculi_nulli(&cursus->crudae[k]));
+            abest = FALSUM;
+            reditus++;
+        } alioquin si (n->lectio.bullae != ZEPHYRUM)
+        {
+            CREDO_AEQUALIS_I32 (n->lectio.bullae, I);
+            si (reditus == ZEPHYRUM)
+            {
+                pressae_ante++;
+            } alioquin
+            {
+                pressae_post++;
+            }
+        }
+    }
+    CREDO_AEQUALIS_I32 (casus_sedis, I);
+    CREDO_AEQUALIS_I32 (reditus, I);
+    CREDO_AEQUALIS_I32 (pressae_ante, I);
+    CREDO_AEQUALIS_I32 (pressae_post, I);
+    _credere_xinput(cursus, ZEPHYRUM);
+    _credere_xinput(cursus, I);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "bullae", _sectio_bullae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "impulsus", _sectio_impulsus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "windows quies", _sectio_windows_quies, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "windows reditus", _sectio_windows_reditus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
