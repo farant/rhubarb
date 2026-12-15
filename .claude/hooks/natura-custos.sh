@@ -34,11 +34,11 @@
 # stalus manet, TACITE. Editio una .generorum ergo catenam TOTAM
 # probet.
 
-# bin/json: instrumentum domus (olim jq); absens -> FILE vacuum,
+# bin/ferramenta: instrumentum domus (olim jq); absens -> FILE vacuum,
 # uncus tacet (fabrica-celer.sh absentiam semel per sessionem nuntiat)
-JSON="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/json"
+FERRAMENTA="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/ferramenta"
 INPUT=$(cat)
-FILE=$(printf '%s' "$INPUT" | "$JSON" legere tool_input.file_path)
+FILE=$(printf '%s' "$INPUT" | "$FERRAMENTA" json legere tool_input.file_path)
 
 case "$FILE" in
     *.genera) ;;
@@ -155,6 +155,6 @@ $LCAUSA"
 fi
 
 [ -n "$NUNTIUS" ] || exit 0
-"$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+"$FERRAMENTA" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=$NUNTIUS"
 exit 0

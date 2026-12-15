@@ -166,6 +166,7 @@ declare -a SOURCE_FILES=(
     "lib/fasti.c"
     "lib/fasti_fontes.c"
     "lib/fenestra_textus.c"
+    "lib/ferramenta.c"
     "lib/fictio.c"
     "lib/fiducia_catena.c"
     "lib/fiducia_der.c"

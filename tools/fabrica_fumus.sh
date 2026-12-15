@@ -412,7 +412,7 @@ simul_radix () {   # $1: actiones "titulus:tuta" ..., $2: dependens extra
     # non necessario tradit
     printf 'H=%q\n' "$HOROLOGIUM" > "$T/r/gen.sh"
     cat >> "$T/r/gen.sh" <<'GEN'
-hn () { if [ -n "$H" ]; then "$H" nunc; else date +%s; fi; }
+hn () { if [ -n "$H" ]; then "$H" horologium nunc; else date +%s; fi; }
 n="$1"; D="${FABRICA_SCRIPTURA:-.}"; mkdir -p "$D/o"
 if [ -z "${FABRICA_SCRIPTURA:-}" ]; then
     mkdir -p "v/$n"; hn > "v/$n/initium"

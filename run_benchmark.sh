@@ -9,7 +9,8 @@
 # Compiler flags
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$(dirname "$0")/tools/vexilla.sh"
-# tempus et quotientes: bin/horologium (olim perl -MTime::HiRes et bc)
+# tempus et quotientes: bin/ferramenta horologium (olim perl
+# -MTime::HiRes et bc)
 source "$(dirname "$0")/tools/horologium.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}" "-O2")
 

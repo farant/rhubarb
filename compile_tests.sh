@@ -72,8 +72,8 @@ BUILD_DIR="build"
 # (cwd = radix): -g eas infigit, obiecta cursori veteri octetim aequalia.
 RADIX_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$RADIX_DIR/tools/cursor_communis.sh"
-# tempus et intervalla: bin/horologium (instrumentum domus; olim perl
-# -MTime::HiRes et bc). Functiones hor_* exportantur, ergo operarii
+# tempus et intervalla: bin/ferramenta horologium (instrumentum
+# domus; olim perl -MTime::HiRes et bc). Functiones hor_* exportantur, ergo operarii
 # (bash -c) eas vident.
 source "$RADIX_DIR/tools/horologium.sh"
 # HOSPES (tools/hospes.sh): vexilla nexus systematis, forma archivi,

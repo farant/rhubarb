@@ -12,11 +12,11 @@
 # consulto plantatae) fixtura est; alienum, remissum, archivatum,
 # amalgama vanilla non iudicantur.
 
-# bin/json: instrumentum domus (olim jq); absens -> FILE vacuum,
+# bin/ferramenta: instrumentum domus (olim jq); absens -> FILE vacuum,
 # uncus tacet (fabrica-celer.sh absentiam semel per sessionem nuntiat)
-JSON="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/json"
+FERRAMENTA="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/ferramenta"
 INPUT=$(cat)
-FILE=$(printf '%s' "$INPUT" | "$JSON" legere tool_input.file_path)
+FILE=$(printf '%s' "$INPUT" | "$FERRAMENTA" json legere tool_input.file_path)
 
 case "$FILE" in
     *.c|*.h) ;;
@@ -30,7 +30,7 @@ RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT=$("$RADIX/silva/censor.sh" "$FILE" 2>/dev/null)
 if [ $? -eq 1 ]; then
     ROWS=$(printf '%s\n' "$OUT" | grep '\[CENSURA\]' | head -10)
-    "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+    "$FERRAMENTA" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=CENSOR LATINAE (uncus post-editionem): macrum latinae in positione NOMINIS in plagula modo scripta - identificator alius quam scriptus erit:
 $ROWS
 Muta nomen (verba in latina.h #definita reservata sunt). Detail: silva/instrumenta/principalia/censor.worklog.md"
