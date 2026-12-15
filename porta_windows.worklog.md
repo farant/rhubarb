@@ -1183,3 +1183,15 @@ interpretare (officina tools; the interpreter branch). aedilis
 gate's `sed -i` is fixed but its 37 windowed "structura" failures
 remain. ios-struere is Mac-only by nature. villa and instrumenta
 need windowing.
+
+## 2026-12-14 - merge of main f6d923be3 (aerarium from quarta)
+
+No conflicts. Three new vault files do not compile under MSVC
+(POSIX headers: lib/aerarium.c unistd.h; aerarium_instrumentum.c
+and r2_instrumentum.c sys/resource.h) - pinned in
+tools/windows/exspectata_msvc.txt, sweep 493/520 holds. Windows
+tests 419 / 12 / 142 (three more not built, the new vault tests).
+Mac: root 554 of 555 (probatio_fiducia_der, known), eight suites
+green, amalgams verified, generated files clean. Ubuntu: root 531
+pass, the same 24 as before (20 windowed, 4 known); crusta, oratio,
+tessera, ludus_tessera green. The Ubuntu gcc sweep was not rerun.
