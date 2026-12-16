@@ -354,6 +354,35 @@ d_reclen 16 2
 d_type 18 1
 d_name 19 256"
 
+# TURMA IV: siginfo_t, sigaction, termios (campus offset mensura)
+TABULA_SIGINFO_LINUX="\
+si_signo 0 4
+si_errno 4 4
+si_code 8 4
+si_pid 16 4
+si_uid 20 4
+si_status 24 4
+si_addr 16 8
+si_value 24 8
+si_band 16 8"
+
+TABULA_SIGACTION_LINUX="\
+sa_handler 0 8
+sa_sigaction 0 8
+sa_mask 8 128
+sa_flags 136 4
+sa_restorer 144 8"
+
+TABULA_TERMIOS_LINUX="\
+c_iflag 0 4
+c_oflag 4 4
+c_cflag 8 4
+c_lflag 12 4
+c_line 16 1
+c_cc 17 32
+c_ispeed 52 4
+c_ospeed 56 4"
+
 emittere_asserta_linux() {
     # hospes ipse: bracchia domus '#ifdef __linux__' eligit
     echo "IUNGO_ASSERTA(__linux__ == 1);"
@@ -430,11 +459,61 @@ emittere_asserta_linux() {
     echo "IUNGO_ASSERTA(POLLERR == 0x0008 && POLLHUP == 0x0010);"
     echo "IUNGO_ASSERTA(sizeof(fd_set) == 128);"
     echo "IUNGO_ASSERTA(__alignof__(fd_set) == 8);"
+
+    # TURMA IV: signa, sigaction, siginfo_t, stack_t, ucontext_t,
+    # termios, ioctl (numeri signorum et formae a Darwin differunt)
+    echo "IUNGO_ASSERTA(SIGHUP == 1 && SIGINT == 2 && SIGQUIT == 3 && SIGKILL == 9);"
+    echo "IUNGO_ASSERTA(SIGPIPE == 13 && SIGALRM == 14 && SIGTERM == 15);"
+    echo "IUNGO_ASSERTA(SIGBUS == 7 && SIGUSR1 == 10 && SIGUSR2 == 12);"
+    echo "IUNGO_ASSERTA(SIGCHLD == 17 && SIGCONT == 18 && SIGTSTP == 20);"
+    echo "IUNGO_ASSERTA(SIGTTIN == 21 && SIGTTOU == 22 && SIGWINCH == 28);"
+    echo "IUNGO_ASSERTA(SA_RESTART == 0x10000000 && SA_ONSTACK == 0x08000000);"
+    echo "IUNGO_ASSERTA(SA_SIGINFO == 0x0004 && SS_DISABLE == 0x0002);"
+    echo "IUNGO_ASSERTA(MINSIGSTKSZ == 2048 && SIGSTKSZ == 8192);"
+    echo "IUNGO_ASSERTA(sizeof(sigset_t) == 128 && __alignof__(sigset_t) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(union sigval) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(siginfo_t) == 128);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(__builtin_offsetof(siginfo_t, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((siginfo_t*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_SIGINFO_LINUX"
+    echo "IUNGO_ASSERTA(sizeof(struct sigaction) == 152);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(OFF(sigaction, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((struct sigaction*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_SIGACTION_LINUX"
+    echo "IUNGO_ASSERTA(sizeof(stack_t) == 24);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(stack_t, ss_sp) == 0);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(stack_t, ss_flags) == 8);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(stack_t, ss_size) == 16);"
+    echo "IUNGO_ASSERTA(sizeof(ucontext_t) == 968);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(ucontext_t, uc_link) == 8);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(ucontext_t, uc_stack) == 16);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(ucontext_t, uc_mcontext) == 40);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(ucontext_t, uc_sigmask) == 296);"
+    echo "IUNGO_ASSERTA(sizeof(mcontext_t) == 256);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(mcontext_t, gregs) == 0);"
+    echo "IUNGO_ASSERTA(sizeof(((mcontext_t*)0)->gregs) == 184);"
+    echo "IUNGO_ASSERTA(__builtin_offsetof(mcontext_t, fpregs) == 184);"
+    echo "IUNGO_ASSERTA(sizeof(struct termios) == 60);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(OFF(termios, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((struct termios*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_TERMIOS_LINUX"
+    echo "IUNGO_ASSERTA(TCSAFLUSH == 2 && ISIG == 0x00000001 && ECHO == 0x00000008);"
+    echo "IUNGO_ASSERTA(VINTR == 0 && VQUIT == 1 && VMIN == 6 && VTIME == 5);"
+    echo "IUNGO_ASSERTA(_POSIX_VDISABLE == 0);"
+    echo "IUNGO_ASSERTA(sizeof(struct winsize) == 8);"
+    echo "IUNGO_ASSERTA(OFF(winsize, ws_row) == 0 && OFF(winsize, ws_col) == 2);"
+    echo "IUNGO_ASSERTA(OFF(winsize, ws_xpixel) == 4 && OFF(winsize, ws_ypixel) == 6);"
+    echo "IUNGO_ASSERTA(TIOCGWINSZ == 0x5413 && TIOCSWINSZ == 0x5414 && TIOCSCTTY == 0x540E);"
 }
 
 emittere_capita_linux() {
-    # sub -std=c99 glibc nomina POSIX celat nisi petantur (st_atim)
-    echo "#define _GNU_SOURCE"
+    # sub -std=c99 glibc nomina POSIX celat nisi petantur (st_atim).
+    # _DEFAULT_SOURCE, ut domus aedificat (postulata_posix.h): sub
+    # _GNU_SOURCE SIGSTKSZ constans non est (sysconf)
+    echo "#define _DEFAULT_SOURCE 1"
     echo "#include <stdint.h>"
     echo "#include <sys/types.h>"
     echo "#include <sys/time.h>"
@@ -450,6 +529,10 @@ emittere_capita_linux() {
     echo "#include <sys/select.h>"
     echo "#include <poll.h>"
     echo "#include <dirent.h>"
+    echo "#include <signal.h>"
+    echo "#include <sys/ucontext.h>"
+    echo "#include <termios.h>"
+    echo "#include <sys/ioctl.h>"
 }
 
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
@@ -549,7 +632,7 @@ done
 
 if [ $BENE -eq 1 ]; then
     if [ "$HOSPES" = linux ]; then
-        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-III: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set)"
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-IV: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60)"
         exit 0
     fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"

@@ -183,7 +183,8 @@ fstat (
  * access (F_OK 0, X_OK 1, W_OK 2, R_OK 4): iidem (turma II) */
 /* <sectio caput="stdlib.h" eadem="verum"/> */
 /* <sectio caput="unistd.h" eadem="verum"/> fossae normales 0, 1, 2 */
-/* <sectio caput="signal.h" nondum="verum"/> */
+/* <sectio caput="signal.h" eadem="verum"/> SIGHUP 1 ... SIGTERM 15:
+ * iidem ac Darwin (certificati, turma IV) */
 /* <sectio caput="sys/wait.h" eadem="verum"/> WNOHANG 1, WUNTRACED 2:
  * iidem; macrota ut functiones declarata, ut in textu communi */
 
@@ -359,12 +360,204 @@ closedir (
 /* <sectio caput="sys/mman.h" nondum="verum"/> */
 /* <sectio caput="pthread.h" nondum="verum"/> */
 /* <sectio caput="libkern/OSCacheControl.h" nondum="verum"/> */
-/* <sectio caput="termios.h" nondum="verum"/> */
-/* <sectio caput="sys/ioctl.h" nondum="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="termios.h"/>
+ * termios.h (forma glibc x86-64, LX octeti, certificata turma IV):
+ * vexilla IV octetorum (Darwin VIII), c_line, NCCS XXXII. Indices
+ * c_cc et ISIG a Darwin differunt; _POSIX_VDISABLE zephyrum.
+ * ================================================== */
+
+struct termios {
+     unsigned int c_iflag;
+     unsigned int c_oflag;
+     unsigned int c_cflag;
+     unsigned int c_lflag;
+    unsigned char c_line;
+    unsigned char c_cc[32];
+     unsigned int c_ispeed;
+     unsigned int c_ospeed;
+};
+
+#define TCSAFLUSH 2
+#define ISIG      0x00000001
+#define ECHO      0x00000008
+#define VINTR     0
+#define VQUIT     1
+#define VMIN      6
+#define VTIME     5
+
+#define _POSIX_VDISABLE 0
+
+int
+tcgetattr (
+    int fossa,
+    struct termios* modus);
+int
+tcsetattr (
+    int fossa,
+    int quando,
+    const struct termios* modus);
+void
+cfmakeraw (
+    struct termios* modus);
+
+
+/* ==================================================
+ * <sectio caput="sys/ioctl.h"/>
+ * sys/ioctl.h (Linux, certificatum turma IV): winsize eadem ac
+ * Darwin; numeri petitionum alii.
+ * ================================================== */
+
+struct winsize {
+    unsigned short ws_row;
+    unsigned short ws_col;
+    unsigned short ws_xpixel;
+    unsigned short ws_ypixel;
+};
+
+#define TIOCGWINSZ 0x5413UL
+#define TIOCSWINSZ 0x5414UL
+#define TIOCSCTTY  0x540EUL
+
+int
+ioctl (
+              int fossa,
+    unsigned long petitio, ...);
+
 /* <sectio caput="utime.h" nondum="verum"/> */
 /* <sectio caput="stdio.h" nondum="verum"/> */
 /* <sectio caput="unistd.h" nondum="verum"/> */
-/* <sectio caput="signal.h" nondum="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="signal.h"/>
+ * signal.h POSIX (formae glibc x86-64, certificatae turma IV sub
+ * _DEFAULT_SOURCE, ut domus aedificat). sigset_t CXXVIII octeti
+ * (Darwin IV); siginfo_t CXXVIII cum unione (si_addr ad XVI);
+ * sigaction CLII; stack_t ordine alio (vexilla ante magnitudinem).
+ * Numeri signorum et vexilla SA_* a Darwin differunt.
+ * ================================================== */
+
+typedef struct { unsigned long __val[16]; } sigset_t;
+
+union sigval {
+     int  sival_int;
+    void* sival_ptr;
+};
+
+typedef struct {
+    int si_signo;
+    int si_errno;
+    int si_code;
+    int __pad0;
+    union {
+        int _pad[28];
+        struct {
+                     int si_pid;
+            unsigned int si_uid;
+        } _kill;
+        struct {
+                     int si_pid;
+            unsigned int si_uid;
+            union sigval si_sigval;
+        } _rt;
+        struct {
+                     int si_pid;
+            unsigned int si_uid;
+                     int si_status;
+                    long si_utime;
+                    long si_stime;
+        } _sigchld;
+        struct {
+            void* si_addr;
+        } _sigfault;
+        struct {
+            long si_band;
+             int si_fd;
+        } _sigpoll;
+    } _sifields;
+} siginfo_t;
+
+#define si_pid    _sifields._kill.si_pid
+#define si_uid    _sifields._kill.si_uid
+#define si_status _sifields._sigchld.si_status
+#define si_value  _sifields._rt.si_sigval
+#define si_addr   _sifields._sigfault.si_addr
+#define si_band   _sifields._sigpoll.si_band
+
+union __sigaction_handler_u {
+    void (*sa_handler)(int);
+    void (*sa_sigaction)(int, siginfo_t*, void*);
+};
+
+struct sigaction {
+    union __sigaction_handler_u __sigaction_handler;
+    sigset_t sa_mask;
+         int sa_flags;
+    void                        (*sa_restorer)(void);
+};
+
+#define sa_handler   __sigaction_handler.sa_handler
+#define sa_sigaction __sigaction_handler.sa_sigaction
+
+#define SIGBUS   7
+#define SIGCONT  18
+#define SIGTSTP  20
+#define SIGWINCH 28
+#define SIGCHLD  17
+#define SIGTTIN  21
+#define SIGTTOU  22
+#define SIGUSR1  10
+#define SIGUSR2  12
+#define SA_RESTART 0x10000000
+#define SA_ONSTACK  0x08000000
+#define SA_SIGINFO  0x0004
+#define SS_DISABLE  0x0002
+/* valores statici glibc (sub _DEFAULT_SOURCE constantes; sub
+ * _GNU_SOURCE glibc eos per sysconf tempore cursus quaerit) */
+#define MINSIGSTKSZ 2048
+#define SIGSTKSZ    8192
+
+typedef struct {
+      void* ss_sp;
+       int  ss_flags;
+    size_t  ss_size;
+} stack_t;
+
+/* contextus signi x86-64 (CMLXVIII octeti): registra generalia in
+ * uc_mcontext.gregs (XXIII; rbp X, rsp XV, rip XVI - indices REG_*
+ * glibc sub _GNU_SOURCE solo nominat, ergo hic non definiuntur).
+ * Cauda (status fluitantium + stiva umbrae) opaca. */
+typedef struct {
+             long long  gregs[23];
+                  void* fpregs;
+    unsigned long long  __reserved1[8];
+} mcontext_t;
+
+typedef struct ucontext_t {
+    unsigned long uc_flags;
+    struct ucontext_t* uc_link;
+          stack_t uc_stack;
+       mcontext_t uc_mcontext;
+         sigset_t uc_sigmask;
+    unsigned long __cauda_opaca[68];
+} ucontext_t;
+
+int
+sigaction (
+    int signum,
+    const struct sigaction* actio,
+              struct sigaction* pristina);
+int
+sigemptyset (
+    sigset_t* copia);
+int
+sigaltstack (
+    const stack_t* novus,
+          stack_t* pristinus);
+
 /* <sectio caput="setjmp.h" nondum="verum"/> */
 
 

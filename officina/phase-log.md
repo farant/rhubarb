@@ -7536,3 +7536,65 @@ Ubuntu yet (tasks 5/6); `FD_*` stay declared as functions, as on the
 Mac, so how the interpreter evaluates them against glibc's macros is
 task 6's question; member absence (`d_namlen`) is held by the silva
 text test, not by the certifier.
+
+## 2026-12-16 - M6 I.4, group 4: signals, sigaction, termios, ioctl
+
+INTENTIO: answer both `signal.h` sections, `termios.h` and
+`sys/ioctl.h` for Linux x86-64 (group 3 committed as 6dac00370, 18
+owed gates green).
+
+Measured on Ubuntu 24.04 (clang 18 and gcc 13 agree):
+- Signal numbers: the first section's seven (SIGHUP .. SIGTERM) are
+  the Darwin values, so it is answered "same". The second section's
+  differ: SIGBUS 7 (10), SIGUSR1 10 (30), SIGUSR2 12 (31), SIGCHLD 17
+  (20), SIGCONT 18 (19), SIGTSTP 20 (18). SIGTTIN/SIGTTOU/SIGWINCH
+  are the same.
+- `SA_RESTART` 0x10000000, `SA_ONSTACK` 0x08000000, `SA_SIGINFO` 4,
+  `SS_DISABLE` 2 - all different.
+- `sigset_t` 128 bytes (Darwin 4); `struct sigaction` 152 (16) with
+  `sa_restorer`; `siginfo_t` 128 with a union at 16, so `si_addr` is
+  at 16 (Darwin 24) and the POSIX names are macros into the union, as
+  glibc does it; `stack_t` has flags BEFORE size; `ucontext_t` 968
+  with the registers embedded (`uc_mcontext.gregs[23]`), not behind a
+  pointer.
+- `struct termios` 60 bytes (72): 4-byte flags, `c_line`, `c_cc[32]`;
+  `ISIG` 1, `VINTR` 0, `VQUIT` 1, `VMIN` 6, `VTIME` 5,
+  `_POSIX_VDISABLE` 0. `struct winsize` identical; `TIOCGWINSZ`
+  0x5413, `TIOCSWINSZ` 0x5414, `TIOCSCTTY` 0x540E.
+
+Finding - feature-test macro: the certifier's Linux side compiled
+the real headers under `_GNU_SOURCE`, where glibc turns `SIGSTKSZ`
+and `MINSIGSTKSZ` into a `sysconf` call (not a constant, cannot be
+certified). The house builds under `_DEFAULT_SOURCE`
+(include/postulata_posix.h), where they are 8192 and 2048. The
+certifier now uses `_DEFAULT_SOURCE` too; groups 1-3 still agree.
+The `REG_*` register indices exist only under `_GNU_SOURCE`, so the
+lexicon does not define them (rbp 10, rsp 15, rip 16 are in a
+comment for stage 2).
+
+Finding - alternate stack: officina_effugium.c sizes its alternate
+signal stack by `SIGSTKSZ`: 131072 bytes on the Mac, 8192 on Linux.
+Not a lexicon matter, but a risk for tasks 5/6 (filed in the
+ledger).
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed with the lexicon under both
+  compilers (signal numbers, SA_* flags); Mac real-pair test 30/42.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc), lexicon tests
+  2/2, 32 of 53 sections still open. Mac: certifier line unchanged,
+  generated TUs byte-identical, real-pair test green, NOVA 0 (one
+  glossary entry: `band`, from `si_band`), diagnostics 0, examen
+  ACCIPE.
+- Plants (Ubuntu, each red, then restored): SIGUSR1 30; SA_SIGINFO
+  0x40; `stack_t` in Darwin order; `sigset_t` one long; 8 extra
+  bytes before the siginfo union; `gregs[22]`; `c_cc[20]`; VMIN 16;
+  TIOCGWINSZ Darwin.
+- Two plants were empty on the first try and are recorded as such:
+  removing siginfo's `__pad0` changes nothing (the union's pointer
+  aligns it anyway - same lesson as stat's `__pad0`), and my first
+  `stack_t` pattern did not match the formatter's spacing. A third
+  hit stat's `__pad0` instead of siginfo's and was redone.
+
+Not covered: no signal handler has run interpreted on Ubuntu (tasks
+5/6); the opaque tail of `ucontext_t` is certified by total size
+only; `REG_*` deliberately absent.
