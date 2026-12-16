@@ -10,6 +10,13 @@
 # omnium camporum + valores macrorum). Forma falsa = corruptio
 # memoriae tacita interpretata - haec porta ante machinulam stat.
 #
+# TABULAE PRO HOSPITE (officina M6 I.4): macos tabulam Darwin arm64
+# contra systema_posix.h ipsam certificat (exitus immutatus); linux
+# tabulam Linux x86-64 contra textum COMPOSITUM (./officina/lexicon.sh:
+# communis + silva/fontes/systema_linux.h), sub clang ET gcc. Tabula
+# Linux per turmas crescit - sectio 'nondum' formas Darwin adhuc fert
+# et NON certificatur.
+#
 # Usus: ./officina/auspex_posix.sh   # ex radice repositorii
 
 set -u
@@ -19,6 +26,13 @@ cd "$RADIX_DIR"
 
 GEN_DIR="$OFF_DIR/build/auspex_posix"
 mkdir -p "$GEN_DIR"
+
+# HOSPES: macos | linux (tools/hospes.sh, una sedes)
+source "$RADIX_DIR/tools/hospes.sh"
+case "$HOSPES" in
+    macos|linux) ;;
+    *) echo "auspex_posix: hospiti $HOSPES tabula nulla" >&2; exit 2 ;;
+esac
 
 # TABULA UNA - fons veritatis assertionum (campus offset mensura)
 TABULA_STAT="\
@@ -66,7 +80,7 @@ ai_canonname 24 8
 ai_addr 32 8
 ai_next 40 8"
 
-emittere_asserta() {
+emittere_asserta_macos() {
     echo "IUNGO_ASSERTA(sizeof(struct stat) == 144);"
     echo "IUNGO_ASSERTA(sizeof(struct timeval) == 16);"
     echo "IUNGO_ASSERTA(sizeof(struct timespec) == 16);"
@@ -284,6 +298,105 @@ emittere_asserta() {
     echo "IUNGO_ASSERTA(__ARM_FEATURE_SHA2 == 1);"
 }
 
+# ==================================================
+# LINUX x86-64 (glibc; Ubuntu 24.04 mensuratum, clang 18 et gcc 13
+# consentiunt). Tabula per turmas plani M6 I.4 crescit.
+# ==================================================
+
+# TURMA I: typi fundamentales, timespec/timeval, stat
+TABULA_STAT_LINUX="\
+st_dev 0 8
+st_ino 8 8
+st_nlink 16 8
+st_mode 24 4
+st_uid 28 4
+st_gid 32 4
+st_rdev 40 8
+st_size 48 8
+st_blksize 56 8
+st_blocks 64 8
+st_atim 72 16
+st_mtim 88 16
+st_ctim 104 16"
+
+# typus mensura signum (s = signatus, i = insignatus)
+TABULA_TYPORUM_LINUX="\
+intptr_t 8 s
+int8_t 1 s
+int16_t 2 s
+int32_t 4 s
+int64_t 8 s
+uint8_t 1 i
+uint16_t 2 i
+uint32_t 4 i
+uint64_t 8 i
+dev_t 8 i
+mode_t 4 i
+nlink_t 8 i
+ino_t 8 i
+uid_t 4 i
+gid_t 4 i
+off_t 8 s
+blkcnt_t 8 s
+blksize_t 8 s
+suseconds_t 8 s
+pid_t 4 s
+ssize_t 8 s
+socklen_t 4 i
+useconds_t 4 i
+clockid_t 4 s"
+
+emittere_asserta_linux() {
+    # hospes ipse: bracchia domus '#ifdef __linux__' eligit
+    echo "IUNGO_ASSERTA(__linux__ == 1);"
+    while read -r typus mensura signum; do
+        echo "IUNGO_ASSERTA(sizeof($typus) == $mensura);"
+        if [ "$signum" = s ]; then
+            echo "IUNGO_ASSERTA(($typus)-1 < 0);"
+        else
+            echo "IUNGO_ASSERTA(($typus)-1 > 0);"
+        fi
+    done <<< "$TABULA_TYPORUM_LINUX"
+    echo "IUNGO_ASSERTA(sizeof(struct timespec) == 16);"
+    echo "IUNGO_ASSERTA(OFF(timespec, tv_sec) == 0 && OFF(timespec, tv_nsec) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(struct timeval) == 16);"
+    echo "IUNGO_ASSERTA(OFF(timeval, tv_sec) == 0 && OFF(timeval, tv_usec) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(((struct timeval*)0)->tv_sec) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(((struct timeval*)0)->tv_usec) == 8);"
+    echo "IUNGO_ASSERTA(CLOCK_REALTIME == 0 && CLOCK_MONOTONIC == 1);"
+    # horologium vigilans Darwin solius est: domus '#ifdef' probat
+    echo "#ifdef CLOCK_UPTIME_RAW"
+    echo "#error CLOCK_UPTIME_RAW in Linux definitum"
+    echo "#endif"
+    echo "IUNGO_ASSERTA(sizeof(struct stat) == 144);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(OFF(stat, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((struct stat*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_STAT_LINUX"
+    echo "IUNGO_ASSERTA(OFF(stat, st_atime) == 72 && OFF(stat, st_mtime) == 88 && OFF(stat, st_ctime) == 104);"
+    echo "IUNGO_ASSERTA(S_IFMT  == 0170000);"
+    echo "IUNGO_ASSERTA(S_IFDIR == 0040000);"
+    echo "IUNGO_ASSERTA(S_IFREG == 0100000);"
+    echo "IUNGO_ASSERTA(S_IFLNK == 0120000);"
+    echo "IUNGO_ASSERTA(S_IFSOCK == 0140000);"
+    echo "IUNGO_ASSERTA(S_IRUSR == 0400 && S_IWUSR == 0200 && S_IXUSR == 0100);"
+    echo "IUNGO_ASSERTA(S_ISDIR(0040755) && !S_ISDIR(0100644));"
+    echo "IUNGO_ASSERTA(S_ISREG(0100644) && !S_ISREG(0040755));"
+    echo "IUNGO_ASSERTA(S_ISLNK(0120777) && S_ISSOCK(0140600));"
+}
+
+emittere_capita_linux() {
+    # sub -std=c99 glibc nomina POSIX celat nisi petantur (st_atim)
+    echo "#define _GNU_SOURCE"
+    echo "#include <stdint.h>"
+    echo "#include <sys/types.h>"
+    echo "#include <sys/time.h>"
+    echo "#include <time.h>"
+    echo "#include <sys/stat.h>"
+    echo "#include <sys/socket.h>"
+    echo "#include <unistd.h>"
+}
+
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
 # ((unsigned long)&((struct S*)0)->C) sub clang 21 -Wgnu-folding-constant
 # rubra erat (tabula longitudinis variabilis) - porta in HEAD fracta
@@ -293,8 +406,7 @@ PRAEAMBULUM='#define IUNGO2(a,b) a##b
     typedef char IUNGO(assertum_, __LINE__)[(cond) ? 1 : -1]
 #define OFF(S, C) __builtin_offsetof(struct S, C)'
 
-# TU verum
-{
+emittere_capita_macos() {
     echo "#include <stdint.h>"
     echo "#include <sys/stat.h>"
     echo "#include <sys/time.h>"
@@ -326,8 +438,13 @@ PRAEAMBULUM='#define IUNGO2(a,b) a##b
     echo "#include <sys/resource.h>"
     echo "#include <libproc.h>"
     echo "#include <sys/event.h>"
+}
+
+# TU verum
+{
+    emittere_capita_$HOSPES
     echo "$PRAEAMBULUM"
-    emittere_asserta
+    emittere_asserta_$HOSPES
 } > "$GEN_DIR/verum.c"
 
 # TU nostrum (praeludium = typi quos systema_c89.h praebet)
@@ -335,25 +452,51 @@ PRAEAMBULUM='#define IUNGO2(a,b) a##b
     echo "typedef unsigned long size_t;"
     echo "typedef long time_t;"
     echo "typedef struct __sFILE FILE;"
-    echo "#include \"silva/fontes/systema_posix.h\""
+    if [ "$HOSPES" = macos ]; then
+        echo "#include \"silva/fontes/systema_posix.h\""
+    else
+        echo "#include \"officina/build/auspex_posix/lexicon_compositum.h\""
+    fi
     echo "$PRAEAMBULUM"
-    emittere_asserta
+    emittere_asserta_$HOSPES
 } > "$GEN_DIR/nostrum.c"
 
-BENE=1
-for tu in verum nostrum; do
-    # <tolera codex="lint:vexilla-domus" (>clang ORACULUM est hic: vexilla EXPERIMENTI sunt, non aedificationis domus - tabulam domus fontare oraculum cum domo fluere faceret et comparationem ipsam perderet
-    if clang -std=c99 -Wall -Wextra -Werror -Wno-long-long -c \
-        -I"$RADIX_DIR" "$GEN_DIR/$tu.c" -o /dev/null 2>"$GEN_DIR/$tu.error"; then
-        echo "auspex_posix: TU $tu CONSENTIT"
-    else
-        echo "auspex_posix: TU $tu DISSENTIT:"
-        head -20 "$GEN_DIR/$tu.error"
-        BENE=0
+# linux: textus compositus (communis + supplementum hospitis)
+declare -a COMPILATORES=(clang)
+if [ "$HOSPES" = linux ]; then
+    COMPILATORES=(clang gcc)
+    if ! "$OFF_DIR/lexicon.sh" > "$GEN_DIR/lexicon_compositum.h"; then
+        echo "auspex_posix: lexicon compositum strui nequit"
+        exit 1
     fi
+fi
+
+BENE=1
+for compilator in "${COMPILATORES[@]}"; do
+    nota=""
+    if [ "$HOSPES" = linux ]; then
+        nota=" ($compilator)"
+    fi
+    for tu in verum nostrum; do
+        # compilator ORACULUM est hic: vexilla EXPERIMENTI sunt, non
+        # aedificationis domus - tabulam domus fontare oraculum cum
+        # domo fluere faceret et comparationem ipsam perderet
+        if "$compilator" -std=c99 -Wall -Wextra -Werror -Wno-long-long -c \
+            -I"$RADIX_DIR" "$GEN_DIR/$tu.c" -o /dev/null 2>"$GEN_DIR/$tu.error"; then
+            echo "auspex_posix: TU $tu$nota CONSENTIT"
+        else
+            echo "auspex_posix: TU $tu$nota DISSENTIT:"
+            head -20 "$GEN_DIR/$tu.error"
+            BENE=0
+        fi
+    done
 done
 
 if [ $BENE -eq 1 ]; then
+    if [ "$HOSPES" = linux ]; then
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turma I: typi + timeval/timespec 16 + stat 144)"
+        exit 0
+    fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"
     exit 0
 fi

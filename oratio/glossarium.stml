@@ -2299,4 +2299,5 @@
   <vocabulum lemma="reparse" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="reparse point: nexus symbolicus et similia in NTFS; porta Windows 2026-12-09"/>
   <vocabulum lemma="noinherit" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="_O_NOINHERIT: vexillum CRT Microsoft, locum O_CLOEXEC tenens; porta Windows 2026-12-09"/>
   <vocabulum lemma="dirent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="struct dirent POSIX: lib/credo_windows.h eam super Win32 definit; porta Windows 2026-12-09"/>
+  <vocabulum lemma="linux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri __linux__ (hospes: praedefinitum compilatoris, quod interpres non praebet); systema_linux.h 2026-12-15 pro officina M6 I.4"/>
 </glossarium>

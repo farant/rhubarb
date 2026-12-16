@@ -353,13 +353,29 @@ _sectio_reale (
         imprimere("  causa: %s\n", causa);
         redde;
     }
-    /* opus 3: supplementum LIII signa 'nondum' fert, ergo textus
-     * compositus = communis ad octetum. Opus 4 numerum ad zephyrum
-     * ducit; tunc hae duae assertiones cum eo mutantur. */
-    CREDO_VERUM (nondum == LIII);
-    CREDO_VERUM (m == (i32)commune.mensura);
-    CREDO_VERUM (memcmp(e, commune.datum, (memoriae_index)m)
-        == ZEPHYRUM);
+    /* opus 4 turma I (typi fundamentales, tempora, stat; et
+     * postulata_atomica, quam gcc aliter recusat): septem sectiones
+     * responsum habent, XLVI 'nondum' manent. Numerus cum turma
+     * quaque decrescit, ad zephyrum in fine operis 4. */
+    CREDO_VERUM (nondum == XLVI);
+    /* hospes ipse: bracchia domus '#ifdef __linux__' eligit */
+    CREDO_VERUM (_continet(e, m, "#define __linux__ 1"));
+    /* stat Linux: membra temporum glibc, nulla Darwin (commentaria
+     * nomina Darwin memorant, ergo declarationes quaeruntur) */
+    CREDO_VERUM (_continet(e, m, "struct timespec st_mtim;"));
+    CREDO_VERUM (!_continet(e, m, "struct timespec st_mtimespec;"));
+    CREDO_VERUM (!_continet(e, m, "struct timespec st_birthtimespec;"));
+    CREDO_VERUM (_continet(e, m, "typedef unsigned long      dev_t;"));
+    CREDO_VERUM (_continet(e, m, "#define CLOCK_MONOTONIC 1"));
+    CREDO_VERUM (!_continet(e, m, "CLOCK_UPTIME_RAW"));
+    /* sectio 'eadem' (sys/time.h) textum communem servat */
+    CREDO_VERUM (_continet(e, m, "int gettimeofday(struct timeval* tp,"
+        " void* tzp);"));
+    /* atomica: declarationes etiam sub gcc celatae */
+    CREDO_VERUM (_continet(e, m,
+        "#if !defined(__clang__) && !defined(__GNUC__)"));
+    /* sectio 'nondum' (dirent.h, turma III) adhuc Darwin */
+    CREDO_VERUM (_continet(e, m, "d_seekoff"));
 }
 
 

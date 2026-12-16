@@ -12,12 +12,173 @@
  * opus 4). Opus 3 omnia 'nondum' relinquit.
  */
 
-/* <sectio semper="verum" nondum="verum"/> */
-/* <sectio caput="sys/time.h" nondum="verum"/> */
-/* <sectio caput="time.h" poscit="sys/time.h" nondum="verum"/> */
-/* <sectio caput="sys/stat.h" poscit="sys/time.h" nondum="verum"/> */
-/* <sectio caput="unistd.h" nondum="verum"/> */
-/* <sectio semper="verum" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio semper="verum"/>
+ * Typi fundamentales (Linux x86-64, glibc) - BASIS omnium sectionum.
+ * Mensurae et signa: officina/auspex_posix.sh, turma I.
+ * ================================================== */
+
+/* hospes ipse: interpres macra hospitis NULLA praedefinit, et domus
+ * nomina membrorum per '#ifdef __linux__' eligit (st_mtim contra
+ * st_mtimespec: lib/iter_directoria.c, lib/vigilia.c,
+ * lib/clonatio_posix.c). Sine hac linea bracchium Darwin caperetur.
+ * Valor compilatoris praedefinito aequalis (redefinitio tacet). */
+#define __linux__ 1
+
+typedef long               intptr_t;
+typedef signed char        int8_t;
+typedef short              int16_t;
+typedef int                int32_t;
+typedef long               int64_t;
+typedef unsigned char      uint8_t;
+typedef unsigned short     uint16_t;
+typedef unsigned int       uint32_t;
+typedef unsigned long      uint64_t;
+typedef unsigned long      dev_t;         /* Darwin: int */
+typedef unsigned int       mode_t;        /* Darwin: 16 bit */
+typedef unsigned long      nlink_t;       /* Darwin: 16 bit */
+typedef unsigned long      ino_t;
+typedef unsigned int       uid_t;
+typedef unsigned int       gid_t;
+typedef long               off_t;
+typedef long               blkcnt_t;
+typedef long               blksize_t;     /* Darwin: int */
+typedef long               suseconds_t;   /* tv_usec 64 bit (Darwin 32) */
+
+
+/* structurae eaedem; timeval per suseconds_t differt (tv_usec 8) */
+/* <sectio caput="sys/time.h" eadem="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="time.h" poscit="sys/time.h"/>
+ * time.h POSIX (Linux). CLOCK_MONOTONIC hic 1 (Darwin 6);
+ * horologium vigilans Darwin (UPTIME_RAW) ABEST - domus per '#ifdef'
+ * probat et ad CLOCK_MONOTONIC recidit (quod in Linux somnum non
+ * numerat).
+ * ================================================== */
+
+/* Successor usleep, quod XPG7 sustulit (codex 87 usum eius flagat).
+ *
+ * ABERAT hinc usque ad 2026-08-13, et absentia LAQUEUS erat: codex
+ * 87 usleep obsoletum dicebat et 'pro eo nanosleep' suadebat -
+ * deinde lexicon nanosleep ipsum ut vocationem implicitam flagabat.
+ * Instrumentum in foveam suam ducebat. Mensuratum in lib/manus.c,
+ * quae monitum secuta est et alterum monitum accepit. */
+int
+nanosleep (
+    const struct timespec* petitum,
+    struct timespec* reliquum);
+
+typedef int clockid_t;
+#define CLOCK_REALTIME  0
+#define CLOCK_MONOTONIC 1
+
+int
+clock_gettime (
+    clockid_t horologium,
+    struct timespec* tempus);
+
+
+/* ==================================================
+ * <sectio caput="sys/stat.h" poscit="sys/time.h"/>
+ * sys/stat.h (forma Linux x86-64 glibc, 144 octeti - certificata).
+ * Ordo camporum ALIUS quam Darwin; tempora st_atim/st_mtim/st_ctim;
+ * st_birthtimespec, st_flags, st_gen ABSUNT.
+ * ================================================== */
+
+struct stat {
+        dev_t st_dev;
+        ino_t st_ino;
+      nlink_t st_nlink;
+       mode_t st_mode;
+        uid_t st_uid;
+        gid_t st_gid;
+          int __pad0;
+        dev_t st_rdev;
+        off_t st_size;
+    blksize_t st_blksize;
+     blkcnt_t st_blocks;
+    struct timespec st_atim;
+    struct timespec st_mtim;
+    struct timespec st_ctim;
+    long __glibc_reserved[3];
+};
+
+#define S_IFMT  0170000
+#define S_IFDIR 0040000
+#define S_IFREG 0100000
+#define S_IFLNK 0120000   /* iter_directoria est_nexus (2026-10-22) */
+#define S_IFSOCK 0140000  /* filum_status est_socket (canalis T1) */
+
+#define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
+#define S_ISREG(m) (((m) & S_IFMT) == S_IFREG)
+#define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
+#define S_ISSOCK(m) (((m) & S_IFMT) == S_IFSOCK)
+
+#define S_IRUSR 0400
+#define S_IWUSR 0200
+#define S_IXUSR 0100
+
+/* nomina compatibilitatis POSIX (glibc: macra ad timespec) */
+#define st_atime st_atim.tv_sec
+#define st_mtime st_mtim.tv_sec
+#define st_ctime st_ctim.tv_sec
+
+/* <gradus titulus="stat" genus="canalis" pro="lectiones_stat (eadem forma), filum_status, filum_existit, filum_mensura"/> (codex 96) */
+int
+stat (
+    const char* via,
+    struct stat* sedes);
+/* <gradus titulus="mkdir" genus="scriptura"
+ *  pro="filum_directorium_creare (aut _si_necesse, _cum_modo)"/>
+ * (codex 97) */
+int
+mkdir (
+    const char* via,
+        mode_t  modus);
+/* <gradus titulus="chmod" genus="scriptura"
+ *  pro="filum_modum_ponere"/> (codex 97) */
+int
+chmod (
+    const char* via,
+        mode_t  modus);
+/* utimensat: tempora nanosecundorum, nexum ipsum si vexillum
+ * AT_SYMLINK_NOFOLLOW (clonatio_posix, 2026-12-14) */
+/* <gradus titulus="utimensat" genus="scriptura"/> (codex 97) */
+int
+utimensat (
+    int fossa,
+    const char* via,
+    const struct timespec tempora[2],
+    int vexilla);
+/* lstat: nexum IPSUM describit, non destinationem
+ * (filum_arborem_delere, 2026-09-14) */
+/* <gradus titulus="lstat" genus="canalis" pro="filum_status"/> (codex 96) */
+int
+lstat (
+    const char* via,
+    struct stat* sedes);
+/* fstatat: via ad fossam directorii relativa (AT_FDCWD = cwd) -
+ * oraculum effectuum eam interponit (effectus T5, 2026-10-05) */
+int
+fstatat (
+    int fossa,
+    const char* via,
+    struct stat* sedes,
+    int vexilla);
+/* fstat: per fossam iam apertam - via nulla, ergo non canalis
+ * (custodia_secretum_parare, 2026-10-17) */
+int
+fstat (
+    int fossa,
+    struct stat* sedes);
+
+
+/* <sectio caput="unistd.h" eadem="verum"/> */
+/* <sectio semper="verum" eadem="verum"/> pid_t, ssize_t, socklen_t,
+ * useconds_t: mensurae et signa eadem (turma I) */
 /* <sectio caput="unistd.h" nondum="verum"/> */
 /* <sectio caput="stdlib.h" nondum="verum"/> */
 /* <sectio caput="unistd.h" nondum="verum"/> */
@@ -53,7 +214,29 @@
 /* <sectio caput="sys/resource.h" poscit="sys/time.h" nondum="verum"/> */
 /* <sectio caput="sys/event.h" poscit="time.h" nondum="verum"/> */
 /* <sectio caput="libproc.h" poscit="sys/resource.h" nondum="verum"/> */
-/* <sectio caput="postulata_atomica.h" nondum="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="postulata_atomica.h"/>
+ * atomica compilatoris - ut textus communis, sed declarationes etiam
+ * sub gcc celantur: gcc eas builtin habet et redeclarationem recusat
+ * (-Wbuiltin-declaration-mismatch; auspex TU nostrum sub gcc).
+ * ================================================== */
+
+#define __ATOMIC_ACQUIRE 2
+#define __ATOMIC_RELEASE 3
+#if !defined(__clang__) && !defined(__GNUC__)
+unsigned int
+__atomic_load_n (
+    const volatile unsigned int* locus,
+                            int  ordo);
+void
+__atomic_store_n (
+    volatile unsigned int* locus,
+             unsigned int  valor,
+                      int  ordo);
+#endif
+
 /* <sectio caput="postulata_neon.h" nondum="verum"/> */
 /* <sectio caput="android/rect.h" nondum="verum"/> */
 /* <sectio caput="android/asset_manager.h" nondum="verum"/> */

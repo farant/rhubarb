@@ -7429,3 +7429,42 @@ fails at link for want of `-lm` (sin, cos, sqrt...), which is the
 launcher's own gap and belongs to Task 5/6. So the refusal path
 ("lexicon hospitis: ...") in the tools is compiled but not exercised
 on Linux. Notes: silva/fontes/silva_lexicon_hospitis.worklog.md.
+
+## 2026-12-15 - M6 I.4, group 1: base types, time, stat on Linux
+
+First of the Linux groups. Three decisions from Fran before the
+tests: the Linux lexicon defines `__linux__` itself (the interpreter
+predefines no host macros, and house code chooses `st_mtim` /
+`st_mtimespec` by that macro); a small tool prints the composed
+lexicon; one commit per group.
+
+New: `./officina/lexicon.sh` (officina/instrumenta/principalia/
+lexicon.c) prints the POSIX lexicon the interpreter uses on this
+host, `-hospes linux` for the other host. `officina/auspex_posix.sh`
+now carries one table and one header list per host; on Linux it
+certifies the composed text under clang and gcc.
+
+Linux answers written: base types (`dev_t` 8 unsigned, `mode_t` 4,
+`nlink_t` 8, `blksize_t` 8, `suseconds_t` 8), `time.h`
+(`CLOCK_MONOTONIC` 1, no `CLOCK_UPTIME_RAW`), `sys/stat.h` (144
+bytes, glibc field order, `st_atim`/`st_mtim`/`st_ctim`),
+`sys/time.h` + first `unistd.h` + second always-on section marked
+same, and `postulata_atomica.h` (gcc refused the common text's
+built-in redeclarations). 46 of 53 sections remain `nondum`.
+
+Red first: Ubuntu certifier agreed with the real headers and
+disagreed with the lexicon under both compilers; the silva real-pair
+test failed 8 of 14 on the Mac.
+
+Measured. Ubuntu 24.04: `auspex_posix: FORMAE CERTIFICATAE` under
+clang 18 and gcc 13; plants red (table `st_rdev` +4; lexicon: extra
+`int` before `st_uid`, `blksize_t` as `int`, `CLOCK_MONOTONIC` 6);
+silva lexicon tests 2/2. Mac: certifier's two generated files
+byte-identical to the old script's, `./officina/lexicon.sh` output
+byte-identical to systema_posix.h; silva test plants red (no
+`__linux__` line; `st_mtimespec` member).
+
+Not covered: nothing interpreted has run on Ubuntu against these
+shapes yet (Task 5/6); `__linux__ == 1` in the certifier cannot fail
+under a real Linux compiler. Notes:
+silva/fontes/silva_lexicon_hospitis.worklog.md.

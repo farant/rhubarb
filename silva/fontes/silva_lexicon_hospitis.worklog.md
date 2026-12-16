@@ -47,3 +47,40 @@ read systema_posix.h by path and judge against the common text on
 every host (Fran agreed 12-15).
 
 Not built: a mark for a section that exists only on the other host.
+
+## 2026-12-15 - M6 I.4 group 1: first Linux answers, and three traps
+
+Group 1 (base types, `sys/time.h`, `time.h`, `sys/stat.h`, first
+`unistd.h`, second always-on section) plus `postulata_atomica.h`
+now have answers in systema_linux.h; 46 sections are still `nondum`.
+
+- **The interpreter predefines no host macros.** Measured with a probe
+  through `./officina/interpretare.sh -fons`: none of `__APPLE__`,
+  `__linux__`, `__aarch64__`, `__x86_64__`, `__LP64__` is defined.
+  House code picks `st_mtim` vs `st_mtimespec` by `#ifdef __linux__`,
+  so the Linux file's first always-on section carries
+  `#define __linux__ 1`. On the Mac `__APPLE__` stays undefined in the
+  interpreter (branches written `#elif defined(__APPLE__) ... #else`
+  take the `#else` there; unchanged, not examined further).
+- **A comment after a bare answer is "text".** A mark with
+  `eadem`/`abest`/`nondum` followed by a comment before the next mark
+  is refused ("responsum nudum cum textu"). Put the remark inside the
+  mark's own comment, after the mark.
+- **gcc and the atomics section.** The common text declares
+  `__atomic_load_n` / `__atomic_store_n` under `#ifndef __clang__`.
+  gcc has them as built-ins and refuses the redeclaration, so on
+  Linux the certifier's gcc run was red before any group-1 shape was
+  looked at. The Linux answer repeats the section with the guard
+  widened to `!defined(__clang__) && !defined(__GNUC__)`.
+- **Bad plant, worth remembering.** Deleting `int __pad0` from the
+  Linux `struct stat` does not turn the certifier red: the compiler
+  inserts the same four bytes by alignment. Plants that do bite:
+  an extra `int` before `st_uid` (offsets +4), `blksize_t` as `int`,
+  `CLOCK_MONOTONIC 6`.
+- The certifier's `__linux__ == 1` assertion cannot fail under a real
+  Linux compiler (predefined); the silva test's text check is what
+  pins the line.
+- The plan's six groups do not cover all 53 sections. Mac-only ones
+  (kqueue, libproc, JIT pthread call, OSCacheControl, NEON, Android,
+  util.h ...) need an answer too; planned as a seventh group unless
+  one blocks a compiler earlier.
