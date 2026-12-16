@@ -1,4 +1,4 @@
-# Kinds and properties of an item (second draft, 2026-12-16)
+# Kinds and properties of an item (draft, last revised 2026-12-16)
 
 This file says what kinds of thing an item can be and what properties
 it carries. It is a draft, written to be revised: nothing in it is
@@ -37,8 +37,10 @@ How it is meant to be used:
   `not recorded`, or `other:` followed by words. Do not coin a value.
   A new value joins a list only on Fran's word.
 - Kinds and values are phrases, written as they stand here.
-- An item holds one thing. Where an older item holds several, each
-  becomes its own item and names the older one under `was born of`.
+- An item holds one deed or one subject. The history of one deed
+  stays together in its worklog. Where an older item holds several
+  unrelated things, each becomes its own item and names the older
+  one under `was born of`.
 - Where two kinds seem to fit, go by what the house has written, not
   by how the thing looks. A gap that a spec or a decision leaves on
   purpose is `left out for now, on purpose`, even where it shows as a
@@ -63,6 +65,14 @@ what is known of a unit is still true, whether any two notes
 disagree. Nothing here goes over the store unasked. A session that
 answers from a note says which notes it relied on and whether each
 still matched the code.
+
+What is known is in two tiers. The first is the record: dated
+entries in worklogs and conversations, added to and never tidied,
+each true as of its date. An entry does not go stale; at most a
+later one answers or corrects it. The second is the summation: the
+`now` field of an item, one to a subject, rewritten, saying what
+holds today and naming the entries it rests on. To ask whether a
+thing is still true is chiefly to ask it of a summation.
 
 ### 1. Something is wrong
 - to do: it does the wrong thing
@@ -94,7 +104,6 @@ still matched the code.
 - to do: a campaign and its steps
 - to do: work in hand
 - to do: where a session left off
-- to know: the record of a session
 - to know: a brief to agents
 - to do: something done again and again
 
@@ -124,7 +133,6 @@ still matched the code.
 - to know: the map of the code
 - to know: how to do a thing, in words
 - to know: code worth copying
-- to know: the worklog of a unit
 - to know: a machine and what is on it
 - to know: a word of the house and what it means
 - to know: how a thing came to be as it is
@@ -156,12 +164,15 @@ Small:
 - a pointer to another item
 
 Large:
-- what holds now, rewritten when it changes. Carries the date and commit it was written at, and names the
-  entries it rests on. It is behind when a field of dated entries or
-  a conversation in the same item has something later than it.
-- dated entries, added at the end and never changed. Each entry has its date and who wrote it.
-- a conversation of signed replies that can branch. Each reply has its author, its date, what it replies to, and
-  one of: adds to it; asks about it; answers; disagrees; corrects it.
+- what holds now, rewritten when it changes. Carries the date and
+  commit it was written at, and names the entries it rests on. It is
+  behind when a field of dated entries or a conversation in the same
+  item has something later than it.
+- dated entries, added at the end and never changed. Each entry has
+  its date and who wrote it.
+- a conversation of signed replies that can branch. Each reply has its
+  author, its date, what it replies to, and one of: adds to it; asks
+  about it; answers; disagrees; corrects it.
 - a record of each time it was checked. One line each: see Verifying.
 - steps, each marked done or not
 - a table of rows and columns
@@ -169,19 +180,19 @@ Large:
 ## Properties every item carries
 
 ### gist
-Type: one line of words. What the item is, said so that a list of gists can be read
-without opening the items.
+Type: one line of words. What the item is, said so that a list of
+gists can be read without opening the items.
 
 ### kind
 Type: one phrase chosen from a closed list.
 One of the kinds above.
 
 ### about
-Type: a pointer to something in the code, by name or by quoting it; one or several.
-What in the repository the item concerns: a unit from the registry, a
-file, a tool, or several of these. A reference to something that
-exists, not a word chosen. If nothing in the repository can be named,
-the item belongs in the plan.
+Type: a pointer to something in the code, by name or by quoting it;
+one or several. What in the repository the item concerns: a unit from
+the registry, a file, a tool, or several of these. A reference to
+something that exists, not a word chosen. If nothing in the repository
+can be named, the item belongs in the plan.
 
 ### machines
 Type: several phrases chosen from a closed list.
@@ -190,6 +201,8 @@ or several names from this list. A machine is named in a body by the
 same name and no other.
 - the Alienware PC
 - the Mac mini
+- the MacBook
+- the VPS
 
 ### stands
 Type: one phrase chosen from a closed list.
@@ -218,7 +231,6 @@ Type: one phrase chosen from a closed list.
 
 ### said by
 Type: one phrase chosen from a closed list, with a date.
-With the date.
 - Fran said it
 - an agent said it
 - someone else said it
@@ -252,10 +264,11 @@ Each names another item.
 - is the same as
 
 ### clusters
-Type: several phrases chosen from a closed list, the list being the clusters Fran has named.
-The clusters Fran has placed it in. An item in none is in the inbox.
-A cluster holds items of both sorts and may sit within another
-cluster; Fran names and places clusters as he does items.
+Type: several phrases chosen from a closed list, the list being the
+clusters Fran has named. The clusters Fran has placed it in. An item
+in none is in the inbox. A cluster holds items of both sorts and may
+sit within another cluster; Fran names and places clusters as he does
+items.
 
 ## Properties added by family
 
@@ -309,18 +322,21 @@ Any item may carry any of these; none is required but the first for
 a `to know` item that describes what stands.
 
 ### now
-Type: what holds now, rewritten when it changes. For a `to do` item, what is wrong or wanted as it stands
-today. For a `to know` item about a unit, a file, a word or a way of
-doing a thing, the description itself.
+Type: what holds now, rewritten when it changes. For a `to do` item,
+what is wrong or wanted as it stands today. For a `to know` item about
+a unit, a file, a word or a way of doing a thing, the description
+itself.
 
 ### worklog
-Type: dated entries, added at the end and never changed. What was tried, done, found and said along the way. The
-history of one deed stays in the worklog of its item and is not
-split into items of its own.
+Type: dated entries, added at the end and never changed. What was
+tried, done, found and said along the way. The history of one deed
+stays in the worklog of its item and is not split into items of its
+own.
 
 ### talk
-Type: a conversation of signed replies that can branch. Remarks, questions and disagreements about the item. What
-Fran says of a thing is a reply of his here.
+Type: a conversation of signed replies that can branch. Remarks,
+questions and disagreements about the item. What Fran says of a thing
+is a reply of his here.
 
 ### verifications
 Type: a record of each time it was checked.
@@ -374,10 +390,28 @@ A section of the item's own file, one line to a verification: the
 date, the kind, the outcome, the commit, who did it, and the machine
 by its name from the `machines` list where one was used.
 
-## What an item's body should hold
+## Where items are kept
 
-Enough for a session with no memory of this one to answer a question
-from it or to take it up: what it is, why it matters, what was known
-when it was written, and, for work, what the next step would be.
-References to other items are by their names, not by a number alone,
-and terms of the house are said in plain words at first use.
+The code, with its comments in Latin, is the text. It is not marked
+up for this store, and a session translates a comment when Fran
+wants to read it.
+
+A `to know` item about a place in the code is a gloss on it: written
+in English, kept outside the source, and tied to its place by the
+name of the function, type or file, or by quoting the words it
+speaks of, never by a line number alone. When the name or the quoted
+words can no longer be found, the gloss comes up for a look. Where
+the files of glosses sit is not yet settled.
+
+A `to do` item, and anything with no one place in the code to hang
+on, is a file of its own in this folder, named by number and slug.
+A file does not move when its item is done; its path is its name
+for good. Lists by kind, by cluster and by unit are made by a script
+from the fields and are not written by hand.
+
+## Writing an item
+
+Write for a session with no memory of this one, which must answer a
+question from the item or take it up. Name other items by what they
+are, not by a number alone, and say a term of the house in plain
+words at its first use. For work, say what the next step would be.
