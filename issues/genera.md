@@ -57,9 +57,12 @@ a `to know` item.
 The two are kept differently. `to do` items have a heartbeat: Fran
 asks what is due a look, and each is looked at again at intervals
 that lengthen as it keeps being confirmed. `to know` items are a
-store to draw on, with no such round. They are checked when the code
-they cite changes, when one is read to answer a question, and when
-two of them are found to disagree.
+store to draw on, with no such round. Their upkeep is also begun by
+Fran, by asking: what notes cite files changed since a date, whether
+what is known of a unit is still true, whether any two notes
+disagree. Nothing here goes over the store unasked. A session that
+answers from a note says which notes it relied on and whether each
+still matched the code.
 
 ### 1. Something is wrong
 - to do: it does the wrong thing
