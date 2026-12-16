@@ -2,6 +2,8 @@
 
 Each issue is one markdown file, `NNNNN-slug.md`. The number only ever goes up; the next free number is 00884.
 
+The kinds of item and the properties each carries are being drafted in [genera.md](genera.md); the files here were written before it.
+
 To find what is serious, see [by-severity.md](by-severity.md): the defects sorted by severity and by type.
 
 **Evidence** (the `evidence level:` line in each file) says how far each issue has been checked: `reproduced` (a run shows it; the issue names the command), `read` (confirmed by reading the cited code; nothing run), `reported` (taken from a worklog, comment or ticket and not checked in the code). An issue moves to `reproduced` when it gains a failing test or a recorded run.
