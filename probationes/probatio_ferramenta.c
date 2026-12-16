@@ -255,6 +255,10 @@ _sectio_usus (
         FERRAMENTA_USUS);
     CREDO_VERUM(_continet(r.nuntius, "ferramentum ignotum: nusquam\n",
         p));
+    /* binarium vetus: remedium nominatur */
+    CREDO_VERUM(_continet(r.nuntius,
+        "\nsi bin/ferramenta vetus est: ./tools/ferramenta_struere.sh",
+        p));
     CREDO_VERUM(_continet(r.nuntius, "ferramenta json legere", p));
 
     /* ferramentum male vocatum: usus SUUS solus */

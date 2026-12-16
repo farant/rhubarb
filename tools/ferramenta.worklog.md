@@ -138,3 +138,15 @@ demo_117 scripts are finished experiments and were left alone.
 That ends the list this file began with: jq, perl, bc, zsh, od,
 shasum, stat and the elapsed-time use of date. `readlink -f` and
 `cksum` stay (present on both systems).
+
+## 2026-12-15 - one command from a fresh clone; the message for an old binary
+
+- tools/ferramenta_struere.sh builds bin/aedilis itself when missing
+  (as tools/fabrica_struere.sh does). Before, a fresh clone answered
+  "aedilis fracta" without naming the remedy. README has a setup
+  section with this one command.
+- "ferramentum ignotum" now names ./tools/ferramenta_struere.sh: the
+  usual cause is new scripts with an old binary. Binaries built before
+  today still print the old text, since the message is in the binary.
+- probatio_combinado, the README's old example, is a windowed demo and
+  runs nothing on Linux (exit 2). The README now gives piscina first.
