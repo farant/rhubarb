@@ -241,7 +241,40 @@ flock (
     int fossa,
     int operatio);
 
-/* <sectio caput="sys/select.h,sys/time.h" poscit="sys/time.h" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio caput="sys/select.h,sys/time.h" poscit="sys/time.h"/>
+ * sys/select.h (Linux x86-64, certificatum turma III) - fd_set
+ * opacum CXXVIII octetorum ut in Darwin, sed ex longis (alineatio
+ * VIII, Darwin IV); FD_* ut functiones declarata, ut in textu
+ * communi.
+ * ================================================== */
+
+typedef struct { long __opacum[16]; } fd_set;
+
+void
+FD_ZERO (
+    fd_set* copia);
+void
+FD_SET (
+       int  fossa,
+    fd_set* copia);
+void
+FD_CLR (
+       int  fossa,
+    fd_set* copia);
+int
+FD_ISSET (
+       int  fossa,
+    fd_set* copia);
+
+int
+select (
+    int numerus,
+    fd_set* legendi,
+    fd_set* scribendi,
+           fd_set* errantes,
+    struct timeval* mora);
 
 
 /* ==================================================
@@ -263,8 +296,66 @@ flock (
 /* <sectio caput="netdb.h" poscit="sys/socket.h" nondum="verum"/> */
 /* <sectio caput="net/if.h" nondum="verum"/> */
 /* <sectio caput="ifaddrs.h" poscit="sys/socket.h" nondum="verum"/> */
-/* <sectio caput="poll.h" nondum="verum"/> */
-/* <sectio caput="dirent.h" nondum="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="poll.h"/>
+ * poll.h (Linux x86-64, certificatum turma III) - pollfd et vexilla
+ * eadem ac Darwin; nfds_t VIII octeti (Darwin IV).
+ * ================================================== */
+#define POLLIN  0x0001
+#define POLLOUT 0x0004
+#define POLLERR 0x0008
+#define POLLHUP 0x0010
+
+typedef unsigned long nfds_t;
+
+struct pollfd {
+      int fd;
+    short events;
+    short revents;
+};
+
+int
+poll (
+    struct pollfd* fossae,
+    nfds_t numerus,
+    int mora);
+
+
+/* ==================================================
+ * <sectio caput="dirent.h"/>
+ * dirent.h (forma glibc x86-64, CCLXXX octeti, certificata turma
+ * III): d_off loco campi quaesitionis Darwin, longitudo nominis
+ * ABEST, d_name CCLVI. DIR
+ * opacum - monstrator solus traditur, magnitudo numquam.
+ * ================================================== */
+
+typedef struct __dirstream DIR;
+
+struct dirent {
+             ino_t d_ino;
+             off_t d_off;
+    unsigned short d_reclen;
+     unsigned char d_type;
+              char d_name[256];
+};
+
+#define DT_UNKNOWN 0
+#define DT_DIR 4
+#define DT_LNK 10
+
+/* <gradus titulus="opendir" genus="canalis" pro="iter_directoria"/> (codex 96) */
+DIR*
+opendir (
+    const char* via);
+struct dirent*
+readdir (
+    DIR* dir);
+int
+closedir (
+    DIR* dir);
+
 /* <sectio caput="sys/mman.h" nondum="verum"/> */
 /* <sectio caput="pthread.h" nondum="verum"/> */
 /* <sectio caput="libkern/OSCacheControl.h" nondum="verum"/> */

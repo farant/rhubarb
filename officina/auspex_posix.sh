@@ -346,6 +346,14 @@ socklen_t 4 i
 useconds_t 4 i
 clockid_t 4 s"
 
+# TURMA III: dirent glibc (campus offset mensura)
+TABULA_DIRENT_LINUX="\
+d_ino 0 8
+d_off 8 8
+d_reclen 16 2
+d_type 18 1
+d_name 19 256"
+
 emittere_asserta_linux() {
     # hospes ipse: bracchia domus '#ifdef __linux__' eligit
     echo "IUNGO_ASSERTA(__linux__ == 1);"
@@ -405,6 +413,23 @@ emittere_asserta_linux() {
     echo "IUNGO_ASSERTA(EAGAIN == 11 && EWOULDBLOCK == 11);"
     echo "IUNGO_ASSERTA(ENAMETOOLONG == 36 && ENOTSUP == 95);"
     echo "IUNGO_ASSERTA(ECONNABORTED == 103 && EISCONN == 106 && EINPROGRESS == 115);"
+
+    # TURMA III: dirent, poll, select (dirent glibc 280 octeti sine
+    # d_namlen/d_seekoff; nfds_t VIII octeti; fd_set alineatio VIII)
+    echo "IUNGO_ASSERTA(sizeof(struct dirent) == 280);"
+    echo "IUNGO_ASSERTA(__alignof__(struct dirent) == 8);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(OFF(dirent, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((struct dirent*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_DIRENT_LINUX"
+    echo "IUNGO_ASSERTA(DT_UNKNOWN == 0 && DT_DIR == 4 && DT_LNK == 10);"
+    echo "IUNGO_ASSERTA(sizeof(struct pollfd) == 8);"
+    echo "IUNGO_ASSERTA(OFF(pollfd, fd) == 0 && OFF(pollfd, events) == 4 && OFF(pollfd, revents) == 6);"
+    echo "IUNGO_ASSERTA(sizeof(nfds_t) == 8 && (nfds_t)-1 > 0);"
+    echo "IUNGO_ASSERTA(POLLIN == 0x0001 && POLLOUT == 0x0004);"
+    echo "IUNGO_ASSERTA(POLLERR == 0x0008 && POLLHUP == 0x0010);"
+    echo "IUNGO_ASSERTA(sizeof(fd_set) == 128);"
+    echo "IUNGO_ASSERTA(__alignof__(fd_set) == 8);"
 }
 
 emittere_capita_linux() {
@@ -422,6 +447,9 @@ emittere_capita_linux() {
     echo "#include <fcntl.h>"
     echo "#include <sys/file.h>"
     echo "#include <errno.h>"
+    echo "#include <sys/select.h>"
+    echo "#include <poll.h>"
+    echo "#include <dirent.h>"
 }
 
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
@@ -521,7 +549,7 @@ done
 
 if [ $BENE -eq 1 ]; then
     if [ "$HOSPES" = linux ]; then
-        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-II: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait)"
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-III: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set)"
         exit 0
     fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"

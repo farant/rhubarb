@@ -358,8 +358,8 @@ _sectio_reale (
      * responsum habent, XLVI 'nondum' manent. Numerus cum turma
      * quaque decrescit, ad zephyrum in fine operis 4. */
     /* turma II (fcntl, *at, errno, access, wait): septem sectiones
-     * amplius, XXXIX manent */
-    CREDO_VERUM (nondum == XXXIX);
+     * amplius, turma III tres: XXXVI manent */
+    CREDO_VERUM (nondum == XXXVI);
     /* hospes ipse: bracchia domus '#ifdef __linux__' eligit */
     CREDO_VERUM (_continet(e, m, "#define __linux__ 1"));
     /* stat Linux: membra temporum glibc, nulla Darwin (commentaria
@@ -384,8 +384,17 @@ _sectio_reale (
     /* atomica: declarationes etiam sub gcc celatae */
     CREDO_VERUM (_continet(e, m,
         "#if !defined(__clang__) && !defined(__GNUC__)"));
-    /* sectio 'nondum' (dirent.h, turma III) adhuc Darwin */
-    CREDO_VERUM (_continet(e, m, "d_seekoff"));
+    /* turma III: dirent glibc, nfds_t et fd_set longa */
+    CREDO_VERUM (!_continet(e, m, "d_seekoff"));
+    CREDO_VERUM (!_continet(e, m, "d_namlen"));
+    CREDO_VERUM (_continet(e, m, "char d_name[256];"));
+    CREDO_VERUM (_continet(e, m, "typedef struct __dirstream DIR;"));
+    CREDO_VERUM (_continet(e, m, "typedef unsigned long nfds_t;"));
+    CREDO_VERUM (!_continet(e, m, "typedef unsigned int nfds_t;"));
+    CREDO_VERUM (_continet(e, m, "long __opacum[16];"));
+    CREDO_VERUM (!_continet(e, m, "int __opacum[32];"));
+    /* sectio 'nondum' (sys/mman.h, turma VI) adhuc Darwin */
+    CREDO_VERUM (_continet(e, m, "#define MAP_ANON"));
 }
 
 

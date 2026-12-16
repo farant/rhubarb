@@ -7496,3 +7496,43 @@ Not covered: the wait macros stay declared as functions, as in the
 common text; whether the interpreter's built-ins evaluate them
 rightly on glibc is Task 6. `errno` itself lives in systema_c89.h and
 is not looked at here.
+
+## 2026-12-16 - M6 I.4, group 3: dirent, poll, select
+
+INTENTIO: answer the three directory/readiness sections for Linux
+x86-64 (group 2 committed as 8d654d1ac, 18 owed gates green).
+
+Measured on Ubuntu 24.04 (clang 18 and gcc 13 agree):
+- `struct dirent` is 280 bytes, not 1048: `d_ino` 0/8, `d_off` 8/8
+  (signed), `d_reclen` 16/2, `d_type` 18/1, `d_name[256]` at 19.
+  No `d_namlen`, no `d_seekoff`. `DT_*` values are the Darwin ones.
+- `struct pollfd` and `POLL*` are identical; `nfds_t` is 8 bytes
+  unsigned (Darwin 4).
+- `fd_set` is 128 bytes on both, but alignment 8 (array of long)
+  against Darwin's 4. The opaque stand-in is therefore
+  `long __opacum[16]` on Linux.
+
+House code reads neither `d_namlen` nor `d_seekoff`; the only member
+the interpreter's host bridge reads is `d_reclen`
+(officina_machinula.c), present on both hosts.
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed with the lexicon under both
+  compilers (dirent size, no `d_off`); Mac real-pair test 21/30.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc), lexicon tests
+  2/2, 36 of 53 sections still open. Mac: certifier line unchanged,
+  both generated TUs byte-identical to the pre-M6 script's, real-pair
+  test green, NOVA 0, diagnostics 0, examen ACCIPE.
+- Plants (Ubuntu, each red under both compilers, then restored):
+  `d_name[1024]`; `d_reclen` as unsigned int; `nfds_t` as unsigned
+  int; `fd_set` from `int[32]` (caught only by the alignment
+  assertion - the size is the same).
+- A comment in the Linux answer that named the two missing Darwin
+  members broke the "member absent" test; reworded the comment
+  rather than weakening the test.
+
+Not covered: nothing interpreted has walked a directory or polled on
+Ubuntu yet (tasks 5/6); `FD_*` stay declared as functions, as on the
+Mac, so how the interpreter evaluates them against glibc's macros is
+task 6's question; member absence (`d_namlen`) is held by the silva
+text test, not by the certifier.
