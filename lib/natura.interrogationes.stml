@@ -1,0 +1,60 @@
+<interrogationes unitas="natura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load the semantic library and check it for contract violations?
+    <responsum symbolum="natura_bibliotheca_creare natura_legere natura_nectere NaturaBibliotheca NaturaDiagnosticum" via="include/natura.h natura">Two
+      phases. Create with natura_bibliotheca_creare(piscina). Phase I:
+      for every model file call natura_legere(bib, fons, stirps), where
+      fons is the file content you read yourself (the library does no
+      I/O) and stirps is the file name without extension, checked against
+      the modulus attribute (rule XIV). It returns FALSUM only when the
+      STML itself does not parse (rule I); other violations become
+      diagnostics and reading goes on. Phase II: natura_nectere(bib)
+      resolves parents across models, builds the reverse index and
+      enforces the contract rules, returning the number of
+      NATURA_GRADUS_VULNUS diagnostics (0 = sound). All diagnostics are
+      in bib.diagnostica as NaturaDiagnosticum (gradus, regula, modulus,
+      ens, nuntius). The files are the truth; the loaded graph is only a
+      projection and is never written back.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look up a genus and walk its ancestors?
+    <responsum symbolum="natura_genus natura_genus_in natura_ens_in natura_maiores NaturaGenus" via="include/natura.h" imperium="bin/natura">natura_genus(bib,
+      titulus) finds a genus by bare name but returns NIHIL both when it
+      is absent and when the name is defined in more than one model; in
+      that case use natura_genus_in(bib, modulus, titulus).
+      natura_ens_in(bib, modulus, titulus) finds any entity (genus or
+      dictionary res). natura_maiores(genus, piscina) returns a Xar of
+      NaturaGenus pointers from the nearest parent up to the root. Each
+      NaturaGenus has parens, parens_etiam (a second essential parent),
+      liberi, res_suae and its StmlNodus, from which everything else is
+      read. bin/natura answers the same questions from the shell.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does natura_apparatus return, and why are there duplicates?
+    <responsum symbolum="natura_apparatus NaturaApparatusMembrum" via="include/natura.h">natura_apparatus(bib,
+      genus, piscina) returns a Xar of NaturaApparatusMembrum: every
+      property, part, state machine, action and relation the genus has,
+      its own first and then each ancestor's in ascending order, each
+      with nodus (the STML node) and auctor (the genus that contributed
+      it). Repeats are NOT removed on purpose: an inherited narrowing
+      (versio_de) needs both the original and the narrowed member to
+      stand, so the consumer decides which one wins.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I test what a family's bounds would do without editing the files?
+    <responsum symbolum="natura_finem_superponere natura_finem_effectivum" via="include/natura.h">Yes.
+      Between natura_legere and natura_nectere call
+      natura_finem_superponere(bib, familia, finis, valor) with the
+      family's own name (not its converse) and finis a or ad. Only the
+      in-memory tree changes, then natura_nectere runs every rule under
+      that hypothesis. It returns FALSUM for an unknown family or once
+      the library is already linked. natura_finem_effectivum(declarata,
+      finis) gives the effective bound: the nearest value other than *
+      up the sub= chain, NIHIL meaning open.</responsum>
+  </interrogatio>
+
+</interrogationes>

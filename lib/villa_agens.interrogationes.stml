@@ -1,0 +1,58 @@
+<interrogationes unitas="villa_agens">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check the health of a remote server without blocking the UI?
+    <responsum symbolum="villa_configurationem_parare villa_agens_creare villa_probationem_incipere villa_agens_pulsare villa_probatio_ultima villa_iudicare" via="include/villa_agens.h">Call
+      villa_configurationem_parare(cfg, piscina, causa): it zeroes the
+      struct, reads VILLA_SSH once, sets probe timeout 15000 ms, action
+      timeout 30000 ms, tabularium port 8753, and creates
+      $HOME/.rhubarb/cm with mode 0700 for ssh control sockets (FALSUM
+      with a cause if it cannot; villa still works, only slower). Then
+      villa_agens_creare(cfg, cliens, piscina). Start a probe with
+      villa_probationem_incipere(agens, clavis_servi, alias, unitates,
+      causa) where alias is the ~/.ssh/config name and unitates a Xar of
+      systemd unit names; it returns FALSUM if that server's probe is
+      already running. Call villa_agens_pulsare once per tick (never
+      blocks; returns how many probes finished), then read
+      villa_probatio_ultima and turn it into a colour with
+      villa_iudicare.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why was one of my systemd unit names left out of the probe?
+    <responsum symbolum="villa_unitas_valida villa_scriptum_probationis" via="lib/villa_agens.c">The
+      remote side runs through ssh's shell, so unit names are checked by
+      villa_unitas_valida before they go into the script. Only letters,
+      digits and - _ . @ : are allowed; empty names and names longer than
+      255 characters are refused too. A refused name is silently dropped
+      from the services part, and villa_scriptum_probationis reports how
+      many were dropped through its omissa argument so the caller can
+      name it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what makes a server red, yellow, green or grey?
+    <responsum symbolum="villa_iudicare VillaIudicium villa_iudicium_nomen ProbatioServi" via="lib/villa_agens.c">villa_iudicare
+      gives IGNOTUS (grey) for NIHIL or an unfinished probe; FRACTUS (red)
+      if the probe itself failed or any watched service is not found,
+      not active, or failed; LANGUIDUS (yellow) if the probe has
+      complaints (querelae: a section missing or broken) or the disk is
+      at 90 percent or more; otherwise SANUS (green).
+      villa_iudicium_nomen gives the short name.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I run a command on a server from the UI without freezing it?
+    <responsum symbolum="villa_actionem_incipere villa_actio_currit villa_actio_ultima villa_actionem_abrumpere villa_actionem_agere ResultusActionis" via="include/villa_agens.h">Yes,
+      use villa_actionem_incipere(agens, clavis_servi, alias, res_servi,
+      imperium, causa); it returns at once and the action advances in
+      villa_agens_pulsare. Poll villa_actio_currit, then read
+      villa_actio_ultima (a ResultusActionis; successus means the
+      process ran AND exited 0). villa_actionem_abrumpere kills it and
+      is safe when nothing runs. villa_actionem_agere is the BLOCKING
+      form, meant for tests and shell tools, never the UI. If res_servi
+      is not empty a nota event with origin villa is written to the
+      tabularium when the action finishes.</responsum>
+  </interrogatio>
+
+</interrogationes>

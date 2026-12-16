@@ -1,0 +1,51 @@
+<interrogationes unitas="quaestio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask the model one question and get text that fits a page?
+    <responsum symbolum="quaestio_rogare QuaestioResponsum QUAESTIO_EXEMPLAR" via="include/quaestio.h lib/quaestio.c">With
+      an open Vates, call quaestio_rogare(vates, exemplar, quaestio,
+      lineae, latitudo, piscina). An empty exemplar means
+      QUAESTIO_EXEMPLAR. lineae and latitudo are the page's text lines
+      and text columns after margins; the system prompt tells the model
+      that page shape, and max_tokens is set to lineae * latitudo / 3 +
+      64. Check successus: when FALSUM, error holds a readable cause.
+      On success textus is plain ASCII (common Unicode punctuation
+      mapped to ASCII, anything else becomes ?), one logical line per
+      paragraph, because scriba page cells are single bytes. usus has
+      token counts and causa_finis the raw stop reason (end_turn,
+      max_tokens). Everything is allocated in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stream the answer as it arrives?
+    <responsum symbolum="quaestio_rogare_rivum quaestio_adiutor_currere quaestio_tabulam_legere QuaestioTabula" via="apps/quaestio/quaestio.c lib/quaestio.worklog.md">In
+      process, quaestio_rogare_rivum(vates, exemplar, quaestio, lineae,
+      latitudo, rivus, datum, piscina) passes RAW text deltas (not
+      thinking) to rivus as they come, and still returns the same
+      flattened final QuaestioResponsum as quaestio_rogare. Across a
+      process boundary, bin/quaestio runs quaestio_adiutor_currere and
+      writes frames to stdout: T with n bytes of text per delta at once,
+      U with input and output token counts, E with an error, and always
+      an F frame last (F error after an E). The reader calls
+      quaestio_tabulam_legere(fluxus, &amp;positio, &amp;tabula, piscina)
+      in a loop: QUAESTIO_LECTIO_TABULA means one frame was read and
+      positio advanced, PLURA means the frame is incomplete so wait for
+      more bytes, PRAVA means malformed input.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I build the request myself and send it another way?
+    <responsum symbolum="quaestio_petitionem_parare quaestio_responsum_ex_vate quaestio_textum_planare" via="include/quaestio.h">Yes.
+      quaestio_petitionem_parare(exemplar, quaestio, lineae, latitudo,
+      piscina) returns the identical VatesPetitio (page-shape system
+      prompt and max_tokens) that quaestio_rogare uses, and
+      quaestio_responsum_ex_vate(responsum, piscina) maps a
+      VatesResponsum into a QuaestioResponsum the same way, so a
+      different transport gives the same final text.
+      quaestio_textum_planare(crudum, piscina) is the flattening step
+      on its own: ASCII plus Markdown into logical lines (headings with
+      a leading # and space, list prefixes kept, code lines led by a
+      tab).</responsum>
+  </interrogatio>
+
+</interrogationes>

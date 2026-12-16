@@ -240,3 +240,62 @@ blake2b, signatura_aws, tessera_es256, arca_segmentum, arca_anulus,
 aerarium, communio_forma, statua_glb, sonus_wav, qr, differentia,
 excerptum, plist, http2_forma, tls13_nuntii. Spot-checked only: arca,
 gabc, musicxml.
+
+## E. Third wave (three more agents: scrinium, secretum, custodia, mensura, xar again, magnus, fractio, pecunia)
+
+None of these was re-checked by the main session.
+
+### Real bugs
+
+- **E1 secretum_legere: a read error partway through is reported as
+  success with a truncated secret (C).** secretum.h:46-47;
+  lib/secretum_posix.c:59-73 (read() == -1 breaks with status BENE and a
+  partial *lecta); lib/secretum_windows.c:202-218 the same. custodia is
+  safe only because it demands exactly 32 bytes.
+- **E2 custodia: a full reactor loses the job and jams the queue (C on
+  the path; needs 64 labors in the reactor).** lib/custodia.c:289-293
+  ignores the result of reactor_laborem_adicere; the callback never
+  fires, the slot stays CURRENS, `currentia` never drops, the argon2id
+  pool leaks.
+- **E3 custodia: throttle shift overflows for frenum_conatus of 25 or
+  more (C; default V is safe; the value comes from configuration).**
+  lib/custodia.c:630 `CUSTODIA_MORA_BASIS << (defectus - n)` on int.
+- **E4 mensura_condere loses a run whose initium line is over 4096 bytes
+  (C).** lib/mensura.c:101, 415, 488, 642, 951: fgets splits the line,
+  both pieces count as malformed, the diarium is deleted, the orphan
+  finis is skipped. No test covers a long argv.
+- **E5 mensura session keys truncate the time on Windows (L).**
+  lib/mensura.c:130-131, 149-150 `%012lx` with a 32-bit long.
+- **E6 mensura_ex_linea accepts numbers followed by junk (C).**
+  lib/mensura.c:301-305, 314-317 check only finis == tabula.
+- **E7 mensura number reader: s64 overflow on 20 or more digits (C).**
+  lib/mensura.c:57.
+- **E8 scrinium_claudere ignores SQLITE_BUSY from sqlite3_close and drops
+  the handle (L).** lib/scrinium.c:408-409.
+- **E9 xar: a magnum array with primum 1 or 2 exits the process at
+  segment 31 instead of the named refusal (C, low).**
+  lib/xar.c:65-71; xar.h:30-33, 116-118.
+
+### Comment promises something the code does not do
+
+- scrinium.h:51 says ":memoria:" opens in memory; SQLite's name is
+  ":memory:", so ":memoria:" makes a file in the current directory
+  (scrinium.c:373). Already noted in lib/scrinium.interrogationes.stml.
+- scrinium.h:83 says the error text lives as long as the scrinium;
+  sqlite3_errmsg may be overwritten by the next call.
+- xar.h:194 "NIHIL si allocatio fracta": the allocators exit; NIHIL only
+  when the segment table is exhausted.
+- scrinium.h:24-33 and fractio.h:15-19 examples mix declarations and
+  code (not C89).
+- From the Q&A writers: arx_caeli.h:28 example has the wrong arguments,
+  and card positions are pixels, not characters; actor.h:20 says boxes
+  are allocated lazily, they are not; concha.h:151
+  `concha_ponere_layout` is a TODO that returns VERUM; `concha_currere`
+  destroys the pool that holds the Concha itself; cursus.h:23 example has
+  4 arguments, the function takes 5, and cursus.c:179 says the payload is
+  copied when the pointer is stored; coloratio_computare does not check
+  its own size against the table (overrun on mismatch).
+
+### Clean (third wave)
+
+magnus, pecunia; fractio apart from the example; xar otherwise.

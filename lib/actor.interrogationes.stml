@@ -1,0 +1,47 @@
+<interrogationes unitas="actor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a message with a few fields and read them back?
+    <responsum symbolum="nuntius_creare nuntius_datum_ponere_literis nuntius_datum_ponere_s32 nuntius_datum_capere_s32 nuntius_datum_capere Nuntius" via="include/actor.h lib/actor.c">Call
+      nuntius_creare(piscina, intern, mittens_id, genus): genus is a C
+      string such as tick and is interned; mittens_id may be NIHIL for
+      the system; it returns NIHIL if piscina, intern or genus is
+      missing. Add fields with nuntius_datum_ponere_literis(n, clavis,
+      valor) or nuntius_datum_ponere_s32 (the number is stored as its
+      decimal text). Every value is a chorda; the typed getters
+      nuntius_datum_capere_s32 / _s64 / _f64 / _b32(n, clavis,
+      &amp;valor) parse it and return FALSUM when the key is missing or
+      the text does not parse whole. b32 accepts true, verum, 1, false,
+      falsum, 0. nuntius_datum_capere returns the raw chorda pointer or
+      NIHIL. The payload table is created lazily on the first put, so a
+      message with no fields allocates no table.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I pass a stack chorda to nuntius_datum_ponere?
+    <responsum symbolum="nuntius_datum_ponere nuntius_datum_ponere_literis" via="lib/actor.c">No.
+      nuntius_datum_ponere stores the chorda POINTER you give it in the
+      table; nothing is copied, so the chorda and its bytes must live as
+      long as the message (in practice: the same piscina or the
+      internamentum). nuntius_datum_ponere_literis is the safe route for
+      text: it copies the C string into the message's piscina and
+      interns it. Keys are always copied into the message's piscina.
+      Everything a message owns lives in the piscina given to
+      nuntius_creare; there is no free.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I queue messages for an actor and take them in order?
+    <responsum symbolum="capsa_creare capsa_addere capsa_tollere capsa_inspicere capsa_numerus capsa_vacare Capsa" via="lib/actor.c">capsa_creare(piscina,
+      possessor_id) makes a mailbox (NIHIL if either argument is NIHIL);
+      its Xar of Nuntius pointers is created right away.
+      capsa_addere(capsa, nuntius) appends; capsa_tollere(capsa)
+      removes and returns the oldest (FIFO), NIHIL when empty;
+      capsa_inspicere peeks without removing. capsa_numerus,
+      capsa_vacua_est and capsa_vacare do what they say; a NIHIL capsa
+      counts as empty. capsa_tollere shifts every remaining entry down
+      by one, so it costs O(n) per take: fine for small mailboxes, slow
+      for thousands of queued messages.</responsum>
+  </interrogatio>
+
+</interrogationes>

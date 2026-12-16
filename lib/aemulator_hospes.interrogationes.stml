@@ -1,0 +1,48 @@
+<interrogationes unitas="aemulator_hospes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a shell inside the terminal emulator and draw it?
+    <responsum symbolum="aemulator_hospes_configuratio_initiare aemulator_hospes_creare aemulator_hospes_pulsare aemulator_hospes_aemulator aemulator_hospes_fossa pseudoterminale_posix_creare" via="include/aemulator_hospes.h lib/terminale.c">Create
+      the child first: pseudoterminale_posix_creare(piscina, &amp;ptcfg,
+      &amp;error, &amp;descriptio). Then AemulatorHospesConfiguratio cfg;
+      aemulator_hospes_configuratio_initiare(&amp;cfg) (defaults: 64 KiB
+      read per pulse, 64 KiB queue to the child with 4 KiB reserved for
+      replies), set cfg.aemulator as needed, and h =
+      aemulator_hospes_creare(piscina, &amp;cfg, pt). The host OWNS pt
+      from then on and sends the emulator's size to it at once; on NIHIL
+      (bad cfg, NIHIL pt, out of memory) pt has already been closed. In
+      your loop call aemulator_hospes_pulsare(h, mora_ms) (0 = never
+      wait, negative = wait forever); when the result's mutatum is VERUM
+      repaint from aemulator_hospes_aemulator(h), which is valid until
+      the next pulse or resize. aemulator_hospes_fossa(h) gives the file
+      descriptor to wait on (-1 for the memory bridge). All memory is
+      taken at creation; a pulse allocates nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a big paste be lost or block replies the terminal owes the child?
+    <responsum symbolum="aemulator_hospes_scribere AemulatorHospesConfiguratio" via="lib/aemulator_hospes.worklog.md">Nothing
+      is lost silently, but you must retry. aemulator_hospes_scribere(h,
+      octeti, n) queues already-encoded keys or paste for the next pulse
+      and returns how many bytes it accepted (0 to n); fewer than n
+      means the queue is full and the caller must offer the rest later.
+      Caller input can never fill the last part of the queue, which is
+      reserved for the emulator's own replies (for example cursor
+      position reports), so replies are never dropped because of a big
+      paste. Accepted input also scrolls the view back to the bottom.
+      On the read side octeti_per_pulsum caps bytes per pulse, so a
+      child spewing output (cat /dev/urandom) cannot starve the loop.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does finitus stay FALSUM after aemulator_hospes_exitus already said the child exited?
+    <responsum symbolum="aemulator_hospes_exitus AemulatorHospesPulsus aemulator_hospes_claudere" via="lib/aemulator_hospes.worklog.md">finitus
+      in the pulse result needs BOTH: the child has exited AND all of
+      its output has been read into the emulator. aemulator_hospes_exitus
+      may reap the child early, but bytes a dead child left in the pty
+      are still drawn by later pulses before finitus turns VERUM. Keep
+      pulsing until finitus. aemulator_hospes_claudere(h) closes the
+      child (idempotent); after it pulsare reports finitus.</responsum>
+  </interrogatio>
+
+</interrogationes>

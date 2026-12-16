@@ -1,0 +1,34 @@
+<interrogationes unitas="relatio">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does relatio do with a field that points at a deleted layer?
+    <responsum symbolum="relatio_creare relatio_ligare Relatio" via="lib/relatio.c">A
+      field whose organum declares a reference ligamen/genus (for
+      example a selected-layer id) is checked against the bound
+      document: if its value is no longer among the entity ids, it is an
+      orphan and is repaired according to the field's orbatus setting.
+      summum writes the LAST id of the enumeration; nullum (or summum
+      when the document has no entities) removes the attribute; a field
+      with no orbatus is left alone. The repair is written under the
+      writer name relatio. Checks run when a binding is made, after
+      every change recorded in the document's Historia (undo and redo
+      included), and after restore. Undo does not revert a repair.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I wire a widget's references to its document?
+    <responsum symbolum="relatio_creare relatio_genus_addere relatio_ramum_addere relatio_ligare RelatioEnumerator" via="include/relatio.h">Create
+      one Relatio with relatio_creare(piscina, intern, repo). Register
+      each document kind once with relatio_genus_addere(relatio,
+      genus_documenti, genus_entis, enumerator) (for example
+      pictor-documentum and stratum), where the RelatioEnumerator gives
+      numerus(documentum) and id(documentum, index, piscina) in order,
+      lowest first; adding the same pair twice returns FALSUM. Register
+      the widget's branch with relatio_ramum_addere(relatio, ramus,
+      organum). Then on mount or rebind call relatio_ligare(relatio,
+      ramus, ligamen, documentum, historia): it adds an observer to that
+      Historia (once per history) and verifies at once. It returns FALSUM
+      when the branch was not registered or the ligamen is unknown.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,44 @@
+<interrogationes unitas="fictio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make fake but reproducible test data like names, emails and dates?
+    <responsum symbolum="sors_seminare fictio_nomen fictio_email fictio_uuid fictio_tempus fictio_textus_latinus" via="include/fictio.h">Seed
+      your own Sors with sors_seminare(pointer to sors, semen, series)
+      and pass it to every call; the same seed gives the same bytes.
+      fictio_nomen gives a Roman name (Marcus Tullius, Cornelia Tertia),
+      fictio_email a lowercase address at example.org, .com or .net
+      only (RFC 2606, never a real mailbox), fictio_uuid a v4 uuid in
+      lowercase hex, fictio_tempus(sors, ab, ad, piscina) an ISO 8601
+      UTC instant between two unix-epoch seconds, and
+      fictio_textus_latinus(sors, sententiae, piscina) real Latin
+      sentences from a cited corpus (never lorem ipsum). Results are
+      chorda allocated in your piscina, not NUL-terminated.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test my parser against nasty Unicode strings?
+    <responsum symbolum="fictio_textus_difficilis fictio_difficilia_numerus fictio_difficile" via="lib/fictio.c">For
+      an exhaustive test loop index from 0 to fictio_difficilia_numerus()
+      and call fictio_difficile(index, piscina); for a seeded random one
+      call fictio_textus_difficilis(sors, piscina). The drawer holds an
+      empty string, combining marks next to precomposed letters, a
+      non-BMP letter, right-to-left mixed with left-to-right text,
+      quotes and backslashes, U+0000 (so use the chorda length, not
+      strlen), whitespace only, emoji with a skin-tone modifier, U+FEFF
+      and a 2000-rune string. All are valid UTF-8.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I pass my own alphabet and length range for random text?
+    <responsum symbolum="fictio_textus fictio_integer fictio_eligere" via="lib/fictio.c">Yes:
+      fictio_textus(sors, minimum, maximum, alphabetum, piscina) picks
+      a length in RUNES (code points) in [minimum, maximum] and draws
+      runes from the UTF-8 alphabetum; NIHIL means a to z. Only the
+      first 256 runes of the alphabet are used. fictio_integer and
+      fictio_numerus return a value in the inclusive range;
+      fictio_integer returns minimum when minimum is not below maximum.
+      fictio_eligere picks from a NIHIL-terminated array of strings and
+      returns NIHIL for a NIHIL array.</responsum>
+  </interrogatio>
+
+</interrogationes>

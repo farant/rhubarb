@@ -1,0 +1,35 @@
+<interrogationes unitas="dithering_exemplaria_fontes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change or add one of the 8x8 dithering pattern drawings?
+    <responsum symbolum="DITHERING_PICTOGRAMMATA DitheringPictogrammaFons DITHERING_PICTOGRAMMATA_FONTIUM DITHERING_BAYER" via="lib/dithering_exemplaria_fontes.c tools/dithering_tabulae_generare.c" imperium="tools/dithering_tabulae_generare.sh -probare">Edit
+      the drawing in lib/dithering_exemplaria_fontes.c: each
+      DitheringPictogrammaFons is a family plus eight strings of eight
+      characters, '#' = a set dot, row 0 on top; bit order follows
+      dithering_exemplaria.h (0x80 is x 0). This file is the ONE source
+      for the Bayer 8x8 matrix and the 11 pictogram sources: the
+      classic dithering_exemplaria.c computes its weights from it at
+      run time, while dithering_exemplaria_velox.c reads precomputed
+      tables in lib/dithering_exemplaria_tabulae.c, which
+      tools/dithering_tabulae_generare.sh builds and regenerates from
+      this same file. So after any change, regenerate the tables
+      (the script with -probare only checks whether the committed
+      table is current), or the fast path will disagree with the
+      classic one. Adding an entry also means raising
+      DITHERING_PICTOGRAMMATA_FONTIUM in the header.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do the DITHERING_ constants in the shared sources header mean?
+    <responsum symbolum="DITHERING_TEGULA DITHERING_GRADUS_MIXTI DITHERING_BAYER_NUMERUS DITHERING_SIGMA_OCULI DITHERING_SIGMA_OCULI_LATI" via="include/dithering_exemplaria_fontes.h">DITHERING_TEGULA
+      (8) is the pattern tile side. DITHERING_GRADUS_MIXTI (32) is the
+      top of the per-pixel weight scale 0..32. DITHERING_BAYER_NUMERUS
+      (16) is the number of Bayer density levels, k/64 for k = 0..60 in
+      steps of 4. DITHERING_SIGMA_OCULI (1.0) and
+      DITHERING_SIGMA_OCULI_LATI (2.0) are the Gaussian eye-blur widths
+      used when computing pattern weights, the wide one for regions and
+      hatching. DITHERING_BAYER holds the classic 8x8 Bayer ranks
+      0..63.</responsum>
+  </interrogatio>
+
+</interrogationes>

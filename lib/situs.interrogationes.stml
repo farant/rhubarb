@@ -1,0 +1,62 @@
+<interrogationes unitas="situs">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell whether two segments cross, exactly and without floats?
+    <responsum symbolum="situs_segmenta_plana situs_segmenta situs_punctum_plani situs_punctum SitusContactus" via="include/situs.h">Build
+      points with situs_punctum_plani(x, y) or situs_punctum(x, y, z)
+      from s64 integers (the coordinates are Fractio rationals, so you
+      can also fill the struct yourself). Then call
+      situs_segmenta_plana(a, b, c, d, piscina) in 2D or
+      situs_segmenta(a, b, c, d, piscina) in 3D. The answer is a
+      SitusContactus: SITUS_DISIUNCTA (no common point), SITUS_SECANT
+      (the interiors cross in one point) or SITUS_TANGUNT (any
+      degenerate contact: an endpoint on the other segment, collinear
+      overlap, coplanar touching). Degenerate cases are always named,
+      never silently counted as one side. Non-coplanar 3D segments are
+      always DISIUNCTA. A segment with a == b is treated as a point.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I call these predicates in an O(n^2) loop without the piscina growing?
+    <responsum symbolum="situs_orientatio situs_volumen_sexies situs_transitus_parametri situs_reflexio" via="lib/situs.worklog.md">Yes
+      for every predicate that returns only a sign or a contact kind:
+      they mark the piscina and roll it back, so net memory is zero.
+      The exceptions keep what they return: situs_volumen_sexies (the
+      signed determinant, the certificate of an orientation sign),
+      situs_reflexio (the reflected point), and
+      situs_transitus_parametri when it answers SECANT (the two crossing
+      parameters live in the piscina; any other answer is rolled back).
+      Your input points stay in your own memory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that edges sharing a vertex do not overlap?
+    <responsum symbolum="situs_segmenta_vicina situs_triangulum_vicinum situs_transitus_vicinus situs_triangulum_segmentum" via="include/situs.h">The
+      general predicates always say TANGUNT for two edges of a polygon
+      that share a vertex, because the vertex itself is a contact. Use
+      the neighbour versions instead: situs_segmenta_vicina(a, b, c,
+      piscina) for [a,b] and [b,c], situs_triangulum_vicinum for an edge
+      leaving a triangle's vertex, situs_transitus_vicinus for
+      projections. They answer DISIUNCTA when only the shared vertex is
+      common and TANGUNT on overlap or degeneracy; never SECANT. The
+      header's usage example shows the triangle move AB to AC + CB:
+      every foreign segment must give DISIUNCTA from
+      situs_triangulum_segmentum, and both neighbours from
+      situs_triangulum_vicinum.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do superius and signum mean in situs_transitus?
+    <responsum symbolum="situs_transitus" via="include/situs.h lib/situs.worklog.md">situs_transitus(a,
+      b, c, d, v, piscina, &amp;superius, &amp;signum) looks along the
+      non-zero vector v (the viewer looks in direction +v, so the point
+      with larger v.P is nearer). Only when it returns SECANT are the
+      outputs written: superius is 0 if [a,b] is the over strand, 1 if
+      [c,d] is; signum is the crossing sign by the right-hand rule, the
+      sign of det[over, under, v] with segments oriented a to b and c to
+      d. TANGUNT means the projection is not generic or the segments
+      really meet in space: change v or reject the polygon. Viewing from
+      -v swaps over and under but keeps the sign.</responsum>
+  </interrogatio>
+
+</interrogationes>

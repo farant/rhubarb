@@ -1,0 +1,41 @@
+<interrogationes unitas="membrum__prompta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask the user for one line of text, like a new item title?
+    <responsum symbolum="prompta_aperire prompta_clavem_agere PromptaExitus prompta_claudere" via="include/membrum__prompta.h">Open
+      it with prompta_aperire(ramus, scriptor, genus, textus, piscina);
+      genus is your own label for what is being asked (for example new),
+      textus the starting text, and the cursor goes to the end. Send each
+      key to prompta_clavem_agere(ramus, scriptor, ev, pointer textus,
+      piscina). PROMPTA_EDITA means the key was consumed (vim-style
+      insert, arrows, Home/End, Backspace/Delete); PROMPTA_EFFUGIUM means
+      Esc closed it; PROMPTA_REDITUS means Enter, with textus set to the
+      line minus trailing spaces (in the piscina) and the prompt STILL
+      open: commit the value, then call prompta_claudere yourself.
+      PROMPTA_NIHIL means the event was not a key.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the prompt hold long text?
+    <responsum symbolum="PROMPTA_MAXIMA prompta_textus" via="lib/membrum__prompta.c">Only
+      up to PROMPTA_MAXIMA (256) bytes, so in practice 255: a longer
+      starting text is cut, and typing stops adding characters at that
+      length. The text is stored escaped (scriba_effugere) in the host
+      branch field prompta_textus; prompta_textus(ramus, exitus) unescapes
+      it into your buffer of PROMPTA_MAXIMA bytes and returns the
+      length.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what state does the prompt keep and where?
+    <responsum symbolum="prompta_aperta prompta_pingere" via="include/membrum__prompta.h">Three
+      fields in the HOST's insula branch, which the host manifest must
+      declare: prompta (the genus; absent or nulla = closed),
+      prompta_textus and prompta_cursor (cursor column).
+      prompta_aperta(ramus, pointer genus) says whether it is open and
+      which genus. prompta_pingere(md, f, titulus_generis, ramus) draws
+      the greyed label, the field, the text and a thin cursor inside f;
+      the host decides which genera exist and what Enter does.</responsum>
+  </interrogatio>
+
+</interrogationes>

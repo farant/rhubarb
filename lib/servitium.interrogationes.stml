@@ -1,0 +1,33 @@
+<interrogationes unitas="servitium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I register a singleton service entity and look it up by name?
+    <responsum symbolum="registrum_servitii_creare servitium_registrare servitium_obtinere servitium_habet RegistrumServitii" via="include/servitium.h probationes/probatio_servitium.c">Create
+      the registry with registrum_servitii_creare(piscina, repositorium,
+      intern) (NIHIL if any argument is NIHIL). Register with
+      servitium_registrare(reg, clock, entitas_id), or
+      servitium_registrare_entitatem(reg, clock, entitas) when you hold
+      the Entitas. Registration fails (FALSUM) if the entity id is not in
+      the repository. On success it also adds the tag #service::clock to
+      the entity. Look up with servitium_obtinere(reg, clock) for the
+      Entitas (NIHIL when unknown), servitium_obtinere_id for the id,
+      servitium_habet to test, servitium_numerus to count. The registry
+      keeps the chorda pointer you pass as entitas_id, not a copy, so it
+      must outlive the registry.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I rebuild the registry from tagged entities after loading a repository?
+    <responsum symbolum="servitium_discoperire servitium_deregistrare SERVITIUM_NOTA_PRAEFIXUM" via="lib/servitium.c">Yes:
+      servitium_discoperire(reg) asks the repository for every entity with
+      a tag starting with #service:: (SERVITIUM_NOTA_PRAEFIXUM), takes the
+      text after the prefix as the service name and registers it; it
+      returns how many it found. Limits in the code: discovery truncates a
+      name to 63 bytes, and servitium_registrare builds the tag in a
+      128-byte stack buffer, so keep service names short. Note that
+      servitium_deregistrare only removes the name from the table; it does
+      not remove the #service:: tag from the entity, so a later
+      discoperire registers it again.</responsum>
+  </interrogatio>
+
+</interrogationes>

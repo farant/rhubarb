@@ -1,0 +1,45 @@
+<interrogationes unitas="membrum__album">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I paginate a list of items with group headings so no heading is stranded at the bottom of a page?
+    <responsum symbolum="album_creare album_addere album_paginae album_pagina AlbumGenus" via="include/membrum__album.h probationes/probatio_membrum__album.c">Create
+      the list with album_creare(piscina, capacitas), where capacitas is
+      the page height in your own units (cells for the calendar). Add
+      rows in order with album_addere(c, id, genus, altitudo, res): genus
+      is ALBUM_RES for an item (res = your item id), ALBUM_TITULUS for a
+      group heading or ALBUM_FASCIA for a heading that owns no group;
+      altitudo must be greater than 0 or the call returns FALSUM; id is
+      copied into the piscina. Then album_paginae(c) gives the page count
+      (at least 1, even when empty) and album_pagina(c, k, pointer a,
+      pointer b, pointer titulus) gives the half-open row range a to b of
+      page k plus, in titulus, the index of the group heading to repeat
+      above row a, or -1. Pages are recomputed lazily after additions.
+      A heading is never the last row of a page, and a row taller than a
+      page sits alone on its own page.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I jump to the page that shows a given item?
+    <responsum symbolum="album_pagina_rei album_pagina_coacta album_res_prima" via="include/membrum__album.h">album_pagina_rei(c,
+      res, praeferenda) returns the page of your item id, or -1 if it is
+      not in the list. An item can appear under several groups: if it is
+      on page praeferenda that page wins (so the view does not jump),
+      otherwise the first page that has it. album_pagina_coacta(c, k)
+      clamps any k into 0 to pages minus 1 (use it on the page number you
+      keep in your own state), and album_res_prima(c, k) gives the first
+      item id on page k, or 0 if that page has only headings. The album
+      does not store the current page; the host does.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can album draw or lay out the rows for me?
+    <responsum symbolum="album_ordo AlbumOrdo album_numerus" via="include/membrum__album.h">No.
+      It is pure: it knows nothing of insula, layout or drawing. It only
+      decides which rows land on which page. The host reads rows with
+      album_numerus(c) and album_ordo(c, index), which returns an
+      AlbumOrdo (id, genus, altitudo, res), and lays out and paints the
+      rows of the page and the repeated heading itself. The repeated
+      heading's height is reserved on the page.</responsum>
+  </interrogatio>
+
+</interrogationes>

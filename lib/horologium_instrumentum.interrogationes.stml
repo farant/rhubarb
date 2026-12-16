@@ -1,0 +1,45 @@
+<interrogationes unitas="horologium_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I time a step in a shell script without perl or bc?
+    <responsum symbolum="horologium_instrumentum_exsequi" via="tools/horologium.sh" imperium="bin/ferramenta horologium nunc">Take
+      a reading with bin/ferramenta horologium nunc before and after,
+      then bin/ferramenta horologium differentia FINIS INITIUM gives the
+      interval in seconds. nunc -ms gives whole milliseconds instead.
+      Test scripts usually source tools/horologium.sh, which defines
+      hor_nunc, hor_nunc_ms, hor_differentia, hor_minor and hor_quotiens
+      and falls back to whole seconds from date when the binary is not
+      built yet (it decides once, when first sourced, so readings from
+      the two clocks are never mixed). nunc reads the MONOTONIC clock,
+      not the time of day: readings from different processes compare,
+      but on the Mac it does not advance while the machine
+      sleeps.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what number format does the horologium tool accept and print?
+    <responsum symbolum="horologium_numerum_legere horologium_numerum_scribere" via="lib/horologium_instrumentum.c">Decimal
+      seconds such as 12.5, -0.25, .5 or 7, with up to 11 digits in the
+      integer part. Arithmetic is done in whole microseconds as s64,
+      with no floating point, so fraction digits after the sixth are
+      CUT OFF, not rounded. Output always has six fraction digits
+      (0.744230) and ends with a newline. quotiens A B [N] prints A / B
+      with N fraction digits (0 to 6, default 1), also truncated toward
+      zero; B of zero is refused. minor A B prints nothing and returns
+      HOROLOGIUM_INSTRUMENTUM_BENE when A is less than B,
+      HOROLOGIUM_INSTRUMENTUM_NON otherwise. A bad verb, bad number or
+      wrong argument count returns HOROLOGIUM_INSTRUMENTUM_USUS with a
+      static message in causa.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use horologium as a general calculator?
+    <responsum symbolum="horologium_instrumentum_exsequi" via="include/horologium_instrumentum.h">No.
+      It has exactly four verbs (nunc, differentia, minor, quotiens) and
+      no expressions. It exists to replace perl -MTime::HiRes for clock
+      readings and bc for interval arithmetic in the suite scripts, since
+      bc is missing on Windows. differentia does accept several
+      subtrahends: differentia A B C computes A - B - C.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,44 @@
+<interrogationes unitas="cursus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I send a message to an entity and have its handler run?
+    <responsum symbolum="cursus_creare cursus_mittere cursus_mittere_simplex cursus_processare" via="include/cursus.h lib/cursus.c">Create
+      the bus with cursus_creare(piscina, tractator, repositorium,
+      intern) (NIHIL on failure). Register handlers in the
+      RegistrumTractatoris by entity genus and message genus. Enqueue
+      with cursus_mittere(cursus, mittens_id, destinatio_id, genus,
+      datum): mittens_id may be NIHIL, genus is a C string, datum a
+      TabulaDispersa payload or NIHIL (cursus_mittere_simplex is the
+      no-payload form). Sending only enqueues: nothing runs until you
+      call cursus_processare(cursus, maximus), which handles at most
+      maximus messages and returns how many it took. Note the
+      header's EXEMPLUM omits the mittens_id argument; the real call
+      takes five arguments.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why was my message counted as processed but nothing happened?
+    <responsum symbolum="cursus_processare" via="lib/cursus.c">When
+      a message is taken off the queue it is looked up in the entity
+      repository by destination id: if the entity does not exist the
+      message is silently dropped, and if no handler is registered for
+      that (entity genus, message genus) pair it is a no-op. Both still
+      count toward the number cursus_processare returns. Also note the
+      order: it walks the mailboxes in hash-table order and empties
+      each one (up to the limit) before moving on, so there is no
+      global FIFO across entities, only per entity.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free or reuse the payload table after cursus_mittere returns?
+    <responsum symbolum="cursus_mittere cursus_vacare" via="lib/cursus.c">No.
+      Despite the comment in the code saying copy, the message stores
+      the TabulaDispersa pointer itself, so the payload must live
+      until the message is handled. Messages and mailboxes are
+      allocated in the bus's piscina and live as long as it does;
+      mailboxes are created lazily on the first message to an entity
+      (cursus_habet_capsam is FALSUM before that). cursus_vacare
+      empties all mailboxes without handling anything.</responsum>
+  </interrogatio>
+
+</interrogationes>

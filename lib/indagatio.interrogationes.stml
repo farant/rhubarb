@@ -1,0 +1,55 @@
+<interrogationes unitas="indagatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a full-text search across all the house data?
+    <responsum symbolum="indagatio_creare indagatio_quaerere IndagatioPetitio IndagatioFructus IndagatioGrex indagatio_error conspectus_parare" via="lib/vicus_applicatio.c">Build
+      and PREPARE a ConspectusRegistrum first (register the searchable
+      kinds, e.g. with indagatio_genera_registrare, then
+      conspectus_parare), then indagatio_creare(piscina, registrum). It
+      finds the searchable kinds itself and installs listeners, but
+      builds nothing yet. Fill an IndagatioPetitio: verba is what the
+      person typed; conspectus empty means all groups; clavis empty
+      means all keys; pagina 0 is the first page (paging applies only
+      when one conspectus is given); capacitas 0 means 10 hits per
+      group or page; ordo INDAGATIO_ORDO_OPTIMUS (best hit first, bm25
+      with the title weighted) or INDAGATIO_ORDO_ALPHABETICUS. Call
+      indagatio_quaerere(ix, &amp;petitio, piscina): the first call builds
+      the index. The result has greges, one IndagatioGrex per kind with
+      the total count and its hits; each hit has titulus, contextus,
+      semita and an excerptum of IndagatioPars with congruit set on the
+      matched words. NIHIL means the index failed; indagatio_error
+      says why. lib/vicus_applicatio.c wires this up for the
+      vicus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a user's search text cause an FTS5 syntax error?
+    <responsum symbolum="indagatio_verba_formare" via="lib/indagatio.c">No.
+      indagatio_verba_formare splits the text on whitespace, drops
+      pieces with no letter, digit or non-ASCII byte, doubles any
+      double-quote inside a piece, wraps each piece in quotes and adds
+      a prefix asterisk, then joins them with spaces. FTS5 operators
+      typed by the user are therefore plain words, every query is valid
+      syntax, and every word matches as a prefix. Text with no words
+      gives an empty expression, and indagatio_quaerere then returns an
+      empty result rather than an error.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what keeps the search index up to date, and is it stored anywhere?
+    <responsum symbolum="indagatio_renovare indagatio_verificare indagatio_mensura IndagatioMensura indagatio_destruere" via="include/indagatio.h">The
+      index is DERIVED: it lives in memory only, is built on the first
+      query, and is never written to the volume. Listeners on the
+      registry mark changed keys dirty; their rows are rewritten before
+      the next query, or earlier when you call indagatio_renovare(ix) on
+      an idle tick (it returns how many rows it rewrote). There are no
+      threads: everything happens inside the call.
+      indagatio_verificare(ix, discrepantes) rebuilds a second index
+      from scratch and compares row by row, returning the number that
+      differ (pass NIHIL if you do not want the list).
+      indagatio_mensura reports row count, rewrites since creation,
+      version and whether it is built. indagatio_destruere closes the
+      index, removes the listeners and frees its arenas.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,41 @@
+<interrogationes unitas="tls_bearssl">
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I call tls_bearssl_connectere directly?
+    <responsum symbolum="tls_bearssl_connectere tls_connectere_cum_optionibus TlsOptiones" via="include/tls_bearssl.h include/tls.h">No.
+      This backend is internal: only lib/tls.c includes it. Each
+      tls_bearssl_* function has the contract of the tls.h function with
+      the same name minus 'bearssl'. Use tls.h (tls_connectere,
+      tls_connectere_cum_optionibus, tls_mittere, tls_recipere,
+      tls_claudere) and choose the backend there. The engine is BearSSL's
+      TLS 1.2 (vendor/bearssl_amalgama.c) with trust decided by
+      fiducia.h.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I force a connection to use the BearSSL TLS 1.2 backend?
+    <responsum symbolum="tls_vecturam_eligere tls_vectura TlsVectura" via="lib/tls.c">Set
+      vectura = TLS_VECTURA_BEARSSL in your TlsOptiones, or set the
+      environment variable RHUBARB_TLS=bearssl (read per connection);
+      an explicit option wins over the variable. Without either, the
+      house default is the own TLS 1.3 backend, which itself falls back
+      to BearSSL on the same socket when a server answers as TLS 1.2.
+      tls_vectura(connexio) tells you which backend a connection ended
+      up on. BearSSL here accepts TLS 1.2 only, with AEAD suites; 1.1
+      and older servers are refused.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is tls_bearssl_incipere_signo for?
+    <responsum symbolum="tls_bearssl_incipere_signo" via="include/tls_bearssl.h lib/tls_tls13.worklog.md">It
+      is the downgrade path. When the TLS 1.3 backend hears a TLS 1.2
+      answer, lib/tls.c reconnects the same socket and finishes the
+      handshake with BearSSL through this call. After the handshake it
+      checks server_random for the DOWNGRD marker; if found, the
+      connection fails with a refusal saying the host knows TLS 1.3,
+      since a real 1.3 server only sets it when something forced 1.2.
+      obstruens VERUM runs the whole handshake here with the socket
+      timeouts, like connectere.</responsum>
+  </interrogatio>
+
+</interrogationes>

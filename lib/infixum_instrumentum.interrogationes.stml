@@ -1,0 +1,45 @@
+<interrogationes unitas="infixum_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I embed a file's bytes into a generated C source file?
+    <responsum symbolum="infixum_instrumentum_octeti" via="tools/cantuale_infigere.sh" imperium="bin/ferramenta infigere">Pipe
+      the file into bin/ferramenta infigere (it reads stdin) between the
+      lines your generator script prints itself: the declaration such as
+      interior constans insignatus character _octeti[] = { before it and
+      }; after it. The tool writes only the body of the array, never the
+      declaration or braces. tools/cantuale_infigere.sh is a complete
+      example: it prints the include, the array opening, runs
+      bin/ferramenta infigere &lt; "$FONS" || exit 2, closes the array,
+      then writes a function that copies the bytes into a piscina as a
+      chorda. From C, call infixum_instrumentum_octeti(introitus,
+      &amp;exitus, piscina) with the whole input as a chorda; exitus is
+      allocated in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what exact text does infigere write, and when does it fail?
+    <responsum symbolum="infixum_instrumentum_octeti INFIXUM_INTROITUS_MAXIMUS" via="lib/infixum_instrumentum.c">Each
+      line holds up to 16 bytes: three spaces, then for every byte the
+      six characters " 0xHH," in lower-case hex. After the data comes a
+      final line of three spaces alone and a newline, even when the
+      input is empty (empty input gives exactly three spaces and a
+      newline). The format is fixed because generated files are
+      committed: changing one byte of it changes every generated file.
+      The function returns FALSUM, with exitus set to NIHIL and length
+      0, when the input is longer than INFIXUM_INTROITUS_MAXIMUS (512 *
+      1024 * 1024 bytes, since the output is about seven bytes per
+      input byte and must fit an i32 length) or when the piscina
+      allocation fails.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there a C tool for this instead of od and awk?
+    <responsum symbolum="infixum_instrumentum_octeti" via="include/infixum_instrumentum.h">Ten
+      generator scripts (tools/*_infigere.sh) each carried their own od
+      | awk line, and BSD od and GNU od end their output differently,
+      so the generated files were not the same on every host. One
+      in-house tool gives byte-identical output on macOS, Linux and
+      Windows.</responsum>
+  </interrogatio>
+
+</interrogationes>

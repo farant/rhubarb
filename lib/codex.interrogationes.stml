@@ -1,0 +1,49 @@
+<interrogationes unitas="codex">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read the chapters of an EPUB as plain text?
+    <responsum symbolum="codex_aperire codex_numerus_capitum codex_caput_titulus codex_caput_legere CodexCaput CodexClausula" via="probationes/probatio_codex.c">Read
+      the whole .epub file into a chorda, then codex_aperire(datum,
+      piscina, intern, &amp;vitium); intern must not be NIHIL, and on any
+      failure (not a zip, no rootfile in META-INF/container.xml, package
+      without metadata, manifest or spine) it returns NIHIL with an
+      English reason in vitium. codex_titulus, codex_auctor,
+      codex_lingua and codex_identitas give the metadata. Chapters run
+      0 to codex_numerus_capitum - 1: one per table-of-contents entry
+      plus a prooemium before the first (empty titulus).
+      codex_caput_titulus(c, k) is cheap (no chapter read);
+      codex_caput_legere(c, k, piscina, &amp;vitium) builds the
+      CodexCaput in that piscina. Its textus is the chapter's blocks in
+      document order joined by a blank line, with whitespace collapsed
+      and inline tags reduced to text; clausulae is a Xar of
+      CodexClausula (TITULUS, PARAGRAPHUS, VERSUS) with byte ranges into
+      textus. Image-only cover pages are skipped.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split a chapter into sentences and let the reader fix bad splits?
+    <responsum symbolum="codex_sententiae CodexEmendatio CodexSententia" via="include/codex.h">codex_sententiae(caput,
+      emendationes, numerus, piscina) returns a Xar of CodexSententia
+      (initium, finis as bytes in the chapter text, plus the clausula
+      index). A title is one sentence, verse is one per line,
+      paragraphs go through sententia_fissio. Corrections are data:
+      CODEX_FINDERE at a position strictly inside a sentence starts a
+      new sentence there (at the first non-space), CODEX_IUNGERE at a
+      sentence's initium joins it with the next one in the SAME block.
+      All splits are applied before joins, the order of the array does
+      not matter, and anything else (unknown position, block end,
+      duplicate) changes nothing. initium is the sentence's identity,
+      so store it, not an index.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I find a saved sentence again after the text changes a little?
+    <responsum symbolum="codex_reperire" via="include/codex.h">Yes,
+      within limits. Save the sentence's initium and its first bytes as
+      a vestigium; codex_reperire(caput, positio, vestigium) returns
+      positio if the text there still matches, otherwise searches
+      nearby (plus or minus 1000 bytes) and returns the found offset,
+      or -1 when nothing matches.</responsum>
+  </interrogatio>
+
+</interrogationes>

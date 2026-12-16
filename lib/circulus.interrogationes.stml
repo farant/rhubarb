@@ -1,0 +1,36 @@
+<interrogationes unitas="circulus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pass fixed-size messages from one thread to another without a lock?
+    <responsum symbolum="Circulus circulus_parare circulus_scribere circulus_legere" via="include/circulus.h">Declare
+      a Circulus by value, allocate its slots yourself (capacitas x
+      mensura bytes, for example from a piscina), then call
+      circulus_parare(&amp;c, memoria, capacitas, mensura). capacitas
+      must be a power of two and not 0, mensura not 0 and memoria not
+      NIHIL, or it returns FALSUM. The writer thread calls
+      circulus_scribere(&amp;c, &amp;elementum), which copies mensura
+      bytes in; the reader thread loops on circulus_legere(&amp;c,
+      &amp;elementum), which copies the oldest element out. Exactly ONE
+      writer and ONE reader: the writer alone moves caput, the reader
+      alone moves cauda, each publishing its index with
+      atomus_publicare after the copy, so the reader never sees a
+      half-written slot. Nothing allocates, blocks or locks after
+      circulus_parare, which is why it is safe on the real-time sound
+      thread. Touch the struct only through the functions.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when the ring is full or empty?
+    <responsum symbolum="circulus_scribere circulus_legere circulus_numerus" via="lib/circulus.c">Nothing
+      waits. circulus_scribere returns FALSUM at once when caput minus
+      cauda has reached capacitas and writes nothing, so the caller
+      decides what to do with the lost element (count it, drop it);
+      circulus_legere returns FALSUM at once when the ring is empty.
+      circulus_numerus gives written-but-unread elements; while the
+      other thread is moving it is only an estimate, exact when that
+      thread is quiet. The indices are free-running unsigned counters,
+      so wrap-around past 2^32 is defined and the slot is index AND
+      (capacitas - 1).</responsum>
+  </interrogatio>
+
+</interrogationes>

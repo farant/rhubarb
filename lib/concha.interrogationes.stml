@@ -1,0 +1,41 @@
+<interrogationes unitas="concha">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start a windowed widget app with concha?
+    <responsum symbolum="concha_creare concha_registrare_commandi concha_registrare_widget concha_currere ConchaConfiguratio" via="lib/concha.c">Fill
+      a ConchaConfiguratio (titulus, latitudo and altitudo in pixels,
+      via_persistentia), call concha_creare(&amp;config) and, if it is not
+      NIHIL, register your commands with concha_registrare_commandi(c,
+      nomen_cmd, functio, datum) and widget types with
+      concha_registrare_widget(c, titulus, factory) BEFORE
+      concha_currere(c). concha_creare builds everything itself: a 2 MB
+      dynamic piscina, the global internamentum, persistence, the
+      entity repository, the widget context, ten screens and the
+      window, and registers the default layout widgets and the date
+      command. via_persistentia NIHIL keeps state in memory; a path
+      makes a log file there (its directory is created if needed).
+      concha_currere blocks until the window closes and returns 0, or 1
+      if the concha was incomplete.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep using the Concha pointer after concha_currere returns?
+    <responsum symbolum="concha_currere concha_piscina" via="lib/concha.c">No.
+      On a clean exit concha_currere saves all screens, destroys the
+      window and then destroys the concha's own piscina, which holds the
+      Concha itself and everything reached through concha_piscina,
+      concha_repositorium, concha_schirmata and concha_libro. Anything
+      you need afterwards must be copied out before the loop ends (or
+      kept in persistence).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I set a custom STML layout for one screen with concha_ponere_layout?
+    <responsum symbolum="concha_ponere_layout" via="lib/concha.c">Not
+      yet. The header says it sets the layout for screen 0 to 9, but the
+      body is a TODO: it ignores schirma_index and stml and returns
+      VERUM whenever concha, its schirmata and stml are non-NIHIL. The
+      screens build their layouts automatically.</responsum>
+  </interrogatio>
+
+</interrogationes>

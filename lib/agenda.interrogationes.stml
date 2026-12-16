@@ -1,0 +1,54 @@
+<interrogationes unitas="agenda">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I create a to-do item, give it a day and tags, and mark it done?
+    <responsum symbolum="agenda_aperire agenda_rem_creare agenda_diem_ponere agenda_rubricas_ponere agenda_perficere Dies" via="include/agenda.h">Open
+      the document: agenda_aperire(piscina, intern, volumen, spatium,
+      intervallum) (spatium empty = the bare volume; intervallum 0 or
+      less = a checkpoint every 64 acts; nothing is written until the
+      first act). id = agenda_rem_creare(doc, titulus) returns the new
+      ULID id interned in intern (valid while intern lives), or an empty
+      chorda if refused (empty title, bad or duplicate minted id). Then
+      agenda_diem_ponere(doc, id, &amp;dies) (NIHIL = no day),
+      agenda_rubricas_ponere(doc, id, rubricae) with space-separated
+      kebab-case tags that REPLACE the whole set (sorted and
+      de-duplicated), and agenda_perficere(doc, id, dies). Each act
+      returns its sequence number, or 0 if refused (item missing or
+      deleted, bad tag, empty title) and then nothing is appended. Dies
+      is year, month 1-12, day 1-31. The library never reads the clock:
+      today is always an argument.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is stored, and how long are AgendaRes pointers valid?
+    <responsum symbolum="AgendaRes agenda_res agenda_res_index agenda_numerus_rerum agenda_revocare agenda_reficere agenda_verificare" via="lib/agenda.worklog.md">Only
+      acts are stored, as an append-only history (genus agenda) in the
+      volumen: nova, titulus, dies, rubricae, nota, perfecta, aperta,
+      deleta. The items are a projection rebuilt by replaying acts, so
+      every pointer you get (agenda_res, agenda_res_index, the Xar
+      queries) is valid only until the next change: a new act,
+      agenda_revocare (undo) or agenda_reficere (redo). Copy what you
+      need to keep. Items come in CREATION order, never id order (old
+      decimal ids such as 17 still work as text, and 9 sorts after 17).
+      AgendaRes.ordo is the creation ordinal (deleted ones counted), not
+      an identity. A deleted item accepts no further act, and its id is
+      never reused. agenda_verificare replays from scratch and compares
+      seals.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get what a calendar month or a day view needs?
+    <responsum symbolum="agenda_signa_mensis AgendaSignum agenda_res_diei agenda_perfectae_die agenda_apertae agenda_perfectae agenda_rubricae" via="include/agenda.h">For
+      a month grid: AgendaSignum signa[31]; agenda_signa_mensis(doc,
+      annus, mensis, signa) fills signa[d - 1] for day d with assignatae
+      (items scheduled that day, done included), apertae (of those, not
+      done) and perfectae (items completed that day); FALSUM for a bad
+      month. For a day: agenda_res_diei(doc, dies, piscina) and
+      agenda_perfectae_die(doc, dies, piscina), each an Xar of constans
+      AgendaRes pointers in your piscina. agenda_apertae lists every
+      unfinished item (with or without a day; an open item never drops
+      off), agenda_perfectae every finished one, newest completion
+      first, and agenda_rubricae the distinct tags in use.</responsum>
+  </interrogatio>
+
+</interrogationes>

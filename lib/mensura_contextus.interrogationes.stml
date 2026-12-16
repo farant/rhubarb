@@ -1,0 +1,43 @@
+<interrogationes unitas="mensura_contextus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I fill a run record with the commit, branch and machine without calling git every time?
+    <responsum symbolum="mensura_contextum_parare CursusInitium" via="include/mensura_contextus.h lib/mensura_contextus.c">Call
+      mensura_contextum_parare(initium, piscina). If MENSOR_COMMISSUM is
+      not in the environment it runs git once in the working tree,
+      computes commit, dirty flag, branch and tree, and setenv()s
+      MENSOR_COMMISSUM, MENSOR_SORDIDUM, MENSOR_RAMUS, MENSOR_ARBOR and
+      MENSOR_MACHINA (machina_nota identity) so every child process
+      inherits them; a session id goes into MENSOR_SESSIO if missing.
+      It then fills sessio, parens, commissum, sordidum, ramus, arbor,
+      machina and vocator from the environment. vocator is
+      MENSOR_VOCATOR if set, else agens under Claude Code (CLAUDECODE
+      set), else homo. Outside a repository the fields are empty and
+      nothing fails. Strings live in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I record the context of a different tree than the one the session runs in?
+    <responsum symbolum="mensura_contextum_arboris" via="include/mensura_contextus.h">Use
+      mensura_contextum_arboris(initium, via_arboris, piscina). It sets
+      arbor, HEAD commit, branch and dirty flag for that path and
+      returns VERUM if it is a repository, FALSUM with empty fields
+      otherwise. Unlike mensura_contextum_parare it does not read or
+      touch the environment, so it is right for a producer judging a
+      fixture root (bin/fabrica does this).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>where are run measurements stored on disk?
+    <responsum symbolum="mensura_diarium_cursuum mensura_diurna_radix mensura_diurna_aperire" via="include/mensura_contextus.h" imperium="bin/mensor">The
+      run journal path is mensura_diarium_cursuum(piscina):
+      MENSOR_DIARIUM, else ~/.rhubarb/mensurae.diarium (not /tmp, so it
+      survives a reboot). The store of run acts is
+      mensura_diurna_radix(piscina): MENSOR_DIURNA, else
+      ~/.rhubarb/diurna; mensura_diurna_aperire(piscina) opens it as a
+      Diurna keyed by run id and returns NIHIL if it cannot be opened.
+      Set the environment variables to point tests at a scratch
+      location. bin/mensor is the command-line reader.</responsum>
+  </interrogatio>
+
+</interrogationes>

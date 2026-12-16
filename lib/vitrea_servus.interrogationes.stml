@@ -1,0 +1,49 @@
+<interrogationes unitas="vitrea_servus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I serve a vitrea app over HTTP instead of in a WebKit window?
+    <responsum symbolum="vitrea_servus_creare VitreaServusConfiguratio vitrea_servus_currere vitrea_servus_portus vitrea_servus_destruere InternuntiusPraebitor" via="include/vitrea_servus.h">Write
+      your methods once in an InternuntiusPraebitor function (it
+      receives the Internuntius, the modus and your datum, and calls
+      internuntius_praebere for each method). Fill a
+      VitreaServusConfiguratio with the capsula of page assets, that
+      praebitor and its datum, and call vitrea_servus_creare(piscina,
+      cfg). Every capsula file is registered as one path (via_initialis
+      NIHIL means index.html), the provider is called in PUBLICUS mode,
+      and the page is served with a fetch-based internuntius script
+      injected into its head, so the page code is unchanged. portus 0
+      picks a free port; read it with vitrea_servus_portus. Then
+      vitrea_servus_currere runs until vitrea_servus_sistere, or call
+      vitrea_servus_gressus(servus, ms) from your own loop; it returns
+      FALSUM after sistere. Returns NIHIL if binding or the provider
+      fails.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I expose the server beyond localhost, and how is it protected?
+    <responsum symbolum="VitreaServusConfiguratio vitrea_servus_creare" via="lib/vitrea_servus.c lib/vitrea_servus.worklog.md">Yes,
+      but only with a tessera. hospes NIHIL binds 127.0.0.1; setting
+      hospes (for example 0.0.0.0) without a tessera of at least 32
+      characters makes vitrea_servus_creare refuse and return NIHIL with
+      the reason on stderr. With a tessera set, assets and the bridge
+      need the vitrea cookie, otherwise 401. Opening a page with
+      ?clavis= and the right value sets that cookie (HttpOnly,
+      SameSite=Strict) and redirects to the bare path so the secret
+      leaves the address bar; a wrong value gets 401. Bridge POSTs to
+      /internuntius must also carry the X-Vitrea header or get 403; the
+      injected script sends it. With no tessera the guard is off.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can my app push events to the page over this transport?
+    <responsum symbolum="vitrea_servus_internuntius" via="include/vitrea_servus.h lib/vitrea_servus.c">No.
+      HTTP here is request and response only, so
+      internuntius_eventum_mittere does not reach the page. Rather than
+      fail silently, the injected script's audire logs a loud console error saying the listener will never be called.
+      The named fix is SSE (an /eventus endpoint with EventSource), not
+      built yet. The server is single-threaded and each handler finishes
+      before the next request, which is why one response slot is
+      enough.</responsum>
+  </interrogatio>
+
+</interrogationes>

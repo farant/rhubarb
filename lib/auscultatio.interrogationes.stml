@@ -1,0 +1,51 @@
+<interrogationes unitas="auscultatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a song for clipping or a silent bar without listening to it?
+    <responsum symbolum="auscultatio_reddere auscultatio_metiri AuscultatioSummarium AUSCULTATIO_TACITUM" via="include/auscultatio.h tools/auditio.c">Render
+      offline, then measure: auscultatio_reddere(carmen, NIHIL,
+      piscina, &amp;exempla, &amp;quadra) (NIHIL = the default
+      instrument resolver) gives interleaved stereo f32 frames in the
+      piscina, then auscultatio_metiri(carmen, exempla, quadra, piscina,
+      &amp;s). Read s.apex (largest absolute sample), s.tonsa (samples
+      with absolute value strictly above 1.0; exactly 1.0 is legal
+      because the limiter puts peaks there), s.rms for the whole song,
+      and s.mensurae[m - 1] for bar m (1-based) of s.numerus bars.
+      Values are linear amplitude: 1.0 = 0 dBFS, and a bar is silent
+      below AUSCULTATIO_TACITUM (0.001, -60 dBFS). Both return FALSUM
+      only when memory runs out. The render is deterministic and frame
+      0 is tick 0 (the start margin is cut), so bars come straight from
+      the song's tempo map.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find bars where a part should sound but is silent (missing instrument, gain 0)?
+    <responsum symbolum="auscultatio_tacitae auscultatio_partem auscultatio_partis_tacitae" via="lib/auscultatio.worklog.md">For
+      the whole mix: auscultatio_tacitae(carmen, &amp;summarium, mensurae,
+      capacitas) returns the TOTAL number of bars (1-based) where some
+      non-muted part has a note (only solo parts count if any part is
+      solo) but the bar measures silent; it writes at most capacitas of
+      them, so a return larger than capacitas means the list was cut.
+      For one part: auscultatio_partem(carmen, pars, NIHIL, piscina,
+      &amp;s) renders and measures that part alone (FALSUM for an index
+      out of range), then auscultatio_partis_tacitae(carmen, pars, &amp;s,
+      mensurae, capacitas) lists that part's sounding-but-silent bars;
+      an out-of-range part gives 0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the rendered buffer longer than the song?
+    <responsum symbolum="auscultatio_reddere auscultatio_reddere_censum AUSCULTATIO_CAUDA AUSCULTATIO_CAUDA_MAXIMA" via="lib/auscultatio.worklog.md">The
+      render runs until the whole song is out AND no voice is still
+      sounding, so release and reverb tails are included. The buffer
+      starts at song plus AUSCULTATIO_CAUDA (2 seconds) and doubles
+      while something is still alive, capped at song plus
+      AUSCULTATIO_CAUDA_MAXIMA (20 seconds) as a guard against a sound
+      that never ends. Bars past the samples count as silence in
+      metiri, and each bar's energy is divided by the full bar length.
+      auscultatio_reddere_censum does the same render and also fills a
+      MixturaCensus from the mix limiter (peak before the limiter, how
+      much was limited); pass NIHIL to skip it.</responsum>
+  </interrogatio>
+
+</interrogationes>

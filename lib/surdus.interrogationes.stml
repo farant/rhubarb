@@ -1,0 +1,34 @@
+<interrogationes unitas="surdus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find the exact sign of something like 99 - 70 sqrt 2?
+    <responsum symbolum="surdi_spatium surdus_basis surdus_ex_s64 surdus_subtrahe surdus_signum" via="include/surdus.h">First
+      fix the field: surdi_spatium(primi, numerus, &amp;sp) with up to 3
+      distinct primes in strictly increasing order, each below 32768
+      (FALSUM otherwise). A Surdus is a value type, sum of integer s64
+      coefficients times sqrt of products of those primes, indexed by a
+      bit mask (bit i means primi[i]). Make terms with surdus_basis(&amp;sp,
+      selectio, c, &amp;x) (selectio 1 = sqrt of the first prime) and
+      integers with surdus_ex_s64. Combine with surdus_adde,
+      surdus_subtrahe, surdus_scala, surdus_multiplica, then
+      surdus_signum(&amp;sp, x, &amp;s) writes -1, 0 or +1. No piscina,
+      no allocation.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does surdus_signum sometimes return FALSUM?
+    <responsum symbolum="surdus_signum surdus_compara surdus_multiplica" via="lib/surdus.worklog.md">It
+      refuses rather than guesses. The sign is decided in three exact
+      tiers: zero when all coefficients are zero; a certified double
+      filter when the float value is clearly beyond its proven error
+      bound; otherwise recursive squaring in checked s64. FALSUM means
+      that squaring would overflow s64 (typically a very small non-zero
+      value with large coefficients, such as a Pell unit), or a
+      coefficient outside the field's basis is non-zero. The caller then
+      falls back to the bignum route (extensio); the library never does
+      that internally, so the hot path never allocates. All arithmetic
+      calls also return FALSUM on s64 overflow and leave the output
+      untouched. For rationals, scale to integers first.</responsum>
+  </interrogatio>
+
+</interrogationes>

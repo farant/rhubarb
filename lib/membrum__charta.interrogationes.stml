@@ -1,0 +1,42 @@
+<interrogationes unitas="membrum__charta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a notes pad for the selected day inside my pane?
+    <responsum symbolum="charta_montare Charta charta_componere charta_umbram_pingere charta_area" via="include/membrum__charta.h">Keep
+      a Charta in your pane's private context (the scribe's registers
+      point into it, so never copy the struct). Mount it once with
+      charta_montare(c, piscina, intern, volumen, hospes, actiones,
+      figurae, id, clavis, latitudo, altitudo, systemata): id is a scriba
+      id unique in the volume (for example c1_notae), clavis is the
+      book's key prefix in the volume (for example dies/2026-10-15, at
+      most CHARTA_CLAVIS_MAXIMA bytes), and latitudo x altitudo is the
+      expected place in pixels, used to size new pages. A NIHIL volumen
+      returns VERUM but leaves the charta unmounted, and the other calls
+      then do nothing. Each frame call charta_umbram_pingere first (flat
+      shadow), then charta_componere to add the scriba as a child of
+      your root; charta_area(c, locus) tells you the exact rectangle.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I switch the notes pad to another day or person?
+    <responsum symbolum="charta_clavem_ponere" via="include/membrum__charta.h">Call
+      charta_clavem_ponere(c, motus, clavis, latitudo, altitudo) with the
+      new key. If the key really changed it first flushes any pending
+      gesture from motus into the repository (pass a non-NIHIL motus for
+      that), then opens the other book, and returns VERUM; same key
+      returns FALSUM and nothing happens.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what must the host do every tick while a charta is shown?
+    <responsum symbolum="charta_focata charta_reficere charta_occupata charta_gestum_ponere" via="include/membrum__charta.h">Check
+      charta_focata(c, motus) before handling keys: when VERUM, focus is
+      inside the scribe, so leave the keys to the scribe and dispatcher.
+      On each pulse call charta_reficere(c) (VERUM if the view changed),
+      then charta_gestum_ponere(c, motus) to hand the scribe's pending
+      gesture to the Motus. charta_occupata(c) is VERUM while the scribe
+      has work or a deferred command pending, which means the host must
+      keep pulsing often instead of going idle.</responsum>
+  </interrogatio>
+
+</interrogationes>

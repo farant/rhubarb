@@ -1,0 +1,50 @@
+<interrogationes unitas="conservatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a field of my pane survive an app restart?
+    <responsum symbolum="conservatio_ramum_addere ORGANUM_VITA_PERSISTENS" via="lib/organum_montatio.c apps/lector/organum.stml">Mark
+      the field vita="persistens" in the pane's organum.stml manifest
+      (see apps/lector/organum.stml). You normally do not call this
+      library yourself: the mount code in lib/organum_montatio.c calls
+      conservatio_ramum_addere for every branch after
+      insula_ramum_initiare and BEFORE the owners (domini) are read, as
+      long as the app's systemata carry a Conservatio. From then on,
+      every successful write through the gate re-saves each registered
+      branch at or under the written path whose persistent part
+      changed. Fields marked transiens are never saved; a field that
+      just re-measures something each run (window size) should be
+      transiens, since restoring it could only be stale.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I wire persistence into a new app?
+    <responsum symbolum="conservatio_creare Conservatio" via="lib/vicus.c lib/pictor_applicatio.c">Call
+      conservatio_creare(piscina, intern, volumen, repo) once, before
+      the root branch is mounted, and store the result in the
+      systemata you pass to the mount code (vicus.c and
+      pictor_applicatio.c are the models). It installs itself as the
+      repository's single actarius (the after-write hook), so it
+      returns NIHIL if the repository already has an actarius, or if
+      any argument is NIHIL. State lives in the volume's praesentia
+      (volumen_praesens_*) under the key status/ followed by the
+      branch's key, not in the acts log. Passing a NIHIL Conservatio
+      to the mount code means no persistence, which is what tests
+      do.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when the saved state no longer matches the manifest?
+    <responsum symbolum="conservatio_ramum_addere" via="lib/conservatio.c">Restore
+      acts as a migration: saved fields that are unknown or no longer
+      persistent are dropped, fields with nothing saved keep their
+      initial value, and the restore write goes through the gate like
+      any other, so if the canon refuses it the saved state is skipped
+      with a message on stderr and mounting continues. A saved value
+      whose form or version is unknown is also skipped with a message.
+      Version 1 values (durabilis and ephemera children) are read and
+      merged, ephemera winning. conservatio_ramum_addere returns the
+      number of fields whose value actually CHANGED on restore (equal
+      values are not counted) and 0 on bad arguments.</responsum>
+  </interrogatio>
+
+</interrogationes>

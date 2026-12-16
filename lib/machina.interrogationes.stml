@@ -1,0 +1,47 @@
+<interrogationes unitas="machina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tag a measurement with the machine it ran on?
+    <responsum symbolum="machina_identitas machina_nota MachinaNota MACHINA_IDENTITAS_LONGITUDO" via="include/machina.h">Call
+      machina_identitas(piscina) for a 16-character lowercase hex chorda
+      (MACHINA_IDENTITAS_LONGITUDO), allocated in the piscina. It is the
+      SHA-256 of a stable platform source (gethostuuid on macOS,
+      /etc/machine-id on Linux, MachineGuid in the Windows registry, a
+      once-written file under HOME on Android and iOS) cut to 16 hex
+      letters; the source itself is never emitted, so the id is safe to
+      commit. For the rough conditions as well, machina_nota(piscina)
+      returns a MachinaNota by value: valida, identitas, systema (for
+      example Darwin 23.6.0), architectura (for example arm64), nuclei
+      and causa (why, when valida is FALSUM).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does machina_identitas return an empty chorda instead of something like unknown?
+    <responsum symbolum="machina_identitas machina_identitas_ex_fonte" via="include/machina.h lib/machina.c">On
+      purpose (the header's RECUSAT, NON DEGENERAT section). A constant
+      fallback id would pour the measurements of every machine without
+      a source into one bucket, which is the exact mistake the library
+      exists to prevent. So when no source answers you get datum NIHIL,
+      mensura 0, and the caller must check mensura before using it.
+      machina_identitas_ex_fonte(fons, piscina) is the pure core: it
+      returns empty for a NIHIL piscina or an empty fons, otherwise the
+      truncated hash, so tests can prove two different sources give two
+      different ids.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a machine a persistent id when the system has none?
+    <responsum symbolum="machina_identitas_ex_plagula" via="lib/machina.c">Call
+      machina_identitas_ex_plagula(via, piscina) with a file path whose
+      directory already exists (the function does not create it). Under
+      a lock file via.sera it writes 16 random bytes as 32 hex letters
+      to via.novum (fsync, mode 0600) and renames it into place if via
+      is missing, then reads via and hashes it like any other source.
+      A file present but shorter than 16 bytes gives an empty chorda and
+      is NEVER rewritten, because a changed id would mix two machines'
+      records. Empty is also returned for a NIHIL via or piscina, a path
+      longer than about 500 bytes, a lock that cannot be taken, or a
+      failed write.</responsum>
+  </interrogatio>
+
+</interrogationes>

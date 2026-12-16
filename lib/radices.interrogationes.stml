@@ -1,0 +1,48 @@
+<interrogationes unitas="radices">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find the real roots of an integer polynomial exactly?
+    <responsum symbolum="radices_reales radix_ad_chordam RadixRealis polynomium_ex_chorda" via="include/radices.h probationes/probatio_radices.c">Build
+      the polynomial (for example polynomium_ex_chorda(textus, 't',
+      piscina, pointer to a Polynomium)), then call radices_reales(f,
+      piscina, pointer to RadixRealis pointer, pointer to i32 count). You
+      get every DISTINCT real root in increasing order (multiplicity is
+      dropped), allocated in your piscina; count 0 means none. It returns
+      FALSUM for the zero polynomial or one with a negative exponent. Each
+      RadixRealis is exact: a square-free primitive polynomial plus an
+      interval (infra, supra) holding exactly that one root; infra equal
+      to supra means the root is that rational number. To print, call
+      radix_ad_chordam(r, digiti, piscina, pointer to chorda): the digits
+      are certain, truncated toward zero (n = 4 for minus sqrt 2 gives
+      -1.4142).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I compare two algebraic roots for exact equality?
+    <responsum symbolum="radix_compara radix_signum_polynomii radix_ex_fractione" via="lib/radices.worklog.md">Yes.
+      radix_compara(a, b, piscina, pointer to s32) writes the exact sign
+      of a minus b, even when a and b come from different polynomials;
+      equality is decided through the common divisor of the two
+      polynomials, never by interval width. It returns FALSUM only when
+      the bisection limit is hit, and then the output is untouched.
+      radix_signum_polynomii(h, a, piscina, pointer to s32) gives the
+      sign of h at the root (0 exactly when a is a root of gcd(f, h)).
+      radix_ex_fractione(q, piscina) turns a rational into a root so it
+      can be compared the same way.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is an interval endpoint of a root sometimes itself a root?
+    <responsum symbolum="RadixRealis radix_angusta" via="include/radices.h">The
+      interval is OPEN and is guaranteed to hold exactly one root of f,
+      the one it stands for; its dyadic endpoints may still be OTHER roots
+      of f (sqrt 3 can sit in (1, 2) where 1 and 2 are also roots). Also,
+      infra equal to supra implies a rational root, but a rational root
+      can still be held as an interval (1/5 from 5t - 1). Narrow one with
+      radix_angusta(a, latitudo, piscina, pointer to RadixRealis); a
+      rational root stays a point. Results live in your piscina; the
+      temporary work uses its own piscinae that are created and
+      destroyed inside each call.</responsum>
+  </interrogatio>
+
+</interrogationes>

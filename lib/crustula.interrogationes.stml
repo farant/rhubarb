@@ -1,0 +1,51 @@
+<interrogationes unitas="crustula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read one cookie out of a request's Cookie header?
+    <responsum symbolum="crustulum_valor" via="include/crustula.h">Call
+      crustulum_valor(caput, titulus) with the Cookie header value as a
+      chorda (for example "a=1; b=2") and the cookie name as a C
+      string. It returns a chorda that points INTO the header itself
+      (no copy, not NUL-terminated), so it lives only as long as the
+      header bytes do. A missing cookie gives datum NIHIL; a cookie
+      that is present but empty gives a non-NIHIL datum with mensura 0,
+      so test datum, not mensura, to tell the two apart. Pairs are
+      split on ';', spaces and tabs around names and values are
+      skipped, one pair of surrounding double quotes is removed, pairs
+      with no '=' or no name are ignored, and the FIRST matching pair
+      wins. The name match is exact and case-sensitive.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a Set-Cookie header value?
+    <responsum symbolum="crustulum_scribere CrustulumOptiones CrustulumEadem" via="lib/crustula.c">Fill
+      a CrustulumOptiones (max_aetas_s, via, dominium, http_solum,
+      securum, eadem) and call crustulum_scribere(titulus, valor,
+      &amp;optiones, piscina); the result is the header value without
+      the leading Set-Cookie: and is allocated in the piscina. Output
+      order is name=value; Max-Age; Path; Domain; Secure; HttpOnly;
+      SameSite, and SameSite is always written (Lax by default). Passing
+      NIHIL for the options gives a session cookie: no Max-Age, Path=/,
+      SameSite=Lax, no HttpOnly or Secure. Watch out: if you zero the
+      struct yourself, max_aetas_s is 0, which WRITES Max-Age=0 and
+      deletes the cookie in the browser; set it to -1 for a session
+      cookie. via NIHIL means "/", dominium NIHIL omits Domain.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did crustulum_scribere give me an empty chorda?
+    <responsum symbolum="crustulum_scribere" via="lib/crustula.c">It
+      refuses rather than escaping or truncating, and a refusal is a
+      chorda with datum NIHIL and mensura 0. The causes: no piscina;
+      a name that is empty or not an RFC 2616 token (control chars,
+      space, non-ASCII, or any of ()&lt;&gt;@,;:\"/[]?={}); a value
+      with a byte outside cookie-octet (control chars, space, double
+      quote, comma, semicolon, backslash, non-ASCII), so encode such
+      values yourself first; a Path or Domain containing a control char
+      or ';'; SameSite=None (CRUSTULUM_EADEM_NULLA) without securum; a
+      name starting __Secure- without securum; or a name starting
+      __Host- without securum, or with a dominium, or with a Path other
+      than "/".</responsum>
+  </interrogatio>
+
+</interrogationes>

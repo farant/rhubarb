@@ -1,0 +1,49 @@
+<interrogationes unitas="recursus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a phrase like every other monday into actual dates?
+    <responsum symbolum="recursus_legere recursus_dies recursus_proximus Recursus" via="include/recursus.h lib/recursus.corpus.stml">Call
+      recursus_legere(phrasis, piscina, pointer to a chorda vitium); it
+      returns an opaque Recursus in the piscina, or NIHIL with vitium set
+      to an English message (pass NIHIL for vitium if you do not want
+      it). Then either recursus_dies(r, prima, ultima, exitus) to append
+      every matching Dies in the inclusive window to a Xar of Dies (it
+      returns how many it added, 0 for an inverted window or an invalid
+      day), or recursus_proximus(r, ab, pointer to Dies) for the first
+      matching day on or after ab (FALSUM when none is found within
+      about eight years). recursus_continet(r, d) tests one day. The
+      library is pure: it never reads the clock, so you pass today in
+      yourself.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does every other monday fail to parse when every monday works?
+    <responsum symbolum="recursus_legere" via="lib/recursus.corpus.stml">An
+      interval of more than one (every other, every 2 weeks, every 3
+      days) needs an anchor day to know which weeks count, so the
+      parser refuses with the message every other monday: from which
+      day? instead of guessing. Add from DATE or starting DATE, with a
+      year: from oct 26 2026 or from 2026-10-26 (from oct 26 alone
+      gives oct 26: add the year). The anchor must itself match: every
+      other monday from oct 27 2026 fails because Oct 27 2026 is a
+      Tuesday. Unknown words are named too (fortnightly gives unknown
+      word fortnightly); the parser never guesses.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what phrases does recursus understand?
+    <responsum symbolum="recursus_legere recursus_scribere" via="lib/recursus.corpus.stml">The
+      corpus file is both the test and the list. Forms include: every
+      day / daily; weekdays and weekends; one or more weekdays (mondays,
+      tues, mon, wed, fri, tuesdays and thursdays); every N weeks or
+      every other week on given weekdays from a date; every N days from
+      a date; the 15th of the month, last day of the month, first
+      monday of the month, last friday of the month. Case, extra spaces
+      and a final full stop are ignored. recursus_scribere(r, piscina)
+      gives the canonical English form (Every other Monday from Mon 26
+      Oct 2026), and reading that form again gives the same rule, so a
+      shown schedule can be typed back. Intervals are capped (weeks at
+      most 52, days at most 366).</responsum>
+  </interrogatio>
+
+</interrogationes>

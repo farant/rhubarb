@@ -1,0 +1,44 @@
+<interrogationes unitas="dimissio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make my popover close on Esc or a click outside?
+    <responsum symbolum="dimissio_ramum_addere organum_dominos_generare" via="apps/pictor/organum.stml lib/organum_montatio.c">Declare
+      the field in the pane's organum.stml with aspectus="popover" and
+      a scriptor (the action that OPENS it), as the palette field in
+      apps/pictor/organum.stml does; the field must live in the insula
+      (sedes insula), others are ignored. The mount code
+      (lib/organum_montatio.c) calls dimissio_ramum_addere for each
+      branch when the app's systemata carry a Dimissio, and collects
+      those fields. Closing a popover means removing that attribute
+      from the branch under the writer name dimissio, so the field's
+      absent state must mean closed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn the dismissal system on in an app?
+    <responsum symbolum="dimissio_creare dimissio_dispensatori_ligare Dimissio" via="lib/pictor_applicatio.c lib/vicus.c">Call
+      dimissio_creare(piscina, intern, repo) (NIHIL if any argument is
+      NIHIL), put it in the systemata used for mounting, and once the
+      dispatcher exists call dimissio_dispensatori_ligare(dimissio, d),
+      which installs its before/after hooks with
+      dispensator_medium_ponere. pictor_applicatio.c does all three;
+      vicus creates it in vicus.c and binds it in
+      vicus_applicatio.c.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what exactly closes an open popover, and what does not?
+    <responsum symbolum="Dimissio" via="include/dimissio.h">Esc
+      closes the active branch's open popover and is consumed, EXCEPT
+      while a gesture is in progress (pointer capture): then the
+      gesture gets that Esc first and the next Esc closes the popover.
+      A press outside the branch's DIALOGUS subtree closes it; inside
+      the same organ the press is consumed, in another organ it passes
+      through. A press on the component whose action opens the field is
+      exempt (that action toggles it itself). A successful component
+      action closes it only when it came from a press (mouse or key);
+      a consumed hover does not. The design assumes one popover per
+      organ.</responsum>
+  </interrogatio>
+
+</interrogationes>

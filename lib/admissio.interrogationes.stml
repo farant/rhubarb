@@ -1,0 +1,58 @@
+<interrogationes unitas="admissio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put OAuth in front of my remote MCP server?
+    <responsum symbolum="AdmissioOptiones admissio_creare admissio_montare AdmissioIntratus admissio_verificator McpVerificator" via="apps/exemplar/exemplar_mcp.c include/admissio.h">Fill
+      an AdmissioOptiones: auctoritas (the issuer URL, no trailing /),
+      audientia (the OAuth resource, the full https URL of your /mcp),
+      scopi (NIHIL-terminated list), lifetimes (0 = 60 s code, 1 h
+      access, 30 d refresh) and nunc_ms (NIHIL = real clock; tests
+      inject one). admissio_creare(volumen, &amp;optiones, piscina)
+      creates its four tables in your volumen if missing (options are
+      copied). admissio_montare(admissio, hospitium, intratus, datum,
+      via_intrandi) adds the routes: the RFC 8414 document,
+      /oauth/register, GET and POST /oauth/authorize, /oauth/token.
+      Login stays the app's: your AdmissioIntratus returns VERUM plus
+      the user and the session's CSRF token, or FALSUM and the user is
+      sent to via_intrandi?redire=... . Finally give admissio_verificator
+      (datum = the Admissio) to mcp_servus_http as its McpVerificator;
+      it maps a bearer token to an McpPersona (user, client, scopes).
+      apps/exemplar/exemplar_mcp.c is the working example.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when a code or refresh token is used twice?
+    <responsum symbolum="admissio_revocare AdmissioConcessio" via="lib/admissio.worklog.md lib/admissio.c">The
+      whole grant dies. A code is burned before any other check, so a
+      failed PKCE attempt consumes it, and replaying a code revokes the
+      grant it produced. Refresh rotates: the old refresh token is marked
+      used and a new pair issued in one transaction; presenting a
+      rotated-out token revokes the whole token family. Tokens are 32
+      random bytes in base64url (ADMISSIO_TESSERA_MENSURA, 43
+      characters); only their SHA-256 is stored and compared in
+      constant time. Expiry is strict: a token at its exact expiry
+      second is refused. A bad client_id or redirect_uri on authorize
+      gives an error PAGE, never a redirect. Refusals are logged one
+      line each (route, error, cause, client) through
+      admissio_acta_ponere, never with a code, token, verifier or CSRF
+      value.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list and revoke a user's connected apps, and keep the tables small?
+    <responsum symbolum="admissio_concessiones admissio_revocare admissio_putare" via="include/admissio.h">admissio_concessiones(admissio,
+      usor, piscina) returns an Xar of AdmissioConcessio (live grants
+      only, oldest first: id, client and its title, scopes, created and
+      last used ms). admissio_revocare(admissio, usor, id) deletes the
+      grant and all its tokens, so the next /mcp call gets 401; it
+      returns FALSUM if the grant is not that user's or already revoked.
+      If the caller holds a volumen transaction, the revocation joins
+      it and is rolled back with it. admissio_putare(admissio) deletes
+      clients more than a day old that never got a grant and returns how
+      many; expired codes and tokens are purged too (not counted). Call
+      it at startup or periodically; dynamic registration (20 per IP
+      per minute, ADMISSIO_INSCRIPTIONES_PER_MINUTUM) otherwise
+      accumulates clients.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,47 @@
+<interrogationes unitas="nomina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I resolve a hostname without blocking the reactor?
+    <responsum symbolum="nomina_quaerere_incipere NominaFinis NominaAddressus" via="include/nomina.h lib/nomina_macos.m">Call
+      nomina_quaerere_incipere(reactor, hospes, portus, finis, datum,
+      piscina, &amp;error). It returns a NominaQuaestio, or NIHIL with
+      *error set (for example hospes vacuus) and nothing registered on
+      the reactor. Your finis callback runs exactly once, later, from
+      the reactor (never inside the incipere call, even for an IP
+      literal, which is answered through a 0 ms timer without any
+      lookup). On success error is empty and addressus holds 1 to
+      NOMINA_ADDRESSUS_MAXIMI (16) raw sockaddr entries with the port
+      ALREADY set, so each can be handed straight to tcp_incipere; on
+      failure numerus is 0 and error names the cause (nomen ignotum or
+      the DNS error). On macOS the lookup is DNSServiceGetAddrInfo (so
+      /etc/hosts, VPN and per-interface DNS apply); on POSIX it is
+      getaddrinfo in a child process whose answer comes back through a
+      pipe.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I cancel a lookup I no longer need?
+    <responsum symbolum="nomina_quaerere_abrumpere" via="include/nomina.h">Call
+      nomina_quaerere_abrumpere(quaestio). After it the finis callback
+      is never called, and the service socket and timers are removed
+      from the reactor (on POSIX the child process is killed and
+      reaped). Calling it after finis already ran, or calling it twice,
+      does nothing, so it is safe in teardown paths.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do the addresses come back alternating IPv6 and IPv4?
+    <responsum symbolum="nomina_familias_alternare NOMINA_MORA_RESOLUTIONIS_MS" via="lib/nomina.c">That
+      is the RFC 8305 section 4 order for Happy Eyeballs connecting:
+      families alternate, starting with the family of the FIRST address,
+      and order within a family is kept. The lookup already applies it
+      before finis; nomina_familias_alternare(addressus, numerus) is
+      public so addresses obtained elsewhere can be ordered the same
+      way, in place (it does nothing for 1 address or more than 16).
+      On macOS the lookup also does not wait forever for the slower
+      family: it finishes when both families have answered, or
+      NOMINA_MORA_RESOLUTIONIS_MS (50 ms) after the first address
+      arrives.</responsum>
+  </interrogatio>
+
+</interrogationes>

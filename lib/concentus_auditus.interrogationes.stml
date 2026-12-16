@@ -1,0 +1,28 @@
+<interrogationes unitas="concentus_auditus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a concentus play through the speakers?
+    <responsum symbolum="concentus_exitus_auditus concentus_creare MixturaForma" via="include/concentus_auditus.h">Fill
+      a MixturaForma (voces, and the ring sizes iussa and nuntii), then
+      e = concentus_exitus_auditus(piscina, &amp;forma) and, if it is not
+      NIHIL, concentus_creare(piscina, &amp;forma, e) with the SAME forma.
+      concentus_exitus_auditus only builds the ConcentusExitus (its
+      aperire, claudere, momentum, mora, iubere and nuntium_legere hooks
+      over auditus.h) in your piscina; it opens nothing, and returns
+      NIHIL only when piscina or forma is NIHIL or memory runs out. Both
+      must live as long as the concentus. auditus is one per process,
+      so only one concentus can use this output at a time.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the output use its own arena for the audio rings instead of mine?
+    <responsum symbolum="concentus_exitus_auditus" via="lib/concentus_auditus.c">Because
+      the concentus closes the output after a quiet spell and opens it
+      again later. Each open creates a fresh dynamic piscina (32 KB
+      initial) for the auditus rings, and each close first stops the
+      sound thread (auditus_claudere) and then destroys that piscina.
+      If the rings went into the caller's piscina they would pile up
+      on every reopen, for days in a long-running vicus.</responsum>
+  </interrogatio>
+
+</interrogationes>

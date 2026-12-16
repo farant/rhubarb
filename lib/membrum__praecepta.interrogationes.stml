@@ -1,0 +1,43 @@
+<interrogationes unitas="membrum__praecepta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I bind keys to named commands in a pane?
+    <responsum symbolum="Praeceptum praecepta_verificare praecepta_ad_clavem PraeceptumFn" via="include/membrum__praecepta.h">Write
+      a constant Praeceptum table, ended by a NIHIL titulus: each row has
+      a unique titulus (for example calendarium.perficere), a descriptio,
+      a clavis form (or NIHIL for mouse and menu only), a visus bitmask
+      of the views where it applies, a requisita bitmask (0 = none) and
+      fn, a PraeceptumFn taking your context pointer. Check it once with
+      praecepta_verificare(tabula): it fails if a field is missing, a
+      titulus repeats, or a key is used twice in one view. On a key-down
+      event call praecepta_ad_clavem(tabula, visus, ev) to get the
+      matching command or NIHIL, then check praecepta_status before
+      calling fn.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what key strings can a command use?
+    <responsum symbolum="praecepta_clavis_congruit" via="include/membrum__praecepta.h">A
+      single produced character such as x, X, the less-than sign or [
+      (no Ctrl or Super); Enter, Esc, Up, Down, Left, Right, PageUp,
+      PageDown (no modifiers); C-r for Ctrl plus a letter; s-k for
+      Super/Cmd plus a letter (no Shift, Ctrl or Alt); Tab and S-Tab (no
+      Ctrl). praecepta_clavis_congruit(forma, ev) tests one form against
+      an EVENTUS_CLAVIS_DEPRESSUS event.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I grey out or hide a command, or run it from a button?
+    <responsum symbolum="praecepta_status PraeceptumStatus praecepta_invocare praecepta_invenire PraeceptaRequisita" via="include/membrum__praecepta.h lib/membrum__praecepta.c">praecepta_status(p,
+      visus, requisita, ctx) returns PRAECEPTUM_ABSENS when the command
+      is not in the current view (omit it), PRAECEPTUM_OBSCURUM when your
+      PraeceptaRequisita callback says its requirement mask is not met
+      (show it greyed), PRAECEPTUM_PRAESTO otherwise; a NIHIL requisita
+      callback means all requirements are met. For buttons and menus use
+      praecepta_invocare(tabula, titulus, visus, requisita, ctx): it
+      calls fn only when PRAESTO and returns FALSUM if the titulus is
+      unknown, the command is not available, or fn returned FALSUM.
+      praecepta_invenire looks a command up by titulus.</responsum>
+  </interrogatio>
+
+</interrogationes>

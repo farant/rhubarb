@@ -1,0 +1,33 @@
+<interrogationes unitas="membrum__elenchi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a right-click context menu built from my command table?
+    <responsum symbolum="ElenchiIntroitus ElenchiHospes elenchi_verificare elenchi_aperire elenchi_legere" via="include/membrum__elenchi.h">Write
+      a constant table of ElenchiIntroitus {contextus mask, titulus of a
+      command in your membrum__praecepta table, divisor}, ended by a
+      NIHIL titulus. Check it once with elenchi_verificare(introitus,
+      praecepta): every titulus must exist in the command table, and
+      mounting should refuse otherwise. On the click call
+      elenchi_aperire(ramus, scriptor, contextus, ancora, piscina) with
+      your context mask and the anchor point in root coordinates. To draw,
+      fill an ElenchiHospes (introitus, praecepta, visus, requisita, ctx)
+      and call elenchi_legere(ramus, hospes, piscina, pointer Elenchus,
+      pointer ancora); VERUM means it is open and the Elenchus holds the
+      items. Items whose context does not match or whose command is not
+      in the current view are left out; unmet requirements show greyed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a menu item run its command?
+    <responsum symbolum="elenchi_agere elenchi_claudere" via="include/membrum__elenchi.h">While
+      the menu is open pass every event to elenchi_agere(ramus, scriptor,
+      hospes, e, nodus, ev, piscina); it returns VERUM if it consumed the
+      event. A click or Enter on an enabled item closes the menu and
+      invokes the command through the praecepta table; a greyed item
+      swallows the click; Esc or a click outside closes; other keys and
+      double clicks are swallowed. The state lives in the host branch
+      fields elenchus (context mask and x y anchor as text; absent =
+      closed) and elenchus_electa. elenchi_claudere closes it by hand.</responsum>
+  </interrogatio>
+
+</interrogationes>

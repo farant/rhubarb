@@ -1,0 +1,31 @@
+<interrogationes unitas="indagatio_genera">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make agenda items, day notes, notebook pages, contacts and saints searchable?
+    <responsum symbolum="indagatio_genera_registrare IndagatioFontes conspectus_parare indagatio_creare" via="lib/vicus_applicatio.c">Fill
+      an IndagatioFontes with the sources you have and call
+      indagatio_genera_registrare(registrum, &amp;fontes, &amp;vitia) before
+      conspectus_parare; preparing the registry is the caller's job,
+      and only then indagatio_creare. Each field that is NIHIL simply
+      leaves its kind out: agenda for res (Agenda), personae for
+      personae (Contacts), volumen for notae (Day notes), liber
+      (Notebook) and the notes on contacts, sancti for sancti (Saints).
+      intern is the interning table. The sources stay owned by you and
+      must live as long as the registry. Every compute function only
+      reads: nothing is written and a missing notebook is not
+      created.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does each search hit link to?
+    <responsum symbolum="IndagatioOrdo indagatio_genera_registrare" via="include/indagatio_genera.h">Each
+      row's semita is the path opened on Enter: an agenda item goes to
+      calendarium/dies/DAY?res_electa=ID (or calendarium/agenda when it
+      has no date), a day-note page to calendarium/dies/DAY with
+      notae.pagina set, a notebook page to scriba/NAME, a contact to
+      nomenclator/ID, and a saint to sancti/sanctus/ID. A page with no
+      lines gives no row, and a deleted item or contact gives
+      none.</responsum>
+  </interrogatio>
+
+</interrogationes>

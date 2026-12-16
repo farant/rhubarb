@@ -1,0 +1,44 @@
+<interrogationes unitas="oceanus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make sure a DNS record exists with the right value?
+    <responsum symbolum="oceanus_creare oceanus_assecurare OceanusExitus oceanus_error oceanus_claudere" via="include/oceanus.h tools/oceanus.c">Create
+      a client with oceanus_creare(NIHIL, NIHIL, piscina) (default token
+      file and the real API base), then call
+      oceanus_assecurare(oceanus, dominium, genus, titulus, data, ttl),
+      for example genus A and titulus @ for the domain itself. It reads
+      all records once, then creates the record if no (genus, titulus)
+      match exists (OCEANUS_CREATUM), updates it if data or ttl differ
+      (OCEANUS_MUTATUM), or writes nothing (OCEANUS_IDEM), so running it
+      twice is safe. Two matching records is OCEANUS_ERROR and nothing
+      is touched. On error, oceanus_error(oceanus) gives the cause. End
+      with oceanus_claudere, which wipes the token from memory. Calls
+      block (plain http_exsequi): use it from tools, not from a server
+      loop. For MX use oceanus_assecurare_prioritate, which also
+      compares the priority.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does oceanus_creare return NIHIL?
+    <responsum symbolum="oceanus_creare" via="lib/oceanus.c lib/oceanus.worklog.md">The
+      token file could not be used. With via_clavis NIHIL it reads
+      ~/.rhubarb/digitalocean.clavis; it refuses the file if it cannot
+      be opened as a regular file, if its mode gives any access to
+      group or others (anything wider than 0600), or if the content
+      does not start with dop_v1_. The reason is printed to stderr; the
+      token itself is never printed, and later API errors carry only
+      the API's own message.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I list every record of a domain, even past one page?
+    <responsum symbolum="oceanus_registra OceanusRegistrum" via="include/oceanus.h">Yes.
+      oceanus_registra(oceanus, dominium, exitus) appends every record
+      of all pages to exitus, a Xar of OceanusRegistrum that you create
+      beforehand. It follows links.pages.next only when that link
+      starts with the same base URL; a next link to another host is
+      treated as an error so the token is never sent elsewhere. ttl is
+      in seconds and prioritas is 0 when the record has none.</responsum>
+  </interrogatio>
+
+</interrogationes>
