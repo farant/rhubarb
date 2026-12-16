@@ -1,0 +1,77 @@
+<!-- issue 00650 | source: audit of 2026-12-15 | written 2026-12-15 -->
+# The gcc and MSVC test builds do not forbid fused multiply-add by flag
+
+status: open
+verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+severity: medium
+confidence: likely
+area: tools/linux, tools/windows (test and build runners)
+platforms: Linux (gcc runners), Windows (MSVC runner)
+found by: X3-floats.md F2; also R11-lib-s-z.md F7
+
+## What is wrong
+
+The pinned float digests in the tests (tibia, dithering, auris,
+glyphae_ductae) only agree across systems because the compiler is
+told not to fuse `a*b + c` into one fused multiply-add instruction,
+which rounds once instead of twice. On clang the house says so
+explicitly with `-ffp-contract=off` in its shared flag table
+(`VEXILLA_C89` in tools/vexilla.sh), and gate VIII of
+tools/vexilla_fumus.sh tests it by arithmetic.
+
+The gcc runners on Linux and the MSVC runner on Windows do not use
+that table. Each spells out its own flags by hand and leaves the
+setting out. They are safe today only by the compilers' defaults:
+gcc does not fuse in a strict ISO `-std=c89` mode, and MSVC x64
+targets SSE2 and emits no FMA instruction unless `/arch:AVX2` (or
+higher) is given. Both facts come from the compilers' documentation,
+not from a run.
+
+So the house rule "fused steps forbidden by setting" holds by
+accident on two of the three systems. Anyone who later adds
+`-march=native`, `-ffast-math`, `/arch:AVX2` or `/fp:fast` for speed
+brings fusing back silently, and the digests go red (or, worse, get
+re-pinned on one system).
+
+## Where
+
+- `tools/windows/probationes.sh:109`
+  `VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"`
+  (no `/fp:` and no `/arch:`)
+- `tools/linux/probatio.sh:45` and `tools/linux/aedificare.sh:50`
+  `echo "FLAGS=\"-std=c89 -pedantic -Wall ... -Wno-type-limits -O2 $RADICES\""`
+  (no `-ffp-contract=off`)
+- `tools/linux/percursus.sh:19`
+  `FLAGS="-std=c89 -O2 -pedantic -Wall ... -Ihtml/fontes"`
+  (no `-ffp-contract=off`)
+- For comparison, `tools/vexilla.sh:50` `"-ffp-contract=off"` in the
+  clang table.
+
+## Why it matters
+
+The cross-system agreement of every pinned float digest rests on
+this setting (porta_windows.worklog.md:979-984 names fused
+multiply-add on arm64 as the cause of the earlier reds). A setting
+that holds only by default is invisible: it cannot be searched for,
+and the gate that checks it (vexilla_fumus VIII) checks the clang
+table only.
+
+## Suggested fix
+
+- Add `/fp:precise` to `VEXILLA_COMMUNIA` in
+  tools/windows/probationes.sh, with a comment that `/arch:AVX2` and
+  `/fp:fast` must not be added.
+- Add `-ffp-contract=off` to the three hand-written gcc flag lines,
+  or better, derive them from `VEXILLA_C89` minus the clang-only
+  `-fbracket-depth=512`, so there is one table.
+- Extend vexilla_fumus.sh to check that every runner's flag line
+  carries the setting.
+
+## How to verify
+
+- `grep -n 'ffp-contract\|/fp:' tools/linux/*.sh tools/windows/*.sh`
+  finds the setting in each runner.
+- Build vexilla_fumus's arithmetic probe ((1 + 2^-27)^2 - (1 + 2^-26),
+  which is nonzero only when fused) under each runner's flags, with
+  `-march=native` or `/arch:AVX2` added, and confirm it still gives
+  the unfused result.
