@@ -188,6 +188,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/graphis" provenientia="relatio"/>
   </actio>
+  <!-- moderamen (moderamen-spec unitas 6): lectiones vivae
+       moderaminum per sedes; -inscribere plagulam scribit, -legere
+       plagulam sine moderamine relegit -->
+  <actio titulus="moderamen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/moderamen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/moderamen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/moderamen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/moderamen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/moderamen" provenientia="relatio"/>
+  </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
        vici conditae (condere), remotae (removere), enumeratae

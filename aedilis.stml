@@ -104,6 +104,10 @@
       <vexillum! (>-framework AudioToolbox
       <vexillum! (>-framework CoreAudio
     </regula>
+    <regula obiectum="moderamen_fons_macos">
+      <vexillum! (>-framework GameController
+      <vexillum! (>-framework Foundation
+    </regula>
     <regula obiectum="testa_ios">
       <vexillum! (>-framework UIKit
       <vexillum! (>-framework QuartzCore
