@@ -286,6 +286,11 @@ ferramenta_exsequi (
     nulla.mensura  = ZEPHYRUM;
     responsum->nuntius  = _iungere("ferramentum ignotum: ",
         vocatio->verba[ZEPHYRUM], nulla, piscina);
+    /* scripta nova cum binario vetere: causa frequentissima */
+    responsum->nuntius  = _iungere(
+        chorda_ut_cstr(responsum->nuntius, piscina),
+        "si bin/ferramenta vetus est: ./tools/ferramenta_struere.sh",
+        nulla, piscina);
     _usum_addere(NIHIL, responsum, piscina);
     redde FERRAMENTA_USUS;
 }

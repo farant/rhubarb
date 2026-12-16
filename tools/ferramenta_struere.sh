@@ -11,6 +11,9 @@ RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 mkdir -p bin
 
+# arbor frigida: aedilis primum, ut scriptum hoc SOLUM sufficiat
+[ -x bin/aedilis ] || ./tools/aedilis_struere.sh >/dev/null || {
+    echo "ferramenta: aedilis non structus"; exit 1; }
 bin/aedilis tools/ferramenta.c >/dev/null || {
     echo "ferramenta: aedilis fracta"; exit 1; }
 # provenientia (fabrica T7): digestum ingressuum in binarium scribitur;
