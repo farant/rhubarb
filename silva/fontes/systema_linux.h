@@ -179,14 +179,84 @@ fstat (
 /* <sectio caput="unistd.h" eadem="verum"/> */
 /* <sectio semper="verum" eadem="verum"/> pid_t, ssize_t, socklen_t,
  * useconds_t: mensurae et signa eadem (turma I) */
-/* <sectio caput="unistd.h" nondum="verum"/> */
-/* <sectio caput="stdlib.h" nondum="verum"/> */
-/* <sectio caput="unistd.h" nondum="verum"/> */
+/* <sectio caput="unistd.h" eadem="verum"/> processus, I/O crudum, modi
+ * access (F_OK 0, X_OK 1, W_OK 2, R_OK 4): iidem (turma II) */
+/* <sectio caput="stdlib.h" eadem="verum"/> */
+/* <sectio caput="unistd.h" eadem="verum"/> fossae normales 0, 1, 2 */
 /* <sectio caput="signal.h" nondum="verum"/> */
-/* <sectio caput="sys/wait.h" nondum="verum"/> */
-/* <sectio caput="fcntl.h,sys/file.h" nondum="verum"/> */
+/* <sectio caput="sys/wait.h" eadem="verum"/> WNOHANG 1, WUNTRACED 2:
+ * iidem; macrota ut functiones declarata, ut in textu communi */
+
+
+/* ==================================================
+ * <sectio caput="fcntl.h,sys/file.h"/>
+ * fcntl.h (valores Linux x86-64 - vexilla aperiendi OMNIA a Darwin
+ * differunt praeter modos accessus; certificati, turma II).
+ * O_EVTONLY (kqueue Darwin) ABEST.
+ * ================================================== */
+
+#define O_RDONLY   0x0000
+#define O_WRONLY   0x0001
+#define O_RDWR     0x0002
+#define O_CREAT    0x0040
+#define O_EXCL     0x0080
+#define O_TRUNC    0x0200
+#define O_APPEND   0x0400
+#define O_NONBLOCK 0x0800
+#define O_NOFOLLOW 0x20000
+#define O_CLOEXEC  0x80000
+#define F_GETFD    1
+#define F_SETFD    2
+#define F_GETFL    3
+#define F_SETFL    4
+#define FD_CLOEXEC 1
+
+int
+fcntl (
+    int fossa,
+    int mandatum, ...);
+/* <gradus titulus="open" genus="canalis" pro="filum_lector_aperire, filum_scriptor_aperire"/> (codex 96) */
+int
+open (
+    const char* via,
+           int  vexilla, ...);
+/* *at: AT_FDCWD Linux -100 (Darwin -2); nexum ipsum 0x100 (Darwin
+ * 0x0020) */
+#define AT_FDCWD   -100
+#define AT_SYMLINK_NOFOLLOW 0x100
+int
+openat (
+           int  fossa,
+    const char* via,
+           int  vexilla, ...);
+
+/* flock(2) - valores iidem ac Darwin */
+#define LOCK_SH    0x01
+#define LOCK_EX    0x02
+#define LOCK_NB    0x04
+#define LOCK_UN    0x08
+
+int
+flock (
+    int fossa,
+    int operatio);
+
 /* <sectio caput="sys/select.h,sys/time.h" poscit="sys/time.h" nondum="verum"/> */
-/* <sectio caput="errno.h" nondum="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="errno.h"/>
+ * errno.h (valores Linux; errores retis et EAGAIN a Darwin differunt)
+ * ================================================== */
+
+#define ENOENT      2
+#define EINTR       4
+#define EAGAIN      11
+#define EWOULDBLOCK 11
+#define EISCONN     106
+#define EINPROGRESS 115
+#define ECONNABORTED 103
+
 /* <sectio caput="sys/socket.h,netinet/in.h,netinet/tcp.h" nondum="verum"/> */
 /* <sectio caput="sys/un.h" nondum="verum"/> */
 /* <sectio caput="arpa/inet.h" nondum="verum"/> */
@@ -205,7 +275,18 @@ fstat (
 /* <sectio caput="unistd.h" nondum="verum"/> */
 /* <sectio caput="signal.h" nondum="verum"/> */
 /* <sectio caput="setjmp.h" nondum="verum"/> */
-/* <sectio caput="errno.h" nondum="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="errno.h"/>
+ * errno.h - supplementa (valores Linux)
+ * ================================================== */
+
+#define EEXIST 17
+#define ENAMETOOLONG 36
+#define ENOTSUP      95
+#define EIO    5
+
 /* <sectio caput="sys/utsname.h" nondum="verum"/> */
 /* <sectio caput="unistd.h" nondum="verum"/> */
 /* <sectio caput="unistd.h" nondum="verum"/> */

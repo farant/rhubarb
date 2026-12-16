@@ -383,6 +383,28 @@ emittere_asserta_linux() {
     echo "IUNGO_ASSERTA(S_ISDIR(0040755) && !S_ISDIR(0100644));"
     echo "IUNGO_ASSERTA(S_ISREG(0100644) && !S_ISREG(0040755));"
     echo "IUNGO_ASSERTA(S_ISLNK(0120777) && S_ISSOCK(0140600));"
+
+    # TURMA II: fcntl, *at, errno, access, wait (valores Linux x86-64;
+    # vexilla aperiendi et sex errores a Darwin differunt)
+    echo "IUNGO_ASSERTA(F_OK == 0 && X_OK == 1 && W_OK == 2 && R_OK == 4);"
+    echo "IUNGO_ASSERTA(STDIN_FILENO == 0 && STDOUT_FILENO == 1 && STDERR_FILENO == 2);"
+    echo "IUNGO_ASSERTA(WNOHANG == 1 && WUNTRACED == 2);"
+    echo "IUNGO_ASSERTA(O_RDONLY == 0 && O_WRONLY == 1 && O_RDWR == 2);"
+    echo "IUNGO_ASSERTA(O_CREAT == 0x40 && O_EXCL == 0x80 && O_TRUNC == 0x200);"
+    echo "IUNGO_ASSERTA(O_APPEND == 0x400 && O_NONBLOCK == 0x800);"
+    echo "IUNGO_ASSERTA(O_NOFOLLOW == 0x20000 && O_CLOEXEC == 0x80000);"
+    # O_EVTONLY Darwin solius (kqueue)
+    echo "#ifdef O_EVTONLY"
+    echo "#error O_EVTONLY in Linux definitum"
+    echo "#endif"
+    echo "IUNGO_ASSERTA(F_GETFD == 1 && F_SETFD == 2 && F_GETFL == 3 && F_SETFL == 4);"
+    echo "IUNGO_ASSERTA(FD_CLOEXEC == 1);"
+    echo "IUNGO_ASSERTA(AT_FDCWD == -100 && AT_SYMLINK_NOFOLLOW == 0x100);"
+    echo "IUNGO_ASSERTA(LOCK_SH == 1 && LOCK_EX == 2 && LOCK_NB == 4 && LOCK_UN == 8);"
+    echo "IUNGO_ASSERTA(ENOENT == 2 && EINTR == 4 && EIO == 5 && EEXIST == 17);"
+    echo "IUNGO_ASSERTA(EAGAIN == 11 && EWOULDBLOCK == 11);"
+    echo "IUNGO_ASSERTA(ENAMETOOLONG == 36 && ENOTSUP == 95);"
+    echo "IUNGO_ASSERTA(ECONNABORTED == 103 && EISCONN == 106 && EINPROGRESS == 115);"
 }
 
 emittere_capita_linux() {
@@ -395,6 +417,11 @@ emittere_capita_linux() {
     echo "#include <sys/stat.h>"
     echo "#include <sys/socket.h>"
     echo "#include <unistd.h>"
+    echo "#include <stdlib.h>"
+    echo "#include <sys/wait.h>"
+    echo "#include <fcntl.h>"
+    echo "#include <sys/file.h>"
+    echo "#include <errno.h>"
 }
 
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
@@ -494,7 +521,7 @@ done
 
 if [ $BENE -eq 1 ]; then
     if [ "$HOSPES" = linux ]; then
-        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turma I: typi + timeval/timespec 16 + stat 144)"
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-II: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait)"
         exit 0
     fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"

@@ -7468,3 +7468,31 @@ Not covered: nothing interpreted has run on Ubuntu against these
 shapes yet (Task 5/6); `__linux__ == 1` in the certifier cannot fail
 under a real Linux compiler. Notes:
 silva/fontes/silva_lexicon_hospitis.worklog.md.
+
+## 2026-12-15 - M6 I.4, group 2: fcntl, *at, errno, access, wait
+
+Group 1 committed as 76f52f052 (first attempt refused by the
+pre-commit diagnostics: a `tolera` excuse in auspex_posix.sh that no
+longer absorbed anything once the compiler became a variable, and a
+bare `uname`; fixed with tools/hospes.sh, nothing had been committed).
+
+Group 2 answers: `fcntl.h,sys/file.h` (every open flag except the
+access modes differs: `O_CREAT` 0x40, `O_TRUNC` 0x200, `O_APPEND`
+0x400, `O_NONBLOCK` 0x800, `O_NOFOLLOW` 0x20000, `O_CLOEXEC`
+0x80000; `AT_FDCWD` -100, `AT_SYMLINK_NOFOLLOW` 0x100; `F_*` and
+`LOCK_*` equal; no `O_EVTONLY`), both `errno.h` sections (`EAGAIN`
+11, `ENAMETOOLONG` 36, `ENOTSUP` 95, `ECONNABORTED` 103, `EISCONN`
+106, `EINPROGRESS` 115), and four sections marked same (second and
+third `unistd.h`, `stdlib.h`, `sys/wait.h`). 39 of 53 remain.
+
+Red first: Ubuntu certifier disagreed with the lexicon on the open
+flags and `O_EVTONLY` under both compilers; real-pair test 14/22.
+Green: Ubuntu `FORMAE CERTIFICATAE` (clang 18, gcc 13), lexicon tests
+2/2; plants red (`O_CREAT`, `EAGAIN`, `AT_FDCWD`, `ENOTSUP` set to
+their Darwin values). Mac: certifier output unchanged, real-pair
+test green.
+
+Not covered: the wait macros stay declared as functions, as in the
+common text; whether the interpreter's built-ins evaluate them
+rightly on glibc is Task 6. `errno` itself lives in systema_c89.h and
+is not looked at here.

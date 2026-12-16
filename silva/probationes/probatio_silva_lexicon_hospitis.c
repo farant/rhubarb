@@ -357,7 +357,9 @@ _sectio_reale (
      * postulata_atomica, quam gcc aliter recusat): septem sectiones
      * responsum habent, XLVI 'nondum' manent. Numerus cum turma
      * quaque decrescit, ad zephyrum in fine operis 4. */
-    CREDO_VERUM (nondum == XLVI);
+    /* turma II (fcntl, *at, errno, access, wait): septem sectiones
+     * amplius, XXXIX manent */
+    CREDO_VERUM (nondum == XXXIX);
     /* hospes ipse: bracchia domus '#ifdef __linux__' eligit */
     CREDO_VERUM (_continet(e, m, "#define __linux__ 1"));
     /* stat Linux: membra temporum glibc, nulla Darwin (commentaria
@@ -371,6 +373,14 @@ _sectio_reale (
     /* sectio 'eadem' (sys/time.h) textum communem servat */
     CREDO_VERUM (_continet(e, m, "int gettimeofday(struct timeval* tp,"
         " void* tzp);"));
+    /* turma II: valores Linux, nulli Darwin */
+    CREDO_VERUM (_continet(e, m, "#define AT_FDCWD   -100"));
+    CREDO_VERUM (!_continet(e, m, "#define AT_FDCWD   -2"));
+    CREDO_VERUM (_continet(e, m, "#define O_CREAT    0x0040"));
+    CREDO_VERUM (_continet(e, m, "#define EAGAIN      11"));
+    CREDO_VERUM (!_continet(e, m, "#define EAGAIN      35"));
+    CREDO_VERUM (_continet(e, m, "#define ENAMETOOLONG 36"));
+    CREDO_VERUM (!_continet(e, m, "#define O_EVTONLY"));
     /* atomica: declarationes etiam sub gcc celatae */
     CREDO_VERUM (_continet(e, m,
         "#if !defined(__clang__) && !defined(__GNUC__)"));
