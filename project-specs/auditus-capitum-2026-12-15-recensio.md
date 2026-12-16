@@ -446,3 +446,118 @@ FULLY CORRECT (no change): aetherophonum, cantor, codex, congruentia, dimissio, 
 LEFT AS IS (incomplete or unverified, not clearly wrong):
 - oceanus: the "why does oceanus_creare return NIHIL" answer names only token-file problems. The code also returns NIHIL for a NIHIL piscina, a missing or too-long HOME, or a basis of 256 bytes or more.
 - plist: the closing sentence says a byte comparison with an Xcode-written file can fail "even when the values are equal". It reads oddly, since our writer emits the standard Apple DOCTYPE, but I could not show it is wrong, so I kept it.
+
+# Final round: fact-check of the 36 files added in 7e6303b40
+
+## checker F1
+
+I checked all 12 files and fixed 7 of them. Each fixed file passes `bin/canon_examen` with VITIA 0. I edited only files on my list, ran no git commands that change state, and ran no builds or tests.
+
+Five of the seven fixes are the same mistake: the answer said a function returns NIHIL or FALSUM, or hits a "memoria deest" branch, when memory runs out. In each case the memory comes from `piscina_allocare`, which exits the process instead of returning NIHIL.
+
+**Files changed:**
+- **lib/comitatus.interrogationes.stml**
+  - Wrong claim: `"memoria deest" means the piscina ran out`.
+  - Code: every allocation in lib/comitatus.c goes through `piscina_allocare` (lines 153, 329-334, 987), and that call exits on failure (include/piscina.h:41, "fatalis si fallit"). The "memoria deest" branches can never run.
+  - Fix: the answer now says that branch is effectively dead because `piscina_allocare` exits the process instead of returning NIHIL.
+- **lib/custodia.interrogationes.stml**
+  - Wrong claim: a FALSUM return from both hash and verify means the password is outside 8 to 1024 bytes, the queue is full, or there is no randomness.
+  - Code: `custodia_tesseram_verificare` (lib/custodia.c:377-391) rejects only a password over 1024 bytes or a full queue. It has no minimum length check and no randomness step. All three causes apply only to `custodia_tesseram_digerere` (lib/custodia.c:340-362).
+  - Fix: the sentence now gives the causes separately for hashing and for verifying.
+- **lib/elementa.interrogationes.stml**
+  - Wrong claim: "every keystroke allocates" a new chorda.
+  - Code: only an insert or a backspace builds a new chorda. The arrow keys just move the cursor (lib/elementa.c:586-670).
+  - Fix: changed to "every insert or backspace allocates one".
+- **lib/explicatio.interrogationes.stml**
+  - Wrong claim: `explicatio_carminis` "returns FALSUM only when memory runs out".
+  - Code: its only FALSUM paths are NIHIL checks after `piscina_allocare` (lib/explicatio.c:906-914, 999-1007, 1079-1085, 1132-1138), and that call exits rather than returning NIHIL.
+  - Fix: the answer now says that, so in practice the function does not return FALSUM.
+- **lib/fons_visus.interrogationes.stml**
+  - Wrong claim: `fons_visus_creare` returns NIHIL "when the piscina is NIHIL or allocation fails".
+  - Code: the allocation is `piscina_allocare` (lib/fons_visus.c, inside `fons_visus_creare`), which exits on failure.
+  - Fix: NIHIL only for a NIHIL piscina; added that `piscina_allocare` exits if memory runs out.
+- **lib/librarium_visus.interrogationes.stml**
+  - Wrong claim: `librarium_visus_creare` returns NIHIL if an argument is NIHIL "or the allocation fails".
+  - Code: the allocation is `piscina_allocare` (lib/librarium_visus.c:560), which exits on failure.
+  - Fix: NIHIL only for a NIHIL argument; added the same note about `piscina_allocare`.
+- **lib/cellae.interrogationes.stml:** no changes.
+
+**Files fully correct (names only):** cellae, horreum_probatio, nundinae_apple, pictor_communio, portae, reticulum.
+
+One wording note in portae, left as is: "portae_debita_scribere to print" is loose, because the function returns a chorda of report text and prints nothing itself (include/portae.h:342).
+
+## checker F2
+
+I checked all 12 files on my list against include/ and lib/, and tools/fasciculum_instrumentum.c for the one command shown. Four files had a wrong claim, each fixed with a small edit. `bin/canon_examen` reports VITIA 0 for every edited file. I did not edit any file outside my list. The other changed files in `git diff` belong to parallel agents.
+
+FILES CHANGED:
+- lib/calendario_visus.interrogationes.stml
+  - Wrong claim: calendario_visus_creare "returns NIHIL if either allocation fails".
+  - What the code does: lib/calendario_visus.c:1202 allocates with piscina_allocare, and calendarium_creare does the same, so running out of memory ends the process instead of returning NIHIL.
+  - Fix: the answer now says both allocations use piscina_allocare, which ends the process when the arena cannot grow, so it does not return NIHIL for lack of memory.
+- lib/dialogus_importatio.interrogationes.stml
+  - Wrong claim: dialogus_importatio_creare "returns NIHIL if either argument is NIHIL or allocation fails".
+  - What the code does: lib/dialogus_importatio.c:481-486 returns NIHIL only for a NIHIL argument; the allocation is piscina_allocare, which exits on failure.
+  - Fix: the answer now says NIHIL only for a NIHIL argument, and that piscina_allocare ends the process when memory runs out.
+- lib/herbarium.interrogationes.stml
+  - Wrong claim: herbarium_enumerare's result is "sorted by key then variant".
+  - What the code does: _specimina_comparare at lib/herbarium.c:837 sorts by sigillum, the SHA-256 hex of the key (which is also the file name), then by variant.
+  - Fix: now "sorted by the key's SHA-256 hex (the file name) then variant".
+- lib/plexus.interrogationes.stml
+  - Wrong claim: plexus_ex_chorda letters are "separated by single spaces".
+  - What the code does: per include/plexus.h (comment on plexus_ex_chorda), only the space character separates letters, and multiple, leading and trailing spaces are allowed; tabs and newlines are refused.
+  - Fix: now "separated by spaces (only the space character; extra spaces are allowed, tabs and newlines are not)".
+
+FILES FOUND FULLY CORRECT:
+- colloquia_visus
+- contractio
+- exemplar
+- fasciculum
+- imperium
+- nervus
+- pictor_actiones
+- registrum_widget
+
+One borderline case I left alone: colloquia_visus says colloquia_visus_fontem_initiare "returns FALSUM for ... a failed allocation". Its piscina_allocare exits on failure, but the two piscina_generare_dynamicum calls can return NIHIL, which does lead to FALSUM, so the sentence is partly true.
+
+## checker F3
+
+I checked all 12 files on my list and corrected 7 claims in 7 of them. Every edited file passes `bin/canon_examen` with VITIA 0. I edited nothing outside my list and ran no state-changing git (the other changed files in the tree belong to the parallel agents).
+
+Most of the fixes are one recurring error: an answer says a call returns NIHIL or FALSUM when memory runs out, but the code allocates with `piscina_allocare`, which exits the process instead.
+
+Changes (wrong claim / what the code does / fix):
+- **`lib/biblia_visus.interrogationes.stml`**:
+  - Wrong: `biblia_visus_creare` "returns NIHIL ... for a failed allocation".
+  - Code: `lib/biblia_visus.c:63` uses `piscina_allocare`, which exits; only a NIHIL piscina returns NIHIL (`lib/biblia_visus.c:58`).
+  - Fix: now says NIHIL only for a NIHIL piscina, and that `piscina_allocare` exits on failure.
+- **`lib/censura.interrogationes.stml`**:
+  - Wrong: in a +/- string, "each -name (or bare name) ... is applied with its own sign".
+  - Code: a bare name switches the rule on, because `accendere` defaults to VERUM (`lib/censura.c:144-153`).
+  - Fix: now says "each +name or bare name switches a rule on and each -name switches it off".
+- **`lib/functio.interrogationes.stml`**:
+  - Wrong: `functio_carminis` "returns FALSUM only when memory runs out".
+  - Code: its only allocation is `piscina_allocare` (`lib/functio.c:825`), which exits, so in practice it returns VERUM.
+  - Fix: reworded to say exactly that.
+- **`lib/libro_paginarum.interrogationes.stml`**:
+  - Wrong: `libro_creare` returns NIHIL "if an allocation fails", and `libro_pagina_nova` returns -1 "or allocation fails".
+  - Code: both allocate through `piscina_allocare`, which exits (`lib/libro_paginarum.c:26`, `:90`, `:375`).
+  - Fix: `libro_creare` now notes that it exits on no memory; the allocation clause was removed from `libro_pagina_nova`, leaving -1 only for a full book (100 pages).
+- **`lib/pictor_figurae.interrogationes.stml`**:
+  - Wrong: `figura_quadrati` "accepts three forms the header does not list".
+  - Code: it accepts many more unlisted forms, such as `campus:`, `pinax:`, `alienus:`, `sagitta:`, `strata:novum` and `strata:deletum` (`lib/pictor_figurae.c:566-800`).
+  - Fix: now says "forms ... among them" the three, plus a short list of the others.
+- **`lib/recensio_carminis.interrogationes.stml`**:
+  - Wrong: from `recensio_carminis_facere`, "FALSUM means memory ran out".
+  - Code: allocations use `piscina_allocare`, which exits; FALSUM actually comes from `auscultatio_reddere_censum` or `auscultatio_metiri` failing (`lib/recensio_carminis.c:113-120`).
+  - Fix: now says FALSUM means the offline render or its measurement failed, and that it exits on no memory.
+
+Found fully correct (no edits):
+- `lib/consilium.interrogationes.stml`
+- `lib/dependentia.interrogationes.stml`
+- `lib/eventus_conformitas.interrogationes.stml`
+- `lib/extensio.interrogationes.stml`
+- `lib/ianua.interrogationes.stml`
+- `lib/personae.interrogationes.stml`
+
+These use the returning allocator `piscina_conari_allocare` (dependentia) or describe NIHIL returns that match the code.

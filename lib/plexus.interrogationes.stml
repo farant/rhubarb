@@ -4,7 +4,9 @@
     <quaestio! (>how do I test whether two braid words are the same braid?
     <responsum symbolum="plexus_ex_chorda plexus_aequales plexus_aequales_ansis Plexus" via="include/plexus.h">Parse
       each word with plexus_ex_chorda(fila, text, piscina, pointer to a
-      Plexus): letters are signed integers separated by single spaces,
+      Plexus): letters are signed integers separated by spaces (only the
+      space character; extra spaces are allowed, tabs and newlines are
+      not),
       +i is sigma_i and -i its inverse, 1 &lt;= |i| &lt; fila; empty text is
       the identity. Then plexus_aequales(p, q, limes, piscina, pointer
       to a b32). It reduces r = p q^-1 freely; an empty r answers VERUM

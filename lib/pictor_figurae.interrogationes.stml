@@ -42,10 +42,11 @@
       "exemplar:&lt;n&gt;" a pattern, "magnitudo:&lt;n&gt;" a disc of that
       diameter (above 16 it prints the number), and "textus:..." centred
       letters. Ending the titulus with ":electum" draws the margin in
-      the accent colour. The code also accepts three forms the header
-      does not list: "strata:index" (a plain accent bar),
+      the accent colour. The code also accepts forms the header
+      does not list, among them "strata:index" (a plain accent bar),
       "spectatus:..." (the image fills the node, no frame) and
-      "pagina:..." (centred text, no frame).</responsum>
+      "pagina:..." (centred text, no frame), plus "campus:",
+      "pinax:", "alienus:", "sagitta:" and other "strata:" forms.</responsum>
   </interrogatio>
 
 </interrogationes>

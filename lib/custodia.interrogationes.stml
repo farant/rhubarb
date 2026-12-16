@@ -17,8 +17,9 @@
       stored with old parameters: hash it again). For an unknown user
       pass an empty phc: a full dummy hash still runs, so timing does
       not reveal whether the account exists, and bona is FALSUM. A
-      FALSUM return means no callback will come: password outside 8 to
-      1024 bytes, queue full (64 jobs), or no randomness.</responsum>
+      FALSUM return means no callback will come: for hashing, password
+      outside 8 to 1024 bytes, queue full (64 jobs), or no randomness;
+      for verifying, only a password over 1024 bytes or a full queue.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">

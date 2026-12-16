@@ -11,8 +11,9 @@
       resolutor NIHIL means the cantor's default instrument resolver.
       It renders the song offline once whole and once per part alone,
       and everything it holds lives in the piscina, so keep the arena
-      alive as long as you read the result. FALSUM means memory ran
-      out. Print with recensio_carminis_textus (into a
+      alive as long as you read the result. FALSUM means the offline
+      render or its measurement failed (piscina_allocare exits the
+      process when memory runs out). Print with recensio_carminis_textus (into a
       ChordaAedificator) or recensio_carminis_json (NIHIL on no
       memory). From the shell the same thing is bin/auditio -carmen T
       -recensio, with -json for the JSON form.</responsum>

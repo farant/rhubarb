@@ -9,7 +9,8 @@
       importatio_visus_creare(piscina) and
       importatio_visus_initiare_sessionem(visus, &amp;imago), then
       dialogus_importatio_creare(piscina, visus), which returns NIHIL
-      if either argument is NIHIL or allocation fails. The name field
+      if either argument is NIHIL (its piscina_allocare ends the
+      process rather than returning NIHIL when memory runs out). The name field
       starts with visus-&gt;titulus. Hand the embedded base dialog,
       dialogus_importatio_obtinere_dialogum(di), to
       schirmata_aperire_dialogum. lib/schirmata.c does exactly this for

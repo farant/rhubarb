@@ -4,7 +4,9 @@
     <quaestio! (>how do I get the chord windows and non-chord-tone labels for a whole Carmen?
     <responsum symbolum="explicatio_carminis Explicatio ExplicatioFenestra ExplicatioSegmentum explicatio_titulus" via="include/explicatio.h">Declare
       an Explicatio and call explicatio_carminis(carmen, piscina,
-      pointer to it). It returns FALSUM only when memory runs out. On
+      pointer to it). Its FALSUM paths are allocation checks only, and
+      it allocates with piscina_allocare, which exits the process when
+      memory runs out, so in practice it does not return FALSUM. On
       success the struct holds two arrays allocated in the piscina:
       fenestrae (numerus_fenestrarum, in time order), each with initium
       and finis in the piece's pulsus, the Acordum harmonia with

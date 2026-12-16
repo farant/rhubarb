@@ -6,8 +6,10 @@
       it with calendario_visus_creare(piscina). That allocates the
       CalendarioVisus and its own CalendariumLiturgicum in the arena
       and selects today (fasti_dies_hodie), so everything lives as long
-      as that piscina; it returns NIHIL if either allocation fails. It
-      does not check for a NIHIL piscina itself. Then call
+      as that piscina. Both allocations use piscina_allocare, which
+      ends the process when the arena cannot grow, so it does not
+      return NIHIL for lack of memory. It does not check for a NIHIL
+      piscina itself. Then call
       calendario_visus_navigare_ad(visus, fasti_dies(annus, mensis,
       dies)) with a 1-based month. The day is not validated against
       the month: a day past the month's end is clamped to the last day,

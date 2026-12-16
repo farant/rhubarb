@@ -6,7 +6,9 @@
       build an Explicatio with explicatio_carminis(carmen, piscina,
       pointer); functio works on its chord windows. Then call
       functio_carminis(carmen, pointer to explicatio, piscina, pointer
-      to Functio); it returns FALSUM only when memory runs out. The
+      to Functio); it allocates with piscina_allocare, which exits
+      the process when memory runs out, so in practice it returns
+      VERUM. The
       Functio keeps a pointer to the Explicatio (so that must stay
       alive) and has numerus FunctioGradus, one per window in order.
       Each gives the window index, gradus 1 to 7 (0 for unknown or

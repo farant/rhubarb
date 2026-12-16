@@ -6,7 +6,8 @@
       the widget with biblia_visus_creare(piscina); it allocates the
       BibliaVisus in that arena (so it lives as long as the piscina),
       binds the Douay-Rheims text and starts in the table of contents.
-      It returns NIHIL only for a NIHIL piscina or a failed allocation.
+      It returns NIHIL only for a NIHIL piscina (piscina_allocare exits
+      the process on failure).
       Then call biblia_visus_navigare_ad(visus, "Genesis 3:16"). The
       reference may be "Book", "Book N" or "Book N:V"; numbered books
       such as "1 Kings" work. The chapter defaults to 1 and is clamped

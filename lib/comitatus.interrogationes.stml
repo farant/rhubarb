@@ -36,7 +36,9 @@
       above summa ("ambitus extra MIDI"), and both the upper range and
       the bass range must span at least an octave, 12 semitones
       ("ambitus angustior octava"); with that width a voicing is always
-      found. "memoria deest" means the piscina ran out.</responsum>
+      found. The "memoria deest" branch is effectively dead: the
+      output is taken with piscina_allocare, which exits the process
+      when memory runs out instead of returning NIHIL.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">

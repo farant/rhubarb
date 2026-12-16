@@ -45,7 +45,8 @@
     <responsum symbolum="herbarium_enumerare herbarium_reddens herbarium_reddens_rivi HerbariumSpecimen" via="include/herbarium.h">Call
       herbarium_enumerare(piscina, directorium) with the same folder you
       captured into (it reads directorium/specimina itself); it returns
-      a Xar of HerbariumSpecimen sorted by key then variant, empty when
+      a Xar of HerbariumSpecimen sorted by the key's SHA-256 hex (the
+      file name) then variant, empty when
       the folder is missing. Pass it to herbarium_reddens(piscina, xar)
       to get an HttpVectura. Each call returns the next specimen in
       order (status, stored headers, body verbatim) and ignores the

@@ -4,7 +4,8 @@
     <quaestio! (>how do I show every glyph of the built-in 6x8 font on screen?
     <responsum symbolum="fons_visus_creare fons_visus_reddere fons_visus_init FonsVisus" via="lib/schirmata.c lib/concha.c">Create
       the widget once with fons_visus_creare(piscina) (NIHIL only when
-      the piscina is NIHIL or allocation fails), then each frame call
+      the piscina is NIHIL; piscina_allocare exits the process if memory
+      runs out), then each frame call
       fons_visus_reddere(visus, tabula, x, y, latitudo, altitudo,
       scala, focused). x, y, latitudo and altitudo are in CHARACTER
       cells, each 6 by 8 pixels times scala. It fills the rectangle

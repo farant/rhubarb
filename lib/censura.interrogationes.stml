@@ -25,9 +25,8 @@
     <responsum symbolum="censura_regulas_legere censura_carminis_forma censura_regulam_invenire censura_titulus" via="lib/censura.c">Call
       censura_regulas_legere(regulae, &amp;forma, &amp;ignota) with a
       chorda of comma-separated rule names. If the FIRST character is
-      + or -, the existing forma is edited: each +name switches a rule
-      on and each -name (or bare name) after that is applied with its
-      own sign. If the first character is neither, every rule is
+      + or -, the existing forma is edited: each +name or bare name
+      switches a rule on and each -name switches it off. If the first character is neither, every rule is
       switched off first and only the listed ones are switched on. An
       unknown name returns FALSUM, sets ignota to that name and leaves
       the forma partly changed (names before it already applied). Rule

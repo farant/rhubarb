@@ -39,7 +39,7 @@
       it handles backspace, left and right arrows and inserts printable
       ASCII only (bytes 0x80 and up are ignored). When mutatum is VERUM,
       FructusCampusTextus.textus points to a NEW chorda built in your
-      piscina (every keystroke allocates one), so copy it into your
+      piscina (every insert or backspace allocates one), so copy it into your
       state and keep that arena alive as long as you use the text; also
       store cursor and focused back.</responsum>
   </interrogatio>
