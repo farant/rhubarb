@@ -46,82 +46,97 @@ How it is meant to be used:
 
 ## Kinds
 
+Every kind is of one of two sorts, said by its prefix. A `to do` item
+is for a deed: it is finished when the deed is done. A `to know` item
+is for knowing: it is never finished, only true or no longer true.
+Either sort may stand in any family. An item never changes sort: when
+a thing known comes to call for a deed, a `to do` item is born of it
+and the note stays; when a deed is done, what it taught is written as
+a `to know` item.
+
+The two are kept differently. `to do` items have a heartbeat: Fran
+asks what is due a look, and each is looked at again at intervals
+that lengthen as it keeps being confirmed. `to know` items are a
+store to draw on, with no such round. They are checked when the code
+they cite changes, when one is read to answer a question, and when
+two of them are found to disagree.
+
 ### 1. Something is wrong
-- it does the wrong thing
-- it exposes something it should protect
-- it loses or spoils data
-- it is slower or hungrier than it should be
-- it works on one system and not on another
-- it leans on something outside the house
-- it breaks some other rule of the house
-- it is hard to use rightly
-- two things share one name
-- a test that cannot fail
-- code in use that has no test
-- words that no longer match the code
-- the same code in two places
-- finished code that nothing uses
+- to do: it does the wrong thing
+- to do: it exposes something it should protect
+- to do: it loses or spoils data
+- to do: it is slower or hungrier than it should be
+- to do: it works on one system and not on another
+- to do: it leans on something outside the house
+- to do: it breaks some other rule of the house
+- to do: it is hard to use rightly
+- to do: two things share one name
+- to do: a test that cannot fail
+- to do: code in use that has no test
+- to do: words that no longer match the code
+- to do: the same code in two places
+- to do: finished code that nothing uses
 
 ### 2. Something is not there
-- left out for now, on purpose
-- begun and not finished
-- an agent noticed it missing
-- an idea, not yet wanted
-- Fran wants it
-- ruled out for good
-- a vision not yet shaped
+- to do: left out for now, on purpose
+- to do: begun and not finished
+- to do: an agent noticed it missing
+- to know: an idea, not yet wanted
+- to do: Fran wants it
+- to know: ruled out for good
+- to know: a vision not yet shaped
 
 ### 3. Work
-- a task
-- a campaign and its steps
-- work in hand
-- where a session left off
-- the record of a session
-- a brief to agents
-- something done again and again
+- to do: a task
+- to do: a campaign and its steps
+- to do: work in hand
+- to do: where a session left off
+- to know: the record of a session
+- to know: a brief to agents
+- to do: something done again and again
 
 ### 4. Something was decided
-- a principle
-- a ruling on how a unit is built
-- a decision about the plan
-- a standing rule for agents
-- an exception to a rule, with its reason
-- left undecided on purpose
+- to know: a principle
+- to know: a ruling on how a unit is built
+- to know: a decision about the plan
+- to know: a standing rule for agents
+- to know: an exception to a rule, with its reason
+- to know: left undecided on purpose
 
 ### 5. Something is asked
-- a question
-- two writings disagree
+- to do: a question
+- to do: two writings disagree
 
 ### 6. Something was found out
-- what an experiment showed
-- a trap in how one works
-- a fact about the world outside the house
-- an account of a mishap
-- a way of working that paid off
-- a survey of facts gathered once
+- to know: what an experiment showed
+- to know: a trap in how one works
+- to know: a fact about the world outside the house
+- to know: an account of a mishap
+- to know: a way of working that paid off
+- to know: a survey of facts gathered once
 
 ### 7. A description of what there is
-- what a unit is for
-- something a unit lets you do
-- the map of the code
-- how to do a thing, in words
-- code worth copying
-- the worklog of a unit
-- a machine and what is on it
-- a word of the house and what it means
-- how a thing came to be as it is
+- to know: what a unit is for
+- to know: something a unit lets you do
+- to know: the map of the code
+- to know: how to do a thing, in words
+- to know: code worth copying
+- to know: the worklog of a unit
+- to know: a machine and what is on it
+- to know: a word of the house and what it means
+- to know: how a thing came to be as it is
 
 ### 8. In the plan
-- a claim in the plan
-- the outline of a curriculum
-- a brainstorming run
+- to know: a claim in the plan
+- to know: the outline of a curriculum
+- to know: a brainstorming run
 
 ### 9. Something to watch
-- a danger in our circumstances
-- something relied on and not checked
-- a date that matters
-- a prediction to check later
-- a number we watch over time
+- to know: a danger in our circumstances
+- to do: something relied on and not checked
+- to do: a date that matters
+- to do: a prediction to check later
+- to know: a number we watch over time
 
 ## Properties every item carries
 
@@ -142,7 +157,7 @@ same name and no other.
 - the Mac mini
 
 ### stands
-For families 1, 2, 3, 5 and 9, which are work or call for it.
+For `to do` items.
 - still open
 - someone has it in hand
 - done in part
@@ -151,8 +166,7 @@ For families 1, 2, 3, 5 and 9, which are work or call for it.
 - replaced by another item
 
 ### holds
-For families 4, 6, 7 and 8, which are notes. When it was last found
-so is under `reviewed`.
+For `to know` items. When it was last found so is under `reviewed`.
 - holds as far as is known
 - no longer true
 - replaced by another item
@@ -184,7 +198,8 @@ The date it was last looked at and found still true, and the commit
 it was checked against. Empty until its first review.
 
 ### confirmed
-How many reviews have found it still true.
+For `to do` items: how many reviews have found it still standing.
+The count sets how long until its next look.
 
 ### relations
 Each names another item.
@@ -198,6 +213,8 @@ Each names another item.
 
 ### clusters
 The clusters Fran has placed it in. An item in none is in the inbox.
+A cluster holds items of both sorts and may sit within another
+cluster; Fran names and places clusters as he does items.
 
 ## Properties added by family
 
