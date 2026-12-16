@@ -67,7 +67,7 @@ adversarii fixum 32
 haruspex   vivum 279
 "
 
-T0=$(date +%s)
+T0=$SECONDS
 FRACTA=""        # causae exitus I
 DEEST=""         # causae exitus II
 
@@ -200,7 +200,7 @@ while read -r titulus genus pignus; do
     fi
 done <<< "$PIGNORA"
 
-echo "murus: $(( $(date +%s) - T0 ))s"
+echo "murus: $(( SECONDS - T0 ))s"
 [ -n "$NOTAE" ] && echo "NOTAE:$NOTAE"
 if [ -n "$DEEST" ]; then
     echo "DEEST:$DEEST"

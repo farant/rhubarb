@@ -27,7 +27,7 @@ suita () {
     curl -sS -L -m 120 -o "$d/suite.tar.gz" \
         "https://codeload.github.com/w3c-cg/musicxmlTestSuite/tar.gz/$SUITA_COMMISSUM"
     local h
-    h=$(shasum -a 256 "$d/suite.tar.gz" | cut -d' ' -f1)
+    h=$("$RADIX/tools/sigillum.sh" -nudum "$d/suite.tar.gz")
     if [ "$h" != "$SUITA_SHA" ]; then
         echo "MUSICXML ARCESSERE: sha256 tarballi discrepat ($h)" >&2
         return 1
@@ -35,7 +35,7 @@ suita () {
     tar -xzf "$d/suite.tar.gz" -C "$d/x"
     local fixa="$RADIX/probationes/fixa/musicxml/suite"
     if ( cd "$d"/x/*/xmlFiles && ls | LC_ALL=C sort | tr '\n' '\0' \
-            | xargs -0 shasum -a 256 ) | diff -q - <(sed 1d "$fixa/INDEX") >/dev/null; then
+            | xargs -0 "$RADIX/tools/sigillum.sh" ) | diff -q - <(sed 1d "$fixa/INDEX") >/dev/null; then
         echo "MUSICXML ARCESSERE: suita congruit cum fixis commissis (183)"
     else
         echo "MUSICXML ARCESSERE: suita a fixis commissis DIFFERT" >&2

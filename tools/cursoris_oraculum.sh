@@ -164,7 +164,7 @@ clang_deterministicus () {   # $1 argumenta (sine -o): V cursus clang nudi
     for k in 1 2 3 4 5; do
         # shellcheck disable=SC2086 (argumenta consulto scissa)
         /usr/bin/clang $1 -o "$T/det.o" 2>/dev/null
-        shasum -a 256 "$T/det.o" | cut -c1-64
+        tools/sigillum.sh -nudum "$T/det.o"
     done | sort -u | wc -l | tr -d ' '
 }
 differentes=0

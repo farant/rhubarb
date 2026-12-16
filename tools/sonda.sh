@@ -83,13 +83,13 @@ UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=0" \
     "$EXE" "$@" > "$D/effusio.log" 2>&1 &
 PID=$!
 custodia=""
-initium=$(date +%s)
+initium=$SECONDS
 while kill -0 "$PID" 2>/dev/null; do
     octeti=$(bin/mensor memoria "$PID" -machina 2>/dev/null | awk -F'\t' '$1 == "MEMORIA" { print $3 }')
     if [ -n "$octeti" ] && [ $(( octeti / 1048576 )) -gt "$LIMES_MB" ]; then
         kill -9 "$PID" 2>/dev/null; custodia="memoria excessa (vestigium $(( octeti / 1048576 )) MB > $LIMES_MB MB, compressa inclusa)"; break
     fi
-    if [ $(( $(date +%s) - initium )) -gt "$MORA" ]; then
+    if [ $(( SECONDS - initium )) -gt "$MORA" ]; then
         kill -9 "$PID" 2>/dev/null; custodia="mora excessa (> $MORA s)"; break
     fi
     sleep 0.5

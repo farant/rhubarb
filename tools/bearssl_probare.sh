@@ -13,9 +13,10 @@
 set -u
 cd "$(dirname "$0")/.."
 summa_arboris() {
+    local sigillator="$PWD/tools/sigillum.sh"
     (cd vendor/bearssl && find . -type f ! -path ./VENDOR.md -print0 \
-        | LC_ALL=C sort -z | xargs -0 shasum -a 256) \
-        | shasum -a 256 | cut -d' ' -f1
+        | LC_ALL=C sort -z | xargs -0 "$sigillator") \
+        | "$sigillator" -nudum
 }
 if [ "${1:-}" = "-summa" ]; then
     summa_arboris

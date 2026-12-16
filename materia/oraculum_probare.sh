@@ -39,7 +39,7 @@ source "$RADIX/tools/sera.sh"
 # sera EADEM ac struere: filius eam tenentem invenit et nihil facit
 sera_capere "$BASIS/cursor.sera" || exit 2
 PIGNUS=$(sed -n 's/^PIGNUS=//p' "$RADIX/materia/oraculum_silvae_struere.sh")
-T0=$(date +%s)
+T0=$SECONDS
 
 # ---- 1. silva viva: ex clausura sua in struere (gradu 2) - olim
 # obiecta per cursorem silvae (STRUERE_SOLUM) hic struebantur
@@ -90,12 +90,12 @@ while IFS= read -r v; do CORPUS+=("$v"); done < "$BASIS/corpus.txt"
 # MB, copia tempus caperet); $DOC quoque cursu proximo deletur, memoria
 # manet. Corpus ordinarium memoriam ad usus huius cursus putat.
 BIN_SHA=$(cat "$BASIS/$PIGNUS/oraculum.o" "$BASIS/$PIGNUS/amalgama.o" \
-          | shasum -a 256 | cut -c1-16)
+          | "$RADIX/tools/sigillum.sh" -nudum | cut -c1-16)
 MEM="$BASIS/memoria/$BIN_SHA"
 NOVA="$BASIS/pignus_nova"
 mkdir -p "$MEM"
 rm -rf "$NOVA"; mkdir -p "$NOVA"
-( cd "$RADIX" && shasum -a 256 "${CORPUS[@]}" ) > "$BASIS/corpus.sha"
+( cd "$RADIX" && tools/sigillum.sh "${CORPUS[@]}" ) > "$BASIS/corpus.sha"
 DESUNT=()
 CLAVES=()
 while read -r sha via; do
@@ -197,7 +197,7 @@ if [ "$S" -gt 0 ]; then
     echo "STALI (nominati sed iam non differunt):"
     printf '%s\n' "$STALI" | sed 's/^/  /'
 fi
-echo "murus: $(( $(date +%s) - T0 ))s"
+echo "murus: $(( SECONDS - T0 ))s"
 if [ "$U" -gt 0 ] || [ "$S" -gt 0 ]; then
     echo "VERDICTUM: ORACULUM SILVAE FRACTUM (nominati $K, innominati $U, stali $S)"
     exit 1

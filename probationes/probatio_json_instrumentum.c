@@ -1,6 +1,6 @@
-/* probatio_json_instrumentum.c - quae bin/json agit: legere per viam,
- * condere ex paribus (json_instrumentum.h). Formae probatae eae sunt
- * quas unci (.claude/hooks) vocant. */
+/* probatio_json_instrumentum.c - quae bin/ferramenta json agit: legere
+ * per viam, condere ex paribus (json_instrumentum.h). Formae probatae
+ * eae sunt quas unci (.claude/hooks) vocant. */
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"

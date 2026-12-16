@@ -136,11 +136,11 @@ MANIFEST="$BUILD_DIR/tabularium.vigilia"
 # -struere: aedifica et exi (praestructio + explorator renovationis;
 # linea prima stdout = signum novum pro nuntio renovare)
 if [ "${1:-}" = "-struere" ]; then
-    shasum -a 256 "$BIN" 2>/dev/null | cut -c1-64
+    "$RADIX_DIR/tools/sigillum.sh" -nudum "$BIN" 2>/dev/null
     exit 0
 fi
 
-SIGNUM="$(shasum -a 256 "$BIN" 2>/dev/null | cut -c1-64)"
+SIGNUM="$("$RADIX_DIR/tools/sigillum.sh" -nudum "$BIN" 2>/dev/null)"
 if [ -n "$SIGNUM" ]; then
     cd "$RADIX_DIR" && exec "$BIN" "$@" -radix "$RADIX_DIR" -signum "$SIGNUM" -binarium "$BIN" -manifestum "$MANIFEST"
 else

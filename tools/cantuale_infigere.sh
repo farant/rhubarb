@@ -7,6 +7,9 @@
 # Usus: ./tools/cantuale_infigere.sh
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+[ -x bin/ferramenta ] || {
+    echo "cantuale_infigere: bin/ferramenta deest (./tools/ferramenta_struere.sh)" >&2
+    exit 2; }
 FONS=cantuale.stml
 RADIX="${FABRICA_SCRIPTURA:-.}"
 EXITUS="$RADIX/lib/cantuale_infixum.c"
@@ -16,7 +19,7 @@ mkdir -p "$RADIX/lib" || exit 2
     printf '/* GENERATUM a tools/cantuale_infigere.sh ex cantuale.stml - noli manu mutare */\n'
     printf '#include "cantuale_infixum.h"\n\n#include <string.h>\n\n'
     printf 'interior constans insignatus character _octeti[] = {\n'
-    od -An -v -tx1 "$FONS" | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
+    bin/ferramenta infigere < "$FONS" || exit 2
     printf '};\n\n'
     printf 'chorda\ncantuale_infixum_textus (\n    Piscina* piscina)\n{\n'
     printf '    chorda c;\n\n'

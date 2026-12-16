@@ -55,7 +55,7 @@ custos_admittere () {
     local custos="$1" rc
     custos_iudicat "$2" "$3"; rc=$?
     if [ "$rc" -eq 2 ]; then
-        "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/json" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+        "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/ferramenta" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=$custos: $CUSTOS_IUDEX_CAUSA"
     fi
     return "$rc"

@@ -1,19 +1,20 @@
-/* json_instrumentum.h - quae bin/json AGIT: valorem ex JSON legere,
- * objectum ex paribus condere. tools/json.c solum argumenta, introitum
- * et exitum tractat; omnia hic probantur.
+/* json_instrumentum.h - quae bin/ferramenta json AGIT: valorem ex JSON
+ * legere, objectum ex paribus condere. lib/ferramenta.c argumenta
+ * distribuit, tools/ferramenta.c introitum et exitum tractat; omnia hic
+ * probantur.
  *
  * CUR: unci (.claude/hooks) haec duo per 'jq' faciebant - instrumentum
  * externum quod in macOS adest, in Linux et Windows non. Lingua jq hic
  * NON imitatur: via punctata et paria clavis=valor, nihil ultra.
  *
- * LEGERE:   bin/json legere tool_input.file_path < introitus
+ * LEGERE:   bin/ferramenta json legere tool_input.file_path < introitus
  *   Valor ad viam punctatam (json_via: "a.b.0.c"). Chorda CRUDA
  *   scribitur (sine virgulis, effugia soluta); numerus, boolean,
  *   objectum, tabulatum ut JSON compactum. Valor absens aut null:
  *   'ordinarium' si datum, aliter NIHIL scribitur. Exitus non vacuus
  *   linea nova finitur.
  *
- * CONDERE:  bin/json condere a.b=textus a.c=alius
+ * CONDERE:  bin/ferramenta json condere a.b=textus a.c=alius
  *   Objectum ex paribus; pars ante '=' PRIMUM clavis est, punctata
  *   objecta imbricat; valor (omnia post '=' primum, vacuum licet)
  *   semper CHORDA est. Effugia JSON scriptor facit (lineae novae,
@@ -24,7 +25,7 @@
  *   posita, clavis quae et valorem et filios haberet.
  *
  * Reditus: JSON_INSTRUMENTUM_BENE aut _DEFECTUS (cum causa). Usus
- * malus tools/json.c est. */
+ * malus lib/ferramenta.c iudicatur. */
 #ifndef JSON_INSTRUMENTUM_H
 #define JSON_INSTRUMENTUM_H
 

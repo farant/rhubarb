@@ -42,7 +42,7 @@
 #        FRACTUM per exitum (plan 1b T5, Q42)
 #   XXV  cursus: actio sanata in build/fabrica.db scribitur; -siccum
 #        postea tempus aestimat, non 'tempus ignotum' (plan 1b T7)
-#   XXVI purgare: thesaurus manu structus (sigilla vera per shasum),
+#   XXVI purgare: thesaurus manu structus (sigilla vera per sigillum.sh),
 #        VI generationes - prima sola clavem k1 tenet: index primus,
 #        actio k1, blobus eius deleti (III), cetera servata; -verificare
 #        blobum servatum corruptum delet (plan 2 T3)
@@ -325,7 +325,7 @@ printf 'if [ -z "$FABRICA_SCRIPTURA" ] && [ "${FABRICA_AGIT:-}" != 1 ]; then ech
 if [ "$rc" -eq 0 ] && grep -q '^SANATUM *g ' "$T/o"; then echo "  XXIII FABRICA_AGIT in actis          OK"; else echo "  XXIII FRACTUM (rc=$rc)"; cat "$T/o"; fracta=1; fi
 
 # XXIV (1b T5): copia ~/.bin; HOME redirectus, ~/.bin verum custoditur
-VERUM_ANTE="$(shasum "$HOME/.bin/briar" 2>/dev/null)"
+VERUM_ANTE="$("$RADIX/tools/sigillum.sh" "$HOME/.bin/briar" 2>/dev/null)"
 radix '<fabrica titulus="t"><subsystema via="."/></fabrica>'
 mkdir -p "$T/r/bin" "$T/r/tools" "$T/domus"
 cp tools/instituere.sh "$T/r/tools/instituere.sh"
@@ -340,7 +340,7 @@ printf 'binarium II\n' > "$T/r/bin/x"
 chmod 555 "$T/domus/.bin"
 (cd "$T/r" && HOME="$T/domus" "$F" sanare) > "$T/o5" 2>&1; rc5=$?
 chmod 755 "$T/domus/.bin"
-VERUM_POST="$(shasum "$HOME/.bin/briar" 2>/dev/null)"
+VERUM_POST="$("$RADIX/tools/sigillum.sh" "$HOME/.bin/briar" 2>/dev/null)"
 if [ "$rc1" -eq 1 ] && grep -q '^STALUM ~/.bin/x - artificium absens' "$T/o" \
    && [ "$rc2" -eq 0 ] && [ "$COPIA" -eq 0 ] \
    && [ "$rc3" -eq 0 ] && [ "$rc4" -eq 1 ] && grep -q '^STALUM ~/.bin/x' "$T/o4" \
@@ -354,7 +354,7 @@ rm -rf "$T/domus/.bin"; printf 'gitdir: /nusquam\n' > "$T/r/.git"
 (cd "$T/r" && HOME="$T/domus" ./tools/instituere.sh bin/x) > "$T/o" 2>&1; rc1=$?
 (cd "$T/r" && HOME="$T/domus" ./tools/instituere.sh -si-licet bin/x) > "$T/o2" 2>&1; rc2=$?
 rm -f "$T/r/.git"
-VERUM_POST="$(shasum "$HOME/.bin/briar" 2>/dev/null)"
+VERUM_POST="$("$RADIX/tools/sigillum.sh" "$HOME/.bin/briar" 2>/dev/null)"
 if [ "$rc1" -eq 3 ] && grep -q 'VETITUM in arbore secundaria' "$T/o" \
    && [ "$rc2" -eq 0 ] && grep -q 'NON institutum' "$T/o2" \
    && [ ! -e "$T/domus/.bin/x" ] && [ "$VERUM_ANTE" = "$VERUM_POST" ]; then echo "  XXIVb arbor secundaria non instituit   OK"; else echo "  XXIVb FRACTUM (rc=$rc1 $rc2)"; cat "$T/o" "$T/o2"; fracta=1; fi
@@ -372,10 +372,10 @@ if [ "$rc1" -eq 1 ] && grep -q '^AGENDUM *g (tempus ignotum)' "$T/o" \
 # XXVI (plan 2 T3): purgare - generationes servatae V (A3)
 radix '<fabrica titulus="t"/>'
 O="$T/r/build/aedilis/obiecta"
-pone_blobum () { local h; h=$(printf '%s' "$1" | shasum -a 256 | cut -c1-64); mkdir -p "$O/blobi/${h:0:2}"; printf '%s' "$1" > "$O/blobi/${h:0:2}/${h:2}"; echo "$h"; }
+pone_blobum () { local h; h=$(printf '%s' "$1" | "$RADIX/tools/sigillum.sh" -nudum); mkdir -p "$O/blobi/${h:0:2}"; printf '%s' "$1" > "$O/blobi/${h:0:2}/${h:2}"; echo "$h"; }
 pone_actionem () { mkdir -p "$O/actiones/${1:0:2}"; printf '%s\n' "$2" > "$O/actiones/${1:0:2}/${1:2}"; }
 b1=$(pone_blobum "unus"); b2=$(pone_blobum "duo")
-k1=$(printf 'k1' | shasum -a 256 | cut -c1-64); k2=$(printf 'k2' | shasum -a 256 | cut -c1-64)
+k1=$(printf 'k1' | "$RADIX/tools/sigillum.sh" -nudum); k2=$(printf 'k2' | "$RADIX/tools/sigillum.sh" -nudum)
 pone_actionem "$k1" "$b1"; pone_actionem "$k2" "$b2"
 mkdir -p "$O/generationes"
 printf '%s\n' "$k1" > "$O/generationes/20260101T000000-1-0001.lst"
@@ -412,7 +412,7 @@ simul_radix () {   # $1: actiones "titulus:tuta" ..., $2: dependens extra
     # non necessario tradit
     printf 'H=%q\n' "$HOROLOGIUM" > "$T/r/gen.sh"
     cat >> "$T/r/gen.sh" <<'GEN'
-hn () { if [ -n "$H" ]; then "$H" nunc; else date +%s; fi; }
+hn () { if [ -n "$H" ]; then "$H" horologium nunc; else date +%s; fi; }
 n="$1"; D="${FABRICA_SCRIPTURA:-.}"; mkdir -p "$D/o"
 if [ -z "${FABRICA_SCRIPTURA:-}" ]; then
     mkdir -p "v/$n"; hn > "v/$n/initium"
@@ -1209,9 +1209,9 @@ int main(void)
     return 0;
 }
 CEOF
-t0=$(date +%s)
+t0=$SECONDS
 (cd "$T/r" && FABRICA_MEMORIA_MB=64 "$F" probare -vis probationes_t probatio_f probatio_g) > "$T/lxiii" 2>&1
-t1=$(date +%s)
+t1=$SECONDS
 if grep -q "probatio_f FRACTA.*sectio 'beta' RUIT; 0 non cursae; memoria maxima excessa (vestigium [0-9]* MiB > 64 MiB) - processus occisus" "$T/lxiii" \
    && grep -q "^SECTIO	probatio_f	alpha	TRANSIIT" "$T/r/build/fabrica/area/probationes_t/probatio_f/credo.tsv" \
    && grep -q "probatio_g FRACTA.*memoria maxima excessa (vestigium [0-9]* MiB > 64 MiB)" "$T/lxiii" \
