@@ -1,0 +1,58 @@
+<interrogationes unitas="specimen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a visual regression test for one element of a page?
+    <responsum symbolum="specimen_regula_solita CREDO_SPECIMEN specimen_manus SpecimenRegula" via="include/specimen.h">Make
+      a rule with specimen_regula_solita(scrinium), where scrinium is
+      the directory of golden images; it must already exist, specimen
+      never creates it. Then in a credo test use CREDO_SPECIMEN(manus,
+      titulus, selector, regula, piscina): it captures through the
+      Manus, crops to the element the CSS selector finds (NIHIL means
+      the whole window), compares with scrinium/titulus.png and passes
+      only on SPECIMEN_CONGRUIT. titulus is a bare name, with no path
+      and no suffix. Prefer one element over the whole window: less
+      area means less noise, and unrelated changes elsewhere on the
+      page do not break your test. specimen_manus has no automatic
+      test of its own because it needs a live window.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I accept a new golden image after an intended change?
+    <responsum symbolum="specimen_iudicare SpecimenFructus" via="include/specimen.h lib/specimen.worklog.md">There
+      is no flag or tool. A failure writes titulus.novum.png (the
+      candidate) and titulus.differentia.png (the picture of the
+      difference) next to the golden. Look at them, and if the change
+      is right move the candidate over the golden: mv
+      scrinium/titulus.novum.png scrinium/titulus.png. The move is what
+      git sees. The .novum and .differentia files are deliberately not
+      ignored, so git status lists failures awaiting your eyes, and a
+      passing run deletes the stale ones. SpecimenFructus names the
+      paths written (via_candidati, via_differentiae) and causa gives a
+      human message whenever the verdict is bad.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my first run fail with no golden image instead of creating one?
+    <responsum symbolum="SpecimenSententia specimen_iudicare" via="include/specimen.h">On
+      purpose: SPECIMEN_EXEMPLAR_ABEST is a failure. A test that
+      silently creates its golden on the first run then passes forever
+      without ever comparing anything. Accept the first candidate the
+      same way as any other: inspect titulus.novum.png and move it to
+      titulus.png. A related verdict, SPECIMEN_MENSURAE_DISCREPANT,
+      means the sizes differ, which almost always means another machine
+      or display scale (Retina captures are double size), not a
+      regression, so it is kept apart from SPECIMEN_DISCREPANT.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I test the comparison without opening a window?
+    <responsum symbolum="specimen_iudicare specimen_sententia_nomen" via="probationes/probatio_specimen.c">Yes.
+      specimen_iudicare(captura, titulus, regula, piscina) takes an
+      Imago you already have and needs no application or window; that
+      is how probatio_specimen.c tests it with synthetic images.
+      specimen_sententia_nomen turns a verdict into its name for
+      messages. How many differing pixels to tolerate is set in
+      regula.collatio.pixela_ferenda (imago_collatio.h).</responsum>
+  </interrogatio>
+
+</interrogationes>

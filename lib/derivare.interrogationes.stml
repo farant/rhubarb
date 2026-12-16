@@ -1,0 +1,32 @@
+<interrogationes unitas="derivare">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get double-click and drag events from raw mouse events?
+    <responsum symbolum="derivator_initiare derivare Derivator" via="include/derivare.h">Keep
+      one Derivator per input stream. Call derivator_initiare(&amp;d,
+      intervallum_ms, distantia) once (the header's example uses 300
+      ms and 4 pixels), then for every raw event call derivare(&amp;d,
+      &amp;eventus, effusio), where effusio is a Xar of Eventus. It
+      always appends a copy of the raw event first, then any derived
+      events: EVENTUS_MUS_DUPLEX after the second press, and
+      EVENTUS_TRACTUS_INCIPIT, EVENTUS_TRACTUS, EVENTUS_TRACTUS_FINIT
+      for a drag. Hover and focus are NOT derived here; the dispensator
+      derives them after targeting.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a double-click not depend on the clock, and when does it not fire?
+    <responsum symbolum="derivare" via="lib/derivare.worklog.md">Pairing
+      uses the events' own tempus fields, never the wall clock, so a
+      recorded stream replays identically. A second press pairs only
+      when it is the same button as the previous press, within
+      intervallum_ms, and within distantia pixels on each axis. A right
+      click followed by a left click is not a double (that broke the
+      calendar's context menu). After a double the memory is cleared,
+      so a third click does not make a second double, and a drag
+      (movement past distantia while pressed) also clears it, so a
+      drag is never the first half of a double. TRACTUS_INCIPIT carries
+      the press origin as its x and y, not the current position.</responsum>
+  </interrogatio>
+
+</interrogationes>

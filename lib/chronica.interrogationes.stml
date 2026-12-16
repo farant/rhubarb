@@ -1,0 +1,45 @@
+<interrogationes unitas="chronica">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the timeline, and at a given year?
+    <responsum symbolum="chronica_argumentum_ponere ChronicaMontatio" via="lib/vicus_applicatio.c apps/chronica/organum.stml">In
+      vicus type $timeline (restores the last year shown, or the year
+      with events nearest today the first time) or $timeline(1274).
+      $people and $places open the name indexes. In C,
+      chronica_argumentum_ponere(m, arg): a bare year such as 1274 or
+      -1446 (or an empty string) opens the continuous view;
+      chronica/annus/1274 opens the one-year view, chronica/flumen/1274
+      the continuous one; chronica/persona/Moses and chronica/locus/Egypt
+      open a name page. A year without events snaps to the nearest year
+      that has some (tie: the earlier). Year 0 or a non-number returns
+      FALSUM and changes nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move around the timeline pane with the keyboard?
+    <responsum symbolum="chronica_componere" via="include/chronica.h">j
+      / k page forward / back; h / l jump to the previous / next year
+      that has events (in the continuous view, to the page where that
+      year starts); the arrow keys do the same. v switches between the
+      continuous view and the one-year view. Tab / Shift-Tab select the
+      next item on the page (an event, then its people, then its
+      place); Enter opens the selected event in its note at its line,
+      or a person / place page. p opens the people index, P the places
+      index. Esc clears the selection. Clicking the upper / lower half
+      of the page turns pages.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the timeline jump to another year after I edit a note?
+    <responsum symbolum="chronica_tabula chronica_locus" via="lib/chronica.worklog.md">The
+      year is always resolved, never trusted: on every paint the pane
+      reads the fresh table (chronica_tabula, nothing rebuilt if
+      nothing changed) and snaps the wanted year to the nearest year
+      that still has events. So an edit that empties the year you were
+      looking at moves the view on the next paint, with no state
+      written. The position is saved in the volume's presence
+      (chronica/annus, and chronica/pagina for the page offset in the
+      continuous view) whenever it changes.</responsum>
+  </interrogatio>
+
+</interrogationes>

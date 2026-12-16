@@ -1,0 +1,32 @@
+<interrogationes unitas="lapifex_parsere">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compute a value while the LR parser runs?
+    <responsum symbolum="lapifex_parsare LapifexReductioCallback LapifexParsaturaFructus LapifexSignum" via="probationes/probatio_lapifex_lexere.c">Pass
+      a LapifexReductioCallback to lapifex_parsare(tabula, signa,
+      numerus, reductio, contextus). It is called on every reduction
+      with the production index, an array of the s64 values of the
+      right-hand side symbols (left to right), their count, and your
+      contextus; it returns the s64 value for the new left-hand
+      symbol. A shifted token contributes its LapifexSignum valor.
+      Values are opaque s64, so store a number or cast a pointer to
+      your own node. Production indices follow the grammar order; the
+      test's arithmetic grammar evaluates 2+3*4 this way. With reductio
+      NIHIL every reduction yields 0. On success f.valor is the value
+      of the start symbol. Keep right-hand sides to at most
+      LAPIFEX_MAXIMUS_DEXTRUM (32) symbols; only that many values are collected.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the parse fail on a grammar that has a conflict?
+    <responsum symbolum="lapifex_parsare LapifexParsaturaError lapifex_conflictus_imprimere" via="lib/lapifex_parsere.c">The
+      engine does not resolve conflicts: if the table has more than one
+      action for the current state and terminal it stops with an error,
+      exactly like when there is no action. Check f.error.est_error;
+      status, terminalis and positio (the token index, not a byte
+      offset) say where. Print the table's conflicts with
+      lapifex_conflictus_imprimere to find them. Past the last token
+      the parser looks up terminal -1 (end of input).</responsum>
+  </interrogatio>
+
+</interrogationes>

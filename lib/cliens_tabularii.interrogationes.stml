@@ -1,0 +1,48 @@
+<interrogationes unitas="cliens_tabularii">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I call a tabularium tool from a C app?
+    <responsum symbolum="ClientTabularii cliens_tabularii_incipere cliens_tabularii_vocare cliens_tabularii_legere" via="include/cliens_tabularii.h">Declare
+      a ClientTabularii and call cliens_tabularii_incipere(&amp;cliens,
+      portus); it fills defaults (launcher ./gesta/tabulariumd.sh,
+      stderr prefix [cliens], 5 second start wait), and you may set
+      cliens.praefixum to your app's tag. Build the arguments as a
+      JsonValor object in your piscina and call
+      cliens_tabularii_vocare(&amp;cliens, pn, tool_name, args, &amp;culpa).
+      It returns the response text, or an empty chorda with culpa set on
+      failure. Each call opens its own TCP connection to 127.0.0.1,
+      sends one line, reads one line back and closes; no initialize
+      handshake is needed. For a read, cliens_tabularii_legere(&amp;cliens,
+      pn, genus, quantum, &amp;culpa) returns the parsed JSON (NIHIL on
+      failure); cliens_tabularii_legere_cum takes an argument object you
+      build yourself.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a call fail at once when the daemon is down?
+    <responsum symbolum="cliens_tabularii_vocare ClientTabularii" via="lib/cliens_tabularii.c">Start-if-absent
+      happens only ONCE per client. The first failed connect runs the
+      launcher in the background with -portus and retries every 200 ms
+      for mora_excitationis_ms (5 s by default), then sets
+      ClientTabularii.genitus. After that a failed connect returns
+      immediately, because waiting again would freeze a blocking UI
+      handler for seconds on every call. genitus lives in the struct,
+      not in a static, so two clients in one process can serve
+      different ports. Tests shorten mora_excitationis_ms.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a web page in my app write anything it likes to the ledger through transmittere?
+    <responsum symbolum="cliens_tabularii_transmittere" via="lib/cliens_tabularii.worklog.md">No.
+      cliens_tabularii_transmittere, the internuntius handler (datum =
+      ClientTabularii pointer), forwards only the four tools addere,
+      gerere, legere and quaerere and refuses any other name. It
+      injects the client's actor only into the writers (addere, gerere),
+      never into legere or quaerere: the server refuses unknown keys,
+      and an actor on reads once broke every read through this
+      forwarder. It returns an object with bene, textus and, when the
+      text says a thing was created, res_id (see
+      cliens_tabularii_res_id).</responsum>
+  </interrogatio>
+
+</interrogationes>

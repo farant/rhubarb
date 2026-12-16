@@ -1,0 +1,65 @@
+<interrogationes unitas="sancti">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load the saints and find who is celebrated on a given day?
+    <responsum symbolum="sancti_corpus_aperire sancti_vitia sancti_diei sancti_celebrationis SanctiCalendarium" via="sancti sancti/sanctorale.tsv">corpus
+      = sancti_corpus_aperire("sancti", piscina, intern) walks the
+      directory recursively for *.sanctus files (one per person or
+      group, sancti/(initial)/(id).sanctus) and reads
+      sanctorale.tsv beside them if present. Then
+      sancti_diei(corpus, SANCTI_CALENDARIUM_GENERALE, 10, 22, piscina)
+      returns a Xar of (constans Sanctus*), ordered by id, whose feast
+      in that calendar falls on that month and day. To go from a
+      calendar celebration (lib/sanctorale.c title, verbatim) to its
+      saints use sancti_celebrationis(corpus, mensis, dies, titulus,
+      piscina): an empty Xar means a celebration without a saint ('-'
+      in the tsv, e.g. feasts of the Lord), NIHIL means the celebration
+      is not in sanctorale.tsv at all.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a saint missing even though the file is there?
+    <responsum symbolum="sancti_vitia sancti_legere SanctiVitium" via="sancti.canon lib/sancti.c">Reading
+      judges: first the canon (closed vocabulary, attribute types,
+      number ranges, cardinality), then the reader's own rules - id must
+      equal the file name, ids unique across the corpus (the second is
+      refused as id duplex), every fontes= id must name a fons in the
+      same file, the day must fit the month, birth not after death, and
+      exactly one primary English name. A file with any error is not
+      loaded; the others still are. sancti_corpus_aperire returns NIHIL
+      only if the directory cannot be read or memory fails, so always
+      look at sancti_vitia(corpus): each SanctiVitium has via, linea
+      (0 = the whole file) and a Latin nuntius. An unknown id in
+      sanctorale.tsv is also a vitium.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I search saints by name?
+    <responsum symbolum="sancti_quaerere sancti_congruentes sancti_invenire" via="lib/sancti.c">sancti_invenire(corpus,
+      id) is the exact lookup (NIHIL if unknown). sancti_quaerere is a
+      plain substring match over every name, case-insensitive for ASCII
+      letters only, results ordered by id; it does not look at the id.
+      sancti_congruentes is the fzf-style one the saints pane uses:
+      subsequence match on every name AND the id, letters folded to
+      their base (accents removed) and lowercased, the query split on
+      spaces with every term required to match within ONE name, results
+      by best score then id; an empty query returns all saints by
+      id.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do zero fields in a SanctiDies mean, and how do I print a lifetime?
+    <responsum symbolum="SanctiDies sancti_aetas_textus sancti_festum_primum" via="include/sancti.h">Zero
+      means unknown: annus, mensis or dies ZEPHYRUM is not known (there
+      is no year 0; BC years are negative), saeculum is given only when
+      the year is unknown, and notus FALSUM means the element is absent
+      altogether (e.g. no beatification). circa and julianum flag the
+      source's own qualifiers. sancti_aetas_textus(s, piscina) renders
+      1762–1804, c. 1225–1274, d. 304, b. 1920, 4th century or
+      10 BC–30 (dash is U+2013; the year wins over the century; empty if
+      nothing is known). sancti_festum_primum returns the general
+      calendar's feast, else the US one, else the Martyrology's, else
+      NIHIL.</responsum>
+  </interrogatio>
+
+</interrogationes>

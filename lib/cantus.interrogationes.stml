@@ -1,0 +1,49 @@
+<interrogationes unitas="cantus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn an MML string like t180 o6 l16 e g# b into notes?
+    <responsum symbolum="cantus_legere Cantilena CantusNota CantusVitium" via="include/cantus.h" imperium="bin/auditio">Call
+      cantus_legere(textus, piscina, pointer to a Cantilena, pointer to
+      a CantusVitium). VERUM gives notae[0..numerus) in start order,
+      each with nota (MIDI, 60 = C4), initium and longitudo in frames,
+      pulsus and pulsus_longitudo in ticks, the written letter, lucrum
+      and offset. FALSUM fills the vitium with the byte offset and a
+      Latin cause, and gives no half-read result (the arena may be
+      partly used). Notes and @ presets are SLICES of the text, not
+      copies: keep the text alive as long as the notes. An empty text
+      is VERUM with zero notes. The grammar (octave o N, &lt; &gt;,
+      l, t, v, @name, ties with &amp;, portamento with /) is in the
+      header comment; auditio -cantus plays one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are pulsus and quadra, and how do I convert between them?
+    <responsum symbolum="CANTUS_PULSUS_QUARTAE cantus_quadrum_pulsus cantus_pulsus_quadri cantus_tempora_computare CantusTempus" via="include/cantus.h">pulsus
+      is musical time: CANTUS_PULSUS_QUARTAE (960) ticks per quarter
+      note, divisible by 3, 5, 6 and 15 for tuplets. quadrum is a
+      sample frame at SONUS_FREQUENTIA. The tempo map (CantusTempus
+      segments) links them: cantus_quadrum_pulsus(tempora, numerus,
+      pulsus) gives the frame of a tick, and cantus_pulsus_quadri gives
+      the largest tick at or before a frame (use it for a play
+      position). Each segment's start frame is derived by
+      cantus_tempora_computare and rounding happens inside a segment,
+      so a thousand sixteenths do not drift.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a parsed tune into mixer commands?
+    <responsum symbolum="cantus_iussa_parare CantusForma cantus_praeparatum_sonitus" via="include/cantus.h">Fill
+      a CantusForma (color for notes without @, resolutor NIHIL for the
+      default sonitus_praeparatum lookup, tenere, grex, lucrum,
+      prioritas, semen, momentum = start frame) and call
+      cantus_iussa_parare(cantilena, forma, rector, iussa, vitium) with
+      an iussa array of cantilena-&gt;numerus that you allocate. One
+      SONITUM command per note; ALL seats are taken at once, and a note
+      whose seat is not granted just stays silent. FALSUM means an
+      unknown @ preset (vitium.offset is that note) and then no seat is
+      taken. The function sends nothing: you pass the commands to the
+      mixer. Portamento (/) is ignored here; long tunes are better
+      played through cantor, which commands over time.</responsum>
+  </interrogatio>
+
+</interrogationes>

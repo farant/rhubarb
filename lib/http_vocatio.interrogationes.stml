@@ -1,0 +1,47 @@
+<interrogationes unitas="http_vocatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an HTTPS request without blocking my event loop?
+    <responsum symbolum="http_vocare http_vocatio_resultus HttpVocatioFinis http_petitio_creare" via="include/http_vocatio.h">Build
+      an HttpPetitio (http_petitio_creare, http_petitio_caput_addere,
+      a body if any), then call http_vocare(reactor, petitio, rivus,
+      rivi_datum, finis, finis_datum, optiones, piscina) on YOUR
+      reactor and keep calling reactor_poll; the call registers its own
+      sockets and timers there and never blocks. finis runs exactly
+      once, never inside http_vocare itself. In finis, read
+      http_vocatio_resultus(vocatio): on success it holds the response
+      (status, headers, whole body); on failure responsum is NIHIL and
+      error / error_descriptio say why. http_vocare returns NIHIL only
+      for NIHIL arguments; every other failure comes through finis.
+      optiones NIHIL means defaults.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the piscina inside the finis callback?
+    <responsum symbolum="http_vocare HttpVocatioFinis" via="lib/http_vocatio.worklog.md">No.
+      Code of the call still runs after finis returns (the reader
+      checks its finished flag after the callback), so destroying the
+      call's piscina in finis is a use-after-free. Release it on the
+      next pass of your loop instead. Also: the serialized request is
+      zeroed after sending and at finis, because it may carry an API
+      key.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what timeouts, streaming and redirect behaviour does a call have?
+    <responsum symbolum="HttpVocatioOptiones http_vocationem_abrumpere http_vocatio_url" via="include/http_vocatio.h">Two
+      timeouts, no total one: mora_connexionis_ms covers DNS + TCP
+      connect + TLS handshake together (0 = the request's own timeout,
+      or 30 s when the request has none) and mora_otii_ms is an idle limit reset on every byte
+      (0 = 60 s). The rivus callback gets body bytes as they arrive
+      but ONLY for 2xx; the whole body is also collected into the
+      response anyway, and rivus may be NIHIL. Redirects are not
+      followed unless redirectiones_maximae is above 0; then 301, 302,
+      303, 307 and 308 with Location are followed, Authorization and
+      Cookie are dropped when the origin changes, and too many give
+      IRRITA. http_vocatio_url gives the current URL after redirects.
+      http_vocationem_abrumpere is idempotent and calls finis (ABRUPTA)
+      before it returns.</responsum>
+  </interrogatio>
+
+</interrogationes>

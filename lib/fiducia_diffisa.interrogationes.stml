@@ -1,0 +1,33 @@
+<interrogationes unitas="fiducia_diffisa">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the distrust list and where does it come from?
+    <responsum symbolum="FiduciaDiffisa FiduciaDiffisaGenus fiducia_diffisas_iudicare" via="include/fiducia_diffisa_tabula.h tools/fiducia_diffisa_generare.sh">A
+      compiled table of certificates the house refuses, consulted by
+      fiducia_iudicare on EVERY platform before the system's own
+      judgment, so a refused certificate carries its own reason. It is
+      GENERATED (tools/fiducia_diffisa_generare.sh writes
+      lib/fiducia_diffisa_tabula.c) from a fixed OneCRL snapshot plus a
+      hand-written list. Two kinds, with Mozilla's semantics: issuer
+      plus serial (one certificate) and subject plus SHA-256 of the
+      SubjectPublicKeyInfo (every certificate of that CA key,
+      cross-signs included). Updating it is a deliberate commit; the
+      table's date (fiducia_diffisae_tempus) is reported, never a gate
+      failure.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test the distrust check with my own entries?
+    <responsum symbolum="fiducia_diffisas_iudicare fiducia_diffisam_invenire" via="probationes/probatio_fiducia_diffisa.c">Pass
+      your own FiduciaDiffisa array and count as tabula and
+      tabula_numerus; tabula NIHIL uses the built-in table.
+      fiducia_diffisas_iudicare returns VERUM when nothing matches, or
+      FALSUM with *causa "certificatum reiectum: clavis diffisa (catena
+      [k]): ..." naming the chain position and the entry's causa.
+      fiducia_diffisam_invenire returns the index of the first matching
+      entry or -1, and *positio the certificate's place in the chain.
+      A non-DER certificate is skipped here (the platform judgment
+      names it).</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,60 @@
+<interrogationes unitas="arca_situla">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the arca bucket layout look like?
+    <responsum symbolum="arca_titulus_segmenti arca_titulus_imaginis arca_titulus_massae arca_titulus_clavium ArcaTerminus" via="include/arca_situla.h">Four
+      kinds of object under the arca identity: ARCA/claves/n (the
+      keyring under the phrase), ARCA/massae/NAME (blobs, NAME = hex
+      HMAC-SHA256 of the content hash under the ring's names secret),
+      ARCA/REPLICA/acta/INCARNATIO/k-M-B (segments) and
+      ARCA/REPLICA/imagines/INCARNATIO/M-B (snapshots). k is 8 digits,
+      M and B 16, zero-padded so byte order is number order. The
+      arca_titulus_* functions build these (empty chorda on a bad
+      argument); arca_titulum_segmenti_legere and
+      arca_titulum_imaginis_legere parse the tails.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can arca_situla delete or overwrite an object?
+    <responsum symbolum="arca_situla_ponere arca_situla_ponere_ex_filo" via="include/arca_situla.h">Never.
+      A small object is one create-only PUT; a bigger one does a HEAD
+      first and then a multipart upload. Already there counts as
+      success (*iam_aderat says so), except for claves/n, where a
+      foreign object under our number is a refusal. arca_situla_ponere
+      takes the plain text in memory and refuses a sealed object above
+      HORREUM_PARS_ORDINARIA (16 MiB); use arca_situla_ponere_ex_filo
+      for files, which seals through a temp file in opus that is always
+      removed. Open gotcha from the worklog (2026-12-08): a LOCKED
+      bucket answers an existing create-only PUT with 409, which this
+      code does not yet treat as already there.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start a new arca and its phrase?
+    <responsum symbolum="arca_claves_condere arca_claves_aperire arca_claves_magistram_addere arca_claves_phrasim_mutare" via="lib/arca.worklog.md">arca_claves_condere(horreum,
+      situla, via_anuli, phrasis_exitus, causa, piscina) makes the ring
+      and phrase, puts claves/1, then writes the 0600 ring file; it
+      refuses if via_anuli exists. phrasis_exitus (at least
+      ARCA_PHRASIS_MENSURA) gets the canonical phrase: show it once and
+      wipe it. The bucket is always written BEFORE the file, so a crash
+      never leaves a master in use that the bucket lacks.
+      arca_claves_aperire tries versions from the highest down; if the
+      version it opened is below versio_summa the ring may lack newer
+      masters, so warn the user. arca_claves_phrasim_mutare does not
+      revoke the old phrase: it still opens old versions.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where a replica's stream ends?
+    <responsum symbolum="arca_situla_finem_rivi arca_memoria_legere arca_memoria_scribere arca_situla_incarnationes">arca_situla_incarnationes
+      lists incarnations oldest first (last = newest).
+      arca_situla_finem_rivi(s, replica, incarnatio, notus, &amp;finis,
+      causa, piscina) lists the segments; with notus NIHIL it lists and
+      checks the whole stream, with a known end (from
+      arca_memoria_legere of the local VOLUMEN.arca file) it lists only
+      from there, falling back to a full listing if that point does not
+      match. An empty stream is VERUM with 0/0/0; a gap or a repeated k
+      is FALSUM and causa names the k. Gaps are never repaired.</responsum>
+  </interrogatio>
+
+</interrogationes>

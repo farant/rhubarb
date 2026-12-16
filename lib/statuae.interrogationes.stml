@@ -1,0 +1,44 @@
+<interrogationes unitas="statuae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a GLB model to show in the models pane?
+    <responsum symbolum="statuae_addere statuae_pulsare StatuaeMontatio" via="tools/statuae.c">Add
+      it to the volume the pane reads: bin/statuae addere file.glb
+      -volumen V [-titulus T], with -res for a prop. -volumen must
+      always be named (there is no default path). The pane checks
+      volumen_seq_ultimum once a second in statuae_pulsare, so a model
+      added by another process appears without a restart, in order of
+      addition. Characters and props are two groups (button in the
+      header or key g); props go to the props group, levels added with
+      -locus never show here. A model the reader refuses shows its
+      title and the reason; the arrows still work.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the animation keep its speed when dithering is slow?
+    <responsum symbolum="StatuaePorta statuae_mora STATUAE_MORA_MOTUS STATUAE_MORA_INSPECTIONIS">Cycle
+      time comes from a clock (StatuaePorta.nunc, monotonic ms), not
+      from counting frames: slow dithering skips frames, it does not
+      slow the cycle. A new frame is made only when something changed
+      (time, view, model, cycle, mode, size). statuae_mora asks for a
+      pulse every STATUAE_MORA_MOTUS (33 ms) while a cycle runs or the
+      model is being dragged, otherwise every STATUAE_MORA_INSPECTIONIS
+      (1000 ms, volume check only). With a NIHIL nunc time stands
+      still at the start of the cycle - tests pass their own clock.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the pane remember between runs, and what are its keys?
+    <responsum symbolum="statuae_montare StatuaeMontatio" via="apps/statuae/organum.stml">Persistent
+      state in the branch (manifest apps/statuae/organum.stml): group,
+      character, prop, cycle, mode, flat, double size, paused, turn
+      and tilt. The position in the cycle, the drag and the last frame
+      are kinetic: they live in the mount, never in state. Keys: h l
+      turn, j k tilt, r default view, [ ] previous / next model, g
+      group, c cycle menu, d mode menu, f lit / flat, 2 half size,
+      Space pause / run. Dragging turns without limit and tilts to
+      plus or minus 85 degrees, half a degree per pixel; the first
+      click on an unfocused pane already drags.</responsum>
+  </interrogatio>
+
+</interrogationes>

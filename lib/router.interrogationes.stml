@@ -1,0 +1,45 @@
+<interrogationes unitas="router">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I register a route with a function pointer as its handler?
+    <responsum symbolum="router_creare router_get router_adicere router_matching RoutaResultus" via="lib/router.worklog.md">You
+      cannot put a function pointer in the vacuum* datum: ISO C
+      under -pedantic forbids the conversion. Allocate a box struct
+      holding the function pointer and its data, register &amp;capsa
+      with router_get / router_post / router_put / router_delete /
+      router_patch or router_adicere(router, methodus, via, datum),
+      and cast res.datum back after a match. hospitium does exactly
+      this internally. router_creare(piscina) makes the router; at
+      most 128 routes, 16 segments, 16 parameters per route; the
+      registration calls return FALSUM when full. A segment written
+      :name is a parameter.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell a 404 from a 405 after matching?
+    <responsum symbolum="router_matching RoutaResultus ROUTA_METHODUS_BIT" via="include/router.h">Call
+      router_matching(router, methodus, via, piscina). res.invenit is
+      VERUM when path and method both match (res.datum and res.params
+      set). If invenit is FALSUM but res.via_inventa is VERUM, the path
+      exists under another method: answer 405 and build Allow from
+      res.methodi_permissae, a bit mask tested with
+      ROUTA_METHODUS_BIT(m). Neither set = 404. Exact routes are tried
+      before pattern routes, and within each pass the first registered
+      wins. HEAD is literal here; mapping HEAD to GET is hospitium's
+      job.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do I get back from router_param_obtinere, and is it decoded?
+    <responsum symbolum="router_param_obtinere router_param_obtinere_i32 RoutaParams" via="lib/router.c">The
+      value is a chorda that points into the via you passed to
+      router_matching - not copied and not percent-decoded - so it
+      lives only as long as that via. A missing name gives an empty
+      chorda (datum NIHIL). router_param_obtinere_i32(params, titulus,
+      default_valor) accepts only the digits 0-9: a sign, empty value
+      or any other character returns default_valor. Exact routes
+      compare the whole path byte for byte, so /users/ does not match
+      a route registered as /users.</responsum>
+  </interrogatio>
+
+</interrogationes>

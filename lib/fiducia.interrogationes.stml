@@ -1,0 +1,53 @@
+<interrogationes unitas="fiducia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check whether a server's certificate chain is trusted for a host name?
+    <responsum symbolum="fiducia_iudicare FiduciaCertificatum" via="include/fiducia.h">Put
+      the DER certificates in an array of FiduciaCertificatum {octeti,
+      mensura}, leaf first, and call fiducia_iudicare(catena, numerus,
+      hospes, NIHIL, causa, piscina). hospes is the DNS name or an IP
+      literal; ancora_via NIHIL means the system store. VERUM means
+      trusted. On FALSUM *causa is a named reason allocated in the
+      piscina, for example "certificatum reiectum: ..." or
+      "certificatum catenae non est DER". The call can BLOCK: the
+      platform may fetch intermediates or check revocation, the way
+      SecureTransport did internally. Every platform consults the
+      house distrust list (fiducia_diffisa.h) FIRST, so a blocked
+      certificate carries its own reason.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I trust only my own certificate instead of the system store, for a test server?
+    <responsum symbolum="fiducia_iudicare fiducia_catena_iudicare" via="lib/fiducia_macos.m lib/fiducia_catena.c">Yes:
+      pass the path of a DER certificate file as ancora_via, and that
+      certificate becomes the ONLY trust anchor. If the file cannot be
+      read the reason is "ancora legi non potest"; if it is not a DER
+      certificate, "ancora non est certificatum DER". The host name is
+      still checked against the leaf.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the same certificate pass on the Mac but fail on Linux?
+    <responsum symbolum="fiducia_iudicare fiducia_catena_iudicare" via="lib/fiducia_posix.c lib/fiducia_catena.c">The
+      implementations differ. macOS (fiducia_macos.m) uses
+      SecTrustEvaluateWithError and honours whatever the system
+      honours, revocation included. POSIX (fiducia_posix.c) uses
+      BearSSL against the distribution CA bundle found at a known path
+      (/etc/ssl/certs/ca-certificates.crt and four others), checks the
+      name against the SAN ONLY (a leaf without a SAN is refused:
+      "SAN deest (nomen commune non admittitur)") and does no
+      revocation at all. fiducia_windows.c also goes through
+      fiducia_catena.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a leaf certificate's expiry date and common name?
+    <responsum symbolum="fiducia_folium_describere FiduciaFolium">fiducia_folium_describere(folium,
+      exitus, piscina) fills a FiduciaFolium: non_ante and non_post as
+      Unix epoch seconds, subiectum (the CN summary, empty if absent),
+      and valida (readable and non_post above 0). It returns FALSUM,
+      with valida FALSUM, if the input is not DER. It judges nothing:
+      a certificate that has expired still describes fine.</responsum>
+  </interrogatio>
+
+</interrogationes>

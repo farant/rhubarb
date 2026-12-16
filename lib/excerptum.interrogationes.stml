@@ -1,0 +1,47 @@
+<interrogationes unitas="excerptum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print a source line with a caret under an error, like a compiler?
+    <responsum symbolum="excerptum_scribere" via="probationes/probatio_excerptum.c">Call
+      excerptum_scribere(aedificator, fons, mensura, initium, finis,
+      linea), then chorda_aedificator_finire to get the text. initium
+      and finis are BYTE offsets into the whole fons; the function finds
+      the line around initium itself. linea is only the number printed
+      in the margin, the caller supplies it (it is not computed). The
+      output is the margin, the source line (CR removed, control
+      characters other than tab shown as a space) and a line with '^'
+      under the first grapheme and '~' to the end of the span or line;
+      columns count grapheme width, so CJK and combining marks line up.
+      It returns FALSUM if initium is outside [0, mensura] or linea is
+      0. A finis before initium is treated as initium.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mark several places in one excerpt?
+    <responsum symbolum="excerptum_scribere_multa ExcerptumSedes" via="include/excerptum.h">Fill
+      an array of ExcerptumSedes (initium, finis, linea and an optional
+      nota, NIHIL allowed) and call excerptum_scribere_multa(aedificator,
+      fons, mensura, sedes, numerus). Each source line is printed once
+      with one marker line per place under it, and the margin is sized
+      from the largest line number. The places MUST be sorted by
+      initium (not decreasing); unsorted input returns FALSUM instead
+      of being reordered silently. It also returns FALSUM for numerus
+      0, any linea 0 or any initium outside [0, mensura]. With one
+      place and nota NIHIL the output is byte-for-byte the same as
+      excerptum_scribere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a very long line show up cut with "..."?
+    <responsum symbolum="excerptum_scribere" via="lib/excerptum.c">Above
+      160 BYTES (LATITUDO_MAXIMA in lib/excerptum.c) only a window of
+      about 40 bytes either side of the span is printed, with three
+      dots where it was cut. Minified html and one-line css made full
+      lines useless in the terminal. The marker line walks from the
+      same window start, so the caret stays in the right column. The
+      limit counts bytes, not columns, on purpose: a CJK line enters
+      the window a little later, but stays correct. Lines under the
+      limit are unchanged byte for byte.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,32 @@
+<interrogationes unitas="statua_iunctio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I place props like a well and a fence into a level model?
+    <responsum symbolum="statua_coniungere StatuaIungenda" via="lib/statua_iunctio.worklog.md">Fill
+      an array of StatuaIungenda (statua, locus where its origin
+      stands, gyrus in degrees about the up axis - same sense as gyrus
+      in a plastica description - and scala greater than 0, I = own
+      size) and call statua_coniungere(basis, addendae, numerus,
+      piscina). The result is ONE new finished Statua that the world's
+      walk table, the renderer and the GLB writer take unchanged. The
+      base keeps every index, so its cycles still move the same nodes.
+      Each prop hangs under a NEW root node carrying its place, turn
+      and scale; node marks (walkable, solid) are kept. NIHIL comes
+      back on a NIHIL base or piscina, a non-finite place / turn /
+      scale, a scale not positive, memory running out, or
+      statua_finire refusing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the prop models after joining them?
+    <responsum symbolum="statua_coniungere" via="include/statua_iunctio.h">No.
+      The new Statua's tables are its own, in the piscina you passed,
+      but texture pixels and cycle keys are BORROWED from the input
+      models, so those must live at least as long. Also: cycles of the
+      added models are dropped (only the base's survive); the same
+      model added several times carries its meshes, materials and
+      textures once, only its nodes repeat; and a texture whose pixels
+      equal one already present is not repeated.</responsum>
+  </interrogatio>
+
+</interrogationes>

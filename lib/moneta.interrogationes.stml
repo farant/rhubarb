@@ -1,0 +1,61 @@
+<interrogationes unitas="moneta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a new unique id for a record?
+    <responsum symbolum="moneta_ulid MONETA_ULID_MENSURA" via="include/moneta.h">Declare
+      a buffer of at least MONETA_ULID_MENSURA (27) characters and call
+      moneta_ulid(buffer). It writes 26 Crockford base32 characters
+      plus a NUL: the first 10 encode the wall-clock time in
+      milliseconds, the last 16 are random. Within one process the ids
+      are monotonic: when the millisecond has not advanced (or the
+      clock went backwards) the random part is incremented instead of
+      redrawn, so sorting the strings gives creation order. It returns
+      nothing and never fails; if the system random source fails, a
+      time-seeded mix is used instead, which is weaker but still never
+      repeats inside the process because of the monotonic increment.
+      Use moneta_ulid_fortuita when you want short prefixes to
+      distinguish ids made in the same millisecond (fresh random every
+      call, so order inside a millisecond is not kept).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a short random name for a file?
+    <responsum symbolum="moneta_nanoid_plagulae moneta_nanoid moneta_nanoid_alphabeto MONETA_NANOID_PLAGULAE_MENSURA" via="include/moneta.h">Call
+      moneta_nanoid_plagulae(buffer) with a buffer of at least
+      MONETA_NANOID_PLAGULAE_MENSURA (13) bytes: 12 characters from 0-9
+      and A-Z, upper case only because the macOS file system ignores
+      case by default, and never starting with - or _ so the name can
+      not look like a command flag. moneta_nanoid gives 21 characters
+      from a 64-character alphabet (buffer MONETA_NANOID_MENSURA, 22).
+      moneta_nanoid_alphabeto(buffer, length, alphabet) takes your own
+      alphabet of 2 to 255 DISTINCT characters (a repeated character is
+      refused). All three return b32: FALSUM when the system random
+      source fails (there is no fallback, unlike the ULID), and then
+      the buffer holds an empty string, never half an id. Check the
+      return value.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does moneta_octeti_fortuiti have no fallback when moneta_ulid does?
+    <responsum symbolum="moneta_octeti_fortuiti moneta_ulid" via="include/moneta.h">A
+      ULID only needs to be unique, and a time-based mix can guarantee
+      that; a secret (a key) needs to be unpredictable, which a
+      time-based fallback cannot give. A silent fallback would produce
+      a guessable key that looks like success. So
+      moneta_octeti_fortuiti(out, length) returns FALSUM if the system
+      random source is missing or fails, leaves out untouched, and the
+      caller is expected to refuse rather than carry on.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get predictable ids in a test of agenda or personae?
+    <responsum symbolum="MonetaFons moneta_numerator" via="lib/moneta.worklog.md">Documents
+      such as agenda and personae take a MonetaFons (a function plus a
+      ctx pointer) that mints new ids; NIHIL means moneta_ulid. In a
+      test pass moneta_numerator with ctx pointing at an i32 that
+      starts at 0: it writes "1", "2", and so on. Never use it for real
+      data: a reopened document would mint the same ids again, and the
+      documents refuse an id that is already present.</responsum>
+  </interrogatio>
+
+</interrogationes>

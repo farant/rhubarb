@@ -1,0 +1,45 @@
+<interrogationes unitas="uuid">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a new unique id that sorts by creation time?
+    <responsum symbolum="uuidv7_creare uuidv7_tempus_extrahere" via="include/uuid.h">Call
+      uuidv7_creare(piscina). It returns a 36-character chorda
+      (UUID_MENSURA_CHORDAE, lower-case hex with four dashes) in the
+      piscina; the first 48 bits are Unix milliseconds, the rest comes
+      from the system random source. If that source fails the result is
+      an empty chorda (datum NIHIL) - it never falls back to a weak
+      generator, so check it. Ids made in different milliseconds sort
+      by time as strings; two made in the same millisecond are ordered
+      by their random bits, not by call order.
+      uuidv7_tempus_extrahere(uuid) gives the milliseconds back, or -1
+      when the string is not a version 7 UUID.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the same id every time for the same thing?
+    <responsum symbolum="uuidv5_creare uuidv5_ex_genere_et_titulo" via="lib/uuid.c">Use
+      a version 5 (SHA-1, name-based) UUID.
+      uuidv5_ex_genere_et_titulo(piscina, genus, titulus) hashes
+      "genus:titulus" (for example "Page" and "root") under a fixed
+      internal namespace, so the same pair always gives the same id; the
+      combined name must be under 256 bytes or the result is empty. For
+      your own namespace call uuidv5_creare(piscina, namespace_uuid,
+      appellatio): namespace_uuid is a UUID STRING as a chorda (it is
+      parsed; an invalid one gives an empty result) and appellatio is a
+      NUL-terminated C string. The header mentions UUID_NAMESPACE_DNS as
+      an example, but no such constant is defined - supply the namespace
+      string yourself.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check or convert a UUID string from input?
+    <responsum symbolum="uuid_est_validus uuid_est_v7 uuid_est_v5 uuid_ex_chorda uuid_ad_chordam" via="include/uuid.h">uuid_est_validus(s)
+      checks the 36-character shape (dashes at 8, 13, 18, 23 and hex
+      elsewhere); uuid_est_v7 and uuid_est_v5 check the version.
+      uuid_ex_chorda(s, bytes) parses into 16 bytes and accepts upper or
+      lower case hex, returning FALSUM for a bad format;
+      uuid_ad_chordam(bytes, piscina) formats 16 bytes back into a
+      string in the piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

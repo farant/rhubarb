@@ -1,0 +1,55 @@
+<interrogationes unitas="lector_paginae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split an EPUB chapter into pages for a given area?
+    <responsum symbolum="lector_paginare LectorPagina LectorLinea codex_caput_legere" via="include/lector_paginae.h">Read
+      the chapter with codex_caput_legere, then call
+      lector_paginare(caput, latitudo, altitudo, piscina) with the text
+      area in pixels. You get a Xar of LectorPagina, always at least
+      one (a chapter with no text gives one empty page). Each page has
+      initium (byte offset of its first line in the chapter text) and a
+      Xar of LectorLinea: initium and finis (exclusive, trailing spaces
+      dropped) into the chapter text, fons (FONS_TITULI 8x16 for
+      titles, FONS_PARVUS 6x8 for the rest) and x, y in pixels inside
+      the area. It is a pure function of size: the same area always
+      gives the same pages, and everything lives in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which page a saved reading position is on?
+    <responsum symbolum="lector_pagina_positionis lector_paginare" via="lib/lector_paginae.worklog.md">Call
+      lector_pagina_positionis(paginae, positio) with the byte offset
+      in the chapter text; it returns the index of the page whose start
+      is at or before the offset and whose successor starts after it,
+      and the last page for an offset past the end. Positions are byte
+      offsets, not page numbers, which is why saved positions survive a
+      window resize or a change of pagination rules.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did a paragraph jump to the next page and leave blank space?
+    <responsum symbolum="lector_paginare" via="include/lector_paginae.h lib/lector_paginae.worklog.md">Widow
+      and orphan rules: a paragraph or verse is split only where at
+      least two lines stay on each side, so blocks of three lines or
+      fewer never split. A title is never split, and consecutive
+      titles travel with the lines kept of the next block (two, or all
+      of it if three or fewer); if that group does not fit, it moves
+      whole to a new page. The escape hatch: a group or block taller
+      than a full page flows across pages, and a page always gets at
+      least one line.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show one sentence alone, centred on the screen?
+    <responsum symbolum="lector_sententiam_disponere lector_sententiam_involvere codex_sententiae" via="include/lector_paginae.h">Get
+      the sentences with codex_sententiae, then
+      lector_sententiam_disponere(caput, sententia, latitudo, altitudo,
+      &amp;praecisa, piscina). It uses FONS_TITULI if the whole sentence
+      fits, otherwise FONS_PARVUS with double spacing, centres the
+      block, and returns positioned LectorLinea. When even that does
+      not fit it returns the lines that do and sets praecisa to VERUM.
+      lector_sententiam_involvere only wraps to a width in a font you
+      choose and leaves x and y at 0.</responsum>
+  </interrogatio>
+
+</interrogationes>

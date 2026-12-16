@@ -1,0 +1,36 @@
+<interrogationes unitas="tibia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a held note and glide it to another pitch?
+    <responsum symbolum="tibia_vocem_parare tibia_vocis_proximum tibia_notam_ponere tibia_portam_claudere tibia_vox_finita TibiaVox" via="include/tibia.h">Declare
+      a TibiaVox (it lives in your memory; no arena, no global state)
+      and call tibia_vocem_parare(pointer to it, tibia_praeparatum(name),
+      nota) - the gate is OPEN and the attack starts. nota is a MIDI
+      number as f32 (69 = A4; fractions allowed). Pull samples with
+      tibia_vocis_proximum. tibia_notam_ponere(v, nota, quadra) glides
+      linearly in semitones over quadra frames (0 = jump) starting from
+      the CURRENT pitch, so a new glide never clicks.
+      tibia_portam_claudere starts the release (again = nothing); keep
+      pulling until tibia_vox_finita is VERUM. An open gate is never
+      finished. Live gain is not here: the mixer sets it per voice
+      (MIXTURA_IUSSUM_VOCEM_PONERE).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what instruments are built in and how are they made?
+    <responsum symbolum="tibia_praeparatum tibia_praeparati_titulus tibia_generis_titulus TibiaGenus TibiaParametra" via="include/tibia.h lib/tibia.c">Presets
+      (tibia_praeparatum, NIHIL if unknown; enumerate with
+      tibia_praeparati_titulus(i) until NIHIL): aether, quadrans,
+      triangulum, chorda, campana, organum, marimba, glockenspiel,
+      schola, fistula, nubes. TibiaParametra.genus (an f32, rounded)
+      picks one of five engines: UNDA (oscillator with envelope and
+      filter), CHORDA (Karplus-Strong plucked string), MODULATIO (FM,
+      bells), PARTIALES (sum of up to TIBIA_PARTIALES_NUMERUS sines,
+      organ or marimba) and FORMANTES (a sawtooth through five vowel
+      formant filters, vowel 0..4 = a e i o u, voice tenor, bass,
+      alto or soprano). ADSR, vibrato, glide, breath noise and a
+      resonant low-pass apply to every kind; unison applies to UNDA
+      and FORMANTES only.</responsum>
+  </interrogatio>
+
+</interrogationes>

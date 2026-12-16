@@ -1,0 +1,34 @@
+<interrogationes unitas="mcp_servus_http">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I serve my MCP server over HTTP with OAuth tokens?
+    <responsum symbolum="mcp_servus_http_montare McpHttpOptiones McpVerificator" via="include/mcp_servus_http.h">Fill
+      McpHttpOptiones: via (for example /mcp), audientia (the server's
+      canonical URL, the OAuth resource), auctoritas (issuer), scopi,
+      origines (NIHIL-terminated list; NIHIL = no Origin header
+      allowed), verificator plus its datum, and optionally acta (one
+      log line per request; NIHIL = stderr) and speculator. Then call
+      mcp_servus_http_montare(hospitium, servus, &amp;optiones,
+      piscina): it mounts POST on via and the two RFC 9728
+      protected-resource metadata paths under /.well-known. The
+      options are copied into the piscina, which must live as long as
+      the hospitium. Your McpVerificator turns a bearer token plus
+      audience into an McpPersona (VERUM = filled) and must refuse a
+      token issued for another server.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my MCP client get 400, 401, 403, 405 or 415?
+    <responsum symbolum="mcp_servus_http_montare MCP_HTTP_CORPUS_MAXIMUM MCP_ERROR_VERSIO_IGNOTA" via="lib/mcp_servus.worklog.md">Every
+      request needs Authorization: Bearer, initialize included (401
+      without it); a token in the query (?access_token=) is 400. Only
+      POST is served (GET and DELETE give 405 with Allow: POST). The
+      body must be application/json (else 415) and at most 1 MB (else
+      413); JSON-RPC batches are 400. An Origin header not in origines
+      is 403, and so is a tool whose scope the persona lacks. A missing
+      MCP-Protocol-Version means 2025-03-26; an unknown version gives
+      400 with error -32022 listing the supported ones. There are no
+      sessions and no SSE; notifications get 202 with no body.</responsum>
+  </interrogatio>
+
+</interrogationes>

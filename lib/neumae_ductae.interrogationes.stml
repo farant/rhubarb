@@ -1,0 +1,33 @@
+<interrogationes unitas="neumae_ductae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a single square-notation neume part at a given staff size?
+    <responsum symbolum="neumae_ductae_metiri neumae_ductae_pingere NeumaeMensura NeumaePars NEUMAE_LARVA_MAXIMA" via="lib/gabc_pictura.c">First
+      neumae_ductae_metiri(pars, spatium, parametrum, a pointer to a
+      NeumaeMensura) to get latitudo, altitudo, the origin and
+      capitis_latitudo; then neumae_ductae_pingere(pars, spatium,
+      parametrum, latitudo, altitudo, larva) with a byte buffer of
+      latitudo x altitudo, one opacity byte per pixel (0 empty .. 255
+      full), row by row. A buffer of NEUMAE_LARVA_MAXIMA bytes fits any
+      part, so it can live on the stack. Both return FALSUM and leave
+      their output untouched for an unknown part, an odd spatium or one
+      outside 6..48, or a parametrum out of range. No allocation;
+      parametrum must be 0 except for VIRGA (stem length in steps),
+      PORRECTUS (descent in steps), CUSTOS (+1 or -1) and EPISEMA (width
+      in pixels).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are spatium, gradus and the origin in neumae_ductae?
+    <responsum symbolum="NeumaeMensura neumae_ductae_metiri" via="include/neumae_ductae.h">spatium
+      is the pixel height between two staff lines (even, 6..48); one
+      step (gradus) is spatium/2, line to space; the line thickness k
+      is max(1, spatium/8). The origin is where the composer places the
+      part: x is the part's left edge (for the porrectus the start of
+      the slanted stroke), y is the middle of the position it belongs
+      to. These are parts, not whole neumes: gabc_compositio builds
+      neumes from them and draws stems and connecting lines as plain
+      rectangles.</responsum>
+  </interrogatio>
+
+</interrogationes>

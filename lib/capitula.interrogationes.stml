@@ -1,0 +1,44 @@
+<interrogationes unitas="capitula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a pasted table of contents into chapter records?
+    <responsum symbolum="capitula_legere IndexLibri Capitulum" via="include/capitula.h">IndexLibri
+      ix = capitula_legere(fons, piscina). ix.capitula is a Xar of
+      Capitulum, one per non-empty line, in reading order: inscriptio
+      (the author's label like "1", "XIV", "Capitulum 3", empty if none),
+      titulus (never empty), gradus (nesting depth, 0 = top), ordo
+      (flat reading position from 1) and linea (source line from 1).
+      ix.gradus_maximus is the deepest level, for laying out a
+      preview. All strings are copied into the piscina, so the source
+      may die first. It is a pure function: nothing is read or written.
+      Any line ending (\n, \r\n, \r) is accepted.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does capitula_legere never return an error?
+    <responsum symbolum="capitula_legere" via="include/capitula.h">Because
+      no arrangement of lines contradicts itself: every non-empty line
+      is a chapter. That does NOT mean the parse is always right, only
+      that it always returns something, so the caller must SHOW a
+      preview before writing anything. The usual surprise is
+      inconsistent indentation: width is turned into depth with a stack
+      (wider = deeper, narrower = pop until it matches; a tab counts to
+      the next multiple of 4), so three spaces after two makes a
+      phantom extra level. It is not corrected on purpose; the author
+      sees it in the preview and fixes the text.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what counts as a chapter label versus part of the title?
+    <responsum symbolum="Capitulum CAPITULA_INSCRIPTIO_MAXIMA" via="include/capitula.h">Accepted
+      shapes are "1 - Title" (separator - : en-dash or em-dash with
+      spaces around it), "1. Title" and "1) Title"; a line without one
+      is all title ("Prooemium"). A label is recognised ONLY if it
+      contains a digit or is a strictly valid upper-case Roman numeral,
+      so "The Long Road - and What Came After" stays one title and
+      words like "DID" or "MIX" are not labels. The label is meant to
+      become an anchor later, and a lying anchor is worse than none.
+      CAPITULA_INSCRIPTIO_MAXIMA (24) caps its length.</responsum>
+  </interrogatio>
+
+</interrogationes>

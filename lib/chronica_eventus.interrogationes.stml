@@ -1,0 +1,50 @@
+<interrogationes unitas="chronica_eventus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn the lines of a note into timeline events?
+    <responsum symbolum="chronica_eventa_legere ChronicaEventus ChronicaVitium" via="probationes/probatio_chronica_eventus.c">Put
+      the page lines in a Xar of chorda, one entry per line INCLUDING
+      blank lines (the index is the page line number), create two Xars
+      (ChronicaEventus and ChronicaVitium) and call
+      chronica_eventa_legere(lineae, piscina, eventa, vitia). Events
+      and errors are APPENDED in text order, all strings copied into
+      the piscina; vitia may be NIHIL. It returns FALSUM only when
+      memory runs out or an argument is NIHIL, so a page full of broken
+      tags still returns VERUM. Each event carries linea / columna of
+      '&lt;event' and linea_finis / columna_finis just past the
+      closing '&gt;'. Gotcha from the worklog:
+      scriba_liber_paginam_legere drops blank lines and would shift
+      every line number; scriba_liber_paginam_legere_omnes keeps
+      them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does an event tag look like and which fields are required?
+    <responsum symbolum="ChronicaEventus" via="include/chronica_eventus.h">&lt;event
+      year="-1446" month="5" day="1" people="Moses; Aaron"
+      place="Egypt" type="exodus"&gt;Moses leads the Exodus&lt;/event&gt;,
+      or closed with the anonymous &lt;/&gt;. The tag and attribute
+      names are English and lowercase only (&lt;Event and &lt;events
+      are prose). year is required, negative means BC, 0 is invalid;
+      month 1-12 and day 1-31 are optional, and day needs month.
+      people is split on ';' and trimmed, empty names dropped; place
+      and type are free text. Unknown attributes are ignored and values
+      are raw (no entity decoding). The description is the text between
+      the tags with whitespace and line ends collapsed to single
+      spaces; an event may span lines.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did my whole event disappear when only the month was wrong?
+    <responsum symbolum="ChronicaVitium chronica_eventa_legere" via="lib/chronica_eventus.worklog.md">By
+      design (Fran approved): any bad field spoils the WHOLE event, so
+      month 13, day 40, a day without a month, year 0 or a non-numeric
+      year produce a ChronicaVitium instead of an event with the field
+      dropped. The vitium's causa names the reason in Latin (annus
+      deest, annus invalidus, mensis invalidus, dies sine mense, dies
+      invalidus, non clausum). An unclosed event's range ends where the
+      next '&lt;event' begins (or at the end of the text), and that next
+      event is still read.</responsum>
+  </interrogatio>
+
+</interrogationes>

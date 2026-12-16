@@ -1,0 +1,62 @@
+<interrogationes unitas="plastica">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I model a prop from text and see what it looks like?
+    <responsum symbolum="plastica_legere PlasticaFructus plastica_specimen_pingere" via="plastica/res tools/plastica.c" imperium="bin/plastica specimen plastica/res/puteus.stml -o /tmp/puteus.png">Write
+      a short STML sheet with root res listing simple solids (capsa,
+      cylindrus, sphaera, cuneus, extrusio, tornus) inside groups
+      (grex, speculum, series, sparsio); the existing sheets in
+      plastica/res are the examples. One unit is one world unit (a
+      person is 2 tall), y is up, the ground is y = 0, angles are
+      degrees, and locus is the centre of a solid's BASE, so things sit
+      on the ground. bin/plastica specimen file.stml -o out.png prints
+      the numbers and a parts table and writes a 4 x 4 page of views,
+      which you then read as an image. In code: plastica_legere(textus,
+      piscina); on success fructus.statua is a finished Statua (the same
+      kind the GLB reader gives) and fructus.partes holds each node's
+      title. On failure statua and partes are NIHIL - never half a
+      model - and error plus linea (from 1) say what and where.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get my props into the live world?
+    <responsum symbolum="plastica_legere statua_glb_scribere statuae_addere_generis" via="tools/plastica.c">bin/plastica
+      condere -volumen V compiles every *.stml in plastica/res (or
+      -fontes DIR) in name order, writes each as GLB with part names,
+      re-reads it through the GLB reader, and adds it to the volume as
+      a PROP under the title of its root. Then it does the same for
+      plastica/figurae (or -figurae DIR) as CHARACTERS; giving -fontes
+      without -figurae skips the figures. One line per sheet: addita,
+      mutata or eadem. -volumen must always be named. It NEVER
+      removes anything: a prop whose sheet is gone is reported as sine
+      fonte and must be removed by hand with bin/statuae removere. A
+      refused sheet does not stop the others but makes the exit 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can the player walk through my thin fence post or tree trunk?
+    <responsum symbolum="plastica_metiri PlasticaMensurae" via="lib/plastica.worklog.md">Walking
+      is decided on a grid of quarter-unit cells, and a cell is blocked
+      only when its CENTRE lies under a triangle of a solid-marked part.
+      A part thinner than the cells blocks nothing. Give the res root
+      obex=x z (one number = square): it adds an invisible solid box,
+      1 unit tall, at the prop's origin, as the last part, titled
+      obex. Elsewhere, write an invisible capsa by hand
+      (invisibilis=verum, signum=solidum). bin/plastica specimen
+      prints cellae solidae; 0 on something that should block is the
+      warning. Tree crowns stay unmarked so you walk under them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I get several different-looking rocks from one sheet?
+    <responsum symbolum="plastica_legere_seminis plastica_legere" via="lib/plastica.worklog.md">Yes:
+      plastica_legere_seminis(textus, semen, piscina) adds semen
+      (0..1000000) to every seed the sheet reads - sphere roughness,
+      generated textures and sparsio - so a rock changes shape and
+      texture patch. Seed 0 is exactly plastica_legere. A sheet with no
+      seeded geometry (a pine) only changes its texture. Everything is
+      deterministic: the same text and seed give the same Statua byte
+      for byte on every machine (own integer generator).</responsum>
+  </interrogatio>
+
+</interrogationes>

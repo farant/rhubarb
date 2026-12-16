@@ -1,0 +1,53 @@
+<interrogationes unitas="arca_phrasis">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does an arca recovery phrase look like?
+    <responsum symbolum="arca_phrasim_generare arca_phrasim_monstrare ARCA_VERBA ARCA_PHRASIS_MENSURA" via="include/arca_phrasis.h">Eight
+      Crockford characters (0-9 A-Z without I L O U) and five Latin
+      words from the 256-word list ARCA_VERBA: 75 random bits. The
+      eighth character is a check, so a mistyped phrase is refused
+      BEFORE the slow Argon2id runs. It is generated, never chosen:
+      arca_phrasim_generare(exitus) writes the canonical form (eight
+      uppercase characters, a space, lowercase words) into a buffer of
+      at least ARCA_PHRASIS_MENSURA; arca_phrasim_monstrare turns it
+      into the display form with a hyphen after four characters. The
+      phrase is a secret: never log it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a user type the phrase sloppily?
+    <responsum symbolum="arca_phrasim_normare">Yes,
+      arca_phrasim_normare(scripta, exitus) accepts any case, ignores
+      spaces, tabs and hyphens, reads O as 0 and I or L as 1 in the
+      characters, and accepts a word by any prefix of at least three
+      letters (the first three letters of every word differ). It
+      returns FALSUM with exitus empty for a bad shape, an unknown or
+      ambiguous word, or a wrong check character.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I seal the keyring under the phrase and open it again?
+    <responsum symbolum="arca_anulum_sigillare arca_anulum_aperire arca_anuli_versionem_legere">arca_anulum_sigillare(anulus,
+      canonica, versio, piscina) gives an object of genus 4 with a
+      fresh salt and the written Argon2id parameters (64 MiB, 3 passes,
+      1 lane); empty chorda on failure. Open with
+      arca_anulum_aperire(obiectum, scripta, versio, anulus, piscina),
+      where versio is the n you EXPECT from the bucket title
+      claves/n (0 is refused): the version is inside the authenticated
+      header, so claves/1 copied over claves/9 will not open as
+      version 9. Argon2id takes its memory (64 MiB) from YOUR piscina,
+      so pass a short one. arca_anuli_versionem_legere reads the
+      version without the phrase, unauthenticated.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the Argon2id limits on reading tighter than they could be?
+    <responsum symbolum="ARCA_ARGON2ID_MEMORIA_MAXIMA ARCA_ARGON2ID_TRANSITUS_MAXIMI ARCA_ARGON2ID_LANAE_MAXIMAE" via="lib/arca.worklog.md">The
+      reader accepts memory 8192..262144 KiB, 1..8 passes and 1..4
+      lanes, and checks them before any allocation. A piscina that
+      runs out of memory ends the process, so a hostile header asking
+      for 1 GiB and 16 passes would kill a restore on a 1 GiB server.
+      The limits belong to the reader, not the format.</responsum>
+  </interrogatio>
+
+</interrogationes>

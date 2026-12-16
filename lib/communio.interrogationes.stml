@@ -1,0 +1,36 @@
+<interrogationes unitas="communio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I copy new acts from one volume into another, without a network?
+    <responsum symbolum="communio_transferre CommunioRelatio" via="probationes/probatio_communio.c">Keep
+      an s64 cursor (start at 0) and call communio_transferre(fons,
+      destinatio, &cursor, &relatio, piscina). It reads the
+      source's OWN acts after the cursor, sends the blobs each act
+      names first, then imports the acts in order with their identity
+      kept. The cursor advances only past acts that were imported or
+      already present; at the first refused act it stops just before
+      it and returns FALSUM, so a retry stops at the same act and
+      corruption is never skipped. The CommunioRelatio (NIHIL allowed)
+      counts importata, iam_aderant, massae and refusa.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are some acts never transferred?
+    <responsum symbolum="communio_actum_derivatum communio_transferre" via="lib/communio.worklog.md">Derived
+      data stays home: a plagula-condita whose origin ends in
+      ":checkpoint", or a plagula-remota under a .../checkpoint/n path,
+      is skipped by communio_transferre and by the network client. The
+      cursor still passes them. communio_actum_derivatum(actum,
+      piscina) tells you whether an act is one of those.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what counts as a blob that an act names?
+    <responsum symbolum="communio_massas_nominatas">Any
+      run of EXACTLY LXIV lowercase hex characters in the act's datum
+      that names a blob in the source volume. It is a general rule, not
+      tied to any application's format; a false match only sends an
+      extra blob.</responsum>
+  </interrogatio>
+
+</interrogationes>

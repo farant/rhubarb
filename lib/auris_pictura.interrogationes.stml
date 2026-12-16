@@ -1,0 +1,28 @@
+<interrogationes unitas="auris_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save a spectrogram and waveform picture of a sound as PNG?
+    <responsum symbolum="auris_picturam_scribere auris_metiri" via="tools/auditio.c" imperium="bin/auditio radius 7 -inspicere -imago /tmp/radius.png">Analyse
+      first with auris_metiri, then auris_picturam_scribere(analysis,
+      latitudo, altitudo, via, piscina). It returns FALSUM if latitudo
+      or altitudo is 0, memory runs out, or the PNG cannot be written.
+      The picture has the waveform with an rms envelope and onset marks
+      on top, a log-frequency spectrogram below (20 Hz to the top
+      frequency, grid lines at 100, 1k, 10k, pitch track drawn where
+      voiced), and a time axis in seconds. auditio -inspicere -imago
+      x.png makes one at 1200 x 600.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the auris picture inside a vicus pane instead of a file?
+    <responsum symbolum="auris_picturam_componere auris_imago_fons AURIS_FONS_SPECTROGRAMMATIS">Call
+      auris_picturam_componere(analysis, fines, mandata, piscina). It
+      adds the drawing commands to your Mandata and RETURNS the
+      spectrogram Imago it built in your piscina (NIHIL if out of
+      memory). The commands refer to the image only by the source name
+      auris:spectrogramma, never by pixels, so when you rasterize pass
+      auris_imago_fons as the ImagoFons and the returned Imago as ctx:
+      delineare_mandata(mandata, tabula, auris_imago_fons, imago).</responsum>
+  </interrogatio>
+
+</interrogationes>

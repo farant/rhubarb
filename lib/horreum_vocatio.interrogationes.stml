@@ -1,0 +1,53 @@
+<interrogationes unitas="horreum_vocatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a bucket request from an event loop without blocking?
+    <responsum symbolum="horreum_vocare HorreumVocatioFinis HorreumVocatioResultus horreum_opus_ponere reactor_poll" via="include/horreum_vocatio.h probationes/probatio_horreum_vocatio.c">Build
+      the request with a horreum_opus_* builder from horreum.h (e.g.
+      horreum_opus_ponere(h, situla, clavis, corpus, NIHIL, &o, &e,
+      p)), then horreum_vocare(reactor, h, &o, finis, datum, NIHIL, p)
+      and keep driving the reactor (reactor_poll). finis(datum, v, r)
+      is called exactly once with r->successus, r->obiectum, r->error,
+      r->conatus and r->iam_nostrum, never from inside horreum_vocare
+      itself: an immediate failure such as a signing error is reported
+      on the next tick. horreum_vocare returns NIHIL only when reactor,
+      opus, finis or piscina is NIHIL or the timer table is full. The
+      retry rules match horreum_exsequi, but backoff waits on a reactor
+      timer instead of sleeping.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the piscina or the opus inside my finis callback?
+    <responsum symbolum="horreum_vocare HorreumVocatioFinis horreum_vocatio_finita" via="include/horreum_vocatio.h">No.
+      The opus and everything it points to (strings, headers, query)
+      must live until finis runs, and the piscina holds every attempt;
+      library code is still running after finis returns, so destroy the
+      piscina on a later reactor tick, not inside finis.
+      horreum_vocatio_finita(v) tells you whether the call has
+      finished; horreum_vocatio_conatus(v) gives the attempts answered
+      so far.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I cancel a request in flight?
+    <responsum symbolum="horreum_vocationem_abrumpere HorreumVocatioResultus" via="lib/horreum_vocatio.c">Call
+      horreum_vocationem_abrumpere(v). It is synchronous and
+      idempotent: your finis runs once with r->abrupta set BEFORE the
+      call returns, the pending timer, http_vocatio or child HEAD is
+      cancelled, and after that nothing of the call remains in the
+      reactor. Calling it again, or after finis already ran, does
+      nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does every horreum_vocare correct the clock skew again from scratch?
+    <responsum symbolum="HorreumVocatioOptiones HorreumVocatioResultus" via="lib/horreum.worklog.md">This
+      layer keeps no shared state (unlike horreum_cliens, which stores
+      the offset in the store's executor slot). The offset it applied
+      comes back in resultus.deviatio_s; pass it into the next call
+      through HorreumVocatioOptiones.deviatio_s and that call signs
+      with it on its first attempt. Within one call a
+      RequestTimeTooSkewed reply is corrected once, without waiting.</responsum>
+  </interrogatio>
+
+</interrogationes>

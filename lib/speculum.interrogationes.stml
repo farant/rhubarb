@@ -1,0 +1,41 @@
+<interrogationes unitas="speculum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add the Cmd+Shift+D source mirror to a vitrea app?
+    <responsum symbolum="speculum_creare speculum_tangere vitrea_aestimator SpeculumAestimator" via="include/speculum.h apps/forum/forum.c">Declare
+      the generated capsule, externus constans CapsulaEmbed
+      capsula_speculi_TITULUS, and name its object in an aedilis
+      obiectum comment as apps/forum/forum.c does. After the window and
+      bridge exist call speculum_creare(piscina,
+      &amp;capsula_speculi_TITULUS, inx, vitrea_aestimator, vitrea). In the
+      event loop pass every event to speculum_tangere(speculum,
+      &amp;eventus); it returns VERUM when it consumed the event
+      (Cmd+Shift+D pressed) and then injects the overlay JS through
+      the aestimator. speculum_creare returns NIHIL if the capsule is
+      broken or the speculum_obtinere bridge method is already
+      registered, so create at most one per bridge.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is in the mirror capsule and where does it come from?
+    <responsum imperium="tools/speculum_generare.sh" via="tools/speculum_generare.sh lib/speculum.worklog.md">tools/speculum_generare.sh
+      TITULUS app.c fabrica (run by compile_tests.sh) writes it into
+      build/speculum/TITULUS/: the app's real build closure read from
+      the aedilis manifest, worklogs, scripts and provenance. Provenance
+      records the commit time of HEAD and a sha256 digest of the
+      embedded inputs, not the wall clock, so the capsule is
+      reproducible. On the C side the sources are inflated lazily into
+      the piscina the first time the page asks for them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the overlay still work after the page reloads?
+    <responsum symbolum="speculum_tangere" via="include/speculum.h">The
+      injected stub heals itself: when window.speculum_praesens is
+      missing (the page was reloaded) the whole injection runs again.
+      The C side keeps no memory of page state, so nothing needs
+      resetting. Tests replace the aestimator with a fake that records
+      the JS.</responsum>
+  </interrogatio>
+
+</interrogationes>

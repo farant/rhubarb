@@ -1,0 +1,27 @@
+<interrogationes unitas="r2_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check or create R2 buckets from the shell?
+    <responsum symbolum="r2_instrumentum_currere R2_EXITUS_DIFFERT" via="tools/r2_situla.c" imperium="bin/r2_situla inspicere VIA">Run
+      it through the vault so the token arrives on standard input:
+      aerarium aperire TOKEN_TITLE -- r2_situla inspicere VIA (read
+      and compare only) or ... r2_situla condere VIA (create what is
+      missing). VIA is the STML description. The token is read to end
+      of input with surrounding white space dropped, never from
+      arguments or environment. Exit 0 all matches, 1 a difference or
+      failure, 2 misuse (unknown verb, token empty, too long or with a
+      bad character); on 2 or a bad description no request is
+      sent.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the r2_situla logic live in lib and not tools?
+    <responsum symbolum="r2_instrumentum_currere" via="include/r2_instrumentum.h">So
+      the test can run the whole tool in process with a scripted
+      HttpVectura and a chosen descriptor for the token.
+      tools/r2_situla.c only holds principale; lines go to the lineae
+      builder (stdout) and warnings to monita (stderr), and the caller
+      prints them.</responsum>
+  </interrogatio>
+
+</interrogationes>

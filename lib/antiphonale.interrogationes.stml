@@ -1,0 +1,27 @@
+<interrogationes unitas="antiphonale">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I view and edit a gabc chant live in vicus?
+    <responsum symbolum="antiphonale_montare antiphonale_argumentum_ponere" via="include/antiphonale.h">Open
+      the pane with $antiphonale(path) on a .gabc file (with no path it
+      shows "Open a chant with $antiphonale(path)"). The file is
+      watched: write, delete or rename wakes the pane, which re-reads
+      it. Editors that save by writing a temp file and renaming it over
+      the chant work too. PageDown/PageUp (or j/k) turn pages, + and -
+      change spacing. antiphonale_argumentum_ponere switches to another
+      file (empty path: FALSE, nothing changes).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the pane still show the old chant after I saved a broken file?
+    <responsum symbolum="antiphonale_pulsare" via="lib/antiphonale.worklog.md">On
+      purpose: a bad version (parse error, empty file, missing file)
+      KEEPS the last good version on screen and draws a banner at the
+      top ("3:8: causa", "empty file", "missing: path"). The next good
+      save removes the banner without a key press. Each version is a
+      unit with its own piscina and the old one is destroyed only after
+      the new one is built. After a swap the selected syllable keeps its
+      INDEX (clamped to the last syllable if the new version is shorter).</responsum>
+  </interrogatio>
+
+</interrogationes>

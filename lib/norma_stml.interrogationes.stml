@@ -1,0 +1,45 @@
+<interrogationes unitas="norma_stml">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load a .norma file and get one named schema out of it?
+    <responsum symbolum="norma_stml_legere norma_stml_quaerere NormaStmlLectio NormaStmlVitium" via="include/norma_stml.h probationes/fixa/norma/normae_fixae.norma">Read
+      the file into a chorda and call norma_stml_legere(fons, NIHIL, 0,
+      piscina). Check .successus on the returned NormaStmlLectio; on
+      failure .vitia is a Xar of NormaStmlVitium (linea and columna are
+      1-based, 0 means unknown; causa plus a nuntius), canon errors
+      first, then the reader's own. It is all or nothing: on any error
+      .normae is empty, and every error is reported, not just the first.
+      On success, norma_stml_quaerere(pointer to the lectio, titulus)
+      returns the Norma with that titulus, or NIHIL if there is none.
+      Everything lives in the piscina you passed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I load a .norma file that uses gignens= without supplying the generator functions?
+    <responsum symbolum="norma_stml_legere NormaGignensNominatum NormaStmlCausa" via="include/norma_stml.h">Yes.
+      Pass NIHIL and 0 for the registry: each gignens name is kept and
+      reported as a NORMA_STML_GIGNENS_SINE_REGISTRO entry in .notae
+      (not .vitia), and loading still succeeds. If you DO pass an array
+      of NormaGignensNominatum (titulus, functio, datum), then a name
+      that is missing from it is an error,
+      NORMA_STML_GIGNENS_IGNOTUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write schemas built in C out as a .norma file?
+    <responsum symbolum="norma_stml_scribere NormaNominata norma_stml_scribere_cum_commentis" via="lib/norma_stml.worklog.md">Put
+      them in an array of NormaNominata (titulus plus Norma pointer) and
+      call norma_stml_scribere(normae, numerus, piscina, pointer to
+      chorda causa). The output is the canonical form, the same bytes
+      the STML formatter would produce. A node that belongs to another
+      named norma in the array is written as an ad reference instead
+      of being inlined. On refusal you get an empty chorda and *causa
+      says why: empty titulus, malformed node, a gignens function with
+      no name, attribute text STML cannot carry (a double quote,
+      ampersand, angle bracket or newline), or a cycle. The
+      _cum_commentis variant also takes a NormaCommentarius callback
+      that puts an STML comment before each node; comment text holding
+      two dashes is refused.</responsum>
+  </interrogatio>
+
+</interrogationes>

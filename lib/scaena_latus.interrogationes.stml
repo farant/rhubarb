@@ -1,0 +1,50 @@
+<interrogationes unitas="scaena_latus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see my scene in vicus after building it?
+    <responsum symbolum="scaena_latus_pulsare scaena_latus_mora SCAENA_LATUS_MORA_INSPECTIONIS" via="apps/scaena/organum.stml" imperium="bin/scaena condere -volumen V">Run
+      bin/scaena condere -volumen V against the live volume and open the
+      $scene pane. The pane checks volumen_seq_ultimum once a second
+      (SCAENA_LATUS_MORA_INSPECTIONIS, 1000 ms), so a rebuilt view
+      appears without a restart. Views are listed in order of addition;
+      at start it shows the view named in state field prospectus, else
+      the first. [ and ] (or the header arrows) cycle through all views,
+      which lets you inspect every one without following exits. With no
+      views it shows "No scenes yet" and the condere command.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what can the player do in the scene pane, and what is saved?
+    <responsum symbolum="scaena_latus_montare ScaenaLatusMontatio" via="include/scaena_latus.h">Moving
+      the mouse over the picture names the res under it in the header;
+      a left click on a res shows its text below the description. If
+      the res has an exit to another view the pane goes there and the
+      exit text stays under the new description. j and k select the
+      next / previous res and Enter touches it (this also reaches res
+      in parts of the picture cut off in a narrow pane). Persistent
+      state is only prospectus (view shown) and tactum
+      ("view/res" of the last touched res, cleared when you change view
+      with [ ] or the arrows). The res under the pointer is kinetic and
+      never saved.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does another pane host a scene inside its own branch?
+    <responsum symbolum="scaena_latus_montare_hospitem scaena_latus_agere_hospitis scaena_latus_pingere_hospitis scaena_latus_areas_addere scaena_latus_valet scaena_latus_pulsare ScaenaLatusEventum" via="lib/mundus_latus.c lib/scaena_latus.worklog.md">Mount
+      with scaena_latus_montare_hospitem(m, piscina, intern, volumen,
+      ramus, scriptor, quadri_titulus, monitum, latitudo, altitudo):
+      the host's branch must have fields prospectus and tactum, and
+      scriptor is the host action its manifest names as writer of
+      them (any other action cannot write). The host then forwards
+      events to scaena_latus_agere_hospitis, draws with
+      scaena_latus_pingere_hospitis, adds hit areas with
+      scaena_latus_areas_addere, and calls scaena_latus_pulsare in its
+      own pulse and before drawing. agere returns SCAENA_LATUS_FORAS
+      when a "mundus" exit was touched: the host closes the scene
+      (mundus_latus does exactly this). In host mode there are no
+      arrows or [ ], and an unknown prospectus shows "This scene cannot
+      be shown:" with the reason and monitum, instead of falling back
+      to the first view.</responsum>
+  </interrogatio>
+
+</interrogationes>

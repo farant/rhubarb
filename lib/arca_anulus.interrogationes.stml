@@ -1,0 +1,41 @@
+<interrogationes unitas="arca_anulus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a new arca keyring and keep it on disk?
+    <responsum symbolum="arca_anulum_creare arca_anulum_in_filum arca_anulum_ex_filo arca_anulum_delere ArcaAnulus">Declare
+      an ArcaAnulus on the stack and call arca_anulum_creare(&amp;anulus):
+      it makes the arca identity, the names secret and master 1, and
+      returns FALSUM if the random source fails. arca_anulum_in_filum
+      writes VIA.novum (0600, O_EXCL, fsync) and renames it over VIA,
+      so the old file stays whole until the new one is complete.
+      arca_anulum_ex_filo refuses a symlink, a non-regular file, any
+      mode bit in 077 or an oversized file. Call arca_anulum_delere
+      when done: it zeroes the whole struct. Everything in it is
+      secret, so never print it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the keyring only ever grow?
+    <responsum symbolum="arca_anulum_magistram_addere arca_anulum_clavem_involucri ARCA_MAGISTRAE_MAXIMAE" via="include/arca_anulus.h">Every
+      sealed object records which master number wrapped its key, and an
+      old object needs that master forever. arca_anulum_magistram_addere
+      adds master numerus + 1; new objects always use the HIGHEST
+      master. Masters are independent random secrets numbered from 1
+      with no gap, at most ARCA_MAGISTRAE_MAXIMAE (64); a full ring or
+      a failed random source returns FALSUM and leaves the ring
+      unchanged. The names secret never changes, because blob names in
+      the bucket depend on it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I put the text from arca_anulum_scribere in a long-lived piscina?
+    <responsum symbolum="arca_anulum_scribere arca_anulum_legere">Better
+      not: the returned chorda is the SECRET keyring text and it lives
+      in the piscina you pass, so give a short-lived piscina and
+      destroy it soon. The text is five or more lines (arca-anulus 1,
+      arca ULID, nomina hex, magistra n hex) and arca_anulum_legere
+      reads it strictly: exact first line, lowercase hex of exact
+      length, masters in order 1..n, nothing after the last line.</responsum>
+  </interrogatio>
+
+</interrogationes>

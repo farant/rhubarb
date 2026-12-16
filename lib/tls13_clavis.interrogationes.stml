@@ -1,0 +1,29 @@
+<interrogationes unitas="tls13_clavis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compute HKDF-Expand-Label for a TLS 1.3 secret?
+    <responsum symbolum="tls13_expandere_titulo tls13_hkdf_extrahere tls13_hkdf_expandere tls13_hash_mensura" via="probationes/probatio_tls13_clavis.c">tls13_expandere_titulo(genus,
+      secretum, titulus, contextus, ctx_n, exitus, mensura) with the
+      label WITHOUT the "tls13 " prefix (the function adds it);
+      contextus NIHIL with ctx_n 0 is empty. It returns FALSUM if the
+      label or context is longer than CCLV. genus is TLS13_SHA256 or
+      TLS13_SHA384 and picks the hash; tls13_hash_mensura gives XXXII or
+      XLVIII. You provide every output buffer: TLS13_HASH_MAXIMUS
+      bytes is always enough for a secret or a hash. The functions are
+      pure; tests check them against RFC 5869 A.1 and RFC 8448 section
+      3.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep the handshake transcript hash, including after a HelloRetryRequest?
+    <responsum symbolum="tls13_transcriptum_creare tls13_transcriptum_addere tls13_transcriptum_digerere tls13_transcriptum_hrr">tls13_transcriptum_creare(genus,
+      piscina) (NIHIL for an unknown genus or an exhausted piscina),
+      then tls13_transcriptum_addere each handshake message WITH its
+      4-byte header, in order. tls13_transcriptum_digerere writes the
+      running hash without changing the state, so you can keep adding.
+      After a HelloRetryRequest call tls13_transcriptum_hrr after adding
+      ClientHello1 and BEFORE adding the HRR: it replaces CH1 with the
+      message_hash form of RFC 8446 4.4.1.</responsum>
+  </interrogatio>
+
+</interrogationes>

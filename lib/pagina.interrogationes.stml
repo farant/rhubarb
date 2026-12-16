@@ -1,0 +1,50 @@
+<interrogationes unitas="pagina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set up a vim-style text editor page in a widget?
+    <responsum symbolum="pagina_initiare pagina_initiare_cum_dimensionibus pagina_connectere_vim_contextu Pagina" via="include/pagina.h">Call
+      pagina_initiare(&amp;pagina, piscina, identificator) for the
+      default 68 x 56 character grid, or
+      pagina_initiare_cum_dimensionibus(&amp;pagina, piscina, latitudo,
+      altitudo, identificator) for another size. The identificator
+      (for example page:5) is a chorda pointer that Pagina keeps WITHOUT
+      copying, so it must come from an internamentum or a piscina that
+      outlives the page. Then call pagina_connectere_vim_contextu(
+      &amp;pagina, piscina, clipboard) to attach the shared clipboard
+      (may be NIHIL) and create the undo stack. Note that the EXEMPLUM
+      comment at the top of the header shows an older two-argument
+      pagina_initiare; the real one takes the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I feed keys to the page and draw it?
+    <responsum symbolum="pagina_tractare_eventum pagina_reddere_cum_margine pagina_reddere pagina_obtinere_modum" via="lib/pagina.c">Pass
+      each Eventus to pagina_tractare_eventum(&amp;pagina, &amp;eventus),
+      which hands it to the vim interpreter; it returns FALSUM when the
+      page should close (ESC in normal mode). Draw with
+      pagina_reddere_cum_margine(piscina, tabula_pixelorum, &amp;pagina,
+      x, y, latitudo, altitudo, scala, focused): border, the
+      identificator as title, and the mode (NORMAL/INSERT) at the
+      bottom; x, y, latitudo and altitudo are in character cells
+      including the border, scala 1 is a 6x8 font and 2 is 12x16, and
+      focused changes the border colour. pagina_reddere draws the text
+      alone. pagina_obtinere_modum gives the current ModoVim.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put text into a page from code, and find what was clicked?
+    <responsum symbolum="pagina_inserere_textum pagina_inserere_textum_crudus pagina_obtinere_regio_ad_punctum RegioClicca" via="include/pagina.h">pagina_inserere_textum(&amp;pagina,
+      textus) types a NUL-terminated C string at the cursor as if
+      typed, '\n' starting a new line; use
+      pagina_inserere_textum_crudus when the text already carries its
+      own indentation (for example from STML), since it skips
+      auto-indent. pagina_ponere_cursor sets (linea, columna) first if
+      needed. For clicks, pagina_obtinere_regio_ad_punctum(&amp;pagina,
+      linea, columna, &amp;regio) returns VERUM and fills a RegioClicca
+      (span, genus such as command, link or block, and datum) when the
+      cell is on a $command, #link or &lt;$block&gt; tag. The
+      coordinates are relative to the text area, not the widget
+      origin.</responsum>
+  </interrogatio>
+
+</interrogationes>

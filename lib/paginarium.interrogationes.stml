@@ -1,0 +1,34 @@
+<interrogationes unitas="paginarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I page a Gutenberg text into screens of 80 by 25?
+    <responsum symbolum="paginarium_config_defectus paginarium_paginare paginarium_pagina_obtinere paginarium_linea_obtinere paginarium_linea_reddere PaginariumConfig" via="probationes/probatio_paginarium.c">Start
+      from paginarium_config_defectus() (latitudo 80, altitudo 25,
+      verse threshold 80 percent over 5 lines), change fields as
+      needed, then call paginarium_paginare(textus, config, piscina).
+      It pages the WHOLE text at once and returns a PaginariumResultus
+      by value (numerus_paginarum, paginae). Get a page with
+      paginarium_pagina_obtinere(&amp;resultus, index) and a line with
+      paginarium_linea_obtinere(pagina, index), both 0-based and NIHIL
+      when out of range; paginarium_pagina_numerus_linearum counts the
+      lines. A PaginariumLinea is only byte offsets into the source, so
+      keep textus alive and call paginarium_linea_reddere(textus,
+      linea, piscina) to get the text to draw.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do some paragraphs keep their line breaks and others get re-flowed?
+    <responsum symbolum="PaginariumLinea paginarium_linea_reddere" via="lib/paginarium.c">The
+      mode is detected per paragraph (a paragraph break is two or more
+      newlines, emitted as one empty line with est_vacua set). If at
+      least limina_versus percent of the first lineae_versus_probare
+      lines are shorter than limina_versus percent of latitudo
+      (counted in UTF-8 characters), the paragraph is verse: lines keep
+      their breaks and are only wrapped if wider than latitudo. Otherwise
+      it is prose: a single newline becomes a space when rendered and
+      the text is re-wrapped at the widget width, because Gutenberg
+      files are hard-wrapped at about 70 to 80 columns. Each line's
+      modus_versus records the mode used.</responsum>
+  </interrogatio>
+
+</interrogationes>

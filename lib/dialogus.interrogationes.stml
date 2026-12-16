@@ -1,0 +1,34 @@
+<interrogationes unitas="dialogus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a modal dialog for a pane?
+    <responsum symbolum="Dialogus DialogusFructus dialogus_reddere_overlay" via="include/dialogus.h">Dialogus
+      is an interface struct you fill yourself: datum (your own state),
+      piscina, titulus, and three function pointers. reddere draws the
+      content into the content area it is given; tractare_eventum takes
+      each Eventus and returns DIALOGUS_CURRENS while open,
+      DIALOGUS_CONFIRMATUS on save or DIALOGUS_ABORTUS on cancel or
+      Escape; destruere cleans up when it closes. The host routes
+      events to tractare_eventum while the dialog is active and each
+      frame calls dialogus_reddere_overlay(dialogus, tabula, panel_x,
+      panel_y, panel_w, panel_h, scala), which places the dialog, draws
+      the frame and title, and then calls your reddere. A NIHIL dialogus
+      draws nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what size and position does the dialog get?
+    <responsum symbolum="dialogus_computare_limites dialogus_reddere_frame" via="lib/dialogus.c">dialogus_computare_limites
+      makes the dialog 80 percent of the panel in each direction
+      (integer arithmetic) and centres it, giving offsets relative to
+      the panel; dialogus_reddere_overlay adds the panel position. All
+      positions and sizes are in characters, not pixels (one character
+      is 6 by 8 pixels times scala), including the content area handed
+      to your reddere.
+      dialogus_reddere_frame draws background, border and title and
+      returns the content area through its four output pointers. The
+      header says the overlay dims the background, but the code does
+      not dim: it only draws the frame.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,46 @@
+<interrogationes unitas="musicxml_carmen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I convert a MusicXML score into a carmen I can play?
+    <responsum symbolum="musicxml_carmen_formam_ordinariam musicxml_carmen_scribere musicxml_relationem_scribere MusicxmlCarmenForma MusicxmlCarmenRelatio" via="tools/auditio.c" imperium="bin/auditio -musicxml">Read
+      with musicxml_legere, fill a MusicxmlCarmenForma with
+      musicxml_carmen_formam_ordinariam (not strict, title from the
+      work, lyric verse 1, instrument from the part names), then
+      musicxml_carmen_scribere(opus, NIHIL, forma, piscina, exitus,
+      relatio); NIHIL ordo means it calls musicxml_ordo itself. The
+      output is ONE carmen element as text, without carmina around it.
+      FALSUM if the opus has a VITIUM, if strictus is set and something
+      was approximated (the relatio then carries only that one
+      approximation and exitus is untouched), or no memory.
+      musicxml_relationem_scribere explains every approximation. Shell:
+      auditio -musicxml x.mxl prints the book on stdout; add -sonare
+      to hear it. Exit 3 means approximations were made.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what counts as an approximation, and what is merely a sign?
+    <responsum symbolum="MusicxmlApproximatioGenus MusicxmlSignumCarminisGenus musicxml_approximationis_titulus" via="include/musicxml_carmen.h">An
+      approximation is anything that changes what sounds or is sung:
+      microtones rounded, durations off the 960 grid rounded, notes
+      moved an octave to fit MIDI 12..119, overlapping notes truncated,
+      grace and cue notes dropped, other lyric verses dropped, tempo
+      rounded or clamped to 20..400, unknown dynamics like sfz dropped,
+      additive meters like 3+2/8 written 5/8. Slurs, articulations,
+      ornaments, direction words, rehearsal marks and pedal are only
+      counted in relatio.signa: the carmen cannot hold them, and they
+      never refuse the conversion.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a piano part or a chord become several carmen parts?
+    <responsum symbolum="musicxml_carmen_scribere" via="include/musicxml_carmen.h">Decision
+      M7: a carmen part holds one line, so every MusicXML voice and
+      every note of a chord becomes its own part, titled with the part
+      title plus _n. The split is recorded as a structural note in
+      relatio.structurae, not as an approximation. The instrument is
+      chosen per part from its name (soprano, tenor, violin, organ
+      ...) or its MIDI program, falling back to aether; set
+      forma.instrumentum to force one for every part.</responsum>
+  </interrogatio>
+
+</interrogationes>

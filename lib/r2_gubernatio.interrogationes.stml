@@ -1,0 +1,53 @@
+<interrogationes unitas="r2_gubernatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I describe the R2 buckets I want?
+    <responsum symbolum="r2_descriptionem_legere R2Descriptio R2Situla R2Sera" via="include/r2_gubernatio.h">An
+      STML file: an r2 root with rationarium (32 characters 0-9 a-f),
+      and one situla child per bucket with titulus, iurisdictio
+      (default, eu or us; required), optional locus (apac eeur enam
+      weur wnam oc), and exactly one sera child, either dies=N (1 to
+      36500) or perpetua=verum. r2_descriptionem_legere is strict: an
+      unknown attribute or element, stray text, a repeated title, a
+      missing or second sera, or a dies with sign or leading zero is
+      FALSUM with a causa naming the thing. The file holds no
+      secret.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can r2_condere loosen or delete a bucket lock?
+    <responsum symbolum="r2_condere r2_sera_congruit r2_petitio_seram_ponere" via="lib/r2_gubernatio.worklog.md">No.
+      No DELETE request exists in this library. Cloudflare's lock PUT
+      replaces the WHOLE rule list, so the PUT is sent in exactly one
+      case: condere mode and the rule list just read is EMPTY. Any
+      non-empty list is left alone; if r2_sera_congruit says it does
+      not match (exactly one enabled rule, empty prefix, same
+      condition) the line says ALIA, a warning shows described and
+      found, and the result is 1. A rule type it does not describe is
+      read as R2_SERA_ALIA rather than failing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test the Cloudflare calls without the network?
+    <responsum symbolum="r2_petitio_situlam_legere r2_responsum_situlae r2_responsum_serae r2_condere" via="probationes/probatio_r2_gubernatio.c">The
+      library is pure: the r2_petitio_* functions build an HttpPetitio
+      and the r2_responsum_* functions read an HttpResponsum; nothing
+      is sent. r2_condere takes an HttpVectura, so the test passes a
+      scripted transport that answers in process. Builders return NIHIL
+      for a bad account id, title, jurisdiction, location or token. A
+      404 on a bucket read is VERUM with adest FALSUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must the piscina for r2 requests be short-lived?
+    <responsum symbolum="r2_signum_validum r2_condere" via="include/r2_gubernatio.h">The
+      admin token is copied into each request's Authorization header in
+      YOUR piscina (the house HTTP request takes C strings), so it sits
+      there until the piscina dies. It appears nowhere else: never in
+      the path, body or a cause. r2_signum_validum allows 1 to 4096
+      bytes, each 0x21 to 0x7E, so no line break can reach the headers,
+      and r2_condere replaces the token with [signum] in every line and
+      warning before writing.</responsum>
+  </interrogatio>
+
+</interrogationes>

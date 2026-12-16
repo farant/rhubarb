@@ -1,0 +1,65 @@
+<interrogationes unitas="communio_cliens">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a device's volume in sync with the communio server?
+    <responsum symbolum="communio_clientem_creare communio_cliens_incipere communio_cliens_status communio_clientem_destruere CommunioAdvenerunt" via="probationes/probatio_communio.c">communio_clientem_creare(piscina,
+      reactor, veredarius, volumen, basis, tessera, advenerunt, ctx)
+      with basis like https://host or http://127.0.0.1:port (no
+      trailing slash) and the XLIII-character token (copied); NIHIL on
+      bad arguments. veredarius is the single HTTP path the host gives
+      (veredarius_domesticus on macOS and tools, URLSession on iOS).
+      communio_cliens_incipere starts two independent paths on the
+      reactor: ASCENSUS pushes the device's own acts (blobs first, at
+      most CC acts and DXII KB per batch, checked every second) and
+      DESCENSUS long-polls the server and imports in order, calling
+      advenerunt(ctx, numerus) when something arrived. Failures show in
+      communio_cliens_status().error and the path retries after XXX s.
+      communio_clientem_destruere stops it and wipes the token.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>where are the sync cursors kept, and what happens if they are lost?
+    <responsum symbolum="communio_cliens_status CommunioStatus" via="lib/communio_cliens.c">In
+      the volume's praesentia, never synced: keys
+      communio/BASIS/ascensus (local seq of the last own act sent) and
+      communio/BASIS/descensus (server seq of the last act pulled), as
+      decimal text, written after every accepted batch. Acts are never
+      imported twice because of the cursor, and the server drops acts it
+      already has by identity, so starting over only costs traffic.
+      CommunioStatus reports both cursors, totals sent and received,
+      connexus and recusata.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I handle iOS waking the app or the device being revoked?
+    <responsum symbolum="communio_cliens_renovare communio_cliens_excitare communio_cliens_moram_ponere communio_cliens_recusationem_ponere COMMUNIO_MORA_ORDINARIA" via="lib/communio_cliens.worklog.md">After
+      resume call communio_cliens_renovare: requests in flight may be
+      dead, so both paths are aborted and restart at once.
+      communio_cliens_excitare makes ascensus look for new acts now and
+      wakes a waiting path. communio_cliens_moram_ponere(cliens, 0)
+      turns off the long-poll wait (and makes retries 1 s instead of 30
+      s); restore COMMUNIO_MORA_ORDINARIA (XXV) afterwards, never leave
+      0 in production. A 401 means the device was revoked: the client
+      stops for good and the function set with
+      communio_cliens_recusationem_ponere is called once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a new device sign in by email from the client side?
+    <responsum symbolum="communio_inscriptionem_incipere communio_inscriptioni_codicem_dare communio_inscriptionem_resumere communio_inscriptionis_gradus InscriptioGradus communio_tesseram_legere">communio_inscriptionem_incipere(piscina,
+      reactor, veredarius, volumen, basis, epistula, via_tesserae,
+      titulus, mutata, ctx) mints a token into a NEW 0600 file (NIHIL if
+      the file exists, which is left untouched), posts intrare and
+      returns at once in INSCRIPTIO_PETIT; it never blocks. mutata
+      reports each step: EXSPECTAT (mail sent; the token is tried every
+      2 s until the link is pressed) or give a code with
+      communio_inscriptioni_codicem_dare (FALSUM without a request if it
+      is not VIII Crockford characters). INSCRIPTA ends with a valid
+      token; EXPIRATA and RETE delete the token file. The pending state
+      lives in praesentia (never the address), so after the app is
+      killed communio_inscriptionem_resumere picks it up within XV
+      minutes. communio_tesseram_legere refuses a symlink, a mode wider
+      than 0600 or a wrong length.</responsum>
+  </interrogatio>
+
+</interrogationes>

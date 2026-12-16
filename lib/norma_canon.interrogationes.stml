@@ -1,0 +1,16 @@
+<interrogationes unitas="norma_canon">
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must I not edit lib/norma_canon.c by hand?
+    <responsum symbolum="norma_canon_textus" via="tools/norma_canon_infigere.sh norma.canon">It
+      is generated: tools/norma_canon_infigere.sh embeds the bytes of
+      norma.canon (repo root) into lib/norma_canon.c, with a GENERATUM
+      line at the top. Edit norma.canon and regenerate instead. The
+      norma_stml test checks that the embedded bytes equal the file on
+      disk, so a canon edit without regeneration goes red. The only
+      function, norma_canon_textus(piscina), returns a copy of the
+      canon text in the piscina; norma_stml uses it to judge .norma
+      files.</responsum>
+  </interrogatio>
+
+</interrogationes>

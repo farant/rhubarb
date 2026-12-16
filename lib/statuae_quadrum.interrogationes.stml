@@ -1,0 +1,62 @@
+<interrogationes unitas="statuae_quadrum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get one finished, dithered frame of a model as an image?
+    <responsum symbolum="statuae_quadrum_pingere StatuaeQuadrumPetitio StatuaeModus statuae_modum_legere" via="tools/statuae.c" imperium="bin/statuae pingere">Fill
+      a StatuaeQuadrumPetitio (cyclus, -1 = rest; tempus in seconds,
+      wraps; visus; modus; latitudo; altitudo; charta_perlucida) and
+      call statuae_quadrum_pingere(statua, petitio, and imago,
+      piscina). It poses (it allocates the node matrices itself),
+      renders, dithers to the palette with all XVI colours active, and
+      cleans every uncovered pixel back to paper. charta_perlucida
+      VERUM gives alpha 0 off the model (the pane shows its own
+      background); FALSUM gives opaque paper (STATUAE_CHARTA_INDEX,
+      white) for a PNG. Modes: atkinson, bayer, exemplaria, nullum
+      (nearest colour), crudum (no palette, raw render - the pane does
+      not offer it); statuae_modum_legere parses those words. Width or
+      height 0 gives an empty image and VERUM. FALSUM for NIHIL statua
+      or request, a mode out of range, or the dither failing. The same
+      request always gives the same frame. bin/statuae pingere does it
+      from the shell.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does exemplaria mode dither only a box around the model, and can the result differ from a whole-frame dither?
+    <responsum symbolum="statuae_fines_tecti STATUAE_FINIUM_MARGO STATUAE_FINIUM_GRADUS" via="lib/statuae_quadrum.worklog.md">Speed:
+      the model covers 10-20 % of the frame, and dithering the whole
+      frame cost about 63-106 ms. statuae_fines_tecti finds the
+      smallest rectangle around the covered pixels, adds an 8 pixel
+      margin and snaps the corners outward to an 8 pixel grid; the
+      crop is dithered with the coverage as a mask and put back
+      (measured 2026-11-10: 20-33 ms at 360x438). The snap matters:
+      exemplaria ties its patterns to an 8 pixel grid, and unsnapped
+      boxes changed 37 % of covered pixels. Yes, the result may
+      differ from a whole-frame dither (6-17 % of covered pixels),
+      because exemplaria looks at the whole image when choosing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the hatching and pictograph budgets set at 25 and 45 percent?
+    <responsum symbolum="STATUAE_PRAESUPPUTATIO_HACHURARUM STATUAE_PRAESUPPUTATIO_PICTOGRAMMATUM" via="lib/statuae_quadrum.worklog.md">A
+      budget that binds adds shimmer: regions are taken largest first
+      and skipped when they do not fit, so near the limit a whole patch
+      is hatched in one frame and not the next. 45 % is above anything
+      the models reach, so it never binds. Hatching was lowered to 25 %
+      at Fran's request; it only cuts heavily hatched models (the
+      dragon giraffe, 39 % unlimited). If less hatching is wanted, the
+      stable knob is the candidate thresholds inside exemplaria, not
+      the budget.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I dither a picture I rendered myself with the same exemplaria path, only where a mask says?
+    <responsum symbolum="statuae_picturam_dithering" via="lib/statuae_quadrum.worklog.md">statuae_picturam_dithering(rgba,
+      larva, latitudo, altitudo, activi, indices, piscina): larva has I
+      byte per pixel, non-zero = reduce this pixel. Only masked pixels
+      get a palette index in indices; the rest are NOT written, so
+      pre-fill them. An all-empty mask returns VERUM and writes
+      nothing. The world uses it for a body drawn separately, with the
+      mask = its pixels the ground does not hide.</responsum>
+  </interrogatio>
+
+</interrogationes>

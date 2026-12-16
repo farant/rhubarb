@@ -1,0 +1,44 @@
+<interrogationes unitas="dithering_ordinatum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I map an image to the nearest palette colours with no dithering at all?
+    <responsum symbolum="dithering_proximus_colorum dithering_indices_ad_rgba DitheringFructus" via="probationes/probatio_dithering_ordinatum.c">Call
+      dithering_proximus_colorum(rgba, latitudo, altitudo, colores_activi,
+      piscina). Each pixel gets the nearest ACTIVE colour by the same RGB
+      distance as dithering_atkinson_colorum, with no error carried; on a
+      tie the lower palette index wins. Arguments and result are as in
+      dithering.h: one index per pixel in fructus.indices, allocated in
+      the piscina; successus FALSUM for NIHIL rgba, colores or piscina, a
+      zero side, or no active colour. Alpha is not read. Show it with
+      dithering_indices_ad_rgba.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why use dithering_bayer_colorum instead of Atkinson for animation?
+    <responsum symbolum="dithering_bayer_colorum dithering_atkinson_colorum DITHERING_BAYER" via="include/dithering_ordinatum.h">Atkinson
+      carries error from pixel to pixel, so an unchanged part of a moving
+      frame can still change in the output. Bayer carries nothing
+      between pixels and its 8 x 8 grid is anchored to the image origin:
+      an unchanged part of the image gives unchanged output, and an image
+      moved by 8 pixels gives output moved the same way. Colour still
+      mixes like Atkinson because each pixel colour gets 16 candidates
+      (nearest colour, then nearest to the colour plus accumulated error,
+      error diffusion inside one pixel), sorted by luminance, and the
+      Bayer cell picks one. A single active colour returns only that
+      colour; ties go to the lower index.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use dithering_bayer_colorum on photos, or is it only fast on rendered frames?
+    <responsum symbolum="dithering_bayer_colorum" via="lib/dithering_ordinatum.worklog.md">It
+      works on photos but is slower there. The candidate plan depends
+      only on the RGB colour, so each call keeps a 4096-slot table from
+      colour to plan (filled to at most half), discarded at the end of
+      the call. A rendered frame has few distinct colours: about 0.4 ms
+      at 360 x 450. A photo overflows the table and pays 16 nearest-colour
+      searches per remaining pixel: the 600 x 800 meadow took 164 ms,
+      against 10 ms for Atkinson. A photo caller would want a coarser key
+      or a table built once.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,40 @@
+<interrogationes unitas="paginatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I store a book page number like xii or 12?
+    <responsum symbolum="paginatio_legere Paginatio GenusPaginationis" via="probationes/probatio_paginatio.c">Call
+      paginatio_legere(s) on the chorda; it returns a Paginatio by value
+      with genus PAGINATIO_ROMANA (front matter: i, xlii, XIV, strict
+      Roman form, upper OR lower case), PAGINATIO_ARABICA (body: 1,
+      380) or PAGINATIO_NULLA when empty or invalid, plus valor. A
+      plain integer cannot hold a page designation because xii and 12
+      are DIFFERENT pages of the same book. Surrounding spaces are
+      trimmed and nothing else is tolerated: 0, 12a, A-3 and p. 12 are
+      all rejected on purpose, since a loose parse would silently put a
+      note at the wrong place in the order.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I sort notes by page so front matter comes first?
+    <responsum symbolum="paginatio_clavis paginatio_clavis_chordae PAGINATIO_BANDA" via="lib/paginatio.c">Sort
+      by the single i64 from paginatio_clavis(p), or
+      paginatio_clavis_chordae(s) straight from the text. Roman pages
+      key as their value, Arabic pages as PAGINATIO_BANDA (1000000)
+      plus their value, and an empty or invalid page as twice
+      PAGINATIO_BANDA, so front matter sorts before the body and notes
+      without a page sort last. Every sorter (the store, any view)
+      compares the same number and cannot disagree.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between paginatio and pagina?
+    <responsum symbolum="Paginatio" via="include/paginatio.h">paginatio
+      is the numbering SCHEME of a printed book's pages (the i, ii ...
+      then 1, 2 ... series). The name pagina was already taken by the
+      2D text editor widget (include/pagina.h), which has nothing to do
+      with book pages. The record machinery (gesta.c) checks page
+      fields with this type, so an invalid page never enters the store
+      from the app or from MCP.</responsum>
+  </interrogatio>
+
+</interrogationes>

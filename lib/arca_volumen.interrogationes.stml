@@ -1,0 +1,59 @@
+<interrogationes unitas="arca_volumen">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the incarnation of a volumen?
+    <responsum symbolum="arca_volumen_incarnatio arca_volumen_incarnationem_novare arca_volumen_incarnationem_novare_supra ARCA_CLAVIS_INCARNATIONIS">The
+      identity of this LIFE of the volumen. It is stored in the
+      praesentia table under ARCA_CLAVIS_INCARNATIONIS; when absent it
+      is the replica itself, so a volumen never restored changes
+      nothing. arca_volumen_incarnatio reads it and writes nothing. A
+      restore keeps the replica and calls
+      arca_volumen_incarnationem_novare_supra with the highest
+      incarnation already in the bucket, so the new one sorts above it
+      even if this machine's clock is behind. The communio server tells
+      devices the incarnation and they resync from scratch when it
+      changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read the acts and blobs that are new since the last seal?
+    <responsum symbolum="arca_volumen_acta_post arca_volumen_massae_post arca_volumen_terminos">arca_volumen_terminos
+      gives the last seq and last blob order in one read transaction.
+      arca_volumen_acta_post(volumen, post_seq, limes, octeti_maximi,
+      piscina) returns an Xar of VolumenActum with seq above post_seq,
+      stopping at limes acts or when the lines would pass
+      octeti_maximi, but ALWAYS at least one act if any exists; empty
+      Xar if none, NIHIL on error. arca_volumen_massae_post does the
+      same for blobs (ArcaMassaNota) and sets *ad_ordinem to the last
+      order returned. These only read; open the live volumen the usual
+      way.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I take a snapshot while the volumen is still being written?
+    <responsum symbolum="arca_volumen_imaginem_scribere arca_volumen_causa">Yes:
+      arca_volumen_imaginem_scribere(volumen, via_exitus, &amp;seq,
+      &amp;massa_ordo) copies every table, index, view and trigger in
+      ONE read transaction on a second connection, so it holds one
+      consistent state while another writer appends, and writes nothing
+      to the source. Blob rows keep their sigillum and order but their
+      content is left empty (the blobs live in the bucket). It refuses
+      if via_exitus exists or the source has a virtual table;
+      arca_volumen_causa names the reason.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a restore rebuild a volumen act by act?
+    <responsum symbolum="arca_volumen_condere arca_volumen_massam_vacuam_ponere arca_volumen_actum_restituere arca_volumen_massam_supplere arca_volumen_massae_vacuae">arca_volumen_condere
+      makes a NEW empty volumen with the given replica and no
+      volumen-creatum act, so restored acts start at seq 1. Put each
+      blob row first with arca_volumen_massam_vacuam_ponere, then
+      arca_volumen_actum_restituere each act, which must be exactly the
+      next seq and replays its file effects. Then
+      arca_volumen_massam_supplere fills each blob from a file whose
+      SHA-256 must equal the sigillum, and arca_volumen_massae_vacuae
+      should reach 0 (-1 = error). Nobody else may have the volumen
+      open.</responsum>
+  </interrogatio>
+
+</interrogationes>

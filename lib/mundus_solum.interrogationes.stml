@@ -1,0 +1,62 @@
+<interrogationes unitas="mundus_solum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mark which parts of a level GLB are walkable, solid or water?
+    <responsum symbolum="mundus_solum_struere STATUA_SIGNUM_GRESSIBILE STATUA_SIGNUM_SOLIDUM STATUA_SIGNUM_AQUA statua_glb_legere" via="include/statua.h">Tag
+      the nodes in the GLB: the reader takes the signs from each node's
+      extras.tags ("walkable", "collidable", "water") into
+      StatuaNodus.signa. Read the file with statua_glb_legere (it gives
+      a finished statue) and pass it to mundus_solum_struere(locus,
+      piscina). An untagged node is decoration and is skipped. Per
+      cell the highest triangle at the cell centre decides; walkable
+      wins even if the node is also solid; at equal height the
+      non-walkable surface wins. A statue with no tagged nodes gives an
+      empty table (latitudo and altitudo 0). It returns NIHIL for NIHIL
+      arguments, a level wider than MUNDUS_SOLI_LATUS_MAXIMUM cells, or
+      a full piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the cell size and how is the genera array laid out?
+    <responsum symbolum="MundusSolum MUNDUS_CELLAE_PER_UNITATEM mundus_solum_genus">MUNDUS_CELLAE_PER_UNITATEM
+      is IV: a cell is a quarter of a world unit on the x z plane.
+      origo_x / origo_z are the world position of the corner of cell
+      (0,0); latitudo cells run along x and altitudo along z. genera
+      (one MundusSoliGenus byte per cell) and altitudines (surface y
+      per cell) are stored z-major: cell (x, z) is at z * latitudo + x.
+      mundus_solum_genus(s, x, z) answers for a world point and gives
+      MUNDUS_SOLUM_NIHIL outside the table.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can a body climb stairs but not a cliff?
+    <responsum symbolum="mundus_solum_licet mundus_solum_stare mundus_solum_altitudo MUNDUS_ASCENSUS_MAXIMUS MUNDUS_CLIVUS_MAXIMUS" via="lib/mundus_solum.worklog.md">A
+      height difference is passable when it is at most
+      MUNDUS_ASCENSUS_MAXIMUS (0.75, one stair step with room) plus
+      MUNDUS_CLIVUS_MAXIMUS (1.5) times the distance travelled. Half-
+      unit stairs pass; a 4-unit cliff does not. Vertical triangles
+      cover nothing, so a cliff is just the height jump between
+      neighbouring cells. The same test is used by licet (a move), by
+      stare (every cell under the body must be within a step of the
+      centre, so a body cannot hang over a rim) and by altitudo (it
+      only blends heights with neighbours joined by a step, so the
+      plateau stays flat to its edge).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where a character should start, and which cells it can reach?
+    <responsum symbolum="mundus_solum_initium mundus_solum_attingere mundus_mappa_pingere">mundus_solum_initium(s,
+      radius, &amp;x, &amp;z) gives the centre of the cell nearest the
+      middle of the table where a body of that radius can stand
+      (FALSUM if there is none). For reachability, allocate
+      latitudo * altitudo bytes yourself and call
+      mundus_solum_attingere(s, x, z, radius, visa, piscina): it walks
+      four-way neighbours, testing each step with mundus_solum_licet,
+      sets visa[cell] to 1 where reached, and returns the count. It
+      returns 0 (and visa all 0) if the body cannot stand at the start.
+      The piscina is only scratch for the walk. The same visa array
+      can be passed to mundus_mappa_pingere to colour unreached cells
+      pink.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,39 @@
+<interrogationes unitas="sputnik_lexema">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn Sputnik source into a list of tokens?
+    <responsum symbolum="sputnik_lexicare sputnik_lexicare_ex_literis SputnikLexatorResultus SputnikLexema" via="include/sputnik_lexema.h">Call
+      sputnik_lexicare(fons, piscina, intern) (or the _ex_literis form
+      for a C string). If .successus is VERUM, .lexemata is a Xar of
+      SputnikLexema ending with a SPUTNIK_LEXEMA_FINIS token. Each token
+      has genus, valor, linea and columna (both 1-based) and byte
+      offsets. valor is a view into the source, not a copy, so keep the
+      source alive as long as the tokens. Comments are kept as
+      SPUTNIK_LEXEMA_COMMENTUM tokens. On failure only error_linea and
+      error_columna are filled; error_nuntius stays empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read tokens one at a time with lookahead?
+    <responsum symbolum="sputnik_lexator_creare sputnik_lexator_legere sputnik_lexator_aspicere sputnik_lexema_imprimere" via="include/sputnik_lexema.h">Make
+      a lexer with sputnik_lexator_creare(fons, piscina, intern) (NIHIL
+      on failure), then call sputnik_lexator_legere in a loop until the
+      token's genus is SPUTNIK_LEXEMA_FINIS; SPUTNIK_LEXEMA_ERROR means
+      bad input at that token's position. sputnik_lexator_aspicere
+      returns the next token without consuming it.
+      sputnik_lexema_imprimere and sputnik_lexema_genus_nomen help when
+      debugging.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is x-1 one identifier and not x minus 1?
+    <responsum symbolum="SputnikLexemaGenus" via="probationes/probatio_sputnik_lexema.c">Sputnik
+      allows kebab-case names, so foo-bar, get-user-id and x-1 all lex
+      as a single SPUTNIK_LEXEMA_IDENTIFICATOR. Put spaces around the
+      operator (x - 1) to subtract. Keywords are Latin: sit (let),
+      constans, si, alioquin, dum, per, redde, functio, frange, perge,
+      entitas, verum, falsum, nihil. A number followed by $ (9.99$)
+      is a SPUTNIK_LEXEMA_PECUNIA token.</responsum>
+  </interrogatio>
+
+</interrogationes>

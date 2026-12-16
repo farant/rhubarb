@@ -1,0 +1,47 @@
+<interrogationes unitas="imago_deminutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I shrink an Imago I already have to an exact size?
+    <responsum symbolum="imago_deminuere Imago" via="probationes/probatio_imago_deminutio.c">Call
+      imago_deminuere(fons, latitudo, altitudo, piscina). It is an exact
+      area average with alpha weighting, done in integers, and the new
+      pixels live in the piscina you passed. You choose both sides: it
+      does not keep the aspect ratio for you. It never enlarges: a target
+      side of 0 or larger than the source side in either axis fails, as
+      does a source area above 2^46 or a failed allocation, and failure
+      returns an Imago with pixela NIHIL and 0 x 0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I shrink a big photo while decoding it, without ever holding the full-size image?
+    <responsum symbolum="imago_deminutorem_aperire imago_deminutori_fasciam_dare imago_deminutoris_imago imago_lectorem_aperire imago_lector_fascia" via="lib/imago_photographica.c">Open
+      the decoder first (imago_lectorem_aperire, or the JPEG or PNG
+      reader directly) so the relatio holds the output size, then
+      imago_deminutorem_aperire(relatio.latitudo, relatio.altitudo,
+      target_w, target_h, piscina). Feed every band from
+      imago_lector_fascia to imago_deminutori_fasciam_dare, then call
+      imago_deminutoris_imago(d, out). Bands must arrive in row order
+      with the source width: a gap, a repeated row, another width, or a
+      row after the last returns FALSUM. imago_deminutoris_imago returns
+      FALSUM until every source row has arrived, so also check
+      relatio.status after the loop. Memory is two rows of i64
+      accumulators for the target, two i32 tables per source column, and
+      the output image. This is exactly what imago_photographica does in
+      its _deminuere step.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is this a separate reducer instead of IMAGO_SCALA_AREA?
+    <responsum symbolum="imago_deminuere IMAGO_SCALA_AREA imago_scalare_ad_limites" via="include/imago_deminutio.h">Because
+      reducing first and rotating second (rotating the small image is
+      almost free) gives the same pixels as rotating then reducing ONLY
+      if the reducer is mirror-symmetric. IMAGO_SCALA_AREA truncates its
+      16.16 interval limits and is not: 252 x 189 to 200 x 150 differed
+      in 63 bytes under a mirror (measured 2026-12-02). This reducer uses
+      exact rational coverage (weight = overlap_x * overlap_y as an
+      exact integer, sums in i64, one rounding at the final divide), so
+      the result is symmetric. IMAGO_SCALA_AREA and its golden images
+      were left untouched.</responsum>
+  </interrogatio>
+
+</interrogationes>

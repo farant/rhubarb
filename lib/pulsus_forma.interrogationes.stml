@@ -1,0 +1,40 @@
+<interrogationes unitas="pulsus_forma">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does a pulsus event look like and what are its limits?
+    <responsum symbolum="PulsusEventus pulsus_eventum_legere pulsus_eventum_scribere" via="include/pulsus_forma.h">JSON
+      {clavis, thema, res, mora, unus, plures, statim}. clavis and thema
+      are 1 to CXXVIII characters of A-Z a-z 0-9 . _ -; res is at most C
+      ids, each 1 to CCLVI characters with no control characters
+      (opaque to the server); mora is 0 to MMMDC seconds, default CCC;
+      unus and plures are text forms of 1 to CCLVI bytes whose only
+      placeholders are {persona} and {numerus}; statim defaults FALSUM.
+      pulsus_eventum_legere returns FALSUM with a causa naming the bad
+      field; pulsus_eventum_scribere (the client side) validates
+      nothing, the server judges.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the APNs body, and what happens if it is too big?
+    <responsum symbolum="pulsus_corpus_facere pulsus_textum_facere PULSUS_CORPUS_MAXIMUM" via="lib/pulsus.worklog.md">pulsus_textum_facere(forma,
+      persona, numerus, piscina) substitutes {persona} and {numerus}
+      and nothing else; pulsus_corpus_facere(titulus, textus, clavis, a,
+      res, piscina) writes the aps alert, sound, thread-id and
+      content-available:1 plus a pulsus object with clavis, res and the
+      sender a. If the body exceeds PULSUS_CORPUS_MAXIMUM (4096, Apple's
+      limit), ids are dropped from the END and plures:true is added; the
+      longest fitting prefix is found by binary search (the old
+      per-id loop peaked near 1 GB of arena).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the app read which items a tapped notification was about?
+    <responsum symbolum="pulsus_tactum_legere PulsusTactus">pulsus_tactum_legere(json,
+      piscina, exitus) parses the delivered body's pulsus object into a
+      PulsusTactus: clavis, the sender a, res (Xar of chorda) and
+      plures (VERUM when ids were truncated, so fetch the rest). FALSUM
+      if it is not JSON or the pulsus object with clavis is
+      missing.</responsum>
+  </interrogatio>
+
+</interrogationes>

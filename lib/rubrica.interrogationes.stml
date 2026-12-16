@@ -1,0 +1,43 @@
+<interrogationes unitas="rubrica">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a user's tag text like "work  home work" into a tag set?
+    <responsum symbolum="rubricas_legere rubricas_iungere rubrica_valida" via="include/rubrica.h">Call
+      rubricas_legere(textus, piscina). It splits on spaces (runs of
+      spaces are fine), checks every tag with rubrica_valida (lower-case
+      a-z, digits 0-9 and '-', not empty), and returns a Xar of chorda
+      sorted and without duplicates, so "work  home work" gives
+      [home, work]. The chordae are slices of your textus, NOT copies:
+      keep the text alive as long as the set. It returns NIHIL if any
+      tag is invalid (capitals, '#', a tab, any other character) or if
+      the Xar cannot be made; an empty or all-space text gives an empty
+      Xar, not NIHIL. rubricas_iungere(copia, piscina) writes the set
+      back as "home work"; an empty or NIHIL set gives a chorda with
+      datum NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what order are tags kept in?
+    <responsum symbolum="rubricas_comparare" via="lib/rubrica.c">Byte
+      order (memcmp over the shorter length), and when one tag is a
+      prefix of the other the shorter comes first: "a" before "a-b"
+      before "b". rubricas_legere inserts each tag at its place in this
+      order and skips a tag already present, so the set is always
+      canonical and two sets with the same tags compare equal when
+      joined. rubricam_habet(copia, rubrica) is a plain linear search
+      (copia NIHIL gives FALSUM).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is this a separate library instead of living in agenda?
+    <responsum symbolum="rubricam_habet" via="lib/rubrica.worklog.md">The
+      same tag rules were written twice (agenda.c and kalendarium.c)
+      and contacts would have been a third copy, so they moved here
+      (2026-10-14). One change on the way: rubricam_habet takes the tag
+      SET (a Xar of chorda) instead of an agenda item, so the calendar
+      passes its item's rubricae. The calendar's inline #tag helpers
+      stayed in kalendarium.c because they are calendar behaviour, not
+      tag rules.</responsum>
+  </interrogatio>
+
+</interrogationes>

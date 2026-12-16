@@ -1,0 +1,47 @@
+<interrogationes unitas="statua_glb">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load a .glb file into a Statua?
+    <responsum symbolum="statua_glb_legere StatuaFructus" via="tools/statuae.c">Read
+      the whole file into a chorda and call statua_glb_legere(octeti,
+      piscina). Check fructus.successus: when VERUM, fructus.statua is
+      already finished (statua_finire) and ready for statua_positura;
+      when FALSUM, statua is NIHIL and fructus.error is one plain
+      English sentence (no newline) to show the user. Everything,
+      decoded textures included, is copied into the piscina, so the
+      input bytes may be freed afterwards. Node names come back BESIDE
+      the Statua in fructus.tituli (one chorda per node, empty where
+      the node has no name) and named instants of cycles in
+      fructus.momenta / momentorum. Hostile or truncated bytes give a
+      refusal, never a crash.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I load any glTF model, with skins, external textures or PBR maps?
+    <responsum symbolum="statua_glb_legere" via="lib/statua_glb.worklog.md">Only
+      the binary GLB container with embedded PNG or JPEG images. It
+      REFUSES skins, morph targets, unknown required extensions,
+      external files or images (uri), non-triangle primitives,
+      CUBICSPLINE interpolation, sparse accessors and any offset or
+      count past the file. It APPROXIMATES: alpha BLEND becomes a
+      cutout at 0.5, linear filtering is drawn nearest, and vertex
+      colours, second UV sets, metal / roughness / normal / occlusion
+      maps, cameras and lights are ignored; missing normals are
+      computed per face. Caps bound a hostile file: at most 256
+      images, 4096 pixels a side, 1 M vertices, 3 M indices. A file
+      with nothing to draw is refused.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mark parts of a level as walkable or solid, or say a model is already in world units?
+    <responsum symbolum="statua_glb_legere StatuaNodus STATUA_SIGNUM_GRESSIBILE STATUA_SIGNUM_SOLIDUM STATUA_SIGNUM_AQUA" via="lib/statua_glb.worklog.md">Put
+      extras.tags on the node in the GLB: walkable, collidable or water
+      set STATUA_SIGNUM_GRESSIBILE, _SOLIDUM or _AQUA in
+      StatuaNodus.signa. Put extras units world on the default scene to
+      get Statua.unitates_mundi VERUM; absent or any other value means
+      the size is unknown and the world fits the model to its own
+      height. Malformed extras (tags, moments) are skipped, never
+      refused.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,41 @@
+<interrogationes unitas="sententia_fissio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split a paragraph of English prose into sentences?
+    <responsum symbolum="sententia_fissio SententiaeFissioFructus" via="probationes/probatio_sententia_fissio.c">Call
+      sententia_fissio(textus, piscina); it returns a
+      SententiaeFissioFructus by value with sententiae (an array of
+      chorda) and numerus. Each sentence is a COPY in the piscina with
+      surrounding whitespace trimmed, so the source may be freed. The
+      splitter knows about abbreviations (Mr., Dr.), straight and curly
+      quotes, decimal numbers ($3.50), ellipses, dialogue attribution
+      ("Hello!" she said.) and Roman numerals (George II.). Like every
+      chorda, the copies are not to be treated as NUL-terminated.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get sentence positions in the source instead of copies?
+    <responsum symbolum="sententia_fissio_indices SententiaIndicesFructus SententiaIndices sententia_numerare" via="include/sententia_fissio.h">Call
+      sententia_fissio_indices(textus, piscina): it returns an array of
+      SententiaIndices, each a byte initium and an EXCLUSIVE byte finis
+      into textus, plus numerus. Only the index array is allocated; no
+      text is copied, so the offsets are valid only while textus is.
+      If you only need the count, sententia_numerare(textus) takes no
+      piscina at all.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I walk sentences forward and back without splitting the whole text first?
+    <responsum symbolum="sententia_iterator_creare sententia_iterator_proxima sententia_iterator_prior sententia_iterator_index sententia_iterator_numerus sententia_iterator_reset" via="include/sententia_fissio.h">Create
+      an iterator with sententia_iterator_creare(textus, piscina) (NIHIL
+      on failure). sententia_iterator_proxima returns the next sentence
+      and an empty chorda at the end; sententia_iterator_prior returns
+      the previous one and an empty chorda at the start. Sentences
+      found are cached, so going back costs nothing.
+      sententia_iterator_index gives the current 0-based index (-1 for
+      a NIHIL iterator), sententia_iterator_reset goes back to the
+      start, and sententia_iterator_numerus gives the total but forces
+      a full pass over the text if it has not been cached yet.</responsum>
+  </interrogatio>
+
+</interrogationes>

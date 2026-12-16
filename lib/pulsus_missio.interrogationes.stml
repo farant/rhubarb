@@ -1,0 +1,26 @@
+<interrogationes unitas="pulsus_missio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a fake sender for pulsus tests?
+    <responsum symbolum="PulsusMittere PulsusFinis PulsusMissio PulsusExitus" via="probationes/probatio_pulsus.c">Implement
+      PulsusMittere(sui, missio, finis, ctx). Return VERUM if you accept
+      the send, and then call finis(ctx, missio, exitus, ratio) exactly
+      once, possibly immediately; return FALSUM to refuse, and then
+      finis is never called. The PulsusMissio fields (token in hex,
+      environment productio or sandbox, apns-topic, JSON body, device
+      id) are valid only during mittere, so copy what you keep, and pass
+      your COPY back to finis. exitus is PULSUS_TRADITUM (Apple returned
+      200), PULSUS_SIGNUM_MORTUUM (410 or BadDeviceToken: the
+      registration is deleted) or PULSUS_DEFECTUS (gave up after
+      retries); ratio is valid only inside finis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is pulsus_missio a separate header with no code?
+    <responsum symbolum="PulsusMittere" via="include/pulsus_missio.h lib/apns_mittens.c">So
+      the sender (apns_mittens, and the apns tool on top of it) can
+      depend on the hand-off types without pulling in the whole communio
+      server (volume, cives, hospitium) that pulsus.h includes.</responsum>
+  </interrogatio>
+
+</interrogationes>

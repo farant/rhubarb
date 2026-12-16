@@ -1,0 +1,51 @@
+<interrogationes unitas="mixtura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mix sounds offline into a stereo buffer?
+    <responsum symbolum="mixtura_creare mixtura_rectorem_creare mixtura_iussum_parare mixtura_rector_capere mixtura_iubere mixtura_reddere mixtura_nuntium_legere mixtura_rector_tractare" via="include/mixtura.h">Create
+      the mixer with mixtura_creare(piscina, pointer to a MixturaForma
+      of voices, pending commands and pending messages - all non-zero)
+      and a director with mixtura_rectorem_creare(piscina, voices).
+      For each sound: mixtura_iussum_parare(pointer, genus, momentum)
+      (always start here; it sets gain 1, centre, group EFFECTUS),
+      take a seat with mixtura_rector_capere(r, prioritas) into
+      .ansa, fill the fields for that genus, then mixtura_iubere(m,
+      pointer). mixtura_reddere(m, exitus, quadra) writes quadra
+      INTERLEAVED stereo frames, so exitus needs 2 x quadra floats.
+      After each block, loop mixtura_nuntium_legere and pass every
+      message to mixtura_rector_tractare so seats are freed. Nothing
+      allocates after creation.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must the message queue hold at least twice the voices?
+    <responsum symbolum="MixturaForma MixturaCensus" via="include/mixtura.h">A
+      seat is freed only when the director reads its VOX_FINITA
+      message. If the message queue is full the message is dropped
+      (counted in MixturaCensus.nuntii_amissi) and that seat, and any
+      sample table it holds, is never released. concentus_creare
+      refuses a forma with nuntii below 2 x voces for this reason.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free a sample table right after starting it?
+    <responsum symbolum="MIXTURA_IUSSUM_TABULAM MixturaNuntius" via="include/mixtura.h">No.
+      The mixer never frees and never copies the samples of a TABULAM
+      voice: they must stay unchanged until the VOX_FINITA message for
+      that voice arrives, which carries the exempla pointer that is now
+      safe to release.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to a command whose time has already passed?
+    <responsum symbolum="mixtura_reddere MixturaCensus mixtura_momentum" via="include/mixtura.h">Every
+      command names the exact frame (momentum, on the mixer clock that
+      mixtura_momentum reports) where it acts, and mixtura_reddere
+      applies it at that frame inside the block. A command in the past
+      acts at the start of the next block - late, never lost - and is
+      counted in iussa_tarda. A command to a stale handle (the seat
+      went to another voice) is ignored and counted in iussa_irrita.
+      So the same commands give the same samples offline or live.</responsum>
+  </interrogatio>
+
+</interrogationes>

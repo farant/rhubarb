@@ -1,0 +1,69 @@
+<interrogationes unitas="hospitium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start a small HTTP server with one route and a static folder?
+    <responsum symbolum="hospitium_creare HospitiumConfiguratio hospitium_praebere hospitium_directorium_servire hospitium_currere colloquium_respondere colloquium_param" via="tools/hospitium_demo.c" imperium="bin/hospitium_demo">Zero
+      a HospitiumConfiguratio with memset (every 0 or NIHIL is a
+      default: 127.0.0.1, auto port, 128 connections, 1 MB request
+      limit), call hospitium_creare(piscina, &amp;cfg) (NIHIL if bind
+      fails), register handlers with hospitium_praebere(h, HTTP_GET,
+      /users/:id, tractator, datum) - :name segments are read with
+      colloquium_param - and serve files with
+      hospitium_directorium_servire(h, prefix, directory). Then
+      hospitium_currere(h), or call hospitium_gressus(h, ms) from your
+      own loop. hospitium_portus tells the bound port when you asked
+      for 0. In a handler answer with colloquium_respondere(colloquium,
+      status, mime, corpus); a handler that returns without answering
+      or deferring gets a 500. A path that exists under another method
+      gets 405 with Allow; HEAD runs the GET handler and drops the
+      body.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep request data or the colloquium after my handler returns?
+    <responsum symbolum="colloquium_piscina colloquium_differre dilatum_colloquium dilatum_valet HospitiumDilatum" via="lib/hospitium.worklog.md">Not
+      directly. Everything reached from the colloquium (request,
+      params, colloquium_piscina) lives only until the response is
+      sent; then the connection's piscina is reset. Copy what you need
+      elsewhere. To answer later, call colloquium_differre and keep the
+      HospitiumDilatum value it returns, not the colloquium pointer;
+      later dilatum_colloquium(dilatum) gives the colloquium, or NIHIL
+      if the client left, the deadline passed (responsum_maximum_ms,
+      default 30 s, then 503) or it was already answered.
+      dilatum_valet checks without fetching. Handlers run on the one
+      thread, so they must return quickly.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I receive an uploaded file?
+    <responsum symbolum="colloquium_fila colloquium_filum_retinere colloquium_campi colloquium_forma HospitiumFilum" via="probationes/probatio_hospitium_corpus.c">hospitium
+      parses multipart/form-data itself while it streams in. In the
+      handler colloquium_fila(colloquium, &amp;fila) returns the count
+      and an array of HospitiumFilum: field name, the client's file
+      name (a name, never trust it as a path), mime, the temporary
+      file path, size and a SHA-256 hex computed on the way in.
+      Temporary files are deleted when the request ends unless you
+      call colloquium_filum_retinere(colloquium, filum, new_path),
+      which renames the file and so fails (FALSUM, file stays
+      temporary) across file systems - set directorium_temporarium on
+      the same file system as the destination. Non-file fields come
+      from colloquium_campi or colloquium_forma. A multipart body does
+      not fill petitio-&gt;corpus; another body larger than
+      corpus_in_memoria_maximum (default 1 MB) goes to a temporary
+      file at petitio-&gt;corpus_via.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the real client IP behind nginx?
+    <responsum symbolum="colloquium_cliens colloquium_schema HospitiumConfiguratio" via="include/hospitium.h">Set
+      procurator_fidus to VERUM in the configuration. Then
+      colloquium_cliens takes the last hop of X-Forwarded-For and
+      colloquium_schema returns https when X-Forwarded-Proto says so -
+      but ONLY when the direct peer is loopback (127.x); from any other
+      peer the headers are ignored and you get the peer address and
+      http. With procurator_fidus FALSUM they are never trusted.
+      colloquium_crustulum_ponere marks cookies Secure exactly when
+      colloquium_schema is https.</responsum>
+  </interrogatio>
+
+</interrogationes>

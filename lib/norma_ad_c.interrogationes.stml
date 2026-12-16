@@ -1,0 +1,39 @@
+<interrogationes unitas="norma_ad_c">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a .norma file into C code that builds the same schemas?
+    <responsum symbolum="norma_ad_c NormaFonsC" via="tools/norma_c_regenerare.sh lib/vates_responsum.norma" imperium="bin/norma c">From
+      the shell: bin/norma c file.norma -praefixum P -caput out.h
+      -corpus out.c (tools/norma_c_regenerare.sh wraps this and is what
+      the fabrica generators run). From C: read the file with
+      norma_stml_legere, then call norma_ad_c(normae, numerus, praefixum,
+      caput_titulus, fons_titulus, piscina, pointer to chorda causa).
+      caput_titulus is the header file name the .c will #include,
+      fons_titulus is the .norma path quoted in the GENERATUM comment.
+      You get a NormaFonsC with .caput (the .h text) and .corpus (the .c
+      text), both in the piscina. The output starts with a GENERATUM
+      line, so never edit it by hand.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what functions does the generated C give me, and what must I write myself?
+    <responsum symbolum="norma_ad_c" via="include/norma_ad_c.h">One
+      function per named norma: Norma* P_titulus(Piscina*), where P is
+      your praefixum. For every gignens=g attribute the generated
+      header also declares JsonValor* P_gignens_g(Sors*, Piscina*,
+      vacuum*), and YOU must define it; a missing definition is a link
+      error. A norma referenced twice through ad is built once per call,
+      so shared nodes stay shared (pointer equal).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did norma_ad_c return empty code?
+    <responsum symbolum="norma_ad_c NormaFonsC" via="lib/norma_ad_c.c">It
+      refuses rather than writing bad C: both chordae come back with
+      mensura 0 and *causa holds the reason. Refusals: a norma name that
+      is not a C identifier, a malformed node, a gignens without a name,
+      a float that is not finite, a string longer than 509 bytes (the
+      C89 limit for a string literal), or nesting deeper than 128.</responsum>
+  </interrogatio>
+
+</interrogationes>

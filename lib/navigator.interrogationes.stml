@@ -1,0 +1,46 @@
+<interrogationes unitas="navigator">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a URL or a saved article in the navigator pane from code?
+    <responsum symbolum="navigator_argumentum_ponere navigator_montare NavigatorMontatio" via="apps/navigator/organum.stml">Call
+      navigator_argumentum_ponere(m, argumentum) on a mounted
+      NavigatorMontatio. An argument containing :// is a URL (the same as
+      $nav(URL)): an article already in the library opens at once with no
+      network, a supported but unsaved one is fetched and shows
+      Fetching..., an unsupported host shows Unsupported site, and with
+      no reactor the pane shows Offline. Text without :// typed in the
+      url: prompt is a Wikipedia search instead. Otherwise the argument
+      is a route URI, a bare article id (latest version, at the saved
+      reading position) or empty (the index). It returns FALSUM and
+      changes nothing for a bad route or an unknown article or
+      version.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the navigator pane fetch articles without a network or reactor?
+    <responsum symbolum="NavigatorMontatio navigator_pulsare navigator_mora navigator_petere">Saved
+      articles always open from the library without the network (saved,
+      not live). New fetches need the host reactor: NavigatorMontatio
+      carries a reactor callback, and when it is NIHIL or returns NIHIL
+      the pane cannot fetch and shows Offline. While a fetch is pending
+      the reactor watches its sockets (navigator_mora returns -1);
+      once it has finished navigator_mora returns 0 and
+      navigator_pulsare returns VERUM once so vicus recomposes, releasing
+      finished fetches there. A new fetch aborts the pending one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what route does a navigator page or sentence view save for history and companions?
+    <responsum symbolum="navigator_locus navigator_locum_formare navigator_locus_titulus">navigator_locus
+      returns the canonical place, built by navigator_locum_formare: a
+      page view is navigator/pagina/ARTICLE with versio and pagina fields
+      (plus columna inside a side column), a sentence view is
+      navigator/sententia/ARTICLE with versio and sententia (an offset).
+      The version is always named, and only the fields that view shows
+      are written, so a companion note on a page is the same however you
+      reached it (search, bookmark, recent, history).
+      navigator_locus_titulus gives the window title, e.g. Rhubarb -
+      en.wikipedia.org - 3/7, or Saved for the index root.</responsum>
+  </interrogatio>
+
+</interrogationes>

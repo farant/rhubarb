@@ -1,0 +1,49 @@
+<interrogationes unitas="imago_exif">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read the orientation, camera and capture time of a JPEG or PNG?
+    <responsum symbolum="imago_exif_ex_datis ImagoExif ImagoOptiones imago_jpeg_aperire" via="probationes/probatio_imago_exif.c">Zero
+      an ImagoOptiones, set o.segmenta = VERUM, and open the file with a
+      decoder that fills the segment index (imago_jpeg_aperire,
+      imago_png_lector_aperire or imago_lectorem_aperire). Then call
+      imago_exif_ex_datis(datum, mensura, relatio, exif). Gotcha: without
+      o.segmenta the relatio has no segment index and the call quietly
+      returns IMAGO_EXIF_ABSENS with defaults, as if the photo had no
+      EXIF. The result: orientatio (I to VIII), captio (an ImagoTempus
+      with dies_hora as the camera wrote it locally, millesimae from
+      SubSecTime), fabricator and exemplar (Make and Model, NUL-terminated
+      C strings, at most 63 chars, trailing spaces cut), and
+      latitudo_exif and altitudo_exif, which are only what the camera
+      claims; the real size comes from the image header. Nothing is
+      allocated. If you already hold the TIFF block (the bytes after
+      Exif and two NULs), call imago_exif_legere directly.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I get the GPS location of a photo from this library?
+    <responsum symbolum="ImagoExif imago_exif_legere" via="include/imago_exif.h">No,
+      by design (spec D6: location is never kept). The reader only
+      reports gps_praesens, whether a GPS IFD pointer exists; it never
+      reads that IFD and no function returns coordinates. Note that the
+      original file still contains the GPS block untouched, so anything
+      that leaves the house should be a re-encoded derived copy, not the
+      original bytes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when a tag is broken: does one bad value lose the whole EXIF?
+    <responsum symbolum="imago_exif_legere ImagoExifStatus ImagoTempus">No.
+      The ImagoExif is always filled: first defaults (orientatio I with
+      orientatio_absens set, everything else zero), then whatever could
+      be read. The status names only the FIRST fault (TRUNCATUM,
+      CIRCULUS for an IFD visited twice, NIMIS_INTROITUUM past 512
+      entries or 8 IFDs, NON_TIFF, MAGICUS_MALUS); an entry whose value
+      lies outside the block is skipped and the rest kept. An orientation
+      outside I to VIII, or of the wrong type, reads as I with
+      orientatio_mala set. Times: offset_minuta is meaningful only when
+      zona_nota is set (it is never guessed), an empty or all-zero date
+      counts as absent, and captio_ex_subsidio says the time came from
+      DateTime plus OffsetTime because DateTimeOriginal was missing.</responsum>
+  </interrogatio>
+
+</interrogationes>

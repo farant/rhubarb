@@ -1,0 +1,31 @@
+<interrogationes unitas="praeconium_cantus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make vicus play a jingle from an agent?
+    <responsum symbolum="praeconium_cantum_parare PraeconiumEventus CantualeVitium" via="tools/praeco.c">From
+      the shell, praeco cantus with an MML text, or -titulus T for a
+      named jingle from the book, or -genus G for a random one of a
+      kind; -intactus lets notes ring instead of being held. In C, call
+      praeconium_cantum_parare(textus, intactus, &amp;e, piscina,
+      &amp;vitium). It checks the text FIRST and only then fills the
+      event: eventus "cantus", genus "intactus" or empty, nuntius = a
+      copy of the text. You fill the other fields (tempus, panellus,
+      servitor, via) yourself before writing the event to the praeco
+      log, which vicus reads and plays (the newest one, unless
+      muted).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why was my jingle refused with an offset of 200?
+    <responsum symbolum="PRAECONIUM_NUNTIUS_MAXIMUS praeconium_cantum_parare" via="lib/praeconium_cantus.worklog.md">The
+      text is longer than PRAECONIUM_NUNTIUS_MAXIMUS (200 bytes). The
+      log writer truncates nuntius at that length, and a cut jingle
+      would play wrong in vicus with no error anywhere, so it is
+      refused instead (causa "textus longior quam CC octeti", offset
+      200). Any other failure comes from cantionem_legere (the same
+      checks as a jingle in the book) with an offset into your text. On
+      FALSUM the event is left untouched and nothing should be
+      written.</responsum>
+  </interrogatio>
+
+</interrogationes>

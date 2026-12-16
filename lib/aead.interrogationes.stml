@@ -1,0 +1,32 @@
+<interrogationes unitas="aead">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I encrypt a buffer with ChaCha20-Poly1305?
+    <responsum symbolum="aead_sigillare AEAD_CLAVIS AEAD_VECTOR AEAD_SIGNUM" via="include/aead.h">Call
+      aead_sigillare(clavis, vector, aad, aad_n, data, n, signum). It
+      works IN PLACE: the n bytes of data are overwritten with
+      ciphertext, and a 16-byte tag (AEAD_SIGNUM) is written to signum.
+      The key is 32 bytes (AEAD_CLAVIS) and the nonce 12 bytes
+      (AEAD_VECTOR). aad is extra data that is authenticated but not
+      encrypted; it may be NIHIL when aad_n is 0, and data may be NIHIL
+      when n is 0. Nothing is allocated. The one rule the caller must
+      keep: a (key, nonce) pair is NEVER used twice - the library does
+      not check it (TLS uses the record sequence number; arca uses a
+      fresh key per object and the chunk index in the nonce).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I decrypt, and what happens when the tag is wrong?
+    <responsum symbolum="aead_aperire" via="lib/aead.c">Call
+      aead_aperire(clavis, vector, aad, aad_n, data, n, signum) with
+      the same key, nonce and aad used to seal. It also works in place.
+      VERUM means data now holds the plaintext. FALSUM means the tag
+      did not match (wrong key, nonce, aad, or tampered bytes): the n
+      bytes of data are set to zero before returning, so a caller that
+      ignores the return value still never sees forged plaintext. The
+      tag comparison is constant time. Note that BearSSL decrypts
+      during the same pass, so the zeroing on failure is what protects
+      you - always check the return value.</responsum>
+  </interrogatio>
+
+</interrogationes>

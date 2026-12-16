@@ -1,0 +1,49 @@
+<interrogationes unitas="js_lexema">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tokenize a JavaScript file, for example to color it?
+    <responsum symbolum="js_lexare JsLexema JsLexemaGenus js_lexema_genus_nomen" via="include/js_lexema.h">Call
+      js_lexare(piscina, fons, mensura). It returns a Xar of JsLexema
+      (stored by value) that always ends with a JS_LEX_FINIS token with
+      an empty valor; it returns NIHIL only when memory runs out. Each
+      token has genus, valor, offset (bytes from the start), linea and
+      columna (1-based, columns counted in bytes). valor points into
+      your source, which is NOT copied, so keep the source alive.
+      Whitespace (JS_LEX_SPATIA) and comments are in the stream too.
+      All operators share one genus, JS_LEX_INTERPUNCTIO, matched
+      longest first; look at valor to tell them apart. Keywords plus
+      this, true, false and null are JS_LEX_VERBUM. Escapes in strings
+      are not decoded.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the JS lexer fail or lose bytes on broken input?
+    <responsum symbolum="js_lexare js_lexemata_emittere" via="lib/js_lexema.worklog.md">No.
+      Any byte sequence lexes and nothing is dropped:
+      js_lexemata_emittere(piscina, lexemata) concatenates the token
+      values and always gives back the exact source, which the tests
+      use as an oracle. Unfinished pieces get named kinds instead of an
+      error: JS_LEX_CHORDA_IMPERFECTA and JS_LEX_REGEX_IMPERFECTA (a raw
+      newline or end of file inside; the newline is not consumed),
+      JS_LEX_FORMULA_IMPERFECTA, JS_LEX_COMMENTARIUM_IMPERFECTUM (block
+      comment open at end of file). A single byte it cannot handle,
+      such as a backslash outside a string, becomes JS_LEX_IGNOTUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a slash after a closing parenthesis always division, even for if (x) /re/?
+    <responsum symbolum="js_lexare" via="lib/js_lexema.worklog.md">Regex
+      versus division is decided from the previous significant token
+      (whitespace and comments skipped). As a house simplification a
+      slash after ) or ] is always division, after } it is always a
+      regex, after this, true, false, null or super it is division, and
+      after other keywords it is a regex. So if (x) /re/.test(y)
+      mislexes; house code does not write that, and a future syntax
+      tree is the place to re-judge it. Template literals are split
+      into FORMULA_TOTA, INITIUM, MEDIA and FINIS tokens, with a stack
+      that tells a closing brace of an interpolation from an ordinary
+      one; nesting deeper than 64 stays inside the template token
+      instead of failing.</responsum>
+  </interrogatio>
+
+</interrogationes>

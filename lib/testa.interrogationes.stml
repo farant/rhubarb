@@ -1,0 +1,46 @@
+<interrogationes unitas="testa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start a new windowed app on top of testa?
+    <responsum symbolum="applicatio_initium testa_principale TestaAmbitus TestaForma" via="include/testa.h include/testa_cursus.h apps/scriba/scriba.c">Write
+      two functions. applicatio_initium(a, forma) builds the app state
+      in a-&gt;piscina and fills forma; return FALSUM to exit with code
+      1 (print your own message first). Your principale is one line:
+      redde testa_principale(argc, argv). Libraries never define
+      principale; testa does the window, the loop and the exit. The
+      ambitus a carries the piscina (testa owns and destroys it), argc
+      and argv for your own options, screen and usable-area sizes (0
+      when unknown), sedes_datorum (the data directory; . on macOS),
+      and host services such as textum_exportare (clipboard), reactor
+      and veredarius, any of which may be NIHIL. apps/scriba/scriba.c
+      is a short complete example.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what must applicatio_initium put in the forma, and why can it fail with forma: ...?
+    <responsum symbolum="testa_formam_probare testa_cursum_incipere TestaForma" via="lib/testa_cursus.c">testa
+      zeroes the forma, calls applicatio_initium, then checks it with
+      testa_formam_probare. Required: titulus not NIHIL, latitudo and
+      altitudo of at least 1 (in OUR pixels), scala of at least 1
+      (window points per pixel), d (the Dispensator) and figurae (the
+      FiguraRegistrum). Each missing piece fails with a named reason
+      such as forma: dispensator NIHIL, printed with the program name.
+      Optional: plena_visio, thema, fons, pulsator, reactor, mora_proxima,
+      and finis with finis_ctx, called once at shutdown (close volumes
+      there). Anything you hand over through forma must live in the
+      piscina, not in local variables of applicatio_initium, because it
+      is used until the end of the run.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I run an app headless for a smoke test or a screenshot?
+    <responsum symbolum="testa_optiones_legere TestaOptiones" via="lib/testa.c">Yes.
+      testa reads two options of its own from argv (the app still sees
+      all of argv): -fumus runs a fixed 30 frames and exits, without
+      querying the screen size so the window size is fixed, and -imago
+      path writes the last frame as an image after the loop; a write
+      failure makes the exit code 1. Example: an app binary run with
+      -fumus -imago followed by a png path.</responsum>
+  </interrogatio>
+
+</interrogationes>

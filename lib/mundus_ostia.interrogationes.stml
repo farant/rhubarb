@@ -1,0 +1,62 @@
+<interrogationes unitas="mundus_ostia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a doorway from the 3D world into a scene?
+    <responsum symbolum="mundus_locus_legere mundus_ostia_probare mundus_ostia_ponere MundusLocusOstium" via="apps/mundus/loci/clearing.stml" imperium="bin/mundus condere -volumen V">Write
+      an ostium line inside the level's layout sheet, for example
+      &lt;ostium locus="29 46" radius="1.5" scaena="hut-door"/&gt;
+      (radius defaults to 1.5; scaena is the scene view's title), then
+      run bin/mundus condere -volumen V. The tool checks the doorways
+      against the FURNISHED level (props already block) with
+      mundus_ostia_probare and writes level and doorways in one
+      transaction; a refused doorway refuses the whole level. In code
+      the order is: mundus_locus_legere gives MundusLocusOstium entries,
+      mundus_ostia_probare turns them into MundusOstium in integer
+      thousandths, mundus_ostia_ponere(volumen, locus, ostia, numerus)
+      stores them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why was my doorway refused by mundus_ostia_probare?
+    <responsum symbolum="mundus_ostia_probare mundus_ostia_locus_proximus scaena_titulus_validus MUNDUS_OSTIA_MAXIMA MUNDUS_OSTII_RADIUS_MINIMUS MUNDUS_OSTII_RADIUS_MAXIMUS" via="lib/mundus_ostia.worklog.md">The
+      first bad doorway wins and error / linea name it. Causes: a scene
+      title that fails scaena_titulus_validus (1 to 64 of a-z, 0-9, -
+      and _, and not "mundus"); a radius outside 0.5 to 8; a point
+      outside the walk table; no cell where the body can stand
+      (mundus_solum_stare) with its centre within the radius, because
+      the prompt would never appear; two doorways at the same point (in
+      thousandths); more than MUNDUS_OSTIA_MAXIMA (64). The point
+      itself need not be walkable (a door sits in a wall). A scene
+      title that is not in the volume is NOT refused: scenes are built
+      by a different tool.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is stored in the volume for doorways, and which write wins?
+    <responsum symbolum="mundus_ostia_ponere mundus_ostia_legere MundusOstium MUNDUS_OSTIA_ACTUM">Doorways
+      live next to the level, not inside its statue: one act
+      ostia-posita (MUNDUS_OSTIA_ACTUM) carries the whole list for one
+      level, as JSON with x, z and radius in integer thousandths of a
+      world unit so the same sheet always gives the same bytes. The
+      newest readable act for that level wins; an empty list removes
+      the doorways; writing the same list again writes nothing (still
+      VERUM). mundus_ostia_legere returns a Xar of MundusOstium in the
+      piscina (empty if none or the level is unknown, NIHIL only on
+      memory failure); an unreadable act is skipped so the earlier
+      list stays. Only this volume's own acts are read.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where to put the character next to a doorway?
+    <responsum symbolum="mundus_ostia_locus_proximus mundus_solum_stare">Call
+      mundus_ostia_locus_proximus(solum, x, z, radius, corpus,
+      &amp;locus_x, &amp;locus_z): it returns the centre of the cell
+      nearest (x, z), within radius, where a body of radius corpus can
+      stand; ties go to the earlier cell in table order (z, then x).
+      The outputs may be NIHIL to just ask. It returns FALSUM and
+      writes nothing if there is no such cell. mundus_ostia_probare
+      uses the same rule, so a doorway that passed the build always has
+      a place to stand.</responsum>
+  </interrogatio>
+
+</interrogationes>

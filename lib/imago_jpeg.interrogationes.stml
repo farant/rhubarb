@@ -1,0 +1,65 @@
+<interrogationes unitas="imago_jpeg">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I decode a JPEG into an Imago?
+    <responsum symbolum="imago_jpeg_decodere ImagoOptiones ImagoRelatio imago_caricare_optionibus imago_lectorem_aperire" via="probationes/probatio_imago_jpeg.c">memset
+      an ImagoOptiones to 0 (scale 1, no limits), then call
+      imago_jpeg_decodere(datum, mensura, optiones, piscina, imago,
+      relatio). It returns an ImagoStatus; only IMAGO_STATUS_BENE fills
+      the Imago (RGBA, 4 bytes per pixel, in your piscina). The Imago is
+      zeroed first, so on any refusal it stays pixela NIHIL, 0 x 0, and
+      relatio.status and relatio.causa say why. relatio may be NIHIL if
+      you do not care. Arithmetic is integer only, so the same bytes give
+      the same pixels on arm64 and x86-64; at full scale the output
+      equals djpeg -dct int byte for byte. If you do not know the format
+      in advance, imago_caricare_optionibus in imago.h (whole image) or
+      imago_lectorem_aperire (bands) picks the decoder for you.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a small version of a huge JPEG cheaply?
+    <responsum symbolum="imago_jpeg_aperire imago_jpeg_fascia ImagoFascia ImagoOptiones" via="lib/imago_jpeg.worklog.md">Set
+      o.scala to II, IV or VIII: the reduction happens inside the IDCT,
+      on each block's low coefficients, and the output is
+      ceil(latitudo / s) x ceil(altitudo / s). At VIII only the DC
+      coefficient is read, so an 8064 x 6048 photo becomes 1008 x 756
+      without the full image ever existing. To keep memory lowest, stream
+      instead of decoding whole: j = imago_jpeg_aperire(...) (NIHIL means
+      refused, read relatio), then loop while imago_jpeg_fascia(j,
+      fascia) is VERUM, copying fascia.lineae rows starting at
+      fascia.linea_prima. A band is valid only until the next call. When
+      the loop ends, check relatio.status: FALSUM means either the end
+      (BENE) or a refusal mid-stream, and partial pixels must be
+      discarded. The decoder keeps a pointer to your relatio, so it must
+      outlive the loop. Measured at 8064 x 6048 baseline 4:2:0: streaming
+      peaks near 1 MB at full scale and 40 KB at 1/8; progressive must
+      hold all coefficients first (about 147 MB full, 14 MB at 1/8).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can it decode every JPEG a phone or camera produces?
+    <responsum symbolum="imago_jpeg_aperire imago_jpeg_caput" via="include/imago_jpeg.h">Most:
+      baseline, extended sequential 8-bit and progressive Huffman JPEGs;
+      grey or three-component YCbCr (RGB when an Adobe APP14 says
+      transform 0); subsampling 4:4:4, 4:2:2, 4:2:0, 4:4:0; restart
+      intervals; files with no DHT (Annex K tables, flagged). Refused by
+      name with IMAGO_STATUS_NON_SUSTENTATUM and a causa: arithmetic,
+      lossless, hierarchical, precision other than 8, two or four
+      components (CMYK, YCCK), DNL heights, and sampling factor ratios
+      above 2. To learn the size and variant without decoding, use
+      imago_jpeg_caput, which reads up to SOF and allocates nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I protect a server from a JPEG whose header claims a gigantic size?
+    <responsum symbolum="ImagoOptiones imago_jpeg_aperire IMAGO_PIXELA_LIMES_DURUS" via="lib/imago_jpeg.worklog.md">Set
+      o.pixela_maxima, o.latus_maximum or both: a larger image is refused
+      with IMAGO_STATUS_NIMIS_MAGNA before any pixel memory is allocated
+      (when no segment index is asked, before the decoder itself is
+      allocated). The hard ceiling of 2^29 pixels applies regardless. The
+      decoder also refuses a header that lies: if the entropy data is
+      too short to hold one symbol per block, the image is TRUNCATUM
+      before any plane is allocated (found by fuzzing, 2026-12-01).</responsum>
+  </interrogatio>
+
+</interrogationes>

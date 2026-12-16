@@ -1,0 +1,43 @@
+<interrogationes unitas="sonitus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render a named sound effect into a sample buffer?
+    <responsum symbolum="sonitus_praeparatum sonitus_longitudo sonitus_reddere" via="include/sonitus.h lib/sonitus.c">Look
+      up the preset with sonitus_praeparatum(titulus) (NIHIL if unknown;
+      the names live in lib/sonitus.c, e.g. radius, ventus, tympanum_grave,
+      and sonitus_praeparatorum_numerus / sonitus_praeparati_titulus
+      enumerate them). Ask sonitus_longitudo(p, semen) for the length
+      in samples - it needs the seed because variety may change the
+      envelope - allocate that many f32, and call sonitus_reddere(p,
+      semen, exitus, n); it returns samples written, each in -1..1, at
+      SONUS_FREQUENTIA. The same seed and parameters give byte-identical
+      samples. For live playback the same voice is used through
+      sonitus_vocem_parare and sonitus_vocis_proximum until
+      sonitus_vox_finita.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list or tweak the twenty parameters generically?
+    <responsum symbolum="sonitus_campi_numerus sonitus_campus sonitus_campum_legere sonitus_campum_ponere SonitusCampus SonitusParametra" via="include/sonitus.h">Loop
+      0 .. sonitus_campi_numerus(); sonitus_campus(i) gives a
+      SonitusCampus with titulus (the C field name), offset, minimum,
+      maximum and unitas (s, Hz, oct/s, semitonia or empty). Read with
+      sonitus_campum_legere(p, i) and write with
+      sonitus_campum_ponere(p, i, valor), which clamps to the field's
+      range. Every field is f32 on purpose, even forma, so one schema
+      serves pages, mutation and interpolation; forma is rounded and
+      clamped when the voice is prepared.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a seamless loop like wind or fire?
+    <responsum symbolum="sonitus_reddere_sine_sutura" via="include/sonitus.h">Call
+      sonitus_reddere_sine_sutura(p, semen, exitus, maximum, transitus):
+      it renders, mixes the tail into the first transitus samples and
+      cuts it, and returns the loopable length (written minus
+      transitus); a sound shorter than transitus comes back as is. Use
+      parameters shaped for a loop (impetus 0, remissio 0); fading the
+      loop in and out is the mixer's gain, not part of the loop.</responsum>
+  </interrogatio>
+
+</interrogationes>

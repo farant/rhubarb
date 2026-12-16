@@ -1,0 +1,60 @@
+<interrogationes unitas="norma_inferre">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I infer a draft schema from a pile of JSON examples?
+    <responsum symbolum="inferentia_creare inferentia_addere inferentia_normam norma_stml_scribere" via="include/norma_inferre.h" imperium="bin/norma inferre">Call
+      inferentia_creare(piscina, NIHIL) (NIHIL means default options),
+      then inferentia_addere(inf, exemplum) once per JsonValor (a NIHIL
+      example is ignored), then inferentia_normam(inf, piscina) for the
+      draft Norma; it returns NIHIL if no example was added. Write the
+      draft out with norma_stml_scribere to review it. From the shell,
+      bin/norma inferre [-titulus T] [-status N] [-electio] [-fines]
+      [-sine_formis] [-clausum] [-sine_testimoniis] path... does the same
+      over .json files or a herbarium pile. The result is a sketch, not
+      the truth: a field is required only if it was present in every
+      instance of its parent, and objects default to NORMA_NOTANDUM.
+      Field order in the draft is sorted bytewise so the output does not
+      depend on example order.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the inferred schema have no enum values or min/max bounds?
+    <responsum symbolum="InferentiaOptiones inferentia_optiones_ordinariae" via="lib/norma_inferre.worklog.md">They
+      are off by default because they freeze the corpus and could leak
+      values from possibly private responses. Turn them on in
+      InferentiaOptiones: electio (enums) and fines (observed bounds).
+      Start from inferentia_optiones_ordinariae() and pass a pointer to
+      inferentia_creare. Both, and formae, apply only when at least
+      exempla_minima examples were seen (0 means 5); an enum also needs
+      no more than electio_maxima distinct values (0 means 8). Apart
+      from these opted-in enums and a discriminator tag, example values
+      never appear in the draft.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a declared schema against what real responses look like?
+    <responsum symbolum="norma_comparare NormaDiscrepantia norma_discrepantia_descriptio" via="include/norma_inferre.h" imperium="bin/norma comparare">Feed
+      the examples into an Inferentia, then call
+      norma_comparare(declarata, inferentia, piscina). It returns a Xar
+      of NormaDiscrepantia in walk order (empty Xar = no differences), or
+      NIHIL if either input is NIHIL. Each entry has a via like
+      $.content[].type, a genus (for example REQUISITUM_ABSENS: required
+      but missing in some examples; NON_DECLARATUM: seen but not
+      declared) and a nuntius with counts only, never values.
+      norma_discrepantia_descriptio(genus) gives the genus name. The
+      shell form is bin/norma comparare x.norma [-norma T] [-status N]
+      path...</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see why the inferred draft decided each line?
+    <responsum symbolum="inferentia_normam_testatam inferentia_commentarius norma_stml_scribere_cum_commentis" via="include/norma_inferre.h">Call
+      inferentia_normam_testatam(inf, piscina, and the address of an
+      InferentiaTestimonia pointer) instead of inferentia_normam. Then
+      write with norma_stml_scribere_cum_commentis, passing
+      inferentia_commentarius as the commentarius and the testimonia as
+      datum. Each node gets an STML comment before it with counts and
+      decisions, never example values.</responsum>
+  </interrogatio>
+
+</interrogationes>

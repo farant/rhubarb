@@ -1,0 +1,33 @@
+<interrogationes unitas="apns">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that my APNs key, key id and topic are accepted?
+    <responsum symbolum="apns_configurationem_legere apns_mittere apns_iudicare APNS_SIGNUM_NULLUM apns_signum_fortuitum" via="tools/apns.c">Read
+      the config with apns_configurationem_legere(via, &amp;c, &amp;causa,
+      piscina) (FALSUM with causa naming the missing field; the file
+      holds no secret, only the key's path). Make the provider token
+      yourself with tessera_apns_facere - this library never reads the
+      key. Send to the all-zero device token APNS_SIGNUM_NULLUM with
+      apns_mittere, then apns_iudicare(&amp;r, VERUM): TRANSITUS means
+      the token and topic passed (Apple answers BadDeviceToken),
+      DEFECTUS means transport, token or topic was refused, ITERANDUM
+      means retry once with apns_signum_fortuitum(exitus, semen) - a
+      well-formed random token Apple does not know - and judge again
+      with signum_nullum FALSUM. The tools/apns.c CLI (-praeparare,
+      -probare) does all of this.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use apns_mittere to send real notifications from a server?
+    <responsum symbolum="apns_mittere apns_mittentem_aperire" via="lib/apns.worklog.md">Not
+      really. apns_mittere BLOCKS on its own reactor for up to 30 s and
+      sends a fixed probe body; since 2026-11-02 its only caller is the
+      live test. A server uses apns_mittens (apns_mittentem_aperire):
+      non-blocking on your reactor, one kept HTTP/2 connection per
+      environment, retries and token refresh. Also note apns_iudicare
+      calls an unknown reason on a non-zero token TRANSITUS, so a 5xx
+      from a real token is reported as passing - fine for checking that a token
+      is accepted, misleading for server errors.</responsum>
+  </interrogatio>
+
+</interrogationes>

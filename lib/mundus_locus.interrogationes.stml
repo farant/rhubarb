@@ -1,0 +1,56 @@
+<interrogationes unitas="mundus_locus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I furnish a bare level with props from a layout sheet?
+    <responsum symbolum="mundus_locus_legere mundus_locus_explicare mundus_locus_struere MundusLocusFructus" via="apps/mundus/loci/clearing.stml tools/mundus.c" imperium="bin/mundus condere -volumen V">Three
+      calls in order. mundus_locus_legere(textus, piscina) parses the
+      locus sheet (titulus, basis GLB path, res, sparsio, ostium).
+      mundus_locus_explicare(&amp;d, basis, piscina) turns every sparsio
+      into single res after the written ones; basis is the bare level,
+      finished, and may be NIHIL only if there are no scatters. Then
+      compose each res yourself (this library does not know plastica)
+      and call mundus_locus_struere(basis, res, statuae, numerus,
+      piscina), where statuae[k] is res[k] composed and finished (reuse
+      the same pointer for the same fons). The result is one finished
+      statue: the level with props standing on the ground under them.
+      bin/mundus condere does all of this for every sheet in
+      apps/mundus/loci and stores the level in the volume.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the prop statues after mundus_locus_struere?
+    <responsum symbolum="mundus_locus_struere MundusLocusInstructus">No.
+      The furnished statue borrows texture pixels and animation keys
+      from the base and from the prop statues, so they must live at
+      least as long as the result. Keep them in the same piscina, or
+      one that outlives it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why was a prop refused when I build the place?
+    <responsum symbolum="mundus_locus_struere MundusLocusInstructus" via="include/mundus_locus.h">struere
+      names the line of the first bad prop and builds nothing. Causes:
+      its point is outside the level, in water, or on ground that is
+      not walkable (heights come from the BARE level's walk table, so a
+      prop cannot stand on another prop); a prop with a solid tag that
+      blocks no walkable cell (the table looks at cell centres a
+      quarter unit apart, so a solid part under 0.5 wide covers
+      nothing; add an invisible blocker); a NIHIL statue; a scale not
+      positive. Props may touch each other.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I scatter many copies of one prop over an area?
+    <responsum symbolum="mundus_locus_explicare MundusLocusSparsio plastica_legere_seminis">Use
+      a sparsio element: fons, numerus (1 to 256), area="x0 z0 x1 z1",
+      semen, and optional distantia (default 1.5), magnitudo_varia (0
+      to under 1; scale varies between 1 - v and 1 + v), gyrus_varius="verum"
+      for random turns, and varietates (1 to 16; copy k gets
+      seed k mod varietates). Placement comes from the seed, so the
+      same sheet gives the same layout. A point is skipped if it is off
+      the level, in water, not walkable, or closer than distantia to
+      any other prop; if the scatter cannot place its full count,
+      mundus_locus_explicare refuses it with the scatter's line.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,52 @@
+<interrogationes unitas="emendatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change one note at bar 3, beat 2 of a song in an STML book?
+    <responsum symbolum="emendatio_locum_legere emendatio_notam_ponere EmendatioLocus EmendatioMutatio" via="probationes/probatio_emendatio.c">Parse
+      the place with emendatio_locum_legere("3:2" or "3:2+480",
+      &amp;locus): bar from 1, beat from 1 (beat unit 1/denominator,
+      but three eighths in 6/8, 9/8, 12/8), optional pulses after the
+      beat. Then emendatio_notam_ponere(liber, carmen, pars, &amp;locus,
+      nota, piscina, &amp;novus, &amp;mutatio, &amp;vitium) with the
+      whole book text, the song and part names, and a note like G2, Bb3
+      or F#4 (C4 = MIDI 60). The note that STARTS there gets the new
+      pitch; its length stays. Only the note's sign in the MML text
+      changes, then the whole new book is re-read by carmina_legere, so
+      you never get a half-valid book. On FALSUM vitium is filled and
+      novus is untouched; mutatio shows the old and new text (d2. to
+      &lt;g2.&gt; when the octave changes).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I rewrite a whole bar with new MML?
+    <responsum symbolum="emendatio_mensuram_substituere emendatio_mensuram_invenire EmendatioMensura" via="include/emendatio.h">Call
+      emendatio_mensuram_substituere(liber, carmen, pars, mensura,
+      textus, piscina, &amp;novus, &amp;mutatio, &amp;vitium). The bar
+      must be written between '|' lines, the new text must contain no
+      '|' and have exactly the bar's length. It is read in the reader
+      state at the start of the bar, and afterwards the old end state
+      is restored (o, l, v written only if they differ), so later bars
+      sound as before. It refuses a new '@' where the old end had none,
+      because MML cannot undo '@'. emendatio_mensuram_invenire shows
+      the bar's text, its [initium, finis) span and the starting
+      CantusStatus without changing anything.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I copy bars to another part, transposed or as a sequence?
+    <responsum symbolum="emendatio_mensuras_copiare EmendatioCopia EmendatioTranspositio emendatio_mensuram_scribere" via="include/emendatio.h">Fill
+      an EmendatioCopia (pars_fons, prima, ultima, pars_meta empty for
+      the same part, meta = first target bar, modus EMENDATIO_DIATONICE
+      or EMENDATIO_SEMITONIA, intervallum in steps or semitones,
+      repetitiones 1 for a plain copy) and call
+      emendatio_mensuras_copiare(liber, carmen, &amp;copia, piscina,
+      &amp;novus, &amp;mutatae, &amp;vitium). It OVERWRITES target bars,
+      never inserts. Source text always comes from the original book.
+      Diatonic transposition moves scale degrees in the keys (C D E +2
+      in C major gives E F G); with repetitions, repetition r lands r-1
+      copy-lengths later and moves r times the interval. Notes across a
+      bar line, '@', octaves outside 0..8 and double accidentals are
+      refused.</responsum>
+  </interrogatio>
+
+</interrogationes>

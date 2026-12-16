@@ -1,0 +1,45 @@
+<interrogationes unitas="codificator_terminalis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a key press into the bytes a program in the terminal expects?
+    <responsum symbolum="codificator_eventa CodificatorModi" via="include/codificator_terminalis.h">Fill
+      a CodificatorModi with the modes the running program asked for
+      (zero it first: zero means legacy keys, no mouse reporting, SGR
+      mouse format, no bracketed paste, no focus reports), then call
+      codificator_eventa(&amp;modi, eventa, numerus, aedificator). It
+      encodes the FIRST event (plus the TEXTUS event that follows it,
+      when the key produced text) into the ChordaAedificator and
+      returns how many events it consumed: at least 1 whenever numerus
+      is at least 1. Loop, advancing by the return value. Zero bytes
+      appended means the event cannot be expressed under these modes
+      (a key release in legacy, a bare modifier key without kitty
+      OMNES) - it is still consumed. The function is pure: the modes
+      are an argument, so the emulator owns the mode state. Ghostty's
+      key_encode.zig is the oracle.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does Ctrl-[ send ESC in legacy mode when Ghostty sends a CSI u sequence?
+    <responsum symbolum="codificator_eventa" via="lib/codificator_terminalis.worklog.md">A
+      deliberate divergence from Ghostty. Ghostty's table omits Ctrl-I,
+      Ctrl-M and Ctrl-[ so they go out as CSI u, but the macOS window
+      delivers those keys with control characters as their text, so in
+      our encoder every branch fell through and nothing was sent; tmux
+      and vim without kitty never saw Escape. Legacy now maps them to
+      C0 (Tab, CR, ESC) like xterm and Terminal.app. Under kitty
+      disambiguate they still go out as CSI u (Ctrl-[ is CSI 91;5u),
+      as the kitty spec requires.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the mouse format field zero for SGR when real terminals default to X10?
+    <responsum symbolum="CodificatorModi CODIFICATOR_FORMA_SGR CODIFICATOR_FORMA_X10" via="lib/codificator_terminalis.worklog.md">Because
+      every existing caller zero-fills CodificatorModi and sets only
+      mus, expecting SGR, so CODIFICATOR_FORMA_SGR stays 0 for
+      compatibility. A host that follows a real terminal (the
+      terminale app) must set mus_forma explicitly from the emulator's
+      modes, for example CODIFICATOR_FORMA_X10. Under X10 a cell past
+      column or row 222 cannot be encoded and nothing is sent.</responsum>
+  </interrogatio>
+
+</interrogationes>

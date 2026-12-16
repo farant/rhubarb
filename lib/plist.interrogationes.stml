@@ -1,0 +1,51 @@
+<interrogationes unitas="plist">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read an Info.plist and get one value out of it?
+    <responsum symbolum="plist_legere_plagulam plist_legere plist_dictio_capere PlistResultus PlistValor" via="include/plist.h probationes/probatio_plist.c">Call
+      plist_legere_plagulam(via, piscina, intern) (or plist_legere with
+      the text as a chorda); intern is an InternamentumChorda. Check
+      resultus.status == PLIST_SUCCESSUS; on failure radix is NIHIL,
+      semita names the place (for example plist/dict/key[3]) and causa
+      says why (for PLIST_ERROR_XML it is the XML diagnostic with line
+      and column). Then plist_dictio_capere(radix, key as a C string)
+      returns the PlistValor or NIHIL. Read the field that matches
+      genus: textus for PLIST_CHORDA (and the decoded bytes for
+      PLIST_DATA), integrum for PLIST_INTEGER (not integer, which is a
+      latina.h macro), realis, veritas, dies, and liberi for dicts and
+      lists. Walk a list with plist_numerus and plist_ad_indicem.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a plist and write it, without reshuffling keys on every edit?
+    <responsum symbolum="plist_dictio_creare plist_chordam_creare plist_dictio_ponere plist_scribere_plagulam plist_scribere plist_aequalis" via="include/plist.h lib/plist.worklog.md">Make
+      values with the plist_*_creare constructors (one per type), put
+      them in a dict with plist_dictio_ponere(dictio, clavis, valor,
+      piscina) or in a list with plist_lista_addere. A dict keeps
+      insertion order; ponere on an existing key replaces it in place,
+      so editing never reorders and writing the same value twice gives
+      the same bytes. plist_scribere returns the XML text (it touches no
+      disk); plist_scribere_plagulam writes a file. Both report through
+      a PlistStatus pointer and give an empty result unless it is
+      PLIST_SUCCESSUS. To avoid rewriting a file that already says the
+      right thing, read it and compare with plist_aequalis, which
+      compares values (types, order, contents), not bytes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I read binary plists, or write any string I like?
+    <responsum symbolum="PlistStatus PLIST_PROFUNDITAS_MAXIMA plist_scribere" via="include/plist.h project-specs/plist-spec.md">No
+      to both. Binary plists (bplist00) are refused with
+      PLIST_ERROR_BINARIUM, a version other than 1.0 with
+      PLIST_ERROR_VERSIO, and there is no DTD validation. On write, a
+      C0 control character (below 0x20 other than tab, newline and
+      return) in a key or a string is refused with PLIST_ERROR_SIGNUM,
+      because XML 1.0 cannot carry it. Nesting deeper than
+      PLIST_PROFUNDITAS_MAXIMA (512) gives PLIST_ERROR_STRUCTURA on read
+      and write instead of crashing, which also catches a list that
+      contains itself. The writer emits the DOCTYPE -//Apple//DTD PLIST
+      1.0//EN, so a byte comparison with an Xcode-written file can fail
+      even when the values are equal.</responsum>
+  </interrogatio>
+
+</interrogationes>

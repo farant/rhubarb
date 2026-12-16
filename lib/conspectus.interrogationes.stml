@@ -1,0 +1,99 @@
+<interrogationes unitas="conspectus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set up a conspectus registry and read a view model from it?
+    <responsum symbolum="conspectus_registrum_creare conspectus_declarare conspectus_opera_ponere conspectus_parare conspectus_legere ConspectusOpera" via="probationes/probatio_conspectus.c">Create
+      one registry per volume with conspectus_registrum_creare(piscina,
+      intern, volumen, tectum) (tectum 0 = the default byte cap). Feed
+      it each STML declaration with conspectus_declarare (one
+      conspectus element per call; vitia is always filled), give each
+      declaration its C side with conspectus_opera_ponere(r, titulus,
+      opera) where ConspectusOpera holds computare, codificare and ctx,
+      then call conspectus_parare(r, &vitia) ONCE after everything is
+      registered: it refuses, by name, a declaration without operations
+      or operations without a declaration. Only after parare returns
+      VERUM read with conspectus_legere(r, titulus, clavis), for
+      example titulus dies and clavis 2026-10-19. It returns NIHIL for
+      an unknown name, a key that does not match the declared type, or
+      when computare itself returns NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep the pointer conspectus_legere gave me across frames?
+    <responsum symbolum="conspectus_legere conspectus_status ConspectusStatus" via="lib/conspectus.worklog.md">Only
+      until the next read of the SAME address finds it stale (its arena
+      is freed at recompute, not at invalidation) or until the byte cap
+      evicts the entry (least recently read first). Reads of other
+      addresses cannot free it. If you need it longer, copy what you
+      show. conspectus_status tells you ABSENS, RECENS or STALUM for an
+      address after advancing the cursor, without computing anything.
+      The worklog records a real bug from holding pointers into evicted
+      entries: the month grid drew garbage until kalendarium copied.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must my computare copy everything into the piscina it is given?
+    <responsum symbolum="ConspectusOpera conspectus_dies_computare" via="lib/conspectus.worklog.md">The
+      header's rule: a conspectus COPIES what it shows into its own
+      arena and never holds a pointer into the document's memory. The
+      worklog shows why: agenda copies titles into an arena it empties
+      on every re-projection (undo, redo), so a borrowed title would
+      read reused memory after an unrelated undo. Do the working
+      allocations (queries, replays) in a scratch arena of your own and
+      only transcribe the result into the entry arena: conspectus dies
+      once kept a whole notebook replay in the entry, about 124 KB per
+      day, until it moved that work to a scratch pool (929 bytes
+      after).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that cached view models still match a fresh computation?
+    <responsum symbolum="conspectus_verificare conspectus_summa_usus conspectus_renovare">conspectus_verificare(r,
+      discrepantes) recomputes every RECENS entry from scratch, compares
+      the codificare outputs, and returns how many differ; the
+      addresses (nomen/clavis strings) go into discrepantes if you pass
+      a Xar (NIHIL is allowed). conspectus_summa_usus returns the bytes
+      held by entry arenas, which is what the cap is compared with.
+      conspectus_renovare advances the cursor over new acts without
+      reading anything and returns the new seq.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get what the calendar shows for one day?
+    <responsum symbolum="conspectus_dies_registrare conspectus_parare conspectus_legere DiesConspectus DiesFontes" via="probationes/probatio_conspectus_dies.c">Fill
+      a DiesFontes (agenda document, fasti_fontes for birthdays,
+      liturgical calendar, volume for day books, intern) and call
+      conspectus_dies_registrare(r, &fontes, &vitia) on the
+      volume's registry. It reads the embedded declaration, sets the
+      operations and the per-item agenda source and binds the agenda
+      document; the sources stay owned by you and must live as long as
+      the registry. It does NOT call conspectus_parare: call that
+      yourself once after registering every view model. Then
+      conspectus_legere(r, dies, clavis) with an ISO date key returns a
+      DiesConspectus: celebratio, festum, color (valid only when
+      liturgia is VERUM), natales, apertae, signum and lineae_libri.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I compute a day without a volume or registry?
+    <responsum symbolum="conspectus_dies_computare conspectus_dies_codificare">Yes:
+      conspectus_dies_computare(fontes, dies, piscina) is the same pure
+      function with no cache; every source in DiesFontes may be NIHIL
+      here. It returns NIHIL for an invalid date (fasti_dies_valida
+      fails) or missing arguments. conspectus_dies_codificare writes the
+      canonical STML form that verification compares. Note that
+      conspectus_dies_registrare, unlike computare, refuses when
+      fontes.agenda is NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the day view model have no today or selected flag?
+    <responsum symbolum="DiesConspectus" via="include/conspectus.h">By
+      the conspectus rule that neither clock, selection nor layout
+      lives in a view model: today, the selected day and text cut to a
+      width are added by the painter. That keeps the cached value a
+      pure function of the volume's acts, so it is the same in every
+      pane and verification can recompute it.</responsum>
+  </interrogatio>
+
+</interrogationes>

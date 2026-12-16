@@ -1,0 +1,40 @@
+<interrogationes unitas="harmonia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I name the chord that sounds at a given beat of a song?
+    <responsum symbolum="harmonia_ad_pulsum harmonia_scribere Acordum" via="include/harmonia.h">Call
+      harmonia_ad_pulsum(carmen, pulsus) to collect what sounds at that
+      position (all parts that are not muted, or only the solo parts if
+      any are solo; percussion is left out); it returns an Acordum.
+      Then harmonia_scribere(carmen, pointer to that Acordum, pulsus,
+      aedificator) appends the name, spelled with letters from the key
+      at that beat: D, Bm, A7, G/B (bass, not root), A(5), (E) for a
+      single class, [C E F#] for an unknown set read upward from the
+      bass, r for silence. FALSUM only when memory runs out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a chord line under a printed score?
+    <responsum symbolum="harmonia_lineam_scribere harmonia_acorda_lineam_scribere PartituraForma" via="include/harmonia.h" imperium="bin/auditio">Fill
+      a free slot of PartituraForma.additae: titulus harmonia and
+      scribere harmonia_lineam_scribere (ctx is unused), then call
+      partitura_scribere. The line gives one chord per beat of the bar
+      (1 / denominator; three eighths in 6/8, 9/8, 12/8) and merges
+      equal neighbours into one sign with a value (D:2 G:2). For the
+      chords the author DECLARED (Carmen.acorda) use
+      harmonia_acorda_lineam_scribere in another slot: it prints them
+      as written, r for a declared rest and - outside any declared
+      span, so a mismatch with the sounding line is visible. From the
+      shell, auditio has -partitura, -harmonia and -acorda.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a two-voice melody show (E) or E5 instead of a full chord?
+    <responsum symbolum="acordum_ex_classibus" via="lib/harmonia.worklog.md">Because
+      harmonia names what SOUNDS, compared exactly against the shape
+      table in acordum.h - it does not guess the implied harmony. Two
+      voices usually give a dyad or one class. Implied harmony is a
+      different job (explicatio.h).</responsum>
+  </interrogatio>
+
+</interrogationes>

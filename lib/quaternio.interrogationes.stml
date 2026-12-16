@@ -1,0 +1,51 @@
+<interrogationes unitas="quaternio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a quaternion and rotate a vector with it, exactly?
+    <responsum symbolum="quaternio_ex_chorda quaternio_ex_partibus quaternio_rotare quaternio_matrix quaternio_norma" via="include/quaternio.h probationes/probatio_quaternio.c">Pick
+      a ring for the parts (an Anulus, for example the integers or the
+      rationals from anulus.h) and build with
+      quaternio_ex_chorda(anulus, text, piscina, pointer to result) on
+      text like [1/2, 1/2, 1/2, 1/2], or quaternio_ex_partibus with four
+      ring elements a, b, c, d. A vector is a quaternion with a = 0.
+      quaternio_rotare(q, v, piscina, pointer to result) computes q v
+      conj(q), which equals N(q) times the rotated v: no division, so an
+      integer quaternion rotates within the integers. quaternio_matrix
+      gives the same as a 3x3 Matrix (N(q) R, columns are the images of
+      i, j, k). If you want the true rotation, divide by
+      quaternio_norma yourself, which needs a field. Every call returns
+      b32 and leaves the output untouched on FALSUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does quaternio_inversum or quaternio_compara_angulum return FALSUM?
+    <responsum symbolum="quaternio_inversum quaternio_compara_angulum quaternio_proximus quaternio_aequalis" via="include/quaternio.h">quaternio_inversum
+      divides by the norm, so it only works over a field (rationals,
+      not integers) and fails when N(q) is 0. The geometric comparisons
+      (quaternio_compara_angulum, quaternio_proximus, quaternio_proximi)
+      compare squares instead of taking square roots, so the ring must
+      have an ORDER (anulus-&gt;signum not NIHIL); without one they
+      return FALSUM, as they do for a zero quaternion. Any operation on
+      quaternions from two different rings also returns FALSUM, and
+      quaternio_aequalis says FALSUM for them. Parts are not checked
+      when you build a quaternion, so a foreign element is only
+      refused by a later operation.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I find the nearest of many directions without the piscina filling up?
+    <responsum symbolum="quaternio_proximus quaternio_proximi quaternio_proximi_quadrata quaternio_eadem_rotatio quaternio_eadem_axis" via="include/quaternio.h lib/quaternio.worklog.md">Yes.
+      The exact-geometry calls return only an answer (b32, sign or
+      index) and reset the piscina to where it was on entry, so they
+      can run over many directions without the caller cleaning up.
+      quaternio_proximus returns the first index with the largest
+      cosine; quaternio_proximi returns every tied index in increasing
+      order (the indices array must hold numerus entries). Set
+      antipodes_idem to treat opposite directions as the same axis. If
+      the directions are fixed across many calls, compute their squared
+      lengths once and pass them to quaternio_proximi_quadrata. For
+      identity tests use quaternio_eadem_rotatio (q and -q count as the
+      same) and quaternio_eadem_axis.</responsum>
+  </interrogatio>
+
+</interrogationes>

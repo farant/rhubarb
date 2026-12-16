@@ -1,0 +1,44 @@
+<interrogationes unitas="tessera_es256">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load an Apple .p8 key and make an APNs token?
+    <responsum symbolum="tessera_clavem_legere tessera_apns_facere" via="lib/apns_mittens.c">First
+      tessera_clavem_legere(via, &amp;der, &amp;mensura, &amp;causa,
+      piscina): it reads a PEM PRIVATE KEY file (PKCS#8 P-256, the
+      format of Apple's .p8) and puts the DER bytes in the piscina. It
+      returns FALSUM if the path is a symbolic link or not a regular
+      file, or if the file mode is wider than 0600 (the causa then
+      names 0600); intermediate buffers are zeroed and causa never
+      contains the key. Then tessera_apns_facere(der, mensura,
+      clavis_id, turma, nunc_s, piscina) gives the JWT with header
+      alg ES256 and kid, and claims iss and iat. nunc_s is Unix seconds
+      (apns_mittens passes milliseconds divided by M). The ids may hold
+      only letters, digits, - _ and . (1 to 128 characters); otherwise,
+      or for a bad key, the result is an empty chorda.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I mint a fresh APNs token for every push?
+    <responsum symbolum="tessera_apns_facere" via="include/tessera_es256.h">You
+      should not. Per the header, Apple accepts a token for up to an
+      hour but does not want it renewed more often than every 20
+      minutes, and the library keeps no state - the CALLER caches the
+      token and decides when to make a new one. Signing itself is
+      deterministic (RFC 6979 via BearSSL), so the same key, claims and
+      time give the same token.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I sign an arbitrary ES256 JWT, for example for App Store Connect?
+    <responsum symbolum="tessera_es256_facere" via="lib/nundinae_apple.c">Call
+      tessera_es256_facere(clavis_der, mensura, caput_json,
+      asserta_json, piscina). The header and claims JSON are taken as
+      bytes: you build valid JSON yourself. The result is
+      base64url(header).base64url(claims).base64url(r || s) without '='
+      padding. An empty chorda means the key was NIHIL, not EC, not
+      P-256, or truncated. The key context is zeroed before return and
+      the key never appears in an error. nundinae_apple uses this for
+      App Store Connect tokens.</responsum>
+  </interrogatio>
+
+</interrogationes>

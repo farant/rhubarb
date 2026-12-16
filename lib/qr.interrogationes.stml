@@ -1,0 +1,43 @@
+<interrogationes unitas="qr">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a URL into a QR code I can draw?
+    <responsum symbolum="qr_generare qr_modulus QR QREcc" via="include/qr.h">Call
+      qr_generare(datum, QR_ECC_M, piscina) with the text as a chorda;
+      it returns a QR by value. Check qr.successus first: it is FALSUM
+      for empty data, a NIHIL piscina, a bad ecc, or data too big for
+      version X. On success qr.moduli is amplitudo x amplitudo bytes
+      in rows from the top (0 = white, 1 = black), allocated in the
+      piscina, so it lives as long as the arena. Read one module with
+      qr_modulus(&amp;qr, x, y), which returns -1 outside the square.
+      amplitudo is 17 + 4 x versio and does NOT include the white quiet
+      zone around the code; leave that margin yourself when you draw.
+      For raw bytes instead of a chorda use qr_generare_ex_octets.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I encode a long string, and how much fits?
+    <responsum symbolum="qr_versio_minima qr_amplitudo_versionis" via="lib/qr.c">Only
+      versions I to X are built, and only byte (OCTETUS) mode is used
+      even for digits or upper-case text. The most that fits at
+      version X is 271 bytes at QR_ECC_L, 213 at M, 151 at Q and 119 at
+      H. qr_versio_minima(mensura, ecc) returns the smallest version
+      that holds the data, or 0 when it does not fit; qr_generare then
+      returns successus FALSUM rather than a broken code. Higher error
+      correction means more redundancy and less room.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there a separate round-trip test besides probatio_qr?
+    <responsum symbolum="qr_structura" via="probationes/probatio_qr_gyrus.sh lib/qr.worklog.md">Structural
+      tests only check the shape. In 2026-08 they passed while codes of
+      version IV and up could not be read, because block interleaving
+      was missing, and version VII and up also lacked the version
+      information area. probatio_qr_gyrus.sh closes the loop: an
+      outside decoder (CoreImage) reads what the library wrote, across
+      versions I to X and all four ecc levels. qr_structura exposes the
+      Reed-Solomon block layout per version and level so a test can
+      check the arithmetic independently.</responsum>
+  </interrogatio>
+
+</interrogationes>

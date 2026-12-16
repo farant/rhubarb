@@ -1,0 +1,45 @@
+<interrogationes unitas="stilus_terminalis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I emit the SGR escape for a cell's colours and bold or underline?
+    <responsum symbolum="stilus_nativus stilus_codificare StilusTerminalis STILUS_CODIFICATIO_PLENA" via="include/stilus_terminalis.h">Start
+      from stilus_nativus(&amp;st) (default colours, no attributes),
+      set color_litterae, color_fundi, color_sublineae (each a
+      StilusColor: NATIVUS, TABULA with an index 0 to 255, or RGB as
+      0x00RRGGBB), the ornamenta bits (STILUS_CRASSUM and the rest) and
+      sublinea. Then stilus_codificare(aedificator, prior, &amp;st,
+      codificatio). prior NIHIL writes a full reset form starting ESC [
+      0; with a prior style it writes nothing if the two are equal
+      (stilus_aequalis) and otherwise a full reset, not yet a minimal
+      diff. codificatio STILUS_CODIFICATIO_PLENA writes 38;2;r;g;b,
+      STILUS_CODIFICATIO_CCLVI quantizes RGB to 5;n. Palette colours
+      always go out as 5;n, never 30-37. More than 24 parameters are
+      split into a second sequence, because a terminal drops an
+      over-long one whole.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read an SGR sequence a program wrote back into a style?
+    <responsum symbolum="stilus_applicare SeriesLexema" via="include/stilus_terminalis.h">Lex
+      the bytes with series_terminalis and pass each CSI m lexeme to
+      stilus_applicare(&amp;lexema, &amp;st); it updates st in place
+      and returns the number of unknown parameters it skipped (never
+      fatal). It accepts both ; and : separators, even mixed, the
+      38;5;n and 38;2;r;g;b forms and their colon variants, and the
+      16-colour codes 30-37, 40-47, 90-97, 100-107. A lexeme with a
+      private marker or intermediates (xterm's &gt;4;2m) changes
+      nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I convert between a 256-colour index and RGB?
+    <responsum symbolum="stilus_tabulae_color stilus_quantizare" via="include/stilus_terminalis.h">stilus_tabulae_color(index)
+      gives the default xterm 0x00RRGGBB for an index (16 ANSI, a 6 x 6
+      x 6 cube with steps 0, 95, 135, 175, 215, 255, and 24 greys
+      8 + 10k); an index outside 0 to 255 gives 0.
+      stilus_quantizare(rgb) goes the other way, returning the nearest
+      index from 16 to 255 by squared distance, preferring the cube on
+      a tie. The 16 ANSI slots are never chosen.</responsum>
+  </interrogatio>
+
+</interrogationes>

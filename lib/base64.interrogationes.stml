@@ -1,0 +1,42 @@
+<interrogationes unitas="base64">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I encode and decode standard Base64?
+    <responsum symbolum="base64_codificare base64_decodificare Base64Fructus" via="include/base64.h">base64_codificare(datum,
+      mensura, piscina) returns a padded chorda (with '=') in the
+      piscina. base64_decodificare(chorda, piscina) returns a
+      Base64Fructus; datum NIHIL is the error signal. The decoder is
+      plain RFC 4648: the input length must be a multiple of 4 (padding
+      required), every character must be in the alphabet, and there is
+      no whitespace skipping - strip line breaks yourself. An EMPTY
+      input also comes back with datum NIHIL, so an empty string and a
+      bad string look the same here (base64url differs, see below).
+      Remember the result is bytes with a length, not a NUL-terminated
+      string.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a URL-safe token without the piscina?
+    <responsum symbolum="base64url_scribere base64url_longitudo_codificata base64url_codificare" via="lib/base64.worklog.md">base64url_scribere(datum,
+      mensura, exitus, capacitas) writes the unpadded '-' '_' form into
+      your own buffer and returns the count; it writes no NUL, and if
+      capacitas is smaller than base64url_longitudo_codificata(mensura)
+      (ceil(4 * n / 3), so 32 bytes give 43 characters) it writes
+      nothing and returns 0. It exists so a session token can live in a
+      fixed array. base64url_codificare(datum, mensura, piscina) is the
+      piscina version; mensura 0 gives an empty chorda.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does base64url_decodificare reject strings other decoders accept?
+    <responsum symbolum="base64url_decodificare" via="lib/base64.worklog.md">On
+      purpose, so every byte string has exactly ONE spelling: it refuses
+      '=', '+', '/', a length with remainder 1 mod 4, and non-zero
+      leftover bits. The last rule matters for tokens: "Zg" and "Zh"
+      both carry the byte f, and a lenient decoder would let two
+      different strings name the same token. Unlike the standard
+      decoder, an empty input is valid here: datum is non-NIHIL with
+      mensura 0; only a bad form gives datum NIHIL.</responsum>
+  </interrogatio>
+
+</interrogationes>

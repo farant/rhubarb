@@ -1,0 +1,54 @@
+<interrogationes unitas="mcp_servus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a tool to an MCP server?
+    <responsum symbolum="McpInstrumentum McpArgumentum McpConfiguratio mcp_servus_creare mcp_argumentum_chorda mcp_respondere_textum" via="include/mcp_servus.h">Describe
+      it in a static McpInstrumentum table: titulus, descriptio, an
+      McpArgumentum array (titulus, descriptio, genus MCP_CHORDA /
+      MCP_INTEGER / MCP_BOOLEAN, necessarium, optional NIHIL-terminated
+      electiones for strings), scopus (NIHIL = none), the readOnly and
+      destructive hints, and an McpTractator. Put the table in an
+      McpConfiguratio and call mcp_servus_creare(configuratio,
+      piscina). The table is NOT copied - keep it static. tools/list
+      is generated from it, and every tools/call is checked BEFORE your
+      handler runs (unknown tool, then scope, then arguments; bad
+      arguments give JSON-RPC -32602 naming the argument). In the
+      handler read arguments with mcp_argumentum_chorda / _integer /
+      _boolean (FALSUM = absent) and answer once with
+      mcp_respondere_textum, mcp_respondere_vitium (tool ran and failed,
+      isError) or mcp_respondere_json. There are no floats: pass money
+      as a string.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I answer a tool call later, after some async work?
+    <responsum symbolum="mcp_differre mcp_dilatum_vocatio McpDilatum MCP_VOCATIONES_MAXIMAE" via="lib/mcp_servus.worklog.md">In
+      the handler call mcp_differre(vocatio), keep the McpDilatum
+      handle (a value) and return without answering. Later call
+      mcp_dilatum_vocatio(dilatum); it gives the McpVocatio, or NIHIL
+      if that call was already answered or its slot reused, and then
+      answer with one of the mcp_respondere functions. Never keep the
+      raw McpVocatio pointer: once the slot is reused it points at a
+      different call - always go back through the handle. Every call
+      takes a slot; with MCP_VOCATIONES_MAXIMAE (64) pending, the next
+      call gets -32603 before its handler runs. The request piscina
+      must live until the answer is given.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run an MCP server over stdin and stdout?
+    <responsum symbolum="mcp_servus_stdio_currere McpPersona mcp_servus_tractare" via="probationes/probatio_mcp_servus.c">Call
+      mcp_servus_stdio_currere(servus, stdin, stdout, &amp;persona): one
+      JSON-RPC message per line, initialize required first (other
+      methods before it get -32002), and a fixed McpPersona (usor,
+      cliens, space-separated scopi) for every call - a tool whose
+      scope is missing from scopi never runs. It returns 0 at EOF and 1
+      if writing fails. For another transport call
+      mcp_servus_tractare yourself: one body in, exactly one reddere
+      callback out (even for notifications), and the McpReditus genus
+      tells you what to send (RESPONSUM 200, NUNTIATIO 202, SCOPUS
+      403, PRAVUM 400). Over HTTP use mcp_servus_http; over a local
+      socket use mcp_servus_canalis.</responsum>
+  </interrogatio>
+
+</interrogationes>
