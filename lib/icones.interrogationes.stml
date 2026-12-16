@@ -19,7 +19,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I do it from the shell without writing C?
-    <responsum imperium="bin/icones_instrumentum -fons x.png -radix out -titulus AppIcon" via="tools/icones_instrumentum.c">bin/icones_instrumentum
+    <responsum via="tools/icones_instrumentum.c">bin/icones_instrumentum
       -fons x.png -radix dir [-titulus AppIcon] [-latera
       16,32,64,128,256,512,1024] builds both outputs; the PNG decoder
       lives in this tool, not in the library. -legere x.icns prints one

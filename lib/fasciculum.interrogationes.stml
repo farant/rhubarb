@@ -2,7 +2,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I build a macOS .app bundle around my executable?
-    <responsum symbolum="Fasciculum fasciculum_reddere fasciculum_scribere FasciculumPars FasciculumStatus" via="include/fasciculum.h tools/fasciculum_instrumentum.c" imperium="bin/fasciculum_instrumentum -radix build/Foo.app -identitas org.exemplum.foo -exsecutabile build/foo">Fill
+    <responsum symbolum="Fasciculum fasciculum_reddere fasciculum_scribere FasciculumPars FasciculumStatus" via="include/fasciculum.h tools/fasciculum_instrumentum.c">Fill
       a Fasciculum: identitas (CFBundleIdentifier) and exsecutabile (a
       path to the built binary) are required; titulus, versio and
       versio_aedificationis default to the executable's file name,

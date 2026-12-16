@@ -2,7 +2,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I turn a .nuntium schema into C code that reads and writes the message?
-    <responsum symbolum="nuntium_schema_legere nuntium_schema_generare_caput nuntium_schema_generare_corpus" via="instrumenta/nuntium_schema_generare.c probationes/persona.nuntium" imperium="bin/nuntium_schema_generare">Run
+    <responsum symbolum="nuntium_schema_legere nuntium_schema_generare_caput nuntium_schema_generare_corpus" via="instrumenta/nuntium_schema_generare.c probationes/persona.nuntium">Run
       bin/nuntium_schema_generare schema.nuntium out.h out.c (exactly
       three arguments). In C the same steps are
       nuntium_schema_legere(piscina, fons, longitudo), which returns the

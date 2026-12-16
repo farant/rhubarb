@@ -2,7 +2,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I ship data files inside my executable without compiling them in?
-    <responsum symbolum="capsula_caudae_aperire capsula_caudae_legere capsula_caudae_claudere CapsulaFructus" via="tools/capsula_caudae_adiungere.c" imperium="bin/capsula_caudae_adiungere">Build
+    <responsum symbolum="capsula_caudae_aperire capsula_caudae_legere capsula_caudae_claudere CapsulaFructus" via="tools/capsula_caudae_adiungere.c">Build
       the binary normally, then append the files with
       bin/capsula_caudae_adiungere config.toml target_binary (the same
       TOML config as capsula_generare: a files list of globs and a

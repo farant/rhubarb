@@ -2,7 +2,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I start a small HTTP server with one route and a static folder?
-    <responsum symbolum="hospitium_creare HospitiumConfiguratio hospitium_praebere hospitium_directorium_servire hospitium_currere colloquium_respondere colloquium_param" via="tools/hospitium_demo.c" imperium="bin/hospitium_demo">Zero
+    <responsum symbolum="hospitium_creare HospitiumConfiguratio hospitium_praebere hospitium_directorium_servire hospitium_currere colloquium_respondere colloquium_param" via="tools/hospitium_demo.c">Zero
       a HospitiumConfiguratio with memset (every 0 or NIHIL is a
       default: 127.0.0.1, auto port, 128 connections, 1 MB request
       limit), call hospitium_creare(piscina, &amp;cfg) (NIHIL if bind
