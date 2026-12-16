@@ -1,11 +1,14 @@
 # Issues
 
-Each issue is one markdown file, `NNNNN-slug.md`. The number only ever goes up; the next free number is 00754.
+Each issue is one markdown file, `NNNNN-slug.md`. The number only ever goes up; the next free number is 00884.
 
-Written on 2026-12-15 by a fan-out of agents, from two sources:
+To find what is serious, see [by-severity.md](by-severity.md): the defects sorted by severity and by type.
+
+Written on 2026-12-15 by a fan-out of agents, from three sources:
 
 - **00001 to 00633**: the open tickets of tabularium (`~/.rhubarb/annales`), in the order they were created, translated into English with the Latin original kept beneath, and each checked against the code as it stood at `dd41b2c2e`. The verdict is in each file's Audit section. tabularium itself was not changed: these files are a reading copy, and closing a ticket is still done there.
 - **00634 to 00753**: defects and work items found by reading the code on 2026-12-15. None was run; each says so. Work items come first, then defects by severity.
+- **00754 to 00883**: defects found the same night while writing a feature inventory of every library and tool. Each was confirmed by reading the code; none was run. Medium severity first, then low.
 
 Verdicts on the tabularium tickets: still valid 405, partly done 134, cannot tell 40, already done 37, out of date 13, superseded 4.
 
@@ -764,3 +767,133 @@ Verdicts on the tabularium tickets: still valid 405, partly done 134, cannot tel
 | [00751](00751-unit-tests-use-shell-and-mkstemp.md) | saltuarius and ludus_tessera tests make fixtures through a POSIX shell and redirect stdout with mkstemp and dup | audit | defect | open | low | 2026-12-15 |
 | [00752](00752-vexilla-usage-comment-stale-benchmark-flag.md) | vexilla.sh's usage comment still adds -O2 for benchmarks though the table carries it | audit | defect | open | low | 2026-12-15 |
 | [00753](00753-zlib-wrapper-private-copies-git-imago-png.md) | git.c and imago_png.c keep private zlib/Adler-32 code that flatura now provides | audit | defect | open | low | 2026-12-15 |
+| [00754](00754-base64-decoder-accepts-padding-mid-input.md) | base64_decodificare accepts '=' inside the input and decodes it as zero bits | inventory | defect | open | medium | 2026-12-15 |
+| [00755](00755-crusta-effectus-tool-unbounded-sprintf.md) | crusta's effectus tool formats census rows and paths with unbounded sprintf into fixed stack buffers | inventory | defect | open | medium | 2026-12-15 |
+| [00756](00756-css-parser-recurses-without-depth-limit.md) | The css parser recurses on the C stack with no depth limit and crashes on deep nesting | inventory | defect | open | medium | 2026-12-15 |
+| [00757](00757-entity-delete-leaves-relations-behind.md) | Deleting an entity in entitas_repositorium_impl leaves its relations and back-references in place | inventory | defect | open | medium | 2026-12-15 |
+| [00758](00758-eventus-stml-drops-menu-item-number.md) | eventus_stml neither writes nor reads the menu item number, so replayed menu events lose their item | inventory | defect | open | medium | 2026-12-15 |
+| [00759](00759-exemplar-tail-buffer-overflows.md) | exemplar's NFA compiler writes past its 256-entry static tail buffer when a pattern has many '?' atoms | inventory | defect | open | medium | 2026-12-15 |
+| [00760](00760-fasti-local-time-written-as-utc.md) | fasti_nunc returns local time, but callers write it out as UTC | inventory | defect | open | medium | 2026-12-15 |
+| [00761](00761-http-redirect-follower-leaks-credentials-cross-origin.md) | http_exsequi_cum_redirectionibus sends Authorization and Cookie to whatever host a redirect names | inventory | defect | open | medium | 2026-12-15 |
+| [00762](00762-knotapel-ring-headers-unchecked-long-overflow.md) | knotapel's raqiya, gauss and eisenstein headers multiply in unchecked long | inventory | defect | open | medium | 2026-12-15 |
+| [00763](00763-materia-writer-recursion-crashes-deep-trees.md) | materia's byte writer and STML projection recurse and crash (SIGSEGV) on deep trees | inventory | defect | open | medium | 2026-12-15 |
+| [00764](00764-nota-frigida-legacy-forms-skip-json-escaping.md) | nota_frigida's legacy note and -crea forms paste text into JSON without escaping | inventory | defect | open | medium | 2026-12-15 |
+| [00765](00765-nuntium-length-check-wraps-on-hostile-input.md) | nuntium's reader and persistentia_nuntium's log reader check lengths with a sum that wraps | inventory | defect | open | medium | 2026-12-15 |
+| [00766](00766-pictor-actiones-test-crashes-intermittently.md) | probatio_pictor_actiones segfaults intermittently (open since 2026-10-07) | inventory | defect | open | medium | 2026-12-15 |
+| [00767](00767-processus-windows-ignores-stdin-and-inherit-options.md) | processus on Windows silently ignores the introitus (stdin data) and effusio_hereditata options | inventory | defect | open | medium | 2026-12-15 |
+| [00768](00768-router-ignores-path-segments-beyond-sixteen.md) | router drops request path segments beyond sixteen, so a longer path can match a shorter route | inventory | defect | open | medium | 2026-12-15 |
+| [00769](00769-sentence-splitter-abbreviations-swallow-common-words.md) | sententia_fissio treats may, no, am, ad, every single letter and more as abbreviations, also before ? and ! | inventory | defect | open | medium | 2026-12-15 |
+| [00770](00770-silva-hospes-leaves-public-functions-uncalled.md) | hospes leaves about 52 silva.h functions uncalled despite its every-declaration-called rule | inventory | defect | open | medium | 2026-12-15 |
+| [00771](00771-actor-header-says-mailboxes-lazy.md) | actor.h says mailboxes are allocated lazily, which actor does not do; capsa_tollere shifts the whole queue on every pop | inventory | defect | open | low | 2026-12-15 |
+| [00772](00772-admonitiones-arena-grows-on-every-add.md) | admonitiones copies every notification into a session-long arena and never reclaims it | inventory | defect | open | low | 2026-12-15 |
+| [00773](00773-aedilis-doc-page-omits-cli-flags.md) | aedilis.html names none of bin/aedilis's flags; the tool's header still says 'Phasis A' | inventory | defect | open | low | 2026-12-15 |
+| [00774](00774-aedilis-silva-has-no-unit-test.md) | aedilis_silva, the real include extractor behind the build, has no test of its own | inventory | defect | open | low | 2026-12-15 |
+| [00775](00775-aetherophonum-manifest-lists-three-instruments.md) | aetherophonum's manifest names three instruments; the pane cycles five | inventory | defect | open | low | 2026-12-15 |
+| [00776](00776-applicationes-page-covers-four-apps.md) | applicationes.html describes 'the four applications in apps/'; apps/ has 9 programs and 17 manifest apps | inventory | defect | open | low | 2026-12-15 |
+| [00777](00777-apps-stale-comments-vicus-villa-exemplar.md) | Stale comments in vicus.c, villa.c, villa.sh and exemplar.sh (a nonexistent -invitatio option) | inventory | defect | open | low | 2026-12-15 |
+| [00778](00778-archivum-arbor2-map-and-validator-stale.md) | archivum's ARBOR2_MAP.txt gives counts from January, and validate_glr_counts.sh checks a table layout that no longer exists and so passes vacuously | inventory | defect | open | low | 2026-12-15 |
+| [00779](00779-archivum-doc-pages-stale-and-silent-on-defects.md) | Doc pages for the archived parser libraries are stale or silent on their stubs and known defects | inventory | defect | open | low | 2026-12-15 |
+| [00780](00780-arx-caeli-header-example-wrong-signature.md) | arx_caeli.h's usage example calls arx_caeli_creare with three arguments; it takes one | inventory | defect | open | low | 2026-12-15 |
+| [00781](00781-audio-and-clipboard-adapters-untested.md) | clipboard_platform and concentus_auditus are in use and have no test at all | inventory | defect | open | low | 2026-12-15 |
+| [00782](00782-base64-doc-page-omits-base64url.md) | docs/bibliothecae/base64.html omits base64url, half the library | inventory | defect | open | low | 2026-12-15 |
+| [00783](00783-biblia-doc-page-says-header-only.md) | docs/bibliothecae/biblia.html says biblia is header-only; lib/biblia.c holds the accessors | inventory | defect | open | low | 2026-12-15 |
+| [00784](00784-bitmap-font-tables-copied-per-includer.md) | The 6x8 and 8x16 bitmap font tables are static in headers, so every including file gets its own copy | inventory | defect | open | low | 2026-12-15 |
+| [00785](00785-briar-docs-stale-roots-helpers-computus.md) | briar's doc page, CLAUDE.md and computus.sh say things that are no longer true | inventory | defect | open | low | 2026-12-15 |
+| [00786](00786-briar-symbolum-finds-only-lib-c-twins.md) | briar's symbol lookup finds definitions only in lib/x.c, so client-root and platform symbols answer not-found | inventory | defect | open | low | 2026-12-15 |
+| [00787](00787-briar-unreleased-breaking-changes-version-unchanged.md) | briar has shipped breaking corpus changes since v4 while -versio still reports v4 | inventory | defect | open | low | 2026-12-15 |
+| [00788](00788-calendarium-doc-page-stale-count-and-users.md) | calendarium_liturgicum doc page gives 24 functions (there are 25) and names calendario_visus as its only user | inventory | defect | open | low | 2026-12-15 |
+| [00789](00789-canon-date-accepts-impossible-days.md) | canon's date value kind accepts impossible dates such as 2026-02-31 | inventory | defect | open | low | 2026-12-15 |
+| [00790](00790-canon-header-dialect-counts-stale.md) | canon.h counts the house's STML dialects as five and the .stml dialects as four; both counts are dated | inventory | defect | open | low | 2026-12-15 |
+| [00791](00791-capsula-caudae-adiungere-lags-capsula-generare.md) | capsula_caudae_adiungere silently ignores sections outside a fixed list and globs one level only | inventory | defect | open | low | 2026-12-15 |
+| [00792](00792-chorda-bytes-legibilis-decimal-not-binary.md) | chorda_ex_bytes_legibilis divides by 1000 though its header examples are 1024-based | inventory | defect | open | low | 2026-12-15 |
+| [00793](00793-clipboard-platform-doc-page-stale.md) | clipboard_platform's doc page and header say images only; text writing was added 2026-10-22 | inventory | defect | open | low | 2026-12-15 |
+| [00794](00794-clonatio-doc-page-stale.md) | clonatio's doc page says only the macOS variant exists and that different volumes fail | inventory | defect | open | low | 2026-12-15 |
+| [00795](00795-clonatio-posix-root-in-static-globals.md) | clonatio_posix keeps the destination root in file-static globals, so concurrent clones interfere | inventory | defect | open | low | 2026-12-15 |
+| [00796](00796-color-ex-palette-index-unchecked.md) | color_ex_palette reads the palette table with an unchecked index | inventory | defect | open | low | 2026-12-15 |
+| [00797](00797-coloratio-multiline-states-never-set.md) | coloratio declares comment, string and STML line states it never sets; its doc page says multi-line strings and comments work | inventory | defect | open | low | 2026-12-15 |
+| [00798](00798-copia-terminalis-has-no-callers.md) | copia_terminalis (OSC 52) is called by nothing but its own test | inventory | defect | open | low | 2026-12-15 |
+| [00799](00799-delineare-gradients-grow-arena-every-call.md) | delineare's dithered gradients allocate error rows from the context arena on every call | inventory | defect | open | low | 2026-12-15 |
+| [00800](00800-doc-pages-predate-later-library-features.md) | Generated doc pages for organum, pictor, piscina, portae, norma and partitio_aestimatio predate features added since | inventory | defect | open | low | 2026-12-15 |
+| [00801](00801-elementa-text-field-relies-on-producta.md) | elementa's text field reads typed characters from producta, which eventus.h says is set only under modifiers | inventory | defect | open | low | 2026-12-15 |
+| [00802](00802-embedding-generator-scripts-duplicated.md) | Three near-identical scripts embed a file as a C byte array (norma_canon, organum_canon, organa_infixa) | inventory | defect | open | low | 2026-12-15 |
+| [00803](00803-entitas-definitions-cache-field-unused.md) | entitas.h's proprietas_definitiones cache field is set to NULL and never used | inventory | defect | open | low | 2026-12-15 |
+| [00804](00804-eventus-stml-header-example-stale.md) | eventus_stml.h's format example shows typus and delta_x, which are no longer written | inventory | defect | open | low | 2026-12-15 |
+| [00805](00805-fabrica-doc-pages-omit-four-verbs.md) | fabrica doc pages never mention the quid, consilium, legentes or clavis-thesauri verbs | inventory | defect | open | low | 2026-12-15 |
+| [00806](00806-fiducia-header-calls-windows-body-future.md) | fiducia.h says the Windows body is still to come; it exists | inventory | defect | open | low | 2026-12-15 |
+| [00807](00807-figura-pingere-unprefixed-global-function.md) | figura exports a public function named plain "pingere", with no library prefix | inventory | defect | open | low | 2026-12-15 |
+| [00808](00808-filum-header-denies-windows-append-and-lock.md) | filum.h says durable append and the file lock do not work on Windows; both do | inventory | defect | open | low | 2026-12-15 |
+| [00809](00809-first-generation-widgets-have-no-tests.md) | arx_caeli, biblia_visus and calendario_visus have no tests | inventory | defect | open | low | 2026-12-15 |
+| [00810](00810-fons-header-mapping-table-stale.md) | fons.h's codepoint mapping table no longer matches fons.c | inventory | defect | open | low | 2026-12-15 |
+| [00811](00811-forum-capsule-committed-uncompressed.md) | forum's generated capsule (1.9 MB C file) is committed uncompressed, unlike villa and mensor | inventory | defect | open | low | 2026-12-15 |
+| [00812](00812-frigida-smoke-gate-asserts-live-record.md) | frigida_fumus.sh asserts on the live record's content, so it reddens when the record changes | inventory | defect | open | low | 2026-12-15 |
+| [00813](00813-functio-header-says-augmented-sixths-not-yet.md) | functio.h says augmented sixths are "not yet"; the same header and the body implement them | inventory | defect | open | low | 2026-12-15 |
+| [00814](00814-genera-biblia-emits-accessors-now-in-lib.md) | tools/genera_biblia.c still emits the accessor functions that now live in lib/biblia.c | inventory | defect | open | low | 2026-12-15 |
+| [00815](00815-generare-builds-shell-line-unquoted.md) | generare joins directive arguments and file path unquoted into a system() line | inventory | defect | open | low | 2026-12-15 |
+| [00816](00816-git-private-sha1-duplicates-friatio.md) | lib/git.c keeps its own SHA-1 instead of using friatio's | inventory | defect | open | low | 2026-12-15 |
+| [00817](00817-gutenberg-tools-duplicate-helpers-disagree-paths.md) | Gutenberg tools copy helpers between files and disagree where the mirror lives | inventory | defect | open | low | 2026-12-15 |
+| [00818](00818-header-comments-stale-six-libraries.md) | Stale header comments in indagatio_genera, layout, mensa, memoria_processus, moderamen_fons_forma, librarium_visus | inventory | defect | open | low | 2026-12-15 |
+| [00819](00819-hpack-html-lexema-headers-stale-stage-wording.md) | hpack.h and html_lexema.h opening comments describe finished work as future | inventory | defect | open | low | 2026-12-15 |
+| [00820](00820-imago-opus-header-pulls-in-decoders.md) | imago_opus.h includes imago.h, so code that only scales drags in the image decoders | inventory | defect | open | low | 2026-12-15 |
+| [00821](00821-importatio-visus-zoom-comment-and-vestigial-debounce.md) | importatio_visus.h gives a zoom range the code does not use, and keeps debounce fields that debounce nothing | inventory | defect | open | low | 2026-12-15 |
+| [00822](00822-instrumenta-page-omits-most-tools.md) | instrumenta.html, the tools catalogue, omits 52 of the 94 programs in tools/ | inventory | defect | open | low | 2026-12-15 |
+| [00823](00823-internamentum-vacare-breaks-pointer-equality.md) | internamentum_vacare leaves earlier interned pointers non-canonical without saying so | inventory | defect | open | low | 2026-12-15 |
+| [00824](00824-kalendarium-year-view-renders-month-grid.md) | kalendarium accepts the year view (annus) but draws the month grid under a year title | inventory | defect | open | low | 2026-12-15 |
+| [00825](00825-knotapel-kill-caffeinate-script-hazard.md) | knotapel/kill_caffeinate.sh kills every caffeinate process forever and has nothing to do with knotapel | inventory | defect | open | low | 2026-12-15 |
+| [00826](00826-knotapel-legacy-ring-headers-duplicate-partitio.md) | knotapel's scrutinium.h, gauss.h and eisenstein.h are unused copies superseded by include/partitio.h | inventory | defect | open | low | 2026-12-15 |
+| [00827](00827-knotapel-public-docs-predate-exact-audits.md) | docs/knotapel.html and knotapel/research/README.md state results that claims.md marks fallen | inventory | defect | open | low | 2026-12-15 |
+| [00828](00828-lapifex-still-labelled-glr-after-archiving.md) | lapifex_generare and lapifex_parsere still call themselves GLR after the GLR engine was archived | inventory | defect | open | low | 2026-12-15 |
+| [00829](00829-legacy-tools-eventus-inspector-fons-merge.md) | Legacy tools still built: eventus_inspector defaults to an absent log; fons_merge overwrites its own input | inventory | defect | open | low | 2026-12-15 |
+| [00830](00830-libraries-without-doc-pages.md) | Libraries and tools in use have no page in docs/bibliothecae (CLASS) | inventory | defect | open | low | 2026-12-15 |
+| [00831](00831-librarium-collector-writes-stml-unescaped.md) | librarium_collector writes STML by concatenation with no escaping | inventory | defect | open | low | 2026-12-15 |
+| [00832](00832-librarium-reader-untested-duplicates-lector.md) | First-generation librarium reader is untested, truncates paths silently, and duplicates lector | inventory | defect | open | low | 2026-12-15 |
+| [00833](00833-library-doc-stubs-contradict-code.md) | Doc pages for insula, layout and mensa contradict the code; iussum, mensura, moneta, motus, iter_directoria lag it | inventory | defect | open | low | 2026-12-15 |
+| [00834](00834-library-doc-stubs-stale-f-to-i.md) | Doc stubs for libraries fabrica to importatio_visus name a wrong function or say things no longer true | inventory | defect | open | low | 2026-12-15 |
+| [00835](00835-ludus-tessera-leans-on-tessera-internals.md) | ludus_tessera restates tessera's width-policy mapping and compiles a source out of tessera/instrumenta | inventory | defect | open | low | 2026-12-15 |
+| [00836](00836-macho-dyld-info-only-macro-unparenthesised.md) | MACHO_LC_DYLD_INFO_ONLY lacks parentheses, so comparing with it is always true | inventory | defect | open | low | 2026-12-15 |
+| [00837](00837-mcp-framing-copied-in-legatus-and-tabularium.md) | legatus and tabularium keep private copies of the MCP server core that lib/mcp_servus was extracted from | inventory | defect | open | low | 2026-12-15 |
+| [00838](00838-md-html-renders-excess-table-cells.md) | md_html renders table cells beyond the header count, which GFM says to ignore | inventory | defect | open | low | 2026-12-15 |
+| [00839](00839-md-line-prefix-overflow-drops-bytes-silently.md) | md_arbor silently drops a line's prefix tokens beyond 160, which would break the byte law | inventory | defect | open | low | 2026-12-15 |
+| [00840](00840-multipart-builder-unescaped-headers-weak-boundary.md) | multipart builder pastes names unescaped into headers, uses a time-seeded boundary and drops fields silently | inventory | defect | open | low | 2026-12-15 |
+| [00841](00841-natura-canones-reserved-underscore-external-names.md) | natura_canones.h exports six functions whose names begin with an underscore | inventory | defect | open | low | 2026-12-15 |
+| [00842](00842-norma-cycle-walker-copied-three-times.md) | The named-schema cycle walk is copied between norma_stml and norma_ad_c | inventory | defect | open | low | 2026-12-15 |
+| [00843](00843-nuntium-schema-generare-mangled-indentation.md) | nuntium_schema_generare.c has expressions broken by about 100 spaces of indentation | inventory | defect | open | low | 2026-12-15 |
+| [00844](00844-officina-interpretare-usage-and-plugin-readme-stale.md) | officina: the usage comment of interpretare.sh describes cursor.sh, and the legatus plugin README lists only the v0 methods | inventory | defect | open | low | 2026-12-15 |
+| [00845](00845-oratio-resolutio-header-stale-stml-path.md) | oratio_resolutio.h still describes a per-sentence write-STML-then-read path removed in September; the census README's file and treebank counts disagree | inventory | defect | open | low | 2026-12-15 |
+| [00846](00846-persistentia-memoria-copies-events-shallowly.md) | persistentia_memoria copies events shallowly though its comment says the event may be temporary | inventory | defect | open | low | 2026-12-15 |
+| [00847](00847-pictor-canvas-starts-offset-first-frame.md) | pictor's canvas starts with its top-left off-screen on the first frame | inventory | defect | open | low | 2026-12-15 |
+| [00848](00848-pictor-figurae-exports-figura-prefixed-names.md) | pictor_figurae exports figura_* functions into the figura library's prefix | inventory | defect | open | low | 2026-12-15 |
+| [00849](00849-pictor-icon-size-blurs-on-ios.md) | pictor's 634 px icon.png does not divide 1024, so the iOS icon is smoothed | inventory | defect | open | low | 2026-12-15 |
+| [00850](00850-plist-doc-page-misstates-writer-escaping.md) | plist.html says escaping is the XML layer's job, but the plist writer escapes text itself | inventory | defect | open | low | 2026-12-15 |
+| [00851](00851-qr-mask-penalty-omits-finder-pattern-rule.md) | qr mask choice skips penalty rule 3 entirely, and QRModus declares modes never used | inventory | defect | open | low | 2026-12-15 |
+| [00852](00852-quaerere-doc-page-says-no-users.md) | quaerere doc page says only its own tests use it; sancti does | inventory | defect | open | low | 2026-12-15 |
+| [00853](00853-registrum-commandi-executare-return-contradicts-header.md) | registrum_commandi_executare returns the command's result, not found-and-run as its header says | inventory | defect | open | low | 2026-12-15 |
+| [00854](00854-sententia-paginarium-has-no-test.md) | sententia_paginarium (730 lines, used by librarium_lector) has no test | inventory | defect | open | low | 2026-12-15 |
+| [00855](00855-silex-doc-page-describes-only-new.md) | silex doc page describes only version 0 "new", not its version-control half | inventory | defect | open | low | 2026-12-15 |
+| [00856](00856-silva-header-and-usage-comments-stale.md) | Stale header and usage comments across silva modules and tools | inventory | defect | open | low | 2026-12-15 |
+| [00857](00857-silva-preprocessor-ignores-error-and-defined-file.md) | silva's preprocessor passes #error through silently and answers defined(__FILE__) false | inventory | defect | open | low | 2026-12-15 |
+| [00858](00858-silva-tools-copy-judging-and-loader-code.md) | silva tools carry private copies of examen's judging recipe and the header/file loaders | inventory | defect | open | low | 2026-12-15 |
+| [00859](00859-silva-unused-lr1-builder-and-dormant-lustrum.md) | silva keeps an uncalled canonical LR(1) builder and the dormant lustrum tool | inventory | defect | open | low | 2026-12-15 |
+| [00860](00860-sonitus-header-example-names-missing-preset.md) | sonitus.h usage example asks for preset "laser", which does not exist | inventory | defect | open | low | 2026-12-15 |
+| [00861](00861-specula-doc-page-says-no-inotify.md) | specula doc page says Linux inotify is not written; it is | inventory | defect | open | low | 2026-12-15 |
+| [00862](00862-sputnik-lexema-stale-comment-empty-error.md) | sputnik_lexema says template strings are deferred (they are built) and sputnik_lexicare never fills its error message | inventory | defect | open | low | 2026-12-15 |
+| [00863](00863-sputnik-syntaxis-card-untested-hand-kept.md) | sputnik_syntaxis reference card is untested and a hand-kept copy of the language and entity API | inventory | defect | open | low | 2026-12-15 |
+| [00864](00864-stale-comments-natura-negotia-nomenclator-partitura.md) | Stale header comments in natura, negotia, neumae_ductae, nomenclator, partitura and persistentia | inventory | defect | open | low | 2026-12-15 |
+| [00865](00865-statua-glb-header-claims-sole-gltf-knowledge.md) | statua_glb.h says no module outside it knows glTF; statua_glb_scriptor writes glTF too | inventory | defect | open | low | 2026-12-15 |
+| [00866](00866-stml-macros-header-says-six-errors.md) | stml_macros.h says expansion has six named errors; the enum has 31 | inventory | defect | open | low | 2026-12-15 |
+| [00867](00867-symbola-tempestivum-have-no-callers.md) | symbola and tempestivum are called by nothing but their own tests | inventory | defect | open | low | 2026-12-15 |
+| [00868](00868-tcp-doc-page-misses-windows-and-functions.md) | tcp doc page names only tcp_posix.c and omits tcp_incipere, tcp_redintegrare and tcp_ex_fossa | inventory | defect | open | low | 2026-12-15 |
+| [00869](00869-terminalis-comment-says-pty-unavailable.md) | terminalis_posix.c says pty testing waits because posix_openpt is unknown; pseudoterminale exists | inventory | defect | open | low | 2026-12-15 |
+| [00870](00870-tessera-terminal-loops-lack-automated-test.md) | tessera's posix pons and ludus_tessera_currere have no automated test | inventory | defect | open | low | 2026-12-15 |
+| [00871](00871-tls-doc-page-and-header-comments-stale.md) | tls doc page describes SecureTransport in a deleted tls_macos.m; tls.h comments sit above the wrong functions | inventory | defect | open | low | 2026-12-15 |
+| [00872](00872-tool-usage-comments-drift-from-code.md) | Tool header comments and usage texts omit verbs and flags the code has (CLASS) | inventory | defect | open | low | 2026-12-15 |
+| [00873](00873-two-fuzzy-matchers-quaerere-similitudo.md) | Two fzf-style fuzzy matchers exist side by side: quaerere and similitudo | inventory | defect | open | low | 2026-12-15 |
+| [00874](00874-uri-url-doc-pages-stale.md) | uri doc page says only its tests use it; url doc page omits url_viam_decodificare and most users | inventory | defect | open | low | 2026-12-15 |
+| [00875](00875-utf8-coding-duplicated-outside-utf8-library.md) | entitates_html.c and quaestio.c hand-code UTF-8 encoding and decoding instead of using utf8 | inventory | defect | open | low | 2026-12-15 |
+| [00876](00876-uuid-header-example-names-undefined-namespace.md) | uuid.h's example names UUID_NAMESPACE_DNS, which is defined nowhere | inventory | defect | open | low | 2026-12-15 |
+| [00877](00877-verificatio-sigilli-built-by-nothing.md) | gesta's verificatio_sigilli is built and run by nothing | inventory | defect | open | low | 2026-12-15 |
+| [00878](00878-vicipaedia-fetches-deprecated-rest-v1-endpoint.md) | vicipaedia fetches articles from Wikimedia's deprecated rest_v1 endpoint | inventory | defect | open | low | 2026-12-15 |
+| [00879](00879-vicus-applicatio-header-doc-say-three-kinds.md) | vicus_applicatio.h and its doc page say it registers scriba, pictor and terminale; it registers twenty kinds | inventory | defect | open | low | 2026-12-15 |
+| [00880](00880-vigilia-header-says-macos-only.md) | vigilia.h says 'macOS ex decreto'; the body has Linux and Windows branches, and the doc page omits the silence policy | inventory | defect | open | low | 2026-12-15 |
+| [00881](00881-vim-doc-page-clipboard-size-stale.md) | vim doc page says the clipboard holds 32 lines; it holds 128 lines of 256 bytes since 2026-10-22 | inventory | defect | open | low | 2026-12-15 |
+| [00882](00882-vindex-breakpoint-in-section-function-unresolved.md) | vindex cannot set a breakpoint inside a test suite's section functions | inventory | defect | open | low | 2026-12-15 |
+| [00883](00883-xml-doc-page-describes-deleted-library.md) | docs/bibliothecae/xml.html documents the deleted lib/xml.c and is wrong on every point | inventory | defect | open | low | 2026-12-15 |

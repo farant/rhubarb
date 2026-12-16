@@ -45,3 +45,14 @@ Return FALSUM until it is implemented, and say "nondum implementatum"
 
 Read the header and body after the change; a small test calling
 concha_ponere_layout should see FALSUM until the feature exists.
+
+## Further instances
+
+### From J02 (inventory/out/L04.md, concha, Notes)
+
+- The doc page does not say the function is a stub:
+  `docs/bibliothecae/concha.html` describes concha as the legacy shell
+  whose only caller is probatio_combinado, but says nothing of
+  `concha_ponere_layout` doing nothing (`lib/concha.c:350`
+  `/* TODO: Implementare per-screen layout customization */`). Fix in
+  the ledger inventory entry along with the code.

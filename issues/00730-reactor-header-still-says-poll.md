@@ -28,3 +28,7 @@ Say "fossa_exspectare (poll sub POSIX, WSAPoll sub Windows)" on line 3
 
 ## How to verify
 Header and .c head say the same thing.
+
+## Further instances (J06, from inventory/out/L17.md, reactor Notes)
+- `include/reactor.h:153` " * Redde: Timer ID (>= 0) vel -1 si error" - but `ReactorTimerId` is `i32`, which in this house is unsigned (`include/latina.h:4073` "nomen insignatus integer       i32;"), and the error value is `include/reactor.h:54` "#define REACTOR_TIMER_ERROR  0xFFFFFFFFu". Same bits, but the comment invites `< 0` checks that can never be true. Say "REACTOR_TIMER_ERROR si error".
+- `docs/bibliothecae/reactor.html:16` "A single-threaded event loop over poll(): ..." - the doc page also still says poll() and says nothing of the 2026-12-11 Windows port (WSAPoll through fossa), tasks (labores) or signals. The page is generated from the ledger inventory paragraph; fix it there with the header.

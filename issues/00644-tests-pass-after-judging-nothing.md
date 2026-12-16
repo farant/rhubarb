@@ -192,3 +192,18 @@ named skip by the gate (or a failure on macOS).
   bits, and that this once hid a V4+ fault for months. Fix: a
   distinct skip status the runners recognise, or a portable decoder
   oracle. Verified by reading at dd41b2c2e; not run.
+
+### From J08 (inventory/out/D03.md, "tree writer and corpus fidelity tests" Notes)
+
+- `silva/probationes/probatio_silva_solarium.c:147-167` reads
+  `$RHUBARB_RADIX/../solarium` (a sibling repository, not vendored)
+  and, when the directory cannot be opened, prints
+  `"--- SOLARIUM ABEST (%s) - probatio praetermissa ..."` and
+  `redde ZEPHYRUM;` (returns 0). The head comment (`:9-11`) records
+  this on purpose: `absens -> probatio VIRIDIS cum nota clara`
+  ("absent -> test GREEN with a clear note"). So on any machine
+  without the solarium checkout (every CI or fresh clone) silva's
+  only real foreign-corpus fidelity check (148 files) judges nothing
+  and the suite counts it as passed. Fix: a distinct not-run status
+  the runners report, as for the other instances. Verified by
+  reading at dd41b2c2e; not run.

@@ -54,3 +54,7 @@ same meaning on both systems.
 Read the header after the change and check each of the four points
 against `processus_windows.c`. On Windows, run a child with NULL input
 that reads stdin and confirm it sees end-of-file at once.
+
+## Further instances (J06, from inventory/out/L16.md, processus Notes)
+- The doc page repeats the POSIX-only contract: `docs/bibliothecae/processus.html` ends its paragraph "Born 2026-07-24; implementation lib/processus_posix.c." and its "Last change" is 2026-10-07; it does not name processus_windows.c and stops before the memory ceiling, process groups (grex_proprius), introitus, effusio_hereditata, processus_vivus and processus_aetatem_legere. Fix in the ledger inventory paragraph with the header.
+- Separate, more serious Windows gap filed on its own: processus-windows-ignores-stdin-and-inherit-options (non-NIHIL introitus data and effusio_hereditata are silently ignored on Windows).

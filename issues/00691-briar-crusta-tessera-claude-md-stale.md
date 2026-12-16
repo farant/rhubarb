@@ -56,3 +56,30 @@ fontes_generata.h.
 `ls crusta/probationes/probatio_*.c | wc -l` equals the stated count;
 `head -1 project-specs/briar-spec.md` matches briar/CLAUDE.md; the
 tessera list matches fontes_generata.h.
+
+## Further instances
+
+### From J10 (inventory/out/D07.md, D09.md)
+
+crusta (beyond the gate count above):
+
+- `crusta/CLAUDE.md:116-117` "**Numbers:** fontes 19 files / 12,328
+  lines (`crusta_arbor.c` 5,035, ..." At dd41b2c2e `crusta/fontes` holds
+  25 `.c`/`.h` files, 22,585 lines; `crusta_arbor.c` is 5,094 lines;
+  the largest file, `crusta_effectus.c` (8,839 lines), is not in the
+  Numbers at all.
+- `crusta/fontes/crusta_fontationes.worklog.md` is the worklog of a
+  component retired in effectus T8 (its idiom test survives as
+  `probatio_crusta_effectus_idiomata`); it still sits in `fontes/` as
+  if live. Move it to an archive or say at its head that it is closed.
+
+tessera (source comments rather than CLAUDE.md):
+
+- `tessera/fontes/tessera_opus.h:95` `/* Pons REQUISITUS in Phase A
+  (defalta posix = Phase B) */` Phase B is done and no default posix
+  pons was added; the comment reads as a pending feature. Say that a
+  pons is required, full stop (or add the default).
+- `tessera/instrumenta/principalia/spectaculum.c:9` `(5 secundis...
+  immo: intermittit et statim resumit)` an edit left in place in the
+  header ("5 seconds... no: suspends and resumes at once"); state only
+  the current behaviour of the i key.

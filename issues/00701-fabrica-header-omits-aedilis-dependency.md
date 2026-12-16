@@ -38,3 +38,28 @@ One line in fabrica.h naming aedilis_hospes as a dependency and why
 ## How to verify
 Read fabrica.h after the change; grep fabrica*.c for includes and check
 each is named.
+
+## Further instances
+
+### From J03 (inventory/out/L07.md, fabrica_ordo and fabrica_sanare Notes)
+
+Two more stale or misplaced comments in fabrica.h (confirmed by reading
+at dd41b2c2e; not run):
+
+- `include/fabrica.h:1073-1076` above `fabrica_undas_formare`:
+  `/* Undae: actiones ... quae SIMUL currere possent ...` /
+  ` * Monstratur solum (Q41: sanare seriatim currit). */` = "shown only
+  (Q41: heal runs serially)". lib/fabrica_sanare.c now heals wave by
+  wave with members run at once: `_sanare_per_undas` at
+  `lib/fabrica_sanare.c:3024`, called at `:3148` (plan 2 T6). The
+  library doc page fabrica.html already says actions "heal and are
+  judged in parallel", so header and page disagree.
+  Fix: say waves are used by fabrica_sanare and how many run at once.
+- `include/fabrica.h:1117-1127`: the long comment describing
+  `fabrica_sanare` ("Sanare. 'electa': viae artificiorum ...") sits
+  directly above the AMBITUS SANANDI comment and
+  `fabrica_ambitum_sanandi` (`:1135`), and fabrica_vestigium_sanandi
+  comes between, while `fabrica_sanare` itself is declared at
+  `:1157` with no comment of its own. A reader takes the heal contract
+  for the scope function's. Fix: move that comment block to sit above
+  the `fabrica_sanare` declaration.

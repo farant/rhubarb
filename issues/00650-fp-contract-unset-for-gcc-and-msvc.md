@@ -75,3 +75,17 @@ table only.
   which is nonzero only when fused) under each runner's flags, with
   `-march=native` or `/arch:AVX2` added, and confirm it still gives
   the unfused result.
+
+## Further instances
+
+### From J02 (inventory/out/L06.md, dithering_exemplaria_velox, Notes)
+
+- The fast pattern ditherer's pinned digests have already moved twice
+  with the contraction setting:
+  `lib/dithering_exemplaria_velox.worklog.md:430` "## 2026-12-01 -
+  three digests re-pinned (officina M5b II.3)" (`-ffp-contract=off`
+  entered tools/vexilla.sh) and `:440` "## 2026-12-12 —
+  LARVA_DIGESTUM re-fixed after merge into quinta". The digests live in
+  `probationes/probatio_dithering_exemplaria_velox.c` (see
+  exact-compared-output-depends-on-system-libm for the libm side). A
+  gcc or MSVC run without the setting is expected to miss them.

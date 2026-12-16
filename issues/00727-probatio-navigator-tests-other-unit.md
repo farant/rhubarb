@@ -37,3 +37,15 @@ Rename the test to probatio_navigator_entitatum.c when next touched
 ## How to verify
 After renaming, each of navigator.c and navigator_entitatum.c has a
 test whose name begins with its own.
+
+## Further instances
+
+From J05 (inventory/out/L13.md, sections navigator and
+navigator_entitatum; confirmed at dd41b2c2e): probatio_navigator.c
+contains no CREDO assertion at all (0 matches); it opens a window
+(`probationes/probatio_navigator.c:170` `fenestra = fenestra_creare(
+piscina, &configuratio);`) and loops on events until closed (`:193`).
+So navigator_entitatum, which concha still calls, has no automated
+test, and the file cannot fail in a headless run. Renaming should come
+with either a few headless assertions or a note that it is a demo,
+not a test.

@@ -52,3 +52,25 @@ Build a universal binary (`clang -arch arm64 -arch x86_64`) and open it
 with macho_filum_aperire: today the process prints the big-endian error
 and exits 1; after the fix it should return a MachoFilum with
 est_crassus true and the right count.
+
+## Further instances
+
+(appended by J04 from inventory/out/L11.md, macho "### Notes" and "state:")
+
+- The header's own usage example opens `/usr/bin/file`, which is a
+  universal binary on current Macs, so following the example exits the
+  process: `include/macho.h:40`
+  `MachoFilum* filum   = macho_filum_aperire("/usr/bin/file", p);`
+- The doc page claims support that does not exist:
+  `docs/bibliothecae/macho.html` "Parsing Mach-O ...: single-architecture
+  images and fat binaries, little-endian only (big-endian detected and
+  refused)". Fat binaries are refused (and exit) as described above;
+  the ledger entry the page is generated from should say so until the
+  fix lands.
+- 0xcafebabe (`include/macho.h:74` `MACHO_MAGICA_FAT`) is also the Java
+  class-file magic; once the fat header is read big-endian, a Java
+  .class file will be taken for a fat Mach-O. The usual guard is a
+  small architecture count (for example fewer than 20) before trusting
+  the fat header.
+- No test opens a fat file (inventory: "No test of fat files"), which
+  is why both faults are invisible.
