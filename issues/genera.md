@@ -1,10 +1,31 @@
-# Kinds and properties of an item (first draft, 2026-12-16)
+# Kinds and properties of an item (second draft, 2026-12-16)
 
 This file says what kinds of thing an item can be and what properties
-it carries. It is a first draft, written to be revised: nothing in it
-is settled, and no item in this folder follows it yet. The files
+it carries. It is a draft, written to be revised: nothing in it is
+settled, and no item in this folder follows it yet. The files
 `NNNNN-slug.md` beside it were written before it and keep their older
 headers until each is taken up and sorted.
+
+What the store is. It holds two things by one method. The first is
+the leading edge of work: what is wrong, what is missing, what is in
+hand. The second is notes on rhubarb itself: what was decided, what
+was found out, what there is and how it came to be. It is not a
+tracker and not a manual, though it does some of the work of each.
+An item that is finished does not leave; what it records stays as
+knowledge.
+
+What belongs here. The store is organized around the code of this
+repository. An item belongs here when something in the repository can
+be named as what it is about: a unit, a file, a tool. An item about
+aims, people, money or other projects belongs in the plan, which is
+the broader store. The kinds below serve both; family 8 lives in the
+plan.
+
+The repository and an installation. The repository speaks of kinds of
+system and tells the story of how things were built, and that story
+may name a machine by its common name (see `machines` below). It does
+not hold what identifies an installation: addresses, host names,
+serial numbers, account names, paths under a home directory, keys.
 
 How it is meant to be used:
 
@@ -16,6 +37,12 @@ How it is meant to be used:
   `not recorded`, or `other:` followed by words. Do not coin a value.
   A new value joins a list only on Fran's word.
 - Kinds and values are phrases, written as they stand here.
+- An item holds one thing. Where an older item holds several, each
+  becomes its own item and names the older one under `was born of`.
+- Where two kinds seem to fit, go by what the house has written, not
+  by how the thing looks. A gap that a spec or a decision leaves on
+  purpose is `left out for now, on purpose`, even where it shows as a
+  fault.
 
 ## Kinds
 
@@ -102,14 +129,32 @@ How it is meant to be used:
 One of the kinds above.
 
 ### about
-The unit of code, the machine, or `the plan` that the item concerns.
-A reference to something that exists, not a word chosen.
+What in the repository the item concerns: a unit from the registry, a
+file, a tool, or several of these. A reference to something that
+exists, not a word chosen. If nothing in the repository can be named,
+the item belongs in the plan.
+
+### machines
+The machines the item mentions, in its body or otherwise: none, one
+or several names from this list. A machine is named in a body by the
+same name and no other.
+- the Alienware PC
+- the Mac mini
 
 ### stands
+For families 1, 2, 3, 5 and 9, which are work or call for it.
 - still open
 - someone has it in hand
+- done in part
 - done
 - dropped without doing
+- replaced by another item
+
+### holds
+For families 4, 6, 7 and 8, which are notes. When it was last found
+so is under `reviewed`.
+- holds as far as is known
+- no longer true
 - replaced by another item
 
 ### waits on
@@ -168,7 +213,8 @@ The clusters Fran has placed it in. An item in none is in the inbox.
 
 ### Family 1: where
 The file and line, with the line quoted, so that a later check can
-see whether it still stands there.
+see whether it still stands there. Lines move: the check looks for
+the quoted line near the place cited, not only at it.
 
 ### Family 2: reason
 Words; or `not recorded`.
@@ -192,6 +238,8 @@ A date; or `no date`.
 
 ## What an item's body should hold
 
-Enough for a session with no memory of this one to take it up: what
-it is, why it matters, what was known when it was written, and what
-the next step would be.
+Enough for a session with no memory of this one to answer a question
+from it or to take it up: what it is, why it matters, what was known
+when it was written, and, for work, what the next step would be.
+References to other items are by their names, not by a number alone,
+and terms of the house are said in plain words at first use.
