@@ -141,18 +141,50 @@ still matched the code.
 - to do: a prediction to check later
 - to know: a number we watch over time
 
+## Types of field
+
+An item is made of fields, and every field is of one of these types.
+The name of a type says how the field behaves; a field of that type
+behaves so wherever it appears, in a `to do` item or a `to know` one.
+
+Small:
+- one phrase chosen from a closed list
+- several phrases chosen from a closed list
+- a date
+- one line of words
+- a pointer to something in the code, by name or by quoting it
+- a pointer to another item
+
+Large:
+- what holds now, rewritten when it changes. Carries the date and commit it was written at, and names the
+  entries it rests on. It is behind when a field of dated entries or
+  a conversation in the same item has something later than it.
+- dated entries, added at the end and never changed. Each entry has its date and who wrote it.
+- a conversation of signed replies that can branch. Each reply has its author, its date, what it replies to, and
+  one of: adds to it; asks about it; answers; disagrees; corrects it.
+- a record of each time it was checked. One line each: see Verifying.
+- steps, each marked done or not
+- a table of rows and columns
+
 ## Properties every item carries
 
+### gist
+Type: one line of words. What the item is, said so that a list of gists can be read
+without opening the items.
+
 ### kind
+Type: one phrase chosen from a closed list.
 One of the kinds above.
 
 ### about
+Type: a pointer to something in the code, by name or by quoting it; one or several.
 What in the repository the item concerns: a unit from the registry, a
 file, a tool, or several of these. A reference to something that
 exists, not a word chosen. If nothing in the repository can be named,
 the item belongs in the plan.
 
 ### machines
+Type: several phrases chosen from a closed list.
 The machines the item mentions, in its body or otherwise: none, one
 or several names from this list. A machine is named in a body by the
 same name and no other.
@@ -160,6 +192,7 @@ same name and no other.
 - the Mac mini
 
 ### stands
+Type: one phrase chosen from a closed list.
 For `to do` items.
 - still open
 - someone has it in hand
@@ -169,12 +202,14 @@ For `to do` items.
 - replaced by another item
 
 ### holds
+Type: one phrase chosen from a closed list.
 For `to know` items. When it was last found so is under `reviewed`.
 - holds as far as is known
 - no longer true
 - replaced by another item
 
 ### waits on
+Type: one phrase chosen from a closed list.
 - waits on nothing
 - waits on Fran
 - waits on someone else
@@ -182,6 +217,7 @@ For `to know` items. When it was last found so is under `reviewed`.
 - waits on finding out
 
 ### said by
+Type: one phrase chosen from a closed list, with a date.
 With the date.
 - Fran said it
 - an agent said it
@@ -194,6 +230,7 @@ strongest kind of verification the item has had. Until it has one:
 - reported, not checked in the code
 
 ### written
+Type: a date.
 The date the item was written.
 
 ### reviewed
@@ -204,6 +241,7 @@ Read from the log: how many verifications found it true. For `to do`
 items the count sets how long until the next look.
 
 ### relations
+Type: a pointer to another item, under one phrase of the list.
 Each names another item.
 - is an instance of
 - is blocked by
@@ -214,6 +252,7 @@ Each names another item.
 - is the same as
 
 ### clusters
+Type: several phrases chosen from a closed list, the list being the clusters Fran has named.
 The clusters Fran has placed it in. An item in none is in the inbox.
 A cluster holds items of both sorts and may sit within another
 cluster; Fran names and places clusters as he does items.
@@ -221,39 +260,73 @@ cluster; Fran names and places clusters as he does items.
 ## Properties added by family
 
 ### Family 1: serious
+Type: one phrase chosen from a closed list.
 - stops the work or risks harm
 - gets in the way
 - small
 
 ### Family 1: shows
+Type: one phrase chosen from a closed list.
 - every time
 - only sometimes
 - only on hostile or extreme input
 
 ### Family 1: where
+Type: a pointer to something in the code, by name or by quoting it.
 The file and line, with the line quoted, so that a later check can
 see whether it still stands there. Lines move: the check looks for
 the quoted line near the place cited, not only at it.
 
 ### Family 2: reason
+Type: one line of words.
 Words; or `not recorded`.
 
 ### Family 2: would bring it back
+Type: one line of words.
 Words; or `not recorded`.
 
 ### Family 3: steps
+Type: steps, each marked done or not.
 A list, each step done or not.
 
 ### Family 4: decided by
+Type: one phrase chosen from a closed list.
 - Fran decided
 - an agent decided on Fran's word
 - an agent decided alone
 
 ### Family 6: conditions
+Type: one line of words.
 The system, the version and the date measured.
 
 ### Family 9: by when
+Type: a date.
 A date; or `no date`.
+
+## The large fields an item may carry
+
+Any item may carry any of these; none is required but the first for
+a `to know` item that describes what stands.
+
+### now
+Type: what holds now, rewritten when it changes. For a `to do` item, what is wrong or wanted as it stands
+today. For a `to know` item about a unit, a file, a word or a way of
+doing a thing, the description itself.
+
+### worklog
+Type: dated entries, added at the end and never changed. What was tried, done, found and said along the way. The
+history of one deed stays in the worklog of its item and is not
+split into items of its own.
+
+### talk
+Type: a conversation of signed replies that can branch. Remarks, questions and disagreements about the item. What
+Fran says of a thing is a reply of his here.
+
+### verifications
+Type: a record of each time it was checked.
+
+### table
+Type: a table of rows and columns. For a survey.
 
 ## Verifying
 
