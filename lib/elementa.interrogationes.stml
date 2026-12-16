@@ -1,0 +1,47 @@
+<interrogationes unitas="elementa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a button and know when it was clicked?
+    <responsum symbolum="elementa_bottone FructusBottone elementa_slider FructusSlider" via="lib/elementa.c lib/dialogus_importatio.c">The
+      library is immediate mode: call elementa_bottone(tabula, piscina,
+      x, y, &amp;label, eventus, scala) every time you draw, passing the
+      current event (or NIHIL), and read the returned FructusBottone.
+      clicked is VERUM only on the mouse RELEASE event, and only when
+      the press started on this same button and the pointer is still
+      over it. x and y are in character cells (6 by 8 pixels, times
+      scala), not pixels; the button width follows the label length. A
+      slider works the same way: you keep the value yourself, pass it in
+      each frame, and store FructusSlider.valor back when mutatum is
+      VERUM. lib/dialogus_importatio.c is a complete example.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do two of my buttons react together, or a drag jump to another slider?
+    <responsum symbolum="elementa_bottone elementa_slider elementa_campus_textus" via="lib/elementa.c">Widgets
+      have no handle: each one's identity is computed from its x and y
+      cell position only, and the pressed button, the dragged slider
+      and the last mouse position live in one static structure inside
+      lib/elementa.c. Two widgets drawn at the same cell share an
+      identity, and the state is global to the process, so only one
+      widget set can be interacted with at a time. Give every widget a
+      distinct position. Each call also creates a drawing context in
+      the piscina you pass, so use a per-frame arena or the memory
+      grows with every frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I use the text field and keep what the user types?
+    <responsum symbolum="elementa_campus_textus FructusCampusTextus" via="lib/elementa.c">Keep
+      a chorda pointer, a cursor and a focused flag yourself and pass
+      them to elementa_campus_textus(tabula, piscina, x, y, latitudo,
+      textus, cursor, focused, eventus, scala) each frame. A click
+      inside focuses it and a click outside unfocuses it; while focused
+      it handles backspace, left and right arrows and inserts printable
+      ASCII only (bytes 0x80 and up are ignored). When mutatum is VERUM,
+      FructusCampusTextus.textus points to a NEW chorda built in your
+      piscina (every keystroke allocates one), so copy it into your
+      state and keep that arena alive as long as you use the text; also
+      store cursor and focused back.</responsum>
+  </interrogatio>
+
+</interrogationes>

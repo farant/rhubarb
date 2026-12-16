@@ -39,8 +39,8 @@
     <quaestio! (>how do I run an MCP server over stdin and stdout?
     <responsum symbolum="mcp_servus_stdio_currere McpPersona mcp_servus_tractare" via="probationes/probatio_mcp_servus.c">Call
       mcp_servus_stdio_currere(servus, stdin, stdout, &amp;persona): one
-      JSON-RPC message per line, initialize required first (other
-      methods before it get -32002), and a fixed McpPersona (usor,
+      JSON-RPC message per line, initialize required first (methods
+      other than initialize and ping get -32002 before it), and a fixed McpPersona (usor,
       cliens, space-separated scopi) for every call - a tool whose
       scope is missing from scopi never runs. It returns 0 at EOF and 1
       if writing fails. For another transport call

@@ -36,8 +36,8 @@
     <responsum symbolum="album_ordo AlbumOrdo album_numerus" via="include/membrum__album.h">No.
       It is pure: it knows nothing of insula, layout or drawing. It only
       decides which rows land on which page. The host reads rows with
-      album_numerus(c) and album_ordo(c, index), which returns an
-      AlbumOrdo (id, genus, altitudo, res), and lays out and paints the
+      album_numerus(c) and album_ordo(c, index), which returns a pointer to an
+      AlbumOrdo (id, genus, altitudo, res; NIHIL past the end), and lays out and paints the
       rows of the page and the repeated heading itself. The repeated
       heading's height is reserved on the page.</responsum>
   </interrogatio>

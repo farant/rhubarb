@@ -1,0 +1,49 @@
+<interrogationes unitas="librarium_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the book library viewer on screen?
+    <responsum symbolum="librarium_visus_creare librarium_visus_reddere librarium_visus_tractare_eventum LibrariumVisus" via="include/librarium_visus.h">Call
+      librarium_visus_creare(piscina, ctx) once; it returns NIHIL if
+      either argument is NIHIL or the allocation fails. Creation
+      allocates everything in the piscina you pass, so keep that arena
+      alive as long as the viewer. It reads the catalog immediately
+      from the relative path LIBRARIUM_VIA_STML (librarium.stml, so the
+      current directory matters) with filum_legere_totum. If the file is
+      missing, empty or does not parse, you still get a viewer, just
+      with no books. Each frame call librarium_visus_reddere(visus,
+      tabula, x, y, latitudo, altitudo, scala, focused), with position
+      and size in character cells. Pass each input event to
+      librarium_visus_tractare_eventum, which returns VERUM when the
+      viewer handled the event. Keys: j/k move or turn pages, h/l page
+      the compact catalog, Enter selects, Escape goes back.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are some books in librarium.stml missing from the viewer?
+    <responsum symbolum="LibrumInfo" via="lib/librarium_visus.c">The
+      loader takes only &lt;liber&gt; elements that have a status
+      attribute at least 8 bytes long. The comment says this means
+      status enriched, but the code only checks the length, not the
+      text. Books with no status, or a shorter one, are skipped. A
+      book's text file comes from its via field. Opening a book copies
+      via into a 512-byte buffer and cuts it at 510 bytes, and copies
+      numerus at 30 bytes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I jump straight to a book by searching its title?
+    <responsum symbolum="librarium_visus_quaerere librarium_visus_reset_ad_radix" via="lib/librarium_visus.c">Partly.
+      librarium_visus_quaerere(visus, quaestio) keeps the books whose
+      title STARTS with the query, ignoring case, and sorts them
+      alphabetically. The header says one match jumps to
+      LIBRARIUM_MODUS_LIBRO, but the code does not do that: one match
+      shows LIBRARIUM_MODUS_CATALOGO in category Omnes, and several
+      matches show the catalog in category Per Titulum. With no match
+      the filter is cleared and the mode goes back to
+      LIBRARIUM_MODUS_CATEGORIAE. The query is interned in the widget
+      context, so you may free your string afterwards.
+      librarium_visus_reset_ad_radix(visus) clears the tag and query
+      filters and goes back to the categories menu.</responsum>
+  </interrogatio>
+
+</interrogationes>

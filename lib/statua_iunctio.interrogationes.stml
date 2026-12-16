@@ -13,8 +13,9 @@
       Each prop hangs under a NEW root node carrying its place, turn
       and scale; node marks (walkable, solid) are kept. NIHIL comes
       back on a NIHIL base or piscina, a non-finite place / turn /
-      scale, a scale not positive, memory running out, or
-      statua_finire refusing.</responsum>
+      scale, a scale not positive, or statua_finire refusing; the
+      tables come from piscina_allocare, which ends the process if
+      memory runs out.</responsum>
   </interrogatio>
 
   <interrogatio genus="possumne">

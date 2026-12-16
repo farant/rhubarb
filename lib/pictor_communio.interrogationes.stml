@@ -1,0 +1,40 @@
+<interrogationes unitas="pictor_communio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start picture sync in the paint app?
+    <responsum symbolum="pictor_communionem_aperire pictor_communio_incipere pictor_communio_excitare pictor_communionem_claudere" via="include/pictor_communio.h">Call
+      pictor_communionem_aperire(piscina, reactor, veredarius, volumen,
+      via_tesserae, basis, mutata, ctx). It returns NIHIL when
+      piscina or volumen is NIHIL, or when the underlying
+      communio_applicatio client is not made. The header says this
+      happens when veredarius or reactor is NIHIL, so there is no sync
+      without a veredarius (Android). Opening sends no request. The
+      token lives in a file (volume path + .tessera, mode 0600). Call
+      pictor_communio_incipere(pc) to start the client and fetch the
+      device index. It does nothing when there is no token; call it
+      again after a new sign-in. Call pictor_communio_excitare when the
+      app or the network comes back. The mutata callback fires when
+      pictures arrive, the device index changes, or the sign-in state
+      changes. pictor_communionem_claudere stops requests and forgets
+      the token from memory, but leaves a pending sign-in for the next
+      launch. This file is a thin wrapper over communio_applicatio.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I sign in with an emailed code?
+    <responsum symbolum="pictor_communio_inscriptionem_incipere pictor_communio_codicem_dare pictor_communio_inscriptionis_gradus pictor_communio_inscriptionem_abicere pictor_communio_inscripta" via="include/pictor_communio.h">Call
+      pictor_communio_inscriptionem_incipere(pc, epistula, titulus).
+      Any earlier unfinished sign-in is dropped. It returns FALSUM if a
+      token already exists or the arguments are bad. When the code
+      arrives, call pictor_communio_codicem_dare(pc, codex). It returns
+      FALSUM without a request unless the code is 8 Crockford
+      characters and a sign-in is waiting. Poll
+      pictor_communio_inscriptionis_gradus (-1 means none, otherwise an
+      InscriptioGradus). pictor_communio_inscriptionem_abicere cancels.
+      When signed in, the client starts and mutata fires.
+      pictor_communio_inscripta is VERUM while the token file is valid.
+      A 401 from the server deletes the token file, and Sign in shows
+      again.</responsum>
+  </interrogatio>
+
+</interrogationes>

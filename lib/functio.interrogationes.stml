@@ -1,0 +1,56 @@
+<interrogationes unitas="functio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get Roman numeral analysis and cadences for a piece?
+    <responsum symbolum="functio_carminis Functio FunctioGradus explicatio_carminis functio_clausulae_titulus" via="include/functio.h tools/auditio.c">First
+      build an Explicatio with explicatio_carminis(carmen, piscina,
+      pointer); functio works on its chord windows. Then call
+      functio_carminis(carmen, pointer to explicatio, piscina, pointer
+      to Functio); it returns FALSUM only when memory runs out. The
+      Functio keeps a pointer to the Explicatio (so that must stay
+      alive) and has numerus FunctioGradus, one per window in order.
+      Each gives the window index, gradus 1 to 7 (0 for unknown or
+      silence), alteratio -1 for a flat root outside the key,
+      applicata (the degree being tonicized, 0 if none), numeralis as
+      text such as V7/V, bII6 or viio7, clausula on the arrival window,
+      and the key-change fields (praevia, communis, clavis_nova as an
+      index into the piece's claves, -1 for none). functio_clausulae_titulus
+      maps a cadence to perfecta, imperfecta, dimidia, plagalis or
+      deceptiva, and NIHIL for FUNCTIO_NULLA. From the shell,
+      bin/auditio with -partitura and -functio prints the line.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what counts as a cadence arrival, and which cadence names exist?
+    <responsum symbolum="FunctioClausula FUNCTIO_FALLAX functio_lineam_scribere" via="include/functio.h">An
+      arrival is a window whose start is under a fermata, or, without
+      one, a window that starts on the downbeat, lasts to the end of
+      the bar, and whose top part starts no note in the second half of
+      the bar (it holds or rests). The type comes from the window
+      before: perfecta = V or V7 (or subV) in root position to I in
+      root position with the tonic on top; imperfecta = V(7), subV or
+      viio to I otherwise; dimidia = arrival on V; plagalis = IV to I;
+      FUNCTIO_FALLAX (printed deceptiva) = V(7) to vi, or VI in minor.
+      Dyads and unisons count as I or V. functio_lineam_scribere, used
+      as a PartituraAddita line with ctx = the Functio, writes each
+      window as numeral, colon, duration, and the abbreviation such as
+      [perf.] or [decept.] after the arrival.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is D7 before a G major section labeled V7 instead of V7/ii?
+    <responsum symbolum="FunctioGradus functio_tertia_picardiae" via="include/functio.h">Normally
+      a window is read in the key in force at its start, but the last
+      SOUNDING window before a key change, when its chord is the new
+      key's dominant (major, 7, 9, 7b9 or a dyad on the new fifth, or a
+      diminished chord a semitone below the new tonic), is read in the
+      NEW key and marked praevia, so the cadence into the new tonic is
+      found. The line names the new key before it, for example G: V7:1.
+      Other chords before the change (ii in ii-V) stay in the old key,
+      and the old key's tonic is never read as praevia. Similarly a
+      major tonic chord in a minor key at the end, or after V, is a
+      Picardy third: functio_tertia_picardiae(carmen, explicatio,
+      window) says so, and it is read as I with its cadence kept.</responsum>
+  </interrogatio>
+
+</interrogationes>

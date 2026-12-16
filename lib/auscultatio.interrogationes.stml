@@ -12,8 +12,10 @@
       because the limiter puts peaks there), s.rms for the whole song,
       and s.mensurae[m - 1] for bar m (1-based) of s.numerus bars.
       Values are linear amplitude: 1.0 = 0 dBFS, and a bar is silent
-      below AUSCULTATIO_TACITUM (0.001, -60 dBFS). Both return FALSUM
-      only when memory runs out. The render is deterministic and frame
+      below AUSCULTATIO_TACITUM (0.001, -60 dBFS). reddere returns
+      FALSUM when the offline player cannot be set up; both allocate
+      with piscina_allocare, which ends the process if memory runs
+      out. The render is deterministic and frame
       0 is tick 0 (the start margin is cut), so bars come straight from
       the song's tempo map.</responsum>
   </interrogatio>

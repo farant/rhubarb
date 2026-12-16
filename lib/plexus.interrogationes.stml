@@ -1,0 +1,45 @@
+<interrogationes unitas="plexus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test whether two braid words are the same braid?
+    <responsum symbolum="plexus_ex_chorda plexus_aequales plexus_aequales_ansis Plexus" via="include/plexus.h">Parse
+      each word with plexus_ex_chorda(fila, text, piscina, pointer to a
+      Plexus): letters are signed integers separated by single spaces,
+      +i is sigma_i and -i its inverse, 1 &lt;= |i| &lt; fila; empty text is
+      the identity. Then plexus_aequales(p, q, limes, piscina, pointer
+      to a b32). It reduces r = p q^-1 freely; an empty r answers VERUM
+      at once, a nonzero exponent sum or a non-identity permutation
+      answers FALSUM cheaply, and only otherwise does it act on the
+      free group F_n (Artin, exact). The function returns FALSUM, and
+      leaves the answer untouched, when either braid is invalid, the
+      strand counts differ, or an image grew past limes letters; so
+      check the return before the answer. The piscina is reset to its
+      starting mark before return. plexus_aequales_ansis is the faster
+      method through Dynnikov loop coordinates, takes no limes, and is
+      tested against the Artin reference only for short words.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my backwards loop over a braid's letters never end?
+    <responsum symbolum="Plexus VerbumLiberum" via="include/plexus.h">fila
+      and longitudo are i32, which in this house is UNSIGNED, while the
+      letters themselves are s32. A loop written k = longitudo - 1;
+      k &gt;= 0; k-- with k an i32 can never go below zero, so it never
+      stops. Use an s32 index for loops that count down.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the free-group action blow up on long words?
+    <responsum symbolum="plexus_imago_libera plexus_imagines_liberae plexus_aequales" via="include/plexus.h">Yes:
+      images can grow exponentially (up to 3^m letters for m braid
+      letters). Every action function takes a limes on the total
+      length (checked after each letter, and also bounding its own
+      scratch memory at about 4 bytes per letter per product). Going
+      over the limes, or running out of the library's own scratch
+      memory, returns FALSUM; the result is never truncated. Scratch
+      lives in private pools destroyed before return; results go in
+      the caller's piscina, where an allocation failure is fatal as
+      with any piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

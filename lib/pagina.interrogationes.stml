@@ -21,7 +21,8 @@
     <responsum symbolum="pagina_tractare_eventum pagina_reddere_cum_margine pagina_reddere pagina_obtinere_modum" via="lib/pagina.c">Pass
       each Eventus to pagina_tractare_eventum(&amp;pagina, &amp;eventus),
       which hands it to the vim interpreter; it returns FALSUM when the
-      page should close (ESC in normal mode). Draw with
+      page should close (ESC in normal mode), and also for Tab in
+      normal mode, so the host can switch focus. Draw with
       pagina_reddere_cum_margine(piscina, tabula_pixelorum, &amp;pagina,
       x, y, latitudo, altitudo, scala, focused): border, the
       identificator as title, and the mode (NORMAL/INSERT) at the

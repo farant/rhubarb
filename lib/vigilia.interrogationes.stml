@@ -8,7 +8,7 @@
       via_binarii the binary path, via_manifesti a file listing the
       sources one path per line (blank lines and # lines skipped). Any
       field left NIHIL just turns that watch off; cfg NIHIL gives a quiet
-      but valid object, and only a failing piscina returns NIHIL. On
+      but valid object, and only a NIHIL piscina returns NIHIL. On
       every request call vigilia_inspicere(vigilia, effimera) with a
       per-request piscina (one stat per watched file), then call
       vigilia_cautio_dicenda(vigilia, time(NIHIL)) ONCE per response and

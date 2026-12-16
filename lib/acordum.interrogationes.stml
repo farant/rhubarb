@@ -40,7 +40,7 @@
       full triad or seventh, 2 suspended, 1 dyad, 0 single class,
       unknown or none), and three bit masks from the root: additae
       (added tones), intentiones (jazz tensions allowed) and evitandae
-      (avoid notes). It returns NIHIL for a genus outside the table.
+      (avoid notes). A genus outside the table gets the ACORDUM_NULLA row (never NIHIL).
       Callers read these fields and never rely on the enum order.</responsum>
   </interrogatio>
 

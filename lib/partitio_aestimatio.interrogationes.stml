@@ -13,8 +13,9 @@
       with no vote get the base answer and count as inaestimati.
       sortes[s] and summa give ordines, recti, basis (correct by the
       base alone) and inaestimati; lucrum is recti minus basis. Counts
-      are integers only (puritas_intra is per mille). NIHIL if a
-      partition is NIHIL, row counts differ, or memory runs out.</responsum>
+      are integers only (puritas_intra is per mille). NIHIL if the
+      piscina or a partition is NIHIL or row counts differ; running out
+      of memory ends the process (allocation is piscina_allocare).</responsum>
   </interrogatio>
 
   <interrogatio genus="cur">

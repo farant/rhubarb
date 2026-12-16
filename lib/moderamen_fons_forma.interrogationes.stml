@@ -12,8 +12,8 @@
       platform said about the two trigger buttons and sets each from
       OUR threshold, value at least 64; other bits are unchanged. This
       matters because macOS reports a trigger as pressed at 0.005. The
-      macOS source and the XInput mapping both use these so every
-      platform agrees.</responsum>
+      macOS source uses all three and the XInput mapping uses
+      moderamen_forma_bullae, so every platform agrees.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">

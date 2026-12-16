@@ -7,8 +7,9 @@
       the returned chorda to the terminal's output. It builds the OSC
       52 sequence ESC ] 52 ; c ; then the text in base64, then ESC \
       (ST), all in the piscina. Empty text gives the sequence with no
-      payload. If the piscina cannot allocate, the result has mensura
-      0 - check mensura, not datum. The library only composes bytes;
+      payload. A NIHIL textus with mensura above 0 gives mensura 0.
+      Allocation is piscina_allocare, so a piscina that runs out ends
+      the process rather than returning an empty chorda. The library only composes bytes;
       reading the clipboard is bracketed paste (?2004) on the input
       side, not this.</responsum>
   </interrogatio>

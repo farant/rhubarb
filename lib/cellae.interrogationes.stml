@@ -1,0 +1,63 @@
+<interrogationes unitas="cellae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the exact quaternion catalogue from a set of generators?
+    <responsum symbolum="catalogus_clausura catalogus_numerus catalogus_elementum catalogus_truncatus catalogus_ex_punctis" via="include/cellae.h">Call
+      catalogus_clausura(generatores, torsiones, numerus, limes,
+      gradus_maximi, piscina, &amp;catalogus). All generators must be
+      Quaternio values over the SAME ordered ring (one whose anulus has
+      a signum); mixed rings, an unordered ring or numerus 0 return
+      FALSUM and leave the output untouched. The closure is a BFS in a
+      fixed order: element 0 is 1, then the generators, then each
+      round multiplies every earlier element by every generator in
+      order. q and -q count as one element. limes caps the element
+      count and gradus_maximi the rounds (0 means no cap); hitting the
+      cap stops adding and sets catalogus_truncatus, never silently.
+      The D82/D84 setting is four generators, torsions +1 -1 +1 -1,
+      limes 4096, 16 rounds. Read elements with catalogus_numerus and
+      catalogus_elementum (an index out of range gives a Quaternio
+      whose anulus is NIHIL). Everything lives in the piscina passed
+      in. To start from given points instead of a closure, use
+      catalogus_ex_punctis, which refuses a point repeated up to sign
+      and does not copy the points.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which activation cell a sum falls into?
+    <responsum symbolum="activatio_ex_catalogo activatio_creare activatio_cella Cella CELLAE_CELLA_D82 CELLAE_CELLA_D94" via="lib/cellae.c">First
+      make an Activatio: activatio_ex_catalogo(catalogus, axes_maximae,
+      piscina, &amp;activatio) uses the catalogue's own axis table and
+      the D82 combined cell; activatio_creare lets you pass an explicit
+      axis list and choose CELLAE_CELLA_D82 or CELLAE_CELLA_D94 (the
+      phase cell, which does not fold s and -s together). Both return
+      FALSUM unless the ring is an ordered quadratic field Q(sqrt d) and
+      the catalogue has at least one axis. Then call
+      activatio_cella(activatio, summa, k, &amp;cella) with k at least 1
+      and summa in the catalogue's ring (otherwise FALSUM). cella.regula
+      is the cell by the floor/first-axis rule; cella.ligatae lists all
+      cells it touches on an exact tie (cella.numerus of them, the rule
+      cell included), valid while the activation's piscina lives. The
+      call does its scratch work in a temporary arena it frees itself.
+      Cells are remembered per exact point and memory grows with each
+      new k.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I test whether a few catalogue weights compute XOR?
+    <responsum symbolum="activatio_separat activatio_iudica cellae_paritas Iudicium CELLAE_REGULA CELLAE_ROBUSTA CELLAE_POSSIBILIS CELLAE_N_MAXIMUS CELLAE_N_SIGNATA_MAXIMA" via="include/cellae.h">Yes.
+      activatio_separat(activatio, pondera, n, k, modus, &amp;verdictum)
+      takes n catalogue indices (1 to CELLAE_N_MAXIMUS, 7) and checks
+      every masked sum with coefficients -1, 0, +1 at one k. modus is
+      CELLAE_REGULA (rule cells), CELLAE_ROBUSTA (every tie resolution)
+      or CELLAE_POSSIBILIS (some resolution, decided by a SAT search
+      with a decision limit). It returns FALSUM for bad input and also
+      when the SAT limit is hit; then the verdict is not written, so
+      FALSUM means undecided, not "does not separate". D94 activations
+      are refused here. For the signed encoding (every weight +q or -q,
+      no zero) use activatio_iudica with a k scale and a truth table
+      such as cellae_paritas(n, piscina); it fills an Iudicium with
+      regula, robusta, possibilis plus indecisa and concursus flags, and
+      allows n up to CELLAE_N_SIGNATA_MAXIMA (8).</responsum>
+  </interrogatio>
+
+</interrogationes>

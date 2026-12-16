@@ -20,7 +20,7 @@
     <responsum symbolum="chronica_componere" via="include/chronica.h">j
       / k page forward / back; h / l jump to the previous / next year
       that has events (in the continuous view, to the page where that
-      year starts); the arrow keys do the same. v switches between the
+      year starts); Down / Up also page forward / back. v switches between the
       continuous view and the one-year view. Tab / Shift-Tab select the
       next item on the page (an event, then its people, then its
       place); Enter opens the selected event in its note at its line,

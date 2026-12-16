@@ -38,8 +38,9 @@
     <responsum symbolum="communio_epistulam_permittere communio_aditum_petere communio_aditum_confirmare communio_servum_epistularium_ponere" via="lib/communio_servus.worklog.md">Allow
       an address with communio_epistulam_permittere(servus, epistula,
       civis, spatium). The device posts /communio/intrare with address,
-      token digest and title and ALWAYS gets 202 with an aditus id,
-      whether the address is allowed or not, after a fixed delay
+      token digest and title and gets 202 with an aditus id
+      whether the address is allowed or not (400 only for a malformed
+      body or address, 429 when rate-limited), after a fixed delay
       (COMMUNIO_INTRARE_MORA_MS) so the two cannot be told apart. For an
       allowed address a mail with an VIII-character code and a link is
       sent (only SHA-256 of each is stored); the aditus lives XV

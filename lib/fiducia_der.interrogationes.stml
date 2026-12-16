@@ -3,15 +3,16 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how do I pull the issuer, serial, subject and public key out of a DER certificate?
     <responsum symbolum="fiducia_partes_legere FiduciaPartes FiduciaSectio">fiducia_partes_legere(der,
-      mensura, &partes, &causa) fills a FiduciaPartes whose
+      mensura, &amp;partes, &amp;causa) fills a FiduciaPartes whose
       FiduciaSectio fields point INTO the bytes you passed (no
       allocation, so keep the DER alive): emittens and subiectum are
       the whole Name DER (tag and length included), series is the
       INTEGER content with any leading 0x00 kept, clavis_publica is the
       SubjectPublicKeyInfo DER, extensiones is the Extensions content
       (mensura 0 when absent) and habet_alterna says whether a SAN
-      extension is present. On FALSUM *causa is a static string and
-      partes is zeroed. It checks form only, never signatures (BearSSL
+      extension is present. On FALSUM *causa is a static string; partes
+      is zeroed at the start, but a failure partway leaves the sections
+      read before it filled, so do not use partes after FALSUM. It checks form only, never signatures (BearSSL
       does that).</responsum>
   </interrogatio>
 

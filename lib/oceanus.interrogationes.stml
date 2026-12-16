@@ -37,7 +37,8 @@
       of all pages to exitus, a Xar of OceanusRegistrum that you create
       beforehand. It follows links.pages.next only when that link
       starts with the same base URL; a next link to another host is
-      treated as an error so the token is never sent elsewhere. ttl is
+      treated as an error so the token is never sent elsewhere. More
+      than 50 pages (of 200 records) is also an error (FALSUM). ttl is
       in seconds and prioritas is 0 when the record has none.</responsum>
   </interrogatio>
 

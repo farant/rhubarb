@@ -31,8 +31,8 @@
       algorithm, a version other than 19, missing or bad fields, or bad
       base64, and it does not touch secretum or ad, so set those
       yourself. Then recompute with argon2id_computare and compare in
-      constant time. In this repo, custodia does exactly that on a
-      worker (and a full dummy hash for unknown users) - use custodia
+      constant time. In this repo, custodia does exactly that as steps
+      on the reactor loop (and a full dummy hash for unknown users) - use custodia
       or credentialia instead of hand-rolling login checks.</responsum>
   </interrogatio>
 
@@ -41,7 +41,8 @@
     <responsum symbolum="argon2id_incipere argon2id_gradus argon2id_digestum" via="lib/argon2id.worklog.md">So
       a single-threaded event loop is not blocked for the whole hash.
       argon2id_incipere(&amp;par, tessera, tn, sal, sn, piscina) returns
-      an Argon2idOpus (NIHIL on bad parameters or no memory);
+      an Argon2idOpus (NIHIL on bad parameters; out of memory exits
+      the process, since it uses piscina_allocare);
       argon2id_gradus(opus, caudices_maximi) fills at most that many
       1 KiB blocks and returns VERUM when done (0 means all at once);
       then argon2id_digestum(opus, exitus) writes longitudo bytes. In

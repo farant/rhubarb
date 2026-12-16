@@ -9,7 +9,7 @@
       has no slash or is NIHIL it returns plain quaestio, found through
       PATH. Then vicus_quaestio_porta(via, mora_maxima_ms, piscina)
       returns the VicusPortaQuaestionis; the path is copied. A
-      mora_maxima_ms of 0 or less means 180 seconds, after which the
+      mora_maxima_ms of 0 means 180 seconds, after which the
       helper is killed. A NIHIL piscina gives a null port (incipere
       NIHIL).</responsum>
   </interrogatio>

@@ -41,8 +41,8 @@
       newest readable act for that level wins; an empty list removes
       the doorways; writing the same list again writes nothing (still
       VERUM). mundus_ostia_legere returns a Xar of MundusOstium in the
-      piscina (empty if none or the level is unknown, NIHIL only on
-      memory failure); an unreadable act is skipped so the earlier
+      piscina (empty if none or the level is unknown, NIHIL only for a
+      NIHIL piscina); an unreadable act is skipped so the earlier
       list stays. Only this volume's own acts are read.</responsum>
   </interrogatio>
 

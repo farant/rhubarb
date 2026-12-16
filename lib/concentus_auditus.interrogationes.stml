@@ -9,7 +9,8 @@
       concentus_exitus_auditus only builds the ConcentusExitus (its
       aperire, claudere, momentum, mora, iubere and nuntium_legere hooks
       over auditus.h) in your piscina; it opens nothing, and returns
-      NIHIL only when piscina or forma is NIHIL or memory runs out. Both
+      NIHIL only when piscina or forma is NIHIL (it allocates with
+      piscina_allocare, so running out of memory exits the process). Both
       must live as long as the concentus. auditus is one per process,
       so only one concentus can use this output at a time.</responsum>
   </interrogatio>

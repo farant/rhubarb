@@ -12,7 +12,8 @@
       Esc closed it; PROMPTA_REDITUS means Enter, with textus set to the
       line minus trailing spaces (in the piscina) and the prompt STILL
       open: commit the value, then call prompta_claudere yourself.
-      PROMPTA_NIHIL means the event was not a key.</responsum>
+      PROMPTA_NIHIL means the event was not a key press or the prompt
+      is not open.</responsum>
   </interrogatio>
 
   <interrogatio genus="possumne">

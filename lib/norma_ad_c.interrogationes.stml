@@ -32,8 +32,8 @@
       refuses rather than writing bad C: both chordae come back with
       mensura 0 and *causa holds the reason. Refusals: a norma name that
       is not a C identifier, a malformed node, a gignens without a name,
-      a float that is not finite, a string longer than 509 bytes (the
-      C89 limit for a string literal), or nesting deeper than 128.</responsum>
+      a float that is not finite, a string longer than 510 bytes (a
+      C89 string-literal limit), or nesting deeper than 128.</responsum>
   </interrogatio>
 
 </interrogationes>

@@ -9,7 +9,7 @@
       horreum_ex_tabella(via, &e, piscina). provisor, clavis_id and
       secretum are required; provisor is one of digitalocean, r2, b2
       or generic (the provisores_horrei table in lib/horreum.c), and
-      r2 needs rationarium (the account id). The reader refuses a file
+      r2 needs rationarium (the account id) unless terminus is given. The reader refuses a file
       whose mode is wider than 0600, a non-regular file, an unknown or
       duplicated key, and a file over 4 KiB; on failure it returns
       NIHIL with e.genus HORREUM_MALUM. horreum_creare does the same

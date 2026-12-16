@@ -1,0 +1,40 @@
+<interrogationes unitas="portae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out which gates my change owes, and why?
+    <responsum symbolum="portae_declaratas_legere portae_operturas_derivare portae_debita_computare portae_debita_scribere" via="tools/portae_debitae.sh" imperium="./tools/portae_debitae.sh">From
+      the shell, run ./tools/portae_debitae.sh with paths, or with no
+      paths for the files changed against HEAD (-ramus for the whole
+      branch). It exits 0 when it judged and 2 when NOTHING was judged
+      (no changed path, refused declarations, broken bin/fabrica), so
+      2 is never green. In C the order is: portae_declaratas_legere
+      (sutura, piscina, pointer for the cause text, pointer for the
+      structured refusals or NIHIL), then portae_operturas_derivare
+      (sutura, declarations, piscina), then portae_debita_computare
+      (sutura, coverings, changed paths, pointer for uncovered paths
+      or NIHIL, piscina), and portae_debita_scribere to print. The
+      sutura is a struct of callbacks (list files, read a file, shell
+      effects, test string literals, C closure) so the library itself
+      never touches the disk. A gate whose derivation is blind (an
+      unknown effect) is owed by EVERY changed path but covers none,
+      and a C path whose closure is unknown is owed too.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I declare a new gate script?
+    <responsum symbolum="portae_declaratas_legere PortaDeclarata PortaeRecusatio" via="include/portae.h">Put
+      an STML comment in the shell runner, e.g. a line starting with #
+      followed by &lt;porta titulus=&quot;credo&quot; tegit=&quot;tools/credo_*.py&quot;/&gt;; a gate a
+      person runs by hand uses manu with a causa instead of titulus.
+      The titulus must be a key of the PORTAE registry that names this
+      same script. Optional attributes: tegit, currit, instrumentum,
+      legit (path patterns or programs), genus (praeiudicium or the
+      default probatio), gradus (fusio or the default commissio) and
+      translatio=&quot;numquam&quot;. The vocabulary is closed: any other
+      attribute or value is a refusal. Refusal returns NIHIL and lists
+      EVERY cause, one line each as via:linea: ...; a registry key
+      without an annotated runner is also refused. Only paths git
+      knows are listed, so a new untracked runner is not seen.</responsum>
+  </interrogatio>
+
+</interrogationes>

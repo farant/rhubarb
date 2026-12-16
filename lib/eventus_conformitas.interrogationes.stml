@@ -1,0 +1,60 @@
+<interrogationes unitas="eventus_conformitas">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that a window or terminal source produced the right event stream for a keypress?
+    <responsum symbolum="eventus_conformitas_legere eventus_conformitas_comparare ConformitasScaena ConformitasVerdictum" via="probationes/fixa/eventus/conformitas.stml tools/conformitas.c">Write
+      a table in STML: a &lt;conformitas&gt; root with one &lt;scaena
+      titulus= genera=&gt; per case, holding &lt;immissio&gt; (&lt;clavis
+      codex= modificantes= characteres= depressa=/&gt; or &lt;mus genus= x=
+      y=/&gt;), optional &lt;terminalis profilum= octeti=/&gt;, and
+      &lt;expectata&gt; with one &lt;eventus genus= .../&gt; per expected
+      event. Read it with eventus_conformitas_legere(cstr, piscina,
+      intern); it returns a Xar of ConformitasScaena, or NIHIL when the
+      STML does not parse, a name in genera is not a known event kind,
+      or an excusationes name is unknown, or an octeti escape is
+      unknown. This library does NOT send the input: the caller (for a
+      window, tools/conformitas.c) performs the immissiones, collects
+      the actual Xar of Eventus, then calls
+      eventus_conformitas_comparare(scaena, actualia, piscina, intern,
+      pointer to chorda). The verdict is CONFORMIS, FRACTA or EXCUSATA.
+      Everything (scenes, diagnosis text) lives in the piscina you
+      pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what exactly does eventus_conformitas_comparare compare, and what does it ignore?
+    <responsum symbolum="eventus_conformitas_comparare eventus_scribere_stml" via="lib/eventus_conformitas.c">Only
+      actual events whose kind is listed in the scene's genera attribute
+      are kept; other kinds (real mouse motion, facultates, size) are
+      dropped first. The kept events are written with
+      eventus_scribere_stml and read back, so names and formats match
+      the event plagulae. Then the count must be exactly equal and the
+      order exact. For each expected &lt;eventus&gt;, only the attributes
+      it names are compared (a subset); other actual attributes are
+      free and child elements are not compared. tempus is always
+      skipped. modificantes is compared only on the library's own
+      vocabulary bits (MOD_* and the side bits), so platform bits such
+      as the AppKit Function flag on arrow keys do not count; a missing
+      modificantes counts as 0. When the result is FRACTA and the last
+      argument is not NIHIL, it receives a text naming the first
+      difference followed by both streams; otherwise it is left empty.
+      Note the attribute loop stops at the first mismatch, so only one
+      difference is reported.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did a scene with excusationes still come back FRACTA?
+    <responsum symbolum="CONFORMITAS_EXCUSATIO_LIBERATIONES CONFORMITAS_EXCUSATIO_TABULA_DISTINCTA EventusFacultates" via="include/eventus_conformitas.h">An
+      excuse named in the scene's excusationes attribute only applies
+      when the LAST facultates event in the actual stream says the
+      source lacks that ability. If the stream carries no facultates
+      event at all, nothing is excused. The names are liberationes
+      (expected clavis_liberatus events are dropped), codex_physicus
+      (codex not compared), latera (side bits of modificantes ignored),
+      tabula_distincta (the whole scene returns EXCUSATA, for Ctrl+I
+      arriving as Tab) and modificantes_textus (modificantes not
+      compared). The facultates event is used for excuses even when its
+      kind is not listed in genera.</responsum>
+  </interrogatio>
+
+</interrogationes>

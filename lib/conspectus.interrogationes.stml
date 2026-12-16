@@ -23,8 +23,9 @@
     <responsum symbolum="conspectus_legere conspectus_status ConspectusStatus" via="lib/conspectus.worklog.md">Only
       until the next read of the SAME address finds it stale (its arena
       is freed at recompute, not at invalidation) or until the byte cap
-      evicts the entry (least recently read first). Reads of other
-      addresses cannot free it. If you need it longer, copy what you
+      evicts the entry (least recently read first; eviction runs when
+      a read of ANOTHER address computes a new value). Apart from that,
+      reads of other addresses cannot free it. If you need it longer, copy what you
       show. conspectus_status tells you ABSENS, RECENS or STALUM for an
       address after advancing the cursor, without computing anything.
       The worklog records a real bug from holding pointers into evicted

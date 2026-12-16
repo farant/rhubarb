@@ -27,8 +27,8 @@
       is not one; a trailing - is not part of the verb ($dies- is $dies
       then -). Arguments need the ( right after the verb and the first )
       on the SAME line; they are split on commas with outer spaces
-      trimmed. A body runs from &lt;&gt; to the FIRST &lt;/&gt; on any later
-      line of the page, is one argument, cannot nest, and a $ inside it
+      trimmed. A body runs from &lt;&gt; to the FIRST &lt;/&gt; on the same or any
+      later line of the page, is one argument, cannot nest, and a $ inside it
       is prose. An unclosed ( or &lt;&gt; is NOT a command, so half a
       command never runs. Only KNOWN verbs are commands: pass
       iussum_registrum_notum with the registry as ctx to iussum_ad_locum

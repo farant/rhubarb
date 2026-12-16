@@ -8,8 +8,8 @@
       dithering_exemplaria_colorum(rgba, latitudo, altitudo, colores,
       NIHIL, census_or_NIHIL, piscina). NIHIL options means the decided
       defaults. Check fructus.successus: FALSUM for NIHIL rgba, colores
-      or piscina, a zero side, no active colour, or a failed
-      allocation. fructus.indices holds
+      or piscina, a zero side, or no active colour (a failed
+      allocation exits the process: piscina_allocare). fructus.indices holds
       one palette index per pixel; dithering_indices_ad_rgba turns it
       into displayable RGBA. Downscale first: the patterns need visible
       pixels, so images about 300 to 700 pixels wide work best, and
@@ -53,7 +53,7 @@
       a dozen arrays of three f64 per pixel, all in your piscina and
       none freed: roughly 80 MB at 512 x 512 and about 900 MB at
       1536 x 2048, which is another reason to downscale first. Use a
-      piscina you can empty after the call. dithering_exemplaria_velox
+      piscina you can empty after the call. dithering_exemplaria_velox_colorum
       has the same signature and looks the same, about 3 times faster
       with about a third of the arena, but its indices may differ pixel
       by pixel; this classic version is left unchanged and pinned by

@@ -57,8 +57,9 @@
       red, spurned antialiased pixels yellow, everything else a pale
       grey taken from PRIMUS (the only place where argument order
       matters). Check fructus.pictura_praesto first: with a NIHIL
-      piscina, or if the allocation fails, the comparison still runs but
-      no picture is made. To save it, encode it yourself, for example
+      piscina the comparison still runs but no picture is made (the
+      picture comes from piscina_allocare, so an arena that cannot grow
+      ends the process). To save it, encode it yourself, for example
       with imago_png_codificare.</responsum>
   </interrogatio>
 

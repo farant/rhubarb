@@ -1,0 +1,51 @@
+<interrogationes unitas="dependentia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check whether a dependency tree is projective and count its crossing arcs?
+    <responsum symbolum="DependentiaArbor dependentia_validare DependentiaStatus dependentia_cruces DependentiaCruces" via="include/dependentia.h">Fill
+      a DependentiaArbor: numerus is the word count and capita[k - 1] is
+      the head of word k (words are 1..numerus, 0 is the artificial
+      root). The array is not copied, so keep it alive. Call
+      dependentia_validare(&amp;arbor) first; it returns
+      DEPENDENTIA_SANA or the first problem found (empty, head out of
+      range or pointing to itself, no root, several roots, cycle). Then
+      dependentia_cruces(piscina, &amp;arbor, &amp;cruces) fills
+      DependentiaCruces: cruces (pairs of real arcs that cross),
+      cruces_radicis (real arcs crossing the root arc), arcus_secti,
+      paria_disiuncta, planaris and proiectiva. Every measuring call
+      re-validates and returns FALSUM (or -1) for an unsound tree or
+      when memory runs out; scratch memory comes from your piscina, so
+      you can reset the arena after each sentence.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are gap degree, edge degree and well-nestedness and how do I get them?
+    <responsum symbolum="dependentia_mensurare DependentiaMensura dependentia_arcus DependentiaArcus" via="include/dependentia.h">They
+      are the mild non-projectivity measures of Kuhlmann and Nivre
+      (2006). dependentia_mensurare(piscina, &amp;arbor, lacunae,
+      &amp;mensura) fills gradus_lacunarum (most gaps in any word's
+      yield), gradus_arcuum (edge degree), bene_nidificata and
+      proiectiva; pass an i32 array of numerus entries as lacunae to
+      get the gap count per word, or NIHIL to skip it. For per-arc
+      detail, dependentia_arcus(piscina, &amp;arbor, arcus) fills
+      arcus[k - 1] for the arc into word k with its crossing count,
+      whether it crosses the root arc, whether it is non-projective
+      and its degree; the root word's entry is all zeros. You supply
+      both arrays, numerus elements each.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I drop some words, like punctuation, and keep a valid tree?
+    <responsum symbolum="dependentia_omittere DependentiaOmissa" via="include/dependentia.h">Yes:
+      dependentia_omittere(piscina, &amp;arbor, omittere, &amp;exitus,
+      &amp;contractiones) with omittere[k - 1] VERUM for each word to
+      drop. The remaining words are renumbered in order and children of
+      a dropped word attach to its nearest kept ancestor;
+      contractiones counts the words whose head changed that way. The
+      new capita live in your piscina, and exitus is written only when
+      the result is DEPENDENTIA_OMISSA_FACTA. Dropping the root word is
+      refused (DEPENDENTIA_OMISSA_RADIX), as is an unsound input
+      (NON_SANA) or running out of memory.</responsum>
+  </interrogatio>
+
+</interrogationes>

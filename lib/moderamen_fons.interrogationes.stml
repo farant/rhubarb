@@ -23,8 +23,7 @@
       reasons: the platform has no source (lib/moderamen_fons_posix.c,
       used on Linux and everything but macOS and Windows, always
       returns NIHIL), a source is already open (only one per process),
-      or the Moderamen or piscina argument is NIHIL (or the piscina
-      allocation failed). A NIHIL source is not an error to crash on:
+      or the Moderamen or piscina argument is NIHIL. A NIHIL source is not an error to crash on:
       carry on without pads (tools/moderamen.c, which needs pads,
       prints a message and exits 1).</responsum>
   </interrogatio>

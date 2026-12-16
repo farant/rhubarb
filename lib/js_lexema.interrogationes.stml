@@ -5,7 +5,9 @@
     <responsum symbolum="js_lexare JsLexema JsLexemaGenus js_lexema_genus_nomen" via="include/js_lexema.h">Call
       js_lexare(piscina, fons, mensura). It returns a Xar of JsLexema
       (stored by value) that always ends with a JS_LEX_FINIS token with
-      an empty valor; it returns NIHIL only when memory runs out. Each
+      an empty valor; it returns NIHIL for a NIHIL piscina, while
+      running out of memory ends the process (the Xar grows through
+      piscina_allocare, which is fatal on failure). Each
       token has genus, valor, offset (bytes from the start), linea and
       columna (1-based, columns counted in bytes). valor points into
       your source, which is NOT copied, so keep the source alive.

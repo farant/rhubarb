@@ -1,0 +1,35 @@
+<interrogationes unitas="recensio_carminis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a full review of a song (lint, loudness, silent parts) in one call?
+    <responsum symbolum="recensio_carminis_ordinaria recensio_carminis_facere recensio_carminis_textus recensio_carminis_json RecensioCarminis RecensioForma" via="include/recensio_carminis.h" imperium="bin/auditio">Call
+      recensio_carminis_ordinaria(pointer to a RecensioForma) for the
+      default lint rules without a score (set forma.partitura, and
+      forma.harmonia, to include the score). Then
+      recensio_carminis_facere(carmen, forma, resolutor, piscina,
+      pointer to a RecensioCarminis); forma NIHIL means the default and
+      resolutor NIHIL means the cantor's default instrument resolver.
+      It renders the song offline once whole and once per part alone,
+      and everything it holds lives in the piscina, so keep the arena
+      alive as long as you read the result. FALSUM means memory ran
+      out. Print with recensio_carminis_textus (into a
+      ChordaAedificator) or recensio_carminis_json (NIHIL on no
+      memory). From the shell the same thing is bin/auditio -carmen T
+      -recensio, with -json for the JSON form.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what counts as a warning in recensio_carminis_monita?
+    <responsum symbolum="recensio_carminis_monita" via="lib/recensio_carminis.c">The
+      sum of: every lint finding; every measure where the whole mix is
+      silent; one per part that has notes but goes silent alone in at
+      least one measure the whole-mix list does not already name (so
+      the same fault is not counted twice); one if the mix clipped;
+      and one if the summing limiter reduced the gain below about 0.708
+      (that is, more than 3 dB, a mix that is really too hot). Lighter
+      limiting from stray peaks shows in the sound line but is not a
+      warning. bin/auditio -recensio exits 3 when this count is not
+      zero.</responsum>
+  </interrogatio>
+
+</interrogationes>

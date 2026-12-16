@@ -22,7 +22,8 @@
       servitium_discoperire(reg) asks the repository for every entity with
       a tag starting with #service:: (SERVITIUM_NOTA_PRAEFIXUM), takes the
       text after the prefix as the service name and registers it; it
-      returns how many it found. Limits in the code: discovery truncates a
+      returns how many it newly registered (names already in the table
+      are skipped and not counted). Limits in the code: discovery truncates a
       name to 63 bytes, and servitium_registrare builds the tag in a
       128-byte stack buffer, so keep service names short. Note that
       servitium_deregistrare only removes the name from the table; it does

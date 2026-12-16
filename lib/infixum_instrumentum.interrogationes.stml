@@ -28,8 +28,9 @@
       The function returns FALSUM, with exitus set to NIHIL and length
       0, when the input is longer than INFIXUM_INTROITUS_MAXIMUS (512 *
       1024 * 1024 bytes, since the output is about seven bytes per
-      input byte and must fit an i32 length) or when the piscina
-      allocation fails.</responsum>
+      input byte and must fit an i32 length). Running out of memory
+      does not return FALSUM: the buffer comes from piscina_allocare,
+      which ends the process when it fails.</responsum>
   </interrogatio>
 
   <interrogatio genus="cur">

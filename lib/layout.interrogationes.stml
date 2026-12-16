@@ -6,7 +6,7 @@
       layout_creare(ctx, stml) with a ContextusWidget holding the
       shared services and an STML string whose root is
       &lt;layout&gt;. It returns a LayoutDom (manager, widgets lookup
-      table, ctx) or NIHIL on error. Each child element creates a
+      table, ctx) or NIHIL on error. Each widget child creates a
       widget positioned by x, y, latitudo and altitudo attributes and
       registered by its id. Then fetch typed widgets with
       layout_obtinere_pagina, layout_obtinere_navigator or
@@ -23,7 +23,8 @@
       factory in ctx's widget registry by element name; if one is
       registered it is used. Otherwise it falls back to the built-ins:
       pagina, libro and navigator (the header comment lists only
-      pagina and navigator). layout_registrare_defalta(reg) registers
+      pagina and navigator). &lt;entitas&gt; children are read first,
+      into ctx's entity repository, and create no widget. layout_registrare_defalta(reg) registers
       factories for those three in a RegistrumWidget; call it before
       layout_creare when you use a registry.</responsum>
   </interrogatio>

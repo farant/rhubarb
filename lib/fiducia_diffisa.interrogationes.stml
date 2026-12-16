@@ -20,7 +20,8 @@
     <quaestio! (>how do I test the distrust check with my own entries?
     <responsum symbolum="fiducia_diffisas_iudicare fiducia_diffisam_invenire" via="probationes/probatio_fiducia_diffisa.c">Pass
       your own FiduciaDiffisa array and count as tabula and
-      tabula_numerus; tabula NIHIL uses the built-in table.
+      tabula_numerus; in fiducia_diffisas_iudicare tabula NIHIL uses the
+      built-in table (fiducia_diffisam_invenire returns -1 for it).
       fiducia_diffisas_iudicare returns VERUM when nothing matches, or
       FALSUM with *causa "certificatum reiectum: clavis diffisa (catena
       [k]): ..." naming the chain position and the entry's causa.

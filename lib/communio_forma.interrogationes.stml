@@ -21,7 +21,7 @@
       characters (no I L O U; communio_replica_valida), hora above 0,
       seq_originis above 0, genus not empty, and plagula-condita or
       plagula-remota paths not under aliena/ (reserved locally). Blobs
-      above COMMUNIO_MASSA_MAXIMA (16 MiB, the HTTP reader's body cap)
+      above COMMUNIO_MASSA_MAXIMA (16,000,000 bytes, the HTTP reader's body cap)
       are neither sent by the client nor accepted by the server, so the
       writing device sees the error instead of every other device
       silently missing it. communio_actum_legere itself does not

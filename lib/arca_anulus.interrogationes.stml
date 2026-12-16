@@ -32,7 +32,7 @@
     <responsum symbolum="arca_anulum_scribere arca_anulum_legere">Better
       not: the returned chorda is the SECRET keyring text and it lives
       in the piscina you pass, so give a short-lived piscina and
-      destroy it soon. The text is five or more lines (arca-anulus 1,
+      destroy it soon. The text is four or more lines (arca-anulus 1,
       arca ULID, nomina hex, magistra n hex) and arca_anulum_legere
       reads it strictly: exact first line, lowercase hex of exact
       length, masters in order 1..n, nothing after the last line.</responsum>

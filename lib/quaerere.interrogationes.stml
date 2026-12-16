@@ -12,7 +12,9 @@
       points at your strings, and NO index back into your array is
       returned: if you need the original record, match the chorda back
       yourself. An empty query matches everything with score 0. On no
-      match or allocation failure numerus is 0.</responsum>
+      match (or a NIHIL piscina or candidate array) numerus is 0; the
+      arrays come from piscina_allocare, which ends the process if
+      memory runs out.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">
@@ -22,7 +24,7 @@
       QUAERERE_OK, positiones (allocated in the piscina) holds numerus
       indices into scopus of the matched characters, and puncta the
       score; otherwise status is QUAERERE_NON_CONGRUIT or
-      QUAERERE_FRACTA_ALLOCATIO. Scoring adds QUAERERE_BONUS_CONSECUTIVUS
+      QUAERERE_FRACTA_ALLOCATIO (only for a NIHIL piscina). Scoring adds QUAERERE_BONUS_CONSECUTIVUS
       for consecutive letters, QUAERERE_BONUS_LIMES_VERBI at a word
       boundary, QUAERERE_BONUS_INITIUM at the start and
       QUAERERE_BONUS_CASUS_EXACTUS for exact case, minus

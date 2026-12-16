@@ -1,0 +1,60 @@
+<interrogationes unitas="consilium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a plan of steps and get them in a safe order?
+    <responsum symbolum="consilium_creare consilium_gradum_addere consilium_effectus consilium_effectum_addere consilium_ordinare ConsiliumOrdo" via="include/consilium.h project-specs/consilium-spec.md">Call
+      consilium_creare(piscina), then for each step
+      consilium_gradum_addere(consilium, titulus, genus, auctor). Adding
+      a titulus that is already present returns the SAME step and only
+      appends the auctor (an empty auctor is skipped), so two proposers
+      never duplicate a step. The step keeps the chorda you passed
+      without copying, so its bytes must live as long as the plan.
+      Describe what the step touches with
+      consilium_effectum_addere(consilium, gradus,
+      consilium_effectus(CONSILIUM_SCRIBERE, res)); consilium_effectus
+      fills the defaults (forma VIA, classis ARBOR, certitudo PLENA,
+      cognitio PROPOSITUM, exstat VERUM), and an equal effect already on
+      the step is not added twice. Then consilium_ordinare(consilium,
+      piscina) returns a ConsiliumOrdo: undae (waves; a step that READS
+      something another step WRITES lands in a later wave), arcus (each
+      ordering edge with its reason), cyclus (the named cycle, empty when
+      none) and recusationes (sequitur names not in the plan). The
+      library is pure: it never touches the disk.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does consilium_exsequi return NIHIL without running anything?
+    <responsum symbolum="consilium_exsequi consilium_iudicare consilium_conflictus ConsiliumSutura ConsiliumSententia" via="lib/consilium.c">It
+      refuses before the first step when the plan has a cycle, a
+      sequitur naming an unknown step, a conflict (two unordered steps
+      writing the same thing; delete plus delete is not a conflict), any
+      effect whose rule verdict is not LICET (ROGANDUM refuses too:
+      asking the user is the caller's job, before calling), or a
+      ConsiliumSutura whose agere pointer is NIHIL. *causa_out then
+      holds every reason, one per line. Otherwise it returns a Xar of
+      ConsiliumActus in run order, one for every step including skipped
+      ones: ACTUM, FRACTUM (could not start, nonzero exit, or wrote
+      outside its declared effects when the sutura can take snapshots)
+      or OMISSUM (a dependency broke, or with CONSILIUM_SISTERE anything
+      after the first break). Steps run one at a time, never in
+      parallel.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I resume an interrupted run without redoing finished steps?
+    <responsum symbolum="consilium_sigillum consilium_diarium_caput consilium_diarium_actus consilium_diarium_resumere consilium_exsequi" via="include/consilium.h">Yes,
+      if you keep the journal yourself. The library only builds and
+      reads TSV lines; writing the file is the caller's job. At the start
+      append consilium_diarium_caput(sigillum, arbor, resumptum, piscina),
+      where sigillum comes from consilium_sigillum(consilium, regulae,
+      piscina) and arbor is a tree fingerprint you compute. After each
+      step append consilium_diarium_actus(actus, arbor, piscina). Next
+      time pass the journal text to consilium_diarium_resumere; it gives
+      VERUM and the titles already done only when the last run had the
+      same sigillum and the tree has not changed since the last ARBOR
+      line. A final line without a newline is ignored. Hand those titles
+      to consilium_exsequi as facta: they come back ACTUM without being
+      run.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -7,8 +7,11 @@
       for a C string). If .successus is VERUM, .lexemata is a Xar of
       SputnikLexema ending with a SPUTNIK_LEXEMA_FINIS token. Each token
       has genus, valor, linea and columna (both 1-based) and byte
-      offsets. valor is a view into the source, not a copy, so keep the
-      source alive as long as the tokens. Comments are kept as
+      offsets. For most tokens valor is a view into the source, not a
+      copy, so keep the source alive as long as the tokens; string and
+      template tokens are the exception, their valor is the processed
+      contents (quotes removed, escapes resolved) copied into the
+      piscina. Comments are kept as
       SPUTNIK_LEXEMA_COMMENTUM tokens. On failure only error_linea and
       error_columna are filled; error_nuntius stays empty.</responsum>
   </interrogatio>

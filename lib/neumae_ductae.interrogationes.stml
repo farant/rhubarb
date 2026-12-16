@@ -12,7 +12,8 @@
       part, so it can live on the stack. Both return FALSUM and leave
       their output untouched for an unknown part, an odd spatium or one
       outside 6..48, or a parametrum out of range. No allocation;
-      parametrum must be 0 except for VIRGA (stem length in steps),
+      parametrum must be 0 except for VIRGA and VIRGA_REVERSA (stem
+      length in steps),
       PORRECTUS (descent in steps), CUSTOS (+1 or -1) and EPISEMA (width
       in pixels).</responsum>
   </interrogatio>

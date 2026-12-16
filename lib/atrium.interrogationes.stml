@@ -6,8 +6,8 @@
       an AtriumConfiguratio, set titulus and capsula (both required;
       the rest have sane zero defaults: 1000 x 900 window, index.html,
       200 ms tick, 1000000-byte arena) and optionally call
-      atrium_vexilla_legere(&amp;figura, argc, argv) for -vivum and
-      -portus N. Then atrium_creare(piscina, &amp;figura,
+      atrium_vexilla_legere(&amp;figura, argc, argv) for -vivum,
+      -portus N, -retro and -radix &lt;via&gt;. Then atrium_creare(piscina, &amp;figura,
       &amp;causa): on NIHIL, causa names what failed. Register your
       methods on atrium_internuntius(atrium) BEFORE
       atrium_monstrare(atrium), because showing starts loading the

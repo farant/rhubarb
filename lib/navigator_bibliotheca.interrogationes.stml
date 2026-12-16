@@ -5,7 +5,9 @@
     <responsum symbolum="navigator_bibliotheca_aperire navigator_articulorum_numerus navigator_articulus navigator_articulum_invenire NavigatorArticulus NavigatorVersio" via="probationes/probatio_navigator_bibliotheca.c">navigator_bibliotheca_aperire(volumen,
       NIHIL, NIHIL, piscina) on an open Volumen (fons NIHIL means ULIDs
       from moneta_ulid; tests pass moneta_numerator for predictable ids);
-      it returns NIHIL on failure. The index is rebuilt in memory from
+      it returns NIHIL only when volumen or piscina is NIHIL (it
+      allocates with piscina_allocare, which exits when memory runs
+      out). The index is rebuilt in memory from
       this volume's own acts at open time. Walk it with
       navigator_articulorum_numerus and navigator_articulus(b, k) (creation
       order, NIHIL out of range), or look one up by canonical URL with

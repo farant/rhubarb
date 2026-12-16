@@ -1,0 +1,45 @@
+<interrogationes unitas="fons_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show every glyph of the built-in 6x8 font on screen?
+    <responsum symbolum="fons_visus_creare fons_visus_reddere fons_visus_init FonsVisus" via="lib/schirmata.c lib/concha.c">Create
+      the widget once with fons_visus_creare(piscina) (NIHIL only when
+      the piscina is NIHIL or allocation fails), then each frame call
+      fons_visus_reddere(visus, tabula, x, y, latitudo, altitudo,
+      scala, focused). x, y, latitudo and altitudo are in CHARACTER
+      cells, each 6 by 8 pixels times scala. It fills the rectangle
+      with the theme background, then draws a title, a 0-F column
+      header, a 16 by 16 grid of glyphs 0x00 to 0xFF with row labels,
+      a legend and the four code ranges. focused is ignored, and the
+      grid is drawn at a fixed size, so a rectangle that is too small
+      is simply overdrawn past its edge. In the app the widget is
+      reached by the $fons command, which fons_visus_init registers in
+      the command registry (concha calls it); schirmata creates the
+      instance.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the app's memory grow while the font viewer is on screen?
+    <responsum symbolum="fons_visus_reddere delineare_creare_contextum" via="lib/fons_visus.c">Every
+      call to fons_visus_reddere allocates a new ContextusDelineandi
+      with delineare_creare_contextum from the piscina given at
+      creation, and an arena never frees single allocations, so each
+      frame adds a small block until that piscina is reset or
+      destroyed. Also note the function reads visus-&gt;piscina before
+      any check, so a NIHIL visus crashes; only a NIHIL tabula returns
+      quietly.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I scroll the font viewer or save its state?
+    <responsum symbolum="fons_visus_tractare_eventum fons_visus_salvare_status fons_visus_carcare_status" via="include/fons_visus.h">No.
+      fons_visus_tractare_eventum always returns FALSUM, and the
+      scroll_y field in FonsVisus is never read or changed.
+      fons_visus_salvare_status and fons_visus_carcare_status exist
+      only so the widget fits the common widget lifecycle; they do
+      nothing. Despite the header, no hex code is drawn under each
+      glyph; only the row (high nibble) and column (low nibble) labels
+      give the code.</responsum>
+  </interrogatio>
+
+</interrogationes>

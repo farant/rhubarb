@@ -55,7 +55,7 @@
       sets visa[cell] to 1 where reached, and returns the count. It
       returns 0 (and visa all 0) if the body cannot stand at the start.
       The piscina is only scratch for the walk. The same visa array
-      can be passed to mundus_mappa_pingere to colour unreached cells
+      can be passed to mundus_mappa_pingere to colour unreached walkable cells
       pink.</responsum>
   </interrogatio>
 

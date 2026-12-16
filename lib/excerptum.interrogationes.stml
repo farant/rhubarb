@@ -34,8 +34,9 @@
   <interrogatio genus="cur">
     <quaestio! (>why does a very long line show up cut with "..."?
     <responsum symbolum="excerptum_scribere" via="lib/excerptum.c">Above
-      160 BYTES (LATITUDO_MAXIMA in lib/excerptum.c) only a window of
-      about 40 bytes either side of the span is printed, with three
+      160 BYTES (LATITUDO_MAXIMA in lib/excerptum.c) only a window is
+      printed: from 40 bytes before initium to 40 bytes after finis,
+      but at least 160 bytes wide, with three
       dots where it was cut. Minified html and one-line css made full
       lines useless in the terminal. The marker line walks from the
       same window start, so the caret stays in the right column. The

@@ -12,8 +12,9 @@
       group, magnitudines[g] its size, and primus[g] the first row of
       group g, which is how you name a group (the partition carries no
       labels; read the value at row primus[g]). All memory comes from
-      the piscina. NIHIL means a NIHIL array with numerus above 0 or no
-      memory; numerus 0 gives an empty partition.</responsum>
+      the piscina. NIHIL means a NIHIL piscina or a NIHIL array with numerus
+      above 0; running out of memory exits the process (piscina_allocare
+      is fatal), it does not return NIHIL. numerus 0 gives an empty partition.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">

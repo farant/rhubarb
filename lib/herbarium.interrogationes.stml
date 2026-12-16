@@ -1,0 +1,59 @@
+<interrogationes unitas="herbarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save surprising API responses to disk while my client runs?
+    <responsum symbolum="herbarium_optiones_ordinariae herbarium_aperire herbarium_vectura HerbariumOptiones" via="include/herbarium.h">Start
+      from herbarium_optiones_ordinariae() (all zero), set directorium,
+      then herbarium_aperire(piscina, pointer to the options). It creates
+      directorium/specimina and returns NIHIL when directorium is NIHIL,
+      the path is too long, or the folder cannot be made. Wrap your
+      transport with herbarium_vectura(herbarium, http_vectura_ordinaria())
+      and call http_vectura_exsequi through it as usual. If herbarium is
+      NIHIL the wrapper returns your transport unchanged, so a failed
+      open just means no capture. The response is passed through
+      untouched. It is pressed when its status is at least
+      status_minimus (0 means 400), or, below that, when your iudex
+      callback returns a non-empty reason. Write errors are reported
+      once on stderr and never break the request. Use
+      herbarium_premere to press one by hand with your own reason; it
+      does not check the status. For streaming, use
+      herbarium_vectura_rivi, which judges the whole response after the
+      stream ends.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the same kind of error response not get saved twice?
+    <responsum symbolum="herbarium_clavis_sceleti HerbariumClavis HerbariumOptiones" via="lib/herbarium.c">Each
+      response gets a key; the default key (herbarium_clavis_sceleti)
+      is the status plus the SHAPE of the JSON body (keys and types,
+      sorted, values dropped), or status + content-type + a length class
+      for non-JSON. The file name is the SHA-256 of that key. Up to
+      variantes_maximae files per key are kept (0 means 3), named
+      hex-1.json, hex-2.json and so on. A new variant is written only
+      when its body differs from every saved one after masking: runs of
+      12 or more word characters containing a digit become @, other
+      digit runs become #, so ids and counts alone do not make a new
+      variant. Every sighting, saved or not, appends one line to
+      index.jsonl (variantes_index 0 = not saved). Pass your own clavis
+      function in the options to change what counts as the same kind.
+      Only a fixed list of headers plus capita_admissa (compared in
+      lower case) is stored.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I replay saved responses in a test without the network?
+    <responsum symbolum="herbarium_enumerare herbarium_reddens herbarium_reddens_rivi HerbariumSpecimen" via="include/herbarium.h">Call
+      herbarium_enumerare(piscina, directorium) with the same folder you
+      captured into (it reads directorium/specimina itself); it returns
+      a Xar of HerbariumSpecimen sorted by key then variant, empty when
+      the folder is missing. Pass it to herbarium_reddens(piscina, xar)
+      to get an HttpVectura. Each call returns the next specimen in
+      order (status, stored headers, body verbatim) and ignores the
+      request you send, so order your calls to match. After the last
+      one it fails with HTTP_ERROR_CONNEXIO and the text herbarium
+      exhaustum. herbarium_reddens_rivi does the same for streams,
+      feeding a 2xx body to your callback in 7-byte pieces so
+      incremental readers get split boundaries.</responsum>
+  </interrogatio>
+
+</interrogationes>

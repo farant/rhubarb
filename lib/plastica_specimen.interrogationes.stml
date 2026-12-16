@@ -18,7 +18,7 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how do I check that a walk cycle does not sink into the ground or slide its feet?
     <responsum symbolum="plastica_metiri_motum PlasticaMensuraeMotus plastica_metiri_lapsum PLASTICA_MOTUS_CELERITAS PLASTICA_MOTUS_STATURA" via="lib/plastica_motus.worklog.md">plastica_metiri_motum(statua,
-      cyclus, and mensurae, piscina) samples the cycle at XXXII equal
+      cyclus, &amp;mensurae, piscina) samples the cycle at XXXII equal
       instants: infimum_minimum below 0 means the figure sinks,
       infimum_maximum above 0 means it is entirely airborne at some
       point, and hiatus_suturae is how far any vertex is between start

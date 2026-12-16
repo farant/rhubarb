@@ -34,9 +34,10 @@
       fictio_textus(sors, minimum, maximum, alphabetum, piscina) picks
       a length in RUNES (code points) in [minimum, maximum] and draws
       runes from the UTF-8 alphabetum; NIHIL means a to z. Only the
-      first 256 runes of the alphabet are used. fictio_integer and
-      fictio_numerus return a value in the inclusive range;
-      fictio_integer returns minimum when minimum is not below maximum.
+      first 256 runes of the alphabet are used. fictio_integer returns
+      a value in the inclusive range [minimum, maximum], fictio_numerus
+      one in [minimum, maximum); both return minimum when minimum is
+      not below maximum.
       fictio_eligere picks from a NIHIL-terminated array of strings and
       returns NIHIL for a NIHIL array.</responsum>
   </interrogatio>

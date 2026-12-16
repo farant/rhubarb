@@ -10,7 +10,8 @@
       without the separators (no '?' or '#'). Gotcha: portus is
       URI_PORTUS_NULLUS (0) when the URL names no port - the default
       is NOT filled in. Use uri_portus_default(uri.schema) for that
-      (https 443, http 80, ftp 21, anything else 0). IPv6 hosts keep
+      (https 443, http 80, ftp 21, ssh 22, wss 443, ws 80, anything
+      else 0). IPv6 hosts keep
       their brackets ([::1]). Nothing is percent-decoded.</responsum>
   </interrogatio>
 

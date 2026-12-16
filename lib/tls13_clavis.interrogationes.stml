@@ -6,7 +6,8 @@
       secretum, titulus, contextus, ctx_n, exitus, mensura) with the
       label WITHOUT the "tls13 " prefix (the function adds it);
       contextus NIHIL with ctx_n 0 is empty. It returns FALSUM if the
-      label or context is longer than CCLV. genus is TLS13_SHA256 or
+      full label (with the "tls13 " prefix, so a label over CCXLIX) or
+      the context is longer than CCLV. genus is TLS13_SHA256 or
       TLS13_SHA384 and picks the hash; tls13_hash_mensura gives XXXII or
       XLVIII. You provide every output buffer: TLS13_HASH_MAXIMUS
       bytes is always enough for a secret or a hash. The functions are
@@ -17,7 +18,8 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how do I keep the handshake transcript hash, including after a HelloRetryRequest?
     <responsum symbolum="tls13_transcriptum_creare tls13_transcriptum_addere tls13_transcriptum_digerere tls13_transcriptum_hrr">tls13_transcriptum_creare(genus,
-      piscina) (NIHIL for an unknown genus or an exhausted piscina),
+      piscina) (NIHIL for an unknown genus; it uses piscina_allocare,
+      which exits the process on an exhausted piscina),
       then tls13_transcriptum_addere each handshake message WITH its
       4-byte header, in order. tls13_transcriptum_digerere writes the
       running hash without changing the state, so you can keep adding.

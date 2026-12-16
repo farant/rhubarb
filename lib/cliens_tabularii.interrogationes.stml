@@ -21,10 +21,10 @@
   <interrogatio genus="cur">
     <quaestio! (>why does a call fail at once when the daemon is down?
     <responsum symbolum="cliens_tabularii_vocare ClientTabularii" via="lib/cliens_tabularii.c">Start-if-absent
-      happens only ONCE per client. The first failed connect runs the
-      launcher in the background with -portus and retries every 200 ms
-      for mora_excitationis_ms (5 s by default), then sets
-      ClientTabularii.genitus. After that a failed connect returns
+      happens only ONCE per client. The first failed connect sets
+      ClientTabularii.genitus, runs the launcher in the background with
+      -portus and retries every 200 ms for mora_excitationis_ms (5 s by
+      default). After that a failed connect returns
       immediately, because waiting again would freeze a blocking UI
       handler for seconds on every call. genitus lives in the struct,
       not in a static, so two clients in one process can serve

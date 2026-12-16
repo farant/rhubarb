@@ -1,0 +1,51 @@
+<interrogationes unitas="pictor_figurae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hook the pictor drawing figures into a figura registry?
+    <responsum symbolum="pictor_figurae_registrare PictorFigurae" via="lib/pictor_applicatio.c">Fill
+      a PictorFigurae that outlives the registry: doc is the
+      PictorDocumentum being painted, cellula_latitudo and
+      cellula_altitudo the cell margin outside the page (0 means one
+      pixel), and pinacotheca, communia and compositio may be NIHIL
+      when those sources are not in use. Then call
+      pictor_figurae_registrare(reg, thema, pointer to it). It
+      registers five figures under that theme: figura_tabulae for
+      PARTES_TABULA, figura_tituli for PARTES_TITULUS, figura_quadrati
+      for PARTES_BOTTONE, figura_palettae for PARTES_DIALOGUS and
+      figura_prospectus for PARTES_PROSPECTUS. A NIHIL registry or
+      context makes the call do nothing. The registry keeps only the
+      pointer, so the PictorFigurae must stay alive (pictor_applicatio
+      keeps it inside its own state).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what names does pictor_imago_fons turn into pictures?
+    <responsum symbolum="pictor_imago_fons PictorFigurae" via="lib/pictor_figurae.c">It
+      is an ImagoFons callback; ctx must be the PictorFigurae. In
+      order it checks: "pinax:..." goes to the pinacotheca (when one
+      is set), "alienus:..." and "spectatus:..." go to communia (when
+      set), the document's own sigillum in hex returns the document
+      projection, and "glutinatio:&lt;sigillum&gt;" returns the preview
+      of that paste mode while a paste is pending. Anything else, or a
+      NIHIL ctx or document, returns NIHIL. The header comment only
+      mentions the sigillum case. Comparing against the sigillum hex
+      allocates in the document's piscina, so a renderer that calls
+      the source every frame grows that arena.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I choose what a status-line square draws?
+    <responsum symbolum="figura_quadrati" via="include/pictor_figurae.h">Set
+      the component's titulus; figura_quadrati reads only that.
+      "instrumentum:&lt;nomen&gt;" draws a 16 by 16 one-bit icon,
+      "color:&lt;index&gt;" a palette swatch ("color:-1" a cross for none),
+      "exemplar:&lt;n&gt;" a pattern, "magnitudo:&lt;n&gt;" a disc of that
+      diameter (above 16 it prints the number), and "textus:..." centred
+      letters. Ending the titulus with ":electum" draws the margin in
+      the accent colour. The code also accepts three forms the header
+      does not list: "strata:index" (a plain accent bar),
+      "spectatus:..." (the image fills the node, no frame) and
+      "pagina:..." (centred text, no frame).</responsum>
+  </interrogatio>
+
+</interrogationes>

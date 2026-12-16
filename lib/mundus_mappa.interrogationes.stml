@@ -13,7 +13,8 @@
       notarum is 0, and a note outside the table is not drawn. The
       result is an opaque RGBA Imago whose pixels live in the piscina.
       It returns FALSUM and leaves exitus untouched for NIHIL s, exitus
-      or piscina, an empty table, or no memory.</responsum>
+      or piscina, or an empty table (a failed allocation exits the
+      process: piscina_allocare).</responsum>
   </interrogatio>
 
   <interrogatio genus="quid">

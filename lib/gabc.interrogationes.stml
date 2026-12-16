@@ -4,7 +4,8 @@
     <quaestio! (>how do I parse a gabc chant file and walk its neumes?
     <responsum symbolum="gabc_legere gabc_successus gabc_vitia_scribere gabc_figura GabcCantus GabcElementum" via="include/gabc.h">Read
       the file yourself and call gabc_legere(octeti, piscina). It
-      returns a GabcCantus (NIHIL only when memory runs out) with
+      returns a GabcCantus (it allocates with piscina_allocare, so
+      running out of memory exits the process) with
       located errors in vitia; gabc_successus is VERUM when there is no
       VITIUM (warnings are allowed), and gabc_vitia_scribere(cantus,
       via, aedificator) prints them as via:linea:columna lines. Walk

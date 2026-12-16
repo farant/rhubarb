@@ -1,0 +1,56 @@
+<interrogationes unitas="biblia_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the Bible viewer straight at a chapter and verse?
+    <responsum symbolum="biblia_visus_creare biblia_visus_navigare_ad biblia_visus_reddere" via="include/biblia_visus.h">Create
+      the widget with biblia_visus_creare(piscina); it allocates the
+      BibliaVisus in that arena (so it lives as long as the piscina),
+      binds the Douay-Rheims text and starts in the table of contents.
+      It returns NIHIL only for a NIHIL piscina or a failed allocation.
+      Then call biblia_visus_navigare_ad(visus, "Genesis 3:16"). The
+      reference may be "Book", "Book N" or "Book N:V"; numbered books
+      such as "1 Kings" work. The chapter defaults to 1 and is clamped
+      to the book's range, so "Genesis 99" opens the last chapter
+      instead of failing. The call returns FALSUM only when the book
+      name is not found (or the string is empty); it then leaves the
+      view unchanged. On success it leaves the table of contents and,
+      when a verse is given, picks the page that holds it. Each frame,
+      draw with biblia_visus_reddere(visus, tabula, x, y, latitudo,
+      altitudo, scala, focused), where position and size are in
+      characters, not pixels.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does jumping to a verse before the first draw land on the wrong page?
+    <responsum symbolum="biblia_visus_navigare_ad biblia_visus_reddere BibliaVisus" via="lib/biblia_visus.c">Pages
+      depend on the drawing size, which the viewer only learns inside
+      biblia_visus_reddere. If navigare_ad is called with a verse
+      before any draw, it paginates the chapter for an assumed 80 by
+      40 character area to choose the page. When the real area then
+      differs, the next draw re-paginates for the true size but keeps
+      the page index (clamped to the last page), so the verse can be on
+      a neighbouring page. Navigate after the first draw, or navigate
+      again once the size is known. A page never breaks a verse, and a
+      chapter can have at most BIBLIA_PAGINAE_MAXIMUS (64) pages.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep the reader's place across restarts and handle its keys?
+    <responsum symbolum="biblia_visus_salvare_status biblia_visus_carcare_status biblia_visus_tractare_eventum biblia_visus_init" via="lib/biblia_visus.c">Call
+      biblia_visus_salvare_status(visus, repo, "BibliaStatus::0") to
+      write in_toc, liber_currens, capitulum_currens and index_paginae
+      as text properties of a BibliaStatus entity, and
+      biblia_visus_carcare_status with the same id to read them back.
+      Both call the repository's entitas_scaffoldare, so loading an id
+      that was never saved creates an empty entity and leaves the view
+      as it was; neither reports failure. Pass events to
+      biblia_visus_tractare_eventum: in the reading view j and k turn
+      pages, l and h change chapter, and Escape returns to the table of
+      contents (VERUM). In the table of contents a mouse click picks a
+      book, and Escape returns FALSUM so the host screen can close the
+      widget. biblia_visus_init registers the $bible command, which
+      switches to the widget and passes any text after the command on
+      as the reference.</responsum>
+  </interrogatio>
+
+</interrogationes>

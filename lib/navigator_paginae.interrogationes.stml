@@ -4,7 +4,7 @@
     <quaestio! (>how do I turn an extracted article into pages for display?
     <responsum symbolum="navigator_textum_facere NavigatorTextus lector_paginare" via="probationes/probatio_navigator_paginae.c">Call
       navigator_textum_facere(articulus, piscina) on the Articulus (for
-      Wikipedia, from vicipaedia_articulus), then lector_paginare(&t->caput,
+      Wikipedia, from vicipaedia_articulus), then lector_paginare(&amp;t-&gt;caput,
       latitudo, altitudo, piscina) to get a Xar of
       LectorPagina for an area in pixels. The whole article is ONE
       flowing CodexCaput: section titles become CODEX_TITULUS blocks but
@@ -12,8 +12,9 @@
       paragraphs; list items get 2(g-1) spaces plus a bullet; figures are
       dropped and infoboxes go to the side columns, not the main text.
       Links, emphasis and bold come along in t->notae as ArticulusNota
-      offsets into caput.textus. It returns NIHIL only when memory runs
-      out; everything lives in the piscina you pass.</responsum>
+      offsets into caput.textus. It allocates with piscina_allocare, so
+      running out of memory ends the process rather than returning
+      NIHIL; everything lives in the piscina you pass.</responsum>
   </interrogatio>
 
   <interrogatio genus="quid">

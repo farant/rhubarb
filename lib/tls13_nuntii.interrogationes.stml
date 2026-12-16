@@ -10,7 +10,7 @@
       signature algorithms 0403 0503 0804 0805 0806 (and 0401 0501 0601
       for 1.2 servers only), supported_versions 0304, a cookie when
       given, and ALPN when protocolla is set (names of 1 to 255 bytes,
-      else nothing is written). server_name is omitted when hospes is
+      else the whole ClientHello is refused and 0 is returned). server_name is omitted when hospes is
       NIHIL or an IP literal.</responsum>
   </interrogatio>
 

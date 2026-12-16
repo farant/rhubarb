@@ -12,7 +12,7 @@
       Finally vicipaedia_articulus(html, fons, piscina) parses the
       fetched HTML into an Articulus; pass the canonical article URL
       from vicipaedia_url_articuli as fons so relative ./Title links
-      become absolute. It returns NIHIL only when memory runs out.
+      become absolute.
       lib/navigator_petitio.c is the real caller.</responsum>
   </interrogatio>
 

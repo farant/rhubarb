@@ -9,7 +9,7 @@
       figurae, id, clavis, latitudo, altitudo, systemata): id is a scriba
       id unique in the volume (for example c1_notae), clavis is the
       book's key prefix in the volume (for example dies/2026-10-15, at
-      most CHARTA_CLAVIS_MAXIMA bytes), and latitudo x altitudo is the
+      most CHARTA_CLAVIS_MAXIMA - 1 bytes), and latitudo x altitudo is the
       expected place in pixels, used to size new pages. A NIHIL volumen
       returns VERUM but leaves the charta unmounted, and the other calls
       then do nothing. Each frame call charta_umbram_pingere first (flat
