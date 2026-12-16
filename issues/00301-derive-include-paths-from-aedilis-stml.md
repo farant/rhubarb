@@ -5,6 +5,7 @@ slug: derive-include-paths-from-aedilis-stml
 tabularium id: 01M4RNDGCDCXQMK08YVQWN5W01
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-12   last event: 2026-10-12
 tags: aedilis, cursores, portae-declaratae
 within: (none)

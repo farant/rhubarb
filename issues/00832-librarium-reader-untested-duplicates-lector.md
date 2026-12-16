@@ -2,7 +2,7 @@
 # First-generation librarium reader is untested, truncates paths silently, and duplicates lector
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/librarium_lector.c, lib/librarium_visus.c (first-generation plain-text book reader and library browser)

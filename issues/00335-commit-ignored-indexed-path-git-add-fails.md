@@ -5,6 +5,7 @@ slug: commit-ignored-indexed-path-git-add-fails
 tabularium id: 01M50PKWPT9ZRD096C2Y9CK2B8
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: commissio, silva, vendor
 within: (none)

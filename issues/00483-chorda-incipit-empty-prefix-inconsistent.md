@@ -5,6 +5,7 @@ slug: chorda-incipit-empty-prefix-inconsistent
 tabularium id: 01M5GFADYCBCQH61FSAZBGEG1W
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-22   last event: 2026-10-22
 tags: chorda, vitium, horreum
 anchors: symbol chorda_incipit; file lib/chorda.c

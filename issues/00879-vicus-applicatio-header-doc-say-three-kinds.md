@@ -2,7 +2,7 @@
 # vicus_applicatio.h and its doc page say it registers scriba, pictor and terminale; it registers twenty kinds
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/vicus_applicatio.h, docs/bibliothecae/vicus_applicatio.html

@@ -5,6 +5,7 @@ slug: in-house-passkey-webauthn-library
 tabularium id: 01M5XKNB6CKXC34FR4NGEJG8JN
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: identitas, ianua, mobilis, sync
 within: (none)

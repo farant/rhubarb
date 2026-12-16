@@ -2,7 +2,7 @@
 # Values of time, size and id pass through 'long', which is 32 bits on Windows
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: high
 confidence: sure
 area: lib/ (diurna, admonitiones, mensura, mensura_quaestio, norma_stml,

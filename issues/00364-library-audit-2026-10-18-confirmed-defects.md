@@ -5,6 +5,7 @@ slug: library-audit-2026-10-18-confirmed-defects
 tabularium id: 01M56KN2H67CEEZ5FMG4W316A9
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-19
 tags: audit, cimices, sonda, 2026-10-18
 within: none (this ticket is the parent of the audit's tickets)

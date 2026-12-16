@@ -5,6 +5,7 @@ slug: colloquium-lectiones-interpreter-stops
 tabularium id: 01M4XR3N76BTWYCT96G84AV0N8
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-14   last event: 2026-10-23
 tags: colloquium, officina, machinula, lectiones, lacuna
 within: (none)

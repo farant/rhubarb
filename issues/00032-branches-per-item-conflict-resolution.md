@@ -5,6 +5,7 @@ slug: branches-per-item-conflict-resolution
 tabularium id: 01KXPRZ2Z6V1B8B4GTDFBBHQ0W
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-17   last event: 2026-07-17 (no later event)
 tags: gesta, k4, rami
 within: multi-user or worktree usage (a region)

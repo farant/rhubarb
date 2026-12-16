@@ -5,6 +5,7 @@ slug: examen-vectis-gate-tests-stale-binary
 tabularium id: 01M6P6F7WV4YGZTTXN2684956J
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-05   last event: 2026-11-05
 tags: silva, portae, planta, instrumenta-fides
 within: -

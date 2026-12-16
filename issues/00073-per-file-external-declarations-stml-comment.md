@@ -5,6 +5,7 @@ slug: per-file-external-declarations-stml-comment
 tabularium id: 01KYB3NNR46B4HSPE47Y9YJSE9
 kind: parked work
 status: tractum (taken up, in progress)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-24   last event: 2026-07-27
 tags: silva, examen, annotationes, visio, lint
 within: comment annotations (regio)

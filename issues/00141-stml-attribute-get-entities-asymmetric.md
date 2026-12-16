@@ -5,6 +5,7 @@ slug: stml-attribute-get-entities-asymmetric
 tabularium id: 01M16YRSZ5MNMB59JPY59ZJWNX
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-29   last event: 2026-08-29
 tags: stml, attributa, entia, defectus, contractus, documentatio
 within: none

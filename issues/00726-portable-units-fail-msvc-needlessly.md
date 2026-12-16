@@ -2,7 +2,7 @@
 # atomus, aerarium and compilator fail MSVC though they are not platform files by name
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/atomus.c, lib/circulus.c, lib/aerarium.c, lib/aerarium_instrumentum.c, lib/compilator.c

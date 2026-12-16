@@ -2,7 +2,7 @@
 # briar builds through /bin/sh and becomes the program through exec, which does nothing on Windows
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: briar, tools/briar.c, lib/processus

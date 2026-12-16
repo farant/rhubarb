@@ -2,7 +2,7 @@
 # mundus idle time grows without bound as f32 and is cast to int for the frame key
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: guess
 area: lib/mundus.c, lib/mundus_latus.c (bodies on ground; side view)

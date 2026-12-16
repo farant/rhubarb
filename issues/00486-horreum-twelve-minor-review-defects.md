@@ -5,6 +5,7 @@ slug: horreum-twelve-minor-review-defects
 tabularium id: 01M5JBAN6TH55XWF8Y67M7NJ7Q
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-22   last event: 2026-10-22
 tags: horreum, recensio, roboratio
 anchors: lib/horreum.c, lib/horreum_cliens.c, lib/horreum_probatio.c

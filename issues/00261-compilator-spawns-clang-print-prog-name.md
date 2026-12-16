@@ -5,6 +5,7 @@ slug: compilator-spawns-clang-print-prog-name
 tabularium id: 01M41GT7PBG14QZA57932HHD43
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-03   last event: 2026-10-13
 tags: fabrica, compilator, celeritas
 within: (none)

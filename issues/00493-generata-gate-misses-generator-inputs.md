@@ -5,6 +5,7 @@ slug: generata-gate-misses-generator-inputs
 tabularium id: 01M5MX0V036G2D4EEXA88AKFKR
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-23   last event: 2026-10-23
 tags: portae, generata, fabrica, coverage
 within: none

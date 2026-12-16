@@ -5,6 +5,7 @@ slug: smoke-tests-blind-to-new-files
 tabularium id: 01M3BAEC2FPY7JQX3VVWS2XDXX
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-25   last event: 2026-11-02
 tags: porta, caecitas, vexilla
 within: automatic calculation of relevant tests (region)

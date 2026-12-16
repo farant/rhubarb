@@ -5,6 +5,7 @@ slug: legatus-stale-binary-split-warning
 tabularium id: 01KXTY0RMN3ZE7MW1SCFW1HEQH
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-18   last event: 2026-07-18 (no later event)
 tags: legatus, mcp, ergonomia, vigilia
 

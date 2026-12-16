@@ -5,6 +5,7 @@ slug: stml-fragment-pretty-transclusion-coverage
 tabularium id: 01M0GR6Y1T8ZV66Z711ZQMNV50
 kind: wanted (desideratum)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-20   last event: 2026-08-20
 tags: stml, arbor, transclusio, fragmenta, copertura
 within: none

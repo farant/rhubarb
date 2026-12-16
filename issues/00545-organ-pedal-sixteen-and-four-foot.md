@@ -5,6 +5,7 @@ slug: organ-pedal-sixteen-and-four-foot
 tabularium id: 01M600X8AT1QBVDSGC3RCRWNPK
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-28   last event: 2026-10-28
 tags: sonus, instrumenta, choralis
 within: sonus: the sound system (synthesis, mixing, output), spec written in the sexta worktree, PROPOSED (tractum, being worked)

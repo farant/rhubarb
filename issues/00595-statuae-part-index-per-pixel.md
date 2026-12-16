@@ -5,6 +5,7 @@ slug: statuae-part-index-per-pixel
 tabularium id: 01M73GES5JAB80KMCA18HCHKZ4
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-10   last event: 2026-11-10
 tags: statuae, exemplaria, dithering
 within: -

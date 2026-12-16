@@ -5,6 +5,7 @@ slug: porta-linux-new-build-breakages
 tabularium id: 01M56FNM8SV6SAN62SMA8JWP9A
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-18
 tags: linux, porta, portabilitas
 within: none

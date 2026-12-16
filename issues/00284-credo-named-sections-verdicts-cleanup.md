@@ -5,6 +5,7 @@ slug: credo-named-sections-verdicts-cleanup
 tabularium id: 01M4ENBJW8HW7SY1HR7V042JH9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-10
 tags: credo, probationes, machina, conventiones
 within: C89 development stack (area)

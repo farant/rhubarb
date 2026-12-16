@@ -2,7 +2,7 @@
 # probatio_pictor_actiones segfaults intermittently (open since 2026-10-07)
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: reported (from a worklog entry; found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: probationes/probatio_pictor_actiones.c, lib/pictor_actiones.c (the drawing app's action layer)

@@ -5,6 +5,7 @@ slug: chorda-medium-findings-proposed-tests
 tabularium id: 01M5AJCZR9DMCEA7553PF1QZFY
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, chorda, media
 within: "Library audit of 2026-10-18: confirmed defects (critical and

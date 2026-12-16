@@ -2,7 +2,7 @@
 # silva sizes and lays out C types for Apple arm64 only
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: high
 confidence: sure
 area: silva/fontes (silva_c89_semantica.c, systema_c89.h, systema_posix.h)

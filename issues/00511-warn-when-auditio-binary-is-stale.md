@@ -5,6 +5,7 @@ slug: warn-when-auditio-binary-is-stale
 tabularium id: 01M5WZCHFRFY4AWZKV85C174RY
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-26
 tags: ["sonus" "musica" "instrumenta" "auditio"] (stored as split JSON fragments: `["sonus"`, `"musica"`, `"instrumenta"`, `"auditio"]`)
 within: sound: the sound system (synthesis, mixing, output) - spec in the sexta worktree, PROPOSED (parcum, tractum = being worked)

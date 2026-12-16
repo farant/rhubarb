@@ -2,7 +2,7 @@
 # plist.html says escaping is the XML layer's job, but the plist writer escapes text itself
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/plist.html, lib/plist.c

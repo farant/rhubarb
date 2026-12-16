@@ -5,6 +5,7 @@ slug: sessions-and-actors-as-entities
 tabularium id: 01KXPRZGGA7KFDRXPS3Z95G24F
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-17   last event: 2026-07-17 (no later event)
 tags: gesta, k4
 within: multi-user or worktree usage (a region)

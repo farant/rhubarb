@@ -5,6 +5,7 @@ slug: lint-rule-silent-capacity-cap
 tabularium id: 01M4CV47S56X977RGE4G7WY79X
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: knotapel, examen, terminus-tacitus, demo-117
 within: examen - lint (area)

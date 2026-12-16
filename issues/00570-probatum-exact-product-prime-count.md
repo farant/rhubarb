@@ -5,6 +5,7 @@ slug: probatum-exact-product-prime-count
 tabularium id: 01M6FNZHWZC56PCHBTYBHCPHFS
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-03   last event: 2026-11-03
 tags: interpolatio, laqueus, celeritas
 

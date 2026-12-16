@@ -5,6 +5,7 @@ slug: stml-projection-memory-weight
 tabularium id: 01M5EGAWD5NT504BX9ZCR6JC37
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: stml, materia, memoria, xar, perf
 links: none

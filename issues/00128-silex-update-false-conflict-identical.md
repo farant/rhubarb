@@ -5,6 +5,7 @@ slug: silex-update-false-conflict-identical
 tabularium id: 01M0B7RS69P9FD4Q0J4T0AJCZJ
 kind: wanted (desideratum)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-18   last event: 2026-08-18
 tags: silex, renovare, conflictus, instrumenta
 within: none

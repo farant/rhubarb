@@ -2,7 +2,7 @@
 # probatio_navigator.c tests navigator_entitatum, not navigator.c
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: probationes/probatio_navigator.c, lib/navigator_entitatum.c

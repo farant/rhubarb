@@ -5,6 +5,7 @@ slug: tempus-interpolation-wrap-hang-ub
 tabularium id: 01M56KR4Z9EZ1FP9RTWYF9XN7Q
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-18
 tags: audit, tempus, ub, critica
 anchored to: lib/tempus.c

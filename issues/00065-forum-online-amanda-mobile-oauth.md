@@ -5,6 +5,7 @@ slug: forum-online-amanda-mobile-oauth
 tabularium id: 01KY6449PFR12BF6RTSCB8AAAA
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-08-03
 tags: forum, tabulariumd, tcp, visio
 within: family mcp server (regio)

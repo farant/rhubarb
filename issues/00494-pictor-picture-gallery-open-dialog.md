@@ -5,6 +5,7 @@ slug: pictor-picture-gallery-open-dialog
 tabularium id: 01M5N4Y18T57AREHMP0THX7RJB
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-27
 tags: pictor, mobilis, android, compositio, pinacotheca
 within: Mobile apps: the house's own iOS + Android platform layer

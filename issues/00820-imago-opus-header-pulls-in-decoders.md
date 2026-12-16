@@ -2,7 +2,7 @@
 # imago_opus.h includes imago.h, so code that only scales drags in the image decoders
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: include/imago_opus.h (image scale, crop and fill operations)

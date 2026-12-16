@@ -5,6 +5,7 @@ slug: xml-empty-attribute-and-whitespace-loss
 tabularium id: 01M5P06KJ8VZK2J571DDKF59QH
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-24   last event: 2026-10-24
 tags: xml, lector, codex, vitium
 anchors: lib/xml.c

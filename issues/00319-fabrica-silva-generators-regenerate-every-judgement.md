@@ -5,6 +5,7 @@ slug: fabrica-silva-generators-regenerate-every-judgement
 tabularium id: 01M4V479Q4AC64MFXRBADJH96E
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-14
 tags: fabrica, celeritas, cursores-ad-gradus
 within: (none)

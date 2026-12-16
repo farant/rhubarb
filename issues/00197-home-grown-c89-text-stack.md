@@ -5,6 +5,7 @@ slug: home-grown-c89-text-stack
 tabularium id: 01M32SDEXG9Z94100D25WJ915K
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-21   last event: 2026-09-29
 tags: visio, textus, fontes, pdf, unicode, consilium, lapide
 anchored to: project-specs/text-stack-visio.md (path anchor)

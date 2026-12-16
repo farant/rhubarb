@@ -5,6 +5,7 @@ slug: sigillum-finire-padding-inflates-totals
 tabularium id: 01M5AJRA5GAEE255H43FD7DEV2
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, sigillum, media
 within: Library audit of 2026-10-18: confirmed defects (critical +

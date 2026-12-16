@@ -5,6 +5,7 @@ slug: examen-misses-latina-macro-parameter-names
 tabularium id: 01M4CSJ2R7TRRC6PXCJDH2Y6MT
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: examen, silva, latina, instrumenta
 within: (none)

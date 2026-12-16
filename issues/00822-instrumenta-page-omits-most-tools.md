@@ -2,7 +2,7 @@
 # instrumenta.html, the tools catalogue, omits 52 of the 94 programs in tools/
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/instrumenta.html

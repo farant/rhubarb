@@ -5,6 +5,7 @@ slug: first-class-sententiae-addressable-points
 tabularium id: 01KYAJX10HR1EY1AGCQBEANN60
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-24   last event: 2026-07-24
 tags: forum, visio, apps
 within: none

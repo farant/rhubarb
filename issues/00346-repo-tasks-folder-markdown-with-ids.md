@@ -5,6 +5,7 @@ slug: repo-tasks-folder-markdown-with-ids
 tabularium id: 01M51C3CKQR01S244DHMFZB2KA
 kind: wanted (nature: vision)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: tasks, automatio, documentatio, unitates-codicis, visio
 within: (none)

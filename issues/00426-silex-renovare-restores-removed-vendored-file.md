@@ -5,6 +5,7 @@ slug: silex-renovare-restores-removed-vendored-file
 tabularium id: 01M5AJRC4STNZPRCM04PBVFBK1
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, silex, media
 within: Library audit of 2026-10-18: confirmed defects (critical +

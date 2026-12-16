@@ -5,6 +5,7 @@ slug: aedilis-gate-rc1-despite-all-good
 tabularium id: 01M4FAQ24EJ0BSP4NH559CD1ZY
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-09   last event: 2026-10-14
 tags: porta, aedilis, fabrica, commissio, quarta
 within: (none)

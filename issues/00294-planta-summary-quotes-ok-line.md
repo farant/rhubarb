@@ -5,6 +5,7 @@ slug: planta-summary-quotes-ok-line
 tabularium id: 01M4K0M35CSPKSCDR6YHJ1FV3X
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-10   last event: 2026-10-10
 tags: silva, planta, instrumenta, credo
 within: (none)

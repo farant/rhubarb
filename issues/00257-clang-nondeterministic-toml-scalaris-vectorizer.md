@@ -5,6 +5,7 @@ slug: clang-nondeterministic-toml-scalaris-vectorizer
 tabularium id: 01M3ZXPNM80E8Y7S7VR41ACYVJ
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-03   last event: 2026-10-03
 tags: clang, determinismus, fabrica, toml, thesaurus
 within: (none)

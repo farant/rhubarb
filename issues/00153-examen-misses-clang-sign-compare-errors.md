@@ -5,6 +5,7 @@ slug: examen-misses-clang-sign-compare-errors
 tabularium id: 01M1GB2MMJB2AJ2A18MBMMY24T
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-02   last event: 2026-09-02
 tags: silva, examen, codex, clang, oraculum
 within: (none)

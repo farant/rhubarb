@@ -5,6 +5,7 @@ slug: briar-conditional-functions-emitted-into-header
 tabularium id: 01M3PSA0BGRQR5336DT0HHFPWZ
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-29   last event: 2026-09-29
 tags: briar, fabrica, partitio, praeprocessor
 within: briar (region)

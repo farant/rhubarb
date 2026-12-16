@@ -5,6 +5,7 @@ slug: html5lib-oracle-rising-pin
 tabularium id: 01M2KPNTT0R9B3H0H9ZRTW7BEH
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-15   last event: 2026-09-16
 tags: html, oraculum, html5lib, fixurae, lexator, materia
 within: (none)

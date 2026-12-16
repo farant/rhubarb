@@ -2,7 +2,7 @@
 # officina/CLAUDE.md gives the corpus state of 2026-11-30 and does not mention M6
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: officina/CLAUDE.md (documentation)

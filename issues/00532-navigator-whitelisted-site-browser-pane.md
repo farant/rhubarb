@@ -5,6 +5,7 @@ slug: navigator-whitelisted-site-browser-pane
 tabularium id: 01M5Z1Y795167YDQERB889DGG4
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: navigator, vicus, interret, wikipedia, lector
 other fields: natura = visio (a vision)

@@ -5,6 +5,7 @@ slug: knotapel-n7-recut-d106-exact-entropy
 tabularium id: 01M517X2H4WBEJ1WABSKVB0QC9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: knotapel, propositum, audit, D106, KC31
 within: knotapel research (region)

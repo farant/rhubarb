@@ -5,6 +5,7 @@ slug: unicode-letter-digit-category-table
 tabularium id: 01M5FNYERHBGC9TM0YGTGK688S
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: (none)
 within: none

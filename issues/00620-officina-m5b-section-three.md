@@ -5,6 +5,7 @@ slug: officina-m5b-section-three
 tabularium id: 01M9PEM0K849PN0Q6R6J63Z24T
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-13   last event: 2026-12-13
 tags: officina, m5b, sectio-iii
 within: none

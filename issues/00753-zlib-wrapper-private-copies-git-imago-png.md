@@ -2,7 +2,7 @@
 # git.c and imago_png.c keep private zlib/Adler-32 code that flatura now provides
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/git.c, lib/imago_png.c, lib/flatura.c (the house deflate library)

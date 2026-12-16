@@ -5,6 +5,7 @@ slug: stml-true-attribute-equals-bare-boolean
 tabularium id: 01M16XHBE2K13RD1V0BAY6XZW7
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-29   last event: 2026-08-29
 tags: stml, fidelitas, parsator, defectus, vertere, html, oraculum
 within: none

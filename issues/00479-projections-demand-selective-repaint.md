@@ -5,6 +5,7 @@ slug: projections-demand-selective-repaint
 tabularium id: 01M5FJCZ1TRV0JAMSG485RB9Z5
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: (none)
 links: none

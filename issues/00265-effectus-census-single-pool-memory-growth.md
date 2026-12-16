@@ -5,6 +5,7 @@ slug: effectus-census-single-pool-memory-growth
 tabularium id: 01M47MDKKRNC3HNZW7ZHGKA8RD
 kind: defect
 status: (none recorded)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-06   last event: 2026-10-06
 tags: (none)
 within: "effectus slice 2: what a variable HOLDS - values (certain,

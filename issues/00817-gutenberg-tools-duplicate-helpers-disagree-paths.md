@@ -2,7 +2,7 @@
 # Gutenberg tools copy helpers between files and disagree where the mirror lives
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: tools/gutenberg_census.c, gutenberg_index.c, librarium_merge.c, librarium_collector.c

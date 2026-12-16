@@ -5,6 +5,7 @@ slug: silva-includes-resolved-by-basename-not-roots
 tabularium id: 01M50MZ7AP5ASP87B5MRKGC4Q5
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: silva, examen, inclusiones, debitum-instrumenti
 within: (none)

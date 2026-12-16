@@ -2,7 +2,7 @@
 # clonatio's doc page says only the macOS variant exists and that different volumes fail
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/clonatio.html (generated from the ledger inventory)

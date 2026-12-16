@@ -5,6 +5,7 @@ slug: arbor-silently-drops-headers-without-aedilis
 tabularium id: 01M50EEQ0B9G25RKHJVCMNE28N
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: silva, arbor, aequivalentia, silentium
 within: (none)

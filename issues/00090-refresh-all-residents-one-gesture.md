@@ -5,6 +5,7 @@ slug: refresh-all-residents-one-gesture
 tabularium id: 01KYSW0H51H41920MJ2BV0QWX0
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-30   last event: 2026-07-30
 tags: vigilia, mcp, ergonomia, gesta
 within: none

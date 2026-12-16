@@ -5,6 +5,7 @@ slug: oratio-slot-based-classification-umbrae
 tabularium id: 01M1YYN00E7HTWTCR453PV8BEQ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-07   last event: 2026-09-08
 tags: oratio, resolutio, stml-exemplaria, natura, visio
 within: (none)

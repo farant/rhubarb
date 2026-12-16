@@ -5,6 +5,7 @@ slug: arca-household-secrets-daemon
 tabularium id: 01KYAMMMF58FZDX981X0KZJA7H
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-24   last event: 2026-10-08
 tags: visio, tcp, instrumenta, apps
 within: secret management (regio)

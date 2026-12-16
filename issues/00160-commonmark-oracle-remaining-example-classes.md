@@ -5,6 +5,7 @@ slug: commonmark-oracle-remaining-example-classes
 tabularium id: 01M1NBEVM0EF01EDKK8E0E7CJG
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-04   last event: 2026-09-16
 tags: md, oraculum, commonmark, polire
 within: (none)

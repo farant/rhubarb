@@ -5,6 +5,7 @@ slug: plexus-exact-dilatation-stabilized-pattern
 tabularium id: 01M517X4GVDP2D5W1M0VFF141H
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: plexus, dilatatio, hall-yurttas, entropia
 within: "plexus v1: house braid library (words, Artin, Dynnikov, Burau,

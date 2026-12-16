@@ -5,6 +5,7 @@ slug: corpus-tool-full-macro-bodies
 tabularium id: 01KXJ2JJJGDH46ZTQN0QWKBBC4
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: legatus, mcp, messis-2026-07
 within: legati - lsp (the legatus code-intelligence / LSP region)

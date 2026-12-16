@@ -5,6 +5,7 @@ slug: examen-stale-tolera-bearssl-amalgama-includers
 tabularium id: 01M51JJN3J0RY8JCAHGA6V81KK
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-16   last event: 2026-10-16
 tags: examen, tolera, vendor, bearssl, tls13
 within: (none)

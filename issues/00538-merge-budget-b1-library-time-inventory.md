@@ -5,6 +5,7 @@ slug: merge-budget-b1-library-time-inventory
 tabularium id: 01M5ZVY3C8GNH2HHWR7NDRXXK6
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-28
 tags: budget-fusionis, perficientia, agentes
 actor: fran

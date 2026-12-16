@@ -5,6 +5,7 @@ slug: legatus-field-reference-export
 tabularium id: 01KXJ2HNZMCE643HR2DZ82613Z
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: legatus, lsp, silva, messis-2026-07
 within: legati - lsp (the legatus code-intelligence / LSP region)

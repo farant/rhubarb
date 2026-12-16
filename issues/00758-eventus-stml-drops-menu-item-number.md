@@ -2,7 +2,7 @@
 # eventus_stml neither writes nor reads the menu item number, so replayed menu events lose their item
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/eventus_stml.c (events to and from STML replay files)

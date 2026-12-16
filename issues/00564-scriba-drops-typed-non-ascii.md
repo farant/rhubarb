@@ -5,6 +5,7 @@ slug: scriba-drops-typed-non-ascii
 tabularium id: 01M6A47SM66ERREKSR4A1VRN21
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-31   last event: 2026-10-31
 tags: scriba, utf8, chronica
 anchored to: lib/scriba_figurae.c, probationes/probatio_vicus_chronica.c

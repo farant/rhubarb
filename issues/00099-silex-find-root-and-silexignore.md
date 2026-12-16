@@ -5,6 +5,7 @@ slug: silex-find-root-and-silexignore
 tabularium id: 01KZ6CSYMEAERSBJVJJXR42T81
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-04   last event: 2026-09-07
 tags: silex, ergonomia
 within: none

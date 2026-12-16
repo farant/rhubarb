@@ -2,7 +2,7 @@
 # tessera's posix pons and ludus_tessera_currere have no automated test
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: tessera/fontes/tessera_pons_posix.c, ludus_tessera/fontes/ludus_tessera.c

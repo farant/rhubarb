@@ -5,6 +5,7 @@ slug: portable-seam-native-include-annotations
 tabularium id: 01KZ3RDX8BWKWYFAQB51WJ90EJ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-03   last event: 2026-08-03
 tags: silva, examen, annotationes, posix, visio
 within: none

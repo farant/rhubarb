@@ -5,6 +5,7 @@ slug: excubitor-vendored-library-amalgam-edge
 tabularium id: 01KYWC674XTJ7DB9MCRQQG71JP
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-31   last event: 2026-07-31
 tags: excubitor, amalgama, silva, vigilia
 within: none

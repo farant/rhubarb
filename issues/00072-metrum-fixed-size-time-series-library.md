@@ -5,6 +5,7 @@ slug: metrum-fixed-size-time-series-library
 tabularium id: 01KYAMZVFNP83E5PCD76K7WM9E
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-24   last event: 2026-07-24
 tags: visio, instrumenta, apps, perf
 within: Rhubarb libraries (regio)

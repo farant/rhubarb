@@ -2,7 +2,7 @@
 # arx_caeli keeps the old portal relation when a card's destination changes
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/arx_caeli.c (ARX CAELI, the "Cloud Castle" widget app)

@@ -2,7 +2,7 @@
 # The 6x8 and 8x16 bitmap font tables are static in headers, so every including file gets its own copy
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/fons_6x8.h, include/fons_8x16.h (bitmap font data)

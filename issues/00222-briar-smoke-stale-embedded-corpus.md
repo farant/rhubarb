@@ -5,6 +5,7 @@ slug: briar-smoke-stale-embedded-corpus
 tabularium id: 01M3A8VDNFAQZQN8KC5HD15R2M
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-24   last event: 2026-09-24
 tags: briar, fumus, corpus, staleness
 within: thistle files (region)

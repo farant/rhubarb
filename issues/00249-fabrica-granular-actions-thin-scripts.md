@@ -5,6 +5,7 @@ slug: fabrica-granular-actions-thin-scripts
 tabularium id: 01M3WHNQQG6VS8H2CYCBGV2H6Q
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-01   last event: 2026-10-01
 tags: fabrica, visio, slice-2, slice-4, crusta
 within: "Fabrica: the annotation should DECLARE the artifact + recipe,

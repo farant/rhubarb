@@ -5,6 +5,7 @@ slug: declare-augmented-sixth-chords
 tabularium id: 01M600XMEM57KH88VFPJGPN85N
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-28   last event: 2026-10-28
 tags: carmen, acordum, sexta-aucta
 within: sonus: the sound system (synthesis, mixing, output), spec written in the sexta worktree, PROPOSED (tractum, being worked)

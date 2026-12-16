@@ -5,6 +5,7 @@ slug: formator-line-ceiling-deep-indentation
 tabularium id: 01M1FRR1NC0ETQNF0FQBYMMCT0
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-02   last event: 2026-09-02
 tags: formator, silva, instrumenta, fractura, ergonomia
 within: none

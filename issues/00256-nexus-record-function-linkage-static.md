@@ -5,6 +5,7 @@ slug: nexus-record-function-linkage-static
 tabularium id: 01M3ZQ97SP2QCH0JJ6YDV3N9QT
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-03   last event: 2026-10-03
 tags: nexus, silva, legati, instrumenta, documentatio
 within: legati - lsp (region)

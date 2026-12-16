@@ -5,6 +5,7 @@ slug: library-doc-pages-lack-build-action
 tabularium id: 01M512JYAZA5S99X6PZT44JPJA
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: fabrica, generata, docs, unitates-codicis
 within: (none)

@@ -2,7 +2,7 @@
 # The tabulariumd daemon is started through system() with POSIX shell syntax and polled with `sleep 0.2`
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: high
 confidence: sure
 area: gesta/instrumenta (fori), lib/cliens_tabularii, gesta/probationes

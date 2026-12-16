@@ -5,6 +5,7 @@ slug: lightweight-git-head-resolver
 tabularium id: 01M6F4RV64T479TG47AHF582FH
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-02   last event: 2026-11-02
 tags: git, aedilis, budget-fusionis
 anchored to: lib/git.c, tools/aedilis.c

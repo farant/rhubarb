@@ -5,6 +5,7 @@ slug: css-parser-deep-nesting-stack-overflow
 tabularium id: 01M1FAD8CMSH5CDS19AFMTZ6N4
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-01   last event: 2026-09-28
 tags: css, materia, totalitas, defectus, ruina, profunditas, porta
 within: none

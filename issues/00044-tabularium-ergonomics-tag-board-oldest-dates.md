@@ -5,6 +5,7 @@ slug: tabularium-ergonomics-tag-board-oldest-dates
 tabularium id: 01KXTZQG2AXQ3EECVJEMAKR413
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-18   last event: 2026-07-18 (no later event)
 tags: gesta, ergonomia, mcp
 within: mcp ergonomics (a region)

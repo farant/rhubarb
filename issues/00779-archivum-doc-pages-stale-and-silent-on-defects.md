@@ -2,7 +2,7 @@
 # Doc pages for the archived parser libraries are stale or silent on their stubs and known defects
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae (pages for arbor*, arbor2_*, lapifex_glr, lapifex_c89), and the ledger inventory "bibliothecae (include)" they are generated from

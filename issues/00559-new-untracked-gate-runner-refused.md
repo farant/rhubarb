@@ -5,6 +5,7 @@ slug: new-untracked-gate-runner-refused
 tabularium id: 01M654G43BBF48P83VGJZ1VAZ0
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-30   last event: 2026-10-30
 tags: fabrica, portae, commissio, instrumenta
 within: xml_arbor: XML 1.0 + Namespaces 1.0 as the eighth materia client (spec + plan P1-P17 in the sexta worktree) (clausum, closed)

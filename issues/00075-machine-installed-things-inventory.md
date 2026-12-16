@@ -5,6 +5,7 @@ slug: machine-installed-things-inventory
 tabularium id: 01KYBDVYP4AG8T12X7A2A4NBXW
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-25   last event: 2026-07-25
 tags: villa, visio, gesta
 within: villa - cloud asset management (regio)

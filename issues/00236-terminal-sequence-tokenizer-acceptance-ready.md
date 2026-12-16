@@ -5,6 +5,7 @@ slug: terminal-sequence-tokenizer-acceptance-ready
 tabularium id: 01M3MJ8S3C44P3T4QEAETVVE4Q
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-28   last event: 2026-09-28
 tags: tessera, lexemator, 002, vectores
 within: tessera - terminal library (region)

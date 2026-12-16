@@ -5,6 +5,7 @@ slug: migrate-memory-md-into-tabularium
 tabularium id: 01KXJ2VDN2XR75ES091WSE6WE5
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-07-15   last event: 2026-07-15
 tags: gesta, meta, messis-2026-07
 within: none

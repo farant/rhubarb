@@ -5,6 +5,7 @@ slug: saltuarius-v0-1-backlog
 tabularium id: 01KXJ2TZ5MYXKKSEVZWX4F06DG
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: saltuarius, tessera, messis-2026-07
 within: saltuarius - TUI IDE

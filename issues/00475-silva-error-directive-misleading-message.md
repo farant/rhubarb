@@ -5,6 +5,7 @@ slug: silva-error-directive-misleading-message
 tabularium id: 01M5EAXSRRGMZ90TXFX5YS34Z7
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: silva, examen, praeprocessor, sexta
 anchored to: silva/fontes/silva_expandere.c

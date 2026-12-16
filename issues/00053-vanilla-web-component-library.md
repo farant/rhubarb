@@ -5,6 +5,7 @@ slug: vanilla-web-component-library
 tabularium id: 01KY0P5NSE8ERS6KJP9CE1YT12
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-07-20   last event: 2026-07-20 (no later event)
 tags: vitrea, visio
 within: web component implementation (a region)

@@ -5,6 +5,7 @@ slug: branch-aware-search-and-linking
 tabularium id: 01KXPRZV25PZ0M3N7040WN0ZWE
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-17   last event: 2026-07-17 (no later event)
 tags: gesta, k4, rami
 within: storage layer (a region)

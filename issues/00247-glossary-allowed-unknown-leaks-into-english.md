@@ -5,6 +5,7 @@ slug: glossary-allowed-unknown-leaks-into-english
 tabularium id: 01M3Q59TDDSKYNKP1WS08XCMFG
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-29   last event: 2026-09-29
 tags: (stored malformed, as given) ["oratio" "glossarium" "lint"
   "oraculum" "anglica"]

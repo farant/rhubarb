@@ -5,6 +5,7 @@ slug: examen-census-exclude-generated-files
 tabularium id: 01KYQ4H5ZGPRA8WNK26C3X3629
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-29   last event: 2026-07-29
 tags: silva, examen, instrumenta, ergonomia
 within: none

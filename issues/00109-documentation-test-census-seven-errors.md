@@ -5,6 +5,7 @@ slug: documentation-test-census-seven-errors
 tabularium id: 01KZPSA3G1DG67RNHMZEDZKXFV
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-08-10   last event: 2026-08-10
 tags: natura, canon, census, citatio, documentatio
 within: none

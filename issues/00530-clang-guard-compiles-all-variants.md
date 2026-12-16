@@ -5,6 +5,7 @@ slug: clang-guard-compiles-all-variants
 tabularium id: 01M5YXR5NQ590V0Q0X93DMJDR6
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: transformare, fabrica-8, custodia, variantes
 anchored to: silva/transformare.c, materia/instrumenta/oraculum_silvae.c

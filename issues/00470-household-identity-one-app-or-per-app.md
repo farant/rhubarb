@@ -5,6 +5,7 @@ slug: household-identity-one-app-or-per-app
 tabularium id: 01M5D0DVKMFD7JCJD3PTRKZXWG
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-20   last event: 2026-10-20
 tags: identitas, domus, oauth, destructio-cryptographica, rationes,
   consilium

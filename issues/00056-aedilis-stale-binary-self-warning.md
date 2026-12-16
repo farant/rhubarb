@@ -5,6 +5,7 @@ slug: aedilis-stale-binary-self-warning
 tabularium id: 01KY39MSNPVDS01V6855KM3QVT
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-21   last event: 2026-07-21 (no later event)
 tags: aedilis, vigilia, ergonomia
 

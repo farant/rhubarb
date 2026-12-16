@@ -5,6 +5,7 @@ slug: examen-retains-contract-pointer-lifetime
 tabularium id: 01KYCVNJ0HJ77TJ5HQJVK45P9W
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-25   last event: 2026-07-25
 tags: examen, silva, visio, annotationes, lint
 within: none

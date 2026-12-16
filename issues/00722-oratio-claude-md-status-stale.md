@@ -2,7 +2,7 @@
 # oratio/CLAUDE.md status stops at 2026-10-17 under a heading dated 2026-09-08
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: oratio/CLAUDE.md

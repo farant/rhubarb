@@ -5,6 +5,7 @@ slug: migrate-test-failures-to-credo-culpa
 tabularium id: 01M1HS8MD0NVRK9XMWPTW37B08
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-02   last event: 2026-09-02
 tags: credo, probationes, migratio, pythonica
 within: (none)

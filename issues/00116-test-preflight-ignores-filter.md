@@ -5,6 +5,7 @@ slug: test-preflight-ignores-filter
 tabularium id: 01KZYJ7D3341MF5B41VNXF0JS9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-13   last event: 2026-08-13
 tags: probationes, perf, mensura, praevolatus, instrumenta
 within: none

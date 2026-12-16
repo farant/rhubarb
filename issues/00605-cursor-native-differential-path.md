@@ -5,6 +5,7 @@ slug: cursor-native-differential-path
 tabularium id: 01M7DG3S0RCCJW8M9ENHZKJK61
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-14   last event: 2026-11-14
 tags: officina, cursor, m5b, dorsum
 within: compiler (a regio, i.e. an area of the codebase)

@@ -2,7 +2,7 @@
 # Tests needing tmux or openssl fail as ordinary failures instead of a named not-run
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: probationes (vicus, multiplexor, tls, fiducia, apns tests)

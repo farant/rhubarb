@@ -5,6 +5,7 @@ slug: threads-what-concurrency-would-need
 tabularium id: 01KYB7TY5PEAQG2PS77S7ZYY7M
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-24   last event: 2026-09-18
 tags: visio, fundamentum, perf
 within: Rhubarb libraries (regio)

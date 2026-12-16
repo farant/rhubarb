@@ -5,6 +5,7 @@ slug: dependable-c-rules-versus-examen
 tabularium id: 01KYQ1E653VBWZJ1JY9ZAKC4DT
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-29   last event: 2026-07-29
 tags: silva, examen, lint, visio, messis-2026-07
 within: examen - lint (regio)

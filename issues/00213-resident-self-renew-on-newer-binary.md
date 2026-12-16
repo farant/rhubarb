@@ -5,6 +5,7 @@ slug: resident-self-renew-on-newer-binary
 tabularium id: 01M35SD0Q6449M2TVT6AJ5KR1N
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-23   last event: 2026-09-23
 tags: tabularium, vigilia, renovare, consilium, mcp, regio-tabularii
 within: Tabularii project management (region)

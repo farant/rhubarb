@@ -5,6 +5,7 @@ slug: numeral-lints-roman-and-magic-numbers
 tabularium id: 01KXZY762WW981PKY60C8A1WJM
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-09-27
 tags: lint, examen, silva
 within: examen - lint (a region)

@@ -5,6 +5,7 @@ slug: fluxus-provenance-lattice-framework
 tabularium id: 01KYJQ7THMCM2YEVJ7JZFG5R8K
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-27   last event: 2026-07-27
 tags: silva, examen, fluxus, visio, lint, annotationes
 within: none

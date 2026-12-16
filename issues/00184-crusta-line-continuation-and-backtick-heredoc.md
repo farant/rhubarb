@@ -5,6 +5,7 @@ slug: crusta-line-continuation-and-backtick-heredoc
 tabularium id: 01M2PN1VYHTYS0D7C2DFWKFDA2
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-17   last event: 2026-09-17
 tags: crusta, bash, oraculum, lector, P11b, cauda
 within: none

@@ -5,6 +5,7 @@ slug: scribe-worktree-judges-against-main-root
 tabularium id: 01M51JJQQ20P3E2J1SW0YMFJ7P
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: scribe, worktree, instrumenta, examen
 within: (none)

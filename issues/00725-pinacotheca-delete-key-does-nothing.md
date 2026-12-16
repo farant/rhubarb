@@ -2,7 +2,7 @@
 # pinacotheca_visus: the d key reports handled and does nothing (undated TODO)
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/pinacotheca_visus.c (gallery widget)

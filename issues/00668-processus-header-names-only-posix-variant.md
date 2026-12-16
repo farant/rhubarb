@@ -2,7 +2,7 @@
 # processus.h states POSIX behaviour as the contract; the Windows variant differs on four points
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/processus (include/processus.h, lib/processus_windows.c)

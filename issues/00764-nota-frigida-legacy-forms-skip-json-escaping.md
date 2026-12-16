@@ -2,7 +2,7 @@
 # nota_frigida's legacy note and -crea forms paste text into JSON without escaping
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: gesta/instrumenta/nota_frigida.c

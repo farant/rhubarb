@@ -5,6 +5,7 @@ slug: pattern-dither-reuse-between-frames
 tabularium id: 01M71RPAN0GZXVM9SW8W633HYV
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-10   last event: 2026-11-10
 tags: dithering, exemplaria, statuae, celeritas
 within: -

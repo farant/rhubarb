@@ -5,6 +5,7 @@ slug: legatus-lsp-overlay-rows-never-reclaimed
 tabularium id: 01M0NYQGZSF55T8W9R7CHT53XN
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-23   last event: 2026-08-23
 tags: legatus, superpositio, xar, perficientia, lsp, silens
 within: none

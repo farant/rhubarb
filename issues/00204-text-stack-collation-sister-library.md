@@ -5,6 +5,7 @@ slug: text-stack-collation-sister-library
 tabularium id: 01M34TV4Y0HSBCPXPBPMCHKAAE
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-22   last event: 2026-09-22
 tags: textus, consilium, collatio
 nature (alia.natura): consilium (design)

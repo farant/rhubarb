@@ -5,6 +5,7 @@ slug: fabrica-keep-shadow-gate-pass-live
 tabularium id: 01M42E3DXFAVHJAZCE697S2VP7
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-04   last event: 2026-10-07
 tags: fabrica, slice-3, umbra
 within: fabrica - makefile replacement (region)

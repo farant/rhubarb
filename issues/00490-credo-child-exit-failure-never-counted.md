@@ -5,6 +5,7 @@ slug: credo-child-exit-failure-never-counted
 tabularium id: 01M5KPSRY322ZDTESHJEAMK6NH
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-23
 tags: credo, probationes, vacua
 within: none

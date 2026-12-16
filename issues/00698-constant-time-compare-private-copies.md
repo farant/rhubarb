@@ -2,7 +2,7 @@
 # Five private constant-time compares exist beside the public sigillum_aequale
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/custodia.c, lib/admissio.c, lib/communio_servus.c, lib/tls13.c, lib/aead.c; include/sigillum.h

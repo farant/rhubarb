@@ -5,6 +5,7 @@ slug: remote-mcp-oauth-finance-app
 tabularium id: 01M5AQR3GK340HY1EDGKEWKVNA
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-20
 tags: mcp, oauth, remotus, hospitium, lunch-money, nummaria, smaragda,
   fiducia

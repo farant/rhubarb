@@ -5,6 +5,7 @@ slug: fast-pattern-dither-small-speedups
 tabularium id: 01M6WQ20EE99S991TYHM25A6ZP
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-11-08   last event: 2026-11-08
 tags: dithering, exemplaria-velox, celeritas
 within: -

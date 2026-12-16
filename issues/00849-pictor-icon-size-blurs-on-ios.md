@@ -2,7 +2,7 @@
 # pictor's 634 px icon.png does not divide 1024, so the iOS icon is smoothed
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: apps/pictor/icon.png, tools/ios/app.sh

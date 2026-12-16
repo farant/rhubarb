@@ -5,6 +5,7 @@ slug: tabularium-test-stamp-resolution-flaky
 tabularium id: 01M5KS872NNP15TF2MJZ21E392
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-23   last event: 2026-10-23
 tags: gesta, intermittens, probationes
 within: none

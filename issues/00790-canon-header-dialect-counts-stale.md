@@ -2,7 +2,7 @@
 # canon.h counts the house's STML dialects as five and the .stml dialects as four; both counts are dated
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: include/canon.h (STML schema checking)

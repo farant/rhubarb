@@ -5,6 +5,7 @@ slug: generators-run-undeclared-house-tools
 tabularium id: 01M4HTQC94KEZ65WS9HAX6AT0C
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-10   last event: 2026-10-17
 tags: fabrica, arbor-frigida, bootstrap, fabrica-7
 within: (none)

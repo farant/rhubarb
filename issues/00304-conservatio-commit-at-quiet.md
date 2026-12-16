@@ -5,6 +5,7 @@ slug: conservatio-commit-at-quiet
 tabularium id: 01M4SY02ARXXM7Q7ZFWKYQNVSR
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-13
 tags: (none)
 within: (none)

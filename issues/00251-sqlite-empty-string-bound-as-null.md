@@ -5,6 +5,7 @@ slug: sqlite-empty-string-bound-as-null
 tabularium id: 01M3WSVXF827MNJZ0Q9M43BVN7
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-01   last event: 2026-10-01
 tags: scrinium, sqlite, post-1b
 other fields: natura = consilium (a design decision)

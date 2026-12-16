@@ -5,6 +5,7 @@ slug: sexta-review-accompaniment-minor-leftovers
 tabularium id: 01M5XR6Z98JBDXDNKVR015S0AA
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: sonus, comitatus, carmen, partitura, recensio-sextae
 within: sound: the sound system (synthesis, mixing, output) - spec in the sexta worktree, PROPOSED (parcum, tractum = being worked)

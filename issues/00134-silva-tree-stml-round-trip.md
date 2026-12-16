@@ -5,6 +5,7 @@ slug: silva-tree-stml-round-trip
 tabularium id: 01M0DMSTEJYH4TC38AAKWZVM5W
 kind: parked work (parcum)
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-19   last event: 2026-08-24
 tags: silva, stml, serialisatio, fidelitas, speculum, staging
 within: stml (region)

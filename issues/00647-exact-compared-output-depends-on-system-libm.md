@@ -2,7 +2,7 @@
 # Tests digest or byte-compare output that passes through the system math library
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure (that the dependence exists); likely (that a system
   update will one day turn a pin red)

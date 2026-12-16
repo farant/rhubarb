@@ -5,6 +5,7 @@ slug: machinula-reducers-behaviour-as-data
 tabularium id: 01KXNT1ZPFRW9ZQ6BE3BPY8AH0
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-16   last event: 2026-07-16
 tags: gesta, machinula, officina
 within: storage layer

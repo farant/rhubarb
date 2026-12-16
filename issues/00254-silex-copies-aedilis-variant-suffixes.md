@@ -5,6 +5,7 @@ slug: silex-copies-aedilis-variant-suffixes
 tabularium id: 01M3YF6PGA2V31C4DDZEB6V2ET
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-02   last event: 2026-10-02
 tags: silex, briar, aedilis, variantes, duae-sedes
 within: (none)

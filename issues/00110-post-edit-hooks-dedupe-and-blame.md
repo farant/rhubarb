@@ -5,6 +5,7 @@ slug: post-edit-hooks-dedupe-and-blame
 tabularium id: 01KZQ0AE7GA01G0SSHRK28S45D
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-10   last event: 2026-08-10
 tags: unci, examen, censor, ergonomia, lint, instrumenta
 within: none

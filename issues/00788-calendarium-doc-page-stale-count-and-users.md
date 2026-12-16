@@ -2,7 +2,7 @@
 # calendarium_liturgicum doc page gives 24 functions (there are 25) and names calendario_visus as its only user
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/calendarium_liturgicum.html (generated from the bibliothecae inventory ledger)

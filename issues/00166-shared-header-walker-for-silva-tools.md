@@ -5,6 +5,7 @@ slug: shared-header-walker-for-silva-tools
 tabularium id: 01M1Y9FZCGZSD7EXRTDD6PFW6E
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-07   last event: 2026-09-07
 tags: silva, nexus, capita, fixturae, instrumenta, legati
 within: C89 development stack (region)

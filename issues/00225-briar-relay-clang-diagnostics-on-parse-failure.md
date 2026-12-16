@@ -5,6 +5,7 @@ slug: briar-relay-clang-diagnostics-on-parse-failure
 tabularium id: 01M3B1EP2E7F71KYNEZWJTHSQ9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-25   last event: 2026-09-26
 tags: briar, diagnostica, clang, silva
 within: briar (region)

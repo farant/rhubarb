@@ -5,6 +5,7 @@ slug: tabula-render-multi-party-links
 tabularium id: 01KXK33TP6JHS7YP8DKJX433X2
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: gesta, messis-2026-07
 within: mcp ergonomics

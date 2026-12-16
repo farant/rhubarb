@@ -5,6 +5,7 @@ slug: pythonica-gate-speed-split-suite
 tabularium id: 01M4WJ62GAEFWANDS78KPRYJ22
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-14   last event: 2026-10-14
 tags: pythonica, perficientia, portae, analytica
 within: "merge budget: cut the time of merging into main by many small

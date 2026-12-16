@@ -2,7 +2,7 @@
 # silva runs bin/aedilis through popen and a POSIX shell line instead of the house process layer
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: silva/instrumenta/principalia (arbor.c, computus.c), silva/probationes/apparatus.c

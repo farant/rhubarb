@@ -5,6 +5,7 @@ slug: oratio-vocabula-stream-nexus-tsv
 tabularium id: 01M5FEKND716VG7KXT6DAT6SJ0
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: oratio, memoria, credo-v2, nexus
 anchored to: oratio/instrumenta/vocabula.c; symbol oratio_vocabula_symbola

@@ -5,6 +5,7 @@ slug: lsp-publish-shell-and-css-diagnostics
 tabularium id: 01M2RJGTB2ZNNRC3JHN1JT02SS
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-17   last event: 2026-09-17
 tags: legati, lsp, diagnostica, crusta, css, officina
 within: none

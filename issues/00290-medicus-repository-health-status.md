@@ -5,6 +5,7 @@ slug: medicus-repository-health-status
 tabularium id: 01M4ENBVX028ZNT882J38X63VE
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: medicus, conventiones, lint, hamus, fabrica
 within: C89 development stack (area)

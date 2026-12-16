@@ -2,7 +2,7 @@
 # briar, crusta and tessera CLAUDE.md give a stale spec version, gate count and dependency list
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: briar/CLAUDE.md, crusta/CLAUDE.md, tessera/CLAUDE.md

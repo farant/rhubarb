@@ -5,6 +5,7 @@ slug: laqueus-parallel-points-across-workers
 tabularium id: 01M6HMZG0TXHG0X2VZS0XW1CVB
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-03   last event: 2026-11-04
 tags: laqueus, interpolatio, temperley, parallela, L3
 within: -

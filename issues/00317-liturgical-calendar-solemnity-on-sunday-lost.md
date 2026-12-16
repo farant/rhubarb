@@ -5,6 +5,7 @@ slug: liturgical-calendar-solemnity-on-sunday-lost
 tabularium id: 01M4V0QWQ2A6CYS3RY04KC11SH
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-13
 tags: (none)
 within: (none)

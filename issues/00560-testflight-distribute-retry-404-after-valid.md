@@ -5,6 +5,7 @@ slug: testflight-distribute-retry-404-after-valid
 tabularium id: 01M66J1J3DAXVJH7KJXVFWBXZT
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-30   last event: 2026-10-30
 tags: ios, nundinae_apple, testflight
 anchored to: lib/nundinae_apple.c, tools/ios/divulgare.sh

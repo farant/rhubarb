@@ -5,6 +5,7 @@ slug: mobile-apps-ios-android-platform-layer
 tabularium id: 01M5KAM5ATMEGGA7ZTFE577GAS
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-23
 tags: mobilis, ios, android, amazon, visio
 other fields: natura = visio [a vision ticket]

@@ -2,7 +2,7 @@
 # The vendored sqlite compile flags are copied by hand into six build files
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: build scripts (aedilis.stml, compile_tests.sh, gesta/, briar/)

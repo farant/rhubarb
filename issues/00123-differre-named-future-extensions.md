@@ -5,6 +5,7 @@ slug: differre-named-future-extensions
 tabularium id: 01M08X43SHA0W55EAWQ1GZ27PJ
 kind: wanted (desideratum)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-17   last event: 2026-08-17
 tags: silva, differre, differentia, instrumenta
 within: none

@@ -5,6 +5,7 @@ slug: network-slicing-fixture-and-curl-oracle
 tabularium id: 01M3G71YQMDP62N0PKG2JKHFWF
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-27   last event: 2026-09-27
 tags: http, tls, tcp, probationes, oraculum
 within: Rhubarb libraries (region)

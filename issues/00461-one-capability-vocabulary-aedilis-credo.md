@@ -5,6 +5,7 @@ slug: one-capability-vocabulary-aedilis-credo
 tabularium id: 01M5B81737BFGQ0V6KHB7ENE9X
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-20
 tags: conventiones, credo, aedilis, facultas, signa
 within: Conventions as declared data: credo, code generation,

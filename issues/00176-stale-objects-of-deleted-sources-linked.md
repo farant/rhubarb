@@ -5,6 +5,7 @@ slug: stale-objects-of-deleted-sources-linked
 tabularium id: 01M2JZKQQQ7PB4BNB6QPRXE6C1
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-15   last event: 2026-09-15
 tags: cursores, aedificatio, obiecta, rancor, instrumenta
 within: (none)

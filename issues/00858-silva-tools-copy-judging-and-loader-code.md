@@ -2,7 +2,7 @@
 # silva tools carry private copies of examen's judging recipe and the header/file loaders
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: silva/instrumenta, silva/instrumenta/principalia

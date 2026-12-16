@@ -5,6 +5,7 @@ slug: natura-frbr-chain-editions-unlinked
 tabularium id: 01KZA41A2FJV9DH8FSQGVAADEA
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-05   last event: 2026-08-05
 tags: natura, semantica, frbr, vocabularium
 within: none

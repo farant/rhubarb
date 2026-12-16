@@ -5,6 +5,7 @@ slug: reentrant-interpreter-vm
 tabularium id: 01M7DG3NS59S29ZX6PNP8D83X1
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-14   last event: 2026-11-14
 tags: officina, machinula, m5b
 within: compiler (a regio, i.e. an area of the codebase)

@@ -5,6 +5,7 @@ slug: legatus-usage-meter-and-context-tool
 tabularium id: 01KYR4AS0NDZSCW6GN8WQNRM88
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-29   last event: 2026-07-30
 tags: legatus, mcp, instrumenta, ergonomia, visio
 within: none

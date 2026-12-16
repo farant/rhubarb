@@ -2,7 +2,7 @@
 # silva keeps an uncalled canonical LR(1) builder and the dormant lustrum tool
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: silva/instrumenta (silva_generare.c, principalia/lustrum.c)

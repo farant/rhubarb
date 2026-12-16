@@ -2,7 +2,7 @@
 # sputnik_syntaxis reference card is untested and a hand-kept copy of the language and entity API
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/sputnik_syntaxis (side-panel reference card widget)

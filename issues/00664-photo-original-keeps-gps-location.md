@@ -2,7 +2,7 @@
 # imago_photographica keeps the original photo bytes with the camera's GPS block
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: imago_photographica (phone photo intake), imago_exif

@@ -5,6 +5,7 @@ slug: project-pages-in-the-ring
 tabularium id: 01M6N3X641W7TBMYGV22YS401A
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-05   last event: 2026-11-05
 tags: negotia, paginae, adumbratio, pictor
 within: -

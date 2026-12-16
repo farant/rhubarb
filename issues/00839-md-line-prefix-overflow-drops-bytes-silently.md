@@ -2,7 +2,7 @@
 # md_arbor silently drops a line's prefix tokens beyond 160, which would break the byte law
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: guess
 area: md/fontes/md_arbor.c

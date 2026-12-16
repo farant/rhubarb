@@ -5,6 +5,7 @@ slug: fabrica-declare-artifact-recipe-not-path
 tabularium id: 01KZYN4VPZZCVESDP6AY5M4Z17
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-13   last event: 2026-11-04
 tags: aedilis, fabrica, generata, stml, annotationes, atrium, visio,
   staleness

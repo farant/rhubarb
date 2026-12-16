@@ -5,6 +5,7 @@ slug: preflight-misses-stale-generated-inputs
 tabularium id: 01M4YZKPDKH0SE71P003190VQB
 kind: parked work
 status: tractum (in hand, being worked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: commissio, fabrica, praevolatus, briar
 within: (none)

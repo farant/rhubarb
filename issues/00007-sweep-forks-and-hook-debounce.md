@@ -5,6 +5,7 @@ slug: sweep-forks-and-hook-debounce
 tabularium id: 01KXJ2KW1DV3896AE0QK2XN5FX
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-07-15   last event: 2026-07-15
 tags: nexus, perf, silva, messis-2026-07
 within: legati - lsp (the legatus code-intelligence / LSP region)

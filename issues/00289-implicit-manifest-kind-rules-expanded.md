@@ -5,6 +5,7 @@ slug: implicit-manifest-kind-rules-expanded
 tabularium id: 01M4ENBTAJK874KCPA8CPX1F89
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: fabrica, conventiones, praefixa, generatio
 within: fabrica - makefile replacement (area)

@@ -5,6 +5,7 @@ slug: kinds-semantically-typed-relationships
 tabularium id: 01KYAJWSW7DMGNRC4XAWWP1FY1
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-24   last event: 2026-07-24
 tags: forum, gesta, visio, apps
 within: none

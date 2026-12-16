@@ -5,6 +5,7 @@ slug: laboratorium-smoke-flaky-under-load
 tabularium id: 01M0B7RJQPMD2QJDQ60YG5F9BQ
 kind: question (quaestio)
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-08-18   last event: 2026-08-18
 tags: laboratorium, fumus, lapsus, onus
 within: none

@@ -2,7 +2,7 @@
 # vim doc page says the clipboard holds 32 lines; it holds 128 lines of 256 bytes since 2026-10-22
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/vim.html

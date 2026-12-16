@@ -2,7 +2,7 @@
 # specula_macos.c says it serves iOS, but iOS builds take specula_posix.c, a stub there
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/specula_macos.c, lib/specula_posix.c (file watching), tools/ios/app.sh

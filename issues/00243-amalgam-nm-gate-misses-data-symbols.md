@@ -5,6 +5,7 @@ slug: amalgam-nm-gate-misses-data-symbols
 tabularium id: 01M3NMNDTQQ2TXHAAECM08RWX1
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-29   last event: 2026-09-29
 tags: (stored malformed, as given) ["amalgama" "porta" "silva"
   "tessera" "runae"]

@@ -5,6 +5,7 @@ slug: comment-annotations-deeper-c89-types
 tabularium id: 01KXTX7FA3261E985ASTS74MFG
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-18   last event: 2026-07-28
 tags: silva, examen, visio, annotationes, lint
 within: comment annotations (a region)

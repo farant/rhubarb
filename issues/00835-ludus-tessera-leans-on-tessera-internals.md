@@ -2,7 +2,7 @@
 # ludus_tessera restates tessera's width-policy mapping and compiles a source out of tessera/instrumenta
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: ludus_tessera/fontes/ludus_tessera_demissio.c, ludus_tessera/compile_probationes.sh, tessera/instrumenta/musivum

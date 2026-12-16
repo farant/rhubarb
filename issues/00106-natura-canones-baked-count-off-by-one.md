@@ -5,6 +5,7 @@ slug: natura-canones-baked-count-off-by-one
 tabularium id: 01KZGX4ED0618DEGDHRFSMB7TQ
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-08   last event: 2026-08-08
 tags: natura, instrumenta, census, numerus
 within: none

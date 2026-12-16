@@ -2,7 +2,7 @@
 # fasti_nunc returns local time, but callers write it out as UTC
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/fasti.c (calendar and time library); callers lib/herbarium.c,

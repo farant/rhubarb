@@ -5,6 +5,7 @@ slug: cursor-gate-stale-root-archive
 tabularium id: 01M9TQ0JKQAFV94FV61A7K657Q
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-14   last event: 2026-12-14
 tags: officina, cursor, portae, fusio
 anchored to: officina/captare.sh

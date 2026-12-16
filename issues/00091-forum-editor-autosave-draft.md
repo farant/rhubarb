@@ -5,6 +5,7 @@ slug: forum-editor-autosave-draft
 tabularium id: 01KYT4TK13DQHN1GNA598WHPJR
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-30   last event: 2026-07-30
 tags: forum, apps, ergonomia
 within: none

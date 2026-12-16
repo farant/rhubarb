@@ -5,6 +5,7 @@ slug: fasti-epoch-1980-local-time-z
 tabularium id: 01M56KR0M5M39WXT1TM2YWRXRC
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-21
 tags: audit, fasti, tempus, numeri_romani, critica
 anchored to: lib/fasti.c

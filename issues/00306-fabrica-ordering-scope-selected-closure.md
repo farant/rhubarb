@@ -5,6 +5,7 @@ slug: fabrica-ordering-scope-selected-closure
 tabularium id: 01M4SZQZYZ47C9WV5JM78WMEC7
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-13
 tags: fabrica, celeritas, cursores-ad-gradus
 within: (none)

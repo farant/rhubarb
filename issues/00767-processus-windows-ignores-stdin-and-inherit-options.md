@@ -2,7 +2,7 @@
 # processus on Windows silently ignores the introitus (stdin data) and effusio_hereditata options
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/processus_windows.c (running child processes)

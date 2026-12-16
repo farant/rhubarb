@@ -5,6 +5,7 @@ slug: silva-glr-statement-level-error-recovery
 tabularium id: 01M3FNAKW9AC4Q230EP0AE8M4X
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-26   last event: 2026-09-26
 tags: silva, glr, diagnostica, lapide
 within: c89 parser (region); formerly within "Phasis V: silva in

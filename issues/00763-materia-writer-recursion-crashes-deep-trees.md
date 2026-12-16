@@ -2,7 +2,7 @@
 # materia's byte writer and STML projection recurse and crash (SIGSEGV) on deep trees
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run here; the depths below are the house's own measurements)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run here; the depths below are the house's own measurements)
 severity: medium
 confidence: sure
 area: materia/fontes (materia_scribere.c, materia_arbor.c); pinned in html, crusta and toml tests

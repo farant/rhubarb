@@ -2,7 +2,7 @@
 # rete (the local-address lister) has no Windows body, so nothing that pairs a phone by QR can link on Windows
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: rete (include/rete.h, lib/rete_posix.c)

@@ -5,6 +5,7 @@ slug: diagnostics-responses-carry-watch-caution
 tabularium id: 01KYN970YWPNQWCGA7JNX8QKEC
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-28   last event: 2026-07-28
 tags: legatus, mcp, ergonomia, vigilia, instrumenta
 within: none

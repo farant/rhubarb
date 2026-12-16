@@ -5,6 +5,7 @@ slug: officina-m6-step-one-linux-interpreter
 tabularium id: 01M9VDNMRXQ7Y84N2TQHZ00GBB
 kind: parked work
 status: tractum (in hand)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-14   last event: 2026-12-14
 tags: officina, m6, linux
 anchored to: project-specs/officina-m6-plan-1.md

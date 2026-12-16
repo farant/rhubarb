@@ -2,7 +2,7 @@
 # Audit probes are kept after their defect is fixed, so the probe folder no longer says what is open
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: guess
 area: probationes/fixa/sondae_auditus/ (repro probes from the October library audit)

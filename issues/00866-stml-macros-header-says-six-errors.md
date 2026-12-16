@@ -2,7 +2,7 @@
 # stml_macros.h says expansion has six named errors; the enum has 31
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/stml_macros.h (STML macro and template layer)

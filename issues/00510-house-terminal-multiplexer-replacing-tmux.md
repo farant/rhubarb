@@ -5,6 +5,7 @@ slug: house-terminal-multiplexer-replacing-tmux
 tabularium id: 01M5WP72CEB8VF4J4D5N5MZK3A
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-26
 tags: vicus, terminale, multiplexor, quies
 within: none

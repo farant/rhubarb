@@ -5,6 +5,7 @@ slug: organum-legere-sprintf-stack-overflow
 tabularium id: 01M56KRHQJN7XEHZEW9YWCCRKK
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-18
 tags: audit, organum, sprintf, critica
 anchored to: lib/organum.c

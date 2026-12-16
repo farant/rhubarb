@@ -5,6 +5,7 @@ slug: delete-securetransport-after-both-period
 tabularium id: 01M5118WSE0HFQH0DH6775GP4S
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: tls, securetransport
 within: (none)

@@ -5,6 +5,7 @@ slug: tls13-client-identity-mtls-signer
 tabularium id: 01M52HCPSS9F8G46805WWM3G2R
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: tls, tls13, fiducia, mtls
 within: (none)

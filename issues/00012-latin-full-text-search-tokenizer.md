@@ -5,6 +5,7 @@ slug: latin-full-text-search-tokenizer
 tabularium id: 01KXJ2T00W3C6CN2APTAWHHJTW
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-28
 tags: gesta, fts, messis-2026-07
 within: none

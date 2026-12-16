@@ -5,6 +5,7 @@ slug: optchat-vates-endless-conversation-c89
 tabularium id: 01M4CKDZ9HMQSSQG8GCX5ESQM6
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: vates, optchat, llm, api, visio
 within: (none)

@@ -5,6 +5,7 @@ slug: accented-utf8-vowels-in-lyrics
 tabularium id: 01M62BR70ZS0ZZT6TD9HPQGTNN
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-28   last event: 2026-10-28
 tags: ["sonus", "carmen", "verba", "cantus"]  (stored as four
   malformed tag strings: '["sonus"', '"carmen"', '"verba"',

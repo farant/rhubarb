@@ -2,7 +2,7 @@
 # lapifex_generare and lapifex_parsere still call themselves GLR after the GLR engine was archived
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/lapifex_generare.h, lib/lapifex_parsere.c, docs/bibliothecae/lapifex_generare.html

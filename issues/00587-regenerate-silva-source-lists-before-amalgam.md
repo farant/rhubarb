@@ -5,6 +5,7 @@ slug: regenerate-silva-source-lists-before-amalgam
 tabularium id: 01M6SS5RD658YWBMT43HNWETQ3
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-11-07   last event: 2026-11-07
 tags: fabrica, sanare, silva, amalgama, ordo
 within: -

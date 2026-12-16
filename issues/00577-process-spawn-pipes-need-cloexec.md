@@ -5,6 +5,7 @@ slug: process-spawn-pipes-need-cloexec
 tabularium id: 01M6MFYK7GZ22WV99J68RJFQR9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-04   last event: 2026-11-04
 tags: processus, fistula, puncta-parallela
 within: -

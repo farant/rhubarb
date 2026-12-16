@@ -2,7 +2,7 @@
 # Strict aliasing is live at -O2 on gcc/clang and the choice not to disable it is recorded nowhere in the flag table
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: tools/vexilla.sh; callers that reinterpret memory

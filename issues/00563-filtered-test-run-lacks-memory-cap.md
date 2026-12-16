@@ -5,6 +5,7 @@ slug: filtered-test-run-lacks-memory-cap
 tabularium id: 01M67SNDWG7QXGM7YNP1J0DNC3
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-31   last event: 2026-10-31
 tags: memoria, probationes, custos, compile_tests
 

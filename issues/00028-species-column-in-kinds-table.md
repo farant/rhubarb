@@ -5,6 +5,7 @@ slug: species-column-in-kinds-table
 tabularium id: 01KXP1BQJ97NNYVZA77T9Z5MQC
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-16   last event: 2026-07-16
 tags: gesta, k3, perf
 within: mcp ergonomics

@@ -2,7 +2,7 @@
 # The gcc and MSVC test builds do not forbid fused multiply-add by flag
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: tools/linux, tools/windows (test and build runners)

@@ -2,7 +2,7 @@
 # docs/knotapel.html and knotapel/research/README.md state results that claims.md marks fallen
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/knotapel.html, knotapel/research/README.md

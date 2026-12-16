@@ -2,7 +2,7 @@
 # legatus and tabularium keep private copies of the MCP server core that lib/mcp_servus was extracted from
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/mcp_servus.c; officina/instrumenta/legatus.c; gesta/fontes/tabularium.c

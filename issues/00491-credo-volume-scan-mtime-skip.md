@@ -5,6 +5,7 @@ slug: credo-volume-scan-mtime-skip
 tabularium id: 01M5KRE7JF1FSR6TGHWEKCKDDB
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-23
 tags: credo, mensura, optimizatio
 within: none

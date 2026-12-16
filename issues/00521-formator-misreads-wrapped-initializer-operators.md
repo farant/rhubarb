@@ -5,6 +5,7 @@ slug: formator-misreads-wrapped-initializer-operators
 tabularium id: 01M5XM9A8X2B07GR2S8ER986XH
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: formator, silva, sexta
 within: (none)

@@ -5,6 +5,7 @@ slug: comment-bang-opts-out-of-annotations
 tabularium id: 01M2JYJBJ3Y9Y7HP1VCWJCKE80
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-15   last event: 2026-09-15
 tags: silva, annotationes, stml, commentaria, futurum
 within: comment annotations (region)

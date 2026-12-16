@@ -5,6 +5,7 @@ slug: lint-paired-call-obligation-code
 tabularium id: 01KZWF5NZZJKF2Y0J0V53SXT2X
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-13   last event: 2026-08-13
 tags: (none recorded; see the record note below)
 within: examen - lint (a region of the house)

@@ -5,6 +5,7 @@ slug: music-edit-shows-censura-diff
 tabularium id: 01M5NDMQ7HG4QJJFY8QATJGSC4
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-23
 tags: sonus, musica, emendatio, censura, agentes
 within: sonus: the sound system (synthesis, mixing, output) - spec in

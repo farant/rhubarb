@@ -2,7 +2,7 @@
 # biblia_dr.c is one 4.6 MB string literal, perhaps beyond MSVC's limit
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: guess
 area: lib/biblia_dr.c (Douay-Rheims Bible text tables)

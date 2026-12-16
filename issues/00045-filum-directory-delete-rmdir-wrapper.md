@@ -5,6 +5,7 @@ slug: filum-directory-delete-rmdir-wrapper
 tabularium id: 01KXVF6NSEZCAAX1NHPXE40CSJ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-18   last event: 2026-07-18 (no later event)
 tags: gesta, ergonomia
 

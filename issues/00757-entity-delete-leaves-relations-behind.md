@@ -2,7 +2,7 @@
 # Deleting an entity in entitas_repositorium_impl leaves its relations and back-references in place
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/entitas_repositorium_impl.c (first-generation entity repository)

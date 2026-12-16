@@ -5,6 +5,7 @@ slug: anchors-as-typed-mcp-array
 tabularium id: 01KXJ3FC5EJS1RX5YNSJ2GV9WD
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: gesta, mcp, ergonomia
 within: none

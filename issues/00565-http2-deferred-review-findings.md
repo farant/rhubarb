@@ -5,6 +5,7 @@ slug: http2-deferred-review-findings
 tabularium id: 01M6ACJWH2ZAZKG9PMXDQ9XD55
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-01   last event: 2026-11-01
 tags: http2, recensio, minora
 born from (natum-de): decision "http2 stage I FULFILLED: our own

@@ -5,6 +5,7 @@ slug: oratio-census-without-gold-raw-latin
 tabularium id: 01M2H23T9RE4MCXQ1D8RF8MKYH
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-14   last event: 2026-09-14
 tags: oratio, census, partitio, textus-crudus, futurum
 within: (none)

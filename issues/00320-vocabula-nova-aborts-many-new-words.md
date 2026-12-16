@@ -5,6 +5,7 @@ slug: vocabula-nova-aborts-many-new-words
 tabularium id: 01M4VED4Y8DSQ6RANN2YEH82RN
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-13   last event: 2026-10-13
 tags: oratio, vocabula, lint, ictus
 within: (none)

@@ -2,7 +2,7 @@
 # briar_fabrica.c includes sys/stat.h only to cast a constant to mode_t
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: briar/fontes/briar_fabrica.c

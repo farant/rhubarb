@@ -5,6 +5,7 @@ slug: stml-non-ascii-tag-silent-misparse
 tabularium id: 01KZVA5ZHXF4WVX1BCAGF3WT5A
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-12   last event: 2026-08-12
 tags: stml, unicode, parsatio, refusal-loud, census, latina
 within: none

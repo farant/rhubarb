@@ -5,6 +5,7 @@ slug: process-steps-fetch-and-branch
 tabularium id: 01KXP1AWPGQAYWTVV8QSQCME7K
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-16   last event: 2026-07-16
 tags: gesta, k3
 within: facilitating development

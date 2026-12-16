@@ -5,6 +5,7 @@ slug: lib-git-worktree-and-alternates-gaps
 tabularium id: 01M1JF8ZMDFQMGD9FZ5HSYXRZZ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-03   last event: 2026-09-29
 tags: git, bibliotheca, umbra, lacuna
 within: (none)

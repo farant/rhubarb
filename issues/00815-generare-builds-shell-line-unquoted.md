@@ -2,7 +2,7 @@
 # generare joins directive arguments and file path unquoted into a system() line
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: tools/generare.c (runs `/* generare: */` directives found in C files)

@@ -5,6 +5,7 @@ slug: cross-machine-agents-and-tabularium-mcp
 tabularium id: 01M9GYP2QGVWYXEMZ4J88PDB3S
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-12-10   last event: 2026-12-10
 tags: (none)
 within: none

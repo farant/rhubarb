@@ -5,6 +5,7 @@ slug: corpus-exclusions-silent-drift
 tabularium id: 01KXJ2R0Z1SWJREBZ7M54YJ6CD
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-27
 tags: examen, vectis, silva, messis-2026-07
 within: none

@@ -5,6 +5,7 @@ slug: derived-layers-protocol-canonical-spec
 tabularium id: 01M0BCSP88BNGMMDNWGK19BA95
 kind: parked work (parcum)
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-18   last event: 2026-08-18
 tags: strata-derivata, protocollum, consilium-colorum, regula-trium
 within: IDE (region)

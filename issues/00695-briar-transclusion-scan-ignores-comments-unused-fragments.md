@@ -2,7 +2,7 @@
 # briar treats a `<<#` line inside a C comment or string as a transclusion, and never checks unused fragments
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: briar/fontes/briar_contextus.c

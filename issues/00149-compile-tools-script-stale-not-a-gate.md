@@ -5,6 +5,7 @@ slug: compile-tools-script-stale-not-a-gate
 tabularium id: 01M1FXH2KDNY9K5KC1JZE5QN0C
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-02   last event: 2026-10-16
 tags: tools, aedificatio, asperitates, porta
 within: none

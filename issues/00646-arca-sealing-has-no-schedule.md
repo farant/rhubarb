@@ -2,7 +2,7 @@
 # Nothing runs arca on a schedule: no timer, unit or deploy script seals the volumen
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: arca (bin/arca, tools/arca_*.sh, project-specs/arca-spec.md)

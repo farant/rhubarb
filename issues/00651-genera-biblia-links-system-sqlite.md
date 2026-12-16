@@ -2,7 +2,7 @@
 # tools/genera_biblia.c builds against the system sqlite, not the vendored one
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: tools/genera_biblia.c, compile_genera_biblia.sh

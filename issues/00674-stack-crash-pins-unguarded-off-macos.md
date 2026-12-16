@@ -2,7 +2,7 @@
 # css and toml pin a macOS stack-overflow crash on every platform
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: css/probationes, toml/probationes (debt 01M1FAD8 in materia)

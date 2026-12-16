@@ -5,6 +5,7 @@ slug: natura-missing-append-only-log-genus
 tabularium id: 01KZA4YDGSH6399SBS3XSV34GW
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-05   last event: 2026-08-05
 tags: natura, semantica, volumen, silex, vocabularium
 within: none

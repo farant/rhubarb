@@ -5,6 +5,7 @@ slug: auditio-long-lines-pass-commit-gate
 tabularium id: 01M5YXYTTXV4QATJTRFR781MFZ
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: (none)
 within: sound: the sound system (synthesis, mixing, output) - spec in the sexta worktree, PROPOSED (parcum, tractum = being worked)

@@ -5,6 +5,7 @@ slug: auris-claude-sees-sound-arc
 tabularium id: 01M7JKX7RJFKZT5VX6J5NPE98M
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-16   last event: 2026-11-16
 tags: auris, sonus, sexta
 within: none

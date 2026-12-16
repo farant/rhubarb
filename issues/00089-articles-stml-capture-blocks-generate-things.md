@@ -5,6 +5,7 @@ slug: articles-stml-capture-blocks-generate-things
 tabularium id: 01KYRGEGV4NHJEZ2THF3BBSW9E
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-30   last event: 2026-07-30
 tags: forum, stml, gesta, visio, ergonomia, apps
 within: none

@@ -5,6 +5,7 @@ slug: git-pictor-reads-grow-owner-arena
 tabularium id: 01M5DWCWHCV4Q1Q8Z8767WTA47
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: credo, examen-94, git, pictor, arena, audit-fix
 links: none

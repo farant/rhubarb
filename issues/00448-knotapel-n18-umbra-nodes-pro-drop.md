@@ -5,6 +5,7 @@ slug: knotapel-n18-umbra-nodes-pro-drop
 tabularium id: 01M5AWE2MVWJTFY9Y2NX3AHG53
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: knotapel, proposal, oratio
 within: knotapel research (status not given)

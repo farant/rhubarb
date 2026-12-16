@@ -5,6 +5,7 @@ slug: header-audit-findings-for-review
 tabularium id: 01M9YFSS4G6H1CPG8B0H7ZRSF6
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-16 (UTC; 2026-12-15 local)   last event: same
 tags: auditus-capitum, documentatio, capita
 anchored to: project-specs/auditus-capitum-2026-12-15.md

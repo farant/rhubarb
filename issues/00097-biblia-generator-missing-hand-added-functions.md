@@ -5,6 +5,7 @@ slug: biblia-generator-missing-hand-added-functions
 tabularium id: 01KZ44SP3M9CGTDBVZJS1W087E
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-03   last event: 2026-08-03
 tags: fixa, gesta, lint
 within: none

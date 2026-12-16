@@ -5,6 +5,7 @@ slug: claimed-status-in-step-engine
 tabularium id: 01KXP1C9271824FT857GC3D3QM
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-16   last event: 2026-07-16
 tags: gesta, k3
 within: multi-user or worktree usage

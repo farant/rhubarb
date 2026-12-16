@@ -5,6 +5,7 @@ slug: lint-chorda-termination-const-laundering
 tabularium id: 01KYYXK3H2YE80HEY1ASWNZ877
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-01   last event: 2026-08-01
 tags: examen, fluxus, lint, silva, chorda
 within: none

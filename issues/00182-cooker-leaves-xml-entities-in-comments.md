@@ -5,6 +5,7 @@ slug: cooker-leaves-xml-entities-in-comments
 tabularium id: 01M2NPN6YCWM3GD2KZWHYW10DX
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-16   last event: 2026-09-16
 tags: materia, coctor, crusta, vitium
 within: none

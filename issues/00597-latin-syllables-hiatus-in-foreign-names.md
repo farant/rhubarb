@@ -5,6 +5,7 @@ slug: latin-syllables-hiatus-in-foreign-names
 tabularium id: 01M7ATXW4WY98G7K3JFHSCG8R4
 kind: wanted (genus 'desiderium', a kind the store does not define)
 status: none recorded (no status)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-13   last event: 2026-11-13
 tags: (none)
 within: "psalmodia: psalms sung to the psalm tones - a table of

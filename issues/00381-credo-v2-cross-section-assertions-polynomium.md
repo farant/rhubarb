@@ -5,6 +5,7 @@ slug: credo-v2-cross-section-assertions-polynomium
 tabularium id: 01M5AJBJ6XYJKXSJ5TS21QKBT5
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: credo, migratio, polynomium, decisio
 natura [nature]: consilium (a design decision)

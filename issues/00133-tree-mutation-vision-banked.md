@@ -5,6 +5,7 @@ slug: tree-mutation-vision-banked
 tabularium id: 01M0DKV2K13HCDJ6W17A52CSGK
 kind: parked work (parcum)
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-19   last event: 2026-08-20
 tags: silva, stml, mutatio, quaestio, transformatio, visio
 within: <% mutation tags (region)

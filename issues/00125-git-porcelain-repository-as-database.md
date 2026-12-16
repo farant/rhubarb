@@ -5,6 +5,7 @@ slug: git-porcelain-repository-as-database
 tabularium id: 01M08ZTRK3V3TSAF3EJHXSTTWW
 kind: wanted (desideratum)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-17   last event: 2026-08-18
 tags: git, porcellana, differre, historia, census
 within: none

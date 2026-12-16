@@ -5,6 +5,7 @@ slug: editio-applies-c-format-to-shell
 tabularium id: 01M2KTVFG0S0S3YQJN7PE9KJ8N
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-16   last event: 2026-09-16
 tags: pythonica, editio, formator, sh, vitium
 within: (none)

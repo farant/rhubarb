@@ -5,6 +5,7 @@ slug: natura-project-undertaking-genus
 tabularium id: 01KZGYS87E6ZHG8RXJWZDZJ822
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-08   last event: 2026-08-12
 tags: natura, census, genera, kaos
 within: natura (a region of the house)

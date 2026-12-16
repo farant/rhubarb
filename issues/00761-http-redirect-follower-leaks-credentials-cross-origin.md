@@ -2,7 +2,7 @@
 # http_exsequi_cum_redirectionibus sends Authorization and Cookie to whatever host a redirect names
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/http.c (blocking HTTP/1.1 client)

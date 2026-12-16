@@ -2,7 +2,7 @@
 # vexilla.sh's usage comment still adds -O2 for benchmarks though the table carries it
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: tools/vexilla.sh (the house compiler flag table)

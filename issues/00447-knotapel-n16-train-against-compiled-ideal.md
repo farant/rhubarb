@@ -5,6 +5,7 @@ slug: knotapel-n16-train-against-compiled-ideal
 tabularium id: 01M5AWDV3RG8GGTMZ9FKJCWDDF
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-20
 tags: knotapel, proposal
 within: knotapel research (status not given)

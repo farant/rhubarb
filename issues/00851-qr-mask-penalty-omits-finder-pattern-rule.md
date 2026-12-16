@@ -2,7 +2,7 @@
 # qr mask choice skips penalty rule 3 entirely, and QRModus declares modes never used
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/qr.c, include/qr.h (QR code generation)

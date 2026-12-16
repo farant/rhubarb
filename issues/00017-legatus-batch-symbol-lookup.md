@@ -5,6 +5,7 @@ slug: legatus-batch-symbol-lookup
 tabularium id: 01KXJ2WQ0QRVW4FNGJ69NW8WXR
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: legatus, mcp, messis-2026-07
 within: none

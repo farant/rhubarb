@@ -5,6 +5,7 @@ slug: event-inspector-filter-prints-garbage-bytes
 tabularium id: 01M1G8NN7FZ30GEYA4T6WATBNB
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-02   last event: 2026-09-02
 tags: probatio, persistentia, chorda, eventus, latens
 within: (none)

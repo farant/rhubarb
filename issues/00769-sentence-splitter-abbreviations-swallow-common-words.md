@@ -2,7 +2,7 @@
 # sententia_fissio treats may, no, am, ad, every single letter and more as abbreviations, also before ? and !
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: lib/sententia_fissio.c (English sentence splitter)

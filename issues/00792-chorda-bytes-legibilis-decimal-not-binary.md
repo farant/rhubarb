@@ -2,7 +2,7 @@
 # chorda_ex_bytes_legibilis divides by 1000 though its header examples are 1024-based
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/chorda.c (the house string library)

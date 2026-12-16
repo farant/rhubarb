@@ -2,7 +2,7 @@
 # briar fragment ids accept `@`, the reserved template spelling, and the spec's rule differs from the code
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: briar/fontes/briar_contextus.c, project-specs/briar-spec.md

@@ -2,7 +2,7 @@
 # sententia_paginarium (730 lines, used by librarium_lector) has no test
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/sententia_paginarium.c (paging text by sentence or verse line)

@@ -5,6 +5,7 @@ slug: examen-hook-exclusions-and-merge-doctrine
 tabularium id: 01KY418C5Q18HR4660R5HQST6Z
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-07-27
 tags: examen, mcp, ergonomia
 

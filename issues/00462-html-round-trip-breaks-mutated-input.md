@@ -5,6 +5,7 @@ slug: html-round-trip-breaks-mutated-input
 tabularium id: 01M5BG6Y5BA4ZFQE3J8TR60XY8
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-20   last event: 2026-10-20
 tags: html, materia, rotundatio, totalitas, audit, bibliotheca
 within: library audit 2026-10-18: confirmed bugs (critical + high) -

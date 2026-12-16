@@ -5,6 +5,7 @@ slug: misc-high-symlink-boundary-tombstones-capsula
 tabularium id: 01M56KS58194G9EDYE1DM37RGX
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-18
 tags: audit, filum, multipart, tabula_dispersa, capsula,
   numerus_romanus, alta

@@ -2,7 +2,7 @@
 # briar's symbol lookup finds definitions only in lib/x.c, so client-root and platform symbols answer not-found
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: briar/fontes/briar_symbolum.c (used by tools/briar_spectator.c)

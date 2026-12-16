@@ -5,6 +5,7 @@ slug: step-mockup-revisions-with-cmd-jk
 tabularium id: 01M6RSNZF3HQ1MKQV1J0DGSWJQ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-06   last event: 2026-11-06
 tags: negotia, negotia-paginae, adumbratio, vicus, claves
 within: -

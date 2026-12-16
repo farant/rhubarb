@@ -5,6 +5,7 @@ slug: silva-corpus-suites-peak-memory
 tabularium id: 01M5CQYDD841SBYWY24G7W633E
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-20   last event: 2026-10-20
 tags: silva, memoria, credo-memoria, probationes
 links: none

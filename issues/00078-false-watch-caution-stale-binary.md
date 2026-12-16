@@ -5,6 +5,7 @@ slug: false-watch-caution-stale-binary
 tabularium id: 01KYD189N6SS41PGYXH1YYRS82
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-07-25   last event: 2026-08-03
 tags: (none; see the end of the description)
 within: none

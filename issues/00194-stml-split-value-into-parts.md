@@ -5,6 +5,7 @@ slug: stml-split-value-into-parts
 tabularium id: 01M2VE5HFG6SB9HFD6R74JAVDV
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-18   last event: 2026-09-18
 tags: stml, exemplaria, lint, crusta, split, parse
 within: none

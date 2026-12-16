@@ -5,6 +5,7 @@ slug: formatter-indents-function-after-define-run
 tabularium id: 01M2NNE6WS7560N554V7VCBEHY
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-16   last event: 2026-09-16
 tags: formator, silva, crusta, vitium
 within: none

@@ -5,6 +5,7 @@ slug: fabrica-true-seam-as-library
 tabularium id: 01M4E3KH59K28QNPAC8BCDF4G1
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: fabrica, sutura, bibliotheca, fabrica-6, H4
 within: (none)

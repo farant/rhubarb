@@ -2,7 +2,7 @@
 # r2_instrumentum.c is portable-named but POSIX-only, and its token read stops on EINTR
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure (portability); guess (EINTR)
 area: lib/r2_instrumentum.c (the bin/r2_situla tool for Cloudflare R2)

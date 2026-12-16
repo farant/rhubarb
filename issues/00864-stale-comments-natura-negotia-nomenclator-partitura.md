@@ -2,7 +2,7 @@
 # Stale header comments in natura, negotia, neumae_ductae, nomenclator, partitura and persistentia
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure (persistentia: likely)
 area: include/natura.h, include/negotia.h, include/neumae_ductae.h, lib/nomenclator.c, include/partitura.h, include/persistentia.h

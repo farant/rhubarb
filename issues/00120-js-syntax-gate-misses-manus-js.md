@@ -5,6 +5,7 @@ slug: js-syntax-gate-misses-manus-js
 tabularium id: 01M07X69RVFHJPWS8TSW9S2JW2
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-17   last event: 2026-08-17
 tags: manus, portae, js, laboratorium
 within: none

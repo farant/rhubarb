@@ -2,7 +2,7 @@
 # statua_glb.h says no module outside it knows glTF; statua_glb_scriptor writes glTF too
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/statua_glb.h (GLB model reader)

@@ -5,6 +5,7 @@ slug: process-tests-leave-sleep-processes
 tabularium id: 01M5WB106GKFFXJPPD9SMJFT28
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-26
 tags: probationes, processus, relicti
 within: none

@@ -5,6 +5,7 @@ slug: knotapel-n13-gauge-invariant-path-products
 tabularium id: 01M53WM5Y3J6BWE7W50KVA8DGY
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-17   last event: 2026-10-17
 tags: knotapel, proposal, plexus
 within: knotapel research (region)

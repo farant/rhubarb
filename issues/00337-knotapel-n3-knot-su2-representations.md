@@ -5,6 +5,7 @@ slug: knotapel-n3-knot-su2-representations
 tabularium id: 01M50PQ7MK1DY6WW928YRF7DKP
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: knotapel, propositum, su2, repraesentatio, wirtinger, alexander
 within: knotapel research (region)

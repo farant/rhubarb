@@ -5,6 +5,7 @@ slug: nervus-exact-regions-higher-dimension
 tabularium id: 01M534K917342FEWV163XQK7A9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16
 tags: nervus, knotapel, D129, N6
 within: (none)

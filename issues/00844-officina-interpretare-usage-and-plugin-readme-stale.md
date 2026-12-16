@@ -2,7 +2,7 @@
 # officina: the usage comment of interpretare.sh describes cursor.sh, and the legatus plugin README lists only the v0 methods
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: officina (interpretare.sh; legatus-plugin/README.md)

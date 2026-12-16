@@ -2,7 +2,7 @@
 # docs/bibliothecae/biblia.html says biblia is header-only; lib/biblia.c holds the accessors
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/biblia.html (generated from the bibliothecae inventory ledger)

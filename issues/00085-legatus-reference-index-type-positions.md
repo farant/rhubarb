@@ -5,6 +5,7 @@ slug: legatus-reference-index-type-positions
 tabularium id: 01KYNRC9YYW3QTGDV7M1DDBFXC
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-29   last event: 2026-07-29
 tags: legatus, lsp, ergonomia, instrumenta
 within: none

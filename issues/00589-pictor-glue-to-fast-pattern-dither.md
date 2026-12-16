@@ -5,6 +5,7 @@ slug: pictor-glue-to-fast-pattern-dither
 tabularium id: 01M6WQ1XV104KJDEB8YZG6PWK0
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-08   last event: 2026-11-08
 tags: dithering, exemplaria-velox, pictor
 within: -

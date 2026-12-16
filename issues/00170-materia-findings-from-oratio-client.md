@@ -5,6 +5,7 @@ slug: materia-findings-from-oratio-client
 tabularium id: 01M24Z4Q5YGSSMW2A00DVQJJE6
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-10   last event: 2026-09-15
 tags: materia, oratio, substratum, referentiae, canon, futurum
 within: (none)

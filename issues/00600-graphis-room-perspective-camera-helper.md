@@ -5,6 +5,7 @@ slug: graphis-room-perspective-camera-helper
 tabularium id: 01M7BBCB5Y6WJFQEPRSF1S07FP
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-13   last event: 2026-11-13
 tags: graphis, scaena
 within: -

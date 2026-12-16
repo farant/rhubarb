@@ -5,6 +5,7 @@ slug: mcp-remote-twelve-minor-review-findings
 tabularium id: 01M5D2GHJ7WSH6P3RP54DKCQ2Z
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-20   last event: 2026-10-20
 tags: mcp-remotus, admissio, recensio, minora
 within: family mcp server (region)

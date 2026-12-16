@@ -5,6 +5,7 @@ slug: speculum-deterministic-provenance-under-tests
 tabularium id: 01M4A871B2DR1SRAQ7G7X77ZBE
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-07   last event: 2026-10-07
 tags: fabrica, speculum, porta-aedilis, approximatio
 within: fabrica slice 5: gates as verdicts - common granularity first (causes, enumerations, silva.py outside), then aedilis, fabrica, generata, oratio, pythonica (clausum, closed)

@@ -5,6 +5,7 @@ slug: walking-mode-over-painted-background
 tabularium id: 01M7BBC6A3A4424S0R3ET782W6
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-13   last event: 2026-11-13
 tags: graphis, scaena, mundus
 within: -

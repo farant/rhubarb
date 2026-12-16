@@ -5,6 +5,7 @@ slug: overflow-drops-space-words-merge
 tabularium id: 01M4YPK9YXSMWDBJNGPA7C7K4R
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: tabula_characterum, vim, scriba, transfluxus, spatium
 within: (none)

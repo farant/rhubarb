@@ -2,7 +2,7 @@
 # Libraries and tools in use have no page in docs/bibliothecae (CLASS)
 
 status: open
-verified: partly (page absence checked on disk for every lib/ name listed and for a sample of the others, 2026-12-15 at dd41b2c2e; nothing run)
+evidence level: read (partly (page absence checked on disk for every lib/ name listed and for a sample of the others, 2026-12-15 at dd41b2c2e; nothing run))
 severity: low
 confidence: sure
 area: docs/bibliothecae (and the ledger inventory the pages are generated from)

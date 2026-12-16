@@ -5,6 +5,7 @@ slug: fabrica-vision-evidence-steps-chassis-volumes
 tabularium id: 01M4C6QNNQ7QKRSSKGKKF9ESW3
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-07   last event: 2026-10-07
 tags: fabrica, visio, chassis, volumen, gradus
 within: fabrica - makefile replacement (area)

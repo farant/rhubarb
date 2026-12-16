@@ -5,6 +5,7 @@ slug: norma-v2-stml-and-json-inference
 tabularium id: 01M4EDSN0KZZ9K946DW3MPPK82
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-09
 tags: norma, stml, canon, inferentia, json, schema
 within: (none)

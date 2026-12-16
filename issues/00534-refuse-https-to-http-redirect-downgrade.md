@@ -5,6 +5,7 @@ slug: refuse-https-to-http-redirect-downgrade
 tabularium id: 01M5ZB5VSQN1KS6RJ8GZ3HGZJR
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: http, securitas, redirectio, navigator
 anchored to: symbol http_vocare

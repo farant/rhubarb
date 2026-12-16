@@ -5,6 +5,7 @@ slug: m6-certified-linux-sections
 tabularium id: 01M9VDPK2NN5R2PFBGCB98XYAP
 kind: task
 status: pendens (pending)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-14   last event: 2026-12-14
 tags: (none)
 within: officina M6 step 1: the interpreter on Linux x86-64 (tractum: in hand)

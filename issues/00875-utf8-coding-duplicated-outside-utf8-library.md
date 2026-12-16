@@ -2,7 +2,7 @@
 # entitates_html.c and quaestio.c hand-code UTF-8 encoding and decoding instead of using utf8
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/entitates_html.c, lib/quaestio.c (duplicates of lib/utf8)

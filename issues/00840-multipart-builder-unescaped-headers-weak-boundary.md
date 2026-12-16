@@ -2,7 +2,7 @@
 # multipart builder pastes names unescaped into headers, uses a time-seeded boundary and drops fields silently
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low (no caller today; would be medium the day one appears)
 confidence: sure
 area: lib/multipart.c (multipart/form-data request-body builder)

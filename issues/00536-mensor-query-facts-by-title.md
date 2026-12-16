@@ -5,6 +5,7 @@ slug: mensor-query-facts-by-title
 tabularium id: 01M5ZT11BHENTM1K9XCM5J3KS9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: mensor, analytica, fabrica-8, facta
 within: merge budget: cut merge time on main through many small

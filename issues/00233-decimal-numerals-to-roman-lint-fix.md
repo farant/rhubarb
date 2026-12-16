@@ -5,6 +5,7 @@ slug: decimal-numerals-to-roman-lint-fix
 tabularium id: 01M3GE00CEGFWQADETXR75QCHQ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-27   last event: 2026-09-27
 tags: numerus_romanus, latina.h, formator, examen
 within: formator (region)

@@ -5,6 +5,7 @@ slug: javascript-analyser-house-subset
 tabularium id: 01KY0P4R0VM8EW9BC3SER90J7Y
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-07-20 (no later event)
 tags: grammatica, visio
 

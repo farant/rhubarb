@@ -5,6 +5,7 @@ slug: villa-remote-server-admin-app
 tabularium id: 01KY0P5GG91207AQYZG01FNJRS
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-07-30
 tags: vitrea, visio, tcp
 

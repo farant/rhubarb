@@ -5,6 +5,7 @@ slug: ios-app-script-keeps-stale-icon-tool
 tabularium id: 01M6S855E3PP9XCT253FXRQJV5
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-06   last event: 2026-11-13
 tags: (none)
 within: -

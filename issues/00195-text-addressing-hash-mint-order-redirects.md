@@ -5,6 +5,7 @@ slug: text-addressing-hash-mint-order-redirects
 tabularium id: 01M32P1023ZESYY37MPHKS62X6
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-21   last event: 2026-09-21
 tags: textus, inscriptio, identitas, lapide, oratio, md, visio
 within: "stable textual deep-linking library" (a regio [region], no

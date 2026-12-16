@@ -5,6 +5,7 @@ slug: librarium-collector-stml-not-escaped
 tabularium id: 01M0EEK3YYEYVBWV9BFWD028D5
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-20   last event: 2026-08-20
 tags: stml, entia, librarium, rectum-per-fortunam, latens
 within: none

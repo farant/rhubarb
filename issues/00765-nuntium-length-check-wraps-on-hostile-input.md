@@ -2,7 +2,7 @@
 # nuntium's reader and persistentia_nuntium's log reader check lengths with a sum that wraps
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/nuntium.c, lib/persistentia_nuntium.c

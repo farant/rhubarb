@@ -5,6 +5,7 @@ slug: json-keys-interned-globally-forever
 tabularium id: 01M36508ST90BQ36M4E1X2NGCM
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-23   last event: 2026-09-23
 tags: json, internamentum, memoria, residens
 within: Rhubarb libraries (region)

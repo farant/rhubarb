@@ -5,6 +5,7 @@ slug: branches-folded-state-cache
 tabularium id: 01KXPRZ6JG0T3BXQ23PF0RNB59
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-17   last event: 2026-07-17 (no later event)
 tags: gesta, k4, rami, perf
 within: storage layer (a region)

@@ -5,6 +5,7 @@ slug: conventions-as-declared-data-vision
 tabularium id: 01M4EN9MZQNY09RQKMVRR43654
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: visio, conventiones, generatio, credo, medicus, applicationes
 within: C89 development stack (area)

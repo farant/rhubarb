@@ -5,6 +5,7 @@ slug: manus-typing-keeps-field-focus
 tabularium id: 01M0AG4PQY5YT8TV3D5SEXK0WY
 kind: wanted (desideratum)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-18   last event: 2026-08-18
 tags: manus, vitrea, probationes, laboratorium
 within: none

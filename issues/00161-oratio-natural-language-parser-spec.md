@@ -5,6 +5,7 @@ slug: oratio-natural-language-parser-spec
 tabularium id: 01M1NH3F46XYRCNB7ANF6J8ZKM
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-04   last event: 2026-09-07
 tags: oratio, materia, lingua, partes, vocabularium
 within: oratio - prose parser (region)

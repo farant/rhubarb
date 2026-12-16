@@ -5,6 +5,7 @@ slug: natura-forum-ergonomic-tutorial-ui
 tabularium id: 01KZBGTDG3VY4AQFTVX21G51W5
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-08-06   last event: 2026-08-06
 tags: natura, forum, ergonomia, visio
 within: none

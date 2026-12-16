@@ -5,6 +5,7 @@ slug: decider-arcs-vanish-beyond-one-change
 tabularium id: 01M2KAM07C98KQ7RR9YHCR8HP3
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-15   last event: 2026-09-15
 tags: oratio, decretor, arcus, oraculum, T38
 within: (none)

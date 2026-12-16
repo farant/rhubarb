@@ -5,6 +5,7 @@ slug: subagent-persona-usability-tester
 tabularium id: 01KZYXNTKXJW5GT0Z3KXQ2E707
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-14   last event: 2026-08-14
 tags: manus, apps, probationes, agentes, ergonomia, mensor, visio
 within: manus - UI testing library (a region of the house)

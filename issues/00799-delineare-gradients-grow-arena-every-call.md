@@ -2,7 +2,7 @@
 # delineare's dithered gradients allocate error rows from the context arena on every call
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/delineare.c (QuickDraw-style 2D drawing)

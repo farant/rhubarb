@@ -5,6 +5,7 @@ slug: materia-annotation-decoration-per-comment-kind
 tabularium id: 01M3D25TYWRYG085XTQG63GNNR
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-25   last event: 2026-09-25
 tags: materia, annotationes, excusatio, css
 within: c89 parser (region); formerly within "Phasis V: silva in

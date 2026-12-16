@@ -5,6 +5,7 @@ slug: identity-sentence-splitter-and-normalisation
 tabularium id: 01M34TTTN94K33KTB3ZTWQ3YV0
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-22   last event: 2026-09-22
 tags: textus, consilium, inscriptio, oratio
 nature (alia.natura): consilium (design)

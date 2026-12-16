@@ -5,6 +5,7 @@ slug: aedilis-mtime-staleness-keeps-stale-objects
 tabularium id: 01M5XD21FEJW523NBK03VWJKVB
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-11-04
 tags: aedilis, fabrica, staleness, provenientia, sexta
 anchored to: tools/auditio_struere.sh

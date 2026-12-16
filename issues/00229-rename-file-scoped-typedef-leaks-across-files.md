@@ -5,6 +5,7 @@ slug: rename-file-scoped-typedef-leaks-across-files
 tabularium id: 01M3DEYGVBVYK4WVNKAZ3SFJ3T
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-25   last event: 2026-10-30
 tags: renominare, vitium, silva-migratio
 within: none

@@ -2,7 +2,7 @@
 # arx_caeli, biblia_visus and calendario_visus have no tests
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/arx_caeli.c, lib/biblia_visus.c, lib/calendario_visus.c (first-generation schirmata widgets)

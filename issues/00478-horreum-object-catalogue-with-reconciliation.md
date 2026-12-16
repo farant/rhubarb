@@ -5,6 +5,7 @@ slug: horreum-object-catalogue-with-reconciliation
 tabularium id: 01M5FFT865VVE362RK29V1K5E8
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: horreum, s3, volumen
 within: cloud storage for data in s3 (region)

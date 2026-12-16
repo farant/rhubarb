@@ -5,6 +5,7 @@ slug: knotapel-audit-d85-gauge-fixed-b
 tabularium id: 01M4V060AQPJQ18XC5SRG9DPA5
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-13
 tags: knotapel, audit-proposal
 within: knotapel research (a regio [region], no status)

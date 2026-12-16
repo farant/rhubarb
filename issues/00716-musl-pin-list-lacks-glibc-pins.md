@@ -2,7 +2,7 @@
 # The musl lane's pin list is empty though the glibc list pins six Mac/Android-only files
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: tools/linux (Linux port gate)

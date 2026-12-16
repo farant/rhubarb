@@ -5,6 +5,7 @@ slug: sync-vicus-pictures-to-phones
 tabularium id: 01M64ZQXB33ZP1TWMQTN5H33VK
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-29   last event: 2026-10-29
 tags: communio, pictor, vicus, phase-5-sequel
 

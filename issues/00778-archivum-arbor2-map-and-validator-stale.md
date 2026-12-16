@@ -2,7 +2,7 @@
 # archivum's ARBOR2_MAP.txt gives counts from January, and validate_glr_counts.sh checks a table layout that no longer exists and so passes vacuously
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: archivum/ (ARBOR2_MAP.txt, scripts/validate_glr_counts.sh, lib/arbor2_glr_tabula.c)

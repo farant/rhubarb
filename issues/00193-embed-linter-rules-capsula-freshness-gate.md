@@ -5,6 +5,7 @@ slug: embed-linter-rules-capsula-freshness-gate
 tabularium id: 01M2TZW7Q4MD66CD78PKV98QAX
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-18   last event: 2026-09-18
 tags: crusta, capsula, lintrum, diagnostica, porta
 within: none

@@ -5,6 +5,7 @@ slug: machine-agent-genus-name-deferred
 tabularium id: 01KZFM3GW0B6ZEGK9DHYAX5NRZ
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-08   last event: 2026-08-08
 tags: natura, documentatio, persona, agentes
 within: natura (a region of the house)

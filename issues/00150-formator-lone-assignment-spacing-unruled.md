@@ -5,6 +5,7 @@ slug: formator-lone-assignment-spacing-unruled
 tabularium id: 01M1G1DFXQGXDDNP0BXR5GEXS6
 kind: question (quaestio)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-02   last event: 2026-09-02
 tags: formator, silva, instrumenta, lint, asperitates
 within: none

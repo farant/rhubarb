@@ -5,6 +5,7 @@ slug: text-stack-script-scope-1-0
 tabularium id: 01M34TT6P0M0BMR3E52B8Y868Y
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-22   last event: 2026-09-22
 tags: textus, consilium, scopus, lapide
 nature (alia.natura): consilium (design)

@@ -5,6 +5,7 @@ slug: speed-up-cell-test-under-asan
 tabularium id: 01M5ZW235FX82V667QQ6VRPKWR
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: budget-fusionis, cellae, venenum
 within: Merge budget: cut the time a merge to main takes through many small interventions (single-threaded first) (parcatum, parked)

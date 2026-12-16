@@ -5,6 +5,7 @@ slug: auditio-accept-multiple-song-books
 tabularium id: 01M600Y21F69SGYV7DNQ8JVE89
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-28   last event: 2026-10-28
 tags: auditio, instrumenta
 within: sonus: the sound system (synthesis, mixing, output), spec written in the sexta worktree, PROPOSED (tractum, being worked)

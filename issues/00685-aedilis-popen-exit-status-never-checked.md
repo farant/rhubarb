@@ -2,7 +2,7 @@
 # Callers that read bin/aedilis through popen never check its exit status
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: silva/instrumenta/principalia, silva/probationes (apparatus)

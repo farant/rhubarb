@@ -5,6 +5,7 @@ slug: modal-polyphony-ficta-and-finals
 tabularium id: 01M64ZZV5F15TP6AA0PJYW8414
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-29   last event: 2026-10-29
 tags: musica, censura, polyphonia
 within: sonus: the sound system (synthesis, mixing, output), spec written in the sexta worktree, PROPOSED (tractum, being worked)

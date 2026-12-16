@@ -5,6 +5,7 @@ slug: migrate-runners-off-excubitor-to-compilator
 tabularium id: 01M406DW7G8SW0G7DMBT0W0ZBW
 kind: campaign
 status: aperta (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-03   last event: 2026-10-14
 tags: (none)
 within: "Fabrica: the annotation should DECLARE the artifact + recipe,

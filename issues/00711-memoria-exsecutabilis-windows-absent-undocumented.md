@@ -2,7 +2,7 @@
 # memoria_exsecutabilis has no Windows body and its header does not say so
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/memoria_exsecutabilis_* (executable memory, write-xor-execute)

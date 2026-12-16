@@ -5,6 +5,7 @@ slug: examen-compare-against-signed-subtraction
 tabularium id: 01KYMB424NGX9A6RYEZAVP1NQP
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-28   last event: 2026-07-28
 tags: examen, silva, lint, fluxus, visio
 within: none

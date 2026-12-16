@@ -5,6 +5,7 @@ slug: program-kinds-capabilities-read-log-lint
 tabularium id: 01M3XNM1HNEN8VD3YYPYZDQNCC
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-02   last event: 2026-10-02
 tags: fabrica, slice-2, filum, lint, genera-programmatum, visio
 within: (none)

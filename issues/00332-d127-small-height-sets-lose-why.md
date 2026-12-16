@@ -5,6 +5,7 @@ slug: d127-small-height-sets-lose-why
 tabularium id: 01M4ZVX63JVJ2K2Q9AJFA71WQK
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: knotapel, D127, P1
 within: knotapel research (region)

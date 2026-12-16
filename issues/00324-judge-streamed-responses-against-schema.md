@@ -5,6 +5,7 @@ slug: judge-streamed-responses-against-schema
 tabularium id: 01M4WESG4BBBG1Q08SQ7ZMWPWN
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-14   last event: 2026-10-14
 tags: vates, norma, herbarium, rivus
 within: (none)

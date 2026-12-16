@@ -5,6 +5,7 @@ slug: fabrica-heal-promote-judge-scratch-run
 tabularium id: 01M401V0DA991ZWV52SCH9XZQG
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-03   last event: 2026-10-03
 tags: fabrica, sanare, consilium
 other fields: natura = consilium (a design decision)

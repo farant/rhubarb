@@ -5,6 +5,7 @@ slug: sha-addere-wrap-sigillum-finire-reuse
 tabularium id: 01M56KRPVQ4A905KVKW74EB5QE
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-18
 tags: audit, friatio, sigillum, sha256, alta
 anchored to: lib/friatio.c, lib/sigillum.c

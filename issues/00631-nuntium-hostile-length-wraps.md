@@ -5,6 +5,7 @@ slug: nuntium-hostile-length-wraps
 tabularium id: 01M9YFSP0CQNCJZ9AX4N0VB6TN
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-16 (UTC; 2026-12-15 local)   last event: same
 tags: nuntium, securitas, auditus-capitum
 anchored to: lib/nuntium.c, project-specs/auditus-capitum-2026-12-15.md

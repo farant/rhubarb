@@ -5,6 +5,7 @@ slug: capsule-generator-output-grew-compression-regression
 tabularium id: 01M3TECZMA6723ZR6WSZ38FET2
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-01   last event: 2026-10-01
 tags: capsula, compressio, fabrica, generata
 within: "Fabrica: the annotation should DECLARE the artifact + recipe,

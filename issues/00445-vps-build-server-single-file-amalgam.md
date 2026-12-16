@@ -5,6 +5,7 @@ slug: vps-build-server-single-file-amalgam
 tabularium id: 01M5AKHTDATHF04K09DV8FVKRJ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: aedificatio, linux, amalgama, vps, franus-idea
 within: (none)

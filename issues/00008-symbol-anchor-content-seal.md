@@ -5,6 +5,7 @@ slug: symbol-anchor-content-seal
 tabularium id: 01KXJ2MS5SBBZ1PC21AQ2M8ZAK
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: gesta, legatus, messis-2026-07
 within: facilitating development

@@ -5,6 +5,7 @@ slug: android-gradus-deferred-review-minors
 tabularium id: 01M5KNHX40PBH1TD53Z2SK5CGD
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-23
 tags: android, gradus, recensio, roboratio
 within: none

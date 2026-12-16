@@ -2,7 +2,7 @@
 # manus.c and nundinae_apple.c are kept off Windows by unistd.h includes they do not use
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: lib/manus.c (test "hand" into a live app), lib/nundinae_apple.c (App Store Connect client), tools/windows

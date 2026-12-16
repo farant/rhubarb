@@ -2,7 +2,7 @@
 # Legacy tools still built: eventus_inspector defaults to an absent log; fons_merge overwrites its own input
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: tools/eventus_inspector.c, tools/fons_merge.c, tools/bitsyfont_ad_fons.c

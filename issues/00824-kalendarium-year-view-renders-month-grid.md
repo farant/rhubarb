@@ -2,7 +2,7 @@
 # kalendarium accepts the year view (annus) but draws the month grid under a year title
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/kalendarium.c (calendar pane of vicus), apps/calendarium/organum.stml

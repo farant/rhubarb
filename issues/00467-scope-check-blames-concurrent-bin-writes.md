@@ -5,6 +5,7 @@ slug: scope-check-blames-concurrent-bin-writes
 tabularium id: 01M5BQD228FHCRK0JWXQSH2V4C
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-20   last event: 2026-10-21
 tags: consilium, fabrica, commissio, concurrentia, falsum-fractum
 same kind as: root gate: 'wrote outside its footprint ~/.bin/...' is

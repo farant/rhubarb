@@ -5,6 +5,7 @@ slug: fabrica-trace-remaining-serial-generators
 tabularium id: 01M408HTEKJ5AS0J3N3Y5VFF5D
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-03   last event: 2026-10-03
 tags: fabrica, lectiones, iudicium
 within: (none)

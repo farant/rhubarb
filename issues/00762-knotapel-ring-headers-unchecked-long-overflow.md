@@ -2,7 +2,7 @@
 # knotapel's raqiya, gauss and eisenstein headers multiply in unchecked long
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: knotapel/raqiya/ (raqiya.h, gauss.h, eisenstein.h: exact arithmetic in cyclotomic and Gaussian integer rings)

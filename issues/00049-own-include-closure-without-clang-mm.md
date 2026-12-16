@@ -5,6 +5,7 @@ slug: own-include-closure-without-clang-mm
 tabularium id: 01KY01QF8E7FVFTVSWAZ2F1ZTD
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-07-20 (no later event)
 tags: silva, vigilia, instrumenta, visio
 within: aedilis - dependency calculation (a region)

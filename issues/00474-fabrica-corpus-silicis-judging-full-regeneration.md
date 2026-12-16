@@ -5,6 +5,7 @@ slug: fabrica-corpus-silicis-judging-full-regeneration
 tabularium id: 01M5E2HJRXG1H84C3XB4WP24HW
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: fabrica, mensor, analytica, silex, tempus
 relates to (named in a note): 01M4V479Q4AC64MFXRBADJH96E (generators

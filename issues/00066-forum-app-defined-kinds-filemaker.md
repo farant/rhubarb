@@ -5,6 +5,7 @@ slug: forum-app-defined-kinds-filemaker
 tabularium id: 01KY656BG1TWNQP3NBBD2RAA99
 kind: parked work
 status: tractum (taken up, in progress)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-23   last event: 2026-07-30
 tags: forum, gesta, apps, visio, erp
 within: forum (regio)

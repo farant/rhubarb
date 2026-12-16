@@ -5,6 +5,7 @@ slug: forum-journal-textarea-auto-grow
 tabularium id: 01KZ3Q9B0YFZQ2ARAQE768CS76
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-03   last event: 2026-08-03
 tags: forum, apps, ergonomia
 within: none

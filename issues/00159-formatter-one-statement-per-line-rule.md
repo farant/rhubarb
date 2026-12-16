@@ -5,6 +5,7 @@ slug: formatter-one-statement-per-line-rule
 tabularium id: 01M1N8CFB206K9PYWN64R7EZYA
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-04   last event: 2026-09-04
 tags: formator, pythonica, forma, md
 within: (none)

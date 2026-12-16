@@ -5,6 +5,7 @@ slug: communio-plan5-deferred-small-fixes
 tabularium id: 01M67KW1XRKG2DY1E1VR63ZX36
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-30   last event: 2026-10-30
 tags: communio, plan-5, minora
 anchored to: lib/communio_cliens.c, lib/pictor_communio.c,

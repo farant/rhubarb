@@ -5,6 +5,7 @@ slug: examen-headerless-unannotated-extern-check
 tabularium id: 01KY18REB1MQSE8ZFQ8W9F475T
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-21   last event: 2026-07-21 (no later event)
 tags: examen, aedilis, silva, lint
 relates to (cognatum-cum, this is side b): "Externs declared per file:

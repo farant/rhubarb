@@ -2,7 +2,7 @@
 # macho refuses real fat (universal) binaries because it reads the big-endian fat header in host order
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: lib/macho.c (Mach-O file parser)

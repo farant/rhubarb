@@ -5,6 +5,7 @@ slug: node-table-generator-sources-from-closure
 tabularium id: 01M5ZJ7XWBD5NC9RVM9TH0S53Z
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: aedificatio, tabula_nodorum, aedilis, laqueus
 anchored to: tools/tabula_nodorum_generare.sh, aedificatio.stml

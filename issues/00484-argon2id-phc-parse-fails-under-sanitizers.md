@@ -5,6 +5,7 @@ slug: argon2id-phc-parse-fails-under-sanitizers
 tabularium id: 01M5GFKH01EKR57AEQ3ZQ6TEHK
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-22   last event: 2026-10-22
 tags: custodia, sanitas, ubsan, diurna, insula, nuntium
 anchors: lib/custodia.c, probationes/probatio_custodia.c,

@@ -5,6 +5,7 @@ slug: unknown-test-leaves-tmpdir-scratch
 tabularium id: 01M4K30AM9AS3PVQGCBSYV3QXC
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-10   last event: 2026-10-10
 tags: credo, tmpdir, reliquiae, probationes
 within: (none)

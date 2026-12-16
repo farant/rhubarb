@@ -5,6 +5,7 @@ slug: annotation-named-entities-and-projections
 tabularium id: 01KY470XWJHZN0VXTEYB0YPPZB
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-09-21
 tags: stml, silva, annotationes, visio
 within: comment annotations (regio)

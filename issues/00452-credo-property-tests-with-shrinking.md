@@ -5,6 +5,7 @@ slug: credo-property-tests-with-shrinking
 tabularium id: 01M5B3DH33TYE4CPJPRMQSEVQ1
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: credo, credo-III, proprietates, fuzzing
 within: credo III: the API before the subsystem migration, plus missing

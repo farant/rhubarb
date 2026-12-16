@@ -5,6 +5,7 @@ slug: stml-trivia-model-value-whitespace
 tabularium id: 01M0T5XYC36PHN22WF84ZTWPJZ
 kind: parked work (parcum)
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-24   last event: 2026-08-25
 tags: stml, trivia, formator, captiones
 within: stml (region)

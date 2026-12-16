@@ -2,7 +2,7 @@
 # vindex cannot set a breakpoint inside a test suite's section functions
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: reported (from a worklog entry; found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: officina/instrumenta/principalia/vindex.c (the debugger), officina indicium (debug file)

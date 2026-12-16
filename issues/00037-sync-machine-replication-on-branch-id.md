@@ -5,6 +5,7 @@ slug: sync-machine-replication-on-branch-id
 tabularium id: 01KXPRZMBPVJWEYNV93T7X7XG2
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-17   last event: 2026-07-17 (no later event)
 tags: gesta, k4, fundamentum
 within: multi-user or worktree usage (a region)

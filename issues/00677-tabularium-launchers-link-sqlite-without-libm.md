@@ -2,7 +2,7 @@
 # gesta/tabularium.sh and gesta/frigida.sh link sqlite (FTS5 calls log) without -lm
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: gesta (launcher scripts)

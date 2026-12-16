@@ -5,6 +5,7 @@ slug: stml-pretty-space-recursion-empty-arg
 tabularium id: 01M56KRZYHN5E3STJH57FTMYRC
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-18   last event: 2026-10-18
 tags: audit, stml, stml_macros, alta
 anchored to: lib/stml.c, lib/stml_macros.c

@@ -2,7 +2,7 @@
 # The oratio library reads 25 ORATIO_* environment variables; 12 are undocumented and the test runner does not clear them
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: oratio/fontes (oratio_partes.c, oratio_resolutio.c, oratio_vocabularium_la.c), oratio/compile_probationes.sh

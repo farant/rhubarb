@@ -5,6 +5,7 @@ slug: faq-wave-two-critical-high-findings
 tabularium id: 01M5ACHSKTCGKXVS71FEBPJEPW
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, arbor_syntaxis, arbor2_glr, vicus, imago, memoria, critica
 anchored to: lib/arbor_syntaxis.c, lib/vicus_applicatio.c,

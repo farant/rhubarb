@@ -2,7 +2,7 @@
 # crusta's effectus tool formats census rows and paths with unbounded sprintf into fixed stack buffers
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: crusta/instrumenta/effectus.c (also crusta/instrumenta/mandata_census.c)

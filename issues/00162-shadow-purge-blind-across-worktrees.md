@@ -5,6 +5,7 @@ slug: shadow-purge-blind-across-worktrees
 tabularium id: 01M1QEX3P8K87GA3RJHH9K0CN5
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-05   last event: 2026-09-05
 tags: pythonica, umbra, worktree, briar, concurrentia
 within: (none)

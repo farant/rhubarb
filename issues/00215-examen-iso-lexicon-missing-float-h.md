@@ -5,6 +5,7 @@ slug: examen-iso-lexicon-missing-float-h
 tabularium id: 01M35ZSFX0EYH69X0MG9VXX8G5
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-23   last event: 2026-09-23
 tags: examen, lexicon, silva, float.h
 within: none

@@ -2,7 +2,7 @@
 # manus measures its waits on the wall clock, which can jump
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/manus.c (test "hand" that drives a live app)

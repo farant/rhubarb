@@ -2,7 +2,7 @@
 # tabulariumd turns each accepted socket into stdio streams with dup and fdopen, which Windows cannot do
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: high
 confidence: sure
 area: gesta/instrumenta (tabulariumd_principale.c)

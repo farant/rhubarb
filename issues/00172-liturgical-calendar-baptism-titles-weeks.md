@@ -5,6 +5,7 @@ slug: liturgical-calendar-baptism-titles-weeks
 tabularium id: 01M2C6QN6M99RWPCW0GXQ6S96K
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-13   last event: 2026-09-13
 tags: calendarium, liturgia, kalendarium
 within: (none)

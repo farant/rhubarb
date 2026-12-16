@@ -5,6 +5,7 @@ slug: scene-build-warn-no-world-exit
 tabularium id: 01M7DBR01RAQ6J88SNH42E8D1S
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-14   last event: 2026-11-14
 tags: scaena, ostium, mundus
 within: none

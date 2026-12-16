@@ -5,6 +5,7 @@ slug: gesta-k4-5-core-affordances
 tabularium id: 01KY57P2WDN78M3ZW2MN2ARNAX
 kind: parked work
 status: tractum (taken up, in progress)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-09-22
 tags: gesta, mcp, ergonomia, k4
 within: Tabularii project management (regio)

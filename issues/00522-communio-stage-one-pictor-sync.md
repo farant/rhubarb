@@ -5,6 +5,7 @@ slug: communio-stage-one-pictor-sync
 tabularium id: 01M5XPQMGHR5A14GXZCB9GRTKH
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-28
 tags: communio, sync, mobilis, identitas
 within: Mobile applications: our own platform layer for iOS + Android

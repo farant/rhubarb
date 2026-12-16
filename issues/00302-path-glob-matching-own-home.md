@@ -5,6 +5,7 @@ slug: path-glob-matching-own-home
 tabularium id: 01M4RNDJ713XWJTPZS5D2H5021
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-12   last event: 2026-10-12
 tags: bibliotheca, globus, portae-declaratae, scriba
 within: (none)

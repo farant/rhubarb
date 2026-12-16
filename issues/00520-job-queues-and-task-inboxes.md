@@ -5,6 +5,7 @@ slug: job-queues-and-task-inboxes
 tabularium id: 01M5XKNH2K135EX4M7WBDVDGS7
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: servus, sync
 within: (none)

@@ -2,7 +2,7 @@
 # canon's date value kind accepts impossible dates such as 2026-02-31
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/canon.c (STML schema checking)

@@ -2,7 +2,7 @@
 # MACHO_LC_DYLD_INFO_ONLY lacks parentheses, so comparing with it is always true
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/macho.h (Mach-O parser constants)

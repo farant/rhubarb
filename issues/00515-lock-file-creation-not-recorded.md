@@ -5,6 +5,7 @@ slug: lock-file-creation-not-recorded
 tabularium id: 01M5X9H354YQ3RG2FE5CQAM7QN
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-26
 tags: (none)
 other fields: natura = consilium (a design decision)

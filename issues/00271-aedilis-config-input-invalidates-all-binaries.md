@@ -5,6 +5,7 @@ slug: aedilis-config-input-invalidates-all-binaries
 tabularium id: 01M49YRAXFG78DMXX4TFRVR57Y
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-07   last event: 2026-10-07
 tags: (none)
 within: fabrica - makefile replacement (area)

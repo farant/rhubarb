@@ -5,6 +5,7 @@ slug: materia-valor-shrink-to-sixteen-bytes
 tabularium id: 01M5FK1HK7ZTKE054X0T1EKWDA
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: materia, memoria, oratio
 anchored to: materia/fontes/materia_nodus.h

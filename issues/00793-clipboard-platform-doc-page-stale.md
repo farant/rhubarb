@@ -2,7 +2,7 @@
 # clipboard_platform's doc page and header say images only; text writing was added 2026-10-22
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/clipboard_platform.html, include/clipboard_platform.h

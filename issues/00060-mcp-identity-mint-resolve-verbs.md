@@ -5,6 +5,7 @@ slug: mcp-identity-mint-resolve-verbs
 tabularium id: 01KY418XKV02DW8DY7QDR1ZV8F
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-07-22 (no later event)
 tags: mcp, identitas, ergonomia
 

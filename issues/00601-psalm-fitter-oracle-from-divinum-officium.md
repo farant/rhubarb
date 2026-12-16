@@ -5,6 +5,7 @@ slug: psalm-fitter-oracle-from-divinum-officium
 tabularium id: 01M7BJCV3MFFW03NTP10B9KBRK
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-13   last event: 2026-11-13
 tags: psalmodia, oraculum
 within: psalmodia: psalms set to the psalm tones - tone table, syllabae_latinae, the fitter (aptator) (tone + pointed text -> gabc) (parcum, parcatum: parked)

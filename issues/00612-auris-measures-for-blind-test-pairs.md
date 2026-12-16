@@ -5,6 +5,7 @@ slug: auris-measures-for-blind-test-pairs
 tabularium id: 01M7K9EX32C22HC68SW0BFK8SG
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-16   last event: 2026-11-16
 tags: auris, caecum, mensurae, arcus-gradus-4
 anchored to: tools/auris_caecum.sh, lib/auris.c

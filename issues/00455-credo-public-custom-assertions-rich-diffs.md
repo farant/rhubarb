@@ -5,6 +5,7 @@ slug: credo-public-custom-assertions-rich-diffs
 tabularium id: 01M5B3DQ4FKT45P8RYNR8G8FZ8
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: credo, credo-III, API, diagnostica
 within: credo III: the API before the subsystem migration, plus missing

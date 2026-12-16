@@ -5,6 +5,7 @@ slug: pythonica-t18-remaining-rough-edges
 tabularium id: 01M1YPXPF9ZABV718SESR4ASE9
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-07   last event: 2026-09-08
 tags: pythonica, editio, planta, canon, vetitae
 within: pythonica (region)

@@ -5,6 +5,7 @@ slug: natura-tests-break-cold-tree-manifests
 tabularium id: 01M47EGVM7P33P14R2F9XCDT7W
 kind: defect
 status: (none recorded) (no status; a note says closed 2026-10-08)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-06   last event: 2026-10-09
 tags: (none)
 within: natura (region)

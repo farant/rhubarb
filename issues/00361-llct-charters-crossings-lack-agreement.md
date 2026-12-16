@@ -5,6 +5,7 @@ slug: llct-charters-crossings-lack-agreement
 tabularium id: 01M566825ARZ4464GP8PV3QKWX
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-19
 tags: knotapel, oratio, D130
 within: "knotapel research" (a regio [region/area], no status)

@@ -5,6 +5,7 @@ slug: vicus-saltus-test-flaky-shared-volume
 tabularium id: 01M600Y93SVHM9ERAHDHAGVB0W
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-28   last event: 2026-10-28
 tags: probationes, fluctuatio, vicus
 

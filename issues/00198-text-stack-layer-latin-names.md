@@ -5,6 +5,7 @@ slug: text-stack-layer-latin-names
 tabularium id: 01M34TSNG5ME2TCB7BR7QJ3MCB
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-22   last event: 2026-09-29
 tags: textus, consilium, nomina
 nature (alia.natura): consilium (design)

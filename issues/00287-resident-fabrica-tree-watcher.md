@@ -5,6 +5,7 @@ slug: resident-fabrica-tree-watcher
 tabularium id: 01M4ENBQ71WRX82BTV1EXSMJNC
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-08   last event: 2026-10-08
 tags: fabrica, residens, generatio, vigilia
 within: fabrica - makefile replacement (area)

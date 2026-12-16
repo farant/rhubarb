@@ -5,6 +5,7 @@ slug: knotapel-n10-bounded-dyck-compilation
 tabularium id: 01M53WM0XF4V95S3VAJZHD428V
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-17   last event: 2026-10-17
 tags: knotapel, proposal, nervus
 within: knotapel research (region)

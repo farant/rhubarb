@@ -5,6 +5,7 @@ slug: formatter-mangles-nested-braceless-loops
 tabularium id: 01M6J9TBGA6YRPT740SHHVZNW0
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-04   last event: 2026-11-04
 tags: formator, silva
 within: -

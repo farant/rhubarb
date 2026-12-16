@@ -5,6 +5,7 @@ slug: vision-subprojects-multi-session-work
 tabularium id: 01M350KCGJW7MA195ECTSPFXV1
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-22   last event: 2026-09-22
 tags: tabularium, gesta, visio, regio-tabularii, consilium
 nature (alia.natura): visio (vision)

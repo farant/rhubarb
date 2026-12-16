@@ -5,6 +5,7 @@ slug: rhubarb-shippable-docs-cleanup-order
 tabularium id: 01M32R6PSN7WSJN5NWSDTYF607
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-21   last event: 2026-09-21
 tags: visio, documentatio, distributio, silex, md, consilium
 within: "rhubarb docs and organization" (a regio [region], no status;

@@ -5,6 +5,7 @@ slug: nexus-quote-include-ignores-includer-dir
 tabularium id: 01M3MFDFRMSTQ6K7HVNBMM5VF3
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-28   last event: 2026-09-28
 tags: silva, nexus, inclusiones, toml
 within: none

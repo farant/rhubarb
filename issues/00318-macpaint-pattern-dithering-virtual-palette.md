@@ -5,6 +5,7 @@ slug: macpaint-pattern-dithering-virtual-palette
 tabularium id: 01M4V2CSCXH3FNV0HGKGNJT8QM
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-13
 tags: dithering, imago, aquinas, pictor
 within: 16 color macpaint type painting app (a regio [region], no status)

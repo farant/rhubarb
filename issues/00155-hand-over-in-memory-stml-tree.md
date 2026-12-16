@@ -5,6 +5,7 @@ slug: hand-over-in-memory-stml-tree
 tabularium id: 01M1JAYBWB7ATJ2ZDMR6TS4KPX
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-03   last event: 2026-09-03
 tags: arbor, silva, stml, probationes, perficiendum, parcum
 within: (none)

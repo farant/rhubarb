@@ -5,6 +5,7 @@ slug: generic-node-read-accessors-materia
 tabularium id: 01M2NPNER4595QVJ7G2JY380C2
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-16   last event: 2026-09-16
 tags: materia, api, crusta, html
 within: none

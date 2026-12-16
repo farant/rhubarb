@@ -5,6 +5,7 @@ slug: pictor-slow-vicus-start-history-replay
 tabularium id: 01M51K6DQXDG4DBR215GCKD0W2
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-16   last event: 2026-10-16
 tags: (none)
 within: (none)

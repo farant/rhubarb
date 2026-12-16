@@ -2,7 +2,7 @@
 # saltuarius and ludus_tessera tests make fixtures through a POSIX shell and redirect stdout with mkstemp and dup
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: saltuarius/probationes, ludus_tessera/probationes

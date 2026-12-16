@@ -5,6 +5,7 @@ slug: pictor-volumes-as-documents
 tabularium id: 01M6F5SJ3MF6VQH5TP962FEMKB
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-02   last event: 2026-11-02
 tags: (none)
 

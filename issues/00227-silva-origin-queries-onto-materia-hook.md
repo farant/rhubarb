@@ -5,6 +5,7 @@ slug: silva-origin-queries-onto-materia-hook
 tabularium id: 01M3BHHJQAMWF4X8E68D6A1NRP
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-25   last event: 2026-09-25
 tags: silva-migratio, materia, phasis-V
 within: c89 parser (region); formerly within "Phasis V: silva in

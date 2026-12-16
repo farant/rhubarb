@@ -5,6 +5,7 @@ slug: pictor-applicatio-stale-doc-pointer
 tabularium id: 01M5AJNHRGG4AF2DM71YWVFQ4S
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, pictor_applicatio, media
 within: Library audit of 2026-10-18: confirmed defects (critical and

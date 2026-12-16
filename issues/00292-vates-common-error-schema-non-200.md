@@ -5,6 +5,7 @@ slug: vates-common-error-schema-non-200
 tabularium id: 01M4GZPBGS7G1YWT4BHS6FG776
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-09   last event: 2026-10-09
 tags: herbarium, vates, norma, optchat
 within: optchat + vates: an endless conversation (Taelin's OptChat) in C89 on metered API credits (parcatum, parked)

@@ -5,6 +5,7 @@ slug: pictor-signin-show-sent-to-address
 tabularium id: 01M67FFBNKB8Z1VCPNDH13GX3R
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-30   last event: 2026-10-30
 tags: communio, pictor, inscriptio, ux
 anchored to: lib/pictor_componentia.c

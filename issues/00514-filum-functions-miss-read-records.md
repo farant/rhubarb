@@ -5,6 +5,7 @@ slug: filum-functions-miss-read-records
 tabularium id: 01M5X9GZ6T5YX3620H2R8YJVE1
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-27
 tags: (none)
 within: (none)

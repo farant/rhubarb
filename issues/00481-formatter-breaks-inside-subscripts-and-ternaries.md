@@ -5,6 +5,7 @@ slug: formatter-breaks-inside-subscripts-and-ternaries
 tabularium id: 01M5FMDHBJH9ZDFATBFX93Y7QV
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-21   last event: 2026-10-21
 tags: formator, silva
 within: none

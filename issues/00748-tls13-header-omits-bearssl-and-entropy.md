@@ -2,7 +2,7 @@
 # tls13.h does not say it rests on BearSSL, and it seeds from a second entropy source
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/tls13 (house TLS 1.3 machine)

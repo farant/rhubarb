@@ -2,7 +2,7 @@
 # elementa's text field reads typed characters from producta, which eventus.h says is set only under modifiers
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/elementa.c (first-generation immediate-mode controls), include/eventus.h

@@ -2,7 +2,7 @@
 # figura exports a public function named plain "pingere", with no library prefix
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/figura.h, lib/figura.c (figure registry and painters)

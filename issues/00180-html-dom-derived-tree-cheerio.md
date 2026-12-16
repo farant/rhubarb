@@ -5,6 +5,7 @@ slug: html-dom-derived-tree-cheerio
 tabularium id: 01M2MCA5E4VZNPS2T51389PK1D
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-16   last event: 2026-09-16
 tags: html, materia, DOM, consilium, desideratum, O8
 within: (none)

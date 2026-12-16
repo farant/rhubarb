@@ -5,6 +5,7 @@ slug: transposed-accompaniment-loses-chord-spelling
 tabularium id: 01M5XR4F0M80P7H1QWW320PE4X
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: sonus, carmen, repetitio, comitatus, sexta
 within: (none)

@@ -2,7 +2,7 @@
 # silva/CLAUDE.md states three accidents as conventions and ten choices without their reasons
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: silva/CLAUDE.md

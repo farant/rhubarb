@@ -5,6 +5,7 @@ slug: mcdc-condition-coverage-on-machinula
 tabularium id: 01KXR08648J8ZZ0C8H8DN5JH8V
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-17   last event: 2026-07-17 (no later event)
 tags: officina, machinula, silva, visio, probationes
 within: debugger (a region)

@@ -2,7 +2,7 @@
 # tcp doc page names only tcp_posix.c and omits tcp_incipere, tcp_redintegrare and tcp_ex_fossa
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/tcp.html

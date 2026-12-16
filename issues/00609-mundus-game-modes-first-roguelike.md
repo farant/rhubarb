@@ -5,6 +5,7 @@ slug: mundus-game-modes-first-roguelike
 tabularium id: 01M7E9AY5VE4FX6CB2TFPH7Z8A
 kind: wanted (natura: visio, a vision)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-15   last event: 2026-11-15
 tags: mundus, plastica, graphis, ostium, visio
 within: none

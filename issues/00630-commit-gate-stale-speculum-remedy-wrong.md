@@ -5,6 +5,7 @@ slug: commit-gate-stale-speculum-remedy-wrong
 tabularium id: 01M9XFKBH2E1K1RHCWQ7HN7644
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-15   last event: 2026-12-15
 tags: fabrica, commissio, generata
 within: none

@@ -5,6 +5,7 @@ slug: tabularium-status-kind-check-response
 tabularium id: 01KYN976RSP6M6S8FYXRDNS0PM
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-28   last event: 2026-07-28
 tags: tabulariumd, gesta, ergonomia, mcp
 within: none

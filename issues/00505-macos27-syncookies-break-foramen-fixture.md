@@ -5,6 +5,7 @@ slug: macos27-syncookies-break-foramen-fixture
 tabularium id: 01M5PGT50PT7BFDP9JAX9FMBN2
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-24   last event: 2026-10-24
 tags: (none)
 within: none

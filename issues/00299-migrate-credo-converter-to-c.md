@@ -5,6 +5,7 @@ slug: migrate-credo-converter-to-c
 tabularium id: 01M4MEMBEF3EJH7QQ7C04K4QDC
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-11   last event: 2026-10-11
 tags: credo, convertor, pythonica, c89, silva
 within: (none)

@@ -2,7 +2,7 @@
 # Seven house-library knotapel demos use C99 library calls that glibc hides under -std=c89
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: likely
 area: knotapel/ house-library demos (D126, D127, D131-D134, D137)

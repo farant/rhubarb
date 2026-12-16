@@ -2,7 +2,7 @@
 # sonitus.h usage example asks for preset "laser", which does not exist
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/sonitus.h (sfxr-style sound effects)

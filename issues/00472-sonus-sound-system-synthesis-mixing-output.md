@@ -5,6 +5,7 @@ slug: sonus-sound-system-synthesis-mixing-output
 tabularium id: 01M5DQ045E5YYNXBEV9MGB28WA
 kind: parked work
 status: tractum (being worked on)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-20   last event: 2026-10-21
 tags: sonus, sexta, audio, arcade
 anchored to: project-specs/sonus-spec.md

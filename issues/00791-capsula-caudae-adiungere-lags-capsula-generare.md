@@ -2,7 +2,7 @@
 # capsula_caudae_adiungere silently ignores sections outside a fixed list and globs one level only
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: tools/capsula_caudae_adiungere.c (appends a file capsule to a built binary)

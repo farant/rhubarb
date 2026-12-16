@@ -5,6 +5,7 @@ slug: warn-repeat-without-declared-chords
 tabularium id: 01M5Y4NHQ3S5QHHKKWCDK02PS3
 kind: wanted (stored genus is 'desiderium', an unknown kind; the house kind is 'desideratum')
 status: (none recorded; null)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: (none)
 within: sound: the sound system (synthesis, mixing, output) - spec in the sexta worktree, PROPOSED (parcum, tractum = being worked)

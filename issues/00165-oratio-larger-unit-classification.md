@@ -5,6 +5,7 @@ slug: oratio-larger-unit-classification
 tabularium id: 01M1S70AT3MXRFQYYFF7GM17BD
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-05   last event: 2026-09-05
 tags: oratio, visio, natura, stml, exemplaria
 within: (none)

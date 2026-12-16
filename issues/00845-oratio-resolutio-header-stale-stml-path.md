@@ -2,7 +2,7 @@
 # oratio_resolutio.h still describes a per-sentence write-STML-then-read path removed in September; the census README's file and treebank counts disagree
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: oratio (fontes/oratio_resolutio.h; census/README.md)

@@ -2,7 +2,7 @@
 # silva's preprocessor passes #error through silently and answers defined(__FILE__) false
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: silva/fontes/silva_expandere.c

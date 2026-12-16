@@ -5,6 +5,7 @@ slug: certificate-transparency-sct-verification
 tabularium id: 01M5JYX6PPXDY5ZPZ20W115RFD
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-22   last event: 2026-10-22
 tags: fiducia, tls, ct, sequela
 anchors: project-specs/fiducia-linux-spec.md

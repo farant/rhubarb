@@ -5,6 +5,7 @@ slug: fabrica-measure-cold-traces-fresh-tree
 tabularium id: 01M3WSVWAA4V240Z5E94RBB6X0
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-01   last event: 2026-10-01
 tags: fabrica, vestigia, post-1b
 within: "Fabrica: the annotation should DECLARE the artifact + recipe,

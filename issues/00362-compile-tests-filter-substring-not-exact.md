@@ -5,6 +5,7 @@ slug: compile-tests-filter-substring-not-exact
 tabularium id: 01M56A5A35WGC6HV738Q20GF9X
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-18
 tags: compile_tests, credo, planta, instrumenta
 within: none

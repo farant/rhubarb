@@ -5,6 +5,7 @@ slug: unified-exclusions-configuration
 tabularium id: 01KXSAKDR6R56G9T07XQZ2TVEA
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-18   last event: 2026-10-16
 tags: officina, silva, ergonomia, meta, aedilis
 within: inventory management for batch processes (a region)

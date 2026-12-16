@@ -5,6 +5,7 @@ slug: processus-wait-any-poll-children
 tabularium id: 01M4VYJ5AJEQZW2R8KMKBHK441
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-14   last event: 2026-10-14
 tags: processus, fabrica, mensor, analytica, perficientia
 within: (none)

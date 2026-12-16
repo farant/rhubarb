@@ -5,6 +5,7 @@ slug: laboratorium-to-atrium-first-outside-app
 tabularium id: 01M006YF7BFDT2XB2AWNHBD3T6
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-14   last event: 2026-08-14
 tags: laboratorium, atrium, silex, vitrea, manus, silicetum, vivarium
 within: silex (a region of the house)

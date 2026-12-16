@@ -5,6 +5,7 @@ slug: vision-thinking-modes-continuity
 tabularium id: 01M350M89PN6ZS02X4RSPT220J
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-22   last event: 2026-09-22
 tags: tabularium, gesta, visio, regio-tabularii, consilium
 nature (alia.natura): visio (vision)

@@ -5,6 +5,7 @@ slug: formatter-write-not-idempotent-two-word-types
 tabularium id: 01M39WWSC19PRJKJ46ZNRHYFTF
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-24   last event: 2026-11-04
 tags: formator, punctum-fixum, columnae
 within: formator (region)

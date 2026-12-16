@@ -5,6 +5,7 @@ slug: effectus-key-skip-self-written-reads
 tabularium id: 01M49GYD75A9VM4Y7JZCEV8V9E
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-06   last event: 2026-10-06
 tags: (none)
 within: flow analysis (region)

@@ -2,7 +2,7 @@
 # vicipaedia fetches articles from Wikimedia's deprecated rest_v1 endpoint
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: lib/vicipaedia.c (used by lib/navigator_petitio.c)

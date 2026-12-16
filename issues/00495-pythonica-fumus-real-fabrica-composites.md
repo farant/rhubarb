@@ -5,6 +5,7 @@ slug: pythonica-fumus-real-fabrica-composites
 tabularium id: 01M5N6A2PR44W00Z8HYR1VXWK8
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-23   last event: 2026-10-23
 tags: fabrica, pythonica, fabrica-fumus, compositum, portae
 within: none

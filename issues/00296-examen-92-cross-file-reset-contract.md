@@ -5,6 +5,7 @@ slug: examen-92-cross-file-reset-contract
 tabularium id: 01M4KAF3Q7VWFYRR3XF6JSV0E9
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-10   last event: 2026-10-10
 tags: silva, examen, credo, contractus, parcum
 within: (none)

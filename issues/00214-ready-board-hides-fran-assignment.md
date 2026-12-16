@@ -5,6 +5,7 @@ slug: ready-board-hides-fran-assignment
 tabularium id: 01M35SD0TSDA0KQFF9TWP3HRCB
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-23   last event: 2026-09-23
 tags: tabularium, parata, vitium, assignatum, regio-tabularii
 within: Gesta K4.5: affordantiae nuclei [Gesta K4.5: core affordances] (parked work, status tractum = in progress)

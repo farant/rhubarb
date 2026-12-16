@@ -5,6 +5,7 @@ slug: standard-tags-and-standard-pseudo-selectors
 tabularium id: 01KY47F797K2DJBHSFQMZ5ZWJA
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-07-22
 tags: silva, quaestio, grammatica, visio
 within: C89 development stack (regio; link solutum); quaestio - query selectors (regio)

@@ -5,6 +5,7 @@ slug: sexta-review-weak-sound-tests
 tabularium id: 01M5XR742BJPWJGWTCX0X3ZTJH
 kind: parked work
 status: parcatum (parked)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-27   last event: 2026-10-27
 tags: sonus, probationes, plantae, recensio-sextae
 within: sound: the sound system (synthesis, mixing, output) - spec in the sexta worktree, PROPOSED (parcum, tractum = being worked)

@@ -5,6 +5,7 @@ slug: oratio-clause-structure-between-sentence-word
 tabularium id: 01M1ZYZB67KY00GD4CKQKYRSZ8
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-08   last event: 2026-09-08
 tags: oratio, visio, resolutio, clausula, sudoku
 within: (none)

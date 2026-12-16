@@ -5,6 +5,7 @@ slug: macos27-test-memory-footprint-growth
 tabularium id: 01M5QPYWX5EH2P9SCE1ANGW6J9
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-24   last event: 2026-10-24
 tags: toolchain, credo, memoria, clang21, macos27
 within: none

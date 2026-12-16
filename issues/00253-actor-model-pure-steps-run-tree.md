@@ -5,6 +5,7 @@ slug: actor-model-pure-steps-run-tree
 tabularium id: 01M3XQVDSY87M80CKNDTFA71YH
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-02   last event: 2026-10-02
 tags: visio, exemplar-programmandi, actores, effectus, arbor-cursus,
   parallelizatio

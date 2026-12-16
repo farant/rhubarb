@@ -5,6 +5,7 @@ slug: archive-attached-conversation-transcripts
 tabularium id: 01M6MXK6MWHCREAK1T533MG60B
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-05   last event: 2026-11-05
 tags: negotia, colloquia, claude-code
 within: "negotia: projects as places, first slice (list, feature list,

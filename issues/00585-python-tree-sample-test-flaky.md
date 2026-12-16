@@ -5,6 +5,7 @@ slug: python-tree-sample-test-flaky
 tabularium id: 01M6S6RV73F5653TF62BCEEF0N
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-06   last event: 2026-11-06
 tags: (none)
 within: -

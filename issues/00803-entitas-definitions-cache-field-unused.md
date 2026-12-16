@@ -2,7 +2,7 @@
 # entitas.h's proprietas_definitiones cache field is set to NULL and never used
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/entitas.h, lib/entitas.c

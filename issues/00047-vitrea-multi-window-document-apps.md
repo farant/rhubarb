@@ -5,6 +5,7 @@ slug: vitrea-multi-window-document-apps
 tabularium id: 01KXZVGE0J59QZ8G8TVSRT277T
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-07-20
 tags: vitrea, fenestra, visio
 within: vitrea (a region)

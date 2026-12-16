@@ -5,6 +5,7 @@ slug: silva-typedef-uses-export
 tabularium id: 01KY53MV2FTBJ1MBA78Q5ZX8SG
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-22   last event: 2026-07-22
 tags: silva, saltuarius, quaestio
 within: C89 development stack (regio)

@@ -5,6 +5,7 @@ slug: silex-template-capsule-generator-stale-link
 tabularium id: 01M08FFHFXAGBY3TYHX670XEF3
 kind: wanted (desideratum)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-17   last event: 2026-08-17
 tags: silex, capsula, laboratorium, semen
 within: none

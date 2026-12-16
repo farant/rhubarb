@@ -5,6 +5,7 @@ slug: knotapel-n14-toy-latin-sudoku
 tabularium id: 01M53Y6110YBRYWZ50P49XK1EA
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-17   last event: 2026-10-19
 tags: knotapel, oratio, proposal, sudoku
 within: oratio - prose parser (region)

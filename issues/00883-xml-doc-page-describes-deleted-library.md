@@ -2,7 +2,7 @@
 # docs/bibliothecae/xml.html documents the deleted lib/xml.c and is wrong on every point
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/xml.html

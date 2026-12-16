@@ -5,6 +5,7 @@ slug: formatter-before-silva-performance
 tabularium id: 01M0BGJXEMRE6MR2MXACXZR1AB
 kind: parked work (parcum)
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-18   last event: 2026-08-18
 tags: silva, formator, ordo, perficiendum
 within: formator (region)

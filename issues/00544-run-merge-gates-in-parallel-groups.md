@@ -5,6 +5,7 @@ slug: run-merge-gates-in-parallel-groups
 tabularium id: 01M5ZW4A1FNR4JWN12DWT0AK5X
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: budget-fusionis, processus, postea
 within: Merge budget: cut the time a merge to main takes through many small interventions (single-threaded first) (parcatum, parked)

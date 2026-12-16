@@ -2,7 +2,7 @@
 # Doc stubs for libraries fabrica to importatio_visus name a wrong function or say things no longer true
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: likely
 area: docs/bibliothecae/*.html (generated library pages; text comes from

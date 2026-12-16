@@ -5,6 +5,7 @@ slug: stml-reader-writer-round-trip-faults
 tabularium id: 01M5AJSEFSY1424EW60D21YKP5
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, stml, media
 within: Library audit of 2026-10-18: confirmed defects (critical +

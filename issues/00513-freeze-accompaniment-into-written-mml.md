@@ -5,6 +5,7 @@ slug: freeze-accompaniment-into-written-mml
 tabularium id: 01M5WZCT6FXNQ2CX5CD1Z48WES
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-26
 tags: ["sonus" "musica" "comitatus" "emendatio"] (stored as split JSON fragments)
 within: sound: the sound system (synthesis, mixing, output) - spec in the sexta worktree, PROPOSED (parcum, tractum = being worked)

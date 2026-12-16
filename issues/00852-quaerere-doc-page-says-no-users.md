@@ -2,7 +2,7 @@
 # quaerere doc page says only its own tests use it; sancti does
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: docs/bibliothecae/quaerere.html (fuzzy matching)

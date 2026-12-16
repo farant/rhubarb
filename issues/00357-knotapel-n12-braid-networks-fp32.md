@@ -5,6 +5,7 @@ slug: knotapel-n12-braid-networks-fp32
 tabularium id: 01M53WM491GE4D01WMCDNSR9XG
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-17   last event: 2026-10-17
 tags: knotapel, proposal, handwired
 within: knotapel research (region)

@@ -5,6 +5,7 @@ slug: sonitus-pulse-dc-offset
 tabularium id: 01M7K5QB5VQKVN3WM42QTCM209
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-16   last event: 2026-11-16
 tags: auris, sonitus, continuum, praeparata
 anchored to: lib/sonitus.c, build/auris_pictura_radius.png

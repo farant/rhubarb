@@ -2,7 +2,7 @@
 # tabularium's self-renewal needs exec and a bash launcher; on Windows it silently does not renew
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: gesta/fontes (tabularium.c), lib/processus_windows.c

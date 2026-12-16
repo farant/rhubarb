@@ -2,7 +2,7 @@
 # vigilia.h says 'macOS ex decreto'; the body has Linux and Windows branches, and the doc page omits the silence policy
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/vigilia.h, docs/bibliothecae/vigilia.html (staleness watch for resident processes)

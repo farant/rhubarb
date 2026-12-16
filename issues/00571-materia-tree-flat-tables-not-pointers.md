@@ -5,6 +5,7 @@ slug: materia-tree-flat-tables-not-pointers
 tabularium id: 01M6FTG2WMQAYWXGQ03JBE9AY9
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-03   last event: 2026-11-03
 tags: silva, materia, performantia, data-oriented, budget-fusionis, arbor
 within: -

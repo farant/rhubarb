@@ -5,6 +5,7 @@ slug: component-theme-layer
 tabularium id: 01KY0P5S4MEXM8BYV9GGBH8R0T
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-08-18
 tags: vitrea, visio
 within: abstract ui component library (a region)

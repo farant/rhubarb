@@ -5,6 +5,7 @@ slug: communio-close-again-flaky-cold-clone
 tabularium id: 01M9RTQRQT5K2TY2M388EVJGFH
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-13   last event: 2026-12-13
 tags: flaky, communio, frigida
 anchored to: probationes/probatio_communio_applicatio.c

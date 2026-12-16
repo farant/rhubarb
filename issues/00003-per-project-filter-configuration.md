@@ -5,6 +5,7 @@ slug: per-project-filter-configuration
 tabularium id: 01KXJ2JF3HN5SV1Y2YY00Q7Q2H
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-16
 tags: legatus, examen, aedilis, messis-2026-07
 within: C89 development stack

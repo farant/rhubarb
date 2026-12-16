@@ -5,6 +5,7 @@ slug: selector-chain-matches-too-much
 tabularium id: 01M9YG4XWS0WJKTWC8VDPBK52K
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-16 (UTC; 2026-12-15 local)   last event: same
 tags: selectio, stml, auditus-capitum
 anchored to: lib/selectio.c, project-specs/auditus-capitum-2026-12-15.md

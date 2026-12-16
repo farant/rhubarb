@@ -5,6 +5,7 @@ slug: http-call-test-flaky-connection-count
 tabularium id: 01M6KJ58DD9MS2JNH7DBS6KQFK
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-04   last event: 2026-11-15
 tags: probatio-instabilis, http
 within: -

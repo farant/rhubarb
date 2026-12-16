@@ -5,6 +5,7 @@ slug: fabrica-whole-tree-snapshot-cost
 tabularium id: 01M4SZQX0DM0K9E8QT267CH1CJ
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-13   last event: 2026-10-13
 tags: fabrica, celeritas, cursores-ad-gradus
 within: (none)

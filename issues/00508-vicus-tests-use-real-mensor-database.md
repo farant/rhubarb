@@ -5,6 +5,7 @@ slug: vicus-tests-use-real-mensor-database
 tabularium id: 01M5WB0WSJ75GB6ZM20654W8R0
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-26   last event: 2026-10-26
 tags: probationes, hermetica, vicus, colloquia, mensor
 within: none

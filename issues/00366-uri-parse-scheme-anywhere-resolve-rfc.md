@@ -5,6 +5,7 @@ slug: uri-parse-scheme-anywhere-resolve-rfc
 tabularium id: 01M56KQWFEQF5W35HWYCJ58F0V
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-18   last event: 2026-10-27
 tags: audit, uri, rfc3986, securitas, critica
 anchored to: lib/uri.c

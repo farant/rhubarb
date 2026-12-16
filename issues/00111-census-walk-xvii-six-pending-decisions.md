@@ -5,6 +5,7 @@ slug: census-walk-xvii-six-pending-decisions
 tabularium id: 01KZS669SV59AFQDEXS0W3RKDM
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-08-11   last event: 2026-08-12
 tags: census, semen, regeneratio, ambulatio, documentatio
 within: .census file (a region of the house)

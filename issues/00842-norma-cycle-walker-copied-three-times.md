@@ -2,7 +2,7 @@
 # The named-schema cycle walk is copied between norma_stml and norma_ad_c
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: lib/norma_stml.c, lib/norma_ad_c.c

@@ -5,6 +5,7 @@ slug: css-analyser-shared-selector-engine
 tabularium id: 01KY0P4ZC45Y8VYJZJBXH27H43
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-20   last event: 2026-08-27
 tags: grammatica, visio, silva
 

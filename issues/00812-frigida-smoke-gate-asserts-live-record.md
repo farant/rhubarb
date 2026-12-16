@@ -2,7 +2,7 @@
 # frigida_fumus.sh asserts on the live record's content, so it reddens when the record changes
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: gesta/frigida_fumus.sh

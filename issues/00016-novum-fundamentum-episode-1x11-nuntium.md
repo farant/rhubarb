@@ -5,6 +5,7 @@ slug: novum-fundamentum-episode-1x11-nuntium
 tabularium id: 01KXJ2VW861DN152PKTHFEXSB7
 kind: question
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-15   last event: 2026-07-15
 tags: fundamentum, messis-2026-07
 within: none

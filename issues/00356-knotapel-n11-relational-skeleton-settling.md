@@ -5,6 +5,7 @@ slug: knotapel-n11-relational-skeleton-settling
 tabularium id: 01M53WM2JFVE6Z9EK1P10TNHGT
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-17   last event: 2026-10-17
 tags: knotapel, proposal
 within: knotapel research (region)

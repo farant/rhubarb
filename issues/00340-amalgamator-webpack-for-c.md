@@ -5,6 +5,7 @@ slug: amalgamator-webpack-for-c
 tabularium id: 01M510B2TT5X7G0VKBZ6FP8FD5
 kind: wanted (nature: vision)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-16   last event: 2026-10-16 (linked notes later)
 tags: amalgama, silva, fabrica, unitates-codicis, visio
 within: (none)

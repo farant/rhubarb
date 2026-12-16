@@ -5,6 +5,7 @@ slug: tabularium-test-orphans-assertion-flaky
 tabularium id: 01M35B82EYB5XQPNWMPJJVP46V
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-22   last event: 2026-09-22
 tags: gesta, tabularium, probationes, fluctuans, stampae, regio-tabularii
 within: Tabularii project management (region)

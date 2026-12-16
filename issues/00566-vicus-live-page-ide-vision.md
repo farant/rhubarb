@@ -5,6 +5,7 @@ slug: vicus-live-page-ide-vision
 tabularium id: 01M6F0SY0YDY9DA8HAS3N8XSFG
 kind: wanted (natura: visio, a vision)
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-02   last event: 2026-11-02
 tags: officina, vicus, ide, hypercard, briar, visio
 within: region "IDE"

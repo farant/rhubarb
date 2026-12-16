@@ -2,7 +2,7 @@
 # Suite runners call clang by name, so none can run under MSVC
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: compile_tests.sh, the 15 */compile_probationes.sh runners and the scripts they call

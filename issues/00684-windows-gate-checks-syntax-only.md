@@ -2,7 +2,7 @@
 # The Windows gate checks only syntax, and the variant rule never falls back to a _posix file, so missing Windows bodies go unseen
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: porta_windows.sh, tools/windows/, aedilis (aedilis.stml variant rule), platform-variant units in lib/

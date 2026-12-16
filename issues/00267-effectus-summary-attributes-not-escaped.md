@@ -5,6 +5,7 @@ slug: effectus-summary-attributes-not-escaped
 tabularium id: 01M481GHRG1HCSQQ90VM1VYBQD
 kind: defect
 status: (none recorded) (the body says found and fixed 2026-10-06)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-06   last event: 2026-10-06
 tags: (none)
 within: "effectus slice 3: which definition REACHES a use - walking

@@ -5,6 +5,7 @@ slug: officina-m6-x86-64-backend
 tabularium id: 01M9PD5N91F07GSG7GQFEA04DJ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-13   last event: 2026-12-14
 tags: officina, m6, x86-64, windows
 within: none

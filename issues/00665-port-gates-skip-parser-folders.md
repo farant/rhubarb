@@ -2,7 +2,7 @@
 # Linux and Windows port gates never compile md, css, html, xml, toml or half of materia
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: medium
 confidence: sure
 area: tools/linux/percursus.sh, porta_windows.sh; md, css, html, xml, toml, materia

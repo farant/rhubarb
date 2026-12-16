@@ -5,6 +5,7 @@ slug: knotapel-n8-farey-steps-d129-slope
 tabularium id: 01M53WKXAHATEQFD3D96D8JX2V
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-17   last event: 2026-10-17
 tags: knotapel, proposal, D129
 within: knotapel research (region)

@@ -5,6 +5,7 @@ slug: jpeg-faster-entropy-decoder
 tabularium id: 01M8T23GXZ3PB1VW5JYXX1PXRW
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-12-02   last event: 2026-12-02
 tags: imago, jpeg, velocitas
 anchored to: lib/imago_jpeg.c

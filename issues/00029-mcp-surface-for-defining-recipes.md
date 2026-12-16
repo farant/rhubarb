@@ -5,6 +5,7 @@ slug: mcp-surface-for-defining-recipes
 tabularium id: 01KXP1BTVMWPTNQPMZ88H8CCPK
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-07-16   last event: 2026-07-16
 tags: gesta, k3, mcp
 within: facilitating development

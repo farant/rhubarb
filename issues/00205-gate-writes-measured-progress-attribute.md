@@ -5,6 +5,7 @@ slug: gate-writes-measured-progress-attribute
 tabularium id: 01M34WDAC9MH7YKMJP2R9BWZZW
 kind: task
 status: pendens (pending)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-22   last event: 2026-09-22
 tags: gesta, tabularium, k4, textus
 within: "Gesta K4.5: affordances of the core" (a parked item, status

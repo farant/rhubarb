@@ -5,6 +5,7 @@ slug: vision-project-map-status-dimensions
 tabularium id: 01M350KRC45E4Z5GCFQR500QA1
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-22   last event: 2026-09-22
 tags: tabularium, gesta, visio, regio-tabularii, consilium, mappa
 nature (alia.natura): visio (vision)

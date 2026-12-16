@@ -5,6 +5,7 @@ slug: psalm-tones-fitter-to-gabc
 tabularium id: 01M6V5H5V1EGK1V37TP5M6BFN1
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-07   last event: 2026-11-07
 tags: sonus, gabc, psalmodia, officium
 within: -

@@ -5,6 +5,7 @@ slug: static-census-lint-gate
 tabularium id: 01M2S9JQ29R19Y7KW6BTX4WHX6
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-18   last event: 2026-09-18
 tags: lint, fundamentum, concurrentia, porta, c89
 within: none

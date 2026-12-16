@@ -5,6 +5,7 @@ slug: sequente-rule-fails-across-et
 tabularium id: 01M2GZPZQBQ0T037YZ6Z5N8XPF
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-14   last event: 2026-09-14
 tags: oratio, stml, exemplar, machina-exemplarium, gradus-laxus, census
 within: (none)

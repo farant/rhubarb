@@ -2,7 +2,7 @@
 
 A second index beside [README.md](README.md), for finding what is serious. It covers the 248 defects found by reading the code on 2026-12-15 (issues 00634 onward) and the tabularium tickets recorded as defects. The other tabularium tickets are wanted features, parked work and questions; they are in the README with their audit verdicts.
 
-**Severity** is the judgement written in each issue file. **Type** is sorted here by rule from the title and file name, so some are misfiled; the issue file is the authority.
+**Severity** is the judgement written in each issue file. **Type** is sorted here by rule from the title and file name, so some are misfiled; the issue file is the authority. **Evidence** is `reproduced`, `read` or `reported`, as the README explains; across all 883 issues: read 841, reported 42. Nothing has been reproduced yet, so the high and medium tables below are the queue for it.
 
 | Type | High | Medium | Low | All |
 |---|---|---|---|---|
@@ -15,89 +15,89 @@ A second index beside [README.md](README.md), for finding what is serious. It co
 
 ## High severity (10)
 
-| No. | Title | Type |
-|---|---|---|
-| [00636](00636-arca-locked-bucket-409-not-already-there.md) | arca treats only 412, not a locked bucket's 409, as "already there", so a re-put fails the sealing run | bug or hazard |
-| [00637](00637-daemon-started-with-shell-syntax.md) | The tabulariumd daemon is started through system() with POSIX shell syntax and polled with `sleep 0.2` | portability |
-| [00638](00638-long-is-32-bit-on-windows.md) | Values of time, size and id pass through 'long', which is 32 bits on Windows | portability |
-| [00639](00639-materia-silva-oracle-assumes-macos-nm.md) | materia's silva oracle parses nm output in macOS form and cannot pass on Linux | test gap |
-| [00640](00640-native-fault-uncaught-on-linux-arm64.md) | On Linux arm64 a fault in native code kills the process instead of halting the program | portability |
-| [00641](00641-native-stack-arguments-assume-apple-abi.md) | The native backend lays out stack arguments by Apple's rule on every host | bug or hazard |
-| [00642](00642-silva-type-sizes-fixed-to-apple-arm64.md) | silva sizes and lays out C types for Apple arm64 only | portability |
-| [00643](00643-tabulariumd-wraps-socket-with-fdopen.md) | tabulariumd turns each accepted socket into stdio streams with dup and fdopen, which Windows cannot do | portability |
-| [00644](00644-tests-pass-after-judging-nothing.md) | A test or oracle reports success when the program or corpus it needs is absent | test gap |
-| [00645](00645-tree-walking-tests-pull-every-producer.md) | Two silva tests that walk the tree make every producer script a test prerequisite | test gap |
+| No. | Title | Type | Evidence |
+|---|---|---|---|
+| [00636](00636-arca-locked-bucket-409-not-already-there.md) | arca treats only 412, not a locked bucket's 409, as "already there", so a re-put fails the sealing run | bug or hazard | read |
+| [00637](00637-daemon-started-with-shell-syntax.md) | The tabulariumd daemon is started through system() with POSIX shell syntax and polled with `sleep 0.2` | portability | read |
+| [00638](00638-long-is-32-bit-on-windows.md) | Values of time, size and id pass through 'long', which is 32 bits on Windows | portability | read |
+| [00639](00639-materia-silva-oracle-assumes-macos-nm.md) | materia's silva oracle parses nm output in macOS form and cannot pass on Linux | test gap | read |
+| [00640](00640-native-fault-uncaught-on-linux-arm64.md) | On Linux arm64 a fault in native code kills the process instead of halting the program | portability | read |
+| [00641](00641-native-stack-arguments-assume-apple-abi.md) | The native backend lays out stack arguments by Apple's rule on every host | bug or hazard | read |
+| [00642](00642-silva-type-sizes-fixed-to-apple-arm64.md) | silva sizes and lays out C types for Apple arm64 only | portability | read |
+| [00643](00643-tabulariumd-wraps-socket-with-fdopen.md) | tabulariumd turns each accepted socket into stdio streams with dup and fdopen, which Windows cannot do | portability | read |
+| [00644](00644-tests-pass-after-judging-nothing.md) | A test or oracle reports success when the program or corpus it needs is absent | test gap | read |
+| [00645](00645-tree-walking-tests-pull-every-producer.md) | Two silva tests that walk the tree make every producer script a test prerequisite | test gap | read |
 
 ## Medium severity (56)
 
-| No. | Title | Type |
-|---|---|---|
-| [00646](00646-arca-sealing-has-no-schedule.md) | Nothing runs arca on a schedule: no timer, unit or deploy script seals the volumen | bug or hazard |
-| [00647](00647-exact-compared-output-depends-on-system-libm.md) | Tests digest or byte-compare output that passes through the system math library | test gap |
-| [00648](00648-flatura-compressed-size-bound-too-small.md) | flatura_maxima_magnitudo_compressa can be smaller than the real compressed output | bug or hazard |
-| [00649](00649-flatura-growing-mode-unchecked-distance.md) | flatura's growing inflate does not reject a distance before output start and reads uninitialised window bytes | bug or hazard |
-| [00650](00650-fp-contract-unset-for-gcc-and-msvc.md) | The gcc and MSVC test builds do not forbid fused multiply-add by flag | test gap |
-| [00651](00651-genera-biblia-links-system-sqlite.md) | tools/genera_biblia.c builds against the system sqlite, not the vendored one | bug or hazard |
-| [00652](00652-gesta-oratio-tests-outside-portability-gates.md) | gesta and oratio tests run on macOS only; no Linux or Windows gate runs them, and oratio's library is never compiled off the Mac | test gap |
-| [00653](00653-home-and-tmp-assumed-posix.md) | HOME, TMPDIR and /tmp are assumed, and no Windows equivalent is looked up | portability |
-| [00654](00654-hospes-puts-windows-on-posix-arm.md) | tools/hospes.sh detects Windows but gives it the POSIX variant and -lm | portability |
-| [00655](00655-knotapel-commits-compiled-macos-binaries.md) | 159 compiled macOS arm64 binaries are committed inside knotapel | portability |
-| [00656](00656-knotapel-demos-lack-posix-feature-macro.md) | Seven house-library knotapel demos use C99 library calls that glibc hides under -std=c89 | portability |
-| [00657](00657-knotapel-snapshots-d125-d127-macos-only.md) | The frozen snapshots of knotapel demos 125 and 127 compile only on macOS | portability |
-| [00658](00658-lectiones-append-not-atomic-on-windows.md) | lectiones relies on atomic O_APPEND, which Windows does not give across processes | portability |
-| [00659](00659-machine-assumptions-undeclared.md) | Type sizes, byte order and float format are assumed and nowhere declared or checked | bug or hazard |
-| [00660](00660-macho-fat-header-read-wrong-byte-order.md) | macho refuses real fat (universal) binaries because it reads the big-endian fat header in host order | portability |
-| [00661](00661-macho-library-calls-exit-on-error.md) | macho library prints and calls exit(1) instead of returning an error | bug or hazard |
-| [00662](00662-mensura-contextus-has-no-test.md) | mensura_contextus has no test, and its new Windows branch behaves differently | test gap |
-| [00663](00663-officina-test-runner-macos-only.md) | officina's test runner and native-output capture build only on macOS | test gap |
-| [00664](00664-photo-original-keeps-gps-location.md) | imago_photographica keeps the original photo bytes with the camera's GPS block | bug or hazard |
-| [00665](00665-port-gates-skip-parser-folders.md) | Linux and Windows port gates never compile md, css, html, xml, toml or half of materia | test gap |
-| [00666](00666-posix-certifier-asserts-darwin-layouts.md) | auspex_posix.sh asserts Darwin structure layouts and cannot pass on Linux | portability |
-| [00667](00667-praeconium-path-buffer-short-when-env-empty.md) | praeconium_via sizes its buffer by an empty RHUBARB_COLLOQUIA, then writes HOME into it | bug or hazard |
-| [00668](00668-processus-header-names-only-posix-variant.md) | processus.h states POSIX behaviour as the contract; the Windows variant differs on four points | portability |
-| [00669](00669-r2-instrumentum-posix-only-and-eintr.md) | r2_instrumentum.c is portable-named but POSIX-only, and its token read stops on EINTR | portability |
-| [00670](00670-rete-has-no-windows-body.md) | rete (the local-address lister) has no Windows body, so nothing that pairs a phone by QR can link on Windows | portability |
-| [00671](00671-shell-script-triage-reduce-outside-dependence.md) | Shell-script triage: 466 scripts, the Windows test path, and ten to replace first | test gap |
-| [00672](00672-silva-forma-test-needs-clang-undeclared.md) | The silva_forma test needs clang on PATH and nothing says so | test gap |
-| [00673](00673-silva-popen-aedilis-bypasses-platform-layer.md) | silva runs bin/aedilis through popen and a POSIX shell line instead of the house process layer | portability |
-| [00674](00674-stack-crash-pins-unguarded-off-macos.md) | css and toml pin a macOS stack-overflow crash on every platform | portability |
-| [00675](00675-string-library-negative-char-to-ctype.md) | chorda passes possibly negative char values to the ctype functions | bug or hazard |
-| [00676](00676-suite-runners-name-clang-directly.md) | Suite runners call clang by name, so none can run under MSVC | portability |
-| [00677](00677-tabularium-launchers-link-sqlite-without-libm.md) | gesta/tabularium.sh and gesta/frigida.sh link sqlite (FTS5 calls log) without -lm | portability |
-| [00678](00678-tests-exec-bin-bash-and-shell-scripts.md) | Test binaries run /bin/bash and shell scripts, which native Windows cannot | test gap |
-| [00679](00679-toml-xml-suites-need-python3.md) | The toml and xml test suites run python3 through their post actions | test gap |
-| [00680](00680-unused-unistd-include-pins-windows.md) | manus.c and nundinae_apple.c are kept off Windows by unistd.h includes they do not use | duplicate or dead code |
-| [00681](00681-vitrea-servus-cannot-take-photo-uploads.md) | vitrea_servus fixes requests at 1 MB and gives no way to add a route, so it cannot take a phone photo | bug or hazard |
-| [00682](00682-windows-calls-ansi-api-without-utf8-manifest.md) | Windows code calls only the ANSI (…A) Win32 functions and sets no UTF-8 code page, so non-ASCII paths are mangled | portability |
-| [00683](00683-windows-crt-linkage-left-to-default.md) | Windows builds take the C runtime linkage from cl's default; no script decides it | portability |
-| [00684](00684-windows-gate-checks-syntax-only.md) | The Windows gate checks only syntax, and the variant rule never falls back to a _posix file, so missing Windows bodies go unseen | test gap |
-| [00754](00754-base64-decoder-accepts-padding-mid-input.md) | base64_decodificare accepts '=' inside the input and decodes it as zero bits | bug or hazard |
-| [00755](00755-crusta-effectus-tool-unbounded-sprintf.md) | crusta's effectus tool formats census rows and paths with unbounded sprintf into fixed stack buffers | bug or hazard |
-| [00756](00756-css-parser-recurses-without-depth-limit.md) | The css parser recurses on the C stack with no depth limit and crashes on deep nesting | bug or hazard |
-| [00757](00757-entity-delete-leaves-relations-behind.md) | Deleting an entity in entitas_repositorium_impl leaves its relations and back-references in place | bug or hazard |
-| [00758](00758-eventus-stml-drops-menu-item-number.md) | eventus_stml neither writes nor reads the menu item number, so replayed menu events lose their item | bug or hazard |
-| [00759](00759-exemplar-tail-buffer-overflows.md) | exemplar's NFA compiler writes past its 256-entry static tail buffer when a pattern has many '?' atoms | bug or hazard |
-| [00760](00760-fasti-local-time-written-as-utc.md) | fasti_nunc returns local time, but callers write it out as UTC | bug or hazard |
-| [00761](00761-http-redirect-follower-leaks-credentials-cross-origin.md) | http_exsequi_cum_redirectionibus sends Authorization and Cookie to whatever host a redirect names | bug or hazard |
-| [00762](00762-knotapel-ring-headers-unchecked-long-overflow.md) | knotapel's raqiya, gauss and eisenstein headers multiply in unchecked long | bug or hazard |
-| [00763](00763-materia-writer-recursion-crashes-deep-trees.md) | materia's byte writer and STML projection recurse and crash (SIGSEGV) on deep trees | bug or hazard |
-| [00764](00764-nota-frigida-legacy-forms-skip-json-escaping.md) | nota_frigida's legacy note and -crea forms paste text into JSON without escaping | bug or hazard |
-| [00765](00765-nuntium-length-check-wraps-on-hostile-input.md) | nuntium's reader and persistentia_nuntium's log reader check lengths with a sum that wraps | bug or hazard |
-| [00766](00766-pictor-actiones-test-crashes-intermittently.md) | probatio_pictor_actiones segfaults intermittently (open since 2026-10-07) | test gap |
-| [00767](00767-processus-windows-ignores-stdin-and-inherit-options.md) | processus on Windows silently ignores the introitus (stdin data) and effusio_hereditata options | portability |
-| [00768](00768-router-ignores-path-segments-beyond-sixteen.md) | router drops request path segments beyond sixteen, so a longer path can match a shorter route | bug or hazard |
-| [00769](00769-sentence-splitter-abbreviations-swallow-common-words.md) | sententia_fissio treats may, no, am, ad, every single letter and more as abbreviations, also before ? and ! | bug or hazard |
-| [00770](00770-silva-hospes-leaves-public-functions-uncalled.md) | hospes leaves about 52 silva.h functions uncalled despite its every-declaration-called rule | duplicate or dead code |
+| No. | Title | Type | Evidence |
+|---|---|---|---|
+| [00646](00646-arca-sealing-has-no-schedule.md) | Nothing runs arca on a schedule: no timer, unit or deploy script seals the volumen | bug or hazard | read |
+| [00647](00647-exact-compared-output-depends-on-system-libm.md) | Tests digest or byte-compare output that passes through the system math library | test gap | read |
+| [00648](00648-flatura-compressed-size-bound-too-small.md) | flatura_maxima_magnitudo_compressa can be smaller than the real compressed output | bug or hazard | read |
+| [00649](00649-flatura-growing-mode-unchecked-distance.md) | flatura's growing inflate does not reject a distance before output start and reads uninitialised window bytes | bug or hazard | read |
+| [00650](00650-fp-contract-unset-for-gcc-and-msvc.md) | The gcc and MSVC test builds do not forbid fused multiply-add by flag | test gap | read |
+| [00651](00651-genera-biblia-links-system-sqlite.md) | tools/genera_biblia.c builds against the system sqlite, not the vendored one | bug or hazard | read |
+| [00652](00652-gesta-oratio-tests-outside-portability-gates.md) | gesta and oratio tests run on macOS only; no Linux or Windows gate runs them, and oratio's library is never compiled off the Mac | test gap | read |
+| [00653](00653-home-and-tmp-assumed-posix.md) | HOME, TMPDIR and /tmp are assumed, and no Windows equivalent is looked up | portability | read |
+| [00654](00654-hospes-puts-windows-on-posix-arm.md) | tools/hospes.sh detects Windows but gives it the POSIX variant and -lm | portability | read |
+| [00655](00655-knotapel-commits-compiled-macos-binaries.md) | 159 compiled macOS arm64 binaries are committed inside knotapel | portability | read |
+| [00656](00656-knotapel-demos-lack-posix-feature-macro.md) | Seven house-library knotapel demos use C99 library calls that glibc hides under -std=c89 | portability | read |
+| [00657](00657-knotapel-snapshots-d125-d127-macos-only.md) | The frozen snapshots of knotapel demos 125 and 127 compile only on macOS | portability | read |
+| [00658](00658-lectiones-append-not-atomic-on-windows.md) | lectiones relies on atomic O_APPEND, which Windows does not give across processes | portability | read |
+| [00659](00659-machine-assumptions-undeclared.md) | Type sizes, byte order and float format are assumed and nowhere declared or checked | bug or hazard | read |
+| [00660](00660-macho-fat-header-read-wrong-byte-order.md) | macho refuses real fat (universal) binaries because it reads the big-endian fat header in host order | portability | read |
+| [00661](00661-macho-library-calls-exit-on-error.md) | macho library prints and calls exit(1) instead of returning an error | bug or hazard | read |
+| [00662](00662-mensura-contextus-has-no-test.md) | mensura_contextus has no test, and its new Windows branch behaves differently | test gap | read |
+| [00663](00663-officina-test-runner-macos-only.md) | officina's test runner and native-output capture build only on macOS | test gap | read |
+| [00664](00664-photo-original-keeps-gps-location.md) | imago_photographica keeps the original photo bytes with the camera's GPS block | bug or hazard | read |
+| [00665](00665-port-gates-skip-parser-folders.md) | Linux and Windows port gates never compile md, css, html, xml, toml or half of materia | test gap | read |
+| [00666](00666-posix-certifier-asserts-darwin-layouts.md) | auspex_posix.sh asserts Darwin structure layouts and cannot pass on Linux | portability | read |
+| [00667](00667-praeconium-path-buffer-short-when-env-empty.md) | praeconium_via sizes its buffer by an empty RHUBARB_COLLOQUIA, then writes HOME into it | bug or hazard | read |
+| [00668](00668-processus-header-names-only-posix-variant.md) | processus.h states POSIX behaviour as the contract; the Windows variant differs on four points | portability | read |
+| [00669](00669-r2-instrumentum-posix-only-and-eintr.md) | r2_instrumentum.c is portable-named but POSIX-only, and its token read stops on EINTR | portability | read |
+| [00670](00670-rete-has-no-windows-body.md) | rete (the local-address lister) has no Windows body, so nothing that pairs a phone by QR can link on Windows | portability | read |
+| [00671](00671-shell-script-triage-reduce-outside-dependence.md) | Shell-script triage: 466 scripts, the Windows test path, and ten to replace first | test gap | read |
+| [00672](00672-silva-forma-test-needs-clang-undeclared.md) | The silva_forma test needs clang on PATH and nothing says so | test gap | read |
+| [00673](00673-silva-popen-aedilis-bypasses-platform-layer.md) | silva runs bin/aedilis through popen and a POSIX shell line instead of the house process layer | portability | read |
+| [00674](00674-stack-crash-pins-unguarded-off-macos.md) | css and toml pin a macOS stack-overflow crash on every platform | portability | read |
+| [00675](00675-string-library-negative-char-to-ctype.md) | chorda passes possibly negative char values to the ctype functions | bug or hazard | read |
+| [00676](00676-suite-runners-name-clang-directly.md) | Suite runners call clang by name, so none can run under MSVC | portability | read |
+| [00677](00677-tabularium-launchers-link-sqlite-without-libm.md) | gesta/tabularium.sh and gesta/frigida.sh link sqlite (FTS5 calls log) without -lm | portability | read |
+| [00678](00678-tests-exec-bin-bash-and-shell-scripts.md) | Test binaries run /bin/bash and shell scripts, which native Windows cannot | test gap | read |
+| [00679](00679-toml-xml-suites-need-python3.md) | The toml and xml test suites run python3 through their post actions | test gap | read |
+| [00680](00680-unused-unistd-include-pins-windows.md) | manus.c and nundinae_apple.c are kept off Windows by unistd.h includes they do not use | duplicate or dead code | read |
+| [00681](00681-vitrea-servus-cannot-take-photo-uploads.md) | vitrea_servus fixes requests at 1 MB and gives no way to add a route, so it cannot take a phone photo | bug or hazard | read |
+| [00682](00682-windows-calls-ansi-api-without-utf8-manifest.md) | Windows code calls only the ANSI (…A) Win32 functions and sets no UTF-8 code page, so non-ASCII paths are mangled | portability | read |
+| [00683](00683-windows-crt-linkage-left-to-default.md) | Windows builds take the C runtime linkage from cl's default; no script decides it | portability | read |
+| [00684](00684-windows-gate-checks-syntax-only.md) | The Windows gate checks only syntax, and the variant rule never falls back to a _posix file, so missing Windows bodies go unseen | test gap | read |
+| [00754](00754-base64-decoder-accepts-padding-mid-input.md) | base64_decodificare accepts '=' inside the input and decodes it as zero bits | bug or hazard | read |
+| [00755](00755-crusta-effectus-tool-unbounded-sprintf.md) | crusta's effectus tool formats census rows and paths with unbounded sprintf into fixed stack buffers | bug or hazard | read |
+| [00756](00756-css-parser-recurses-without-depth-limit.md) | The css parser recurses on the C stack with no depth limit and crashes on deep nesting | bug or hazard | read |
+| [00757](00757-entity-delete-leaves-relations-behind.md) | Deleting an entity in entitas_repositorium_impl leaves its relations and back-references in place | bug or hazard | read |
+| [00758](00758-eventus-stml-drops-menu-item-number.md) | eventus_stml neither writes nor reads the menu item number, so replayed menu events lose their item | bug or hazard | read |
+| [00759](00759-exemplar-tail-buffer-overflows.md) | exemplar's NFA compiler writes past its 256-entry static tail buffer when a pattern has many '?' atoms | bug or hazard | read |
+| [00760](00760-fasti-local-time-written-as-utc.md) | fasti_nunc returns local time, but callers write it out as UTC | bug or hazard | read |
+| [00761](00761-http-redirect-follower-leaks-credentials-cross-origin.md) | http_exsequi_cum_redirectionibus sends Authorization and Cookie to whatever host a redirect names | bug or hazard | read |
+| [00762](00762-knotapel-ring-headers-unchecked-long-overflow.md) | knotapel's raqiya, gauss and eisenstein headers multiply in unchecked long | bug or hazard | read |
+| [00763](00763-materia-writer-recursion-crashes-deep-trees.md) | materia's byte writer and STML projection recurse and crash (SIGSEGV) on deep trees | bug or hazard | read |
+| [00764](00764-nota-frigida-legacy-forms-skip-json-escaping.md) | nota_frigida's legacy note and -crea forms paste text into JSON without escaping | bug or hazard | read |
+| [00765](00765-nuntium-length-check-wraps-on-hostile-input.md) | nuntium's reader and persistentia_nuntium's log reader check lengths with a sum that wraps | bug or hazard | read |
+| [00766](00766-pictor-actiones-test-crashes-intermittently.md) | probatio_pictor_actiones segfaults intermittently (open since 2026-10-07) | test gap | reported |
+| [00767](00767-processus-windows-ignores-stdin-and-inherit-options.md) | processus on Windows silently ignores the introitus (stdin data) and effusio_hereditata options | portability | read |
+| [00768](00768-router-ignores-path-segments-beyond-sixteen.md) | router drops request path segments beyond sixteen, so a longer path can match a shorter route | bug or hazard | read |
+| [00769](00769-sentence-splitter-abbreviations-swallow-common-words.md) | sententia_fissio treats may, no, am, ad, every single letter and more as abbreviations, also before ? and ! | bug or hazard | read |
+| [00770](00770-silva-hospes-leaves-public-functions-uncalled.md) | hospes leaves about 52 silva.h functions uncalled despite its every-declaration-called rule | duplicate or dead code | read |
 
 ## Defects recorded in tabularium (5)
 
-| No. | Title | Audit verdict |
-|---|---|---|
-| [00263](00263-natura-tests-break-cold-tree-manifests.md) | natura: the canones/glossae/quaesitor tests break in a COLD tree - natura_struere demands the aedilis manifests of all 4 tools before the first binary | already done |
-| [00264](00264-formator-r5-ignores-nesting-depth.md) | formator rule R5 (four-space indentation) does not judge nesting depth: a whole 'si' block one level too deep is called CONFORMING | still valid |
-| [00265](00265-effectus-census-single-pool-memory-growth.md) | effectus -census: peak memory ~4.6 GB (RSS) for 306 scripts - one pool for the whole census, nothing returned between files | still valid |
-| [00266](00266-crusta-colonless-parameter-operators-not-tokenized.md) | crusta: ${H-d} and ${H=d} (without ':') do not tokenize the operator - '-'/'=' is left in the argument ('-d'); ${H:-d} is right | still valid |
-| [00267](00267-effectus-summary-attributes-not-escaped.md) | effectus summaries on disk were UNREADABLE where a site's text held '"' (via=""$X""): raw STML attributes emitted, effectus did not escape | already done |
+| No. | Title | Audit verdict | Evidence |
+|---|---|---|---|
+| [00263](00263-natura-tests-break-cold-tree-manifests.md) | natura: the canones/glossae/quaesitor tests break in a COLD tree - natura_struere demands the aedilis manifests of all 4 tools before the first binary | already done | read |
+| [00264](00264-formator-r5-ignores-nesting-depth.md) | formator rule R5 (four-space indentation) does not judge nesting depth: a whole 'si' block one level too deep is called CONFORMING | still valid | read |
+| [00265](00265-effectus-census-single-pool-memory-growth.md) | effectus -census: peak memory ~4.6 GB (RSS) for 306 scripts - one pool for the whole census, nothing returned between files | still valid | read |
+| [00266](00266-crusta-colonless-parameter-operators-not-tokenized.md) | crusta: ${H-d} and ${H=d} (without ':') do not tokenize the operator - '-'/'=' is left in the argument ('-d'); ${H:-d} is right | still valid | read |
+| [00267](00267-effectus-summary-attributes-not-escaped.md) | effectus summaries on disk were UNREADABLE where a site's text held '"' (via=""$X""): raw STML attributes emitted, effectus did not escape | already done | read |
 
 ## Low severity, by type (182)
 
@@ -279,7 +279,7 @@ A second index beside [README.md](README.md), for finding what is serious. It co
 - [00854](00854-sententia-paginarium-has-no-test.md) sententia_paginarium (730 lines, used by librarium_lector) has no test
 - [00867](00867-symbola-tempestivum-have-no-callers.md) symbola and tempestivum are called by nothing but their own tests
 - [00870](00870-tessera-terminal-loops-lack-automated-test.md) tessera's posix pons and ludus_tessera_currere have no automated test
-- [00882](00882-vindex-breakpoint-in-section-function-unresolved.md) vindex cannot set a breakpoint inside a test suite's section functions
+- [00882](00882-vindex-breakpoint-in-section-function-unresolved.md) vindex cannot set a breakpoint inside a test suite's section functions (reported)
 
 ### duplicate or dead code (14)
 

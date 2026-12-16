@@ -5,6 +5,7 @@ slug: planta-editio-anchors-fail-non-c
 tabularium id: 01M4Z416NNG6MKWJB3SXF4BPET
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-15   last event: 2026-10-15
 tags: pythonica, planta, editio, instrumenta
 within: (none)

@@ -5,6 +5,7 @@ slug: project-pages-notes-and-activity
 tabularium id: 01M6N3Y117N8BMTTN6B8Q1QEBE
 kind: task
 status: pendens (pending)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-05   last event: 2026-11-05
 tags: (none)
 within: "negotia pages: pages of a project in the ring (mock-ups,

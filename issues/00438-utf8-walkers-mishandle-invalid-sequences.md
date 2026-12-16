@@ -5,6 +5,7 @@ slug: utf8-walkers-mishandle-invalid-sequences
 tabularium id: 01M5AJY23PRH5M0TEBSF3BFDNZ
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, utf8, media
 within: Library audit of 2026-10-18: confirmed defects (critical +

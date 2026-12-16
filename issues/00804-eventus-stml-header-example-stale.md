@@ -2,7 +2,7 @@
 # eventus_stml.h's format example shows typus and delta_x, which are no longer written
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: low
 confidence: sure
 area: include/eventus_stml.h

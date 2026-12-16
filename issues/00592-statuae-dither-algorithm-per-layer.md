@@ -5,6 +5,7 @@ slug: statuae-dither-algorithm-per-layer
 tabularium id: 01M71SSGYBJA6DRZ0MFP7E4FAZ
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-11-10   last event: 2026-11-10
 tags: dithering, statuae
 within: -

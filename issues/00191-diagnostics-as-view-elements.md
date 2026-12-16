@@ -5,6 +5,7 @@ slug: diagnostics-as-view-elements
 tabularium id: 01M2RJKBA3Q3DWT9SCT5G2FM4P
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-17   last event: 2026-09-17
 tags: materia, diagnostica, visio, exemplaria, lint
 within: none

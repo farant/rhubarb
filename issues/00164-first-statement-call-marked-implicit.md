@@ -5,6 +5,7 @@ slug: first-statement-call-marked-implicit
 tabularium id: 01M1S4F4G2YZBBWG68RYPY8DFZ
 kind: question
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-09-05   last event: 2026-09-05
 tags: silva, semantica, briar, implicitum
 within: (none)

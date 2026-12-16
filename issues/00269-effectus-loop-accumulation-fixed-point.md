@@ -5,6 +5,7 @@ slug: effectus-loop-accumulation-fixed-point
 tabularium id: 01M49GYEY595YAGGQR63WS3C2X
 kind: wanted
 status: apertum (open)
+evidence level: reported (the audit of 2026-12-15 could not settle it from the code)
 created: 2026-10-06   last event: 2026-10-06
 tags: (none)
 within: flow analysis (region)

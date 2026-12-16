@@ -5,6 +5,7 @@ slug: aedilis-object-name-flattening-collision
 tabularium id: 01M5AJ9STPE08VPTJ2J7Q3WEHY
 kind: parked work
 status: parcatum (parked)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-19   last event: 2026-10-19
 tags: audit, aedilis, media
 within: "Library audit of 2026-10-18: confirmed defects (critical and

@@ -2,7 +2,7 @@
 # Two silva tests that walk the tree make every producer script a test prerequisite
 
 status: open
-verified: no (found by reading on 2026-12-15 at dd41b2c2e; not run)
+evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
 severity: high
 confidence: sure
 area: silva tests, fabrica (bin/fabrica, the house build tool), the 11 *aedificatio.stml files

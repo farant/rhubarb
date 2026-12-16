@@ -5,6 +5,7 @@ slug: tabularium-deferred-begin-busy-snapshot
 tabularium id: 01M37DFC16XF6TZA8W0GEASJWN
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-09-23   last event: 2026-09-23
 tags: tabularium, concurrentia, sqlite, probationes, regio-tabularii
 within: multi-user or worktree usage (region)

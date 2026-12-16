@@ -5,6 +5,7 @@ slug: merge-budget-b2-file-tree-from-trace
 tabularium id: 01M5ZW1GV59X60PVYBX0EDSCHY
 kind: wanted
 status: apertum (open)
+evidence level: read (the audit verdict below came from reading the code on 2026-12-15; nothing run)
 created: 2026-10-27   last event: 2026-10-27
 tags: budget-fusionis, fabrica-8
 within: merge budget: cut merge time on main through many small
