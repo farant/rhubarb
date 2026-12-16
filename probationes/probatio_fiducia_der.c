@@ -213,24 +213,31 @@ _sectio_der_malum (
     CREDO_FALSUM(fiducia_partes_legere(NIHIL, ZEPHYRUM, &p, &causa));
     CREDO_NON_NIHIL(causa);
 
-    /* longitudo INTERIOR ultra parentem: tbsCertificate C octetos ultra
-     * finem certificati promittit, exterior integer manet. Post finem
-     * zephyri (00 00 = TLV vacuum) - sine limite parentis lectio in eos
-     * procederet et VERUM redderet */
+    /* longitudo INTERIOR ultra parentem: tbsCertificate XVI octetos
+     * ultra finem certificati promittit, exterior integer manet. Post
+     * finem zephyri (00 00 = TLV vacuum): sine limite parentis lectio
+     * in eos procederet et VERUM redderet. Mensura ex certificato ipso
+     * computatur, quia signatura ECDSA LXX-LXXII octetos habet et
+     * numerus impar lectionem alia causa sisteret. Folium RSA:
+     * tbsCertificate semper CCLVI octetos excedit, ergo longitudo
+     * semper 82 hh ll est (EC ex OpenSSL 4: 81 ll) */
     {
-        i8* amplum = (i8*)piscina_allocare(c->piscina,
-            (memoriae_index)(der.mensura + CCLVI));
-        i32 t;
+        chorda  magna = _der(c, "localhost_rsa");
+            i8* amplum;
+           i32  t;
 
-        memset(amplum, ZEPHYRUM, (size_t)(der.mensura + CCLVI));
-        memcpy(amplum, der.datum, (size_t)der.mensura);
+        amplum = (i8*)piscina_allocare(c->piscina,
+            (memoriae_index)(magna.mensura + CCLVI));
+        memset(amplum, ZEPHYRUM, (size_t)(magna.mensura + CCLVI));
+        memcpy(amplum, magna.datum, (size_t)magna.mensura);
         CREDO_NECESSE((i32)amplum[IV] == 0x30
             && (i32)amplum[V] == 0x82);
-        t            = ((i32)amplum[VI] << VIII | (i32)amplum[VII]) + C;
+        /* VIII = capita duo (30 82 hh ll) ante contentum */
+        t            = magna.mensura - VIII + XVI;
         amplum[VI]   = (i8)(t >> VIII);
         amplum[VII]  = (i8)(t & 0xFF);
         causa        = NIHIL;
-        CREDO_FALSUM(fiducia_partes_legere(amplum, der.mensura, &p,
+        CREDO_FALSUM(fiducia_partes_legere(amplum, magna.mensura, &p,
             &causa));
         CREDO_NON_NIHIL(causa);
     }

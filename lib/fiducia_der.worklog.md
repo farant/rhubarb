@@ -39,3 +39,19 @@ with BearSSL.
   and fails 6 checks - the placeholder's refusals, T3's red.
 - Names: SAN -> "alterna" (nomina alterna), tbs -> "signandum", TLV ->
   "_elementum", OID -> "ident" (vocabula lint).
+
+## 2026-12-16 - der_malum: the inner-length check made independent of OpenSSL and of chance
+
+- The test was red on the Mac mini since OpenSSL 4: `openssl ca` there
+  writes a smaller leaf (no key identifiers), so the EC certificate's
+  tbsCertificate is 251 octets and its length is `81 ll`, not the
+  `82 hh ll` the test patches. The reader was never at fault. The check
+  now uses localhost_rsa, whose tbsCertificate is always above 256.
+- Found while planting: the check was also weak. It promised a fixed 100
+  extra octets and needed the walk to end exactly on the zero padding,
+  two octets at a time. The ECDSA signature before the padding is 70-72
+  octets at random, so with an odd length the walk failed for another
+  reason and the test passed WITHOUT the parent bound. The length is
+  now computed from the certificate (end + 16). Plant (`l > n - caput`
+  loosened in _elementum): red 5 of 5, fresh certificates each time;
+  restored green.
