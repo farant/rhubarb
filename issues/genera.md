@@ -400,8 +400,16 @@ A `to know` item about a place in the code is a gloss on it: written
 in English, kept outside the source, and tied to its place by the
 name of the function, type or file, or by quoting the words it
 speaks of, never by a line number alone. When the name or the quoted
-words can no longer be found, the gloss comes up for a look. Where
-the files of glosses sit is not yet settled.
+words can no longer be found, the gloss comes up for a look.
+
+The worklog kept beside a source file, `name.worklog.md`, stays as it
+is: a list of dated entries, newest last. It is the worklog field of
+the item about that file, and nothing in it need move. An entry is
+free prose. A passage in an entry may be lifted into the store by
+beginning it with a `to know` kind, so that a script can gather every
+such passage across all worklogs; an entry with no such passage is
+still a good entry. Where the summation for a file sits, beside its
+worklog or at its head, is not yet settled.
 
 A `to do` item, and anything with no one place in the code to hang
 on, is a file of its own in this folder, named by number and slug.
