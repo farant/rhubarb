@@ -30,6 +30,8 @@ mkdir -p "$BUILD_DIR"
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
+# HOSPES_MATHEMATICA: -lm extra macOS (sqlite FTS5), in macOS vacuum
+source "$RADIX_DIR/tools/hospes.sh"
 
 main_src="$GESTA_DIR/instrumenta/nota_frigida.c"
 
@@ -55,7 +57,7 @@ for o in $obj_files; do
 done
 if [ ! -f "$BIN" ] || ! [ "$BIN" -nt "$main_src" ] || [ -n "$obj_recentius" ]; then
     echo "  [nexus] nota_frigida" >&2
-    clang "${GCC_FLAGS[@]}" -I"$RADIX_DIR/include" -I"$GESTA_DIR/fontes" "$main_src" $obj_files -o "$BIN" >&2 || exit 1
+    clang "${GCC_FLAGS[@]}" -I"$RADIX_DIR/include" -I"$GESTA_DIR/fontes" "$main_src" $obj_files $HOSPES_MATHEMATICA -o "$BIN" >&2 || exit 1
 fi
 
 cd "$RADIX_DIR" && exec "$BIN" "$@"

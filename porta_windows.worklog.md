@@ -1266,3 +1266,42 @@ See tools/ferramenta.worklog.md. After pulling, build it once with
 ./tools/ferramenta_struere.sh; until then the hooks are quiet (the
 session hook says so) and suites time in whole seconds. The old
 bin/json and bin/horologium can be deleted.
+
+## 2026-12-16 - all 67 commit gates on Ubuntu again (48 green), small fixes
+
+With sqlite3 and xmllint installed: 48 of 67 green (30 the first time),
+no gate went from green to red. The run used a detached checkout, which
+probatio_git cannot accept: run the gates on a branch.
+
+Fixed here:
+- probatio_scrinium, probatio_iter_directoria: postulata_posix.h first;
+  st_mtim on Linux, as lib/iter_directoria.c already does.
+- oraculum-silvae: the pinned silva.c cannot be edited, so it is compiled
+  with -D_DEFAULT_SOURCE; GNU `nm -u` prints "U name", so the isolation
+  check takes the last field; `stderr` and `bcmp` (clang's memcmp == 0)
+  count as libc. Now sane on Linux: 1149 files, 0 differences.
+- pythonica: the check on `silva.` timings read the machine's own
+  history. The silva suite has written no such session since it became a
+  gradus, so only a machine with old history could pass. The test now
+  builds its own small database, and also covers filtered sessions and a
+  missing file, which it did not before.
+- pythonica-arboris: the `sample` step (Apple's profiler) is skipped by
+  name when the command is absent.
+- ios-struere: refuses (exit 2) off macOS instead of failing at mktemp.
+- compile_tools.sh, gesta/frigida.sh, gesta/tabularium.sh: linked without
+  -lm or with -framework. They now use tools/hospes.sh; compile_tools.sh
+  links through an archive off macOS, because linking every object asks
+  for window functions that have no body there. That turns annales green.
+
+Left:
+- examen-corpus: confirmed now. Two FIXTURE headers of the same name
+  (alpha.h) have the same grade in silva_includendum_praebere, so the
+  filesystem's listing order decides (silva_expandere.worklog,
+  2026-12-09). A fix belongs in silva's core.
+- radix, aedilis, villa, instrumenta: windowing (about 25 functions of
+  fenestra and vitrea). apns_vivum and http2_nexus need `go`.
+- officina, cursor, census-nativus, nexus-instrumentorum: the branch
+  working on officina.
+- silex-semen, briar-fumus, ios-struere, android-struere: Mac or phone
+  toolchains; they refuse with a reason. aequivalentia needs a baseline,
+  frigida a live ledger.

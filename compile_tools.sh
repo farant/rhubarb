@@ -4,6 +4,8 @@
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$(dirname "$0")/tools/vexilla.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
+# vexilla nexus systematis (HOSPES_NEXUS)
+source "$(dirname "$0")/tools/hospes.sh"
 
 # Include paths: aedilis.stml <inclusa> per vexilla_radices (cursores ad
 # gradus T6; olim III manu)
@@ -83,8 +85,19 @@ compile_tool() {
     echo -e "Output: ${GREEN}$output_binary${RESET}"
     echo ""
 
+    # Extra macOS obiecta per ARCHIVUM nectuntur: bibliothecae fenestrae
+    # corpus ibi non habent, et nexus omnium obiectorum symbola eorum
+    # poscit etiam instrumento quod fenestram numquam vocat (ut
+    # compile_tests.sh compile_tool_if_needed)
+    if [ "$HOSPES" != macos ]; then
+        local archivum="$BUILD_DIR/instrumenta_radix.$$.a"
+        ar rcs "$archivum" $obj_files || return 1
+        trap 'rm -f "$BUILD_DIR/instrumenta_radix.$$.a"' EXIT
+        obj_files="$archivum"
+    fi
+
     # Compile
-    if clang ${GCC_FLAGS[@]} ${INCLUDE_FLAGS[@]} "$tool_file" $obj_files -framework Cocoa -framework Security -framework WebKit -framework IOKit -o "$output_binary" 2>&1; then
+    if clang ${GCC_FLAGS[@]} ${INCLUDE_FLAGS[@]} "$tool_file" $obj_files $HOSPES_NEXUS -o "$output_binary" 2>&1; then
         echo ""
         echo -e "${GREEN}✓ $tool_name compiled successfully${RESET}"
         echo -e "Run with: ./$output_binary"
