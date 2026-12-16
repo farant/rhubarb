@@ -408,8 +408,16 @@ the item about that file, and nothing in it need move. An entry is
 free prose. A passage in an entry may be lifted into the store by
 beginning it with a `to know` kind, so that a script can gather every
 such passage across all worklogs; an entry with no such passage is
-still a good entry. Where the summation for a file sits, beside its
-worklog or at its head, is not yet settled.
+still a good entry.
+
+Summations are a body of their own, apart from the worklogs and from
+this folder: a set of writings that can be read and handed on by
+itself. A summation is written when Fran asks for it and not
+otherwise, so the body is partial, and is meant to be. A subject
+with no summation is not a fault, and a summation may leave a
+heading `not yet written`. A page made by script lists which
+subjects have one, which have part of one and which have none.
+Where the body sits and what it is called are not yet settled.
 
 A `to do` item, and anything with no one place in the code to hang
 on, is a file of its own in this folder, named by number and slug.
