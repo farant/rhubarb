@@ -189,20 +189,19 @@ With the date.
 - a written source says it
 
 ### checked
-- a run shows it
-- read in the code, not run
+Read from the log of verifications, not written by hand: the
+strongest kind of verification the item has had. Until it has one:
 - reported, not checked in the code
 
 ### written
 The date the item was written.
 
 ### reviewed
-The date it was last looked at and found still true, and the commit
-it was checked against. Empty until its first review.
+Read from the log: the date and commit of its latest verification.
 
 ### confirmed
-For `to do` items: how many reviews have found it still standing.
-The count sets how long until its next look.
+Read from the log: how many verifications found it true. For `to do`
+items the count sets how long until the next look.
 
 ### relations
 Each names another item.
@@ -255,6 +254,52 @@ The system, the version and the date measured.
 
 ### Family 9: by when
 A date; or `no date`.
+
+## Verifying
+
+To verify is to find out whether an item is still true. It is done
+when Fran asks, in four steps.
+
+1. Fran names the items to verify.
+2. The session reads them and says, claim by claim, which kinds of
+   verification below seem to bear on each.
+3. Fran says which to do.
+4. The session lays out the work it expects to do: the programs it
+   will run, the files it will read, what it will look up outside,
+   which machine it needs, what it must ask Fran. When Fran agrees,
+   it does the work and writes one line to the log for each.
+
+### Kinds of verification
+By looking:
+- the quoted line is still where it was cited
+- the thing named still exists
+- the code was read and does what is said
+- the history shows it
+
+By running:
+- it builds and its tests pass
+- it was run and behaved as said
+- it was run on another system
+- it was measured again
+- it was counted again
+
+By comparing:
+- it agrees with another writing of the house
+- it agrees with a source outside the house
+
+By asking:
+- Fran confirmed it
+
+### Outcomes
+- found true
+- found true in part
+- found no longer true
+- could not be checked
+
+### The log
+A section of the item's own file, one line to a verification: the
+date, the kind, the outcome, the commit, who did it, and the machine
+by its name from the `machines` list where one was used.
 
 ## What an item's body should hold
 
