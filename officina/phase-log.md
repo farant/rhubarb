@@ -7598,3 +7598,47 @@ RELATIO:
 Not covered: no signal handler has run interpreted on Ubuntu (tasks
 5/6); the opaque tail of `ucontext_t` is certified by total size
 only; `REG_*` deliberately absent.
+
+## 2026-12-16 - M6 I.4, group 5: sockets and name lookup
+
+INTENTIO: answer the six network sections for Linux x86-64 (group 4
+committed as c86ddeaa9, 18 owed gates green).
+
+Measured on Ubuntu 24.04 under `_DEFAULT_SOURCE` (clang 18 and gcc
+13 agree):
+- Socket options all differ: `SOL_SOCKET` 1 (0xffff), `SO_REUSEADDR`
+  2 (4), `SO_KEEPALIVE` 9 (8), `SO_ERROR` 4 (0x1007), `SO_RCVTIMEO`
+  20, `SO_SNDTIMEO` 21, `MSG_NOSIGNAL` 0x4000 (0x80000), `AF_INET6`
+  10 (30). `SO_NOSIGPIPE` does not exist. `AF_UNSPEC/UNIX/INET`,
+  `SOCK_STREAM`, `IPPROTO_TCP`, `TCP_NODELAY`, `SHUT_*`, `INADDR_*`
+  are the same.
+- Addresses carry no length byte: `sa_family`/`sin_family`/
+  `sun_family` are 2 bytes at offset 0. `sockaddr` and `sockaddr_in`
+  stay 16 bytes; `sockaddr_un` is 110 with `sun_path[108]` (106/104).
+- `struct addrinfo` is 48 bytes on both, but `ai_addr` (24) comes
+  BEFORE `ai_canonname` (32) - the reverse of Darwin.
+  `AI_NUMERICSERV` 0x400 (0x1000), `EAI_NONAME` -2 (8).
+- `arpa/inet.h`, `net/if.h` (`IFF_UP` 1, `IFF_LOOPBACK` 8) and
+  `ifaddrs.h` (56 bytes, same offsets; glibc's `ifa_dstaddr` is a
+  macro into a union at the same place) are answered "same".
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed with the lexicon under both
+  compilers (socket options, `SO_NOSIGPIPE` defined, `MSG_NOSIGNAL`);
+  Mac real-pair test 43/55.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc), lexicon tests
+  2/2, 26 of 53 sections still open. Mac: certifier line unchanged,
+  generated TUs byte-identical, real-pair test green, NOVA 0,
+  diagnostics 0, examen ACCIPE.
+- Plants (Ubuntu, nine, each red under both compilers on the first
+  try, then restored): `SOL_SOCKET`, `AF_INET6`, `MSG_NOSIGNAL`,
+  `EAI_NONAME`, `AI_NUMERICSERV` at Darwin values; `SO_NOSIGPIPE`
+  defined again; `sockaddr` with a length byte; `sun_path[104]`;
+  `addrinfo` in Darwin order.
+
+Not covered: no socket has been opened interpreted on Ubuntu (tasks
+5/6); `htons`/`htonl`/`ntohs` are declared as functions (glibc has
+them as macros over builtins) - evaluation is task 6's question;
+`struct sockaddr_storage`, which lib/tcp_posix.c uses, is declared
+by the lexicon on NEITHER host (an existing gap, not introduced
+here); no `sockaddr_in6`.

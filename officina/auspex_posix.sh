@@ -383,6 +383,26 @@ c_cc 17 32
 c_ispeed 52 4
 c_ospeed 56 4"
 
+# TURMA V: addrinfo (ordo Linux), ifaddrs (campus offset mensura)
+TABULA_ADDRINFO_LINUX="\
+ai_flags 0 4
+ai_family 4 4
+ai_socktype 8 4
+ai_protocol 12 4
+ai_addrlen 16 4
+ai_addr 24 8
+ai_canonname 32 8
+ai_next 40 8"
+
+TABULA_IFADDRS_LINUX="\
+ifa_next 0 8
+ifa_name 8 8
+ifa_flags 16 4
+ifa_addr 24 8
+ifa_netmask 32 8
+ifa_dstaddr 40 8
+ifa_data 48 8"
+
 emittere_asserta_linux() {
     # hospes ipse: bracchia domus '#ifdef __linux__' eligit
     echo "IUNGO_ASSERTA(__linux__ == 1);"
@@ -507,6 +527,44 @@ emittere_asserta_linux() {
     echo "IUNGO_ASSERTA(OFF(winsize, ws_row) == 0 && OFF(winsize, ws_col) == 2);"
     echo "IUNGO_ASSERTA(OFF(winsize, ws_xpixel) == 4 && OFF(winsize, ws_ypixel) == 6);"
     echo "IUNGO_ASSERTA(TIOCGWINSZ == 0x5413 && TIOCSWINSZ == 0x5414 && TIOCSCTTY == 0x540E);"
+
+    # TURMA V: socketa et nomina (valores optionum Linux alii;
+    # inscriptiones sine campo longitudinis; addrinfo ai_addr ANTE
+    # ai_canonname; SO_NOSIGPIPE Darwin solius)
+    echo "IUNGO_ASSERTA(SOL_SOCKET == 1 && SO_REUSEADDR == 2 && SO_KEEPALIVE == 9);"
+    echo "IUNGO_ASSERTA(SO_ERROR == 4 && SO_RCVTIMEO == 20 && SO_SNDTIMEO == 21);"
+    echo "#ifdef SO_NOSIGPIPE"
+    echo "#error SO_NOSIGPIPE in Linux definitum"
+    echo "#endif"
+    echo "IUNGO_ASSERTA(MSG_NOSIGNAL == 0x4000);"
+    echo "IUNGO_ASSERTA(IPPROTO_TCP == 6 && TCP_NODELAY == 1);"
+    echo "IUNGO_ASSERTA(AF_UNSPEC == 0 && AF_UNIX == 1 && AF_INET == 2 && AF_INET6 == 10);"
+    echo "IUNGO_ASSERTA(SOCK_STREAM == 1);"
+    echo "IUNGO_ASSERTA(INADDR_ANY == 0u && INADDR_LOOPBACK == 0x7f000001u);"
+    echo "IUNGO_ASSERTA(SHUT_RD == 0 && SHUT_WR == 1 && SHUT_RDWR == 2);"
+    echo "IUNGO_ASSERTA(sizeof(struct sockaddr) == 16 && __alignof__(struct sockaddr) == 2);"
+    echo "IUNGO_ASSERTA(OFF(sockaddr, sa_family) == 0 && OFF(sockaddr, sa_data) == 2);"
+    echo "IUNGO_ASSERTA(sizeof(((struct sockaddr*)0)->sa_family) == 2);"
+    echo "IUNGO_ASSERTA(sizeof(struct in_addr) == 4);"
+    echo "IUNGO_ASSERTA(sizeof(struct sockaddr_in) == 16);"
+    echo "IUNGO_ASSERTA(OFF(sockaddr_in, sin_family) == 0 && sizeof(((struct sockaddr_in*)0)->sin_family) == 2);"
+    echo "IUNGO_ASSERTA(OFF(sockaddr_in, sin_port) == 2 && OFF(sockaddr_in, sin_addr) == 4 && OFF(sockaddr_in, sin_zero) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(struct sockaddr_un) == 110);"
+    echo "IUNGO_ASSERTA(OFF(sockaddr_un, sun_family) == 0 && OFF(sockaddr_un, sun_path) == 2);"
+    echo "IUNGO_ASSERTA(sizeof(((struct sockaddr_un*)0)->sun_path) == 108);"
+    echo "IUNGO_ASSERTA(sizeof(struct addrinfo) == 48);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(OFF(addrinfo, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((struct addrinfo*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_ADDRINFO_LINUX"
+    echo "IUNGO_ASSERTA(AI_NUMERICHOST == 0x4 && AI_NUMERICSERV == 0x400);"
+    echo "IUNGO_ASSERTA(EAI_NONAME == -2);"
+    echo "IUNGO_ASSERTA(IFF_UP == 0x1 && IFF_LOOPBACK == 0x8);"
+    echo "IUNGO_ASSERTA(sizeof(struct ifaddrs) == 56);"
+    while read -r campus off mensura; do
+        echo "IUNGO_ASSERTA(OFF(ifaddrs, $campus) == $off);"
+        echo "IUNGO_ASSERTA(sizeof(((struct ifaddrs*)0)->$campus) == $mensura);"
+    done <<< "$TABULA_IFADDRS_LINUX"
 }
 
 emittere_capita_linux() {
@@ -533,6 +591,13 @@ emittere_capita_linux() {
     echo "#include <sys/ucontext.h>"
     echo "#include <termios.h>"
     echo "#include <sys/ioctl.h>"
+    echo "#include <netinet/in.h>"
+    echo "#include <netinet/tcp.h>"
+    echo "#include <sys/un.h>"
+    echo "#include <arpa/inet.h>"
+    echo "#include <netdb.h>"
+    echo "#include <net/if.h>"
+    echo "#include <ifaddrs.h>"
 }
 
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
@@ -632,7 +697,7 @@ done
 
 if [ $BENE -eq 1 ]; then
     if [ "$HOSPES" = linux ]; then
-        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-IV: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60)"
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-V: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60 + sockaddr 16/sockaddr_un 110/addrinfo 48/ifaddrs 56)"
         exit 0
     fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"

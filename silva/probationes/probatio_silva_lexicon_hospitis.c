@@ -358,8 +358,9 @@ _sectio_reale (
      * responsum habent, XLVI 'nondum' manent. Numerus cum turma
      * quaque decrescit, ad zephyrum in fine operis 4. */
     /* turma II (fcntl, *at, errno, access, wait): septem sectiones
-     * amplius, turma III tres, turma IV quattuor: XXXII manent */
-    CREDO_VERUM (nondum == XXXII);
+     * amplius, turma III tres, turma IV quattuor, turma V sex:
+     * XXVI manent */
+    CREDO_VERUM (nondum == XXVI);
     /* hospes ipse: bracchia domus '#ifdef __linux__' eligit */
     CREDO_VERUM (_continet(e, m, "#define __linux__ 1"));
     /* stat Linux: membra temporum glibc, nulla Darwin (commentaria
@@ -407,6 +408,22 @@ _sectio_reale (
     CREDO_VERUM (!_continet(e, m, "#define TIOCGWINSZ 0x40087468UL"));
     /* sectio 'eadem' (signal.h prima) textum communem servat */
     CREDO_VERUM (_continet(e, m, "#define SIGPIPE 13"));
+    /* turma V: socketa et nomina */
+    CREDO_VERUM (_continet(e, m, "#define SOL_SOCKET   1"));
+    CREDO_VERUM (!_continet(e, m, "#define SOL_SOCKET   0xffff"));
+    CREDO_VERUM (_continet(e, m, "#define AF_INET6    10"));
+    CREDO_VERUM (_continet(e, m, "#define MSG_NOSIGNAL 0x4000"));
+    CREDO_VERUM (!_continet(e, m, "#define SO_NOSIGPIPE"));
+    CREDO_VERUM (_continet(e, m, "unsigned short sa_family;"));
+    CREDO_VERUM (!_continet(e, m, "unsigned char sa_len;"));
+    CREDO_VERUM (!_continet(e, m, "unsigned char sin_len;"));
+    CREDO_VERUM (_continet(e, m, "sun_path[108];"));
+    CREDO_VERUM (!_continet(e, m, "sun_path[104];"));
+    CREDO_VERUM (_continet(e, m, "#define AI_NUMERICSERV  0x00000400"));
+    CREDO_VERUM (_continet(e, m, "#define EAI_NONAME      -2"));
+    /* sectio 'eadem' (ifaddrs.h) textum communem servat */
+    CREDO_VERUM (_continet(e, m, "int  getifaddrs(struct ifaddrs**"
+        " tabulatum);"));
     /* sectio 'nondum' (sys/mman.h, turma VI) adhuc Darwin */
     CREDO_VERUM (_continet(e, m, "#define MAP_ANON"));
 }

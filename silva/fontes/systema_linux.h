@@ -291,12 +291,187 @@ select (
 #define EINPROGRESS 115
 #define ECONNABORTED 103
 
-/* <sectio caput="sys/socket.h,netinet/in.h,netinet/tcp.h" nondum="verum"/> */
-/* <sectio caput="sys/un.h" nondum="verum"/> */
-/* <sectio caput="arpa/inet.h" nondum="verum"/> */
-/* <sectio caput="netdb.h" poscit="sys/socket.h" nondum="verum"/> */
-/* <sectio caput="net/if.h" nondum="verum"/> */
-/* <sectio caput="ifaddrs.h" poscit="sys/socket.h" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio caput="sys/socket.h,netinet/in.h,netinet/tcp.h"/>
+ * sys/socket.h + netinet/in.h + netinet/tcp.h (valores Linux
+ * x86-64, certificati turma V). Optiones socketi omnes a Darwin
+ * differunt; inscriptiones campum longitudinis NON habent (familia
+ * II octetorum ad offset 0). SO_NOSIGPIPE (Darwin solius) ABEST -
+ * via Linux MSG_NOSIGNAL est.
+ * ================================================== */
+#define SOL_SOCKET   1
+#define SO_REUSEADDR 2
+#define SO_KEEPALIVE 9
+#define SO_ERROR     4
+#define MSG_NOSIGNAL 0x4000
+#define IPPROTO_TCP  6
+#define TCP_NODELAY  0x01
+
+int
+getsockopt (
+                     int  fossa,
+                     int  gradus,
+                     int  titulus,
+                    void* valor,
+               socklen_t* mensura);
+int
+setsockopt (
+                     int  fossa,
+                     int  gradus,
+                     int  titulus,
+              const void* valor,
+               socklen_t  mensura);
+
+#define AF_UNSPEC   0
+#define AF_UNIX     1
+#define AF_INET     2
+#define AF_INET6    10
+#define SOCK_STREAM 1
+#define SO_RCVTIMEO 20
+#define SO_SNDTIMEO 21
+#define INADDR_ANY  0u
+#define INADDR_LOOPBACK 0x7f000001u
+
+struct sockaddr {
+    unsigned short sa_family;
+              char sa_data[14];
+};
+
+struct in_addr {
+    unsigned int s_addr;
+};
+
+struct sockaddr_in {
+    unsigned short sin_family;
+    unsigned short sin_port;
+    struct in_addr sin_addr;
+    char sin_zero[8];
+};
+
+unsigned short
+htons (
+    unsigned short valor);
+unsigned int
+htonl (
+    unsigned int valor);
+unsigned short
+ntohs (
+    unsigned short valor);
+
+int
+socket (
+    int genus,
+    int forma,
+    int protocollum);
+int
+bind (
+    int fossa,
+    const struct sockaddr* titulus,
+    socklen_t mensura);
+int
+listen (
+    int fossa,
+    int agmen);
+int
+accept (
+    int fossa,
+    struct sockaddr* titulus,
+    socklen_t* mensura);
+int
+connect (
+    int fossa,
+    const struct sockaddr* titulus,
+            socklen_t mensura);
+int
+getsockname (
+    int fossa,
+    struct sockaddr* titulus,
+                socklen_t* mensura);
+int
+getpeername (
+    int fossa,
+    struct sockaddr* titulus,
+                socklen_t* mensura);
+ssize_t
+send (
+             int  fossa,
+      const void* buffer,
+          size_t  mensura,
+             int  vexilla);
+ssize_t
+recv (
+       int  fossa,
+      void* buffer,
+    size_t  mensura,
+       int  vexilla);
+int
+socketpair (
+    int  genus,
+    int  forma,
+    int  protocollum,
+    int* fossae);
+#define SHUT_RD   0
+#define SHUT_WR   1
+#define SHUT_RDWR 2
+int
+shutdown (
+    int fossa,
+    int quomodo);
+
+
+/* ==================================================
+ * <sectio caput="sys/un.h"/>
+ * sys/un.h - inscriptio AF_UNIX (forma Linux, CX octeti: familia
+ * II octetorum, sun_path CVIII; certificata turma V).
+ * ================================================== */
+
+struct sockaddr_un {
+    unsigned short sun_family;
+              char sun_path[108];
+};
+
+/* <sectio caput="arpa/inet.h" eadem="verum"/> */
+
+
+/* ==================================================
+ * <sectio caput="netdb.h" poscit="sys/socket.h"/>
+ * netdb.h (forma Linux: ai_addr ANTE ai_canonname - contra Darwin;
+ * certificata turma V). AI_NUMERICSERV et EAI_NONAME alii.
+ * ================================================== */
+
+struct addrinfo {
+          int ai_flags;
+          int ai_family;
+          int ai_socktype;
+          int ai_protocol;
+    socklen_t ai_addrlen;
+    struct sockaddr* ai_addr;
+    char* ai_canonname;
+    struct addrinfo* ai_next;
+};
+
+int
+getaddrinfo (
+    const char* hospes,
+    const char* servitium,
+                const struct addrinfo* consilia,
+                struct addrinfo** fructus);
+void
+freeaddrinfo (
+    struct addrinfo* fructus);
+const char*
+gai_strerror (
+    int status);
+#define AI_NUMERICHOST  0x00000004
+#define AI_NUMERICSERV  0x00000400
+#define EAI_NONAME      -2
+
+/* <sectio caput="net/if.h" eadem="verum"/> IFF_UP 1, IFF_LOOPBACK 8:
+ * iidem (certificati, turma V) */
+/* <sectio caput="ifaddrs.h" poscit="sys/socket.h" eadem="verum"/>
+ * forma et offsets iidem (LVI octeti); ifa_dstaddr in glibc macrum
+ * in unionem est, eodem loco */
 
 
 /* ==================================================
