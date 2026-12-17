@@ -40,3 +40,11 @@ Mac key code. Clipboard: not here (clipboard_platform.h, step 4).
 The test of the real window is in tools/windows/probationes/, outside
 probationes/, because the Mac and Linux runners search that folder
 recursively and would try to build it.
+
+## 2026-12-17 - the 15.6 ms clock grain
+
+probatio_tempus ran at 32 frames a second: Windows wakes a sleeper only
+every 15.6 ms unless asked otherwise, so a 16 ms wait took 31.
+fenestra_creare now calls timeBeginPeriod(1) once per process; the same
+demo runs at 57 and bin/quadratum at 62. It helps fenestra_dormire too,
+but only in programs that open a window.

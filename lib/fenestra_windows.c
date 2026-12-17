@@ -39,6 +39,7 @@
 
 #pragma comment(lib, "user32")
 #pragma comment(lib, "gdi32")
+#pragma comment(lib, "winmm")
 
 #define TITULUS_MAXIMUS         CCLVI
 /* pixela nostra per lineam rotae (ut fenestra_macos.m) */
@@ -282,6 +283,21 @@ _dpi_conscium_facere (vacuum)
 {
     (vacuum)SetProcessDpiAwarenessContext(
         DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+}
+
+
+/* Granum horologii systematis XV.VI ms est: exspectatio XVI ms
+ * petita XXXI durabat, quadra XXXII per secundam (probatio_tempus
+ * 2026-12-17). Semel per processum; systema in exitu restituit */
+interior vacuum
+_granum_minuere (vacuum)
+{
+    hic_manens b32 minutum = FALSUM;
+
+    si (!minutum)
+    {
+        minutum = timeBeginPeriod(I) == TIMERR_NOERROR;
+    }
 }
 
 
@@ -762,6 +778,7 @@ fenestra_creare (
         redde NIHIL;
     }
     _dpi_conscium_facere();
+    _granum_minuere();
     si (!_classem_parare())
     {
         redde NIHIL;

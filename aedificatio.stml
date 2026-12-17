@@ -204,6 +204,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/moderamen" provenientia="relatio"/>
   </actio>
+  <!-- quadratum (issues/00634): quadratum coloratum quod moderamen
+       movet, schirmo toto; primus ludus in Windows -->
+  <actio titulus="quadratum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/quadratum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/quadratum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/quadratum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/quadratum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/quadratum" provenientia="relatio"/>
+  </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
        vici conditae (condere), remotae (removere), enumeratae

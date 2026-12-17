@@ -3,6 +3,9 @@
 # tools/windows/instrumentum_struere.sh - instrumentum UNUM sub MSVC
 # aedificat: tools/TITULUS.c -> bin/TITULUS.exe
 #
+# TITULUS 'probatio_X': probationes/probatio_X.c - demonstrationes quas
+# homo spectat (probationes.sh eas praetermittit), ut combinado.
+#
 # Usus: ./tools/windows/instrumentum_struere.sh TITULUS
 # Exit: 0 aedificatum | 2 apparatus, compilatio aut nexus fractus
 #
@@ -18,7 +21,11 @@ set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
 
 T="${1:?usus: instrumentum_struere.sh TITULUS}"
-[ -f "tools/$T.c" ] || { echo "instrumentum_struere: tools/$T.c deest" >&2; exit 2; }
+case "$T" in
+    probatio_*) FONS="probationes/$T.c" ;;
+    *)          FONS="tools/$T.c" ;;
+esac
+[ -f "$FONS" ] || { echo "instrumentum_struere: $FONS deest" >&2; exit 2; }
 
 [ -x bin/aedilis.exe ] || ./tools/windows/aedilis_struere.sh >&2 || exit 2
 
@@ -29,11 +36,13 @@ mkdir -p "$OBI" bin
 source tools/windows/ambitus.sh
 msvc_ambitum_capere "$EX/ambitus.txt" || exit 2
 
-bash tools/provenientia_scribere.sh "$T" "bin/$T" > /dev/null 2>&1
-PROV="build/fabrica/provenientia/$T.c"
-[ -f "$PROV" ] || { echo "abest: $PROV" >&2; exit 2; }
+if [ "$FONS" = "tools/$T.c" ]; then
+    bash tools/provenientia_scribere.sh "$T" "bin/$T" > /dev/null 2>&1
+    PROV="build/fabrica/provenientia/$T.c"
+    [ -f "$PROV" ] || { echo "abest: $PROV" >&2; exit 2; }
+fi
 
-bin/aedilis "tools/$T.c" --varians windows --partes \
+bin/aedilis "$FONS" --varians windows --partes \
     > "$EX/partes.txt" 2> "$EX/partes.err" || {
     echo "FRACTA: aedilis: $(head -1 "$EX/partes.err")" >&2
     exit 2
@@ -61,7 +70,7 @@ while read -r f; do
     cl_currere "f$N" "$EX/f$N.rsp"
 done < "$EX/fontes.txt"
 
-echo "$VEXILLA /c /Fo$OBI/principale.obj tools/$T.c" > "$EX/principale.rsp"
+echo "$VEXILLA /c /Fo$OBI/principale.obj $FONS" > "$EX/principale.rsp"
 cl_currere principale "$EX/principale.rsp"
 
 {

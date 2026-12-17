@@ -1402,3 +1402,13 @@ thanks to the window: communio_applicatio, fenestra_spatium,
 ludus_fenestra, ludus_imago, testa and five of pictor (ten). Nothing
 that was green fails. probatio_fenestra_windows failed to build in that
 run (the include above) and is green since. The compile sweep holds (513 of 540).
+
+## 2026-12-17 - demos and the square
+
+tools/windows/instrumentum_struere.sh takes `probatio_X` as well as a
+tool's name, for the demos a person watches. Eight were opened here and
+their own windows captured: delineare, elementa, fenestra, gradientum,
+imago, navigator, pagina, tempus all draw as they should. combinado and
+dithering need the clipboard.
+
+bin/quadratum is the first game on Windows (lib/quadratum.worklog.md).

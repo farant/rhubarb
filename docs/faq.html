@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1883 questions in 453 units · quomodo 967 · quid 273 · possumne 385 · cur 258</p>
+<p class="nota">1887 questions in 455 units · quomodo 970 · quid 273 · possumne 385 · cur 259</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -264,6 +264,7 @@
 <li><a href="#moderamen_fons_forma">moderamen_fons_forma</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_fons_xinput">moderamen_fons_xinput</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_instrumentum">moderamen_instrumentum</a> <span class="nota">3</span></li>
+<li><a href="#moderamen_intentum">moderamen_intentum</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_introitus">moderamen_introitus</a> <span class="nota">3</span></li>
 <li><a href="#moderamen_sedes">moderamen_sedes</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_stml">moderamen_stml</a> <span class="nota">3</span></li>
@@ -346,6 +347,7 @@
 <li><a href="#pulsus_missio">pulsus_missio</a> <span class="nota">2</span></li>
 <li><a href="#qr">qr</a> <span class="nota">3</span></li>
 <li><a href="#quadrans">quadrans</a> <span class="nota">8</span></li>
+<li><a href="#quadratum">quadratum</a> <span class="nota">2</span></li>
 <li><a href="#quaerere">quaerere</a> <span class="nota">3</span></li>
 <li><a href="#quaestio">quaestio</a> <span class="nota">3</span></li>
 <li><a href="#quaternio">quaternio</a> <span class="nota">3</span></li>
@@ -3765,6 +3767,15 @@
 <div class="responsum">Call moderamen_instrumentum_signa_substituere(capta, piscina) on the Xar of ModeramenCaptum: every signum is replaced by 1 for the first distinct one seen, 2 for the second, and so on, the same signum always getting the same number; captures without a signum are untouched (the piscina holds a temporary table). Then moderamen_instrumentum_tempora_reducere(capta) subtracts the first capture's time from all, so the first is 0 and intervals stay. Both do nothing on an empty or NIHIL Xar. Then write with moderamen_scribere_stml.<br><span class="nota">symbolum <code>moderamen_instrumentum_signa_substituere</code> <code>moderamen_instrumentum_tempora_reducere</code> · via <a href="../tools/moderamen.c"><code>tools/moderamen.c</code></a></span></div></li>
 </ol>
 
+<h2 id="moderamen_intentum">moderamen_intentum</h2>
+<p class="nota"><a href="../include/moderamen_intentum.h"><code>include/moderamen_intentum.h</code></a> · <a href="../lib/moderamen_intentum.interrogationes.stml"><code>lib/moderamen_intentum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="moderamen_intentum-1"><span class="status">quomodo</span>how do I turn a gamepad reading into a direction to move?
+<div class="responsum">Pass the reading through moderamen_zona_applicare first, then through moderamen_intentum: it gives dextrorsum and sursum, each -1 to 1, with a length of at most 1. The d-pad wins over the left stick, and a diagonal is no faster than a straight line. sursum is up; on a pixel table y grows downward, so subtract it. lib/quadratum.c is the smallest whole example.<br><span class="nota">symbolum <code>moderamen_intentum</code> <code>ModeramenIntentum</code> · via <a href="../lib/quadratum.c"><code>lib/quadratum.c</code></a></span></div></li>
+<li id="moderamen_intentum-2"><span class="status">quomodo</span>how do I react to a button press once, not every frame?
+<div class="responsum">Keep the last reading of each seat and call moderamen_actiones(prior, nova) for EVERY entry drained from the ring, not once per frame: it answers only the buttons that went down between the two, and a quick tap within one frame is two entries. The first reading after a connection is only stored, so a button already held then does not count.<br><span class="nota">symbolum <code>moderamen_actiones</code> <code>MODERAMEN_ACTIO_AGERE</code> · via <a href="../lib/quadratum.c"><code>lib/quadratum.c</code></a></span></div></li>
+</ol>
+
 <h2 id="moderamen_introitus">moderamen_introitus</h2>
 <p class="nota"><a href="../include/moderamen_introitus.h"><code>include/moderamen_introitus.h</code></a> · <a href="../lib/moderamen_introitus.interrogationes.stml"><code>lib/moderamen_introitus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4815,6 +4826,15 @@
 <div class="responsum">quadrans_error takes the same image, region and options plus the cells quadrans_computare produced, rebuilds the pixels from each cell's pattern and returns the mean squared error per channel in hundredths (0 is perfect, an empty region is 0). Passing cells computed with different options or a different region gives a meaningless number; nothing checks it.<br><span class="nota">symbolum <code>quadrans_error</code> <code>quadrans_computare</code></span></div></li>
 <li id="quadrans-8"><span class="status">possumne</span>can quadrans allocate the output or keep state between frames?
 <div class="responsum">No, by design it is pure: no allocation, no state, and it depends only on latina.h and imago_typus.h, so tessera, the terminal emulator and a window can share it. The caller provides the QuadransCellula array sized by quadrans_mensurare, and turns runa into UTF-8 and colours into its own cell format.<br><span class="nota">symbolum <code>quadrans_computare</code> <code>quadrans_mensurare</code> · via <a href="../include/quadrans.h"><code>include/quadrans.h</code></a></span></div></li>
+</ol>
+
+<h2 id="quadratum">quadratum</h2>
+<p class="nota"><a href="../include/quadratum.h"><code>include/quadratum.h</code></a> · <a href="../lib/quadratum.interrogationes.stml"><code>lib/quadratum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="quadratum-1"><span class="status">quomodo</span>how do I run the gamepad square, and how can a remote session see it?
+<div class="responsum">Build it with tools/quadratum_struere.sh on a Mac, or tools/windows/instrumentum_struere.sh quadratum on Windows, and run bin/quadratum: full screen, or -fenestra for a window. The stick, d-pad, arrows or W A S D move it; A or space changes the colour; Menu or Escape leaves. With -acta DIR it logs to DIR/quadratum.acta, and when a file DIR/petitio appears it writes the frame to DIR/quadratum.png and then deletes petitio. -fumus N draws N frames with no window at all.<br><span class="nota">via <a href="../tools/quadratum.c"><code>tools/quadratum.c</code></a> <a href="../tools/quadratum_struere.sh"><code>tools/quadratum_struere.sh</code></a></span></div></li>
+<li id="quadratum-2"><span class="status">cur</span>why does the square listen to every gamepad, not only seat 0?
+<div class="responsum">On Windows an unused XInput slot can report a pad that is connected and always silent. Each seat keeps its own reading and the longest intent wins, so a silent one never blocks the real pad.<br><span class="nota">symbolum <code>quadratum_promovere</code> <code>quadratum_notitiam_accipere</code> · via <a href="../lib/quadratum.c"><code>lib/quadratum.c</code></a></span></div></li>
 </ol>
 
 <h2 id="quaerere">quaerere</h2>

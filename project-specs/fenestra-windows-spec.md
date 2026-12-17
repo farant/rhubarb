@@ -116,9 +116,12 @@ Each one ends with something to look at, and a stop for Fran.
    8 demos build, and the Windows runner skips them, as they wait for
    a person. (With step 1: 10 of the 11 are green and the runner skips
    the demos. `terminale` also needs a pseudo-terminal, which this plan
-   had missed. The demos have not been built yet.)
+   had missed. Of the 14 demos, 8 build and
+   draw here; combinado and dithering wait for the clipboard (step 4),
+   three vitrea demos and capsula_caudae do not apply.)
 3. **The square** (00634, items 2 and 3): full screen, moved by the
-   pad, which `moderamen` already reads here.
+   pad, which `moderamen` already reads here. BUILT 2026-12-17:
+   `bin/quadratum` (lib/quadratum.worklog.md).
 4. **pictor.** Needs the clipboard and question 1 below. The first
    real program, and it exercises mouse, keys and files.
 5. Then, in whatever order Fran wants: scriba, terminale, vicus and
