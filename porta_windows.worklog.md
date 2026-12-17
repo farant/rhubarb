@@ -1360,3 +1360,19 @@ test (the limit just described; green by itself); and eleven that were
 failing before, because they need programs not built or not present here
 (openssl, tabulariumd, the natura tools, a shell) or file permission
 bits.
+
+## 2026-12-17 - merge of main 58d272530, checked; one fault of mine
+
+The merge (4f4543549) brought documentation only. The silva suite, which
+had not been run for 6dd8ef589, then showed two failures with one cause:
+lib/status_lector_windows.c included latina.h only inside `#ifdef
+_WIN32`, so outside Windows silva met a library file that is not Latin
+(probatio_silva_arbor_plagula, probatio_silva_canon_corpus). The house
+includes now sit outside the Windows part, as in
+lib/moderamen_fons_windows.c. A new *_windows.c should start that way.
+
+Checked after the merge and this fix: Mac root 571 of 571, oratio,
+gesta, officina green, silva 55 of 57 and the two green after the fix;
+Ubuntu root 550 of 571 (18 windowed, 2 need Go, speculum_fontium wants a
+.m file - all known); Windows 454 green, 15 failing, 120 not built,
+nothing newly failing (the photo test passes with its longer limit).

@@ -7,10 +7,14 @@
  * symbolici sequuntur (sine FILE_FLAG_OPEN_REPARSE_POINT). */
 
 #ifdef _WIN32
-
 #include "systema_windows.h"   /* ANTE latina.h */
+#endif
+/* inclusiones domus EXTRA bracchium _WIN32: clausura ubique Latina
+ * legitur (silva, aedilis) */
 #include "status_lector.h"
 #include "lectiones.h"
+
+#ifdef _WIN32
 #include <errno.h>
 #include <string.h>
 
@@ -90,6 +94,6 @@ status_lector_legere (
 #else
 
 /* extra Windows: unitas translationis non vacua (C89 6.7) */
-typedef int status_lector_windows_vacuum;
+nomen integer status_lector_windows_vacuum;
 
 #endif /* _WIN32 */
