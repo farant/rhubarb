@@ -7740,3 +7740,59 @@ Not covered, and gaps found (ledger note under the M6 park):
   declares a function (task 6's question, like `htons`).
 - Nothing interpreted has run on Ubuntu against any of these shapes
   yet (tasks 5/6).
+
+## 2026-12-17 - M6 I.5, group 1: the suite runner by host
+
+INTENTIO: task 5 (the officina suite on Ubuntu). Fran approved a
+split into four groups after the baseline, and "omit per section"
+for native sections inside mixed suites ("okay, great. yes, that
+seems like a good approach").
+
+Baseline on Ubuntu 24.04 (officina/build/m6/t5_basis.log,
+t5_causae.log): the untouched runner does not build (it names
+`memoria_processus_macos` and `memoria_exsecutabilis_macos`). With
+only the `_macos` -> `_posix` substitution, 15 of 20 suites pass.
+The plan's premise ("five native suites") does not hold: only
+`probatio_officina_nativum` is wholly native. The five red suites:
+- lanceatores 0/30: every officina launcher fails to link on Linux
+  (`sin`, `cos`, ... undefined - no `-lm`). Group 2.
+- machinula 20/25: fixtures in the intermediate language hardcode
+  Darwin offsets and values (`d_type` at 20, `st_mode` at 4,
+  ENOTEMPTY 66, `/tmp` as a symlink). Group 3. `fcntl` command 99
+  and the `clock_gettime` refusal are not traced yet.
+- nativum: segmentation fault. Cause confirmed: section "parare"
+  passes alone; section "reditus per trampolinum" writes arm64
+  machine code into executable memory itself and jumps into it, so
+  the backend's "hospes non arm64" refusal is never reached.
+- bibliothecae 9/11, sessio 22/23: sections about the Mac window
+  library. Group 4, not traced yet.
+
+This group:
+- tools/hospes.sh: `HOSPES_MACHINA` (arm64 | x86_64 | alia).
+- lib/credo.c: section tag `nativum` joins the closed vocabulary
+  ("this section needs a native backend on this host"); the two
+  "unknown tag" messages now list all six words.
+- officina/compile_probationes.sh: source list by host, the
+  host-aware inode helper, and off arm64: `CREDO_SIGNA_OMITTE`
+  gains `nativum`, the `nativum` suite is omitted with one
+  `OMISSA: <suite> (hospes non arm64)` line, and two extra summary
+  lines count omitted suites and omitted sections apart. On arm64
+  none of this runs and the summary line is unchanged.
+
+RELATIO:
+- Red first: tools/credo_fumus.sh with the new case (unknown tag
+  `nativum`) FRACTUM (1); Ubuntu runner rc 1 at the object build.
+- Green: credo_fumus "sanum"; Mac officina 20/20, summary line
+  unchanged; Ubuntu `OFFICINA SUMMA: 15 praeteritae, 4 fractae, 1
+  omissae` (the four are groups 2-4). NOVA 0, examen ACCIPE on
+  lib/credo.c.
+- A false alarm on the way: the first Mac run was 19/20 because two
+  lanceatores sections refuse when build/probationes/libradix.a is
+  older than lib/credo.c ("captare: ... vetustius"); after
+  `./compile_tests.sh credo` it was 20/20.
+
+Not covered: no section carries the `nativum` tag yet (group 4), so
+"0 sectiones" omitted is all the section counter has shown; the
+counter greps credo's `--- OMISSA <title> (signum nativum) ---`
+line and has not been exercised by a real omission through the
+runner (credo_fumus exercises the omission itself, with `rete`).

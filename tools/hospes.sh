@@ -9,6 +9,9 @@
 # IIDEM sunt qui olim in scripto stabant, verbum pro verbo.
 #
 #   HOSPES                  macos | linux | windows | posix
+#   HOSPES_MACHINA          arm64 | x86_64 | alia (uname -m; aarch64
+#                           = arm64) - tergum nativum officinae arm64
+#                           solum emittit
 #   HOSPES_NEXUS            vexilla nexus systematis (post obiecta)
 #   HOSPES_NEXUS_ARCHIVI    vexillum ante archivum radicis (-ObjC)
 #   HOSPES_MATHEMATICA      -lm ubi functiones mathematicae seorsum
@@ -48,7 +51,13 @@ case "$HOSPES" in
         HOSPES_VARIANS="posix"
         ;;
 esac
+case "$(uname -m)" in
+    arm64|aarch64) HOSPES_MACHINA="arm64" ;;
+    x86_64|amd64)  HOSPES_MACHINA="x86_64" ;;
+    *)             HOSPES_MACHINA="alia" ;;
+esac
 export HOSPES HOSPES_NEXUS HOSPES_NEXUS_ARCHIVI HOSPES_MATHEMATICA
+export HOSPES_MACHINA
 export HOSPES_VARIANS
 
 hospes_nexus_totus () {

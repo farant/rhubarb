@@ -730,6 +730,12 @@ CREDO_VERDICTA="$T/v_ign.tsv" "$T/ignota" > "$T/o_ign" 2>&1; rc=$?
     && ! grep -q '^SECTIO' "$T/v_ign.tsv" && grep -q "^SUITA	ignota	FRACTA	0	0	" "$T/v_ign.tsv"; credo $? "VII signum ignotum in tabula: FRACTA nominatum, nihil cursum (erat $rc)"
 CREDO_SIGNA_OMITTE=retis CREDO_VERDICTA="$T/v_ign2.tsv" "$T/signata" > "$T/o_ign2" 2>&1; rc=$?
 [ "$rc" -eq 1 ] && grep -q "CREDO_SIGNA_OMITTE: signum ignotum 'retis'" "$T/o_ign2" && ! grep -q '^SECTIO' "$T/v_ign2.tsv"; credo $? "VII signum ignotum in CREDO_SIGNA_OMITTE: FRACTA, nihil cursum (erat $rc)"
+# signum 'nativum' (officina M6 I.5): sectiones quae tergum nativum
+# in hospite poscunt; verbum NOTUM est - sine sectione signata nihil
+# omittitur
+CREDO_SIGNA_OMITTE=nativum CREDO_VERDICTA="$T/v_nat.tsv" "$T/signata" > "$T/o_nat" 2>&1; rc=$?
+[ "$rc" -eq 0 ] && [ "$(grep -c '	TRANSIIT	' "$T/v_nat.tsv")" -eq 4 ] \
+    && ! grep -q "signum ignotum" "$T/o_nat"; credo $? "VII signum nativum notum: nihil omissum, omnes currunt (erat $rc)"
 
 # VIII (credo II, T2): FRACTURAE EXSPECTATAE - causa in fonte;
 # fracta -> NOTA_FRACTA (suita transit), transiens -> INOPINATA (suita
