@@ -7642,3 +7642,39 @@ them as macros over builtins) - evaluation is task 6's question;
 `struct sockaddr_storage`, which lib/tcp_posix.c uses, is declared
 by the lexicon on NEITHER host (an existing gap, not introduced
 here); no `sockaddr_in6`.
+
+## 2026-12-17 - M6 I.4, group 6: mmap flags
+
+INTENTIO: answer the `sys/mman.h` section for Linux (Fran: "great!
+yes lets commit and we can continue with group 6"; group 5 committed
+as 0719555cf, 18 owed gates green).
+
+Measured on Ubuntu 24.04 under `_DEFAULT_SOURCE` (clang 18 and gcc
+13 agree): `PROT_NONE/READ/WRITE/EXEC` 0/1/2/4, `MAP_SHARED` 1,
+`MAP_PRIVATE` 2 and `MAP_FAILED` -1 are the same as Darwin;
+`MAP_ANON` is 0x20 (Darwin 0x1000); `MAP_JIT` does not exist. The
+Linux answer leaves `MAP_JIT` out: its only user is
+lib/memoria_exsecutabilis_macos.c, and the Linux road
+(memoria_exsecutabilis_posix.c) uses `mprotect`.
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed under both compilers
+  (`MAP_ANON == 0x20`, `MAP_JIT` defined); Mac real-pair test 55/59.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc, groups I-VI),
+  lexicon tests 2/2, 25 of 53 sections still open. Mac: certifier
+  line unchanged, generated TUs byte-identical, real-pair test green,
+  NOVA 0, diagnostics 0, examen ACCIPE, formator CONFORMIS on the
+  test.
+- Plants (Ubuntu, four, each red under both compilers on the first
+  try, then restored): `MAP_ANON` at the Darwin value, `MAP_JIT`
+  defined again, `PROT_EXEC` 8, `MAP_PRIVATE` 4.
+- The real-pair test's "an unanswered section still shows Darwin
+  text" check moved from `MAP_ANON` to `pthread_jit_write_protect_np`
+  (pthread.h, group 7); group 7 must retire it.
+
+Not covered: nothing interpreted has mapped memory on Ubuntu yet
+(tasks 5/6). `MAP_NORESERVE` (not measured here), which
+officina_regio.c uses behind `#ifdef`, is declared by the lexicon on
+neither host - same as before; interpreted code takes the `#else`
+arm. `MAP_FAILED` is not asserted (a pointer comparison is not a
+constant expression); it is -1 on both hosts by measurement.

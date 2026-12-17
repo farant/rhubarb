@@ -358,9 +358,9 @@ _sectio_reale (
      * responsum habent, XLVI 'nondum' manent. Numerus cum turma
      * quaque decrescit, ad zephyrum in fine operis 4. */
     /* turma II (fcntl, *at, errno, access, wait): septem sectiones
-     * amplius, turma III tres, turma IV quattuor, turma V sex:
-     * XXVI manent */
-    CREDO_VERUM (nondum == XXVI);
+     * amplius, turma III tres, turma IV quattuor, turma V sex,
+     * turma VI una: XXV manent */
+    CREDO_VERUM (nondum == XXV);
     /* hospes ipse: bracchia domus '#ifdef __linux__' eligit */
     CREDO_VERUM (_continet(e, m, "#define __linux__ 1"));
     /* stat Linux: membra temporum glibc, nulla Darwin (commentaria
@@ -424,8 +424,13 @@ _sectio_reale (
     /* sectio 'eadem' (ifaddrs.h) textum communem servat */
     CREDO_VERUM (_continet(e, m, "int  getifaddrs(struct ifaddrs**"
         " tabulatum);"));
-    /* sectio 'nondum' (sys/mman.h, turma VI) adhuc Darwin */
-    CREDO_VERUM (_continet(e, m, "#define MAP_ANON"));
+    /* turma VI: mmap */
+    CREDO_VERUM (_continet(e, m, "#define MAP_ANON    0x20"));
+    CREDO_VERUM (!_continet(e, m, "#define MAP_ANON    0x1000"));
+    CREDO_VERUM (!_continet(e, m, "#define MAP_JIT"));
+    CREDO_VERUM (_continet(e, m, "#define PROT_EXEC   0x04"));
+    /* sectio 'nondum' (pthread.h, turma VII) adhuc Darwin */
+    CREDO_VERUM (_continet(e, m, "pthread_jit_write_protect_np"));
 }
 
 

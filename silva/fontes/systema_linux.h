@@ -532,7 +532,41 @@ int
 closedir (
     DIR* dir);
 
-/* <sectio caput="sys/mman.h" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio caput="sys/mman.h"/>
+ * sys/mman.h (valores Linux, certificati turma VI): PROT_* et
+ * MAP_SHARED/MAP_PRIVATE iidem ac Darwin; MAP_ANON 0x20 (Darwin
+ * 0x1000). Vexillum Darwin memoriae exsecutabilis ABEST - via
+ * Linux mprotect est (memoria_exsecutabilis_posix).
+ * ================================================== */
+#define PROT_NONE   0x00
+#define PROT_READ   0x01
+#define PROT_WRITE  0x02
+#define PROT_EXEC   0x04
+#define MAP_SHARED  0x0001
+#define MAP_PRIVATE 0x0002
+#define MAP_ANON    0x20
+int
+mprotect (
+      void* sedes,
+    size_t  mensura,
+       int  tutela);
+#define MAP_FAILED  ((void*)-1)
+
+void*
+mmap (
+          void* sedes,
+        size_t  mensura,
+           int  tutela,
+           int  vexilla,
+           int  fossa,
+         off_t  offset);
+int
+munmap (
+      void* sedes,
+    size_t  mensura);
+
 /* <sectio caput="pthread.h" nondum="verum"/> */
 /* <sectio caput="libkern/OSCacheControl.h" nondum="verum"/> */
 

@@ -565,6 +565,15 @@ emittere_asserta_linux() {
         echo "IUNGO_ASSERTA(OFF(ifaddrs, $campus) == $off);"
         echo "IUNGO_ASSERTA(sizeof(((struct ifaddrs*)0)->$campus) == $mensura);"
     done <<< "$TABULA_IFADDRS_LINUX"
+
+    # TURMA VI: mmap (MAP_ANON in Linux 0x20; MAP_JIT Darwin solius)
+    echo "IUNGO_ASSERTA(PROT_NONE == 0x00 && PROT_READ == 0x01);"
+    echo "IUNGO_ASSERTA(PROT_WRITE == 0x02 && PROT_EXEC == 0x04);"
+    echo "IUNGO_ASSERTA(MAP_SHARED == 0x0001 && MAP_PRIVATE == 0x0002);"
+    echo "IUNGO_ASSERTA(MAP_ANON == 0x20);"
+    echo "#ifdef MAP_JIT"
+    echo "#error MAP_JIT in Linux definitum"
+    echo "#endif"
 }
 
 emittere_capita_linux() {
@@ -598,6 +607,7 @@ emittere_capita_linux() {
     echo "#include <netdb.h>"
     echo "#include <net/if.h>"
     echo "#include <ifaddrs.h>"
+    echo "#include <sys/mman.h>"
 }
 
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
@@ -697,7 +707,7 @@ done
 
 if [ $BENE -eq 1 ]; then
     if [ "$HOSPES" = linux ]; then
-        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-V: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60 + sockaddr 16/sockaddr_un 110/addrinfo 48/ifaddrs 56)"
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-VI: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60 + sockaddr 16/sockaddr_un 110/addrinfo 48/ifaddrs 56 + mmap)"
         exit 0
     fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"
