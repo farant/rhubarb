@@ -7678,3 +7678,65 @@ officina_regio.c uses behind `#ifdef`, is declared by the lexicon on
 neither host - same as before; interpreted code takes the `#else`
 arm. `MAP_FAILED` is not asserted (a pointer comparison is not a
 constant expression); it is -1 on both hosts by measurement.
+
+## 2026-12-17 - M6 I.4, group 7: the remaining 25 sections (task 4 closes)
+
+INTENTIO: answer every section still open, so the Linux lexicon has
+no Darwin text left (Fran: "excellent! okay, yes lets commit group 6
+and continue with 7"; group 6 committed as 760e99a63, 18 owed gates
+green).
+
+Measured on Ubuntu 24.04 under `_DEFAULT_SOURCE` (clang 18 and gcc
+13 agree; officina/build/m6/t4_g7_mensura.log):
+- Answered with text (7): `pthread.h` (only `pthread_atfork`; the
+  Darwin JIT write-protect call does not exist), `setjmp.h`
+  (`sigjmp_buf` 200 bytes, alignment 8; Darwin 196), `sys/utsname.h`
+  (390 bytes, six 65-byte fields; Darwin 1280, five of 256; no
+  `_SYS_NAMELEN`), `unistd.h` identity (no `getpeereid`),
+  `unistd.h` sysconf (`_SC_NPROCESSORS_ONLN` 84; Darwin 58),
+  `dlfcn.h` (`RTLD_LOCAL` 0, `RTLD_GLOBAL` 0x100; Darwin 4, 8),
+  `sys/resource.h` (rusage 144 and rlimit 16 with the same offsets,
+  `RLIMIT_CORE` 4; `rusage_info_v4` left out).
+- Same as Darwin (3): `utime.h` (utimbuf 16), `stdio.h`, `unistd.h`
+  (dup, isatty, readlink).
+- Absent (15): `libkern/OSCacheControl.h`, `util.h`, `sys/event.h`,
+  `libproc.h` (headers do not exist on Ubuntu), `postulata_neon.h`
+  (ARM only; `__ARM_FEATURE_SHA2` undefined on x86-64), the nine
+  `android/*` sections and `sys/system_properties.h`.
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed under both compilers
+  (`sigjmp_buf`, `utsname`); Mac real-pair test 61/79.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc, groups I-VII),
+  "0 sectiones nondum", lexicon tests 2/2. Mac: certifier line
+  unchanged, generated TUs byte-identical, real-pair test green,
+  NOVA 0, diagnostics 0, examen ACCIPE, formator CONFORMIS on the
+  test.
+- Plants (Ubuntu, ten, each red under both compilers on the first
+  try, then restored): `sigjmp_buf` at the Darwin shape, utsname
+  `release[256]`, `_SC_NPROCESSORS_ONLN` 58, `RTLD_GLOBAL` 8,
+  `RTLD_LOCAL` 4, a rusage member removed, `RLIMIT_CORE` 5,
+  `RUSAGE_INFO_V4` defined again, `__ARM_FEATURE_SHA2` defined, and
+  a wrong `struct utimbuf` in place of the "same" answer.
+- The real-pair test's "unanswered section still shows Darwin text"
+  check is retired; it now asserts that no Darwin-only text is left
+  and that the open count is zero.
+
+Not covered, and gaps found (ledger note under the M6 park):
+- Function declarations are not certified, only constants and
+  shapes; that the kept functions exist was checked once by
+  taking their addresses against the real headers (the measurement
+  script), not by the certifier.
+- `pty.h`: lib/pseudoterminale_posix.c includes it on Linux for
+  `openpty`; the lexicon has no such section (only `util.h`, absent
+  on Linux). The supplement can only answer sections the common
+  file has.
+- `struct ucred` / `SO_PEERCRED`, used by lib/canalis_posix.c on
+  Linux, are declared nowhere.
+- `jmp_buf` in systema_c89.h is 192 bytes (Darwin); glibc x86-64 is
+  200. The interpreter handles setjmp itself, so this matters only
+  if such a buffer reaches the real setjmp on Linux - not checked.
+- glibc's `sigsetjmp` is a macro over `__sigsetjmp`; the lexicon
+  declares a function (task 6's question, like `htons`).
+- Nothing interpreted has run on Ubuntu against any of these shapes
+  yet (tasks 5/6).

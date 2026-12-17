@@ -567,8 +567,21 @@ munmap (
       void* sedes,
     size_t  mensura);
 
-/* <sectio caput="pthread.h" nondum="verum"/> */
-/* <sectio caput="libkern/OSCacheControl.h" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio caput="pthread.h"/>
+ * pthread.h (Linux): functio Darwin tutelae scripturae per filum
+ * ABEST; pthread_atfork in glibc adest (turma VII).
+ * ================================================== */
+
+int
+pthread_atfork (
+    void (*ante)(void),
+    void (*in_parente)(void),
+                   void (*in_filio)(void));
+
+/* <sectio caput="libkern/OSCacheControl.h" abest="verum"/> caput
+ * Darwin solius (mensuratum: in Ubuntu non exstat) */
 
 
 /* ==================================================
@@ -635,9 +648,11 @@ ioctl (
               int fossa,
     unsigned long petitio, ...);
 
-/* <sectio caput="utime.h" nondum="verum"/> */
-/* <sectio caput="stdio.h" nondum="verum"/> */
-/* <sectio caput="unistd.h" nondum="verum"/> */
+/* <sectio caput="utime.h" eadem="verum"/> utimbuf XVI octeti, offsets
+ * iidem (certificata, turma VII) */
+/* <sectio caput="stdio.h" eadem="verum"/> fdopen, snprintf, popen,
+ * pclose sub _DEFAULT_SOURCE visibiles */
+/* <sectio caput="unistd.h" eadem="verum"/> dup, isatty, readlink */
 
 
 /* ==================================================
@@ -767,7 +782,24 @@ sigaltstack (
     const stack_t* novus,
           stack_t* pristinus);
 
-/* <sectio caput="setjmp.h" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio caput="setjmp.h"/>
+ * setjmp.h POSIX (glibc x86-64: CC octeti, alineatio VIII;
+ * certificata turma VII). In glibc sigsetjmp macrum in __sigsetjmp
+ * est - hic ut functio declaratur (quaestio operis 6).
+ * ================================================== */
+
+typedef long sigjmp_buf[25];
+
+int
+sigsetjmp (
+    sigjmp_buf ambitus,
+           int signa_servare);
+void
+siglongjmp (
+    sigjmp_buf ambitus,
+           int valor);
 
 
 /* ==================================================
@@ -780,14 +812,134 @@ sigaltstack (
 #define ENOTSUP      95
 #define EIO    5
 
-/* <sectio caput="sys/utsname.h" nondum="verum"/> */
-/* <sectio caput="unistd.h" nondum="verum"/> */
-/* <sectio caput="unistd.h" nondum="verum"/> */
-/* <sectio caput="dlfcn.h" nondum="verum"/> */
-/* <sectio caput="util.h" poscit="termios.h,sys/ioctl.h" nondum="verum"/> */
-/* <sectio caput="sys/resource.h" poscit="sys/time.h" nondum="verum"/> */
-/* <sectio caput="sys/event.h" poscit="time.h" nondum="verum"/> */
-/* <sectio caput="libproc.h" poscit="sys/resource.h" nondum="verum"/> */
+
+/* ==================================================
+ * <sectio caput="sys/utsname.h"/>
+ * sys/utsname.h (glibc x86-64: CCCXC octeti, campi seni LXV
+ * octetorum; certificata turma VII). Macrum longitudinis Darwin
+ * ABEST; campus sextus sub _DEFAULT_SOURCE __domainname.
+ * ================================================== */
+
+struct utsname {
+    char sysname[65];
+    char nodename[65];
+    char release[65];
+    char version[65];
+    char machine[65];
+    char __domainname[65];
+};
+
+int
+uname (
+    struct utsname* nomina);
+
+
+/* ==================================================
+ * <sectio caput="unistd.h"/>
+ * unistd.h - identitas processus (Linux): functio BSD uid paris
+ * socketi ABEST (via Linux optio socketi SO_PEERCRED est).
+ * ================================================== */
+
+pid_t
+getpid (void);
+uid_t
+geteuid (void);
+pid_t
+getppid (void);
+
+
+/* ==================================================
+ * <sectio caput="unistd.h"/>
+ * unistd.h - sysconf (valor Linux LXXXIV, certificatus turma VII;
+ * Darwin LVIII)
+ * ================================================== */
+
+long
+sysconf (
+    int titulus);
+#define _SC_NPROCESSORS_ONLN 84
+
+
+/* ==================================================
+ * <sectio caput="dlfcn.h"/>
+ * dlfcn.h (valores glibc, certificati turma VII): RTLD_LOCAL
+ * zephyrum, RTLD_GLOBAL 0x100 (Darwin 0x4, 0x8).
+ * ================================================== */
+#define RTLD_LAZY   0x1
+#define RTLD_NOW    0x2
+#define RTLD_LOCAL  0
+#define RTLD_GLOBAL 0x100
+
+void*
+dlopen (
+    const char* via,
+           int  modus);
+void*
+dlsym (
+          void* bibliotheca,
+    const char* titulus);
+int
+dlclose (
+    void* bibliotheca);
+char*
+dlerror (void);
+
+/* <sectio caput="util.h" poscit="termios.h,sys/ioctl.h" abest="verum"/>
+ * caput BSD; in Linux par pseudo-terminalis in pty.h habitat, cui
+ * lexicon sectionem nondum habet */
+
+
+/* ==================================================
+ * <sectio caput="sys/resource.h" poscit="sys/time.h"/>
+ * sys/resource.h (Linux, certificata turma VII): rusage CXLIV
+ * octeti, offsets iidem ac Darwin; ru_maxrss in Linux KiB (Darwin
+ * octeti). rlimit XVI octeti, RLIMIT_CORE IV. Forma Darwin usus
+ * per pid ABEST.
+ * ================================================== */
+
+struct rusage {
+    struct timeval ru_utime;
+    struct timeval ru_stime;
+    long ru_maxrss;
+    long ru_ixrss;
+    long ru_idrss;
+    long ru_isrss;
+    long ru_minflt;
+    long ru_majflt;
+    long ru_nswap;
+    long ru_inblock;
+    long ru_oublock;
+    long ru_msgsnd;
+    long ru_msgrcv;
+    long ru_nsignals;
+    long ru_nvcsw;
+    long ru_nivcsw;
+};
+
+#define RUSAGE_SELF     0
+#define RUSAGE_CHILDREN (-1)
+
+int
+getrusage (
+    int quis,
+    struct rusage* usus);
+
+struct rlimit {
+    unsigned long rlim_cur;
+    unsigned long rlim_max;
+};
+
+#define RLIMIT_CORE 4
+
+int
+setrlimit (
+    int opes,
+    const struct rlimit* finis);
+
+/* <sectio caput="sys/event.h" poscit="time.h" abest="verum"/> kqueue
+ * BSD/Darwin solius (mensuratum: caput in Ubuntu non exstat) */
+/* <sectio caput="libproc.h" poscit="sys/resource.h" abest="verum"/>
+ * Darwin solius */
 
 
 /* ==================================================
@@ -811,14 +963,15 @@ __atomic_store_n (
                       int  ordo);
 #endif
 
-/* <sectio caput="postulata_neon.h" nondum="verum"/> */
-/* <sectio caput="android/rect.h" nondum="verum"/> */
-/* <sectio caput="android/asset_manager.h" nondum="verum"/> */
-/* <sectio caput="android/native_window.h" poscit="android/rect.h" nondum="verum"/> */
-/* <sectio caput="android/looper.h" nondum="verum"/> */
-/* <sectio caput="android/input.h" poscit="android/looper.h" nondum="verum"/> */
-/* <sectio caput="android/native_activity.h" poscit="android/native_window.h,android/input.h,android/asset_manager.h,android/rect.h" nondum="verum"/> */
-/* <sectio caput="android/choreographer.h" nondum="verum"/> */
-/* <sectio caput="android/configuration.h" poscit="android/asset_manager.h" nondum="verum"/> */
-/* <sectio caput="android/log.h" nondum="verum"/> */
-/* <sectio caput="sys/system_properties.h" nondum="verum"/> */
+/* <sectio caput="postulata_neon.h" abest="verum"/> instructiones ARM
+ * solius: in x86-64 nec macrum proprietatis nec arm_neon.h */
+/* <sectio caput="android/rect.h" abest="verum"/> */
+/* <sectio caput="android/asset_manager.h" abest="verum"/> */
+/* <sectio caput="android/native_window.h" poscit="android/rect.h" abest="verum"/> */
+/* <sectio caput="android/looper.h" abest="verum"/> */
+/* <sectio caput="android/input.h" poscit="android/looper.h" abest="verum"/> */
+/* <sectio caput="android/native_activity.h" poscit="android/native_window.h,android/input.h,android/asset_manager.h,android/rect.h" abest="verum"/> */
+/* <sectio caput="android/choreographer.h" abest="verum"/> */
+/* <sectio caput="android/configuration.h" poscit="android/asset_manager.h" abest="verum"/> */
+/* <sectio caput="android/log.h" abest="verum"/> */
+/* <sectio caput="sys/system_properties.h" abest="verum"/> */

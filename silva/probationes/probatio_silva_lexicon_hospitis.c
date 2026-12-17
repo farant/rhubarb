@@ -359,8 +359,8 @@ _sectio_reale (
      * quaque decrescit, ad zephyrum in fine operis 4. */
     /* turma II (fcntl, *at, errno, access, wait): septem sectiones
      * amplius, turma III tres, turma IV quattuor, turma V sex,
-     * turma VI una: XXV manent */
-    CREDO_VERUM (nondum == XXV);
+     * turma VI una, turma VII XXV: NULLA manet (finis operis 4) */
+    CREDO_VERUM (nondum == ZEPHYRUM);
     /* hospes ipse: bracchia domus '#ifdef __linux__' eligit */
     CREDO_VERUM (_continet(e, m, "#define __linux__ 1"));
     /* stat Linux: membra temporum glibc, nulla Darwin (commentaria
@@ -429,8 +429,30 @@ _sectio_reale (
     CREDO_VERUM (!_continet(e, m, "#define MAP_ANON    0x1000"));
     CREDO_VERUM (!_continet(e, m, "#define MAP_JIT"));
     CREDO_VERUM (_continet(e, m, "#define PROT_EXEC   0x04"));
-    /* sectio 'nondum' (pthread.h, turma VII) adhuc Darwin */
-    CREDO_VERUM (_continet(e, m, "pthread_jit_write_protect_np"));
+    /* turma VII: reliqua. Nulla sectio 'nondum' manet, ergo nullus
+     * textus Darwin solius in compositione Linux */
+    CREDO_VERUM (!_continet(e, m, "pthread_jit_write_protect_np"));
+    CREDO_VERUM (_continet(e, m, "pthread_atfork"));
+    CREDO_VERUM (!_continet(e, m, "sys_icache_invalidate"));
+    CREDO_VERUM (_continet(e, m, "sigjmp_buf[25];"));
+    CREDO_VERUM (!_continet(e, m, "sigjmp_buf[49];"));
+    CREDO_VERUM (_continet(e, m, "sysname[65];"));
+    CREDO_VERUM (!_continet(e, m, "_SYS_NAMELEN"));
+    CREDO_VERUM (!_continet(e, m, "getpeereid"));
+    CREDO_VERUM (_continet(e, m, "#define _SC_NPROCESSORS_ONLN 84"));
+    CREDO_VERUM (_continet(e, m, "#define RTLD_GLOBAL 0x100"));
+    CREDO_VERUM (!_continet(e, m, "#define RTLD_GLOBAL 0x8"));
+    CREDO_VERUM (!_continet(e, m, "openpty"));
+    CREDO_VERUM (_continet(e, m, "#define RLIMIT_CORE 4"));
+    CREDO_VERUM (!_continet(e, m, "rusage_info_v4"));
+    CREDO_VERUM (!_continet(e, m, "struct kevent"));
+    CREDO_VERUM (!_continet(e, m, "proc_pid_rusage"));
+    CREDO_VERUM (!_continet(e, m, "__ARM_FEATURE_SHA2"));
+    CREDO_VERUM (!_continet(e, m, "ANativeActivity"));
+    CREDO_VERUM (!_continet(e, m, "__android_log"));
+    /* sectiones 'eadem' (utime.h, stdio.h) textum communem servant */
+    CREDO_VERUM (_continet(e, m, "struct utimbuf"));
+    CREDO_VERUM (_continet(e, m, "snprintf"));
 }
 
 

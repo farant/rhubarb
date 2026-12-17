@@ -574,6 +574,36 @@ emittere_asserta_linux() {
     echo "#ifdef MAP_JIT"
     echo "#error MAP_JIT in Linux definitum"
     echo "#endif"
+
+    # TURMA VII: reliqua (utime, sigjmp_buf, utsname, sysconf, dlfcn,
+    # rusage/rlimit); sectiones Darwin/ARM/Android solius ABSUNT
+    echo "IUNGO_ASSERTA(sizeof(struct utimbuf) == 16);"
+    echo "IUNGO_ASSERTA(OFF(utimbuf, actime) == 0 && OFF(utimbuf, modtime) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(sigjmp_buf) == 200 && __alignof__(sigjmp_buf) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(struct utsname) == 390);"
+    echo "IUNGO_ASSERTA(OFF(utsname, sysname) == 0 && OFF(utsname, nodename) == 65);"
+    echo "IUNGO_ASSERTA(OFF(utsname, release) == 130 && OFF(utsname, version) == 195);"
+    echo "IUNGO_ASSERTA(OFF(utsname, machine) == 260);"
+    echo "IUNGO_ASSERTA(sizeof(((struct utsname*)0)->sysname) == 65);"
+    echo "IUNGO_ASSERTA(_SC_NPROCESSORS_ONLN == 84);"
+    echo "IUNGO_ASSERTA(RTLD_LAZY == 0x1 && RTLD_NOW == 0x2);"
+    echo "IUNGO_ASSERTA(RTLD_LOCAL == 0 && RTLD_GLOBAL == 0x100);"
+    echo "IUNGO_ASSERTA(sizeof(struct rusage) == 144);"
+    echo "IUNGO_ASSERTA(OFF(rusage, ru_utime) == 0 && OFF(rusage, ru_stime) == 16);"
+    echo "IUNGO_ASSERTA(OFF(rusage, ru_maxrss) == 32 && OFF(rusage, ru_nivcsw) == 136);"
+    echo "IUNGO_ASSERTA(RUSAGE_SELF == 0 && RUSAGE_CHILDREN == -1);"
+    echo "IUNGO_ASSERTA(sizeof(struct rlimit) == 16 && RLIMIT_CORE == 4);"
+    echo "IUNGO_ASSERTA(OFF(rlimit, rlim_cur) == 0 && OFF(rlimit, rlim_max) == 8);"
+    echo "IUNGO_ASSERTA(sizeof(((struct rlimit*)0)->rlim_cur) == 8);"
+    echo "#ifdef RUSAGE_INFO_V4"
+    echo "#error RUSAGE_INFO_V4 in Linux definitum"
+    echo "#endif"
+    echo "#ifdef EVFILT_VNODE"
+    echo "#error EVFILT_VNODE in Linux definitum"
+    echo "#endif"
+    echo "#ifdef __ARM_FEATURE_SHA2"
+    echo "#error __ARM_FEATURE_SHA2 in x86-64 definitum"
+    echo "#endif"
 }
 
 emittere_capita_linux() {
@@ -608,6 +638,13 @@ emittere_capita_linux() {
     echo "#include <net/if.h>"
     echo "#include <ifaddrs.h>"
     echo "#include <sys/mman.h>"
+    echo "#include <stdio.h>"
+    echo "#include <pthread.h>"
+    echo "#include <utime.h>"
+    echo "#include <setjmp.h>"
+    echo "#include <sys/utsname.h>"
+    echo "#include <dlfcn.h>"
+    echo "#include <sys/resource.h>"
 }
 
 # OFF per __builtin_offsetof (2026-10-26): forma vetus
@@ -707,7 +744,7 @@ done
 
 if [ $BENE -eq 1 ]; then
     if [ "$HOSPES" = linux ]; then
-        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-VI: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60 + sockaddr 16/sockaddr_un 110/addrinfo 48/ifaddrs 56 + mmap)"
+        echo "auspex_posix: FORMAE CERTIFICATAE (linux x86-64, clang + gcc; turmae I-VII: typi + timeval/timespec 16 + stat 144 + fcntl/errno/wait + dirent 280 + pollfd/fd_set + sigaction 152/siginfo 128/ucontext 968 + termios 60 + sockaddr 16/sockaddr_un 110/addrinfo 48/ifaddrs 56 + mmap + utimbuf 16/sigjmp_buf 200/utsname 390/rusage 144; nondum 0)"
         exit 0
     fi
     echo "auspex_posix: FORMAE CERTIFICATAE (stat 144 + timeval/timespec 16 + dirent 1048 + termios 72 + winsize/utimbuf/sigaction/rusage + kevent 32 + macra)"
