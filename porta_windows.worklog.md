@@ -1376,3 +1376,29 @@ gesta, officina green, silva 55 of 57 and the two green after the fix;
 Ubuntu root 550 of 571 (18 windowed, 2 need Go, speculum_fontium wants a
 .m file - all known); Windows 454 green, 15 failing, 120 not built,
 nothing newly failing (the photo test passes with its longer limit).
+
+## 2026-12-17 - step 1 of the window plan: a window on Windows
+
+lib/fenestra_windows.c (details in its worklog) and the pure
+lib/windows_nuntii.c; claves_codex_ex_windows in claves_physicae.c.
+
+- tools/windows/probationes.sh also reads tools/windows/probationes/
+  (tests for Windows alone) and skips tests marked facultas="fenestra",
+  which wait for a person: once the window links, each would hang until
+  its time limit. 14 are skipped, and counted on screen.
+- A test there includes systema_windows.h by relative path: lib/ is not
+  on the include path.
+- A new name in claves_physicae.h makes tessera's exclusion list stale:
+  ./tools/amalgama_excludenda_generare.sh tessera, then
+  ./tessera/amalgamare.sh, on the Mac.
+
+Checked: Mac root 572 of 572, officina, tessera, saltuarius and the two
+silva suites that judge lib/ green, VECTIS TENET, generated files
+current, lint NOVA 0. Ubuntu root 550 of 572: 18 windowed, 3 known, and
+probatio_git because the checkout was detached (green on a branch).
+Windows full run: 465 green, 14 failing, 98 not built of 577 (before:
+454 / 15 / 120 of 589; 14 demos now skipped, 2 tests new). Newly green
+thanks to the window: communio_applicatio, fenestra_spatium,
+ludus_fenestra, ludus_imago, testa and five of pictor (ten). Nothing
+that was green fails. probatio_fenestra_windows failed to build in that
+run (the include above) and is green since. The compile sweep holds (513 of 540).

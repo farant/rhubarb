@@ -64,16 +64,32 @@ source tools/windows/ambitus.sh
 msvc_ambitum_capere "$EX/ambitus.txt" || exit 2
 
 # ---- probationes electae --------------------------------------------
+# PROPRIAE: probationes solius Windows (extra probationes/, ne scripta
+# ceterorum systematum eas legant)
+PROPRIAE="tools/windows/probationes"
 : > "$EX/electae.txt"
 if [ "$#" -eq 0 ]; then
-    ls probationes/probatio_*.c >> "$EX/electae.txt"
+    ls probationes/probatio_*.c $PROPRIAE/probatio_*.c \
+        >> "$EX/electae.txt"
 else
     for nomen_datum in "$@"; do
-        ls probationes/probatio_*"$nomen_datum"*.c 2>/dev/null \
+        ls probationes/probatio_*"$nomen_datum"*.c \
+            $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null \
             >> "$EX/electae.txt"
     done
 fi
 sort -u -o "$EX/electae.txt" "$EX/electae.txt"
+# facultas="fenestra": demonstrationes quas homo claudit (hic usque ad
+# terminum penderent). Praetermittuntur et NOMINANTUR.
+xargs grep -l 'aedilis facultas="fenestra"' < "$EX/electae.txt" \
+    > "$EX/demonstrationes.txt"
+grep -vxFf "$EX/demonstrationes.txt" "$EX/electae.txt" \
+    > "$EX/electae.nova"
+mv "$EX/electae.nova" "$EX/electae.txt"
+DEMONSTRATIONES="$(grep -c . "$EX/demonstrationes.txt")"
+[ "$DEMONSTRATIONES" -eq 0 ] \
+    || echo "demonstrationes praetermissae (facultas fenestra):" \
+        "$DEMONSTRATIONES"
 NUMERUS="$(grep -c . "$EX/electae.txt")"
 [ "$NUMERUS" -gt 0 ] || { echo "probationes.sh: nulla probatio electa" >&2; exit 2; }
 echo "probationes electae: $NUMERUS"

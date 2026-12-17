@@ -23,6 +23,14 @@ EventusCodex
 claves_codex_ex_macos (
     s32 codex_virtualis);
 
+/* Windows: codex crudus (scan code, copia I) et vexillum extensionis ->
+ * codex physicus. Tabula numerica positionem in vocabulario non
+ * habet -> IGNOTUS. */
+EventusCodex
+claves_codex_ex_windows (
+    s32 crudus,
+    b32 extensa);
+
 /* Character dispositionis US basicae (minusculae, numeri, signa,
  * spatium) -> codex physicus: clavis BASIS kitty ('base layout key',
  * vexillum IV) positio est, non dispositio currens (eventus B2b).

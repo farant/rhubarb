@@ -501,6 +501,7 @@ declare -a SOURCE_FILES=(
     "lib/vitrea_servus.c"
     "lib/volumen.c"
     "lib/widget.c"
+    "lib/windows_nuntii.c"
     "lib/xar.c"
     "materia/fontes/materia_annotationes.c"
     "materia/fontes/materia_arbor.c"
@@ -580,6 +581,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
             "lib/fenestra_tempus_windows.c"
+            "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"
             "lib/fossa_windows.c"
             "lib/machina_windows.c"

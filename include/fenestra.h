@@ -2,8 +2,8 @@
 #define FENESTRA_H
 
 /* <aedilis corpus="lib/fenestra_textus.c"/> */
-/* <sutura/> interfacies fenestrarum portabilis - implementatio
- * per-platformam (fenestra.m Darwin; olim fenestra_linux.c) */
+/* <sutura/> interfacies fenestrarum portabilis - corpus per
+ * varians (lib/fenestra_macos.m, lib/fenestra_windows.c) */
 
 #include "latina.h"
 #include "piscina.h"

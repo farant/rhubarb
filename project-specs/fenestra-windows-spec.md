@@ -5,6 +5,8 @@ point where we can start working on windowing stuff for windows") and
 issue 00634 (a coloured square on the television, moved by a pad).*
 
 **Status: APPROVED by Fran 2026-12-17** ("that plan looks good to me").
+Step 1 BUILT 2026-12-17 (lib/fenestra_windows.worklog.md); typing by
+hand into `auscultator` is still to be tried by Fran.
 No code exists yet. The two questions in section VII are still open;
 section VIII lists what is not verified.
 
@@ -112,7 +114,9 @@ Each one ends with something to look at, and a stop for Fran.
    printing events as Fran types.
 2. **The waiting tests.** The 11 that run by themselves go green; the
    8 demos build, and the Windows runner skips them, as they wait for
-   a person.
+   a person. (With step 1: 10 of the 11 are green and the runner skips
+   the demos. `terminale` also needs a pseudo-terminal, which this plan
+   had missed. The demos have not been built yet.)
 3. **The square** (00634, items 2 and 3): full screen, moved by the
    pad, which `moderamen` already reads here.
 4. **pictor.** Needs the clipboard and question 1 below. The first
