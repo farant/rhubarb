@@ -552,6 +552,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/rete_posix.c"
             "lib/secretum_posix.c"
             "lib/specula_macos.c"
+            "lib/status_lector_posix.c"
             "lib/tcp_posix.c"
         ) ;;
     linux|Linux)
@@ -570,6 +571,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/rete_posix.c"
             "lib/secretum_posix.c"
             "lib/specula_posix.c"
+            "lib/status_lector_posix.c"
             "lib/tcp_posix.c"
             "lib/tls_securetransport_posix.c"
         ) ;;
@@ -583,6 +585,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/nomina_windows.c"
             "lib/processus_windows.c"
             "lib/secretum_windows.c"
+            "lib/status_lector_windows.c"
             "lib/tcp_windows.c"
             "lib/tls_securetransport_windows.c"
         ) ;;

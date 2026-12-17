@@ -22,7 +22,8 @@
  *
  * Exitus: 0 bene; I negatum aut defectus; II usus.
  *
- * Aedificatio: ./tools/ferramenta_struere.sh -> bin/ferramenta. */
+ * Aedificatio: ./tools/ferramenta_struere.sh -> bin/ferramenta (in
+ * Windows bin/ferramenta.exe, eodem mandato). */
 /* plagula provenientiae (fabrica T7): '-provenientia' respondetur */
 /* <aedilis obiectum="build/fabrica/provenientia/ferramenta.c"/> */
 #include "latina.h"
@@ -32,10 +33,14 @@
 #include "ferramenta.h"
 #include "lectiones.h"
 #include "provenientia.h"
+#include "status_lector.h"
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 #define PARS_MENSURA       ((memoriae_index)(LXIV * MXXIV))
 #define INTROITUS_MAXIMUS  ((memoriae_index)(XVI * MXXIV * MXXIV))
@@ -136,26 +141,6 @@ _fluere (
 }
 
 interior b32
-_statum_legere (
-     constans character*  via,
-         StatusPlagulae*  status,
-     constans character** causa)
-{
-    structura stat st;
-
-    si (lectiones_stat(via, &st) != ZEPHYRUM)
-    {
-        *causa = strerror(errno);
-        redde FALSUM;
-    }
-    status->inodus   = (i64)st.st_ino;
-    status->mensura  = (i64)st.st_size;
-    status->tempus   = (s64)st.st_mtime;
-    status->modus    = (i32)(st.st_mode & 07777);
-    redde VERUM;
-}
-
-interior b32
 _emittere (
     chorda  textus,
       FILE* canalis)
@@ -176,6 +161,13 @@ principale (
     FerramentaResponsum  responsum;
                     s32  status;
 
+#ifdef _WIN32
+    /* octeti sunt, non textus: CRT aliter '\n' in duos octetos mutat
+     * et introitum ad 0x1A sistit */
+    (vacuum)_setmode(_fileno(stdin), _O_BINARY);
+    (vacuum)_setmode(_fileno(stdout), _O_BINARY);
+    (vacuum)_setmode(_fileno(stderr), _O_BINARY);
+#endif
     si (provenientia_respondere((s32)argc, argv,
             &provenientia_ferramenta))
     {
@@ -186,7 +178,7 @@ principale (
         + I);
     vocatio.introitum_legere  = _introitum_legere;
     vocatio.fluxus            = _fluere;
-    vocatio.statum_legere     = _statum_legere;
+    vocatio.statum_legere     = status_lector_legere;
     vocatio.tempus_nunc       = _tempus_nunc();
 
     piscina  = piscina_generare_dynamicum("ferramenta",

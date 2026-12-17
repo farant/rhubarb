@@ -150,3 +150,46 @@ shasum, stat and the elapsed-time use of date. `readlink -f` and
   today still print the old text, since the message is in the binary.
 - probatio_combinado, the README's old example, is a windowed demo and
   runs nothing on Linux (exit 2). The README now gives piscina first.
+
+## 2026-12-16 - bin/ferramenta on Windows
+
+Same command as elsewhere: ./tools/ferramenta_struere.sh, which under Git
+Bash hands over to tools/windows/instrumentum_struere.sh. That script is
+the general form of the moderamen one (tools/X.c -> bin/X.exe, closure
+from aedilis, MSVC environment captured once by tools/windows/ambitus.sh,
+which tools/windows/probationes.sh now uses too). About 8 s. bin/fabrica
+does not exist there, so the binary's provenance digest is "ignotum".
+
+What had to change in the program:
+
+- stdin, stdout, stderr in binary mode. Otherwise the CRT writes CR LF
+  for every newline and stops reading at octet 0x1A.
+- `status` reads file facts through a new pair,
+  lib/status_lector_posix.c / _windows.c. The CRT's stat gives inode 0
+  for every file and refuses files over 2 GB; the Windows half asks the
+  file handle instead. -inodus is the NTFS file index, the same number
+  Git Bash's stat prints. -modus is an approximation there (666, 444
+  for read-only, 777 for directories), so do not compare modes across
+  systems.
+- Text in UTF-8, through a manifest linked into the .exe
+  (tools/windows/utf8.manifest, Windows 10 1903 or later). Without it
+  "é" became one byte of the old code page and Greek became "?", both in
+  `json condere` values and in file names.
+- `sigillum -nudum` accepts a path with a backslash: the path is not
+  printed, so nothing is ambiguous. With the path printed it is still
+  refused, on every system.
+
+Compared on this PC with sha256sum, sha1sum, md5sum, stat and od: all
+agree, including a 3 GB sparse file, spaces, accents, a read-only file
+and the octets CR, LF, 0x1A, 0. One difference, where Git Bash is the odd
+one out: a time half a second before a whole second before 1970 is
+rounded down by us (as st_mtime is), towards zero by its stat. The ten
+tools/*_infigere.sh scripts reproduce their committed files octet for
+octet.
+
+The edit hooks (.claude/hooks) now run on Windows. Only the guard for
+generated files does real work there; the others need silva, canon and
+natura tools that are not built, and stay silent. Seen on the way: that
+guard looks for "NE MANU EDITES" or "NOLI MANU MUTARE" in capitals, and
+the files written by the _infigere.sh scripts say "noli manu mutare", so
+they are unguarded on every system.

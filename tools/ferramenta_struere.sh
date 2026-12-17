@@ -11,6 +11,12 @@ RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 mkdir -p bin
 
+# Windows (Git Bash): MSVC, clausura eadem, sine fabrica
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        exec ./tools/windows/instrumentum_struere.sh ferramenta ;;
+esac
+
 # arbor frigida: aedilis primum, ut scriptum hoc SOLUM sufficiat
 [ -x bin/aedilis ] || ./tools/aedilis_struere.sh >/dev/null || {
     echo "ferramenta: aedilis non structus"; exit 1; }

@@ -35,8 +35,9 @@ $> ./bin/probatio_combinado
 - linux (ubuntu 24.04): the libraries, the command line tools and most
   of the tests. no windowed apps yet
 - windows: most libraries compile. `./porta_windows.sh` (from git bash,
-  with visual studio installed) checks which. the tools don't build
-  there yet
+  with visual studio installed) checks which. of the tools,
+  `bin/ferramenta` builds with the same setup command as above;
+  `bin/fabrica` doesn't build there yet
 
 <img width="726" height="960" alt="image" src="https://github.com/user-attachments/assets/6d96896a-9a2f-4875-8de6-9e45c8c94547" />
 <img width="2000" height="1250" alt="image" src="https://github.com/user-attachments/assets/9cfbd509-5f8f-4d67-a7df-b5538359ce68" />

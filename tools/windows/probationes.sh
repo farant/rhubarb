@@ -60,21 +60,8 @@ mkdir -p "$EX/partes" "$EX/acta" "$EX/fontes" "$EX/obi" "$EX/exe" "$EX/rsp"
 mkdir -p "$(pwd -W | cut -c1-2)/tmp"
 
 # ---- I. ambitus MSVC semel ------------------------------------------
-cmd //c 'tools\windows\ambitus.bat' set > "$EX/ambitus.txt" 2>/dev/null \
-    || { echo "probationes.sh: ambitus MSVC defecit" >&2; exit 2; }
-valor_ambitus () {
-    grep -i "^$1=" "$EX/ambitus.txt" | head -1 | cut -d= -f2- | tr -d '\r'
-}
-INCLUDE="$(valor_ambitus INCLUDE)"
-LIB="$(valor_ambitus LIB)"
-LIBPATH="$(valor_ambitus LIBPATH)"
-export INCLUDE LIB LIBPATH
-PATH="$(cygpath -u -p "$(valor_ambitus PATH)"):$PATH"
-export PATH
-command -v cl > /dev/null || {
-    echo "probationes.sh: cl non inventum in ambitu capto" >&2
-    exit 2
-}
+source tools/windows/ambitus.sh
+msvc_ambitum_capere "$EX/ambitus.txt" || exit 2
 
 # ---- probationes electae --------------------------------------------
 : > "$EX/electae.txt"
