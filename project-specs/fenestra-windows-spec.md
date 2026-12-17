@@ -7,8 +7,7 @@ issue 00634 (a coloured square on the television, moved by a pad).*
 **Status: APPROVED by Fran 2026-12-17** ("that plan looks good to me").
 Step 1 BUILT 2026-12-17 (lib/fenestra_windows.worklog.md); typing by
 hand into `auscultator` is still to be tried by Fran.
-No code exists yet. The two questions in section VII are still open;
-section VIII lists what is not verified.
+Section VIII lists what is not verified.
 
 ## I. Intent
 
@@ -117,13 +116,15 @@ Each one ends with something to look at, and a stop for Fran.
    a person. (With step 1: 10 of the 11 are green and the runner skips
    the demos. `terminale` also needs a pseudo-terminal, which this plan
    had missed. Of the 14 demos, 8 build and
-   draw here; combinado and dithering wait for the clipboard (step 4),
-   three vitrea demos and capsula_caudae do not apply.)
+   draw here; combinado and dithering followed with the clipboard
+   in step 4; three vitrea demos and capsula_caudae do not apply.)
 3. **The square** (00634, items 2 and 3): full screen, moved by the
    pad, which `moderamen` already reads here. BUILT 2026-12-17:
    `bin/quadratum` (lib/quadratum.worklog.md).
 4. **pictor.** Needs the clipboard and question 1 below. The first
-   real program, and it exercises mouse, keys and files.
+   real program, and it exercises mouse, keys and files. BUILT
+   2026-12-17 (lib/clipboard_platform.worklog.md): `bin/pictor`, by
+   `tools/windows/instrumentum_struere.sh pictor`.
 5. Then, in whatever order Fran wants: scriba, terminale, vicus and
    `$world`.
 
@@ -142,7 +143,19 @@ Each one ends with something to look at, and a stop for Fran.
    in: Windows keeps Win+L, Win+V and others. Proposed: Ctrl in
    ordinary programs, through one shared function the apps ask;
    Ctrl+Shift in terminale and vicus, where Ctrl belongs to the
-   program inside. Not needed until step 4.
+   program inside. Not needed until step 4. ANSWERED by Fran
+   2026-12-17: "can use ctrl as cmd". The function is
+   `clavis_brevitatis_tenta`; pictor and schirmata ask it, and nothing
+   there used Ctrl otherwise. In vicus and the terminal Cmd becomes
+   Ctrl+Shift (Fran, same day: "ctrl-shift makes sense for those cases
+   when we need it"). Left for step 5, where Ctrl is taken:
+
+   | Program | Cmd today | Ctrl already means |
+   |---|---|---|
+   | vicus | 0-9, [ ], H, L, T, F, host shortcuts | O, I (history) |
+   | a terminal pane | copy and paste | every key, for the shell |
+   | negotia pages | J, K (revisions) | - |
+   | scriba | - | R (redo), [ (Esc), Shift+arrows (page) |
 2. **After the square: pictor, or straight to `$world`?** pictor is
    closer. `$world` needs a small standalone program first, since it
    has only ever run inside vicus (00634, item 7).

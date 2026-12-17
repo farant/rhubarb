@@ -5,6 +5,7 @@
 #
 # TITULUS 'probatio_X': probationes/probatio_X.c - demonstrationes quas
 # homo spectat (probationes.sh eas praetermittit), ut combinado.
+# TITULUS applicationis: apps/TITULUS/TITULUS.c, ut pictor.
 #
 # Usus: ./tools/windows/instrumentum_struere.sh TITULUS
 # Exit: 0 aedificatum | 2 apparatus, compilatio aut nexus fractus
@@ -23,7 +24,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
 T="${1:?usus: instrumentum_struere.sh TITULUS}"
 case "$T" in
     probatio_*) FONS="probationes/$T.c" ;;
-    *)          FONS="tools/$T.c" ;;
+    *)          FONS="tools/$T.c"
+                [ -f "$FONS" ] || FONS="apps/$T/$T.c" ;;
 esac
 [ -f "$FONS" ] || { echo "instrumentum_struere: $FONS deest" >&2; exit 2; }
 

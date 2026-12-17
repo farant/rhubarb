@@ -1,0 +1,15 @@
+<interrogationes unitas="windows_imago">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how is a picture copied in another Windows program read?
+    <responsum symbolum="windows_imaginem_legere clipboard_capere_imaginem" via="lib/clipboard_platform_windows.c">Through
+      clipboard_capere_imaginem, the same call as on the Mac. It first
+      tries the format named "PNG", which browsers and editors offer
+      and which keeps transparency, then CF_DIB, which Windows makes
+      from any picture; windows_imaginem_legere turns that into RGBA. A
+      picture from a DIB is always opaque, because its fourth byte has
+      no defined meaning. Compressed DIBs are refused with a named
+      error.</responsum>
+  </interrogatio>
+
+</interrogationes>

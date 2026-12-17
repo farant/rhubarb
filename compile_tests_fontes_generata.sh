@@ -85,6 +85,7 @@ declare -a SOURCE_FILES=(
     "lib/circulus.c"
     "lib/cives.c"
     "lib/claves_physicae.c"
+    "lib/clavis_brevitatis.c"
     "lib/cliens_tabularii.c"
     "lib/codex.c"
     "lib/codificator_a64.c"
@@ -503,6 +504,7 @@ declare -a SOURCE_FILES=(
     "lib/vitrea_servus.c"
     "lib/volumen.c"
     "lib/widget.c"
+    "lib/windows_imago.c"
     "lib/windows_nuntii.c"
     "lib/xar.c"
     "materia/fontes/materia_annotationes.c"
@@ -582,6 +584,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
+            "lib/clipboard_platform_windows.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"

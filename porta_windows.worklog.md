@@ -1412,3 +1412,13 @@ imago, navigator, pagina, tempus all draw as they should. combinado and
 dithering need the clipboard.
 
 bin/quadratum is the first game on Windows (lib/quadratum.worklog.md).
+
+## 2026-12-17 - pictor
+
+pictor builds and runs: tools/windows/instrumentum_struere.sh now takes
+the name of a program under apps/ too. Drawn in with the mouse, closed,
+reopened: the picture is kept. probatio_pictor_montatio builds here now
+(it used getcwd). To try pictor without touching real data, pass both
+-volumen FILE and -servus http://127.0.0.1:9; without them it uses
+pictor.volumen in the working folder and the house server, though it
+only connects once signed in.

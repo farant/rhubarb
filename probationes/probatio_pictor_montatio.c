@@ -13,11 +13,17 @@
 #include "insula.h"
 #include "pictor_applicatio.h"
 #include "filum.h"
+#include "via.h"
 #include "organum.h"
 #include "credo.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#define chdir _chdir
+#else
 #include <unistd.h>
+#endif
 
 interior vacuum
 ponere_ignotum (
@@ -128,7 +134,7 @@ _probare_sine_arbore (
      InternamentumChorda* in;
                  Volumen* vol;
         PictorApplicatio  app;
-               character  directorium[MXXIV];
+      constans character* directorium;
                      b32  aedificata;
 
     in = internamentum_creare(c->piscina);
@@ -136,7 +142,9 @@ _probare_sine_arbore (
     vol = volumen_temporarium(c->piscina, "probatio_pictor_montatio");
     CREDO_NECESSE_NON_NIHIL(vol);
     memset(&app, ZEPHYRUM, magnitudo(app));
-    CREDO_NECESSE(getcwd(directorium, magnitudo(directorium)) != NIHIL);
+    directorium = chorda_ut_cstr(via_directorium_currens(c->piscina),
+        c->piscina);
+    CREDO_NECESSE(directorium && directorium[ZEPHYRUM] != '\0');
     CREDO_NECESSE(chdir("/") == ZEPHYRUM);
     aedificata = pictor_applicatio_aedificare(&app, c->piscina, in, vol,
         CDLXXX, CDLXXX);

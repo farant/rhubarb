@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1887 questions in 455 units · quomodo 970 · quid 273 · possumne 385 · cur 259</p>
+<p class="nota">1889 questions in 457 units · quomodo 972 · quid 273 · possumne 385 · cur 259</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -82,6 +82,7 @@
 <li><a href="#circulus">circulus</a> <span class="nota">2</span></li>
 <li><a href="#cives">cives</a> <span class="nota">3</span></li>
 <li><a href="#claves_physicae">claves_physicae</a> <span class="nota">2</span></li>
+<li><a href="#clavis_brevitatis">clavis_brevitatis</a> <span class="nota">1</span></li>
 <li><a href="#cliens_tabularii">cliens_tabularii</a> <span class="nota">3</span></li>
 <li><a href="#codex">codex</a> <span class="nota">3</span></li>
 <li><a href="#codificator_a64">codificator_a64</a> <span class="nota">4</span></li>
@@ -471,6 +472,7 @@
 <li><a href="#vitrea_servus">vitrea_servus</a> <span class="nota">3</span></li>
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
+<li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
 </ul>
 
@@ -1281,6 +1283,13 @@
 <div class="responsum">Call claves_codex_ex_macos(codex_virtualis) with the NSEvent keyCode (a kVK_* value). It returns an EventusCodex, the W3C physical key code (KeyA, ArrowLeft, ...), or EVENTUS_CODEX_IGNOTUS for an unknown code. It names the key's POSITION, not its letter: kVK 0 is KeyA on QWERTY, AZERTY and Dvorak alike. The tables are pure (no Cocoa), so they are tested without a window; fenestra_macos.m is the caller.<br><span class="nota">symbolum <code>claves_codex_ex_macos</code> · via <a href="../lib/fenestra_macos.m"><code>lib/fenestra_macos.m</code></a></span></div></li>
 <li id="claves_physicae-2"><span class="status">quomodo</span>how do I map kitty terminal keyboard events to physical keys?
 <div class="responsum">Two calls. claves_codex_ex_kitty(numerus) maps kitty's functional key numbers (Escape 27, Enter 13, Tab 9, Backspace 127, Caps Lock 57358, left and right modifiers 57441..57450); others give EVENTUS_CODEX_IGNOTUS. For text keys, claves_codex_ex_littera(runa) maps a US base-layout character (lower case, digits, punctuation, space) to its position; this is kitty's base layout key, so it stays a position even on another layout. Upper case and non-ASCII give IGNOTUS. claves_littera_ex_codex(codex) is the inverse (returns the lower-case character, or 0 if none), used by the terminal encoder.<br><span class="nota">symbolum <code>claves_codex_ex_kitty</code> <code>claves_codex_ex_littera</code> <code>claves_littera_ex_codex</code> · via <a href="../lib/interpres_terminalis.c"><code>lib/interpres_terminalis.c</code></a></span></div></li>
+</ol>
+
+<h2 id="clavis_brevitatis">clavis_brevitatis</h2>
+<p class="nota"><a href="../include/clavis_brevitatis.h"><code>include/clavis_brevitatis.h</code></a> · <a href="../lib/clavis_brevitatis.interrogationes.stml"><code>lib/clavis_brevitatis.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="clavis_brevitatis-1"><span class="status">quomodo</span>how do I test for Cmd+Z so that it is Ctrl+Z on Windows?
+<div class="responsum">Ask clavis_brevitatis_tenta(ev-&gt;datum.clavis.modificantes) in place of testing MOD_SUPER: it is Cmd on the Mac and Ctrl on Windows (Cmd is accepted there too, for recordings and injected keys). Compare the letter through datum.clavis.runa, which ignores Shift. AltGr arrives as Ctrl+Alt and does not count, because it types text. Do not use it in terminale or vicus, where Ctrl belongs to the program inside the pane.<br><span class="nota">symbolum <code>clavis_brevitatis_tenta</code> · via <a href="../lib/pictor_actiones.c"><code>lib/pictor_actiones.c</code></a></span></div></li>
 </ol>
 
 <h2 id="cliens_tabularii">cliens_tabularii</h2>
@@ -6506,6 +6515,13 @@
 <div class="responsum">The manager does it: a mouse-down within DUPLEX_CLICK_TEMPUS (0.3 s) and DUPLEX_CLICK_DISTANTIA (XII pixels) of the previous one is delivered to the focused widget as EVENTUS_MUS_DUPLEX INSTEAD of EVENTUS_MUS_DEPRESSUS, so the widget does not see a second press. The timer then resets, so a third click starts a new pair. Mouse coordinates reach the widget in window pixels, not relative to the widget.<br><span class="nota">symbolum <code>manager_widget_tractare_eventum</code></span></div></li>
 <li id="widget-6"><span class="status">quid</span>what is a ContextusWidget and does the manager use it?
 <div class="responsum">A bundle of shared services handed to widget constructors and factories: piscina, intern, and optionally the entity repository, command registry, widget registry and a mode-switch callback. contextus_widget_creare returns NIHIL only when piscina or intern is NIHIL. The ManagerWidget never reads it; it only needs a piscina.<br><span class="nota">symbolum <code>contextus_widget_creare</code> <code>ContextusWidget</code></span></div></li>
+</ol>
+
+<h2 id="windows_imago">windows_imago</h2>
+<p class="nota"><a href="../include/windows_imago.h"><code>include/windows_imago.h</code></a> · <a href="../lib/windows_imago.interrogationes.stml"><code>lib/windows_imago.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="windows_imago-1"><span class="status">quomodo</span>how is a picture copied in another Windows program read?
+<div class="responsum">Through clipboard_capere_imaginem, the same call as on the Mac. It first tries the format named &quot;PNG&quot;, which browsers and editors offer and which keeps transparency, then CF_DIB, which Windows makes from any picture; windows_imaginem_legere turns that into RGBA. A picture from a DIB is always opaque, because its fourth byte has no defined meaning. Compressed DIBs are refused with a named error.<br><span class="nota">symbolum <code>windows_imaginem_legere</code> <code>clipboard_capere_imaginem</code> · via <a href="../lib/clipboard_platform_windows.c"><code>lib/clipboard_platform_windows.c</code></a></span></div></li>
 </ol>
 
 <h2 id="xar">xar</h2>

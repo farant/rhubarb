@@ -70,7 +70,11 @@ testa_principale (
     a.imago_glutinata   = _imaginem_glutinatam;
     a.textum_exportare  = _textum_exportare;
     /* plan-5 T5: reactor testae + veredarius domesticus (HTTP domus) */
+#ifdef _WIN32
+    a.machina = "Windows";
+#else
     a.machina = "Mac";
+#endif
     a.reactor = reactor_creare(piscina);
     a.veredarius        =
         a.reactor ? veredarium_domesticum_creare(piscina,

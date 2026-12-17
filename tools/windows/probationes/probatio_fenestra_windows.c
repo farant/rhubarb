@@ -12,6 +12,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "fenestra.h"
+#include "clavis_brevitatis.h"
 #include "windows_nuntii.h"
 #include "credo.h"
 #include <stdio.h>
@@ -263,7 +264,14 @@ _sectio_claves (
     CREDO_VERUM(fenestra_obtinere_eventus(f, &e));
     CREDO_AEQUALIS_S32(e.datum.clavis.runa, 'c');
     CREDO_VERUM(e.datum.clavis.modificantes & MOD_IMPERIUM);
+    CREDO_VERUM(clavis_brevitatis_tenta(e.datum.clavis.modificantes));
     CREDO_FALSUM(_quaerere(f, EVENTUS_TEXTUS, &e));
+    _exhaurire(f);
+    CREDO_VERUM(fenestra_claviarius(f, "Ctrl+Shift+z"));
+    CREDO_VERUM(fenestra_obtinere_eventus(f, &e));
+    CREDO_AEQUALIS_S32(e.datum.clavis.runa, 'z');
+    CREDO_VERUM(clavis_brevitatis_tenta(e.datum.clavis.modificantes));
+    _exhaurire(f);
 
     CREDO_GRADUS("nuntii in cauda systematis: via manus hominis");
     (vacuum)PostMessageW(_ansam(f), WM_KEYDOWN, 'Q', 0x00100001);
