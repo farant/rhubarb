@@ -1,0 +1,57 @@
+<interrogationes unitas="icones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an AppIcon.iconset and .icns from one PNG?
+    <responsum symbolum="icones_reddere icones_iconset_scribere icones_icns_scribere Icones IconesFructus" via="include/icones.h">The
+      library does not decode images: decode the PNG yourself into an
+      Imago, then fill an Icones request: fons (the Imago), titulus
+      (AppIcon gives AppIcon.iconset), recidere ICONES_RECIDERE_CENTRUM,
+      latera_petita (0 means ICONES_SETUM_APPLE, all seven sizes from
+      16 to 1024). icones_reddere(&amp;petitio, &amp;fructus, &amp;status,
+      &amp;sedes_vitii, piscina) is pure: it crops to a centred square and
+      renders every requested size not larger than that square, into
+      the piscina. Then icones_iconset_scribere(&amp;fructus, via_radicis,
+      ...) writes via_radicis/titulus.iconset (creating parents) and
+      icones_icns_scribere(&amp;fructus, via, ...) writes the .icns file.
+      Each returns FALSUM on failure with an IconesStatus and a
+      sedes_vitii string naming what was wrong.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I do it from the shell without writing C?
+    <responsum via="tools/icones_instrumentum.c">bin/icones_instrumentum
+      -fons x.png -radix dir [-titulus AppIcon] [-latera
+      16,32,64,128,256,512,1024] builds both outputs; the PNG decoder
+      lives in this tool, not in the library. -legere x.icns prints one
+      line per chunk (code, length, png with size, or argb).
+      -amplificare in.png latus out.png scales an icon up for the App
+      Store. Exit 0 = done, 1 = refused (reason printed), 2 = nothing
+      done (missing or unknown arguments).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I pass a small source image, say 100 px?
+    <responsum symbolum="icones_reddere IconesStatus" via="include/icones.h">Yes,
+      sizes larger than the cropped square are simply skipped and
+      reported as flag bits in fructus.omissa; fructus.latera_fontis
+      holds the square's side. If NONE of the requested sizes fits, or
+      the side is under 16, icones_reddere refuses with
+      ICONES_ERROR_MINIMUS and sedes_vitii lists the requested sizes,
+      because an icon set with no parts would be no icon. To enlarge
+      instead, icones_amplificare takes a SQUARE source: integer
+      factors use nearest neighbour so pixel art stays sharp, other
+      factors scale smoothly, and the result is made opaque over white.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the ic04 and ic05 chunks in the .icns not PNG?
+    <responsum symbolum="IconesPars icones_icns_codificare" via="lib/icones.worklog.md">Finder
+      and iconutil misread PNG in the ic04 and ic05 slots and show noise
+      (measured 2026-09-12), so for those two codes onus_icns carries
+      ARGB of the same pixels, while the .iconset file still holds the
+      PNG. The two outputs agree in pixels, not always in bytes. Ten
+      .iconset files come from seven renders, since three sizes appear
+      twice under different logical names with identical bytes.</responsum>
+  </interrogatio>
+
+</interrogationes>

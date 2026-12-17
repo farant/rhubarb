@@ -1,0 +1,54 @@
+<interrogationes unitas="nervus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a small ReLU network and run it on exact integers?
+    <responsum symbolum="nervus_creare nervus_relu nervus_affinis nervus_exitus nervus_aestimare Nervus" via="include/nervus.h">The
+      network is a straight-line program over registers. Call
+      nervus_creare(introitus, piscina, &amp;rete): registers 0 to
+      introitus-1 are the inputs. Each nervus_affinis or nervus_relu
+      call adds one instruction: you give the number of terms, an array
+      of source registers (fontes), an array of Magnus coefficients and
+      a Magnus addendum. It writes the index of the new register to
+      *registrum_novum. A source must be a register that already
+      exists, so build in order. Then call nervus_exitus(rete, numerus,
+      registra) to name the outputs; this replaces any earlier list.
+      Run it with nervus_aestimare(rete, introitus, exitus, forma,
+      piscina). It fills exitus[0 .. exitus_numerus-1] with exact
+      Magnus values. Pass a NervusForma, or NIHIL, to also get the
+      activation pattern. The header example is AND(x, y) = relu(x + y
+      - 1).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I call nervus_aestimare in a loop without the arena growing?
+    <responsum symbolum="nervus_aestimare piscina_notare piscina_reficere magnus_transcribe" via="lib/nervus.c">Yes,
+      but you must do it yourself. Every call allocates one Magnus per
+      register, plus every intermediate product and sum, in the piscina
+      you pass, and frees nothing. Wrap each call in piscina_notare and
+      piscina_reficere. Copy any output you keep with magnus_transcribe
+      first, because an output can share limbs with an input or with an
+      instruction's addendum. The network itself lives in the piscina
+      given to nervus_creare, which copies the coefficients in. On
+      FALSUM (invalid network, a needed array NIHIL, or a forma made
+      for a different network) the outputs are not touched. Counts are
+      i32, which is UNSIGNED in this codebase; register indices are
+      s32.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the activation pattern (forma) and what does nullae mean?
+    <responsum symbolum="NervusForma nervus_forma_creare nervus_forma_bitus nervus_forma_clavis nervus_forma_affinis" via="include/nervus.h">A
+      NervusForma holds one bit per ReLU, in instruction order. Bit k is
+      in bitus[k &gt;&gt; 3] at position k &amp; 7. A ReLU is active
+      only when its argument is strictly greater than 0. Make one with
+      nervus_forma_creare and read it with nervus_forma_bitus. nullae is
+      the number of ReLUs whose argument was exactly 0. Such a point
+      lies on a wall between regions, so if you count regions by
+      sampling points, keep apart the points where nullae is greater
+      than 0. nervus_forma_clavis gives the bytes to use as a
+      tabula_dispersa key. nervus_forma_affinis turns a pattern into
+      the exact affine map x -&gt; M x + c that the network computes
+      inside that region.</responsum>
+  </interrogatio>
+
+</interrogationes>

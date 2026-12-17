@@ -1,0 +1,48 @@
+<interrogationes unitas="mensa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a vitrea app a board whose card positions persist between sessions?
+    <responsum symbolum="mensa_praebere mensa_claudere MensaContextus" via="include/mensa.h lib/mensa.worklog.md">Call
+      mensa_praebere(internuntius, piscina, via_voluminis) once while
+      setting up the app, with a volume path such as
+      ~/.rhubarb/app.volumen. It opens the volumen (creating it and its
+      parent directory if missing) and registers the internuntius
+      handlers mensa_status, mensa_actum, mensa_imago_condere and
+      mensa_imago_promere. It returns NIHIL on failure with the reason
+      on stderr. Call mensa_claudere(contextus) before
+      piscina_destruere, since the context lives in the piscina. The JS
+      half (lib/mensa_assets) emits mensa-actum events that
+      persistentia.js forwards to these handlers. The volume keeps
+      WAL sidecar files (.volumen-shm, .volumen-wal) beside it, so copy it only with the
+      app closed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the board state and how is it built from the stored events?
+    <responsum symbolum="mensa_statum_fingere" via="lib/mensa.c">Each
+      mensa_actum call with {genus, datum} appends one act to the
+      volumen with genus mensa:GENUS and datum as JSON (datum must be a
+      JSON object and should carry an id); it answers {seq: n}.
+      mensa_statum_fingere(volumen, piscina) (also behind the
+      mensa_status handler) folds every act in order into
+      {elementa: {id: {...}}}: acts without the mensa: prefix or without
+      an id are skipped, each act's keys (except id) overwrite the
+      element's keys (flat merge, no deep merge), mensa:deletum removes
+      the element, and a later act for the same id starts it fresh. The
+      result is a JSON chorda in the piscina. Because the store is a
+      log of events, undo and history can be added later.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I store an image on the board?
+    <responsum symbolum="mensa_praebere" via="lib/mensa.c">Yes,
+      through the internuntius, not a C call. mensa_imago_condere takes
+      {datum_b64: base64 bytes}, stores the decoded bytes as a content
+      addressed massa in the volumen and answers with its hex sigillum;
+      mensa_imago_promere takes {sigillum} and returns the bytes as {datum_b64}, or the
+      error sigillum ignotum. Note that the header comment lists only
+      mensa_status and mensa_actum; the image handlers are registered
+      in lib/mensa.c only.</responsum>
+  </interrogatio>
+
+</interrogationes>

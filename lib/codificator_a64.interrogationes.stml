@@ -1,0 +1,64 @@
+<interrogationes unitas="codificator_a64">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I encode one AArch64 instruction to its 32-bit word?
+    <responsum symbolum="codificator_a64_codificare CodificatorA64Instructio CodificatorA64Forma" via="include/codificator_a64.h lib/codificator_a64.worklog.md">Zero
+      a CodificatorA64Instructio, set forma (a CodificatorA64Forma),
+      latitudo, the registers rd rn rm ra, immediatum, translatio and
+      conditio as that form needs, then
+      codificator_a64_codificare(&amp;instr, &amp;verbum). It returns
+      FALSUM, never a silently approximated word, when the form, width
+      or immediate is out of range. Watch the overloads: latitudo is
+      BITS (32 or 64) for register forms but BYTES (1, 2, 4, 8) for
+      memory forms; register 31 is SP in ADD/SUB_IMM and as a memory
+      base, XZR/WZR elsewhere; branch and ADR immediates are byte
+      distances from the instruction itself (ADRP in 4096-byte pages);
+      UBFM/SBFM put immr in immediatum and imms in translatio; LDP/STP
+      put Rt2 in rm and the addressing mode in translatio. The header
+      comment above the struct lists every overload.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I emit a function with forward branches to labels?
+    <responsum symbolum="codificator_a64_creare codificator_a64_emittere codificator_a64_notam_creare codificator_a64_notam_ponere codificator_a64_saltum_emittere codificator_a64_finire codificator_a64_verba codificator_a64_numerus" via="lib/codificator_a64.c">c
+      = codificator_a64_creare(piscina). Make a label with
+      codificator_a64_notam_creare(c) (returns its number, -1 on
+      failure), emit ordinary instructions with
+      codificator_a64_emittere, emit B, BL, B_COND, CBZ, CBNZ or ADR to a
+      label with codificator_a64_saltum_emittere(c, &amp;instr, nota)
+      (the immediate is filled in later), and place the label at the
+      current position with codificator_a64_notam_ponere(c, nota). When
+      done, codificator_a64_finire(c, &amp;causa) patches every pending
+      jump; it returns FALSUM with a reason when a label was never
+      placed or a distance does not fit. Then read
+      codificator_a64_numerus(c) words from codificator_a64_verba(c).
+      Everything lives in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load a 64-bit constant or a float immediate?
+    <responsum symbolum="codificator_a64_constans codificator_a64_bitmask codificator_a64_fmov_immediatum" via="include/codificator_a64.h">codificator_a64_constans(valor,
+      latitudo, rd, verba) writes 1 to 4 ready words (MOVZ/MOVN plus
+      MOVK) into verba (room for 4) and returns how many; it returns 0
+      for a bad width or register, or a value wider than 32 bits with
+      latitudo 32. For logical immediates, codificator_a64_bitmask
+      packs the N:immr:imms field and returns FALSUM for patterns AArch64
+      cannot express (0 and all ones never can). For FMOV_IMM call
+      codificator_a64_fmov_immediatum(valor, &amp;imm8) first; only
+      values of the form plus or minus (16..31)/16 times 2^(-3..4) are
+      accepted.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can I trust the encodings?
+    <responsum symbolum="CODIFICATOR_A64_NUMERUS" via="lib/codificator_a64.worklog.md probationes/probatio_codificator_a64.c">Every
+      form is checked against a golden table
+      (probationes/fixa/codificator_a64/aurum.tsv) of words produced by
+      a pinned clang assembler, including rows that must be refused. To
+      add a form, add rows and rerun the oracle script (needs Xcode
+      clang; the gates do not). The bitmask encoder is checked against
+      an independent decoder over all 8192 triples, not against
+      itself.</responsum>
+  </interrogatio>
+
+</interrogationes>

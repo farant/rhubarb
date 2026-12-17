@@ -1,0 +1,41 @@
+<interrogationes unitas="scaena_repositorium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I store a built scene view in the volume and get it back?
+    <responsum symbolum="scaena_scribere scaena_legere scaena_addere scaena_promere scaena_enumerare" via="tools/scaena.c">Turn
+      the view into bytes with scaena_scribere, check them with
+      scaena_legere (the store never reads the blob; bin/scaena checks
+      it before adding), then scaena_addere(volumen, titulus, massa).
+      Adding the same bytes under the same title writes nothing and
+      still returns VERUM; new bytes under a known title replace the
+      blob and keep its place in the list. To read: scaena_enumerare
+      gives a Xar of ScaenaInscriptio (title and blob seal) in order of
+      addition, and scaena_promere(volumen, titulus, piscina) gives the
+      blob, or an empty chorda if the title is not in the list. From
+      the shell, bin/scaena index -volumen V prints the list.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a scene and a model statue have the same title?
+    <responsum symbolum="scaena_titulus_validus SCAENA_ACTUM_ADDITUM SCAENA_ACTUM_REMOTUM" via="lib/scaena_repositorium.worklog.md">Yes.
+      Scenes use their own act kinds (scaena-addita, scaena-remota),
+      separate from statuae_repositorium, so neither list sees the
+      other's entries. Scene titles are stricter than model titles:
+      scaena_titulus_validus allows 1 to 64 of a-z, 0-9, - and _, and
+      never "mundus" (that word is the exit back to the world). Acts
+      whose title fails the rule are skipped when the list is read.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I remove a scene view?
+    <responsum symbolum="scaena_removere" imperium="bin/scaena removere -volumen V TITULUS">bin/scaena
+      removere -volumen V TITULUS, or scaena_removere(volumen,
+      titulus) in code. Unlike statuae_removere it returns FALSUM when
+      the title is not in the list (as well as for a bad title or a
+      failed write), and the tool uses that to say the view was not
+      there. The blob itself stays in the volume for history; adding
+      the title again puts it at the end of the list. bin/scaena
+      condere never removes anything.</responsum>
+  </interrogatio>
+
+</interrogationes>

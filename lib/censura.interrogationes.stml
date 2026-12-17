@@ -1,0 +1,42 @@
+<interrogationes unitas="censura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a song for music-theory mistakes like parallel fifths?
+    <responsum symbolum="censura_ordinaria censura_iudicare censura_inventum_scribere CensuraForma CensuraInventum CENSURA_PARALLELAE" via="include/censura.h">Fill
+      a CensuraForma with censura_ordinaria(&amp;forma): that turns on
+      the default rules (lineae, clavis, ambitus, dissonantia, acorda,
+      finalis) with the default instrument ranges. Switch more on by
+      index, for example forma.activae[CENSURA_PARALLELAE] = VERUM.
+      Then n = censura_iudicare(carmen, &amp;forma, inventa, capacitas)
+      with a caller-owned CensuraInventum array; passing NIHIL as forma
+      uses the defaults. The return value is the TOTAL number of
+      findings, which can exceed capacitas: only the first capacitas
+      are stored, so loop to the smaller of the two. Print each with
+      censura_inventum_scribere(carmen, &amp;inventa[i], aedificator),
+      which appends one line ending in a newline (measure, beat, part,
+      what is wrong, frustum and offset) and returns FALSUM only when
+      memory runs out. Findings are warnings, not errors: the song
+      still plays. They point into the Carmen (nota fields) and static
+      text (causa), so keep the Carmen alive while you use them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn rules on or off from a string like +parallelae,-clavis?
+    <responsum symbolum="censura_regulas_legere censura_carminis_forma censura_regulam_invenire censura_titulus" via="lib/censura.c">Call
+      censura_regulas_legere(regulae, &amp;forma, &amp;ignota) with a
+      chorda of comma-separated rule names. If the FIRST character is
+      + or -, the existing forma is edited: each +name or bare name
+      switches a rule on and each -name switches it off. If the first character is neither, every rule is
+      switched off first and only the listed ones are switched on. An
+      unknown name returns FALSUM, sets ignota to that name and leaves
+      the forma partly changed (names before it already applied). Rule
+      names are the lowercase titles from censura_titulus (lineae,
+      clavis, ambitus, dissonantia, parallelae, saltus, tertia, acorda,
+      evitanda, occultae, decussatio, spatium, duplicata, sensibilis,
+      septima, finalis). To get the forma a song asks for itself, use
+      censura_carminis_forma: defaults, then the song's style chain,
+      then its own censura regulae element; apply the caller's string
+      after that.</responsum>
+  </interrogatio>
+
+</interrogationes>

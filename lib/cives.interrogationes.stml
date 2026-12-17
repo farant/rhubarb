@@ -1,0 +1,43 @@
+<interrogationes unitas="cives">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I create a new account for someone?
+    <responsum symbolum="cives_aperire cives_nomen_normare cives_creare volumen_transactionem_incipere volumen_transactionem_committere volumen_transactionem_revolvere" via="probationes/probatio_cives.c">Open
+      once with cives_aperire(volumen, nunc_ms, piscina); it creates the
+      cives and cives_nomina tables if missing, and nunc_ms NIHIL means
+      the real clock (pass your own function in tests). Lower-case the
+      typed handle first with cives_nomen_normare(handle, piscina):
+      cives_creare only validates, it does not normalise, so an upper
+      case letter is refused. Then, INSIDE a transaction you open
+      yourself (volumen_transactionem_incipere ... committere), call
+      cives_creare(cives, handle, titulus, &amp;id, piscina). On VERUM
+      id holds the new 26-character ULID, which never changes. On
+      FALSUM (handle invalid, handle ever used before, write failed)
+      nothing is to be trusted: call volumen_transactionem_revolvere.
+      cives never opens a transaction of its own.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I give a handle back after someone renames or is deleted?
+    <responsum symbolum="cives_nomen_mutare cives_delere cives_per_nomen" via="include/cives.h">No.
+      Every handle ever used is recorded in cives_nomina and stays
+      reserved forever, through rename and deletion, so an old line in
+      the event log can never come to mean a new person.
+      cives_nomen_mutare keeps the id and returns FALSUM if the new
+      handle was ever used. cives_per_nomen finds only the CURRENT
+      handle, not old ones. cives_delere only sets status CIVIS_DELETUS
+      (a tombstone) and writes a civis.deletus event; the row stays and
+      cives_enumerare still lists it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is a valid handle?
+    <responsum symbolum="cives_nomen_validum CIVES_NOMEN_MAXIMUM" via="lib/cives.c">1
+      to CIVES_NOMEN_MAXIMUM (32) bytes, each one of a-z, 0-9, dot,
+      underscore or hyphen. cives_nomen_validum checks exactly that.
+      Upper case is invalid, so run user input through
+      cives_nomen_normare first, which lower-cases ASCII letters into a
+      copy in the piscina and leaves everything else as it was.</responsum>
+  </interrogatio>
+
+</interrogationes>

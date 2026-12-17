@@ -1,0 +1,71 @@
+<interrogationes unitas="custodia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hash and check a user's password without blocking the server?
+    <responsum symbolum="custodia_creare CustodiaConfiguratio custodia_tesseram_digerere custodia_tesseram_verificare CustodiaHashReditus CustodiaVerificatioReditus custodia_tessera_valida" via="include/custodia.h">Fill
+      a CustodiaConfiguratio (zero fields take the defaults: argon2id
+      19456 KiB, t 2, p 1; two concurrent jobs; a 5-try throttle over a
+      15-minute window), put the server secret in secretum, and call
+      custodia_creare(configuratio, reactor, piscina). To store a new
+      password call custodia_tesseram_digerere(custodia, tessera,
+      reditus, datum); to log in call custodia_tesseram_verificare(
+      custodia, phc, tessera, reditus, datum). Both return at once: the
+      argon2id work runs in reactor labors a slice at a time, and your
+      callback fires on the loop when it is done. The phc string given
+      to the hash callback is only valid inside the callback, so copy
+      it out. The verify callback gets bona and renovanda (correct, but
+      stored with old parameters: hash it again). For an unknown user
+      pass an empty phc: a full dummy hash still runs, so timing does
+      not reveal whether the account exists, and bona is FALSUM. A
+      FALSUM return means no callback will come: for hashing, password
+      outside 8 to 1024 bytes, queue full (64 jobs), or no randomness;
+      for verifying, only a password over 1024 bytes or a full queue.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I slow down repeated failed logins from one address?
+    <responsum symbolum="custodia_frenum custodia_frenum_notare" via="lib/custodia.c">Before
+      checking the password call custodia_frenum(custodia, clavis,
+      nunc_ms), where clavis is any key you choose (for example address
+      plus account). 0 means go ahead; a positive number is a delay in
+      ms to wait before answering (250 ms, doubling per further
+      failure); a negative number means refuse. After the check call
+      custodia_frenum_notare(custodia, clavis, successus, nunc_ms); a
+      success clears the key. Delays start once failures reach
+      frenum_conatus, refusal starts at twice that, and the record
+      lapses when frenum_fenestra_s seconds pass after the last
+      attempt. The table is fixed at 1024 slots keyed by SHA-256, so
+      memory does not grow. Keep frenum_conatus small: the delay is an
+      int shift, which overflows for values of 25 or more.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a login session cookie and a CSRF token for it?
+    <responsum symbolum="custodia_sessionem_creare CustodiaSessio custodia_signi_sigillum custodia_csrf custodia_csrf_verificare custodia_origo_congruit custodia_secretum_parare" via="include/custodia.h">custodia_sessionem_creare(&amp;sessio)
+      fills a 43-character base64url signum (NUL-terminated, the cookie
+      value) and sigillum = SHA-256 of it; store only the sigillum, so a
+      leaked database does not leak live cookies. On a later request
+      recompute it with custodia_signi_sigillum(signum from the cookie).
+      custodia_csrf(custodia, &amp;sigillum, piscina) gives the hidden
+      form field (an HMAC of the session with the server secret) and
+      custodia_csrf_verificare checks it in constant time; also check
+      custodia_origo_congruit(origo, schema, hospes), which is FALSUM
+      for an empty or null Origin. The 32-byte server secret can come
+      from custodia_secretum_parare(via, secretum): it reads the file if
+      present with mode exactly 0600, otherwise creates it, and returns
+      FALSUM for wider permissions or a wrong size.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I rely on the callback always firing after custodia_tesseram_digerere returns VERUM?
+    <responsum symbolum="custodia_tesseram_digerere custodia_tesseram_verificare reactor_laborem_adicere" via="project-specs/auditus-capitum-2026-12-15.md">Not
+      when the reactor itself is full (reported by the header audit of
+      2026-12-15, item E2, open and not yet re-checked). custodia marks
+      the job as running and hands it to reactor_laborem_adicere
+      without looking at the result; if the reactor already holds its
+      maximum of labors, the call has returned VERUM but the callback
+      never fires and the job slot stays taken, so later jobs queue
+      behind it. Keep the reactor well below its labor limit.</responsum>
+  </interrogatio>
+
+</interrogationes>

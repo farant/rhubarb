@@ -1,0 +1,55 @@
+<interrogationes unitas="atrium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start a web-view app with its window, bridge and dev tools in a few lines?
+    <responsum symbolum="AtriumConfiguratio atrium_creare atrium_internuntius atrium_monstrare atrium_currendum atrium_gressus atrium_destruere" via="include/atrium.h">Zero
+      an AtriumConfiguratio, set titulus and capsula (both required;
+      the rest have sane zero defaults: 1000 x 900 window, index.html,
+      200 ms tick, 1000000-byte arena) and optionally call
+      atrium_vexilla_legere(&amp;figura, argc, argv) for -vivum,
+      -portus N, -retro and -radix &lt;via&gt;. Then atrium_creare(piscina, &amp;figura,
+      &amp;causa): on NIHIL, causa names what failed. Register your
+      methods on atrium_internuntius(atrium) BEFORE
+      atrium_monstrare(atrium), because showing starts loading the
+      page. The loop is yours: dum (atrium_currendum(atrium)) {
+      atrium_gressus(atrium); your work }, then
+      atrium_destruere(atrium), which destroys the vitrea before the
+      window in the right order.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did data I took from the arena go stale in the middle of a tick?
+    <responsum symbolum="atrium_arena atrium_gressus" via="include/atrium.h">The
+      arena from atrium_arena is reset at the START of every
+      atrium_gressus, so anything taken from it is valid until the
+      next gressus. If you call atrium_gressus twice in one tick the
+      arena is reset twice and anything allocated between the two
+      calls is stale. Call it exactly once per tick.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run JavaScript in the page once it has loaded?
+    <responsum symbolum="atrium_iniectionem_ponere atrium_nuntium_discernere" via="include/atrium.h">Call
+      atrium_iniectionem_ponere(atrium, javascript). The script runs
+      once the page announces it is ready, and again after every
+      reload (for example when the web process died and atrium reloaded
+      it). The page must post the bare string paratus to the
+      internuntius message handler, or the injection never runs and
+      nothing complains. Order does not matter: set after the page is
+      ready, it runs at once. The chorda is copied into atrium's
+      piscina. atrium_gressus returns AtriumActum flags (PARATA, RPC,
+      INTERITUS, VISIO) if you want to know what happened that tick.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I see raw window events myself when using atrium?
+    <responsum symbolum="AtriumEventor AtriumConfiguratio" via="include/atrium.h">Yes,
+      through the eventor field of AtriumConfiguratio (a function
+      taking datum and the Eventus) with datum passed back to it. The
+      event pump lives inside atrium_gressus, so this callback is the
+      only way to reach raw events. The speculum (Cmd+Shift+D) sees
+      each event first, and what it takes does not reach you. With
+      eventor NIHIL, events are absorbed.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,45 @@
+<interrogationes unitas="imago_png_lector">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I decode a PNG into an Imago?
+    <responsum symbolum="imago_png_lector_decodere imago_png_lector_aperire imago_png_lector_fascia imago_png_lector_caput" via="probationes/probatio_imago_png_lector.c">Same
+      shape as imago_jpeg: zero an ImagoOptiones, call
+      imago_png_lector_decodere(datum, mensura, optiones, piscina, imago,
+      relatio) and check for IMAGO_STATUS_BENE; on refusal the Imago
+      stays zeroed and relatio says why. o.scala must be 0 or 1 (anything
+      larger is NON_SUSTENTATUM, PNG has no reduced decode). For bands,
+      imago_png_lector_aperire then imago_png_lector_fascia (at most 16
+      rows per band, valid until the next call). imago_png_lector_caput
+      reads only IHDR and allocates nothing. The encoder is a different
+      library: imago_png.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can it read 16-bit, palette, grey, transparent and interlaced PNGs?
+    <responsum symbolum="imago_png_lector_aperire ImagoFascia" via="lib/imago_png_lector.worklog.md">Yes:
+      colour types 0, 2, 3, 4, 6 at every depth the standard allows,
+      tRNS transparency for types 0, 2 and 3, all five filters, and Adam7
+      interlacing. Output is always RGBA 8-bit, straight alpha. 16-bit
+      samples keep the HIGH byte (not rounded; ImageMagick rounds, so
+      expect small differences against it). An interlaced image is
+      scattered into a whole-image buffer at open, so it comes back as
+      ONE band the size of the image. Memory for a plain PNG is the whole
+      inflated stream (height * (1 + row bytes)) plus 16 RGBA rows, plus
+      the image if you use decodere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does it refuse a PNG that other viewers open?
+    <responsum symbolum="imago_png_lector_aperire ImagoStatus IMAGO_NOTA_CRC_ACCESSORII" via="include/imago_png_lector.h">It
+      is stricter than stb on purpose: it checks the CRC of every chunk
+      and the zlib Adler-32, and knows the exact inflated size from IHDR,
+      so inflating past it is NIMIS_DATORUM and stopping short is
+      TRUNCATUM. A bad CRC on a critical chunk, an unknown critical
+      chunk (NON_SUSTENTATUM), a filter above 4 or a palette index past
+      PLTE are refused. A bad CRC on an ANCILLARY chunk only skips that
+      chunk and sets IMAGO_NOTA_CRC_ACCESSORII; unknown ancillary chunks
+      are skipped. Every refusal happens in aperire: once it returns a
+      reader, the bands cannot fail.</responsum>
+  </interrogatio>
+
+</interrogationes>

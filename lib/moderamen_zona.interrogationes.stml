@@ -1,0 +1,35 @@
+<interrogationes unitas="moderamen_zona">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop a resting stick from drifting?
+    <responsum symbolum="moderamen_zona_applicare MODERAMEN_ZONA_ORDINARIA" via="tools/moderamen.c">Pass
+      each reading through moderamen_zona_applicare(lectio,
+      MODERAMEN_ZONA_ORDINARIA) and use the copy it returns; both
+      sticks are corrected, buttons and triggers are untouched, and a
+      NIHIL reading gives an all-zero one. The source never applies the
+      dead zone and nothing is stored: the caller keeps a zone per seat
+      if it wants one (default radius 4096 of 32767). tools/moderamen.c
+      applies it to every entry it drains from the ring. It matters
+      most on Windows: XInput gives raw readings and a resting stick is
+      never exactly 0 (the windows/quies fixture shows values like 343
+      and -156), while macOS already brings a resting stick back to
+      0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what exactly does the dead zone do to a stick?
+    <responsum symbolum="moderamen_zona_baculus moderamen_zona_applicare" via="lib/moderamen_zona.c">It
+      is radial, per stick, in integers only (the same result on every
+      machine). The stick length r is rounded UP. If r is at or below
+      the zone, the output is exactly (0, 0). Otherwise the direction
+      is kept and the length is rescaled so it rises from 0 at the
+      zone edge to 32767 at full, with no jump at the edge; a length
+      beyond 32767 (real pads reach about 1.26 on the diagonals) is
+      first clamped to 32767. The output is never outside the circle
+      and never longer than the input, and zone 0 changes nothing
+      inside the circle. A zone above 32766 is clamped to 32766.
+      moderamen_zona_baculus(x, y, zona, out_x, out_y) does one stick;
+      a NIHIL output pointer is skipped.</responsum>
+  </interrogatio>
+
+</interrogationes>

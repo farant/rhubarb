@@ -1,0 +1,18 @@
+<interrogationes unitas="sancti_canon">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change what a .sanctus file may contain?
+    <responsum symbolum="sancti_canon_textus" via="sancti.canon tools/sancti_canon_infigere.sh lib/sancti_canon.c" imperium="tools/sancti_canon_infigere.sh">Edit
+      sancti.canon at the repository root (vocabulary, attribute types
+      and choices, number ranges, child cardinality), then run
+      tools/sancti_canon_infigere.sh, which regenerates
+      lib/sancti_canon.c as a byte array (it needs bin/ferramenta). Never
+      edit lib/sancti_canon.c by hand: it is GENERATUM. The rules that
+      are not in the canon (id equals file name, unique ids, fontes
+      references, day fits month, birth before death, one primary English
+      name) live in lib/sancti.c. sancti_canon_textus(piscina) returns a
+      copy of the canon text in the piscina; sancti_legere and
+      sancti_corpus_aperire parse it themselves.</responsum>
+  </interrogatio>
+
+</interrogationes>

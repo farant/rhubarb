@@ -1,0 +1,28 @@
+<interrogationes unitas="copia_terminalis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put text on the system clipboard from a terminal program?
+    <responsum symbolum="copia_terminalis_componere" via="include/copia_terminalis.h">Call
+      copia_terminalis_componere(piscina, textus, mensura) and write
+      the returned chorda to the terminal's output. It builds the OSC
+      52 sequence ESC ] 52 ; c ; then the text in base64, then ESC \
+      (ST), all in the piscina. Empty text gives the sequence with no
+      payload. A NIHIL textus with mensura above 0 gives mensura 0.
+      Allocation is piscina_allocare, so a piscina that runs out ends
+      the process rather than returning an empty chorda. The library only composes bytes;
+      reading the clipboard is bracketed paste (?2004) on the input
+      side, not this.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I know whether the clipboard write actually worked?
+    <responsum symbolum="copia_terminalis_componere" via="include/copia_terminalis.h">No.
+      The terminal sends no reply to OSC 52, and a terminal that does
+      not support it silently ignores the sequence. So the capability
+      can only ever be 'maybe', never certain. The module is kept
+      separate from the input stream (rivus_terminalis) so that a
+      program owning the stream, such as tessera, does not have to
+      pull in base64.</responsum>
+  </interrogatio>
+
+</interrogationes>

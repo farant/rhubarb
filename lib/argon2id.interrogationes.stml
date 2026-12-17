@@ -1,0 +1,55 @@
+<interrogationes unitas="argon2id">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hash a password and store it as a PHC string?
+    <responsum symbolum="Argon2idParametri argon2id_computare argon2id_phc_scribere" via="include/argon2id.h">Fill
+      an Argon2idParametri (t_cost, m_cost_kib, lanae, longitudo; set
+      secretum and ad to NIHIL with lengths 0 if unused). The header's
+      production values are m_cost_kib 19456, t_cost 2, lanae 1,
+      longitudo 32, with a 16-byte random salt. Call
+      argon2id_computare(&amp;par, tessera, tn, sal, sn, digestum,
+      piscina), then argon2id_phc_scribere(&amp;par, sal, sn, digestum,
+      piscina) for the
+      $argon2id$v=19$m=...,t=...,p=...$salt$hash string (base64 without
+      '='). Parameters are refused (FALSUM, or an empty chorda from
+      phc_scribere) when t_cost is below 1, m_cost_kib is below 8 times
+      lanae, longitudo is outside 4..64, or the salt is outside 8..64
+      bytes. MEMORY: the whole m_cost_kib KiB is one allocation in the
+      piscina you pass, and a piscina never frees, so give each hash its
+      own piscina and destroy it afterwards. argon2id_digestum zeroes
+      that memory before returning.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a password against a stored PHC string?
+    <responsum symbolum="argon2id_phc_legere argon2id_computare" via="lib/custodia.c">There
+      is no single verify call here. argon2id_phc_legere(phc, &amp;par,
+      sal, &amp;sn, digestum, &amp;dn) fills t_cost, m_cost_kib, lanae
+      and longitudo (= dn) and copies the salt and hash (each buffer
+      must hold 64 bytes, ARGON2ID_SAL_MAXIMUS and
+      ARGON2ID_DIGESTUM_MAXIMUM). It returns FALSUM for another
+      algorithm, a version other than 19, missing or bad fields, or bad
+      base64, and it does not touch secretum or ad, so set those
+      yourself. Then recompute with argon2id_computare and compare in
+      constant time. In this repo, custodia does exactly that as steps
+      on the reactor loop (and a full dummy hash for unknown users) - use custodia
+      or credentialia instead of hand-rolling login checks.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there an incipere / gradus / digestum API as well as one call?
+    <responsum symbolum="argon2id_incipere argon2id_gradus argon2id_digestum" via="lib/argon2id.worklog.md">So
+      a single-threaded event loop is not blocked for the whole hash.
+      argon2id_incipere(&amp;par, tessera, tn, sal, sn, piscina) returns
+      an Argon2idOpus (NIHIL on bad parameters; out of memory exits
+      the process, since it uses piscina_allocare);
+      argon2id_gradus(opus, caudices_maximi) fills at most that many
+      1 KiB blocks and returns VERUM when done (0 means all at once);
+      then argon2id_digestum(opus, exitus) writes longitudo bytes. In
+      between, the loop can serve other requests. Lanes are computed
+      one after another, which gives the same bytes as parallel lanes
+      (the RFC 9106 vector with p = 4 proves it), so any step size
+      yields the same digest.</responsum>
+  </interrogatio>
+
+</interrogationes>

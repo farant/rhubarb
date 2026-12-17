@@ -1,0 +1,43 @@
+<interrogationes unitas="sectio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the bytes of the __TEXT,__text section of a binary?
+    <responsum symbolum="sectio_invenire sectio_datum sectio_mensura sectio_addressa macho_aperire" via="include/sectio.h probationes/probatio_sectio.c">Open
+      the image with macho_aperire(via, piscina), then
+      sectio_invenire(macho, segment name, section name, piscina), for
+      example __TEXT and __text; it returns NIHIL when there is no such
+      section. sectio_datum(sectio) returns a chorda that points into
+      the Mach-O buffer (zero copy), so it lives as long as the piscina
+      that holds the file; copy it with chorda_transcribere into another
+      piscina to keep it longer. It returns an empty chorda if the
+      section would run past the end of the file. sectio_addressa gives
+      the virtual (VM) address and sectio_mensura the size in bytes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list every section with its segment and kind?
+    <responsum symbolum="sectio_iterator_initium sectio_iterator_proximum sectio_nomen sectio_nomen_segmenti sectio_vexilla sectio_extrahere_genus sectio_est_instructiones sectio_est_debug" via="include/sectio.h">SectioIterator
+      iter = sectio_iterator_initium(macho), then loop while
+      sectio_iterator_proximum(pointer to iter) is not NIHIL; it walks
+      every section of every LC_SEGMENT and LC_SEGMENT_64. Names come
+      from sectio_nomen and sectio_nomen_segmenti as chorda copied into
+      the piscina you pass (the on-disk field is 16 bytes and may lack a
+      NUL). The kind is sectio_extrahere_genus(sectio_vexilla(s)),
+      compared with SECTIO_GENUS_* constants; sectio_est_instructiones
+      and sectio_est_debug test the common attribute bits.
+      sectio_ordinatio is a power of two exponent (3 means 8-byte
+      alignment).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does sectio_datum on __bss give me bytes that are not zero?
+    <responsum symbolum="sectio_datum sectio_extrahere_genus sectio_vexilla" via="lib/sectio.c">A
+      zero-fill section (SECTIO_GENUS_ZEROFILL, such as __DATA,__bss)
+      has no bytes in the file, but sectio_datum does not check the
+      kind: it returns offset plus size from the file buffer whenever
+      that range fits, which is not the section contents. Check
+      sectio_extrahere_genus(sectio_vexilla(s)) first and use only
+      sectio_mensura for zero-fill sections.</responsum>
+  </interrogatio>
+
+</interrogationes>

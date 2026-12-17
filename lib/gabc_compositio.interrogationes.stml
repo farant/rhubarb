@@ -1,0 +1,42 @@
+<interrogationes unitas="gabc_compositio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I lay out a gabc chant into pages of positioned pieces?
+    <responsum symbolum="gabc_compositionis_formam_ordinariam gabc_componere GabcCompositio GabcPictum" via="tools/neumae.c">Call
+      gabc_compositionis_formam_ordinariam (960 x 573 logical pixels,
+      spatium 8, FONS_PARVUS text, FONS_TITULI title), change latitudo
+      or spatium if you like, then gabc_componere(cantus, forma,
+      piscina). Page p is picta[paginae[p] .. paginae[p + 1]); each
+      GabcPictum is a neume part, rectangle, text run or initial, and
+      names the syllable, element and note it came from. It returns
+      NIHIL on no memory or a bad forma: spatium odd or outside 6..48,
+      or latitudo under 16 x spatium. A chant with errors is laid out
+      as far as it was read. The compositio points into the cantus, so
+      the cantus must outlive it. It only counts pixels; gabc_pictura
+      turns a page into drawing commands.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which syllable the mouse clicked on?
+    <responsum symbolum="gabc_compositio_syllaba_ad_punctum GabcLocus" via="lib/gabc_visus.c">gabc_compositio_syllaba_ad_punctum(compositio,
+      pagina, x, y) returns the syllable whose box contains the point,
+      otherwise the nearest syllable in x on the same staff line,
+      otherwise -1. Coordinates are relative to the page origin. The
+      boxes themselves are in compositio->syllabae and ->notae
+      (GabcLocus, pagina -1 when a syllable has neither notes nor
+      text).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I control where gabc lines break?
+    <responsum symbolum="gabc_componere" via="include/gabc_compositio.h">Yes,
+      from the gabc source: z breaks and justifies, Z breaks without
+      justifying, z+ forces a custos and z- forbids it. Without them
+      lines break greedily: a syllable that does not fit moves to a new
+      line, one that does not fit even on an empty line is split at
+      its last fitting space, and if nothing fits it overflows to the
+      right, so layout always finishes. initial-style in the header
+      sets the drop cap (0 none, 1 one line, 2 two lines).</responsum>
+  </interrogatio>
+
+</interrogationes>

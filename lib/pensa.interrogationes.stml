@@ -1,0 +1,48 @@
+<interrogationes unitas="pensa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list the daily to-do items for a given day?
+    <responsum symbolum="pensa_textum_legere pensa_formam_legere pensa_res_diei PensaForma PensaGrex" via="lib/pensa.worklog.md">Three
+      calls. pensa_textum_legere(volumen, intern, piscina) returns the
+      outline text from the scribe book named pensa (empty if the book
+      does not exist yet). pensa_formam_legere(textus, piscina) parses
+      it into a PensaForma; it is pure and returns NIHIL only when the
+      piscina fails. pensa_res_diei(forma, d, piscina) returns an Xar
+      of chorda: the items of every group whose schedule contains day
+      d, in outline order, each text only once (an item in both every
+      day and weekends shows once on a Saturday). The library never
+      reads the clock: you pass the Dies (for today, fasti_dies_hodie).
+      Everything is allocated in the piscina you pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the outline text look like?
+    <responsum symbolum="pensa_formam_legere PensaGrex" via="include/pensa.h">Blank
+      lines split the text into sections, and each section is dedented
+      on its own (tab counts as 4 columns), so only relative indentation
+      matters. In a section, a top-level line WITH more-indented lines
+      under it is a schedule heading, read by recursus (for example
+      weekends or mondays), and every deeper line at any depth is one of
+      its items. A top-level line WITHOUT children is an every-day item
+      and is never read as a schedule: weekends alone is an item called
+      weekends. A heading that does not parse keeps its items and puts
+      the recursus message in PensaGrex.vitium, with recursus NIHIL; it
+      contributes nothing to any day.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tick an item done and ask whether it is done?
+    <responsum symbolum="pensa_aperire pensa_ponere pensa_factum PensaDocumentum" via="lib/pensa.c">Open
+      the document once with pensa_aperire(piscina, intern, volumen)
+      (NIHIL on failure). pensa_ponere(doc, d, res, VERUM) ticks item
+      res on day d, FALSUM unticks it; it appends an act only when the
+      state actually changes, and returns FALSUM if the write fails or
+      the item text is empty. pensa_factum(doc, d, res) answers. Ticks
+      are plain acts of genus pensa in the volume, the item text as
+      text content (so quotes, ampersands and angle brackets round-trip)
+      and trimmed; the last act per day and item wins. Every query
+      first reads new acts, so ticks made by other panes or processes on
+      the same volume are seen without any notification.</responsum>
+  </interrogatio>
+
+</interrogationes>

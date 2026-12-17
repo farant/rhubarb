@@ -1,0 +1,54 @@
+<interrogationes unitas="compilator">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compile a C file through the content-addressed cache?
+    <responsum symbolum="compilator_aperire compilator_cacheabile compilator_compilare CompilatorResultus" via="tools/compilator.c" imperium="bin/compilator">From
+      the shell, put bin/compilator in front of the usual arguments:
+      bin/compilator -c foo.c -o foo.o (FABRICA_THESAURUS picks the cache
+      directory). From C: compilator_aperire(piscina, radix_thesauri,
+      clang) (clang NIHIL means FABRICA_CLANG or plain clang; NIHIL back
+      if the cache cannot be opened); check
+      compilator_cacheabile(argumenta, numerus) - it wants -c, -o OBJ
+      and a single .c or .m source, never -E, -S or -M flags - then
+      compilator_compilare(compilator, argumenta, numerus). argumenta
+      are the clang arguments WITHOUT the clang name itself (the tool
+      passes argv + 1). In the result, codex is clang's exit (0 good;
+      -1 means not cacheable or clang could not run, and erratum says
+      why), ex_thesauro is VERUM on a hit, and effusio and erratum hold
+      clang's stdout and stderr (empty on a hit) for the caller to
+      print.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep memory flat when compiling thousands of files in one process?
+    <responsum symbolum="compilator_compilare_in compilator_compilare_sine_collocatione compilator_memoriam_incipere" via="include/compilator.h">compilator_compilare
+      allocates every call in the compilator's own piscina, which grows
+      about 1 MB per call on a hit. Use compilator_compilare_in(...,
+      piscina) instead: per-call allocations (files read, arguments,
+      stdout, stderr) and the result go into YOUR piscina, which you
+      may empty after the call; the cache and per-process memory stay
+      in their own arenas. compilator_compilare_sine_collocatione is
+      the same but on a hit does not copy the object to the -o path:
+      resultus.via is the cache blob itself, which you link directly.
+      compilator_memoriam_incipere makes later calls skip rereading and
+      rehashing shared headers; only use it when headers do not change
+      inside the process and no per-call FABRICA_LECTIONES log is
+      needed, since remembered reads are not logged.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what decides whether a compile is a cache hit?
+    <responsum symbolum="compilator_clavem compilator_clang_verum Sigillum" via="include/compilator.h">Two
+      keys. The head key hashes the working directory, the clang
+      identity, the arguments without the -o value, the source path and
+      bytes, and the include root paths; under it sits the header list
+      from the last run's depfile. The full key adds each header's path,
+      bytes and shadowing by name; under it sits the object. On a miss
+      clang runs with -MD -MF and the result is stored. compilator_clavem
+      computes the head key without compiling (FALSUM when not
+      cacheable or the clang identity is unknown).
+      compilator_clang_verum resolves the real clang binary behind the
+      /usr/bin/clang trampoline.</responsum>
+  </interrogatio>
+
+</interrogationes>

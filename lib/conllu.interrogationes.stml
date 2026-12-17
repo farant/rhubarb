@@ -1,0 +1,47 @@
+<interrogationes unitas="conllu">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a Universal Dependencies treebank file?
+    <responsum symbolum="conllu_legere ConlluSententia ConlluLexema ConlluVitium" via="probationes/probatio_conllu.c">Call
+      conllu_legere(piscina, fons, &amp;vitium). It returns a Xar of
+      ConlluSententia (empty sentences skipped), or NIHIL on error with
+      vitium.linea (1-based) and vitium.causa set; causa is "memoria"
+      when allocation failed. A token line must have exactly 10
+      tab-separated fields and a valid ID, otherwise reading STOPS
+      there. Each sentence has id (# sent_id), textus (# text),
+      documentum (the last # newdoc id seen) and lexemata, a Xar of
+      ConlluLexema in file order. The chorda fields POINT INTO fons and
+      are not copied, so keep fons alive as long as the result. A '_'
+      field stays '_', exactly as in the file.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are there extra tokens like pronumque, and where did the 8.1 lines go?
+    <responsum symbolum="ConlluLexema conllu_textus" via="include/conllu.h">A
+      range line a-b is the surface token whose split words follow it
+      (enclitic: pronumque = pronum + que); it is kept in lexemata
+      with ranga VERUM and b the end of the range, and its UPOS is '_'.
+      Empty nodes a.b (ellipsis) are dropped while reading. To get a
+      sentence's text call conllu_textus(piscina, sententia): it gives
+      # text if present, otherwise rebuilds it from the forms, using
+      range surfaces instead of their words and leaving out the space
+      after a token whose MISC has SpaceAfter=No (spatium_post
+      FALSUM). The result is a copy in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a word's case or build the dependency tree?
+    <responsum symbolum="conllu_proprietas conllu_arbor ConlluArbor dependentia_validare" via="include/conllu.h">conllu_proprietas(lexema.feats,
+      "Case") returns "Nom" from Case=Nom|Number=Sing, or an empty
+      chorda if the key is absent or the field is '_'; the key must
+      match whole (Case does not match Case[psor]). For the tree call
+      conllu_arbor(piscina, sententia, &amp;arbor): ranges are skipped,
+      heads come from the numeric caput (-1 when HEAD is '_' or not a
+      number), and verba[k - 1] is the ConlluLexema of word k. It
+      returns FALSUM if word IDs are not 1..n consecutive or memory
+      failed. The tree is NOT validated; call dependentia_validare on
+      arbor.arbor if you need that, and a -1 head will be rejected
+      there.</responsum>
+  </interrogatio>
+
+</interrogationes>

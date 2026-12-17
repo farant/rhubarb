@@ -1,0 +1,30 @@
+<interrogationes unitas="atomus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hand data from one thread to another without __atomic in my file?
+    <responsum symbolum="atomus_publicare atomus_legere" via="include/atomus.h lib/circulus.c">The
+      writer fills the slot first, then calls atomus_publicare(&amp;index,
+      new value): a store-release, so everything that thread wrote
+      before is visible to whoever reads that value. The reader calls
+      atomus_legere(&amp;index) (a load-acquire) and only then reads the
+      slot. Both take a volatile i32 pointer; i32 is the ONLY type
+      offered, because the single user is the SPSC ring in circulus.c
+      (its head and tail indices). lib/atomus.c is the one house file
+      that touches __atomic (through postulata_atomica.h); every other
+      file stays plain C89 and just calls these two functions. The
+      cost is one call per ring read or write, not per element.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why not just mark the shared index volatile?
+    <responsum symbolum="atomus_publicare" via="include/atomus.h lib/circulus.worklog.md">C89
+      has no memory model, and volatile does not order memory: on Apple
+      Silicon the index can become visible to the other thread before
+      the slot it guards. atomus_publicare is __atomic_store_n with
+      __ATOMIC_RELEASE and atomus_legere is __atomic_load_n with
+      __ATOMIC_ACQUIRE. A compiler without __atomic fails at
+      lib/atomus.c on purpose instead of silently falling back to
+      volatile.</responsum>
+  </interrogatio>
+
+</interrogationes>

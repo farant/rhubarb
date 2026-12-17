@@ -1,0 +1,47 @@
+<interrogationes unitas="hpack">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I decode a block of HTTP/2 headers?
+    <responsum symbolum="hpack_tabulam_creare hpack_decodere HpackCaput HpackError" via="probationes/probatio_hpack.c">Make
+      one decoder table per connection with
+      hpack_tabulam_creare(piscina, mensura), where mensura is the
+      SETTINGS_HEADER_TABLE_SIZE in force (the test uses 4096
+      as its ordinary size).
+      For each header block: capita = xar_creare(piscina,
+      magnitudo(HpackCaput)), then hpack_decodere(tabula, datum, n,
+      capita_maxima, piscina, capita). Each HpackCaput has titulus,
+      valor (in the piscina) and numquam (the sender marked it never
+      indexed). capita_maxima caps the sum of name + value + 32 per
+      header (0 = no limit) and gives HPACK_ERROR_NIMIA when passed.
+      Any result other than HPACK_BENE leaves the table in an unknown
+      state: treat it as a connection COMPRESSION_ERROR and close.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I encode headers, and what happens if my buffer is too small?
+    <responsum symbolum="hpack_codificare hpack_huffman_ponere hpack_magnitudinem_ponere" via="lib/hpack.worklog.md">Use
+      a separate table for the sending direction, then
+      hpack_codificare(tabula, capita, numerus, exitus, capacitas). It
+      returns the number of bytes written, or 0 when capacitas is too
+      small - and then the table is unchanged (it snapshots and
+      restores), so you can retry with a bigger buffer.
+      hpack_huffman_ponere chooses when to Huffman-code strings
+      (default HPACK_HUFFMAN_SI_BREVIOR, only when shorter).
+      hpack_magnitudinem_ponere on the encoder queues a size update at
+      the start of the next block; on the decoder it sets the new limit
+      for updates the peer may send.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did my authorization header not go into the dynamic table?
+    <responsum symbolum="HpackCaput hpack_codificare" via="lib/hpack.worklog.md">The
+      encoder always sends authorization, proxy-authorization, cookies
+      shorter than 20 bytes, and any header with numquam set as a
+      never-indexed literal (RFC 7541 6.2.3), even when the static table
+      has an exact match, so secrets never enter the table. Also, memory
+      per table is fixed at its capacity: eviction does not grow the
+      piscina, which matters on long connections because a piscina
+      never frees.</responsum>
+  </interrogatio>
+
+</interrogationes>

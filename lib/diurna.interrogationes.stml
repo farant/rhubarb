@@ -1,0 +1,48 @@
+<interrogationes unitas="diurna">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save a run's log output and read it back later?
+    <responsum symbolum="diurna_aperire diurna_ponere diurna_legere DiurnaStatus diurna_status_nomen" via="include/diurna.h">d
+      = diurna_aperire(radix, piscina) (creates the root and corpora/
+      if missing; NIHIL if it cannot). diurna_ponere(d, clavis,
+      titulus, fractum, corpus, NIHIL) stores the body under the key,
+      usually the run id. Key and title must not contain a TAB or a
+      newline and the key must not be empty, otherwise FALSE and nothing
+      is written. Later diurna_legere(d, clavis, piscina, &amp;status)
+      returns the body (inflating a .gz and checking the SHA-256); the
+      chorda is empty unless status is DIURNA_ADEST. Other statuses:
+      DIURNA_IGNOTUM (never stored), DIURNA_ABLATUM (stored, body
+      deleted by retention), DIURNA_CORRUPTUM (body does not match its
+      hash). diurna_status_nomen gives a printable name.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to a log body larger than 8 MB, or to the same body stored twice?
+    <responsum symbolum="DIURNA_CORPUS_MAXIMUM diurna_ponere DiurnaIntroitus" via="include/diurna.h">Above
+      DIURNA_CORPUS_MAXIMUM (8 MiB) the TAIL is kept and a line saying
+      how many bytes were cut is put in front; DiurnaIntroitus records
+      both mensura (kept) and originalis (before cutting). Bodies are
+      stored by content hash under corpora/, so an identical body
+      (say an empty quiet run) is stored once and shared by many keys.
+      The body is written first under a temporary name and renamed,
+      then the index line is appended, so a reader never sees half a
+      body and an index line never points at a missing one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I clean up old logs without losing the ones I care about?
+    <responsum symbolum="diurna_purgare DiurnaRegula DiurnaRelatio diurna_figere" via="include/diurna.h">Fill
+      a DiurnaRegula (all times in ms; the library holds no retention
+      constants): how long raw and compressed bodies live for healthy
+      runs and, separately, for failed (fractum) ones, whether to keep
+      the last body of each title raw forever, and after how long the
+      index line of a deleted entry is forgotten (0 = never). Call
+      diurna_purgare(d, &amp;regula, nunc_ms, VERUM, &amp;relatio) first:
+      with siccum TRUE nothing changes and the DiurnaRelatio says what
+      would happen. Steps only go forward (raw, then .gz, then deleted)
+      and a shared body is acted on only when no key still needs a
+      fresher form. diurna_figere(d, clavis) pins a key so its body is
+      never compressed or deleted (FALSE if the key is unknown).</responsum>
+  </interrogatio>
+
+</interrogationes>

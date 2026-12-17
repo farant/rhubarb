@@ -1,0 +1,38 @@
+<interrogationes unitas="nuntium_schema">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a .nuntium schema into C code that reads and writes the message?
+    <responsum symbolum="nuntium_schema_legere nuntium_schema_generare_caput nuntium_schema_generare_corpus" via="instrumenta/nuntium_schema_generare.c probationes/persona.nuntium">Run
+      bin/nuntium_schema_generare schema.nuntium out.h out.c (exactly
+      three arguments). In C the same steps are
+      nuntium_schema_legere(piscina, fons, longitudo), which returns the
+      root node or NIHIL on a parse error, then
+      nuntium_schema_generare_caput and nuntium_schema_generare_corpus
+      with the header file name, each returning the generated source as
+      a chorda. For a message named Persona the header has a struct
+      Persona, tag constants such as PERSONA_TAG_ID, and two functions:
+      persona_scribere(scriptor, pointer to Persona) returning b32, and
+      persona_legere(lector, piscina) returning a Persona pointer. The
+      generated reader skips unknown tags with nuntium_saltare_field
+      and copies text and bytes fields into the piscina, so the result
+      does not point into the input buffer.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what field types can a schema declare, and what C types do they become?
+    <responsum symbolum="NuntiumCampusGenus NuntiumSchemaNodus" via="include/nuntium_schema.h probationes/probatio_nuntium_generare.c">A
+      schema is one or more blocks of the form nuntium Titulus { genus
+      titulus = tag; ... }. The eight field types are textus, varint,
+      svarint, fixum32, fixum64, bytes, f32 and f64 (NuntiumCampusGenus).
+      In the generated struct, textus and bytes become chorda pointers,
+      varint and fixum64 become i64, svarint becomes s64, fixum32
+      becomes i32, and f32 and f64 stay as they are. There is no
+      nested-message or repeated field type in the schema language; for
+      nesting use the nuntium calls directly
+      (nuntium_scribere_nuntium). The AST root has genus
+      NUNTIUM_SCHEMA_NODUS_SCHEMA; its definitiones Xar holds one
+      DEFINITIO node per message, each with a campi Xar of CAMPUS
+      nodes; titles are interned chorda pointers.</responsum>
+  </interrogatio>
+
+</interrogationes>

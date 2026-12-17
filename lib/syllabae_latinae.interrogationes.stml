@@ -1,0 +1,39 @@
+<interrogationes unitas="syllabae_latinae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split a Latin word into syllables and find the accent?
+    <responsum symbolum="syllabae_latinae_dividere VerbumLatinum SyllabaLatina" via="include/syllabae_latinae.h">Call
+      syllabae_latinae_dividere(verbum, piscina, &amp;v) with ONE word.
+      v.syllabae[i] gives byte ranges [initium, finis) into YOUR word
+      (it is not copied, so keep it alive); v.numerus is the count.
+      v.accentus is the stressed syllable's index or -1, and v.notatus
+      says whether an acute accent in the text decided it. Leading
+      punctuation goes with the first syllable, trailing with the last
+      ("Dómino," ends in "no,"). It returns FALSE only when memory runs
+      out; any bytes give a valid result (a word with no vowel gives 0
+      syllables, bad UTF-8 counts as punctuation).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the accent -1 for a three-syllable word without an acute?
+    <responsum symbolum="syllabae_latinae_dividere" via="lib/syllabae_latinae.c">Because
+      the library does not guess vowel length. The accent comes from an
+      acute in the text (precomposed or U+0301; with several, the last
+      one wins). Without one, only a two-syllable word gets an accent
+      (the first syllable); one syllable, or three and more, gives -1
+      and notatus FALSE.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I force a syllable split the rules get wrong, like Hebrew names?
+    <responsum symbolum="syllabae_latinae_dividere syllabae_latinae_vocalis" via="lib/syllabae_latinae.worklog.md">Yes:
+      put '-' between letters (Is-ra-el, E-u-o-u-a-e). The hyphen
+      splits there, belongs to no syllable, and the rules still apply
+      inside each part. A diaeresis also forces a hiatus (Is-ra-ël).
+      The library holds no list of Hebrew names, so without either,
+      Israel comes out Is-rael. The split shapes follow the 1912
+      Vatican edition (not GregoBase); the syllable COUNT depends only
+      on vowels, so a different consonant split never changes it.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,62 @@
+<interrogationes unitas="mundus_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render a frame of the world with the character in the middle?
+    <responsum symbolum="mundus_humus_creare mundus_forma mundus_quadrum_pingere dithering_indices_ad_rgba MundusForma" via="lib/mundus_latus.c">Once
+      per level: h = mundus_humus_creare(locus, activi, piscina_humi)
+      (activi is the XVI palette flags; both locus and that piscina
+      must outlive h). Once per character model: formae[k] =
+      mundus_forma(statua, piscina) and set each body's forma to k.
+      Each frame: allocate latitudo * altitudo index bytes and call
+      mundus_quadrum_pingere(h, &amp;mundus, formae, formarum, sequens,
+      activi, fundus, latitudo, altitudo, indices, piscina_quadri);
+      body sequens is centred. The result is palette indices, not
+      RGBA: fundus is written where the level does not cover (the
+      world pane passes 0xFF and paints those pixels transparent), so
+      turn the rest into colour yourself, as mundus_latus does from
+      AQUINAS_PALETTE. A body whose forma is out of range or has no
+      statue is not drawn. Width or height 0 returns VERUM and writes
+      nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the ground dithered in 256-pixel regions instead of per frame?
+    <responsum symbolum="mundus_humus_copiare mundus_humus_regiones MUNDUS_REGIO" via="lib/mundus_pictura.worklog.md">For
+      calm, not speed: re-running Atkinson on the visible ground at
+      every scroll step changes about a fifth of the pixels, so the
+      whole view would shimmer. Regions of MUNDUS_REGIO (256) pixels on
+      the WORLD pixel grid are made the first time a copy touches them
+      and kept (indices and depth); mundus_humus_copiare just copies
+      them out. Each region is rendered 16 pixels larger on every side
+      and the margin thrown away, so no seam shows. A region keeps about
+      320 KB; making one costs 2 to 5 ms, a later copy of a pane-sized
+      rectangle under 1 ms. mundus_humus_regiones tells how many exist.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I switch the ground between Atkinson and exemplaria patterns?
+    <responsum symbolum="mundus_humus_creare_modi MundusHumiModus MUNDUS_HUMUS_ATKINSON MUNDUS_HUMUS_EXEMPLARIA" via="lib/mundus_pictura.worklog.md">A
+      humus cannot change mode, because its regions sit in its
+      piscina. Give the ground its own piscina; to switch, empty that
+      piscina (piscina_vacare) and create a new one with
+      mundus_humus_creare_modi(locus, activi, modus, piscina). An
+      unknown mode returns NIHIL. The cost of exemplaria (about 43 ms
+      per region against 2 to 5 for Atkinson) is paid once per region.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is my plastica creature not scaled to 2 units like a bought model?
+    <responsum symbolum="mundus_forma MUNDUS_CORPORIS_ALTITUDO_MINIMA MUNDUS_CORPORIS_ALTITUDO_MAXIMA MUNDUS_CORPORIS_LATITUDO_MAXIMA" via="lib/mundus_pictura.worklog.md">mundus_forma
+      fits a model's rest pose to MUNDUS_CORPORIS_ALTITUDO (2 units),
+      unless the statue says it is already in world units
+      (Statua.unitates_mundi, set for plastica figures): then the scale
+      is 1, clamped so the height stays between 0.25 and 4 units. Either
+      way a body wider than 3 units is shrunk. Creatures built before
+      2026-11-17 have no flag in their GLB and are still fitted to 2
+      units until rebuilt with bin/plastica condere. mundus_forma also
+      picks the walk cycle (first title containing "walk", else the
+      first, else -1) and the idle cycle (first containing "idle",
+      else -1).</responsum>
+  </interrogatio>
+
+</interrogationes>

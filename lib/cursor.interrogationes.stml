@@ -1,0 +1,16 @@
+<interrogationes unitas="cursor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a mouse pointer myself in fullscreen mode?
+    <responsum symbolum="cursor_reddere" via="lib/cursor.c">Call
+      cursor_reddere(tabula, x, y) after drawing the frame, with the
+      mouse position in pixels of the TabulaPixelorum. It paints an 11
+      x 17 arrow whose hotspot is its top-left corner (0, 0), so pass
+      the pointer position unshifted. Pixels outside the tabula are
+      skipped and a NIHIL tabula does nothing. Colours come from the
+      theme palette: the edge is PALETTE_MEDIUM_GRAY and the fill is
+      PALETTE_MEDIUM_DARK_GRAY in the code (the header comment still
+      says PALETTE_BLACK). There is no state and nothing to free.</responsum>
+  </interrogatio>
+
+</interrogationes>

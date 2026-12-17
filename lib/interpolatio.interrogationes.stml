@@ -1,0 +1,59 @@
+<interrogationes unitas="interpolatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I recover an exact integer Laurent polynomial from values computed modulo primes?
+    <responsum symbolum="interpolatio_quaestio_ordinaria interpolatio_polynomium InterpolatioQuaestio InterpolatioAestimator" via="include/interpolatio.h probationes/probatio_interpolatio.c lib/interpolatio.worklog.md">Start
+      from q = interpolatio_quaestio_ordinaria() so every field has its
+      default, then set gradus_imus and gradus_summus (lowest and
+      highest possible exponent), passus (exponents are imus + passus k;
+      summus - imus must divide by it), and limes_bitorum, a PROVEN
+      bound with every |coefficient| below 2 to that power. Call
+      interpolatio_polynomium(aestimare, contextus, pointer to q,
+      piscina, pointer to Polynomium). The library picks primes, calls
+      your aestimator for points, interpolates modulo each prime
+      (Lagrange) and combines across primes (Chinese remainder). The
+      number of primes comes from limes_bitorum, never from the answer
+      settling down, and one extra prime plus extra points per prime
+      check the result. Returns FALSUM, leaving the output untouched,
+      for an invalid question (checked before any evaluation), an
+      aestimator ERRATUM, exhausted attempts, or any check that
+      disagrees. Degree 0 (imus = summus = 0) recovers a single
+      integer.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does my aestimator callback have to do?
+    <responsum symbolum="InterpolatioAestimator INTERPOLATIO_UTILE INTERPOLATIO_INUTILE INTERPOLATIO_ERRATUM" via="include/interpolatio.h">It
+      is called with (contextus, index, p, pointer to punctum, pointer
+      to valor) for index 0, 1, 2 ... within one prime p. It CHOOSES
+      the point x itself (0 &lt;= x &lt; p), writes f(x) mod p into
+      valor and returns INTERPOLATIO_UTILE. Return INTERPOLATIO_INUTILE
+      to say this index gives nothing (the library moves on), or
+      INTERPOLATIO_ERRATUM for a real failure, which ends the whole call
+      with FALSUM. Point 0, and points whose x to the power passus
+      repeats, are skipped, though a repeated one must give the same
+      value; a point or value of p or more counts as ERRATUM. Letting
+      the callback choose the point lets it enumerate points that are
+      convenient, for example without modular square roots.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I stop early with a probabilistic check instead of using every prime the bound needs?
+    <responsum symbolum="interpolatio_polynomium_relatum InterpolatioVerificator InterpolatioRelatio interpolatio_probationes_necessariae interpolatio_promovere" via="include/interpolatio.h project-specs/interpolatio-verificatio-plan.md">Yes,
+      by opting in. Set q.modus = INTERPOLATIO_VERIFICATUM, choose
+      bita_securitatis s (error bound 2^-s, default 64) and a semen
+      (the library never draws its own entropy), and call
+      interpolatio_polynomium_relatum with an InterpolatioVerificator
+      that states its multiplicitas and inutilia_maxima. After each
+      prime it rebuilds a candidate and tests it at random points
+      modulo random primes; when all tests pass the result is
+      VERIFICATUM, and the InterpolatioRelatio records the kind, seed,
+      primes and every draw. interpolatio_probationes_necessariae gives
+      the number of tests needed. The default stays PROBATUM (full bound
+      plus one extra prime). interpolatio_promovere upgrades a
+      VERIFICATUM result to PROBATUM by evaluating the remaining primes,
+      but it reuses the earlier residues, so it does not catch a
+      deliberately forged candidate.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,31 @@
+<interrogationes unitas="navigator_entitatum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show an entity graph browser and drive it from keys?
+    <responsum symbolum="navigator_entitatum_creare navigator_entitatum_tractare_eventum navigator_entitatum_reddere navigator_entitatum_navigare_ad navigator_entitatum_retro" via="probationes/probatio_navigator.c">navigator_entitatum_creare(ctx)
+      needs a ContextusWidget with piscina and repo (NIHIL otherwise) and
+      starts on the repository's first root, if any. Each frame call
+      navigator_entitatum_reddere(nav, tabula, x, y, latitudo, altitudo,
+      scala, focused) and pass key-down events to
+      navigator_entitatum_tractare_eventum: j and k move the selection
+      (paging as needed), l follows the selected relation (a backlink
+      goes to its origin), h goes back; it returns FALSUM for events it
+      does not handle. navigator_entitatum_navigare_ad pushes the current
+      entity on the path and returns FALSUM if the id is not found; it
+      stores the entitas_id pointer you pass in the history, so keep that
+      chorda alive. The item list is a fixed array of at most 128 items
+      per entity. This is the older entity widget used by layout.c and
+      schirmata.c, not the Wikipedia navigator pane.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save and restore where the entity navigator was?
+    <responsum symbolum="navigator_entitatum_salvare_status navigator_entitatum_carcare_status">navigator_entitatum_salvare_status(nav,
+      repo, id) scaffolds a NavigatorStatus entity with that id and
+      writes entitas_currens_id (truncated to 127 bytes), selectio and
+      pagina_currens as properties; navigator_entitatum_carcare_status
+      with the same id reads them back and moves to that entity if it
+      still exists. The navigation path itself is not saved.</responsum>
+  </interrogatio>
+
+</interrogationes>

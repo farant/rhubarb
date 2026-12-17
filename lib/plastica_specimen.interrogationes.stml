@@ -1,0 +1,49 @@
+<interrogationes unitas="plastica_specimen">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is on the specimen page that bin/plastica specimen writes?
+    <responsum symbolum="plastica_specimen_pingere plastica_specimen_color PLASTICA_SPECIMEN_CELLA" via="tools/plastica.c" imperium="bin/plastica specimen plastica/res/puteus.stml -o /tmp/puteus.png">plastica_specimen_pingere
+      fills a 640 x 640 image (4 x 4 cells of 160 pixels) in the
+      piscina. Columns are views without perspective: front (gyrus 0),
+      side (gyrus 90), from above (inclinatio 90) and three quarters
+      (gyrus 45, inclinatio 35, the world's view). Rows are modes: raw
+      lit colours, exemplaria (how characters are dithered in the
+      world), atkinson (how ground is dithered), and parts, where part
+      k gets a flat colour named by plastica_specimen_color(k) (XII
+      colours, wrapping) - the tool's parts table uses the same
+      names. One scale for the whole page, so views compare. FALSUM
+      for NIHIL arguments or a model without vertices.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that a walk cycle does not sink into the ground or slide its feet?
+    <responsum symbolum="plastica_metiri_motum PlasticaMensuraeMotus plastica_metiri_lapsum PLASTICA_MOTUS_CELERITAS PLASTICA_MOTUS_STATURA" via="lib/plastica_motus.worklog.md">plastica_metiri_motum(statua,
+      cyclus, &amp;mensurae, piscina) samples the cycle at XXXII equal
+      instants: infimum_minimum below 0 means the figure sinks,
+      infimum_maximum above 0 means it is entirely airborne at some
+      point, and hiatus_suturae is how far any vertex is between start
+      and end (big on a loop = a visible seam). plastica_metiri_lapsum
+      takes the limb end nodes (PlasticaFiguraFructus.fines) and a speed
+      in figure units per second; use PLASTICA_MOTUS_CELERITAS times
+      figure height over PLASTICA_MOTUS_STATURA to match the world.
+      lapsus 0 = planted foot. bin/plastica specimen prints both,
+      lapsus only for cycles whose title contains walk on figures with
+      limbs. Caveat: a heel lifting before the toe moves the ankle and
+      counts as slide.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do cellae_solidae and cellae_gressibiles from plastica_metiri tell me?
+    <responsum symbolum="plastica_metiri PlasticaMensurae PLASTICA_CELLA_VESTIGII">The
+      footprint on a grid of PLASTICA_CELLA_VESTIGII (0.25 unit) cells
+      from the prop's origin, rest pose: a cell counts when its CENTRE
+      lies under a triangle of a marked part (upright triangles cover
+      nothing; the highest wins), the same rule as the world's walk
+      table. cellae_solidae 0 on something that should block means it
+      is too thin and needs an invisible blocker. It is only a hint:
+      placed in a level the prop falls into cells differently. The
+      result also has bounds, triangle count, parts (nodes with a mesh)
+      and invisible parts. NIHIL statua or piscina gives all zeros.</responsum>
+  </interrogatio>
+
+</interrogationes>

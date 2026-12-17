@@ -1,0 +1,48 @@
+<interrogationes unitas="fourier">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I take the spectrum of a block of real samples?
+    <responsum symbolum="fourier_consilium_creare fourier_directa fourier_inversa FOURIER_LONGITUDO_MAXIMA" via="include/fourier.h probationes/probatio_fourier.c">Make
+      a plan once per length with fourier_consilium_creare(N, piscina);
+      N must be a power of two from 2 to 65536, otherwise (or out of
+      memory) it returns NIHIL. Then fourier_directa(plan, x, re, im)
+      as many times as you like without allocating: x has N f32
+      samples, re and im each hold N/2+1 bins, and the three buffers
+      must not overlap. The forward transform is NOT scaled (plain
+      sum); fourier_inversa scales by 1/N, so inverse(forward(x)) gives
+      x back, and it ignores im[0] and im[N/2]. Bin k is frequency
+      k times the sample rate divided by N; the library knows nothing
+      about Hz. A plan carries a scratch buffer, so two calls on the
+      same plan must not run interleaved.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a windowed short-time spectrum over a whole interleaved sound?
+    <responsum symbolum="fourier_cursum_parare fourier_cursus_proximus fourier_cursus_numerus FourierCursus FourierFenestraGenus" via="include/fourier.h">Fill
+      a FourierCursus you own with fourier_cursum_parare(pointer to
+      cursus, exempla, quadra, canales, N, passus, genus, piscina):
+      quadra is samples per channel, passus the hop (at least 1), genus
+      FOURIER_FENESTRA_HANN or FOURIER_FENESTRA_RECTA. All allocation
+      happens here; it returns FALSUM for bad arguments. Then loop
+      while fourier_cursus_proximus(pointer to cursus, pointer to
+      amplitudines, pointer to initium) is VERUM: each frame gives N/2+1
+      amplitudes and the first sample index of the frame. Frame t
+      starts at t times passus, frames continue while the start is
+      inside the sound (fourier_cursus_numerus = ceil(quadra / passus)),
+      and the tail is zero-padded. Channels are averaged, so stereo
+      becomes (L+R)/2 before the window.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a full-scale sine read 1.0 in the cursor but N/2 from fourier_directa?
+    <responsum symbolum="fourier_directa fourier_cursus_proximus FourierFenestra" via="include/fourier.h">Because
+      only the cursor scales. fourier_directa is the raw mathematical
+      sum. The cursor multiplies by 2 / (N times the window coherent
+      gain), and by 1 / (N times the gain) for the DC and Nyquist bins,
+      so a full-scale sine centred on a bin reads 1.0 under ANY window
+      and 0 dBFS is 0 dB. The window record also gives
+      latitudo_strepitus, the noise bandwidth in bins (1.5 for Hann),
+      for turning bin energy into noise per band.</responsum>
+  </interrogatio>
+
+</interrogationes>

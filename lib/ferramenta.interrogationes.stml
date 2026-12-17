@@ -1,0 +1,45 @@
+<interrogationes unitas="ferramenta">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is bin/ferramenta and which small tools does it hold?
+    <responsum symbolum="ferramenta_exsequi" via="lib/ferramenta.c" imperium="bin/ferramenta">One
+      binary that replaces outside tools shell scripts used to call
+      (jq, perl, bc), picked by its first word: horologium (nunc [-ms],
+      differentia, minor, quotiens), infigere (reads a file on standard
+      input), json (legere a path with optional -ordinarium default,
+      reading JSON from standard input; condere from clavis=valor
+      words), sigillum (hash files, -256, -1 or -5, optional -nudum)
+      and status (-via, -inodus, -tempus, -mensura, -modus on files).
+      An unknown first word or a bad call prints the usage. Exit status
+      is FERRAMENTA_BENE (0), FERRAMENTA_NON (1, refused or failed) or
+      FERRAMENTA_USUS (2, called wrongly).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new small tool to ferramenta?
+    <responsum symbolum="ferramenta_exsequi FerramentaVocatio FerramentaResponsum" via="include/ferramenta.h">Write
+      a pure library with its own test first. Then in lib/ferramenta.c
+      add a small interior function taking (FerramentaVocatio,
+      FerramentaResponsum, Piscina) and one line in the FERRAMENTA
+      table with its name and usage text. The dispatcher strips the
+      tool name from verba before calling you. Put standard output in
+      responsum-&gt;exitus and errors in responsum-&gt;nuntius (both
+      chorda, allocated from the piscina). Return FERRAMENTA_USUS for a
+      bad call and the dispatcher appends your usage lines. Only light
+      libraries belong here: no silva, no sqlite, no graphical window,
+      because this binary is built early and fast.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does ferramenta take callbacks for input, time and file status?
+    <responsum symbolum="FerramentaVocatio FerramentaIntroitus" via="include/ferramenta.h">So
+      everything in lib/ferramenta.c can be tested. tools/ferramenta.c
+      deals only with the outside world (arguments, standard input,
+      the clock, exit) and fills FerramentaVocatio: introitum_legere
+      reads all of standard input (FALSUM when it is too large, and it
+      is called only by tools that need input), fluxus reads files in
+      parts for sigillum, statum_legere serves status, and tempus_nunc
+      is microseconds from some start. A test passes its own versions.</responsum>
+  </interrogatio>
+
+</interrogationes>

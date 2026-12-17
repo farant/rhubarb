@@ -1,0 +1,34 @@
+<interrogationes unitas="statua_glb_scriptor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save a Statua I built in code as a .glb file?
+    <responsum symbolum="statua_glb_scribere statua_glb_scribere_cum_momentis PlasticaFructus" via="tools/plastica.c">Call
+      statua_glb_scribere(statua, tituli, piscina) on a finished
+      Statua; tituli is one chorda per node (empty = no name) or NIHIL
+      for no names - plastica passes PlasticaFructus.partes. The
+      result is the whole file in the piscina; write it out yourself.
+      An EMPTY chorda (datum NIHIL) means failure: NIHIL statua or
+      piscina, no nodes, a non-finite number, a part with no
+      triangles, a mesh with no parts, or memory running out. To carry
+      named instants of cycles (an attack's hit) use
+      statua_glb_scribere_cum_momentis; with 0 moments its bytes equal
+      statua_glb_scribere's. It also fails on a moment naming a missing
+      cycle, an empty title, or a negative or non-finite time.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I count on read, write, read giving back the same model?
+    <responsum symbolum="statua_glb_scribere statua_glb_legere" via="lib/statua_glb.worklog.md">Yes,
+      field for field (nodes, meshes, parts, vertices, indices,
+      materials, texture pixels, cycles), and the same Statua always
+      gives the same bytes. Floats are written so the f32 comes back
+      exactly, and the reader leaves an already unit rotation alone
+      (2026-11-12: normalising it moved the last digit and made a
+      second write differ). NOT kept: material names, JPEG textures
+      (written as PNG), the emission colour (written white), the
+      original file layout, and textures no material uses. A
+      hand-built Statua whose parts share vertices draws correctly but
+      its vertices are duplicated.</responsum>
+  </interrogatio>
+
+</interrogationes>

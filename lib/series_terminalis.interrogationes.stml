@@ -1,0 +1,45 @@
+<interrogationes unitas="series_terminalis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split a stream of terminal bytes into escape sequences and text?
+    <responsum symbolum="series_lectorem_creare series_lexema_proximum SeriesLexema SeriesGenus" via="include/series_terminalis.h">Create
+      a lexer once with series_lectorem_creare(piscina) (no allocation
+      after that). Then loop: genus = series_lexema_proximum(lector,
+      &amp;ptr, finis, &amp;lexema) advances ptr and fills a
+      SeriesLexema; SERIES_NIHIL means the input ran out without a
+      complete lexeme, and a half sequence stays in the lexer state to
+      finish on the next call, so input may be split anywhere. The
+      lexeme gives genus (IMPRIMERE, EXSEQUI, ESC, CSI, SS, OSC, DCS,
+      APC, FUGA), parametra, intermedia, privatum, finale, text and raw
+      bytes. textus and crudum are only valid until the next call. It
+      assigns no meaning: what CSI A means is for the layer above.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell a lone Escape key from the start of a sequence?
+    <responsum symbolum="series_lector_pendet series_lectorem_evacuare" via="include/series_terminalis.h">The
+      lexer has no clock; the caller does the timeout. After a read,
+      series_lector_pendet(lector) says whether it is mid-sequence. If
+      it still is after your delay, call series_lectorem_evacuare(lector,
+      &amp;lexema): it returns the pending bytes as a SERIES_FUGA lexeme
+      (raw bytes, introducer, prefix flag) and goes back to ground
+      state, or FALSUM if there was nothing to flush. For keyboard
+      input also call series_lectorem_initus_ponere(lector, VERUM): the
+      input direction reads ESC plus a byte as alt+key in several
+      cases where the write direction would read a sequence.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to a sequence that gets interrupted or has too many parameters?
+    <responsum symbolum="SERIES_PARAMETRA_MAXIMA series_lexema_proximum" via="include/series_terminalis.h">An
+      interrupted sequence (ESC, CAN or SUB in the middle, or ESC
+      followed by a high byte) comes out as SERIES_FUGA with its raw
+      bytes rather than being silently dropped, and the interrupting
+      byte is NOT consumed, so the next call handles it. A CSI with
+      more than SERIES_PARAMETRA_MAXIMA (24) parameters is discarded
+      whole, like Ghostty. Bytes 0x80 to 0x9F are never C1 controls;
+      they print as UTF-8 continuation bytes. DEL in ground state is
+      EXSEQUI (the backspace key), not printed.</responsum>
+  </interrogatio>
+
+</interrogationes>

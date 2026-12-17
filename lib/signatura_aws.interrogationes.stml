@@ -1,0 +1,50 @@
+<interrogationes unitas="signatura_aws">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I sign an S3 request with an Authorization header?
+    <responsum symbolum="SignaturaPetitio SignaturaResultus signatura_aws_capitibus" via="include/signatura_aws.h">Zero
+      a SignaturaPetitio with memset, then fill: methodus ("GET",
+      "PUT", ...), hospes (the exact Host), via DECODED (for example
+      "/a b/x" - the library encodes it once and never normalizes
+      "/a/../b" or "//"), quaestio and capita as arrays of DECODED
+      SignaturaPar (headers other than Host and x-amz-date), tempus in
+      Unix seconds (MomentumSec - the caller supplies the time, the
+      library does no I/O), regio, servitium ("s3"), clavis_id and
+      secretum. corpus_sigillum is the hex SHA-256 of the body, or
+      UNSIGNED-PAYLOAD, or empty for the empty-body hash; set
+      corpus_capite to add x-amz-content-sha256. Then
+      signatura_aws_capitibus(&amp;sp, piscina). If r.successus, send
+      "Authorization: " followed by r.auctoritas and add every header in
+      r.capita_addita (x-amz-date, and x-amz-content-sha256 when
+      asked).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a presigned URL that expires?
+    <responsum symbolum="signatura_aws_quaestione signatura_aws_codificare" via="lib/signatura_aws.worklog.md">Fill
+      the same SignaturaPetitio and set duratio to the lifetime in
+      seconds, 1 to 604800 (seven days, SIGNATURA_AWS_DURATIO_MAXIMA),
+      then call signatura_aws_quaestione(&amp;sp, piscina).
+      r.quaestio_signata is the whole encoded query string, already
+      including the X-Amz-* parameters and X-Amz-Signature; append it
+      after "?" to the encoded path. In this mode the request's own
+      headers are signed (Host always) and no headers are added.
+      signatura_aws_codificare(s, servare_virgulam, piscina) is the
+      same RFC 3986 encoder the signer uses (unreserved kept, the rest
+      %XX upper case, '/' kept when asked), for building that path.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did signing fail, and could the error leak my secret?
+    <responsum symbolum="SignaturaResultus" via="lib/signatura_aws.c">When
+      successus is FALSUM, r.error names the missing field, never its
+      value: methodus, hospes, regio, servitium, clavis_id or secretum
+      empty, a secret longer than 256 bytes, or (presigned only) a
+      duratio outside 1..604800. The secret never appears in the result,
+      the error or a header, and the derived signing key is zeroed after
+      use. The library is tested against the aws-c-auth v4 vectors; the
+      path-normalizing vectors are excluded on purpose because S3 never
+      normalizes paths.</responsum>
+  </interrogatio>
+
+</interrogationes>

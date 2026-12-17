@@ -1,0 +1,62 @@
+<interrogationes unitas="communio_applicatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a new app sync through communio without rewriting what pictor does?
+    <responsum symbolum="communio_applicationem_aperire CommunioApplicatioFormae communio_applicatio_incipere communio_applicatio_inscripta communio_applicationem_claudere" via="probationes/probatio_communio_applicatio.c">Fill
+      a CommunioApplicatioFormae with the app's forms (thema and clavis
+      up to CXXVIII bytes, unus and plures notification texts up to
+      CCLVI, mora_s quiet time 0 to MMMDC) and hooks (mutata,
+      res_actorum, replicae, tactus; NIHIL = the app does not do it).
+      Strings are copied. communio_applicationem_aperire(piscina,
+      reactor, veredarius, volumen, via_tesserae, basis, formae) returns
+      NIHIL on a NIHIL argument or a form over its limit and requests
+      nothing until communio_applicatio_incipere, which starts the
+      client if the token file exists and fetches the device list.
+      communio_applicatio_inscripta tells you whether to show sign-in.
+      There is no global state, so several instances may share a
+      process.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show who wrote an act, even offline?
+    <responsum symbolum="communio_applicatio_auctor communio_applicatio_persona CommunioApplicatioReplicae">The
+      library keeps the space's device list (GET /communio/apparatus) in
+      the volume's praesentia under communio/apparatus, so
+      communio_applicatio_auctor(ca, replica, p) answers Person · Title
+      without a network ("" if unknown), and communio_applicatio_persona
+      names this device's person. After every arrival the replicae hook
+      is asked which foreign replicas the app shows; if one is missing
+      from the stored list, the list is fetched again.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I close the library from inside one of its hooks?
+    <responsum symbolum="communio_applicationem_claudere CommunioApplicatioMutata CommunioApplicatioTactus CommunioApplicatioRes" via="include/communio_applicatio.h">From
+      mutata and tactus, yes: after the close no hook and no timer runs.
+      res_actorum and replicae are QUESTIONS and must never close it.
+      Never destroy the piscina or reactor inside a hook, and the
+      piscina must outlive pending reactor timers. Calling incipere or
+      excitare from a hook is allowed. Closing aborts requests and wipes
+      the token from memory but LEAVES a pending sign-in (file and
+      entry) for the next launch to resume.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do notifications get sent when the user saves something?
+    <responsum symbolum="communio_applicatio_pulsum_parare communio_applicatio_pulsum_statim CommunioApplicatioRes CommunioTactusModus">Automatically:
+      for the device's own acts the server accepted, the res_actorum
+      hook returns the ids they touch, and the library posts a pulsus
+      event with clavis, mora_s, unus and plures from the forms and
+      items named REPLICA:id (at most C per event), always while signed
+      in, even if this device has no notification permission (the
+      notice is for others). communio_applicatio_pulsum_parare(ca, a),
+      with the shell's TestaAmbitus, asks iOS for permission
+      (only once signed in, once per instance) and registers the
+      token; a NIHIL or no pulsum_petere (macOS, Android) does
+      nothing. communio_applicatio_pulsum_statim
+      is Notify now. A tapped notification drives the tactus hook
+      through PRIMUS, EXSPECTANS, ITERUM, ULTIMUS (after about XV s)
+      and FINIS.</responsum>
+  </interrogatio>
+
+</interrogationes>

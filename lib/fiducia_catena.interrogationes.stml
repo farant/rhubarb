@@ -1,0 +1,42 @@
+<interrogationes unitas="fiducia_catena">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is fiducia_catena for, if fiducia_iudicare already exists?
+    <responsum symbolum="fiducia_catena_iudicare fiducia_iudicare FiduciaAncoraeFons" via="include/fiducia_catena.h">It
+      is the portable BearSSL half of trust. The platform variants that
+      judge with BearSSL (fiducia_posix.c, fiducia_windows.c) only
+      supply the system anchors through a FiduciaAncoraeFons callback
+      and read the host's IP; the rules, the distrust check and the
+      wording of every reason live here, the same everywhere. macOS
+      does not use it (SecTrust). Callers should normally call
+      fiducia_iudicare, not this.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a set of trust anchors from a PEM bundle?
+    <responsum symbolum="fiducia_ancorae_ex_textu fiducia_ancorae_numerus fiducia_ancorae_omissae fiducia_ancorae_destruere fiducia_ancorae_addere">fiducia_ancorae_ex_textu(textus)
+      reads every CERTIFICATE object into the set and counts the rest
+      (other PEM names, malformed, or on the distrust list) as omitted;
+      fiducia_ancorae_numerus and fiducia_ancorae_omissae report the
+      two counts. The set owns its own piscina: free it with
+      fiducia_ancorae_destruere. To add one DER certificate use
+      fiducia_ancorae_addere, which returns FALSUM (and counts an
+      omission) for a non-certificate, an unknown key type or a
+      distrusted certificate. Both creators return NIHIL when memory
+      runs out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I judge a chain whose host is an IP address?
+    <responsum symbolum="fiducia_catena_iudicare fiducia_alterna_ip_continet" via="lib/fiducia_catena.c">Pass
+      the raw address bytes as ip with ip_mensura IV or XVI. The name
+      is then not checked by BearSSL; instead the leaf must carry that
+      address as an iPAddress SAN, or the reason is "nomen hospitis non
+      congruit (IP non in SAN)". With ip NIHIL hospes is a DNS name.
+      Either way a leaf with no SAN at all is refused: the common name
+      is never accepted. The order is: distrust list, every chain
+      member must be DER, anchors (ancora_via file, else fons), then
+      the SAN checks.</responsum>
+  </interrogatio>
+
+</interrogationes>

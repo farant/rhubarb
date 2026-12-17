@@ -1,0 +1,41 @@
+<interrogationes unitas="communio_forma">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn volume acts into JSON for the sync protocol and back?
+    <responsum symbolum="communio_acta_scribere communio_acta_legere communio_actum_scribere communio_actum_legere COMMUNIO_ACTA_MAXIMA">communio_acta_scribere(acta,
+      piscina) writes {acta:[...]} from an Xar of VolumenActum;
+      communio_acta_legere(corpus, causa, piscina) reads it back and
+      returns NIHIL with a causa if the body is not JSON, has no acta,
+      holds more than COMMUNIO_ACTA_MAXIMA (CC) acts, or any act is
+      malformed or invalid. hora and basis_hora travel as decimal
+      STRINGS (packed 64-bit clocks must never pass through a double),
+      datum is a byte-exact string, and the local seq never travels
+      (the reader sets 0). Strings read point into the JSON parse's
+      memory, so that piscina must outlive the acts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the server refuse at the network boundary?
+    <responsum symbolum="communio_actum_validum communio_replica_valida COMMUNIO_MASSA_MAXIMA">communio_actum_validum
+      checks, on both sides: replica is XXVI uppercase Crockford base32
+      characters (no I L O U; communio_replica_valida), hora above 0,
+      seq_originis above 0, genus not empty, and plagula-condita or
+      plagula-remota paths not under aliena/ (reserved locally). Blobs
+      above COMMUNIO_MASSA_MAXIMA (16,000,000 bytes, the HTTP reader's body cap)
+      are neither sent by the client nor accepted by the server, so the
+      writing device sees the error instead of every other device
+      silently missing it. communio_actum_legere itself does not
+      validate.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mint a device token?
+    <responsum symbolum="communio_tesseram_facere COMMUNIO_TESSERA_MENSURA">communio_tesseram_facere(exitus,
+      digestum) fills exitus with XLIII base64url characters (32 random
+      bytes) plus NUL and digestum with its LXIV-hex digest plus NUL;
+      FALSUM if the random source fails. It lives here, not in
+      communio_servus.h, because the client does not include the
+      server.</responsum>
+  </interrogatio>
+
+</interrogationes>

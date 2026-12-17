@@ -1,0 +1,39 @@
+<interrogationes unitas="fiducia_der">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pull the issuer, serial, subject and public key out of a DER certificate?
+    <responsum symbolum="fiducia_partes_legere FiduciaPartes FiduciaSectio">fiducia_partes_legere(der,
+      mensura, &amp;partes, &amp;causa) fills a FiduciaPartes whose
+      FiduciaSectio fields point INTO the bytes you passed (no
+      allocation, so keep the DER alive): emittens and subiectum are
+      the whole Name DER (tag and length included), series is the
+      INTEGER content with any leading 0x00 kept, clavis_publica is the
+      SubjectPublicKeyInfo DER, extensiones is the Extensions content
+      (mensura 0 when absent) and habet_alterna says whether a SAN
+      extension is present. On FALSUM *causa is a static string; partes
+      is zeroed at the start, but a failure partway leaves the sections
+      read before it filled, so do not use partes after FALSUM. It checks form only, never signatures (BearSSL
+      does that).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I feed fiducia_partes_legere untrusted or truncated bytes?
+    <responsum symbolum="fiducia_partes_legere" via="probationes/probatio_fiducia_der.c">Yes;
+      that is its design. Only definite DER lengths are accepted (short
+      form or long form of at most IV bytes), each one is checked
+      against what remains, and bad or truncated input returns FALSUM
+      with a named reason, never a read past the end.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the common name or check an IP SAN?
+    <responsum symbolum="fiducia_nomen_commune fiducia_alterna_ip_continet">After
+      fiducia_partes_legere, fiducia_nomen_commune(partes, titulus)
+      returns VERUM and the string content (no tag) of the subject's
+      OID 2.5.4.3 when present. fiducia_alterna_ip_continet(partes, ip,
+      mensura) returns VERUM if the IV- or XVI-byte address is among
+      the iPAddress SANs (BearSSL does not extract these); no SAN or a
+      malformed SAN gives FALSUM.</responsum>
+  </interrogatio>
+
+</interrogationes>

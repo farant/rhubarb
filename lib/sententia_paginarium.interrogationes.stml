@@ -1,0 +1,44 @@
+<interrogationes unitas="sententia_paginarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show a book one sentence at a time, word-wrapped?
+    <responsum symbolum="sententia_paginarium_creare sententia_paginarium_numerus sententia_paginarium_pagina_obtinere sententia_paginarium_linea_reddere SententiaPagina" via="lib/librarium_lector.c">Call
+      sententia_paginarium_creare(textus, latitudo, altitudo, piscina)
+      once (NIHIL on error); it splits the text into paragraphs (two or
+      more newlines) and each paragraph into units.
+      sententia_paginarium_numerus gives how many units there are.
+      sententia_paginarium_pagina_obtinere(resultus, index) returns a
+      SententiaPagina whose lineae is a Xar of PaginariumLinea wrapped
+      to latitudo, or NIHIL for a bad index. Wrapping is lazy and cached:
+      asking for unit N also wraps every unit before it. Turn each line
+      into text with sententia_paginarium_linea_reddere(resultus,
+      linea), which allocates in the piscina given at creation. The
+      reader pane in lib/librarium_lector.c is the user.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are poems split into lines instead of sentences?
+    <responsum symbolum="SententiaCopia sententia_paginarium_copia_obtinere" via="lib/sententia_paginarium.c">Each
+      paragraph is tested for verse: its first 5 non-empty lines are
+      measured in UTF-8 characters, and if at least 70 percent of them
+      are shorter than 70 percent of latitudo (and there are at least 2
+      lines) the paragraph is verse. In verse every line up to a
+      newline is one unit, because sentences run across lines
+      (enjambment); in prose the unit is a sentence. A unit's
+      est_versus says which mode it came from, and
+      sententia_paginarium_copia_obtinere(resultus, index) gives its
+      byte initium and exclusive finis in the source. Note the
+      thresholds are 70/70 here, not the 80/80 of paginarium.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I rely on altitudo or on empty units for paragraph breaks?
+    <responsum symbolum="sententia_paginarium_creare SententiaCopia" via="lib/sententia_paginarium.c">Not
+      in the current code. altitudo is only stored in cache_altitudo;
+      nothing truncates by it. And although the header says paragraph
+      breaks are empty units, the extractors always set est_vacua to
+      FALSUM, so no empty unit is ever produced: paragraphs are
+      separated only by where their units start and end.</responsum>
+  </interrogatio>
+
+</interrogationes>

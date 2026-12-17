@@ -1,0 +1,42 @@
+<interrogationes unitas="sputnik_interpres">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a Sputnik program from C and get its result?
+    <responsum symbolum="sputnik_evaluare sputnik_evaluare_ex_chorda sputnik_interpretare SputnikInterpresResultus SputnikValor" via="probationes/probatio_sputnik_interpres.c">Call
+      sputnik_evaluare(fons, piscina, intern) with a C string (or
+      sputnik_evaluare_ex_chorda, or sputnik_interpretare with an AST
+      you already parsed). Check .successus. The result .valor is the
+      value of the LAST top-level expression statement, or the value
+      of a top-level redde. Look at .valor.genus (SputnikValorGenus)
+      before reading the union .valor.ut: numbers are f64 in
+      ut.numerus, strings in ut.chorda_valor, currency is whole cents
+      in ut.pecunia. Errors stop execution at once and fill
+      error_nuntius, error_linea and error_columna. Everything is
+      allocated in the piscina you pass. Builtins include print, len
+      and typeof; arrays and strings have JavaScript-style methods
+      (push, map, filter, join, split, toUpperCase ...).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let a script read and create entities?
+    <responsum symbolum="sputnik_evaluare_cum_repositorio entitas_repositorium_creare" via="probationes/probatio_sputnik_interpres.c lib/sputnik_syntaxis.c">Create
+      an EntitasRepositorium (the test uses persistentia_memoria_creare
+      then entitas_repositorium_creare) and call
+      sputnik_evaluare_cum_repositorio(fons, piscina, intern,
+      repositorium). The script sees it as the global constant REPO,
+      with methods get, query, tagged, search, roots and scaffold; for
+      example sit city = REPO.scaffold('City', 'Roma');
+      returns an entity, and calling it twice with the same arguments
+      gives the same entity. Without a repository REPO is nihil.
+      The method list is shown in lib/sputnik_syntaxis.c.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print a result value?
+    <responsum symbolum="sputnik_valor_ad_chordam sputnik_valor_genus_nomen" via="include/sputnik_interpres.h">sputnik_valor_ad_chordam(pointer
+      to the SputnikValor, piscina) returns a chorda (not
+      NUL-terminated, so print it with %.*s).
+      sputnik_valor_genus_nomen(genus) names the value kind.</responsum>
+  </interrogatio>
+
+</interrogationes>

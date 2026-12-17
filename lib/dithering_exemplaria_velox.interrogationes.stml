@@ -1,0 +1,45 @@
+<interrogationes unitas="dithering_exemplaria_velox">
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I swap dithering_exemplaria_colorum for the fast version without other changes?
+    <responsum symbolum="dithering_exemplaria_velox_colorum dithering_exemplaria_colorum DitheringExemplariaOptiones" via="lib/dithering_exemplaria_velox.worklog.md">Yes:
+      dithering_exemplaria_velox_colorum has the classic signature, the
+      same five layers, options, materia and palette, and NIHIL options
+      still means the defaults. It is about 3 to 3.4 times faster and uses
+      about a third of the arena (lapis 600 x 751: 581 ms to 185 ms, 247
+      MB to 80 MB). The catch: indices may differ pixel by pixel from the
+      classic (f32 planes and an approximate cube root), judged equal by
+      eye, not by bytes. It keeps nothing between calls, so animated
+      frames can each be dithered independently, and it is
+      deterministic. mundus_pictura uses it for the world ground in
+      exemplaria mode.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I dither only the pixels I need, e.g. a model on blank paper?
+    <responsum symbolum="dithering_exemplaria_velox_cum_larva" via="lib/statuae_quadrum.c">Call
+      dithering_exemplaria_velox_cum_larva with a larva of one byte per
+      pixel in image order, non-zero meaning needed (NIHIL means all
+      needed, identical to ..._colorum). The needed pixels ARE the image:
+      the hatching and pictograph budgets and the census fractions are
+      fractions of the needed count, and no hatching, stripe field or
+      pictographs are made outside the mask. Pixels outside the mask get
+      SOME active colour, which one is not defined, so overwrite or
+      ignore them, as statuae_quadrum does by copying only masked pixels.
+      An all-ones mask gives exactly the unmasked indices; a partial mask
+      changes needed pixels too (error no longer flows in from the
+      skipped ones), measured at 11 to 25 percent of model pixels.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did the pinned digests of the fast dither change without a code change?
+    <responsum symbolum="dithering_exemplaria_velox_colorum" via="lib/dithering_exemplaria_velox.worklog.md">Because
+      the house compiler flags changed: on 2026-12-01 -ffp-contract=off
+      entered tools/vexilla.sh, so clang no longer fuses a * b + c into
+      one instruction on arm64. Three digests in the velox test depended
+      on the fused result and were re-pinned; the mask digest was
+      re-pinned the same way on 2026-12-12 after a merge. Images already
+      rendered with older binaries were not re-rendered.</responsum>
+  </interrogatio>
+
+</interrogationes>

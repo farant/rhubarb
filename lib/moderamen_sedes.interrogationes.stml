@@ -1,0 +1,34 @@
+<interrogationes unitas="moderamen_sedes">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which seat does a controller get when it reconnects?
+    <responsum symbolum="moderamen_sedilia_assidere moderamen_sedilia_surgere ModeramenSedilia" via="include/moderamen_sedes.h project-specs/moderamen-spec.md">A
+      vacated seat remembers who last sat in it (family, title,
+      signum). moderamen_sedilia_assidere takes the first rule that
+      applies: (1) a pad WITH a signum takes the vacant seat that
+      remembers the same signum; (2) a pad WITHOUT a signum takes the
+      vacant seat with the same family and title, remembered without a
+      signum, that was vacated MOST RECENTLY; (3) the lowest seat never
+      used; (4) the lowest vacant seat (its memory is overwritten); (5)
+      none: -1. A pad without a signum never takes a seat remembered
+      with one. Today neither the macOS nor the Windows source gives a
+      signum, so rule 2 is the one that runs, and the accepted
+      consequence is that with two identical pads both unplugged, the
+      first one back takes the seat vacated last, which may be the
+      other's. moderamen_sedilia_surgere vacates a seat and returns
+      VERUM only if it was occupied.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a fifth controller join?
+    <responsum symbolum="moderamen_sedilia_assidere moderamen_accipere" via="include/moderamen.h">No.
+      There are MODERAMEN_SEDES_MAXIMAE (4) seats. With all four
+      occupied, moderamen_sedilia_assidere returns -1 and increments
+      the neglecta counter of the ModeramenSedilia; moderamen_accipere
+      then returns FALSUM, and later MUTATA captures from that pad are
+      ignored too because its handle is bound to no seat. A bad
+      argument (NIHIL, or tituli_longitudo over 64) also returns -1 but
+      is not counted in neglecta.</responsum>
+  </interrogatio>
+
+</interrogationes>

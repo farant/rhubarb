@@ -1,0 +1,42 @@
+<interrogationes unitas="arca_segmentum">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is inside an arca segment?
+    <responsum symbolum="ArcaSegmentiCaput ArcaMassaNota" via="include/arca_segmentum.h">Plain
+      JSON lines: one header line (replica, incarnatio, k, ab, ad,
+      massae_ab, massae_ad), one line per act from seq ab to ad
+      inclusive (ad = ab - 1 means no acts), and a last line listing the
+      blobs (sigillum hex, mensura) with table order above massae_ab up
+      to massae_ad. Keys are in a fixed order and every number is a
+      decimal string with no leading zero, so the same acts always give
+      the same bytes. This module touches neither the volumen nor the
+      bucket; arca_forma seals the text.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write and read a segment?
+    <responsum symbolum="arca_segmentum_scribere arca_segmentum_legere arca_segmentum_actum_metiri">arca_segmentum_scribere(caput,
+      acta, massae, piscina) takes an Xar of VolumenActum in seq order
+      and an Xar of ArcaMassaNota (either NIHIL = empty) and returns an
+      empty chorda if the header and acts disagree or a sigillum is
+      bad. arca_segmentum_legere(textus, caput, &amp;acta, &amp;massae,
+      piscina) is strict: exact keys in exact order, forma 1, seq rising
+      by one, blob line last, nothing after; on success both Xar are
+      non-NIHIL. Use arca_segmentum_actum_metiri to measure an act's
+      line before writing, to keep a segment under
+      ARCA_SEGMENTI_OCTETI_MAXIMI (8 MiB) and ARCA_SEGMENTI_ACTA_MAXIMA
+      (10000) acts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the segment reader refuse JSON escapes like \n or é?
+    <responsum symbolum="arca_segmentum_legere">There
+      is ONE escape rule: quote and backslash are escaped, bytes below
+      0x20 and 0x7f become \u00xx in lowercase hex, every other byte
+      (even invalid UTF-8) is written as itself. Accepting other
+      spellings would let two different texts mean the same acts, and
+      the format promises byte-for-byte identical text for identical
+      acts.</responsum>
+  </interrogatio>
+
+</interrogationes>

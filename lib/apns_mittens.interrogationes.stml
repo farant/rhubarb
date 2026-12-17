@@ -1,0 +1,51 @@
+<interrogationes unitas="apns_mittens">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I send push notifications from a server without blocking?
+    <responsum symbolum="apns_mittentem_aperire apns_mittens_mittere PulsusMissio PulsusFinis" via="include/apns_mittens.h">Open
+      a sender with apns_mittentem_aperire(reactor, configuratio,
+      clavis_der, mensura, nunc_ms, piscina): the key is PKCS#8 DER
+      P-256 and is copied, the first provider token is signed at once,
+      and you get NIHIL for a bad key, unsafe key id / team, or bad
+      arguments (nunc_ms NIHIL = the real clock). Then call
+      apns_mittens_mittere(mittens, &amp;missio, finis, ctx) with a
+      PulsusMissio (hex device token, ambitus productio or sandbox,
+      topic, JSON body). It returns FALSUM and never calls finis for an
+      unknown ambitus, sandbox without hospes_sandbox, an empty or
+      non-hex token, or a closing sender. Otherwise finis runs exactly
+      once with PULSUS_TRADITUM (200), PULSUS_SIGNUM_MORTUUM (410 or
+      400 BadDeviceToken: delete that registration) or PULSUS_DEFECTUS.
+      The missio is copied, so yours can go after the call.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the sender retry, and what is in the ratio string?
+    <responsum symbolum="apns_mittentis_moras_ponere APNS_MORAE_MAXIMAE APNS_TESSERA_AETAS_MS" via="lib/apns.worklog.md">429,
+      5xx, a broken transport and retryable failures are retried after
+      1 s, 5 s, 30 s by default, then PULSUS_DEFECTUS;
+      apns_mittentis_moras_ponere sets other delays (at most
+      APNS_MORAE_MAXIMAE, 8; n 0 = no retries). A 403
+      ExpiredProviderToken or InvalidProviderToken re-signs the token
+      once and retries at once; many messages failing on the same
+      stale token cause one re-sign, not many. The token is also
+      renewed when it is 40 minutes old. ratio is Apple's bare reason
+      (BadDeviceToken), or status N when Apple gave none; anything
+      local starts with apns: so you can tell Apple said X from never
+      reached Apple. ratio is valid only inside finis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must apns_mittentem_claudere run before pulsus_destruere?
+    <responsum symbolum="apns_mittentem_claudere apns_mittentis_pendentes" via="lib/apns_mittens.c">Because
+      closing finishes every pending message with PULSUS_DEFECTUS
+      BEFORE it returns, and those finis callbacks touch whatever you
+      passed as ctx (the pulsus server). Close the sender first, then
+      the things its finis uses, then the reactor. Closing also closes
+      the connections and zeroes the key copy and the token.
+      apns_mittentis_pendentes tells how many accepted messages are
+      not finished yet. Memory is per message (its own piscina,
+      destroyed after finis), so a long-running sender does not grow
+      the caller's piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,50 @@
+<interrogationes unitas="congruentia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I do arithmetic modulo a prime that fits in 32 bits?
+    <responsum symbolum="congruentia_primus_infra congruentia_ex_s64 congruentia_multiplica congruentia_potentia congruentia_inversa" via="include/congruentia.h">Residues
+      are plain i32 (unsigned 32-bit) values 0 &lt;= x &lt; n and the
+      modulus is passed every call; there is no context struct. Get a
+      prime with congruentia_primus_infra(0xFFFFFFFFU) (largest prime
+      below the limit, 0 if none), reduce inputs with
+      congruentia_ex_s64(x, p) (negative inputs included) or
+      congruentia_ex_magno for a Magnus, then use congruentia_adde,
+      congruentia_subtrahe, congruentia_multiplica (products go through
+      i64, so any n below 2^32 is exact) and congruentia_potentia(a, e,
+      p) where 0^0 = 1. congruentia_inversa(a, n, &amp;inv) returns
+      FALSUM, leaving inv untouched, when gcd(a, n) is not 1 or n &lt;
+      2; n need not be prime. congruentia_symmetrica gives the signed
+      representative in (-n/2, n/2].</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do I get wrong results with no error from congruentia_adde?
+    <responsum symbolum="congruentia_adde congruentia_ex_s64" via="lib/congruentia.worklog.md">The
+      arithmetic functions are hot paths (determinants and degrees mod
+      p, CRT) and do NOT check their contract: arguments must already
+      be reduced (0 &lt;= a, b &lt; n), otherwise the result is simply
+      wrong, and n = 0 is a division by zero (undefined). Only the
+      reducers define n = 0: congruentia_ex_s64 and
+      congruentia_ex_magno return 0. Reduce every outside value with
+      them first.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I rebuild a big integer from its residues modulo several primes?
+    <responsum symbolum="congruentia_restitue congruentia_primus_infra Magnus" via="lib/congruentia.c">Pick
+      pairwise coprime moduli (the usual series is p0 =
+      congruentia_primus_infra(0xFFFFFFFFU), p1 =
+      congruentia_primus_infra(p0), ...), compute your result modulo
+      each, then call congruentia_restitue(residua, moduli, numerus,
+      symmetricus, piscina, &amp;exitus). It uses Garner's method and
+      gives x mod M (M = product of the moduli) as a Magnus allocated
+      in the piscina; with symmetricus VERUM you get the representative
+      in (-M/2, M/2], which is what you want when the true answer may be
+      negative. It returns FALSUM, leaving exitus untouched, if a
+      modulus is below 2, a residue is not below its modulus, or the
+      moduli are not pairwise coprime. numerus 0 gives 0. Primality
+      testing (congruentia_est_primus) is deterministic Miller-Rabin,
+      exact for every 32-bit n.</responsum>
+  </interrogatio>
+
+</interrogationes>

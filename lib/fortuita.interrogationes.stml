@@ -1,0 +1,38 @@
+<interrogationes unitas="fortuita">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get unpredictable random bytes for a key or a nonce?
+    <responsum symbolum="fortuita_systematis" via="include/fortuita.h">Call
+      fortuita_systematis(effusio, mensura) with your buffer and its
+      length in bytes. It fills effusio[0 .. mensura) from the operating
+      system: /dev/urandom (opened through lectiones_fopen) on macOS,
+      Linux, Android and iOS, and BCryptGenRandom with the system
+      preferred generator on Windows. It returns VERUM only when every
+      byte was filled. On FALSUM refuse whatever you were about to do:
+      a short read or a missing source leaves the buffer contents
+      undefined, so never use them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there no fallback when the random source fails?
+    <responsum symbolum="fortuita_systematis" via="lib/fortuita.worklog.md">A
+      silent fallback (rand, a time mix) would hand back guessable
+      bytes that look like success, which is the worst outcome for key
+      material. So the function returns FALSUM and the caller refuses.
+      A caller that only needs uniqueness, such as the ULID filler in
+      moneta, carries and names its own fallback. The worklog records
+      that before this module three private readers existed, and on
+      Windows uuid returned the same unseeded ids on every run.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I seed it to get the same bytes again in a test?
+    <responsum symbolum="fortuita_systematis" via="include/sors.h">No.
+      fortuita cannot be seeded or replayed; that is the job of sors,
+      which is seedable and deterministic for replay and tests. Also
+      note mensura is i32, which is UNSIGNED in this house: passing -1
+      means about 4 GB, not an error. Only effusio NIHIL or mensura 0
+      is rejected up front (FALSUM, buffer untouched).</responsum>
+  </interrogatio>
+
+</interrogationes>

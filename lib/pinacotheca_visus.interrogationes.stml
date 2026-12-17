@@ -1,0 +1,46 @@
+<interrogationes unitas="pinacotheca_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the image gallery widget on screen?
+    <responsum symbolum="pinacotheca_visus_creare pinacotheca_visus_reddere pinacotheca_visus_tractare_eventum PinacothecaVisus" via="include/pinacotheca_visus.h lib/schirmata.c">Create
+      it with pinacotheca_visus_creare(ctx), where ctx is the
+      ContextusWidget holding the entity repository; NIHIL means it
+      could not be created. Each frame call
+      pinacotheca_visus_reddere(visus, tabula, x, y, latitudo, altitudo,
+      scala, focused) with position and size in characters, and feed
+      key events to pinacotheca_visus_tractare_eventum, which returns
+      VERUM when it consumed the event. lib/schirmata.c is the existing
+      caller. The list shows every entity of genus Vultus::Imago, sorted
+      alphabetically; the pixels shown are the entity's datum blob
+      (palette indices) at its latitudo and altitudo.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do the keys do in the gallery?
+    <responsum symbolum="pinacotheca_visus_tractare_eventum PinacothecaModus" via="lib/pinacotheca_visus.c">j
+      and k move the selection down and up. Enter switches from the
+      list (PINACOTHECA_MODUS_BROWSER) to the full image
+      (PINACOTHECA_MODUS_VISUS). Escape goes back from the full image
+      to the list; in the list it returns FALSUM so the surrounding
+      screen handles it. In the full image, Cmd+Shift+Right and Left
+      cycle to the next or previous image, wrapping around. r REFRESHES
+      the list from the repository (despite the header comment, it does
+      not rename), and d is accepted but does nothing yet (delete with
+      confirmation is a TODO in the code).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the gallery on a particular image, or register its commands?
+    <responsum symbolum="pinacotheca_visus_navigare_ad pinacotheca_visus_reficere pinacotheca_visus_init" via="lib/pinacotheca_visus.c">pinacotheca_visus_navigare_ad(visus,
+      titulus) selects the image whose title matches exactly (byte
+      comparison of the whole title) and switches to the full-image
+      mode; if nothing matches nothing changes. Call
+      pinacotheca_visus_reficere(visus) first if images were added
+      since creation: it re-queries the repository, sorts, resets the
+      selection to 0 and drops the cached pixels.
+      pinacotheca_visus_init(ctx) registers the $pinacotheca and $image
+      commands in ctx-&gt;reg_commandi (it does nothing if either is
+      NIHIL).</responsum>
+  </interrogatio>
+
+</interrogationes>

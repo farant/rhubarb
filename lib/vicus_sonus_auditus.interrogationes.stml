@@ -1,0 +1,28 @@
+<interrogationes unitas="vicus_sonus_auditus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a vicus app real sound through the speakers?
+    <responsum symbolum="vicus_sonus_porta vicus_applicatio_soni_portam_ponere VicusPortaSoni" via="include/vicus_sonus_auditus.h lib/vicus_sonus_auditus.c">Call
+      vicus_sonus_porta(pointer to a VicusPortaSoni, piscina, semen).
+      It builds the CoreAudio exit (concentus_exitus_auditus, with
+      VICUS_SONUS_VOCES voices and VICUS_SONUS_ANULI ring slots) and
+      then fills the port through vicus_sonus_porta_cum_exitu. On
+      VERUM hand the port to the app with
+      vicus_applicatio_soni_portam_ponere. On FALSUM (NIHIL arguments,
+      the exit could not be made, the default song book is broken, or
+      memory ran out; the cause goes to stderr) the port is not filled
+      and vicus simply runs without sound.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is this one function in its own file instead of in vicus_sonus_porta?
+    <responsum symbolum="vicus_sonus_porta vicus_sonus_porta_cum_exitu" via="lib/vicus_sonus_porta.worklog.md">So
+      that tests can link the real port without CoreAudio. When the
+      port and the CoreAudio constructor lived together, testing the
+      port on a fake exit pulled the macOS audio code into the test
+      archive, and since the test link has no AudioToolbox every test
+      stopped linking. Now vicus_sonus_porta.c works over any
+      ConcentusExitus and only the vicus apps include this header.</responsum>
+  </interrogatio>
+
+</interrogationes>

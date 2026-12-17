@@ -1,0 +1,25 @@
+<interrogationes unitas="sputnik_syntaxis">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is sputnik_syntaxis and where is the Sputnik cheat sheet?
+    <responsum symbolum="sputnik_syntaxis_creare sputnik_syntaxis_reddere SputnikSyntaxis" via="lib/sputnik_syntaxis.c">It
+      is a read-only widget that draws a reference card for Sputnik:
+      the Latin keywords with their meanings (sit = let, constans,
+      si, alioquin, dum, per, frange, perge, redde, functio, entitas,
+      verum, falsum, nihil), special literals (9.99$ currency, #tag,
+      #Namespace::tag), the REPO methods and the entity methods. The
+      tables at the top of lib/sputnik_syntaxis.c are the quickest
+      cheat sheet. Create it with sputnik_syntaxis_creare(piscina) and
+      draw it with sputnik_syntaxis_reddere(syntaxis, tabula, x, y,
+      latitudo, altitudo, scala, focused).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the syntax widget take input or save state?
+    <responsum symbolum="sputnik_syntaxis_tractare_eventum sputnik_syntaxis_salvare_status sputnik_syntaxis_carcare_status" via="include/sputnik_syntaxis.h">No.
+      sputnik_syntaxis_tractare_eventum always returns FALSUM, and the
+      salvare_status and carcare_status functions exist only to fit
+      the widget lifecycle; they do nothing.</responsum>
+  </interrogatio>
+
+</interrogationes>

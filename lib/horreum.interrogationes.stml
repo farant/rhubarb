@@ -1,0 +1,74 @@
+<interrogationes unitas="horreum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open an S3 bucket (R2, DO Spaces, B2) from a credentials file?
+    <responsum symbolum="horreum_ex_tabella horreum_creare horreum_claudere HorreumConfiguratio horreum_provisor" via="lib/horreum.c">Write
+      a small text file of 'clavis valor' lines (keys provisor,
+      terminus, regio, rationarium, situla, clavis_id, secretum; '#'
+      starts a comment) and chmod it 600, then call
+      horreum_ex_tabella(via, &e, piscina). provisor, clavis_id and
+      secretum are required; provisor is one of digitalocean, r2, b2
+      or generic (the provisores_horrei table in lib/horreum.c), and
+      r2 needs rationarium (the account id) unless terminus is given. The reader refuses a file
+      whose mode is wider than 0600, a non-regular file, an unknown or
+      duplicated key, and a file over 4 KiB; on failure it returns
+      NIHIL with e.genus HORREUM_MALUM. horreum_creare does the same
+      from a HorreumConfiguratio you fill in code. The secret is copied
+      into a fixed array inside the Horreum; call horreum_claudere(h)
+      when done, which zeroes it (NIHIL is safe).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does horreum.h do by itself, and where are the calls that actually talk to the bucket?
+    <responsum symbolum="horreum_opus_ponere horreum_petitionem_signare horreum_responsum_legere horreum_exsequi horreum_vocare" via="include/horreum_cliens.h include/horreum_vocatio.h">horreum.h
+      is the pure core: the horreum_opus_* builders validate a request
+      into a HorreumOpus, horreum_petitionem_signare turns it into a
+      signed HttpPetitio, and horreum_responsum_legere and the
+      *_legere functions read replies into facts and typed errors. It
+      does no I/O except reading the credentials file. To run a request
+      use an executor: horreum_cliens.h (blocking, e.g. horreum_ponere
+      or horreum_exsequi on an opus) or horreum_vocatio.h
+      (horreum_vocare on your reactor). Errors come back as a
+      HorreumError whose genus is HORREUM_ABEST (404), HORREUM_CONDITIO
+      (412), HORREUM_VETITUM (403), HORREUM_INCAPAX (provider lacks the
+      feature, refused before sending), HORREUM_TRANSITORIUM (5xx,
+      network, clock) or HORREUM_MALUM; status 0 means nothing was
+      sent.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a put with solum_si_abest or solum_si_etag fail with HORREUM_INCAPAX before sending anything?
+    <responsum symbolum="HorreumPonendi HorreumProvisor horreum_opus_ponere" via="lib/horreum.worklog.md">Each
+      provider record carries capacitates (features believed) and
+      probatae (features proven live by horreum probare). A feature not
+      in capacitates is refused as INCAPAX. solum_si_abest
+      (If-None-Match: *) is additionally refused unless it is in
+      probatae or you set periculum_accipere, because an unknown store
+      may ignore the header; generic has probatae 0, so it always
+      needs periculum_accipere. Measured 2026-10-22: DO Spaces answers
+      If-Match on PUT with 412 even for the right ETag and ignores
+      checksums, so neither is in its capacitates; R2 verifies
+      checksums but ignores x-amz-acl. Conditional puts also send
+      x-amz-meta-horreum-sha256 (HORREUM_META_SIGILLUM, reserved: a
+      caller meta with that title is refused) so an executor can tell
+      a 412 after a retry was its own earlier write.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see the raw HTTP requests and replies when a bucket call fails?
+    <responsum symbolum="HorreumObservator HorreumObservatio horreum_observationem_describere HorreumClientisOptiones HorreumVocatioOptiones" via="lib/horreum.worklog.md">Set
+      observator (and observatoris_datum) in HorreumClientisOptiones or
+      HorreumVocatioOptiones. It is called after every attempt,
+      including retries and the HEAD that checks iam_nostrum, before
+      the reply is read; everything it receives is valid only during
+      the call. Pass the observation to
+      horreum_observationem_describere(o, piscina) for a readable
+      transcript (request line, headers and body prefixed with a
+      greater-than sign, the reply with a less-than sign), with
+      Authorization and X-Amz-Security-Token hidden, binary bodies
+      named only by size, and text over 4 KiB shortened. horreum never
+      writes it anywhere itself; you choose where it goes. R2 traces
+      still show the account id in Host, so keep them local.</responsum>
+  </interrogatio>
+
+</interrogationes>

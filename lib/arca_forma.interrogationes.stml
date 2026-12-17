@@ -1,0 +1,44 @@
+<interrogationes unitas="arca_forma">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I seal and open a small object in memory?
+    <responsum symbolum="arca_sigillare_totum arca_aperire_totum ArcaGenus">arca_sigillare_totum(anulus,
+      genus, titulus, planum, piscina) returns header plus chunks, or an
+      empty chorda on refusal; it takes fresh random bytes itself and
+      uses the ring's highest master. arca_aperire_totum(anulus,
+      titulus, obiectum, piscina, &amp;planum, &amp;genus) returns FALSUM
+      with planum empty on any refusal. The titulus is bound into the
+      authenticated data, so an object copied under another title in
+      the bucket will not open. genus is ARCA_SEGMENTUM, ARCA_IMAGO or
+      ARCA_MASSA here; ARCA_ANULUS is sealed under the phrase
+      (arca_phrasis).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I seal or open a big object chunk by chunk?
+    <responsum symbolum="ArcaRivus arca_sigillare_incipere_fortuito arca_sigillare_frustum arca_aperire_incipere arca_aperire_frustum arca_aperire_finire arca_rivum_delere">Zero
+      the ArcaRivus first (memset or arca_rivum_delere); starting on a
+      live stream is refused. Seal: arca_sigillare_incipere_fortuito
+      writes the ARCA_CAPUT_MENSURA (76) byte header, then
+      arca_sigillare_frustum on each chunk in place: every chunk but
+      the last holds EXACTLY ARCA_FRUSTUM (1 MiB) plain bytes, the
+      buffer needs room for n + ARCA_SIGNUM, and 0 back means misuse.
+      Open: arca_aperire_incipere, then arca_aperire_frustum (returns
+      plain size, -1 = refused), then arca_aperire_finire. The object
+      is whole ONLY if arca_aperire_finire returns VERUM, and you must
+      decide which chunk is last from the OBJECT SIZE, never from a
+      short read.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use arca_sigillare_incipere or arca_sigillare_totum_cum in real code?
+    <responsum symbolum="arca_sigillare_incipere arca_sigillare_totum_cum arca_sigillare_incipere_fortuito arca_sigillare_totum" via="include/arca_forma.h">No:
+      they take the random bytes (object key plus wrap vector,
+      ARCA_FORTUITA_MENSURA) as an argument so tests and golden files
+      can pin the format byte for byte. Reusing those bytes gives two
+      objects the same object key. Production code calls the
+      _fortuito variant or arca_sigillare_totum, and takes NEW random
+      bytes on every retry.</responsum>
+  </interrogatio>
+
+</interrogationes>

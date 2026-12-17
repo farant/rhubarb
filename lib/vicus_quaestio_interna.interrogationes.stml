@@ -1,0 +1,47 @@
+<interrogationes unitas="vicus_quaestio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run $question inside the vicus process instead of through the bin/quaestio helper?
+    <responsum symbolum="vicus_quaestio_interna VicusQuaestioInternaOptiones VicusPortaQuaestionis" via="include/vicus_quaestio_interna.h">Call
+      vicus_quaestio_interna(reactor, optiones, piscina) with the host's
+      Reactor and a piscina that outlives the port; optiones may be
+      NIHIL for the defaults (key file $HOME/.rhubarb/anthropic.clavis,
+      the default API url, the vates default retries and retry delay).
+      It returns a VicusPortaQuaestionis by value; if reactor or piscina
+      is NIHIL the port is null (its incipere is NIHIL). The port never
+      blocks: the HOST must poll the reactor (timeout 0) once every
+      pulse, and the port's pulsare only reads its own handle. Then use
+      it like any port: incipere(ctx, quaestio, lineae, latitudo,
+      piscina, pointer to error chorda), pulsare each pulse until
+      finitus, abrumpere to cancel.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does each request get its own piscina that is wiped at the end?
+    <responsum symbolum="vicus_quaestio_interna" via="lib/vicus_quaestio_interna.worklog.md">Because
+      the API key is read fresh for every request into that call's own
+      piscina, and every other copy of it (request header, serialized
+      request, the vates copy kept for retries) lives there too. When
+      the call ends the piscina is vacated (every block zeroed) and
+      destroyed, so the key does not linger. The handle and the
+      collected text live in the piscina passed to incipere instead,
+      because vicus pulses once more after finitus. The call piscina is
+      released only from pulsare or abrumpere, never inside the vates
+      finis callback. The key never appears in text, error or status.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what errors can incipere give, and what does a finished pulse contain?
+    <responsum symbolum="VicusPulsusQuaestionis vicus_quaestio_interna" via="lib/vicus_quaestio_interna.c">incipere
+      returns NIHIL and sets the error chorda to a short English text:
+      HOME absent, no API key (~/.rhubarb/anthropic.clavis), API key
+      file empty, out of memory, vates anthropic not opened, or
+      question not started. Each pulse returns a VicusPulsusQuaestionis:
+      textus is the whole PLANNED text so far (valid when mutatum),
+      finitus is set once the stream ended, error is non-empty on a
+      failure (for example the stream was cut or the server sent an
+      error event), and input / output carry the token usage on
+      success.</responsum>
+  </interrogatio>
+
+</interrogationes>

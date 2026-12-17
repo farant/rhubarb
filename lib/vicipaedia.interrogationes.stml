@@ -1,0 +1,54 @@
+<interrogationes unitas="vicipaedia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I go from a Wikipedia link to a parsed article?
+    <responsum symbolum="vicipaedia_sedem_legere vicipaedia_url_fontis vicipaedia_url_articuli vicipaedia_articulus VicipaediaSedes" via="include/vicipaedia.h lib/navigator_petitio.c">Three
+      steps; the library itself never touches the network. First
+      vicipaedia_sedem_legere(url, &amp;sedes, piscina) turns the link
+      into a VicipaediaSedes (hospes, titulus, ancora); it returns
+      FALSUM when the host is not a lingua.wikipedia.org host or the
+      title is empty. Then vicipaedia_url_fontis(&amp;sedes, piscina)
+      gives the REST Parsoid HTML URL to fetch with your own HTTP code.
+      Finally vicipaedia_articulus(html, fons, piscina) parses the
+      fetched HTML into an Articulus; pass the canonical article URL
+      from vicipaedia_url_articuli as fons so relative ./Title links
+      become absolute.
+      lib/navigator_petitio.c is the real caller.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the identity of an article, and which URL forms are accepted?
+    <responsum symbolum="VicipaediaSedes vicipaedia_sedem_legere" via="lib/vicipaedia.worklog.md">Identity
+      is the pair (hospes, titulus). The title is stored decoded, UTF-8,
+      with '_' for spaces (Rheum_(plant), C++, AC/DC); the mobile host
+      en.m. folds to en. Accepted forms: /wiki/Title,
+      /api/rest_v1/page/html/Title (cut at the first raw '/'; a '/' in
+      a title arrives there as %2F) and /w/rest.php/v1/page/Title/html,
+      where rest_v1 redirects send you. The query string is ignored and
+      the #fragment becomes ancora. /w/index.php?title= is not accepted.
+      Path decoding keeps '+' as '+', so C++ does not turn into spaces.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I search Wikipedia for a title?
+    <responsum symbolum="vicipaedia_url_quaestionis vicipaedia_eventus_legere VicipaediaEventus" via="include/vicipaedia.h">Build
+      the URL with vicipaedia_url_quaestionis(hospes, verba, limes,
+      piscina), fetch it yourself, then pass the JSON body to
+      vicipaedia_eventus_legere(json, piscina). You get a Xar of
+      VicipaediaEventus in relevance order: titulus to show, clavis
+      (the URL title with '_') and descriptio, which may be empty. The
+      result is NIHIL when the JSON is malformed and an empty Xar when
+      there are no hits.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I get the reference list and external links out of an article?
+    <responsum symbolum="vicipaedia_articulus" via="include/vicipaedia.h">No.
+      The adapter drops reference marks (sup.mw-ref), navboxes,
+      style and link elements, and the References, Further reading and
+      External links sections. The infobox (table.infobox) is kept as a
+      side column attached to the section it sits in, one key/value
+      pair per row.</responsum>
+  </interrogatio>
+
+</interrogationes>

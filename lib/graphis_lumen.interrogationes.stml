@@ -1,0 +1,46 @@
+<interrogationes unitas="graphis_lumen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I light a picture, for example a lamp glow and a window?
+    <responsum symbolum="graphis_legere GraphisLux GraphisLumen" via="apps/scaena/loci/casa_focus.stml">In
+      the description: root attributes lux (ambient, 0 to 1), tinctura
+      (#rrggbb tint) and umbra (corner darkening, 0 to 1); then up to
+      XVI lumen children of the root, either a point light locus="x y"
+      radii="rx ry" or an area light area="x,y x,y ..." (3 to 64
+      points) with optional mollities (soft edge, 0 to 16), each with
+      color and vis (0 to 2). A radius is where the light falls to
+      0.61; beyond four radii it adds nothing. Mark a shape
+      lucens="verum" (a window, a flame) to make it give light without
+      receiving it: its pixels keep their source colour exactly.
+      Without any of this the picture is unchanged. Lights are not
+      shapes: their order does not matter and they may not sit inside a
+      grex or a piece.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what units does GraphisLux use?
+    <responsum symbolum="GraphisLux GraphisLumen GRAPHIS_LUX_UNA">Integer
+      parts of 4096: GRAPHIS_LUX_UNA (4096) is 1.0. lux and umbra run 0
+      to GRAPHIS_LUX_UNA, a light's vis 0 to 2 x GRAPHIS_LUX_UNA; colours
+      are three bytes. There is no floating point in the light path, so
+      the same sheet gives the same bytes on every machine. Per channel,
+      light = ambient (lux x tinctura x (1 - umbra x d), d the squared
+      distance from the centre, 1 at the corners) plus the sum of
+      lights, and the lit pixel is source x light, saturated at 255.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I call graphis_illustrare directly on my own RGBA buffer?
+    <responsum symbolum="graphis_illustrare GraphisLux">Yes:
+      graphis_illustrare(fons, lucentes, latitudo, altitudo, &amp;lux,
+      piscina) takes any packed RGBA (4 bytes per pixel), an optional
+      byte-per-pixel glow mask (NIHIL for none) and a filled GraphisLux,
+      and returns a new lit RGBA buffer in the piscina with alpha 255.
+      The corner darkening is centred on the buffer's own size. It
+      returns NIHIL for a NIHIL argument, a zero size, any value outside
+      the limits (lux or umbra over 1.0, vis over 2.0, a radius outside
+      1 to 4096, mollities over 16, an area outside 3 to 64 points, more
+      than 16 lights) or no memory. graphis.c normally calls it for you.</responsum>
+  </interrogatio>
+
+</interrogationes>

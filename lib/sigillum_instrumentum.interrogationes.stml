@@ -1,0 +1,45 @@
+<interrogationes unitas="sigillum_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hash a file from a shell script without shasum?
+    <responsum symbolum="sigillum_instrumentum_exsequi" via="include/sigillum_instrumentum.h" imperium="bin/ferramenta sigillum -256 Makefile">Run
+      bin/ferramenta sigillum [-256|-1|-5] [-nudum] file... The default
+      is SHA-256; -1 picks SHA-1 and -5 picks MD5 (the last flag wins).
+      Each file gives one line in argument order, in the same shape as
+      shasum: the lowercase hex digest, two spaces, then the path as
+      given. With no files it reads standard input once and names it
+      '-'. -nudum prints the digest alone. The line format is relied on
+      by other scripts that keep fixed sums, so do not change it. SHA-1
+      and MD5 are there for outside formats (an Android NDK manifest,
+      an Apple keychain), not for security.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when one of the files cannot be read?
+    <responsum symbolum="sigillum_instrumentum_exsequi SIGILLUM_INSTRUMENTUM_NON SIGILLUM_INSTRUMENTUM_USUS" via="lib/sigillum_instrumentum.c">The
+      other files are still hashed and printed; the bad one gets a line
+      'sigillum: PATH: reason' in the nuntius (message) chorda, and the
+      return is SIGILLUM_INSTRUMENTUM_NON (1), like shasum. A path that
+      contains a backslash or a newline is refused the same way, because
+      shasum writes such paths differently and the line would be
+      ambiguous. An unknown flag (anything starting with '-' that is
+      not -256, -1, -5 or -nudum, before the first file) returns
+      SIGILLUM_INSTRUMENTUM_USUS (2) at once and writes neither
+      output.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test the tool without touching the disk?
+    <responsum symbolum="sigillum_instrumentum_exsequi SigillumFluxus SigillumReceptor" via="probationes/probatio_sigillum_instrumentum.c">sigillum_instrumentum_exsequi(numerus,
+      verba, fluxus, &amp;exitus, &amp;nuntius, piscina) takes the
+      reading as a SigillumFluxus callback: given a path (NIHIL means
+      standard input), the receiver function and its context, it hands
+      the file over in pieces and returns FALSUM with a reason if it
+      cannot read. Pass your own fluxus that serves bytes from memory.
+      verba are the arguments after 'sigillum' (no program name). Both
+      exitus and nuntius are built in the piscina and live as long as
+      it does. Pieces exist because the real files can be hundreds of
+      MB.</responsum>
+  </interrogatio>
+
+</interrogationes>

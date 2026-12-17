@@ -1,0 +1,49 @@
+<interrogationes unitas="adumbratio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a mock-up STML document into a picture of a vicus pane?
+    <responsum symbolum="adumbrationem_reddere AdumbratioResultus adumbrationem_png_scribere" via="include/adumbratio.h tools/negotia.c" imperium="bin/negotia">Call
+      adumbrationem_reddere(documentum, latitudo_ordinaria,
+      altitudo_ordinaria, piscina, intern). The root is
+      &lt;adumbratio latitudo=600 altitudo=700&gt; in pixels; the two
+      size arguments are used when the root omits them. The result
+      always has a Mandata list (draw it in vicus or write it with
+      adumbrationem_png_scribere(&amp;r, via, piscina), which returns
+      FALSUM if the write failed). Layout uses the same 6 x 8 pixel
+      cells and figura.h drawing calls the real panes use: boxes
+      &lt;columna&gt; and &lt;linea&gt; with latitudo / altitudo as a
+      cell count, apta, crescens or a percent; widget boxes such as
+      &lt;ordo electus=verum&gt;, &lt;mensa&gt;, &lt;fascia&gt;,
+      &lt;campus&gt;; leaves &lt;textus&gt;, &lt;globulum&gt;,
+      &lt;sagitta&gt;, &lt;spatium/&gt;, and &lt;mandata&gt; as a raw
+      drawing escape hatch. Colours are theme names (fundus, textus,
+      accentus, vitium and so on). From the shell, bin/negotia png
+      renders a project page to PNG.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my mock-up show Mock-up error instead of my layout?
+    <responsum symbolum="AdumbratioResultus adumbrationem_reddere" via="lib/adumbratio.worklog.md">The
+      renderer never returns an empty pane: a bad document, an unknown
+      element or attribute, a bad value, or a macro expansion error
+      gives an error page (Mock-up error plus the message) in mandata,
+      and r.vitium holds the message as linea N: ... (empty vitium =
+      success). The most common cause is a macro without the template
+      sigil: define with &lt;#@ordo t=@t&gt; ... &lt;/#&gt; and call with
+      &lt;&lt;#@ordo t=library&gt;&gt;. Without @ the expander treats the
+      call as a content transclusion, leaves it unexpanded, and the
+      renderer reports the leftover template as an error.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the piscina of the result once I have inserted it into my pane's Mandata?
+    <responsum symbolum="adumbrationem_inserere Fines" via="include/adumbratio.h">No.
+      adumbrationem_inserere(&amp;r, md, fines) copies the drawing
+      elements into md as a clipped group whose origin is the top-left
+      of fines, but the chordae (text) in those elements still point
+      into r's piscina. Keep r's arena alive until md has been painted;
+      the negotia pane keeps r in its own cached arena for this
+      reason.</responsum>
+  </interrogatio>
+
+</interrogationes>

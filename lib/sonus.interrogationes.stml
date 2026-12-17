@@ -1,0 +1,55 @@
+<interrogationes unitas="sonus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a simple note with an envelope?
+    <responsum symbolum="sonus_unda_parare sonus_unda_frequentiam_ponere sonus_involucrum_parare sonus_involucrum_aperire sonus_involucrum_claudere sonus_unda_proximum sonus_involucrum_proximum SonusInvolucriForma" via="include/sonus.h">Declare
+      a SonusUnda and a SonusInvolucrum on the stack (no piscina, no
+      global state). sonus_unda_parare(u, SONUS_UNDA_PULSUS, semen),
+      then sonus_unda_frequentiam_ponere(u, 880.0f) in Hz. Fill a
+      SonusInvolucriForma { impetus, lapsus, tenor, remissio } (times
+      in seconds, tenor a level 0..1), call sonus_involucrum_parare
+      with it, then sonus_involucrum_aperire to open the gate. Each
+      sample is sonus_unda_proximum(u) * sonus_involucrum_proximum(inv);
+      call sonus_involucrum_claudere when the note is released and keep
+      pulling samples until sonus_involucrum_quiescit is true. Samples
+      are mono f32 in [-1, 1] at the fixed rate SONUS_FREQUENTIA (48000
+      per second); there is no other rate.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I change pitch or filter cutoff while a sound is playing without clicks?
+    <responsum symbolum="sonus_unda_frequentiam_ponere sonus_colum_frequentiam_ponere sonus_resonans_ponere sonus_reverberationem_ponere" via="lib/sonus.c">Yes.
+      sonus_unda_frequentiam_ponere does not reset the phase (it only
+      changes the per-sample increment of the 32-bit phase
+      accumulator), so glissando and vibrato do not click; the
+      frequency is clamped to 0..SONUS_FREQUENTIA/2 and 0 gives
+      silence. For filters, sonus_colum_frequentiam_ponere,
+      sonus_resonans_ponere and sonus_reverberationem_ponere change
+      coefficients WITHOUT clearing memory, while the _parare forms
+      clear it. The envelope's aperire and claudere start from the
+      current value, so retriggering a voice does not click either.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do the waveforms sound harsh or aliased at high pitches?
+    <responsum symbolum="SonusFormaUndae sonus_unda_proximum" via="project-specs/sonus-spec.md">On
+      purpose: the pulse, saw and triangle are naive, not band-limited,
+      because the folded harmonics are the chiptune roughness the
+      library wants. The header says band-limited (polyBLEP) shapes
+      would be added later as NEW members of SonusFormaUndae, not a
+      rewrite. sonus_retentio_proximum (sample-and-hold) and
+      sonus_comminuere (amplitude quantization) add more deliberate
+      digital roughness.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I rely on output being byte-identical between runs?
+    <responsum symbolum="sonus_unda_parare SonusUnda" via="include/sonus.h">Same
+      parameters plus the same seed give identical samples in the same
+      binary on the same machine. Noise comes from sors (integer only),
+      but sines and powers use libm, so the header warns the output may
+      not be byte-identical across machines. The seed only affects
+      SONUS_UNDA_STREPITUS; other shapes ignore it.</responsum>
+  </interrogatio>
+
+</interrogationes>

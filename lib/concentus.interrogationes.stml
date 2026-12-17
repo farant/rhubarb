@@ -1,0 +1,46 @@
+<interrogationes unitas="concentus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a sound through the one shared audio output?
+    <responsum symbolum="concentus_creare concentus_aperire concentus_rector concentus_initium concentus_iubere concentus_agere ConcentusExitus" via="include/concentus.h include/concentus_auditus.h">Create
+      it once: concentus_creare(piscina, pointer to MixturaForma,
+      pointer to ConcentusExitus). The exit is a table of functions so
+      concentus never knows the audio device; the host adapts auditus
+      through concentus_auditus.h, tests pass an offline mixer with a
+      manual clock. NIHIL means a bad forma, forma.nuntii below 2 x
+      voces, or no memory. The output is NOT opened yet. To sound:
+      concentus_aperire(c) (FALSUM = the device refused; carry on
+      silent), take a seat with
+      mixtura_rector_capere(concentus_rector(c), prioritas), set the
+      command's momentum to concentus_initium(c) and its ansa to that
+      seat, then concentus_iubere(c, pointer to the command). Call
+      concentus_agere(c, nunc) on every host tick, nunc in host ms.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did the audio output close by itself?
+    <responsum symbolum="CONCENTUS_QUIES concentus_tenere concentus_quiescere" via="include/concentus.h">The
+      output is lazy: concentus_agere closes it after CONCENTUS_QUIES
+      (30 s) with no live voice, because an open output unit keeps
+      calling back even when silent. A client with FUTURE notes (a
+      playing cantor, a long rest in a song) should call
+      concentus_tenere(c, VERUM) and later (c, FALSUM); while the
+      holder count is above 0 the 30 s are not counted.
+      concentus_quiescere(c) is the mute path: it closes as soon as no
+      voice lives (after fades), ignoring holders; another client's
+      live voice still keeps it open.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does my client know its voice has finished?
+    <responsum symbolum="concentus_vox_vivit concentus_iubere" via="include/concentus.h">Ask
+      concentus_vox_vivit(c, ansa): VERUM while the seat is still held
+      by the same generation (VOX_FINITA not yet read). Only concentus
+      reads the mixer's messages (inside concentus_agere) and hands
+      them to the director, so clients never read messages
+      themselves. If concentus_iubere returns FALSUM (closed or the
+      ring is full), a STARTING command (table, sonitus, tibia) frees
+      its seat so it does not stay occupied with no voice.</responsum>
+  </interrogatio>
+
+</interrogationes>

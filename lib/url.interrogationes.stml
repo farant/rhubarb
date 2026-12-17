@@ -1,0 +1,43 @@
+<interrogationes unitas="url">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a query string like a=1&amp;b=two words?
+    <responsum symbolum="url_params_construere url_codificare" via="include/url.h">Put
+      the keys and values in two parallel chorda arrays and call
+      url_params_construere(claves, valores, numerus, piscina). Both
+      keys and values are percent-encoded with url_codificare and
+      joined as key=value pairs with '&amp;' (no leading '?'). The
+      encoder keeps only A-Z a-z 0-9 - _ . ~ and turns every other
+      byte into %XX with upper-case hex, so a space becomes %20, never
+      '+'. Everything is allocated in the piscina. NIHIL arrays,
+      numerus 0 or less, or an empty input chorda give an empty
+      chorda (datum NIHIL).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a '+' in my path turn into a space?
+    <responsum symbolum="url_decodificare url_viam_decodificare" via="lib/url.c">Because
+      url_decodificare is the FORM decoder: it turns '+' into a space
+      (application/x-www-form-urlencoded). For a path use
+      url_viam_decodificare, which is identical except '+' stays '+'
+      (RFC 3986). Both decode %XX; a malformed escape (bad hex, or a
+      '%' with fewer than two bytes after it) is kept as-is rather
+      than failing. The output is a new chorda in the piscina, never
+      longer than the input.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split a query string into keys and values?
+    <responsum symbolum="url_params_parse UrlParams" via="probationes/probatio_url.c">Call
+      url_params_parse(query_string, piscina) on the part after '?'
+      (do not include the '?'). It returns a UrlParams by value with
+      parallel arrays claves and valores and their count numerus, all
+      in the piscina, in input order, with repeated keys kept. Each
+      key and value is decoded with url_decodificare, so '+' becomes a
+      space. A pair without '=' gives the key with an empty value.
+      Inside hospitium you usually do not call this yourself:
+      colloquium_quaestio and colloquium_quaestiones do it for the
+      current request.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,52 @@
+<interrogationes unitas="cantor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a song live through the shared output?
+    <responsum symbolum="cantor_creare cantor_regio cantor_incipere cantor_agere concentus_agere" via="include/cantor.h">Create
+      it with cantor_creare(piscina, concentus, NIHIL) - NIHIL picks the
+      default instrument resolver, and the concentus must outlive the
+      cantor. Set the region with cantor_regio(c, iterare, initium,
+      finis) in ticks (finis 0 = whole song; iterare FALSUM = play
+      once). Start with cantor_incipere(c, carmen, pulsus); it opens
+      the output and returns FALSUM if the device refuses. The Carmen
+      must stay alive while it plays. Then on every host tick call
+      concentus_agere(k, nunc) FIRST and cantor_agere(c) after it;
+      cantor_agere returns VERUM while playing. cantor_sistere silences
+      everything, cantor_quaerere(c, pulsus) jumps, cantor_pulsus gives
+      the current position.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I use my own instrument patches for the parts?
+    <responsum symbolum="CantorResolutor cantor_tibia_ordinaria cantor_sonitus_ordinarius" via="include/cantor.h">Pass
+      a CantorResolutor to cantor_creare (it is copied): tibia maps a
+      part's instrument name to TibiaParametra, sonitus maps an
+      @name to SonitusParametra, ctx is yours. A NIHIL function uses
+      the default. For names your patches do not know, call
+      cantor_tibia_ordinaria or cantor_sonitus_ordinarius yourself.
+      Returning NIHIL silences that part or note - it is not an error.
+      Instruments the song or book defines (carmen_instrumentum) are
+      tried before the resolver.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the audio output stay open after the song stops sounding?
+    <responsum symbolum="cantor_sistere concentus_tenere" via="include/cantor.h">The
+      cantor holds the output (concentus_tenere) while it still has
+      notes to command - from incipere or quaerere to the end of the
+      region when not looping - so a long rest does not close it. A
+      looping cantor, or one left sounding without cantor_sistere,
+      keeps holding it. Call cantor_sistere when you are done.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I edit the song while it is playing?
+    <responsum symbolum="cantor_agere" via="include/cantor.h">Yes.
+      Nothing is precomputed: on every tick the cantor reads the Carmen
+      and commands the notes that start within CANTOR_PROSPECTUS (250
+      ms). A change is heard on the next pass over it. Commands already
+      sent cannot be recalled, so a change inside the look-ahead window
+      takes effect after it.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,32 @@
+<interrogationes unitas="sarcina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read one file out of a ZIP (or EPUB) archive?
+    <responsum symbolum="sarcina_aperire sarcina_invenire sarcina_legere SarcinaIntroitus" via="include/sarcina.h">Read
+      the whole archive into memory yourself (the library does no file
+      I/O) and pass it as a chorda to sarcina_aperire(datum, piscina,
+      pointer to a chorda vitium); it parses the central directory and
+      returns NIHIL with an English vitium when the bytes are not a ZIP or
+      are damaged. Find an entry by exact name with sarcina_invenire(s,
+      titulus), for example META-INF/container.xml, or walk them with
+      sarcina_numerus and sarcina_introitus(s, k). Then sarcina_legere(s,
+      e, piscina, pointer to chorda exitus, pointer to chorda vitium)
+      gives the uncompressed bytes, newly allocated in the piscina, with
+      the CRC checked. The entry names point into the archive bytes, so
+      keep those alive as long as you use the entries.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can sarcina open any ZIP file?
+    <responsum symbolum="sarcina_aperire sarcina_legere" via="lib/sarcina.c">No.
+      It reads only stored (modus 0) and DEFLATE (modus 8) entries. ZIP64
+      archives and entries are refused, encrypted entries are refused, and
+      it never writes. Every failure is a FALSUM or NIHIL with a message
+      (not a ZIP archive, ZIP64 archives are not supported, encrypted
+      entries are not supported, CRC mismatch, inflated size mismatch,
+      corrupt DEFLATE data, bad local header), never a read outside the
+      buffer. A directory entry has directorium VERUM (its name ends in a
+      slash).</responsum>
+  </interrogatio>
+
+</interrogationes>

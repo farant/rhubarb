@@ -1,0 +1,56 @@
+<interrogationes unitas="manus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a UI test that clicks and types in a running web-view app?
+    <responsum symbolum="manus_aperire manus_premere manus_scribere CREDO_MANUS_TEXTUS CREDO_MANUS_EXISTIT manus_claudere" via="include/manus.h">Run
+      the app with -vivum (manus talks through imperium, which executes
+      arbitrary code, so dev mode only, never a shipped build). Then
+      manus_aperire(piscina, host, portus) attaches to it; it returns
+      NIHIL if the port does not answer. Act with manus_premere(m,
+      selector) and manus_scribere(m, selector, textus) (which also
+      fires input and change events), and assert with the CREDO_MANUS_*
+      macros, for example CREDO_MANUS_TEXTUS(m, selector, expected) or
+      CREDO_MANUS_EXISTIT(m, selector). Finish with manus_claudere(m).
+      To have the test launch the app itself (CI, another machine) use
+      manus_incipere(piscina, argumenta, portus, mora) instead, passing
+      -vivum and the port in argumenta yourself.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there no sleep function, and how do I wait for the page to update?
+    <responsum symbolum="manus_exspectare MANUS_MORA_ORDINARIA CREDO_MANUS_ABEST" via="include/manus.h">Sleeping
+      is left out on purpose: a fixed sleep passes only because it
+      happened to be long enough on that machine that day. Instead the
+      CREDO_MANUS_* assertions wait: the condition is retried inside
+      the page until it holds or the timeout passes (MANUS_MORA_ORDINARIA,
+      2 seconds; the _MORA variants take your own). For an explicit
+      wait use manus_exspectare(m, selector, adesse, mora); adesse
+      FALSUM waits for something to go away, such as a spinner or a
+      closing dialog.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do all my later manus assertions pass silently after one failure?
+    <responsum symbolum="manus_fracta manus_causa manus_reficere" via="include/manus.h">After
+      the first failure manus is broken (manus_fracta returns VERUM,
+      manus_causa says why) and every later call does nothing, so one
+      real cause appears instead of ten follow-on failures. Between
+      independent sections call manus_reficere(m): it first checks the
+      app still answers, then clears the broken state and the collected
+      page errors and returns VERUM; if the app is gone it stays broken
+      and returns FALSUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does a selector match when an element is hidden?
+    <responsum symbolum="manus_existit CREDO_MANUS_ABEST_OMNINO" via="include/manus.h">Nothing.
+      Every selector sees only VISIBLE elements: not display:none, not
+      visibility:hidden, and with a non-empty area, so the hidden
+      attribute removes an element as far as manus is concerned, and
+      actions refuse to touch what the user cannot see. To assert that
+      a node is gone from the DOM entirely, not just hidden, use
+      CREDO_MANUS_ABEST_OMNINO. For raw DOM questions use
+      manus_aestimare with your own JavaScript.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,45 @@
+<interrogationes unitas="multipartita">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse a multipart/form-data upload without holding the whole body in memory?
+    <responsum symbolum="multipartita_limes_ex_typo multipartita_creare multipartita_adicere multipartita_finire MultipartitaReditus" via="include/multipartita.h probationes/probatio_multipartita.c">Get
+      the boundary with multipartita_limes_ex_typo(content_type, piscina)
+      (quoted or bare; empty chorda if the type is not
+      multipart/form-data or the boundary is missing or bad). Fill a
+      MultipartitaReditus with three callbacks plus datum: initium(datum,
+      campus, titulus_fili, est_filum, mimen) at the start of each part,
+      data(datum, octeti, n) for the part's bytes in pieces, finis(datum)
+      at its end. Create with multipartita_creare(limes, limites,
+      reditus, piscina) (NIHIL if the boundary is empty or longer than
+      MULTIPARTITA_LIMES_MAXIMUS, 70), feed bytes as they arrive with
+      multipartita_adicere(parser, octeti, n) in any chunk size, even one
+      byte, then call multipartita_finire(parser), which is VERUM only if
+      the body ended with the closing boundary. A file part can be
+      streamed straight to a temporary file from the data callback.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what limits does the parser enforce, and what happens on an error?
+    <responsum symbolum="MultipartitaLimites multipartita_error" via="lib/multipartita.c">MultipartitaLimites
+      fields left at 0 take defaults: partes_maximae 64 parts,
+      caput_partis_maximum 8 KB of part headers, campus_maximus 64 KB for
+      a plain field (parts without a filename; file parts are not capped
+      by it). Passing NIHIL limites uses all defaults. Any callback that
+      returns FALSUM, or any malformed input (for example bare LF line
+      ends in part headers, or a missing name), puts the parser in an
+      error state: every later call returns FALSUM and
+      multipartita_error(parser) names the cause (empty chorda when
+      there is no error). Bytes after the final boundary are ignored.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I trust the uploaded filename as a path?
+    <responsum symbolum="multipartita_creare" via="include/multipartita.h">It
+      is already reduced to a bare name: everything up to the last slash
+      or backslash is dropped, and . or .. become empty, so it is never a
+      path. filename* (RFC 5987, charset and percent-encoded) wins over
+      filename. A missing Content-Type is reported as text/plain. The
+      strings handed to initium live in the parser's piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

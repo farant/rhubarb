@@ -1,0 +1,38 @@
+<interrogationes unitas="aetherophonum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the theremin pane map mouse position to pitch and volume?
+    <responsum symbolum="aetherophonum_nota aetherophonum_lucrum" via="include/aetherophonum.h">Two
+      pure functions. aetherophonum_nota(x, latitudo, nota_infima,
+      octavae, gradus) returns a fractional MIDI note nota_infima +
+      octavae x 12 x x / latitudo, so semitones are spaced evenly
+      across the width; with gradus it snaps to the nearest semitone.
+      aetherophonum_lucrum(y, altitudo) returns gain 1 at the top and 0
+      at the bottom, linearly. Both clamp inputs outside the pane.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the theremin silent when I just move the mouse over it?
+    <responsum symbolum="aetherophonum_ictus_primus AetherophoniMontatio" via="include/aetherophonum.h">By
+      design it sounds only while the button is held: a press captures
+      and starts the voice, motion moves it with a short glide, release
+      or Esc closes the gate. The very first click, which also focuses
+      the pane, already sounds (aetherophonum_ictus_primus). It is
+      also silent when no sound port is set or the port's incipere
+      returns 0; the picture still shows the note.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I connect the pane to a sound backend?
+    <responsum symbolum="aetherophonum_montare AetherophoniPorta" via="include/aetherophonum.h apps/aetherophonum/organum.stml">Fill
+      an AetherophoniPorta with three functions and a ctx: incipere(ctx,
+      tibia, vibratus, nota, lucrum) returns a voice id (0 = none),
+      ponere(ctx, vox, nota, lucrum, ms) moves it, dimittere(ctx, vox)
+      releases it. Pass it to aetherophonum_montare (it is copied; NIHIL
+      = mute). The pane never knows about sound; the host decides
+      mute and output inside the port. Preferences (instrument, lowest
+      note, octaves, steps, vibrato) live in the pane's branch and are
+      changed with the keys f g v [ ] - =.</responsum>
+  </interrogatio>
+
+</interrogationes>

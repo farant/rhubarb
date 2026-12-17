@@ -1,0 +1,47 @@
+<interrogationes unitas="librarium_lector">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load a plain-text book and page through it?
+    <responsum symbolum="librarium_lector_creare librarium_lector_carcare librarium_lector_paginare librarium_lector_pagina_proxima librarium_lector_pagina_obtinere librarium_lector_pagina_currens" via="include/librarium_lector.h lib/librarium_visus.c">librarium_lector_creare(piscina),
+      then librarium_lector_carcare(lector, via, numerus_libri): the
+      whole file is read into the piscina, and it returns FALSUM if the
+      read gives nothing (missing or empty file). Both strings are
+      NUL-terminated and copied into fixed buffers, silently cut at 511
+      bytes for the path and 31 for the book id. Then
+      librarium_lector_paginare(lector, latitudo, altitudo) with the
+      size in characters and lines; it recomputes only when the size
+      changed, so it is cheap to call every frame. Move with
+      librarium_lector_pagina_proxima, _prior or _saltare (0-based,
+      clamped) and fetch a page with librarium_lector_pagina_obtinere,
+      NIHIL for a bad index. librarium_visus.c is the caller. This is
+      the plain-text reader; EPUB books go through lector_bibliotheca
+      and lector_paginae instead.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read one sentence at a time instead of pages?
+    <responsum symbolum="librarium_lector_toggle_modus_sententiae librarium_lector_sententia_paginare librarium_lector_sententia_proxima librarium_lector_sententia_pagina_obtinere librarium_lector_in_modo_sententiae" via="include/librarium_lector.h">Call
+      librarium_lector_toggle_modus_sententiae to switch modes, then
+      librarium_lector_sententia_paginare(lector, latitudo, altitudo)
+      (cached by size like the page mode). Step with
+      librarium_lector_sententia_proxima and _prior and get the wrapped
+      current sentence with librarium_lector_sententia_pagina_obtinere,
+      which returns NIHIL on error. Loading a new book resets to page
+      mode at page 0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep the reader's place between runs?
+    <responsum symbolum="librarium_lector_salvare_progressum librarium_lector_carcare_progressum" via="lib/librarium_lector.c">Yes,
+      through an entity repository:
+      librarium_lector_salvare_progressum(lector, repo) writes the
+      entity LibrumProgressus with the book id, holding pagina_currens
+      and modus_sententiae; librarium_lector_carcare_progressum(lector,
+      repo, intern) reads it back. With a NIHIL repo, or a book loaded
+      without an id, nothing is saved. The saved place is a page INDEX
+      and is restored as is, without clamping, so it only means the
+      same spot when the pages are the same size as when it was
+      saved.</responsum>
+  </interrogatio>
+
+</interrogationes>

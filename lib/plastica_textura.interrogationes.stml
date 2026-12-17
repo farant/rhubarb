@@ -1,0 +1,48 @@
+<interrogationes unitas="plastica_textura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a stone or plank texture on a solid?
+    <responsum symbolum="plastica_legere PLASTICA_TEXELLA_PER_UNITATEM PLASTICA_TEXTURA_LATUS" via="lib/plastica_textura.worklog.md" imperium="bin/plastica texturae -o /tmp/texturae.png">Give
+      the solid textura=KIND, with optional semen (default 0) and
+      colores=three hex colours, dark medium light. KIND is one of
+      cortex, tabulae, saxum, lateres, stramen, frondes, muscus, humus,
+      granum. Without colores they come from color: medium = color,
+      dark = three quarters of it, light = a quarter of the way to
+      white. Every pixel is EXACTLY one of the three colours (no
+      mixing, opaque), so dithering sees three colours. Density is
+      PLASTICA_TEXELLA_PER_UNITATEM (16) texels per world unit on every
+      face; a generated tile is PLASTICA_TEXTURA_LATUS (32) square and
+      tiles without seams. Solids with the same kind, seed and colours
+      share one texture. bin/plastica texturae -o out.png shows every
+      kind on one page.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate a texture tile directly in code?
+    <responsum symbolum="plastica_textura_generare plastica_textura_genus PLASTICA_TEXTURA_GENERA">plastica_textura_generare(genus,
+      latitudo, altitudo, semen, colores, and exitus, piscina): genus is
+      the kind's name, sizes I..CCLVI, colores IX bytes (dark, medium,
+      light as r g b). It fills exitus with RGBA (alpha 255), pixels in
+      the piscina. Pure: same arguments, same pixels on every machine
+      (integer generator, no floating point). FALSUM leaves exitus
+      untouched: unknown kind, size out of range, or a NIHIL argument.
+      plastica_textura_genus(index) names kind 0..PLASTICA_TEXTURA_GENERA
+      minus 1, NIHIL out of range.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I draw my own small texture, like a window or a sign?
+    <responsum symbolum="PLASTICA_TEXTURA_MANU_MAXIMA plastica_legere" via="plastica/res/index_viae.stml">Yes,
+      with a textura element in the res, before use: titulus, latitudo,
+      colores (I..XVI), and a body of letters a..p choosing colours in
+      order; spaces and newlines do not count, rows are cut by
+      latitudo. At most XVI x XVI. A solid then says textura=its title.
+      Texture coordinates count from the solid's own centre, so on a
+      1-unit box a 16-texel tile appears shifted by half; write
+      motus_texturae=8 0 on the solid instead of rotating your rows.
+      Refused with a line: more than XVI x XVI, a letter beyond the
+      colours, an incomplete row, no title, a title equal to a
+      generated kind, or a repeated title.</responsum>
+  </interrogatio>
+
+</interrogationes>

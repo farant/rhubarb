@@ -1,0 +1,54 @@
+<interrogationes unitas="auris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I analyse a sound so I can read what it sounds like?
+    <responsum symbolum="auris_metiri AurisAnalysis AurisOptiones" via="tools/auditio.c" imperium="bin/auditio radius 7 -inspicere">Call
+      auris_metiri(exempla, quadra, canales, frequentia, NIHIL,
+      piscina): interleaved f32 samples, quadra per channel, canales 1
+      or 2, any nonzero sample rate. It makes one pass and returns an
+      AurisAnalysis in your piscina with the summary (peak, rms, crest,
+      loudness, envelope times, centroid, rolloff, flatness, pitch,
+      partials, chroma, stereo), per-frame series in tabulae, a log
+      frequency spectrogram, waveform columns, faults (vitia) and
+      onsets (initia). It returns NIHIL only for bad arguments or no
+      memory, never because of the content; quadra 0 is allowed. From
+      the shell, auditio ... -inspicere prints the same analysis as
+      text (auris_relatio), for any sound auditio can make or for -wav
+      x.wav.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what units and special values does AurisAnalysis use?
+    <responsum symbolum="AurisAnalysis AurisTabula AURIS_FUNDUS_DBFS AURIS_ABSENS auris_nota" via="include/auris.h">Times
+      in seconds, frequencies in Hz, levels in dBFS (1.0 = 0 dBFS, a full
+      scale sine has peak 0 and rms -3.01), loudness in LUFS. Digital
+      silence is AURIS_FUNDUS_DBFS (-120), never -inf or NaN. A band
+      above Nyquist is AURIS_ABSENS (-999), meaning absent rather than
+      quiet. Envelope fields are -1 when the level is never reached.
+      Frames use a Hann window of about 42.7 ms with a hop of about
+      10.7 ms, centred on t * passus. NaN and inf samples are counted as
+      the AURIS_VITIUM_NON_FINITA fault and treated as 0 everywhere.
+      auris_nota turns Hz into text like A4 +3 (A4 = 440 Hz).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there no seam (sutura) fault for my loop?
+    <responsum symbolum="AurisOptiones auris_metiri" via="include/auris.h">The
+      seam between the last and first sample is only measured when you
+      pass AurisOptiones with circulus = VERUM (auditio -circulus).
+      Otherwise sutura is AURIS_ABSENS, so a one-shot sound with an
+      abrupt start and silent tail never reports a false seam.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a small click on a square or saw wave not reported?
+    <responsum symbolum="auris_metiri" via="lib/auris.worklog.md">Since
+      2026-11-18 a jump counts as a click (crepitus) only if its smaller
+      step is more than 1.1 times the largest OTHER step within 1024
+      samples. Two naive squares summed nearly in antiphase made
+      one-sample spikes that the old rule flagged; the new rule drops
+      them, at the cost of missing a glitch smaller than the waveform's
+      own edges.</responsum>
+  </interrogatio>
+
+</interrogationes>

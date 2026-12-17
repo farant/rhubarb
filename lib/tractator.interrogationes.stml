@@ -1,0 +1,32 @@
+<interrogationes unitas="tractator">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I register a message handler for one kind of entity?
+    <responsum symbolum="registrum_tractatoris_creare registrum_tractatoris_registrare registrum_tractatoris_invenire_literis FunctioTractandi ContextusTractandi" via="include/tractator.h probationes/probatio_tractator.c">Create
+      the registry with registrum_tractatoris_creare(piscina, intern);
+      both are required (NIHIL otherwise) and the names are interned in
+      that InternamentumChorda. Register with
+      registrum_tractatoris_registrare(reg, genus_entitatis,
+      genus_nuntii, functio), e.g. (Page, open). A handler is a
+      FunctioTractandi: it takes a ContextusTractandi (the receiving
+      entity, the message, the repository, the cursus for sending more
+      messages, a scratch piscina, and datum_custom) and returns VERUM
+      when it handled the message. Look a handler up with
+      registrum_tractatoris_invenire_literis, or with
+      registrum_tractatoris_invenire when you already hold interned
+      chorda pointers. Registering the same pair again replaces the
+      handler.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when no handler matches a message?
+    <responsum symbolum="registrum_tractatoris_ponere_fallback registrum_tractatoris_invenire registrum_tractatoris_habet registrum_tractatoris_numerus" via="lib/tractator.c">invenire
+      first looks for the exact (entity kind, message kind) pair, then
+      for the fallback set with registrum_tractatoris_ponere_fallback
+      for that entity kind, then returns NIHIL. Because
+      registrum_tractatoris_habet just calls invenire, it also answers
+      VERUM when only a fallback exists. registrum_tractatoris_numerus
+      counts specific handlers only, not fallbacks.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,52 @@
+<interrogationes unitas="moderamen_stml">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I replay a recorded controller session in a test?
+    <responsum symbolum="moderamen_legere_stml moderamen_accipere filum_legere_totum chorda_ut_cstr" via="probationes/probatio_moderamen_fixa.c probationes/fixa/moderamen">Read
+      the file with filum_legere_totum, turn the chorda into a C string
+      with chorda_ut_cstr (the reader wants NUL-terminated text), and
+      call moderamen_legere_stml(cstr, piscina, intern). It returns a
+      Xar of ModeramenCaptum (possibly empty) allocated in the piscina,
+      or NIHIL if the file is refused. Feed each captum, in order, to
+      moderamen_accipere on an initialised Moderamen and drain its ring
+      as a live program would. The recordings hold values BEFORE seats
+      and BEFORE the dead zone, so apply moderamen_zona_applicare
+      yourself if the test needs it. Fran's real recordings are in
+      probationes/fixa/moderamen (macOS) and its windows folder
+      (XInput).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does moderamen_legere_stml reject my whole file?
+    <responsum symbolum="moderamen_legere_stml" via="include/moderamen_stml.h">The
+      reader is all or nothing: it never returns half a recording. It
+      returns NIHIL for text that is not STML, a root other than
+      moderamen_index, any element other than captum, an unknown genus
+      (conexa, mutata, seiuncta) or familia (ignota, xbox, playstation,
+      nintendo, alia), a missing or non-numeric required attribute, a
+      stick outside -32767 to 32767 (so -32768 is refused), a trigger
+      outside 0 to 255, or a titulus longer than 64 bytes or with a bad
+      percent escape. conexa and mutata need all seven reading
+      attributes (bullae, sinister_x, sinister_y, dexter_x, dexter_y,
+      trahens_sinister, trahens_dexter); seiuncta needs only genus,
+      tempus and manubrium. A missing titulus means an empty title.
+      Unknown attributes are skipped, not refused.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write captures out as a recording?
+    <responsum symbolum="moderamen_scribere_stml moderamen_instrumentum_signa_substituere moderamen_instrumentum_tempora_reducere" via="tools/moderamen.c">moderamen_scribere_stml(capta,
+      piscina, intern, pulchrum) takes a Xar of ModeramenCaptum and
+      returns the STML text as a chorda in the piscina (pulchrum VERUM
+      gives the indented form the fixtures use). It returns an EMPTY
+      chorda if any captum has an unknown genus or familia, or an
+      argument is NIHIL. An empty titulus is omitted; percent, double
+      quote and control bytes in the titulus are written as %XX. The
+      library writes a signum exactly as given, so a serial number
+      would land in the file: before committing a recording, do what
+      tools/moderamen.c does and run
+      moderamen_instrumentum_signa_substituere and
+      moderamen_instrumentum_tempora_reducere on the Xar first.</responsum>
+  </interrogatio>
+
+</interrogationes>

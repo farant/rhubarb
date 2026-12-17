@@ -1,0 +1,50 @@
+<interrogationes unitas="horreum_probatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check what an S3 provider really supports before relying on it?
+    <responsum symbolum="horreum_probare HorreumProbandi HorreumProbatio HorreumProbatioLinea horreum_verdictum_nomen" via="include/horreum_probatio.h tools/horreum.c">Open
+      a Horreum with a default bucket, zero a HorreumProbandi (all
+      zero = defaults) and call horreum_probare(h, pointer to options,
+      pointer to a HorreumProbatio, pointer to a HorreumError, piscina).
+      It returns FALSUM only when it cannot start: h, the report or the
+      piscina is NIHIL, there is no default bucket, or the responses
+      folder cannot be created. Otherwise it runs every step against the
+      live bucket (round trip on an awkward key, conditional writes,
+      ACL, CRC32 and SHA-256 checksums, multi-delete, listing,
+      multipart, presigned URLs, cleanup) and returns VERUM; each step
+      adds a HorreumProbatioLinea with titulus, capacitas, verdictum
+      (PROBATUM, REFUTATUM, NON_PROBATUM) and causa. Turn a verdict into
+      text with horreum_verdictum_nomen. The command line front end is
+      tools/horreum.c: horreum -profilum P probare [-praefixum P]
+      [-responsa DIR].</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep using the same Horreum normally after running the probe?
+    <responsum symbolum="horreum_probare horreum_omnia_permittere horreum_cliens_parare" via="lib/horreum_probatio.c">Not
+      as it was. horreum_probare calls horreum_omnia_permittere on it,
+      so provider capability limits no longer block operations, and
+      calls horreum_cliens_parare with the transport from the options
+      (or horreum_vectura_ordinaria when vectura.exsequi is NIHIL), plus
+      your observator. Nothing is restored afterwards. Use a Horreum
+      opened just for the probe. All objects go under praefixum + id +
+      / (defaults: horreum-probatio/ and a date string from the current
+      time); the last step deletes them and aborts pending uploads,
+      then sets relicta to the number left (-1 when the final listing
+      failed).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what ends up in the responses folder, and is it safe to commit?
+    <responsum symbolum="horreum_responsum_purgare HorreumProbandi" via="lib/horreum_probatio.c">When
+      responsa names a folder, response bodies from the probe steps are
+      written there, each passed through horreum_responsum_purgare
+      first: the text after every ID, DisplayName and Location element
+      up to the next &lt; is replaced by SCRUBBED (R2 puts the account
+      in the Location host). Empty bodies are not written. Request
+      signatures and secrets are never written. Other fields, such as
+      bucket names and keys in the XML, are kept, so read the files
+      before sharing them.</responsum>
+  </interrogatio>
+
+</interrogationes>

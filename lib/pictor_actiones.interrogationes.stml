@@ -1,0 +1,48 @@
+<interrogationes unitas="pictor_actiones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hook the paint tools up to the action registry?
+    <responsum symbolum="pictor_actiones_registrare PictorActiones" via="lib/pictor_actiones.c">Fill
+      a PictorActiones: doc is the PictorDocumentum, and every host
+      service pointer you do not have stays NIHIL (zero the whole
+      struct first). Then call pictor_actiones_registrare(reg, &amp;pa).
+      It does nothing if either pointer is NIHIL. It registers each
+      handler under an action name with the same ctx, among them
+      penicillus.ictus, aspergillum.ictus, spongia.ictus, linea.ictus,
+      strata.agere, glutinatio.agere, imago.eligere, elenchus.agere,
+      communia.agere, spectator.agere, salutatio.agere and
+      inscriptio.agere, plus palette and color setters. Keep the
+      PictorActiones alive as long as the registry, because only its
+      address is stored.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do the handlers not write to disk themselves?
+    <responsum symbolum="pictor_penicillus_ictus pictor_linea_ictus" via="include/pictor_actiones.h">They
+      are &lt;tractator/&gt; functions: no I/O at all. They write only
+      through the gates: island state through the mutare_ functions,
+      and the picture through pictor_documentum_actum. There is one
+      action per intention, and the phase comes from the event kind:
+      the brush captures on press, collects points while you drag, and
+      writes one act on release. The line tool fixes its start on the
+      first click, previews while the pointer moves with no button,
+      and writes one segment on the second click. With Shift, that
+      end point starts the next segment. Esc, or a click outside the
+      canvas, drops the pending line, and each segment is one undo
+      step.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I run the paint handlers in a test with no host services?
+    <responsum symbolum="pictor_imaginem_eligere pictor_elenchum_agere PictorActiones" via="include/pictor_actiones.h">Yes.
+      Every host hook in PictorActiones may be NIHIL: imago_capere for
+      Cmd+V, imaginem_eligere, the montatio callbacks, and the sign-in
+      and notification callbacks. A handler whose service is missing
+      does nothing. pictor_imaginem_eligere returns FALSUM and does
+      nothing when imaginem_eligere is NIHIL. When it is set, it is
+      called ONCE and does not block: the chosen photo comes later as
+      an EVENTUS_DEPOSITIO event. Without montatio, the items of the
+      ... menu (elenchus) do nothing.</responsum>
+  </interrogatio>
+
+</interrogationes>

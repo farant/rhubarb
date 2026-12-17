@@ -1,0 +1,69 @@
+<interrogationes unitas="graphis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a picture description into palette pixels?
+    <responsum symbolum="graphis_legere GraphisFructus GraphisTabula dithering_indices_ad_rgba GRAPHIS_LATITUDO GRAPHIS_ALTITUDO" via="apps/scaena/loci/casa_focus.stml">Call
+      graphis_legere(textus, piscina) on the whole pictura sheet and
+      check fructus.successus. On success fructus.indices has one
+      palette index (0 to 15) per pixel, GRAPHIS_LATITUDO x
+      GRAPHIS_ALTITUDO (480 x 320), rows from the top;
+      fructus.tabula holds the layers it was made from (source colour,
+      pattern strength mask, owners, titles, glowing pixels) and
+      fructus.illustratus the lit RGBA before the single Atkinson pass.
+      Everything is in the piscina you gave. On failure error is an
+      English reason, linea the 1-based line, and plagula names the
+      piece the refusal came from (empty means the sheet itself). The
+      function is pure integer arithmetic: the same sheet gives the
+      same bytes on every machine. For displayable RGBA, pass the
+      indices to dithering_indices_ad_rgba.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I reuse a shape like a chair in several pictures?
+    <responsum symbolum="graphis_legere_cum_fonte GraphisFons GRAPHIS_PARTES_ALTAE" via="graphis/res">Put
+      it in its own sheet with a pars root (shapes, grex and usus only;
+      no lights, no titled shapes, no root attributes but titulus) and
+      place it with &lt;usus fons="sella" locus="52 168"/&gt;. Then read
+      with graphis_legere_cum_fonte(textus, fons, contextus, piscina),
+      where fons is your GraphisFons callback that returns the piece's
+      text by name (an empty chorda means not found). graphis_legere is
+      exactly graphis_legere_cum_fonte with a NIHIL fons, so with it
+      every usus is refused. The library never reads files: the tools
+      read graphis/res/NAME.stml. Pieces may nest up to
+      GRAPHIS_PARTES_ALTAE (8) deep but may not use themselves; a
+      piece placed twice is drawn twice. To give the pixels of a piece
+      an owner, wrap the usus in a titled grex.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do colores, exemplar and vis do on a shape?
+    <responsum symbolum="graphis_exemplar_titulus exemplar_obtinere" via="include/graphis.h">colores
+      is one or two colours, each a palette index 0 to 15 or #rrggbb.
+      One colour is flat. With two, the first paints the pattern's set
+      bits and the second the clear bits; a - in place of the second
+      leaves clear bits showing what is underneath (an overlay).
+      exemplar is a pattern name from exemplaria.h in lower case without
+      prefix (solidus, tessellatum, latericium ...);
+      graphis_exemplar_titulus(id) gives the name for an id. vis is how
+      strongly the pattern shows: 0, or 0.4 to 1 (values between 0 and
+      0.4 are refused). The pixel colour is the flat mix of the two
+      colours by pattern density times (1 - vis) plus the pattern pixel
+      times vis. Default vis is 0.6 when two colours and a pattern are
+      given, else 0; an overlay is always 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my sheet say latitudo 360 altitudo 240 and still fill the 480 x 320 picture?
+    <responsum symbolum="graphis_legere GRAPHIS_LATITUDO" via="lib/graphis.worklog.md">Pictures
+      grew to 480 x 320 on 2026-11-14. Root attributes latitudo="360"
+      altitudo="240" mark an older sheet, and every absolute
+      coordinate (after group and piece offsets), stroke width and
+      light is scaled by 4/3 to the nearest integer; shape edges are
+      scaled as edges so neighbours still touch. Patterns are never
+      scaled, so they look finer on such sheets. No attributes (or 480
+      and 320) means plain pixels; any other pair, or one without the
+      other, is refused. A piece is read in the size of the picture
+      that uses it.</responsum>
+  </interrogatio>
+
+</interrogationes>

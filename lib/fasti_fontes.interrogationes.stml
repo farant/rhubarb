@@ -1,0 +1,55 @@
+<interrogationes unitas="fasti_fontes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get birthdays or other dated entries onto the calendar?
+    <responsum symbolum="fasti_fontes_creare fasti_fontes_addere FastiFonsLegere FastiIntroitus fasti_fontes_legere" via="include/fasti_fontes.h">Create
+      the registry with fasti_fontes_creare(piscina) and register each
+      source with fasti_fontes_addere(f, titulus, legere, aperire, ctx).
+      Your legere(ctx, prima, ultima, exitus, piscina) appends
+      FastiIntroitus values with CONCRETE days inside the inclusive
+      range to the Xar exitus; set genus (FASTI_GENUS_NATALIS or your
+      own word), titulus, annus_originis (0 if unknown) and referentia.
+      You do not set fons: the port stamps it with the registered
+      title. The calendar then calls fasti_fontes_legere(f, prima,
+      ultima, piscina) and gets one Xar of all entries sorted by day,
+      then genus, then title. An unknown genus is drawn as a plain
+      line with its title.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does my source turn a yearly date into the days in a range?
+    <responsum symbolum="fasti_annuum_expandere" via="lib/fasti_fontes.c">Call
+      fasti_annuum_expandere(mensis, dies, prima, ultima, exitus,
+      maximum). It walks each year from prima.annus to ultima.annus,
+      writes the matching days that fall inside the range into
+      exitus in order, stops at maximum and returns how many it wrote.
+      29 February in a common year becomes 28 February. The port never
+      repeats anything itself: the SOURCE expands yearly entries, so a
+      later recurrence library can replace this helper without the
+      port changing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a source fail or be registered twice, and what happens?
+    <responsum symbolum="fasti_fontes_addere fasti_fontes_legere fasti_fontes_aperire FASTI_FONTES_MAXIMI" via="lib/fasti_fontes.c">fasti_fontes_addere
+      returns FALSUM when the registry already holds
+      FASTI_FONTES_MAXIMI (8) sources, when the title is already
+      registered, or when legere is NIHIL; aperire may be NIHIL. The
+      title is copied into the registry's pool, so you may reuse your
+      buffer. A source's legere return value is ignored by
+      fasti_fontes_legere: whatever it appended is used. A NIHIL
+      registry gives an empty Xar. fasti_fontes_aperire hands an entry
+      back to the source named in its fons and returns FALSUM when that
+      source is unknown or has no aperire.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the display text for a calendar entry?
+    <responsum symbolum="fasti_introitum_textus" via="include/fasti_fontes.h">fasti_introitum_textus(introitus,
+      piscina). For genus natalis it says the person turns N when
+      annus_originis is known, otherwise that it is their birthday; for
+      any other genus it returns the title itself. The day view and the
+      picture use this same function, so their wording matches.</responsum>
+  </interrogatio>
+
+</interrogationes>

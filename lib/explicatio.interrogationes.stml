@@ -1,0 +1,58 @@
+<interrogationes unitas="explicatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the chord windows and non-chord-tone labels for a whole Carmen?
+    <responsum symbolum="explicatio_carminis Explicatio ExplicatioFenestra ExplicatioSegmentum explicatio_titulus" via="include/explicatio.h">Declare
+      an Explicatio and call explicatio_carminis(carmen, piscina,
+      pointer to it). Its FALSUM paths are allocation checks only, and
+      it allocates with piscina_allocare, which exits the process when
+      memory runs out, so in practice it does not return FALSUM. On
+      success the struct holds two arrays allocated in the piscina:
+      fenestrae (numerus_fenestrarum, in time order), each with initium
+      and finis in the piece's pulsus, the Acordum harmonia with
+      foreign notes removed, implicitum (a seventh read from a tritone
+      alone) and declaratum (taken from the piece's own &lt;acorda&gt;
+      rather than found); and segmenta (numerus_segmentorum, ordered by
+      start then part), one per note per window, pointing back at the
+      CarmenNota with its pars index, the fenestra index, an
+      ExplicatioGenus, resoluta and semitonium. explicatio_titulus(genus)
+      gives a static English-ish name such as transitus, appoggiatura
+      or escapata. Muted parts are skipped, and when any part is marked
+      solus only the solus parts count. Notes generated from a declared
+      chord are never treated as foreign.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print the explicatio line under a score?
+    <responsum symbolum="explicatio_lineam_scribere PartituraAddita" via="tools/auditio.c">Fill
+      a PartituraAddita slot with titulus explicatio, scribere =
+      explicatio_lineam_scribere and ctx = a pointer to an Explicatio
+      you already built with explicatio_carminis; the Explicatio must
+      outlive the score rendering. For each window starting in the
+      line's range it writes the chord, a star when implicitum, a colon
+      and the duration, then in brackets each foreign note with an
+      abbreviation (tr., vic., app., susp., ret., ant., esc., sept., +6,
+      ?) and a ! when a seventh, augmented sixth, suspension,
+      retardation or appoggiatura is NOT resolved; plain chord tones
+      and resolved sevenths are left out. It returns FALSUM if any
+      append failed. From the shell, bin/auditio with -partitura and
+      -explicatio does exactly this.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a bass jumping between octaves or alternating notes not start a new chord window?
+    <responsum symbolum="explicatio_carminis ExplicatioFenestra" via="include/explicatio.h">A
+      window lasts while the pitch CLASS of the lowest sounding note
+      stays the same, and bar lines always cut it, so E2 E3 E2 E3 is one
+      window. Outside declared chords, a bass that LEAPS (3 semitones or
+      more) within the bar to a class already sounding in the window,
+      with nothing else starting there, does not cut it either:
+      alternating F C under held A C stays F rather than F then F/C.
+      Inside a declared chord span from &lt;acorda&gt; the windows follow
+      the declared chord changes and bar lines only, never the bass,
+      and the window's chord is the declared one. A bass moving by step
+      under upper voices that all stay in the previous chord is a
+      passing bass and keeps that chord (C D E under C E reads C/D).</responsum>
+  </interrogatio>
+
+</interrogationes>

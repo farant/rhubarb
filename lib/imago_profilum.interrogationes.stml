@@ -1,0 +1,46 @@
+<interrogationes unitas="imago_profilum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I convert an iPhone Display P3 photo to sRGB?
+    <responsum symbolum="imago_profilum_ex_datis imago_p3_ad_srgb imago_profilum_titulus ImagoProfilum" via="probationes/probatio_imago_profilum.c">Open
+      the image with o.segmenta = VERUM (the profile is found through the
+      segment index; without it the answer is IMAGO_PROFILUM_NULLUM),
+      then pr = imago_profilum_ex_datis(datum, mensura, relatio,
+      piscina); the piscina holds the joined APP2 pieces or the inflated
+      iCCP. If pr is IMAGO_PROFILUM_DISPLAY_P3, call
+      imago_p3_ad_srgb(imago): it converts in place and leaves alpha
+      alone. It does not check the profile itself, so call it only for
+      P3 images. Do it after reducing (fewer pixels); that order is part
+      of the imago_photographica recipe. imago_profilum_titulus gives
+      sRGB, Display P3, nullum, ignotum or malum for logs.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can it convert any ICC profile, e.g. Adobe RGB?
+    <responsum symbolum="imago_profilum_agnoscere ImagoProfilum" via="include/imago_profilum.h">No.
+      It recognises, it is not a general ICC engine: the header (RGB
+      space, XYZ PCS) and the rXYZ, gXYZ, bXYZ primaries are compared
+      with sRGB and Display P3 within 0.002; the profile description is
+      not trusted. Anything else is IMAGO_PROFILUM_IGNOTUM and the pixels
+      stay untouched; a malformed profile is IMAGO_PROFILUM_MALUM, also
+      untouched, and is not a refusal of the image. For PNG, cICP is
+      read before iCCP before sRGB; cICP primaries 1 mean sRGB, 12 mean
+      Display P3, and a transfer other than 13 (PQ, HLG and so on) is
+      IGNOTUM. imago_profilum_agnoscere works on an ICC blob you already
+      have.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the conversion use generated integer tables instead of floats?
+    <responsum symbolum="imago_p3_ad_srgb" via="tools/imago_profilum_tabulae.sh">So
+      that the same photo gives the same bytes on the Mac (arm64) and on
+      the server (x86-64): floating point can differ by compiler and
+      architecture (FMA contraction), and the derived copies must be
+      reproducible byte for byte (spec D3). The curve decode uses a
+      256-entry table to 0..65535 linear, the P3 to sRGB matrix is in
+      integers times 2^14, and the encode is a 4096-entry table. The
+      tables come from a Python generator, tools/imago_profilum_tabulae.sh,
+      into a GENERATUM file; the C side holds integers only.</responsum>
+  </interrogatio>
+
+</interrogationes>

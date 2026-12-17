@@ -1,0 +1,43 @@
+<interrogationes unitas="sonus_wav">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write samples to a WAV file?
+    <responsum symbolum="sonus_wav_scribere sonus_wav_codificare" via="lib/sonus_wav.c">sonus_wav_scribere(via,
+      exempla, quadra, canales, frequentia, piscina) returns VERUM on
+      success. quadra is samples PER CHANNEL; for stereo the buffer is
+      interleaved L R L R and holds quadra x canales floats. canales
+      must be 1 or 2 and frequentia nonzero. Output is 16-bit signed
+      PCM with a 44-byte header; each sample becomes round(x * 32767)
+      and values outside [-1, 1] are clamped, never wrapped. No sample
+      rate conversion is done. sonus_wav_codificare gives the same bytes
+      as a chorda in the piscina without touching disk (mensura 0 on bad
+      arguments).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a WAV file into float samples?
+    <responsum symbolum="sonus_wav_legere sonus_wav_decodificare SonusWav" via="lib/sonus_wav.c">Call
+      sonus_wav_legere(via, piscina, a pointer to a SonusWav, causa)
+      with causa a ChordaAedificator (or NIHIL). On VERUM the SonusWav
+      holds interleaved f32 exempla in the piscina, quadra per channel,
+      canales and the file's frequentia. On FALSUM the SonusWav is left
+      untouched and causa gets a reason starting with WAV: .
+      sonus_wav_decodificare does the same from bytes already in
+      memory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can sonus_wav read 8-bit, 32-bit integer or surround WAV files?
+    <responsum symbolum="sonus_wav_decodificare" via="lib/sonus_wav.c">No.
+      It accepts 16- and 24-bit integer PCM and 32-bit IEEE float, also
+      inside WAVE_FORMAT_EXTENSIBLE, with 1 or 2 channels and any
+      sample rate. 8-bit and 32-bit integer, more than two channels,
+      compressed formats, a missing fmt or data chunk, a data chunk
+      past the end of the file, and non-RIFF/WAVE input are refused
+      with a named reason. Unknown chunks (LIST, fact, bext) are
+      skipped. 16-bit codes read back as code / 32767, so a write then
+      read round trip is exact; float files keep values beyond [-1, 1]
+      and NaN/inf as they are.</responsum>
+  </interrogatio>
+
+</interrogationes>

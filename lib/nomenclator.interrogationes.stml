@@ -1,0 +1,42 @@
+<interrogationes unitas="nomenclator">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the contacts pane on one person from code?
+    <responsum symbolum="nomenclator_argumentum_ponere" via="include/nomenclator.h">Call
+      nomenclator_argumentum_ponere(m, argument) on the mounted
+      NomenclatorMontatio. The argument is a route: a URI such as
+      nomenclator/7 or nomenclator/ followed by a person's ULID, a
+      search such as nomenclator?quaestio=anna, or a bare id, which is
+      read as nomenclator/ plus that id. An empty string or NIHIL goes
+      back to the index. It returns FALSUM for a bad route or an unknown
+      person, and then the pane state is not changed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mount the contacts pane in a host?
+    <responsum symbolum="nomenclator_montare NomenclatorMontatio NomenclatorHodie nomenclator_componere nomenclator_portam_diei_ponere" via="apps/nomenclator/organum.stml">nomenclator_montare(m,
+      piscina, intern, repo, id, documentum, volumen, hodie, hodie_ctx,
+      latitudo, altitudo, systemata) mounts the pane in the insula
+      branch named id, from the embedded manifest
+      apps/nomenclator/organum.stml. documentum is the shared
+      PersonaeDocumentum handed down from the parent (the same one for
+      every pane); volumen holds each person's notes (NIHIL = no
+      notes); hodie is a port that returns today's date (the host's
+      clock, a fixed day in tests); 0 for latitudo or altitudo means the
+      default size, and systemata may be NIHIL. The host then uses
+      nomenclator_componere with ctx = the NomenclatorMontatio pointer
+      as the compositor. To get the birthday button and the c key that
+      open a day in the calendar, call nomenclator_portam_diei_ponere
+      after mounting; without it they are absent.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what person is selected in the pane?
+    <responsum symbolum="nomenclator_persona_electa" via="lib/nomenclator.c">nomenclator_persona_electa(m)
+      returns the id of the person in the persona_electa field if that
+      person still exists, otherwise the first person in the index, and
+      an empty chorda if there is nobody. The returned chorda is the
+      person's own id from the PersonaeDocumentum, not a copy.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,28 @@
+<interrogationes unitas="gabc_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render a gabc chant to a PNG?
+    <responsum symbolum="gabc_paginam_pingere gabc_componere GabcPicturaStatus" via="tools/neumae.c" imperium="bin/neumae">From
+      the shell: bin/neumae VIA.gabc -imago VIA.png [-pagina P]
+      [-spatium S] [-scala K] [-illuminare SYLLABA]; exit 1 means the
+      chant had a VITIUM but the image was still written. In code
+      (tools/neumae.c does exactly this): gabc_legere, gabc_componere,
+      thema_initiare, a Mandata with the background rectangle (the
+      library never paints the background), then
+      gabc_paginam_pingere(compositio, pagina, x, y, status, mandata),
+      then delineare_mandata into a tabula and write the PNG. pagina is
+      0-based here (the tool's -pagina is 1-based). It returns FALSUM,
+      leaving mandata untouched, if the page is out of range or an
+      argument is NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I highlight the syllable or note being sung?
+    <responsum symbolum="GabcPicturaStatus gabc_paginam_pingere">Pass
+      a GabcPicturaStatus with syllaba_illuminata and/or
+      nota_illuminata set to the index (-1 for none); NIHIL status
+      means nothing highlighted. The highlighted ink and rubrics are
+      drawn in COLOR_ACCENT_PRIMARY; staff lines are not highlighted.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,54 @@
+<interrogationes unitas="eventus_cauda">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I queue platform events and drain them each frame?
+    <responsum symbolum="EventusCauda eventus_caudam_initiare eventus_cauda_lectio_incipit eventus_caudae_impellere eventus_caudae_extrahere" via="include/eventus_cauda.h">Hold
+      one EventusCauda (it is large: 256 events plus a 64 KB text table
+      and a motion-sample table, so do not put it on a small stack) and
+      call eventus_caudam_initiare once. At the start of each poll of
+      the platform call eventus_cauda_lectio_incipit, then push events
+      with eventus_caudae_impellere (copied by value; the source fills
+      in tempus, the queue never stamps time). Drain with
+      eventus_caudae_extrahere in a loop until it returns FALSUM; it
+      hands back the oldest event first. A push into a full queue
+      returns FALSUM and increments the amissa counter.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how long does the text inside a text or drop event stay valid?
+    <responsum symbolum="eventus_caudae_textum_impellere eventus_caudae_depositionem_impellere eventus_cauda_lectio_incipit" via="lib/eventus_cauda.c">The
+      bytes are copied into the queue's own text table and the event's
+      chorda points there. They live until the next
+      eventus_cauda_lectio_incipit that finds the queue EMPTY: the
+      tables are only cleared when nothing is left to extract, so
+      events still waiting keep their views. Text that does not fit
+      the 64 KB table is cut to what fits and truncatum is set VERUM;
+      a zero length or NIHIL pointer pushes nothing and returns FALSUM.
+      Drop paths cannot be cut: if they do not fit, nothing is pushed
+      and the call returns FALSUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do I get one mouse-move event with samples instead of many moves?
+    <responsum symbolum="eventus_caudae_motum_impellere EventusCauda" via="lib/eventus_cauda.c">eventus_caudae_motum_impellere
+      coalesces: if the newest event still in the queue is a
+      EVENTUS_MUS_MOTUS with the same button, modifiers, pointer and
+      pointer kind, its old position and time become a sample in the
+      queue's exempla table and the new position, pressure and time
+      overwrite it. Otherwise the move is pushed as a new event. Up to
+      EVENTUS_EXEMPLA_MAXIMA (64) samples per event are kept; beyond
+      that, or when the table is full, the oldest samples stay and the
+      last position is still always current.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn fractional scroll-wheel deltas into whole steps?
+    <responsum symbolum="eventus_residuum_integrare" via="include/eventus_cauda.h">Keep
+      an f64 residuum per window and call
+      eventus_residuum_integrare(pointer to residuum, delta). It adds
+      delta, returns the whole part (truncated toward zero) and leaves
+      the fraction in residuum, so small deltas accumulate instead of
+      being lost.</responsum>
+  </interrogatio>
+
+</interrogationes>

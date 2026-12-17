@@ -1,0 +1,50 @@
+<interrogationes unitas="macho">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list the dylibs a Mach-O binary links against?
+    <responsum symbolum="macho_aperire macho_obtinere_dylibs macho_error_recens" via="include/macho.h probationes/probatio_macho_deps.c">Open
+      it with macho_aperire(via, piscina); the whole file is read into
+      the piscina, and the result is NIHIL on error (read the reason
+      with macho_error_recens, a static string you do not own). Then
+      macho_obtinere_dylibs(macho, pointer to i32 numerus, piscina)
+      returns an array of chorda paths from LC_LOAD_DYLIB,
+      LC_LOAD_WEAK_DYLIB and LC_REEXPORT_DYLIB, with the count written
+      to numerus. Print them with %.*s: a chorda is not NUL-terminated.
+      macho_ex_memoria does the same over a buffer you already hold; that
+      buffer must stay valid while the MachO is in use.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I walk the load commands of an image?
+    <responsum symbolum="macho_iterator_mandatorum_initium macho_iterator_mandatorum_proximum mandatum_genus mandatum_magnitudo mandatum_datum" via="include/macho.h">Start
+      with MachoIteratorMandatum iter =
+      macho_iterator_mandatorum_initium(macho), then loop while
+      macho_iterator_mandatorum_proximum(pointer to iter) is not NIHIL.
+      For each command, mandatum_genus gives the MACHO_LC_* number,
+      mandatum_magnitudo its size in bytes and mandatum_datum the raw
+      bytes, which you cast yourself according to the kind. Ready-made
+      readers exist for common cases: macho_obtinere_uuid (16 bytes from
+      LC_UUID), macho_obtinere_entry_point (file offset from LC_MAIN
+      only, not LC_UNIXTHREAD), macho_est_64bit,
+      macho_genus_processoris and macho_genus_filum. Sections are read
+      by the sectio library on top of this one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I open a universal (fat) binary or a malformed file safely?
+    <responsum symbolum="macho_filum_aperire macho_aperire macho_filum_numerus_imago" via="lib/macho.c">No,
+      the library can end your process. It reads the magic number as a
+      little-endian 32-bit value and calls exit(1) (after printing an
+      ERROR line to stdout) when it sees a byte-swapped magic. A fat
+      header whose architecture count is above 1 also exits, and
+      macho_aperire and macho_ex_memoria exit when the container does
+      not hold exactly one image. Since fat headers are stored
+      big-endian on disk, a real universal binary is likely to hit the
+      byte-swapped check first, so the fat example in the header comment
+      (macho_filum_aperire on a multi-architecture file) does not work
+      today. An unknown magic number, by contrast, returns NIHIL with a
+      message in macho_error_recens. Check a file before handing it in
+      if exiting is not acceptable.</responsum>
+  </interrogatio>
+
+</interrogationes>

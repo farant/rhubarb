@@ -1,0 +1,50 @@
+<interrogationes unitas="stereometria">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what conventions do the vectors, matrices and quaternions use?
+    <responsum symbolum="StereometriaMatrix StereometriaQuaternio StereometriaVector stereometria_multiplicare" via="include/stereometria.h">Right-handed,
+      +y up, the eye looks down -z, angles in radians. Matrices are 4x4
+      f32 stored column-major: element e[column * 4 + row], with the
+      translation in e[12], e[13], e[14]. Vectors are columns, p' = M p,
+      so in stereometria_multiplicare(a, b) the matrix b is applied
+      FIRST. Quaternions are (x, y, z, w) with w the scalar part, the
+      glTF order. All functions are pure and take and return values by
+      copy; nothing allocates. This is the float library for drawing;
+      matrix.h and quaternio.h are the exact-algebra ones.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a model-view-projection and project a point to the screen?
+    <responsum symbolum="stereometria_ex_trs stereometria_perspectiva stereometria_multiplicare stereometria_punctum_transformare stereometria_quaternio_normalizare" via="include/stereometria.h probationes/probatio_stereometria.c">Build
+      the model matrix with stereometria_ex_trs(translatio, rotatio,
+      scala), which is translation times rotation times scale (scale
+      applied first) and expects a normalized quaternion
+      (stereometria_quaternio_normalizare). Make the projection with
+      stereometria_perspectiva(campus_y, ratio, prope, procul): campus_y
+      is the full vertical field of view, ratio is width over height,
+      and 0 &lt; prope &lt; procul. Combine right to left, e.g.
+      multiplicare(projection, multiplicare(view, model)). Then
+      stereometria_punctum_transformare(m, p, pointer to w) transforms
+      the point with w = 1 and hands back w WITHOUT dividing: divide x,
+      y, z by w yourself. After that, visible x and y are in -1 to 1,
+      and z runs from -1 at the near plane to +1 at the far plane. Use
+      stereometria_directionem_transformare for directions (no
+      translation).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I break a glTF node matrix back into translation, rotation and scale?
+    <responsum symbolum="stereometria_in_trs stereometria_quaternio_slerp" via="include/stereometria.h lib/stereometria.worklog.md">Yes,
+      stereometria_in_trs(m, pointer to translatio, pointer to
+      rotatio, pointer to scala). Scale comes from the column lengths;
+      a negative determinant negates the x scale; a zero column gives
+      scale 0 and identity rotation; shear is lost. For animation,
+      stereometria_quaternio_slerp(a, b, t) takes the shorter path (it
+      flips b when a . b is negative) and falls back to a normalized
+      linear mix when the two are nearly parallel (dot above 0.9995).
+      Only x and y axis rotation helpers exist (stereometria_rotatio_x,
+      stereometria_rotatio_y); there is no matrix inverse in this
+      header.</responsum>
+  </interrogatio>
+
+</interrogationes>

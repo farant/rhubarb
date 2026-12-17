@@ -1,0 +1,29 @@
+<interrogationes unitas="kalendarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the calendar pane on a given month, day or the agenda?
+    <responsum symbolum="kalendarium_montare kalendarium_argumentum_ponere" via="include/kalendarium.h">Pass
+      an argument: "YYYY-MM" opens that month (day 1, or today if today
+      is in it), "YYYY-MM-DD" opens the day view on that date, "agenda"
+      opens the agenda view, nothing opens the default. A full route
+      such as "calendarium/dies/2026-10-19" also works with
+      kalendarium_argumentum_ponere. A malformed argument returns FALSE
+      and changes nothing. Note the prefix: the pane's genus is
+      "calendarium" but the library is kalendarium_ because calendarium_
+      already belongs to the liturgical calendar library.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>where does the calendar pane get today's date from?
+    <responsum symbolum="KalendariumHodie KalendariumMontatio kalendarium_dies_electus" via="lib/kalendarium.c">Never
+      from the system: from the hodie gate (a KalendariumHodie function
+      pointer plus context) given at mount. In vicus it reads the root's
+      time fields; tests pass a fixed date. If the gate returns FALSE the
+      pane uses the selected day, or 1 January 2026.
+      kalendarium_dies_electus returns the selected day (absent =
+      today). Day-of tasks follow the same clock: completing a task
+      stamps today from the gate, and the daily checklist only lets you
+      tick today or past days.</responsum>
+  </interrogatio>
+
+</interrogationes>

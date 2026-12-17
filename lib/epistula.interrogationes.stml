@@ -1,0 +1,53 @@
+<interrogationes unitas="epistula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I send an email from a server?
+    <responsum symbolum="epistularium_aperire epistulam_mittere EpistulaNuntius EpistulaFinis epistularium_claudere" via="include/epistula.h">Open
+      a sender once with epistularium_aperire(piscina, reactor,
+      provisor, clavis, basis): provisor is resend (real HTTP) or fictus
+      (records in memory for tests), basis NIHIL means the provider's
+      default address. It returns NIHIL for an unknown provider or bad
+      arguments. Fill an EpistulaNuntius (a, ad, titulus and textus are
+      required; html and clavis_idempotentiae may be empty) and call
+      epistulam_mittere(epistularius, nuntius, finis, ctx). It returns
+      at once; finis(ctx, successus, causa) is called exactly once on a
+      later reactor turn, never from inside epistulam_mittere. Copy
+      causa if you keep it. Close with epistularium_claudere, which
+      aborts sends still in flight without calling their finis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can epistulam_mittere fail without calling my callback?
+    <responsum symbolum="epistulam_mittere EPISTULAE_MISSIONES" via="lib/epistula.worklog.md">Yes.
+      It returns FALSUM, and finis is NOT called, when the message lacks
+      a, ad, titulus or textus, or when all EPISTULAE_MISSIONES (16)
+      send slots are busy. Nothing is queued silently, so log or retry.
+      Each slot has its own small piscina destroyed after the send, so
+      a long-running server does not grow. With resend a non-2xx reply
+      gives a cause like resend: HTTP n and a transport failure gives
+      resend: rete.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why should I set clavis_idempotentiae, and where does the key go?
+    <responsum symbolum="EpistulaNuntius epistularium_claudere" via="lib/epistula.c">With
+      resend the idempotency value is sent as the Idempotency-Key
+      header, so a retried send (for example of the same sign-in
+      request id) is never mailed twice. The API key is copied once into
+      the Epistularius, used only for the Bearer header (that buffer is
+      zeroed right after), never appears in a cause, message or log,
+      and is wiped by epistularium_claudere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check in a test what would have been sent?
+    <responsum symbolum="epistularius_fictus_numerus epistularius_fictus_nuntius epistula_resend_corpus" via="probationes/probatio_epistula.c">Open
+      with provisor fictus, send, then read epistularius_fictus_numerus
+      and epistularius_fictus_nuntius(e, index, pointer to
+      EpistulaNuntius) in send order. To check the JSON body sent to
+      Resend without any network, call the pure function
+      epistula_resend_corpus(nuntius, piscina); html is left out when
+      empty.</responsum>
+  </interrogatio>
+
+</interrogationes>

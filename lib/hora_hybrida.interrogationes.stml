@@ -1,0 +1,39 @@
+<interrogationes unitas="hora_hybrida">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stamp a local event with a hybrid clock?
+    <responsum symbolum="hora_hybrida_proxima hora_hybrida_physica" via="include/hora_hybrida.h">Keep
+      the last stamp you issued (an s64) and for each new event call
+      hora_hybrida_proxima(ultimum, hora_hybrida_physica()). It returns
+      the larger of (wall-clock ms shifted left 16 bits) and ultimum +
+      1, so stamps strictly increase even when the wall clock jumps
+      back: the 16-bit counter grows instead. A full counter simply
+      carries into the next millisecond by the same +1. Store the
+      result as the new ultimum. Two machines can produce the same
+      stamp; the total order is (stamp, machine id), with the machine
+      id breaking ties.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is inside a hora_hybrida stamp?
+    <responsum symbolum="hora_hybrida_componere hora_hybrida_momentum hora_hybrida_numerator HORA_HYBRIDA_NUMERATOR_BITA" via="lib/hora_hybrida.c">An
+      s64 equal to (milliseconds since the epoch shifted left by
+      HORA_HYBRIDA_NUMERATOR_BITA, 16) OR a 16-bit counter. Numeric
+      order is event order, and the high part stays close to wall time
+      so a stamp is readable and range-searchable (48 bits of ms is
+      more than eight thousand years).
+      hora_hybrida_componere(momentum, numerator) packs (the counter is
+      masked to 16 bits); hora_hybrida_momentum and
+      hora_hybrida_numerator unpack.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I merge a stamp received from another machine?
+    <responsum symbolum="hora_hybrida_proxima" via="lib/hora_hybrida.worklog.md">Not
+      with this library yet. Only the local-event rule exists; the
+      receive rule (with a bound that refuses stamps too far in the
+      future) and a base32 text form were left out on purpose until a
+      caller needs them (worklog, 2026-10-20).</responsum>
+  </interrogatio>
+
+</interrogationes>

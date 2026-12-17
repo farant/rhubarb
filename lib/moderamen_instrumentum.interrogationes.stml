@@ -1,0 +1,50 @@
+<interrogationes unitas="moderamen_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I watch or record my controllers from the shell?
+    <responsum via="tools/moderamen.c tools/moderamen_struere.sh" imperium="tools/moderamen_struere.sh">Build
+      bin/moderamen with tools/moderamen_struere.sh. Run it with no
+      arguments to print one line per ring entry until Ctrl-C;
+      -secundae N stops after N seconds (1 to 86400). -inscribere VIA
+      also writes a recording at the end (refused before the source
+      opens if VIA already exists), with times from zero and signa
+      replaced by small numbers. -legere VIA replays a recording
+      through moderamen_accipere with no pad. Printed readings have the
+      default dead zone applied, and a MUTATA line equal after the zone
+      to the last one printed for its seat is skipped (counted in the
+      final summary line, which also gives confusae, remotae, amissae
+      and neglecta). Exit 0 ok, 1 refused with the reason named, 2
+      usage.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does a line of bin/moderamen output mean?
+    <responsum symbolum="moderamen_instrumentum_linea MODERAMEN_LINEA_MAXIMA" via="include/moderamen_instrumentum.h">moderamen_instrumentum_linea
+      writes it: [time] in ms since the start, the seat, then CONEXA
+      with the family word and the title in single quotes (control
+      bytes shown as ?), or SEIUNCTA, or for MUTATA the pressed
+      buttons joined by + (A B X Y by Xbox position, US UD shoulders,
+      TS TD triggers, SEL INI, BS BD stick presses, Csu Cde Csi Cdx
+      d-pad, DOM, Ek for spare bit k; - if none) padded to 17
+      characters, then S x y (left stick), D x y (right stick) and T
+      left right (triggers). The buffer must be MODERAMEN_LINEA_MAXIMA
+      (256) bytes; the line is always NUL-terminated and has no
+      newline. It returns 0 and an empty line for a NIHIL entry or an
+      unknown kind.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I strip serial numbers from captures before committing them?
+    <responsum symbolum="moderamen_instrumentum_signa_substituere moderamen_instrumentum_tempora_reducere" via="tools/moderamen.c">Call
+      moderamen_instrumentum_signa_substituere(capta, piscina) on the
+      Xar of ModeramenCaptum: every signum is replaced by 1 for the
+      first distinct one seen, 2 for the second, and so on, the same
+      signum always getting the same number; captures without a signum
+      are untouched (the piscina holds a temporary table). Then
+      moderamen_instrumentum_tempora_reducere(capta) subtracts the
+      first capture's time from all, so the first is 0 and intervals
+      stay. Both do nothing on an empty or NIHIL Xar. Then write with
+      moderamen_scribere_stml.</responsum>
+  </interrogatio>
+
+</interrogationes>

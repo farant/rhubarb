@@ -1,0 +1,45 @@
+<interrogationes unitas="glyphae_ductae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a box-drawing or braille character so lines join between cells?
+    <responsum symbolum="glyphae_ductae_est glyphae_ductae_pingere" via="include/glyphae_ductae.h">Ask
+      glyphae_ductae_est(runa) first; if VERUM, call
+      glyphae_ductae_pingere(runa, latitudo, altitudo, larva) with the
+      cell size in pixels and a buffer of at least latitudo times
+      altitudo bytes. It clears the buffer and fills an opacity mask,
+      one byte per pixel in row order, 0 empty to 255 full, and you turn
+      it into pixels yourself (fenestra_textus blends 255 as the colour
+      and lower values as partial). Because the strokes come from the
+      cell size, not a font, lines in neighbouring cells meet. It
+      returns FALSUM, leaving the mask untouched, for a rune it does
+      not draw, a zero size or a NIHIL mask. It allocates nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what characters does glyphae_ductae draw instead of the font?
+    <responsum symbolum="glyphae_ductae_est" via="lib/glyphae_ductae.c">Box
+      lines U+2500-257F (light, heavy, double, dashed, arcs, diagonals,
+      halves), block elements U+2580-259F (halves, eighths, quadrants,
+      and the shades as partial opacity) and braille U+2800-28FF. Also
+      hand-drawn 6 x 8 symbol pictures scaled by nearest neighbour
+      (arrows, check and cross marks, circles, stars, media and key
+      symbols, dashes and ellipsis, chant signs, obelus and not-equal),
+      and accented letters COMPOSED from a base plus marks: Latin
+      Extended-A vowels with macron and breve and Greek with tonos and
+      breathings (U+0386-03CE, U+1F00-1FFF). Stroke thickness grows with
+      cell height: one pixel per 16 rows, rounded, at least one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did a diagonal line change by one pixel after a compiler flag change?
+    <responsum symbolum="glyphae_ductae_pingere" via="lib/glyphae_ductae.worklog.md">A
+      pixel is painted when its centre is strictly nearer the path than
+      half the stroke width, and on 6 x 8 diagonals some centres sit
+      exactly on that limit, so the last bit of the distance decides.
+      With fused multiply-add the result differed; tools/vexilla.sh now
+      builds with -ffp-contract=off and the test pictures were re-pinned
+      to that. The mirror diagonal still rests on rounding; a small
+      margin in the comparison would settle both but was not done.</responsum>
+  </interrogatio>
+
+</interrogationes>

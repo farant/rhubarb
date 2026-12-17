@@ -1,0 +1,45 @@
+<interrogationes unitas="membrum__delectus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a dropdown that picks one value from a list?
+    <responsum symbolum="delectus_bottonis_latitudo delectus_bottonem_componere delectus_bottonem_pingere delectus_componere delectus_electa delectus_apertus" via="include/membrum__delectus.h">The
+      options are your own Elenchus (textus, habilis) and your own
+      memory; delectus does not store them. Size the button with
+      delectus_bottonis_latitudo(textus), add it with
+      delectus_bottonem_componere(id, fines, actio, piscina, intern) and
+      paint it with delectus_bottonem_pingere(md, fines, textus, apertus,
+      habilis). When delectus_apertus(ramus, id) is VERUM, set
+      optiones.electa from delectus_electa(ramus, numerus) and add
+      delectus_componere(optiones, botton, area, actio, piscina, intern)
+      as the LAST child of your root so it draws on top. It opens below
+      the button, or above if it does not fit, and returns NIHIL for an
+      empty option list.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the chosen option back?
+    <responsum symbolum="delectus_eventum_agere DelectusExitus delectus_aperire" via="include/membrum__delectus.h">Open
+      it on a button click with delectus_aperire(ramus, scriptor, id,
+      electa, piscina), electa being the current value's index or -1
+      (opening one closes any other). Then route every event first
+      through delectus_eventum_agere(ramus, scriptor, optiones, nodus,
+      ev, pointer electum, piscina). DELECTUS_NIHIL means none is open
+      and the event is yours; DELECTUS_DEGLUTITUM means it was consumed;
+      DELECTUS_CLAUSUM means Esc or a click outside closed it;
+      DELECTUS_ELECTUM means an enabled option was picked by click or
+      Enter, the menu closed, and electum holds its index. You then write
+      the value yourself: delectus knows nothing about what the options
+      mean. j, k and arrow keys move the highlight.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>where is the dropdown's open state kept?
+    <responsum symbolum="delectus_aperire delectus_claudere" via="include/membrum__delectus.h">In
+      the HOST's insula branch, in two fields the host's manifest must
+      declare, written by the host's action (scriptor): delectus holds
+      the id of the open dropdown (absent = all closed) and
+      delectus_electa the highlighted option (absent = none). That is
+      why only one dropdown per host can be open at a time.</responsum>
+  </interrogatio>
+
+</interrogationes>

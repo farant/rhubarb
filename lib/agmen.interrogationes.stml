@@ -1,0 +1,38 @@
+<interrogationes unitas="agmen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I multiply two arrays element-wise modulo a prime fast?
+    <responsum symbolum="agmen_modulus AgmenModulus agmen_multiplica_modulo congruentia_primus_infra" via="include/agmen.h">Prepare
+      the modulus once: AgmenModulus m; agmen_modulus(p, &amp;m) returns
+      FALSUM (and leaves m untouched) when p is even, below 3, or at
+      least 2^31. A prime can come from
+      congruentia_primus_infra(0x80000000U). Then
+      agmen_multiplica_modulo(a, b, exitus, numerus, &amp;m). The same
+      handle serves agmen_adde_modulo, agmen_subtrahe_modulo,
+      agmen_multiplica_adde_modulo (exitus[i] += c * a[i], the
+      elimination kernel) and agmen_productum_internum_modulo (dot
+      product; 0 for numerus 0). No arena, no allocation: you own all
+      arrays. exitus may be the same array as an input (in place) but
+      must not partly overlap one. Inputs must already be canonical
+      residues (0 &lt;= x &lt; p) and this is NOT checked: a value of p
+      or more silently gives a wrong result.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a commit fail on agmen-vectorizatio when all the agmen tests pass?
+    <responsum symbolum="agmen_adde_modulo" via="tools/agmen_vectorizatio.sh lib/agmen.c lib/agmen.worklog.md">The
+      kernels are plain C written so clang -O2 vectorizes them itself;
+      there are no intrinsics (hand NEON beat clang by only 1.0 to 1.2
+      times). Results are bit-for-bit the same either way, so tests
+      cannot see a lost speedup. The gate compiles lib/agmen.c with
+      -Rpass=loop-vectorize and fails if a loop marked AGMEN
+      VECTORIZANDA inside a public agmen_*_modulo kernel stops
+      vectorizing, if a public kernel lacks its marker, or if any other
+      loop (the scalar reference agminis_*_scalaris, kept behind a clang
+      loop pragma as the test oracle) does get vectorized. Usual cause:
+      a branch or a non-inlined call inside the kernel loop; helpers
+      there must be interior so clang inlines them. Only integers are
+      supported: floats would change rounding.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,47 @@
+<interrogationes unitas="chronica_fontes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get every event from every notebook as one sorted table?
+    <responsum symbolum="chronica_fontes_creare chronica_registrare conspectus_parare chronica_tabula chronica_fontes_destruere ChronicaTabula ChronicaRes" via="probationes/probatio_chronica_fontes.c">Create
+      a ConspectusRegistrum, then fontes =
+      chronica_fontes_creare(piscina, intern, volumen), then
+      chronica_registrare(repertorium, fontes, &amp;vitia) BEFORE
+      conspectus_parare (it declares the two projections eventa_comitis
+      and eventa_libri). After that chronica_tabula(fontes) is never
+      NIHIL (an empty table is fine): res holds ChronicaRes in order
+      (year ascending; within a year dated events first by month and
+      day, then the rest in book order: the common book first,
+      companion books by locus, pages by index, events by text order),
+      anni the distinct years. Broken events are left out. Call
+      chronica_fontes_destruere at the end to free the table's own
+      piscina; the struct itself lives in your piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep a ChronicaTabula pointer across edits?
+    <responsum symbolum="chronica_tabula ChronicaTabula" via="lib/chronica_fontes.worklog.md">Only
+      until the next chronica_tabula call that rebuilds. chronica_tabula
+      runs conspectus_renovare, and if any listener reported a changed
+      key it builds a new table in a NEW piscina and frees the old one;
+      if nothing changed it returns the SAME pointer. So call it every
+      time you draw and do not hold its strings past that. Only the
+      changed book is recomputed; the others stay RECENS. Not tracked:
+      editing only a companion's note (its title) leaves titulus_libri
+      stale until a page in that book changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list the events of one person or place and where they were declared?
+    <responsum symbolum="chronica_res_personae chronica_res_loci chronica_declarationes ChronicaEntitas ChronicaNomenRes" via="include/chronica_fontes.h">chronica_res_personae(tabula,
+      titulus, piscina) and chronica_res_loci return a Xar of
+      ChronicaRes whose people= / place= equals the name exactly
+      (bytes, after trimming the title you pass, so " Moses " works).
+      chronica_declarationes(tabula, CHRONICA_PERSONA or
+      CHRONICA_LOCUS, titulus, piscina) returns ChronicaNomenRes. The
+      Xars are in your piscina but their strings point into the table,
+      so they die with it. tabula-&gt;personae and tabula-&gt;loca list
+      every name (declared and from events, merged) in byte order with
+      counts of events and declarations.</responsum>
+  </interrogatio>
+
+</interrogationes>

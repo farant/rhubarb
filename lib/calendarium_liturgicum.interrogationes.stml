@@ -1,0 +1,51 @@
+<interrogationes unitas="calendarium_liturgicum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out what feast and liturgical colour today is?
+    <responsum symbolum="calendarium_creare calendarium_obtinere_diem InformatioDiei Celebratio fasti_dies" via="include/calendarium_liturgicum.h">cal
+      = calendarium_creare(piscina); then info =
+      calendarium_obtinere_diem(cal, fasti_dies(2026, 12, 15), piscina)
+      (fasti_dies takes year, month 1-12, day). info-&gt;
+      celebratio_principalis is the day's main celebration (never NIHIL
+      when info is not), info-&gt;color_diei its colour,
+      info-&gt;celebrationes / numerus_celebrationum the whole list (the
+      day's own celebration first, then saints' days and memorials that
+      may be kept, optional ones flagged ad_libitum, memorials on a
+      privileged weekday flagged commemoratio), and info-&gt;cyclus the
+      Sunday cycle A/B/C, weekday cycle I/II and psalter week.
+      It returns NIHIL outside CALENDARIUM_ANNUS_PRIMUS (1970) to
+      CALENDARIUM_ANNUS_ULTIMUS (9999), for an invalid date, or when
+      memory runs out. Everything is allocated in the piscina;
+      calendarium_destruere does nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which calendar does this follow - old rite or new, universal or national?
+    <responsum symbolum="AnchoresMobiles CALENDARIUM_SANCTORALE_VIGENS calendarium_dies_obligationis" via="include/calendarium_liturgicum.h">The
+      ordinary form (General Roman Calendar of 1969) with the proper
+      calendar of the United States: Epiphany on the Sunday 2-8
+      January, Ascension and Corpus Christi moved to Sunday, Thanksgiving
+      among the anchors, and US holy days of obligation in
+      calendarium_dies_obligationis (Sundays excluded). The saints'
+      table is current to CALENDARIUM_SANCTORALE_VIGENS ("2026-02");
+      its source extract is probationes/fixa/liturgia/usccb_sanctorale.tsv.
+      Note gradus (GradusCelebrationis) is only for DISPLAY; precedence
+      is the separate ordo field (OrdoTabulae, the Universal Norms
+      table, smaller number wins).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the date of a movable feast such as Easter or Ash Wednesday in a given year?
+    <responsum symbolum="calendarium_anchorae calendarium_invenire_festum calendarium_cyclus_dominicalis" via="lib/calendarium_liturgicum.c">calendarium_anchorae(cal,
+      annus) returns an AnchoresMobiles for that CIVIL year with pascha,
+      feria_iv_cinerum, pentecoste, dominica_i_adventus, christus_rex
+      and the rest. For any named feast, calendarium_invenire_festum(cal,
+      titulus, annus) takes the exact full or short title and returns
+      its date that year (the new date if transferred), or a Dies of
+      0-0-0 when not found. Careful with the lectionary cycle:
+      calendarium_cyclus_dominicalis(annus) wants the LITURGICAL year,
+      i.e. the civil year in which it ENDS (Advent 2025 begins year
+      2026); calendarium_obtinere_diem computes that for you.</responsum>
+  </interrogatio>
+
+</interrogationes>

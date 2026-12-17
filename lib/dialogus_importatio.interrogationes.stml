@@ -1,0 +1,38 @@
+<interrogationes unitas="dialogus_importatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the dither import dialog for an image?
+    <responsum symbolum="importatio_visus_creare importatio_visus_initiare_sessionem dialogus_importatio_creare dialogus_importatio_obtinere_dialogum schirmata_aperire_dialogum" via="lib/schirmata.c include/dialogus_importatio.h">The
+      dialog holds only the controls (name field, presets, palette
+      grid, sliders, zoom, Abicere and Salvare buttons); the preview
+      lives in a separate ImportatioVisus. So first
+      importatio_visus_creare(piscina) and
+      importatio_visus_initiare_sessionem(visus, &amp;imago), then
+      dialogus_importatio_creare(piscina, visus), which returns NIHIL
+      if either argument is NIHIL (its piscina_allocare ends the
+      process rather than returning NIHIL when memory runs out). The name field
+      starts with visus-&gt;titulus. Hand the embedded base dialog,
+      dialogus_importatio_obtinere_dialogum(di), to
+      schirmata_aperire_dialogum. lib/schirmata.c does exactly this for
+      an image pasted from the clipboard. Everything is allocated in
+      the piscina you pass, so the dialog lives as long as that
+      arena.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the dithered pixels after the user confirms?
+    <responsum symbolum="dialogus_importatio_obtinere_fructum importatio_visus_obtinere_fructum DialogusFructus" via="lib/dialogus_importatio.c">When
+      the dialog's event handler returns DIALOGUS_CONFIRMATUS (Salvare
+      clicked, or Enter while the name field is not focused) call
+      dialogus_importatio_obtinere_fructum(di, &amp;indices,
+      &amp;latitudo, &amp;altitudo, &amp;titulus). It just forwards to
+      importatio_visus_obtinere_fructum: indices are palette indices,
+      latitudo times altitudo bytes, owned by the preview, and it
+      returns FALSUM when no data is available. Confirming copies the
+      typed name back into visus-&gt;titulus first. Escape or the
+      Abicere button return DIALOGUS_ABORTUS. Button clicks are seen
+      while drawing and acted on at the NEXT event, so a click
+      confirms one event later than it was drawn.</responsum>
+  </interrogatio>
+
+</interrogationes>

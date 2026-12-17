@@ -1,0 +1,32 @@
+<interrogationes unitas="moderamen_fons_forma">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a platform's float stick and trigger values into a reading?
+    <responsum symbolum="moderamen_forma_axis moderamen_forma_trahens moderamen_forma_bullae" via="lib/moderamen_fons_macos.m">moderamen_forma_axis
+      maps -1 to 1 onto -32767 to 32767, rounding to nearest, clamping
+      anything outside, and giving 0 for NaN and for -0.
+      moderamen_forma_trahens maps 0 to 1 onto 0 to 255 the same way
+      (NaN and negatives give 0). After filling the two triggers, pass
+      the button bits through moderamen_forma_bullae(bullae,
+      trahens_sinister, trahens_dexter): it erases whatever the
+      platform said about the two trigger buttons and sets each from
+      OUR threshold, value at least 64; other bits are unchanged. This
+      matters because macOS reports a trigger as pressed at 0.005. The
+      macOS source uses all three and the XInput mapping uses
+      moderamen_forma_bullae, so every platform agrees.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I fill a pad's family and title from the system's name?
+    <responsum symbolum="moderamen_forma_familia moderamen_forma_titulus ModeramenIdentitas" via="include/moderamen_fons_forma.h">moderamen_forma_familia(genus)
+      matches ASCII case-insensitively: xbox gives XBOX; dualshock,
+      dualsense or playstation give PLAYSTATION; switch, joy-con or
+      nintendo give NINTENDO; NIHIL or empty gives IGNOTA; anything
+      else ALIA. moderamen_forma_titulus(fons, titulus) writes all 64
+      bytes of the identity's titulus (unused bytes zero), truncates a
+      longer name at a UTF-8 character boundary, and returns the length
+      to store in tituli_longitudo; a 64-byte title has no NUL. A NIHIL
+      name gives length 0.</responsum>
+  </interrogatio>
+
+</interrogationes>

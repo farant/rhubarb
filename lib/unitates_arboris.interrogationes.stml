@@ -1,0 +1,31 @@
+<interrogationes unitas="unitates_arboris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load the code units of the real repository tree in my own tool?
+    <responsum symbolum="unitates_sutura_arboris unitates_legere UnitatesSutura" via="include/unitates_arboris.h tools/fabrica_unitates.c">Make
+      the seam with unitates_sutura_arboris(radix, piscina) and pass it
+      to unitates_legere(sutura, piscina, &amp;causa, NIHIL). radix is
+      the repository root; NIHIL means the current directory (git runs
+      with -C . and paths are read as given). A non-NIHIL radix is
+      copied into the piscina. The file list comes from 'git ls-files
+      -co --exclude-standard', so new files that are not ignored count
+      before they are committed; each file is read whole with filum.
+      The Unitates result keeps the seam and reads provenance lazily
+      through it, so the piscina must outlive the Unitates.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is this seam a separate library and not part of unitates.c?
+    <responsum symbolum="UnitatesSutura" via="include/unitates_arboris.h include/unitates.h">So
+      unitates.c stays a pure engine: tests hand it files from memory
+      through their own UnitatesSutura (two callbacks, plagulas_enumerare
+      and plagulam_legere), while the real consumers (bin/fabrica quid,
+      oratio vocabula) share this one git-plus-disk seam. It is not
+      named unitates_posix because aedilis resolves include/unitates.h
+      to lib/unitates_macos or lib/unitates_posix before lib/unitates.c,
+      so a file with that name would replace the core. If git fails or
+      exits non-zero, enumeration returns NIHIL; a file that does not
+      exist reads as FALSUM.</responsum>
+  </interrogatio>
+
+</interrogationes>

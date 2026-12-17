@@ -1,0 +1,34 @@
+<interrogationes unitas="gabc_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show a playable gabc chant in a vicus pane?
+    <responsum symbolum="gabc_visus_creare gabc_visus_textum_ponere gabc_visus_componere gabc_visus_pingere gabc_visus_pulsare GabcVisusPorta" via="lib/antiphonale.c lib/psalterium.c">Create
+      it once with gabc_visus_creare(piscina, ramus, actio, radix_id,
+      porta, latitudo, altitudo, margo_supra): ramus is your pane's
+      InsulaRamus, actio the action name that writes the pagina and
+      spatium fields, radix_id your root node id, porta the sound port
+      (NIHIL = muted; it is copied), 0 for default size. Hand it text
+      with gabc_visus_textum_ponere(visus, textus, continuare); the
+      text is copied. Each frame call gabc_visus_componere under your
+      root, gabc_visus_pingere into the Mandata, and while it sounds
+      gabc_visus_pulsare (gabc_visus_mora gives the 33 ms redraw
+      interval). The visus knows no keys: your pane maps keys to
+      gabc_visus_canere, _sistere, _syllabam_movere, _paginam_movere and
+      _spatium_movere. antiphonale.c and psalterium.c are the two
+      users.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the chart keep showing the old chant after I set new text?
+    <responsum symbolum="gabc_visus_textum_ponere gabc_visus_vexillum" via="include/gabc_visus.h">Bad
+      gabc (gabc_successus FALSUM) keeps the last good version on
+      screen and sets a banner linea:col: causa, readable with
+      gabc_visus_vexillum; any later good text clears it. A new version
+      is built in its own piscina before the old one is destroyed.
+      Text identical to the current version changes nothing.
+      continuare VERUM (antiphonale live edit) carries playback to the
+      same beat in the new version; FALSUM (psalterium tone change)
+      stops sound and clears the selection.</responsum>
+  </interrogatio>
+
+</interrogationes>

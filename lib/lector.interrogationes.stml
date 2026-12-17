@@ -1,0 +1,44 @@
+<interrogationes unitas="lector">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a particular book, or a chapter and page, in the reader pane?
+    <responsum symbolum="lector_argumentum_ponere lector_locus" via="include/lector.h lib/vicus_applicatio.c">In
+      vicus, $epubs opens the library and $epubs(X) passes X to
+      lector_argumentum_ponere. X can be a bare book id (opens the book
+      at its saved position), a route URI such as lector/bibliotheca or
+      lector/pagina/ID?caput=4&amp;pagina=2, or empty (the library). A
+      bad route or unknown book returns FALSUM and changes nothing.
+      lector_locus gives the current route in the same form, so it can
+      be stored and replayed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are the views and keys of the lector pane?
+    <responsum symbolum="lector_componere LectorMontatio" via="include/lector.h project-specs/lector-spec.md">Library:
+      one line per book with progress (new, or a percent); j k select,
+      [ ] page, Enter opens the book at its position. Contents: the
+      chapters, Enter opens a chapter at its first page, Esc back. Page:
+      [ ] turn pages across chapters, t contents, s sentence view, f
+      favourites, Esc to contents. Sentence: one sentence in the middle;
+      j k step, J join with the next, * toggle favourite, i split mode,
+      s or Esc back to the page. Every move writes the book position,
+      the first sentence starting on the page. If the saved position
+      cannot be found the chapter opens at its start with the note
+      position not found.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mount the reader in a host other than vicus?
+    <responsum symbolum="lector_montare lector_componere lector_semitam_secuta LectorMontatio lector_bibliotheca_aperire" via="include/lector.h">Open
+      a LectorBibliotheca once (lector_bibliotheca_aperire) and share
+      it between panes. Call lector_montare(&amp;m, piscina, intern,
+      repo, id, bibliotheca, latitudo, altitudo, systemata) to mount
+      under a lector element with that id; 0 for width or height means
+      the default size and systemata may be NIHIL. Register
+      lector_componere as the compositor with the LectorMontatio as
+      ctx. Set m.notas_habet if your host keeps notes per place
+      (NIHIL = no notes); the pane then shows a pilcrow mark in the
+      footer where notes exist.</responsum>
+  </interrogatio>
+
+</interrogationes>

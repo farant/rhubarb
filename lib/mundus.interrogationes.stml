@@ -1,0 +1,59 @@
+<interrogationes unitas="mundus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a body walk around a level?
+    <responsum symbolum="Mundus MundusCorpus mundus_corpus_ponere mundus_gradi mundus_solum_struere MUNDUS_CORPORIS_RADIUS" via="probationes/probatio_mundus.c">Build
+      the walk table first (mundus_solum_struere on the finished level
+      statue), then fill a Mundus with that solum, your array of
+      MundusCorpus and their count. Set each body's radius yourself
+      (MUNDUS_CORPORIS_RADIUS is 0.5) BEFORE placing it:
+      mundus_corpus_ponere reads c-&gt;radius to test the spot but never
+      sets it, and leaves facies, intent and forma alone too. It
+      returns FALSUM and changes nothing if the body cannot stand
+      there; on success it writes x, z and the ground height y and
+      clears the motion clocks. To walk, set intendit VERUM and a
+      direction in intentum_x / intentum_z (length is ignored, so a
+      diagonal is not faster), then call mundus_gradi(m, dt) once per
+      frame with dt in seconds.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did my body barely move after a long pause between frames?
+    <responsum symbolum="mundus_gradi MUNDUS_GRADUS_MAXIMUS MUNDUS_CELERITAS" via="lib/mundus.worklog.md">mundus_gradi
+      clamps dt to [0, MUNDUS_GRADUS_MAXIMUS], which is 0.1 s, on
+      purpose: a stall of seconds moves a body at most 0.4 units
+      (MUNDUS_CELERITAS is 4 units per second), not 20. A negative or
+      NaN dt counts as 0: nothing moves and movetur becomes FALSUM.
+      If you want to catch up real time, call it several times with
+      slices of at most 0.1 s.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a body slide along a wall instead of sticking to it?
+    <responsum symbolum="mundus_gradi MUNDUS_PASSUS mundus_solum_licet" via="lib/mundus.worklog.md">The
+      step's travel is cut into pieces of at most MUNDUS_PASSUS (1/8
+      unit). Each piece is tried whole with mundus_solum_licet, then
+      along x only, then along z only; the first that is allowed is
+      taken, and if none is the body stops for this step. The facing
+      still turns toward the intent (the short way round, 720 degrees
+      a second) while the body is blocked, so pushing into a wall
+      still shows which way the player pushes. Bodies do not block
+      each other at this stage.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are tempus_motus, tempus_quietis and transitus_restat for?
+    <responsum symbolum="MundusCorpus MUNDUS_TRANSITUS mundus_quadrum_pingere">They
+      are the animation clocks the renderer reads. tempus_motus counts
+      seconds of unbroken movement (the walk cycle's time) and is 0
+      while the body rests; tempus_quietis counts seconds of rest (the
+      idle cycle's time) and is 0 while it moves. On the step where
+      movetur changes, transitus_restat becomes MUNDUS_TRANSITUS (0.12
+      s) and tempus_prius keeps the time of the cycle being left; on
+      later steps transitus_restat falls by dt down to 0.
+      mundus_quadrum_pingere uses them to cross-fade the old pose into
+      the new one. mundus itself never reads forma: it is the caller's
+      index into its array of shapes.</responsum>
+  </interrogatio>
+
+</interrogationes>

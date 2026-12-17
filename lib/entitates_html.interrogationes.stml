@@ -1,0 +1,49 @@
+<interrogationes unitas="entitates_html">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I decode one HTML character reference like &amp;amp; or &amp;#x41; in a buffer?
+    <responsum symbolum="entitates_html_decoquere" via="include/entitates_html.h">Call
+      entitates_html_decoquere(fons, ab, ad, in_attributo, exitus,
+      &amp;longitudo, &amp;post) where fons[ab] is the '&amp;' and ad is
+      the end of the text (exclusive). exitus must hold at least 8
+      bytes; on VERUM it gets the UTF-8 bytes (not NUL-terminated),
+      longitudo their count and post the index just after the
+      reference (after the ';' when there is one). FALSUM means no
+      reference: keep the '&amp;' as a literal and move on. It is the
+      full HTML5 rule: numeric forms with or without ';', 0 or above
+      0x10FFFF or a surrogate become U+FFFD, 0x80-0x9F map to
+      Windows-1252 where the table has a mapping, '&amp;#' with no digit
+      is not a reference; named forms take the LONGEST match, so
+      '&amp;notit;' decodes as the legacy '&amp;not' followed by 'it;'.
+      Pass in_attributo VERUM inside an attribute value: then a legacy
+      name (no ';') followed by '=' or a letter or digit is left
+      undecoded.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look up a named entity exactly, without the longest-match rule?
+    <responsum symbolum="entitates_html_quaerere EntitasHtml" via="include/entitates_html_tabula.h">Call
+      entitates_html_quaerere(titulus, mensura) with the name bytes and
+      their length; include the ';' if you want the ';' form ("amp;"
+      is 4 bytes), since the table holds both "amp;" and the legacy
+      "amp" as separate entries. It is a binary search over the
+      generated table and returns a pointer into static data (nothing
+      to free) or NIHIL, also for mensura 0. The entry's octeti are the
+      UTF-8 bytes (NUL-terminated) and mensura their count, 1 to 6
+      bytes, since some names give two code points. This is what the
+      CommonMark reader uses, because CommonMark only accepts a name
+      with ';' exactly.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I refresh the entity table after WHATWG adds names?
+    <responsum via="tools/entitates_html_generare.sh lib/entitates_html_tabula.c" imperium="tools/entitates_html_generare.sh -probare">The
+      table in lib/entitates_html_tabula.c is GENERATED from WHATWG
+      entities.json (through Python's html.entities) by
+      tools/entitates_html_generare.sh; never edit it by hand. Run the
+      script with -probare to check whether the committed table is
+      current. The table is sorted by the byte order of the names,
+      which entitates_html_quaerere's binary search depends on.</responsum>
+  </interrogatio>
+
+</interrogationes>

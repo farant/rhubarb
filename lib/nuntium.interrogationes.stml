@@ -1,0 +1,50 @@
+<interrogationes unitas="nuntium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a message and read it back field by field?
+    <responsum symbolum="nuntium_scriptor_creare nuntium_scribere_varint nuntium_scribere_chorda nuntium_scriptor_datum nuntium_lector_creare nuntium_legere_field nuntium_legere_varint nuntium_legere_chorda nuntium_saltare_field nuntium_lector_error" via="include/nuntium.h probationes/probatio_nuntium.c">Writing:
+      nuntium_scriptor_creare(piscina, capacitas_initialis), then one
+      nuntium_scribere_* call per field with your own tag number
+      (varint, svarint for negative numbers, 32bit, 64bit, f32, f64,
+      chorda, bytes, nuntium). Each returns FALSUM on failure. Take the
+      bytes with nuntium_scriptor_datum; that chorda points into the
+      writer's buffer and is valid until nuntium_scriptor_purgare (or a
+      later write that grows the buffer). Reading:
+      nuntium_lector_creare(piscina, datum), then loop on
+      nuntium_legere_field(lector, pointer to tag, pointer to
+      wire_type) until it returns FALSUM; switch on tag, call the
+      matching nuntium_legere_* function, and call
+      nuntium_saltare_field(lector, wire_type) for tags you do not
+      know. After the loop check nuntium_lector_error: FALSUM from
+      legere_field means either the end or an error. nuntium_legere_chorda
+      and nuntium_legere_bytes do not copy; the result points into the
+      input, so the input must outlive it. The format is protobuf-style
+      (tag shifted left 3, OR wire type) but there is no schema here;
+      see nuntium_schema for that.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I nest one message inside another?
+    <responsum symbolum="nuntium_scribere_nuntium nuntium_legere_nuntium nuntium_scriptor_datum nuntium_lector_creare" via="probationes/probatio_nuntium.c">Write
+      the inner message with its own NuntiumScriptor, take its bytes
+      with nuntium_scriptor_datum, and pass that chorda to
+      nuntium_scribere_nuntium(outer, tag, inner_bytes); it is stored
+      length-delimited. To read, nuntium_legere_nuntium(lector) returns
+      a chorda of the inner bytes (no copy); make a second lector over
+      it with nuntium_lector_creare and read it the same way.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I feed the reader bytes from an untrusted source?
+    <responsum symbolum="nuntium_legere_bytes nuntium_saltare_field" via="lib/nuntium.c">Not
+      yet. For length-delimited fields the reader casts the decoded
+      length to i32 (unsigned 32-bit) and checks positio + length
+      against the input size in 32-bit arithmetic. A hostile length
+      prefix near 2^32 wraps that sum, passes the check, and the reader
+      then hands back a chorda (or advances positio) far outside the
+      buffer. Truncated input and unknown wire types are caught (the
+      lector error flag is set), but treat this reader as safe only for
+      bytes you wrote yourself.</responsum>
+  </interrogatio>
+
+</interrogationes>

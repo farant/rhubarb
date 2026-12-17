@@ -1,0 +1,45 @@
+<interrogationes unitas="stml_html">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn an STML page into an HTML file?
+    <responsum symbolum="stml_html_vertere StmlHtmlResultus stml_legere stml_expandere stml_distribuere" via="tools/stml.c" imperium="bin/stml vertere">Run
+      the full chain first: stml_legere, then stml_expandere, then
+      stml_distribuere, and pass the DOCUMENT root to
+      stml_html_vertere(radix, piscina). Check successus; html is the
+      whole document with &lt;!DOCTYPE html&gt; added automatically.
+      There is no tag vocabulary or translation table: you write HTML
+      tags in STML syntax and only syntax differs. Void elements (br,
+      img, meta ...) come out bare and every other element always as a
+      pair (&lt;div&gt;&lt;/div&gt;, never &lt;div/&gt;). HTML validity
+      is never judged: a doubled &lt;body&gt; is emitted as written.
+      bin/stml vertere does the same chain from the shell.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the converter refuse my document?
+    <responsum symbolum="StmlHtmlVitium stml_html_vitium_titulus" via="include/stml_html.h">Every
+      refusal is loud and the first one wins; html is then EMPTY, never
+      partial. vitium says which and detail names the offending tag,
+      attribute or entity; stml_html_vitium_titulus(vitium) gives a
+      printable name. Causes: a processing instruction, an unresolved
+      transclusion, an augmentation, a dotted tag name, an empty tag
+      name, a void element with children, script or style written
+      without '!' (raw), an entity like &amp;word; in text (write the
+      character itself), an attribute ="true" that is not boolean, an
+      attribute element outside the prefix, or memory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I emit raw HTML or just a fragment without a doctype?
+    <responsum symbolum="stml_html_vertere_liberos" via="lib/stml_html.worklog.md">Raw
+      bytes: wrap them in &lt;crudum!&gt;...&lt;/crudum&gt; and they are
+      emitted as they are with no tag around them; the name must carry
+      the '!'. Fragment: stml_html_vertere_liberos(parens, piscina,
+      litteralis) emits the children of an element without a doctype,
+      same rules otherwise. Pass litteralis VERUM for a tree made by a
+      parser rather than read from STML source (for example markdown):
+      then '&amp;' in text is always escaped instead of refused, and
+      written attributes are escaped too.</responsum>
+  </interrogatio>
+
+</interrogationes>

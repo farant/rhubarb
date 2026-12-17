@@ -1,0 +1,63 @@
+<interrogationes unitas="tls13">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a TLS 1.3 connection in application code?
+    <responsum symbolum="TlsVectura tls_vecturam_eligere tls_versio tls_protocollum" via="include/tls.h lib/tls_tls13.c">Go
+      through tls.h, not this header. Since 2026-10-16 TLS_VECTURA_TLS13
+      is the house default, so a TlsOptiones left at its ordinary
+      vectura already uses this client (the environment variable
+      RHUBARB_TLS = bearssl, securetransport or tls13 overrides it per
+      connection). lib/tls_tls13.c is the transport that moves bytes
+      between this machine and a TcpConnexio. A server that answers as
+      TLS 1.2 is finished by BearSSL on the SAME connection after the
+      DOWNGRD check, unless TlsOptiones.sine_descensu is VERUM, which
+      gives TLS_ERROR_HANDSHAKE "hospes solum TLS 1.2". tls_versio
+      reports 0x0304 or 0x0303.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I drive the tls13 machine myself, without sockets?
+    <responsum symbolum="tls13_machina_creare tls13_machina_status tls13_recorda_exitus tls13_recorda_exitus_ack tls13_recorda_introitus tls13_recorda_introitus_ack tls13_data_exitus tls13_data_exitus_ack tls13_data_effundere tls13_data_introitus tls13_data_introitus_ack" via="lib/tls_tls13.c">Create
+      it with tls13_machina_creare(optiones, piscina); the ClientHello
+      is already waiting. Then loop on tls13_machina_status bits:
+      TLS13_RECORDA_MITTENDA means send tls13_recorda_exitus bytes and
+      ack what was sent; TLS13_RECORDA_EXSPECTAT means read into the
+      space tls13_recorda_introitus gives (capacity 0 = it takes
+      nothing now) and ack the count. After our Finished,
+      TLS13_DATA_MITTI_POSSUNT: write plaintext into tls13_data_exitus,
+      ack, then tls13_data_effundere seals it into records (nothing is
+      sealed until then). Received plaintext stays in the buffer until
+      you read tls13_data_introitus and ack it: drain until the status
+      no longer says TLS13_DATA_ADSUNT. tls13_machina_claudere seals a
+      close_notify. Everything lives in your piscina; buffers are fixed
+      at one maximum record each way.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out why a handshake failed?
+    <responsum symbolum="tls13_machina_error Tls13Error Tls13ErrorCodex tls13_machina_creare">tls13_machina_error
+      returns a Tls13Error: codex (SOLUM_1_2 the server answered as
+      1.2, FIDUCIA trust refused, SUBSCRIPTIO bad CertificateVerify,
+      FINIS bad server Finished, FORMA malformed, PARAMETRUM not
+      offered, MAC broken AEAD, MOLES record too large, ALERTA_RECEPTA
+      a fatal alert from the peer, ENTROPIA the system seed failed), a
+      causa, and the alert number sent or received (0 none). After an
+      error the status is 0 once nothing remains to send.
+      tls13_machina_creare itself returns NIHIL only when the piscina
+      runs out or a fixed hello is too long.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I plug in my own certificate check and random source?
+    <responsum symbolum="Tls13Optiones Tls13Fiducia Tls13Fors fiducia_iudicare">Yes,
+      both are callbacks in Tls13Optiones. fiducia has the shape of
+      fiducia_iudicare without the anchor (bind the anchor in
+      fiducia_datum); verificare FALSUM skips trust entirely. fors NIHIL
+      means HMAC-DRBG seeded from the system. Tests that supply a fixed
+      fors must follow the order in the header: x25519 private key
+      first, then client random and session id (only without a fixed
+      hello), then a P-256 key after a HelloRetryRequest that asks for
+      it. salutationes_fixae exists for tests only.</responsum>
+  </interrogatio>
+
+</interrogationes>

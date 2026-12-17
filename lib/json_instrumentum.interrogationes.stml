@@ -1,0 +1,45 @@
+<interrogationes unitas="json_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read one field out of JSON in a shell script or hook without jq?
+    <responsum symbolum="json_instrumentum_legere" via="include/json_instrumentum.h" imperium="bin/ferramenta json legere">Run
+      bin/ferramenta json legere tool_input.file_path [ordinarium] with
+      the JSON on stdin. The path is dotted and array indices are
+      numbers (a.b.0.c). A string value is written RAW: no quotes,
+      escapes decoded. A number, boolean, object or array is written as
+      compact JSON. A missing value or null writes the default if you
+      gave one, otherwise nothing at all. Any non-empty output ends with
+      a newline. From C, call json_instrumentum_legere(introitus, via,
+      ordinarium, &amp;exitus, &amp;causa, piscina); pass NIHIL as
+      ordinarium for no default. Invalid JSON returns
+      JSON_INSTRUMENTUM_DEFECTUS with causa naming the line and
+      column.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a small JSON object from key=value pairs?
+    <responsum symbolum="json_instrumentum_condere" via="lib/json_instrumentum.c" imperium="bin/ferramenta json condere">Run
+      bin/ferramenta json condere a.b=textus a.c=alius. The part before
+      the FIRST = is the key; dots nest objects, so that example gives
+      {"a":{"b":"textus","c":"alius"}}. Everything after the first = is
+      the value (empty is allowed) and the value is ALWAYS a string:
+      there is no way to write a number, boolean or array. Keys keep the
+      order of the arguments, output is compact with a trailing newline,
+      and JSON escaping is done for you. Bytes that are not valid UTF-8
+      become U+FFFD so the output is always valid JSON. Refused with
+      JSON_INSTRUMENTUM_DEFECTUS and a causa: a pair without =, an empty
+      key or empty dotted segment, a key segment of 256 bytes or more,
+      the same key given twice, or a key that would need both a value
+      and children.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use jq filter syntax with bin/ferramenta json?
+    <responsum symbolum="json_instrumentum_legere json_instrumentum_condere" via="include/json_instrumentum.h">No.
+      The tool exists only to replace the two things the .claude/hooks
+      used jq for (jq is on macOS but not on Linux or Windows): reading
+      one value at a dotted path and building an object from key=value
+      pairs. It has no filters, pipes, selectors or arithmetic.</responsum>
+  </interrogatio>
+
+</interrogationes>

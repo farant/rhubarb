@@ -1,0 +1,30 @@
+<interrogationes unitas="scriba_actiones">
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is text I am typing in scriba insert mode not saved immediately?
+    <responsum symbolum="scriba_gestum_ponere scriba_pagina_clavis SCRIBA_QUIES_MS" via="include/scriba_actiones.h lib/scriba_actiones.c">Keys
+      edit a working sheet (the gesture held in Motus), not the document.
+      In normal and visual mode the change is flushed as soon as the key
+      finishes. In insert mode the gesture is flushed only after
+      SCRIBA_QUIES_MS (1000 ms) with no key, or at once on Esc, which also
+      closes the insertion. The first chunk of an insertion is one simple
+      act and later chunks are joined to it, so u in normal mode undoes the
+      whole insertion; u and Ctrl-R go to the document history, and the
+      working sheet is then rebuilt from the projection.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hook scriba up so a yank reaches the system clipboard?
+    <responsum symbolum="ScribaActiones scriba_actiones_initiare scriba_actiones_registrare" via="lib/scriba_actiones.c">After
+      scriba_actiones_initiare(sa, doc, piscina) and
+      scriba_actiones_registrare(reg, sa), set sa.textum_exportare to a
+      function taking (ctx, chorda textus) and sa.exportare_ctx to its
+      context. Whenever the register is written (yy, y in visual, dd, d in
+      visual, even the same text again) that function is called with the
+      lines joined by a newline, no trailing newline, and the common
+      indentation of the non-empty lines removed. Leave it NIHIL in tests
+      and in the terminal. Note that input bytes of 0x80 and above are
+      ignored in this version (the sheet is bytes).</responsum>
+  </interrogatio>
+
+</interrogationes>

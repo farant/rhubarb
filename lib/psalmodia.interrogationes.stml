@@ -1,0 +1,48 @@
+<interrogationes unitas="psalmodia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set a pointed psalm text to a psalm tone and get gabc?
+    <responsum symbolum="psalmodia_aptare psalmodia_gabc_scribere psalmodia_admonitiones_scribere psalmodia_signum_invenire toni_psalmorum_infixum_textus PsalmodiaOptiones" via="tools/auditio.c musica/psalmi" imperium="bin/auditio -psalmus musica/psalmi/116.txt -signum 8G">Load
+      the tone table (psalmodia_tabulam_legere on
+      toni_psalmorum_infixum_textus(piscina), the table built into the
+      binary), find the ending with psalmodia_signum_invenire(tabula,
+      signum, a pointer to a tonus pointer, causa) for a label like 8 G,
+      then psalmodia_aptare(tonus, terminatio, textus, optiones,
+      piscina) and psalmodia_gabc_scribere(psalmus, optiones, exitus).
+      optiones may be NIHIL or a zeroed PsalmodiaOptiones (titulus,
+      sine_gloria, antiqua, canticum, sine_intonatione). Gloria Patri is
+      appended unless sine_gloria. _psalmum_aptare in tools/auditio.c is
+      the whole recipe. The psalm's syllables point into your text and
+      tone, so keep both alive. From the shell: auditio -psalmus x.txt
+      -signum 8 G (quote the label).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does a pointed psalm text file look like?
+    <responsum symbolum="psalmodia_aptare" via="musica/psalmi include/psalmodia.h">UTF-8,
+      one verse per line; blank lines and lines starting with % are
+      skipped; a leading verse number is dropped (numbers are
+      re-added). Put * at the mediation (once per verse) and a dagger
+      or + at the flex (once, before *). Mark accents with acute vowels
+      as in the books; a hyphen forces syllable breaks (E-u-o-u-a-e)
+      and a diaeresis makes a hiatus (Israel with diaeresis). A word of
+      three or more syllables with no acute gets a warning naming it
+      and is fitted as if unaccented, never guessed. A fixed list of
+      Hebrew words (Israel, Jacob, Sion, David ...) is recognised in
+      lib/psalmodia.c. The 150 psalms are in musica/psalmi.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can psalmodia_aptare fail on a badly pointed text?
+    <responsum symbolum="psalmodia_aptare PsalmodiaAdmonitio psalmodia_admonitiones_scribere">It
+      returns NIHIL only when memory runs out. Any bytes give a psalm
+      plus warnings (admonitiones) with 1-based line and column, the
+      column counted in UTF-8 characters, printed by
+      psalmodia_admonitiones_scribere as via:linea:columna: causa. A
+      verse with no * gets a warning and is fitted as a second
+      half-verse; gabc characters in the text are warned about and left
+      out. The gabc is always written, warnings or not, and every
+      output reads through gabc_legere without a VITIUM (tested).</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,46 @@
+<interrogationes unitas="cyclotomia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I evaluate a Laurent polynomial such as a Jones polynomial at a root of unity, exactly?
+    <responsum symbolum="cyclotomia_creare cyclotomicus_ex_polynomio cyclotomicus_ad_chordam CYCLOTOMIA_ORDO_MAXIMUS" via="include/cyclotomia.h probationes/probatio_cyclotomia.c lib/cyclotomia.worklog.md">Make
+      the ring once with cyclotomia_creare(n, piscina) for Z[zeta_n]; n
+      runs from 1 to CYCLOTOMIA_ORDO_MAXIMUS (1000), NIHIL otherwise.
+      It builds a table of zeta^k in the power basis, so memory grows
+      with n times phi(n) (about 6 MB for n = 840). Then
+      cyclotomicus_ex_polynomio(ring, p, k, piscina, pointer to result)
+      substitutes zeta^k for the variable (negative exponents allowed)
+      and reduces; for example V(i) is k = 2 in the ring for n = 8.
+      Coefficients are Magnus (bignum), so nothing overflows, and the
+      form is canonical (degree below phi(n)), so equal values have
+      equal representations. cyclotomicus_ad_chordam prints it in z,
+      for example z^3 - 2z + 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I compare or test elements using the decimal value from cyclotomicus_ad_ostendendum?
+    <responsum symbolum="cyclotomicus_ad_ostendendum cyclotomicus_aequalis cyclotomicus_est_radix cyclotomicus_norma cyclotomicus_modulus_quadratus" via="include/cyclotomia.h">No.
+      cyclotomicus_ad_ostendendum is for display only: it uses f64
+      cos and sin inside, cancellation is silent, and it returns text
+      on purpose so it cannot slip into comparisons. Make decisions
+      with the exact functions: cyclotomicus_aequalis,
+      cyclotomicus_est_integer, cyclotomicus_est_radix (is it plus or
+      minus zeta^k, with the exact k), cyclotomicus_norma and
+      cyclotomicus_vestigium (both exact integers),
+      cyclotomicus_modulus_quadratus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did my comparison return FALSUM, or my result print as invalidum?
+    <responsum symbolum="cyclotomicus_est_validum cyclotomicus_aequalis Cyclotomicus" via="include/cyclotomia.h">Every
+      element carries the ring it belongs to. Mixing elements from two
+      different rings (say zeta_8 and zeta_16) does not convert: the
+      arithmetic returns an INVALID element (its ring is NIHIL), which
+      spreads through later operations like NaN, and
+      cyclotomicus_aequalis returns FALSUM for different rings. Test
+      with cyclotomicus_est_validum. To move an element of Z[zeta_8]
+      into Z[zeta_16], substitute explicitly:
+      cyclotomicus_ex_polynomio(ring16, a.p, 2, ...), since zeta_8 =
+      zeta_16 squared.</responsum>
+  </interrogatio>
+
+</interrogationes>

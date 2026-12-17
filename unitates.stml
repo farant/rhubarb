@@ -29,6 +29,13 @@
        GENERATUM); numquam tangitur, iudices domus eam non iudicant.
        Per nomen plagulae, ante 'fons' (decretum …0X3C2, 2026-10-26) -->
   <munus titulus="testimonium" plagula="demo-snapshot.c"/>
+  <!-- libellus = tessera operis aut vitii in issues/ (NNNNN-slug.md):
+       acta agentium, identificatoribus et sigillis commissionum plena,
+       non prosa domus. Ante 'documentum', ne iudex prosa_anglica eos
+       numeret: DCCCLXXXIII plagulae tectum prosae (XXX %) ad 30.3 %
+       tulerunt (fusio origin/main 2026-12-16; Franus: "Exclude
+       issues/"). Nullus iudex libellos hodie iudicat. -->
+  <munus titulus="libellus"    segmentum="issues"/>
   <munus titulus="fixtura"     segmentum="fixa"/>
   <munus titulus="assets"      segmentum="assets" segmenti_suffixum="_assets"/>
   <!-- amalgama = productum distribuendum (generatum + capita vanilla manu

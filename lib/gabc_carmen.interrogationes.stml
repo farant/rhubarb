@@ -1,0 +1,44 @@
+<interrogationes unitas="gabc_carmen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a gabc chant into a playable carmen?
+    <responsum symbolum="gabc_carmen_formam_ordinariam gabc_carmen_scribere gabc_relationem_scribere GabcCarmenForma GabcCarmenRelatio" via="tools/auditio.c" imperium="bin/auditio -gabc">Parse
+      with gabc_legere, then fill a GabcCarmenForma with
+      gabc_carmen_formam_ordinariam (not strict, highest note at MIDI 65
+      = F4, do_fixum -1, tempus 80, empty title and instrument) and call
+      gabc_carmen_scribere(cantus, forma, piscina, exitus, relatio). The
+      output is ONE carmen element as text, without the surrounding
+      carmina element, so wrap it before carmina_legere. It returns
+      FALSUM if the chant has a VITIUM or no notes, if strictus is set
+      and something had to be approximated, or on no memory; the
+      relatio is always filled, and gabc_relationem_scribere explains
+      it. auditio -gabc x.gabc does all of this from the shell (-do F4
+      sets the pitch of do).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which gabc note is sounding at a given beat, to highlight it?
+    <responsum symbolum="GabcNexus GabcCarmenRelatio gabc_carmen_scribere" via="lib/gabc_visus.c">Use
+      relatio.nexus after gabc_carmen_scribere: one GabcNexus per carmen
+      note, in start order, with initium and longitudo in pulses (960
+      per quarter), the first gabc note index and how many tied notes
+      it covers, the syllable, the neume element, and the source
+      line:column. Breaths have no line. gabc_visus uses this to light
+      up the syllable while the chant plays.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do some notes come out longer than an eighth?
+    <responsum symbolum="gabc_carmen_scribere" via="include/gabc_carmen.h">The
+      converter applies a Solesmes-style rhythm (the old salve.py rules,
+      pinned in probationes/fixa/gabc/salve_py_notae.tsv): every note
+      is an eighth, a mora dot makes a quarter, an episema without a
+      dot makes a dotted eighth, the note before a quilisma in the same
+      syllable is lengthened, and unison notes in the same syllable
+      with no division between them (bivirga, tristropha, pressus) are
+      summed into one note. Rhythmic signs it does not sound (ictus,
+      r1-r5, liquescence) are counted in relatio.signa, never treated
+      as approximations.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,48 @@
+<interrogationes unitas="nundinae_apple">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an authenticated App Store Connect API call?
+    <responsum symbolum="nundinae_apple_configurationem_legere nundinae_apple_aperire nundinae_apple_vocare nundinae_apple_claudere NundinaeAppleResponsum" via="include/nundinae_apple.h">First
+      call nundinae_apple_configurationem_legere(via, &amp;c, &amp;causa,
+      p). It reads an STML file whose root is &lt;nundinae_apple
+      clavis_id= emissor= turma= via_clavis=/&gt;, and a leading ~/ in
+      via_clavis becomes $HOME. Then nundinae_apple_aperire(&amp;n,
+      &amp;c, &amp;causa, p) reads the .p8 key through
+      tessera_clavem_legere. It refuses a key file whose mode is wider
+      than 0600, and a key path that is empty or 512 bytes or longer.
+      Then call nundinae_apple_vocare(&amp;n, methodus, via, corpus_json,
+      p) with a path like /v1/apps?limit=1, or a full links.next URL.
+      An empty corpus_json sends no body. The JWT is made and renewed
+      for you when 120 s or less remain. Check successus (2xx), status
+      (0 means the transport failed), corpus (parsed JSON or NIHIL),
+      and causa and codex on failure. Call nundinae_apple_claudere(&amp;n)
+      at the end: it zeroes the key in memory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does every request fail even though the key is right?
+    <responsum symbolum="nundinae_apple_statum_probare NUNDINAE_APPLE_CODEX_PACTUM" via="include/nundinae_apple.h">Usually
+      an agreement in App Store Connect has not been accepted or has
+      expired. Apple then refuses EVERY request with the error code
+      NUNDINAE_APPLE_CODEX_PACTUM
+      (FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED).
+      nundinae_apple_statum_probare(n, &amp;r, p) sends the lightest
+      request, GET /v1/apps?limit=1, and returns VERUM when the account
+      works. On FALSUM, compare r.codex with that constant to tell a
+      missing agreement from other errors.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a failed POST be retried automatically?
+    <responsum symbolum="nundinae_apple_iterandum NUNDINAE_APPLE_CONATUS" via="lib/nundinae_apple.c">No.
+      nundinae_apple_iterandum allows a retry only for GET, and only
+      after status 429, 500 to 504, or a broken transport, so writes
+      are never repeated blindly. A GET is tried at most
+      NUNDINAE_APPLE_CONATUS (3) times. The waits come from the table
+      1, 4, 16 s, but with three tries only the first two are used.
+      The header lists all three. A Retry-After header replaces the
+      wait, kept between 1 and 60 s. Error causes hold the method,
+      path, status and Apple's error, never the token or the headers.</responsum>
+  </interrogatio>
+
+</interrogationes>

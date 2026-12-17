@@ -1,0 +1,53 @@
+<interrogationes unitas="libro_paginarum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a multi-page editor and move between pages?
+    <responsum symbolum="libro_creare libro_navigare_ad libro_retro libro_pagina_currens LibroPaginarum" via="include/libro_paginarum.h">Call
+      libro_creare(ctx) with a ContextusWidget that has piscina and
+      intern set; it returns NIHIL otherwise (piscina_allocare exits
+      the process if memory runs out).
+      The header example shows libro_creare(piscina, intern), but the
+      real function takes only ctx. All pages are allocated in
+      ctx-&gt;piscina and the first page exists at once. Then call
+      libro_navigare_ad(libro, index). A negative index becomes 0, and
+      an index of LIBRO_MAXIMUS_PAGINARUM (100) or more becomes 99.
+      Going past the last page creates every page up to that index.
+      Each move pushes the old page onto a 32-entry history (the oldest
+      entry drops when full), and libro_retro pops it without pushing.
+      libro_pagina_proxima, libro_pagina_prior and libro_pagina_ultima
+      are shortcuts. libro_pagina_currens gives the Pagina* to draw or
+      feed events to.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I name a page and jump to it by name?
+    <responsum symbolum="libro_pagina_nova libro_pagina_nominare libro_navigare_ad_nomen libro_pagina_nomen" via="lib/libro_paginarum.c">Use
+      libro_pagina_nova(libro, nomen_) to add a named page at the end
+      (NIHIL for no name); it returns the new index, or -1 when the book
+      is full at 100 pages. To name an existing
+      page use libro_pagina_nominare(libro, index, nomen_), where NIHIL
+      removes the name. Names are interned in ctx-&gt;intern, so your
+      string can be temporary. libro_navigare_ad_nomen(libro, nomen_)
+      interns the name, compares pointers, and moves to the first page
+      with that name. It returns FALSUM if none matches. Note that
+      libro_pagina_nominare saves the page to the repository when one
+      is set, but libro_pagina_nova does not.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the pages save themselves to the entity repository?
+    <responsum symbolum="libro_marcare_immundum libro_salvare_si_immundum libro_salvare_paginam libro_carcare libro_tractare_eventum" via="lib/libro_paginarum.c">Yes,
+      when ctx-&gt;repo is not NIHIL. With no repo every save and load
+      call returns FALSUM, or does nothing. libro_tractare_eventum
+      marks the book dirty when a key press changed the page.
+      libro_salvare_si_immundum, called from your loop, saves the
+      current page once 2 seconds have passed since the last change.
+      Moving to another page also saves the page you leave. Each page
+      is stored as an entity of kind LibroPagina, tagged #LibroPagina,
+      with an ordo property for its index. libro_carcare finds those
+      entities by tag, creates pages up to the highest ordo, and loads
+      titulus and contentum. It returns VERUM when there is nothing to
+      load.</responsum>
+  </interrogatio>
+
+</interrogationes>

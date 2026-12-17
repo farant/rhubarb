@@ -1,0 +1,38 @@
+<interrogationes unitas="http2_forma">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse HTTP/2 frames from a byte buffer?
+    <responsum symbolum="http2_formam_legere Http2Forma Http2Iudicium">Call
+      http2_formam_legere(datum, n, forma_maxima, &forma,
+      &iudicium) repeatedly. It returns the bytes consumed, 0 when the
+      frame is not complete yet. forma.contentum points into your
+      buffer and already excludes padding and HEADERS priority fields;
+      forma.longitudo is the whole payload including padding, which
+      is what flow control charges. iudicium.bona FALSUM gives an
+      Http2Error codex and whether it is a connection error (GOAWAY) or
+      only the stream (RST_STREAM); the codec judges, the caller acts.
+      Unknown frame types are bona and should be skipped.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does an oversized frame consume only nine bytes?
+    <responsum symbolum="http2_formam_legere HTTP2_CAPUT_FORMAE" via="lib/http2_forma.worklog.md">A
+      frame larger than our SETTINGS_MAX_FRAME_SIZE returns just the
+      9-byte header with a connection FRAME_SIZE_ERROR, without waiting
+      for the payload: the connection dies anyway, and waiting would
+      let a peer make us buffer up to 16 MiB.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a SETTINGS frame?
+    <responsum symbolum="http2_positionem_scribere http2_formam_scribere http2_positionem_legere">Write
+      each setting with http2_positionem_scribere(id, valor, exitus)
+      (6 bytes each, ids like HTTP2_POSITIO_FENESTRA), then wrap them
+      with http2_formam_scribere(HTTP2_POSITIONES, 0, 0, contentum, n,
+      exitus, capacitas), which returns IX + n, or 0 if capacity is
+      short or n is above 0xffffff. It never writes padding. Read a
+      received SETTINGS frame with http2_positionem_legere(forma, k,
+      &id, &valor) for k from 0 until it returns FALSUM.</responsum>
+  </interrogatio>
+
+</interrogationes>

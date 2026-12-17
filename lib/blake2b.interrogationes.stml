@@ -1,0 +1,30 @@
+<interrogationes unitas="blake2b">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hash data with BLAKE2b, in one call or in pieces?
+    <responsum symbolum="blake2b Blake2b blake2b_incipere blake2b_addere blake2b_finire" via="include/blake2b.h">One
+      call: blake2b(exitus, exitus_n, octeti, n, clavis, clavis_n) -
+      pass NIHIL and 0 for no key. In pieces: declare a Blake2b on the
+      stack, blake2b_incipere(&amp;b, exitus_n, clavis, clavis_n), then
+      blake2b_addere(&amp;b, octeti, n) as often as you like, then
+      blake2b_finire(&amp;b, exitus), which writes exitus_n bytes. The
+      result is the same however the input is split (the test checks
+      every split). No allocation. The digest length is any value from
+      1 to 64 (BLAKE2B_EXITUS_MAXIMUS); it is part of the hash, so a
+      32-byte BLAKE2b is not the first 32 bytes of a 64-byte one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use BLAKE2b as a MAC, and what if the parameters are wrong?
+    <responsum symbolum="blake2b_incipere blake2b" via="include/blake2b.h">Yes:
+      give a key of up to 64 bytes (BLAKE2B_CLAVIS_MAXIMA) and the
+      output is keyed BLAKE2b per RFC 7693. blake2b_incipere returns
+      FALSUM when exitus_n is outside 1..64, clavis_n is above 64, or
+      clavis is NIHIL with clavis_n above 0; check it. The one-call
+      blake2b writes nothing at all for bad parameters, so it cannot
+      tell you - validate first if the length comes from input. Do not
+      use BLAKE2b to store passwords; the header points to argon2id for
+      that (which uses BLAKE2b inside).</responsum>
+  </interrogatio>
+
+</interrogationes>

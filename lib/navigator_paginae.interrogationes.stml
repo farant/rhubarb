@@ -1,0 +1,36 @@
+<interrogationes unitas="navigator_paginae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn an extracted article into pages for display?
+    <responsum symbolum="navigator_textum_facere NavigatorTextus lector_paginare" via="probationes/probatio_navigator_paginae.c">Call
+      navigator_textum_facere(articulus, piscina) on the Articulus (for
+      Wikipedia, from vicipaedia_articulus), then lector_paginare(&amp;t-&gt;caput,
+      latitudo, altitudo, piscina) to get a Xar of
+      LectorPagina for an area in pixels. The whole article is ONE
+      flowing CodexCaput: section titles become CODEX_TITULUS blocks but
+      do not start new pages; paragraphs and quotations become
+      paragraphs; list items get 2(g-1) spaces plus a bullet; figures are
+      dropped and infoboxes go to the side columns, not the main text.
+      Links, emphasis and bold come along in t->notae as ArticulusNota
+      offsets into caput.textus. It allocates with piscina_allocare, so
+      running out of memory ends the process rather than returning
+      NIHIL; everything lives in the piscina you pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are the nexus and columnae parts of a NavigatorTextus?
+    <responsum symbolum="NavigatorTextus NavigatorColumna" via="lib/navigator_paginae.worklog.md">nexus
+      is a second flow, the link index: a "Links" title, then one line
+      per distinct link target (deduplicated on the URL without its
+      #anchor, first appearance wins), meant to be paginated separately
+      and shown after the article so it always starts on a fresh page.
+      A same-host /wiki/T link shows as T decoded with underscores
+      turned to spaces; anything else as host: decoded path. Each whole
+      line is one link note in notae_nexuum. If the article has no links,
+      nexus.textus is empty. columnae holds one NavigatorColumna per
+      section that has an infobox: its own caput plus notae, and ancora,
+      the offset in caput.textus of that section's first block, so the
+      page containing ancora owns the side column.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,32 @@
+<interrogationes unitas="tonus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which church mode a chant line is in?
+    <responsum symbolum="tonus_partis tonus_scribere Tonus" via="include/tonus.h" imperium="bin/auditio">Call
+      tonus_partis(carmen, pars, pointer to a Tonus) where pars is the
+      index into Carmen.partes. It needs a MODAL key (dorius, phrygius
+      and so on) at the line's last note; it returns FALSUM when that
+      key is tonal (major or minor), the part is empty, or notes sound
+      together (it judges one monodic line; percussion is skipped).
+      Then tonus_scribere(carmen, pointer to the Tonus, aedificator)
+      appends one line without a newline, e.g. I (dorius authenticus):
+      finalis D, ambitus C4-D5, tenor A, clausulae A A F D. From the
+      shell: auditio -carmen T -tonus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what decides authentic versus plagal and the tenor?
+    <responsum symbolum="Tonus TONUS_CLAUSULAE" via="include/tonus.h">The
+      final comes from the key, not the melody; in_finali says whether
+      the last note lands on it. The line is plagal when its lowest
+      note is a fourth or more (5 semitones or more) below the final,
+      otherwise authentic. numerus is 1..12 after Glareanus (dorius
+      I/II ... ionius XI/XII). tenor is the class other than the final
+      with the largest summed duration (-1 if none); tenor_exspectatus
+      is the textbook one, and tonus_scribere prints both when they
+      differ. Cadence notes (under a fermata, before a rest, and the
+      last) are kept up to TONUS_CLAUSULAE (32); numerus_clausularum
+      counts them all.</responsum>
+  </interrogatio>
+
+</interrogationes>

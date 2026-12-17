@@ -1,0 +1,56 @@
+<interrogationes unitas="argumenta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse command-line flags, options and positionals in a new tool?
+    <responsum symbolum="argumenta_creare argumenta_addere_vexillum argumenta_addere_optionem argumenta_addere_positionalem argumenta_parsere argumenta_habet_vexillum argumenta_obtinere_optionem argumenta_obtinere_positionalem argumenta_numerus_positionalium" via="include/argumenta.h probationes/probatio_argumenta.c">Make
+      a parser with argumenta_creare(piscina); everything (parser,
+      result, copied strings) lives in that piscina, so keep it alive
+      as long as you read the result. Register flags with
+      argumenta_addere_vexillum(parser, brevis, longus, descriptio),
+      options that take a value with argumenta_addere_optionem, and
+      positionals with argumenta_addere_positionalem(parser, titulus,
+      descriptio, necessarius). Either name may be NIHIL but not both.
+      Then argumenta_parsere(parser, argc, argv) (argv[0] is skipped)
+      and query the result: argumenta_habet_vexillum(fructus,
+      --verbose), argumenta_obtinere_optionem(fructus,
+      -o, piscina) and argumenta_obtinere_positionalem(fructus,
+      index, piscina). Lookups work by either the short or the long
+      name, because a matched option is stored under both. A missing
+      option or a bad index gives a chorda with mensura 0. Accepted
+      forms: --name=value, --name value, -o value. A single-dash name
+      is matched as the WHOLE token, so house-style multi-letter names
+      like -scribere work and do not collide with -s. If an option is
+      given twice, the first value wins.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I handle a parse error myself instead of having the program exit?
+    <responsum symbolum="argumenta_conari_parsere argumenta_imprimere_errorem argumenta_parsere" via="lib/argumenta.c">Mostly.
+      argumenta_parsere prints the error and calls exit(1) on any
+      failure. argumenta_conari_parsere returns NIHIL instead for an
+      unknown option, a flag given a value, an option missing its
+      value, or too few required positionals; then call
+      argumenta_imprimere_errorem(parser) to print the message to
+      stderr. It is NOT fully non-fatal: more than 128 positionals, or
+      more than 128 stored option values (each matched option with
+      both names counts twice), prints FATALIS and calls exit(1) even
+      from argumenta_conari_parsere. Registering more than 128
+      definitions or 16 examples also exits. If --help or -h is given,
+      the required-positional check is skipped and the result is
+      returned.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I pass a very long value with --opt=value?
+    <responsum symbolum="argumenta_obtinere_optionem" via="lib/argumenta.c">Not
+      safely. A long token is copied into a 256-byte buffer before the
+      = is split off, so with the --name=value form the name, the =
+      and the value together are cut to 255 characters; a value near
+      250 characters is silently truncated. Use the spaced form
+      (--name value or -o value): there the value is taken from the
+      next argv entry and copied whole into the piscina. There is no
+      -- end-of-options marker; a bare -- is parsed as an unknown
+      option, while a lone - is a positional.</responsum>
+  </interrogatio>
+
+</interrogationes>

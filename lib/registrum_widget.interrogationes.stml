@@ -1,0 +1,33 @@
+<interrogationes unitas="registrum_widget">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I register a new STML widget tag so layout can build it?
+    <responsum symbolum="registrum_widget_creare registrum_widget_registrare registrum_widget_registrare_cum_init registrum_widget_initiare_omnes FunctioWidgetFactory FunctioWidgetInit" via="lib/registrum_widget.c">Create
+      the registry with registrum_widget_creare(piscina, intern); it
+      takes TWO arguments, both required (the header's example shows
+      only the piscina), and returns NIHIL if either is NIHIL. Then
+      registrum_widget_registrare(reg, tag name, factory), or the
+      _cum_init form to also give an init function. The tag name is
+      interned, so a literal is fine. The factory gets the LayoutDom
+      and the StmlNodus as vacuum pointers and must cast them itself
+      (this avoids a circular include). After everything is
+      registered, call registrum_widget_initiare_omnes(reg, ctx) once:
+      it runs every non-NIHIL init in registration order, for example
+      to register commands.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I register more than 32 widget types, or the same tag twice?
+    <responsum symbolum="REGISTRUM_WIDGET_MAXIMUS registrum_widget_invenire registrum_widget_invenire_literis" via="lib/registrum_widget.c">No
+      to the first: the table is a fixed array of
+      REGISTRUM_WIDGET_MAXIMUS (32) entries inside the struct, and
+      registering past it returns FALSUM. A duplicate tag is NOT
+      refused: it is simply added, and both lookups scan in
+      registration order and return the FIRST match, so the later
+      registration is never found. registrum_widget_invenire takes a
+      chorda pointer and matches by pointer or by content;
+      registrum_widget_invenire_literis takes a C string. Both return
+      NIHIL when the tag is unknown.</responsum>
+  </interrogatio>
+
+</interrogationes>

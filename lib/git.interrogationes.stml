@@ -1,0 +1,60 @@
+<interrogationes unitas="git">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a file as it was at some commit, without running git?
+    <responsum symbolum="git_aperire git_ref_resolvere git_massam_per_viam GIT_SHA_HEX_MENSURA" via="include/git.h probationes/probatio_git.c">Open
+      the repository with git_aperire(piscina, via); it climbs from that
+      directory until it finds .git and returns NIHIL if there is none
+      (or the repository uses SHA-256 objects). Turn a name into a
+      40-hex sha with git_ref_resolvere(repo, textus, sha) where sha is
+      a character buffer of GIT_SHA_HEX_MENSURA (41). Then
+      git_massam_per_viam(repo, sha, path_from_repo_root, piscina,
+      pointer to b32 inventum) returns the file bytes as a chorda (the
+      equivalent of git show commit:path); inventum is FALSUM and the
+      chorda empty when the path does not exist at that commit. The
+      library is read-only: it never writes objects.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can git_ref_resolvere take a short sha, a branch name, or HEAD~3?
+    <responsum symbolum="git_ref_resolvere" via="lib/git.c lib/git.worklog.md">Yes
+      to all three. It accepts a full 40-hex sha, HEAD (or CAPUT), a
+      name under refs/ (loose or in packed-refs), a bare name tried as
+      refs/heads/X and then refs/tags/X, and finally a short sha of 4
+      to 39 hex digits, which must match exactly one object across
+      loose objects and packs (refs win over a prefix that looks like
+      hex). A ~N suffix walks N first parents, peeling tags. Not
+      supported: ^, ranges, @{...}. Input of 250 characters or more is
+      refused. Note the header comment in include/git.h still says
+      short shas are not supported; the code does resolve them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list which paths changed between two commits?
+    <responsum symbolum="git_commissum_legere git_arbores_differre GitViaMutata GitCommissum" via="include/git.h">Read
+      each commit with git_commissum_legere(repo, sha, piscina) and
+      check successus; its arbor field is the tree sha. Pass the two
+      tree shas (as C strings) to git_arbores_differre(repo, vetus,
+      novum, piscina). It returns a Xar of GitViaMutata sorted by path,
+      each with genus MUTATA, ADDITA or REMOTA and the old and new
+      blob shas, or NIHIL if a tree could not be read. Unchanged
+      subtrees are skipped by comparing shas, so no file content is
+      read. A path that changed from file to directory (or back)
+      appears as one REMOTA plus one ADDITA. To test only one path,
+      git_sha_per_viam gives the entry sha at a commit without reading
+      the content.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I read the staging index, like git ls-files -s?
+    <responsum symbolum="git_indicem_legere GitIndexIntroitus" via="include/git.h">Yes,
+      git_indicem_legere(repo, piscina) returns a Xar of
+      GitIndexIntroitus in index order (path, mode, stage 0 to 3, size,
+      mtime in nanoseconds, sha). A missing index gives an empty Xar.
+      Index versions 2 and 3 are read (3 covers entries added with git
+      add -N); version 4 is refused with NIHIL, as are a bad signature,
+      truncated entries or a wrong SHA-1 trailer. In a worktree the
+      index read is that worktree's own.</responsum>
+  </interrogatio>
+
+</interrogationes>

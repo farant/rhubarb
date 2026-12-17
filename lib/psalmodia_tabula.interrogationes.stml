@@ -1,0 +1,32 @@
+<interrogationes unitas="psalmodia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look up a psalm tone ending like 8 G?
+    <responsum symbolum="psalmodia_tabulam_legere psalmodia_successus psalmodia_signum_invenire psalmodia_terminationem_invenire psalmodia_mediationem_eligere psalmodia_clausulam_monosyllabam" via="musica/toni_psalmorum.stml lib/psalmodia_tabula.c">Read
+      the table with psalmodia_tabulam_legere(stml, piscina) (the text
+      of musica/toni_psalmorum.stml, or toni_psalmorum_infixum_textus
+      for the copy built into binaries) and check psalmodia_successus.
+      Then psalmodia_signum_invenire(tabula, signum, a pointer to a
+      PsalmodiaTonus pointer, causa) accepts 8 G, VIII g, 8.G, 8G, 1 d,
+      4 A*, peregrinus, in directum. It tries the exact name first,
+      then a unique case-insensitive match; an empty difference picks
+      the tone's only ending if it has one. On NIHIL, causa gets a
+      Latin reason listing the tone's endings. For the mediation use
+      psalmodia_mediationem_eligere(tonus, ad_libitum), and
+      psalmodia_clausulam_monosyllabam for a half-verse ending on a
+      monosyllable.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the STML text after reading the tone table?
+    <responsum symbolum="psalmodia_tabulam_legere PsalmodiaTabula">Yes:
+      values are copied into the piscina, so the source text can go.
+      The table itself must stay alive while any psalm fitted from it
+      is used, because a PsalmodiaPsalmus points at its tone. Any bytes
+      give a table (NIHIL only when memory runs out) with errors as
+      linea N: causa in vitia; reading continues past a bad element, so
+      good tones stay usable. Each note string is checked by parsing it
+      with gabc_legere under the right clef.</responsum>
+  </interrogatio>
+
+</interrogationes>

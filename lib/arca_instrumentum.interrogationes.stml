@@ -1,0 +1,51 @@
+<interrogationes unitas="arca_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I back up the house volumina with bin/arca?
+    <responsum symbolum="arca_profilum_legere arca_instrumentum_sigillare arca_instrumentum_imaginem ArcaProfilum" via="tools/arca.c" imperium="bin/arca -profilum P seal">Write
+      a profile at ~/.rhubarb/arca/TITULUS.stml: an arca element with
+      horreum (horreum profile, where the credential lives), situla,
+      anulus (path of the 0600 ring file) and opus (an EXISTING temp
+      directory), and one volumen via=... child per volumen. The
+      profile holds no secret. Then bin/arca -profilum TITULUS init
+      once (prints the phrase ONCE), and bin/arca -profilum TITULUS
+      seal regularly; snapshot seals first and then puts a snapshot.
+      One output line per volumen; a failing volumen does not stop the
+      others. Exit 0 good, 1 failure or flaw found, 2 usage or profile.
+      Build with ./tools/arca_struere.sh.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I restore a volumen on a machine that has no ring file?
+    <responsum symbolum="arca_instrumentum_restituere" via="tools/arca.c" imperium="bin/arca -profilum P restore REPLICA VIA">Give
+      the profile the arca identity (from the kit) since there is no
+      ring to take it from, run bin/arca -profilum P restore REPLICA
+      VIA and type the phrase on standard input; it is read only when
+      the ring file is missing, never from arguments. If the phrase
+      opened the HIGHEST keyring version and the profile names a ring
+      file that is missing, that file is written so the restored server
+      can seal again; an older version gives a warning. Options:
+      -incarnatio I (default newest) and -sine-imagine to rebuild from
+      segments when the snapshot is damaged.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I run seal and snapshot at the same time?
+    <responsum symbolum="arca_instrumentum_sigillare arca_instrumentum_imaginem" via="include/arca_instrumentum.h">No:
+      both take the lock file VOLUMEN.arca.sera (one writer per
+      volumen) and a lock already held is a failure, there is no
+      waiting. The local stream record is VOLUMEN.arca next to each
+      volumen.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the result lines of bin/arca leak a path or secret into logs?
+    <responsum symbolum="arca_defectum_formare arca_relationem_formare arca_statum_formare">No
+      line carries a secret; the phrase only reaches the caller through
+      phrasis_exitus. arca_defectum_formare turns newlines in the cause
+      into spaces and replaces any word containing /.rhubarb/ with (via
+      celata). status ages are in seconds and never below 0; a missing
+      time prints nullum / nulla.</responsum>
+  </interrogatio>
+
+</interrogationes>

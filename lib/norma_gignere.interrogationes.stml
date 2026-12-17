@@ -1,0 +1,40 @@
+<interrogationes unitas="norma_gignere">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate fake JSON values that fit a schema, for tests?
+    <responsum symbolum="norma_gignere NormaGenitum NormaModusGignendi" via="include/norma_gignere.h">Build
+      or load a Norma (norma.h builders, or norma_stml_legere for a
+      .norma file), then call norma_gignere(norma, modus, semen,
+      piscina). It returns a NormaGenitum by value; the JSON is in
+      .valor and lives in the piscina you passed. Modes: NORMA_TYPICA
+      gives a plausible value, NORMA_FINES pushes every bounded node to
+      its edge, NORMA_INVALIDA plants exactly one defect. TYPICA and
+      FINES values pass norma_iudicare; the test probatio_norma_gignere
+      checks this for many seeds. Strings come from fictio.h (dates,
+      uuid, email and so on by forma). A field whose norma carries a
+      gignens function uses that function instead of the default.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get an invalid value and know what is wrong with it?
+    <responsum symbolum="norma_gignere NormaGenitum norma_iudicare" via="probationes/probatio_norma_gignere.c">Call
+      norma_gignere with NORMA_INVALIDA. The result names the single
+      defect it planted: via_fracta is the path and causa_fracta the
+      NormaCausa. Judging .valor with norma_iudicare gives exactly one
+      vitium with that same path and cause. If the schema has nothing
+      that can be broken (fully open or liberum), .valor is NIHIL and
+      via_fracta is empty, so check .valor before using it. In TYPICA
+      and FINES mode via_fracta is always empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I add a field to a schema without changing the values the other fields get for the same seed?
+    <responsum symbolum="norma_gignere sors_derivare" via="include/norma_gignere.h">Yes.
+      Seeds are derived per path with sors_derivare, so a field that
+      is added does not change the values of its siblings. The test
+      adds a field w to an object and checks that x and y come out the
+      same for fifty seeds. The same norma and the same semen always
+      give byte-identical output.</responsum>
+  </interrogatio>
+
+</interrogationes>
