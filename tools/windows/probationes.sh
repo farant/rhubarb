@@ -92,7 +92,7 @@ xargs -P "$OPERARII" -I{} bash -c 'clausura_una {}' < "$EX/electae.txt"
 
 RADICES="$(bin/aedilis --radices | tr -d '\r' | sed 's|^|/I|' | tr '\n' ' ')"
 # /O2: par cum compile_tests.sh (-O2); sine eo probationes graves
-# (cellae, extensio) sub VIII operariis terminum CCC s superabant.
+# (cellae, extensio) sub VIII operariis terminum superabant.
 VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"
 VEXILLA="/TC $VEXILLA_COMMUNIA"
 VEXILLA_PROBATIONIS="$VEXILLA_COMMUNIA"   # sine /TC: vide gradum IV
@@ -163,7 +163,7 @@ probatio_una () {
         fi
         return
     fi
-    timeout 300 "$EX/exe/$t/$t.exe" > "$EX/acta/$t.txt" 2>&1
+    timeout 1800 "$EX/exe/$t/$t.exe" > "$EX/acta/$t.txt" 2>&1
     local codex=$?
     if [ "$codex" -eq 0 ]; then
         echo "$t VIRIDIS" > "$EX/acta/$t.res"

@@ -87,4 +87,9 @@ status_lector_legere (
     redde VERUM;
 }
 
+#else
+
+/* extra Windows: unitas translationis non vacua (C89 6.7) */
+typedef int status_lector_windows_vacuum;
+
 #endif /* _WIN32 */

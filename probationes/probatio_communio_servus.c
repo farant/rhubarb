@@ -22,9 +22,9 @@
 #include "http.h"
 #include "http_vocatio.h"
 #include "credo.h"
+#include "fenestra_tempus.h"
 #include <string.h>
 #include <stdio.h>
-#include <sys/time.h>
 
 nomen structura {
            Volumen* volumen;
@@ -1885,15 +1885,6 @@ forma_ex_nexu (
     redde nexus;
 }
 
-interior s64
-ms_nunc (vacuum)
-{
-    structura timeval tv;
-
-    (vacuum)gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
-}
-
 interior vacuum
 _sectio_intrare (
     CredoContextus* c)
@@ -2226,14 +2217,14 @@ _sectio_mora_intrandi (
     CREDO_NECESSE(e && permissum_parare(m));
     communio_servum_moram_intrandi_ponere(m->servus, CCL);
     CREDO_NECESSE(communio_tesseram_facere(tessera, digestum));
-    t0 = ms_nunc();
+    t0 = fenestra_tempus_ms();
     CREDO_AEQUALIS_I32(intrare(r, "fran@example.org", digestum, "x")
         .status, CCII);
-    t_permissa  = ms_nunc() - t0;
-    t0          = ms_nunc();
+    t_permissa  = fenestra_tempus_ms() - t0;
+    t0          = fenestra_tempus_ms();
     CREDO_AEQUALIS_I32(intrare(r, "ignota@example.org", digestum, "x")
         .status, CCII);
-    t_ignota = ms_nunc() - t0;
+    t_ignota = fenestra_tempus_ms() - t0;
     CREDO_VERUM(t_permissa >= CC);
     CREDO_VERUM(t_ignota >= CC);
     rete_purgare(r);

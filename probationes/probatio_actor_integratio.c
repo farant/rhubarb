@@ -23,8 +23,8 @@
 #include "piscina.h"
 #include "internamentum.h"
 #include "credo.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
-#include <unistd.h>
 
 
 /* ==================================================
@@ -201,21 +201,21 @@ _sectio_prima (
         g_clock_state.ultimus_tick   = ZEPHYRUM;
 
         /* Cyclus 1: Exspectare et processare */
-        usleep(15000);  /* 15ms */
+        fenestra_dormire(15000);  /* 15ms */
         simulare_quadrum(tempestivum_admin, cursus);
         imprimere("  Cyclus 1: ticks = %d\n",
             g_clock_state.tick_contador);
         CREDO_AEQUALIS_I32(g_clock_state.tick_contador, I);
 
         /* Cyclus 2 */
-        usleep(15000);
+        fenestra_dormire(15000);
         simulare_quadrum(tempestivum_admin, cursus);
         imprimere("  Cyclus 2: ticks = %d\n",
             g_clock_state.tick_contador);
         CREDO_AEQUALIS_I32(g_clock_state.tick_contador, II);
 
         /* Cyclus 3 */
-        usleep(15000);
+        fenestra_dormire(15000);
         simulare_quadrum(tempestivum_admin, cursus);
         imprimere("  Cyclus 3: ticks = %d\n",
             g_clock_state.tick_contador);
@@ -275,7 +275,7 @@ _sectio_prima (
         imprimere("  Timer pausatum\n");
 
         /* Cyclus 4: Timer pausatum - non debet incrementare */
-        usleep(15000);
+        fenestra_dormire(15000);
         simulare_quadrum(tempestivum_admin, cursus);
         imprimere("  Cyclus 4 (post pausam): ticks = %d\n",
             g_clock_state.tick_contador);
@@ -292,7 +292,7 @@ _sectio_prima (
         imprimere("  Timer resumptum\n");
 
         /* Cyclus 5: Timer resumptum */
-        usleep(15000);
+        fenestra_dormire(15000);
         simulare_quadrum(tempestivum_admin, cursus);
         imprimere("  Cyclus 5 (post resumptionem): ticks = %d\n",
                   g_clock_state.tick_contador);
@@ -310,7 +310,7 @@ _sectio_prima (
         imprimere("  Timer annullatum\n");
 
         /* Cyclus 6: Timer annullatum - non debet incrementare */
-        usleep(15000);
+        fenestra_dormire(15000);
         simulare_quadrum(tempestivum_admin, cursus);
         imprimere("  Cyclus 6 (post annullationem): ticks = %d\n",
                   g_clock_state.tick_contador);
@@ -347,7 +347,7 @@ _sectio_prima (
             tempestivum_admin, widget2->id, "tick", X, X, VERUM));
 
         /* Simulare */
-        usleep(15000);
+        fenestra_dormire(15000);
         tractati_ante = g_clock_state.tick_contador;
         simulare_quadrum(tempestivum_admin, cursus);
 

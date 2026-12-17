@@ -45,10 +45,10 @@
 #include "imago_deminutio.h"
 #include "imago_profilum.h"
 #include "imago_photographica.h"
+#include "memoria_custodita.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
 
 #define FONS_VIA "probationes/fixa/imago_photographica/fons.jpg"
 
@@ -2332,7 +2332,7 @@ _via_vera_probare (
  * ================================================== */
 
 #define HOSTILIS_LATUS  CCLVI
-#define MORA_HOSTILIS   600000
+#define MORA_HOSTILIS   1800000   /* custos, non mensura */
 #define PAGINA_MAGNA    (XVI * MXXIV)
 
 /* in filio: exit() quisquam (piscina_allocare fatalis exire(I)
@@ -2381,23 +2381,6 @@ _exitus_purgare (
     (vacuum)c;
     _exitus_vetatur = FALSUM;
     _exitus_positus = FALSUM;
-}
-
-/* regio 'spatium' octetorum cui regio NON MAPPATA sequitur: lectio
- * ultra datum + mensura = SIGSEGV (receptum probatio_imago_hostilis) */
-interior i8*
-_custodiam_creare (
-    i32 spatium)
-{
-    i8* sedes = (i8*)mmap(NIHIL, (size_t)(II * spatium),
-        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -I, 0);
-
-    si ((vacuum*)sedes == MAP_FAILED)
-    {
-        redde NIHIL;
-    }
-    (vacuum)munmap(sedes + spatium, (size_t)spatium);
-    redde sedes;
 }
 
 /* CRC omnium fragmentorum PNG reficere, ut corruptio ultra CRC ad
@@ -2524,14 +2507,15 @@ _hostilis_verrere (
                    i32 n         = (i32)integrum.mensura;
                    i32 spatium   = (n / PAGINA_MAGNA + I)
                        * PAGINA_MAGNA;
-                          i8* custodia  = _custodiam_creare(spatium);
-                       Imago  ex;
-          ImagoPhotographiae  de;
-    ImagoPhotographicaStatus  status;
-                         i32  k;
-                         i32  g;
-                         i32  conatus   = 0;
-                         i32  imagines  = 0;
+                          i8* custodia  =
+                                  memoria_custodita_creare(spatium);
+                       Imago ex;
+          ImagoPhotographiae de;
+    ImagoPhotographicaStatus status;
+                         i32 k;
+                         i32 g;
+                         i32 conatus   = 0;
+                         i32 imagines  = 0;
 
     _exitum_vetare();
     si (piscina == NIHIL || custodia == NIHIL)
@@ -2577,7 +2561,7 @@ _hostilis_verrere (
     imprimere("  %-24s %u conatus, %u imagines\n", titulus,
         (insignatus integer)conatus, (insignatus integer)imagines);
     fflush(stdout);
-    (vacuum)munmap(custodia, (size_t)spatium);
+    memoria_custodita_destruere(custodia, spatium);
     piscina_destruere(piscina);
     _exitum_permittere();
 }

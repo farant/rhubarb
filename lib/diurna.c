@@ -162,16 +162,25 @@ interior s64
 _numerus (
     chorda campus)
 {
-    character tabula[XXXII];
+    s64 numerus;
 
-    si (campus.mensura <= ZEPHYRUM || campus.mensura >= (i32)XXXII)
-    {
-        redde (s64)ZEPHYRUM;
-    }
-    memcpy(tabula, campus.datum, (size_t)campus.mensura);
-    tabula[campus.mensura] = '\0';
-    /* longus LXIV bitorum (LP64) */
-    redde (s64)strtol(tabula, NIHIL, X);
+    redde chorda_ut_s64(campus, &numerus) ? numerus : (s64)ZEPHYRUM;
+}
+
+/* '<genus>\t<momentum>\t'. Momentum per chorda_ex_s64, non '%ld':
+ * longus in Windows XXXII bitorum est et millisecundas truncat */
+interior vacuum
+_genus_addere (
+     ChordaAedificator* a,
+    constans character* genus,
+                   s64  momentum,
+               Piscina* piscina)
+{
+    chorda_aedificator_appendere_literis(a, genus);
+    chorda_aedificator_appendere_character(a, '\t');
+    chorda_aedificator_appendere_chorda(a, chorda_ex_s64(momentum,
+        piscina));
+    chorda_aedificator_appendere_character(a, '\t');
 }
 
 /* clavis tabulae: clavis + '\x1f' + seq */
@@ -446,8 +455,7 @@ diurna_ponere (
         filum_seram_liberare(sera);
         redde FALSUM;
     }
-    sprintf(linea_numeri, "positum\t%ld\t", (longus)momentum);
-    chorda_aedificator_appendere_literis(linea, linea_numeri);
+    _genus_addere(linea, "positum", momentum, diurna->piscina);
     chorda_aedificator_appendere_chorda(linea, clavis);
     chorda_aedificator_appendere_literis(linea, "\t0\t");
     chorda_aedificator_appendere_chorda(linea, titulus);
@@ -577,7 +585,6 @@ diurna_figere (
 {
                Xar* introitus;
          character  via[DXII + XVI];
-         character  numeri[LXIV];
  ChordaAedificator* linea;
          FilumSera* sera;
                b32  bene;
@@ -602,8 +609,7 @@ diurna_figere (
         filum_seram_liberare(sera);
         redde FALSUM;
     }
-    sprintf(numeri, "fixum\t%ld\t", (longus)_momentum_nunc());
-    chorda_aedificator_appendere_literis(linea, numeri);
+    _genus_addere(linea, "fixum", _momentum_nunc(), diurna->piscina);
     chorda_aedificator_appendere_chorda(linea, clavis);
     chorda_aedificator_appendere_character(linea, '\n');
     _via_indicis(diurna, via);
@@ -685,12 +691,12 @@ _forma_necessaria (
 interior vacuum
 _lineam_positi_addere (
            ChordaAedificator* a,
-    constans DiurnaIntroitus* i)
+    constans DiurnaIntroitus* i,
+                     Piscina* piscina)
 {
     character numeri[CXXVIII];
 
-    sprintf(numeri, "positum\t%ld\t", (longus)i->momentum);
-    chorda_aedificator_appendere_literis(a, numeri);
+    _genus_addere(a, "positum", i->momentum, piscina);
     chorda_aedificator_appendere_chorda(a, i->clavis);
     sprintf(numeri, "\t%d\t", (integer)i->seq);
     chorda_aedificator_appendere_literis(a, numeri);
@@ -931,14 +937,12 @@ diurna_purgare (
         {
             corpus->referenda = VERUM;
         }
-        _lineam_positi_addere(novus, i);
+        _lineam_positi_addere(novus, i, diurna->piscina);
         relatio.lineae_post++;
         si (i->fixum)
         {
-            character numeri[LXIV];
-
-            sprintf(numeri, "fixum\t%ld\t", (longus)i->momentum);
-            chorda_aedificator_appendere_literis(novus, numeri);
+            _genus_addere(novus, "fixum", i->momentum,
+                diurna->piscina);
             chorda_aedificator_appendere_chorda(novus, i->clavis);
             chorda_aedificator_appendere_character(novus, '\n');
             relatio.lineae_post++;
@@ -948,16 +952,16 @@ diurna_purgare (
     {
         DiurnaPurgatum* corpus = (DiurnaPurgatum*)xar_obtinere(corpora,
             (i32)k);
-             character linea[CXXVIII];
 
         si (!corpus->referenda || corpus->forma == DIURNA_CRUDUM)
         {
             perge;
         }
-        sprintf(linea, "%s\t%ld\t%s\n", corpus->forma == DIURNA_DELETUM
-            ? "deletum" : "compressum", (longus)corpus->momentum,
-            corpus->sigillum);
-        chorda_aedificator_appendere_literis(novus, linea);
+        _genus_addere(novus, corpus->forma == DIURNA_DELETUM
+            ? "deletum" : "compressum", corpus->momentum,
+            diurna->piscina);
+        chorda_aedificator_appendere_literis(novus, corpus->sigillum);
+        chorda_aedificator_appendere_character(novus, '\n');
         relatio.lineae_post++;
     }
     si (!siccum)

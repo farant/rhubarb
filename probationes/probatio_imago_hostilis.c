@@ -36,10 +36,10 @@
 #include "imago_forma.h"
 #include "imago_jpeg.h"
 #include "imago_png_lector.h"
+#include "memoria_custodita.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
 
 #define VIA_JPEG "probationes/fixa/imago_jpeg/"
 #define VIA_PNG  "probationes/fixa/imago_png/"
@@ -98,20 +98,6 @@ _legere (
 
     sprintf(via, "%s%s%s", via_directorii, titulus, suffixum);
     redde filum_legere_totum(via, c->piscina);
-}
-
-interior i8*
-_custodiam_creare (vacuum)
-{
-    i8* sedes = (i8*)mmap(NIHIL, (size_t)(II * CUSTODIA_SPATIUM),
-        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -I, ZEPHYRUM);
-
-    si ((vacuum*)sedes == MAP_FAILED)
-    {
-        redde NIHIL;
-    }
-    (vacuum)munmap(sedes + CUSTODIA_SPATIUM, (size_t)CUSTODIA_SPATIUM);
-    redde sedes;
 }
 
 /* n octetos ad finem regionis custoditae ponere; initium redditur */
@@ -256,15 +242,17 @@ _verrere (
 {
          Piscina* piscina   = piscina_generare_dynamicum("verritio",
                                   LXIV * MXXIV);
-               i8* custodia  = _custodiam_creare();
-     ImagoRelatio  relatio;
-            Imago  imago;
-      ImagoStatus  status;
-              i32  n         = (i32)integrum.mensura;
-              i32  k;
-              i32  g;
-              i32  imagines  = 0;
-              i32  conatus   = 0;
+               i8* custodia  =
+                                  memoria_custodita_creare(
+                                      CUSTODIA_SPATIUM);
+     ImagoRelatio relatio;
+            Imago imago;
+      ImagoStatus status;
+              i32 n         = (i32)integrum.mensura;
+              i32 k;
+              i32 g;
+              i32 imagines  = 0;
+              i32 conatus   = 0;
 
     si (piscina == NIHIL || custodia == NIHIL || n > CUSTODIA_SPATIUM)
     {
@@ -306,7 +294,7 @@ _verrere (
         (insignatus integer)conatus, (insignatus integer)imagines);
     /* filius per _exit finit: buffra stdout aliter perduntur */
     fflush(stdout);
-    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
     piscina_destruere(piscina);
 }
 
@@ -318,13 +306,15 @@ _mutare (
 {
          Piscina* piscina   = piscina_generare_dynamicum("mutatio",
                                   LXIV * MXXIV);
-               i8* custodia  = _custodiam_creare();
-             Sors  radix;
-     ImagoRelatio  relatio;
-            Imago  imago;
-      ImagoStatus  status;
-              i32  i;
-              i32  imagines  = 0;
+               i8* custodia  =
+                                  memoria_custodita_creare(
+                                      CUSTODIA_SPATIUM);
+             Sors radix;
+     ImagoRelatio relatio;
+            Imago imago;
+      ImagoStatus status;
+              i32 i;
+              i32 imagines  = 0;
 
     si (piscina == NIHIL || custodia == NIHIL)
     {
@@ -390,7 +380,7 @@ _mutare (
         (insignatus integer)imagines);
     /* filius per _exit finit: buffra stdout aliter perduntur */
     fflush(stdout);
-    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
     piscina_destruere(piscina);
 }
 
@@ -1276,7 +1266,9 @@ _casum_probare (
 {
          Piscina* piscina   = piscina_generare_dynamicum("casus",
                                   LXIV * MXXIV);
-                i8* custodia  = _custodiam_creare();
+                i8* custodia  =
+                                  memoria_custodita_creare(
+                                      CUSTODIA_SPATIUM);
      ImagoOptiones  optiones;
       ImagoRelatio  relatio;
              Imago  imago;
@@ -1313,7 +1305,7 @@ _casum_probare (
         piscina_vacare(piscina);
     }
     fflush(stdout);
-    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
     piscina_destruere(piscina);
 }
 
@@ -1607,13 +1599,15 @@ _segmenta_verrere (
                                   LXIV * MXXIV);
          Piscina* fabrica   = piscina_generare_dynamicum("fabrica",
                                   LXIV * MXXIV);
-               i8* custodia  = _custodiam_creare();
-             Sors  radix;
-     ImagoRelatio  relatio;
-            Imago  imago;
-      ImagoStatus  status;
-              i32  i;
-              i32  imagines  = 0;
+               i8* custodia  =
+                                  memoria_custodita_creare(
+                                      CUSTODIA_SPATIUM);
+             Sors radix;
+     ImagoRelatio relatio;
+            Imago imago;
+      ImagoStatus status;
+              i32 i;
+              i32 imagines  = 0;
 
     si (piscina == NIHIL || fabrica == NIHIL || custodia == NIHIL)
     {
@@ -1658,7 +1652,7 @@ _segmenta_verrere (
         (insignatus integer)MUTATIONES_SEGMENTORUM,
         (insignatus integer)imagines);
     fflush(stdout);
-    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
     piscina_destruere(fabrica);
     piscina_destruere(piscina);
 }

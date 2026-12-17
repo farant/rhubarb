@@ -318,3 +318,15 @@ Windows.
 - `filum_directorium_creare_cum_parentibus("C:/a/b")` failed: it tried
   to create the segment "C:". The loop now skips a drive-letter
   segment on Windows.
+
+## 2026-12-16 - filum_movere replaces an existing file on Windows too
+
+The CRT's `rename` refuses when the target exists; POSIX `rename`
+replaces it in one step. So "write a temporary file, move it into place"
+worked once on Windows and failed every time after. Now MoveFileExA with
+MOVEFILE_REPLACE_EXISTING there. Found by probatio_diurna (its purge
+rewrites the index). Test: probatio_filum_movere, kept apart because
+probatio_filum does not build on Windows; red without the fix.
+
+Still with a plain `rename`: lib/aerarium.c and lib/arca_anulus.c, which
+do not work on Windows yet for other reasons (0600 modes).

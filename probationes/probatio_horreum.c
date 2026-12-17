@@ -15,9 +15,9 @@
 #include "chorda_aedificator.h"
 #include "piscina.h"
 #include "credo.h"
+#include "moneta.h"
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
 #define VIA_RESPONSORUM  "probationes/fixa/horreum/aws_documenta"
 #define SECRETUM         "SECRETUM-PLANTATUM-0123456789"
@@ -1221,9 +1221,11 @@ _tabella (
                 Piscina* p)
 {
      character* via = (character*)piscina_allocare(p, CXXVIII);
+     character  signum[MONETA_NANOID_PLAGULAE_MENSURA];
      character  dir[XCVI];
 
-    sprintf(dir, "/tmp/horreum-%d-%d", (integer)getpid(), (integer)n);
+    (vacuum)moneta_nanoid_plagulae(signum);
+    sprintf(dir, "/tmp/horreum-%s-%d", signum, (integer)n);
     (vacuum)filum_directorium_creare_cum_modo(dir, 0700);
     sprintf(via, "%s/tabella.clavis", dir);
     (vacuum)filum_scribere_literis(via, contentum);

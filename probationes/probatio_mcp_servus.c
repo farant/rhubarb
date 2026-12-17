@@ -19,9 +19,9 @@
 #include "mcp_servus.h"
 #include "sigillum.h"
 #include "tabellarius.h"
+#include "lectiones.h"
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
 #define VIA_INDICIS "probationes/fixa/mcp_servus/instrumenta_index.json"
 #define SIGILLUM_INDICIS \
@@ -545,15 +545,15 @@ _sectio_initium (CredoContextus* c)
     CREDO_VERUM(_continet(st2.corpus, "\"tools\":["));
 }
 
-/* tubi: tres lineae intrant, tres exeunt, EOF -> 0 */
+/* plagulae areae: tres lineae intrant, tres exeunt, EOF -> 0 */
 interior vacuum
 _sectio_stdio (CredoContextus* c)
 {
          Status  st;
       McpServus* s = _servus(c, &st);
      McpPersona  q = _persona("notae:legere", c->piscina);
-        integer  a[II];
-        integer  b[II];
+      character  via_intra[MXXIV];
+      character  via_extra[MXXIV];
           FILE*  scriptor;
           FILE*  intra;
           FILE*  extra;
@@ -564,23 +564,24 @@ _sectio_stdio (CredoContextus* c)
             b32  finitus = FALSUM;
 
     CREDO_NECESSE_NON_NIHIL(s);
-    CREDO_NECESSE(pipe(a) == ZEPHYRUM);
-    CREDO_NECESSE(pipe(b) == ZEPHYRUM);
-    scriptor = fdopen(a[I], "w");
+    CREDO_NECESSE_NON_NIHIL(credo_area(c));
+    sprintf(via_intra, "%.900s/intra", credo_area(c));
+    sprintf(via_extra, "%.900s/extra", credo_area(c));
+    scriptor = lectiones_fopen(via_intra, "wb");
     CREDO_NECESSE_NON_NIHIL(scriptor);
     fputs(INDEX "\n", scriptor);
     fputs(INITIUM("2025-11-25") "\n", scriptor);
     fputs(VOCATIO("legere", "{\"id\":6}") "\n", scriptor);
     fclose(scriptor);
-    intra = fdopen(a[ZEPHYRUM], "r");
-    extra = fdopen(b[I], "w");
+    intra = lectiones_fopen(via_intra, "rb");
+    extra = lectiones_fopen(via_extra, "wb");
     CREDO_NECESSE_NON_NIHIL(intra);
     CREDO_NECESSE_NON_NIHIL(extra);
     rc = mcp_servus_stdio_currere(s, intra, extra, &q);
     fclose(intra);
     fclose(extra);
     CREDO_AEQUALIS_S32(rc, ZEPHYRUM);
-    lector = fdopen(b[ZEPHYRUM], "r");
+    lector = lectiones_fopen(via_extra, "rb");
     CREDO_NECESSE_NON_NIHIL(lector);
     dum (n < IV)
     {

@@ -74,3 +74,11 @@ required - a missing one is refused by name, exit 2 (no compiled-in
 defaults). Not yet: the opportunistic once-a-day trigger after a fold
 (spec IV) - belongs with T6's adoption.
 Plants VIII red (pin ignored, failed tiers ignored, last key wins, first-of-title kept, dry run deletes, oblivio ignored, servare inverted, missing element silently accepted).
+
+## 2026-12-16 - 64-bit times on Windows
+
+Times (milliseconds) were written with `%ld` and read with `strtol`. On
+Windows `long` is 32 bits, so 1797478584535 came back as -2112712489 and
+purging by age was wrong. Now chorda_ex_s64 / chorda_ut_s64; the file
+format is unchanged. lib/communio_cliens.c wrote its "incepta_ms" the
+same way and got the same fix.

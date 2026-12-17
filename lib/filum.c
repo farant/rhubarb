@@ -1324,9 +1324,14 @@ filum_movere (
 
     lectiones_notare(LECTIO_SCRIPSIT, via_vetus);
     lectiones_notare(LECTIO_SCRIPSIT, via_nova);
+#ifdef _WIN32
+    /* rename CRT recusat si via_nova exsistit */
+    si (!MoveFileExA(via_vetus, via_nova, MOVEFILE_REPLACE_EXISTING))
+#else
     /* <tolera codex="SCRIPTURA_PRAETERITA" (>canalis ipse
      * filum_movere notat SCRIPSIT */
     si (rename(via_vetus, via_nova) != ZEPHYRUM)
+#endif
     {
         _filum_error_ponere("rename fracta");
         redde FALSUM;

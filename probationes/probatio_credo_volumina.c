@@ -11,7 +11,7 @@
  *
  * Suitae interiores in FILIIS furcatis currunt (ut probatio_credo):
  * fracturae earum EXSPECTANTUR et tabulam parentis non polluunt.
- * Filius DEFECTUM per SIGKILL significat, non per _exit(I):
+ * Filius DEFECTUM per SIGNUM (abort) significat, non per _exit(I):
  * credo_processus_iudicare (signum 0) exitum NORMALEM quemlibet ut
  * praeteritum numerat - codicem exitus non legit. Et filius
  * numeros parentis HEREDITAT (fractura casus prioris): iudicium per
@@ -25,12 +25,10 @@
 #include "piscina.h"
 #include "filum.h"
 #include "volumen.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-#include <signal.h>
-#include <unistd.h>
 
 hic_manens character _via_relicta[DXII];
 
@@ -64,13 +62,10 @@ _sectio_munda (
     CredoContextus* c)
 {
      Volumen* v;
-    structura timespec mora;
 
     v = volumen_temporarium(c->piscina, "munda");
     CREDO_NON_NIHIL(v);
-    mora.tv_sec   = ZEPHYRUM;
-    mora.tv_nsec  = (longus)CC * (longus)MM * (longus)M;
-    (vacuum)nanosleep(&mora, NIHIL);
+    fenestra_dormire(400000);
     si (v != NIHIL)
     {
         volumen_claudere(v);
@@ -203,8 +198,7 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        (vacuum)raise(SIGKILL);
-        _exit(I);
+        abort();
     }
     credo_processus_iudicare(&filius, "credo_volumen_fugiens",
         "volumen non clausum: suita fracta, volumen deletum, TMPDIR"
@@ -225,8 +219,7 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        (vacuum)raise(SIGKILL);
-        _exit(I);
+        abort();
     }
     credo_processus_iudicare(&filius, "credo_volumen_mundum",
         "volumen clausum: suita transit", CREDO_MORA_ORDINARIA_MS,
@@ -247,8 +240,7 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        (vacuum)raise(SIGKILL);
-        _exit(I);
+        abort();
     }
     alter = credo_processus_incipere();
     si (alter.in_filio)
@@ -262,8 +254,7 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        (vacuum)raise(SIGKILL);
-        _exit(I);
+        abort();
     }
     credo_processus_iudicare(&filius, "credo_volumen_parallelum",
         "suita parallela prima transit", CREDO_MORA_ORDINARIA_MS,
@@ -288,8 +279,7 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        (vacuum)raise(SIGKILL);
-        _exit(I);
+        abort();
     }
     credo_processus_iudicare(&filius, "credo_volumen_fixura",
         "fixura suitae clausa in purgare_suitae: suita transit",
@@ -311,8 +301,7 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        (vacuum)raise(SIGKILL);
-        _exit(I);
+        abort();
     }
     credo_processus_iudicare(&filius, "credo_volumen_fixura_relicta",
         "fixura suitae non clausa: fractura una (suita)",

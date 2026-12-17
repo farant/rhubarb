@@ -1305,3 +1305,58 @@ Left:
 - silex-semen, briar-fumus, ios-struere, android-struere: Mac or phone
   toolchains; they refuse with a reason. aequivalentia needs a baseline,
   frigida a live ledger.
+
+## 2026-12-16 - more tests on Windows; three library bugs found
+
+Full run before: 433 green, 12 failing, 142 not built (of 587). Of the
+not-built ones, 22 only needed small things, now done the house way:
+
+- clock and sleep: fenestra_tempus_ms / fenestra_dormire instead of
+  private gettimeofday, usleep and nanosleep copies. Where the calendar
+  date is meant (communio's incepta_ms), fenestra_tempus_parietis_ms.
+- a guarded memory region (reading one byte past the end crashes): five
+  tests carried the same mmap/munmap copy. Now a library,
+  memoria_custodita, posix and windows. It forbids the page with
+  mprotect instead of unmapping it, because an unmapped page can be
+  taken by the next mmap and the guard disappears silently.
+- temporary names: moneta_nanoid_plagulae instead of getpid.
+- probatio_mcp_servus: files in the test area instead of pipes.
+
+Library bugs this turned up:
+
+1. filum_movere failed when the target existed (filum.worklog).
+2. diurna and communio_cliens cut 64-bit times to 32 bits
+   (diurna.worklog). The class: `%ld` with a (longus) cast, or strtol,
+   on a 64-bit value. The other lib/ uses were read: small counts,
+   seconds (fine until 2038), file offsets (fine under 2 GB), and the
+   s64 limits in norma_stml / norma_ad_c, which are still wrong on
+   Windows for values over 32 bits.
+3. Not Windows: probatio_credo reported failure in its child with
+   _exit(1), but credo counts any normal exit as a pass, so the check
+   could not fail anywhere. Now abort().
+
+Windows facts met on the way:
+
+- connecting to a closed local port takes about 2 s before it is
+  refused (the system retries), against an instant refusal on the
+  others. probatio_hospitium_dilatum and probatio_communio had shorter
+  limits.
+- probatio_imago_photographica takes about 6 minutes here by itself (3 on
+  the Mac) and exceeded its own 10-minute "stuck" limit when the machine
+  was busy. Both that limit and the runner's are now 30 minutes.
+
+Of the 22, still failing on Windows, each for a reason of its own:
+- credo, credo_volumina: they use the bare child-process form, which
+  credo does not support on Windows outside a suite.
+- colloquia_visus: its stand-in program is a shell script, which
+  Windows cannot start directly.
+- horreum: it refuses key files that others can read, judged by mode
+  0600, which Windows does not have. What to check there instead is a
+  design question (access lists); arca_anulus and aerarium share it.
+
+Full run after: 453 green, 16 failing, 120 not built (of 589). Nothing
+that was green before fails now. Of the 16: the four above; the photo
+test (the limit just described; green by itself); and eleven that were
+failing before, because they need programs not built or not present here
+(openssl, tabulariumd, the natura tools, a shell) or file permission
+bits.

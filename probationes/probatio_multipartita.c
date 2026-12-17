@@ -12,8 +12,8 @@
 #include "chorda_aedificator.h"
 #include "credo.h"
 #include "multipartita.h"
+#include "memoria_custodita.h"
 #include <string.h>
-#include <sys/mman.h>
 
 #define CUSTODIA_SPATIUM (LXIV * MXXIV)
 
@@ -235,20 +235,6 @@ _sectio_secta (CredoContextus* c)
     }
 }
 
-interior i8*
-_custodiam_creare (vacuum)
-{
-    i8* sedes = (i8*)mmap(NIHIL, (size_t)(II * CUSTODIA_SPATIUM),
-        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -I, ZEPHYRUM);
-
-    si ((vacuum*)sedes == MAP_FAILED)
-    {
-        redde NIHIL;
-    }
-    (vacuum)munmap(sedes + CUSTODIA_SPATIUM, (size_t)CUSTODIA_SPATIUM);
-    redde sedes;
-}
-
 /* omne praefixum ad finem regionis: reddit numerum praefixorum ante
  * limitem finalem quae finire tamen acceptat (debet 0) */
 interior i32
@@ -257,7 +243,7 @@ _verrere (
             i32  n,
             i32  finis_clausurae)
 {
-    i8* custodia  = _custodiam_creare();
+    i8* custodia  = memoria_custodita_creare(CUSTODIA_SPATIUM);
    i32  mala      = ZEPHYRUM;
    i32  k;
 
@@ -284,7 +270,7 @@ _verrere (
         }
         piscina_destruere(p);
     }
-    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
     redde mala;
 }
 
