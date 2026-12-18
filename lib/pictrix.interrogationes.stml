@@ -1,0 +1,46 @@
+<interrogationes unitas="pictrix">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a frame with the graphics card in a window?
+    <responsum symbolum="pictrix_creare pictrix_quadrum_incipere pictrix_tabulam_pingere pictrix_praesentare pictrix_destruere" via="tools/pictrix_specimen.c">Create
+      the window as usual, then pictrix_creare(piscina, fenestra,
+      optiones). Each frame: pictrix_quadrum_incipere(p, color) fits
+      the target to the window and clears it (FALSUM means skip this
+      frame, for example a minimised window); draw; optionally
+      pictrix_tabulam_pingere(p, tabula, VERUM) to lay the 2D pixel
+      table over the picture using its alpha; then
+      pictrix_praesentare(p). At the end pictrix_destruere(p) returns
+      the number of card objects still alive, which should be zero.
+      Do not also call fenestra_praesentare_pixela on that window.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens on a Mac or on Linux?
+    <responsum symbolum="pictrix_creare" via="lib/pictrix_posix.c">pictrix_creare
+      returns NIHIL and every other call refuses quietly, so a
+      program falls back to fenestra_praesentare_pixela. Only Windows
+      has a body so far (lib/pictrix_windows.c, Direct3D 11).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test card drawing without a graphics card?
+    <responsum symbolum="PictrixOptiones pictrix_quadrum_legere pictrix_monita" via="probationes/probatio_pictrix.c">Set
+      optiones.mollis: Windows then uses its software device, which
+      gives the same pixels on any machine. Draw, then call
+      pictrix_quadrum_legere before pictrix_praesentare to get the
+      frame back as RGBA pixels, top line first. Set optiones.vigil
+      as well and require pictrix_monita(p) to be zero: that counts
+      the warnings and errors of the system's own checker.
+      pictrix_vigilat says whether the checker is installed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the colours here screen bytes and not linear light?
+    <responsum symbolum="pictrix_tabulam_pingere pictrix_quadrum_incipere" via="lib/pictrix_windows.c">So
+      that the 2D pixel table (text, panes) reaches the screen byte
+      for byte, exactly as fenestra_praesentare_pixela shows it. The
+      lit 3D picture will be drawn in linear light into its own
+      target and encoded when it is copied here.</responsum>
+  </interrogatio>
+
+</interrogationes>

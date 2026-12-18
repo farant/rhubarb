@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1903 questions in 460 units · quomodo 984 · quid 274 · possumne 385 · cur 260</p>
+<p class="nota">1907 questions in 461 units · quomodo 986 · quid 275 · possumne 385 · cur 261</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -328,6 +328,7 @@
 <li><a href="#pictor_componentia">pictor_componentia</a> <span class="nota">7</span></li>
 <li><a href="#pictor_documentum">pictor_documentum</a> <span class="nota">11</span></li>
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
+<li><a href="#pictrix">pictrix</a> <span class="nota">4</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
 <li><a href="#plastica">plastica</a> <span class="nota">4</span></li>
@@ -4574,6 +4575,19 @@
 <div class="responsum">It is an ImagoFons callback; ctx must be the PictorFigurae. In order it checks: &quot;pinax:...&quot; goes to the pinacotheca (when one is set), &quot;alienus:...&quot; and &quot;spectatus:...&quot; go to communia (when set), the document's own sigillum in hex returns the document projection, and &quot;glutinatio:&lt;sigillum&gt;&quot; returns the preview of that paste mode while a paste is pending. Anything else, or a NIHIL ctx or document, returns NIHIL. The header comment only mentions the sigillum case. Comparing against the sigillum hex allocates in the document's piscina, so a renderer that calls the source every frame grows that arena.<br><span class="nota">symbolum <code>pictor_imago_fons</code> <code>PictorFigurae</code> · via <a href="../lib/pictor_figurae.c"><code>lib/pictor_figurae.c</code></a></span></div></li>
 <li id="pictor_figurae-3"><span class="status">quomodo</span>how do I choose what a status-line square draws?
 <div class="responsum">Set the component's titulus; figura_quadrati reads only that. &quot;instrumentum:&lt;nomen&gt;&quot; draws a 16 by 16 one-bit icon, &quot;color:&lt;index&gt;&quot; a palette swatch (&quot;color:-1&quot; a cross for none), &quot;exemplar:&lt;n&gt;&quot; a pattern, &quot;magnitudo:&lt;n&gt;&quot; a disc of that diameter (above 16 it prints the number), and &quot;textus:...&quot; centred letters. Ending the titulus with &quot;:electum&quot; draws the margin in the accent colour. The code also accepts forms the header does not list, among them &quot;strata:index&quot; (a plain accent bar), &quot;spectatus:...&quot; (the image fills the node, no frame) and &quot;pagina:...&quot; (centred text, no frame), plus &quot;campus:&quot;, &quot;pinax:&quot;, &quot;alienus:&quot;, &quot;sagitta:&quot; and other &quot;strata:&quot; forms.<br><span class="nota">symbolum <code>figura_quadrati</code> · via <a href="../include/pictor_figurae.h"><code>include/pictor_figurae.h</code></a></span></div></li>
+</ol>
+
+<h2 id="pictrix">pictrix</h2>
+<p class="nota"><a href="../include/pictrix.h"><code>include/pictrix.h</code></a> · <a href="../lib/pictrix.interrogationes.stml"><code>lib/pictrix.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pictrix-1"><span class="status">quomodo</span>how do I draw a frame with the graphics card in a window?
+<div class="responsum">Create the window as usual, then pictrix_creare(piscina, fenestra, optiones). Each frame: pictrix_quadrum_incipere(p, color) fits the target to the window and clears it (FALSUM means skip this frame, for example a minimised window); draw; optionally pictrix_tabulam_pingere(p, tabula, VERUM) to lay the 2D pixel table over the picture using its alpha; then pictrix_praesentare(p). At the end pictrix_destruere(p) returns the number of card objects still alive, which should be zero. Do not also call fenestra_praesentare_pixela on that window.<br><span class="nota">symbolum <code>pictrix_creare</code> <code>pictrix_quadrum_incipere</code> <code>pictrix_tabulam_pingere</code> <code>pictrix_praesentare</code> <code>pictrix_destruere</code> · via <a href="../tools/pictrix_specimen.c"><code>tools/pictrix_specimen.c</code></a></span></div></li>
+<li id="pictrix-2"><span class="status">quid</span>what happens on a Mac or on Linux?
+<div class="responsum">pictrix_creare returns NIHIL and every other call refuses quietly, so a program falls back to fenestra_praesentare_pixela. Only Windows has a body so far (lib/pictrix_windows.c, Direct3D 11).<br><span class="nota">symbolum <code>pictrix_creare</code> · via <a href="../lib/pictrix_posix.c"><code>lib/pictrix_posix.c</code></a></span></div></li>
+<li id="pictrix-3"><span class="status">quomodo</span>how do I test card drawing without a graphics card?
+<div class="responsum">Set optiones.mollis: Windows then uses its software device, which gives the same pixels on any machine. Draw, then call pictrix_quadrum_legere before pictrix_praesentare to get the frame back as RGBA pixels, top line first. Set optiones.vigil as well and require pictrix_monita(p) to be zero: that counts the warnings and errors of the system's own checker. pictrix_vigilat says whether the checker is installed.<br><span class="nota">symbolum <code>PictrixOptiones</code> <code>pictrix_quadrum_legere</code> <code>pictrix_monita</code> · via <a href="../probationes/probatio_pictrix.c"><code>probationes/probatio_pictrix.c</code></a></span></div></li>
+<li id="pictrix-4"><span class="status">cur</span>why are the colours here screen bytes and not linear light?
+<div class="responsum">So that the 2D pixel table (text, panes) reaches the screen byte for byte, exactly as fenestra_praesentare_pixela shows it. The lit 3D picture will be drawn in linear light into its own target and encoded when it is copied here.<br><span class="nota">symbolum <code>pictrix_tabulam_pingere</code> <code>pictrix_quadrum_incipere</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pinacotheca_visus">pinacotheca_visus</h2>

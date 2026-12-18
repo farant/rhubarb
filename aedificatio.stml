@@ -219,6 +219,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/quadratum" provenientia="relatio"/>
   </actio>
+  <!-- pictrix_specimen (pictura-gpu-spec.md gradus I): machina
+       graphica in fenestra; extra Windows corpus vacuum nectit -->
+  <actio titulus="pictrix_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/pictrix_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/pictrix_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/pictrix_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/pictrix_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/pictrix_specimen" provenientia="relatio"/>
+  </actio>
   <!-- ambulator (issues/00634 res VII): mundus ($world) ut programma
        proprium, moderamine ductus, schirmo toto -->
   <actio titulus="ambulator" genus="institutio">
