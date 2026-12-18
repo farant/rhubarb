@@ -228,6 +228,49 @@ pictrix_pingere (
     redde ZEPHYRUM;
 }
 
+PictrixTextura
+pictrix_metam_creare (
+               Pictrix* pictrix,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo,
+                   i32  forma)
+{
+    PictrixTextura textura;
+
+    (vacuum)pictrix;
+    (vacuum)titulus;
+    (vacuum)latitudo;
+    (vacuum)altitudo;
+    (vacuum)forma;
+    textura.ansa = ZEPHYRUM;
+    redde textura;
+}
+
+b32
+pictrix_metam_ponere (
+           Pictrix* pictrix,
+    PictrixTextura  color,
+    PictrixTextura  profunditas,
+      constans f32* purgatio,
+               b32  profunditatem_purgare)
+{
+    (vacuum)pictrix;
+    (vacuum)color;
+    (vacuum)profunditas;
+    (vacuum)purgatio;
+    (vacuum)profunditatem_purgare;
+    redde FALSUM;
+}
+
+i32
+pictrix_solvendae (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde ZEPHYRUM;
+}
+
 vacuum
 pictrix_visum_ponere (
     Pictrix* pictrix,

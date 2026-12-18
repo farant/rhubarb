@@ -1237,6 +1237,483 @@ _sectio_visus (
     _scaenam_claudere(&s);
 }
 
+
+/* ==================================================
+ * Gradus IV: metae, instantiae, solutio dilata
+ * ================================================== */
+
+#define META_LATA  LXIV
+#define META_ALTA  XXXII
+#define NIGER      RGBA(0u, 0u, 0u, 255u)
+
+/* rectangulum totum album (vertices VI..XII copiae) cum textura in
+ * fenestram */
+interior vacuum
+_texturam_monstrare (
+              Scaena* s,
+    PictrixApparatus  apparatus,
+        PictrixCopia  totum,
+      PictrixTextura  textura,
+                 f32  tinctura)
+{
+          Propria propria = _propria();
+    PictrixPictio pictio;
+
+    propria.tinctura[0] = tinctura;
+    propria.tinctura[1] = tinctura;
+    propria.tinctura[2] = tinctura;
+    pictio               = _pictio(apparatus, totum, VI, VI,
+        &propria);
+    pictio.texturae[0]   = textura;
+    CREDO_VERUM(pictrix_metam_ponere(s->pictrix, pictio.texturae[1],
+        pictio.texturae[1], NIHIL, FALSUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s->pictrix, &pictio, I), I);
+}
+
+interior vacuum
+_sectio_meta (
+    CredoContextus* c)
+{
+    hic_manens constans f32 NIGRUM[IV] = { 0.0f, 0.0f, 0.0f, 1.0f };
+                     Scaena s;
+                     Vertex vertices[XII];
+                    Propria propria = _propria();
+               PictrixCopia copia;
+             PictrixTextura lux;
+             PictrixTextura octeti;
+             PictrixTextura profunditas;
+             PictrixTextura parva;
+             PictrixTextura vulgaris;
+             PictrixTextura nulla;
+           PictrixApparatus planus;
+           PictrixApparatus profundus;
+              PictrixPictio pictio;
+                        i32 album = ALBUS;
+                        i32 errores;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    nulla.ansa = ZEPHYRUM;
+    /* [0..VI): dimidium sinistrum, z 0.5; [VI..XII): totum */
+    _rectangulum(vertices, -1.0f, -1.0f, 0.0f, 1.0f, 0.5f, ALBUS);
+    _rectangulum(vertices + VI, -1.0f, -1.0f, 1.0f, 1.0f, 0.25f,
+        ALBUS);
+    copia = pictrix_copiam_creare(s.pictrix, "rectangula",
+        PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
+        FALSUM);
+    planus = _apparatum(&s, "planus", PICTRIX_MIXTIO_NULLA,
+        PICTRIX_PROFUNDITAS_NULLA, PICTRIX_FACIES_AMBAE);
+    profundus = _apparatum(&s, "profundus", PICTRIX_MIXTIO_NULLA,
+        PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT, PICTRIX_FACIES_AMBAE);
+    lux = pictrix_metam_creare(s.pictrix, "lux", META_LATA, META_ALTA,
+        PICTRIX_META_RGBA16F);
+    octeti = pictrix_metam_creare(s.pictrix, "octeti", META_LATA,
+        META_ALTA, PICTRIX_META_RGBA8);
+    profunditas = pictrix_metam_creare(s.pictrix, "profunditas",
+        META_LATA, META_ALTA, PICTRIX_META_PROFUNDITAS);
+    parva = pictrix_metam_creare(s.pictrix, "parva", XVI, XVI,
+        PICTRIX_META_PROFUNDITAS);
+    vulgaris = pictrix_texturam_creare(s.pictrix, "vulgaris", I, I,
+        PICTRIX_TEXTURA_RGBA8, FALSUM, &album);
+    CREDO_NECESSE(copia.ansa != ZEPHYRUM && planus.ansa != ZEPHYRUM
+        && profundus.ansa != ZEPHYRUM && lux.ansa != ZEPHYRUM
+        && octeti.ansa != ZEPHYRUM && profunditas.ansa != ZEPHYRUM
+        && parva.ansa != ZEPHYRUM && vulgaris.ansa != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), VIII);
+
+    CREDO_GRADUS("in metam pingitur, meta ut textura legitur");
+    propria.tinctura[1] = 0.0f;
+    propria.tinctura[2] = 0.0f;
+    pictio = _pictio(planus, copia, ZEPHYRUM, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, lux, nulla, NIGRUM,
+        FALSUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    /* fenestra adhuc intacta */
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, COLOR_FUNDI), ZEPHYRUM);
+    _texturam_monstrare(&s, planus, copia, lux, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, X, X), RGBA(255u, 0u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 150u, 190u),
+        RGBA(255u, 0u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 170u, X), NIGER);
+    CREDO_AEQUALIS_I32(_locus(&s, 310u, 190u), NIGER);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("RGBA16F lucem supra I servat, RGBA8 eam coercet");
+    propria              = _propria();
+    propria.tinctura[0]  = 4.0f;
+    propria.tinctura[1]  = 4.0f;
+    propria.tinctura[2]  = 4.0f;
+    pictio               = _pictio(planus, copia, VI, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, lux, nulla, NIGRUM,
+        FALSUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, octeti, nulla, NIGRUM,
+        FALSUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    _texturam_monstrare(&s, planus, copia, lux, 0.25f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, ALBUS), ZEPHYRUM);
+    _texturam_monstrare(&s, planus, copia, octeti, 0.25f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, RGBA(64u, 64u, 64u, 255u)),
+        ZEPHYRUM);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("meta profunditatis: probat, et ut textura legitur");
+    propria = _propria();
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, lux, profunditas,
+        NIGRUM, VERUM));
+    /* dimidium sinistrum z 0.5 primum; totum z 0.25 post id iacet */
+    pictio = _pictio(profundus, copia, ZEPHYRUM, VI, &propria);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    propria.tinctura[1]  = 0.0f;
+    propria.tinctura[2]  = 0.0f;
+    pictio               = _pictio(profundus, copia, VI, VI, &propria);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    _texturam_monstrare(&s, planus, copia, lux, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, X, X), ALBUS);
+    CREDO_AEQUALIS_I32(_locus(&s, 310u, X),
+        RGBA(255u, 0u, 0u, 255u));
+    _texturam_monstrare(&s, planus, copia, profunditas, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, X, X),
+        RGBA(128u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 310u, X),
+        RGBA(64u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("profunditas sola; sine purgatione manet");
+    propria  = _propria();
+    pictio   = _pictio(profundus, copia, ZEPHYRUM, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, profunditas,
+        NIHIL, VERUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    /* iterum sine purgatione: profunditas prior adhuc ibi */
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, profunditas,
+        NIHIL, FALSUM));
+    _texturam_monstrare(&s, planus, copia, profunditas, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, X, X),
+        RGBA(128u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_AEQUALIS_I32(_locus(&s, 310u, X), NIGER);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("visus ad METAM coercetur, non ad fenestram");
+    propria  = _propria();
+    pictio   = _pictio(planus, copia, VI, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, lux, nulla, NIGRUM,
+        FALSUM));
+    pictrix_visum_ponere(s.pictrix, META_LATA / II, ZEPHYRUM, 4096u,
+        4096u);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    _texturam_monstrare(&s, planus, copia, lux, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, 150u, 100u), NIGER);
+    CREDO_AEQUALIS_I32(_locus(&s, 170u, 100u), ALBUS);
+    CREDO_AEQUALIS_I32(_locus(&s, 310u, 190u), ALBUS);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("pictio metam currentem legens omittitur");
+    errores = pictrix_errores(s.pictrix);
+    CREDO_AEQUALIS_I32(errores, ZEPHYRUM);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, lux, profunditas,
+        NIGRUM, VERUM));
+    pictio.texturae[0] = lux;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), I);
+    CREDO_VERUM(strstr(pictrix_error_ultimus(s.pictrix), "metam")
+        != NIHIL);
+    pictio.texturae[0] = profunditas;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), II);
+    /* meta ALIA legi licet */
+    pictio.texturae[0] = octeti;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+
+    CREDO_GRADUS("meta prava: nulla posita, pictiones omittuntur");
+    pictio.texturae[0].ansa = ZEPHYRUM;
+    CREDO_FALSUM(pictrix_metam_ponere(s.pictrix, vulgaris, nulla,
+        NIGRUM, FALSUM));
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), III);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), IV);
+    CREDO_FALSUM(pictrix_metam_ponere(s.pictrix, profunditas, nulla,
+        NIGRUM, FALSUM));       /* profunditas ut color */
+    CREDO_FALSUM(pictrix_metam_ponere(s.pictrix, nulla, lux, NIHIL,
+        FALSUM));               /* color ut profunditas */
+    CREDO_FALSUM(pictrix_metam_ponere(s.pictrix, lux, parva, NIGRUM,
+        FALSUM));               /* magnitudo alia */
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), VII);
+    /* fenestra iterum: valet */
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, nulla, NIHIL,
+        FALSUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, ALBUS), ZEPHYRUM);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_FALSUM(pictrix_metam_ponere(s.pictrix, lux, nulla, NIGRUM,
+        FALSUM));               /* extra quadrum */
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), VIII);
+    CREDO_FALSUM(pictrix_metam_ponere(NIHIL, lux, nulla, NIGRUM,
+        FALSUM));
+
+    CREDO_GRADUS("meta soluta negatur; creatio prava negatur");
+    pictrix_texturam_solvere(s.pictrix, parva);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_FALSUM(pictrix_metam_ponere(s.pictrix, nulla, parva, NIHIL,
+        VERUM));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), IX);
+    CREDO_AEQUALIS_I32(pictrix_metam_creare(s.pictrix, "nulla",
+        ZEPHYRUM, VIII, PICTRIX_META_RGBA8).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_metam_creare(s.pictrix, "ignota", VIII,
+        VIII, XCIX).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_metam_creare(NIHIL, "sine", VIII, VIII,
+        PICTRIX_META_RGBA8).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), XI);
+
+    pictrix_texturam_solvere(s.pictrix, lux);
+    pictrix_texturam_solvere(s.pictrix, octeti);
+    pictrix_texturam_solvere(s.pictrix, profunditas);
+    pictrix_texturam_solvere(s.pictrix, vulgaris);
+    pictrix_copiam_solvere(s.pictrix, copia);
+    pictrix_apparatum_solvere(s.pictrix, planus);
+    pictrix_apparatum_solvere(s.pictrix, profundus);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
+nomen structura {
+    f32 motus[IV];
+    f32 color[IV];
+} Instantia;
+
+hic_manens constans character* constans FONS_INSTANTIARUM =
+    "struct Vertex { float4 locus : SV_Position;\n"
+    "    float4 color : COLOR; };\n"
+    "Vertex vertices(float3 locus : ATTR0, float4 color : ATTR1,\n"
+    "    float2 uv : ATTR2, float4 motus : ATTR3,\n"
+    "    float4 tinctura : ATTR4) {\n"
+    "    Vertex v;\n"
+    "    v.locus = float4(locus + motus.xyz, 1.0);\n"
+    "    v.color = color * tinctura; return v; }\n"
+    "float4 pixela(Vertex v) : SV_Target { return v.color; }\n";
+
+interior PictrixApparatusDescriptio
+_descriptio_instantiarum (vacuum)
+{
+    PictrixApparatusDescriptio d;
+
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus                  = "instantiae";
+    d.fons                     = FONS_INSTANTIARUM;
+    d.attributa[0].forma       = PICTRIX_FORMA_F32_III;
+    d.attributa[1].forma       = PICTRIX_FORMA_I8_IV_NORMA;
+    d.attributa[1].offset      = XII;
+    d.attributa[2].forma       = PICTRIX_FORMA_F32_II;
+    d.attributa[2].offset      = XVI;
+    d.attributa[3].forma       = PICTRIX_FORMA_F32_IV;
+    d.attributa[3].instantiae  = VERUM;
+    d.attributa[4].forma       = PICTRIX_FORMA_F32_IV;
+    d.attributa[4].offset      = XVI;
+    d.attributa[4].instantiae  = VERUM;
+    d.attributorum             = V;
+    d.gressus                  = (i32)magnitudo(Vertex);
+    d.gressus_instantiae       = (i32)magnitudo(Instantia);
+    d.facies                   = PICTRIX_FACIES_AMBAE;
+    redde d;
+}
+
+interior vacuum
+_sectio_instantiae (
+    CredoContextus* c)
+{
+                        Scaena s;
+                        Vertex vertices[VI];
+                     Instantia instantiae[III];
+    PictrixApparatusDescriptio d = _descriptio_instantiarum();
+                  PictrixCopia copia;
+                  PictrixCopia data;
+              PictrixApparatus apparatus;
+                 PictrixPictio pictio;
+                           i32 k;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    /* quarta sinistra; instantiae eam 0, 0.5, 1.5 dextrorsum movent:
+     * rubra, viridis, caerula */
+    _rectangulum(vertices, -1.0f, -1.0f, -0.5f, 1.0f, 0.5f, ALBUS);
+    memset(instantiae, ZEPHYRUM, magnitudo(instantiae));
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        instantiae[k].color[k] = 1.0f;
+        instantiae[k].color[3] = 1.0f;
+    }
+    instantiae[1].motus[0] = 0.5f;
+    instantiae[2].motus[0] = 1.5f;
+    copia = pictrix_copiam_creare(s.pictrix, "quarta",
+        PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
+        FALSUM);
+    data = pictrix_copiam_creare(s.pictrix, "instantiae",
+        PICTRIX_COPIA_VERTICUM, instantiae, (i32)magnitudo(instantiae),
+        VERUM);
+    apparatus = pictrix_apparatum_creare(s.pictrix, &d);
+    CREDO_NECESSE(copia.ansa != ZEPHYRUM && data.ansa != ZEPHYRUM
+        && apparatus.ansa != ZEPHYRUM);
+
+    CREDO_GRADUS("tres instantiae una pictione");
+    memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+    pictio.apparatus     = apparatus;
+    pictio.vertices      = copia;
+    pictio.numerus       = VI;
+    pictio.instantiae    = data;
+    pictio.instantiarum  = III;
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, 40u, 100u),
+        RGBA(255u, 0u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 120u, 100u),
+        RGBA(0u, 255u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 200u, 100u), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 280u, 100u),
+        RGBA(0u, 0u, 255u, 255u));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("instantia prima et numerus: secunda sola");
+    pictio.instantia_prima  = I;
+    pictio.instantiarum     = I;
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, 40u, 100u), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 120u, 100u),
+        RGBA(0u, 255u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 280u, 100u), COLOR_FUNDI);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("numerus ZEPHYRUS instantia una; data renovantur");
+    instantiae[0].motus[0]   = 1.0f;
+    CREDO_VERUM(pictrix_copiam_renovare(s.pictrix, data, instantiae,
+        (i32)magnitudo(instantiae)));
+    pictio.instantia_prima  = ZEPHYRUM;
+    pictio.instantiarum     = ZEPHYRUM;
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, 40u, 100u), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 200u, 100u),
+        RGBA(255u, 0u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 280u, 100u), COLOR_FUNDI);
+
+    CREDO_GRADUS("sine copia instantiarum pictio omittitur");
+    pictio.instantiae.ansa = ZEPHYRUM;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), I);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("attributum instantiae extra instantiam negatur");
+    d.attributa[4].offset = (i32)magnitudo(Instantia);
+    CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix, &d).ansa,
+        ZEPHYRUM);
+    d.attributa[4].offset  = XVI;
+    d.gressus_instantiae   = ZEPHYRUM;
+    CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix, &d).ansa,
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), III);
+
+    pictrix_copiam_solvere(s.pictrix, copia);
+    pictrix_copiam_solvere(s.pictrix, data);
+    pictrix_apparatum_solvere(s.pictrix, apparatus);
+    _scaenam_claudere(&s);
+}
+
+interior vacuum
+_sectio_dilata (
+    CredoContextus* c)
+{
+              Scaena s;
+              Vertex vertices[VI];
+             Propria propria = _propria();
+        PictrixCopia copia;
+      PictrixTextura textura;
+    PictrixApparatus apparatus;
+       PictrixPictio pictio;
+                 i32 ruber = RUBER;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _rectangulum(vertices, -1.0f, -1.0f, 1.0f, 1.0f, 0.5f, ALBUS);
+    copia = pictrix_copiam_creare(s.pictrix, "totum",
+        PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
+        FALSUM);
+    textura = pictrix_texturam_creare(s.pictrix, "rubra", I, I,
+        PICTRIX_TEXTURA_RGBA8, FALSUM, &ruber);
+    apparatus = _apparatum(&s, "planus", PICTRIX_MIXTIO_NULLA,
+        PICTRIX_PROFUNDITAS_NULLA, PICTRIX_FACIES_AMBAE);
+    CREDO_NECESSE(copia.ansa != ZEPHYRUM && textura.ansa != ZEPHYRUM
+        && apparatus.ansa != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_solvendae(s.pictrix), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_solvendae(NIHIL), ZEPHYRUM);
+
+    CREDO_GRADUS("res intra quadrum soluta: ansa negatur, res manet");
+    pictio              = _pictio(apparatus, copia, ZEPHYRUM, VI,
+        &propria);
+    pictio.texturae[0]  = textura;
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    pictrix_texturam_solvere(s.pictrix, textura);
+    pictrix_copiam_solvere(s.pictrix, copia);
+    pictrix_apparatum_solvere(s.pictrix, apparatus);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+    CREDO_MAIOR_AUT_AEQUALIS_I32(pictrix_solvendae(s.pictrix), III);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), I);
+    /* pictio ante solutionem data picta manet */
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, RUBER), ZEPHYRUM);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_solvendae(s.pictrix), ZEPHYRUM);
+
+    CREDO_GRADUS("extra quadrum statim solvitur");
+    textura = pictrix_texturam_creare(s.pictrix, "rubra", I, I,
+        PICTRIX_TEXTURA_RGBA8, FALSUM, &ruber);
+    CREDO_NECESSE(textura.ansa != ZEPHYRUM);
+    pictrix_texturam_solvere(s.pictrix, textura);
+    CREDO_AEQUALIS_I32(pictrix_solvendae(s.pictrix), ZEPHYRUM);
+
+    CREDO_GRADUS("destructio intra quadrum dilatas quoque solvit");
+    textura = pictrix_texturam_creare(s.pictrix, "rubra", I, I,
+        PICTRIX_TEXTURA_RGBA8, FALSUM, &ruber);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    pictrix_texturam_solvere(s.pictrix, textura);
+    CREDO_MAIOR_AUT_AEQUALIS_I32(pictrix_solvendae(s.pictrix), II);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "purgatio", _sectio_purgatio, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1252,6 +1729,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "umbrator", _sectio_umbrator, NIHIL, NIHIL, NIHIL, NIHIL },
     { "horologia", _sectio_horologia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "meta", _sectio_meta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "instantiae", _sectio_instantiae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dilata", _sectio_dilata, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -96,3 +96,21 @@ card, so they show what was on screen.
 
 Not tried: the B button on a real gamepad; a lost graphics device;
 the television (Fran has not seen it yet).
+
+## 2026-12-18 - step 4: three painters, and debug keys
+
+P (or gamepad B) now cycles three painters in the free view: CPU,
+card with light, card flat (the step 3 picture). `-machina` starts in
+the lit one, `-machina-plana` in the flat one.
+
+With the lit painter: O cycles what is shown (final picture, the
+`lux` target before tonemapping, the depth target); 1, 2, 3 switch
+the sky, scene and tonemap passes off and on. These keys are read in
+tools/ambulator.c before the game sees them, and only while the lit
+painter is on.
+
+The end-of-run line now reports parts and records separately and the
+card time of each pass.
+
+Not tried: any of this on a real gamepad or on the television; keys
+were simulated.

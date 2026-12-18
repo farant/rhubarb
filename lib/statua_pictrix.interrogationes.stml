@@ -43,4 +43,37 @@
       and texel borders.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the 3D scene with real lighting, a sky and tonemapping on the graphics card?
+    <responsum symbolum="statua_pictrix_scaenam_pingere StatuaPictrixLux statua_pictrix_lux_ordinaria" via="tools/ambulator.c">Call
+      statua_pictrix_scaenam_pingere inside a pictrix frame with the
+      same models and eye as statua_pictrix_pingere, plus the
+      rectangle of the window to fill. It draws a sky, the models lit
+      by one sun and a sky/ground ambient in linear light, and
+      tonemaps the result into the rectangle. Pass NIHIL for the
+      light to get a clear day, or fill a StatuaPictrixLux. The sun
+      direction is the eye's lux field. There are no cast shadows
+      yet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn off the sky or the tonemap pass, or look at the depth buffer of the lit renderer?
+    <responsum symbolum="statua_pictrix_ordo STATUA_PICTRIX_TRANSITUS_CAELI STATUA_PICTRIX_META_PROFUNDITATIS" via="tools/ambulator.c">statua_pictrix_ordo
+      gives the frame plan. Use pictrix_ordo_transitum_ponere with
+      STATUA_PICTRIX_TRANSITUS_CAELI, _SCAENAE or _TONI to switch a
+      pass, pictrix_ordo_monstrare with STATUA_PICTRIX_META_LUCIS or
+      _PROFUNDITATIS to show a target, and pictrix_ordo_transitus_ms
+      for the card time of each pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>does the graphics card renderer batch repeated models into instanced draws?
+    <responsum symbolum="StatuaPictrixNumeri statua_pictrix_pingere" via="lib/statua_pictrix.worklog.md">Yes.
+      Visible parts are sorted by cull mode, model and part, and
+      equal ones become one instanced draw record. StatuaPictrixNumeri
+      reports parts (pictiones) and records (coacervatae). It only
+      helps when the same Statua is placed several times; a level
+      delivered as one big model has nothing to group.</responsum>
+  </interrogatio>
+
 </interrogationes>

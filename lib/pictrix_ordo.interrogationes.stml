@@ -1,0 +1,48 @@
+<interrogationes unitas="pictrix_ordo">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I split a frame into named rendering passes with their own render targets?
+    <responsum symbolum="pictrix_ordo_creare pictrix_ordo_metam_declarare pictrix_ordo_transitum_addere pictrix_ordo_currere" via="lib/statua_pictrix.c">Create
+      a PictrixOrdo, declare each target by name and form
+      (pictrix_ordo_metam_declarare), then add passes in the order
+      they should run (pictrix_ordo_transitum_addere): each names the
+      targets it reads, the colour and depth target it writes, and a
+      function. Inside a pictrix frame call pictrix_ordo_currere with
+      the rectangle of the window the picture goes to. The pass
+      function receives the textures it declared it reads.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I switch one rendering feature off to see what it contributes?
+    <responsum symbolum="pictrix_ordo_transitum_ponere pictrix_ordo_transitus_activus" via="probationes/probatio_pictrix_ordo.c">pictrix_ordo_transitum_ponere
+      with the pass's name and FALSUM. The other passes still run. A
+      target only that pass wrote is empty (zero) for whoever reads
+      it, never last frame's content.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look at an intermediate render target, like the depth buffer, on screen?
+    <responsum symbolum="pictrix_ordo_monstrare pictrix_ordo_monstrata" via="tools/ambulator.c">pictrix_ordo_monstrare
+      with the target's name; the next frames show it in the picture
+      rectangle in place of the final picture. NIHIL goes back. A
+      float target is shown converted to screen colours without
+      tonemapping; depth is shown as grey, nearer is brighter.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out how much graphics card time each pass takes?
+    <responsum symbolum="pictrix_ordo_transitus_ms pictrix_ordo_transitus_titulus pictrix_ordo_transitus" via="tools/ambulator.c">pictrix_ordo_transitus_ms
+      by pass index, a few frames after it ran. It is negative while
+      no reading is ready or when the pass did not run in the last
+      frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a render target cleared even though my pass did not ask for a clear?
+    <responsum symbolum="pictrix_ordo_currere PictrixTransitusDescriptio" via="lib/pictrix_ordo.worklog.md">Because
+      no pass had written it yet in this frame. The plan never lets a
+      pass see the previous frame's content; the first writer of a
+      frame always starts from an empty target.</responsum>
+  </interrogatio>
+
+</interrogationes>

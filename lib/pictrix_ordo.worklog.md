@@ -1,0 +1,53 @@
+# pictrix_ordo worklog
+
+## 2026-12-18 - the frame plan (step 4 of project-specs/pictura-gpu-spec.md)
+
+Rule 5 of the spec: a feature is a pass; a pass declares what it reads
+and writes; any pass can be switched off, shown and timed alone.
+
+What it is: a fixed list of named targets (all the size of the
+picture) and an ordered list of passes. A pass names up to three
+targets it reads, a colour target and/or a depth target it writes,
+and a function. `pictrix_ordo_currere` runs the active passes in the
+order they were added, sets the target before each, and times each
+with one of pictrix's timer slots.
+
+Decisions:
+
+- **Nothing carries over from the previous frame.** A target that a
+  pass reads, or writes without asking for a clear, and that no pass
+  has written yet THIS frame, is cleared by the plan first (colour to
+  zero, depth to zero = far, since depth is reversed). So switching a
+  pass off leaves an empty target, never last frame's picture, and
+  the passes after it still run. This is what makes "switch a feature
+  off" safe without each pass knowing about the others.
+- **No pass is skipped because an input is missing.** It gets the
+  empty target. A pass that cannot work with an empty input has to
+  say so itself.
+- **The window is a target with a reserved name** (`"fenestra"`). A
+  pass that writes it gets the viewport set to the picture rectangle.
+  It cannot be read and cannot be combined with a depth target.
+- **Showing a target** (`pictrix_ordo_monstrare`): passes that write
+  the window do not run; instead the named target is drawn into the
+  picture rectangle. RGBA8 as it is, RGBA16F converted from linear to
+  screen colours (no tonemap, so values above 1 clip), depth as grey
+  with a 0.35 power so distant things are not all black.
+- **Order is the order of addition.** No sorting by dependency. With
+  three passes a graph solver would be machinery without a user; the
+  declarations are there for when it is wanted.
+- Targets are created on the first run and recreated when the picture
+  size changes or a target is declared later. Old ones go through
+  pictrix's delayed release.
+- Limits: 12 passes, 12 targets, 3 reads per pass, names under 32
+  characters. Timer slots: `horologium_primum` .. + 12 (the last one
+  times the "show" blit).
+
+Not built: targets of another size than the picture (half-size
+buffers, shadow maps - step 5 will need one), several colour targets
+in one pass, reading the depth target while testing against it.
+
+Tests (probationes/probatio_pictrix_ordo.c, software device): order;
+a switched-off writer leaves the target EMPTY; nothing accumulates
+across frames, for colour and for depth; each target form shown;
+every refused declaration; resize recreates targets with the same
+live-object count; timings.

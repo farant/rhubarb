@@ -147,6 +147,18 @@ One step per turn, each ending in something to look at, as before.
 4. **The frame plan and a lit picture.** Rules 5 and 7: named passes,
    a high-range target, one sun, tonemap, and a debug key that shows
    any pass's output. This is the first "more realistic" picture.
+   BUILT 12-18: `lib/pictrix_ordo` (the frame plan), render targets,
+   instancing and delayed release in pictrix, and a lit path in
+   `lib/statua_pictrix` with three passes (sky, scene, tonemap). In
+   `bin/ambulator` P cycles CPU / lit / flat, O cycles the shown
+   target, 1 2 3 switch passes. Sorting and instancing are in, but
+   bought almost nothing in the clearing (597 parts -> 525 records):
+   the level is one model with every prop baked in. That is a fact
+   about the extracted scene, not the renderer; see
+   lib/statua_pictrix.worklog.md. NOT as written here: lit tests
+   check computed values and properties, not stored pictures (see VI).
+   Also not built: cast shadows (step 5), specular light (no material
+   data), targets of another size than the picture.
 5. **Sun shadows and fog.** As passes that switch off cleanly.
 6. **The shader language**, small, translated to HLSL and to Metal's
    language, with the shaders from steps 2 to 5 moved onto it.
@@ -174,6 +186,9 @@ when written, using solarium's Metal backend as the worked example.
   with the CPU renderer's picture of the same extracted scene, within
   a stated tolerance. From step 4 on the two differ on purpose
   (lighting), so lit passes get their own stored pictures.
+  (Step 4 as built does not store pictures: with three lighting
+  terms the expected pixel can be computed, and a stored picture
+  would only pin tuning numbers that will move. Revisit at step 5.)
 - **Without a card.** Windows ships a software Direct3D device
   (WARP). If it works here, the suites run with no graphics card.
 - **Leaks.** A test that creates and destroys everything must end

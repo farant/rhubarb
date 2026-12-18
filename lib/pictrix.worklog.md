@@ -178,3 +178,35 @@ For lib/statua_pictrix and the walker:
   lib/statua_pictrix.worklog.md).
 - `stereometria_perspectiva_inversa` now lives in the maths library;
   the demo's own three-line conversion is gone.
+
+## 2026-12-18 - step 4 additions: render targets, instancing, delayed release
+
+- **Render targets are textures.** `pictrix_metam_creare` gives a
+  PictrixTextura that can also be drawn into: RGBA8, RGBA16F (linear
+  light, rule 7) or depth (D32 float, read back as one red channel).
+  `pictrix_metam_ponere` says where `pictrix_pingere` draws from now
+  on; both handles zero = the window. A draw record that reads the
+  target currently being written is refused and counted, not left to
+  the driver.
+- **Depth only.** With no colour target the pixel shader is not
+  bound at all (the debug layer complains otherwise). So alpha
+  cut-out does not work in a depth-only pass. Step 5 (shadows) will
+  have to decide what to do about cut-out leaves.
+- **A failed `metam_ponere` leaves NO target set**, and draws are
+  skipped and counted until a valid one is set. Drawing into
+  whatever was bound before would hide the mistake.
+- **Instancing.** An attribute can be marked per-instance; the record
+  names an instance buffer, a first instance and a count. Zero count
+  means one, so old records are unchanged.
+- **Delayed release (rule 2).** A resource released inside a frame
+  stops being nameable at once (its handle is refused) but the card
+  object lives until the frame is presented, because records already
+  submitted may still use it. `pictrix_solvendae` reports how many
+  are waiting. Outside a frame, release is immediate as before.
+- The start of a frame and the 2D overlay both go back to the window
+  target, so a pass that leaves an offscreen target bound cannot
+  swallow the overlay.
+
+Not built: several colour targets at once, mip chains for targets,
+multisampling, targets with a size given as a fraction of the window
+(pictrix_ordo recreates its targets on resize itself).

@@ -25,6 +25,20 @@
  * Statua parata vivere et immutata manere debet donec dimittitur:
  * materiae, nodi et partes eius quoque quadro leguntur.
  *
+ * COACERVATIO: partes visae per faciem, statuam et partem ordinantur;
+ * partes eiusdem clavis UNA pictio fiunt cum instantiis (arbor
+ * centies posita: pictio una per partem eius, non centum).
+ *
+ * VIA LUCIS (gradus IV; statua_pictrix_scaenam_pingere): eadem
+ * scaena per ordinem transituum (pictrix_ordo.h) in lucem LINEAREM
+ * sine fine pingitur et in fine in colores schirmi vertitur.
+ * Transitus: "caelum" (gradus caeli et sol in metam "lux"), "scaena"
+ * (partes illuminatae in "lux" et "profunditas"), "tonus" ("lux" in
+ * fenestram). Quisque per statua_pictrix_ordo exstingui, monstrari
+ * et metiri potest. Lux: sol secundum cosinum, caelum desuper et
+ * humus desubter secundum normalem faciei; nullae umbrae iactae
+ * (gradus V). Materia emissiva non illuminatur sed lucet.
+ *
  * Ubi pictrix corpus non habet (pictrix_creare NIHIL),
  * statua_pictrix_creare NIHIL reddit.
  */
@@ -39,18 +53,30 @@
 #include "statua.h"
 #include "statua_pictura.h"
 #include "pictrix.h"
+#include "pictrix_ordo.h"
 
 #define STATUA_PICTRIX_STATUAE_MAXIMAE   CCLVI
 #define STATUA_PICTRIX_TEXTURAE_MAXIMAE  DXII
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
+/* Ordo viae lucis locos horologii I .. XIII occupat; ZEPHYRUS et XIV
+ * vocanti manent. */
+
+#define STATUA_PICTRIX_META_LUCIS          "lux"
+#define STATUA_PICTRIX_META_PROFUNDITATIS  "profunditas"
+#define STATUA_PICTRIX_TRANSITUS_CAELI     "caelum"
+#define STATUA_PICTRIX_TRANSITUS_SCAENAE   "scaena"
+#define STATUA_PICTRIX_TRANSITUS_TONI      "tonus"
 
 nomen structura StatuaPictrix StatuaPictrix;
 
 nomen structura {
-    i32 pictiones;      /* partes machinae datae */
-    i32 pictae;         /* quas pictrix pinxit (minus: error usus) */
+    i32 pictiones;      /* partes visae machinae datae */
+    i32 coacervatae;    /* pictiones post coacervationem (una per
+                         * faciem, statuam et partem) */
+    i32 pictae;         /* quot ex coacervatis pictrix pinxit (minus:
+                         * error usus aut transitus exstinctus) */
     i32 praeteritae;    /* partes extra visum (sphaerae locatae) */
     i32 imparatae;      /* locatae quarum statua parata non est */
     i32 nimiae;         /* partes ultra pictionum maximum omissae */
@@ -141,5 +167,55 @@ statua_pictrix_pingere (
                       i32  latitudo,
                       i32  altitudo,
       StatuaPictrixNumeri* numeri);
+
+/* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
+ * in eis inclusa; supra I licet. Directio solis ex oculo venit
+ * (StatuaOculus.lux), ut in via plana. */
+nomen structura {
+    f32 sol[III];       /* lux solis in faciem ei adversam */
+    f32 caelum[III];    /* lux caeli in faciem sursum spectantem */
+    f32 humus[III];     /* lux ab humo in faciem deorsum spectantem */
+    f32 zenith[III];    /* color caeli picti in summo */
+    f32 horizon[III];   /* et in horizonte */
+    f32 expositio;      /* lux ante tonum multiplicatur */
+    f32 emissio;        /* vis materiae emissivae */
+} StatuaPictrixLux;
+
+/* dies serenus */
+StatuaPictrixLux
+statua_pictrix_lux_ordinaria (vacuum);
+
+/*
+ * statua_pictrix_scaenam_pingere - locatas per VIAM LUCIS in
+ * rectangulum fenestrae pingere (inter pictrix_quadrum_incipere et
+ * pictrix_praesentare). Caelum ipsa pingit: fundus rectanguli totus
+ * tegitur.
+ *
+ * @x, @y, @latitudo, @altitudo: rectangulum in fenestra, pixela
+ * @lux: NIHIL = statua_pictrix_lux_ordinaria
+ * @numeri: NIHIL licet
+ *
+ * Redde: FALSUM (nihil pingitur) iisdem causis ac
+ * statua_pictrix_pingere, aut si metae creari non possunt
+ */
+b32
+statua_pictrix_scaenam_pingere (
+                StatuaPictrix* sp,
+        constans StatuaLocata* locatae,
+                          i32  numerus,
+        constans StatuaOculus* oculus,
+                          i32  x,
+                          i32  y,
+                          i32  latitudo,
+                          i32  altitudo,
+    constans StatuaPictrixLux* lux,
+          StatuaPictrixNumeri* numeri);
+
+/* Ordo transituum viae lucis: pro pictrix_ordo_transitum_ponere,
+ * pictrix_ordo_monstrare, pictrix_ordo_transitus_ms. Vocans
+ * transitus et metas NON addat. NIHIL si sp NIHIL. */
+PictrixOrdo*
+statua_pictrix_ordo (
+    StatuaPictrix* sp);
 
 #endif /* STATUA_PICTRIX_H */

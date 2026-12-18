@@ -7,7 +7,8 @@
  * Usus:
  *
  *   ambulator [-volumen V] [-fenestra] [-altitudo N] [-secundae N]
- *             [-imago VIA] [-acta DIR] [-machina] [-sine-machina]
+ *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
+ *             [-sine-machina]
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
  *
@@ -22,15 +23,22 @@
  * -acta DIR      DIR/ambulator.acta lineas accipit; dum currit, si
  *                DIR/petitio apparet, quadrum in DIR/ambulator.png
  *                scribitur et petitio deletur
- * -machina       pictor machinae graphicae ab initio (vide infra)
+ * -machina       pictor machinae graphicae cum luce ab initio (vide
+ *                infra)
+ * -machina-plana pictor machinae sine luce (pictura programmatis)
  * -sine-machina  machina graphica non creatur: via vetus tota
  *
  * PICTOR MACHINAE (project-specs/pictura-gpu-spec.md, gradus III): ubi
  * pictrix corpus habet (Windows), fenestra per eam praesentatur, et
  * visu libero mundus per machinam graphicam pingi potest: clavis P aut
- * bulla B moderaminis inter pictorem programmatum et machinam
- * commutat. Visu fixo et intus pictor programmatus manet. Alibi
- * (pictrix_creare NIHIL) omnia ut antea.
+ * bulla B moderaminis pictores in orbem commutat: programma, machina
+ * cum luce (gradus IV: caelum, sol, tonus), machina plana (eadem
+ * pictura ac programmatis). Visu fixo et intus pictor programmatus
+ * manet. Alibi (pictrix_creare NIHIL) omnia ut antea.
+ *
+ * Machina cum luce: clavis O metam monstratam commutat (pictura
+ * finalis, lux ante tonum, profunditas); claves 1 2 3 transitus
+ * caeli, scaenae et toni exstinguunt et accendunt.
  *
  * Moderamen et claves: include/ambulator.h. Exitus: Esc, Menu
  * moderaminis, aut clausura fenestrae. Ex radice repositorii currendum
@@ -81,6 +89,10 @@
 /* partes (pictiones) per quadrum summum: locus circa MDC habet */
 #define PICTIONES_MAXIMAE    16384
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
+#define PICTOR_PROGRAMMA     ZEPHYRUM
+#define PICTOR_LUCIS         I
+#define PICTOR_PLANUS        II
+#define PICTORES             III
 
 nomen structura {
     constans character* via_voluminis;
@@ -91,6 +103,7 @@ nomen structura {
                    s64  fumus;
                    b32  in_fenestra;
                    b32  machina;
+                   b32  machina_plana;
                    b32  sine_machina;
 } Optiones;
 
@@ -115,11 +128,14 @@ nomen structura {
                 Pictrix* pictrix;
           StatuaPictrix* sp;
                     b32  machina;         /* pictor machinae electus */
-                    b32  bulla_pressa;    /* B moderaminis, ante */
-                    i32  generatio;       /* statuarum paratarum */
-                    i32  quadra_machinae;
-    StatuaPictrixNumeri  numeri;          /* quadri ultimi */
-                    f64  ms_machinae;     /* summa temporum machinae:
+                    i32  pictor;          /* PICTOR_* */
+                    f64  ms_transituum[III];  /* summae: caelum,
+                                               * scaena, tonus */
+                    b32 bulla_pressa;    /* B moderaminis, ante */
+                    i32 generatio;       /* statuarum paratarum */
+                    i32 quadra_machinae;
+    StatuaPictrixNumeri numeri;          /* quadri ultimi */
+                    f64 ms_machinae;     /* summa temporum machinae:
                                            * statuae */
                     f64  ms_tabulae;      /* tabula superposita */
                     i32  mensurae;        /* horologia lecta */
@@ -136,7 +152,7 @@ usum_imprimere (vacuum)
     fprintf(stderr,
         "usus: ambulator [-volumen V] [-fenestra] [-altitudo N]\n"
         "                [-secundae N] [-imago VIA] [-acta DIR]\n"
-        "                [-machina] [-sine-machina]\n"
+        "                [-machina] [-machina-plana] [-sine-machina]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
         "                [-imago VIA] [-acta DIR]\n");
     redde II;
@@ -244,11 +260,88 @@ _pictorem_commutare (
         _notare(cursus, "pictor machinae hic deest");
         redde;
     }
-    cursus->machina = !cursus->machina;
+    cursus->pictor   = (cursus->pictor + I) % PICTORES;
+    cursus->machina  = cursus->pictor != PICTOR_PROGRAMMA;
     mundus_latus_machinam_ponere(&cursus->ambulator.latus,
         cursus->machina);
-    _notare(cursus, cursus->machina ? "pictor: machina"
+    _notare(cursus, cursus->pictor == PICTOR_LUCIS
+        ? "pictor: machina cum luce"
+        : cursus->pictor == PICTOR_PLANUS ? "pictor: machina plana"
         : "pictor: programma");
+}
+
+/* meta monstrata in orbem: pictura finalis, lux, profunditas */
+interior vacuum
+_metam_commutare (
+    Cursus* cursus)
+{
+            PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
+     constans character* monstrata;
+              character  linea[C];
+
+    si (!ordo)
+    {
+        redde;
+    }
+    monstrata = pictrix_ordo_monstrata(ordo);
+    (vacuum)pictrix_ordo_monstrare(ordo, !monstrata
+        ? STATUA_PICTRIX_META_LUCIS
+        : strcmp(monstrata, STATUA_PICTRIX_META_LUCIS) == ZEPHYRUM
+        ? STATUA_PICTRIX_META_PROFUNDITATIS : NIHIL);
+    monstrata = pictrix_ordo_monstrata(ordo);
+    sprintf(linea, "meta monstrata: %s", monstrata ? monstrata
+        : "pictura finalis");
+    _notare(cursus, linea);
+}
+
+interior vacuum
+_transitum_commutare (
+    Cursus* cursus,
+       i32  index)
+{
+           PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
+    constans character* titulus;
+             character  linea[C];
+                   b32  activus;
+
+    titulus = pictrix_ordo_transitus_titulus(ordo, index);
+    si (!titulus)
+    {
+        redde;
+    }
+    activus = !pictrix_ordo_transitus_activus(ordo, titulus);
+    (vacuum)pictrix_ordo_transitum_ponere(ordo, titulus, activus);
+    sprintf(linea, "transitus %s: %s", titulus, activus ? "accensus"
+        : "exstinctus");
+    _notare(cursus, linea);
+}
+
+/* claves pictoris machinae. Redde: VERUM si clavis consumpta */
+interior b32
+_clavem_pictoris (
+    Cursus* cursus,
+       i32  runa)
+{
+    si (runa == 'p' || runa == 'P')
+    {
+        _pictorem_commutare(cursus);
+        redde VERUM;
+    }
+    si (cursus->pictor != PICTOR_LUCIS)
+    {
+        redde FALSUM;
+    }
+    si (runa == 'o' || runa == 'O')
+    {
+        _metam_commutare(cursus);
+        redde VERUM;
+    }
+    si (runa >= '1' && runa <= '3')
+    {
+        _transitum_commutare(cursus, runa - '1');
+        redde VERUM;
+    }
+    redde FALSUM;
 }
 
 interior vacuum
@@ -317,16 +410,21 @@ _machinam_notare (
             ? (duplex)cursus->mensurae : 1.0;
 
         sprintf(linea, "pictrix: quadra machinae %u ex %u; quadrum"
-            " ultimum pictiones %u, praeteritae %u, imparatae %u,"
-            " nimiae %u; tempus machinae medium: statuae %.2f ms,"
-            " tabula %.2f ms; monita %u, errores %u",
+            " ultimum partes %u in pictionibus %u, praeteritae %u,"
+            " imparatae %u, nimiae %u; tempus machinae medium:"
+            " statuae %.2f ms (caelum %.2f, scaena %.2f, tonus"
+            " %.2f), tabula %.2f ms; monita %u, errores %u",
             (insignatus integer)cursus->quadra_machinae,
             (insignatus integer)cursus->quadra,
             (insignatus integer)cursus->numeri.pictiones,
+            (insignatus integer)cursus->numeri.coacervatae,
             (insignatus integer)cursus->numeri.praeteritae,
             (insignatus integer)cursus->numeri.imparatae,
             (insignatus integer)cursus->numeri.nimiae,
             cursus->ms_machinae / lecta,
+            cursus->ms_transituum[ZEPHYRUM] / lecta,
+            cursus->ms_transituum[I] / lecta,
+            cursus->ms_transituum[II] / lecta,
             cursus->ms_tabulae / lecta,
             (insignatus integer)pictrix_monita(cursus->pictrix),
             (insignatus integer)pictrix_errores(cursus->pictrix));
@@ -403,6 +501,16 @@ _scaenam_pingere (
         (vacuum)statua_pictrix_parare(cursus->sp,
             scaena.locatae[k].statua);
     }
+    si (cursus->pictor == PICTOR_LUCIS)
+    {
+        si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
+            scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
+            NIHIL, &cursus->numeri))
+        {
+            cursus->quadra_machinae++;
+        }
+        redde;
+    }
     pictrix_visum_ponere(cursus->pictrix, x, y, latitudo, altitudo);
     si (statua_pictrix_pingere(cursus->sp, scaena.locatae,
         scaena.numerus, &scaena.oculus, latitudo, altitudo,
@@ -464,9 +572,25 @@ _per_machinam_praesentare (
     si (ms >= 0.0)
     {
         cursus->ms_tabulae += ms;
-        ms = pictrix_horologium_ms(cursus->pictrix,
-            STATUA_PICTRIX_HOROLOGIUM);
-        cursus->ms_machinae += ms > 0.0 ? ms : 0.0;
+        si (cursus->pictor == PICTOR_LUCIS)
+        {
+            PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
+                    i32  k;
+
+            per (k = ZEPHYRUM; k < III; k++)
+            {
+                ms = pictrix_ordo_transitus_ms(ordo, k);
+                ms = ms > 0.0 ? ms : 0.0;
+                cursus->ms_transituum[k] += ms;
+                cursus->ms_machinae += ms;
+            }
+        }
+        alioquin
+        {
+            ms = pictrix_horologium_ms(cursus->pictrix,
+                STATUA_PICTRIX_HOROLOGIUM);
+            cursus->ms_machinae += ms > 0.0 ? ms : 0.0;
+        }
         cursus->mensurae++;
     }
 }
@@ -570,10 +694,8 @@ _eventa_tractare (
             perge;
         }
         si (   e.genus == EVENTUS_CLAVIS_DEPRESSUS
-            && (e.datum.clavis.runa == 'p' || e.datum.clavis.runa
-                == 'P'))
+            && _clavem_pictoris(cursus, (i32)e.datum.clavis.runa))
         {
-            _pictorem_commutare(cursus);
             perge;
         }
         si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
@@ -641,7 +763,11 @@ _vivere (
         _notare(cursus, !cursus->pictrix ? "pictrix: deest"
             : cursus->sp ? "pictrix: parata"
             : "pictrix: sine statuis");
-        si (optiones->machina)
+        si (optiones->machina || optiones->machina_plana)
+        {
+            _pictorem_commutare(cursus);
+        }
+        si (optiones->machina_plana && cursus->sp)
         {
             _pictorem_commutare(cursus);
         }
@@ -761,6 +887,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-machina") == ZEPHYRUM)
         {
             optiones->machina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-machina-plana") == ZEPHYRUM)
+        {
+            optiones->machina_plana = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-sine-machina") == ZEPHYRUM)

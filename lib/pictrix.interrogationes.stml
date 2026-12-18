@@ -125,4 +125,32 @@
       window, convert it first with pictrix_tabulae_locus.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render into an offscreen texture instead of the window?
+    <responsum symbolum="pictrix_metam_creare pictrix_metam_ponere PictrixMetaForma" via="lib/pictrix_ordo.c">pictrix_metam_creare
+      makes a texture that can be drawn into (8-bit colour, float
+      colour or depth). pictrix_metam_ponere inside a frame makes
+      pictrix_pingere draw into it; pass two zero handles to go back
+      to the window. Afterwards use the handle as an ordinary texture
+      in a draw record. For more than one or two targets use
+      pictrix_ordo, which also clears and times them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw many copies of one mesh in a single draw call?
+    <responsum symbolum="PictrixAttributum PictrixPictio PictrixApparatusDescriptio" via="lib/statua_pictrix.c">Mark
+      attributes as per-instance in the pipeline description
+      (PictrixAttributum.instantiae, gressus_instantiae), put the
+      per-instance data in a vertex buffer, and set instantiae,
+      instantia_prima and instantiarum in the draw record.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>is it safe to release a graphics card resource in the middle of a frame?
+    <responsum symbolum="pictrix_solvendae pictrix_texturam_solvere pictrix_copiam_solvere" via="probationes/probatio_pictrix.c">Yes.
+      The handle stops working at once, but the card object is kept
+      until the frame is presented, so records already submitted
+      still draw. pictrix_solvendae says how many are waiting.</responsum>
+  </interrogatio>
+
 </interrogationes>

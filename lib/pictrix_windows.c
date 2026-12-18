@@ -45,6 +45,8 @@
 #define APPARATUS_MAXIMI  CXXVIII
 #define ERROR_MAXIMUS     DXII
 #define HOROLOGII_ANULUS  IV      /* quadra donec responsum venit */
+#define SOLVENDAE_MAXIMAE 8192    /* res quae praesentationem
+                                   * expectant */
 
 nomen structura {
     ID3D11Buffer* res;
@@ -56,6 +58,10 @@ nomen structura {
 nomen structura {
              ID3D11Texture2D* res;
     ID3D11ShaderResourceView* visa;
+      ID3D11RenderTargetView* meta;       /* meta coloris */
+      ID3D11DepthStencilView* profundum;  /* meta profunditatis */
+                         i32  latitudo;   /* metae tantum */
+                         i32  altitudo;
 } Textura;
 
 nomen structura {
@@ -63,6 +69,7 @@ nomen structura {
      ID3D11PixelShader* umbrator_pixelorum;
      ID3D11InputLayout* forma;
                    i32  gressus;
+                   i32  gressus_instantiae;
                    i32  mixtio;
                    i32  profunditas;
                    i32  facies;
@@ -124,7 +131,66 @@ structura Pictrix {
                          i32  latitudo;       /* metae, pixela vera */
                          i32  altitudo;
                          b32  sine_mora;
+      /* meta CURRENS (pictrix_metam_ponere); fenestra post
+       * quadrum_incipere */
+      ID3D11RenderTargetView* meta_currens;
+      ID3D11DepthStencilView* profundum_currens;
+                         i32  currens_latitudo;
+                         i32  currens_altitudo;
+                         i32  currens_color;       /* ansa aut 0 */
+                         i32  currens_profunditas; /* ansa aut 0 */
+                         b32  meta_valet;
+                    IUnknown** solvendae;
+                         i32  solvendarum;
 };
+
+/* rem machinae dimittere: intra quadrum dilata (regula II) */
+interior vacuum
+_dimittere (
+     Pictrix* p,
+    IUnknown* res)
+{
+    si (!res)
+    {
+        redde;
+    }
+    si (p->in_quadro && p->solvendae
+        && p->solvendarum < SOLVENDAE_MAXIMAE)
+    {
+        p->solvendae[p->solvendarum++] = res;
+        redde;
+    }
+    (vacuum)IUnknown_Release(res);
+}
+
+interior vacuum
+_solvendas_solvere (
+    Pictrix* p)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; p->solvendae && k < p->solvendarum; k++)
+    {
+        (vacuum)IUnknown_Release(p->solvendae[k]);
+    }
+    p->solvendarum = ZEPHYRUM;
+}
+
+/* meta currens = fenestra cum profunditate sua */
+interior vacuum
+_metam_fenestrae (
+    Pictrix* p)
+{
+    p->meta_currens         = p->meta;
+    p->profundum_currens    = p->profundum_visum;
+    p->currens_latitudo     = p->latitudo;
+    p->currens_altitudo     = p->altitudo;
+    p->currens_color        = ZEPHYRUM;
+    p->currens_profunditas  = ZEPHYRUM;
+    p->meta_valet           = p->meta != NIHIL;
+    p->visus_latitudo       = ZEPHYRUM;
+    p->visus_altitudo       = ZEPHYRUM;
+}
 
 hic_manens constans character UMBRATORES[] =
     "struct Exitus {\n"
@@ -891,10 +957,7 @@ _copiam_tollere (
     Pictrix* p,
         s32  index)
 {
-    si (p->copiae[index].res)
-    {
-        (vacuum)ID3D11Buffer_Release(p->copiae[index].res);
-    }
+    _dimittere(p, (IUnknown*)p->copiae[index].res);
     memset(&p->copiae[index], ZEPHYRUM, magnitudo(Copia));
 }
 
@@ -903,15 +966,10 @@ _texturam_tollere (
     Pictrix* p,
         s32  index)
 {
-    si (p->texturae[index].visa)
-    {
-        (vacuum)ID3D11ShaderResourceView_Release(
-            p->texturae[index].visa);
-    }
-    si (p->texturae[index].res)
-    {
-        (vacuum)ID3D11Texture2D_Release(p->texturae[index].res);
-    }
+    _dimittere(p, (IUnknown*)p->texturae[index].meta);
+    _dimittere(p, (IUnknown*)p->texturae[index].profundum);
+    _dimittere(p, (IUnknown*)p->texturae[index].visa);
+    _dimittere(p, (IUnknown*)p->texturae[index].res);
     memset(&p->texturae[index], ZEPHYRUM, magnitudo(Textura));
 }
 
@@ -922,18 +980,9 @@ _apparatum_tollere (
 {
     Apparatus* a = &p->apparatus[index];
 
-    si (a->forma)
-    {
-        (vacuum)ID3D11InputLayout_Release(a->forma);
-    }
-    si (a->umbrator_pixelorum)
-    {
-        (vacuum)ID3D11PixelShader_Release(a->umbrator_pixelorum);
-    }
-    si (a->umbrator_verticum)
-    {
-        (vacuum)ID3D11VertexShader_Release(a->umbrator_verticum);
-    }
+    _dimittere(p, (IUnknown*)a->forma);
+    _dimittere(p, (IUnknown*)a->umbrator_pixelorum);
+    _dimittere(p, (IUnknown*)a->umbrator_verticum);
     memset(a, ZEPHYRUM, magnitudo(Apparatus));
 }
 
@@ -1070,7 +1119,10 @@ pictrix_creare (
     p->ansa       = (HWND)fenestra_obtinere_tractationem_nativam(
         fenestra);
     p->sine_mora  = optiones->sine_mora;
-    si (!p->ansa
+    p->solvendae  = (IUnknown**)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(IUnknown*),
+        VIII);
+    si (!p->ansa || !p->solvendae
         || !_machinam_creare(p, optiones->mollis, optiones->vigil)
         || !_catenam_creare(p)
         || !_metam_creare(p)
@@ -1101,6 +1153,7 @@ pictrix_destruere (
     {
         relictae = _relictas_tollere(p);
     }
+    _solvendas_solvere(p);
     _fixas_tollere(p);
     _texturam_solvere(p);
     si (p->umbrator_pixelorum)
@@ -1221,9 +1274,8 @@ pictrix_quadrum_incipere (
     ID3D11DeviceContext_ClearDepthStencilView(p->contextus,
         p->profundum_visum, D3D11_CLEAR_DEPTH, 0.0f, ZEPHYRUM);
     _horologia_quadrum_incipere(p);
-    p->in_quadro       = VERUM;
-    p->visus_latitudo  = ZEPHYRUM;
-    p->visus_altitudo  = ZEPHYRUM;
+    p->in_quadro = VERUM;
+    _metam_fenestrae(p);
     redde VERUM;
 }
 
@@ -1268,6 +1320,7 @@ pictrix_tabulam_pingere (
 
     windows_metam_computare(p->latitudo, p->altitudo, tabula->latitudo,
         tabula->altitudo, &meta_latitudo, &meta_altitudo);
+    _metam_fenestrae(p);
     memset(&visus, ZEPHYRUM, magnitudo(visus));
     visus.Width     = (FLOAT)meta_latitudo;
     visus.Height    = (FLOAT)meta_altitudo;
@@ -1305,14 +1358,20 @@ b32
 pictrix_praesentare (
     Pictrix* p)
 {
+    HRESULT r;
+
     si (!p || !p->catena)
     {
         redde FALSUM;
     }
     _horologia_quadrum_finire(p);
-    p->in_quadro = FALSUM;
-    redde SUCCEEDED(IDXGISwapChain_Present(p->catena,
-        p->sine_mora ? ZEPHYRUM : I, ZEPHYRUM)) ? VERUM : FALSUM;
+    p->in_quadro   = FALSUM;
+    p->meta_valet  = FALSUM;
+    r              = IDXGISwapChain_Present(p->catena,
+        p->sine_mora ? ZEPHYRUM : I, ZEPHYRUM);
+    /* quadrum datum est: res intra id solutae nunc dimittuntur */
+    _solvendas_solvere(p);
+    redde SUCCEEDED(r) ? VERUM : FALSUM;
 }
 
 vacuum
@@ -1682,7 +1741,8 @@ _descriptio_valet (
     {
         si (_forma_attributi(d->attributa[k].forma)
                 == DXGI_FORMAT_UNKNOWN
-            || d->attributa[k].offset >= d->gressus)
+            || d->attributa[k].offset >= (d->attributa[k].instantiae
+                ? d->gressus_instantiae : d->gressus))
         {
             redde FALSUM;
         }
@@ -1748,6 +1808,13 @@ pictrix_apparatum_creare (
             _forma_attributi(d->attributa[k].forma);
         elementa[k].AlignedByteOffset  = (UINT)d->attributa[k].offset;
         elementa[k].InputSlotClass     = D3D11_INPUT_PER_VERTEX_DATA;
+        si (d->attributa[k].instantiae)
+        {
+            elementa[k].InputSlot             = I;
+            elementa[k].InputSlotClass        =
+                D3D11_INPUT_PER_INSTANCE_DATA;
+            elementa[k].InstanceDataStepRate  = I;
+        }
     }
     r = ID3D11Device_CreateVertexShader(p->machina,
         ID3D10Blob_GetBufferPointer(codex_verticum),
@@ -1779,6 +1846,7 @@ pictrix_apparatum_creare (
         redde apparatus;
     }
     a->gressus      = d->gressus;
+    a->gressus_instantiae  = d->gressus_instantiae;
     a->mixtio       = d->mixtio;
     a->profunditas  = d->profunditas;
     a->facies       = d->facies;
@@ -1855,11 +1923,12 @@ _pictionem_pingere (
     ID3D11ShaderResourceView* visae[PICTRIX_TEXTURAE_MAXIMAE];
           ID3D11SamplerState* captores[PICTRIX_TEXTURAE_MAXIMAE];
                 ID3D11Buffer* trunci[PICTRIX_TRUNCI + I];
-                ID3D11Buffer* vertices;
+                ID3D11Buffer* vertices[II];
                 ID3D11Buffer* indices;
                    Apparatus* a;
-                        UINT  gressus;
-                        UINT  offset = ZEPHYRUM;
+                        UINT  gressus[II];
+                        UINT  offset[II];
+                         i32  instantiarum;
                          s32  index;
                          i32  k;
 
@@ -1880,12 +1949,17 @@ _pictionem_pingere (
         redde FALSUM;
     }
     si (!_copiam_quaerere(p, pictio->vertices, PICTRIX_COPIA_VERTICUM,
-            a->forma != NIHIL, &vertices)
+            a->forma != NIHIL, &vertices[ZEPHYRUM])
         || !_copiam_quaerere(p, pictio->indices,
-            PICTRIX_COPIA_INDICUM, FALSUM, &indices))
+            PICTRIX_COPIA_INDICUM, FALSUM, &indices)
+        || !_copiam_quaerere(p, pictio->instantiae,
+            PICTRIX_COPIA_VERTICUM, a->gressus_instantiae > ZEPHYRUM,
+            &vertices[I]))
     {
         redde FALSUM;
     }
+    instantiarum = pictio->instantiarum > ZEPHYRUM
+        ? pictio->instantiarum : I;
     per (k = ZEPHYRUM; k < PICTRIX_TRUNCI; k++)
     {
         si (!_copiam_quaerere(p, pictio->trunci[k],
@@ -1915,6 +1989,14 @@ _pictionem_pingere (
             _errorem(p, "pictio: textura non vivit", NIHIL);
             redde FALSUM;
         }
+        si (   pictio->texturae[k].ansa == p->currens_color
+            || pictio->texturae[k].ansa == p->currens_profunditas)
+        {
+            _errorem(p, "pictio: metam currentem legit",
+                ansae_titulus(&p->ansae_texturarum,
+                    pictio->texturae[k].ansa));
+            redde FALSUM;
+        }
         visae[k] = p->texturae[index].visa;
     }
     trunci[PICTRIX_TRUNCI] = NIHIL;
@@ -1933,18 +2015,24 @@ _pictionem_pingere (
     }
 
     /* status TOTUS ponitur, loci vacui quoque (regula III) */
-    gressus = (UINT)a->gressus;
+    gressus[ZEPHYRUM]  = (UINT)a->gressus;
+    gressus[I]         = (UINT)a->gressus_instantiae;
+    offset[ZEPHYRUM]   = ZEPHYRUM;
+    offset[I]          = ZEPHYRUM;
     ID3D11DeviceContext_IASetInputLayout(p->contextus, a->forma);
     ID3D11DeviceContext_IASetPrimitiveTopology(p->contextus,
         D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    ID3D11DeviceContext_IASetVertexBuffers(p->contextus, ZEPHYRUM, I,
-        &vertices, &gressus, &offset);
+    ID3D11DeviceContext_IASetVertexBuffers(p->contextus, ZEPHYRUM, II,
+        vertices, gressus, offset);
     ID3D11DeviceContext_IASetIndexBuffer(p->contextus, indices,
         DXGI_FORMAT_R32_UINT, ZEPHYRUM);
     ID3D11DeviceContext_VSSetShader(p->contextus,
         a->umbrator_verticum, NIHIL, ZEPHYRUM);
+    /* profunditas sola: nullus color scribitur, umbrator pixelorum
+     * non currit */
     ID3D11DeviceContext_PSSetShader(p->contextus,
-        a->umbrator_pixelorum, NIHIL, ZEPHYRUM);
+        p->meta_currens ? a->umbrator_pixelorum : NIHIL, NIHIL,
+        ZEPHYRUM);
     ID3D11DeviceContext_VSSetConstantBuffers(p->contextus, ZEPHYRUM,
         PICTRIX_TRUNCI + I, trunci);
     ID3D11DeviceContext_PSSetConstantBuffers(p->contextus, ZEPHYRUM,
@@ -1961,14 +2049,16 @@ _pictionem_pingere (
         p->profunditates[a->profunditas], ZEPHYRUM);
     si (indices)
     {
-        ID3D11DeviceContext_DrawIndexed(p->contextus,
-            (UINT)pictio->numerus, (UINT)pictio->primus,
-            (INT)pictio->basis);
+        ID3D11DeviceContext_DrawIndexedInstanced(p->contextus,
+            (UINT)pictio->numerus, (UINT)instantiarum,
+            (UINT)pictio->primus, (INT)pictio->basis,
+            (UINT)pictio->instantia_prima);
     }
     alioquin
     {
-        ID3D11DeviceContext_Draw(p->contextus, (UINT)pictio->numerus,
-            (UINT)pictio->primus);
+        ID3D11DeviceContext_DrawInstanced(p->contextus,
+            (UINT)pictio->numerus, (UINT)instantiarum,
+            (UINT)pictio->primus, (UINT)pictio->instantia_prima);
     }
     redde VERUM;
 }
@@ -1992,9 +2082,14 @@ pictrix_pingere (
         _errorem(p, "pingere extra quadrum", NIHIL);
         redde ZEPHYRUM;
     }
+    si (!p->meta_valet)
+    {
+        _errorem(p, "pingere sine meta valida", NIHIL);
+        redde ZEPHYRUM;
+    }
     memset(&visus, ZEPHYRUM, magnitudo(visus));
-    visus.Width     = (FLOAT)p->latitudo;
-    visus.Height    = (FLOAT)p->altitudo;
+    visus.Width     = (FLOAT)p->currens_latitudo;
+    visus.Height    = (FLOAT)p->currens_altitudo;
     visus.MaxDepth  = 1.0f;
     si (p->visus_latitudo > ZEPHYRUM && p->visus_altitudo > ZEPHYRUM)
     {
@@ -2003,8 +2098,10 @@ pictrix_pingere (
         visus.Width     = (FLOAT)p->visus_latitudo;
         visus.Height    = (FLOAT)p->visus_altitudo;
     }
-    ID3D11DeviceContext_OMSetRenderTargets(p->contextus, I, &p->meta,
-        p->profundum_visum);
+    ID3D11DeviceContext_OMSetRenderTargets(p->contextus,
+        p->meta_currens ? I : ZEPHYRUM,
+        p->meta_currens ? &p->meta_currens : NIHIL,
+        p->profundum_currens);
     ID3D11DeviceContext_RSSetViewports(p->contextus, I, &visus);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -2031,16 +2128,227 @@ pictrix_visum_ponere (
     p->visus_latitudo  = ZEPHYRUM;
     p->visus_altitudo  = ZEPHYRUM;
     si (   latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
-        || x >= p->latitudo || y >= p->altitudo)
+        || x >= p->currens_latitudo || y >= p->currens_altitudo)
     {
         redde;
     }
     p->visus_x         = x;
     p->visus_y         = y;
-    p->visus_latitudo  = latitudo > p->latitudo - x
-        ? p->latitudo - x : latitudo;
-    p->visus_altitudo  = altitudo > p->altitudo - y
-        ? p->altitudo - y : altitudo;
+    p->visus_latitudo  = latitudo > p->currens_latitudo - x
+        ? p->currens_latitudo - x : latitudo;
+    p->visus_altitudo  = altitudo > p->currens_altitudo - y
+        ? p->currens_altitudo - y : altitudo;
+}
+
+PictrixTextura
+pictrix_metam_creare (
+               Pictrix* p,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo,
+                   i32  forma)
+{
+               D3D11_TEXTURE2D_DESC  descriptio;
+    D3D11_SHADER_RESOURCE_VIEW_DESC  visa;
+      D3D11_DEPTH_STENCIL_VIEW_DESC  profundum;
+                     PictrixTextura  textura;
+                            Textura* t;
+                                s32  index;
+                            HRESULT  r;
+
+    textura.ansa = ZEPHYRUM;
+    si (!p || !p->texturae)
+    {
+        redde textura;
+    }
+    si (   latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
+        || latitudo > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION
+        || altitudo > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION
+        || (   forma != PICTRIX_META_RGBA8
+            && forma != PICTRIX_META_RGBA16F
+            && forma != PICTRIX_META_PROFUNDITAS))
+    {
+        _errorem(p, "meta prava", titulus);
+        redde textura;
+    }
+    textura.ansa = ansae_capere(&p->ansae_texturarum, titulus);
+    index        = ansae_index(&p->ansae_texturarum, textura.ansa);
+    si (index < 0)
+    {
+        _errorem(p, "tabula texturarum plena", titulus);
+        textura.ansa = ZEPHYRUM;
+        redde textura;
+    }
+    t = &p->texturae[index];
+    memset(&descriptio, ZEPHYRUM, magnitudo(descriptio));
+    descriptio.Width             = (UINT)latitudo;
+    descriptio.Height            = (UINT)altitudo;
+    descriptio.MipLevels         = I;
+    descriptio.ArraySize         = I;
+    descriptio.SampleDesc.Count  = I;
+    si (forma == PICTRIX_META_PROFUNDITAS)
+    {
+        /* sine typo: ut profunditas scribitur, ut r32 legitur */
+        descriptio.Format     = DXGI_FORMAT_R32_TYPELESS;
+        descriptio.BindFlags  = D3D11_BIND_DEPTH_STENCIL
+                              | D3D11_BIND_SHADER_RESOURCE;
+        memset(&visa, ZEPHYRUM, magnitudo(visa));
+        visa.Format               = DXGI_FORMAT_R32_FLOAT;
+        visa.ViewDimension        = D3D11_SRV_DIMENSION_TEXTURE2D;
+        visa.Texture2D.MipLevels  = I;
+        memset(&profundum, ZEPHYRUM, magnitudo(profundum));
+        profundum.Format         = DXGI_FORMAT_D32_FLOAT;
+        profundum.ViewDimension  = D3D11_DSV_DIMENSION_TEXTURE2D;
+        r = ID3D11Device_CreateTexture2D(p->machina, &descriptio,
+            NIHIL, &t->res);
+        si (SUCCEEDED(r) && t->res)
+        {
+            r = ID3D11Device_CreateShaderResourceView(p->machina,
+                (ID3D11Resource*)t->res, &visa, &t->visa);
+        }
+        si (SUCCEEDED(r) && t->res)
+        {
+            r = ID3D11Device_CreateDepthStencilView(p->machina,
+                (ID3D11Resource*)t->res, &profundum, &t->profundum);
+        }
+    }
+    alioquin
+    {
+        descriptio.Format     = forma == PICTRIX_META_RGBA16F
+            ? DXGI_FORMAT_R16G16B16A16_FLOAT
+            : DXGI_FORMAT_R8G8B8A8_UNORM;
+        descriptio.BindFlags  = D3D11_BIND_RENDER_TARGET
+                              | D3D11_BIND_SHADER_RESOURCE;
+        r = ID3D11Device_CreateTexture2D(p->machina, &descriptio,
+            NIHIL, &t->res);
+        si (SUCCEEDED(r) && t->res)
+        {
+            r = ID3D11Device_CreateShaderResourceView(p->machina,
+                (ID3D11Resource*)t->res, NIHIL, &t->visa);
+        }
+        si (SUCCEEDED(r) && t->res)
+        {
+            r = ID3D11Device_CreateRenderTargetView(p->machina,
+                (ID3D11Resource*)t->res, NIHIL, &t->meta);
+        }
+    }
+    si (FAILED(r) || !t->res || !t->visa
+        || (!t->meta && !t->profundum))
+    {
+        _texturam_tollere(p, index);
+        (vacuum)ansae_solvere(&p->ansae_texturarum, textura.ansa);
+        _errorem(p, "meta creari non potest", titulus);
+        textura.ansa = ZEPHYRUM;
+        redde textura;
+    }
+    t->latitudo  = latitudo;
+    t->altitudo  = altitudo;
+    _nominare((ID3D11DeviceChild*)t->res, titulus);
+    redde textura;
+}
+
+b32
+pictrix_metam_ponere (
+           Pictrix* p,
+    PictrixTextura  color,
+    PictrixTextura  profunditas,
+      constans f32* purgatio,
+               b32  profunditatem_purgare)
+{
+    ID3D11ShaderResourceView* nullae[PICTRIX_TEXTURAE_MAXIMAE];
+                     Textura* tc = NIHIL;
+                     Textura* tp = NIHIL;
+                       FLOAT  colores[IV];
+                         s32  index;
+
+    si (!p || !p->texturae)
+    {
+        redde FALSUM;
+    }
+    p->meta_valet = FALSUM;
+    si (!p->in_quadro)
+    {
+        _errorem(p, "meta extra quadrum ponitur", NIHIL);
+        redde FALSUM;
+    }
+    si (color.ansa != ZEPHYRUM)
+    {
+        index = ansae_index(&p->ansae_texturarum, color.ansa);
+        si (index < 0 || !p->texturae[index].meta)
+        {
+            _errorem(p, "meta coloris non vivit aut meta non est",
+                NIHIL);
+            redde FALSUM;
+        }
+        tc = &p->texturae[index];
+    }
+    si (profunditas.ansa != ZEPHYRUM)
+    {
+        index = ansae_index(&p->ansae_texturarum, profunditas.ansa);
+        si (index < 0 || !p->texturae[index].profundum)
+        {
+            _errorem(p, "meta profunditatis non vivit aut"
+                " profunditas non est", NIHIL);
+            redde FALSUM;
+        }
+        tp = &p->texturae[index];
+    }
+    si (tc && tp && (   tc->latitudo != tp->latitudo
+                     || tc->altitudo != tp->altitudo))
+    {
+        _errorem(p, "metae magnitudine differunt", NIHIL);
+        redde FALSUM;
+    }
+    /* textura quae meta fit in loco legendi manere non debet */
+    memset(nullae, ZEPHYRUM, magnitudo(nullae));
+    ID3D11DeviceContext_PSSetShaderResources(p->contextus, ZEPHYRUM,
+        PICTRIX_TEXTURAE_MAXIMAE, nullae);
+    si (!tc && !tp)
+    {
+        _metam_fenestrae(p);
+    }
+    alioquin
+    {
+        p->meta_currens         = tc ? tc->meta : NIHIL;
+        p->profundum_currens    = tp ? tp->profundum : NIHIL;
+        p->currens_latitudo     = tc ? tc->latitudo : tp->latitudo;
+        p->currens_altitudo     = tc ? tc->altitudo : tp->altitudo;
+        p->currens_color        = color.ansa;
+        p->currens_profunditas  = profunditas.ansa;
+        p->meta_valet           = VERUM;
+        p->visus_latitudo       = ZEPHYRUM;
+        p->visus_altitudo       = ZEPHYRUM;
+    }
+    si (!p->meta_valet)
+    {
+        redde FALSUM;
+    }
+    ID3D11DeviceContext_OMSetRenderTargets(p->contextus,
+        p->meta_currens ? I : ZEPHYRUM,
+        p->meta_currens ? &p->meta_currens : NIHIL,
+        p->profundum_currens);
+    si (purgatio && p->meta_currens)
+    {
+        colores[0] = purgatio[0];
+        colores[1] = purgatio[1];
+        colores[2] = purgatio[2];
+        colores[3] = purgatio[3];
+        ID3D11DeviceContext_ClearRenderTargetView(p->contextus,
+            p->meta_currens, colores);
+    }
+    si (profunditatem_purgare && p->profundum_currens)
+    {
+        ID3D11DeviceContext_ClearDepthStencilView(p->contextus,
+            p->profundum_currens, D3D11_CLEAR_DEPTH, 0.0f, ZEPHYRUM);
+    }
+    redde VERUM;
+}
+
+i32
+pictrix_solvendae (
+    constans Pictrix* p)
+{
+    redde p ? p->solvendarum : ZEPHYRUM;
 }
 
 b32

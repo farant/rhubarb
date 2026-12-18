@@ -1155,6 +1155,7 @@
   <vocabulum lemma="rmdir" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (directorium vacuum delere); systema_posix.h 2026-09-14 pro filum_arborem_delere"/>
   <vocabulum lemma="kqueue" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis BSD/Darwin (cauda notitiarum nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="xinput" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen interfaciei Windows (XInput: moderamina Xbox interrogata); moderamen_fons_xinput.h 2026-12-15 pro fonte Windows"/>
+  <vocabulum lemma="rgba16" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="forma pixelorum (XVI biti fluitantes per canalem): PICTRIX_META_RGBA16F in include/pictrix.h 2026-12-18"/>
   <vocabulum lemma="rgba8" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="forma pixelorum (ruber viridis caeruleus alpha, VIII biti quisque): PICTRIX_TEXTURA_RGBA8 in include/pictrix.h 2026-12-18"/>
   <vocabulum lemma="cobjmacros" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="macrum capitum Windows (COBJMACROS: vocationes COM in C, ID3D11Device_X); lib/systema_pictrix.h 2026-12-18 pro pictrice"/>
   <vocabulum lemma="kevent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis et structurae BSD/Darwin (notitia nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>

@@ -196,7 +196,9 @@ nomen enumeratio {
 
 nomen structura {
     i32 forma;      /* PictrixAttributiForma */
-    i32 offset;     /* intra verticem */
+    i32 offset;     /* intra verticem (aut intra instantiam) */
+    b32 instantiae; /* VERUM: semel per INSTANTIAM, ex copia
+                     * instantiarum pictionis legitur */
 } PictrixAttributum;
 
 /* FONS: donec lingua umbratorum nostra adsit (gradus VI), HLSL cum
@@ -209,9 +211,13 @@ nomen structura {
       PictrixAttributum  attributa[PICTRIX_ATTRIBUTA_MAXIMA];
                     i32  attributorum;
                     i32  gressus;        /* octeti per verticem */
-                    i32  mixtio;         /* PictrixMixtio */
-                    i32  profunditas;    /* PictrixProfunditas */
-                    i32  facies;         /* PictrixFacies */
+                    i32  gressus_instantiae;  /* octeti per
+                                          * instantiam; ZEPHYRUM si
+                                          * nullum attributum
+                                          * instantiae */
+                    i32 mixtio;         /* PictrixMixtio */
+                    i32 profunditas;    /* PictrixProfunditas */
+                    i32 facies;         /* PictrixFacies */
 } PictrixApparatusDescriptio;
 
 /* PICTIO (regula III): res una, in se plena. Nihil a pictione priore
@@ -229,6 +235,11 @@ nomen structura {
      constans vacuum* propria;       /* truncus b3: octeti huius
                                      * pictionis, copiantur */
                  i32 propria_mensura;
+        PictrixCopia instantiae;    /* copia verticum cum datis per
+                                     * instantiam (si apparatus ea
+                                     * legit) */
+                 i32 instantia_prima;
+                 i32 instantiarum;  /* ZEPHYRUM = I */
 } PictrixPictio;
 
 /* mutabilis: pictrix_copiam_renovare licet. octeti NIHIL licet si
@@ -273,6 +284,62 @@ pictrix_texturam_solvere (
            Pictrix* pictrix,
     PictrixTextura  textura);
 
+
+/* ==================================================
+ * Metae (gradus IV consilii): texturae in quas pingitur
+ * ==================================================
+ *
+ * Meta TEXTURA est: ansam PictrixTextura habet, in pictione legi
+ * potest, per pictrix_texturam_solvere solvitur. Pictio quae metam
+ * CURRENTEM legit omittitur et error numeratur.
+ *
+ * COLORES (regula VII): meta RGBA16F lucem LINEAREM sine fine
+ * superiore tenet; meta profunditatis F32 inversa est (propius =
+ * maius, vacuum = ZEPHYRUM). */
+
+nomen enumeratio {
+    PICTRIX_META_RGBA8 = I,
+    PICTRIX_META_RGBA16F,
+    PICTRIX_META_PROFUNDITAS        /* legitur ut textura canalis
+                                     * unius (r) */
+} PictrixMetaForma;
+
+PictrixTextura
+pictrix_metam_creare (
+               Pictrix* pictrix,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo,
+                   i32  forma);
+
+/* Quo pictrix_pingere deinde pingit (intra quadrum). Ambae ansae
+ * ZEPHYRAE: fenestra cum profunditate sua (ut post
+ * pictrix_quadrum_incipere). color ZEPHYRUS cum profunditate:
+ * profunditas sola, et umbrator pixelorum tunc NON currit (nulla
+ * excisio per alpha). Si ambae dantur, magnitudo eadem esse debet.
+ * purgatio NIHIL: color non purgatur; aliter IV f32 (r g b a).
+ * Visus ad metam totam redit.
+ *
+ * Reddit: FALSUM si ansa non vivit, forma non congruit aut extra
+ * quadrum; tunc NULLA meta posita est et pictiones omittuntur donec
+ * meta valida ponatur */
+b32
+pictrix_metam_ponere (
+           Pictrix* pictrix,
+    PictrixTextura  color,
+    PictrixTextura  profunditas,
+      constans f32* purgatio,
+               b32  profunditatem_purgare);
+
+/* SOLUTIO DILATA (regula II): res intra quadrum soluta statim
+ * nominari desinit (ansa negatur), sed machina eam tenet donec
+ * quadrum praesentatum est - pictiones iam datae ea adhuc utuntur.
+ *
+ * Reddit: quot res solutae praesentationem expectant */
+i32
+pictrix_solvendae (
+    constans Pictrix* pictrix);
+
 /* Reddit ansam ZEPHYRAM si descriptio prava aut umbrator non
  * vertitur (pictrix_error_ultimus causam et lineam dicit) */
 PictrixApparatus
@@ -299,7 +366,8 @@ pictrix_pingere (
  * pictrix_pingere pingit; spatium machinae [-1, 1] id implet et
  * extra id nihil pingitur. Ad metam coercetur. latitudo aut altitudo
  * ZEPHYRUM: meta tota. pictrix_quadrum_incipere ad metam totam
- * redit. Tabulam (pictrix_tabulam_pingere) non tangit. */
+ * redit, pictrix_metam_ponere ad metam suam totam. Tabulam
+ * (pictrix_tabulam_pingere) non tangit. */
 vacuum
 pictrix_visum_ponere (
     Pictrix* pictrix,
