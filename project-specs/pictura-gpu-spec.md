@@ -6,8 +6,9 @@ keeping the low poly modeling") and a design talk the same day about
 which decisions are expensive to get wrong.*
 
 **Status: sequence APPROVED by Fran 2026-12-18** ("that sounds great!
-yes, lets go ahead with step 1"). Step 1 BUILT 2026-12-18
-(lib/pictrix.worklog.md). The questions in VII are still open.
+yes, lets go ahead with step 1"). Steps 1 and 2 BUILT 2026-12-18
+(lib/pictrix.worklog.md; step 2 on "great! yes, lets start on step
+2"). The questions in VII are still open.
 Section VIII lists what is not verified.
 
 ## I. Intent
@@ -121,9 +122,17 @@ One step per turn, each ending in something to look at, as before.
    parameter blocks, per-pass timers. One triangle, then one textured
    model. Shaders are plain HLSL for now; there is one backend, so
    nothing is written twice.
+   *Built:* the handle table is its own small library (`ansae`),
+   tested on every platform. Decided while building: a record that
+   names a freed resource is skipped and counted, never drawn with
+   something else; an empty texture slot reads white; depth is
+   reversed from the first depth buffer on; sorting of records and
+   delayed destruction are left to step 4, where passes exist.
 3. **`$world` without lighting.** Preparation of every model in the
-   clearing (rule 8, cached by hash, still run at load), skinning on
-   the card, the extracted scene from the existing list and eye,
+   clearing (rule 8, cached by hash, still run at load), node
+   animation (our models are rigid parts on a node tree; there is no
+   vertex skinning to move to the card), the extracted scene from the
+   existing list and eye,
    culling, instancing of repeated props. Checked against the CPU
    picture within a tolerance. A key in `bin/ambulator` switches
    between the CPU and GPU renderer.

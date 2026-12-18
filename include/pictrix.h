@@ -43,10 +43,10 @@ pictrix_creare (
                     Fenestra* fenestra,
     constans PictrixOptiones* optiones);
 
-/* Omnia solvere.
+/* Omnia solvere, res a vocante relictas quoque.
  *
- * Reddit: numerum rerum machinae adhuc vivarum - ZEPHYRUM si nihil
- * effluxit */
+ * Reddit: res a vocante non solutas PLUS res machinae adhuc vivas -
+ * ZEPHYRUM si nihil effluxit */
 i32
 pictrix_destruere (
     Pictrix* pictrix);
@@ -115,5 +115,226 @@ pictrix_quadrum_legere (
         i32  capacitas,
         i32* latitudo,
         i32* altitudo);
+
+
+/* ==================================================
+ * Res machinae (gradus II consilii): ansae, non monstratores
+ * ==================================================
+ *
+ * Omnis res per ansam cum generatione tenetur (ansae.h) et titulum
+ * fert. Ansa ZEPHYRUM = nulla. Ansa rei solutae negatur: pictio quae
+ * eam nominat omittitur et error numeratur (pictrix_errores).
+ * Locus texturae vacuus ALBUS legitur. Truncus quem umbrator legit
+ * et pictio non dat a vigile monetur (pictrix_monita).
+ * pictrix_destruere res a vocante non solutas solvit et NUMERAT.
+ */
+
+nomen structura { i32 ansa; } PictrixCopia;      /* octeti in machina */
+nomen structura { i32 ansa; } PictrixTextura;
+nomen structura { i32 ansa; } PictrixApparatus;   /* umbratores, forma
+                                                   * verticum, status */
+
+nomen enumeratio {
+    PICTRIX_COPIA_VERTICUM = I,
+    PICTRIX_COPIA_INDICUM,          /* i32 per indicem */
+    PICTRIX_COPIA_PARAMETRORUM      /* truncus parametrorum */
+} PictrixCopiaGenus;
+
+nomen enumeratio {
+    PICTRIX_TEXTURA_RGBA8 = I,      /* octeti ut sunt */
+    PICTRIX_TEXTURA_RGBA8_SRGB      /* color: machina in lucem
+                                     * linearem vertit cum legit */
+} PictrixTexturaForma;
+
+nomen enumeratio {
+    PICTRIX_CAPTOR_PUNCTUM = ZEPHYRUM,   /* proximus, ad marginem */
+    PICTRIX_CAPTOR_PUNCTUM_REPETENS,
+    PICTRIX_CAPTOR_LINEARIS,             /* cum gradibus texturae */
+    PICTRIX_CAPTOR_LINEARIS_REPETENS,
+    PICTRIX_CAPTORES
+} PictrixCaptor;
+
+nomen enumeratio {
+    PICTRIX_FORMA_F32_II = I,
+    PICTRIX_FORMA_F32_III,
+    PICTRIX_FORMA_F32_IV,
+    PICTRIX_FORMA_I8_IV_NORMA       /* IV octeti -> 0..1 (color) */
+} PictrixAttributiForma;
+
+nomen enumeratio {
+    PICTRIX_MIXTIO_NULLA = ZEPHYRUM,
+    PICTRIX_MIXTIO_ALPHA,           /* fons * a + subiectum * (1 - a) */
+    PICTRIX_MIXTIO_ADDITA,          /* fons + subiectum */
+    PICTRIX_MIXTIONES
+} PictrixMixtio;
+
+/* PROFUNDITAS INVERSA (regula VII): propius = maius. Quadrum ad
+ * ZEPHYRUM purgatur; z umbratoris I = proximum. */
+nomen enumeratio {
+    PICTRIX_PROFUNDITAS_NULLA = ZEPHYRUM,
+    PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT,
+    PICTRIX_PROFUNDITAS_PROBAT,     /* tegitur sed ipsa non tegit */
+    PICTRIX_PROFUNDITATES
+} PictrixProfunditas;
+
+nomen enumeratio {
+    PICTRIX_FACIES_AMBAE = ZEPHYRUM,
+    PICTRIX_FACIES_ANTERIOR,        /* tergum (ordo horarius)
+                                     * exciditur */
+    PICTRIX_FACIERUM
+} PictrixFacies;
+
+#define PICTRIX_ATTRIBUTA_MAXIMA  VIII
+#define PICTRIX_TEXTURAE_MAXIMAE  IV
+#define PICTRIX_TRUNCI            III     /* quadrum, transitus,
+                                           * materia (regula IV) */
+#define PICTRIX_PROPRIA_MAXIMA    4096    /* octeti pictionis */
+#define PICTRIX_HOROLOGIA         XVI
+
+nomen structura {
+    i32 forma;      /* PictrixAttributiForma */
+    i32 offset;     /* intra verticem */
+} PictrixAttributum;
+
+/* FONS: donec lingua umbratorum nostra adsit (gradus VI), HLSL cum
+ * functionibus 'vertices' et 'pixela'. Attributum n-tum semanticam
+ * ATTRn fert. Trunci parametrorum: b0 quadrum, b1 transitus, b2
+ * materia, b3 propria pictionis. Texturae t0..t3, captores s0..s3. */
+nomen structura {
+     constans character* titulus;
+     constans character* fons;
+      PictrixAttributum  attributa[PICTRIX_ATTRIBUTA_MAXIMA];
+                    i32  attributorum;
+                    i32  gressus;        /* octeti per verticem */
+                    i32  mixtio;         /* PictrixMixtio */
+                    i32  profunditas;    /* PictrixProfunditas */
+                    i32  facies;         /* PictrixFacies */
+} PictrixApparatusDescriptio;
+
+/* PICTIO (regula III): res una, in se plena. Nihil a pictione priore
+ * hereditatur: locus texturae aut trunci ZEPHYRUS vacuus pingitur. */
+nomen structura {
+    PictrixApparatus  apparatus;
+        PictrixCopia  vertices;
+        PictrixCopia  indices;       /* ZEPHYRUM: sine indicibus */
+                 i32  primus;        /* index aut vertex primus */
+                 i32  numerus;       /* indicum aut verticum */
+                 s32  basis;         /* indicibus additur */
+      PictrixTextura  texturae[PICTRIX_TEXTURAE_MAXIMAE];
+                 i32  captores[PICTRIX_TEXTURAE_MAXIMAE];
+        PictrixCopia  trunci[PICTRIX_TRUNCI];
+     constans vacuum* propria;       /* truncus b3: octeti huius
+                                     * pictionis, copiantur */
+                 i32 propria_mensura;
+} PictrixPictio;
+
+/* mutabilis: pictrix_copiam_renovare licet. octeti NIHIL licet si
+ * mutabilis (vacua creatur). */
+PictrixCopia
+pictrix_copiam_creare (
+               Pictrix* pictrix,
+    constans character* titulus,
+                   i32  genus,
+       constans vacuum* octeti,
+                   i32  mensura,
+                   b32  mutabilis);
+
+/* Totam copiam mutabilem rescribere; mensura creationem non
+ * excedat */
+b32
+pictrix_copiam_renovare (
+            Pictrix* pictrix,
+       PictrixCopia  copia,
+    constans vacuum* octeti,
+                i32  mensura);
+
+vacuum
+pictrix_copiam_solvere (
+         Pictrix* pictrix,
+    PictrixCopia  copia);
+
+/* pixela RGBA (ut tabula_pixelorum.h), linea summa prima. gradus:
+ * gradus minores (mip) machina facit */
+PictrixTextura
+pictrix_texturam_creare (
+               Pictrix* pictrix,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo,
+                   i32  forma,
+                   b32  gradus,
+          constans i32* pixela);
+
+vacuum
+pictrix_texturam_solvere (
+           Pictrix* pictrix,
+    PictrixTextura  textura);
+
+/* Reddit ansam ZEPHYRAM si descriptio prava aut umbrator non
+ * vertitur (pictrix_error_ultimus causam et lineam dicit) */
+PictrixApparatus
+pictrix_apparatum_creare (
+                                Pictrix* pictrix,
+    constans PictrixApparatusDescriptio* descriptio);
+
+vacuum
+pictrix_apparatum_solvere (
+             Pictrix* pictrix,
+    PictrixApparatus  apparatus);
+
+/* Pictiones ordine dato in quadrum currens pingere (post
+ * pictrix_quadrum_incipere).
+ *
+ * Reddit: numerum pictarum; prava omittitur et error numeratur */
+i32
+pictrix_pingere (
+                   Pictrix* pictrix,
+    constans PictrixPictio* pictiones,
+                       i32  numerus);
+
+/* Errores usus hactenus (ansa vetus, pictio prava, umbrator non
+ * versus) et textus ultimi ("" si nullus) */
+i32
+pictrix_errores (
+    constans Pictrix* pictrix);
+
+constans character*
+pictrix_error_ultimus (
+    constans Pictrix* pictrix);
+
+/* Res a vocante creatae et nondum solutae */
+i32
+pictrix_res_vivae (
+    constans Pictrix* pictrix);
+
+/* Res viva n-ta ut "genus: titulus" in metam.
+ *
+ * Reddit: longitudinem, ZEPHYRUM si pauciores vivunt */
+i32
+pictrix_rem_vivam_legere (
+    constans Pictrix* pictrix,
+                 i32  numerus,
+           character* meta,
+                 i32  capacitas);
+
+/* HOROLOGIA machinae: tempus quod machina ipsa inter incipere et
+ * finire consumpsit, per locum (0 .. PICTRIX_HOROLOGIA - 1). Intra
+ * quadrum; loci non nidificantur. Responsum aliquot quadra post
+ * venit. */
+vacuum
+pictrix_horologium_incipere (
+    Pictrix* pictrix,
+        i32  locus);
+
+vacuum
+pictrix_horologium_finire (
+    Pictrix* pictrix,
+        i32  locus);
+
+/* Millisecundae ultimae notae; negativum si nondum aut numquam */
+f64
+pictrix_horologium_ms (
+    constans Pictrix* pictrix,
+                 i32  locus);
 
 #endif /* PICTRIX_H */

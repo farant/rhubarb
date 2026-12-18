@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1907 questions in 461 units · quomodo 986 · quid 275 · possumne 385 · cur 261</p>
+<p class="nota">1915 questions in 462 units · quomodo 992 · quid 276 · possumne 385 · cur 262</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -36,6 +36,7 @@
 <li><a href="#agenda">agenda</a> <span class="nota">3</span></li>
 <li><a href="#agmen">agmen</a> <span class="nota">2</span></li>
 <li><a href="#ambulator">ambulator</a> <span class="nota">3</span></li>
+<li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
 <li><a href="#apns">apns</a> <span class="nota">2</span></li>
@@ -328,7 +329,7 @@
 <li><a href="#pictor_componentia">pictor_componentia</a> <span class="nota">7</span></li>
 <li><a href="#pictor_documentum">pictor_documentum</a> <span class="nota">11</span></li>
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
-<li><a href="#pictrix">pictrix</a> <span class="nota">4</span></li>
+<li><a href="#pictrix">pictrix</a> <span class="nota">10</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
 <li><a href="#plastica">plastica</a> <span class="nota">4</span></li>
@@ -723,6 +724,15 @@
 <div class="responsum">The left stick or the d-pad walks; A goes through a nearby doorway; the shoulder buttons change the character and Y the ground. In a scene the stick or d-pad picks the next or previous thing, once per push, and A touches it. Menu leaves the program. B does nothing: a scene is left through its own door.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../include/ambulator.h"><code>include/ambulator.h</code></a></span></div></li>
 <li id="ambulator-3"><span class="status">quomodo</span>which gamepad controls switch to the third-person view and turn the camera?
 <div class="responsum">X (or the v key) switches between the fixed view and the eye behind the character. The right stick (or the arrow keys) turns that eye and tilts it; the left stick then walks relative to it. In the fixed view the right stick does nothing.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../lib/mundus_latus.c"><code>lib/mundus_latus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ansae">ansae</h2>
+<p class="nota"><a href="../include/ansae.h"><code>include/ansae.h</code></a> · <a href="../lib/ansae.interrogationes.stml"><code>lib/ansae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ansae-1"><span class="status">quomodo</span>how do I hand out safe ids for things that are created and freed?
+<div class="responsum">Keep your objects in an array and an Ansae table of the same capacity beside it (ansae_initiare). ansae_capere(ansae, titulus) returns a handle, a plain number that is never zero; ansae_index(ansae, ansa) turns it into the array position, or -1 if the handle is zero, false or already freed. ansae_solvere frees the slot. A handle is a slot number plus a generation, so an old handle stays invalid when its slot is reused.<br><span class="nota">symbolum <code>ansae_initiare</code> <code>ansae_capere</code> <code>ansae_index</code> <code>ansae_solvere</code> · via <a href="../probationes/probatio_ansae.c"><code>probationes/probatio_ansae.c</code></a></span></div></li>
+<li id="ansae-2"><span class="status">quomodo</span>how do I list what is still alive in a handle table?
+<div class="responsum">ansae_vivae gives the count. ansae_viva(ansae, n) gives the n-th live handle in slot order, zero past the end, and ansae_titulus gives the name it was created with. pictrix uses this for its report of graphics resources nobody freed.<br><span class="nota">symbolum <code>ansae_vivae</code> <code>ansae_viva</code> <code>ansae_titulus</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
 </ol>
 
 <h2 id="antiphonale">antiphonale</h2>
@@ -4588,6 +4598,18 @@
 <div class="responsum">Set optiones.mollis: Windows then uses its software device, which gives the same pixels on any machine. Draw, then call pictrix_quadrum_legere before pictrix_praesentare to get the frame back as RGBA pixels, top line first. Set optiones.vigil as well and require pictrix_monita(p) to be zero: that counts the warnings and errors of the system's own checker. pictrix_vigilat says whether the checker is installed.<br><span class="nota">symbolum <code>PictrixOptiones</code> <code>pictrix_quadrum_legere</code> <code>pictrix_monita</code> · via <a href="../probationes/probatio_pictrix.c"><code>probationes/probatio_pictrix.c</code></a></span></div></li>
 <li id="pictrix-4"><span class="status">cur</span>why are the colours here screen bytes and not linear light?
 <div class="responsum">So that the 2D pixel table (text, panes) reaches the screen byte for byte, exactly as fenestra_praesentare_pixela shows it. The lit 3D picture will be drawn in linear light into its own target and encoded when it is copied here.<br><span class="nota">symbolum <code>pictrix_tabulam_pingere</code> <code>pictrix_quadrum_incipere</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
+<li id="pictrix-5"><span class="status">quomodo</span>how do I draw geometry with the graphics card?
+<div class="responsum">Create the resources once: vertex and index buffers with pictrix_copiam_creare, textures with pictrix_texturam_creare, and an apparatus (shaders, vertex layout, blend, depth and face mode) with pictrix_apparatum_creare. Each frame fill an array of PictrixPictio records, one per draw, and hand it to pictrix_pingere between pictrix_quadrum_incipere and pictrix_praesentare. A record names everything it needs; nothing carries over from the record before it, and an empty texture slot reads as white.<br><span class="nota">symbolum <code>pictrix_copiam_creare</code> <code>pictrix_texturam_creare</code> <code>pictrix_apparatum_creare</code> <code>PictrixPictio</code> <code>pictrix_pingere</code> · via <a href="../tools/pictrix_specimen.c"><code>tools/pictrix_specimen.c</code></a></span></div></li>
+<li id="pictrix-6"><span class="status">quomodo</span>how do I pass values such as a matrix or a colour to a shader?
+<div class="responsum">As blocks, never by name. Values that differ for each draw go in a struct pointed to by propria and propria_mensura of the record; the shader reads them as cbuffer register b3. Values shared by many draws go in a buffer of kind PICTRIX_COPIA_PARAMETRORUM (size a multiple of 16), named in trunci[0] (per frame, b0), trunci[1] (per pass, b1) or trunci[2] (per material, b2), and updated with pictrix_copiam_renovare if it was created mutabilis.<br><span class="nota">symbolum <code>PictrixPictio</code> <code>pictrix_copiam_renovare</code> <code>PICTRIX_COPIA_PARAMETRORUM</code> · via <a href="../probationes/probatio_pictrix.c"><code>probationes/probatio_pictrix.c</code></a></span></div></li>
+<li id="pictrix-7"><span class="status">quid</span>what happens if I draw with a buffer or texture I already freed?
+<div class="responsum">That one draw is skipped, the others are drawn, and the mistake is counted: pictrix_errores gives the count and pictrix_error_ultimus the text of the last one. A handle holds a slot number and a generation (ansae.h), so a freed handle stays invalid even after its slot is given to something else. pictrix_pingere returns how many records it drew.<br><span class="nota">symbolum <code>pictrix_errores</code> <code>pictrix_error_ultimus</code> <code>pictrix_pingere</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
+<li id="pictrix-8"><span class="status">quomodo</span>how do I find which graphics resources I forgot to free?
+<div class="responsum">pictrix_res_vivae counts the resources you created and have not freed, and pictrix_rem_vivam_legere(p, n, meta, capacitas) writes the kind and name of the n-th one, for example &quot;textura: statua: textura&quot;. pictrix_destruere frees what is left and adds their number to its result, so a result of zero means nothing was forgotten.<br><span class="nota">symbolum <code>pictrix_res_vivae</code> <code>pictrix_rem_vivam_legere</code> <code>pictrix_destruere</code> · via <a href="../probationes/probatio_pictrix.c"><code>probationes/probatio_pictrix.c</code></a></span></div></li>
+<li id="pictrix-9"><span class="status">quomodo</span>how do I measure how long the graphics card spends on part of a frame?
+<div class="responsum">Call pictrix_horologium_incipere(p, locus) before the draws and pictrix_horologium_finire(p, locus) after them, with a slot number below PICTRIX_HOROLOGIA. pictrix_horologium_ms(p, locus) then gives the card's own time in milliseconds for the latest frame that has been answered, a few frames late, or a negative number if there is no answer yet. Slots do not nest and each is used once a frame.<br><span class="nota">symbolum <code>pictrix_horologium_incipere</code> <code>pictrix_horologium_finire</code> <code>pictrix_horologium_ms</code> · via <a href="../tools/pictrix_specimen.c"><code>tools/pictrix_specimen.c</code></a></span></div></li>
+<li id="pictrix-10"><span class="status">cur</span>why is the depth buffer cleared to zero and nearer things given larger depth?
+<div class="responsum">Reversed depth: with a floating-point depth buffer it spreads precision evenly over distance, so far things do not flicker. The shader must output z = w for the near plane and z = 0 for the far one. stereometria_perspectiva gives the other convention; tools/pictrix_specimen.c shows the three-line conversion until the maths library has its own function.<br><span class="nota">symbolum <code>PictrixProfunditas</code> <code>pictrix_quadrum_incipere</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pinacotheca_visus">pinacotheca_visus</h2>

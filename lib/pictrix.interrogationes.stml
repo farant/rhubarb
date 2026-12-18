@@ -43,4 +43,76 @@
       target and encoded when it is copied here.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw geometry with the graphics card?
+    <responsum symbolum="pictrix_copiam_creare pictrix_texturam_creare pictrix_apparatum_creare PictrixPictio pictrix_pingere" via="tools/pictrix_specimen.c">Create
+      the resources once: vertex and index buffers with
+      pictrix_copiam_creare, textures with pictrix_texturam_creare,
+      and an apparatus (shaders, vertex layout, blend, depth and
+      face mode) with pictrix_apparatum_creare. Each frame fill an
+      array of PictrixPictio records, one per draw, and hand it to
+      pictrix_pingere between pictrix_quadrum_incipere and
+      pictrix_praesentare. A record names everything it needs;
+      nothing carries over from the record before it, and an empty
+      texture slot reads as white.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pass values such as a matrix or a colour to a shader?
+    <responsum symbolum="PictrixPictio pictrix_copiam_renovare PICTRIX_COPIA_PARAMETRORUM" via="probationes/probatio_pictrix.c">As
+      blocks, never by name. Values that differ for each draw go in
+      a struct pointed to by propria and propria_mensura of the
+      record; the shader reads them as cbuffer register b3. Values
+      shared by many draws go in a buffer of kind
+      PICTRIX_COPIA_PARAMETRORUM (size a multiple of 16), named in
+      trunci[0] (per frame, b0), trunci[1] (per pass, b1) or
+      trunci[2] (per material, b2), and updated with
+      pictrix_copiam_renovare if it was created mutabilis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens if I draw with a buffer or texture I already freed?
+    <responsum symbolum="pictrix_errores pictrix_error_ultimus pictrix_pingere" via="lib/pictrix_windows.c">That
+      one draw is skipped, the others are drawn, and the mistake is
+      counted: pictrix_errores gives the count and
+      pictrix_error_ultimus the text of the last one. A handle holds
+      a slot number and a generation (ansae.h), so a freed handle
+      stays invalid even after its slot is given to something else.
+      pictrix_pingere returns how many records it drew.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which graphics resources I forgot to free?
+    <responsum symbolum="pictrix_res_vivae pictrix_rem_vivam_legere pictrix_destruere" via="probationes/probatio_pictrix.c">pictrix_res_vivae
+      counts the resources you created and have not freed, and
+      pictrix_rem_vivam_legere(p, n, meta, capacitas) writes the kind
+      and name of the n-th one, for example "textura: statua:
+      textura". pictrix_destruere frees what is left and adds their
+      number to its result, so a result of zero means nothing was
+      forgotten.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I measure how long the graphics card spends on part of a frame?
+    <responsum symbolum="pictrix_horologium_incipere pictrix_horologium_finire pictrix_horologium_ms" via="tools/pictrix_specimen.c">Call
+      pictrix_horologium_incipere(p, locus) before the draws and
+      pictrix_horologium_finire(p, locus) after them, with a slot
+      number below PICTRIX_HOROLOGIA. pictrix_horologium_ms(p,
+      locus) then gives the card's own time in milliseconds for the
+      latest frame that has been answered, a few frames late, or a
+      negative number if there is no answer yet. Slots do not nest
+      and each is used once a frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the depth buffer cleared to zero and nearer things given larger depth?
+    <responsum symbolum="PictrixProfunditas pictrix_quadrum_incipere" via="lib/pictrix_windows.c">Reversed
+      depth: with a floating-point depth buffer it spreads precision
+      evenly over distance, so far things do not flicker. The
+      shader must output z = w for the near plane and z = 0 for the
+      far one. stereometria_perspectiva gives the other convention;
+      tools/pictrix_specimen.c shows the three-line conversion until
+      the maths library has its own function.</responsum>
+  </interrogatio>
+
 </interrogationes>

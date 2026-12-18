@@ -34,6 +34,7 @@ declare -a SOURCE_FILES=(
     "lib/agenda.c"
     "lib/agmen.c"
     "lib/ambulator.c"
+    "lib/ansae.c"
     "lib/antiphonale.c"
     "lib/anulus.c"
     "lib/apns.c"

@@ -117,3 +117,179 @@ pictrix_quadrum_legere (
     (vacuum)altitudo;
     redde FALSUM;
 }
+
+PictrixCopia
+pictrix_copiam_creare (
+               Pictrix* pictrix,
+    constans character* titulus,
+                   i32  genus,
+       constans vacuum* octeti,
+                   i32  mensura,
+                   b32  mutabilis)
+{
+    PictrixCopia copia;
+
+    (vacuum)pictrix;
+    (vacuum)titulus;
+    (vacuum)genus;
+    (vacuum)octeti;
+    (vacuum)mensura;
+    (vacuum)mutabilis;
+    copia.ansa = ZEPHYRUM;
+    redde copia;
+}
+
+b32
+pictrix_copiam_renovare (
+            Pictrix* pictrix,
+       PictrixCopia  copia,
+    constans vacuum* octeti,
+                i32  mensura)
+{
+    (vacuum)pictrix;
+    (vacuum)copia;
+    (vacuum)octeti;
+    (vacuum)mensura;
+    redde FALSUM;
+}
+
+vacuum
+pictrix_copiam_solvere (
+         Pictrix* pictrix,
+    PictrixCopia  copia)
+{
+    (vacuum)pictrix;
+    (vacuum)copia;
+}
+
+PictrixTextura
+pictrix_texturam_creare (
+               Pictrix* pictrix,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo,
+                   i32  forma,
+                   b32  gradus,
+          constans i32* pixela)
+{
+    PictrixTextura textura;
+
+    (vacuum)pictrix;
+    (vacuum)titulus;
+    (vacuum)latitudo;
+    (vacuum)altitudo;
+    (vacuum)forma;
+    (vacuum)gradus;
+    (vacuum)pixela;
+    textura.ansa = ZEPHYRUM;
+    redde textura;
+}
+
+vacuum
+pictrix_texturam_solvere (
+           Pictrix* pictrix,
+    PictrixTextura  textura)
+{
+    (vacuum)pictrix;
+    (vacuum)textura;
+}
+
+PictrixApparatus
+pictrix_apparatum_creare (
+                                Pictrix* pictrix,
+    constans PictrixApparatusDescriptio* descriptio)
+{
+    PictrixApparatus apparatus;
+
+    (vacuum)pictrix;
+    (vacuum)descriptio;
+    apparatus.ansa = ZEPHYRUM;
+    redde apparatus;
+}
+
+vacuum
+pictrix_apparatum_solvere (
+             Pictrix* pictrix,
+    PictrixApparatus  apparatus)
+{
+    (vacuum)pictrix;
+    (vacuum)apparatus;
+}
+
+i32
+pictrix_pingere (
+                   Pictrix* pictrix,
+    constans PictrixPictio* pictiones,
+                       i32  numerus)
+{
+    (vacuum)pictrix;
+    (vacuum)pictiones;
+    (vacuum)numerus;
+    redde ZEPHYRUM;
+}
+
+i32
+pictrix_errores (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde ZEPHYRUM;
+}
+
+constans character*
+pictrix_error_ultimus (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde "";
+}
+
+i32
+pictrix_res_vivae (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde ZEPHYRUM;
+}
+
+i32
+pictrix_rem_vivam_legere (
+    constans Pictrix* pictrix,
+                 i32  numerus,
+           character* meta,
+                 i32  capacitas)
+{
+    (vacuum)pictrix;
+    (vacuum)numerus;
+    (vacuum)meta;
+    (vacuum)capacitas;
+    redde ZEPHYRUM;
+}
+
+vacuum
+pictrix_horologium_incipere (
+    Pictrix* pictrix,
+        i32  locus)
+{
+    (vacuum)pictrix;
+    (vacuum)locus;
+}
+
+vacuum
+pictrix_horologium_finire (
+    Pictrix* pictrix,
+        i32  locus)
+{
+    (vacuum)pictrix;
+    (vacuum)locus;
+}
+
+f64
+pictrix_horologium_ms (
+    constans Pictrix* pictrix,
+                 i32  locus)
+{
+    (vacuum)pictrix;
+    (vacuum)locus;
+    redde -1.0;
+}

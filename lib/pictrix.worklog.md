@@ -69,3 +69,97 @@ so a broken setup cannot pass quietly. On Ubuntu `probatio_pictrix`
 does not link, because there is no window layer there: it joins the
 known Ubuntu failures (21 -> 22), like the other window tests. Clang
 on Mac and Ubuntu rejected an unused parameter that MSVC let through.
+
+## 2026-12-18 (later): step 2, the card interface
+
+Fran: "great! yes, lets start on step 2". Spec step 2: handles with
+generations and names, the shutdown report, draw records, parameter
+blocks, per-pass timers; one triangle, then one textured model.
+
+What was added to `pictrix`:
+
+- **Resources by handle** (rule 2). Three kinds: `PictrixCopia`
+  (vertex, index or parameter buffer), `PictrixTextura`,
+  `PictrixApparatus` (both shaders, vertex layout, blend, depth and
+  face mode, all fixed at creation). The handle table is a separate
+  pure library, `ansae` (index 16 bits + generation 16 bits, a name
+  per slot), so it is tested on every platform. Each kind is created
+  and freed in exactly one function. Names also go to the debug layer
+  (`WKPDID_D3DDebugObjectName`), so RenderDoc and the layer's own
+  messages show them.
+- **Draws as data** (rule 3). `PictrixPictio` names everything one
+  draw needs; `pictrix_pingere(p, records, n)` runs them in order.
+  The executor sets the WHOLE state for every record, empty slots
+  included, so nothing leaks from the record before. No redundant
+  state filter yet: measure first.
+- **Parameter blocks** (rule 4). Slots b0 frame, b1 pass, b2 material
+  are buffers named in the record; b3 is per-draw data given as
+  pointer + size and copied into one internal dynamic buffer. No
+  value is set by name.
+- **Mistakes are counted, not drawn.** A record naming a freed or
+  wrong-kind resource is skipped and `pictrix_errores` goes up, with
+  the text in `pictrix_error_ultimus`. Shader compile errors land in
+  the same text with the compiler's line. `pictrix_destruere` frees
+  what the caller forgot and adds that count to its result;
+  `pictrix_rem_vivam_legere` names each one.
+- **Depth**, reversed from the start (rule 7): D32 float, cleared to
+  0, compare GREATER_EQUAL. Front faces are counter-clockwise, as in
+  glTF and stereometria.
+- **Card timers**: 16 slots, timestamp queries, a ring of 4 frames;
+  the answer is read without waiting, so it is a few frames late.
+  They work on the software device too.
+- A fixed set of samplers, blend, depth and face states made at
+  start (rule 10: nothing of that kind is created during play).
+
+Decisions and things left out on purpose:
+
+- An empty texture slot reads as WHITE (a 1x1 internal texture), the
+  same meaning a Statua material without a texture has.
+- A parameter block the shader reads but the record does not give is
+  only reported by the debug layer (a warning), not by us.
+- No sort key in the record and no delayed destruction yet. Both
+  belong with passes (step 4). Freeing is immediate, which is safe in
+  D3D11 because the context holds its own reference until the state
+  is replaced.
+- The 2D overlay now sets its full state too (no depth), because it
+  runs after draws that leave depth on.
+- sRGB textures exist as a format but the demo uses raw bytes: the
+  target is still screen bytes until step 4 brings linear light.
+
+The demo (`bin\pictrix_specimen.exe`, option `-statua VIA`) loads a
+GLB fixture, builds one interleaved vertex buffer and one index
+buffer, one texture per model texture, two apparatus (one-sided and
+two-sided), and each frame fills one record per part of each node
+from `statua_positura`. Its local three-line conversion of
+`stereometria_perspectiva` to reversed depth is a stopgap: step 3
+gives the conventions a tested home. Light is a plain lambert term in
+screen-byte space, only so the shape reads; normals ignore
+non-uniform scale and are not flipped for back faces.
+
+Measured on this machine, window 1920x1080, fungus fixture (29
+records) with the 960x540 overlay:
+
+| Case | CPU work per frame | Card time, model | Card time, overlay |
+|---|---|---|---|
+| graphics card | 0.42 to 0.50 ms | 0.01 to 0.02 ms | 0.35 ms |
+| software device (WARP) | 16.4 ms | not noted | not noted |
+
+Without vsync the card ran 2040 frames a second (lapis fixture, 40
+records). Debug-layer warnings 0, usage errors 0, resources left 0 in
+every run.
+
+Traps met:
+
+- This PC scales the display, so a 320x200 test window has a 640x400
+  back buffer. New pixel checks go through `_locus`, which maps
+  nominal positions to the real size.
+- A plant showed one check was weak: a vertex attribute past the end
+  of the vertex was also rejected for a second reason (too few
+  attributes for the shader), so removing the real check went
+  unseen. The case now fails for that reason alone.
+- Tests: 34 deliberate breakages (5 in ansae, 29 in pictrix); 33
+  caught at once, the 34th after the fix above.
+
+Not tried: more than a few dozen records per frame (no batching or
+instancing yet), textures with real mip chains judged by eye, a lost
+device, the Mac (no body there; step 7).

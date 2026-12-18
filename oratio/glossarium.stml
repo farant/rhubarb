@@ -115,6 +115,15 @@
     <forma textus="servitorem" casus="accusativus" numerus="singularis"/>
   </vocabulum>
 
+  <vocabulum lemma="pictio" lingua="latina" classis="substantivum"
+    nota="pictio, pictionis N 3 F (actus pingendi, a pingere ut actio ab agere): res una quam machina graphica pingit, in se plena (PictrixPictio; include/pictrix.h, project-specs/pictura-gpu-spec.md gradus II 2026-12-18)">
+    <forma textus="pictio" casus="nominativus" numerus="singularis"/>
+    <forma textus="pictionis" casus="genitivus" numerus="singularis"/>
+    <forma textus="pictionem" casus="accusativus" numerus="singularis"/>
+    <forma textus="pictiones" casus="nominativus" numerus="pluralis"/>
+    <forma textus="pictionum" casus="genitivus" numerus="pluralis"/>
+  </vocabulum>
+
   <vocabulum lemma="pictrix" lingua="latina" classis="substantivum"
     nota="pictrix, pictricis N 3 F (quae pingit; femininum pictoris): vox domus pro machina graphica in fenestra (lib/pictrix, project-specs/pictura-gpu-spec.md gradus I 2026-12-18)">
     <forma textus="pictrix" casus="nominativus" numerus="singularis"/>
@@ -1146,6 +1155,7 @@
   <vocabulum lemma="rmdir" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (directorium vacuum delere); systema_posix.h 2026-09-14 pro filum_arborem_delere"/>
   <vocabulum lemma="kqueue" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis BSD/Darwin (cauda notitiarum nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="xinput" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen interfaciei Windows (XInput: moderamina Xbox interrogata); moderamen_fons_xinput.h 2026-12-15 pro fonte Windows"/>
+  <vocabulum lemma="rgba8" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="forma pixelorum (ruber viridis caeruleus alpha, VIII biti quisque): PICTRIX_TEXTURA_RGBA8 in include/pictrix.h 2026-12-18"/>
   <vocabulum lemma="cobjmacros" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="macrum capitum Windows (COBJMACROS: vocationes COM in C, ID3D11Device_X); lib/systema_pictrix.h 2026-12-18 pro pictrice"/>
   <vocabulum lemma="kevent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis et structurae BSD/Darwin (notitia nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="evtonly" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri O_EVTONLY (Darwin: descriptor solum pro notitiis); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
