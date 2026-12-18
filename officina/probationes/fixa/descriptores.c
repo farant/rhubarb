@@ -1,8 +1,10 @@
 /* descriptores.c - aedificata descriptorum et processuum (M5b II.5):
  * open, close, read, write, pipe, dup2, chmod, fcntl, poll, system.
  * Quaeque functio 0 reddit si omnia tenent, alioquin numerum gradus
- * qui cecidit. Declarationes et valores (Darwin) hic manu, ut
- * lexicon eas habet - fixurae demissionis capita systematis non
+ * qui cecidit. Declarationes et valores hic manu, ut lexicon eas
+ * habet: Darwin, aut Linux x86-64 sub HOSPES_LINUX (quod probatio
+ * demissionis ante fontem definit; aureum alterum
+ * descriptores.linux.medulla) - fixurae demissionis capita systematis non
  * includunt. via_areae a probatione ante cursum impletur (directorium
  * temporarium credo).
  *
@@ -11,9 +13,17 @@
 
 #define LEGERE_SOLUM   0x0000
 #define SCRIBERE_SOLUM 0x0001
+#ifdef HOSPES_LINUX
+#define NON_OBSTANS    0x0800
+#define CREARE         0x0040
+#define TRUNCARE       0x0200
+#define ERROR_ITERUM   11
+#else
 #define NON_OBSTANS    0x0004
 #define CREARE         0x0200
 #define TRUNCARE       0x0400
+#define ERROR_ITERUM   35
+#endif
 #define VEXILLA_CAPERE 3
 #define VEXILLA_PONERE 4
 #define CLAUSURAM_CAPERE 1
@@ -22,7 +32,6 @@
 #define LEGIBILE       0x0001
 #define ERROR_ABEST    2
 #define ERROR_FOSSA    9
-#define ERROR_ITERUM   35
 
 struct pollfd { int fd; short events; short revents; };
 

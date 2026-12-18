@@ -11,6 +11,7 @@
 #include "filum.h"
 #include "lectiones.h"
 
+#include <dirent.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -344,8 +345,89 @@ _sectio_quinta (
 
 
 /* ==================================================
+ * HOSPES: offsets structurarum libc et fixurae compilatae per
+ * hospitem (M6 I.5). Textus medullae signa '{st_size}' et cetera
+ * ferunt; valores ex capitibus VERIS hospitis veniunt (offsetof),
+ * non ex numeris Darwin manu scriptis - machinula structuras
+ * hospitis ipsas legit.
+ * ================================================== */
+
+#if defined(__linux__)
+#define FIXURA_HOSPITIS(t) "officina/probationes/fixa/" t ".linux.medulla"
+/* ENOTEMPTY (lexicon domus nomen non habet; auspex non certificat) */
+#define ERROR_NON_VACUUM XXXIX
+#else
+#define FIXURA_HOSPITIS(t) "officina/probationes/fixa/" t ".medulla"
+#define ERROR_NON_VACUUM LXVI
+#endif
+
+/* omnes occurrentias signi numero decimali in loco substituit */
+interior vacuum
+_signum_supplere (
+             character* textus,
+    constans character* signum,
+                  long  valor)
+{
+         character  numerus[XXXII];
+    memoriae_index  mensura_signi   = strlen(signum);
+    memoriae_index  mensura_numeri;
+         character* locus;
+
+    sprintf(numerus, "%ld", valor);
+    mensura_numeri = strlen(numerus);
+    locus = strstr(textus, signum);
+    dum (locus != NIHIL)
+    {
+        memmove(locus + mensura_numeri, locus + mensura_signi,
+            strlen(locus + mensura_signi) + I);
+        memcpy(locus, numerus, mensura_numeri);
+        locus = strstr(locus + mensura_numeri, signum);
+    }
+}
+
+/* signa hospitis in textu (capsa satis ampla esse debet: numeri
+ * signis breviores sunt, textus non crescit) */
+interior vacuum
+_signa_hospitis_supplere (
+    character* textus)
+{
+    structura stat status;
+
+    _signum_supplere(textus, "{st_size}",
+        (long)offsetof(structura stat, st_size));
+    _signum_supplere(textus, "{st_mode_lat}",
+        (long)(magnitudo(status.st_mode) * VIII));
+    _signum_supplere(textus, "{st_mode}",
+        (long)offsetof(structura stat, st_mode));
+    _signum_supplere(textus, "{d_type}",
+        (long)offsetof(structura dirent, d_type));
+    _signum_supplere(textus, "{d_name}",
+        (long)offsetof(structura dirent, d_name));
+    (vacuum)status;
+}
+
+interior character*
+_textum_hospitis (
+               Piscina* piscina,
+    constans character* literae)
+{
+    character* textus = (character*)piscina_allocare(piscina,
+        (memoriae_index)(strlen(literae) + I));
+
+    si (textus == NIHIL)
+    {
+        redde NIHIL;
+    }
+    strcpy(textus, literae);
+    _signa_hospitis_supplere(textus);
+    redde textus;
+}
+
+
+/* ==================================================
  * PROBARE: ansae plagularum (M2d) - vita tota: fopen/fputc/
- * fwrite/ftell/fclose -> stat(st_size @96!) -> fopen/fread ->
+ * fwrite/ftell/fclose -> stat(st_size hospitis) -> fopen/fread
+ * + ferror ->
  * remove -> gettimeofday/getcwd. 'A'+'B'+'C' = 198; omnia
  * recta -> 42. Via sub officina/build/ (CWD = radix).
  * ================================================== */
@@ -380,7 +462,7 @@ _sectio_sexta (
             "    %arca_st = arca 144, 8\n"
             "    %st = vocare.s32 $stat, i64 %via, i64 %arca_st\n"
             "    %ok6 = aequalis.s32 %st, 0\n"
-            "    %p_sz = addere.i64 %arca_st, 96\n"
+            "    %p_sz = addere.i64 %arca_st, {st_size}\n"
             "    %sz = legere.s64 %p_sz\n"
             "    %ok7 = aequalis.s64 %sz, 3\n"
             "    %mr = locus $modus_r\n"
@@ -389,6 +471,8 @@ _sectio_sexta (
             "    %r = vocare.s64 $fread, i64 %buf, i64 1, i64 3,"
             " i64 %pl2\n"
             "    %ok8 = aequalis.s64 %r, 3\n"
+            "    %fe = vocare.s32 $ferror, i64 %pl2\n"
+            "    %ok14 = aequalis.s32 %fe, 0\n"
             "    %b0 = legere.i8 %buf\n"
             "    %p1 = addere.i64 %buf, 1\n"
             "    %b1 = legere.i8 %p1\n"
@@ -420,7 +504,8 @@ _sectio_sexta (
             "    %e10 = et.i32 %e9, %ok11\n"
             "    %e11 = et.i32 %e10, %ok12\n"
             "    %e12 = et.i32 %e11, %ok13\n"
-            "    %fr = multiplicare.s32 %e12, 42\n"
+            "    %e13 = et.i32 %e12, %ok14\n"
+            "    %fr = multiplicare.s32 %e13, 42\n"
             "    redde %fr\n"
             "\n"
             "datum $via_pr magnitudo 24 ordinatio 1\n"
@@ -432,7 +517,8 @@ _sectio_sexta (
             "    octeti 72000000\n"
             "datum $bc_datum magnitudo 4 ordinatio 1\n"
             "    octeti 42430000\n";
-           chorda  textus  = _ch(textus_literis);
+           chorda  textus  = _ch(_textum_hospitis(piscina,
+               textus_literis));
             Regio* regio   = NIHIL;
         Machinula* machinula = _machinulam_parare(piscina, textus,
             &regio);
@@ -470,7 +556,7 @@ _sectio_sexta (
         CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
         CREDO_VERUM (exitus.codex == (s64)XLII);
         CREDO_VERUM (machinula_numerus_aedificatorum(machinula)
-            == XII);
+            == XIII);
         lectum = filum_legere_totum(liber, piscina);
         CREDO_VERUM (chorda_continet(lectum,
             _ch("S\tofficina/build/pa.txt\n")));
@@ -895,8 +981,9 @@ _sectio_saltus_obsoletus (
  * (M5b I.2)
  * ================================================== */
 
-/* offsets ex lexico (auspex_posix certificat): stat.st_mode 4 (i16),
- * dirent.d_type 20 (i8), dirent.d_name 21; S_IFMT 61440 */
+/* offsets per hospitem (_signa_hospitis_supplere): stat.st_mode
+ * (Darwin 4, i16; Linux 24, i32), dirent.d_type (20; 18),
+ * dirent.d_name (21; 19); S_IFMT 61440 utrobique */
 #define TEXTUS_DIRECTORII \
     "modulus \"directorium.medulla\"\n" \
     "\n" \
@@ -924,13 +1011,13 @@ _sectio_saltus_obsoletus (
     "    %z = aequalis.i64 %e, 0\n" \
     "    ramus %z -> @finis | @corpus\n" \
     "@corpus:\n" \
-    "    %p = addere.i64 %e, 21\n" \
+    "    %p = addere.i64 %e, {d_name}\n" \
     "    %c = legere.i8 %p\n" \
     "    %z = aequalis.s32 %c, 46\n" \
     "    ramus %z -> @proba | @numera\n" \
     "@numera:\n" \
     "    %n = addere.s32 %n, 1\n" \
-    "    %p = addere.i64 %e, 20\n" \
+    "    %p = addere.i64 %e, {d_type}\n" \
     "    %c = legere.i8 %p\n" \
     "    %z = aequalis.s32 %c, 4\n" \
     "    ramus %z -> @directorium | @proba\n" \
@@ -967,8 +1054,8 @@ _sectio_saltus_obsoletus (
     "    %b = arca 144, 8\n" \
     "    %v = locus $via_sub\n" \
     "    %r = vocare.s32 $lstat, i64 %v, i64 %b\n" \
-    "    %p = addere.i64 %b, 4\n" \
-    "    %m = legere.i16 %p\n" \
+    "    %p = addere.i64 %b, {st_mode}\n" \
+    "    %m = legere.i{st_mode_lat} %p\n" \
     "    %m = et.s32 %m, 61440\n" \
     "    %m = addere.s32 %m, %r\n" \
     "    redde %m\n" \
@@ -978,8 +1065,8 @@ _sectio_saltus_obsoletus (
     "    %b = arca 144, 8\n" \
     "    %v = locus $via_nexus\n" \
     "    %r = vocare.s32 $lstat, i64 %v, i64 %b\n" \
-    "    %p = addere.i64 %b, 4\n" \
-    "    %m = legere.i16 %p\n" \
+    "    %p = addere.i64 %b, {st_mode}\n" \
+    "    %m = legere.i{st_mode_lat} %p\n" \
     "    %m = et.s32 %m, 61440\n" \
     "    %m = addere.s32 %m, %r\n" \
     "    redde %m\n" \
@@ -1164,6 +1251,7 @@ _directorium_probare (
                (memoriae_index)32768);
            character  via_dir[DXII];
            character  via[DC];
+           character  via_nexus[DC];
     constans character* radix = getenv("RHUBARB_RADIX");
                  s32  descriptor_ante;
                  s32  k;
@@ -1182,14 +1270,24 @@ _directorium_probare (
     CREDO_NECESSE (filum_directorium_creare(via));
 
     strcpy(textus, TEXTUS_DIRECTORII);
+    _signa_hospitis_supplere(textus);
     _datum_literarum_addere(textus, "via_dir", via_dir);
     _datum_literarum_addere(textus, "via_sub", via);
     sprintf(via, "%s/nulla", via_dir);
     _datum_literarum_addere(textus, "via_nulla", via);
     sprintf(via, "%s/alpha/trans", via_dir);
     _datum_literarum_addere(textus, "via_trans", via);
-    /* /tmp in macOS nexus symbolicus ad private/tmp est */
-    _datum_literarum_addere(textus, "via_nexus", "/tmp");
+    /* nexus symbolicus PROPRIUS (olim "/tmp": in macOS nexus ad
+     * private/tmp, in Linux directorium verum) - extra via_dir, ne
+     * numerum introituum mutet */
+    sprintf(via_nexus, "%s/build/proba_nexus_%ld_%d",
+        (radix != NIHIL) ? radix : ".", (long)getpid(),
+        (int)custodia);
+    (vacuum)filum_delere(via_nexus);
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus
+     * fixurae: canalis lectionum symlink non habet */
+    CREDO_NECESSE (symlink(via_dir, via_nexus) == ZEPHYRUM);
+    _datum_literarum_addere(textus, "via_nexus", via_nexus);
     _datum_literarum_addere(textus, "titulus_ambitus",
         "RHUBARB_PROBA_AMBITUS");
     _datum_literarum_addere(textus, "valor_ambitus", "valor");
@@ -1241,6 +1339,7 @@ _directorium_probare (
     exitus = machinula_currere(machinula, _ch("genus_nexus"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)40960);
+    (vacuum)filum_delere(via_nexus);
     exitus = machinula_currere(machinula, _ch("status_nullius"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)-998);
@@ -1261,11 +1360,12 @@ _directorium_probare (
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)-998);
 
-    /* rmdir directorii NON vacui: -1 et ENOTEMPTY (66) - errno
+    /* rmdir directorii NON vacui: -1 et ENOTEMPTY (Darwin 66,
+     * Linux 39: ERROR_NON_VACUUM) - errno
      * huius vocationis, non reliquiae prioris */
     exitus = machinula_currere(machinula, _ch("delet_plenum"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
-    CREDO_VERUM (exitus.codex == (s64)-934);
+    CREDO_VERUM (exitus.codex == (s64)ERROR_NON_VACUUM - (s64)M);
 
     /* setenv -> getenv 'v' (118) + 0; hospes idem videt; unsetenv
      * -> getenv NIHIL (1) + 0. Sub custodia valor getenv NON
@@ -2060,7 +2160,7 @@ _descriptores_parare (
              Regio** regio_out)
 {
     redde _fixuram_areae_parare(c,
-        "officina/probationes/fixa/descriptores.medulla", regio_out);
+        FIXURA_HOSPITIS("descriptores"), regio_out);
 }
 
 interior vacuum
@@ -2195,7 +2295,7 @@ _aedificata_altera_parare (
              Regio** regio_out)
 {
     redde _fixuram_areae_parare(c,
-        "officina/probationes/fixa/libc_altera.medulla", regio_out);
+        FIXURA_HOSPITIS("libc_altera"), regio_out);
 }
 
 /* functiones fixurae quae 0 reddere debent */

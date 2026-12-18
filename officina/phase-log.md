@@ -7847,3 +7847,66 @@ RELATIO:
 
 Not covered: the launchers were exercised only through the suite
 and two by hand; `-celer` (LTO) links on Linux were not run.
+
+## 2026-12-18 - M6 I.5, group 3: interpreter fixtures by host + ferror
+
+INTENTIO: the machinula suite was 20/25 on Ubuntu because its
+fixtures carried Darwin numbers, and nine "cursor" sections of the
+launcher suite trapped on `ferror` (group 2's finding; Fran: "that
+sounds good to add to group 3"). The interpreter hands host libc
+structures and flags straight through, so a fixture must speak the
+host's numbers.
+- Text fixtures (probatio_officina_machinula.c): offsets are tokens
+  in the text (`{st_size}`, `{st_mode}`, `{st_mode_lat}`,
+  `{d_type}`, `{d_name}`) filled at run time from the REAL host
+  headers (`offsetof`), not from hand-written numbers. On the Mac
+  they come out as before (96; 4, i16; 20; 21); on Linux 48; 24,
+  i32; 18; 19.
+- The symlink the directory test looks at is now its own
+  (`build/proba_nexus_<pid>_<n>` -> the test directory) instead of
+  `/tmp`, which is a symlink only on macOS.
+- ENOTEMPTY expected by host (`ERROR_NON_VACUUM`: 66 / 39), a
+  hand constant: the house lexicon has no ENOTEMPTY and the examen
+  rejects the name.
+- Compiled fixtures (fixa/descriptores.c, fixa/libc_altera.c):
+  O_CREAT, O_TRUNC, O_NONBLOCK, EAGAIN, CLOCK_MONOTONIC under
+  `#ifdef HOSPES_LINUX`. The lowering suite pins a second golden for
+  each (`*.linux.medulla`) by putting `#define HOSPES_LINUX 1`
+  before the source; BOTH goldens are pinned on every host, each
+  host runs its own (`FIXURA_HOSPITIS`). The Mac goldens are
+  byte-identical to before; the Linux ones differ only in those
+  constants (diff read: 512/1024 -> 64/512, 4 -> 2048, 35 -> 11,
+  clock 6 -> 1).
+- New builtin `ferror` in the machinula (handle resolved through
+  the handle table, like ftell); listed in the monstratores table
+  test under "no host pointers".
+
+RELATIO:
+- Red first: Mac machinula suite with the new ferror call in
+  "ansae plagularum": "decipula vocata: ferror", section 4/7.
+  Ubuntu baseline: machinula 20/25.
+- Green: Mac officina 20/20; Ubuntu machinula passes, summary
+  `16 praeteritae, 3 fractae, 1 omissae` (was 15/4/1); launcher
+  suite red sections 18 -> 12.
+- Caught on the way: the monstratores suite counts the builtin
+  table (110 expected, 111 found) - a new builtin must be listed
+  there; examen refused raw `unlink`/`symlink` in the test
+  (now filum_delere, and one `<tolera>` on symlink: the read
+  channel has no symlink call).
+- Still red in the launcher suite on Ubuntu (12): seven native
+  (group 4), two "cursor porta" (libradix.a never built there,
+  task 6), and THREE new ones that are not ferror:
+  1. "cursor decipula": a trapped call in a child is reported, but
+     not as "Receptus: ABRT" - the child does not die by SIGABRT.
+  2. "cursor credo processus": the planted null write is reported
+     "KILL (mora excessa)" where SEGV is expected - the child hangs
+     until the timeout instead of dying; the machinula itself says
+     "memoria: monstrator nullus/humilis".
+  3. "cursor proles": output differs from the golden (not read
+     further).
+  All three are about how a faulting interpreted CHILD ends on
+  Linux. Not traced yet.
+
+Not covered: the Linux goldens are pinned by the lowering suite
+but only RUN on Linux; the `{...}` tokens assume numbers shorter
+than the tokens (true for every value here).

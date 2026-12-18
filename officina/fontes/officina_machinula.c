@@ -2020,6 +2020,28 @@ _aed_ftell (
     redde VERUM;
 }
 
+/* ferror (M6 I.5): filum_octeti_legere post fread nullum eam vocat -
+ * via memoriae_processus_posix (/proc) in Linux, ergo omnis suita
+ * credo sub cursore */
+interior b32
+_aed_ferror (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "ferror: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)ferror(pl);
+    redde VERUM;
+}
+
 interior b32
 _aed_fgets (
        Machinula* m,
@@ -4095,6 +4117,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "fwrite", _aed_fwrite, NIHIL },
     { "fseek", _aed_fseek, NIHIL },
     { "ftell", _aed_ftell, NIHIL },
+    { "ferror", _aed_ferror, NIHIL },
     { "fgets", _aed_fgets, NIHIL },
     { "fputc", _aed_fputc, NIHIL },
     { "remove", _aed_remove, NIHIL },

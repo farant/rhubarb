@@ -116,7 +116,7 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "readdir", "closedir", "fork", "kill", "_exit", "WIFEXITED",
     "WIFSIGNALED", "WTERMSIG", "WEXITSTATUS", "exp", "ceil", "fgetc",
     "close", "dup2", "fcntl", "calloc", "ungetc", "tmpfile", "fsync",
-    "log", "log10", "atan2"
+    "log", "log10", "atan2", "ferror"
 };
 
 #define SINE_NUMERUS \
