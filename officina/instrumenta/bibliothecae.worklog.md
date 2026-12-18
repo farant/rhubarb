@@ -105,3 +105,23 @@ code would behave the same.
 Plants (5, all red, source byte-identical after): vendor source kept
 in the world; a house header dropped with its vendor; the final
 filter disabled; broken header not recorded; skipped list unsorted.
+
+## 2026-12-18 - macOS-only detection is a tree question, not a host question (M6 I.5)
+
+`_resolvere` used to derive twice: once under "posix" (what gets
+loaded) and once under the CURRENT host (varians NIHIL) to spot
+headers whose only implementation is a `.m` file. That second
+answer changed with the machine: on Linux no `.m` is ever derived,
+so `fenestra.h`, `clipboard_platform.h` and `vitrea.h` were accepted
+with nothing behind them, and nothing said so.
+
+Asking for the second derivation under "macos" by name does not
+work off the Mac: the macOS derivation has to read the `.m` files
+and cannot ("plagula imparsabilis"), which poisons every header
+that reaches one (87 omitted).
+
+Now: for each header of the posix derivation with no conventional
+implementation, look for `lib/<x>_macos.m` on disk
+(`_viam_macos_solam`). One naming rule, same on every host. The
+fixed lists in probatio_officina_bibliothecae "mundus totus" are
+the proof that this equals the old detection on today's tree.

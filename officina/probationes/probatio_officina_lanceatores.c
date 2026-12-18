@@ -1341,16 +1341,20 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "interpretare mundus totus", _sectio_interpretare_totus, NIHIL,
         NIHIL, NIHIL, NIHIL },
     { "vindex imago", _sectio_vindex, NIHIL, NIHIL, NIHIL, NIHIL },
+    /* signum 'nativum' (M6 I.5): sectio codicem nativum in hospite
+     * EXSEQUITUR ("nativum: <f> compilata") - extra arm64 cursor eam
+     * omittit et numerat (index operis gradus 2). Census nativus
+     * infra signum NON fert: codicem emittit, non exsequitur */
     { "interpretare -nativum", _sectio_interpretare_nativum, NIHIL,
-        NIHIL, NIHIL, NIHIL },
-    { "fasti nativa", _sectio_fasti_nativa, NIHIL, NIHIL, NIHIL,
+        NIHIL, "nativum", NIHIL },
+    { "fasti nativa", _sectio_fasti_nativa, NIHIL, NIHIL, "nativum",
         NIHIL },
-    { "valor ingens", _sectio_valor_ingens, NIHIL, NIHIL, NIHIL,
+    { "valor ingens", _sectio_valor_ingens, NIHIL, NIHIL, "nativum",
         NIHIL },
     { "productum et summa", _sectio_productum_summa, NIHIL, NIHIL,
-        NIHIL, NIHIL },
-    { "angusta", _sectio_angusta, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "circulus", _sectio_circulus, NIHIL, NIHIL, NIHIL, NIHIL },
+        "nativum", NIHIL },
+    { "angusta", _sectio_angusta, NIHIL, NIHIL, "nativum", NIHIL },
+    { "circulus", _sectio_circulus, NIHIL, NIHIL, "nativum", NIHIL },
     { "census nativus fixi", _sectio_census_fixi, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "census nativus usus", _sectio_census_usus, NIHIL, NIHIL,
@@ -1359,7 +1363,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL },
     { "census porta", _sectio_census_porta, NIHIL, NIHIL, NIHIL,
         NIHIL },
-    { "onera mensurae", _sectio_onera, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "onera mensurae", _sectio_onera, NIHIL, NIHIL, "nativum",
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

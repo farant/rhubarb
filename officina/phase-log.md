@@ -7910,3 +7910,55 @@ RELATIO:
 Not covered: the Linux goldens are pinned by the lowering suite
 but only RUN on Linux; the `{...}` tokens assume numbers shorter
 than the tokens (true for every value here).
+
+## 2026-12-18 - M6 I.5, group 4: macOS-only headers refused on every host; `nativum` tags
+
+INTENTIO: three sections were red on Ubuntu around the window
+library (bibliothecae "macOS recusatur" and "mundus totus", sessio
+"#include fenestra"), and seven launcher sections need a native
+backend on the host.
+- Cause of the three: the library resolver found "this header's
+  only implementation is an Objective-C file" by running a SECOND
+  derivation under the current host and looking for `.m` objects.
+  On Linux that derivation sees no `.m`, so `#include "fenestra.h"`
+  was ACCEPTED with no implementation behind it (3 headers omitted
+  from the whole world instead of 6). Not a skip case: the answer
+  is a fact about the tree, not about the machine.
+- officina/instrumenta/bibliothecae.c: the second derivation is
+  gone. For every header of the (posix) load derivation that has no
+  conventional implementation, `_viam_macos_solam` looks for
+  `lib/<x>_macos.m` in the tree; if it is there, the same refusal
+  as before ("<caput> solum implementationem macOS habet (<via>)").
+  Same code on every host, and one derivation less per resolve.
+- A first attempt was wrong and is not in the commit: asking for
+  the second derivation under "macos" explicitly. On Linux the
+  macOS derivation cannot read the `.m` files at all ("plagula
+  imparsabilis: lib/fenestra_macos.m"; 87 headers omitted).
+- probatio_officina_lanceatores.c: seven sections carry the
+  `nativum` tag (interpretare -nativum, fasti nativa, valor ingens,
+  productum et summa, angusta, circulus, onera mensurae). Each was
+  confirmed on Ubuntu to fail on "nativum recusatum: hospes non
+  arm64". The four census sections carry no tag: they emit arm64
+  code without running it, and pass on Ubuntu.
+
+RELATIO:
+- Red first: the three sections on Ubuntu (measured in groups 1-3).
+- Green: Mac officina 20/20 - the fixed lists in "mundus totus"
+  (6 omitted headers, 8 skipped sources) are unchanged, which pins
+  the new check to the old behaviour on the Mac. Ubuntu:
+  bibliothecae and sessio pass; `OFFICINA SUMMA: 18 praeteritae, 1
+  fractae, 1 omissae`, `1 suitae (probatio_officina_nativum), 7
+  sectiones signo 'nativum'` - the section counter's first real
+  omissions through the runner. Mac with
+  `CREDO_SIGNA_OMITTE=nativum` on the launcher suite: the same
+  seven omitted, suite passes.
+- The one red suite on Ubuntu is lanceatores, five sections: three
+  about how a faulting interpreted child ends (ledger note
+  01MA5D6XMWD10C6Y7FN7GBGXQ6, not traced), two "cursor porta"
+  (root test library never built there, task 6).
+
+Not covered: `_viam_macos_solam` knows one naming rule
+(`include/x.h` -> `lib/x_macos.m`, elsewhere same directory); a
+macOS-only implementation named otherwise would not be found. The
+old derivation-based detection had no such limit on the Mac; the
+fixed lists show the two agree on today's tree.
