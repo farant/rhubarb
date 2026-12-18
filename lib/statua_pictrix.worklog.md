@@ -142,3 +142,87 @@ path was 1.0-1.5 ms in step 3. The spread between runs is larger
 than the difference between passes, so read these as "about 2 ms",
 not as a ranking. Whole frame 3.4-3.5 ms without waiting for the
 display.
+
+## 2026-12-18 - step 5: sun shadows and fog
+
+Two new passes in the lit path. Order is now `umbrae`, `caelum`,
+`scaena`, `nebula`, `tonus`. Each switches off alone.
+
+### Shadows
+
+One shadow map, 2048 x 2048, depth only, drawn from the sun with an
+orthographic box. No cascades. The box is a square of side
+2 x `umbrarum_distantia`, centred half that distance ahead of the
+eye (on the ground plane of the eye's heading), extended two radii
+toward the sun so tall things behind the camera still cast. The
+centre is snapped to whole map texels in light space, so the shadow
+edge does not crawl when the eye moves; it still changes when the
+eye TURNS, because the centre moves with the heading.
+
+Casters are a SECOND collection, against the light box, not the
+eye's frustum. A tree behind the camera must cast into view; the
+first version of this in my head reused the visible list and that
+would have been wrong. Cost: the clearing draws about 1,560 caster
+parts per frame against about 790 visible ones, because the box
+covers most of the level. The sphere-against-box test is
+conservative (a big ground quad counts as soon as its sphere
+touches the box).
+
+Emissive materials cast nothing (a lamp's glass would shadow its
+own light later). Alpha cut-out casts with holes: the depth-only
+pass runs a pixel shader that only clips, through pipelines flagged
+`sine_colore` in pictrix.
+
+Receiver: offset along the normal by 0.75 to 2.5 map texels (more
+at a grazing sun), plus a constant depth bias, then 16 taps read
+with Load and weighted as a bilinear 3 x 3 (no comparison sampler
+yet) for a soft edge. Outside the box the sun is simply
+unshadowed, with a fade over the last tenth so the edge of the
+shadow area is not a line. Shadow removes the SUN term only; sky and ground light stay,
+which is why shadows are not black.
+
+A switched-off shadow pass needs no special case: the plan clears a
+target nobody wrote, and an empty map (depth 0 = far) shadows
+nothing.
+
+Not built: cascades; shadows from anything but the sun; a
+comparison sampler; any stabilising under rotation; shadow distance
+chosen from the scene instead of a constant (36).
+
+### Fog
+
+A full-screen triangle after the scene, alpha-blended into the lit
+target, reading scene depth. Exponential in distance with a falloff
+in height, integrated in closed form along the ray, so looking down
+into a pit and looking across the level both come out right. Sky
+pixels (depth 0) are left alone; the sky gradient already is the
+far colour. Density 0 skips the pass.
+
+This is absorption toward one colour. It is NOT in-scattering from
+the sun and has nothing to do with god rays; those need the shadow
+map marched along the view ray and are a later pass.
+
+### Tuned by eye, once
+
+Default density started at 0.012 and washed out walls 20 units
+away; 0.005 keeps mid-distance contrast and still softens the far
+trees. Judged on screenshots of the clearing on this PC's monitor,
+not on the television.
+
+### Tests
+
+Still computed values and properties, no stored pictures: shadow
+where the geometry says, none beside it, no self-shadow on the
+lit side, ambient remains in shadow, pass off, caster outside the
+eye's view, cut-out, emissive, outside the box, unlit eye, the map
+shown; fog at a known optical depth (half coverage -> 165), sky
+untouched, nearer less, oblique ray more, height falloff both
+ways, eye above the layer, pass off.
+
+### Measured (this PC, real clearing, free view, 1920 x 1080 window)
+
+Card time for the five passes 1.85 - 2.15 ms in two runs (shadows
+0.44, sky 0.11-0.19, scene 0.80-0.92, fog 0.15-0.19, tonemap
+0.35-0.41). Whole frame about 3.7 ms without waiting for the
+display. Step 4 was 1.4 - 2.3 ms for three passes, so the two new
+passes sit inside the run-to-run spread.

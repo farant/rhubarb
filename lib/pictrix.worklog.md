@@ -210,3 +210,11 @@ For lib/statua_pictrix and the walker:
 Not built: several colour targets at once, mip chains for targets,
 multisampling, targets with a size given as a fraction of the window
 (pictrix_ordo recreates its targets on resize itself).
+
+## 2026-12-18 - pipelines that write no colour
+
+`PictrixApparatusDescriptio.sine_colore`: the pixel shader returns
+nothing and exists only to `clip`. Such a pipeline keeps its pixel
+shader in a depth-only pass, where every other pipeline has it
+removed. Needed for cut-out leaves in the shadow map. Without the
+flag a depth-only pass behaves as before.

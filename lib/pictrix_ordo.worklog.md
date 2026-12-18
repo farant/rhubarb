@@ -51,3 +51,16 @@ a switched-off writer leaves the target EMPTY; nothing accumulates
 across frames, for colour and for depth; each target form shown;
 every refused declaration; resize recreates targets with the same
 live-object count; timings.
+
+## 2026-12-18 - fixed-size targets
+
+`pictrix_ordo_metam_fixam_declarare` declares a target whose size
+does not follow the picture (the shadow map). A pass's colour and
+depth targets must agree in size, checked when the pass is added.
+The pass callback now gets the size of what it writes
+(`metae_latitudo`, `metae_altitudo`), so a pass never has to know
+whether its target is fixed. Shown through `pictrix_ordo_monstrare`
+a fixed target is stretched into the picture rectangle. A
+resize of the picture leaves a fixed target at its size (tested
+through the live-object count and through a depth target of the
+declared size that must be accepted beside it).

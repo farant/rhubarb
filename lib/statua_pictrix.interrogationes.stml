@@ -75,5 +75,34 @@
       helps when the same Statua is placed several times; a level
       delivered as one big model has nothing to group.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn sun shadows on or off in the graphics card renderer?
+    <responsum symbolum="StatuaPictrixLux statua_pictrix_lux_ordinaria STATUA_PICTRIX_TRANSITUS_UMBRARUM" via="lib/statua_pictrix.worklog.md">Set
+      StatuaPictrixLux.umbrarum_distantia: 0 means no shadows, a
+      positive value is the half side of the shadowed square around
+      the eye (the default light uses 36). To switch them off for
+      debugging, disable the pass named "umbrae" in the plan from
+      statua_pictrix_ordo; the shadow map then stays empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a model behind the camera still cast a shadow into view?
+    <responsum symbolum="statua_pictrix_scaenam_pingere StatuaPictrixNumeri" via="lib/statua_pictrix.worklog.md">Because
+      shadow casters are collected a second time, against the sun's
+      box, not against what the eye sees. StatuaPictrixNumeri.umbrantes
+      counts them. Emissive materials cast nothing; alpha cut-out
+      casts with its holes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set distance fog in the graphics card renderer?
+    <responsum symbolum="StatuaPictrixLux STATUA_PICTRIX_TRANSITUS_NEBULAE" via="lib/statua_pictrix.worklog.md">Through
+      StatuaPictrixLux: nebula is the colour, nebulae_densitas the
+      density per unit of distance (0 = no fog, the pass is skipped),
+      nebulae_casus how fast it thins with height and
+      nebulae_altitudo the height where the density applies. The sky
+      is not fogged. It is absorption toward one colour, not light
+      shafts.</responsum>
+  </interrogatio>
 
 </interrogationes>

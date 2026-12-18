@@ -73,6 +73,7 @@ nomen structura {
                    i32  mixtio;
                    i32  profunditas;
                    i32  facies;
+                   b32  sine_colore;
 } Apparatus;
 
 /* par signorum temporis loci unius in quadro uno */
@@ -1850,6 +1851,7 @@ pictrix_apparatum_creare (
     a->mixtio       = d->mixtio;
     a->profunditas  = d->profunditas;
     a->facies       = d->facies;
+    a->sine_colore  = d->sine_colore;
     _nominare((ID3D11DeviceChild*)a->umbrator_verticum, d->titulus);
     _nominare((ID3D11DeviceChild*)a->umbrator_pixelorum, d->titulus);
     redde apparatus;
@@ -2029,10 +2031,11 @@ _pictionem_pingere (
     ID3D11DeviceContext_VSSetShader(p->contextus,
         a->umbrator_verticum, NIHIL, ZEPHYRUM);
     /* profunditas sola: nullus color scribitur, umbrator pixelorum
-     * non currit */
+     * non currit - nisi apparatus sine colore est (umbrator eius
+     * nihil reddit et tantum excidit) */
     ID3D11DeviceContext_PSSetShader(p->contextus,
-        p->meta_currens ? a->umbrator_pixelorum : NIHIL, NIHIL,
-        ZEPHYRUM);
+        p->meta_currens || a->sine_colore ? a->umbrator_pixelorum
+            : NIHIL, NIHIL, ZEPHYRUM);
     ID3D11DeviceContext_VSSetConstantBuffers(p->contextus, ZEPHYRUM,
         PICTRIX_TRUNCI + I, trunci);
     ID3D11DeviceContext_PSSetConstantBuffers(p->contextus, ZEPHYRUM,

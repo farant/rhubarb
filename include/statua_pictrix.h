@@ -36,8 +36,19 @@
  * (partes illuminatae in "lux" et "profunditas"), "tonus" ("lux" in
  * fenestram). Quisque per statua_pictrix_ordo exstingui, monstrari
  * et metiri potest. Lux: sol secundum cosinum, caelum desuper et
- * humus desubter secundum normalem faciei; nullae umbrae iactae
- * (gradus V). Materia emissiva non illuminatur sed lucet.
+ * humus desubter secundum normalem faciei. Materia emissiva non
+ * illuminatur sed lucet.
+ *
+ * UMBRAE ET NEBULA (gradus V): transitus "umbrae" scaenam ex sole
+ * in tabulam umbrarum (meta "tabula_umbrarum", mensurae fixae) pingit;
+ * "scaena" eam legit et lucem solis ubi tegitur tollit (lux caeli et
+ * humi manet). Una tabula circa punctum ante oculum
+ * (StatuaPictrixLux.umbrarum_distantia); extra eam nulla umbra, cum
+ * transitu molli. Quod extra visum oculi stat umbram intra visum
+ * iacit. Materia emissiva umbram non iacit; limen alpha excidit.
+ * Transitus "nebula" post scaenam colorem nebulae super lucem miscet
+ * secundum distantiam et altitudinem; caelum non tangit. Uterque
+ * exstinctus picturam sine eo relinquit.
  *
  * Ubi pictrix corpus non habet (pictrix_creare NIHIL),
  * statua_pictrix_creare NIHIL reddit.
@@ -68,6 +79,10 @@
 #define STATUA_PICTRIX_TRANSITUS_CAELI     "caelum"
 #define STATUA_PICTRIX_TRANSITUS_SCAENAE   "scaena"
 #define STATUA_PICTRIX_TRANSITUS_TONI      "tonus"
+#define STATUA_PICTRIX_META_UMBRARUM       "tabula_umbrarum"
+#define STATUA_PICTRIX_TRANSITUS_UMBRARUM  "umbrae"
+#define STATUA_PICTRIX_TRANSITUS_NEBULAE   "nebula"
+#define STATUA_PICTRIX_UMBRARUM_MENSURA    2048u  /* latus tabulae */
 
 nomen structura StatuaPictrix StatuaPictrix;
 
@@ -79,7 +94,9 @@ nomen structura {
                          * error usus aut transitus exstinctus) */
     i32 praeteritae;    /* partes extra visum (sphaerae locatae) */
     i32 imparatae;      /* locatae quarum statua parata non est */
-    i32 nimiae;         /* partes ultra pictionum maximum omissae */
+    i32 nimiae;         /* partes ultra pictionum maximum omissae
+                         * (visae et umbrantes simul) */
+    i32 umbrantes;      /* partes in tabulam umbrarum pictae */
 } StatuaPictrixNumeri;
 
 /*
@@ -179,6 +196,15 @@ nomen structura {
     f32 horizon[III];   /* et in horizonte */
     f32 expositio;      /* lux ante tonum multiplicatur */
     f32 emissio;        /* vis materiae emissivae */
+    f32 umbrarum_distantia; /* radius circa punctum ante oculum
+                             * intra quem sol umbras iacit; ZEPHYRUM:
+                             * nullae umbrae */
+    f32 nebula[III];    /* color nebulae */
+    f32 nebulae_densitas;   /* per unitatem viae in altitudine
+                             * nebulae; ZEPHYRUM: nulla nebula */
+    f32 nebulae_casus;  /* quam cito densitas cum altitudine cadit;
+                         * ZEPHYRUM: ubique eadem */
+    f32 nebulae_altitudo;   /* y mundi ubi densitas plena est */
 } StatuaPictrixLux;
 
 /* dies serenus */

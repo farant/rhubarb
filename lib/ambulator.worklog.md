@@ -114,3 +114,11 @@ card time of each pass.
 
 Not tried: any of this on a real gamepad or on the television; keys
 were simulated.
+
+## 2026-12-18 - five passes
+
+Keys 1 to 5 switch `umbrae`, `caelum`, `scaena`, `nebula`, `tonus`.
+O now walks every target the plan has (lit picture, depth, shadow
+map) instead of a fixed list, so a new target shows up without a
+change here. The end-of-run line gives five pass times and the
+number of shadow-caster parts. Keys simulated only.

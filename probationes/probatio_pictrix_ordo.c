@@ -46,6 +46,8 @@ nomen structura {
                  i32  vocationes;
                  i32  latitudo;     /* quae transitus vidit */
                  i32  altitudo;
+                 i32  metae_latitudo;
+                 i32  metae_altitudo;
       PictrixTextura  lecta;
 } Opus;
 
@@ -80,9 +82,11 @@ _opus_pingere (
     PictrixPictio  pictio;
 
     o->vocationes++;
-    o->latitudo  = t->latitudo;
-    o->altitudo  = t->altitudo;
-    o->lecta     = t->lectae[ZEPHYRUM];
+    o->latitudo        = t->latitudo;
+    o->altitudo        = t->altitudo;
+    o->metae_latitudo  = t->metae_latitudo;
+    o->metae_altitudo  = t->metae_altitudo;
+    o->lecta           = t->lectae[ZEPHYRUM];
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     memcpy(propria.color, o->color, magnitudo(propria.color));
     propria.modus[0] = o->legit ? 1.0f : 0.0f;
@@ -821,6 +825,127 @@ _sectio_magnitudo (
     _scaenam_claudere(&s);
 }
 
+/* meta mensurae fixae (tabula umbrarum): picturam non sequitur */
+interior vacuum
+_sectio_fixa (
+    CredoContextus* c)
+{
+                        Scaena s;
+                          Opus pingit;
+                          Opus transfert;
+    PictrixTransitusDescriptio d;
+                PictrixTextura prima;
+                PictrixTextura mensor;
+                PictrixTextura nulla;
+                           i32 vivae;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    nulla.ansa  = ZEPHYRUM;
+    pingit      = _opus(&s, &s.planus, 0.0f, 1.0f, 0.0f, 1.0f, FALSUM);
+    transfert   = _opus(&s, &s.planus, 1.0f, 1.0f, 1.0f, 1.0f, VERUM);
+
+    CREDO_GRADUS("declarationes pravae negantur");
+    CREDO_FALSUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "nulla",
+        PICTRIX_META_RGBA8, ZEPHYRUM, XXXII));
+    CREDO_FALSUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "nulla",
+        PICTRIX_META_RGBA8, LXIV, ZEPHYRUM));
+    CREDO_FALSUM(pictrix_ordo_metam_fixam_declarare(NIHIL, "nulla",
+        PICTRIX_META_RGBA8, LXIV, XXXII));
+    CREDO_AEQUALIS_I32(pictrix_ordo_metae(s.ordo), ZEPHYRUM);
+    CREDO_VERUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "tabula",
+        PICTRIX_META_RGBA8, LXIV, XXXII));
+    CREDO_FALSUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "tabula",
+        PICTRIX_META_RGBA8, LXIV, XXXII));
+    CREDO_VERUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "alta",
+        PICTRIX_META_PROFUNDITAS, LXIV, XXXII));
+    CREDO_VERUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "angusta",
+        PICTRIX_META_PROFUNDITAS, XXXII, XXXII));
+    CREDO_VERUM(pictrix_ordo_metam_fixam_declarare(s.ordo, "brevis",
+        PICTRIX_META_PROFUNDITAS, LXIV, XVI));
+    CREDO_VERUM(pictrix_ordo_metam_declarare(s.ordo, "picturae",
+        PICTRIX_META_PROFUNDITAS));
+
+    CREDO_GRADUS("color et profunditas mensurae diversae negantur");
+    d = _descriptio("malus", NIHIL, "tabula", "angusta", VERUM,
+        &pingit);
+    CREDO_FALSUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    d = _descriptio("malus", NIHIL, "tabula", "brevis", VERUM,
+        &pingit);
+    CREDO_FALSUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    d = _descriptio("malus", NIHIL, "tabula", "picturae", VERUM,
+        &pingit);
+    CREDO_FALSUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    CREDO_AEQUALIS_I32(pictrix_ordo_transitus(s.ordo), ZEPHYRUM);
+    d = _descriptio("pingit", NIHIL, "tabula", "alta", VERUM,
+        &pingit);
+    CREDO_VERUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    d = _descriptio("transfert", "tabula", PICTRIX_ORDO_FENESTRA,
+        NIHIL, FALSUM, &transfert);
+    CREDO_VERUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+
+    CREDO_GRADUS("transitus mensuram METAE videt, non picturae");
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(pingit.metae_latitudo, LXIV);
+    CREDO_AEQUALIS_I32(pingit.metae_altitudo, XXXII);
+    CREDO_AEQUALIS_I32(pingit.latitudo, s.lata);
+    CREDO_AEQUALIS_I32(pingit.altitudo, s.alta);
+    CREDO_AEQUALIS_I32(transfert.metae_latitudo, s.lata);
+    CREDO_AEQUALIS_I32(transfert.metae_altitudo, s.alta);
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(0u, 255u, 0u, 255u)),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_alieni_extra(&s), ZEPHYRUM);
+
+    CREDO_GRADUS("monstrata in rectangulum picturae extenditur");
+    CREDO_VERUM(pictrix_ordo_monstrare(s.ordo, "tabula"));
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(0u, 255u, 0u, 255u)),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_alieni_extra(&s), ZEPHYRUM);
+    CREDO_VERUM(pictrix_ordo_monstrare(s.ordo, NIHIL));
+
+    /* pictrix metam coloris cum profunditate alterius mensurae
+     * negat: sic mensura VERA metae probatur */
+    CREDO_GRADUS("meta re vera mensurae declaratae creata est");
+    mensor = pictrix_metam_creare(s.pictrix, "mensor", LXIV, XXXII,
+        PICTRIX_META_PROFUNDITAS);
+    CREDO_NECESSE(mensor.ansa != ZEPHYRUM);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix,
+        pictrix_ordo_meta(s.ordo, "tabula"), mensor, NIHIL, FALSUM));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, nulla, NIHIL,
+        FALSUM));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
+
+    CREDO_GRADUS("pictura alia: mensura fixa manet");
+    prima = pictrix_ordo_meta(s.ordo, "tabula");
+    vivae = pictrix_res_vivae(s.pictrix);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_ordo_currere(s.ordo, ZEPHYRUM, ZEPHYRUM,
+        XXIV, XVI, NIHIL));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pingit.metae_latitudo, LXIV);
+    CREDO_AEQUALIS_I32(pingit.metae_altitudo, XXXII);
+    CREDO_AEQUALIS_I32(pingit.latitudo, XXIV);
+    CREDO_AEQUALIS_I32(transfert.metae_latitudo, XXIV);
+    CREDO_AEQUALIS_I32(transfert.metae_altitudo, XVI);
+    CREDO_VERUM(prima.ansa != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), vivae);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix,
+        pictrix_ordo_meta(s.ordo, "tabula"), mensor, NIHIL, FALSUM));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, nulla, NIHIL,
+        FALSUM));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
+    pictrix_texturam_solvere(s.pictrix, mensor);
+    _scaenam_claudere(&s);
+}
+
 interior vacuum
 _sectio_tempora (
     CredoContextus* c)
@@ -876,6 +1001,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "declarationes", _sectio_declarationes, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "magnitudo", _sectio_magnitudo, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fixa", _sectio_fixa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempora", _sectio_tempora, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

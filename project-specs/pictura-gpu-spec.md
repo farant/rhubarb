@@ -6,7 +6,7 @@ keeping the low poly modeling") and a design talk the same day about
 which decisions are expensive to get wrong.*
 
 **Status: sequence APPROVED by Fran 2026-12-18** ("that sounds great!
-yes, lets go ahead with step 1"). Steps 1, 2 and 3 BUILT 2026-12-18
+yes, lets go ahead with step 1"). Steps 1 to 5 BUILT 2026-12-18
 (lib/pictrix.worklog.md, lib/statua_pictrix.worklog.md; step 2 on
 "great! yes, lets start on step 2", step 3 on "yes, that sounds great
 lets go ahead"). The questions in VII are still open.
@@ -160,6 +160,13 @@ One step per turn, each ending in something to look at, as before.
    Also not built: cast shadows (step 5), specular light (no material
    data), targets of another size than the picture.
 5. **Sun shadows and fog.** As passes that switch off cleanly.
+   BUILT 12-18: pass `umbrae` (one 2048 shadow map from the sun,
+   casters collected against the light box, cut-out and emissive
+   handled, soft edge) and pass `nebula` (distance fog with height
+   falloff, blended into the lit target). Fixed-size targets in the
+   frame plan. In `bin/ambulator` keys 1 to 5 switch the passes and
+   O also shows the shadow map. Not built: cascades (one map
+   covers 36 units around the eye), sun in-scattering (god rays).
 6. **The shader language**, small, translated to HLSL and to Metal's
    language, with the shaders from steps 2 to 5 moved onto it.
 7. **The Metal backend**, so the same scene runs on the Macs. From

@@ -48,7 +48,10 @@ nomen structura {
             Pictrix* pictrix;
                 i32  latitudo;      /* picturae, pixela */
                 i32  altitudo;
-     PictrixTextura  lectae[PICTRIX_ORDO_LECTAE_MAXIMAE];
+                i32  metae_latitudo;    /* metae scriptae: picturae,
+                                         * aut mensura fixa */
+                i32 metae_altitudo;
+     PictrixTextura lectae[PICTRIX_ORDO_LECTAE_MAXIMAE];
                                     /* metae lectae, ordine
                                      * declarationis */
              vacuum* contextus;     /* ex descriptione */
@@ -99,6 +102,21 @@ pictrix_ordo_metam_declarare (
            PictrixOrdo* ordo,
     constans character* titulus,
                    i32  forma);
+
+/* Meta MENSURAE FIXAE (tabula umbrarum): magnitudinem picturae non
+ * sequitur. Transitus qui eam scribit visum totum eius habet. Meta
+ * coloris et profunditatis transitus unius eiusdem mensurae esse
+ * debent. Monstrata in rectangulum picturae extenditur.
+ *
+ * Reddit FALSUM ut pictrix_ordo_metam_declarare, aut si mensura
+ * ZEPHYRA */
+b32
+pictrix_ordo_metam_fixam_declarare (
+           PictrixOrdo* ordo,
+    constans character* titulus,
+                   i32  forma,
+                   i32  latitudo,
+                   i32  altitudo);
 
 /* Transitum in fine ordinis addere (activum).
  *

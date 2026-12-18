@@ -1503,6 +1503,121 @@ nomen structura {
     f32 color[IV];
 } Instantia;
 
+/* umbrator pixelorum qui nihil reddit: dimidium sinistrum excidit */
+hic_manens constans character* constans FONS_EXCISORIS =
+    "struct Vertex { float4 locus : SV_Position;\n"
+    "    float4 color : COLOR; float2 uv : TEXCOORD; };\n"
+    "Vertex vertices(float3 locus : ATTR0, float4 color : ATTR1,\n"
+    "    float2 uv : ATTR2) {\n"
+    "    Vertex v;\n"
+    "    v.locus = float4(locus, 1.0);\n"
+    "    v.color = color; v.uv = uv; return v; }\n"
+    "void pixela(Vertex v) { clip(v.uv.x - 0.5); }\n";
+
+interior PictrixApparatus
+_excisorem (
+    Scaena* s,
+       b32  sine_colore)
+{
+    PictrixApparatusDescriptio d;
+
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus              = "excisor";
+    d.fons                 = FONS_EXCISORIS;
+    d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
+    d.attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
+    d.attributa[1].offset  = XII;
+    d.attributa[2].forma   = PICTRIX_FORMA_F32_II;
+    d.attributa[2].offset  = XVI;
+    d.attributorum         = III;
+    d.gressus              = (i32)magnitudo(Vertex);
+    d.profunditas          = PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT;
+    d.facies               = PICTRIX_FACIES_AMBAE;
+    d.sine_colore          = sine_colore;
+    redde pictrix_apparatum_creare(s->pictrix, &d);
+}
+
+/* apparatus sine colore: umbrator pixelorum etiam in transitu
+ * profunditatis solius currit et excidit */
+interior vacuum
+_sectio_sine_colore (
+    CredoContextus* c)
+{
+              Scaena s;
+              Vertex vertices[XII];
+             Propria propria = _propria();
+        PictrixCopia copia;
+      PictrixTextura profunditas;
+      PictrixTextura nulla;
+    PictrixApparatus planus;
+    PictrixApparatus excisor;
+    PictrixApparatus mutus;
+       PictrixPictio pictio;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    nulla.ansa = ZEPHYRUM;
+    _rectangulum(vertices, -1.0f, -1.0f, 0.0f, 1.0f, 0.5f, ALBUS);
+    _rectangulum(vertices + VI, -1.0f, -1.0f, 1.0f, 1.0f, 0.25f,
+        ALBUS);
+    copia = pictrix_copiam_creare(s.pictrix, "rectangula",
+        PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
+        FALSUM);
+    planus = _apparatum(&s, "planus", PICTRIX_MIXTIO_NULLA,
+        PICTRIX_PROFUNDITAS_NULLA, PICTRIX_FACIES_AMBAE);
+    excisor  = _excisorem(&s, VERUM);
+    mutus    = _excisorem(&s, FALSUM);
+    profunditas = pictrix_metam_creare(s.pictrix, "profunditas",
+        META_LATA, META_ALTA, PICTRIX_META_PROFUNDITAS);
+    CREDO_NECESSE(copia.ansa != ZEPHYRUM && planus.ansa != ZEPHYRUM
+        && excisor.ansa != ZEPHYRUM && mutus.ansa != ZEPHYRUM
+        && profunditas.ansa != ZEPHYRUM);
+
+    CREDO_GRADUS("sine colore: pixela excisa profunditatem non"
+        " scribunt");
+    pictio = _pictio(excisor, copia, VI, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, profunditas,
+        NIHIL, VERUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    _texturam_monstrare(&s, planus, copia, profunditas, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, X, X), NIGER);
+    CREDO_AEQUALIS_I32(_locus(&s, 150u, 190u), NIGER);
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 170u, X),
+        RGBA(64u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 310u, 190u),
+        RGBA(64u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("idem umbrator sine signo: non currit, nihil"
+        " exciditur");
+    pictio = _pictio(mutus, copia, VI, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_metam_ponere(s.pictrix, nulla, profunditas,
+        NIHIL, VERUM));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    _texturam_monstrare(&s, planus, copia, profunditas, 1.0f);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, X, X),
+        RGBA(64u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 310u, 190u),
+        RGBA(64u, 0u, 0u, 255u), ZEPHYRUM), I);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
+
+    pictrix_texturam_solvere(s.pictrix, profunditas);
+    pictrix_copiam_solvere(s.pictrix, copia);
+    pictrix_apparatum_solvere(s.pictrix, planus);
+    pictrix_apparatum_solvere(s.pictrix, excisor);
+    pictrix_apparatum_solvere(s.pictrix, mutus);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans character* constans FONS_INSTANTIARUM =
     "struct Vertex { float4 locus : SV_Position;\n"
     "    float4 color : COLOR; };\n"
@@ -1730,6 +1845,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "horologia", _sectio_horologia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "meta", _sectio_meta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sine_colore", _sectio_sine_colore, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "instantiae", _sectio_instantiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dilata", _sectio_dilata, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

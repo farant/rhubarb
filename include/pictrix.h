@@ -218,6 +218,11 @@ nomen structura {
                     i32 mixtio;         /* PictrixMixtio */
                     i32 profunditas;    /* PictrixProfunditas */
                     i32 facies;         /* PictrixFacies */
+                    b32 sine_colore;    /* 'pixela' nihil reddit
+                                         * (vacuum): umbrator etiam
+                                         * in transitu profunditatis
+                                         * solius currit, ut per
+                                         * alpha excidat */
 } PictrixApparatusDescriptio;
 
 /* PICTIO (regula III): res una, in se plena. Nihil a pictione priore

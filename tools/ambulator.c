@@ -32,13 +32,15 @@
  * pictrix corpus habet (Windows), fenestra per eam praesentatur, et
  * visu libero mundus per machinam graphicam pingi potest: clavis P aut
  * bulla B moderaminis pictores in orbem commutat: programma, machina
- * cum luce (gradus IV: caelum, sol, tonus), machina plana (eadem
+ * cum luce (gradus IV et V: caelum, sol, umbrae, nebula, tonus),
+ * machina plana (eadem
  * pictura ac programmatis). Visu fixo et intus pictor programmatus
  * manet. Alibi (pictrix_creare NIHIL) omnia ut antea.
  *
  * Machina cum luce: clavis O metam monstratam commutat (pictura
- * finalis, lux ante tonum, profunditas); claves 1 2 3 transitus
- * caeli, scaenae et toni exstinguunt et accendunt.
+ * finalis, deinde quaeque meta ordinis: lux ante tonum, profunditas,
+ * tabula umbrarum); claves 1 .. 5 transitus umbrarum, caeli, scaenae,
+ * nebulae et toni exstinguunt et accendunt.
  *
  * Moderamen et claves: include/ambulator.h. Exitus: Esc, Menu
  * moderaminis, aut clausura fenestrae. Ex radice repositorii currendum
@@ -92,6 +94,7 @@
 #define PICTOR_PROGRAMMA     ZEPHYRUM
 #define PICTOR_LUCIS         I
 #define PICTOR_PLANUS        II
+#define TRANSITUS_LUCIS      V     /* transitus viae lucis */
 #define PICTORES             III
 
 nomen structura {
@@ -129,8 +132,9 @@ nomen structura {
           StatuaPictrix* sp;
                     b32  machina;         /* pictor machinae electus */
                     i32  pictor;          /* PICTOR_* */
-                    f64  ms_transituum[III];  /* summae: caelum,
-                                               * scaena, tonus */
+                    f64  ms_transituum[TRANSITUS_LUCIS];
+                                          /* summae: umbrae, caelum,
+                                           * scaena, nebula, tonus */
                     b32 bulla_pressa;    /* B moderaminis, ante */
                     i32 generatio;       /* statuarum paratarum */
                     i32 quadra_machinae;
@@ -270,7 +274,8 @@ _pictorem_commutare (
         : "pictor: programma");
 }
 
-/* meta monstrata in orbem: pictura finalis, lux, profunditas */
+/* meta monstrata in orbem: pictura finalis, deinde quaeque meta
+ * ordinis */
 interior vacuum
 _metam_commutare (
     Cursus* cursus)
@@ -278,16 +283,26 @@ _metam_commutare (
             PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
      constans character* monstrata;
               character  linea[C];
+                    i32  sequens;
+                    i32  k;
 
     si (!ordo)
     {
         redde;
     }
-    monstrata = pictrix_ordo_monstrata(ordo);
-    (vacuum)pictrix_ordo_monstrare(ordo, !monstrata
-        ? STATUA_PICTRIX_META_LUCIS
-        : strcmp(monstrata, STATUA_PICTRIX_META_LUCIS) == ZEPHYRUM
-        ? STATUA_PICTRIX_META_PROFUNDITATIS : NIHIL);
+    monstrata  = pictrix_ordo_monstrata(ordo);
+    sequens    = ZEPHYRUM;
+    per (k = ZEPHYRUM; monstrata && k < pictrix_ordo_metae(ordo); k++)
+    {
+        si (strcmp(monstrata, pictrix_ordo_metae_titulus(ordo, k))
+            == ZEPHYRUM)
+        {
+            sequens = k + I;
+        }
+    }
+    /* ultra ultimam: titulus NIHIL, pictura finalis */
+    (vacuum)pictrix_ordo_monstrare(ordo,
+        pictrix_ordo_metae_titulus(ordo, sequens));
     monstrata = pictrix_ordo_monstrata(ordo);
     sprintf(linea, "meta monstrata: %s", monstrata ? monstrata
         : "pictura finalis");
@@ -336,7 +351,7 @@ _clavem_pictoris (
         _metam_commutare(cursus);
         redde VERUM;
     }
-    si (runa >= '1' && runa <= '3')
+    si (runa >= '1' && runa < '1' + TRANSITUS_LUCIS)
     {
         _transitum_commutare(cursus, runa - '1');
         redde VERUM;
@@ -412,8 +427,9 @@ _machinam_notare (
         sprintf(linea, "pictrix: quadra machinae %u ex %u; quadrum"
             " ultimum partes %u in pictionibus %u, praeteritae %u,"
             " imparatae %u, nimiae %u; tempus machinae medium:"
-            " statuae %.2f ms (caelum %.2f, scaena %.2f, tonus"
-            " %.2f), tabula %.2f ms; monita %u, errores %u",
+            " statuae %.2f ms (umbrae %.2f, caelum %.2f, scaena"
+            " %.2f, nebula %.2f, tonus %.2f), tabula %.2f ms;"
+            " umbrantes %u; monita %u, errores %u",
             (insignatus integer)cursus->quadra_machinae,
             (insignatus integer)cursus->quadra,
             (insignatus integer)cursus->numeri.pictiones,
@@ -425,7 +441,10 @@ _machinam_notare (
             cursus->ms_transituum[ZEPHYRUM] / lecta,
             cursus->ms_transituum[I] / lecta,
             cursus->ms_transituum[II] / lecta,
+            cursus->ms_transituum[III] / lecta,
+            cursus->ms_transituum[IV] / lecta,
             cursus->ms_tabulae / lecta,
+            (insignatus integer)cursus->numeri.umbrantes,
             (insignatus integer)pictrix_monita(cursus->pictrix),
             (insignatus integer)pictrix_errores(cursus->pictrix));
         _notare(cursus, linea);
@@ -577,7 +596,7 @@ _per_machinam_praesentare (
             PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
                     i32  k;
 
-            per (k = ZEPHYRUM; k < III; k++)
+            per (k = ZEPHYRUM; k < TRANSITUS_LUCIS; k++)
             {
                 ms = pictrix_ordo_transitus_ms(ordo, k);
                 ms = ms > 0.0 ? ms : 0.0;

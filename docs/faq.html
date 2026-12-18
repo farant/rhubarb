@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1932 questions in 464 units · quomodo 1004 · quid 279 · possumne 385 · cur 264</p>
+<p class="nota">1937 questions in 464 units · quomodo 1008 · quid 279 · possumne 385 · cur 265</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -329,8 +329,8 @@
 <li><a href="#pictor_componentia">pictor_componentia</a> <span class="nota">7</span></li>
 <li><a href="#pictor_documentum">pictor_documentum</a> <span class="nota">11</span></li>
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
-<li><a href="#pictrix">pictrix</a> <span class="nota">14</span></li>
-<li><a href="#pictrix_ordo">pictrix_ordo</a> <span class="nota">5</span></li>
+<li><a href="#pictrix">pictrix</a> <span class="nota">15</span></li>
+<li><a href="#pictrix_ordo">pictrix_ordo</a> <span class="nota">6</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
 <li><a href="#plastica">plastica</a> <span class="nota">4</span></li>
@@ -414,7 +414,7 @@
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">7</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">10</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
 <li><a href="#statuae_quadrum">statuae_quadrum</a> <span class="nota">4</span></li>
@@ -4622,6 +4622,8 @@
 <div class="responsum">Mark attributes as per-instance in the pipeline description (PictrixAttributum.instantiae, gressus_instantiae), put the per-instance data in a vertex buffer, and set instantiae, instantia_prima and instantiarum in the draw record.<br><span class="nota">symbolum <code>PictrixAttributum</code> <code>PictrixPictio</code> <code>PictrixApparatusDescriptio</code> · via <a href="../lib/statua_pictrix.c"><code>lib/statua_pictrix.c</code></a></span></div></li>
 <li id="pictrix-14"><span class="status">quid</span>is it safe to release a graphics card resource in the middle of a frame?
 <div class="responsum">Yes. The handle stops working at once, but the card object is kept until the frame is presented, so records already submitted still draw. pictrix_solvendae says how many are waiting.<br><span class="nota">symbolum <code>pictrix_solvendae</code> <code>pictrix_texturam_solvere</code> <code>pictrix_copiam_solvere</code> · via <a href="../probationes/probatio_pictrix.c"><code>probationes/probatio_pictrix.c</code></a></span></div></li>
+<li id="pictrix-15"><span class="status">quomodo</span>how do I get alpha cut-out in a depth-only pass?
+<div class="responsum">Create the pipeline with sine_colore set and give it a pixel shader that returns nothing and only clips. A depth-only pass removes the pixel shader of every other pipeline.<br><span class="nota">symbolum <code>PictrixApparatusDescriptio</code> <code>pictrix_metam_ponere</code> · via <a href="../lib/pictrix.worklog.md"><code>lib/pictrix.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="pictrix_ordo">pictrix_ordo</h2>
@@ -4637,6 +4639,8 @@
 <div class="responsum">pictrix_ordo_transitus_ms by pass index, a few frames after it ran. It is negative while no reading is ready or when the pass did not run in the last frame.<br><span class="nota">symbolum <code>pictrix_ordo_transitus_ms</code> <code>pictrix_ordo_transitus_titulus</code> <code>pictrix_ordo_transitus</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="pictrix_ordo-5"><span class="status">cur</span>why is a render target cleared even though my pass did not ask for a clear?
 <div class="responsum">Because no pass had written it yet in this frame. The plan never lets a pass see the previous frame's content; the first writer of a frame always starts from an empty target.<br><span class="nota">symbolum <code>pictrix_ordo_currere</code> <code>PictrixTransitusDescriptio</code> · via <a href="../lib/pictrix_ordo.worklog.md"><code>lib/pictrix_ordo.worklog.md</code></a></span></div></li>
+<li id="pictrix_ordo-6"><span class="status">quomodo</span>how do I declare a render target that does not follow the picture size, like a shadow map?
+<div class="responsum">Use pictrix_ordo_metam_fixam_declarare with a width and height. The colour and depth targets of one pass must have the same size. The pass callback reads the size of what it writes from PictrixTransitus.metae_latitudo and metae_altitudo.<br><span class="nota">symbolum <code>pictrix_ordo_metam_fixam_declarare</code> <code>PictrixTransitus</code> · via <a href="../lib/pictrix_ordo.worklog.md"><code>lib/pictrix_ordo.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="pinacotheca_visus">pinacotheca_visus</h2>
@@ -5719,6 +5723,12 @@
 <div class="responsum">statua_pictrix_ordo gives the frame plan. Use pictrix_ordo_transitum_ponere with STATUA_PICTRIX_TRANSITUS_CAELI, _SCAENAE or _TONI to switch a pass, pictrix_ordo_monstrare with STATUA_PICTRIX_META_LUCIS or _PROFUNDITATIS to show a target, and pictrix_ordo_transitus_ms for the card time of each pass.<br><span class="nota">symbolum <code>statua_pictrix_ordo</code> <code>STATUA_PICTRIX_TRANSITUS_CAELI</code> <code>STATUA_PICTRIX_META_PROFUNDITATIS</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="statua_pictrix-7"><span class="status">quid</span>does the graphics card renderer batch repeated models into instanced draws?
 <div class="responsum">Yes. Visible parts are sorted by cull mode, model and part, and equal ones become one instanced draw record. StatuaPictrixNumeri reports parts (pictiones) and records (coacervatae). It only helps when the same Statua is placed several times; a level delivered as one big model has nothing to group.<br><span class="nota">symbolum <code>StatuaPictrixNumeri</code> <code>statua_pictrix_pingere</code> · via <a href="../lib/statua_pictrix.worklog.md"><code>lib/statua_pictrix.worklog.md</code></a></span></div></li>
+<li id="statua_pictrix-8"><span class="status">quomodo</span>how do I turn sun shadows on or off in the graphics card renderer?
+<div class="responsum">Set StatuaPictrixLux.umbrarum_distantia: 0 means no shadows, a positive value is the half side of the shadowed square around the eye (the default light uses 36). To switch them off for debugging, disable the pass named &quot;umbrae&quot; in the plan from statua_pictrix_ordo; the shadow map then stays empty.<br><span class="nota">symbolum <code>StatuaPictrixLux</code> <code>statua_pictrix_lux_ordinaria</code> <code>STATUA_PICTRIX_TRANSITUS_UMBRARUM</code> · via <a href="../lib/statua_pictrix.worklog.md"><code>lib/statua_pictrix.worklog.md</code></a></span></div></li>
+<li id="statua_pictrix-9"><span class="status">cur</span>why does a model behind the camera still cast a shadow into view?
+<div class="responsum">Because shadow casters are collected a second time, against the sun's box, not against what the eye sees. StatuaPictrixNumeri.umbrantes counts them. Emissive materials cast nothing; alpha cut-out casts with its holes.<br><span class="nota">symbolum <code>statua_pictrix_scaenam_pingere</code> <code>StatuaPictrixNumeri</code> · via <a href="../lib/statua_pictrix.worklog.md"><code>lib/statua_pictrix.worklog.md</code></a></span></div></li>
+<li id="statua_pictrix-10"><span class="status">quomodo</span>how do I set distance fog in the graphics card renderer?
+<div class="responsum">Through StatuaPictrixLux: nebula is the colour, nebulae_densitas the density per unit of distance (0 = no fog, the pass is skipped), nebulae_casus how fast it thins with height and nebulae_altitudo the height where the density applies. The sky is not fogged. It is absorption toward one colour, not light shafts.<br><span class="nota">symbolum <code>StatuaPictrixLux</code> <code>STATUA_PICTRIX_TRANSITUS_NEBULAE</code> · via <a href="../lib/statua_pictrix.worklog.md"><code>lib/statua_pictrix.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>

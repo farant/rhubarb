@@ -44,5 +44,13 @@
       pass see the previous frame's content; the first writer of a
       frame always starts from an empty target.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I declare a render target that does not follow the picture size, like a shadow map?
+    <responsum symbolum="pictrix_ordo_metam_fixam_declarare PictrixTransitus" via="lib/pictrix_ordo.worklog.md">Use
+      pictrix_ordo_metam_fixam_declarare with a width and height. The
+      colour and depth targets of one pass must have the same size.
+      The pass callback reads the size of what it writes from
+      PictrixTransitus.metae_latitudo and metae_altitudo.</responsum>
+  </interrogatio>
 
 </interrogationes>

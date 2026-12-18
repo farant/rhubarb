@@ -152,5 +152,12 @@
       until the frame is presented, so records already submitted
       still draw. pictrix_solvendae says how many are waiting.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get alpha cut-out in a depth-only pass?
+    <responsum symbolum="PictrixApparatusDescriptio pictrix_metam_ponere" via="lib/pictrix.worklog.md">Create
+      the pipeline with sine_colore set and give it a pixel shader
+      that returns nothing and only clips. A depth-only pass removes
+      the pixel shader of every other pipeline.</responsum>
+  </interrogatio>
 
 </interrogationes>

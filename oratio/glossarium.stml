@@ -115,6 +115,16 @@
     <forma textus="servitorem" casus="accusativus" numerus="singularis"/>
   </vocabulum>
 
+  <vocabulum lemma="excisor" lingua="latina" classis="substantivum"
+    nota="excisor, excisoris N 3 M (qui excidit, ab excidere): apparatus cuius umbrator pixela per alpha excidit nec colorem reddit (probationes/probatio_pictrix.c, gradus V 2026-12-18)">
+    <forma textus="excisor" casus="nominativus" numerus="singularis"/>
+    <forma textus="excisoris" casus="genitivus" numerus="singularis"/>
+    <forma textus="excisorem" casus="accusativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="foratum" lingua="latina" classis="substantivum"
+    nota="foratum, forati N 2 N (participium a forare: res perforata): tegmen cum foraminibus per alpha excisis (probationes/probatio_statua_pictrix.c, gradus V 2026-12-18)">
+    <forma textus="foratum" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
   <vocabulum lemma="pictio" lingua="latina" classis="substantivum"
     nota="pictio, pictionis N 3 F (actus pingendi, a pingere ut actio ab agere): res una quam machina graphica pingit, in se plena (PictrixPictio; include/pictrix.h, project-specs/pictura-gpu-spec.md gradus II 2026-12-18)">
     <forma textus="pictio" casus="nominativus" numerus="singularis"/>
