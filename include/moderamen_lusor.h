@@ -38,4 +38,10 @@ ModeramenIntentum
 moderamen_lusor_intentum (
     constans ModeramenLusor* lusor);
 
+/* Baculus dexter: ut moderamen_lusor_intentum, moderamen cuius
+ * baculus dexter fortissime inclinatur */
+ModeramenIntentum
+moderamen_lusor_intentum_dexter (
+    constans ModeramenLusor* lusor);
+
 #endif /* MODERAMEN_LUSOR_H */

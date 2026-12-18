@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1899 questions in 460 units · quomodo 980 · quid 274 · possumne 385 · cur 260</p>
+<p class="nota">1903 questions in 460 units · quomodo 984 · quid 274 · possumne 385 · cur 260</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -35,7 +35,7 @@
 <li><a href="#aetherophonum">aetherophonum</a> <span class="nota">3</span></li>
 <li><a href="#agenda">agenda</a> <span class="nota">3</span></li>
 <li><a href="#agmen">agmen</a> <span class="nota">2</span></li>
-<li><a href="#ambulator">ambulator</a> <span class="nota">2</span></li>
+<li><a href="#ambulator">ambulator</a> <span class="nota">3</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
 <li><a href="#apns">apns</a> <span class="nota">2</span></li>
@@ -266,9 +266,9 @@
 <li><a href="#moderamen_fons_forma">moderamen_fons_forma</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_fons_xinput">moderamen_fons_xinput</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_instrumentum">moderamen_instrumentum</a> <span class="nota">3</span></li>
-<li><a href="#moderamen_intentum">moderamen_intentum</a> <span class="nota">2</span></li>
+<li><a href="#moderamen_intentum">moderamen_intentum</a> <span class="nota">3</span></li>
 <li><a href="#moderamen_introitus">moderamen_introitus</a> <span class="nota">3</span></li>
-<li><a href="#moderamen_lusor">moderamen_lusor</a> <span class="nota">1</span></li>
+<li><a href="#moderamen_lusor">moderamen_lusor</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_sedes">moderamen_sedes</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_stml">moderamen_stml</a> <span class="nota">3</span></li>
 <li><a href="#moderamen_zona">moderamen_zona</a> <span class="nota">2</span></li>
@@ -279,7 +279,7 @@
 <li><a href="#multipartita">multipartita</a> <span class="nota">3</span></li>
 <li><a href="#multiplexor">multiplexor</a> <span class="nota">3</span></li>
 <li><a href="#mundus">mundus</a> <span class="nota">4</span></li>
-<li><a href="#mundus_latus">mundus_latus</a> <span class="nota">5</span></li>
+<li><a href="#mundus_latus">mundus_latus</a> <span class="nota">6</span></li>
 <li><a href="#mundus_locus">mundus_locus</a> <span class="nota">4</span></li>
 <li><a href="#mundus_mappa">mundus_mappa</a> <span class="nota">2</span></li>
 <li><a href="#mundus_oculus">mundus_oculus</a> <span class="nota">3</span></li>
@@ -720,6 +720,8 @@
 <div class="responsum">Build it with tools/ambulator_struere.sh on a Mac, or tools/windows/instrumentum_struere.sh ambulator on Windows; make a world once with tools/mundus_volumen.sh (build/mundus.volumen, from the sheets in this repository); then run bin/ambulator from the repository root: full screen, or -fenestra for a window. -volumen V reads another volume, such as vicus's; nothing is written to it. Escape or Menu leaves. -acta DIR and -fumus N work as in bin/quadratum.<br><span class="nota">symbolum <code>ambulator_aedificare</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a> <a href="../tools/mundus_volumen.sh"><code>tools/mundus_volumen.sh</code></a></span></div></li>
 <li id="ambulator-2"><span class="status">quid</span>which gamepad buttons does the world answer to?
 <div class="responsum">The left stick or the d-pad walks; A goes through a nearby doorway; the shoulder buttons change the character and Y the ground. In a scene the stick or d-pad picks the next or previous thing, once per push, and A touches it. Menu leaves the program. B does nothing: a scene is left through its own door.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../include/ambulator.h"><code>include/ambulator.h</code></a></span></div></li>
+<li id="ambulator-3"><span class="status">quomodo</span>which gamepad controls switch to the third-person view and turn the camera?
+<div class="responsum">X (or the v key) switches between the fixed view and the eye behind the character. The right stick (or the arrow keys) turns that eye and tilts it; the left stick then walks relative to it. In the fixed view the right stick does nothing.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../lib/mundus_latus.c"><code>lib/mundus_latus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="antiphonale">antiphonale</h2>
@@ -3795,6 +3797,8 @@
 <div class="responsum">Pass the reading through moderamen_zona_applicare first, then through moderamen_intentum: it gives dextrorsum and sursum, each -1 to 1, with a length of at most 1. The d-pad wins over the left stick, and a diagonal is no faster than a straight line. sursum is up; on a pixel table y grows downward, so subtract it. lib/quadratum.c is the smallest whole example.<br><span class="nota">symbolum <code>moderamen_intentum</code> <code>ModeramenIntentum</code> · via <a href="../lib/quadratum.c"><code>lib/quadratum.c</code></a></span></div></li>
 <li id="moderamen_intentum-2"><span class="status">quomodo</span>how do I react to a button press once, not every frame?
 <div class="responsum">For a game with one player, hand EVERY entry drained from the ring to moderamen_lusor_accipere, not one per frame: it keeps the last reading of each seat and answers only the buttons that went down since (a quick tap within one frame is two entries). A button already held when the pad connects does not count. The test on two readings alone is moderamen_actiones(prior, nova).<br><span class="nota">symbolum <code>moderamen_lusor_accipere</code> <code>moderamen_actiones</code> <code>MODERAMEN_ACTIO_AGERE</code> · via <a href="../lib/moderamen_lusor.c"><code>lib/moderamen_lusor.c</code></a></span></div></li>
+<li id="moderamen_intentum-3"><span class="status">quomodo</span>how do I read the right stick, for a camera?
+<div class="responsum">moderamen_intentum_dexter answers the right stick alone as a direction of length 0 to 1, up positive; the d-pad and the left stick do not enter it. Pass the reading through the dead zone first, as for the left stick. The X button pressed is MODERAMEN_ACTIO_VISUS in moderamen_actiones.<br><span class="nota">symbolum <code>moderamen_intentum_dexter</code> <code>MODERAMEN_ACTIO_VISUS</code> · via <a href="../lib/moderamen_lusor.c"><code>lib/moderamen_lusor.c</code></a></span></div></li>
 </ol>
 
 <h2 id="moderamen_introitus">moderamen_introitus</h2>
@@ -3813,6 +3817,8 @@
 <ol class="quaestiones">
 <li id="moderamen_lusor-1"><span class="status">quomodo</span>how do I let any connected gamepad drive a one-player game?
 <div class="responsum">Zero a ModeramenLusor, hand it every entry drained from the ring (moderamen_lusor_accipere answers the MODERAMEN_ACTIO_* just pressed), and once a frame ask moderamen_lusor_intentum for the direction: the longest one of all seats. The dead zone is applied inside, so pass raw entries. Which seat a pad gets is moderamen_sedes, another matter.<br><span class="nota">symbolum <code>moderamen_lusor_accipere</code> <code>moderamen_lusor_intentum</code> <code>ModeramenLusor</code> · via <a href="../lib/ambulator.c"><code>lib/ambulator.c</code></a></span></div></li>
+<li id="moderamen_lusor-2"><span class="status">quomodo</span>how do I get the right stick of whichever gamepad is being used?
+<div class="responsum">Ask moderamen_lusor_intentum_dexter once a frame: the right stick pushed furthest of all seats, dead zone applied, as moderamen_lusor_intentum does for the left stick and d-pad.<br><span class="nota">symbolum <code>moderamen_lusor_intentum_dexter</code> · via <a href="../lib/ambulator.c"><code>lib/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="moderamen_sedes">moderamen_sedes</h2>
@@ -3954,6 +3960,8 @@
 <div class="responsum">A doorway is near when its point is within its radius of the character's centre on the x z plane (nearest wins). Then &quot;[E]&quot; is drawn in a small box above the doorway (mundus_latus_signum gives its box) and is always kept inside the picture. E, or a left click on the box, writes state fields prospectus (the scene title), tactum (empty) and ostium (point and radius in thousandths) and the pane shows the scene through scaena_latus in host mode; mundus_latus_intus is then VERUM and the world does not advance. Touching a &quot;mundus&quot; exit (or E on a scene that cannot be shown) clears those fields and puts the character, at rest, on the walkable cell nearest the doorway within its radius, or at the start if there is none.<br><span class="nota">symbolum <code>mundus_latus_signum</code> <code>mundus_latus_intus</code> <code>scaena_latus_montare_hospitem</code> <code>MUNDUS_LATUS_SIGNUM</code> · via <a href="../project-specs/ostium-spec.md"><code>project-specs/ostium-spec.md</code></a></span></div></li>
 <li id="mundus_latus-5"><span class="status">possumne</span>can I keep the character's position when the pane is closed and reopened?
 <div class="responsum">No. Only persona, humus, prospectus, tactum and ostium are persistent state in the branch. The position in the world, the held keys and the last frame are kinetic, kept in the mount only, so a closed and reopened pane starts from the level's start cell. The one exception is a pane mounted while inside a scene: it reopens inside, and leaving uses the saved ostium.<br><span class="nota">symbolum <code>MundusLatusMontatio</code> <code>mundus_latus_montare</code> · via <a href="../apps/mundus/organum.stml"><code>apps/mundus/organum.stml</code></a></span></div></li>
+<li id="mundus_latus-6"><span class="status">quomodo</span>how do I get a third-person camera behind the character, and turn it?
+<div class="responsum">Press v in the pane: the status field visus becomes &quot;oculus&quot; and every frame is drawn from an eye behind the character (mundus_oculus.h) instead of the fixed view. The arrow keys held, or mundus_latus_oculum_vertere given a right stick once a frame, turn the eye round the character and tilt it within limits; W A S D then follow the eye (W walks away from it). A picture wider than MUNDUS_LATUS_OCULI_LATITUDO is drawn smaller and enlarged by whole pixels. The eye's angles are kinetic and start at the fixed view's turn.<br><span class="nota">symbolum <code>mundus_latus_visus_liber</code> <code>mundus_latus_oculum_vertere</code> <code>MUNDUS_LATUS_OCULI_LATITUDO</code> · via <a href="../lib/ambulator.c"><code>lib/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="mundus_locus">mundus_locus</h2>

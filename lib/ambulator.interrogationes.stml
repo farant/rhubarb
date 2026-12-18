@@ -22,5 +22,14 @@
       per push, and A touches it. Menu leaves the program. B does
       nothing: a scene is left through its own door.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>which gamepad controls switch to the third-person view and turn the camera?
+    <responsum symbolum="ambulator_notitiam_accipere ambulator_pulsare" via="lib/mundus_latus.c">X
+      (or the v key) switches between the fixed view and the eye
+      behind the character. The right stick (or the arrow keys)
+      turns that eye and tilts it; the left stick then walks
+      relative to it. In the fixed view the right stick does
+      nothing.</responsum>
+  </interrogatio>
 
 </interrogationes>

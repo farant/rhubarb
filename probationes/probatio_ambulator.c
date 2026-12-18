@@ -340,6 +340,93 @@ _sectio_bullae (
     _finire(w);
 }
 
+/* baculus dexter (x, y), sinister (sx, sy) */
+interior vacuum
+_baculos (
+    Orbis* w,
+      s16  sx,
+      s16  sy,
+      s16  x,
+      s16  y)
+{
+    ModeramenNotitia n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus              = MODERAMEN_NOTITIA_MUTATA;
+    n.lectio.sinister_x  = sx;
+    n.lectio.sinister_y  = sy;
+    n.lectio.dexter_x    = x;
+    n.lectio.dexter_y    = y;
+    ambulator_notitiam_accipere(&w->a, &n);
+}
+
+interior vacuum
+_sectio_visus (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, "ambulator_visus");
+      f32  gyrus;
+      f32  inclinatio;
+      f32  x;
+      f32  z;
+
+    CREDO_NECESSE(w != NIHIL);
+    gyrus = w->a.latus.oculi_gyrus;
+    CREDO_GRADUS("visu fixo baculus dexter oculum non vertit");
+    _baculos(w, ZEPHYRUM, ZEPHYRUM, PLENUM, ZEPHYRUM);
+    _pulsus_multi(w, V);
+    CREDO_F32_PROXIMUS(w->a.latus.oculi_gyrus, gyrus, 0.0001f);
+    CREDO_VERUM(w->a.per_moderamen);
+    _baculos(w, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    CREDO_GRADUS("X: oculus liber; X iterum: fixus");
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_VERUM(_campus(w, "visus", "oculus"));
+    CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_VERUM(_campus(w, "visus", NIHIL));
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_VERUM(_pulsus(w));
+    CREDO_GRADUS("baculus dexter dextrorsum: gyrus crescit, quadrum "
+        "mutatur; solutus sistit");
+    inclinatio = w->a.latus.oculi_inclinatio;
+    _baculos(w, ZEPHYRUM, ZEPHYRUM, PLENUM, ZEPHYRUM);
+    CREDO_VERUM(_pulsus(w));
+    _pulsus_multi(w, IX);
+    CREDO_VERUM(w->a.latus.oculi_gyrus > gyrus + 5.0f);
+    CREDO_F32_PROXIMUS(w->a.latus.oculi_inclinatio, inclinatio,
+        0.0001f);
+    _baculos(w, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    (vacuum)_pulsus(w);
+    gyrus = w->a.latus.oculi_gyrus;
+    _pulsus_multi(w, V);
+    CREDO_F32_PROXIMUS(w->a.latus.oculi_gyrus, gyrus, 0.0001f);
+    CREDO_FALSUM(_pulsus(w));
+    CREDO_GRADUS("baculus dexter sursum: oculus sursum spectat");
+    _baculos(w, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, PLENUM);
+    _pulsus_multi(w, V);
+    CREDO_VERUM(w->a.latus.oculi_inclinatio < inclinatio - 1.0f);
+    CREDO_F32_PROXIMUS(w->a.latus.oculi_gyrus, gyrus, 0.0001f);
+    CREDO_GRADUS("baculus sinister sursum ab oculo abit (gyrus 90: +x)");
+    _baculos(w, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    (vacuum)_pulsus(w);
+    w->a.latus.oculi_gyrus  = 90.0f;
+    x                       = w->a.latus.corpus.x;
+    z                       = w->a.latus.corpus.z;
+    _baculos(w, ZEPHYRUM, PLENUM, ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, XX);
+    CREDO_VERUM(w->a.latus.corpus.x > x + 0.5f);
+    CREDO_F32_PROXIMUS(w->a.latus.corpus.z, z, 0.05f);
+    CREDO_GRADUS("ambo simul: ambulat et vertit");
+    gyrus  = w->a.latus.oculi_gyrus;
+    x      = w->a.latus.corpus.x;
+    _baculos(w, ZEPHYRUM, PLENUM, -PLENUM, ZEPHYRUM);
+    _pulsus_multi(w, X);
+    CREDO_VERUM(w->a.latus.oculi_gyrus < gyrus - 5.0f);
+    CREDO_VERUM(w->a.latus.corpus.x > x + 0.2f);
+    CREDO_VERUM(w->a.latus.corpus.z < z - 0.05f);
+    _finire(w);
+}
+
 interior vacuum
 _sectio_scaena (
     CredoContextus* c)
@@ -410,6 +497,7 @@ _sectio_scaena (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bullae", _sectio_bullae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scaena", _sectio_scaena, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

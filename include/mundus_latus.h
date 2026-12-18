@@ -30,6 +30,18 @@
  * habet - cyclus ille tunc currit; aliter M ms (inspectio voluminis
  * sola).
  *
+ * VISUS LIBER (experimentum, mundus_oculus.h): 'v' inter visum fixum
+ * et oculum post personam commutat (status 'visus'). Oculo libero
+ * quadrum TOTUM quoque pulsu pingitur, Atkinson semel; humus servata
+ * non adhibetur. Pictura latior quam MUNDUS_LATUS_OCULI_LATITUDO
+ * minor pingitur et pixelis integris augetur. Sagittae tentae (aut
+ * mundus_latus_oculum_vertere: baculus dexter) oculum vertunt:
+ * sinistra et dextra circum personam, sursum et deorsum
+ * inclinationem (intra fines). W A S D tunc ad OCULUM referuntur (W
+ * ab oculo abit). Gyrus et inclinatio oculi kinetica sunt; initio
+ * gyrus visus fixi. Signum ostii per oculum proicitur; ostium post
+ * oculum: signum in medio imo picturae.
+ *
  * OSTIA (project-specs/ostium-spec.md): ostia loci ex volumine
  * leguntur (mundus_ostia.h) cum indicibus - quotiens seq voluminis
  * mutatur, etiam si locus ipse idem manet. Ostium PROPINQUUM est
@@ -82,6 +94,7 @@
  * STATUS in ramo (manifestum apps/mundus/organum.stml, persistens):
  *   persona     titulus personae quae ambulat
  *   humus       dithering humi
+ *   visus       "oculus" = oculus liber; aliter visus fixus
  *   prospectus  scaena ostensa; vacuum = foris (in mundo)
  *   tactum      ut in scaena_latus.h
  *   ostium      "x z radius" in millesimis: ostium per quod
@@ -113,6 +126,7 @@
 #include "mundus.h"
 #include "mundus_pictura.h"
 #include "mundus_ostia.h"
+#include "mundus_oculus.h"
 #include "scaena_latus.h"
 
 /* pulsus (ms): dum movetur aut transitus inter cyclos restat; dum
@@ -120,6 +134,14 @@
 #define MUNDUS_LATUS_MORA_MOTUS        XXXIII
 #define MUNDUS_LATUS_MORA_QUIETIS      LXVI
 #define MUNDUS_LATUS_MORA_INSPECTIONIS M
+
+/* oculus liber: gradus per secundam dum vertitur; fines
+ * inclinationis; latitudo maxima quadri picti */
+#define MUNDUS_LATUS_OCULI_CELERITAS        120.0f
+#define MUNDUS_LATUS_OCULI_CELERITAS_INCLINATIONIS 60.0f
+#define MUNDUS_LATUS_OCULI_INCLINATIO_MINIMA (-5.0f)
+#define MUNDUS_LATUS_OCULI_INCLINATIO_MAXIMA 60.0f
+#define MUNDUS_LATUS_OCULI_LATITUDO         640
 
 #define MUNDUS_LATUS_SIGNUM           "[E]"
 /* altitudo signi supra solum ostii (persona II alta est) */
@@ -194,6 +216,18 @@ nomen structura {
                      s64 hora_gradus;  /* horologium gradus mundi
                                          * ultimi */
      constans character* signum;       /* MUNDUS_LATUS_SIGNUM */
+    /* oculus liber (kineticus) */
+        MundusOculiLocus* oculi_locus;  /* in piscina_loci; NIHIL =
+                                         * visus fixus solus */
+                     f32 oculi_gyrus;
+                     f32 oculi_inclinatio;
+                     b32 versae[IV];   /* sagittae tentae (index ut
+                                         * claves ambulandi) */
+                     f32 versio_dextrorsum;  /* a vocante data */
+                     f32 versio_sursum;
+            StatuaOculus oculus;       /* quadri ultimi */
+                     b32 oculus_valet;
+                     i32 oculi_divisor;  /* quadri ultimi */
     /* quadrum ultimum et clavis eius */
                  Piscina* piscina_quadri;
                    Imago  quadrum;      /* pixela NIHIL = nullum */
@@ -292,6 +326,26 @@ mundus_latus_intus (
  */
 vacuum
 mundus_latus_intentum_ponere (
+    MundusLatusMontatio* m,
+                    f32  dextrorsum,
+                    f32  sursum);
+
+/* VERUM si latus oculo libero pingit (status 'visus' = "oculus" et
+ * locus paratus) */
+b32
+mundus_latus_visus_liber (
+    constans MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_oculum_vertere - oculum liberum vertere iubere
+ * (baculus dexter); valet usque ad proximam. Sagitta tenta eam
+ * vincit. Visu fixo aut intus nihil agit.
+ *
+ * @dextrorsum: -1 .. 1; positivum oculum dextrorsum vertit
+ * @sursum:     -1 .. 1; positivum oculum sursum (inclinatio minuitur)
+ */
+vacuum
+mundus_latus_oculum_vertere (
     MundusLatusMontatio* m,
                     f32  dextrorsum,
                     f32  sursum);

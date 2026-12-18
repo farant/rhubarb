@@ -253,6 +253,8 @@ declare -a RADIX_FONTES=(
     # mundus-plan T10: latus mundi ($world) et quae trahit
     "mundus_latus"
     "mundus_pictura"
+    "mundus_oculus"
+    "clavis_brevitatis"   # Ctrl pro Cmd (schirmata, pictor_actiones)
     "mundus"
     "mundus_solum"
     # ostium-plan T3: ostia loci (signum "[E]" lateris mundi)

@@ -58,3 +58,24 @@ moderamen_lusor_intentum (
     }
     redde fructus;
 }
+
+ModeramenIntentum
+moderamen_lusor_intentum_dexter (
+    constans ModeramenLusor* lusor)
+{
+    ModeramenIntentum fructus = moderamen_intentum_dexter(NIHIL);
+                  i32 k;
+
+    per (k = ZEPHYRUM; k < MODERAMEN_SEDES_MAXIMAE; k++)
+    {
+        ModeramenIntentum sedis
+            = moderamen_intentum_dexter(&lusor->status[k].lectio);
+
+        si (   moderamen_intentum_vis(sedis)
+             > moderamen_intentum_vis(fructus))
+        {
+            fructus = sedis;
+        }
+    }
+    redde fructus;
+}

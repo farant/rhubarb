@@ -62,3 +62,14 @@ anything. The dither (neighbouring pixels of very different lightness)
 moves 2-3 pixels 60 times a second; a slow panel, or the television's
 motion processing, can average it to another shade. Not settled which:
 try the television's game mode.
+
+## 2026-12-18 - X and the right stick
+
+X (MODERAMEN_ACTIO_VISUS, new) presses `v` in the pane: fixed view <->
+eye behind the character. The right stick
+(`moderamen_lusor_intentum_dexter`, new) is handed to
+`mundus_latus_oculum_vertere` once a frame, next to the left stick.
+A right stick moved also counts as "the gamepad was used last" for
+the doorway sign. Not tried with a real gamepad: the tests feed
+made-up readings, and on screen I used simulated keys (v, arrows).
+See lib/mundus_latus.worklog.md of the same day for frame times.

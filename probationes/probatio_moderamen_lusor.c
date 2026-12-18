@@ -93,9 +93,60 @@ _sectio_intentum (
     CREDO_F32_PROXIMUS(i.dextrorsum, 0.0f, 0.0001f);
 }
 
+/* notitia cuius baculus dexter (x, y) est */
+interior vacuum
+_dextrum (
+           ModeramenLusor* lusor,
+    ModeramenNotitiaGenus  genus,
+                      i32  sedes,
+                      s16  x,
+                      s16  y)
+{
+    ModeramenNotitia n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus            = genus;
+    n.sedes            = sedes;
+    n.lectio.dexter_x  = x;
+    n.lectio.dexter_y  = y;
+    (vacuum)moderamen_lusor_accipere(lusor, &n);
+}
+
+interior vacuum
+_sectio_dexter (
+    CredoContextus* c)
+{
+       ModeramenLusor l;
+    ModeramenIntentum i;
+
+    (vacuum)c;
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    CREDO_F32_PROXIMUS(moderamen_intentum_vis(
+        moderamen_lusor_intentum_dexter(&l)), 0.0f, 0.0001f);
+    CREDO_GRADUS("baculus dexter fortissimus, in sede quavis");
+    _dextrum(&l, MODERAMEN_NOTITIA_CONEXA, ZEPHYRUM, 16000,
+        ZEPHYRUM);
+    _dextrum(&l, MODERAMEN_NOTITIA_CONEXA, II, ZEPHYRUM, -32767);
+    i = moderamen_lusor_intentum_dexter(&l);
+    CREDO_F32_PROXIMUS(i.sursum, -1.0f, 0.001f);
+    CREDO_F32_PROXIMUS(i.dextrorsum, 0.0f, 0.001f);
+    /* dexter sinistrum non movet */
+    CREDO_F32_PROXIMUS(moderamen_intentum_vis(
+        moderamen_lusor_intentum(&l)), 0.0f, 0.0001f);
+    CREDO_GRADUS("seiunctum tacet; zona mortua adhibetur");
+    _dextrum(&l, MODERAMEN_NOTITIA_SEIUNCTA, II, ZEPHYRUM, ZEPHYRUM);
+    i = moderamen_lusor_intentum_dexter(&l);
+    CREDO_VERUM(i.dextrorsum > 0.1f);
+    CREDO_F32_PROXIMUS(i.sursum, 0.0f, 0.001f);
+    _dextrum(&l, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, 1500, ZEPHYRUM);
+    i = moderamen_lusor_intentum_dexter(&l);
+    CREDO_F32_PROXIMUS(i.dextrorsum, 0.0f, 0.0001f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "intentum", _sectio_intentum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dexter", _sectio_dexter, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

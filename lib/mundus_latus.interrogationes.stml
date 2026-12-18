@@ -66,5 +66,18 @@
       exception is a pane mounted while inside a scene: it reopens
       inside, and leaving uses the saved ostium.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a third-person camera behind the character, and turn it?
+    <responsum symbolum="mundus_latus_visus_liber mundus_latus_oculum_vertere MUNDUS_LATUS_OCULI_LATITUDO" via="lib/ambulator.c">Press
+      v in the pane: the status field visus becomes "oculus" and
+      every frame is drawn from an eye behind the character
+      (mundus_oculus.h) instead of the fixed view. The arrow keys
+      held, or mundus_latus_oculum_vertere given a right stick once
+      a frame, turn the eye round the character and tilt it within
+      limits; W A S D then follow the eye (W walks away from it). A
+      picture wider than MUNDUS_LATUS_OCULI_LATITUDO is drawn
+      smaller and enlarged by whole pixels. The eye's angles are
+      kinetic and start at the fixed view's turn.</responsum>
+  </interrogatio>
 
 </interrogationes>

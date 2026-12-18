@@ -78,11 +78,46 @@ _sectio_actiones (
         MODERAMEN_ACTIO_REDIRE);
     CREDO_AEQUALIS_I32(moderamen_actiones(&ab, &initium),
         MODERAMEN_ACTIO_INDEX);
+    /* X (bulla sinistra): visus; Y: modus - non confusae */
+    a = _lectionem(BITUS(MODERAMEN_BULLA_SINISTRA), ZEPHYRUM,
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(moderamen_actiones(&nulla, &a),
+        MODERAMEN_ACTIO_VISUS);
+    a = _lectionem(BITUS(MODERAMEN_BULLA_SUPERA), ZEPHYRUM, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(moderamen_actiones(&nulla, &a),
+        MODERAMEN_ACTIO_MODUS);
+}
+
+interior vacuum
+_sectio_dexter (
+    CredoContextus* c)
+{
+      ModeramenLectio l;
+    ModeramenIntentum i;
+
+    (vacuum)c;
+    CREDO_GRADUS("baculus dexter solus; sinister et crux nihil agunt");
+    l = _lectionem(BITUS(MODERAMEN_BULLA_CRUX_SINISTRA), 32767,
+        -32767);
+    i = moderamen_intentum_dexter(&l);
+    CREDO_F32_PROXIMUS(moderamen_intentum_vis(i), 0.0f, 0.0001f);
+    l           = _lectionem(ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    l.dexter_x  = 32767;
+    l.dexter_y  = -16384;
+    i           = moderamen_intentum_dexter(&l);
+    CREDO_F32_PROXIMUS(i.dextrorsum, 1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS(i.sursum, -0.5f, 0.0001f);
+    /* dexter sinistrum non movet */
+    i = moderamen_intentum(&l);
+    CREDO_F32_PROXIMUS(moderamen_intentum_vis(i), 0.0f, 0.0001f);
+    i = moderamen_intentum_dexter(NIHIL);
+    CREDO_F32_PROXIMUS(moderamen_intentum_vis(i), 0.0f, 0.0001f);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "directio", _sectio_directio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "actiones", _sectio_actiones, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dexter", _sectio_dexter, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

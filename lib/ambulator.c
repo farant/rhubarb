@@ -139,6 +139,10 @@ ambulator_notitiam_accipere (
     {
         _premere(a, 'g');
     }
+    si (actiones & MODERAMEN_ACTIO_VISUS)
+    {
+        _premere(a, 'v');
+    }
 }
 
 b32
@@ -199,10 +203,13 @@ ambulator_pulsare (
 {
             Ambulator* a = (Ambulator*)ctx;
     ModeramenIntentum  intentum;
+    ModeramenIntentum  versio;
                   b32  mutatum;
 
-    intentum = moderamen_lusor_intentum(&a->lusor);
-    si (moderamen_intentum_vis(intentum) > 0.0f)
+    intentum  = moderamen_lusor_intentum(&a->lusor);
+    versio    = moderamen_lusor_intentum_dexter(&a->lusor);
+    si (   moderamen_intentum_vis(intentum) > 0.0f
+        || moderamen_intentum_vis(versio) > 0.0f)
     {
         _manum_ponere(a, VERUM);
     }
@@ -211,6 +218,8 @@ ambulator_pulsare (
     _eligere(a, intentum);
     mundus_latus_intentum_ponere(&a->latus, intentum.dextrorsum,
         intentum.sursum);
+    mundus_latus_oculum_vertere(&a->latus, versio.dextrorsum,
+        versio.sursum);
     mutatum     = mundus_latus_pulsare(&a->latus) || a->mutatum;
     a->mutatum  = FALSUM;
     si (mutatum)

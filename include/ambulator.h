@@ -10,7 +10,8 @@
  *
  * IN MUNDO: baculus sinister aut crux (aut W A S D) ambulat; A (aut E)
  * per ostium propinquum intrat; umeri (aut [ ]) personam mutant; Y
- * (aut g) humum. IN SCAENA: baculus aut crux rem eligit (sursum et
+ * (aut g) humum; X (aut v) visum inter fixum et oculum liberum
+ * commutat, quem baculus dexter (aut sagittae) vertit. IN SCAENA: baculus aut crux rem eligit (sursum et
  * sinistrorsum priorem, deorsum et dextrorsum proximam), A (aut Enter)
  * tangit. Scaenam quae ostendi non potest A relinquit.
  * Menu moderaminis et Esc: 'exeundum'.

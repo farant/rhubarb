@@ -35,6 +35,7 @@ nomen structura {
 #define MODERAMEN_ACTIO_PRIOR    VIII  /* umerus sinister: LB, L1 */
 #define MODERAMEN_ACTIO_PROXIMA  XVI   /* umerus dexter: RB, R1 */
 #define MODERAMEN_ACTIO_MODUS    XXXII /* bulla supera: Y, triangulum */
+#define MODERAMEN_ACTIO_VISUS    LXIV  /* bulla sinistra: X, quadratum */
 
 /* Directio ex quattuor partibus tentis (crux, aut claves sagittarum):
  * longitudo 0 aut 1 */
@@ -48,6 +49,12 @@ moderamen_intentum_ex_partibus (
 /* Lectio NIHIL: intentum nullum */
 ModeramenIntentum
 moderamen_intentum (
+    constans ModeramenLectio* lectio);
+
+/* Baculus DEXTER solus (oculus, visus): gradatim, crux nihil agit.
+ * Lectio NIHIL: intentum nullum */
+ModeramenIntentum
+moderamen_intentum_dexter (
     constans ModeramenLectio* lectio);
 
 /* Quadratum longitudinis: ad intenta comparanda */

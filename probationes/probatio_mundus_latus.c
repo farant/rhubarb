@@ -2548,6 +2548,354 @@ _sectio_ignota (
     _finire(w);
 }
 
+
+/* ==================================================
+ * Visus liber (oculus post personam)
+ * ================================================== */
+
+/* sagitta depressa aut liberata */
+interior vacuum
+_sagitta (
+       Orbis* w,
+    clavis_t  clavis,
+         b32  depressa)
+{
+    Eventus e;
+
+    memset(&e, ZEPHYRUM, magnitudo(Eventus));
+    e.genus = depressa ? EVENTUS_CLAVIS_DEPRESSUS
+                       : EVENTUS_CLAVIS_LIBERATUS;
+    e.datum.clavis.clavis = clavis;
+    dispensator_tractare(w->d, &e);
+    dispensator_recomponere(w->d);
+}
+
+/* pixela quadri in piscinam transcripta */
+interior i8*
+_quadrum_transcriptum (
+    CredoContextus* c,
+             Orbis* w)
+{
+    i32  octeti   = _quadrum(w)->latitudo * _quadrum(w)->altitudo * IV;
+     i8* fructus  = (i8*)piscina_allocare(c->piscina, octeti);
+
+    memcpy(fructus, _quadrum(w)->pixela, octeti);
+    redde fructus;
+}
+
+interior vacuum
+_sectio_visus (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, _volumen(c, "mundus_visus", VERUM, II),
+        LATITUDO, ALTITUDO);
+       i8* fixum;
+       i8* liberum;
+      i32  octeti;
+      f32  x0;
+      f32  z0;
+      f32  gyrus;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    octeti  = _quadrum(w)->latitudo * _quadrum(w)->altitudo * IV;
+    fixum   = _quadrum_transcriptum(c, w);
+    CREDO_GRADUS ("initio visus fixus; sagittae nihil agunt");
+    CREDO_VERUM (_campus(w, "visus", NIHIL));
+    CREDO_FALSUM (mundus_latus_visus_liber(&w->m));
+    CREDO_FALSUM (mundus_latus_visus_liber(NIHIL));
+    CREDO_FALSUM (w->m.oculus_valet);
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus, MUNDUS_GYRUS, 0.0001f);
+    _sagitta(w, CLAVIS_DEXTER, VERUM);
+    mundus_latus_oculum_vertere(&w->m, 1.0f, 1.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_INSPECTIONIS);
+    _pulsus_multi(w, V);
+    _sagitta(w, CLAVIS_DEXTER, FALSUM);
+    mundus_latus_oculum_vertere(&w->m, 0.0f, 0.0f);
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus, MUNDUS_GYRUS, 0.0001f);
+    CREDO_F32_PROXIMUS (w->m.oculi_inclinatio,
+        MUNDUS_OCULI_INCLINATIO, 0.0001f);
+    CREDO_VERUM (memcmp(fixum, _quadrum(w)->pixela, octeti)
+        == ZEPHYRUM);
+    CREDO_GRADUS ("v: oculus liber, quadrum aliud eiusdem magnitudinis");
+    _premere(w, 'v');
+    CREDO_VERUM (_campus(w, "visus", "oculus"));
+    CREDO_VERUM (mundus_latus_visus_liber(&w->m));
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    CREDO_AEQUALIS_I32 (_quadrum(w)->latitudo * _quadrum(w)->altitudo
+        * IV, octeti);
+    CREDO_VERUM (memcmp(fixum, _quadrum(w)->pixela, octeti)
+        != ZEPHYRUM);
+    CREDO_VERUM (w->m.oculus_valet);
+    CREDO_AEQUALIS_I32 (w->m.oculi_divisor, I);
+    CREDO_F32_PROXIMUS (w->m.oculus.gyrus, MUNDUS_GYRUS, 0.0001f);
+    liberum = _quadrum_transcriptum(c, w);
+    /* stans: quadrum non mutatur, pulsus rari */
+    CREDO_FALSUM (_pulsus(w, C));
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_INSPECTIONIS);
+    CREDO_GRADUS ("v iterum: quadrum fixum pristinum octetim");
+    _premere(w, 'v');
+    CREDO_VERUM (_campus(w, "visus", NIHIL));
+    CREDO_FALSUM (mundus_latus_visus_liber(&w->m));
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    CREDO_VERUM (memcmp(fixum, _quadrum(w)->pixela, octeti)
+        == ZEPHYRUM);
+    CREDO_FALSUM (w->m.oculus_valet);
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (memcmp(liberum, _quadrum(w)->pixela, octeti)
+        == ZEPHYRUM);
+    CREDO_GRADUS ("sagitta dextra tenta: gyrus crescit ad celeritatem");
+    w->hora += 700;
+    _sagitta(w, CLAVIS_DEXTER, VERUM);
+    CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (_pulsus(w, MUNDUS_LATUS_MORA_MOTUS));
+    /* gradus primus ab ictu metitur, non a quiete longa */
+    CREDO_VERUM (w->m.oculi_gyrus > MUNDUS_GYRUS);
+    CREDO_VERUM (w->m.oculi_gyrus < MUNDUS_GYRUS + 6.0f);
+    _pulsus_multi(w, IX);
+    gyrus = MUNDUS_GYRUS + MUNDUS_LATUS_OCULI_CELERITAS
+        * (f32)(X * MUNDUS_LATUS_MORA_MOTUS) / 1000.0f;
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus, gyrus, 0.5f);
+    CREDO_F32_PROXIMUS (w->m.oculus.gyrus, w->m.oculi_gyrus, 0.0001f);
+    CREDO_VERUM (memcmp(liberum, _quadrum(w)->pixela, octeti)
+        != ZEPHYRUM);
+    _sagitta(w, CLAVIS_DEXTER, FALSUM);
+    gyrus = w->m.oculi_gyrus;
+    _pulsus_multi(w, III);
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus, gyrus, 0.0001f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_INSPECTIONIS);
+    CREDO_GRADUS ("sagitta sinistra: retro, et circulus clauditur");
+    w->m.oculi_gyrus = 2.0f;
+    _sagitta(w, CLAVIS_SINISTER, VERUM);
+    _pulsus_multi(w, V);
+    _sagitta(w, CLAVIS_SINISTER, FALSUM);
+    CREDO_VERUM (w->m.oculi_gyrus > 300.0f);
+    CREDO_VERUM (w->m.oculi_gyrus < 360.0f);
+    CREDO_GRADUS ("sursum et deorsum: inclinatio intra fines");
+    _sagitta(w, CLAVIS_SURSUM, VERUM);
+    _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.oculi_inclinatio < MUNDUS_OCULI_INCLINATIO);
+    /* stans quoque quadrum inclinatione nova pingitur */
+    CREDO_F32_PROXIMUS (w->m.oculus.inclinatio, w->m.oculi_inclinatio,
+        0.0001f);
+    CREDO_VERUM (w->m.oculi_inclinatio
+        > MUNDUS_LATUS_OCULI_INCLINATIO_MINIMA);
+    _pulsus_multi(w, XL);
+    CREDO_F32_PROXIMUS (w->m.oculi_inclinatio,
+        MUNDUS_LATUS_OCULI_INCLINATIO_MINIMA, 0.0001f);
+    _sagitta(w, CLAVIS_SURSUM, FALSUM);
+    _sagitta(w, CLAVIS_DEORSUM, VERUM);
+    _pulsus_multi(w, LXXX);
+    CREDO_F32_PROXIMUS (w->m.oculi_inclinatio,
+        MUNDUS_LATUS_OCULI_INCLINATIO_MAXIMA, 0.0001f);
+    _sagitta(w, CLAVIS_DEORSUM, FALSUM);
+    CREDO_GRADUS ("manus (baculus dexter): valet dum datur; sagitta "
+        "vincit; focus amissus purgat");
+    w->m.oculi_gyrus       = 100.0f;
+    w->m.oculi_inclinatio  = 20.0f;
+    w->hora                += 700;
+    mundus_latus_oculum_vertere(&w->m, 0.5f, 0.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.oculi_gyrus > 100.0f);
+    CREDO_VERUM (w->m.oculi_gyrus < 103.0f);
+    _pulsus_multi(w, IX);
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus, 100.0f + 0.5f
+        * MUNDUS_LATUS_OCULI_CELERITAS
+        * (f32)(X * MUNDUS_LATUS_MORA_MOTUS) / 1000.0f, 0.5f);
+    CREDO_F32_PROXIMUS (w->m.oculi_inclinatio, 20.0f, 0.0001f);
+    gyrus = w->m.oculi_gyrus;
+    _sagitta(w, CLAVIS_SINISTER, VERUM);
+    _pulsus_multi(w, V);
+    CREDO_VERUM (w->m.oculi_gyrus < gyrus - 5.0f);
+    _sagitta(w, CLAVIS_SINISTER, FALSUM);
+    mundus_latus_oculum_vertere(&w->m, 0.0f, 1.0f);
+    _pulsus_multi(w, V);
+    CREDO_VERUM (w->m.oculi_inclinatio < 20.0f - 3.0f);
+    mundus_latus_oculum_vertere(&w->m, 1.0f, 0.0f);
+    _sagitta(w, CLAVIS_DEXTER, VERUM);
+    mundus_latus_focus_amissus(&w->m);
+    gyrus = w->m.oculi_gyrus;
+    _pulsus_multi(w, V);
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus, gyrus, 0.0001f);
+    mundus_latus_oculum_vertere(NIHIL, 1.0f, 0.0f);
+    CREDO_GRADUS ("ambulatio ad oculum: gyrus 90 spectat +x");
+    w->m.oculi_gyrus       = 90.0f;
+    w->m.oculi_inclinatio  = MUNDUS_OCULI_INCLINATIO;
+    x0                     = w->m.corpus.x;
+    z0                     = w->m.corpus.z;
+    _premere(w, 'w');
+    _pulsus_multi(w, X);
+    _solvere(w, 'w');
+    _pulsus_multi(w, V);
+    CREDO_VERUM (w->m.corpus.x > x0 + 0.5f);
+    CREDO_F32_PROXIMUS (w->m.corpus.z, z0, 0.05f);
+    CREDO_GRADUS ("gyrus 0 spectat -z: W in -z, D in +x, manus quoque");
+    w->m.oculi_gyrus  = 0.0f;
+    x0                = w->m.corpus.x;
+    z0                = w->m.corpus.z;
+    _premere(w, 'w');
+    _pulsus_multi(w, X);
+    _solvere(w, 'w');
+    _pulsus_multi(w, V);
+    CREDO_VERUM (w->m.corpus.z < z0 - 0.5f);
+    CREDO_F32_PROXIMUS (w->m.corpus.x, x0, 0.05f);
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    mundus_latus_intentum_ponere(&w->m, 1.0f, 0.0f);
+    _pulsus_multi(w, X);
+    mundus_latus_intentum_ponere(&w->m, 0.0f, 0.0f);
+    _pulsus_multi(w, V);
+    CREDO_VERUM (w->m.corpus.x > x0 + 0.5f);
+    CREDO_F32_PROXIMUS (w->m.corpus.z, z0, 0.05f);
+    CREDO_GRADUS ("gyro et inclinatione nullis visus mutatus tamen "
+        "quadrum aliud pingit");
+    w->m.oculi_inclinatio = 0.0f;
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    liberum = _quadrum_transcriptum(c, w);
+    CREDO_GRADUS ("visu fixo W iterum ad schirmum: +x -z");
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (memcmp(liberum, _quadrum(w)->pixela, octeti)
+        != ZEPHYRUM);
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    _premere(w, 'w');
+    _pulsus_multi(w, X);
+    _solvere(w, 'w');
+    _pulsus_multi(w, V);
+    CREDO_VERUM (w->m.corpus.x > x0 + 0.3f);
+    CREDO_VERUM (w->m.corpus.z < z0 - 0.3f);
+    _finire(w);
+}
+
+/* signum ostii per oculum liberum proicitur */
+interior vacuum
+_sectio_visus_ostium (
+    CredoContextus* c)
+{
+           Orbis* w = _orbem(c, _volumen(c, "mundus_visus_ostium",
+               VERUM, II), LATITUDO, ALTITUDO);
+    MundusOstium o[I];
+           Fines f;
+             f32 x0;
+             f32 z0;
+             f32 y0           = 0.0f;
+             f32 fractum_x    = 0.0f;
+             f32 fractum_y    = 0.0f;
+             f32 profunditas  = 0.0f;
+             i32 lata         = LATITUDO;
+             i32 alta         = ALTITUDO - CAPUT_LATERIS;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (w->m.positum && _quadrum(w) != NIHIL);
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    _premere(w, 'v');
+    w->m.oculi_gyrus = 90.0f;
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (w->m.oculus_valet);
+    CREDO_GRADUS ("ostium ante oculum: signum ubi oculus proicit");
+    o[ZEPHYRUM] = _ostium(c, "hut-door", x0 + 1.0f, z0, 1.5f);
+    _ostia_pone(c, w, o, I);
+    CREDO_AEQUALIS_S32 (w->m.ostium_propinquum, ZEPHYRUM);
+    CREDO_NECESSE (mundus_solum_altitudo(w->m.solum, x0 + 1.0f, z0,
+        &y0));
+    CREDO_NECESSE (statua_oculus_proicere(&w->m.oculus, lata, alta,
+        stereometria_vector(x0 + 1.0f,
+            y0 + MUNDUS_LATUS_SIGNI_ALTITUDO, z0), &fractum_x,
+        &fractum_y, &profunditas));
+    CREDO_NECESSE (mundus_latus_signum(&w->m, &f));
+    CREDO_AEQUALIS_S32 (f.x, (s32)floor((f64)fractum_x)
+        - SIGNI_LATITUDO / II);
+    CREDO_AEQUALIS_S32 (f.y, CAPUT_LATERIS
+        + (s32)floor((f64)fractum_y) - SIGNI_ALTITUDO);
+    /* ante personam in medio horizontali, supra pedes eius */
+    CREDO_VERUM (f.x + SIGNI_LATITUDO / II > (s32)lata / II - XX);
+    CREDO_VERUM (f.x + SIGNI_LATITUDO / II < (s32)lata / II + XX);
+    CREDO_VERUM (_signum_pictum(c, w, f));
+    CREDO_GRADUS ("ostium post oculum: medium imum picturae");
+    /* radius maximus ostii VIII: ostium 7.9 a persona, oculus 6.66 */
+    w->m.oculi_gyrus  = 270.0f;
+    o[ZEPHYRUM]       = _ostium(c, "hut-door", x0 + 7.9f, z0, 8.0f);
+    _ostia_pone(c, w, o, I);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (w->m.oculus_valet);
+    CREDO_AEQUALIS_S32 (w->m.ostium_propinquum, ZEPHYRUM);
+    CREDO_NECESSE (!statua_oculus_proicere(&w->m.oculus, lata, alta,
+        stereometria_vector(x0 + 7.9f,
+            w->m.corpus.y + MUNDUS_LATUS_SIGNI_ALTITUDO, z0),
+        &fractum_x, &fractum_y, &profunditas));
+    CREDO_NECESSE (mundus_latus_signum(&w->m, &f));
+    CREDO_AEQUALIS_S32 (f.x, (s32)lata / II - SIGNI_LATITUDO / II);
+    CREDO_AEQUALIS_S32 (f.y, CAPUT_LATERIS + (s32)alta
+        - SIGNI_ALTITUDO);
+    _finire(w);
+}
+
+/* latus latum: quadrum minus pictum et pixelis integris auctum */
+interior vacuum
+_sectio_visus_latus (
+    CredoContextus* c)
+{
+             Orbis* w = _orbem(c, _volumen(c, "mundus_visus_latus",
+                 VERUM, II), 1400, 700);
+    constans Imago* q;
+               i32  x;
+               i32  y;
+               i32  dispares  = ZEPHYRUM;
+               i32  variae    = ZEPHYRUM;
+
+    CREDO_NECESSE (w != NIHIL);
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    q = _quadrum(w);
+    CREDO_NECESSE (q != NIHIL);
+    CREDO_AEQUALIS_I32 (q->latitudo, 1400);
+    CREDO_AEQUALIS_I32 (q->altitudo, 700 - CAPUT_LATERIS);
+    CREDO_AEQUALIS_I32 (w->m.oculi_divisor, III);
+    /* quodque pixelum par capiti cellae suae III x III */
+    per (y = ZEPHYRUM; y < q->altitudo; y++)
+    {
+        per (x = ZEPHYRUM; x < q->latitudo; x++)
+        {
+            si (memcmp(q->pixela + ((memoriae_index)y * q->latitudo
+                    + x) * IV, q->pixela + ((memoriae_index)(y / III
+                    * III) * q->latitudo + x / III * III) * IV, IV)
+                != ZEPHYRUM)
+            {
+                dispares++;
+            }
+            si (   x >= III && memcmp(q->pixela + ((memoriae_index)y
+                    * q->latitudo + x) * IV, q->pixela
+                    + ((memoriae_index)y * q->latitudo + x - III)
+                    * IV, IV) != ZEPHYRUM)
+            {
+                variae++;
+            }
+        }
+    }
+    CREDO_AEQUALIS_I32 (dispares, ZEPHYRUM);
+    CREDO_VERUM (variae > M);
+    _finire(w);
+    /* latus minimum oculo libero non ruit */
+    w = _orbem(c, _volumen(c, "mundus_visus_parvus", VERUM, II), I,
+        XIII);
+    CREDO_NECESSE (w != NIHIL);
+    _premere(w, 'v');
+    _sagitta(w, CLAVIS_DEXTER, VERUM);
+    _pulsus_multi(w, III);
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -2573,6 +2921,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "intrare", _sectio_intrare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "restitutio", _sectio_restitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ignota", _sectio_ignota, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "visus_ostium", _sectio_visus_ostium, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "visus_latus", _sectio_visus_latus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

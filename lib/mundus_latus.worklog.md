@@ -183,3 +183,56 @@ The step clock is now reset at the start of a walk only if the last
 tick is older than 33 ms: a host that ticks every frame lost the first
 one. Vicus, which ticks a standing world once a second, is unchanged.
 Reason and measurements: lib/ambulator.worklog.md.
+
+## 2026-12-18 - third-person view in the pane (free camera, step 3)
+
+Fran: "maybe we can have a free camera 3rd person mode as an
+experiment?"; "great! yes, lets commit and push and start on step 3".
+
+What was added. Status field `visus` ("oculus" = eye behind the
+character; absent = fixed view), toggled by `v` (praeceptum
+`mundus.visus`). In that mode `quadrum_curare` calls
+`mundus_oculum_ponere` + `mundus_oculi_quadrum_pingere` every frame
+instead of `mundus_quadrum_pingere`; the stored ground is not used.
+The eye's turn and tilt are kinetic (`oculi_gyrus`, `oculi_inclinatio`),
+turned by held arrow keys or by `mundus_latus_oculum_vertere` (the
+host's right stick); arrows win over the hand, as keys do for walking.
+Walking uses the eye's turn in place of `MUNDUS_GYRUS`, so W walks
+away from the eye. The doorway sign goes through
+`statua_oculus_proicere` with the eye of the last frame; a door behind
+the eye puts the sign at the bottom centre.
+
+Size. A picture wider than `MUNDUS_LATUS_OCULI_LATITUDO` (640) is
+drawn at 1/2, 1/3 ... and enlarged by whole pixels, so the dither
+stays crisp. bin/ambulator's 960 x 540 table therefore draws 480 x 264
+doubled; `-altitudo 360` gives a 640 x 348 picture drawn at full size.
+
+Measured on the Alienware, real clearing, turning and walking
+(QueryPerformanceCounter round the two calls, mean of 100 frames):
+480 x 264: draw 8.6-9.3 ms + Atkinson 4.1; 640 x 348: draw 12.6-13.3
++ Atkinson 7.2. Whole frame as bin/ambulator reports it: about 20 ms
+at the 960 x 540 table (the doubling and palette conversion of
+960 x 528 cost about 3 ms more), 23.5 ms at the 640 x 360 table,
+33 ms at 1280 x 720 (640 x 354 doubled). So 43-50 frames a second,
+not 60; the fixed view stays at about 11.5 ms.
+
+Trap that cost an hour: a new status field needs
+`./tools/organa_infigere.sh` (lib/organa_infixa.c is the manifest
+compiled in). Without it `campum_scribere` fails silently and `v`
+does nothing, in the tests too.
+
+Trap in the test: a doorway's radius may be at most 8
+(MUNDUS_OSTII_RADIUS_MAXIMUS); a wider one is ignored and the OLD
+doors stay, which looked like a wrong projection.
+
+Not measured, not known: whether Atkinson re-run every frame shimmers
+unpleasantly when the eye moves - only a person at the screen can
+say. Known limits carried over from mundus_oculus: a tree or a roof
+can stand between the eye and the character.
+
+Also 12-18: `ludus_tessera/compile_probationes.sh` keeps a hand list
+of libraries. It needed `mundus_oculus` (this step) and was ALREADY
+broken since 07903b45c (step IV, Ctrl for Cmd): `clavis_brevitatis`
+was missing, so probatio_ludus_tessera_vicus did not link on the Mac.
+The root run does not cover that suite, which is why nobody saw it.
+Both added; the suite passes on the mini.

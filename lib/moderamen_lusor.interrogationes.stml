@@ -10,5 +10,13 @@
       inside, so pass raw entries. Which seat a pad gets is
       moderamen_sedes, another matter.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the right stick of whichever gamepad is being used?
+    <responsum symbolum="moderamen_lusor_intentum_dexter" via="lib/ambulator.c">Ask
+      moderamen_lusor_intentum_dexter once a frame: the right stick
+      pushed furthest of all seats, dead zone applied, as
+      moderamen_lusor_intentum does for the left stick and
+      d-pad.</responsum>
+  </interrogatio>
 
 </interrogationes>
