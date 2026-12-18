@@ -741,6 +741,57 @@ _sectio_claves (
     _finire(w);
 }
 
+/* directio ab hospite data (baculus moderaminis) */
+interior vacuum
+_sectio_manus (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, _volumen(c, "mundus_manus", VERUM, II),
+        LATITUDO, ALTITUDO);
+      f32 x0;
+      f32 z0;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_GRADUS ("passus primus post quietem ab intentu metitur");
+    x0       = w->m.corpus.x;
+    z0       = w->m.corpus.z;
+    w->hora  += 700;
+    mundus_latus_intentum_ponere(&w->m, 0.5f, 0.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m) == MUNDUS_LATUS_MORA_MOTUS);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.corpus.x > x0);
+    CREDO_VERUM ((w->m.corpus.x - x0) * (w->m.corpus.x - x0)
+        + (w->m.corpus.z - z0) * (w->m.corpus.z - z0) < 0.04f);
+    CREDO_GRADUS ("dextrorsum in schirmo: +x +z; valet dum datur");
+    _pulsus_multi(w, X);
+    CREDO_VERUM (w->m.corpus.x > x0 + 0.5f);
+    CREDO_VERUM (w->m.corpus.z > z0 + 0.5f);
+    CREDO_GRADUS ("clavis manum vincit");
+    x0 = w->m.corpus.x;
+    _premere(w, 'a');
+    _pulsus_multi(w, X);
+    CREDO_VERUM (w->m.corpus.x < x0 - 0.5f);
+    _solvere(w, 'a');
+    CREDO_GRADUS ("sursum: +x -z; nullum sistit");
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    mundus_latus_intentum_ponere(&w->m, 0.0f, 1.0f);
+    _pulsus_multi(w, X);
+    CREDO_VERUM (w->m.corpus.x > x0 + 0.3f);
+    CREDO_VERUM (w->m.corpus.z < z0 - 0.3f);
+    mundus_latus_intentum_ponere(&w->m, 0.0f, 0.0f);
+    _pulsus_multi(w, V);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    CREDO_GRADUS ("focus amissus manum quoque purgat");
+    mundus_latus_intentum_ponere(&w->m, -1.0f, 0.0f);
+    mundus_latus_focus_amissus(&w->m);
+    _pulsus_multi(w, V);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    mundus_latus_intentum_ponere(NIHIL, 1.0f, 0.0f);
+    _finire(w);
+}
+
 interior vacuum
 _sectio_persona (
     CredoContextus* c)
@@ -2504,6 +2555,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "focus", _sectio_focus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "manus", _sectio_manus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "persona", _sectio_persona, NIHIL, NIHIL, NIHIL, NIHIL },
     { "humus", _sectio_humus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },

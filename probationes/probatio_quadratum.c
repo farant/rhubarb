@@ -105,7 +105,7 @@ _sectio_inscripta (
     (vacuum)_relegere(c, &q, VIA_WINDOWS_REDITUS);
     /* inscriptum fonte clauso finit: conexiones et seiunctiones
      * pares */
-    CREDO_AEQUALIS_I32(q.conexa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(q.lusor.conexa, ZEPHYRUM);
 }
 
 interior vacuum
@@ -139,7 +139,7 @@ _sectio_moderamina (
     CREDO_GRADUS("bulla in conexione tenta ictus non est");
     _notitiam(&q, MODERAMEN_NOTITIA_CONEXA, ZEPHYRUM, I, ZEPHYRUM);
     CREDO_AEQUALIS_I32(q.color, ZEPHYRUM);
-    CREDO_AEQUALIS_I32(q.conexa, I);
+    CREDO_AEQUALIS_I32(q.lusor.conexa, I);
 
     CREDO_GRADUS("ictus duo intra quadrum unum ambo numerantur");
     per (k = ZEPHYRUM; k < II; k++)
@@ -159,7 +159,7 @@ _sectio_moderamina (
     CREDO_GRADUS("seiunctum in cursu: quadratum stat");
     _notitiam(&q, MODERAMEN_NOTITIA_SEIUNCTA, ZEPHYRUM, ZEPHYRUM,
         ZEPHYRUM);
-    CREDO_AEQUALIS_I32(q.conexa, I);
+    CREDO_AEQUALIS_I32(q.lusor.conexa, I);
     quadratum_promovere(&q, QUADRUM);
     CREDO_F32_PROXIMUS(q.x, 480.0f + 5.76f, 0.01f);
 }

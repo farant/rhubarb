@@ -28,6 +28,18 @@
   </interrogatio>
 
   <interrogatio genus="quomodo">
+    <quaestio! (>how do I steer the world pane from a gamepad?
+    <responsum symbolum="mundus_latus_intentum_ponere mundus_latus_signum_ponere" via="lib/ambulator.c">Call
+      mundus_latus_intentum_ponere(m, dextrorsum, sursum) once a frame
+      with the direction on the screen (moderamen_lusor_intentum gives
+      it); it holds until the next call, zero stops, and a held W A S D
+      key wins over it. The length is ignored: there is one walking
+      speed. mundus_latus_signum_ponere changes the "[E]" at a doorway
+      to another button. Buttons go in as the pane's own keys, as
+      lib/ambulator.c does.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
     <quaestio! (>how does entering and leaving a scene through a doorway work?
     <responsum symbolum="mundus_latus_signum mundus_latus_intus scaena_latus_montare_hospitem MUNDUS_LATUS_SIGNUM" via="project-specs/ostium-spec.md">A
       doorway is near when its point is within its radius of the

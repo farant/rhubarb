@@ -24,3 +24,8 @@ second in a window and full screen; drawing and presenting take 0.7 ms
 on average and 6 at most as our clock sees it (GDI may finish later).
 The wait is 16 ms, not the screen's refresh, so a frame is now and then
 shown twice or skipped; DwmFlush is the thing to try if it is visible.
+
+## 2026-12-17 - the seats moved out
+
+"Every pad is heard, the longest intent wins" became
+`moderamen_lusor`, as `ambulator` needs the same. Behaviour unchanged.

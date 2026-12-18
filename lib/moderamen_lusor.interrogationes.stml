@@ -1,0 +1,14 @@
+<interrogationes unitas="moderamen_lusor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let any connected gamepad drive a one-player game?
+    <responsum symbolum="moderamen_lusor_accipere moderamen_lusor_intentum ModeramenLusor" via="lib/ambulator.c">Zero
+      a ModeramenLusor, hand it every entry drained from the ring
+      (moderamen_lusor_accipere answers the MODERAMEN_ACTIO_* just
+      pressed), and once a frame ask moderamen_lusor_intentum for the
+      direction: the longest one of all seats. The dead zone is applied
+      inside, so pass raw entries. Which seat a pad gets is
+      moderamen_sedes, another matter.</responsum>
+  </interrogatio>
+
+</interrogationes>

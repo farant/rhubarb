@@ -170,3 +170,16 @@ stopped ticking, so it was one frozen frame.
   re-rendered 15 times a second while standing. The ground is a copy.
 - 13 plants, all red after two edge tests were added (no place, no
   character). Rebuild with `AEDIFICARE_SOLUM=1 ./apps/vicus/vicus.sh`.
+
+## 2026-12-17 - a direction from outside (for the gamepad)
+
+`mundus_latus_intentum_ponere(m, right, up)`: the host gives a screen
+direction that holds until the next call; a held W A S D key wins, and
+everything that clears held keys clears it too. Inside a scene the call
+does nothing. `mundus_latus_signum_ponere` replaces the "[E]" at a
+doorway and the "E: go back" of a scene that cannot be shown.
+
+The step clock is now reset at the start of a walk only if the last
+tick is older than 33 ms: a host that ticks every frame lost the first
+one. Vicus, which ticks a standing world once a second, is unchanged.
+Reason and measurements: lib/ambulator.worklog.md.

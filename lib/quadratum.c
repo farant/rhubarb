@@ -1,7 +1,6 @@
 /* quadratum.c - vide quadratum.h */
 
 #include "quadratum.h"
-#include "moderamen_zona.h"
 #include <string.h>
 
 #define CELERITAS          0.66666667f   /* altitudines per secundam */
@@ -76,33 +75,8 @@ quadratum_notitiam_accipere (
                     Quadratum* q,
     constans ModeramenNotitia* notitia)
 {
-    ModeramenStatus* sedes;
-    ModeramenLectio  lectio;
-                i32  actiones;
+    i32 actiones = moderamen_lusor_accipere(&q->lusor, notitia);
 
-    si (notitia->sedes >= MODERAMEN_SEDES_MAXIMAE)
-    {
-        redde;
-    }
-    sedes = &q->sedes[notitia->sedes];
-    si (notitia->genus == MODERAMEN_NOTITIA_SEIUNCTA)
-    {
-        q->conexa -= sedes->conexa ? I : ZEPHYRUM;
-        memset(sedes, ZEPHYRUM, magnitudo(*sedes));
-        redde;
-    }
-    lectio = moderamen_zona_applicare(&notitia->lectio,
-        MODERAMEN_ZONA_ORDINARIA);
-    si (!sedes->conexa)
-    {
-        /* bulla iam in conexione tenta ictus non est */
-        q->conexa++;
-        sedes->conexa = VERUM;
-        sedes->lectio = lectio;
-        redde;
-    }
-    actiones       = moderamen_actiones(&sedes->lectio, &lectio);
-    sedes->lectio  = lectio;
     si (actiones & MODERAMEN_ACTIO_AGERE)
     {
         _agere(q);
@@ -172,21 +146,16 @@ quadratum_promovere (
           f32  secundae)
 {
     ModeramenIntentum intentum;
+    ModeramenIntentum lusoris;
                   f32 passus;
-                  i32 k;
 
     intentum = moderamen_intentum_ex_partibus(q->tentae[ZEPHYRUM],
         q->tentae[I], q->tentae[II], q->tentae[III]);
-    per (k = ZEPHYRUM; k < MODERAMEN_SEDES_MAXIMAE; k++)
+    lusoris = moderamen_lusor_intentum(&q->lusor);
+    si (moderamen_intentum_vis(lusoris)
+        > moderamen_intentum_vis(intentum))
     {
-        ModeramenIntentum sedis
-            = moderamen_intentum(&q->sedes[k].lectio);
-
-        si (   moderamen_intentum_vis(sedis)
-             > moderamen_intentum_vis(intentum))
-        {
-            intentum = sedis;
-        }
+        intentum = lusoris;
     }
     passus  = CELERITAS * q->altitudo
             * _cogere(secundae, 0.0f, SECUNDAE_MAXIMAE);
@@ -223,7 +192,7 @@ quadratum_pingere (
             tabula->pixela[y * tabula->latitudo + x] = color;
         }
     }
-    linea = q->conexa > ZEPHYRUM
+    linea = q->lusor.conexa > ZEPHYRUM
         ? "baculus movet   A colorem mutat   Menu exit"
         : "moderamen deest: sagittae movent   spatium colorem mutat"
           "   Esc exit";

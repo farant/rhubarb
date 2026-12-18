@@ -188,9 +188,12 @@ nomen structura {
             MundusCorpus corpus;
                      b32 positum;      /* corpus in loco stat */
                      b32 tentae[IV];   /* claves ambulandi tentae */
+                     f32 manus_dextrorsum;  /* intentum datum */
+                     f32 manus_sursum;      /* (moderamen) */
                      s64 hora_visa;    /* horologium pulsus ultimi */
                      s64 hora_gradus;  /* horologium gradus mundi
                                          * ultimi */
+     constans character* signum;       /* MUNDUS_LATUS_SIGNUM */
     /* quadrum ultimum et clavis eius */
                  Piscina* piscina_quadri;
                    Imago  quadrum;      /* pixela NIHIL = nullum */
@@ -279,7 +282,32 @@ b32
 mundus_latus_intus (
     constans MundusLatusMontatio* m);
 
-/* latus focum amisit: claves tentae purgantur, persona sistit */
+/*
+ * mundus_latus_intentum_ponere - directio schirmi ab hospite data
+ * (baculus moderaminis); valet usque ad proximam. Clavis ambulandi
+ * tenta eam vincit; celeritas longitudinem non sequitur (mundus.h).
+ * Intus (in scaena) nihil agit.
+ *
+ * @dextrorsum, @sursum: ZEPHYRUM ambo = persona sistit
+ */
+vacuum
+mundus_latus_intentum_ponere (
+    MundusLatusMontatio* m,
+                    f32  dextrorsum,
+                    f32  sursum);
+
+/*
+ * mundus_latus_signum_ponere - quid ad ostium pingatur et quid scaena
+ * moneat quae ostendi non potest, cum manus lusoris alia est
+ * ("[A]", "A: go back"). Litterae diutius vivant quam montatio.
+ */
+vacuum
+mundus_latus_signum_ponere (
+    MundusLatusMontatio* m,
+     constans character* signum,
+     constans character* monitum);
+
+/* latus focum amisit: intentum et claves purgantur, persona sistit */
 vacuum
 mundus_latus_focus_amissus (
     vacuum* ctx);

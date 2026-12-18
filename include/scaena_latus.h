@@ -38,7 +38,11 @@
  * instrumento (bin/scaena condere) mutatus sine restitutione
  * apparet.
  *
- * MUS: motus super picturam rem sub indice nominat (caput). Ictus
+ * RES SUB INDICE (mure aut clavibus electa): ambitus regionis eius
+ * in pictura (albus, nigro circumdatus, extra regionem) et titulus in
+ * capsa iuxta eam; titulus etiam in capite.
+ *
+ * MUS: motus super picturam rem sub indice ponit. Ictus
  * sinister in re: textus eius in parte textus ostenditur. Si res
  * exitum in prospectum alium habet, latus eo transit ET textus
  * exitus sub descriptione nova manet ("You turn your back to the
@@ -48,7 +52,7 @@
  *
  * CLAVES: [ ] prospectus prior / proximus (circulo; ad omnia
  * inspicienda sine exitibus). j k rem proximam / priorem eligunt
- * (titulus in capite, ut mus); Enter electam tangit.
+ * (notatur ut sub mure); Enter electam tangit.
  *
  * NUNTII loco picturae: prospectus nulli in volumine ("No scenes
  * yet" et mandatum bin/scaena condere); massa quam lector recusat.
@@ -133,6 +137,8 @@ nomen structura {
                                         * bonus aut nullus */
                   Imago quadrum;      /* RGBA; pixela NIHIL = nullum */
                  chorda quadri_titulus;  /* "scaena:<id rami>" */
+                    i32 quadri_super; /* res cuius ambitus in
+                                        * quadro est */
     /* textus rei tactae (ex prospectu suo lectus) */
                  chorda tacti_textus;
                  chorda tacti_clavis; /* status 'tactum' cui textus

@@ -1,0 +1,26 @@
+<interrogationes unitas="ambulator">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run $world on its own, outside vicus?
+    <responsum symbolum="ambulator_aedificare" via="tools/ambulator.c tools/mundus_volumen.sh">Build
+      it with tools/ambulator_struere.sh on a Mac, or
+      tools/windows/instrumentum_struere.sh ambulator on Windows; make
+      a world once with tools/mundus_volumen.sh (build/mundus.volumen,
+      from the sheets in this repository); then run bin/ambulator from
+      the repository root: full screen, or -fenestra for a window.
+      -volumen V reads another volume, such as vicus's; nothing is
+      written to it. Escape or Menu leaves. -acta DIR and -fumus N work
+      as in bin/quadratum.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which gamepad buttons does the world answer to?
+    <responsum symbolum="ambulator_notitiam_accipere ambulator_pulsare" via="include/ambulator.h">The
+      left stick or the d-pad walks; A goes through a nearby doorway;
+      the shoulder buttons change the character and Y the ground. In a
+      scene the stick or d-pad picks the next or previous thing, once
+      per push, and A touches it. Menu leaves the program. B does
+      nothing: a scene is left through its own door.</responsum>
+  </interrogatio>
+
+</interrogationes>

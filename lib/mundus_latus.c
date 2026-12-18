@@ -315,6 +315,8 @@ locum_tollere (
     m->mundus.solum           = NIHIL;
     m->mundus.corporum        = ZEPHYRUM;
     memset(m->tentae, ZEPHYRUM, magnitudo(m->tentae));
+    m->manus_dextrorsum  = 0.0f;
+    m->manus_sursum      = 0.0f;
 }
 
 /* locum legere si alius (aut nullus) nunc videndus est: statua,
@@ -571,8 +573,8 @@ disponere (
  * Mundus et quadrum
  * ================================================== */
 
-/* intentum corporis ex clavibus tentis: directio schirmi (dextrorsum,
- * sursum) per gyrum visus in mundum versa */
+/* intentum corporis ex clavibus tentis, aliter ex manu: directio
+ * schirmi (dextrorsum, sursum) per gyrum visus in mundum versa */
 interior vacuum
 intentum_ponere (
     MundusLatusMontatio* m)
@@ -587,17 +589,77 @@ intentum_ponere (
         - (m->tentae[MUNDUS_LATUS_SINISTRUM] ? 1.0f : 0.0f);
     sursum      = (m->tentae[MUNDUS_LATUS_SURSUM] ? 1.0f : 0.0f)
         - (m->tentae[MUNDUS_LATUS_DEORSUM] ? 1.0f : 0.0f);
+    si (dextrorsum == 0.0f && sursum == 0.0f)
+    {
+        dextrorsum  = m->manus_dextrorsum;
+        sursum      = m->manus_sursum;
+    }
     m->corpus.intendit    = dextrorsum != 0.0f || sursum != 0.0f;
     m->corpus.intentum_x  = dextrorsum * cosinus + sursum * sinus;
     m->corpus.intentum_z  = dextrorsum * sinus - sursum * cosinus;
 }
 
+/* lusor ambulare iubet? (clavis tenta aut manus) */
 interior b32
-clavis_tenetur (
+ambulare_iubetur (
     constans MundusLatusMontatio* m)
 {
     redde m->tentae[ZEPHYRUM] || m->tentae[I] || m->tentae[II]
-        || m->tentae[III];
+        || m->tentae[III] || m->manus_dextrorsum != 0.0f
+        || m->manus_sursum != 0.0f;
+}
+
+/* passus primus post quietem ab hoc momento metitur, non ab
+ * inspectione ultima; ANTE clavem aut manum novam vocatur. Hospes qui
+ * etiam in quiete crebro pulsat (ambulator) nihil amittit: pulsus
+ * recens horam servat et quadrum primum iam movet */
+interior vacuum
+passum_incipere (
+    MundusLatusMontatio* m)
+{
+    s64 hora;
+
+    si (ambulare_iubetur(m) || m->corpus.movetur)
+    {
+        redde;
+    }
+    hora = nunc(m);
+    si (hora - m->hora_gradus > MUNDUS_LATUS_MORA_MOTUS)
+    {
+        m->hora_gradus = hora;
+    }
+}
+
+vacuum
+mundus_latus_intentum_ponere (
+    MundusLatusMontatio* m,
+                    f32  dextrorsum,
+                    f32  sursum)
+{
+    si (!m || mundus_latus_intus(m))
+    {
+        redde;
+    }
+    si (dextrorsum != 0.0f || sursum != 0.0f)
+    {
+        passum_incipere(m);
+    }
+    m->manus_dextrorsum  = dextrorsum;
+    m->manus_sursum      = sursum;
+}
+
+vacuum
+mundus_latus_signum_ponere (
+    MundusLatusMontatio* m,
+     constans character* signum,
+     constans character* monitum)
+{
+    si (!m || !signum)
+    {
+        redde;
+    }
+    m->signum          = signum;
+    m->scaena.monitum  = monitum;
 }
 
 /* ostium propinquum computare: punctum a centro personae non plus
@@ -683,7 +745,7 @@ mundus_latus_signum (
     mundus_pixelum_puncti(stereometria_vector(x,
         y + MUNDUS_LATUS_SIGNI_ALTITUDO, z), &puncti_x, &puncti_y);
     disponere(m, &d);
-    latitudo  = (s32)(magnitudo(MUNDUS_LATUS_SIGNUM) - I)
+    latitudo  = (s32)strlen(m->signum)
         * LITTERA_LATITUDO + II * MUNDUS_LATUS_SIGNI_LIMBUS;
     altitudo  = LITTERA_ALTITUDO + II * MUNDUS_LATUS_SIGNI_LIMBUS;
     /* medio horizontali supra punctum, ima in puncto */
@@ -716,7 +778,9 @@ quiescere (
     MundusLatusMontatio* m)
 {
     memset(m->tentae, ZEPHYRUM, magnitudo(m->tentae));
-    m->corpus.intendit = FALSUM;
+    m->manus_dextrorsum  = 0.0f;
+    m->manus_sursum      = 0.0f;
+    m->corpus.intendit   = FALSUM;
 }
 
 /* per ostium propinquum in scaenam eius intrare; FALSUM si nullum */
@@ -992,7 +1056,7 @@ mundus_latus_mora (
     si (!mundus_latus_intus(m) && m->positum)
     {
         /* transitus inter cyclos quoque pulsus crebros vult */
-        si (   clavis_tenetur(m) || m->corpus.movetur
+        si (   ambulare_iubetur(m) || m->corpus.movetur
             || m->corpus.transitus_restat > 0.0f)
         {
             redde MUNDUS_LATUS_MORA_MOTUS;
@@ -1246,12 +1310,7 @@ agere (
         {
             si (ev->genus == EVENTUS_CLAVIS_DEPRESSUS)
             {
-                /* passus primus post quietem ab hoc momento metitur,
-                 * non ab inspectione ultima */
-                si (!clavis_tenetur(m) && !m->corpus.movetur)
-                {
-                    m->hora_gradus = nunc(m);
-                }
+                passum_incipere(m);
                 m->tentae[clavis] = VERUM;
             }
             alioquin
@@ -1447,8 +1506,8 @@ figura_mundi (
             mandata_rectangulum(md, f,
                 figura_color_thematis(COLOR_TEXT), FALSUM);
             textum_pingere(md, f.x + MUNDUS_LATUS_SIGNI_LIMBUS,
-                f.y + MUNDUS_LATUS_SIGNI_LIMBUS, chorda_ex_literis(
-                    MUNDUS_LATUS_SIGNUM, md->piscina), COLOR_TEXT);
+                f.y + MUNDUS_LATUS_SIGNI_LIMBUS,
+                chorda_ex_literis(m->signum, md->piscina), COLOR_TEXT);
         }
         redde;
     }
@@ -1647,6 +1706,7 @@ mundus_latus_montare (
     m->volumen            = volumen;
     m->latitudo           = latitudo;
     m->altitudo           = altitudo;
+    m->signum             = MUNDUS_LATUS_SIGNUM;
     m->ostium_propinquum  = -I;
     si (porta)
     {

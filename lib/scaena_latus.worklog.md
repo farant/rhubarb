@@ -111,3 +111,31 @@ centred cut) and the border stays whole. A pane of 492 or more shows
 the whole picture. Test helpers now take PICTURE columns and subtract
 the cut; a mouse move that starts in a cut column lands outside the
 picture area, so `_pixelum` skips the first and last seven columns.
+
+## 2026-12-17 — the chosen thing is marked in the picture
+
+Until now the chosen thing (mouse, or j k / gamepad) was only named in
+dim text at the right of the header, which nobody reads on a
+television. Now its region has an outline and its name stands in a box
+beside it, above if there is room, else below, always inside the
+visible picture.
+
+- The outline lies OUTSIDE the region, so the thing itself is never
+  covered: white up to squared distance 5, black up to 10. White alone
+  vanished against candlelight, black alone against the dark walls.
+- It is drawn into the pane's own copy of the picture (`quadrum`), not
+  as drawing commands, so every host and every backend gets it. The
+  copy is rewritten in place when `super` changes (`quadri_super`); it
+  is not allocated again, or moving the mouse would grow the arena.
+- `domini` only knows the visible owner of each pixel, so a thin
+  thing in front (the candle flame before the door) is a hole in the
+  region and got its own black outline. A gap of 16 pixels or less in
+  a row is therefore left alone (`in_rima`).
+- The name box has the outline's fixed colours. In theme colours it
+  was brown on the hut's brown wall.
+- A click beside every thing changes nothing, as before: the last
+  touched thing stays marked until the mouse moves.
+
+Tests: every thing of both hut views at two pane widths, against a
+brute-force distance; made-up regions in the four corners and one that
+fills the picture. Nine plants, all red.

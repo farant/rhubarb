@@ -21,6 +21,7 @@
 #include "scaena_repositorium.h"
 #include "graphis.h"
 #include "dithering.h"
+#include "color.h"
 #include "fons.h"
 #include "thema.h"
 #include "motus.h"
@@ -45,6 +46,20 @@
 #define TEXTUS_LIMBUS     (MARGO_X + II * LITTERA_LATITUDO)
 #define VISUS_SCAENAE     I
 #define REI_TITULUS_VISUS D       /* litterae tituli rei in statu */
+/* ambitus rei sub indice, EXTRA regionem eius: anulus clarus, circum
+ * eum obscurus, ut in fundo quovis appareat. Quadrata distantiarum
+ * (pixela): clarus II, obscurus III */
+#define AMBITUS_LATITUDO   III
+#define AMBITUS_CLARI      V
+#define AMBITUS_OBSCURI    X
+#define AMBITUS_INDEX_CLARUS    V          /* albus */
+#define AMBITUS_INDEX_OBSCURUS  ZEPHYRUM   /* niger */
+/* rima: lacuna regionis in ordine, huius latitudinis aut angustior,
+ * est res tenuis ANTE eam (flamma candelae): intra eam nihil
+ * pingitur */
+#define AMBITUS_RIMA       XVI
+/* titulus iuxta rem: limbus capsae circa litteras */
+#define SIGNI_LIMBUS       III
 
 hic_manens constans character actio_scaenae[] = "scaena.agere";
 
@@ -413,8 +428,151 @@ disponere (
     d->titulus_x  = x + SAGITTA_LATITUDO + LIMBUS * II;
 }
 
-/* quadrum partis visae curare: indices prospectus per palettam.
- * VERUM si quid mutatum */
+interior vacuum
+pixelum_ponere (
+     i8* p,
+    i32  index)
+{
+    p[ZEPHYRUM]  = AQUINAS_PALETTE[index][ZEPHYRUM];
+    p[I]         = AQUINAS_PALETTE[index][I];
+    p[II]        = AQUINAS_PALETTE[index][II];
+    p[III]       = 255;
+}
+
+/* capsa regionis 'n' in pictura tota; latitudo 0 si regio nulla */
+interior Fines
+regionis_capsa (
+    constans ScaenaProspectus* p,
+                          i32  n)
+{
+    s32 x0 = GRAPHIS_LATITUDO;
+    s32 y0 = GRAPHIS_ALTITUDO;
+    s32 x1 = ZEPHYRUM;
+    s32 y1 = ZEPHYRUM;
+    s32 x;
+    s32 y;
+
+    per (y = ZEPHYRUM; y < (s32)GRAPHIS_ALTITUDO; y++)
+    {
+        per (x = ZEPHYRUM; x < (s32)GRAPHIS_LATITUDO; x++)
+        {
+            si (p->domini[y * (s32)GRAPHIS_LATITUDO + x] != n)
+            {
+                perge;
+            }
+            x0 = x < x0 ? x : x0;
+            x1 = x + I > x1 ? x + I : x1;
+            y0 = y < y0 ? y : y0;
+            y1 = y + I;
+        }
+    }
+    redde x1 > ZEPHYRUM ? fines(x0, y0, x1 - x0, y1 - y0)
+                        : fines(ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+}
+
+/* quadratum distantiae minimae a (x, y) ad regionem 'n'; supra
+ * AMBITUS_OBSCURI si longius. 0 = in regione */
+interior s32
+regionis_distantia (
+    constans ScaenaProspectus* p,
+                          i32  n,
+                          s32  x,
+                          s32  y)
+{
+    s32 optimum = AMBITUS_OBSCURI + I;
+    s32 i;
+    s32 j;
+
+    per (j = -AMBITUS_LATITUDO; j <= AMBITUS_LATITUDO; j++)
+    {
+        per (i = -AMBITUS_LATITUDO; i <= AMBITUS_LATITUDO; i++)
+        {
+            si (   i * i + j * j < optimum && x + i >= ZEPHYRUM
+                && y + j >= ZEPHYRUM && x + i < (s32)GRAPHIS_LATITUDO
+                && y + j < (s32)GRAPHIS_ALTITUDO
+                && p->domini[(y + j) * (s32)GRAPHIS_LATITUDO + x + i]
+                       == n)
+            {
+                optimum = i * i + j * j;
+            }
+        }
+    }
+    redde optimum;
+}
+
+/* estne (x, y) in rima: regio 'n' in ordine eodem ab utroque latere,
+ * lacuna non latiore quam AMBITUS_RIMA? */
+interior b32
+in_rima (
+    constans ScaenaProspectus* p,
+                          i32  n,
+                          s32  x,
+                          s32  y)
+{
+    constans i8* ordo    = p->domini + y * (s32)GRAPHIS_LATITUDO;
+            s32  sinister;
+            s32  dexter;
+
+    per (sinister = x; sinister >= ZEPHYRUM
+        && x - sinister <= AMBITUS_RIMA && ordo[sinister] != n;
+        sinister--)
+    {
+    }
+    per (dexter = x; dexter < (s32)GRAPHIS_LATITUDO
+        && dexter - x <= AMBITUS_RIMA && ordo[dexter] != n; dexter++)
+    {
+    }
+    redde sinister >= ZEPHYRUM && dexter < (s32)GRAPHIS_LATITUDO
+        && ordo[sinister] == n && ordo[dexter] == n
+        && dexter - sinister - I <= AMBITUS_RIMA;
+}
+
+/* ambitum regionis 'n' in quadrum pingere, cuius columna prima est
+ * 'sectio_x' picturae */
+interior vacuum
+ambitum_pingere (
+    constans ScaenaProspectus* p,
+                          i32  n,
+                          s32  sectio_x,
+                        Imago* quadrum)
+{
+    Fines capsa = regionis_capsa(p, n);
+      s32 distantia;
+      s32 x;
+      s32 y;
+
+    si (capsa.latitudo == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (y = capsa.y - AMBITUS_LATITUDO;
+        y < capsa.y + (s32)capsa.altitudo + AMBITUS_LATITUDO; y++)
+    {
+        per (x = capsa.x - AMBITUS_LATITUDO;
+            x < capsa.x + (s32)capsa.latitudo + AMBITUS_LATITUDO; x++)
+        {
+            si (   y < ZEPHYRUM || y >= (s32)quadrum->altitudo
+                || x < sectio_x
+                || x - sectio_x >= (s32)quadrum->latitudo)
+            {
+                perge;
+            }
+            distantia = regionis_distantia(p, n, x, y);
+            si (   distantia == ZEPHYRUM || distantia > AMBITUS_OBSCURI
+                || in_rima(p, n, x, y))
+            {
+                perge;
+            }
+            pixelum_ponere(quadrum->pixela
+                + (y * (s32)quadrum->latitudo + x - sectio_x) * IV,
+                distantia <= AMBITUS_CLARI ? AMBITUS_INDEX_CLARUS
+                                            : AMBITUS_INDEX_OBSCURUS);
+        }
+    }
+}
+
+/* quadrum partis visae curare: indices prospectus per palettam, et
+ * ambitum rei sub indice. VERUM si quid mutatum */
 interior b32
 quadrum_curare (
     ScaenaLatusMontatio* m)
@@ -440,13 +598,22 @@ quadrum_curare (
         m->quadrum.altitudo  = ZEPHYRUM;
         redde VERUM;
     }
-    si (   m->quadrum.pixela && m->quadrum.latitudo == latitudo
+    pixela = m->quadrum.pixela;
+    si (   pixela && m->quadrum.latitudo == latitudo
         && m->quadrum.altitudo == altitudo)
     {
-        redde FALSUM;
+        si (m->quadri_super == m->super)
+        {
+            redde FALSUM;
+        }
+        /* res alia sub indice: pixela eadem rescribuntur */
     }
-    pixela = (i8*)piscina_allocare(m->piscina_prospectus,
-        (memoriae_index)latitudo * altitudo * IV);
+    alioquin
+    {
+        pixela = (i8*)piscina_allocare(m->piscina_prospectus,
+            (memoriae_index)latitudo * altitudo * IV);
+    }
+    m->quadri_super      = m->super;
     m->quadrum.pixela    = pixela;
     m->quadrum.latitudo  = pixela ? latitudo : ZEPHYRUM;
     m->quadrum.altitudo  = pixela ? altitudo : ZEPHYRUM;
@@ -461,13 +628,14 @@ quadrum_curare (
             /* lector indices supra XV recusat */
             i8 k = m->prospectus.indices[y * GRAPHIS_LATITUDO + x
                 + (i32)d.sectio_x];
-            i8* p = pixela + (y * latitudo + x) * IV;
 
-            p[ZEPHYRUM]  = AQUINAS_PALETTE[k & 0x0F][ZEPHYRUM];
-            p[I]         = AQUINAS_PALETTE[k & 0x0F][I];
-            p[II]        = AQUINAS_PALETTE[k & 0x0F][II];
-            p[III]       = 255;
+            pixelum_ponere(pixela + (y * latitudo + x) * IV, k & 0x0F);
         }
+    }
+    si (m->super >= I && m->super <= m->prospectus.rerum)
+    {
+        ambitum_pingere(&m->prospectus, m->super, d.sectio_x,
+            &m->quadrum);
     }
     redde VERUM;
 }
@@ -1011,6 +1179,74 @@ nuntium_pingere (
         altitudo - MARGO_Y, corpus, COLOR_TEXT_DIM);
 }
 
+interior ColorMandati
+color_palettae (
+    i32 index)
+{
+    ColorMandati cm;
+
+    cm.genus = COLOR_MANDATI_RGBA;
+    cm.valor = color_ad_pixelum(color_ex_rgb(
+        AQUINAS_PALETTE[index][ZEPHYRUM], AQUINAS_PALETTE[index][I],
+        AQUINAS_PALETTE[index][II]));
+    redde cm;
+}
+
+/* titulus rei sub indice in capsa iuxta eam: super ambitum, aut sub
+ * eo si supra locus deest; intra picturam coactus. Nihil si res in
+ * parte visa non est aut capsa in picturam non cadit */
+interior vacuum
+signum_rei_pingere (
+    constans ScaenaLatusMontatio* m,
+             constans Dispositio* d,
+                         Mandata* md)
+{
+    chorda titulus  = m->prospectus.res[m->super - I].titulus;
+     Fines capsa    = regionis_capsa(&m->prospectus, m->super);
+     Fines f;
+
+    f = fines(ZEPHYRUM, ZEPHYRUM, (s32)titulus.mensura
+        * LITTERA_LATITUDO + II * SIGNI_LIMBUS, LITTERA_ALTITUDO
+        + II * SIGNI_LIMBUS);
+    si (   capsa.latitudo == ZEPHYRUM
+        || capsa.x + (s32)capsa.latitudo <= d->sectio_x
+        || capsa.x >= d->sectio_x + (s32)d->pictura.latitudo
+        || capsa.y >= (s32)d->pictura.altitudo
+        || f.latitudo > d->pictura.latitudo
+        || f.altitudo > d->pictura.altitudo)
+    {
+        redde;
+    }
+    f.x = capsa.x - d->sectio_x
+        + ((s32)capsa.latitudo - (s32)f.latitudo) / II;
+    f.y = capsa.y - AMBITUS_LATITUDO - (s32)f.altitudo;
+    si (f.y < ZEPHYRUM)
+    {
+        f.y = capsa.y + (s32)capsa.altitudo + AMBITUS_LATITUDO;
+    }
+    si (f.y + (s32)f.altitudo > (s32)d->pictura.altitudo)
+    {
+        f.y = (s32)d->pictura.altitudo - (s32)f.altitudo;
+    }
+    si (f.x + (s32)f.latitudo > (s32)d->pictura.latitudo)
+    {
+        f.x = (s32)d->pictura.latitudo - (s32)f.latitudo;
+    }
+    si (f.x < ZEPHYRUM)
+    {
+        f.x = ZEPHYRUM;
+    }
+    f.x += d->pictura.x;
+    f.y += d->pictura.y;
+    /* colores ambitus, non thematis: in pictura quavis legitur */
+    mandata_rectangulum(md, f, color_palettae(AMBITUS_INDEX_CLARUS),
+        VERUM);
+    mandata_rectangulum(md, f, color_palettae(AMBITUS_INDEX_OBSCURUS),
+        FALSUM);
+    mandata_textus(md, f.x + SIGNI_LIMBUS, f.y + SIGNI_LIMBUS, titulus,
+        FONS_PARVUS, color_palettae(AMBITUS_INDEX_OBSCURUS));
+}
+
 /* latus totum (verum aut hospitatum) */
 interior vacuum
 latus_pingere (
@@ -1118,6 +1354,11 @@ latus_pingere (
         mandata_imago(md, m->quadri_titulus, fines(d.pictura.x,
             d.pictura.y, (s32)m->quadrum.latitudo,
             (s32)m->quadrum.altitudo));
+        si (   m->lectus && m->super >= I
+            && m->super <= m->prospectus.rerum)
+        {
+            signum_rei_pingere(m, &d, md);
+        }
     }
     si (!m->lectus)
     {

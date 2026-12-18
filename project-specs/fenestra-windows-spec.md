@@ -126,7 +126,8 @@ Each one ends with something to look at, and a stop for Fran.
    2026-12-17 (lib/clipboard_platform.worklog.md): `bin/pictor`, by
    `tools/windows/instrumentum_struere.sh pictor`.
 5. Then, in whatever order Fran wants: scriba, terminale, vicus and
-   `$world`.
+   `$world`. `$world` BUILT 2026-12-17 as its own program,
+   `bin/ambulator` (lib/ambulator.worklog.md).
 
 ## VI. Risks
 
@@ -145,8 +146,9 @@ Each one ends with something to look at, and a stop for Fran.
    Ctrl+Shift in terminale and vicus, where Ctrl belongs to the
    program inside. Not needed until step 4. ANSWERED by Fran
    2026-12-17: "can use ctrl as cmd". The function is
-   `clavis_brevitatis_tenta`; pictor and schirmata ask it, and nothing
-   there used Ctrl otherwise. In vicus and the terminal Cmd becomes
+   `clavis_brevitatis_tenta`; pictor and schirmata ask it. Schirmata's
+   own uses of Ctrl, the prefix Ctrl+A and Ctrl+Shift+arrows for pages,
+   do not clash with them. In vicus and the terminal Cmd becomes
    Ctrl+Shift (Fran, same day: "ctrl-shift makes sense for those cases
    when we need it"). Left for step 5, where Ctrl is taken:
 

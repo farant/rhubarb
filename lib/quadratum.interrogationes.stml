@@ -15,7 +15,7 @@
 
   <interrogatio genus="cur">
     <quaestio! (>why does the square listen to every gamepad, not only seat 0?
-    <responsum symbolum="quadratum_promovere quadratum_notitiam_accipere" via="lib/quadratum.c">On
+    <responsum symbolum="moderamen_lusor_intentum ModeramenLusor" via="lib/moderamen_lusor.c">On
       Windows an unused XInput slot can report a pad that is connected
       and always silent. Each seat keeps its own reading and the longest
       intent wins, so a silent one never blocks the real pad.</responsum>

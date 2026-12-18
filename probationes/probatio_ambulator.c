@@ -1,0 +1,421 @@
+/* probatio_ambulator.c - mundus moderamine ductus, sine fenestra
+ *
+ * Volumen temporarium: locus verus (planum.glb), personae II, casa
+ * (prospectus II) et ostium iuxta initium; horologium fictum, notitiae
+ * moderaminis fictae. Latus ipsum probatio_mundus_latus probat: hic
+ * solum quid bullae et baculus ei dicant. */
+#include "latina.h"
+#include "piscina.h"
+#include "chorda.h"
+#include "internamentum.h"
+#include "insula.h"
+#include "filum.h"
+#include "thema.h"
+#include "volumen.h"
+#include "eventus.h"
+#include "statuae_repositorium.h"
+#include "mundus_latus.h"
+#include "mundus_ostia.h"
+#include "scaena.h"
+#include "scaena_repositorium.h"
+#include "scaena_latus.h"
+#include "moderamen.h"
+#include "ambulator.h"
+#include "credo.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define LATITUDO 960
+#define ALTITUDO 540
+#define PLENUM   32767
+#define QUADRUM  XVI
+
+#define VIA_LAPIDIS "probationes/fixa/statuae/lapis.glb"
+#define VIA_FUNGI   "probationes/fixa/statuae/fungus.glb"
+#define VIA_PLANI   "probationes/fixa/statuae/planum.glb"
+#define VIA_CASAE   "apps/scaena/loci/casa.scaena.stml"
+
+#define BITUS(k)  ((i32)I << (k))
+
+nomen structura {
+      Volumen* volumen;
+    Ambulator  a;
+          s64  hora;
+} Orbis;
+
+interior s64
+_nunc (
+    vacuum* ctx)
+{
+    redde ((Orbis*)ctx)->hora;
+}
+
+interior chorda
+_ch (
+        CredoContextus* c,
+    constans character* textus)
+{
+    redde chorda_ex_literis(textus, c->piscina);
+}
+
+interior chorda
+_fons_plagularum (
+    constans character* directorium,
+                chorda  titulus,
+               Piscina* piscina)
+{
+    character via[CXXVIII];
+
+    (vacuum)sprintf(via, "%s/%.*s.stml", directorium,
+        (integer)titulus.mensura, (constans character*)titulus.datum);
+    redde filum_legere_totum(via, piscina);
+}
+
+interior chorda
+_fons_picturarum (
+     chorda  titulus,
+     vacuum* contextus,
+    Piscina* piscina)
+{
+    (vacuum)contextus;
+    redde _fons_plagularum("apps/scaena/loci", titulus, piscina);
+}
+
+interior chorda
+_fons_partium (
+     chorda  titulus,
+     vacuum* contextus,
+    Piscina* piscina)
+{
+    (vacuum)contextus;
+    redde _fons_plagularum("graphis/res", titulus, piscina);
+}
+
+interior b32
+_casam_addere (
+    CredoContextus* c,
+           Volumen* v)
+{
+    ScaenaFructus f = scaena_struere(filum_legere_totum(VIA_CASAE,
+        c->piscina), _fons_picturarum, _fons_partium, NIHIL,
+        c->piscina);
+              i32 k;
+
+    per (k = ZEPHYRUM; f.successus && k < f.numerus; k++)
+    {
+        si (!scaena_addere(v, f.prospectus[k].titulus,
+            scaena_scribere(&f.prospectus[k], c->piscina)))
+        {
+            redde FALSUM;
+        }
+    }
+    redde f.successus;
+}
+
+interior b32
+_pulsus (
+    Orbis* w)
+{
+    w->hora += QUADRUM;
+    redde ambulator_pulsare(&w->a);
+}
+
+interior vacuum
+_pulsus_multi (
+    Orbis* w,
+      i32  numerus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        (vacuum)_pulsus(w);
+    }
+}
+
+interior vacuum
+_notitiam (
+                    Orbis* w,
+    ModeramenNotitiaGenus  genus,
+                      i32  bullae,
+                      s16  x,
+                      s16  y)
+{
+    ModeramenNotitia n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus              = genus;
+    n.lectio.bullae      = bullae;
+    n.lectio.sinister_x  = x;
+    n.lectio.sinister_y  = y;
+    ambulator_notitiam_accipere(&w->a, &n);
+}
+
+interior vacuum
+_baculum (
+    Orbis* w,
+      s16  x,
+      s16  y)
+{
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, x, y);
+    (vacuum)_pulsus(w);
+}
+
+/* bullam premere et solvere, pulsu nullo interposito */
+interior vacuum
+_bullam (
+    Orbis* w,
+      i32  bulla)
+{
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, BITUS(bulla), ZEPHYRUM,
+        ZEPHYRUM);
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+}
+
+interior b32
+_clavem (
+           Orbis* w,
+        clavis_t  clavis,
+    EventusCodex  codex)
+{
+    Eventus e;
+
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.genus                = EVENTUS_CLAVIS_DEPRESSUS;
+    e.datum.clavis.clavis  = clavis;
+    e.datum.clavis.codex   = codex;
+    redde ambulator_eventum_accipere(&w->a, &e);
+}
+
+interior b32
+_campus (
+                 Orbis* w,
+    constans character* titulus,
+    constans character* valor)
+{
+    chorda* a = insula_ramus_attributum(&w->a.latus.ramus, titulus);
+
+    redde valor ? (a && chorda_aequalis_literis(*a, valor)) : !a;
+}
+
+interior Orbis*
+_orbem (
+        CredoContextus* c,
+    constans character* praefixum)
+{
+                  Orbis* w;
+       MundusLatusPorta  porta;
+
+    thema_initiare();
+    w = (Orbis*)piscina_allocare(c->piscina, magnitudo(Orbis));
+    memset(w, ZEPHYRUM, magnitudo(Orbis));
+    w->hora     = 100000;
+    w->volumen  = volumen_temporarium(c->piscina, praefixum);
+    si (   !w->volumen
+        || !statuae_addere_generis(w->volumen, _ch(c, "clearing"),
+               filum_legere_totum(VIA_PLANI, c->piscina),
+               STATUAE_GENUS_LOCUS)
+        || !statuae_addere(w->volumen, _ch(c, "lapis"),
+               filum_legere_totum(VIA_LAPIDIS, c->piscina))
+        || !statuae_addere(w->volumen, _ch(c, "mushroom man"),
+               filum_legere_totum(VIA_FUNGI, c->piscina))
+        || !_casam_addere(c, w->volumen))
+    {
+        redde NIHIL;
+    }
+    porta.nunc  = _nunc;
+    porta.ctx   = w;
+    si (!ambulator_aedificare(&w->a, c->piscina,
+        internamentum_creare(c->piscina), w->volumen, &porta, LATITUDO,
+        ALTITUDO))
+    {
+        redde NIHIL;
+    }
+    (vacuum)_pulsus(w);
+    _notitiam(w, MODERAMEN_NOTITIA_CONEXA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    redde w->a.latus.positum ? w : NIHIL;
+}
+
+interior vacuum
+_finire (
+    Orbis* w)
+{
+    ambulator_dimittere(&w->a);
+    volumen_claudere(w->volumen);
+}
+
+/* ostium iuxta personam, et inspectio voluminis */
+interior vacuum
+_ostium_ponere (
+        CredoContextus* c,
+                 Orbis* w,
+    constans character* scaena)
+{
+    MundusOstium o;
+
+    o.scaena             = _ch(c, scaena);
+    o.x_millesimae       = (s32)floor(
+        (f64)w->a.latus.corpus.x * 1000.0);
+    o.z_millesimae       = (s32)floor(
+        (f64)w->a.latus.corpus.z * 1000.0);
+    o.radius_millesimae  = 1500;
+    CREDO_VERUM(mundus_ostia_ponere(w->volumen, _ch(c, "clearing"), &o,
+        I));
+    w->hora += MUNDUS_LATUS_MORA_INSPECTIONIS;
+    (vacuum)_pulsus(w);
+}
+
+interior vacuum
+_sectio_ambulat (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, "ambulator_ambulat");
+      f32  x;
+      f32  z;
+
+    CREDO_NECESSE(w != NIHIL);
+    CREDO_GRADUS("nihil iussum, nihil mutatum: nihil pingendum");
+    CREDO_FALSUM(_pulsus(w));
+    CREDO_GRADUS("baculus dextrorsum: +x +z");
+    x = w->a.latus.corpus.x;
+    z = w->a.latus.corpus.z;
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, PLENUM, ZEPHYRUM);
+    CREDO_VERUM(_pulsus(w));
+    _pulsus_multi(w, XX);
+    CREDO_VERUM(w->a.latus.corpus.x > x + 0.5f);
+    CREDO_VERUM(w->a.latus.corpus.z > z + 0.5f);
+    CREDO_VERUM(w->a.per_moderamen);
+    CREDO_GRADUS("crux sursum: +x -z");
+    x = w->a.latus.corpus.x;
+    z = w->a.latus.corpus.z;
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_CRUX_SURSUM), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, XX);
+    CREDO_VERUM(w->a.latus.corpus.x > x + 0.5f);
+    CREDO_VERUM(w->a.latus.corpus.z < z - 0.5f);
+    CREDO_GRADUS("solutus sistit; seiunctum in cursu quoque");
+    _baculum(w, ZEPHYRUM, ZEPHYRUM);
+    CREDO_FALSUM(w->a.latus.corpus.movetur);
+    _baculum(w, -PLENUM, ZEPHYRUM);
+    CREDO_VERUM(w->a.latus.corpus.movetur);
+    _notitiam(w, MODERAMEN_NOTITIA_SEIUNCTA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_FALSUM(w->a.latus.corpus.movetur);
+    _finire(w);
+}
+
+interior vacuum
+_sectio_bullae (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, "ambulator_bullae");
+
+    CREDO_NECESSE(w != NIHIL);
+    CREDO_GRADUS("umeri personam, Y humum mutant");
+    _bullam(w, MODERAMEN_BULLA_UMERUS_DEXTER);
+    CREDO_VERUM(_campus(w, "persona", "lapis"));
+    _bullam(w, MODERAMEN_BULLA_UMERUS_SINISTER);
+    CREDO_VERUM(_campus(w, "persona", "mushroom man"));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_VERUM(_campus(w, "humus", "exemplaria"));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_VERUM(_campus(w, "humus", NIHIL));
+    CREDO_GRADUS("A sine ostio nihil; B numquam");
+    _bullam(w, MODERAMEN_BULLA_INFERA);
+    _bullam(w, MODERAMEN_BULLA_DEXTRA);
+    CREDO_FALSUM(mundus_latus_intus(&w->a.latus));
+    CREDO_GRADUS("Menu et Esc exeunt; littera non consumitur");
+    CREDO_FALSUM(w->a.exeundum);
+    CREDO_FALSUM(_clavem(w, 'w', EVENTUS_CODEX_LITTERAE + XXII));
+    CREDO_FALSUM(w->a.exeundum);
+    _bullam(w, MODERAMEN_BULLA_INITIUM);
+    CREDO_VERUM(w->a.exeundum);
+    w->a.exeundum = FALSUM;
+    CREDO_VERUM(_clavem(w, CLAVIS_EFFUGIUM, EVENTUS_CODEX_EFFUGIUM));
+    CREDO_VERUM(w->a.exeundum);
+    _finire(w);
+}
+
+interior vacuum
+_sectio_scaena (
+    CredoContextus* c)
+{
+                  Orbis* w = _orbem(c, "ambulator_scaena");
+    ScaenaLatusMontatio* s;
+                    i32  prior;
+                    i32  k;
+
+    CREDO_NECESSE(w != NIHIL);
+    s = &w->a.latus.scaena;
+    CREDO_GRADUS("signum manum ultimam sequitur");
+    _ostium_ponere(c, w, "hut-door");
+    CREDO_AEQUALIS_S32(w->a.latus.ostium_propinquum, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(strcmp(w->a.latus.signum, "[E]"), ZEPHYRUM);
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_AEQUALIS_S32(strcmp(w->a.latus.signum, "[A]"), ZEPHYRUM);
+    (vacuum)_clavem(w, 'x', EVENTUS_CODEX_LITTERAE + XXIII);
+    CREDO_AEQUALIS_S32(strcmp(w->a.latus.signum, "[E]"), ZEPHYRUM);
+    CREDO_VERUM(_pulsus(w));   /* signum pingendum */
+
+    CREDO_GRADUS("A intrat; baculus iam inclinatus nihil eligit");
+    _baculum(w, ZEPHYRUM, PLENUM);
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_INFERA), ZEPHYRUM, PLENUM);
+    CREDO_NECESSE(mundus_latus_intus(&w->a.latus));
+    _pulsus_multi(w, III);
+    CREDO_NECESSE(scaena_latus_valet(s));
+    CREDO_AEQUALIS_I32(s->super, ZEPHYRUM);
+
+    CREDO_GRADUS("deorsum proxima, semel per inclinationem");
+    _baculum(w, ZEPHYRUM, ZEPHYRUM);
+    _baculum(w, ZEPHYRUM, -PLENUM);
+    CREDO_AEQUALIS_I32(s->super, I);
+    _pulsus_multi(w, V);
+    CREDO_AEQUALIS_I32(s->super, I);
+    _baculum(w, ZEPHYRUM, ZEPHYRUM);
+    _baculum(w, PLENUM, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(s->super, II);
+    _baculum(w, ZEPHYRUM, PLENUM);   /* directe in contrarium */
+    CREDO_AEQUALIS_I32(s->super, I);
+    _baculum(w, ZEPHYRUM, ZEPHYRUM);
+
+    CREDO_GRADUS("res 'door' eligitur, A eam tangit: foras");
+    prior = s->prospectus.rerum;
+    per (k = ZEPHYRUM; k < prior && !chorda_aequalis_literis(
+        s->prospectus.res[s->super - I].titulus, "door"); k++)
+    {
+        _baculum(w, ZEPHYRUM, -PLENUM);
+        _baculum(w, ZEPHYRUM, ZEPHYRUM);
+    }
+    _bullam(w, MODERAMEN_BULLA_INFERA);
+    CREDO_FALSUM(mundus_latus_intus(&w->a.latus));
+    _pulsus_multi(w, II);
+    CREDO_FALSUM(w->a.latus.corpus.movetur);
+
+    CREDO_GRADUS("scaena absens: monitum, A relinquit");
+    _ostium_ponere(c, w, "nusquam");
+    _bullam(w, MODERAMEN_BULLA_INFERA);
+    CREDO_NECESSE(mundus_latus_intus(&w->a.latus));
+    (vacuum)_pulsus(w);
+    CREDO_AEQUALIS_S32(strcmp(s->monitum, "A: go back"), ZEPHYRUM);
+    _bullam(w, MODERAMEN_BULLA_INFERA);
+    CREDO_FALSUM(mundus_latus_intus(&w->a.latus));
+    _finire(w);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "bullae", _sectio_bullae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scaena", _sectio_scaena, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("ambulator", SECTIONES);
+}

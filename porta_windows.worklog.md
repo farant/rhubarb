@@ -1422,3 +1422,10 @@ reopened: the picture is kept. probatio_pictor_montatio builds here now
 -volumen FILE and -servus http://127.0.0.1:9; without them it uses
 pictor.volumen in the working folder and the house server, though it
 only connects once signed in.
+
+## 2026-12-17 - $world
+
+bin/ambulator is $world as its own program (lib/ambulator.worklog.md).
+tools/mundus_volumen.sh makes a world to walk in from the repository,
+on both systems. The five tools it needs (plastica, mundus, scaena,
+statuae, graphis) built here unchanged.

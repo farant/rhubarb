@@ -32,6 +32,9 @@ nomen structura {
 #define MODERAMEN_ACTIO_AGERE    I     /* bulla infera: A, crux */
 #define MODERAMEN_ACTIO_REDIRE   II    /* bulla dextra: B, circulus */
 #define MODERAMEN_ACTIO_INDEX    IV    /* initium: menu, options */
+#define MODERAMEN_ACTIO_PRIOR    VIII  /* umerus sinister: LB, L1 */
+#define MODERAMEN_ACTIO_PROXIMA  XVI   /* umerus dexter: RB, R1 */
+#define MODERAMEN_ACTIO_MODUS    XXXII /* bulla supera: Y, triangulum */
 
 /* Directio ex quattuor partibus tentis (crux, aut claves sagittarum):
  * longitudo 0 aut 1 */

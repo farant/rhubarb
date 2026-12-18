@@ -1,0 +1,64 @@
+# ambulator - worklog
+
+## 2026-12-17 - $world as its own program (issue 00634, item 7)
+
+The world had only ever run inside vicus. `ambulator` mounts the same
+pane (`mundus_latus`) on the root of a repository of its own and gives
+it the whole screen; `tools/ambulator.c` is the window, the pad and the
+clock, on the pattern of `tools/quadratum.c`. No shell (testa): the
+loop needs the pad every frame, a run without a window, and a way to
+leave from a button.
+
+Decisions:
+
+- The pad speaks to the pane in two ways. Direction goes through a new
+  call, `mundus_latus_intentum_ponere`, because it lasts. Buttons go in
+  as the pane's own keys through the dispatcher, so the writer, the
+  action and the recomposition are exactly those of the keyboard.
+- The stick has one walking speed, as `mundus` ignores the length of
+  the intent. A slower walk for a half-pushed stick would also need a
+  slower walk cycle, or the feet slide.
+- In a scene the stick steps through the things once per push (past
+  0.6, again only after falling under 0.3). The step is tracked in the
+  world too, so a stick still pushed at the doorway chooses nothing on
+  the other side.
+- The sign at a doorway follows the hand used last: [A] or [E].
+- The volume is only read. Character and ground choice live in memory
+  and die with the program.
+- The root element of the repository must be `<mundus/>`: the canon
+  comes from the pane's manifest and refuses any other.
+
+A fault found by the test: the pane resets its step clock when walking
+starts, which is right in vicus (a standing world ticks once a second)
+and cost a whole frame here, where it ticks always. It now resets only
+if the last tick is older than one walking tick (33 ms).
+
+Measured on the PC (all of it CPU work), table
+960 x 540 on a 3840 x 2160 screen: 11.5 ms a frame while walking -
+about 6.5 the world, 4.5 drawing the picture into the table, 0.5
+presenting - so it holds 60 a second with little to spare. The first
+frame takes 215 ms (level read, ground dithered). At 1920 x 1080 a
+frame is 31 ms. Frames in which nothing changed are not drawn.
+The Mac mini takes 6.3 ms a frame for the same walk, without a window.
+Both systems end it on the same spot; the ground is the same pixel for
+pixel, and 167 pixels of the character differ.
+
+The name: `bin/mundus` was taken by the level tool.
+
+Five plants, all red: a held stick that repeats; A that enters instead
+of touching; the step not tracked in the world; the clock always reset;
+the hand not cleared when focus is lost.
+
+Not seen: a real pad in this program (the tests use made-up entries);
+the program on a Mac screen.
+
+## 2026-12-17 — is it darker while walking?
+
+Fran on the television: the colour seems a little darker while moving
+and lightens on stopping. Compared five consecutive walking frames: the
+ground is the same pixel for pixel, only shifted by 2 or 3 pixels, and
+the mean light differs by less than 0.1 %. The program does not darken
+anything. The dither (neighbouring pixels of very different lightness)
+moves 2-3 pixels 60 times a second; a slow panel, or the television's
+motion processing, can average it to another shade. Not settled which:
+try the television's game mode.

@@ -20,7 +20,7 @@
 #include "latina.h"
 #include "eventus.h"
 #include "moderamen.h"
-#include "moderamen_intentum.h"
+#include "moderamen_lusor.h"
 #include "tabula_pixelorum.h"
 
 #define QUADRATUM_COLORES  VI
@@ -34,9 +34,8 @@ nomen structura {
                   f32 altitudo;
                   i32 color;          /* index 0 .. COLORES - I */
                   b32 exeundum;       /* Escape, aut bulla indicis */
-                  i32 conexa;         /* moderamina conexa */
     /* interna */
-      ModeramenStatus sedes[MODERAMEN_SEDES_MAXIMAE];
+       ModeramenLusor lusor;
                   b32 tentae[IV];     /* dextra sinistra sursum
                                        * deorsum */
 } Quadratum;
