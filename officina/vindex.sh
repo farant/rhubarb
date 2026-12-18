@@ -18,6 +18,9 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: HOSPES_MATHEMATICA (-lm extra macOS; machinula sin, sqrt,
+# pow... vocat - in Linux libm seorsum stat; in macOS vacuum)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 declare -a INCLUDE_FLAGS=(
     "-I$RADIX_DIR/include"
@@ -108,7 +111,7 @@ src="$OFF_DIR/instrumenta/principalia/vindex.c"
 bin="$BUILD_DIR/vindex"
 if [ ! -f "$bin" ] || ! [ "$bin" -nt "$src" ] || [ -n "$(find $obj_files -newer "$bin" 2>/dev/null | head -1)" ]; then
     echo "  [vindex] vindex.c (principale)"
-    clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$src" $obj_files -o "$bin" || exit 1
+    clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$src" $obj_files $HOSPES_MATHEMATICA -o "$bin" || exit 1
 fi
 
 # canalis excubitoris: verdictum post-constructionem (tacet nisi stala)

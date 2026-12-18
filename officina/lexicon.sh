@@ -23,6 +23,9 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: HOSPES_MATHEMATICA (-lm extra macOS; machinula sin, sqrt,
+# pow... vocat - in Linux libm seorsum stat; in macOS vacuum)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 # radices inclusae ex aedile (vexilla_radices; numquam manu - ratchet
 # tools/radices_manu.tsv, vexilla_fumus VI)
@@ -59,6 +62,7 @@ LEXICON_BIN="$BUILD_DIR/lexicon"
 # nexus solum si stalum, atomice (tools/instrumentum_nectere.sh)
 source "$RADIX_DIR/tools/instrumentum_nectere.sh"
 instrumentum_nectere "$LEXICON_BIN" "$LEXICON_SRC" $obj_files -- \
-    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$LEXICON_SRC" $obj_files || exit 1
+    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$LEXICON_SRC" $obj_files \
+    $HOSPES_MATHEMATICA || exit 1
 
 cd "$RADIX_DIR" && exec "$LEXICON_BIN" "$@"

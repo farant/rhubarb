@@ -30,6 +30,9 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: HOSPES_MATHEMATICA (-lm extra macOS; machinula sin, sqrt,
+# pow... vocat - in Linux libm seorsum stat; in macOS vacuum)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 if [ $CELER -eq 1 ]; then
     GCC_FLAGS+=("-O2" "-flto")
@@ -93,7 +96,8 @@ INTERPRETARE_BIN="$BUILD_DIR/interpretare"
 source "$RADIX_DIR/tools/instrumentum_nectere.sh"
 instrumentum_nectere "$INTERPRETARE_BIN" "$INTERPRETARE_SRC" $obj_files \
     "$OFF_DIR"/instrumenta/*.h "$OFF_DIR"/instrumenta/principalia/*.h -- \
-    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$INTERPRETARE_SRC" $obj_files || exit 1
+    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$INTERPRETARE_SRC" $obj_files \
+    $HOSPES_MATHEMATICA || exit 1
 
 cd "$RADIX_DIR"
 exec "$INTERPRETARE_BIN" "$@"

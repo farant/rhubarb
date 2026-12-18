@@ -7796,3 +7796,54 @@ Not covered: no section carries the `nativum` tag yet (group 4), so
 counter greps credo's `--- OMISSA <title> (signum nativum) ---`
 line and has not been exercised by a real omission through the
 runner (credo_fumus exercises the omission itself, with `rete`).
+
+## 2026-12-17 - M6 I.5, group 2: launchers link libm off macOS
+
+INTENTIO: on Ubuntu every section of the lanceatores suite failed
+(0/30) because no launcher binary linked: `undefined reference` to
+sin, cos, sqrt, floor, pow, fmod, exp, ceil, log, log10, atan2 from
+officina_machinula.o. On macOS these live in libSystem; on Linux
+they are in libm and need `-lm`. `tools/hospes.sh` already carries
+the answer (`HOSPES_MATHEMATICA`: `-lm` off macOS, empty on macOS).
+- The nine launchers (colloquium, legatus, sonda, vindex,
+  census_nativus, cursor, fusor, interpretare, lexicon) source
+  tools/hospes.sh after tools/vexilla.sh and put
+  `$HOSPES_MATHEMATICA` at the end of their link line (five through
+  `instrumentum_nectere`, four through clang directly). On macOS
+  the word is empty, so the link line is the same as before.
+
+RELATIO:
+- Red first (measured before the change): Ubuntu lanceatores 0/30,
+  eleven undefined math symbols at the link of colloquium.sh and
+  interpretare.sh run by hand.
+- After: Ubuntu, no `undefined reference` in the whole run;
+  lanceatores 12/30 sections pass (was 0/30). Suite summary still
+  `15 praeteritae, 4 fractae, 1 omissae` because the suite counts
+  whole suites. Mac officina 20/20.
+- What the 18 remaining red sections are (none is a link failure):
+  1. Seven wait for group 4 (`nativum` tag): interpretare -nativum,
+     fasti nativa, valor ingens, productum et summa, angusta,
+     circulus, onera mensurae - each now prints "nativum recusatum:
+     hospes non arm64".
+  2. Nine "cursor ..." sections (sola, plagula, proles, decipula,
+     credo processus, sigillum, vendor, porta effusio, datum
+     absens). Measured on one (`cursor.sh -sola probatio_piscina`
+     by hand; the other eight are presumed the same, not run one
+     by one): the interpreter traps on `ferror`
+     ("DECIPULA (decipula vocata: ferror)"). Path: credo's memory
+     probe -> memoria_processus_legere
+     (lib/memoria_processus_posix.c:108, reads /proc) ->
+     filum_octeti_legere (lib/filum.c:523) -> ferror. The
+     machinula's libc table (officina_machinula.c, near line 4090)
+     has fopen/fclose/fread/fwrite/fseek/ftell/fgets/fputc but no
+     ferror. On the Mac the probe goes through Mach calls instead,
+     so the gap never showed; an interpreted program that calls
+     ferror would trap on the Mac too.
+  3. Two "cursor porta" sections refuse with "captare:
+     build/probationes/libradix.a vetustius quam
+     lib/vicus_applicatio.c - curre ./compile_tests.sh": the root
+     test library has never been built on the Ubuntu checkout
+     (root runner on Linux is task 6).
+
+Not covered: the launchers were exercised only through the suite
+and two by hand; `-celer` (LTO) links on Linux were not run.
