@@ -7962,3 +7962,48 @@ Not covered: `_viam_macos_solam` knows one naming rule
 macOS-only implementation named otherwise would not be found. The
 old derivation-based detection had no such limit on the Mac; the
 fixed lists show the two agree on today's tree.
+
+## 2026-12-18 - M6 I.5, group 5: a faulting interpreted child dies promptly on Linux
+
+INTENTIO: three "cursor" sections stayed red on Ubuntu after group
+3 (decipula, credo processus, proles; ledger note
+01MA5D6XMWD10C6Y7FN7GBGXQ6). All three run a credo process
+assertion under the interpreter: the child faults, the cursor
+turns the fault into a real signal (`_prolem_finire`: SIGSEGV for
+a memory fault, SIGABRT otherwise), the parent's credo polls
+`waitpid` for 5 s and reports what killed the child.
+- Cause (measured, Ubuntu on WSL2): the child DID raise its signal
+  at once, but took longer than 5 s to die, so credo killed it and
+  reported "KILL (mora excessa)". `/proc/sys/kernel/core_pattern`
+  there is a pipe (`|/wsl-capture-crash ...`), and for a piped
+  pattern the kernel does not honour `ulimit -c 0`: it streams a
+  core image of the whole interpreter (the loaded world) to the
+  handler before the process is gone.
+- officina/instrumenta/principalia/cursor.c: on Linux the child
+  calls `prctl(PR_SET_DUMPABLE, 0)` just before raising the signal.
+  No core image; the signal and the wait status are unchanged. Not
+  compiled on other hosts.
+
+RELATIO:
+- How it was found: probes on the Ubuntu checkout only (reverted):
+  the child printed "finit: signum 6" promptly while credo's loop
+  ran its full 5000 one-millisecond sleeps with waitpid returning
+  0. A separate probe showed nanosleep, waitpid(WNOHANG), fork and
+  the signal numbers all correct under the interpreter. `ulimit -c
+  0` changed nothing; the prctl line turned decipula into
+  "Receptus: ABRT" and probatio_credo_processus into "OMNIA
+  PRAETERIERUNT". A wrong lead on the way: the cursor's table
+  prints CPU time (133 ms), which made the 5 s wait look instant.
+- Green: Ubuntu full run - the three sections pass (proles too,
+  same cause); `OFFICINA SUMMA: 18 praeteritae, 1 fractae, 1
+  omissae`. Mac officina 20/20.
+- Left red on Ubuntu: lanceatores "cursor porta" and "cursor porta
+  sana" only - both refuse because build/probationes/libradix.a
+  has never been built on that checkout (root test runner on
+  Linux is task 6).
+
+Not covered: no test on the Mac can see this (the code is Linux
+only); the proof is the three Ubuntu sections. Native credo
+suites on WSL2 pay the same core-pipe cost when a child crashes,
+but their processes are small and they pass; not measured how
+close to the 5 s limit they come.

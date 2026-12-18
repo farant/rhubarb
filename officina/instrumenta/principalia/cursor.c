@@ -58,6 +58,9 @@
 #include <sys/wait.h>
 #include <sys/stat.h>
 #include <signal.h>
+#if defined(__linux__)
+#include <sys/prctl.h>
+#endif
 
 
 /* ==================================================
@@ -736,6 +739,15 @@ _prolem_finire (
         _exit((integer)(fructus->codex & (s64)CCLV));
     }
     signum = (fructus->genus == MACHINULA_VITIUM) ? SIGSEGV : SIGABRT;
+#if defined(__linux__)
+    /* M6 I.5: sine imagine nuclei. Ubi core_pattern fistula est (WSL2:
+     * '|/wsl-capture-crash'), nucleus RLIMIT_CORE 0 NON observat et
+     * imaginem TOTIUS interpretis (mundus onustus) per fistulam
+     * mittit: proles plus quam V secundas moriebatur, et
+     * CREDO_NON_RUIT parentis 'KILL (mora excessa)' pro signo vero
+     * legebat. Signum et status exitus immutata manent. */
+    (vacuum)prctl(PR_SET_DUMPABLE, 0L, 0L, 0L, 0L);
+#endif
     (vacuum)signal(signum, SIG_DFL);
     (vacuum)raise(signum);
     _exit(128 + signum);   /* si signum non occidit */
