@@ -175,3 +175,11 @@ new one over MUNDUS_TRANSITUS (0.12 s) instead of snapping.
   probatio_vicus_mundus behind the head limit. Do not cut gate output.
 - Plants: 24, all red after the non-unit rotation case was added (the
   two "ends do not mix" plants were green before it).
+
+## 2026-12-18 — `mundus_corpus_locare` made public
+
+The pose and placement of a body (cycle, cross-fade, feet at the
+body's place, scale, facing) moved out of `_corpus_pingere` into
+`mundus_corpus_locare`, unchanged, so the third-person view
+(mundus_oculus) places a body exactly as the fixed view does. The
+existing suite is the guard: it stayed green.

@@ -171,6 +171,25 @@ mundus_forma (
             Piscina* piscina);
 
 /*
+ * mundus_corpus_locare - corpus ut statuam locatam parare: positura
+ * (cyclus ambulandi aut quietis, transitus mixtus ut in
+ * mundus_quadrum_pingere) et locatio in mundo (pedes in loco
+ * corporis, scala formae, facies). Pictor quivis eam accipit.
+ *
+ * @locata:  scribitur; sphaerae NIHIL
+ * @piscina: matrices positurae in ea; vivant dum locata pingitur
+ *
+ * Redde: FALSUM si argumenta NIHIL, forma sine statua aut memoria
+ * deficit
+ */
+b32
+mundus_corpus_locare (
+    constans MundusCorpus* c,
+     constans MundusForma* forma,
+             StatuaLocata* locata,
+                  Piscina* piscina);
+
+/*
  * mundus_pixelum_puncti - pixelum mundi (integrum, deorsum
  * rotundatum) puncti mundi, visu fixo. Pixelum in quadro = hoc minus
  * origo quadri (mundus_quadri_origo).

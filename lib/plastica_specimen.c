@@ -628,6 +628,7 @@ plastica_specimen_pingere (
     visus.pixela_per_unitatem  = (f32)PLASTICA_SPECIMEN_CELLA
         * (1.0f - 2.0f * SPECIMEN_MARGO) / (2.0f * radius);
     locata.matrices  = matrices;
+    locata.sphaerae  = NIHIL;
     locata.locatio   = stereometria_identitas();
     per (columna = ZEPHYRUM; columna < ASPECTUUM; columna++)
     {
@@ -1114,6 +1115,7 @@ plastica_specimen_motus_pingere (
     visus.pixela_per_unitatem  = scala;
     locata.statua              = statua;
     locata.matrices            = matrices;
+    locata.sphaerae            = NIHIL;
     locata.locatio             = stereometria_identitas();
     per (cyclus = ZEPHYRUM; cyclus < statua->cyclorum; cyclus++)
     {

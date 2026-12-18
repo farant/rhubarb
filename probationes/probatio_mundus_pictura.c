@@ -306,6 +306,7 @@ _sectio_margo (
         statua_positura(s->locus, -I, 0.0f, m);
         locata.statua    = s->locus;
         locata.matrices  = m;
+        locata.sphaerae  = NIHIL;
         locata.locatio   = stereometria_identitas();
         visus            = mundus_visus(px - C, py - C);
         CREDO_NECESSE (statua_scaenam_pingere(&locata, I, &visus, CC,

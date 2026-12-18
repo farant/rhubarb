@@ -11,7 +11,10 @@
  *   mundus mappa <dispositio.stml> -o <via.png> [-nudus]
  *   mundus quadrum <dispositio.stml> -o <via.png> -locus "x z"
  *          [-locus "x z" ...]
+ *   mundus oculus <dispositio.stml> -o <via.png> -locus "x z"
+ *          [-locus "x z" ...] [-gyrus G] [-magnitudo "L A"]
  *
+ * condere:
  * condere: omnem dispositionem *.stml in DIR (ordinarium apps/mundus/
  * loci), ordine nominum: locum nudum (GLB, attributum basis) legit,
   * sparsiones explicat, rem quamque (fons et semen) semel componit
@@ -61,6 +64,14 @@
  * vacua manet; si nusquam stare potest, exitus 1 et nihil scribitur.
  * Maximum XII loca.
  *
+ * oculus: ut quadrum, sed ex oculo libero post personam
+ * (mundus_oculus.h): quadrum totum perspectivum, Atkinson semel.
+ * -gyrus: quo oculus spectat (0 = ad -z, XC = ad +x; ordinarium
+ * CLXXX); persona eodem spectat. -magnitudo: pixela quadri
+ * (ordinarium 960 540). Quadra in columna una. Per quadrum
+ * imprimuntur partes pictae et praeteritae et tempora (ms, minimum
+ * ex V): pictura, redactio.
+ *
  * -volumen SEMPER nominandum; volumen absens creatur.
  *
  * Exitus: 0 bene; 1 refutatum (causa nominata); 2 usus.
@@ -90,6 +101,7 @@
 #include "mundus_solum.h"
 #include "mundus.h"
 #include "mundus_pictura.h"
+#include "mundus_oculus.h"
 #include "mundus_locus.h"
 #include "mundus_ostia.h"
 #include "mundus_mappa.h"
@@ -98,7 +110,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
+#define OCULI_LATITUDO     960
+#define OCULI_ALTITUDO     540
+#define OCULI_LATUS_MAXIMUM 4096
+#define OCULI_GYRUS        180.0f
+#define OCULI_REPETITIONES V
 #define LOCI_ORDINARII     "apps/mundus/loci"
 #define BASIS_ORDINARIA    "probationes/fixa/statuae/planum.glb"
 #define PERSONA_ORDINARIA  "probationes/fixa/statuae/fungus.glb"
@@ -123,7 +141,10 @@ usum_imprimere (vacuum)
         " [-locus \"x z\"] [-gyrus G]\n"
         "      mundus mappa <dispositio.stml> -o <via.png> [-nudus]\n"
         "      mundus quadrum <dispositio.stml> -o <via.png>"
-        " -locus \"x z\" [-locus \"x z\" ...]\n");
+        " -locus \"x z\" [-locus \"x z\" ...]\n"
+        "      mundus oculus <dispositio.stml> -o <via.png>"
+        " -locus \"x z\" [-locus \"x z\" ...] [-gyrus G]"
+        " [-magnitudo \"L A\"]\n");
     redde II;
 }
 
@@ -1238,6 +1259,175 @@ exsequi_quadra (
     redde ZEPHYRUM;
 }
 
+
+/* ==================================================
+ * oculus
+ * ================================================== */
+
+interior f64
+tempus_ms (
+    clock_t ab,
+    clock_t ad)
+{
+    redde (f64)(ad - ab) * 1000.0 / (f64)CLOCKS_PER_SEC;
+}
+
+interior s32
+exsequi_oculum (
+     constans character*  via,
+     constans character*  exitus,
+     constans character** loca,
+                    i32   locorum,
+                    f32   gyrus,
+                    i32   latitudo,
+                    i32   altitudo,
+                Piscina*  piscina)
+{
+       MundusLocusFructus  d;
+    MundusLocusInstructus  instructus;
+            StatuaFructus  persona;
+         MundusOculiLocus* paratus;
+         MundusOculiSitus  situs;
+             StatuaOculus  oculus;
+      StatuaScaenaPictura  pictura;
+           PiscinaNotatio  nota;
+                   Mundus  mundus;
+             MundusCorpus  corpus;
+              MundusForma  forma;
+               PngFructus  png;
+                    Imago  pagina;
+                   Statua* basis;
+                      b32  activi[XVI];
+                       i8* indices;
+           memoriae_index  pixela = (memoriae_index)latitudo
+               * altitudo;
+                  clock_t ante;
+                      f64 ms_picturae;
+                      f64 ms_dithering;
+                      f64 ms;
+                      f32 x[LOCA_MAXIMA];
+                      f32 z[LOCA_MAXIMA];
+                      i32 picta = ZEPHYRUM;
+                      i32 k;
+                      i32 n;
+                      b32 bene;
+
+    per (k = ZEPHYRUM; k < locorum; k++)
+    {
+        si (!locum_legere(loca[k], &x[k], &z[k]))
+        {
+            redde usum_imprimere();
+        }
+    }
+    thema_initiare();
+    si (   !dispositionem_legere(via, &d, piscina)
+        || !locum_instruere(via, &d, &basis, &instructus, piscina))
+    {
+        redde I;
+    }
+    persona = statua_glb_legere(
+        filum_legere_totum(PERSONA_ORDINARIA, piscina), piscina);
+    dithering_praeparare_omnes(activi);
+    memset(&mundus, ZEPHYRUM, magnitudo(mundus));
+    memset(&corpus, ZEPHYRUM, magnitudo(corpus));
+    mundus.solum     = mundus_solum_struere(instructus.statua,
+        piscina);
+    mundus.corpora   = &corpus;
+    mundus.corporum  = I;
+    corpus.radius    = MUNDUS_CORPORIS_RADIUS;
+    paratus          = mundus_oculi_locus_creare(instructus.statua,
+        piscina);
+    pagina.latitudo = latitudo;
+    pagina.altitudo = altitudo * locorum;
+    pagina.pixela    = (i8*)piscina_allocare(piscina,
+        (memoriae_index)pagina.latitudo * pagina.altitudo * IV);
+    indices          = (i8*)piscina_allocare(piscina, pixela);
+    si (   !persona.successus || !mundus.solum || !paratus
+        || !pagina.pixela || !indices)
+    {
+        fprintf(stderr, "mundus: persona '%s', tabula gressus aut"
+            " memoria deficit\n", PERSONA_ORDINARIA);
+        redde I;
+    }
+    forma = mundus_forma(persona.statua, piscina);
+    memset(pagina.pixela, 0xFF,
+        (memoriae_index)pagina.latitudo * pagina.altitudo * IV);
+    situs = mundus_oculi_situs(gyrus);
+    per (k = ZEPHYRUM; k < locorum; k++)
+    {
+        si (!mundus_corpus_ponere(&mundus, &corpus, x[k], z[k]))
+        {
+            fprintf(stderr, "oculus %u: (%.2f, %.2f): persona ibi"
+                " stare non potest\n", (insignatus)(k + I),
+                (f64)x[k], (f64)z[k]);
+            perge;
+        }
+        /* persona eodem spectat quo oculus: 0 = +z, crescit versus
+         * +x */
+        corpus.facies = (f32)fmod((f64)(180.0f - gyrus) + 720.0,
+            360.0);
+        ms_picturae   = -1.0;
+        ms_dithering  = -1.0;
+        bene            = mundus_oculum_ponere(&mundus, ZEPHYRUM,
+            forma.altitudo, &situs, &oculus);
+        per (n = ZEPHYRUM; bene && n < OCULI_REPETITIONES; n++)
+        {
+            nota = piscina_notare(piscina);
+            ante = clock();
+            bene  = mundus_oculi_scaenam_pingere(paratus, &mundus,
+                &forma, I, &oculus, latitudo, altitudo, &pictura,
+                piscina);
+            ms    = tempus_ms(ante, clock());
+            si (ms_picturae < 0.0 || ms < ms_picturae)
+            {
+                ms_picturae = ms;
+            }
+            ante  = clock();
+            bene  = bene && mundus_oculi_picturam_redigere(&pictura,
+                activi, CHARTA_PALETTAE, indices, piscina);
+            ms    = tempus_ms(ante, clock());
+            si (ms_dithering < 0.0 || ms < ms_dithering)
+            {
+                ms_dithering = ms;
+            }
+            piscina_reficere(piscina, nota);
+        }
+        si (!bene)
+        {
+            fprintf(stderr, "mundus: quadrum pingi non potuit\n");
+            redde I;
+        }
+        dithering_indices_ad_rgba(indices, pagina.pixela
+            + (memoriae_index)k * altitudo * latitudo * IV, latitudo,
+            altitudo);
+        imprimere("oculus %u: (%.2f, %.2f) altitudo %.2f, oculus"
+            " (%.2f, %.2f, %.2f) inclinatio %.1f; partes pictae %u,"
+            " praeteritae %u; pictura %.1f ms, redactio %.1f ms\n",
+            (insignatus)(k + I), (f64)x[k], (f64)z[k], (f64)corpus.y,
+            (f64)oculus.locus.x, (f64)oculus.locus.y,
+            (f64)oculus.locus.z, (f64)oculus.inclinatio,
+            (insignatus)pictura.partes_pictae,
+            (insignatus)pictura.partes_praeteritae, ms_picturae,
+            ms_dithering);
+        picta++;
+    }
+    si (!picta)
+    {
+        fprintf(stderr, "%s: persona in nullo loco dato stare"
+            " potest: nihil scriptum\n", via);
+        redde I;
+    }
+    png = imago_png_scribere(&pagina, exitus, piscina);
+    si (!png.successus)
+    {
+        fprintf(stderr, "mundus: PNG scribi non potest: %s\n", exitus);
+        redde I;
+    }
+    imprimere("%s: %u x %u\n", exitus, (insignatus)pagina.latitudo,
+        (insignatus)pagina.altitudo);
+    redde ZEPHYRUM;
+}
+
 externus constans ProvenientiaRelatio provenientia_mundus;
 
 nomen enumeratio {
@@ -1245,6 +1435,7 @@ nomen enumeratio {
     IMPERIUM_SPECIMEN,
     IMPERIUM_MAPPA,
     IMPERIUM_QUADRUM,
+    IMPERIUM_OCULUS,
     IMPERIA
 } Imperium;
 
@@ -1254,20 +1445,23 @@ principale (
     character** argv)
 {
     hic_manens constans character* constans IMPERIA_NOMINA[IMPERIA] = {
-        "condere", "specimen", "mappa", "quadrum"
+        "condere", "specimen", "mappa", "quadrum", "oculus"
     };
-    constans character* positivum  = NIHIL;
-    constans character* volumen    = NIHIL;
-    constans character* loci       = NIHIL;
-    constans character* exitus     = NIHIL;
-    constans character* gyrus      = NIHIL;
+    constans character* positivum       = NIHIL;
+    constans character* volumen         = NIHIL;
+    constans character* loci            = NIHIL;
+    constans character* exitus          = NIHIL;
+    constans character* gyrus           = NIHIL;
+    constans character* magnitudo_data  = NIHIL;
     constans character* loca[LOCA_MAXIMA];
                Piscina* piscina;
              character* finis;
-                   f64  gradus   = 0.0;
-                   b32  nudus    = FALSUM;
-                   b32  bene     = FALSUM;
-                   i32  locorum  = ZEPHYRUM;
+                   f64  gradus           = 0.0;
+                   f32  quadri_latitudo  = (f32)OCULI_LATITUDO;
+                   f32  quadri_altitudo  = (f32)OCULI_ALTITUDO;
+                   b32  nudus            = FALSUM;
+                   b32  bene             = FALSUM;
+                   i32  locorum          = ZEPHYRUM;
                    i32  imperium;
                integer  k;
                    s32  r        = I;
@@ -1329,6 +1523,10 @@ principale (
         {
             scopus = &gyrus;
         }
+        alioquin si (strcmp(argv[k], "-magnitudo") == ZEPHYRUM)
+        {
+            scopus = &magnitudo_data;
+        }
         si (scopus)
         {
             si (k + I >= argc || *scopus)
@@ -1360,6 +1558,10 @@ principale (
             bene = positivum && exitus && !volumen && !loci
                 && !locorum && !gyrus;
             frange;
+        casus IMPERIUM_OCULUS:
+            bene = positivum && exitus && !volumen && !loci
+                && locorum >= I && !nudus;
+            frange;
         ordinarius:
             bene = positivum && exitus && !volumen && !loci
                 && locorum >= I && !gyrus && !nudus;
@@ -1377,6 +1579,20 @@ principale (
             redde usum_imprimere();
         }
     }
+    si (imperium != IMPERIUM_OCULUS && magnitudo_data)
+    {
+        redde usum_imprimere();
+    }
+    si (   magnitudo_data
+        && (   !locum_legere(magnitudo_data, &quadri_latitudo,
+                   &quadri_altitudo)
+            || !(quadri_latitudo >= 1.0f)
+            || !(quadri_altitudo >= 1.0f)
+            || quadri_latitudo > (f32)OCULI_LATUS_MAXIMUM
+            || quadri_altitudo > (f32)OCULI_LATUS_MAXIMUM))
+    {
+        redde usum_imprimere();
+    }
     piscina = piscina_generare_dynamicum("mundus", M * M);
     commutatio (imperium)
     {
@@ -1391,6 +1607,11 @@ principale (
             frange;
         casus IMPERIUM_MAPPA:
             r = exsequi_mappam(positivum, exitus, nudus, piscina);
+            frange;
+        casus IMPERIUM_OCULUS:
+            r = exsequi_oculum(positivum, exitus, loca, locorum,
+                gyrus ? (f32)gradus : OCULI_GYRUS,
+                (i32)quadri_latitudo, (i32)quadri_altitudo, piscina);
             frange;
         ordinarius:
             r = exsequi_quadra(positivum, exitus, loca, locorum,

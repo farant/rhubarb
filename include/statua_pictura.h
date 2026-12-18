@@ -117,10 +117,38 @@ statua_pingere (
 
 #define STATUA_LOCATAE_MAXIMAE CCLV
 
+/* sphaera partem unam ambiens, in spatio RETIS (ante matricem nodi):
+ * positura quaevis eam servat */
+nomen structura {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 radius;
+} StatuaSphaera;
+
+/*
+ * statua_sphaerae_partium - sphaeras partium semel computare
+ *
+ * Una per partem (statua->partium), ordine partium: centrum capsae
+ * verticum partis, radius distantia maxima. Pars sine triangulis:
+ * radius 0 in origine.
+ *
+ * Redde: NIHIL si statua aut piscina NIHIL, aut memoria deficit
+ * (statua sine partibus: tabula unius elementi, non legenda)
+ */
+StatuaSphaera*
+statua_sphaerae_partium (
+    constans Statua* statua,
+            Piscina* piscina);
+
 nomen structura {
                 constans Statua* statua;
     constans StereometriaMatrix* matrices;  /* statua_positura */
              StereometriaMatrix  locatio;   /* statua -> mundus */
+    /* statua_sphaerae_partium aut NIHIL. Solus pictor oculi liberi
+     * eas legit: partem cuius sphaera tota extra visum iacet
+     * praeterit. NIHIL: partes omnes pinguntur. Pictura eadem est. */
+         constans StatuaSphaera* sphaerae;
 } StatuaLocata;
 
 nomen structura {
@@ -141,6 +169,10 @@ nomen structura {
                         * (> 1.0e20) */
     i32 latitudo;
     i32 altitudo;
+    /* pictor oculi liberi solus: partes tractatae, et partes per
+     * sphaeram suam praeteritae (pictores ceteri: 0) */
+    i32 partes_pictae;
+    i32 partes_praeteritae;
 } StatuaScaenaPictura;
 
 /*
@@ -222,6 +254,26 @@ nomen structura {
 } StatuaOculus;
 
 /*
+ * statua_oculi_axis - directio in MUNDO in quam oculus gyro et
+ * inclinatione datis spectat (longitudo I). Oculus qui punctum p ex
+ * distantia d spectat stat in p - axis * d.
+ */
+StereometriaVector
+statua_oculi_axis (
+    f32 gyrus,
+    f32 inclinatio);
+
+/*
+ * statua_lux_mundi - directio AD lucem in MUNDO quam lux visui affixa
+ * habet cum visus gyro et inclinatione datis spectat. Oculus liber
+ * cui haec datur facies illuminat ut visus ille fixus.
+ */
+StereometriaVector
+statua_lux_mundi (
+    f32 gyrus,
+    f32 inclinatio);
+
+/*
  * statua_oculus_proicere - punctum mundi -> pixelum picturae
  * (fractum; centrum pixeli (i, j) est (i + 0.5, j + 0.5)) et
  * distantia secundum axem visus
@@ -246,6 +298,12 @@ statua_oculus_proicere (
  * (ut statua_oculus_proicere); vacuum: valor immanis (> 1.0e20).
  * tectum ut statua_scaenam_pingere. Ubi duae statuae eandem
  * profunditatem habent, prior in tabula vincit.
+ *
+ * PARTES EXTRA VISUM: locata cui 'sphaerae' datae sunt partes suas
+ * praeterit quarum sphaera tota citra planum propinquum aut extra
+ * latus aliquod visus iacet. Sphaera sub matrice quae axes non
+ * rectos tenet cautius aestimatur. exitus->partes_pictae et
+ * partes_praeteritae numerant.
  *
  * Redde: FALSUM si oculus invalidus (non finitus, prope non > 0,
  * campus extra fines), exitus aut piscina NIHIL, numerus nimius, aut

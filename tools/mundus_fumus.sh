@@ -399,5 +399,30 @@ proba "quadrum nusquam" 1 "$B" quadrum "$L" -o "$T/q0.png" -locus "-500 -500"
 [ ! -e "$T/q0.png" ] || { echo "FRACTA: quadrum sine persona PNG scripsit"; fracta=$((fracta + 1)); }
 proba "quadrum dispositionis malae" 1 "$B" quadrum "$D/a_pratum.stml" -o "$T/x.png" -locus "29 31"
 
+# oculus: quadrum ex oculo libero post personam (mundus_oculus.h)
+proba "oculus sine -locus usus" 2 "$B" oculus "$L" -o "$T/o.png"
+proba "oculus sine -o usus" 2 "$B" oculus "$L" -locus "29 31"
+proba "oculus magnitudo mala usus" 2 "$B" oculus "$L" -o "$T/o.png" -locus "29 31" -magnitudo "0 9"
+proba "oculus magnitudo nimia usus" 2 "$B" oculus "$L" -o "$T/o.png" -locus "29 31" -magnitudo "9000 9"
+proba "quadrum cum -magnitudo usus" 2 "$B" quadrum "$L" -o "$T/o.png" -locus "29 31" -magnitudo "64 36"
+[ ! -e "$T/o.png" ] || { echo "FRACTA: usus oculus scripsit"; fracta=$((fracta + 1)); }
+proba "oculus unus" 0 "$B" oculus "$L" -o "$T/o1.png" -locus "29 31" -magnitudo "320 180"
+file "$T/o1.png" 2>/dev/null | grep -q "320 x 180" || { echo "FRACTA: oculus unus: PNG 320 x 180 abest"; fracta=$((fracta + 1)); }
+contine "oculus locum et partes dicit" "$T/out" "^oculus 1: (29.00, 31.00) altitudo 4\.[0-9]*, oculus (.*) inclinatio [0-9.-]*; partes pictae [0-9]*, praeteritae [0-9]*; pictura [0-9.]* ms, redactio [0-9.]* ms$"
+PR="$(sed -n 's/^oculus 1: .*praeteritae \([0-9]*\);.*$/\1/p' "$T/out")"
+[ "${PR:-0}" -gt 100 ] || { echo "FRACTA: oculus: partes extra visum non praeteritae (${PR:-nullae})"; fracta=$((fracta + 1)); }
+[ "$(non_alba "$T/o1.png" 0 90 320 180)" -gt 25000 ] || { echo "FRACTA: oculus: pars ima vacua"; fracta=$((fracta + 1)); }
+cp "$T/o1.png" "$T/o1_prima.png"
+proba "oculus iterum" 0 "$B" oculus "$L" -o "$T/o1.png" -locus "29 31" -magnitudo "320 180"
+cmp -s "$T/o1.png" "$T/o1_prima.png" || { echo "FRACTA: oculus non determinatus"; fracta=$((fracta + 1)); }
+proba "oculus gyro alio" 0 "$B" oculus "$L" -o "$T/o2.png" -locus "29 31" -gyrus 45 -magnitudo "320 180"
+cmp -s "$T/o2.png" "$T/o1.png" && { echo "FRACTA: oculus: gyrus nihil mutat"; fracta=$((fracta + 1)); }
+proba "oculi duo" 0 "$B" oculus "$L" -o "$T/o3.png" -locus "29 31" -locus "-500 -500" -locus "17.5 17.5" -magnitudo "320 180"
+file "$T/o3.png" 2>/dev/null | grep -q "320 x 540" || { echo "FRACTA: oculi: PNG 320 x 540 abest"; fracta=$((fracta + 1)); }
+contine "oculus ubi stare non licet" "$T/err" "^oculus 2: (-500.00, -500.00): persona ibi stare non potest$"
+[ "$(non_alba "$T/o3.png" 0 180 320 360)" -eq 0 ] || { echo "FRACTA: oculus: tabella II non vacua"; fracta=$((fracta + 1)); }
+proba "oculus nusquam" 1 "$B" oculus "$L" -o "$T/o0.png" -locus "-500 -500"
+[ ! -e "$T/o0.png" ] || { echo "FRACTA: oculus sine persona PNG scripsit"; fracta=$((fracta + 1)); }
+
 if [ "$fracta" -eq 0 ]; then echo "MUNDUS FUMUS: OMNIA BONA"; exit 0; fi
 echo "MUNDUS FUMUS: $fracta FRACTA"; exit 1
