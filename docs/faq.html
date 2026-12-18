@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1893 questions in 459 units · quomodo 975 · quid 274 · possumne 385 · cur 259</p>
+<p class="nota">1894 questions in 459 units · quomodo 976 · quid 274 · possumne 385 · cur 259</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -410,7 +410,7 @@
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictura">statua_pictura</a> <span class="nota">3</span></li>
+<li><a href="#statua_pictura">statua_pictura</a> <span class="nota">4</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
 <li><a href="#statuae_quadrum">statuae_quadrum</a> <span class="nota">4</span></li>
 <li><a href="#statuae_repositorium">statuae_repositorium</a> <span class="nota">3</span></li>
@@ -5626,6 +5626,8 @@
 <div class="responsum">The eye looks at the centre of the model's rest bounding sphere from far off; a resting model fits in the picture at any turn, with a margin. Positive gyrus turns the model's front to the viewer's right; positive inclinatio raises the eye, negative lowers it, and it is clamped to plus or minus STATUA_INCLINATIO_MAXIMA (85) so the model never flips. The default is gyrus 30, inclinatio 15 (three quarters, from the front), field of view 30 degrees on the shorter side. Light is one source from upper left fixed to the view plus ambient STATUA_LUX_FUNDI, one brightness per triangle; emissive materials ignore it.<br><span class="nota">symbolum <code>StatuaVisus</code> <code>STATUA_GYRUS_ORDINARIUS</code> <code>STATUA_INCLINATIO_ORDINARIA</code> <code>STATUA_INCLINATIO_MAXIMA</code> <code>STATUA_CAMPUS_GRADUS</code></span></div></li>
 <li id="statua_pictura-3"><span class="status">quomodo</span>how do I draw several placed models into one scene with a shared depth buffer?
 <div class="responsum">Use statua_scaenam_pingere: an array of StatuaLocata (statua, its posed matrices, and locatio, a matrix model to world), at most STATUA_LOCATAE_MAXIMAE (255). The view is parallel, no perspective: pixela_per_unitatem must be above 0, and origo_x / origo_y name the world pixel at the picture's top-left. Because nothing is centred, two pictures whose origins differ by whole pixels agree byte for byte on shared pixels, and their depths (exitus.profunditas, world units, larger = farther, above 1.0e20 where empty) can be compared - ground drawn once, a body drawn separately. exitus.tectum holds k for placed model k-1, 0 for nothing; on equal depth the earlier entry wins. statua_scaena_proicere maps a world point to its world pixel and depth.<br><span class="nota">symbolum <code>statua_scaenam_pingere</code> <code>StatuaLocata</code> <code>StatuaScaenaVisus</code> <code>StatuaScaenaPictura</code> <code>statua_scaena_proicere</code> <code>STATUA_LOCATAE_MAXIMAE</code> · via <a href="../project-specs/mundus-spec.md"><code>project-specs/mundus-spec.md</code></a></span></div></li>
+<li id="statua_pictura-4"><span class="status">quomodo</span>how do I draw placed models in perspective from a camera I can move freely?
+<div class="responsum">Use statua_scaenam_pingere_oculo with the same StatuaLocata array and a StatuaOculus: locus (eye position in the world), gyrus and inclinatio in degrees (the same rotations as the parallel scene: 0 / 0 looks towards -z, positive inclinatio looks down), campus (whole vertical field of view, 1 to 170 degrees), prope (near plane, above 0) and lux, the direction towards the light in the WORLD, so a face keeps its brightness while the eye turns (a zero vector attaches the light to the view, as the other painters do). The whole picture is drawn every call; nothing is kept. exitus.profunditas is the distance along the view axis in world units, above 1.0e20 where empty. statua_oculus_proicere maps a world point to a fractional pixel and that distance, and returns FALSUM for a point nearer than prope or behind the eye.<br><span class="nota">symbolum <code>statua_scaenam_pingere_oculo</code> <code>StatuaOculus</code> <code>statua_oculus_proicere</code> <code>STATUA_OCULI_CAMPUS_MINIMUS</code> <code>STATUA_OCULI_CAMPUS_MAXIMUS</code> · via <a href="../lib/statua_pictura.worklog.md"><code>lib/statua_pictura.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="statuae">statuae</h2>

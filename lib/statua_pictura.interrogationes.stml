@@ -50,4 +50,22 @@
       depth.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw placed models in perspective from a camera I can move freely?
+    <responsum symbolum="statua_scaenam_pingere_oculo StatuaOculus statua_oculus_proicere STATUA_OCULI_CAMPUS_MINIMUS STATUA_OCULI_CAMPUS_MAXIMUS" via="lib/statua_pictura.worklog.md">Use
+      statua_scaenam_pingere_oculo with the same StatuaLocata array and
+      a StatuaOculus: locus (eye position in the world), gyrus and
+      inclinatio in degrees (the same rotations as the parallel scene:
+      0 / 0 looks towards -z, positive inclinatio looks down), campus
+      (whole vertical field of view, 1 to 170 degrees), prope (near
+      plane, above 0) and lux, the direction towards the light in the
+      WORLD, so a face keeps its brightness while the eye turns (a zero
+      vector attaches the light to the view, as the other painters
+      do). The whole picture is drawn every call; nothing is kept.
+      exitus.profunditas is the distance along the view axis in world
+      units, above 1.0e20 where empty. statua_oculus_proicere maps a
+      world point to a fractional pixel and that distance, and returns
+      FALSUM for a point nearer than prope or behind the eye.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -79,3 +79,31 @@ at 40 ppu in 128x128: 0.1 ms.
 
 Plants, four red: origin scaled wrongly; depth inverted; back-face
 test inverted; cover byte always 1.
+
+## 2026-12-17 — free eye in perspective (`statua_scaenam_pingere_oculo`)
+
+Third painter, for a third-person view of mundus: placed models as in
+the parallel scene, but in perspective from an eye anywhere. Same
+rotations as the parallel scene (E = rot_x(inclinatio) * rot_y(gyrus)),
+so the same two angles look the same way in both.
+
+- Light: the light direction lived as a constant in eye space, which
+  is right for a fixed view and wrong for one that turns (the whole
+  world would change brightness with the camera). It is now a field of
+  `Tabula`; the new painter turns a WORLD direction into eye space.
+- Depth: the rasterizer needs a quantity linear on the screen, so it
+  works in z' = 1 - prope / w (za -1, zb -prope) and a last pass turns
+  covered pixels into distance along the view axis. No far plane.
+- No culling yet: every triangle is transformed.
+
+Measured on the Alienware (MSVC /O2), the real clearing, 34,714
+triangles, eye a few units above the grass, field of view 60:
+960x540 about 26-30 ms to draw + 16 ms Atkinson; 640x360 about 16-18
++ 7-9; 480x270 about 14 + 4. The floor of about 10 ms is the triangle
+transform, so skipping parts outside the view is the next gain. The
+eye must stay above the ground: from below the grass is a back face
+and is not drawn.
+
+Plants, nine red: aspect ignored; turn sign; eye position ignored;
+depth left raw; light stuck to the view; light not turned; point
+behind the eye accepted; field of view unchecked; cover byte always 1.
