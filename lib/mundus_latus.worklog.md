@@ -236,3 +236,23 @@ broken since 07903b45c (step IV, Ctrl for Cmd): `clavis_brevitatis`
 was missing, so probatio_ludus_tessera_vicus did not link on the Mac.
 The root run does not cover that suite, which is why nobody saw it.
 Both added; the suite passes on the mini.
+
+## 2026-12-18 - the card may paint the free view (GPU spec step 3)
+
+`mundus_latus_machinam_ponere(m, VERUM)` tells the pane that somebody
+else paints the 3D picture. Only the free view changes: the pane then
+does NOT run the CPU painter, draws a fully transparent rectangle
+where the picture would be, and offers the frame through
+`mundus_latus_scaena_machinae` (placed models, eye, the rectangle,
+background colour, and a generation number that grows whenever the
+level or the character is replaced, so the owner knows when to
+prepare models again). The doorway sign is still drawn into the 2D
+table, on top. The fixed view is untouched: it is a pre-dithered
+picture and stays on the CPU.
+
+The pane does not know pictrix. The walker owns the card and does the
+drawing; vicus never sets the switch and behaves as before.
+
+Test: section `machina` (hole instead of an image, scene contents,
+sign, generation, and the CPU picture byte-identical again after
+switching back).

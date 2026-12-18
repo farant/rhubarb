@@ -122,6 +122,33 @@ mundus_oculi_locus_creare (
             Piscina* piscina);
 
 /*
+ * mundus_oculi_locatas_parare - scaena extracta: locus et corpora ut
+ * tabula locatarum (data plana) quam pictor quivis accipit - pictor
+ * programmatus hic infra, machina graphica per statua_pictrix.
+ *
+ * locatae[0] locus est; deinde corpora ordine suo. Corpus cuius forma
+ * extra fines est aut statuam non habet omittitur; corpora ultra
+ * MUNDUS_OCULI_CORPORA_MAXIMA aut ultra capacitatem neque.
+ *
+ * @corpora: NIHIL licet; corpora[n] = index corporis locatae n (locus:
+ *           -1). Capacitas eadem.
+ * @piscina: matrices positurae corporum; vivant dum locatae pinguntur
+ *
+ * Redde: numerus locatarum; ZEPHYRUM si argumenta NIHIL, capacitas
+ * ZEPHYRUM aut memoria deficit
+ */
+i32
+mundus_oculi_locatas_parare (
+    constans MundusOculiLocus* locus,
+              constans Mundus* mundus,
+         constans MundusForma* formae,
+                          i32  formarum,
+                 StatuaLocata* locatae,
+                          i32  capacitas,
+                          s32* corpora,
+                      Piscina* piscina);
+
+/*
  * mundus_oculi_scaenam_pingere - gradus primus quadri: locus et
  * corpora in picturam unam
  *

@@ -163,3 +163,18 @@ Traps met:
 Not tried: more than a few dozen records per frame (no batching or
 instancing yet), textures with real mip chains judged by eye, a lost
 device, the Mac (no body there; step 7).
+
+## 2026-12-18 - step 3 additions
+
+For lib/statua_pictrix and the walker:
+- `pictrix_visum_ponere`: a viewport for `pictrix_pingere`, clamped
+  to the target, reset at the start of every frame. The game's 3D
+  picture sits inside a pane, not the whole window.
+- `pictrix_tabulae_locus`: where a rectangle of the 2D pixel table
+  lands on the target (the table is stretched over the window).
+- `PICTRIX_FACIES_POSTERIOR`: cull the front face, for mirrored
+  parts.
+- Depth compare is now GREATER, not GREATER_EQUAL (see
+  lib/statua_pictrix.worklog.md).
+- `stereometria_perspectiva_inversa` now lives in the maths library;
+  the demo's own three-line conversion is gone.

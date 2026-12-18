@@ -462,16 +462,9 @@ _exemplar_pingere (
     pictrix_magnitudo(cursus->pictrix, &latitudo, &altitudo);
     radius     = s->radius > 0.001f ? s->radius : 1.0f;
     distantia  = radius * 3.3f;
-    proiectio  = stereometria_perspectiva(CAMPUS_VISUS,
-        (f32)latitudo / (f32)altitudo, distantia - radius * 1.6f,
-        distantia + radius * 1.6f);
-    /* PROFUNDITAS INVERSA (regula VII): stereometria prope in -w,
-     * procul in +w ponit; machina prope in w, procul in 0 vult */
-    per (k = ZEPHYRUM; k < IV; k++)
-    {
-        proiectio.e[k * IV + II] = 0.5f * (proiectio.e[k * IV + III]
-            - proiectio.e[k * IV + II]);
-    }
+    /* PROFUNDITAS INVERSA (regula VII), sine plano longinquo */
+    proiectio  = stereometria_perspectiva_inversa(CAMPUS_VISUS,
+        (f32)latitudo / (f32)altitudo, distantia - radius * 1.6f);
     visus = stereometria_multiplicare(
         stereometria_translatio(stereometria_vector(0.0f, 0.0f,
             -distantia)),

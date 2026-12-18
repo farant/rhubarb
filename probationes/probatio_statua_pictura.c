@@ -1808,6 +1808,87 @@ _sectio_oculus_sphaerae (
     CREDO_MAIOR_I32 (pictae, XX);
 }
 
+/* tria quae pictor externus (machina graphica) ab oculo petit */
+interior vacuum
+_sectio_oculus_extra (
+    CredoContextus* c)
+{
+          StatuaOculus o = _oculus(3.0f, 2.0f, 7.0f, 40.0f, 25.0f);
+    StereometriaMatrix m;
+    StereometriaVector v;
+    StereometriaVector axis;
+         StatuaSphaera sphaera;
+
+    (vacuum)c;
+    CREDO_GRADUS ("matrix: punctum ante oculum in axe -z spatii oculi");
+    axis  = statua_oculi_axis(o.gyrus, o.inclinatio);
+    m     = statua_oculi_matrix(&o);
+    v     = stereometria_punctum_transformare(m,
+        stereometria_addere(o.locus, stereometria_scalare(axis, 5.0f)),
+        NIHIL);
+    CREDO_F32_PROXIMUS (v.x, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (v.y, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (v.z, -5.0f, 0.0001f);
+    v = stereometria_punctum_transformare(statua_oculi_matrix(NIHIL),
+        stereometria_vector(1.0f, 2.0f, 3.0f), NIHIL);
+    CREDO_F32_PROXIMUS (v.y, 2.0f, 0.0001f);
+
+    CREDO_GRADUS ("lux: nulla = visui affixa; mundi = in oculum versa");
+    o.lux  = stereometria_vector(0.0f, 0.0f, 0.0f);
+    v      = statua_oculi_lux(&o);
+    CREDO_F32_PROXIMUS (stereometria_longitudo(v), 1.0f, 0.0001f);
+    CREDO_VERUM (v.x < 0.0f && v.y > 0.0f && v.z > 0.0f);
+    axis   = v;
+    o.lux  = statua_lux_mundi(o.gyrus, o.inclinatio);
+    v      = statua_oculi_lux(&o);
+    CREDO_F32_PROXIMUS (v.x, axis.x, 0.0001f);
+    CREDO_F32_PROXIMUS (v.y, axis.y, 0.0001f);
+    CREDO_F32_PROXIMUS (v.z, axis.z, 0.0001f);
+    /* lux mundi recta sursum, oculus XC deorsum spectans: lux in
+     * oculum venit (+z spatii oculi) */
+    o      = _oculus(0.0f, 0.0f, 0.0f, 0.0f, 90.0f);
+    o.lux  = stereometria_vector(0.0f, 3.0f, 0.0f);
+    v      = statua_oculi_lux(&o);
+    CREDO_F32_PROXIMUS (v.z, 1.0f, 0.0001f);
+
+    CREDO_GRADUS ("sphaera: ante oculum intra, alibi extra");
+    o               = _oculus(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    m               = statua_oculi_matrix(&o);
+    sphaera.x       = 0.0f;
+    sphaera.y       = 0.0f;
+    sphaera.z       = -10.0f;
+    sphaera.radius  = 1.0f;
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.z = 10.0f;      /* post oculum */
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.z = -10.0f;
+    sphaera.x = 40.0f;      /* longe dextrorsum */
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.x = -40.0f;
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.x = 0.0f;
+    sphaera.y = 40.0f;
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    /* centrum extra, sed radius visum attingit: non praeteritur */
+    sphaera.y       = 0.0f;
+    sphaera.x       = 40.0f;
+    sphaera.radius  = 38.0f;
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    /* matrix sphaeram ante oculum fert */
+    sphaera.radius  = 1.0f;
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, C, C,
+        stereometria_translatio(stereometria_vector(-40.0f, 0.0f,
+            0.0f)), &sphaera));
+    /* pictura lata: latus dextrum latius patet */
+    sphaera.x = 12.0f;
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, CCC, C, m, &sphaera));
+    CREDO_FALSUM (statua_sphaera_extra_visum(NIHIL, C, C, m,
+        &sphaera));
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, ZEPHYRUM, C, m,
+        &sphaera));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quadratum", _sectio_quadratum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "profunditas", _sectio_profunditas, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1848,6 +1929,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "oculus_axis", _sectio_oculus_axis, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "oculus_sphaerae", _sectio_oculus_sphaerae, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_extra", _sectio_oculus_extra, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -228,6 +228,47 @@ pictrix_pingere (
     redde ZEPHYRUM;
 }
 
+vacuum
+pictrix_visum_ponere (
+    Pictrix* pictrix,
+        i32  x,
+        i32  y,
+        i32  latitudo,
+        i32  altitudo)
+{
+    (vacuum)pictrix;
+    (vacuum)x;
+    (vacuum)y;
+    (vacuum)latitudo;
+    (vacuum)altitudo;
+}
+
+b32
+pictrix_tabulae_locus (
+            constans Pictrix* pictrix,
+    constans TabulaPixelorum* tabula,
+                         i32  x,
+                         i32  y,
+                         i32  latitudo,
+                         i32  altitudo,
+                         i32* metae_x,
+                         i32* metae_y,
+                         i32* metae_latitudo,
+                         i32* metae_altitudo)
+{
+    (vacuum)pictrix;
+    (vacuum)tabula;
+    (vacuum)x;
+    (vacuum)y;
+    (vacuum)latitudo;
+    (vacuum)altitudo;
+    (vacuum)metae_x;
+    (vacuum)metae_y;
+    (vacuum)metae_latitudo;
+    (vacuum)metae_altitudo;
+    redde FALSUM;
+}
+
 i32
 pictrix_errores (
     constans Pictrix* pictrix)

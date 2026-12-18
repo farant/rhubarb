@@ -175,6 +175,59 @@ mundus_oculi_locus_creare (
     redde l;
 }
 
+i32
+mundus_oculi_locatas_parare (
+    constans MundusOculiLocus* locus,
+              constans Mundus* mundus,
+         constans MundusForma* formae,
+                          i32  formarum,
+                 StatuaLocata* locatae,
+                          i32  capacitas,
+                          s32* corpora,
+                      Piscina* piscina)
+{
+    constans MundusCorpus* c;
+                      i32  numerus = I;
+                      i32  k;
+
+    si (   !locus || !mundus || !locatae || !piscina
+        || capacitas == ZEPHYRUM
+        || (mundus->corporum && !mundus->corpora)
+        || (formarum && !formae))
+    {
+        redde ZEPHYRUM;
+    }
+    locatae[ZEPHYRUM].statua    = locus->statua;
+    locatae[ZEPHYRUM].matrices  = locus->matrices;
+    locatae[ZEPHYRUM].sphaerae  = locus->sphaerae;
+    locatae[ZEPHYRUM].locatio   = stereometria_identitas();
+    si (corpora)
+    {
+        corpora[ZEPHYRUM] = -I;
+    }
+    per (k = ZEPHYRUM; k < mundus->corporum
+        && k < MUNDUS_OCULI_CORPORA_MAXIMA && numerus < capacitas; k++)
+    {
+        c = &mundus->corpora[k];
+        si (   c->forma < ZEPHYRUM || (i32)c->forma >= formarum
+            || !formae[c->forma].statua)
+        {
+            perge;
+        }
+        si (!mundus_corpus_locare(c, &formae[c->forma],
+                &locatae[numerus], piscina))
+        {
+            redde ZEPHYRUM;
+        }
+        si (corpora)
+        {
+            corpora[numerus] = (s32)k;
+        }
+        numerus++;
+    }
+    redde numerus;
+}
+
 b32
 mundus_oculi_scaenam_pingere (
     constans MundusOculiLocus* locus,
@@ -187,52 +240,42 @@ mundus_oculi_scaenam_pingere (
           StatuaScaenaPictura* exitus,
                       Piscina* piscina)
 {
-    constans MundusCorpus* c;
-             StatuaLocata* locatae;
-                       i8* dominus;
-           memoriae_index  pixela;
-           memoriae_index  p;
-                      i32  numerus = I;
-                      i32  k;
+    StatuaLocata* locatae;
+             s32* corpora;
+              i8* dominus;
+  memoriae_index  pixela;
+  memoriae_index  p;
+             i32  numerus;
+             i32  k;
 
-    si (   !locus || !mundus || !oculus || !exitus || !piscina
-        || (mundus->corporum && !mundus->corpora)
-        || (formarum && !formae))
+    si (!locus || !mundus || !oculus || !exitus || !piscina)
     {
         redde FALSUM;
     }
     locatae = (StatuaLocata*)piscina_allocare(piscina,
         ((memoriae_index)mundus->corporum + I)
             * magnitudo(StatuaLocata));
+    corpora = (s32*)piscina_allocare(piscina,
+        ((memoriae_index)mundus->corporum + I) * magnitudo(s32));
     /* dominus[n]: quid locata n in tectum scribat */
     dominus = (i8*)piscina_allocare(piscina,
         (memoriae_index)mundus->corporum + II);
-    si (!locatae || !dominus)
+    si (!locatae || !corpora || !dominus)
     {
         redde FALSUM;
     }
-    locatae[ZEPHYRUM].statua    = locus->statua;
-    locatae[ZEPHYRUM].matrices  = locus->matrices;
-    locatae[ZEPHYRUM].sphaerae  = locus->sphaerae;
-    locatae[ZEPHYRUM].locatio   = stereometria_identitas();
-    dominus[ZEPHYRUM]           = ZEPHYRUM;
-    dominus[I]                  = (i8)MUNDUS_OCULI_TECTUM_LOCI;
-    per (k = ZEPHYRUM; k < mundus->corporum
-        && k < MUNDUS_OCULI_CORPORA_MAXIMA; k++)
+    numerus = mundus_oculi_locatas_parare(locus, mundus, formae,
+        formarum, locatae, mundus->corporum + I, corpora, piscina);
+    si (numerus == ZEPHYRUM)
     {
-        c = &mundus->corpora[k];
-        si (   c->forma < ZEPHYRUM || (i32)c->forma >= formarum
-            || !formae[c->forma].statua)
-        {
-            perge;
-        }
-        si (!mundus_corpus_locare(c, &formae[c->forma],
-                &locatae[numerus], piscina))
-        {
-            redde FALSUM;
-        }
-        dominus[numerus + I] = (i8)(MUNDUS_OCULI_TECTUM_CORPORIS + k);
-        numerus++;
+        redde FALSUM;
+    }
+    dominus[ZEPHYRUM]  = ZEPHYRUM;
+    dominus[I]         = (i8)MUNDUS_OCULI_TECTUM_LOCI;
+    per (k = I; k < numerus; k++)
+    {
+        dominus[k + I] = (i8)(MUNDUS_OCULI_TECTUM_CORPORIS
+            + corpora[k]);
     }
     si (!statua_scaenam_pingere_oculo(locatae, numerus, oculus,
             latitudo, altitudo, exitus, piscina))

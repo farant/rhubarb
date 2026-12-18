@@ -80,4 +80,17 @@
       kinetic and start at the fixed view's turn.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let the graphics card paint the world pane's free view?
+    <responsum symbolum="mundus_latus_machinam_ponere mundus_latus_scaena_machinae MundusLatusScaenaMachinae" via="tools/ambulator.c">mundus_latus_machinam_ponere(m,
+      VERUM). In the free view the pane then leaves a transparent
+      rectangle where its picture would be and gives you the frame
+      through mundus_latus_scaena_machinae: the placed models, the
+      eye, the rectangle and the background colour. Draw them under
+      the 2D table (lib/statua_pictrix does it). When the generation
+      number in the answer changes, the models were replaced and
+      must be uploaded again. The fixed view is always painted by
+      the pane itself.</responsum>
+  </interrogatio>
+
 </interrogationes>

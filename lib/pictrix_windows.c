@@ -111,6 +111,10 @@ structura Pictrix {
                          i32  quadrum;        /* numerus quadri */
                          s32  horologium_apertum;   /* -1 nullum */
                          b32  in_quadro;
+                         i32  visus_x;        /* pictrix_visum_ponere */
+                         i32  visus_y;
+                         i32  visus_latitudo; /* 0: meta tota */
+                         i32  visus_altitudo;
                          i32  errores;
                    character  error[ERROR_MAXIMUS];
              ID3D11Texture2D* textura;
@@ -482,7 +486,8 @@ _mixtionem_creare (
         &descriptio, &p->mixtiones[locus])) ? VERUM : FALSUM;
 }
 
-/* profunditas inversa: propius = maius, ergo MAIUS AUT AEQUALE */
+/* profunditas inversa: propius = maius, ergo MAIUS; aequa non
+ * vincit (prior manet, ut in pictore programmato) */
 interior b32
 _profunditatem_creare (
     Pictrix* p,
@@ -495,7 +500,7 @@ _profunditatem_creare (
     descriptio.DepthWriteMask  =
         locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
         ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
-    descriptio.DepthFunc       = D3D11_COMPARISON_GREATER_EQUAL;
+    descriptio.DepthFunc       = D3D11_COMPARISON_GREATER;
     redde SUCCEEDED(ID3D11Device_CreateDepthStencilState(p->machina,
         &descriptio, &p->profunditates[locus])) ? VERUM : FALSUM;
 }
@@ -511,7 +516,9 @@ _faciem_creare (
     memset(&descriptio, ZEPHYRUM, magnitudo(descriptio));
     descriptio.FillMode               = D3D11_FILL_SOLID;
     descriptio.CullMode               = locus == PICTRIX_FACIES_AMBAE
-        ? D3D11_CULL_NONE : D3D11_CULL_BACK;
+        ? D3D11_CULL_NONE
+        : locus == PICTRIX_FACIES_POSTERIOR ? D3D11_CULL_FRONT
+        : D3D11_CULL_BACK;
     descriptio.FrontCounterClockwise  = TRUE;
     descriptio.DepthClipEnable        = TRUE;
     redde SUCCEEDED(ID3D11Device_CreateRasterizerState(p->machina,
@@ -1214,7 +1221,9 @@ pictrix_quadrum_incipere (
     ID3D11DeviceContext_ClearDepthStencilView(p->contextus,
         p->profundum_visum, D3D11_CLEAR_DEPTH, 0.0f, ZEPHYRUM);
     _horologia_quadrum_incipere(p);
-    p->in_quadro = VERUM;
+    p->in_quadro       = VERUM;
+    p->visus_latitudo  = ZEPHYRUM;
+    p->visus_altitudo  = ZEPHYRUM;
     redde VERUM;
 }
 
@@ -1987,6 +1996,13 @@ pictrix_pingere (
     visus.Width     = (FLOAT)p->latitudo;
     visus.Height    = (FLOAT)p->altitudo;
     visus.MaxDepth  = 1.0f;
+    si (p->visus_latitudo > ZEPHYRUM && p->visus_altitudo > ZEPHYRUM)
+    {
+        visus.TopLeftX  = (FLOAT)p->visus_x;
+        visus.TopLeftY  = (FLOAT)p->visus_y;
+        visus.Width     = (FLOAT)p->visus_latitudo;
+        visus.Height    = (FLOAT)p->visus_altitudo;
+    }
     ID3D11DeviceContext_OMSetRenderTargets(p->contextus, I, &p->meta,
         p->profundum_visum);
     ID3D11DeviceContext_RSSetViewports(p->contextus, I, &visus);
@@ -1998,6 +2014,70 @@ pictrix_pingere (
         }
     }
     redde pictae;
+}
+
+vacuum
+pictrix_visum_ponere (
+    Pictrix* p,
+        i32  x,
+        i32  y,
+        i32  latitudo,
+        i32  altitudo)
+{
+    si (!p)
+    {
+        redde;
+    }
+    p->visus_latitudo  = ZEPHYRUM;
+    p->visus_altitudo  = ZEPHYRUM;
+    si (   latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
+        || x >= p->latitudo || y >= p->altitudo)
+    {
+        redde;
+    }
+    p->visus_x         = x;
+    p->visus_y         = y;
+    p->visus_latitudo  = latitudo > p->latitudo - x
+        ? p->latitudo - x : latitudo;
+    p->visus_altitudo  = altitudo > p->altitudo - y
+        ? p->altitudo - y : altitudo;
+}
+
+b32
+pictrix_tabulae_locus (
+           constans Pictrix* p,
+    constans TabulaPixelorum* tabula,
+                        i32  x,
+                        i32  y,
+                        i32  latitudo,
+                        i32  altitudo,
+                        i32* metae_x,
+                        i32* metae_y,
+                        i32* metae_latitudo,
+                        i32* metae_altitudo)
+{
+    i32 lata;
+    i32 alta;
+    i32 dexter;
+    i32 imus_margo;
+
+    si (   !p || !tabula || !metae_x || !metae_y || !metae_latitudo
+        || !metae_altitudo || p->latitudo == ZEPHYRUM
+        || p->altitudo == ZEPHYRUM || tabula->latitudo == ZEPHYRUM
+        || tabula->altitudo == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    windows_metam_computare(p->latitudo, p->altitudo, tabula->latitudo,
+        tabula->altitudo, &lata, &alta);
+    /* margines singuli feruntur, ne rectangula vicina hient */
+    dexter           = (x + latitudo) * lata / tabula->latitudo;
+    imus_margo       = (y + altitudo) * alta / tabula->altitudo;
+    *metae_x         = x * lata / tabula->latitudo;
+    *metae_y         = y * alta / tabula->altitudo;
+    *metae_latitudo  = dexter - *metae_x;
+    *metae_altitudo  = imus_margo - *metae_y;
+    redde VERUM;
 }
 
 i32

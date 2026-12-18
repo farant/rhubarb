@@ -274,6 +274,36 @@ statua_lux_mundi (
     f32 inclinatio);
 
 /*
+ * Pro pictore qui extra hanc bibliothecam eandem picturam facit
+ * (statua_pictrix: machina graphica). Tria haec sunt quae pictor
+ * oculi liberi ipse adhibet, ergo ambo idem vident.
+ *
+ * statua_oculi_matrix: mundus -> spatium oculi (oculus NIHIL:
+ * identitas).
+ * statua_oculi_lux: directio AD lucem in SPATIO OCULI, longitudo I -
+ * lux oculi si data, aliter lux visui affixa.
+ * statua_sphaera_extra_visum: VERUM si sphaera sub matrice m (spatium
+ * retis -> spatium OCULI) tota citra planum propinquum aut extra
+ * latus aliquod visus iacet; oculus invalidus aut pictura vacua:
+ * FALSUM (nihil praeteritur).
+ */
+StereometriaMatrix
+statua_oculi_matrix (
+    constans StatuaOculus* oculus);
+
+StereometriaVector
+statua_oculi_lux (
+    constans StatuaOculus* oculus);
+
+b32
+statua_sphaera_extra_visum (
+     constans StatuaOculus* oculus,
+                       i32  latitudo,
+                       i32  altitudo,
+        StereometriaMatrix  m,
+    constans StatuaSphaera* sphaera);
+
+/*
  * statua_oculus_proicere - punctum mundi -> pixelum picturae
  * (fractum; centrum pixeli (i, j) est (i + 0.5, j + 0.5)) et
  * distantia secundum axem visus

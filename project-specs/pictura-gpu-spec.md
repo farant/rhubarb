@@ -6,9 +6,10 @@ keeping the low poly modeling") and a design talk the same day about
 which decisions are expensive to get wrong.*
 
 **Status: sequence APPROVED by Fran 2026-12-18** ("that sounds great!
-yes, lets go ahead with step 1"). Steps 1 and 2 BUILT 2026-12-18
-(lib/pictrix.worklog.md; step 2 on "great! yes, lets start on step
-2"). The questions in VII are still open.
+yes, lets go ahead with step 1"). Steps 1, 2 and 3 BUILT 2026-12-18
+(lib/pictrix.worklog.md, lib/statua_pictrix.worklog.md; step 2 on
+"great! yes, lets start on step 2", step 3 on "yes, that sounds great
+lets go ahead"). The questions in VII are still open.
 Section VIII lists what is not verified.
 
 ## I. Intent
@@ -136,6 +137,13 @@ One step per turn, each ending in something to look at, as before.
    culling, instancing of repeated props. Checked against the CPU
    picture within a tolerance. A key in `bin/ambulator` switches
    between the CPU and GPU renderer.
+   *Built:* the scene layer is `lib/statua_pictrix`; it takes the same
+   list and eye as the CPU painter. The free view is the one the card
+   paints; the fixed view stays a pre-dithered CPU picture. Real
+   clearing: about 630 records a frame, 1.0-1.25 ms of card time.
+   NOT built: instancing. Each part is its own record; at this count
+   nothing forced it, and it moves to step 4 with sorting.
+   Preparation is synchronous, at first use.
 4. **The frame plan and a lit picture.** Rules 5 and 7: named passes,
    a high-range target, one sun, tonemap, and a debug key that shows
    any pass's output. This is the first "more realistic" picture.

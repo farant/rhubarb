@@ -1,0 +1,46 @@
+<interrogationes unitas="statua_pictrix">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw our 3D models with the graphics card?
+    <responsum symbolum="statua_pictrix_creare statua_pictrix_parare statua_pictrix_pingere" via="tools/ambulator.c">Create
+      a StatuaPictrix on a Pictrix (statua_pictrix_creare). Call
+      statua_pictrix_parare once for each model; it uploads geometry
+      and textures. Then, inside a pictrix frame, call
+      statua_pictrix_pingere with the same list of StatuaLocata and
+      the same StatuaOculus the CPU painter
+      statua_scaenam_pingere_oculo takes. Set the target rectangle
+      first with pictrix_visum_ponere if the picture does not fill
+      the window.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens if I draw a model that was never uploaded to the card?
+    <responsum symbolum="statua_pictrix_pingere StatuaPictrixNumeri statua_pictrix_parata" via="probationes/probatio_statua_pictrix.c">It
+      is skipped and counted in StatuaPictrixNumeri.imparatae; the
+      rest of the scene is drawn. statua_pictrix_parata tells you
+      beforehand. Records beyond the limit given at creation are
+      counted in nimiae.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I free the card memory of models when the level changes?
+    <responsum symbolum="statua_pictrix_dimittere statua_pictrix_omnes_dimittere statua_pictrix_destruere" via="tools/ambulator.c">statua_pictrix_dimittere
+      releases one model, statua_pictrix_omnes_dimittere all of them
+      without reading the models (safe after their arena was
+      emptied). Geometry and textures are shared by content, so
+      memory is freed when the last model using it lets go.
+      statua_pictrix_destruere frees everything including the
+      pipelines.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the card picture differ from the CPU picture by a few pixels?
+    <responsum symbolum="statua_pictrix_pingere statua_scaenam_pingere_oculo" via="probationes/probatio_statua_pictrix.c">Both
+      use the same eye, light, shade formula, nearest texel and
+      culling, but the two rasterisers round edges differently. The
+      test allows up to a tenth of the covered pixels for a model;
+      measured differences are 1 to 3 in a hundred, on silhouettes
+      and texel borders.</responsum>
+  </interrogatio>
+
+</interrogationes>

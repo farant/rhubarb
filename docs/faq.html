@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1915 questions in 462 units · quomodo 992 · quid 276 · possumne 385 · cur 262</p>
+<p class="nota">1921 questions in 463 units · quomodo 996 · quid 277 · possumne 385 · cur 263</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -280,7 +280,7 @@
 <li><a href="#multipartita">multipartita</a> <span class="nota">3</span></li>
 <li><a href="#multiplexor">multiplexor</a> <span class="nota">3</span></li>
 <li><a href="#mundus">mundus</a> <span class="nota">4</span></li>
-<li><a href="#mundus_latus">mundus_latus</a> <span class="nota">6</span></li>
+<li><a href="#mundus_latus">mundus_latus</a> <span class="nota">7</span></li>
 <li><a href="#mundus_locus">mundus_locus</a> <span class="nota">4</span></li>
 <li><a href="#mundus_mappa">mundus_mappa</a> <span class="nota">2</span></li>
 <li><a href="#mundus_oculus">mundus_oculus</a> <span class="nota">3</span></li>
@@ -329,7 +329,7 @@
 <li><a href="#pictor_componentia">pictor_componentia</a> <span class="nota">7</span></li>
 <li><a href="#pictor_documentum">pictor_documentum</a> <span class="nota">11</span></li>
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
-<li><a href="#pictrix">pictrix</a> <span class="nota">10</span></li>
+<li><a href="#pictrix">pictrix</a> <span class="nota">11</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
 <li><a href="#plastica">plastica</a> <span class="nota">4</span></li>
@@ -413,6 +413,7 @@
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">4</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
 <li><a href="#statuae_quadrum">statuae_quadrum</a> <span class="nota">4</span></li>
@@ -3973,6 +3974,8 @@
 <div class="responsum">No. Only persona, humus, prospectus, tactum and ostium are persistent state in the branch. The position in the world, the held keys and the last frame are kinetic, kept in the mount only, so a closed and reopened pane starts from the level's start cell. The one exception is a pane mounted while inside a scene: it reopens inside, and leaving uses the saved ostium.<br><span class="nota">symbolum <code>MundusLatusMontatio</code> <code>mundus_latus_montare</code> · via <a href="../apps/mundus/organum.stml"><code>apps/mundus/organum.stml</code></a></span></div></li>
 <li id="mundus_latus-6"><span class="status">quomodo</span>how do I get a third-person camera behind the character, and turn it?
 <div class="responsum">Press v in the pane: the status field visus becomes &quot;oculus&quot; and every frame is drawn from an eye behind the character (mundus_oculus.h) instead of the fixed view. The arrow keys held, or mundus_latus_oculum_vertere given a right stick once a frame, turn the eye round the character and tilt it within limits; W A S D then follow the eye (W walks away from it). A picture wider than MUNDUS_LATUS_OCULI_LATITUDO is drawn smaller and enlarged by whole pixels. The eye's angles are kinetic and start at the fixed view's turn.<br><span class="nota">symbolum <code>mundus_latus_visus_liber</code> <code>mundus_latus_oculum_vertere</code> <code>MUNDUS_LATUS_OCULI_LATITUDO</code> · via <a href="../lib/ambulator.c"><code>lib/ambulator.c</code></a></span></div></li>
+<li id="mundus_latus-7"><span class="status">quomodo</span>how do I let the graphics card paint the world pane's free view?
+<div class="responsum">mundus_latus_machinam_ponere(m, VERUM). In the free view the pane then leaves a transparent rectangle where its picture would be and gives you the frame through mundus_latus_scaena_machinae: the placed models, the eye, the rectangle and the background colour. Draw them under the 2D table (lib/statua_pictrix does it). When the generation number in the answer changes, the models were replaced and must be uploaded again. The fixed view is always painted by the pane itself.<br><span class="nota">symbolum <code>mundus_latus_machinam_ponere</code> <code>mundus_latus_scaena_machinae</code> <code>MundusLatusScaenaMachinae</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="mundus_locus">mundus_locus</h2>
@@ -4609,7 +4612,9 @@
 <li id="pictrix-9"><span class="status">quomodo</span>how do I measure how long the graphics card spends on part of a frame?
 <div class="responsum">Call pictrix_horologium_incipere(p, locus) before the draws and pictrix_horologium_finire(p, locus) after them, with a slot number below PICTRIX_HOROLOGIA. pictrix_horologium_ms(p, locus) then gives the card's own time in milliseconds for the latest frame that has been answered, a few frames late, or a negative number if there is no answer yet. Slots do not nest and each is used once a frame.<br><span class="nota">symbolum <code>pictrix_horologium_incipere</code> <code>pictrix_horologium_finire</code> <code>pictrix_horologium_ms</code> · via <a href="../tools/pictrix_specimen.c"><code>tools/pictrix_specimen.c</code></a></span></div></li>
 <li id="pictrix-10"><span class="status">cur</span>why is the depth buffer cleared to zero and nearer things given larger depth?
-<div class="responsum">Reversed depth: with a floating-point depth buffer it spreads precision evenly over distance, so far things do not flicker. The shader must output z = w for the near plane and z = 0 for the far one. stereometria_perspectiva gives the other convention; tools/pictrix_specimen.c shows the three-line conversion until the maths library has its own function.<br><span class="nota">symbolum <code>PictrixProfunditas</code> <code>pictrix_quadrum_incipere</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
+<div class="responsum">Reversed depth: with a floating-point depth buffer it spreads precision evenly over distance, so far things do not flicker. The shader must output z = w for the near plane and z = 0 for the far one. stereometria_perspectiva gives the other convention; stereometria_perspectiva_inversa gives this one, with no far plane.<br><span class="nota">symbolum <code>PictrixProfunditas</code> <code>pictrix_quadrum_incipere</code> · via <a href="../lib/pictrix_windows.c"><code>lib/pictrix_windows.c</code></a></span></div></li>
+<li id="pictrix-11"><span class="status">quomodo</span>how do I draw with the graphics card into only part of the window?
+<div class="responsum">Call pictrix_visum_ponere(p, x, y, latitudo, altitudo) after pictrix_quadrum_incipere and before pictrix_pingere. It is clamped to the target and forgotten at the next frame. If you know the rectangle in pixels of the 2D table, not of the window, convert it first with pictrix_tabulae_locus.<br><span class="nota">symbolum <code>pictrix_visum_ponere</code> <code>pictrix_tabulae_locus</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pinacotheca_visus">pinacotheca_visus</h2>
@@ -5673,6 +5678,19 @@
 <div class="responsum">Fill an array of StatuaIungenda (statua, locus where its origin stands, gyrus in degrees about the up axis - same sense as gyrus in a plastica description - and scala greater than 0, I = own size) and call statua_coniungere(basis, addendae, numerus, piscina). The result is ONE new finished Statua that the world's walk table, the renderer and the GLB writer take unchanged. The base keeps every index, so its cycles still move the same nodes. Each prop hangs under a NEW root node carrying its place, turn and scale; node marks (walkable, solid) are kept. NIHIL comes back on a NIHIL base or piscina, a non-finite place / turn / scale, a scale not positive, or statua_finire refusing; the tables come from piscina_allocare, which ends the process if memory runs out.<br><span class="nota">symbolum <code>statua_coniungere</code> <code>StatuaIungenda</code> · via <a href="../lib/statua_iunctio.worklog.md"><code>lib/statua_iunctio.worklog.md</code></a></span></div></li>
 <li id="statua_iunctio-2"><span class="status">possumne</span>can I free the prop models after joining them?
 <div class="responsum">No. The new Statua's tables are its own, in the piscina you passed, but texture pixels and cycle keys are BORROWED from the input models, so those must live at least as long. Also: cycles of the added models are dropped (only the base's survive); the same model added several times carries its meshes, materials and textures once, only its nodes repeat; and a texture whose pixels equal one already present is not repeated.<br><span class="nota">symbolum <code>statua_coniungere</code> · via <a href="../include/statua_iunctio.h"><code>include/statua_iunctio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="statua_pictrix">statua_pictrix</h2>
+<p class="nota"><a href="../include/statua_pictrix.h"><code>include/statua_pictrix.h</code></a> · <a href="../lib/statua_pictrix.interrogationes.stml"><code>lib/statua_pictrix.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="statua_pictrix-1"><span class="status">quomodo</span>how do I draw our 3D models with the graphics card?
+<div class="responsum">Create a StatuaPictrix on a Pictrix (statua_pictrix_creare). Call statua_pictrix_parare once for each model; it uploads geometry and textures. Then, inside a pictrix frame, call statua_pictrix_pingere with the same list of StatuaLocata and the same StatuaOculus the CPU painter statua_scaenam_pingere_oculo takes. Set the target rectangle first with pictrix_visum_ponere if the picture does not fill the window.<br><span class="nota">symbolum <code>statua_pictrix_creare</code> <code>statua_pictrix_parare</code> <code>statua_pictrix_pingere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="statua_pictrix-2"><span class="status">quid</span>what happens if I draw a model that was never uploaded to the card?
+<div class="responsum">It is skipped and counted in StatuaPictrixNumeri.imparatae; the rest of the scene is drawn. statua_pictrix_parata tells you beforehand. Records beyond the limit given at creation are counted in nimiae.<br><span class="nota">symbolum <code>statua_pictrix_pingere</code> <code>StatuaPictrixNumeri</code> <code>statua_pictrix_parata</code> · via <a href="../probationes/probatio_statua_pictrix.c"><code>probationes/probatio_statua_pictrix.c</code></a></span></div></li>
+<li id="statua_pictrix-3"><span class="status">quomodo</span>how do I free the card memory of models when the level changes?
+<div class="responsum">statua_pictrix_dimittere releases one model, statua_pictrix_omnes_dimittere all of them without reading the models (safe after their arena was emptied). Geometry and textures are shared by content, so memory is freed when the last model using it lets go. statua_pictrix_destruere frees everything including the pipelines.<br><span class="nota">symbolum <code>statua_pictrix_dimittere</code> <code>statua_pictrix_omnes_dimittere</code> <code>statua_pictrix_destruere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="statua_pictrix-4"><span class="status">cur</span>why does the card picture differ from the CPU picture by a few pixels?
+<div class="responsum">Both use the same eye, light, shade formula, nearest texel and culling, but the two rasterisers round edges differently. The test allows up to a tenth of the covered pixels for a model; measured differences are 1 to 3 in a hundred, on silhouettes and texel borders.<br><span class="nota">symbolum <code>statua_pictrix_pingere</code> <code>statua_scaenam_pingere_oculo</code> · via <a href="../probationes/probatio_statua_pictrix.c"><code>probationes/probatio_statua_pictrix.c</code></a></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>

@@ -169,7 +169,8 @@ nomen enumeratio {
 } PictrixMixtio;
 
 /* PROFUNDITAS INVERSA (regula VII): propius = maius. Quadrum ad
- * ZEPHYRUM purgatur; z umbratoris I = proximum. */
+ * ZEPHYRUM purgatur; z umbratoris I = proximum. Profunditas AEQUA
+ * non vincit: ex duabus pictionibus in eodem plano prior manet. */
 nomen enumeratio {
     PICTRIX_PROFUNDITAS_NULLA = ZEPHYRUM,
     PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT,
@@ -181,6 +182,8 @@ nomen enumeratio {
     PICTRIX_FACIES_AMBAE = ZEPHYRUM,
     PICTRIX_FACIES_ANTERIOR,        /* tergum (ordo horarius)
                                      * exciditur */
+    PICTRIX_FACIES_POSTERIOR,       /* frons exciditur (matrix
+                                     * speculans ordinem vertit) */
     PICTRIX_FACIERUM
 } PictrixFacies;
 
@@ -291,6 +294,37 @@ pictrix_pingere (
                    Pictrix* pictrix,
     constans PictrixPictio* pictiones,
                        i32  numerus);
+
+/* VISUS: rectangulum metae (pixela, a summo sinistro) in quod
+ * pictrix_pingere pingit; spatium machinae [-1, 1] id implet et
+ * extra id nihil pingitur. Ad metam coercetur. latitudo aut altitudo
+ * ZEPHYRUM: meta tota. pictrix_quadrum_incipere ad metam totam
+ * redit. Tabulam (pictrix_tabulam_pingere) non tangit. */
+vacuum
+pictrix_visum_ponere (
+    Pictrix* pictrix,
+        i32  x,
+        i32  y,
+        i32  latitudo,
+        i32  altitudo);
+
+/* Ubi rectangulum TABULAE (pixela tabulae) in meta iacet cum
+ * pictrix_tabulam_pingere eam pingit: sic visus sub fenestella
+ * tabulae poni potest.
+ *
+ * Reddit: FALSUM (nihil scribitur) si meta aut tabula vacua */
+b32
+pictrix_tabulae_locus (
+            constans Pictrix* pictrix,
+    constans TabulaPixelorum* tabula,
+                         i32  x,
+                         i32  y,
+                         i32  latitudo,
+                         i32  altitudo,
+                         i32* metae_x,
+                         i32* metae_y,
+                         i32* metae_latitudo,
+                         i32* metae_altitudo);
 
 /* Errores usus hactenus (ansa vetus, pictio prava, umbrator non
  * versus) et textus ultimi ("" si nullus) */

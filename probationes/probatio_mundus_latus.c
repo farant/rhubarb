@@ -2896,6 +2896,168 @@ _sectio_visus_latus (
     _finire(w);
 }
 
+/* mandata lateris: quot imagines, et estne rectangulum impletum
+ * PERLUCIDUM (pixelum ZEPHYRUM) his finibus? */
+interior b32
+_foramen_pictum (
+    CredoContextus* c,
+             Orbis* w,
+             Fines  f,
+               i32* imagines)
+{
+              Mandata* md = _reddere(w, c->piscina);
+    constans Mandatum* x;
+                  b32  foramen = FALSUM;
+                  i32  i;
+
+    *imagines = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < xar_numerus(md->elementa); i++)
+    {
+        x = (constans Mandatum*)xar_obtinere(md->elementa, i);
+        si (x->genus == MANDATUM_IMAGO)
+        {
+            (*imagines)++;
+        }
+        si (   x->genus       == MANDATUM_RECTANGULUM && x->impletum
+            && x->color.genus == COLOR_MANDATI_RGBA
+            && x->color.valor == ZEPHYRUM && _fines_pares(x->fines, f))
+        {
+            foramen = VERUM;
+        }
+    }
+    redde foramen;
+}
+
+/* pictor machinae: visu libero latus picturam non pingit, locum
+ * perlucidum relinquit et scaenam praebet */
+interior vacuum
+_sectio_machina (
+    CredoContextus* c)
+{
+                        Orbis* w = _orbem(c, _volumen(c,
+                            "mundus_machina", VERUM, II), LATITUDO,
+                            ALTITUDO);
+    MundusLatusScaenaMachinae scaena;
+                 MundusOstium o[I];
+                        Fines pictura = { ZEPHYRUM, CAPUT_LATERIS,
+                            LATITUDO, ALTITUDO - CAPUT_LATERIS };
+                        Fines  f;
+                           i8* fixum;
+                           i8* liberum;
+                          i32  octeti;
+                          i32  imagines = ZEPHYRUM;
+                          i32  generatio;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    octeti  = _quadrum(w)->latitudo * _quadrum(w)->altitudo * IV;
+    fixum   = _quadrum_transcriptum(c, w);
+    memset(&scaena, ZEPHYRUM, magnitudo(scaena));
+
+    CREDO_GRADUS ("visu fixo machina nihil mutat");
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, &scaena));
+    mundus_latus_machinam_ponere(&w->m, VERUM);
+    mundus_latus_machinam_ponere(NIHIL, VERUM);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    CREDO_VERUM (memcmp(fixum, _quadrum(w)->pixela, octeti)
+        == ZEPHYRUM);
+    CREDO_FALSUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_AEQUALIS_I32 (imagines, I);
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, &scaena));
+    /* quadrum NOVUM visu fixo (persona mutata): pingitur ut semper */
+    _premere(w, ']');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (_quadrum(w) != NIHIL);
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_FALSUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_AEQUALIS_I32 (imagines, I);
+    _premere(w, '[');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    CREDO_VERUM (memcmp(fixum, _quadrum(w)->pixela, octeti)
+        == ZEPHYRUM);
+
+    CREDO_GRADUS ("visu libero sine machina: imago, nullum foramen");
+    mundus_latus_machinam_ponere(&w->m, FALSUM);
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    liberum = _quadrum_transcriptum(c, w);
+    CREDO_FALSUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_AEQUALIS_I32 (imagines, I);
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, &scaena));
+
+    CREDO_GRADUS ("machina: nulla imago, foramen, scaena extracta");
+    mundus_latus_machinam_ponere(&w->m, VERUM);
+    CREDO_VERUM (_pulsus(w, MUNDUS_LATUS_MORA_MOTUS));
+    CREDO_VERUM (_quadrum(w) == NIHIL);
+    CREDO_VERUM (w->m.oculus_valet);
+    CREDO_AEQUALIS_I32 (w->m.oculi_divisor, I);
+    /* ante pictionem primam rectangulum ignotum est */
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_VERUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_AEQUALIS_I32 (imagines, ZEPHYRUM);
+    CREDO_NECESSE (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_FALSUM (mundus_latus_scaena_machinae(NIHIL, &scaena));
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, NIHIL));
+    CREDO_AEQUALIS_I32 (scaena.numerus, II);
+    CREDO_NECESSE (scaena.locatae != NIHIL);
+    CREDO_VERUM (scaena.locatae[ZEPHYRUM].statua == w->m.locus);
+    CREDO_VERUM (scaena.locatae[ZEPHYRUM].sphaerae != NIHIL);
+    CREDO_VERUM (scaena.locatae[I].statua == w->m.persona);
+    CREDO_VERUM (scaena.locatae[I].matrices != NIHIL);
+    CREDO_F32_PROXIMUS (scaena.locatae[I].locatio.e[XII],
+        w->m.corpus.x, 0.0001f);
+    CREDO_F32_PROXIMUS (scaena.locatae[I].locatio.e[XIV],
+        w->m.corpus.z, 0.0001f);
+    CREDO_VERUM (memcmp(&scaena.oculus, &w->m.oculus,
+        magnitudo(StatuaOculus)) == ZEPHYRUM);
+    CREDO_VERUM (_fines_pares(scaena.pictura, pictura));
+    CREDO_AEQUALIS_I32 (scaena.fundus, color_ad_pixelum(thema_color(
+        COLOR_BACKGROUND)));
+    CREDO_AEQUALIS_I32 (scaena.fundus >> XXIV, 255u);
+    generatio = scaena.generatio;
+
+    CREDO_GRADUS ("signum ostii in tabula manet, per oculum positum");
+    w->m.oculi_gyrus  = 90.0f;
+    o[ZEPHYRUM]       = _ostium(c, "hut-door", w->m.corpus.x + 1.0f,
+        w->m.corpus.z, 1.5f);
+    _ostia_pone(c, w, o, I);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_NECESSE (mundus_latus_signum(&w->m, &f));
+    CREDO_VERUM (f.x + SIGNI_LATITUDO / II > (s32)LATITUDO / II - XX);
+    CREDO_VERUM (f.x + SIGNI_LATITUDO / II < (s32)LATITUDO / II + XX);
+    CREDO_VERUM (_signum_pictum(c, w, f));
+    CREDO_VERUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_NECESSE (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_F32_PROXIMUS (scaena.oculus.gyrus, 90.0f, 0.0001f);
+
+    CREDO_GRADUS ("persona mutata: generatio crescit");
+    _premere(w, ']');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_NECESSE (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_MAIOR_I32 (scaena.generatio, generatio);
+    CREDO_VERUM (scaena.locatae[I].statua == w->m.persona);
+    _premere(w, '[');
+    w->m.oculi_gyrus = MUNDUS_GYRUS;
+    _ostia_pone(c, w, o, ZEPHYRUM);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+
+    CREDO_GRADUS ("machina sublata: pictura programmatis pristina");
+    mundus_latus_machinam_ponere(&w->m, FALSUM);
+    CREDO_VERUM (_pulsus(w, MUNDUS_LATUS_MORA_MOTUS));
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    CREDO_VERUM (memcmp(liberum, _quadrum(w)->pixela, octeti)
+        == ZEPHYRUM);
+    CREDO_FALSUM (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_FALSUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_AEQUALIS_I32 (imagines, I);
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -2925,6 +3087,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "visus_ostium", _sectio_visus_ostium, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "visus_latus", _sectio_visus_latus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "machina", _sectio_machina, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

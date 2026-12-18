@@ -228,6 +228,14 @@ nomen structura {
             StatuaOculus oculus;       /* quadri ultimi */
                      b32 oculus_valet;
                      i32 oculi_divisor;  /* quadri ultimi */
+    /* pictor machinae (mundus_latus_machinam_ponere) */
+                     b32 machina;
+                     b32 machinae_valet;     /* quadrum ultimum
+                                              * machinae est */
+            StatuaLocata* machinae_locatae;  /* in piscina_quadri */
+                     i32  machinae_locatarum;
+                   Fines  machinae_pictura;   /* pictionis ultimae */
+                     i32  generatio_statuarum;
     /* quadrum ultimum et clavis eius */
                  Piscina* piscina_quadri;
                    Imago  quadrum;      /* pixela NIHIL = nullum */
@@ -349,6 +357,46 @@ mundus_latus_oculum_vertere (
     MundusLatusMontatio* m,
                     f32  dextrorsum,
                     f32  sursum);
+
+/*
+ * PICTOR MACHINAE (project-specs/pictura-gpu-spec.md, gradus III).
+ * Latus machinam graphicam non novit: vocans eam tenet. Cum machina
+ * posita est ET visus liber est (nec intus), latus picturam mundi
+ * ipsum NON pingit: locum picturae in tabula PERLUCIDUM relinquit
+ * (alpha ZEPHYRUM) et scaenam extractam praebet - locatas, oculum,
+ * rectangulum. Vocans eam sub tabula pingit (statua_pictrix) et
+ * tabulam cum mixtione superponit; caput et signum ostii in tabula
+ * manent. Visu fixo et intus nihil mutatur.
+ *
+ * Pictura machinae coloribus plenis est: non in palettam redigitur.
+ */
+nomen structura {
+    constans StatuaLocata* locatae;   /* [0] locus, deinde persona */
+                      i32  numerus;
+             StatuaOculus  oculus;
+                    Fines  pictura;   /* in spatio parentis lateris
+                                       * (in ambulatore: tabula) */
+                      i32 fundus;    /* pixelum sub mundo (thema) */
+                      i32 generatio; /* crescit cum locus aut persona
+                                       * denuo legitur: statuae priores
+                                       * tunc mortuae sunt et vocans
+                                       * eas dimittat */
+} MundusLatusScaenaMachinae;
+
+vacuum
+mundus_latus_machinam_ponere (
+    MundusLatusMontatio* m,
+                    b32  machina);
+
+/* Scaena quadri ultimi. Valet usque ad pulsum proximum lateris.
+ *
+ * Redde: FALSUM (exitus non scribitur) si quadrum ultimum machinae
+ * non est: machina non posita, visus fixus, intus, aut nihil
+ * ostendendum */
+b32
+mundus_latus_scaena_machinae (
+    constans MundusLatusMontatio* m,
+       MundusLatusScaenaMachinae* exitus);
 
 /*
  * mundus_latus_signum_ponere - quid ad ostium pingatur et quid scaena

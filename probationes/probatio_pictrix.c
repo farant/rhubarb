@@ -769,6 +769,19 @@ _sectio_pictio (
     CREDO_AEQUALIS_I32(_locus(&s, 300u, L), VIRIDIS);
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
 
+    CREDO_GRADUS("facies posterior: frons exciditur, tergum manet");
+    pictrix_apparatum_solvere(s.pictrix, apparatus);
+    apparatus = _apparatum(&s, "versus", PICTRIX_MIXTIO_NULLA,
+        PICTRIX_PROFUNDITAS_NULLA, PICTRIX_FACIES_POSTERIOR);
+    pictiones[0] = _pictio(apparatus, copia, ZEPHYRUM, VI, &propria);
+    pictiones[1] = _pictio(apparatus, copia, VI, VI, &propria);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, X, X), RUBER);
+    CREDO_AEQUALIS_I32(_locus(&s, 300u, L), COLOR_FUNDI);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
     pictrix_copiam_solvere(s.pictrix, copia);
     pictrix_apparatum_solvere(s.pictrix, apparatus);
     CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
@@ -884,7 +897,7 @@ _sectio_profunditas (
     CredoContextus* c)
 {
               Scaena s;
-              Vertex vertices[XVIII];
+              Vertex vertices[XXIV];
              Propria propria = _propria();
         PictrixCopia copia;
         PictrixCopia lux;
@@ -905,6 +918,9 @@ _sectio_profunditas (
         VIRIDIS);
     _rectangulum(vertices + XII, -1.0f, -1.0f, 1.0f, 1.0f, 0.5f,
         RGBA(0u, 0u, 255u, 128u));
+    /* album inter viride et vitreum (0.4), in quadrante imo dextro */
+    _rectangulum(vertices + XVIII, 0.0f, -1.0f, 1.0f, 0.0f, 0.4f,
+        ALBUS);
     memset(lumen, ZEPHYRUM, magnitudo(lumen));
     copia = pictrix_copiam_creare(s.pictrix, "strata",
         PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
@@ -951,10 +967,20 @@ _sectio_profunditas (
         RGBA(0u, 90u, 128u, 255u), VIII), II);
     CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 250u, L),
         RGBA(0u, 90u, 128u, 255u), XVI), II);
-    /* profunditatem non scripsit: remotius iterum pictum id delet */
+    /* profunditatem non scripsit: album post id (0.4) tamen
+     * pingitur. Aequa non vincit: viride iterum pictum nihil mutat */
     CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
     CREDO_NECESSE(_relegere(&s));
-    CREDO_AEQUALIS_I32(_locus(&s, 250u, L), VIRIDIS);
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 250u, L),
+        RGBA(0u, 90u, 128u, 255u), VIII), II);
+    pictiones[2] = _pictio(solidus, copia, XVIII, VI, &propria);
+    pictiones[2].trunci[0] = lux;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones + II, I),
+        I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, 250u, 150u), ALBUS);
+    CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 250u, L),
+        RGBA(0u, 90u, 128u, 255u), VIII), II);
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
 
     CREDO_GRADUS("truncus quadri renovatus omnes pictiones attingit");
@@ -1108,6 +1134,109 @@ _sectio_horologia (
     _scaenam_claudere(&s);
 }
 
+interior vacuum
+_sectio_visus (
+    CredoContextus* c)
+{
+              Scaena s;
+              Vertex vertices[VI];
+             Propria propria = _propria();
+     TabulaPixelorum tabula;
+        PictrixCopia copia;
+        PictrixCopia dimidium;
+    PictrixApparatus apparatus;
+       PictrixPictio pictio;
+                 i32 x     = ZEPHYRUM;
+                 i32 y     = ZEPHYRUM;
+                 i32 lata  = ZEPHYRUM;
+                 i32 alta  = ZEPHYRUM;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _rectangulum(vertices, -1.0f, -1.0f, 1.0f, 1.0f, 0.5f, RUBER);
+    copia = pictrix_copiam_creare(s.pictrix, "rectangulum",
+        PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
+        FALSUM);
+    apparatus = _apparatum(&s, "planus", PICTRIX_MIXTIO_NULLA,
+        PICTRIX_PROFUNDITAS_NULLA, PICTRIX_FACIES_AMBAE);
+    pictio = _pictio(apparatus, copia, ZEPHYRUM, VI, &propria);
+    tabula = _tabulam(c, FENESTRA_LATA, FENESTRA_ALTA);
+
+    CREDO_GRADUS("rectangulum tabulae in metam fertur");
+    CREDO_NECESSE(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_VERUM(pictrix_tabulae_locus(s.pictrix, &tabula, LXXX, L,
+        CLX, C, &x, &y, &lata, &alta));
+    CREDO_AEQUALIS_I32(x, LXXX * s.latitudo / FENESTRA_LATA);
+    CREDO_AEQUALIS_I32(y, L * s.altitudo / FENESTRA_ALTA);
+    CREDO_AEQUALIS_I32(lata, CLX * s.latitudo / FENESTRA_LATA);
+    CREDO_AEQUALIS_I32(alta, C * s.altitudo / FENESTRA_ALTA);
+    CREDO_FALSUM(pictrix_tabulae_locus(s.pictrix, NIHIL, LXXX, L, CLX,
+        C, &x, &y, &lata, &alta));
+
+    CREDO_GRADUS("visus: spatium machinae id implet, extra nihil");
+    pictrix_visum_ponere(s.pictrix, x, y, lata, alta);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, LXXX, L), RUBER);
+    CREDO_AEQUALIS_I32(_locus(&s, 239u, 149u), RUBER);
+    CREDO_AEQUALIS_I32(_locus(&s, LXXIX, L), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, LXXX, XLIX), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 240u, 149u), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 239u, 150u), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_alieni(&s, COLOR_FUNDI), lata * alta);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("quadrum novum ad metam totam redit; visus nimius"
+        " coercetur");
+    CREDO_NECESSE(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, RUBER), ZEPHYRUM);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_NECESSE(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    pictrix_visum_ponere(s.pictrix, s.latitudo / II, ZEPHYRUM,
+        s.latitudo * IV, s.altitudo * IV);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, RUBER),
+        s.latitudo / II * s.altitudo);
+    CREDO_AEQUALIS_I32(_locus(&s, X, X), COLOR_FUNDI);
+    /* visus COERCITUS spatium machinae accipit: dimidium sinistrum
+     * spatii quartam tertiam metae tegit, non dimidium dextrum totum */
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    _rectangulum(vertices, -1.0f, -1.0f, 0.0f, 1.0f, 0.5f, RUBER);
+    dimidium = pictrix_copiam_creare(s.pictrix, "dimidium",
+        PICTRIX_COPIA_VERTICUM, vertices, (i32)magnitudo(vertices),
+        FALSUM);
+    pictio.vertices = dimidium;
+    CREDO_NECESSE(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    pictrix_visum_ponere(s.pictrix, s.latitudo / II, ZEPHYRUM,
+        s.latitudo * IV, s.altitudo * IV);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, COLOR_FUNDI),
+        s.latitudo / IV * s.altitudo);
+    CREDO_AEQUALIS_I32(_pixelum(&s, s.latitudo * V / VIII, X), RUBER);
+    CREDO_AEQUALIS_I32(_pixelum(&s, s.latitudo * VII / VIII, X),
+        COLOR_FUNDI);
+    pictio.vertices = copia;
+    pictrix_copiam_solvere(s.pictrix, dimidium);
+    pictrix_visum_ponere(s.pictrix, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, X);
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, &pictio, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, RUBER), ZEPHYRUM);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    pictrix_copiam_solvere(s.pictrix, copia);
+    pictrix_apparatum_solvere(s.pictrix, apparatus);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "purgatio", _sectio_purgatio, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1122,6 +1251,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "profunditas", _sectio_profunditas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrator", _sectio_umbrator, NIHIL, NIHIL, NIHIL, NIHIL },
     { "horologia", _sectio_horologia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

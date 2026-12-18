@@ -432,6 +432,41 @@ _sectio_quadrum (
     /* mala */
     CREDO_VERUM (mundus_oculi_locus_creare(NIHIL, c->piscina) == NIHIL);
     CREDO_VERUM (mundus_oculi_locus_creare(t->locus, NIHIL) == NIHIL);
+    {
+        StatuaLocata locatae[IV];
+                 s32 corpora[IV];
+                 i32 numerus;
+
+        /* scaena extracta: locus primus, deinde corpora ordine */
+        numerus = mundus_oculi_locatas_parare(t->paratus, &t->mundus,
+            &t->forma, I, locatae, IV, corpora, c->piscina);
+        CREDO_AEQUALIS_I32 (numerus, t->mundus.corporum + I);
+        CREDO_AEQUALIS_S32 (corpora[ZEPHYRUM], -I);
+        CREDO_AEQUALIS_S32 (corpora[I], ZEPHYRUM);
+        CREDO_VERUM (locatae[ZEPHYRUM].statua != NIHIL);
+        CREDO_VERUM (locatae[ZEPHYRUM].sphaerae != NIHIL);
+        CREDO_F32_PROXIMUS (locatae[ZEPHYRUM].locatio.e[XII], 0.0f,
+            0.0001f);
+        CREDO_VERUM (locatae[I].statua == t->forma.statua);
+        CREDO_F32_PROXIMUS (locatae[I].locatio.e[XII],
+            t->mundus.corpora[ZEPHYRUM].x, 0.0001f);
+        /* capacitas I: locus solus; argumenta prava: nihil */
+        CREDO_AEQUALIS_I32 (mundus_oculi_locatas_parare(t->paratus,
+            &t->mundus, &t->forma, I, locatae, I, NIHIL, c->piscina),
+            I);
+        CREDO_AEQUALIS_I32 (mundus_oculi_locatas_parare(t->paratus,
+            &t->mundus, &t->forma, I, locatae, ZEPHYRUM, NIHIL,
+            c->piscina), ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (mundus_oculi_locatas_parare(NIHIL,
+            &t->mundus, &t->forma, I, locatae, IV, NIHIL, c->piscina),
+            ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (mundus_oculi_locatas_parare(t->paratus,
+            &t->mundus, &t->forma, I, NIHIL, IV, NIHIL, c->piscina),
+            ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (mundus_oculi_locatas_parare(t->paratus,
+            &t->mundus, &t->forma, I, locatae, IV, NIHIL, NIHIL),
+            ZEPHYRUM);
+    }
     CREDO_FALSUM (mundus_oculi_scaenam_pingere(NIHIL, &t->mundus,
         &t->forma, I, &o, LATITUDO, ALTITUDO, &q, c->piscina));
     CREDO_FALSUM (mundus_oculi_scaenam_pingere(t->paratus, NIHIL,

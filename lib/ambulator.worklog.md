@@ -73,3 +73,26 @@ A right stick moved also counts as "the gamepad was used last" for
 the doorway sign. Not tried with a real gamepad: the tests feed
 made-up readings, and on screen I used simulated keys (v, arrows).
 See lib/mundus_latus.worklog.md of the same day for frame times.
+
+## 2026-12-18 - frames go through the graphics card (GPU spec step 3)
+
+On Windows `bin/ambulator` now creates a pictrix surface on its
+window and presents EVERY frame through it: the 2D pixel table is an
+overlay, as in the demo. `-sine-machina` keeps the old path; on Mac
+and Linux pictrix refuses to exist and the old path runs.
+
+P on the keyboard or B on the gamepad switches who paints the free
+view: the card (lib/statua_pictrix) or the CPU painter. `-machina`
+starts with the card. The fixed view always comes from the CPU.
+
+Measured here with simulated keys (real clearing): card time for the
+3D picture 1.0 ms in a 1920 x 1080 window, 1.25 ms full screen 4K;
+whole frame 3.8 ms in the window. Full screen reports 9.6 ms, of
+which 6.8 ms is the wait for the display inside "present". Zero
+debug-layer warnings, zero usage errors, nothing leaked.
+
+Screenshots (`-imago`, the `petitio` file) are read back from the
+card, so they show what was on screen.
+
+Not tried: the B button on a real gamepad; a lost graphics device;
+the television (Fran has not seen it yet).

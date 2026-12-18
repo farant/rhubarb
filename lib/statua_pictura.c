@@ -1130,6 +1130,44 @@ _sphaera_extra (
         || -tab->fy * c.y + c.z > latus_y;
 }
 
+StereometriaMatrix
+statua_oculi_matrix (
+    constans StatuaOculus* oculus)
+{
+    redde oculus ? _oculi_matrix(oculus) : stereometria_identitas();
+}
+
+StereometriaVector
+statua_oculi_lux (
+    constans StatuaOculus* oculus)
+{
+    redde oculus && stereometria_longitudo(oculus->lux) > 0.000001f
+        ? stereometria_normalizare(
+              stereometria_directionem_transformare(
+                  _oculi_rotatio(oculus), oculus->lux))
+        : _lux_visus();
+}
+
+b32
+statua_sphaera_extra_visum (
+     constans StatuaOculus* oculus,
+                       i32  latitudo,
+                       i32  altitudo,
+        StereometriaMatrix  m,
+    constans StatuaSphaera* sphaera)
+{
+    Tabula tab;
+
+    si (   !_oculus_validus(oculus) || !sphaera
+        || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    tab.prope = oculus->prope;
+    _oculi_proiectio(oculus, latitudo, altitudo, &tab.fx, &tab.fy);
+    redde _sphaera_extra(&tab, m, _amplificatio(m), sphaera);
+}
+
 b32
 statua_oculus_proicere (
     constans StatuaOculus* oculus,
@@ -1231,12 +1269,8 @@ statua_scaenam_pingere_oculo (
     tab.za = -1.0f;
     tab.zb = -oculus->prope;
     _oculi_proiectio(oculus, latitudo, altitudo, &tab.fx, &tab.fy);
-    tab.lux = stereometria_longitudo(oculus->lux) > 0.000001f
-        ? stereometria_normalizare(
-              stereometria_directionem_transformare(
-                  _oculi_rotatio(oculus), oculus->lux))
-        : _lux_visus();
-    visus = _oculi_matrix(oculus);
+    tab.lux  = statua_oculi_lux(oculus);
+    visus    = _oculi_matrix(oculus);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         locata      = &locatae[k];

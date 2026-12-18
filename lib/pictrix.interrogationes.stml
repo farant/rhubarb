@@ -111,8 +111,18 @@
       evenly over distance, so far things do not flicker. The
       shader must output z = w for the near plane and z = 0 for the
       far one. stereometria_perspectiva gives the other convention;
-      tools/pictrix_specimen.c shows the three-line conversion until
-      the maths library has its own function.</responsum>
+      stereometria_perspectiva_inversa gives this one, with no far
+      plane.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw with the graphics card into only part of the window?
+    <responsum symbolum="pictrix_visum_ponere pictrix_tabulae_locus" via="tools/ambulator.c">Call
+      pictrix_visum_ponere(p, x, y, latitudo, altitudo) after
+      pictrix_quadrum_incipere and before pictrix_pingere. It is
+      clamped to the target and forgotten at the next frame. If you
+      know the rectangle in pixels of the 2D table, not of the
+      window, convert it first with pictrix_tabulae_locus.</responsum>
   </interrogatio>
 
 </interrogationes>
