@@ -205,6 +205,12 @@ nomen structura {
     f32 nebulae_casus;  /* quam cito densitas cum altitudine cadit;
                          * ZEPHYRUM: ubique eadem */
     f32 nebulae_altitudo;   /* y mundi ubi densitas plena est */
+    f32 astrum[III];    /* directio AD discum caeli pictum (sol aut
+                         * luna), in mundo; nulla: directio lucis */
+    f32 discus[III];    /* color disci; adhibetur si astrum datum,
+                         * aliter 'sol' */
+    f32 stellae;        /* vis stellarum in caelo picto; ZEPHYRUM:
+                         * nullae */
 } StatuaPictrixLux;
 
 /* dies serenus */

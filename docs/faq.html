@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1944 questions in 467 units · quomodo 1013 · quid 280 · possumne 385 · cur 266</p>
+<p class="nota">1947 questions in 468 units · quomodo 1015 · quid 280 · possumne 385 · cur 267</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -136,6 +136,7 @@
 <li><a href="#dithering_exemplaria_velox">dithering_exemplaria_velox</a> <span class="nota">3</span></li>
 <li><a href="#dithering_ordinatum">dithering_ordinatum</a> <span class="nota">3</span></li>
 <li><a href="#diurna">diurna</a> <span class="nota">3</span></li>
+<li><a href="#diurnum">diurnum</a> <span class="nota">3</span></li>
 <li><a href="#elementa">elementa</a> <span class="nota">3</span></li>
 <li><a href="#elenchus">elenchus</a> <span class="nota">3</span></li>
 <li><a href="#emendatio">emendatio</a> <span class="nota">3</span></li>
@@ -2001,6 +2002,17 @@
 <div class="responsum">Above DIURNA_CORPUS_MAXIMUM (8 MiB) the TAIL is kept and a line saying how many bytes were cut is put in front; DiurnaIntroitus records both mensura (kept) and originalis (before cutting). Bodies are stored by content hash under corpora/, so an identical body (say an empty quiet run) is stored once and shared by many keys. The body is written first under a temporary name and renamed, then the index line is appended, so a reader never sees half a body and an index line never points at a missing one.<br><span class="nota">symbolum <code>DIURNA_CORPUS_MAXIMUM</code> <code>diurna_ponere</code> <code>DiurnaIntroitus</code> · via <a href="../include/diurna.h"><code>include/diurna.h</code></a></span></div></li>
 <li id="diurna-3"><span class="status">quomodo</span>how do I clean up old logs without losing the ones I care about?
 <div class="responsum">Fill a DiurnaRegula (all times in ms; the library holds no retention constants): how long raw and compressed bodies live for healthy runs and, separately, for failed (fractum) ones, whether to keep the last body of each title raw forever, and after how long the index line of a deleted entry is forgotten (0 = never). Call diurna_purgare(d, &amp;regula, nunc_ms, VERUM, &amp;relatio) first: with siccum TRUE nothing changes and the DiurnaRelatio says what would happen. Steps only go forward (raw, then .gz, then deleted) and a shared body is acted on only when no key still needs a fresher form. diurna_figere(d, clavis) pins a key so its body is never compressed or deleted (FALSE if the key is unknown).<br><span class="nota">symbolum <code>diurna_purgare</code> <code>DiurnaRegula</code> <code>DiurnaRelatio</code> <code>diurna_figere</code> · via <a href="../include/diurna.h"><code>include/diurna.h</code></a></span></div></li>
+</ol>
+
+<h2 id="diurnum">diurnum</h2>
+<p class="nota"><a href="../include/diurnum.h"><code>include/diurnum.h</code></a> · <a href="../lib/diurnum.interrogationes.stml"><code>lib/diurnum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="diurnum-1"><span class="status">quomodo</span>how do I light a scene by time of day (day-night cycle)?
+<div class="responsum">Call diurnum_status(hora) with the hour (0 to 24). It returns the whole light block for the lit renderer (d.lux: sun or moon light, sky and ground light, painted sky, fog, exposure, stars) and the direction to the light (d.ad_lucem). Put d.ad_lucem into the eye's lux field and pass &amp;d.lux to statua_pictrix_scaenam_pingere. Advance the clock each frame with diurnum_promovere(hora, seconds, seconds_per_day). Try it: bin/ambulator -machina -liber -hora 18, or -dies 600 for a ten-minute day; keys t and T step one hour.<br><span class="nota">symbolum <code>diurnum_status</code> <code>diurnum_promovere</code> <code>DiurnumStatus</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="diurnum-2"><span class="status">cur</span>why is the light direction not the sun's true direction when the sun is low?
+<div class="responsum">A sun near the horizon would stretch shadows without end, so d.ad_lucem never sinks below DIURNUM_LUCIS_INFIMA (the sine of its height). The disc painted in the sky keeps the true position: it travels in d.lux.astrum, with its own colour in d.lux.discus. At night the light is the moon, opposite the sun; the hand-over happens with the sun a little below the horizon, where neither gives direct light, so the jump in direction is not seen.<br><span class="nota">symbolum <code>DIURNUM_LUCIS_INFIMA</code> <code>DiurnumStatus</code></span></div></li>
+<li id="diurnum-3"><span class="status">quomodo</span>how do I change the colours of dusk, night or noon?
+<div class="responsum">The colours are a table of five keys in lib/diurnum.c, ordered by the sine of the sun's height: deep night, twilight, sun on the horizon, golden hour, day. Values between keys are blended. The day key is not in the table: it is statua_pictrix_lux_ordinaria, so noon and a scene without a clock look the same.<br><span class="nota">symbolum <code>diurnum_status</code> <code>statua_pictrix_lux_ordinaria</code> · via <a href="../lib/diurnum.c"><code>lib/diurnum.c</code></a></span></div></li>
 </ol>
 
 <h2 id="elementa">elementa</h2>

@@ -80,6 +80,7 @@ nomen structura {
     f32 lux_solis[IV];
     f32 zenith[IV];
     f32 horizon[IV];
+    f32 nox[IV];
 } UmbratorCaelumCaelum;
 
 #define UMBRATOR_CAELUM_VERTEX "vertices"

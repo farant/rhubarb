@@ -10,6 +10,7 @@
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]]
+ *             [-hora H] [-dies SECUNDAE]
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
  *
@@ -34,6 +35,13 @@
  *                Pictor machinae solus solum videt (-machina -liber).
  * -plaga P       pinetum (ordinarium) aut palus
  * -radius N      tesserae pictae in quamque partem (I .. V; IV)
+ * -hora H        DIES ET NOX (diurnum.h): hora diei initio (0 ..
+ *                XXIII); sine -dies horologium stat. Pictor lucis
+ *                solus diem et noctem videt. Claves t et T horam
+ *                unam promovent et reducunt (et horologium, si non
+ *                datum, a meridie incipiunt)
+ * -dies N        dies totus N secundas durat; sine -hora ab hora
+ *                IX incipit
  * -liber         oculus liber ab initio (ut clavis v semel pressa):
  *                sic -machina sine clavibus per machinam pingit
  *
@@ -82,6 +90,7 @@
 #include "statua_pictrix.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
+#include "diurnum.h"
 #include "provenientia.h"
 #include <math.h>
 #include <stdio.h>
@@ -127,6 +136,8 @@ nomen structura {
                    b32  visus_liber;
                    s64  terrenum;        /* semen; -1 = nullum */
                    s64  radius;
+                   s64  hora;       /* -I: non data */
+                   s64  dies;       /* secundae; 0: non datae */
                    i32  plaga;
 } Optiones;
 
@@ -173,6 +184,10 @@ nomen structura {
                     i32  tesserae_in_quadro;  /* structae inter
                                                * quadra, non initio */
            StatuaLocata locatae[LOCATAE_MAXIMAE];
+    /* dies et nox (-hora, -dies, claves t T): FALSUM = lux fixa */
+                    b32 horologium;
+                    f32 hora;            /* 0 .. XXIV */
+                    f32 dies_secundae;   /* 0: horologium stat */
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -186,6 +201,7 @@ usum_imprimere (vacuum)
         "                [-machina] [-machina-plana] [-sine-machina]\n"
         "                [-liber]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]]\n"
+        "                [-hora H] [-dies SECUNDAE]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
         "                [-imago VIA] [-acta DIR]\n");
     redde II;
@@ -360,6 +376,45 @@ _transitum_commutare (
     _notare(cursus, linea);
 }
 
+/* clavis horae: horologium, si non currit, a meridie incipit */
+interior vacuum
+_horam_movere (
+    Cursus* cursus,
+       f32  horae)
+{
+    character linea[LXXX];
+
+    si (!cursus->horologium)
+    {
+        cursus->horologium  = VERUM;
+        cursus->hora        = 12.0f;
+    }
+    alioquin
+    {
+        cursus->hora = diurnum_promovere(cursus->hora + horae, 0.0f,
+            0.0f);
+    }
+    sprintf(linea, "hora %.2f", (f64)cursus->hora);
+    _notare(cursus, linea);
+}
+
+/* horologium per 'ms' promovet. Redde: VERUM si lux mutata est
+ * (quadrum denuo pingendum) */
+interior b32
+_horam_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    si (   !cursus->horologium || cursus->dies_secundae <= 0.0f
+        || cursus->pictor != PICTOR_LUCIS)
+    {
+        redde FALSUM;
+    }
+    cursus->hora = diurnum_promovere(cursus->hora,
+        (f32)ms / 1000.0f, cursus->dies_secundae);
+    redde VERUM;
+}
+
 /* claves pictoris machinae. Redde: VERUM si clavis consumpta */
 interior b32
 _clavem_pictoris (
@@ -374,6 +429,11 @@ _clavem_pictoris (
     si (cursus->pictor != PICTOR_LUCIS)
     {
         redde FALSUM;
+    }
+    si (runa == 't' || runa == 'T')
+    {
+        _horam_movere(cursus, runa == 't' ? 1.0f : -1.0f);
+        redde VERUM;
     }
     si (runa == 'o' || runa == 'O')
     {
@@ -664,9 +724,16 @@ _scaenam_pingere (
     }
     si (cursus->pictor == PICTOR_LUCIS)
     {
+        DiurnumStatus dies;
+
+        si (cursus->horologium)
+        {
+            dies               = diurnum_status(cursus->hora);
+            scaena.oculus.lux  = dies.ad_lucem;
+        }
         si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
             scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
-            NIHIL, &cursus->numeri))
+            cursus->horologium ? &dies.lux : NIHIL, &cursus->numeri))
         {
             cursus->quadra_machinae++;
         }
@@ -913,6 +980,13 @@ _vivere (
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
+    si (optiones->hora >= ZEPHYRUM || optiones->dies > ZEPHYRUM)
+    {
+        cursus->horologium     = VERUM;
+        cursus->hora           = optiones->hora >= ZEPHYRUM
+            ? (f32)optiones->hora : 9.0f;
+        cursus->dies_secundae  = (f32)optiones->dies;
+    }
     si (   optiones->terrenum >= ZEPHYRUM
         && !_terrenum_parare(cursus, optiones))
     {
@@ -986,7 +1060,8 @@ _vivere (
         {
             perge;
         }
-        prius = nunc;
+        eventa  = _horam_curare(cursus, nunc - prius) || eventa;
+        prius   = nunc;
         si (fons)
         {
             moderamen_fons_colligere(fons);
@@ -1066,6 +1141,7 @@ _optiones_legere (
     optiones->altitudo       = ALTITUDO_ORDINARIA;
     optiones->via_voluminis  = VOLUMEN_ORDINARIUM;
     optiones->terrenum       = -I;
+    optiones->hora           = -I;
     optiones->radius         = TERRENI_RADIUS;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     per (k = I; k < argc; k++)
@@ -1121,6 +1197,16 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, 2000000000,
                 &optiones->terrenum);
+        }
+        alioquin si (strcmp(argv[k], "-hora") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XXIII,
+                &optiones->hora);
+        }
+        alioquin si (strcmp(argv[k], "-dies") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, I, 1000000,
+                &optiones->dies);
         }
         alioquin si (strcmp(argv[k], "-radius") == ZEPHYRUM)
         {

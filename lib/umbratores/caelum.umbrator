@@ -1,5 +1,6 @@
 /* caelum.umbrator - gradus ab horizonte ad zenith secundum radium
- * visus, sub horizonte obscurius; discus solis et aura eius.
+ * visus, sub horizonte obscurius; discus solis (aut lunae) et aura
+ * eius; stellae supra horizontem, mundo affixae.
  * dexter, sursum, ante: axes oculi in mundo. */
 
 includere "triangulum.umbrator"
@@ -12,6 +13,34 @@ truncus Caelum : propria {
     f4 lux_solis;
     f4 zenith;
     f4 horizon;
+    f4 nox;             /* x vis stellarum */
+}
+
+f3 fractio (f3 v)
+{
+    redde v - pavimentum(v);
+}
+
+/* numerus fortuitus in [0, 1) ex cella (sine sinu: Hoskins) */
+f32 sors_cellae (f3 cella)
+{
+    f3 p = fractio(cella * 0.1031);
+
+    p += scalare(p, p.zyx + 31.32);
+    redde (p.x + p.y) * p.z - pavimentum((p.x + p.y) * p.z);
+}
+
+/* stella in cella sua: punctum in medio cellae rarae */
+f32 stella (f3 radius)
+{
+    f3  q = radius * 110.0;
+    f3  cella = pavimentum(q);
+    f32 sors = sors_cellae(cella);
+    f32 d = mensura(q - cella - 0.5);
+    f32 punctum = satura(1.0 - d * 3.2);
+
+    redde limen(0.94, sors) * punctum * punctum
+        * (0.35 + 0.65 * (sors - 0.94) / 0.06);
 }
 
 pixelum f4 pixela (Vertex v)
@@ -29,5 +58,7 @@ pixelum f4 pixela (Vertex v)
     c += propria.lux_solis.rgb
         * (potentia(maximum(ad_solem, 0.0001), 3000.0) * 4.0
         + potentia(maximum(ad_solem, 0.0001), 24.0) * 0.06);
+    c += f3(0.80, 0.88, 1.00)
+        * (stella(radius) * propria.nox.x * satura(radius.y * 6.0));
     redde f4(c, 1.0);
 }

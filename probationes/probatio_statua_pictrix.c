@@ -1052,6 +1052,30 @@ _octetus (
 #define MEDIUM(s)   _octetus((s), LATA / II, ALTA / II)
 #define ANGULUS(s)  _octetus((s), II, II)
 
+/* quot pixela rectanguli visus octetum rubrum saltem 'limen'
+ * habent */
+interior i32
+_lucida (
+    constans Scaena* s,
+                i32  limen)
+{
+    i32 x;
+    i32 y;
+    i32 n = ZEPHYRUM;
+
+    per (y = ZEPHYRUM; y < ALTA; y++)
+    {
+        per (x = ZEPHYRUM; x < LATA; x++)
+        {
+            si (_octetus(s, x, y) >= limen)
+            {
+                n++;
+            }
+        }
+    }
+    redde n;
+}
+
 /* VERUM si valor a sperato non plus quam III differt */
 interior b32
 _prope (
@@ -1391,6 +1415,61 @@ _sectio_transitus (
     CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
     imprimere("    caelum XXX gradibus %u\n", MEDIUM(&s));
     CREDO_VERUM(_prope(MEDIUM(&s), 223u));
+
+    /* caelum nigrum, oculus LX gradibus sursum: stellae puncta rara
+     * lucida sunt; sine vi nullae */
+    CREDO_GRADUS("stellae: puncta rara, vi nulla nullae");
+    _tria(lux.zenith, 0.0f);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -60.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+    lux.stellae    = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    longe = _lucida(&s, XL);
+    imprimere("    stellae: pixela lucida %u ex %u\n", longe,
+        LATA * ALTA);
+    CREDO_VERUM(longe >= III);
+    CREDO_VERUM(longe < LATA * ALTA / C);
+    lux.stellae    = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_lucida(&s, I), ZEPHYRUM);
+    /* sub horizonte nullae: oculus LX gradibus deorsum */
+    lux.stellae    = 1.0f;
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 60.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_lucida(&s, I), ZEPHYRUM);
+    lux.stellae    = 0.0f;
+
+    /* discus caeli alibi quam lux: oculus XXX gradibus sursum
+     * spectat, discus in medio visus datus, lux a tergo. Color disci
+     * 'discus' est, non 'sol' */
+    CREDO_GRADUS("discus caeli: locus et color proprii");
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -30.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), ZEPHYRUM);
+    lux.astrum[I]   = 0.5f;
+    lux.astrum[II]  = -0.8660254f;
+    _tria(lux.discus, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    imprimere("    discus in medio %u, in angulo %u\n", MEDIUM(&s),
+        ANGULUS(&s));
+    CREDO_VERUM(MEDIUM(&s) > CC);
+    CREDO_VERUM(ANGULUS(&s) < XX);
+    /* discus niger: nihil lucet, quamvis sol lucidus */
+    _tria(lux.discus, 0.0f);
+    _tria(lux.sol, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), ZEPHYRUM);
+    /* astrum non datum: discus ubi lux, colore solis (ut antea) */
+    _tria(lux.astrum, 0.0f);
+    o.lux          = stereometria_vector(0.0f, 0.5f, -0.8660254f);
+    CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) > CC);
+    _tria(lux.sol, 0.0f);
     o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
     o.illuminatum  = VERUM;
     o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);

@@ -142,6 +142,7 @@ declare -a SOURCE_FILES=(
     "lib/dithering_exemplaria_velox.c"
     "lib/dithering_ordinatum.c"
     "lib/diurna.c"
+    "lib/diurnum.c"
     "lib/elementa.c"
     "lib/elenchus.c"
     "lib/emendatio.c"

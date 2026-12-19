@@ -1317,7 +1317,10 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.55f, 0.70f, 0.90f },    /* nebula */
         0.005f,                     /* nebulae densitas */
         0.10f,                      /* nebulae casus */
-        0.0f                        /* nebulae altitudo */
+        0.0f,                       /* nebulae altitudo */
+        { 0.0f, 0.0f, 0.0f },       /* astrum: directio lucis */
+        { 0.0f, 0.0f, 0.0f },       /* discus */
+        0.0f                        /* stellae */
     };
 
     redde ORDINARIA;
@@ -1536,6 +1539,18 @@ statua_pictrix_scaenam_pingere (
     sp->propria_caeli.sol[1]     = sol.y;
     sp->propria_caeli.sol[2]     = sol.z;
     _tria_ponere(sp->propria_caeli.lux_solis, l.sol, 0.0f);
+    si (   l.astrum[0]  != 0.0f || l.astrum[I] != 0.0f
+        || l.astrum[II] != 0.0f)
+    {
+        /* discus caeli alibi quam lux stat (sol humilis, luna) */
+        sol = stereometria_normalizare(stereometria_vector(
+            l.astrum[0], l.astrum[I], l.astrum[II]));
+        sp->propria_caeli.sol[0] = sol.x;
+        sp->propria_caeli.sol[1] = sol.y;
+        sp->propria_caeli.sol[2] = sol.z;
+        _tria_ponere(sp->propria_caeli.lux_solis, l.discus, 0.0f);
+    }
+    sp->propria_caeli.nox[0] = l.stellae;
     _tria_ponere(sp->propria_caeli.zenith, l.zenith, 0.0f);
     _tria_ponere(sp->propria_caeli.horizon, l.horizon, 0.0f);
     memcpy(sp->propria_nebulae.dexter, sp->propria_caeli.dexter,
