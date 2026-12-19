@@ -270,3 +270,30 @@ same bytes).
 - Still hand-written HLSL elsewhere: the overlay in
   `lib/pictrix_ordo.c`, the demo in `tools/pictrix_specimen.c`, the
   backend's own blit in `lib/pictrix_windows.c`, and test shaders.
+
+## 2026-12-19 — the lit-test gaps the shader breakages found, closed
+
+Breaking the shader sources (step 5 of the shader language) showed
+four wrong values that `probatio_statua_pictrix` let pass. Three
+were real gaps and now have a step each; a fifth turned up while
+closing them:
+
+- dark end of the texture colour conversion (`c / 12.92`): a
+  texture of octet 10 under a hundredfold sun, expected 177.
+- the sky gradient's exponent 0.45: eye pitched 30 degrees up,
+  zenith 1, horizon 0, centre pixel expected 223.
+- the fog's clamp on the density exponent: eye 10 above the fog
+  level with density (ln 2 / 4) * e^10, expected the same half
+  cover as even fog.
+- (new) the fog's second clamp, on the path exponent: eye 10 above
+  a face lying flat, looking straight down, expected 206.
+
+Each was shown red by re-applying its breakage (10.0 for 12.92,
+0.9 for 0.45, +-3 for +-30 in either clamp).
+
+The fourth "gap" was misnamed. The breakage replaced the sky colour
+in the fallback for a normal of length zero (`m <= 0.0`), not in
+the ambient blend; swapping sky and ground in the blend itself was
+already caught (the face lying flat). The fallback can not be
+reached by a rasterised triangle as far as I can see, so it stays
+without a test.

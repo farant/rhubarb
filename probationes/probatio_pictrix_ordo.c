@@ -605,11 +605,33 @@ _sectio_monstrare (
     CREDO_AEQUALIS_I32(finalis.vocationes, I);
     CREDO_AEQUALIS_I32(viridis.vocationes, II);
 
+    CREDO_GRADUS("canales coloris non permutantur");
+    viridis.color[0] = 1.0f;
+    viridis.color[1] = 0.25f;
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(255u, 64u, 0u, 255u)),
+        ZEPHYRUM);
+    viridis.color[0] = 0.0f;
+    viridis.color[1] = 1.0f;
+
     CREDO_GRADUS("lux linearis in colores schirmi versa");
     CREDO_VERUM(pictrix_ordo_monstrare(s.ordo, "lux"));
     CREDO_NECESSE(_quadrum(&s));
     CREDO_AEQUALIS_I32(_alieni_intus(&s,
         RGBA(188u, 188u, 188u, 255u)), ZEPHYRUM);
+
+    /* sub limine 0.0031308 pars recta valet: 0.003 * 12.92 * 255
+     * = 9.9 (constans prava, ut 10, 7.6 daret) */
+    CREDO_GRADUS("lux obscura: pars recta conversionis, 0.003 -> 10");
+    lux.color[0] = 0.003f;
+    lux.color[1] = 0.003f;
+    lux.color[2] = 0.003f;
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(10u, 10u, 10u, 255u)),
+        ZEPHYRUM);
+    lux.color[0] = 0.5f;
+    lux.color[1] = 0.5f;
+    lux.color[2] = 0.5f;
 
     CREDO_GRADUS("profunditas ut cinereum: 0.25 ^ 0.35 = 0.616");
     CREDO_VERUM(pictrix_ordo_monstrare(s.ordo, "profunditas"));

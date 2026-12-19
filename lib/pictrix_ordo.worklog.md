@@ -81,3 +81,13 @@ deliberate breakages in the source: five caught. NOT caught, both
 gaps in the existing test and not fixed: swapping the colour
 channels in the plain mode (mode 0), and the dark-end constant
 12.92 of the screen conversion.
+
+## 2026-12-19 — the two overlay-test gaps closed
+
+`probatio_pictrix_ordo`, section `monstrare`, has two new steps: a
+target of colour (1, 0.25, 0) shown as it is must come out
+(255, 64, 0) (the old green-only target could not see swapped
+channels), and linear light 0.003 shown through the screen
+conversion must come out 10 (the straight part below 0.0031308;
+10.0 for 12.92 gives 8). Both shown red by re-applying the
+breakages.
