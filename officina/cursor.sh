@@ -104,6 +104,11 @@ instrumentum_nectere "$CURSOR_BIN" "$CURSOR_SRC" $obj_files \
 PORTA=0
 NATIVA_DATA=0
 INDEX="$OFF_DIR/probationes/fixa/cursor_transitus.txt"
+# index per hospitem (M6 I.7): Linux suum habet - ut cursor.c
+# (VIA_TRANSITUS_HOSPITIS)
+if [ "$HOSPES" = "linux" ]; then
+    INDEX="$OFF_DIR/probationes/fixa/cursor_transitus_linux.txt"
+fi
 PRIOR=""
 for arg in "$@"; do
     [ "$arg" = "-porta" ] && PORTA=1

@@ -103,8 +103,19 @@ hic_manens b32 census_petita = FALSUM;           /* -census:
 hic_manens b32 porta_petita = FALSUM;            /* -porta: suitae
     indicis solae; REGRESSA = exitus 1 */
 hic_manens b32 mora_data = FALSUM;               /* -mora expressa */
+/* index transitus PER HOSPITEM (M6 I.7, decretum D3): Linux indicem
+ * suum habet, ex verrendo primo ibi scriptum; index Mac non
+ * debilitatur. cursor.sh eandem electionem facit (captare ante
+ * cursorem currit). */
+#if defined(__linux__)
+#define VIA_TRANSITUS_HOSPITIS \
+    "officina/probationes/fixa/cursor_transitus_linux.txt"
+#else
+#define VIA_TRANSITUS_HOSPITIS \
+    "officina/probationes/fixa/cursor_transitus.txt"
+#endif
 hic_manens constans character* via_transitus =   /* -transitus <via> */
-    "officina/probationes/fixa/cursor_transitus.txt";
+    VIA_TRANSITUS_HOSPITIS;
 hic_manens constans character* directorium_nativae = /* -nativa <dir> */
     "officina/build/nativa";
 hic_manens Xar* index_transitus = NIHIL;         /* character*: tituli

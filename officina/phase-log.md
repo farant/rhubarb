@@ -8077,3 +8077,90 @@ RELATIO:
 
 Not covered: only three suites went through the Ubuntu gate; the
 whole list is task 7. captare's `-fixa` mode was not run on Ubuntu.
+
+## 2026-12-19 - M6 I.7: the sweep and the Linux gate list (D3)
+
+INTENTIO (plan task 7): the full cursor sweep on Ubuntu, what is
+red and why, a sample compared with the Mac's interpreted output,
+and a Linux gate list that the gate reads on that host.
+
+What changed:
+- officina/probationes/fixa/cursor_transitus_linux.txt: 234 suites.
+- officina/instrumenta/principalia/cursor.c
+  (`VIA_TRANSITUS_HOSPITIS`) and officina/cursor.sh: the default
+  list is the host's. The Mac list and the Mac default are
+  untouched.
+
+RELATIO - the numbers (same tree, 87a408106 + this change; tables in
+officina/build/m6/t7_tabula_ubuntu.txt and t7_tabula_mac.txt):
+
+                              Ubuntu   Mac
+  suites                         547   547
+  pass (PRAETERIIT)              292   293
+    output equal to native       283   285
+    output differs from native     2     2
+    no native to compare           4     3
+    excluded by name               3     3
+  trap, function absent          209   218
+  bad exit                        24    20
+  fault (VITIUM)                   9     8
+  refused (SISTERE)                2     0
+  over 300 s                      11     8
+
+- Native capture on Ubuntu: 504 captured, 9 nondeterministic, 2
+  fail natively, 27 do not link (window, pictor, vicus, arca,
+  horreum and similar), 5 excluded by name. Mac: 8 do not link.
+- Only 21 suites have a different outcome on the two hosts. Worse
+  on Ubuntu: probatio_atrium and probatio_ludus_fenestra pass
+  interpreted but have no native build there (window library);
+  probatio_recensio_carminis and probatio_horreum_probatio run past
+  300 s. Better on Ubuntu: probatio_energia (output equal; differs
+  on the Mac), probatio_http2 (passes; bad exit on the Mac). The
+  rest are red on both, in a different way: nine suites that trap
+  on `select` on the Mac get further on Ubuntu (the process library
+  takes another path there) and end in a bad exit or a null-pointer
+  fault.
+- Classes of red on Ubuntu (255 suites):
+  1. Function absent: 209 suites, 39 names. Vendor code that is
+     never loaded: sqlite3_vfs_find 116, BearSSL (br_*) 13. libc:
+     socket 21, tan 7, fstat 5, tanh 5, acos 4, openpty 3, fscanf 3,
+     flock 2, sigemptyset 2, getaddrinfo 2, mmap 2, usleep 2, and
+     one each of utimensat, inet_pton, strspn, uname, signal,
+     fdopen, realpath, setrlimit, getifaddrs, vfprintf, rewind,
+     difftime, __atomic_store_n. House code not loaded: fenestra_*
+     4, tabula_nodorum_* 3, exemplar_creare 1, fixa_norma_usus 1.
+  2. Lexicon: 2 suites refuse with "identificator sine symbolo"
+     (probatio_antiphonale_latus, probatio_specula); on the Mac
+     both end in a bad exit instead. Not traced.
+  3. Not built natively on Linux: the 27 that do not link; 4 of
+     them still pass interpreted.
+  4. Other: 24 bad exits, 9 faults, 11 over 300 s. Not traced one
+     by one; 16 of the bad exits, 8 of the faults and 8 of the
+     timeouts are the same suites with the same outcome on the
+     Mac.
+- Review Focus 5 (both sides wrong the same way): instead of a
+  sample of twenty, ALL 282 suites that pass with native-equal
+  output on both hosts were compared, Ubuntu interpreted stdout
+  against Mac interpreted stdout: 279 byte-identical. The three
+  that differ (probatio_css_lexema, probatio_html_lexema,
+  probatio_js_lexema) list a fixture directory in the order the
+  file system returns it; the lines are the same set in another
+  order, and the native build on each host agrees with its own
+  interpreter.
+- The Linux list: suites that passed with native-equal output in
+  under 10 s in the sweep (234), then `cursor.sh -porta` twice on
+  Ubuntu: `PORTA CURSORIS: 234 sanae | 0 regressae / 234` both
+  times, none at 10 s or more. Three passes in a row, the Mac
+  list's own rule. Against the Mac's 229: 220 in common; 9 only on
+  the Mac (2 without a native build on Linux, 7 that pass but take
+  10 s or more there); 14 only on Linux. 49 suites pass on Ubuntu
+  with equal output but are too slow for the list.
+- A run started with `setsid nohup` inside WSL died about a minute
+  after the ssh session closed. The sweeps ran through an ssh
+  session held open by a detached process on the Mac.
+
+Not covered: the Linux gate is not a house gate - nothing runs it
+at commit; it runs when someone runs `./officina/cursor_porta.sh`
+on a Linux checkout. The red classes "other" and "lexicon" are
+counted, not explained. One sweep per host, so a flaky suite could
+sit in either table by luck; the list itself had three passes.
