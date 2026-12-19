@@ -130,6 +130,10 @@
     nota="structio, structionis N 3 F (actus struendi, a struere): status aedificatoris arboris dum struit (umbrator/fontes/umbrator_arbor.c, 2026-12-18)">
     <forma textus="structio" casus="nominativus" numerus="singularis"/>
   </vocabulum>
+  <vocabulum lemma="textura2" lingua="latina" classis="substantivum"
+    nota="textura2: nomen typi linguae umbratorum, textura duarum dimensionum (umbrator, 2026-12-18)">
+    <forma textus="textura2" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
   <vocabulum lemma="postfixum" lingua="latina" classis="substantivum"
     nota="postfixum, postfixi N 2 N (quod post figitur, a postfigere; technicum ut praefixum): operator qui operandum sequitur - vocatio, accessus, incrementum (umbrator, 2026-12-18)">
     <forma textus="postfixum" casus="nominativus" numerus="singularis"/>

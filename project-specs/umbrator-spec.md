@@ -262,7 +262,9 @@ source line and carets.
    diagnostics; garbage gate. Ends with our real shaders, rewritten,
    parsing clean. **BUILT 2026-12-18** (see `umbrator/CLAUDE.md`).
 3. **Checker.** Ends with every real shader accepted and a table of
-   refused cases.
+   refused cases. **BUILT 2026-12-18**; the rules it had to decide
+   beyond section III are listed in
+   `umbrator/fontes/umbrator_iudex.worklog.md`.
 4. **HLSL and C emitters, the tool, the generated file.** Ends with
    text one can read beside today's strings.
 5. **Move the six scene shaders.** `lib/statua_pictrix.c` uses the

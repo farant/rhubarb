@@ -1,6 +1,7 @@
 # umbrator — the shader language, a materia client
 
-**Status: build steps 1 and 2 of 6 (tokenizer, tree), 2026-12-18.**
+**Status: build steps 1 to 3 of 6 (tokenizer, tree, checker),
+2026-12-18.**
 Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes
@@ -39,6 +40,22 @@ HLSL text, Metal text and the C structs of the parameter blocks.
   every shader cut at every byte, mutated shaders, huge inputs.
 - `probationes/fixa/umbratores/*.umbrator` — the eight sources of spec
   section XI, copied out. They are the corpus every later gate reads.
+- `fontes/umbrator_typi.{h,c}` — the type numbers and the table of the
+  20 built-in functions (`UMBRATOR_INSITAE`): parameter shapes, result,
+  pixel-only flag, and the HLSL and Metal spelling of each. The
+  spellings are NOT verified until the emitters use them (steps 4, 6).
+- `fontes/umbrator_iudex.{h,c}` — the checker. `umbrator_iudicare`
+  takes a table of sources (path + text) and the root's path; it reads
+  no files. It returns the located errors (`UmbratorCulpa`, 55 codes)
+  and, for a sound unit, the cooked blocks, structs, resources and
+  functions, the type of every expression
+  (`umbrator_iudicium_typus`), and per function the blocks, textures
+  and samplers it uses, closed over calls.
+- `probationes/probatio_umbrator_iudex.c` — about 130 accepted
+  sources (each asserts a type through `T a = EXPR;`), about 260
+  refused ones (each with its error code and the byte it must point
+  at; every code has a case), includes, the eight real shaders with
+  their resource sets, and 3,000 mutated shaders.
 
 ## Choices that are not obvious
 
@@ -90,9 +107,27 @@ HLSL text, Metal text and the C structs of the parameter blocks.
   hundreds of tokens. The garbage test skips diagnostics above
   20,000 bytes for this reason.
 
+## Checker: what to know
+
+- **The rules it decided are in `fontes/umbrator_iudex.worklog.md`**
+  (one name per unit, no shadowing; no implicit conversions except
+  that a written whole number takes its neighbour's type; strict
+  `per`; assignment only as a statement; stage rules through calls).
+- **Declared before use**, across includes too; so there is no
+  recursion, and resource sets close with a plain OR at each call.
+- **One mistake, one error:** a wrong operand gives type NULLUS, and
+  NULLUS is silent everywhere else.
+- **A file with syntax errors is not judged further:** it yields
+  SYNTAXIS errors only and none of its declarations exist.
+- **Not checked:** use before assignment; that a vertex entry's struct
+  matches the pixel entry's parameter; names that are reserved words
+  in HLSL or Metal (to settle in step 4).
+- Limits: 256 locals in scope, 16 arguments in a call, 1024 loop
+  steps.
+
 ## Not built yet
 
-The checker (3), the HLSL and C emitters and
+The HLSL and C emitters and
 `bin/umbrator` (4), moving the real shaders (5), the Metal emitter (6).
 Deferred gates: canon, STML round trips.
 
