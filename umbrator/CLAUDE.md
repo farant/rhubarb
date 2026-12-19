@@ -1,7 +1,7 @@
 # umbrator — the shader language, a materia client
 
-**Status: build steps 1 to 3 of 6 (tokenizer, tree, checker),
-2026-12-18.**
+**Status: build steps 1 to 4 of 6 (tokenizer, tree, checker, HLSL
+and C emitters with the tool), 2026-12-18.**
 Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes
@@ -119,16 +119,41 @@ HLSL text, Metal text and the C structs of the parameter blocks.
   NULLUS is silent everywhere else.
 - **A file with syntax errors is not judged further:** it yields
   SYNTAXIS errors only and none of its declarations exist.
-- **Not checked:** use before assignment; that a vertex entry's struct
-  matches the pixel entry's parameter; names that are reserved words
-  in HLSL or Metal (to settle in step 4).
+- **Not checked:** use before assignment (D3DCompile refuses it, with
+  our line number); that a vertex entry's struct matches the pixel
+  entry's parameter.
 - Limits: 256 locals in scope, 16 arguments in a call, 1024 loop
   steps.
 
+## Emitters and tool: what to know
+
+- `fontes/umbrator_hlsl.{h,c}` — `umbrator_hlsl_scribere`: a sound
+  unit to HLSL text. Blocks are a struct inside a cbuffer of the same
+  name, so `quadrum.lux` prints as written. Output lines stand on
+  their source lines (`#line`), so a Direct3D compiler error names
+  our file and line.
+- `fontes/umbrator_c.{h,c}` — header and source text of the generated
+  C file: block structs, entry names, resource masks, the HLSL text.
+- `fontes/umbrator_fontes.{h,c}` — reads a root file and its includes
+  from disk into the table the checker takes.
+- `tools/umbrator.c` -> `bin/umbrator` (`./tools/umbrator_struere.sh`;
+  Windows: `./tools/windows/instrumentum_struere.sh umbrator`):
+  `proba FILE...`, `hlsl FILE`, `generare -caput H -corpus C
+  NAME=FILE...`. Errors print as `file:line:column: message [code]`
+  with the source line and carets.
+- `probationes/probatio_umbrator_hlsl.c` — exact text for a small
+  shader, every construct and all six scene shaders compiled by
+  D3DCompile with warnings as errors (Windows only; elsewhere the
+  text checks still run), line fidelity, the loader, the C file.
+- **Reserved names are refused by the checker** (`nomen-reservatum`),
+  never renamed by an emitter. The list is hand-made; see
+  `fontes/umbrator_hlsl.worklog.md`.
+- The generated file is not in the repo yet and not under the
+  generata gate: step 5 decides where shaders live.
+
 ## Not built yet
 
-The HLSL and C emitters and
-`bin/umbrator` (4), moving the real shaders (5), the Metal emitter (6).
+Moving the real shaders (5), the Metal emitter (6).
 Deferred gates: canon, STML round trips.
 
 ## Running

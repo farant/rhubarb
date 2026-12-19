@@ -98,7 +98,9 @@ hic_manens constans CulpaTabula CULPAE[] = {
     { "argumenta-numerus", "numerus argumentorum non convenit" },
     { "argumentum-typus", "typus argumenti non convenit" },
     { "constructor", "constructor pravus" },
-    { "nimis-multa", "limes iudicis excessus (locales aut argumenta)" }
+    { "nimis-multa", "limes iudicis excessus (locales aut argumenta)" },
+    { "nomen-reservatum",
+      "nomen a lingua machinae (HLSL aut Metal) reservatum" }
 };
 
 constans character*
@@ -608,6 +610,11 @@ _titulus_liber (
     si (t == NIHIL)
     {
         redde FALSUM;
+    }
+    si (umbrator_nomen_reservatum(t->valor))
+    {
+        /* nomen tamen declaratur, ne usus eius culpas alias det */
+        _culpa(s, (i32)UMBRATOR_CULPA_NOMEN_RESERVATUM, t);
     }
     si (   _globale_occupatum(s, t->valor)
         || _localis_quaerere(s, t->valor) != NIHIL)
@@ -2087,6 +2094,10 @@ _membra (
                 *positio = -I;
             }
             perge;
+        }
+        si (umbrator_nomen_reservatum(tn->valor))
+        {
+            _culpa(s, (i32)UMBRATOR_CULPA_NOMEN_RESERVATUM, tn);
         }
         x = (UmbratorMembrum*)xar_addere(membra);
         si (x == NIHIL)

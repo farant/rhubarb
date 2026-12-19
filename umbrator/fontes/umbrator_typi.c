@@ -1,6 +1,7 @@
 /* umbrator_typi.c - vide umbrator_typi.h */
 
 #include "umbrator_typi.h"
+#include <string.h>
 
 #define FT  UMBRATOR_FORMA_T
 #define FTS UMBRATOR_FORMA_T_VEL_SCALARE
@@ -103,6 +104,122 @@ umbrator_insita_quaerere (
         }
     }
     redde NIHIL;
+}
+
+/* verba et functiones HLSL et Metal (C++) quae nomen declaratum
+ * esse non possunt. Typi 'float4', 'int2' cet. per praefixum infra. */
+hic_manens constans character* constans RESERVATA[] = {
+    "asm", "asm_fragment", "bool", "break", "buffer", "case",
+    "cbuffer", "centroid", "class", "column_major", "compile",
+    "compile_fragment", "const", "continue", "default", "discard",
+    "do", "double", "dword", "else", "export", "extern", "false",
+    "float", "for", "fxgroup", "groupshared", "half", "if", "in",
+    "inline", "inout", "int", "interface", "line", "lineadj",
+    "linear", "matrix", "min10float", "min12int", "min16float",
+    "min16int", "min16uint", "namespace", "nointerpolation",
+    "noperspective", "null", "out", "packoffset", "pass",
+    "pixelfragment", "pixelshader", "point", "precise", "register",
+    "return", "row_major", "sample", "sampler", "shared", "snorm",
+    "stateblock", "static", "string", "struct", "switch", "tbuffer",
+    "technique", "texture", "triangle", "triangleadj", "typedef",
+    "uint", "uniform", "unorm", "unsigned", "vector",
+    "vertexfragment", "vertexshader", "void", "volatile", "while",
+    "abs", "acos", "all", "any", "asin", "atan", "atan2", "ceil",
+    "clamp", "clip", "cos", "cosh", "cross", "ddx", "ddy", "degrees",
+    "determinant", "distance", "dot", "exp", "exp2", "faceforward",
+    "floor", "fmod", "frac", "frexp", "fwidth", "isinf", "isnan",
+    "ldexp", "length", "lerp", "lit", "log", "log10", "log2", "mad",
+    "max", "min", "modf", "mul", "noise", "normalize", "pow",
+    "radians", "rcp", "reflect", "refract", "round", "rsqrt",
+    "saturate", "sign", "sin", "sincos", "sinh", "smoothstep", "sqrt",
+    "step", "tan", "tanh", "transpose", "trunc", "alignas", "alignof",
+    "and", "auto", "bitand", "bitor", "catch", "char", "compl",
+    "constexpr", "decltype", "delete", "dynamic_cast", "enum",
+    "explicit", "friend", "goto", "long", "mutable", "new",
+    "noexcept", "not", "nullptr", "operator", "or", "private",
+    "protected", "public", "reinterpret_cast", "short", "signed",
+    "sizeof", "static_assert", "static_cast", "template", "this",
+    "throw", "true", "try", "typeid", "typename", "union", "using",
+    "virtual", "wchar_t", "xor", "kernel", "vertex", "fragment",
+    "constant", "device", "thread", "access", "level", "bias",
+    "gradient2d", "mix", "fract", "dfdx", "dfdy", "main", "metal",
+    "half2", "half3", "half4", "uchar", "ushort", "ulong", "size_t",
+    "ptrdiff_t"
+};
+
+/* praefixum quodlibet sequatur */
+hic_manens constans character* constans RESERVATA_PRAEFIXA[] = {
+    "Texture", "Sampler", "RWTexture", "SV_", "umbrator_", "texture",
+    "sampler", "packed_", "gl_"
+};
+
+/* typi machinae: praefixum cum NUMERO sequente (float4, int2x2,
+ * half3); 'intus' et 'inter' libera manent */
+hic_manens constans character* constans RESERVATA_TYPORUM[] = {
+    "float", "int", "uint", "bool", "half", "double", "min16float",
+    "min16int", "short", "ushort", "char", "uchar", "long", "ulong"
+};
+
+interior b32
+_incipit (
+                chorda  titulus,
+    constans character* praefixum)
+{
+    i32 m = (i32)strlen(praefixum);
+
+    redde titulus.mensura >= m
+        && memcmp(titulus.datum, praefixum, (size_t)m) == ZEPHYRUM;
+}
+
+b32
+umbrator_nomen_reservatum (
+    chorda titulus)
+{
+    i32 k;
+
+    si (titulus.mensura == ZEPHYRUM || titulus.datum[0] == '_')
+    {
+        redde VERUM;
+    }
+    per (k = I; k < (i32)titulus.mensura; k++)
+    {
+        si (titulus.datum[k] == '_' && titulus.datum[k - I] == '_')
+        {
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM;
+         k < (i32)(magnitudo(RESERVATA) / magnitudo(RESERVATA[0])); k++)
+    {
+        si (chorda_aequalis_literis(titulus, RESERVATA[k]))
+        {
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM;
+         k < (i32)(magnitudo(RESERVATA_PRAEFIXA)
+             / magnitudo(RESERVATA_PRAEFIXA[0])); k++)
+    {
+        si (_incipit(titulus, RESERVATA_PRAEFIXA[k]))
+        {
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM;
+         k < (i32)(magnitudo(RESERVATA_TYPORUM)
+             / magnitudo(RESERVATA_TYPORUM[0])); k++)
+    {
+        i32 m = (i32)strlen(RESERVATA_TYPORUM[k]);
+
+        si (   _incipit(titulus, RESERVATA_TYPORUM[k])
+            && (   titulus.mensura == m
+                || (   titulus.datum[m] >= '0'
+                    && titulus.datum[m] <= '9')))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 i32

@@ -130,6 +130,10 @@
     nota="structio, structionis N 3 F (actus struendi, a struere): status aedificatoris arboris dum struit (umbrator/fontes/umbrator_arbor.c, 2026-12-18)">
     <forma textus="structio" casus="nominativus" numerus="singularis"/>
   </vocabulum>
+  <vocabulum lemma="hlsl" lingua="latina" classis="substantivum"
+    nota="hlsl: nomen linguae umbratorum Direct3D (High Level Shading Language), in nominibus plagularum et functionum emissoris (umbrator, 2026-12-18)">
+    <forma textus="hlsl" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
   <vocabulum lemma="textura2" lingua="latina" classis="substantivum"
     nota="textura2: nomen typi linguae umbratorum, textura duarum dimensionum (umbrator, 2026-12-18)">
     <forma textus="textura2" casus="nominativus" numerus="singularis"/>

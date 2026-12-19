@@ -120,6 +120,13 @@ umbrator_typus_componere (
     i32 basis,
     i32 partes);
 
+/* nomen quod declarari non licet quia HLSL aut Metal (C++) id sibi
+ * reservat: verba et functiones earum linguarum, nomen a '_'
+ * incipiens aut '__' continens, praefixum 'umbrator_' (emissorum) */
+b32
+umbrator_nomen_reservatum (
+    chorda titulus);
+
 /* nomen sedis ("quadrum" = 0 ...); -I = sedes non est */
 s32
 umbrator_sedes_ex_nomine (

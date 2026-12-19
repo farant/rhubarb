@@ -490,6 +490,27 @@ hic_manens constans Prava PRAVAE[] = {
         "otium(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16);",
         NIMIS_MULTA, "16"),
 
+    /* nomina a lingua machinae reservata */
+    PRAVA("f32 lerp = 1.0;", NOMEN_RESERVATUM, "lerp"),
+    PRAVA("f4 float4x = v4;", NOMEN_RESERVATUM, "float4x"),
+    PRAVA("i32 _i = 1;", NOMEN_RESERVATUM, "_i"),
+    PRAVA("f32 a__b = 1.0;", NOMEN_RESERVATUM, "a__b"),
+    PRAVA("f32 umbrator_k = 1.0;", NOMEN_RESERVATUM, "umbrator_k"),
+    PRAVA("f32 SV_Target = 1.0;", NOMEN_RESERVATUM, "SV_Target"),
+    PRAVA("f32 sample = 1.0; f32 a = sample;", NOMEN_RESERVATUM,
+        "sample"),
+    PLENA("f32 line (f32 a) { redde a; }", NOMEN_RESERVATUM, "line"),
+    PLENA("f32 g (f32 half) { redde half; }", NOMEN_RESERVATUM, "half"),
+    PLENA("structura S { f4 register; }", NOMEN_RESERVATUM, "register"),
+    PLENA("structura template { f4 a; }", NOMEN_RESERVATUM, "template"),
+    PLENA(
+        "truncus T : materia { f4 texture; }", NOMEN_RESERVATUM,
+        "texture"),
+    PLENA("truncus class : materia { f4 a; }", NOMEN_RESERVATUM,
+        "class"),
+    PLENA("textura2 mix : 2;", NOMEN_RESERVATUM, "mix"),
+    PLENA("captor Sampler9 : 2;", NOMEN_RESERVATUM, "Sampler9"),
+
     /* sententiae */
     PRAVA("x + 1;", SENTENTIA_INANIS, "x +"),
     PRAVA("x;", SENTENTIA_INANIS, "x;"),
@@ -1603,6 +1624,9 @@ _tabulas_probare (
         (i32)UMBRATOR_CULPA_NUMERUS_CODICUM), "?") == ZEPHYRUM);
     CREDO_VERUM(strcmp(umbrator_culpa_titulus(
         (i32)UMBRATOR_CULPA_NIMIS_MULTA), "nimis-multa") == ZEPHYRUM);
+    CREDO_VERUM(strcmp(umbrator_culpa_titulus(
+        (i32)UMBRATOR_CULPA_NOMEN_RESERVATUM), "nomen-reservatum")
+        == ZEPHYRUM);
     CREDO_VERUM(strcmp(umbrator_culpa_titulus(
         (i32)UMBRATOR_CULPA_REDDE_DEEST), "redde-deest") == ZEPHYRUM);
 

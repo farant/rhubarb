@@ -127,6 +127,9 @@ nomen enumeratio {
     /* limites iudicis */
     UMBRATOR_CULPA_NIMIS_MULTA,
 
+    /* nomen quod HLSL aut Metal sibi reservat */
+    UMBRATOR_CULPA_NOMEN_RESERVATUM,
+
     UMBRATOR_CULPA_NUMERUS_CODICUM
 } UmbratorCulpaCodex;
 

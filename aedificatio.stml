@@ -172,6 +172,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/plastica" provenientia="relatio"/>
   </actio>
+  <!-- umbrator (umbrator-spec VI): lingua umbratorum - plagulas
+       iudicat (proba), in HLSL vertit (hlsl) et plagulam C generat
+       (generare) -->
+  <actio titulus="umbrator" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/umbrator_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/umbrator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/umbrator/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/umbrator_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/umbrator" provenientia="relatio"/>
+  </actio>
   <!-- graphis (graphis-plan T4): picturae planae (descriptiones
        STML) in schedam PNG (specimen), partem auctam (quadrum) et
        iudicium (iudicare) - oculi Claudii in picturam quam pinxit -->

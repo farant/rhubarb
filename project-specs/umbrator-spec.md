@@ -266,7 +266,11 @@ source line and carets.
    beyond section III are listed in
    `umbrator/fontes/umbrator_iudex.worklog.md`.
 4. **HLSL and C emitters, the tool, the generated file.** Ends with
-   text one can read beside today's strings.
+   text one can read beside today's strings. **BUILT 2026-12-18**
+   (emitters, `bin/umbrator`, a sample under `build/umbrator/`;
+   reserved names are refused by the checker; the generated file
+   enters the repo and the generata gate in step 5). See
+   `umbrator/fontes/umbrator_hlsl.worklog.md`.
 5. **Move the six scene shaders.** `lib/statua_pictrix.c` uses the
    generated file; the three card suites pass unchanged; the strings
    and the hand-kept block structs are deleted. Then the demo's and
