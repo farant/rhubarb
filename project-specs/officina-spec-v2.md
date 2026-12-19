@@ -403,7 +403,11 @@ officina/
     incremental world knowing silva-lsp wants to share it.
 - **M5 — native aarch64** (compile-to-memory first, mach-o second;
   fortify/_chk and stack-guard symbols become relevant HERE, not in
-  the VM). **M6 — x86-64** (Rosetta-testable).
+  the VM). **M6 — x86-64** (Rosetta-testable). STATE 2026-12-19:
+  three stages (project-specs/officina-m6-plan-1.md). Stage 1, the
+  interpreter on Linux x86-64, is DONE (phase-log "M6 gradus I —
+  interpres in Linux: RELATIO"). Stage 2 (x86-64 backend, System V)
+  and stage 3 (native Windows) have no plan yet.
 - **v2 flagship — time-travel** (deterministic VM + recorded builtin
   results + snapshot ring; Wave-2 time/entropy stubs already point the
   way).

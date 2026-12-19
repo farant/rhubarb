@@ -8164,3 +8164,115 @@ at commit; it runs when someone runs `./officina/cursor_porta.sh`
 on a Linux checkout. The red classes "other" and "lexicon" are
 counted, not explained. One sweep per host, so a flaky suite could
 sit in either table by luck; the list itself had three passes.
+
+## 2026-12-19 - M6 gradus I — interpres in Linux: RELATIO
+
+Stage 1 of M6 is done: the interpreter runs on Linux x86-64 (Ubuntu
+24.04 under WSL2) and gives there the answers the native build
+gives there. Plan: project-specs/officina-m6-plan-1.md, eight
+tasks, each approved by Fran. No native code generation in this
+stage. Nothing changed an answer on the Mac: officina 20/20, cursor
+gate 229/229, census floor 88, certifier CERTIFICATAE at every
+commit.
+
+### Per task
+
+| task | commits | what it left |
+|---|---|---|
+| I.1 region | 9fc0290d7 | Linux grants the 64 GB region (`MAP_NORESERVE`); `regio_causa_ultima()` names a refusal; host check 81/81 on Mac, Rosetta, Ubuntu |
+| I.2 amalgam | d0c51ae96 | one officina amalgam carries both host variants of executable memory; a clean Ubuntu checkout stays clean after `amalgamare.sh` |
+| I.3 loader | fd287b703 | silva_lexicon_hospitis: common lexicon + the host's supplement (silva/fontes/systema_linux.h); six load sites go through it; a section with no answer is an error |
+| I.4 sections | 76f52f052 .. 7b952b57c (7) | all 53 sections answered: 24 with Linux text, 14 same as Darwin, 15 absent, 0 open; `auspex_posix.sh` CERTIFICATAE on Ubuntu under clang 18 and gcc 13; plants red under both |
+| I.5 suite | 0e5d07458 .. 2e9fa430d (5) | `compile_probationes.sh` by host; launchers link libm; fixtures by host; macOS-only headers refused on every host; tag `nativum`; a faulting child dies at once. Ubuntu: 19 pass, 0 red, 1 omitted (plus 7 sections omitted and counted) |
+| I.6 end to end | 87a408106 | `captare.sh` by host; builtin `symlink`; three suites through the gate on Ubuntu with stdout equal to native; built-in table (112 names) resolves against glibc |
+| I.7 sweep | 119bfe066 | full sweep on both hosts; Linux gate list of 234 suites, three passes in a row |
+
+I.1 and I.2 are in main since 2026-12-15; I.3 to I.8 are in quinta.
+
+### The numbers (sweep of I.7, same tree on both hosts)
+
+                              Ubuntu   Mac
+  suites                         547   547
+  pass                           292   293
+    output equal to native       283   285
+  trap, function absent          209   218
+  bad exit                        24    20
+  fault                            9     8
+  refused (SISTERE)                2     0
+  over 300 s                      11     8
+
+- 21 suites end differently on the two hosts.
+- All 282 suites that pass with native-equal output on both hosts
+  were compared, Ubuntu interpreted stdout against Mac interpreted
+  stdout: 279 byte-identical; the other 3 list a directory in file
+  system order.
+- Gate lists: Mac 229 (untouched), Linux 234, 220 in common.
+- Tables: officina/build/m6/t7_tabula_ubuntu.txt, t7_tabula_mac.txt.
+
+### The plan's Review Focus
+
+1. Wrong layout by a few bytes: the certifier refuses; planted
+   wrong values went red under both compilers in every group.
+2. Region refused: NIHIL plus a named cause and errno. Strict
+   overcommit (`vm.overcommit_memory` 2) was never tried.
+3. Section silently Darwin: the loader refuses a section with no
+   answer; the open count is asserted zero.
+4. Silent skip: the runner prints and counts omitted suites and
+   sections apart from passed and failed.
+5. Both sides wrong the same way: the 282-suite comparison above.
+
+### Not met, by decision
+
+`long double`: 16 bytes native on x86-64 Linux, 8 interpreted;
+values come out right, `%Lf` is a fault on both hosts. Neither
+fixed nor refused by name (Fran, 2026-12-18: leave a named gap).
+Ledger question 01MA5Y794SXAB33V6A4J0P5WD3; probe
+officina/build/m6/sonda_longus_duplex.c.
+
+### Open after stage 1
+
+- Absent built-ins: 39 names hold 209 suites (sqlite3_vfs_find 116,
+  socket 21, BearSSL 13, libm 16, ...). Ledger note
+  01MA6MKREJZPWG6C0ZS6DMC7QN. The same class holds 218 on the Mac;
+  this is mostly the corpus bar's own next work, not a Linux
+  matter.
+- Not traced: the two suites refused on Ubuntu with "identificator
+  sine symbolo" (probatio_antiphonale_latus, probatio_specula), and
+  the 15 suites that are red on both hosts in a different way
+  (nine of them trap on `select` on the Mac and go further on
+  Ubuntu). Ledger park
+  01MA7QBE0JTMHPNCK4QQYPZG76.
+- `probatio_filum` stops at `flock` on both hosts.
+- Lexicon gaps: `pty.h` has no section, `struct ucred` /
+  `SO_PEERCRED` are declared nowhere, `jmp_buf` is the Darwin size
+  in systema_c89.h; function declarations are not certified, only
+  shapes and constants. Ledger note 01MA2FKAF5MYTQT99PY0QFXQBZ.
+- The Linux gate is not a house gate: nothing runs it at commit.
+  The house has no Linux machine in its gate run. Ledger park
+  01MA7QBGWTFX4NFDB8AJMCDXYK.
+- 49 suites pass on Ubuntu with equal output but take 10 s or more,
+  so they are outside the list.
+- Not this line's work, seen on the way: the root suite on Ubuntu
+  is 532 of 555 (note 01MA5Y7C7JMXCPDQ8FVW3CX0CC); tessera's
+  amalgam has the one-host problem officina's had.
+
+### For stage 2 (x86-64 backend, System V)
+
+What exists: executable memory on posix
+(lib/memoria_exsecutabilis_posix.c, in the amalgam under a guard);
+the interpreter as oracle on the target host; a native-equal corpus
+of 283 suites there; the suite runner's `nativum` tag, which names
+exactly what a backend on this host must turn green (suite
+probatio_officina_nativum and seven launcher sections).
+What is arm64-only today: officina_dorsum.c and the a64 encoder;
+`machinula_nativum_compilare` refuses off arm64 by name;
+officina_effugium.c reads the fault context only on Darwin arm64;
+the census tool and its floor have never run on Linux.
+No plan exists for stage 2 or stage 3 (native Windows).
+
+### How the work ran
+
+Written and committed on the Mac under the house gates; run in a
+second checkout inside WSL, fed by git bundle. A long run there
+needs an ssh session held open from the Mac. A full sweep is about
+three hours per host.
