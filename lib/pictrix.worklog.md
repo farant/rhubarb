@@ -363,3 +363,23 @@ Seen on the way: `compile_tools.sh` links every `build/*.o`, so a
 checkout that built before this change keeps `build/pictrix_posix.o`
 and the icon tool then fails with duplicate symbols on a Mac.
 Delete `build/pictrix_posix.o` once (the known stale-object trap).
+
+## 2026-12-19 - pictrix_macos.m did not build on macOS 27 (fixed from the officina line)
+
+Found while merging origin/main (1db7c9ca5) into quinta on the
+laptop (macOS 27, clang 21). Two calls are deprecated there and the
+house flags make that an error: `MTLStorageModeManaged`
+(`_texturam_metae`) and `synchronizeResource:`
+(`pictrix_quadrum_legere`). The root objects did not build, so the
+root suite ran nothing.
+
+Change: the readable target is `MTLStorageModeShared`; the blit
+encoder that only synchronized is gone. The read still happens
+after `_mandata_mittere(p, VERUM)` (commit and wait), which is what
+a shared texture needs. On Apple Silicon managed storage already
+behaved as shared. Not checked: an Intel Mac with a discrete GPU,
+where managed and shared differ; the house has none.
+
+Measured on the laptop: probatio_pictrix 511, probatio_pictrix_ordo,
+probatio_statua_pictrix 622 green; all three call
+`pictrix_quadrum_legere`.
