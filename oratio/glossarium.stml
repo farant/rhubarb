@@ -121,6 +121,11 @@
     <forma textus="excisoris" casus="genitivus" numerus="singularis"/>
     <forma textus="excisorem" casus="accusativus" numerus="singularis"/>
   </vocabulum>
+  <vocabulum lemma="umbrator" lingua="latina" classis="substantivum"
+    nota="umbrator, umbratoris N 3 M (qui umbrat, ab umbrare): vox domus pro programmate machinae graphicae (shader); formae obliquae pro lingua umbratorum (umbrator/, project-specs/umbrator-spec.md, 2026-12-18)">
+    <forma textus="umbratoris" casus="genitivus" numerus="singularis"/>
+    <forma textus="umbratores" casus="nominativus" numerus="pluralis"/>
+  </vocabulum>
   <vocabulum lemma="foratum" lingua="latina" classis="substantivum"
     nota="foratum, forati N 2 N (participium a forare: res perforata): tegmen cum foraminibus per alpha excisis (probationes/probatio_statua_pictrix.c, gradus V 2026-12-18)">
     <forma textus="foratum" casus="nominativus" numerus="singularis"/>

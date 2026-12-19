@@ -1,0 +1,12 @@
+<!-- umbrator/aedificatio.stml - declarationes aedificationis linguae
+     umbratorum (dialectus aedificatio, aedificatio.canon; bin/fabrica
+     per fabrica.stml). Consilium: project-specs/umbrator-spec.md.
+     Gradus I: lexicon et lector soli - nulla tabula cocta adhuc
+     (registrum nodorum gradu II venit). -->
+<aedificatio>
+  <!-- PORTA umbrator: quaeque probatio actio sua (exemplar
+       toml/aedificatio.stml). Ianua: umbrator/compile_probationes.sh -->
+  <actio titulus="probationes_umbrator" genus="iudicium">
+    <probationes_c exemplar="umbrator/probationes/probatio_*.c"/>
+  </actio>
+</aedificatio>

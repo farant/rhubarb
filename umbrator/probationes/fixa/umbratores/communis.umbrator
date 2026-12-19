@@ -1,0 +1,66 @@
+truncus Quadrum : quadrum {
+    m4 proiectio;
+    f4 lux;             /* xyz ad lucem, w lux ambiens plana */
+    f4 sol;
+    f4 caelum;
+    f4 humus;
+    f4 sursum;
+    m4 umbrae_matrix;
+    f4 umbrae_modus;    /* x adsunt, y texelum, z inclinatio, w latus */
+}
+
+truncus Propria : propria {
+    f4 color;
+    f4 varia;           /* x limen alpha, y emissiva */
+    f4 involutio;
+}
+
+textura2 imago           : 0;
+textura2 tabula_umbrarum : 1;
+captor   proximus        : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f3 oculi;
+    f2 uv;
+}
+
+vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
+{
+    Vertex v;
+    f4     o = c0 * locus.x + c1 * locus.y + c2 * locus.z + c3;
+
+    v.locus = quadrum.proiectio * o;
+    v.oculi = o.xyz;
+    v.uv    = uv;
+    redde v;
+}
+
+f32 involvere (f32 u, f32 repetit, f32 speculat)
+{
+    f32 bis = u - 2.0 * pavimentum(u * 0.5);
+
+    si (repetit < 0.5)
+    {
+        redde satura(u);
+    }
+    si (speculat > 0.5)
+    {
+        redde bis > 1.0 ? 2.0 - bis : bis;
+    }
+    redde u - pavimentum(u);
+}
+
+f4 materia (Vertex v)
+{
+    f2 uv = f2(
+        involvere(v.uv.x, propria.involutio.x, propria.involutio.z),
+        involvere(v.uv.y, propria.involutio.y, propria.involutio.w));
+    f4 c = lege_gradu(imago, proximus, uv, 0.0);
+
+    si (c.a * propria.color.a - propria.varia.x < 0.0)
+    {
+        excide;
+    }
+    redde c;
+}

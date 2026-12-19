@@ -1568,6 +1568,8 @@ PORTAE = {
              r'probationes_toml: \d+/\d+ praeteritae'),
     'xml': (['./xml/compile_probationes.sh'],
             r'probationes_xml: \d+/\d+ praeteritae'),
+    'umbrator': (['./umbrator/compile_probationes.sh'],
+                 r'probationes_umbrator: \d+/\d+ praeteritae'),
     'briar': (['./briar/compile_probationes.sh'],
               r'BRIAR PROBATIONES: \d+/\d+'),
     'oratio': (['./oratio/compile_probationes.sh'],
@@ -1769,7 +1771,7 @@ _ANSI = re.compile(r'\x1b\[[0-9;]*m')
 FORMAE = {'radix': 'radix', 'silva': 'suita', 'css': 'suita',
           'materia': 'suita', 'md': 'suita', 'oratio': 'suita',
           'html': 'suita', 'crusta': 'suita', 'toml': 'suita',
-          'xml': 'suita',
+          'xml': 'suita', 'umbrator': 'suita',
           'briar': 'suita',
           'officina': 'suita', 'gesta': 'suita',
           'tessera': 'suita', 'saltuarius': 'suita',
@@ -2114,6 +2116,7 @@ def porta(nomen, filtrum=None, radix=None, receptum=True, vis=False,
 # probare' vocans (cursores ad gradus), oraculum tools/gradus_oraculum.sh.
 PORTAE_GRADUUM = {'toml': 'probationes_toml',
                   'xml': 'probationes_xml',
+                  'umbrator': 'probationes_umbrator',
                   'css': 'probationes_css',
                   'md': 'probationes_md',
                   'html': 'probationes_html',
@@ -5357,7 +5360,8 @@ def commissio_umbra(nuntius, viae, portae, verificare=True, tectum=1800,
                      'materia': 'materia.', 'md': 'md.', 'html': 'html.',
                      'briar': 'briar.', 'crusta': 'crusta.',
                      'oratio': 'oratio.', 'toml': 'toml.',
-                     'xml': 'xml.'}.get(nomen)
+                     'xml': 'xml.',
+                     'umbrator': 'umbrator.'}.get(nomen)
             if praef is not None:
                 ss = mensurae(praef, 1, plenae=False)
                 if ss and (time.time() - float(ss[0].mensurae.get('suita.tempus.totum', 0)) > 0):
@@ -5677,6 +5681,7 @@ SUITAE = {
     'crusta': ('crusta/probationes', 'crusta/build/%s'),
     'toml': ('toml/probationes', 'toml/build/%s'),
     'xml': ('xml/probationes', 'xml/build/%s'),
+    'umbrator': ('umbrator/probationes', 'umbrator/build/%s'),
     'briar': ('briar/probationes', 'briar/build/%s'),
     'oratio': ('oratio/probationes', 'oratio/build/%s'),
     'officina': ('officina/probationes', 'officina/build/%s'),

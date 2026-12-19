@@ -22,4 +22,5 @@
   <subsystema via="saltuarius"/>
   <subsystema via="materia"/>
   <subsystema via="xml"/>
+  <subsystema via="umbrator"/>
 </fabrica>

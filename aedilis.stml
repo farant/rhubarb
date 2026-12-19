@@ -3,6 +3,7 @@
     <via (>include
     <via (>materia/fontes
     <via (>toml/fontes
+    <via (>umbrator/fontes
     <via (>probationes
     <via (>book_assets
     <via (>probationes/vitrea_assets

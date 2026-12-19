@@ -7,7 +7,8 @@
 # Usus: ./tools/windows/probationes.sh [-operarii N] [nomen...]
 #   sine nomine: omnes probationes/probatio_*.c
 #   nomen:       pars nominis plagulae (ut compile_tests.sh), e.g.
-#                piscina -> probatio_piscina*.c
+#                piscina -> probatio_piscina*.c; aut via plagulae
+#                ipsa (probatio subsystematis extra probationes/)
 #
 # Poscit bin/aedilis.exe (./tools/windows/aedilis_struere.sh).
 #
@@ -73,6 +74,12 @@ if [ "$#" -eq 0 ]; then
         >> "$EX/electae.txt"
 else
     for nomen_datum in "$@"; do
+        # via plagulae ipsa (probatio subsystematis, e.g.
+        # umbrator/probationes/probatio_umbrator_lector.c)
+        if [ -f "$nomen_datum" ]; then
+            echo "$nomen_datum" >> "$EX/electae.txt"
+            continue
+        fi
         ls probationes/probatio_*"$nomen_datum"*.c \
             $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null \
             >> "$EX/electae.txt"

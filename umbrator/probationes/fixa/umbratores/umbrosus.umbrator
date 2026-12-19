@@ -1,0 +1,6 @@
+includere "communis.umbrator"
+
+pixelum vacuum pixela (Vertex v)
+{
+    materia(v);
+}
