@@ -280,9 +280,12 @@ source line and carets.
    `lib/statua_pictrix_umbratores.c` (action `umbratores_statuae`,
    under the generata gate), strings and hand-kept structs deleted,
    card suites unchanged. Open question 4 (where shaders live) is
-   answered: beside the library that uses them. NOT yet moved: the
-   overlay (`lib/pictrix_ordo.c`) and the demo
-   (`tools/pictrix_specimen.c`).
+   answered: beside the library that uses them. **SECOND HALF BUILT
+   2026-12-19:** the overlay (`lib/pictrix_ordo.c`) and the demo
+   (`tools/pictrix_specimen.c`) take generated shaders too
+   (`pictrix_ordo_umbratores`, `pictrix_specimen_umbratores`). Left
+   hand-written on purpose: the Direct3D backend's blit and the
+   shaders inside the card tests.
 6. **Metal emitter.** Text only, compile-checked on the mini if
    possible. It is first RUN in step 7.
 

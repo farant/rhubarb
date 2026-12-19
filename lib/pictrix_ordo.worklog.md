@@ -64,3 +64,20 @@ a fixed target is stretched into the picture rectangle. A
 resize of the picture leaves a fixed target at its size (tested
 through the live-object count and through a depth target of the
 declared size that must be accepted beside it).
+
+## 2026-12-19 — the overlay shader comes from the shader language
+
+`FONS_MONSTRATORIS` is gone. The source is
+`lib/umbratores/monstrator.umbrator` (it includes the shared
+full-screen triangle `triangulum.umbrator`); the HLSL text and the
+block struct are generated into `include/pictrix_ordo_umbratores.h`
+and `lib/pictrix_ordo_umbratores.c` by
+`./tools/umbratores_generare.sh` (generata gate). `Monstratio` is
+now a typedef of the generated struct.
+
+Checked: probatio_pictrix_ordo passes unchanged; the shadow map
+shown through the overlay was looked at once in the walker. Seven
+deliberate breakages in the source: five caught. NOT caught, both
+gaps in the existing test and not fixed: swapping the colour
+channels in the plain mode (mode 0), and the dark-end constant
+12.92 of the screen conversion.

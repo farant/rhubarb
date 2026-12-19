@@ -1,6 +1,7 @@
 /* pictrix_ordo.c - ordo transituum quadri. Vide pictrix_ordo.h et
  * lib/pictrix_ordo.worklog.md. */
 #include "pictrix_ordo.h"
+#include "pictrix_ordo_umbratores.h"
 #include <string.h>
 
 #define META_NULLA     (-I)
@@ -43,39 +44,12 @@ structura PictrixOrdo {
                  i32  cursus;
 };
 
-/* modus.x: 0 color ut est, 1 lux linearis in colores schirmi, 2
- * profunditas inversa ut cinereum */
-nomen structura {
-    f32 modus[IV];
-} Monstratio;
-
-/* FONS HLSL donec lingua umbratorum nostra adsit (gradus VI).
- * Triangulum unum totum visum tegit; sine verticibus. */
-hic_manens constans character* constans FONS_MONSTRATORIS =
-    "cbuffer Propria : register(b3) { float4 modus; };\n"
-    "Texture2D imago : register(t0);\n"
-    "SamplerState captor : register(s0);\n"
-    "struct Vertex { float4 locus : SV_Position;\n"
-    "    float2 uv : TEXCOORD; };\n"
-    "Vertex vertices(uint index : SV_VertexID) {\n"
-    "    Vertex v;\n"
-    "    v.uv = float2((index << 1) & 2, index & 2);\n"
-    "    v.locus = float4(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0,\n"
-    "        0.0, 1.0);\n"
-    "    return v; }\n"
-    "float3 in_schirmum(float3 c) {\n"
-    "    c = saturate(c);\n"
-    "    return lerp(c * 12.92,\n"
-    "        1.055 * pow(max(c, 0.0001), 1.0 / 2.4) - 0.055,\n"
-    "        step(0.0031308, c)); }\n"
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float4 c = imago.SampleLevel(captor, v.uv, 0.0);\n"
-    "    if (modus.x > 1.5) {\n"
-    "        float g = pow(saturate(c.r), 0.35);\n"
-    "        return float4(g, g, g, 1.0); }\n"
-    "    if (modus.x > 0.5) {\n"
-    "        return float4(in_schirmum(c.rgb), 1.0); }\n"
-    "    return float4(c.rgb, 1.0); }\n";
+/* b3 monstratoris: structura GENERATA ex
+ * lib/umbratores/monstrator.umbrator (ibi quid modus ferat);
+ * textus HLSL eius in lib/pictrix_ordo_umbratores.c
+ * (./tools/umbratores_generare.sh). Triangulum unum totum visum
+ * tegit; sine verticibus. */
+nomen UmbratorMonstratorMonstrator Monstratio;
 
 interior b32
 _titulus_valet (
@@ -154,7 +128,7 @@ pictrix_ordo_creare (
     ordo->monstrata          = META_NULLA;
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus         = "pictrix_ordo: monstrator";
-    d.fons            = FONS_MONSTRATORIS;
+    d.fons            = UMBRATOR_MONSTRATOR_HLSL;
     d.facies          = PICTRIX_FACIES_AMBAE;
     ordo->monstrator  = pictrix_apparatum_creare(pictrix, &d);
     si (ordo->monstrator.ansa == ZEPHYRUM)

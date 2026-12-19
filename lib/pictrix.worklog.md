@@ -218,3 +218,15 @@ nothing and exists only to `clip`. Such a pipeline keeps its pixel
 shader in a depth-only pass, where every other pipeline has it
 removed. Needed for cut-out leaves in the shadow map. Without the
 flag a depth-only pass behaves as before.
+
+## 2026-12-19 — the demo's shader comes from the shader language
+
+`tools/pictrix_specimen.c` no longer carries `FONS_STATUAE`; its
+source is `lib/umbratores/specimen.umbrator`, generated into
+`include/pictrix_specimen_umbratores.h` and
+`lib/pictrix_specimen_umbratores.c`. The old shader cast the view
+matrix to 3x3 for the normal; the language has no 3x3 type, so the
+source writes `(propria.visio * f4(normalis, 0.0)).xyz`, which is
+the same product. The demo has no test: it was run once in a window
+and looked at (model lit and textured, 0 debug-layer warnings, 0
+usage errors, 0 live objects at exit).

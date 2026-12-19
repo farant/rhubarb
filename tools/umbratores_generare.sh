@@ -1,11 +1,14 @@
 #!/bin/bash
-# tools/umbratores_generare.sh - umbratores scaenae GENERATI
+# tools/umbratores_generare.sh - umbratores bibliothecarum GENERATI
 #
-# include/statua_pictrix_umbratores.h et
-# lib/statua_pictrix_umbratores.c ex lib/umbratores/*.umbrator per
-# tools/umbrator.c (aedilis struit; project-specs/umbrator-spec.md
-# VI): structurae C truncorum, nomina introituum, larvae rerum et
-# textus HLSL sex umbratorum scaenae.
+# Ex lib/umbratores/*.umbrator per tools/umbrator.c (aedilis struit;
+# project-specs/umbrator-spec.md VI) structurae C truncorum, nomina
+# introituum, larvae rerum et textus HLSL, in tria paria plagularum
+# (include/T.h, lib/T.c):
+#
+#   statua_pictrix_umbratores    sex umbratores scaenae
+#   pictrix_ordo_umbratores      monstrator metarum
+#   pictrix_specimen_umbratores  statua speciminis
 #
 # Usus: ./tools/umbratores_generare.sh            # scribit
 #       ./tools/umbratores_generare.sh -probare   # recens? 0/1 (2 fractum)
@@ -18,8 +21,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 
-CAPUT="include/statua_pictrix_umbratores.h"
-CORPUS="lib/statua_pictrix_umbratores.c"
+PARIA="statua_pictrix_umbratores pictrix_ordo_umbratores
+pictrix_specimen_umbratores"
 FONTES="lib/umbratores"
 PROBARE=0
 for arg in "$@"; do
@@ -48,33 +51,52 @@ if [ -z "$BIN" ]; then
 fi
 
 generare () {
-    # $1 = caput, $2 = corpus
-    "$BIN" generare -caput "$1" -corpus "$2" \
-        planus="$FONTES/planus.umbrator" \
-        umbrosus="$FONTES/umbrosus.umbrator" \
-        lucidus="$FONTES/lucidus.umbrator" \
-        caelum="$FONTES/caelum.umbrator" \
-        nebula="$FONTES/nebula.umbrator" \
-        tonus="$FONTES/tonus.umbrator" >/dev/null
+    # $1 = par, $2 = directorium capitis, $3 = directorium corporis
+    case "$1" in
+        statua_pictrix_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                planus="$FONTES/planus.umbrator" \
+                umbrosus="$FONTES/umbrosus.umbrator" \
+                lucidus="$FONTES/lucidus.umbrator" \
+                caelum="$FONTES/caelum.umbrator" \
+                nebula="$FONTES/nebula.umbrator" \
+                tonus="$FONTES/tonus.umbrator" >/dev/null ;;
+        pictrix_ordo_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                monstrator="$FONTES/monstrator.umbrator" >/dev/null ;;
+        pictrix_specimen_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                specimen="$FONTES/specimen.umbrator" >/dev/null ;;
+        *) return 2 ;;
+    esac
 }
 
 if [ "$PROBARE" = 1 ]; then
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
-    generare "$TMP/statua_pictrix_umbratores.h" \
-        "$TMP/statua_pictrix_umbratores.c" || exit 2
-    if cmp -s "$TMP/statua_pictrix_umbratores.h" "$CAPUT" \
-        && cmp -s "$TMP/statua_pictrix_umbratores.c" "$CORPUS"; then
-        echo "umbratores_generare: $CAPUT, $CORPUS recentes"
+    RANCIDA=""
+    for par in $PARIA; do
+        generare "$par" "$TMP" "$TMP" || exit 2
+        cmp -s "$TMP/$par.h" "include/$par.h" \
+            || RANCIDA="$RANCIDA include/$par.h"
+        cmp -s "$TMP/$par.c" "lib/$par.c" \
+            || RANCIDA="$RANCIDA lib/$par.c"
+    done
+    if [ -z "$RANCIDA" ]; then
+        echo "umbratores_generare: omnia paria recentia"
         exit 0
     fi
-    echo "umbratores_generare: $CAPUT aut $CORPUS RANCIDA (regenera: ./tools/umbratores_generare.sh)"
+    echo "umbratores_generare: RANCIDA:$RANCIDA (regenera: ./tools/umbratores_generare.sh)"
     exit 1
 fi
 # FABRICA_SCRIPTURA (bin/fabrica -plenus)
+CAPITA="include"
+CORPORA="lib"
 if [ -n "${FABRICA_SCRIPTURA:-}" ]; then
-    CAPUT="$FABRICA_SCRIPTURA/$CAPUT"
-    CORPUS="$FABRICA_SCRIPTURA/$CORPUS"
-    mkdir -p "$(dirname "$CAPUT")" "$(dirname "$CORPUS")" || exit 2
+    CAPITA="$FABRICA_SCRIPTURA/include"
+    CORPORA="$FABRICA_SCRIPTURA/lib"
+    mkdir -p "$CAPITA" "$CORPORA" || exit 2
 fi
-generare "$CAPUT" "$CORPUS" || exit 2
+for par in $PARIA; do
+    generare "$par" "$CAPITA" "$CORPORA" || exit 2
+done

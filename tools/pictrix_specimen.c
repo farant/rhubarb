@@ -40,6 +40,7 @@
 #include "statua.h"
 #include "statua_glb.h"
 #include "provenientia.h"
+#include "pictrix_specimen_umbratores.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -70,7 +71,10 @@ nomen structura {
                    b32  sine_mora;
 } Optiones;
 
-nomen structura PropriaStatuae PropriaStatuae;
+/* trunci umbratoris speciminis: structurae GENERATAE ex
+ * lib/umbratores/specimen.umbrator (./tools/umbratores_generare.sh) */
+nomen UmbratorSpecimenQuadrum  TruncusQuadri;     /* b0 */
+nomen UmbratorSpecimenPropria  PropriaStatuae;    /* b3 */
 
 /* statua et res eius in machina */
 nomen structura {
@@ -248,42 +252,6 @@ _eventa_tractare (
  * Exemplar: statua una per interfaciem machinae (gradus II)
  * ================================================== */
 
-/* b0, truncus quadri: directio AD lucem in spatio visus */
-nomen structura {
-    f32 lux[IV];
-} TruncusQuadri;
-
-/* b3, propria pictionis */
-structura PropriaStatuae {
-    f32 proiectio[XVI];     /* locus statuae -> spatium machinae */
-    f32 visio[XVI];         /* locus statuae -> spatium visus */
-    f32 color[IV];
-    f32 varia[IV];          /* limen alpha, emissiva */
-};
-
-hic_manens constans character* constans FONS_STATUAE =
-    "cbuffer Quadrum : register(b0) { float4 lux; };\n"
-    "cbuffer Propria : register(b3) {\n"
-    "    float4x4 proiectio; float4x4 visio;\n"
-    "    float4 color; float4 varia; };\n"
-    "Texture2D imago : register(t0);\n"
-    "SamplerState captor : register(s0);\n"
-    "struct Vertex { float4 locus : SV_Position;\n"
-    "    float3 normalis : NORMAL; float2 uv : TEXCOORD; };\n"
-    "Vertex vertices(float3 locus : ATTR0, float3 normalis : ATTR1,\n"
-    "    float2 uv : ATTR2) {\n"
-    "    Vertex v;\n"
-    "    v.locus = mul(proiectio, float4(locus, 1.0));\n"
-    "    v.normalis = mul((float3x3)visio, normalis);\n"
-    "    v.uv = uv; return v; }\n"
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float4 c = imago.Sample(captor, v.uv) * color;\n"
-    "    clip(c.a - varia.x);\n"
-    "    float l = 0.35 + 0.65 * saturate(\n"
-    "        dot(normalize(v.normalis), lux.xyz));\n"
-    "    if (varia.y > 0.5) l = 1.0;\n"
-    "    return float4(c.rgb * l, 1.0); }\n";
-
 interior vacuum
 _exemplar_solvere (
     Cursus* cursus)
@@ -317,7 +285,7 @@ _exemplaris_apparatus (
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus              = titulus;
-    d.fons                 = FONS_STATUAE;
+    d.fons                 = UMBRATOR_SPECIMEN_HLSL;
     d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[1].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[1].offset  = XII;

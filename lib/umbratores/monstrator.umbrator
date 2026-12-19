@@ -1,0 +1,36 @@
+/* monstrator.umbrator - monstrator metarum (lib/pictrix_ordo.c): meta
+ * una ordinis in schirmum picta, ut inspiciatur.
+ *
+ * modus.x: 0 color ut est, 1 lux linearis in colores schirmi, 2
+ * profunditas inversa ut cinereum. */
+
+includere "triangulum.umbrator"
+
+truncus Monstrator : propria {
+    f4 modus;
+}
+
+f3 in_schirmum (f3 c)
+{
+    f3 s = satura(c);
+
+    redde misce(s * 12.92,
+        1.055 * potentia(maximum(s, 0.0001), 1.0 / 2.4) - 0.055,
+        limen(0.0031308, s));
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f4  c = lege_gradu(imago, proximus, v.uv, 0.0);
+    f32 g = potentia(satura(c.r), 0.35);
+
+    si (propria.modus.x > 1.5)
+    {
+        redde f4(g, g, g, 1.0);
+    }
+    si (propria.modus.x > 0.5)
+    {
+        redde f4(in_schirmum(c.rgb), 1.0);
+    }
+    redde f4(c.rgb, 1.0);
+}
