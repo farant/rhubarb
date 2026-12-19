@@ -169,6 +169,9 @@ One step per turn, each ending in something to look at, as before.
    covers 36 units around the eye), sun in-scattering (god rays).
 6. **The shader language**, small, translated to HLSL and to Metal's
    language, with the shaders from steps 2 to 5 moved onto it.
+   APPROVED 12-18 in `project-specs/umbrator-spec.md`: own C-like
+   language in our Latin, built as a materia client, translated at
+   build time into one generated C file. Not built.
 7. **The Metal backend**, so the same scene runs on the Macs. From
    here every new shader exists once.
 8. **Chunks.** Rule 9: the scene is held per chunk and derived data
