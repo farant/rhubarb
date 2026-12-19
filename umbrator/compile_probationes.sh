@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../tools/cursus.sh"
 
 # Effusio cursus ultimi semper in build/test_logs/umbrator.log
 # radicis (stdout + stderr; codex exitus per PIPESTATUS servatus).
-# <porta titulus="umbrator" tegit="materia/fontes/* umbrator/*.sh umbrator/aedificatio.stml umbrator/fontes/* umbrator/probationes/*" currit="tools/fabrica.c" translatio="numquam"/>
+# <porta titulus="umbrator" tegit="materia/fontes/* umbrator/*.sh umbrator/aedificatio.stml umbrator/fontes/* umbrator/grammatica/* umbrator/probationes/*" currit="tools/fabrica.c" translatio="numquam"/>
 if [ -z "${UMBRATOR_PROBATIONES_EFFUSIO:-}" ]; then
     export UMBRATOR_PROBATIONES_EFFUSIO=1
     # effusio in plagula TEMPORARIA extra arborem, post cursum in locum

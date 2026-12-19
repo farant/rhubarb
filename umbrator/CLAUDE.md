@@ -1,7 +1,7 @@
 # umbrator — the shader language, a materia client
 
-**Status: build step 1 of 6 (skeleton + tokenizer), 2026-12-18.** Spec:
-`project-specs/umbrator-spec.md` (decisions U1–U8, the language in
+**Status: build steps 1 and 2 of 6 (tokenizer, tree), 2026-12-18.**
+Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes
 in materia so far: **none** (keep it that way; a change inside
@@ -18,6 +18,25 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 - `fontes/umbrator_lector.{h,c}` — the tokenizer. One mode; every byte
   lands in a token; the tokens joined give back the source.
 - `probationes/probatio_umbrator_lector.c` — the tokenizer gate.
+- `grammatica/umbrator.registrum.stml` — the node declaration: 32
+  node kinds, 101 slots, every "missing" message. Cooked into
+  `fontes/umbrator_registrum_coctum.{h,c}` by `./materia/coquere.sh
+  umbrator/grammatica/umbrator.registrum.stml -scribere` (needs clang:
+  run it on a Mac; never edit the cooked files). The build action is
+  `registrum_umbrator` in the root `aedificatio.stml`.
+- `fontes/umbrator_registrum.h` — slot enums per node kind, written
+  by hand; `probatio_umbrator_registrum` checks each against the
+  cooked table by name.
+- `fontes/umbrator_arbor.{h,c}` — the tree builder:
+  `umbrator_arbor_parsare` (never fails on bad source; every byte
+  lands in the tree) and `umbrator_arbor_diagnostica` (the located
+  errors, derived from the declaration).
+- `probationes/probatio_umbrator_arbor.c` — about 120 small sources,
+  each with its expected tree written out in a short notation
+  (`binarium(a + binarium(b * c))`), expected error counts, and the
+  rule that the tree written back equals the source.
+- `probationes/probatio_umbrator_totalitas.c` — generated garbage,
+  every shader cut at every byte, mutated shaders, huge inputs.
 - `probationes/fixa/umbratores/*.umbrator` — the eight sources of spec
   section XI, copied out. They are the corpus every later gate reads.
 
@@ -41,10 +60,39 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 - **`//` is not a comment** (house comment form only).
 - A lone CR is IGNOTUM; CRLF is one LINEA.
 
+## Tree builder: what to know
+
+- **The tree is syntax only.** `f4 c = x;` is a declaration because
+  two identifiers follow each other; nothing else is checked. The
+  language rules (declarations first, the strict `per` form, what may
+  be assigned, types) belong to the checker, step 3.
+- **Errors are data, not failures.** What can not be placed becomes a
+  `malum` node; a required piece that is missing leaves its slot
+  empty. `UmbratorParsura` counts both, and the derived diagnostics
+  are exactly `mala + absentiae` (the tests hold this for every
+  input).
+- **Recovery points**, so that one mistake costs one function: a
+  top-level keyword ends whatever is still open; inside a block a bad
+  run ends after `;` or before `{`, `}` or a statement keyword;
+  between `( )` it ends before `,` or `)`.
+- **Commas are strict.** A leading, doubled or trailing comma, and an
+  element without a comma, each become `malum`.
+- **Nesting limit 128** (`UMBRATOR_ARBOR_LIMES`). It also counts
+  left-to-right chains (`a + b + c`, `a.b.c`), because those make the
+  tree tall and materia's own walkers recurse over height: without
+  it 20,000 terms overflowed the stack inside materia. A sum of more
+  than about 120 terms in one expression is therefore refused.
+- **Precedence is C's**, nine binary levels. The spec's first draft
+  had it slightly wrong; the spec is corrected.
+- **Found in the substrate, not fixed:** `materia_diagnostica_derivare`
+  is quadratic in source size (140,000 clean tokens: 3.4 s; 520,000:
+  52 s; tokenizer plus builder do those in 0.1 s). Real shaders have
+  hundreds of tokens. The garbage test skips diagnostics above
+  20,000 bytes for this reason.
+
 ## Not built yet
 
-The node declaration (`grammatica/`), the cooked tables and the tree
-builder (step 2), the checker (3), the HLSL and C emitters and
+The checker (3), the HLSL and C emitters and
 `bin/umbrator` (4), moving the real shaders (5), the Metal emitter (6).
 Deferred gates: canon, STML round trips.
 
@@ -53,4 +101,5 @@ Deferred gates: canon, STML round trips.
 - Mac: `./umbrator/compile_probationes.sh`
 - Windows: `./tools/windows/probationes.sh
   umbrator/probationes/probatio_umbrator_lector.c` (the runner takes a
-  test file path for suites outside the root `probationes/`)
+  test file path for suites outside the root `probationes/`; several
+  paths may follow each other)

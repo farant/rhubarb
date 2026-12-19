@@ -124,9 +124,13 @@ no recursion.
 
 ### Expressions
 
-C precedence, ten levels: `?:`, `||`, `&&`, comparison, `|`, `&`,
-shifts, `+ -`, `* /`, unary `- !`. Then postfix: call, member,
-swizzle (`.xyz`, `.rgb`, `.x`).
+C precedence exactly, weakest first: assignment (right to left),
+`?:` (right to left), `||`, `&&`, `|`, `&`, `== !=`, `< > <= >=`,
+`<< >>`, `+ -`, `* /`, unary `- !`. Then postfix: call, member,
+swizzle (`.xyz`, `.rgb`, `.x`), `++ --`. (Corrected 2026-12-18 when
+the tree builder was written: the first draft listed comparison
+below `|` and `&`, which is not C. As in C, `a & b == c` therefore
+groups as `a & (b == c)`.)
 
 - Arithmetic works on vectors component by component; scalar with
   vector broadcasts the scalar.
@@ -256,7 +260,7 @@ source line and carets.
    tokenizer, its gate.
 2. **Tree.** Builder for the whole grammar; byte law; derived syntax
    diagnostics; garbage gate. Ends with our real shaders, rewritten,
-   parsing clean.
+   parsing clean. **BUILT 2026-12-18** (see `umbrator/CLAUDE.md`).
 3. **Checker.** Ends with every real shader accepted and a table of
    refused cases.
 4. **HLSL and C emitters, the tool, the generated file.** Ends with
