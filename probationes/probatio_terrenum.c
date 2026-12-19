@@ -412,6 +412,34 @@ _sectio_statua (
     CREDO_VERUM (terrenum_statuae_nodi_titulus(TERRENUM_STATUAE_NODI)
         == NIHIL);
 
+    /* quattuor quadrata vicina idem ac unum magnum ferunt: quaeque
+     * res in uno solo est (nec bis nec numquam). Triangula: solum et
+     * res eadem; aqua II per quadratum, ergo VI plura */
+    {
+        /* in silva (semen II): res multae in commissuris */
+        Statua* magna = terrenum_statuam_struere(&r, 0.0f, 160.0f,
+            64.0f, 1.0f, piscina);
+        i32 summa = ZEPHYRUM;
+        i32 q;
+
+        CREDO_VERUM (magna != NIHIL);
+        /* res re vera adsunt: plus quam solum et aqua */
+        CREDO_VERUM (magna && magna->indicum
+            > (LXIV * LXIV * II + II + CC) * III);
+
+        per (q = ZEPHYRUM; q < IV; q++)
+        {
+            Statua* pars = terrenum_statuam_struere(&r,
+                (f32)(q % II) * 32.0f,
+                160.0f + (f32)(q / II) * 32.0f, 32.0f, 1.0f, piscina);
+
+            CREDO_VERUM (pars != NIHIL);
+            summa += pars ? pars->indicum : ZEPHYRUM;
+        }
+        CREDO_AEQUALIS_I32 (summa,
+            (magna ? magna->indicum : ZEPHYRUM) + VI * III);
+    }
+
     /* tabula gressus ut mundus eam struit */
     solum = mundus_solum_struere(statua, piscina);
     CREDO_VERUM (solum != NIHIL);

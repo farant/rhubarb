@@ -842,10 +842,23 @@ terrenum_color_soli (
                        f32  z,
                        f32* rgb)
 {
+    terrenum_color_altitudinis(regio, x, z,
+        terrenum_altitudo(regio, x, z), terrenum_clivus(regio, x, z),
+        rgb);
+}
+
+vacuum
+terrenum_color_altitudinis (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  altitudo,
+                       f32  clivus,
+                       f32* rgb)
+{
+    f32 a = altitudo - regio->aqua;
+
     TerrenumColores col;
-                f32 a = terrenum_altitudo(regio, x, z)
-                    - regio->aqua;
-                f32 clivus = terrenum_clivus(regio, x, z);
 
     terrenum_colores(regio, x, z, &col);
     rgb[ZEPHYRUM]  = col.harena[ZEPHYRUM];

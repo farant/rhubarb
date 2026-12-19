@@ -9,6 +9,7 @@
  *   ambulator [-volumen V] [-fenestra] [-altitudo N] [-secundae N]
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
  *             [-sine-machina] [-liber]
+ *             [-terrenum SEMEN [-plaga P] [-radius N]]
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
  *
@@ -27,6 +28,12 @@
  *                infra)
  * -machina-plana pictor machinae sine luce (pictura programmatis)
  * -sine-machina  machina graphica non creatur: via vetus tota
+ * -terrenum N    SOLUM SINE FINE ex semine N (terrenum_tesserae.h):
+ *                locus voluminis non legitur; tesserae circa personam
+ *                struuntur (una per quadrum) et procul dimittuntur.
+ *                Pictor machinae solus solum videt (-machina -liber).
+ * -plaga P       pinetum (ordinarium) aut palus
+ * -radius N      tesserae pictae in quamque partem (I .. V; IV)
  * -liber         oculus liber ab initio (ut clavis v semel pressa):
  *                sic -machina sine clavibus per machinam pingit
  *
@@ -73,6 +80,8 @@
 #include "imago_png.h"
 #include "pictrix.h"
 #include "statua_pictrix.h"
+#include "terrenum.h"
+#include "terrenum_tesserae.h"
 #include "provenientia.h"
 #include <math.h>
 #include <stdio.h>
@@ -99,6 +108,10 @@
 #define PICTOR_PLANUS        II
 #define TRANSITUS_LUCIS      V     /* transitus viae lucis */
 #define PICTORES             III
+/* solum sine fine: ubi persona incipit; locatae summae quadri */
+#define TERRENI_INITIUM      128.0f
+#define TERRENI_RADIUS       IV
+#define LOCATAE_MAXIMAE      (TERRENUM_TESSERAE_MAXIMAE + XVI)
 
 nomen structura {
     constans character* via_voluminis;
@@ -112,6 +125,9 @@ nomen structura {
                    b32  machina_plana;
                    b32  sine_machina;
                    b32  visus_liber;
+                   s64  terrenum;        /* semen; -1 = nullum */
+                   s64  radius;
+                   i32  plaga;
 } Optiones;
 
 nomen structura {
@@ -150,6 +166,13 @@ nomen structura {
                      i8* relectum;        /* quadrum ex machina */
                     i32  relecti_capacitas;   /* pixela */
                     b32  imago_scripta;   /* -imago ex machina */
+    /* solum sine fine (-terrenum): NIHIL = locus voluminis */
+       TerrenumTesserae* tesserae;
+                    s64  ms_tesserarum;   /* summa structionum */
+                    s64  ms_tesserae_maximum;
+                    i32  tesserae_in_quadro;  /* structae inter
+                                               * quadra, non initio */
+           StatuaLocata locatae[LOCATAE_MAXIMAE];
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -162,6 +185,7 @@ usum_imprimere (vacuum)
         "                [-secundae N] [-imago VIA] [-acta DIR]\n"
         "                [-machina] [-machina-plana] [-sine-machina]\n"
         "                [-liber]\n"
+        "                [-terrenum SEMEN [-plaga P] [-radius N]]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
         "                [-imago VIA] [-acta DIR]\n");
     redde II;
@@ -457,6 +481,105 @@ _machinam_notare (
     }
 }
 
+/* tessera dimittitur: res eius in machina solvuntur dum statua
+ * adhuc vivit */
+interior vacuum
+_tessera_dimissa (
+             vacuum* ctx,
+    constans Statua* statua)
+{
+    Cursus* cursus = (Cursus*)ctx;
+
+    si (cursus->sp)
+    {
+        statua_pictrix_dimittere(cursus->sp, statua);
+    }
+}
+
+/* solum sine fine parare: fenestra gressus prima statim struitur,
+ * persona ponitur; reliquae tesserae per quadra sequuntur */
+interior b32
+_terrenum_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    TerrenumRegio regio = terrenum_regio((i32)optiones->terrenum,
+        optiones->plaga);
+    MundusSolum* solum;
+
+    cursus->tesserae = terrenum_tesserae_creare(&regio,
+        (i32)optiones->radius, I, cursus->piscina);
+    si (!cursus->tesserae)
+    {
+        redde FALSUM;
+    }
+    terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
+        _tessera_dimissa, cursus);
+    (vacuum)terrenum_tesserae_curare(cursus->tesserae,
+        TERRENI_INITIUM, TERRENI_INITIUM, IX);
+    solum = terrenum_tesserae_solum(cursus->tesserae);
+    redde solum && mundus_latus_locum_dare(&cursus->ambulator.latus,
+        terrenum_tesserae_locus_vacuus(cursus->tesserae), solum,
+        TERRENI_INITIUM, TERRENI_INITIUM);
+}
+
+/* quoque quadro: tesserae circa personam; una summum struitur.
+ * VERUM si qua structa (quadrum denuo pingendum) */
+interior b32
+_terrenum_curare (
+    Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+                             s64  ante;
+                             s64  ms;
+
+    si (!cursus->tesserae || !m->positum)
+    {
+        redde FALSUM;
+    }
+    ante = fenestra_tempus_ms();
+    si (terrenum_tesserae_curare(cursus->tesserae, m->corpus.x,
+        m->corpus.z, I) == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    ms                     = fenestra_tempus_ms() - ante;
+    cursus->ms_tesserarum  += ms;
+    cursus->tesserae_in_quadro++;
+    si (ms > cursus->ms_tesserae_maximum)
+    {
+        cursus->ms_tesserae_maximum = ms;
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_terrenum_notare (
+    Cursus* cursus)
+{
+    TerrenumTesseraeNumeri n;
+                 character linea[CC];
+
+    si (!cursus->tesserae)
+    {
+        redde;
+    }
+    terrenum_tesserae_numeri(cursus->tesserae, &n);
+    sprintf(linea, "terrenum: tesserae vivae %u, structae %u,"
+        " dimissae %u, fenestrae %u; structio inter quadra: %u,"
+        " media %.2f ms, maxima %lu ms",
+        (insignatus integer)n.vivae, (insignatus integer)n.structae,
+        (insignatus integer)n.dimissae,
+        (insignatus integer)n.fenestrae,
+        (insignatus integer)cursus->tesserae_in_quadro,
+        cursus->tesserae_in_quadro > ZEPHYRUM
+            ? (duplex)cursus->ms_tesserarum
+                / (duplex)cursus->tesserae_in_quadro : 0.0,
+        (insignatus longus)cursus->ms_tesserae_maximum);
+    _notare(cursus, linea);
+    imprimere("ambulator: %s\n", linea);
+}
+
 /* ludum et ambulatorem super tabulam iam factam struere */
 interior b32
 _aedificare (
@@ -519,6 +642,20 @@ _scaenam_pingere (
     {
         statua_pictrix_omnes_dimittere(cursus->sp);
         cursus->generatio = scaena.generatio;
+    }
+    si (cursus->tesserae)
+    {
+        /* solum tesserae ferunt; locatae[0] lateris (locus vacuus)
+         * omittitur, corpora sequuntur */
+        i32 n = terrenum_tesserae_locatas(cursus->tesserae,
+            cursus->locatae, TERRENUM_TESSERAE_MAXIMAE);
+
+        per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
+        {
+            cursus->locatae[n++] = scaena.locatae[k];
+        }
+        scaena.locatae = cursus->locatae;
+        scaena.numerus = n;
     }
     per (k = ZEPHYRUM; k < scaena.numerus; k++)
     {
@@ -776,6 +913,14 @@ _vivere (
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
+    si (   optiones->terrenum >= ZEPHYRUM
+        && !_terrenum_parare(cursus, optiones))
+    {
+        fprintf(stderr, "ambulator: solum generatum parari non"
+            " potest\n");
+        fenestra_destruere(fenestra);
+        redde FALSUM;
+    }
     si (optiones->visus_liber)
     {
         Eventus e;
@@ -847,6 +992,7 @@ _vivere (
             moderamen_fons_colligere(fons);
             _moderamina_haurire(cursus);
         }
+        eventa = _terrenum_curare(cursus) || eventa;
         _quadrum(cursus, fenestra, eventa);
         eventa = FALSUM;
         si (!cursus->pictrix)
@@ -875,6 +1021,8 @@ _vivere (
                 && _imaginem_scribere(cursus, optiones->via_imaginis);
         }
         _machinam_notare(cursus);
+        _terrenum_notare(cursus);
+        terrenum_tesserae_destruere(cursus->tesserae);
         statua_pictrix_destruere(cursus->sp);
         relictae         = pictrix_destruere(cursus->pictrix);
         cursus->pictrix  = NIHIL;
@@ -885,6 +1033,8 @@ _vivere (
                 (insignatus integer)relictae);
         }
     }
+    /* sine machina: tesserae hic solvuntur (iam solutae: nihil) */
+    terrenum_tesserae_destruere(cursus->tesserae);
     fenestra_destruere(fenestra);
     redde VERUM;
 }
@@ -915,6 +1065,9 @@ _optiones_legere (
     memset(optiones, ZEPHYRUM, magnitudo(*optiones));
     optiones->altitudo       = ALTITUDO_ORDINARIA;
     optiones->via_voluminis  = VOLUMEN_ORDINARIUM;
+    optiones->terrenum       = -I;
+    optiones->radius         = TERRENI_RADIUS;
+    optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor  = k + I < argc ? argv[k + I] : NIHIL;
@@ -963,6 +1116,32 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, I, 1000000,
                 &optiones->fumus);
+        }
+        alioquin si (strcmp(argv[k], "-terrenum") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, 2000000000,
+                &optiones->terrenum);
+        }
+        alioquin si (strcmp(argv[k], "-radius") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, I,
+                TERRENUM_TESSERAE_RADIUS_MAXIMUS, &optiones->radius);
+        }
+        alioquin si (strcmp(argv[k], "-plaga") == ZEPHYRUM)
+        {
+            bene = VERUM;
+            si (strcmp(valor, "palus") == ZEPHYRUM)
+            {
+                optiones->plaga = TERRENUM_PLAGA_PALUS;
+            }
+            alioquin si (strcmp(valor, "pinetum") == ZEPHYRUM)
+            {
+                optiones->plaga = TERRENUM_PLAGA_PINETUM;
+            }
+            alioquin
+            {
+                bene = FALSUM;
+            }
         }
         alioquin si (strcmp(argv[k], "-volumen") == ZEPHYRUM)
         {

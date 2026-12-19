@@ -344,9 +344,11 @@ _generare (
             {
                 perge;
             }
-            /* res tota intra quadratum maneat */
-            si (   res.x < s->x0 + 3.0f || res.x > x1 - 3.0f
-                || res.z < s->z0 + 3.0f || res.z > z1 - 3.0f)
+            /* res quadrati est in quo PES eius stat (semiapertum:
+             * quadrata vicina rem nec bis nec numquam habent); coma
+             * marginem excedere potest */
+            si (   res.x < s->x0 || res.x >= x1 || res.z < s->z0
+                || res.z >= z1)
             {
                 perge;
             }
@@ -355,17 +357,23 @@ _generare (
     }
 }
 
-/* textura soli: colores desuper, II texela per unitatem */
+/* textura soli: colores desuper, II texela per unitatem. Altitudo
+ * et clivus texeli ex FACIE PICTA sumuntur (altitudines angulorum
+ * facierum, n facies in latere), non ex generatore: generator semel
+ * per texelum rogatur (colores formularum), non septies */
 interior b32
 _texturam_pingere (
     constans TerrenumRegio* regio,
                        f32  x0,
                        f32  z0,
                        f32  latus,
+              constans f32* anguli,
+                       i32  facies,
                      Imago* imago,
                    Piscina* piscina)
 {
-    i32 n = (i32)(latus * 2.0f);
+    f32 passus  = latus / (f32)facies;
+    i32 n       = (i32)(latus * 2.0f);
     i32 x;
     i32 y;
 
@@ -392,9 +400,38 @@ _texturam_pingere (
             f32  rgb[III];
              i8* p = imago->pixela + ((memoriae_index)y * n + x) * IV;
 
-            terrenum_color_soli(regio,
+                     f32  u   = ((f32)x + 0.5f) * (f32)facies / (f32)n;
+                     f32  v   = ((f32)y + 0.5f) * (f32)facies / (f32)n;
+                     i32  fi  = (i32)u < facies ? (i32)u : facies - I;
+                     i32  fj  = (i32)v < facies ? (i32)v : facies - I;
+            constans f32* a = &anguli[(memoriae_index)fj
+                * (facies + I) + fi];
+            f32 ha   = a[ZEPHYRUM];
+            f32 h_b  = a[I];
+            f32 h_c  = a[facies + II];
+            f32 h_d  = a[facies + I];
+            f32 g_x;
+            f32 g_z;
+            f32 h;
+
+            u -= (f32)fi;
+            v -= (f32)fj;
+            /* facies per diagonalem a - c secta (_generare) */
+            si (u >= v)
+            {
+                g_x = h_b - ha;
+                g_z = h_c - h_b;
+            }
+            alioquin
+            {
+                g_x = h_c - h_d;
+                g_z = h_d - ha;
+            }
+            h = ha + u * g_x + v * g_z;
+            terrenum_color_altitudinis(regio,
                 x0 + ((f32)x + 0.5f) * latus / (f32)n,
-                z0 + ((f32)y + 0.5f) * latus / (f32)n, rgb);
+                z0 + ((f32)y + 0.5f) * latus / (f32)n, h,
+                (f32)sqrt((f64)(g_x * g_x + g_z * g_z)) / passus, rgb);
             p[ZEPHYRUM]  = (i8)(rgb[ZEPHYRUM] + 0.5f);
             p[I]         = (i8)(rgb[I] + 0.5f);
             p[II]        = (i8)(rgb[II] + 0.5f);
@@ -586,8 +623,8 @@ terrenum_statuam_struere (
     statua->retium   = TERRENUM_STATUAE_NODI;
     statua->partium  = partes;
 
-    si (!_texturam_pingere(regio, x0, z0, latus, &statua->texturae[0],
-        piscina))
+    si (!_texturam_pingere(regio, x0, z0, latus, altitudines, n,
+        &statua->texturae[0], piscina))
     {
         redde NIHIL;
     }

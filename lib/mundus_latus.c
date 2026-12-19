@@ -354,6 +354,10 @@ locum_curare (
                   f32  z_initii = 0.0f;
                   b32  inventum = FALSUM;
 
+    si (m->locus_datus)
+    {
+        redde FALSUM;
+    }
     si (!m->loci || xar_numerus(m->loci) == ZEPHYRUM)
     {
         si (   !m->locus && m->sigillum_loci.mensura == ZEPHYRUM
@@ -1461,6 +1465,46 @@ fac_humum (
             ? "" : HUMUS_EXEMPLARIA);
 }
 
+b32
+mundus_latus_locum_dare (
+    MundusLatusMontatio* m,
+                 Statua* locus,
+            MundusSolum* solum,
+                    f32  x,
+                    f32  z)
+{
+    si (!m || !locus || !solum)
+    {
+        redde FALSUM;
+    }
+    locum_tollere(m);
+    m->locus_datus  = VERUM;
+    m->locus        = locus;
+    m->solum        = solum;
+    memset(&m->corpus, ZEPHYRUM, magnitudo(m->corpus));
+    m->corpus.radius   = MUNDUS_CORPORIS_RADIUS;
+    m->mundus.solum    = solum;
+    m->mundus.corpora  = &m->corpus;
+    si (   !mundus_corpus_ponere(&m->mundus, &m->corpus, x, z)
+        && (   !mundus_solum_initium(solum, m->corpus.radius, &x, &z)
+            || !mundus_corpus_ponere(&m->mundus, &m->corpus, x, z)))
+    {
+        m->locus         = NIHIL;
+        m->solum         = NIHIL;
+        m->mundus.solum  = NIHIL;
+        m->causa_loci    = chorda_ex_literis("the place has nowhere "
+            "to walk", m->piscina_loci);
+        redde FALSUM;
+    }
+    m->mundus.corporum  = I;
+    m->positum          = VERUM;
+    m->hora_gradus      = m->hora_visa;
+    m->oculi_locus      = mundus_oculi_locus_creare(locus,
+        m->piscina_loci);
+    m->quadri_clavis[ZEPHYRUM] = '\0';
+    redde VERUM;
+}
+
 vacuum
 mundus_latus_machinam_ponere (
     MundusLatusMontatio* m,
@@ -2064,6 +2108,7 @@ mundus_latus_dimittere (
     m->ostium_propinquum  = -I;
     m->locus              = NIHIL;
     m->solum              = NIHIL;
+    m->locus_datus        = FALSUM;
     m->humus              = NIHIL;
     m->persona            = NIHIL;
     m->positum            = FALSUM;

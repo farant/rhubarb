@@ -40,6 +40,10 @@ terrenum_statuae_nodi_titulus (
  * @latus:   latus quadrati (unitates)
  * @passus:  latus faciei soli (unitates); I ordinarium
  *
+ * Res (arbor, saxum ...) quadrati est in quo pes eius stat; forma
+ * eius marginem quadrati excedere potest. Quadrata vicina ergo sine
+ * hiatu et sine re bis posita iunguntur (terrenum_tesserae.h).
+ *
  * Statua finita est (statua_finire), unitates mundi tenet.
  *
  * Redde: NIHIL si argumenta prava (latus aut passus non positivus,

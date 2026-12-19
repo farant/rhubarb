@@ -1,0 +1,42 @@
+<interrogationes unitas="terrenum_tesserae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get endless generated ground around a moving point?
+    <responsum symbolum="terrenum_tesserae_creare terrenum_tesserae_curare terrenum_tesserae_locatas terrenum_tesserae_solum terrenum_tesserae_destruere" via="tools/ambulator.c">Create
+      a store with terrenum_tesserae_creare(&amp;regio, radius_picturae,
+      radius_gressus, piscina). Every frame call
+      terrenum_tesserae_curare(t, x, z, n): chunks farther than the
+      draw radius plus one are dropped and at most n missing chunks
+      are built, nearest first, so n is the frame's build budget.
+      terrenum_tesserae_locatas gives the live chunks as placed
+      models for a renderer, and terrenum_tesserae_solum gives the
+      walk table around the point (NIHIL until its chunks exist; the
+      same pointer afterwards, rewritten in place when the point
+      enters another chunk). bin/ambulator -terrenum SEED -machina
+      -liber walks it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I release a chunk's graphics-card objects when the chunk is dropped?
+    <responsum symbolum="terrenum_tesserae_dimissionem_ponere TerrenumTesseraeDimissio">Register
+      a function with terrenum_tesserae_dimissionem_ponere(t, f,
+      ctx). It is called with the chunk's Statua just before the
+      chunk's memory is freed, so the model is still readable: call
+      statua_pictrix_dimittere there. terrenum_tesserae_destruere
+      calls it for every live chunk, so destroy the store before the
+      renderer.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the walk height on generated chunks differ slightly from terrenum_altitudo?
+    <responsum symbolum="terrenum_tesserae_solum TERRENUM_TESSERAE_CELLAE">The
+      chunk's walk table holds the height of the DRAWN ground face
+      at each cell centre, so the character stands on what is drawn.
+      The generator is asked only at face corners (one per unit);
+      between them the flat triangle is used, which differs from the
+      generator's curved surface by a little. It also cut the chunk
+      build time: asking the generator per cell was a third of
+      it.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -12,6 +12,8 @@ painting 'forest' or 'fence' or 'hedge' areas, etc that could have
 their own generation layers that are combined".*
 
 **Status: PROPOSED 2026-12-19. Fran asked for this spec ("yes, spec
+
+**Built so far (2026-12-19):** the generator with recipes, two biomes and micro-biomes; a region as one walkable level; endless ground in chunks around the player (`lib/terrenum_tesserae.c`, `bin/ambulator -terrenum SEED`). See `lib/terrenum.worklog.md`.
 sounds good"). Nothing in it is approved as a build sequence yet.
 A first sketch of step 1 exists (lib/terrenum.c, tools/terrenum.c),
 uncommitted, to make pictures to talk over.** "terrenum" is a

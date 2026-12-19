@@ -189,3 +189,51 @@ are not. Renamed to d_z, i_z, c_z, n_z and so on rather than widen
 the list. Formatter: a wide type in a declaration group pushes the
 aligned initialisers past column 72 ("columnae-binae"); cure is to
 put the wide declaration after a blank line.
+
+## 2026-12-19 - endless ground: chunks around the player
+
+Fran: "would it be worth trying to have 'infinite terrain' from a
+seed? i wonder if that would be helpful for our chunk stuff soon";
+then "yes, that sounds great" to: endless ground in chunks around the
+player, in the walker.
+
+lib/terrenum_tesserae.c (new): a store of chunks (32 units, integer
+key). `curare(x, z, n)` drops chunks beyond draw radius + 1 and
+builds at most n missing ones, nearest first. Each chunk has its own
+arena, its Statua (from terrenum_statuam_struere) and its part of the
+walk table. The walk WINDOW (3 x 3 chunks) is one MundusSolum
+rewritten in place when the player enters another chunk and all nine
+are alive - so mundus_gradi and the camera collision are unchanged.
+A drop hook lets the caller release card objects before the memory
+goes. Knows nothing about the card.
+
+How it got into the walker without rewriting the latus:
+`mundus_latus_locum_dare(m, statua, solum, x, z)` - the latus takes
+a level handed in from memory and stops reading the volume's level.
+The tool hands it an EMPTY Statua and the walk window, and in the
+card scene replaces locatae[0] with the live chunks. Fixed view and
+the CPU painter see only the empty Statua (character on nothing).
+
+Which chunk owns a tree: the one its foot stands in (half-open
+square); the crown may overhang. The old rule (3 units inside the
+square) would have left bare strips along every chunk edge.
+
+Build time per chunk on the Alienware, measured between frames:
+18.6 ms -> 13.2 ms (walk table from the drawn face's corner heights
+instead of asking the generator at each of 16,384 cells) -> 5.0 ms,
+worst 8 (ground texture takes height and slope from the face too;
+the generator is asked once per texel for recipe colours instead of
+about seven times). Consequence: ground colour by slope is now per
+drawn triangle, and walk height is the drawn face, not the
+generator's curve.
+
+Runs (Windows, seed 2, radius 4 = 81 chunks, about 170 parts drawn):
+card time 2.4 - 2.6 ms a frame, 0 warnings, 0 errors, no leaked card
+objects reported at exit; one run dropped 10 chunks. The scripted
+walker gets stuck on trees, so no run travelled more than about 50
+units; long travel is covered by the unit test (a jump of 1000 units
+drops every chunk and rebuilds).
+
+Not done: chunk versions and editing (rule 9), culling whole chunks,
+chunks appear at the draw edge with no fade, floats far from the
+origin, start position is fixed at (128, 128).

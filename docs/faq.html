@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1941 questions in 466 units · quomodo 1011 · quid 280 · possumne 385 · cur 265</p>
+<p class="nota">1944 questions in 467 units · quomodo 1013 · quid 280 · possumne 385 · cur 266</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -439,6 +439,7 @@
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
 <li><a href="#terrenum">terrenum</a> <span class="nota">3</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
+<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">3</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
 <li><a href="#testa">testa</a> <span class="nota">3</span></li>
@@ -6091,6 +6092,17 @@
 <ol class="quaestiones">
 <li id="terrenum_statua-1"><span class="status">quomodo</span>how do I walk on generated terrain in the world?
 <div class="responsum">terrenum_statuam_struere(&amp;regio, x0, z0, latus, passus, piscina) builds a square of the region as one Statua whose nodes are tagged walkable, water and solid, like a hand-made level, so mundus_solum_struere makes the walk table from it unchanged. bin/terrenum -condere VOLUMEN writes it into a world file as a level; bin/ambulator -volumen VOLUMEN then walks it. The whole region is one static model: no chunks yet.<br><span class="nota">symbolum <code>terrenum_statuam_struere</code> <code>terrenum_statuae_nodi_titulus</code> · via <a href="../tools/terrenum.c"><code>tools/terrenum.c</code></a></span></div></li>
+</ol>
+
+<h2 id="terrenum_tesserae">terrenum_tesserae</h2>
+<p class="nota"><a href="../include/terrenum_tesserae.h"><code>include/terrenum_tesserae.h</code></a> · <a href="../lib/terrenum_tesserae.interrogationes.stml"><code>lib/terrenum_tesserae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="terrenum_tesserae-1"><span class="status">quomodo</span>how do I get endless generated ground around a moving point?
+<div class="responsum">Create a store with terrenum_tesserae_creare(&amp;regio, radius_picturae, radius_gressus, piscina). Every frame call terrenum_tesserae_curare(t, x, z, n): chunks farther than the draw radius plus one are dropped and at most n missing chunks are built, nearest first, so n is the frame's build budget. terrenum_tesserae_locatas gives the live chunks as placed models for a renderer, and terrenum_tesserae_solum gives the walk table around the point (NIHIL until its chunks exist; the same pointer afterwards, rewritten in place when the point enters another chunk). bin/ambulator -terrenum SEED -machina -liber walks it.<br><span class="nota">symbolum <code>terrenum_tesserae_creare</code> <code>terrenum_tesserae_curare</code> <code>terrenum_tesserae_locatas</code> <code>terrenum_tesserae_solum</code> <code>terrenum_tesserae_destruere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="terrenum_tesserae-2"><span class="status">quomodo</span>how do I release a chunk's graphics-card objects when the chunk is dropped?
+<div class="responsum">Register a function with terrenum_tesserae_dimissionem_ponere(t, f, ctx). It is called with the chunk's Statua just before the chunk's memory is freed, so the model is still readable: call statua_pictrix_dimittere there. terrenum_tesserae_destruere calls it for every live chunk, so destroy the store before the renderer.<br><span class="nota">symbolum <code>terrenum_tesserae_dimissionem_ponere</code> <code>TerrenumTesseraeDimissio</code></span></div></li>
+<li id="terrenum_tesserae-3"><span class="status">cur</span>why does the walk height on generated chunks differ slightly from terrenum_altitudo?
+<div class="responsum">The chunk's walk table holds the height of the DRAWN ground face at each cell centre, so the character stands on what is drawn. The generator is asked only at face corners (one per unit); between them the flat triangle is used, which differs from the generator's curved surface by a little. It also cut the chunk build time: asking the generator per cell was a third of it.<br><span class="nota">symbolum <code>terrenum_tesserae_solum</code> <code>TERRENUM_TESSERAE_CELLAE</code></span></div></li>
 </ol>
 
 <h2 id="tessellatio">tessellatio</h2>

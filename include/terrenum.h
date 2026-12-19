@@ -174,6 +174,17 @@ terrenum_color_soli (
                        f32  z,
                        f32* rgb);
 
+/* idem, altitudine et clivo A VOCANTE datis (qui ea iam habet, ut
+ * rete soli: generator tunc semel tantum per punctum rogatur) */
+vacuum
+terrenum_color_altitudinis (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  altitudo,
+                       f32  clivus,
+                       f32* rgb);
+
 /* clivus: ascensus per unitatem itineris (0 planum, 1 = XLV gradus) */
 f32
 terrenum_clivus (

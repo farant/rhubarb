@@ -3058,7 +3058,161 @@ _sectio_machina (
     _finire(w);
 }
 
+
+    /* ==================================================
+     * LOCUS DATUS: locus a vocante, non ex volumine
+     * ================================================== */
+
+#define DATI_CELLAE XL
+
+/* tabula gressus plana manu facta: DATI_CELLAE quadratae (X
+ * unitates), omnes generis et altitudinis datae */
+interior vacuum
+_solum_datum (
+    CredoContextus* c,
+       MundusSolum* solum,
+               f32  origo_x,
+               f32  origo_z,
+               i32  genus,
+               f32  altitudo)
+{
+    i32 k;
+
+    si (!solum->genera)
+    {
+        solum->genera       = (i8*)piscina_allocare(c->piscina,
+            DATI_CELLAE * DATI_CELLAE);
+        solum->altitudines  = (f32*)piscina_allocare(c->piscina,
+            DATI_CELLAE * DATI_CELLAE * magnitudo(f32));
+    }
+    solum->origo_x   = origo_x;
+    solum->origo_z   = origo_z;
+    solum->latitudo  = DATI_CELLAE;
+    solum->altitudo  = DATI_CELLAE;
+    per (k = ZEPHYRUM; k < DATI_CELLAE * DATI_CELLAE; k++)
+    {
+        solum->genera[k]       = (i8)genus;
+        solum->altitudines[k]  = altitudo;
+    }
+}
+
+/* statua vacua finita: nodus unus sine reti */
+interior Statua*
+_statua_vacua (
+    CredoContextus* c)
+{
+    Statua* s = (Statua*)piscina_allocare(c->piscina,
+        magnitudo(Statua));
+    StatuaNodus* nodus = (StatuaNodus*)piscina_allocare(c->piscina,
+        magnitudo(StatuaNodus));
+
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    memset(nodus, ZEPHYRUM, magnitudo(*nodus));
+    nodus->parens      = -I;
+    nodus->rete        = -I;
+    nodus->rotatio.w   = 1.0f;
+    nodus->scala.x     = 1.0f;
+    nodus->scala.y     = 1.0f;
+    nodus->scala.z     = 1.0f;
+    s->nodi            = nodus;
+    s->nodorum         = I;
+    s->unitates_mundi  = VERUM;
+    redde statua_finire(s, c->piscina) ? s : NIHIL;
+}
+
+interior vacuum
+_sectio_locus_datus (
+    CredoContextus* c)
+{
+                        Orbis* w = _orbem(c, _volumen(c,
+                            "mundus_datus", VERUM, II), LATITUDO,
+                            ALTITUDO);
+    MundusLatusScaenaMachinae  scaena;
+                  MundusSolum  solum;
+                       Statua* vacua = _statua_vacua(c);
+                       Statua* voluminis;
+                        Fines  pictura = { ZEPHYRUM, CAPUT_LATERIS,
+                            LATITUDO, ALTITUDO - CAPUT_LATERIS };
+                          i32 imagines = ZEPHYRUM;
+                          f32 x;
+
+    CREDO_NECESSE (w != NIHIL);
+    CREDO_NECESSE (vacua != NIHIL);
+    memset(&solum, ZEPHYRUM, magnitudo(solum));
+    memset(&scaena, ZEPHYRUM, magnitudo(scaena));
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    voluminis = w->m.locus;
+    CREDO_NECESSE (voluminis != NIHIL);
+
+    CREDO_GRADUS ("argumenta NIHIL: locus voluminis manet");
+    _solum_datum(c, &solum, 100.0f, 200.0f, MUNDUS_SOLUM_GRESSIBILE,
+        3.0f);
+    CREDO_FALSUM (mundus_latus_locum_dare(NIHIL, vacua, &solum, 104.0f,
+        204.0f));
+    CREDO_FALSUM (mundus_latus_locum_dare(&w->m, NIHIL, &solum, 104.0f,
+        204.0f));
+    CREDO_FALSUM (mundus_latus_locum_dare(&w->m, vacua, NIHIL, 104.0f,
+        204.0f));
+    CREDO_VERUM (w->m.locus == voluminis);
+
+    CREDO_GRADUS ("locus datus: persona ubi iussa stat");
+    CREDO_VERUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 104.0f,
+        204.0f));
+    CREDO_VERUM (w->m.locus == vacua);
+    CREDO_VERUM (w->m.solum == &solum);
+    CREDO_VERUM (w->m.positum);
+    CREDO_VERUM (w->m.corpus.x == 104.0f && w->m.corpus.z == 204.0f);
+    CREDO_VERUM (w->m.corpus.y == 3.0f);
+
+    CREDO_GRADUS ("pulsus: locus voluminis NON relegitur");
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.locus == vacua);
+    CREDO_VERUM (w->m.corpus.x == 104.0f);
+    CREDO_VERUM (w->m.persona != NIHIL);
+
+    CREDO_GRADUS ("tabula in loco rescripta: corpus altitudinem novam"
+        " ambulans accipit");
+    _solum_datum(c, &solum, 98.0f, 199.0f, MUNDUS_SOLUM_GRESSIBILE,
+        5.0f);
+    x = w->m.corpus.x;
+    _premere(w, 'd');
+    _pulsus_multi(w, X);
+    _solvere(w, 'd');
+    CREDO_VERUM (w->m.corpus.x > x);
+    CREDO_VERUM (w->m.corpus.y == 5.0f);
+
+    CREDO_GRADUS ("machina: locatae[0] statua data est");
+    mundus_latus_machinam_ponere(&w->m, VERUM);
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_NECESSE (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_AEQUALIS_I32 (scaena.numerus, II);
+    CREDO_VERUM (scaena.locatae[ZEPHYRUM].statua == vacua);
+    CREDO_VERUM (scaena.locatae[I].statua == w->m.persona);
+
+    CREDO_GRADUS ("ubi stare non potest: cella medio proxima");
+    CREDO_VERUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 0.0f,
+        0.0f));
+    CREDO_VERUM (w->m.corpus.x > 98.0f && w->m.corpus.x < 108.0f);
+    CREDO_VERUM (w->m.corpus.z > 199.0f && w->m.corpus.z < 209.0f);
+
+    CREDO_GRADUS ("nusquam stare: recusatur, latus sine loco");
+    _solum_datum(c, &solum, 98.0f, 199.0f, MUNDUS_SOLUM_AQUA, 0.0f);
+    CREDO_FALSUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 100.0f,
+        200.0f));
+    CREDO_VERUM (w->m.locus == NIHIL);
+    CREDO_FALSUM (w->m.positum);
+    CREDO_VERUM (w->m.causa_loci.mensura > ZEPHYRUM);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    /* locus voluminis non redit */
+    CREDO_VERUM (w->m.locus == NIHIL);
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3088,6 +3242,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "visus_latus", _sectio_visus_latus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "machina", _sectio_machina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "locus_datus", _sectio_locus_datus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

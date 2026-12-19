@@ -191,6 +191,9 @@ nomen structura {
                   Statua* locus;        /* NIHIL: nullus aut
                                          * recusatus */
              MundusSolum* solum;
+    /* locus a vocante datus (mundus_latus_locum_dare): locus
+     * voluminis non legitur */
+                     b32 locus_datus;
     /* humus loci cum regionibus suis, in piscina propria (modus
      * mutatus: piscina vacatur, humus nova) */
                  Piscina* piscina_humi;
@@ -397,6 +400,33 @@ b32
 mundus_latus_scaena_machinae (
     constans MundusLatusMontatio* m,
        MundusLatusScaenaMachinae* exitus);
+
+/*
+ * mundus_latus_locum_dare - locum A VOCANTE accipere, non ex volumine
+ * (solum sine fine: terrenum_tesserae.h). Ex hoc vocatu latus locum
+ * voluminis non legit; personae ex volumine ut semper.
+ *
+ * @locus: statua finita; vivat dum latus vivit. Vacua esse potest
+ *         (vocans solum ipse pingit: scaena machinae locatas[0]
+ *         statuam hanc dat, quae nihil pingit).
+ * @solum: tabula gressus; vivat dum latus vivit. Vocans eam IN LOCO
+ *         inter pulsus rescribere potest (fenestra mota): corpus
+ *         locum suum in mundo tenet.
+ * @x, @z: ubi persona stet; si ibi stare non potest, in cella
+ *         gressibili medio tabulae proxima
+ *
+ * Visus fixus et pictor programmatus statuam DATAM solam vident.
+ *
+ * Redde: FALSUM si argumenta NIHIL aut persona nusquam stare potest
+ * (latus tunc sine loco manet)
+ */
+b32
+mundus_latus_locum_dare (
+    MundusLatusMontatio* m,
+                 Statua* locus,
+            MundusSolum* solum,
+                    f32  x,
+                    f32  z);
 
 /*
  * mundus_latus_signum_ponere - quid ad ostium pingatur et quid scaena
