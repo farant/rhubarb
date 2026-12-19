@@ -625,9 +625,11 @@ intentum_ponere (
         dextrorsum  = m->manus_dextrorsum;
         sursum      = m->manus_sursum;
     }
-    m->corpus.intendit    = dextrorsum != 0.0f || sursum != 0.0f;
-    m->corpus.intentum_x  = dextrorsum * cosinus + sursum * sinus;
-    m->corpus.intentum_z  = dextrorsum * sinus - sursum * cosinus;
+    m->corpus.intendit        = dextrorsum != 0.0f || sursum != 0.0f;
+    m->corpus.currere_vult    = m->cursus_manus || m->cursus_clavis;
+    m->corpus.saltum_dimisit  = !m->saltus_manus && !m->saltus_clavis;
+    m->corpus.intentum_x      = dextrorsum * cosinus + sursum * sinus;
+    m->corpus.intentum_z      = dextrorsum * sinus - sursum * cosinus;
 }
 
 /* lusor ambulare iubet? (clavis tenta aut manus) */
@@ -637,7 +639,7 @@ ambulare_iubetur (
 {
     redde m->tentae[ZEPHYRUM] || m->tentae[I] || m->tentae[II]
         || m->tentae[III] || m->manus_dextrorsum != 0.0f
-        || m->manus_sursum != 0.0f;
+        || m->manus_sursum != 0.0f || m->cursus_manus;
 }
 
 /* passus primus post quietem ab hoc momento metitur, non ab
@@ -659,6 +661,59 @@ passum_incipere (
     {
         m->hora_gradus = hora;
     }
+}
+
+/* persona in saltu est (aut eum petit): pulsus crebri */
+interior b32
+salit (
+    constans MundusLatusMontatio* m)
+{
+    redde m->corpus.salire_vult || m->corpus.in_aere
+        || m->corpus.descensus_restat > 0.0f;
+}
+
+b32
+mundus_latus_salire (
+    MundusLatusMontatio* m)
+{
+    si (   !m || mundus_latus_intus(m) || !m->positum
+        || m->ostium_propinquum >= ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    si (!salit(m))
+    {
+        passum_incipere(m);
+    }
+    m->corpus.salire_vult = VERUM;
+    redde VERUM;
+}
+
+vacuum
+mundus_latus_saltum_tenere (
+    MundusLatusMontatio* m,
+                    b32  tenetur)
+{
+    si (m)
+    {
+        m->saltus_manus = tenetur;
+    }
+}
+
+vacuum
+mundus_latus_cursum_ponere (
+    MundusLatusMontatio* m,
+                    b32  cursus)
+{
+    si (!m || mundus_latus_intus(m))
+    {
+        redde;
+    }
+    si (cursus)
+    {
+        passum_incipere(m);
+    }
+    m->cursus_manus = cursus;
 }
 
 vacuum
@@ -944,11 +999,16 @@ quiescere (
 {
     memset(m->tentae, ZEPHYRUM, magnitudo(m->tentae));
     memset(m->versae, ZEPHYRUM, magnitudo(m->versae));
-    m->manus_dextrorsum   = 0.0f;
-    m->manus_sursum       = 0.0f;
-    m->versio_dextrorsum  = 0.0f;
-    m->versio_sursum      = 0.0f;
-    m->corpus.intendit    = FALSUM;
+    m->manus_dextrorsum     = 0.0f;
+    m->manus_sursum         = 0.0f;
+    m->versio_dextrorsum    = 0.0f;
+    m->versio_sursum        = 0.0f;
+    m->cursus_manus         = FALSUM;
+    m->cursus_clavis        = FALSUM;
+    m->saltus_manus         = FALSUM;
+    m->saltus_clavis        = FALSUM;
+    m->corpus.intendit      = FALSUM;
+    m->corpus.currere_vult  = FALSUM;
 }
 
 /* per ostium propinquum in scaenam eius intrare; FALSUM si nullum */
@@ -1182,8 +1242,10 @@ quadrum_curare (
         (integer)(m->corpus.x * 1000.0f),
         (integer)(m->corpus.z * 1000.0f),
         (integer)(m->corpus.y * 1000.0f),
-        (integer)(m->corpus.facies * 10.0f), (integer)m->corpus.movetur,
-        (integer)(m->corpus.tempus_motus * 1000.0f),
+        (integer)(m->corpus.facies * 10.0f), (integer)m->corpus.status,
+        (integer)((m->corpus.status >= MUNDUS_STATUS_SALIT
+            ? m->corpus.tempus_status : m->corpus.tempus_motus)
+            * 1000.0f),
         /* tempus quietis quadrum mutat solum si cyclus quietis est */
         m->forma.cyclus_quietis >= ZEPHYRUM
             ? (integer)(m->corpus.tempus_quietis * 1000.0f) : ZEPHYRUM,
@@ -1341,7 +1403,7 @@ mundus_latus_mora (
     si (!mundus_latus_intus(m) && m->positum)
     {
         /* transitus inter cyclos quoque pulsus crebros vult */
-        si (   ambulare_iubetur(m) || m->corpus.movetur
+        si (   ambulare_iubetur(m) || m->corpus.movetur || salit(m)
             || m->corpus.transitus_restat > 0.0f || verti_iubetur(m))
         {
             redde MUNDUS_LATUS_MORA_MOTUS;
@@ -1703,6 +1765,21 @@ agere (
     {
         redde intrare(m);
     }
+    /* Spatium: saltus (repetitio clavis tentae non salit); dum
+     * tenetur saltus plenus est */
+    si (   ev->genus             == EVENTUS_CLAVIS_LIBERATUS
+        && ev->datum.clavis.runa == ' ')
+    {
+        m->saltus_clavis = FALSUM;
+        redde VERUM;
+    }
+    si (   ev->genus             == EVENTUS_CLAVIS_DEPRESSUS
+        && ev->datum.clavis.runa == ' ')
+    {
+        m->saltus_clavis = VERUM;
+        redde ev->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
+            && mundus_latus_salire(m);
+    }
     si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS
         || ev->genus == EVENTUS_CLAVIS_LIBERATUS)
     {
@@ -1713,10 +1790,20 @@ agere (
             {
                 passum_incipere(m);
                 m->tentae[clavis] = VERUM;
+                /* Shift ex eventu clavis ambulandi legitur (clavis
+                 * Shift ipsa eventum non in omni platforma dat):
+                 * repetitio clavis tentae eum renovat */
+                m->cursus_clavis = (ev->datum.clavis.modificantes
+                    & MOD_SHIFT) != ZEPHYRUM;
             }
             alioquin
             {
                 m->tentae[clavis] = FALSUM;
+                si (   !m->tentae[ZEPHYRUM] && !m->tentae[I]
+                    && !m->tentae[II] && !m->tentae[III])
+                {
+                    m->cursus_clavis = FALSUM;
+                }
             }
             redde VERUM;
         }

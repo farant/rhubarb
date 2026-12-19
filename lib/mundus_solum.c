@@ -524,6 +524,71 @@ mundus_solum_stare (
 }
 
 b32
+mundus_solum_patet (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y)
+{
+    MundusSoliGenus genus;
+                f32 margo;
+                f32 delta_x;
+                f32 delta_z;
+                s32 cella_x;
+                s32 cella_z;
+                s32 ambitus;
+                s32 i;
+                s32 j;
+
+    si (!s || !s->genera || !(radius >= 0.0f))
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    ambitus  = (s32)ceil((f64)(radius
+        * (f32)MUNDUS_CELLAE_PER_UNITATEM)) + I;
+    per (j = cella_z - ambitus; j <= cella_z + ambitus; j++)
+    {
+        per (i = cella_x - ambitus; i <= cella_x + ambitus; i++)
+        {
+            delta_x = (f32)(i - cella_x)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            delta_z = (f32)(j - cella_z)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            si (delta_x * delta_x + delta_z * delta_z
+                > radius * radius)
+            {
+                perge;
+            }
+            si (!_intra(s, i, j))
+            {
+                redde FALSUM;
+            }
+            genus = (MundusSoliGenus)s->genera[_index(s, i, j)];
+            si (genus == MUNDUS_SOLUM_GRESSIBILE)
+            {
+                margo = MUNDUS_ASCENSUS_MAXIMUS;
+            }
+            alioquin si (genus == MUNDUS_SOLUM_SOLIDUM)
+            {
+                margo = MUNDUS_SOLIDI_MARGO;
+            }
+            alioquin
+            {
+                redde FALSUM;
+            }
+            si (s->altitudines[_index(s, i, j)] > y + margo)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+b32
 mundus_solum_licet (
     constans MundusSolum* s,
                      f32  x0,

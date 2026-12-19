@@ -650,6 +650,11 @@ _sectio_forma (
     CREDO_VERUM (f.statua == lapis);
     CREDO_AEQUALIS_S32 (f.cyclus_ambulandi, ZEPHYRUM);
     CREDO_AEQUALIS_S32 (f.cyclus_quietis, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_currendi, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_saltus, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_casus, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_descensus, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_volutionis, -I);
     CREDO_VERUM (f.scala > 0.3f && f.scala < 3.0f);
     /* fungus: "walk_bouncy" */
     f = mundus_forma(_statuam_legere(c, VIA_FUNGI), c->piscina);
@@ -1192,6 +1197,24 @@ _sectio_transitus (
     corpus->transitus_restat  = 0.0f;
     q                         = _quadrum(c, t, ZEPHYRUM);
     CREDO_VERUM (memcmp(medium, q, n) == ZEPHYRUM);
+    /* currit sine cyclo currendi: gressus tempore multiplicato
+     * (0.25 * 1.8 = 0.45) */
+    CREDO_AEQUALIS_S32 (t->formae[ZEPHYRUM].cyclus_currendi, -I);
+    corpus->status        = MUNDUS_STATUS_CURRIT;
+    corpus->tempus_motus  = 0.25f;
+    q                     = _quadrum(c, t, ZEPHYRUM);
+    corpus->status        = MUNDUS_STATUS_AMBULAT;
+    corpus->tempus_motus  = 0.25f * MUNDUS_FORMA_CURSUS_SINE_CYCLO;
+    CREDO_VERUM (memcmp(q, _quadrum(c, t, ZEPHYRUM), n) == ZEPHYRUM);
+    corpus->tempus_motus  = 0.25f;
+    CREDO_VERUM (memcmp(q, _quadrum(c, t, ZEPHYRUM), n) != ZEPHYRUM);
+    /* cyclus currendi datus: tempus NON multiplicatur. Cycli huius
+     * figurae inter se pares sunt, ergo QUIS cyclus pingatur hic non
+     * discernitur */
+    t->formae[ZEPHYRUM].cyclus_currendi  = ZEPHYRUM;
+    q                                    = _quadrum(c, t, ZEPHYRUM);
+    corpus->status                       = MUNDUS_STATUS_CURRIT;
+    CREDO_VERUM (memcmp(q, _quadrum(c, t, ZEPHYRUM), n) == ZEPHYRUM);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

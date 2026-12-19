@@ -7,7 +7,9 @@
  * longa: gradus cogitur. facies: ad intentum, via breviore, etiam
  * obstructa. ponere. vacua. transitus: cum corpus incipit aut
  * sistit, MUNDUS_TRANSITUS secundae restant et tempus cycli prioris
- * servatur.
+ * servatur. cursus: impetus celerior, secundum faciem, arcu lato;
+ * obstaculum eum frangit; dimissus decrescit. saltus: curva, saltus
+ * alter in aere, solum altius, margo unde cadit.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -130,14 +132,17 @@ _sectio_rupes (
     CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
     CREDO_FALSUM (s->corpus.movetur);
     CREDO_F32_PROXIMUS (s->corpus.tempus_motus, 0.0f, 0.001f);
-    /* a superiore: in margine sistit, non decidit */
+    /* a superiore: de margine CADIT (ante saltum ibi sistebat) et
+     * in solo imo pergit */
     s = _scaena(c, 10.0f, 5.0f);
     _intendere(s, -1.0f, 0.0f);
-    _currere(s, LX, 1.0f / 30.0f);
-    CREDO_VERUM (s->corpus.x > 8.25f);
-    CREDO_VERUM (s->corpus.x < 9.0f);
+    _currere(s, XV, 1.0f / 30.0f);
+    CREDO_VERUM (s->corpus.x > 7.5f);
     CREDO_F32_PROXIMUS (s->corpus.y, 4.0f, 0.001f);
-    CREDO_FALSUM (s->corpus.movetur);
+    _currere(s, XLV, 1.0f / 30.0f);
+    CREDO_VERUM (s->corpus.x < 7.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+    CREDO_FALSUM (s->corpus.in_aere);
 }
 
 interior vacuum
@@ -475,8 +480,384 @@ _sectio_vacua (
     CREDO_AEQUALIS_I32 (vacuus.corporum, ZEPHYRUM);
 }
 
+/* Cursus (impetus). Corpus in (1, 6) facie XC (+x) incipit. */
+interior Scaena*
+_scaena_cursus (
+    CredoContextus* c,
+               f32  x,
+               f32  z,
+               f32  facies)
+{
+    Scaena* s = _scaena(c, x, z);
+
+    s->corpus.facies        = facies;
+    s->corpus.currere_vult  = VERUM;
+    redde s;
+}
+
+interior vacuum
+_sectio_cursus (
+    CredoContextus* c)
+{
+    Scaena* s = _scaena_cursus(c, 1.0f, 6.0f, 90.0f);
+       f32  x_dimissi;
+       f32  x_grossi;
+
+    /* celeritas a IV crescit, XVI per secundam: post 0.25 s VIII */
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, XXV, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, 8.0f, 0.05f);
+    CREDO_F32_PROXIMUS (s->corpus.x, 2.5f, 0.1f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_CURRIT);
+    /* ad IX sistit; post 0.5 s iter 3.72 */
+    _currere(s, XXV, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_CELERITAS_CURSUS,
+        0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.x, 4.72f, 0.1f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 6.0f, 0.001f);
+    CREDO_F32_PROXIMUS (s->corpus.tempus_motus, 0.5f, 0.02f);
+    /* gradus grossi: idem fere iter */
+    x_dimissi  = s->corpus.x;
+    s          = _scaena_cursus(c, 1.0f, 6.0f, 90.0f);
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, XV, 1.0f / 30.0f);
+    x_grossi = s->corpus.x;
+    CREDO_F32_PROXIMUS (x_grossi, x_dimissi, 0.2f);
+
+    /* sine intento: recta secundum faciem pergit */
+    s = _scaena_cursus(c, 1.0f, 6.0f, 90.0f);
+    _currere(s, XV, 1.0f / 30.0f);
+    CREDO_F32_PROXIMUS (s->corpus.x, x_grossi, 0.001f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 6.0f, 0.001f);
+    CREDO_F32_PROXIMUS (s->corpus.facies, 90.0f, 0.001f);
+    CREDO_VERUM (s->corpus.movetur);
+
+    /* regimen: intentum faciem CC gradus per secundam vertit; motus
+     * secundum faciem (arcus), non secundum intentum */
+    s = _scaena_cursus(c, 1.0f, 4.0f, 90.0f);
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.facies, 70.0f, 0.5f);
+    CREDO_VERUM (s->corpus.x - 1.0f > (s->corpus.z - 4.0f) * 2.0f);
+    CREDO_VERUM (s->corpus.z > 4.0f);
+    /* ambulans eodem tempore LXXII gradus vertit */
+    s                 = _scaena(c, 1.0f, 4.0f);
+    s->corpus.facies  = 90.0f;
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.facies, 18.0f, 0.5f);
+
+    /* paries impetum frangit: stat, celeritas nulla */
+    s = _scaena_cursus(c, 5.0f, 5.0f, 90.0f);
+    _currere(s, XXX, 1.0f / 30.0f);
+    CREDO_VERUM (s->corpus.x > 7.0f);
+    CREDO_VERUM (s->corpus.x < 7.75f);
+    CREDO_FALSUM (s->corpus.movetur);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_QUIES);
+    CREDO_VERUM (s->corpus.celeritas == 0.0f);
+    /* oblique in parietem: labitur, sed non currit */
+    s = _scaena_cursus(c, 6.0f, 3.5f, 45.0f);
+    _currere(s, XXX, 1.0f / 30.0f);
+    CREDO_VERUM (s->corpus.x < 7.75f);
+    CREDO_VERUM (s->corpus.z > 4.5f);
+    CREDO_VERUM (s->corpus.movetur);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_AMBULAT);
+    CREDO_VERUM (s->corpus.celeritas < MUNDUS_CURSUS_LIMEN);
+
+    /* cursus dimissus cum intento: XX per secundam decrescit, deinde
+     * ambulat */
+    s = _scaena_cursus(c, 1.0f, 6.0f, 90.0f);
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, XL, 0.01f);
+    s->corpus.currere_vult = FALSUM;
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, 7.0f, 0.05f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_CURRIT);
+    _currere(s, XX, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_CELERITAS, 0.0001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_AMBULAT);
+    /* mutatio currit -> ambulat transitum incipit; tempus motus
+     * non purgatur */
+    CREDO_AEQUALIS_S32 (s->corpus.status_prior, MUNDUS_STATUS_CURRIT);
+    CREDO_VERUM (s->corpus.transitus_restat > 0.0f);
+    CREDO_VERUM (s->corpus.tempus_motus > 0.6f);
+
+    /* dimissus sine intento: impetu consumpto stat */
+    s = _scaena_cursus(c, 1.0f, 6.0f, 90.0f);
+    _currere(s, XL, 0.01f);
+    x_dimissi               = s->corpus.x;
+    s->corpus.currere_vult  = FALSUM;
+    _currere(s, X, 0.01f);
+    CREDO_VERUM (s->corpus.movetur);
+    CREDO_VERUM (s->corpus.x > x_dimissi + 0.5f);
+    _currere(s, XXX, 0.01f);
+    CREDO_FALSUM (s->corpus.movetur);
+    CREDO_VERUM (s->corpus.celeritas == 0.0f);
+    CREDO_VERUM (s->corpus.x < x_dimissi + 2.2f);
+    x_dimissi = s->corpus.x;
+    _currere(s, XXX, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.x, x_dimissi, 0.0001f);
+
+    /* ambulatio celeritatem IV habet; ponere eam purgat */
+    s = _scaena(c, 1.0f, 6.0f);
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_CELERITAS, 0.0001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_AMBULAT);
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 2.0f,
+        6.0f));
+    CREDO_VERUM (s->corpus.celeritas == 0.0f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_QUIES);
+}
+
+/* Saltus. Altitudo 1.6, tempus 0.6 s; in aere saltus alter. */
+interior vacuum
+_sectio_saltus (
+    CredoContextus* c)
+{
+    Scaena* s       = _scaena(c, 6.0f, 4.0f);
+       f32  summum  = 0.0f;
+       i32  k;
+       b32  cecidit = FALSUM;
+
+    /* stans salit: statim surgit; post 0.37 s in summo (2.4) */
+    s->corpus.salire_vult = VERUM;
+    _currere(s, I, 0.01f);
+    CREDO_FALSUM (s->corpus.salire_vult);
+    CREDO_VERUM (s->corpus.in_aere);
+    CREDO_VERUM (s->corpus.y > 0.05f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_SALIT);
+    _currere(s, XXXVI, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 2.4f, 0.02f);
+    _currere(s, XV, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_CADIT);
+    CREDO_VERUM (s->corpus.y < 2.4f && s->corpus.y > 0.5f);
+    /* post 0.73 s in solo: status descensus, deinde quies */
+    _currere(s, XXV, 0.01f);
+    CREDO_FALSUM (s->corpus.in_aere);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.0001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_DESCENDIT);
+    CREDO_VERUM (s->corpus.celeritas_y == 0.0f);
+    _currere(s, XL, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_QUIES);
+    CREDO_F32_PROXIMUS (s->corpus.x, 6.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 4.0f, 0.0001f);
+
+    /* gradus grossi: eadem curva (summum 2.4, in solo post 0.8 s) */
+    s                      = _scaena(c, 6.0f, 4.0f);
+    s->corpus.salire_vult  = VERUM;
+    per (k = ZEPHYRUM; k < XXIV; k++)
+    {
+        mundus_gradi(&s->mundus, 1.0f / 30.0f);
+        si (s->corpus.y > summum)
+        {
+            summum = s->corpus.y;
+        }
+    }
+    CREDO_F32_PROXIMUS (summum, 2.4f, 0.05f);
+    CREDO_FALSUM (s->corpus.in_aere);
+
+    /* ambulans salit: in aere pergit (IV per secundam, 0.73 s) */
+    s = _scaena(c, 1.0f, 4.0f);
+    _intendere(s, 1.0f, 0.0f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, LXXVI, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.x, 4.04f, 0.1f);
+    CREDO_FALSUM (s->corpus.in_aere);
+
+    /* saltus alter in aere: semel; tertius neglegitur */
+    s                      = _scaena(c, 6.0f, 4.0f);
+    s->corpus.salire_vult  = VERUM;
+    _currere(s, XXX, 0.01f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, I, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_VOLVIT);
+    CREDO_AEQUALIS_S32 (s->corpus.saltus_aeris, I);
+    _currere(s, XXIX, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 4.64f, 0.06f);
+    /* cadens adhuc volvit (MUNDUS_VOLUTIO), deinde cadit */
+    s->corpus.salire_vult = VERUM;
+    _currere(s, X, 0.01f);
+    CREDO_FALSUM (s->corpus.salire_vult);
+    CREDO_VERUM (s->corpus.y < 4.8f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_VOLVIT);
+    _currere(s, XV, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_CADIT);
+    /* solum tactum saltum aeris reddit */
+    _currere(s, C, 0.01f);
+    CREDO_FALSUM (s->corpus.in_aere);
+    CREDO_AEQUALIS_S32 (s->corpus.saltus_aeris, ZEPHYRUM);
+
+    /* in solum altius salit: clivus ad x 5 altus I; ambulans non
+     * ascendit, saliens ascendit */
+    s = _scaena(c, 5.0f, 7.0f);
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, LX, 0.01f);
+    CREDO_VERUM (s->corpus.z < 8.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.z > 8.3f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 1.0f, 0.2f);
+    CREDO_FALSUM (s->corpus.in_aere);
+
+    /* paries altus et aqua non transiliuntur */
+    s = _scaena(c, 6.5f, 5.0f);
+    _intendere(s, 1.0f, 0.0f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.x < 7.75f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+    s = _scaena(c, 2.0f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.z > 3.25f);
+
+    /* bulla statim dimissa: saltus brevis (0.59); tenta 0.1 s,
+     * deinde dimissa: medius; tenta: plenus (supra) */
+    s                         = _scaena(c, 6.0f, 4.0f);
+    s->corpus.salire_vult     = VERUM;
+    s->corpus.saltum_dimisit  = VERUM;
+    summum                    = 0.0f;
+    per (k = ZEPHYRUM; k < C; k++)
+    {
+        mundus_gradi(&s->mundus, 0.01f);
+        si (s->corpus.y > summum)
+        {
+            summum = s->corpus.y;
+        }
+    }
+    CREDO_F32_PROXIMUS (summum, 0.59f, 0.03f);
+    CREDO_FALSUM (s->corpus.in_aere);
+    s->corpus.salire_vult     = VERUM;
+    s->corpus.saltum_dimisit  = FALSUM;
+    summum                    = 0.0f;
+    per (k = ZEPHYRUM; k < C; k++)
+    {
+        s->corpus.saltum_dimisit = k >= X;
+        mundus_gradi(&s->mundus, 0.01f);
+        si (s->corpus.y > summum)
+        {
+            summum = s->corpus.y;
+        }
+    }
+    CREDO_VERUM (summum > 1.2f && summum < 2.0f);
+    /* cadentem dimissio non tangit */
+    CREDO_FALSUM (s->corpus.in_aere);
+
+    /* saxum (summum I, x [5, 6], z [1, 2]): ambulans sistit */
+    s = _scaena(c, 3.5f, 1.5f);
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.x < 5.0f);
+    /* saliens super saxum it: in medio saltu supra id est */
+    s->corpus.salire_vult = VERUM;
+    _currere(s, XXX, 0.01f);
+    CREDO_VERUM (s->corpus.x > 5.2f);
+    CREDO_VERUM (s->corpus.y > 1.0f);
+    /* intentum dimissum: in summo saxi descendit et stat */
+    s->corpus.intendit = FALSUM;
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.x > 5.0f && s->corpus.x < 6.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 1.0f, 0.001f);
+    CREDO_FALSUM (s->corpus.in_aere);
+    /* de saxo salire licet */
+    s->corpus.salire_vult = VERUM;
+    _currere(s, X, 0.01f);
+    CREDO_VERUM (s->corpus.y > 1.5f);
+    _currere(s, C, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 1.0f, 0.001f);
+    /* et de saxo ambulare: ultra id in solum cadit */
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.x > 6.5f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+    CREDO_FALSUM (s->corpus.in_aere);
+    /* in aere infra summum saxi: latus eius obstat */
+    s = _scaena(c, 4.4f, 1.5f);
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, I, 0.01f);
+    s->corpus.in_aere      = VERUM;
+    s->corpus.celeritas_y  = 2.0f;
+    _currere(s, XXX, 0.01f);
+    CREDO_VERUM (s->corpus.x < 5.0f);
+
+    /* de margine clivi (x 7, altus III) cadit, non sistit */
+    s = _scaena(c, 7.0f, 9.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 3.0f, 0.2f);
+    _intendere(s, 0.0f, -1.0f);
+    per (k = ZEPHYRUM; k < CL; k++)
+    {
+        mundus_gradi(&s->mundus, 0.01f);
+        si (s->corpus.status == MUNDUS_STATUS_CADIT)
+        {
+            cecidit = VERUM;
+        }
+    }
+    CREDO_VERUM (cecidit);
+    CREDO_VERUM (s->corpus.z < 7.5f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+    CREDO_FALSUM (s->corpus.in_aere);
+
+    /* scalae descendentes (gradus dimidii): numquam in aere */
+    s = _scaena(c, 10.0f, 14.0f);
+    _intendere(s, -1.0f, 0.0f);
+    cecidit = FALSUM;
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        mundus_gradi(&s->mundus, 0.01f);
+        si (   s->corpus.status == MUNDUS_STATUS_CADIT
+            || s->corpus.status == MUNDUS_STATUS_DESCENDIT)
+        {
+            cecidit = VERUM;
+        }
+    }
+    CREDO_FALSUM (cecidit);
+    CREDO_VERUM (s->corpus.x < 4.0f);
+
+    /* super marginem pendens (centrum adhuc in summo, x > 8.1):
+     * gradus in aere breves sunt, status casus numquam */
+    s = _scaena(c, 10.0f, 5.0f);
+    _intendere(s, -1.0f, 0.0f);
+    cecidit  = FALSUM;
+    summum   = 10.0f;
+    per (k = ZEPHYRUM; k < L; k++)
+    {
+        mundus_gradi(&s->mundus, 0.01f);
+        si (s->corpus.x > 8.1f)
+        {
+            summum = s->corpus.x;
+            si (s->corpus.status != MUNDUS_STATUS_AMBULAT)
+            {
+                cecidit = VERUM;
+            }
+        }
+    }
+    CREDO_FALSUM (cecidit);
+    CREDO_VERUM (summum < 8.3f);
+
+    /* currens salit: impetus in aere manet */
+    s = _scaena_cursus(c, 2.0f, 7.5f, 0.0f);
+    _currere(s, XXX, 0.01f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, XXX, 0.01f);
+    CREDO_VERUM (s->corpus.in_aere);
+    CREDO_VERUM (s->corpus.celeritas > 8.5f);
+    CREDO_VERUM (s->corpus.z > 11.0f);
+
+    /* ponere saltum purgat */
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 2.0f,
+        6.0f));
+    CREDO_FALSUM (s->corpus.in_aere);
+    CREDO_VERUM (s->corpus.celeritas_y == 0.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "celeritas", _sectio_celeritas, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "diagonalis", _sectio_diagonalis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus_parietis", _sectio_lapsus_parietis, NIHIL, NIHIL, NIHIL,

@@ -131,11 +131,21 @@ mundus_humus_regiones (
 /* capsa corporis maxima (pixela per latus); maior praeciditur */
 #define MUNDUS_CAPSA_MAXIMA             DXII
 
+/* statua sine cyclo currendi: cyclus ambulandi tanto celerior */
+#define MUNDUS_FORMA_CURSUS_SINE_CYCLO   1.8f
+/* cyclus saltus in tot secundas premitur (tempus ascensus) */
+#define MUNDUS_FORMA_SALTUS_TEMPUS       0.3f
+
 /* quomodo statua in mundo adhibetur */
 nomen structura {
     constans Statua* statua;
                 s32  cyclus_ambulandi;  /* -1 = nullus (quies) */
                 s32  cyclus_quietis;    /* -1 = positura quietis */
+                s32  cyclus_currendi;   /* -1 = ambulandi celerior */
+                s32  cyclus_saltus;     /* surgit; -1 = casus */
+                s32  cyclus_casus;      /* cadit; -1 = saltus finis */
+                s32  cyclus_descensus;  /* solum tangit; -1 = quies */
+                s32  cyclus_volutionis; /* saltus aeris; -1 = saltus */
                 f32  scala;             /* ad altitudinem II (aut
                                          * latitudinem maximam); I si
                                          * statua unitates mundi tenet
@@ -153,7 +163,11 @@ nomen structura {
  *
  * cyclus_ambulandi: primus cuius titulus "walk" continet; aliter
  * primus; aliter -1. cyclus_quietis: primus cuius titulus "idle"
- * continet; aliter -1. scala: capsa positurae quietis ad altitudinem
+ * continet; aliter -1. cyclus_currendi: primus cuius titulus "run"
+ * continet; aliter -1. cyclus_saltus "takeoff", cyclus_casus
+ * "fall", cyclus_descensus "land", cyclus_volutionis "somersault"
+ * aut "roll": primus cuius titulus verbum continet; aliter -1.
+ * scala: capsa positurae quietis ad altitudinem
  * MUNDUS_CORPORIS_ALTITUDO, nisi latitudo tunc MAXIMAM excedat.
  * Statua quae unitates mundi tenet (Statua.unitates_mundi: plastica)
  * magnitudinem suam servat - scala I - nisi altitudo extra
@@ -228,9 +242,15 @@ mundus_quadri_origo (
  * Dum transitus_restat corporis positivum est, positura cycli
  * relicti (ad tempus_prius) in novam miscetur (statua_positura_mixta;
  * pondus 1 - restat / MUNDUS_TRANSITUS).
- * Positura corporis: cyclus_ambulandi ad tempus_motus dum movetur;
+ * Positura corporis ex statu (MundusCorpus.status): cyclus_currendi
+ * dum currit (si deest, cyclus_ambulandi tempore
+ * MUNDUS_FORMA_CURSUS_SINE_CYCLO multiplicato); cyclus_ambulandi ad
+ * tempus_motus dum ambulat;
  * aliter cyclus_quietis ad tempus_quietis (aut positura quietis si
- * cyclus nullus).
+ * cyclus nullus). Status saltus (SALIT, CADIT, DESCENDIT, VOLVIT) ad
+ * tempus_status: cyclus casus volvitur; saltus, descensus et volutio
+ * SEMEL currunt, in tempus status sui pressi (MUNDUS_FORMA_SALTUS_
+ * TEMPUS, MUNDUS_DESCENSUS, MUNDUS_VOLUTIO), et in fine manent.
  *
  * Redde: FALSUM si argumenta NIHIL, sequens extra fines aut memoria
  * deficit; latitudo aut altitudo 0: VERUM, nihil scribitur

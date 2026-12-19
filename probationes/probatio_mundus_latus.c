@@ -667,11 +667,15 @@ _sectio_claves (
         LATITUDO, ALTITUDO);
       f32 x0;
       f32 z0;
+      f32 initium_x;
+      f32 initium_z;
 
     CREDO_NECESSE (w != NIHIL);
     (vacuum)_pulsus(w, ZEPHYRUM);
-    x0 = w->m.corpus.x;
-    z0 = w->m.corpus.z;
+    x0         = w->m.corpus.x;
+    z0         = w->m.corpus.z;
+    initium_x  = x0;
+    initium_z  = z0;
     /* contrariae se tollunt */
     _premere(w, 'a');
     _premere(w, 'd');
@@ -708,13 +712,64 @@ _sectio_claves (
     CREDO_VERUM (w->m.corpus.z < z0 - 0.3f);
     _solvere(w, 'w');
     _pulsus_multi(w, III);
-    /* Shift permittitur (littera maiuscula) */
+    /* Shift cum clave ambulandi: cursus (impetus), secundum faciem
+     * arcu lato; clave soluta desinit */
     x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
     _clavis_eventus(w, 's', VERUM, MOD_SHIFT);
-    _pulsus_multi(w, X);
-    CREDO_VERUM (w->m.corpus.x < x0 - 0.3f);
+    _pulsus_multi(w, VI);
+    CREDO_VERUM (w->m.corpus.currere_vult);
+    CREDO_VERUM (w->m.corpus.celeritas > MUNDUS_CELERITAS);
+    CREDO_VERUM (w->m.corpus.x != x0 || w->m.corpus.z != z0);
     _clavis_eventus(w, 's', FALSUM, MOD_SHIFT);
+    _pulsus_multi(w, XXX);
+    CREDO_FALSUM (w->m.corpus.currere_vult);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    /* cursus ab hospite (trahens): sine directione recta pergit */
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    mundus_latus_cursum_ponere(&w->m, VERUM);
     _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.corpus.currere_vult);
+    CREDO_VERUM (w->m.corpus.x != x0 || w->m.corpus.z != z0);
+    mundus_latus_cursum_ponere(&w->m, FALSUM);
+    _pulsus_multi(w, XXX);
+    CREDO_FALSUM (w->m.corpus.currere_vult);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    mundus_latus_cursum_ponere(NIHIL, VERUM);
+    /* cursus corpus procul tulit (de margine quoque cadere potest):
+     * ad initium reponitur, ubi undique solum patet */
+    CREDO_VERUM (mundus_corpus_ponere(&w->m.mundus, &w->m.corpus,
+        initium_x, initium_z));
+    /* Spatium salit: persona surgit et post saltum in solo stat */
+    z0 = w->m.corpus.y;
+    _premere(w, ' ');
+    _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.corpus.in_aere);
+    CREDO_VERUM (w->m.corpus.y > z0 + 0.3f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_FALSUM (w->m.corpus.saltum_dimisit);
+    _solvere(w, ' ');
+    _pulsus_multi(w, XL);
+    CREDO_VERUM (w->m.corpus.saltum_dimisit);
+    CREDO_FALSUM (w->m.corpus.in_aere);
+    CREDO_F32_PROXIMUS (w->m.corpus.y, z0, 0.001f);
+    /* bulla hospitis tenta idem valet */
+    mundus_latus_saltum_tenere(&w->m, VERUM);
+    _pulsus_multi(w, II);
+    CREDO_FALSUM (w->m.corpus.saltum_dimisit);
+    mundus_latus_saltum_tenere(&w->m, FALSUM);
+    mundus_latus_saltum_tenere(NIHIL, VERUM);
+    /* ab hospite (bulla): idem; ostium propinquum saltum negat */
+    CREDO_VERUM (mundus_latus_salire(&w->m));
+    CREDO_VERUM (w->m.corpus.salire_vult);
+    _pulsus_multi(w, XL);
+    w->m.ostium_propinquum = ZEPHYRUM;
+    CREDO_FALSUM (mundus_latus_salire(&w->m));
+    CREDO_FALSUM (w->m.corpus.salire_vult);
+    w->m.ostium_propinquum = -I;
+    CREDO_FALSUM (mundus_latus_salire(NIHIL));
     /* passus primus post quietem longam: ab ictu clavis metitur, non
      * ab inspectione ultima (0.033 s = 0.13 unitates, non 0.4) */
     (vacuum)_pulsus(w, 5000);

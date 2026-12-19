@@ -44,4 +44,11 @@ ModeramenIntentum
 moderamen_lusor_intentum_dexter (
     constans ModeramenLusor* lusor);
 
+/* VERUM si ulla sedes bullam (ModeramenBulla) nunc tenet; bulla
+ * extra fines: FALSUM */
+b32
+moderamen_lusor_tenet (
+    constans ModeramenLusor* lusor,
+                        i32  bulla);
+
 #endif /* MODERAMEN_LUSOR_H */

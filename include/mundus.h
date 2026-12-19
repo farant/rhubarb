@@ -20,6 +20,42 @@
  *   - Facies ad intentum vertitur via breviore, MUNDUS_VERSURA gradus
  *     per secundam, etiam dum corpus obstructum est.
  *   - Corpora inter se non obstant (gradus hic).
+ *
+ * CURSUS (impetus, 'currere_vult'): corpus celerius it et aliter
+ * regitur.
+ *   - Directio motus est FACIES, non intentum; intentum faciem
+ *     tantum vertit, MUNDUS_VERSURA_CURSUS gradus per secundam
+ *     (arcus lati). Sine intento corpus recta pergit.
+ *   - Celeritas a MUNDUS_CELERITAS ad MUNDUS_CELERITAS_CURSUS
+ *     crescit (MUNDUS_CURSUS_ACCELERATIO per secundam).
+ *   - Particula quae tota ire non potuit (labitur aut sistit)
+ *     celeritatem ad MUNDUS_CELERITAS reducit: obstaculum impetum
+ *     frangit.
+ *   - Cursu dimisso celeritas decrescit (MUNDUS_CURSUS_RETARDATIO);
+ *     dum supra MUNDUS_CELERITAS manet corpus adhuc secundum faciem
+ *     it; deinde ambulat (si intendit) aut stat.
+ *
+ * SALTUS ('salire_vult', semel consumitur):
+ *   - In solo: corpus statim surgit, MUNDUS_SALTUS_CELERITAS sursum;
+ *     gravitas MUNDUS_GRAVITAS (altitudo saltus 2.4, tempus 0.73 s).
+ *     Curva exacta est quovis gradu temporis.
+ *   - ALTITUDO ex bulla tenta: dum 'saltum_dimisit' VERUM est et
+ *     corpus surgit, celeritas sursum ad MUNDUS_SALTUS_BREVIS
+ *     praeciditur. Ictus brevis saltum parvum dat, bulla tenta plenum.
+ *   - In aere: saltus ALTER semel licet (MUNDUS_SALTUS_AERIS); solum
+ *     tactum eum reddit. Status VOLVIT MUNDUS_VOLUTIO secundas manet
+ *     (etiam cadens), ut volutio tota pingatur.
+ *   - In aere corpus ut in solo regitur (intentum aut cursus), sed
+ *     locus patere debet (mundus_solum_patet): solum humilius non
+ *     obstat, solum altius quam pedes plus gradu obstat, aqua
+ *     obstat; SOLIDUM (saxum, truncus) obstat nisi summum eius sub
+ *     pedibus est - saxum humile transilitur, et corpus in summo eius
+ *     descendere, stare et inde ambulare aut salire potest. Corpus
+ *     quod iam in loco non patenti est (iuxta parietem cadens)
+ *     tamen exire potest.
+ *   - Corpus descendit ubi pedes solum sub centro attingunt.
+ *   - MARGO: particula quae in solo ire non potest sed in aere patet
+ *     et humilior est fit: corpus de margine CADIT (non iam sistit).
  */
 
 #ifndef MUNDUS_H
@@ -32,6 +68,35 @@
 
 #define MUNDUS_CELERITAS         4.0f    /* unitates per secundam */
 #define MUNDUS_VERSURA           720.0f  /* gradus per secundam */
+#define MUNDUS_CELERITAS_CURSUS  9.0f    /* unitates per secundam */
+#define MUNDUS_VERSURA_CURSUS    200.0f  /* gradus per secundam */
+#define MUNDUS_CURSUS_ACCELERATIO 16.0f  /* unitates per s per s */
+#define MUNDUS_CURSUS_RETARDATIO   20.0f
+/* supra hanc celeritatem corpus CURRIT (cyclus currendi) */
+#define MUNDUS_CURSUS_LIMEN      5.0f
+
+/* quid corpus gradu ultimo egit: cyclum picturae eligit */
+#define MUNDUS_STATUS_QUIES      ZEPHYRUM
+#define MUNDUS_STATUS_AMBULAT    I
+#define MUNDUS_STATUS_CURRIT     II
+#define MUNDUS_STATUS_SALIT      III    /* surgit (saltus primus) */
+#define MUNDUS_STATUS_CADIT      IV
+#define MUNDUS_STATUS_DESCENDIT  V      /* solum modo tetigit */
+#define MUNDUS_STATUS_VOLVIT     VI     /* surgit (saltus aeris) */
+
+#define MUNDUS_GRAVITAS          35.5556f /* unitates per s per s */
+#define MUNDUS_SALTUS_CELERITAS  13.0639f /* sursum, initio saltus */
+#define MUNDUS_SALTUS_AERIS      I        /* saltus in aere liciti */
+/* bulla saltus dimissa dum corpus surgit: celeritas sursum ad hanc
+ * praeciditur (saltus brevis: circa 0.6 ultra locum dimissionis) */
+#define MUNDUS_SALTUS_BREVIS     6.5f
+#define MUNDUS_DESCENSUS         0.3f     /* secundae status
+                                           * DESCENDIT */
+#define MUNDUS_VOLUTIO           0.5f     /* secundae status VOLVIT
+                                           * (nisi solum prius) */
+/* casus brevior (secundae) nec cyclum cadendi nec descensum movet:
+ * gradus parvus de margine ambulationem non turbat */
+#define MUNDUS_CASUS_BREVIS      0.12f
 #define MUNDUS_TRANSITUS         0.12f   /* secundae: positura cycli
                                           * prioris in novam transit
                                           * cum corpus incipit aut
@@ -45,7 +110,8 @@
 nomen structura {
     f32 x;              /* locus in solo */
     f32 z;
-    f32 y;              /* altitudo soli sub corpore */
+    f32 y;              /* altitudo pedum: soli sub corpore, nisi in
+                         * aere */
     f32 facies;         /* gradus in [0, 360); 0 = +z, crescit
                          * versus +x */
     f32 radius;
@@ -53,13 +119,30 @@ nomen structura {
     f32 intentum_x;     /* directio in mundo; longitudo neglegitur
                          * (nulla = non ambulat) */
     f32 intentum_z;
+    b32 currere_vult;   /* cursus (impetus) petitur */
+    b32 salire_vult;    /* saltus petitur; gradu proximo consumitur */
+    b32 saltum_dimisit; /* bulla saltus NON tenetur: saltus brevis.
+                         * FALSUM (ordinarium) = saltus plenus */
+    b32 in_aere;        /* pedes solum non tangunt */
+    f32 celeritas_y;    /* sursum positiva; 0 in solo */
+    f32 tempus_aeris;   /* secundae in aere continuae; 0 in solo */
+    s32 saltus_aeris;   /* saltus in aere iam facti */
+    f32 descensus_restat; /* secundae status DESCENDIT quae restant */
+    f32 tempus_status;  /* secundae in statu praesenti (tempus cycli
+                         * saltus, casus, descensus) */
+    f32 celeritas;      /* unitates per secundam gradu ultimo; 0 dum
+                         * stat */
+    s32 status;         /* MUNDUS_STATUS_* gradu ultimo */
+    s32 status_prior;   /* status relictus mutatione ultima (cyclus a
+                         * quo transitus miscet) */
     b32 movetur;        /* gradu ultimo locum mutavit */
     f32 tempus_motus;   /* secundae motus continui (tempus cycli
-                         * ambulandi); 0 dum quiescit */
+                         * ambulandi aut currendi; inter eos non
+                         * purgatur); 0 dum quiescit */
     f32 tempus_quietis; /* secundae quietis continuae (tempus cycli
                          * quietis); 0 dum movetur */
     f32 transitus_restat; /* secundae transitus quae restant:
-                           * MUNDUS_TRANSITUS gradu quo 'movetur'
+                           * MUNDUS_TRANSITUS gradu quo 'status'
                            * mutatur, deinde decrescit; 0 = nullus */
     f32 tempus_prius;   /* tempus cycli PRIORIS (quietis si nunc
                          * movetur, motus si nunc stat) quo mutatio
@@ -77,8 +160,11 @@ nomen structura {
 /*
  * mundus_corpus_ponere - corpus in loco gressibili ponere
  *
- * x, z et y corporis scribuntur; motus, tempus_motus,
- * tempus_quietis, transitus_restat et tempus_prius purgantur;
+ * x, z et y corporis scribuntur; saltus (in_aere, celeritas_y,
+ * tempus_aeris, saltus_aeris, descensus_restat, tempus_status,
+ * salire_vult), motus, celeritas, status,
+ * status_prior, tempus_motus, tempus_quietis, transitus_restat et
+ * tempus_prius purgantur;
  * radius, facies, intentum et forma non tanguntur.
  *
  * Redde: FALSUM si argumenta NIHIL aut corpus ibi stare non potest
@@ -97,7 +183,8 @@ mundus_corpus_ponere (
  * dt negativum aut non numerus: 0 (facies et locus manent; movetur
  * FALSUM fit). Mundus sine solo: nihil. Corpus quod gradu non
  * movetur (non intendit aut impeditur) tempus_quietis dt auget;
- * quod movetur id purgat. Gradu quo 'movetur' mutatur
+ * quod movetur id purgat. Gradu quo 'status' mutatur (quies,
+ * ambulatio, cursus)
  * transitus_restat MUNDUS_TRANSITUS fit et tempus_prius tempus cycli
  * relicti accipit; gradibus aliis transitus_restat dt decrescit, non
  * infra 0.

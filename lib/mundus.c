@@ -6,6 +6,7 @@
 /* gradus in radiano uno (180 / pi) */
 #define GRADUS_IN_RADIO     57.29577951308232
 #define LONGITUDO_MINIMA    0.000001f
+#define DIRECTIO_MINIMA     0.00001f
 
 b32
 mundus_corpus_ponere (
@@ -26,6 +27,16 @@ mundus_corpus_ponere (
     c->z                 = z;
     c->y                 = y;
     c->movetur           = FALSUM;
+    c->celeritas         = 0.0f;
+    c->salire_vult       = FALSUM;
+    c->in_aere           = FALSUM;
+    c->celeritas_y       = 0.0f;
+    c->tempus_aeris      = 0.0f;
+    c->saltus_aeris      = ZEPHYRUM;
+    c->descensus_restat  = 0.0f;
+    c->tempus_status     = 0.0f;
+    c->status            = MUNDUS_STATUS_QUIES;
+    c->status_prior      = MUNDUS_STATUS_QUIES;
     c->tempus_motus      = 0.0f;
     c->tempus_quietis    = 0.0f;
     c->transitus_restat  = 0.0f;
@@ -67,18 +78,23 @@ _faciem_vertere (
 }
 
 /* statum motus gradu peracto scribere: tempora cyclorum et
- * transitus (mutatio 'movetur' eum incipit) */
+ * transitus (mutatio 'status' eum incipit) */
 interior vacuum
 _statum_scribere (
     MundusCorpus* c,
-             b32  motum,
+             s32  status,
              f32  dt)
 {
-    si (motum != c->movetur)
+    b32 motum = status != MUNDUS_STATUS_QUIES;
+
+    si (status != c->status)
     {
-        c->tempus_prius      = c->movetur ? c->tempus_motus
-                                          : c->tempus_quietis;
+        c->tempus_prius      = c->status >= MUNDUS_STATUS_SALIT
+            ? c->tempus_status
+            : c->movetur ? c->tempus_motus : c->tempus_quietis;
+        c->status_prior      = c->status;
         c->transitus_restat  = MUNDUS_TRANSITUS;
+        c->tempus_status     = 0.0f;
     }
     alioquin
     {
@@ -87,10 +103,225 @@ _statum_scribere (
         {
             c->transitus_restat = 0.0f;
         }
+        c->tempus_status += dt;
     }
-    c->movetur         = motum;
+    c->status   = status;
+    c->movetur  = motum;
+    si (   !motum || (status >= MUNDUS_STATUS_SALIT && !c->intendit
+        && !c->currere_vult && !(c->celeritas > MUNDUS_CELERITAS)))
+    {
+        c->celeritas = 0.0f;
+    }
     c->tempus_motus    = motum ? c->tempus_motus + dt : 0.0f;
     c->tempus_quietis  = motum ? 0.0f : c->tempus_quietis + dt;
+}
+
+/* particulas motus secundum directionem temptare (tota, deinde x
+ * solum, deinde z solum). *impeditum VERUM fit si qua particula tota
+ * ire non potuit. Redde: VERUM si corpus locum mutavit */
+/* ab loco corporis ad (x, z) ire licet? In solo: regula gradus
+ * (mundus_solum_licet). In aere: locus patet, aut corpus iam in loco
+ * non patenti est et centrum novi gressibile (exire licet) */
+interior b32
+_ire_licet (
+     constans MundusSolum* solum,
+    constans MundusCorpus* c,
+                      f32  x,
+                      f32  z)
+{
+    f32 y;
+
+    si (!c->in_aere)
+    {
+        redde mundus_solum_licet(solum, c->x, c->z, x, z, c->radius);
+    }
+    si (mundus_solum_patet(solum, x, z, c->radius, c->y))
+    {
+        redde VERUM;
+    }
+    redde !mundus_solum_patet(solum, c->x, c->z, c->radius, c->y)
+        && mundus_solum_altitudo(solum, x, z, &y)
+        && y <= c->y + MUNDUS_ASCENSUS_MAXIMUS;
+}
+
+/* de margine: particula quae in solo ire non potest, sed in aere
+ * patet (vestigium super solum humilius pendet). Dum centrum in solo
+ * suo manet corpus statim iterum descendit; centro ultra marginem
+ * moto cadit */
+interior b32
+_cadere_licet (
+     constans MundusSolum* solum,
+    constans MundusCorpus* c,
+                      f32  x,
+                      f32  z)
+{
+    redde !c->in_aere
+        && mundus_solum_patet(solum, x, z, c->radius, c->y);
+}
+
+interior b32
+_particulas_ire (
+    constans MundusSolum* solum,
+            MundusCorpus* c,
+                     f32  directio_x,
+                     f32  directio_z,
+                     f32  restat,
+                     b32* impeditum)
+{
+    f32 passus;
+    b32 motum = FALSUM;
+
+    dum (restat > LONGITUDO_MINIMA)
+    {
+        passus = restat < MUNDUS_PASSUS ? restat : MUNDUS_PASSUS;
+        si (_ire_licet(solum, c, c->x + directio_x * passus,
+                c->z + directio_z * passus))
+        {
+            c->x += directio_x * passus;
+            c->z += directio_z * passus;
+        }
+        alioquin si (_cadere_licet(solum, c,
+                         c->x + directio_x * passus,
+                         c->z + directio_z * passus))
+        {
+            c->x        += directio_x * passus;
+            c->z        += directio_z * passus;
+            c->in_aere  = VERUM;
+        }
+        alioquin si (   directio_x != 0.0f
+                     && _ire_licet(solum, c,
+                            c->x + directio_x * passus, c->z))
+        {
+            c->x        += directio_x * passus;
+            *impeditum  = VERUM;
+        }
+        alioquin si (   directio_z != 0.0f
+                     && _ire_licet(solum, c, c->x,
+                            c->z + directio_z * passus))
+        {
+            c->z        += directio_z * passus;
+            *impeditum  = VERUM;
+        }
+        alioquin
+        {
+            *impeditum = VERUM;
+            frange;
+        }
+        motum   = VERUM;
+        restat  -= passus;
+    }
+    redde motum;
+}
+
+/* altitudo in quam corpus descendit sub (x, z): solum gressibile,
+ * aut summum cellae solidae (saxum) */
+interior b32
+_solum_sub (
+    constans MundusSolum* solum,
+                     f32  x,
+                     f32  z,
+                     f32* y)
+{
+    si (mundus_solum_altitudo(solum, x, z, y))
+    {
+        redde VERUM;
+    }
+    redde mundus_solum_genus(solum, x, z) == MUNDUS_SOLUM_SOLIDUM
+        && mundus_solum_summum(solum, x, z, y);
+}
+
+/* saltus petitus: in solo primus, in aere alter (si restat) */
+interior vacuum
+_saltum_incipere (
+    MundusCorpus* c)
+{
+    si (!c->salire_vult)
+    {
+        redde;
+    }
+    c->salire_vult = FALSUM;
+    si (c->in_aere)
+    {
+        si (c->saltus_aeris >= MUNDUS_SALTUS_AERIS)
+        {
+            redde;
+        }
+        c->saltus_aeris++;
+    }
+    c->in_aere           = VERUM;
+    c->celeritas_y       = MUNDUS_SALTUS_CELERITAS;
+    c->descensus_restat  = 0.0f;
+}
+
+/* corpus in aere: curva exacta; solum sub centro tactum = descensus.
+ * Redde: VERUM si descendit */
+interior b32
+_aerem_gradi (
+    constans MundusSolum* solum,
+            MundusCorpus* c,
+                     f32  dt)
+{
+    f32 y = c->y;
+
+    si (c->saltum_dimisit && c->celeritas_y > MUNDUS_SALTUS_BREVIS)
+    {
+        c->celeritas_y = MUNDUS_SALTUS_BREVIS;
+    }
+    c->y            += c->celeritas_y * dt
+        - 0.5f * MUNDUS_GRAVITAS * dt * dt;
+    c->celeritas_y   -= MUNDUS_GRAVITAS * dt;
+    c->tempus_aeris  += dt;
+    si (_solum_sub(solum, c->x, c->z, &y) && c->y <= y)
+    {
+        si (c->tempus_aeris > MUNDUS_CASUS_BREVIS)
+        {
+            c->descensus_restat = MUNDUS_DESCENSUS;
+        }
+        c->y             = y;
+        c->in_aere       = FALSUM;
+        c->celeritas_y   = 0.0f;
+        c->tempus_aeris  = 0.0f;
+        c->saltus_aeris  = ZEPHYRUM;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+/* status gradu peracto */
+interior s32
+_status_eligere (
+    constans MundusCorpus* c,
+                      b32  motum)
+{
+    si (c->in_aere)
+    {
+        si (   c->saltus_aeris > ZEPHYRUM
+            && (   c->status != MUNDUS_STATUS_VOLVIT
+                || c->tempus_status < MUNDUS_VOLUTIO)
+            && (   c->celeritas_y > 0.0f
+                || c->status == MUNDUS_STATUS_VOLVIT))
+        {
+            redde MUNDUS_STATUS_VOLVIT;
+        }
+        si (c->celeritas_y > 0.0f)
+        {
+            redde MUNDUS_STATUS_SALIT;
+        }
+        si (   c->tempus_aeris > MUNDUS_CASUS_BREVIS
+            || c->status == MUNDUS_STATUS_SALIT
+            || c->status == MUNDUS_STATUS_VOLVIT)
+        {
+            redde MUNDUS_STATUS_CADIT;
+        }
+        /* casus brevis: status soli manet */
+    }
+    alioquin si (c->descensus_restat > 0.0f)
+    {
+        redde MUNDUS_STATUS_DESCENDIT;
+    }
+    redde !motum ? MUNDUS_STATUS_QUIES
+        : c->celeritas > MUNDUS_CURSUS_LIMEN ? MUNDUS_STATUS_CURRIT
+        : MUNDUS_STATUS_AMBULAT;
 }
 
 /* corpus unum promovere */
@@ -101,63 +332,103 @@ _corpus_gradi (
                      f32  dt)
 {
     f32 longitudo;
-    f32 directio_x;
-    f32 directio_z;
-    f32 restat;
-    f32 passus;
+    f32 directio_x = 0.0f;
+    f32 directio_z = 0.0f;
+    f32 radii;
     f32 y;
-    b32 motum = FALSUM;
+    b32 habet;
+    b32 cursus;
+    b32 impeditum  = FALSUM;
+    b32 motum      = FALSUM;
 
     longitudo = c->intendit
         ? (f32)sqrt((f64)(c->intentum_x * c->intentum_x
               + c->intentum_z * c->intentum_z))
         : 0.0f;
-    si (!(longitudo > LONGITUDO_MINIMA) || !(dt > 0.0f))
+    habet = longitudo > LONGITUDO_MINIMA;
+    /* cursus: petitus, aut impetus eius nondum consumptus */
+    cursus = c->currere_vult || c->celeritas > MUNDUS_CELERITAS;
+    si (!(dt > 0.0f))
     {
-        _statum_scribere(c, FALSUM, dt);
+        _statum_scribere(c, c->in_aere ? c->status
+            : MUNDUS_STATUS_QUIES, dt);
         redde;
     }
-    directio_x = c->intentum_x / longitudo;
-    directio_z = c->intentum_z / longitudo;
-    c->facies   = _faciem_vertere(c->facies,
-        (f32)(atan2((f64)directio_x, (f64)directio_z)
-            * GRADUS_IN_RADIO), MUNDUS_VERSURA * dt);
-    restat = MUNDUS_CELERITAS * dt;
-    dum (restat > LONGITUDO_MINIMA)
+    _saltum_incipere(c);
+    si (c->descensus_restat > 0.0f)
     {
-        passus = restat < MUNDUS_PASSUS ? restat : MUNDUS_PASSUS;
-        si (mundus_solum_licet(solum, c->x, c->z,
-                c->x + directio_x * passus, c->z + directio_z * passus,
-                c->radius))
+        c->descensus_restat -= dt;
+    }
+    si (habet)
+    {
+        directio_x = c->intentum_x / longitudo;
+        directio_z = c->intentum_z / longitudo;
+        c->facies   = _faciem_vertere(c->facies,
+            (f32)(atan2((f64)directio_x, (f64)directio_z)
+                * GRADUS_IN_RADIO),
+            (cursus ? MUNDUS_VERSURA_CURSUS : MUNDUS_VERSURA) * dt);
+    }
+    si (habet || cursus)
+    {
+        si (!cursus)
         {
-            c->x += directio_x * passus;
-            c->z += directio_z * passus;
-        }
-        alioquin si (   directio_x != 0.0f
-                     && mundus_solum_licet(solum, c->x, c->z,
-                            c->x + directio_x * passus, c->z,
-                            c->radius))
-        {
-            c->x += directio_x * passus;
-        }
-        alioquin si (   directio_z != 0.0f
-                     && mundus_solum_licet(solum, c->x, c->z, c->x,
-                            c->z + directio_z * passus, c->radius))
-        {
-            c->z += directio_z * passus;
+            c->celeritas = MUNDUS_CELERITAS;
         }
         alioquin
         {
-            frange;
+            /* secundum faciem, non secundum intentum */
+            radii       = c->facies / (f32)GRADUS_IN_RADIO;
+            directio_x  = (f32)sin((f64)radii);
+            directio_z  = (f32)cos((f64)radii);
+            /* sinus anguli recti non exacte nullus: pars minima nulla
+             * fit, ne corpus recta in parietem currens labatur */
+            si (   directio_x < DIRECTIO_MINIMA
+                && directio_x > -DIRECTIO_MINIMA)
+            {
+                directio_x = 0.0f;
+            }
+            si (   directio_z < DIRECTIO_MINIMA
+                && directio_z > -DIRECTIO_MINIMA)
+            {
+                directio_z = 0.0f;
+            }
+            si (c->currere_vult)
+            {
+                si (c->celeritas < MUNDUS_CELERITAS)
+                {
+                    c->celeritas = MUNDUS_CELERITAS;
+                }
+                c->celeritas += MUNDUS_CURSUS_ACCELERATIO * dt;
+                si (c->celeritas > MUNDUS_CELERITAS_CURSUS)
+                {
+                    c->celeritas = MUNDUS_CELERITAS_CURSUS;
+                }
+            }
+            alioquin
+            {
+                c->celeritas -= MUNDUS_CURSUS_RETARDATIO * dt;
+                si (c->celeritas < MUNDUS_CELERITAS)
+                {
+                    c->celeritas = MUNDUS_CELERITAS;
+                }
+            }
         }
-        motum   = VERUM;
-        restat  -= passus;
+        motum = _particulas_ire(solum, c, directio_x, directio_z,
+            c->celeritas * dt, &impeditum);
+        si (cursus && impeditum)
+        {
+            c->celeritas = MUNDUS_CELERITAS;
+        }
     }
-    si (mundus_solum_altitudo(solum, c->x, c->z, &y))
+    si (c->in_aere)
+    {
+        (vacuum)_aerem_gradi(solum, c, dt);
+    }
+    alioquin si (mundus_solum_altitudo(solum, c->x, c->z, &y))
     {
         c->y = y;
     }
-    _statum_scribere(c, motum, dt);
+    _statum_scribere(c, _status_eligere(c, motum), dt);
 }
 
 vacuum

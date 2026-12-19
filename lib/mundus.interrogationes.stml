@@ -48,12 +48,63 @@
       seconds of unbroken movement (the walk cycle's time) and is 0
       while the body rests; tempus_quietis counts seconds of rest (the
       idle cycle's time) and is 0 while it moves. On the step where
-      movetur changes, transitus_restat becomes MUNDUS_TRANSITUS (0.12
+      status changes, transitus_restat becomes MUNDUS_TRANSITUS (0.12
       s) and tempus_prius keeps the time of the cycle being left; on
       later steps transitus_restat falls by dt down to 0.
       mundus_quadrum_pingere uses them to cross-fade the old pose into
       the new one. mundus itself never reads forma: it is the caller's
       index into its array of shapes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a body charge (run)?
+    <responsum symbolum="MundusCorpus MUNDUS_CELERITAS_CURSUS MUNDUS_VERSURA_CURSUS MUNDUS_STATUS_CURRIT">Set
+      currere_vult before mundus_gradi. While it is set the body moves
+      along its FACING, not along the intent: the intent only turns
+      the facing, at MUNDUS_VERSURA_CURSUS (200 degrees a second)
+      instead of 720, so the path is a wide arc. Speed climbs from 4
+      to MUNDUS_CELERITAS_CURSUS (9) at 16 a second; with no intent
+      the body charges straight ahead. A step that is blocked or has
+      to slide drops the speed back to walking. When currere_vult is
+      cleared the speed falls at 20 a second, still along the facing,
+      and then the body walks or stops. status is MUNDUS_STATUS_CURRIT
+      while the speed is above MUNDUS_CURSUS_LIMEN (5); the renderer
+      picks the run clip from it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a body jump, and how high does it go?
+    <responsum symbolum="MundusCorpus MUNDUS_SALTUS_CELERITAS MUNDUS_GRAVITAS MUNDUS_SALTUS_BREVIS MUNDUS_SALTUS_AERIS mundus_solum_patet">Set
+      salire_vult; the next mundus_gradi consumes it. On the ground
+      the body leaves at MUNDUS_SALTUS_CELERITAS under MUNDUS_GRAVITAS:
+      2.4 units high, about 0.73 seconds, exact for any time step. In
+      the air one more jump is allowed (MUNDUS_SALTUS_AERIS) until the
+      body lands. Height follows the button: while saltum_dimisit is
+      set and the body rises, the upward speed is cut to
+      MUNDUS_SALTUS_BREVIS, so a tap gives a hop of about 0.6 and a
+      held button the full jump; leaving saltum_dimisit clear always
+      gives the full jump. In the air the body is steered as on the
+      ground, but a place is judged by mundus_solum_patet: lower ground
+      never blocks, walkable ground higher than the feet plus one step
+      blocks, water blocks, and a solid cell (rock, trunk) blocks
+      unless its top is under the feet. The body lands where its feet
+      reach the ground under its centre, or the top of a solid cell,
+      and can then stand on that rock, walk off it or jump from
+      it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens at a ledge, and what do the jump states mean?
+    <responsum symbolum="MundusCorpus MUNDUS_STATUS_SALIT MUNDUS_STATUS_CADIT MUNDUS_STATUS_DESCENDIT MUNDUS_STATUS_VOLVIT MUNDUS_CASUS_BREVIS MUNDUS_DESCENSUS MUNDUS_VOLUTIO">A
+      body no longer stops at a ledge: a step that the walking rule
+      refuses but that is clear in the air is taken, and once the
+      centre is past the edge the body falls. status tells the
+      renderer which clip to play: SALIT while rising from the first
+      jump, VOLVIT for MUNDUS_VOLUTIO (0.5 s) after an air jump, CADIT
+      while falling, DESCENDIT for MUNDUS_DESCENSUS (0.3 s) after
+      touching down; tempus_status is the time in the present state.
+      A fall shorter than MUNDUS_CASUS_BREVIS (0.12 s), such as a
+      small step down, changes neither state nor clip.</responsum>
   </interrogatio>
 
 </interrogationes>

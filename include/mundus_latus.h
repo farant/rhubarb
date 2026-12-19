@@ -215,6 +215,10 @@ nomen structura {
                      b32 tentae[IV];   /* claves ambulandi tentae */
                      f32 manus_dextrorsum;  /* intentum datum */
                      f32 manus_sursum;      /* (moderamen) */
+                     b32 cursus_manus;  /* cursus a vocante datus */
+                     b32 cursus_clavis; /* Shift cum clave ambulandi */
+                     b32 saltus_manus;  /* bulla saltus tenta */
+                     b32 saltus_clavis; /* Spatium tentum */
                      s64 hora_visa;    /* horologium pulsus ultimi */
                      s64 hora_gradus;  /* horologium gradus mundi
                                          * ultimi */
@@ -335,6 +339,39 @@ mundus_latus_intus (
  *
  * @dextrorsum, @sursum: ZEPHYRUM ambo = persona sistit
  */
+/*
+ * mundus_latus_cursum_ponere - cursus (impetus, mundus.h) ab hospite
+ * datus (trahens moderaminis); valet usque ad proximum. Cursus solus,
+ * sine directione, personam recta secundum faciem agit. In claviario
+ * Shift cum clave ambulandi idem facit. Intus nihil agit.
+ */
+vacuum
+mundus_latus_cursum_ponere (
+    MundusLatusMontatio* m,
+                    b32  cursus);
+
+/*
+ * mundus_latus_salire - saltum petere (mundus.h: in solo saltus, in
+ * aere saltus alter). In claviario Spatium idem facit.
+ *
+ * Redde: FALSUM (nihil petitum) si m NIHIL, latus intus est, persona
+ * non posita, aut ostium propinquum est (signum ostii ostenditur:
+ * vocans tunc agat, non saliat)
+ */
+b32
+mundus_latus_salire (
+    MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_saltum_tenere - bulla saltus ab hospite tenetur?
+ * Valet usque ad proximum. Dum nec haec nec Spatium tenetur, saltus
+ * brevis est (mundus.h: altitudo ex bulla tenta).
+ */
+vacuum
+mundus_latus_saltum_tenere (
+    MundusLatusMontatio* m,
+                    b32  tenetur);
+
 vacuum
 mundus_latus_intentum_ponere (
     MundusLatusMontatio* m,

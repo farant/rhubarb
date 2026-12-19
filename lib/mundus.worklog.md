@@ -40,3 +40,50 @@ step; no single-axis retry; turning the long way round (this one was
 green at first: the test only turned 350 -> 10, which never has a raw
 difference above 180; the case 10 -> 350 was added); a blocked body
 that does not turn; footprint measured from the point.
+
+## 2026-12-19 - charge, jump, air jump, ledges, rocks
+
+**Charge.** `currere_vult` moves the body along its FACING; the intent
+only turns the facing (200 degrees a second). First version crept
+sideways when charging head-on into a wall: sin(90 degrees) is not
+exactly 1 in f32, so a 1e-8 z component let the single-axis retry
+"slide". Direction components under 1e-5 are snapped to zero.
+
+**`status` replaces `movetur` as the animation switch.** The
+cross-fade starts when `status` changes. `mundus_corpus_locare` still
+derives rest/walk from `movetur` for the ground states, because older
+tests (and callers) build a `MundusCorpus` by hand with only `movetur`
+set.
+
+**Jump.** Closed-form step (y += v dt - g dt^2 / 2), so the arc does
+not depend on the frame rate. 2.4 units, 0.73 s (Fran asked for 50%
+over the first 1.6). Height follows the button: `saltum_dimisit` cuts
+the upward speed to 6.5 while rising. The field is "released", not
+"held", so that a caller who never touches it gets the full jump.
+
+**Air rule is `mundus_solum_patet`,** not `stare`: lower cells never
+block. A body already in a place that is not clear (falling beside a
+wall) may still leave it, or it would hang there.
+
+**Ledges.** A step the walking rule refuses but that is clear in the
+air is taken with `in_aere` set. While the centre is still on its own
+ground the body lands again in the same step (no state change: falls
+under 0.12 s are silent); once the centre passes the edge it falls.
+First version required the new place to be LOWER, which never fired:
+the footprint overhangs long before the centre leaves the top. This
+changes old levels: bodies used to stop at a cliff edge.
+
+**Rocks.** Solid cells store their top height. In the air a solid
+cell is allowed when its top is under the feet; the body lands on it
+(`_solum_sub`), and from there every move goes through the ledge rule,
+so walking on and off a rock needs no extra state. Trees stay walls
+only because their tops are high. The top is flat per cell even where
+the rock is drawn pointed.
+
+**Mac compiler caught twice** what MSVC let through: passing -I to an
+`i32` (unsigned) parameter, and comparing a `Mora` (64 bit) through
+CREDO_AEQUALIS_S32.
+
+Not tested: which clip is picked for each state (the fixture model
+has none of the jump clips); nothing here was watched on screen by
+Claude - Fran played it.

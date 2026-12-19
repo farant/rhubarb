@@ -60,6 +60,44 @@ _sectio_ictus (
 }
 
 interior vacuum
+_sectio_tenet (
+    CredoContextus* c)
+{
+    ModeramenLusor l;
+
+    (vacuum)c;
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    CREDO_GRADUS("nullum conexum: nihil tenetur");
+    CREDO_FALSUM(moderamen_lusor_tenet(&l,
+        MODERAMEN_BULLA_TRAHENS_DEXTER));
+    CREDO_FALSUM(moderamen_lusor_tenet(NIHIL, ZEPHYRUM));
+    CREDO_GRADUS("bulla tenta in sede quavis; alia non");
+    (vacuum)_notitiam(&l, MODERAMEN_NOTITIA_CONEXA, ZEPHYRUM,
+        ZEPHYRUM, ZEPHYRUM);
+    (vacuum)_notitiam(&l, MODERAMEN_NOTITIA_CONEXA, I,
+        BITUS(MODERAMEN_BULLA_TRAHENS_DEXTER), ZEPHYRUM);
+    CREDO_VERUM(moderamen_lusor_tenet(&l,
+        MODERAMEN_BULLA_TRAHENS_DEXTER));
+    CREDO_FALSUM(moderamen_lusor_tenet(&l,
+        MODERAMEN_BULLA_TRAHENS_SINISTER));
+    CREDO_GRADUS("soluta: non tenetur; extra fines FALSUM");
+    (vacuum)_notitiam(&l, MODERAMEN_NOTITIA_MUTATA, I, ZEPHYRUM,
+        ZEPHYRUM);
+    CREDO_FALSUM(moderamen_lusor_tenet(&l,
+        MODERAMEN_BULLA_TRAHENS_DEXTER));
+    CREDO_FALSUM(moderamen_lusor_tenet(&l, MODERAMEN_BULLAE_OMNES));
+    CREDO_GRADUS("seiunctum bullam tentam non servat");
+    (vacuum)_notitiam(&l, MODERAMEN_NOTITIA_MUTATA, I,
+        BITUS(MODERAMEN_BULLA_TRAHENS_DEXTER), ZEPHYRUM);
+    CREDO_VERUM(moderamen_lusor_tenet(&l,
+        MODERAMEN_BULLA_TRAHENS_DEXTER));
+    (vacuum)_notitiam(&l, MODERAMEN_NOTITIA_SEIUNCTA, I, ZEPHYRUM,
+        ZEPHYRUM);
+    CREDO_FALSUM(moderamen_lusor_tenet(&l,
+        MODERAMEN_BULLA_TRAHENS_DEXTER));
+}
+
+interior vacuum
 _sectio_intentum (
     CredoContextus* c)
 {
@@ -145,6 +183,7 @@ _sectio_dexter (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tenet", _sectio_tenet, NIHIL, NIHIL, NIHIL, NIHIL },
     { "intentum", _sectio_intentum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dexter", _sectio_dexter, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

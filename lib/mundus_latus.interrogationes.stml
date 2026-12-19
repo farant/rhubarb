@@ -93,4 +93,19 @@
       the pane itself.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a host make the character run and jump?
+    <responsum symbolum="mundus_latus_cursum_ponere mundus_latus_salire mundus_latus_saltum_tenere">Call
+      mundus_latus_cursum_ponere(m, held) every pulse with whether the
+      run button is held, mundus_latus_salire(m) once when the jump
+      button goes down, and mundus_latus_saltum_tenere(m, held) every
+      pulse with whether it is still held (a held button gives the
+      full jump, a tap a short hop). mundus_latus_salire returns
+      FALSUM when a doorway is near, so the same button can enter the
+      door instead. On the keyboard Shift with a walking key runs and
+      Space jumps; Shift is read from the walking key's own events,
+      because not every platform reports the Shift key by
+      itself.</responsum>
+  </interrogatio>
+
 </interrogationes>

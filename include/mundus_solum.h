@@ -120,6 +120,26 @@ mundus_solum_summum (
                      f32  z,
                      f32* y);
 
+/*
+ * mundus_solum_patet - corpus radii dati IN AERE, pedibus in
+ * altitudine y, locum (x, z) occupare potest?
+ *
+ * Omnis cella vestigii (ut mundus_solum_stare: a centro cellae;
+ * cella centri quoque) aut gressibilis est nec altior quam y +
+ * MUNDUS_ASCENSUS_MAXIMUS, aut SOLIDA cuius summum non altius quam
+ * y + MUNDUS_SOLIDI_MARGO (saxum sub pedibus: transilitur, et in eo
+ * stari potest). Cellae humiliores non obstant: corpus super marginem
+ * rupis pendere potest. Aqua et vacuum obstant.
+ */
+#define MUNDUS_SOLIDI_MARGO 0.1f
+b32
+mundus_solum_patet (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y);
+
 b32
 mundus_solum_stare (
     constans MundusSolum* s,

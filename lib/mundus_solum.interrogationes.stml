@@ -70,4 +70,18 @@
       uses summum to stay above whatever is under it.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quid">
+    <quaestio! (>how does mundus_solum_patet differ from mundus_solum_stare?
+    <responsum symbolum="mundus_solum_patet mundus_solum_stare MUNDUS_SOLIDI_MARGO">stare
+      asks whether a body can STAND at a place: every cell of its
+      footprint walkable and within one step of the centre cell, so it
+      neither enters a cliff wall nor hangs over an edge. patet asks
+      whether a body IN THE AIR with its feet at height y can occupy
+      the place: lower cells never matter, a walkable cell may be up
+      to one step above the feet, and a solid cell is allowed when its
+      top is no higher than the feet plus MUNDUS_SOLIDI_MARGO (0.1).
+      Water and empty cells refuse. mundus uses patet for jumping,
+      falling off ledges and standing on rocks.</responsum>
+  </interrogatio>
+
 </interrogationes>

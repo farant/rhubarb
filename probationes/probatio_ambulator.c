@@ -309,6 +309,50 @@ _sectio_ambulat (
 }
 
 interior vacuum
+_sectio_cursus_saltus (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, "ambulator_cursus_saltus");
+      f32  x;
+      f32  z;
+      f32  y;
+
+    CREDO_NECESSE(w != NIHIL);
+    (vacuum)_pulsus(w);
+    CREDO_GRADUS("trahens dexter tentus: cursus, sine baculo quoque");
+    x = w->a.latus.corpus.x;
+    z = w->a.latus.corpus.z;
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_TRAHENS_DEXTER), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, V);
+    CREDO_VERUM(w->a.latus.corpus.currere_vult);
+    CREDO_VERUM(w->a.latus.corpus.x != x || w->a.latus.corpus.z != z);
+    CREDO_GRADUS("trahens sinister non currit; solutus desinit");
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_TRAHENS_SINISTER), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_FALSUM(w->a.latus.corpus.currere_vult);
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    _pulsus_multi(w, XL);
+    CREDO_GRADUS("A foris salit; tenta saltum plenum dat");
+    y = w->a.latus.corpus.y;
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_INFERA), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, III);
+    CREDO_VERUM(w->a.latus.corpus.in_aere);
+    CREDO_VERUM(w->a.latus.corpus.y > y + 0.2f);
+    CREDO_FALSUM(w->a.latus.corpus.saltum_dimisit);
+    CREDO_GRADUS("A soluta: saltus brevis");
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_VERUM(w->a.latus.corpus.saltum_dimisit);
+    CREDO_FALSUM(mundus_latus_intus(&w->a.latus));
+    _finire(w);
+}
+
+interior vacuum
 _sectio_bullae (
     CredoContextus* c)
 {
@@ -496,6 +540,8 @@ _sectio_scaena (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursus_saltus", _sectio_cursus_saltus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "bullae", _sectio_bullae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scaena", _sectio_scaena, NIHIL, NIHIL, NIHIL, NIHIL },
