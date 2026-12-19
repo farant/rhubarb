@@ -20,6 +20,7 @@ nomen structura {
          StatuaSphaera* sphaerae;
                     i8* genera;        /* CELLAE * CELLAE */
                    f32* altitudines;
+                   f32* fundi;         /* y fundi (humi) per cellam */
 } Tessera;
 
 structura TerrenumTesserae {
@@ -193,7 +194,9 @@ _gressum_implere (
                 : a[ZEPHYRUM] + u * (a[FACIES + II] - a[FACIES + I])
                     + v * (a[FACIES + I] - a[ZEPHYRUM]);
 
-            si (h < regio->aqua)
+            q->fundi[c] = h;
+            /* aqua alta natatur; vadum in fundo ambulatur */
+            si (h < regio->aqua - MUNDUS_VADUM)
             {
                 q->genera[c]       = (i8)MUNDUS_SOLUM_AQUA;
                 q->altitudines[c]  = regio->aqua;
@@ -272,6 +275,8 @@ _struere (
         (memoriae_index)CELLAE * CELLAE);
     q->altitudines  = (f32*)piscina_allocare(q->piscina,
         (memoriae_index)CELLAE * CELLAE * magnitudo(f32));
+    q->fundi        = (f32*)piscina_allocare(q->piscina,
+        (memoriae_index)CELLAE * CELLAE * magnitudo(f32));
     si (q->statua)
     {
         q->matrices  = (StereometriaMatrix*)piscina_allocare(
@@ -279,7 +284,7 @@ _struere (
                 * magnitudo(StereometriaMatrix));
         q->sphaerae  = statua_sphaerae_partium(q->statua, q->piscina);
     }
-    si (   !q->statua || !q->genera || !q->altitudines
+    si (   !q->statua || !q->genera || !q->altitudines || !q->fundi
         || !q->matrices || !q->sphaerae)
     {
         piscina_destruere(q->piscina);
@@ -340,6 +345,8 @@ _fenestram_curare (
                 memcpy(t->solum.genera + ad, q->genera + ab, CELLAE);
                 memcpy(t->solum.altitudines + ad, q->altitudines + ab,
                     CELLAE * magnitudo(f32));
+                memcpy(t->solum.fundi + ad, q->fundi + ab,
+                    CELLAE * magnitudo(f32));
             }
         }
     }
@@ -384,7 +391,11 @@ terrenum_tesserae_creare (
         cellae * cellae);
     t->solum.altitudines  = (f32*)piscina_allocare(piscina,
         cellae * cellae * magnitudo(f32));
-    si (!t->solum.genera || !t->solum.altitudines)
+    t->solum.fundi        = (f32*)piscina_allocare(piscina,
+        cellae * cellae * magnitudo(f32));
+    t->solum.aquae_altitudo = regio->aqua;
+    si (   !t->solum.genera || !t->solum.altitudines
+        || !t->solum.fundi)
     {
         redde NIHIL;
     }

@@ -84,4 +84,19 @@
       falling off ledges and standing on rocks.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quid">
+    <quaestio! (>what are fundi and aquae_altitudo in MundusSolum?
+    <responsum symbolum="MundusSolum MUNDUS_VADUM mundus_solum_aqua mundus_solum_natandi mundus_solum_patet">They
+      make water swimmable. fundi holds the height of the bed under
+      every cell and aquae_altitudo the one water level of the table;
+      mundus_solum_struere leaves fundi NIHIL, so water in hand-made
+      levels stays a wall. Whoever fills a table with beds (the
+      generated chunks do) marks water shallower than MUNDUS_VADUM
+      (0.9) as walkable at the bed's height and leaves deeper cells as
+      AQUA with the surface in altitudines. mundus_solum_aqua reads
+      surface and bed of a water cell, mundus_solum_natandi judges a
+      swimmer's footprint, and mundus_solum_patet lets a body in the
+      air pass over swimmable water.</responsum>
+  </interrogatio>
+
 </interrogationes>

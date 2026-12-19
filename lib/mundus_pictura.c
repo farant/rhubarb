@@ -489,6 +489,8 @@ mundus_forma (
     f.cyclus_casus       = -I;
     f.cyclus_descensus   = -I;
     f.cyclus_volutionis  = -I;
+    f.cyclus_natandi     = -I;
+    f.cyclus_fluitandi   = -I;
     f.scala              = 1.0f;
     f.altitudo           = MUNDUS_CORPORIS_ALTITUDO;
     si (!statua)
@@ -529,6 +531,19 @@ mundus_forma (
                        "roll")))
         {
             f.cyclus_volutionis = (s32)k;
+        }
+        si (   f.cyclus_natandi < ZEPHYRUM
+            && (   _titulus_continet(statua->cycli[k].titulus,
+                       "breaststroke")
+                || _titulus_continet(statua->cycli[k].titulus,
+                       "swim")))
+        {
+            f.cyclus_natandi = (s32)k;
+        }
+        si (   f.cyclus_fluitandi < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "tread"))
+        {
+            f.cyclus_fluitandi = (s32)k;
         }
         si (   f.cyclus_quietis < ZEPHYRUM
             && _titulus_continet(statua->cycli[k].titulus, "idle"))
@@ -721,6 +736,12 @@ _cyclus_status (
         casus MUNDUS_STATUS_VOLVIT:
             redde _cyclus_primus(forma->cyclus_volutionis,
                 forma->cyclus_saltus, forma->cyclus_casus);
+        casus MUNDUS_STATUS_NATAT:
+            redde _cyclus_primus(forma->cyclus_natandi,
+                forma->cyclus_ambulandi, -I);
+        casus MUNDUS_STATUS_FLUITAT:
+            redde _cyclus_primus(forma->cyclus_fluitandi,
+                forma->cyclus_quietis, -I);
         ordinarius:
             redde forma->cyclus_ambulandi;
     }

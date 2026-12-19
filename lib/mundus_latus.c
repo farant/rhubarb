@@ -668,8 +668,10 @@ interior b32
 salit (
     constans MundusLatusMontatio* m)
 {
+    /* natans quoque: cyclus aquae etiam quiescentis currit */
     redde m->corpus.salire_vult || m->corpus.in_aere
-        || m->corpus.descensus_restat > 0.0f;
+        || m->corpus.descensus_restat > 0.0f
+        || m->corpus.status >= MUNDUS_STATUS_NATAT;
 }
 
 b32

@@ -35,6 +35,21 @@
  *     dum supra MUNDUS_CELERITAS manet corpus adhuc secundum faciem
  *     it; deinde ambulat (si intendit) aut stat.
  *
+ * AQUA (solum cum fundis: aqua natabilis; sine fundis aqua murus):
+ *   - VADUM: cella gressibilis sub superficie. Corpus in fundo
+ *     ambulat; ubi aqua MUNDUS_VADI_LIMEN supra pedes est, celeritate
+ *     MUNDUS_CELERITAS_VADI; cursus ibi valet, sed summa eius
+ *     MUNDUS_CELERITAS_CURSUS_VADI est.
+ *   - NATATIO: centrum in cella AQUA, corpus non in aere. Pedes
+ *     MUNDUS_NATANDI_PROFUNDUM sub superficie (aut in fundo); celeritas
+ *     MUNDUS_CELERITAS_NATANDI secundum intentum, sine cursu; status
+ *     NATAT aut FLUITAT. Locus natanti patet secundum
+ *     mundus_solum_natandi (litus humile exitus est; ripa alta et
+ *     solida obstant).
+ *   - Saltus ex superficie MUNDUS_SALTUS_AQUAE (altitudo 1.2); corpus
+ *     in aquam et super eam salire potest, et in ea sine statu
+ *     DESCENDIT descendit.
+ *
  * SALTUS ('salire_vult', semel consumitur):
  *   - In solo: corpus statim surgit, MUNDUS_SALTUS_CELERITAS sursum;
  *     gravitas MUNDUS_GRAVITAS (altitudo saltus 2.4, tempus 0.73 s).
@@ -83,6 +98,20 @@
 #define MUNDUS_STATUS_CADIT      IV
 #define MUNDUS_STATUS_DESCENDIT  V      /* solum modo tetigit */
 #define MUNDUS_STATUS_VOLVIT     VI     /* surgit (saltus aeris) */
+#define MUNDUS_STATUS_NATAT      VII    /* in aqua alta movetur */
+#define MUNDUS_STATUS_FLUITAT    VIII   /* in aqua alta quiescit */
+
+/* AQUA (tabula cum fundis, mundus_solum.h) */
+/* pedes natantis tot unitates sub superficie (aut in fundo, si is
+ * altior) */
+#define MUNDUS_NATANDI_PROFUNDUM 1.3f
+#define MUNDUS_CELERITAS_NATANDI 3.5f
+#define MUNDUS_CELERITAS_VADI    3.0f   /* in vado ambulans */
+#define MUNDUS_CELERITAS_CURSUS_VADI 6.5f /* in vado currens (summa) */
+#define MUNDUS_VERSURA_NATANDI   360.0f
+/* aqua tot unitates supra pedes: corpus VADAT (tardius) */
+#define MUNDUS_VADI_LIMEN        0.3f
+#define MUNDUS_SALTUS_AQUAE      9.2376f /* saltus ex superficie: 1.2 */
 
 #define MUNDUS_GRAVITAS          35.5556f /* unitates per s per s */
 #define MUNDUS_SALTUS_CELERITAS  13.0639f /* sursum, initio saltus */

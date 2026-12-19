@@ -56,7 +56,18 @@ nomen structura {
     i32  altitudo;      /* cellae secundum z */
      i8* genera;        /* MundusSoliGenus per cellam, ordo z primus */
     f32* altitudines;   /* y superficiei summae per cellam */
+    /* AQUA NATABILIS (NIHIL = aqua murus est, ut in locis manu
+     * factis): y FUNDI per cellam. Cella AQUA tunc superficiem in
+     * 'altitudines' et fundum hic habet; cella gressibilis sub
+     * 'aquae_altitudo' vadum est (corpus in fundo ambulat). */
+    f32* fundi;
+    f32  aquae_altitudo; /* superficies aquae tabulae totius; valet
+                          * solum si fundi adsunt */
 } MundusSolum;
+
+/* aqua minus profunda quam hoc VADUM est: qui tabulam cum fundis
+ * implet cellam talem GRESSIBILEM facit, altitudine fundi */
+#define MUNDUS_VADUM  0.9f
 
 /*
  * mundus_solum_struere - tabulam ex loco struere
@@ -129,7 +140,8 @@ mundus_solum_summum (
  * MUNDUS_ASCENSUS_MAXIMUS, aut SOLIDA cuius summum non altius quam
  * y + MUNDUS_SOLIDI_MARGO (saxum sub pedibus: transilitur, et in eo
  * stari potest). Cellae humiliores non obstant: corpus super marginem
- * rupis pendere potest. Aqua et vacuum obstant.
+ * rupis pendere potest. Vacuum obstat; aqua obstat nisi natabilis
+ * est (fundi adsunt): tunc corpus in eam et super eam salire potest.
  */
 #define MUNDUS_SOLIDI_MARGO 0.1f
 b32
@@ -139,6 +151,42 @@ mundus_solum_patet (
                      f32  z,
                      f32  radius,
                      f32  y);
+
+/*
+ * mundus_solum_aqua - (x, z) in aqua NATABILI iacet?
+ *
+ * Redde: VERUM si cella AQUA est et fundi adsunt; tunc *superficies
+ * et *fundus scribuntur (utrumque NIHIL esse potest). Aliter FALSUM.
+ */
+b32
+mundus_solum_aqua (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* superficies,
+                     f32* fundus);
+
+/*
+ * mundus_solum_natandi - corpus radii dati in (x, z) NATARE aut per
+ * litus ire potest?
+ *
+ * Fundi adsunt, et omnis cella vestigii (a centro cellae, ut stare)
+ * aut AQUA est aut gressibilis nec altior quam superficies aquae +
+ * MUNDUS_ASCENSUS_MAXIMUS (litus humile; ripa alta et solida
+ * obstant). Regula gradus NON adhibetur: sic corpus ex aqua in litus
+ * exit et ex vado in altum intrat, ubi mundus_solum_stare negat quia
+ * vestigium aquam tangit.
+ *
+ * @aquam_tangit: si non NIHIL, VERUM scribitur si ulla cella vestigii
+ *                AQUA est
+ */
+b32
+mundus_solum_natandi (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     b32* aquam_tangit);
 
 b32
 mundus_solum_stare (

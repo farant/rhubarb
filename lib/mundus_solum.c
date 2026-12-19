@@ -575,6 +575,11 @@ mundus_solum_patet (
             {
                 margo = MUNDUS_SOLIDI_MARGO;
             }
+            alioquin si (genus == MUNDUS_SOLUM_AQUA && s->fundi)
+            {
+                /* aqua natabilis numquam obstat */
+                perge;
+            }
             alioquin
             {
                 redde FALSUM;
@@ -584,6 +589,104 @@ mundus_solum_patet (
                 redde FALSUM;
             }
         }
+    }
+    redde VERUM;
+}
+
+b32
+mundus_solum_aqua (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* superficies,
+                     f32* fundus)
+{
+    s32 cella_x;
+    s32 cella_z;
+
+    si (!s || !s->genera || !s->altitudines || !s->fundi)
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    si (   !_intra(s, cella_x, cella_z)
+        || s->genera[_index(s, cella_x, cella_z)]
+               != (i8)MUNDUS_SOLUM_AQUA)
+    {
+        redde FALSUM;
+    }
+    si (superficies)
+    {
+        *superficies = s->altitudines[_index(s, cella_x, cella_z)];
+    }
+    si (fundus)
+    {
+        *fundus = s->fundi[_index(s, cella_x, cella_z)];
+    }
+    redde VERUM;
+}
+
+b32
+mundus_solum_natandi (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     b32* aquam_tangit)
+{
+    MundusSoliGenus genus;
+                f32 delta_x;
+                f32 delta_z;
+                b32 tangit = FALSUM;
+                s32 cella_x;
+                s32 cella_z;
+                s32 ambitus;
+                s32 i;
+                s32 j;
+
+    si (   !s || !s->genera || !s->altitudines || !s->fundi
+        || !(radius >= 0.0f))
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    ambitus  = (s32)ceil((f64)(radius
+        * (f32)MUNDUS_CELLAE_PER_UNITATEM)) + I;
+    per (j = cella_z - ambitus; j <= cella_z + ambitus; j++)
+    {
+        per (i = cella_x - ambitus; i <= cella_x + ambitus; i++)
+        {
+            delta_x = (f32)(i - cella_x)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            delta_z = (f32)(j - cella_z)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            si (delta_x * delta_x + delta_z * delta_z
+                > radius * radius)
+            {
+                perge;
+            }
+            si (!_intra(s, i, j))
+            {
+                redde FALSUM;
+            }
+            genus = (MundusSoliGenus)s->genera[_index(s, i, j)];
+            si (genus == MUNDUS_SOLUM_AQUA)
+            {
+                tangit = VERUM;
+            }
+            alioquin si (   genus != MUNDUS_SOLUM_GRESSIBILE
+                         || s->altitudines[_index(s, i, j)]
+                         > s->aquae_altitudo + MUNDUS_ASCENSUS_MAXIMUS)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    si (aquam_tangit)
+    {
+        *aquam_tangit = tangit;
     }
     redde VERUM;
 }

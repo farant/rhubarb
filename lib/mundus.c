@@ -131,9 +131,18 @@ _ire_licet (
 {
     f32 y;
 
+    b32 tangit = FALSUM;
+
     si (!c->in_aere)
     {
-        redde mundus_solum_licet(solum, c->x, c->z, x, z, c->radius);
+        si (mundus_solum_licet(solum, c->x, c->z, x, z, c->radius))
+        {
+            redde VERUM;
+        }
+        /* natans, aut in aquam intrans: regula natandi */
+        redde mundus_solum_natandi(solum, x, z, c->radius, &tangit)
+            && (   tangit
+                || mundus_solum_aqua(solum, c->x, c->z, NIHIL, NIHIL));
     }
     si (mundus_solum_patet(solum, x, z, c->radius, c->y))
     {
@@ -222,18 +231,50 @@ _solum_sub (
                      f32  z,
                      f32* y)
 {
+    f32 superficies;
+    f32 fundus;
+
     si (mundus_solum_altitudo(solum, x, z, y))
     {
+        redde VERUM;
+    }
+    si (mundus_solum_aqua(solum, x, z, &superficies, &fundus))
+    {
+        /* natans: pedes sub superficie, aut in fundo */
+        *y = superficies - MUNDUS_NATANDI_PROFUNDUM;
+        si (*y < fundus)
+        {
+            *y = fundus;
+        }
         redde VERUM;
     }
     redde mundus_solum_genus(solum, x, z) == MUNDUS_SOLUM_SOLIDUM
         && mundus_solum_summum(solum, x, z, y);
 }
 
+/* aqua sub corpore quod non in aere est: 0 nulla, I vadat, II natat */
+interior s32
+_aqua (
+     constans MundusSolum* solum,
+    constans MundusCorpus* c)
+{
+    si (c->in_aere || !solum || !solum->fundi)
+    {
+        redde ZEPHYRUM;
+    }
+    si (mundus_solum_aqua(solum, c->x, c->z, NIHIL, NIHIL))
+    {
+        redde II;
+    }
+    redde c->y < solum->aquae_altitudo - MUNDUS_VADI_LIMEN
+        ? I : ZEPHYRUM;
+}
+
 /* saltus petitus: in solo primus, in aere alter (si restat) */
 interior vacuum
 _saltum_incipere (
-    MundusCorpus* c)
+    MundusCorpus* c,
+             b32  natat)
 {
     si (!c->salire_vult)
     {
@@ -248,8 +289,9 @@ _saltum_incipere (
         }
         c->saltus_aeris++;
     }
+    c->celeritas_y       = natat && !c->in_aere
+        ? MUNDUS_SALTUS_AQUAE : MUNDUS_SALTUS_CELERITAS;
     c->in_aere           = VERUM;
-    c->celeritas_y       = MUNDUS_SALTUS_CELERITAS;
     c->descensus_restat  = 0.0f;
 }
 
@@ -291,7 +333,8 @@ _aerem_gradi (
 interior s32
 _status_eligere (
     constans MundusCorpus* c,
-                      b32  motum)
+                      b32  motum,
+                      b32  natat)
 {
     si (c->in_aere)
     {
@@ -314,6 +357,10 @@ _status_eligere (
             redde MUNDUS_STATUS_CADIT;
         }
         /* casus brevis: status soli manet */
+    }
+    alioquin si (natat)
+    {
+        redde motum ? MUNDUS_STATUS_NATAT : MUNDUS_STATUS_FLUITAT;
     }
     alioquin si (c->descensus_restat > 0.0f)
     {
@@ -340,6 +387,7 @@ _corpus_gradi (
     b32 cursus;
     b32 impeditum  = FALSUM;
     b32 motum      = FALSUM;
+    s32 aqua       = _aqua(solum, c);
 
     longitudo = c->intendit
         ? (f32)sqrt((f64)(c->intentum_x * c->intentum_x
@@ -347,14 +395,15 @@ _corpus_gradi (
         : 0.0f;
     habet = longitudo > LONGITUDO_MINIMA;
     /* cursus: petitus, aut impetus eius nondum consumptus */
-    cursus = c->currere_vult || c->celeritas > MUNDUS_CELERITAS;
+    cursus = aqua != II
+        && (c->currere_vult || c->celeritas > MUNDUS_CELERITAS);
     si (!(dt > 0.0f))
     {
         _statum_scribere(c, c->in_aere ? c->status
             : MUNDUS_STATUS_QUIES, dt);
         redde;
     }
-    _saltum_incipere(c);
+    _saltum_incipere(c, aqua == II);
     si (c->descensus_restat > 0.0f)
     {
         c->descensus_restat -= dt;
@@ -366,13 +415,17 @@ _corpus_gradi (
         c->facies   = _faciem_vertere(c->facies,
             (f32)(atan2((f64)directio_x, (f64)directio_z)
                 * GRADUS_IN_RADIO),
-            (cursus ? MUNDUS_VERSURA_CURSUS : MUNDUS_VERSURA) * dt);
+            (cursus ? MUNDUS_VERSURA_CURSUS
+                : aqua == II ? MUNDUS_VERSURA_NATANDI
+                : MUNDUS_VERSURA) * dt);
     }
     si (habet || cursus)
     {
         si (!cursus)
         {
-            c->celeritas = MUNDUS_CELERITAS;
+            c->celeritas = aqua == II ? MUNDUS_CELERITAS_NATANDI
+                : aqua == I ? MUNDUS_CELERITAS_VADI
+                : MUNDUS_CELERITAS;
         }
         alioquin
         {
@@ -403,6 +456,11 @@ _corpus_gradi (
                 {
                     c->celeritas = MUNDUS_CELERITAS_CURSUS;
                 }
+                si (   aqua == I
+                    && c->celeritas > MUNDUS_CELERITAS_CURSUS_VADI)
+                {
+                    c->celeritas = MUNDUS_CELERITAS_CURSUS_VADI;
+                }
             }
             alioquin
             {
@@ -424,11 +482,19 @@ _corpus_gradi (
     {
         (vacuum)_aerem_gradi(solum, c, dt);
     }
-    alioquin si (mundus_solum_altitudo(solum, c->x, c->z, &y))
+    alioquin si (   _solum_sub(solum, c->x, c->z, &y)
+                 && mundus_solum_genus(solum, c->x, c->z)
+                 != MUNDUS_SOLUM_SOLIDUM)
     {
         c->y = y;
     }
-    _statum_scribere(c, _status_eligere(c, motum), dt);
+    aqua = _aqua(solum, c);
+    si (aqua == II)
+    {
+        /* in aquam descensus cyclum descensus non habet */
+        c->descensus_restat = 0.0f;
+    }
+    _statum_scribere(c, _status_eligere(c, motum, aqua == II), dt);
 }
 
 vacuum

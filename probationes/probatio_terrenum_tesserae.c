@@ -162,6 +162,7 @@ _sectio_struere (
     {
         i32 prava    = ZEPHYRUM;
         i32 aquae    = ZEPHYRUM;
+        i32 vada     = ZEPHYRUM;
         i32 solidae  = ZEPHYRUM;
         f32 saltus   = 0.0f;
         i32 i;
@@ -212,8 +213,13 @@ _sectio_struere (
                 si (solum->genera[q] == MUNDUS_SOLUM_AQUA)
                 {
                     aquae++;
-                    si (   !(infima < r.aqua)
-                        || solum->altitudines[q] != r.aqua)
+                    /* aqua ALTA sola AQUA est; fundus eius notus */
+                    si (   !(infima < r.aqua - MUNDUS_VADUM)
+                        || solum->altitudines[q] != r.aqua
+                        || solum->fundi[q] < infima - 0.001f
+                        || solum->fundi[q] > summa + 0.001f
+                        || !(solum->fundi[q]
+                            < r.aqua - MUNDUS_VADUM))
                     {
                         prava++;
                     }
@@ -222,9 +228,21 @@ _sectio_struere (
                              == MUNDUS_SOLUM_GRESSIBILE)
                 {
                     si (   solum->altitudines[q] < infima - 0.001f
-                        || solum->altitudines[q] > summa + 0.001f)
+                        || solum->altitudines[q] > summa + 0.001f
+                        || solum->fundi[q] != solum->altitudines[q])
                     {
                         prava++;
+                    }
+                    /* vadum: gressibile sub superficie, non altius
+                     * quam MUNDUS_VADUM */
+                    si (solum->altitudines[q] < r.aqua)
+                    {
+                        vada++;
+                        si (solum->altitudines[q]
+                            < r.aqua - MUNDUS_VADUM)
+                        {
+                            prava++;
+                        }
                     }
                     /* trans margines tesserarum quoque continuum */
                     si (   i > ZEPHYRUM
@@ -252,6 +270,8 @@ _sectio_struere (
         }
         CREDO_AEQUALIS_I32 (prava, ZEPHYRUM);
         CREDO_VERUM (aquae > C);
+        CREDO_VERUM (vada > X);
+        CREDO_VERUM (solum->aquae_altitudo == r.aqua);
         CREDO_VERUM (solidae > X);
         /* gradus terrae ardui sunt; scissura multo maior esset */
         CREDO_VERUM (saltus < 2.0f);

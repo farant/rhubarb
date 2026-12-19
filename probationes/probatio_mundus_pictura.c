@@ -655,6 +655,8 @@ _sectio_forma (
     CREDO_AEQUALIS_S32 (f.cyclus_casus, -I);
     CREDO_AEQUALIS_S32 (f.cyclus_descensus, -I);
     CREDO_AEQUALIS_S32 (f.cyclus_volutionis, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_natandi, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_fluitandi, -I);
     CREDO_VERUM (f.scala > 0.3f && f.scala < 3.0f);
     /* fungus: "walk_bouncy" */
     f = mundus_forma(_statuam_legere(c, VIA_FUNGI), c->piscina);

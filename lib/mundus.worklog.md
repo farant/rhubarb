@@ -87,3 +87,35 @@ CREDO_AEQUALIS_S32.
 Not tested: which clip is picked for each state (the fixture model
 has none of the jump clips); nothing here was watched on screen by
 Claude - Fran played it.
+
+## 2026-12-19 - wading and surface swimming
+
+**No swim state is stored.** A body swims when its centre is over a
+water cell of a table with beds and it is not in the air; `y` then
+comes from the surface, not the ground. Everything else (status,
+speed, turn rate, no charge) follows from that one test (`_aqua`).
+
+**Shallow water is ordinary ground.** The chunk filler marks water
+under 0.9 deep as walkable at the bed's height, so wading needed no
+new rule in `mundus_solum`; "wading" is only a speed change once the
+water level is 0.3 above the feet.
+
+**Why `mundus_solum_natandi` exists.** `stare` refuses any footprint
+that touches a water cell, so a wading body stopped one radius short
+of deep water, and a swimmer could never get its centre onto the
+shore. `natandi` accepts a footprint of water cells and low walkable
+cells and ignores the step rule; `_ire_licet` uses it only when the
+body is in water or the new footprint touches water, so it cannot be
+used to climb a step on dry land.
+
+**Jumping into water** lands at the float height (the body dips 1.3
+under the surface and stops), with no landing clip.
+
+Fran asked whether one can run in the shallows: yes now, capped at
+6.5.
+
+Test pond is tiny (2 x 2): three assertions failed at first only
+because the swimmer had already crossed it and climbed out the far
+side. Not tested: which clip is picked; rocks standing in water.
+Nothing seen on screen by Claude; Fran played it ("everything is
+looking good").

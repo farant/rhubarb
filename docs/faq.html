@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1954 questions in 468 units · quomodo 1019 · quid 283 · possumne 385 · cur 267</p>
+<p class="nota">1956 questions in 468 units · quomodo 1020 · quid 284 · possumne 385 · cur 267</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -280,14 +280,14 @@
 <li><a href="#multipart">multipart</a> <span class="nota">3</span></li>
 <li><a href="#multipartita">multipartita</a> <span class="nota">3</span></li>
 <li><a href="#multiplexor">multiplexor</a> <span class="nota">3</span></li>
-<li><a href="#mundus">mundus</a> <span class="nota">7</span></li>
+<li><a href="#mundus">mundus</a> <span class="nota">8</span></li>
 <li><a href="#mundus_latus">mundus_latus</a> <span class="nota">8</span></li>
 <li><a href="#mundus_locus">mundus_locus</a> <span class="nota">4</span></li>
 <li><a href="#mundus_mappa">mundus_mappa</a> <span class="nota">2</span></li>
 <li><a href="#mundus_oculus">mundus_oculus</a> <span class="nota">3</span></li>
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
 <li><a href="#mundus_pictura">mundus_pictura</a> <span class="nota">5</span></li>
-<li><a href="#mundus_solum">mundus_solum</a> <span class="nota">6</span></li>
+<li><a href="#mundus_solum">mundus_solum</a> <span class="nota">7</span></li>
 <li><a href="#musicxml">musicxml</a> <span class="nota">3</span></li>
 <li><a href="#musicxml_carmen">musicxml_carmen</a> <span class="nota">3</span></li>
 <li><a href="#natura">natura</a> <span class="nota">4</span></li>
@@ -3981,6 +3981,8 @@
 <div class="responsum">Set salire_vult; the next mundus_gradi consumes it. On the ground the body leaves at MUNDUS_SALTUS_CELERITAS under MUNDUS_GRAVITAS: 2.4 units high, about 0.73 seconds, exact for any time step. In the air one more jump is allowed (MUNDUS_SALTUS_AERIS) until the body lands. Height follows the button: while saltum_dimisit is set and the body rises, the upward speed is cut to MUNDUS_SALTUS_BREVIS, so a tap gives a hop of about 0.6 and a held button the full jump; leaving saltum_dimisit clear always gives the full jump. In the air the body is steered as on the ground, but a place is judged by mundus_solum_patet: lower ground never blocks, walkable ground higher than the feet plus one step blocks, water blocks, and a solid cell (rock, trunk) blocks unless its top is under the feet. The body lands where its feet reach the ground under its centre, or the top of a solid cell, and can then stand on that rock, walk off it or jump from it.<br><span class="nota">symbolum <code>MundusCorpus</code> <code>MUNDUS_SALTUS_CELERITAS</code> <code>MUNDUS_GRAVITAS</code> <code>MUNDUS_SALTUS_BREVIS</code> <code>MUNDUS_SALTUS_AERIS</code> <code>mundus_solum_patet</code></span></div></li>
 <li id="mundus-7"><span class="status">quid</span>what happens at a ledge, and what do the jump states mean?
 <div class="responsum">A body no longer stops at a ledge: a step that the walking rule refuses but that is clear in the air is taken, and once the centre is past the edge the body falls. status tells the renderer which clip to play: SALIT while rising from the first jump, VOLVIT for MUNDUS_VOLUTIO (0.5 s) after an air jump, CADIT while falling, DESCENDIT for MUNDUS_DESCENSUS (0.3 s) after touching down; tempus_status is the time in the present state. A fall shorter than MUNDUS_CASUS_BREVIS (0.12 s), such as a small step down, changes neither state nor clip.<br><span class="nota">symbolum <code>MundusCorpus</code> <code>MUNDUS_STATUS_SALIT</code> <code>MUNDUS_STATUS_CADIT</code> <code>MUNDUS_STATUS_DESCENDIT</code> <code>MUNDUS_STATUS_VOLVIT</code> <code>MUNDUS_CASUS_BREVIS</code> <code>MUNDUS_DESCENSUS</code> <code>MUNDUS_VOLUTIO</code></span></div></li>
+<li id="mundus-8"><span class="status">quomodo</span>how do bodies wade and swim?
+<div class="responsum">Only on a ground table that carries lake beds (MundusSolum.fundi); without them water is a wall, as in hand-made levels. Shallow water is ordinary walkable ground at the height of the bed: once the water is MUNDUS_VADI_LIMEN (0.3) above the feet the body walks at MUNDUS_CELERITAS_VADI (3) and a charge tops out at MUNDUS_CELERITAS_CURSUS_VADI (6.5). When the centre is over a water cell and the body is not in the air it swims: feet MUNDUS_NATANDI_PROFUNDUM (1.3) under the surface or on the bed if that is higher, MUNDUS_CELERITAS_NATANDI (3.5) along the intent, no charge, status NATAT while moving and FLUITAT at rest. A swimmer may go wherever mundus_solum_natandi allows, which is also how it leaves over a low shore; a jump from the surface is half height (MUNDUS_SALTUS_AQUAE), and a body may jump into or over such water.<br><span class="nota">symbolum <code>MundusCorpus</code> <code>MUNDUS_STATUS_NATAT</code> <code>MUNDUS_STATUS_FLUITAT</code> <code>MUNDUS_NATANDI_PROFUNDUM</code> <code>MUNDUS_CELERITAS_NATANDI</code> <code>MUNDUS_CELERITAS_VADI</code> <code>MUNDUS_CELERITAS_CURSUS_VADI</code> <code>mundus_solum_natandi</code></span></div></li>
 </ol>
 
 <h2 id="mundus_latus">mundus_latus</h2>
@@ -4080,6 +4082,8 @@
 <div class="responsum">mundus_solum_summum(s, x, z, &amp;y) gives the top surface of the cell at (x, z) for any kind of cell (walkable, water, solid), without interpolation, and returns FALSUM outside the table or on an empty cell. mundus_solum_altitudo answers only for walkable ground and interpolates between cells. The third-person camera uses summum to stay above whatever is under it.<br><span class="nota">symbolum <code>mundus_solum_summum</code> <code>mundus_solum_altitudo</code> · via <a href="../include/mundus_solum.h"><code>include/mundus_solum.h</code></a></span></div></li>
 <li id="mundus_solum-6"><span class="status">quid</span>how does mundus_solum_patet differ from mundus_solum_stare?
 <div class="responsum">stare asks whether a body can STAND at a place: every cell of its footprint walkable and within one step of the centre cell, so it neither enters a cliff wall nor hangs over an edge. patet asks whether a body IN THE AIR with its feet at height y can occupy the place: lower cells never matter, a walkable cell may be up to one step above the feet, and a solid cell is allowed when its top is no higher than the feet plus MUNDUS_SOLIDI_MARGO (0.1). Water and empty cells refuse. mundus uses patet for jumping, falling off ledges and standing on rocks.<br><span class="nota">symbolum <code>mundus_solum_patet</code> <code>mundus_solum_stare</code> <code>MUNDUS_SOLIDI_MARGO</code></span></div></li>
+<li id="mundus_solum-7"><span class="status">quid</span>what are fundi and aquae_altitudo in MundusSolum?
+<div class="responsum">They make water swimmable. fundi holds the height of the bed under every cell and aquae_altitudo the one water level of the table; mundus_solum_struere leaves fundi NIHIL, so water in hand-made levels stays a wall. Whoever fills a table with beds (the generated chunks do) marks water shallower than MUNDUS_VADUM (0.9) as walkable at the bed's height and leaves deeper cells as AQUA with the surface in altitudines. mundus_solum_aqua reads surface and bed of a water cell, mundus_solum_natandi judges a swimmer's footprint, and mundus_solum_patet lets a body in the air pass over swimmable water.<br><span class="nota">symbolum <code>MundusSolum</code> <code>MUNDUS_VADUM</code> <code>mundus_solum_aqua</code> <code>mundus_solum_natandi</code> <code>mundus_solum_patet</code></span></div></li>
 </ol>
 
 <h2 id="musicxml">musicxml</h2>

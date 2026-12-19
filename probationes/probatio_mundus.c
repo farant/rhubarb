@@ -854,10 +854,197 @@ _sectio_saltus (
     CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
 }
 
+/* scaena cum AQUA NATABILI: stagnum (x [1, 3], z [1, 3], superficies
+ * 0) fundum ad -2 accipit; cellae x [3, 4], z [1, 3] vadum fiunt
+ * (gressibiles, fundus -0.5) */
+interior Scaena*
+_scaena_aquae (
+    CredoContextus* c,
+               f32  x,
+               f32  z)
+{
+            Scaena* s = (Scaena*)loci_ficti_memoria(c,
+                magnitudo(Scaena));
+       MundusSolum* t = mundus_solum_struere(loci_ficti_locus(c),
+                c->piscina);
+    memoriae_index n;
+    memoriae_index k;
+               s32 i;
+               s32 j;
+
+    CREDO_VERUM (t != NIHIL);
+    si (!t)
+    {
+        redde s;
+    }
+    n         = (memoriae_index)t->latitudo * t->altitudo;
+    t->fundi  = (f32*)loci_ficti_memoria(c, n * magnitudo(f32));
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        t->fundi[k] = t->genera[k] == (i8)MUNDUS_SOLUM_AQUA
+            ? -2.0f : t->altitudines[k];
+    }
+    t->aquae_altitudo = 0.0f;
+    per (j = ZEPHYRUM; j < (s32)t->altitudo; j++)
+    {
+        per (i = ZEPHYRUM; i < (s32)t->latitudo; i++)
+        {
+            f32 cx   = t->origo_x + ((f32)i + 0.5f) * 0.25f;
+            f32 c_z  = t->origo_z + ((f32)j + 0.5f) * 0.25f;
+
+            /* stagni margo (z [2.5, 3]): fundus ad -1, minus
+             * profundus quam immersio */
+            si (cx > 1.0f && cx < 3.0f && c_z > 2.5f && c_z < 3.0f)
+            {
+                t->fundi[(memoriae_index)j * t->latitudo
+                    + (memoriae_index)i] = -1.0f;
+            }
+            /* ripa alta (x [0, 1], z [1, 3]): gressibilis ad +2 */
+            si (cx < 1.0f && c_z > 1.0f && c_z < 3.0f)
+            {
+                k                  = (memoriae_index)j * t->latitudo
+                    + (memoriae_index)i;
+                t->altitudines[k]  = 2.0f;
+                t->fundi[k]        = 2.0f;
+            }
+            si (cx > 3.0f && cx < 4.0f && c_z > 1.0f && c_z < 3.0f)
+            {
+                k                  = (memoriae_index)j * t->latitudo
+                    + (memoriae_index)i;
+                t->altitudines[k]  = -0.5f;
+                t->fundi[k]        = -0.5f;
+            }
+        }
+    }
+    s->mundus.solum     = t;
+    s->mundus.corpora   = &s->corpus;
+    s->mundus.corporum  = I;
+    s->corpus.radius    = MUNDUS_CORPORIS_RADIUS;
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, x, z));
+    redde s;
+}
+
+/* Aqua: vadum, natatio, exitus, saltus ex aqua et in aquam. */
+interior vacuum
+_sectio_aqua (
+    CredoContextus* c)
+{
+    Scaena* s = _scaena_aquae(c, 2.0f, 4.5f);
+       f32  z;
+
+    /* in aquam ambulat et natat: pedes 1.3 sub superficie */
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, LX, 0.01f);
+    CREDO_VERUM (s->corpus.z < 3.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, -MUNDUS_NATANDI_PROFUNDUM, 0.001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_NATAT);
+    CREDO_FALSUM (s->corpus.in_aere);
+    /* celeritas natandi: 0.1 s = 0.35 */
+    z = s->corpus.z;
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (z - s->corpus.z, 0.35f, 0.03f);
+    /* cursus in aqua non valet */
+    s->corpus.currere_vult = VERUM;
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_CELERITAS_NATANDI,
+        0.001f);
+    s->corpus.currere_vult = FALSUM;
+    /* quiescens fluitat */
+    s->corpus.intendit = FALSUM;
+    _currere(s, X, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_FLUITAT);
+    CREDO_F32_PROXIMUS (s->corpus.y, -MUNDUS_NATANDI_PROFUNDUM, 0.001f);
+    /* saltus ex superficie: 1.2 supra locum natandi, deinde iterum
+     * natat, sine statu descensus */
+    s->corpus.salire_vult = VERUM;
+    _currere(s, XXVI, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.y, -MUNDUS_NATANDI_PROFUNDUM + 1.2f,
+        0.03f);
+    _currere(s, L, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_FLUITAT);
+    CREDO_FALSUM (s->corpus.in_aere);
+    /* in litus exit et ambulat */
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, CC, 0.01f);
+    CREDO_VERUM (s->corpus.z > 4.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, 0.0f, 0.001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_AMBULAT);
+
+    /* in aquam salit: in ea natat, status descensus numquam */
+    s = _scaena_aquae(c, 2.0f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, XX, 0.01f);
+    s->corpus.salire_vult     = VERUM;
+    s->corpus.saltum_dimisit  = VERUM;
+    _currere(s, XXV, 0.01f);
+    /* super aquam in aere */
+    CREDO_VERUM (s->corpus.in_aere);
+    CREDO_VERUM (s->corpus.z < 3.0f);
+    _currere(s, XXX, 0.01f);
+    CREDO_FALSUM (s->corpus.in_aere);
+    CREDO_VERUM (s->corpus.z > 1.0f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_NATAT);
+    CREDO_F32_PROXIMUS (s->corpus.y, -MUNDUS_NATANDI_PROFUNDUM, 0.001f);
+
+    /* vadum: in fundo ambulat, tardius */
+    s = _scaena_aquae(c, 3.5f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, LX, 0.01f);
+    CREDO_VERUM (s->corpus.z < 3.0f);
+    CREDO_F32_PROXIMUS (s->corpus.y, -0.5f, 0.001f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_CELERITAS_VADI,
+        0.001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_AMBULAT);
+    /* in vado currere licet, sed summa minor est */
+    s->corpus.currere_vult = VERUM;
+    _currere(s, X, 0.01f);
+    CREDO_VERUM (s->corpus.celeritas > MUNDUS_CELERITAS);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_CURRIT);
+    s->corpus.celeritas = MUNDUS_CELERITAS_CURSUS;
+    _currere(s, I, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas,
+        MUNDUS_CELERITAS_CURSUS_VADI, 0.001f);
+    CREDO_F32_PROXIMUS (s->corpus.y, -0.5f, 0.001f);
+    /* ex vado in altum (-x) natat */
+    s->corpus.currere_vult = FALSUM;
+    _intendere(s, -1.0f, 0.0f);
+    _currere(s, XL, 0.01f);
+    CREDO_VERUM (s->corpus.x < 3.0f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_NATAT);
+
+    /* ubi fundus altior est quam immersio, pedes in fundo */
+    s = _scaena_aquae(c, 2.0f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, XLV, 0.01f);
+    CREDO_VERUM (s->corpus.z < 3.0f && s->corpus.z > 2.5f);
+    CREDO_F32_PROXIMUS (s->corpus.y, -1.0f, 0.001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_NATAT);
+
+    /* ripa alta natantem sistit; saltus ex aqua eam non superat */
+    s = _scaena_aquae(c, 2.0f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, LXXX, 0.01f);
+    _intendere(s, -1.0f, 0.0f);
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.x > 1.2f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_FLUITAT);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.x > 1.2f);
+
+    /* sine fundis aqua murus manet (locus manu factus) */
+    s = _scaena(c, 2.0f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, C, 0.01f);
+    CREDO_VERUM (s->corpus.z > 3.25f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "celeritas", _sectio_celeritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "diagonalis", _sectio_diagonalis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus_parietis", _sectio_lapsus_parietis, NIHIL, NIHIL, NIHIL,
