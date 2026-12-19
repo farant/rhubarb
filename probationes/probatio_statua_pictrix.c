@@ -110,9 +110,9 @@ _sine_corpore (
     CredoContextus* c)
 {
     CREDO_GRADUS("pictrix hic corpus non habet");
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
     (vacuum)c;
-    CREDO_CULPA("statua_pictrix in Windows creari debet");
+    CREDO_CULPA("statua_pictrix in Windows et macOS creari debet");
 #else
     CREDO_NIHIL(statua_pictrix_creare(c->piscina, NIHIL, C));
 #endif

@@ -7,6 +7,7 @@
  *
  * Corpora, variantes aedilis:
  *   - Windows (lib/pictrix_windows.c): Direct3D XI.
+ *   - macOS (lib/pictrix_macos.m): Metal.
  *   - ceteri (lib/pictrix_posix.c): creare NIHIL reddit - vocans
  *     pictore vetere (fenestra_praesentare_pixela) pergit.
  *
@@ -83,8 +84,10 @@ pictrix_quadrum_incipere (
         i32  color);
 
 /* Tabulam super quadrum pingere, ab angulo sinistro superiore,
- * multiplo integro aucta ut fenestra_praesentare_pixela
- * (windows_metam_computare). miscere: alpha tabulae picturam
+ * aucta ut fenestra_praesentare_pixela eiusdem suggestus: in
+ * Windows multiplo integro (windows_metam_computare), in macOS in
+ * metam totam extensa. Ubi rectangulum tabulae cadat
+ * pictrix_tabulae_locus dicit. miscere: alpha tabulae picturam
  * subiectam ostendit; aliter tabula opaca. */
 b32
 pictrix_tabulam_pingere (

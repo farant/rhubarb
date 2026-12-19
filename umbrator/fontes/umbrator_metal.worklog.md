@@ -103,3 +103,14 @@ compiles it (with another meaning). The text test holds that one.
 Other limits: it needs a machine with a Metal device (the mini over
 ssh has one); `.m` files are outside examen (every `.m` in the repo
 gets REICE: Apple's identifiers are unknown to it).
+
+## 2026-12-19 — the Metal text draws
+
+GPU step 7 gave us a Metal backend (`lib/pictrix_macos.m`). On the
+Mac mini the card suites (`probatio_pictrix`, `probatio_pictrix_ordo`,
+`probatio_statua_pictrix`) pass with the generated Metal text, also
+under Metal's API and GPU validation, and assert the same pixel
+values as Direct3D. So the assumptions listed above as unverified
+now hold on an Apple M2: clip space, reversed depth, texture origin
+and matrix layout match Direct3D's, and a Depth32Float shadow map
+can be read through `texture2d<float>`. Still open: Intel Macs.

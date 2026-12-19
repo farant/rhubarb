@@ -562,7 +562,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/memoria_custodita_posix.c"
             "lib/memoria_exsecutabilis_macos.c"
             "lib/memoria_processus_macos.c"
-            "lib/pictrix_posix.c"
             "lib/processus_posix.c"
             "lib/pseudoterminale_posix.c"
             "lib/rete_posix.c"
@@ -622,6 +621,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/fenestra_macos.m"
             "lib/fiducia_macos.m"
             "lib/nomina_macos.m"
+            "lib/pictrix_macos.m"
             "lib/tls_securetransport_macos.m"
             "lib/vitrea_macos.m"
         ) ;;

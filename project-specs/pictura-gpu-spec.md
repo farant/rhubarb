@@ -173,7 +173,10 @@ One step per turn, each ending in something to look at, as before.
    language in our Latin, built as a materia client, translated at
    build time into one generated C file. Not built.
 7. **The Metal backend**, so the same scene runs on the Macs. From
-   here every new shader exists once.
+   here every new shader exists once. BUILT 2026-12-19
+   (`lib/pictrix_macos.m`; the three card suites pass on the Mac
+   mini, also under Metal's API and GPU validation; see
+   lib/pictrix.worklog.md for what is not proven).
 8. **Chunks.** Rule 9: the scene is held per chunk and derived data
    rebuilt per chunk. Done before the first technique that derives
    heavy data from the scene.

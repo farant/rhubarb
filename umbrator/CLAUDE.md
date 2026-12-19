@@ -3,8 +3,9 @@
 **Status: all six build steps done (tokenizer, tree, checker, HLSL
 and C emitters with the tool, the real shaders moved, the Metal
 emitter), 2026-12-19. The Metal text compiles and links on a Mac,
-held by the gate there; nothing has been drawn with it (no Metal
-backend yet).**
+held by the gate there, and since 2026-12-19 it draws: the Metal
+backend `lib/pictrix_macos.m` passes the card suites on the Mac
+mini with these shaders.**
 Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes

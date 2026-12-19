@@ -8,7 +8,7 @@
  *
  *   ambulator [-volumen V] [-fenestra] [-altitudo N] [-secundae N]
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
- *             [-sine-machina]
+ *             [-sine-machina] [-liber]
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
  *
@@ -27,11 +27,14 @@
  *                infra)
  * -machina-plana pictor machinae sine luce (pictura programmatis)
  * -sine-machina  machina graphica non creatur: via vetus tota
+ * -liber         oculus liber ab initio (ut clavis v semel pressa):
+ *                sic -machina sine clavibus per machinam pingit
  *
  * PICTOR MACHINAE (project-specs/pictura-gpu-spec.md, gradus III): ubi
- * pictrix corpus habet (Windows), fenestra per eam praesentatur, et
- * visu libero mundus per machinam graphicam pingi potest: clavis P aut
- * bulla B moderaminis pictores in orbem commutat: programma, machina
+ * pictrix corpus habet (Windows, macOS), fenestra per eam
+ * praesentatur, et visu libero mundus per machinam graphicam pingi
+ * potest: clavis P aut bulla B moderaminis pictores in orbem
+ * commutat: programma, machina
  * cum luce (gradus IV et V: caelum, sol, umbrae, nebula, tonus),
  * machina plana (eadem
  * pictura ac programmatis). Visu fixo et intus pictor programmatus
@@ -108,6 +111,7 @@ nomen structura {
                    b32  machina;
                    b32  machina_plana;
                    b32  sine_machina;
+                   b32  visus_liber;
 } Optiones;
 
 nomen structura {
@@ -157,6 +161,7 @@ usum_imprimere (vacuum)
         "usus: ambulator [-volumen V] [-fenestra] [-altitudo N]\n"
         "                [-secundae N] [-imago VIA] [-acta DIR]\n"
         "                [-machina] [-machina-plana] [-sine-machina]\n"
+        "                [-liber]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
         "                [-imago VIA] [-acta DIR]\n");
     redde II;
@@ -771,6 +776,23 @@ _vivere (
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
+    si (optiones->visus_liber)
+    {
+        Eventus e;
+
+        memset(&e, ZEPHYRUM, magnitudo(e));
+        e.genus                  = EVENTUS_CLAVIS_DEPRESSUS;
+        e.datum.clavis.producta  = (s32)'v';
+        e.datum.clavis.clavis    = 'v';
+        e.datum.clavis.runa      = (s32)'v';
+        e.datum.clavis.codex     = EVENTUS_CODEX_LITTERAE + XXI;
+        /* via eadem ac clavis ex fenestra (_eventa_tractare) */
+        si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
+        {
+            ludus_fenestra_tractare(cursus->ludus, &e,
+                fenestra_tempus_ms());
+        }
+    }
     si (!optiones->sine_machina)
     {
         /* NIHIL: platforma sine pictrice; via vetus manet */
@@ -916,6 +938,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-sine-machina") == ZEPHYRUM)
         {
             optiones->sine_machina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-liber") == ZEPHYRUM)
+        {
+            optiones->visus_liber = VERUM;
             perge;
         }
         si (!valor)

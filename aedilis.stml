@@ -109,6 +109,11 @@
       <vexillum! (>-framework Metal
       <vexillum! (>-framework Foundation
     </regula>
+    <regula obiectum="pictrix_macos">
+      <vexillum! (>-framework Metal
+      <vexillum! (>-framework QuartzCore
+      <vexillum! (>-framework Cocoa
+    </regula>
     <regula obiectum="moderamen_fons_macos">
       <vexillum! (>-framework GameController
       <vexillum! (>-framework Foundation

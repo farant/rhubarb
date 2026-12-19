@@ -75,16 +75,17 @@ _scaenam (
     redde s->quadrum ? VERUM : FALSUM;
 }
 
-/* scaena creari non potuit: in Windows culpa, alibi pactum corporis
- * vacui (sectio sine assertione VACUA et fracta numeratur) */
+/* scaena creari non potuit: in Windows et macOS culpa (corpus ibi
+ * est: Direct3D, Metal), alibi pactum corporis vacui (sectio sine
+ * assertione VACUA et fracta numeratur) */
 interior vacuum
 _sine_corpore (
     CredoContextus* c)
 {
     (vacuum)c;
     CREDO_GRADUS("pictrix hic corpus non habet");
-#ifdef _WIN32
-    CREDO_CULPA("pictrix in Windows creari debet");
+#if defined(_WIN32) || defined(__APPLE__)
+    CREDO_CULPA("pictrix in Windows et macOS creari debet");
 #else
     CREDO_NIHIL(pictrix_creare(c->piscina, NIHIL, NIHIL));
 #endif
@@ -366,6 +367,30 @@ _sectio_mixtio (
     CREDO_NECESSE(_relegere(&s));
     CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
         RGBA(255u, 255u, 255u, 0u));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    /* machina mandata post exsequitur (Metal): tabula secunda
+     * texturam primae mutare non debet antequam prima picta est.
+     * Relectio in fine tantum, ne mandata interim mittantur */
+    CREDO_GRADUS("duae tabulae uno quadro: prior picturam suam"
+        " servat");
+    per (k = ZEPHYRUM; k < t.capacitas; k++)
+    {
+        t.pixela[k] = RGBA(200u, 0u, 0u, 255u);
+    }
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &t, FALSUM));
+    per (k = ZEPHYRUM; k < t.capacitas; k++)
+    {
+        t.pixela[k] = RGBA(255u, 255u, 255u, 0u);
+    }
+    t.pixela[1] = RGBA(0u, 0u, 200u, 255u);
+    CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &t, VERUM));
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
+        RGBA(200u, 0u, 0u, 255u));
+    CREDO_AEQUALIS_I32(_pixelum(&s, scala, ZEPHYRUM) & 0xFFFFFFu,
+        RGBA(0u, 0u, 200u, 0u));
     _scaenam_claudere(&s);
 }
 
@@ -976,6 +1001,28 @@ _sectio_profunditas (
     CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
     CREDO_NECESSE(_relegere(&s));
     CREDO_AEQUALIS_I32(_locus(&s, L, L), RGBA(200u, 0u, 51u, 255u));
+    CREDO_AEQUALIS_I32(_locus(&s, 250u, L),
+        RGBA(0u, 180u, 51u, 255u));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    /* machina mandata post exsequitur (Metal): copia renovata
+     * pictionem iam datam mutare non debet. Relectio in fine
+     * tantum, ne mandata interim mittantur. pictiones[1] rubrum
+     * (sinistrum, propius), pictiones[0] viride */
+    CREDO_GRADUS("truncus intra quadrum renovatus: pictio prior"
+        " valorem suum servat");
+    lumen[2] = 0.0f;
+    CREDO_VERUM(pictrix_copiam_renovare(s.pictrix, lux, lumen,
+        (i32)magnitudo(lumen)));
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones + I, I),
+        I);
+    lumen[2] = 0.2f;
+    CREDO_VERUM(pictrix_copiam_renovare(s.pictrix, lux, lumen,
+        (i32)magnitudo(lumen)));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, I), I);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, L, L), RUBER);
     CREDO_AEQUALIS_I32(_locus(&s, 250u, L),
         RGBA(0u, 180u, 51u, 255u));
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
@@ -1803,7 +1850,9 @@ _sectio_dilata (
         PICTRIX_TEXTURA_RGBA8, FALSUM, &ruber);
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
     pictrix_texturam_solvere(s.pictrix, textura);
-    CREDO_MAIOR_AUT_AEQUALIS_I32(pictrix_solvendae(s.pictrix), II);
+    /* quot res machinae textura una sit substrati est (Direct3D
+     * duas, Metal unam) */
+    CREDO_MAIOR_AUT_AEQUALIS_I32(pictrix_solvendae(s.pictrix), I);
     _scaenam_claudere(&s);
 }
 

@@ -250,3 +250,116 @@ each backend's own blit.
 
 No Metal code yet. Windows: the four card suites pass unchanged on
 the generated shaders (mip sampling through `lege` included).
+
+## 2026-12-19 — GPU step 7 parts 2 to 4: the Metal backend
+
+`lib/pictrix_macos.m` is the macOS body of `pictrix.h` (the stub
+`lib/pictrix_posix.c` now serves Linux only; aedilis picks the
+`_macos` variant by name). Written in one piece rather than three
+slices, because the three card suites were the acceptance test for
+all of it. On the Mac mini (Apple M2, over SSH) `probatio_pictrix`,
+`probatio_pictrix_ordo` and `probatio_statua_pictrix` pass, also
+with `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1` (Metal's API and
+GPU validation: no complaint). This is the first time the Metal
+text of the shader language draws; the shadow, sky, fog and tone
+tests assert the same pixel values as on Direct3D.
+
+How it differs from the Direct3D body, and why:
+
+- **The window target is our own texture** (BGRA8, managed), not the
+  layer's drawable. A frame is drawn and read back without the
+  screen; `pictrix_praesentare` copies it into the CAMetalLayer's
+  drawable when there is one of the same size. So tests run over
+  SSH whatever the display does. Cost: one full-frame copy per
+  present.
+- **Metal records, Direct3D 11 executes.** A render pass (encoder)
+  is opened when a target is set and closed when it changes; a
+  clear is the pass's load action, so `pictrix_metam_ponere` opens
+  the pass at once (a clear with no draw after it still happens).
+  Read-back and timers commit the command buffer and start a new
+  one.
+- **A renewed mutable buffer gets a NEW MTLBuffer**; the old one
+  still serves draws already recorded in this frame and is released
+  at present. Same for the 2D table's texture when it is painted
+  twice in a frame. Direct3D gets this for free (MAP_WRITE_DISCARD).
+  Two new steps in `probatio_pictrix` hold it ("truncus intra
+  quadrum renovatus", "duae tabulae uno quadro"); both were born
+  red on the Mac with the reuse planted, and pass on Windows.
+- **Pipeline state depends on the target's format** in Metal, so an
+  apparatus keeps up to eight states (four colour formats x depth
+  or not), made on first use; one is made at creation so a bad
+  vertex layout is refused there. A depth-only pass uses no
+  fragment function unless the apparatus is `sine_colore` (its
+  fragment function only discards).
+- **Bindings:** blocks at buffer 0..3 of both stages (per-draw block
+  through `setVertexBytes`), vertices at buffer 4, instances at 5,
+  as the emitter assumes. A block slot the draw does not give is
+  bound to a buffer of zeros.
+- **The 2D table fills the whole target** (as
+  `fenestra_praesentare_pixela` stretches on a Mac); Windows uses
+  the whole-multiple rule. `pictrix_tabulae_locus` answers for each.
+- **Timers** use the command buffer's GPU start and end times: a
+  timer slot gets its own command buffer, kept until complete and
+  read at the next frame's start (polled, no callback thread). A
+  timer left open is closed at present.
+- **No debug layer to read:** `pictrix_vigilat` is FALSUM and
+  `pictrix_monita` 0. `mollis` and `vigil` are ignored. Destroy
+  reports the caller's leftover handles only; there is no Metal
+  live-object report, so a leaked Metal object inside the backend
+  is NOT detected by the tests.
+- **Shadow map:** a Depth32Float target is read through
+  `texture2d<float>`; it works on the M2 and validation does not
+  object. Not tried on an Intel Mac.
+
+Test changes: a missing backend is now a failure on macOS as on
+Windows (`_sine_corpore` in the three suites), so a Mac without a
+window server or Metal device fails instead of passing empty. The
+deferred-release count for one texture is asserted as at least 1
+(was 2, which counted Direct3D's two COM objects).
+
+`tools/hospes.sh`: the Mac link line of the root test runner gains
+`-framework Metal -framework QuartzCore` (the whole-archive link
+needs them); `aedilis.stml` has the link rule for `pictrix_macos`.
+
+Deliberate breakages on the mini, each against the three suites:
+24 written, 17 red. Not caught, so untested on Metal (and not
+checked whether Direct3D's tests catch the same): repeat sampler
+made clamp; the colour write mask of a `sine_colore` apparatus on a
+colour target; an empty texture slot above 0 inheriting the slot
+below instead of white; no mip generation; sRGB texture format
+replaced by plain; an ungiven block slot inheriting block 0 instead
+of zeros. One more (no scissor rectangle) is redundant by design:
+the viewport already clips.
+
+Not proven: nothing was looked at by a person on a screen here;
+vsync and presentation timing; behaviour when the window is
+resized or moved between displays of different scale while
+running; Intel Macs.
+
+## 2026-12-19 — GPU step 7 part 5: the walker on a Mac
+
+`tools/ambulator.c` needed no change to use Metal: it already asks
+`pictrix_creare` and falls back. Built on the Mac mini with
+`./tools/ambulator_struere.sh` (the aedilis link rule brings the
+frameworks) and a world from `./tools/mundus_volumen.sh`.
+
+New flag `-liber`: start in the free view, as if `v` had been
+pressed once (the synthetic key takes the same path as a window
+key). Without it the card renderer could only be reached by key
+presses, which a script over SSH cannot send. So
+`bin/ambulator -fenestra -machina -liber -secundae 3 -imago P`
+writes a card-rendered picture on any platform.
+
+On the mini that picture (1920 x 1080) shows the clearing lit, with
+sun shadows, sky, fog and tone mapping, and matches the Direct3D
+picture of the same command on Windows by eye (not compared pixel
+for pixel; sizes differ). The walker reports 0 errors, and the same
+run under Metal API and GPU validation is silent. NOT done: nobody
+has walked around on a Mac screen with a controller; frame times on
+the Mac were not measured (the walker draws one frame when nothing
+moves).
+
+Seen on the way: `compile_tools.sh` links every `build/*.o`, so a
+checkout that built before this change keeps `build/pictrix_posix.o`
+and the icon tool then fails with duplicate symbols on a Mac.
+Delete `build/pictrix_posix.o` once (the known stale-object trap).

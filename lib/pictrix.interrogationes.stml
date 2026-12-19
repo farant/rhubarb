@@ -15,11 +15,12 @@
   </interrogatio>
 
   <interrogatio genus="quid">
-    <quaestio! (>what happens on a Mac or on Linux?
+    <quaestio! (>what happens on Linux?
     <responsum symbolum="pictrix_creare" via="lib/pictrix_posix.c">pictrix_creare
       returns NIHIL and every other call refuses quietly, so a
-      program falls back to fenestra_praesentare_pixela. Only Windows
-      has a body so far (lib/pictrix_windows.c, Direct3D 11).</responsum>
+      program falls back to fenestra_praesentare_pixela. Windows
+      (lib/pictrix_windows.c, Direct3D 11) and macOS
+      (lib/pictrix_macos.m, Metal) have a body.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">

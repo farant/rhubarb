@@ -1,7 +1,8 @@
 /* pictrix_posix.c - pictrix sine suggestu (vide include/pictrix.h)
  *
- * Suggestus sine corpore nostro (macOS donec Metal, Linux): creare
- * NIHIL - vocans pictore vetere pergit, numquam fractum.
+ * Suggestus sine corpore nostro (Linux; macOS corpus suum habet,
+ * lib/pictrix_macos.m): creare NIHIL - vocans pictore vetere pergit,
+ * numquam fractum.
  */
 #include "pictrix.h"
 
