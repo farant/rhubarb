@@ -1630,8 +1630,8 @@ _tabulas_probare (
     CREDO_VERUM(strcmp(umbrator_culpa_titulus(
         (i32)UMBRATOR_CULPA_REDDE_DEEST), "redde-deest") == ZEPHYRUM);
 
-    CREDO_GRADUS("insitae: XX, quaeque cum scriptura utraque");
-    CREDO_AEQUALIS_I32(UMBRATOR_INSITAE_NUMERUS, XX);
+    CREDO_GRADUS("insitae: XXII, quaeque cum scriptura utraque");
+    CREDO_AEQUALIS_I32(UMBRATOR_INSITAE_NUMERUS, XXII);
     per (k = ZEPHYRUM; k < UMBRATOR_INSITAE_NUMERUS; k++)
     {
         constans UmbratorInsita* f       = &UMBRATOR_INSITAE[k];

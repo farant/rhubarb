@@ -326,13 +326,18 @@ _generare (
     }
 
     /* aqua: planum unum; ubi solum altius est, solum vincit */
-    infra = _punctum(s->x0, -10000.0f, s->z0);
-    _triangulum(s, ACERVUS_AQUA, _punctum(s->x0, regio->aqua, s->z0),
-        _punctum(x1, regio->aqua, s->z0),
-        _punctum(x1, regio->aqua, z1), infra);
-    _triangulum(s, ACERVUS_AQUA, _punctum(s->x0, regio->aqua, s->z0),
-        _punctum(x1, regio->aqua, z1),
-        _punctum(s->x0, regio->aqua, z1), infra);
+    si (!regio->sine_plano_aquae)
+    {
+        infra = _punctum(s->x0, -10000.0f, s->z0);
+        _triangulum(s, ACERVUS_AQUA,
+            _punctum(s->x0, regio->aqua, s->z0),
+            _punctum(x1, regio->aqua, s->z0),
+            _punctum(x1, regio->aqua, z1), infra);
+        _triangulum(s, ACERVUS_AQUA,
+            _punctum(s->x0, regio->aqua, s->z0),
+            _punctum(x1, regio->aqua, z1),
+            _punctum(s->x0, regio->aqua, z1), infra);
+    }
 
     per (c_z = cella_z0; c_z < cella_z0 + cellae; c_z++)
     {

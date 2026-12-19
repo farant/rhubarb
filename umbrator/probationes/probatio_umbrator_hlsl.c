@@ -406,7 +406,7 @@ hic_manens constans character* constans FONS_OMNIA =
     "    c.rgb = misce(c.rgb, q, satura(s));\n"
     "    c.rg += maximum(p, 0.0) + minimum(p, f2(1, 1));\n"
     "    c.b = coerce(c.b, 0.0, 1) + limen(0.5, s) + exp(-s)\n"
-    "        + radix(absolutum(s) + 1.0);\n"
+    "        + radix(absolutum(s) + 1.0) + sinus(s) + cosinus(s);\n"
     "    c.a = derivata_x(v.unus) + derivata_y(v.unus)\n"
     "        + onera(alt, i2(1, 2)).a;\n"
     "    si (c.a < propria.pa.x) { excide; }\n"
@@ -435,6 +435,7 @@ _omnia_probare (
         "{ Materia materia; };"));
     CREDO_NON_NIHIL(strstr(h, "Texture2D alt : register(t3);"));
     CREDO_NON_NIHIL(strstr(h, "SamplerState lin : register(s2);"));
+    CREDO_NON_NIHIL(strstr(h, "sin(s) + cos(s)"));
     CREDO_NON_NIHIL(strstr(h, "float unus : TEXCOORD2;"));
     CREDO_NON_NIHIL(strstr(h, "float4 col : TEXCOORD3;"));
     /* index verticis: uint in signatura, int in corpore; attributa

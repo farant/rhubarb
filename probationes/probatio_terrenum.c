@@ -440,6 +440,28 @@ _sectio_statua (
             (magna ? magna->indicum : ZEPHYRUM) + VI * III);
     }
 
+    /* sine plano aquae (pictor aquam ipse pingit): duo triangula
+     * minus, cetera eadem; ordinarie planum adest */
+    {
+        TerrenumRegio  sicca = r;
+               Statua* nuda;
+
+        CREDO_FALSUM (r.sine_plano_aquae);
+        sicca.sine_plano_aquae = VERUM;
+        nuda = terrenum_statuam_struere(&sicca, 0.0f, 160.0f, 64.0f,
+            1.0f, piscina);
+        CREDO_VERUM (nuda != NIHIL);
+        si (nuda)
+        {
+            Statua* plena = terrenum_statuam_struere(&r, 0.0f, 160.0f,
+                64.0f, 1.0f, piscina);
+
+            CREDO_VERUM (plena != NIHIL);
+            CREDO_AEQUALIS_I32 (nuda->indicum + II * III,
+                plena ? plena->indicum : ZEPHYRUM);
+        }
+    }
+
     /* tabula gressus ut mundus eam struit */
     solum = mundus_solum_struere(statua, piscina);
     CREDO_VERUM (solum != NIHIL);

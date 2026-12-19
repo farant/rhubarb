@@ -1,0 +1,119 @@
+/* aqua.umbrator - aqua ut PLANUM in altitudine una, super scaenam
+ * mixta. Nulla geometria: radius visus planum aquae secat; ubi
+ * sectio propior est quam scaena (ex profunditate), aqua pingitur.
+ * Color ex via radii sub aqua (vadum clarum, altum obscurum), caelum
+ * redditum secundum angulum (Fresnel), undae per normalem motam,
+ * spuma ad litus. imago hic profunditas scaenae est.
+ *
+ * Oculus SUPRA aquam esse debet: sub aqua nihil pingitur. */
+
+includere "triangulum.umbrator"
+
+truncus Aqua : propria {
+    f4 dexter;
+    f4 sursum;
+    f4 ante;            /* w planum propinquum */
+    f4 oculus;          /* w altitudo aquae */
+    f4 sol;             /* xyz ad discum caeli, w tempus (secundae) */
+    f4 discus;          /* color disci (splendor in undis) */
+    f4 lumen;           /* lux directa */
+    f4 caelum;          /* lux caeli */
+    f4 zenith;
+    f4 horizon;
+    f4 vadum;           /* color aquae vadosae */
+    f4 altum;           /* color aquae altae */
+}
+
+/* clivus undae unius: directio, numerus undae, amplitudo, celeritas */
+f2 unda (f2 q, f2 directio, f32 k, f32 a, f32 w, f32 t)
+{
+    redde directio * (a * k * cosinus(k * scalare(directio, q) + w * t));
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f32 d = lege_gradu(imago, proximus, v.uv, 0.0).r;
+    f2  p;
+    f3  radius;
+    f32 z;
+    f32 t;
+    f32 longitudo;
+    f3  scaena;
+    f2  q;
+    f32 profundum;
+    f32 via;
+    f32 tempus = propria.sol.w;
+    f2  clivus;
+    f3  n;
+    f3  ad_oculum;
+    f32 fresnel;
+    f3  redditus;
+    f3  caelum;
+    f3  lux;
+    f3  corpus;
+    f32 opacitas;
+    f32 spuma;
+    f3  c;
+    f32 alpha;
+
+    si (d <= 0.0 || propria.oculus.y <= propria.oculus.w)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    p = f2(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0);
+    radius = propria.ante.xyz
+        + propria.dexter.xyz * (p.x * propria.dexter.w)
+        + propria.sursum.xyz * (p.y * propria.sursum.w);
+    si (radius.y >= -0.00001)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    z = propria.ante.w / d;
+    t = (propria.oculus.w - propria.oculus.y) / radius.y;
+    si (t >= z)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    longitudo = mensura(radius);
+    scaena    = propria.oculus.xyz + radius * z;
+    q         = propria.oculus.xz + radius.xz * t;
+    profundum = propria.oculus.w - scaena.y;
+    via       = (z - t) * longitudo;
+
+    /* undae: quattuor, procul leniores ne scintillent */
+    clivus = unda(q, f2(0.80, 0.60), 0.9, 0.050, 1.1, tempus)
+        + unda(q, f2(-0.60, 0.80), 1.7, 0.030, 1.7, tempus)
+        + unda(q, f2(0.20, -0.98), 3.1, 0.015, 2.6, tempus)
+        + unda(q, f2(-0.95, -0.30), 5.3, 0.008, 3.9, tempus);
+    clivus = clivus / (1.0 + t * longitudo * 0.03);
+    n = norma(f3(-clivus.x, 1.0, -clivus.y));
+
+    ad_oculum = radius * (-1.0 / longitudo);
+    fresnel   = 0.02 + 0.98
+        * potentia(1.0 - satura(scalare(n, ad_oculum)), 5.0);
+    redditus   = n * (2.0 * scalare(n, ad_oculum)) - ad_oculum;
+    redditus.y = absolutum(redditus.y);
+    caelum = misce(propria.horizon.rgb, propria.zenith.rgb,
+        potentia(maximum(redditus.y, 0.0001), 0.45));
+    caelum += propria.discus.rgb * (potentia(maximum(
+        scalare(redditus, propria.sol.xyz), 0.0001), 500.0) * 3.0);
+
+    /* corpus aquae: color secundum profunditatem, luce scaenae */
+    lux     = propria.caelum.rgb + propria.lumen.rgb * 0.35;
+    corpus  = misce(propria.vadum.rgb, propria.altum.rgb,
+        1.0 - exp(-maximum(profundum, 0.0) * 1.1)) * lux;
+    opacitas = 1.0 - exp(-maximum(via, 0.0) * 0.9);
+
+    c     = misce(corpus, caelum, fresnel);
+    alpha = misce(opacitas, 1.0, fresnel);
+
+    /* spuma ad litus, undis mota */
+    spuma = satura(1.0 - profundum / 0.14)
+        * (0.55 + 0.45 * sinus(q.x * 2.3 + q.y * 1.7 + tempus * 1.6));
+    c     = misce(c, lux * 0.9, spuma);
+    alpha = maximum(alpha, spuma);
+
+    /* margo mollis ubi aqua terram tangit */
+    alpha = alpha * satura(profundum / 0.03);
+    redde f4(c, alpha);
+}

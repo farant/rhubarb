@@ -403,9 +403,10 @@ terrenum_regio (
 {
     TerrenumRegio r;
 
-    r.semen            = semen;
-    r.plaga            = plaga;
-    r.minorum_numerus  = ZEPHYRUM;
+    r.semen             = semen;
+    r.plaga             = plaga;
+    r.minorum_numerus   = ZEPHYRUM;
+    r.sine_plano_aquae  = FALSUM;
     si (plaga == TERRENUM_PLAGA_PALUS)
     {
         r.aqua     = -0.3f;

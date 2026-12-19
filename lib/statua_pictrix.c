@@ -81,6 +81,7 @@ nomen UmbratorCommunisQuadrum  TruncusQuadri;    /* b0 */
 nomen UmbratorCommunisPropria  Propria;          /* b3: materia */
 nomen UmbratorCaelumCaelum     PropriaCaeli;     /* b3: caelum */
 nomen UmbratorNebulaNebula     PropriaNebulae;   /* b3: nebula */
+nomen UmbratorAquaAqua         PropriaAquae;     /* b3: aqua */
 nomen UmbratorTonusTonus       PropriaToni;      /* b3: tonus */
 
 /* pars visa ante ordinationem */
@@ -97,6 +98,7 @@ structura StatuaPictrix {
     PictrixApparatus  umbrosi[FACIES_NUMERUS];
     PictrixApparatus  caelum;
     PictrixApparatus  nebula;
+    PictrixApparatus  aqua;
     PictrixApparatus  tonus;
          PictrixOrdo* ordo;
         PictrixCopia  truncus;
@@ -120,6 +122,8 @@ structura StatuaPictrix {
                  i32 umbrantium;
         PropriaCaeli propria_caeli;
       PropriaNebulae propria_nebulae;
+        PropriaAquae propria_aquae;
+                 b32 aqua_adest;
          PropriaToni propria_toni;
 };
 
@@ -425,6 +429,19 @@ _transitus_nebulae (
 }
 
 interior vacuum
+_transitus_aquae (
+    constans PictrixTransitus* t)
+{
+    StatuaPictrix* sp = (StatuaPictrix*)t->contextus;
+
+    si (sp->aqua_adest)
+    {
+        _triangulum_pingere(t, sp->aqua, &sp->propria_aquae,
+            (i32)magnitudo(sp->propria_aquae));
+    }
+}
+
+interior vacuum
 _transitus_scaenae (
     constans PictrixTransitus* t)
 {
@@ -565,6 +582,17 @@ _ordinem_struere (
     {
         redde FALSUM;
     }
+    /* aqua ante nebulam: nebula super aquam quoque cadit */
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus          = STATUA_PICTRIX_TRANSITUS_AQUAE;
+    d.legit[ZEPHYRUM]  = STATUA_PICTRIX_META_PROFUNDITATIS;
+    d.color            = STATUA_PICTRIX_META_LUCIS;
+    d.functio          = _transitus_aquae;
+    d.contextus        = sp;
+    si (!pictrix_ordo_transitum_addere(sp->ordo, &d))
+    {
+        redde FALSUM;
+    }
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus          = STATUA_PICTRIX_TRANSITUS_NEBULAE;
     d.legit[ZEPHYRUM]  = STATUA_PICTRIX_META_PROFUNDITATIS;
@@ -663,6 +691,10 @@ statua_pictrix_creare (
         UMBRATOR_NEBULA_HLSL,
         UMBRATOR_NEBULA_METAL,
         PICTRIX_MIXTIO_ALPHA);
+    sp->aqua = _apparatum_trianguli(sp, "statua lucis: aqua",
+        UMBRATOR_AQUA_HLSL,
+        UMBRATOR_AQUA_METAL,
+        PICTRIX_MIXTIO_ALPHA);
     sp->tonus = _apparatum_trianguli(sp, "statua lucis: tonus",
         UMBRATOR_TONUS_HLSL,
         UMBRATOR_TONUS_METAL,
@@ -682,6 +714,7 @@ statua_pictrix_creare (
     si (   !bene || !sp->pictiones || !sp->propria || !sp->visae
         || !sp->pictiones_umbrarum || !sp->propria_umbrarum
         || sp->nebula.ansa == ZEPHYRUM
+        || sp->aqua.ansa == ZEPHYRUM
         || sp->truncus_umbrarum.ansa == ZEPHYRUM
         || sp->instantiae_umbrarum.ansa == ZEPHYRUM
         || !sp->matrices || !sp->matrices_ordinatae
@@ -714,6 +747,7 @@ statua_pictrix_destruere (
         pictrix_apparatum_solvere(sp->pictrix, sp->umbrosi[k]);
     }
     pictrix_apparatum_solvere(sp->pictrix, sp->nebula);
+    pictrix_apparatum_solvere(sp->pictrix, sp->aqua);
     pictrix_copiam_solvere(sp->pictrix, sp->truncus_umbrarum);
     pictrix_copiam_solvere(sp->pictrix, sp->instantiae_umbrarum);
     pictrix_apparatum_solvere(sp->pictrix, sp->caelum);
@@ -1320,7 +1354,12 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* nebulae altitudo */
         { 0.0f, 0.0f, 0.0f },       /* astrum: directio lucis */
         { 0.0f, 0.0f, 0.0f },       /* discus */
-        0.0f                        /* stellae */
+        0.0f,                       /* stellae */
+        0.0f,                       /* aqua: nulla */
+        0.0f,                       /* aquae altitudo */
+        { 0.08f, 0.50f, 0.52f },    /* aqua vadosa */
+        { 0.02f, 0.14f, 0.26f },    /* aqua alta */
+        0.0f                        /* tempus */
     };
 
     redde ORDINARIA;
@@ -1563,6 +1602,28 @@ statua_pictrix_scaenam_pingere (
     sp->propria_nebulae.oculus[3]  = l.nebulae_densitas;
     _tria_ponere(sp->propria_nebulae.color, l.nebula, l.nebulae_casus);
     sp->propria_nebulae.varia[0]   = l.nebulae_altitudo;
+    memset(&sp->propria_aquae, ZEPHYRUM, magnitudo(sp->propria_aquae));
+    sp->aqua_adest = l.aqua > 0.0f;
+    memcpy(sp->propria_aquae.dexter, sp->propria_nebulae.dexter,
+        magnitudo(sp->propria_aquae.dexter));
+    memcpy(sp->propria_aquae.sursum, sp->propria_nebulae.sursum,
+        magnitudo(sp->propria_aquae.sursum));
+    memcpy(sp->propria_aquae.ante, sp->propria_nebulae.ante,
+        magnitudo(sp->propria_aquae.ante));
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        sp->propria_aquae.oculus[k]  = inversa.e[XII + k];
+        sp->propria_aquae.sol[k]     = sp->propria_caeli.sol[k];
+        sp->propria_aquae.discus[k]  = sp->propria_caeli.lux_solis[k];
+    }
+    sp->propria_aquae.oculus[3]  = l.aquae_altitudo;
+    sp->propria_aquae.sol[3]     = l.tempus;
+    _tria_ponere(sp->propria_aquae.lumen, l.sol, 0.0f);
+    _tria_ponere(sp->propria_aquae.caelum, l.caelum, 0.0f);
+    _tria_ponere(sp->propria_aquae.zenith, l.zenith, 0.0f);
+    _tria_ponere(sp->propria_aquae.horizon, l.horizon, 0.0f);
+    _tria_ponere(sp->propria_aquae.vadum, l.aquae_vadum, 0.0f);
+    _tria_ponere(sp->propria_aquae.altum, l.aquae_altum, 0.0f);
     memset(&sp->propria_toni, ZEPHYRUM, magnitudo(sp->propria_toni));
     sp->propria_toni.expositio[0] = l.expositio;
     si (!pictrix_ordo_currere(sp->ordo, x, y, latitudo, altitudo,

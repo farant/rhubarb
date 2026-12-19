@@ -108,6 +108,9 @@ nomen structura {
     i32 plaga;
     /* altitudo aquae, regioni toti una */
                 f32 aqua;
+    /* VERUM: statua planum aquae NON habet (pictor aquam ipse
+     * pingit: StatuaPictrixLux.aqua); gressus immutatus */
+                b32 sine_plano_aquae;
     TerrenumFormula formula;
                 i32 minorum_numerus;
       TerrenumMinor minores[TERRENUM_MINORES_MAXIMAE];

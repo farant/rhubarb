@@ -297,3 +297,37 @@ the ambient blend; swapping sky and ground in the blend itself was
 already caught (the face lying flat). The fallback can not be
 reached by a rasterised triangle as far as I can see, so it stays
 without a test.
+
+## 2026-12-19 - water pass (aqua)
+
+Water is a full-screen pass between the scene and the fog, not
+geometry: the shader (lib/umbratores/aqua.umbrator) intersects each
+view ray with ONE horizontal plane (StatuaPictrixLux.aquae_altitudo)
+and paints where that hit is nearer than the scene depth. This gives
+depth below the surface for free (scene depth minus hit distance), so
+shallow water is clear and tinted, deep water opaque; a soft edge and
+a foam band sit where depth goes to zero. Reflection is the same sky
+gradient the sky pass uses, mixed in by Fresnel, with the disc as a
+glint. Four sine waves tilt the normal (lux.tempus moves them), damped
+with distance so they do not sparkle.
+
+Why a screen pass and not a water mesh: the ordo cannot read the depth
+target and depth-test against it in one pass, and endless terrain
+would otherwise need a transparent plane per chunk sorted after the
+solids. Cost measured in the walker: about 0.05 ms.
+
+Limits, all deliberate for this stage:
+- one water level for the whole picture; the eye must be above it
+  (below: nothing is painted);
+- water needs scene depth behind it: over empty sky nothing is drawn
+  (terrain always has ground under water);
+- no refraction, no real reflections of trees or hills, no shadows on
+  the water, the surface itself does not move (only its normal);
+- the fog pass still uses the depth of the lake BED, so distant water
+  gets slightly more fog than its surface should;
+- the plain and dithered renderers know nothing of it. Generated
+  terrain in the walker drops its water plane
+  (TerrenumRegio.sine_plano_aquae), so those two show dry lake beds.
+
+Shader language gained sinus and cosinus (22 built-ins); a variable
+called cosinus in lucidus.umbrator was renamed incidentia.

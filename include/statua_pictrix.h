@@ -82,6 +82,7 @@
 #define STATUA_PICTRIX_META_UMBRARUM       "tabula_umbrarum"
 #define STATUA_PICTRIX_TRANSITUS_UMBRARUM  "umbrae"
 #define STATUA_PICTRIX_TRANSITUS_NEBULAE   "nebula"
+#define STATUA_PICTRIX_TRANSITUS_AQUAE     "aqua"
 #define STATUA_PICTRIX_UMBRARUM_MENSURA    2048u  /* latus tabulae */
 
 nomen structura StatuaPictrix StatuaPictrix;
@@ -211,6 +212,14 @@ nomen structura {
                          * aliter 'sol' */
     f32 stellae;        /* vis stellarum in caelo picto; ZEPHYRUM:
                          * nullae */
+    /* AQUA: planum in altitudine una super scaenam pictum (nulla
+     * geometria; oculus supra aquam). Fundus sub aqua videtur, ergo
+     * scaena planum aquae suum NON pingat */
+    f32 aqua;           /* ZEPHYRUM: nulla aqua */
+    f32 aquae_altitudo; /* y mundi superficiei */
+    f32 aquae_vadum[III];   /* color aquae vadosae */
+    f32 aquae_altum[III];   /* color aquae altae */
+    f32 tempus;         /* secundae: undas movet */
 } StatuaPictrixLux;
 
 /* dies serenus */

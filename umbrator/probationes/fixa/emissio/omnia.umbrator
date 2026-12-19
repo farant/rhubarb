@@ -62,7 +62,7 @@ pixelum f4 pixela (Vertex v)
     c.rgb = misce(c.rgb, q, satura(s));
     c.rg += maximum(p, 0.0) + minimum(p, f2(1, 1));
     c.b = coerce(c.b, 0.0, 1) + limen(0.5, s) + exp(-s)
-        + radix(absolutum(s) + 1.0);
+        + radix(absolutum(s) + 1.0) + sinus(s) + cosinus(s);
     c.a = derivata_x(v.unus) + derivata_y(v.unus)
         + onera(alt, i2(1, 2)).a;
     si (c.a < propria.pa.x) { excide; }

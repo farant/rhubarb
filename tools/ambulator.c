@@ -115,7 +115,7 @@
 #define PICTOR_PROGRAMMA     ZEPHYRUM
 #define PICTOR_LUCIS         I
 #define PICTOR_PLANUS        II
-#define TRANSITUS_LUCIS      V     /* transitus viae lucis */
+#define TRANSITUS_LUCIS      VI/* transitus viae lucis */
 #define PICTORES             III
 /* solum sine fine: ubi persona incipit; locatae summae quadri */
 #define TERRENI_INITIUM      128.0f
@@ -188,6 +188,7 @@ nomen structura {
                     b32 horologium;
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
+                    f32 aquae_altitudo;  /* soli generati */
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -405,10 +406,14 @@ _horam_curare (
     Cursus* cursus,
        s64  ms)
 {
-    si (   !cursus->horologium || cursus->dies_secundae <= 0.0f
-        || cursus->pictor != PICTOR_LUCIS)
+    si (cursus->pictor != PICTOR_LUCIS)
     {
         redde FALSUM;
+    }
+    si (!cursus->horologium || cursus->dies_secundae <= 0.0f)
+    {
+        /* undae aquae moventur: quadrum quoque denuo */
+        redde cursus->tesserae != NIHIL;
     }
     cursus->hora = diurnum_promovere(cursus->hora,
         (f32)ms / 1000.0f, cursus->dies_secundae);
@@ -517,7 +522,8 @@ _machinam_notare (
             " ultimum partes %u in pictionibus %u, praeteritae %u,"
             " imparatae %u, nimiae %u; tempus machinae medium:"
             " statuae %.2f ms (umbrae %.2f, caelum %.2f, scaena"
-            " %.2f, nebula %.2f, tonus %.2f), tabula %.2f ms;"
+            " %.2f, aqua %.2f, nebula %.2f, tonus %.2f), tabula"
+            " %.2f ms;"
             " umbrantes %u; monita %u, errores %u",
             (insignatus integer)cursus->quadra_machinae,
             (insignatus integer)cursus->quadra,
@@ -532,6 +538,7 @@ _machinam_notare (
             cursus->ms_transituum[II] / lecta,
             cursus->ms_transituum[III] / lecta,
             cursus->ms_transituum[IV] / lecta,
+            cursus->ms_transituum[V] / lecta,
             cursus->ms_tabulae / lecta,
             (insignatus integer)cursus->numeri.umbrantes,
             (insignatus integer)pictrix_monita(cursus->pictrix),
@@ -566,6 +573,12 @@ _terrenum_parare (
     TerrenumRegio regio = terrenum_regio((i32)optiones->terrenum,
         optiones->plaga);
     MundusSolum* solum;
+
+    /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
+     * planum aquae non ferunt. Pictor planus ergo lacus siccos
+     * monstrat */
+    regio.sine_plano_aquae = VERUM;
+    cursus->aquae_altitudo = regio.aqua;
 
     cursus->tesserae = terrenum_tesserae_creare(&regio,
         (i32)optiones->radius, I, cursus->piscina);
@@ -724,16 +737,25 @@ _scaenam_pingere (
     }
     si (cursus->pictor == PICTOR_LUCIS)
     {
-        DiurnumStatus dies;
+        StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
 
         si (cursus->horologium)
         {
-            dies               = diurnum_status(cursus->hora);
+            DiurnumStatus dies = diurnum_status(cursus->hora);
+
+            lux                = dies.lux;
             scaena.oculus.lux  = dies.ad_lucem;
+        }
+        si (cursus->tesserae)
+        {
+            lux.aqua            = 1.0f;
+            lux.aquae_altitudo  = cursus->aquae_altitudo;
+            lux.tempus          = (f32)((f64)(_nunc(cursus)
+                - cursus->initium_ms) / 1000.0);
         }
         si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
             scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
-            cursus->horologium ? &dies.lux : NIHIL, &cursus->numeri))
+            &lux, &cursus->numeri))
         {
             cursus->quadra_machinae++;
         }

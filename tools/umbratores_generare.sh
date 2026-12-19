@@ -63,6 +63,7 @@ generare () {
                 lucidus="$FONTES/lucidus.umbrator" \
                 caelum="$FONTES/caelum.umbrator" \
                 nebula="$FONTES/nebula.umbrator" \
+                aqua="$FONTES/aqua.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
         pictrix_ordo_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
