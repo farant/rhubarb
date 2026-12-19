@@ -31,5 +31,6 @@ nomen structura {
 #define UMBRATOR_SPECIMEN_TEXTURAE 1
 #define UMBRATOR_SPECIMEN_CAPTORES 1
 externus constans character* constans UMBRATOR_SPECIMEN_HLSL;
+externus constans character* constans UMBRATOR_SPECIMEN_METAL;
 
 #endif

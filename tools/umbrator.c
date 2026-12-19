@@ -6,6 +6,7 @@
  *
  *   umbrator proba VIA...
  *   umbrator hlsl VIA
+ *   umbrator metal VIA
  *   umbrator generare -caput VIA.h -corpus VIA.c OPUS...
  *
  * proba: quamque plagulam (cum inclusis ex directorio eius) iudicat.
@@ -15,11 +16,12 @@
  *   <linea fontis>
  *   <signa ^ sub lexemate>
  *
- * hlsl: plagulam iudicat et textum HLSL in stdout scribit.
+ * hlsl, metal: plagulam iudicat et textum HLSL aut Metal in stdout
+ * scribit.
  *
  * generare: OPUS est TITULUS=VIA aut TITULUS=VIA:VERTEX:PIXELUM
  * (nomina introituum; ordinaria 'vertices' et 'pixela'). Quodque
- * opus iudicatur et in HLSL vertitur; deinde caput et corpus C
+ * opus iudicatur et in HLSL et Metal vertitur; deinde caput et corpus C
  * scribuntur (umbrator_c.h). Culpa ulla: NIHIL scribitur.
  *
  * Exitus: 0 bene | 1 culpae in fontibus | 2 usus aut plagula legi aut
@@ -36,6 +38,7 @@
 #include "umbrator_iudex.h"
 #include "umbrator_fontes.h"
 #include "umbrator_hlsl.h"
+#include "umbrator_metal.h"
 #include "umbrator_c.h"
 #include "provenientia.h"
 #include <stdio.h>
@@ -49,6 +52,7 @@ usum_imprimere (vacuum)
     fprintf(stderr,
         "usus: umbrator proba VIA...\n"
         "      umbrator hlsl VIA\n"
+        "      umbrator metal VIA\n"
         "      umbrator generare -caput VIA.h -corpus VIA.c"
         " TITULUS=VIA[:VERTEX:PIXELUM]...\n");
     redde II;
@@ -174,10 +178,11 @@ probare (
 }
 
 interior s32
-hlsl_scribere (
+textum_scribere (
         Piscina*  piscina,
         integer   argc,
-      character** argv)
+      character** argv,
+            b32   metal)
 {
     UmbratorIudicium* x;
               chorda  textus;
@@ -195,7 +200,8 @@ hlsl_scribere (
     {
         redde I;
     }
-    textus = umbrator_hlsl_scribere(piscina, x);
+    textus = metal ? umbrator_metal_scribere(piscina, x)
+        : umbrator_hlsl_scribere(piscina, x);
     si (textus.mensura == ZEPHYRUM)
     {
         fprintf(stderr, "umbrator: %s: emissio defecit\n", argv[II]);
@@ -304,6 +310,8 @@ generare (
         }
         opera[numerus].hlsl = umbrator_hlsl_scribere(piscina,
             opera[numerus].iudicium);
+        opera[numerus].metal = umbrator_metal_scribere(piscina,
+            opera[numerus].iudicium);
         numerus++;
     }
     si (caput == NIHIL || corpus == NIHIL || numerus == ZEPHYRUM)
@@ -369,7 +377,11 @@ principale (
     }
     alioquin si (strcmp(argv[I], "hlsl") == ZEPHYRUM)
     {
-        r = hlsl_scribere(piscina, argc, argv);
+        r = textum_scribere(piscina, argc, argv, FALSUM);
+    }
+    alioquin si (strcmp(argv[I], "metal") == ZEPHYRUM)
+    {
+        r = textum_scribere(piscina, argc, argv, VERUM);
     }
     alioquin si (strcmp(argv[I], "generare") == ZEPHYRUM)
     {

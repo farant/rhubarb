@@ -1,0 +1,75 @@
+truncus Quadrum : quadrum { m4 pm; f4 pv; }
+truncus Transitus : transitus { f4 ta; }
+truncus Materia : materia { f4 ma; }
+truncus Propria : propria { f4 pa; m4 pb; }
+textura2 tex : 0;
+textura2 alt : 3;
+captor cap : 0;
+captor lin : 2;
+structura Vertex {
+    f4 locus : positio;
+    f2 uv;
+    f3 nor;
+    f32 unus;
+    f4 col;
+}
+f32 adiutor (f32 a, i32 n, b32 b, f2 v)
+{
+    f32 r = a;
+    i32 i;
+    i32 j = n;
+    i2 w = i2(n, 2);
+    i3 w3 = i3(w, 1);
+    i4 w4 = i4(w3, n);
+    b32 d = !b && a < 1.0 || n >= 2 && n != 5;
+    per (i = -2; i <= 3; i++)
+    {
+        r += f32(i) * 0.25;
+        j++;
+    }
+    per (i = 0; i < 2; i++) { j--; r -= 1; r *= 2; r /= 3; }
+    j = (j << 1) & 6 | n >> 1;
+    j = -j + w.x * w4.w - w3.z / 2;
+    si (d == b) { r = r + v.x; } alioquin { r = - -r; }
+    {
+        f32 intus = r > 0.0 ? r : j > 0 ? 1.0 : 2;
+        r = intus;
+    }
+    redde r + f32(j) + f2(w).y;
+}
+vacuum nihil_agit () { redde; }
+vertex Vertex vertices (f3 locus, f2 uv, f4 col,
+    i32 k : index_verticis)
+{
+    Vertex v;
+    v.locus = quadrum.pm * (propria.pb * f4(locus, 1.0));
+    v.uv = uv + f2((k << 1) & 2, k & 2) + quadrum.pv.xy;
+    v.nor = norma(locus + 0.001);
+    v.unus = adiutor(uv.x, k, k > 2, uv)
+        + lege_gradu(alt, lin, uv, 0).r
+        + onera(tex, i2(uv)).g;
+    v.col = col * transitus.ta + materia.ma;
+    nihil_agit();
+    redde v;
+}
+pixelum f4 pixela (Vertex v)
+{
+    f4 c = lege(tex, cap, v.uv);
+    f3 n = crux(v.nor, f3(0, 1, 0));
+    f32 s = scalare(n, v.nor) + mensura(v.uv);
+    f2 p = pavimentum(v.uv) + absolutum(v.uv);
+    f3 q = potentia(absolutum(v.nor) + 0.1, 2.0);
+    c.rgb = misce(c.rgb, q, satura(s));
+    c.rg += maximum(p, 0.0) + minimum(p, f2(1, 1));
+    c.b = coerce(c.b, 0.0, 1) + limen(0.5, s) + exp(-s)
+        + radix(absolutum(s) + 1.0);
+    c.a = derivata_x(v.unus) + derivata_y(v.unus)
+        + onera(alt, i2(1, 2)).a;
+    si (c.a < propria.pa.x) { excide; }
+    redde c * v.col + lege_gradu(alt, lin, v.uv, 1.0)
+        + propria.pb * c;
+}
+pixelum vacuum excisor (Vertex v)
+{
+    si (lege(tex, cap, v.uv).a < 0.5) { excide; }
+}

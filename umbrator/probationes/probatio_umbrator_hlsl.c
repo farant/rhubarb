@@ -15,6 +15,7 @@
 #include "umbrator_iudex.h"
 #include "umbrator_typi.h"
 #include "umbrator_hlsl.h"
+#include "umbrator_metal.h"
 #include "umbrator_c.h"
 #include "umbrator_fontes.h"
 #include "piscina.h"
@@ -851,6 +852,8 @@ _plagulam_probare (
         opera[k].iudicium  = _verum_iudicare(c, TITULI[k], fontes);
         opera[k].hlsl     = umbrator_hlsl_scribere(c->piscina,
             opera[k].iudicium);
+        opera[k].metal    = umbrator_metal_scribere(c->piscina,
+            opera[k].iudicium);
         opera[k].vertex   = "vertices";
         opera[k].pixelum  = "pixela";
     }
@@ -904,7 +907,9 @@ _plagulam_probare (
     CREDO_AEQUALIS_I32(_vices(caput,
         "#define UMBRATOR_TONUS_TRUNCI 8\n"), I);
     CREDO_AEQUALIS_I32(_vices(caput,
-        "externus constans character* constans UMBRATOR_TONUS_HLSL;\n"),
+        "externus constans character* constans UMBRATOR_TONUS_HLSL;\n"
+        "externus constans character* constans "
+        "UMBRATOR_TONUS_METAL;\n"),
         I);
 
     CREDO_GRADUS("corpus: textus HLSL ad octetum redit");
@@ -923,6 +928,16 @@ _plagulam_probare (
         CREDO_VERUM(strlen(redditus) == (size_t)opera[k].hlsl.mensura
             && memcmp(redditus, opera[k].hlsl.datum,
                 (size_t)opera[k].hlsl.mensura) == ZEPHYRUM);
+
+        /* item textus Metal */
+        sprintf(titulus, "UMBRATOR_%s_METAL =",
+            k == ZEPHYRUM ? "LUCIDUS" : k == I ? "PLANUS" : "TONUS");
+        redditus = _constantem_legere(c, corpus, titulus);
+        CREDO_AEQUALIS_I32((i32)strlen(redditus),
+            (i32)opera[k].metal.mensura);
+        CREDO_VERUM(strlen(redditus) == (size_t)opera[k].metal.mensura
+            && memcmp(redditus, opera[k].metal.datum,
+                (size_t)opera[k].metal.mensura) == ZEPHYRUM);
     }
     /* lineae plagulae generatae LXXII non excedunt */
     per (k = ZEPHYRUM; k < (i32)corpus.mensura; k++)

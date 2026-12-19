@@ -150,9 +150,10 @@ _opus_validum (
 {
     constans character* p;
 
-    si (   o->titulus      == NIHIL || o->titulus[0] == '\0'
-        || o->iudicium     == NIHIL || !o->iudicium->sanum
-        || o->hlsl.mensura == ZEPHYRUM)
+    si (   o->titulus       == NIHIL || o->titulus[0] == '\0'
+        || o->iudicium      == NIHIL || !o->iudicium->sanum
+        || o->hlsl.mensura  == ZEPHYRUM
+        || o->metal.mensura == ZEPHYRUM)
     {
         redde FALSUM;
     }
@@ -373,6 +374,9 @@ umbrator_c_caput_scribere (
         _lit(&s, "\nexternus constans character* constans UMBRATOR_");
         _titulus_maior(&s, opera[k].titulus);
         _lit(&s, "_HLSL;\n");
+        _lit(&s, "externus constans character* constans UMBRATOR_");
+        _titulus_maior(&s, opera[k].titulus);
+        _lit(&s, "_METAL;\n");
     }
     _lit(&s, "\n#endif\n");
     si (s.defecit)
@@ -465,6 +469,11 @@ umbrator_c_corpus_scribere (
         _titulus_maior(&s, opera[k].titulus);
         _lit(&s, "_HLSL =\n");
         _textum_scribere(&s, opera[k].hlsl);
+        _lit(&s, "    ;\n");
+        _lit(&s, "\nconstans character* constans UMBRATOR_");
+        _titulus_maior(&s, opera[k].titulus);
+        _lit(&s, "_METAL =\n");
+        _textum_scribere(&s, opera[k].metal);
         _lit(&s, "    ;\n");
     }
     si (s.defecit)

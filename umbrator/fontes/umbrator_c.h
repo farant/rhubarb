@@ -7,14 +7,14 @@
  *           nomina introituum, larvae truncorum, texturarum et
  *           captorum quos introitus (ipsi aut per vocationes)
  *           adhibent, et declaratio textus HLSL;
- *   corpus: textus HLSL ut constantes.
+ *   corpus: textus HLSL et Metal ut constantes.
  *
  * NOMINA: structura trunci 'Umbrator' + nomen plagulae DECLARANTIS +
  * titulus trunci (communis.umbrator, truncus Quadrum ->
  * UmbratorCommunisQuadrum), ergo truncus plagulae communis semel
  * scribitur, quotquot umbratores eam includunt. Umbrator 'lucidus':
  * UMBRATOR_LUCIDUS_VERTEX, _PIXELUM, _TRUNCI, _TEXTURAE, _CAPTORES,
- * _HLSL.
+ * _HLSL, _METAL.
  */
 
 #ifndef UMBRATOR_C_H
@@ -29,6 +29,7 @@ nomen structura {
            constans character* titulus;     /* [a-z0-9_]+ */
     constans UmbratorIudicium* iudicium;    /* sanum */
                        chorda  hlsl;
+                       chorda  metal;
            constans character* vertex;      /* nomen introitus */
            constans character* pixelum;
 } UmbratorOpus;

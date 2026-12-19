@@ -134,6 +134,10 @@
     nota="hlsl: nomen linguae umbratorum Direct3D (High Level Shading Language), in nominibus plagularum et functionum emissoris (umbrator, 2026-12-18)">
     <forma textus="hlsl" casus="nominativus" numerus="singularis"/>
   </vocabulum>
+  <vocabulum lemma="metal" lingua="latina" classis="substantivum"
+    nota="metal: nomen interfaciei graphicae Apple et linguae umbratorum eius (Metal Shading Language), in nominibus plagularum et functionum emissoris (umbrator, 2026-12-19)">
+    <forma textus="metal" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
   <vocabulum lemma="textura2" lingua="latina" classis="substantivum"
     nota="textura2: nomen typi linguae umbratorum, textura duarum dimensionum (umbrator, 2026-12-18)">
     <forma textus="textura2" casus="nominativus" numerus="singularis"/>

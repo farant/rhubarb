@@ -287,7 +287,14 @@ source line and carets.
    hand-written on purpose: the Direct3D backend's blit and the
    shaders inside the card tests.
 6. **Metal emitter.** Text only, compile-checked on the mini if
-   possible. It is first RUN in step 7.
+   possible. It is first RUN in step 7. **BUILT 2026-12-19:**
+   `umbrator_metal`, `umbrator metal FILE`, `UMBRATOR_<NAME>_METAL`
+   in the generated files. The mini has no command-line Metal
+   compiler; the text of every real shader was compiled with the
+   system's runtime compiler and each pair linked into a render
+   pipeline, by hand (no gate). Blocks bind at buffer index = slot,
+   so the Metal backend must put vertex data at index 4 or above.
+   See `umbrator/fontes/umbrator_metal.worklog.md`.
 
 Steps 1 to 5 change no picture. Any difference is a bug.
 
@@ -303,12 +310,14 @@ Steps 1 to 5 change no picture. Any difference is a bug.
 
 ## X. Not verified
 
-- Anything about Metal's shading language on a machine: resource
-  arguments, `level()`, `read`, void pixel functions, `#line`.
+- ~~Anything about Metal's shading language on a machine: resource
+  arguments, `level()`, `read`, void pixel functions, `#line`.~~
+  Compiled and linked on the mini 2026-12-19; still nothing drawn.
+  Open: a depth-format texture read through `texture2d<float>`.
 - That the two backends need no depth, clip-space or derivative-sign
   correction between them.
-- Whether Apple's command-line Metal compiler is installed on the
-  mini.
+- ~~Whether Apple's command-line Metal compiler is installed on the
+  mini.~~ It is not (2026-12-19); the runtime compiler is.
 - A materia client's test suite on Windows (materia's sources compile
   here as part of the silva tool build; no client suite was run).
 - All size guesses in VI.

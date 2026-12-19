@@ -37,6 +37,7 @@ nomen structura {
 #define UMBRATOR_PLANUS_TEXTURAE 1
 #define UMBRATOR_PLANUS_CAPTORES 1
 externus constans character* constans UMBRATOR_PLANUS_HLSL;
+externus constans character* constans UMBRATOR_PLANUS_METAL;
 
 /* ---- umbrosus ---- */
 
@@ -51,6 +52,7 @@ externus constans character* constans UMBRATOR_PLANUS_HLSL;
 #define UMBRATOR_UMBROSUS_TEXTURAE 1
 #define UMBRATOR_UMBROSUS_CAPTORES 1
 externus constans character* constans UMBRATOR_UMBROSUS_HLSL;
+externus constans character* constans UMBRATOR_UMBROSUS_METAL;
 
 /* ---- lucidus ---- */
 
@@ -65,6 +67,7 @@ externus constans character* constans UMBRATOR_UMBROSUS_HLSL;
 #define UMBRATOR_LUCIDUS_TEXTURAE 3
 #define UMBRATOR_LUCIDUS_CAPTORES 1
 externus constans character* constans UMBRATOR_LUCIDUS_HLSL;
+externus constans character* constans UMBRATOR_LUCIDUS_METAL;
 
 /* ---- caelum ---- */
 
@@ -86,6 +89,7 @@ nomen structura {
 #define UMBRATOR_CAELUM_TEXTURAE 0
 #define UMBRATOR_CAELUM_CAPTORES 0
 externus constans character* constans UMBRATOR_CAELUM_HLSL;
+externus constans character* constans UMBRATOR_CAELUM_METAL;
 
 /* ---- nebula ---- */
 
@@ -106,6 +110,7 @@ nomen structura {
 #define UMBRATOR_NEBULA_TEXTURAE 1
 #define UMBRATOR_NEBULA_CAPTORES 1
 externus constans character* constans UMBRATOR_NEBULA_HLSL;
+externus constans character* constans UMBRATOR_NEBULA_METAL;
 
 /* ---- tonus ---- */
 
@@ -121,5 +126,6 @@ nomen structura {
 #define UMBRATOR_TONUS_TEXTURAE 1
 #define UMBRATOR_TONUS_CAPTORES 1
 externus constans character* constans UMBRATOR_TONUS_HLSL;
+externus constans character* constans UMBRATOR_TONUS_METAL;
 
 #endif

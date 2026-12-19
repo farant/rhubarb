@@ -1,8 +1,9 @@
 # umbrator — the shader language, a materia client
 
-**Status: build steps 1 to 4 of 6 (tokenizer, tree, checker, HLSL
-and C emitters with the tool), 2026-12-18; step 5 (every shader the
-renderer, the frame plan's overlay and the demo use), 2026-12-19.**
+**Status: all six build steps done (tokenizer, tree, checker, HLSL
+and C emitters with the tool, the real shaders moved, the Metal
+emitter), 2026-12-19. The Metal text compiles and links on a Mac;
+nothing has been drawn with it (no Metal backend yet).**
 Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes
@@ -146,6 +147,20 @@ HLSL text, Metal text and the C structs of the parameter blocks.
   shader, every construct and all six scene shaders compiled by
   D3DCompile with warnings as errors (Windows only; elsewhere the
   text checks still run), line fidelity, the loader, the C file.
+- `fontes/umbrator_metal.{h,c}` — `umbrator_metal_scribere`: a sound
+  unit to Metal text. Resources are not global in Metal: entries
+  take the ones they use as parameters and every call passes them
+  down (the checker's per-function sets). Read
+  `fontes/umbrator_metal.worklog.md` before touching it: it says
+  what was verified on the Mac mini, how, and what was not.
+- `umbrator metal FILE` prints the Metal text; the generated C file
+  carries `UMBRATOR_<NAME>_METAL` beside `_HLSL`.
+- `probationes/probatio_umbrator_metal.c` — text checks only (exact
+  text of one shader, forms, resources passed down, lines). **No
+  gate compiles Metal text**; the mini has no command-line Metal
+  compiler, only the runtime one.
+- `probationes/fixa/emissio/` — two sources for the emitter tests
+  (`parvus`, `omnia`: every construct of the language).
 - **Reserved names are refused by the checker** (`nomen-reservatum`),
   never renamed by an emitter. The list is hand-made; see
   `fontes/umbrator_hlsl.worklog.md`.
@@ -177,7 +192,7 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 
 ## Not built yet
 
-The Metal emitter (6). Hand-written HLSL that stays on purpose: the
+A gate that compiles the Metal text. Hand-written HLSL that stays on purpose: the
 Direct3D backend's own blit in `lib/pictrix_windows.c` (it belongs
 to that backend) and the small shaders inside the card tests.
 Deferred gates: canon, STML round trips.
