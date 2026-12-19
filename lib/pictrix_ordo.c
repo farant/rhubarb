@@ -128,7 +128,8 @@ pictrix_ordo_creare (
     ordo->monstrata          = META_NULLA;
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus         = "pictrix_ordo: monstrator";
-    d.fons            = UMBRATOR_MONSTRATOR_HLSL;
+    d.fons_hlsl       = UMBRATOR_MONSTRATOR_HLSL;
+    d.fons_metal      = UMBRATOR_MONSTRATOR_METAL;
     d.facies          = PICTRIX_FACIES_AMBAE;
     ordo->monstrator  = pictrix_apparatum_creare(pictrix, &d);
     si (ordo->monstrator.ansa == ZEPHYRUM)

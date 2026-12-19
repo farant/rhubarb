@@ -285,7 +285,8 @@ _exemplaris_apparatus (
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus              = titulus;
-    d.fons                 = UMBRATOR_SPECIMEN_HLSL;
+    d.fons_hlsl            = UMBRATOR_SPECIMEN_HLSL;
+    d.fons_metal           = UMBRATOR_SPECIMEN_METAL;
     d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[1].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[1].offset  = XII;

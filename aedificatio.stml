@@ -1576,6 +1576,7 @@
     <ingressus genus="fasciculus" via="tools/umbratores_generare.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <ingressus genus="plagulae" via="lib/umbratores" suffixa=".umbrator"/>
+    <ingressus genus="plagulae" via="probationes/fixa/pictrix" suffixa=".umbrator"/>
     <ingressus genus="manifestum" via="build/aedilis/umbrator/manifestum.stml"/>
     <exitus via="include/statua_pictrix_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/statua_pictrix_umbratores.c" provenientia="regeneratio"/>
@@ -1583,6 +1584,8 @@
     <exitus via="lib/pictrix_ordo_umbratores.c" provenientia="regeneratio"/>
     <exitus via="include/pictrix_specimen_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/pictrix_specimen_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/pictrix_probatio_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/pictrix_probatio_umbratores.c" provenientia="regeneratio"/>
   </actio>
   <actio titulus="registrum_xml" genus="generator">
     <mandatum>

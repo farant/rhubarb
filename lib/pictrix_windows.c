@@ -1730,7 +1730,8 @@ _descriptio_valet (
 {
     i32 k;
 
-    si (!d || !d->fons || d->attributorum > PICTRIX_ATTRIBUTA_MAXIMA
+    si (!d || !d->fons_hlsl
+        || d->attributorum > PICTRIX_ATTRIBUTA_MAXIMA
         || (d->attributorum > ZEPHYRUM && d->gressus == ZEPHYRUM)
         || d->mixtio >= PICTRIX_MIXTIONES
         || d->profunditas >= PICTRIX_PROFUNDITATES
@@ -1776,13 +1777,13 @@ pictrix_apparatum_creare (
             d ? d->titulus : NIHIL);
         redde apparatus;
     }
-    codex_verticum = _umbratorem_vertere(p, d->fons, d->titulus,
+    codex_verticum = _umbratorem_vertere(p, d->fons_hlsl, d->titulus,
         "vertices", "vs_4_0");
     si (!codex_verticum)
     {
         redde apparatus;
     }
-    codex_pixelorum = _umbratorem_vertere(p, d->fons, d->titulus,
+    codex_pixelorum = _umbratorem_vertere(p, d->fons_hlsl, d->titulus,
         "pixela", "ps_4_0");
     si (!codex_pixelorum)
     {

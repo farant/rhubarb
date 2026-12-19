@@ -35,7 +35,8 @@ nomen structura {
 } Casus;
 
 /* OMNES plagulae lib/umbratores (plagula nova hic addenda est; porta
- * eas tegit) et exemplaria emissionis */
+ * eas tegit), umbratores probationum machinae et exemplaria
+ * emissionis */
 hic_manens constans Casus CASUS[] = {
     { "lib/umbratores/planus.umbrator", "vertices", "pixela" },
     { "lib/umbratores/umbrosus.umbrator", "vertices", "pixela" },
@@ -47,6 +48,13 @@ hic_manens constans Casus CASUS[] = {
     { "lib/umbratores/specimen.umbrator", "vertices", "pixela" },
     { "lib/umbratores/communis.umbrator", NIHIL, NIHIL },
     { "lib/umbratores/triangulum.umbrator", NIHIL, NIHIL },
+    { "probationes/fixa/pictrix/basis.umbrator", "vertices", "pixela" },
+    { "probationes/fixa/pictrix/excisor.umbrator", "vertices",
+        "pixela" },
+    { "probationes/fixa/pictrix/instantiae.umbrator", "vertices",
+        "pixela" },
+    { "probationes/fixa/pictrix/ordinis.umbrator", "vertices",
+        "pixela" },
     { "umbrator/probationes/fixa/emissio/parvus.umbrator", "vertices",
         "pixela" },
     { "umbrator/probationes/fixa/emissio/omnia.umbrator", "vertices",

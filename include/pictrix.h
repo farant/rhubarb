@@ -201,13 +201,20 @@ nomen structura {
                      * instantiarum pictionis legitur */
 } PictrixAttributum;
 
-/* FONS: donec lingua umbratorum nostra adsit (gradus VI), HLSL cum
- * functionibus 'vertices' et 'pixela'. Attributum n-tum semanticam
- * ATTRn fert. Trunci parametrorum: b0 quadrum, b1 transitus, b2
- * materia, b3 propria pictionis. Texturae t0..t3, captores s0..s3. */
+/* FONTES: textus umbratoris in lingua CUIUSQUE machinae, cum
+ * functionibus 'vertices' et 'pixela'; corpus suum tantum legit
+ * (Direct3D fons_hlsl, Metal fons_metal) et sine eo negat. Ambo ex
+ * lingua umbratorum nostra generantur (umbrator/,
+ * UMBRATOR_<T>_HLSL et _METAL), ergo ambo simul dantur.
+ * Attributum n-tum: HLSL semantica ATTRn, Metal [[attribute(n)]].
+ * Trunci parametrorum: b0 quadrum, b1 transitus, b2 materia, b3
+ * propria pictionis (Metal: sedes buffer 0..III utriusque gradus;
+ * data verticum corpus Metal in sede IV et V ligat). Texturae
+ * t0..t3, captores s0..s3. */
 nomen structura {
      constans character* titulus;
-     constans character* fons;
+     constans character* fons_hlsl;
+     constans character* fons_metal;
       PictrixAttributum  attributa[PICTRIX_ATTRIBUTA_MAXIMA];
                     i32  attributorum;
                     i32  gressus;        /* octeti per verticem */

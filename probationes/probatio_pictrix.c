@@ -9,6 +9,7 @@
 #include "fenestra.h"
 #include "tabula_pixelorum.h"
 #include "pictrix.h"
+#include "pictrix_probatio_umbratores.h"
 #include "credo.h"
 #include <stdio.h>
 #include <string.h>
@@ -445,27 +446,10 @@ nomen structura {
     f32 v;
 } Vertex;
 
-nomen structura {
-    f32 tinctura[IV];
-    f32 motus[IV];
-} Propria;
-
-hic_manens constans character* constans FONS =
-    "cbuffer Quadrum : register(b0) { float4 lux; };\n"
-    "cbuffer Propria : register(b3) {\n"
-    "    float4 tinctura; float4 motus; };\n"
-    "Texture2D imago : register(t0);\n"
-    "SamplerState captor : register(s0);\n"
-    "struct Vertex { float4 locus : SV_Position;\n"
-    "    float4 color : COLOR; float2 uv : TEXCOORD; };\n"
-    "Vertex vertices(float3 locus : ATTR0, float4 color : ATTR1,\n"
-    "    float2 uv : ATTR2) {\n"
-    "    Vertex v;\n"
-    "    v.locus = float4(locus + motus.xyz, 1.0);\n"
-    "    v.color = color; v.uv = uv; return v; }\n"
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    return v.color * imago.Sample(captor, v.uv) * tinctura\n"
-    "        + lux; }\n";
+/* umbratores probationis ex lingua umbratorum generati
+ * (directorium probationes/fixa/pictrix): idem in Direct3D et
+ * in Metal */
+nomen UmbratorBasisPropria Propria;
 
 /* pixelum loci nominalis (fenestra CCCXX x CC): schirmus scalatus
  * fenestram maiorem facit, ergo locus ad quadrum verum aptatur */
@@ -491,7 +475,8 @@ _apparatum (
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus              = titulus;
-    d.fons                 = FONS;
+    d.fons_hlsl            = UMBRATOR_BASIS_HLSL;
+    d.fons_metal           = UMBRATOR_BASIS_METAL;
     d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[0].offset  = ZEPHYRUM;
     d.attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
@@ -1037,8 +1022,14 @@ _sectio_umbrator (
     CREDO_GRADUS("umbrator pravus: ansa nulla, causa in textu");
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus = "fractus";
-    d.fons    = "float4 vertices() : SV_Position { return nihil; }\n"
-                "float4 pixela() : SV_Target { return 1; }\n";
+    d.fons_hlsl  = "float4 vertices() : SV_Position { return nihil; }\n"
+                   "float4 pixela() : SV_Target { return 1; }\n";
+    d.fons_metal = "#include <metal_stdlib>\n"
+                   "using namespace metal;\n"
+                   "struct V { float4 locus [[position]]; };\n"
+                   "vertex V vertices() { V v; v.locus = nihil;\n"
+                   "    return v; }\n"
+                   "fragment float4 pixela() { return float4(1.0); }\n";
     apparatus = pictrix_apparatum_creare(s.pictrix, &d);
     CREDO_AEQUALIS_I32(apparatus.ansa, ZEPHYRUM);
     CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), I);
@@ -1048,11 +1039,13 @@ _sectio_umbrator (
         != NIHIL);
 
     CREDO_GRADUS("descriptio prava negatur");
-    d.fons = NIHIL;
+    d.fons_hlsl   = NIHIL;
+    d.fons_metal  = NIHIL;
     CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix, &d).ansa,
         ZEPHYRUM);
-    d.fons    = FONS;
-    d.mixtio  = PICTRIX_MIXTIONES;
+    d.fons_hlsl   = UMBRATOR_BASIS_HLSL;
+    d.fons_metal  = UMBRATOR_BASIS_METAL;
+    d.mixtio      = PICTRIX_MIXTIONES;
     CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix, &d).ansa,
         ZEPHYRUM);
     /* attributum extra verticem: sola haec causa negat */
@@ -1504,15 +1497,7 @@ nomen structura {
 } Instantia;
 
 /* umbrator pixelorum qui nihil reddit: dimidium sinistrum excidit */
-hic_manens constans character* constans FONS_EXCISORIS =
-    "struct Vertex { float4 locus : SV_Position;\n"
-    "    float4 color : COLOR; float2 uv : TEXCOORD; };\n"
-    "Vertex vertices(float3 locus : ATTR0, float4 color : ATTR1,\n"
-    "    float2 uv : ATTR2) {\n"
-    "    Vertex v;\n"
-    "    v.locus = float4(locus, 1.0);\n"
-    "    v.color = color; v.uv = uv; return v; }\n"
-    "void pixela(Vertex v) { clip(v.uv.x - 0.5); }\n";
+/* excisor.umbrator */
 
 interior PictrixApparatus
 _excisorem (
@@ -1523,7 +1508,8 @@ _excisorem (
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus              = "excisor";
-    d.fons                 = FONS_EXCISORIS;
+    d.fons_hlsl            = UMBRATOR_EXCISOR_HLSL;
+    d.fons_metal           = UMBRATOR_EXCISOR_METAL;
     d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
     d.attributa[1].offset  = XII;
@@ -1618,16 +1604,7 @@ _sectio_sine_colore (
     _scaenam_claudere(&s);
 }
 
-hic_manens constans character* constans FONS_INSTANTIARUM =
-    "struct Vertex { float4 locus : SV_Position;\n"
-    "    float4 color : COLOR; };\n"
-    "Vertex vertices(float3 locus : ATTR0, float4 color : ATTR1,\n"
-    "    float2 uv : ATTR2, float4 motus : ATTR3,\n"
-    "    float4 tinctura : ATTR4) {\n"
-    "    Vertex v;\n"
-    "    v.locus = float4(locus + motus.xyz, 1.0);\n"
-    "    v.color = color * tinctura; return v; }\n"
-    "float4 pixela(Vertex v) : SV_Target { return v.color; }\n";
+/* instantiae.umbrator */
 
 interior PictrixApparatusDescriptio
 _descriptio_instantiarum (vacuum)
@@ -1636,7 +1613,8 @@ _descriptio_instantiarum (vacuum)
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus                  = "instantiae";
-    d.fons                     = FONS_INSTANTIARUM;
+    d.fons_hlsl                = UMBRATOR_INSTANTIAE_HLSL;
+    d.fons_metal               = UMBRATOR_INSTANTIAE_METAL;
     d.attributa[0].forma       = PICTRIX_FORMA_F32_III;
     d.attributa[1].forma       = PICTRIX_FORMA_I8_IV_NORMA;
     d.attributa[1].offset      = XII;

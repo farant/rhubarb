@@ -8,6 +8,7 @@
 #include "piscina.h"
 #include "fenestra.h"
 #include "pictrix.h"
+#include "pictrix_probatio_umbratores.h"
 #include "pictrix_ordo.h"
 #include "credo.h"
 #include <stdio.h>
@@ -51,27 +52,10 @@ nomen structura {
       PictrixTextura  lecta;
 } Opus;
 
-nomen structura {
-    f32 color[IV];
-    f32 modus[IV];
-} Propria;
-
-hic_manens constans character* constans FONS =
-    "cbuffer Propria : register(b3) { float4 color; float4 modus; };\n"
-    "Texture2D imago : register(t0);\n"
-    "SamplerState captor : register(s0);\n"
-    "struct Vertex { float4 locus : SV_Position;\n"
-    "    float2 uv : TEXCOORD; };\n"
-    "Vertex vertices(uint index : SV_VertexID) {\n"
-    "    Vertex v;\n"
-    "    v.uv = float2((index << 1) & 2, index & 2);\n"
-    "    v.locus = float4(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0,\n"
-    "        modus.y, 1.0);\n"
-    "    return v; }\n"
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    if (modus.x > 0.5) {\n"
-    "        return imago.SampleLevel(captor, v.uv, 0.0) * color; }\n"
-    "    return color; }\n";
+/* umbrator probationis ex lingua umbratorum generatus
+ * (probationes/fixa/pictrix/ordinis.umbrator): idem in Direct3D et
+ * in Metal */
+nomen UmbratorOrdinisPropria Propria;
 
 interior vacuum
 _opus_pingere (
@@ -158,7 +142,8 @@ _apparatum (
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus      = titulus;
-    d.fons         = FONS;
+    d.fons_hlsl    = UMBRATOR_ORDINIS_HLSL;
+    d.fons_metal   = UMBRATOR_ORDINIS_METAL;
     d.mixtio       = mixtio;
     d.profunditas  = profunditas;
     d.facies       = PICTRIX_FACIES_AMBAE;

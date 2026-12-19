@@ -230,3 +230,23 @@ source writes `(propria.visio * f4(normalis, 0.0)).xyz`, which is
 the same product. The demo has no test: it was run once in a window
 and looked at (model lit and textured, 0 debug-layer warnings, 0
 usage errors, 0 live objects at exit).
+
+## 2026-12-19 — GPU step 7 part 1: the descriptor carries both shader texts
+
+`PictrixApparatusDescriptio.fons` is now two fields, `fons_hlsl` and
+`fons_metal`. Each backend reads its own and refuses a descriptor
+without it. Chosen over one combined "shader" struct because every
+caller already holds both texts as generated strings
+(`UMBRATOR_<T>_HLSL`, `_METAL`), and the smallest change wins.
+
+The card tests' four hand-written HLSL shaders are gone: they are
+now `probationes/fixa/pictrix/{basis,excisor,instantiae,ordinis}
+.umbrator`, generated into `include/pictrix_probatio_umbratores.h` +
+`lib/pictrix_probatio_umbratores.c` by the same script as the real
+ones (a fourth pair). So the same tests can run against Metal. Two
+hand-written texts remain on purpose: the deliberately broken shader
+in `probatio_pictrix` (one text per backend, both name `nihil`) and
+each backend's own blit.
+
+No Metal code yet. Windows: the four card suites pass unchanged on
+the generated shaders (mip sampling through `lege` included).

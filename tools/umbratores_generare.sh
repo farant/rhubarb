@@ -3,12 +3,14 @@
 #
 # Ex lib/umbratores/*.umbrator per tools/umbrator.c (aedilis struit;
 # project-specs/umbrator-spec.md VI) structurae C truncorum, nomina
-# introituum, larvae rerum et textus HLSL, in tria paria plagularum
+# introituum, larvae rerum et textus HLSL, in quattuor paria plagularum
 # (include/T.h, lib/T.c):
 #
 #   statua_pictrix_umbratores    sex umbratores scaenae
 #   pictrix_ordo_umbratores      monstrator metarum
 #   pictrix_specimen_umbratores  statua speciminis
+#   pictrix_probatio_umbratores  umbratores probationum machinae
+#                                (ex probationes/fixa/pictrix)
 #
 # Usus: ./tools/umbratores_generare.sh            # scribit
 #       ./tools/umbratores_generare.sh -probare   # recens? 0/1 (2 fractum)
@@ -22,8 +24,9 @@ RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 
 PARIA="statua_pictrix_umbratores pictrix_ordo_umbratores
-pictrix_specimen_umbratores"
+pictrix_specimen_umbratores pictrix_probatio_umbratores"
 FONTES="lib/umbratores"
+FIXA="probationes/fixa/pictrix"
 PROBARE=0
 for arg in "$@"; do
     case "$arg" in
@@ -67,6 +70,12 @@ generare () {
         pictrix_specimen_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 specimen="$FONTES/specimen.umbrator" >/dev/null ;;
+        pictrix_probatio_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                basis="$FIXA/basis.umbrator" \
+                excisor="$FIXA/excisor.umbrator" \
+                instantiae="$FIXA/instantiae.umbrator" \
+                ordinis="$FIXA/ordinis.umbrator" >/dev/null ;;
         *) return 2 ;;
     esac
 }

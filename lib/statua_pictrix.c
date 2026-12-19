@@ -462,7 +462,8 @@ interior PictrixApparatus
 _apparatum (
          StatuaPictrix* sp,
     constans character* titulus,
-    constans character* fons,
+    constans character* fons_hlsl,
+    constans character* fons_metal,
                    i32  facies,
                    b32  sine_colore)
 {
@@ -471,7 +472,8 @@ _apparatum (
 
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus              = titulus;
-    d.fons                 = fons;
+    d.fons_hlsl            = fons_hlsl;
+    d.fons_metal           = fons_metal;
     d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
     d.attributa[1].forma   = PICTRIX_FORMA_F32_II;
     d.attributa[1].offset  = XII;
@@ -495,16 +497,18 @@ interior PictrixApparatus
 _apparatum_trianguli (
          StatuaPictrix* sp,
     constans character* titulus,
-    constans character* fons,
+    constans character* fons_hlsl,
+    constans character* fons_metal,
                    i32  mixtio)
 {
     PictrixApparatusDescriptio d;
 
     memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus  = titulus;
-    d.fons     = fons;
-    d.mixtio   = mixtio;
-    d.facies   = PICTRIX_FACIES_AMBAE;
+    d.titulus     = titulus;
+    d.fons_hlsl   = fons_hlsl;
+    d.fons_metal  = fons_metal;
+    d.mixtio      = mixtio;
+    d.facies      = PICTRIX_FACIES_AMBAE;
     redde pictrix_apparatum_creare(sp->pictrix, &d);
 }
 
@@ -637,23 +641,32 @@ statua_pictrix_creare (
     {
         sp->plani[k] = _apparatum(sp, TITULI[ZEPHYRUM][k],
             UMBRATOR_PLANUS_HLSL,
+            UMBRATOR_PLANUS_METAL,
             FACIES[k], FALSUM);
         sp->lucidi[k] = _apparatum(sp, TITULI[I][k],
             UMBRATOR_LUCIDUS_HLSL,
+            UMBRATOR_LUCIDUS_METAL,
             FACIES[k], FALSUM);
         sp->umbrosi[k] = _apparatum(sp, TITULI[II][k],
             UMBRATOR_UMBROSUS_HLSL,
+            UMBRATOR_UMBROSUS_METAL,
             FACIES[k], VERUM);
         bene = bene && sp->plani[k].ansa != ZEPHYRUM
             && sp->lucidi[k].ansa != ZEPHYRUM
             && sp->umbrosi[k].ansa != ZEPHYRUM;
     }
     sp->caelum = _apparatum_trianguli(sp, "statua lucis: caelum",
-        UMBRATOR_CAELUM_HLSL, PICTRIX_MIXTIO_NULLA);
+        UMBRATOR_CAELUM_HLSL,
+        UMBRATOR_CAELUM_METAL,
+        PICTRIX_MIXTIO_NULLA);
     sp->nebula = _apparatum_trianguli(sp, "statua lucis: nebula",
-        UMBRATOR_NEBULA_HLSL, PICTRIX_MIXTIO_ALPHA);
+        UMBRATOR_NEBULA_HLSL,
+        UMBRATOR_NEBULA_METAL,
+        PICTRIX_MIXTIO_ALPHA);
     sp->tonus = _apparatum_trianguli(sp, "statua lucis: tonus",
-        UMBRATOR_TONUS_HLSL, PICTRIX_MIXTIO_NULLA);
+        UMBRATOR_TONUS_HLSL,
+        UMBRATOR_TONUS_METAL,
+        PICTRIX_MIXTIO_NULLA);
     sp->truncus = pictrix_copiam_creare(pictrix,
         "statua: truncus quadri", PICTRIX_COPIA_PARAMETRORUM, NIHIL,
         (i32)magnitudo(TruncusQuadri), VERUM);
