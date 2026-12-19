@@ -292,7 +292,8 @@ source line and carets.
    in the generated files. The mini has no command-line Metal
    compiler; the text of every real shader was compiled with the
    system's runtime compiler and each pair linked into a render
-   pipeline, by hand (no gate). Blocks bind at buffer index = slot,
+   pipeline (since 2026-12-19 by the umbrator gate on a Mac:
+   `probatio_umbrator_metal_machina`). Blocks bind at buffer index = slot,
    so the Metal backend must put vertex data at index 4 or above.
    See `umbrator/fontes/umbrator_metal.worklog.md`.
 

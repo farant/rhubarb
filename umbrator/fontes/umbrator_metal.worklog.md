@@ -74,3 +74,32 @@ runtime compiler is there, so two scratch Objective-C programs (in
   runtime compiler; not built.
 - Warnings: the runtime compiler returned none; whether it reports
   all the warnings the command-line compiler would is unknown.
+
+## 2026-12-19 — the Metal text is now held by a gate (on a Mac)
+
+The "no gate compiles Metal text" point above is closed.
+`umbrator_metal_machina.h` (`_macos.m` over Metal.framework; stubs
+for the other platforms) compiles a text with the system's runtime
+compiler, warnings as errors, and links a named vertex + pixel pair
+into a render pipeline (vertex descriptor from the function's own
+attributes, vertex data at buffer 4). No reflection is used: the
+binding and block-size readback of the first entry was a one-time
+hand check and is NOT in the gate (that API is deprecated and the
+house flags make deprecation an error).
+
+`probatio_umbrator_metal_machina` runs every file of
+`lib/umbratores/` and the two emitter fixtures through it. On a Mac
+the compiler MUST be there (the count is asserted), so the gate
+cannot pass empty; off the Mac it asserts the stub refuses.
+
+Born red, on the mini, by breaking the emitter six ways and running
+only this test: `discard;` for `discard_fragment();`, no `using
+namespace metal;`, resources not passed at calls, the vertex index
+local misnamed, `[[user(a..)]]` for `[[attribute(..)]]` — all red,
+each with the Metal compiler's message naming our file and line.
+NOT caught: `sample(c, uv, 0.0)` in place of `level(0.0)`; Metal
+compiles it (with another meaning). The text test holds that one.
+
+Other limits: it needs a machine with a Metal device (the mini over
+ssh has one); `.m` files are outside examen (every `.m` in the repo
+gets REICE: Apple's identifiers are unknown to it).

@@ -2,8 +2,9 @@
 
 **Status: all six build steps done (tokenizer, tree, checker, HLSL
 and C emitters with the tool, the real shaders moved, the Metal
-emitter), 2026-12-19. The Metal text compiles and links on a Mac;
-nothing has been drawn with it (no Metal backend yet).**
+emitter), 2026-12-19. The Metal text compiles and links on a Mac,
+held by the gate there; nothing has been drawn with it (no Metal
+backend yet).**
 Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes
@@ -155,10 +156,20 @@ HLSL text, Metal text and the C structs of the parameter blocks.
   what was verified on the Mac mini, how, and what was not.
 - `umbrator metal FILE` prints the Metal text; the generated C file
   carries `UMBRATOR_<NAME>_METAL` beside `_HLSL`.
-- `probationes/probatio_umbrator_metal.c` — text checks only (exact
-  text of one shader, forms, resources passed down, lines). **No
-  gate compiles Metal text**; the mini has no command-line Metal
-  compiler, only the runtime one.
+- `probationes/probatio_umbrator_metal.c` — text checks (exact text
+  of one shader, forms, resources passed down, lines); runs
+  everywhere.
+- `fontes/umbrator_metal_machina.h` (`_macos.m`, stubs `_posix.c`,
+  `_windows.c`) — hands Metal text to the SYSTEM's runtime compiler
+  and links a vertex + pixel pair into a render pipeline. Needs no
+  `xcrun metal` (the mini has none). Test-only so far.
+- `probationes/probatio_umbrator_metal_machina.c` — **on a Mac**
+  every file of `lib/umbratores/` and both emitter fixtures must
+  compile without warnings and link. Its list of files is written
+  out: **a new `.umbrator` file must be added there.** Off the Mac
+  it only checks that emission works and that the stub says no. It
+  catches what does not compile or link, not a wrong meaning
+  (`sample(c, uv, 0.0)` for `level(0.0)` compiles).
 - `probationes/fixa/emissio/` — two sources for the emitter tests
   (`parvus`, `omnia`: every construct of the language).
 - **Reserved names are refused by the checker** (`nomen-reservatum`),
@@ -186,13 +197,14 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 - `probationes/fixa/umbratores/` stays as the FROZEN corpus of this
   subsystem's tests (token counts, resource sets). It started as a
   copy of the real shaders and does not follow them.
-- `lib/umbratores/*.umbrator` has no gate of its own (INTECTA): a
-  broken source is caught by the generator refusing, by the generata
-  gate, and on Windows by the card suites.
+- `lib/umbratores/*.umbrator` is covered by the umbrator gate (the
+  Metal compile test reads every file). A broken source is also
+  caught by the generator refusing, by the generata gate, and on
+  Windows by the card suites.
 
 ## Not built yet
 
-A gate that compiles the Metal text. Hand-written HLSL that stays on purpose: the
+Hand-written HLSL that stays on purpose: the
 Direct3D backend's own blit in `lib/pictrix_windows.c` (it belongs
 to that backend) and the small shaders inside the card tests.
 Deferred gates: canon, STML round trips.
