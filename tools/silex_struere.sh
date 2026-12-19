@@ -135,6 +135,7 @@ clang "${GCC_FLAGS[@]}" -Iinclude -Isilva/fontes \
     $bibliothecae_obiecta \
     $silva_obiecta \
     -framework Cocoa -framework Security -framework WebKit -framework IOKit \
+    -framework Metal -framework QuartzCore \
     -o bin/silex || exit 1
 echo "aedificatum: bin/silex"
 
