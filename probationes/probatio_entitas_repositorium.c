@@ -14,7 +14,6 @@
 #include "credo.h"
 #include "filum.h"
 #include <stdio.h>
-#include <unistd.h>  /* pro unlink */
 
 /* Via temporalis pro file tests */
 constans character* VIA_PROBATIO = "/tmp/probatio_repositorium.log";

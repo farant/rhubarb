@@ -106,6 +106,20 @@ mundus_solum_altitudo (
  * iudicium intra cellam idem est, ergo corpus secundum parietem
  * rectum sine haesitatione labitur.
  */
+/*
+ * mundus_solum_summum - altitudo superficiei summae cellae in (x, z),
+ * cuiusvis generis (solum, aqua, solidum), sine interpolatione
+ *
+ * Redde: FALSUM (*y non scribitur) si s aut y NIHIL, (x, z) extra
+ * tabulam, aut cella NIHIL
+ */
+b32
+mundus_solum_summum (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* y);
+
 b32
 mundus_solum_stare (
     constans MundusSolum* s,

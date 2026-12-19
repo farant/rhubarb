@@ -15,10 +15,10 @@
 #include "filum.h"
 #include "iter_directoria.h"
 #include "diurna.h"
+#include "moneta.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 /* radix temporaria propria sectionis (deleta ante et post) */
 interior constans character*
@@ -27,12 +27,14 @@ _radix (
                Piscina* piscina)
 {
     constans character* tmp = getenv("TMPDIR");
+             character  signum[MONETA_NANOID_PLAGULAE_MENSURA];
              character* via = (character*)piscina_allocare(piscina,
                  (memoriae_index)DXII);
 
-    sprintf(via, "%s/probatio_diurna.%ld.%s",
+    (vacuum)moneta_nanoid_plagulae(signum);
+    sprintf(via, "%s/probatio_diurna.%s.%s",
         (tmp != NIHIL
-            && tmp[0] != '\0') ? tmp : "/tmp", (longus)getpid(),
+            && tmp[0] != '\0') ? tmp : "/tmp", signum,
         titulus);
     (vacuum)filum_arborem_delere(via);
     redde via;

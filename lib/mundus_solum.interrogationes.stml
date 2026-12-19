@@ -59,4 +59,15 @@
       pink.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the height of the ground or of a solid thing at a point, walkable or not?
+    <responsum symbolum="mundus_solum_summum mundus_solum_altitudo" via="include/mundus_solum.h">mundus_solum_summum(s,
+      x, z, &amp;y) gives the top surface of the cell at (x, z) for
+      any kind of cell (walkable, water, solid), without
+      interpolation, and returns FALSUM outside the table or on an
+      empty cell. mundus_solum_altitudo answers only for walkable
+      ground and interpolates between cells. The third-person camera
+      uses summum to stay above whatever is under it.</responsum>
+  </interrogatio>
+
 </interrogationes>

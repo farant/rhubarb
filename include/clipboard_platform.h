@@ -2,7 +2,7 @@
  * clipboard_platform.h - Accessus ad clipboard systematis
  *
  * Platform-agnostic API pro clipboard imaginum.
- * Implementatio in clipboard_platform_macos.m (macOS).
+ * Corpora: clipboard_platform_macos.m, clipboard_platform_windows.c.
  */
 
 #ifndef CLIPBOARD_PLATFORM_H

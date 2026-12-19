@@ -79,3 +79,61 @@ at 40 ppu in 128x128: 0.1 ms.
 
 Plants, four red: origin scaled wrongly; depth inverted; back-face
 test inverted; cover byte always 1.
+
+## 2026-12-17 — free eye in perspective (`statua_scaenam_pingere_oculo`)
+
+Third painter, for a third-person view of mundus: placed models as in
+the parallel scene, but in perspective from an eye anywhere. Same
+rotations as the parallel scene (E = rot_x(inclinatio) * rot_y(gyrus)),
+so the same two angles look the same way in both.
+
+- Light: the light direction lived as a constant in eye space, which
+  is right for a fixed view and wrong for one that turns (the whole
+  world would change brightness with the camera). It is now a field of
+  `Tabula`; the new painter turns a WORLD direction into eye space.
+- Depth: the rasterizer needs a quantity linear on the screen, so it
+  works in z' = 1 - prope / w (za -1, zb -prope) and a last pass turns
+  covered pixels into distance along the view axis. No far plane.
+- No culling yet: every triangle is transformed.
+
+Measured on the Alienware (MSVC /O2), the real clearing, 34,714
+triangles, eye a few units above the grass, field of view 60:
+960x540 about 26-30 ms to draw + 16 ms Atkinson; 640x360 about 16-18
++ 7-9; 480x270 about 14 + 4. The floor of about 10 ms is the triangle
+transform, so skipping parts outside the view is the next gain. The
+eye must stay above the ground: from below the grass is a back face
+and is not drawn.
+
+Plants, nine red: aspect ignored; turn sign; eye position ignored;
+depth left raw; light stuck to the view; light not turned; point
+behind the eye accepted; field of view unchecked; cover byte always 1.
+
+## 2026-12-18 — parts outside the view are skipped
+
+`StatuaLocata.sphaerae` (from `statua_sphaerae_partium`, one sphere per
+part, in MESH space so any pose keeps it valid). Only the free-eye
+painter reads it: a part whose sphere lies wholly nearer than the near
+plane or outside one side of the view is not transformed at all. NIHIL
+keeps the old behaviour. `exitus->partes_pictae / partes_praeteritae`
+count, so a test (and `bin/mundus oculus`) can see it work.
+
+- The field is new in a struct that callers fill member by member, so
+  every caller had to set it (mundus_pictura, plastica_specimen, the
+  tests). A forgotten one is a wild pointer only if that caller uses
+  the free-eye painter, but set it anyway.
+- Sphere radius under the node matrix: with perpendicular axes the
+  longest axis is exact; otherwise (non-uniform scale under a
+  rotation) the longest axis UNDERestimates, so the square root of
+  the sum of squares is used there. A test has a rhombus whose tip
+  reaches 5.66 from its centre while the longest axis says 4.1.
+- Also new: `statua_oculi_axis` (where an eye with these two angles
+  looks, in the world) and `statua_lux_mundi` (the world direction of
+  the view-attached light of a given view, so a free eye can light the
+  world as a fixed view does).
+
+Measured (Alienware, the real clearing, 1584 parts): 400-700 parts
+drawn, 900-1200 skipped. The floor at a tiny picture fell from about
+10 ms to 2-3 ms. Drawing at 960x540 is 17-24 ms (was 26-30), so most
+of what is left is filling pixels, not transforming triangles.
+
+Plants, twelve: see mundus_oculus.worklog.md for the list and result.

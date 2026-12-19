@@ -1,0 +1,124 @@
+# ambulator - worklog
+
+## 2026-12-17 - $world as its own program (issue 00634, item 7)
+
+The world had only ever run inside vicus. `ambulator` mounts the same
+pane (`mundus_latus`) on the root of a repository of its own and gives
+it the whole screen; `tools/ambulator.c` is the window, the pad and the
+clock, on the pattern of `tools/quadratum.c`. No shell (testa): the
+loop needs the pad every frame, a run without a window, and a way to
+leave from a button.
+
+Decisions:
+
+- The pad speaks to the pane in two ways. Direction goes through a new
+  call, `mundus_latus_intentum_ponere`, because it lasts. Buttons go in
+  as the pane's own keys through the dispatcher, so the writer, the
+  action and the recomposition are exactly those of the keyboard.
+- The stick has one walking speed, as `mundus` ignores the length of
+  the intent. A slower walk for a half-pushed stick would also need a
+  slower walk cycle, or the feet slide.
+- In a scene the stick steps through the things once per push (past
+  0.6, again only after falling under 0.3). The step is tracked in the
+  world too, so a stick still pushed at the doorway chooses nothing on
+  the other side.
+- The sign at a doorway follows the hand used last: [A] or [E].
+- The volume is only read. Character and ground choice live in memory
+  and die with the program.
+- The root element of the repository must be `<mundus/>`: the canon
+  comes from the pane's manifest and refuses any other.
+
+A fault found by the test: the pane resets its step clock when walking
+starts, which is right in vicus (a standing world ticks once a second)
+and cost a whole frame here, where it ticks always. It now resets only
+if the last tick is older than one walking tick (33 ms).
+
+Measured on the PC (all of it CPU work), table
+960 x 540 on a 3840 x 2160 screen: 11.5 ms a frame while walking -
+about 6.5 the world, 4.5 drawing the picture into the table, 0.5
+presenting - so it holds 60 a second with little to spare. The first
+frame takes 215 ms (level read, ground dithered). At 1920 x 1080 a
+frame is 31 ms. Frames in which nothing changed are not drawn.
+The Mac mini takes 6.3 ms a frame for the same walk, without a window.
+Both systems end it on the same spot; the ground is the same pixel for
+pixel, and 167 pixels of the character differ.
+
+The name: `bin/mundus` was taken by the level tool.
+
+Five plants, all red: a held stick that repeats; A that enters instead
+of touching; the step not tracked in the world; the clock always reset;
+the hand not cleared when focus is lost.
+
+Not seen: a real pad in this program (the tests use made-up entries);
+the program on a Mac screen.
+
+## 2026-12-17 — is it darker while walking?
+
+Fran on the television: the colour seems a little darker while moving
+and lightens on stopping. Compared five consecutive walking frames: the
+ground is the same pixel for pixel, only shifted by 2 or 3 pixels, and
+the mean light differs by less than 0.1 %. The program does not darken
+anything. The dither (neighbouring pixels of very different lightness)
+moves 2-3 pixels 60 times a second; a slow panel, or the television's
+motion processing, can average it to another shade. Not settled which:
+try the television's game mode.
+
+## 2026-12-18 - X and the right stick
+
+X (MODERAMEN_ACTIO_VISUS, new) presses `v` in the pane: fixed view <->
+eye behind the character. The right stick
+(`moderamen_lusor_intentum_dexter`, new) is handed to
+`mundus_latus_oculum_vertere` once a frame, next to the left stick.
+A right stick moved also counts as "the gamepad was used last" for
+the doorway sign. Not tried with a real gamepad: the tests feed
+made-up readings, and on screen I used simulated keys (v, arrows).
+See lib/mundus_latus.worklog.md of the same day for frame times.
+
+## 2026-12-18 - frames go through the graphics card (GPU spec step 3)
+
+On Windows `bin/ambulator` now creates a pictrix surface on its
+window and presents EVERY frame through it: the 2D pixel table is an
+overlay, as in the demo. `-sine-machina` keeps the old path; on Mac
+and Linux pictrix refuses to exist and the old path runs.
+
+P on the keyboard or B on the gamepad switches who paints the free
+view: the card (lib/statua_pictrix) or the CPU painter. `-machina`
+starts with the card. The fixed view always comes from the CPU.
+
+Measured here with simulated keys (real clearing): card time for the
+3D picture 1.0 ms in a 1920 x 1080 window, 1.25 ms full screen 4K;
+whole frame 3.8 ms in the window. Full screen reports 9.6 ms, of
+which 6.8 ms is the wait for the display inside "present". Zero
+debug-layer warnings, zero usage errors, nothing leaked.
+
+Screenshots (`-imago`, the `petitio` file) are read back from the
+card, so they show what was on screen.
+
+Not tried: the B button on a real gamepad; a lost graphics device;
+the television (Fran has not seen it yet).
+
+## 2026-12-18 - step 4: three painters, and debug keys
+
+P (or gamepad B) now cycles three painters in the free view: CPU,
+card with light, card flat (the step 3 picture). `-machina` starts in
+the lit one, `-machina-plana` in the flat one.
+
+With the lit painter: O cycles what is shown (final picture, the
+`lux` target before tonemapping, the depth target); 1, 2, 3 switch
+the sky, scene and tonemap passes off and on. These keys are read in
+tools/ambulator.c before the game sees them, and only while the lit
+painter is on.
+
+The end-of-run line now reports parts and records separately and the
+card time of each pass.
+
+Not tried: any of this on a real gamepad or on the television; keys
+were simulated.
+
+## 2026-12-18 - five passes
+
+Keys 1 to 5 switch `umbrae`, `caelum`, `scaena`, `nebula`, `tonus`.
+O now walks every target the plan has (lit picture, depth, shadow
+map) instead of a fixed list, so a new target shows up without a
+change here. The end-of-run line gives five pass times and the
+number of shadow-caster parts. Keys simulated only.

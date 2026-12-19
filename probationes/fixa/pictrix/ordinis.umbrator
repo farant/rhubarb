@@ -1,0 +1,36 @@
+/* ordinis.umbrator - umbrator probationis ordinis
+ * (probationes/probatio_pictrix_ordo.c): triangulum totum visum
+ * tegens in profunditate data; color planus aut textura lecta
+ * colore multiplicata */
+
+truncus Propria : propria {
+    f4 color;
+    f4 modus;           /* x legit texturam, y profunditas */
+}
+
+textura2 imago     : 0;
+captor   captator  : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f2 uv;
+}
+
+vertex Vertex vertices (i32 index : index_verticis)
+{
+    Vertex v;
+
+    v.uv    = f2((index << 1) & 2, index & 2);
+    v.locus = f4(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0,
+        propria.modus.y, 1.0);
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    si (propria.modus.x > 0.5)
+    {
+        redde lege_gradu(imago, captator, v.uv, 0.0) * propria.color;
+    }
+    redde propria.color;
+}

@@ -1,0 +1,19 @@
+/* triangulum.umbrator - vertex sine verticibus: triangulum unum
+ * totum visum tegens, ex indice verticis */
+
+textura2 imago    : 0;
+captor   proximus : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f2 uv;
+}
+
+vertex Vertex vertices (i32 index : index_verticis)
+{
+    Vertex v;
+
+    v.uv    = f2((index << 1) & 2, index & 2);
+    v.locus = f4(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0, 0.0, 1.0);
+    redde v;
+}

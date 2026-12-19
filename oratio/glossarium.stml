@@ -115,6 +115,58 @@
     <forma textus="servitorem" casus="accusativus" numerus="singularis"/>
   </vocabulum>
 
+  <vocabulum lemma="excisor" lingua="latina" classis="substantivum"
+    nota="excisor, excisoris N 3 M (qui excidit, ab excidere): apparatus cuius umbrator pixela per alpha excidit nec colorem reddit (probationes/probatio_pictrix.c, gradus V 2026-12-18)">
+    <forma textus="excisor" casus="nominativus" numerus="singularis"/>
+    <forma textus="excisoris" casus="genitivus" numerus="singularis"/>
+    <forma textus="excisorem" casus="accusativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="umbrator" lingua="latina" classis="substantivum"
+    nota="umbrator, umbratoris N 3 M (qui umbrat, ab umbrare): vox domus pro programmate machinae graphicae (shader); formae obliquae pro lingua umbratorum (umbrator/, project-specs/umbrator-spec.md, 2026-12-18)">
+    <forma textus="umbratoris" casus="genitivus" numerus="singularis"/>
+    <forma textus="umbratores" casus="nominativus" numerus="pluralis"/>
+  </vocabulum>
+  <vocabulum lemma="structio" lingua="latina" classis="substantivum"
+    nota="structio, structionis N 3 F (actus struendi, a struere): status aedificatoris arboris dum struit (umbrator/fontes/umbrator_arbor.c, 2026-12-18)">
+    <forma textus="structio" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="hlsl" lingua="latina" classis="substantivum"
+    nota="hlsl: nomen linguae umbratorum Direct3D (High Level Shading Language), in nominibus plagularum et functionum emissoris (umbrator, 2026-12-18)">
+    <forma textus="hlsl" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="metal" lingua="latina" classis="substantivum"
+    nota="metal: nomen interfaciei graphicae Apple et linguae umbratorum eius (Metal Shading Language), in nominibus plagularum et functionum emissoris (umbrator, 2026-12-19)">
+    <forma textus="metal" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="textura2" lingua="latina" classis="substantivum"
+    nota="textura2: nomen typi linguae umbratorum, textura duarum dimensionum (umbrator, 2026-12-18)">
+    <forma textus="textura2" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="postfixum" lingua="latina" classis="substantivum"
+    nota="postfixum, postfixi N 2 N (quod post figitur, a postfigere; technicum ut praefixum): operator qui operandum sequitur - vocatio, accessus, incrementum (umbrator, 2026-12-18)">
+    <forma textus="postfixum" casus="nominativus" numerus="singularis"/>
+    <forma textus="postfixa" casus="nominativus" numerus="pluralis"/>
+  </vocabulum>
+  <vocabulum lemma="foratum" lingua="latina" classis="substantivum"
+    nota="foratum, forati N 2 N (participium a forare: res perforata): tegmen cum foraminibus per alpha excisis (probationes/probatio_statua_pictrix.c, gradus V 2026-12-18)">
+    <forma textus="foratum" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="pictio" lingua="latina" classis="substantivum"
+    nota="pictio, pictionis N 3 F (actus pingendi, a pingere ut actio ab agere): res una quam machina graphica pingit, in se plena (PictrixPictio; include/pictrix.h, project-specs/pictura-gpu-spec.md gradus II 2026-12-18)">
+    <forma textus="pictio" casus="nominativus" numerus="singularis"/>
+    <forma textus="pictionis" casus="genitivus" numerus="singularis"/>
+    <forma textus="pictionem" casus="accusativus" numerus="singularis"/>
+    <forma textus="pictiones" casus="nominativus" numerus="pluralis"/>
+    <forma textus="pictionum" casus="genitivus" numerus="pluralis"/>
+  </vocabulum>
+
+  <vocabulum lemma="pictrix" lingua="latina" classis="substantivum"
+    nota="pictrix, pictricis N 3 F (quae pingit; femininum pictoris): vox domus pro machina graphica in fenestra (lib/pictrix, project-specs/pictura-gpu-spec.md gradus I 2026-12-18)">
+    <forma textus="pictrix" casus="nominativus" numerus="singularis"/>
+    <forma textus="pictricis" casus="genitivus" numerus="singularis"/>
+    <forma textus="pictricem" casus="accusativus" numerus="singularis"/>
+  </vocabulum>
+
   <vocabulum lemma="vicipaedia" lingua="latina" classis="substantivum"
     nota="Latinum recens: Vicipaedia = Wikipedia (nomen editionis Latinae ipsius); vox domus pro adaptatore lib/vicipaedia.c (navigator N1 2026-10-27)">
     <forma textus="vicipaedia" casus="nominativus" numerus="singularis"/>
@@ -1139,6 +1191,9 @@
   <vocabulum lemma="rmdir" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (directorium vacuum delere); systema_posix.h 2026-09-14 pro filum_arborem_delere"/>
   <vocabulum lemma="kqueue" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis BSD/Darwin (cauda notitiarum nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="xinput" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen interfaciei Windows (XInput: moderamina Xbox interrogata); moderamen_fons_xinput.h 2026-12-15 pro fonte Windows"/>
+  <vocabulum lemma="rgba16" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="forma pixelorum (XVI biti fluitantes per canalem): PICTRIX_META_RGBA16F in include/pictrix.h 2026-12-18"/>
+  <vocabulum lemma="rgba8" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="forma pixelorum (ruber viridis caeruleus alpha, VIII biti quisque): PICTRIX_TEXTURA_RGBA8 in include/pictrix.h 2026-12-18"/>
+  <vocabulum lemma="cobjmacros" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="macrum capitum Windows (COBJMACROS: vocationes COM in C, ID3D11Device_X); lib/systema_pictrix.h 2026-12-18 pro pictrice"/>
   <vocabulum lemma="kevent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis et structurae BSD/Darwin (notitia nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="evtonly" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri O_EVTONLY (Darwin: descriptor solum pro notitiis); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="realpath" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX stdlib.h (via absoluta canonica); systema_posix.h 2026-11-05 pro praeco antiphonale (gabc pars II P8)"/>

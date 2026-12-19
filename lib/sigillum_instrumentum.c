@@ -183,8 +183,9 @@ sigillum_instrumentum_exsequi (
         titulus  = via != NIHIL ? via : "-";
         causa    = "legi nequit";
         i++;
-        si (   strchr(titulus, '\\') != NIHIL
-            || strchr(titulus, '\n') != NIHIL)
+        si (   !nudum
+            && (   strchr(titulus, '\\') != NIHIL
+                || strchr(titulus, '\n') != NIHIL))
         {
             _queri(querelae, titulus, "via '\\' aut lineam continet");
             status = SIGILLUM_INSTRUMENTUM_NON;

@@ -233,6 +233,7 @@ _regionem_facere (
     nota             = piscina_notare(h->piscina);
     locata.statua    = h->locus;
     locata.matrices  = h->matrices;
+    locata.sphaerae  = NIHIL;
     locata.locatio   = stereometria_identitas();
     visus = mundus_visus(i * (s32)MUNDUS_REGIO - (s32)REGIONIS_MARGO,
         j * (s32)MUNDUS_REGIO - (s32)REGIONIS_MARGO);
@@ -652,6 +653,58 @@ _ad_reticulum (
         : -((-valor + gradus - I) / gradus * gradus);
 }
 
+b32
+mundus_corpus_locare (
+    constans MundusCorpus* c,
+     constans MundusForma* forma,
+             StatuaLocata* locata,
+                  Piscina* piscina)
+{
+       constans Statua* statua;
+    StereometriaMatrix* matrices;
+ StereometriaQuaternio  rotatio;
+                   f32  dimidium;
+
+    si (!c || !forma || !forma->statua || !locata || !piscina)
+    {
+        redde FALSUM;
+    }
+    statua    = forma->statua;
+    matrices  = (StereometriaMatrix*)piscina_allocare(piscina,
+        ((memoriae_index)statua->nodorum + I)
+            * magnitudo(StereometriaMatrix));
+    si (!matrices)
+    {
+        redde FALSUM;
+    }
+    /* dum transitus restat, a positura cycli relicti (ad tempus
+     * prius) in novam; pondus 0 gradu mutationis ipso */
+    statua_positura_mixta(statua,
+        c->movetur ? forma->cyclus_quietis : forma->cyclus_ambulandi,
+        c->tempus_prius,
+        c->movetur ? forma->cyclus_ambulandi : forma->cyclus_quietis,
+        c->movetur ? c->tempus_motus : c->tempus_quietis,
+        1.0f - c->transitus_restat / MUNDUS_TRANSITUS, matrices);
+    /* locatio: pedes et medium statuae ad locum corporis, scalata,
+     * facie versa (0 = +z, crescit versus +x: rotatio circa y) */
+    dimidium          = c->facies * STEREOMETRIA_PI / 360.0f;
+    rotatio.x         = 0.0f;
+    rotatio.y         = (f32)sin((f64)dimidium);
+    rotatio.z         = 0.0f;
+    rotatio.w         = (f32)cos((f64)dimidium);
+    locata->statua    = statua;
+    locata->matrices  = matrices;
+    locata->sphaerae  = NIHIL;
+    locata->locatio   = stereometria_multiplicare(
+        stereometria_ex_trs(stereometria_vector(c->x, c->y, c->z),
+            rotatio,
+            stereometria_vector(forma->scala, forma->scala,
+                forma->scala)),
+        stereometria_translatio(stereometria_vector(-forma->medium_x,
+            -forma->imum, -forma->medium_z)));
+    redde VERUM;
+}
+
 /* corpus pictum in capsa sua (gradus primus quadri) */
 nomen structura {
     constans i8* rgba;     /* NIHIL = corpus non in visu */
@@ -681,11 +734,8 @@ _corpus_pingere (
           StatuaLocata  locata;
      StatuaScaenaVisus  visus;
    StatuaScaenaPictura  pictura;
-    StereometriaMatrix* matrices;
- StereometriaQuaternio  rotatio;
         memoriae_index  k;
         memoriae_index  locus;
-                   f32  dimidium;
                    s32  medium_x;
                    s32  medium_y;
                    s32  radius;
@@ -735,37 +785,10 @@ _corpus_pingere (
     }
     lat = (i32)(x1 - x0);
     alt = (i32)(y1 - y0);
-    matrices = (StereometriaMatrix*)piscina_allocare(piscina,
-        ((memoriae_index)statua->nodorum + I)
-            * magnitudo(StereometriaMatrix));
-    si (!matrices)
+    si (!mundus_corpus_locare(c, forma, &locata, piscina))
     {
         redde FALSUM;
     }
-    /* dum transitus restat, a positura cycli relicti (ad tempus
-     * prius) in novam; pondus 0 gradu mutationis ipso */
-    statua_positura_mixta(statua,
-        c->movetur ? forma->cyclus_quietis : forma->cyclus_ambulandi,
-        c->tempus_prius,
-        c->movetur ? forma->cyclus_ambulandi : forma->cyclus_quietis,
-        c->movetur ? c->tempus_motus : c->tempus_quietis,
-        1.0f - c->transitus_restat / MUNDUS_TRANSITUS, matrices);
-    /* locatio: pedes et medium statuae ad locum corporis, scalata,
-     * facie versa (0 = +z, crescit versus +x: rotatio circa y) */
-    dimidium         = c->facies * STEREOMETRIA_PI / 360.0f;
-    rotatio.x        = 0.0f;
-    rotatio.y        = (f32)sin((f64)dimidium);
-    rotatio.z        = 0.0f;
-    rotatio.w        = (f32)cos((f64)dimidium);
-    locata.statua    = statua;
-    locata.matrices  = matrices;
-    locata.locatio   = stereometria_multiplicare(
-        stereometria_ex_trs(stereometria_vector(c->x, c->y, c->z),
-            rotatio,
-            stereometria_vector(forma->scala, forma->scala,
-                forma->scala)),
-        stereometria_translatio(stereometria_vector(-forma->medium_x,
-            -forma->imum, -forma->medium_z)));
     visus = mundus_visus(x0, y0);
     si (!statua_scaenam_pingere(&locata, I, &visus, lat, alt, &pictura,
             piscina))

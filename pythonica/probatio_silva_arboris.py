@@ -9,6 +9,7 @@ greges hos solos arborem totam legere monstravit; ceteri instrumentorum
 fontes solos legunt (legit portae pythonica). Greges verbatim translati;
 probatio_communia.py praefationem communem tenet."""
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -110,22 +111,26 @@ credo(c.rc == 0 and c.suita == 'radix' and 'Conditio: OMNIA PRAETERIERUNT' in c.
       and c.fracturae == [] and 'exitus 0' in silva.cursus_textus(c),
       'probatio_currere: probatio_piscina aedificata et viridis')
 # partitio: processus vivus per sample (dormiens: folium syscall)
-scriptum = os.path.join(silva.RADIX, 'pythonica', '.cursus_dormiens.tmp.sh')
-open(scriptum, 'w').write("#!/bin/sh\nsleep 3\necho Totalis: 1\necho Conditio: OMNIA PRAETERIERUNT\n")
-os.chmod(scriptum, 0o755)
-try:
-    c = silva.probatio_currere(scriptum, secunda=1, mora=0.2)
-    credo(c.rc == 0 and c.partitio and sum(n for n, _, _ in c.partitio) > 0
-          and 'partitio (folia' in silva.cursus_textus(c),
-          'probatio_currere: partitio sumptum (%s)' % (c.partitio[0][1] if c.partitio else '-'))
-    credo(os.path.exists(os.path.join(silva.RADIX, 'build', 'sample', '.cursus_dormiens.tmp.sh.probatio.txt')),
-          'partitio: effusus crudus in build/sample')
-finally:
-    os.unlink(scriptum)
+# - sample instrumentum Apple est: alibi praetermittitur, nominatim
+if shutil.which('sample') is None:
+    print('  PRAETERMISSA partitio per sample: instrumentum abest (macOS solum)')
+else:
+    scriptum = os.path.join(silva.RADIX, 'pythonica', '.cursus_dormiens.tmp.sh')
+    open(scriptum, 'w').write("#!/bin/sh\nsleep 3\necho Totalis: 1\necho Conditio: OMNIA PRAETERIERUNT\n")
+    os.chmod(scriptum, 0o755)
     try:
-        os.unlink(os.path.join(silva.RADIX, 'build', 'sample', '.cursus_dormiens.tmp.sh.probatio.txt'))
-    except OSError:
-        pass
+        c = silva.probatio_currere(scriptum, secunda=1, mora=0.2)
+        credo(c.rc == 0 and c.partitio and sum(n for n, _, _ in c.partitio) > 0
+              and 'partitio (folia' in silva.cursus_textus(c),
+              'probatio_currere: partitio sumptum (%s)' % (c.partitio[0][1] if c.partitio else '-'))
+        credo(os.path.exists(os.path.join(silva.RADIX, 'build', 'sample', '.cursus_dormiens.tmp.sh.probatio.txt')),
+              'partitio: effusus crudus in build/sample')
+    finally:
+        os.unlink(scriptum)
+        try:
+            os.unlink(os.path.join(silva.RADIX, 'build', 'sample', '.cursus_dormiens.tmp.sh.probatio.txt'))
+        except OSError:
+            pass
 
 _grex('oraculum md (ambitus ORACULUM_* involutus)')
 # suita md gradus est (cursores ad gradus T4): oraculum cursum COGIT

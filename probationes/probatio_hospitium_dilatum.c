@@ -17,22 +17,13 @@
 #include "tcp.h"
 #include "reactor.h"
 #include "hospitium.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/time.h>
 
 #define MAGNUM       (VI * MXXIV * MXXIV)
 #define APEX_MAXIMUS (CCLVI * MXXIV)
-
-interior s64
-_ms_nunc (vacuum)
-{
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
-}
 
 interior vacuum
 _pumpare (
@@ -334,13 +325,13 @@ _sectio_expiratum (CredoContextus* c)
     CREDO_VERUM(hospitium_praebere(h, HTTP_GET, "/mutum", _tardum, &x));
     a = _cliens(c->piscina, hospitium_portus(h));
     CREDO_NECESSE_NON_NIHIL(a);
-    initium = _ms_nunc();
+    initium = fenestra_tempus_ms();
     CREDO_VERUM(_mittere(a, "GET /mutum HTTP/1.1\r\nHost: x\r\n\r\n"));
     CREDO_AEQUALIS_S32((s32)_legere_responsum(h, a, capita, MXXIV,
         NIHIL,
         ZEPHYRUM, CC), ZEPHYRUM);
     CREDO_VERUM(strstr(capita, "503") != NIHIL);
-    CREDO_VERUM(_ms_nunc() - initium < MD);
+    CREDO_VERUM(fenestra_tempus_ms() - initium < MD);
     CREDO_FALSUM(dilatum_valet(x.d));
     CREDO_NIHIL(dilatum_colloquium(x.d));   /* sero: nihil, nulla ruina */
     tcp_claudere(a);
@@ -567,7 +558,9 @@ _sectio_molliter (CredoContextus* c)
     CREDO_NECESSE_NON_NIHIL(a);
     CREDO_VERUM(_mittere(a, "GET /tardum HTTP/1.1\r\nHost: x\r\n\r\n"));
     _pumpare(h, II);
-    hospitium_sistere_molliter(h, MM);
+    /* terminus longus: in Windows connexio ad portum clausum circa duas
+     * secundas repetitur antequam recusatur */
+    hospitium_sistere_molliter(h, XX * M);
     b = _cliens(c->piscina, portus);
     CREDO_NIHIL(b);
     CREDO_AEQUALIS_S32((s32)_legere_responsum(h, a, capita, MXXIV,

@@ -1,0 +1,108 @@
+<interrogationes unitas="statua_pictrix">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw our 3D models with the graphics card?
+    <responsum symbolum="statua_pictrix_creare statua_pictrix_parare statua_pictrix_pingere" via="tools/ambulator.c">Create
+      a StatuaPictrix on a Pictrix (statua_pictrix_creare). Call
+      statua_pictrix_parare once for each model; it uploads geometry
+      and textures. Then, inside a pictrix frame, call
+      statua_pictrix_pingere with the same list of StatuaLocata and
+      the same StatuaOculus the CPU painter
+      statua_scaenam_pingere_oculo takes. Set the target rectangle
+      first with pictrix_visum_ponere if the picture does not fill
+      the window.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens if I draw a model that was never uploaded to the card?
+    <responsum symbolum="statua_pictrix_pingere StatuaPictrixNumeri statua_pictrix_parata" via="probationes/probatio_statua_pictrix.c">It
+      is skipped and counted in StatuaPictrixNumeri.imparatae; the
+      rest of the scene is drawn. statua_pictrix_parata tells you
+      beforehand. Records beyond the limit given at creation are
+      counted in nimiae.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I free the card memory of models when the level changes?
+    <responsum symbolum="statua_pictrix_dimittere statua_pictrix_omnes_dimittere statua_pictrix_destruere" via="tools/ambulator.c">statua_pictrix_dimittere
+      releases one model, statua_pictrix_omnes_dimittere all of them
+      without reading the models (safe after their arena was
+      emptied). Geometry and textures are shared by content, so
+      memory is freed when the last model using it lets go.
+      statua_pictrix_destruere frees everything including the
+      pipelines.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the card picture differ from the CPU picture by a few pixels?
+    <responsum symbolum="statua_pictrix_pingere statua_scaenam_pingere_oculo" via="probationes/probatio_statua_pictrix.c">Both
+      use the same eye, light, shade formula, nearest texel and
+      culling, but the two rasterisers round edges differently. The
+      test allows up to a tenth of the covered pixels for a model;
+      measured differences are 1 to 3 in a hundred, on silhouettes
+      and texel borders.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the 3D scene with real lighting, a sky and tonemapping on the graphics card?
+    <responsum symbolum="statua_pictrix_scaenam_pingere StatuaPictrixLux statua_pictrix_lux_ordinaria" via="tools/ambulator.c">Call
+      statua_pictrix_scaenam_pingere inside a pictrix frame with the
+      same models and eye as statua_pictrix_pingere, plus the
+      rectangle of the window to fill. It draws a sky, the models lit
+      by one sun and a sky/ground ambient in linear light, and
+      tonemaps the result into the rectangle. Pass NIHIL for the
+      light to get a clear day, or fill a StatuaPictrixLux. The sun
+      direction is the eye's lux field. There are no cast shadows
+      yet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn off the sky or the tonemap pass, or look at the depth buffer of the lit renderer?
+    <responsum symbolum="statua_pictrix_ordo STATUA_PICTRIX_TRANSITUS_CAELI STATUA_PICTRIX_META_PROFUNDITATIS" via="tools/ambulator.c">statua_pictrix_ordo
+      gives the frame plan. Use pictrix_ordo_transitum_ponere with
+      STATUA_PICTRIX_TRANSITUS_CAELI, _SCAENAE or _TONI to switch a
+      pass, pictrix_ordo_monstrare with STATUA_PICTRIX_META_LUCIS or
+      _PROFUNDITATIS to show a target, and pictrix_ordo_transitus_ms
+      for the card time of each pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>does the graphics card renderer batch repeated models into instanced draws?
+    <responsum symbolum="StatuaPictrixNumeri statua_pictrix_pingere" via="lib/statua_pictrix.worklog.md">Yes.
+      Visible parts are sorted by cull mode, model and part, and
+      equal ones become one instanced draw record. StatuaPictrixNumeri
+      reports parts (pictiones) and records (coacervatae). It only
+      helps when the same Statua is placed several times; a level
+      delivered as one big model has nothing to group.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn sun shadows on or off in the graphics card renderer?
+    <responsum symbolum="StatuaPictrixLux statua_pictrix_lux_ordinaria STATUA_PICTRIX_TRANSITUS_UMBRARUM" via="lib/statua_pictrix.worklog.md">Set
+      StatuaPictrixLux.umbrarum_distantia: 0 means no shadows, a
+      positive value is the half side of the shadowed square around
+      the eye (the default light uses 36). To switch them off for
+      debugging, disable the pass named "umbrae" in the plan from
+      statua_pictrix_ordo; the shadow map then stays empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a model behind the camera still cast a shadow into view?
+    <responsum symbolum="statua_pictrix_scaenam_pingere StatuaPictrixNumeri" via="lib/statua_pictrix.worklog.md">Because
+      shadow casters are collected a second time, against the sun's
+      box, not against what the eye sees. StatuaPictrixNumeri.umbrantes
+      counts them. Emissive materials cast nothing; alpha cut-out
+      casts with its holes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set distance fog in the graphics card renderer?
+    <responsum symbolum="StatuaPictrixLux STATUA_PICTRIX_TRANSITUS_NEBULAE" via="lib/statua_pictrix.worklog.md">Through
+      StatuaPictrixLux: nebula is the colour, nebulae_densitas the
+      density per unit of distance (0 = no fog, the pass is skipped),
+      nebulae_casus how fast it thins with height and
+      nebulae_altitudo the height where the density applies. The sky
+      is not fogged. It is absorption toward one colour, not light
+      shafts.</responsum>
+  </interrogatio>
+
+</interrogationes>

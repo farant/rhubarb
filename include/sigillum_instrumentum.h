@@ -10,7 +10,8 @@
  *
  * Plagula quae legi nequit in nuntio nominatur, ceterae sigillantur,
  * reditus NON (ut shasum). Via quae '\\' aut lineam novam continet
- * recusatur: shasum eam aliter scribit, et linea ambigua esset.
+ * recusatur: shasum eam aliter scribit, et linea ambigua esset. Cum
+ * '-nudum' via non scribitur, ergo admittitur (viae Windows).
  *
  * SHA-1 et MD5 non ad securitatem: manifestum Google (NDK), claviarium
  * Apple, claves memoriarum. */

@@ -3,6 +3,7 @@
     <via (>include
     <via (>materia/fontes
     <via (>toml/fontes
+    <via (>umbrator/fontes
     <via (>probationes
     <via (>book_assets
     <via (>probationes/vitrea_assets
@@ -103,6 +104,15 @@
     <regula obiectum="auditus_macos">
       <vexillum! (>-framework AudioToolbox
       <vexillum! (>-framework CoreAudio
+    </regula>
+    <regula obiectum="umbrator_metal_machina_macos">
+      <vexillum! (>-framework Metal
+      <vexillum! (>-framework Foundation
+    </regula>
+    <regula obiectum="pictrix_macos">
+      <vexillum! (>-framework Metal
+      <vexillum! (>-framework QuartzCore
+      <vexillum! (>-framework Cocoa
     </regula>
     <regula obiectum="moderamen_fons_macos">
       <vexillum! (>-framework GameController

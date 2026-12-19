@@ -18,9 +18,9 @@
 #include "xar.h"
 #include "cives.h"
 #include "credentialia.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
 
 #define VICES_MAXIMAE (C * M)
 #define TESSERA_BONA  "tessera-bona"
@@ -31,15 +31,6 @@ interior s64
 _nunc (vacuum)
 {
     redde g_nunc;
-}
-
-interior s64
-_ms_vera (vacuum)
-{
-    structura timeval tv;
-
-    (vacuum)gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
 }
 
 interior chorda
@@ -393,16 +384,17 @@ _sectio_frenum (CredoContextus* c)
     /* mora: vocatio statim redit, reditus post timer (CCL ms) */
     memset(&e, ZEPHYRUM, magnitudo(e));
     e.p   = p;
-    ante  = _ms_vera();
+    ante  = fenestra_tempus_ms();
     i     = credentialia_verificare(m.cr, _c("fran", p),
         _c(TESSERA_BONA,
         p), _c("10.0.0.1", p), _verificatio_venit, &e);
-    post_vocationem = _ms_vera() - ante;
+    post_vocationem = fenestra_tempus_ms() - ante;
     CREDO_AEQUALIS_S32((s32)i, (s32)CREDENTIALIA_COEPTUM);
     CREDO_AEQUALIS_I32(e.verificationes, ZEPHYRUM);
     CREDO_MINOR_S32((s32)post_vocationem, L);
     CREDO_VERUM(_currere(m.r, &e.verificationes, I));
-    CREDO_MAIOR_AUT_AEQUALIS_S32((s32)(_ms_vera() - ante), CCXL);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(
+        (s32)(fenestra_tempus_ms() - ante), CCXL);
     /* successus frenum purgat; deinde falsa usque ad recusationem */
     CREDO_VERUM(e.bona);
     per (k = ZEPHYRUM; k < IV; k++)

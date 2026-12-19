@@ -1,0 +1,164 @@
+<interrogationes unitas="pictrix">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a frame with the graphics card in a window?
+    <responsum symbolum="pictrix_creare pictrix_quadrum_incipere pictrix_tabulam_pingere pictrix_praesentare pictrix_destruere" via="tools/pictrix_specimen.c">Create
+      the window as usual, then pictrix_creare(piscina, fenestra,
+      optiones). Each frame: pictrix_quadrum_incipere(p, color) fits
+      the target to the window and clears it (FALSUM means skip this
+      frame, for example a minimised window); draw; optionally
+      pictrix_tabulam_pingere(p, tabula, VERUM) to lay the 2D pixel
+      table over the picture using its alpha; then
+      pictrix_praesentare(p). At the end pictrix_destruere(p) returns
+      the number of card objects still alive, which should be zero.
+      Do not also call fenestra_praesentare_pixela on that window.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens on Linux?
+    <responsum symbolum="pictrix_creare" via="lib/pictrix_posix.c">pictrix_creare
+      returns NIHIL and every other call refuses quietly, so a
+      program falls back to fenestra_praesentare_pixela. Windows
+      (lib/pictrix_windows.c, Direct3D 11) and macOS
+      (lib/pictrix_macos.m, Metal) have a body.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test card drawing without a graphics card?
+    <responsum symbolum="PictrixOptiones pictrix_quadrum_legere pictrix_monita" via="probationes/probatio_pictrix.c">Set
+      optiones.mollis: Windows then uses its software device, which
+      gives the same pixels on any machine. Draw, then call
+      pictrix_quadrum_legere before pictrix_praesentare to get the
+      frame back as RGBA pixels, top line first. Set optiones.vigil
+      as well and require pictrix_monita(p) to be zero: that counts
+      the warnings and errors of the system's own checker.
+      pictrix_vigilat says whether the checker is installed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the colours here screen bytes and not linear light?
+    <responsum symbolum="pictrix_tabulam_pingere pictrix_quadrum_incipere" via="lib/pictrix_windows.c">So
+      that the 2D pixel table (text, panes) reaches the screen byte
+      for byte, exactly as fenestra_praesentare_pixela shows it. The
+      lit 3D picture will be drawn in linear light into its own
+      target and encoded when it is copied here.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw geometry with the graphics card?
+    <responsum symbolum="pictrix_copiam_creare pictrix_texturam_creare pictrix_apparatum_creare PictrixPictio pictrix_pingere" via="tools/pictrix_specimen.c">Create
+      the resources once: vertex and index buffers with
+      pictrix_copiam_creare, textures with pictrix_texturam_creare,
+      and an apparatus (shaders, vertex layout, blend, depth and
+      face mode) with pictrix_apparatum_creare. Each frame fill an
+      array of PictrixPictio records, one per draw, and hand it to
+      pictrix_pingere between pictrix_quadrum_incipere and
+      pictrix_praesentare. A record names everything it needs;
+      nothing carries over from the record before it, and an empty
+      texture slot reads as white.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pass values such as a matrix or a colour to a shader?
+    <responsum symbolum="PictrixPictio pictrix_copiam_renovare PICTRIX_COPIA_PARAMETRORUM" via="probationes/probatio_pictrix.c">As
+      blocks, never by name. Values that differ for each draw go in
+      a struct pointed to by propria and propria_mensura of the
+      record; the shader reads them as cbuffer register b3. Values
+      shared by many draws go in a buffer of kind
+      PICTRIX_COPIA_PARAMETRORUM (size a multiple of 16), named in
+      trunci[0] (per frame, b0), trunci[1] (per pass, b1) or
+      trunci[2] (per material, b2), and updated with
+      pictrix_copiam_renovare if it was created mutabilis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens if I draw with a buffer or texture I already freed?
+    <responsum symbolum="pictrix_errores pictrix_error_ultimus pictrix_pingere" via="lib/pictrix_windows.c">That
+      one draw is skipped, the others are drawn, and the mistake is
+      counted: pictrix_errores gives the count and
+      pictrix_error_ultimus the text of the last one. A handle holds
+      a slot number and a generation (ansae.h), so a freed handle
+      stays invalid even after its slot is given to something else.
+      pictrix_pingere returns how many records it drew.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which graphics resources I forgot to free?
+    <responsum symbolum="pictrix_res_vivae pictrix_rem_vivam_legere pictrix_destruere" via="probationes/probatio_pictrix.c">pictrix_res_vivae
+      counts the resources you created and have not freed, and
+      pictrix_rem_vivam_legere(p, n, meta, capacitas) writes the kind
+      and name of the n-th one, for example "textura: statua:
+      textura". pictrix_destruere frees what is left and adds their
+      number to its result, so a result of zero means nothing was
+      forgotten.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I measure how long the graphics card spends on part of a frame?
+    <responsum symbolum="pictrix_horologium_incipere pictrix_horologium_finire pictrix_horologium_ms" via="tools/pictrix_specimen.c">Call
+      pictrix_horologium_incipere(p, locus) before the draws and
+      pictrix_horologium_finire(p, locus) after them, with a slot
+      number below PICTRIX_HOROLOGIA. pictrix_horologium_ms(p,
+      locus) then gives the card's own time in milliseconds for the
+      latest frame that has been answered, a few frames late, or a
+      negative number if there is no answer yet. Slots do not nest
+      and each is used once a frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the depth buffer cleared to zero and nearer things given larger depth?
+    <responsum symbolum="PictrixProfunditas pictrix_quadrum_incipere" via="lib/pictrix_windows.c">Reversed
+      depth: with a floating-point depth buffer it spreads precision
+      evenly over distance, so far things do not flicker. The
+      shader must output z = w for the near plane and z = 0 for the
+      far one. stereometria_perspectiva gives the other convention;
+      stereometria_perspectiva_inversa gives this one, with no far
+      plane.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw with the graphics card into only part of the window?
+    <responsum symbolum="pictrix_visum_ponere pictrix_tabulae_locus" via="tools/ambulator.c">Call
+      pictrix_visum_ponere(p, x, y, latitudo, altitudo) after
+      pictrix_quadrum_incipere and before pictrix_pingere. It is
+      clamped to the target and forgotten at the next frame. If you
+      know the rectangle in pixels of the 2D table, not of the
+      window, convert it first with pictrix_tabulae_locus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render into an offscreen texture instead of the window?
+    <responsum symbolum="pictrix_metam_creare pictrix_metam_ponere PictrixMetaForma" via="lib/pictrix_ordo.c">pictrix_metam_creare
+      makes a texture that can be drawn into (8-bit colour, float
+      colour or depth). pictrix_metam_ponere inside a frame makes
+      pictrix_pingere draw into it; pass two zero handles to go back
+      to the window. Afterwards use the handle as an ordinary texture
+      in a draw record. For more than one or two targets use
+      pictrix_ordo, which also clears and times them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw many copies of one mesh in a single draw call?
+    <responsum symbolum="PictrixAttributum PictrixPictio PictrixApparatusDescriptio" via="lib/statua_pictrix.c">Mark
+      attributes as per-instance in the pipeline description
+      (PictrixAttributum.instantiae, gressus_instantiae), put the
+      per-instance data in a vertex buffer, and set instantiae,
+      instantia_prima and instantiarum in the draw record.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>is it safe to release a graphics card resource in the middle of a frame?
+    <responsum symbolum="pictrix_solvendae pictrix_texturam_solvere pictrix_copiam_solvere" via="probationes/probatio_pictrix.c">Yes.
+      The handle stops working at once, but the card object is kept
+      until the frame is presented, so records already submitted
+      still draw. pictrix_solvendae says how many are waiting.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get alpha cut-out in a depth-only pass?
+    <responsum symbolum="PictrixApparatusDescriptio pictrix_metam_ponere" via="lib/pictrix.worklog.md">Create
+      the pipeline with sine_colore set and give it a pixel shader
+      that returns nothing and only clips. A depth-only pass removes
+      the pixel shader of every other pipeline.</responsum>
+  </interrogatio>
+
+</interrogationes>

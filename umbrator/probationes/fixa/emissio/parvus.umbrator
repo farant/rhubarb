@@ -1,0 +1,34 @@
+truncus Propria : propria {
+    f4 color;
+    m4 forma;
+}
+textura2 imago : 0;
+captor proximus : 1;
+structura Vertex {
+    f2 uv;
+    f4 locus : positio;
+    f3 nor;
+}
+
+/* commentum */
+vertex Vertex vertices (f3 p, f2 uv)
+{
+    Vertex v;
+
+    v.locus = propria.forma * f4(p, 1);
+    v.uv = uv * 2;
+    v.nor = -p;
+    redde v;
+}
+pixelum f4 pixela (Vertex v)
+{
+    f4 c = lege(imago, proximus, v.uv);
+    si (c.a < 0.5) { excide; }
+    alioquin si (c.a > 2.0)
+    {
+        c.a = 1;
+    }
+    redde misce(c,
+        propria.color,
+        0.5);
+}

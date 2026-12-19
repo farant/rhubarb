@@ -1,0 +1,2 @@
+includere "a.umbrator"
+f32 imus_gradus (f32 x) { redde x; }

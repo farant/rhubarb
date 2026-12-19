@@ -1859,6 +1859,7 @@ _inscriptionem_progredi (
      PetitioInscriptionis  genus;
                       i32  status;
                    chorda  corpus;
+                   chorda  numerus;
                 character  pendens[CXXVIII];
 
     ci             = (CommunioInscriptio*)datum;
@@ -1891,8 +1892,12 @@ _inscriptionem_progredi (
                 frange;
             }
             ci->incepta = _nunc_ms();
-            sprintf(pendens, "{\"aditus\":\"%s\",\"incepta_ms\":%ld}",
-                ci->aditus, (longus)ci->incepta);
+            /* chorda_ex_s64, non '%ld': longus in Windows XXXII
+             * bitorum est et millisecundas truncat */
+            numerus = chorda_ex_s64(ci->incepta, ci->scheda);
+            sprintf(pendens, "{\"aditus\":\"%s\",\"incepta_ms\":%.*s}",
+                ci->aditus, (integer)numerus.mensura,
+                (constans character*)numerus.datum);
             _pendens_scribere(ci->volumen, pendens, ci->scheda);
             _gradum_ponere(ci, INSCRIPTIO_EXSPECTAT);
             _inscriptionis_horam_ponere(ci, ci->mora);

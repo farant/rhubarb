@@ -19,6 +19,7 @@
 #include "statua_pictura.h"
 #include "sigillum.h"
 #include "credo.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -717,6 +718,7 @@ _scaenam_pingere (
         statua_positura(statuae[k], -I, 0.0f, m);
         l[k].statua    = statuae[k];
         l[k].matrices  = m;
+        l[k].sphaerae  = NIHIL;
         l[k].locatio   = locationes ? locationes[k]
             : stereometria_identitas();
     }
@@ -1001,6 +1003,7 @@ _sectio_scaena_vacua (
     memset(l, ZEPHYRUM, magnitudo(l));
     l[ZEPHYRUM].statua    = s;
     l[ZEPHYRUM].matrices  = m;
+    l[ZEPHYRUM].sphaerae  = NIHIL;
     l[ZEPHYRUM].locatio   = stereometria_identitas();
     memset(&visus, ZEPHYRUM, magnitudo(visus));
     visus.pixela_per_unitatem = 10.0f;
@@ -1070,6 +1073,7 @@ _sectio_scaena_fixa (
     statua_positura(s, -I, 0.0f, m);
     l.statua    = s;
     l.matrices  = m;
+    l.sphaerae  = NIHIL;
     l.locatio   = stereometria_identitas();
     memset(&visus, ZEPHYRUM, magnitudo(visus));
     visus.gyrus                = 45.0f;
@@ -1101,6 +1105,790 @@ _sectio_scaena_fixa (
     CREDO_VERUM (strcmp(hex, DIGESTUM_SCAENAE) == ZEPHYRUM);
 }
 
+
+/* ==================================================
+ * Scaena perspectiva: oculus liber
+ * ================================================== */
+
+interior StatuaOculus
+_oculus (
+    f32 x,
+    f32 y,
+    f32 z,
+    f32 gyrus,
+    f32 inclinatio)
+{
+    StatuaOculus o;
+
+    memset(&o, ZEPHYRUM, magnitudo(o));
+    o.locus       = stereometria_vector(x, y, z);
+    o.gyrus       = gyrus;
+    o.inclinatio  = inclinatio;
+    o.campus      = 90.0f;
+    o.prope       = 0.1f;
+    redde o;
+}
+
+/* vector spatii oculi in directionem mundi (rotatio inversa) */
+interior StereometriaVector
+_ex_oculo (
+    constans StatuaOculus* o,
+                      f32  x,
+                      f32  y,
+                      f32  z)
+{
+    redde stereometria_punctum_transformare(stereometria_multiplicare(
+        stereometria_rotatio_y(-o->gyrus * STEREOMETRIA_PI / 180.0f),
+        stereometria_rotatio_x(-o->inclinatio * STEREOMETRIA_PI
+            / 180.0f)), stereometria_vector(x, y, z), NIHIL);
+}
+
+interior StatuaScaenaPictura
+_oculo_pingere_modo (
+                 CredoContextus* c,
+                         Statua* constans* statuae,
+    constans StereometriaMatrix* locationes,
+                            i32  numerus,
+          constans StatuaOculus* oculus,
+                            i32  latitudo,
+                            i32  altitudo,
+                            b32  sphaeris)
+{
+           StatuaLocata* l;
+    StatuaScaenaPictura  p;
+     StereometriaMatrix* m;
+                    i32  k;
+
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    l = (StatuaLocata*)_locus(c, (numerus
+        + I) * magnitudo(StatuaLocata));
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        m = (StereometriaMatrix*)_locus(c,
+            (statuae[k]->nodorum + I) * magnitudo(StereometriaMatrix));
+        statua_positura(statuae[k], -I, 0.0f, m);
+        l[k].statua    = statuae[k];
+        l[k].matrices  = m;
+        l[k].sphaerae  = sphaeris
+            ? statua_sphaerae_partium(statuae[k], c->piscina) : NIHIL;
+        l[k].locatio   = locationes ? locationes[k]
+            : stereometria_identitas();
+    }
+    CREDO_VERUM (statua_scaenam_pingere_oculo(l, numerus, oculus,
+        latitudo, altitudo, &p, c->piscina));
+    redde p;
+}
+
+interior StatuaScaenaPictura
+_oculo_pingere (
+                 CredoContextus* c,
+                         Statua* constans* statuae,
+    constans StereometriaMatrix* locationes,
+                            i32  numerus,
+          constans StatuaOculus* oculus,
+                            i32  latitudo,
+                            i32  altitudo)
+{
+    redde _oculo_pingere_modo(c, statuae, locationes, numerus, oculus,
+        latitudo, altitudo, FALSUM);
+}
+
+interior StereometriaMatrix
+_scala (
+    StereometriaVector scala)
+{
+    redde stereometria_ex_trs(stereometria_vector(0.0f, 0.0f, 0.0f),
+        stereometria_quaternio_identitas(), scala);
+}
+
+interior StereometriaMatrix
+_rotatio_z (
+    f32 angulus)
+{
+    StereometriaQuaternio q;
+
+    q.x = 0.0f;
+    q.y = 0.0f;
+    q.z = (f32)sin((f64)angulus * 0.5);
+    q.w = (f32)cos((f64)angulus * 0.5);
+    redde stereometria_ex_trs(stereometria_vector(0.0f, 0.0f, 0.0f), q,
+        stereometria_vector(1.0f, 1.0f, 1.0f));
+}
+
+/* picturae duae in omni pixelo conveniunt */
+interior b32
+_picturae_eaedem (
+    constans StatuaScaenaPictura* a,
+    constans StatuaScaenaPictura* b)
+{
+    memoriae_index pixela = (memoriae_index)a->latitudo * a->altitudo;
+
+    redde a->latitudo == b->latitudo && a->altitudo == b->altitudo
+        && memcmp(a->rgba, b->rgba, pixela * IV) == ZEPHYRUM
+        && memcmp(a->tectum, b->tectum, pixela) == ZEPHYRUM
+        && memcmp(a->profunditas, b->profunditas,
+               pixela * magnitudo(f32)) == ZEPHYRUM;
+}
+
+/* pixela tecta in rectangulo [x0, x1) x [y0, y1); *extra = tecta
+ * extra id */
+interior i32
+_tecta_in (
+    constans StatuaScaenaPictura* p,
+                             i32  x0,
+                             i32  y0,
+                             i32  x1,
+                             i32  y1,
+                             i32* extra)
+{
+    i32 intra = ZEPHYRUM;
+    i32 x;
+    i32 y;
+
+    *extra = ZEPHYRUM;
+    per (y = ZEPHYRUM; y < p->altitudo; y++)
+    {
+        per (x = ZEPHYRUM; x < p->latitudo; x++)
+        {
+            si (!p->tectum[(memoriae_index)y * p->latitudo + x])
+            {
+                perge;
+            }
+            si (x >= x0 && x < x1 && y >= y0 && y < y1)
+            {
+                intra++;
+            }
+            alioquin
+            {
+                (*extra)++;
+            }
+        }
+    }
+    redde intra;
+}
+
+/* quadratum lateris II, oculus V ante, campus XC: dimidium latus =
+ * XXXII / V = 6.4 pixela -> centra XXVI..XXXVII tecta, XII per latus.
+ * Pictura latior: campus verticalis idem, mensura eadem */
+interior vacuum
+_sectio_oculus_quadratum (
+    CredoContextus* c)
+{
+                 Statua* s = _statuam_parare(c, I, Z_UNUM);
+           StatuaOculus  o = _oculus(0.0f, 0.0f, 5.0f, 0.0f, 0.0f);
+    StatuaScaenaPictura  p;
+    StatuaScaenaPictura  q;
+                    i32  extra;
+
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    p = _oculo_pingere(c, &s, NIHIL, I, &o, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (_tecta_in(&p, XXVI, XXVI, XXXVIII, XXXVIII,
+        &extra), XII * XII);
+    CREDO_AEQUALIS_I32 (extra, ZEPHYRUM);
+    CREDO_F32_PROXIMUS (p.profunditas[XXXII * LXIV + XXXII], 5.0f,
+        0.001f);
+    CREDO_F32_PROXIMUS (p.profunditas[XXVI * LXIV + XXXVII], 5.0f,
+        0.001f);
+    CREDO_VERUM (p.profunditas[ZEPHYRUM] > 1.0e20f);
+    CREDO_AEQUALIS_I32 (p.rgba[ZEPHYRUM], 255);
+    /* determinatum */
+    q = _oculo_pingere(c, &s, NIHIL, I, &o, LXIV, LXIV);
+    CREDO_VERUM (memcmp(p.rgba, q.rgba, LXIV * LXIV * IV) == ZEPHYRUM);
+    CREDO_VERUM (memcmp(p.profunditas, q.profunditas,
+        LXIV * LXIV * magnitudo(f32)) == ZEPHYRUM);
+    /* pictura CXXVIII x LXIV */
+    q = _oculo_pingere(c, &s, NIHIL, I, &o, CXXVIII, LXIV);
+    CREDO_AEQUALIS_I32 (_tecta_in(&q, LVIII, XXVI, LXX, XXXVIII,
+        &extra), XII * XII);
+    CREDO_AEQUALIS_I32 (extra, ZEPHYRUM);
+    /* campus angustior: maius. tan(22.5) = 0.4142: dimidium latus
+     * 15.45 -> centra XVII..XLVI, XXX per latus */
+    o.campus  = 45.0f;
+    q         = _oculo_pingere(c, &s, NIHIL, I, &o, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (_tecta_in(&q, XVII, XVII, XLVII, XLVII,
+        &extra), XXX * XXX);
+    CREDO_AEQUALIS_I32 (extra, ZEPHYRUM);
+}
+
+/* gyrus et inclinatio: punctum in axe visus in medium cadit; +x
+ * oculi dextrorsum, +y sursum; pictura cum proiectione convenit */
+interior vacuum
+_sectio_oculus_directio (
+    CredoContextus* c)
+{
+                 Statua* s = _statuam_parare(c, I, Z_UNUM);
+           StatuaOculus  o = _oculus(3.0f, 2.0f, 7.0f, 40.0f, 25.0f);
+     StereometriaVector  ante;
+     StereometriaMatrix  locatio;
+    StatuaScaenaPictura  p;
+                    f32  x = 0.0f;
+                    f32  y = 0.0f;
+                    f32  d = 0.0f;
+
+    s->materiae[ZEPHYRUM].bilateralis = VERUM;
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    ante = stereometria_addere(o.locus, _ex_oculo(&o, 0.0f, 0.0f,
+        -4.0f));
+    CREDO_VERUM (statua_oculus_proicere(&o, LXIV, LXIV, ante, &x, &y,
+        &d));
+    CREDO_F32_PROXIMUS (x, 32.0f, 0.001f);
+    CREDO_F32_PROXIMUS (y, 32.0f, 0.001f);
+    CREDO_F32_PROXIMUS (d, 4.0f, 0.001f);
+    CREDO_VERUM (statua_oculus_proicere(&o, LXIV, LXIV,
+        stereometria_addere(o.locus, _ex_oculo(&o, 1.0f, 0.0f, -4.0f)),
+        &x, &y, &d));
+    CREDO_F32_PROXIMUS (x, 40.0f, 0.001f);
+    CREDO_F32_PROXIMUS (y, 32.0f, 0.001f);
+    CREDO_VERUM (statua_oculus_proicere(&o, LXIV, LXIV,
+        stereometria_addere(o.locus, _ex_oculo(&o, 0.0f, 1.0f, -4.0f)),
+        &x, &y, &d));
+    CREDO_F32_PROXIMUS (x, 32.0f, 0.001f);
+    CREDO_F32_PROXIMUS (y, 24.0f, 0.001f);
+    /* gyrus 0, inclinatio 0: ad -z; inclinatio positiva deorsum */
+    ante = _ex_oculo(&o, 0.0f, 0.0f, -1.0f);
+    CREDO_VERUM (ante.y < -0.4f && ante.y > -0.45f);
+    /* quadratum in eo puncto: medium picturae tegit, distantia IV
+     * (centrum pixeli dimidio pixelo a medio abest, planum obliquum) */
+    locatio = stereometria_translatio(stereometria_addere(o.locus,
+        _ex_oculo(&o, 0.0f, 0.0f, -4.0f)));
+    p = _oculo_pingere(c, &s, &locatio, I, &o, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (p.tectum[XXXII * LXIV + XXXII], I);
+    CREDO_F32_PROXIMUS (p.profunditas[XXXII * LXIV + XXXII], 4.0f,
+        0.15f);
+    CREDO_AEQUALIS_I32 (p.tectum[ZEPHYRUM], ZEPHYRUM);
+}
+
+/* duae statuae: index in tecto, propior vincit, ordo nihil mutat */
+interior vacuum
+_sectio_oculus_tectum (
+    CredoContextus* c)
+{
+                 Statua* statuae[II];
+                 Statua* inversae[II];
+     StereometriaMatrix  locationes[II];
+     StereometriaMatrix  locationes_inversae[II];
+           StatuaOculus  o = _oculus(0.0f, 0.0f, 5.0f, 0.0f, 0.0f);
+    StatuaScaenaPictura  p;
+    StatuaScaenaPictura  q;
+
+    statuae[ZEPHYRUM] = _statuam_parare(c, I, Z_UNUM);
+    statuae[I] = _statuam_parare(c, I, Z_UNUM);
+    statuae[I]->materiae[ZEPHYRUM].color[I] = 0.0f;
+    statuae[I]->materiae[ZEPHYRUM].color[II] = 0.0f;
+    CREDO_NECESSE (statua_finire(statuae[ZEPHYRUM], c->piscina));
+    CREDO_NECESSE (statua_finire(statuae[I], c->piscina));
+    locationes[ZEPHYRUM]  = stereometria_identitas();
+    locationes[I]         = stereometria_translatio(
+        stereometria_vector(1.0f, 0.0f, -1.0f));
+    /* prima x in [25.6, 38.4); altera (distantia VI) in [32, 42.67) */
+    p = _oculo_pingere(c, statuae, locationes, II, &o, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (p.tectum[XXXII * LXIV + XXX], I);
+    CREDO_AEQUALIS_I32 (p.tectum[XXXII * LXIV + XXXV], I);
+    CREDO_AEQUALIS_I32 (p.tectum[XXXII * LXIV + XL], II);
+    CREDO_AEQUALIS_I32 (p.tectum[XXXII * LXIV + XLV], ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (p.rgba[(XXXII * LXIV + XXXV) * IV + I], 255);
+    CREDO_AEQUALIS_I32 (p.rgba[(XXXII * LXIV + XL) * IV + I],
+        ZEPHYRUM);
+    CREDO_F32_PROXIMUS (p.profunditas[XXXII * LXIV + XXXV], 5.0f,
+        0.001f);
+    CREDO_F32_PROXIMUS (p.profunditas[XXXII * LXIV + XL], 6.0f,
+        0.001f);
+    inversae[ZEPHYRUM]             = statuae[I];
+    inversae[I]                    = statuae[ZEPHYRUM];
+    locationes_inversae[ZEPHYRUM]  = locationes[I];
+    locationes_inversae[I]         = locationes[ZEPHYRUM];
+    q = _oculo_pingere(c, inversae, locationes_inversae, II, &o, LXIV,
+        LXIV);
+    CREDO_VERUM (memcmp(p.rgba, q.rgba, LXIV * LXIV * IV) == ZEPHYRUM);
+    CREDO_VERUM (memcmp(p.profunditas, q.profunditas,
+        LXIV * LXIV * magnitudo(f32)) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (q.tectum[XXXII * LXIV + XL], I);
+    CREDO_AEQUALIS_I32 (q.tectum[XXXII * LXIV + XXXV], II);
+}
+
+/* post oculum nihil; quadratum quod planum propinquum secat ex parte
+ * pingitur, in latere uno picturae */
+interior vacuum
+_sectio_oculus_prope (
+    CredoContextus* c)
+{
+                 Statua* s = _statuam_parare(c, I, Z_UNUM);
+           StatuaOculus  o = _oculus(0.0f, 0.0f, -5.0f, 0.0f, 0.0f);
+    StatuaScaenaPictura  p;
+                    i32  extra;
+                    i32  sinistra;
+                    f32  x = -1.0f;
+                    f32  y = -1.0f;
+                    f32  d = -1.0f;
+
+    s->materiae[ZEPHYRUM].bilateralis = VERUM;
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    p = _oculo_pingere(c, &s, NIHIL, I, &o, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (_tecta_in(&p, ZEPHYRUM, ZEPHYRUM, LXIV, LXIV,
+        &extra), ZEPHYRUM);
+    CREDO_FALSUM (statua_oculus_proicere(&o, LXIV, LXIV,
+        stereometria_vector(0.0f, 0.0f, 0.0f), &x, &y, &d));
+    CREDO_F32_PROXIMUS (x, -1.0f, 0.0f);
+    CREDO_F32_PROXIMUS (d, -1.0f, 0.0f);
+    /* oculus iuxta planum quadrati, secundum id spectans */
+    o         = _oculus(0.0f, 0.0f, 0.3f, 90.0f, 0.0f);
+    p         = _oculo_pingere(c, &s, NIHIL, I, &o, LXIV, LXIV);
+    sinistra  = _tecta_in(&p, ZEPHYRUM, ZEPHYRUM, XXXII, LXIV, &extra);
+    CREDO_VERUM (sinistra + extra > C);
+    CREDO_VERUM (sinistra == ZEPHYRUM || extra == ZEPHYRUM);
+}
+
+/* lux mundi: facies eandem claritatem tenet dum oculus vertitur; lux
+ * visui affixa (vector nullus) cum oculo mutatur */
+interior vacuum
+_sectio_oculus_lux (
+    CredoContextus* c)
+{
+                 Statua* s = _statuam_parare(c, I, Z_UNUM);
+           StatuaOculus  a = _oculus(0.0f, 0.0f, 5.0f, 0.0f, 0.0f);
+           StatuaOculus  b = _oculus(0.0f, 0.0f, 0.0f, 40.0f, 0.0f);
+    StatuaScaenaPictura  p;
+    StatuaScaenaPictura  q;
+         memoriae_index  medium = (XXXII * LXIV + XXXII) * IV;
+
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    b.locus        = _ex_oculo(&b, 0.0f, 0.0f, 5.0f);
+    a.illuminatum  = VERUM;
+    b.illuminatum  = VERUM;
+    /* lux a fronte: claritas plena utrimque */
+    a.lux  = stereometria_vector(0.0f, 0.0f, 2.0f);
+    b.lux  = a.lux;
+    p      = _oculo_pingere(c, &s, NIHIL, I, &a, LXIV, LXIV);
+    q      = _oculo_pingere(c, &s, NIHIL, I, &b, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (p.rgba[medium], 255);
+    CREDO_AEQUALIS_I32 (q.rgba[medium], 255);
+    /* lux a latere: fundus solus (0.35 * 255 = 89.25) */
+    a.lux  = stereometria_vector(1.0f, 0.0f, 0.0f);
+    b.lux  = a.lux;
+    p      = _oculo_pingere(c, &s, NIHIL, I, &a, LXIV, LXIV);
+    q      = _oculo_pingere(c, &s, NIHIL, I, &b, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (p.rgba[medium], 89);
+    CREDO_AEQUALIS_I32 (q.rgba[medium], 89);
+    /* visui affixa: oculo verso claritas alia */
+    a.lux  = stereometria_vector(0.0f, 0.0f, 0.0f);
+    b.lux  = a.lux;
+    p      = _oculo_pingere(c, &s, NIHIL, I, &a, LXIV, LXIV);
+    q      = _oculo_pingere(c, &s, NIHIL, I, &b, LXIV, LXIV);
+    CREDO_VERUM (q.tectum[medium / IV] == I);
+    CREDO_VERUM (p.rgba[medium] != q.rgba[medium]);
+    /* non illuminatum: color ut pictus */
+    a.illuminatum  = FALSUM;
+    p              = _oculo_pingere(c, &s, NIHIL, I, &a, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (p.rgba[medium], 255);
+}
+
+interior vacuum
+_sectio_oculus_vacua (
+    CredoContextus* c)
+{
+                 Statua* s = _statuam_parare(c, I, Z_UNUM);
+           StatuaLocata  l;
+           StatuaOculus  o = _oculus(0.0f, 0.0f, 5.0f, 0.0f, 0.0f);
+           StatuaOculus  malus;
+    StatuaScaenaPictura  p;
+     StereometriaMatrix  m[II];
+                    f32  nullum = 0.0f;
+
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    statua_positura(s, -I, 0.0f, m);
+    l.statua    = s;
+    l.matrices  = m;
+    l.sphaerae  = NIHIL;
+    l.locatio   = stereometria_identitas();
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, NIHIL, VIII, VIII,
+        &p, c->piscina));
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &o, VIII, VIII,
+        NIHIL, c->piscina));
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &o, VIII, VIII,
+        &p, NIHIL));
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(NIHIL, I, &o, VIII, VIII,
+        &p, c->piscina));
+    malus        = o;
+    malus.prope  = 0.0f;
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &malus, VIII,
+        VIII, &p, c->piscina));
+    malus         = o;
+    malus.campus  = 0.5f;
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &malus, VIII,
+        VIII, &p, c->piscina));
+    malus.campus  = 171.0f;
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &malus, VIII,
+        VIII, &p, c->piscina));
+    malus          = o;
+    malus.locus.x  = nullum / nullum;
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &malus, VIII,
+        VIII, &p, c->piscina));
+    malus        = o;
+    malus.gyrus  = 1.0f / nullum;
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &malus, VIII,
+        VIII, &p, c->piscina));
+    l.matrices = NIHIL;
+    CREDO_FALSUM (statua_scaenam_pingere_oculo(&l, I, &o, VIII, VIII,
+        &p, c->piscina));
+    l.matrices = m;
+    l.sphaerae = NIHIL;
+    /* pictura vacua; scaena vacua alba */
+    CREDO_VERUM (statua_scaenam_pingere_oculo(&l, I, &o, ZEPHYRUM,
+        VIII, &p, c->piscina));
+    CREDO_VERUM (p.rgba == NIHIL);
+    CREDO_VERUM (statua_scaenam_pingere_oculo(NIHIL, ZEPHYRUM, &o, VIII,
+        VIII, &p, c->piscina));
+    CREDO_AEQUALIS_I32 (p.rgba[ZEPHYRUM], 255);
+    CREDO_AEQUALIS_I32 (p.tectum[XXXVI], ZEPHYRUM);
+}
+
+/* axis visus et lux mundi */
+interior vacuum
+_sectio_oculus_axis (
+    CredoContextus* c)
+{
+    hic_manens constans f32 ANGULI[IV][II] = {
+        { 0.0f, 0.0f }, { 40.0f, 25.0f }, { -130.0f, -60.0f },
+        { 200.0f, 80.0f }
+    };
+                 Statua* s = _statuam_parare(c, I, Z_UNUM);
+           StatuaOculus  o;
+     StereometriaVector  axis;
+     StereometriaMatrix  locatio;
+    StatuaScaenaPictura  p;
+    StatuaScaenaPictura  q;
+    StatuaScaenaPictura  r;
+                    f32  x = 0.0f;
+                    f32  y = 0.0f;
+                    f32  d = 0.0f;
+                    i32  k;
+                    i32  differentia;
+                    i32  maxima_q = ZEPHYRUM;
+                    i32  maxima_r = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        o     = _oculus(3.0f, 2.0f, 7.0f, ANGULI[k][ZEPHYRUM],
+            ANGULI[k][I]);
+        axis  = statua_oculi_axis(o.gyrus, o.inclinatio);
+        CREDO_F32_PROXIMUS (stereometria_longitudo(axis), 1.0f,
+            0.0001f);
+        CREDO_VERUM (statua_oculus_proicere(&o, LXIV, LXIV,
+            stereometria_addere(o.locus, stereometria_scalare(axis,
+                4.0f)), &x, &y, &d));
+        CREDO_F32_PROXIMUS (x, 32.0f, 0.001f);
+        CREDO_F32_PROXIMUS (y, 32.0f, 0.001f);
+        CREDO_F32_PROXIMUS (d, 4.0f, 0.001f);
+    }
+    /* gyrus 0: ad -z; gyrus XC: ad +x; inclinatio XXX: deorsum */
+    axis = statua_oculi_axis(0.0f, 0.0f);
+    CREDO_F32_PROXIMUS (axis.z, -1.0f, 0.0001f);
+    axis = statua_oculi_axis(90.0f, 0.0f);
+    CREDO_F32_PROXIMUS (axis.x, 1.0f, 0.0001f);
+    axis = statua_oculi_axis(0.0f, 30.0f);
+    CREDO_F32_PROXIMUS (axis.y, -0.5f, 0.0001f);
+    /* lux mundi visus (XLV, XXXV) oculo eodem data: ut lux visui
+     * affixa (octetus unus rotundatione differre potest); lux visus
+     * alterius: aliter */
+    s->materiae[ZEPHYRUM].bilateralis = VERUM;
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    o              = _oculus(3.0f, 2.0f, 7.0f, 45.0f, 35.0f);
+    o.illuminatum  = VERUM;
+    locatio        = stereometria_multiplicare(
+        stereometria_translatio(stereometria_addere(o.locus,
+            stereometria_scalare(statua_oculi_axis(45.0f, 35.0f),
+                4.0f))),
+        stereometria_rotatio_y(0.5f));
+    p      = _oculo_pingere(c, &s, &locatio, I, &o, LXIV, LXIV);
+    o.lux  = statua_lux_mundi(45.0f, 35.0f);
+    q      = _oculo_pingere(c, &s, &locatio, I, &o, LXIV, LXIV);
+    o.lux  = statua_lux_mundi(0.0f, 0.0f);
+    r      = _oculo_pingere(c, &s, &locatio, I, &o, LXIV, LXIV);
+    CREDO_VERUM (p.tectum[XXXII * LXIV + XXXII]);
+    per (k = ZEPHYRUM; k < LXIV * LXIV * IV; k++)
+    {
+        differentia = (i32)(p.rgba[k] > q.rgba[k]
+            ? p.rgba[k] - q.rgba[k] : q.rgba[k] - p.rgba[k]);
+        si (differentia > maxima_q)
+        {
+            maxima_q = differentia;
+        }
+        differentia = (i32)(p.rgba[k] > r.rgba[k]
+            ? p.rgba[k] - r.rgba[k] : r.rgba[k] - p.rgba[k]);
+        si (differentia > maxima_r)
+        {
+            maxima_r = differentia;
+        }
+    }
+    CREDO_MINOR_AUT_AEQUALIS_I32 (maxima_q, I);
+    CREDO_MAIOR_I32 (maxima_r, V);
+}
+
+/* sphaerae partium, et partes extra visum praeteritae: pictura eadem
+ * manet */
+interior vacuum
+_sectio_oculus_sphaerae (
+    CredoContextus* c)
+{
+    hic_manens constans f32  Z_DUO[II] = { 0.0f, -3.0f };
+    hic_manens constans f32  Z_LONGE[II] = { 0.0f, -50.0f };
+                     Statua* s = _statuam_parare(c, II, Z_DUO);
+                     Statua* unum = _statuam_parare(c, I, Z_UNUM);
+                     Statua* bina = _statuam_parare(c, II, Z_LONGE);
+                     Statua* novem[IX];
+              StatuaSphaera* sphaerae;
+         StereometriaMatrix  locationes[IX];
+         StereometriaMatrix  locatio;
+               StatuaOculus  o;
+        StatuaScaenaPictura  p;
+        StatuaScaenaPictura  q;
+                        f32  angulus;
+                        i32  extra;
+                        i32  praeteritae  = ZEPHYRUM;
+                        i32  pictae       = ZEPHYRUM;
+                        i32  k;
+
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    unum->materiae[ZEPHYRUM].bilateralis = VERUM;
+    CREDO_NECESSE (statua_finire(unum, c->piscina));
+    CREDO_VERUM (statua_sphaerae_partium(NIHIL, c->piscina) == NIHIL);
+    CREDO_VERUM (statua_sphaerae_partium(s, NIHIL) == NIHIL);
+    sphaerae = statua_sphaerae_partium(s, c->piscina);
+    CREDO_NECESSE (sphaerae != NIHIL);
+    CREDO_F32_PROXIMUS (sphaerae[ZEPHYRUM].z, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (sphaerae[ZEPHYRUM].radius, 1.41421f, 0.0001f);
+    CREDO_F32_PROXIMUS (sphaerae[I].x, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (sphaerae[I].y, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (sphaerae[I].z, -3.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (sphaerae[I].radius, 1.41421f, 0.0001f);
+
+    /* oculus in origine ad -z, campus XC, pictura quadrata: latus
+     * dextrum x = -z. Quadratum ad z = -X: sphaera (radius 1.416)
+     * latus tangit cum (x - X) / sqrt(2) = 1.416, id est x = 12.002 */
+    o = _oculus(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    locatio = stereometria_translatio(stereometria_vector(0.0f, 0.0f,
+        -10.0f));
+    p = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+        VERUM);
+    CREDO_AEQUALIS_I32 (p.partes_pictae, I);
+    CREDO_AEQUALIS_I32 (p.partes_praeteritae, ZEPHYRUM);
+    CREDO_VERUM (_tecta_in(&p, ZEPHYRUM, ZEPHYRUM, LXIV, LXIV, &extra)
+        > ZEPHYRUM);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        /* dextrum, sinistrum, summum, imum: ultra latus praeterita,
+         * citra tractata */
+        f32 signum = (k % II) ? -1.0f : 1.0f;
+
+        locatio = stereometria_translatio(k < II
+            ? stereometria_vector(signum * 12.1f, 0.0f, -10.0f)
+            : stereometria_vector(0.0f, signum * 12.1f, -10.0f));
+        p = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+            VERUM);
+        CREDO_AEQUALIS_I32 (p.partes_praeteritae, I);
+        CREDO_AEQUALIS_I32 (p.partes_pictae, ZEPHYRUM);
+        locatio = stereometria_translatio(k < II
+            ? stereometria_vector(signum * 11.9f, 0.0f, -10.0f)
+            : stereometria_vector(0.0f, signum * 11.9f, -10.0f));
+        p = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+            VERUM);
+        CREDO_AEQUALIS_I32 (p.partes_praeteritae, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (p.partes_pictae, I);
+    }
+    /* post oculum: sphaera tota citra planum propinquum (0.1)
+     * praeterita; quae id attingit tractata */
+    locatio = stereometria_translatio(stereometria_vector(0.0f, 0.0f,
+        1.5f));
+    p = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+        VERUM);
+    CREDO_AEQUALIS_I32 (p.partes_praeteritae, I);
+    locatio = stereometria_translatio(stereometria_vector(0.0f, 0.0f,
+        1.2f));
+    p = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+        VERUM);
+    CREDO_AEQUALIS_I32 (p.partes_praeteritae, ZEPHYRUM);
+    /* sine sphaeris nihil praeteritur */
+    p = _oculo_pingere(c, &unum, &locatio, I, &o, LXIV, LXIV);
+    CREDO_AEQUALIS_I32 (p.partes_praeteritae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (p.partes_pictae, I);
+
+    /* scala aequalis IV: quadratum in plano y z, centrum post oculum
+     * (z = III), margo ad z = -I ante oculum pertinet. Sphaera sine
+     * scala (radius 1.4) praeteriretur */
+    o = _oculus(0.3f, 0.0f, 0.0f, 0.0f, 0.0f);
+    locatio = stereometria_multiplicare(
+        stereometria_translatio(stereometria_vector(0.0f, 0.0f, 3.0f)),
+        stereometria_multiplicare(
+            stereometria_rotatio_y(STEREOMETRIA_PI * 0.5f),
+            _scala(stereometria_vector(4.0f, 4.0f,
+                4.0f))));
+    p = _oculo_pingere(c, &unum, &locatio, I, &o, LXIV, LXIV);
+    q = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+        VERUM);
+    CREDO_VERUM (_tecta_in(&p, ZEPHYRUM, ZEPHYRUM, LXIV, LXIV, &extra)
+        > ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (q.partes_pictae, I);
+    CREDO_VERUM (_picturae_eaedem(&p, &q));
+    /* axes non recti (scala IV secundum x post rotationem XLV):
+     * rhombus cuius apex 5.66 a centro abest; centrum V post oculum,
+     * apex ante. Axis longissimus solus (2.9 * 1.4 = 4.1) eum
+     * praeteriret */
+    locatio = stereometria_multiplicare(
+        stereometria_translatio(stereometria_vector(0.0f, 0.0f, 5.0f)),
+        stereometria_multiplicare(
+            stereometria_rotatio_y(STEREOMETRIA_PI * 0.5f),
+            stereometria_multiplicare(
+                _scala(stereometria_vector(4.0f, 1.0f,
+                    1.0f)),
+                _rotatio_z(STEREOMETRIA_PI * 0.25f))));
+    p = _oculo_pingere(c, &unum, &locatio, I, &o, LXIV, LXIV);
+    q = _oculo_pingere_modo(c, &unum, &locatio, I, &o, LXIV, LXIV,
+        VERUM);
+    CREDO_VERUM (_tecta_in(&p, ZEPHYRUM, ZEPHYRUM, LXIV, LXIV, &extra)
+        > ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (q.partes_pictae, I);
+    CREDO_VERUM (_picturae_eaedem(&p, &q));
+
+    /* retia duo: pars altera (z = -L) sphaeram SUAM habet, non
+     * primam retis sui. Oculus ad z = -XX: pars prima post eum */
+    bina->nodorum = II;
+    bina->nodi = (StatuaNodus*)_locus(c, II * magnitudo(StatuaNodus));
+    bina->retium = II;
+    bina->retia = (StatuaRete*)_locus(c, II * magnitudo(StatuaRete));
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        bina->nodi[k].parens   = -I;
+        bina->nodi[k].rete     = (s32)k;
+        bina->nodi[k].rotatio  = stereometria_quaternio_identitas();
+        bina->nodi[k].scala       = stereometria_vector(1.0f, 1.0f,
+            1.0f);
+        bina->retia[k].pars_prima  = k;
+        bina->retia[k].partium     = I;
+    }
+    CREDO_NECESSE (statua_finire(bina, c->piscina));
+    o = _oculus(0.0f, 0.0f, -20.0f, 0.0f, 0.0f);
+    p = _oculo_pingere(c, &bina, NIHIL, I, &o, LXIV, LXIV);
+    q = _oculo_pingere_modo(c, &bina, NIHIL, I, &o, LXIV, LXIV, VERUM);
+    CREDO_VERUM (_tecta_in(&q, ZEPHYRUM, ZEPHYRUM, LXIV, LXIV, &extra)
+        > ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (q.partes_pictae, I);
+    CREDO_AEQUALIS_I32 (q.partes_praeteritae, I);
+    CREDO_VERUM (_picturae_eaedem(&p, &q));
+
+    /* novem quadrata in craticula, oculus circum: cum sphaeris et
+     * sine eis pictura eadem; numeri conveniunt */
+    per (k = ZEPHYRUM; k < IX; k++)
+    {
+        novem[k]       = unum;
+        locationes[k]  = stereometria_multiplicare(
+            stereometria_translatio(stereometria_vector(
+                (f32)(k % III) * 4.0f - 4.0f, (f32)(k % II),
+                (f32)(k / III) * 4.0f - 4.0f)),
+            stereometria_rotatio_y((f32)k * 0.7f));
+    }
+    per (k = ZEPHYRUM; k < XXIV; k++)
+    {
+        angulus = (f32)k * STEREOMETRIA_PI / 12.0f;
+        o = _oculus(7.0f * (f32)cos((f64)angulus), 1.0f + (f32)(k % IV),
+            7.0f * (f32)sin((f64)angulus), (f32)k * 47.0f + 17.0f,
+            (f32)(k % V) * 10.0f - 10.0f);
+        o.campus = 60.0f;
+        p = _oculo_pingere(c, novem, locationes, IX, &o, XLVIII,
+            XXXII);
+        q = _oculo_pingere_modo(c, novem, locationes, IX, &o, XLVIII,
+            XXXII, VERUM);
+        CREDO_VERUM (_picturae_eaedem(&p, &q));
+        CREDO_AEQUALIS_I32 (p.partes_pictae, IX);
+        CREDO_AEQUALIS_I32 (q.partes_pictae + q.partes_praeteritae,
+            IX);
+        praeteritae  += q.partes_praeteritae;
+        pictae       += q.partes_pictae;
+    }
+    CREDO_MAIOR_I32 (praeteritae, L);
+    CREDO_MAIOR_I32 (pictae, XX);
+}
+
+/* tria quae pictor externus (machina graphica) ab oculo petit */
+interior vacuum
+_sectio_oculus_extra (
+    CredoContextus* c)
+{
+          StatuaOculus o = _oculus(3.0f, 2.0f, 7.0f, 40.0f, 25.0f);
+    StereometriaMatrix m;
+    StereometriaVector v;
+    StereometriaVector axis;
+         StatuaSphaera sphaera;
+
+    (vacuum)c;
+    CREDO_GRADUS ("matrix: punctum ante oculum in axe -z spatii oculi");
+    axis  = statua_oculi_axis(o.gyrus, o.inclinatio);
+    m     = statua_oculi_matrix(&o);
+    v     = stereometria_punctum_transformare(m,
+        stereometria_addere(o.locus, stereometria_scalare(axis, 5.0f)),
+        NIHIL);
+    CREDO_F32_PROXIMUS (v.x, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (v.y, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (v.z, -5.0f, 0.0001f);
+    v = stereometria_punctum_transformare(statua_oculi_matrix(NIHIL),
+        stereometria_vector(1.0f, 2.0f, 3.0f), NIHIL);
+    CREDO_F32_PROXIMUS (v.y, 2.0f, 0.0001f);
+
+    CREDO_GRADUS ("lux: nulla = visui affixa; mundi = in oculum versa");
+    o.lux  = stereometria_vector(0.0f, 0.0f, 0.0f);
+    v      = statua_oculi_lux(&o);
+    CREDO_F32_PROXIMUS (stereometria_longitudo(v), 1.0f, 0.0001f);
+    CREDO_VERUM (v.x < 0.0f && v.y > 0.0f && v.z > 0.0f);
+    axis   = v;
+    o.lux  = statua_lux_mundi(o.gyrus, o.inclinatio);
+    v      = statua_oculi_lux(&o);
+    CREDO_F32_PROXIMUS (v.x, axis.x, 0.0001f);
+    CREDO_F32_PROXIMUS (v.y, axis.y, 0.0001f);
+    CREDO_F32_PROXIMUS (v.z, axis.z, 0.0001f);
+    /* lux mundi recta sursum, oculus XC deorsum spectans: lux in
+     * oculum venit (+z spatii oculi) */
+    o      = _oculus(0.0f, 0.0f, 0.0f, 0.0f, 90.0f);
+    o.lux  = stereometria_vector(0.0f, 3.0f, 0.0f);
+    v      = statua_oculi_lux(&o);
+    CREDO_F32_PROXIMUS (v.z, 1.0f, 0.0001f);
+
+    CREDO_GRADUS ("sphaera: ante oculum intra, alibi extra");
+    o               = _oculus(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    m               = statua_oculi_matrix(&o);
+    sphaera.x       = 0.0f;
+    sphaera.y       = 0.0f;
+    sphaera.z       = -10.0f;
+    sphaera.radius  = 1.0f;
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.z = 10.0f;      /* post oculum */
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.z = -10.0f;
+    sphaera.x = 40.0f;      /* longe dextrorsum */
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.x = -40.0f;
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    sphaera.x = 0.0f;
+    sphaera.y = 40.0f;
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    /* centrum extra, sed radius visum attingit: non praeteritur */
+    sphaera.y       = 0.0f;
+    sphaera.x       = 40.0f;
+    sphaera.radius  = 38.0f;
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    /* matrix sphaeram ante oculum fert */
+    sphaera.radius  = 1.0f;
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, C, C,
+        stereometria_translatio(stereometria_vector(-40.0f, 0.0f,
+            0.0f)), &sphaera));
+    /* pictura lata: latus dextrum latius patet */
+    sphaera.x = 12.0f;
+    CREDO_VERUM (statua_sphaera_extra_visum(&o, C, C, m, &sphaera));
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, CCC, C, m, &sphaera));
+    CREDO_FALSUM (statua_sphaera_extra_visum(NIHIL, C, C, m,
+        &sphaera));
+    CREDO_FALSUM (statua_sphaera_extra_visum(&o, ZEPHYRUM, C, m,
+        &sphaera));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quadratum", _sectio_quadratum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "profunditas", _sectio_profunditas, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1127,6 +1915,23 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "scaena_vacua", _sectio_scaena_vacua, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "scaena_fixa", _sectio_scaena_fixa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oculus_quadratum", _sectio_oculus_quadratum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_directio", _sectio_oculus_directio, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_tectum", _sectio_oculus_tectum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_prope", _sectio_oculus_prope, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_lux", _sectio_oculus_lux, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oculus_vacua", _sectio_oculus_vacua, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_axis", _sectio_oculus_axis, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_sphaerae", _sectio_oculus_sphaerae, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "oculus_extra", _sectio_oculus_extra, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -17,7 +17,7 @@
 #include "credo.h"
 #include "piscina.h"
 #include <stdio.h>
-#include <unistd.h>
+#include <stdlib.h>
 
 integer
 principale (vacuum)
@@ -59,7 +59,9 @@ principale (vacuum)
         {
             credo_processus_filium_finire();
         }
-        _exit(I);
+        /* defectus per SIGNUM: exitum normalem quemlibet iudex ut
+         * praeteritum numerat (credo_processus_iudicare, signum 0) */
+        abort();
     }
     credo_processus_iudicare(&filius, "credo_culpa",
         "CREDO_CULPA fracturam unam numerat et praeteritum negat",

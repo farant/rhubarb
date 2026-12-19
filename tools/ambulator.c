@@ -1,0 +1,1077 @@
+/* ambulator - mundus ($world) ut programma proprium, schirmo toto,
+ * moderamine ductus (project-specs/fenestra-windows-spec.md V.5;
+ * issues/00634 res VII). Regulae in lib/ambulator.c et
+ * lib/mundus_latus.c; hic fenestra, fons moderaminum, horologium et
+ * argumenta sola.
+ *
+ * Usus:
+ *
+ *   ambulator [-volumen V] [-fenestra] [-altitudo N] [-secundae N]
+ *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
+ *             [-sine-machina] [-liber]
+ *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
+ *             [-acta DIR]
+ *
+ * -volumen V     loci et personae (ordinarium build/mundus.volumen,
+ *                quod tools/mundus_volumen.sh struit); solum legitur
+ * -fenestra      fenestra ordinaria; aliter schirmus totus
+ * -altitudo N    pixela nostra ab imo ad summum (ordinaria DXL)
+ * -secundae N    post N secundas finit
+ * -fumus N       N quadra SINE fenestra: horologium fictum (XVI ms per
+ *                quadrum), moderamen fictum in orbem ambulat
+ * -imago VIA     quadrum ultimum ut PNG in fine scribitur
+ * -acta DIR      DIR/ambulator.acta lineas accipit; dum currit, si
+ *                DIR/petitio apparet, quadrum in DIR/ambulator.png
+ *                scribitur et petitio deletur
+ * -machina       pictor machinae graphicae cum luce ab initio (vide
+ *                infra)
+ * -machina-plana pictor machinae sine luce (pictura programmatis)
+ * -sine-machina  machina graphica non creatur: via vetus tota
+ * -liber         oculus liber ab initio (ut clavis v semel pressa):
+ *                sic -machina sine clavibus per machinam pingit
+ *
+ * PICTOR MACHINAE (project-specs/pictura-gpu-spec.md, gradus III): ubi
+ * pictrix corpus habet (Windows, macOS), fenestra per eam
+ * praesentatur, et visu libero mundus per machinam graphicam pingi
+ * potest: clavis P aut bulla B moderaminis pictores in orbem
+ * commutat: programma, machina
+ * cum luce (gradus IV et V: caelum, sol, umbrae, nebula, tonus),
+ * machina plana (eadem
+ * pictura ac programmatis). Visu fixo et intus pictor programmatus
+ * manet. Alibi (pictrix_creare NIHIL) omnia ut antea.
+ *
+ * Machina cum luce: clavis O metam monstratam commutat (pictura
+ * finalis, deinde quaeque meta ordinis: lux ante tonum, profunditas,
+ * tabula umbrarum); claves 1 .. 5 transitus umbrarum, caeli, scaenae,
+ * nebulae et toni exstinguunt et accendunt.
+ *
+ * Moderamen et claves: include/ambulator.h. Exitus: Esc, Menu
+ * moderaminis, aut clausura fenestrae. Ex radice repositorii currendum
+ * (manifestum apps/mundus/organum.stml).
+ * Codex exitus: 0 bene; 1 fractum (causa nominata); 2 usus.
+ *
+ * Aedificatio: ./tools/ambulator_struere.sh, in Windows
+ * ./tools/windows/instrumentum_struere.sh ambulator */
+/* plagula provenientiae (fabrica T7): '-provenientia' respondetur */
+/* <aedilis obiectum="build/fabrica/provenientia/ambulator.c"/> */
+#include "postulata_posix.h"
+#include "latina.h"
+#include "piscina.h"
+#include "internamentum.h"
+#include "filum.h"
+#include "thema.h"
+#include "volumen.h"
+#include "fenestra.h"
+#include "fenestra_tempus.h"
+#include "delineare_mandata.h"
+#include "ludus_fenestra.h"
+#include "moderamen.h"
+#include "moderamen_introitus.h"
+#include "moderamen_fons.h"
+#include "ambulator.h"
+#include "imago.h"
+#include "imago_png.h"
+#include "pictrix.h"
+#include "statua_pictrix.h"
+#include "provenientia.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define VOLUMEN_ORDINARIUM   "build/mundus.volumen"
+#define ALTITUDO_ORDINARIA   540
+#define ALTITUDO_MINIMA      64
+#define ALTITUDO_MAXIMA      4320
+#define MORA_QUADRI          XVI      /* ms */
+#define VIA_MAXIMA           M
+#define MENSURA_PISCINAE     (XVI * MXXIV * MXXIV)
+#define FENESTRA_LATITUDO    960
+#define FENESTRA_ALTITUDO    540
+/* fumus: quadra per orbem ambulationis */
+#define FUMI_ORBIS           CC
+#define CIRCULUS             6.2831853f
+/* partes (pictiones) per quadrum summum: locus circa MDC habet */
+#define PICTIONES_MAXIMAE    16384
+#define HOROLOGIUM_TABULAE   ZEPHYRUM
+#define PICTOR_PROGRAMMA     ZEPHYRUM
+#define PICTOR_LUCIS         I
+#define PICTOR_PLANUS        II
+#define TRANSITUS_LUCIS      V     /* transitus viae lucis */
+#define PICTORES             III
+
+nomen structura {
+    constans character* via_voluminis;
+    constans character* via_imaginis;
+    constans character* acta;
+                   s64  altitudo;
+                   s64  secundae;
+                   s64  fumus;
+                   b32  in_fenestra;
+                   b32  machina;
+                   b32  machina_plana;
+                   b32  sine_machina;
+                   b32  visus_liber;
+} Optiones;
+
+nomen structura {
+                Piscina* piscina;
+    InternamentumChorda* intern;
+                Volumen* volumen;
+        TabulaPixelorum* tabula;
+          LudusFenestra* ludus;
+     constans character* acta;
+                    s64  initium_ms;
+                    s64  hora_ficta;
+                    b32  fumat;
+              Ambulator  ambulator;
+              Moderamen  moderamen;
+                    i32  quadra;          /* picta */
+                    s64  ms_pictionis;    /* pulsus, pictio,
+                                           * praesentatio */
+                    s64 ms_praesentationis;
+                    s64 ms_maximum;
+    /* machina graphica: NIHIL = via vetus */
+                Pictrix* pictrix;
+          StatuaPictrix* sp;
+                    b32  machina;         /* pictor machinae electus */
+                    i32  pictor;          /* PICTOR_* */
+                    f64  ms_transituum[TRANSITUS_LUCIS];
+                                          /* summae: umbrae, caelum,
+                                           * scaena, nebula, tonus */
+                    b32 bulla_pressa;    /* B moderaminis, ante */
+                    i32 generatio;       /* statuarum paratarum */
+                    i32 quadra_machinae;
+    StatuaPictrixNumeri numeri;          /* quadri ultimi */
+                    f64 ms_machinae;     /* summa temporum machinae:
+                                           * statuae */
+                    f64  ms_tabulae;      /* tabula superposita */
+                    i32  mensurae;        /* horologia lecta */
+                     i8* relectum;        /* quadrum ex machina */
+                    i32  relecti_capacitas;   /* pixela */
+                    b32  imago_scripta;   /* -imago ex machina */
+} Cursus;
+
+externus constans ProvenientiaRelatio provenientia_ambulator;
+
+interior s32
+usum_imprimere (vacuum)
+{
+    fprintf(stderr,
+        "usus: ambulator [-volumen V] [-fenestra] [-altitudo N]\n"
+        "                [-secundae N] [-imago VIA] [-acta DIR]\n"
+        "                [-machina] [-machina-plana] [-sine-machina]\n"
+        "                [-liber]\n"
+        "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
+        "                [-imago VIA] [-acta DIR]\n");
+    redde II;
+}
+
+interior s64
+_nunc (
+    vacuum* ctx)
+{
+    Cursus* cursus = (Cursus*)ctx;
+
+    redde cursus->fumat ? cursus->hora_ficta : fenestra_tempus_ms();
+}
+
+/* linea una: ms ab initio et nuntius */
+interior vacuum
+_notare (
+                Cursus* cursus,
+    constans character* nuntius)
+{
+    character via[VIA_MAXIMA];
+    character linea[CCLVI];
+
+    si (!cursus->acta)
+    {
+        redde;
+    }
+    sprintf(via, "%s/ambulator.acta", cursus->acta);
+    sprintf(linea, "[%8lu] %.200s\n",
+        (insignatus longus)(fenestra_tempus_ms() - cursus->initium_ms),
+        nuntius);
+    (vacuum)filum_appendere_literis(via, linea);
+}
+
+/* quadrum ultimum ut PNG: ex machina relectum si pictrix praesentat
+ * (ANTE praesentationem vocandum), aliter tabula */
+interior b32
+_imaginem_scribere (
+                Cursus* cursus,
+    constans character* via)
+{
+    Imago imago;
+      i32 latitudo = ZEPHYRUM;
+      i32 altitudo = ZEPHYRUM;
+      i32 capacitas;
+
+    si (!cursus->pictrix)
+    {
+        redde ludus_fenestra_imaginem_scribere(cursus->ludus, via);
+    }
+    pictrix_magnitudo(cursus->pictrix, &latitudo, &altitudo);
+    capacitas = latitudo * altitudo;
+    memset(&imago, ZEPHYRUM, magnitudo(imago));
+    si (capacitas > cursus->relecti_capacitas)
+    {
+        /* semel (aut cum fenestra crescit): in piscina manet */
+        cursus->relectum = (i8*)piscina_allocare_ordinatum(
+            cursus->piscina, (memoriae_index)capacitas
+                * magnitudo(i32), VIII);
+        cursus->relecti_capacitas = cursus->relectum ? capacitas
+            : ZEPHYRUM;
+    }
+    imago.pixela = cursus->relectum;
+    si (   !imago.pixela
+        || !pictrix_quadrum_legere(cursus->pictrix,
+               (i32*)(vacuum*)imago.pixela, capacitas, &latitudo,
+               &altitudo))
+    {
+        redde FALSUM;
+    }
+    imago.latitudo = latitudo;
+    imago.altitudo = altitudo;
+    redde imago_png_scribere(&imago, via, cursus->piscina).successus;
+}
+
+interior vacuum
+_petitioni_respondere (
+    Cursus* cursus)
+{
+    character petitio[VIA_MAXIMA];
+    character via[VIA_MAXIMA];
+
+    si (!cursus->acta || cursus->quadra == ZEPHYRUM)
+    {
+        redde;
+    }
+    sprintf(petitio, "%s/petitio", cursus->acta);
+    si (!filum_existit(petitio))
+    {
+        redde;
+    }
+    sprintf(via, "%s/ambulator.png", cursus->acta);
+    _notare(cursus, _imaginem_scribere(cursus, via)
+        ? "imago scripta" : "imago FRACTA");
+    /* post imaginem: qui petitionem deletam videt imaginem habet */
+    (vacuum)filum_delere(petitio);
+}
+
+interior vacuum
+_pictorem_commutare (
+    Cursus* cursus)
+{
+    si (!cursus->sp)
+    {
+        _notare(cursus, "pictor machinae hic deest");
+        redde;
+    }
+    cursus->pictor   = (cursus->pictor + I) % PICTORES;
+    cursus->machina  = cursus->pictor != PICTOR_PROGRAMMA;
+    mundus_latus_machinam_ponere(&cursus->ambulator.latus,
+        cursus->machina);
+    _notare(cursus, cursus->pictor == PICTOR_LUCIS
+        ? "pictor: machina cum luce"
+        : cursus->pictor == PICTOR_PLANUS ? "pictor: machina plana"
+        : "pictor: programma");
+}
+
+/* meta monstrata in orbem: pictura finalis, deinde quaeque meta
+ * ordinis */
+interior vacuum
+_metam_commutare (
+    Cursus* cursus)
+{
+            PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
+     constans character* monstrata;
+              character  linea[C];
+                    i32  sequens;
+                    i32  k;
+
+    si (!ordo)
+    {
+        redde;
+    }
+    monstrata  = pictrix_ordo_monstrata(ordo);
+    sequens    = ZEPHYRUM;
+    per (k = ZEPHYRUM; monstrata && k < pictrix_ordo_metae(ordo); k++)
+    {
+        si (strcmp(monstrata, pictrix_ordo_metae_titulus(ordo, k))
+            == ZEPHYRUM)
+        {
+            sequens = k + I;
+        }
+    }
+    /* ultra ultimam: titulus NIHIL, pictura finalis */
+    (vacuum)pictrix_ordo_monstrare(ordo,
+        pictrix_ordo_metae_titulus(ordo, sequens));
+    monstrata = pictrix_ordo_monstrata(ordo);
+    sprintf(linea, "meta monstrata: %s", monstrata ? monstrata
+        : "pictura finalis");
+    _notare(cursus, linea);
+}
+
+interior vacuum
+_transitum_commutare (
+    Cursus* cursus,
+       i32  index)
+{
+           PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
+    constans character* titulus;
+             character  linea[C];
+                   b32  activus;
+
+    titulus = pictrix_ordo_transitus_titulus(ordo, index);
+    si (!titulus)
+    {
+        redde;
+    }
+    activus = !pictrix_ordo_transitus_activus(ordo, titulus);
+    (vacuum)pictrix_ordo_transitum_ponere(ordo, titulus, activus);
+    sprintf(linea, "transitus %s: %s", titulus, activus ? "accensus"
+        : "exstinctus");
+    _notare(cursus, linea);
+}
+
+/* claves pictoris machinae. Redde: VERUM si clavis consumpta */
+interior b32
+_clavem_pictoris (
+    Cursus* cursus,
+       i32  runa)
+{
+    si (runa == 'p' || runa == 'P')
+    {
+        _pictorem_commutare(cursus);
+        redde VERUM;
+    }
+    si (cursus->pictor != PICTOR_LUCIS)
+    {
+        redde FALSUM;
+    }
+    si (runa == 'o' || runa == 'O')
+    {
+        _metam_commutare(cursus);
+        redde VERUM;
+    }
+    si (runa >= '1' && runa < '1' + TRANSITUS_LUCIS)
+    {
+        _transitum_commutare(cursus, runa - '1');
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_moderamina_haurire (
+    Cursus* cursus)
+{
+    ModeramenNotitia notitia;
+                 b32 pressa;
+
+    dum (moderamen_anulus_haurire(&cursus->moderamen.anulus,
+        &notitia))
+    {
+        pressa = notitia.genus != MODERAMEN_NOTITIA_SEIUNCTA
+            && (notitia.lectio.bullae
+                & ((i32)I << MODERAMEN_BULLA_DEXTRA)) != ZEPHYRUM;
+        si (pressa && !cursus->bulla_pressa)
+        {
+            _pictorem_commutare(cursus);
+        }
+        cursus->bulla_pressa = pressa;
+        ambulator_notitiam_accipere(&cursus->ambulator, &notitia);
+        si (notitia.genus != MODERAMEN_NOTITIA_MUTATA)
+        {
+            _notare(cursus, notitia.genus == MODERAMEN_NOTITIA_CONEXA
+                ? "moderamen conexum" : "moderamen seiunctum");
+        }
+    }
+}
+
+interior vacuum
+_finem_notare (
+    Cursus* cursus)
+{
+                       character  linea[CC];
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+          constans LudusMensurae* n = &cursus->ludus->mensurae;
+                          duplex  numerus = cursus->quadra > ZEPHYRUM
+                              ? (duplex)cursus->quadra : 1.0;
+
+    /* quadra picta ex pulsibus; medium = pulsus mundi + delineatio +
+     * praesentatio */
+    sprintf(linea, "finis: quadra %u ex %lu, quadrum medium %.2f ms"
+        " (delineatio %.2f, praesentatio %.2f), maximum %lu ms,"
+        " locus %.2f,%.2f%s",
+        (insignatus integer)cursus->quadra,
+        (insignatus longus)n->pulsus,
+        (duplex)cursus->ms_pictionis / numerus,
+        (duplex)(n->ms_compositionis + n->ms_pingendi
+            + n->ms_delineandi) / numerus,
+        (duplex)cursus->ms_praesentationis / numerus,
+        (insignatus longus)cursus->ms_maximum,
+        (duplex)m->corpus.x, (duplex)m->corpus.z,
+        mundus_latus_intus(m) ? " intus" : "");
+    _notare(cursus, linea);
+    imprimere("ambulator: %s\n", linea);
+}
+
+interior vacuum
+_machinam_notare (
+    Cursus* cursus)
+{
+    character linea[D];
+
+    {
+        duplex lecta = cursus->mensurae > ZEPHYRUM
+            ? (duplex)cursus->mensurae : 1.0;
+
+        sprintf(linea, "pictrix: quadra machinae %u ex %u; quadrum"
+            " ultimum partes %u in pictionibus %u, praeteritae %u,"
+            " imparatae %u, nimiae %u; tempus machinae medium:"
+            " statuae %.2f ms (umbrae %.2f, caelum %.2f, scaena"
+            " %.2f, nebula %.2f, tonus %.2f), tabula %.2f ms;"
+            " umbrantes %u; monita %u, errores %u",
+            (insignatus integer)cursus->quadra_machinae,
+            (insignatus integer)cursus->quadra,
+            (insignatus integer)cursus->numeri.pictiones,
+            (insignatus integer)cursus->numeri.coacervatae,
+            (insignatus integer)cursus->numeri.praeteritae,
+            (insignatus integer)cursus->numeri.imparatae,
+            (insignatus integer)cursus->numeri.nimiae,
+            cursus->ms_machinae / lecta,
+            cursus->ms_transituum[ZEPHYRUM] / lecta,
+            cursus->ms_transituum[I] / lecta,
+            cursus->ms_transituum[II] / lecta,
+            cursus->ms_transituum[III] / lecta,
+            cursus->ms_transituum[IV] / lecta,
+            cursus->ms_tabulae / lecta,
+            (insignatus integer)cursus->numeri.umbrantes,
+            (insignatus integer)pictrix_monita(cursus->pictrix),
+            (insignatus integer)pictrix_errores(cursus->pictrix));
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
+}
+
+/* ludum et ambulatorem super tabulam iam factam struere */
+interior b32
+_aedificare (
+    Cursus* cursus)
+{
+    MundusLatusPorta porta;
+
+    porta.nunc  = _nunc;
+    porta.ctx   = cursus;
+    si (!ambulator_aedificare(&cursus->ambulator, cursus->piscina,
+        cursus->intern, cursus->volumen, &porta,
+        cursus->tabula->latitudo, cursus->tabula->altitudo))
+    {
+        fprintf(stderr, "ambulator: latus mundi parari non potest"
+            " (apps/mundus/organum.stml ex radice repositorii"
+            " legitur)\n");
+        redde FALSUM;
+    }
+    cursus->ludus = ludus_fenestra_creare(cursus->piscina,
+        cursus->ambulator.d, cursus->ambulator.latus.figurae, ZEPHYRUM,
+        mundus_latus_imago_fons, &cursus->ambulator.latus,
+        cursus->tabula);
+    si (!cursus->ludus)
+    {
+        ambulator_dimittere(&cursus->ambulator);
+        fprintf(stderr, "ambulator: memoria deest\n");
+        redde FALSUM;
+    }
+    ludus_fenestra_pulsum_ponere(cursus->ludus, ambulator_pulsare,
+        &cursus->ambulator);
+    redde VERUM;
+}
+
+/* scaena lateris, si quadrum machinae est, in rectangulum picturae;
+ * statuae ante paratae (iam paratae: nihil fit). Generatio mutata:
+ * statuae priores mortuae sunt, omnes dimittuntur */
+interior vacuum
+_scaenam_pingere (
+    Cursus* cursus)
+{
+    MundusLatusScaenaMachinae scaena;
+                          i32 x         = ZEPHYRUM;
+                          i32 y         = ZEPHYRUM;
+                          i32 latitudo  = ZEPHYRUM;
+                          i32 altitudo  = ZEPHYRUM;
+                          i32 k;
+
+    si (   !cursus->machina
+        || !mundus_latus_scaena_machinae(&cursus->ambulator.latus,
+               &scaena)
+        || !pictrix_tabulae_locus(cursus->pictrix, cursus->tabula,
+               (i32)scaena.pictura.x, (i32)scaena.pictura.y,
+               (i32)scaena.pictura.latitudo,
+               (i32)scaena.pictura.altitudo, &x, &y, &latitudo,
+               &altitudo))
+    {
+        redde;
+    }
+    si (scaena.generatio != cursus->generatio)
+    {
+        statua_pictrix_omnes_dimittere(cursus->sp);
+        cursus->generatio = scaena.generatio;
+    }
+    per (k = ZEPHYRUM; k < scaena.numerus; k++)
+    {
+        (vacuum)statua_pictrix_parare(cursus->sp,
+            scaena.locatae[k].statua);
+    }
+    si (cursus->pictor == PICTOR_LUCIS)
+    {
+        si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
+            scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
+            NIHIL, &cursus->numeri))
+        {
+            cursus->quadra_machinae++;
+        }
+        redde;
+    }
+    pictrix_visum_ponere(cursus->pictrix, x, y, latitudo, altitudo);
+    si (statua_pictrix_pingere(cursus->sp, scaena.locatae,
+        scaena.numerus, &scaena.oculus, latitudo, altitudo,
+        &cursus->numeri))
+    {
+        cursus->quadra_machinae++;
+    }
+}
+
+interior b32
+_petitio_adest (
+    constans Cursus* cursus)
+{
+    character petitio[VIA_MAXIMA];
+
+    si (!cursus->acta)
+    {
+        redde FALSUM;
+    }
+    sprintf(petitio, "%s/petitio", cursus->acta);
+    redde filum_existit(petitio);
+}
+
+/* quadrum per machinam, sine praesentatione: fundus, scaena (si
+ * pictor machinae), tabula superposita cum mixtione */
+interior b32
+_per_machinam_pingere (
+    Cursus* cursus)
+{
+    si (!pictrix_quadrum_incipere(cursus->pictrix, color_ad_pixelum(
+        thema_color(COLOR_BACKGROUND))))
+    {
+        redde FALSUM;
+    }
+    _scaenam_pingere(cursus);
+    pictrix_horologium_incipere(cursus->pictrix, HOROLOGIUM_TABULAE);
+    pictrix_tabulam_pingere(cursus->pictrix, cursus->tabula, VERUM);
+    pictrix_horologium_finire(cursus->pictrix, HOROLOGIUM_TABULAE);
+    redde VERUM;
+}
+
+/* quadrum per machinam et praesentatio. Petitio imaginis hic
+ * respondetur, ANTE praesentationem */
+interior vacuum
+_per_machinam_praesentare (
+    Cursus* cursus)
+{
+    f64 ms;
+
+    si (!_per_machinam_pingere(cursus))
+    {
+        redde;
+    }
+    cursus->quadra++;       /* petitio quadrum hoc poscit */
+    _petitioni_respondere(cursus);
+    cursus->quadra--;
+    (vacuum)pictrix_praesentare(cursus->pictrix);
+    ms = pictrix_horologium_ms(cursus->pictrix, HOROLOGIUM_TABULAE);
+    si (ms >= 0.0)
+    {
+        cursus->ms_tabulae += ms;
+        si (cursus->pictor == PICTOR_LUCIS)
+        {
+            PictrixOrdo* ordo = statua_pictrix_ordo(cursus->sp);
+                    i32  k;
+
+            per (k = ZEPHYRUM; k < TRANSITUS_LUCIS; k++)
+            {
+                ms = pictrix_ordo_transitus_ms(ordo, k);
+                ms = ms > 0.0 ? ms : 0.0;
+                cursus->ms_transituum[k] += ms;
+                cursus->ms_machinae += ms;
+            }
+        }
+        alioquin
+        {
+            ms = pictrix_horologium_ms(cursus->pictrix,
+                STATUA_PICTRIX_HOROLOGIUM);
+            cursus->ms_machinae += ms > 0.0 ? ms : 0.0;
+        }
+        cursus->mensurae++;
+    }
+}
+
+/* quadrum unum, si quid mutatum: pulsus, pictio, praesentatio
+ * (fenestra NIHIL = nulla) */
+interior vacuum
+_quadrum (
+      Cursus* cursus,
+    Fenestra* fenestra,
+         b32  eventa)
+{
+    s64 ante = fenestra_tempus_ms();
+    s64 nunc = _nunc(cursus);
+    s64 ms;
+
+    si (!ludus_fenestra_pingendum(cursus->ludus, eventa, nunc))
+    {
+        redde;
+    }
+    ludus_quadrum(cursus->ludus, nunc);
+    si (fenestra && cursus->pictrix)
+    {
+        s64 t = fenestra_tempus_ms();
+
+        _per_machinam_praesentare(cursus);
+        cursus->ms_praesentationis += fenestra_tempus_ms() - t;
+    }
+    alioquin si (fenestra)
+    {
+        s64 t = fenestra_tempus_ms();
+
+        fenestra_praesentare_pixela(fenestra, cursus->tabula);
+        cursus->ms_praesentationis += fenestra_tempus_ms() - t;
+    }
+    ms                    = fenestra_tempus_ms() - ante;
+    cursus->ms_pictionis  += ms;
+    cursus->ms_maximum     = ms > cursus->ms_maximum
+        ? ms : cursus->ms_maximum;
+    cursus->quadra++;
+}
+
+/* baculus fictus: conexio, deinde inclinatio plena quae in orbem it */
+interior vacuum
+_ficte_movere (
+    Cursus* cursus)
+{
+    ModeramenNotitia n;
+                 f32 angulus = (f32)(cursus->quadra % FUMI_ORBIS)
+                             * CIRCULUS / (f32)FUMI_ORBIS;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus = cursus->quadra == ZEPHYRUM ? MODERAMEN_NOTITIA_CONEXA
+                                         : MODERAMEN_NOTITIA_MUTATA;
+    n.lectio.sinister_x = (s16)(32000.0 * cos((f64)angulus));
+    n.lectio.sinister_y = (s16)(32000.0 * sin((f64)angulus));
+    ambulator_notitiam_accipere(&cursus->ambulator, &n);
+}
+
+interior b32
+_fumare (
+    Cursus* cursus,
+       s64  quadra,
+       i32  altitudo)
+{
+    s64 k;
+
+    cursus->fumat       = VERUM;
+    cursus->hora_ficta  = M;
+    cursus->tabula      = tabula_pixelorum_creare_nuda(cursus->piscina,
+        altitudo * XVI / IX, altitudo);
+    si (!cursus->tabula || !_aedificare(cursus))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < quadra; k++)
+    {
+        _ficte_movere(cursus);
+        cursus->hora_ficta += MORA_QUADRI;
+        _quadrum(cursus, NIHIL, VERUM);
+        _petitioni_respondere(cursus);
+    }
+    redde VERUM;
+}
+
+/* Redde: VERUM si quid acceptum est */
+interior b32
+_eventa_tractare (
+      Cursus* cursus,
+    Fenestra* fenestra)
+{
+    Eventus e;
+        b32 eventa = FALSUM;
+
+    dum (fenestra_obtinere_eventus(fenestra, &e))
+    {
+        eventa = VERUM;
+        si (e.genus == EVENTUS_CLAUDERE)
+        {
+            cursus->ambulator.exeundum = VERUM;
+            perge;
+        }
+        si (   e.genus == EVENTUS_CLAVIS_DEPRESSUS
+            && _clavem_pictoris(cursus, (i32)e.datum.clavis.runa))
+        {
+            perge;
+        }
+        si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
+        {
+            ludus_fenestra_tractare(cursus->ludus, &e,
+                fenestra_tempus_ms());
+        }
+    }
+    redde eventa;
+}
+
+interior Fenestra*
+_fenestram_aperire (
+     Piscina* piscina,
+         b32  in_fenestra)
+{
+    FenestraConfiguratio configuratio;
+
+    memset(&configuratio, ZEPHYRUM, magnitudo(configuratio));
+    configuratio.titulus   = "ambulator";
+    configuratio.latitudo  = FENESTRA_LATITUDO;
+    configuratio.altitudo  = FENESTRA_ALTITUDO;
+    configuratio.vexilla   = FENESTRA_ORDINARIA | FENESTRA_CENTRATA;
+    si (!in_fenestra)
+    {
+        configuratio.vexilla |= FENESTRA_PLENA_VISIO;
+    }
+    redde fenestra_creare(piscina, &configuratio);
+}
+
+interior b32
+_vivere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+         Fenestra* fenestra;
+    ModeramenFons* fons;
+              s64  prius;
+              s64  finis;
+              b32  eventa = FALSUM;
+
+    fenestra = _fenestram_aperire(cursus->piscina,
+        optiones->in_fenestra);
+    si (!fenestra)
+    {
+        fprintf(stderr, "ambulator: fenestra aperiri non potest\n");
+        redde FALSUM;
+    }
+    fenestra_perscrutari_eventus(fenestra);
+    cursus->tabula = fenestra_creare_tabulam_pixelorum(cursus->piscina,
+        fenestra, (i32)optiones->altitudo);
+    si (!cursus->tabula || !_aedificare(cursus))
+    {
+        fenestra_destruere(fenestra);
+        redde FALSUM;
+    }
+    si (optiones->visus_liber)
+    {
+        Eventus e;
+
+        memset(&e, ZEPHYRUM, magnitudo(e));
+        e.genus                  = EVENTUS_CLAVIS_DEPRESSUS;
+        e.datum.clavis.producta  = (s32)'v';
+        e.datum.clavis.clavis    = 'v';
+        e.datum.clavis.runa      = (s32)'v';
+        e.datum.clavis.codex     = EVENTUS_CODEX_LITTERAE + XXI;
+        /* via eadem ac clavis ex fenestra (_eventa_tractare) */
+        si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
+        {
+            ludus_fenestra_tractare(cursus->ludus, &e,
+                fenestra_tempus_ms());
+        }
+    }
+    si (!optiones->sine_machina)
+    {
+        /* NIHIL: platforma sine pictrice; via vetus manet */
+        cursus->pictrix = pictrix_creare(cursus->piscina, fenestra,
+            NIHIL);
+        cursus->sp = cursus->pictrix ? statua_pictrix_creare(
+            cursus->piscina, cursus->pictrix, PICTIONES_MAXIMAE)
+            : NIHIL;
+        _notare(cursus, !cursus->pictrix ? "pictrix: deest"
+            : cursus->sp ? "pictrix: parata"
+            : "pictrix: sine statuis");
+        si (optiones->machina || optiones->machina_plana)
+        {
+            _pictorem_commutare(cursus);
+        }
+        si (optiones->machina_plana && cursus->sp)
+        {
+            _pictorem_commutare(cursus);
+        }
+    }
+    fenestra_focus(fenestra);
+    si (!optiones->in_fenestra)
+    {
+        fenestra_occultare_cursorem(fenestra);
+    }
+    /* NIHIL: platforma sine fonte; claves manent */
+    fons   = moderamen_fons_aperire(&cursus->moderamen,
+        cursus->piscina, FALSUM);
+    prius = fenestra_tempus_ms() - MORA_QUADRI;
+    finis = prius + optiones->secundae * (s64)M;
+    dum (!cursus->ambulator.exeundum)
+    {
+        s64 nunc = fenestra_tempus_ms();
+
+        si (optiones->secundae > ZEPHYRUM && nunc >= finis)
+        {
+            frange;
+        }
+        /* eventus expergefacit, sed quadrum suum tempus exspectat */
+        fenestra_expectare_eventus(fenestra, nunc - prius
+            >= (s64)MORA_QUADRI ? (Mora)ZEPHYRUM
+            : (Mora)MORA_QUADRI - (nunc - prius));
+        eventa  = _eventa_tractare(cursus, fenestra) || eventa;
+        nunc    = fenestra_tempus_ms();
+        si (nunc - prius < (s64)MORA_QUADRI)
+        {
+            perge;
+        }
+        prius = nunc;
+        si (fons)
+        {
+            moderamen_fons_colligere(fons);
+            _moderamina_haurire(cursus);
+        }
+        _quadrum(cursus, fenestra, eventa);
+        eventa = FALSUM;
+        si (!cursus->pictrix)
+        {
+            _petitioni_respondere(cursus);
+        }
+        alioquin si (_petitio_adest(cursus))
+        {
+            /* nihil mutatum, sed imago petita: quadrum denuo */
+            _per_machinam_praesentare(cursus);
+        }
+    }
+    si (fons)
+    {
+        moderamen_fons_claudere(fons);
+        _moderamina_haurire(cursus);
+    }
+    si (cursus->pictrix)
+    {
+        i32 relictae;
+
+        si (optiones->via_imaginis)
+        {
+            /* quadrum ultimum denuo, sine praesentatione */
+            cursus->imago_scripta = _per_machinam_pingere(cursus)
+                && _imaginem_scribere(cursus, optiones->via_imaginis);
+        }
+        _machinam_notare(cursus);
+        statua_pictrix_destruere(cursus->sp);
+        relictae         = pictrix_destruere(cursus->pictrix);
+        cursus->pictrix  = NIHIL;
+        cursus->sp       = NIHIL;
+        si (relictae > ZEPHYRUM)
+        {
+            fprintf(stderr, "ambulator: res machinae relictae: %u\n",
+                (insignatus integer)relictae);
+        }
+    }
+    fenestra_destruere(fenestra);
+    redde VERUM;
+}
+
+/* numerus positivus intra fines; aliter FALSUM */
+interior b32
+_numerum_legere (
+    constans character* textus,
+                   s64  minimum,
+                   s64  maximum,
+                   s64* valor)
+{
+    character* finis;
+
+    *valor = (s64)strtol(textus, &finis, X);
+    redde finis != textus && *finis == '\0' && *valor >= minimum
+        && *valor <= maximum;
+}
+
+interior b32
+_optiones_legere (
+      integer   argc,
+    character** argv,
+     Optiones*  optiones)
+{
+    integer k;
+
+    memset(optiones, ZEPHYRUM, magnitudo(*optiones));
+    optiones->altitudo       = ALTITUDO_ORDINARIA;
+    optiones->via_voluminis  = VOLUMEN_ORDINARIUM;
+    per (k = I; k < argc; k++)
+    {
+        constans character* valor  = k + I < argc ? argv[k + I] : NIHIL;
+                       b32  bene   = FALSUM;
+
+        si (strcmp(argv[k], "-fenestra") == ZEPHYRUM)
+        {
+            optiones->in_fenestra = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-machina") == ZEPHYRUM)
+        {
+            optiones->machina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-machina-plana") == ZEPHYRUM)
+        {
+            optiones->machina_plana = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-sine-machina") == ZEPHYRUM)
+        {
+            optiones->sine_machina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-liber") == ZEPHYRUM)
+        {
+            optiones->visus_liber = VERUM;
+            perge;
+        }
+        si (!valor)
+        {
+            redde FALSUM;
+        }
+        si (strcmp(argv[k], "-altitudo") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ALTITUDO_MINIMA,
+                ALTITUDO_MAXIMA, &optiones->altitudo);
+        }
+        alioquin si (strcmp(argv[k], "-secundae") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, I, 1000000,
+                &optiones->secundae);
+        }
+        alioquin si (strcmp(argv[k], "-fumus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, I, 1000000,
+                &optiones->fumus);
+        }
+        alioquin si (strcmp(argv[k], "-volumen") == ZEPHYRUM)
+        {
+            optiones->via_voluminis  = valor;
+            bene                     = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-imago") == ZEPHYRUM)
+        {
+            optiones->via_imaginis  = valor;
+            bene                    = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-acta") == ZEPHYRUM)
+        {
+            optiones->acta  = valor;
+            bene            = strlen(valor) < VIA_MAXIMA - XXXII;
+        }
+        si (!bene)
+        {
+            redde FALSUM;
+        }
+        k++;
+    }
+    redde VERUM;
+}
+
+interior b32
+_currere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    b32 bene;
+
+    cursus->volumen = filum_existit(optiones->via_voluminis)
+        ? volumen_aperire(cursus->piscina, optiones->via_voluminis)
+        : NIHIL;
+    si (!cursus->volumen)
+    {
+        fprintf(stderr, "ambulator: volumen '%s' aperiri non potest;"
+            " strue: ./tools/mundus_volumen.sh\n",
+            optiones->via_voluminis);
+        redde FALSUM;
+    }
+    thema_initiare();
+    moderamen_initiare(&cursus->moderamen);
+    _notare(cursus, "initium");
+    bene = optiones->fumus > ZEPHYRUM
+        ? _fumare(cursus, optiones->fumus, (i32)optiones->altitudo)
+        : _vivere(cursus, optiones);
+    si (bene)
+    {
+        _finem_notare(cursus);
+    }
+    si (   bene && optiones->via_imaginis && !cursus->imago_scripta
+        && !ludus_fenestra_imaginem_scribere(cursus->ludus,
+               optiones->via_imaginis))
+    {
+        fprintf(stderr, "ambulator: imago '%s' scribi non potest\n",
+            optiones->via_imaginis);
+        bene = FALSUM;
+    }
+    si (cursus->ludus)
+    {
+        ambulator_dimittere(&cursus->ambulator);
+    }
+    volumen_claudere(cursus->volumen);
+    redde bene;
+}
+
+s32
+principale (
+      integer   argc,
+    character** argv)
+{
+    Optiones  optiones;
+     Piscina* piscina;
+      Cursus* cursus;
+         b32  bene;
+
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_ambulator))
+    {
+        redde ZEPHYRUM;
+    }
+    si (!_optiones_legere(argc, argv, &optiones))
+    {
+        redde usum_imprimere();
+    }
+    si (   optiones.acta
+        && !filum_directorium_creare_si_necesse(optiones.acta))
+    {
+        fprintf(stderr, "ambulator: directorium '%s' creari non"
+            " potest\n", optiones.acta);
+        redde I;
+    }
+    piscina = piscina_generare_dynamicum("ambulator",
+        MENSURA_PISCINAE);
+    cursus = piscina ? (Cursus*)piscina_allocare_ordinatum(piscina,
+        magnitudo(Cursus), VIII) : NIHIL;
+    si (!cursus)
+    {
+        fprintf(stderr, "ambulator: memoria deest\n");
+        redde I;
+    }
+    memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    cursus->piscina     = piscina;
+    cursus->intern      = internamentum_creare(piscina);
+    cursus->acta        = optiones.acta;
+    cursus->initium_ms  = fenestra_tempus_ms();
+    bene                = _currere(cursus, &optiones);
+    piscina_destruere(piscina);
+    redde bene ? ZEPHYRUM : I;
+}

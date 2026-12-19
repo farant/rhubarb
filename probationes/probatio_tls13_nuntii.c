@@ -13,8 +13,8 @@
 #include "fiducia.h"
 #include "tls13_nuntii.h"
 #include "rfc8448.h"
+#include "memoria_custodita.h"
 #include <string.h>
-#include <sys/mman.h>
 
 #define VIA_RFC "probationes/fixa/tls13/rfc8448.txt"
 
@@ -484,33 +484,18 @@ _sectio_keyupdate (CredoContextus* c)
  * 1.2 sine extensionibus legitimum (versio_1_2) - 'licitum' id
  * nominat. Reddit numerum praefixorum perperam acceptorum.
  *
- * CUSTODIA (custodita VERUM): praefixum ad finem regionis cui regio
- * NON MAPPATA sequitur (mmap duplex, dimidium posterius munmap) -
- * lectio vel unius octeti ultra finem = SIGSEGV, quem CREDO_NON_RUIT
- * videt. Sine custodia lectio ultra praefixum in reliquum nuntii
- * integri caderet (memoria valida) et lector tamen FALSUM redderet
- * (consumptio exacta): verdictum solum limites non probat (tls13-plan
- * R11). Spatium LXIV KiB = multiplex paginae (4 et 16 KiB). */
+ * CUSTODIA (custodita VERUM): praefixum ad finem regionis cui pagina
+ * INTERDICTA sequitur (memoria_custodita.h) - lectio vel unius octeti
+ * ultra finem = ruina, quam CREDO_NON_RUIT videt. Sine custodia
+ * lectio ultra praefixum in reliquum nuntii integri caderet (memoria
+ * valida) et lector tamen FALSUM redderet (consumptio exacta):
+ * verdictum solum limites non probat (tls13-plan R11). */
 nomen enumeratio {
     VERRERE_RESPONSUM = 0, VERRERE_EE, VERRERE_CERT, VERRERE_CV,
     VERRERE_KEYUPDATE
 } GenusVerrendi;
 
 #define CUSTODIA_SPATIUM (LXIV * MXXIV)
-
-interior i8*
-_custodiam_creare (vacuum)
-{
-    i8* sedes = (i8*)mmap(NIHIL, (size_t)(II * CUSTODIA_SPATIUM),
-        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -I, ZEPHYRUM);
-
-    si ((vacuum*)sedes == MAP_FAILED)
-    {
-        redde NIHIL;
-    }
-    (vacuum)munmap(sedes + CUSTODIA_SPATIUM, (size_t)CUSTODIA_SPATIUM);
-    redde sedes;
-}
 
 interior i32
 _verrere (GenusVerrendi genus, constans i8* integrum, i32 n,
@@ -523,7 +508,7 @@ _verrere (GenusVerrendi genus, constans i8* integrum, i32 n,
 
     si (custodita)
     {
-        custodia = _custodiam_creare();
+        custodia = memoria_custodita_creare(CUSTODIA_SPATIUM);
         si (custodia == NIHIL || n > CUSTODIA_SPATIUM)
         {
             redde n;
@@ -575,7 +560,7 @@ _verrere (GenusVerrendi genus, constans i8* integrum, i32 n,
     }
     si (custodia != NIHIL)
     {
-        (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+        memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
     }
     redde mala;
 }

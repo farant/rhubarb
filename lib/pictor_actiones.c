@@ -3,6 +3,7 @@
 #include "pictor_actiones.h"
 #include "pictor_componentia.h"
 #include "elenchus.h"
+#include "clavis_brevitatis.h"
 #include "moneta.h"
 #include "communio_cliens.h"
 #include "xar.h"
@@ -989,8 +990,8 @@ pictor_instrumentum_eligere (
         {
             redde glutinationem_confirmare(repo, ctx);
         }
-        si (   ev->datum.clavis.runa                       == 'v'
-            && (ev->datum.clavis.modificantes & MOD_SUPER) != ZEPHYRUM)
+        si (   ev->datum.clavis.runa == 'v'
+            && clavis_brevitatis_tenta(ev->datum.clavis.modificantes))
         {
             redde imaginem_glutinare(repo, ctx);
         }
@@ -1019,8 +1020,8 @@ pictor_instrumentum_eligere (
     }
     /* Cmd+Z revocat, Cmd+Shift+Z reficit (historia: gradus multi);
      * linea pendens (captura) abicitur solum */
-    si (   ev->datum.clavis.runa                       == 'z'
-        && (ev->datum.clavis.modificantes & MOD_SUPER) != ZEPHYRUM)
+    si (   ev->datum.clavis.runa == 'z'
+        && clavis_brevitatis_tenta(ev->datum.clavis.modificantes))
     {
         PictorActiones* pa;
 
@@ -1045,8 +1046,8 @@ pictor_instrumentum_eligere (
         redde VERUM;
     }
     /* L5: Cmd+V - imago glutinata */
-    si (   ev->datum.clavis.runa                       == 'v'
-        && (ev->datum.clavis.modificantes & MOD_SUPER) != ZEPHYRUM)
+    si (   ev->datum.clavis.runa == 'v'
+        && clavis_brevitatis_tenta(ev->datum.clavis.modificantes))
     {
         redde imaginem_glutinare(repo, ctx);
     }

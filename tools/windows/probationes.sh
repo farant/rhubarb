@@ -7,7 +7,8 @@
 # Usus: ./tools/windows/probationes.sh [-operarii N] [nomen...]
 #   sine nomine: omnes probationes/probatio_*.c
 #   nomen:       pars nominis plagulae (ut compile_tests.sh), e.g.
-#                piscina -> probatio_piscina*.c
+#                piscina -> probatio_piscina*.c; aut via plagulae
+#                ipsa (probatio subsystematis extra probationes/)
 #
 # Poscit bin/aedilis.exe (./tools/windows/aedilis_struere.sh).
 #
@@ -60,33 +61,42 @@ mkdir -p "$EX/partes" "$EX/acta" "$EX/fontes" "$EX/obi" "$EX/exe" "$EX/rsp"
 mkdir -p "$(pwd -W | cut -c1-2)/tmp"
 
 # ---- I. ambitus MSVC semel ------------------------------------------
-cmd //c 'tools\windows\ambitus.bat' set > "$EX/ambitus.txt" 2>/dev/null \
-    || { echo "probationes.sh: ambitus MSVC defecit" >&2; exit 2; }
-valor_ambitus () {
-    grep -i "^$1=" "$EX/ambitus.txt" | head -1 | cut -d= -f2- | tr -d '\r'
-}
-INCLUDE="$(valor_ambitus INCLUDE)"
-LIB="$(valor_ambitus LIB)"
-LIBPATH="$(valor_ambitus LIBPATH)"
-export INCLUDE LIB LIBPATH
-PATH="$(cygpath -u -p "$(valor_ambitus PATH)"):$PATH"
-export PATH
-command -v cl > /dev/null || {
-    echo "probationes.sh: cl non inventum in ambitu capto" >&2
-    exit 2
-}
+source tools/windows/ambitus.sh
+msvc_ambitum_capere "$EX/ambitus.txt" || exit 2
 
 # ---- probationes electae --------------------------------------------
+# PROPRIAE: probationes solius Windows (extra probationes/, ne scripta
+# ceterorum systematum eas legant)
+PROPRIAE="tools/windows/probationes"
 : > "$EX/electae.txt"
 if [ "$#" -eq 0 ]; then
-    ls probationes/probatio_*.c >> "$EX/electae.txt"
+    ls probationes/probatio_*.c $PROPRIAE/probatio_*.c \
+        >> "$EX/electae.txt"
 else
     for nomen_datum in "$@"; do
-        ls probationes/probatio_*"$nomen_datum"*.c 2>/dev/null \
+        # via plagulae ipsa (probatio subsystematis, e.g.
+        # umbrator/probationes/probatio_umbrator_lector.c)
+        if [ -f "$nomen_datum" ]; then
+            echo "$nomen_datum" >> "$EX/electae.txt"
+            continue
+        fi
+        ls probationes/probatio_*"$nomen_datum"*.c \
+            $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null \
             >> "$EX/electae.txt"
     done
 fi
 sort -u -o "$EX/electae.txt" "$EX/electae.txt"
+# facultas="fenestra": demonstrationes quas homo claudit (hic usque ad
+# terminum penderent). Praetermittuntur et NOMINANTUR.
+xargs grep -l 'aedilis facultas="fenestra"' < "$EX/electae.txt" \
+    > "$EX/demonstrationes.txt"
+grep -vxFf "$EX/demonstrationes.txt" "$EX/electae.txt" \
+    > "$EX/electae.nova"
+mv "$EX/electae.nova" "$EX/electae.txt"
+DEMONSTRATIONES="$(grep -c . "$EX/demonstrationes.txt")"
+[ "$DEMONSTRATIONES" -eq 0 ] \
+    || echo "demonstrationes praetermissae (facultas fenestra):" \
+        "$DEMONSTRATIONES"
 NUMERUS="$(grep -c . "$EX/electae.txt")"
 [ "$NUMERUS" -gt 0 ] || { echo "probationes.sh: nulla probatio electa" >&2; exit 2; }
 echo "probationes electae: $NUMERUS"
@@ -105,7 +115,7 @@ xargs -P "$OPERARII" -I{} bash -c 'clausura_una {}' < "$EX/electae.txt"
 
 RADICES="$(bin/aedilis --radices | tr -d '\r' | sed 's|^|/I|' | tr '\n' ' ')"
 # /O2: par cum compile_tests.sh (-O2); sine eo probationes graves
-# (cellae, extensio) sub VIII operariis terminum CCC s superabant.
+# (cellae, extensio) sub VIII operariis terminum superabant.
 VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"
 VEXILLA="/TC $VEXILLA_COMMUNIA"
 VEXILLA_PROBATIONIS="$VEXILLA_COMMUNIA"   # sine /TC: vide gradum IV
@@ -176,7 +186,7 @@ probatio_una () {
         fi
         return
     fi
-    timeout 300 "$EX/exe/$t/$t.exe" > "$EX/acta/$t.txt" 2>&1
+    timeout 1800 "$EX/exe/$t/$t.exe" > "$EX/acta/$t.txt" 2>&1
     local codex=$?
     if [ "$codex" -eq 0 ]; then
         echo "$t VIRIDIS" > "$EX/acta/$t.res"

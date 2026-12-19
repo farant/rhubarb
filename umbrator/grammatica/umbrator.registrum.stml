@@ -1,0 +1,227 @@
+<!--
+  umbrator.registrum.stml - DECLARATIO registri generum (lingua
+  umbratorum)
+
+  FONS UNUS tabularum coctarum umbrator_registrum_coctum.{h,c}
+  (materia/coquere.sh; canon materia/grammatica/registrum.canon).
+  Genera APPENDUNTUR, numquam interponuntur: ordo = enumeratio =
+  offsets. Ordo LOCORUM intra genus = ordo EMISSIONIS: loci ordine
+  octetorum fontis.
+
+  Lingua: project-specs/umbrator-spec.md par. III.
+
+  TOTALITAS: omnis octetus in arbore; quod grammatica ponere non
+  potest 'malum' fit, et aedificator recuperat (ad ';', claudentem aut
+  verbum reservatum) - ergo OMNIA errata relata, non primum solum.
+
+  ARBOR SYNTACTICA EST: regulae linguae (declarationes primae in
+  clauso, forma stricta 'per', assignatio sola ut sententia, typi)
+  iudicis sunt (gradus III), non aedificatoris. Loci sine 'absentia'
+  licite vacant (gradus functionis, sensus, initium, alioquin, valor
+  'redde').
+-->
+<registrum grammatica="umbrator" praefixum="UMBRATOR" typus="UmbratorGenus"
+  sedes="umbrator/fontes">
+
+  <genus titulus="documentum"
+    nota="Radix: declarationes summae (inclusio, truncus, structura, res, functio, malum) ordine octetorum + lexema FINIS (trivia caudalia fert)">
+    <locus titulus="liberi" species="lista-nodus"/>
+    <locus titulus="cauda"  species="token"/>
+  </genus>
+
+  <genus titulus="inclusio" nota="includere et via plagulae inter signa citationis">
+    <locus titulus="tok_includere" species="token"/>
+    <locus titulus="tok_via"       species="token" absentia="via plagulae includendae deest"/>
+  </genus>
+
+  <genus titulus="truncus" nota="truncus Titulus : sedes { membra }: truncus parametrorum et sedes eius (quadrum, transitus, materia, propria)">
+    <locus titulus="tok_truncus"  species="token"/>
+    <locus titulus="tok_titulus"  species="token" absentia="nomen trunci deest"/>
+    <locus titulus="tok_colon"    species="token" absentia="':' post nomen trunci deest"/>
+    <locus titulus="tok_sedes"    species="token" absentia="sedes trunci deest"/>
+    <locus titulus="tok_apertura" species="token" absentia="'{' deest"/>
+    <locus titulus="membra"       species="lista-nodus"/>
+    <locus titulus="tok_clausura" species="token" absentia="'}' deest"/>
+  </genus>
+
+  <genus titulus="structura" nota="structura Titulus { membra }">
+    <locus titulus="tok_structura" species="token"/>
+    <locus titulus="tok_titulus"   species="token" absentia="nomen structurae deest"/>
+    <locus titulus="tok_apertura"  species="token" absentia="'{' deest"/>
+    <locus titulus="membra"        species="lista-nodus"/>
+    <locus titulus="tok_clausura"  species="token" absentia="'}' deest"/>
+  </genus>
+
+  <genus titulus="membrum" nota="typus titulus [: sensus] ; intra truncum aut structuram">
+    <locus titulus="tok_typus"   species="token"/>
+    <locus titulus="tok_titulus" species="token" absentia="nomen membri deest"/>
+    <locus titulus="sensus"      species="nodus"/>
+    <locus titulus="tok_finis"   species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="sensus" nota=": titulus - sensus a machina datus (positio, index_verticis)">
+    <locus titulus="tok_colon"   species="token"/>
+    <locus titulus="tok_titulus" species="token" absentia="sensus post ':' deest"/>
+  </genus>
+
+  <genus titulus="res" nota="typus titulus : index ; - textura aut captor cum indice loci">
+    <locus titulus="tok_typus"   species="token"/>
+    <locus titulus="tok_titulus" species="token"/>
+    <locus titulus="tok_colon"   species="token" absentia="':' deest"/>
+    <locus titulus="tok_index"   species="token" absentia="index loci deest"/>
+    <locus titulus="tok_finis"   species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="functio" nota="[vertex | pixelum] typus titulus (parametra) { corpus }">
+    <locus titulus="tok_gradus"  species="token"/>
+    <locus titulus="tok_typus"   species="token" absentia="typus functionis deest"/>
+    <locus titulus="tok_titulus" species="token" absentia="nomen functionis deest"/>
+    <locus titulus="parametra"   species="nodus" absentia="parametra functionis desunt"/>
+    <locus titulus="corpus"      species="nodus" absentia="corpus functionis deest"/>
+  </genus>
+
+  <genus titulus="parametra" nota="( parametrum, parametrum )">
+    <locus titulus="tok_apertura" species="token"/>
+    <locus titulus="liberi"       species="lista-nodus"/>
+    <locus titulus="tok_clausura" species="token" absentia="')' deest"/>
+  </genus>
+
+  <genus titulus="parametrum" nota="typus titulus [: sensus]">
+    <locus titulus="tok_typus"   species="token"/>
+    <locus titulus="tok_titulus" species="token" absentia="nomen parametri deest"/>
+    <locus titulus="sensus"      species="nodus"/>
+  </genus>
+
+  <genus titulus="comma" inanis="verum" nota="',' inter parametra aut argumenta">
+    <locus titulus="tok" species="token"/>
+  </genus>
+
+  <genus titulus="clausus" nota="{ sententiae }">
+    <locus titulus="tok_apertura" species="token"/>
+    <locus titulus="liberi"       species="lista-nodus"/>
+    <locus titulus="tok_clausura" species="token" absentia="'}' deest"/>
+  </genus>
+
+  <genus titulus="declaratio" nota="typus titulus [= valor] ; intra clausum">
+    <locus titulus="tok_typus"   species="token"/>
+    <locus titulus="tok_titulus" species="token"/>
+    <locus titulus="initium"     species="nodus"/>
+    <locus titulus="tok_finis"   species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="initium" nota="= valor in declaratione">
+    <locus titulus="tok_signum" species="token"/>
+    <locus titulus="valor"      species="nodus" absentia="valor post '=' deest"/>
+  </genus>
+
+  <genus titulus="sententia" nota="expressio ; (assignatio aut vocatio; iudex cetera recusat)">
+    <locus titulus="expressio" species="nodus"/>
+    <locus titulus="tok_finis" species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="si" nota="si (conditio) { } [alioquin ...]">
+    <locus titulus="tok_si"       species="token"/>
+    <locus titulus="tok_apertura" species="token" absentia="'(' post 'si' deest"/>
+    <locus titulus="conditio"     species="nodus" absentia="conditio deest"/>
+    <locus titulus="tok_clausura" species="token" absentia="')' deest"/>
+    <locus titulus="corpus"       species="nodus" absentia="clausus '{ }' post conditionem deest"/>
+    <locus titulus="alioquin"     species="nodus"/>
+  </genus>
+
+  <genus titulus="alioquin" nota="alioquin { } aut alioquin si ...">
+    <locus titulus="tok_alioquin" species="token"/>
+    <locus titulus="corpus"       species="nodus" absentia="clausus '{ }' aut 'si' post 'alioquin' deest"/>
+  </genus>
+
+  <genus titulus="per" nota="per (initium; conditio; gradus) { }">
+    <locus titulus="tok_per"           species="token"/>
+    <locus titulus="tok_apertura"      species="token" absentia="'(' post 'per' deest"/>
+    <locus titulus="initium"           species="nodus" absentia="initium circuitus deest"/>
+    <locus titulus="tok_finis_primus"  species="token" absentia="';' post initium deest"/>
+    <locus titulus="conditio"          species="nodus" absentia="conditio circuitus deest"/>
+    <locus titulus="tok_finis_alter"   species="token" absentia="';' post conditionem deest"/>
+    <locus titulus="gradus"            species="nodus" absentia="gradus circuitus deest"/>
+    <locus titulus="tok_clausura"      species="token" absentia="')' deest"/>
+    <locus titulus="corpus"            species="nodus" absentia="clausus '{ }' circuitus deest"/>
+  </genus>
+
+  <genus titulus="redde" nota="redde [valor] ;">
+    <locus titulus="tok_redde" species="token"/>
+    <locus titulus="valor"     species="nodus"/>
+    <locus titulus="tok_finis" species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="excide" nota="excide ; - pixelum abicitur">
+    <locus titulus="tok_excide" species="token"/>
+    <locus titulus="tok_finis"  species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="assignatio" nota="sinister (= += -= *= /=) dexter; a dextra associat">
+    <locus titulus="sinister"     species="nodus"/>
+    <locus titulus="tok_operator" species="token"/>
+    <locus titulus="dexter"       species="nodus" absentia="valor assignandus deest"/>
+  </genus>
+
+  <genus titulus="ternarium" nota="conditio ? verum : falsum; a dextra associat">
+    <locus titulus="conditio"         species="nodus"/>
+    <locus titulus="tok_interrogatio" species="token"/>
+    <locus titulus="verum"            species="nodus" absentia="valor post '?' deest"/>
+    <locus titulus="tok_colon"        species="token" absentia="':' deest"/>
+    <locus titulus="falsum"           species="nodus" absentia="valor post ':' deest"/>
+  </genus>
+
+  <genus titulus="binarium" nota="sinister operator dexter; a sinistra associat; praecedentia C">
+    <locus titulus="sinister"     species="nodus"/>
+    <locus titulus="tok_operator" species="token"/>
+    <locus titulus="dexter"       species="nodus" absentia="operandus dexter deest"/>
+  </genus>
+
+  <genus titulus="unarium" nota="- aut ! ante operandum">
+    <locus titulus="tok_operator" species="token"/>
+    <locus titulus="operandus"    species="nodus" absentia="operandus deest"/>
+  </genus>
+
+  <genus titulus="postfixum" nota="operandus ++ aut operandus --">
+    <locus titulus="operandus"    species="nodus"/>
+    <locus titulus="tok_operator" species="token"/>
+  </genus>
+
+  <genus titulus="vocatio" nota="functio (argumenta): vocatio, functio insita aut constructor">
+    <locus titulus="functio"   species="nodus"/>
+    <locus titulus="argumenta" species="nodus"/>
+  </genus>
+
+  <genus titulus="argumenta" nota="( expressio, expressio )">
+    <locus titulus="tok_apertura" species="token"/>
+    <locus titulus="liberi"       species="lista-nodus"/>
+    <locus titulus="tok_clausura" species="token" absentia="')' deest"/>
+  </genus>
+
+  <genus titulus="accessus" nota="operandus . titulus: membrum, sedes trunci aut permutatio (.xyz)">
+    <locus titulus="operandus"   species="nodus"/>
+    <locus titulus="tok_punctum" species="token"/>
+    <locus titulus="tok_titulus" species="token" absentia="nomen post '.' deest"/>
+  </genus>
+
+  <genus titulus="grex" nota="( expressio )">
+    <locus titulus="tok_apertura" species="token"/>
+    <locus titulus="expressio"    species="nodus" absentia="expressio intra '( )' deest"/>
+    <locus titulus="tok_clausura" species="token" absentia="')' deest"/>
+  </genus>
+
+  <genus titulus="titulus" nota="Identificator ut expressio">
+    <locus titulus="tok" species="token"/>
+  </genus>
+
+  <genus titulus="numerus" nota="Numerus integer aut fluitans: genus lexematis dicit">
+    <locus titulus="tok" species="token"/>
+  </genus>
+
+  <genus titulus="malum"
+    nota="Totalitas: lexemata quae grammatica ponere non potuit - octeti manent, sanitas negatur"
+    diagnosticum="lexemata quae grammatica ponere non potuit"
+    inanis="verum">
+    <locus titulus="tokens" species="lista-token"/>
+  </genus>
+
+</registrum>

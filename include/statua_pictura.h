@@ -117,10 +117,38 @@ statua_pingere (
 
 #define STATUA_LOCATAE_MAXIMAE CCLV
 
+/* sphaera partem unam ambiens, in spatio RETIS (ante matricem nodi):
+ * positura quaevis eam servat */
+nomen structura {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 radius;
+} StatuaSphaera;
+
+/*
+ * statua_sphaerae_partium - sphaeras partium semel computare
+ *
+ * Una per partem (statua->partium), ordine partium: centrum capsae
+ * verticum partis, radius distantia maxima. Pars sine triangulis:
+ * radius 0 in origine.
+ *
+ * Redde: NIHIL si statua aut piscina NIHIL, aut memoria deficit
+ * (statua sine partibus: tabula unius elementi, non legenda)
+ */
+StatuaSphaera*
+statua_sphaerae_partium (
+    constans Statua* statua,
+            Piscina* piscina);
+
 nomen structura {
                 constans Statua* statua;
     constans StereometriaMatrix* matrices;  /* statua_positura */
              StereometriaMatrix  locatio;   /* statua -> mundus */
+    /* statua_sphaerae_partium aut NIHIL. Solus pictor oculi liberi
+     * eas legit: partem cuius sphaera tota extra visum iacet
+     * praeterit. NIHIL: partes omnes pinguntur. Pictura eadem est. */
+         constans StatuaSphaera* sphaerae;
 } StatuaLocata;
 
 nomen structura {
@@ -141,6 +169,10 @@ nomen structura {
                         * (> 1.0e20) */
     i32 latitudo;
     i32 altitudo;
+    /* pictor oculi liberi solus: partes tractatae, et partes per
+     * sphaeram suam praeteritae (pictores ceteri: 0) */
+    i32 partes_pictae;
+    i32 partes_praeteritae;
 } StatuaScaenaPictura;
 
 /*
@@ -181,5 +213,140 @@ statua_scaenam_pingere (
                            i32  altitudo,
            StatuaScaenaPictura* exitus,
                        Piscina* piscina);
+
+
+/* ==================================================
+ * Scaena perspectiva: oculus liber
+ * ================================================== */
+
+/*
+ * Pictor tertius (mundus, visus personae tertiae). Statuae locatae
+ * ut in scaena parallela, sed CUM perspectiva et oculo ubivis posito.
+ *
+ * SPATIUM OCULI puncti p: E(p - locus), E = rotatio_x(inclinatio) *
+ * rotatio_y(gyrus) - eaedem rotationes ac scaenae parallelae: oculus
+ * eodem gyro et inclinatione in eandem partem spectat. Gyrus 0,
+ * inclinatio 0: ad -z spectat, +x dextrorsum, +y sursum. Inclinatio
+ * positiva deorsum spectat.
+ *
+ * Nihil servatur inter vocationes et nihil cum pictura alia confertur:
+ * pictura tota per quadrum fit. Planum propinquum secat (ut
+ * statua_pingere); planum longinquum nullum.
+ *
+ * LUX: 'lux' est directio AD lucem in MUNDO - facies eadem eandem
+ * claritatem tenet dum oculus vertitur. Vector nullus: lux visui
+ * affixa, ut in pictoribus ceteris.
+ */
+
+#define STATUA_OCULI_CAMPUS_MINIMUS 1.0f
+#define STATUA_OCULI_CAMPUS_MAXIMUS 170.0f
+
+nomen structura {
+    StereometriaVector locus;        /* oculus in mundo */
+                   f32 gyrus;        /* gradus */
+                   f32 inclinatio;   /* gradus */
+                   f32 campus;       /* angulus verticalis totus,
+                                      * gradus: MINIMUS .. MAXIMUS */
+                   f32 prope;        /* planum propinquum, > 0 */
+                   b32 illuminatum;
+    StereometriaVector lux;          /* ad lucem, in mundo; nullus =
+                                      * visui affixa */
+} StatuaOculus;
+
+/*
+ * statua_oculi_axis - directio in MUNDO in quam oculus gyro et
+ * inclinatione datis spectat (longitudo I). Oculus qui punctum p ex
+ * distantia d spectat stat in p - axis * d.
+ */
+StereometriaVector
+statua_oculi_axis (
+    f32 gyrus,
+    f32 inclinatio);
+
+/*
+ * statua_lux_mundi - directio AD lucem in MUNDO quam lux visui affixa
+ * habet cum visus gyro et inclinatione datis spectat. Oculus liber
+ * cui haec datur facies illuminat ut visus ille fixus.
+ */
+StereometriaVector
+statua_lux_mundi (
+    f32 gyrus,
+    f32 inclinatio);
+
+/*
+ * Pro pictore qui extra hanc bibliothecam eandem picturam facit
+ * (statua_pictrix: machina graphica). Tria haec sunt quae pictor
+ * oculi liberi ipse adhibet, ergo ambo idem vident.
+ *
+ * statua_oculi_matrix: mundus -> spatium oculi (oculus NIHIL:
+ * identitas).
+ * statua_oculi_lux: directio AD lucem in SPATIO OCULI, longitudo I -
+ * lux oculi si data, aliter lux visui affixa.
+ * statua_sphaera_extra_visum: VERUM si sphaera sub matrice m (spatium
+ * retis -> spatium OCULI) tota citra planum propinquum aut extra
+ * latus aliquod visus iacet; oculus invalidus aut pictura vacua:
+ * FALSUM (nihil praeteritur).
+ */
+StereometriaMatrix
+statua_oculi_matrix (
+    constans StatuaOculus* oculus);
+
+StereometriaVector
+statua_oculi_lux (
+    constans StatuaOculus* oculus);
+
+b32
+statua_sphaera_extra_visum (
+     constans StatuaOculus* oculus,
+                       i32  latitudo,
+                       i32  altitudo,
+        StereometriaMatrix  m,
+    constans StatuaSphaera* sphaera);
+
+/*
+ * statua_oculus_proicere - punctum mundi -> pixelum picturae
+ * (fractum; centrum pixeli (i, j) est (i + 0.5, j + 0.5)) et
+ * distantia secundum axem visus
+ *
+ * Redde: FALSUM (nihil scribitur) si oculus invalidus, exitus NIHIL,
+ * pictura vacua, aut punctum citra planum propinquum
+ */
+b32
+statua_oculus_proicere (
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo,
+       StereometriaVector  punctum,
+                      f32* x,
+                      f32* y,
+                      f32* profunditas);
+
+/*
+ * statua_scaenam_pingere_oculo - statuas locatas oculo libero pingere
+ *
+ * exitus->profunditas: distantia secundum axem visus, unitates mundi
+ * (ut statua_oculus_proicere); vacuum: valor immanis (> 1.0e20).
+ * tectum ut statua_scaenam_pingere. Ubi duae statuae eandem
+ * profunditatem habent, prior in tabula vincit.
+ *
+ * PARTES EXTRA VISUM: locata cui 'sphaerae' datae sunt partes suas
+ * praeterit quarum sphaera tota citra planum propinquum aut extra
+ * latus aliquod visus iacet. Sphaera sub matrice quae axes non
+ * rectos tenet cautius aestimatur. exitus->partes_pictae et
+ * partes_praeteritae numerant.
+ *
+ * Redde: FALSUM si oculus invalidus (non finitus, prope non > 0,
+ * campus extra fines), exitus aut piscina NIHIL, numerus nimius, aut
+ * locata sine statua aut sine matricibus; aliter VERUM
+ */
+b32
+statua_scaenam_pingere_oculo (
+    constans StatuaLocata* locatae,
+                      i32  numerus,
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo,
+      StatuaScaenaPictura* exitus,
+                  Piscina* piscina);
 
 #endif /* STATUA_PICTURA_H */

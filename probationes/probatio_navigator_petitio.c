@@ -16,10 +16,10 @@
 #include "navigator_petitio.h"
 #include "vicipaedia.h"
 #include "servus_scriptus.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/time.h>
 
 #define PAGINA(titulus, corpus) \
     "<html><head><title>" titulus "</title></head><body>" \
@@ -70,15 +70,6 @@ mundum_purgare (
     }
 }
 
-interior s64
-_ms_nunc (vacuum)
-{
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
-}
-
 interior vacuum
 _finis (
                                vacuum* datum,
@@ -97,9 +88,10 @@ _currere (
     Observatio* o,
            s64  tectum_ms)
 {
-    s64 initium = _ms_nunc();
+    s64 initium = fenestra_tempus_ms();
 
-    dum (o->finis == ZEPHYRUM && _ms_nunc() - initium < tectum_ms)
+    dum (   o->finis == ZEPHYRUM
+         && fenestra_tempus_ms() - initium < tectum_ms)
     {
         (vacuum)reactor_poll(r, XX);
     }
@@ -478,8 +470,9 @@ _quaerere (
         redde FALSUM;
     }
     intra    = (o->finis != ZEPHYRUM);
-    initium  = _ms_nunc();
-    dum (o->finis == ZEPHYRUM && _ms_nunc() - initium < III * M)
+    initium  = fenestra_tempus_ms();
+    dum (   o->finis == ZEPHYRUM
+         && fenestra_tempus_ms() - initium < III * M)
     {
         (vacuum)reactor_poll(m->reactor, XX);
     }

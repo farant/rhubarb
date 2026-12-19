@@ -1,0 +1,247 @@
+/*
+ * statua_pictrix.h - statuae locatae per machinam graphicam: eadem
+ * pictura quam statua_scaenam_pingere_oculo programmate facit
+ * (project-specs/pictura-gpu-spec.md, gradus III)
+ *
+ * INTROITUS idem est ac pictoris programmati: tabula StatuaLocata et
+ * StatuaOculus. Ex eis quoque quadro tabula pictionum fit (data
+ * plana) quae pictrici datur.
+ *
+ * PICTURA EADEM: claritas plana per triangulum ex normali faciei
+ * (STATUA_LUX_FUNDI, lux oculi), pixelum texturae proximum, involutio
+ * materiae, limen alpha, tergum excisum nisi materia bilateralis,
+ * matrix speculans. Margines triangulorum pixelo uno differre possunt
+ * (machina aliter rotundat); fundus non pingitur - vocans metam
+ * purgat.
+ *
+ * PRAEPARATIO (regula VIII): statua ante picturam paratur
+ * (statua_pictrix_parare): vertices et indices in machinam eunt,
+ * texturae quoque. Res per CONTENTUM agnoscuntur (friatio): duae
+ * statuae cum eisdem verticibus copias communes habent, duae cum
+ * eadem textura texturam unam. Locata cuius statua parata non est
+ * NON pingitur et numeratur (imparatae) - error non est: sic statua
+ * dum paratur abesse potest.
+ *
+ * Statua parata vivere et immutata manere debet donec dimittitur:
+ * materiae, nodi et partes eius quoque quadro leguntur.
+ *
+ * COACERVATIO: partes visae per faciem, statuam et partem ordinantur;
+ * partes eiusdem clavis UNA pictio fiunt cum instantiis (arbor
+ * centies posita: pictio una per partem eius, non centum).
+ *
+ * VIA LUCIS (gradus IV; statua_pictrix_scaenam_pingere): eadem
+ * scaena per ordinem transituum (pictrix_ordo.h) in lucem LINEAREM
+ * sine fine pingitur et in fine in colores schirmi vertitur.
+ * Transitus: "caelum" (gradus caeli et sol in metam "lux"), "scaena"
+ * (partes illuminatae in "lux" et "profunditas"), "tonus" ("lux" in
+ * fenestram). Quisque per statua_pictrix_ordo exstingui, monstrari
+ * et metiri potest. Lux: sol secundum cosinum, caelum desuper et
+ * humus desubter secundum normalem faciei. Materia emissiva non
+ * illuminatur sed lucet.
+ *
+ * UMBRAE ET NEBULA (gradus V): transitus "umbrae" scaenam ex sole
+ * in tabulam umbrarum (meta "tabula_umbrarum", mensurae fixae) pingit;
+ * "scaena" eam legit et lucem solis ubi tegitur tollit (lux caeli et
+ * humi manet). Una tabula circa punctum ante oculum
+ * (StatuaPictrixLux.umbrarum_distantia); extra eam nulla umbra, cum
+ * transitu molli. Quod extra visum oculi stat umbram intra visum
+ * iacit. Materia emissiva umbram non iacit; limen alpha excidit.
+ * Transitus "nebula" post scaenam colorem nebulae super lucem miscet
+ * secundum distantiam et altitudinem; caelum non tangit. Uterque
+ * exstinctus picturam sine eo relinquit.
+ *
+ * Ubi pictrix corpus non habet (pictrix_creare NIHIL),
+ * statua_pictrix_creare NIHIL reddit.
+ */
+
+#ifndef STATUA_PICTRIX_H
+#define STATUA_PICTRIX_H
+
+/* <aedilis corpus="lib/statua_pictrix.c"/> */
+
+#include "latina.h"
+#include "piscina.h"
+#include "statua.h"
+#include "statua_pictura.h"
+#include "pictrix.h"
+#include "pictrix_ordo.h"
+
+#define STATUA_PICTRIX_STATUAE_MAXIMAE   CCLVI
+#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  DXII
+#define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
+                                                * pictricis quem
+                                                * pingere occupat */
+/* Ordo viae lucis locos horologii I .. XIII occupat; ZEPHYRUS et XIV
+ * vocanti manent. */
+
+#define STATUA_PICTRIX_META_LUCIS          "lux"
+#define STATUA_PICTRIX_META_PROFUNDITATIS  "profunditas"
+#define STATUA_PICTRIX_TRANSITUS_CAELI     "caelum"
+#define STATUA_PICTRIX_TRANSITUS_SCAENAE   "scaena"
+#define STATUA_PICTRIX_TRANSITUS_TONI      "tonus"
+#define STATUA_PICTRIX_META_UMBRARUM       "tabula_umbrarum"
+#define STATUA_PICTRIX_TRANSITUS_UMBRARUM  "umbrae"
+#define STATUA_PICTRIX_TRANSITUS_NEBULAE   "nebula"
+#define STATUA_PICTRIX_UMBRARUM_MENSURA    2048u  /* latus tabulae */
+
+nomen structura StatuaPictrix StatuaPictrix;
+
+nomen structura {
+    i32 pictiones;      /* partes visae machinae datae */
+    i32 coacervatae;    /* pictiones post coacervationem (una per
+                         * faciem, statuam et partem) */
+    i32 pictae;         /* quot ex coacervatis pictrix pinxit (minus:
+                         * error usus aut transitus exstinctus) */
+    i32 praeteritae;    /* partes extra visum (sphaerae locatae) */
+    i32 imparatae;      /* locatae quarum statua parata non est */
+    i32 nimiae;         /* partes ultra pictionum maximum omissae
+                         * (visae et umbrantes simul) */
+    i32 umbrantes;      /* partes in tabulam umbrarum pictae */
+} StatuaPictrixNumeri;
+
+/*
+ * statua_pictrix_creare - apparatus et truncos semel creare
+ *
+ * @pictionum_maximum: partes per quadrum summum; ultra id omittuntur
+ *                     et numerantur
+ *
+ * Redde: NIHIL si pictrix aut piscina NIHIL, maximum ZEPHYRUM, memoria
+ * deficit aut machina res negat
+ */
+StatuaPictrix*
+statua_pictrix_creare (
+    Piscina* piscina,
+    Pictrix* pictrix,
+        i32  pictionum_maximum);
+
+/* Omnes res suas in machina solvit (statuas paratas quoque). Ante
+ * pictrix_destruere vocanda. */
+vacuum
+statua_pictrix_destruere (
+    StatuaPictrix* sp);
+
+/*
+ * statua_pictrix_parare - statuam finitam in machinam ferre
+ *
+ * Iam parata: nihil fit, VERUM. Statua sine verticibus aut sine
+ * indicibus paratur sine copiis (nihil pinget).
+ *
+ * Redde: FALSUM si argumenta NIHIL, tabulae plenae aut machina negat
+ * (tunc nihil huius statuae manet)
+ */
+b32
+statua_pictrix_parare (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
+/* Statuam dimittere: res quas nulla alia statua parata tenet
+ * solvuntur. Non parata: nihil fit. */
+vacuum
+statua_pictrix_dimittere (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
+/* Omnes statuas paratas dimittere, statuis ipsis NON lectis: pro
+ * vocante cuius statuae iam mortuae sunt (piscina earum vacata) */
+vacuum
+statua_pictrix_omnes_dimittere (
+    StatuaPictrix* sp);
+
+b32
+statua_pictrix_parata (
+    constans StatuaPictrix* sp,
+           constans Statua* statua);
+
+/* Res in machina vivae post communionem: paria copiarum (vertices et
+ * indices) et texturae */
+i32
+statua_pictrix_geometriae (
+    constans StatuaPictrix* sp);
+
+i32
+statua_pictrix_texturae (
+    constans StatuaPictrix* sp);
+
+/*
+ * statua_pictrix_pingere - locatas oculo dato in visum currentem
+ * pictricis pingere (inter pictrix_quadrum_incipere et
+ * pictrix_praesentare; visus per pictrix_visum_ponere)
+ *
+ * @latitudo, @altitudo: mensura visus in pixelis - ratio proiectionis
+ *                       et iudicium partium extra visum
+ * @numeri: NIHIL licet
+ *
+ * Redde: FALSUM (nihil pingitur) si argumenta NIHIL, oculus
+ * invalidus, mensura ZEPHYRUM, aut locata sine statua aut sine
+ * matricibus
+ */
+b32
+statua_pictrix_pingere (
+            StatuaPictrix* sp,
+    constans StatuaLocata* locatae,
+                      i32  numerus,
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo,
+      StatuaPictrixNumeri* numeri);
+
+/* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
+ * in eis inclusa; supra I licet. Directio solis ex oculo venit
+ * (StatuaOculus.lux), ut in via plana. */
+nomen structura {
+    f32 sol[III];       /* lux solis in faciem ei adversam */
+    f32 caelum[III];    /* lux caeli in faciem sursum spectantem */
+    f32 humus[III];     /* lux ab humo in faciem deorsum spectantem */
+    f32 zenith[III];    /* color caeli picti in summo */
+    f32 horizon[III];   /* et in horizonte */
+    f32 expositio;      /* lux ante tonum multiplicatur */
+    f32 emissio;        /* vis materiae emissivae */
+    f32 umbrarum_distantia; /* radius circa punctum ante oculum
+                             * intra quem sol umbras iacit; ZEPHYRUM:
+                             * nullae umbrae */
+    f32 nebula[III];    /* color nebulae */
+    f32 nebulae_densitas;   /* per unitatem viae in altitudine
+                             * nebulae; ZEPHYRUM: nulla nebula */
+    f32 nebulae_casus;  /* quam cito densitas cum altitudine cadit;
+                         * ZEPHYRUM: ubique eadem */
+    f32 nebulae_altitudo;   /* y mundi ubi densitas plena est */
+} StatuaPictrixLux;
+
+/* dies serenus */
+StatuaPictrixLux
+statua_pictrix_lux_ordinaria (vacuum);
+
+/*
+ * statua_pictrix_scaenam_pingere - locatas per VIAM LUCIS in
+ * rectangulum fenestrae pingere (inter pictrix_quadrum_incipere et
+ * pictrix_praesentare). Caelum ipsa pingit: fundus rectanguli totus
+ * tegitur.
+ *
+ * @x, @y, @latitudo, @altitudo: rectangulum in fenestra, pixela
+ * @lux: NIHIL = statua_pictrix_lux_ordinaria
+ * @numeri: NIHIL licet
+ *
+ * Redde: FALSUM (nihil pingitur) iisdem causis ac
+ * statua_pictrix_pingere, aut si metae creari non possunt
+ */
+b32
+statua_pictrix_scaenam_pingere (
+                StatuaPictrix* sp,
+        constans StatuaLocata* locatae,
+                          i32  numerus,
+        constans StatuaOculus* oculus,
+                          i32  x,
+                          i32  y,
+                          i32  latitudo,
+                          i32  altitudo,
+    constans StatuaPictrixLux* lux,
+          StatuaPictrixNumeri* numeri);
+
+/* Ordo transituum viae lucis: pro pictrix_ordo_transitum_ponere,
+ * pictrix_ordo_monstrare, pictrix_ordo_transitus_ms. Vocans
+ * transitus et metas NON addat. NIHIL si sp NIHIL. */
+PictrixOrdo*
+statua_pictrix_ordo (
+    StatuaPictrix* sp);
+
+#endif /* STATUA_PICTRIX_H */

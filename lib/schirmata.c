@@ -7,6 +7,7 @@
 #include "calendarium_liturgicum.h"
 #include "chorda_aedificator.h"
 #include "clipboard_platform.h"
+#include "clavis_brevitatis.h"
 #include "dialogus_importatio.h"
 #include <string.h>
 #include <stdio.h>
@@ -1658,7 +1659,8 @@ schirmata_tractare_eventum (
         /* Detegere Cmd+V (paste) - initiare importationem imaginis */
         si (   (eventus->datum.clavis.clavis == 'v'
             || eventus->datum.clavis.clavis == 'V')
-            && (eventus->datum.clavis.modificantes & MOD_SUPER))
+            && clavis_brevitatis_tenta(
+                   eventus->datum.clavis.modificantes))
         {
             si (schirmata_initiare_importationem_ex_clipboard(schirmata))
             {

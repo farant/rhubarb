@@ -20,23 +20,14 @@
 #include "sigillum.h"
 #include "tcp.h"
 #include "hospitium.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/time.h>
 
 #define MAGNUM        (X * MXXIV * MXXIV)
 #define APEX_MAXIMUS  (CCLVI * MXXIV)
 #define LIMES         "LimesMagnusQ7"
-
-interior s64
-_ms_nunc (vacuum)
-{
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
-}
 
 interior vacuum
 _pumpare (
@@ -697,14 +688,14 @@ _sectio_molliter_corpus (CredoContextus* c)
     a = _dimidium_mittere(c, h, dir);
     CREDO_NECESSE_NON_NIHIL(a);
     CREDO_AEQUALIS_S32((s32)_numerus_filorum(dir, c->piscina), I);
-    initium = _ms_nunc();
+    initium = fenestra_tempus_ms();
     hospitium_sistere_molliter(h, CCC);
-    dum (!hospitium_sistit(h) && _ms_nunc() - initium < MM)
+    dum (!hospitium_sistit(h) && fenestra_tempus_ms() - initium < MM)
     {
         _pumpare(h, I);
     }
     CREDO_VERUM(hospitium_sistit(h));
-    CREDO_VERUM(_ms_nunc() - initium >= CCL);
+    CREDO_VERUM(fenestra_tempus_ms() - initium >= CCL);
     CREDO_AEQUALIS_S32((s32)_numerus_filorum(dir, c->piscina),
         ZEPHYRUM);
     CREDO_AEQUALIS_I32(s.vocationes, ZEPHYRUM);
@@ -729,13 +720,19 @@ _sectio_cliens_alienus (CredoContextus* c)
              character* filum_arg;
              character* url;
     constans character* argumenta[IX];
+    constans character* instrumentum;
              Processus* pr;
      ProcessusResultus  r;
                    s64  initium;
 
-    si (!filum_existit("/usr/bin/curl"))
+    instrumentum = "/usr/bin/curl";
+    si (!filum_existit(instrumentum))
     {
-        imprimere("  NOTA: /usr/bin/curl absens - sectio omissa\n");
+        instrumentum = "C:/Windows/System32/curl.exe";
+    }
+    si (!filum_existit(instrumentum))
+    {
+        imprimere("  NOTA: curl absens - sectio omissa\n");
         redde;
     }
     dir       = _directorium_novum(c->piscina);
@@ -755,7 +752,7 @@ _sectio_cliens_alienus (CredoContextus* c)
     CREDO_VERUM(filum_scribere(via_fontis, chorda_ex_buffer(data,
         (i32)n)));
 
-    argumenta[ZEPHYRUM] = "/usr/bin/curl";
+    argumenta[ZEPHYRUM] = instrumentum;
     argumenta[I] = "-s";
     argumenta[II] = "-F";
     argumenta[III] = "campus=valor";
@@ -765,9 +762,9 @@ _sectio_cliens_alienus (CredoContextus* c)
     argumenta[VII] = NIHIL;
     pr = processus_incipere(argumenta, XX * M, c->piscina);
     CREDO_NECESSE_NON_NIHIL(pr);
-    initium = _ms_nunc();
+    initium = fenestra_tempus_ms();
     dum (   processus_pulsare(pr) == PROCESSUS_CURRIT
-         && _ms_nunc() - initium < XX * M)
+         && fenestra_tempus_ms() - initium < XX * M)
     {
         _pumpare(h, I);
     }

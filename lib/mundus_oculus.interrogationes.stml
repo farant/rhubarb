@@ -1,0 +1,53 @@
+<interrogationes unitas="mundus_oculus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the world from a camera behind the character (third person)?
+    <responsum symbolum="mundus_oculi_locus_creare mundus_oculi_situs mundus_oculi_gyrus_post mundus_oculum_ponere mundus_oculi_quadrum_pingere MundusOculiSitus" via="lib/mundus_oculus.worklog.md">Once
+      per level: l = mundus_oculi_locus_creare(locus, piscina) (rest
+      pose and one sphere per part). Each frame: situs =
+      mundus_oculi_situs(gyrus) gives the usual distance, tilt and
+      field of view for a camera looking in direction gyrus (0 =
+      towards -z, 90 = towards +x); mundus_oculi_gyrus_post(facies)
+      is the gyrus that puts the camera behind a body facing facies.
+      mundus_oculum_ponere(&amp;mundus, sequens, forma.altitudo,
+      &amp;situs, &amp;oculus) fills a StatuaOculus, and
+      mundus_oculi_quadrum_pingere(l, &amp;mundus, formae, formarum,
+      &amp;oculus, activi, fundus, latitudo, altitudo, indices,
+      piscina) writes palette indices, fundus where nothing is drawn.
+      The whole frame is drawn and dithered (Atkinson) every call;
+      nothing is kept between frames. To see a picture without the
+      game: bin/mundus oculus &lt;dispositio.stml&gt; -o out.png
+      -locus "x z" [-gyrus G] [-magnitudo "L A"], which also prints
+      the time of each half.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can a tree stand between the third-person camera and the character?
+    <responsum symbolum="mundus_oculum_ponere mundus_solum_summum MUNDUS_OCULI_SUPRA_SOLUM MUNDUS_OCULI_DISTANTIA_MINIMA" via="lib/mundus_oculus.worklog.md">mundus_oculum_ponere
+      keeps the camera out of the ground with the walk map only: a
+      point on the line from the body back to the camera is blocked
+      when it is less than MUNDUS_OCULI_SUPRA_SOLUM above the top of
+      its cell (mundus_solum_summum). The map knows a prop as its
+      collider, and a tree's collider is a low box, so the line passes
+      over it while the drawn trunk is much taller. Ground, cliffs and
+      anything whose collider is as tall as it looks do stop the
+      camera: it halts at the last free point, or, nearer than
+      MUNDUS_OCULI_DISTANTIA_MINIMA, stays at that distance, rises
+      above the surface and tilts down at the body.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell which pixels of a third-person frame are the level and which a body?
+    <responsum symbolum="mundus_oculi_scaenam_pingere mundus_oculi_picturam_redigere MUNDUS_OCULI_TECTUM_LOCI MUNDUS_OCULI_TECTUM_CORPORIS" via="include/mundus_oculus.h">Call
+      the two halves yourself instead of
+      mundus_oculi_quadrum_pingere. mundus_oculi_scaenam_pingere
+      returns a StatuaScaenaPictura whose tectum is 0 for nothing,
+      MUNDUS_OCULI_TECTUM_LOCI for the level and
+      MUNDUS_OCULI_TECTUM_CORPORIS + k for body k, with profunditas
+      the distance along the view axis and partes_pictae /
+      partes_praeteritae the level parts drawn and skipped as off
+      screen. mundus_oculi_picturam_redigere then turns that picture
+      into palette indices.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -221,7 +221,9 @@ b32
 filum_arborem_delere (
     constans character* via);
 
-/* Renominare/movere filum */
+/* Renominare/movere filum. Filum iam in via_nova exsistens SUBSTITUITUR
+ * una operatione (mos POSIX; in Windows MoveFileEx, quia rename CRT ibi
+ * recusat) - ergo scribere in temporarium et movere ubique valet. */
 b32
 filum_movere (
     constans character* via_vetus,

@@ -15,9 +15,9 @@
 #include "sigillum.h"
 #include "blake2b.h"
 #include "argon2id.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
 
 #define VIA_RFC "probationes/fixa/argon2/rfc9106.txt"
 #define SIGILLUM_RFC \
@@ -376,11 +376,10 @@ _sectio_limites (CredoContextus* c)
 interior vacuum
 _sectio_tempus (CredoContextus* c)
 {
-    Argon2idParametri par;
-                   i8 sal[XVI];
-                   i8 tag[XXXII];
-      structura timeval  a;
-      structura timeval  b;
+    Argon2idParametri  par;
+                   i8  sal[XVI];
+                   i8  tag[XXXII];
+                  s64  initium;
                   s64  ms;
               Piscina* p = piscina_generare_dynamicum("argon2id_tempus",
                             LXIV * MXXIV);
@@ -391,12 +390,10 @@ _sectio_tempus (CredoContextus* c)
     par.m_cost_kib  = 19456;
     par.lanae       = I;
     par.longitudo   = XXXII;
-    gettimeofday(&a, NIHIL);
+    initium         = fenestra_tempus_ms();
     CREDO_VERUM(argon2id_computare(&par, (constans i8*)"tessera", VII,
         sal, XVI, tag, p));
-    gettimeofday(&b, NIHIL);
-    ms = ((s64)b.tv_sec - (s64)a.tv_sec) * M
-        + ((s64)b.tv_usec - (s64)a.tv_usec) / M;
+    ms = fenestra_tempus_ms() - initium;
     imprimere("  argon2id m=19456 t=2 p=1: %ld ms\n", (longus)ms);
     CREDO_VERUM(ms < M);
     piscina_destruere(p);

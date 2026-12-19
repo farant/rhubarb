@@ -21,9 +21,9 @@
 #include "colloquia_visus.h"
 #include "processus.h"
 #include "credo.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 #include <time.h>
 
 #define VIA_FIXI "probationes/fixa/colloquia/eventa.jsonl"
@@ -526,12 +526,9 @@ messem_exspectare (
     ColloquiorumFons* f,
                  s64  nunc)
 {
-    structura timespec  mora;
-                   b32 mutatum = FALSUM;
-                   i32 k;
+    b32 mutatum = FALSUM;
+    i32 k;
 
-    mora.tv_sec   = ZEPHYRUM;
-    mora.tv_nsec  = X * M * M;
     per (k = ZEPHYRUM; k < D; k++)
     {
         si (colloquia_visus_fontem_pulsare(f, nunc))
@@ -542,7 +539,7 @@ messem_exspectare (
         {
             frange;
         }
-        (vacuum)nanosleep(&mora, NIHIL);
+        fenestra_dormire(10000);
     }
     redde mutatum;
 }
@@ -937,13 +934,7 @@ _probare_finire (
         ante = clock();
         colloquia_visus_fontem_finire(&fons);
         CREDO_VERUM((clock() - ante) < (clock_t)(CLOCKS_PER_SEC / II));
-        {
-            structura timespec t;
-
-            t.tv_sec   = I;
-            t.tv_nsec  = 500000000L;
-            (vacuum)nanosleep(&t, NIHIL);
-        }
+        fenestra_dormire(1500000);
         CREDO_FALSUM(filum_existit(signum));
     }
     CREDO_VERUM(fons.quaestio == NIHIL);

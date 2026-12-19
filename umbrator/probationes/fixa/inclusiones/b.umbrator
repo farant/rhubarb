@@ -1,0 +1,2 @@
+includere "c.umbrator"
+f32 medius (f32 x) { redde x; }

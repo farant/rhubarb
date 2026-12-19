@@ -20,6 +20,11 @@
             scriptor="mundus.agere"
             nota="dithering humi ('g', globulus capitis): 'exemplaria';
                   absens aut ignotus = atkinson"/>
+    <campus nomen="visus" typus="textus" vita="persistens"
+            scriptor="mundus.agere"
+            nota="visus ('v'): 'oculus' = oculus liber post
+                  personam (mundus_oculus.h); absens aut ignotus =
+                  visus fixus"/>
     <campus nomen="prospectus" typus="textus" vita="persistens"
             scriptor="mundus.agere"
             nota="scaena ostensa (titulus prospectus); absens = foris,

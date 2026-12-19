@@ -1,0 +1,15 @@
+<interrogationes unitas="clavis_brevitatis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test for Cmd+Z so that it is Ctrl+Z on Windows?
+    <responsum symbolum="clavis_brevitatis_tenta" via="lib/pictor_actiones.c">Ask
+      clavis_brevitatis_tenta(ev->datum.clavis.modificantes) in place of
+      testing MOD_SUPER: it is Cmd on the Mac and Ctrl on Windows (Cmd
+      is accepted there too, for recordings and injected keys). Compare
+      the letter through datum.clavis.runa, which ignores Shift. AltGr
+      arrives as Ctrl+Alt and does not count, because it types text. Do
+      not use it in terminale or vicus, where Ctrl belongs to the
+      program inside the pane.</responsum>
+  </interrogatio>
+
+</interrogationes>

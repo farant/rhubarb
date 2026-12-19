@@ -38,7 +38,7 @@ esac
 
 case "$HOSPES" in
     macos)
-        HOSPES_NEXUS="-framework Cocoa -framework Security -framework WebKit -framework IOKit"
+        HOSPES_NEXUS="-framework Cocoa -framework Security -framework WebKit -framework IOKit -framework Metal -framework QuartzCore"
         HOSPES_NEXUS_ARCHIVI="-ObjC"
         HOSPES_MATHEMATICA=""
         # suffixum variantis plagulae bibliothecae (indices manu

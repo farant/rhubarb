@@ -14,17 +14,8 @@
 #include "http.h"
 #include "http_vocatio.h"
 #include "nomina.h"
+#include "fenestra_tempus.h"
 #include <string.h>
-#include <sys/time.h>
-
-interior s64
-_ms_nunc (vacuum)
-{
-    structura timeval tv;
-
-    gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)tv.tv_usec / M;
-}
 
 interior vacuum
 _rivus (
@@ -65,8 +56,9 @@ _sectio_sine_clave (
     v = http_vocare(r, hp, _rivus, NIHIL, _finis, &fines, NIHIL,
         c->piscina);
     CREDO_NECESSE_NON_NIHIL(v);
-    initium = _ms_nunc();
-    dum (!http_vocatio_finita(v) && _ms_nunc() - initium < XX * M)
+    initium = fenestra_tempus_ms();
+    dum (   !http_vocatio_finita(v)
+         && fenestra_tempus_ms() - initium < XX * M)
     {
         (vacuum)reactor_poll(r, C);
     }
@@ -112,8 +104,9 @@ _sectio_nomen_ignotum (
     CREDO_NECESSE_NON_NIHIL(nomina_quaerere_incipere(r,
         chorda_ex_literis("nomen-nullum.invalid", c->piscina), LXXX,
         _nomina_finis, &x, c->piscina, &error));
-    initium = _ms_nunc();
-    dum (x.vocatus == ZEPHYRUM && _ms_nunc() - initium < X * M)
+    initium = fenestra_tempus_ms();
+    dum (   x.vocatus == ZEPHYRUM
+         && fenestra_tempus_ms() - initium < X * M)
     {
         (vacuum)reactor_poll(r, C);
     }

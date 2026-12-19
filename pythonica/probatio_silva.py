@@ -4,7 +4,10 @@ Plagulae fictae in build/pythonica/; nihil in arbore tangitur.
 Exitus 0 sanum | 1 fractum. Culpae plantatae: ancora fallens plagulam
 intactam relinquit; differre substantiva verdictum negat."""
 import os
+import shutil
+import sqlite3
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import probatio_communia  # noqa: E402
@@ -492,14 +495,43 @@ e = silva.Editio(via)
 e.replace('/* b nota */\nvacuum\nb (vacuum)', '/* B */\nvacuum\nb (vacuum)')
 credo('/* B */' in e.textus and '\tb   nota' not in e.textus, 'commentum: tabulae et lineae refractae in ancora indifferentes')
 
-_grex('mensurae (volumen verum)')
-ms = silva.mensurae('', 1)
-credo(len(ms) == 1 and ms[0].mensurae.get('suita.tempus.totum', 0) > 0, 'mensurae radix: sessio plena cum toto')
-ms2 = silva.mensurae('silva.', 2)
-credo(len(ms2) >= 1 and all('suita.tempus.totum' in s.mensurae for s in ms2)
-      and any(k.startswith('probatio.cursus.probatio_silva_') for k in ms2[0].mensurae), 'mensurae silva: tituli praefixo exuti')
+_grex('mensurae (volumen fictum)')
+# volumen proprium: olim volumen machinae legebatur, ergo machina nova
+# (aut sessiones 'silva.' ex quo suita per gradus currit) rubra erat
+via_mens = os.path.join(tempfile.mkdtemp(prefix='mensurae.'), 'ficta.volumen')
+db_m = sqlite3.connect(via_mens)
+db_m.execute('create table acta (seq integer primary key, momentum text, genus text, datum text)')
+
+
+def _sessionem_fingere(clavis, praef, totae, mora):
+    lineae = [('sessio', [clavis, 'x', 'abcdef0123'])]
+    for titulus, valor in (('suita.tempus.totum', mora), ('suita.probationes.totae', totae),
+                           ('probatio.cursus.probatio_%s_a' % (praef.rstrip('.') or 'radix'), mora)):
+        lineae.append(('mensura', [clavis, 'x', 'x', praef + titulus, str(valor), 's']))
+    for genus, campi in lineae:
+        db_m.execute('insert into acta (momentum, genus, datum) values (?, ?, ?)',
+                     ('2026-12-16T00:00:00Z', genus, '\t'.join(campi)))
+
+
+_sessionem_fingere('r1', '', 100, 9.0)
+_sessionem_fingere('s1', 'silva.', 50, 3.0)
+_sessionem_fingere('r2', '', 100, 8.0)
+_sessionem_fingere('s2', 'silva.', 50, 4.0)
+_sessionem_fingere('r3', '', 1, 0.5)      # cursus filtratus
+db_m.commit()
+db_m.close()
+ms = silva.mensurae('', 1, via=via_mens)
+credo([s.clavis for s in ms] == ['r2'] and ms[0].mensurae.get('suita.tempus.totum') == 8.0,
+      'mensurae radix: sessio plena recentissima, filtrata exclusa')
+credo([s.clavis for s in silva.mensurae('', 1, plenae=False, via=via_mens)] == ['r3'],
+      'mensurae: plenae=False filtratam quoque reddit')
+ms2 = silva.mensurae('silva.', 2, via=via_mens)
+credo([s.clavis for s in ms2] == ['s2', 's1'] and all('suita.tempus.totum' in s.mensurae for s in ms2)
+      and 'probatio.cursus.probatio_silva_a' in ms2[0].mensurae, 'mensurae silva: tituli praefixo exuti')
 credo('totum' in silva.compendium_mensurae(ms[0]) and 'probatio_' in silva.compendium_mensurae(ms[0]), 'compendium_mensurae')
-credo(silva.mensurae('nemo.', 1) == [], 'mensurae: praefixum ignotum vacuum')
+credo(silva.mensurae('nemo.', 1, via=via_mens) == [], 'mensurae: praefixum ignotum vacuum')
+credo(silva.mensurae('', 1, via=via_mens + '.absens') == [], 'mensurae: volumen absens vacuum')
+shutil.rmtree(os.path.dirname(via_mens))
 
 _grex('replace_inter (Editio + Textus)')
 open(via, 'w').write(FONS)

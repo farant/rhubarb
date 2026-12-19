@@ -1,0 +1,19 @@
+/* planus.umbrator - via plana: octeti texturae ut sunt, claritas
+ * pictoris programmati */
+
+includere "communis.umbrator"
+
+pixelum f4 pixela (Vertex v)
+{
+    f4  c = materia(v);
+    f3  n = crux(derivata_y(v.oculi), derivata_x(v.oculi));
+    f32 m = mensura(n);
+    f32 claritas = 1.0;
+
+    si (propria.varia.y < 0.5 && m > 0.0)
+    {
+        claritas = quadrum.lux.w + (1.0 - quadrum.lux.w)
+            * maximum(scalare(n, quadrum.lux.xyz) / m, 0.0);
+    }
+    redde f4(c.rgb * propria.color.rgb * claritas, 1.0);
+}

@@ -415,6 +415,27 @@ stereometria_perspectiva (
     redde m;
 }
 
+StereometriaMatrix
+stereometria_perspectiva_inversa (
+    f32 campus_y,
+    f32 ratio,
+    f32 prope)
+{
+    StereometriaMatrix m;
+                   f32 f = 1.0f / (f32)tan((f64)campus_y * 0.5);
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        m.e[k] = 0.0f;
+    }
+    m.e[ZEPHYRUM]  = f / ratio;
+    m.e[V]         = f;
+    m.e[XI]        = -1.0f;
+    m.e[XIV]       = prope;
+    redde m;
+}
+
 StereometriaVector
 stereometria_punctum_transformare (
     StereometriaMatrix  m,

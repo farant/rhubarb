@@ -1,0 +1,25 @@
+<interrogationes unitas="ansae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hand out safe ids for things that are created and freed?
+    <responsum symbolum="ansae_initiare ansae_capere ansae_index ansae_solvere" via="probationes/probatio_ansae.c">Keep
+      your objects in an array and an Ansae table of the same
+      capacity beside it (ansae_initiare). ansae_capere(ansae,
+      titulus) returns a handle, a plain number that is never zero;
+      ansae_index(ansae, ansa) turns it into the array position, or
+      -1 if the handle is zero, false or already freed.
+      ansae_solvere frees the slot. A handle is a slot number plus a
+      generation, so an old handle stays invalid when its slot is
+      reused.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list what is still alive in a handle table?
+    <responsum symbolum="ansae_vivae ansae_viva ansae_titulus" via="lib/pictrix_windows.c">ansae_vivae
+      gives the count. ansae_viva(ansae, n) gives the n-th live
+      handle in slot order, zero past the end, and ansae_titulus
+      gives the name it was created with. pictrix uses this for its
+      report of graphics resources nobody freed.</responsum>
+  </interrogatio>
+
+</interrogationes>

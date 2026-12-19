@@ -31,7 +31,9 @@ _fluxus_fictus (
     {
         redde VERUM;
     }
-    si (via != NIHIL && strcmp(via, "abc") != ZEPHYRUM)
+    si (   via                 != NIHIL
+        && strcmp(via, "abc")  != ZEPHYRUM
+        && strcmp(via, "a\\b") != ZEPHYRUM)
     {
         *causa = "deest";
         redde FALSUM;
@@ -107,6 +109,7 @@ _sectio_defectus (
 {
     constans character* constans mixta[]     = { "deest.c", "abc" };
     constans character* constans obliqua[]   = { "a\\b" };
+    constans character* constans nuda[]      = { "-nudum", "a\\b" };
     constans character* constans duplex_x[]  = { "a\nb" };
     constans character* constans malum[]     = { "-512", "abc" };
                          chorda  exitus;
@@ -126,6 +129,11 @@ _sectio_defectus (
         _fluxus_fictus, &exitus, &nuntius, p),
         SIGILLUM_INSTRUMENTUM_NON);
     CREDO_AEQUALIS_I32(exitus.mensura, ZEPHYRUM);
+    /* via non scripta: admittitur */
+    CREDO_AEQUALIS_S32(sigillum_instrumentum_exsequi(II, nuda,
+        _fluxus_fictus, &exitus, &nuntius, p),
+        SIGILLUM_INSTRUMENTUM_BENE);
+    CREDO_CHORDA_AEQUALIS_LITERIS(exitus, EXEMPLAR_256 "\n");
     CREDO_AEQUALIS_S32(sigillum_instrumentum_exsequi(I, duplex_x,
         _fluxus_fictus, &exitus, &nuntius, p),
         SIGILLUM_INSTRUMENTUM_NON);

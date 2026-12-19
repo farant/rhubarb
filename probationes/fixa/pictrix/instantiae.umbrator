@@ -1,0 +1,22 @@
+/* instantiae.umbrator - motus et tinctura per INSTANTIAM
+ * (probationes/probatio_pictrix.c) */
+
+structura Vertex {
+    f4 locus : positio;
+    f4 color;
+}
+
+vertex Vertex vertices (f3 locus, f4 color, f2 uv, f4 motus,
+    f4 tinctura)
+{
+    Vertex v;
+
+    v.locus = f4(locus + motus.xyz, 1.0);
+    v.color = color * tinctura;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    redde v.color;
+}

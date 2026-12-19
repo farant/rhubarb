@@ -1,0 +1,24 @@
+<interrogationes unitas="quadratum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run the gamepad square, and how can a remote session see it?
+    <responsum via="tools/quadratum.c tools/quadratum_struere.sh">Build
+      it with tools/quadratum_struere.sh on a Mac, or
+      tools/windows/instrumentum_struere.sh quadratum on Windows, and
+      run bin/quadratum: full screen, or -fenestra for a window. The
+      stick, d-pad, arrows or W A S D move it; A or space changes the
+      colour; Menu or Escape leaves. With -acta DIR it logs to
+      DIR/quadratum.acta, and when a file DIR/petitio appears it writes
+      the frame to DIR/quadratum.png and then deletes petitio. -fumus N
+      draws N frames with no window at all.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the square listen to every gamepad, not only seat 0?
+    <responsum symbolum="moderamen_lusor_intentum ModeramenLusor" via="lib/moderamen_lusor.c">On
+      Windows an unused XInput slot can report a pad that is connected
+      and always silent. Each seat keeps its own reading and the longest
+      intent wins, so a silent one never blocks the real pad.</responsum>
+  </interrogatio>
+
+</interrogationes>

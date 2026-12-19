@@ -1266,3 +1266,166 @@ See tools/ferramenta.worklog.md. After pulling, build it once with
 ./tools/ferramenta_struere.sh; until then the hooks are quiet (the
 session hook says so) and suites time in whole seconds. The old
 bin/json and bin/horologium can be deleted.
+
+## 2026-12-16 - all 67 commit gates on Ubuntu again (48 green), small fixes
+
+With sqlite3 and xmllint installed: 48 of 67 green (30 the first time),
+no gate went from green to red. The run used a detached checkout, which
+probatio_git cannot accept: run the gates on a branch.
+
+Fixed here:
+- probatio_scrinium, probatio_iter_directoria: postulata_posix.h first;
+  st_mtim on Linux, as lib/iter_directoria.c already does.
+- oraculum-silvae: the pinned silva.c cannot be edited, so it is compiled
+  with -D_DEFAULT_SOURCE; GNU `nm -u` prints "U name", so the isolation
+  check takes the last field; `stderr` and `bcmp` (clang's memcmp == 0)
+  count as libc. Now sane on Linux: 1149 files, 0 differences.
+- pythonica: the check on `silva.` timings read the machine's own
+  history. The silva suite has written no such session since it became a
+  gradus, so only a machine with old history could pass. The test now
+  builds its own small database, and also covers filtered sessions and a
+  missing file, which it did not before.
+- pythonica-arboris: the `sample` step (Apple's profiler) is skipped by
+  name when the command is absent.
+- ios-struere: refuses (exit 2) off macOS instead of failing at mktemp.
+- compile_tools.sh, gesta/frigida.sh, gesta/tabularium.sh: linked without
+  -lm or with -framework. They now use tools/hospes.sh; compile_tools.sh
+  links through an archive off macOS, because linking every object asks
+  for window functions that have no body there. That turns annales green.
+
+Left:
+- examen-corpus: confirmed now. Two FIXTURE headers of the same name
+  (alpha.h) have the same grade in silva_includendum_praebere, so the
+  filesystem's listing order decides (silva_expandere.worklog,
+  2026-12-09). A fix belongs in silva's core.
+- radix, aedilis, villa, instrumenta: windowing (about 25 functions of
+  fenestra and vitrea). apns_vivum and http2_nexus need `go`.
+- officina, cursor, census-nativus, nexus-instrumentorum: the branch
+  working on officina.
+- silex-semen, briar-fumus, ios-struere, android-struere: Mac or phone
+  toolchains; they refuse with a reason. aequivalentia needs a baseline,
+  frigida a live ledger.
+
+## 2026-12-16 - more tests on Windows; three library bugs found
+
+Full run before: 433 green, 12 failing, 142 not built (of 587). Of the
+not-built ones, 22 only needed small things, now done the house way:
+
+- clock and sleep: fenestra_tempus_ms / fenestra_dormire instead of
+  private gettimeofday, usleep and nanosleep copies. Where the calendar
+  date is meant (communio's incepta_ms), fenestra_tempus_parietis_ms.
+- a guarded memory region (reading one byte past the end crashes): five
+  tests carried the same mmap/munmap copy. Now a library,
+  memoria_custodita, posix and windows. It forbids the page with
+  mprotect instead of unmapping it, because an unmapped page can be
+  taken by the next mmap and the guard disappears silently.
+- temporary names: moneta_nanoid_plagulae instead of getpid.
+- probatio_mcp_servus: files in the test area instead of pipes.
+
+Library bugs this turned up:
+
+1. filum_movere failed when the target existed (filum.worklog).
+2. diurna and communio_cliens cut 64-bit times to 32 bits
+   (diurna.worklog). The class: `%ld` with a (longus) cast, or strtol,
+   on a 64-bit value. The other lib/ uses were read: small counts,
+   seconds (fine until 2038), file offsets (fine under 2 GB), and the
+   s64 limits in norma_stml / norma_ad_c, which are still wrong on
+   Windows for values over 32 bits.
+3. Not Windows: probatio_credo reported failure in its child with
+   _exit(1), but credo counts any normal exit as a pass, so the check
+   could not fail anywhere. Now abort().
+
+Windows facts met on the way:
+
+- connecting to a closed local port takes about 2 s before it is
+  refused (the system retries), against an instant refusal on the
+  others. probatio_hospitium_dilatum and probatio_communio had shorter
+  limits.
+- probatio_imago_photographica takes about 6 minutes here by itself (3 on
+  the Mac) and exceeded its own 10-minute "stuck" limit when the machine
+  was busy. Both that limit and the runner's are now 30 minutes.
+
+Of the 22, still failing on Windows, each for a reason of its own:
+- credo, credo_volumina: they use the bare child-process form, which
+  credo does not support on Windows outside a suite.
+- colloquia_visus: its stand-in program is a shell script, which
+  Windows cannot start directly.
+- horreum: it refuses key files that others can read, judged by mode
+  0600, which Windows does not have. What to check there instead is a
+  design question (access lists); arca_anulus and aerarium share it.
+
+Full run after: 453 green, 16 failing, 120 not built (of 589). Nothing
+that was green before fails now. Of the 16: the four above; the photo
+test (the limit just described; green by itself); and eleven that were
+failing before, because they need programs not built or not present here
+(openssl, tabulariumd, the natura tools, a shell) or file permission
+bits.
+
+## 2026-12-17 - merge of main 58d272530, checked; one fault of mine
+
+The merge (4f4543549) brought documentation only. The silva suite, which
+had not been run for 6dd8ef589, then showed two failures with one cause:
+lib/status_lector_windows.c included latina.h only inside `#ifdef
+_WIN32`, so outside Windows silva met a library file that is not Latin
+(probatio_silva_arbor_plagula, probatio_silva_canon_corpus). The house
+includes now sit outside the Windows part, as in
+lib/moderamen_fons_windows.c. A new *_windows.c should start that way.
+
+Checked after the merge and this fix: Mac root 571 of 571, oratio,
+gesta, officina green, silva 55 of 57 and the two green after the fix;
+Ubuntu root 550 of 571 (18 windowed, 2 need Go, speculum_fontium wants a
+.m file - all known); Windows 454 green, 15 failing, 120 not built,
+nothing newly failing (the photo test passes with its longer limit).
+
+## 2026-12-17 - step 1 of the window plan: a window on Windows
+
+lib/fenestra_windows.c (details in its worklog) and the pure
+lib/windows_nuntii.c; claves_codex_ex_windows in claves_physicae.c.
+
+- tools/windows/probationes.sh also reads tools/windows/probationes/
+  (tests for Windows alone) and skips tests marked facultas="fenestra",
+  which wait for a person: once the window links, each would hang until
+  its time limit. 14 are skipped, and counted on screen.
+- A test there includes systema_windows.h by relative path: lib/ is not
+  on the include path.
+- A new name in claves_physicae.h makes tessera's exclusion list stale:
+  ./tools/amalgama_excludenda_generare.sh tessera, then
+  ./tessera/amalgamare.sh, on the Mac.
+
+Checked: Mac root 572 of 572, officina, tessera, saltuarius and the two
+silva suites that judge lib/ green, VECTIS TENET, generated files
+current, lint NOVA 0. Ubuntu root 550 of 572: 18 windowed, 3 known, and
+probatio_git because the checkout was detached (green on a branch).
+Windows full run: 465 green, 14 failing, 98 not built of 577 (before:
+454 / 15 / 120 of 589; 14 demos now skipped, 2 tests new). Newly green
+thanks to the window: communio_applicatio, fenestra_spatium,
+ludus_fenestra, ludus_imago, testa and five of pictor (ten). Nothing
+that was green fails. probatio_fenestra_windows failed to build in that
+run (the include above) and is green since. The compile sweep holds (513 of 540).
+
+## 2026-12-17 - demos and the square
+
+tools/windows/instrumentum_struere.sh takes `probatio_X` as well as a
+tool's name, for the demos a person watches. Eight were opened here and
+their own windows captured: delineare, elementa, fenestra, gradientum,
+imago, navigator, pagina, tempus all draw as they should. combinado and
+dithering need the clipboard.
+
+bin/quadratum is the first game on Windows (lib/quadratum.worklog.md).
+
+## 2026-12-17 - pictor
+
+pictor builds and runs: tools/windows/instrumentum_struere.sh now takes
+the name of a program under apps/ too. Drawn in with the mouse, closed,
+reopened: the picture is kept. probatio_pictor_montatio builds here now
+(it used getcwd). To try pictor without touching real data, pass both
+-volumen FILE and -servus http://127.0.0.1:9; without them it uses
+pictor.volumen in the working folder and the house server, though it
+only connects once signed in.
+
+## 2026-12-17 - $world
+
+bin/ambulator is $world as its own program (lib/ambulator.worklog.md).
+tools/mundus_volumen.sh makes a world to walk in from the repository,
+on both systems. The five tools it needs (plastica, mundus, scaena,
+statuae, graphis) built here unchanged.

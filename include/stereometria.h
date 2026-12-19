@@ -179,6 +179,17 @@ stereometria_perspectiva (
     f32 prope,
     f32 procul);
 
+/* perspectiva PROFUNDITATIS INVERSAE, sine plano longinquo, pro
+ * machina graphica (project-specs/pictura-gpu-spec.md, regula VII).
+ * campus_y et ratio ut stereometria_perspectiva; 0 < prope. Post
+ * divisionem per w: z = -prope fit 1, z ad infinitum it ad 0 (z' =
+ * prope / -z); x et y visibilia in [-1, 1] */
+StereometriaMatrix
+stereometria_perspectiva_inversa (
+    f32 campus_y,
+    f32 ratio,
+    f32 prope);
+
 /* punctum (w = 1) transformatum; *w = w exitus, NON divisum (vocator
  * dividit - perspectiva). w NIHIL licet */
 StereometriaVector

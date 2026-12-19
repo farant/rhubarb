@@ -223,6 +223,43 @@ _sectio_slerp (
 }
 
 interior vacuum
+_sectio_perspectiva_inversa (
+    CredoContextus* c)
+{
+    StereometriaMatrix m;
+    StereometriaVector v;
+                   f32 w;
+
+    (vacuum)c;
+    /* campus 90 gradus, ratio II, prope 0.5 */
+    m = stereometria_perspectiva_inversa(STEREOMETRIA_PI * 0.5f, 2.0f,
+        0.5f);
+    /* planum propinquum: profunditas I */
+    v = stereometria_punctum_transformare(m,
+        stereometria_vector(0.0f, 0.0f, -0.5f), &w);
+    CREDO_F32_PROXIMUS (w, 0.5f, EPSILON);
+    CREDO_F32_PROXIMUS (v.z / w, 1.0f, EPSILON);
+    /* remotius = minus, numquam infra ZEPHYRUM */
+    v = stereometria_punctum_transformare(m,
+        stereometria_vector(0.0f, 0.0f, -5.0f), &w);
+    CREDO_F32_PROXIMUS (v.z / w, 0.1f, EPSILON);
+    v = stereometria_punctum_transformare(m,
+        stereometria_vector(0.0f, 0.0f, -1000000.0f), &w);
+    CREDO_VERUM (v.z / w > 0.0f);
+    CREDO_VERUM (v.z / w < 0.000001f);
+    /* margines ut perspectiva ordinaria: ad distantiam V, y = 5,
+     * x = 10 */
+    v = stereometria_punctum_transformare(m,
+        stereometria_vector(10.0f, 5.0f, -5.0f), &w);
+    CREDO_F32_PROXIMUS (v.x / w, 1.0f, EPSILON);
+    CREDO_F32_PROXIMUS (v.y / w, 1.0f, EPSILON);
+    v = stereometria_punctum_transformare(m,
+        stereometria_vector(-10.0f, -5.0f, -5.0f), &w);
+    CREDO_F32_PROXIMUS (v.x / w, -1.0f, EPSILON);
+    CREDO_F32_PROXIMUS (v.y / w, -1.0f, EPSILON);
+}
+
+interior vacuum
 _sectio_perspectiva (
     CredoContextus* c)
 {
@@ -321,6 +358,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "slerp", _sectio_slerp, NIHIL, NIHIL, NIHIL, NIHIL },
     { "perspectiva", _sectio_perspectiva, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "perspectiva_inversa", _sectio_perspectiva_inversa, NIHIL, NIHIL,
+      NIHIL, NIHIL },
     { "in_trs", _sectio_in_trs, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

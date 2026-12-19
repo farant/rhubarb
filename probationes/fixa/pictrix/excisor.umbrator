@@ -1,0 +1,26 @@
+/* excisor.umbrator - umbrator pixelorum qui nihil reddit: dimidium
+ * sinistrum excidit (probationes/probatio_pictrix.c) */
+
+structura Vertex {
+    f4 locus : positio;
+    f4 color;
+    f2 uv;
+}
+
+vertex Vertex vertices (f3 locus, f4 color, f2 uv)
+{
+    Vertex v;
+
+    v.locus = f4(locus, 1.0);
+    v.color = color;
+    v.uv    = uv;
+    redde v;
+}
+
+pixelum vacuum pixela (Vertex v)
+{
+    si (v.uv.x - 0.5 < 0.0)
+    {
+        excide;
+    }
+}

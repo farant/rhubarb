@@ -16,8 +16,9 @@
   <interrogatio genus="quid">
     <quaestio! (>what can the player do in the scene pane, and what is saved?
     <responsum symbolum="scaena_latus_montare ScaenaLatusMontatio" via="include/scaena_latus.h">Moving
-      the mouse over the picture names the res under it in the header;
-      a left click on a res shows its text below the description. If
+      the mouse over the picture marks the res under it: a white
+      outline with a black edge around its region, and its name in a
+      small box beside it (also in the header). A left click on a res shows its text below the description. If
       the res has an exit to another view the pane goes there and the
       exit text stays under the new description. j and k select the
       next / previous res and Enter touches it (this also reaches res

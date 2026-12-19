@@ -430,6 +430,32 @@ mundus_solum_altitudo (
 }
 
 b32
+mundus_solum_summum (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* y)
+{
+    s32 cella_x;
+    s32 cella_z;
+
+    si (!s || !s->genera || !s->altitudines || !y)
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    si (   !_intra(s, cella_x, cella_z)
+        || s->genera[_index(s, cella_x, cella_z)]
+               == (i8)MUNDUS_SOLUM_NIHIL)
+    {
+        redde FALSUM;
+    }
+    *y = s->altitudines[_index(s, cella_x, cella_z)];
+    redde VERUM;
+}
+
+b32
 mundus_solum_stare (
     constans MundusSolum* s,
                      f32  x,

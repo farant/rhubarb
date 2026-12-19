@@ -1,0 +1,50 @@
+/* specimen.umbrator - statua una in specimine machinae
+ * (tools/pictrix_specimen.c): textura, lux una secundum normalem
+ * verticis, excisio per alpha. */
+
+truncus Quadrum : quadrum {
+    f4 lux;             /* xyz directio AD lucem in spatio visus */
+}
+
+truncus Propria : propria {
+    m4 proiectio;       /* locus statuae -> spatium machinae */
+    m4 visio;           /* locus statuae -> spatium visus */
+    f4 color;
+    f4 varia;           /* x limen alpha, y emissiva */
+}
+
+textura2 imago    : 0;
+captor   proximus : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f3 normalis;
+    f2 uv;
+}
+
+vertex Vertex vertices (f3 locus, f3 normalis, f2 uv)
+{
+    Vertex v;
+
+    v.locus    = propria.proiectio * f4(locus, 1.0);
+    v.normalis = (propria.visio * f4(normalis, 0.0)).xyz;
+    v.uv       = uv;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f4  c = lege(imago, proximus, v.uv) * propria.color;
+    f32 l = 0.35 + 0.65
+        * satura(scalare(norma(v.normalis), quadrum.lux.xyz));
+
+    si (c.a - propria.varia.x < 0.0)
+    {
+        excide;
+    }
+    si (propria.varia.y > 0.5)
+    {
+        l = 1.0;
+    }
+    redde f4(c.rgb * l, 1.0);
+}

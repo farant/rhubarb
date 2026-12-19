@@ -22,10 +22,10 @@
 #include "imago_forma.h"
 #include "imago_jpeg.h"
 #include "imago_exif.h"
+#include "memoria_custodita.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
 
 #define CUSTODIA_SPATIUM (LXIV * MXXIV)
 #define MORA_VERRITIONIS 60000
@@ -805,21 +805,18 @@ interior vacuum
 _verrere (
     b32 magnus)
 {
-    i8* custodia = (i8*)mmap(NIHIL, (size_t)(II * CUSTODIA_SPATIUM),
-        PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -I, ZEPHYRUM);
-    ScriptorTiff s;
-           Campi f = _campi_telephoni();
-             i32 n;
-             i32 k;
-             i32 g;
-             i32 conatus = 0;
+              i8* custodia = memoria_custodita_creare(CUSTODIA_SPATIUM);
+    ScriptorTiff  s;
+           Campi  f = _campi_telephoni();
+             i32  n;
+             i32  k;
+             i32  g;
+             i32  conatus = 0;
 
-    si ((vacuum*)custodia == MAP_FAILED)
+    si (custodia == NIHIL)
     {
         _fractura("praeparatio", 0, 0);
     }
-    (vacuum)munmap(custodia + CUSTODIA_SPATIUM,
-        (size_t)CUSTODIA_SPATIUM);
     n = _tiff_construere(&s, magnus, &f);
     per (k = 0; k <= n; k++)
     {
@@ -850,7 +847,7 @@ _verrere (
     imprimere("  %s: %u octeti, %u conatus\n", magnus ? "MM" : "II",
         (insignatus integer)n, (insignatus integer)conatus);
     fflush(stdout);
-    (vacuum)munmap(custodia, (size_t)CUSTODIA_SPATIUM);
+    memoria_custodita_destruere(custodia, CUSTODIA_SPATIUM);
 }
 
 interior vacuum

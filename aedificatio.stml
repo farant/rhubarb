@@ -172,6 +172,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/plastica" provenientia="relatio"/>
   </actio>
+  <!-- umbrator (umbrator-spec VI): lingua umbratorum - plagulas
+       iudicat (proba), in HLSL vertit (hlsl) et plagulam C generat
+       (generare) -->
+  <actio titulus="umbrator" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/umbrator_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/umbrator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/umbrator/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/umbrator_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/umbrator" provenientia="relatio"/>
+  </actio>
   <!-- graphis (graphis-plan T4): picturae planae (descriptiones
        STML) in schedam PNG (specimen), partem auctam (quadrum) et
        iudicium (iudicare) - oculi Claudii in picturam quam pinxit -->
@@ -203,6 +219,51 @@
     <ingressus genus="fasciculus" via="tools/moderamen_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/moderamen" provenientia="relatio"/>
+  </actio>
+  <!-- quadratum (issues/00634): quadratum coloratum quod moderamen
+       movet, schirmo toto; primus ludus in Windows -->
+  <actio titulus="quadratum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/quadratum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/quadratum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/quadratum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/quadratum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/quadratum" provenientia="relatio"/>
+  </actio>
+  <!-- pictrix_specimen (pictura-gpu-spec.md gradus I): machina
+       graphica in fenestra; extra Windows corpus vacuum nectit -->
+  <actio titulus="pictrix_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/pictrix_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/pictrix_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/pictrix_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/pictrix_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/pictrix_specimen" provenientia="relatio"/>
+  </actio>
+  <!-- ambulator (issues/00634 res VII): mundus ($world) ut programma
+       proprium, moderamine ductus, schirmo toto -->
+  <actio titulus="ambulator" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/ambulator_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/ambulator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/ambulator/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/ambulator_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/ambulator" provenientia="relatio"/>
   </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
@@ -1484,6 +1545,47 @@
     <ingressus genus="plagulae" via="materia/fontes" suffixa=".c .h"/>
     <exitus via="toml/fontes/toml_registrum_coctum.c" provenientia="regeneratio"/>
     <exitus via="toml/fontes/toml_registrum_coctum.h" provenientia="regeneratio"/>
+  </actio>
+  <actio titulus="registrum_umbrator" genus="generator">
+    <mandatum>
+      <verbum! (>./materia/coquere.sh
+      <verbum! (>umbrator/grammatica/umbrator.registrum.stml
+      <verbum! (>-scribere
+    </mandatum>
+    <vestigium via="materia/build/coctor" communis="verum"/>
+    <ingressus genus="fasciculus" via="umbrator/grammatica/umbrator.registrum.stml"/>
+    <ingressus genus="fasciculus" via="materia/grammatica/registrum.canon"/>
+    <ingressus genus="fasciculus" via="materia/coquere.sh"/>
+    <ingressus genus="fasciculus" via="materia/instrumenta/coctor.c"/>
+    <ingressus genus="plagulae" via="materia/fontes" suffixa=".c .h"/>
+    <exitus via="umbrator/fontes/umbrator_registrum_coctum.c" provenientia="regeneratio"/>
+    <exitus via="umbrator/fontes/umbrator_registrum_coctum.h" provenientia="regeneratio"/>
+  </actio>
+  <!-- umbratores bibliothecarum (umbrator-spec VI, gradus V):
+       structurae C truncorum et textus HLSL ex lib/umbratores - sex
+       umbratores statua_pictrix, monstrator pictrix_ordo, statua
+       speciminis; generator (tools/umbrator.c) per aedilis
+       structus, ergo directorium eius vestigium declaratum -->
+  <actio titulus="umbratores_statuae" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/umbratores_generare.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/umbrator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="fasciculus" via="tools/umbratores_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <ingressus genus="plagulae" via="lib/umbratores" suffixa=".umbrator"/>
+    <ingressus genus="plagulae" via="probationes/fixa/pictrix" suffixa=".umbrator"/>
+    <ingressus genus="manifestum" via="build/aedilis/umbrator/manifestum.stml"/>
+    <exitus via="include/statua_pictrix_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/statua_pictrix_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/pictrix_ordo_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/pictrix_ordo_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/pictrix_specimen_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/pictrix_specimen_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/pictrix_probatio_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/pictrix_probatio_umbratores.c" provenientia="regeneratio"/>
   </actio>
   <actio titulus="registrum_xml" genus="generator">
     <mandatum>

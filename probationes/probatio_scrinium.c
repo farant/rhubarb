@@ -1,5 +1,6 @@
 /* probatio_scrinium.c - Probationes Scrinii (SQLite vendicatum +
  * involucrum + migrationes + ULID + FTS5) */
+#include "postulata_posix.h"
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"

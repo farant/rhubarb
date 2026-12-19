@@ -1,0 +1,6 @@
+/* lector fontium: a includit b et c; b includit c; c includit a
+ * (circulus). Quaeque plagula SEMEL legitur. Iudex circulum recusat;
+ * haec fixa lectorem solum probant. */
+includere "b.umbrator"
+includere "c.umbrator"
+includere "abest.umbrator"

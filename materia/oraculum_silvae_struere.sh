@@ -114,7 +114,9 @@ if [ ! -f "$SEDES/silva.c" ] \
 fi
 if [ ! -f "$SEDES/amalgama.o" ]; then
     echo "  [pignus $PIGNUS] silva.c (semel)"
-    clang "${VEXILLA_C89[@]}" -c "$SEDES/silva.c" -o "$SEDES/amalgama.o" \
+    # -D: pignus commissum est, emendari non potest; sine eo glibc sub
+    # -std=c89 snprintf celat (postulata_posix.h). In macOS nihil agit
+    clang "${VEXILLA_C89[@]}" -D_DEFAULT_SOURCE=1 -c "$SEDES/silva.c" -o "$SEDES/amalgama.o" \
         || { echo "FRACTA: amalgama ad pignus" >&2; rm -f "$SEDES/amalgama.o"; exit 1; }
 fi
 
@@ -126,11 +128,12 @@ clang "${VEXILLA_C89[@]}" -DORACULUM_PIGNUS \
 
 # ISOLATIO: poscenda instrumenti - definita amalgamatis = libc solum
 LIBC="fclose fopen fprintf fread free fseek ftell fwrite malloc memcmp
-      printf putchar puts sprintf strcmp strcpy strlen __stderrp
+      printf putchar puts sprintf strcmp strcpy strlen __stderrp stderr bcmp
       __chkstk_darwin __sprintf_chk __stack_chk_fail __stack_chk_guard"
 # (secunda linea: symbola quae compilator ipse gignit - printf in
-# puts/putchar, custodia acervi, sprintf munitum; libc et runtime)
-nm -u "$SEDES/oraculum.o" | sed 's/^_//' | sort -u > "$SEDES/poscenda.txt"
+# puts/putchar, memcmp in bcmp, custodia acervi, sprintf munitum)
+# nm GNU 'U nomen' scribit, nm Apple nomen solum: campus ultimus utrobique
+nm -u "$SEDES/oraculum.o" | awk '{print $NF}' | sed 's/^_//' | sort -u > "$SEDES/poscenda.txt"
 nm -gU "$SEDES/amalgama.o" | awk '{print $3}' | sed 's/^_//' | sort -u \
     > "$SEDES/definita.txt"
 ALIENA=$(comm -23 "$SEDES/poscenda.txt" "$SEDES/definita.txt" \

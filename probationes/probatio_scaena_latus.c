@@ -556,16 +556,78 @@ _lineae_textus (
     redde numerus;
 }
 
-/* quadrum = indices prospectus per palettam, pars MEDIA summa
- * (latus angustius utrimque aequaliter secat) */
+/* quadratum distantiae ad regionem 'n', vi bruta; CM si longe */
+interior s32
+_distantia_regionis (
+    constans ScaenaProspectus* p,
+                          i32  n,
+                          s32  x,
+                          s32  y)
+{
+    s32 optimum = CM;
+    s32 i;
+    s32 j;
+
+    per (j = y - IV; j <= y + IV; j++)
+    {
+        per (i = x - IV; i <= x + IV; i++)
+        {
+            s32 q = (i - x) * (i - x) + (j - y) * (j - y);
+
+            si (   i >= ZEPHYRUM && j >= ZEPHYRUM
+                && i < (s32)GRAPHIS_LATITUDO
+                && j < (s32)GRAPHIS_ALTITUDO && q < optimum
+                && p->domini[j * (s32)GRAPHIS_LATITUDO + i] == n)
+            {
+                optimum = q;
+            }
+        }
+    }
+    redde optimum;
+}
+
+/* (x, y) in lacuna ordinis inter partes regionis 'n', lata XVI aut
+ * minus? Vi bruta: omnia paria (a, b) circum x */
 interior b32
-_quadrum_est (
+_in_lacuna (
+    constans ScaenaProspectus* p,
+                          i32  n,
+                          s32  x,
+                          s32  y)
+{
+    constans i8* ordo = p->domini + y * (s32)GRAPHIS_LATITUDO;
+            s32  a;
+            s32  b;
+
+    per (a = x - XVI; a < x; a++)
+    {
+        per (b = x + I; b <= a + XVII; b++)
+        {
+            si (   a       >= ZEPHYRUM && b < (s32)GRAPHIS_LATITUDO
+                && ordo[a] == n && ordo[b] == n)
+            {
+                redde VERUM;
+            }
+        }
+    }
+    redde FALSUM;
+}
+
+/* quadrum = indices prospectus per palettam, pars MEDIA summa (latus
+ * angustius utrimque aequaliter secat); extra regionem 'n' anulus
+ * albus (distantia radix V), circum eum niger (radix X), nisi in
+ * lacuna ordinis XVI pixelorum aut angustiore (res tenuis ante eam).
+ * n 0: nullus ambitus */
+interior b32
+_quadrum_notatum (
                constans Imago* im,
-    constans ScaenaProspectus* p)
+    constans ScaenaProspectus* p,
+                          i32  n)
 {
     i32 sectio;
     i32 x;
     i32 y;
+    s32 q2;
 
     si (!im || !im->pixela || im->latitudo > GRAPHIS_LATITUDO)
     {
@@ -580,6 +642,13 @@ _quadrum_est (
                      i8  k = p->indices[y * GRAPHIS_LATITUDO + x
                          + sectio];
 
+            q2 = n > ZEPHYRUM ? _distantia_regionis(p, n,
+                (s32)(x + sectio), (s32)y) : CM;
+            si (   q2 > ZEPHYRUM && q2 <= X
+                && !_in_lacuna(p, n, (s32)(x + sectio), (s32)y))
+            {
+                k = (i8)(q2 <= V ? V : ZEPHYRUM);
+            }
             si (   q[ZEPHYRUM] != AQUINAS_PALETTE[k][ZEPHYRUM]
                 || q[I] != AQUINAS_PALETTE[k][I]
                 || q[II] != AQUINAS_PALETTE[k][II] || q[III] != 255)
@@ -589,6 +658,186 @@ _quadrum_est (
         }
     }
     redde VERUM;
+}
+
+interior b32
+_quadrum_est (
+               constans Imago* im,
+    constans ScaenaProspectus* p)
+{
+    redde _quadrum_notatum(im, p, ZEPHYRUM);
+}
+
+/* numerus rei 'titulus' (I ..); 0 si nulla */
+interior i32
+_numerus_rei (
+    constans ScaenaProspectus* p,
+           constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < p->rerum; k++)
+    {
+        si (chorda_aequalis_literis(p->res[k].titulus, titulus))
+        {
+            redde k + I;
+        }
+    }
+    redde ZEPHYRUM;
+}
+
+/* capsa tituli rei IN PICTURA picta (non in capite): rectangulum
+ * impletum cuius textus intus est. FALSUM si nulla */
+interior b32
+_signum_rei (
+           Orbis* w,
+          chorda  titulus,
+           Fines  pictura,
+           Fines* capsa,
+         Piscina* piscina)
+{
+              Mandata* md     = mandata_creare(piscina, w->intern);
+    constans Mandatum* x;
+                  b32  nota   = FALSUM;
+                  i32  i;
+
+    pingere(dispensator_arbor(w->d), w->m.figurae, ZEPHYRUM, md);
+    memset(capsa, ZEPHYRUM, magnitudo(*capsa));
+    per (i = ZEPHYRUM; i < xar_numerus(md->elementa); i++)
+    {
+        x = (constans Mandatum*)xar_obtinere(md->elementa, i);
+        si (x->genus == MANDATUM_RECTANGULUM && x->impletum)
+        {
+            *capsa = x->fines;
+        }
+        si (   x->genus       == MANDATUM_TEXTUS
+            && chorda_aequalis(x->textus, titulus)
+            && x->color.genus == COLOR_MANDATI_RGBA
+            && x->fines.y     >= pictura.y
+            && x->fines.y < pictura.y + (s32)pictura.altitudo)
+        {
+            nota = VERUM;
+            frange;
+        }
+    }
+    redde nota;
+}
+
+/* omnis res utriusque prospectus, clavibus electa: ambitus exactus,
+ * capsa tituli tota in pictura; pixela in loco rescribuntur */
+interior vacuum
+ambitum_probare (
+    CredoContextus* c,
+               i32  latitudo)
+{
+            Orbis* w = _orbem(c, _volumen(c, "scaena_ambitus",
+                VERUM), latitudo, ALTITUDO);
+    ScaenaFructus  f = _casa(c);
+        Componens* n;
+            Fines  capsa;
+               i8* pixela;
+              i32  prospectus;
+              i32  k;
+
+    CREDO_NECESSE (w != NIHIL);
+    CREDO_NECESSE (f.successus && f.numerus == II);
+    (vacuum)_pulsus(w);
+    per (prospectus = ZEPHYRUM; prospectus < II; prospectus++)
+    {
+        constans ScaenaProspectus* p = &f.prospectus[prospectus];
+
+        CREDO_VERUM (_quadrum_est(_quadrum(w), p));
+        pixela = _quadrum(w)->pixela;
+        per (k = I; k <= p->rerum; k++)
+        {
+            _clavis(w, 'j');
+            CREDO_AEQUALIS_I32 (w->m.super, k);
+            CREDO_VERUM (_quadrum_notatum(_quadrum(w), p, k));
+            CREDO_VERUM (_quadrum(w)->pixela == pixela);
+            n = componens_invenire_per_id(dispensator_arbor(w->d),
+                _ch(c, "pictura"));
+            CREDO_NECESSE (n != NIHIL);
+            CREDO_VERUM (_signum_rei(w, p->res[k - I].titulus,
+                n->fines, &capsa, c->piscina));
+            CREDO_VERUM (capsa.x >= n->fines.x);
+            CREDO_VERUM (capsa.y >= n->fines.y);
+            CREDO_VERUM (capsa.x + (s32)capsa.latitudo
+                <= n->fines.x + (s32)n->fines.latitudo);
+            CREDO_VERUM (capsa.y + (s32)capsa.altitudo
+                <= n->fines.y + (s32)n->fines.altitudo);
+        }
+        _clavis(w, ']');
+        (vacuum)_pulsus(w);
+    }
+    _finire(w);
+}
+
+/* regiones fictae in angulis, et una picturam totam tenens: capsa
+ * tituli numquam ex pictura exit, ambitus numquam extra quadrum
+ * scribitur */
+interior vacuum
+angulos_probare (
+    CredoContextus* c)
+{
+    hic_manens constans s32 loci[V][IV] = {
+        { 0, 0, 4, 4 },
+        { 476, 0, 4, 4 },
+        { 0, 316, 4, 4 },
+        { 476, 316, 4, 4 },
+        { 0, 0, 480, 320 }
+    };
+        Orbis* w = _orbem(c, _volumen(c, "scaena_anguli", VERUM),
+            GRAPHIS_LATITUDO + XII, ALTITUDO);
+    Componens* n;
+        Fines  capsa;
+          i32  k;
+          s32  y;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        memset(w->m.prospectus.domini, ZEPHYRUM,
+            (memoriae_index)GRAPHIS_LATITUDO * GRAPHIS_ALTITUDO);
+        per (y = loci[k][I]; y < loci[k][I] + loci[k][III]; y++)
+        {
+            memset(w->m.prospectus.domini
+                + y * (s32)GRAPHIS_LATITUDO + loci[k][ZEPHYRUM], I,
+                (memoriae_index)loci[k][II]);
+        }
+        /* quadrum iterum pingendum: res alia, deinde prima */
+        w->m.super = II;
+        (vacuum)_pulsus(w);
+        w->m.super = I;
+        (vacuum)_pulsus(w);
+        CREDO_VERUM (_quadrum_notatum(_quadrum(w), &w->m.prospectus,
+            I));
+        n = componens_invenire_per_id(dispensator_arbor(w->d),
+            _ch(c, "pictura"));
+        CREDO_NECESSE (n != NIHIL);
+        CREDO_VERUM (_signum_rei(w,
+            w->m.prospectus.res[ZEPHYRUM].titulus, n->fines, &capsa,
+            c->piscina));
+        CREDO_VERUM (capsa.x >= n->fines.x);
+        CREDO_VERUM (capsa.y >= n->fines.y);
+        CREDO_VERUM (capsa.x + (s32)capsa.latitudo
+            <= n->fines.x + (s32)n->fines.latitudo);
+        CREDO_VERUM (capsa.y + (s32)capsa.altitudo
+            <= n->fines.y + (s32)n->fines.altitudo);
+    }
+    _finire(w);
+}
+
+interior vacuum
+_sectio_ambitus (
+    CredoContextus* c)
+{
+    CREDO_GRADUS ("latus totam picturam capit");
+    ambitum_probare(c, GRAPHIS_LATITUDO + XII);
+    CREDO_GRADUS ("latus angustius: utrimque sectum");
+    ambitum_probare(c, GRAPHIS_LATITUDO - XX);
+    CREDO_GRADUS ("res in angulis picturae");
+    angulos_probare(c);
 }
 
 interior vacuum
@@ -740,7 +989,9 @@ _sectio_exitus (
     CREDO_VERUM (_campus(w, "tactum", "hut-door/door"));
     CREDO_VERUM (_PICTUS(c, w, "Planks, braced and pegged."));
     CREDO_FALSUM (_PICTUS(c, w, "You turn your back"));
-    CREDO_VERUM (_quadrum_est(_quadrum(w), ostium));
+    /* res tacta sub indice est: ambitus eius */
+    CREDO_VERUM (_quadrum_notatum(_quadrum(w), ostium,
+        _numerus_rei(ostium, "door")));
     /* turn iterum: redit */
     CREDO_VERUM (_in_re(w, ostium, "turn", EVENTUS_MUS_DEPRESSUS,
         c->piscina));
@@ -776,11 +1027,14 @@ _sectio_super (
         c->piscina));
     CREDO_VERUM (_TOTUS(c, w, "hearth"));
     CREDO_FALSUM (_TOTUS(c, w, "window"));
-    /* extra res: nulla */
+    CREDO_VERUM (_quadrum_notatum(_quadrum(w), focus,
+        _numerus_rei(focus, "hearth")));
+    /* extra res: nulla, et pictura nuda redit */
     CREDO_VERUM (_in_re(w, focus, NIHIL, EVENTUS_MUS_MOTUS,
         c->piscina));
     CREDO_FALSUM (_TOTUS(c, w, "hearth"));
     CREDO_AEQUALIS_I32 (w->m.super, ZEPHYRUM);
+    CREDO_VERUM (_quadrum_est(_quadrum(w), focus));
     /* ex pictura in textum: nulla */
     CREDO_VERUM (_in_re(w, focus, "jars", EVENTUS_MUS_MOTUS,
         c->piscina));
@@ -1419,7 +1673,9 @@ _sectio_hospes_tangere (
     CREDO_VERUM (h->ultimum == SCAENA_LATUS_NIHIL);
     CREDO_VERUM (_campus(h, "prospectus", "hut-door"));
     CREDO_VERUM (_campus(h, "tactum", "hut-door/coat"));
-    CREDO_VERUM (_quadrum_est(_quadrum_hospitis(c, h), ostium));
+    /* ictus extra res nihil mutat: vestis notata manet */
+    CREDO_VERUM (_quadrum_notatum(_quadrum_hospitis(c, h), ostium,
+        _numerus_rei(ostium, "coat")));
     /* exitus in prospectum alium: transit, textus exitus manet */
     CREDO_VERUM (_in_re(h, ostium, "turn", EVENTUS_MUS_DEPRESSUS,
         c->piscina));
@@ -1623,6 +1879,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tangere", _sectio_tangere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "super", _sectio_super, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ambitus", _sectio_ambitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mutatio", _sectio_mutatio, NIHIL, NIHIL, NIHIL, NIHIL },

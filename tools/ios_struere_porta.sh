@@ -8,6 +8,11 @@
 # <porta titulus="ios-struere" gradus="fusio" tegit="include/* lib/*.c lib/*_ios.m apps/pictor/* tools/ios/* tools/vexilla.sh aedilis.stml"/>
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+# Xcode, plutil, simulator: instrumenta Apple sola
+if [ "$(uname -s)" != Darwin ]; then
+    echo "PORTA IOS-STRUERE: RECUSATA (apparatus) - macOS cum Xcode poscit" >&2
+    exit 2
+fi
 # divulgare.sh: -siccum et -notae simul recusantur (ultimum vincebat -
 # 'siccum' tacite neglectum, pictor X vere divulgatus 2026-11-04).
 # Applicatio 'zz' non est: etiam sine recusatione ante omne rete cadit.

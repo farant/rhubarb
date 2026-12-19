@@ -18,6 +18,10 @@
 /* profunditas initialis: ultra planum longinquum quoque pingitur
  * (pars in cyclo longe volans), ergo limes non II sed immanis */
 #define PROFUNDITAS_VACUA 1.0e30f
+/* sphaerae partium: tolerantia axium rectorum, cautio radii */
+#define AXES_RECTI       0.001f
+#define SPHAERAE_CAUTIO  1.001f
+#define SPHAERAE_MARGO   0.0001f
 
 /* directio AD lucem in spatio oculi: sinistra, supra, ante */
 #define LUX_X   (-0.5f)
@@ -61,6 +65,9 @@ nomen structura {
     f64 pixela;        /* partes pixeli per unitatem mundi */
     f64 origo_x;       /* origo picturae in partibus pixeli */
     f64 origo_y;
+
+    /* directio AD lucem in spatio oculi, normalizata */
+    StereometriaVector lux;
 } Tabula;
 
 /* quod triangulum pingit: materia soluta */
@@ -505,15 +512,14 @@ _verticem_ferre (
 
 interior vacuum
 _partem_pingere (
-                Tabula* tab,
-       constans Statua* s,
+                 Tabula* tab,
+        constans Statua* s,
     constans StatuaPars* pars,
-    StereometriaMatrix  m,
-                   b32  speculum,
-                   b32  illuminatum)
+     StereometriaMatrix  m,
+                    b32  speculum,
+                    b32  illuminatum)
 {
     constans StatuaMateria* materia = NIHIL;
-        StereometriaVector  lux;
         StereometriaVector  normalis;
         StereometriaVector  a;
                VertexOculi  v[III];
@@ -540,8 +546,6 @@ _partem_pingere (
             p.textura = &s->texturae[materia->textura];
         }
     }
-    lux = stereometria_normalizare(stereometria_vector(LUX_X, LUX_Y,
-        LUX_Z));
     per (k = ZEPHYRUM; k + II < pars->indicum; k += III)
     {
         per (j = ZEPHYRUM; j < III; j++)
@@ -580,7 +584,8 @@ _partem_pingere (
         claritas = 1.0f;
         si (illuminatum && !(materia && materia->emissiva))
         {
-            cosinus = stereometria_productum(normalis, lux) / longitudo;
+            cosinus = stereometria_productum(normalis, tab->lux)
+                / longitudo;
             claritas = STATUA_LUX_FUNDI + (1.0f - STATUA_LUX_FUNDI)
                 * (cosinus > 0.0f ? cosinus : 0.0f);
         }
@@ -592,6 +597,15 @@ _partem_pingere (
         p.color[III] = materia ? materia->color[III] : 1.0f;
         _triangulum_oculi(tab, v, &p);
     }
+}
+
+/* lux visui affixa: sinistra, supra, ante */
+interior StereometriaVector
+_lux_visus (
+    vacuum)
+{
+    redde stereometria_normalizare(stereometria_vector(LUX_X, LUX_Y,
+        LUX_Z));
 }
 
 /* determinans partis superioris III x III: negativus = speculum */
@@ -684,6 +698,7 @@ statua_pingere (
     tab.altitudo   = altitudo;
     tab.signum     = I;
     tab.parallela  = FALSUM;
+    tab.lux        = _lux_visus();
     /* oculus: campus per latus brevius; sphaera cum margine intra */
     radius    = statua->radius > 0.000001f ? statua->radius : 1.0f;
     dimidium  = STATUA_CAMPUS_GRADUS * 0.5f * STEREOMETRIA_PI / 180.0f;
@@ -848,6 +863,7 @@ statua_scaenam_pingere (
     tab.latitudo     = latitudo;
     tab.altitudo     = altitudo;
     tab.parallela    = VERUM;
+    tab.lux          = _lux_visus();
     tab.pixela       = (f64)visus->pixela_per_unitatem * PARTES_PIXELI;
     tab.origo_x      = (f64)visus->origo_x * PARTES_PIXELI;
     tab.origo_y      = (f64)visus->origo_y * PARTES_PIXELI;
@@ -874,6 +890,426 @@ statua_scaenam_pingere (
                     &statua->partes[rete->pars_prima + j], m,
                     _est_speculum(m), visus->illuminatum);
             }
+        }
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * Scaena perspectiva: oculus liber
+ * ================================================== */
+
+interior b32
+_finitus (
+    f32 v)
+{
+    redde v == v && (v - v) == 0.0f;
+}
+
+interior b32
+_oculus_validus (
+    constans StatuaOculus* o)
+{
+    redde o && _finitus(o->locus.x) && _finitus(o->locus.y)
+        && _finitus(o->locus.z) && _finitus(o->gyrus)
+        && _finitus(o->inclinatio) && _finitus(o->prope)
+        && o->prope > 0.0f && o->campus >= STATUA_OCULI_CAMPUS_MINIMUS
+        && o->campus <= STATUA_OCULI_CAMPUS_MAXIMUS;
+}
+
+/* rotatio mundi in spatium oculi: ut scaena parallela */
+interior StereometriaMatrix
+_oculi_rotatio (
+    constans StatuaOculus* o)
+{
+    redde stereometria_multiplicare(
+        stereometria_rotatio_x(o->inclinatio * STEREOMETRIA_PI
+            / 180.0f),
+        stereometria_rotatio_y(o->gyrus * STEREOMETRIA_PI / 180.0f));
+}
+
+interior StereometriaMatrix
+_oculi_matrix (
+    constans StatuaOculus* o)
+{
+    redde stereometria_multiplicare(_oculi_rotatio(o),
+        stereometria_translatio(stereometria_scalare(o->locus,
+            -1.0f)));
+}
+
+/* scala_x, scala_y ex campo verticali et ratione picturae */
+interior vacuum
+_oculi_proiectio (
+    constans StatuaOculus* o,
+                      i32  latitudo,
+                      i32  altitudo,
+                      f32* scala_x,
+                      f32* scala_y)
+{
+    *scala_y = 1.0f / (f32)tan((f64)(o->campus * 0.5f * STEREOMETRIA_PI
+        / 180.0f));
+    *scala_x = *scala_y * (f32)altitudo / (f32)latitudo;
+}
+
+/* rotatio spatii oculi in mundum (inversa _oculi_rotatio) */
+interior StereometriaMatrix
+_oculi_rotatio_inversa (
+    f32 gyrus,
+    f32 inclinatio)
+{
+    redde stereometria_multiplicare(
+        stereometria_rotatio_y(-gyrus * STEREOMETRIA_PI / 180.0f),
+        stereometria_rotatio_x(-inclinatio * STEREOMETRIA_PI
+            / 180.0f));
+}
+
+StereometriaVector
+statua_oculi_axis (
+    f32 gyrus,
+    f32 inclinatio)
+{
+    redde stereometria_directionem_transformare(
+        _oculi_rotatio_inversa(gyrus, inclinatio),
+        stereometria_vector(0.0f, 0.0f, -1.0f));
+}
+
+StereometriaVector
+statua_lux_mundi (
+    f32 gyrus,
+    f32 inclinatio)
+{
+    redde stereometria_directionem_transformare(
+        _oculi_rotatio_inversa(gyrus, inclinatio), _lux_visus());
+}
+
+StatuaSphaera*
+statua_sphaerae_partium (
+    constans Statua* statua,
+            Piscina* piscina)
+{
+    constans StatuaPars* pars;
+          StatuaSphaera* sphaerae;
+           constans f32* v;
+                    f32  minimum[III];
+                    f32  maximum[III];
+                    f32  spatium_x;
+                    f32  spatium_y;
+                    f32  spatium_z;
+                    f32  quadratum;
+                    f32  maximum_quadratum;
+                    i32  n;
+                    i32  k;
+                    i32  j;
+
+    si (!statua || !piscina)
+    {
+        redde NIHIL;
+    }
+    sphaerae = (StatuaSphaera*)piscina_allocare(piscina,
+        ((memoriae_index)statua->partium + I)
+            * magnitudo(StatuaSphaera));
+    si (!sphaerae)
+    {
+        redde NIHIL;
+    }
+    per (n = ZEPHYRUM; n < statua->partium; n++)
+    {
+        pars = &statua->partes[n];
+        memset(&sphaerae[n], ZEPHYRUM, magnitudo(StatuaSphaera));
+        si (pars->indicum == ZEPHYRUM)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < pars->indicum; k++)
+        {
+            v = &statua->positiones[
+                statua->indices[pars->index_primus + k] * III];
+            per (j = ZEPHYRUM; j < III; j++)
+            {
+                si (k == ZEPHYRUM || v[j] < minimum[j])
+                {
+                    minimum[j] = v[j];
+                }
+                si (k == ZEPHYRUM || v[j] > maximum[j])
+                {
+                    maximum[j] = v[j];
+                }
+            }
+        }
+        sphaerae[n].x = (minimum[ZEPHYRUM] + maximum[ZEPHYRUM]) * 0.5f;
+        sphaerae[n].y = (minimum[I] + maximum[I]) * 0.5f;
+        sphaerae[n].z = (minimum[II] + maximum[II]) * 0.5f;
+        maximum_quadratum = 0.0f;
+        per (k = ZEPHYRUM; k < pars->indicum; k++)
+        {
+            v = &statua->positiones[
+                statua->indices[pars->index_primus + k] * III];
+            spatium_x = v[ZEPHYRUM] - sphaerae[n].x;
+            spatium_y = v[I] - sphaerae[n].y;
+            spatium_z = v[II] - sphaerae[n].z;
+            quadratum = spatium_x * spatium_x + spatium_y * spatium_y
+                + spatium_z * spatium_z;
+            si (quadratum > maximum_quadratum)
+            {
+                maximum_quadratum = quadratum;
+            }
+        }
+        sphaerae[n].radius = (f32)sqrt((f64)maximum_quadratum);
+    }
+    redde sphaerae;
+}
+
+/* quantum matrix (pars III x III) longitudinem maxime augere potest:
+ * axes recti - axis longissimus (exactum); aliter radix summae
+ * quadratorum (numquam minus quam verum) */
+interior f32
+_amplificatio (
+    StereometriaMatrix m)
+{
+    StereometriaVector a = stereometria_vector(m.e[ZEPHYRUM], m.e[I],
+        m.e[II]);
+    StereometriaVector b = stereometria_vector(m.e[IV], m.e[V],
+        m.e[VI]);
+    StereometriaVector d = stereometria_vector(m.e[VIII], m.e[IX],
+        m.e[X]);
+                   f32 la       = stereometria_longitudo(a);
+                   f32 lb       = stereometria_longitudo(b);
+                   f32 ld       = stereometria_longitudo(d);
+                   f32 maximum  = la;
+
+    si (lb > maximum)
+    {
+        maximum = lb;
+    }
+    si (ld > maximum)
+    {
+        maximum = ld;
+    }
+    si (   fabs((f64)stereometria_productum(a, b))
+               <= (f64)(AXES_RECTI * la * lb)
+        && fabs((f64)stereometria_productum(a, d))
+               <= (f64)(AXES_RECTI * la * ld)
+        && fabs((f64)stereometria_productum(b, d))
+               <= (f64)(AXES_RECTI * lb * ld))
+    {
+        redde maximum * (1.0f + AXES_RECTI);
+    }
+    redde (f32)sqrt((f64)(la * la + lb * lb + ld * ld));
+}
+
+/* VERUM si sphaera (in spatio retis) sub matrice m tota extra visum
+ * iacet: citra planum propinquum aut extra latus aliquod */
+interior b32
+_sphaera_extra (
+           constans Tabula* tab,
+        StereometriaMatrix  m,
+                       f32  amplificatio,
+    constans StatuaSphaera* sphaera)
+{
+    StereometriaVector c;
+                   f32 r;
+                   f32 latus_x;
+                   f32 latus_y;
+
+    c = stereometria_punctum_transformare(m,
+        stereometria_vector(sphaera->x, sphaera->y, sphaera->z),
+        NIHIL);
+    r = sphaera->radius * amplificatio * SPHAERAE_CAUTIO
+        + SPHAERAE_MARGO;
+    si (c.z - r > -tab->prope)
+    {
+        redde VERUM;
+    }
+    /* latus dextrum: fx * x + z <= 0 intra; normalis (fx, 0, 1) */
+    latus_x = r * (f32)sqrt((f64)(tab->fx * tab->fx + 1.0f));
+    latus_y = r * (f32)sqrt((f64)(tab->fy * tab->fy + 1.0f));
+    redde tab->fx * c.x + c.z > latus_x
+        || -tab->fx * c.x + c.z > latus_x
+        || tab->fy * c.y + c.z > latus_y
+        || -tab->fy * c.y + c.z > latus_y;
+}
+
+StereometriaMatrix
+statua_oculi_matrix (
+    constans StatuaOculus* oculus)
+{
+    redde oculus ? _oculi_matrix(oculus) : stereometria_identitas();
+}
+
+StereometriaVector
+statua_oculi_lux (
+    constans StatuaOculus* oculus)
+{
+    redde oculus && stereometria_longitudo(oculus->lux) > 0.000001f
+        ? stereometria_normalizare(
+              stereometria_directionem_transformare(
+                  _oculi_rotatio(oculus), oculus->lux))
+        : _lux_visus();
+}
+
+b32
+statua_sphaera_extra_visum (
+     constans StatuaOculus* oculus,
+                       i32  latitudo,
+                       i32  altitudo,
+        StereometriaMatrix  m,
+    constans StatuaSphaera* sphaera)
+{
+    Tabula tab;
+
+    si (   !_oculus_validus(oculus) || !sphaera
+        || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    tab.prope = oculus->prope;
+    _oculi_proiectio(oculus, latitudo, altitudo, &tab.fx, &tab.fy);
+    redde _sphaera_extra(&tab, m, _amplificatio(m), sphaera);
+}
+
+b32
+statua_oculus_proicere (
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo,
+       StereometriaVector  punctum,
+                      f32* x,
+                      f32* y,
+                      f32* profunditas)
+{
+    StereometriaVector p;
+                   f32 scala_x;
+                   f32 scala_y;
+
+    si (   !_oculus_validus(oculus) || !x || !y || !profunditas
+        || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    p = stereometria_punctum_transformare(_oculi_matrix(oculus),
+        punctum, NIHIL);
+    si (!(-p.z >= oculus->prope))
+    {
+        redde FALSUM;
+    }
+    _oculi_proiectio(oculus, latitudo, altitudo, &scala_x, &scala_y);
+    *x            = (scala_x * p.x / -p.z * 0.5f + 0.5f)
+        * (f32)latitudo;
+    *y            = (0.5f - scala_y * p.y / -p.z * 0.5f)
+        * (f32)altitudo;
+    *profunditas  = -p.z;
+    redde VERUM;
+}
+
+b32
+statua_scaenam_pingere_oculo (
+    constans StatuaLocata* locatae,
+                      i32  numerus,
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo,
+      StatuaScaenaPictura* exitus,
+                  Piscina* piscina)
+{
+    constans StatuaLocata* locata;
+          constans Statua* statua;
+      constans StatuaRete* rete;
+       StereometriaMatrix  basis;
+       StereometriaMatrix  visus;
+       StereometriaMatrix  m;
+                   Tabula  tab;
+           memoriae_index  pixela;
+           memoriae_index  p;
+                      i32  k;
+                      f32  amplificatio;
+                      i32  n;
+                      i32  j;
+
+    si (   !_oculus_validus(oculus) || !exitus || !piscina
+        || (numerus && !locatae) || numerus > STATUA_LOCATAE_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (   !locatae[k].statua
+            || (locatae[k].statua->nodorum && !locatae[k].matrices))
+        {
+            redde FALSUM;
+        }
+    }
+    memset(exitus, ZEPHYRUM, magnitudo(StatuaScaenaPictura));
+    exitus->latitudo = latitudo;
+    exitus->altitudo = altitudo;
+    si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    pixela          = (memoriae_index)latitudo * altitudo;
+    exitus->rgba    = (i8*)piscina_allocare(piscina, pixela * IV);
+    exitus->tectum  = (i8*)piscina_allocare(piscina, pixela);
+    exitus->profunditas  = (f32*)piscina_allocare(piscina,
+        pixela * magnitudo(f32));
+    memset(exitus->rgba, 0xFF, pixela * IV);
+    memset(exitus->tectum, ZEPHYRUM, pixela);
+    per (p = ZEPHYRUM; p < pixela; p++)
+    {
+        exitus->profunditas[p] = PROFUNDITAS_VACUA;
+    }
+    memset(&tab, ZEPHYRUM, magnitudo(tab));
+    tab.rgba         = exitus->rgba;
+    tab.tectum       = exitus->tectum;
+    tab.profunditas  = exitus->profunditas;
+    tab.latitudo     = latitudo;
+    tab.altitudo     = altitudo;
+    tab.prope        = oculus->prope;
+    /* z' = 1 - prope / w: in schirmo linearis, cum distantia crescit,
+     * in [0, 1) */
+    tab.za = -1.0f;
+    tab.zb = -oculus->prope;
+    _oculi_proiectio(oculus, latitudo, altitudo, &tab.fx, &tab.fy);
+    tab.lux  = statua_oculi_lux(oculus);
+    visus    = _oculi_matrix(oculus);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        locata      = &locatae[k];
+        statua      = locata->statua;
+        tab.signum  = (i8)(k + I);
+        basis       = stereometria_multiplicare(visus, locata->locatio);
+        per (n = ZEPHYRUM; n < statua->nodorum; n++)
+        {
+            si (statua->nodi[n].rete < ZEPHYRUM)
+            {
+                perge;
+            }
+            rete  = &statua->retia[statua->nodi[n].rete];
+            m     = stereometria_multiplicare(basis,
+                locata->matrices[n]);
+            amplificatio = locata->sphaerae ? _amplificatio(m) : 0.0f;
+            per (j = ZEPHYRUM; j < rete->partium; j++)
+            {
+                si (   locata->sphaerae
+                    && _sphaera_extra(&tab, m, amplificatio,
+                           &locata->sphaerae[rete->pars_prima + j]))
+                {
+                    exitus->partes_praeteritae++;
+                    perge;
+                }
+                exitus->partes_pictae++;
+                _partem_pingere(&tab, statua,
+                    &statua->partes[rete->pars_prima + j], m,
+                    _est_speculum(m), oculus->illuminatum);
+            }
+        }
+    }
+    /* z' -> distantia secundum axem visus (unitates mundi) */
+    per (p = ZEPHYRUM; p < pixela; p++)
+    {
+        si (exitus->tectum[p])
+        {
+            exitus->profunditas[p] = oculus->prope
+                / (1.0f - exitus->profunditas[p]);
         }
     }
     redde VERUM;

@@ -11,12 +11,11 @@
 #include "filum.h"
 #include "herbarium.h"
 #include "iter_directoria.h"
+#include "moneta.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <sys/stat.h>
 
 /* ---- vectura scripta: responsa ordine reddit ---- */
 
@@ -230,8 +229,10 @@ _directorium (
              character* fructus,
     constans character* titulus)
 {
-    sprintf(fructus, "/tmp/probatio_herbarium_%s_%ld", titulus,
-            (longus)getpid());
+    character signum[MONETA_NANOID_PLAGULAE_MENSURA];
+
+    (vacuum)moneta_nanoid_plagulae(signum);
+    sprintf(fructus, "/tmp/probatio_herbarium_%s_%s", titulus, signum);
 }
 
 /* ---- probationes ---- */
@@ -477,10 +478,15 @@ probatio_captura_defectus(Piscina* piscina)
             Herbarium* h;
          HttpResultus  r;
 
-    /* aperire in loco impossibili -> NIHIL; vectura NIHIL transmittit */
+    /* aperire in loco impossibili (intra plagulam) -> NIHIL; vectura
+     * NIHIL transmittit */
+    _directorium(dir, "impossibile");
+    CREDO_VERUM(filum_scribere_literis(dir, "plagula"));
+    sprintf(spec, "%s/herbarium", dir);
     o              = herbarium_optiones_ordinariae();
-    o.directorium  = "/dev/null/herbarium";
+    o.directorium  = spec;
     CREDO_NIHIL(herbarium_aperire(piscina, &o));
+    (vacuum)filum_delere(dir);
 
     _directorium(dir, "defectus");
     _purgare(dir, piscina);

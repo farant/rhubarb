@@ -1,0 +1,101 @@
+/* lucidus.umbrator - via lucis: color texturae in lucem linearem
+ * versus (pixelum proximum legitur, ergo conversio in umbratore
+ * exacta est); sol secundum cosinum, caelum et humus secundum
+ * normalem.
+ *
+ * sol_attingit: quantum solis locum attingit - XVI pixela tabulae
+ * circa locum, ponderibus mollibus (summa IX). Locus secundum
+ * normalem motus est ne facies se ipsam umbret. Extra tabulam: lux. */
+
+includere "communis.umbrator"
+
+f3 in_lucem (f3 c)
+{
+    redde misce(c / 12.92,
+        potentia(maximum((c + 0.055) / 1.055, 0.0001), 2.4),
+        limen(0.04045, c));
+}
+
+f32 sol_attingit (f3 locus, f3 n, f32 cosinus)
+{
+    f3  p;
+    f4  q;
+    f32 ora;
+    f2  t;
+    i2  basis;
+    f2  f;
+    i32 ultimus;
+    f32 d;
+    f32 summa = 0.0;
+    f32 pondus;
+    i2  l;
+    i32 i;
+    i32 j;
+
+    si (quadrum.umbrae_modus.x < 0.5)
+    {
+        redde 1.0;
+    }
+    p = locus + n * (quadrum.umbrae_modus.y
+        * (0.75 + 1.75 * (1.0 - cosinus)));
+    q = quadrum.umbrae_matrix * f4(p, 1.0);
+    ora = satura((1.0 - maximum(absolutum(q.x), absolutum(q.y)))
+        * 10.0);
+    si (ora <= 0.0 || q.z <= 0.0 || q.z >= 1.0)
+    {
+        redde 1.0;
+    }
+    t = f2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)
+        * quadrum.umbrae_modus.w - 0.5;
+    basis   = i2(pavimentum(t));
+    f       = t - pavimentum(t);
+    ultimus = i32(quadrum.umbrae_modus.w) - 1;
+    d       = q.z + quadrum.umbrae_modus.z;
+    per (j = -1; j <= 2; j++)
+    {
+        per (i = -1; i <= 2; i++)
+        {
+            pondus = (i < 0 ? 1.0 - f.x : i > 1 ? f.x : 1.0)
+                * (j < 0 ? 1.0 - f.y : j > 1 ? f.y : 1.0);
+            l = coerce(basis + i2(i, j), 0, ultimus);
+            summa += pondus * limen(onera(tabula_umbrarum, l).r, d);
+        }
+    }
+    redde misce(1.0, summa / 9.0, ora);
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f4  c = materia(v);
+    f3  albedo = in_lucem(c.rgb) * propria.color.rgb;
+    f3  n;
+    f32 m;
+    f32 cosinus;
+    f3  directa;
+    f3  ambiens;
+
+    si (propria.varia.y > 0.5)
+    {
+        redde f4(albedo * quadrum.sursum.w, 1.0);
+    }
+    n = crux(derivata_y(v.oculi), derivata_x(v.oculi));
+    m = mensura(n);
+    si (m <= 0.0)
+    {
+        redde f4(albedo * quadrum.caelum.rgb, 1.0);
+    }
+    n = n / m;
+    si (scalare(n, v.oculi) > 0.0)
+    {
+        n = -n;
+    }
+    cosinus = maximum(scalare(n, quadrum.lux.xyz), 0.0);
+    directa = quadrum.sol.rgb * cosinus;
+    si (cosinus > 0.0)
+    {
+        directa *= sol_attingit(v.oculi, n, cosinus);
+    }
+    ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
+        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz));
+    redde f4(albedo * (directa + ambiens), 1.0);
+}

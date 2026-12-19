@@ -29,12 +29,10 @@
 #include "lectiones.h"
 #include "filum.h"
 #include "credo.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <sys/time.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 hic_manens Piscina* piscina;
 
@@ -1081,7 +1079,13 @@ _sectio_servus_cadit (
         CREDO_NECESSE(ictus(da, X + k * X, L, IV) > ZEPHYRUM);
     }
     communio_cliens_excitare(ca);
-    agere(&o, MD);
+    /* Windows connexionem ad portum clausum circa duas secundas repetit
+     * antequam recusat: exspectatur, sed terminus manet */
+    per (k = ZEPHYRUM; k < XII
+         && communio_cliens_status(ca).error.mensura == ZEPHYRUM; k++)
+    {
+        agere(&o, D);
+    }
     CREDO_VERUM(communio_cliens_status(ca).error.mensura > ZEPHYRUM);
     CREDO_FALSUM(communio_cliens_status(ca).connexus);
 
@@ -1167,15 +1171,6 @@ _sectio_tessera_mala (
     orbem_purgare(&o);
 }
 
-interior s64
-ms_nunc (vacuum)
-{
-    structura timeval tv;
-
-    (vacuum)gettimeofday(&tv, NIHIL);
-    redde (s64)tv.tv_sec * M + (s64)(tv.tv_usec / M);
-}
-
 /* mensura (nulla assertio temporis): pictura D ictuum per servum,
  * tempus murale ab incipere ad B otiosum */
 interior vacuum
@@ -1213,12 +1208,12 @@ _sectio_mensura_per_servum (
     CREDO_NECESSE(ca && cb);
     communio_cliens_moram_ponere(ca, ZEPHYRUM);
     communio_cliens_moram_ponere(cb, ZEPHYRUM);
-    t0 = ms_nunc();
+    t0 = fenestra_tempus_ms();
     communio_cliens_incipere(ca);
     communio_cliens_incipere(cb);
     CREDO_NECESSE(synchronizare(&o, ca, cb));
     imprimere("  D ictus per servum: %ld ms (murale)\n",
-        (longus)(ms_nunc() - t0));
+        (longus)(fenestra_tempus_ms() - t0));
     aliena = pictor_documentum_aperire_alienum(piscina, intern, vb,
         volumen_replica(va), "p");
     CREDO_NECESSE_NON_NIHIL(aliena);
@@ -1243,15 +1238,18 @@ _sectio_tessera_in_filo (
             character moneta[MONETA_ULID_MENSURA];
              Sigillum g;
             character hex[SIGILLUM_HEX_MENSURA];
-    structura stat  st;
+          FilumStatus st;
 
     (vacuum)c;
     moneta_ulid(moneta);
     sprintf(via, "/tmp/probatio_communio_tessera_%s", moneta);
     CREDO_NECESSE(communio_tesseram_scribere(via, digestum));
     CREDO_AEQUALIS_I32((i32)strlen(digestum), LXIV);
-    CREDO_NECESSE(lectiones_stat(via, &st) == ZEPHYRUM);
-    CREDO_AEQUALIS_I32((i32)(st.st_mode & 0777), (i32)0600);
+    CREDO_NECESSE(filum_status(via, &st));
+#ifndef _WIN32
+    /* Windows modum POSIX non habet (filum.h) */
+    CREDO_AEQUALIS_I32((i32)(st.modus & 0777), (i32)0600);
+#endif
 
     CREDO_GRADUS("lectio: digestum congruit");
     CREDO_NECESSE(communio_tesseram_legere(via, tessera));
@@ -1269,9 +1267,11 @@ _sectio_tessera_in_filo (
     CREDO_AEQUALIS_I32((i32)memcmp(hex, digestum, (size_t)LXIV),
         ZEPHYRUM);
 
+#ifndef _WIN32
     CREDO_GRADUS("modus 0644 recusatur");
     CREDO_NECESSE(filum_modum_ponere(via, 0644));
     CREDO_FALSUM(communio_tesseram_legere(via, tessera));
+#endif
     (vacuum)filum_delere(via);
     CREDO_FALSUM(communio_tesseram_legere(via, tessera));
 }
@@ -2271,7 +2271,7 @@ _sectio_inscriptio_resumptio (
 
     CREDO_GRADUS("pendens sed tessera abest -> NIHIL, entrium purgatum");
     sprintf(valor, "{\"aditus\":\"01M5ZZZZZZZZZZZZZZZZZZZZZZ\","
-        "\"incepta_ms\":%ld}", (longus)ms_nunc());
+        "\"incepta_ms\":%ld}", (longus)fenestra_tempus_parietis_ms());
     CREDO_NECESSE(volumen_praesens_ponere(va, chorda_ex_literis(
         "communio/inscriptio", piscina), chorda_ex_literis(valor,
         piscina)));
@@ -2287,7 +2287,8 @@ _sectio_inscriptio_resumptio (
     vetus = praesens_inscriptionis(va);
     CREDO_NECESSE(vetus.mensura > ZEPHYRUM);
     sprintf(valor, "{\"aditus\":\"01M5ZZZZZZZZZZZZZZZZZZZZZZ\","
-        "\"incepta_ms\":%ld}", (longus)(ms_nunc() - (s64)XVI * LX * M));
+        "\"incepta_ms\":%ld}", (longus)(fenestra_tempus_parietis_ms()
+            - (s64)XVI * LX * M));
     (vacuum)volumen_praesens_ponere(va, chorda_ex_literis(
         "communio/inscriptio", piscina), chorda_ex_literis(valor,
         piscina));

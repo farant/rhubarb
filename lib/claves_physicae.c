@@ -104,6 +104,85 @@ claves_codex_ex_macos (
     }
 }
 
+/* Copia I codicum crudorum, 'scan code' (IBM PC/AT; Microsoft
+ * 'Keyboard Input').
+ * Ordines contigui litterarum ut in claviatura sedent: 0x10 'q'..'p',
+ * 0x1E 'a'..'l', 0x2C 'z'..'m' cum signis proximis. */
+EventusCodex
+claves_codex_ex_windows (
+    s32 crudus,
+    b32 extensa)
+{
+    interior constans character SUMMUS[]  = "qwertyuiop[]";
+    interior constans character MEDIUS[]  = "asdfghjkl;'`";
+    interior constans character IMUS[]    = "\\zxcvbnm,./";
+
+    si (extensa)
+    {
+        commutatio (crudus)
+        {
+            casus 0x1D: redde EVENTUS_CODEX_IMPERIUM_DEXTRUM;
+            casus 0x38: redde EVENTUS_CODEX_ALTERUM_DEXTRUM;
+            casus 0x47: redde EVENTUS_CODEX_DOMUS;
+            casus 0x48: redde EVENTUS_CODEX_SAGITTA_SURSUM;
+            casus 0x49: redde EVENTUS_CODEX_PAGINA_SURSUM;
+            casus 0x4B: redde EVENTUS_CODEX_SAGITTA_SINISTRA;
+            casus 0x4D: redde EVENTUS_CODEX_SAGITTA_DEXTRA;
+            casus 0x4F: redde EVENTUS_CODEX_FINIS;
+            casus 0x50: redde EVENTUS_CODEX_SAGITTA_DEORSUM;
+            casus 0x51: redde EVENTUS_CODEX_PAGINA_DEORSUM;
+            casus 0x52: redde EVENTUS_CODEX_INSERERE;
+            casus 0x53: redde EVENTUS_CODEX_DELERE;
+            casus 0x5B: redde EVENTUS_CODEX_SUPER_SINISTRUM;
+            casus 0x5C: redde EVENTUS_CODEX_SUPER_DEXTRUM;
+            ordinarius: redde EVENTUS_CODEX_IGNOTUS;
+        }
+    }
+    si (crudus >= 0x10 && crudus <= 0x1B)
+    {
+        redde claves_codex_ex_littera(
+            (s32)SUMMUS[crudus - 0x10]);
+    }
+    si (crudus >= 0x1E && crudus <= 0x29)
+    {
+        redde claves_codex_ex_littera(
+            (s32)MEDIUS[crudus - 0x1E]);
+    }
+    si (crudus >= 0x2B && crudus <= 0x35)
+    {
+        redde claves_codex_ex_littera(
+            (s32)IMUS[crudus - 0x2B]);
+    }
+    si (crudus >= 0x02 && crudus <= 0x0A)
+    {
+        redde (EventusCodex)(EVENTUS_CODEX_NUMERI + crudus - I);
+    }
+    si (crudus >= 0x3B && crudus <= 0x44)
+    {
+        redde (EventusCodex)(EVENTUS_CODEX_FUNCTIONES + crudus
+            - 0x3B);
+    }
+    commutatio (crudus)
+    {
+        casus 0x01: redde EVENTUS_CODEX_EFFUGIUM;
+        casus 0x0B: redde EVENTUS_CODEX_NUMERI;
+        casus 0x0C: redde EVENTUS_CODEX_MINUS;
+        casus 0x0D: redde EVENTUS_CODEX_AEQUALE;
+        casus 0x0E: redde EVENTUS_CODEX_RETRORSUM;
+        casus 0x0F: redde EVENTUS_CODEX_TABULA;
+        casus 0x1C: redde EVENTUS_CODEX_REDITUS;
+        casus 0x1D: redde EVENTUS_CODEX_IMPERIUM_SINISTRUM;
+        casus 0x2A: redde EVENTUS_CODEX_MAIUSCULA_SINISTRA;
+        casus 0x36: redde EVENTUS_CODEX_MAIUSCULA_DEXTRA;
+        casus 0x38: redde EVENTUS_CODEX_ALTERUM_SINISTRUM;
+        casus 0x39: redde EVENTUS_CODEX_SPATIUM;
+        casus 0x3A: redde EVENTUS_CODEX_SERA_MAIUSCULARUM;
+        casus 0x57: redde (EventusCodex)(EVENTUS_CODEX_FUNCTIONES + X);
+        casus 0x58: redde (EventusCodex)(EVENTUS_CODEX_FUNCTIONES + XI);
+        ordinarius: redde EVENTUS_CODEX_IGNOTUS;
+    }
+}
+
 EventusCodex
 claves_codex_ex_littera (
     s32 runa)

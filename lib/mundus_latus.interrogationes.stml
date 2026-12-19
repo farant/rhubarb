@@ -28,6 +28,18 @@
   </interrogatio>
 
   <interrogatio genus="quomodo">
+    <quaestio! (>how do I steer the world pane from a gamepad?
+    <responsum symbolum="mundus_latus_intentum_ponere mundus_latus_signum_ponere" via="lib/ambulator.c">Call
+      mundus_latus_intentum_ponere(m, dextrorsum, sursum) once a frame
+      with the direction on the screen (moderamen_lusor_intentum gives
+      it); it holds until the next call, zero stops, and a held W A S D
+      key wins over it. The length is ignored: there is one walking
+      speed. mundus_latus_signum_ponere changes the "[E]" at a doorway
+      to another button. Buttons go in as the pane's own keys, as
+      lib/ambulator.c does.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
     <quaestio! (>how does entering and leaving a scene through a doorway work?
     <responsum symbolum="mundus_latus_signum mundus_latus_intus scaena_latus_montare_hospitem MUNDUS_LATUS_SIGNUM" via="project-specs/ostium-spec.md">A
       doorway is near when its point is within its radius of the
@@ -53,6 +65,32 @@
       and reopened pane starts from the level's start cell. The one
       exception is a pane mounted while inside a scene: it reopens
       inside, and leaving uses the saved ostium.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a third-person camera behind the character, and turn it?
+    <responsum symbolum="mundus_latus_visus_liber mundus_latus_oculum_vertere MUNDUS_LATUS_OCULI_LATITUDO" via="lib/ambulator.c">Press
+      v in the pane: the status field visus becomes "oculus" and
+      every frame is drawn from an eye behind the character
+      (mundus_oculus.h) instead of the fixed view. The arrow keys
+      held, or mundus_latus_oculum_vertere given a right stick once
+      a frame, turn the eye round the character and tilt it within
+      limits; W A S D then follow the eye (W walks away from it). A
+      picture wider than MUNDUS_LATUS_OCULI_LATITUDO is drawn
+      smaller and enlarged by whole pixels. The eye's angles are
+      kinetic and start at the fixed view's turn.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let the graphics card paint the world pane's free view?
+    <responsum symbolum="mundus_latus_machinam_ponere mundus_latus_scaena_machinae MundusLatusScaenaMachinae" via="tools/ambulator.c">mundus_latus_machinam_ponere(m,
+      VERUM). In the free view the pane then leaves a transparent
+      rectangle where its picture would be and gives you the frame
+      through mundus_latus_scaena_machinae: the placed models, the
+      eye, the rectangle and the background colour. Draw them under
+      the 2D table (lib/statua_pictrix does it). When the generation
+      number in the answer changes, the models were replaced and
+      must be uploaded again. The fixed view is always painted by
+      the pane itself.</responsum>
   </interrogatio>
 
 </interrogationes>

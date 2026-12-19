@@ -1,0 +1,34 @@
+<interrogationes unitas="moderamen_intentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a gamepad reading into a direction to move?
+    <responsum symbolum="moderamen_intentum ModeramenIntentum" via="lib/quadratum.c">Pass
+      the reading through moderamen_zona_applicare first, then through
+      moderamen_intentum: it gives dextrorsum and sursum, each -1 to 1,
+      with a length of at most 1. The d-pad wins over the left stick,
+      and a diagonal is no faster than a straight line. sursum is up;
+      on a pixel table y grows downward, so subtract it.
+      lib/quadratum.c is the smallest whole example.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I react to a button press once, not every frame?
+    <responsum symbolum="moderamen_lusor_accipere moderamen_actiones MODERAMEN_ACTIO_AGERE" via="lib/moderamen_lusor.c">For
+      a game with one player, hand EVERY entry drained from the ring to
+      moderamen_lusor_accipere, not one per frame: it keeps the last
+      reading of each seat and answers only the buttons that went down
+      since (a quick tap within one frame is two entries). A button
+      already held when the pad connects does not count. The test on two
+      readings alone is moderamen_actiones(prior, nova).</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read the right stick, for a camera?
+    <responsum symbolum="moderamen_intentum_dexter MODERAMEN_ACTIO_VISUS" via="lib/moderamen_lusor.c">moderamen_intentum_dexter
+      answers the right stick alone as a direction of length 0 to
+      1, up positive; the d-pad and the left stick do not enter it.
+      Pass the reading through the dead zone first, as for the left
+      stick. The X button pressed is MODERAMEN_ACTIO_VISUS in
+      moderamen_actiones.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,37 @@
+/* basis.umbrator - umbrator probationis pictricis
+ * (probationes/probatio_pictrix.c): vertex cum colore et uv, textura
+ * cum gradibus lecta, tinctura et lux addita */
+
+truncus Quadrum : quadrum {
+    f4 lux;
+}
+
+truncus Propria : propria {
+    f4 tinctura;
+    f4 motus;
+}
+
+textura2 imago     : 0;
+captor   captator  : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f4 color;
+    f2 uv;
+}
+
+vertex Vertex vertices (f3 locus, f4 color, f2 uv)
+{
+    Vertex v;
+
+    v.locus = f4(locus + propria.motus.xyz, 1.0);
+    v.color = color;
+    v.uv    = uv;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    redde v.color * lege(imago, captator, v.uv) * propria.tinctura
+        + quadrum.lux;
+}

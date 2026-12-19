@@ -1,4 +1,5 @@
 /* probatio_iter_directoria.c - Probationes Iterationis Directoriorum */
+#include "postulata_posix.h"
 #include "latina.h"
 #include "iter_directoria.h"
 #include "piscina.h"
@@ -10,6 +11,16 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
+
+/* mtime cum nanosecundis: nomen membri inter systemata differt (vide
+ * lib/iter_directoria.c, ubi ratio custodiae Linux scribitur) */
+#ifdef __linux__
+#define _MTIME_SECUNDAE(st) ((s64)(st).st_mtim.tv_sec)
+#define _MTIME_NANO(st)     ((s64)(st).st_mtim.tv_nsec)
+#else
+#define _MTIME_SECUNDAE(st) ((s64)(st).st_mtimespec.tv_sec)
+#define _MTIME_NANO(st)     ((s64)(st).st_mtimespec.tv_nsec)
+#endif
 
 /* Via ad directorium temporarium pro probationibus */
 hic_manens constans character* VIA_PROBATIONIS =
@@ -799,9 +810,9 @@ _sectio_enumerationis (
             perge;
         }
         si (   in->mensura != (memoriae_index)st.st_size
-            || in->tempus_ns != (s64)st.st_mtimespec.tv_sec
+            || in->tempus_ns != _MTIME_SECUNDAE(st)
                 * (s64)M * (s64)M * (s64)M
-                + (s64)st.st_mtimespec.tv_nsec
+                + _MTIME_NANO(st)
             || in->genus != (S_ISREG(st.st_mode) ? INTROITUS_FILUM
                 : S_ISDIR(st.st_mode) ? INTROITUS_DIRECTORIUM
                 : INTROITUS_ALIUS))
