@@ -1,0 +1,38 @@
+<interrogationes unitas="arx_caeli">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the card board (arx caeli) into a window and keep it saved?
+    <responsum symbolum="arx_caeli_creare arx_caeli_navigare_ad arx_caeli_tractare_eventum arx_caeli_reddere arx_caeli_salvare_si_immundum ArcCaeli" via="lib/arx_caeli.c lib/schirmata.c">arc
+      = arx_caeli_creare(ctx) with a ContextusWidget (it supplies the
+      piscina, intern and the entity repository; the header's EXEMPLUM
+      showing three arguments is out of date). Then
+      arx_caeli_navigare_ad(arc, NIHIL) opens the root screen (slug
+      root); a screen is an entity tagged Schirma, created on first
+      visit. Each frame pass events to arx_caeli_tractare_eventum
+      (VERUM = handled) and draw with arx_caeli_reddere(arc, tabula, x,
+      y, latitudo, altitudo, scala, focused). Edits only mark the board
+      dirty; call arx_caeli_salvare_si_immundum(arc) regularly and it
+      writes to the repository once 2 seconds have passed since the
+      last change (wall clock, tempus_nunc). Navigating away also saves
+      first. lib/schirmata.c is a working host.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a screen hold more than 64 cards, and how do folders and back work?
+    <responsum symbolum="CARTAE_MAXIMUS HISTORIA_MAXIMUS arx_caeli_carta_creare arx_caeli_retro arx_caeli_ponere_link_callback Carta" via="include/arx_caeli.h lib/arx_caeli.c">Not
+      on one screen. The cartae array is only the working set of the
+      current screen, fixed at CARTAE_MAXIMUS (64);
+      arx_caeli_carta_creare silently does nothing when it is full. The
+      repository can hold any number of cards across many screens. A
+      card whose text starts with &gt; is a folder (est_folder) that
+      navigates to another screen; arx_caeli_retro goes back through a
+      history of HISTORIA_MAXIMUS (16) slugs, and further visits are
+      not recorded once it is full. A #name link inside a card's text
+      calls the function set with arx_caeli_ponere_link_callback. Card
+      positions are widget-relative PIXELS in the code
+      (arx_caeli_carta_creare takes px_x, px_y), though the header
+      comment says characters. Edit mode holds at most 511 characters
+      of text.</responsum>
+  </interrogatio>
+
+</interrogationes>

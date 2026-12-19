@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/horologium.sh - tempus et intervalla scriptorum suitarum per
-# bin/horologium (instrumentum domus), sine perl et sine bc. HAURITUR
+# bin/ferramenta (instrumentum domus), sine perl et sine bc. HAURITUR
 # ('source'), non curritur.
 #
 #   hor_nunc                tempus nunc in secundis (sex digiti)
@@ -9,7 +9,7 @@
 #   hor_minor A B           reditus 0 si A < B
 #   hor_quotiens A B [N]    A / B cum N digitis fractionis (ordinarium 1)
 #
-# RECASUS: si bin/horologium abest (arbor recens: suita ipsa
+# RECASUS: si bin/ferramenta abest (arbor recens: suita ipsa
 # instrumenta struit), secundae INTEGRAE ex 'date' et arithmetica
 # testae - tempora tunc grossa sunt, sed nihil frangitur. Electio
 # SEMEL fit, cum plagula hauritur, et exportatur: horologium medio
@@ -19,12 +19,12 @@
 
 if [ -z "${HOROLOGIUM_ELECTUM:-}" ]; then
     _hor_radix="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-    if [ -x "$_hor_radix/bin/horologium" ]; then
-        HOROLOGIUM="$_hor_radix/bin/horologium"
+    if [ -x "$_hor_radix/bin/ferramenta" ]; then
+        HOROLOGIUM="$_hor_radix/bin/ferramenta"
     else
         HOROLOGIUM=""
-        echo "horologium: bin/horologium abest - tempora in secundis" \
-            "integris (strue: ./tools/horologium_struere.sh)" >&2
+        echo "horologium: bin/ferramenta abest - tempora in secundis" \
+            "integris (strue: ./tools/ferramenta_struere.sh)" >&2
     fi
     HOROLOGIUM_ELECTUM=1
     export HOROLOGIUM HOROLOGIUM_ELECTUM
@@ -32,12 +32,12 @@ if [ -z "${HOROLOGIUM_ELECTUM:-}" ]; then
 fi
 
 hor_nunc () {
-    if [ -n "$HOROLOGIUM" ]; then "$HOROLOGIUM" nunc; else date +%s; fi
+    if [ -n "$HOROLOGIUM" ]; then "$HOROLOGIUM" horologium nunc; else date +%s; fi
 }
 
 hor_nunc_ms () {
     if [ -n "$HOROLOGIUM" ]; then
-        "$HOROLOGIUM" nunc -ms
+        "$HOROLOGIUM" horologium nunc -ms
     else
         echo "$(($(date +%s) * 1000))"
     fi
@@ -45,7 +45,7 @@ hor_nunc_ms () {
 
 hor_differentia () {
     if [ -n "$HOROLOGIUM" ]; then
-        "$HOROLOGIUM" differentia "$@"
+        "$HOROLOGIUM" horologium differentia "$@"
     else
         local _hor_r="${1%%.*}" _hor_x
         shift
@@ -59,7 +59,7 @@ hor_differentia () {
 
 hor_minor () {
     if [ -n "$HOROLOGIUM" ]; then
-        "$HOROLOGIUM" minor "$@"
+        "$HOROLOGIUM" horologium minor "$@"
     else
         local _hor_a="${1%%.*}" _hor_b="${2%%.*}"
         [ "${_hor_a:-0}" -lt "${_hor_b:-0}" ]
@@ -68,7 +68,7 @@ hor_minor () {
 
 hor_quotiens () {
     if [ -n "$HOROLOGIUM" ]; then
-        "$HOROLOGIUM" quotiens "$@"
+        "$HOROLOGIUM" horologium quotiens "$@"
     else
         local _hor_a="${1%%.*}" _hor_b="${2%%.*}"
         [ "${_hor_b:-0}" -ne 0 ] || return 2

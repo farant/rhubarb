@@ -291,14 +291,11 @@ _unitatem_conflare () {
 # columna' functionum externarum cum prototypo in capite clausurae) et
 # interiora.tsv ('via linea columna' eorum quae in mortua.txt sunt) in
 # <opus>. Ingressus: <opus>/viae.txt, <opus>/sedes_nexus.tsv.
-# digesta MD5: 'md5' BSD (macOS) aut 'md5sum' GNU. Forma utriusque
-# '<digestum> <via>' per lineam legitur (campus primus).
+# digesta MD5 (claves cache, non securitas): "<digestum>  <via>" per
+# lineam (campus primus legitur)
+_UNITATIS_SIGILLATOR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sigillum.sh"
 _unitatis_digesta () {
-    if command -v md5 > /dev/null 2>&1; then
-        md5 -r "$@"
-    else
-        md5sum "$@"
-    fi
+    "$_UNITATIS_SIGILLATOR" -5 "$@"
 }
 
 # llvm-profdata: in macOS per xcrun; alibi in PATH, saepe cum numero
@@ -319,11 +316,7 @@ _unitatis_profdata () {
 
 # digestum solum plagulae unius, aut introitus si nulla datur
 _unitatis_digestum () {
-    if command -v md5 > /dev/null 2>&1; then
-        md5 -q "$@"
-    else
-        md5sum "$@" | cut -d' ' -f1
-    fi
+    "$_UNITATIS_SIGILLATOR" -5 -nudum "$@"
 }
 
 _unitatis_interiora_scribere () {
@@ -338,7 +331,7 @@ _unitatis_interiora_scribere () {
         capita+=("$caput")
     done < <(grep '\.h$' "$opus/viae.txt")
     [ "${#capita[@]}" -gt 0 ] || { : > "$opus/candidata.tsv"; return 0; }
-    # claves contenti: 'md5 -r' = '<digestum> <via>' per lineam
+    # claves contenti: "<digestum>  <via>" per lineam
     _unitatis_digesta "$fons_selectae" "${capita[@]}" > "$opus/claves.txt" || return 1
     clavis_selectae="$(awk 'NR == 1 { print $1 }' "$opus/claves.txt")"
     k=0

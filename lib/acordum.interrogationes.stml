@@ -1,0 +1,47 @@
+<interrogationes unitas="acordum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a chord name like Bbm7b5 or G/B into pitch classes?
+    <responsum symbolum="acordum_legere Acordum" via="include/acordum.h">Call
+      acordum_legere(titulus, pointer to an Acordum) with the whole name
+      as a chorda. VERUM fills genus, radix (pitch class 0..11, C = 0),
+      bassus, classes (12 bits, 1 &lt;&lt; class) and litterae (the
+      letter spelled for each class, so C#m stays C#m, not Dbm).
+      FALSUM means the name is unknown and the Acordum is left
+      untouched. The suffix is matched LONGEST first (m7b5 before m7
+      before m), and 6/9 is read before a slash bass, so C6/9/E works.
+      The bass after '/' may lie outside the chord (C/D): classes hold
+      only the chord shape. Analysis spellings such as (E), [C E F#]
+      and r are not accepted here.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I name a set of sounding pitch classes?
+    <responsum symbolum="acordum_ex_classibus acordum_suffixum AcordumGenus" via="include/acordum.h">Call
+      acordum_ex_classibus(classes, bassus): classes is a 12-bit mask,
+      bassus the class of the lowest note. It matches the mask EXACTLY
+      against the shape table and returns an Acordum with genus and
+      radix; acordum_suffixum(genus) gives the written suffix (m7, an
+      empty string for major and for the nameless kinds CLASSIS_UNA,
+      IGNOTA, NULLA). Some shapes are only recognised with the root in
+      the bass (6, m6, m11 and the thin four-class forms), otherwise
+      the same classes name another chord (C E G A over A is Am7). For
+      chords with several possible roots (aug, dim7, dyads) the root is
+      the bass when it fits, else the lowest class. The pure half has
+      no song: harmonia.h does the same for what sounds in a Carmen.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does acordum_proprietates tell me about a chord kind?
+    <responsum symbolum="acordum_proprietates AcordumProprietates" via="include/acordum.h">One
+      static table row per AcordumGenus: suffixum, numeralis (the
+      Roman-numeral mark such as o + M h sus4), the intervals from the
+      root of the third, fifth and seventh (-1 when absent), gradus (3
+      full triad or seventh, 2 suspended, 1 dyad, 0 single class,
+      unknown or none), and three bit masks from the root: additae
+      (added tones), intentiones (jazz tensions allowed) and evitandae
+      (avoid notes). A genus outside the table gets the ACORDUM_NULLA row (never NIHIL).
+      Callers read these fields and never rely on the enum order.</responsum>
+  </interrogatio>
+
+</interrogationes>

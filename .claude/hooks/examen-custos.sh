@@ -10,11 +10,11 @@
 # non iudicantur sola (per includentes iudicantur). Quae plagulae:
 # iudex examen_commissionis (unitates.stml), idem ac uncus pre-commit.
 
-# bin/json: instrumentum domus (olim jq); absens -> FILE vacuum,
+# bin/ferramenta: instrumentum domus (olim jq); absens -> FILE vacuum,
 # uncus tacet (fabrica-celer.sh absentiam semel per sessionem nuntiat)
-JSON="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/json"
+FERRAMENTA="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/ferramenta"
 INPUT=$(cat)
-FILE=$(printf '%s' "$INPUT" | "$JSON" legere tool_input.file_path)
+FILE=$(printf '%s' "$INPUT" | "$FERRAMENTA" json legere tool_input.file_path)
 
 case "$FILE" in
     *.c|*.m) ;;
@@ -41,7 +41,7 @@ case "$FILE" in
         ROWS=$(printf '%s\n' "$OUT" \
             | grep -E '^\[(CENSURA|CULPA PROBABILIS)\]' | head -10)
         [ -z "$ROWS" ] && exit 0
-        "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+        "$FERRAMENTA" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=CENSOR LATINAE (uncus post-editionem, .m - macra reservata):
 $ROWS
 Verbum latina.h ut identificator = fractura compilationis cryptica. Effusor: ./silva/censor.sh <plagula>."
@@ -63,7 +63,7 @@ VERD=$(printf '%s\n' "$OUT" | awk -F'\t' '$1=="VERDICTUM"{print $2}')
 # RECUSO = fines tactae (expansio trunca): zero ordines NON est
 # munditia - silentium hic mentiretur (01KXS2ETAE)
 if [ "$VERD" = "RECUSO" ]; then
-    "$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+    "$FERRAMENTA" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=EXAMEN C89 (uncus post-editionem): VERDICTUM RECUSO - plagula limina silvae excedit (expansio trunca), iudicium fidele impossibile. Iudex efficax solus = clang -std=c89 -Werror."
     exit 0
 fi
@@ -85,7 +85,7 @@ EXCL="$RADIX/silva/probationes/fixa/examinis/exclusiones.txt"
 # forma pinnae: via<TAB>causa ('#' commentaria) - columna prima sola
 [ -f "$EXCL" ] && grep -v '^#' "$EXCL" | cut -f1 | grep -qxF "$REL" && exit 0
 
-"$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+"$FERRAMENTA" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=EXAMEN C89 (uncus post-editionem, verdictum ${VERD:-?}):
 $ROWS
 violatio = constrictio C89 (clang -pedantic-errors reiciet); suspectum = licitum sed suspectum (vocatio implicita etc.). Effusor: ./silva/examen.sh <plagula>. Detail: silva/phase-log.md M4a."

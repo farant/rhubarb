@@ -1,0 +1,61 @@
+<interrogationes unitas="lector_bibliotheca">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add books to the EPUB library, and where does it look?
+    <responsum symbolum="lector_bibliotheca_aperire" via="lib/vicus_applicatio.c">Put
+      .epub files in ~/.rhubarb/codices; vicus opens that directory,
+      or the one in the environment variable RHUBARB_CODICES when it is
+      set and not empty, once per run and shares the library between
+      all lector panes. In your own code call
+      lector_bibliotheca_aperire(via, volumen, piscina, intern); it
+      returns NIHIL only for a missing argument or no memory, and a
+      directory that cannot be read gives an empty library. Books are
+      keyed by dc:identifier: two files with the same identifier count
+      as one book (the first by file name wins). An .epub that cannot
+      be read is still listed, with its error in vitium; other files
+      are ignored.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list the books and open one?
+    <responsum symbolum="lector_bibliotheca_numerus lector_bibliotheca_liber lector_bibliotheca_invenire lector_bibliotheca_codex LectorLiber" via="include/lector_bibliotheca.h">Loop
+      k from 0 to lector_bibliotheca_numerus(b) and call
+      lector_bibliotheca_liber(b, k): readable books come first sorted
+      by title ignoring case, then unreadable ones by file name; NIHIL
+      outside the range. Each LectorLiber has via, identitas (empty if
+      unreadable), titulus (the file name when dc:title is empty),
+      auctor and vitium (non-empty = unreadable). Find one by id with
+      lector_bibliotheca_invenire. lector_bibliotheca_codex(b, liber,
+      &amp;vitium) returns the opened Codex, opened once and cached, or
+      NIHIL with vitium set.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save and restore the reading position of a book?
+    <responsum symbolum="lector_positionem_scribere lector_positionem_legere lector_progressus LectorPositio codex_reperire" via="include/lector_bibliotheca.h include/codex.h">A
+      LectorPositio is a chapter, the byte offset where a sentence
+      starts in that chapter text, and vestigium, the first bytes (32
+      at most) of that sentence. lector_positionem_scribere(b,
+      identitas, &amp;positio) stores it in the volume under
+      lector/positio/ plus the percent-encoded id; the last write wins,
+      from any pane. lector_positionem_legere returns FALSUM when there
+      is none or the library was opened without a volume (positions are
+      then never saved). Use codex_reperire(caput, initium, vestigium)
+      to find the sentence again if the text moved; it returns -1 when
+      it cannot. lector_progressus gives 0 to 100, or -1 with no
+      position or for an unreadable book.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is lector_bibliotheca_versio for?
+    <responsum symbolum="lector_bibliotheca_versio lector_emendationes_scribere lector_favores_scribere" via="include/lector_bibliotheca.h">It
+      is an in-process counter that grows whenever corrections
+      (emendationes: sentence splits and joins) or favourites are
+      written, from any pane. A pane that caches chapters compares it
+      with the value it last saw and rebuilds when it grew. Corrections
+      and favourites are stored per book as an Xar in the volume and
+      written whole (the last write wins); reading them without a
+      volume gives NIHIL.</responsum>
+  </interrogatio>
+
+</interrogationes>

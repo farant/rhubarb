@@ -59,9 +59,9 @@ int main(void)
     return 0;
 }
 FONS
-t0=$(date +%s)
+t0=$SECONDS
 SONDA_MEMORIA_MB=64 ./tools/sonda.sh -nudus "$T/sonda_fumus_magna.c" > "$T/ii" 2>&1; r2=$?
-t1=$(date +%s)
+t1=$SECONDS
 [ "$r2" -ne 0 ] && grep -qE "CUSTODIA: memoria excessa \(vestigium [0-9]+ MB > 64 MB" "$T/ii" && [ $((t1 - t0)) -lt 10 ]
 credo $? "II   sonda CCLVI MiB sub LXIV occisa, vestigium nominatum ($((t1 - t0)) s, rc $r2: $(grep -o 'CUSTODIA: .*' "$T/ii" | head -1))"
 

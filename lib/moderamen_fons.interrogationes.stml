@@ -1,0 +1,62 @@
+<interrogationes unitas="moderamen_fons">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read live game pads in a frame loop?
+    <responsum symbolum="moderamen_initiare moderamen_fons_aperire moderamen_fons_colligere moderamen_anulus_haurire moderamen_fons_claudere" via="include/moderamen_fons.h tools/moderamen.c">Initialise
+      a Moderamen with moderamen_initiare, then
+      moderamen_fons_aperire(moderamen, piscina, in_fundo). The
+      Moderamen must live until the source is closed; the source is
+      allocated once from the piscina and never allocates again.
+      in_fundo VERUM keeps reading while another application is in
+      front. Every frame call moderamen_fons_colligere(fons) once (it
+      never waits), then loop moderamen_anulus_haurire on the anulus
+      field until FALSUM. Pads already connected arrive on the FIRST
+      colligere, not in aperire. moderamen_fons_claudere reports every
+      pad still connected as SEIUNCTA so no seat stays occupied; the
+      piscina memory stays. Everything must be called on the main
+      thread.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does moderamen_fons_aperire return NIHIL?
+    <responsum symbolum="moderamen_fons_aperire" via="lib/moderamen_fons_posix.c lib/moderamen_fons_macos.m lib/moderamen_fons_windows.c">Three
+      reasons: the platform has no source (lib/moderamen_fons_posix.c,
+      used on Linux and everything but macOS and Windows, always
+      returns NIHIL), a source is already open (only one per process),
+      or the Moderamen or piscina argument is NIHIL. A NIHIL source is not an error to crash on:
+      carry on without pads (tools/moderamen.c, which needs pads,
+      prints a message and exits 1).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what differs between the macOS and Windows sources?
+    <responsum symbolum="moderamen_fons_colligere ModeramenIdentitas" via="lib/moderamen_fons_macos.m lib/moderamen_fons_windows.c">macOS
+      uses GameController: events arrive when the main thread's run
+      loop turns (in colligere, and also wherever a fenestra window
+      pumps its events), the title comes from productCategory (for
+      example Xbox One) because vendorName changes between connections
+      of the same pad and would cost it its seat, the source tracks up
+      to 8 handles (only 4 get seats), there is no stable signum, and
+      the home button appears only if the system delivers it (an Xbox
+      pad on macOS never does). Windows uses XInput, which is polled:
+      connected slots every colligere, an EMPTY slot at most once per
+      second because XInputGetState on an empty slot is slow, so a pad
+      just switched on can take up to a second to appear. in_fundo is
+      ignored there (XInput always reads), every pad is family xbox
+      titled XInput with no signum, and readings are raw (a resting
+      stick is not 0: apply moderamen_zona).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see every raw capture the source produces, e.g. to record it?
+    <responsum symbolum="moderamen_fons_auscultare ModeramenAuscultator" via="tools/moderamen.c">Call
+      moderamen_fons_auscultare(fons, callback, contextus). The
+      callback receives each ModeramenCaptum BEFORE moderamen_accipere
+      assigns a seat, which is exactly what a recording must hold.
+      There is one listener: a new one replaces the old, NIHIL removes
+      it. Set it right after aperire, before the first colligere, so
+      pads already connected are seen too. tools/moderamen.c uses it
+      to append every captum to a Xar for -inscribere.</responsum>
+  </interrogatio>
+
+</interrogationes>

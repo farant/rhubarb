@@ -1,0 +1,46 @@
+<interrogationes unitas="tabula_nodorum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I identify which knot a PD code or diagram is?
+    <responsum symbolum="tabula_nodorum_aperire tabula_nodorum_agnoscere Agnitio laqueus_alexander_ex_pd laqueus_jones_ex_pd" via="include/tabula_nodorum.h">Compute
+      its Alexander and Jones polynomials (for a PD code:
+      laqueus_alexander_ex_pd and laqueus_jones_ex_pd). Open the table
+      once with tabula_nodorum_aperire(piscina), which parses all
+      polynomials into that piscina. Then n =
+      tabula_nodorum_agnoscere(t, alexander, jones, piscina, a, maximus)
+      fills up to maximus Agnitio candidates and returns the TOTAL
+      count, which can be larger than maximus. Each candidate is a prime
+      knot (secundus NIHIL) or a sum primus # secundus of two
+      non-trivial knots, with a speculum flag per factor for the mirror
+      image. Primes come first, then composites. Alexander is
+      normalised inside, so any normalisation of it can be passed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I trust a single candidate as the knot's true type?
+    <responsum symbolum="tabula_nodorum_agnoscere tabula_nodorum_amphichiralis" via="include/tabula_nodorum.h lib/tabula_nodorum.worklog.md">No:
+      agreement of Alexander AND Jones is not a proof of type. Different
+      knots share both (5_1 and 10_132*; 11n_34 and 11n_42 both have
+      Alexander 1), and a prime can match a composite (9_12 and 4_1 #
+      5_2), so all matches are returned. A chiral knot whose Jones is
+      symmetric (e.g. 9_42) comes back twice, as K and K*, since Jones
+      cannot see its chirality. An amphichiral knot comes back once with
+      speculum FALSUM. For composites the orientation of the summands is
+      ignored (K1 # K2 and K1 # rev K2 count as the same).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look up a knot by name and get its PD code?
+    <responsum symbolum="tabula_nodorum_quaere tabula_nodorum_pd tabula_nodorum_nodus tabula_nodorum_numerus NodusTabulae" via="include/tabula_nodorum.h">tabula_nodorum_quaere(titulus)
+      takes the KnotInfo name verbatim: 3_1 or 10_132 up to 10
+      crossings, then 11a_1, 11n_34, 13n_5110 (a alternating, n
+      non-alternating); NIHIL if unknown. The table holds 12,966 knots
+      up to 13 crossings; tabula_nodorum_nodus(i) walks it by index.
+      tabula_nodorum_pd(n, piscina) parses the stored PD string into 4
+      i32 per crossing in the piscina, NIHIL for the unknot or a
+      malformed string. The name K means the table's own diagram (its
+      KnotInfo PD code; 3_1 is the right-handed trefoil); K* is its
+      mirror. Knot Atlas draws some knots mirrored relative to this.</responsum>
+  </interrogatio>
+
+</interrogationes>

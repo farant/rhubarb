@@ -1,0 +1,40 @@
+<interrogationes unitas="sonoritas">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I measure how loud a sound is in LUFS?
+    <responsum symbolum="sonoritas_metiri SonoritasSummarium" via="include/sonoritas.h">Call
+      sonoritas_metiri(exempla, quadra, canales, frequentia, 0, NIHIL,
+      NIHIL, pointer to a SonoritasSummarium, piscina). exempla are
+      interleaved f32 samples, quadra is the number of FRAMES (not
+      samples), canales must be 1 or 2, frequentia any rate above 0
+      (filter coefficients are derived for that rate, so 44100 and
+      22050 files work). The summary holds integrata (LUFS, gated per
+      BS.1770 / EBU R128), ambitus (loudness range in LU), and the
+      maxima of the 400 ms momentary and 3 s short-term windows.
+      FALSUM means bad channel count or rate, or no memory; quadra 0
+      returns VERUM with every value at SONORITAS_FUNDUS.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do I get -120 instead of minus infinity, and why is mono 3 LU quieter?
+    <responsum symbolum="SONORITAS_FUNDUS" via="include/sonoritas.h">When
+      nothing passes the gate (silence, or a sound shorter than one 400
+      ms window) every value is SONORITAS_FUNDUS (-120), never -inf or
+      NaN, so callers can compare and print without checks. Both
+      channels weigh 1.0 as the standard says, so a mono signal is
+      counted once and reads about 3 LU below the same signal in two
+      channels: that is the standard, not a bug.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I get a loudness curve over time, like a meter?
+    <responsum symbolum="sonoritas_metiri" via="include/sonoritas.h">Yes.
+      Pass passus above 0 and two f32 arrays you allocate yourself,
+      each with ceil(quadra / passus) entries (the same count as
+      fourier_cursus_numerus); NIHIL for one you do not want. Entry t
+      is the window ENDING at frame (t + 1) x passus, causal like a
+      meter, with zeros before the start. With passus 0 both arrays are
+      ignored.</responsum>
+  </interrogatio>
+
+</interrogationes>

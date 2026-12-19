@@ -1,0 +1,29 @@
+<interrogationes unitas="imago_orientatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a decoded photo upright using its EXIF orientation?
+    <responsum symbolum="imago_orientare ImagoExif imago_exif_ex_datis" via="probationes/probatio_imago_orientatio.c">Call
+      imago_orientare(fons, exif.orientatio, piscina). It returns a NEW
+      Imago in the piscina; the source is not changed. The eight EXIF
+      values are exact pixel copies with no resampling: I identity, II
+      mirror left-right, III rotate 180, IV mirror top-bottom, V
+      transpose, VI rotate 90 clockwise to view, VII transverse, VIII
+      rotate 90 counter-clockwise to view; V to VIII swap width and
+      height. A value outside I to VIII is treated as I (a plain copy).
+      Failure (source without pixels, or no memory) returns 0 x 0 with
+      pixela NIHIL. Rotating is cheap, so reduce first and rotate the
+      small image, as imago_photographica does.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I combine two orientations into one, e.g. the EXIF one plus a user rotation?
+    <responsum symbolum="imago_orientationes_componere imago_orientare">imago_orientationes_componere(prima,
+      secunda) returns the single orientation equal to applying prima and
+      then secunda: orientare(orientare(I, prima), secunda) equals
+      orientare(I, componere(prima, secunda)). Order matters, as in any
+      dihedral group. Values outside I to VIII count as I. It is a
+      constant 9 x 9 table, checked against actual pixels in the
+      test.</responsum>
+  </interrogatio>
+
+</interrogationes>

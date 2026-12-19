@@ -1,0 +1,48 @@
+<interrogationes unitas="moderamen_introitus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set up a Moderamen and push events into it?
+    <responsum symbolum="moderamen_initiare moderamen_accipere ModeramenCaptum Moderamen" via="lib/moderamen_introitus.c">Call
+      moderamen_initiare on the Moderamen once (it zeroes the ring, the
+      seats and the handle table). Then hand every ModeramenCaptum to
+      moderamen_accipere. A captum is what a source saw BEFORE seats:
+      tempus_ms, manubrium (the source's own number for the pad, valid
+      from connect to disconnect), genus, the whole lectio, and the
+      identitas (read only on CONEXA). CONEXA gets a seat, MUTATA goes
+      to the seat bound to that handle, SEIUNCTA adds its entry and
+      then frees the seat. It returns FALSUM, and nothing enters the
+      ring, for: a CONEXA whose handle is already bound, a CONEXA when
+      all four seats are taken, a MUTATA or SEIUNCTA for an unbound
+      handle (so a fifth pad stays silent), or an unknown genus. VERUM
+      only means the entry was offered to the ring; a full ring may
+      still merge or drop it. Afterwards drain the anulus field with
+      moderamen_anulus_haurire. With a live pad, moderamen_fons does
+      the accipere calls for you.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out which controller is sitting in seat 0?
+    <responsum symbolum="moderamen_sedilia_identitas moderamen_sedilia_occupata ModeramenIdentitas">Call
+      moderamen_sedilia_identitas on the sedilia field of the
+      Moderamen with the seat number. It returns the identity of the
+      occupant, or of the LAST occupant if the seat is vacant, and
+      NIHIL only for a seat never used; ask
+      moderamen_sedilia_occupata to tell the two apart. The titulus is
+      not NUL-terminated: use tituli_longitudo (at most 64 bytes).
+      tools/moderamen.c does this when it prints a CONEXA line.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do recordings go through moderamen_accipere instead of straight into the ring?
+    <responsum symbolum="moderamen_accipere moderamen_legere_stml" via="project-specs/moderamen-spec.md probationes/probatio_moderamen_fixa.c">Decision
+      19 of the spec: a recording holds what the source delivered
+      before seats were assigned, so replaying it through the SAME
+      function the live source uses exercises seats, the ring and the
+      dead zone with no pad attached. probatio_moderamen_fixa reads
+      Fran's recorded fixtures (probationes/fixa/moderamen, including
+      the Windows XInput ones) exactly this way: moderamen_legere_stml,
+      then moderamen_accipere for each captum, then the ring, then the
+      dead zone.</responsum>
+  </interrogatio>
+
+</interrogationes>

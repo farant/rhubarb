@@ -1,0 +1,44 @@
+<interrogationes unitas="tabula_monstratorum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I attach extra data to an object without adding a field to its struct?
+    <responsum symbolum="tabula_monstratorum_creare tabula_monstratorum_locus tabula_monstratorum_invenire" via="include/tabula_monstratorum.h">Use
+      a pointer-keyed side table. Create it with
+      tabula_monstratorum_creare(piscina, capacitas) (capacity rounds up
+      to a power of two, minimum 16; it doubles as it fills). The key is
+      the object's ADDRESS, compared with ==, never its contents. For
+      find-or-insert in one lookup: vacuum** locus =
+      tabula_monstratorum_locus(t, obiectum); if locus is NIHIL the
+      growth failed; if *locus is NIHIL the key is new, so store your
+      value through it. Read-only lookups use
+      tabula_monstratorum_invenire, which returns NIHIL when the key is
+      absent. A NIHIL key is not allowed (an empty slot is a NIHIL key).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep the pointer that tabula_monstratorum_locus returned?
+    <responsum symbolum="tabula_monstratorum_locus tabula_monstratorum_numerus" via="lib/tabula_monstratorum.worklog.md">Only
+      until the next tabula_monstratorum_locus call: adding a NEW key may
+      grow the table (at 3/4 full) and move every slot. Looking up a key
+      that is already present never grows it. Allocating from the
+      piscina in between is fine, since arena blocks do not move, so
+      write the value through the slot before the next insertion. A key
+      whose value stays NIHIL is still counted by
+      tabula_monstratorum_numerus but reads back as NIHIL from
+      invenire. Growth uses piscina_conari_allocare, so a full
+      fixed-size arena gives a NIHIL return instead of aborting.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why not just use tabula_dispersa keyed by the pointer bytes?
+    <responsum symbolum="TabulaMonstratorum" via="lib/tabula_monstratorum.worklog.md">It
+      was measured. Silva's semantic pass does about 48 M lookups and 15
+      M inserts per run; tabula_dispersa there means 40-byte slots, two
+      indirect calls per operation (hash and compare) and a float load
+      factor. This table uses 16-byte slots, an inline pointer hash,
+      == compare, linear probing and an integer 3/4 load factor. There
+      is no deletion and no iteration on purpose, so no ordering can
+      leak into output.</responsum>
+  </interrogatio>
+
+</interrogationes>

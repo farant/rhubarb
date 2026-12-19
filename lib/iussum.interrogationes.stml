@@ -1,0 +1,58 @@
+<interrogationes unitas="iussum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new $verb command that runs when clicked in a page?
+    <responsum symbolum="iussum_registrum_creare iussum_registrare IussumFunctio IussumEffectus iussum_currere" via="lib/vicus_applicatio.c">Create
+      a registry with iussum_registrum_creare(piscina), then
+      iussum_registrare(r, "verbum", consumit, functio, ctx). The verb
+      must match [a-z][a-z0-9_-]* or registration returns FALSUM;
+      registering the same verb again replaces the earlier one. consumit
+      VERUM means the $verb token is deleted when fired (creators such
+      as $dies); FALSUM leaves it in the text as a button (openers such
+      as $terminale). Your IussumFunctio(iussum, ctx, piscina,
+      effectus) fills the IussumEffectus: textus is inserted (replacing
+      the token when consumit, otherwise after it), a non-empty error
+      changes nothing and is shown on the status line, nuntius is a
+      status line without error. iussum_currere zeroes the effectus
+      before calling you and returns FALSUM for an unknown verb or when
+      your function returns FALSUM. lib/vicus_applicatio.c registers
+      the real verbs.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what text counts as a command, and why is $5.00 not one?
+    <responsum symbolum="iussum_ad_locum iussum_proximum IussumNotum iussum_registrum_notum Iussum" via="include/iussum.h">A
+      command is $verbum, $verbum(arg, arg) or $verbum&lt;&gt;body&lt;/&gt;.
+      The $ must start the line or follow a non-word character, so a$b
+      is not one; a trailing - is not part of the verb ($dies- is $dies
+      then -). Arguments need the ( right after the verb and the first )
+      on the SAME line; they are split on commas with outer spaces
+      trimmed. A body runs from &lt;&gt; to the FIRST &lt;/&gt; on the same or any
+      later line of the page, is one argument, cannot nest, and a $ inside it
+      is prose. An unclosed ( or &lt;&gt; is NOT a command, so half a
+      command never runs. Only KNOWN verbs are commands: pass
+      iussum_registrum_notum with the registry as ctx to iussum_ad_locum
+      or iussum_proximum (NIHIL means every verb is known, used by
+      tests), so $5.00 or $foo( stay prose with no escaping needed.
+      Only the head is the click target; the body is editable
+      text.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a $verb that streams its output over time?
+    <responsum symbolum="IussumOpus IussumOpusStatus IussumEffectus" via="lib/iussum.worklog.md">Set
+      effectus-&gt;opus to an IussumOpus with your own datum and two
+      callbacks. The host closes the page, snapshots it, and calls
+      pulsare(opus, piscina, &amp;textus, &amp;nuntius, &amp;mutatum) on each
+      tick: return the WHOLE text so far each time (set mutatum VERUM
+      when it changed). Return IUSSUM_OPUS_CURRIT to keep going,
+      IUSSUM_OPUS_FINITUM to commit head plus text in one commit, or
+      IUSSUM_OPUS_IRRITUM to restore the snapshot and commit nothing.
+      On Esc the host calls abrumpere for the final text and then
+      treats it as FINITUM. For a one-tick delay instead, set
+      effectus-&gt;differre: the host shows nuntius and calls your
+      function again next tick with iussum-&gt;iterum set. $question is
+      the first user of IussumOpus.</responsum>
+  </interrogatio>
+
+</interrogationes>

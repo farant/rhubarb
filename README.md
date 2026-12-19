@@ -1,11 +1,42 @@
-if you want to run something can try:
+## first time setup
+
+you need git, bash and clang (on a mac: the xcode command line tools).
+then, from the root of the clone:
+
+```sh
+$> ./tools/ferramenta_struere.sh
+```
+
+that builds `bin/ferramenta` (small tools our scripts use: json,
+timing, checksums, file facts) and, if they are missing, the two
+programs it needs first: `bin/aedilis` and `bin/fabrica`. run it again
+after pulling if a script says "ferramentum ignotum" (unknown tool):
+that means your copy is older than the scripts.
+
+## running something
+
+the tests:
+
+```sh
+$> ./compile_tests.sh piscina    # tests with "piscina" in the name
+$> ./compile_tests.sh            # all the root tests
+```
+
+a windowed demo (mac only):
 
 ```sh
 $> ./compile_tests.sh combinado
 $> ./bin/probatio_combinado
 ```
 
-only works on macos so far
+## where it works
+
+- macos: everything. this is where it is developed
+- linux (ubuntu 24.04): the libraries, the command line tools and most
+  of the tests. no windowed apps yet
+- windows: most libraries compile. `./porta_windows.sh` (from git bash,
+  with visual studio installed) checks which. the tools don't build
+  there yet
 
 <img width="726" height="960" alt="image" src="https://github.com/user-attachments/assets/6d96896a-9a2f-4875-8de6-9e45c8c94547" />
 <img width="2000" height="1250" alt="image" src="https://github.com/user-attachments/assets/9cfbd509-5f8f-4d67-a7df-b5538359ce68" />

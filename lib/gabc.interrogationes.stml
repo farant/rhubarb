@@ -1,0 +1,45 @@
+<interrogationes unitas="gabc">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse a gabc chant file and walk its neumes?
+    <responsum symbolum="gabc_legere gabc_successus gabc_vitia_scribere gabc_figura GabcCantus GabcElementum" via="include/gabc.h">Read
+      the file yourself and call gabc_legere(octeti, piscina). It
+      returns a GabcCantus (it allocates with piscina_allocare, so
+      running out of memory exits the process) with
+      located errors in vitia; gabc_successus is VERUM when there is no
+      VITIUM (warnings are allowed), and gabc_vitia_scribere(cantus,
+      via, aedificator) prints them as via:linea:columna lines. Walk
+      cantus->syllabae, then each syllable's elementa; for genus
+      GABC_EL_NEUMA the notes are cantus->notae[prima .. prima +
+      numerus), and gabc_figura names the neume shape (pes, clivis ...,
+      GABC_FIGURA_IGNOTA when unknown). The bytes are NOT copied: the
+      model points into them, so they must live in a piscina at least
+      as long as the cantus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can gabc_legere fail or drop parts of a file I give it?
+    <responsum symbolum="gabc_legere GabcVitium" via="lib/gabc.worklog.md">It
+      never crashes and never loops on any bytes. Nothing is dropped
+      silently: constructs it does not model ([cs:] [nm1], nabc after |,
+      polyphony braces) become GABC_EL_SIGNUM_OPACUM with the source
+      text kept, and what it cannot read becomes a located VITIUM while
+      reading continues. A file without the %% header separator is read
+      as all body with only a GABC_SINE_CAPITE warning (GregoBase
+      fragments often lack a header). UTF-8 BOM and CRLF are accepted
+      silently.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between positio and gradus on a GabcNota?
+    <responsum symbolum="GabcNota" via="include/gabc.h">positio
+      is the letter's place on the staff (a = 0 through n = 13, p = 14;
+      o is the oriscus, not a position). gradus is the diatonic degree
+      counted from do after resolving the clef (0 = do, 7 = the do
+      above, -1 = the si below). alteratio is -1, 0 or +1 from x, y or
+      # signs earlier on the same position, within the word or up to
+      the next division. Absolute pitch and rhythm are not in the
+      reader at all: the converter gabc_carmen decides them.</responsum>
+  </interrogatio>
+
+</interrogationes>

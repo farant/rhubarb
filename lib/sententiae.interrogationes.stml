@@ -1,0 +1,62 @@
+<interrogationes unitas="sententiae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a numbered claim document like 1.1.3. into structs?
+    <responsum symbolum="sententiae_legere Liber Sententia sententiae_culpae_nomen" via="probationes/probatio_sententiae.c">Call
+      sententiae_legere(fons, piscina); it returns a Liber BY VALUE.
+      Check successus first: on a structural fault (duplicate locus,
+      unclosed bracket, malformed locus, unpaired fence, depth over
+      SENTENTIAE_PROFUNDITAS_MAXIMA) culpa, linea_culpae,
+      columna_culpae and causa say what and where, and
+      sententiae_culpae_nomen(culpa) names it. On success sententiae is
+      a Xar of Sententia (locus as written, textus with continuations
+      joined and grades left in, textus_normatus, sigillum, gradus as
+      an index into vocabularium or -1, linea from 1), partes is a Xar
+      of Pars, and anomaliae lists things accepted but imperfect. Every
+      chorda is COPIED into the piscina, so the source may live in a
+      shorter arena. The reader never writes the source.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I anchor a comment to a claim so it survives edits?
+    <responsum symbolum="sententiae_ancoram_iudicare IudiciumAncorae StatusAncorae sententiae_ancorae_nomen" via="include/sententiae.h">Store
+      the locus as the author wrote it plus the Sententia's sigillum,
+      never an index or id the reader made. Later, after reading the
+      new version, call sententiae_ancoram_iudicare(liber, locus,
+      sigillum): ANCORA_INTEGRA = locus present and seal matches;
+      ANCORA_MOTA = the seal matches at another locus (given in
+      locus_novus); ANCORA_MUTATA = locus present but the text changed;
+      ANCORA_ORBA = neither. A MOTA anchor is reported but NOT followed
+      automatically, because a wrong guess would make an anchor that
+      lies. sententiae_per_locum(liber, locus) fetches one Sententia
+      (NIHIL if absent).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why doesn't rewrapping a paragraph change its seal?
+    <responsum symbolum="sententiae_normalizare sententiae_sigillare" via="include/sententiae.h">The
+      seal is SHA-256 of the normalized text, not the raw text.
+      sententiae_normalizare(textus, vocabularium, piscina) normalizes
+      line endings, joins continuation lines with one space, strips the
+      locus, strips grade spans with their payloads, collapses runs of
+      spaces and trims; sententiae_sigillare(textus_normatus) hashes
+      the result. There is deliberately no Unicode folding, so a real
+      character change always changes the seal. The two steps are
+      separate so tests can pin the normalized string, not only the
+      digest.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a claim like 4.obj.1 exist without a 4.obj parent?
+    <responsum symbolum="sententiae_parentem_capere GenusAnomaliae" via="include/sententiae.h">Yes.
+      A named segment (like obj) opens a level that has no claim of its
+      own, so 4.obj.1 is the first objection and 4.obj never exists.
+      A missing parent is therefore never a structural fault; it is
+      ANOMALIA_PARENS_ABEST, raised only when every segment of the
+      parent is numeric (1.1.1 without 1.1). Also, the first segment
+      must be a number, and a locus must start at column zero.
+      sententiae_parentem_capere(locus, &amp;parens) gives the parent
+      (4.obj.1.1 gives 4.obj.1) and returns FALSUM for a root.</responsum>
+  </interrogatio>
+
+</interrogationes>

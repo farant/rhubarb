@@ -1,0 +1,54 @@
+<interrogationes unitas="partitio_aestimatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I score a candidate grouping against gold answers with held-out folds?
+    <responsum symbolum="partitio_aestimare PartitioAestimatio AestimatioSortis" via="include/partitio_aestimatio.h probationes/probatio_partitio_aestimatio.c">Build
+      three Partitio over the same rows: p (the candidate), aurum (the
+      gold answers) and sortes (the folds, e.g. one per corpus), then
+      call partitio_aestimare(piscina, p, aurum, sortes, limen). For
+      each fold s, training counts are the totals minus fold s. A group
+      votes only if it has at least limen training rows, and votes the
+      strictly largest gold (a tie votes the fold's base, the gold with
+      the most training rows, lowest index on a tie). Rows of a group
+      with no vote get the base answer and count as inaestimati.
+      sortes[s] and summa give ordines, recti, basis (correct by the
+      base alone) and inaestimati; lucrum is recti minus basis. Counts
+      are integers only (puritas_intra is per mille). NIHIL if the
+      piscina or a partition is NIHIL or row counts differ; running out
+      of memory ends the process (allocation is piscina_allocare).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a column flagged inaestimabilis?
+    <responsum symbolum="PartitioAestimatio partitio_aestimare" via="lib/partitio.worklog.md">Either
+      more than half the rows fell back to the base (2 times inaestimati
+      greater than ordines), or a CAPTIVE group has at least limen rows.
+      A group is captive when all its rows lie in one fold, so leaving
+      that fold out leaves nothing to judge it with; captivus[g] holds
+      that fold (numerus_sortium when none), and greges_captivi and
+      ordines_captivi count them. habitus[g] gives each group's profile:
+      COACTUS when every fold votes unanimously (margo equals the
+      training count), ORDINATUS when every fold votes with margo above
+      0 for the same gold, APERTUS otherwise; a training tie is margo 0
+      and therefore APERTUS, since that vote is the base's, not the
+      group's.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pick a chain of columns greedily?
+    <responsum symbolum="partitio_catena_optiones_initium PartitioCatenaOptiones partitio_catenam_struere PartitioCatena" via="include/partitio_aestimatio.h">Fill
+      options with partitio_catena_optiones_initium (limen 20,
+      lucrum_minimum 0 meaning use limen, sortes_vetant VERUM, semen
+      NIHIL meaning start from one group), then call
+      partitio_catenam_struere(piscina, columnae, k, aurum, sortes,
+      &amp;optiones). At each step it tries the meet of the chain with
+      every unused column, best recti first (lowest index on a tie),
+      and accepts the first whose gain over the previous step is at
+      least lucrum_minimum and, when sortes_vetant, loses rows in no
+      fold. It stops when none qualifies. The result lists columnae[i],
+      the cumulative partes[i] and aestimationes[i] for numerus steps.
+      It cannot see pure interactions (columns that gain nothing
+      alone).</responsum>
+  </interrogatio>
+
+</interrogationes>

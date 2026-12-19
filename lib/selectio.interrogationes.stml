@@ -1,0 +1,59 @@
+<interrogationes unitas="selectio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find nodes in an STML tree with a CSS selector?
+    <responsum symbolum="stml_quaerere stml_quaerere_omnes" via="probationes/probatio_selectio.c">Like
+      querySelector: stml_quaerere(radix, "div &gt; p.nota", piscina,
+      intern) returns the first matching StmlNodus in depth-first
+      order, or NIHIL; stml_quaerere_omnes with the same arguments
+      returns a Xar of StmlNodus pointers. The search checks radix
+      itself too, not only its descendants. intern is the
+      InternamentumChorda used to intern selector names. Supported:
+      tag names, #id (the id attribute), .class, attribute tests [a],
+      [a=v], [a^=v], [a$=v], [a*=v], [a~=v], the combinators space,
+      &gt;, + and ~, and :first-child, :last-child, :empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse a selector once and reuse it on many trees?
+    <responsum symbolum="selectio_legere selectio_legere_ex_literis SelectioResultus selectio_invenire_omnes selectio_invenire_primum selectio_congruit" via="include/selectio.h">Call
+      selectio_legere(input, piscina, intern) (or
+      selectio_legere_ex_literis for a C string literal). Check
+      successus in the SelectioResultus; on failure error and
+      error_positus say what and where. Keep resultus.selectio, a chain
+      of SelectioSequentia allocated in the piscina, and pass it to
+      selectio_invenire_primum(radix, selectio),
+      selectio_invenire_omnes(radix, selectio, piscina), or
+      selectio_congruit(selectio, nodus) to test one node. The
+      stml_quaerere convenience calls keep their own static cache keyed
+      by the selector text, so they parse each text once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does .foo match labels=foo and not a class attribute?
+    <responsum symbolum="selectio_congruit stml_titulum_habet" via="lib/selectio.c">STML
+      has no class attribute: the space-separated labels attribute plays
+      that part, so a class selector is tested with
+      stml_titulum_habet(nodus, name). &lt;span labels="foo bar"&gt;
+      matches both .foo and .bar. Because stml_titulum_habet wants a
+      NUL-terminated name, the class name is copied into a 256-byte
+      buffer first, so a class name longer than 255 bytes is truncated
+      before matching.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I trust a selector with three or more parts, like div &gt; p .x?
+    <responsum symbolum="selectio_congruit selectio_legere stml_quaerere" via="project-specs/auditus-capitum-2026-12-15.md">Not
+      yet (found 2026-12-15, open). selectio_congruit tests the last
+      part against the node and one relation to the part just before
+      it; parts further left are ignored, so div &gt; p .x matches any
+      .x under a p, with or without a div. One- and two-part selectors
+      are tested fully. Two more open problems: a malformed or
+      unsupported selector can come back with successus VERUM (a comma
+      list such as div, p matches only div; a trailing combinator is
+      accepted), and the stml_quaerere cache keeps names interned in
+      the intern table of the FIRST call for a given selector text, so
+      that table must outlive every later call with the same text.</responsum>
+  </interrogatio>
+
+</interrogationes>

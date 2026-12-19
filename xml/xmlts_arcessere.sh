@@ -26,7 +26,7 @@ EXPLICATA="$AEDES/xmlts"
 MANIFESTUM="$RADIX/xml/probationes/fixa/xmlts.manifestum"
 
 _sigillum () {
-    shasum -a 256 "$1" | cut -d' ' -f1
+    "$RADIX/tools/sigillum.sh" -nudum "$1"
 }
 
 _manifestum_scribere () {
@@ -34,9 +34,9 @@ _manifestum_scribere () {
     echo "# Plagulae xmlts20130923 explicatae (xml/build/xmlts/); linea:"
     echo "# sha256<TAB>via relativa. Arca: $URL"
     echo "# sha256 arcae $SIGILLUM"
-    # processus unus shasum pro omnibus (unus per plagulam: minuta)
+    # processus unus sigilli pro omnibus (unus per plagulam: minuta)
     (cd "$EXPLICATA" && find . -type f -print0 | LC_ALL=C sort -z \
-        | xargs -0 shasum -a 256 | sed 's#^\([0-9a-f]*\)  \./#\1	#')
+        | xargs -0 "$RADIX/tools/sigillum.sh" | sed 's#^\([0-9a-f]*\)  \./#\1	#')
 }
 
 mkdir -p "$AEDES" || exit 1

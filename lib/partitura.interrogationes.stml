@@ -1,0 +1,40 @@
+<interrogationes unitas="partitura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print a song as text, bar by bar?
+    <responsum symbolum="partitura_scribere PartituraForma" via="include/partitura.h" imperium="bin/auditio">Call
+      partitura_scribere(carmen, NIHIL, aedificator) for the whole song.
+      To limit it, zero a PartituraForma with memset, then set prima and
+      ultima (bar numbers from 1; 0 means first or last) and pars (an
+      empty chorda means all parts); additae holds up to
+      PARTITURA_ADDITAE (4) extra analysis lines such as harmony. The
+      text is appended to the builder. FALSUM: unknown part, bars
+      outside the song or ultima below prima, or no memory. auditio
+      -partitura prints it from the shell.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do E5:2~, r:8, [C4 E4]:4 and E5:4/ mean in a score?
+    <responsum symbolum="partitura_valorem_scribere" via="include/partitura.h">Notes
+      are letter, accidental and octave (C4 = MIDI 60), then :value -
+      1 2 4 8 16 32 64, a dot for dotted, t for triplet, otherwise
+      ~ticks. r:value is a rest. [C4 E4]:4 is notes struck together
+      with the same length. A trailing ~ ties across the bar line and
+      the next bar begins with ~:value (the rest of it). A trailing /
+      is portamento into the next note. @name:8 is a percussion preset.
+      Spelling: the letter the author wrote wins, otherwise it comes
+      from the current key.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse a note name like Bb4 into a MIDI number?
+    <responsum symbolum="partitura_notam_legere partitura_notam_scribere PartituraNota" via="include/partitura.h">partitura_notam_legere(textus,
+      pointer to a PartituraNota, pointer to an i32) fills the spelling
+      (letter A..G, alteratio -2..2, octava) and the MIDI number; the
+      letter decides the octave, so Cb4 is MIDI 59. FALSUM for a bad
+      form, an @ name, or a result outside 0..127. The inverse,
+      partitura_notam_scribere, writes a note of a song as Bb4 or
+      @punctum.</responsum>
+  </interrogatio>
+
+</interrogationes>

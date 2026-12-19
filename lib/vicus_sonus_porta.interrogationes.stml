@@ -1,0 +1,32 @@
+<interrogationes unitas="vicus_sonus_porta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test vicus sound code without playing through the speakers?
+    <responsum symbolum="vicus_sonus_porta_cum_exitu VicusPortaSoni ConcentusExitus" via="include/vicus_sonus_porta.h probationes/probatio_vicus_sonus_porta.c">Fill
+      a fake ConcentusExitus yourself and call
+      vicus_sonus_porta_cum_exitu(pointer to a VicusPortaSoni, piscina,
+      semen, pointer to the exitus). It builds one concentus over that
+      exit (VICUS_SONUS_VOCES voices, rings of VICUS_SONUS_ANULI), loads
+      the built-in default song book (cantuale_ordinarium) and a
+      tintinnabulum on top, then fills every slot of the port including
+      the carmen slots. The exitus must live as long as the port. It
+      returns FALSUM, with the cause on stderr when the song book is
+      broken, for NIHIL arguments, a broken book, or no memory; the port
+      is then not filled. Real apps use vicus_sonus_porta from
+      vicus_sonus_auditus.h instead.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the old carmen text right after starting a new one?
+    <responsum symbolum="VicusPortaSoni" via="lib/vicus_sonus_porta.c lib/vicus_sonus_porta.worklog.md">Yes.
+      carmen_incipere(ctx, carmen, pulsus) parses the TEXT into a fresh
+      dynamic piscina of its own, starts the cantor on its first song,
+      and only then destroys the piscina of the previous song, so the
+      caller's text is not kept. The cantor is created lazily on the
+      first call. If the text does not parse, has no song, or the cantor
+      refuses it, the call returns FALSUM and the song already playing
+      is left as it was. carmen_pulsus reports -1 once the song was
+      stopped (sistere or tacere) or has ended.</responsum>
+  </interrogatio>
+
+</interrogationes>

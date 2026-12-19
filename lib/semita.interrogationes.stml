@@ -1,0 +1,49 @@
+<interrogationes unitas="semita">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is a semita and how does it relate to a URI?
+    <responsum symbolum="semita_legere semita_ad_uri semita_ex_uri" via="project-specs/semitae-spec.md include/semita.h">A
+      semita is a small STML tree describing the state of a pane: the root
+      element is the organ's genus, child elements are its mounted children
+      by name, and attributes are only the fields its manifest declares as
+      semita fields. The STML form is canonical; the URI is derived from
+      it: genus/binding.../?key=value&amp;child.key=value, for example
+      proba/res/alpha?ordo=dies&amp;pagina=2&amp;notae.pagina=4. The path
+      segments are the root's binding fields in manifest order; the query
+      holds root state, then each mounted child's keys prefixed with the
+      child's mount name. Bytes outside A-Z a-z 0-9 - _ . ~ are escaped as
+      %XX in capitals. semita_ad_uri turns a tree into a URI (empty chorda
+      if the tree is bad); semita_ex_uri parses one back into the same tree
+      (NIHIL and vitium if malformed).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a pane into the state a semita describes?
+    <responsum symbolum="semita_applicare SemitaOrganum semita_resolvere" via="lib/semita.c">Call
+      semita_applicare(organa, ctx, ramus, semita, piscina, pointer to
+      chorda vitium), where organa is your SemitaOrganum callback that maps
+      a genus to its Organum (NIHIL if unknown). The whole tree is judged
+      first (genera, mounts, which fields are semita fields, typed values,
+      mounted children); on any error nothing is written and vitium names
+      the element and attribute. Only then are the binding, the reset of
+      binding-scoped fields (when the binding changed) and the state
+      written, children after the parent. A symbolic value that is still
+      unresolved is refused, so run semita_resolvere with your SemitaValor
+      resolver first if the semita may carry symbolic values.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between semita_legere, semita_legere_plenam and semita_legere_persistentem?
+    <responsum symbolum="semita_legere semita_legere_plenam semita_legere_persistentem semita_locus" via="include/semita.h">All
+      three read the current state of a branch into a semita. semita_legere
+      is canonical: only semita fields, absent values left out, only mounted
+      children, inherited bindings left out. semita_legere_plenam writes
+      EVERY semita field, absent ones explicit, for exact restoration (side
+      history); it is not canonical. semita_legere_persistentem is like
+      semita_legere but drops transient fields, for restoring after a
+      restart (a calendar day's selected date is dropped, so it comes back
+      on today). semita_locus gives only the root's binding as a short URI
+      such as nomenclator/1, describing what the view shows rather than how.</responsum>
+  </interrogatio>
+
+</interrogationes>

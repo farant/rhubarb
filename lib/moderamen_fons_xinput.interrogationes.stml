@@ -1,0 +1,36 @@
+<interrogationes unitas="moderamen_fons_xinput">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test the Windows polling logic on a Mac?
+    <responsum symbolum="moderamen_xinput_differre ModeramenXinputMemoria ModeramenXinputStatus" via="probationes/probatio_moderamen_fons_xinput.c">The
+      pure part is built and tested on every platform; only
+      lib/moderamen_fons_windows.c touches XInput. Zero a
+      ModeramenXinputMemoria with memset (that is the start state),
+      then for each slot call moderamen_xinput_differre(memoria, locus,
+      conexum, status, tempus_ms, captum) with hand-made
+      ModeramenXinputStatus values. It returns VERUM with a captum to
+      pass on: CONEXA (with identity) the first time a slot is
+      connected, SEIUNCTA when a slot that was connected no longer is,
+      MUTATA when the reading differs from the last one reported. It
+      returns FALSUM when nothing changed, for a slot outside 0 to 3,
+      a NIHIL memoria or captum, or conexum with a NIHIL status (memory
+      left untouched). The captum's manubrium is the slot number.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the XInput mapping change in the raw numbers?
+    <responsum symbolum="moderamen_xinput_lectio" via="lib/moderamen_fons_xinput.c">moderamen_xinput_lectio
+      maps the wButtons bits onto our button positions (0x1000 A to
+      INFERA, 0x2000 B to DEXTRA, 0x4000 X to SINISTRA, 0x8000 Y to
+      SUPERA, plus d-pad, start, back, stick presses and shoulders),
+      and 0x0400 to DOMUS if it ever appears (the documented XInput
+      call does not deliver it). Stick axes keep their sign (XInput is
+      also up and right positive) but -32768 is clamped to -32767.
+      Trigger values are copied as they are and the trigger button bits
+      come from our threshold of 64. A NIHIL status gives an all-zero
+      reading. No dead zone is applied: XInput rest values are raw
+      noise. The identity is always family xbox, title XInput, no
+      signum.</responsum>
+  </interrogatio>
+
+</interrogationes>

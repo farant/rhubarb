@@ -1,0 +1,54 @@
+<interrogationes unitas="elenchus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show a right-click context menu in my pane?
+    <responsum symbolum="elenchus_fines elenchus_componere elenchus_figura ElenchusRes Elenchus" via="include/elenchus.h lib/membrum__delectus.c">The
+      menu's state is yours, kept in insula fields: declare a transient
+      field with aspectus="popover" in your organum.stml (set = menu
+      open) so the dimissio system can close it. Build an array of
+      ElenchusRes (titulus = your id, textus = label, clavis = shortcut
+      shown on the right or NIHIL, habilis, divisor = line BEFORE this
+      item) and an Elenchus (res, numerus, electa = highlighted index or
+      -1). Get the rectangle with elenchus_fines(&amp;e, ancora, area):
+      width from the longest text plus key, top-left at the anchor,
+      flipped left or up if it would leave the area, then clamped
+      inside. Then elenchus_componere(&amp;e, fines, actio, piscina,
+      intern) returns a subtree: a node "elenchus" (PARTES_DIALOGUS)
+      with children "elenchus.0", "elenchus.1" ... (PARTES_OPTIO)
+      carrying your actio. Add it as the LAST child of your root, since
+      hit-testing visits the last child first. Use elenchus_figura as
+      the dialog node's FiguraFn with ctx pointing to your Elenchus,
+      which must stay alive while it paints; items are not painted
+      separately.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I know which menu item was clicked?
+    <responsum symbolum="elenchus_index elenchus_componere" via="lib/elenchus.c">Your
+      actio is called with the item's node; elenchus_index(node) turns
+      "elenchus.3" into 3, and returns -1 for any other node. Enabled
+      items carry the closing flag (claudit), so a successful action
+      closes the menu through dimissio; disabled items carry the action
+      WITHOUT claudit, so your action should swallow the click and the
+      menu stays open. Esc and clicks outside the menu are dimissio's
+      job, not this library's.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do j and k not move the selection in my menu?
+    <responsum symbolum="elenchus_clavem_agere ElenchusExitus" via="lib/membrum__delectus.c">elenchus_clavem_agere
+      only acts on EVENTUS_CLAVIS_DEPRESSUS and expects arrows or a
+      lowercase 'j' / 'k' in the clavis field with no Command or Super
+      modifier, but real key events carry the letter in runa and an
+      UPPERCASE logical key ('J'). lib/membrum__delectus.c shows the
+      fix: copy the event and turn j into CLAVIS_DEORSUM and k into
+      CLAVIS_SURSUM before calling. On ELENCHUS_MOTUM it writes the new
+      index into *electa (it skips disabled items and wraps around;
+      from -1, Down picks the first enabled one). On Return it gives
+      ELENCHUS_ELECTUM only when the highlighted item is enabled, and
+      does not touch *electa. Everything else, Esc included, is
+      ELENCHUS_NIHIL; the host should still swallow keys while the menu
+      is open.</responsum>
+  </interrogatio>
+
+</interrogationes>

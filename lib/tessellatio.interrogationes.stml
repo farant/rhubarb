@@ -1,0 +1,44 @@
+<interrogationes unitas="tessellatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render a list of drawing commands into terminal cells?
+    <responsum symbolum="tessellatio_computare TessellatioCellula modulus_extensio_cellularum" via="probationes/probatio_tessellatio.c">Ask
+      the Modulus for the grid size with
+      modulus_extensio_cellularum(&amp;modulus, &amp;columnae,
+      &amp;lineae), give yourself an array of columnae x lineae
+      TessellatioCellula, then call tessellatio_computare(m,
+      &amp;modulus, politica, fundus, fons, fons_ctx, piscina, exitus).
+      Cells come out row by row; every cell starts empty with fundus
+      as both background and foreground colour. A cell holds either a
+      text unit (a pointer and length into the Mandata's own text, so
+      valid only while the Mandata live), or box-drawing junction bits
+      (TESSELLATIO_JUNCTURA_*), or nothing. A wide unit has latitudo 2
+      and the next cell is its continuation (latitudo 0). Coordinates
+      in the Mandata are our pixels; the Modulus maps them to cells.
+      The function is pure and keeps no state.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can images and polygons show up in the terminal output?
+    <responsum symbolum="tessellatio_computare" via="include/tessellatio.h">Yes,
+      only if you pass a piscina. With one, images, polygons and
+      oblique lines are rasterized (by delineare_mandata_selecta),
+      scaled to 2 x 2 samples per cell and turned into quadrant glyphs;
+      the cell-path text, rectangles and axis lines are then drawn on
+      top in painter's order, and a cell-path item placed before an
+      image stays under it. The piscina holds roughly extent x 4 bytes
+      per frame, so reset it each frame. With NIHIL the pixel path is
+      skipped entirely and those commands draw nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a cell's junction bits into a line-drawing character?
+    <responsum symbolum="tessellatio_runa_juncturae" via="include/tessellatio.h">tessellatio_runa_juncturae(cellula.juncturae)
+      returns the rune for the box-drawing character (horizontal,
+      vertical, corners, tees and cross), or 0 when no bit is set. A
+      single bit (the end of a line) gives the full line of that axis.
+      Axis lines OR their bits together, so crossings become tees and
+      crosses automatically.</responsum>
+  </interrogatio>
+
+</interrogationes>

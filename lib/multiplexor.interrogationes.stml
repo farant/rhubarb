@@ -1,0 +1,45 @@
+<interrogationes unitas="multiplexor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list every tmux pane with its session, window and current command?
+    <responsum symbolum="Multiplexor multiplexor_panelli MultiplexorPanellus multiplexor_panellum_invenire" via="include/multiplexor.h">Fill
+      a Multiplexor: binarium NIHIL searches PATH, /opt/homebrew/bin and
+      /usr/local/bin for tmux; socket NIHIL is the user's default server
+      (a value containing a slash is passed as -S, otherwise as -L);
+      mora_ms is the command timeout, 0 meaning 1000. Call
+      multiplexor_panelli(m, piscina) to get a Xar of
+      MultiplexorPanellus (id such as %17, stable for the pane's life,
+      sessio, fenestra, fenestra_titulus, index, pid, tty, imperium, via,
+      activus, fenestra_activa). It returns NIHIL if tmux is missing, the
+      server is not running or the command fails. Find one pane with
+      multiplexor_panellum_invenire(panelli, id).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I query tmux without blocking my UI loop?
+    <responsum symbolum="multiplexor_panellos_incipere multiplexor_clientes_incipere multiplexor_panellos_legere multiplexor_clientes_legere" via="include/multiplexor.h">Use
+      multiplexor_panellos_incipere or multiplexor_clientes_incipere:
+      they start the tmux process and return the Processus at once (NIHIL
+      if tmux is not found). Poll it with processus_pulsare, reap it with
+      processus_metere, and parse the output with the pure readers
+      multiplexor_panellos_legere(effusio, piscina) or
+      multiplexor_clientes_legere(effusio, piscina), which skip malformed
+      lines. The pure readers are also how tests check parsing from
+      fixture text without running tmux.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I bring a pane to the front or attach a new terminal to a session?
+    <responsum symbolum="multiplexor_panellum_eligere multiplexor_clientem_vertere multiplexor_argumenta_adhaerendi multiplexor_sessio_exsistit" via="include/multiplexor.h">multiplexor_panellum_eligere(m,
+      id, piscina) makes the pane's window active in its session and the
+      pane active in its window. multiplexor_clientem_vertere(m, tty, id,
+      piscina) switches the client on that tty to the pane's session.
+      For a new terminal, multiplexor_argumenta_adhaerendi(m, sessio,
+      piscina) builds a NIHIL-terminated argv for tmux -u attach -t
+      =SESSION. Sessions are always targeted exactly with a leading =,
+      since tmux otherwise matches prefixes, and -u is always passed so
+      tabs in the output are not turned into underscores when LANG is
+      unset. Commands run as an argument vector, never through a shell.</responsum>
+  </interrogatio>
+
+</interrogationes>

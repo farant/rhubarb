@@ -73,7 +73,7 @@ if [ -f "$EXITUS_C" ] && [ -z "${FABRICA_SCRIPTURA:-}" ] \
     fi
 fi
 
-INITIUM=$(date +%s)
+INITIUM=$SECONDS
 echo -e "${CAERULEUS}speculum ($TITULUS): genero...${NULLUS}"
 
 # ------------------------------------------------------------------
@@ -169,7 +169,7 @@ TEMPUS=$(git show -s --format=%cI HEAD 2>/dev/null || echo "ignotum")
 # 'sordidum': arbor mutata quae fontes speculi non tangit capsulam non
 # mutat, et speculum dicit QUID insertum sit, non solum 'sordidum'
 DIGESTUM_FONTIUM=$(sort -u "$STAGE/speculum/fontes.txt" | while IFS= read -r f; do
-    printf '%s\n' "$f"; cat "$f"; done | shasum -a 256 | awk '{print $1}')
+    printf '%s\n' "$f"; cat "$f"; done | "$(dirname "$0")/sigillum.sh" -nudum)
 COMPILATOR=$(clang --version 2>/dev/null | head -1)
 
 {
@@ -249,7 +249,7 @@ GLOBAE="${GLOBAE%, }"
     || si_fracta "capsula_generare fracta"
 [ -f "$EXITUS_C" ] || si_fracta "emissio deest: $EXITUS_C"
 
-FINIS=$(date +%s)
+FINIS=$SECONDS
 NUMERUS=$(wc -l < "$STAGE/speculum/fontes.txt" | tr -d ' ')
 MAGNITUDO=$(wc -c < "$EXITUS_C" | tr -d ' ')
 echo -e "${CAERULEUS}speculum ($TITULUS): $NUMERUS plagulae + meta -> $EXITUS_C (${MAGNITUDO}B, $((FINIS - INITIUM))s)${NULLUS}"

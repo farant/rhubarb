@@ -1,0 +1,42 @@
+<interrogationes unitas="destinatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which component an event should go to?
+    <responsum symbolum="destinatio_geometrica destinatio_componens Destinatio" via="include/destinatio.h">Call
+      destinatio_geometrica(arbor, motus, focus, &amp;ev, piscina) with
+      the last component tree, the capture state (Motus), the focused
+      id and the event. It returns a Destinatio: id_captum (empty if no
+      capture), id_geometricum (empty if nothing was hit or the event
+      has no point), ascensus (a Xar of Componens*, target first, root
+      last, for bubbling) and punctum_locale (the point in the
+      target's own coordinates). destinatio_componens(&amp;d) gives the
+      target itself (the captured one if any), or NIHIL if the ascent
+      is empty. Children are walked last to first, so the topmost in
+      painter's order wins; sectio clips subtrees; translation and
+      scale are inverted per level.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which events go to the focused component instead of the one under the pointer?
+    <responsum symbolum="destinatio_geometrica" via="lib/destinatio.worklog.md">Keys,
+      the scroll wheel and committed text (EVENTUS_TEXTUS) go to the
+      focus and then bubble up; with no or an unknown focus they go to
+      the root. The wheel goes to focus because its deltas share a
+      union with the mouse x and y, so there is no position to hit-test.
+      Positioned mouse events use geometry, except that an active
+      capture in Motus wins; an unknown capture id falls back to the
+      geometric target.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move focus with Tab and Shift-Tab?
+    <responsum symbolum="destinatio_focus_proximum destinatio_focus_praecedens" via="include/destinatio.h">destinatio_focus_proximum(arbor,
+      focus, piscina) and destinatio_focus_praecedens(arbor, focus,
+      piscina) return the id of the next or previous focusable
+      component in depth-first order, wrapping around. From an empty
+      or unknown focus, proximum gives the first focusable and
+      praecedens the last. Both return an empty chorda when nothing is
+      focusable.</responsum>
+  </interrogatio>
+
+</interrogationes>

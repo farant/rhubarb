@@ -1,0 +1,54 @@
+<interrogationes unitas="moderamen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check whether the A button is held right now?
+    <responsum symbolum="moderamen_anulus_lectio moderamen_lectio_bulla ModeramenBulla" via="include/moderamen.h">Call
+      moderamen_anulus_lectio(anulus, sedes) for the seat (0 to 3); it
+      returns the seat's current ModeramenLectio, or NIHIL when the
+      seat is not connected or out of range. Then
+      moderamen_lectio_bulla(lectio, MODERAMEN_BULLA_INFERA). Buttons
+      are named by POSITION in the W3C standard layout, not by letter:
+      INFERA is A on Xbox, cross on PlayStation, B on Nintendo; DEXTRA,
+      SINISTRA and SUPERA are the other face buttons. The bulla call
+      returns FALSUM for a NIHIL reading or an index of 32 or more, so
+      the NIHIL from an empty seat can be passed straight in. The
+      current reading follows every entry ever offered to the ring,
+      including entries that were dropped or already drained, so it is
+      always true to the pad.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I miss a quick tap if I only look once a frame?
+    <responsum symbolum="moderamen_anulus_haurire moderamen_anulus_addere ModeramenAnulus" via="project-specs/moderamen-spec.md">Not
+      if you drain the ring. Each entry (ModeramenNotitia) carries the
+      time, seat, kind and the WHOLE reading, so a press and release
+      inside one frame are two entries; loop on
+      moderamen_anulus_haurire(anulus, pointer to a ModeramenNotitia)
+      until it returns FALSUM. Looking only at moderamen_anulus_lectio
+      once a frame can miss the tap. The ring is fixed at 256 entries
+      with no allocation. When it is full: a new axis-only entry (same
+      buttons as the seat had) replaces that seat's newest entry if
+      that one is also axis-only (counter confusae); otherwise the
+      oldest axis-only entry anywhere is removed (remotae). A button,
+      connect or disconnect entry is lost (amissae) only when all 256
+      entries are non-axis, which does not happen in use. The three
+      counters are fields of ModeramenAnulus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what units and directions do sticks, triggers and times use?
+    <responsum symbolum="ModeramenLectio ModeramenNotitia" via="include/moderamen.h">Sticks
+      are s16 from -32767 to 32767 with RIGHT and UP positive (the W3C
+      layout has down positive; this library does not follow it).
+      Triggers are 0 to 255, and a trigger's button bit is set when its
+      value is at least MODERAMEN_LIMEN_TRAHENTIS (64), whatever the
+      platform said. Bits 0 to 16 are the 17 known buttons; bits 17 to
+      31 are spare buttons with no meaning in the library. tempus_ms
+      is our own clock (fenestra_tempus_ms) at the moment the source
+      received the event, not a platform timestamp. A SEIUNCTA entry
+      carries an all-zero reading. Readings in the ring are raw: the
+      dead zone is a separate pure function (moderamen_zona.h) the
+      caller applies.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,30 @@
+<interrogationes unitas="claves_physicae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a macOS keyCode into a key code the rest of the code uses?
+    <responsum symbolum="claves_codex_ex_macos" via="lib/fenestra_macos.m">Call
+      claves_codex_ex_macos(codex_virtualis) with the NSEvent keyCode
+      (a kVK_* value). It returns an EventusCodex, the W3C physical key
+      code (KeyA, ArrowLeft, ...), or EVENTUS_CODEX_IGNOTUS for an
+      unknown code. It names the key's POSITION, not its letter: kVK 0
+      is KeyA on QWERTY, AZERTY and Dvorak alike. The tables are pure
+      (no Cocoa), so they are tested without a window; fenestra_macos.m
+      is the caller.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I map kitty terminal keyboard events to physical keys?
+    <responsum symbolum="claves_codex_ex_kitty claves_codex_ex_littera claves_littera_ex_codex" via="lib/interpres_terminalis.c">Two
+      calls. claves_codex_ex_kitty(numerus) maps kitty's functional key
+      numbers (Escape 27, Enter 13, Tab 9, Backspace 127, Caps Lock
+      57358, left and right modifiers 57441..57450); others give
+      EVENTUS_CODEX_IGNOTUS. For text keys, claves_codex_ex_littera(runa)
+      maps a US base-layout character (lower case, digits, punctuation,
+      space) to its position; this is kitty's base layout key, so it
+      stays a position even on another layout. Upper case and non-ASCII
+      give IGNOTUS. claves_littera_ex_codex(codex) is the inverse
+      (returns the lower-case character, or 0 if none), used by the
+      terminal encoder.</responsum>
+  </interrogatio>
+
+</interrogationes>

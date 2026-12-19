@@ -1,0 +1,38 @@
+<interrogationes unitas="temperley">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a standard module W_{n,j} and apply a generator e_i?
+    <responsum symbolum="temperley_modulus_creare temperley_actio temperley_modulus_dimensio TEMPERLEY_FILA_MAXIMA" via="include/temperley.h project-specs/temperley-lieb-plan.md">temperley_modulus_creare(fila,
+      defectus, piscina) enumerates the states and tabulates every
+      action; it returns NIHIL when fila is 0 or above
+      TEMPERLEY_FILA_MAXIMA (16), defectus exceeds fila, or fila minus
+      defectus is odd. temperley_modulus_dimensio gives the number of
+      states. temperley_actio(m, i, status, pointer to imago) applies
+      e_i with i ONE-based (it joins points i-1 and i, so 1..fila-1)
+      and returns TEMPERLEY_NIHIL (zero, imago not written),
+      TEMPERLEY_UNUM (imago), TEMPERLEY_DELTA (delta times imago), or
+      TEMPERLEY_ERRATUM for i or status out of range.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the action return a kind instead of a coefficient?
+    <responsum symbolum="temperley_actio" via="include/temperley.h">So
+      that one module serves every ring (mod p, Z[A], roots of unity):
+      the library only says whether the image is zero, the state
+      itself, or delta times the state, and the caller multiplies in
+      its own ring.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see or look up a state by its pairing?
+    <responsum symbolum="temperley_status_ad_chordam temperley_status_paria temperley_status_quaerere" via="include/temperley.h">temperley_status_ad_chordam(m,
+      status, piscina) gives the text form such as (())| (empty chorda
+      if out of range). temperley_status_paria fills paria[0..fila)
+      with each point's partner, TEMPERLEY_DEFECTUS for a defect.
+      temperley_status_quaerere(m, paria) is the inverse, returning
+      TEMPERLEY_ERRATUM if the pairing is not a state of this module.
+      State indices are stable: lexicographic order of the text form
+      with ( before ) before |, the order enumeration produces.</responsum>
+  </interrogatio>
+
+</interrogationes>

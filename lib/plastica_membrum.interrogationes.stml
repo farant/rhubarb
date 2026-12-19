@@ -1,0 +1,23 @@
+<interrogationes unitas="plastica_membrum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compute hip and knee angles so a foot lands at a target?
+    <responsum symbolum="plastica_membrum_solvere PlasticaMembrumSolutio PLASTICA_MEMBRUM_MARGO" via="lib/plastica_motus.worklog.md">Call
+      plastica_membrum_solvere(longitudo_prima, longitudo_secunda,
+      meta_ante, meta_infra, flexus_ante). Lengths are root to middle
+      and middle to end, both above 0; the target is meta_ante forward
+      and meta_infra down from the root (negative = back / above);
+      flexus_ante VERUM bends the middle forward like a knee, FALSUM
+      backward like an elbow. At rest the limb hangs straight down.
+      angulus_radicis is degrees on the first bone, NEGATIVE = forward
+      (like an x rotation of a hanging joint); angulus_medii is the
+      bend, 0 = straight, positive carries the end back. It refuses
+      (successus FALSUM, both angles 0, never a non-finite number) a
+      target beyond both lengths, closer than their difference, on the
+      root itself, a non-positive length, or non-finite input; full
+      extension within PLASTICA_MEMBRUM_MARGO is accepted. In a figure
+      sheet you do not call it yourself: write membrum and meta and
+      plastica_figura_legere solves them.</responsum>
+  </interrogatio>
+
+</interrogationes>

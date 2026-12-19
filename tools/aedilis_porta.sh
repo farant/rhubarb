@@ -26,7 +26,7 @@ mkdir -p build/aedilis
 
 numerus=0
 fracta=""
-initium=$(date +%s)
+initium=$SECONDS
 
 # MEMORIA ORACULI (2026-10-02): clang -MM effusio per fontem SEMEL per
 # cursum (CCCCCCCXXIX invocationes pro CCI fontibus olim; differentia
@@ -207,7 +207,7 @@ else
     fracta="$fracta caput_recentissimum"
 fi
 
-finis=$(date +%s)
+finis=$SECONDS
 echo ""
 echo "PORTA AEDILIS: $numerus probationes, $((finis - initium))s"
 if [ -n "$fracta" ]; then

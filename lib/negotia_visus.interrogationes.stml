@@ -1,0 +1,39 @@
+<interrogationes unitas="negotia_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a particular project in the projects pane?
+    <responsum symbolum="negotia_visus_argumentum_ponere negotia_negotium_invenire" via="include/negotia_visus.h">Pass
+      the pane an argument: $projects(PROJECT) in vicus, or from C
+      negotia_visus_argumentum_ponere(m, argumentum). It accepts a path
+      URI (negotia/index, negotia/negotium/ID), a bare project id or a
+      unique id suffix (turned into negotia/negotium/FULL-ID), or an
+      empty string for the index. An unknown or ambiguous id returns
+      FALSUM and changes nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a project I created with bin/negotia appear in the pane without a refresh?
+    <responsum symbolum="negotia_visus_reficere negotia_visus_mora negotia_renovare negotia_versio">Other
+      processes' writes send no signal, so the pane polls:
+      negotia_visus_mora returns 1000 ms (M), and on each pulse
+      negotia_visus_reficere calls negotia_renovare and returns VERUM
+      if negotia_versio moved since this pane's last pulse. Because the
+      Negotia is shared across panes, another pane may consume the
+      renovare, which is why the pane compares versio rather than
+      renovare's own result.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mount the projects pane in a host?
+    <responsum symbolum="negotia_visus_montare NegotiaMontatio NegotiaVisusPortae negotia_visus_componere" via="probationes/probatio_negotia_visus.c">Call
+      negotia_visus_montare(m, piscina, intern, repo, id, negotia,
+      portae, latitudo, altitudo, systemata) with a Negotia* owned by
+      the parent (vicus opens one lazily in its volume and shares it).
+      Width and height 0 take the defaults; portae and systemata may be
+      NIHIL. The NegotiaVisusPortae are the host's ports
+      (negotium_aperire, colloquium_legere, colloquium_resumere);
+      without them the pane changes view in place. Paint through
+      negotia_visus_componere with ctx = the NegotiaMontatio.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,50 @@
+<interrogationes unitas="personae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the contacts document and add a person?
+    <responsum symbolum="personae_aperire personae_hominem_creare personae_societatem_creare personae_persona PersonaeDocumentum" via="include/personae.h">Call
+      personae_aperire(piscina, intern, volumen, spatium, intervallum).
+      It returns NIHIL if piscina, intern or volumen is NIHIL, or if the
+      history cannot be opened. spatium names the document's space in
+      the volume (NIHIL means empty). intervallum is the number of live
+      acts between checkpoints, and 0 means 64. The truth is the list
+      of acts in the volume, and the people are a projection of it.
+      Then personae_hominem_creare(doc, praenomen, cognomen) or
+      personae_societatem_creare(doc, titulus) returns the new id,
+      interned in the document's intern. It returns an empty chorda
+      when refused: both names empty, or a minted id that is bad or
+      already used. Look a person up with personae_persona(doc, id),
+      which returns NIHIL for a missing or deleted person.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change a phone number, tags or birthday, and undo it?
+    <responsum symbolum="personae_telephona_ponere personae_rubricas_ponere personae_natalem_ponere personae_revocare personae_reficere" via="include/personae.h">Each
+      setter writes one act and returns its seq (greater than 0), or 0
+      when refused: the person is missing or deleted, a tag is bad, or
+      the birthday is bad. personae_telephona_ponere and
+      personae_epistulas_ponere REPLACE the whole list with your Xar of
+      chorda. Empty entries are dropped and NIHIL clears the list.
+      personae_rubricas_ponere takes one space-separated string and
+      replaces the whole set. personae_natalem_ponere takes a Dies, or
+      NIHIL for none. Year 0 means no year, and 29 February is then
+      allowed. personae_revocare undoes the last act and
+      personae_reficere redoes it. A deleted person accepts no more
+      acts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep a Persona pointer across edits?
+    <responsum symbolum="personae_index personae_numerus personae_ordinatae Persona" via="include/personae.h">No.
+      The Persona pointers from personae_index, personae_persona and
+      personae_ordinatae are valid only until the next change to the
+      document. Keep the id instead: it lives as long as the intern.
+      ordo is a creation count that includes deleted people, so it is
+      not an identity. personae_index walks living people in creation
+      order. personae_ordinatae returns them sorted by sort key, then
+      creation, in the caller's piscina. The clock is never read:
+      persona_aetas(p, hodie) needs today's date from you, and returns
+      -1 when there is no birthday or it has no year.</responsum>
+  </interrogatio>
+
+</interrogationes>

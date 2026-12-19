@@ -14,8 +14,8 @@
 #   vexilla nexus: verbum UNUM (vexilla compilationis vocatoris
 #   spatiis iuncta), in signo et in vocatione clang (scissa). NB nomen
 #   tabulae vexillorum hic non scribitur: porta vexilla omne scriptum
-#   id nominans vexilla.sh fontare poscit. Signum: vexilla + 'stat -f
-#   %N %i %m %z' omnium obiectorum et binarii; in <binarium>.nexus
+#   id nominans vexilla.sh fontare poscit. Signum: vexilla + facta
+#   (hospes_status) omnium obiectorum et binarii; in <binarium>.nexus
 #   servatum post nexum. Signum mutatum aut binarium absens -> clang
 #   nectit. Obiectum remotum ex lista signum mutat (lista intrat).
 #   Exitus 1 si clang fractus (signum deletum, binarium non servatur).
@@ -27,7 +27,7 @@ _nexus_probationis_signum () {   # <binarium> <vexilla> <obiecta...>
     hospes_status "$@" "$binarium"
 }
 
-# HOSPES (tools/hospes.sh): forma 'stat' et -lm. Olim 'stat -f' (BSD):
+# HOSPES (tools/hospes.sh): hospes_status et -lm. Olim 'stat -f' (BSD):
 # in Linux tacite deficiebat, signum vacuum fiebat et nexus stalus
 # pro recenti habebatur.
 source "$(dirname "${BASH_SOURCE[0]}")/hospes.sh"

@@ -1,0 +1,40 @@
+<interrogationes unitas="layout">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a window of widgets from an STML description?
+    <responsum symbolum="layout_creare LayoutDom layout_obtinere_pagina" via="lib/layout.c">Call
+      layout_creare(ctx, stml) with a ContextusWidget holding the
+      shared services and an STML string whose root is
+      &lt;layout&gt;. It returns a LayoutDom (manager, widgets lookup
+      table, ctx) or NIHIL on error. Each widget child creates a
+      widget positioned by x, y, latitudo and altitudo attributes and
+      registered by its id. Then fetch typed widgets with
+      layout_obtinere_pagina, layout_obtinere_navigator or
+      layout_obtinere_libro (NIHIL if the id is missing or the type is
+      wrong), or layout_obtinere for an untyped pointer. Note the
+      EXEMPLUM block at the top of layout.h shows an old four-argument
+      call; the real signature takes only ctx and stml.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which element names does layout understand?
+    <responsum symbolum="layout_creare layout_registrare_defalta" via="lib/layout.c">For
+      each child of &lt;layout&gt;, layout_creare first looks up a
+      factory in ctx's widget registry by element name; if one is
+      registered it is used. Otherwise it falls back to the built-ins:
+      pagina, libro and navigator (the header comment lists only
+      pagina and navigator). &lt;entitas&gt; children are read first,
+      into ctx's entity repository, and create no widget. layout_registrare_defalta(reg) registers
+      factories for those three in a RegistrumWidget; call it before
+      layout_creare when you use a registry.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make tag clicks in the pages run commands?
+    <responsum symbolum="layout_ponere_reg_commandi" via="include/layout.h">Call
+      layout_ponere_reg_commandi(dom, reg_commandi) with your
+      RegistrumCommandi; every page in the layout then uses it to
+      execute commands from tag clicks.</responsum>
+  </interrogatio>
+
+</interrogationes>

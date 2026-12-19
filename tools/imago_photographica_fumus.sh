@@ -127,7 +127,7 @@ nulla_coordinata "stderr" "$T/err_prima"
     || { echo "FRACTA: -imago non 300 x 400 erecta sine loco ($(png_inspicere "$T/erecta.png"))"; fracta=$((fracta + 1)); }
 [ "$(ls "$T/ex" | wc -l | tr -d ' ')" = 2 ] || { echo "FRACTA: -exire non II exemplaria"; fracta=$((fracta + 1)); }
 for p in "$T/ex"/*; do
-    h="$(shasum -a 256 "$p" | cut -d' ' -f1)"
+    h="$(tools/sigillum.sh -nudum "$p")"
     [ "$(basename "$p")" = "$h.png" ] || { echo "FRACTA: $(basename "$p") non per friationem nominatum"; fracta=$((fracta + 1)); }
     contine "friatio exemplaris in recordo" "$T/recordum" "friatio=\"$h\"/>"
     case "$(png_inspicere "$p")" in

@@ -1,0 +1,58 @@
+<interrogationes unitas="contractio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I contract a tensor network to a single number modulo n?
+    <responsum symbolum="contractio_rete_creare contractio_index_addere contractio_tensor_addere contractio_rete_clausum contractio_optiones_ordinariae contractio_ordinare contractio_officina_creare contractio_exsequi_modulo" via="include/contractio.h project-specs/contractio-plan.md">Build
+      the structure once: contractio_rete_creare(piscina), then
+      contractio_index_addere(rete, dimensio, &amp;id) for every index
+      (ids 0, 1, 2 ... in order) and contractio_tensor_addere(rete,
+      indices, numerus, &amp;id) for every tensor. Every index must sit
+      in exactly two tensors (check with contractio_rete_clausum), and
+      one tensor may not list the same index twice. Then take
+      contractio_optiones_ordinariae() (always start from it so later
+      fields keep defaults) and call contractio_ordinare(rete,
+      &amp;optiones, piscina); it returns NIHIL if the network is not
+      closed or the options are bad, and after it succeeds the network
+      can no longer change. Make the workspace once with
+      contractio_officina_creare(ordo, octeti_maximi, piscina), which
+      returns NIHIL instead of aborting when the slab is over your
+      limit. Finally contractio_exsequi_modulo(rete, ordo, officina,
+      valores, modulus, &amp;exitus): valores[k] holds tensor k's
+      elements with the LAST index fastest, each below modulus, and
+      modulus is at least 2. The hot call allocates nothing, so you can
+      reuse the same ordo and officina for many value sets and many
+      moduli.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I know how much memory a contraction needs before running it?
+    <responsum symbolum="contractio_sumptus ContractioSumptus contractio_ordo_candidatus contractio_ordo_candidati CONTRACTIO_OPTIMUS" via="include/contractio.h">Yes.
+      After contractio_ordinare, contractio_sumptus(ordo) gives a
+      ContractioSumptus: apex (elements of the largest intermediate),
+      octeti_officinae (slab size in bytes for the i32 residues),
+      multiplicationes and latitudo (log2 of the largest intermediate,
+      rounded up). The i64 fields saturate at CONTRACTIO_SATURATUM
+      rather than overflow, and contractio_officina_creare refuses a
+      saturated or over-limit plan. If the default greedy order
+      (CONTRACTIO_AVIDUS) is too costly, set optiones.methodus to
+      CONTRACTIO_OPTIMUS: several candidate orders are scored by exact
+      multiplication count and the cheapest wins; it is skipped when
+      greedy already costs under optiones.limen.
+      contractio_ordo_candidatus tells which candidate won.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a result over a ring other than integers mod n?
+    <responsum symbolum="contractio_exsequi_anulo Anulus" via="include/contractio.h include/anulus.h">Use
+      contractio_exsequi_anulo(rete, ordo, valores, anulus, piscina,
+      exitus) with the same ordo. Here valores[k] is an array of ring
+      elements, each anulus-&gt;mensura bytes, in the same layout; the
+      result is copied into exitus. It is a slow reference path meant
+      for small networks: intermediates live in a private arena, there
+      is no workspace limit except 2^62 bytes per intermediate, and
+      allocation inside ring operations is fatal (ends the process)
+      rather than returning FALSUM. The tests only trust the fast
+      modular path where it matches this reference mod n.</responsum>
+  </interrogatio>
+
+</interrogationes>

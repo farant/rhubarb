@@ -6,6 +6,9 @@
 # Usus: ./tools/conspectus_canon_infigere.sh
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+[ -x bin/ferramenta ] || {
+    echo "conspectus_canon_infigere: bin/ferramenta deest (./tools/ferramenta_struere.sh)" >&2
+    exit 2; }
 FONS=conspectus.canon
 RADIX="${FABRICA_SCRIPTURA:-.}"
 EXITUS="$RADIX/lib/conspectus_canon.c"
@@ -15,7 +18,7 @@ mkdir -p "$RADIX/lib" || exit 2
     printf '/* GENERATUM a tools/conspectus_canon_infigere.sh ex conspectus.canon - noli manu mutare */\n'
     printf '#include "conspectus_canon.h"\n\n#include <string.h>\n\n'
     printf 'interior constans insignatus character _octeti[] = {\n'
-    od -An -v -tx1 "$FONS" | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
+    bin/ferramenta infigere < "$FONS" || exit 2
     printf '};\n\n'
     printf 'chorda\nconspectus_canon_textus (\n    Piscina* piscina)\n{\n'
     printf '    chorda c;\n\n'

@@ -188,6 +188,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/graphis" provenientia="relatio"/>
   </actio>
+  <!-- moderamen (moderamen-spec unitas 6): lectiones vivae
+       moderaminum per sedes; -inscribere plagulam scribit, -legere
+       plagulam sine moderamine relegit -->
+  <actio titulus="moderamen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/moderamen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/moderamen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/moderamen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/moderamen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/moderamen" provenientia="relatio"/>
+  </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
        vici conditae (condere), remotae (removere), enumeratae
@@ -250,35 +266,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/r2_situla" provenientia="relatio"/>
   </actio>
-  <!-- json: valorem ex JSON legere, objectum condere - locum 'jq' in
-       uncis (.claude/hooks) tenet, ne ab instrumento externo pendeant -->
-  <actio titulus="json" genus="institutio">
+  <!-- ferramenta: instrumenta parva scriptorum in binario uno (verbo
+       primo electa): json (locum "jq" in uncis tenet), horologium (locum
+       "perl -MTime::HiRes" et "bc" in scriptis suitarum) -->
+  <actio titulus="ferramenta" genus="institutio">
     <mandatum>
-      <verbum! (>./tools/json_struere.sh
+      <verbum! (>./tools/ferramenta_struere.sh
     </mandatum>
     <praecondicio actio="aedilis"/>
-    <vestigium via="build/aedilis/json"/>
+    <vestigium via="build/aedilis/ferramenta"/>
     <vestigium via="build/aedilis/obiecta" communis="verum"/>
-    <ingressus genus="manifestum" via="build/aedilis/json/manifestum.stml"/>
+    <ingressus genus="manifestum" via="build/aedilis/ferramenta/manifestum.stml"/>
     <ingressus genus="configuratio" via="aedilis.stml"/>
-    <ingressus genus="fasciculus" via="tools/json_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/ferramenta_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
-    <exitus via="bin/json" provenientia="relatio"/>
-  </actio>
-  <!-- horologium: tempus nunc et arithmetica intervallorum - locum
-       'perl -MTime::HiRes' et 'bc' in scriptis suitarum tenet -->
-  <actio titulus="horologium" genus="institutio">
-    <mandatum>
-      <verbum! (>./tools/horologium_struere.sh
-    </mandatum>
-    <praecondicio actio="aedilis"/>
-    <vestigium via="build/aedilis/horologium"/>
-    <vestigium via="build/aedilis/obiecta" communis="verum"/>
-    <ingressus genus="manifestum" via="build/aedilis/horologium/manifestum.stml"/>
-    <ingressus genus="configuratio" via="aedilis.stml"/>
-    <ingressus genus="fasciculus" via="tools/horologium_struere.sh"/>
-    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
-    <exitus via="bin/horologium" provenientia="relatio"/>
+    <exitus via="bin/ferramenta" provenientia="relatio"/>
   </actio>
   <!-- mundus: loci mundi ex dispositionibus (apps/mundus/loci) in
        volumen, et pictura rei in loco ut latus $world eam pingeret -->
@@ -478,6 +480,7 @@
     <ingressus genus="fasciculus" via="natura/cocta/semina.census"/>
     <ingressus genus="fasciculus" via="tools/capsula_generare.c"/>
     <ingressus genus="fasciculus" via="tools/corpus_infixum.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="canones.registrum"/>
     <ingressus genus="fasciculus" via="natura/natura.canon"/>
     <ingressus genus="fasciculus" via="aedilis.canon"/>
@@ -496,6 +499,7 @@
     <ingressus genus="fasciculus" via="silva/instrumenta/principalia/nexus.c"/>
     <ingressus genus="fasciculus" via="silva/instrumenta/principalia/nexus_percursus.c"/>
     <ingressus genus="fasciculus" via="silva/nexus.sh"/>
+    <ingressus genus="fasciculus" via="tools/hospes.sh"/>
     <ingressus genus="plagulae" via="silva" suffixa="nexus_fontes_generata.sh"/>
     <exitus via="build/capsula_corpus_silicis.c" provenientia="regeneratio"/>
     <exitus via="build/capsula_corpus_silicis.h" provenientia="regeneratio"/>
@@ -549,6 +553,7 @@
     <ingressus genus="manifestum" via="build/aedilis/briar/manifestum.stml"/>
     <ingressus genus="configuratio" via="aedilis.stml"/>
     <ingressus genus="fasciculus" via="tools/briar_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_obiectum.sh"/>
     <!-- capsulae: actiones suae (1b T6) - arcus ad eas -->
@@ -696,6 +701,7 @@
     <vestigium via="build/aedilis/fiducia_diffisa_generare"/>
     <vestigium via="build/aedilis/obiecta" communis="verum"/>
     <ingressus genus="fasciculus" via="tools/fiducia_diffisa_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="tools/fiducia_diffisa_generare.c"/>
     <ingressus genus="fasciculus" via="include/fiducia_diffisa.h"/>
     <ingressus genus="fasciculus" via="include/fiducia_diffisa_tabula.h"/>
@@ -825,6 +831,7 @@
       <verbum! (>./tools/norma_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/norma_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="norma.canon"/>
     <exitus via="lib/norma_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -836,6 +843,7 @@
       <verbum! (>./tools/sancti_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/sancti_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="sancti.canon"/>
     <exitus via="lib/sancti_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -847,6 +855,7 @@
       <verbum! (>./tools/cantuale_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/cantuale_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="cantuale.stml"/>
     <exitus via="lib/cantuale_infixum.c" provenientia="regeneratio"/>
   </actio>
@@ -858,6 +867,7 @@
       <verbum! (>./tools/carmina_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/carmina_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="carmina.stml"/>
     <ingressus genus="fasciculus" via="instrumentarium.stml"/>
     <exitus via="lib/carmina_infixum.c" provenientia="regeneratio"/>
@@ -871,6 +881,7 @@
       <verbum! (>./tools/toni_psalmorum_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/toni_psalmorum_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="musica/toni_psalmorum.stml"/>
     <exitus via="lib/toni_psalmorum_infixum.c" provenientia="regeneratio"/>
   </actio>
@@ -883,6 +894,7 @@
       <verbum! (>./tools/psalterium_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/psalterium_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="plagulae" via="musica/psalmi" suffixa=".txt"/>
     <ingressus genus="fasciculus" via="musica/psalmi/LICENTIA"/>
     <exitus via="lib/psalterium_infixum.c" provenientia="regeneratio"/>
@@ -895,6 +907,7 @@
       <verbum! (>./tools/organum_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/organum_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="organum.canon"/>
     <exitus via="lib/organum_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -905,6 +918,7 @@
       <verbum! (>./tools/conspectus_canon_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/conspectus_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="conspectus.canon"/>
     <exitus via="lib/conspectus_canon.c" provenientia="regeneratio"/>
   </actio>
@@ -915,6 +929,7 @@
       <verbum! (>./tools/conspectus_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/conspectus_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="plagulae" via="lib" suffixa=".stml"/>
     <exitus via="lib/conspectus_infixa.c" provenientia="regeneratio"/>
   </actio>
@@ -926,6 +941,7 @@
       <verbum! (>./tools/organa_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/organa_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="plagulae" via="apps" suffixa=".stml"/>
     <exitus via="lib/organa_infixa.c" provenientia="regeneratio"/>
   </actio>
@@ -1216,6 +1232,7 @@
          T4 - prius sub compile_tests.sh solo, numquam iudicata) -->
     <vestigium via="build/aedilis/probatio_vitrea_hospes"/>
     <ingressus genus="fasciculus" via="tools/speculum_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/sigillum.sh"/>
     <ingressus genus="fasciculus" via="tools/vexilla.sh"/>
     <exitus via="build/speculum/hospes/capsula_speculi_hospes.c" provenientia="regeneratio"/>
     <exitus via="build/speculum/hospes/capsula_speculi_hospes.h" provenientia="regeneratio"/>

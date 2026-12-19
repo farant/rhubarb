@@ -1,0 +1,28 @@
+<interrogationes unitas="tls13_recordum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I seal and open TLS 1.3 records with a traffic secret?
+    <responsum symbolum="tls13_protectio_creare tls13_obsignare tls13_aperire tls13_cifra_genus">One
+      Tls13Protectio per direction: tls13_protectio_creare(cifra,
+      secretum, piscina) with cifra 0x1301, 0x1302 or 0x1303 and a
+      secret of that suite's hash length (NIHIL for an unknown suite).
+      tls13_obsignare seals at most 2^14 bytes as the given content
+      type into a full record (header 17 03 03) and returns its length,
+      or 0 if too large or the output is too small. tls13_aperire takes
+      a WHOLE record (5-byte header plus body), returns the content
+      length and the inner content type, or TLS13_RECORDUM_MAC, _MOLES
+      or _FORMA. The sequence number advances only on success; a
+      failed open leaves it, because the connection ends then.
+      TLS13_RECORDUM_MAXIMUM sizes a buffer for any record.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I rotate keys after a KeyUpdate?
+    <responsum symbolum="tls13_protectio_renovare tls13_secretum_proximum" via="lib/tls13.worklog.md">tls13_protectio_renovare(protectio)
+      derives the next traffic secret, new key and iv, and resets the
+      sequence to 0. The tls13 machine rotates receive keys at once;
+      when the peer requests an update it sends its own KeyUpdate under
+      the OLD write key and rotates after.</responsum>
+  </interrogatio>
+
+</interrogationes>

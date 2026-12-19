@@ -28,7 +28,7 @@ arcessere () {
     rm -rf "$D" && mkdir -p "$D/x"
     curl -sS -L -m 300 -o "$D/corpus.zip" "$URL"
     local h
-    h=$(shasum -a 256 "$D/corpus.zip" | cut -d' ' -f1)
+    h=$("$RADIX/tools/sigillum.sh" -nudum "$D/corpus.zip")
     if [ "$h" != "$ZIP_SHA" ]; then
         echo "GABC ARCESSERE: sha256 zip discrepat ($h)" >&2
         return 1

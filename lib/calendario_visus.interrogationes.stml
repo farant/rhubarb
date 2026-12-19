@@ -1,0 +1,39 @@
+<interrogationes unitas="calendario_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show the liturgical calendar opened on a given date?
+    <responsum symbolum="calendario_visus_creare calendario_visus_navigare_ad calendario_visus_reddere fasti_dies Dies" via="include/calendario_visus.h">Create
+      it with calendario_visus_creare(piscina). That allocates the
+      CalendarioVisus and its own CalendariumLiturgicum in the arena
+      and selects today (fasti_dies_hodie), so everything lives as long
+      as that piscina. Both allocations use piscina_allocare, which
+      ends the process when the arena cannot grow, so it does not
+      return NIHIL for lack of memory. It does not check for a NIHIL
+      piscina itself. Then call
+      calendario_visus_navigare_ad(visus, fasti_dies(annus, mensis,
+      dies)) with a 1-based month. The day is not validated against
+      the month: a day past the month's end is clamped to the last day,
+      and one below 1 becomes 1. Draw each frame with
+      calendario_visus_reddere(visus, tabula, x, y, latitudo, altitudo,
+      scala, focused); position and size are in characters. The top
+      third shows the selected day's details, the rest the month grid
+      with each day coloured by its liturgical colour.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what keys and clicks does the calendar widget answer to?
+    <responsum symbolum="calendario_visus_tractare_eventum calendario_visus_hodie calendario_visus_init" via="lib/calendario_visus.c">calendario_visus_tractare_eventum
+      returns VERUM when it used the event. h and l move one day, k and
+      j one week back and forward, H and L one month, K and J one year,
+      and t jumps to today (calendario_visus_hodie). Moving by days or
+      weeks past the month's edge crosses into the next or previous
+      month. Changing month or year keeps the day number, clamped to
+      the new month's length. A left click on a day cell of the grid
+      selects that day; the click geometry uses the size and scale
+      saved by the last reddere call, so draw before handling clicks.
+      Escape and other keys return FALSUM, which lets the host screen
+      act on them. calendario_visus_init registers two commands,
+      $calendario and $cal, which switch to this widget.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -33,7 +33,7 @@ fracta() { echo "tabula_nodorum_extrahere: $1" >&2; exit 1; }
 [ $# -eq 1 ] || fracta "usus: tabula_nodorum_extrahere.sh <knotinfo_data_complete.csv>"
 CSV="$1"
 [ -f "$CSV" ] || fracta "plagula non exstat: $CSV"
-SHA="$(shasum -a 256 "$CSV" | cut -d' ' -f1)"
+SHA="$("$SCRIPT_DIR/sigillum.sh" -nudum "$CSV")"
 [ "$SHA" = "$SHA_FIXUM" ] || fracta "sha256 $SHA != $SHA_FIXUM (instantaneum $VERSIO non est)"
 
 mkdir -p "$(dirname "$EXITUS")" "$(dirname "$POLYNOMIA")"

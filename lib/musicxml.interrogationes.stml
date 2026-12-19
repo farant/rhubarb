@@ -1,0 +1,42 @@
+<interrogationes unitas="musicxml">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a MusicXML or .mxl file?
+    <responsum symbolum="musicxml_legere musicxml_successus musicxml_vitia_scribere MusicxmlOpus" via="lib/musicxml.c">Read
+      the bytes yourself (the reader takes bytes, not a path) and call
+      musicxml_legere(octeti, piscina). A ZIP archive (starts with PK)
+      is treated as .mxl and the first rootfile of
+      META-INF/container.xml is read; anything else is parsed as XML.
+      UTF-8 only. It returns NIHIL only when memory runs out; check
+      musicxml_successus (warnings allowed) and print problems with
+      musicxml_vitia_scribere(opus, NIHIL, via, aedificator). The input
+      bytes are not copied, so keep them alive as long as the opus.
+      Walk opus->partes[p].mensurae[m].notae.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what unit are MusicxmlNota positio and longitudo in?
+    <responsum symbolum="MusicxmlOpus MusicxmlNota MusicxmlMensura" via="include/musicxml.h">Divisions
+      of the whole work: opus->divisiones per quarter, the least common
+      multiple of every divisions value in the file, so every position
+      and length is an exact s64 and nothing is rounded (a multiple
+      over 2^31 is the MUSICXML_DIVISIONES_NIMIAE error). Note and
+      direction positions are within their measure; measure k starts
+      at the same opus->initia[k] in every part, each measure as long
+      as its longest part. The reader never approximates.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get measures in playing order with repeats and endings expanded?
+    <responsum symbolum="musicxml_ordo MusicxmlOrdo MusicxmlVisitatio musicxml_tabulam_scribere" via="lib/musicxml_ordo.c">musicxml_ordo(opus,
+      piscina) returns a MusicxmlOrdo whose visitationes list each
+      measure index (0-based) with its pass number (1-based) and start
+      on the expanded timeline. Its own warnings (unclosed repeat, D.C.
+      in words only, endless jump cut) live in the ordo, not the opus;
+      pass the ordo to musicxml_vitia_scribere to print them too.
+      musicxml_tabulam_scribere(opus, ordo, aedificator) dumps one TSV
+      line per sounding note in playing order, used as the test
+      oracle.</responsum>
+  </interrogatio>
+
+</interrogationes>

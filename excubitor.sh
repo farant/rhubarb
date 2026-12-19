@@ -79,9 +79,9 @@ if [ "$SANATIO" = "1" ]; then
             # truncata mentiebatur). Relatio in plagulam, linea
             # una in flumine.
             RENOVATIO_ACTA="build/nexus_renovatio.log"
-            RENOVATIO_INITIUM=$(date +%s)
+            RENOVATIO_INITIUM=$SECONDS
             if ./silva/nexus.sh -renovare > "$RENOVATIO_ACTA" 2>&1; then
-                echo "EXCUBITOR: graphus stalus ($RECENTIOR recentior) - renovatus ($(($(date +%s) - RENOVATIO_INITIUM))s; acta: $RENOVATIO_ACTA)" >&2
+                echo "EXCUBITOR: graphus stalus ($RECENTIOR recentior) - renovatus ($((SECONDS - RENOVATIO_INITIUM))s; acta: $RENOVATIO_ACTA)" >&2
             else
                 echo "EXCUBITOR: renovatio FRACTA - oculi veteres (cautio in relatione; acta: $RENOVATIO_ACTA)" >&2
             fi

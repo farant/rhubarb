@@ -1,0 +1,58 @@
+<interrogationes unitas="http2">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make HTTP/2 requests over a socket I already have?
+    <responsum symbolum="http2_connexionem_creare http2_petere http2_mittenda http2_mittenda_consumere http2_recipere http2_eventum_capere Http2Eventus" via="include/http2.h">http2
+      is sans-IO: you move the bytes. http2_connexionem_creare(HTTP2_CLIENS,
+      NIHIL, piscina) queues the preface, SETTINGS and a WINDOW_UPDATE.
+      http2_petere(c, capita, numerus, corpus) takes HpackCaput headers
+      with :method, :scheme, :authority, :path first and returns an odd
+      stream id, or 0 if refused (dead connection, after GOAWAY,
+      missing pseudo-headers). Write what http2_mittenda shows you and
+      report it with http2_mittenda_consumere; feed every read to
+      http2_recipere (FALSUM = the connection is dead); then drain
+      http2_eventum_capere until FALSUM: CAPITA, DATA, FINIS per
+      stream, plus ABROGATUS, DISCESSUS, PULSUS, ERROR. HTTP2_SERVUS
+      is not built yet: creare returns NIHIL. For a ready-made
+      connection over TLS and the reactor use http2_nexus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must I drain every event before feeding more bytes?
+    <responsum symbolum="http2_eventum_capere http2_recipere" via="lib/http2.worklog.md">The
+      connection is long-lived and a piscina never frees, so pending
+      events live in a scratch area that is emptied only when
+      http2_eventum_capere finds the queue empty. Each event's headers
+      and data are deep-copied into the piscina you pass to
+      http2_eventum_capere, so they are yours; drain to FALSUM after
+      each http2_recipere so the scratch area is reused instead of
+      growing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I safely retry a request after the connection went away?
+    <responsum symbolum="http2_rivus_exspectat Http2EventusGenus http2_eventum_capere">Only
+      when the server certainly did not process it. A
+      HTTP2_EVENTUS_DISCESSUS event for a stream (GOAWAY with that
+      stream above the last id, or a stream still queued) means
+      retryable; the DISCESSUS with rivus 0 carries the code and last
+      id for the connection. If the transport dies without a GOAWAY,
+      http2_rivus_exspectat(c, rivus) is VERUM only for a request held
+      back by the peer's MAX_CONCURRENT_STREAMS whose headers were
+      never sent; anything else may have been processed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I shut a connection down without leaking?
+    <responsum symbolum="http2_discedere http2_connexionem_destruere http2_viva" via="lib/http2.worklog.md">http2_discedere(c,
+      codex) queues a GOAWAY and refuses new requests; send what
+      http2_mittenda shows. Then call http2_connexionem_destruere(c):
+      each stream's piscina and the event scratch are malloc'd because
+      the connection lives long, and only destruere frees them (3000
+      abandoned cycles grew 72 MB before it existed). Afterwards the
+      struct is inert (http2_viva FALSUM, petere 0); calling it twice or
+      with NIHIL is safe, and the struct itself stays in your
+      piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

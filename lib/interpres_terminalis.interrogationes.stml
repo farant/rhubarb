@@ -1,0 +1,47 @@
+<interrogationes unitas="interpres_terminalis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn terminal input sequences into key and mouse events?
+    <responsum symbolum="interpres_initiare interpres_lexema InterpresTerminalis" via="include/interpres_terminalis.h">Call
+      interpres_initiare(&amp;interpres, cellula_latitudo,
+      cellula_altitudo) with the size of one cell in our pixels (mouse
+      positions are placed at the cell centre). Lex the input with
+      series_terminalis in input mode, then pass each lexeme to
+      interpres_lexema(&amp;interpres, &amp;lexema, post_moram,
+      tempus, cauda); it pushes 0 or more Eventus into the EventusCauda
+      and returns how many. post_moram is VERUM only for a FUGA lexeme
+      produced by series_lectorem_evacuare after your timeout: a lone
+      ESC becomes the Escape key, ESC ESC two of them, ESC x alt+x.
+      The decoder owns no timer and no raw channels; the source owns
+      them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I handle pasted text and X10 mouse bytes that are not ordinary lexemes?
+    <responsum symbolum="interpres_glutinum interpres_x10 interpres_depositio" via="include/interpres_terminalis.h">Those
+      are raw channels the source collects itself. The paste markers
+      CSI 200~ and 201~ produce no event from interpres_lexema; collect
+      the body between them and pass it to interpres_glutinum, which
+      emits a TEXT event with origin GLUTINATA (truncated if it exceeds
+      the queue's table). For X10 mouse, pass the three raw bytes after
+      ESC [ M, still with their +32 offsets, to interpres_x10. A paste
+      of absolute paths can be promoted to a drop with
+      interpres_depositio, placed at the last mouse position; it
+      returns 0 if the queue has no room, and then you should send the
+      text instead.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do Enter and Tab come out with an unknown key code in legacy mode?
+    <responsum symbolum="interpres_lexema INTERPRES_KITTY_DISCERNERE" via="include/interpres_terminalis.h">Because
+      the decoder does not invent what the protocol does not say. In
+      legacy mode the byte for Enter is the same as Ctrl+M and Tab is
+      Ctrl+I, so the code is IGNOTUS; there are no key releases, and
+      no shift bit (the text carries the case). A physical key code is
+      set only where the sequence names the key: arrows, navigation,
+      F1 to F12, Shift+Tab. Once the program enables the kitty keyboard
+      protocol, the first kitty sequence teaches the decoder the new
+      capabilities and it pushes a FACULTATES event before the key.</responsum>
+  </interrogatio>
+
+</interrogationes>

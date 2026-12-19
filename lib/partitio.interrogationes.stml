@@ -1,0 +1,50 @@
+<interrogationes unitas="partitio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I group rows by the value of a column?
+    <responsum symbolum="partitio_ex_chordis partitio_ex_notis Partitio" via="include/partitio.h lib/partitio.c">Call
+      partitio_ex_chordis(piscina, numerus, valores) with one chorda per
+      row; rows whose values are byte-for-byte equal land in the same
+      group. For integer labels use partitio_ex_notis(piscina, numerus,
+      notae). Either way the result is numbered canonically, in order of
+      first appearance: row 0 is in group 0 and each row that opens a
+      new group gets the next number. So Partitio.grex[i] is row i's
+      group, magnitudines[g] its size, and primus[g] the first row of
+      group g, which is how you name a group (the partition carries no
+      labels; read the value at row primus[g]). All memory comes from
+      the piscina. NIHIL means a NIHIL piscina or a NIHIL array with numerus
+      above 0; running out of memory exits the process (piscina_allocare
+      is fatal), it does not return NIHIL. numerus 0 gives an empty partition.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check whether one grouping refines another, or combine two?
+    <responsum symbolum="partitio_subtilior partitio_aequalis partitio_infimum partitio_supremum" via="include/partitio.h">partitio_subtilior(a,
+      b) is VERUM when every group of a lies inside one group of b (it
+      is reflexive, so a refines itself). partitio_aequalis(a, b) is
+      VERUM for the same division of rows; because numbering is
+      canonical this is just identical grex tables.
+      partitio_infimum(piscina, a, b) (meet) puts two rows together only
+      if both a and b do, i.e. grouping by both columns at once;
+      partitio_supremum (join) puts them together if a chain of groups
+      from a or b connects them. Partitions over different row counts
+      are refused, never truncated: the predicates return FALSUM and
+      the constructors NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do altitudo and latitudo of a PartitioReticulum mean?
+    <responsum symbolum="partitio_reticulum_struere PartitioReticulum" via="include/partitio.h">partitio_reticulum_struere(piscina,
+      partes, k) orders k partitions by refinement. ordo[i*k+j] is
+      VERUM when i refines j (diagonal FALSUM), tegit[i*k+j] when j
+      covers i immediately, and geminus[i] is the index of the first
+      partition equal to i (itself if unique). altitudo is the longest
+      strict chain (in arcs) and latitudo the largest antichain, both
+      over the unique partitions only; latitudo is computed by Dilworth
+      (unique count minus a maximum matching on the strict order).
+      Read as columns: latitudo is how many independent dimensions of
+      evidence the columns carry, altitudo how deep nesting alone can
+      go. NIHIL if any part is NIHIL or row counts differ.</responsum>
+  </interrogatio>
+
+</interrogationes>

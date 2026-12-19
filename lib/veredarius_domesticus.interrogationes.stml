@@ -1,0 +1,32 @@
+<interrogationes unitas="veredarius_domesticus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I send an HTTP request through the Veredarius interface on macOS?
+    <responsum symbolum="veredarium_domesticum_creare Veredarius VeredariusPetitio VeredariusResponsum" via="include/veredarius.h">Create
+      it once with veredarium_domesticum_creare(piscina, reactor); it
+      lives in that piscina and returns NIHIL for NIHIL arguments. Fill
+      a VeredariusPetitio (methodus GET, POST or PUT, url, auctoritas
+      such as a Bearer value or NIHIL, corpus, mimen, tempus_ms) and
+      call v-&gt;petere(v-&gt;sui, &amp;petitio, piscina, finis, ctx,
+      &amp;signum). You must drive the reactor yourself (reactor_poll).
+      The request struct is read only inside petere, so it can go
+      right after. finis gets a VeredariusResponsum: successus VERUM
+      means some HTTP response arrived (any status, body in your
+      piscina); FALSUM means network, timeout or abort, with status 0
+      and a causa that never contains the URL or the authority.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I run many requests at once, and does it follow redirects?
+    <responsum symbolum="veredarium_domesticum_creare Veredarius" via="lib/veredarius_domesticus.c">Up
+      to 64 at once; when all slots are busy petere returns FALSUM and
+      finis is never called. Redirects are NOT followed (it calls
+      http_vocare with redirectiones_maximae 0), so a 3xx comes back
+      as a successful response. tempus_ms (0 = 30 s) is used both as
+      the connect timeout and as the idle timeout. v-&gt;abrumpere(sui,
+      signum) is idempotent and after it finis is never called; an old
+      or finished signum is harmless. A body with no mimen is sent as
+      application/octet-stream.</responsum>
+  </interrogatio>
+
+</interrogationes>

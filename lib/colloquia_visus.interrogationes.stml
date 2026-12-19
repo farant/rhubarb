@@ -1,0 +1,59 @@
+<interrogationes unitas="colloquia_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the current list of Claude sessions and their status without the pane?
+    <responsum symbolum="colloquia_visus_fontem_initiare colloquia_visus_fontem_pulsare colloquia_visus_fontem_legere colloquia_visus_fontis ColloquiorumFons Colloquium" via="include/colloquia_visus.h">Use
+      the source on its own. colloquia_visus_fontem_initiare(&amp;fons,
+      piscina, via, octeti_initiales, multiplexor) zeroes the
+      ColloquiorumFons, copies the path of the praeconium log into the
+      piscina, reads its last octeti_initiales bytes into the status,
+      and remembers the end of the file so later reads take only new
+      events. multiplexor may be NIHIL (no tmux check). It returns
+      FALSUM for a NIHIL argument or a failed allocation. Then call
+      colloquia_visus_fontem_pulsare(&amp;fons, nunc_ms) periodically:
+      it applies new events and, every 5 seconds, re-reads tmux panes
+      and the running-job query; VERUM means something changed. If you
+      only want new log events (no tmux, no jobs), call
+      colloquia_visus_fontem_legere instead. Take a snapshot with
+      colloquia_visus_fontis(&amp;fons, piscina): an Xar of Colloquium
+      in the piscina you pass, with titles filled in, and a session
+      marked COLLOQUIUM_CLAUSUM when its tmux pane on its own server is
+      gone. Sessions whose server was not read are not judged.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why must I call colloquia_visus_fontem_finire when I am done?
+    <responsum symbolum="colloquia_visus_fontem_finire colloquia_visus_fontem_mensorem_ponere colloquia_visus_cursus" via="lib/colloquia_visus.c">Once
+      a mensor binary is set (colloquia_visus_fontem_mensorem_ponere),
+      the pulse starts a child process every 5 seconds to list running
+      jobs. Without finire that child could outlive the caller; under a
+      build with a shared read log its reads were then blamed on the
+      next unit. colloquia_visus_fontem_finire kills a pending query
+      (SIGKILL and reap), destroys the two job pools (cursuum and
+      quaestionis) and clears the mensor, so the job list from
+      colloquia_visus_cursus becomes NIHIL. Calling it twice does
+      nothing. Note that it does not destroy the scheda and panellorum
+      pools that initiare created with piscina_generare_dynamicum;
+      those stay allocated.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mount the sessions pane in a host screen?
+    <responsum symbolum="colloquia_visus_montare colloquia_visus_componere colloquia_visus_reficere colloquia_visus_mora ColloquiorumMontatio ColloquiiActio" via="include/colloquia_visus.h">Fill
+      a ColloquiorumMontatio with colloquia_visus_montare(&amp;m, piscina,
+      intern, repo, id, &amp;fons, agere, agere_ctx, latitudo,
+      altitudo, systemata). It mounts under the colloquia element with
+      that id using the built-in manifest; size 0 means the default and
+      systemata may be NIHIL. agere is the ColloquiiActio called on
+      Enter or a double click to jump to the session. Register
+      colloquia_visus_componere as the compositor with ctx pointing at
+      the montatio. On each visible tick call colloquia_visus_reficere,
+      which pulses the source and returns VERUM when it changed.
+      colloquia_visus_mora tells an idle loop how many ms until a pulse
+      is needed: 16 while a job query is running, otherwise until the
+      next 5-second refresh, and -1 when the source has neither a
+      multiplexor nor a mensor. Keys in the pane are j and k, [ and ],
+      and c to show closed sessions.</responsum>
+  </interrogatio>
+
+</interrogationes>

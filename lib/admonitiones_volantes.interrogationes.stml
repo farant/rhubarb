@@ -1,0 +1,33 @@
+<interrogationes unitas="admonitiones_volantes">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which toasts are visible at a given moment, and how long do they stay?
+    <responsum symbolum="volantes_pulsare volantes_mora VolantiumMontatio" via="lib/admonitiones_volantes.c">Visibility
+      is derived every time, with no timer in the state: a notification
+      flies while it is unread, not dismissed, and younger than 8
+      seconds (NUNTIUS) or 30 seconds (ATTENTIO), and only the 3 newest
+      such fly, newest on top, at the right under the tab line. Age
+      comes from the nunc port; with nunc NIHIL nothing flies.
+      volantes_pulsare(m) returns VERUM when the visible set changed (a
+      new one, one expired, one read) so the frame needs repainting;
+      volantes_mora(m) gives the milliseconds until the next visible
+      toast expires, or -1 when none flies, so an idle host knows how
+      long it may sleep.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show a host message like Sounds muted as a toast without it reaching the center?
+    <responsum symbolum="VolantiumMontatio volantes_montare" via="include/admonitiones_volantes.h lib/admonitiones_volantes.worklog.md">After
+      volantes_montare(...), set m-&gt;transientes to a second
+      Admonitiones index that the host owns and add to that. Only the
+      toast layer reads transientes, so the notification center, the
+      unread badge and the sound never see those messages; this is by
+      construction, not a flag each consumer must honor. A click on a
+      transient's body marks it read without calling the agere port. For
+      normal notifications a click on the body calls agere (like Enter
+      in the center) and marks it read; a click on x only dismisses it,
+      so it stays unread in the center. Toasts take no keys and never
+      take focus.</responsum>
+  </interrogatio>
+
+</interrogationes>

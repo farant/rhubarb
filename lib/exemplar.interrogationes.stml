@@ -1,0 +1,57 @@
+<interrogationes unitas="exemplar">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where a regex-like pattern matches inside a chorda?
+    <responsum symbolum="exemplar_compilare exemplar_invenire ExemplarFructus ExemplarStatus exemplar_status_descriptio" via="include/exemplar.h">Compile
+      once with exemplar_compilare(pattern chorda, pointer to
+      ExemplarStatus or NIHIL, piscina); it returns NIHIL on error and
+      the status tells why (exemplar_status_descriptio turns it into a
+      static string). Then exemplar_invenire(exemplar, textus) returns
+      an ExemplarFructus: congruit, initium (0-based byte index) and
+      longitudo. It tries each start position from the left and, at the
+      first start that matches, keeps the LONGEST match from there.
+      Matching is byte by byte, so a UTF-8 letter is several characters
+      to . and to classes. The compiled pattern lives in the piscina; a
+      NIHIL exemplar just gives congruit FALSUM. For every match use
+      exemplar_invenire_omnes(exemplar, textus, pointer to
+      ExemplarFructus pointer, piscina), which returns the count and
+      allocates the array from the piscina; an empty match advances by
+      one byte so it cannot loop.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use groups, alternation or \d in an exemplar pattern?
+    <responsum symbolum="exemplar_compilare EXEMPLAR_STATUS_MAXIMUS EXEMPLAR_CLASSES_MAXIMAE" via="lib/exemplar.c">No.
+      The supported syntax is only . * + ? [abc] [a-z] [^abc] ^ $ and
+      backslash to escape the next character. There is no ( ) grouping
+      and no | alternation: those characters are taken literally, and a
+      quantifier applies to the single atom before it. A backslash
+      escapes literally, so \d means the letter d; write [0-9] instead.
+      ^ is an anchor only as the first character and $ only as the
+      last. A quantifier at the start fails with
+      EXEMPLAR_ERROR_SYNTAXIS. Size limits: at most
+      EXEMPLAR_STATUS_MAXIMUS (256) NFA states and
+      EXEMPLAR_CLASSES_MAXIMAE (32) classes; going over either also
+      reports EXEMPLAR_ERROR_SYNTAXIS, not a separate code. Compilation
+      uses a file-static tail buffer, so do not compile from two threads
+      at once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between exemplar_congruit_totum and exemplar_congruit_literis?
+    <responsum symbolum="exemplar_congruit_totum exemplar_congruit_literis exemplar_invenire" via="lib/exemplar.c">exemplar_congruit_totum(exemplar,
+      textus) takes a compiled pattern and is VERUM only if the whole
+      chorda matches, as if wrapped in ^ and $. exemplar_congruit_literis(C
+      string pattern, textus, piscina) compiles the pattern into the
+      piscina every call and then does a SEARCH (exemplar_invenire), so
+      it is VERUM when the pattern matches anywhere; it returns FALSUM
+      both for no match and for a pattern that does not compile, so you
+      cannot tell the two apart. Use it only for one-off checks. One
+      quirk in exemplar_invenire: a pattern that can match empty and
+      ends in $ (such as x*$) records the empty match at the first
+      position before checking the end anchor, so it reports a
+      zero-length match at index 0 even when the text does not end in
+      x.</responsum>
+  </interrogatio>
+
+</interrogationes>

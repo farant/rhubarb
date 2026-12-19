@@ -1,0 +1,30 @@
+<interrogationes unitas="status_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a file's size or mtime in a script the same way on macOS and Linux?
+    <responsum symbolum="status_instrumentum_exsequi" via="include/status_instrumentum.h" imperium="bin/ferramenta status -mensura -tempus Makefile">Use
+      bin/ferramenta status with named fields instead of stat, whose
+      format flags differ between BSD and GNU. Fields come first, then
+      the files: -via (the path as given), -inodus (inode number),
+      -tempus (modification time, seconds since the epoch, may be
+      negative), -mensura (size in bytes), -modus (permission bits in
+      octal with no leading zero, e.g. 600). One line per file in
+      argument order, fields in the order you gave them, separated by
+      one space. Symbolic links are followed. At most 8 fields; a field
+      may be repeated.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does it return when a file is missing or the flags are wrong?
+    <responsum symbolum="status_instrumentum_exsequi STATUS_INSTRUMENTUM_NON STATUS_INSTRUMENTUM_USUS StatusLector" via="lib/status_instrumentum.c">A
+      file that cannot be read is named in the nuntius chorda as
+      'status: PATH: reason'; the other files are still written and the
+      return is STATUS_INSTRUMENTUM_NON (1). An unknown field, more than
+      8 fields, no field at all, or no file after the fields returns
+      STATUS_INSTRUMENTUM_USUS (2) before anything is read. The reading
+      itself is a StatusLector callback you pass in (it fills a
+      StatusPlagulae: inodus, mensura, tempus, modus), so tests can feed
+      fixed values; exitus and nuntius are built in the piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,41 @@
+<interrogationes unitas="http2_nexus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep one HTTP/2 connection open and send many requests on it?
+    <responsum symbolum="http2_nexum_aperire http2_nexus_petere http2_nexum_claudere Http2Responsum Http2NexusFinis Http2NexusStatus" via="include/http2_nexus.h">http2_nexum_aperire(reactor,
+      hospes, portus, optiones, status, ctx, piscina) starts DNS,
+      connect and TLS without blocking; status(ctx, vivus, causa) is
+      called VERUM once when live and FALSUM once when it dies or gets
+      a GOAWAY. http2_nexus_petere(x, methodus, via, capita, numerus,
+      corpus, finis, ctx, piscina) may be called before the handshake
+      (requests queue); it returns FALSUM only for bad arguments, every
+      other failure arrives through finis. finis runs exactly once and
+      never inside petere; it gets an Http2Responsum with status,
+      headers, corpus, causa and retentabilis. Always call
+      http2_nexum_claudere at the end, even after death: it frees the
+      connection's dynamic memory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can it fall back to HTTP/1.1 if the server does not speak h2?
+    <responsum symbolum="http2_nexum_aperire" via="lib/http2_nexus.worklog.md">No.
+      TLS offers ALPN h2 and anything else chosen is an error: status
+      FALSUM with "hospes h2 non elegit (ALPN)" and every request
+      fails. Use http.h for HTTP/1.1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are the timeouts and options?
+    <responsum symbolum="Http2NexusOptiones">Http2NexusOptiones
+      (NIHIL or zeroed = defaults): mora_connexionis_ms covers DNS,
+      connect and handshake (30 s); mora_otii_ms (60 s) is an idle
+      timer armed only while requests are pending and reset by every
+      received chunk, and its expiry kills the connection.
+      tls_ancora_via trusts one DER certificate only; addressus skips
+      DNS (addresses are tried one after another); tabula_via is for
+      tests only and writes decrypted bytes to files. Because the
+      Http2Nexus struct stays in your piscina, code that reconnects
+      often should give each connection its own piscina.</responsum>
+  </interrogatio>
+
+</interrogationes>

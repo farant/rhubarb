@@ -1138,6 +1138,7 @@
   <vocabulum lemma="lstat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (status nexus IPSIUS, non destinationis); systema_posix.h 2026-09-14 pro filum_arborem_delere"/>
   <vocabulum lemma="rmdir" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (directorium vacuum delere); systema_posix.h 2026-09-14 pro filum_arborem_delere"/>
   <vocabulum lemma="kqueue" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis BSD/Darwin (cauda notitiarum nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
+  <vocabulum lemma="xinput" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen interfaciei Windows (XInput: moderamina Xbox interrogata); moderamen_fons_xinput.h 2026-12-15 pro fonte Windows"/>
   <vocabulum lemma="kevent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis et structurae BSD/Darwin (notitia nuclei); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="evtonly" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri O_EVTONLY (Darwin: descriptor solum pro notitiis); systema_posix.h 2026-10-26 pro specula (vicus quies T6c)"/>
   <vocabulum lemma="realpath" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX stdlib.h (via absoluta canonica); systema_posix.h 2026-11-05 pro praeco antiphonale (gabc pars II P8)"/>
@@ -1195,6 +1196,9 @@
   <vocabulum lemma="hpack" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HPACK - compressio capitum HTTP/2 (RFC 7541); bibliotheca hpack (http2-plan T1, 2026-10-30)"/>
   <vocabulum lemma="alpn" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="ALPN - Application-Layer Protocol Negotiation (RFC 7301), extensio TLS; TlsOptiones.protocolla (http2-plan T7, 2026-10-31)"/>
   <vocabulum lemma="apns" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="APNs - Apple Push Notification service; tessera_apns_facere, tools/apns (http2-plan T10-T11, 2026-10-31)"/>
+  <vocabulum lemma="xbox" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Xbox (Microsoft) - nomen proprium familiae moderaminum lusus; MODERAMEN_FAMILIA_* (moderamen T1, 2026-11-30)"/>
+  <vocabulum lemma="playstation" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="PlayStation (Sony) - nomen proprium familiae moderaminum lusus; MODERAMEN_FAMILIA_* (moderamen T1, 2026-11-30)"/>
+  <vocabulum lemma="nintendo" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="Nintendo - nomen proprium familiae moderaminum lusus; MODERAMEN_FAMILIA_* (moderamen T1, 2026-11-30)"/>
   <vocabulum lemma="sandbox" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="ambitus APNs Apple (api.sandbox.push.apple.com) - verbum Apple et valor filo ambitus pulsus; hospes_sandbox in ApnsConfiguratio et apns.stml (pulsus-plan C7, 2026-11-02)"/>
   <vocabulum lemma="es256" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="ES256 - ECDSA P-256 cum SHA-256 (RFC 7518 3.4); bibliotheca tessera_es256 (http2-plan T10, 2026-10-31)"/>
   <vocabulum lemma="http2" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="HTTP/2 (RFC 9113) - nomen protocolli; bibliothecae http2_forma, http2, http2_nexus (http2-plan T4, 2026-10-31)"/>

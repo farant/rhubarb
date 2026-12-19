@@ -1259,3 +1259,10 @@ The `pythonica` gate now runs to its end on Ubuntu with one failure,
 "mensurae silva: tituli praefixo exuti". It reads this machine's
 timing history and finds no `silva.` sessions. The mini's test
 checkout fails the same check with and without this change.
+
+## 2026-12-15 - bin/json and bin/horologium became bin/ferramenta
+
+See tools/ferramenta.worklog.md. After pulling, build it once with
+./tools/ferramenta_struere.sh; until then the hooks are quiet (the
+session hook says so) and suites time in whole seconds. The old
+bin/json and bin/horologium can be deleted.

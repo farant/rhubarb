@@ -1,0 +1,57 @@
+<interrogationes unitas="scaena">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a new still-picture scene with clickable things?
+    <responsum symbolum="scaena_struere ScaenaFructus ScaenaProspectus" via="apps/scaena/loci/casa.scaena.stml" imperium="bin/scaena condere -volumen V">Put
+      a NAME.scaena.stml sheet in apps/scaena/loci: a scaenae root with
+      one or more prospectus (titulus = the view's name, pictura = the
+      graphis picture's name, read from the same directory), each with
+      exactly one non-empty descriptio and one res per titled region
+      of the picture. A res has titulus (the picture region's title),
+      text shown when touched, and an optional exitus: another view's
+      title in the same sheet, or "mundus" to go back out to the
+      world. Then run bin/scaena condere -volumen V; pieces come from
+      graphis/res unless -partes says otherwise. If any sheet is
+      refused, nothing is written and the volume is not even opened.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does scaena_struere refuse my sheet about a region or a res?
+    <responsum symbolum="scaena_struere ScaenaFructus" via="include/scaena.h">Picture
+      and scene must match both ways: every titled region of the
+      picture needs a res, and every res needs a region of that title.
+      Other refusals: a view title not 1 to 64 of a-z, 0-9, - and _, or
+      repeated; a picture not found or refused (then
+      ScaenaFructus.plagula names the picture or piece and linea the
+      line inside it); description missing, repeated or empty; res
+      without title or text, or repeated; an exit to a view not in the
+      sheet or to the view itself; description over 2048 or res text
+      over 512 characters. Text whitespace and newlines collapse to
+      single spaces, so line breaks in the sheet are free. On refusal
+      nothing half-built is returned.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the order of res in a built view, and how do I find which res a pixel belongs to?
+    <responsum symbolum="ScaenaProspectus ScaenaRes GRAPHIS_LATITUDO GRAPHIS_ALTITUDO">Res
+      come back in the order of the picture's regions, not the order
+      they were written: res[n - 1] belongs to region n. domini has one
+      byte per pixel (GRAPHIS_LATITUDO x GRAPHIS_ALTITUDO, 480 x 320,
+      rows from the top), 0 for no res and n for res[n - 1]; indices
+      holds the palette index of each pixel. An empty exitus chorda
+      means no exit.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does an old scene in the volume say it cannot be read?
+    <responsum symbolum="scaena_legere scaena_scribere" via="lib/scaena.worklog.md">The
+      blob holds the picture's indices and owners at the current size,
+      480 x 320. A blob built when pictures were 360 x 240 fails the
+      length check in scaena_legere (magic SCAENA01 unchanged), and the
+      pane shows a rebuild message. Run bin/scaena condere again.
+      scaena_legere also returns FALSUM for a wrong magic, a short blob,
+      a field over its limit, leftover bytes, or an owner byte larger
+      than the number of res; do not trust the output then.</responsum>
+  </interrogatio>
+
+</interrogationes>

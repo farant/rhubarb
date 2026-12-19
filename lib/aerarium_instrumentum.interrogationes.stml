@@ -1,0 +1,39 @@
+<interrogationes unitas="aerarium_instrumentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a stored secret to a command without it touching disk or argv?
+    <responsum symbolum="aerarium_instrumentum_currere AERARIUM_EXITUS_ANTE_MANDATUM" via="tools/aerarium.c" imperium="bin/aerarium aperire TITULUS -- MANDATUM">Run
+      bin/aerarium aperire TITULUS -- MANDATUM ARGS in a terminal and
+      type the phrase. The secret becomes the command's WHOLE standard
+      input; its output and errors go straight to you. It is never put
+      in arguments, environment or a file. Exit is the command's own
+      code, 128 + signal if it died by signal, or 125 if the vault
+      failed before the command started. Core dumps are disabled for
+      the run and the command inherits that. Default store is
+      $HOME/.rhubarb/aerarium; -radix DIR before the verb changes it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does bin/aerarium refuse to run from Claude Code's ! prefix?
+    <responsum symbolum="aerarium_ex_terminali_legere" via="lib/aerarium.worklog.md">The
+      phrase is ALWAYS read from /dev/tty with echo off, never from
+      standard input, and without a controlling terminal the tool
+      refuses. The ! prefix gives no controlling terminal, so run it in
+      a separate terminal pane. Because the prompt goes to /dev/tty,
+      piping the tool's output (for example into tee) still works. One
+      attempt per run.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I store a long secret or one I copied to the clipboard?
+    <responsum symbolum="aerarium_instrumentum_currere" via="lib/r2_gubernatio.worklog.md" imperium="bin/aerarium ponere TITULUS -ex-filo VIA -renovare">Use
+      ponere TITULUS -ex-filo VIA: the file is taken byte for byte (a
+      trailing newline IS part of the secret) and must be a regular
+      0600 file, not a symlink. A typed secret is one line of at most
+      1024 bytes with the newline dropped; pasting at the echo-off
+      prompt once stored a wrong value (a stray space), and the file
+      route worked. -renovare replaces an existing title; without it
+      the answer is iam adest. Delete the file afterwards.</responsum>
+  </interrogatio>
+
+</interrogationes>

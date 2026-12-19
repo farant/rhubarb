@@ -1,0 +1,41 @@
+<interrogationes unitas="graphis_specimen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look at a picture I am writing, to fix it by eye?
+    <responsum symbolum="graphis_specimen_pingere graphis_regiones GRAPHIS_SPECIMEN_LATITUDO GRAPHIS_SPECIMEN_ALTITUDO" via="tools/graphis.c" imperium="bin/graphis specimen apps/scaena/loci/casa_focus.stml -o build/specimen.png">Run
+      bin/graphis specimen SHEET -o out.png (pieces from graphis/res,
+      or -fontes DIR) and Read the PNG. The sheet is 1928 x 640 (GRAPHIS_SPECIMEN_LATITUDO x GRAPHIS_SPECIMEN_ALTITUDO): the
+      finished picture doubled on the left, then four small panels -
+      source colour before light, pattern strength mask (black 0, white
+      1, glowing pixels blue), lit source before Atkinson, and regions
+      (pale picture, each owner a flat colour). The tool also prints
+      each region: number, its colour name in the regions panel, title,
+      pixels owned and bounding box, since the sheet draws no letters.
+      bin/graphis iudicare SHEET ... only checks that sheets are
+      accepted.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I zoom in on one corner of the finished picture?
+    <responsum symbolum="graphis_quadrum_pingere GRAPHIS_QUADRUM_AUCTIO" via="tools/graphis.c">bin/graphis
+      quadrum SHEET -o out.png -fines "x y lat alt", or in code
+      graphis_quadrum_pingere(&amp;fructus, x, y, latitudo, altitudo,
+      piscina): the part of the finished picture enlarged
+      GRAPHIS_QUADRUM_AUCTIO (4) times. The part must lie wholly inside
+      the 480 x 320 picture, else an empty Imago (pixela NIHIL) comes
+      back, as it does for a refused fructus or no memory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get region sizes in code?
+    <responsum symbolum="graphis_regiones GraphisRegio graphis_specimen_color graphis_specimen_color_titulus">Allocate
+      fructus-&gt;tabula-&gt;titulorum GraphisRegio entries and call
+      graphis_regiones(&amp;fructus, exitus); it returns the count
+      written (0 for a refused fructus), in title order. Each has
+      titulus, pixela (owned after all shapes) and an inclusive
+      bounding box. graphis_specimen_color(dominus) and
+      graphis_specimen_color_titulus(dominus) give the colour used for
+      owner 1, 2, ... in the regions panel; the twelve colours repeat.</responsum>
+  </interrogatio>
+
+</interrogationes>

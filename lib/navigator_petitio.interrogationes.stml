@@ -1,0 +1,65 @@
+<interrogationes unitas="navigator_petitio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I fetch a Wikipedia article and save it into the navigator library?
+    <responsum symbolum="navigator_petere navigator_petitionem_dimittere NavigatorPetitioResultus NavigatorPetitioFinis" via="probationes/probatio_navigator_petitio.c tools/navigator.c">Call
+      navigator_petere(reactor, bibliotheca, url, finis, datum, NIHIL)
+      and keep running the reactor. Nothing blocks: the URL is mapped to
+      a whitelisted site (v1 is Wikipedia only), fetched with http_vocare
+      on your reactor, canonicalised from the FINAL URL after redirects
+      (so "Aquinas" and "Thomas_Aquinas" become the same article) and
+      offered to navigator_versionem_offerre. finis is called exactly
+      once and never inside navigator_petere itself, even for an
+      unsupported URL (that status is deferred). Read status: SERVATA
+      means exitus, articulus and versio are filled; IGNOTA is a URL
+      outside the whitelist, NON_INVENTA a 404, RETE any network, HTTP
+      or extraction failure, ABRUPTA an abort; descriptio is a readable
+      reason. navigator_petere returns NIHIL only for NIHIL arguments or
+      out of memory. From the shell, tools/navigator.c builds a tool
+      (navigator petere URL -volumen VIA) that always takes an explicit
+      volume.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the fetch from inside its finis callback, and do I have to copy the results?
+    <responsum symbolum="navigator_petitionem_dimittere navigator_petitionem_abrumpere navigator_quaerere NavigatorQuaestioResultus">No:
+      each fetch owns a private piscina (the article HTML is up to about
+      1.4 MB), and navigator_petitionem_dimittere destroys it, so call
+      dimittere AFTER the callback has returned (the pane does it on the
+      next pulse), never inside it. Anything you need from the result
+      must be copied first; navigator_quaerere says so explicitly for
+      its eventus Xar of VicipaediaEventus. navigator_petitionem_abrumpere
+      is idempotent and synchronous: if the fetch has not finished, finis
+      runs with ABRUPTA before abrumpere returns. dimittere calls
+      abrumpere itself, so releasing an unfinished fetch also fires finis
+      once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I search Wikipedia instead of fetching a URL?
+    <responsum symbolum="navigator_quaerere NavigatorQuaestioFinis NavigatorQuaestioResultus VicipaediaEventus">navigator_quaerere(reactor,
+      hospes, verba, finis, datum, optiones) runs a Wikipedia search on
+      host hospes (e.g. en.wikipedia.org) through the same machinery as
+      navigator_petere: same User-Agent, finis once, abort and release.
+      SERVATA means eventus holds the results (it may be empty); a reply
+      that is not JSON is RETE and a 404 is NON_INVENTA. The results live
+      in the fetch's piscina, so copy them before
+      navigator_petitionem_dimittere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I set the User-Agent, or point fetches at a local test server?
+    <responsum symbolum="navigator_agens_legere NavigatorPetitioOptiones NAVIGATOR_AGENS_ORDINARIUS" via="lib/navigator_petitio.worklog.md">With
+      NavigatorPetitioOptiones NIHIL (or zeroed) the User-Agent is the
+      first line of ~/.rhubarb/navigator/agens, trailing spaces cut, and
+      NAVIGATOR_AGENS_ORDINARIUS when that file is missing or empty;
+      navigator_agens_legere(via, piscina) reads it (via NIHIL = that
+      default path). Set optiones.agens to override it, optiones.http for
+      HTTP options (5 redirects unless given). For tests set
+      radix_fontis to something like http://127.0.0.1:4711: it replaces
+      https://HOST, and canonicalisation takes only the PATH of the final
+      URL and puts it under the real site host, which is why a scripted
+      local server still produces the real canonical URL.</responsum>
+  </interrogatio>
+
+</interrogationes>

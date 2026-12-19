@@ -1,0 +1,61 @@
+<interrogationes unitas="pulsus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add push notifications to the communio server?
+    <responsum symbolum="pulsus_creare pulsus_mittentem_ponere pulsus_montare pulsus_destruere PulsusMittere" via="include/pulsus.h lib/apns_mittens.c">pulsus_creare(piscina,
+      volumen, servus, cives, nunc_ms) creates its two tables in the
+      server's volume if missing (nunc_ms NIHIL = the real clock;
+      NIHIL back on bad arguments or a schema failure).
+      pulsus_mittentem_ponere installs the sender (apns_mittens in
+      production, a fake in tests); with no sender each due batch is
+      consumed and stderr says "pulsus: apns absens - non mittitur".
+      pulsus_montare(pulsus, hospitium) adds PUT
+      /communio/pulsus/inscriptio (204) and POST
+      /communio/pulsus/eventus (202), both behind the communio Bearer
+      (401), bad or oversized bodies 400 with nothing stored. Call
+      pulsus_destruere BEFORE destroying the hospitium's reactor: it
+      cancels the timer and frees its own arena; the volume
+      stays.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens between an app posting an event and the phone buzzing?
+    <responsum symbolum="pulsus_eventum_addere pulsus_maturos_mittere pulsus_proximum_ms PulsusEventus" via="lib/pulsus.c">Events
+      are batched per (sender person, space, clavis). Each new event
+      renews the batch's quiet time (mora seconds, default CCC) and
+      there is no maximum wait; when ultimus_ms plus mora_ms has passed,
+      pulsus_maturos_mittere sends ONE notification to the other
+      members of the space, never to the sender, and deletes the batch
+      BEFORE sending so it is never sent twice. The text is the unus
+      form when the batch has one item, else plures, with {persona}
+      and {numerus} filled in; the title is the last segment of the
+      thema ("earth.golden.pictor" gives "pictor"). statim sends the
+      batch now. Batches live in the volume, so a restart resumes them;
+      the single reactor timer is set to pulsus_proximum_ms (-1 = no
+      batch).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does registering a device delete other rows with the same token?
+    <responsum symbolum="pulsus_inscribere" via="lib/pulsus.worklog.md">After
+      a reinstall or sign-out and sign-in, pictor gets a new communio
+      device id while iOS often returns the same APNs token, so two
+      rows matched and the phone got every notification twice.
+      pulsus_inscribere now deletes rows for the same thema and token
+      under any other device before writing (found in the T14 final
+      review, 2026-11-06). A token the sender reports dead
+      (PULSUS_SIGNUM_MORTUUM) has its registration deleted.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I send a test notification to one person's devices?
+    <responsum symbolum="pulsus_probare pulsus_inscriptiones_enumerare">pulsus_probare(pulsus,
+      civis) sends a test notification to every non-revoked device of
+      that person and returns FALSUM if the person is unknown.
+      pulsus_inscriptiones_enumerare lists the registrations
+      (PulsusInscriptio: device, thema, token shown with only its first
+      VIII characters, environment, times), revoked devices
+      included.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -131,11 +131,11 @@ for src in "$GESTA_DIR"/fontes/*.c; do
     _cursor_vocationem_addere "$VOCATIONES" "$src" "$BUILD_DIR/$base.o"
     obj_files="$obj_files $BUILD_DIR/$base.o"
 done
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _cursor_plures_currere "$VOCATIONES"; then
     echo "FRACTA: obiecta (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 
 # ---- 3. probationes invenire, compilare, currere ----

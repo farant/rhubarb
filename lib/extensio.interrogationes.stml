@@ -1,0 +1,60 @@
+<interrogationes unitas="extensio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compute exactly with sqrt 5 or the golden ratio?
+    <responsum symbolum="extensio_quadratica algebraicus_generator algebraicus_ex_chorda algebraicus_multiplica algebraicus_ad_chordam algebraicus_ad_ostendendum" via="include/extensio.h lib/extensio.worklog.md">Create
+      the field once with extensio_quadratica(5, piscina); it returns
+      NIHIL for d = 0, d = 1, d not squarefree, or |d| of 2^31 or more.
+      algebraicus_generator(k, piscina) gives alpha = +sqrt 5. Build
+      other elements by arithmetic (algebraicus_adde, _subtrahe, _nega,
+      _multiplica return values; _inversum, _divide and _potentia return
+      a b32 and write through a pointer, FALSUM for a zero divisor), or
+      parse text: algebraicus_ex_chorda(k, chorda of (a + 1)/2, piscina,
+      pointer) where the letter a is alpha. Every element is in a unique
+      canonical form (numerator polynomial in alpha of degree below d
+      over a positive Magnus denominator), so algebraicus_aequalis is
+      exact. algebraicus_ad_chordam writes the same text form back;
+      algebraicus_ad_ostendendum(a, digiti, piscina) writes a correctly
+      rounded decimal where every digit is certain (fields without an
+      order, like Q(i), get the exact text instead). All coefficients
+      are Magnus, so nothing overflows, and everything lives in the
+      piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is my result invalidum when both numbers are in Q(sqrt 5)?
+    <responsum symbolum="extensio_quadratica algebraicus_est_validum algebraicus_corpus algebraicus_aequalis" via="include/extensio.h">Fields
+      are identified by POINTER, not by their polynomial. Two calls to
+      extensio_quadratica(5, ...) make two different fields, and an
+      operation mixing elements from both returns an invalid element
+      (corpus NIHIL), which then spreads through later arithmetic like
+      NaN; algebraicus_aequalis between them is FALSUM. Create each
+      field once and share the Extensio pointer. Check with
+      algebraicus_est_validum, or algebraicus_corpus which returns NIHIL
+      for an invalid element. To move an element of Q(sqrt d) or
+      Q(cos 2 pi/m) into a larger cosine field use
+      algebraicus_immergere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I compare two algebraic numbers or take their sign?
+    <responsum symbolum="algebraicus_signum algebraicus_compara extensio_ordinata extensio_ex_polynomio extensio_cosinus" via="lib/extensio.c">Only
+      in an ordered field, where a real root of f has been chosen;
+      check extensio_ordinata(k). extensio_quadratica with d greater
+      than 0 and every extensio_cosinus(n) field are ordered;
+      extensio_quadratica with d less than 0 is not. For
+      extensio_ex_polynomio(f, radix, piscina) pass the index of the
+      real root in increasing order (0 = smallest) to get an ordered
+      field, or -1 for none. algebraicus_signum(a, piscina, pointer to
+      s32) gives -1, 0 or +1 exactly and algebraicus_compara gives the
+      sign of a - b; both return FALSUM for an invalid element or an
+      unordered field, and compara also for mixed fields. The sign is
+      found by exact interval arithmetic and bisection around a
+      Sturm-isolated root. For a general polynomial of degree 4 or more
+      YOU assert irreducibility; if f is in fact reducible the call
+      returns FALSUM rather than looping. Building a general field gets
+      slow fast (about 4 s at degree 60, 34 s at 80, with all roots
+      real).</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,42 @@
+<interrogationes unitas="chronica_nomina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I declare a person or a place in a note so the timeline knows it?
+    <responsum symbolum="chronica_nomina_legere ChronicaDeclaratio" via="include/chronica_nomina.h">Write
+      &lt;person&gt;Moses&lt;/person&gt; (or &lt;/&gt;) and
+      &lt;place&gt;Egypt&lt;/place&gt; in a scriba page. Several at
+      once use STML distribution: &lt;person&gt; &lt;&gt;John&lt;/&gt;
+      &lt;&gt;Greg&lt;/&gt; &lt;/&gt; or &lt;person&gt; &lt;(&gt;John
+      &lt;(&gt;Greg &lt;/&gt; both give two declarations, and the
+      wrapper's attributes carry down to each item (an item's own
+      attribute wins). Tag names are English and lowercase (people and
+      Person are not recognised). Today a declaration only declares
+      existence; attributes are kept but not shown.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read the declarations out of page lines in C?
+    <responsum symbolum="chronica_nomina_legere ChronicaDeclaratio ChronicaVitium ChronicaGenusNominis" via="probationes/probatio_chronica_nomina.c">Call
+      chronica_nomina_legere(lineae, piscina, intern, declarationes,
+      vitia) with the same lines as chronica_eventa_legere (a Xar of
+      chorda, blank lines included). It appends ChronicaDeclaratio
+      (genus CHRONICA_PERSONA or CHRONICA_LOCUS, trimmed titulus,
+      attributa, the item's linea / columna for jumping home, and the
+      whole region's range) and ChronicaVitium. It returns FALSUM only
+      for bad arguments. A broken region yields no declaration at all,
+      with causa non clausum, STML: (reason), distributio mixta, nomen
+      vacuum, or forma non admissa (a top-level capture like
+      &lt;person (&gt;).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can prose with a less-than sign or an ampersand next to a declaration break it?
+    <responsum symbolum="chronica_nomina_legere" via="lib/chronica_nomina.worklog.md">No.
+      Only the tag region (from '&lt;person' or '&lt;place' to its
+      matching close, found by a depth count that skips comments and
+      respects quotes) is handed to stml_legere; the prose around it is
+      never parsed as STML. A '&lt;' followed by a space or a digit is
+      treated as prose, not a tag.</responsum>
+  </interrogatio>
+
+</interrogationes>

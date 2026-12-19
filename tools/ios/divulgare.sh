@@ -64,7 +64,8 @@ CFG="$HOME/.rhubarb/ios/nundinae_apple.stml"
 CLAVIS=$(sed -n 's/.*via_clavis="\([^"]*\)".*/\1/p' "$CFG" | head -1)
 case "$CLAVIS" in "~/"*) CLAVIS="$HOME/${CLAVIS#\~/}" ;; esac
 [ -n "$CLAVIS" ] && [ -f "$CLAVIS" ] || apparatus "clavis API deest (via_clavis in $CFG)"
-[ "$(stat -f %Lp "$CLAVIS")" = 600 ] \
+. tools/hospes.sh
+[ "$(hospes_modus "$CLAVIS")" = 600 ] \
     || apparatus "clavis API $CLAVIS non 0600 (chmod 600)"
 command -v xcrun > /dev/null || apparatus "xcrun deest (Xcode)"
 [ -x bin/aedilis ] || apparatus "bin/aedilis deest - ./tools/aedilis_struere.sh"

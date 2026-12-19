@@ -1,0 +1,55 @@
+<interrogationes unitas="statua">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pose a model at a given moment of one of its animations?
+    <responsum symbolum="statua_positura Statua StatuaCyclus StereometriaMatrix" via="tools/statuae.c">Allocate
+      statua-&gt;nodorum StereometriaMatrix values yourself, then call
+      statua_positura(statua, cyclus, tempus, matrices). cyclus is an
+      index into statua-&gt;cycli; -1 (or any index out of range) gives
+      the rest pose. tempus is in seconds and wraps around the cycle's
+      duratio, negative times included; a cycle of duratio 0 gives its
+      first key. Afterwards matrices[n] carries node n into model
+      space. Nodes without a channel keep their rest values; before
+      the first key the first value holds, after the last the last.
+      The Statua must already be finished (statua_finire). There is no
+      lookup by name: to find a cycle titled walk, loop over
+      statua-&gt;cycli comparing each titulus, as cyclum_legere in
+      tools/statuae.c does.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I blend smoothly from standing to walking?
+    <responsum symbolum="statua_positura_mixta statua_positura">Call
+      statua_positura_mixta(statua, cyclus_a, tempus_a, cyclus_b,
+      tempus_b, pondus, matrices). pondus 0 is the first pose, 1 the
+      second; values outside 0..1 are clamped and a non-number counts
+      as 0. Each node's translation and scale are mixed linearly and
+      its rotation along the shorter sphere path BEFORE composing with
+      the parent, so limbs turn rather than shorten. At pondus 0 and 1
+      the matrices are byte for byte those of statua_positura.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a thrown rock fly out of the picture while the model itself always fits?
+    <responsum symbolum="statua_finire Statua" via="lib/statua.c">statua_finire
+      computes Statua.centrum and radius from the REST pose only
+      (centre of the vertex box, largest distance from it); cycles do
+      not grow the sphere. The renderer frames the model by that
+      sphere, so a part that a cycle carries far away can leave the
+      picture. A Statua without vertices gets centrum 0 and radius 0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a Statua bend skinned meshes, or change after it is finished?
+    <responsum symbolum="Statua StatuaNodus statua_finire statua_glb_legere" via="include/statua.h">No
+      to both. Only nodes move (translation, rotation and scale through
+      keys); vertices stay in their own mesh space, and there are no
+      skins - statua_glb_legere refuses a GLB that has them. Everything
+      lives in the caller's piscina as flat tables with indices, and
+      once statua_finire has returned VERUM the Statua is not modified.
+      If statua_finire returns FALSUM (an index out of range, a parent
+      cycle, an index count not a multiple of III, keys not increasing,
+      or the piscina failing) the Statua must not be used.</responsum>
+  </interrogatio>
+
+</interrogationes>

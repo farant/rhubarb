@@ -19,7 +19,10 @@
 #                           structuras macOS numquam nominabant
 #   hospes_nexus_totus A    vexilla quae archivum A TOTUM nectunt
 #   hospes_inodi PLAGULAE   "inodus nomen" per lineam
-#   hospes_status PLAGULAE  "nomen inodus tempus magnitudo" per lineam
+#   hospes_status PLAGULAE  "nomen inodus tempus mensura" per lineam
+#   hospes_tempus PLAGULA   tempus mutationis (secundae ab epocha)
+#   hospes_mensura PLAGULA  octeti
+#   hospes_modus PLAGULA    licentiae octales ("600")
 #   hospes_nuclei           nuclei ad probationes parallelas
 #
 # Valores CHORDAE sunt, non tabulae: operarii (bash -c) tabulas non
@@ -60,6 +63,9 @@ export HOSPES HOSPES_NEXUS HOSPES_NEXUS_ARCHIVI HOSPES_MATHEMATICA
 export HOSPES_MACHINA
 export HOSPES_VARIANS
 
+HOSPES_FERRAMENTA="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/bin/ferramenta"
+export HOSPES_FERRAMENTA
+
 hospes_nexus_totus () {
     case "$HOSPES" in
         macos) echo "-Wl,-all_load $1" ;;
@@ -67,27 +73,39 @@ hospes_nexus_totus () {
     esac
 }
 
-hospes_inodi () {
+# FACTA PLAGULARUM: per bin/ferramenta status (instrumentum domus:
+# campi nominati, hospes nihil refert). RECASUS si abest (arbor recens)
+# aut vetus est (exitus 2, nihil scriptum): 'stat' systematis, forma BSD
+# aut GNU. Uterque modus eosdem valores dat et nexus symbolicos
+# sequitur, ergo mutatio medio cursu nihil turbat.
+#   $1 = campi ferramenti, $2 = forma BSD, $3 = forma GNU
+_hospes_facta () {
+    local campi="$1" bsd="$2" gnu="$3"
+    shift 3
+    if [ -x "$HOSPES_FERRAMENTA" ]; then
+        # shellcheck disable=SC2086 (campi consulto scissi)
+        "$HOSPES_FERRAMENTA" status $campi "$@" 2>/dev/null
+        local exitus=$?
+        [ "$exitus" -eq 2 ] || return "$exitus"
+    fi
     case "$HOSPES" in
-        macos) stat -f '%i %N' "$@" 2>/dev/null ;;
-        *)     stat -c '%i %n' "$@" 2>/dev/null ;;
+        macos) stat -L -f "$bsd" "$@" 2>/dev/null ;;
+        *)     stat -L -c "$gnu" "$@" 2>/dev/null ;;
     esac
 }
+
+hospes_inodi () { _hospes_facta "-inodus -via" '%i %N' '%i %n' "$@"; }
 
 hospes_status () {
-    case "$HOSPES" in
-        macos) stat -f '%N %i %m %z' "$@" 2>/dev/null ;;
-        *)     stat -c '%n %i %Y %s' "$@" 2>/dev/null ;;
-    esac
+    _hospes_facta "-via -inodus -tempus -mensura" \
+        '%N %i %m %z' '%n %i %Y %s' "$@"
 }
 
-# tempus mutationis plagulae unius (secundae ab epocha)
-hospes_tempus () {
-    case "$HOSPES" in
-        macos) stat -f %m "$1" 2>/dev/null ;;
-        *)     stat -c %Y "$1" 2>/dev/null ;;
-    esac
-}
+# plagulae unius: tempus mutationis (secundae ab epocha), octeti,
+# licentiae octales ("600")
+hospes_tempus () { _hospes_facta -tempus %m %Y "$1"; }
+hospes_mensura () { _hospes_facta -mensura %z %s "$1"; }
+hospes_modus () { _hospes_facta -modus %Lp %a "$1"; }
 
 hospes_nuclei () {
     case "$HOSPES" in
@@ -102,4 +120,4 @@ hospes_nuclei () {
 }
 
 export -f hospes_nexus_totus hospes_inodi hospes_status hospes_nuclei
-export -f hospes_tempus
+export -f hospes_tempus hospes_mensura hospes_modus _hospes_facta

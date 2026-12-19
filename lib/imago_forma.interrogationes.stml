@@ -1,0 +1,57 @@
+<interrogationes unitas="imago_forma">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell what kind of image some bytes are, e.g. to say a HEIC upload is not supported?
+    <responsum symbolum="imago_forma_agnoscere imago_forma_titulus ImagoForma" via="probationes/probatio_imago_forma.c">Call
+      imago_forma_agnoscere(datum, mensura). It looks only at the first
+      bytes, allocates nothing and never reads past datum + mensura
+      (NIHIL datum gives IMAGO_FORMA_IGNOTA). It recognises more than the
+      house decodes: JPEG, PNG, TIFF, GIF, WebP, BMP, and HEIF or AVIF by
+      their ftyp box brands. imago_forma_titulus gives the short name
+      (JPEG, PNG, HEIF, AVIF, WebP, GIF, BMP, TIFF, ignota). This header
+      pulls in no decoder, so a page that only needs to name the format
+      stays light.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out why a decoder refused an image?
+    <responsum symbolum="ImagoRelatio ImagoStatus imago_status_titulus" via="include/imago_forma.h">Every
+      decoder fills the ImagoRelatio you pass, on success and on refusal.
+      Read relatio.status (an ImagoStatus) and print it with
+      imago_status_titulus; relatio.causa is a static string that may
+      name the variant or reason (for example an arithmetic JPEG under
+      NON_SUSTENTATUM), or is empty. relatio also gives the output size, the full
+      size (latitudo_plena, altitudo_plena), the format, the version
+      IMAGO_DECODIFICATOR_VERSIO and notae. A partial image is never
+      returned.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is refused and what is accepted with a note?
+    <responsum symbolum="IMAGO_NOTA_OCTETI_ERRANTES IMAGO_NOTA_SINE_FINE IMAGO_NOTA_POST_FINEM IMAGO_NOTA_CRC_ACCESSORII IMAGO_NOTA_TABULAE_PRAEFINITAE IMAGO_NOTA_PROGRESSIO_INCONSTANS">The
+      rule (spec D9): anything that would produce false or unknown
+      pixels is refused, e.g. a bad CRC on a critical PNG chunk, a bad
+      Adler-32, truncated entropy data, a bad Huffman code, or inflating
+      past the size the header promised. Harmless things seen in real
+      files are accepted and flagged as bits in relatio.notae: stray
+      bytes between JPEG segments (counted in octeti_errantes), a
+      complete image without EOI or IEND, data after the end, a skipped
+      ancillary PNG chunk with a bad CRC, a JPEG with no DHT (Annex K
+      default tables), and an inconsistent progressive refinement order
+      (decoded as libjpeg does).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do the fields of ImagoOptiones mean, and is a zeroed one safe?
+    <responsum symbolum="ImagoOptiones IMAGO_PIXELA_LIMES_DURUS">Yes,
+      all zero means scale 1, no caller limit and no segment index. scala
+      is 0 or 1, 2, 4, 8 (only JPEG shrinks; PNG only 1); anything else
+      gives NON_SUSTENTATUM. pixela_maxima and latus_maximum (0 = none)
+      refuse with NIMIS_MAGNA BEFORE the pixels are allocated. segmenta
+      = VERUM fills relatio.segmenta with the offsets of metadata
+      segments (APP1, iCCP and so on), which imago_exif and
+      imago_profilum need. The hard limit IMAGO_PIXELA_LIMES_DURUS
+      (2^29 pixels) applies even with no caller limit.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,39 @@
+<interrogationes unitas="carmen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load a songbook and find one song in it?
+    <responsum symbolum="carmina_legere carmina_ordinaria carmina_invenire CarminisVitium Carmina" via="include/carmen.h">For
+      your own STML book call carmina_legere(stml, piscina, pointer to
+      Carmina, pointer to CarminisVitium); for the built-in book call
+      carmina_ordinaria(piscina, liber, vitium). The whole book is
+      checked, with the default instrument set beneath it
+      (carmina_legere_cum takes your own). FALSUM fills the vitium:
+      carmen and pars name where (empty = the book or the song
+      itself), frustum is the fragment index or -1, offset is the byte
+      in the fragment text, causa a Latin sentence. Titles and texts
+      live in the piscina, so they last as long as it does. Then
+      carmina_invenire(liber, titulus) returns the Carmen or NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the tick where bar N starts, or the beat unit there?
+    <responsum symbolum="carmen_pulsus_mensurae carmen_tempus_mensurae carmen_intensio" via="include/carmen.h">carmen_pulsus_mensurae(carmen,
+      mensura): bar 1 is tick 0, using the meter map; bars past the map
+      continue in the last meter. carmen_tempus_mensurae(carmen, pulsus)
+      gives the beat length in ticks at that position (1 / denominator,
+      but three eighths in 6/8, 9/8, 12/8). carmen_intensio(carmen,
+      pars, pulsus) gives the dynamics gain there (part times whole
+      song; 1 without any dynamica).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I write a t tempo command inside a fragment's MML text?
+    <responsum symbolum="Carmen" via="include/carmen.h include/cantus.h">No.
+      A fragment's text is MML without t: tempo belongs to the song,
+      set by the tempus attribute of the carmen element and by
+      tempus elements at a bar (a step, or a ramp with usque). An @
+      preset per note (percussion) is allowed. Positions are given as
+      mensura (1 = first bar) or pulsus, never both.</responsum>
+  </interrogatio>
+
+</interrogationes>

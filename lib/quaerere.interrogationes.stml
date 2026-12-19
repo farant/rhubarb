@@ -1,0 +1,47 @@
+<interrogationes unitas="quaerere">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I fuzzy-filter a list of names fzf-style?
+    <responsum symbolum="quaerere_filtrare QuaerereFiltrumFructus" via="probationes/probatio_quaerere.c">Call
+      quaerere_filtrare(quaestio, candidati, numerus, piscina) with an
+      array of chorda. It returns a QuaerereFiltrumFructus by value:
+      elementa (the matching candidates sorted by score, best first),
+      puncta (their scores) and numerus. A candidate matches when the
+      query letters appear in it in order, not necessarily together.
+      elementa holds copies of the chorda STRUCTS, so their datum still
+      points at your strings, and NO index back into your array is
+      returned: if you need the original record, match the chorda back
+      yourself. An empty query matches everything with score 0. On no
+      match (or a NIHIL piscina or candidate array) numerus is 0; the
+      arrays come from piscina_allocare, which ends the process if
+      memory runs out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I highlight which letters matched?
+    <responsum symbolum="quaerere_concordare QuaerereFructus QuaerereStatus" via="include/quaerere.h">Call
+      quaerere_concordare(quaestio, scopus, piscina). When status is
+      QUAERERE_OK, positiones (allocated in the piscina) holds numerus
+      indices into scopus of the matched characters, and puncta the
+      score; otherwise status is QUAERERE_NON_CONGRUIT or
+      QUAERERE_FRACTA_ALLOCATIO (only for a NIHIL piscina). Scoring adds QUAERERE_BONUS_CONSECUTIVUS
+      for consecutive letters, QUAERERE_BONUS_LIMES_VERBI at a word
+      boundary, QUAERERE_BONUS_INITIUM at the start and
+      QUAERERE_BONUS_CASUS_EXACTUS for exact case, minus
+      QUAERERE_POENA_LACUNA per character of gap. An empty query is OK
+      with score 0 and positiones NIHIL. If you only need yes or no,
+      quaerere_congruit allocates nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I make matching case sensitive?
+    <responsum symbolum="quaerere_optiones_default QuaerereOptiones quaerere_filtrare_cum_optionibus quaerere_concordare_cum_optionibus quaerere_congruit_cum_optionibus" via="lib/quaerere.c">Yes.
+      The plain functions use quaerere_optiones_default(), which is
+      smart case: case_sensitivus FALSUM and intelligens_casus VERUM,
+      so a query with an uppercase letter becomes case sensitive and an
+      all-lowercase query is not. Take the default, set
+      case_sensitivus to VERUM, and pass a pointer to it to the
+      _cum_optionibus variant of the call you need.</responsum>
+  </interrogatio>
+
+</interrogationes>

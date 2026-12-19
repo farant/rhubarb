@@ -1,0 +1,47 @@
+<interrogationes unitas="statuae_repositorium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a model to the volume, or replace one?
+    <responsum symbolum="statuae_addere statuae_addere_generis statuae_titulus_validus StatuaeGenus" via="tools/statuae.c">Call
+      statuae_addere(volumen, titulus, octeti) with the ORIGINAL file
+      bytes; they are stored as a mass addressed by hash, plus an act
+      statua-addita naming title and hash, in one transaction. This
+      module never parses the file: validate it with statua_glb_legere
+      BEFORE adding, as bin/statuae does. A title already known
+      replaces the bytes and keeps its place in the order; the same
+      bytes under the same title write nothing and return VERUM.
+      FALSUM (nothing written) for an invalid title (I..LXIV bytes, no
+      slash, no control characters - statuae_titulus_validus), empty
+      bytes, or the volume refusing. statuae_addere_generis takes
+      STATUAE_GENUS_LOCUS for a level or STATUAE_GENUS_RES for a
+      plastica prop; titles are unique across ALL kinds, so a title
+      already used by another kind is refused.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list or remove models?
+    <responsum symbolum="statuae_enumerare statuae_enumerare_generis statuae_removere StatuaeInscriptio" via="tools/statuae.c" imperium="bin/statuae enumerare">statuae_enumerare
+      returns a Xar of StatuaeInscriptio (titulus, sigillum_hex, genus)
+      in order of addition, characters only (genus STATUA): levels and
+      props do not appear - use statuae_enumerare_generis for those.
+      Never NIHIL; an empty volume gives an empty Xar. The index is
+      derived from the acts; nothing else is stored.
+      statuae_removere(volumen, titulus) removes any kind and returns
+      VERUM even if the title was absent (then writes nothing). The
+      mass of a removed model stays, because history points to it;
+      removing and re-adding puts a model at the end.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a model added on another machine not show up here?
+    <responsum symbolum="statuae_enumerare" via="include/statuae_repositorium.h">Only
+      this volume's OWN acts are read (the communion rule in
+      volumen.h), so a model added on another machine does not appear.
+      A model added by another process on the same machine (bin/statuae
+      while vicus runs) does: the pane watches volumen_seq_ultimum and
+      rereads the index when it changes. Also: an older vicus that does
+      not know the genus field reads every entry as a character, so
+      run the new vicus before the first prop goes into a volume.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -188,7 +188,7 @@ ios_identitatem_eligere () {
     identitates=$(security find-identity -v -p codesigning 2>/dev/null)
     k=0
     while cert=$(_ios_campus "$IOS_PROFILUM_PLIST" "DeveloperCertificates.$k"); do
-        sha=$(printf '%s' "$cert" | base64 -D 2>/dev/null | shasum -a 1 | awk '{print toupper($1)}')
+        sha=$(printf '%s' "$cert" | base64 -D 2>/dev/null | "$(dirname "${BASH_SOURCE[0]}")/../sigillum.sh" -1 -nudum | awk '{print toupper($1)}')
         nomen=$(printf '%s\n' "$identitates" | awk -v s="$sha" '$2 == s {sub(/^[^"]*"/, ""); sub(/"$/, ""); print; exit}')
         if [ -n "$nomen" ]; then
             IOS_IDENTITAS=$sha; IOS_IDENTITAS_NOMEN=$nomen

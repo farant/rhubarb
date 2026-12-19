@@ -1,0 +1,46 @@
+<interrogationes unitas="biblia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the text of John 3:16?
+    <responsum symbolum="biblia_obtinere_dr biblia_versus LiberIndex" via="include/biblia.h">constans
+      Biblia* b = biblia_obtinere_dr(); then biblia_versus(b,
+      LIBER_JOANNES, 3, 16). The Bible is the Douay-Rheims text
+      compiled into the program as static data: no file, no piscina,
+      nothing to free. The returned chorda points straight into that
+      static text, so it is NOT NUL-terminated and must not be written
+      to. Chapter and verse are 1-based. A bad book index, chapter or
+      verse (or a NIHIL Biblia) gives an empty chorda (datum NIHIL,
+      mensura 0). Book indices follow the Douay-Rheims order of the
+      LiberIndex enum.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find a book from a name the user typed?
+    <responsum symbolum="biblia_invenire_librum biblia_nomen_libri" via="lib/biblia.c">biblia_invenire_librum(b,
+      "1 Machabees") returns the book index or -1. It is a
+      case-insensitive PREFIX match against the ENGLISH names, in book
+      order, and the first match wins: "Gen" finds Genesis, but "Jo"
+      finds Josue, not John. A leading digit must match the number in
+      the name ("1 Ma" finds 1 Machabees). The names are Douay-Rheims
+      English: "Machabees", "Apocalypse", "Canticle of Canticles",
+      "1 Samuel" for I Regum and "1 Kings" for III Regum. Latin names
+      and abbreviations are in the Liber table but are not searched.
+      biblia_nomen_libri gives the English name back.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I loop over every verse of a chapter?
+    <responsum symbolum="biblia_capitula_in_libro biblia_versus_in_capitulo biblia_versus" via="lib/biblia.c">n
+      = biblia_versus_in_capitulo(b, liber, capitulum) gives the verse
+      count (0 for an out-of-range book or chapter;
+      biblia_capitula_in_libro does the same for chapters). Then call
+      biblia_versus(b, liber, capitulum, v) for v from 1 to n.
+      biblia_versus finds the verse by its stored verse NUMBER with a
+      linear search inside that one chapter, so an absent number gives
+      an empty chorda rather than a neighbouring verse. For bulk work
+      the Biblia struct is public: libri, capitula and versus arrays,
+      each verse holding an offset and length into the one concatenated
+      textus.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,67 @@
+<interrogationes unitas="plastica_motus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an animated character from text?
+    <responsum symbolum="plastica_figura_legere PlasticaFiguraFructus" via="plastica/figurae tools/plastica.c" imperium="bin/plastica specimen plastica/figurae/limax.stml -o /tmp/limax.png -motus /tmp/limax_motus.png">Write
+      a sheet with root figura: solids hang in nested articulus
+      elements (each one node; its origin is the pivot). Add positura
+      elements (art lines with rotatio in degrees added to rest, scala,
+      motus only on joints whose parent is the root) and cyclus
+      elements (duratio seconds, circulus=verum to loop, clavis lines
+      naming poses at increasing times starting at 0, optional momentum
+      for a named instant). Name cycles as the world looks for them,
+      e.g. walk and idle. In code, plastica_figura_legere(textus, semen,
+      piscina) returns a finished Statua with cycles, plus partes,
+      articuli, momenta and fines (limb end nodes); on refusal statua is
+      NIHIL with error and linea. bin/plastica specimen with -motus
+      draws 8 frames of every cycle; bin/plastica condere puts every
+      sheet in plastica/figurae into the volume as a character.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is my cycle refused with add a key between?
+    <responsum symbolum="plastica_figura_legere" via="lib/plastica_motus.worklog.md">Between
+      keys the rotation is interpolated the shortest way, so a change
+      of 180 degrees or more on one axis between neighbouring keys
+      would not move the way it is written; the reader refuses it
+      rather than guess. Add an intermediate key. The closing key of a
+      looping cycle is compared modulo 360, so keys at 0, 120 and 240
+      close into a full spin; only exactly 180 (mod 360) is refused
+      there. Poses keep degrees, not quaternions, so this check can
+      compare the written numbers.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I share one skeleton and its walk cycle between several creatures?
+    <responsum symbolum="plastica_figura_legere_cum_fonte PlasticaFons" via="plastica/ossa lib/plastica_motus.worklog.md">Write
+      an ossa sheet (joint tree, poses, cycles, no solids) and in the
+      figure write ossa=name, listing its joints FLAT with the solids
+      each one carries and optionally a new locus for proportions. In
+      code use plastica_figura_legere_cum_fonte with a PlasticaFons
+      callback that returns the skeleton sheet's text for a name (empty
+      chorda if missing); plain plastica_figura_legere refuses a figure
+      that names ossa. bin/plastica finds the skeleton at
+      DIR/../ossa/NAME.stml (plastica/ossa for plastica/figurae). A
+      figure pose or cycle with the same title replaces the
+      skeleton's. Foot targets carried over from the skeleton are
+      scaled by limb length, not root height, so a foot on the ground
+      in the skeleton is on the ground in every figure. An error inside
+      the skeleton names that sheet in fructus.plagula.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I plant a foot on the ground instead of rotating the hip and knee by hand?
+    <responsum symbolum="plastica_figura_legere plastica_membrum_solvere PLASTICA_MOTUS_MEMBRA_MAXIMA" via="plastica/ossa/bipes.stml">Declare
+      the limb once with membrum (titulus, radix, medium, finis, flexus
+      ante or retro); it must hang straight down at rest. Then in a
+      pose write meta with membrum, locus in figure space (ground y =
+      0) and optionally inclinatio, which keeps the foot's rest
+      orientation pitched by that many degrees (positive = toes down),
+      so it stays flat. Targets are solved after every art line of the
+      pose, so moving the pelvis does not move the foot. A target out
+      of reach is refused with its line. Between keys the foot follows
+      the joint rotations, not a straight line: if it arcs, add a key.
+      At most XVI limbs.</responsum>
+  </interrogatio>
+
+</interrogationes>

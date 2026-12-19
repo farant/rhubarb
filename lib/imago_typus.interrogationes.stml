@@ -1,0 +1,28 @@
+<interrogationes unitas="imago_typus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is an Imago and who frees its pixels?
+    <responsum symbolum="Imago" via="include/imago_typus.h">Imago
+      is the house in-memory image: pixela points to RGBA data, 4 bytes
+      per pixel, alpha NOT premultiplied, with latitudo and altitudo in
+      pixels. There is no stride field: the libraries that take an Imago
+      (imago_deminutio, imago_orientatio, imago_collatio, the decoders)
+      read pixel (x, y) at byte (y * latitudo + x) * 4. The pixels live in
+      a piscina, so you never free them; they die with the piscina. A
+      failed operation in these libraries usually returns an Imago with
+      pixela NIHIL and 0 x 0, so check pixela before use.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does Imago have its own header with no implementation?
+    <responsum symbolum="Imago" via="include/imago_typus.h">So
+      that code which only writes or compares images (imago_png,
+      imago_collatio) does not drag a decoder into its build. Measured
+      2026-08-13: while the type lived in imago.h, every application that
+      included imago_png (through vitrea) pulled lib/imago.c and the then
+      vendored stb_image decoder into its closure, as seen with bin/aedilis
+      --partes on apps/forum/forum.c. A header with no implementation
+      file pulls nothing.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,35 @@
+<interrogationes unitas="lapifex_lexere">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell the Lapifex lexer what each terminal looks like?
+    <responsum symbolum="lapifex_lexere lapifex_grammaticam_legere LapifexLexFructus" via="probationes/probatio_lapifex_lexere.c">Give
+      each terminalis in the grammar STML an exemplum attribute: a
+      literal such as + or ( is matched byte for byte; $numerus scans
+      [0-9]+ and puts the integer in the token's valor; $identificator
+      scans [a-zA-Z_][a-zA-Z0-9_]* and puts (byte offset shifted left
+      32 bits) OR length in valor, so you can recover the text from the
+      source. Declare a terminal titled EOF with no exemplum: the lexer
+      appends one EOF token at the end (terminalis -1 if the grammar has
+      none). Whitespace (space, tab, CR, LF) is skipped. At each spot
+      the longest match wins; on a tie the terminal declared first wins.
+      Then call lapifex_lexere(grammatica, fons, longitudo, piscina);
+      the tokens are a flat array f.signa of f.numerus LapifexSignum in
+      the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I go from source text straight to a parsed value?
+    <responsum symbolum="lapifex_lexere_et_parsare lapifex_grammaticam_legere lapifex_first_computare lapifex_collectio_construere lapifex_tabulam_construere" via="probationes/probatio_lapifex_lexere.c">Build
+      the table once: lapifex_grammaticam_legere(piscina, intern, stml),
+      lapifex_first_computare(g), lapifex_collectio_construere(g) (or
+      lapifex_collectio_lalr_construere, faster), then
+      lapifex_tabulam_construere(c). Then call
+      lapifex_lexere_et_parsare(tabula, fons, longitudo, reductio,
+      contextus). Tokens are allocated in the grammar's own piscina, so
+      repeated calls grow it. If lexing fails the result has
+      error.est_error set and only error.positio (the byte offset)
+      filled; for line and column call lapifex_lexere yourself and read
+      error_linea and error_columna (1-based).</responsum>
+  </interrogatio>
+
+</interrogationes>

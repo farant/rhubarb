@@ -1,0 +1,51 @@
+<interrogationes unitas="ianua">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add login, sign-up and sessions to my hospitium server?
+    <responsum symbolum="ianua_creare ianua_montare IanuaOptiones" via="include/ianua.h">Fill
+      an IanuaOptiones (zero fields take defaults: praefixum NIHIL means
+      the pages sit at the root, sessio_vita_s 0 means 30 days,
+      via_post_intrationem NIHIL means /) and call
+      ianua_creare(volumen, custodia, reactor, pointer to options,
+      piscina). It opens cives, credentialia and invitationes on the
+      volume and creates the ianua_sessiones table. It returns NIHIL if
+      any argument is NIHIL, praefixum or the after-login path is too
+      long, or a store or the schema cannot be opened. Then
+      ianua_montare(ianua, hospitium) registers the routes P/intrare,
+      P/inscribere, P/exire, P/tessera, P/invitationes and
+      P/invitationes/:id/revocare; it returns FALSUM if any route could
+      not be registered. Set invitatio_necessaria to make sign-up refuse
+      (403) without a valid invitation code. Set the pagina callback to
+      wrap the already-escaped page body in your own layout.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I protect my own pages and POST handlers with the ianua session?
+    <responsum symbolum="ianua_intratus ianua_custos_postis ianua_admissionis_intratus Civis" via="lib/ianua.c">In
+      a GET handler call ianua_intratus(ianua, col, pointer to a Civis,
+      pointer to a chorda csrf). It returns VERUM only when the sid
+      cookie is 43 characters, its SHA-256 is found in ianua_sessiones,
+      the session has not expired and the civis status is
+      CIVIS_ACTIVUS. On success it fills the civis (allocated in the
+      request piscina) and a CSRF token to put in your form as a field
+      named csrf; either pointer may be NIHIL. In a POST handler call
+      ianua_custos_postis(ianua, col, pointer to a Civis): it also checks
+      that Origin matches the host and that the csrf form field is
+      valid. FALSUM means refused, and you send the 403 yourself.
+      ianua_admissionis_intratus has the shape of a generic admission
+      callback (datum is the Ianua, usor gets the civis id).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I log a suspended user out of every device?
+    <responsum symbolum="ianua_sessiones_civis_delere" via="include/ianua.h">Inside
+      a scrinium transaction, call ianua_sessiones_civis_delere(ianua,
+      civis id). It deletes every session row of that civis, writes a
+      sessio.deleta record for each, and leaves other users' sessions
+      alone. It returns how many were deleted, or -1 on error. Even
+      without this, a civis whose status is no longer CIVIS_ACTIVUS
+      fails ianua_intratus on the next request, because the status is
+      checked every time.</responsum>
+  </interrogatio>
+
+</interrogationes>

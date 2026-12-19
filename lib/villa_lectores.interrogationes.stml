@@ -1,0 +1,62 @@
+<interrogationes unitas="villa_lectores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build an ssh command line for a server without going through a shell?
+    <responsum symbolum="villa_mandatum_ssh ConfiguratioSsh MandatumSsh villa_ssh_error_nomen" via="include/villa_lectores.h">Fill
+      a ConfiguratioSsh (alias from ~/.ssh/config first; hospes, usor,
+      portus, clavis are only used when alias is empty; via_moderandi is
+      the control-socket directory WITHOUT a trailing /%C, empty means
+      no multiplexing) and call villa_mandatum_ssh(cfg, imperium,
+      piscina). On successus, argumenta is a NIHIL-terminated vector
+      ready for processus_exsequi and numerus its length; spaces or
+      newlines in the remote command are safe because no local shell
+      reads them. It always sets BatchMode=yes, so ssh never prompts. A
+      refusal names its cause: no destination, empty command, control
+      path longer than VILLA_MODERANDI_TERMINUS (100 bytes once %C
+      expands to 40 characters), or too many arguments.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell whether ssh itself failed or the remote command failed?
+    <responsum symbolum="villa_exitum_discernere CausaExitus VillaExitus villa_exitus_nomen" via="lib/villa_lectores.c">Pass
+      the exit code and the whole stderr to
+      villa_exitum_discernere(codex, erratum, piscina). Exit 255 is ssh
+      complaining about itself (ssh_ipse VERUM): the stderr is scanned
+      for unknown host, connection refused, timeout, host key mismatch
+      or permission denied, else SSH_ALIUS; the decisive line, not the
+      first, is kept in causa. 127 means the remote command was not
+      found; any other non-zero is IMPERIUM_FRACTUM. A remote command
+      that itself exits 255 cannot be told apart from an ssh error. Only
+      call it when the process really ran.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse the output of one composite probe script into its parts?
+    <responsum symbolum="villa_sectiones_legere villa_sectionem_invenire SectioProbationis VILLA_MARCA_SECTIONIS villa_systemctl_legere villa_nginx_legere villa_discum_legere" via="include/villa_lectores.h probationes/fixa/villa">The
+      script prints each part between ##VILLA##name## and
+      ##VILLA##fin##code##. villa_sectiones_legere(effusio, piscina)
+      returns a Xar of SectioProbationis in output order;
+      villa_sectionem_invenire(sectiones, name) finds one or returns
+      NIHIL. Do not trust a section whose clausa is FALSUM (the stream
+      was cut or a line collided with the marker). Feed each contentum
+      to its reader: villa_systemctl_legere, villa_unitates_legere,
+      villa_nginx_legere, villa_discum_legere, villa_memoriam_legere,
+      villa_tempus_activum_legere. Each reader expects the exact flags
+      named in the header (for example --plain for list-units, -P for
+      df). All strings are copied into the piscina you pass, so the
+      process output may be freed afterwards.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a stopped or unknown service show Result=success?
+    <responsum symbolum="StatusServitii villa_systemctl_legere" via="include/villa_lectores.h">systemd
+      itself reports Result=success for a dead unit and for an unknown
+      one, and leaves ActiveEnterTimestamp empty for failed, inactive
+      and unknown units alike. The reader keeps those values verbatim
+      but you should judge by the derived flags in StatusServitii:
+      inventa (LoadState is not not-found), currit (ActiveState is
+      active) and fracta (ActiveState is failed). Properties are matched
+      by key, because systemd returns them in its own order.</responsum>
+  </interrogatio>
+
+</interrogationes>

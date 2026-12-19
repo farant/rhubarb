@@ -1,0 +1,50 @@
+<interrogationes unitas="reticulum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I LLL-reduce an integer basis and check the result?
+    <responsum symbolum="reticulum_reduce reticulum_est_reductum ReticulumStatistica" via="include/reticulum.h">Build
+      the basis as a Matrix over ANULUS_INTEGRORUM whose ROWS are the
+      vectors (matrix_ex_chorda with &quot;[1, 1, 1; -1, 0, 2; 3, 5, 6]&quot;
+      works). Call reticulum_reduce(basis, delta, piscina, pointer for
+      the reduced matrix, pointer for u, pointer for statistics); pass
+      delta NIHIL for 99/100, and u or statistica NIHIL if you do not
+      want them. u is unimodular and reduced = u * basis, so anyone can
+      verify the result without this library. Everything is exact
+      integer arithmetic, no floats. It returns FALSUM and leaves the
+      outputs untouched when the ring is not Z, the rows are dependent
+      (more rows than columns is refused at once), or delta is not in
+      (1/4, 1]. reticulum_est_reductum is an independent exact checker
+      of the LLL conditions. Scratch memory is private and destroyed;
+      only results go in your piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list all short vectors of a lattice, and know the list is complete?
+    <responsum symbolum="reticulum_enumera reticulum_formam_enumera reticulum_minimum ReticulumQuaestio ReticulumEnumeratio" via="include/reticulum.h">Fill
+      a ReticulumQuaestio: radius_quadratus (a Magnus; vectors with
+      0 &lt; |v|^2 &lt;= it), limes_servandi (how many vectors to keep; 0
+      only counts) and limes_nodorum (search tree budget; 0 means no
+      limit). Call reticulum_enumera(basis, pointer to it, piscina,
+      pointer to a ReticulumEnumeratio). Vectors are counted up to sign
+      (v and -v once, first non-zero coordinate positive) and kept in
+      canonical order: norm, then lexicographic. ALWAYS check completa:
+      when it is FALSUM the node budget ran out, numerus is only a
+      lower bound and the kept vectors are the first among those
+      found. For a Gram matrix use reticulum_formam_enumera (results in
+      the given form's coordinates). For just the shortest vector,
+      reticulum_minimum.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I find the integer relations between columns of a rational matrix?
+    <responsum symbolum="reticulum_relationes" via="include/reticulum.h">Yes.
+      reticulum_relationes(a, delta, piscina, pointer to a Matrix)
+      returns an LLL-reduced basis of the WHOLE lattice of integer x
+      with a x = 0, one relation per row, n minus rank rows (0 x n if
+      none). Every integer relation is an integer combination of these
+      rows. This is the one function that accepts a matrix over Q
+      (each row is scaled by its denominators); elsewhere a rational
+      basis or form must be scaled by the caller.</responsum>
+  </interrogatio>
+
+</interrogationes>

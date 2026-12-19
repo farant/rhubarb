@@ -1,0 +1,61 @@
+<interrogationes unitas="colloquia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list the running Claude sessions and their status?
+    <responsum symbolum="colloquia_legere Colloquium StatusColloquii" via="include/colloquia.h">colloquia_legere(via_libri,
+      m, octeti, piscina) reads the last octeti bytes of the praeconium
+      hook log at via_libri, folds the events into sessions, fills each
+      title (custom-title from /rename, else ai-title, both read from
+      the transcript tail, else the last directory name of the cwd)
+      and, if m is a Multiplexor, marks sessions whose tmux pane is
+      gone as COLLOQUIUM_CLAUSUM. Pass m NIHIL to skip tmux. It returns
+      an Xar of Colloquium, most recent first. status follows the last
+      event: SessionStart and idle_prompt OTIOSUM, UserPromptSubmit and
+      PreToolUse LABORAT, permission prompt, input request, elicitation
+      and StopFailure EXSPECTAT, Stop PERFECIT, SessionEnd CLAUSUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep session state up to date without rereading the whole log?
+    <responsum symbolum="colloquia_status_creare colloquia_status_applicare colloquia_status_legere colloquia_ex_eventibus" via="lib/colloquia.c">Create
+      a ColloquiaStatus once with colloquia_status_creare(piscina),
+      then on each tick hand only the NEW events (Xar of
+      PraeconiumEventus, in write order) to
+      colloquia_status_applicare(st, eventus); NIHIL or an empty Xar
+      does nothing and returns VERUM. Strings are copied into the
+      state's piscina, so the events may live in a scratch piscina that
+      you clear afterwards. colloquia_status_legere(st, piscina) gives a
+      snapshot Xar of Colloquium, most recent first; the Xar is in the
+      piscina you pass but its strings stay in the state's piscina.
+      colloquia_ex_eventibus is the one-shot version (create, apply,
+      read).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a session show my praeco status line instead of what it is doing?
+    <responsum symbolum="Colloquium" via="lib/colloquia.worklog.md">A
+      status event written by praeco status has no session id; it is
+      attached through its tmux pane to the most recent session that
+      was in that pane at that time. Its text wins over the derived
+      line (tool and description, notification message, or last reply)
+      until the next prompt is submitted in that session. Set it again
+      when the work changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which session is in a given tmux pane, or resume one?
+    <responsum symbolum="colloquium_panelli colloquia_mandatum_resumendi" via="include/colloquia.h">colloquium_panelli(colloquia,
+      servitor, panellus) returns the most recent session that is not
+      CLAUSUM with that pane id and server, or NIHIL. A server of -,
+      empty, or any socket path whose last component is default all
+      mean the default tmux server; after /clear the pane maps to the
+      new session. colloquia_mandatum_resumendi(sessio, via, piscina)
+      builds a shell command that attaches to (or creates) a tmux
+      session named claude- plus the first eight characters of the id
+      in that directory and runs claude --resume; run it in a login
+      shell so tmux and claude are on PATH. It returns an empty chorda
+      if the session id has characters other than letters, digits and
+      hyphen, or the path is empty.</responsum>
+  </interrogatio>
+
+</interrogationes>

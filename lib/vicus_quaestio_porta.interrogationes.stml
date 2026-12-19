@@ -1,0 +1,30 @@
+<interrogationes unitas="vicus_quaestio_porta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give vicus a $question port that runs the bin/quaestio helper?
+    <responsum symbolum="vicus_quaestio_porta vicus_quaestio_adiutoris_via VicusPortaQuaestionis" via="include/vicus_quaestio_porta.h">First
+      find the helper with vicus_quaestio_adiutoris_via(argv[0],
+      piscina): it replaces the last path part of the binary with
+      quaestio (so .../bin/vicus gives .../bin/quaestio); if argv[0]
+      has no slash or is NIHIL it returns plain quaestio, found through
+      PATH. Then vicus_quaestio_porta(via, mora_maxima_ms, piscina)
+      returns the VicusPortaQuaestionis; the path is copied. A
+      mora_maxima_ms of 0 means 180 seconds, after which the
+      helper is killed. A NIHIL piscina gives a null port (incipere
+      NIHIL).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what errors does this port report, and does it ever read the API key?
+    <responsum symbolum="vicus_quaestio_porta VicusPulsusQuaestionis" via="lib/vicus_quaestio_porta.c lib/vicus_quaestio_porta.worklog.md">It
+      never reads the key; only the helper process does. incipere fails
+      with out of memory or helper not started. While pulsing, frames
+      are read from the helper's output so far and parsed at once: a
+      malformed frame kills the helper with helper: bad frame; a helper
+      that exits without its final F frame gives helper exited without
+      answer, followed by the process error or the start of its stderr.
+      abrumpere kills the helper and reaps it. The collected text is
+      planned (quaestio_textum_planare) before it is returned.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,44 @@
+<interrogationes unitas="tintinnabulum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a notification jingle when a task finishes?
+    <responsum symbolum="tintinnabulum_creare tintinnabulum_pulsare tintinnabulum_agere concentus_agere" via="include/tintinnabulum.h include/cantuale.h">Create
+      the shared output first (concentus_creare), then
+      tintinnabulum_creare(piscina, pointer to the Cantuale book,
+      concentus, semen); book and concentus must outlive it, and
+      nothing is opened yet. On an event call
+      tintinnabulum_pulsare(t, genus) with the event kind as a chorda
+      (finis, permissio, vitium - the book's kinds). It picks a jingle
+      of that kind at random, never the same twice in a row. FALSUM
+      means the book has no jingle of that kind or the output did not
+      open. On every host tick call concentus_agere(k, nunc) FIRST,
+      then tintinnabulum_agere(t). Give the concentus at least
+      CANTUALE_NOTAE_MAXIMAE voices so one jingle never runs short.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can two notifications sound at once?
+    <responsum symbolum="tintinnabulum_pulsare tintinnabulum_sonat" via="include/tintinnabulum.h">No.
+      One at a time: while a jingle sounds a new event WAITS, and only
+      one waits - a newer one replaces it (newest wins). The jingle is
+      chosen when it starts, not when the event arrives, so a replaced
+      waiting event uses nothing up. tintinnabulum_agere starts the
+      waiting one when the current one ends. tintinnabulum_tacere(t)
+      fades its own voices, drops the waiting one, and asks the
+      concentus to close once nothing lives.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a jingle given as text instead of from the book?
+    <responsum symbolum="tintinnabulum_canere TINTINNABULUM_TEXTUS_MAXIMUS tintinnabulum_memoria" via="include/tintinnabulum.h">tintinnabulum_canere(t,
+      textus, intactus, pointer to a CantualeVitium or NIHIL). The text
+      is copied and parsed like a book song, then treated like an
+      event (starts now, or waits and replaces). It is parsed into the
+      bell's OWN arenas, which are swapped rather than grown, so the
+      caller's piscina does not grow per jingle (tintinnabulum_memoria
+      reports their bytes). FALSUM: broken text, text longer than
+      TINTINNABULUM_TEXTUS_MAXIMUS (200 bytes), or output not open -
+      then nothing changes.</responsum>
+  </interrogatio>
+
+</interrogationes>

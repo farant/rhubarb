@@ -54,6 +54,7 @@ if [ ! -x "$COMPILATOR" ]; then
     "$RADIX_DIR/tools/compilator_struere.sh" > /dev/null 2>&1 || COMPILATOR=""
 fi
 source "$RADIX_DIR/tools/caput_recens.sh"
+source "$RADIX_DIR/tools/hospes.sh"
 caput_recens_directoria "$RADIX_DIR/include"
 # compilare <fons> <obiectum> <capita_extra...> -- <vexilla...>
 #   per compilatorem: semper vocatur (ipse iudicat, identicum non
@@ -65,7 +66,7 @@ compilare () {
     local capita=()
     while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do capita+=("$1"); shift; done
     shift
-    [ -f "$obj" ] && ante="$(stat -f '%m%i' "$obj")"
+    [ -f "$obj" ] && ante="$(hospes_status "$obj")"
     if [ -n "$COMPILATOR" ]; then
         "$COMPILATOR" "$@" -c "$src" -o "$obj" || return 1
     else
@@ -74,7 +75,7 @@ compilare () {
         for c in "${capita[@]+"${capita[@]}"}"; do ! [ "$obj" -nt "$c" ] && stalum=1; done
         [ "$stalum" = "1" ] && { clang "$@" -c "$src" -o "$obj" || return 1; }
     fi
-    [ "$(stat -f '%m%i' "$obj" 2>/dev/null)" != "$ante" ] && echo "  [$nota] $(basename "$src")" >&2
+    [ "$(hospes_status "$obj")" != "$ante" ] && echo "  [$nota] $(basename "$src")" >&2
     return 0
 }
 # recentius <binarium> <obiecta...>: 0 si binarium exstat et STRICTE

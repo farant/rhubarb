@@ -1,0 +1,34 @@
+<interrogationes unitas="aedilis_silva">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the cross-run cache key on, and when is a cached extraction reused?
+    <responsum symbolum="aedilis_silva_creare aedilis_silva_extrahere Sigillum" via="lib/aedilis_silva.c">aedilis_silva_creare(piscina,
+      configuratio, radix_thesauri, &amp;praefixum, memoria_oraculi)
+      opens a thesaurus at radix_thesauri (NIHIL = no cache; if a cache
+      is asked for, praefixum must not be NIHIL or creation returns
+      NIHIL). The key is the SHA-256 of praefixum followed by the
+      source file's bytes; the caller makes praefixum from its own
+      binary and aedilis.stml, so a new aedilis or a new config misses
+      the cache. This is sound because silva extraction of a .c/.h is
+      pure in the source bytes (no IO during expansion). Within one run
+      each path is also memoized in a table, so a header is parsed once.
+      Objective-C .m files go through clang -MM instead and are never
+      put in the cache.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the include list clang itself sees for a file, to compare with silva?
+    <responsum symbolum="aedilis_silva_oraculum" via="lib/aedilis_silva.c tools/aedilis.c" imperium="bin/aedilis">Call
+      aedilis_silva_oraculum(extractor, via, piscina, &amp;directivae)
+      with an Xar of chorda you created yourself: it runs clang -MM on
+      the source (any file, .c too) through system() with a per-process
+      temporary file, and APPENDS the already-resolved, normalized
+      header paths. It returns FALSUM when clang fails. bin/aedilis
+      --differentia uses it to check silva's view against clang. If the
+      extractor was created with a memoria_oraculi directory, each
+      source's successful -MM output is stored there (file name = path
+      with / replaced by __) and reused, which is only valid within one
+      gate run on a frozen tree with the same flags.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,31 @@
+<interrogationes unitas="rivus_eventuum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read Server-Sent Events from a streaming HTTP body?
+    <responsum symbolum="rivus_eventuum_creare rivus_eventuum_adicere rivus_eventuum_finire RivusEventuumFunctio" via="include/rivus_eventuum.h">Create
+      a reader with rivus_eventuum_creare(piscina, functio, datum), where
+      functio has the shape void f(void* datum, chorda eventus, chorda
+      data). Feed bytes as they arrive with rivus_eventuum_adicere(rivus,
+      octeti, n), in chunks of any size; chunk borders may fall anywhere,
+      even between the CR and LF of one line end. Each complete event
+      calls functio once with its name (message when there was no event:
+      line) and its data (several data: lines joined with a newline). At
+      end of stream call rivus_eventuum_finire; an event not closed by an
+      empty line is dropped, as the WHATWG rules say.
+      rivus_eventuum_numerus counts events dispatched so far. The library
+      does no I/O.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep the eventus and data chordae my callback receives?
+    <responsum symbolum="RivusEventuumFunctio" via="lib/rivus_eventuum.worklog.md">Not
+      as given. They point into the reader's own builders and are invalid
+      once the callback returns (the next feed reuses that memory). Copy
+      whatever you keep into your own piscina inside the callback. Note
+      also that id:, retry: and unknown fields are ignored, a comment
+      line starting with a colon is skipped, an empty line with no data:
+      before it dispatches nothing, and the event name resets after every
+      dispatch.</responsum>
+  </interrogatio>
+
+</interrogationes>

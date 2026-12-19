@@ -1,0 +1,34 @@
+<interrogationes unitas="mundus_mappa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see a level's walk table as a picture, to place props by coordinates?
+    <responsum symbolum="mundus_mappa_pingere MundusMappaNota mundus_solum_attingere" imperium="bin/mundus mappa apps/mundus/loci/clearing.stml -o build/mappa.png">From
+      the shell: bin/mundus mappa DISPOSITIO -o out.png (add -nudus for
+      the bare level without props); it also prints walkable and
+      reached cell counts and a legend of the props. In code: call
+      mundus_mappa_pingere(s, attingibiles, notae, notarum, &amp;exitus,
+      piscina). attingibiles is the visa array from
+      mundus_solum_attingere (NIHIL marks nothing); notae are dots with
+      a number (0 to 9999) at world x z, NIHIL allowed only when
+      notarum is 0, and a note outside the table is not drawn. The
+      result is an opaque RGBA Imago whose pixels live in the piscina.
+      It returns FALSUM and leaves exitus untouched for NIHIL s, exitus
+      or piscina, or an empty table (a failed allocation exits the
+      process: piscina_allocare).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do the colours and the numbers in the margin of the map mean?
+    <responsum symbolum="MUNDUS_MAPPA_PIXELA_PER_CELLAM MUNDUS_MAPPA_MARGO" via="include/mundus_mappa.h">Each
+      cell is MUNDUS_MAPPA_PIXELA_PER_CELLAM (4) pixels; x runs right
+      and z runs down, like the table. Walkable ground is green,
+      brighter with height (lowest dark, highest yellow); walkable but
+      not reached (when attingibiles is given) is pink; water blue;
+      solid dark grey; nothing is white paper. A thin grid line falls
+      every 4 world units and a thicker one every 16; the top and left
+      margins (MUNDUS_MAPPA_MARGO, 16 pixels) carry the world
+      coordinate every 8 units, so a point read off the picture can be
+      written straight into a layout's locus attribute.</responsum>
+  </interrogatio>
+
+</interrogationes>

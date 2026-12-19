@@ -1,6 +1,6 @@
-/* horologium_instrumentum.h - quae bin/horologium AGIT: tempus nunc,
- * differentia, comparatio, quotiens numerorum decimalium.
- * tools/horologium.c solum horologium legit et exitum scribit; omnia
+/* horologium_instrumentum.h - quae bin/ferramenta horologium AGIT:
+ * tempus nunc, differentia, comparatio, quotiens numerorum decimalium.
+ * tools/ferramenta.c solum horologium legit et exitum scribit; omnia
  * hic probantur.
  *
  * CUR: scripta suitarum tempus per 'perl -MTime::HiRes' legebant et

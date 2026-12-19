@@ -1,0 +1,79 @@
+<interrogationes unitas="horreum_cliens">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I upload and download an object, blocking?
+    <responsum symbolum="horreum_ponere horreum_capere horreum_inspicere horreum_delere HorreumObjectum HorreumError" via="include/horreum_cliens.h">Open
+      the store with horreum_ex_tabella (horreum.h), then
+      horreum_ponere(h, situla, clavis, corpus, NIHIL, &ob, &e,
+      piscina) and horreum_capere(h, situla, clavis, NIHIL, &corpus,
+      &ob, &e, piscina). Each returns VERUM on success; on FALSUM read
+      e.genus, e.codex and e.nuntius. ob (it may be NIHIL) gets the
+      ETag without quotes, size, time and metadata. horreum_inspicere is
+      a HEAD and horreum_delere a DELETE. Transient errors are retried
+      (3 attempts, 200 ms base, exponential with jitter, Retry-After
+      honoured) and every attempt is signed afresh. horreum_capere keeps
+      the body in memory and refuses one larger than
+      HTTP_LECTOR_CORPUS_MAXIMUM (16,000,000 bytes, not 16 MiB) as
+      HORREUM_MALUM; use horreum_capere_in_filum for big objects. The
+      library never writes to a log or stdout.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I upload or download a large file without holding it all in memory?
+    <responsum symbolum="horreum_ponere_ex_filo horreum_capere_in_filum HorreumFiliOptiones horreum_partis_mensura" via="lib/horreum.worklog.md">horreum_ponere_ex_filo(h,
+      situla, clavis, via, NIHIL, NIHIL, &ob, &e, piscina) sends one PUT
+      when the file fits in a part and a multipart upload of equal parts
+      otherwise (horreum_partis_mensura: default 16 MiB, at least 5 MiB,
+      whole MiB, at most 10000 parts), each part read into its own
+      temporary piscina; on a final failure it aborts the upload so
+      nothing is left orphaned. horreum_capere_in_filum does a HEAD,
+      then GETs 8 MiB ranges with If-Match on that ETag into a temp
+      file in the same directory, checks the size (and md5 for a
+      single-part ETag), and only then renames it onto via; on any
+      failure the temp is deleted and an existing destination is left
+      untouched.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test code that uses horreum without a network or real sleeps?
+    <responsum symbolum="horreum_cliens_parare HorreumClientisOptiones HttpVectura horreum_vectura_ordinaria" via="probationes/probatio_horreum_cliens.c probationes/horreum_simulacrum.h">Fill
+      a HorreumClientisOptiones: vectura.exsequi is your fake transport
+      (the suite uses the fake S3 in probationes/horreum_simulacrum.h),
+      nunc your clock, dormire your sleep, semen a fixed seed, and
+      conatus_maximi / mora_basis_ms if the defaults (3, 200 ms) do not
+      suit. Call horreum_cliens_parare(h, &optiones, piscina) once; the
+      state lives in that piscina, which must outlive every later call.
+      Zero fields mean defaults (horreum_vectura_ordinaria, time(),
+      nanosleep). parare also lets the clock offset learned from a
+      RequestTimeTooSkewed reply persist across calls; without it each
+      call rebuilds defaults and forgets the offset.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does iam_nostrum mean on a successful put or multipart complete?
+    <responsum symbolum="HorreumExitus HorreumObjectum horreum_mp_perficere horreum_exsequi" via="lib/horreum.worklog.md">That
+      the request was retried and the final reply looked like a
+      failure, but a HEAD showed the object is the one we wrote. For a
+      conditional put, a 412 on any attempt after the first triggers a
+      HEAD comparing x-amz-meta-horreum-sha256 with our body hash; for
+      horreum_mp_perficere, a NoSuchUpload after a retry triggers a
+      HEAD comparing the ETag with the expected multipart ETag. Equal
+      means success with iam_nostrum set; otherwise you get the real
+      HORREUM_CONDITIO or HORREUM_ABEST. A 412 on the first attempt
+      sends no HEAD.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list every key under a prefix?
+    <responsum symbolum="horreum_enumerare HorreumEnumerandi HorreumPagina" via="tools/horreum.c">horreum_enumerare
+      returns one page. Put praefixum (and delimitator if you want
+      common prefixes, which come back in praefixa_communia) in a
+      HorreumEnumerandi, call it, then copy pagina.signum_proximum into
+      signum_continuationis and call again while pagina.truncata is
+      set and signum_proximum is not empty; tools/horreum.c does
+      exactly this loop. magnitudo_paginae 0 means 1000. Unfinished
+      multipart uploads do not appear in listings: find them with
+      horreum_mp_pendentes and clear them with horreum_mp_abicere.</responsum>
+  </interrogatio>
+
+</interrogationes>

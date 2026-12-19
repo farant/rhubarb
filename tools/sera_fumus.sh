@@ -51,9 +51,9 @@ sera_dimittere; [ ! -d "$S" ] && [ -z "${SERA_TENTA:-}" ]; credo $? "dimittere: 
 
 echo "--- II. tenta a tenente vivo ---"
 mkdir "$S"; echo "$RADIX" > "$S/radix"; sleep 60 & HOLD=$!; echo "$HOLD" > "$S/pid"
-t0=$(date +%s)
+t0=$SECONDS
 out=$( (sera_capere "$S" 2) 2>&1 ); rc=$?
-t1=$(date +%s)
+t1=$SECONDS
 [ "$rc" -eq 1 ]; credo $? "capere tenta: 1 (rc $rc)"
 [ $((t1 - t0)) -le 5 ]; credo $? "capere tenta: intra V s ($((t1 - t0)) s)"
 echo "$out" | grep -q "pid $HOLD"; credo $? "nuntius tenentem nominat (pid $HOLD)"

@@ -1,0 +1,39 @@
+<interrogationes unitas="admonitiones_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do notifications from the colloquia log get into the vicus notification center?
+    <responsum symbolum="AdmonitionumSequax admonitiones_sequacem_initiare admonitiones_sequi admonitiones_montare" via="lib/vicus_applicatio.c lib/admonitiones_visus.worklog.md">Two
+      parts share one Admonitiones index. The follower:
+      admonitiones_sequacem_initiare(&amp;s, piscina, index, via,
+      octeti_initiales) fills the index from the last octeti_initiales
+      bytes of the log at via, then each pulse admonitiones_sequi(&amp;s,
+      &amp;recentissima) reads new events (praeconium_legere_ab) and
+      returns how many notifications it added (0 = nothing new), with
+      recentissima set to the newest one's id. The center pane:
+      admonitiones_montare(m, piscina, intern, repo, id, index, agere,
+      agere_ctx, latitudo, altitudo, systemata) mounts the branch from
+      apps/admonitiones/organum.stml (0 for latitudo / altitudo = the
+      default size). vicus creates the index at build time but starts
+      the follower only from the real app, so tests never read the live
+      log. After each pulse s.eventus holds ALL events read that pulse
+      (also non-notification ones such as status), valid until the next
+      call.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do the keys in the notification center do, and which marks survive a restart?
+    <responsum symbolum="admonitiones_lectas_notare_ad AdmonitionisActio" via="include/admonitiones_visus.h lib/admonitiones_visus.worklog.md">j
+      and k move the selection, [ and ] page, x marks the selected one
+      read, X marks all read, Enter or a double click calls the agere
+      port (the AdmonitionisActio given at mount; vicus uses it to jump
+      to the session) and marks it read, r shows or hides read ones
+      (hidden by default), Esc closes the pane. The selection is stored
+      as the notification ID, not a row index, because indices shift
+      whenever a newer one arrives. Only X persists: it writes a time
+      watermark to the root field admonitiones_lectae_ad, and vicus
+      re-applies it at startup with admonitiones_lectas_notare_ad(index,
+      tempus), which marks everything not newer than tempus (ms) read and
+      returns the count. A single x is in memory only.</responsum>
+  </interrogatio>
+
+</interrogationes>

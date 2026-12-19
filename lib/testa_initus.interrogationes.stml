@@ -1,0 +1,46 @@
+<interrogationes unitas="testa_initus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I map the phone window to our pixel canvas and blit a frame?
+    <responsum symbolum="testa_geometriam_computare testa_geometriam_in_area testa_pixela_transferre TestaGeometria" via="include/testa_initus.h">Call
+      testa_geometriam_computare(fenestra_latitudo, fenestra_altitudo,
+      scala, &amp;g): our size is the window divided by the integer
+      scale (floor) and the remainder becomes a centred margin. It
+      returns FALSUM if scala is below 1 or the window is smaller than
+      the scale. When system bars eat part of the window use
+      testa_geometriam_in_area with the content rectangle x0, y0, x1,
+      y1 (half open); the bars become margin. Then
+      testa_pixela_transferre(tabula, &amp;g, destinatio, gradus,
+      color_marginis) scales the TabulaPixelorum nearest-neighbour into
+      the window buffer (gradus = pixels per buffer row) and fills the
+      margin with the colour.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn Android or iOS touches into our mouse-style events?
+    <responsum symbolum="testa_tactum_vertere testa_actio_ex_phase TestaTactusCrudus TestaTactus" via="include/testa_initus.h">Copy
+      the platform event into a TestaTactusCrudus (action, pointers up
+      to TESTA_INDICATORES_MAXIMI, positions, time in ms, history) and
+      call testa_tactum_vertere(&amp;status, &amp;crudus, &amp;g,
+      &amp;ev); VERUM means ev is filled and should be delivered. Only
+      the first finger drives; others are ignored. The exempla buffer
+      in TestaTactus is a view valid until the next call. On iOS,
+      first turn each UITouch phase into an action with
+      testa_actio_ex_phase(phasis, activi_ante, activi_post); -1 means
+      deliver nothing. The file has no NDK or UIKit headers so all of
+      this runs in host tests.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn text from the on-screen keyboard into events?
+    <responsum symbolum="testa_textum_eventus testa_clavem_eventus" via="include/testa_initus.h">testa_textum_eventus(octeti,
+      mensura, tempus, eventus, maximus) splits the UTF-8 at newlines:
+      each piece becomes a committed TEXTUS event (origin SCRIPTA) and
+      each newline a REDITUS key press. It returns how many events it
+      filled, at most maximus, dropping the rest. The events point into
+      octeti, so keep the bytes alive until the events are handled. For
+      a single command key such as iOS deleteBackward use
+      testa_clavem_eventus(clavis, tempus, &amp;ev).</responsum>
+  </interrogatio>
+
+</interrogationes>

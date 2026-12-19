@@ -1,0 +1,59 @@
+<interrogationes unitas="differentia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print a unified diff of two texts?
+    <responsum symbolum="differentia_linearum differentia_unificata DifferentiaLinearum" via="probationes/probatio_differentia.c">Call
+      differentia_linearum(piscina, a, b) with the two texts as chorda;
+      it splits both on '\n', interns the lines into a private
+      internamentum in your piscina (the global table is untouched) and
+      returns a DifferentiaLinearum, or NIHIL when memory ran out. Then
+      differentia_unificata(piscina, d, titulus_a, titulus_b, 3) gives
+      the classic ---/+++/@@ text with 3 lines of context; hunks whose
+      context touches merge. An empty chorda back means there is no
+      difference. Everything lives in the piscina, so it dies with it.
+      The hunk numbers match diff -U (the tests were transcribed from
+      real diff -U runs); only the no-newline marker is Latin.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I diff something that is not lines, like tokens or nodes?
+    <responsum symbolum="differentia_seriei DifferentiaTractus DifferentiaGenus" via="include/differentia.h">Call
+      differentia_seriei(piscina, a, numerus_a, b, numerus_b) with two
+      arrays of pointers. Equality is POINTER identity, never content,
+      so intern the elements first (internamentum) or otherwise make
+      equal things share one address. It returns a Xar of
+      DifferentiaTractus runs in order (IDEM, DELETA, ADDITA), or NIHIL
+      when memory ran out. Each run carries index_a, index_b and
+      numerus; both indices are always valid (for a DELETA run index_b
+      is where it would sit in B). In a change block DELETA always comes
+      before ADDITA and neighbouring runs are never the same genus.
+      differentia_summa(tractus) counts additae and deletae for a
+      '+N -M' summary.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a big diff come out as delete-everything then add-everything?
+    <responsum symbolum="differentia_seriei" via="lib/differentia.worklog.md">The
+      algorithm is Myers O(ND), which gives the minimum edit script,
+      but when the middle difference needs more than 2048 steps it
+      gives up and returns the trivial script (all of A deleted, all of
+      B added). The partition invariant still holds (IDEM+DELETA cover
+      A, IDEM+ADDITA cover B); only minimality is lost. The reason is
+      that the traceback memory grows quadratically with the number of
+      steps, and a diff that large is unreadable anyway. Common prefix
+      and suffix are trimmed first, so the limit counts only the
+      changed region.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are "abc" and "abc\n" reported as different lines?
+    <responsum symbolum="DifferentiaLinearum" via="lib/differentia.worklog.md">Line
+      identity includes the '\n', so a last line without a final
+      newline differs from the same text with one; GNU diff agrees and
+      prints the no-newline marker. The display lines in lineae_a and
+      lineae_b are stored without '\n', and a_sine_fine / b_sine_fine
+      say whether each text lacked the final newline. An empty text has
+      NO lines, while "\n" alone is one empty line.</responsum>
+  </interrogatio>
+
+</interrogationes>

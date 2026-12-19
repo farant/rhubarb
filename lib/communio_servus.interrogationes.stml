@@ -1,0 +1,65 @@
+<interrogationes unitas="communio_servus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stand up a communio sync server and register a device by hand?
+    <responsum symbolum="communio_servum_creare communio_membrum_addere communio_apparatum_addere communio_servum_montare communio_servum_destruere communio_tesseram_facere" via="probationes/probatio_communio_servus.c">communio_servum_creare(piscina,
+      volumen, cives, nunc_ms) creates the registry tables in the
+      server's volume (nunc_ms NIHIL = real clock). Add the person to a
+      space with communio_membrum_addere (repeating is VERUM with no new
+      act). The device mints its own token with
+      communio_tesseram_facere and shows only the digest; the
+      administrator registers that 64-hex digest with
+      communio_apparatum_addere(servus, civis, spatium, titulus,
+      digestum, id_exitus), which fails if the person is not active,
+      not a member, or the digest is bad or already used; id_exitus
+      needs MONETA_ULID_MENSURA bytes. The token itself is never
+      stored. communio_servum_montare adds the /communio/ routes; call
+      communio_servum_destruere BEFORE hospitium_destruere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the sync protocol look like on the wire?
+    <responsum symbolum="communio_servum_montare COMMUNIO_ACTA_MAXIMA" via="include/communio_servus.h">Every
+      route is under /communio/ with a Bearer token (401 without). POST
+      /communio/apparatus binds the device's replica (409 if another);
+      POST /communio/massae/desunt asks which blobs are missing; PUT and
+      GET /communio/massae/:sigillum move blobs (413 above 16 MiB, 400
+      if the SHA-256 does not match). POST /communio/acta takes up to CC
+      acts, imports in order and stops at the first refused one
+      (hora-futura, conflictus, massa-deest, invalidum). GET
+      /communio/acta?post=N returns acts from OTHER devices of the same
+      space, a cursor, plura, the named blobs and the server
+      incarnation; adding mora=S (at most XXV s) long-polls until
+      another device pushes or S seconds pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does sign-in by email work on the server?
+    <responsum symbolum="communio_epistulam_permittere communio_aditum_petere communio_aditum_confirmare communio_servum_epistularium_ponere" via="lib/communio_servus.worklog.md">Allow
+      an address with communio_epistulam_permittere(servus, epistula,
+      civis, spatium). The device posts /communio/intrare with address,
+      token digest and title and gets 202 with an aditus id
+      whether the address is allowed or not (400 only for a malformed
+      body or address, 429 when rate-limited), after a fixed delay
+      (COMMUNIO_INTRARE_MORA_MS) so the two cannot be told apart. For an
+      allowed address a mail with an VIII-character code and a link is
+      sent (only SHA-256 of each is stored); the aditus lives XV
+      minutes, works once and allows V code attempts. Confirm by code
+      (POST /communio/confirmare) or by the link, whose GET only shows
+      a Sign in button, because mail scanners prefetch links; only the
+      form POST registers the device. Without an epistularius no mail
+      is sent and stderr says so.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I revoke a lost phone?
+    <responsum symbolum="communio_apparatum_revocare communio_epistulam_revocare communio_apparatus_enumerare">Yes:
+      communio_apparatum_revocare(servus, id). A revoked device never
+      verifies again, but its acts stay. communio_epistulam_revocare
+      only refuses NEW sign-ins for that address; devices already
+      registered must be revoked separately. communio_apparatus_enumerare
+      lists devices in registration order and never returns the
+      digest.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,27 @@
+<interrogationes unitas="tls_tls13">
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use the TLS 1.3 client without going through tls.h?
+    <responsum symbolum="tls_tls13_connectere tls_connectere TlsVectura" via="include/tls_tls13.h include/tls.h">No.
+      tls_tls13 is an internal backend that only lib/tls.c includes;
+      each function has the contract of the tls.h function of the same
+      name without 'tls13'. It is already the house default: with no
+      vectura in TlsOptiones and no RHUBARB_TLS variable, tls.c picks
+      TLS_VECTURA_TLS13. Use tls_connectere or tls_incipere and read
+      tls_versio (0x0304 for 1.3, 0x0303 after a fallback to 1.2).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I refuse servers that only speak TLS 1.2?
+    <responsum symbolum="tls_tls13_solum_1_2 tls_tls13_tcp_relinquere TlsOptiones" via="include/tls.h lib/tls_tls13.worklog.md">Set
+      sine_descensu = VERUM in TlsOptiones. Normally, when the server
+      answers with a 1.2 ServerHello or a protocol_version alert, the
+      1.3 backend reports solum_1_2, hands its TcpConnexio back unclosed
+      (tls_tls13_tcp_relinquere) and tls.c finishes on BearSSL TLS 1.2
+      on the same socket, checking the DOWNGRD marker. With sine_descensu
+      the handshake fails instead with TLS_ERROR_HANDSHAKE. The other
+      flag, descensus_coactus, is for tests only: it skips the 1.3
+      attempt to exercise the downgrade check.</responsum>
+  </interrogatio>
+
+</interrogationes>

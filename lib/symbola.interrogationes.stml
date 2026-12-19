@@ -1,0 +1,52 @@
+<interrogationes unitas="symbola">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list the functions defined in a Mach-O binary?
+    <responsum symbolum="tabula_symbolorum_ex_macho symbola_obtinere_functiones symbolum_nomen symbolum_addressa symbola_error_recens" via="include/symbola.h probationes/probatio_symbola.c">Open
+      the image with macho.h, then tabula_symbolorum_ex_macho(macho,
+      piscina); it returns NIHIL when there is no LC_SYMTAB or the
+      tables run past the file, and symbola_error_recens() then gives
+      the reason (a static string, not yours to free). Call
+      symbola_obtinere_functiones(tabula, &amp;numerus, piscina) for an
+      array of Symbolum pointers, and for each use symbolum_nomen(sym,
+      piscina) and symbolum_addressa(sym). Names are zero-copy into the
+      binary's string table, so they live only as long as the piscina
+      that holds the file; copy them with chorda_transcribere to keep
+      them longer.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I point it at /bin/ls or another universal (fat) binary?
+    <responsum symbolum="macho_aperire macho_filum_aperire macho_filum_numerus_imago macho_filum_imago" via="lib/macho.c">Not
+      through macho_aperire: when the file holds more than one image it
+      prints an error and EXITS the process instead of returning NIHIL.
+      Open it with macho_filum_aperire, check
+      macho_filum_numerus_imago, and take one architecture with
+      macho_filum_imago(filum, index), which returns NIHIL for a bad
+      index. Then pass that MachO to tabula_symbolorum_ex_macho.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does symbolum_est_functio miss some functions or report data?
+    <responsum symbolum="symbolum_est_functio symbolum_numerus_sectionis symbolum_genus" via="lib/symbola.c">Mach-O
+      does not mark functions, so it is a heuristic: a symbol counts as
+      a function only when it is not debug, not undefined, its type is
+      SYMBOLUM_TYPE_SECT and its section number is exactly 1 (usually
+      __TEXT,__text). Code in other sections is missed. The header also
+      mentions a leading underscore rule, but the code does not check
+      the name. For your own rule use symbolum_genus (mask with
+      SYMBOLUM_TYPE_MASK) and symbolum_numerus_sectionis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn an address back into a symbol name?
+    <responsum symbolum="symbolum_invenire_per_addressa symbolum_invenire" via="include/symbola.h">symbolum_invenire_per_addressa(tabula,
+      addressa, piscina) does a linear search for a symbol whose
+      address is EXACTLY equal; it does not find the nearest symbol
+      below, so an address inside a function returns NIHIL. By name,
+      symbolum_invenire(tabula, _main, piscina) is also linear and
+      returns the first match; remember the leading underscore of C
+      names in Mach-O.</responsum>
+  </interrogatio>
+
+</interrogationes>

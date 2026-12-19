@@ -1,0 +1,44 @@
+<interrogationes unitas="coloratio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get syntax-highlight colours for a page of text?
+    <responsum symbolum="coloratio_creare_ex_tabula coloratio_ponere_regulas coloratio_computare coloratio_obtinere TabulaCharacterum" via="lib/coloratio.c probationes/probatio_coloratio.c">Create
+      it from the character grid with
+      coloratio_creare_ex_tabula(piscina, &amp;tabula) so the dimensions
+      match, set rules with coloratio_ponere_regulas(col,
+      COLORATIO_REGULA_COMMANDA | COLORATIO_REGULA_STML |
+      COLORATIO_REGULA_SPUTNIK) (a new Coloratio starts with no rules),
+      then coloratio_computare(col, &amp;tabula). Read the result per
+      cell with coloratio_obtinere(col, linea, columna), which returns a
+      ColoratioIndex (COLORATIO_DEFALTA, COMMANDUM, TAGUM, CLAVIS, and so
+      on) and COLORATIO_DEFALTA for out-of-range cells. The indices are
+      semantic; the theme maps them to real colours. Coloratio only
+      computes, it never draws.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is my highlighting garbage or crashing after the grid was resized?
+    <responsum symbolum="coloratio_computare coloratio_creare" via="lib/coloratio.c">coloratio_computare
+      loops over the tabula's own altitudo and writes status_lineae and
+      indices for every row without checking them against the
+      Coloratio's latitudo and altitudo. A Coloratio created for a
+      smaller grid is overrun. Recreate it (coloratio_creare_ex_tabula)
+      whenever the TabulaCharacterum changes size; the old one stays in
+      the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the line state do and how are $commands decided?
+    <responsum symbolum="StatusLinea coloratio_obtinere_status_lineae coloratio_ponere_registrum" via="include/coloratio.h">computare
+      runs two passes: first it records the state at the END of each
+      line (normal, inside a sputnik block, other STML, a multi-line
+      string, a block comment), then it colours each line starting from
+      the previous line's state, so blocks spanning lines colour
+      correctly. coloratio_obtinere_status_lineae(col, linea) returns
+      that end-of-line state. For $words (only with COLORATIO_REGULA_COMMANDA on): with no registry every $word
+      is coloured COMMANDUM; after coloratio_ponere_registrum(col, reg)
+      with a non-NIHIL RegistrumCommandi only registered commands
+      are.</responsum>
+  </interrogatio>
+
+</interrogationes>

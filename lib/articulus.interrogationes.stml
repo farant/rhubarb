@@ -1,0 +1,37 @@
+<interrogationes unitas="articulus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is an Articulus and who fills it in?
+    <responsum symbolum="Articulus ArticulusSectio ArticulusClausula ArticulusNota ArticulusAdiunctum" via="include/articulus.h include/vicipaedia.h">Plain
+      data for one web article in the house shape: no network, no UI.
+      Site adapters (vicipaedia.h) fill it and the navigator pages
+      through it. An Articulus has titulus, fons (canonical URL) and an
+      Xar of ArticulusSectio; section 0 is the lead (empty titulus).
+      Each section has an ancora (the section id), an Xar of
+      ArticulusClausula and an Xar of ArticulusAdiunctum (side boxes
+      such as an infobox). A clausula has a genus (TITULUS with gradus
+      2 to 6, PARAGRAPHUS, INDEX with gradus = nesting depth, CITATIO,
+      PAR = key/value, FIGURA = caption plus image URL in clavis), its
+      own plain UTF-8 textus, and notae: links, italic and bold given
+      as byte ranges [initium, finis) INTO that clausula's textus, with
+      scopus holding the absolute URL for a link.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell whether two fetched versions of an article differ?
+    <responsum symbolum="articulus_sigillum articulus_canonicum SIGILLUM_HEX_MENSURA" via="lib/articulus.c lib/navigator_bibliotheca.c">Call
+      articulus_sigillum(articulus, hex) for each version, with hex a
+      buffer of at least SIGILLUM_HEX_MENSURA (65) characters; it writes
+      the lowercase hex SHA-256 of the canonical form. Equal strings
+      mean equal content. The canonical form covers titles, sections,
+      clausulae, notae and side boxes in order, with every field length
+      prefixed, but NOT fons, so the same page under another URL hashes
+      the same. To see the form itself call
+      articulus_canonicum(articulus, piscina): it returns a chorda in
+      the arena (one line per element, starting A, S, K, N or D). The
+      form is never stored, always recomputed, so it may change between
+      versions of the library; do not persist it and compare later. A
+      NIHIL articulus gives an empty form.</responsum>
+  </interrogatio>
+
+</interrogationes>

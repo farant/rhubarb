@@ -9,11 +9,11 @@
 # strepitaret et negligere doceret. Exclusiones pinnatae ab ipso
 # CLI tacentur (exempta -> stderr, ordines nulli).
 
-# bin/json: instrumentum domus (olim jq); absens -> FILE vacuum,
+# bin/ferramenta: instrumentum domus (olim jq); absens -> FILE vacuum,
 # uncus tacet (fabrica-celer.sh absentiam semel per sessionem nuntiat)
-JSON="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/json"
+FERRAMENTA="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/ferramenta"
 INPUT=$(cat)
-FILE=$(printf '%s' "$INPUT" | "$JSON" legere tool_input.file_path)
+FILE=$(printf '%s' "$INPUT" | "$FERRAMENTA" json legere tool_input.file_path)
 
 case "$FILE" in
     *.c|*.h) ;;
@@ -46,7 +46,7 @@ ROWS=$(printf '%s\n' "$OUT" | awk -F'\t' \
 N=$(printf '%s\n' "$ROWS" | wc -l | tr -d ' ')
 CAPUT=$(printf '%s\n' "$ROWS" | head -6)
 
-"$JSON" condere "hookSpecificOutput.hookEventName=PostToolUse" \
+"$FERRAMENTA" json condere "hookSpecificOutput.hookEventName=PostToolUse" \
         "hookSpecificOutput.additionalContext=FORMATOR (uncus post-editionem, relatio sola): $N divergentiae fixabiles in $REL:
 $CAPUT
 Emendatio: ./silva/formator.sh $REL -scribere (regulae: project-specs/formator-regulae.md)"

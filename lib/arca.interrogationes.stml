@@ -1,0 +1,66 @@
+<interrogationes unitas="arca">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I back up a volumen into the bucket?
+    <responsum symbolum="arca_volumen_sigillare ArcaSitula ArcaRelatio" via="include/arca.h">Fill
+      an ArcaSitula (horreum, situla, arca, anulus, opus) and call
+      arca_volumen_sigillare(s, volumen, via_memoriae, relatio, causa,
+      piscina). One call seals everything new since the last run: acts
+      go up in segments (at most about 7 MiB of plain text each), then
+      the blobs those acts name, each blob under its keyed name and
+      only if it is not there yet. via_memoriae is the local record of
+      where the stream ended (NIHIL = none); it is only trusted when
+      the bucket listing agrees, otherwise the listing wins and the
+      record is rewritten. Nothing new means nothing is written.
+      FALSUM leaves what was already put in place and the next run
+      carries on; causa names an object title or step, never a secret.
+      The volumen is only read, and only ONE sealer per volumen is
+      assumed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a volumen back out of the bucket?
+    <responsum symbolum="arca_volumen_restituere arca_volumen_restituere_sine_imagine" via="lib/arca.worklog.md">Call
+      arca_volumen_restituere(s, replica, incarnatio, via_exitus,
+      relatio, causa, piscina) with a via_exitus that does NOT exist
+      yet; an empty incarnatio means the newest one of that replica.
+      It takes the newest snapshot the stream covers, applies the
+      segments past it, fetches and checks every empty blob, then marks
+      a NEW incarnation (same replica). It builds beside the target as
+      VIA.restituens and renames at the end; on FALSUM neither file is
+      left. The bucket is never written. A damaged snapshot is a
+      refusal, not a silent fallback: use
+      arca_volumen_restituere_sine_imagine to rebuild from segments
+      alone, which loses tables outside the acts and is not
+      column-equal for some NULL columns (stated in arca.h).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that a backup is actually good?
+    <responsum symbolum="arca_volumen_verificare arca_volumen_acta_comparare arca_volumen_status ArcaVitium" via="include/arca.h">arca_volumen_verificare(s,
+      replica, specimen, inspectio, vitia, causa, piscina) opens every
+      segment of the newest incarnation and checks every named blob
+      exists; specimen above 0 also downloads that many random blobs
+      and snapshots and opens them. Look at BOTH results: FALSUM means
+      the check itself could not run (causa says why); VERUM with a
+      non-empty vitia Xar (ArcaVitium, capped at ARCA_VITIA_MAXIMA)
+      means problems were found. arca_volumen_acta_comparare restores
+      the acts into a scratch file and compares them column by column
+      with the live volumen. arca_volumen_status only lists (no anulus
+      needed) and gives the stream end and times of the newest segment
+      and snapshot. Verify cannot see a deleted LAST segment.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does each incarnation's stream start again from act 1?
+    <responsum symbolum="arca_volumen_sigillare arca_volumen_restituere" via="include/arca.h">So
+      that a stream is enough on its own: a restore never needs an
+      older incarnation. After a restore the new incarnation seals all
+      the acts again from act 1, but the blobs are already in the
+      bucket, so they cost only a HEAD each. Sealing also refuses an
+      empty stream when the bucket already holds a NEWER incarnation of
+      the same replica, and refuses a volumen whose last act does not
+      match the bucket's last segment (a different history).</responsum>
+  </interrogatio>
+
+</interrogationes>

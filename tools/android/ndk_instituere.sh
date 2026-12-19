@@ -11,14 +11,15 @@
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
 . tools/android/ndk_fixum.sh
+. tools/hospes.sh
 
 verificare () {
     local m s1 s256
-    m=$(stat -f %z "$1" 2>/dev/null) || { echo "ndk: $1 legi nequit" >&2; return 2; }
+    m=$(hospes_mensura "$1") || { echo "ndk: $1 legi nequit" >&2; return 2; }
     [ "$m" = "$NDK_MAGNITUDO" ] || { echo "ndk: magnitudo $m != $NDK_MAGNITUDO (fixum)" >&2; return 2; }
-    s1=$(shasum -a 1 "$1" | cut -d' ' -f1)
+    s1=$(tools/sigillum.sh -1 -nudum "$1")
     [ "$s1" = "$NDK_SHA1" ] || { echo "ndk: sha1 $s1 != $NDK_SHA1 (manifestum Google)" >&2; return 2; }
-    s256=$(shasum -a 256 "$1" | cut -d' ' -f1)
+    s256=$(tools/sigillum.sh -nudum "$1")
     [ "$s256" = "$NDK_SHA256" ] || { echo "ndk: sha256 $s256 != $NDK_SHA256 (fixum nostrum)" >&2; return 2; }
     return 0
 }

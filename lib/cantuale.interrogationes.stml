@@ -1,0 +1,48 @@
+<interrogationes unitas="cantuale">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pick a random "finis" jingle that is not the one I just played?
+    <responsum symbolum="cantuale_ordinarium cantuale_eligere Cantio Cantuale" via="include/cantuale.h">Load
+      the shipped book with cantuale_ordinarium(piscina, &amp;liber,
+      &amp;vitium) (embedded in the binary; FALSE only if the committed
+      book is broken or memory runs out). Then
+      cantuale_eligere(&amp;liber, genus, &amp;sors, vitanda) with genus
+      "finis" and vitanda = the Cantio you returned last time (NIHIL the
+      first time). It picks with equal odds among the jingles carrying
+      that tag and skips vitanda when another candidate exists; it
+      returns NIHIL if no jingle has the tag. The randomness comes from
+      your Sors, so tests are deterministic. To play it, set
+      tenere = !c-&gt;intactus and pass c-&gt;cantilena to
+      cantus_iussa_parare. The book's strings live in the piscina you
+      gave, so keep it alive while you use the book.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does one bad jingle make the whole book fail to load?
+    <responsum symbolum="cantuale_legere CantualeVitium CANTUALE_NOTAE_MAXIMAE" via="lib/cantuale.worklog.md">On
+      purpose: a notification that only fails when it fires is the
+      failure this avoids. cantuale_legere checks every text with
+      cantus_legere, every @preset name, and the note count (1 to
+      CANTUALE_NOTAE_MAXIMAE, 32) at load. On failure CantualeVitium
+      has the jingle's titulus (empty when the STML itself is broken),
+      an offset into THAT jingle's text, and a Latin causa. For an
+      unknown preset the offset points at the '@'. 32 is a host limit,
+      not a musical one: each note claims a voice up front, so a host
+      with a fixed mixer can size it once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does a jingle entry look like in cantuale.stml?
+    <responsum symbolum="cantuale_legere" via="cantuale.stml include/cantuale.h">A
+      cantilena element with titulus (a-z, 0-9, _; unique in the
+      book), genera (space-separated tags such as permissio, finis,
+      vitium, laetus, gravis; may be empty, then it is found only by
+      title via cantuale_invenire), an optional intactus flag, and the
+      MML in a RAW element textus! so the octave signs need no
+      escaping. Raw content is verbatim: an escaped entity there would
+      reach the MML reader as literal characters. The book is embedded
+      by a generator into lib/cantuale_infixum.c, so after editing
+      cantuale.stml the generated file must be rebuilt.</responsum>
+  </interrogatio>
+
+</interrogationes>

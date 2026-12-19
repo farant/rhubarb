@@ -1,0 +1,41 @@
+<interrogationes unitas="sancti_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the saints pane on one saint or with a search?
+    <responsum symbolum="sancti_visus_argumentum_ponere SanctorumMontatio" via="apps/sancti/organum.stml lib/vicus_applicatio.c">In
+      vicus type $saints for the index or $saints(thomas-aquinas) for a
+      record. In C, sancti_visus_argumentum_ponere(m, arg) takes a route
+      (sancti/sanctus/thomas-aquinas, sancti/index?quaestio=x), a bare
+      id (same as sancti/sanctus/(id)), or an empty string (the index).
+      An unknown saint or bad route returns FALSUM and changes nothing.
+      A record opened this way remembers its origin, so Esc in it gives
+      the pane back (vicus pops it) instead of going to the
+      index.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the saints pane say No saints found, or show the wrong set?
+    <responsum symbolum="sancti_corpus_aperire SanctorumMontatio" via="lib/vicus_applicatio.c lib/sancti_visus.worklog.md">The
+      pane does not load anything itself: the corpus is passed in
+      (m-&gt;corpus) by vicus, which opens it once, lazily, on first
+      mount, from the directory in RHUBARB_SANCTI if set, else sancti
+      relative to the working directory (vicus.sh runs from the repo
+      root, so a launch from a worktree reads that worktree's sancti/).
+      If it cannot be opened the pane shows No saints found
+      (sancti/).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I use the saints index from the keyboard?
+    <responsum symbolum="sancti_visus_componere sancti_visus_quaestionem_aperire" via="include/sancti_visus.h">Index:
+      j / k move the selection, [ / ] turn pages, Enter opens the
+      record, / opens a live fuzzy search over all names, t goes to
+      today, s cycles the order (calendar, the default, opening on the
+      first saint on or after today; name; lifetime by death then birth
+      then century, unknown last; and best match while a search is
+      active). Esc clears the search, then leaves the pane. Record: [ /
+      ] page the text, j / k go to the previous / next saint in index
+      order, Esc returns to the index.</responsum>
+  </interrogatio>
+
+</interrogationes>

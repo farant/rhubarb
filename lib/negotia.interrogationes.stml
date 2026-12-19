@@ -1,0 +1,57 @@
+<interrogationes unitas="negotia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I create a project and add a feature to it from C?
+    <responsum symbolum="negotia_aperire negotia_negotium_creare negotia_facultatem_creare NegotiaStatus negotia_facultates" via="probationes/probatio_negotia.c">Open
+      the index over a volume with negotia_aperire(volumen, NIHIL, NIHIL,
+      piscina) (a NIHIL coin source means moneta_ulid ids; tests pass
+      moneta_numerator); it returns NIHIL if the volume cannot be read.
+      negotia_negotium_creare(n, titulus, descriptio) returns the new
+      ULID, or an empty chorda when the title is empty.
+      negotia_facultatem_creare(n, negotium, titulus, status, corpus)
+      takes the project's exact id and a NegotiaStatus (PROPOSITA,
+      INCHOATA, PERFECTA = planned, partial, shipped) and returns an
+      empty chorda for an empty title, an unknown project or a status
+      outside the enum. negotia_facultates(n, negotium, piscina) lists
+      COPIES of the current features in creation order.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list and edit projects from the shell?
+    <responsum via="tools/negotia.c" imperium="bin/negotia index">bin/negotia
+      has commands index, creare TITLE [-descriptio T], facultas
+      PROJECT TITLE [-status S], involvere PROJECT SESSION [-via D] and
+      more (run it bare for the usage). S is planned, partial or
+      shipped. Every command takes -volumen V; the default is
+      ~/.rhubarb/paginae-proba.volumen. Reading commands never create a
+      volume (a mistyped -volumen is refused with exit 1); only writing
+      commands create one. Projects and features can be named by a
+      unique id suffix; an ambiguous suffix is refused and the CLI
+      lists the candidates.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did my edit not add a revision?
+    <responsum symbolum="negotia_facultatem_mutare negotia_negotium_mutare negotia_revisiones" via="lib/negotia.worklog.md">Every
+      act is a full snapshot of its record, so a revision is simply the
+      record at that act, and an edit identical to the current state
+      writes nothing (the mutare functions still return VERUM). Only a
+      real change appends an act; negotia_revisiones(n, facultas,
+      piscina) then lists copies of each revision, oldest first, or
+      NIHIL for an unknown feature. Nothing is ever deleted.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I see projects written by another process or another device?
+    <responsum symbolum="negotia_renovare negotia_versio volumen_seq_ultimum" via="lib/negotia.worklog.md">Yes,
+      but only when you call negotia_renovare: it compares
+      volumen_seq_ultimum with its cursor (one cheap query) and reads
+      new acts only if there are any, returning VERUM when it read some.
+      vicus calls it from its pulse; nothing else in the tree notices
+      another process's writes. negotia_versio grows whenever new acts
+      are read, so panes sharing one Negotia can tell it moved. Unlike
+      navigator, negotia reads the acts of ALL replicas, so projects
+      synced from another device through communio appear too.</responsum>
+  </interrogatio>
+
+</interrogationes>

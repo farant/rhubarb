@@ -1,0 +1,66 @@
+<interrogationes unitas="imago_collatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check in a test that a rendered image still matches the saved one?
+    <responsum symbolum="collatio_regula_solita imago_conferre CollatioFructus CollatioSententia" via="probationes/probatio_imago_collatio.c">Take
+      a rule from collatio_regula_solita() (tolerantia 0, antialiasing
+      spurned, pixela_ferenda 0, no picture), adjust it if needed, and
+      call imago_conferre(primus, secundus, regula, piscina) with two
+      Imago pointers: primus is the saved exemplar, secundus is what you
+      see now. Read fructus.sententia: COLLATIO_CONGRUUNT,
+      COLLATIO_DISCREPANT, COLLATIO_MENSURAE_DISCREPANT (width or height
+      differ; this is a finding in its own right, nothing is counted) or
+      COLLATIO_ARGUMENTA_INVALIDA (a NIHIL image, NIHIL pixela, or a zero
+      side). The library never touches files: you load both images
+      yourself. On a failure, report arca_x, arca_y, arca_latitudo and
+      arca_altitudo (the smallest box holding every differing pixel;
+      arca_latitudo 0 means no change) and delta_maximum, not just the
+      count.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what exactly counts as a differing pixel?
+    <responsum symbolum="CollatioRegula imago_conferre" via="lib/imago_collatio.worklog.md">The
+      distance of a pixel is the largest absolute difference over the
+      four channels R, G, B and A. A pixel differs when that distance
+      EXCEEDS regula.tolerantia, so tolerantia V forgives a delta of
+      exactly 5. With sperne_lenimentum set, a differing pixel that looks
+      like antialiasing (Kotsarenko and Ramos, the pixelmatch test,
+      checked in both images) is counted in pixela_leniata instead of
+      pixela_diversa. The verdict is DISCREPANT only when pixela_diversa
+      is greater than pixela_ferenda. The limit moves only the verdict:
+      pixela_diversa, the box and delta_maximum are always the raw
+      measurement, and delta_maximum is the maximum over every pixel,
+      counted, spurned or under tolerance.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there a pixela_ferenda count when there is already a tolerance?
+    <responsum symbolum="CollatioRegula collatio_regula_solita" via="include/imago_collatio.h">They
+      judge different things: tolerantia judges ONE pixel, pixela_ferenda
+      judges how MANY may differ. Measured 2026-08-13 on real text drawn
+      by CoreGraphics and moved 0.3 of a point: 518 pixels differed
+      without antialias spurning, 211 with it (307 spurned), and the
+      largest delta was 115, so a tolerance big enough to hide it would
+      also hide real changes. collatio_regula_solita leaves
+      pixela_ferenda at 0 on purpose: how much noise to accept belongs
+      to the test, not the library. If you want a ratio, compute it
+      yourself, e.g. (latitudo * altitudo) / M.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I get a picture of where the two images differ?
+    <responsum symbolum="imago_conferre CollatioFructus imago_png_codificare">Yes:
+      set regula.picturam_facere to VERUM and pass a non-NIHIL piscina.
+      fructus.pictura is then a new RGBA Imago of the same size
+      (latitudo * altitudo * 4 bytes in that piscina): differing pixels
+      red, spurned antialiased pixels yellow, everything else a pale
+      grey taken from PRIMUS (the only place where argument order
+      matters). Check fructus.pictura_praesto first: with a NIHIL
+      piscina the comparison still runs but no picture is made (the
+      picture comes from piscina_allocare, so an arena that cannot grow
+      ends the process). To save it, encode it yourself, for example
+      with imago_png_codificare.</responsum>
+  </interrogatio>
+
+</interrogationes>

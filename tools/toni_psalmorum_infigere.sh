@@ -8,6 +8,9 @@
 # Usus: ./tools/toni_psalmorum_infigere.sh
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+[ -x bin/ferramenta ] || {
+    echo "toni_psalmorum_infigere: bin/ferramenta deest (./tools/ferramenta_struere.sh)" >&2
+    exit 2; }
 FONS=musica/toni_psalmorum.stml
 RADIX="${FABRICA_SCRIPTURA:-.}"
 EXITUS="$RADIX/lib/toni_psalmorum_infixum.c"
@@ -17,7 +20,7 @@ mkdir -p "$RADIX/lib" || exit 2
     printf '/* GENERATUM a tools/toni_psalmorum_infigere.sh ex musica/toni_psalmorum.stml - noli manu mutare */\n'
     printf '#include "toni_psalmorum_infixum.h"\n\n#include <string.h>\n\n'
     printf 'interior constans insignatus character _octeti[] = {\n'
-    od -An -v -tx1 "$FONS" | awk 'NF { s = "   "; for (i = 1; i <= NF; i++) s = s " 0x" $i ","; print s } END { print "   " }'
+    bin/ferramenta infigere < "$FONS" || exit 2
     printf '};\n\n'
     printf 'chorda\ntoni_psalmorum_infixum_textus (\n    Piscina* piscina)\n{\n'
     printf '    chorda c;\n\n'

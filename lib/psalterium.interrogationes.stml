@@ -1,0 +1,31 @@
+<interrogationes unitas="psalterium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open psalm 109 sung to tone 8 G in vicus?
+    <responsum symbolum="psalterium_argumentum_legere psalterium_argumentum_ponere PSALTERIUM_SIGNUM_ORDINARIUM" via="include/psalterium.h">Use
+      $psalterium with the argument "109,8 G": psalm number, a comma,
+      then the tone sign (mode, space, ending). "" opens the index and
+      "109" alone uses the default tone PSALTERIUM_SIGNUM_ORDINARIUM
+      ("8 G"); an unknown or missing tone also falls back to 8 G
+      silently once the pane is open. A number outside 1-150 is refused
+      with "psalterium: psalm number 1-150"; an unknown tone in the
+      argument is refused with the tone table's reason, which lists the
+      known endings. psalterium_argumentum_legere is the same parser as
+      a pure helper (psalm -1 = index).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what numbering and keys does the psalter pane use?
+    <responsum symbolum="psalterium_incipit PSALTERIUM_PSALMI psalterium_signa_numerus" via="include/psalterium.h">Vulgate
+      numbering (109 is Dixit Dominus), 150 psalms embedded in the
+      binary. In the index: j/k or Up/Down move, digits type a psalm
+      number, Enter opens, Esc closes. In a psalm: t / T cycle to the
+      next / previous tone ending (psalterium_signa_numerus endings, ad
+      libitum and monosyllabic ones excluded, wrapping at the end), ] / [
+      go to the next / previous psalm, Space plays, Esc returns to the
+      index. A new psalm starts at page 0; a new tone keeps the page.
+      The first warning from the psalm-tone fitter shows as a banner but
+      the chant is still drawn.</responsum>
+  </interrogatio>
+
+</interrogationes>

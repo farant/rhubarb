@@ -1,0 +1,46 @@
+<interrogationes unitas="vigilia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a long-running server warn when its binary or sources changed under it?
+    <responsum symbolum="vigilia_creare VigiliaConfiguratio vigilia_inspicere vigilia_cautio_dicenda VigiliaStatus" via="include/vigilia.h">Fill
+      a VigiliaConfiguratio and call vigilia_creare(piscina, cfg). signum
+      is the hex seal of the binary at start (computed by the launcher),
+      via_binarii the binary path, via_manifesti a file listing the
+      sources one path per line (blank lines and # lines skipped). Any
+      field left NIHIL just turns that watch off; cfg NIHIL gives a quiet
+      but valid object, and only a NIHIL piscina returns NIHIL. On
+      every request call vigilia_inspicere(vigilia, effimera) with a
+      per-request piscina (one stat per watched file), then call
+      vigilia_cautio_dicenda(vigilia, time(NIHIL)) ONCE per response and
+      append the text it returns, if not NIHIL. The status is sticky: once
+      not VIGILIA_RECENS it never goes back, though FONTES_SUPERANT may
+      be promoted to BINARIUM_NOVIUS.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a rebuild that produced the same binary not trigger a warning?
+    <responsum symbolum="vigilia_inspicere vigilia_signum_breve" via="lib/vigilia.c">When
+      the binary's mtime (nanoseconds) or size moved, vigilia_inspicere
+      reads the file into the effimera piscina and recomputes its seal.
+      If the hex seal equals the signum from start, the new mtime and
+      size are just recorded and the status stays fresh. This check
+      needs both signum and a non-NIHIL effimera; without signum the disk
+      watch is quiet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I silence a warning I have already seen, and when does it come back?
+    <responsum symbolum="vigilia_tacere vigilia_cautio_dicenda VIGILIA_QUIES_SECUNDA VIGILIA_VIA_COMMISSI vigilia_viam_commissi_ponere" via="lib/vigilia.c">Call
+      vigilia_tacere(vigilia, responsa, nunc) to hide the active warning
+      for the next N responses (N is capped at 500); it returns FALSUM
+      when there is nothing to hide. nunc is an injected clock in Unix
+      seconds, so tests use a fake one. vigilia_cautio_dicenda speaks
+      again as soon as the count is used up, or 300 seconds
+      (VIGILIA_QUIES_SECUNDA) passed between responses, or the status or
+      cause changed, or the commit stamp file (VIGILIA_VIA_COMMISSI,
+      touched by the post-commit hook) changed mtime. Tests should point
+      the stamp somewhere in build/ with vigilia_viam_commissi_ponere so
+      they never touch the real one.</responsum>
+  </interrogatio>
+
+</interrogationes>

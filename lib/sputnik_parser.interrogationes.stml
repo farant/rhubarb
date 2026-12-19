@@ -1,0 +1,31 @@
+<interrogationes unitas="sputnik_parser">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I parse Sputnik source into an AST?
+    <responsum symbolum="sputnik_parsere_ex_literis sputnik_parsere_ex_fonte sputnik_parsere SputnikParserResultus" via="include/sputnik_parser.h probationes/probatio_sputnik_parser.c">Call
+      sputnik_parsere_ex_literis(fons, piscina, intern), or
+      sputnik_parsere_ex_fonte for a chorda, or sputnik_parsere with a
+      Xar of tokens from sputnik_lexicare. Check .successus; .radix is
+      the SPUTNIK_AST_PROGRAMMA node and all nodes live in the piscina.
+      On failure you get error_nuntius, error_linea and error_columna;
+      a lexer failure is reported only as the message Lexer error with
+      the position. The keyword for a variable is sit, not let: the
+      tests parse sit x = 42; and functio foo() { redde 42; }.
+      sputnik_ast_imprimere(radix, 0) prints the tree.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is in the liberi of each AST node kind?
+    <responsum symbolum="SputnikAstNodus SputnikAstGenus" via="include/sputnik_parser.h">Every
+      node has the same struct: genus, valor (a name or literal text),
+      operator (for binary and unary ops), numerus (for numbers),
+      pecunia, liberi (a Xar of SputnikAstNodus pointers), linea and
+      columna. The order of liberi depends on genus and is listed in
+      the header: BINARIA is [left, right], VOCATIO is [callee, args...],
+      SI is [condition, then, else?], PER is [init, condition, step,
+      body], OBJECTUM is [key0, val0, key1, val1, ...], FUNCTIO is
+      [params..., body] with the name in valor, and so on. A currency
+      literal like 9.99$ stores whole cents in pecunia (999).</responsum>
+  </interrogatio>
+
+</interrogationes>

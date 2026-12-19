@@ -1,5 +1,5 @@
-/* probatio_horologium_instrumentum.c - quae bin/horologium agit:
- * numeros decimales legere et scribere, nunc, differentia, minor,
+/* probatio_horologium_instrumentum.c - quae bin/ferramenta horologium
+ * agit: numeros decimales legere et scribere, nunc, differentia, minor,
  * quotiens (horologium_instrumentum.h). Formae probatae eae sunt quas
  * scripta suitarum vocant, ubi olim 'bc' erat. */
 #include "latina.h"

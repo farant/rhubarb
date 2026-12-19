@@ -1,0 +1,58 @@
+<interrogationes unitas="mundus_latus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the $world pane read from the volume, and which character walks?
+    <responsum symbolum="mundus_latus_montare mundus_latus_pulsare volumen_seq_ultimum" via="include/mundus_latus.h">The
+      level is the first entry of kind LOCUS in the volume; characters
+      are the STATUA entries in order of addition. At start the
+      character is the one named in state field persona, else the first
+      whose title contains "mushroom", else the first; it starts at the
+      walkable cell nearest the middle (mundus_solum_initium). The
+      pane checks volumen_seq_ultimum once a second, so a level or
+      model rebuilt by bin/mundus or bin/plastica shows up without a
+      restart. Without a level, a walkable cell or a character it
+      shows a message instead of the picture.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do the keys work in the world pane?
+    <responsum symbolum="mundus_latus_focus_amissus MUNDUS_LATUS_SURSUM MUNDUS_LATUS_DEXTRUM" via="include/mundus_latus.h">W
+      A S D held down walk, relative to the SCREEN (W is up in the
+      picture); two at once walk diagonally and opposite keys cancel.
+      [ and ] switch to the previous / next character, who stands where
+      the old one stood. g (or the button at the end of the header)
+      toggles the ground between Atkinson and exemplaria. E enters a
+      nearby doorway. Held keys are cleared when the pane loses focus
+      (mundus_latus_focus_amissus), because the key release may never
+      arrive.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does entering and leaving a scene through a doorway work?
+    <responsum symbolum="mundus_latus_signum mundus_latus_intus scaena_latus_montare_hospitem MUNDUS_LATUS_SIGNUM" via="project-specs/ostium-spec.md">A
+      doorway is near when its point is within its radius of the
+      character's centre on the x z plane (nearest wins). Then "[E]" is
+      drawn in a small box above the doorway (mundus_latus_signum gives
+      its box) and is always kept inside the picture. E, or a left
+      click on the box, writes state fields prospectus (the scene
+      title), tactum (empty) and ostium (point and radius in
+      thousandths) and the pane shows the scene through scaena_latus in
+      host mode; mundus_latus_intus is then VERUM and the world does not
+      advance. Touching a "mundus" exit (or E on a scene that cannot be
+      shown) clears those fields and puts the character, at rest, on
+      the walkable cell nearest the doorway within its radius, or at
+      the start if there is none.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I keep the character's position when the pane is closed and reopened?
+    <responsum symbolum="MundusLatusMontatio mundus_latus_montare" via="apps/mundus/organum.stml">No.
+      Only persona, humus, prospectus, tactum and ostium are persistent
+      state in the branch. The position in the world, the held keys and
+      the last frame are kinetic, kept in the mount only, so a closed
+      and reopened pane starts from the level's start cell. The one
+      exception is a pane mounted while inside a scene: it reopens
+      inside, and leaving uses the saved ostium.</responsum>
+  </interrogatio>
+
+</interrogationes>

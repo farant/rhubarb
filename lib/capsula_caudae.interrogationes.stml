@@ -1,0 +1,52 @@
+<interrogationes unitas="capsula_caudae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ship data files inside my executable without compiling them in?
+    <responsum symbolum="capsula_caudae_aperire capsula_caudae_legere capsula_caudae_claudere CapsulaFructus" via="tools/capsula_caudae_adiungere.c">Build
+      the binary normally, then append the files with
+      bin/capsula_caudae_adiungere config.toml target_binary (the same
+      TOML config as capsula_generare: a files list of globs and a
+      compress flag). At run time call capsula_caudae_aperire(via,
+      piscina) with a path the process can open to its own binary
+      (argv[0] in the header example); it returns NIHIL when the file
+      cannot be opened or has no valid CAPSCLDA footer, header magic or
+      version. Then capsula_caudae_legere(cap, path, piscina) gives a
+      CapsulaFructus: use res.datum only when res.status is CAPSULA_OK
+      (otherwise CAPSULA_NON_INVENTUM, CAPSULA_FRACTA_DATUM,
+      CAPSULA_FRACTA_ALLOCATIO or CAPSULA_FRACTA_INFLATIO). The data is
+      decompressed into the piscina you pass to legere.
+      capsula_caudae_claudere only closes the file handle; the index
+      stays in the opening piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I list every file appended to the binary?
+    <responsum symbolum="capsula_caudae_iter capsula_caudae_iter_proximus capsula_caudae_indexum capsula_caudae_numerus CapsulaIndexum" via="include/capsula_caudae.h">Either
+      loop i from 0 to capsula_caudae_numerus(cap) - 1 and take
+      capsula_caudae_indexum(cap, i), or make an iterator with
+      capsula_caudae_iter(cap) and call
+      capsula_caudae_iter_proximus(&amp;iter) until it returns FALSUM.
+      After each VERUM the current entry is
+      capsula_caudae_indexum(iter.capsula, iter.positus - 1): positus
+      is one past the entry. Each CapsulaIndexum carries the path as a
+      chorda (not NUL-terminated). To test one path use
+      capsula_caudae_habet; capsula_caudae_habet_assets(via) checks a
+      binary for a footer without opening a capsule.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between capsula and capsula_caudae?
+    <responsum symbolum="CapsulaCaudae capsula_caudae_legere_chorda" via="include/capsula_caudae.h include/capsula.h">capsula
+      compiles the assets into the binary as static data; capsula_caudae
+      appends the same internal format (CAPS header, TOC, string table,
+      compressed data) after the finished executable, followed by a
+      16-byte footer holding the asset offset and the magic CAPSCLDA.
+      Appending has no compiler size limit. The read API mirrors
+      capsula and returns the same CapsulaFructus, so switching is
+      mostly renaming calls; capsula_caudae_legere takes a C string
+      path and capsula_caudae_legere_chorda a chorda. Unlike capsula,
+      reads go to the open file handle, so do not call legere after
+      capsula_caudae_claudere.</responsum>
+  </interrogatio>
+
+</interrogationes>

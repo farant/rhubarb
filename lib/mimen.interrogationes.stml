@@ -1,0 +1,27 @@
+<interrogationes unitas="mimen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the Content-Type for a file I am about to serve?
+    <responsum symbolum="mimen_pro_via mimen_pro_via_chorda" via="include/mimen.h">Call
+      mimen_pro_via(via) with a NUL-terminated path, or
+      mimen_pro_via_chorda(via) with a chorda (not NUL-terminated,
+      length-bounded). The extension is whatever follows the last '.'
+      after the last '/', so a dot in a directory name does not count.
+      The result is a static string (never free it, no piscina
+      needed). An unknown extension, a path without one, or a NIHIL
+      path gives application/octet-stream - never NIHIL, so the result
+      can go straight into a header.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I look up any MIME type, or upper-case extensions like PHOTO.JPG?
+    <responsum symbolum="mimen_pro_via" via="lib/mimen.c">No to
+      both. The table has 14 rows only: html, css, js, mjs, json, svg,
+      png, jpg, jpeg, gif, webp, woff2, wasm, txt (copied verbatim from
+      vitrea). The comparison is exact and case-sensitive (strcmp), so
+      PHOTO.JPG and file.HTML come back as application/octet-stream.
+      To add a type, add a row to the MIMINA table in lib/mimen.c;
+      both vitrea and hospitium's static serving use it.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,41 @@
+<interrogationes unitas="multipart">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I upload a file with multipart/form-data?
+    <responsum symbolum="multipart_creare multipart_addere_textum multipart_addere_fasciculum multipart_content_type multipart_corpus_finire" via="include/multipart.h">Create
+      a builder with multipart_creare(piscina), then add fields in
+      order: multipart_addere_textum(aed, campus, valor) for text and
+      multipart_addere_fasciculum(aed, campus, nomen_fasciculi,
+      content_type, datum, mensura) for a file (content_type NIHIL
+      means application/octet-stream). Then take the header value from
+      multipart_content_type(aed) (multipart/form-data; boundary=...)
+      and the body from multipart_corpus_finire(aed); put them on your
+      HttpPetitio as Content-Type and body. The boundary is 32
+      letters and digits made once per builder.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I free the file bytes right after adding them?
+    <responsum symbolum="multipart_addere_fasciculum multipart_addere_textum" via="lib/multipart.c">No.
+      Only the field name, file name and content type are copied into
+      the piscina. The file datum pointer and the text valor chorda
+      are stored as given and read only when multipart_corpus_finire
+      builds the body, so they must stay alive until then. The builder
+      holds at most 32 fields; a 33rd add (and any add with a NIHIL
+      builder or name) is silently ignored - the functions return
+      nothing, so count your fields. The boundary comes from a
+      time-seeded generator, not a secure random source.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use this to read an uploaded multipart body on the server side?
+    <responsum symbolum="colloquium_fila colloquium_campi" via="include/multipartita.h">No,
+      multipart only builds bodies for outgoing requests. The parser
+      for incoming bodies is multipartita (include/multipartita.h).
+      If you serve with hospitium you do not call it directly:
+      hospitium parses multipart/form-data as it streams in, and the
+      handler reads file parts with colloquium_fila and plain fields
+      with colloquium_campi.</responsum>
+  </interrogatio>
+
+</interrogationes>

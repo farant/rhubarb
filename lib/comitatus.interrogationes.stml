@@ -1,0 +1,59 @@
+<interrogationes unitas="comitatus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a chord progression and a pattern like oom-pah-pah into notes?
+    <responsum symbolum="comitatus_mensurae comitatus_acorda_legere comitatus_figuram_legere comitatus_componere ComitatusAmbitus ComitatusNota CANTUS_PULSUS_INTEGRAE" via="include/comitatus.h">The
+      library is pure: it never touches a Carmen or a file. 1) Count
+      bars with comitatus_mensurae(textus_acordorum) and build an s64
+      array initia of that count plus one, giving the pulse where each
+      bar starts and where the last one ends (pulses use the cantus
+      scale, CANTUS_PULSUS_INTEGRAE = 3840 per whole note). 2)
+      comitatus_acorda_legere(textus, initia, numerus, piscina,
+      &amp;acorda, &amp;numerus_acordorum, &amp;vitium) parses text like
+      "C | F G | C"; chords without a value share the bar evenly and r
+      is silence. 3) comitatus_figuram_legere(textus, piscina,
+      &amp;figura, &amp;vitium) parses the pattern, for example "B:4 [1 2
+      3]:4 [1 2 3]:4" for oom-pah-pah in 3/4, where B is the bass and 1
+      to 9 are upper voices. 4) comitatus_componere(&amp;figura, acorda,
+      numerus_acordorum, initia, numerus_mensurarum, &amp;ambitus,
+      bassus_sonat, status, piscina, &amp;notae, &amp;numerus,
+      &amp;vitium) returns ComitatusNota values (pulse, length, MIDI
+      note, gain, letter). All output lives in the piscina.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does comitatus_componere fail with an error about the pattern bar or the range?
+    <responsum symbolum="comitatus_componere ComitatusVitium ComitatusAmbitus ComitatusFigura" via="lib/comitatus.c">Every
+      failure returns FALSUM and fills ComitatusVitium with a static
+      Latin causa and an offset into the text that was read. Each bar
+      of the pattern must be exactly as long as the song bar it is laid
+      on: "mensura figurae mensurae carminis non congruit" means the
+      pattern bar's total (offset points at its first step) differs
+      from initia[m + 1] - initia[m]. The pattern restarts at its first
+      bar whenever the chord at a bar's start differs from the chord at
+      the previous bar's start, and otherwise cycles to its next bar.
+      ComitatusAmbitus must lie within MIDI 0 to 127 with infima not
+      above summa ("ambitus extra MIDI"), and both the upper range and
+      the bass range must span at least an octave, 12 semitones
+      ("ambitus angustior octava"); with that width a voicing is always
+      found. The "memoria deest" branch is effectively dead: the
+      output is taken with piscina_allocare, which exits the process
+      when memory runs out instead of returning NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep voice leading smooth across two accompaniment blocks in a row?
+    <responsum symbolum="ComitatusStatus comitatus_componere" via="include/comitatus.h">Pass
+      the same ComitatusStatus to both comitatus_componere calls. It is
+      read at the start and written at the end: the sounding voicing,
+      the chord, bass, fifth, third and the last bass note. With it the
+      second block continues with minimal voice motion from where the
+      first stopped, the bass stays near the previous bass, and an A
+      (approach) step at the end of the first block correctly leads into
+      the next block's bass. Zero it with memset, or pass NIHIL, to
+      start fresh. Only do this for contiguous blocks in the same part;
+      the voicing is recomputed only when the chord or the pattern
+      changes.</responsum>
+  </interrogatio>
+
+</interrogationes>

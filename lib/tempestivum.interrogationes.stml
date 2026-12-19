@@ -1,0 +1,44 @@
+<interrogationes unitas="tempestivum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I send a widget a tick message every second?
+    <responsum symbolum="administrator_tempestivi_creare tempestivum_creare tempestivum_processare cursus_mittere_simplex" via="include/tempestivum.h lib/tempestivum.c">Create
+      one administrator with administrator_tempestivi_creare(piscina,
+      repositorium, cursus, intern); it returns NIHIL on failure. Then
+      tempestivum_creare(admin, destinatio_id, tick, 1000, VERUM): the
+      destination is an entity id (chorda*), the message kind a C
+      string, the interval in milliseconds, and the last argument says
+      whether it repeats. The timer is itself an entity of genus
+      System::Tempestivum in the repository and the call returns it.
+      Nothing fires on its own: call tempestivum_processare(admin) every
+      frame. It sends due timers through cursus_mittere_simplex with no
+      sender and no payload, and returns how many messages it sent.
+      The first firing comes one interval after creation; use
+      tempestivum_creare_cum_delay for a different first delay.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how long can my event loop sleep before the next timer is due?
+    <responsum symbolum="tempestivum_proxima_meta_ms tempestivum_processare" via="include/tempestivum.h">tempestivum_proxima_meta_ms(admin)
+      returns milliseconds until the earliest active timer (0 = already
+      due) or -1 when no timer is active. Pass it to the blocking wait,
+      for example fenestra_expectare_eventus with a fallback when it is
+      -1, then call tempestivum_processare. Both walk all timers
+      linearly, which is fine for a small number.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I pause a timer and resume it later without it firing at once?
+    <responsum symbolum="tempestivum_pausare tempestivum_resumere tempestivum_annullare" via="lib/tempestivum.c">Not
+      as written. tempestivum_pausare and tempestivum_resumere only flip
+      the activum property; resume does not move proximum_tempus, so a
+      timer resumed after its due time fires on the next
+      tempestivum_processare. A one-shot timer is not deleted after it
+      fires, it is just marked inactive. tempestivum_annullare deletes
+      the entity and returns FALSUM when it is not found. A repeating
+      timer is rescheduled from the moment it was processed (now plus
+      the interval), so late frames shift the schedule and missed
+      ticks collapse into one message.</responsum>
+  </interrogatio>
+
+</interrogationes>

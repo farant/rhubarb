@@ -1,0 +1,51 @@
+<interrogationes unitas="aerarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I store and read a secret from C?
+    <responsum symbolum="aerarium_condere aerarium_reserare aerarium_ponere aerarium_capere AerariumExitus" via="include/aerarium.h">Once:
+      aerarium_condere(radix, phrasis, phrasis_n) makes the 0700
+      directory (its parent must exist) and the claustrum. Each use:
+      aerarium_reserare(radix, phrasis, n, clavis) fills
+      AERARIUM_CLAVIS (32) bytes with the store key, then
+      aerarium_ponere(radix, clavis, titulus, secretum, n, renovare) or
+      aerarium_capere(radix, clavis, titulus, exitus, capacitas,
+      &amp;n). Everything returns an AerariumExitus;
+      aerarium_exitus_nomen gives a fixed sentence with no path or
+      secret. On any non-BENE result the caller's buffers are zeroed.
+      Wipe the key yourself when done.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does AERARIUM_MODUS mean and how do I fix it?
+    <responsum symbolum="AerariumExitus aerarium_exitus_nomen" via="lib/aerarium.worklog.md">The
+      directory or a file has a group or other permission bit, belongs
+      to another user, or is a symlink or not a regular file. The
+      reader refuses and never repairs modes on purpose (a wrong mode
+      is something to see), so fix it yourself: directory 0700, files
+      0600, owned by you.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I change the phrase without resealing every secret?
+    <responsum symbolum="aerarium_phrasim_mutare AERARIUM_PHRASIS_MINIMA">Yes:
+      aerarium_phrasim_mutare(radix, vetus, vetus_n, nova, nova_n)
+      rewrites only the claustrum (the store key wrapped under the
+      phrase); the secrets are sealed under the store key and are not
+      touched. A new phrase shorter than AERARIUM_PHRASIS_MINIMA (12)
+      is AERARIUM_PHRASIS_BREVIS. A wrong phrase and a damaged
+      claustrum both return AERARIUM_PHRASIS, since the tag cannot
+      tell them apart.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are the limits on a secret's title and size?
+    <responsum symbolum="aerarium_titulus_validus AERARIUM_TITULUS_MAXIMUS AERARIUM_SECRETUM_MAXIMUM">Title:
+      1 to 64 characters from a-z 0-9 . _ - and not starting with a dot
+      or hyphen (a leading hyphen would look like a tool flag); check
+      with aerarium_titulus_validus. Secret: 1 to 65536 bytes;
+      empty, too large, or a caller buffer smaller than the secret is
+      AERARIUM_MENSURA. The title is inside the signed header, so a
+      file renamed to another title will not open.</responsum>
+  </interrogatio>
+
+</interrogationes>

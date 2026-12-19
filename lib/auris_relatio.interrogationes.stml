@@ -1,0 +1,32 @@
+<interrogationes unitas="auris_relatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print an auris analysis as text or JSON?
+    <responsum symbolum="auris_relationem_scribere auris_json_scribere" via="tools/auditio.c" imperium="bin/auditio radius 7 -inspicere -json">Create
+      a ChordaAedificator and call auris_relationem_scribere(analysis,
+      fons, exitus), where fons is a chorda naming the source (it goes
+      in the header line). The text has a fixed order: header, one
+      summary line per group, faults (or vitia: nulla), onsets (first
+      16, then a count), partials, and a coarse time table of at most
+      AURIS_RELATIO_ORDINES_MAXIMI (40) rows. Numbers are always finite
+      (-120 for silence) and an absent band prints absens. For every
+      frame at full resolution use auris_json_scribere(analysis, fons,
+      exitus, piscina), which returns FALSUM only when memory runs out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compare two sounds and get words like brighter or longer?
+    <responsum symbolum="auris_conferre auris_metiri" via="lib/auris_relatio.c" imperium="bin/auditio radius 7 -inspicere -conferre radius:8">Analyse
+      both with auris_metiri, then auris_conferre(a, fons_a, b, fons_b,
+      exitus). Each group shows both values, the difference, and words
+      from one fixed threshold table in lib/auris_relatio.c (acutior or
+      obscurior, impetus acrior or mollior, longior or brevior, fortior
+      or lenior, strepentior or purior, altior or humilior N cents, new
+      or removed faults). Differences in channels, sample rate or
+      duration get their own line but the groups are still compared. A
+      against itself prints nullae differentiae. From the shell:
+      auditio ... -inspicere -conferre B, where B is a .wav or a
+      preset[:seed].</responsum>
+  </interrogatio>
+
+</interrogationes>

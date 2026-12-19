@@ -1,0 +1,62 @@
+<interrogationes unitas="navigator_bibliotheca">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open the saved-article library and list what is in it?
+    <responsum symbolum="navigator_bibliotheca_aperire navigator_articulorum_numerus navigator_articulus navigator_articulum_invenire NavigatorArticulus NavigatorVersio" via="probationes/probatio_navigator_bibliotheca.c">navigator_bibliotheca_aperire(volumen,
+      NIHIL, NIHIL, piscina) on an open Volumen (fons NIHIL means ULIDs
+      from moneta_ulid; tests pass moneta_numerator for predictable ids);
+      it returns NIHIL only when volumen or piscina is NIHIL (it
+      allocates with piscina_allocare, which exits when memory runs
+      out). The index is rebuilt in memory from
+      this volume's own acts at open time. Walk it with
+      navigator_articulorum_numerus and navigator_articulus(b, k) (creation
+      order, NIHIL out of range), or look one up by canonical URL with
+      navigator_articulum_invenire (NIHIL if not saved). Each
+      NavigatorArticulus has its versiones Xar oldest first and a favor
+      flag. vicus opens one library and shares it with every navigator
+      pane.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did fetching an article again not create a new version?
+    <responsum symbolum="navigator_versionem_offerre articulus_sigillum NavigatorExitus" via="lib/navigator_bibliotheca.worklog.md">navigator_versionem_offerre
+      writes a new version only when the CONTENT changed: it extracts
+      both the fetched HTML and the latest stored HTML with the same
+      adapter and compares articulus_sigillum, so a better adapter alone
+      never makes a new version. It returns NAVIGATOR_IDEM (nothing
+      written) in that case, NAVIGATOR_NOVUM for a first save,
+      NAVIGATOR_VERSIO_NOVA for changed content and NAVIGATOR_VITIUM when
+      extraction or the volume fails. Both extractions use the canonical
+      url as fons (not url_finalis), because a redirected final URL can
+      sit in another directory and resolve relative links differently.
+      Only the latest version is compared (A then B then A is three
+      versions); if the latest HTML is missing or no longer extracts, the
+      offer is kept as a new version. Versions are never deleted.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the raw HTML of a saved version back?
+    <responsum symbolum="navigator_versionis_html NavigatorVersio">navigator_versionis_html(b,
+      versio, piscina). The HTML is stored as a massa named by its
+      SHA-256 (NavigatorVersio.massa) and the version act only names it;
+      the call returns an empty chorda if that massa is missing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I bookmark an article, remember the reading position, or list recent articles?
+    <responsum symbolum="navigator_favorem_ponere navigator_positionem_scribere navigator_positionem_legere NavigatorPositio navigator_recentem_notare navigator_recentes NAVIGATOR_RECENTES_MAXIMI">All
+      take the article ULID (NavigatorArticulus.identitas) and return
+      FALSUM for an unknown article. navigator_favorem_ponere writes a
+      navigator-favor act (no write when the state is unchanged).
+      navigator_positionem_scribere stores a NavigatorPositio (version
+      read, byte offset of the current page's first byte, whether in the
+      link index) as volume presence, outside the acts, last write wins;
+      it is an offset, not a page number, so a resized area re-paginates
+      and the position still holds. navigator_positionem_legere returns
+      FALSUM when none is stored. navigator_recentem_notare moves an
+      article to the head of the recent list (no duplicates, at most
+      NAVIGATOR_RECENTES_MAXIMI = 20) and navigator_recentes returns that
+      list newest first, skipping ids no longer in the library.</responsum>
+  </interrogatio>
+
+</interrogationes>

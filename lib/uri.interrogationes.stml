@@ -1,0 +1,47 @@
+<interrogationes unitas="uri">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pull the host and port out of a URL?
+    <responsum symbolum="uri_parse uri_creare Uri uri_portus_default" via="include/uri.h">Call
+      uri_parse(url, &amp;uri, piscina) with a NUL-terminated string
+      (or uri_creare(url, piscina), which allocates the Uri and returns
+      NIHIL on failure). The fields schema, userinfo, hospes, via,
+      quaestio and fragmentum are chordae copied into the piscina,
+      without the separators (no '?' or '#'). Gotcha: portus is
+      URI_PORTUS_NULLUS (0) when the URL names no port - the default
+      is NOT filled in. Use uri_portus_default(uri.schema) for that
+      (https 443, http 80, ftp 21, ssh 22, wss 443, ws 80, anything
+      else 0). IPv6 hosts keep
+      their brackets ([::1]). Nothing is percent-decoded.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a relative link from a web page into a full URL?
+    <responsum symbolum="uri_resolvere uri_construere" via="lib/uri.worklog.md">Parse
+      the page URL into a Uri, then call uri_resolvere(&amp;base,
+      relativum, piscina); it returns a new absolute Uri (NIHIL on
+      error), and uri_construere(uri, piscina) writes it back to a
+      chorda. It follows RFC 3986 5.2: dot segments removed by the
+      RFC algorithm (trailing slashes and empty segments kept, since
+      g/ and g differ), an empty reference gives the base without its
+      fragment, ?y and #s keep the base path, and a network-path
+      reference (//other.host/a.jpg) takes the host from the
+      reference. Known leftovers from the RFC 5.4 table: g:h and
+      http:g (a scheme without //) are not handled, because
+      uri_construere always writes ://.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does uri_aequalis say https://a.com and https://a.com:443 differ?
+    <responsum symbolum="uri_aequalis uri_via_normalizare" via="lib/uri.c">uri_aequalis
+      compares the parsed fields byte for byte (schema, hospes,
+      portus, via, quaestio, fragmentum; userinfo is not compared). It
+      does no normalization: no default port (0 is not 443), no
+      lowercasing of scheme or host, no percent-decoding. Normalize
+      first if you need that. Note also that uri_via_normalizare uses
+      the FILE-path normalizer (via_normalizare), which drops trailing
+      slashes and collapses //; for URL resolution use uri_resolvere,
+      which keeps them.</responsum>
+  </interrogatio>
+
+</interrogationes>

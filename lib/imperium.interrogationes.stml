@@ -1,0 +1,54 @@
+<interrogationes unitas="imperium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let an outside agent run JavaScript in my vitrea app and read the result?
+    <responsum symbolum="imperium_vivarium vivarium_gressus VivariumConfiguratio Vivarium" via="include/imperium.h">Zero
+      a VivariumConfiguratio, set aestimator (required; e.g.
+      vitrea_aestimator), datum, and missor unless you pass your own
+      internuntius; optionally imaginator, claviarius, musarius,
+      magnitudinator (each with its own datum where the header says
+      so) and fenestra. portus 0 picks a free port. Call
+      imperium_vivarium(piscina, pointer to it). Check successus; on
+      failure causa names what failed (no aestimator, port busy, no
+      missor and no internuntius, registration failed). portus holds
+      the real port, and propria says the hospitium was created inside
+      (yours to destroy). Then call vivarium_gressus(pointer to the
+      Vivarium) every turn of the same loop that drains the bridge; it
+      never blocks. A hospitium created inside binds 127.0.0.1 by
+      default. This runs arbitrary code, so expose it only behind a dev
+      flag such as -vivum.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does POST /imperium return a ticket instead of the value?
+    <responsum symbolum="imperium_praebere imperium_fructus ImperiumFructus" via="lib/imperium.c">The
+      hospitium runs on one thread and its handler must return quickly;
+      holding the request open would stall the very loop that has to
+      carry the answer back from the page. So POST /imperium with raw JS
+      as the body returns {tessera: N}, and you poll GET /imperium/N,
+      which answers status pendens, perfectum (with valor, the result
+      serialized as JSON) or culpa (with nuntius). An unknown ticket
+      gives 404 and a non-numeric one 400. If the JS returns a promise,
+      the wrapper waits for it and reports the resolved value, so async
+      UI calls do not come back as null. GET /imperium/species returns
+      the native window id. imperium_fructus gives counters: commands
+      sent, replies received, errors, pending.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I send key presses, mouse events or a resize through imperium?
+    <responsum symbolum="imperium_claviarium_ponere imperium_musarium_ponere imperium_magnitudinatorem_ponere imperium_imaginatorem_ponere" via="include/imperium.h">Yes,
+      once the matching hook is set (or given in the
+      VivariumConfiguratio). Without it the route answers 404.
+      POST /imperium/clavis with a key name such as Enter or
+      Cmd+Shift+ArrowLeft; POST /imperium/mus with genus x y in page CSS
+      pixels, origin top left; POST /imperium/magnitudo with width
+      height, answered with the size the system actually gave. These
+      three are synchronous with no ticket, and an unknown name or bad
+      numbers give 400. POST /imperium/imago is asynchronous: it
+      returns a ticket that completes with the path of the written
+      image. Imperium never sees the Vitrea type; only these function
+      hooks connect it, so it can be tested without a window.</responsum>
+  </interrogatio>
+
+</interrogationes>

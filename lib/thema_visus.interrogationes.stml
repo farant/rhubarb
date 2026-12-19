@@ -1,0 +1,40 @@
+<interrogationes unitas="thema_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the theme and pattern viewer on screen?
+    <responsum symbolum="thema_visus_creare thema_visus_reddere thema_visus_tractare_eventum thema_visus_init" via="include/thema_visus.h">Create
+      it with thema_visus_creare(piscina) (NIHIL if the piscina is
+      NIHIL). It starts on the colours page (pagina 0) with foreground
+      colour 5, background 0, and foreground editing on. Each frame call
+      thema_visus_reddere(visus, tabula, x, y, latitudo, altitudo,
+      scala, focused) to draw into a TabulaPixelorum, and pass key
+      events to thema_visus_tractare_eventum. thema_visus_init(ctx)
+      registers the command 'thema', which asks the screen to switch to
+      the widget named thema (via commutare_widget on the
+      ContextusWidget).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what keys does the viewer handle?
+    <responsum symbolum="thema_visus_tractare_eventum ThemaVisus" via="lib/thema_visus.c">Only
+      key-down events. h and l move between the two pages (0 colours:
+      contrast grid, palette, semantic mappings; 1 patterns), stopping
+      at the ends. On the pattern page f selects foreground editing, b
+      background, and j/k cycle the selected colour through indices 0
+      to 15 with wrap-around. Note that h, l, f, b, j and k always
+      return VERUM (handled), even on the colours page where f, b, j and
+      k change nothing, so the key is consumed either way; any other key
+      returns FALSUM.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep the viewer's page and colours across restarts?
+    <responsum symbolum="thema_visus_salvare_status thema_visus_carcare_status" via="lib/thema_visus.c">Call
+      thema_visus_salvare_status(visus, repo, entitas_id) to write
+      pagina, exemplar_fg, exemplar_bg and modus_fg as properties of an
+      entity of genus ThemaVisusStatus with that id in the
+      EntitasRepositorium, and thema_visus_carcare_status with the same
+      id to read them back. Both do nothing if any argument is NIHIL.</responsum>
+  </interrogatio>
+
+</interrogationes>

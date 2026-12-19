@@ -1,0 +1,42 @@
+<interrogationes unitas="admonitiones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I post a notification and show the unread count?
+    <responsum symbolum="admonitiones_creare admonitiones_addere admonitiones_non_lectae admonitio Admonitio" via="lib/admonitiones.c">Make
+      the index with admonitiones_creare(piscina, maximum) (a maximum
+      below 1 becomes 1). Fill an Admonitio: id must be non-empty and
+      stable, by convention fons:clavis; set fons, titulus, corpus,
+      tempus, gradus (ADMONITIO_NUNTIUS for information,
+      ADMONITIO_ATTENTIO when the user is needed) and optionally genus,
+      actio and argumentum. admonitiones_addere(a, &amp;x) copies every
+      chorda into the index's piscina, so x may come from a short-lived
+      piscina. It returns FALSUM for an empty or repeated id, and also
+      when the index is full and x is older than everything in it.
+      Otherwise the oldest entry past maximum is dropped.
+      admonitiones_non_lectae(a) counts unread entries; admonitio(a, i)
+      reads entry i, newest first, NIHIL out of range.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mark a notification read?
+    <responsum symbolum="admonitionem_legere_notare" via="include/admonitiones.h">admonitionem_legere_notare(a,
+      id) sets lecta on the entry with that id and returns VERUM, or
+      FALSUM if no entry has that id (for example it was already
+      evicted past maximum).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a Claude session event into a notification?
+    <responsum symbolum="admonitio_ex_eventu PraeconiumEventus" via="lib/admonitiones.worklog.md">admonitio_ex_eventu(e,
+      titulus, &amp;x, piscina) fills x from a praeconium event and returns
+      FALSUM for events that are not notifications. A waiting event
+      (permission, input, elicitation) becomes ATTENTIO with genus
+      permissio; StopFailure becomes ATTENTIO with genus vitium; Stop
+      becomes NUNTIUS with genus finis and the first line of the last
+      reply as the body. The action is panellus with argument pane and
+      tmux socket. The genus names are the cantuale tags on purpose, so
+      the sound system maps a notification to its jingle without a
+      table. Then pass x to admonitiones_addere.</responsum>
+  </interrogatio>
+
+</interrogationes>
