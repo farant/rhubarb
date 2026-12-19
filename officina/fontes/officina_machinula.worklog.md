@@ -903,3 +903,11 @@ real headers at run time (`_signa_hospitis_supplere`), compiled
 fixtures have a second golden per host (`*.linux.medulla`, chosen
 by `FIXURA_HOSPITIS`, pinned by the lowering suite with
 `#define HOSPES_LINUX 1` put before the source).
+
+## 2026-12-18 - symlink builtin (M6 I.6)
+
+`symlink` joins the table: a write (refused under
+MACHINULA_RECUSARE_SCRIPTURAS), the NEW path (second argument) is
+what goes in the read ledger. Listed in probatio_officina_monstratores
+PROBATA with two string arguments. `probatio_filum` under the cursor
+now gets past symlink and traps on `flock` next.

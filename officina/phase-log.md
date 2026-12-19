@@ -8007,3 +8007,73 @@ only); the proof is the three Ubuntu sections. Native credo
 suites on WSL2 pay the same core-pipe cost when a child crashes,
 but their processes are small and they pass; not measured how
 close to the 5 s limit they come.
+
+## 2026-12-18 - M6 I.6: one program, end to end (Ubuntu)
+
+INTENTIO (plan task 6): a file-touching house suite interpreted on
+Ubuntu with stdout equal to the native build's; `long double`; the
+built-in table against glibc.
+
+What changed:
+- officina/captare.sh (native capture, used by `cursor.sh -porta`):
+  it linked with `-ObjC` and four macOS frameworks by hand. Now the
+  link words come from tools/hospes.sh (`HOSPES_NEXUS_ARCHIVI`,
+  `HOSPES_NEXUS`): the same words as before on the Mac, `-lm` alone
+  elsewhere.
+- New builtin `symlink` in the machinula (a write: refused in a
+  session, the new path noted in the read ledger). Found because
+  `probatio_filum` under the cursor traps on it - on the Mac too.
+  The directory test now makes its symlink THROUGH the interpreted
+  program, so the `<tolera>` on a raw `symlink()` in the test
+  (group 3 of I.5) is gone.
+
+RELATIO:
+- Red first: Mac machinula suite with the new `nectit` function:
+  "symlink in sessione recusatum" expected, trap found (76/83).
+- End to end on Ubuntu: `./compile_tests.sh` built the root archive
+  there; `./officina/cursor.sh -porta` on three suites of the gate
+  list (probatio_aedilis - reads and writes files -,
+  probatio_capsula, probatio_piscina): each PRAETERIIT, stdout
+  "idem" with the native build made on the same host.
+  `PORTA CURSORIS: 3 sanae | 0 regressae / 3`.
+- Ubuntu officina: `OFFICINA SUMMA: 19 praeteritae, 0 fractae, 1
+  omissae` (7 sections under `nativum`). The two "cursor porta"
+  sections went green with the root archive built and captare
+  ported (ledger note 01MA5RYJF03EYKMB4T35T08YJN). Mac 20/20.
+- `probatio_filum` itself still does not run interpreted, on
+  either host: after symlink the next trap is `flock`. It is not in
+  the Mac gate list either.
+- Built-in table against glibc: 112 names. All resolve - the
+  interpreter links on Ubuntu, and probatio_officina_monstratores
+  ("tabula plena": every table entry called once with hostile
+  pointers) passes there. No table entry is Darwin-only. Absent
+  built-ins known so far, with who needs them: `flock`
+  (lib/filum.c, probatio_filum), `getppid` (deliberate: the trap
+  fixture). The full list is the sweep's job (task 7): every
+  DECIPULA line there names one.
+- `long double`, measured with a probe that prints one
+  (officina/build/m6/sonda_longus_duplex.c):
+    native Ubuntu:      sizeof 16, value right, "%Lf" prints
+    interpreted Ubuntu: sizeof 8,  value right, "%Lf" VITIUM
+                        "forma: conversio ignota"
+    Mac native and interpreted agree on 8 (there long double IS
+    double); "%Lf" is the same VITIUM interpreted.
+  Where the size is assumed: silva_c89_semantica.c
+  `_formam_primitivi_ponere` (8 bytes, "arm64 LP64 Apple"),
+  officina_demissio.c `_typus_medullae` and officina_indicium.c
+  (both map it to F64). No house code and no lexicon section uses
+  long double. NOT fixed and NOT refused by name. Fran's decision
+  (2026-12-18, "yes, option 1 sounds good"): leave it as a named
+  gap - ledger question 01MA5Y794SXAB33V6A4J0P5WD3 and the probe;
+  no code change. The plan's "fix or refuse by name" is therefore
+  not met for this item, by decision.
+- Root suite on Ubuntu, measured for the first time from this
+  checkout: 532 of 555 pass, 23 fail. 20 do not compile (window,
+  pictor, vicus, terminale, testa, scrinium suites, plus
+  probatio_iter_directoria: `st_mtimespec` is a Darwin field
+  name), 3 fail at run (apns_vivum, http2_nexus,
+  speculum_fontium; causes not read). Not touched here: the root suite on Linux is
+  the port line's work.
+
+Not covered: only three suites went through the Ubuntu gate; the
+whole list is task 7. captare's `-fixa` mode was not run on Ubuntu.

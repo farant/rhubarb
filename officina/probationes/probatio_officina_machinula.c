@@ -996,6 +996,7 @@ _sectio_saltus_obsoletus (
     "externum $setenv (i64, i64, s32) -> s32\n" \
     "externum $unsetenv (i64) -> s32\n" \
     "externum $getenv (i64) -> i64\n" \
+    "externum $symlink (i64, i64) -> s32\n" \
     "\n" \
     "functio $numerat () -> s32\n" \
     "@initium:\n" \
@@ -1028,6 +1029,13 @@ _sectio_saltus_obsoletus (
     "    %r = vocare.s32 $closedir, i64 %d\n" \
     "    %n = addere.s32 %n, %r\n" \
     "    redde %n\n" \
+    "\n" \
+    "functio $nectit () -> s32\n" \
+    "@initium:\n" \
+    "    %v = locus $via_dir\n" \
+    "    %w = locus $via_nexus\n" \
+    "    %r = vocare.s32 $symlink, i64 %v, i64 %w\n" \
+    "    redde %r\n" \
     "\n" \
     "functio $aperit_nullum () -> s32\n" \
     "@initium:\n" \
@@ -1284,9 +1292,6 @@ _directorium_probare (
         (radix != NIHIL) ? radix : ".", (long)getpid(),
         (int)custodia);
     (vacuum)filum_delere(via_nexus);
-    /* <tolera codex="SCRIPTURA_PRAETERITA" (>nexus symbolicus
-     * fixurae: canalis lectionum symlink non habet */
-    CREDO_NECESSE (symlink(via_dir, via_nexus) == ZEPHYRUM);
     _datum_literarum_addere(textus, "via_nexus", via_nexus);
     _datum_literarum_addere(textus, "titulus_ambitus",
         "RHUBARB_PROBA_AMBITUS");
@@ -1312,6 +1317,10 @@ _directorium_probare (
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
     CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
         "unsetenv in sessione recusatum"));
+    exitus = machinula_currere(machinula, _ch("nectit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "symlink in sessione recusatum"));
     exitus = machinula_currere(machinula, _ch("numerat"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)XIII);
@@ -1336,6 +1345,14 @@ _directorium_probare (
     exitus = machinula_currere(machinula, _ch("genus_sub"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)16384);
+    /* nexus a PROGRAMMATE interpretato creatur (aedificatum symlink,
+     * M6 I.6): 0, et iterum -1 cum EEXIST (17 utrobique) */
+    exitus = machinula_currere(machinula, _ch("nectit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)ZEPHYRUM);
+    exitus = machinula_currere(machinula, _ch("nectit"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)-I);
     exitus = machinula_currere(machinula, _ch("genus_nexus"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)40960);

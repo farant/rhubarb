@@ -79,6 +79,7 @@ hic_manens constans AedificatumProbatum PROBATA[] = {
     { "lstat", "s32", "SD" },
     { "opendir", "i64", "S" },
     { "rmdir", "s32", "S" },
+    { "symlink", "s32", "SS" },
     { "setenv", "s32", "SSi" },
     { "unsetenv", "s32", "S" },
     { "waitpid", "s32", "ipi" },

@@ -2679,6 +2679,38 @@ _aed_rmdir (
     redde VERUM;
 }
 
+/* symlink (M6 I.6): scriptura - in sessione recusatur; via NOVA
+ * (argumentum secundum) in libro lectionum notatur */
+interior b32
+_aed_symlink (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "symlink in sessione recusatum");
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[I]);
+    errno = ZEPHYRUM;
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: libc hospitis
+     * exacta (errno, valor int) - notatur supra */
+    *fr = (i64)(s64)symlink(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
 /* ambitus PROCESSUS mutatur (hospes et machinula eundem habent):
  * in sessione recusatur ut scriptura */
 interior b32
@@ -4141,6 +4173,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "readdir", _aed_readdir, NIHIL },
     { "closedir", _aed_closedir, NIHIL },
     { "rmdir", _aed_rmdir, NIHIL },
+    { "symlink", _aed_symlink, NIHIL },
     { "setenv", _aed_setenv, NIHIL },
     { "unsetenv", _aed_unsetenv, NIHIL },
     /* M5b I.3: processus */

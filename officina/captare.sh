@@ -89,11 +89,12 @@ _causa_exclusionis() {
     return 1
 }
 
-# compagines: PARITAS cum compile_tests.sh (nexus probationum).
-declare -a COMPAGES=(
-    "-framework" "Cocoa" "-framework" "Security" "-framework" "WebKit"
-    "-framework" "IOKit"
-)
+# compagines: PARITAS cum compile_tests.sh (nexus probationum) - per
+# hospitem ex tools/hospes.sh (M6 I.6): in macOS '-ObjC' et
+# structurae Cocoa/Security/WebKit/IOKit ut olim hic verbatim, extra
+# macOS '-lm' solum. Valores chordae sine spatiis intra verba, ergo
+# sine virgulis expanduntur.
+source "$RADIX_DIR/tools/hospes.sh"
 
 # NEXUS PER ARCHIVUM radicis (ut compile_tests.sh ab 2026-11-02:
 # probatio membra sola trahit quae vocat). Olim hic omnia obiecta
@@ -117,7 +118,7 @@ fi
 
 _nectere() {   # <via fontis> <binarium> <plagula erroris>
     clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$1" \
-        -ObjC "$ARCHIVUM_RADICIS" "${COMPAGES[@]}" \
+        $HOSPES_NEXUS_ARCHIVI "$ARCHIVUM_RADICIS" $HOSPES_NEXUS \
         -o "$2" 2>"$3"
 }
 
