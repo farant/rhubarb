@@ -1,0 +1,48 @@
+/* nebula.umbrator - color nebulae super lucem mixtus secundum viam
+ * radii per aerem. Densitas cum altitudine cadit
+ * (exp(-casus * (y - altitudo))); integrale secundum radium clausum
+ * est. Caelum (profunditas ZEPHYRA) non tangitur. imago hic
+ * profunditas scaenae est. */
+
+includere "triangulum.umbrator"
+
+truncus Nebula : propria {
+    f4 dexter;
+    f4 sursum;
+    f4 ante;            /* w planum propinquum */
+    f4 oculus;          /* w densitas */
+    f4 color;           /* w casus per altitudinem */
+    f4 varia;           /* x altitudo ubi densitas plena */
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f32 d = lege_gradu(imago, proximus, v.uv, 0.0).r;
+    f2  p;
+    f3  radius;
+    f32 via;
+    f32 cadit;
+    f32 densitas;
+    f32 opacitas;
+
+    si (d <= 0.0)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    p = f2(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0);
+    radius = propria.ante.xyz
+        + propria.dexter.xyz * (p.x * propria.dexter.w)
+        + propria.sursum.xyz * (p.y * propria.sursum.w);
+    via      = propria.ante.w / d * mensura(radius);
+    cadit    = propria.color.w * norma(radius).y;
+    densitas = propria.oculus.w * exp(coerce(
+        -propria.color.w * (propria.oculus.y - propria.varia.x),
+        -30.0, 30.0));
+    opacitas = densitas * via;
+    si (absolutum(cadit) > 0.0001)
+    {
+        opacitas = densitas
+            * (1.0 - exp(coerce(-cadit * via, -30.0, 30.0))) / cadit;
+    }
+    redde f4(propria.color.rgb, 1.0 - exp(-maximum(opacitas, 0.0)));
+}

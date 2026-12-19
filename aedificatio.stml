@@ -1561,6 +1561,24 @@
     <exitus via="umbrator/fontes/umbrator_registrum_coctum.c" provenientia="regeneratio"/>
     <exitus via="umbrator/fontes/umbrator_registrum_coctum.h" provenientia="regeneratio"/>
   </actio>
+  <!-- umbratores scaenae (umbrator-spec VI, gradus V): structurae C
+       truncorum et textus HLSL sex umbratorum statua_pictrix ex
+       lib/umbratores; generator (tools/umbrator.c) per aedilis
+       structus, ergo directorium eius vestigium declaratum -->
+  <actio titulus="umbratores_statuae" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/umbratores_generare.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/umbrator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="fasciculus" via="tools/umbratores_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <ingressus genus="plagulae" via="lib/umbratores" suffixa=".umbrator"/>
+    <ingressus genus="manifestum" via="build/aedilis/umbrator/manifestum.stml"/>
+    <exitus via="include/statua_pictrix_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/statua_pictrix_umbratores.c" provenientia="regeneratio"/>
+  </actio>
   <actio titulus="registrum_xml" genus="generator">
     <mandatum>
       <verbum! (>./materia/coquere.sh

@@ -24,6 +24,7 @@
  * UMBRATORES HLSL hic manu scripti (gradus VI consilii linguam unam
  * afferet). */
 #include "statua_pictrix.h"
+#include "statua_pictrix_umbratores.h"
 #include "stereometria.h"
 #include "friatio.h"
 #include "chorda.h"
@@ -73,54 +74,14 @@ nomen structura {
                 i32  texturarum;
 } Inscriptio;
 
-/* b0: truncus quadri. Via plana initium tantum legit. */
-nomen structura {
-    f32 proiectio[XVI]; /* oculus -> spatium machinae */
-    f32 lux[IV];        /* ad lucem in spatio oculi; [III] lux fundi */
-    f32 sol[IV];        /* lux solis linearis */
-    f32 caelum[IV];     /* lux caeli desuper */
-    f32 humus[IV];      /* lux ab humo, desubter */
-    f32 sursum[IV];     /* sursum mundi in spatio oculi; [III]
-                         * emissio */
-    f32 umbrae_matrix[XVI]; /* spatium oculi -> tabula umbrarum */
-    f32 umbrae_modus[IV];   /* [0] I si umbrae sunt; [1] pixelum
-                             * tabulae in mundo; [2] inclinatio
-                             * profunditatis; [3] latus tabulae */
-} TruncusQuadri;
-
-/* b3: propria pictionis (materia) */
-nomen structura {
-    f32 color[IV];
-    f32 varia[IV];      /* limen alpha, sine luce */
-    f32 involutio[IV];  /* repetit s t, speculat s t */
-} Propria;
-
-/* b3 transitus caeli */
-nomen structura {
-    f32 dexter[IV];     /* axes oculi in mundo; [III] tangens dimidii
-                         * campi per axem */
-    f32 sursum[IV];
-    f32 ante[IV];
-    f32 sol[IV];        /* ad solem in mundo; [III] vacat */
-    f32 lux_solis[IV];
-    f32 zenith[IV];
-    f32 horizon[IV];
-} PropriaCaeli;
-
-/* b3 transitus nebulae */
-nomen structura {
-    f32 dexter[IV];     /* ut PropriaCaeli */
-    f32 sursum[IV];
-    f32 ante[IV];       /* [III] planum propinquum */
-    f32 oculus[IV];     /* locus oculi in mundo; [III] densitas */
-    f32 color[IV];      /* [III] casus per altitudinem */
-    f32 varia[IV];      /* [0] altitudo ubi densitas plena */
-} PropriaNebulae;
-
-/* b3 transitus toni */
-nomen structura {
-    f32 expositio[IV];
-} PropriaToni;
+/* trunci umbratorum: structurae GENERATAE ex lib/umbratores (quid
+ * quodque membrum ferat ibi scriptum est). Via plana initium trunci
+ * quadri tantum legit. */
+nomen UmbratorCommunisQuadrum  TruncusQuadri;    /* b0 */
+nomen UmbratorCommunisPropria  Propria;          /* b3: materia */
+nomen UmbratorCaelumCaelum     PropriaCaeli;     /* b3: caelum */
+nomen UmbratorNebulaNebula     PropriaNebulae;   /* b3: nebula */
+nomen UmbratorTonusTonus       PropriaToni;      /* b3: tonus */
 
 /* pars visa ante ordinationem */
 nomen structura {
@@ -162,191 +123,10 @@ structura StatuaPictrix {
          PropriaToni propria_toni;
 };
 
-#define FONS_COMMUNIS \
-    "cbuffer Quadrum : register(b0) {\n" \
-    "    float4x4 proiectio; float4 lux; float4 sol;\n" \
-    "    float4 caelum; float4 humus; float4 sursum;\n" \
-    "    float4x4 umbrae_matrix; float4 umbrae_modus; };\n" \
-    "cbuffer Propria : register(b3) {\n" \
-    "    float4 color; float4 varia; float4 involutio; };\n" \
-    "Texture2D imago : register(t0);\n" \
-    "Texture2D tabula_umbrarum : register(t1);\n" \
-    "SamplerState captor : register(s0);\n" \
-    "struct Vertex { float4 locus : SV_Position;\n" \
-    "    float3 oculi : POSITION; float2 uv : TEXCOORD; };\n" \
-    "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1,\n" \
-    "    float4 c0 : ATTR2, float4 c1 : ATTR3, float4 c2 : ATTR4,\n" \
-    "    float4 c3 : ATTR5) {\n" \
-    "    Vertex v;\n" \
-    "    float4 o = c0 * locus.x + c1 * locus.y + c2 * locus.z\n" \
-    "        + c3;\n" \
-    "    v.locus = mul(proiectio, o);\n" \
-    "    v.oculi = o.xyz;\n" \
-    "    v.uv = uv; return v; }\n" \
-    "float involvere(float u, float repetit, float speculat) {\n" \
-    "    float bis = u - 2.0 * floor(u * 0.5);\n" \
-    "    if (repetit < 0.5) return saturate(u);\n" \
-    "    if (speculat > 0.5) return bis > 1.0 ? 2.0 - bis : bis;\n" \
-    "    return u - floor(u); }\n" \
-    "float4 materia(Vertex v) {\n" \
-    "    float2 uv = float2(\n" \
-    "        involvere(v.uv.x, involutio.x, involutio.z),\n" \
-    "        involvere(v.uv.y, involutio.y, involutio.w));\n" \
-    "    float4 c = imago.SampleLevel(captor, uv, 0.0);\n" \
-    "    clip(c.a * color.a - varia.x);\n" \
-    "    return c; }\n"
-
-/* via plana: octeti texturae ut sunt, claritas pictoris programmati */
-hic_manens constans character* constans FONS_PLANUS =
-    FONS_COMMUNIS
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float4 c = materia(v);\n"
-    "    float3 n = cross(ddy(v.oculi), ddx(v.oculi));\n"
-    "    float longitudo = length(n);\n"
-    "    float claritas = 1.0;\n"
-    "    if (varia.y < 0.5 && longitudo > 0.0)\n"
-    "        claritas = lux.w + (1.0 - lux.w)\n"
-    "            * max(dot(n, lux.xyz) / longitudo, 0.0);\n"
-    "    return float4(c.rgb * color.rgb * claritas, 1.0); }\n";
-
-/* via lucis: color texturae in lucem linearem versus (pixelum
- * proximum legitur, ergo conversio in umbratore exacta est); sol
- * secundum cosinum, caelum et humus secundum normalem */
-hic_manens constans character* constans FONS_LUCIDUS =
-    FONS_COMMUNIS
-    "float3 in_lucem(float3 c) {\n"
-    "    return lerp(c / 12.92,\n"
-    "        pow(max((c + 0.055) / 1.055, 0.0001), 2.4),\n"
-    "        step(0.04045, c)); }\n"
-    /* quantum solis locum attingit: XVI pixela tabulae circa
-     * locum, ponderibus mollibus (summa IX). Locus secundum normalem
-     * motus est ne facies se ipsam umbret. Extra tabulam: lux. */
-    "float sol_attingit(float3 locus, float3 n, float cosinus) {\n"
-    "    if (umbrae_modus.x < 0.5) return 1.0;\n"
-    "    float3 p = locus + n * (umbrae_modus.y\n"
-    "        * (0.75 + 1.75 * (1.0 - cosinus)));\n"
-    "    float4 q = mul(umbrae_matrix, float4(p, 1.0));\n"
-    "    float ora = saturate((1.0 - max(abs(q.x), abs(q.y)))\n"
-    "        * 10.0);\n"
-    "    if (ora <= 0.0 || q.z <= 0.0 || q.z >= 1.0) return 1.0;\n"
-    "    float2 t = float2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)\n"
-    "        * umbrae_modus.w - 0.5;\n"
-    "    int2 basis = int2(floor(t));\n"
-    "    float2 f = t - floor(t);\n"
-    "    int ultimus = int(umbrae_modus.w) - 1;\n"
-    "    float d = q.z + umbrae_modus.z;\n"
-    "    float summa = 0.0;\n"
-    "    for (int j = -1; j <= 2; j++) {\n"
-    "        for (int i = -1; i <= 2; i++) {\n"
-    "            float pondus = (i < 0 ? 1.0 - f.x : i > 1 ? f.x\n"
-    "                : 1.0)\n"
-    "                * (j < 0 ? 1.0 - f.y : j > 1 ? f.y : 1.0);\n"
-    "            int2 l = clamp(basis + int2(i, j), 0, ultimus);\n"
-    "            summa += pondus\n"
-    "                * step(tabula_umbrarum.Load(int3(l, 0)).r, d);\n"
-    "        }\n"
-    "    }\n"
-    "    return lerp(1.0, summa / 9.0, ora); }\n"
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float4 c = materia(v);\n"
-    "    float3 albedo = in_lucem(c.rgb) * color.rgb;\n"
-    "    if (varia.y > 0.5)\n"
-    "        return float4(albedo * sursum.w, 1.0);\n"
-    "    float3 n = cross(ddy(v.oculi), ddx(v.oculi));\n"
-    "    float longitudo = length(n);\n"
-    "    if (longitudo <= 0.0)\n"
-    "        return float4(albedo * caelum.rgb, 1.0);\n"
-    "    n = n / longitudo;\n"
-    "    if (dot(n, v.oculi) > 0.0) n = -n;\n"
-    "    float cosinus = max(dot(n, lux.xyz), 0.0);\n"
-    "    float3 directa = sol.rgb * cosinus;\n"
-    "    if (cosinus > 0.0)\n"
-    "        directa *= sol_attingit(v.oculi, n, cosinus);\n"
-    "    float3 ambiens = lerp(humus.rgb, caelum.rgb,\n"
-    "        0.5 + 0.5 * dot(n, sursum.xyz));\n"
-    "    return float4(albedo * (directa + ambiens), 1.0); }\n";
-
-/* tabula umbrarum: profunditas sola; umbrator pixelorum nihil
- * reddit et tantum per alpha excidit (folia) */
-hic_manens constans character* constans FONS_UMBROSUS =
-    FONS_COMMUNIS
-    "void pixela(Vertex v) { materia(v); }\n";
-
-#define FONS_TRIANGULI \
-    "Texture2D imago : register(t0);\n" \
-    "SamplerState captor : register(s0);\n" \
-    "struct Vertex { float4 locus : SV_Position;\n" \
-    "    float2 uv : TEXCOORD; };\n" \
-    "Vertex vertices(uint index : SV_VertexID) {\n" \
-    "    Vertex v;\n" \
-    "    v.uv = float2((index << 1) & 2, index & 2);\n" \
-    "    v.locus = float4(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0,\n" \
-    "        0.0, 1.0);\n" \
-    "    return v; }\n"
-
-/* caelum: gradus ab horizonte ad zenith secundum radium visus, sub
- * horizonte obscurius; discus solis et aura eius */
-hic_manens constans character* constans FONS_CAELI =
-    "cbuffer Propria : register(b3) {\n"
-    "    float4 dexter; float4 sursum; float4 ante; float4 sol;\n"
-    "    float4 lux_solis; float4 zenith; float4 horizon; };\n"
-    FONS_TRIANGULI
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float2 p = float2(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0);\n"
-    "    float3 radius = normalize(ante.xyz\n"
-    "        + dexter.xyz * (p.x * dexter.w)\n"
-    "        + sursum.xyz * (p.y * sursum.w));\n"
-    "    float altum = saturate(radius.y);\n"
-    "    float3 c = lerp(horizon.rgb, zenith.rgb,\n"
-    "        pow(max(altum, 0.0001), 0.45));\n"
-    "    c = lerp(c, horizon.rgb * 0.45, saturate(-radius.y * 6.0));\n"
-    "    float ad_solem = max(dot(radius, sol.xyz), 0.0);\n"
-    "    c += lux_solis.rgb\n"
-    "        * (pow(max(ad_solem, 0.0001), 3000.0) * 4.0\n"
-    "        + pow(max(ad_solem, 0.0001), 24.0) * 0.06);\n"
-    "    return float4(c, 1.0); }\n";
-
-/* nebula: color nebulae super lucem mixtus secundum viam radii per
- * aerem. Densitas cum altitudine cadit (exp(-casus * (y - altitudo)));
- * integrale secundum radium clausum est. Caelum (profunditas
- * ZEPHYRA) non tangitur. imago hic profunditas scaenae est. */
-hic_manens constans character* constans FONS_NEBULAE =
-    "cbuffer Propria : register(b3) {\n"
-    "    float4 dexter; float4 sursum; float4 ante; float4 oculus;\n"
-    "    float4 color; float4 varia; };\n"
-    FONS_TRIANGULI
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float d = imago.SampleLevel(captor, v.uv, 0.0).r;\n"
-    "    if (d <= 0.0) return float4(0.0, 0.0, 0.0, 0.0);\n"
-    "    float2 p = float2(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0);\n"
-    "    float3 radius = ante.xyz + dexter.xyz * (p.x * dexter.w)\n"
-    "        + sursum.xyz * (p.y * sursum.w);\n"
-    "    float via = ante.w / d * length(radius);\n"
-    "    float cadit = color.w * normalize(radius).y;\n"
-    "    float densitas = oculus.w\n"
-    "        * exp(clamp(-color.w * (oculus.y - varia.x),\n"
-    "            -30.0, 30.0));\n"
-    "    float opacitas = densitas * via;\n"
-    "    if (abs(cadit) > 0.0001)\n"
-    "        opacitas = densitas * (1.0\n"
-    "            - exp(clamp(-cadit * via, -30.0, 30.0))) / cadit;\n"
-    "    return float4(color.rgb,\n"
-    "        1.0 - exp(-max(opacitas, 0.0))); }\n";
-
-/* tonus: lux linearis sine fine in [0, 1] (curva ACES secundum
- * Narkowicz), deinde in colores schirmi */
-hic_manens constans character* constans FONS_TONI =
-    "cbuffer Propria : register(b3) { float4 expositio; };\n"
-    FONS_TRIANGULI
-    "float4 pixela(Vertex v) : SV_Target {\n"
-    "    float3 x = imago.SampleLevel(captor, v.uv, 0.0).rgb\n"
-    "        * expositio.x;\n"
-    "    x = saturate((x * (2.51 * x + 0.03))\n"
-    "        / (x * (2.43 * x + 0.59) + 0.14));\n"
-    "    x = lerp(x * 12.92,\n"
-    "        1.055 * pow(max(x, 0.0001), 1.0 / 2.4) - 0.055,\n"
-    "        step(0.0031308, x));\n"
-    "    return float4(x, 1.0); }\n";
+/* Umbratores: fontes in directorio lib/umbratores (lingua
+ * umbratorum, project-specs/umbrator-spec.md); textus HLSL eorum in
+ * lib/statua_pictrix_umbratores.c GENERATUR
+ * (./tools/umbratores_generare.sh). */
 
 
 /* ==================================================
@@ -855,22 +635,25 @@ statua_pictrix_creare (
         n * INSTANTIA_OCTETI, VIII);
     per (k = ZEPHYRUM; k < FACIES_NUMERUS; k++)
     {
-        sp->plani[k] = _apparatum(sp, TITULI[ZEPHYRUM][k], FONS_PLANUS,
+        sp->plani[k] = _apparatum(sp, TITULI[ZEPHYRUM][k],
+            UMBRATOR_PLANUS_HLSL,
             FACIES[k], FALSUM);
-        sp->lucidi[k] = _apparatum(sp, TITULI[I][k], FONS_LUCIDUS,
+        sp->lucidi[k] = _apparatum(sp, TITULI[I][k],
+            UMBRATOR_LUCIDUS_HLSL,
             FACIES[k], FALSUM);
-        sp->umbrosi[k] = _apparatum(sp, TITULI[II][k], FONS_UMBROSUS,
+        sp->umbrosi[k] = _apparatum(sp, TITULI[II][k],
+            UMBRATOR_UMBROSUS_HLSL,
             FACIES[k], VERUM);
         bene = bene && sp->plani[k].ansa != ZEPHYRUM
             && sp->lucidi[k].ansa != ZEPHYRUM
             && sp->umbrosi[k].ansa != ZEPHYRUM;
     }
     sp->caelum = _apparatum_trianguli(sp, "statua lucis: caelum",
-        FONS_CAELI, PICTRIX_MIXTIO_NULLA);
+        UMBRATOR_CAELUM_HLSL, PICTRIX_MIXTIO_NULLA);
     sp->nebula = _apparatum_trianguli(sp, "statua lucis: nebula",
-        FONS_NEBULAE, PICTRIX_MIXTIO_ALPHA);
+        UMBRATOR_NEBULA_HLSL, PICTRIX_MIXTIO_ALPHA);
     sp->tonus = _apparatum_trianguli(sp, "statua lucis: tonus",
-        FONS_TONI, PICTRIX_MIXTIO_NULLA);
+        UMBRATOR_TONUS_HLSL, PICTRIX_MIXTIO_NULLA);
     sp->truncus = pictrix_copiam_creare(pictrix,
         "statua: truncus quadri", PICTRIX_COPIA_PARAMETRORUM, NIHIL,
         (i32)magnitudo(TruncusQuadri), VERUM);

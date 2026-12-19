@@ -226,3 +226,47 @@ Card time for the five passes 1.85 - 2.15 ms in two runs (shadows
 0.35-0.41). Whole frame about 3.7 ms without waiting for the
 display. Step 4 was 1.4 - 2.3 ms for three passes, so the two new
 passes sit inside the run-to-run spread.
+
+## 2026-12-19 — shaders come from the shader language (umbrator step 5)
+
+The six scene shaders (planus, umbrosus, lucidus, caelum, nebula,
+tonus) are no longer strings in this file. Their sources are
+`lib/umbratores/*.umbrator` (eight files: the six plus the shared
+`communis` and `triangulum`), and
+`include/statua_pictrix_umbratores.h` +
+`lib/statua_pictrix_umbratores.c` are GENERATED from them by
+`./tools/umbratores_generare.sh` (build action `umbratores_statuae`,
+under the generata gate: the committed files must equal the
+generator's output byte for byte; checked on the Mac and on Windows,
+same bytes).
+
+- The five hand-kept block structs are gone too; `TruncusQuadri`,
+  `Propria`, `PropriaCaeli`, `PropriaNebulae`, `PropriaToni` are now
+  typedefs of the generated structs, so the C layout and the shader
+  layout can not drift apart. What each member carries is written in
+  the `.umbrator` source.
+- To change a shader: edit the `.umbrator` file, run
+  `./tools/umbratores_generare.sh` (Windows:
+  `UMBRATOR_BIN=bin/umbrator.exe ./tools/umbratores_generare.sh`
+  after `./tools/windows/instrumentum_struere.sh umbrator`), commit
+  source and generated files together.
+- The generated header also carries entry names and resource masks
+  per shader; this file does not use them yet (pictrix takes the
+  fixed entry names "vertices" and "pixela").
+- Differences in the emitted HLSL against the old strings, none of
+  them visible: blocks are a struct inside the cbuffer
+  (`quadrum.lux`, not `lux`); `clip(x)` became `if (x < 0.0)
+  discard;`; loop counters are declared at the top of the function;
+  varyings are `TEXCOORDn` instead of `POSITION`/`TEXCOORD`; the
+  vertex index goes through `(int)`.
+- Evidence that nothing changed: the card suites
+  (probatio_statua_pictrix, probatio_pictrix, probatio_pictrix_ordo,
+  probatio_ambulator) pass unchanged, and one free-view frame of the
+  real clearing was looked at (shadows, fog, sky, tonemap all there,
+  debug layer 0 warnings, 0 errors). NOT done: a pixel-exact
+  comparison of a whole frame before and after (the walker's
+  `-imago` saves the CPU picture, and the card frames saved in step
+  5 were another size).
+- Still hand-written HLSL elsewhere: the overlay in
+  `lib/pictrix_ordo.c`, the demo in `tools/pictrix_specimen.c`, the
+  backend's own blit in `lib/pictrix_windows.c`, and test shaders.

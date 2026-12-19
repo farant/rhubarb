@@ -274,7 +274,15 @@ source line and carets.
 5. **Move the six scene shaders.** `lib/statua_pictrix.c` uses the
    generated file; the three card suites pass unchanged; the strings
    and the hand-kept block structs are deleted. Then the demo's and
-   the overlay's shader.
+   the overlay's shader. **FIRST HALF BUILT 2026-12-19:** the six
+   scene shaders live in `lib/umbratores/`, the generated files are
+   `include/statua_pictrix_umbratores.h` and
+   `lib/statua_pictrix_umbratores.c` (action `umbratores_statuae`,
+   under the generata gate), strings and hand-kept structs deleted,
+   card suites unchanged. Open question 4 (where shaders live) is
+   answered: beside the library that uses them. NOT yet moved: the
+   overlay (`lib/pictrix_ordo.c`) and the demo
+   (`tools/pictrix_specimen.c`).
 6. **Metal emitter.** Text only, compile-checked on the mini if
    possible. It is first RUN in step 7.
 

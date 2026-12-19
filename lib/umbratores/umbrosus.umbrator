@@ -1,0 +1,9 @@
+/* umbrosus.umbrator - tabula umbrarum: profunditas sola; umbrator
+ * pixelorum nihil reddit et tantum per alpha excidit (folia) */
+
+includere "communis.umbrator"
+
+pixelum vacuum pixela (Vertex v)
+{
+    materia(v);
+}

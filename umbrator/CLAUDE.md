@@ -1,7 +1,8 @@
 # umbrator — the shader language, a materia client
 
 **Status: build steps 1 to 4 of 6 (tokenizer, tree, checker, HLSL
-and C emitters with the tool), 2026-12-18.**
+and C emitters with the tool), 2026-12-18; step 5 first half (the six
+scene shaders of `lib/statua_pictrix.c`), 2026-12-19.**
 Spec: `project-specs/umbrator-spec.md` (decisions U1–U8, the language in
 section III, the six scene shaders rewritten by hand in section XI).
 It is step 6 of `project-specs/pictura-gpu-spec.md`. Substrate changes
@@ -148,12 +149,29 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 - **Reserved names are refused by the checker** (`nomen-reservatum`),
   never renamed by an emitter. The list is hand-made; see
   `fontes/umbrator_hlsl.worklog.md`.
-- The generated file is not in the repo yet and not under the
-  generata gate: step 5 decides where shaders live.
+## Where real shaders live (step 5)
+
+- Sources sit beside the library that uses them: `lib/umbratores/`
+  holds the scene shaders of `lib/statua_pictrix.c`.
+- `./tools/umbratores_generare.sh` writes
+  `include/statua_pictrix_umbratores.h` and
+  `lib/statua_pictrix_umbratores.c` (build action
+  `umbratores_statuae`; under the generata gate, so source and
+  generated files are committed together; `-probare` compares).
+  On Windows: `UMBRATOR_BIN=bin/umbrator.exe
+  ./tools/umbratores_generare.sh`.
+- `probationes/fixa/umbratores/` stays as the FROZEN corpus of this
+  subsystem's tests (token counts, resource sets). It started as a
+  copy of the real shaders and does not follow them.
+- `lib/umbratores/*.umbrator` has no gate of its own (INTECTA): a
+  broken source is caught by the generator refusing, by the generata
+  gate, and on Windows by the card suites.
 
 ## Not built yet
 
-Moving the real shaders (5), the Metal emitter (6).
+The overlay shader (`lib/pictrix_ordo.c`) and the demo's shader
+(`tools/pictrix_specimen.c`) are still hand-written HLSL (rest of
+step 5); the Metal emitter (6).
 Deferred gates: canon, STML round trips.
 
 ## Running

@@ -1,0 +1,33 @@
+/* caelum.umbrator - gradus ab horizonte ad zenith secundum radium
+ * visus, sub horizonte obscurius; discus solis et aura eius.
+ * dexter, sursum, ante: axes oculi in mundo. */
+
+includere "triangulum.umbrator"
+
+truncus Caelum : propria {
+    f4 dexter;          /* w tangens dimidii campi per axem */
+    f4 sursum;
+    f4 ante;
+    f4 sol;
+    f4 lux_solis;
+    f4 zenith;
+    f4 horizon;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f2  p = f2(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0);
+    f3  radius = norma(propria.ante.xyz
+        + propria.dexter.xyz * (p.x * propria.dexter.w)
+        + propria.sursum.xyz * (p.y * propria.sursum.w));
+    f32 altum = satura(radius.y);
+    f3  c = misce(propria.horizon.rgb, propria.zenith.rgb,
+        potentia(maximum(altum, 0.0001), 0.45));
+    f32 ad_solem = maximum(scalare(radius, propria.sol.xyz), 0.0);
+
+    c = misce(c, propria.horizon.rgb * 0.45, satura(-radius.y * 6.0));
+    c += propria.lux_solis.rgb
+        * (potentia(maximum(ad_solem, 0.0001), 3000.0) * 4.0
+        + potentia(maximum(ad_solem, 0.0001), 24.0) * 0.06);
+    redde f4(c, 1.0);
+}

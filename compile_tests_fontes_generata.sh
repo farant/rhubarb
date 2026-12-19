@@ -446,6 +446,7 @@ declare -a SOURCE_FILES=(
     "lib/statua_glb_scriptor.c"
     "lib/statua_iunctio.c"
     "lib/statua_pictrix.c"
+    "lib/statua_pictrix_umbratores.c"
     "lib/statua_pictura.c"
     "lib/statuae.c"
     "lib/statuae_quadrum.c"
