@@ -1,0 +1,859 @@
+/* terrenum.c - Solum generatum mundi: vide terrenum.h et
+ * project-specs/terrenum-spec.md. ADUMBRATIO gradus I. */
+#include "terrenum.h"
+#include <math.h>
+
+
+/* ==================================================
+ * Strepitus
+ * ================================================== */
+
+/* integri mixti: (a, b, semen) -> XXXII bits */
+interior i32
+_miscere (
+    i32 a,
+    i32 b,
+    i32 semen)
+{
+    i32 h;
+
+    h = a * 0x9E3779B1U + b * 0x85EBCA77U + semen * 0xC2B2AE3DU;
+    h ^= h >> XV;
+    h *= 0x2C1B3C6DU;
+    h ^= h >> XII;
+    h *= 0x297A2D39U;
+    h ^= h >> XV;
+    redde h;
+}
+
+/* [0, 1) */
+interior f32
+_unitas (
+    i32 h)
+{
+    redde (f32)(h >> VIII) * (1.0f / 16777216.0f);
+}
+
+/* integer maximus non supra v */
+interior s32
+_infra (
+    f32 v)
+{
+    s32 k = (s32)v;
+
+    redde (f32)k > v ? k - I : k;
+}
+
+interior f32
+_miscere_inter (
+    f32 a,
+    f32 b,
+    f32 t)
+{
+    redde a + (b - a) * t;
+}
+
+/* 0 sub a, 1 supra b, lenis inter */
+interior f32
+_gradus_lenis (
+    f32 a,
+    f32 b,
+    f32 v)
+{
+    f32 t = (v - a) / (b - a);
+
+    si (t <= 0.0f)
+    {
+        redde 0.0f;
+    }
+    si (t >= 1.0f)
+    {
+        redde 1.0f;
+    }
+    redde t * t * (3.0f - 2.0f * t);
+}
+
+/* productum gradientis anguli (ix, i_z) cum distantia (dx, d_z) */
+interior f32
+_gradiens (
+    s32 ix,
+    s32 i_z,
+    i32 semen,
+    f32 dx,
+    f32 d_z)
+{
+    hic_manens constans f32 DIRECTIONES[XVI][II] = {
+        {  1.0000f,  0.0000f }, {  0.9239f,  0.3827f },
+        {  0.7071f,  0.7071f }, {  0.3827f,  0.9239f },
+        {  0.0000f,  1.0000f }, { -0.3827f,  0.9239f },
+        { -0.7071f,  0.7071f }, { -0.9239f,  0.3827f },
+        { -1.0000f,  0.0000f }, { -0.9239f, -0.3827f },
+        { -0.7071f, -0.7071f }, { -0.3827f, -0.9239f },
+        {  0.0000f, -1.0000f }, {  0.3827f, -0.9239f },
+        {  0.7071f, -0.7071f }, {  0.9239f, -0.3827f }
+    };
+    i32 k = _miscere((i32)ix, (i32)i_z, semen) >> XXVIII;
+
+    redde DIRECTIONES[k][ZEPHYRUM] * dx + DIRECTIONES[k][I] * d_z;
+}
+
+/* strepitus gradientium, circa -1 .. 1 */
+interior f32
+_strepitus (
+    f32 x,
+    f32 z,
+    i32 semen)
+{
+    s32 ix   = _infra(x);
+    s32 i_z  = _infra(z);
+    f32 fx   = x - (f32)ix;
+    f32 f_z  = z - (f32)i_z;
+    f32 u_x  = fx * fx * fx * (fx * (fx * 6.0f - 15.0f) + 10.0f);
+    f32 u_z  = f_z * f_z * f_z * (f_z * (f_z * 6.0f - 15.0f) + 10.0f);
+    f32 a    = _gradiens(ix, i_z, semen, fx, f_z);
+    f32 b    = _gradiens(ix + I, i_z, semen, fx - 1.0f, f_z);
+    f32 c    = _gradiens(ix, i_z + I, semen, fx, f_z - 1.0f);
+    f32 d    = _gradiens(ix + I, i_z + I, semen, fx - 1.0f, f_z - 1.0f);
+
+    redde 1.4142f * _miscere_inter(
+        _miscere_inter(a, b, u_x),
+        _miscere_inter(c, d, u_x), u_z);
+}
+
+/* undae: octavae strepitus summatae, circa -1 .. 1 */
+interior f32
+_undae (
+    f32 x,
+    f32 z,
+    i32 semen,
+    i32 octavae)
+{
+    f32 summa  = 0.0f;
+    f32 norma  = 0.0f;
+    f32 vis    = 1.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < octavae; k++)
+    {
+        summa  += vis * _strepitus(x, z, semen + k * CI);
+        norma  += vis;
+        vis    *= 0.5f;
+        /* gyrus parvus inter octavas, ne reticulum appareat */
+        {
+            f32 nx   = x * 1.6180f - z * 1.1756f;
+            f32 n_z  = x * 1.1756f + z * 1.6180f;
+
+            x = nx;
+            z = n_z;
+        }
+    }
+    redde summa / norma;
+}
+
+
+/* ==================================================
+ * Formulae
+ * ================================================== */
+
+interior vacuum
+_colorem_ponere (
+    f32* c,
+    f32  r,
+    f32  g,
+    f32  b)
+{
+    c[ZEPHYRUM]  = r;
+    c[I]         = g;
+    c[II]        = b;
+}
+
+/* pinetum: terra alta, colles, iuga, gradus, lacus */
+interior TerrenumFormula
+_formula_pineti (vacuum)
+{
+    TerrenumFormula f;
+
+    f.unda_formae        = 150.0f;
+    f.altitudo_formae    = 16.0f;
+    f.inclinatio_formae  = 0.0f;
+    f.unda_collium       = 44.0f;
+    f.altitudo_collium   = 5.0f;
+    f.unda_iugi          = 85.0f;
+    f.altitudo_iugi      = 14.0f;
+    f.gradus             = 3.0f;
+    f.vis_graduum        = 0.8f;
+    f.elevatio           = 0.0f;
+    f.unda_silvae        = 60.0f;
+    f.limen_silvae       = 0.05f;
+    f.copia_silvae       = 0.75f;
+    f.limes_arborum      = 15.0f;
+    f.arbor              = TERRENUM_ARBOR_PINUS;
+    f.scala_arborum      = 1.0f;
+    f.copia_saxorum      = 0.3f;
+    f.scala_saxorum      = 1.0f;
+    f.copia_harundinum   = 0.0f;
+    f.fascia_harundinum  = 0.35f;
+    f.copia_florum       = 0.0f;
+    _colorem_ponere(f.colores.harena, 206.0f, 194.0f, 146.0f);
+    _colorem_ponere(f.colores.gramen, 108.0f, 156.0f, 82.0f);
+    _colorem_ponere(f.colores.pratum, 146.0f, 166.0f, 92.0f);
+    _colorem_ponere(f.colores.siccum, 170.0f, 158.0f, 108.0f);
+    _colorem_ponere(f.colores.saxum, 142.0f, 136.0f, 128.0f);
+    _colorem_ponere(f.colores.aqua_vadosa, 100.0f, 170.0f, 190.0f);
+    _colorem_ponere(f.colores.aqua_alta, 46.0f, 100.0f, 142.0f);
+    redde f;
+}
+
+/* pratum: lene, apertum, floribus sparsum, sine gradibus */
+interior TerrenumFormula
+_formula_prati (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    f.altitudo_collium  = 1.5f;
+    f.altitudo_iugi     = 3.0f;
+    f.vis_graduum       = 0.0f;
+    f.copia_silvae      = 0.015f;
+    f.limen_silvae      = -1.0f;
+    f.copia_saxorum     = 0.03f;
+    f.copia_florum      = 0.45f;
+    _colorem_ponere(f.colores.gramen, 150.0f, 186.0f, 88.0f);
+    _colorem_ponere(f.colores.pratum, 176.0f, 192.0f, 96.0f);
+    _colorem_ponere(f.colores.siccum, 190.0f, 186.0f, 112.0f);
+    redde f;
+}
+
+/* lucus: silva vetus, arbores magnae et densae, solum obscurum */
+interior TerrenumFormula
+_formula_luci (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    f.vis_graduum    = 0.2f;
+    f.copia_silvae   = 0.60f;
+    f.limen_silvae   = -1.0f;
+    f.scala_arborum  = 1.7f;
+    f.copia_saxorum  = 0.10f;
+    _colorem_ponere(f.colores.gramen, 78.0f, 118.0f, 66.0f);
+    _colorem_ponere(f.colores.pratum, 92.0f, 124.0f, 70.0f);
+    redde f;
+}
+
+/* saxetum: campus saxorum magnorum in terra alta, asper, nudus */
+interior TerrenumFormula
+_formula_saxeti (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    f.unda_collium      = 14.0f;
+    f.altitudo_collium  = 2.6f;
+    f.vis_graduum       = 0.0f;
+    f.copia_silvae      = 0.04f;
+    f.copia_saxorum     = 1.6f;
+    f.scala_saxorum     = 1.8f;
+    _colorem_ponere(f.colores.gramen, 136.0f, 140.0f, 112.0f);
+    _colorem_ponere(f.colores.pratum, 148.0f, 146.0f, 124.0f);
+    _colorem_ponere(f.colores.siccum, 156.0f, 150.0f, 134.0f);
+    redde f;
+}
+
+/* uligo: locus depressus et udus in terra humili pineti - stagnum
+ * parvum harundinibus cinctum */
+interior TerrenumFormula
+_formula_uliginis (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    f.elevatio           = -2.6f;
+    f.altitudo_collium   = 1.0f;
+    f.vis_graduum        = 0.0f;
+    f.copia_silvae       = 0.10f;
+    f.arbor              = TERRENUM_ARBOR_LATA;
+    f.copia_saxorum      = 0.0f;
+    f.copia_harundinum   = 0.75f;
+    f.fascia_harundinum  = 0.8f;
+    _colorem_ponere(f.colores.harena, 120.0f, 108.0f, 78.0f);
+    _colorem_ponere(f.colores.gramen, 100.0f, 136.0f, 72.0f);
+    _colorem_ponere(f.colores.aqua_vadosa, 92.0f, 134.0f, 120.0f);
+    _colorem_ponere(f.colores.aqua_alta, 56.0f, 92.0f, 96.0f);
+    redde f;
+}
+
+/* palus: plana, humilis, stagnis plena; arbores latae rarae,
+ * harundines sparsae in oris */
+interior TerrenumFormula
+_formula_paludis (vacuum)
+{
+    TerrenumFormula f;
+
+    f.unda_formae        = 120.0f;
+    f.altitudo_formae    = 2.4f;
+    f.inclinatio_formae  = -0.06f;
+    f.unda_collium       = 20.0f;
+    f.altitudo_collium   = 1.3f;
+    f.unda_iugi          = 85.0f;
+    f.altitudo_iugi      = 0.0f;
+    f.gradus             = 0.0f;
+    f.vis_graduum        = 0.0f;
+    f.elevatio           = 0.0f;
+    f.unda_silvae        = 45.0f;
+    f.limen_silvae       = 0.15f;
+    f.copia_silvae       = 0.22f;
+    f.limes_arborum      = 50.0f;
+    f.arbor              = TERRENUM_ARBOR_LATA;
+    f.scala_arborum      = 1.0f;
+    f.copia_saxorum      = 0.0f;
+    f.scala_saxorum      = 1.0f;
+    f.copia_harundinum   = 0.22f;
+    f.fascia_harundinum  = 0.35f;
+    f.copia_florum       = 0.0f;
+    _colorem_ponere(f.colores.harena, 112.0f, 100.0f, 74.0f);
+    _colorem_ponere(f.colores.gramen, 104.0f, 128.0f, 70.0f);
+    _colorem_ponere(f.colores.pratum, 126.0f, 142.0f, 78.0f);
+    _colorem_ponere(f.colores.siccum, 150.0f, 150.0f, 96.0f);
+    _colorem_ponere(f.colores.saxum, 120.0f, 116.0f, 106.0f);
+    _colorem_ponere(f.colores.aqua_vadosa, 96.0f, 124.0f, 104.0f);
+    _colorem_ponere(f.colores.aqua_alta, 52.0f, 78.0f, 76.0f);
+    redde f;
+}
+
+/* tumulus: terra sicca elevata, arboribus densa */
+interior TerrenumFormula
+_formula_tumuli (vacuum)
+{
+    TerrenumFormula f = _formula_paludis();
+
+    f.elevatio          = 2.4f;
+    f.altitudo_collium  = 1.8f;
+    f.copia_silvae      = 0.70f;
+    f.limen_silvae      = -1.0f;
+    f.copia_harundinum  = 0.0f;
+    f.copia_saxorum     = 0.04f;
+    _colorem_ponere(f.colores.gramen, 112.0f, 150.0f, 74.0f);
+    _colorem_ponere(f.colores.pratum, 132.0f, 160.0f, 82.0f);
+    redde f;
+}
+
+/* stagnum: aqua aperta et altior, sine harundinibus */
+interior TerrenumFormula
+_formula_stagni (vacuum)
+{
+    TerrenumFormula f = _formula_paludis();
+
+    f.elevatio          = -2.2f;
+    f.altitudo_collium  = 0.5f;
+    f.copia_silvae      = 0.0f;
+    f.copia_harundinum  = 0.0f;
+    _colorem_ponere(f.colores.aqua_vadosa, 88.0f, 132.0f, 128.0f);
+    _colorem_ponere(f.colores.aqua_alta, 44.0f, 84.0f, 100.0f);
+    redde f;
+}
+
+/* harundinetum: vadum latum harundinibus densum */
+interior TerrenumFormula
+_formula_harundineti (vacuum)
+{
+    TerrenumFormula f = _formula_paludis();
+
+    f.altitudo_formae    = 0.5f;
+    f.altitudo_collium   = 0.4f;
+    f.elevatio           = -0.25f;
+    f.copia_silvae       = 0.0f;
+    f.copia_harundinum   = 0.95f;
+    f.fascia_harundinum  = 0.6f;
+    _colorem_ponere(f.colores.harena, 128.0f, 122.0f, 78.0f);
+    _colorem_ponere(f.colores.gramen, 138.0f, 140.0f, 76.0f);
+    redde f;
+}
+
+
+/* ==================================================
+ * Regio
+ * ================================================== */
+
+interior vacuum
+_minorem_addere (
+              TerrenumRegio* r,
+         constans character* titulus,
+            TerrenumFormula  formula,
+                        f32  unda,
+                        f32  limen,
+                        f32  supra,
+                        f32  infra)
+{
+    TerrenumMinor* m;
+
+    si (r->minorum_numerus >= TERRENUM_MINORES_MAXIMAE)
+    {
+        redde;
+    }
+    m           = &r->minores[r->minorum_numerus++];
+    m->titulus  = titulus;
+    m->formula  = formula;
+    m->unda     = unda;
+    m->limen    = limen;
+    m->supra    = supra;
+    m->infra    = infra;
+}
+
+TerrenumRegio
+terrenum_regio (
+    i32 semen,
+    i32 plaga)
+{
+    TerrenumRegio r;
+
+    r.semen            = semen;
+    r.plaga            = plaga;
+    r.minorum_numerus  = ZEPHYRUM;
+    si (plaga == TERRENUM_PLAGA_PALUS)
+    {
+        r.aqua     = -0.3f;
+        r.formula  = _formula_paludis();
+        _minorem_addere(&r, "harundinetum", _formula_harundineti(),
+            42.0f, 0.06f, -100.0f, 100.0f);
+        _minorem_addere(&r, "stagnum", _formula_stagni(), 55.0f,
+            0.08f, -100.0f, 0.4f);
+        _minorem_addere(&r, "tumulus", _formula_tumuli(), 50.0f,
+            0.14f, -100.0f, 100.0f);
+    }
+    alioquin
+    {
+        r.plaga    = TERRENUM_PLAGA_PINETUM;
+        r.aqua     = -2.0f;
+        r.formula  = _formula_pineti();
+        _minorem_addere(&r, "lucus", _formula_luci(), 52.0f, 0.02f,
+            1.0f, 9.0f);
+        _minorem_addere(&r, "pratum", _formula_prati(), 60.0f, 0.06f,
+            0.8f, 10.0f);
+        _minorem_addere(&r, "saxetum", _formula_saxeti(), 40.0f,
+            -0.02f, 7.0f, 100.0f);
+        _minorem_addere(&r, "uligo", _formula_uliginis(), 34.0f,
+            0.02f, 0.3f, 3.5f);
+    }
+    redde r;
+}
+
+constans character*
+terrenum_plagae_titulus (
+    i32 plaga)
+{
+    si (plaga == TERRENUM_PLAGA_PINETUM)
+    {
+        redde "pinetum";
+    }
+    si (plaga == TERRENUM_PLAGA_PALUS)
+    {
+        redde "palus";
+    }
+    redde NIHIL;
+}
+
+
+/* ==================================================
+ * Altitudo
+ * ================================================== */
+
+/* altitudo ex una formula */
+interior f32
+_altitudo_formulae (
+    constans TerrenumFormula* f,
+                         i32  s,
+                         f32  aqua,
+                         f32  x,
+                         f32  z)
+{
+    f32 forma;
+    f32 alta;
+    f32 colles;
+    f32 iugum;
+    f32 h;
+    f32 vis;
+
+    /* forma lata */
+    forma = _undae(x / f->unda_formae, z / f->unda_formae, s, III)
+        + f->inclinatio_formae;
+    /* 0 in terra humili, 1 in alta */
+    alta  = _gradus_lenis(-0.10f, 0.45f, forma);
+
+    colles = _undae(x / f->unda_collium, z / f->unda_collium,
+        s + 1000U, IV);
+
+    iugum = _undae(x / f->unda_iugi, z / f->unda_iugi, s + 2000U, III);
+    iugum = 1.0f - (iugum < 0.0f ? -iugum : iugum);
+    iugum = iugum * iugum * iugum;
+
+    h =   f->altitudo_formae * forma
+        + f->altitudo_collium * colles * (0.35f + 0.65f * alta)
+        + f->altitudo_iugi * iugum * alta
+        + f->elevatio;
+
+    /* gradus: terra supra aquam in tabulata secatur, ubi larva vult */
+    si (f->vis_graduum > 0.0f && f->gradus > 0.0f)
+    {
+        vis = _undae(x / 70.0f, z / 70.0f, s + 3000U, II);
+        vis = _gradus_lenis(-0.10f, 0.30f, vis) * f->vis_graduum;
+        si (vis > 0.0f)
+        {
+            f32 g = (h - aqua) / f->gradus;
+            s32 k = _infra(g);
+            f32 t = g - (f32)k;
+            f32 secta;
+
+            secta = aqua
+                + ((f32)k + _gradus_lenis(0.30f, 0.70f, t)) * f->gradus;
+            si (g > 0.0f)
+            {
+                h = _miscere_inter(h, secta, vis);
+            }
+        }
+    }
+    redde h;
+}
+
+/* pondus crudum minoris k: larva sua intra fines altitudinis terrae
+ * principalis (h_formulae) */
+interior f32
+_pondus_minoris (
+    constans TerrenumRegio* regio,
+                       i32  k,
+                       f32  x,
+                       f32  z,
+                       f32  h_formulae)
+{
+    constans TerrenumMinor* m  = &regio->minores[k];
+                       f32  a   = h_formulae
+                           - regio->aqua;
+                       f32 v;
+                       f32 fines;
+
+    fines = _gradus_lenis(m->supra - 0.6f, m->supra + 0.6f, a)
+        * (1.0f - _gradus_lenis(m->infra - 0.6f, m->infra + 0.6f, a));
+    si (fines <= 0.0f)
+    {
+        redde 0.0f;
+    }
+    v = _undae(x / m->unda, z / m->unda,
+        regio->semen + 6000U + k * 137U, II);
+    redde fines * _gradus_lenis(m->limen, m->limen + 0.30f, v);
+}
+
+f32
+terrenum_altitudo (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
+        regio->aqua, x, z);
+    f32 h = princeps;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
+    {
+        f32 w = _pondus_minoris(regio, k, x, z, princeps);
+
+        si (w > 0.0f)
+        {
+            h = _miscere_inter(h, _altitudo_formulae(
+                &regio->minores[k].formula, regio->semen, regio->aqua,
+                x, z), w);
+        }
+    }
+    redde h;
+}
+
+vacuum
+terrenum_pondera (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32* pondera)
+{
+    f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
+        regio->aqua, x, z);
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k <= TERRENUM_MINORES_MAXIMAE; k++)
+    {
+        pondera[k] = 0.0f;
+    }
+    pondera[ZEPHYRUM] = 1.0f;
+    per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
+    {
+        f32 w = _pondus_minoris(regio, k, x, z, princeps);
+
+        per (j = ZEPHYRUM; j <= k; j++)
+        {
+            pondera[j] *= 1.0f - w;
+        }
+        pondera[k + I] = w;
+    }
+}
+
+/* formula cuius pondus effectivum in puncto maximum est */
+interior constans TerrenumFormula*
+_formula_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 pondera[TERRENUM_MINORES_MAXIMAE + I];
+    i32 optima = ZEPHYRUM;
+    i32 k;
+
+    terrenum_pondera(regio, x, z, pondera);
+    per (k = I; k <= regio->minorum_numerus; k++)
+    {
+        si (pondera[k] > pondera[optima])
+        {
+            optima = k;
+        }
+    }
+    redde optima == ZEPHYRUM ? &regio->formula
+        : &regio->minores[optima - I].formula;
+}
+
+f32
+terrenum_clivus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans f32 e  = 0.5f;
+             f32 dx = (terrenum_altitudo(regio, x + e, z)
+                 - terrenum_altitudo(regio, x - e, z)) / (2.0f * e);
+    f32 d_z = (terrenum_altitudo(regio, x, z + e)
+        - terrenum_altitudo(regio, x, z - e)) / (2.0f * e);
+
+    redde (f32)sqrt((f64)(dx * dx + d_z * d_z));
+}
+
+vacuum
+terrenum_colores (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+           TerrenumColores* colores)
+{
+    f32  pondera[TERRENUM_MINORES_MAXIMAE + I];
+    f32* c = colores->harena;
+    i32  k;
+    i32  j;
+
+    terrenum_pondera(regio, x, z, pondera);
+    /* TerrenumColores series f32 est: VII colores, XXI numeri */
+    per (j = ZEPHYRUM; j < XXI; j++)
+    {
+        c[j] = pondera[ZEPHYRUM] * regio->formula.colores.harena[j];
+    }
+    per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
+    {
+        constans f32* a = regio->minores[k].formula.colores.harena;
+
+        si (pondera[k + I] <= 0.0f)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < XXI; j++)
+        {
+            c[j] += pondera[k + I] * a[j];
+        }
+    }
+}
+
+
+/* ==================================================
+ * Larvae
+ * ================================================== */
+
+interior f32
+_silva_formulae (
+      constans TerrenumRegio* regio,
+    constans TerrenumFormula* f,
+                         f32  x,
+                         f32  z)
+{
+    f32 h = terrenum_altitudo(regio, x, z);
+    f32 c;
+    f32 v;
+
+    si (h < regio->aqua + 0.3f || h > f->limes_arborum + 2.0f)
+    {
+        redde 0.0f;
+    }
+    c = terrenum_clivus(regio, x, z);
+    v = _undae(x / f->unda_silvae, z / f->unda_silvae,
+        regio->semen + 4000U, III);
+    v = _gradus_lenis(f->limen_silvae - 0.10f, f->limen_silvae + 0.15f,
+        v);
+    v *= 1.0f - _gradus_lenis(0.45f, 0.85f, c);
+    v *= _gradus_lenis(regio->aqua + 0.3f, regio->aqua + 1.5f, h);
+    v *= 1.0f - _gradus_lenis(f->limes_arborum - 3.0f,
+        f->limes_arborum + 2.0f, h);
+    redde v;
+}
+
+f32
+terrenum_silva (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    redde _silva_formulae(regio, _formula_loci(regio, x, z), x, z);
+}
+
+f32
+terrenum_saxetum (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 h = terrenum_altitudo(regio, x, z);
+    f32 c;
+    f32 v;
+
+    si (h < regio->aqua - 0.5f)
+    {
+        redde 0.0f;
+    }
+    c = terrenum_clivus(regio, x, z);
+    /* in clivis, et sparsim in terra alta */
+    v = _gradus_lenis(0.50f, 1.00f, c);
+    v += 0.35f * _gradus_lenis(8.0f, 16.0f, h);
+    redde v > 1.0f ? 1.0f : v;
+}
+
+
+/* ==================================================
+ * Res
+ * ================================================== */
+
+b32
+terrenum_res_cellae (
+    constans TerrenumRegio* regio,
+                       s32  cx,
+                       s32  c_z,
+               TerrenumRes* res)
+{
+    i32 h    = _miscere((i32)cx, (i32)c_z, regio->semen + 5000U);
+    f32 jx   = _unitas(h);
+    f32 j_z  = _unitas(_miscere(h, I, II));
+    f32 u    = _unitas(_miscere(h, II, III));
+    f32 m    = _unitas(_miscere(h, III, IV));
+    f32 x    = ((f32)cx + 0.15f + 0.70f * jx) * TERRENUM_CELLA;
+    f32 z    = ((f32)c_z + 0.15f + 0.70f * j_z) * TERRENUM_CELLA;
+    f32 y;
+    f32 silva;
+    f32 saxa;
+
+    constans TerrenumFormula* f;
+
+    res->genus  = TERRENUM_RES_NULLA;
+    res->x      = x;
+    res->z      = z;
+    res->scala  = 1.0f;
+    res->arbor  = TERRENUM_ARBOR_PINUS;
+
+    f = _formula_loci(regio, x, z);
+    y = terrenum_altitudo(regio, x, z);
+
+    /* harundines: in ora, paulum sub aqua aut supra */
+    si (   f->copia_harundinum > 0.0f && y > regio->aqua - 0.45f
+        && y < regio->aqua + f->fascia_harundinum)
+    {
+        si (_unitas(_miscere(h, V, VI)) < f->copia_harundinum)
+        {
+            res->genus = TERRENUM_RES_HARUNDO;
+            res->scala = 0.7f + 0.6f * m;
+            redde VERUM;
+        }
+    }
+    si (y < regio->aqua + 0.2f)
+    {
+        redde FALSUM;
+    }
+    silva = _silva_formulae(regio, f, x, z) * f->copia_silvae;
+    si (u < silva)
+    {
+        res->genus = TERRENUM_RES_ARBOR;
+        res->arbor = f->arbor;
+        res->scala = (0.75f + 0.6f * m) * f->scala_arborum;
+        redde VERUM;
+    }
+    u    = _unitas(_miscere(h, IV, V));
+    saxa = terrenum_saxetum(regio, x, z) * f->copia_saxorum
+        + (f->copia_saxorum > 0.0f ? 0.006f : 0.0f);
+    /* campus saxorum: etiam in plano */
+    si (f->copia_saxorum > 1.0f)
+    {
+        saxa += 0.11f;
+    }
+    si (u < saxa)
+    {
+        res->genus = TERRENUM_RES_SAXUM;
+        res->scala = (0.5f + 1.2f * m * m) * f->scala_saxorum;
+        redde VERUM;
+    }
+    si (   f->copia_florum > 0.0f
+        && _unitas(_miscere(h, VI, VII)) < f->copia_florum)
+    {
+        res->genus = TERRENUM_RES_FLOS;
+        res->scala = 0.7f + 0.6f * m;
+        /* color floris: 0, 1 aut 2 */
+        res->arbor = _miscere(h, VII, VIII) % III;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+
+/* ==================================================
+ * Color soli
+ * ================================================== */
+
+interior vacuum
+_colorem_miscere (
+             f32* c,
+    constans f32* b,
+             f32  t)
+{
+    i32 k;
+
+    si (t <= 0.0f)
+    {
+        redde;
+    }
+    si (t > 1.0f)
+    {
+        t = 1.0f;
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        c[k] += (b[k] - c[k]) * t;
+    }
+}
+
+vacuum
+terrenum_color_soli (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32* rgb)
+{
+    TerrenumColores col;
+                f32 a = terrenum_altitudo(regio, x, z)
+                    - regio->aqua;
+                f32 clivus = terrenum_clivus(regio, x, z);
+
+    terrenum_colores(regio, x, z, &col);
+    rgb[ZEPHYRUM]  = col.harena[ZEPHYRUM];
+    rgb[I]         = col.harena[I];
+    rgb[II]        = col.harena[II];
+    _colorem_miscere(rgb, col.gramen, (a - 0.3f) / 0.7f);
+    _colorem_miscere(rgb, col.pratum, (a - 4.0f) / 6.0f);
+    _colorem_miscere(rgb, col.siccum, (a - 11.0f) / 5.0f);
+    _colorem_miscere(rgb, col.saxum, (a - 17.0f) / 4.0f);
+    _colorem_miscere(rgb, col.saxum, (clivus - 0.65f) / 0.35f);
+}

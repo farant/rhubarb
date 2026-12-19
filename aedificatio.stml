@@ -250,6 +250,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/pictrix_specimen" provenientia="relatio"/>
   </actio>
+  <!-- terrenum (project-specs/terrenum-spec.md): imagines regionis
+       generatae et locus in volumen mundi -->
+  <actio titulus="terrenum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/terrenum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/terrenum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/terrenum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/terrenum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/terrenum" provenientia="relatio"/>
+  </actio>
   <!-- ambulator (issues/00634 res VII): mundus ($world) ut programma
        proprium, moderamine ductus, schirmo toto -->
   <actio titulus="ambulator" genus="institutio">

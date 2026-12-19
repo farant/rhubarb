@@ -472,6 +472,8 @@ declare -a SOURCE_FILES=(
     "lib/tempestivum.c"
     "lib/tempus.c"
     "lib/terminale.c"
+    "lib/terrenum.c"
+    "lib/terrenum_statua.c"
     "lib/tessellatio.c"
     "lib/tessera_es256.c"
     "lib/testa_cursus.c"

@@ -1,0 +1,57 @@
+/* terrenum_statua.h - regio generata ut STATUA una, quam mundus ut
+ * locum legit (project-specs/terrenum-spec.md VI gradus III ad V,
+ * via brevissima: nihil in machina mutatur)
+ *
+ * Statua nodos signatos habet, ut locus manu factus (statua.h,
+ * mundus_solum.h):
+ *   solum    GRESSIBILE  solum in facies planas sectum, textura
+ *                        colorum desuper picta
+ *   aqua     AQUA        planum unum in altitudine aquae
+ *   trunci   SOLIDUM     trunci arborum
+ *   saxa     SOLIDUM     saxa
+ *   ornatus  (nullum)    comae arborum, harundines, flores
+ *
+ * Ergo tabula gressus (mundus_solum_struere) ex statua ipsa fit:
+ * aqua obstat, trunci et saxa obstant, cetera ambulantur.
+ *
+ * ADUMBRATIO: res formae simplices sunt (coni, arcae), non res
+ * plasticae; regio tota statua UNA est, sine tesseris.
+ */
+/* <aedilis corpus="lib/terrenum_statua.c"/> */
+#ifndef TERRENUM_STATUA_H
+#define TERRENUM_STATUA_H
+
+#include "latina.h"
+#include "piscina.h"
+#include "statua.h"
+#include "terrenum.h"
+
+#define TERRENUM_STATUAE_NODI V
+
+/* nomina nodorum, ordine nodorum statuae (pro scriptore GLB) */
+constans character*
+terrenum_statuae_nodi_titulus (
+    i32 nodus);
+
+/*
+ * terrenum_statuam_struere - quadratum regionis in statuam
+ *
+ * @x0, @z0: angulus quadrati in mundo
+ * @latus:   latus quadrati (unitates)
+ * @passus:  latus faciei soli (unitates); I ordinarium
+ *
+ * Statua finita est (statua_finire), unitates mundi tenet.
+ *
+ * Redde: NIHIL si argumenta prava (latus aut passus non positivus,
+ * plus quam MMXLVIII facies in latere) aut memoria deficit
+ */
+Statua*
+terrenum_statuam_struere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                       f32  passus,
+                   Piscina* piscina);
+
+#endif /* TERRENUM_STATUA_H */

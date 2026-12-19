@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1937 questions in 464 units · quomodo 1008 · quid 279 · possumne 385 · cur 265</p>
+<p class="nota">1941 questions in 466 units · quomodo 1011 · quid 280 · possumne 385 · cur 265</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -437,6 +437,8 @@
 <li><a href="#tempestivum">tempestivum</a> <span class="nota">3</span></li>
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
+<li><a href="#terrenum">terrenum</a> <span class="nota">3</span></li>
+<li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
 <li><a href="#testa">testa</a> <span class="nota">3</span></li>
@@ -6071,6 +6073,24 @@
 <div class="responsum">terminale_tty(app) returns the child's tty path (for example /dev/ttys011), copied into the piscina when the app is built; vicus uses it to match tmux clients to panes. It is an empty chorda when the pseudoterminal has no tty, such as the in-memory bridge.<br><span class="nota">symbolum <code>terminale_tty</code></span></div></li>
 <li id="terminale-11"><span class="status">possumne</span>can I mount and close terminals over and over without leaking memory?
 <div class="responsum">Not completely. Everything else lives in the piscina you pass, but every build also creates its own dynamic scratch piscina (terminale_scrutinium, first block LXIV * MXXIV bytes) for encoding key bytes, and nothing ever destroys it: terminale_claudere only closes the emulator host. vicus mounts a new terminale on every pane opening, so each one leaves that pool behind for the life of the process.<br><span class="nota">symbolum <code>terminale_claudere</code> <code>terminale_montare</code> <code>piscina_generare_dynamicum</code></span></div></li>
+</ol>
+
+<h2 id="terrenum">terrenum</h2>
+<p class="nota"><a href="../include/terrenum.h"><code>include/terrenum.h</code></a> · <a href="../lib/terrenum.interrogationes.stml"><code>lib/terrenum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="terrenum-1"><span class="status">quomodo</span>how do I get the height of generated terrain at a point?
+<div class="responsum">Make a region with terrenum_regio(semen, plaga), where plaga is a biome (TERRENUM_PLAGA_PINETUM or TERRENUM_PLAGA_PALUS), then call terrenum_altitudo(&amp;regio, x, z). It is a pure function of the seed and the position: no memory, no state, any order. Ground below regio.aqua is under water. terrenum_clivus gives the slope there (rise over run). This library is a sketch (project-specs/terrenum-spec.md): the same seed may give different land after the next change.<br><span class="nota">symbolum <code>terrenum_regio</code> <code>terrenum_altitudo</code> <code>terrenum_clivus</code> · via <a href="../tools/terrenum.c"><code>tools/terrenum.c</code></a></span></div></li>
+<li id="terrenum-2"><span class="status">quomodo</span>how do I find where the generated trees and rocks are?
+<div class="responsum">The plane is cut into cells TERRENUM_CELLA units wide and each cell holds at most one thing. Call terrenum_res_cellae(&amp;regio, cx, cz, &amp;res) for every cell of the area; VERUM means res holds a thing: its kind (tree, rock, reed, flower), position and scale. Its height is terrenum_altitudo at that position.<br><span class="nota">symbolum <code>terrenum_res_cellae</code> <code>TerrenumRes</code> <code>TERRENUM_CELLA</code></span></div></li>
+<li id="terrenum-3"><span class="status">quid</span>what is a recipe, a biome and a micro-biome in the terrain generator?
+<div class="responsum">A TerrenumFormula (recipe) holds every number of the generator, which things grow and the ground colours. The biome of a region picks its main recipe. A TerrenumMinor (micro-biome) is an area inside the region with its own recipe, a noise mask and a height window; a region has up to TERRENUM_MINORES_MAXIMAE. Heights and colours are mixed by the mask weights; things come from the recipe with the largest weight. terrenum_pondera returns those weights at a point.<br><span class="nota">symbolum <code>TerrenumFormula</code> <code>TerrenumRegio</code> <code>TerrenumMinor</code> <code>terrenum_pondera</code></span></div></li>
+</ol>
+
+<h2 id="terrenum_statua">terrenum_statua</h2>
+<p class="nota"><a href="../include/terrenum_statua.h"><code>include/terrenum_statua.h</code></a> · <a href="../lib/terrenum_statua.interrogationes.stml"><code>lib/terrenum_statua.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="terrenum_statua-1"><span class="status">quomodo</span>how do I walk on generated terrain in the world?
+<div class="responsum">terrenum_statuam_struere(&amp;regio, x0, z0, latus, passus, piscina) builds a square of the region as one Statua whose nodes are tagged walkable, water and solid, like a hand-made level, so mundus_solum_struere makes the walk table from it unchanged. bin/terrenum -condere VOLUMEN writes it into a world file as a level; bin/ambulator -volumen VOLUMEN then walks it. The whole region is one static model: no chunks yet.<br><span class="nota">symbolum <code>terrenum_statuam_struere</code> <code>terrenum_statuae_nodi_titulus</code> · via <a href="../tools/terrenum.c"><code>tools/terrenum.c</code></a></span></div></li>
 </ol>
 
 <h2 id="tessellatio">tessellatio</h2>

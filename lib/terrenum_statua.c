@@ -1,0 +1,600 @@
+/* terrenum_statua.c - regio generata ut statua: vide
+ * terrenum_statua.h. ADUMBRATIO. */
+#include "terrenum_statua.h"
+#include <math.h>
+#include <string.h>
+
+/* acervi triangulorum: quisque materiam suam et nodum suum habet */
+enumeratio {
+    ACERVUS_SOLUM = 0,
+    ACERVUS_AQUA,
+    ACERVUS_TRUNCI,
+    ACERVUS_SAXA,
+    ACERVUS_PINUS_INFRA,
+    ACERVUS_PINUS_SUMMA,
+    ACERVUS_LATA_INFRA,
+    ACERVUS_LATA_SUMMA,
+    ACERVUS_HARUNDO,
+    ACERVUS_FLOS_ALBUS,
+    ACERVUS_FLOS_FLAVUS,
+    ACERVUS_FLOS_ROSEUS,
+    ACERVI
+};
+
+/* nodus cuiusque acervi */
+hic_manens constans i32 NODUS_ACERVI[ACERVI] = {
+    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4
+};
+
+/* signa nodorum */
+hic_manens constans i32 SIGNA_NODI[TERRENUM_STATUAE_NODI] = {
+    STATUA_SIGNUM_GRESSIBILE, STATUA_SIGNUM_AQUA,
+    STATUA_SIGNUM_SOLIDUM, STATUA_SIGNUM_SOLIDUM, 0
+};
+
+/* colores acervorum (sRGB 0 .. 255); solum et aqua aliunde */
+hic_manens constans f32 COLOR_ACERVI[ACERVI][III] = {
+    { 255.0f, 255.0f, 255.0f }, { 100.0f, 170.0f, 190.0f },
+    { 104.0f, 80.0f, 58.0f },   { 168.0f, 164.0f, 158.0f },
+    { 58.0f, 118.0f, 64.0f },   { 70.0f, 134.0f, 72.0f },
+    { 84.0f, 132.0f, 56.0f },   { 110.0f, 160.0f, 66.0f },
+    { 170.0f, 166.0f, 84.0f },  { 246.0f, 242.0f, 232.0f },
+    { 242.0f, 208.0f, 70.0f },  { 230.0f, 122.0f, 164.0f }
+};
+
+nomen structura {
+    b32  scribit;            /* FALSUM: numerat tantum */
+    i32  numerus[ACERVI];    /* vertices cuiusque acervi */
+    i32  initium[ACERVI];    /* vertex primus acervi */
+    i32  cursor[ACERVI];
+    f32* positiones;
+    f32* normales;
+    f32* coordinatae;
+    f32  x0;
+    f32  z0;
+    f32  latus;
+} Structor;
+
+constans character*
+terrenum_statuae_nodi_titulus (
+    i32 nodus)
+{
+    hic_manens constans character* constans TITULI[] = {
+        "solum", "aqua", "trunci", "saxa", "ornatus"
+    };
+
+    redde nodus < TERRENUM_STATUAE_NODI ? TITULI[nodus] : NIHIL;
+}
+
+interior StereometriaVector
+_punctum (
+    f32 x,
+    f32 y,
+    f32 z)
+{
+    StereometriaVector p;
+
+    p.x = x;
+    p.y = y;
+    p.z = z;
+    redde p;
+}
+
+/* triangulum facie plana in acervum; 'intus' punctum est a quo
+ * facies AVERSA esse debet (ordo verticum inde corrigitur) */
+interior vacuum
+_triangulum (
+              Structor* s,
+                   i32  acervus,
+    StereometriaVector  a,
+    StereometriaVector  b,
+    StereometriaVector  c,
+    StereometriaVector  intus)
+{
+    f32 nx   = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y);
+    f32 ny   = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
+    f32 n_z  = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    f32 l    = (f32)sqrt((f64)(nx * nx + ny * ny + n_z * n_z));
+    i32 k;
+
+    StereometriaVector v[III];
+
+    si (l < 1.0e-9f)
+    {
+        redde;
+    }
+    si (!s->scribit)
+    {
+        s->numerus[acervus] += III;
+        redde;
+    }
+    v[ZEPHYRUM]  = a;
+    v[I]         = b;
+    v[II]        = c;
+    si (  nx * (a.x - intus.x) + ny * (a.y - intus.y)
+        + n_z * (a.z - intus.z) < 0.0f)
+    {
+        v[I]   = c;
+        v[II]  = b;
+        l      = -l;
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        memoriae_index q = (memoriae_index)s->initium[acervus]
+            + s->cursor[acervus];
+
+        s->positiones[q * III]       = v[k].x;
+        s->positiones[q * III + I]   = v[k].y;
+        s->positiones[q * III + II]  = v[k].z;
+        s->normales[q * III]         = nx / l;
+        s->normales[q * III + I]     = ny / l;
+        s->normales[q * III + II]    = n_z / l;
+        s->coordinatae[q * II]       = acervus == ACERVUS_SOLUM
+            ? (v[k].x - s->x0) / s->latus : 0.5f;
+        s->coordinatae[q * II + I]   = acervus == ACERVUS_SOLUM
+            ? (v[k].z - s->z0) / s->latus : 0.5f;
+        s->cursor[acervus]++;
+    }
+}
+
+/* conus sine fundo */
+interior vacuum
+_conus (
+    Structor* s,
+         i32  acervus,
+         i32  latera,
+         f32  x,
+         f32  y0,
+         f32  z,
+         f32  radius,
+         f32  y1)
+{
+    StereometriaVector intus   = _punctum(x, (y0 + y1) * 0.5f, z);
+                   f32 passus  = 6.2831853f / (f32)latera;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < latera; k++)
+    {
+        f32 a0 = (f32)k * passus;
+        f32 a1 = (f32)(k + I) * passus;
+
+        _triangulum(s, acervus,
+            _punctum(x + radius * (f32)cos((f64)a0), y0,
+                z + radius * (f32)sin((f64)a0)),
+            _punctum(x + radius * (f32)cos((f64)a1), y0,
+                z + radius * (f32)sin((f64)a1)),
+            _punctum(x, y1, z), intus);
+    }
+}
+
+/* arca: latera quattuor et tectum */
+interior vacuum
+_arca (
+    Structor* s,
+         i32  acervus,
+         f32  x,
+         f32  y0,
+         f32  z,
+         f32  dx,
+         f32  y1,
+         f32  d_z)
+{
+    StereometriaVector intus  = _punctum(x, (y0 + y1) * 0.5f, z);
+    StereometriaVector a      = _punctum(x - dx, y0, z - d_z);
+    StereometriaVector b      = _punctum(x + dx, y0, z - d_z);
+    StereometriaVector c      = _punctum(x + dx, y0, z + d_z);
+    StereometriaVector d      = _punctum(x - dx, y0, z + d_z);
+    StereometriaVector e      = _punctum(x - dx, y1, z - d_z);
+    StereometriaVector f      = _punctum(x + dx, y1, z - d_z);
+    StereometriaVector g      = _punctum(x + dx, y1, z + d_z);
+    StereometriaVector h      = _punctum(x - dx, y1, z + d_z);
+
+    _triangulum(s, acervus, a, b, f, intus);
+    _triangulum(s, acervus, a, f, e, intus);
+    _triangulum(s, acervus, b, c, g, intus);
+    _triangulum(s, acervus, b, g, f, intus);
+    _triangulum(s, acervus, c, d, h, intus);
+    _triangulum(s, acervus, c, h, g, intus);
+    _triangulum(s, acervus, d, a, e, intus);
+    _triangulum(s, acervus, d, e, h, intus);
+    _triangulum(s, acervus, e, f, g, intus);
+    _triangulum(s, acervus, e, g, h, intus);
+}
+
+interior vacuum
+_saxum (
+    Structor* s,
+         f32  x,
+         f32  y,
+         f32  z,
+         f32  scala)
+{
+                   f32 r      = 0.8f * scala;
+    StereometriaVector intus  = _punctum(x, y + 0.2f * r, z);
+    StereometriaVector summum = _punctum(x + 0.2f * r, y + 0.85f * r,
+        z);
+    StereometriaVector imum   = _punctum(x, y - 0.3f * r, z);
+    StereometriaVector latera[IV];
+                   i32 k;
+
+    latera[ZEPHYRUM]  = _punctum(x + r, y + 0.2f * r, z + 0.1f * r);
+    latera[I]         = _punctum(x - 0.1f * r, y + 0.3f * r, z + r);
+    latera[II]        = _punctum(x - r, y + 0.15f * r, z - 0.2f * r);
+    latera[III]       = _punctum(x + 0.2f * r, y + 0.25f * r, z - r);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        _triangulum(s, ACERVUS_SAXA, latera[k], latera[(k + I) % IV],
+            summum, intus);
+        _triangulum(s, ACERVUS_SAXA, latera[k], latera[(k + I) % IV],
+            imum, intus);
+    }
+}
+
+interior vacuum
+_res (
+                   Structor* s,
+     constans TerrenumRegio* regio,
+       constans TerrenumRes* res)
+{
+    f32 x = res->x;
+    f32 z = res->z;
+    f32 y = terrenum_altitudo(regio, x, z);
+    f32 m = res->scala;
+
+    si (   res->genus == TERRENUM_RES_ARBOR
+        && res->arbor == TERRENUM_ARBOR_LATA)
+    {
+        _arca(s, ACERVUS_TRUNCI, x, y - 0.3f, z, 0.20f * m,
+            y + 1.8f * m, 0.20f * m);
+        _conus(s, ACERVUS_LATA_INFRA, VI, x, y + 2.5f * m, z, 1.7f * m,
+            y + 1.2f * m);
+        _conus(s, ACERVUS_LATA_SUMMA, VI, x, y + 2.5f * m, z,
+            1.7f * m, y + 4.3f * m);
+    }
+    alioquin si (res->genus == TERRENUM_RES_ARBOR)
+    {
+        _arca(s, ACERVUS_TRUNCI, x, y - 0.3f, z, 0.18f * m,
+            y + 1.3f * m, 0.18f * m);
+        _conus(s, ACERVUS_PINUS_INFRA, VI, x, y + 1.0f * m, z,
+            1.45f * m, y + 3.2f * m);
+        _conus(s, ACERVUS_PINUS_SUMMA, VI, x, y + 2.3f * m, z,
+            1.05f * m, y + 4.6f * m);
+    }
+    alioquin si (res->genus == TERRENUM_RES_SAXUM)
+    {
+        _saxum(s, x, y, z, m);
+    }
+    alioquin si (res->genus == TERRENUM_RES_HARUNDO)
+    {
+        _conus(s, ACERVUS_HARUNDO, III, x, y, z, 0.13f, y + 2.0f * m);
+        _conus(s, ACERVUS_HARUNDO, III, x + 0.35f, y, z + 0.2f, 0.11f,
+            y + 1.6f * m);
+        _conus(s, ACERVUS_HARUNDO, III, x - 0.25f, y, z + 0.3f, 0.11f,
+            y + 1.8f * m);
+    }
+    alioquin si (res->genus == TERRENUM_RES_FLOS)
+    {
+        _conus(s, ACERVUS_FLOS_ALBUS + res->arbor % III, III, x, y, z,
+            0.20f, y + 0.5f * m);
+    }
+}
+
+/* omnia triangula regionis, in structorem (numerans aut scribens) */
+interior vacuum
+_generare (
+                  Structor* s,
+    constans TerrenumRegio* regio,
+              constans f32* altitudines,
+                       i32  n,
+                       f32  passus)
+{
+                   f32 x1 = s->x0 + s->latus;
+                   f32 z1 = s->z0 + s->latus;
+    StereometriaVector infra;
+                   i32 ix;
+                   i32 i_z;
+                   s32 cx;
+                   s32 c_z;
+                   s32 cella_x0 = (s32)floor((f64)(s->x0
+                       / TERRENUM_CELLA));
+                   s32 cella_z0 = (s32)floor((f64)(s->z0
+                       / TERRENUM_CELLA));
+                   s32 cellae = (s32)(s->latus / TERRENUM_CELLA) + II;
+
+    per (i_z = ZEPHYRUM; i_z < n; i_z++)
+    {
+        per (ix = ZEPHYRUM; ix < n; ix++)
+        {
+                memoriae_index q   = (memoriae_index)i_z * (n + I)
+                    + ix;
+                           f32 xa  = s->x0
+                               + (f32)ix * passus;
+                           f32 z_a  = s->z0
+                               + (f32)i_z * passus;
+            StereometriaVector a   = _punctum(xa, altitudines[q], z_a);
+            StereometriaVector b = _punctum(xa + passus,
+                altitudines[q + I], z_a);
+            StereometriaVector c = _punctum(xa + passus,
+                altitudines[q + (n + I) + I], z_a + passus);
+            StereometriaVector d = _punctum(xa,
+                altitudines[q + (n + I)], z_a + passus);
+
+            infra = _punctum(xa, -10000.0f, z_a);
+            _triangulum(s, ACERVUS_SOLUM, a, b, c, infra);
+            _triangulum(s, ACERVUS_SOLUM, a, c, d, infra);
+        }
+    }
+
+    /* aqua: planum unum; ubi solum altius est, solum vincit */
+    infra = _punctum(s->x0, -10000.0f, s->z0);
+    _triangulum(s, ACERVUS_AQUA, _punctum(s->x0, regio->aqua, s->z0),
+        _punctum(x1, regio->aqua, s->z0),
+        _punctum(x1, regio->aqua, z1), infra);
+    _triangulum(s, ACERVUS_AQUA, _punctum(s->x0, regio->aqua, s->z0),
+        _punctum(x1, regio->aqua, z1),
+        _punctum(s->x0, regio->aqua, z1), infra);
+
+    per (c_z = cella_z0; c_z < cella_z0 + cellae; c_z++)
+    {
+        per (cx = cella_x0; cx < cella_x0 + cellae; cx++)
+        {
+            TerrenumRes res;
+
+            si (!terrenum_res_cellae(regio, cx, c_z, &res))
+            {
+                perge;
+            }
+            /* res tota intra quadratum maneat */
+            si (   res.x < s->x0 + 3.0f || res.x > x1 - 3.0f
+                || res.z < s->z0 + 3.0f || res.z > z1 - 3.0f)
+            {
+                perge;
+            }
+            _res(s, regio, &res);
+        }
+    }
+}
+
+/* textura soli: colores desuper, II texela per unitatem */
+interior b32
+_texturam_pingere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                     Imago* imago,
+                   Piscina* piscina)
+{
+    i32 n = (i32)(latus * 2.0f);
+    i32 x;
+    i32 y;
+
+    si (n > MXXIV)
+    {
+        n = MXXIV;
+    }
+    si (n < XVI)
+    {
+        n = XVI;
+    }
+    imago->latitudo = n;
+    imago->altitudo = n;
+    imago->pixela   = (i8*)piscina_allocare(piscina,
+        (memoriae_index)n * n * IV);
+    si (!imago->pixela)
+    {
+        redde FALSUM;
+    }
+    per (y = ZEPHYRUM; y < n; y++)
+    {
+        per (x = ZEPHYRUM; x < n; x++)
+        {
+            f32  rgb[III];
+             i8* p = imago->pixela + ((memoriae_index)y * n + x) * IV;
+
+            terrenum_color_soli(regio,
+                x0 + ((f32)x + 0.5f) * latus / (f32)n,
+                z0 + ((f32)y + 0.5f) * latus / (f32)n, rgb);
+            p[ZEPHYRUM]  = (i8)(rgb[ZEPHYRUM] + 0.5f);
+            p[I]         = (i8)(rgb[I] + 0.5f);
+            p[II]        = (i8)(rgb[II] + 0.5f);
+            p[III]       = (i8)255;
+        }
+    }
+    redde VERUM;
+}
+
+/* sRGB 0 .. 255 in lineare 0 .. 1 (circa) */
+interior f32
+_lineare (
+    f32 v)
+{
+    redde (f32)pow((f64)(v / 255.0f), 2.2);
+}
+
+Statua*
+terrenum_statuam_struere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                       f32  passus,
+                   Piscina* piscina)
+{
+    Structor  s;
+      Statua* statua;
+         f32* altitudines;
+         i32  n;
+         i32  ix;
+         i32  i_z;
+         i32  k;
+         i32  summa   = ZEPHYRUM;
+         i32  partes  = ZEPHYRUM;
+         i32  nodus;
+
+    si (   !regio || !piscina || !(latus > 0.0f) || !(passus > 0.0f)
+        || latus / passus > 2048.0f)
+    {
+        redde NIHIL;
+    }
+    n = (i32)(latus / passus + 0.5f);
+    si (n < I)
+    {
+        redde NIHIL;
+    }
+    passus = latus / (f32)n;
+    altitudines = (f32*)piscina_allocare(piscina,
+        (memoriae_index)(n + I) * (n + I) * magnitudo(f32));
+    statua = (Statua*)piscina_allocare(piscina, magnitudo(Statua));
+    si (!altitudines || !statua)
+    {
+        redde NIHIL;
+    }
+    per (i_z = ZEPHYRUM; i_z <= n; i_z++)
+    {
+        per (ix = ZEPHYRUM; ix <= n; ix++)
+        {
+            altitudines[(memoriae_index)i_z * (n + I) + ix]
+                = terrenum_altitudo(regio, x0 + (f32)ix * passus,
+                    z0 + (f32)i_z * passus);
+        }
+    }
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    s.x0     = x0;
+    s.z0     = z0;
+    s.latus  = latus;
+    _generare(&s, regio, altitudines, n, passus);
+    per (k = ZEPHYRUM; k < ACERVI; k++)
+    {
+        s.initium[k]  = summa;
+        summa         += s.numerus[k];
+        si (s.numerus[k] > ZEPHYRUM)
+        {
+            partes++;
+        }
+    }
+
+    memset(statua, ZEPHYRUM, magnitudo(*statua));
+    statua->verticum  = summa;
+    statua->indicum   = summa;
+    statua->positiones  = (f32*)piscina_allocare(piscina,
+        (memoriae_index)summa * III * magnitudo(f32));
+    statua->normales    = (f32*)piscina_allocare(piscina,
+        (memoriae_index)summa * III * magnitudo(f32));
+    statua->coordinatae = (f32*)piscina_allocare(piscina,
+        (memoriae_index)summa * II * magnitudo(f32));
+    statua->indices     = (i32*)piscina_allocare(piscina,
+        (memoriae_index)summa * magnitudo(i32));
+    statua->nodorum     = TERRENUM_STATUAE_NODI;
+    statua->nodi        = (StatuaNodus*)piscina_allocare(piscina,
+        TERRENUM_STATUAE_NODI * magnitudo(StatuaNodus));
+    statua->retia       = (StatuaRete*)piscina_allocare(piscina,
+        TERRENUM_STATUAE_NODI * magnitudo(StatuaRete));
+    statua->partes      = (StatuaPars*)piscina_allocare(piscina,
+        ACERVI * magnitudo(StatuaPars));
+    statua->materiarum  = ACERVI;
+    statua->materiae    = (StatuaMateria*)piscina_allocare(piscina,
+        ACERVI * magnitudo(StatuaMateria));
+    statua->texturarum  = I;
+    statua->texturae    = (Imago*)piscina_allocare(piscina,
+        magnitudo(Imago));
+    si (   !statua->positiones || !statua->normales
+        || !statua->coordinatae || !statua->indices || !statua->nodi
+        || !statua->retia || !statua->partes || !statua->materiae
+        || !statua->texturae)
+    {
+        redde NIHIL;
+    }
+
+    s.scribit      = VERUM;
+    s.positiones   = statua->positiones;
+    s.normales     = statua->normales;
+    s.coordinatae  = statua->coordinatae;
+    _generare(&s, regio, altitudines, n, passus);
+    per (k = ZEPHYRUM; k < summa; k++)
+    {
+        statua->indices[k] = k;
+    }
+
+    /* materiae: una per acervum */
+    per (k = ZEPHYRUM; k < ACERVI; k++)
+    {
+        StatuaMateria* m = &statua->materiae[k];
+
+        memset(m, ZEPHYRUM, magnitudo(*m));
+        m->textura      = k == ACERVUS_SOLUM ? ZEPHYRUM : -I;
+        m->limen_alpha  = -1.0f;
+        m->color[III]   = 1.0f;
+        si (k == ACERVUS_SOLUM)
+        {
+            m->color[ZEPHYRUM]  = 1.0f;
+            m->color[I]         = 1.0f;
+            m->color[II]        = 1.0f;
+        }
+        alioquin si (k == ACERVUS_AQUA)
+        {
+            constans TerrenumColores* c = &regio->formula.colores;
+
+            m->color[ZEPHYRUM] = _lineare((c->aqua_vadosa[ZEPHYRUM]
+                + c->aqua_alta[ZEPHYRUM]) * 0.5f);
+            m->color[I]        = _lineare((c->aqua_vadosa[I]
+                + c->aqua_alta[I]) * 0.5f);
+            m->color[II]       = _lineare((c->aqua_vadosa[II]
+                + c->aqua_alta[II]) * 0.5f);
+        }
+        alioquin
+        {
+            m->color[ZEPHYRUM]  = _lineare(COLOR_ACERVI[k][ZEPHYRUM]);
+            m->color[I]         = _lineare(COLOR_ACERVI[k][I]);
+            m->color[II]        = _lineare(COLOR_ACERVI[k][II]);
+        }
+        /* comae, harundines, flores: tergum quoque (coni aperti) */
+        m->bilateralis = k >= ACERVUS_PINUS_INFRA;
+    }
+
+    /* nodi, retia, partes: acervi vacui partem non habent */
+    partes = ZEPHYRUM;
+    per (nodus = ZEPHYRUM; nodus < TERRENUM_STATUAE_NODI; nodus++)
+    {
+        StatuaNodus* nd    = &statua->nodi[nodus];
+         StatuaRete* rete  = &statua->retia[nodus];
+
+        memset(nd, ZEPHYRUM, magnitudo(*nd));
+        nd->parens        = -I;
+        nd->signa         = SIGNA_NODI[nodus];
+        nd->rotatio.w     = 1.0f;
+        nd->scala.x       = 1.0f;
+        nd->scala.y       = 1.0f;
+        nd->scala.z       = 1.0f;
+        rete->pars_prima  = partes;
+        rete->partium     = ZEPHYRUM;
+        per (k = ZEPHYRUM; k < ACERVI; k++)
+        {
+            si (NODUS_ACERVI[k] != nodus || s.numerus[k] == ZEPHYRUM)
+            {
+                perge;
+            }
+            statua->partes[partes].index_primus  = s.initium[k];
+            statua->partes[partes].indicum       = s.numerus[k];
+            statua->partes[partes].materia       = (s32)k;
+            partes++;
+            rete->partium++;
+        }
+        nd->rete = rete->partium > ZEPHYRUM ? (s32)nodus : -I;
+    }
+    statua->retium   = TERRENUM_STATUAE_NODI;
+    statua->partium  = partes;
+
+    si (!_texturam_pingere(regio, x0, z0, latus, &statua->texturae[0],
+        piscina))
+    {
+        redde NIHIL;
+    }
+    statua->unitates_mundi = VERUM;
+    si (!statua_finire(statua, piscina))
+    {
+        redde NIHIL;
+    }
+    redde statua;
+}

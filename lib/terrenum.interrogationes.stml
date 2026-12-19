@@ -1,0 +1,39 @@
+<interrogationes unitas="terrenum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the height of generated terrain at a point?
+    <responsum symbolum="terrenum_regio terrenum_altitudo terrenum_clivus" via="tools/terrenum.c">Make
+      a region with terrenum_regio(semen, plaga), where plaga is a
+      biome (TERRENUM_PLAGA_PINETUM or TERRENUM_PLAGA_PALUS), then
+      call terrenum_altitudo(&amp;regio, x, z). It is a pure function of
+      the seed and the position: no memory, no state, any order.
+      Ground below regio.aqua is under water. terrenum_clivus gives
+      the slope there (rise over run). This library is a sketch
+      (project-specs/terrenum-spec.md): the same seed may give
+      different land after the next change.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where the generated trees and rocks are?
+    <responsum symbolum="terrenum_res_cellae TerrenumRes TERRENUM_CELLA">The
+      plane is cut into cells TERRENUM_CELLA units wide and each cell
+      holds at most one thing. Call terrenum_res_cellae(&amp;regio, cx,
+      cz, &amp;res) for every cell of the area; VERUM means res holds a
+      thing: its kind (tree, rock, reed, flower), position and
+      scale. Its height is terrenum_altitudo at that position.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is a recipe, a biome and a micro-biome in the terrain generator?
+    <responsum symbolum="TerrenumFormula TerrenumRegio TerrenumMinor terrenum_pondera">A
+      TerrenumFormula (recipe) holds every number of the generator,
+      which things grow and the ground colours. The biome of a
+      region picks its main recipe. A TerrenumMinor (micro-biome) is
+      an area inside the region with its own recipe, a noise mask
+      and a height window; a region has up to
+      TERRENUM_MINORES_MAXIMAE. Heights and colours are mixed by the
+      mask weights; things come from the recipe with the largest
+      weight. terrenum_pondera returns those weights at a point.</responsum>
+  </interrogatio>
+
+</interrogationes>
