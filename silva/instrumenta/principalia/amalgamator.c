@@ -84,6 +84,8 @@ interior constans character* constans CADENDA_TYPEDEF[] = {
     "TypusC89Genus", "TypusC89Primitivum", "TypusC89",
     "TypusC89Membrum", "SemanticaSymbolumGenus", "SemanticaSymbolum",
     "SemanticaDiagnosticum", "SilvaSemantica",
+    /* forma hospitis (officina M6 gradus 2) */
+    "SilvaFormaHospitis",
     /* clausura (DECISUS 2 emendatum, 2026-11-04) */
     "SilvaClausuraModus", "SilvaClausuraFructus",
     "ExamenSeveritas", "ExamenCodex", "ExamenLicentia",

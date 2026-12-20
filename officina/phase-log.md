@@ -8276,3 +8276,23 @@ Written and committed on the Mac under the house gates; run in a
 second checkout inside WSL, fed by git bundle. A long run there
 needs an ssh session held open from the Mac. A full sweep is about
 three hours per host.
+
+## 2026-12-19 - M6 II.1: the target record in silva
+
+INTENTIO: silva answers size questions for a named host, default the
+build host, existing answers unchanged (plan-2 Task 1; header text
+agreed with Fran: record `SilvaFormaHospitis`, a setter read at
+creation).
+
+RELATIO: done as agreed. Detail in
+silva/fontes/silva_c89_semantica.worklog.md. One correction to the
+header text: real `cl` types `2147483648` as unsigned 4-byte, so the
+Windows test pins `unsigned long`, not `long long`. New suite
+probatio_silva_forma_hospitis (236 checks: Windows record, both LP64
+names against the answers from before, refusal of an unknown name, an
+object keeps its own copy, NIHIL returns to the build host). Verified on
+the Mac: silva 59/59, officina 20/20, cursor gate 229/229. Not yet run:
+the Ubuntu officina suite (after the commit, by bundle). No tool selects
+the Windows record yet; the headers still carry Apple's `size_t` and
+`LONG_MAX` (Task 2), officina's tables still map `long` to 64 bits
+(Task 3).

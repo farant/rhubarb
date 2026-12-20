@@ -1679,6 +1679,15 @@ typedef enum {
     PRIMITIVUM_NUMERUS
 } TypusC89Primitivum;
 
+/* Forma hospitis: quae de typis C ab hospite pendent (cetera in
+ * tribus hospitibus domus eadem). */
+typedef struct {
+    unsigned int magnitudo_longi;            /* sizeof(long) */
+    unsigned int magnitudo_duplicis_longi;   /* sizeof(long double) */
+    int          primitivum_magnitudinis;    /* size_t */
+    int          primitivum_differentiae;    /* ptrdiff_t */
+} SilvaFormaHospitis;
+
 #define QUALIS_CONSTANS   1
 #define QUALIS_VOLATILIS  2
 
@@ -1959,6 +1968,20 @@ typedef struct {
 } SemanticaDiagnosticum;
 
 typedef struct SilvaSemantica SilvaSemantica;   /* opaca */
+
+/* Forma hospitis nominati ("macos", "linux", "windows"); NULL si
+ * ignotus aut nomen NULL. */
+const SilvaFormaHospitis*
+silva_c89_forma_hospitis (
+    const char* hospes);
+
+/* Formam ponit sub qua semanticae POSTHAC creatae typant (status
+ * processus unus; semantica creata copiam suam servat). NULL =
+ * hospes nativus, qui et sine vocatione valet. 0: hospes ignotus,
+ * forma prior manet. */
+int
+silva_c89_formam_hospitis_ponere (
+    const char* hospes);
 
 /* Analysis totius fili super arborem commissam (ordine fontis,
  * registra-ante-usum; rami sumpti; canonica ambiguorum; K&R
