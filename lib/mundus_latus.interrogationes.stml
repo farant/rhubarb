@@ -137,8 +137,15 @@
       lie outside the walk table, so a host with endless ground
       gives a function with mundus_latus_solum_procul_ponere that
       answers the ground height and whether landing is allowed
-      (terrenum_tesserae_descensus). Firing is not built
-      yet.</responsum>
+      (terrenum_tesserae_descensus). mundus_latus_salire (Space, the
+      A button) confirms a valid target: a three second countdown
+      shows a big 3, 2, 1, then the character flies along the arc
+      (rising it cannot be left; past the top mundus_latus_icere
+      releases the character into an air dash) and lands by the
+      ordinary rules. A bar under the dash markers shows the
+      recharge (about 5 seconds). mundus_latus_focus gives the point
+      a host should load ground around: the midpoint of the shot
+      while aiming and flying.</responsum>
   </interrogatio>
 
 </interrogationes>

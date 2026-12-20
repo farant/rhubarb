@@ -10,7 +10,7 @@
  * elevationibus quae metam attingunt ALTIOR eligitur: meta propinqua
  * arcum altum habet, meta longinqua planiorem, et arcus fere eiusdem
  * longitudinis manet. In solo plano iactus maximus
- * celeritas^2 / gravitas est (C unitates), elevatione XLV graduum.
+ * celeritas^2 / gravitas est (CL unitates), elevatione XLV graduum.
  *
  * STATUS:
  *   QUIES     nihil; refectio (si qua) decrescit.
@@ -20,6 +20,7 @@
  *             licet.
  *   VOLAT     persona per arcum fertur (tormentum_locus); in fine
  *             QUIES et refectio TORMENTUM_REFECTIO secundarum.
+ *             Descendens abrumpi potest (tormentum_abrumpere).
  *
  * Coordinatae: x et z in solo, y sursum (ut mundus.h).
  */
@@ -30,13 +31,14 @@
 
 #include "latina.h"
 
-#define TORMENTUM_CELERITAS         60.0f /* oris, unitates per s */
+#define TORMENTUM_CELERITAS         73.4847f /* oris, unitates per
+                                              * s: iactus maximus CL */
 #define TORMENTUM_GRAVITAS          36.0f /* unitates per s per s */
 #define TORMENTUM_DISTANTIA_MINIMA  15.0f /* metae ab origine, plana */
-#define TORMENTUM_DISTANTIA_MAXIMA  95.0f
+#define TORMENTUM_DISTANTIA_MAXIMA  142.0f
 #define TORMENTUM_META_INITIALIS    40.0f /* ante faciem */
 #define TORMENTUM_NUMERATIO         3.0f  /* secundae */
-#define TORMENTUM_REFECTIO          8.0f  /* secundae post adventum */
+#define TORMENTUM_REFECTIO          5.33f /* secundae post adventum */
 
 #define TORMENTUM_QUIES    ZEPHYRUM
 #define TORMENTUM_DIRIGIT  I
@@ -168,6 +170,18 @@ tormentum_confirmare (
  * nec DIRIGIT nec NUMERAT (volatus non abrumpitur) */
 b32
 tormentum_desinere (
+    Tormentum* t);
+
+/* volat et summum arcus iam praeteriit (descendit)? */
+b32
+tormentum_descendit (
+    constans Tormentum* t);
+
+/* volatum DESCENDENTEM abrumpere (persona ictu aeris exit): QUIES et
+ * refectio ut post adventum. Redde: FALSUM si non volat aut adhuc
+ * ascendit (nihil mutatur) */
+b32
+tormentum_abrumpere (
     Tormentum* t);
 
 /* tempus promovere. Redde: TORMENTUM_EVENTUS_* */

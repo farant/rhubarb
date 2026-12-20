@@ -110,6 +110,23 @@ terrenum_tesserae_curare (
                  f32  z,
                  i32  struendae);
 
+/*
+ * terrenum_tesserae_curare_circa - ut terrenum_tesserae_curare, sed
+ * media PICTURAE (x, z) et media GRESSUS (gressus_x, gressus_z)
+ * seiunctae: tesserae circa (x, z) struuntur et dimittuntur, fenestra
+ * gressus circa (gressus_x, gressus_z) scribitur (tormentum dirigens:
+ * pictura circa medium iactus, gressus circa personam). Fenestra non
+ * scribitur dum tessera eius deest (prior manet).
+ */
+i32
+terrenum_tesserae_curare_circa (
+    TerrenumTesserae* t,
+                 f32  x,
+                 f32  z,
+                 f32  gressus_x,
+                 f32  gressus_z,
+                 i32  struendae);
+
 /* VERUM si tessera (tx, t_z) vivit */
 b32
 terrenum_tesserae_vivit (

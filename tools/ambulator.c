@@ -34,7 +34,7 @@
  *                struuntur (una per quadrum) et procul dimittuntur.
  *                Pictor machinae solus solum videt (-machina -liber).
  * -plaga P       pinetum (ordinarium) aut palus
- * -radius N      tesserae pictae in quamque partem (I .. V; IV)
+ * -radius N      tesserae pictae in quamque partem (I .. V; V)
  * -hora H        DIES ET NOX (diurnum.h): hora diei initio (0 ..
  *                XXIII); sine -dies horologium stat. Pictor lucis
  *                solus diem et noctem videt. Claves t et T horam
@@ -119,7 +119,7 @@
 #define PICTORES             III
 /* solum sine fine: ubi persona incipit; locatae summae quadri */
 #define TERRENI_INITIUM      128.0f
-#define TERRENI_RADIUS       IV
+#define TERRENI_RADIUS       V
 #define LOCATAE_MAXIMAE      (TERRENUM_TESSERAE_MAXIMAE + XVI)
 
 nomen structura {
@@ -610,14 +610,18 @@ _terrenum_curare (
     constans MundusLatusMontatio* m = &cursus->ambulator.latus;
                              s64  ante;
                              s64  ms;
+                             f32  x = 0.0f;
+                             f32  z = 0.0f;
 
-    si (!cursus->tesserae || !m->positum)
+    si (!cursus->tesserae || !mundus_latus_focus(m, &x, &z))
     {
         redde FALSUM;
     }
     ante = fenestra_tempus_ms();
-    si (terrenum_tesserae_curare(cursus->tesserae, m->corpus.x,
-        m->corpus.z, I) == ZEPHYRUM)
+    /* pictura circa focum (tormentum: medium iactus), gressus circa
+     * personam */
+    si (terrenum_tesserae_curare_circa(cursus->tesserae, x, z,
+        m->corpus.x, m->corpus.z, I) == ZEPHYRUM)
     {
         redde FALSUM;
     }

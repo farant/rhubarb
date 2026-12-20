@@ -344,6 +344,50 @@ _sectio_struere (
 }
 
 
+/* media picturae et gressus seiunctae (tormentum dirigens) */
+interior vacuum
+_sectio_circa (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae_circa",
+        (memoriae_index)IV * MXXIV * MXXIV);
+       TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+    TerrenumTesserae* t = terrenum_tesserae_creare(&r, II, I,
+        piscina);
+    TerrenumTesseraeNumeri ante;
+    TerrenumTesseraeNumeri post;
+                       f32 x = 3.0f * LATUS + 10.0f;
+                       f32 z = 3.0f * LATUS + 20.0f;
+
+    (vacuum)c;
+    CREDO_VERUM (t != NIHIL);
+    si (!t)
+    {
+        piscina_destruere(piscina);
+        redde;
+    }
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_curare(t, x, z, C), XXV);
+    CREDO_VERUM (terrenum_tesserae_solum(t) != NIHIL);
+    terrenum_tesserae_numeri(t, &ante);
+    /* pictura una tessera versus +x: quinque novae; fenestra
+     * gressus circa (x, z) manet, non iterum scribitur */
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_curare_circa(t, x + LATUS, z,
+        x, z, C), V);
+    terrenum_tesserae_numeri(t, &post);
+    CREDO_AEQUALIS_I32 (post.fenestrae, ante.fenestrae);
+    CREDO_VERUM (terrenum_tesserae_vivit(t, VI, III));
+    /* gressus quoque motus: fenestra iterum scribitur */
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_curare_circa(t, x + LATUS, z,
+        x + LATUS, z, C), ZEPHYRUM);
+    terrenum_tesserae_numeri(t, &post);
+    CREDO_AEQUALIS_I32 (post.fenestrae, ante.fenestrae + I);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_curare_circa(NIHIL, 0.0f,
+        0.0f, 0.0f, 0.0f, I), ZEPHYRUM);
+    terrenum_tesserae_destruere(t);
+    piscina_destruere(piscina);
+}
+
+
     /* ==================================================
      * MOVERI: quae novae, quae dimissae, fenestra expectat
      * ================================================== */
@@ -498,6 +542,7 @@ _sectio_ordo (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "indicem", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "structionem", _sectio_struere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "circa", _sectio_circa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motum", _sectio_moveri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ordinem", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

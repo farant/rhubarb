@@ -1071,6 +1071,61 @@ _sectio_ictus (
     CREDO_VERUM (s->corpus.status != MUNDUS_STATUS_ICIT);
     CREDO_VERUM (s->corpus.ictus_restat == 0.0f);
     CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 4.0f, 0.0001f);
+    /* AB EXTRA LATUM (tormentum): locus ut datus, status CADIT,
+     * gradus corpus non movet nec gravitas id trahit; petita
+     * purgantur */
+    {
+        Scaena* q        = _scaena(c, 3.55f, 1.5f);
+           f32  solum_y  = q->corpus.y;
+
+        q->corpus.salire_vult  = VERUM;
+        q->corpus.icere_vult   = VERUM;
+        mundus_corpus_ferre(&q->corpus, 3.55f, solum_y + 6.0f, 3.0f,
+            -90.0f, MUNDUS_STATUS_CADIT, 0.02f);
+        CREDO_VERUM (q->corpus.fertur);
+        CREDO_VERUM (q->corpus.in_aere);
+        CREDO_FALSUM (q->corpus.salire_vult);
+        CREDO_FALSUM (q->corpus.icere_vult);
+        CREDO_AEQUALIS_S32 (q->corpus.status, MUNDUS_STATUS_CADIT);
+        CREDO_F32_PROXIMUS (q->corpus.facies, 270.0f, 0.0001f);
+        _intendere(q, 1.0f, 0.0f);
+        q->corpus.salire_vult = VERUM;
+        _currere(q, L, 0.01f);
+        CREDO_F32_PROXIMUS (q->corpus.x, 3.55f, 0.0001f);
+        CREDO_F32_PROXIMUS (q->corpus.y, solum_y + 6.0f, 0.0001f);
+        CREDO_F32_PROXIMUS (q->corpus.z, 3.0f, 0.0001f);
+        CREDO_AEQUALIS_S32 (q->corpus.status, MUNDUS_STATUS_CADIT);
+        /* tempus status per ferre solum crescit */
+        mundus_corpus_ferre(&q->corpus, 3.55f, solum_y + 5.0f, 3.2f,
+            0.0f, MUNDUS_STATUS_CADIT, 0.5f);
+        CREDO_F32_PROXIMUS (q->corpus.tempus_status, 0.5f, 0.0001f);
+        /* status alius datus: scribitur */
+        mundus_corpus_ferre(&q->corpus, 3.55f, solum_y + 5.0f, 3.2f,
+            0.0f, MUNDUS_STATUS_ICIT, 0.1f);
+        CREDO_AEQUALIS_S32 (q->corpus.status, MUNDUS_STATUS_ICIT);
+        CREDO_F32_PROXIMUS (q->corpus.tempus_status, 0.0f, 0.0001f);
+        CREDO_F32_PROXIMUS (q->corpus.y, solum_y + 5.0f, 0.0001f);
+        /* dimissum: more solito cadit et in solo descendit */
+        q->corpus.intendit     = FALSUM;
+        q->corpus.salire_vult  = FALSUM;
+        mundus_corpus_dimittere(&q->corpus);
+        CREDO_FALSUM (q->corpus.fertur);
+        _currere(q, X, 0.01f);
+        CREDO_VERUM (q->corpus.y < solum_y + 5.0f);
+        CREDO_VERUM (q->corpus.in_aere);
+        _currere(q, CC, 0.01f);
+        CREDO_FALSUM (q->corpus.in_aere);
+        CREDO_F32_PROXIMUS (q->corpus.y, solum_y, 0.0001f);
+        /* ponere ferre finit */
+        mundus_corpus_ferre(&q->corpus, 3.55f, solum_y + 6.0f, 3.0f,
+            0.0f, MUNDUS_STATUS_CADIT, 0.02f);
+        CREDO_VERUM (mundus_corpus_ponere(&q->mundus, &q->corpus,
+            3.55f, 1.5f));
+        CREDO_FALSUM (q->corpus.fertur);
+        mundus_corpus_ferre(NIHIL, 0.0f, 0.0f, 0.0f, 0.0f, ZEPHYRUM,
+            0.0f);
+        mundus_corpus_dimittere(NIHIL);
+    }
     /* post ictum stat */
     z = s->corpus.z;
     _currere(s, X, 0.01f);

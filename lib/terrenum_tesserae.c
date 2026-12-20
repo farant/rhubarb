@@ -439,6 +439,18 @@ terrenum_tesserae_curare (
                  f32  z,
                  i32  struendae)
 {
+    redde terrenum_tesserae_curare_circa(t, x, z, x, z, struendae);
+}
+
+i32
+terrenum_tesserae_curare_circa (
+    TerrenumTesserae* t,
+                 f32  x,
+                 f32  z,
+                 f32  gressus_x,
+                 f32  gressus_z,
+                 i32  struendae)
+{
     s32 tx;
     s32 t_z;
     s32 r;
@@ -490,7 +502,8 @@ terrenum_tesserae_curare (
         }
         structae++;
     }
-    _fenestram_curare(t, tx, t_z);
+    _fenestram_curare(t, terrenum_tesserae_index(gressus_x),
+        terrenum_tesserae_index(gressus_z));
     redde structae;
 }
 

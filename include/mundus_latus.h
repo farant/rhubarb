@@ -398,8 +398,17 @@ mundus_latus_salire (
  * metam stat (gyrus eius verti potest), et in pictura arcus et signum
  * metae pinguntur (color erroris ubi descendere non licet aut meta
  * attingi non potest). mundus_latus_icere tunc DESINIT, non icit;
- * mundus_latus_salire nihil agit. In claviario C incipit et desinit.
- * Solum oculo libero.
+ * mundus_latus_salire metam CONFIRMAT (si iactus valet): numeratio
+ * trium secundarum currit, numerus magnus (III, II, I) in pictura,
+ * meta fixa; icere adhuc desinit. Deinde persona per arcum fertur
+ * (mundus_corpus_ferre: ascendens cyclus ictus qui in fine manet,
+ * descendens cyclus cadendi; facies secundum iter), oculus post eam.
+ * Ascendens non abrumpitur; DESCENDENS mundus_latus_icere exit: ictus
+ * aeris inde fit (si paratus est) et refectio incipit. In meta
+ * dimittitur et more solito descendit aut natat. Post adventum
+ * tormentum 5.33 secundas reficitur: virga sub signis ictus
+ * impletur. In claviario C incipit et desinit, Spatium confirmat. Solum oculo libero.
+
  *
  * mundus_latus_tormentum_incipere - Redde: FALSUM si m NIHIL, latus
  * intus, persona non posita, visus non liber, persona non in solo
@@ -413,6 +422,19 @@ mundus_latus_tormentum_incipere (
 b32
 mundus_latus_tormentum_desinere (
     MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_focus - punctum in solo circa quod mundus nunc
+ * SPECTATUR: locus personae; dum tormentum dirigit, numerat aut
+ * persona volat, medium inter originem et metam (oculus altus totum
+ * iactum videt). Hospes qui solum per partes struit eas circa hoc
+ * punctum struat. Redde: FALSUM si persona posita non est
+ */
+b32
+mundus_latus_focus (
+    constans MundusLatusMontatio* m,
+                             f32* x,
+                             f32* z);
 
 /* tormentum metam nunc dirigit? */
 b32

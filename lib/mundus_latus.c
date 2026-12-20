@@ -688,13 +688,44 @@ tormentum_curare (
     MundusLatusMontatio* m,
                     f32  secundae)
 {
-    f32 x = 0.0f;
-    f32 z = 0.0f;
-    f32 y = 0.0f;
-    b32 licet;
+    Tormentum* t = &m->tormentum;
+          f32  x = 0.0f;
+          f32  z = 0.0f;
+          f32  y = 0.0f;
+          f32  facies;
+          b32  licet;
+          s32  eventus;
 
-    (vacuum)tormentum_gradi(&m->tormentum, secundae);
-    si (m->tormentum.status != TORMENTUM_DIRIGIT)
+    eventus = tormentum_gradi(t, secundae);
+    si (   t->status == TORMENTUM_VOLAT
+        || eventus   == TORMENTUM_EVENTUS_ADVENIT)
+    {
+        /* volatus: persona per arcum fertur, facie secundum iter;
+         * emissa: oculus post eam; in meta dimittitur et more solito
+         * descendit aut natat */
+        facies = (f32)(atan2((f64)t->iactus.directio_x,
+            (f64)t->iactus.directio_z) * 180.0
+            / (f64)STEREOMETRIA_PI);
+        si (eventus == TORMENTUM_EVENTUS_EMISSUM)
+        {
+            m->oculi_gyrus = mundus_oculi_gyrus_post(facies < 0.0f
+                ? facies + 360.0f : facies);
+        }
+        tormentum_iactus_locus(&t->iactus, t->tempus_volatus, &x, &y,
+            &z);
+        /* ascendens: cyclus ictus, qui in fine suo manet; descendens:
+         * cyclus cadendi */
+        mundus_corpus_ferre(&m->corpus, x, y, z, facies,
+            tormentum_descendit(t) || eventus
+                    == TORMENTUM_EVENTUS_ADVENIT
+                ? MUNDUS_STATUS_CADIT : MUNDUS_STATUS_ICIT, secundae);
+        si (eventus == TORMENTUM_EVENTUS_ADVENIT)
+        {
+            mundus_corpus_dimittere(&m->corpus);
+        }
+        redde;
+    }
+    si (t->status != TORMENTUM_DIRIGIT)
     {
         redde;
     }
@@ -718,7 +749,8 @@ oculum_ponere (
 {
     MundusOculiSitus situs = mundus_oculi_situs(m->oculi_gyrus);
 
-    si (m->tormentum.status == TORMENTUM_DIRIGIT)
+    si (   m->tormentum.status == TORMENTUM_DIRIGIT
+        || m->tormentum.status == TORMENTUM_NUMERAT)
     {
         constans Tormentum* t    = &m->tormentum;
                        f32  dx   = t->meta_x - t->origo_x;
@@ -795,6 +827,10 @@ passum_incipere (
 #define TORMENTI_ARCUS_PARTES    XXXII
 #define TORMENTI_CIRCULI_PARTES  XXIV
 #define TORMENTI_SUPRA_SOLUM     0.15f
+#define TORMENTI_NUMERI_LIMBUS   IV     /* pixela */
+#define TORMENTI_VIRGAE_SPATIUM  VI
+#define TORMENTI_VIRGAE_ALTITUDO VIII
+#define TORMENTI_REFECTIONIS_GRADUS VIII /* gradus picti per s */
 
 /* persona in saltu est (aut eum petit): pulsus crebri */
 interior b32
@@ -808,8 +844,9 @@ salit (
         /* ictus, et copia eius dum reficitur (signa crescunt) */
         || m->corpus.icere_vult || m->corpus.ictus_restat > 0.0f
         || m->corpus.ictus_copia < (f32)MUNDUS_ICTUS_COPIA
-        /* tormentum: meta movetur */
-        || m->tormentum.status != TORMENTUM_QUIES;
+        /* tormentum: meta movetur, numeratio, volatus, refectio */
+        || m->tormentum.status != TORMENTUM_QUIES
+        || m->tormentum.refectio_restat > 0.0f;
 }
 
 b32
@@ -823,7 +860,9 @@ mundus_latus_salire (
     }
     si (m->tormentum.status != TORMENTUM_QUIES)
     {
-        /* tormentum: persona non salit */
+        /* tormentum: persona non salit; dum dirigit eadem bulla
+         * metam confirmat (numeratio incipit si iactus valet) */
+        (vacuum)tormentum_confirmare(&m->tormentum);
         redde VERUM;
     }
     si (!salit(m))
@@ -844,7 +883,15 @@ mundus_latus_icere (
     }
     si (m->tormentum.status != TORMENTUM_QUIES)
     {
-        /* tormentum: eadem bulla desinit */
+        /* tormentum: eadem bulla desinit. Volans DESCENDENS ictu
+         * aeris exit (si ictus paratus est): dimittitur et icit */
+        si (   m->corpus.ictus_copia >= 1.0f
+            && tormentum_abrumpere(&m->tormentum))
+        {
+            mundus_corpus_dimittere(&m->corpus);
+            m->corpus.icere_vult = VERUM;
+            redde VERUM;
+        }
         (vacuum)tormentum_desinere(&m->tormentum);
         redde VERUM;
     }
@@ -884,6 +931,26 @@ mundus_latus_tormentum_desinere (
     MundusLatusMontatio* m)
 {
     redde m && tormentum_desinere(&m->tormentum);
+}
+
+b32
+mundus_latus_focus (
+    constans MundusLatusMontatio* m,
+                             f32* x,
+                             f32* z)
+{
+    si (!m || !x || !z || !m->positum)
+    {
+        redde FALSUM;
+    }
+    *x = m->corpus.x;
+    *z = m->corpus.z;
+    si (m->tormentum.status != TORMENTUM_QUIES)
+    {
+        *x = (m->tormentum.origo_x + m->tormentum.meta_x) * 0.5f;
+        *z = (m->tormentum.origo_z + m->tormentum.meta_z) * 0.5f;
+    }
+    redde VERUM;
 }
 
 b32
@@ -1468,7 +1535,10 @@ quadrum_curare (
         (integer)(m->corpus.ictus_copia * (f32)ICTUS_SIGNI_UNITAS),
         /* tormentum: meta mota et solum eius picturam mutant */
         (integer)m->tormentum.status
-            + (m->tormentum.iactus_valet ? X : ZEPHYRUM),
+            + (m->tormentum.iactus_valet ? X : ZEPHYRUM)
+            + C * (integer)tormentum_numerus(&m->tormentum)
+            + M * (integer)(m->tormentum.refectio_restat
+                * (f32)TORMENTI_REFECTIONIS_GRADUS),
         (integer)(m->tormentum.meta_x * 20.0f),
         (integer)(m->tormentum.meta_z * 20.0f),
         (integer)(m->tormentum.meta_y * 20.0f));
@@ -2303,6 +2373,131 @@ lineam_mundi_pingere (
     mandata_linea(md, pa, pb, TORMENTI_LINEA, c);
 }
 
+/* rectangulum plenum coloris pixeli dati */
+interior vacuum
+rectangulum_pixeli (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        s32  latitudo,
+        s32  altitudo,
+        i32  color)
+{
+    ColorMandati c;
+
+    c.genus = COLOR_MANDATI_RGBA;
+    c.valor = color;
+    mandata_rectangulum(md, fines(x, y, latitudo, altitudo), c, VERUM);
+}
+
+/* numerus numerationis (I, II, III) magnus in medio superiore
+ * picturae: septem segmenta, obscura lata sub claris */
+interior vacuum
+numerum_magnum_pingere (
+    Mandata* md,
+      Fines  pictura,
+        s32  numerus)
+{
+    /* segmenta: a summum, b dextrum superius, c dextrum inferius,
+     * d imum, e sinistrum inferius, f sinistrum superius, g medium */
+    hic_manens constans i8 SEGMENTA[IV] = {
+        0x00, 0x06 /* b c */, 0x5B /* a b d e g */, 0x4F /* a b c d g */
+    };
+    s32 alta    = pictura.altitudo / IV;
+    s32 crassa  = alta / VIII;
+    s32 lata    = alta / II;
+    s32 x       = pictura.x + (pictura.latitudo - lata) / II;
+    s32 y       = pictura.y + pictura.altitudo / VIII;
+    s32 media   = (alta - crassa) / II;
+    s32 limbus;
+    i32 color;
+     i8 s;
+
+    si (numerus < I || numerus > III || crassa < I)
+    {
+        redde;
+    }
+    s = SEGMENTA[numerus];
+    per (limbus = TORMENTI_NUMERI_LIMBUS; limbus >= ZEPHYRUM;
+        limbus -= TORMENTI_NUMERI_LIMBUS)
+    {
+        color = limbus > ZEPHYRUM ? MUNDUS_LATUS_TORMENTI_COLOR_LIMBI
+            : MUNDUS_LATUS_TORMENTI_COLOR_VALIDI;
+        si (s & 0x01)
+        {
+            rectangulum_pixeli(md, x - limbus, y - limbus,
+                lata + II * limbus, crassa + II * limbus, color);
+        }
+        si (s & 0x02)
+        {
+            rectangulum_pixeli(md, x + lata - crassa - limbus,
+                y - limbus, crassa + II * limbus,
+                media + crassa + II * limbus, color);
+        }
+        si (s & 0x04)
+        {
+            rectangulum_pixeli(md, x + lata - crassa - limbus,
+                y + media - limbus, crassa + II * limbus,
+                alta - media + II * limbus, color);
+        }
+        si (s & 0x08)
+        {
+            rectangulum_pixeli(md, x - limbus,
+                y + alta - crassa - limbus, lata + II * limbus,
+                crassa + II * limbus, color);
+        }
+        si (s & 0x10)
+        {
+            rectangulum_pixeli(md, x - limbus, y + media - limbus,
+                crassa + II * limbus, alta - media + II * limbus,
+                color);
+        }
+        si (s & 0x20)
+        {
+            rectangulum_pixeli(md, x - limbus, y - limbus,
+                crassa + II * limbus, media + crassa + II * limbus,
+                color);
+        }
+        si (s & 0x40)
+        {
+            rectangulum_pixeli(md, x - limbus, y + media - limbus,
+                lata + II * limbus, crassa + II * limbus, color);
+        }
+        si (limbus == ZEPHYRUM)
+        {
+            frange;
+        }
+    }
+}
+
+/* refectio tormenti: virga sub signis ictus quae impletur; nulla
+ * cum tormentum paratum est */
+interior vacuum
+refectionem_pingere (
+                         Mandata* md,
+    constans MundusLatusMontatio* m,
+                           Fines  pictura)
+{
+    s32 x     = pictura.x + ICTUS_SIGNI_MARGO;
+    s32 y     = pictura.y + ICTUS_SIGNI_MARGO
+        + III * ICTUS_SIGNI_UNITAS + TORMENTI_VIRGAE_SPATIUM;
+    s32 lata  = (s32)MUNDUS_ICTUS_COPIA * III * ICTUS_SIGNI_UNITAS
+        + ((s32)MUNDUS_ICTUS_COPIA - I) * ICTUS_SIGNI_SPATIUM;
+    f32 pars;
+
+    si (!(m->tormentum.refectio_restat > 0.0f))
+    {
+        redde;
+    }
+    pars = 1.0f - m->tormentum.refectio_restat / TORMENTUM_REFECTIO;
+    rectangulum_pixeli(md, x, y, lata, TORMENTI_VIRGAE_ALTITUDO,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI);
+    rectangulum_pixeli(md, x + I, y + I,
+        (s32)((f32)(lata - II) * (pars < 0.0f ? 0.0f : pars)),
+        TORMENTI_VIRGAE_ALTITUDO - II,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI);
+}
+
 /* tormentum dirigens: arcus ab origine ad metam, et signum metae in
  * solo (circulus cum cruce obliqua). Color erroris ubi iactus non
  * valet; arcus tunc solum si attingitur */
@@ -2326,10 +2521,14 @@ tormentum_pingere (
                    f32 q = r * 0.7071f;
                    i32 k;
 
-    si (t->status != TORMENTUM_DIRIGIT || !m->oculus_valet)
+    refectionem_pingere(md, m, pictura);
+    si (   (   t->status != TORMENTUM_DIRIGIT
+            && t->status != TORMENTUM_NUMERAT)
+        || !m->oculus_valet)
     {
         redde;
     }
+    numerum_magnum_pingere(md, pictura, tormentum_numerus(t));
     y = t->meta_y + TORMENTI_SUPRA_SOLUM;
     per (k = ZEPHYRUM; k < TORMENTI_CIRCULI_PARTES; k++)
     {

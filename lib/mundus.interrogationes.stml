@@ -149,4 +149,16 @@
       charges.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move a body along a path of my own (a launch, a cutscene) without the walking rules fighting it?
+    <responsum symbolum="mundus_corpus_ferre mundus_corpus_dimittere">Call
+      mundus_corpus_ferre every step with the position and facing
+      you want. While a body is carried mundus_gradi does not move
+      it: no ground, no gravity, no input. It is in the air with
+      the status you pass (it picks the clip). mundus_corpus_dimittere
+      releases it where it is; from the next step it falls, lands
+      or swims by the ordinary rules. mundus_corpus_ponere also ends
+      carrying.</responsum>
+  </interrogatio>
+
 </interrogationes>

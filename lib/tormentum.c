@@ -240,6 +240,28 @@ tormentum_desinere (
     redde VERUM;
 }
 
+b32
+tormentum_descendit (
+    constans Tormentum* t)
+{
+    redde t && t->status == TORMENTUM_VOLAT
+        && t->tempus_volatus * t->iactus.gravitas
+            > t->iactus.celeritas_sursum;
+}
+
+b32
+tormentum_abrumpere (
+    Tormentum* t)
+{
+    si (!tormentum_descendit(t))
+    {
+        redde FALSUM;
+    }
+    t->status           = TORMENTUM_QUIES;
+    t->refectio_restat  = TORMENTUM_REFECTIO;
+    redde VERUM;
+}
+
 s32
 tormentum_gradi (
     Tormentum* t,

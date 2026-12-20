@@ -46,6 +46,7 @@ mundus_corpus_ponere (
     c->tempus_quietis    = 0.0f;
     c->transitus_restat  = 0.0f;
     c->tempus_prius      = 0.0f;
+    c->fertur            = FALSUM;
     redde VERUM;
 }
 
@@ -119,6 +120,46 @@ _statum_scribere (
     }
     c->tempus_motus    = motum ? c->tempus_motus + dt : 0.0f;
     c->tempus_quietis  = motum ? 0.0f : c->tempus_quietis + dt;
+}
+
+vacuum
+mundus_corpus_ferre (
+    MundusCorpus* c,
+             f32  x,
+             f32  y,
+             f32  z,
+             f32  facies,
+             s32  status,
+             f32  dt)
+{
+    si (!c)
+    {
+        redde;
+    }
+    c->fertur            = VERUM;
+    c->x                 = x;
+    c->y                 = y;
+    c->z                 = z;
+    c->facies            = _angulum_cogere(facies);
+    c->in_aere           = VERUM;
+    c->celeritas_y       = 0.0f;
+    c->celeritas         = 0.0f;
+    c->salire_vult       = FALSUM;
+    c->icere_vult        = FALSUM;
+    c->ictus_restat      = 0.0f;
+    c->descensus_restat  = 0.0f;
+    c->tempus_aeris      += dt > 0.0f ? dt : 0.0f;
+    _statum_scribere(c, status, dt > 0.0f ? dt : 0.0f);
+}
+
+vacuum
+mundus_corpus_dimittere (
+    MundusCorpus* c)
+{
+    si (c)
+    {
+        c->fertur = FALSUM;
+    }
 }
 
 /* particulas motus secundum directionem temptare (tota, deinde x
@@ -516,6 +557,11 @@ _corpus_gradi (
     b32 motum      = FALSUM;
     s32 aqua;
 
+    si (c->fertur)
+    {
+        /* ab extra fertur: mundus_corpus_ferre omnia scribit */
+        redde;
+    }
     longitudo = c->intendit
         ? (f32)sqrt((f64)(c->intentum_x * c->intentum_x
               + c->intentum_z * c->intentum_z))

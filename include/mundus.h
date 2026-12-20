@@ -219,6 +219,8 @@ nomen structura {
     f32 tempus_prius;   /* tempus cycli PRIORIS (quietis si nunc
                          * movetur, motus si nunc stat) quo mutatio
                          * facta est; pictor ab eo miscet */
+    b32 fertur;         /* ab extra fertur (mundus_corpus_ferre):
+                         * mundus_gradi corpus non movet */
     s32 forma;          /* index vocantis (quae statua); mundus eum
                          * non legit */
 } MundusCorpus;
@@ -230,6 +232,32 @@ nomen structura {
 } Mundus;
 
 /*
+ * mundus_corpus_ferre - corpus AB EXTRA ferre (tormentum: volatus per
+ * arcum). Locus, facies et STATUS scribuntur ut dati (status cyclum
+ * eligit: ICIT ascendens, CADIT descendens); corpus in aere est,
+ * celeritas sursum nulla; saltus et
+ * ictus petiti et currentes purgantur. Dum fertur mundus_gradi
+ * corpus NON movet (nec solum nec gravitas). 'dt' tempus status
+ * promovet.
+ *
+ * mundus_corpus_dimittere - ferre desinere: corpus ubi est in aere
+ * manet et gradu proximo more solito cadit, descendit aut natat.
+ */
+vacuum
+mundus_corpus_ferre (
+    MundusCorpus* c,
+             f32  x,
+             f32  y,
+             f32  z,
+             f32  facies,
+             s32  status,
+             f32  dt);
+
+vacuum
+mundus_corpus_dimittere (
+    MundusCorpus* c);
+
+/*
  * mundus_corpus_ponere - corpus in loco gressibili ponere
  *
  * x, z et y corporis scribuntur; saltus (in_aere, celeritas_y,
@@ -238,7 +266,8 @@ nomen structura {
  * ictus_copia PLENA fit), motus, celeritas, status,
  * status_prior, tempus_motus, tempus_quietis, transitus_restat et
  * tempus_prius purgantur;
- * radius, facies, intentum et forma non tanguntur.
+ * fertur FALSUM fit; radius, facies, intentum et forma non
+ * tanguntur.
  *
  * Redde: FALSUM si argumenta NIHIL aut corpus ibi stare non potest
  * (corpus tunc non mutatur)
