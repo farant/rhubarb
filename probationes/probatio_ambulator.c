@@ -343,6 +343,11 @@ _sectio_cursus_saltus (
     CREDO_VERUM(w->a.latus.corpus.in_aere);
     CREDO_VERUM(w->a.latus.corpus.y > y + 0.2f);
     CREDO_FALSUM(w->a.latus.corpus.saltum_dimisit);
+    CREDO_GRADUS("B foris icit: ictus unus ex copia");
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_DEXTRA), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_VERUM(w->a.latus.corpus.ictus_copia < 4.5f);
     CREDO_GRADUS("A soluta: saltus brevis");
     _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
         ZEPHYRUM);

@@ -119,3 +119,36 @@ because the swimmer had already crossed it and climbed out the far
 side. Not tested: which clip is picked; rocks standing in water.
 Nothing seen on screen by Claude; Fran played it ("everything is
 looking good").
+
+## 2026-12-19 - dash with five recharging charges
+
+Fran: an air/sword dash as another movement verb, "a little orb
+display of 5 circles and each dash uses a circle and then circles
+recharge"; it must not reset the double jump; B (or right shoulder).
+Then, after playing: 2.5 times the distance (5 -> 12.5 units, 0.4 s),
+refill twice as fast (1 s per charge), "should not be sensitive to
+how long you hold it down", and a fast refill (3 per second) once the
+player has not dashed for 2 seconds.
+
+**The dash takes its part of the step first.** `_ictum_gradi` runs
+before everything else, returns the seconds it used, and the rest of
+the step runs normally with what is left. So a coarse step that ends
+a dash still walks or falls for the remainder, and a jump asked for
+during a dash happens the moment it ends.
+
+**One clock, not two.** `ictus_quies` counts seconds since the last
+dash started; the refill delay (0.5) and the idle threshold (2.0) are
+both read off it. It stops growing at 2.0.
+
+**A graze does not end a dash.** At first any impeded particle ended
+it, as with the charge; in a forest that made dashes end at random
+lengths. Now it ends only when the step made less than half its
+distance; sliding continues.
+
+**B used to switch renderers** in the walker tool (a debug toggle
+from GPU step 3). Fran asked for it off; P on the keyboard still
+switches.
+
+Not tested: which clip is picked; dash on a rock top; dash off a
+ledge (same code as walking off one). Claude saw the markers in
+pictures taken from its own run, not the dash pose; Fran played it.

@@ -48,8 +48,8 @@
  * PICTOR MACHINAE (project-specs/pictura-gpu-spec.md, gradus III): ubi
  * pictrix corpus habet (Windows, macOS), fenestra per eam
  * praesentatur, et visu libero mundus per machinam graphicam pingi
- * potest: clavis P aut bulla B moderaminis pictores in orbem
- * commutat: programma, machina
+ * potest: clavis P pictores in orbem commutat (bulla B moderaminis
+ * non iam: ea icit): programma, machina
  * cum luce (gradus IV et V: caelum, sol, umbrae, nebula, tonus),
  * machina plana (eadem
  * pictura ac programmatis). Visu fixo et intus pictor programmatus
@@ -166,7 +166,6 @@ nomen structura {
                     f64  ms_transituum[TRANSITUS_LUCIS];
                                           /* summae: umbrae, caelum,
                                            * scaena, nebula, tonus */
-                    b32 bulla_pressa;    /* B moderaminis, ante */
                     i32 generatio;       /* statuarum paratarum */
                     i32 quadra_machinae;
     StatuaPictrixNumeri numeri;          /* quadri ultimi */
@@ -458,19 +457,10 @@ _moderamina_haurire (
     Cursus* cursus)
 {
     ModeramenNotitia notitia;
-                 b32 pressa;
 
     dum (moderamen_anulus_haurire(&cursus->moderamen.anulus,
         &notitia))
     {
-        pressa = notitia.genus != MODERAMEN_NOTITIA_SEIUNCTA
-            && (notitia.lectio.bullae
-                & ((i32)I << MODERAMEN_BULLA_DEXTRA)) != ZEPHYRUM;
-        si (pressa && !cursus->bulla_pressa)
-        {
-            _pictorem_commutare(cursus);
-        }
-        cursus->bulla_pressa = pressa;
         ambulator_notitiam_accipere(&cursus->ambulator, &notitia);
         si (notitia.genus != MODERAMEN_NOTITIA_MUTATA)
         {

@@ -132,6 +132,11 @@ ambulator_notitiam_accipere (
     {
         _agere(a);
     }
+    si (actiones & MODERAMEN_ACTIO_REDIRE)
+    {
+        /* B foris: ictus (intus latus eum negat) */
+        (vacuum)mundus_latus_icere(&a->latus);
+    }
     si (actiones & MODERAMEN_ACTIO_PRIOR)
     {
         _premere(a, '[');

@@ -1040,11 +1040,181 @@ _sectio_aqua (
     CREDO_VERUM (s->corpus.z > 3.25f);
 }
 
+/* Ictus: impetus brevis secundum faciem, copia quinque, refectio. */
+interior vacuum
+_sectio_ictus (
+    CredoContextus* c)
+{
+    Scaena* s = _scaena(c, 3.55f, 1.5f);
+       f32  y;
+       f32  z;
+
+    /* copia plena; ictus 0.4 s, 12.5 unitates secundum faciem (+z) */
+    s->corpus.facies = 0.0f;
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 5.0f, 0.0001f);
+    s->corpus.icere_vult = VERUM;
+    _currere(s, X, 0.01f);
+    CREDO_FALSUM (s->corpus.icere_vult);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_ICIT);
+    CREDO_F32_PROXIMUS (s->corpus.z, 4.625f, 0.13f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 4.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_ICTUS_CELERITAS,
+        0.0001f);
+    /* intentum ictum non flectit */
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.x, 3.55f, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.facies, 0.0f, 0.0001f);
+    s->corpus.intendit = FALSUM;
+    _currere(s, XXV, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 14.0f, 0.13f);
+    CREDO_VERUM (s->corpus.status != MUNDUS_STATUS_ICIT);
+    CREDO_VERUM (s->corpus.ictus_restat == 0.0f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 4.0f, 0.0001f);
+    /* post ictum stat */
+    z = s->corpus.z;
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.z, z, 0.0001f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_QUIES);
+    /* refectio: mora 0.5 ab ictu incepto, deinde unus per secundam
+     * (hic 0.55 s transierunt) */
+    _currere(s, XLV, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 4.5f, 0.02f);
+    _currere(s, CLV, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 5.0f, 0.0001f);
+
+    /* gradus grossi: idem iter */
+    s                     = _scaena(c, 3.55f, 1.5f);
+    s->corpus.facies      = 0.0f;
+    s->corpus.icere_vult  = VERUM;
+    _currere(s, XIII, 1.0f / 30.0f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 14.0f, 0.13f);
+
+    /* gradus in quo ictus finitur: reliquum eius solum ambulatur
+     * (0.07 s sexies: ictus 0.4, ambulatio 0.02 = 0.08 unitates) */
+    s                     = _scaena(c, 3.55f, 1.5f);
+    s->corpus.facies      = 0.0f;
+    s->corpus.icere_vult  = VERUM;
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, VI, 0.07f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 14.08f, 0.05f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_AMBULAT);
+
+    /* ictus alter ante finem prioris non incipit; petitio perit */
+    s                     = _scaena(c, 1.0f, 9.0f);
+    s->corpus.facies      = 0.0f;
+    s->corpus.icere_vult  = VERUM;
+    _currere(s, X, 0.01f);
+    s->corpus.icere_vult = VERUM;
+    _currere(s, I, 0.01f);
+    CREDO_FALSUM (s->corpus.icere_vult);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 4.0f, 0.0001f);
+
+    /* sine ictu integro: nihil fit, petitio perit */
+    s                      = _scaena(c, 1.0f, 9.0f);
+    s->corpus.facies       = 0.0f;
+    s->corpus.ictus_copia  = 0.9f;
+    s->corpus.ictus_quies  = 0.0f;
+    s->corpus.icere_vult   = VERUM;
+    _currere(s, V, 0.01f);
+    CREDO_FALSUM (s->corpus.icere_vult);
+    CREDO_F32_PROXIMUS (s->corpus.z, 9.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 0.9f, 0.0001f);
+    /* otium: mora 0.5, deinde unus per secundam usque ad 2 s ab
+     * ictu ultimo (1.5), deinde tres per secundam */
+    s->corpus.ictus_copia = 0.0f;
+    s->corpus.ictus_quies = 0.0f;
+    _currere(s, CC, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 1.5f, 0.03f);
+    _currere(s, L, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 3.0f, 0.06f);
+    _currere(s, C, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 5.0f, 0.0001f);
+    /* ictus novus otium tollit */
+    s->corpus.ictus_copia  = 1.0f;
+    s->corpus.icere_vult   = VERUM;
+    _currere(s, I, 0.01f);
+    CREDO_VERUM (s->corpus.ictus_quies < 0.02f);
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 1.0f,
+        9.0f));
+    s->corpus.ictus_copia  = 0.9f;
+    /* gradus nullius temporis petitionem non consumit */
+    s->corpus.icere_vult = VERUM;
+    _currere(s, I, 0.0f);
+    CREDO_VERUM (s->corpus.icere_vult);
+
+    /* paries oblique strictus: corpus labitur, ictus pergit */
+    s                     = _scaena(c, 6.5f, 1.0f);
+    s->corpus.facies      = 30.0f;
+    s->corpus.icere_vult  = VERUM;
+    _currere(s, XV, 0.01f);
+    CREDO_VERUM (s->corpus.x > 7.0f && s->corpus.x < 7.6f);
+    CREDO_VERUM (s->corpus.z > 4.0f);
+    CREDO_VERUM (s->corpus.ictus_restat > 0.0f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_ICIT);
+
+    /* paries (x 8) ictum finit */
+    s                     = _scaena(c, 6.5f, 4.0f);
+    s->corpus.facies      = 90.0f;
+    s->corpus.icere_vult  = VERUM;
+    _currere(s, XII, 0.01f);
+    CREDO_VERUM (s->corpus.x > 7.0f && s->corpus.x < 7.6f);
+    CREDO_VERUM (s->corpus.ictus_restat == 0.0f);
+    CREDO_VERUM (s->corpus.status != MUNDUS_STATUS_ICIT);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 4.0f, 0.0001f);
+
+    /* in aere: planum fertur, celeritas sursum nulla; deinde cadit;
+     * saltus aeris integer manet */
+    s                      = _scaena(c, 3.55f, 1.5f);
+    s->corpus.facies       = 0.0f;
+    s->corpus.salire_vult  = VERUM;
+    _currere(s, X, 0.01f);
+    CREDO_VERUM (s->corpus.celeritas_y > 0.0f);
+    y                     = s->corpus.y;
+    s->corpus.icere_vult  = VERUM;
+    _currere(s, XX, 0.01f);
+    CREDO_VERUM (s->corpus.in_aere);
+    CREDO_F32_PROXIMUS (s->corpus.y, y, 0.0001f);
+    CREDO_VERUM (s->corpus.celeritas_y == 0.0f);
+    CREDO_F32_PROXIMUS (s->corpus.z, 7.75f, 0.13f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_ICIT);
+    _currere(s, XXXV, 0.01f);
+    CREDO_VERUM (s->corpus.y < y - 0.1f);
+    CREDO_VERUM (s->corpus.in_aere);
+    CREDO_AEQUALIS_S32 (s->corpus.saltus_aeris, ZEPHYRUM);
+    s->corpus.salire_vult = VERUM;
+    _currere(s, I, 0.01f);
+    CREDO_VERUM (s->corpus.celeritas_y > 0.0f);
+    CREDO_AEQUALIS_S32 (s->corpus.saltus_aeris, I);
+
+    /* natans icere non potest */
+    s = _scaena_aquae(c, 2.0f, 4.5f);
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, LX, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_NATAT);
+    s->corpus.intendit    = FALSUM;
+    s->corpus.icere_vult  = VERUM;
+    z                     = s->corpus.z;
+    _currere(s, V, 0.01f);
+    CREDO_FALSUM (s->corpus.icere_vult);
+    CREDO_F32_PROXIMUS (s->corpus.z, z, 0.0001f);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 5.0f, 0.0001f);
+    /* ictus ex litore in aquam altam: aqua eum finit, corpus natat */
+    s                     = _scaena_aquae(c, 2.0f, 4.5f);
+    s->corpus.facies      = 180.0f;
+    s->corpus.icere_vult  = VERUM;
+    _currere(s, XXX, 0.01f);
+    CREDO_VERUM (s->corpus.z < 3.0f && s->corpus.z > 2.0f);
+    CREDO_VERUM (s->corpus.ictus_restat == 0.0f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_FLUITAT);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "celeritas", _sectio_celeritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "diagonalis", _sectio_diagonalis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus_parietis", _sectio_lapsus_parietis, NIHIL, NIHIL, NIHIL,

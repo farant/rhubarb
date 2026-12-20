@@ -108,4 +108,17 @@
       itself.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the player dash in the world pane, and where are the charges shown?
+    <responsum symbolum="mundus_latus_icere">The F key, or the host
+      calling mundus_latus_icere (the walker does on the gamepad's B
+      button), asks for a dash; a held key's auto-repeat does not.
+      It is refused while the pane shows a scene or no character is
+      placed. The charges are drawn in the top left corner of the
+      picture as five octagons: bright is ready, dark is spent, and
+      the one refilling grows a bright centre. While charges refill
+      the pane keeps its fast tick so the markers
+      animate.</responsum>
+  </interrogatio>
+
 </interrogationes>

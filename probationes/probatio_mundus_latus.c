@@ -332,6 +332,38 @@ _textus_pictus (
     redde FALSUM;
 }
 
+/* octogona picta (signa ictus): plena et limbi */
+interior vacuum
+_signa_ictus (
+    CredoContextus* c,
+             Orbis* w,
+               i32* plena,
+               i32* limbi)
+{
+              Mandata* md = _reddere(w, c->piscina);
+    constans Mandatum* x;
+                  i32  i;
+
+    *plena = ZEPHYRUM;
+    *limbi = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < xar_numerus(md->elementa); i++)
+    {
+        x = (constans Mandatum*)xar_obtinere(md->elementa, i);
+        si (   x->genus             == MANDATUM_POLYGONUM
+            && x->numerus_punctorum == VIII)
+        {
+            si (x->impletum)
+            {
+                (*plena)++;
+            }
+            alioquin
+            {
+                (*limbi)++;
+            }
+        }
+    }
+}
+
 interior b32
 _imago_picta (
     CredoContextus* c,
@@ -669,6 +701,8 @@ _sectio_claves (
       f32 z0;
       f32 initium_x;
       f32 initium_z;
+      i32 plena;
+      i32 limbi;
 
     CREDO_NECESSE (w != NIHIL);
     (vacuum)_pulsus(w, ZEPHYRUM);
@@ -770,6 +804,38 @@ _sectio_claves (
     CREDO_FALSUM (w->m.corpus.salire_vult);
     w->m.ostium_propinquum = -I;
     CREDO_FALSUM (mundus_latus_salire(NIHIL));
+    /* signa ictus: V limbi; plena = V fundi + parati (+ crescens) */
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (limbi, V);
+    CREDO_AEQUALIS_I32 (plena, X);
+    w->m.corpus.ictus_copia = 4.0f;
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (plena, IX);
+    w->m.corpus.ictus_copia = 2.6f;
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (plena, VIII);
+    w->m.corpus.ictus_copia = 2.1f;
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (plena, VII);
+    CREDO_AEQUALIS_I32 (limbi, V);
+    w->m.corpus.ictus_copia = 5.0f;
+    /* F icit: ictus unus consumitur; dum copia reficitur pulsus
+     * crebri manent */
+    _premere(w, 'f');
+    _pulsus_multi(w, II);
+    CREDO_VERUM (w->m.corpus.ictus_copia < 4.5f);
+    _solvere(w, 'f');
+    _pulsus_multi(w, XL);
+    CREDO_VERUM (w->m.corpus.ictus_restat == 0.0f);
+    CREDO_VERUM (w->m.corpus.ictus_copia < 5.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_MOTUS);
+    /* ab hospite (bulla): idem */
+    CREDO_VERUM (mundus_latus_icere(&w->m));
+    CREDO_VERUM (w->m.corpus.icere_vult);
+    CREDO_FALSUM (mundus_latus_icere(NIHIL));
+    CREDO_VERUM (mundus_corpus_ponere(&w->m.mundus, &w->m.corpus,
+        initium_x, initium_z));
     /* passus primus post quietem longam: ab ictu clavis metitur, non
      * ab inspectione ultima (0.033 s = 0.13 unitates, non 0.4) */
     (vacuum)_pulsus(w, 5000);

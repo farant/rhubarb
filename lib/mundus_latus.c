@@ -663,6 +663,11 @@ passum_incipere (
     }
 }
 
+/* signa ictus: octogona III unitates lata, in angulo picturae */
+#define ICTUS_SIGNI_UNITAS  VI
+#define ICTUS_SIGNI_SPATIUM VIII
+#define ICTUS_SIGNI_MARGO   X
+
 /* persona in saltu est (aut eum petit): pulsus crebri */
 interior b32
 salit (
@@ -671,7 +676,10 @@ salit (
     /* natans quoque: cyclus aquae etiam quiescentis currit */
     redde m->corpus.salire_vult || m->corpus.in_aere
         || m->corpus.descensus_restat > 0.0f
-        || m->corpus.status >= MUNDUS_STATUS_NATAT;
+        || m->corpus.status >= MUNDUS_STATUS_NATAT
+        /* ictus, et copia eius dum reficitur (signa crescunt) */
+        || m->corpus.icere_vult || m->corpus.ictus_restat > 0.0f
+        || m->corpus.ictus_copia < (f32)MUNDUS_ICTUS_COPIA;
 }
 
 b32
@@ -688,6 +696,22 @@ mundus_latus_salire (
         passum_incipere(m);
     }
     m->corpus.salire_vult = VERUM;
+    redde VERUM;
+}
+
+b32
+mundus_latus_icere (
+    MundusLatusMontatio* m)
+{
+    si (!m || mundus_latus_intus(m) || !m->positum)
+    {
+        redde FALSUM;
+    }
+    si (!salit(m))
+    {
+        passum_incipere(m);
+    }
+    m->corpus.icere_vult = VERUM;
     redde VERUM;
 }
 
@@ -1237,7 +1261,7 @@ quadrum_curare (
         redde quadrum_tollere(m);
     }
     sprintf(clavis,
-        "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d",
+        "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d",
         m->sigillum_personae.mensura >= LXIV
             ? (constans character*)m->sigillum_personae.datum : "",
         (integer)m->humi_modus,
@@ -1256,7 +1280,9 @@ quadrum_curare (
         (insignatus)latitudo, (insignatus)altitudo, (integer)liber,
         liber ? (integer)(m->oculi_gyrus * 10.0f) : ZEPHYRUM,
         liber ? (integer)(m->oculi_inclinatio * 10.0f) : ZEPHYRUM,
-        (integer)(liber && m->machina));
+        (integer)(liber && m->machina),
+        /* signa ictus: gradus refectionis visibiles */
+        (integer)(m->corpus.ictus_copia * (f32)ICTUS_SIGNI_UNITAS));
     si (strcmp(clavis, m->quadri_clavis) == ZEPHYRUM)
     {
         redde FALSUM;
@@ -1782,6 +1808,16 @@ agere (
         redde ev->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
             && mundus_latus_salire(m);
     }
+    /* F: ictus (repetitio clavis tentae non icit) */
+    si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS
+        && !(ev->datum.clavis.modificantes
+            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT))
+        && (   ev->datum.clavis.runa == 'f'
+            || ev->datum.clavis.runa == 'F'))
+    {
+        redde ev->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
+            && mundus_latus_icere(m);
+    }
     si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS
         || ev->genus == EVENTUS_CLAVIS_LIBERATUS)
     {
@@ -1937,6 +1973,74 @@ nuntium_pingere (
         COLOR_TEXT_DIM);
 }
 
+/* octogonum III * unitas latum, angulo sinistro superiore (x, y) */
+interior vacuum
+polygonum_pingere (
+       Mandata* md,
+           s32  x,
+           s32  y,
+           s32  unitas,
+    ColorThema  color,
+           b32  plenum)
+{
+    Punctum p[VIII];
+
+    p[ZEPHYRUM].x  = x + unitas;
+    p[ZEPHYRUM].y  = y;
+    p[I].x         = x + II * unitas;
+    p[I].y         = y;
+    p[II].x        = x + III * unitas;
+    p[II].y        = y + unitas;
+    p[III].x       = x + III * unitas;
+    p[III].y       = y + II * unitas;
+    p[IV].x        = x + II * unitas;
+    p[IV].y        = y + III * unitas;
+    p[V].x         = x + unitas;
+    p[V].y         = y + III * unitas;
+    p[VI].x        = x;
+    p[VI].y        = y + II * unitas;
+    p[VII].x       = x;
+    p[VII].y       = y + unitas;
+    mandata_polygonum(md, p, VIII, figura_color_thematis(color),
+        plenum);
+}
+
+/* copia ictus: signum per ictum; clarum = paratus, obscurum =
+ * consumptus, medium clarum crescens = refectio currens (colores
+ * thematis: fundus clarus, textus obscurus) */
+interior vacuum
+ictus_signa_pingere (
+                         Mandata* md,
+    constans MundusLatusMontatio* m,
+                           Fines  pictura)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < MUNDUS_ICTUS_COPIA; k++)
+    {
+        s32 x     = pictura.x + ICTUS_SIGNI_MARGO
+            + k * (III * ICTUS_SIGNI_UNITAS + ICTUS_SIGNI_SPATIUM);
+        s32 y     = pictura.y + ICTUS_SIGNI_MARGO;
+        f32 pars  = m->corpus.ictus_copia - (f32)k;
+        s32 unitas;
+
+        polygonum_pingere(md, x, y, ICTUS_SIGNI_UNITAS,
+            COLOR_TEXT, VERUM);
+        unitas = pars >= 1.0f ? ICTUS_SIGNI_UNITAS
+            : pars > 0.0f ? (s32)(pars * (f32)ICTUS_SIGNI_UNITAS)
+            : ZEPHYRUM;
+        si (unitas > ZEPHYRUM)
+        {
+            s32 margo = III * (ICTUS_SIGNI_UNITAS - unitas) / II;
+
+            polygonum_pingere(md, x + margo, y + margo, unitas,
+                COLOR_BACKGROUND, VERUM);
+        }
+        polygonum_pingere(md, x, y, ICTUS_SIGNI_UNITAS, COLOR_TEXT,
+            FALSUM);
+    }
+}
+
 interior vacuum
 figura_mundi (
     constans Componens* c,
@@ -2022,6 +2126,10 @@ figura_mundi (
             mandata_imago(md, m->quadri_titulus, fines(d.pictura.x,
                 d.pictura.y, (s32)m->quadrum.latitudo,
                 (s32)m->quadrum.altitudo));
+        }
+        si (m->positum)
+        {
+            ictus_signa_pingere(md, m, d.pictura);
         }
         /* signum ostii propinqui: capsa plana, limbus, litterae */
         si (mundus_latus_signum(m, &f))

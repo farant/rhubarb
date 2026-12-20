@@ -491,6 +491,7 @@ mundus_forma (
     f.cyclus_volutionis  = -I;
     f.cyclus_natandi     = -I;
     f.cyclus_fluitandi   = -I;
+    f.cyclus_ictus       = -I;
     f.scala              = 1.0f;
     f.altitudo           = MUNDUS_CORPORIS_ALTITUDO;
     si (!statua)
@@ -544,6 +545,11 @@ mundus_forma (
             && _titulus_continet(statua->cycli[k].titulus, "tread"))
         {
             f.cyclus_fluitandi = (s32)k;
+        }
+        si (   f.cyclus_ictus < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "dash"))
+        {
+            f.cyclus_ictus = (s32)k;
         }
         si (   f.cyclus_quietis < ZEPHYRUM
             && _titulus_continet(statua->cycli[k].titulus, "idle"))
@@ -742,6 +748,11 @@ _cyclus_status (
         casus MUNDUS_STATUS_FLUITAT:
             redde _cyclus_primus(forma->cyclus_fluitandi,
                 forma->cyclus_quietis, -I);
+        casus MUNDUS_STATUS_ICIT:
+            redde _cyclus_primus(forma->cyclus_ictus,
+                forma->cyclus_volutionis,
+                _cyclus_primus(forma->cyclus_currendi,
+                    forma->cyclus_ambulandi, -I));
         ordinarius:
             redde forma->cyclus_ambulandi;
     }
@@ -777,6 +788,12 @@ _tempus_status (
     alioquin si (status == MUNDUS_STATUS_VOLVIT)
     {
         spatium = MUNDUS_VOLUTIO;
+    }
+    alioquin si (   status == MUNDUS_STATUS_ICIT
+                 && (   cyclus == forma->cyclus_ictus
+                     || cyclus == forma->cyclus_volutionis))
+    {
+        spatium = MUNDUS_ICTUS_TEMPUS;
     }
     alioquin si (   status == MUNDUS_STATUS_CADIT
                  && cyclus != forma->cyclus_casus)

@@ -50,6 +50,29 @@
  *     in aquam et super eam salire potest, et in ea sine statu
  *     DESCENDIT descendit.
  *
+ * ICTUS ('icere_vult', semel consumitur): impetus brevis.
+ *   - Corpus MUNDUS_ICTUS_TEMPUS secundas secundum FACIEM fertur,
+ *     celeritate MUNDUS_ICTUS_CELERITAS (12.5 unitates), in solo aut in
+ *     aere; intentum eum non flectit. In aere gravitas quiescit
+ *     (corpus planum fertur) et celeritas sursum nulla fit; post
+ *     ictum corpus cadit. Saltum aeris nec consumit nec reddit.
+ *   - COPIA: corpus MUNDUS_ICTUS_COPIA ictus paratos habet
+ *     ('ictus_copia', numerus fractus); ictus unum consumit. Sine
+ *     ictu integro parato petitio perit. Copia reficitur, unus ictus
+ *     per MUNDUS_ICTUS_REFECTIO secundas, postquam MUNDUS_ICTUS_MORA
+ *     ab ictu ultimo incepto transiit ('ictus_quies' secundas ab eo
+ *     numerat). OTIUM: post MUNDUS_ICTUS_OTIUM secundas sine ictu
+ *     novo refectio celerior fit (unus per
+ *     MUNDUS_ICTUS_REFECTIO_OTII): qui ictus continuat tarde
+ *     reficitur, qui paulum quiescit cito plenus est.
+ *   - Obstaculum (paries, arbor, ripa) ictum finit ubi corpus gradu
+ *     minus quam dimidium itineris sui fecit; qui obstaculum
+ *     stringit et labitur pergit. Aqua alta quoque ictum finit
+ *     (natans icere non potest). Bulla tenta aut dimissa nihil
+ *     mutat: ictus semper totus est. Ictus novus ante finem
+ *     prioris non incipit; saltus petitus post ictum fit.
+ *   - Status ICIT dum ictus currit.
+ *
  * SALTUS ('salire_vult', semel consumitur):
  *   - In solo: corpus statim surgit, MUNDUS_SALTUS_CELERITAS sursum;
  *     gravitas MUNDUS_GRAVITAS (altitudo saltus 2.4, tempus 0.73 s).
@@ -100,6 +123,20 @@
 #define MUNDUS_STATUS_VOLVIT     VI     /* surgit (saltus aeris) */
 #define MUNDUS_STATUS_NATAT      VII    /* in aqua alta movetur */
 #define MUNDUS_STATUS_FLUITAT    VIII   /* in aqua alta quiescit */
+#define MUNDUS_STATUS_ICIT       IX     /* ictus currit */
+
+/* ICTUS (impetus brevis secundum faciem) */
+#define MUNDUS_ICTUS_COPIA       V       /* ictus parati, summum */
+#define MUNDUS_ICTUS_TEMPUS      0.4f    /* secundae ictus unius */
+#define MUNDUS_ICTUS_CELERITAS   31.25f  /* unitates per secundam:
+                                          * ictus 12.5 unitatum */
+#define MUNDUS_ICTUS_REFECTIO    1.0f /* secundae per ictum
+                                          * refectum */
+#define MUNDUS_ICTUS_MORA        0.5f    /* secundae ab ictu incepto
+                                          * ante refectionem */
+/* otium: tot secundae sine ictu novo, et refectio celerior fit */
+#define MUNDUS_ICTUS_OTIUM       2.0f
+#define MUNDUS_ICTUS_REFECTIO_OTII 0.3333f /* secundae per ictum */
 
 /* AQUA (tabula cum fundis, mundus_solum.h) */
 /* pedes natantis tot unitates sub superficie (aut in fundo, si is
@@ -152,6 +189,12 @@ nomen structura {
     b32 salire_vult;    /* saltus petitur; gradu proximo consumitur */
     b32 saltum_dimisit; /* bulla saltus NON tenetur: saltus brevis.
                          * FALSUM (ordinarium) = saltus plenus */
+    b32 icere_vult;     /* ictus petitur; gradu proximo consumitur */
+    f32 ictus_copia;    /* ictus parati, [0, MUNDUS_ICTUS_COPIA];
+                         * pars fracta = refectio currens */
+    f32 ictus_restat;   /* secundae ictus currentis quae restant */
+    f32 ictus_quies;    /* secundae ab ictu ultimo incepto (ad
+                         * MUNDUS_ICTUS_OTIUM tantum crescit) */
     b32 in_aere;        /* pedes solum non tangunt */
     f32 celeritas_y;    /* sursum positiva; 0 in solo */
     f32 tempus_aeris;   /* secundae in aere continuae; 0 in solo */
@@ -191,7 +234,8 @@ nomen structura {
  *
  * x, z et y corporis scribuntur; saltus (in_aere, celeritas_y,
  * tempus_aeris, saltus_aeris, descensus_restat, tempus_status,
- * salire_vult), motus, celeritas, status,
+ * salire_vult), ictus (icere_vult, ictus_restat, ictus_quies;
+ * ictus_copia PLENA fit), motus, celeritas, status,
  * status_prior, tempus_motus, tempus_quietis, transitus_restat et
  * tempus_prius purgantur;
  * radius, facies, intentum et forma non tanguntur.

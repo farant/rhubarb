@@ -149,6 +149,7 @@ nomen structura {
                 s32  cyclus_natandi;    /* natat; -1 = ambulandi */
                 s32  cyclus_fluitandi;  /* in aqua quiescit; -1 =
                                          * quietis */
+                s32 cyclus_ictus;      /* ictus; -1 = volutionis */
                 f32 scala;             /* ad altitudinem II (aut
                                          * latitudinem maximam); I si
                                          * statua unitates mundi tenet
@@ -170,8 +171,8 @@ nomen structura {
  * continet; aliter -1. cyclus_saltus "takeoff", cyclus_casus
  * "fall", cyclus_descensus "land", cyclus_volutionis "somersault"
  * aut "roll", cyclus_natandi "breaststroke" aut "swim",
- * cyclus_fluitandi "tread": primus cuius titulus verbum continet;
- * aliter -1.
+ * cyclus_fluitandi "tread", cyclus_ictus "dash": primus cuius titulus
+ * verbum continet; aliter -1.
  * scala: capsa positurae quietis ad altitudinem
  * MUNDUS_CORPORIS_ALTITUDO, nisi latitudo tunc MAXIMAM excedat.
  * Statua quae unitates mundi tenet (Statua.unitates_mundi: plastica)

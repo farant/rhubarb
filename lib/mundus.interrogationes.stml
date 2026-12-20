@@ -126,4 +126,27 @@
       such water.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the dash work, and how do its charges refill?
+    <responsum symbolum="MundusCorpus MUNDUS_STATUS_ICIT MUNDUS_ICTUS_COPIA MUNDUS_ICTUS_TEMPUS MUNDUS_ICTUS_CELERITAS MUNDUS_ICTUS_REFECTIO MUNDUS_ICTUS_MORA MUNDUS_ICTUS_OTIUM MUNDUS_ICTUS_REFECTIO_OTII">Set
+      icere_vult; the next step consumes it. If a whole charge is
+      ready (ictus_copia at least 1), no dash is running and the body
+      is not swimming, the body is carried along its FACING for
+      MUNDUS_ICTUS_TEMPUS (0.4 s) at MUNDUS_ICTUS_CELERITAS (12.5
+      units in all), on the ground or in the air; the intent does not
+      bend it, and how long a button is held does not matter. In the
+      air gravity pauses and the upward speed is dropped, so the body
+      travels flat and falls afterwards; the air jump is neither used
+      nor restored. The dash ends early only when an obstacle stops
+      the body (less than half the step's distance made; a grazed
+      obstacle is slid past) or on reaching deep water. Status is
+      ICIT while it runs. Charges: MUNDUS_ICTUS_COPIA (5), a
+      fractional count. Nothing refills for MUNDUS_ICTUS_MORA (0.5 s)
+      after a dash starts, then one charge per MUNDUS_ICTUS_REFECTIO
+      (1 s); once MUNDUS_ICTUS_OTIUM (2 s) have passed without a new
+      dash the rate becomes one per MUNDUS_ICTUS_REFECTIO_OTII (a
+      third of a second). mundus_corpus_ponere fills the
+      charges.</responsum>
+  </interrogatio>
+
 </interrogationes>

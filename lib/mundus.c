@@ -7,6 +7,7 @@
 #define GRADUS_IN_RADIO     57.29577951308232
 #define LONGITUDO_MINIMA    0.000001f
 #define DIRECTIO_MINIMA     0.00001f
+#define TEMPUS_MINIMUM      0.00001f
 
 b32
 mundus_corpus_ponere (
@@ -29,6 +30,10 @@ mundus_corpus_ponere (
     c->movetur           = FALSUM;
     c->celeritas         = 0.0f;
     c->salire_vult       = FALSUM;
+    c->icere_vult        = FALSUM;
+    c->ictus_copia       = (f32)MUNDUS_ICTUS_COPIA;
+    c->ictus_restat      = 0.0f;
+    c->ictus_quies       = 0.0f;
     c->in_aere           = FALSUM;
     c->celeritas_y       = 0.0f;
     c->tempus_aeris      = 0.0f;
@@ -329,6 +334,128 @@ _aerem_gradi (
     redde FALSUM;
 }
 
+/* directio faciei; pars minima nulla fit (sinus anguli recti non
+ * exacte nullus: corpus recta in parietem currens ne labatur) */
+interior vacuum
+_directio_faciei (
+    f32  facies,
+    f32* directio_x,
+    f32* directio_z)
+{
+    f32 radii = facies / (f32)GRADUS_IN_RADIO;
+
+    *directio_x = (f32)sin((f64)radii);
+    *directio_z = (f32)cos((f64)radii);
+    si (*directio_x < DIRECTIO_MINIMA && *directio_x > -DIRECTIO_MINIMA)
+    {
+        *directio_x = 0.0f;
+    }
+    si (*directio_z < DIRECTIO_MINIMA && *directio_z > -DIRECTIO_MINIMA)
+    {
+        *directio_z = 0.0f;
+    }
+}
+
+/* ictus: copia reficitur; petitio ictum incipit si ictus integer
+ * paratus est; ictus currens corpus secundum faciem fert, sine
+ * gravitate. Redde: secundae gradus quas ictus consumpsit */
+interior f32
+_ictum_gradi (
+    constans MundusSolum* solum,
+            MundusCorpus* c,
+                     f32  dt)
+{
+    f32 directio_x;
+    f32 directio_z;
+    f32 tempus;
+    f32 y;
+    f32 iter_x;
+    f32 iter_z;
+    f32 iter;
+    b32 impeditum = FALSUM;
+
+    si (c->ictus_quies < MUNDUS_ICTUS_MORA)
+    {
+        c->ictus_quies += dt;
+    }
+    alioquin si (c->ictus_copia < (f32)MUNDUS_ICTUS_COPIA)
+    {
+        /* otium: refectio celerior */
+        c->ictus_copia += dt / (c->ictus_quies < MUNDUS_ICTUS_OTIUM
+            ? MUNDUS_ICTUS_REFECTIO : MUNDUS_ICTUS_REFECTIO_OTII);
+        si (c->ictus_quies < MUNDUS_ICTUS_OTIUM)
+        {
+            c->ictus_quies += dt;
+        }
+        si (c->ictus_copia > (f32)MUNDUS_ICTUS_COPIA)
+        {
+            c->ictus_copia = (f32)MUNDUS_ICTUS_COPIA;
+        }
+    }
+    si (c->icere_vult)
+    {
+        c->icere_vult = FALSUM;
+        si (   !(c->ictus_restat > 0.0f) && c->ictus_copia >= 1.0f
+            && _aqua(solum, c) != II)
+        {
+            c->ictus_copia       -= 1.0f;
+            c->ictus_restat      = MUNDUS_ICTUS_TEMPUS;
+            c->ictus_quies       = 0.0f;
+            c->celeritas_y       = 0.0f;
+            c->descensus_restat  = 0.0f;
+        }
+    }
+    si (!(c->ictus_restat > 0.0f))
+    {
+        redde 0.0f;
+    }
+    tempus = dt < c->ictus_restat ? dt : c->ictus_restat;
+    _directio_faciei(c->facies, &directio_x, &directio_z);
+    c->celeritas  = MUNDUS_ICTUS_CELERITAS;
+    iter_x        = c->x;
+    iter_z        = c->z;
+    iter          = MUNDUS_ICTUS_CELERITAS * tempus;
+    (vacuum)_particulas_ire(solum, c, directio_x, directio_z, iter,
+        &impeditum);
+    iter_x = c->x - iter_x;
+    iter_z = c->z - iter_z;
+    /* obstaculum strictum (labitur) ictum non finit; sistens finit */
+    impeditum = impeditum
+        && iter_x * iter_x + iter_z * iter_z < 0.25f * iter * iter;
+    c->ictus_restat -= tempus;
+    si (c->in_aere)
+    {
+        c->tempus_aeris += tempus;
+    }
+    si (_solum_sub(solum, c->x, c->z, &y))
+    {
+        si (c->in_aere)
+        {
+            /* planum fertur: solum surgens sub pedibus = descensus */
+            si (c->y <= y)
+            {
+                c->y             = y;
+                c->in_aere       = FALSUM;
+                c->tempus_aeris  = 0.0f;
+                c->saltus_aeris  = ZEPHYRUM;
+            }
+        }
+        alioquin si (mundus_solum_genus(solum, c->x, c->z)
+                     != MUNDUS_SOLUM_SOLIDUM)
+        {
+            c->y = y;
+        }
+    }
+    si (   impeditum || _aqua(solum, c) == II
+        || !(c->ictus_restat > TEMPUS_MINIMUM))
+    {
+        c->ictus_restat  = 0.0f;
+        c->celeritas     = c->currere_vult ? MUNDUS_CELERITAS_CURSUS
+            : MUNDUS_CELERITAS;
+    }
+    redde tempus;
+}
+
 /* status gradu peracto */
 interior s32
 _status_eligere (
@@ -381,28 +508,39 @@ _corpus_gradi (
     f32 longitudo;
     f32 directio_x = 0.0f;
     f32 directio_z = 0.0f;
-    f32 radii;
     f32 y;
+    f32 ictus;
     b32 habet;
     b32 cursus;
     b32 impeditum  = FALSUM;
     b32 motum      = FALSUM;
-    s32 aqua       = _aqua(solum, c);
+    s32 aqua;
 
     longitudo = c->intendit
         ? (f32)sqrt((f64)(c->intentum_x * c->intentum_x
               + c->intentum_z * c->intentum_z))
         : 0.0f;
     habet = longitudo > LONGITUDO_MINIMA;
-    /* cursus: petitus, aut impetus eius nondum consumptus */
-    cursus = aqua != II
-        && (c->currere_vult || c->celeritas > MUNDUS_CELERITAS);
     si (!(dt > 0.0f))
     {
         _statum_scribere(c, c->in_aere ? c->status
             : MUNDUS_STATUS_QUIES, dt);
         redde;
     }
+    /* ictus gradum totum aut partem eius consumit; reliquum more
+     * solito agitur */
+    ictus = _ictum_gradi(solum, c, dt);
+    si (   ictus > 0.0f
+        && (c->ictus_restat > 0.0f || dt - ictus < TEMPUS_MINIMUM))
+    {
+        _statum_scribere(c, MUNDUS_STATUS_ICIT, dt);
+        redde;
+    }
+    dt    -= ictus;
+    aqua  = _aqua(solum, c);
+    /* cursus: petitus, aut impetus eius nondum consumptus */
+    cursus = aqua != II
+        && (c->currere_vult || c->celeritas > MUNDUS_CELERITAS);
     _saltum_incipere(c, aqua == II);
     si (c->descensus_restat > 0.0f)
     {
@@ -430,21 +568,7 @@ _corpus_gradi (
         alioquin
         {
             /* secundum faciem, non secundum intentum */
-            radii       = c->facies / (f32)GRADUS_IN_RADIO;
-            directio_x  = (f32)sin((f64)radii);
-            directio_z  = (f32)cos((f64)radii);
-            /* sinus anguli recti non exacte nullus: pars minima nulla
-             * fit, ne corpus recta in parietem currens labatur */
-            si (   directio_x < DIRECTIO_MINIMA
-                && directio_x > -DIRECTIO_MINIMA)
-            {
-                directio_x = 0.0f;
-            }
-            si (   directio_z < DIRECTIO_MINIMA
-                && directio_z > -DIRECTIO_MINIMA)
-            {
-                directio_z = 0.0f;
-            }
+            _directio_faciei(c->facies, &directio_x, &directio_z);
             si (c->currere_vult)
             {
                 si (c->celeritas < MUNDUS_CELERITAS)

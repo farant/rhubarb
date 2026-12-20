@@ -363,6 +363,20 @@ mundus_latus_salire (
     MundusLatusMontatio* m);
 
 /*
+ * mundus_latus_icere - ictum petere (mundus.h: impetus brevis
+ * secundum faciem, ex copia quinque quae reficitur). In claviario F
+ * idem facit. Copia in pictura monstratur: quinque signa in angulo
+ * sinistro superiore (plenum = paratus, vacuum = consumptus, crescens
+ * = refectio).
+ *
+ * Redde: FALSUM (nihil petitum) si m NIHIL, latus intus est aut
+ * persona non posita
+ */
+b32
+mundus_latus_icere (
+    MundusLatusMontatio* m);
+
+/*
  * mundus_latus_saltum_tenere - bulla saltus ab hospite tenetur?
  * Valet usque ad proximum. Dum nec haec nec Spatium tenetur, saltus
  * brevis est (mundus.h: altitudo ex bulla tenta).
