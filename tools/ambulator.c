@@ -555,6 +555,18 @@ _tessera_dimissa (
 
 /* solum sine fine parare: fenestra gressus prima statim struitur,
  * persona ponitur; reliquae tesserae per quadra sequuntur */
+/* solum procul pro tormento: generator ubivis respondet */
+interior b32
+_solum_procul (
+    vacuum* ctx,
+       f32  x,
+       f32  z,
+       f32* y)
+{
+    redde terrenum_tesserae_descensus(
+        (constans TerrenumTesserae*)ctx, x, z, y);
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -581,6 +593,9 @@ _terrenum_parare (
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
         TERRENI_INITIUM, TERRENI_INITIUM, IX);
     solum = terrenum_tesserae_solum(cursus->tesserae);
+    /* meta tormenti extra fenestram gressus iacere potest */
+    mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
+        _solum_procul, cursus->tesserae);
     redde solum && mundus_latus_locum_dare(&cursus->ambulator.latus,
         terrenum_tesserae_locus_vacuus(cursus->tesserae), solum,
         TERRENI_INITIUM, TERRENI_INITIUM);

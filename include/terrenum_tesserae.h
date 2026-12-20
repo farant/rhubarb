@@ -122,6 +122,23 @@ s32
 terrenum_tesserae_index (
     f32 v);
 
+/*
+ * terrenum_tesserae_descensus - licetne in (x, z) ex alto descendere
+ * (tormentum), et qua altitudine? Ex GENERATORE respondet, ergo
+ * ubivis, etiam ubi nulla tessera structa est.
+ *
+ * *y: superficies aquae ubi aqua alta est (natatur), aliter solum.
+ * Redde: FALSUM si t aut y NIHIL, aut truncus arboris aut saxum
+ * propius quam TERRENUM_TESSERAE_DESCENSUS_SPATIUM a margine suo est
+ */
+#define TERRENUM_TESSERAE_DESCENSUS_SPATIUM 0.5f
+b32
+terrenum_tesserae_descensus (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* y);
+
 /* tabula gressus; NIHIL donec fenestra prima scripta est. Index
  * idem manet dum copia vivit. */
 MundusSolum*

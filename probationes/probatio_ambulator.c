@@ -364,15 +364,29 @@ _sectio_bullae (
     Orbis* w = _orbem(c, "ambulator_bullae");
 
     CREDO_NECESSE(w != NIHIL);
-    CREDO_GRADUS("umeri personam, Y humum mutant");
+    CREDO_GRADUS("umeri personam mutant; Y humum non iam");
     _bullam(w, MODERAMEN_BULLA_UMERUS_DEXTER);
     CREDO_VERUM(_campus(w, "persona", "lapis"));
     _bullam(w, MODERAMEN_BULLA_UMERUS_SINISTER);
     CREDO_VERUM(_campus(w, "persona", "mushroom man"));
-    _bullam(w, MODERAMEN_BULLA_SUPERA);
-    CREDO_VERUM(_campus(w, "humus", "exemplaria"));
+    /* Y tormentum petit: visu fixo nihil */
     _bullam(w, MODERAMEN_BULLA_SUPERA);
     CREDO_VERUM(_campus(w, "humus", NIHIL));
+    CREDO_FALSUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    CREDO_GRADUS("oculo libero Y tormentum incipit, Y aut B desinit");
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_VERUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_FALSUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_VERUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_DEXTRA);
+    CREDO_FALSUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    CREDO_FALSUM(w->a.latus.corpus.icere_vult);
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_FALSUM(mundus_latus_visus_liber(&w->a.latus));
     CREDO_GRADUS("A sine ostio nihil; B numquam");
     _bullam(w, MODERAMEN_BULLA_INFERA);
     _bullam(w, MODERAMEN_BULLA_DEXTRA);

@@ -145,6 +145,41 @@ mundus_oculum_ponere (
     redde VERUM;
 }
 
+b32
+mundus_oculum_in_punctum (
+           StereometriaVector  scopus,
+    constans MundusOculiSitus* situs,
+                 StatuaOculus* oculus)
+{
+    f32 inclinatio;
+
+    si (!situs || !oculus || !(situs->distantia > 0.0f))
+    {
+        redde FALSUM;
+    }
+    inclinatio = situs->inclinatio;
+    si (inclinatio > MUNDUS_OCULI_INCLINATIO_MAXIMA)
+    {
+        inclinatio = MUNDUS_OCULI_INCLINATIO_MAXIMA;
+    }
+    si (inclinatio < -MUNDUS_OCULI_INCLINATIO_MAXIMA)
+    {
+        inclinatio = -MUNDUS_OCULI_INCLINATIO_MAXIMA;
+    }
+    memset(oculus, ZEPHYRUM, magnitudo(StatuaOculus));
+    oculus->locus        = stereometria_subtrahere(scopus,
+        stereometria_scalare(statua_oculi_axis(situs->gyrus,
+            inclinatio), situs->distantia));
+    oculus->gyrus        = situs->gyrus;
+    oculus->inclinatio   = inclinatio;
+    oculus->campus       = situs->campus;
+    oculus->prope        = MUNDUS_OCULI_PROPE;
+    oculus->illuminatum  = VERUM;
+    oculus->lux          = statua_lux_mundi(MUNDUS_GYRUS,
+        MUNDUS_INCLINATIO);
+    redde VERUM;
+}
+
 MundusOculiLocus*
 mundus_oculi_locus_creare (
     constans Statua* locus,

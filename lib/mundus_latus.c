@@ -605,9 +605,12 @@ disponere (
 
 /* intentum corporis ex clavibus tentis, aliter ex manu: directio
  * schirmi (dextrorsum, sursum) per gyrum visus in mundum versa */
-interior vacuum
-intentum_ponere (
-    MundusLatusMontatio* m)
+/* intentum in mundo (x, z); VERUM si quid intenditur */
+interior b32
+intentum_legere (
+    constans MundusLatusMontatio* m,
+                             f32* x,
+                             f32* z)
 {
     f32 angulus  = (mundus_latus_visus_liber(m) ? m->oculi_gyrus
         : MUNDUS_GYRUS) * STEREOMETRIA_PI / 180.0f;
@@ -625,11 +628,130 @@ intentum_ponere (
         dextrorsum  = m->manus_dextrorsum;
         sursum      = m->manus_sursum;
     }
-    m->corpus.intendit        = dextrorsum != 0.0f || sursum != 0.0f;
+    *x = dextrorsum * cosinus + sursum * sinus;
+    *z = dextrorsum * sinus - sursum * cosinus;
+    redde dextrorsum != 0.0f || sursum != 0.0f;
+}
+
+interior vacuum
+intentum_ponere (
+    MundusLatusMontatio* m)
+{
+    f32 x = 0.0f;
+    f32 z = 0.0f;
+
+    m->corpus.intendit        = intentum_legere(m, &x, &z);
     m->corpus.currere_vult    = m->cursus_manus || m->cursus_clavis;
     m->corpus.saltum_dimisit  = !m->saltus_manus && !m->saltus_clavis;
-    m->corpus.intentum_x      = dextrorsum * cosinus + sursum * sinus;
-    m->corpus.intentum_z      = dextrorsum * sinus - sursum * cosinus;
+    m->corpus.intentum_x      = x;
+    m->corpus.intentum_z      = z;
+    si (m->tormentum.status != TORMENTUM_QUIES)
+    {
+        /* tormentum: persona stat; intentum metam movet */
+        m->corpus.intendit      = FALSUM;
+        m->corpus.currere_vult  = FALSUM;
+        m->corpus.intentum_x    = 0.0f;
+        m->corpus.intentum_z    = 0.0f;
+    }
+}
+
+/* solum sub meta: a vocante, aliter ex tabula gressus loci */
+interior b32
+solum_procul (
+    constans MundusLatusMontatio* m,
+                             f32  x,
+                             f32  z,
+                             f32* y)
+{
+    f32 superficies = 0.0f;
+
+    si (m->solum_procul)
+    {
+        redde m->solum_procul(m->solum_procul_ctx, x, z, y);
+    }
+    si (mundus_solum_altitudo(m->solum, x, z, y))
+    {
+        redde VERUM;
+    }
+    si (mundus_solum_aqua(m->solum, x, z, &superficies, NIHIL))
+    {
+        *y = superficies;
+        redde VERUM;
+    }
+    *y = m->corpus.y;
+    redde FALSUM;
+}
+
+/* tormentum per 'secundae' promovere: metam movere, solum rogare */
+interior vacuum
+tormentum_curare (
+    MundusLatusMontatio* m,
+                    f32  secundae)
+{
+    f32 x = 0.0f;
+    f32 z = 0.0f;
+    f32 y = 0.0f;
+    b32 licet;
+
+    (vacuum)tormentum_gradi(&m->tormentum, secundae);
+    si (m->tormentum.status != TORMENTUM_DIRIGIT)
+    {
+        redde;
+    }
+    si (intentum_legere(m, &x, &z))
+    {
+        tormentum_metam_movere(&m->tormentum,
+            x * MUNDUS_LATUS_TORMENTI_CELERITAS * secundae,
+            z * MUNDUS_LATUS_TORMENTI_CELERITAS * secundae);
+    }
+    /* quoque pulsu: solum procul interim strui potest */
+    licet = solum_procul(m, m->tormentum.meta_x, m->tormentum.meta_z,
+        &y);
+    tormentum_solum_dare(&m->tormentum, y, licet);
+}
+
+/* oculus quadri: tormentum dirigens altus super medium inter
+ * personam et metam; aliter post personam */
+interior b32
+oculum_ponere (
+    MundusLatusMontatio* m)
+{
+    MundusOculiSitus situs = mundus_oculi_situs(m->oculi_gyrus);
+
+    si (m->tormentum.status == TORMENTUM_DIRIGIT)
+    {
+        constans Tormentum* t    = &m->tormentum;
+                       f32  dx   = t->meta_x - t->origo_x;
+                       f32  d_z  = t->meta_z - t->origo_z;
+
+        /* arcus totus capiatur: mensura visus est iter aut altitudo
+         * arcus, utra maior (meta propinqua arcum altum habet) */
+        TormentumIactus arcus;
+                    f32 mensura  = (f32)sqrt((f64)(dx * dx
+                        + d_z * d_z));
+                    f32 altum    = 0.0f;
+
+        si (tormentum_iactum_computare(t->origo_x, t->origo_y,
+                t->origo_z, t->meta_x, t->meta_y, t->meta_z,
+                TORMENTUM_CELERITAS, TORMENTUM_GRAVITAS, &arcus))
+        {
+            altum = arcus.summum - t->origo_y;
+        }
+        si (altum * MUNDUS_LATUS_TORMENTI_ALTITUDINIS_PARS > mensura)
+        {
+            mensura = altum * MUNDUS_LATUS_TORMENTI_ALTITUDINIS_PARS;
+        }
+        situs.inclinatio  = MUNDUS_LATUS_TORMENTI_INCLINATIO;
+        situs.distantia   = MUNDUS_LATUS_TORMENTI_DISTANTIA
+            + MUNDUS_LATUS_TORMENTI_DISTANTIA_PER_ITER * mensura;
+        redde mundus_oculum_in_punctum(stereometria_vector(
+            t->origo_x + dx * 0.5f,
+            t->origo_y + altum * MUNDUS_LATUS_TORMENTI_SCOPI_PARS,
+            t->origo_z + d_z * 0.5f), &situs, &m->oculus);
+    }
+    situs.inclinatio = m->oculi_inclinatio;
+    redde mundus_oculum_ponere(&m->mundus, ZEPHYRUM,
+        m->forma.altitudo, &situs, &m->oculus);
 }
 
 /* lusor ambulare iubet? (clavis tenta aut manus) */
@@ -668,6 +790,12 @@ passum_incipere (
 #define ICTUS_SIGNI_SPATIUM VIII
 #define ICTUS_SIGNI_MARGO   X
 
+/* tormentum: lineae arcus et signi metae */
+#define TORMENTI_LINEA           III    /* pixela */
+#define TORMENTI_ARCUS_PARTES    XXXII
+#define TORMENTI_CIRCULI_PARTES  XXIV
+#define TORMENTI_SUPRA_SOLUM     0.15f
+
 /* persona in saltu est (aut eum petit): pulsus crebri */
 interior b32
 salit (
@@ -679,7 +807,9 @@ salit (
         || m->corpus.status >= MUNDUS_STATUS_NATAT
         /* ictus, et copia eius dum reficitur (signa crescunt) */
         || m->corpus.icere_vult || m->corpus.ictus_restat > 0.0f
-        || m->corpus.ictus_copia < (f32)MUNDUS_ICTUS_COPIA;
+        || m->corpus.ictus_copia < (f32)MUNDUS_ICTUS_COPIA
+        /* tormentum: meta movetur */
+        || m->tormentum.status != TORMENTUM_QUIES;
 }
 
 b32
@@ -690,6 +820,11 @@ mundus_latus_salire (
         || m->ostium_propinquum >= ZEPHYRUM)
     {
         redde FALSUM;
+    }
+    si (m->tormentum.status != TORMENTUM_QUIES)
+    {
+        /* tormentum: persona non salit */
+        redde VERUM;
     }
     si (!salit(m))
     {
@@ -707,12 +842,68 @@ mundus_latus_icere (
     {
         redde FALSUM;
     }
+    si (m->tormentum.status != TORMENTUM_QUIES)
+    {
+        /* tormentum: eadem bulla desinit */
+        (vacuum)tormentum_desinere(&m->tormentum);
+        redde VERUM;
+    }
     si (!salit(m))
     {
         passum_incipere(m);
     }
     m->corpus.icere_vult = VERUM;
     redde VERUM;
+}
+
+b32
+mundus_latus_tormentum_incipere (
+    MundusLatusMontatio* m)
+{
+    si (   !m || mundus_latus_intus(m) || !m->positum
+        || !mundus_latus_visus_liber(m)
+        || m->corpus.status > MUNDUS_STATUS_CURRIT)
+    {
+        redde FALSUM;
+    }
+    si (!salit(m))
+    {
+        passum_incipere(m);
+    }
+    si (!tormentum_incipere(&m->tormentum, m->corpus.x, m->corpus.y,
+            m->corpus.z, m->corpus.facies))
+    {
+        redde FALSUM;
+    }
+    tormentum_curare(m, 0.0f);
+    redde VERUM;
+}
+
+b32
+mundus_latus_tormentum_desinere (
+    MundusLatusMontatio* m)
+{
+    redde m && tormentum_desinere(&m->tormentum);
+}
+
+b32
+mundus_latus_tormentum_dirigit (
+    constans MundusLatusMontatio* m)
+{
+    redde m && m->tormentum.status == TORMENTUM_DIRIGIT;
+}
+
+vacuum
+mundus_latus_solum_procul_ponere (
+       MundusLatusMontatio* m,
+    MundusLatusSolumProcul  functio,
+                    vacuum* ctx)
+{
+    si (m)
+    {
+        m->solum_procul      = functio;
+        m->solum_procul_ctx  = ctx;
+    }
 }
 
 vacuum
@@ -1153,7 +1344,6 @@ quadrum_oculo_pingere (
                     i32  altitudo,
                      i8* indices)
 {
-    MundusOculiSitus  situs;
                  i32  divisor = I;
                  i32  lata;
                  i32  alta;
@@ -1170,11 +1360,8 @@ quadrum_oculo_pingere (
     alta = (altitudo + divisor - I) / divisor;
     parva  = (i8*)piscina_allocare(m->piscina_quadri,
         (memoriae_index)lata * alta);
-    situs             = mundus_oculi_situs(m->oculi_gyrus);
-    situs.inclinatio  = m->oculi_inclinatio;
     si (   !parva
-        || !mundus_oculum_ponere(&m->mundus, ZEPHYRUM,
-               m->forma.altitudo, &situs, &m->oculus)
+        || !oculum_ponere(m)
         || !mundus_oculi_quadrum_pingere(m->oculi_locus, &m->mundus,
                &m->forma, I, &m->oculus, m->activi, (i8)INDEX_FUNDI,
                lata, alta, parva, m->piscina_quadri))
@@ -1203,9 +1390,6 @@ quadrum_machinae_parare (
                     i32  latitudo,
                     i32  altitudo)
 {
-    MundusOculiSitus situs = mundus_oculi_situs(m->oculi_gyrus);
-
-    situs.inclinatio       = m->oculi_inclinatio;
     m->corpus.forma        = ZEPHYRUM;
     m->oculus_valet        = FALSUM;
     m->quadrum.pixela      = NIHIL;
@@ -1215,9 +1399,7 @@ quadrum_machinae_parare (
     m->machinae_locatae    = (StatuaLocata*)piscina_allocare(
         m->piscina_quadri, ((memoriae_index)m->mundus.corporum + I)
             * magnitudo(StatuaLocata));
-    si (   !m->machinae_locatae
-        || !mundus_oculum_ponere(&m->mundus, ZEPHYRUM,
-               m->forma.altitudo, &situs, &m->oculus))
+    si (!m->machinae_locatae || !oculum_ponere(m))
     {
         redde;
     }
@@ -1242,7 +1424,7 @@ quadrum_curare (
     MundusLatusMontatio* m)
 {
         Dispositio  d;
-         character  clavis[CLX];
+         character  clavis[CCXL];
     memoriae_index  pixela;
     memoriae_index  k;
                 i8* indices;
@@ -1261,7 +1443,8 @@ quadrum_curare (
         redde quadrum_tollere(m);
     }
     sprintf(clavis,
-        "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d",
+        "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d|%d|%d|"
+        "%d|%d",
         m->sigillum_personae.mensura >= LXIV
             ? (constans character*)m->sigillum_personae.datum : "",
         (integer)m->humi_modus,
@@ -1282,7 +1465,14 @@ quadrum_curare (
         liber ? (integer)(m->oculi_inclinatio * 10.0f) : ZEPHYRUM,
         (integer)(liber && m->machina),
         /* signa ictus: gradus refectionis visibiles */
-        (integer)(m->corpus.ictus_copia * (f32)ICTUS_SIGNI_UNITAS));
+        (integer)(m->corpus.ictus_copia * (f32)ICTUS_SIGNI_UNITAS),
+        /* tormentum: meta mota et solum eius picturam mutant */
+        (integer)m->tormentum.status
+            + (m->tormentum.iactus_valet ? X : ZEPHYRUM),
+        (integer)(m->tormentum.meta_x * 20.0f),
+        (integer)(m->tormentum.meta_z * 20.0f),
+        (integer)(m->tormentum.meta_y * 20.0f));
+
     si (strcmp(clavis, m->quadri_clavis) == ZEPHYRUM)
     {
         redde FALSUM;
@@ -1389,6 +1579,8 @@ mundus_latus_pulsare (
             {
                 /* oculus ANTE intentum: W ad oculum huius quadri */
                 oculum_vertere(m, spatium > C ? 0.1f
+                    : (f32)spatium / 1000.0f);
+                tormentum_curare(m, spatium > C ? 0.1f
                     : (f32)spatium / 1000.0f);
             }
             intentum_ponere(m);
@@ -1818,6 +2010,21 @@ agere (
         redde ev->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
             && mundus_latus_icere(m);
     }
+    /* C: tormentum incipit, aut desinit si iam dirigit */
+    si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS
+        && !(ev->datum.clavis.modificantes
+            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT))
+        && (   ev->datum.clavis.runa == 'c'
+            || ev->datum.clavis.runa == 'C'))
+    {
+        si (ev->datum.clavis.actio == EVENTUS_ACTIO_ITERATA)
+        {
+            redde FALSUM;
+        }
+        redde m->tormentum.status != TORMENTUM_QUIES
+            ? mundus_latus_tormentum_desinere(m)
+            : mundus_latus_tormentum_incipere(m);
+    }
     si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS
         || ev->genus == EVENTUS_CLAVIS_LIBERATUS)
     {
@@ -2041,6 +2248,128 @@ ictus_signa_pingere (
     }
 }
 
+/* punctum mundi in punctum tabulae (per oculum quadri ultimi) */
+interior b32
+punctum_proicere (
+    constans MundusLatusMontatio* m,
+                           Fines  pictura,
+              StereometriaVector  v,
+                         Punctum* p)
+{
+    f32 x            = 0.0f;
+    f32 y            = 0.0f;
+    f32 profunditas  = 0.0f;
+    i32 divisor      = m->oculi_divisor > ZEPHYRUM ? m->oculi_divisor
+        : I;
+
+    si (   !statua_oculus_proicere(&m->oculus,
+               (m->quadrum.latitudo + divisor - I) / divisor,
+               (m->quadrum.altitudo + divisor - I) / divisor, v, &x,
+               &y, &profunditas)
+        || x < -10000.0f || x > 10000.0f || y < -10000.0f
+        || y > 10000.0f)
+    {
+        redde FALSUM;
+    }
+    p->x = pictura.x + (s32)floor((f64)x * (f64)divisor);
+    p->y = pictura.y + (s32)floor((f64)y * (f64)divisor);
+    redde VERUM;
+}
+
+/* lineam mundi pingere: obscura lata sub clara tenui, ut super
+ * quodvis solum legatur */
+interior vacuum
+lineam_mundi_pingere (
+                         Mandata* md,
+    constans MundusLatusMontatio* m,
+                           Fines  pictura,
+              StereometriaVector  a,
+              StereometriaVector  b,
+                             i32  color)
+{
+         Punctum pa;
+         Punctum pb;
+    ColorMandati c;
+
+    si (   !punctum_proicere(m, pictura, a, &pa)
+        || !punctum_proicere(m, pictura, b, &pb))
+    {
+        redde;
+    }
+    c.genus = COLOR_MANDATI_RGBA;
+    c.valor = MUNDUS_LATUS_TORMENTI_COLOR_LIMBI;
+    mandata_linea(md, pa, pb, TORMENTI_LINEA + IV, c);
+    c.valor  = color;
+    mandata_linea(md, pa, pb, TORMENTI_LINEA, c);
+}
+
+/* tormentum dirigens: arcus ab origine ad metam, et signum metae in
+ * solo (circulus cum cruce obliqua). Color erroris ubi iactus non
+ * valet; arcus tunc solum si attingitur */
+interior vacuum
+tormentum_pingere (
+                         Mandata* md,
+    constans MundusLatusMontatio* m,
+                           Fines  pictura)
+{
+    constans Tormentum* t      = &m->tormentum;
+                   i32  color  = t->iactus_valet
+                       ? MUNDUS_LATUS_TORMENTI_COLOR_VALIDI
+                       : MUNDUS_LATUS_TORMENTI_COLOR_VETITI;
+    StereometriaVector a;
+    StereometriaVector b;
+       TormentumIactus arcus;
+                   f32 x = 0.0f;
+                   f32 y = 0.0f;
+                   f32 z = 0.0f;
+                   f32 r = MUNDUS_LATUS_TORMENTI_SIGNI_RADIUS;
+                   f32 q = r * 0.7071f;
+                   i32 k;
+
+    si (t->status != TORMENTUM_DIRIGIT || !m->oculus_valet)
+    {
+        redde;
+    }
+    y = t->meta_y + TORMENTI_SUPRA_SOLUM;
+    per (k = ZEPHYRUM; k < TORMENTI_CIRCULI_PARTES; k++)
+    {
+        f64 u = (f64)k * 2.0 * (f64)STEREOMETRIA_PI
+            / (f64)TORMENTI_CIRCULI_PARTES;
+        f64 v = (f64)(k + I) * 2.0 * (f64)STEREOMETRIA_PI
+            / (f64)TORMENTI_CIRCULI_PARTES;
+
+        a = stereometria_vector(t->meta_x + r * (f32)cos(u), y,
+            t->meta_z + r * (f32)sin(u));
+        b = stereometria_vector(t->meta_x + r * (f32)cos(v), y,
+            t->meta_z + r * (f32)sin(v));
+        lineam_mundi_pingere(md, m, pictura, a, b, color);
+    }
+    lineam_mundi_pingere(md, m, pictura,
+        stereometria_vector(t->meta_x - q, y, t->meta_z - q),
+        stereometria_vector(t->meta_x + q, y, t->meta_z + q), color);
+    lineam_mundi_pingere(md, m, pictura,
+        stereometria_vector(t->meta_x - q, y, t->meta_z + q),
+        stereometria_vector(t->meta_x + q, y, t->meta_z - q), color);
+    /* arcus ad solum vetitum quoque monstratur; non si meta attingi
+     * non potest */
+    si (!tormentum_iactum_computare(t->origo_x, t->origo_y, t->origo_z,
+            t->meta_x, t->meta_y, t->meta_z, TORMENTUM_CELERITAS,
+            TORMENTUM_GRAVITAS, &arcus))
+    {
+        redde;
+    }
+    tormentum_iactus_locus(&arcus, 0.0f, &x, &y, &z);
+    a = stereometria_vector(x, y, z);
+    per (k = I; k <= TORMENTI_ARCUS_PARTES; k++)
+    {
+        tormentum_iactus_locus(&arcus, arcus.tempus * (f32)k
+            / (f32)TORMENTI_ARCUS_PARTES, &x, &y, &z);
+        b = stereometria_vector(x, y, z);
+        lineam_mundi_pingere(md, m, pictura, a, b, color);
+        a = b;
+    }
+}
+
 interior vacuum
 figura_mundi (
     constans Componens* c,
@@ -2130,6 +2459,7 @@ figura_mundi (
         si (m->positum)
         {
             ictus_signa_pingere(md, m, d.pictura);
+            tormentum_pingere(md, m, d.pictura);
         }
         /* signum ostii propinqui: capsa plana, limbus, litterae */
         si (mundus_latus_signum(m, &f))
@@ -2343,6 +2673,7 @@ mundus_latus_montare (
     m->signum             = MUNDUS_LATUS_SIGNUM;
     m->ostium_propinquum  = -I;
     m->oculi_gyrus        = MUNDUS_GYRUS;
+    tormentum_initiare(&m->tormentum);
     m->oculi_inclinatio   = MUNDUS_OCULI_INCLINATIO;
     si (porta)
     {

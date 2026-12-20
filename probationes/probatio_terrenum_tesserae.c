@@ -277,6 +277,61 @@ _sectio_struere (
         CREDO_VERUM (saltus < 2.0f);
     }
 
+    /* descensus ex alto (tormentum): ex generatore, ubivis */
+    {
+        TerrenumRes res;
+                f32 y   = -999.0f;
+                f32 h;
+                s32 cx;
+                s32 c_z;
+                i32 arbores  = ZEPHYRUM;
+                i32 aquae    = ZEPHYRUM;
+                i32 sicca    = ZEPHYRUM;
+
+        CREDO_FALSUM (terrenum_tesserae_descensus(NIHIL, 0.0f, 0.0f,
+            &y));
+        CREDO_FALSUM (terrenum_tesserae_descensus(t, 0.0f, 0.0f,
+            NIHIL));
+        /* longe extra tesseras structas quoque respondet */
+        per (c_z = -CC; c_z < CC; c_z += VII)
+        {
+            per (cx = -CC; cx < CC; cx += VII)
+            {
+                f32 px   = (f32)cx * TERRENUM_CELLA + 0.3f;
+                f32 p_z  = (f32)c_z * TERRENUM_CELLA + 0.3f;
+
+                si (   terrenum_res_cellae(&r, cx, c_z, &res)
+                    && (   res.genus == TERRENUM_RES_ARBOR
+                        || res.genus == TERRENUM_RES_SAXUM))
+                {
+                    /* in ipso trunco aut saxo: non licet */
+                    CREDO_FALSUM (terrenum_tesserae_descensus(t,
+                        res.x, res.z, &y));
+                    arbores++;
+                    perge;
+                }
+                si (!terrenum_tesserae_descensus(t, px, p_z, &y))
+                {
+                    perge;
+                }
+                h = terrenum_altitudo(&r, px, p_z);
+                si (h < r.aqua - MUNDUS_VADUM)
+                {
+                    /* aqua alta: superficies */
+                    CREDO_F32_PROXIMUS (y, r.aqua, 0.0001f);
+                    aquae++;
+                }
+                alioquin
+                {
+                    CREDO_F32_PROXIMUS (y, h, 0.0001f);
+                    sicca++;
+                }
+            }
+        }
+        CREDO_VERUM (arbores > X);
+        CREDO_VERUM (aquae > X);
+        CREDO_VERUM (sicca > C);
+    }
     /* destruere: omnes dimittuntur, quaeque audita, statua viva */
     terrenum_tesserae_destruere(t);
     terrenum_tesserae_numeri(t, &n);

@@ -121,4 +121,24 @@
       animate.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let the player aim the cannon (pick a far target with an arc shown)?
+    <responsum symbolum="mundus_latus_tormentum_incipere mundus_latus_tormentum_desinere mundus_latus_tormentum_dirigit mundus_latus_solum_procul_ponere MundusLatusSolumProcul" via="lib/ambulator.c">In
+      the free view, the C key or the host calling
+      mundus_latus_tormentum_incipere (the walker does on the
+      gamepad's Y button) starts aiming. While aiming the
+      character stands still, the walking keys or stick move the
+      target instead, the camera rises to look down on the whole
+      arc, and the arc and a ground marker are drawn over the
+      picture (red where landing is not allowed or the target
+      cannot be reached). mundus_latus_icere (F, the B button) then
+      cancels instead of dashing, and C or
+      mundus_latus_tormentum_desinere cancel too. The target can
+      lie outside the walk table, so a host with endless ground
+      gives a function with mundus_latus_solum_procul_ponere that
+      answers the ground height and whether landing is allowed
+      (terrenum_tesserae_descensus). Firing is not built
+      yet.</responsum>
+  </interrogatio>
+
 </interrogationes>

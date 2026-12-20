@@ -127,7 +127,15 @@
 #include "mundus_pictura.h"
 #include "mundus_ostia.h"
 #include "mundus_oculus.h"
+#include "tormentum.h"
 #include "scaena_latus.h"
+
+/* solum procul: altitudo in (x, z) et licetne ibi descendere */
+nomen b32 (*MundusLatusSolumProcul) (
+    vacuum* ctx,
+       f32  x,
+       f32  z,
+       f32* y);
 
 /* pulsus (ms): dum movetur aut transitus inter cyclos restat; dum
  * stat et cyclum quietis habet; inspectio voluminis */
@@ -138,6 +146,23 @@
 /* oculus liber: gradus per secundam dum vertitur; fines
  * inclinationis; latitudo maxima quadri picti */
 #define MUNDUS_LATUS_OCULI_CELERITAS        120.0f
+/* tormentum dirigens: celeritas metae (unitates per s), oculus altus
+ * (inclinatio deorsum; distantia a medio = basis + pars itineris),
+ * radius signi metae */
+#define MUNDUS_LATUS_TORMENTI_CELERITAS           40.0f
+#define MUNDUS_LATUS_TORMENTI_INCLINATIO          52.0f
+#define MUNDUS_LATUS_TORMENTI_DISTANTIA           30.0f
+#define MUNDUS_LATUS_TORMENTI_DISTANTIA_PER_ITER  0.9f
+#define MUNDUS_LATUS_TORMENTI_SIGNI_RADIUS        3.0f
+/* altitudo arcus: pars eius quae mensuram visus dat, et pars ad quam
+ * scopus oculi tollitur */
+#define MUNDUS_LATUS_TORMENTI_ALTITUDINIS_PARS    1.5f
+#define MUNDUS_LATUS_TORMENTI_SCOPI_PARS          0.35f
+/* colores linearum ut pixela tabulae (a << 24 | b << 16 | g << 8 |
+ * r): limbus obscurus sub linea, iactus validus, iactus vetitus */
+#define MUNDUS_LATUS_TORMENTI_COLOR_LIMBI   0xFF201818u
+#define MUNDUS_LATUS_TORMENTI_COLOR_VALIDI  0xFF78F0FFu
+#define MUNDUS_LATUS_TORMENTI_COLOR_VETITI  0xFF3C46F0u
 #define MUNDUS_LATUS_OCULI_CELERITAS_INCLINATIONIS 60.0f
 #define MUNDUS_LATUS_OCULI_INCLINATIO_MINIMA (-5.0f)
 #define MUNDUS_LATUS_OCULI_INCLINATIO_MAXIMA 60.0f
@@ -247,7 +272,11 @@ nomen structura {
                  Piscina* piscina_quadri;
                    Imago  quadrum;      /* pixela NIHIL = nullum */
                   chorda  quadri_titulus;  /* "mundus:<id rami>" */
-               character  quadri_clavis[CLX];
+               character  quadri_clavis[CCXL];
+    /* tormentum (tormentum.h): meta dirigitur, arcus pingitur */
+                 Tormentum  tormentum;
+    MundusLatusSolumProcul  solum_procul;   /* NIHIL = solum loci */
+                    vacuum* solum_procul_ctx;
     /* scaena hospitata (ostium-spec 12) */
      ScaenaLatusMontatio scaena;       /* valet dum scaena_montata */
                      b32 scaena_montata;
@@ -361,6 +390,48 @@ mundus_latus_cursum_ponere (
 b32
 mundus_latus_salire (
     MundusLatusMontatio* m);
+
+/*
+ * TORMENTUM (tormentum.h) - persona metam procul eligit. Dum metam
+ * dirigit: persona stat, intentum (claves ambulandi aut manus) METAM
+ * movet secundum oculum, oculus altus super medium inter personam et
+ * metam stat (gyrus eius verti potest), et in pictura arcus et signum
+ * metae pinguntur (color erroris ubi descendere non licet aut meta
+ * attingi non potest). mundus_latus_icere tunc DESINIT, non icit;
+ * mundus_latus_salire nihil agit. In claviario C incipit et desinit.
+ * Solum oculo libero.
+ *
+ * mundus_latus_tormentum_incipere - Redde: FALSUM si m NIHIL, latus
+ * intus, persona non posita, visus non liber, persona non in solo
+ * stans aut ambulans, aut tormentum non paratum
+ */
+b32
+mundus_latus_tormentum_incipere (
+    MundusLatusMontatio* m);
+
+/* Redde: FALSUM si tormentum nec dirigit nec numerat */
+b32
+mundus_latus_tormentum_desinere (
+    MundusLatusMontatio* m);
+
+/* tormentum metam nunc dirigit? */
+b32
+mundus_latus_tormentum_dirigit (
+    constans MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_solum_procul_ponere - quis de solo PROCUL respondeat
+ *
+ * Meta tormenti extra tabulam gressus loci iacere potest (solum sine
+ * fine). Functio altitudinem soli in (x, z) scribit et reddit licetne
+ * ibi descendere. NIHIL (ordinarium): tabula gressus loci - gressibile
+ * aut aqua natabilis licet, cetera non.
+ */
+vacuum
+mundus_latus_solum_procul_ponere (
+       MundusLatusMontatio* m,
+    MundusLatusSolumProcul  functio,
+                    vacuum* ctx);
 
 /*
  * mundus_latus_icere - ictum petere (mundus.h: impetus brevis

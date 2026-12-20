@@ -494,6 +494,7 @@ declare -a SOURCE_FILES=(
     "lib/tls_tls13.c"
     "lib/toni_psalmorum_infixum.c"
     "lib/tonus.c"
+    "lib/tormentum.c"
     "lib/tractator.c"
     "lib/unitates.c"
     "lib/uri.c"

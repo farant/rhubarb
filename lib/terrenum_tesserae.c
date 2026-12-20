@@ -503,6 +503,55 @@ terrenum_tesserae_vivit (
     redde t && _invenire(t, tx, t_z) != NIHIL;
 }
 
+b32
+terrenum_tesserae_descensus (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* y)
+{
+    s32 cella_x;
+    s32 cella_z;
+    s32 cx;
+    s32 c_z;
+    f32 h;
+
+    si (!t || !y)
+    {
+        redde FALSUM;
+    }
+    h        = terrenum_altitudo(&t->regio, x, z);
+    *y       = h < t->regio.aqua - MUNDUS_VADUM ? t->regio.aqua : h;
+    cella_x  = (s32)floor((f64)(x / TERRENUM_CELLA));
+    cella_z  = (s32)floor((f64)(z / TERRENUM_CELLA));
+    per (c_z = cella_z - I; c_z <= cella_z + I; c_z++)
+    {
+        per (cx = cella_x - I; cx <= cella_x + I; cx++)
+        {
+            TerrenumRes res;
+                    f32 radius;
+                    f32 dx;
+                    f32 d_z;
+
+            si (   !terrenum_res_cellae(&t->regio, cx, c_z, &res)
+                || (   res.genus != TERRENUM_RES_ARBOR
+                    && res.genus != TERRENUM_RES_SAXUM))
+            {
+                perge;
+            }
+            radius  = (res.genus == TERRENUM_RES_ARBOR ? 0.2f : 0.6f)
+                * res.scala + TERRENUM_TESSERAE_DESCENSUS_SPATIUM;
+            dx   = res.x - x;
+            d_z  = res.z - z;
+            si (dx * dx + d_z * d_z < radius * radius)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
 MundusSolum*
 terrenum_tesserae_solum (
     TerrenumTesserae* t)

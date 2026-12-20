@@ -147,7 +147,11 @@ ambulator_notitiam_accipere (
     }
     si (actiones & MODERAMEN_ACTIO_MODUS)
     {
-        _premere(a, 'g');
+        /* Y: tormentum (modus humi in claviario manet: g) */
+        si (!mundus_latus_tormentum_desinere(&a->latus))
+        {
+            (vacuum)mundus_latus_tormentum_incipere(&a->latus);
+        }
     }
     si (actiones & MODERAMEN_ACTIO_VISUS)
     {

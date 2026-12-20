@@ -206,6 +206,33 @@ _sectio_ponere (
     CREDO_F32_PROXIMUS (o.inclinatio, MUNDUS_OCULI_INCLINATIO_MAXIMA,
         0.0001f);
 
+    /* in punctum datum: sine corpore, sine impedimentis */
+    s.inclinatio  = 30.0f;
+    s.distantia   = 50.0f;
+    CREDO_VERUM (mundus_oculum_in_punctum(stereometria_vector(7.0f,
+        -3.0f, 9.0f), &s, &o));
+    _scopus_in_medio(c, &o, 7.0f, -3.0f, 9.0f);
+    /* L unitates a scopo, XXX gradus deorsum: XXV supra scopum */
+    CREDO_F32_PROXIMUS (o.locus.y, -3.0f + 25.0f, 0.001f);
+    CREDO_F32_PROXIMUS ((o.locus.x - 7.0f) * (o.locus.x - 7.0f)
+        + (o.locus.z - 9.0f) * (o.locus.z - 9.0f), 1875.0f, 0.05f);
+    CREDO_F32_PROXIMUS (o.gyrus, s.gyrus, 0.0001f);
+    CREDO_F32_PROXIMUS (o.campus, s.campus, 0.0001f);
+    CREDO_VERUM (o.prope == MUNDUS_OCULI_PROPE);
+    s.inclinatio = 89.0f;
+    CREDO_VERUM (mundus_oculum_in_punctum(stereometria_vector(0.0f,
+        0.0f, 0.0f), &s, &o));
+    CREDO_F32_PROXIMUS (o.inclinatio, MUNDUS_OCULI_INCLINATIO_MAXIMA,
+        0.0001f);
+    CREDO_FALSUM (mundus_oculum_in_punctum(stereometria_vector(0.0f,
+        0.0f, 0.0f), NIHIL, &o));
+    CREDO_FALSUM (mundus_oculum_in_punctum(stereometria_vector(0.0f,
+        0.0f, 0.0f), &s, NIHIL));
+    s.distantia = 0.0f;
+    CREDO_FALSUM (mundus_oculum_in_punctum(stereometria_vector(0.0f,
+        0.0f, 0.0f), &s, &o));
+    s.distantia = MUNDUS_OCULI_DISTANTIA;
+
     /* solum impedit: inclinatio -X (sursum spectat), linea retro
      * descendit: y = 1.5 - d * sin 10 < 0.5 ultra d = 5.76; punctum
      * liberum ultimum d = 5.75 */

@@ -105,6 +105,23 @@ mundus_oculum_ponere (
     constans MundusOculiSitus* situs,
                  StatuaOculus* oculus);
 
+/*
+ * mundus_oculum_in_punctum - oculum ad punctum datum dirigere, sine
+ * corpore et sine impedimentis (visus altus: tormentum dirigens)
+ *
+ * Oculus in scopus - axis * distantia stat; inclinatio ad
+ * +- MUNDUS_OCULI_INCLINATIO_MAXIMAM cogitur. Cetera ut
+ * mundus_oculum_ponere.
+ *
+ * Redde: FALSUM (nihil scribitur) si argumenta NIHIL aut distantia
+ * non positiva
+ */
+b32
+mundus_oculum_in_punctum (
+           StereometriaVector  scopus,
+    constans MundusOculiSitus* situs,
+                 StatuaOculus* oculus);
+
 nomen structura MundusOculiLocus MundusOculiLocus;
 
 /*
