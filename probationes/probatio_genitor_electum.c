@@ -416,7 +416,7 @@ _sectio_granitum (
         "kinsman", &r, causa));
     CREDO_NON_NIHIL (strstr(r.titulus, "Kinsman"));
     /* Kinsman: crystalli magni */
-    CREDO_F32_PROXIMUS (r.petitio.valores[GRANITUM_CRYSTALLI], 0.3f,
+    CREDO_F32_PROXIMUS (r.petitio.valores[GRANITUM_CRYSTALLI], 0.16f,
         0.0001f);
     CREDO_F32_PROXIMUS (r.petitio.valores[GRANITUM_CRYSTALLI_MENSURA],
         2.5f, 0.0001f);

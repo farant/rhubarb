@@ -10,7 +10,7 @@
   <par titulus="genus_obscurorum" valor="2"/>
   <par titulus="granum" valor="0.12"/>
   <par titulus="aequalitas" valor="0.5"/>
-  <par titulus="crystalli" valor="0.3"/>
+  <par titulus="crystalli" valor="0.16"/>
   <par titulus="crystalli_mensura" valor="2.5"/>
   <par titulus="crystalli_ordo" valor="0.2"/>
 </electum>

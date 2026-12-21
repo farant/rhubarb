@@ -59,6 +59,15 @@
 #define GRANITUM_DERIVATUM_ACIES       VIII  /* 2.4.3 */
 #define GRANITUM_DERIVATA              IX
 
+/* mineralia quae colorem suum habent (granitum_colores) */
+#define GRANITUM_MINERALE_QUARZUM          ZEPHYRUM
+#define GRANITUM_MINERALE_ORTHOCLASIUM     I
+#define GRANITUM_MINERALE_PLAGIOCLASIUM    II
+#define GRANITUM_MINERALE_NIGRUM_FOLIATUM  III  /* biotite */
+#define GRANITUM_MINERALE_NIGRUM_VIRIDE    IV   /* hornblende */
+#define GRANITUM_MINERALE_MICA             V    /* muscovite */
+#define GRANITUM_MINERALIA_COLORATA        VI
+
 /* familia ipsa: res constans, ut genitores eam in initiatore
  * constanti nominent (&GRANITUM_FAMILIA) */
 externus constans GenitorFamilia GRANITUM_FAMILIA;
@@ -79,5 +88,13 @@ vacuum
 granitum_color_medius (
     constans f32* valores,
              f32  color[III]);
+
+/* colores mineralium singulorum (sRGB 0 .. 255) ex parametris 2.2:
+ * color orthoclasii, toni plagioclasii et quarzi. Ordo
+ * GRANITUM_MINERALE_*. Argumentum NIHIL: nihil fit */
+vacuum
+granitum_colores (
+    constans f32* valores,
+             f32  colores[GRANITUM_MINERALIA_COLORATA][III]);
 
 #endif /* GRANITUM_H */

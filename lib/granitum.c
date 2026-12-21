@@ -185,14 +185,47 @@ hic_manens constans f32 MICA_ALBA[III]
     = { 200.0f, 200.0f, 190.0f };
 
 vacuum
+granitum_colores (
+    constans f32* valores,
+             f32  colores[GRANITUM_MINERALIA_COLORATA][III])
+{
+    f32 tonus_quarzi;
+    f32 tonus_plagioclasii;
+    i32 electus;
+    i32 k;
+
+    si (!valores || !colores)
+    {
+        redde;
+    }
+    tonus_quarzi        = _intra(valores[GRANITUM_TONUS_QUARZI]);
+    tonus_plagioclasii  = _intra(valores[GRANITUM_TONUS_PLAGIOCLASII]);
+    electus = valores[GRANITUM_COLOR_ORTHOCLASII] > 0.0f
+        ? (i32)(valores[GRANITUM_COLOR_ORTHOCLASII] + 0.5f) : ZEPHYRUM;
+    electus = electus > IV ? IV : electus;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        colores[GRANITUM_MINERALE_QUARZUM][k] = QUARZUM_CLARUM[k]
+            + (QUARZUM_FUMOSUM[k] - QUARZUM_CLARUM[k]) * tonus_quarzi;
+        colores[GRANITUM_MINERALE_ORTHOCLASIUM][k]
+            = ORTHOCLASIUM[electus][k];
+        colores[GRANITUM_MINERALE_PLAGIOCLASIUM][k]
+            = PLAGIOCLASIUM_ALBUM[k] + (PLAGIOCLASIUM_CINEREUM[k]
+                - PLAGIOCLASIUM_ALBUM[k]) * tonus_plagioclasii;
+        colores[GRANITUM_MINERALE_NIGRUM_FOLIATUM][k]
+            = NIGRUM_FOLIATUM[k];
+        colores[GRANITUM_MINERALE_NIGRUM_VIRIDE][k]  = NIGRUM_VIRIDE[k];
+        colores[GRANITUM_MINERALE_MICA][k]           = MICA_ALBA[k];
+    }
+}
+
+vacuum
 granitum_color_medius (
     constans f32* valores,
              f32  color[III])
 {
     f32 partes[GRANITUM_MINERALIA];
-    f32 tonus_quarzi;
-    f32 tonus_plagioclasii;
-    i32 electus;
+    f32 colores[GRANITUM_MINERALIA_COLORATA][III];
     i32 genus;
     i32 k;
 
@@ -201,28 +234,24 @@ granitum_color_medius (
         redde;
     }
     _partes(valores, partes);
-    tonus_quarzi        = _intra(valores[GRANITUM_TONUS_QUARZI]);
-    tonus_plagioclasii  = _intra(valores[GRANITUM_TONUS_PLAGIOCLASII]);
-    electus = valores[GRANITUM_COLOR_ORTHOCLASII] > 0.0f
-        ? (i32)(valores[GRANITUM_COLOR_ORTHOCLASII] + 0.5f) : ZEPHYRUM;
-    electus = electus > IV ? IV : electus;
+    granitum_colores(valores, colores);
     genus = valores[GRANITUM_GENUS_OBSCURORUM] > 0.0f
         ? (i32)(valores[GRANITUM_GENUS_OBSCURORUM] + 0.5f) : ZEPHYRUM;
     per (k = ZEPHYRUM; k < III; k++)
     {
-        f32 quarzum = QUARZUM_CLARUM[k] + (QUARZUM_FUMOSUM[k]
-            - QUARZUM_CLARUM[k]) * tonus_quarzi;
-        f32 plagioclasium = PLAGIOCLASIUM_ALBUM[k]
-            + (PLAGIOCLASIUM_CINEREUM[k] - PLAGIOCLASIUM_ALBUM[k])
-                * tonus_plagioclasii;
-        f32 obscura = genus == ZEPHYRUM ? NIGRUM_FOLIATUM[k]
-            : genus == I ? NIGRUM_VIRIDE[k]
-            : (NIGRUM_FOLIATUM[k] + NIGRUM_VIRIDE[k]) * 0.5f;
+        f32 foliatum  = colores[GRANITUM_MINERALE_NIGRUM_FOLIATUM][k];
+        f32 viride    = colores[GRANITUM_MINERALE_NIGRUM_VIRIDE][k];
+        f32 obscura = genus == ZEPHYRUM ? foliatum
+            : genus == I ? viride : (foliatum + viride) * 0.5f;
 
-        color[k] = partes[GRANITUM_QUARZUM] * quarzum
-            + partes[GRANITUM_ORTHOCLASIUM] * ORTHOCLASIUM[electus][k]
-            + partes[GRANITUM_PLAGIOCLASIUM] * plagioclasium
+        color[k] = partes[GRANITUM_QUARZUM]
+                * colores[GRANITUM_MINERALE_QUARZUM][k]
+            + partes[GRANITUM_ORTHOCLASIUM]
+                * colores[GRANITUM_MINERALE_ORTHOCLASIUM][k]
+            + partes[GRANITUM_PLAGIOCLASIUM]
+                * colores[GRANITUM_MINERALE_PLAGIOCLASIUM][k]
             + partes[GRANITUM_OBSCURA] * obscura
-            + partes[GRANITUM_MICA] * MICA_ALBA[k];
+            + partes[GRANITUM_MICA]
+                * colores[GRANITUM_MINERALE_MICA][k];
     }
 }

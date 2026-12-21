@@ -2370,4 +2370,9 @@
     <forma textus="plagioclasium" casus="nominativus" numerus="singularis" genus="neutrum"/>
     <forma textus="plagioclasii" casus="genitivus" numerus="singularis" genus="neutrum"/>
   </vocabulum>
+  <vocabulum lemma="prisma" lingua="latina" classis="substantivum" nota="Ex Graeco (prisma, -atis, n.; Martianus Capella): crystallus columnaris, ut hornblenda in granito (Anglice 'prism'); granitum_superficies.c 2026-12-21">
+    <forma textus="prisma" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="prismatis" casus="genitivus" numerus="singularis" genus="neutrum"/>
+    <forma textus="prismata" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
 </glossarium>

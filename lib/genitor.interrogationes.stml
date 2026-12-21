@@ -80,4 +80,23 @@
       three named granites; LB and RB switch the panel's group.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how is the granite surface generated, and how do I look at it or build another rock surface from layers?
+    <responsum symbolum="granitum_superficies_generare granitum_superficies_ordinaria granitum_superficies_grana superficies_creare superficies_miscere superficies_finire fixus_cellulae fixus_strepitus" via="lib/granitum_superficies.worklog.md">granitum_superficies.h turns the family's
+      parameters and a seed into the three material maps (colour,
+      relief, physical) as a stack of layers: mineral grains, large
+      crystals, large-scale tone (GRANITUM_STRATUM_*; the request's
+      strata field picks which are painted). The tile is at true
+      scale: tegula inches across latus pixels (48 in over 512 by
+      default); granitum_superficies_grana says how many grains fit
+      and how far finer grains were faded towards the mean colour.
+      Layers draw onto a Superficies (superficies.h): superficies_miscere
+      blends colour, height, roughness and openness through a mask,
+      superficies_finire bakes the maps. All arithmetic is fixed point
+      (fixus.h: noise, cells, square root), so the bytes are the same
+      on every machine. To look: bin/genitor textura granitum -electum
+      conway -o x.png (also -par, -tegula, -strata, -latitudo); in the
+      game the block of genitor_granitum carries the maps.</responsum>
+  </interrogatio>
+
 </interrogationes>

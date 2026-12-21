@@ -1,13 +1,15 @@
 /* textura_genita.c - vide textura_genita.h
  *
- * PUNCTUM FIXUM: numeri in s32 ubi UNUM = 65536. Coordinatae tegulae
- * in [0, UNUM). Producta per s64. Nullum fluitans post introitum,
- * nulla functio mathematica machinae: octeti iidem ubique. */
+ * PUNCTUM FIXUM (fixus.h): numeri in s32 ubi UNUM = 65536.
+ * Coordinatae tegulae in [0, UNUM). Producta per s64. Nullum
+ * fluitans post introitum, nulla functio mathematica machinae:
+ * octeti iidem ubique. */
 #include "textura_genita.h"
+#include "fixus.h"
 #include <string.h>
 
-#define UNUM      65536
-#define DIMIDIUM  32768
+#define UNUM      FIXUS_UNUM
+#define DIMIDIUM  FIXUS_DIMIDIUM
 
 #define RIVUS_MOLES     I
 #define RIVUS_CELLULAE  II
@@ -19,224 +21,6 @@
 #define RIVUS_MACULAE   VIII
 #define RIVUS_RIMAE     IX
 
-
-/* ==================================================
- * Adiutoria integra
- * ================================================== */
-
-interior s32
-_duc (
-    s32 a,
-    s32 b)
-{
-    redde (s32)(((s64)a * (s64)b) / UNUM);
-}
-
-interior s32
-_coge (
-    s32 v,
-    s32 imum,
-    s32 summum)
-{
-    redde v < imum ? imum : (v > summum ? summum : v);
-}
-
-/* a + (b - a) * t */
-interior s32
-_misce (
-    s32 a,
-    s32 b,
-    s32 t)
-{
-    redde a + _duc(b - a, t);
-}
-
-/* 0 infra a, UNUM supra b, lenis inter */
-interior s32
-_gradatio (
-    s32 a,
-    s32 b,
-    s32 v)
-{
-    s32 t;
-
-    si (v <= a)
-    {
-        redde ZEPHYRUM;
-    }
-    si (v >= b)
-    {
-        redde UNUM;
-    }
-    t = (s32)(((s64)(v - a) * UNUM) / (b - a));
-    redde _duc(_duc(t, t), III * UNUM - II * t);
-}
-
-/* dispersio trium numerorum in XXXII bita */
-interior i32
-_dispersio (
-    i32 x,
-    i32 y,
-    i32 s)
-{
-    i32 h = x * 0x9E3779B1u ^ y * 0x85EBCA77u ^ s * 0xC2B2AE3Du;
-
-    h ^= h >> XV;
-    h *= 0x2C1B3C6Du;
-    h ^= h >> XII;
-    h *= 0x297A2D39u;
-    h ^= h >> XV;
-    redde h;
-}
-
-/* [0, UNUM) */
-interior s32
-_fortuitum (
-    i32 x,
-    i32 y,
-    i32 s)
-{
-    redde (s32)(_dispersio(x, y, s) >> XVI);
-}
-
-/* radix quadrata integra (pavimentum) */
-interior i32
-_radix (
-    i64 v)
-{
-    i64 r    = ZEPHYRUM;
-    i64 bit  = (i64)I << 62;
-
-    dum (bit > v)
-    {
-        bit >>= II;
-    }
-    dum (bit != ZEPHYRUM)
-    {
-        si (v >= r + bit)
-        {
-            v -= r + bit;
-            r = (r >> I) + bit;
-        }
-        alioquin
-        {
-            r >>= I;
-        }
-        bit >>= II;
-    }
-    redde (i32)r;
-}
-
-/* strepitus valoris repetens: 'periodus' cellulae per tegulam */
-interior s32
-_strepitus (
-    s32 x,
-    s32 y,
-    i32 periodus,
-    i32 semen)
-{
-    i32 fx   = (i32)x * periodus;
-    i32 f_y  = (i32)y * periodus;
-    i32 ix   = (fx >> XVI) % periodus;
-    i32 i_y  = (f_y >> XVI) % periodus;
-    i32 jx   = (ix + I) % periodus;
-    i32 j_y  = (i_y + I) % periodus;
-    s32 tx   = (s32)(fx & 0xFFFFu);
-    s32 ty   = (s32)(f_y & 0xFFFFu);
-    s32 a;
-    s32 b;
-
-    tx = _duc(_duc(tx, tx), III * UNUM - II * tx);
-    ty = _duc(_duc(ty, ty), III * UNUM - II * ty);
-    a   = _misce(_fortuitum(ix, i_y, semen), _fortuitum(jx, i_y, semen),
-        tx);
-    b   = _misce(_fortuitum(ix, j_y, semen), _fortuitum(jx, j_y, semen),
-        tx);
-    redde _misce(a, b, ty);
-}
-
-/* summa octavarum (periodus duplicatur, pondus dimidiatur):
- * [0, UNUM) */
-interior s32
-_moles (
-    s32 x,
-    s32 y,
-    i32 periodus,
-    i32 octavae,
-    i32 semen)
-{
-    s32 summa   = ZEPHYRUM;
-    s32 pondus  = DIMIDIUM;
-    s32 totum   = ZEPHYRUM;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < octavae; k++)
-    {
-        summa   += _duc(_strepitus(x, y, periodus, semen + k * 131u),
-            pondus);
-        totum     += pondus;
-        pondus    /= II;
-        periodus  *= II;
-    }
-    redde (s32)(((s64)summa * UNUM) / totum);
-}
-
-/* cellulae repetentes (Worley): distantia ad punctum proximum et
- * secundum (in cellulis, UNUM = latus cellulae), signum cellulae
- * proximae, et vector a puncto proximo ad locum (a_x, a_y) */
-interior vacuum
-_cellulae (
-    s32  x,
-    s32  y,
-    i32  periodus,
-    i32  semen,
-    s32* prima,
-    s32* secunda,
-    i32* signum,
-    s32* a_x,
-    s32* a_y)
-{
-    i32 fx    = (i32)x * periodus;
-    i32 f_y   = (i32)y * periodus;
-    s32 cx    = (s32)(fx >> XVI);
-    s32 cy    = (s32)(f_y >> XVI);
-    s32 tx    = (s32)(fx & 0xFFFFu);
-    s32 ty    = (s32)(f_y & 0xFFFFu);
-    i64 d_i   = (i64)IX * UNUM * UNUM;
-    i64 d_ii  = (i64)IX * UNUM * UNUM;
-    s32 i;
-    s32 j;
-
-    *signum  = ZEPHYRUM;
-    *a_x     = ZEPHYRUM;
-    *a_y     = ZEPHYRUM;
-    per (j = -I; j <= I; j++)
-    {
-        per (i = -I; i <= I; i++)
-        {
-            i32 qx  = (i32)((cx + i + (s32)periodus) % (s32)periodus);
-            i32 qy  = (i32)((cy + j + (s32)periodus) % (s32)periodus);
-            s32 px  = i * UNUM + _fortuitum(qx, qy, semen) - tx;
-            s32 py  = j * UNUM + _fortuitum(qy, qx, semen + 977u) - ty;
-            i64 d   = (i64)((s64)px * px + (s64)py * py);
-
-            si (d < d_i)
-            {
-                d_ii     = d_i;
-                d_i      = d;
-                *signum  = qy * periodus + qx;
-                *a_x     = -px;
-                *a_y     = -py;
-            }
-            alioquin si (d < d_ii)
-            {
-                d_ii = d;
-            }
-        }
-    }
-    *prima    = (s32)_radix(d_i);
-    *secunda  = (s32)_radix(d_ii);
-}
 
 interior s32
 _valor (
@@ -255,14 +39,6 @@ _valor (
         redde UNUM;
     }
     redde (s32)(v * 65536.0f);
-}
-
-interior i8
-_octetus (
-    s32 v)
-{
-    v = _coge(v, ZEPHYRUM, UNUM);
-    redde (i8)((v * CCLV + DIMIDIUM) / UNUM);
 }
 
 
@@ -297,13 +73,14 @@ _lapidis_punctum (
                s32  y,
            Punctum* exitus)
 {
-    s32 moles = _moles(x, y, l->periodus, IV, l->semen + RIVUS_MOLES);
-    s32 flexus = _moles(x, y, l->periodus, II,
+    s32 moles = fixus_moles(x, y, l->periodus, IV, l->semen
+        + RIVUS_MOLES);
+    s32 flexus = fixus_moles(x, y, l->periodus, II,
         l->semen + RIVUS_FLEXUS);
-    s32 granum = (_strepitus(x, y, l->periodus * XVI,
-        l->semen + RIVUS_GRANUM) * II + _strepitus(x, y,
+    s32 granum = (fixus_strepitus(x, y, l->periodus * XVI,
+        l->semen + RIVUS_GRANUM) * II + fixus_strepitus(x, y,
         l->periodus * XXXII, l->semen + RIVUS_GRANUM + 31u)) / III;
-    s32 velum = _strepitus(x, y, l->periodus * II,
+    s32 velum = fixus_strepitus(x, y, l->periodus * II,
         l->semen + RIVUS_RIMAE);
     s32 flexa_x = (s32)(((i32)x + (i32)(flexus / VIII)) & 0xFFFFu);
     s32 flexa_y = (s32)(((i32)y + (i32)(moles / VIII)) & 0xFFFFu);
@@ -316,7 +93,7 @@ _lapidis_punctum (
     s32 planum;
     s32 rima;
     s32 fissura;
-    s32 latitudo  = UNUM / XL + _duc(l->rimae, UNUM / XVI);
+    s32 latitudo  = UNUM / XL + fixus_duc(l->rimae, UNUM / XVI);
     i32 strata    = l->periodus * II;
     s32 sv;
     i32 stratum;
@@ -328,28 +105,32 @@ _lapidis_punctum (
     /* fragmenta magna: cellulae per strepitum flexae. Quodque
      * fragmentum PLANUM INCLINATUM est (facies caesa), ergo inter
      * fragmenta altitudo salit etiam ubi rima deest */
-    _cellulae(flexa_x, flexa_y, l->periodus,
+    fixus_cellulae(flexa_x, flexa_y, l->periodus,
         l->semen + RIVUS_CELLULAE, &prima, &secunda, &signum, &a_x,
         &a_y);
-    facies  = _fortuitum(signum, VII, l->semen + RIVUS_FACIES);
-    planum  = _duc(_fortuitum(signum, XIII, l->semen + RIVUS_FACIES)
+    facies  = fixus_fortuitum(signum, VII, l->semen + RIVUS_FACIES);
+    planum  = fixus_duc(fixus_fortuitum(signum, XIII, l->semen
+        + RIVUS_FACIES)
             - DIMIDIUM, a_x)
-        + _duc(_fortuitum(signum, XVII, l->semen + RIVUS_FACIES)
+        + fixus_duc(fixus_fortuitum(signum, XVII, l->semen
+        + RIVUS_FACIES)
             - DIMIDIUM, a_y);
     /* rima non ubique: velum latum eam hic aperit, illic claudit */
-    rima    = UNUM - _gradatio(ZEPHYRUM, latitudo, secunda - prima);
-    rima    = _duc(_duc(rima, l->rimae), UNUM / IV
-        + _duc(_gradatio((UNUM * III) / X, (UNUM * VI) / X, velum),
+    rima    = UNUM - fixus_gradatio(ZEPHYRUM, latitudo, secunda
+        - prima);
+    rima    = fixus_duc(fixus_duc(rima, l->rimae), UNUM / IV
+        + fixus_duc(fixus_gradatio((UNUM * III) / X, (UNUM * VI) / X,
+        velum),
             (UNUM * III) / IV));
     /* fissurae minores intra fragmenta, rarae */
-    _cellulae(flexa_x, flexa_y, l->periodus * III,
+    fixus_cellulae(flexa_x, flexa_y, l->periodus * III,
         l->semen + RIVUS_CELLULAE + 53u, &prima, &secunda, &signum,
         &a_x, &a_y);
-    fissura  = UNUM - _gradatio(ZEPHYRUM, UNUM / XVI,
+    fissura  = UNUM - fixus_gradatio(ZEPHYRUM, UNUM / XVI,
         secunda - prima);
-    fissura  = _duc(_duc(fissura, l->rimae), _gradatio(
+    fissura  = fixus_duc(fixus_duc(fissura, l->rimae), fixus_gradatio(
         (UNUM * LV) / C, (UNUM * LXXV) / C, UNUM - velum));
-    rima     = _coge(rima + fissura / II, ZEPHYRUM, UNUM);
+    rima     = fixus_coge(rima + fissura / II, ZEPHYRUM, UNUM);
 
     /* strata: gradus iacentes strepitu flexi; sulcus tenuis sub
      * quoque gradu */
@@ -357,19 +138,21 @@ _lapidis_punctum (
         + UNUM * IV;
     stratum  = (i32)(sv / UNUM) % strata;
     intra    = sv % UNUM;
-    gradus   = _fortuitum(stratum, XI, l->semen + RIVUS_STRATA);
-    sulcus   = _duc(UNUM - _gradatio(ZEPHYRUM, UNUM / X, intra),
-        _gradatio(UNUM / V, UNUM / II, moles + velum / II));
+    gradus   = fixus_fortuitum(stratum, XI, l->semen + RIVUS_STRATA);
+    sulcus   = fixus_duc(UNUM - fixus_gradatio(ZEPHYRUM, UNUM / X,
+        intra),
+        fixus_gradatio(UNUM / V, UNUM / II, moles + velum / II));
 
-    h = _duc(moles, (UNUM * XXXV) / C);
-    h += _duc(facies, UNUM / IV);
-    h += _duc(planum, (UNUM * XLV) / C);
-    h += _duc(_duc(gradus, l->strata), (UNUM * XL) / C);
-    h += _duc(_duc(granum - DIMIDIUM, l->granum), UNUM / X);
-    h -= _duc(rima, UNUM / II);
-    h -= _duc(_duc(sulcus, l->strata), UNUM / V);
-    exitus->altitudo = _coge(h + UNUM / V, ZEPHYRUM, UNUM);
-    exitus->rima      = _coge(rima + _duc(_duc(sulcus, l->strata),
+    h = fixus_duc(moles, (UNUM * XXXV) / C);
+    h += fixus_duc(facies, UNUM / IV);
+    h += fixus_duc(planum, (UNUM * XLV) / C);
+    h += fixus_duc(fixus_duc(gradus, l->strata), (UNUM * XL) / C);
+    h += fixus_duc(fixus_duc(granum - DIMIDIUM, l->granum), UNUM / X);
+    h -= fixus_duc(rima, UNUM / II);
+    h -= fixus_duc(fixus_duc(sulcus, l->strata), UNUM / V);
+    exitus->altitudo = fixus_coge(h + UNUM / V, ZEPHYRUM, UNUM);
+    exitus->rima      = fixus_coge(rima + fixus_duc(fixus_duc(sulcus,
+        l->strata),
         UNUM / III), ZEPHYRUM, UNUM);
     exitus->facies    = facies;
 }
@@ -449,44 +232,52 @@ _lapidem_generare (
             /* claritas basis 0.22 .. 0.78; variatio lata et per
              * fragmentum; cava et rimae obscuriores */
             lumen     = (UNUM * XXII) / C
-                + _duc(l.claritas, (UNUM * LVI) / C);
-            variatio  = _moles(u, v, l.periodus, III,
+                + fixus_duc(l.claritas, (UNUM * LVI) / C);
+            variatio  = fixus_moles(u, v, l.periodus, III,
                 l.semen + RIVUS_COLOR);
-            lumen     = _duc(lumen, (UNUM * LXXXII) / C
-                + _duc(variatio, (UNUM * XXII) / C)
-                + _duc(q.facies, (UNUM * XIV) / C));
-            lumen     = _duc(lumen, (UNUM * LXX) / C
-                + _duc(q.altitudo, (UNUM * XXX) / C));
-            lumen     = _duc(lumen, UNUM - _duc(q.rima, DIMIDIUM));
+            lumen     = fixus_duc(lumen, (UNUM * LXXXII) / C
+                + fixus_duc(variatio, (UNUM * XXII) / C)
+                + fixus_duc(q.facies, (UNUM * XIV) / C));
+            lumen     = fixus_duc(lumen, (UNUM * LXX) / C
+                + fixus_duc(q.altitudo, (UNUM * XXX) / C));
+            lumen     = fixus_duc(lumen, UNUM - fixus_duc(q.rima,
+                DIMIDIUM));
             /* maculae: ubi strepitus latus limen superat, in summis
              * magis quam in cavis */
-            macula    = _moles(u, v, l.periodus * II, III,
+            macula    = fixus_moles(u, v, l.periodus * II, III,
                 l.semen + RIVUS_MACULAE);
-            macula    = _duc(_gradatio(UNUM - _duc(l.maculae,
-                (UNUM * LX) / C) - UNUM / XX, UNUM - _duc(l.maculae,
+            macula    = fixus_duc(fixus_gradatio(UNUM
+                - fixus_duc(l.maculae,
+                (UNUM * LX) / C) - UNUM / XX, UNUM
+                    - fixus_duc(l.maculae,
                 (UNUM * XXXV) / C), macula + q.altitudo / VIII),
                 l.maculae > ZEPHYRUM ? UNUM : ZEPHYRUM);
             per (k = ZEPHYRUM; k < III; k++)
             {
-                s32 color = _duc(lumen, _misce(FRIGIDUS[k], CALIDUS[k],
+                s32 color = fixus_duc(lumen, fixus_misce(FRIGIDUS[k],
+                    CALIDUS[k],
                     l.calor));
 
-                color = _misce(color, _duc(LICHEN[k], UNUM / II
-                    + lumen), _duc(macula, (UNUM * LXX) / C));
-                c[k] = _octetus(color);
+                color = fixus_misce(color, fixus_duc(LICHEN[k], UNUM
+                    / II
+                    + lumen), fixus_duc(macula, (UNUM * LXX) / C));
+                c[k] = fixus_octetus(color);
             }
             c[III] = CCLV;
 
-            obscuratio = UNUM - _duc(q.rima, (UNUM * LV) / C)
-                - _duc(UNUM - q.altitudo, UNUM / IV);
+            obscuratio = UNUM - fixus_duc(q.rima, (UNUM * LV) / C)
+                - fixus_duc(UNUM - q.altitudo, UNUM / IV);
             asper      = (UNUM * XCV) / C
-                - _duc(_duc(l.nitor, (UNUM * LXX) / C),
-                    _gradatio(UNUM / V, (UNUM * IV) / V, q.altitudo))
-                + _duc(q.rima, UNUM / V)
-                + _duc(macula, UNUM / X);
-            f[ZEPHYRUM]  = _octetus(_coge(obscuratio, (UNUM * XXX) / C,
+                - fixus_duc(fixus_duc(l.nitor, (UNUM * LXX) / C),
+                    fixus_gradatio(UNUM / V, (UNUM * IV) / V,
+                    q.altitudo))
+                + fixus_duc(q.rima, UNUM / V)
+                + fixus_duc(macula, UNUM / X);
+            f[ZEPHYRUM]  = fixus_octetus(fixus_coge(obscuratio,
+                (UNUM * XXX) / C,
                 UNUM));
-            f[I]         = _octetus(_coge(asper, (UNUM * XV) / C,
+            f[I]         = fixus_octetus(fixus_coge(asper, (UNUM * XV)
+                / C,
                 UNUM));
             f[II]   = CCLV;
             f[III]  = CCLV;
@@ -495,7 +286,7 @@ _lapidem_generare (
 
     /* transitus II: relevum ex differentiis altitudinis (cum
      * repetitione). Altitudo tegulae 0.02 .. 0.12 lateris */
-    vis = (UNUM * II) / C + _duc(l.asperitas, UNUM / X);
+    vis = (UNUM * II) / C + fixus_duc(l.asperitas, UNUM / X);
     per (y = ZEPHYRUM; y < latus; y++)
     {
         per (x = ZEPHYRUM; x < latus; x++)
@@ -511,21 +302,21 @@ _lapidem_generare (
                 = altitudines[(memoriae_index)y_post * latus + x]
                 - altitudines[(memoriae_index)y_ante * latus + x];
             /* declivitas: differentia per II pixela, in lateribus */
-            s32  nx = -_duc(clivus_x * (s32)(latus / II), vis);
-            s32  ny = _duc(clivus_y * (s32)(latus / II), vis);
+            s32  nx = -fixus_duc(clivus_x * (s32)(latus / II), vis);
+            s32  ny = fixus_duc(clivus_y * (s32)(latus / II), vis);
             i32  longitudo;
              i8* n = &exitus->normales.pixela[
                  ((memoriae_index)y * latus + x) * IV];
 
-            nx = _coge(nx, -UNUM * IV, UNUM * IV);
-            ny = _coge(ny, -UNUM * IV, UNUM * IV);
-            longitudo = _radix((i64)((s64)nx * nx + (s64)ny * ny
+            nx = fixus_coge(nx, -UNUM * IV, UNUM * IV);
+            ny = fixus_coge(ny, -UNUM * IV, UNUM * IV);
+            longitudo = fixus_radix((i64)((s64)nx * nx + (s64)ny * ny
                 + (s64)UNUM * UNUM));
-            n[ZEPHYRUM]  = _octetus((s32)(((s64)nx * DIMIDIUM)
+            n[ZEPHYRUM]  = fixus_octetus((s32)(((s64)nx * DIMIDIUM)
                 / (s64)longitudo) + DIMIDIUM);
-            n[I]         = _octetus((s32)(((s64)ny * DIMIDIUM)
+            n[I]         = fixus_octetus((s32)(((s64)ny * DIMIDIUM)
                 / (s64)longitudo) + DIMIDIUM);
-            n[II]        = _octetus((s32)(((s64)UNUM * DIMIDIUM)
+            n[II]        = fixus_octetus((s32)(((s64)UNUM * DIMIDIUM)
                 / (s64)longitudo) + DIMIDIUM);
             n[III]       = CCLV;
         }

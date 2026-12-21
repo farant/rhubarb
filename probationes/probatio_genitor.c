@@ -17,6 +17,7 @@
 #include "genitor_lapis.h"
 #include "genitor_granitum.h"
 #include "granitum.h"
+#include "granitum_superficies.h"
 #include "textura_genita.h"
 #include <string.h>
 
@@ -1071,6 +1072,25 @@ _sectio_familia (
 }
 
 /* granitum: color medius et moles */
+/* media canalis texturae coloris materiae primae, 0 .. 255 */
+interior f32
+_media_texturae (
+    constans Statua* s,
+                i32  canalis)
+{
+    constans Imago* imago = &s->texturae[ZEPHYRUM];
+    memoriae_index  n     = (memoriae_index)imago->latitudo
+        * imago->altitudo;
+    memoriae_index j;
+               f32 summa = 0.0f;
+
+    per (j = ZEPHYRUM; j < n; j++)
+    {
+        summa += (f32)imago->pixela[j * IV + canalis];
+    }
+    redde summa / (f32)n;
+}
+
 interior vacuum
 _sectio_granitum (
     CredoContextus* c)
@@ -1146,13 +1166,63 @@ _sectio_granitum (
     CREDO_F32_PROXIMUS (alter[ZEPHYRUM], -1.0f, 0.00001f);
     granitum_color_medius(v, NIHIL);
     /* moles: mensurae in PEDIBUS, II pedes per unitatem; materia una
-     * coloris medii, sine textura */
+     * cum superficie genita - color, relevum, physica */
     genitor_petitio_ordinaria(g, &p);
     s = genitor_gignere(g, &p, piscina);
     CREDO_NECESSE (s != NIHIL);
     CREDO_AEQUALIS_S32 ((s32)s->indicum, XXX);
     CREDO_AEQUALIS_S32 ((s32)s->materiarum, I);
-    CREDO_AEQUALIS_S32 ((s32)s->texturarum, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)s->texturarum, III);
+    CREDO_AEQUALIS_S32 ((s32)s->materiae[ZEPHYRUM].textura, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)s->materiae[ZEPHYRUM].tabula_normalium,
+        II);
+    CREDO_AEQUALIS_S32 ((s32)s->materiae[ZEPHYRUM].tabula_physica,
+        III);
+    CREDO_AEQUALIS_S32 ((s32)s->texturae[ZEPHYRUM].latitudo,
+        GRANITUM_SUPERFICIES_LATUS);
+    CREDO_AEQUALIS_S32 ((s32)s->texturae[II].altitudo,
+        GRANITUM_SUPERFICIES_LATUS);
+    CREDO_VERUM (s->materiae[ZEPHYRUM].repetit_s
+        && s->materiae[ZEPHYRUM].repetit_t);
+    /* tegula XLVIII pollicum = II unitates; coordinatae ex loco
+     * mundi: in lateribus u = (x + z) per tegulam, ergo ab
+     * (-2.5 - 1.5) / 2 ad (2.5 + 1.5) / 2 */
+    {
+        f32 u_imum    = s->coordinatae[ZEPHYRUM];
+        f32 u_summum  = s->coordinatae[ZEPHYRUM];
+        i32 j;
+
+        per (j = ZEPHYRUM; j < s->verticum; j++)
+        {
+            f32 u = s->coordinatae[j * II];
+
+            u_imum    = u < u_imum ? u : u_imum;
+            u_summum  = u > u_summum ? u : u_summum;
+        }
+        CREDO_F32_PROXIMUS (u_summum - u_imum, 4.0f, 0.0001f);
+    }
+    /* textura materiae superficies ipsa est, eodem semine */
+    {
+        GranitumSuperficiesPetitio superficies;
+                     TexturaGenita t;
+
+        granitum_superficies_ordinaria(p.valores, &superficies);
+        superficies.semen = p.semen;
+        CREDO_NECESSE (granitum_superficies_generare(&superficies,
+            piscina, &t));
+        CREDO_VERUM (memcmp(t.color.pixela,
+            s->texturae[ZEPHYRUM].pixela,
+            (memoriae_index)GRANITUM_SUPERFICIES_LATUS
+                * GRANITUM_SUPERFICIES_LATUS * IV) == ZEPHYRUM);
+        CREDO_VERUM (memcmp(t.normales.pixela,
+            s->texturae[I].pixela,
+            (memoriae_index)GRANITUM_SUPERFICIES_LATUS
+                * GRANITUM_SUPERFICIES_LATUS * IV) == ZEPHYRUM);
+        CREDO_VERUM (memcmp(t.physica.pixela,
+            s->texturae[II].pixela,
+            (memoriae_index)GRANITUM_SUPERFICIES_LATUS
+                * GRANITUM_SUPERFICIES_LATUS * IV) == ZEPHYRUM);
+    }
     _fines_axis(s, ZEPHYRUM, &imum, &summum);
     CREDO_F32_PROXIMUS (imum, -2.5f, 0.0001f);
     CREDO_F32_PROXIMUS (summum, 2.5f, 0.0001f);
@@ -1163,13 +1233,11 @@ _sectio_granitum (
     CREDO_F32_PROXIMUS (imum, -1.5f, 0.0001f);
     CREDO_F32_PROXIMUS (summum, 1.5f, 0.0001f);
     granitum_color_medius(p.valores, color);
-    /* materia colorem in luce lineari tenet: 0 .. 1, sub valore
-     * sRGB eiusdem coloris */
+    /* color in textura est: color materiae albus manet */
     per (k = ZEPHYRUM; k < III; k++)
     {
-        CREDO_VERUM (s->materiae[ZEPHYRUM].color[k] > 0.2f);
-        CREDO_VERUM (s->materiae[ZEPHYRUM].color[k]
-            < color[k] / 255.0f);
+        CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].color[k], 1.0f,
+            0.0001f);
     }
     /* petra ordinaria cinerea est: canales prope pares */
     CREDO_VERUM (color[ZEPHYRUM] - color[II] < 12.0f
@@ -1185,10 +1253,18 @@ _sectio_granitum (
     /* roseum: rubrum manet, viride et caeruleum cadunt */
     CREDO_VERUM (alter[ZEPHYRUM] - alter[I] > 15.0f);
     CREDO_VERUM (alter[I] < color[I] - 10.0f);
-    CREDO_VERUM (alia->materiae[ZEPHYRUM].color[I]
-        < s->materiae[ZEPHYRUM].color[I]);
-    CREDO_VERUM (alia->materiae[ZEPHYRUM].color[ZEPHYRUM]
-        > alia->materiae[ZEPHYRUM].color[I] + 0.05f);
+    CREDO_VERUM (_media_texturae(alia, I) < _media_texturae(s, I)
+        - 8.0f);
+    CREDO_VERUM (_media_texturae(alia, ZEPHYRUM)
+        > _media_texturae(alia, I) + 12.0f);
+    /* semen aliud, grana alia */
+    genitor_petitio_ordinaria(g, &p);
+    p.semen  = XLI;
+    alia     = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->texturae[ZEPHYRUM].pixela,
+        s->texturae[ZEPHYRUM].pixela, (memoriae_index)MXXIV)
+        != ZEPHYRUM);
     /* plura obscura: petra obscurior */
     genitor_petitio_ordinaria(g, &p);
     p.valores[GRANITUM_OBSCURA] = 0.20f;

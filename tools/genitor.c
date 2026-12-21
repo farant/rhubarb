@@ -20,7 +20,13 @@
  *              relevum, tabula physica; infra tegulae III x II
  *              luce obliqua illustratae (suturae et repetitio
  *              apparent). -par, -semen ut supra; -latitudo P
- *              latus tegulae (potentia binarii, ordinarium CCLVI)
+ *              latus tegulae (potentia binarii, ordinarium CCLVI).
+ *              Genus 'granitum' superficiem familiae graniti pingit
+ *              (granitum_superficies.h): -par parametra familiae,
+ *              -electum CLAVIS electum genitoris granitum, -tegula P
+ *              pollices per tegulam (ordinarium XLVIII), -strata N
+ *              strata pingenda (I mineralia, II crystalli, IV tonus;
+ *              summa, ordinarium VII)
  *
  *   -o VIA          plagula PNG scribenda
  *   -semen N        semen (ordinarium 0)
@@ -50,6 +56,10 @@
 #include "genitor.h"
 #include "genitores.h"
 #include "textura_genita.h"
+#include "genitor_electa.h"
+#include "genitor_granitum.h"
+#include "granitum.h"
+#include "granitum_superficies.h"
 #include "provenientia.h"
 #include <math.h>
 #include <stdio.h>
@@ -72,6 +82,9 @@ nomen structura {
                    i32  columnae;
                    i32  latitudo;
                    i32  altitudo;
+    constans character* electum;
+                   f32  tegula;
+                   i32  strata;
 } Optiones;
 
 interior s32
@@ -90,6 +103,10 @@ _usus (vacuum)
         "      genitor textura GENUS -o VIA.png [-semen N]"
         " [-par T=V]...\n"
         "                [-latitudo P]\n"
+        "      genitor textura granitum -o VIA.png [-electum CLAVIS]"
+        " [-par T=V]...\n"
+        "                [-semen N] [-latitudo P] [-tegula P]"
+        " [-strata N]\n"
         "      genitor textura GENUS parametra\n");
     redde II;
 }
@@ -152,6 +169,18 @@ _optiones_legere (
         alioquin si (strcmp(a, "-altitudo") == ZEPHYRUM)
         {
             o->altitudo = (i32)strtoul(argv[++k], NIHIL, X);
+        }
+        alioquin si (strcmp(a, "-electum") == ZEPHYRUM)
+        {
+            o->electum = argv[++k];
+        }
+        alioquin si (strcmp(a, "-tegula") == ZEPHYRUM)
+        {
+            o->tegula = (f32)atof(argv[++k]);
+        }
+        alioquin si (strcmp(a, "-strata") == ZEPHYRUM)
+        {
+            o->strata = (i32)strtoul(argv[++k], NIHIL, X);
         }
         alioquin si (   strcmp(a, "-par") == ZEPHYRUM
                      && o->parium < GENITOR_PARAMETRA_MAXIMA)
@@ -400,7 +429,24 @@ _petitionem_parare (
     i32 k;
 
     genitor_petitio_ordinaria(g, petitio);
-    petitio->semen        = o->semen;
+    si (o->electum)
+    {
+        GenitorElectum e;
+             character causa[GENITOR_LECTIO_CAUSA];
+
+        si (!genitor_electa_legere(GENITOR_ELECTA_RADIX, g, o->electum,
+            &e, causa))
+        {
+            fprintf(stderr, "genitor: electum %s: %s\n", o->electum,
+                causa);
+            redde FALSUM;
+        }
+        *petitio = e.petitio;
+    }
+    si (!o->electum || o->semen != ZEPHYRUM)
+    {
+        petitio->semen = o->semen;
+    }
     petitio->tempus_anni  = o->tempus;
     per (k = ZEPHYRUM; k < o->parium; k++)
     {
@@ -564,6 +610,94 @@ _imaginem_ponere (
     }
 }
 
+/* superficies graniti: parametra familiae ut in genitore granitum
+ * (-par, -electum), deinde -latitudo (latus), -tegula (pollices),
+ * -strata (GRANITUM_STRATUM_* coniuncta) */
+interior s32
+_granitum_agere (
+    constans Optiones* o,
+                  b32  parametra_sola)
+{
+              constans Genitor* g = genitor_granitum();
+                GenitorPetitio  petitio;
+    GranitumSuperficiesPetitio  superficies;
+                 TexturaGenita  t;
+                         Imago  imago;
+                       Piscina* piscina;
+                           f32  discrimen;
+                           i32  grana;
+                           i32  k;
+                           b32  bene;
+
+    si (parametra_sola)
+    {
+        per (k = ZEPHYRUM; k < GRANITUM_PARAMETRA; k++)
+        {
+            constans GenitorParametrum* p = genitor_parametrum(g, k);
+
+            fprintf(stdout, "%s\t%g\t%g\t%g\t%s\n", p->titulus,
+                (duplex)p->minimum, (duplex)p->maximum,
+                (duplex)p->initialis, p->descriptio);
+        }
+        redde ZEPHYRUM;
+    }
+    si (!o->exitus)
+    {
+        redde _usus();
+    }
+    si (!_petitionem_parare(g, o, &petitio))
+    {
+        redde II;
+    }
+    granitum_superficies_ordinaria(petitio.valores, &superficies);
+    superficies.semen = petitio.semen;
+    si (o->latitudo > ZEPHYRUM)
+    {
+        superficies.latus = o->latitudo;
+    }
+    si (o->tegula > 0.0f)
+    {
+        superficies.tegula = o->tegula;
+    }
+    si (o->strata > ZEPHYRUM)
+    {
+        superficies.strata = o->strata;
+    }
+    piscina = piscina_generare_dynamicum("genitor",
+        (memoriae_index)64 * MXXIV * MXXIV);
+    si (!piscina)
+    {
+        fprintf(stderr, "genitor: memoria deest\n");
+        redde I;
+    }
+    bene = granitum_superficies_generare(&superficies, piscina, &t)
+        && _imaginem_parare(&imago, superficies.latus * III,
+            superficies.latus * III, piscina);
+    si (!bene)
+    {
+        fprintf(stderr, "genitor: superficies generari non potuit"
+            " (latus potentia binarii inter %d et %d)\n",
+            TEXTURA_GENITA_LATUS_MINIMUM,
+            TEXTURA_GENITA_LATUS_MAXIMUM);
+    }
+    alioquin
+    {
+        _imaginem_ponere(&t.color, &imago, ZEPHYRUM);
+        _imaginem_ponere(&t.normales, &imago, superficies.latus);
+        _imaginem_ponere(&t.physica, &imago, superficies.latus * II);
+        _texturam_illustrare(&t, &imago, ZEPHYRUM, superficies.latus,
+            superficies.latus * III, superficies.latus * II);
+        bene   = _scribere(&imago, o->exitus, piscina);
+        grana  = granitum_superficies_grana(&superficies, &discrimen);
+        fprintf(stdout, "granitum: latus %u, tegula %g poll., %u grana"
+            " per latus, discrimen %.2f -> %s\n",
+            (insignatus)superficies.latus, (duplex)superficies.tegula,
+            (insignatus)grana, (duplex)discrimen, o->exitus);
+    }
+    piscina_destruere(piscina);
+    redde bene ? ZEPHYRUM : I;
+}
+
 interior s32
 _texturam_agere (
     constans Optiones* o,
@@ -580,6 +714,10 @@ _texturam_agere (
                                  i32  n;
                                  b32  bene;
 
+    si (o->titulus && strcmp(o->titulus, "granitum") == ZEPHYRUM)
+    {
+        redde _granitum_agere(o, parametra_sola);
+    }
     genus = textura_genita_genus_invenire(o->titulus);
     si (genus < ZEPHYRUM)
     {

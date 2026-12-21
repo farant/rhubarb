@@ -3,7 +3,10 @@
 **Status: APPROVED 2026-12-21 (Fran: "yes, that sounds great", then
 the answers at the end). Step 1 BUILT 12-21 (family type, section 2
 parameters, derived rates 2.4, panel groups, three named granites as
-favourites); see lib/genitor.worklog.md. Steps 2 onward not built.**
+favourites); see lib/genitor.worklog.md. Step 2 BUILT 12-21 (surface as
+a layer stack on a 2D tile at true scale, on the block and in the
+picture tool); see lib/granitum_superficies.worklog.md - the field is
+NOT yet 3D (step 3 needs that for shapes). Steps 3 onward not built.**
 
 The model is `project-specs/granitum-spec.md` (Fran's document,
 saved verbatim; section numbers below, such as 2.3.1, are its IDs).
