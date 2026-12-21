@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1974 questions in 472 units · quomodo 1035 · quid 284 · possumne 385 · cur 270</p>
+<p class="nota">1975 questions in 472 units · quomodo 1036 · quid 284 · possumne 385 · cur 270</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -417,7 +417,7 @@
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">11</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">12</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statua_structor">statua_structor</a> <span class="nota">1</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
@@ -5806,6 +5806,8 @@
 <div class="responsum">Through StatuaPictrixLux: nebula is the colour, nebulae_densitas the density per unit of distance (0 = no fog, the pass is skipped), nebulae_casus how fast it thins with height and nebulae_altitudo the height where the density applies. The sky is not fogged. It is absorption toward one colour, not light shafts.<br><span class="nota">symbolum <code>StatuaPictrixLux</code> <code>STATUA_PICTRIX_TRANSITUS_NEBULAE</code> · via <a href="../lib/statua_pictrix.worklog.md"><code>lib/statua_pictrix.worklog.md</code></a></span></div></li>
 <li id="statua_pictrix-11"><span class="status">quomodo</span>how do I make a material shiny or metallic in the graphics card renderer?
 <div class="responsum">Set StatuaMateria.nitor (0 matte .. 1 mirror; it is 1 minus the roughness of a GLB file) and StatuaMateria.metallum (0 .. 1). A zeroed material is matte and not metal. GLB files bring their roughnessFactor and metallicFactor with them; for a model built in code call statua_structor_materiam_polire. The strength of the highlights for the whole picture is StatuaPictrixLux.nitor (1 by default, 0 gives the picture from before physical materials). In the walker the n key switches it. There are no relief or roughness maps yet, and the CPU dither renderer ignores both fields.<br><span class="nota">symbolum <code>StatuaMateria</code> <code>statua_structor_materiam_polire</code> <code>StatuaPictrixLux</code> · via <a href="../project-specs/materiae-spec.md"><code>project-specs/materiae-spec.md</code></a></span></div></li>
+<li id="statua_pictrix-12"><span class="status">quomodo</span>how do I give a material a relief (normal) map or a roughness map?
+<div class="responsum">Set StatuaMateria.tabula_normalium or tabula_physica to the texture index PLUS ONE (0 means none). The normal map is tangent space with green pointing up the image, as in GLB files; vis_normalium scales the tilt. The physical map carries roughness in green, metal in blue and occlusion in red; green is multiplied by the material roughness (1 - nitor) and blue by metallum, so a material with metallum 0 never turns to metal. obscuratio (0 .. 1) says how much red dims the fill light. GLB files bring normalTexture and metallicRoughnessTexture with them; for a model built in code call statua_structor_tabulam_normalium and statua_structor_tabulam_physicam. The model needs texture coordinates but no tangents. StatuaPictrixLux.sine_tabulis switches all maps off; in the walker the m key does.<br><span class="nota">symbolum <code>StatuaMateria</code> <code>statua_structor_tabulam_normalium</code> <code>statua_structor_tabulam_physicam</code> <code>StatuaPictrixLux</code> · via <a href="../project-specs/materiae-spec.md"><code>project-specs/materiae-spec.md</code></a></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>

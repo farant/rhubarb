@@ -60,12 +60,14 @@ visibility, Schlick Fresnel).
 
 ## Steps
 
-1. **Numbers.** `nitor` and `metallum` in `StatuaMateria`; GLB reader
+1. **Numbers.** DONE 2026-12-21, commit 4e3a845e5. Original plan:
+   **Numbers.** `nitor` and `metallum` in `StatuaMateria`; GLB reader
    and writer; `statua_structor`; specular for the one directional
    light (sun or moon) and the fill light in the lit shader.
    Done when: the characters show their glossy and matte parts; old
    props look unchanged; switch off = old picture exactly.
-2. **Maps.** Texture slots for a normal map and an
+2. **Maps.** DONE 2026-12-21 (see lib/statua_pictrix.worklog.md): index-plus-one slots, occlusion only from the metal/roughness texture, repeat only when both axes repeat. Original plan:
+   **Maps.** Texture slots for a normal map and an
    occlusion-roughness-metal map; reader reads them; derivative frame
    in the shader.
 3. **Texture generator** (pure library + picture tool): knobs and a

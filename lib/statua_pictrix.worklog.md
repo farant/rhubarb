@@ -373,3 +373,52 @@ Spec: project-specs/materiae-spec.md (Fran approved the plan 12-21).
 - Not done: maps (step 2), `plastica` props cannot set shine yet,
   the CPU dither renderer ignores the fields, water has its own
   lighting and is untouched.
+
+## 2026-12-21 - physical materials, step 2 (maps)
+
+- `StatuaMateria` gains `tabula_normalium`, `vis_normalium`,
+  `tabula_physica`, `occlusio`. The two indices are texture index
+  PLUS ONE so a zeroed material has no maps (`textura` keeps its old
+  -1 convention; every creation site memsets, and a forgotten 0 would
+  have meant "texture 0").
+- GLB: `normalTexture` (+ `scale`), `metallicRoughnessTexture`
+  (green roughness, blue metal), and `occlusionTexture` ONLY when it
+  names that very texture (red). With a metal/roughness map an absent
+  `metallicFactor` reads as 1 (the format's default), otherwise the
+  blue channel would be multiplied away; without a map it stays 0
+  (step 1 decision). A material with no colour texture takes its
+  wrap flags from its first map.
+- Maps go to texture slots 2 and 3, both through sampler slot 2:
+  linear with mips (`pictrix_texturam_creare(..., gradus)` - first
+  user of mips in the scene renderer), raw UVs, repeat if the
+  material repeats on BOTH axes, else clamp. Mirrored repeat is not
+  honoured for maps. A texture is created with mips if ANY material
+  of its model uses it as a map (decided at `statua_pictrix_parare`).
+- An empty slot is the backend's white texture: roughness and metal
+  factors then apply unchanged, so no "has map" flag is needed for
+  the physical map. The normal map does need one: `Propria.tabulae.x`
+  (strength, 0 = none); `.y` is occlusion strength.
+- Tangent frame from screen derivatives (`relevum` in
+  lucidus.umbrator; the model carries no tangents). Schuler's
+  cotangent frame drops the determinant, so its SIGN is lost; here
+  the sign is recomputed from `n . (dp/dx x dp/dy)`, because `n` is
+  flipped to face the viewer and the derivative handedness differs
+  between backends. Green = up the image = decreasing v, so the
+  bitangent is subtracted.
+- Shadows are looked up with the FLAT normal (offset along a tilted
+  normal would leak); sun and fill light use the relief normal.
+  Occlusion dims fill light (diffuse and specular), never the sun.
+- `StatuaPictrixLux.sine_tabulis` switches all maps off (CPU side:
+  nothing bound, strengths zero). Walker key `m`.
+- Tests (section `tabulae`): one-pixel maps so the value is the same
+  everywhere and the light can be computed by hand; tilt toward
+  image-up and toward +u, each lit from both sides; the supine quad
+  seen from above checks the frame follows the face.
+- Seen on screen: three test cubes (stone, polished, bronze) from a
+  TEMPORARY generator, not committed: flat faces show raised studs,
+  maps off gives plain boxes.
+- Found on the way, NOT fixed: a model without animation cycles added
+  as a CHARACTER to the volume makes the walker ignore `[`, `]` and
+  Esc (arrows and tool-level keys still work).
+- Not tested: mips and repeat (maps in tests are one pixel, UVs in
+  0..1); Metal behaviour of the sign logic beyond the Mac suite run.

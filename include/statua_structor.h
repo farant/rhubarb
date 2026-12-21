@@ -70,6 +70,40 @@ statua_structor_materia_texturae (
     constans Imago* imago);
 
 /*
+ * statua_structor_tabulam_normalium - tabulam relevi materiae iam
+ * additae dare (imago copiatur): rgb normalis in spatio tangente,
+ * viride sursum imaginis. Materia sine textura coloris utrimque
+ * repetit.
+ *
+ * @vis: declinatio per hoc multiplicatur (I ordinaria)
+ *
+ * Redde: FALSUM si argumenta prava, texturae nimis multae aut
+ * memoria deficit
+ */
+b32
+statua_structor_tabulam_normalium (
+    StatuaStructor* s,
+               s32  materia,
+    constans Imago* imago,
+               f32  vis);
+
+/*
+ * statua_structor_tabulam_physicam - tabulam asperitatis (viride),
+ * metalli (caeruleum) et occlusionis (rubrum) materiae dare. Viride
+ * per (I minus nitorem) materiae multiplicatur, caeruleum per
+ * metallum eius: materia cuius metallum ZEPHYRUM est metallica non
+ * fit, quidquid tabula dicit.
+ *
+ * @obscuratio: 0 .. 1, quantum rubrum lucem ambientem minuit; cogitur
+ */
+b32
+statua_structor_tabulam_physicam (
+    StatuaStructor* s,
+               s32  materia,
+    constans Imago* imago,
+               f32  obscuratio);
+
+/*
  * statua_structor_materiam_polire - nitorem et metallum materiae
  * iam additae ponere (ambo initio ZEPHYRUM: hebes, non metallica)
  *

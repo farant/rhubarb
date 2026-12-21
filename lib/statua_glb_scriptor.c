@@ -436,13 +436,14 @@ _materiae (
                 i32  parium     = ZEPHYRUM;
                 i32  n;
                 i32  k;
+                i32  ordo;
 
     imago_texturae = (s32*)piscina_allocare(sc->piscina,
         (s->texturarum + I) * magnitudo(s32));
     par_imago      = (i32*)piscina_allocare(sc->piscina,
-        (s->materiarum + I) * magnitudo(i32));
+        (s->materiarum * III + I) * magnitudo(i32));
     par_modulus    = (i32*)piscina_allocare(sc->piscina,
-        (s->materiarum + I) * magnitudo(i32));
+        (s->materiarum * III + I) * magnitudo(i32));
     si (!imago_texturae || !par_imago || !par_modulus)
     {
         redde FALSUM;
@@ -464,7 +465,16 @@ _materiae (
             _realis(sc, m->metallum));
         json_objectum_ponere(basis, "roughnessFactor",
             _realis(sc, 1.0f - m->nitor));
-        si (m->textura >= ZEPHYRUM)
+        per (ordo = ZEPHYRUM; ordo < III; ordo++)
+        {
+            s32 locus = ordo == ZEPHYRUM ? m->textura
+                : ordo == I ? (s32)m->tabula_normalium - I
+                : (s32)m->tabula_physica - I;
+
+            si (locus < ZEPHYRUM)
+            {
+                perge;
+            }
         {
             JsonValor* nexus = json_objectum_creare(sc->piscina);
                   i32  involutio_s =
@@ -474,10 +484,10 @@ _materiae (
                   i32 modulus;
                   i32 imago;
 
-            si (imago_texturae[m->textura] < ZEPHYRUM)
+            si (imago_texturae[locus] < ZEPHYRUM)
             {
                 PngFructus png = imago_png_codificare(
-                    &s->texturae[m->textura], sc->piscina);
+                    &s->texturae[locus], sc->piscina);
                  JsonValor* i  = json_objectum_creare(sc->piscina);
                        i32  initium;
 
@@ -497,9 +507,9 @@ _materiae (
                     json_chorda_creare_literis(sc->piscina,
                         "image/png"));
                 json_tabulatum_addere(imagines, i);
-                imago_texturae[m->textura] = (s32)imaginum++;
+                imago_texturae[locus] = (s32)imaginum++;
             }
-            imago = (i32)imago_texturae[m->textura];
+            imago = (i32)imago_texturae[locus];
             per (modulus = ZEPHYRUM; modulus < modulorum; modulus++)
             {
                 si (   modulus_s[modulus] == involutio_s
@@ -543,7 +553,31 @@ _materiae (
                 par_modulus[parium++]  = modulus;
             }
             json_objectum_ponere(nexus, "index", _numerus(sc, k));
-            json_objectum_ponere(basis, "baseColorTexture", nexus);
+            si (ordo == ZEPHYRUM)
+            {
+                json_objectum_ponere(basis, "baseColorTexture", nexus);
+            }
+            alioquin si (ordo == I)
+            {
+                json_objectum_ponere(nexus, "scale",
+                    _realis(sc, m->vis_normalium));
+                json_objectum_ponere(j, "normalTexture", nexus);
+            }
+            alioquin
+            {
+                json_objectum_ponere(basis,
+                    "metallicRoughnessTexture", nexus);
+                si (m->obscuratio > 0.0f)
+                {
+                    JsonValor* o = json_objectum_creare(sc->piscina);
+
+                    json_objectum_ponere(o, "index", _numerus(sc, k));
+                    json_objectum_ponere(o, "strength",
+                        _realis(sc, m->obscuratio));
+                    json_objectum_ponere(j, "occlusionTexture", o);
+                }
+            }
+        }
         }
         json_objectum_ponere(j, "pbrMetallicRoughness", basis);
         si (m->emissiva)

@@ -453,6 +453,64 @@ _sectio_approximata (
     CREDO_VERUM (f.statua->materiae[ZEPHYRUM].repetit_s);
     CREDO_VERUM (f.statua->materiae[ZEPHYRUM].limen_alpha < 0.0f);
     CREDO_FALSUM (f.statua->materiae[ZEPHYRUM].emissiva);
+    /* TABULAE: relevum cum vi; asperitas et metallum cum occlusione
+     * eiusdem texturae. Sine textura coloris involutio ex tabula
+     * prima; cum tabula metallum absens I est */
+    f = statua_glb_legere(_glb(c,
+        ",\"materials\":[{\"normalTexture\":{\"index\":0,"
+        "\"scale\":0.5},\"occlusionTexture\":{\"index\":1,"
+        "\"strength\":0.25},\"pbrMetallicRoughness\":"
+        "{\"metallicRoughnessTexture\":{\"index\":1}}}],"
+        "\"textures\":[{\"sampler\":0,\"source\":0},{\"source\":0}],"
+        "\"samplers\":[{\"wrapS\":33071,\"wrapT\":10497}],"
+        "\"images\":[{\"bufferView\":5}]", "{\"mesh\":0}", "",
+        ",\"material\":0", "3", "", ""), c->piscina);
+    CREDO_NECESSE (f.successus);
+    m = &f.statua->materiae[ZEPHYRUM];
+    CREDO_AEQUALIS_S32 (m->textura, -I);
+    CREDO_AEQUALIS_I32 (m->tabula_normalium, I);
+    CREDO_F32_PROXIMUS (m->vis_normalium, 0.5f, EPSILON);
+    CREDO_AEQUALIS_I32 (m->tabula_physica, I);
+    CREDO_F32_PROXIMUS (m->obscuratio, 0.25f, EPSILON);
+    CREDO_F32_PROXIMUS (m->metallum, 1.0f, EPSILON);
+    CREDO_FALSUM (m->repetit_s);
+    CREDO_VERUM (m->repetit_t);
+    /* vis absens I; obscuratio ALTERIUS texturae neglegitur; metallum
+     * datum manet; sine tabulis campi ZEPHYRUM */
+    f = statua_glb_legere(_glb(c,
+        ",\"materials\":[{\"normalTexture\":{\"index\":0},"
+        "\"occlusionTexture\":{\"index\":0},\"pbrMetallicRoughness\":"
+        "{\"metallicFactor\":0.5,"
+        "\"metallicRoughnessTexture\":{\"index\":1}}},{}],"
+        "\"textures\":[{\"source\":0},{\"source\":0}],"
+        "\"images\":[{\"bufferView\":5}]", "{\"mesh\":0}", "",
+        ",\"material\":0", "3", "", ""), c->piscina);
+    CREDO_NECESSE (f.successus);
+    m = &f.statua->materiae[ZEPHYRUM];
+    CREDO_F32_PROXIMUS (m->vis_normalium, 1.0f, EPSILON);
+    CREDO_F32_PROXIMUS (m->obscuratio, 0.0f, EPSILON);
+    CREDO_F32_PROXIMUS (m->metallum, 0.5f, EPSILON);
+    CREDO_VERUM (m->repetit_s);
+    CREDO_AEQUALIS_I32 (f.statua->materiae[I].tabula_normalium,
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (f.statua->materiae[I].tabula_physica,
+        ZEPHYRUM);
+    CREDO_F32_PROXIMUS (f.statua->materiae[I].vis_normalium, 0.0f,
+        EPSILON);
+    /* tabula quae texturam absentem nominat: recusatur */
+    _recusatum(c, _glb(c,
+        ",\"materials\":[{\"normalTexture\":{\"index\":3}}],"
+        "\"textures\":[{\"source\":0}],"
+        "\"images\":[{\"bufferView\":5}]", "{\"mesh\":0}", "",
+        ",\"material\":0", "3", "", ""),
+        "not in the file");
+    _recusatum(c, _glb(c,
+        ",\"materials\":[{\"pbrMetallicRoughness\":"
+        "{\"metallicRoughnessTexture\":{\"index\":3}}}],"
+        "\"textures\":[{\"source\":0}],"
+        "\"images\":[{\"bufferView\":5}]", "{\"mesh\":0}", "",
+        ",\"material\":0", "3", "", ""),
+        "not in the file");
     /* asperitas et metallum: nitor I minus asperitatem */
     f = statua_glb_legere(_glb(c,
         ",\"materials\":[{\"pbrMetallicRoughness\":"

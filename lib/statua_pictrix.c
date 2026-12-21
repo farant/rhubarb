@@ -92,6 +92,7 @@ nomen structura {
 
 structura StatuaPictrix {
              Pictrix* pictrix;
+                 b32  sine_tabulis;  /* pictionis lucis currentis */
              Piscina* piscina;
     PictrixApparatus  plani[FACIES_NUMERUS];
     PictrixApparatus  lucidi[FACIES_NUMERUS];
@@ -256,7 +257,8 @@ _geometriam_dimittere (
 interior s32
 _texturam_tenere (
     StatuaPictrix* sp,
-    constans Imago* imago)
+    constans Imago* imago,
+               b32  gradus)
 {
     Clavis clavis;
        s32 liber = SINE_INDICE;
@@ -290,7 +292,7 @@ _texturam_tenere (
     }
     sp->texturae[liber].textura = pictrix_texturam_creare(sp->pictrix,
         "statua: textura", imago->latitudo, imago->altitudo,
-        PICTRIX_TEXTURA_RGBA8, FALSUM,
+        PICTRIX_TEXTURA_RGBA8, gradus,
         (constans i32*)(constans vacuum*)imago->pixela);
     si (sp->texturae[liber].textura.ansa == ZEPHYRUM)
     {
@@ -818,7 +820,21 @@ statua_pictrix_parare (
     }
     per (k = ZEPHYRUM; k < statua->texturarum; k++)
     {
-        in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k]);
+        /* tabula (relevum, asperitas) leniter legitur: gradus
+         * minores accipit; textura coloris pixelum proximum */
+        b32 tabula = FALSUM;
+        i32 m;
+
+        per (m = ZEPHYRUM; m < statua->materiarum; m++)
+        {
+            si (   statua->materiae[m].tabula_normalium == k + I
+                || statua->materiae[m].tabula_physica   == k + I)
+            {
+                tabula = VERUM;
+            }
+        }
+        in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
+            tabula);
         si (in->texturae[k] < ZEPHYRUM)
         {
             statua_pictrix_dimittere(sp, statua);
@@ -1026,6 +1042,24 @@ _pictionem_componere (
             pictio->texturae[0] =
                 sp->texturae[in->texturae[materia->textura]].textura;
         }
+        si (   !sp->sine_tabulis && materia->tabula_normalium
+            && in->texturae[materia->tabula_normalium - I] >= ZEPHYRUM)
+        {
+            pictio->texturae[2] = sp->texturae[in->texturae[
+                materia->tabula_normalium - I]].textura;
+            propria->tabulae[0] = materia->vis_normalium;
+        }
+        si (   !sp->sine_tabulis && materia->tabula_physica
+            && in->texturae[materia->tabula_physica - I] >= ZEPHYRUM)
+        {
+            pictio->texturae[3] = sp->texturae[in->texturae[
+                materia->tabula_physica - I]].textura;
+            propria->tabulae[1] = materia->obscuratio;
+        }
+        pictio->captores[2] = materia->repetit_s && materia->repetit_t
+            ? PICTRIX_CAPTOR_LINEARIS_REPETENS
+            : PICTRIX_CAPTOR_LINEARIS;
+        pictio->captores[3] = pictio->captores[2];
     }
     pictio->apparatus        = c->apparatus[facies];
     pictio->captores[0]      = PICTRIX_CAPTOR_PUNCTUM;
@@ -1362,7 +1396,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.08f, 0.50f, 0.52f },    /* aqua vadosa */
         { 0.02f, 0.14f, 0.26f },    /* aqua alta */
         0.0f,                       /* tempus */
-        1.0f                        /* nitor */
+        1.0f,                       /* nitor */
+        FALSUM                      /* sine_tabulis */
     };
 
     redde ORDINARIA;
@@ -1530,6 +1565,10 @@ statua_pictrix_scaenam_pingere (
     si (numeri)
     {
         *numeri = n;
+    }
+    si (sp)
+    {
+        sp->sine_tabulis = lux && lux->sine_tabulis;
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
                altitudo)

@@ -28,6 +28,7 @@ nomen structura {
     f32 color[IV];
     f32 varia[IV];
     f32 involutio[IV];
+    f32 tabulae[IV];
 } UmbratorCommunisPropria;
 
 #define UMBRATOR_PLANUS_VERTEX "vertices"
@@ -64,8 +65,8 @@ externus constans character* constans UMBRATOR_UMBROSUS_METAL;
 #define UMBRATOR_LUCIDUS_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_LUCIDUS_TRUNCI 9
-#define UMBRATOR_LUCIDUS_TEXTURAE 3
-#define UMBRATOR_LUCIDUS_CAPTORES 1
+#define UMBRATOR_LUCIDUS_TEXTURAE 15
+#define UMBRATOR_LUCIDUS_CAPTORES 5
 externus constans character* constans UMBRATOR_LUCIDUS_HLSL;
 externus constans character* constans UMBRATOR_LUCIDUS_METAL;
 

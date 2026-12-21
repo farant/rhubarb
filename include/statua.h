@@ -94,7 +94,23 @@ nomen structura {
     f32 nitor;          /* 0 .. 1: I minus asperitatem (roughness)
                          * formae GLB; 0 hebes, 1 speculum */
     f32 metallum;       /* 0 .. 1 */
+    /* TABULAE (gradus II): index in texturas PLUS I, ut ZEPHYRUM
+     * 'nulla' sit (materia vacuata tabulas non habet). Per
+     * coordinatas texturae leguntur, leniter et cum gradibus;
+     * repetuntur si repetit_s ET repetit_t, aliter ad marginem
+     * coercentur (speculatio non servatur) */
+    i32 tabula_normalium;   /* relevum: rgb normalis in spatio
+                             * tangente, viride SURSUM imaginis (ut
+                             * forma GLB) */
+    f32 vis_normalium;      /* declinatio per hoc multiplicatur
+                             * (scale formae GLB); ZEPHYRUM = plana */
+    i32 tabula_physica;     /* viride asperitas (per I minus nitorem
+                             * multiplicata), caeruleum metallum (per
+                             * metallum), rubrum obscuratio */
+    f32 obscuratio;           /* 0 .. 1: quantum rubrum tabulae lucem
+                             * ambientem minuit; ZEPHYRUM = nihil */
 } StatuaMateria;
+
 
 /* tractus triangulorum materiae unius */
 nomen structura {

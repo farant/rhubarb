@@ -9,6 +9,13 @@
 
 includere "communis.umbrator"
 
+/* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
+ * coordinatas crudas. Locus vacuus albus est: asperitas et metallum
+ * materiae tunc sola valent */
+textura2 tabula_normalium : 2;
+textura2 tabula_physica   : 3;
+captor   lenis            : 2;
+
 f3 in_lucem (f3 c)
 {
     redde misce(c / 12.92,
@@ -64,6 +71,31 @@ f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
     redde misce(1.0, summa / 9.0, ora);
 }
 
+/* RELEVUM: normalis plana n per tabulam normalium declinata. Spatium
+ * tangens ex derivatis loci et coordinatarum in schermo fit (statua
+ * tangentes non fert): t ad u crescens, b ad v crescens. Signum ex
+ * ordine derivatarum, ne conventio machinae (y sursum aut deorsum)
+ * relevum invertat. Viride tabulae SURSUM imaginis est, id est ad v
+ * decrescens: ergo b subtrahitur. */
+f3 relevum (f3 n, f3 dp1, f3 dp2, f2 d1, f2 d2, f3 r)
+{
+    f3  p2     = crux(dp2, n);
+    f3  p1     = crux(n, dp1);
+    f32 signum = scalare(n, crux(dp1, dp2)) < 0.0 ? -1.0 : 1.0;
+    f3  t      = (p2 * d1.x + p1 * d2.x) * signum;
+    f3  b      = (p2 * d1.y + p1 * d2.y) * signum;
+    f32 m      = maximum(scalare(t, t), scalare(b, b));
+    f3  q      = r * 2.0 - 1.0;
+    f32 vis    = propria.tabulae.x;
+
+    si (m <= 0.0)
+    {
+        redde n;
+    }
+    redde norma((t * (q.x * vis) - b * (q.y * vis)) / radix(m)
+        + n * q.z);
+}
+
 /* MATERIA PHYSICA (project-specs/materiae-spec.md): lux directa et
  * ambiens per asperitatem et metallum materiae. Cook-Torrance: GGX,
  * Smith-Schlick, Fresnel Schlick. 'directa' iam cosinum et umbram
@@ -72,10 +104,11 @@ f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
  * specularis: caelum et humus secundum directionem REFLEXAM (nulla
  * tabula caeli adhuc). Omnia in spatio oculi. */
 f3 physica (f3 albedo, f3 n, f3 ad_oculum, f32 incidentia,
-    f3 directa, f3 ambiens)
+    f3 directa, f3 ambiens, f3 tabula, f32 obscuratio)
 {
-    f32 asperitas = coerce(1.0 - propria.varia.z, 0.08, 1.0);
-    f32 metallum  = satura(propria.varia.w);
+    f32 asperitas = coerce((1.0 - propria.varia.z) * tabula.g,
+        0.08, 1.0);
+    f32 metallum  = satura(propria.varia.w * tabula.b);
     f32 vis       = quadrum.sol.w;
     f32 alpha     = asperitas * asperitas;
     f32 quadratum = alpha * alpha;
@@ -102,15 +135,21 @@ f3 physica (f3 albedo, f3 n, f3 ad_oculum, f32 incidentia,
     lux = (albedo * diffusa + specularis) * directa;
     lux += albedo * ambiens * (1.0 - f_ambiens * vis)
         * (1.0 - metallum * vis);
-    lux += speculum * f_ambiens * vis;
+    lux += speculum * f_ambiens * (vis * obscuratio);
     redde lux;
 }
 
 pixelum f4 pixela (Vertex v)
 {
+    f4  tn = lege(tabula_normalium, lenis, v.uv);
+    f4  tp = lege(tabula_physica, lenis, v.uv);
+    f2  d1 = derivata_x(v.uv);
+    f2  d2 = derivata_y(v.uv);
     f4  c = materia(v);
     f3  albedo = in_lucem(c.rgb) * propria.color.rgb;
     f3  n;
+    f3  plana;
+    f32 obscuratio;
     f32 m;
     f32 incidentia;
     f3  directa;
@@ -131,19 +170,28 @@ pixelum f4 pixela (Vertex v)
     {
         n = -n;
     }
+    /* umbra secundum faciem PLANAM quaeritur; lux secundum relevum */
+    plana = n;
+    si (propria.tabulae.x > 0.0)
+    {
+        n = relevum(n, derivata_x(v.oculi), derivata_y(v.oculi),
+            d1, d2, tn.rgb);
+    }
     incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {
-        directa *= sol_attingit(v.oculi, n, incidentia);
+        directa *= sol_attingit(v.oculi, plana,
+            maximum(scalare(plana, quadrum.lux.xyz), 0.0));
     }
+    obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
-        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz));
+        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
     si (quadrum.sol.w <= 0.0)
     {
         redde f4(albedo * (directa + ambiens), 1.0);
     }
     redde f4(physica(albedo, n, norma(-v.oculi), incidentia,
-        directa, ambiens), 1.0);
+        directa, ambiens, tp.rgb, obscuratio), 1.0);
 }
 

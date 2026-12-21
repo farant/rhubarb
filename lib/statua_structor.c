@@ -21,7 +21,7 @@ structura StatuaStructor {
               i32  numerus;
               i32  capacitas;
     StatuaMateria  materiae[STATUA_STRUCTOR_MATERIAE_MAXIMAE];
-            Imago  texturae[STATUA_STRUCTOR_MATERIAE_MAXIMAE];
+            Imago  texturae[STATUA_STRUCTOR_MATERIAE_MAXIMAE * III];
               i32  materiarum;
               i32  texturarum;
 };
@@ -135,6 +135,80 @@ statua_structor_materia_texturae (
     m->repetit_s                         = VERUM;
     m->repetit_t                         = VERUM;
     redde (s32)s->materiarum++;
+}
+
+/* imaginem in texturas structoris copiare: index, aut -I */
+interior s32
+_tabulam_addere (
+    StatuaStructor* s,
+               s32  materia,
+    constans Imago* imago)
+{
+    memoriae_index  octeti;
+                i8* pixela;
+
+    si (   !s || materia < ZEPHYRUM || materia >= (s32)s->materiarum
+        || !imago || !imago->pixela || imago->latitudo < I
+        || imago->altitudo < I
+        || s->texturarum >= STATUA_STRUCTOR_MATERIAE_MAXIMAE * III)
+    {
+        redde -I;
+    }
+    octeti = (memoriae_index)imago->latitudo * imago->altitudo * IV;
+    pixela = (i8*)piscina_allocare(s->piscina, octeti);
+    si (!pixela)
+    {
+        redde -I;
+    }
+    memcpy(pixela, imago->pixela, octeti);
+    s->texturae[s->texturarum].pixela    = pixela;
+    s->texturae[s->texturarum].latitudo  = imago->latitudo;
+    s->texturae[s->texturarum].altitudo  = imago->altitudo;
+    si (   s->materiae[materia].textura < ZEPHYRUM
+        && !s->materiae[materia].tabula_normalium
+        && !s->materiae[materia].tabula_physica)
+    {
+        s->materiae[materia].repetit_s = VERUM;
+        s->materiae[materia].repetit_t = VERUM;
+    }
+    redde (s32)s->texturarum++;
+}
+
+b32
+statua_structor_tabulam_normalium (
+    StatuaStructor* s,
+               s32  materia,
+    constans Imago* imago,
+               f32  vis)
+{
+    s32 locus = _tabulam_addere(s, materia, imago);
+
+    si (locus < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].tabula_normalium  = (i32)locus + I;
+    s->materiae[materia].vis_normalium     = vis;
+    redde VERUM;
+}
+
+b32
+statua_structor_tabulam_physicam (
+    StatuaStructor* s,
+               s32  materia,
+    constans Imago* imago,
+               f32  obscuratio)
+{
+    s32 locus = _tabulam_addere(s, materia, imago);
+
+    si (locus < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].tabula_physica  = (i32)locus + I;
+    s->materiae[materia].obscuratio        = obscuratio < 0.0f ? 0.0f
+        : (obscuratio > 1.0f ? 1.0f : obscuratio);
+    redde VERUM;
 }
 
 b32

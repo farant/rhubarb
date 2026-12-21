@@ -43,6 +43,8 @@
  *                datum, a meridie incipiunt)
  *                Clavis n lucem SPECULAREM (nitor et metallum
  *                materiarum) tollit et reddit.
+ *                Clavis m TABULAS materiarum (relevum,
+ *                asperitas, occlusio) tollit et reddit.
  * -dies N        dies totus N secundas durat; sine -hora ab hora
  *                IX incipit
  * -liber         oculus liber ab initio (ut clavis v semel pressa):
@@ -252,6 +254,7 @@ nomen structura {
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
                     b32 sine_nitore;
+                    b32 sine_tabulis;
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
                     f32 aquae_altitudo;  /* soli generati */
@@ -549,6 +552,14 @@ _clavem_pictoris (
         cursus->sine_nitore = !cursus->sine_nitore;
         _notare(cursus, cursus->sine_nitore
             ? "nitor: nullus" : "nitor: plenus");
+        redde VERUM;
+    }
+    si (runa == 'm' || runa == 'M')
+    {
+        cursus->sine_tabulis = !cursus->sine_tabulis;
+        _notare(cursus, cursus->sine_tabulis
+            ? "tabulae materiarum: nullae"
+            : "tabulae materiarum: lectae");
         redde VERUM;
     }
     si (runa == 'o' || runa == 'O')
@@ -1878,6 +1889,7 @@ _scaenam_pingere (
         {
             lux.nitor = 0.0f;
         }
+        lux.sine_tabulis = cursus->sine_tabulis;
         si (cursus->tesserae && !cursus->scaena)
         {
             lux.aqua            = 1.0f;

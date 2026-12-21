@@ -123,6 +123,16 @@ _tabulas_addere (
         {
             materia->textura = sedes->texturae[materia->textura];
         }
+        si (materia->tabula_normalium)
+        {
+            materia->tabula_normalium = (i32)sedes->texturae[
+                materia->tabula_normalium - I] + I;
+        }
+        si (materia->tabula_physica)
+        {
+            materia->tabula_physica = (i32)sedes->texturae[
+                materia->tabula_physica - I] + I;
+        }
     }
 }
 

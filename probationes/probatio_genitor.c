@@ -267,6 +267,20 @@ _sectio_figurae (
     cortex = statua_structor_materia_texturae(s, &imago);
     folia = statua_structor_materia(s, 10.0f, 200.0f, 10.0f, FALSUM);
     CREDO_AEQUALIS_S32 (cortex, ZEPHYRUM);
+    /* tabulae: materiae sine textura utrimque repetunt; obscuratio
+     * cogitur; argumenta prava recusantur */
+    CREDO_VERUM (statua_structor_tabulam_normalium(s, folia, &imago,
+        0.5f));
+    CREDO_VERUM (statua_structor_tabulam_physicam(s, folia, &imago,
+        7.0f));
+    CREDO_VERUM (statua_structor_tabulam_physicam(s, cortex, &imago,
+        0.25f));
+    CREDO_FALSUM (statua_structor_tabulam_normalium(s, IX, &imago,
+        1.0f));
+    CREDO_FALSUM (statua_structor_tabulam_normalium(s, folia, NIHIL,
+        1.0f));
+    CREDO_FALSUM (statua_structor_tabulam_physicam(NIHIL, folia,
+        &imago, 1.0f));
     CREDO_AEQUALIS_S32 (statua_structor_materia_texturae(s, NIHIL),
         -I);
     imago.latitudo = ZEPHYRUM;
@@ -313,7 +327,19 @@ _sectio_figurae (
 
     statua = statua_structor_finire(s);
     CREDO_VERUM (statua != NIHIL);
-    CREDO_AEQUALIS_S32 ((s32)statua->texturarum, I);
+    CREDO_AEQUALIS_S32 ((s32)statua->texturarum, IV);
+    CREDO_AEQUALIS_I32 (statua->materiae[folia].tabula_normalium, II);
+    CREDO_VERUM (statua->materiae[folia].vis_normalium == 0.5f);
+    CREDO_AEQUALIS_I32 (statua->materiae[folia].tabula_physica, III);
+    CREDO_VERUM (statua->materiae[folia].obscuratio == 1.0f);
+    CREDO_VERUM (statua->materiae[folia].repetit_s);
+    CREDO_VERUM (statua->materiae[folia].repetit_t);
+    CREDO_AEQUALIS_S32 (statua->materiae[folia].textura, -I);
+    CREDO_AEQUALIS_I32 (statua->materiae[cortex].tabula_physica, IV);
+    CREDO_AEQUALIS_I32 (statua->materiae[cortex].tabula_normalium,
+        ZEPHYRUM);
+    CREDO_VERUM (statua->materiae[cortex].obscuratio == 0.25f);
+    CREDO_AEQUALIS_S32 ((s32)statua->texturae[II].pixela[V], 200);
     CREDO_AEQUALIS_S32 (statua->materiae[cortex].textura, ZEPHYRUM);
     CREDO_VERUM (statua->materiae[cortex].repetit_s);
     /* imago transcripta, non mutuata */

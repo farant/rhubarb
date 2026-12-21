@@ -224,6 +224,9 @@ nomen structura {
                          * materiae): I plena; ZEPHYRUM: nulla, et
                          * pictura eadem est ac ante materias
                          * physicas */
+    b32 sine_tabulis;   /* VERUM: tabulae materiarum (relevum,
+                         * asperitas, metallum, occlusio) non
+                         * leguntur; numeri materiae soli valent */
 } StatuaPictrixLux;
 
 /* dies serenus */

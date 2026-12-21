@@ -1350,9 +1350,11 @@ _relatum (
        StatuaMateria salva = q->materiae[ZEPHYRUM];
                  i32 valor = M;
 
-    plana.nitor                     = 0.0f;
-    q->materiae[ZEPHYRUM].nitor     = 0.0f;
-    q->materiae[ZEPHYRUM].metallum  = 0.0f;
+    plana.nitor                             = 0.0f;
+    q->materiae[ZEPHYRUM].nitor             = 0.0f;
+    q->materiae[ZEPHYRUM].metallum          = 0.0f;
+    q->materiae[ZEPHYRUM].tabula_normalium  = ZEPHYRUM;
+    q->materiae[ZEPHYRUM].tabula_physica    = ZEPHYRUM;
     _colorare(q, ZEPHYRUM, color, color, color);
     si (_lucem_pingere(s, l, I, o, &plana, NIHIL))
     {
@@ -1524,6 +1526,192 @@ _sectio_materia (
     imprimere("    supina nigra %u\n", medium);
     CREDO_MAIOR_I32(medium, ZEPHYRUM);
     CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.04f)));
+    _scaenam_claudere(&s);
+}
+
+/* TABULAE materiae (gradus II). Quadratum erectum: u cum x crescit,
+ * v cum y DECRESCIT (summum imaginis sursum). Tabulae pixeli unius,
+ * ergo valor ubique idem et lux manu computatur:
+ *   0 relevum viride (0, 0.6, 0.8): normalis ad SUMMUM imaginis
+ *   1 relevum rubrum (0.6, 0, 0.8): normalis ad u crescens
+ *   2 physica: obscuratio 0.5, asperitas 0.25, metallum I
+ *   3 physica: obscuratio 0.5, asperitas I, metallum 0.5 */
+interior vacuum
+_sectio_tabulae (
+    CredoContextus* c)
+{
+    hic_manens i8 PIXELA[IV][IV] = {
+        { 128, 204, 230, 255 },
+        { 204, 128, 230, 255 },
+        { 128, 64, 255, 255 },
+        { 128, 255, 128, 255 }
+    };
+              Scaena  s;
+              Statua* q = _statuam_parare(c, I, Z_UNUM);
+       StatuaMateria* m = &q->materiae[ZEPHYRUM];
+        StatuaLocata* l;
+    StatuaPictrixLux  lux;
+        StatuaOculus  o;
+                 i32  medium;
+                 i32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    q->texturae    = (Imago*)_locus(c, IV * magnitudo(Imago));
+    q->texturarum  = IV;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        q->texturae[k].latitudo  = I;
+        q->texturae[k].altitudo  = I;
+        q->texturae[k].pixela    = PIXELA[k];
+    }
+    m->tabula_normalium  = I;
+    m->tabula_physica    = III;
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), IV);
+    m->tabula_physica  = ZEPHYRUM;
+    m->vis_normalium   = 1.0f;
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    /* sol secundum normalem declinatam: incidentia I (plana 0.8);
+     * ex parte adversa 0.8 * 0.8 - 0.6 * 0.6 = 0.28. Imago relata
+     * (_relatum) PLANA sub eodem sole pingitur, incidentia 0.8:
+     * color eius ergo lux sperata per 0.8 divisa est (0.5 / 0.8 =
+     * 0.625; 0.14 / 0.8 = 0.175) */
+    CREDO_GRADUS("relevum viride: normalis ad summum imaginis");
+    o.lux = stereometria_vector(0.0f, 0.6f, 0.8f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    viride sursum %u", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.625f)));
+    o.lux = stereometria_vector(0.0f, -0.6f, 0.8f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere(", deorsum %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.175f)));
+
+    CREDO_GRADUS("relevum rubrum: normalis ad u crescens");
+    m->tabula_normalium  = II;
+    o.lux                = stereometria_vector(0.6f, 0.0f, 0.8f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    rubrum dextrorsum %u", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.625f)));
+    o.lux = stereometria_vector(-0.6f, 0.0f, 0.8f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere(", sinistrorsum %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.175f)));
+
+    /* vis dimidia: (0.3, 0, 0.8) normata = (0.351, 0, 0.936). Sol
+     * ex parte ADVERSA (ubi vis plurimum mutat): incidentia
+     * 0.8 * 0.936 - 0.6 * 0.351 = 0.538 (vis plena 0.28, plana
+     * 0.8); color relatus 0.538 * 0.5 / 0.8 = 0.336 */
+    CREDO_GRADUS("vis dimidia declinationem minuit; vis nulla et"
+        " commutator planam reddunt");
+    o.lux             = stereometria_vector(-0.6f, 0.0f, 0.8f);
+    m->vis_normalium  = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    vis dimidia %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux,
+        0.336f)));
+    m->vis_normalium = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_prope(MEDIUM(&s), _relatum(&s, q, l, &o, &lux,
+        0.5f)));
+    m->vis_normalium = 1.0f;
+    lux.sine_tabulis = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_prope(MEDIUM(&s), _relatum(&s, q, l, &o, &lux,
+        0.5f)));
+    lux.sine_tabulis  = FALSUM;
+
+    /* quadratum supinum desuper visum: summum imaginis nunc ad z
+     * NEGATIVUM mundi spectat, ergo normalis (0, 0.8, -0.6). Spatium
+     * oculi aliud est: relevum cum facie vertitur */
+    CREDO_GRADUS("supina: relevum cum facie vertitur");
+    m->tabula_normalium = I;
+    l[ZEPHYRUM].locatio = stereometria_rotatio_x(
+        -STEREOMETRIA_PI / 2.0f);
+    o              = _oculus(0.0f, 4.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.8f, -0.6f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    supina ad summum %u", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.625f)));
+    o.lux = stereometria_vector(0.0f, 0.8f, 0.6f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere(", ad imum %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.175f)));
+    l[ZEPHYRUM].locatio  = stereometria_identitas();
+    o                    = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum        = VERUM;
+    o.lux                = stereometria_vector(0.0f, 0.0f, 1.0f);
+    m->tabula_normalium  = ZEPHYRUM;
+
+    /* tabula physica II: asperitas materiae (I) per 0.25 tabulae:
+     * fulgor ut nitor 0.75 - 1.44. Metallum materiae ZEPHYRUM:
+     * caeruleum tabulae (I) nihil valet */
+    CREDO_GRADUS("tabula physica: asperitas per tabulam; metallum"
+        " materiae nullum manet");
+    lux.nitor          = 1.0f;
+    m->tabula_physica  = III;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    asperitas tabulae %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 1.44f)));
+    lux.sine_tabulis = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_prope(MEDIUM(&s), _relatum(&s, q, l, &o, &lux,
+        0.49f)));
+    lux.sine_tabulis = FALSUM;
+
+    /* tabula III: metallum materiae I per 0.502 tabulae: Fresnel
+     * basis 0.04 + 0.46 * 0.502 = 0.271; specularis 0.271 * 0.25;
+     * diffusa 0.5 * 0.729 * 0.498: summa 0.249 */
+    CREDO_GRADUS("tabula physica: metallum per tabulam");
+    m->metallum        = 1.0f;
+    m->tabula_physica  = IV;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    metallum tabulae %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.249f)));
+    m->metallum = 0.0f;
+
+    /* obscuratio: rubrum 0.502 lucem ambientem minuit, solem non */
+    CREDO_GRADUS("obscuratio lucem ambientem minuit, solem non");
+    lux = _lux_nulla();
+    _tria(lux.caelum, 1.0f);
+    _tria(lux.humus, 1.0f);
+    m->obscuratio = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    obscuratio plena %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.251f)));
+    m->obscuratio = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_prope(MEDIUM(&s), _relatum(&s, q, l, &o, &lux,
+        0.3755f)));
+    lux = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+    m->obscuratio = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_prope(MEDIUM(&s), _relatum(&s, q, l, &o, &lux,
+        0.5f)));
+    statua_pictrix_dimittere(s.sp, q);
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), ZEPHYRUM);
     _scaenam_claudere(&s);
 }
 
@@ -2414,6 +2602,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "coacervatio", _sectio_coacervatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lucis", _sectio_lucis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },

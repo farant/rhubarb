@@ -23,6 +23,8 @@ truncus Propria : propria {
     f4 varia;           /* x limen alpha, y emissiva, z nitor,
                          * w metallum */
     f4 involutio;
+    f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
+                         * y obscuratio */
 }
 
 textura2 imago           : 0;

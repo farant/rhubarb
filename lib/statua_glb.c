@@ -478,6 +478,72 @@ _inter_unum (
     redde x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x);
 }
 
+/* nexus texturae materiae ({"index": n}) in texturam statuae.
+ * m non NIHIL: involutio moduli in materiam scribitur. Textura
+ * sine imagine: exitus non tangitur */
+interior b32
+_nexum_legere (
+           Lector* l,
+        JsonValor* nexus,
+    StatuaMateria* m,
+              s32* exitus)
+{
+    JsonValor* texturae  = _tabulatum(l->radix, "textures");
+    JsonValor* moduli    = _tabulatum(l->radix, "samplers");
+    JsonValor* t;
+    JsonValor* modulus;
+          i32  n;
+          i32  imago;
+          i32  involutio;
+
+    si (!_naturalis(json_objectum_capere(nexus, "index"),
+        _numerus_in(texturae), &n))
+    {
+        redde _recusare(l, "a material refers to a texture that is "
+            "not in the file");
+    }
+    t = json_tabulatum_obtinere(texturae, n);
+    /* glTF: sine modulo repetitio ordinaria est */
+    si (m)
+    {
+        m->repetit_s = VERUM;
+        m->repetit_t = VERUM;
+    }
+    si (json_objectum_capere(t, "sampler"))
+    {
+        si (!_naturalis(json_objectum_capere(t, "sampler"),
+            _numerus_in(moduli), &n))
+        {
+            redde _recusare(l, "a texture refers to a sampler that "
+                "is not in the file");
+        }
+        modulus = json_tabulatum_obtinere(moduli, n);
+        si (   m && _naturalis(json_objectum_capere(modulus, "wrapS"),
+            0x10000, &involutio))
+        {
+            m->repetit_s   = involutio != INVOLUTIO_MARGO;
+            m->speculat_s  = involutio == INVOLUTIO_SPECULUM;
+        }
+        si (   m && _naturalis(json_objectum_capere(modulus, "wrapT"),
+            0x10000, &involutio))
+        {
+            m->repetit_t   = involutio != INVOLUTIO_MARGO;
+            m->speculat_t  = involutio == INVOLUTIO_SPECULUM;
+        }
+    }
+    si (!json_objectum_capere(t, "source"))
+    {
+        redde VERUM;
+    }
+    si (!_naturalis(json_objectum_capere(t, "source"), l->imaginum,
+        &imago))
+    {
+        redde _recusare(l, "a texture refers to an image that is "
+            "not in the file");
+    }
+    redde _texturam_imaginis(l, imago, exitus);
+}
+
 interior b32
 _materiam_legere (
            Lector* l,
@@ -486,15 +552,9 @@ _materiam_legere (
 {
     JsonValor* basis = json_objectum_capere(j, "pbrMetallicRoughness");
     JsonValor* nexus = json_objectum_capere(basis, "baseColorTexture");
-    JsonValor* texturae = _tabulatum(l->radix, "textures");
-    JsonValor* moduli = _tabulatum(l->radix, "samplers");
-    JsonValor* t;
-    JsonValor* modulus;
           f64  x;
           f32  emissio[III];
-          i32  n;
-          i32  imago;
-          i32  involutio;
+          s32  tabula;
 
     m->textura          = -I;
     m->color[ZEPHYRUM]  = 1.0f;
@@ -553,53 +613,82 @@ _materiam_legere (
     {
         m->limen_alpha = 0.5f;
     }
-    si (!nexus)
+    si (nexus && !_nexum_legere(l, nexus, m, &m->textura))
     {
-        redde VERUM;
+        redde FALSUM;
     }
-    si (!_naturalis(json_objectum_capere(nexus, "index"),
-        _numerus_in(texturae), &n))
+    /* tabulae: relevum, et asperitas cum metallo (et occlusione si
+     * occlusionTexture EANDEM texturam nominat). Involutio materiae
+     * ex textura coloris est; si ea deest, ex tabula prima */
+    nexus = json_objectum_capere(j, "normalTexture");
+    si (nexus)
     {
-        redde _recusare(l, "a material refers to a texture that is "
-            "not in the file");
-    }
-    t = json_tabulatum_obtinere(texturae, n);
-    /* glTF: sine modulo repetitio ordinaria est */
-    m->repetit_s = VERUM;
-    m->repetit_t = VERUM;
-    si (json_objectum_capere(t, "sampler"))
-    {
-        si (!_naturalis(json_objectum_capere(t, "sampler"),
-            _numerus_in(moduli), &n))
+        tabula = -I;
+        si (!_nexum_legere(l, nexus, m->textura < ZEPHYRUM ? m : NIHIL,
+            &tabula))
         {
-            redde _recusare(l, "a texture refers to a sampler that "
-                "is not in the file");
+            redde FALSUM;
         }
-        modulus = json_tabulatum_obtinere(moduli, n);
-        si (_naturalis(json_objectum_capere(modulus, "wrapS"),
-            0x10000, &involutio))
+        si (tabula >= ZEPHYRUM)
         {
-            m->repetit_s   = involutio != INVOLUTIO_MARGO;
-            m->speculat_s  = involutio == INVOLUTIO_SPECULUM;
-        }
-        si (_naturalis(json_objectum_capere(modulus, "wrapT"),
-            0x10000, &involutio))
-        {
-            m->repetit_t   = involutio != INVOLUTIO_MARGO;
-            m->speculat_t  = involutio == INVOLUTIO_SPECULUM;
+            m->tabula_normalium  = (i32)tabula + I;
+            m->vis_normalium     = 1.0f;
+            si (_numerus(json_objectum_capere(nexus, "scale"), &x))
+            {
+                si (!_finitus((f32)x))
+                {
+                    redde _recusare(l, "a material in the file is "
+                        "broken");
+                }
+                m->vis_normalium = (f32)x;
+            }
         }
     }
-    si (!json_objectum_capere(t, "source"))
+    nexus = json_objectum_capere(basis, "metallicRoughnessTexture");
+    si (nexus)
     {
-        redde VERUM;
+        JsonValor* obscuratio = json_objectum_capere(j,
+            "occlusionTexture");
+              f64 a;
+              f64 b;
+
+        tabula = -I;
+        si (!_nexum_legere(l, nexus,
+            m->textura < ZEPHYRUM && !m->tabula_normalium ? m : NIHIL,
+            &tabula))
+        {
+            redde FALSUM;
+        }
+        si (tabula >= ZEPHYRUM)
+        {
+            m->tabula_physica = (i32)tabula + I;
+            /* cum tabula metallum absens I est (ut forma iubet):
+             * aliter caeruleum tabulae nihil valeret */
+            si (!json_objectum_capere(basis, "metallicFactor"))
+            {
+                m->metallum = 1.0f;
+            }
+            si (   obscuratio
+                && _numerus(json_objectum_capere(obscuratio, "index"),
+                    &a)
+                && _numerus(json_objectum_capere(nexus, "index"), &b)
+                && a == b)
+            {
+                m->obscuratio = 1.0f;
+                si (_numerus(json_objectum_capere(obscuratio,
+                    "strength"), &x))
+                {
+                    si (!_finitus((f32)x))
+                    {
+                        redde _recusare(l, "a material in the file "
+                            "is broken");
+                    }
+                    m->obscuratio = _inter_unum((f32)x);
+                }
+            }
+        }
     }
-    si (!_naturalis(json_objectum_capere(t, "source"), l->imaginum,
-        &imago))
-    {
-        redde _recusare(l, "a texture refers to an image that is "
-            "not in the file");
-    }
-    redde _texturam_imaginis(l, imago, &m->textura);
+    redde VERUM;
 }
 
 interior b32
