@@ -4,6 +4,8 @@
  *       genitor parametra TITULUS
  *       genitor pingere TITULUS -o VIA.png [optiones]
  *       genitor tabula TITULUS -o VIA.png [optiones]
+ *       genitor textura GENUS -o VIA.png [optiones]
+ *       genitor textura GENUS parametra
  *
  *   enumerare  genitores omnes, unus per lineam
  *   parametra  parametra genitoris: titulus, fines, ordinarius,
@@ -12,6 +14,13 @@
  *              personae) ad mensuram
  *   tabula     tabula: ordo per tempus anni (ver, aestas, autumnus,
  *              hiems), columna per semen (-semen N et sequentia)
+ *
+ *   textura    texturam materiae genitam (textura_genita.h; genus
+ *              'lapis') in plagulam unam pingit: supra color,
+ *              relevum, tabula physica; infra tegulae III x II
+ *              luce obliqua illustratae (suturae et repetitio
+ *              apparent). -par, -semen ut supra; -latitudo P
+ *              latus tegulae (potentia binarii, ordinarium CCLVI)
  *
  *   -o VIA          plagula PNG scribenda
  *   -semen N        semen (ordinarium 0)
@@ -40,6 +49,7 @@
 #include "stereometria.h"
 #include "genitor.h"
 #include "genitores.h"
+#include "textura_genita.h"
 #include "provenientia.h"
 #include <math.h>
 #include <stdio.h>
@@ -76,7 +86,11 @@ _usus (vacuum)
         " [-altitudo P]\n"
         "      genitor tabula TITULUS -o VIA.png [-semen N]"
         " [-columnae N]\n"
-        "                [-par T=V]... [-gyrus G]\n");
+        "                [-par T=V]... [-gyrus G]\n"
+        "      genitor textura GENUS -o VIA.png [-semen N]"
+        " [-par T=V]...\n"
+        "                [-latitudo P]\n"
+        "      genitor textura GENUS parametra\n");
     redde II;
 }
 
@@ -470,6 +484,183 @@ _tabulam_pingere (
     redde VERUM;
 }
 
+
+/* ==================================================
+ * Textura materiae
+ * ================================================== */
+
+/* tegulae luce obliqua illustratae: lux ex sinistra superiore,
+ * oculus desuper. Aestimatio ad spectandum, non pictor ludi */
+interior vacuum
+_texturam_illustrare (
+    constans TexturaGenita* t,
+                     Imago* imago,
+                       i32  x0,
+                       i32  y0,
+                       i32  latitudo,
+                       i32  altitudo)
+{
+    constans f32 lux[III]    = { -0.50f, 0.50f, 0.707f };
+    constans f32 media[III]  = { -0.2706f, 0.2706f, 0.9239f };
+             i32 latus       = t->color.latitudo;
+             i32 x;
+             i32 y;
+
+    per (y = ZEPHYRUM; y < altitudo; y++)
+    {
+        per (x = ZEPHYRUM; x < latitudo; x++)
+        {
+            memoriae_index fons = ((memoriae_index)(y % latus)
+                * latus + (x % latus)) * IV;
+              constans i8* c = &t->color.pixela[fons];
+              constans i8* n = &t->normales.pixela[fons];
+              constans i8* f = &t->physica.pixela[fons];
+                       i8* p = &imago->pixela[
+                           ((memoriae_index)(y0 + y) * imago->latitudo
+                           + (x0 + x)) * IV];
+                       f32 nx = (f32)n[ZEPHYRUM] / 127.5f - 1.0f;
+                       f32 ny = (f32)n[I] / 127.5f - 1.0f;
+                       f32 n_z = (f32)n[II] / 127.5f - 1.0f;
+                       f32 asper = (f32)f[I] / 255.0f;
+                       f32 obscuratio = (f32)f[ZEPHYRUM] / 255.0f;
+                       f32 nl = nx * lux[ZEPHYRUM] + ny * lux[I]
+                           + n_z * lux[II];
+                       f32 n_h = nx * media[ZEPHYRUM]
+                           + ny * media[I] + n_z * media[II];
+                       f32 fulgor;
+                       i32 k;
+
+            nl   = nl < 0.0f ? 0.0f : nl;
+            n_h  = n_h < 0.0f ? 0.0f : n_h;
+            fulgor  = (1.0f - asper) * (f32)pow((duplex)n_h,
+                (duplex)(4.0f + 60.0f * (1.0f - asper)
+                    * (1.0f - asper)));
+            per (k = ZEPHYRUM; k < III; k++)
+            {
+                f32 v = (f32)c[k] * (0.30f * obscuratio + 0.95f * nl)
+                    + 255.0f * 0.6f * fulgor;
+
+                p[k] = (i8)(v > 255.0f ? 255.0f : v);
+            }
+            p[III] = CCLV;
+        }
+    }
+}
+
+interior vacuum
+_imaginem_ponere (
+    constans Imago* fons,
+             Imago* imago,
+               i32  x0)
+{
+    i32 y;
+
+    per (y = ZEPHYRUM; y < fons->altitudo; y++)
+    {
+        memcpy(&imago->pixela[((memoriae_index)y * imago->latitudo
+            + x0) * IV], &fons->pixela[(memoriae_index)y
+            * fons->latitudo * IV],
+            (memoriae_index)fons->latitudo * IV);
+    }
+}
+
+interior s32
+_texturam_agere (
+    constans Optiones* o,
+                  b32  parametra_sola)
+{
+    constans TexturaGenitaParametrum* parametra;
+                TexturaGenitaPetitio  petitio;
+                       TexturaGenita  t;
+                               Imago  imago;
+                             Piscina* piscina;
+                                 s32  genus;
+                                 i32  numerus;
+                                 i32  k;
+                                 i32  n;
+                                 b32  bene;
+
+    genus = textura_genita_genus_invenire(o->titulus);
+    si (genus < ZEPHYRUM)
+    {
+        fprintf(stderr, "genitor: genus texturae ignotum: %s\n",
+            o->titulus ? o->titulus : "(nullum)");
+        redde II;
+    }
+    parametra = textura_genita_parametra((i32)genus, &numerus);
+    si (parametra_sola)
+    {
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            fprintf(stdout, "%s\t0\t1\t%g\t%s\n", parametra[k].titulus,
+                (duplex)parametra[k].initialis,
+                parametra[k].descriptio);
+        }
+        redde ZEPHYRUM;
+    }
+    si (!o->exitus)
+    {
+        redde _usus();
+    }
+    textura_genita_ordinaria((i32)genus, &petitio);
+    petitio.semen = o->semen;
+    si (o->latitudo > ZEPHYRUM)
+    {
+        petitio.latus = o->latitudo;
+    }
+    per (k = ZEPHYRUM; k < o->parium; k++)
+    {
+        constans character* signum = strchr(o->paria[k], '=');
+
+        per (n = ZEPHYRUM; signum && n < numerus; n++)
+        {
+            memoriae_index longitudo = strlen(parametra[n].titulus);
+
+            si (   (memoriae_index)(signum - o->paria[k]) == longitudo
+                && strncmp(o->paria[k], parametra[n].titulus,
+                    longitudo) == ZEPHYRUM)
+            {
+                petitio.valores[n] = (f32)atof(signum + I);
+                frange;
+            }
+        }
+        si (!signum || n == numerus)
+        {
+            fprintf(stderr, "genitor: parametrum pravum: %s\n",
+                o->paria[k]);
+            redde II;
+        }
+    }
+    piscina = piscina_generare_dynamicum("genitor",
+        (memoriae_index)64 * MXXIV * MXXIV);
+    si (!piscina)
+    {
+        fprintf(stderr, "genitor: memoria deest\n");
+        redde I;
+    }
+    bene = textura_genita_generare(&petitio, piscina, &t)
+        && _imaginem_parare(&imago, petitio.latus * III,
+            petitio.latus * III, piscina);
+    si (!bene)
+    {
+        fprintf(stderr, "genitor: textura generari non potuit"
+            " (latus potentia binarii inter %d et %d)\n",
+            TEXTURA_GENITA_LATUS_MINIMUM,
+            TEXTURA_GENITA_LATUS_MAXIMUM);
+    }
+    alioquin
+    {
+        _imaginem_ponere(&t.color, &imago, ZEPHYRUM);
+        _imaginem_ponere(&t.normales, &imago, petitio.latus);
+        _imaginem_ponere(&t.physica, &imago, petitio.latus * II);
+        _texturam_illustrare(&t, &imago, ZEPHYRUM, petitio.latus,
+            petitio.latus * III, petitio.latus * II);
+        bene = _scribere(&imago, o->exitus, piscina);
+    }
+    piscina_destruere(piscina);
+    redde bene ? ZEPHYRUM : I;
+}
+
 interior vacuum
 _parametra_imprimere (
     constans Genitor* g)
@@ -495,6 +686,7 @@ principale (
     constans Genitor* g;
              Piscina* piscina;
                  b32  bene;
+                 b32  parametra_sola;
                  i32  k;
 
     si (provenientia_respondere((s32)argc, argv,
@@ -502,7 +694,11 @@ principale (
     {
         redde ZEPHYRUM;
     }
-    si (!_optiones_legere(argc, argv, &o))
+    /* 'textura GENUS parametra': verbum ultimum optio non est */
+    parametra_sola = argc == IV
+        && strcmp(argv[I], "textura") == ZEPHYRUM
+        && strcmp(argv[III], "parametra") == ZEPHYRUM;
+    si (!_optiones_legere(parametra_sola ? III : argc, argv, &o))
     {
         redde _usus();
     }
@@ -514,6 +710,10 @@ principale (
                 genitores_index(k)->descriptio);
         }
         redde ZEPHYRUM;
+    }
+    si (strcmp(o.imperium, "textura") == ZEPHYRUM)
+    {
+        redde _texturam_agere(&o, parametra_sola);
     }
     g = genitores_invenire(o.titulus);
     si (!g)

@@ -14,6 +14,8 @@
 #include "genitor.h"
 #include "genitores.h"
 #include "genitor_betula.h"
+#include "genitor_lapis.h"
+#include "textura_genita.h"
 #include <string.h>
 
 interior Piscina*
@@ -679,6 +681,174 @@ _sectio_betula (
     piscina_destruere(piscina);
 }
 
+/* fines verticum statuae secundum axem (0 x, 1 y, 2 z) */
+interior vacuum
+_fines_axis (
+    constans Statua* s,
+                i32  axis,
+                f32* imum,
+                f32* summum)
+{
+    i32 k;
+
+    *imum    = 1000.0f;
+    *summum  = -1000.0f;
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+        f32 v = s->positiones[k * III + axis];
+
+        *imum    = v < *imum ? v : *imum;
+        *summum  = v > *summum ? v : *summum;
+    }
+}
+
+interior vacuum
+_sectio_lapis (
+    CredoContextus* c)
+{
+                    constans Genitor* g        = genitor_lapis();
+                             Piscina* piscina  = _piscina();
+    constans TexturaGenitaParametrum* parametra;
+                      GenitorPetitio  p;
+                              Statua* s;
+                              Statua* iterum;
+                              Statua* alia;
+                                 i32  numerus;
+                                 i32  k;
+                                 f32  imum;
+                                 f32  summum;
+                                 f32  u_imum;
+                                 f32  u_summum;
+                                 s32  altitudo;
+                                 s32  latitudo;
+                                 s32  crassitudo;
+                                 s32  tegula;
+                                 s32  eminentia;
+                                 s32  claritas;
+
+    (vacuum)c;
+    CREDO_VERUM (genitores_invenire("lapis") == g);
+    /* parametra texturae PRIMA sunt, eodem ordine, titulo et valore
+     * initiali quo textura_genita ea declarat (genitor valores recta
+     * tradit) */
+    parametra = textura_genita_parametra(TEXTURA_GENITA_LAPIS,
+        &numerus);
+    CREDO_NECESSE (parametra != NIHIL
+        && g->parametrorum >= numerus + V);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        CREDO_VERUM (strcmp(g->parametra[k].titulus,
+            parametra[k].titulus) == ZEPHYRUM);
+        CREDO_VERUM (strcmp(g->parametra[k].descriptio,
+            parametra[k].descriptio) == ZEPHYRUM);
+        CREDO_F32_PROXIMUS (g->parametra[k].initialis,
+            parametra[k].initialis, 0.00001f);
+        CREDO_F32_PROXIMUS (g->parametra[k].minimum, 0.0f, 0.00001f);
+        CREDO_F32_PROXIMUS (g->parametra[k].maximum, 1.0f, 0.00001f);
+    }
+    altitudo    = genitor_parametrum_invenire(g, "altitudo");
+    latitudo    = genitor_parametrum_invenire(g, "latitudo");
+    crassitudo  = genitor_parametrum_invenire(g, "crassitudo");
+    tegula      = genitor_parametrum_invenire(g, "tegula");
+    eminentia   = genitor_parametrum_invenire(g, "eminentia");
+    claritas    = genitor_parametrum_invenire(g, "claritas");
+    CREDO_NECESSE (altitudo >= ZEPHYRUM && latitudo >= ZEPHYRUM
+        && crassitudo >= ZEPHYRUM && tegula >= ZEPHYRUM
+        && eminentia >= ZEPHYRUM && claritas >= ZEPHYRUM);
+
+    genitor_petitio_ordinaria(g, &p);
+    p.semen                = IV;
+    p.valores[altitudo]    = 6.0f;
+    p.valores[latitudo]    = 8.0f;
+    p.valores[crassitudo]  = 2.0f;
+    p.valores[tegula]      = 4.0f;
+    p.valores[eminentia]   = 1.5f;
+    s                      = genitor_gignere(g, &p, piscina);
+    iterum                 = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (s != NIHIL && iterum != NIHIL);
+    CREDO_VERUM (_statuae_aequales(s, iterum));
+    /* quinque facies (fundus deest), materia una cum tribus
+     * imaginibus: color, relevum, tabula physica */
+    CREDO_AEQUALIS_I32 (s->indicum, XXX);
+    CREDO_AEQUALIS_I32 (s->materiarum, I);
+    CREDO_AEQUALIS_I32 (s->texturarum, III);
+    CREDO_AEQUALIS_S32 (s->materiae[ZEPHYRUM].textura, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (s->materiae[ZEPHYRUM].tabula_normalium, II);
+    CREDO_AEQUALIS_I32 (s->materiae[ZEPHYRUM].tabula_physica, III);
+    CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].vis_normalium, 1.5f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].obscuratio, 1.0f,
+        0.0001f);
+    CREDO_VERUM (s->materiae[ZEPHYRUM].repetit_s
+        && s->materiae[ZEPHYRUM].repetit_t);
+    CREDO_AEQUALIS_I32 (s->texturae[ZEPHYRUM].latitudo, CCLVI);
+    /* mensurae: pes sub humo, summum in altitudine */
+    _fines_axis(s, ZEPHYRUM, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -4.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 4.0f, 0.0001f);
+    _fines_axis(s, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -0.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 6.0f, 0.0001f);
+    _fines_axis(s, II, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 1.0f, 0.0001f);
+    /* textura secundum locum mundi: u ab (x + z) / tegula, ergo
+     * -(4 + 1) / 4 .. (4 + 1) / 4; v ab -y / tegula in lateribus
+     * (-1.5 .. 0.125) et z / tegula in summo */
+    u_imum    = 1000.0f;
+    u_summum  = -1000.0f;
+    imum      = 1000.0f;
+    summum    = -1000.0f;
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+        f32 u = s->coordinatae[k * II];
+        f32 v = s->coordinatae[k * II + I];
+
+        u_imum    = u < u_imum ? u : u_imum;
+        u_summum  = u > u_summum ? u : u_summum;
+        imum      = v < imum ? v : imum;
+        summum    = v > summum ? v : summum;
+    }
+    CREDO_F32_PROXIMUS (u_imum, -1.25f, 0.0001f);
+    CREDO_F32_PROXIMUS (u_summum, 1.25f, 0.0001f);
+    CREDO_F32_PROXIMUS (imum, -1.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 0.25f, 0.0001f);
+    /* tegula maior: coordinatae minores (textura latior iacet) */
+    p.valores[tegula]  = 8.0f;
+    alia               = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    u_summum = -1000.0f;
+    per (k = ZEPHYRUM; k < alia->verticum; k++)
+    {
+        u_summum = alia->coordinatae[k * II] > u_summum
+            ? alia->coordinatae[k * II] : u_summum;
+    }
+    CREDO_F32_PROXIMUS (u_summum, 0.625f, 0.0001f);
+    p.valores[tegula] = 4.0f;
+    /* parametrum texturae texturam mutat, formam non */
+    p.valores[claritas]  = 1.0f;
+    alia                 = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    CREDO_VERUM (memcmp(alia->texturae[ZEPHYRUM].pixela,
+        s->texturae[ZEPHYRUM].pixela,
+        (memoriae_index)CCLVI * CCLVI * IV) != ZEPHYRUM);
+    /* semen aliud, textura alia */
+    genitor_petitio_ordinaria(g, &p);
+    p.semen  = V;
+    alia     = genitor_gignere(g, &p, piscina);
+    genitor_petitio_ordinaria(g, &p);
+    p.semen  = IV;
+    s        = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL && s != NIHIL);
+    CREDO_VERUM (memcmp(alia->texturae[I].pixela,
+        s->texturae[I].pixela, (memoriae_index)CCLVI * CCLVI * IV)
+        != ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "structor", _sectio_structor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figurae", _sectio_figurae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -687,6 +857,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

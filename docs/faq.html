@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1975 questions in 472 units · quomodo 1036 · quid 284 · possumne 385 · cur 270</p>
+<p class="nota">1976 questions in 472 units · quomodo 1037 · quid 284 · possumne 385 · cur 270</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -176,7 +176,7 @@
 <li><a href="#gabc_compositio">gabc_compositio</a> <span class="nota">3</span></li>
 <li><a href="#gabc_pictura">gabc_pictura</a> <span class="nota">2</span></li>
 <li><a href="#gabc_visus">gabc_visus</a> <span class="nota">2</span></li>
-<li><a href="#genitor">genitor</a> <span class="nota">3</span></li>
+<li><a href="#genitor">genitor</a> <span class="nota">4</span></li>
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
 <li><a href="#git">git</a> <span class="nota">4</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
@@ -2579,6 +2579,8 @@
 <div class="responsum">bin/genitor pingere betula -o out.png -semen 3 -tempus 2 -par altitudo=12 paints one model with a post two units tall (a character's height) for scale. bin/genitor tabula betula -o out.png paints a sheet: one row per season, one column per seed. bin/genitor parametra betula prints the parameter table. In code: genitor_petitio_ordinaria fills a request with the initial values, genitor_valorem_ponere changes one (clamped to its range), genitor_gignere builds the model.<br><span class="nota">symbolum <code>genitor_petitio_ordinaria</code> <code>genitor_valorem_ponere</code> <code>genitor_parametrum_invenire</code></span></div></li>
 <li id="genitor-3"><span class="status">cur</span>why is the season an input of every generator and not one of its parameters?
 <div class="responsum">A saved configuration (parameters and seed) is one tree; the world asks for its spring, summer, autumn and winter forms. So tempus_anni sits beside the seed in the request: 0 spring, 1 summer, 2 autumn, 3 winter, and a fraction is the transition to the next season (3.5 is between winter and spring). genitor_temporum_pondera turns it into four blend weights. A generator should draw its structural random numbers from a stream that does not depend on the season, so the trunk and branches stay the same all year (the birch does this).<br><span class="nota">symbolum <code>GenitorPetitio</code> <code>genitor_temporum_pondera</code> <code>genitor_tempus_cogere</code> <code>GENITOR_HIEMS</code></span></div></li>
+<li id="genitor-4"><span class="status">quomodo</span>how do I generate a stone texture with relief and roughness maps, and see it?
+<div class="responsum">textura_genita_ordinaria fills a request with the default knobs (nine values 0 .. 1, a seed, a side length that is a power of two); textura_genita_generare returns three tiling images: colour, normal map and physical map (red occlusion, green roughness, blue metal). Hand them to statua_structor_materia_texturae, statua_structor_tabulam_normalium and statua_structor_tabulam_physicam. The arithmetic is integer only, so the same request gives the same bytes on every machine. To look: bin/genitor textura lapis -o X.png -par strata=0.8 writes the maps and a lit tiled preview; bin/genitor textura lapis parametra lists the knobs. In the game: ambulator -genitor lapis -mundus rupes shows the material on a cliff-sized wall, and the parameter panel changes the knobs live.<br><span class="nota">symbolum <code>textura_genita_generare</code> <code>textura_genita_ordinaria</code> <code>TexturaGenitaPetitio</code> <code>TexturaGenita</code> <code>genitor_lapis</code> · via <a href="../lib/textura_genita.worklog.md"><code>lib/textura_genita.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="genitor_scaena">genitor_scaena</h2>

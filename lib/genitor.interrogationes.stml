@@ -43,4 +43,23 @@
       branches stay the same all year (the birch does this).</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate a stone texture with relief and roughness maps, and see it?
+    <responsum symbolum="textura_genita_generare textura_genita_ordinaria TexturaGenitaPetitio TexturaGenita genitor_lapis" via="lib/textura_genita.worklog.md">textura_genita_ordinaria
+      fills a request with the default knobs (nine values 0 .. 1,
+      a seed, a side length that is a power of two);
+      textura_genita_generare returns three tiling images: colour,
+      normal map and physical map (red occlusion, green roughness,
+      blue metal). Hand them to statua_structor_materia_texturae,
+      statua_structor_tabulam_normalium and
+      statua_structor_tabulam_physicam. The arithmetic is integer
+      only, so the same request gives the same bytes on every
+      machine. To look: bin/genitor textura lapis -o X.png -par
+      strata=0.8 writes the maps and a lit tiled preview; bin/genitor
+      textura lapis parametra lists the knobs. In the game:
+      ambulator -genitor lapis -mundus rupes shows the material on
+      a cliff-sized wall, and the parameter panel changes the knobs
+      live.</responsum>
+  </interrogatio>
+
 </interrogationes>

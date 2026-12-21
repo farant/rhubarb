@@ -10,7 +10,8 @@
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]]
- *             [-genitor TITULUS [-tempus T] [-semen N]]
+ *             [-genitor TITULUS [-tempus T] [-semen N]
+ *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
@@ -203,9 +204,12 @@ nomen structura {
                    i32  plaga;
     constans character* genitor;    /* scaena probationis; NIHIL:
                                      * nulla */
-                   s64 tempus;     /* anni: 0 ver .. 3 hiems */
-                   s64 semen;      /* rei primae */
-                   b32 resumere;   /* statum tabellae ultimum */
+                   s64  tempus;     /* anni: 0 ver .. 3 hiems */
+                   s64  semen;      /* rei primae */
+                   b32  resumere;   /* statum tabellae ultimum */
+    constans character* mundus;    /* cum -genitor: plagula
+                                    * genitores/G/mundi/M.stml ab
+                                    * initio; NIHIL: ordinarius */
 } Optiones;
 
 nomen structura {
@@ -308,7 +312,7 @@ usum_imprimere (vacuum)
         "                [-liber]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
-        "                 [-resumere]]\n"
+        "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
         "                [-imago VIA] [-acta DIR]\n");
@@ -1054,6 +1058,14 @@ _scaenam_parare (
             (vacuum)genitor_tabella_legere(&cursus->tabella,
                 chorda_ut_cstr(status, cursus->piscina));
         }
+    }
+    si (optiones->mundus)
+    {
+        character via[PLAGULAE_VIA_MAXIMA];
+
+        sprintf(via, "genitores/%.40s/mundi/%.60s.stml", g->titulus,
+            optiones->mundus);
+        redde _scaenam_aperire(cursus, g, via);
     }
     redde _scaenam_aperire(cursus, g, NIHIL);
 }
@@ -2396,6 +2408,11 @@ _optiones_legere (
         {
             bene               = VERUM;
             optiones->genitor  = valor;
+        }
+        alioquin si (strcmp(argv[k], "-mundus") == ZEPHYRUM)
+        {
+            bene              = VERUM;
+            optiones->mundus  = valor;
         }
         alioquin si (strcmp(argv[k], "-tempus") == ZEPHYRUM)
         {

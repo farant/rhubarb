@@ -70,12 +70,19 @@ visibility, Schlick Fresnel).
    **Maps.** Texture slots for a normal map and an
    occlusion-roughness-metal map; reader reads them; derivative frame
    in the shader.
-3. **Texture generator** (pure library + picture tool): knobs and a
+3. **Texture generator.** BUILT 2026-12-21 (see lib/textura_genita.worklog.md): `textura_genita` (stone), `bin/genitor textura`, generator `lapis` on a plain block, walker `-mundus`. Original plan:
+   **Texture generator** (pure library + picture tool): knobs and a
    seed in; colour, normal and ORM maps out; same input, same bytes.
    Stone first. Knobs are generator parameters, so they appear in the
    panel and are saved in favourites.
 4. **Rock generator** in `genitores/`, shape and material knobs
-   together.
+   together. Scope widened by Fran 12-21: not only prop-sized rocks
+   but large ones that serve as cliffs, ground and climbable
+   surfaces (Assassin's Creed Origins to Valhalla), with climbing
+   mechanics to follow. So the shape step needs: UVs for arbitrary
+   surfaces (triplanar or per-face projection), large-scale variation
+   so a 30 m wall does not show the tile repeating, and geometry the
+   walking and climbing rules can query.
 
 Later, not in this round: sky reflections (the sky changes with the
 hour, so the cube must be refreshed), wetness, parallax or real

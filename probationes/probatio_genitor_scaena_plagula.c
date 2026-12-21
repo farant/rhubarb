@@ -417,10 +417,12 @@ _sectio_repositorium (
         "genitores/betula/mundi/lucus.stml",
         "genitores/betula/mundi/silva_hiemalis.stml",
         "genitores/betula/mundi/ordo.stml",
+        "genitores/lapis/mundi/rupes.stml",
         NIHIL
     };
-    Piscina* piscina = _piscina();
-        i32  k;
+    hic_manens constans i32  RES_MINIMAE[]  = { VI, VI, VI, III };
+                    Piscina* piscina        = _piscina();
+                        i32  k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; VIAE[k]; k++)
@@ -437,7 +439,7 @@ _sectio_repositorium (
         CREDO_VERUM (p.titulus[ZEPHYRUM] != '\0');
         s = genitor_scaena_struere(&p.descriptio, piscina);
         CREDO_NON_NIHIL (s);
-        CREDO_VERUM (s && genitor_scaena_res(s) >= VI);
+        CREDO_VERUM (s && genitor_scaena_res(s) >= RES_MINIMAE[k]);
     }
     piscina_destruere(piscina);
 }
