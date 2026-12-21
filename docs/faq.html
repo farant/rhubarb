@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1976 questions in 472 units · quomodo 1037 · quid 284 · possumne 385 · cur 270</p>
+<p class="nota">1977 questions in 472 units · quomodo 1038 · quid 284 · possumne 385 · cur 270</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -176,7 +176,7 @@
 <li><a href="#gabc_compositio">gabc_compositio</a> <span class="nota">3</span></li>
 <li><a href="#gabc_pictura">gabc_pictura</a> <span class="nota">2</span></li>
 <li><a href="#gabc_visus">gabc_visus</a> <span class="nota">2</span></li>
-<li><a href="#genitor">genitor</a> <span class="nota">4</span></li>
+<li><a href="#genitor">genitor</a> <span class="nota">5</span></li>
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
 <li><a href="#git">git</a> <span class="nota">4</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
@@ -2581,6 +2581,8 @@
 <div class="responsum">A saved configuration (parameters and seed) is one tree; the world asks for its spring, summer, autumn and winter forms. So tempus_anni sits beside the seed in the request: 0 spring, 1 summer, 2 autumn, 3 winter, and a fraction is the transition to the next season (3.5 is between winter and spring). genitor_temporum_pondera turns it into four blend weights. A generator should draw its structural random numbers from a stream that does not depend on the season, so the trunk and branches stay the same all year (the birch does this).<br><span class="nota">symbolum <code>GenitorPetitio</code> <code>genitor_temporum_pondera</code> <code>genitor_tempus_cogere</code> <code>GENITOR_HIEMS</code></span></div></li>
 <li id="genitor-4"><span class="status">quomodo</span>how do I generate a stone texture with relief and roughness maps, and see it?
 <div class="responsum">textura_genita_ordinaria fills a request with the default knobs (nine values 0 .. 1, a seed, a side length that is a power of two); textura_genita_generare returns three tiling images: colour, normal map and physical map (red occlusion, green roughness, blue metal). Hand them to statua_structor_materia_texturae, statua_structor_tabulam_normalium and statua_structor_tabulam_physicam. The arithmetic is integer only, so the same request gives the same bytes on every machine. To look: bin/genitor textura lapis -o X.png -par strata=0.8 writes the maps and a lit tiled preview; bin/genitor textura lapis parametra lists the knobs. In the game: ambulator -genitor lapis -mundus rupes shows the material on a cliff-sized wall, and the parameter panel changes the knobs live.<br><span class="nota">symbolum <code>textura_genita_generare</code> <code>textura_genita_ordinaria</code> <code>TexturaGenitaPetitio</code> <code>TexturaGenita</code> <code>genitor_lapis</code> · via <a href="../lib/textura_genita.worklog.md"><code>lib/textura_genita.worklog.md</code></a></span></div></li>
+<li id="genitor-5"><span class="status">quomodo</span>how do several generators share one set of parameters (a family such as granite), and how do I read a family generator's parameters?
+<div class="responsum">A GenitorFamilia (genitor.h) declares the shared parameters once, with groups, names for enumerated parameters and derived values; granitum.h is the first (GRANITUM_FAMILIA, parameters numbered as in project-specs/granitum-spec.md). A generator names its family in its Genitor record; its full series is the family's parameters first, then its own. Never read the generator's own table directly: use genitor_parametra_numerus(g) and genitor_parametrum(g, k), which give the joined series, in the same order as GenitorPetitio.valores. genitor_coetus_numerus and genitor_coetum give the groups, genitor_optio the name of an enumerated value, genitor_derivata the derived values (computed, shown read-only in the panel's last group). In the game: ambulator -genitor granitum -mundus specimina shows the three named granites; LB and RB switch the panel's group.<br><span class="nota">symbolum <code>GenitorFamilia</code> <code>genitor_parametra_numerus</code> <code>genitor_parametrum</code> <code>genitor_coetum</code> <code>genitor_optio</code> <code>genitor_derivata</code> <code>GRANITUM_FAMILIA</code> <code>genitor_granitum</code> · via <a href="../lib/genitor.worklog.md"><code>lib/genitor.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="genitor_scaena">genitor_scaena</h2>

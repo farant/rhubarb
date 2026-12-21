@@ -18,6 +18,15 @@
  * ver).
  *
  * Nihil de mundo, plagulis aut pictura scit.
+ *
+ * FAMILIA (granitum.h): copia parametrorum COMMUNIS quam plures
+ * genitores legunt (superficies, saxum, rupes eiusdem petrae).
+ * Genitor familiae parametra familiae PRIMA habet, deinde sua
+ * propria: genitor_parametra_numerus et genitor_parametrum seriem
+ * iunctam dant, et valores petitionis eodem ordine iacent. Familia
+ * parametra in COETUS dividit (visus coetum unum monstrat), nomina
+ * OPTIONUM parametris enumeratis dat, et valores DERIVATOS ex
+ * liberis computat (monstrantur, non ponuntur).
  */
 
 #ifndef GENITOR_H
@@ -50,6 +59,53 @@ nomen structura {
                                        * genitor valorem rotundat */
 } GenitorParametrum;
 
+/* coetus: series continua parametrorum sub titulo uno */
+nomen structura {
+    constans character* titulus;   /* Anglice, pro visu */
+                   i32  primum;    /* index parametri primi */
+                   i32  numerus;
+} GenitorCoetus;
+
+/* parametrum ENUMERATUM: valor integer 0 .. numerus - I, cuique
+ * nomen (minimum 0, maximum numerus - I, gradus I) */
+nomen structura {
+                             i32 parametrum;  /* index in familia */
+    constans character* constans* tituli;      /* Anglice */
+                             i32 numerus;
+} GenitorOptiones;
+
+#define GENITOR_DERIVATA_MAXIMA  XVI
+
+/* valor derivatus: ex parametris liberis computatur. Cum optionibus
+ * valor index nominis est; sine eis numerus (plerumque 0 .. 1) */
+nomen structura {
+              constans character* titulus;
+              constans character* descriptio;  /* Anglice */
+    constans character* constans* optiones;    /* aut NIHIL */
+                             i32 optionum;
+} GenitorDerivatum;
+
+/* @valores: parametra familiae, iam coacta, ordine familiae.
+ * @derivata: familia->derivatorum valores scribuntur */
+nomen vacuum (*GenitorDerivare) (
+    constans f32* valores,
+             f32* derivata);
+
+nomen structura {
+             constans character* titulus;     /* "granitum" */
+             constans character* descriptio;  /* Anglice */
+     constans GenitorParametrum* parametra;
+                            i32  parametrorum;
+         constans GenitorCoetus* coetus;      /* parametra omnia
+                                               * tegunt, ordine */
+                            i32  coetuum;
+       constans GenitorOptiones* optiones;    /* aut NIHIL */
+                            i32  optionum;
+      constans GenitorDerivatum* derivata;    /* aut NIHIL */
+                            i32  derivatorum;
+                GenitorDerivare  derivare;
+} GenitorFamilia;
+
 /* quod genitor accipit */
 nomen structura {
     f32 valores[GENITOR_PARAMETRA_MAXIMA];  /* ordine parametrorum */
@@ -66,10 +122,67 @@ nomen Statua* (*GenitorFunctio) (
 nomen structura {
              constans character* titulus;     /* "betula" */
              constans character* descriptio;  /* Anglice */
-     constans GenitorParametrum* parametra;
+     constans GenitorParametrum* parametra;   /* PROPRIA genitoris */
                             i32  parametrorum;
                  GenitorFunctio  functio;
+        constans GenitorFamilia* familia;     /* aut NIHIL */
+             constans character* coetus;      /* titulus coetus
+                                               * propriorum; familia
+                                               * sola */
 } Genitor;
+
+/* parametra familiae et propria simul (0 si NIHIL) */
+i32
+genitor_parametra_numerus (
+    constans Genitor* g);
+
+/* parametrum seriei iunctae (familiae prima); extra fines NIHIL */
+constans GenitorParametrum*
+genitor_parametrum (
+    constans Genitor* g,
+                 i32  index);
+
+/* coetus: familiae, deinde unus propriorum (si qua sunt). Genitor
+ * sine familia: 0 */
+i32
+genitor_coetus_numerus (
+    constans Genitor* g);
+
+/* Redde: FALSUM si index extra fines aut argumenta NIHIL */
+b32
+genitor_coetum (
+    constans Genitor* g,
+                 i32  index,
+       GenitorCoetus* exitus);
+
+/* nomen optionis valoris dati si parametrum enumeratum est (valor
+ * ad integrum proximum, intra optiones coactus); aliter NIHIL */
+constans character*
+genitor_optio (
+    constans Genitor* g,
+                 i32  parametrum,
+                 f32  valor);
+
+/*
+ * genitor_derivata - valores derivatos familiae ex petitione
+ * computare (parametra familiae prius coguntur)
+ *
+ * @derivata: non minus quam GENITOR_DERIVATA_MAXIMA
+ *
+ * Redde: numerus derivatorum; 0 si genitor sine familia aut familia
+ * sine derivatis
+ */
+i32
+genitor_derivata (
+           constans Genitor* g,
+    constans GenitorPetitio* petitio,
+                        f32* derivata);
+
+/* descriptio derivati; extra fines NIHIL */
+constans GenitorDerivatum*
+genitor_derivatum (
+    constans Genitor* g,
+                 i32  index);
 
 /* valores ordinarii, semen 0, aestas. Argumentum NIHIL: nihil fit */
 vacuum

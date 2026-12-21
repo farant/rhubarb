@@ -385,7 +385,7 @@ _regulam_struere (
          * formae sunt */
         sors_seminare(&varia, (i64)r->semen * (i64)M + (i64)k,
             (i64)RIVUS_DISPERSIONIS);
-        per (q = ZEPHYRUM; q < r->genitor->parametrorum
+        per (q = ZEPHYRUM; q < genitor_parametra_numerus(r->genitor)
             && q < GENITOR_PARAMETRA_MAXIMA; q++)
         {
             /* sors semper hauritur: dispersio unius parametri

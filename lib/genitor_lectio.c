@@ -193,7 +193,7 @@ genitor_lectio_parametra (
             redde genitor_lectio_recusare(causa, liber,
                 "names an unknown parameter", titulus);
         }
-        par = &g->parametra[q];
+        par = genitor_parametrum(g, (i32)q);
         si (   !genitor_lectio_numerus(causa, liber, "valor",
                 petitio->valores[q], par->minimum, par->maximum,
                 &valor)

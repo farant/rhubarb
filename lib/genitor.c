@@ -3,6 +3,103 @@
 #include <math.h>
 #include <string.h>
 
+i32
+genitor_parametra_numerus (
+    constans Genitor* g)
+{
+    si (!g)
+    {
+        redde ZEPHYRUM;
+    }
+    redde g->parametrorum
+        + (g->familia ? g->familia->parametrorum : ZEPHYRUM);
+}
+
+constans GenitorParametrum*
+genitor_parametrum (
+    constans Genitor* g,
+                 i32  index)
+{
+    i32 familiae;
+
+    si (!g)
+    {
+        redde NIHIL;
+    }
+    familiae = g->familia ? g->familia->parametrorum : ZEPHYRUM;
+    si (index < familiae)
+    {
+        redde &g->familia->parametra[index];
+    }
+    si (index - familiae < g->parametrorum)
+    {
+        redde &g->parametra[index - familiae];
+    }
+    redde NIHIL;
+}
+
+i32
+genitor_coetus_numerus (
+    constans Genitor* g)
+{
+    si (!g || !g->familia)
+    {
+        redde ZEPHYRUM;
+    }
+    redde g->familia->coetuum
+        + (g->parametrorum > ZEPHYRUM ? I : ZEPHYRUM);
+}
+
+b32
+genitor_coetum (
+    constans Genitor* g,
+                 i32  index,
+       GenitorCoetus* exitus)
+{
+    si (!g || !exitus || index >= genitor_coetus_numerus(g))
+    {
+        redde FALSUM;
+    }
+    si (index < g->familia->coetuum)
+    {
+        *exitus = g->familia->coetus[index];
+        redde VERUM;
+    }
+    exitus->titulus  = g->coetus ? g->coetus : g->descriptio;
+    exitus->primum   = g->familia->parametrorum;
+    exitus->numerus  = g->parametrorum;
+    redde VERUM;
+}
+
+constans character*
+genitor_optio (
+    constans Genitor* g,
+                 i32  parametrum,
+                 f32  valor)
+{
+    i32 k;
+
+    si (!g || !g->familia || !g->familia->optiones)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < g->familia->optionum; k++)
+    {
+        constans GenitorOptiones* o = &g->familia->optiones[k];
+
+        si (o->parametrum == parametrum && o->numerus > ZEPHYRUM)
+        {
+            /* non numerus et negativus: optio prima */
+            i32 electa = valor > 0.0f ? (i32)(valor + 0.5f)
+                : ZEPHYRUM;
+
+            redde o->tituli[electa < o->numerus ? electa
+                : o->numerus - I];
+        }
+    }
+    redde NIHIL;
+}
+
 vacuum
 genitor_petitio_ordinaria (
     constans Genitor* g,
@@ -15,10 +112,10 @@ genitor_petitio_ordinaria (
         redde;
     }
     memset(petitio, ZEPHYRUM, magnitudo(*petitio));
-    per (k = ZEPHYRUM; k < g->parametrorum
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(g)
         && k < GENITOR_PARAMETRA_MAXIMA; k++)
     {
-        petitio->valores[k] = g->parametra[k].initialis;
+        petitio->valores[k] = genitor_parametrum(g, k)->initialis;
     }
     petitio->tempus_anni = GENITOR_AESTAS;
 }
@@ -34,9 +131,10 @@ genitor_parametrum_invenire (
     {
         redde -I;
     }
-    per (k = ZEPHYRUM; k < g->parametrorum; k++)
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(g); k++)
     {
-        si (strcmp(g->parametra[k].titulus, titulus) == ZEPHYRUM)
+        si (strcmp(genitor_parametrum(g, k)->titulus, titulus)
+            == ZEPHYRUM)
         {
             redde (s32)k;
         }
@@ -73,12 +171,13 @@ genitor_valorem_ponere (
                  f32  valor)
 {
     si (   !g || !petitio || index < ZEPHYRUM
-        || index >= (s32)g->parametrorum
+        || index >= (s32)genitor_parametra_numerus(g)
         || index >= (s32)GENITOR_PARAMETRA_MAXIMA)
     {
         redde FALSUM;
     }
-    petitio->valores[index] = _cogere(&g->parametra[index], valor);
+    petitio->valores[index] = _cogere(
+        genitor_parametrum(g, (i32)index), valor);
     redde VERUM;
 }
 
@@ -90,14 +189,15 @@ genitor_valorem_gradi (
                  s32  gradus)
 {
     si (   !g || !petitio || index < ZEPHYRUM
-        || index >= (s32)g->parametrorum
+        || index >= (s32)genitor_parametra_numerus(g)
         || index >= (s32)GENITOR_PARAMETRA_MAXIMA)
     {
         redde FALSUM;
     }
     redde genitor_valorem_ponere(g, petitio, index,
         petitio->valores[index]
-            + (f32)gradus * g->parametra[index].gradus);
+            + (f32)gradus
+                * genitor_parametrum(g, (i32)index)->gradus);
 }
 
 f32
@@ -146,14 +246,14 @@ genitor_gignere (
                i32 k;
 
     si (   !g || !petitio || !piscina || !g->functio
-        || g->parametrorum > GENITOR_PARAMETRA_MAXIMA)
+        || genitor_parametra_numerus(g) > GENITOR_PARAMETRA_MAXIMA)
     {
         redde NIHIL;
     }
     coacta = *petitio;
-    per (k = ZEPHYRUM; k < g->parametrorum; k++)
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(g); k++)
     {
-        coacta.valores[k] = _cogere(&g->parametra[k],
+        coacta.valores[k] = _cogere(genitor_parametrum(g, k),
             petitio->valores[k]);
     }
     si (coacta.semen > GENITOR_SEMEN_MAXIMUM)
@@ -162,4 +262,43 @@ genitor_gignere (
     }
     coacta.tempus_anni = genitor_tempus_cogere(petitio->tempus_anni);
     redde g->functio(&coacta, piscina);
+}
+
+i32
+genitor_derivata (
+           constans Genitor* g,
+    constans GenitorPetitio* petitio,
+                        f32* derivata)
+{
+    f32 valores[GENITOR_PARAMETRA_MAXIMA];
+    i32 k;
+
+    si (   !g || !petitio || !derivata || !g->familia
+        || !g->familia->derivare
+        || g->familia->derivatorum == ZEPHYRUM
+        || g->familia->derivatorum > GENITOR_DERIVATA_MAXIMA
+        || g->familia->parametrorum > GENITOR_PARAMETRA_MAXIMA)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < g->familia->parametrorum; k++)
+    {
+        valores[k] = _cogere(&g->familia->parametra[k],
+            petitio->valores[k]);
+    }
+    g->familia->derivare(valores, derivata);
+    redde g->familia->derivatorum;
+}
+
+constans GenitorDerivatum*
+genitor_derivatum (
+    constans Genitor* g,
+                 i32  index)
+{
+    si (   !g || !g->familia || !g->familia->derivata
+        || index >= g->familia->derivatorum)
+    {
+        redde NIHIL;
+    }
+    redde &g->familia->derivata[index];
 }

@@ -15,6 +15,8 @@
 #include "genitores.h"
 #include "genitor_betula.h"
 #include "genitor_lapis.h"
+#include "genitor_granitum.h"
+#include "granitum.h"
 #include "textura_genita.h"
 #include <string.h>
 
@@ -403,6 +405,8 @@ _sectio_petitio (
     g.parametra     = PARAMETRA;
     g.parametrorum  = II;
     g.functio       = _nihil_gignit;
+    g.familia       = NIHIL;
+    g.coetus        = NIHIL;
     memset(&p, 0x7f, magnitudo(p));
     genitor_petitio_ordinaria(&g, &p);
     CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 2.0f, 0.0001f);
@@ -518,6 +522,8 @@ _sectio_coactio (
     g.parametra     = PARAMETRA;
     g.parametrorum  = I;
     g.functio       = _petitionem_servat;
+    g.familia       = NIHIL;
+    g.coetus        = NIHIL;
     genitor_petitio_ordinaria(&g, &p);
     p.valores[ZEPHYRUM]  = 77.0f;
     p.semen              = GENITOR_SEMEN_MAXIMUM + V;
@@ -553,10 +559,11 @@ _sectio_index (
 
         CREDO_VERUM (g != NIHIL && g->functio != NIHIL);
         CREDO_VERUM (genitores_invenire(g->titulus) == g);
-        CREDO_VERUM (g->parametrorum <= GENITOR_PARAMETRA_MAXIMA);
-        per (p = ZEPHYRUM; p < g->parametrorum; p++)
+        CREDO_VERUM (genitor_parametra_numerus(g)
+            <= GENITOR_PARAMETRA_MAXIMA);
+        per (p = ZEPHYRUM; p < genitor_parametra_numerus(g); p++)
         {
-            constans GenitorParametrum* q = &g->parametra[p];
+            constans GenitorParametrum* q = genitor_parametrum(g, p);
 
             CREDO_VERUM (q->minimum < q->maximum);
             CREDO_VERUM (q->initialis >= q->minimum
@@ -734,17 +741,19 @@ _sectio_lapis (
     parametra = textura_genita_parametra(TEXTURA_GENITA_LAPIS,
         &numerus);
     CREDO_NECESSE (parametra != NIHIL
-        && g->parametrorum >= numerus + V);
+        && genitor_parametra_numerus(g) >= numerus + V);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        CREDO_VERUM (strcmp(g->parametra[k].titulus,
+        CREDO_VERUM (strcmp(genitor_parametrum(g, k)->titulus,
             parametra[k].titulus) == ZEPHYRUM);
-        CREDO_VERUM (strcmp(g->parametra[k].descriptio,
+        CREDO_VERUM (strcmp(genitor_parametrum(g, k)->descriptio,
             parametra[k].descriptio) == ZEPHYRUM);
-        CREDO_F32_PROXIMUS (g->parametra[k].initialis,
+        CREDO_F32_PROXIMUS (genitor_parametrum(g, k)->initialis,
             parametra[k].initialis, 0.00001f);
-        CREDO_F32_PROXIMUS (g->parametra[k].minimum, 0.0f, 0.00001f);
-        CREDO_F32_PROXIMUS (g->parametra[k].maximum, 1.0f, 0.00001f);
+        CREDO_F32_PROXIMUS (genitor_parametrum(g, k)->minimum, 0.0f,
+            0.00001f);
+        CREDO_F32_PROXIMUS (genitor_parametrum(g, k)->maximum, 1.0f,
+            0.00001f);
     }
     altitudo    = genitor_parametrum_invenire(g, "altitudo");
     latitudo    = genitor_parametrum_invenire(g, "latitudo");
@@ -849,6 +858,352 @@ _sectio_lapis (
     piscina_destruere(piscina);
 }
 
+/* familia: series iuncta, coetus, optiones, derivata */
+interior vacuum
+_sectio_familia (
+    CredoContextus* c)
+{
+           constans Genitor* g       = genitor_granitum();
+           constans Genitor* betula  = genitor_betula();
+    constans GenitorFamilia* f       = &GRANITUM_FAMILIA;
+              GenitorCoetus  coetus;
+             GenitorPetitio  p;
+                        f32  derivata[GENITOR_DERIVATA_MAXIMA];
+                        f32  alia[GENITOR_DERIVATA_MAXIMA];
+                        f32  summa;
+                        f32  nullus = 0.0f;
+                        i32  proximum;
+                        i32  k;
+
+    (vacuum)c;
+    /* genitor sine familia: omnia ut antea */
+    CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(betula),
+        (s32)betula->parametrorum);
+    CREDO_VERUM (genitor_parametrum(betula, ZEPHYRUM)
+        == &betula->parametra[ZEPHYRUM]);
+    CREDO_NIHIL (genitor_parametrum(betula, betula->parametrorum));
+    CREDO_AEQUALIS_S32 ((s32)genitor_coetus_numerus(betula), ZEPHYRUM);
+    CREDO_FALSUM (genitor_coetum(betula, ZEPHYRUM, &coetus));
+    CREDO_NIHIL (genitor_optio(betula, ZEPHYRUM, 1.0f));
+    genitor_petitio_ordinaria(betula, &p);
+    CREDO_AEQUALIS_S32 ((s32)genitor_derivata(betula, &p, derivata),
+        ZEPHYRUM);
+    CREDO_NIHIL (genitor_derivatum(betula, ZEPHYRUM));
+    CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(NIHIL),
+        ZEPHYRUM);
+    CREDO_NIHIL (genitor_parametrum(NIHIL, ZEPHYRUM));
+    /* genitor familiae: parametra familiae PRIMA, deinde propria */
+    CREDO_VERUM (genitores_invenire("granitum") == g);
+    CREDO_VERUM (g->familia == f);
+    CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
+        GRANITUM_PARAMETRA + III);
+    CREDO_VERUM (genitor_parametra_numerus(g)
+        <= GENITOR_PARAMETRA_MAXIMA);
+    CREDO_VERUM (genitor_parametrum(g, GRANITUM_QUARZUM)
+        == &f->parametra[GRANITUM_QUARZUM]);
+    CREDO_VERUM (genitor_parametrum(g, GRANITUM_ORAE)
+        == &f->parametra[GRANITUM_ORAE]);
+    CREDO_VERUM (genitor_parametrum(g, GRANITUM_PARAMETRA)
+        == &g->parametra[ZEPHYRUM]);
+    CREDO_VERUM (genitor_parametrum(g, GRANITUM_PARAMETRA + II)
+        == &g->parametra[II]);
+    CREDO_NIHIL (genitor_parametrum(g, GRANITUM_PARAMETRA + III));
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "quarzum"),
+        GRANITUM_QUARZUM);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "granum"),
+        GRANITUM_GRANUM);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "altitudo"),
+        GRANITUM_PARAMETRA);
+    genitor_petitio_ordinaria(g, &p);
+    CREDO_F32_PROXIMUS (p.valores[GRANITUM_ORTHOCLASIUM], 0.32f,
+        0.00001f);
+    CREDO_F32_PROXIMUS (p.valores[GRANITUM_PARAMETRA], 8.0f,
+        0.00001f);
+    /* valor proprius intra fines suos cogitur, non familiae */
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, GRANITUM_PARAMETRA + I,
+        999.0f));
+    CREDO_F32_PROXIMUS (p.valores[GRANITUM_PARAMETRA + I], 64.0f,
+        0.00001f);
+    CREDO_FALSUM (genitor_valorem_ponere(g, &p,
+        GRANITUM_PARAMETRA + III, 1.0f));
+    /* quodque parametrum familiae numerum documenti fert */
+    per (k = ZEPHYRUM; k < f->parametrorum; k++)
+    {
+        CREDO_VERUM (strncmp(f->parametra[k].descriptio, "2.", II)
+            == ZEPHYRUM);
+    }
+    /* coetus: familiae tres, deinde propria; seriem totam tegunt */
+    CREDO_AEQUALIS_S32 ((s32)genitor_coetus_numerus(g), IV);
+    proximum = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < genitor_coetus_numerus(g); k++)
+    {
+        CREDO_VERUM (genitor_coetum(g, k, &coetus));
+        CREDO_AEQUALIS_S32 ((s32)coetus.primum, (s32)proximum);
+        CREDO_VERUM (coetus.numerus > ZEPHYRUM);
+        CREDO_VERUM (coetus.titulus && coetus.titulus[ZEPHYRUM]);
+        proximum += coetus.numerus;
+    }
+    CREDO_AEQUALIS_S32 ((s32)proximum,
+        (s32)genitor_parametra_numerus(g));
+    CREDO_VERUM (genitor_coetum(g, ZEPHYRUM, &coetus));
+    CREDO_VERUM (strcmp(coetus.titulus, "2.1 mineral mix")
+        == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)coetus.numerus, GRANITUM_MINERALIA);
+    CREDO_VERUM (genitor_coetum(g, III, &coetus));
+    CREDO_VERUM (strcmp(coetus.titulus, "preview block") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)coetus.primum, GRANITUM_PARAMETRA);
+    CREDO_AEQUALIS_S32 ((s32)coetus.numerus, III);
+    CREDO_FALSUM (genitor_coetum(g, IV, &coetus));
+    CREDO_FALSUM (genitor_coetum(g, ZEPHYRUM, NIHIL));
+    /* optiones: nomen valoris proximi, intra fines coactum */
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        0.0f), "white") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        3.0f), "pink") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        2.6f), "pink") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        2.4f), "salmon") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        99.0f), "brick red") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        -3.0f), "white") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
+        nullus / nullus), "white") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_GENUS_OBSCURORUM,
+        1.0f), "hornblende") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_ORAE, 1.0f), "on")
+        == ZEPHYRUM);
+    CREDO_NIHIL (genitor_optio(g, GRANITUM_QUARZUM, 0.3f));
+    CREDO_NIHIL (genitor_optio(g, GRANITUM_PARAMETRA, 1.0f));
+    /* parametrum enumeratum: fines 0 .. numerus - I, gradus I */
+    per (k = ZEPHYRUM; k < f->optionum; k++)
+    {
+        constans GenitorParametrum* par
+            = &f->parametra[f->optiones[k].parametrum];
+
+        CREDO_F32_PROXIMUS (par->minimum, 0.0f, 0.00001f);
+        CREDO_F32_PROXIMUS (par->maximum,
+            (f32)(f->optiones[k].numerus - I), 0.00001f);
+        CREDO_F32_PROXIMUS (par->gradus, 1.0f, 0.00001f);
+    }
+    /* derivata: partes verae (summa I), classis grani, rationes */
+    genitor_petitio_ordinaria(g, &p);
+    CREDO_AEQUALIS_S32 ((s32)genitor_derivata(g, &p, derivata),
+        GRANITUM_DERIVATA);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_QUARZUM], 0.28f, 0.0001f);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_MICA], 0.02f, 0.0001f);
+    p.valores[GRANITUM_QUARZUM] = 0.40f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    summa = 0.0f;
+    per (k = ZEPHYRUM; k < GRANITUM_MINERALIA; k++)
+    {
+        summa += derivata[k];
+    }
+    CREDO_F32_PROXIMUS (summa, 1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_QUARZUM], 0.40f / 1.12f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_OBSCURA], 0.08f / 1.12f,
+        0.0001f);
+    /* petitio extra fines: derivata ex valoribus COACTIS */
+    p.valores[GRANITUM_QUARZUM] = 7.0f;
+    (vacuum)genitor_derivata(g, &p, alia);
+    CREDO_F32_PROXIMUS (alia[GRANITUM_QUARZUM], 0.40f / 1.12f,
+        0.0001f);
+    /* classis grani: fines documenti 0.04 et 0.2 pollices */
+    genitor_petitio_ordinaria(g, &p);
+    p.valores[GRANITUM_GRANUM] = 0.02f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_CLASSIS], 0.0f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_ACIES], 1.0f,
+        0.0001f);
+    p.valores[GRANITUM_GRANUM] = 0.12f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_CLASSIS], 1.0f,
+        0.0001f);
+    /* medium classis mediae: granum normale dimidium */
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_ACIES], 0.5f,
+        0.0001f);
+    p.valores[GRANITUM_GRANUM] = 0.19f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_CLASSIS], 1.0f,
+        0.0001f);
+    p.valores[GRANITUM_GRANUM] = 0.21f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_CLASSIS], 2.0f,
+        0.0001f);
+    p.valores[GRANITUM_GRANUM] = 1.0f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_ACIES], 0.0f,
+        0.0001f);
+    /* 2.4.2 rubigo: obscura sola, per fines suos */
+    p.valores[GRANITUM_OBSCURA] = 0.02f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_RUBIGO], 0.0f,
+        0.0001f);
+    /* 2.4.1 rotundatio: granum maximum sine obscuris 0.7 */
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_ROTUNDATIO], 0.7f,
+        0.0001f);
+    p.valores[GRANITUM_OBSCURA] = 0.11f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_RUBIGO], 0.5f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_ROTUNDATIO],
+        0.85f, 0.0001f);
+    p.valores[GRANITUM_OBSCURA] = 0.20f;
+    (vacuum)genitor_derivata(g, &p, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_RUBIGO], 1.0f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_ROTUNDATIO], 1.0f,
+        0.0001f);
+    /* descriptiones derivatorum */
+    CREDO_VERUM (genitor_derivatum(g, GRANITUM_DERIVATUM_CLASSIS)
+        && genitor_derivatum(g, GRANITUM_DERIVATUM_CLASSIS)->optionum
+            == III);
+    CREDO_VERUM (strcmp(genitor_derivatum(g,
+        GRANITUM_DERIVATUM_RUBIGO)->titulus, "rubigo") == ZEPHYRUM);
+    CREDO_NIHIL (genitor_derivatum(g, GRANITUM_DERIVATA));
+    CREDO_AEQUALIS_S32 ((s32)genitor_derivata(g, NIHIL, derivata),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_derivata(g, &p, NIHIL),
+        ZEPHYRUM);
+}
+
+/* granitum: color medius et moles */
+interior vacuum
+_sectio_granitum (
+    CredoContextus* c)
+{
+    constans Genitor* g        = genitor_granitum();
+             Piscina* piscina  = _piscina();
+      GenitorPetitio  p;
+              Statua* s;
+              Statua* alia;
+                 f32  v[GRANITUM_PARAMETRA];
+                 f32  color[III];
+                 f32  alter[III];
+                 f32  imum;
+                 f32  summum;
+                 i32  k;
+
+    (vacuum)c;
+    CREDO_F32_PROXIMUS (granitum_unitates(4.0f), 2.0f, 0.00001f);
+    /* minerale UNUM: color eius ipse (partes pondus per summam) */
+    memset(v, ZEPHYRUM, magnitudo(v));
+    v[GRANITUM_QUARZUM] = 0.3f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[ZEPHYRUM], 176.0f, 0.01f);
+    CREDO_F32_PROXIMUS (color[I], 178.0f, 0.01f);
+    CREDO_F32_PROXIMUS (color[II], 180.0f, 0.01f);
+    v[GRANITUM_TONUS_QUARZI] = 1.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[ZEPHYRUM], 104.0f, 0.01f);
+    CREDO_F32_PROXIMUS (color[II], 94.0f, 0.01f);
+    memset(v, ZEPHYRUM, magnitudo(v));
+    v[GRANITUM_ORTHOCLASIUM]       = 1.0f;
+    v[GRANITUM_COLOR_ORTHOCLASII]  = 4.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[ZEPHYRUM], 170.0f, 0.01f);
+    CREDO_F32_PROXIMUS (color[I], 84.0f, 0.01f);
+    CREDO_F32_PROXIMUS (color[II], 66.0f, 0.01f);
+    v[GRANITUM_COLOR_ORTHOCLASII] = 2.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[I], 160.0f, 0.01f);
+    memset(v, ZEPHYRUM, magnitudo(v));
+    v[GRANITUM_PLAGIOCLASIUM]       = 1.0f;
+    v[GRANITUM_TONUS_PLAGIOCLASII]  = 1.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[ZEPHYRUM], 140.0f, 0.01f);
+    CREDO_F32_PROXIMUS (color[II], 146.0f, 0.01f);
+    v[GRANITUM_TONUS_PLAGIOCLASII] = 0.5f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[ZEPHYRUM], 188.0f, 0.01f);
+    memset(v, ZEPHYRUM, magnitudo(v));
+    v[GRANITUM_OBSCURA] = 1.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[I], 32.0f, 0.01f);
+    v[GRANITUM_GENUS_OBSCURORUM] = 1.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[I], 38.0f, 0.01f);
+    v[GRANITUM_GENUS_OBSCURORUM] = 2.0f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[I], 35.0f, 0.01f);
+    memset(v, ZEPHYRUM, magnitudo(v));
+    v[GRANITUM_MICA] = 0.05f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[II], 190.0f, 0.01f);
+    /* mixtura duorum: medium ponderatum */
+    memset(v, ZEPHYRUM, magnitudo(v));
+    v[GRANITUM_QUARZUM] = 0.3f;
+    v[GRANITUM_OBSCURA] = 0.1f;
+    granitum_color_medius(v, color);
+    CREDO_F32_PROXIMUS (color[ZEPHYRUM], 0.75f * 176.0f + 0.25f * 36.0f,
+        0.01f);
+    /* argumenta NIHIL: nihil scribitur */
+    alter[ZEPHYRUM] = -1.0f;
+    granitum_color_medius(NIHIL, alter);
+    CREDO_F32_PROXIMUS (alter[ZEPHYRUM], -1.0f, 0.00001f);
+    granitum_color_medius(v, NIHIL);
+    /* moles: mensurae in PEDIBUS, II pedes per unitatem; materia una
+     * coloris medii, sine textura */
+    genitor_petitio_ordinaria(g, &p);
+    s = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (s != NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)s->indicum, XXX);
+    CREDO_AEQUALIS_S32 ((s32)s->materiarum, I);
+    CREDO_AEQUALIS_S32 ((s32)s->texturarum, ZEPHYRUM);
+    _fines_axis(s, ZEPHYRUM, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -2.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 2.5f, 0.0001f);
+    _fines_axis(s, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -0.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 4.0f, 0.0001f);
+    _fines_axis(s, II, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -1.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (summum, 1.5f, 0.0001f);
+    granitum_color_medius(p.valores, color);
+    /* materia colorem in luce lineari tenet: 0 .. 1, sub valore
+     * sRGB eiusdem coloris */
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        CREDO_VERUM (s->materiae[ZEPHYRUM].color[k] > 0.2f);
+        CREDO_VERUM (s->materiae[ZEPHYRUM].color[k]
+            < color[k] / 255.0f);
+    }
+    /* petra ordinaria cinerea est: canales prope pares */
+    CREDO_VERUM (color[ZEPHYRUM] - color[II] < 12.0f
+        && color[II] - color[ZEPHYRUM] < 12.0f);
+    /* parametrum familiae colorem mutat, formam non */
+    p.valores[GRANITUM_COLOR_ORTHOCLASII] = 3.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    granitum_color_medius(p.valores, alter);
+    /* roseum: rubrum manet, viride et caeruleum cadunt */
+    CREDO_VERUM (alter[ZEPHYRUM] - alter[I] > 15.0f);
+    CREDO_VERUM (alter[I] < color[I] - 10.0f);
+    CREDO_VERUM (alia->materiae[ZEPHYRUM].color[I]
+        < s->materiae[ZEPHYRUM].color[I]);
+    CREDO_VERUM (alia->materiae[ZEPHYRUM].color[ZEPHYRUM]
+        > alia->materiae[ZEPHYRUM].color[I] + 0.05f);
+    /* plura obscura: petra obscurior */
+    genitor_petitio_ordinaria(g, &p);
+    p.valores[GRANITUM_OBSCURA] = 0.20f;
+    granitum_color_medius(p.valores, alter);
+    CREDO_VERUM (alter[I] < color[I] - 10.0f);
+    /* parametrum proprium formam mutat */
+    genitor_petitio_ordinaria(g, &p);
+    p.valores[GRANITUM_PARAMETRA]  = 24.0f;
+    alia                           = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (summum, 12.0f, 0.0001f);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "structor", _sectio_structor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figurae", _sectio_figurae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -858,6 +1213,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "familia", _sectio_familia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "granitum", _sectio_granitum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -1,10 +1,11 @@
 /* genitores.c - index genitorum: vide genitores.h */
 #include "genitores.h"
 #include "genitor_betula.h"
+#include "genitor_granitum.h"
 #include "genitor_lapis.h"
 #include <string.h>
 
-#define GENITORES II
+#define GENITORES III
 
 interior constans Genitor*
 _genitor (
@@ -16,6 +17,8 @@ _genitor (
             redde genitor_betula();
         casus I:
             redde genitor_lapis();
+        casus II:
+            redde genitor_granitum();
         ordinarius:
             redde NIHIL;
     }

@@ -1,0 +1,6 @@
+<mundus titulus="three named granites (2.6)" latus="64" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="10" radius="3"/>
+  <res genitor="granitum" electum="barre" x="-9" z="-4" obstaculum="3" forma="0"/>
+  <res genitor="granitum" electum="conway" x="0" z="-4" obstaculum="3" forma="1"/>
+  <res genitor="granitum" electum="kinsman" x="9" z="-4" obstaculum="3" forma="2"/>
+</mundus>

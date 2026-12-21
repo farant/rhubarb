@@ -16,6 +16,8 @@
 #include "genitor_betula.h"
 #include "genitor_scaena.h"
 #include "genitor_tabella.h"
+#include "genitor_granitum.h"
+#include "granitum.h"
 #include <string.h>
 
 interior Piscina*
@@ -36,12 +38,12 @@ _sectio_ordines (
     (vacuum)c;
     genitor_tabella_initiare(&t, g, NIHIL);
     CREDO_AEQUALIS_S32 ((s32)genitor_tabella_ordines(&t),
-        (s32)g->parametrorum + II);
+        (s32)genitor_parametra_numerus(g) + II);
     CREDO_FALSUM (t.aperta);
     CREDO_AEQUALIS_S32 (t.electus, ZEPHYRUM);
     CREDO_AEQUALIS_S32 ((s32)t.versio, ZEPHYRUM);
     CREDO_VERUM (t.petitio.valores[ZEPHYRUM]
-        == g->parametra[ZEPHYRUM].initialis);
+        == genitor_parametrum(g, ZEPHYRUM)->initialis);
     /* clausa: nec movetur nec mutatur */
     genitor_tabella_movere(&t, I);
     CREDO_AEQUALIS_S32 (t.electus, ZEPHYRUM);
@@ -53,7 +55,8 @@ _sectio_ordines (
     /* aperta: electio circumit */
     CREDO_VERUM (genitor_tabella_commutare(&t));
     genitor_tabella_movere(&t, -I);
-    CREDO_AEQUALIS_S32 (t.electus, (s32)g->parametrorum + I);
+    CREDO_AEQUALIS_S32 (t.electus, (s32)genitor_parametra_numerus(g)
+        + I);
     genitor_tabella_movere(&t, I);
     CREDO_AEQUALIS_S32 (t.electus, ZEPHYRUM);
     genitor_tabella_movere(&t, II);
@@ -108,7 +111,8 @@ _sectio_mutatio (
     CREDO_FALSUM (genitor_tabella_mutare(&t, I));
     CREDO_AEQUALIS_S32 ((s32)t.versio, k);
     /* alii ordines non tanguntur */
-    CREDO_VERUM (t.petitio.valores[I] == g->parametra[I].initialis);
+    CREDO_VERUM (t.petitio.valores[I] == genitor_parametrum(g,
+        I)->initialis);
     /* restitutio */
     CREDO_VERUM (genitor_tabella_restituere(&t));
     CREDO_VERUM (t.petitio.valores[ZEPHYRUM] == 9.5f);
@@ -130,7 +134,7 @@ _sectio_semen_tempus (
     genitor_tabella_initiare(&t, g, NIHIL);
     (vacuum)genitor_tabella_commutare(&t);
     /* ordo seminis: I addit, circumit */
-    genitor_tabella_movere(&t, (s32)g->parametrorum);
+    genitor_tabella_movere(&t, (s32)genitor_parametra_numerus(g));
     CREDO_VERUM (genitor_tabella_mutare(&t, III));
     CREDO_AEQUALIS_S32 ((s32)t.petitio.semen, III);
     CREDO_VERUM (genitor_tabella_mutare(&t, -IV));
@@ -140,7 +144,7 @@ _sectio_semen_tempus (
     CREDO_AEQUALIS_S32 ((s32)t.petitio.semen, ZEPHYRUM);
     CREDO_FALSUM (genitor_tabella_restituere(&t));
     /* semen novum: aliud, intra fines, determinatum, quisquis ordo */
-    genitor_tabella_movere(&t, -(s32)g->parametrorum);
+    genitor_tabella_movere(&t, -(s32)genitor_parametra_numerus(g));
     CREDO_AEQUALIS_S32 ((s32)t.versio, III);
     CREDO_VERUM (genitor_tabella_semen_novare(&t));
     primum = t.petitio.semen;
@@ -166,7 +170,8 @@ _sectio_semen_tempus (
     CREDO_FALSUM (genitor_tabella_tempus_movere(&u, ZEPHYRUM));
     /* ordo temporis: mutare idem agit; restitutio aestatem dat */
     genitor_tabella_movere(&u, -I);
-    CREDO_AEQUALIS_S32 (u.electus, (s32)g->parametrorum + I);
+    CREDO_AEQUALIS_S32 (u.electus, (s32)genitor_parametra_numerus(g)
+        + I);
     CREDO_VERUM (genitor_tabella_mutare(&u, I));
     CREDO_VERUM (u.petitio.tempus_anni == (f32)GENITOR_VER);
     CREDO_VERUM (genitor_tabella_restituere(&u));
@@ -201,24 +206,29 @@ _sectio_pictura (
     CREDO_VERUM (genitor_tabella_lineam(&t, ZEPHYRUM, linea));
     CREDO_AEQUALIS_S32 ((s32)strlen(linea),
         (s32)GENITOR_TABELLA_COLUMNAE);
-    CREDO_VERUM (strncmp(linea, g->parametra[ZEPHYRUM].descriptio,
-        strlen(g->parametra[ZEPHYRUM].descriptio)) == ZEPHYRUM);
+    CREDO_VERUM (strncmp(linea, genitor_parametrum(g,
+        ZEPHYRUM)->descriptio,
+        strlen(genitor_parametrum(g, ZEPHYRUM)->descriptio))
+            == ZEPHYRUM);
     CREDO_VERUM (strncmp(linea + XXVIII, "9.50 ", V) == ZEPHYRUM);
     /* sine dispersione: spatia in fine */
     CREDO_VERUM (strcmp(linea + XXXIII, "       ") == ZEPHYRUM);
     /* passus integer sine parte fracta (trunci: 1) */
     CREDO_VERUM (genitor_tabella_lineam(&t, I, linea));
     CREDO_VERUM (strncmp(linea + XXX, " 1 ", III) == ZEPHYRUM);
-    CREDO_VERUM (genitor_tabella_lineam(&t, (s32)g->parametrorum,
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        (s32)genitor_parametra_numerus(g),
         linea));
     CREDO_VERUM (strncmp(linea, "seed ", V) == ZEPHYRUM);
     CREDO_VERUM (strncmp(linea + XXX, " 0 ", III) == ZEPHYRUM);
-    CREDO_VERUM (genitor_tabella_lineam(&t, (s32)g->parametrorum + I,
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        (s32)genitor_parametra_numerus(g) + I,
         linea));
     CREDO_VERUM (strncmp(linea, "season ", VII) == ZEPHYRUM);
     CREDO_VERUM (strncmp(linea + XXVI, "summer ", VII) == ZEPHYRUM);
     /* extra fines: vacua */
-    CREDO_FALSUM (genitor_tabella_lineam(&t, (s32)g->parametrorum + II,
+    CREDO_FALSUM (genitor_tabella_lineam(&t,
+        (s32)genitor_parametra_numerus(g) + II,
         linea));
     CREDO_AEQUALIS_S32 ((s32)linea[ZEPHYRUM], ZEPHYRUM);
     CREDO_FALSUM (genitor_tabella_lineam(&t, -I, linea));
@@ -245,7 +255,8 @@ _sectio_pictura (
             impleta++;
         }
     }
-    CREDO_AEQUALIS_S32 ((s32)textus, (s32)g->parametrorum + VI);
+    CREDO_AEQUALIS_S32 ((s32)textus, (s32)genitor_parametra_numerus(g)
+        + VI);
     CREDO_AEQUALIS_S32 ((s32)impleta, II);
     /* linea ultima (auxilium tertium) intra tabellam est, et
      * tabella linea plena longior non est */
@@ -386,7 +397,7 @@ _sectio_dispersio (
     CREDO_VERUM (t.dispersiones[I] == 0.0f);
     CREDO_FALSUM (genitor_tabella_restituere(&t));
     /* semen et tempus dispersionem non habent */
-    genitor_tabella_movere(&t, (s32)g->parametrorum - I);
+    genitor_tabella_movere(&t, (s32)genitor_parametra_numerus(g) - I);
     CREDO_FALSUM (genitor_tabella_dispersionem_mutare(&t, I));
     genitor_tabella_movere(&t, I);
     CREDO_FALSUM (genitor_tabella_dispersionem_mutare(&t, I));
@@ -420,9 +431,11 @@ _sectio_dispersio (
     CREDO_AEQUALIS_S32 ((s32)u.petitio.semen, (s32)t.petitio.semen);
     CREDO_VERUM (u.petitio.tempus_anni == 3.0f);
     CREDO_VERUM (memcmp(u.petitio.valores, t.petitio.valores,
-        (memoriae_index)g->parametrorum * magnitudo(f32)) == ZEPHYRUM);
+        (memoriae_index)genitor_parametra_numerus(g) * magnitudo(f32))
+            == ZEPHYRUM);
     CREDO_VERUM (memcmp(u.dispersiones, t.dispersiones,
-        (memoriae_index)g->parametrorum * magnitudo(f32)) == ZEPHYRUM);
+        (memoriae_index)genitor_parametra_numerus(g) * magnitudo(f32))
+            == ZEPHYRUM);
     /* fines coguntur; ignota et lineae aliae neglegenda; sine linea
      * ultima nova */
     genitor_tabella_initiare(&u, g, NIHIL);
@@ -539,14 +552,14 @@ _sectio_status_positus (
     petitio.tempus_anni        = (f32)GENITOR_VER;
     dispersiones[ZEPHYRUM]     = 1.5f;
     dispersiones[crassa]       = 1000.0f;
-    summa = (g->parametra[crassa].maximum
-        - g->parametra[crassa].minimum) * 0.5f;
+    summa = (genitor_parametrum(g, (i32)crassa)->maximum
+        - genitor_parametrum(g, (i32)crassa)->minimum) * 0.5f;
     CREDO_VERUM (genitor_tabella_statum_ponere(&t, &petitio,
         dispersiones));
     CREDO_AEQUALIS_S32 ((s32)t.versio, II);
     CREDO_VERUM (t.petitio.valores[ZEPHYRUM] == 14.0f);
     CREDO_VERUM (t.petitio.valores[crassa]
-        == g->parametra[crassa].maximum);
+        == genitor_parametrum(g, (i32)crassa)->maximum);
     CREDO_VERUM (t.dispersiones[ZEPHYRUM] == 1.5f);
     CREDO_VERUM (t.dispersiones[crassa] == summa);
     CREDO_AEQUALIS_S32 ((s32)t.petitio.semen, XLII);
@@ -575,7 +588,194 @@ _sectio_status_positus (
     CREDO_FALSUM (genitor_tabella_statum_ponere(&t, &petitio, NIHIL));
 }
 
+/* coetus: tabella genitoris familiae coetum unum monstrat */
+interior vacuum
+_sectio_coetus (
+    CredoContextus* c)
+{
+    constans Genitor* g       = genitor_granitum();
+    constans Genitor* betula  = genitor_betula();
+      GenitorTabella  t;
+      GenitorTabella  u;
+           character  linea[GENITOR_TABELLA_LINEA_MAXIMA];
+           character  textus[XVI * MXXIV];
+                 s32  visi[GENITOR_PARAMETRA_MAXIMA + II];
+                 s32  semen   = GRANITUM_PARAMETRA + III;
+                 s32  tempus  = GRANITUM_PARAMETRA + IV;
+                 s32  alta;
+                 s32  prima;
+                 i32  versio;
+                 i32  k;
+
+    (vacuum)c;
+    /* genitor sine familia: coetus nulli, ordines omnes visi */
+    genitor_tabella_initiare(&t, betula, NIHIL);
+    (vacuum)genitor_tabella_commutare(&t);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_coetus(&t), ZEPHYRUM);
+    CREDO_FALSUM (genitor_tabella_coetum_movere(&t, I));
+    CREDO_AEQUALIS_S32 (t.electus, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi),
+        (s32)genitor_tabella_ordines(&t));
+    CREDO_AEQUALIS_S32 (visi[III], III);
+    CREDO_FALSUM (genitor_tabella_lineam_coetus(&t, linea));
+    CREDO_AEQUALIS_S32 ((s32)linea[ZEPHYRUM], ZEPHYRUM);
+    CREDO_FALSUM (genitor_tabella_lineam_derivati(&t, ZEPHYRUM,
+        linea));
+    CREDO_VERUM (genitor_tabella_scribere(&t, textus, XVI * MXXIV)
+        > ZEPHYRUM);
+    CREDO_NIHIL (strstr(textus, "derivatum"));
+    /* granitum: tres coetus familiae, unus proprius, unus
+     * derivatorum */
+    genitor_tabella_initiare(&t, g, NIHIL);
+    CREDO_FALSUM (genitor_tabella_coetum_movere(&t, I));  /* clausa */
+    (vacuum)genitor_tabella_commutare(&t);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_coetus(&t), V);
+    CREDO_AEQUALIS_S32 (t.coetus, ZEPHYRUM);
+    /* coetus primus: quinque mineralia, semen, tempus */
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), VII);
+    CREDO_AEQUALIS_S32 (visi[ZEPHYRUM], GRANITUM_QUARZUM);
+    CREDO_AEQUALIS_S32 (visi[IV], GRANITUM_MICA);
+    CREDO_AEQUALIS_S32 (visi[V], semen);
+    CREDO_AEQUALIS_S32 (visi[VI], tempus);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, NIHIL), VII);
+    CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
+    CREDO_VERUM (strcmp(linea, "< 1/5 2.1 mineral mix >")
+        == ZEPHYRUM);
+    /* motus inter visos solos, circumiens */
+    genitor_tabella_movere(&t, IV);
+    CREDO_AEQUALIS_S32 (t.electus, GRANITUM_MICA);
+    genitor_tabella_movere(&t, I);
+    CREDO_AEQUALIS_S32 (t.electus, semen);
+    genitor_tabella_movere(&t, I);
+    CREDO_AEQUALIS_S32 (t.electus, tempus);
+    genitor_tabella_movere(&t, I);
+    CREDO_AEQUALIS_S32 (t.electus, GRANITUM_QUARZUM);
+    genitor_tabella_movere(&t, -I);
+    CREDO_AEQUALIS_S32 (t.electus, tempus);
+    genitor_tabella_movere(&t, -II);
+    CREDO_AEQUALIS_S32 (t.electus, GRANITUM_MICA);
+    /* coetus motus: ordo electus primus coetus novi; petitio non
+     * mutatur */
+    versio = t.versio;
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, I));
+    CREDO_AEQUALIS_S32 (t.coetus, I);
+    CREDO_AEQUALIS_S32 (t.electus, GRANITUM_COLOR_ORTHOCLASII);
+    CREDO_AEQUALIS_S32 ((s32)t.versio, (s32)versio);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), VI);
+    CREDO_AEQUALIS_S32 (visi[III], GRANITUM_GENUS_OBSCURORUM);
+    CREDO_AEQUALIS_S32 (visi[IV], semen);
+    CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
+    CREDO_VERUM (strcmp(linea, "< 2/5 2.2 colour >") == ZEPHYRUM);
+    /* parametrum enumeratum: nomen pro numero */
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        GRANITUM_COLOR_ORTHOCLASII, linea));
+    CREDO_AEQUALIS_S32 ((s32)strlen(linea), GENITOR_TABELLA_COLUMNAE);
+    CREDO_VERUM (strncmp(linea, "2.2.1 K-feldspar hue", XX)
+        == ZEPHYRUM);
+    CREDO_NON_NIHIL (strstr(linea, "  white "));
+    CREDO_VERUM (genitor_tabella_mutare(&t, III));
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        GRANITUM_COLOR_ORTHOCLASII, linea));
+    CREDO_NON_NIHIL (strstr(linea, "   pink "));
+    /* nomen breve sub valoribus stat: finis in columna XXXII */
+    CREDO_AEQUALIS_S32 ((s32)(strstr(linea, "pink") - linea),
+        XXVIII);
+    /* nomen longum columnas dispersionis quoque tenet */
+    CREDO_VERUM (genitor_tabella_mutare(&t, I));
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        GRANITUM_COLOR_ORTHOCLASII, linea));
+    CREDO_AEQUALIS_S32 ((s32)strlen(linea), GENITOR_TABELLA_COLUMNAE);
+    CREDO_VERUM (strcmp(linea + XXXI, "brick red") == ZEPHYRUM);
+    /* cum dispersione: nomen truncatum et dispersio */
+    CREDO_VERUM (genitor_tabella_dispersionem_mutare(&t, I));
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        GRANITUM_COLOR_ORTHOCLASII, linea));
+    CREDO_NON_NIHIL (strstr(linea, "brick r +-1"));
+    CREDO_AEQUALIS_S32 ((s32)strlen(linea), GENITOR_TABELLA_COLUMNAE);
+    /* parametrum non enumeratum: numerus ut antea */
+    CREDO_VERUM (genitor_tabella_lineam(&t,
+        GRANITUM_TONUS_PLAGIOCLASII, linea));
+    CREDO_NON_NIHIL (strstr(linea, "   0.30 "));
+    /* coetus derivatorum: ultimus; semen et tempus soli visi */
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, III));
+    CREDO_AEQUALIS_S32 (t.coetus, IV);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), II);
+    CREDO_AEQUALIS_S32 (visi[ZEPHYRUM], semen);
+    CREDO_AEQUALIS_S32 (t.electus, semen);
+    CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
+    CREDO_VERUM (strcmp(linea, "< 5/5 derived (read only) >")
+        == ZEPHYRUM);
+    CREDO_VERUM (genitor_tabella_lineam_derivati(&t, GRANITUM_QUARZUM,
+        linea));
+    CREDO_VERUM (strncmp(linea, "quartz share", XII) == ZEPHYRUM);
+    CREDO_NON_NIHIL (strstr(linea, "   0.28 "));
+    CREDO_AEQUALIS_S32 ((s32)strlen(linea), GENITOR_TABELLA_COLUMNAE);
+    CREDO_VERUM (genitor_tabella_lineam_derivati(&t,
+        GRANITUM_DERIVATUM_CLASSIS, linea));
+    CREDO_NON_NIHIL (strstr(linea, " medium "));
+    CREDO_VERUM (genitor_tabella_lineam_derivati(&t,
+        GRANITUM_DERIVATUM_ACIES, linea));
+    CREDO_NON_NIHIL (strstr(linea, "2.4.3 edge sharpness"));
+    CREDO_FALSUM (genitor_tabella_lineam_derivati(&t,
+        GRANITUM_DERIVATA, linea));
+    CREDO_AEQUALIS_S32 ((s32)linea[ZEPHYRUM], ZEPHYRUM);
+    /* derivata petitionem sequuntur */
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, -II));
+    CREDO_AEQUALIS_S32 (t.coetus, II);
+    CREDO_AEQUALIS_S32 (t.electus, GRANITUM_GRANUM);
+    CREDO_VERUM (genitor_tabella_mutare(&t, XX));   /* 0.08 -> 0.48 */
+    CREDO_VERUM (genitor_tabella_lineam_derivati(&t,
+        GRANITUM_DERIVATUM_CLASSIS, linea));
+    CREDO_NON_NIHIL (strstr(linea, " coarse "));
+    /* circumit utrimque */
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, III));
+    CREDO_AEQUALIS_S32 (t.coetus, ZEPHYRUM);
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, -I));
+    CREDO_AEQUALIS_S32 (t.coetus, IV);
+    /* coetus propriorum */
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, -I));
+    CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
+    CREDO_VERUM (strcmp(linea, "< 4/5 preview block >") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (t.electus, GRANITUM_PARAMETRA);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), V);
+    /* mensura eadem in omni coetu, et coetum maximum capit: titulus,
+     * linea coetus, novem derivata + semen + tempus, tres auxilii */
+    genitor_tabella_mensura(&t, I, NIHIL, &prima);
+    /* XII ordines et V lineae aliae, XI pixela quaeque, et limbi */
+    CREDO_AEQUALIS_S32 (prima, CXCIX);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        t.coetus = (s32)k;
+        genitor_tabella_mensura(&t, I, NIHIL, &alta);
+        CREDO_AEQUALIS_S32 (alta, prima);
+    }
+    genitor_tabella_initiare(&u, betula, NIHIL);
+    genitor_tabella_mensura(&u, I, NIHIL, &alta);
+    /* betula: XIII + II ordines; granitum: XI + I linea coetus */
+    CREDO_VERUM (prima < alta);
+    genitor_tabella_mensura(&t, II, NIHIL, &alta);
+    CREDO_AEQUALIS_S32 (alta, prima * II);
+    /* status scriptus derivata fert; lectus in tabellam novam
+     * valores eosdem reddit */
+    CREDO_VERUM (genitor_tabella_scribere(&t, textus, XVI * MXXIV)
+        > ZEPHYRUM);
+    CREDO_NON_NIHIL (strstr(textus, "par color_orthoclasii 4.0000"));
+    CREDO_NON_NIHIL (strstr(textus, "derivatum classis_grani 2.0000"));
+    CREDO_NON_NIHIL (strstr(textus, "derivatum pars_quarzi 0.2800"));
+    CREDO_NON_NIHIL (strstr(textus, "par altitudo 8.0000"));
+    genitor_tabella_initiare(&u, g, NIHIL);
+    CREDO_VERUM (genitor_tabella_legere(&u, textus));
+    /* textus quattuor figuras post punctum tenet */
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(g); k++)
+    {
+        CREDO_F32_PROXIMUS (u.petitio.valores[k],
+            t.petitio.valores[k], 0.0001f);
+    }
+    CREDO_VERUM (u.dispersiones[GRANITUM_COLOR_ORTHOCLASII] == 1.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "coetus", _sectio_coetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ordines", _sectio_ordines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mutatio", _sectio_mutatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semen_tempus", _sectio_semen_tempus, NIHIL, NIHIL, NIHIL,

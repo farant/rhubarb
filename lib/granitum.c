@@ -1,0 +1,228 @@
+/* granitum.c - familia graniti: vide granitum.h */
+#include "granitum.h"
+
+hic_manens constans GenitorParametrum PARAMETRA_GRANITI[
+    GRANITUM_PARAMETRA] = {
+    { "quarzum", "2.1.1 quartz", 0.20f, 0.40f, 0.28f, 0.01f },
+    { "orthoclasium", "2.1.2 K-feldspar",
+        0.20f, 0.50f, 0.32f, 0.01f },
+    { "plagioclasium", "2.1.3 plagioclase",
+        0.15f, 0.40f, 0.30f, 0.01f },
+    { "obscura", "2.1.4 dark minerals", 0.02f, 0.20f, 0.08f, 0.01f },
+    { "mica", "2.1.5 muscovite", 0.00f, 0.05f, 0.02f, 0.01f },
+    { "color_orthoclasii", "2.2.1 K-feldspar hue",
+        0.0f, 4.0f, 0.0f, 1.0f },
+    { "tonus_plagioclasii", "2.2.2 plagioclase tone",
+        0.0f, 1.0f, 0.30f, 0.05f },
+    { "tonus_quarzi", "2.2.3 quartz tone",
+        0.0f, 1.0f, 0.30f, 0.05f },
+    { "genus_obscurorum", "2.2.4 dark mineral type",
+        0.0f, 2.0f, 0.0f, 1.0f },
+    { "granum", "2.3.1 grain size (in)",
+        0.02f, 1.00f, 0.08f, 0.02f },
+    { "aequalitas", "2.3.2 grain uniformity",
+        0.0f, 1.0f, 0.80f, 0.05f },
+    { "crystalli", "2.3.3 large crystals",
+        0.0f, 0.4f, 0.0f, 0.02f },
+    { "crystalli_mensura", "2.3.4 crystal size (in)",
+        0.5f, 4.0f, 1.0f, 0.25f },
+    { "crystalli_ordo", "2.3.5 crystal alignment",
+        0.0f, 1.0f, 0.0f, 0.05f },
+    { "orae", "2.3.6 rimmed feldspars", 0.0f, 1.0f, 0.0f, 1.0f }
+};
+
+hic_manens constans GenitorCoetus COETUS_GRANITI[III] = {
+    { "2.1 mineral mix", GRANITUM_QUARZUM, GRANITUM_MINERALIA },
+    { "2.2 colour", GRANITUM_COLOR_ORTHOCLASII, IV },
+    { "2.3 texture", GRANITUM_GRANUM, VI }
+};
+
+hic_manens constans character* constans COLORES_ORTHOCLASII[V] = {
+    "white", "cream", "salmon", "pink", "brick red"
+};
+
+hic_manens constans character* constans GENERA_OBSCURORUM[III] = {
+    "biotite", "hornblende", "both"
+};
+
+hic_manens constans character* constans NON_ITA[II] = {
+    "off", "on"
+};
+
+hic_manens constans GenitorOptiones OPTIONES_GRANITI[III] = {
+    { GRANITUM_COLOR_ORTHOCLASII, COLORES_ORTHOCLASII, V },
+    { GRANITUM_GENUS_OBSCURORUM, GENERA_OBSCURORUM, III },
+    { GRANITUM_ORAE, NON_ITA, II }
+};
+
+hic_manens constans character* constans CLASSES_GRANI[III] = {
+    "fine", "medium", "coarse"
+};
+
+hic_manens constans GenitorDerivatum DERIVATA_GRANITI[
+    GRANITUM_DERIVATA] = {
+    { "pars_quarzi", "quartz share", NIHIL, ZEPHYRUM },
+    { "pars_orthoclasii", "K-feldspar share", NIHIL, ZEPHYRUM },
+    { "pars_plagioclasii", "plagioclase share", NIHIL, ZEPHYRUM },
+    { "pars_obscurorum", "dark mineral share", NIHIL, ZEPHYRUM },
+    { "pars_micae", "muscovite share", NIHIL, ZEPHYRUM },
+    { "classis_grani", "2.3.1 grain class", CLASSES_GRANI, III },
+    { "rotundatio", "2.4.1 rounding", NIHIL, ZEPHYRUM },
+    { "rubigo", "2.4.2 rust potential", NIHIL, ZEPHYRUM },
+    { "acies", "2.4.3 edge sharpness", NIHIL, ZEPHYRUM }
+};
+
+/* fines classium grani documenti (2.3.1), pollices */
+#define GRANUM_MINIMUM   0.02f
+#define GRANUM_MEDIUM    0.04f
+#define GRANUM_GROSSUM   0.20f
+#define GRANUM_MAXIMUM   1.00f
+
+interior f32
+_intra (
+    f32 valor)
+{
+    redde valor < 0.0f ? 0.0f : valor > 1.0f ? 1.0f : valor;
+}
+
+/* magnitudo grani in 0 .. 1: quaeque classis documenti tertiam
+ * partem tenet (classes logarithmice crescunt; sic sine functionibus
+ * mathematicis machinae) */
+interior f32
+_granum_normale (
+    f32 pollices)
+{
+    si (pollices < GRANUM_MEDIUM)
+    {
+        redde _intra((pollices - GRANUM_MINIMUM)
+            / (GRANUM_MEDIUM - GRANUM_MINIMUM)) / 3.0f;
+    }
+    si (pollices < GRANUM_GROSSUM)
+    {
+        redde (1.0f + (pollices - GRANUM_MEDIUM)
+            / (GRANUM_GROSSUM - GRANUM_MEDIUM)) / 3.0f;
+    }
+    redde (2.0f + _intra((pollices - GRANUM_GROSSUM)
+        / (GRANUM_MAXIMUM - GRANUM_GROSSUM))) / 3.0f;
+}
+
+interior vacuum
+_partes (
+    constans f32* valores,
+             f32  partes[GRANITUM_MINERALIA])
+{
+    f32 summa = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < GRANITUM_MINERALIA; k++)
+    {
+        summa += valores[k];
+    }
+    per (k = ZEPHYRUM; k < GRANITUM_MINERALIA; k++)
+    {
+        /* fines parametrorum summam supra 0.57 tenent */
+        partes[k] = summa > 0.0f ? valores[k] / summa : 0.2f;
+    }
+}
+
+interior vacuum
+_derivare (
+    constans f32* valores,
+             f32* derivata)
+{
+    f32 granum   = _granum_normale(valores[GRANITUM_GRANUM]);
+    f32 obscura  = _intra((valores[GRANITUM_OBSCURA] - 0.02f) / 0.18f);
+
+    _partes(valores, derivata);
+    derivata[GRANITUM_DERIVATUM_CLASSIS]
+        = valores[GRANITUM_GRANUM] < GRANUM_MEDIUM ? 0.0f
+        : valores[GRANITUM_GRANUM] < GRANUM_GROSSUM ? 1.0f : 2.0f;
+    /* 2.4.1: crescit cum grano et cum obscuris. Pondera 0.7 et 0.3
+     * aestimatio nostra est, non documenti */
+    derivata[GRANITUM_DERIVATUM_ROTUNDATIO]
+        = 0.7f * granum + 0.3f * obscura;
+    /* 2.4.2 */
+    derivata[GRANITUM_DERIVATUM_RUBIGO] = obscura;
+    /* 2.4.3: cadit cum grano */
+    derivata[GRANITUM_DERIVATUM_ACIES] = 1.0f - granum;
+}
+
+constans GenitorFamilia GRANITUM_FAMILIA = {
+    "granitum", "granite", PARAMETRA_GRANITI, GRANITUM_PARAMETRA,
+    COETUS_GRANITI, III, OPTIONES_GRANITI, III, DERIVATA_GRANITI,
+    GRANITUM_DERIVATA, _derivare
+};
+
+f32
+granitum_unitates (
+    f32 pedes)
+{
+    redde pedes / GRANITUM_PEDES_PER_UNITATEM;
+}
+
+/* colores mineralium, sRGB 0 .. 255 */
+hic_manens constans f32 ORTHOCLASIUM[V][III] = {
+    { 232.0f, 228.0f, 220.0f },   /* album */
+    { 226.0f, 210.0f, 180.0f },   /* eburneum */
+    { 222.0f, 160.0f, 130.0f },   /* salmoneum */
+    { 214.0f, 150.0f, 150.0f },   /* roseum */
+    { 170.0f, 84.0f, 66.0f }      /* latericium */
+};
+
+hic_manens constans f32 QUARZUM_CLARUM[III]
+    = { 176.0f, 178.0f, 180.0f };
+hic_manens constans f32 QUARZUM_FUMOSUM[III]
+    = { 104.0f, 98.0f, 94.0f };
+hic_manens constans f32 PLAGIOCLASIUM_ALBUM[III]
+    = { 236.0f, 236.0f, 232.0f };
+hic_manens constans f32 PLAGIOCLASIUM_CINEREUM[III]
+    = { 140.0f, 142.0f, 146.0f };
+hic_manens constans f32 NIGRUM_FOLIATUM[III]
+    = { 36.0f, 32.0f, 30.0f };
+hic_manens constans f32 NIGRUM_VIRIDE[III]
+    = { 30.0f, 38.0f, 34.0f };
+hic_manens constans f32 MICA_ALBA[III]
+    = { 200.0f, 200.0f, 190.0f };
+
+vacuum
+granitum_color_medius (
+    constans f32* valores,
+             f32  color[III])
+{
+    f32 partes[GRANITUM_MINERALIA];
+    f32 tonus_quarzi;
+    f32 tonus_plagioclasii;
+    i32 electus;
+    i32 genus;
+    i32 k;
+
+    si (!valores || !color)
+    {
+        redde;
+    }
+    _partes(valores, partes);
+    tonus_quarzi        = _intra(valores[GRANITUM_TONUS_QUARZI]);
+    tonus_plagioclasii  = _intra(valores[GRANITUM_TONUS_PLAGIOCLASII]);
+    electus = valores[GRANITUM_COLOR_ORTHOCLASII] > 0.0f
+        ? (i32)(valores[GRANITUM_COLOR_ORTHOCLASII] + 0.5f) : ZEPHYRUM;
+    electus = electus > IV ? IV : electus;
+    genus = valores[GRANITUM_GENUS_OBSCURORUM] > 0.0f
+        ? (i32)(valores[GRANITUM_GENUS_OBSCURORUM] + 0.5f) : ZEPHYRUM;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 quarzum = QUARZUM_CLARUM[k] + (QUARZUM_FUMOSUM[k]
+            - QUARZUM_CLARUM[k]) * tonus_quarzi;
+        f32 plagioclasium = PLAGIOCLASIUM_ALBUM[k]
+            + (PLAGIOCLASIUM_CINEREUM[k] - PLAGIOCLASIUM_ALBUM[k])
+                * tonus_plagioclasii;
+        f32 obscura = genus == ZEPHYRUM ? NIGRUM_FOLIATUM[k]
+            : genus == I ? NIGRUM_VIRIDE[k]
+            : (NIGRUM_FOLIATUM[k] + NIGRUM_VIRIDE[k]) * 0.5f;
+
+        color[k] = partes[GRANITUM_QUARZUM] * quarzum
+            + partes[GRANITUM_ORTHOCLASIUM] * ORTHOCLASIUM[electus][k]
+            + partes[GRANITUM_PLAGIOCLASIUM] * plagioclasium
+            + partes[GRANITUM_OBSCURA] * obscura
+            + partes[GRANITUM_MICA] * MICA_ALBA[k];
+    }
+}

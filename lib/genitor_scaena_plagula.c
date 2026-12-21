@@ -125,7 +125,7 @@ _regulam_legere (
             redde genitor_lectio_recusare(p->causa, nodus,
                 "names an unknown or unreadable favourite", titulus);
         }
-        per (q = ZEPHYRUM; q < r->genitor->parametrorum
+        per (q = ZEPHYRUM; q < genitor_parametra_numerus(r->genitor)
             && q < GENITOR_PARAMETRA_MAXIMA; q++)
         {
             r->petitio.valores[q]       = e.petitio.valores[q];
@@ -323,7 +323,7 @@ genitor_scaena_plagula_applicare (
             r->petitio.semen = petitio->semen
                 + plagula->formae_semen[k];
         }
-        per (q = ZEPHYRUM; q < g->parametrorum
+        per (q = ZEPHYRUM; q < genitor_parametra_numerus(g)
             && q < GENITOR_PARAMETRA_MAXIMA; q++)
         {
             si (plagula->fixa[k][q])

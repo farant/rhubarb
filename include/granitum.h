@@ -1,0 +1,83 @@
+/*
+ * granitum.h - familia graniti: copia parametrorum communis
+ * (genitor.h: GenitorFamilia; project-specs/granitum-spec.md,
+ * granitum-plan.md)
+ *
+ * Documentum Frani petram describit - corpus petrae, fissuras,
+ * historiam - ex qua superficies, saxa, rupes et formae terrae
+ * OMNES oriuntur. Haec familia parametra illa semel declarat, sub
+ * numeris documenti (2.1.1, 2.3.4), ut omnis genitor graniti eadem
+ * legat et configuratio electa petram unam pro omnibus describat.
+ *
+ * GRADUS I consilii: corpus petrae solum (sectio 2 documenti) -
+ * mixtura mineralium (2.1), color (2.2), textura (2.3) - et valores
+ * derivati 2.4. Sectiones ceterae gradibus sequentibus accedunt.
+ *
+ * MIXTURA: documentum partes postulat quarum summa I est. Quinque
+ * parametra PONDERA sunt intra fines documenti; partes verae
+ * (pondus per summam) derivantur et monstrantur.
+ *
+ * MENSURAE documenti pedes et pollices sunt. Unitas mundi II pedes
+ * (persona quattuor pedum II unitates alta): granitum_unitates.
+ */
+
+#ifndef GRANITUM_H
+#define GRANITUM_H
+
+/* <aedilis corpus="lib/granitum.c"/> */
+
+#include "latina.h"
+#include "genitor.h"
+
+#define GRANITUM_PEDES_PER_UNITATEM  2.0f
+
+/* parametra familiae, ordine tabulae */
+#define GRANITUM_QUARZUM             ZEPHYRUM  /* 2.1.1 */
+#define GRANITUM_ORTHOCLASIUM        I         /* 2.1.2 */
+#define GRANITUM_PLAGIOCLASIUM       II        /* 2.1.3 */
+#define GRANITUM_OBSCURA             III       /* 2.1.4 */
+#define GRANITUM_MICA                IV        /* 2.1.5 */
+#define GRANITUM_MINERALIA           V
+#define GRANITUM_COLOR_ORTHOCLASII   V         /* 2.2.1, optio */
+#define GRANITUM_TONUS_PLAGIOCLASII  VI        /* 2.2.2 */
+#define GRANITUM_TONUS_QUARZI        VII       /* 2.2.3 */
+#define GRANITUM_GENUS_OBSCURORUM    VIII      /* 2.2.4, optio */
+#define GRANITUM_GRANUM              IX        /* 2.3.1, pollices */
+#define GRANITUM_AEQUALITAS          X         /* 2.3.2 */
+#define GRANITUM_CRYSTALLI           XI        /* 2.3.3, pars */
+#define GRANITUM_CRYSTALLI_MENSURA   XII       /* 2.3.4, pollices */
+#define GRANITUM_CRYSTALLI_ORDO      XIII      /* 2.3.5 */
+#define GRANITUM_ORAE                XIV       /* 2.3.6, optio */
+#define GRANITUM_PARAMETRA           XV
+
+/* derivata: partes verae mineralium (ordine eodem), deinde classis
+ * grani et rationes 2.4 */
+#define GRANITUM_DERIVATUM_CLASSIS     V     /* 0 subtile, I medium,
+                                              * II grossum */
+#define GRANITUM_DERIVATUM_ROTUNDATIO  VI    /* 2.4.1 */
+#define GRANITUM_DERIVATUM_RUBIGO      VII   /* 2.4.2 */
+#define GRANITUM_DERIVATUM_ACIES       VIII  /* 2.4.3 */
+#define GRANITUM_DERIVATA              IX
+
+/* familia ipsa: res constans, ut genitores eam in initiatore
+ * constanti nominent (&GRANITUM_FAMILIA) */
+externus constans GenitorFamilia GRANITUM_FAMILIA;
+
+/* pedes documenti in unitates mundi */
+f32
+granitum_unitates (
+    f32 pedes);
+
+/*
+ * granitum_color_medius - color petrae ex longinquo: colores
+ * mineralium partibus veris ponderati
+ *
+ * @valores: parametra familiae (coacta). @color: sRGB 0 .. 255,
+ * rubrum, viride, caeruleum
+ */
+vacuum
+granitum_color_medius (
+    constans f32* valores,
+             f32  color[III]);
+
+#endif /* GRANITUM_H */

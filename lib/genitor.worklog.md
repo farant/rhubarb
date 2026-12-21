@@ -207,3 +207,68 @@ next step.
 - **Trap for Claude's own picture runs:** a direct start
   (`-genitor betula`) needs `-liber` as well, or the card renderer draws
   no scene (blank background with panels). Cost half an hour.
+
+## 2026-12-21 - families: a shared parameter set (granite step 1)
+
+Step 1 of `project-specs/granitum-plan.md`. Fran's granite document
+(`project-specs/granitum-spec.md`) describes ONE rock from which the
+surface, boulders, cliffs and landforms all come, so its parameters
+cannot belong to one generator.
+
+- **Family (`GenitorFamilia` in genitor.h):** a shared parameter
+  table, its groups (contiguous ranges with a title), names for
+  enumerated parameters, and derived values with a function that
+  computes them. A generator points at a family; its full parameter
+  series is the family's parameters FIRST, then its own.
+- **Accessors replace direct table reads:** `genitor_parametra_numerus`
+  and `genitor_parametrum(g, k)`. Every reader outside the generators
+  themselves (panel, favourites, recipe reader, scene, tool, tests) now
+  goes through them. `g->parametra` / `g->parametrorum` mean the
+  generator's OWN parameters only - reading them directly in new code
+  silently drops the family's.
+- **The family is a const object** (`GRANITUM_FAMILIA`, extern), so a
+  generator's static initializer can name its address. A function
+  returning the family cannot be used in a constant initializer; a
+  lazily filled mutable static would have worked but adds state.
+- **Mineral fractions are weights.** The document says the five
+  fractions sum to 1, each inside its own range. Making the panel
+  renormalise while one dial moves would move the others under the
+  user's hand, so the five parameters are weights inside the
+  document's ranges and the true shares (weight / sum) are DERIVED and
+  shown read-only. This is my reading, not the document's wording.
+- **Derived rates 2.4:** grain size is mapped to 0..1 giving each of
+  the document's three classes a third (the classes grow roughly
+  logarithmically; this avoids the machine's log). Rounding = 0.7 x
+  grain + 0.3 x dark minerals - the weights are MY estimate; the
+  document only says it rises with both. Rust = dark minerals; edge
+  sharpness = 1 - grain.
+- **Panel groups:** with a family the panel shows one group at a time
+  (header `< 2/5 2.2 colour >`), then seed and season; the last group
+  lists the derived values, dimmed, not selectable. LB / RB (and `,`
+  `.`) switch group when groups exist, else they still change the
+  season; the season stays reachable as its own row. The panel keeps
+  the height of its tallest group so it does not jump.
+- **`electus` is still a global row index** (parameter index, then
+  seed, then season); movement steps through the rows the current
+  group shows (`genitor_tabella_visi`). Code that sets `electus`
+  directly must pick a shown row.
+- **Enumerated values in files are numbers** (`valor="3"`), names only
+  in the panel. Not done: names in favourites and recipes.
+- **The granite generator for now** paints a block with the MEAN
+  colour of the minerals (shares x mineral colours, mixed in sRGB, not
+  linear light - fine for a preview). The surface proper is step 2.
+  Block sizes are in feet as in the document; 1 world unit = 2 feet.
+- **`genitor_moles`:** the block builder moved out of genitor_lapis so
+  both generators share it. No behaviour change (the lapis tests pin
+  the vertices and coordinates).
+- **Capacity:** granite uses 18 of the 32 parameter slots. The whole
+  document will not fit; `GENITOR_PARAMETRA_MAXIMA` has to grow (it
+  sizes the request, the panel and the favourites) before sections 3
+  and 5 are declared.
+- **Not solved:** a second generator of the family. Favourites are
+  stored per generator directory (`genitores/granitum/electa`) and the
+  reader refuses a parameter the generator does not have, so a boulder
+  generator with other own parameters could not read a favourite that
+  carries the block's. Decide at step 3: store family favourites under
+  the family and have each generator ignore own parameters of its
+  siblings.

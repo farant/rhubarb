@@ -53,7 +53,9 @@ i32
 genitor_tabella_ordines (
     constans GenitorTabella* t)
 {
-    redde t && t->genitor ? t->genitor->parametrorum + II : ZEPHYRUM;
+    redde t
+        && t->genitor ? genitor_parametra_numerus(t->genitor)
+            + II : ZEPHYRUM;
 }
 
 b32
@@ -73,13 +75,189 @@ genitor_tabella_movere (
     GenitorTabella* t,
                s32  gradus)
 {
-    s32 n = (s32)genitor_tabella_ordines(t);
+    s32 ordines[GENITOR_PARAMETRA_MAXIMA + II];
+    s32 n;
+    s32 locus = ZEPHYRUM;
+    s32 k;
 
-    si (n == ZEPHYRUM || !t->aperta)
+    si (!t || !t->genitor || !t->aperta)
     {
         redde;
     }
-    t->electus = ((t->electus + gradus) % n + n) % n;
+    n = (s32)genitor_tabella_visi(t, ordines);
+    si (n == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (ordines[k] == t->electus)
+        {
+            locus = k;
+        }
+    }
+    t->electus = ordines[((locus + gradus) % n + n) % n];
+}
+
+i32
+genitor_tabella_coetus (
+    constans GenitorTabella* t)
+{
+    f32 derivata[GENITOR_DERIVATA_MAXIMA];
+    i32 n;
+
+    si (!t || !t->genitor)
+    {
+        redde ZEPHYRUM;
+    }
+    n = genitor_coetus_numerus(t->genitor);
+    si (n == ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde n + (genitor_derivata(t->genitor, &t->petitio, derivata)
+        > ZEPHYRUM ? I : ZEPHYRUM);
+}
+
+i32
+genitor_tabella_visi (
+    constans GenitorTabella* t,
+                        s32* ordines)
+{
+    GenitorCoetus coetus;
+              i32 parametra;
+              i32 n = ZEPHYRUM;
+              i32 k;
+
+    si (!t || !t->genitor)
+    {
+        redde ZEPHYRUM;
+    }
+    parametra = genitor_parametra_numerus(t->genitor);
+    si (parametra > GENITOR_PARAMETRA_MAXIMA)
+    {
+        redde ZEPHYRUM;
+    }
+    si (genitor_coetus_numerus(t->genitor) == ZEPHYRUM)
+    {
+        coetus.primum   = ZEPHYRUM;
+        coetus.numerus  = parametra;
+    }
+    alioquin si (!genitor_coetum(t->genitor, (i32)t->coetus, &coetus))
+    {
+        /* coetus derivatorum: parametra nulla */
+        coetus.primum   = ZEPHYRUM;
+        coetus.numerus  = ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < coetus.numerus + II; k++)
+    {
+        si (ordines)
+        {
+            ordines[n] = k < coetus.numerus
+                ? (s32)(coetus.primum + k)
+                : (s32)(parametra + k - coetus.numerus);
+        }
+        n++;
+    }
+    redde n;
+}
+
+b32
+genitor_tabella_coetum_movere (
+    GenitorTabella* t,
+               s32  gradus)
+{
+    s32 ordines[GENITOR_PARAMETRA_MAXIMA + II];
+    s32 n = (s32)genitor_tabella_coetus(t);
+
+    si (n < II || !t->aperta)
+    {
+        redde FALSUM;
+    }
+    t->coetus = ((t->coetus + gradus) % n + n) % n;
+    si (genitor_tabella_visi(t, ordines) > ZEPHYRUM)
+    {
+        t->electus = ordines[ZEPHYRUM];
+    }
+    redde VERUM;
+}
+
+b32
+genitor_tabella_lineam_coetus (
+    constans GenitorTabella* t,
+                  character* linea)
+{
+    GenitorCoetus coetus;
+              i32 n = genitor_tabella_coetus(t);
+
+    si (linea)
+    {
+        linea[ZEPHYRUM] = '\0';
+    }
+    si (n == ZEPHYRUM || !linea)
+    {
+        redde FALSUM;
+    }
+    si (!genitor_coetum(t->genitor, (i32)t->coetus, &coetus))
+    {
+        coetus.titulus = "derived (read only)";
+    }
+    sprintf(linea, "< %u/%u %.28s >", (insignatus integer)t->coetus + I,
+        (insignatus integer)n, coetus.titulus);
+    redde VERUM;
+}
+
+b32
+genitor_tabella_lineam_derivati (
+    constans GenitorTabella* t,
+                        i32  index,
+                  character* linea)
+{
+    constans GenitorDerivatum* d;
+                          f32  derivata[GENITOR_DERIVATA_MAXIMA];
+                    character  valor[XXXII];
+                          i32  n;
+
+    si (linea)
+    {
+        linea[ZEPHYRUM] = '\0';
+    }
+    si (!t || !t->genitor || !linea)
+    {
+        redde FALSUM;
+    }
+    n = genitor_derivata(t->genitor, &t->petitio, derivata);
+    d = genitor_derivatum(t->genitor, index);
+    si (index >= n || !d)
+    {
+        redde FALSUM;
+    }
+    si (d->optiones && d->optionum > ZEPHYRUM)
+    {
+        i32 electa = derivata[index] > 0.0f
+            ? (i32)(derivata[index] + 0.5f) : ZEPHYRUM;
+
+        sprintf(valor, "%.15s", d->optiones[electa < d->optionum
+            ? electa : d->optionum - I]);
+    }
+    alioquin
+    {
+        sprintf(valor, "%.2f", (duplex)derivata[index]);
+    }
+    /* valor brevis sub valoribus parametrorum stat */
+    si (strlen(valor) <= COLUMNAE_VALORIS)
+    {
+        sprintf(linea, "%-*.*s %*s %-*s", COLUMNAE_DESCRIPTIONIS,
+            COLUMNAE_DESCRIPTIONIS, d->descriptio, COLUMNAE_VALORIS,
+            valor, COLUMNAE_DISPERSIONIS, "");
+    }
+    alioquin
+    {
+        sprintf(linea, "%-*.*s %*s", COLUMNAE_DESCRIPTIONIS,
+            COLUMNAE_DESCRIPTIONIS, d->descriptio,
+            COLUMNAE_VALORIS + I + COLUMNAE_DISPERSIONIS, valor);
+    }
+    redde VERUM;
 }
 
 /* tempus integrum proximum (0 .. III) gradibus motum */
@@ -111,7 +289,7 @@ genitor_tabella_mutare (
     {
         redde FALSUM;
     }
-    parametra = (s32)t->genitor->parametrorum;
+    parametra = (s32)genitor_parametra_numerus(t->genitor);
     si (t->electus == parametra + I)
     {
         redde _tempus_movere(t, gradus);
@@ -147,11 +325,11 @@ genitor_tabella_dispersionem_mutare (
                            f32  summa;
 
     si (   !t || !t->genitor || !t->aperta || gradus == ZEPHYRUM
-        || t->electus >= (s32)t->genitor->parametrorum)
+        || t->electus >= (s32)genitor_parametra_numerus(t->genitor))
     {
         redde FALSUM;
     }
-    p      = &t->genitor->parametra[t->electus];
+    p      = genitor_parametrum(t->genitor, (i32)t->electus);
     summa  = (p->maximum - p->minimum) * 0.5f;
     nova   = t->dispersiones[t->electus] + (f32)gradus * p->gradus;
     nova   = nova < 0.0f ? 0.0f : nova > summa ? summa : nova;
@@ -176,11 +354,12 @@ genitor_tabella_statum_ponere (
     {
         redde FALSUM;
     }
-    per (q = ZEPHYRUM; q < t->genitor->parametrorum
+    per (q = ZEPHYRUM; q < genitor_parametra_numerus(t->genitor)
         && q < GENITOR_PARAMETRA_MAXIMA; q++)
     {
-        constans GenitorParametrum* par = &t->genitor->parametra[q];
-                               f32  summa = (par->maximum
+        constans GenitorParametrum* par = genitor_parametrum(t->genitor,
+            q);
+                               f32 summa = (par->maximum
                                    - par->minimum) * 0.5f;
                                f32 data = dispersiones
                                    ? dispersiones[q] : 0.0f;
@@ -208,7 +387,7 @@ genitor_tabella_restituere (
     {
         redde FALSUM;
     }
-    parametra = (s32)t->genitor->parametrorum;
+    parametra = (s32)genitor_parametra_numerus(t->genitor);
     si (t->electus == parametra + I)
     {
         si (t->petitio.tempus_anni == GENITOR_AESTAS)
@@ -227,7 +406,8 @@ genitor_tabella_restituere (
     }
     alioquin
     {
-        initialis = t->genitor->parametra[t->electus].initialis;
+        initialis = genitor_parametrum(t->genitor,
+            (i32)t->electus)->initialis;
         si (   t->petitio.valores[t->electus] == initialis
             && t->dispersiones[t->electus]    == 0.0f)
         {
@@ -289,7 +469,7 @@ genitor_tabella_lineam (
     {
         redde FALSUM;
     }
-    parametra            = (s32)t->genitor->parametrorum;
+    parametra            = (s32)genitor_parametra_numerus(t->genitor);
     dispersio[ZEPHYRUM]  = '\0';
     si (ordo == parametra + I)
     {
@@ -304,11 +484,35 @@ genitor_tabella_lineam (
     }
     alioquin
     {
-        constans GenitorParametrum* p = &t->genitor->parametra[ordo];
+        constans GenitorParametrum* p = genitor_parametrum(t->genitor,
+            (i32)ordo);
+
+        constans character* optio = genitor_optio(t->genitor,
+            (i32)ordo, t->petitio.valores[ordo]);
 
         descriptio = p->descriptio;
+        si (optio)
+        {
+            /* nomen breve in columna valoris; longum sine
+             * dispersione columnas eius quoque tenet */
+            si (   t->dispersiones[ordo] > 0.0f
+                || strlen(optio) <= COLUMNAE_VALORIS)
+            {
+                sprintf(valor, "%.*s", COLUMNAE_VALORIS, optio);
+            }
+            alioquin
+            {
+                sprintf(linea, "%-*.*s %*.*s",
+                    COLUMNAE_DESCRIPTIONIS, COLUMNAE_DESCRIPTIONIS,
+                    descriptio,
+                    COLUMNAE_VALORIS + I + COLUMNAE_DISPERSIONIS,
+                    COLUMNAE_VALORIS + I + COLUMNAE_DISPERSIONIS,
+                    optio);
+                redde VERUM;
+            }
+        }
         /* passus integer: sine parte fracta */
-        si (p->gradus >= 1.0f)
+        alioquin si (p->gradus >= 1.0f)
         {
             sprintf(valor, "%.0f", (duplex)t->petitio.valores[ordo]);
         }
@@ -335,8 +539,31 @@ genitor_tabella_mensura (
                         s32* latitudo,
                         s32* altitudo)
 {
-    s32 s = scala < I ? I : (s32)scala;
+    GenitorTabella u;
+               s32 s        = scala < I ? I : (s32)scala;
+               s32 ordines  = (s32)genitor_tabella_ordines(t);
+               i32 coetus   = genitor_tabella_coetus(t);
+               i32 k;
 
+    /* cum coetibus: linea tituli coetus et ordines coetus MAXIMI
+     * (tabella magnitudinem non mutat cum coetus movetur) */
+    si (coetus > ZEPHYRUM)
+    {
+        f32 derivata[GENITOR_DERIVATA_MAXIMA];
+
+        u        = *t;
+        ordines  = (s32)genitor_derivata(t->genitor, &t->petitio,
+            derivata) + II;
+        per (k = ZEPHYRUM; k < coetus; k++)
+        {
+            s32 visi;
+
+            u.coetus  = (s32)k;
+            visi      = (s32)genitor_tabella_visi(&u, NIHIL);
+            ordines   = visi > ordines ? visi : ordines;
+        }
+        ordines++;
+    }
     /* titulus, ordines, lineae auxilii tres */
     si (latitudo)
     {
@@ -345,8 +572,8 @@ genitor_tabella_mensura (
     }
     si (altitudo)
     {
-        *altitudo = (((s32)genitor_tabella_ordines(t) + V)
-            * LINEA_ALTITUDO + II * LIMBUS) * s;
+        *altitudo = ((ordines + V) * LINEA_ALTITUDO + II * LIMBUS)
+            * s;
     }
 }
 
@@ -409,10 +636,12 @@ genitor_tabella_pingere (
     character linea[GENITOR_TABELLA_LINEA_MAXIMA];
           s32 latitudo;
           s32 altitudo;
+          s32 visi[GENITOR_PARAMETRA_MAXIMA + II];
           s32 ordines;
           s32 k;
           s32 ly;
           i32 coetus;
+          b32 coetus_sunt;
 
     si (!t || !t->genitor || !t->aperta || !md)
     {
@@ -425,9 +654,10 @@ genitor_tabella_pingere (
         latitudo * (s32)scala, altitudo * (s32)scala), FALSUM,
         ZEPHYRUM, ZEPHYRUM, scala, chorda_ex_literis(
             "genitor:tabella", md->piscina));
-    x        = ZEPHYRUM;
-    y        = ZEPHYRUM;
-    ordines  = (s32)genitor_tabella_ordines(t);
+    x            = ZEPHYRUM;
+    y            = ZEPHYRUM;
+    ordines      = (s32)genitor_tabella_visi(t, visi);
+    coetus_sunt  = genitor_tabella_coetus(t) > ZEPHYRUM;
     mandata_rectangulum(md, _fines(x, y, latitudo, altitudo),
         figura_color_thematis(COLOR_BACKGROUND), VERUM);
     mandata_rectangulum(md, _fines(x, y, latitudo, altitudo),
@@ -435,10 +665,30 @@ genitor_tabella_pingere (
     ly = y + LIMBUS;
     _textum(md, x + LIMBUS, ly, t->genitor->descriptio, COLOR_TEXT);
     ly += LINEA_ALTITUDO + LINEA_ALTITUDO / II;
+    si (coetus_sunt)
+    {
+        GenitorCoetus g;
+
+        (vacuum)genitor_tabella_lineam_coetus(t, linea);
+        _textum(md, x + LIMBUS, ly, linea, COLOR_TEXT);
+        ly += LINEA_ALTITUDO;
+        /* coetus derivatorum: lineae eius ante semen et tempus */
+        si (!genitor_coetum(t->genitor, (i32)t->coetus, &g))
+        {
+            i32 d;
+
+            per (d = ZEPHYRUM; genitor_tabella_lineam_derivati(t, d,
+                linea); d++)
+            {
+                _textum(md, x + LIMBUS, ly, linea, COLOR_TEXT_DIM);
+                ly += LINEA_ALTITUDO;
+            }
+        }
+    }
     per (k = ZEPHYRUM; k < ordines; k++)
     {
-        (vacuum)genitor_tabella_lineam(t, k, linea);
-        si (k == t->electus)
+        (vacuum)genitor_tabella_lineam(t, visi[k], linea);
+        si (visi[k] == t->electus)
         {
             /* ordo electus: fascia inversa */
             mandata_rectangulum(md, _fines(x + LIMBUS - II, ly - II,
@@ -452,9 +702,16 @@ genitor_tabella_pingere (
         }
         ly += LINEA_ALTITUDO;
     }
-    ly += LINEA_ALTITUDO / II;
-    _textum(md, x + LIMBUS, ly, "X new seed  Y reset  LB RB season",
-        COLOR_TEXT_DIM);
+    /* linea auxilii semper eodem loco: sub ordinibus coetus maximi */
+    {
+        s32 alta;
+
+        genitor_tabella_mensura(t, I, NIHIL, &alta);
+        ly = y + alta - LIMBUS - III * LINEA_ALTITUDO;
+    }
+    _textum(md, x + LIMBUS, ly, coetus_sunt
+        ? "X new seed  Y reset  LB RB group"
+        : "X new seed  Y reset  LB RB season", COLOR_TEXT_DIM);
     ly += LINEA_ALTITUDO;
     _textum(md, x + LIMBUS, ly, "hold LT: left right set spread +-",
         COLOR_TEXT_DIM);
@@ -475,7 +732,8 @@ genitor_tabella_scribere (
 
     /* linea longissima sub CXXVIII; mandatum: XL per parametrum */
     si (   !t || !t->genitor || !textus
-        || capacitas < (t->genitor->parametrorum + IV) * CC)
+        || capacitas < (genitor_parametra_numerus(t->genitor) + IV
+            + GENITOR_DERIVATA_MAXIMA) * CC)
     {
         redde ZEPHYRUM;
     }
@@ -483,22 +741,34 @@ genitor_tabella_scribere (
         "genitor %.60s\nsemen %u\ntempus %d\n",
         t->genitor->titulus, (insignatus integer)t->petitio.semen,
         (integer)(t->petitio.tempus_anni + 0.5f) % IV);
-    per (k = ZEPHYRUM; k < t->genitor->parametrorum; k++)
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(t->genitor); k++)
     {
         n += (i32)sprintf(textus + n, "par %.60s %.4f %.4f\n",
-            t->genitor->parametra[k].titulus,
+            genitor_parametrum(t->genitor, k)->titulus,
             (duplex)t->petitio.valores[k],
             (duplex)t->dispersiones[k]);
+    }
+    {
+        f32 derivata[GENITOR_DERIVATA_MAXIMA];
+        i32 numerus = genitor_derivata(t->genitor, &t->petitio,
+            derivata);
+
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            n += (i32)sprintf(textus + n, "derivatum %.60s %.4f\n",
+                genitor_derivatum(t->genitor, k)->titulus,
+                (duplex)derivata[k]);
+        }
     }
     n += (i32)sprintf(textus + n,
         "mandatum bin/genitor pingere %.60s -o X.png -semen %u"
         " -tempus %d", t->genitor->titulus,
         (insignatus integer)t->petitio.semen,
         (integer)(t->petitio.tempus_anni + 0.5f) % IV);
-    per (k = ZEPHYRUM; k < t->genitor->parametrorum; k++)
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(t->genitor); k++)
     {
         n += (i32)sprintf(textus + n, " -par %.60s=%.4f",
-            t->genitor->parametra[k].titulus,
+            genitor_parametrum(t->genitor, k)->titulus,
             (duplex)t->petitio.valores[k]);
     }
     n += (i32)sprintf(textus + n, "\n");
@@ -549,7 +819,7 @@ genitor_tabella_legere (
             si (index >= ZEPHYRUM)
             {
                 constans GenitorParametrum* par
-                    = &t->genitor->parametra[index];
+                    = genitor_parametrum(t->genitor, (i32)index);
                                        f32 summa
                                            = (par->maximum
                                                - par->minimum) * 0.5f;

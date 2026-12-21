@@ -1591,11 +1591,17 @@ _tabellam_moderari (
     }
     si (pressae & ((i32)I << MODERAMEN_BULLA_UMERUS_SINISTER))
     {
-        (vacuum)genitor_tabella_tempus_movere(t, -I);
+        si (!genitor_tabella_coetum_movere(t, -I))
+        {
+            (vacuum)genitor_tabella_tempus_movere(t, -I);
+        }
     }
     si (pressae & ((i32)I << MODERAMEN_BULLA_UMERUS_DEXTER))
     {
-        (vacuum)genitor_tabella_tempus_movere(t, I);
+        si (!genitor_tabella_coetum_movere(t, I))
+        {
+            (vacuum)genitor_tabella_tempus_movere(t, I);
+        }
     }
     /* crux sinistra et dextra: semel statim, deinde tenta iterat */
     {
@@ -1709,11 +1715,17 @@ _tabellam_clavis (
     }
     alioquin si (codex == EVENTUS_CODEX_VIRGULA)
     {
-        (vacuum)genitor_tabella_tempus_movere(t, -I);
+        si (!genitor_tabella_coetum_movere(t, -I))
+        {
+            (vacuum)genitor_tabella_tempus_movere(t, -I);
+        }
     }
     alioquin si (codex == EVENTUS_CODEX_PUNCTUM)
     {
-        (vacuum)genitor_tabella_tempus_movere(t, I);
+        si (!genitor_tabella_coetum_movere(t, I))
+        {
+            (vacuum)genitor_tabella_tempus_movere(t, I);
+        }
     }
     alioquin si (codex == EVENTUS_CODEX_LITTERAE + XVII)
     {

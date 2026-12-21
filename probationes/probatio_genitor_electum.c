@@ -9,6 +9,8 @@
 #include "filum.h"
 #include "genitor.h"
 #include "genitor_betula.h"
+#include "genitor_granitum.h"
+#include "granitum.h"
 #include "genitores.h"
 #include "genitor_electum.h"
 #include "genitor_electa.h"
@@ -76,7 +78,8 @@ _sectio_plagula (
     CREDO_VERUM (strcmp(e.titulus, "a") == ZEPHYRUM);
     CREDO_VERUM (e.genitor == g);
     CREDO_AEQUALIS_S32 ((s32)e.petitio.semen, ZEPHYRUM);
-    CREDO_VERUM (e.petitio.valores[alt] == g->parametra[alt].initialis);
+    CREDO_VERUM (e.petitio.valores[alt] == genitor_parametrum(g,
+        (i32)alt)->initialis);
     CREDO_VERUM (e.petitio.tempus_anni == (f32)GENITOR_AESTAS);
     CREDO_VERUM (e.dispersiones[alt] == 0.0f);
     /* plena */
@@ -98,12 +101,12 @@ _sectio_plagula (
         sprintf(plagula, "<electum titulus=\"f\" genitor=\"betula\">"
             "<par titulus=\"crassitudo\" valor=\"%.6g\""
             " dispersio=\"%.6g\"/></electum>",
-            (duplex)g->parametra[crassa].maximum,
-            (duplex)((g->parametra[crassa].maximum
-                - g->parametra[crassa].minimum) * 0.5f));
+            (duplex)genitor_parametrum(g, (i32)crassa)->maximum,
+            (duplex)((genitor_parametrum(g, (i32)crassa)->maximum
+                - genitor_parametrum(g, (i32)crassa)->minimum) * 0.5f));
         CREDO_VERUM (_legere(piscina, plagula, &e, causa));
         CREDO_VERUM (e.petitio.valores[crassa]
-            == g->parametra[crassa].maximum);
+            == genitor_parametrum(g, (i32)crassa)->maximum);
     }
     /* componere: valores coguntur, dispersio ad dimidium spatii,
      * titulus purgatur */
@@ -120,9 +123,10 @@ _sectio_plagula (
     CREDO_VERUM (strcmp(e.titulus, "my  best   one ") == ZEPHYRUM);
     CREDO_VERUM (e.petitio.valores[alt] == 14.0f);
     CREDO_VERUM (e.petitio.valores[crassa]
-        == g->parametra[crassa].maximum);
-    CREDO_VERUM (e.dispersiones[crassa] == (g->parametra[crassa].maximum
-        - g->parametra[crassa].minimum) * 0.5f);
+        == genitor_parametrum(g, (i32)crassa)->maximum);
+    CREDO_VERUM (e.dispersiones[crassa] == (genitor_parametrum(g,
+        (i32)crassa)->maximum
+        - genitor_parametrum(g, (i32)crassa)->minimum) * 0.5f);
     CREDO_AEQUALIS_S32 ((s32)e.petitio.semen, XLII);
     /* tempus anni electum non tenet */
     CREDO_VERUM (e.petitio.tempus_anni == (f32)GENITOR_AESTAS);
@@ -341,7 +345,86 @@ _sectio_repositorium (
     (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
 }
 
+/* familia: electum copiam familiae et propria simul tenet; tria
+ * granita nominata documenti (2.6) in repositorio leguntur */
+interior vacuum
+_sectio_granitum (
+    CredoContextus* c)
+{
+                  constans Genitor* g        = genitor_granitum();
+                           Piscina* piscina  = _piscina();
+                    GenitorPetitio  petitio;
+                    GenitorElectum  e;
+                    GenitorElectum  r;
+            GenitorElectaIntroitus  index[VIII];
+                         character  textus[XVI * MXXIV];
+                         character  causa[GENITOR_LECTIO_CAUSA];
+                               f32  dispersiones[
+                                   GENITOR_PARAMETRA_MAXIMA];
+                               f32 derivata[GENITOR_DERIVATA_MAXIMA];
+                               f32 color[III];
+                               f32 cinereus[III];
+                               i32 n;
+
+    (vacuum)c;
+    /* scriptum et relectum: parametra familiae et propria */
+    genitor_petitio_ordinaria(g, &petitio);
+    memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
+    petitio.valores[GRANITUM_COLOR_ORTHOCLASII]  = 3.0f;
+    petitio.valores[GRANITUM_GRANUM]             = 0.46f;
+    petitio.valores[GRANITUM_PARAMETRA]          = 20.0f;
+    dispersiones[GRANITUM_PARAMETRA]             = 4.0f;
+    petitio.semen                                = VII;
+    CREDO_VERUM (genitor_electum_componere(&e, "rosea", g, &petitio,
+        dispersiones));
+    n = genitor_electum_scribere(&e, textus, XVI * MXXIV);
+    CREDO_VERUM (n > ZEPHYRUM);
+    CREDO_NON_NIHIL (strstr(textus,
+        "<par titulus=\"color_orthoclasii\" valor=\"3\"/>"));
+    CREDO_NON_NIHIL (strstr(textus,
+        "<par titulus=\"altitudo\" valor=\"20\" dispersio=\"4\"/>"));
+    CREDO_VERUM (genitor_electum_legere(chorda_ex_literis(textus,
+        piscina), piscina, &r, causa));
+    CREDO_VERUM (r.genitor == g);
+    CREDO_VERUM (memcmp(r.petitio.valores, e.petitio.valores,
+        (memoriae_index)genitor_parametra_numerus(g) * magnitudo(f32))
+        == ZEPHYRUM);
+    CREDO_VERUM (r.dispersiones[GRANITUM_PARAMETRA] == 4.0f);
+    /* repositorium: Barre, Conway, Kinsman */
+    n = genitor_electa_enumerare(GENITOR_ELECTA_RADIX, g, index,
+        VIII);
+    CREDO_VERUM (n >= III);
+    CREDO_VERUM (genitor_electa_legere(GENITOR_ELECTA_RADIX, g,
+        "barre", &r, causa));
+    CREDO_NON_NIHIL (strstr(r.titulus, "Barre"));
+    granitum_color_medius(r.petitio.valores, cinereus);
+    /* Barre cinereum: canales prope pares */
+    CREDO_VERUM (cinereus[ZEPHYRUM] - cinereus[II] < 12.0f);
+    (vacuum)genitor_derivata(g, &r.petitio, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_CLASSIS], 1.0f,
+        0.0001f);
+    CREDO_VERUM (genitor_electa_legere(GENITOR_ELECTA_RADIX, g,
+        "conway", &r, causa));
+    CREDO_NON_NIHIL (strstr(r.titulus, "Conway"));
+    granitum_color_medius(r.petitio.valores, color);
+    /* Conway roseum et grossum */
+    CREDO_VERUM (color[ZEPHYRUM] - color[II] > 20.0f);
+    (vacuum)genitor_derivata(g, &r.petitio, derivata);
+    CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_CLASSIS], 2.0f,
+        0.0001f);
+    CREDO_VERUM (genitor_electa_legere(GENITOR_ELECTA_RADIX, g,
+        "kinsman", &r, causa));
+    CREDO_NON_NIHIL (strstr(r.titulus, "Kinsman"));
+    /* Kinsman: crystalli magni */
+    CREDO_F32_PROXIMUS (r.petitio.valores[GRANITUM_CRYSTALLI], 0.3f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (r.petitio.valores[GRANITUM_CRYSTALLI_MENSURA],
+        2.5f, 0.0001f);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "granitum", _sectio_granitum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
       NIHIL },

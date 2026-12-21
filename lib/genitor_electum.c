@@ -71,10 +71,11 @@ genitor_electum_componere (
     genitor_petitio_ordinaria(g, &e->petitio);
     e->petitio.semen = petitio->semen > GENITOR_SEMEN_MAXIMUM
         ? GENITOR_SEMEN_MAXIMUM : petitio->semen;
-    per (q = ZEPHYRUM; q < g->parametrorum
+    per (q = ZEPHYRUM; q < genitor_parametra_numerus(g)
         && q < GENITOR_PARAMETRA_MAXIMA; q++)
     {
-        f32 summa = (g->parametra[q].maximum - g->parametra[q].minimum)
+        f32 summa = (genitor_parametrum(g, q)->maximum
+            - genitor_parametrum(g, q)->minimum)
             * 0.5f;
         f32 data  = dispersiones ? dispersiones[q] : 0.0f;
 
@@ -169,7 +170,8 @@ genitor_electum_scribere (
     i32 q;
 
     si (   !e || !e->genitor || !textus
-        || capacitas < (e->genitor->parametrorum + II) * CXXVIII)
+        || capacitas < (genitor_parametra_numerus(e->genitor)
+            + II) * CXXVIII)
     {
         redde ZEPHYRUM;
     }
@@ -177,12 +179,12 @@ genitor_electum_scribere (
         "<electum titulus=\"%.47s\" genitor=\"%.40s\" semen=\"%u\">\n",
         e->titulus, e->genitor->titulus,
         (insignatus integer)e->petitio.semen);
-    per (q = ZEPHYRUM; q < e->genitor->parametrorum
+    per (q = ZEPHYRUM; q < genitor_parametra_numerus(e->genitor)
         && q < GENITOR_PARAMETRA_MAXIMA; q++)
     {
         n += (i32)sprintf(textus + n,
             "  <par titulus=\"%.40s\" valor=\"",
-            e->genitor->parametra[q].titulus);
+            genitor_parametrum(e->genitor, q)->titulus);
         n += _numerum_scribere(textus + n, e->petitio.valores[q]);
         si (e->dispersiones[q] > 0.0f)
         {

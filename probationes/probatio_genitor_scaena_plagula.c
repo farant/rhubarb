@@ -342,7 +342,7 @@ _sectio_electum (
     CREDO_AEQUALIS_S32 (
         (s32)p.descriptio.regulae[ZEPHYRUM].petitio.semen, XL);
     CREDO_VERUM (p.semen_fixum[ZEPHYRUM]);
-    per (q = ZEPHYRUM; q < g->parametrorum; q++)
+    per (q = ZEPHYRUM; q < genitor_parametra_numerus(g); q++)
     {
         CREDO_VERUM (p.fixa[ZEPHYRUM][q]);
     }
@@ -418,9 +418,10 @@ _sectio_repositorium (
         "genitores/betula/mundi/silva_hiemalis.stml",
         "genitores/betula/mundi/ordo.stml",
         "genitores/lapis/mundi/rupes.stml",
+        "genitores/granitum/mundi/specimina.stml",
         NIHIL
     };
-    hic_manens constans i32  RES_MINIMAE[]  = { VI, VI, VI, III };
+    hic_manens constans i32  RES_MINIMAE[]  = { VI, VI, VI, III, III };
                     Piscina* piscina        = _piscina();
                         i32  k;
 

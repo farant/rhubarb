@@ -2358,4 +2358,16 @@
   <vocabulum lemma="reparse" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="reparse point: nexus symbolicus et similia in NTFS; porta Windows 2026-12-09"/>
   <vocabulum lemma="noinherit" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="_O_NOINHERIT: vexillum CRT Microsoft, locum O_CLOEXEC tenens; porta Windows 2026-12-09"/>
   <vocabulum lemma="dirent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="struct dirent POSIX: lib/credo_windows.h eam super Win32 definit; porta Windows 2026-12-09"/>
+  <vocabulum lemma="quarzum" lingua="latina" classis="substantivum" nota="Neolatina (quarzum, -i): minerale graniti (Anglice 'quartz'); familia graniti, granitum.h 2026-12-21">
+    <forma textus="quarzum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="quarzi" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="orthoclasium" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (orthoclasium, -i): feldspatum potassicum graniti (Anglice 'orthoclase, K-feldspar'); familia graniti, granitum.h 2026-12-21">
+    <forma textus="orthoclasium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="orthoclasii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="plagioclasium" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (plagioclasium, -i): feldspatum sodicum et calcicum graniti (Anglice 'plagioclase'); familia graniti, granitum.h 2026-12-21">
+    <forma textus="plagioclasium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="plagioclasii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
 </glossarium>

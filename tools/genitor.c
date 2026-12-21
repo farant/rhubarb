@@ -667,9 +667,9 @@ _parametra_imprimere (
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < g->parametrorum; k++)
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(g); k++)
     {
-        constans GenitorParametrum* p = &g->parametra[k];
+        constans GenitorParametrum* p = genitor_parametrum(g, k);
 
         fprintf(stdout, "%s\t%g\t%g\t%g\t%g\t%s\n", p->titulus,
             (duplex)p->minimum, (duplex)p->maximum,

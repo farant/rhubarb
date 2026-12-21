@@ -11,6 +11,13 @@
  * valore discedere possint (genitor_scaena.h: dispersiones). Semen et
  * tempus dispersionem non habent.
  *
+ * COETUS (genitor familiae, genitor.h): tabella coetum UNUM monstrat
+ * - parametra eius, deinde semen et tempus - et lineam tituli
+ * "< 2/5 colour >". Post coetus parametrorum coetus ultimus valores
+ * DERIVATOS monstrat (legi possunt, mutari non possunt). Ordo
+ * electus semper inter visos est. Genitor sine familia: coetus
+ * nullus, ordines omnes visi, ut antea.
+ *
  * 'versio' crescit quotiens PETITIO mutatur (non cum ordo electus
  * solus movetur): vocans rem tunc denuo gignit. Tabella ipsa nihil
  * gignit et nihil de mundo scit; genitor_tabella_pingere eam per
@@ -36,6 +43,7 @@ nomen structura {
                  f32  dispersiones[GENITOR_PARAMETRA_MAXIMA];
                  b32  aperta;
                  s32  electus;   /* ordo: 0 .. ordines - I */
+                 s32  coetus;    /* coetus monstratus */
                  i32  versio;    /* petitio mutata */
 } GenitorTabella;
 
@@ -51,6 +59,50 @@ genitor_tabella_initiare (
 i32
 genitor_tabella_ordines (
     constans GenitorTabella* t);
+
+/* coetus tabellae: coetus genitoris et unus derivatorum (si qua
+ * sunt); 0 si genitor sine familia */
+i32
+genitor_tabella_coetus (
+    constans GenitorTabella* t);
+
+/*
+ * genitor_tabella_coetum_movere - coetum monstratum movere
+ * (circumit); ordo electus fit primus coetus novi
+ *
+ * Redde: FALSUM si coetus nulli aut tabella clausa (vocans tunc
+ * bullas ad aliud adhibere potest). Petitio non mutatur
+ */
+b32
+genitor_tabella_coetum_movere (
+    GenitorTabella* t,
+               s32  gradus);
+
+/*
+ * genitor_tabella_visi - ordines coetus monstrati, ordine picturae
+ *
+ * @ordines: non minus quam GENITOR_PARAMETRA_MAXIMA + II, aut NIHIL
+ *
+ * Redde: numerus
+ */
+i32
+genitor_tabella_visi (
+    constans GenitorTabella* t,
+                        s32* ordines);
+
+/* linea tituli coetus ("< 2/5 colour >"); FALSUM si coetus nulli */
+b32
+genitor_tabella_lineam_coetus (
+    constans GenitorTabella* t,
+                  character* linea);
+
+/* linea derivati dati (descriptio et valor aut nomen); FALSUM si
+ * index extra fines */
+b32
+genitor_tabella_lineam_derivati (
+    constans GenitorTabella* t,
+                        i32  index,
+                  character* linea);
 
 /* aperire aut claudere. Redde: status novus */
 b32
@@ -122,7 +174,9 @@ genitor_tabella_tempus_movere (
 
 /*
  * genitor_tabella_lineam - textus ordinis: descriptio ad sinistram,
- * deinde valor, deinde dispersio ("+-0.50"; nulla: spatia),
+ * deinde valor (parametrum enumeratum: nomen optionis, quod sine
+ * dispersione et columnas eius tenet), deinde dispersio ("+-0.50";
+ * nulla: spatia),
  * GENITOR_TABELLA_COLUMNAE characteres
  *
  * @linea: non minus quam GENITOR_TABELLA_LINEA_MAXIMA
@@ -164,7 +218,8 @@ genitor_tabella_pingere (
 /*
  * genitor_tabella_scribere - status ut textus: lineae 'genitor T',
  * 'semen N', 'tempus T', 'par TITULUS VALOR DISPERSIO' cuique
- * parametro, et linea 'mandatum ...' quae bin/genitor rem eandem
+ * parametro, 'derivatum TITULUS VALOR' cuique derivato familiae,
+ * et linea 'mandatum ...' quae bin/genitor rem eandem
  * pingere iubet
  *
  * Redde: characteres scripti (sine NUL); 0 si capacitas non sufficit

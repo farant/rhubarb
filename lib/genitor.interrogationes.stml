@@ -62,4 +62,22 @@
       live.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do several generators share one set of parameters (a family such as granite), and how do I read a family generator's parameters?
+    <responsum symbolum="GenitorFamilia genitor_parametra_numerus genitor_parametrum genitor_coetum genitor_optio genitor_derivata GRANITUM_FAMILIA genitor_granitum" via="lib/genitor.worklog.md">A GenitorFamilia (genitor.h) declares the shared
+      parameters once, with groups, names for enumerated parameters
+      and derived values; granitum.h is the first (GRANITUM_FAMILIA,
+      parameters numbered as in project-specs/granitum-spec.md). A
+      generator names its family in its Genitor record; its full
+      series is the family's parameters first, then its own. Never
+      read the generator's own table directly: use genitor_parametra_numerus(g)
+      and genitor_parametrum(g, k), which give the joined series, in
+      the same order as GenitorPetitio.valores. genitor_coetus_numerus
+      and genitor_coetum give the groups, genitor_optio the name of
+      an enumerated value, genitor_derivata the derived values
+      (computed, shown read-only in the panel's last group). In the
+      game: ambulator -genitor granitum -mundus specimina shows the
+      three named granites; LB and RB switch the panel's group.</responsum>
+  </interrogatio>
+
 </interrogationes>
