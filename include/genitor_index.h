@@ -1,0 +1,71 @@
+/*
+ * genitor_index.h - index ordinum eligendorum (projecta, mundi
+ * probationis): titulus et lineae, una electa; vocans implet, movet
+ * et electum legit. Pingitur per mandata, more genitor_tabella.
+ */
+
+#ifndef GENITOR_INDEX_H
+#define GENITOR_INDEX_H
+
+/* <aedilis corpus="lib/genitor_index.c"/> */
+
+#include "latina.h"
+#include "mandatum.h"
+
+#define GENITOR_INDEX_ORDINES   XXIV
+#define GENITOR_INDEX_COLUMNAE  XL
+
+nomen structura {
+    character titulus[GENITOR_INDEX_COLUMNAE + I];
+    character ordines[GENITOR_INDEX_ORDINES][GENITOR_INDEX_COLUMNAE
+        + I];
+          i32 numerus;
+          s32 electus;
+          b32 apertus;
+} GenitorIndex;
+
+/* ordines tollere, titulum ponere (longior praeciditur); electus 0;
+ * apertus aut clausus manet */
+vacuum
+genitor_index_vacare (
+          GenitorIndex* x,
+    constans character* titulus);
+
+/* ordinem addere (longior praeciditur). Redde: index eius, aut -I si
+ * plenus aut argumenta NIHIL */
+s32
+genitor_index_addere (
+          GenitorIndex* x,
+    constans character* textus);
+
+/* electum movere (circumit); clausus aut vacuus: nihil */
+vacuum
+genitor_index_movere (
+    GenitorIndex* x,
+             s32  gradus);
+
+/* mensura picta in pixelis, scala data (minus I: I) */
+vacuum
+genitor_index_mensura (
+    constans GenitorIndex* x,
+                      i32  scala,
+                      s32* latitudo,
+                      s32* altitudo);
+
+/* scala quam maxima (I .. IV) ut index cum margine intret */
+i32
+genitor_index_scala (
+    constans GenitorIndex* x,
+                      s32  altitudo_picturae,
+                      s32  margo);
+
+/* indicem apertum in angulo (x, y) pingere; clausus: nihil */
+vacuum
+genitor_index_pingere (
+    constans GenitorIndex* x,
+                  Mandata* md,
+                      s32  angulus_x,
+                      s32  angulus_y,
+                      i32  scala);
+
+#endif /* GENITOR_INDEX_H */

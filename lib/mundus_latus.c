@@ -1817,6 +1817,18 @@ fac_humum (
             ? "" : HUMUS_EXEMPLARIA);
 }
 
+vacuum
+mundus_latus_locum_reddere (
+    MundusLatusMontatio* m)
+{
+    si (!m || !m->locus_datus)
+    {
+        redde;
+    }
+    locum_tollere(m);
+    m->locus_datus = FALSUM;
+}
+
 b32
 mundus_latus_locum_dare (
     MundusLatusMontatio* m,
@@ -1855,6 +1867,19 @@ mundus_latus_locum_dare (
         m->piscina_loci);
     m->quadri_clavis[ZEPHYRUM] = '\0';
     redde VERUM;
+}
+
+vacuum
+mundus_latus_pictorem_superiorem_ponere (
+          MundusLatusMontatio* m,
+    MundusLatusPictorSuperior  pictor_superior,
+                       vacuum* ctx)
+{
+    si (m)
+    {
+        m->pictor_superior          = pictor_superior;
+        m->pictoris_superioris_ctx  = ctx;
+    }
 }
 
 vacuum
@@ -2659,6 +2684,13 @@ figura_mundi (
         {
             ictus_signa_pingere(md, m, d.pictura);
             tormentum_pingere(md, m, d.pictura);
+            si (m->pictor_superior)
+            {
+                m->pictor_superior(m->pictoris_superioris_ctx, md,
+                    d.pictura.x,
+                    d.pictura.y, d.pictura.latitudo,
+                    d.pictura.altitudo);
+            }
         }
         /* signum ostii propinqui: capsa plana, limbus, litterae */
         si (mundus_latus_signum(m, &f))

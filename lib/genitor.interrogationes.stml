@@ -1,0 +1,46 @@
+<interrogationes unitas="genitor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new procedural asset (a tree, a rock) that the preview and tools can show?
+    <responsum symbolum="Genitor GenitorParametrum GenitorPetitio genitor_gignere genitores_index statua_structor_creare statua_structor_finire">Write
+      a generator: one file lib/genitor_X.c with a table of
+      GenitorParametrum (name, English label, minimum, maximum,
+      initial value, step) and a function that takes a GenitorPetitio
+      (the values in table order, a seed, the time of year) and
+      returns a finished Statua. Build the shape with
+      statua_structor.h (materials, triangles, tubes, faceted blobs).
+      Return a static Genitor from genitor_X() and add it to
+      lib/genitores.c. bin/genitor then lists it, prints its
+      parameters and paints it; nothing else needs to know the asset.
+      The function must be pure: the same request gives the same
+      model on every machine.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a picture of a generated asset with given parameters?
+    <responsum symbolum="genitor_petitio_ordinaria genitor_valorem_ponere genitor_parametrum_invenire">bin/genitor
+      pingere betula -o out.png -semen 3 -tempus 2 -par altitudo=12
+      paints one model with a post two units tall (a character's
+      height) for scale. bin/genitor tabula betula -o out.png paints
+      a sheet: one row per season, one column per seed. bin/genitor
+      parametra betula prints the parameter table. In code:
+      genitor_petitio_ordinaria fills a request with the initial
+      values, genitor_valorem_ponere changes one (clamped to its
+      range), genitor_gignere builds the model.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the season an input of every generator and not one of its parameters?
+    <responsum symbolum="GenitorPetitio genitor_temporum_pondera genitor_tempus_cogere GENITOR_HIEMS">A
+      saved configuration (parameters and seed) is one tree; the
+      world asks for its spring, summer, autumn and winter forms. So
+      tempus_anni sits beside the seed in the request: 0 spring, 1
+      summer, 2 autumn, 3 winter, and a fraction is the transition
+      to the next season (3.5 is between winter and spring).
+      genitor_temporum_pondera turns it into four blend weights. A
+      generator should draw its structural random numbers from a
+      stream that does not depend on the season, so the trunk and
+      branches stay the same all year (the birch does this).</responsum>
+  </interrogatio>
+
+</interrogationes>

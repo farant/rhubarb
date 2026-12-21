@@ -1,0 +1,211 @@
+/* probatio_genitor_index.c - index ordinum eligendorum: impletio,
+ * praecisio, electio circumiens, mensura et scala, pictura per
+ * mandata. */
+
+#include "latina.h"
+#include "credo.h"
+#include "piscina.h"
+#include "internamentum.h"
+#include "mandatum.h"
+#include "genitor_index.h"
+#include <string.h>
+
+interior vacuum
+_sectio_ordines (
+    CredoContextus* c)
+{
+    GenitorIndex x;
+             i32 k;
+
+    (vacuum)c;
+    memset(&x, 0xFF, magnitudo(x));
+    x.apertus = VERUM;
+    genitor_index_vacare(&x, "projects");
+    CREDO_VERUM (strcmp(x.titulus, "projects") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)x.numerus, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (x.electus, ZEPHYRUM);
+    /* apertus manet */
+    CREDO_VERUM (x.apertus);
+    CREDO_AEQUALIS_S32 (genitor_index_addere(&x, "unus"), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (genitor_index_addere(&x, "duo"), I);
+    CREDO_AEQUALIS_S32 (genitor_index_addere(&x, "tres"), II);
+    CREDO_AEQUALIS_S32 ((s32)x.numerus, III);
+    CREDO_VERUM (strcmp(x.ordines[I], "duo") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (genitor_index_addere(NIHIL, "x"), -I);
+    CREDO_AEQUALIS_S32 (genitor_index_addere(&x, NIHIL), -I);
+    CREDO_AEQUALIS_S32 ((s32)x.numerus, III);
+    /* electio circumit */
+    genitor_index_movere(&x, I);
+    CREDO_AEQUALIS_S32 (x.electus, I);
+    genitor_index_movere(&x, II);
+    CREDO_AEQUALIS_S32 (x.electus, ZEPHYRUM);
+    genitor_index_movere(&x, -I);
+    CREDO_AEQUALIS_S32 (x.electus, II);
+    genitor_index_movere(&x, -VII);
+    CREDO_AEQUALIS_S32 (x.electus, I);
+    /* clausus non movetur */
+    x.apertus = FALSUM;
+    genitor_index_movere(&x, I);
+    CREDO_AEQUALIS_S32 (x.electus, I);
+    genitor_index_movere(NIHIL, I);
+    /* vacare electum et ordines tollit; clausus manet */
+    genitor_index_vacare(&x, NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)x.numerus, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (x.electus, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)x.titulus[ZEPHYRUM], ZEPHYRUM);
+    CREDO_FALSUM (x.apertus);
+    /* vacuus apertus non movetur */
+    x.apertus = VERUM;
+    genitor_index_movere(&x, I);
+    CREDO_AEQUALIS_S32 (x.electus, ZEPHYRUM);
+    /* longiora praeciduntur */
+    genitor_index_vacare(&x,
+        "0123456789012345678901234567890123456789ABCDEFGH");
+    CREDO_AEQUALIS_S32 ((s32)strlen(x.titulus),
+        (s32)GENITOR_INDEX_COLUMNAE);
+    CREDO_AEQUALIS_S32 (genitor_index_addere(&x,
+        "0123456789012345678901234567890123456789ABCDEFGH"),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)strlen(x.ordines[ZEPHYRUM]),
+        (s32)GENITOR_INDEX_COLUMNAE);
+    /* plenus recusat */
+    per (k = I; k < GENITOR_INDEX_ORDINES; k++)
+    {
+        CREDO_AEQUALIS_S32 (genitor_index_addere(&x, "x"), (s32)k);
+    }
+    CREDO_AEQUALIS_S32 (genitor_index_addere(&x, "y"), -I);
+    CREDO_AEQUALIS_S32 ((s32)x.numerus, (s32)GENITOR_INDEX_ORDINES);
+    genitor_index_vacare(NIHIL, "x");
+}
+
+interior vacuum
+_sectio_pictura (
+    CredoContextus* c)
+{
+                Piscina* piscina = piscina_generare_dynamicum(
+                    "probatio_genitor_index",
+                    (memoriae_index)IV * MXXIV * MXXIV);
+    InternamentumChorda* intern  = internamentum_creare(piscina);
+                Mandata* md      = mandata_creare(piscina, intern);
+           GenitorIndex  x;
+                    s32  latitudo  = ZEPHYRUM;
+                    s32  altitudo  = ZEPHYRUM;
+                    s32  lata_ii   = ZEPHYRUM;
+                    s32  alta_ii   = ZEPHYRUM;
+                    s32  alta_v    = ZEPHYRUM;
+                    i32  n;
+                    i32  k;
+                    i32  textus   = ZEPHYRUM;
+                    i32  impleta  = ZEPHYRUM;
+               Mandatum* fascia   = NIHIL;
+               Mandatum* electi   = NIHIL;
+
+    (vacuum)c;
+    memset(&x, ZEPHYRUM, magnitudo(x));
+    genitor_index_vacare(&x, "birch tree");
+    (vacuum)genitor_index_addere(&x, "parameters");
+    (vacuum)genitor_index_addere(&x, "world: grove");
+    (vacuum)genitor_index_addere(&x, "back");
+    /* mensura: XL columnae senum pixelorum et limbi; ordines et tres
+     * lineae, undenum pixelorum, et limbi */
+    genitor_index_mensura(&x, I, &latitudo, &altitudo);
+    CREDO_AEQUALIS_S32 (latitudo, CCLII);
+    CREDO_AEQUALIS_S32 (altitudo, LXXVIII);
+    genitor_index_mensura(&x, II, &lata_ii, &alta_ii);
+    CREDO_AEQUALIS_S32 (lata_ii, latitudo * II);
+    CREDO_AEQUALIS_S32 (alta_ii, altitudo * II);
+    /* scala minor quam I: I */
+    genitor_index_mensura(&x, ZEPHYRUM, &lata_ii, NIHIL);
+    CREDO_AEQUALIS_S32 (lata_ii, latitudo);
+    /* ordo additus: linea una altior */
+    (vacuum)genitor_index_addere(&x, "quintus");
+    genitor_index_mensura(&x, I, NIHIL, &alta_v);
+    CREDO_AEQUALIS_S32 (alta_v, altitudo + XI);
+    x.numerus--;
+    genitor_index_mensura(NIHIL, I, &lata_ii, &alta_ii);
+    CREDO_AEQUALIS_S32 (lata_ii, latitudo);
+    CREDO_AEQUALIS_S32 (alta_ii, XLV);
+    /* scala: quam maxima quae cum marginibus intrat, summum IV */
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_scala(&x, M, VIII), IV);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_scala(&x, LXXVIII * IV
+        + XVI, VIII), IV);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_scala(&x, LXXVIII * IV
+        + XV, VIII), III);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_scala(&x, LXXVIII * II
+        + XVI, VIII), II);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_scala(&x, L, VIII), I);
+    /* clausus nihil pingit */
+    genitor_index_pingere(&x, md, C, L, II);
+    CREDO_AEQUALIS_S32 ((s32)mandata_numerus(md), ZEPHYRUM);
+    x.apertus = VERUM;
+    genitor_index_pingere(NIHIL, md, C, L, II);
+    genitor_index_pingere(&x, NIHIL, C, L, II);
+    CREDO_AEQUALIS_S32 ((s32)mandata_numerus(md), ZEPHYRUM);
+    genitor_index_movere(&x, I);
+    genitor_index_pingere(&x, md, C, L, II);
+    n = mandata_numerus(md);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        Mandatum* m = mandata_obtinere(md, k);
+
+        si (m->genus == MANDATUM_TEXTUS)
+        {
+            textus++;
+            si (chorda_aequalis_literis(m->textus, "world: grove"))
+            {
+                electi = m;
+            }
+        }
+        si (m->genus == MANDATUM_RECTANGULUM && m->impletum)
+        {
+            impleta++;
+            si (impleta == II)
+            {
+                fascia = m;
+            }
+        }
+    }
+    /* titulus, ordines tres, auxilium; fundus et fascia electi */
+    CREDO_AEQUALIS_S32 ((s32)textus, V);
+    CREDO_AEQUALIS_S32 ((s32)impleta, II);
+    {
+        Mandatum* coetus = mandata_obtinere(md, ZEPHYRUM);
+        Mandatum* fundus = mandata_obtinere(md, I);
+
+        CREDO_AEQUALIS_S32 ((s32)coetus->genus, (s32)MANDATUM_COETUS);
+        CREDO_AEQUALIS_S32 (coetus->fines.x, C);
+        CREDO_AEQUALIS_S32 (coetus->fines.y, L);
+        CREDO_AEQUALIS_S32 (coetus->fines.latitudo, latitudo * II);
+        CREDO_AEQUALIS_S32 (coetus->fines.altitudo, altitudo * II);
+        CREDO_AEQUALIS_S32 ((s32)coetus->scala, II);
+        CREDO_AEQUALIS_S32 (fundus->fines.x, ZEPHYRUM);
+        CREDO_AEQUALIS_S32 (fundus->fines.latitudo, latitudo);
+        CREDO_AEQUALIS_S32 (fundus->fines.altitudo, altitudo);
+    }
+    /* fascia sub ordine electo (secundo): titulus XI + V et linea
+     * una infra limbum VI, duobus pixelis supra textum */
+    CREDO_NON_NIHIL (fascia);
+    CREDO_NON_NIHIL (electi);
+    si (fascia && electi)
+    {
+        CREDO_AEQUALIS_S32 (electi->fines.y, VI + XI + V + XI);
+        CREDO_AEQUALIS_S32 (electi->fines.x, VI);
+        CREDO_AEQUALIS_S32 (fascia->fines.y, electi->fines.y - II);
+        CREDO_AEQUALIS_S32 (fascia->fines.altitudo, XI);
+        CREDO_AEQUALIS_S32 (fascia->fines.x, IV);
+        CREDO_AEQUALIS_S32 (fascia->fines.latitudo, latitudo - VIII);
+    }
+    piscina_destruere(piscina);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "ordines", _sectio_ordines, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("genitor_index", SECTIONES);
+}

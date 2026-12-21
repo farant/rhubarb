@@ -1,0 +1,19 @@
+<interrogationes unitas="statua_structor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a model out of triangles in C code, without a model file?
+    <responsum symbolum="StatuaStructor statua_structor_creare statua_structor_materia statua_structor_materia_texturae statua_structor_triangulum statua_structor_tubus statua_structor_gleba statua_structor_finire">statua_structor_creare
+      gives a builder. Add materials (statua_structor_materia with an
+      sRGB colour, or statua_structor_materia_texturae with an Imago
+      painted in code) and keep the index each returns. Add shapes:
+      statua_structor_triangulum (give a point the face should turn
+      away from, and the winding is fixed for you),
+      statua_structor_tubus (a tapered tube between two points, for
+      trunks and branches), statua_structor_gleba (a faceted blob,
+      for foliage or rocks). statua_structor_finire returns a Statua
+      with flat shading, one part per material used, in world units
+      with the ground at y = 0. Everything that draws or stores a
+      Statua accepts it.</responsum>
+  </interrogatio>
+
+</interrogationes>

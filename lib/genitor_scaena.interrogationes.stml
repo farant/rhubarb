@@ -1,0 +1,97 @@
+<interrogationes unitas="genitor_scaena">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I walk around a generated asset in the game while I change its parameters?
+    <responsum symbolum="genitor_scaena_struere genitor_scaena_descriptio_ordinaria GenitorTabella genitor_tabella_mutare">Run
+      bin/ambulator -volumen V -fenestra -machina -liber -genitor
+      betula (add -tempus 0..3 for the season, -semen N). The walker
+      builds a preview world: one model at the centre and a grove
+      behind it. The view button (left centre button) or Tab opens
+      the parameter panel: up and down pick a row, left and right
+      change it, X or r rolls a new seed, Y or Backspace resets the
+      row, the shoulder buttons or comma and period step the season,
+      B or Tab closes. Every change rebuilds the world at once and
+      the character stays where they stand.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a small level out of generated models (a grove, a row of trees) in code?
+    <responsum symbolum="GenitorScaenaDescriptio GenitorScaenaRegula genitor_scaena_struere genitor_scaena_locatas genitor_scaena_solum genitor_scaena_humus">Fill
+      a GenitorScaenaDescriptio: ground side, hill height, seed,
+      season, a clear spot, and up to eight GenitorScaenaRegula
+      rules. A rule names a generator and a request, how many things,
+      how many distinct shapes, a centre, a radius (0 = one thing at
+      the centre), a minimum spacing, and how wide a solid foot each
+      thing gets. genitor_scaena_struere returns the scene:
+      genitor_scaena_humus is the ground model, genitor_scaena_solum
+      the walk table, genitor_scaena_locatas the placed models for
+      drawing (ground first). genitor_scaena_descriptio_ordinaria
+      gives the default layout for one generator.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the walker give the world pane an empty level and its own copy of the walk table for a preview world?
+    <responsum symbolum="genitor_scaena_locus_vacuus genitor_scaena_solum_transcribere mundus_latus_locum_dare">The
+      pane keeps pointers to the level model and the walk table, and
+      installing a level puts the character back at the start. A
+      preview world is rebuilt on every parameter change, so the
+      walker installs once: an empty model
+      (genitor_scaena_locus_vacuus) and a walk table it owns.
+      genitor_scaena_solum_transcribere copies each new scene's table
+      into that same memory, and the walker draws the scene's models
+      in place of the pane's level. The character keeps their
+      position and the old scene's memory can be freed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show a list of adjustable values over the game picture and react when one changes?
+    <responsum symbolum="genitor_tabella_initiare genitor_tabella_commutare genitor_tabella_movere genitor_tabella_mutare genitor_tabella_pingere mundus_latus_pictorem_superiorem_ponere">GenitorTabella
+      holds a generator, a request, the selected row and a change
+      counter. genitor_tabella_movere moves the selection,
+      genitor_tabella_mutare steps the selected value (parameter by
+      its step, seed by one, season round the year) and returns VERUM
+      when the request changed; versio then differs from the value
+      the caller last built. genitor_tabella_pingere paints the open
+      panel into a Mandata list at a given corner. To paint it over
+      the world picture, register a function with
+      mundus_latus_pictorem_superiorem_ponere: the pane calls it each frame
+      with the drawing list and the picture's rectangle.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a preview world of generated assets from inside the game, and how do I add a new one?
+    <responsum symbolum="genitor_scaena_plagula_legere genitor_scaena_plagula_applicare GenitorScaenaPlagula GenitorIndex">In
+      bin/ambulator press the left centre button (or Tab): a list of
+      projects (one per generator) opens. Choose one with A or Enter:
+      it lists 'parameters' (the default world with the panel open)
+      and every preview world of that project. A preview world is a
+      sheet in genitores/TITULUS/mundi/NAME.stml: a mundus element
+      (titulus, latus, tumuli, semen, tempus), an optional vacuum
+      (the clear spot where the character starts), and res (one
+      thing at x z) and sparsio (many things scattered in a disc)
+      elements naming a generator. A par child fixes one parameter
+      (and, in a sparsio, its spread); parameters the sheet does not
+      fix follow the panel, so the panel still drives a loaded world.
+      genitor_scaena_plagula_legere reads a sheet and refuses unknown
+      attributes, generators and parameters with a line number;
+      genitor_scaena_plagula_applicare merges it with the panel's
+      values. 'back to the world' returns to where you were.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see a mix of different trees (tall and short, thin and thick) from one generator, and how does Claude see the settings I chose in the game?
+    <responsum symbolum="GenitorScaenaRegula genitor_tabella_dispersionem_mutare genitor_tabella_scribere genitor_tabella_legere">Each
+      parameter has a spread next to its value. In the panel hold
+      the left trigger and press left or right (keys [ and ]) to
+      change it; the grove then draws every tree's value within
+      value plus or minus spread, up to 16 distinct shapes, while
+      the centre tree keeps the exact values. In code the spreads
+      are GenitorScaenaRegula.dispersiones. The walker writes the
+      current values, spreads, seed, season, the open world and the
+      character's position to build/genitor/status.txt on every
+      change, with a ready bin/genitor command line;
+      bin/ambulator ... -genitor betula -resumere starts from that
+      file again.</responsum>
+  </interrogatio>
+
+</interrogationes>

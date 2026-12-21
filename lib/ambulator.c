@@ -211,6 +211,16 @@ _eligere (
     }
 }
 
+vacuum
+ambulator_pingendum_ponere (
+    Ambulator* a)
+{
+    si (a)
+    {
+        a->mutatum = VERUM;
+    }
+}
+
 b32
 ambulator_pulsare (
     vacuum* ctx)

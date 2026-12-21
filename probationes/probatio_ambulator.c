@@ -279,6 +279,11 @@ _sectio_ambulat (
     CREDO_NECESSE(w != NIHIL);
     CREDO_GRADUS("nihil iussum, nihil mutatum: nihil pingendum");
     CREDO_FALSUM(_pulsus(w));
+    CREDO_GRADUS("repingere: pulsus proximus solus pingit");
+    ambulator_pingendum_ponere(NIHIL);
+    ambulator_pingendum_ponere(&w->a);
+    CREDO_VERUM(_pulsus(w));
+    CREDO_FALSUM(_pulsus(w));
     CREDO_GRADUS("baculus dextrorsum: +x +z");
     x = w->a.latus.corpus.x;
     z = w->a.latus.corpus.z;

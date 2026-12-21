@@ -3682,6 +3682,31 @@ _sectio_locus_datus (
     CREDO_VERUM (w->m.corpus.x == 104.0f);
     CREDO_VERUM (w->m.persona != NIHIL);
 
+    CREDO_GRADUS ("locus redditus: locus voluminis pulsu proximo"
+        " relegitur; iterum datus valet");
+    mundus_latus_locum_reddere(NIHIL);
+    mundus_latus_locum_reddere(&w->m);
+    CREDO_VERUM (w->m.locus == NIHIL);
+    CREDO_FALSUM (w->m.positum);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    CREDO_VERUM (w->m.locus != NIHIL && w->m.locus != vacua);
+    CREDO_VERUM (w->m.solum != &solum);
+    CREDO_VERUM (w->m.positum);
+    CREDO_VERUM (w->m.corpus.x != 104.0f);
+    /* redditus bis: nihil (locus voluminis manet) */
+    {
+        Statua* lectus = w->m.locus;
+
+        mundus_latus_locum_reddere(&w->m);
+        CREDO_VERUM (w->m.locus == lectus);
+        CREDO_VERUM (w->m.positum);
+    }
+    CREDO_VERUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 104.0f,
+        204.0f));
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    CREDO_VERUM (w->m.locus == vacua);
+    CREDO_VERUM (w->m.corpus.x == 104.0f);
+
     CREDO_GRADUS ("tabula in loco rescripta: corpus altitudinem novam"
         " ambulans accipit");
     _solum_datum(c, &solum, 98.0f, 199.0f, MUNDUS_SOLUM_GRESSIBILE,
@@ -3722,6 +3747,81 @@ _sectio_locus_datus (
     _finire(w);
 }
 
+/* pictor_superior probationis: rectangulum plenum coloris proprii in
+ * area data; aream et vocationes notat */
+#define PICTORIS_SUPERIORIS_COLOR  0x12345678
+
+nomen structura {
+    i32 vocationes;
+    s32 x;
+    s32 y;
+    s32 latitudo;
+    s32 altitudo;
+} PictumSuperius;
+
+interior vacuum
+_superius_pingere (
+    vacuum* ctx,
+    vacuum* mandata,
+       s32  x,
+       s32  y,
+       s32  latitudo,
+       s32  altitudo)
+{
+     PictumSuperius* s = (PictumSuperius*)ctx;
+       ColorMandati  color;
+              Fines  f;
+
+    s->vocationes++;
+    s->x         = x;
+    s->y         = y;
+    s->latitudo  = latitudo;
+    s->altitudo  = altitudo;
+    color.genus  = COLOR_MANDATI_RGBA;
+    color.valor  = PICTORIS_SUPERIORIS_COLOR;
+    f.x          = x + I;
+    f.y          = y + I;
+    f.latitudo   = II;
+    f.altitudo   = II;
+    mandata_rectangulum((Mandata*)mandata, f, color, VERUM);
+}
+
+interior vacuum
+_sectio_pictor_superior (
+    CredoContextus* c)
+{
+          Orbis* w = _orbem(c, _volumen(c, "mundus_pictor_superior",
+              VERUM, II), LATITUDO, ALTITUDO);
+    PictumSuperius s;
+               i32 ante;
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    mundus_latus_pictorem_superiorem_ponere(NIHIL, _superius_pingere,
+        &s);
+    CREDO_GRADUS ("sine pictore superiore nihil eius pingitur");
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w, PICTORIS_SUPERIORIS_COLOR),
+        ZEPHYRUM);
+    CREDO_GRADUS ("positus: semel per picturam, cum area picturae");
+    mundus_latus_pictorem_superiorem_ponere(&w->m, _superius_pingere,
+        &s);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w, PICTORIS_SUPERIORIS_COLOR),
+        I);
+    CREDO_AEQUALIS_I32 (s.vocationes, I);
+    CREDO_AEQUALIS_S32 (s.latitudo, (s32)w->m.quadrum.latitudo);
+    CREDO_VERUM (s.altitudo >= (s32)w->m.quadrum.altitudo);
+    CREDO_VERUM (s.x >= ZEPHYRUM && s.y > ZEPHYRUM);
+    CREDO_GRADUS ("sublatus: non iam vocatur");
+    ante = s.vocationes;
+    mundus_latus_pictorem_superiorem_ponere(&w->m, NIHIL, NIHIL);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w, PICTORIS_SUPERIORIS_COLOR),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (s.vocationes, ante);
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
 
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3749,6 +3849,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "restitutio", _sectio_restitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ignota", _sectio_ignota, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tormentum", _sectio_tormentum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pictor_superior", _sectio_pictor_superior, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "visus_ostium", _sectio_visus_ostium, NIHIL, NIHIL, NIHIL,
         NIHIL },

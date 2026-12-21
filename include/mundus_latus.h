@@ -219,6 +219,10 @@ nomen structura {
     /* locus a vocante datus (mundus_latus_locum_dare): locus
      * voluminis non legitur */
                      b32 locus_datus;
+    /* pictor_superior vocantis
+     * (mundus_latus_pictorem_superiorem_ponere) */
+    vacuum (*pictor_superior)(vacuum*, vacuum*, s32, s32, s32, s32);
+                  vacuum* pictoris_superioris_ctx;
     /* humus loci cum regionibus suis, in piscina propria (modus
      * mutatus: piscina vacatur, humus nova) */
                  Piscina* piscina_humi;
@@ -530,6 +534,24 @@ nomen structura {
                                        * eas dimittat */
 } MundusLatusScaenaMachinae;
 
+/* PICTOR SUPERIOR: vocans res suas (tabellam) SUPER picturam mundi
+ * pingit, post signa lateris. @mandata: Mandata* quadri (mandatum.h);
+ * (x, y, latitudo, altitudo): area picturae. NIHIL: nullus. Solum
+ * foris et cum persona posita vocatur. */
+nomen vacuum (*MundusLatusPictorSuperior) (
+    vacuum* ctx,
+    vacuum* mandata,
+       s32  x,
+       s32  y,
+       s32  latitudo,
+       s32  altitudo);
+
+vacuum
+mundus_latus_pictorem_superiorem_ponere (
+          MundusLatusMontatio* m,
+    MundusLatusPictorSuperior  pictor_superior,
+                       vacuum* ctx);
+
 vacuum
 mundus_latus_machinam_ponere (
     MundusLatusMontatio* m,
@@ -564,6 +586,13 @@ mundus_latus_scaena_machinae (
  * Redde: FALSUM si argumenta NIHIL aut persona nusquam stare potest
  * (latus tunc sine loco manet)
  */
+/* locum a vocante datum tollere: latus ad locum VOLUMINIS redit
+ * (pulsu proximo legitur; persona in initio eius). Sine loco dato:
+ * nihil */
+vacuum
+mundus_latus_locum_reddere (
+    MundusLatusMontatio* m);
+
 b32
 mundus_latus_locum_dare (
     MundusLatusMontatio* m,

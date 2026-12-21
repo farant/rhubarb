@@ -1,0 +1,656 @@
+/* probatio_genitor.c - Genitor: structor statuae, petitio et fines,
+ * tempora anni, index genitorum, betula.
+ *
+ * Structor: triangula, ordo verticum ex puncto 'intus', partes per
+ * materiam, tubus, gleba. Genitor: valores coacti, tempus involutum,
+ * pondera temporum. Betula: determinata; semen et parametra figuram
+ * mutant; tempus folia sola mutat. */
+
+#include "latina.h"
+#include "credo.h"
+#include "piscina.h"
+#include "statua.h"
+#include "statua_structor.h"
+#include "genitor.h"
+#include "genitores.h"
+#include "genitor_betula.h"
+#include <string.h>
+
+interior Piscina*
+_piscina (vacuum)
+{
+    redde piscina_generare_dynamicum("probatio_genitor",
+        (memoriae_index)IV * MXXIV * MXXIV);
+}
+
+/* summa y maxima verticum partis cuius materia data est; -1000 si
+ * pars nulla */
+interior f32
+_summum_materiae (
+    constans Statua* s,
+                s32  materia)
+{
+    f32 summum = -1000.0f;
+    i32 p;
+    i32 k;
+
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        si (s->partes[p].materia != materia)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < s->partes[p].indicum; k++)
+        {
+            i32 v = s->indices[s->partes[p].index_primus + k];
+
+            si (s->positiones[v * III + I] > summum)
+            {
+                summum = s->positiones[v * III + I];
+            }
+        }
+    }
+    redde summum;
+}
+
+/* area media triangulorum materiae datae; 0 si nulla */
+interior f32
+_area_media (
+    constans Statua* s,
+                s32  materia)
+{
+    f32 summa    = 0.0f;
+    i32 numerus  = ZEPHYRUM;
+    i32 p;
+    i32 k;
+
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        si (s->partes[p].materia != materia)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k + II < s->partes[p].indicum; k += III)
+        {
+            constans f32* a = s->positiones
+                + s->indices[s->partes[p].index_primus + k] * III;
+            constans f32* b = s->positiones
+                + s->indices[s->partes[p].index_primus + k + I] * III;
+            constans f32* d = s->positiones
+                + s->indices[s->partes[p].index_primus + k + II]
+                    * III;
+
+            summa += 0.5f * stereometria_longitudo(stereometria_crux(
+                stereometria_vector(b[ZEPHYRUM] - a[ZEPHYRUM],
+                    b[I] - a[I], b[II] - a[II]),
+                stereometria_vector(d[ZEPHYRUM] - a[ZEPHYRUM],
+                    d[I] - a[I], d[II] - a[II])));
+            numerus++;
+        }
+    }
+    redde numerus > ZEPHYRUM ? summa / (f32)numerus : 0.0f;
+}
+
+/* y minima verticum omnium */
+interior f32
+_imum (
+    constans Statua* s)
+{
+    f32 imum = 1000.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+        si (s->positiones[k * III + I] < imum)
+        {
+            imum = s->positiones[k * III + I];
+        }
+    }
+    redde imum;
+}
+
+/* triangula partis cuius materia data est */
+interior i32
+_triangula_materiae (
+    constans Statua* s,
+                s32  materia)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 p;
+
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        si (s->partes[p].materia == materia)
+        {
+            numerus += s->partes[p].indicum / III;
+        }
+    }
+    redde numerus;
+}
+
+interior b32
+_statuae_aequales (
+    constans Statua* a,
+    constans Statua* b)
+{
+    redde a->verticum == b->verticum && a->indicum == b->indicum
+        && memcmp(a->positiones, b->positiones,
+            (memoriae_index)a->verticum * III * magnitudo(f32))
+            == ZEPHYRUM
+        && memcmp(a->coordinatae, b->coordinatae,
+            (memoriae_index)a->verticum * II * magnitudo(f32))
+            == ZEPHYRUM;
+}
+
+interior vacuum
+_sectio_structor (
+    CredoContextus* c)
+{
+               Piscina* piscina  = _piscina();
+        StatuaStructor* s        = statua_structor_creare(piscina);
+                Statua* statua;
+                   s32  rubra;
+                   s32  vacua;
+                   s32  viridis;
+                   f32  coordinatae[VI];
+    StereometriaVector  a = stereometria_vector(0.0f, 0.0f, 0.0f);
+    StereometriaVector  b = stereometria_vector(1.0f, 0.0f, 0.0f);
+    StereometriaVector  d = stereometria_vector(0.0f, 0.0f, 1.0f);
+
+    (vacuum)c;
+    CREDO_VERUM (s != NIHIL);
+    CREDO_VERUM (statua_structor_creare(NIHIL) == NIHIL);
+    CREDO_VERUM (statua_structor_finire(s) == NIHIL);
+    rubra    = statua_structor_materia(s, 255.0f, 0.0f, 0.0f, FALSUM);
+    vacua    = statua_structor_materia(s, 0.0f, 0.0f, 255.0f, FALSUM);
+    viridis  = statua_structor_materia(s, 0.0f, 255.0f, 0.0f, VERUM);
+    CREDO_AEQUALIS_S32 (rubra, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (viridis, II);
+    CREDO_AEQUALIS_S32 (statua_structor_materia(NIHIL, 1.0f, 1.0f,
+        1.0f, FALSUM), -I);
+
+    /* intus SUB triangulo: normalis sursum, ordo verticum mutatur
+     * (a b d normalem deorsum haberet) et coordinatae cum
+     * verticibus eunt */
+    coordinatae[ZEPHYRUM]  = 0.1f;
+    coordinatae[I]         = 0.2f;
+    coordinatae[II]        = 0.3f;
+    coordinatae[III]       = 0.4f;
+    coordinatae[IV]        = 0.5f;
+    coordinatae[V]         = 0.6f;
+    statua_structor_triangulum(s, viridis, a, b, d,
+        stereometria_vector(0.0f, -1.0f, 0.0f), coordinatae);
+    /* intus SUPER: normalis deorsum, ordo manet */
+    statua_structor_triangulum(s, rubra, a, b, d,
+        stereometria_vector(0.0f, 1.0f, 0.0f), coordinatae);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), II);
+    /* sine area, materia ignota, structor NIHIL: nihil fit */
+    statua_structor_triangulum(s, rubra, a, a, b, d, NIHIL);
+    statua_structor_triangulum(s, VII, a, b, d, a, NIHIL);
+    statua_structor_triangulum(s, -I, a, b, d, a, NIHIL);
+    statua_structor_triangulum(NIHIL, rubra, a, b, d, a, NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), II);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(NIHIL),
+        ZEPHYRUM);
+
+    statua = statua_structor_finire(s);
+    CREDO_VERUM (statua != NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)statua->verticum, VI);
+    CREDO_AEQUALIS_S32 ((s32)statua->nodorum, I);
+    CREDO_AEQUALIS_S32 ((s32)statua->retium, I);
+    CREDO_VERUM (statua->unitates_mundi);
+    /* materia sine triangulis partem non habet; ordo materiarum */
+    CREDO_AEQUALIS_S32 ((s32)statua->partium, II);
+    CREDO_AEQUALIS_S32 ((s32)statua->materiarum, III);
+    CREDO_AEQUALIS_S32 (statua->partes[ZEPHYRUM].materia, rubra);
+    CREDO_AEQUALIS_S32 (statua->partes[I].materia, viridis);
+    CREDO_AEQUALIS_S32 ((s32)statua->partes[I].index_primus, III);
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(statua, vacua),
+        ZEPHYRUM);
+    /* rubra: normalis deorsum, vertex secundus b */
+    CREDO_F32_PROXIMUS (statua->normales[I], -1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (statua->positiones[III], 1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (statua->coordinatae[II], 0.3f, 0.0001f);
+    /* viridis: normalis sursum, vertex secundus d, coordinatae
+     * eius */
+    CREDO_F32_PROXIMUS (statua->normales[III * III + I], 1.0f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (statua->positiones[IV * III + II], 1.0f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (statua->coordinatae[IV * II], 0.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (statua->coordinatae[IV * II + I], 0.6f,
+        0.0001f);
+    /* colores lineares; bilateralis servatur */
+    CREDO_F32_PROXIMUS (statua->materiae[rubra].color[ZEPHYRUM], 1.0f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (statua->materiae[rubra].color[I], 0.0f,
+        0.0001f);
+    CREDO_VERUM (statua->materiae[viridis].bilateralis);
+    CREDO_FALSUM (statua->materiae[rubra].bilateralis);
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_sectio_figurae (
+    CredoContextus* c)
+{
+           Piscina* piscina  = _piscina();
+    StatuaStructor* s        = statua_structor_creare(piscina);
+            Statua* statua;
+             Imago  imago;
+                i8  pixela[XVI];
+               s32  cortex;
+               s32  folia;
+               i32  k;
+               f32  maximum = 0.0f;
+
+    (vacuum)c;
+    memset(pixela, 200, magnitudo(pixela));
+    imago.pixela = pixela;
+    imago.latitudo = II;
+    imago.altitudo = II;
+    cortex = statua_structor_materia_texturae(s, &imago);
+    folia = statua_structor_materia(s, 10.0f, 200.0f, 10.0f, FALSUM);
+    CREDO_AEQUALIS_S32 (cortex, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (statua_structor_materia_texturae(s, NIHIL),
+        -I);
+    imago.latitudo = ZEPHYRUM;
+    CREDO_AEQUALIS_S32 (statua_structor_materia_texturae(s, &imago),
+        -I);
+
+    /* tubus VI laterum clausus: XII latera et VI operculi */
+    statua_structor_tubus(s, cortex,
+        stereometria_vector(0.0f, 0.0f, 0.0f), 1.0f,
+        stereometria_vector(0.0f, 4.0f, 0.0f), 0.5f, VI, 1.0f, 0.0f,
+        VERUM);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), XVIII);
+    /* conus (radius finis nullus): VI tantum, latera altera sine
+     * area sunt */
+    statua_structor_tubus(s, cortex,
+        stereometria_vector(5.0f, 0.0f, 0.0f), 1.0f,
+        stereometria_vector(5.0f, 2.0f, 0.0f), 0.0f, VI, 0.0f, 1.0f,
+        VERUM);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), XXIV);
+    /* prava: longitudo nulla, latera extra fines, radii nulli */
+    statua_structor_tubus(s, cortex,
+        stereometria_vector(0.0f, 0.0f, 0.0f), 1.0f,
+        stereometria_vector(0.0f, 0.0f, 0.0f), 1.0f, VI, 0.0f, 1.0f,
+        FALSUM);
+    statua_structor_tubus(s, cortex,
+        stereometria_vector(0.0f, 0.0f, 0.0f), 1.0f,
+        stereometria_vector(0.0f, 1.0f, 0.0f), 1.0f, II, 0.0f, 1.0f,
+        FALSUM);
+    statua_structor_tubus(s, cortex,
+        stereometria_vector(0.0f, 0.0f, 0.0f), 0.0f,
+        stereometria_vector(0.0f, 1.0f, 0.0f), 0.0f, VI, 0.0f, 1.0f,
+        FALSUM);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), XXIV);
+
+    /* gleba: XX triangula intra radium (asperitas 0: in sphaera) */
+    statua_structor_gleba(s, folia,
+        stereometria_vector(0.0f, 10.0f, 0.0f),
+        stereometria_vector(2.0f, 2.0f, 2.0f), 0.0f, VII);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), XLIV);
+    statua_structor_gleba(s, folia,
+        stereometria_vector(0.0f, 10.0f, 0.0f),
+        stereometria_vector(2.0f, 0.0f, 2.0f), 0.0f, VII);
+    CREDO_AEQUALIS_S32 ((s32)statua_structor_triangula(s), XLIV);
+
+    statua = statua_structor_finire(s);
+    CREDO_VERUM (statua != NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)statua->texturarum, I);
+    CREDO_AEQUALIS_S32 (statua->materiae[cortex].textura, ZEPHYRUM);
+    CREDO_VERUM (statua->materiae[cortex].repetit_s);
+    /* imago transcripta, non mutuata */
+    CREDO_VERUM (statua->texturae[ZEPHYRUM].pixela != pixela);
+    CREDO_AEQUALIS_S32 ((s32)statua->texturae[ZEPHYRUM].pixela[V],
+        200);
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(statua, folia),
+        XX);
+    /* tubus: summum in fine b; t in fine a datum (1.0) */
+    CREDO_F32_PROXIMUS (statua->coordinatae[I], 1.0f, 0.0001f);
+    per (k = statua->partes[I].index_primus;
+        k < statua->partes[I].index_primus + statua->partes[I].indicum;
+        k++)
+    {
+        f32 x = statua->positiones[k * III];
+        f32 y = statua->positiones[k * III + I] - 10.0f;
+        f32 z = statua->positiones[k * III + II];
+        f32 r = x * x + y * y + z * z;
+
+        si (r > maximum)
+        {
+            maximum = r;
+        }
+        /* facies a centro aversa */
+        CREDO_VERUM (statua->normales[k * III] * x
+            + statua->normales[k * III + I] * y
+            + statua->normales[k * III + II] * z > 0.0f);
+    }
+    CREDO_F32_PROXIMUS (maximum, 4.0f, 0.01f);
+    piscina_destruere(piscina);
+}
+
+interior Statua*
+_nihil_gignit (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    (vacuum)petitio;
+    (vacuum)piscina;
+    redde NIHIL;
+}
+
+interior vacuum
+_sectio_petitio (
+    CredoContextus* c)
+{
+    hic_manens constans GenitorParametrum PARAMETRA[II] = {
+        { "primum", "first", 1.0f, 5.0f, 2.0f, 0.5f },
+        { "alterum", "second", -1.0f, 1.0f, 0.0f, 0.25f }
+    };
+           Genitor g;
+    GenitorPetitio p;
+               f32 pondera[IV];
+               f32 nullus = 0.0f;
+
+    (vacuum)c;
+    g.titulus       = "proba";
+    g.descriptio    = "test";
+    g.parametra     = PARAMETRA;
+    g.parametrorum  = II;
+    g.functio       = _nihil_gignit;
+    memset(&p, 0x7f, magnitudo(p));
+    genitor_petitio_ordinaria(&g, &p);
+    CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 2.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (p.valores[I], 0.0f, 0.0001f);
+    CREDO_AEQUALIS_S32 ((s32)p.semen, ZEPHYRUM);
+    CREDO_F32_PROXIMUS (p.tempus_anni, GENITOR_AESTAS, 0.0001f);
+    genitor_petitio_ordinaria(NIHIL, &p);
+    genitor_petitio_ordinaria(&g, NIHIL);
+
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(&g, "alterum"),
+        I);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(&g, "tertium"),
+        -I);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(&g, NIHIL), -I);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(NIHIL, "primum"),
+        -I);
+
+    /* valores intra fines coguntur */
+    CREDO_VERUM (genitor_valorem_ponere(&g, &p, ZEPHYRUM, 3.5f));
+    CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 3.5f, 0.0001f);
+    CREDO_VERUM (genitor_valorem_ponere(&g, &p, ZEPHYRUM, 99.0f));
+    CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 5.0f, 0.0001f);
+    CREDO_VERUM (genitor_valorem_ponere(&g, &p, ZEPHYRUM, -99.0f));
+    CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 1.0f, 0.0001f);
+    /* non numerus: valor initialis */
+    CREDO_VERUM (genitor_valorem_ponere(&g, &p, ZEPHYRUM,
+        nullus / nullus));
+    CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 2.0f, 0.0001f);
+    CREDO_FALSUM (genitor_valorem_ponere(&g, &p, II, 1.0f));
+    CREDO_FALSUM (genitor_valorem_ponere(&g, &p, -I, 1.0f));
+    CREDO_FALSUM (genitor_valorem_ponere(NIHIL, &p, ZEPHYRUM, 1.0f));
+    CREDO_FALSUM (genitor_valorem_ponere(&g, NIHIL, ZEPHYRUM, 1.0f));
+
+    /* gradus: passus parametri, intra fines */
+    CREDO_VERUM (genitor_valorem_gradi(&g, &p, I, III));
+    CREDO_F32_PROXIMUS (p.valores[I], 0.75f, 0.0001f);
+    CREDO_VERUM (genitor_valorem_gradi(&g, &p, I, III));
+    CREDO_F32_PROXIMUS (p.valores[I], 1.0f, 0.0001f);
+    CREDO_VERUM (genitor_valorem_gradi(&g, &p, I, -V));
+    CREDO_F32_PROXIMUS (p.valores[I], -0.25f, 0.0001f);
+    CREDO_FALSUM (genitor_valorem_gradi(&g, &p, II, I));
+
+    /* tempus involvitur */
+    CREDO_F32_PROXIMUS (genitor_tempus_cogere(2.5f), 2.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (genitor_tempus_cogere(4.0f), 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (genitor_tempus_cogere(5.25f), 1.25f, 0.0001f);
+    CREDO_F32_PROXIMUS (genitor_tempus_cogere(-0.5f), 3.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (genitor_tempus_cogere(nullus / nullus),
+        GENITOR_AESTAS, 0.0001f);
+
+    /* pondera: duo proxima, summa I; hiems in ver redit */
+    genitor_temporum_pondera(GENITOR_AUTUMNUS, pondera);
+    CREDO_F32_PROXIMUS (pondera[II], 1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (pondera[ZEPHYRUM] + pondera[I] + pondera[III],
+        0.0f, 0.0001f);
+    genitor_temporum_pondera(1.25f, pondera);
+    CREDO_F32_PROXIMUS (pondera[I], 0.75f, 0.0001f);
+    CREDO_F32_PROXIMUS (pondera[II], 0.25f, 0.0001f);
+    genitor_temporum_pondera(3.75f, pondera);
+    CREDO_F32_PROXIMUS (pondera[III], 0.25f, 0.0001f);
+    CREDO_F32_PROXIMUS (pondera[ZEPHYRUM], 0.75f, 0.0001f);
+    CREDO_F32_PROXIMUS (pondera[I] + pondera[II], 0.0f, 0.0001f);
+
+    /* gignere: argumenta prava et genitor qui NIHIL reddit */
+    {
+        Piscina* piscina = _piscina();
+
+        CREDO_VERUM (genitor_gignere(&g, &p, piscina) == NIHIL);
+        CREDO_VERUM (genitor_gignere(NIHIL, &p, piscina) == NIHIL);
+        CREDO_VERUM (genitor_gignere(&g, NIHIL, piscina) == NIHIL);
+        CREDO_VERUM (genitor_gignere(&g, &p, NIHIL) == NIHIL);
+        g.functio = NIHIL;
+        CREDO_VERUM (genitor_gignere(&g, &p, piscina) == NIHIL);
+        piscina_destruere(piscina);
+    }
+}
+
+/* genitor qui petitionem acceptam servat */
+hic_manens GenitorPetitio ACCEPTA;
+
+interior Statua*
+_petitionem_servat (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    (vacuum)piscina;
+    ACCEPTA = *petitio;
+    redde NIHIL;
+}
+
+interior vacuum
+_coactio_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(&ACCEPTA, ZEPHYRUM, magnitudo(ACCEPTA));
+}
+
+interior vacuum
+_sectio_coactio (
+    CredoContextus* c)
+{
+    hic_manens constans GenitorParametrum PARAMETRA[I] = {
+        { "primum", "first", 1.0f, 5.0f, 2.0f, 0.5f }
+    };
+           Genitor  g;
+    GenitorPetitio  p;
+           Piscina* piscina = _piscina();
+
+    (vacuum)c;
+    g.titulus       = "proba";
+    g.descriptio    = "test";
+    g.parametra     = PARAMETRA;
+    g.parametrorum  = I;
+    g.functio       = _petitionem_servat;
+    genitor_petitio_ordinaria(&g, &p);
+    p.valores[ZEPHYRUM]  = 77.0f;
+    p.semen              = GENITOR_SEMEN_MAXIMUM + V;
+    p.tempus_anni        = 6.5f;
+    genitor_gignere(&g, &p, piscina);
+    /* genitor petitionem coactam accipit; vocantis non mutatur */
+    CREDO_F32_PROXIMUS (ACCEPTA.valores[ZEPHYRUM], 5.0f, 0.0001f);
+    CREDO_AEQUALIS_S32 ((s32)ACCEPTA.semen, IV);
+    CREDO_F32_PROXIMUS (ACCEPTA.tempus_anni, 2.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (p.valores[ZEPHYRUM], 77.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (p.tempus_anni, 6.5f, 0.0001f);
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_sectio_index (
+    CredoContextus* c)
+{
+    i32 k;
+
+    (vacuum)c;
+    CREDO_VERUM (genitores_numerus() >= I);
+    CREDO_VERUM (genitores_index(genitores_numerus()) == NIHIL);
+    CREDO_VERUM (genitores_invenire("betula") == genitor_betula());
+    CREDO_VERUM (genitores_invenire("nemo") == NIHIL);
+    CREDO_VERUM (genitores_invenire(NIHIL) == NIHIL);
+    /* declarationes omnium sanae: fines, initialis intra eos, gradus
+     * positivus, tituli singuli */
+    per (k = ZEPHYRUM; k < genitores_numerus(); k++)
+    {
+        constans Genitor* g = genitores_index(k);
+                     i32  p;
+
+        CREDO_VERUM (g != NIHIL && g->functio != NIHIL);
+        CREDO_VERUM (genitores_invenire(g->titulus) == g);
+        CREDO_VERUM (g->parametrorum <= GENITOR_PARAMETRA_MAXIMA);
+        per (p = ZEPHYRUM; p < g->parametrorum; p++)
+        {
+            constans GenitorParametrum* q = &g->parametra[p];
+
+            CREDO_VERUM (q->minimum < q->maximum);
+            CREDO_VERUM (q->initialis >= q->minimum
+                && q->initialis <= q->maximum);
+            CREDO_VERUM (q->gradus > 0.0f);
+            CREDO_VERUM (q->descriptio != NIHIL);
+            CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g,
+                q->titulus), (s32)p);
+        }
+    }
+}
+
+/* materiae betulae, ordine quo adduntur */
+#define CORTEX         ZEPHYRUM
+#define VIRGAE         I
+#define FOLIA_CLARA    II
+#define FOLIA_OBSCURA  III
+
+interior i32
+_folia (
+    constans Statua* s)
+{
+    redde _triangula_materiae(s, FOLIA_CLARA)
+        + _triangula_materiae(s, FOLIA_OBSCURA);
+}
+
+interior vacuum
+_sectio_betula (
+    CredoContextus* c)
+{
+    constans Genitor* g        = genitor_betula();
+             Piscina* piscina  = _piscina();
+      GenitorPetitio  p;
+              Statua* aestas;
+              Statua* iterum;
+              Statua* alia;
+              Statua* hiems;
+              Statua* autumnus;
+              Statua* ver;
+              Statua* alta;
+              Statua* trina;
+                 s32  altitudo = genitor_parametrum_invenire(g,
+                     "altitudo");
+                 s32 trunci   = genitor_parametrum_invenire(g,
+                     "trunci");
+
+    (vacuum)c;
+    CREDO_VERUM (altitudo >= ZEPHYRUM && trunci >= ZEPHYRUM);
+    genitor_petitio_ordinaria(g, &p);
+    p.semen  = XI;
+    aestas   = genitor_gignere(g, &p, piscina);
+    iterum   = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (aestas != NIHIL && iterum != NIHIL);
+    /* determinata */
+    CREDO_VERUM (_statuae_aequales(aestas, iterum));
+    CREDO_VERUM (aestas->unitates_mundi);
+    CREDO_AEQUALIS_S32 ((s32)aestas->materiarum, IV);
+    CREDO_AEQUALIS_S32 ((s32)aestas->texturarum, I);
+    CREDO_AEQUALIS_S32 (aestas->materiae[CORTEX].textura, ZEPHYRUM);
+    CREDO_VERUM (_folia(aestas) > C);
+    CREDO_VERUM (aestas->indicum / III < MMM);
+    /* truncus ad altitudinem petitam it (inclinatus: paulo minus);
+     * pes sub humo */
+    CREDO_VERUM (_summum_materiae(aestas, CORTEX)
+        > p.valores[altitudo] * 0.9f - 0.3f);
+    CREDO_VERUM (_summum_materiae(aestas, CORTEX)
+        < p.valores[altitudo]);
+    CREDO_VERUM (_imum(aestas) < 0.0f);
+    CREDO_VERUM (_imum(aestas) > -0.5f);
+
+    /* semen aliud: arbor alia */
+    p.semen  = XII;
+    alia     = genitor_gignere(g, &p, piscina);
+    CREDO_FALSUM (_statuae_aequales(aestas, alia));
+    p.semen = XI;
+
+    /* hiems: folia nulla; truncus et rami IDEM ac aestate */
+    p.tempus_anni  = GENITOR_HIEMS;
+    hiems          = genitor_gignere(g, &p, piscina);
+    CREDO_AEQUALIS_S32 ((s32)_folia(hiems), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(hiems, CORTEX),
+        (s32)_triangula_materiae(aestas, CORTEX));
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(hiems, VIRGAE),
+        (s32)_triangula_materiae(aestas, VIRGAE));
+    CREDO_VERUM (memcmp(hiems->positiones, aestas->positiones,
+        (memoriae_index)_triangula_materiae(aestas, CORTEX) * IX
+            * magnitudo(f32)) == ZEPHYRUM);
+    CREDO_F32_PROXIMUS (_summum_materiae(hiems, VIRGAE),
+        _summum_materiae(aestas, VIRGAE), 0.0001f);
+
+    /* autumnus: pars foliorum lapsa, color flavus (rubrum super
+     * viride), aestate viride super rubrum */
+    p.tempus_anni  = GENITOR_AUTUMNUS;
+    autumnus       = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_folia(autumnus) < _folia(aestas));
+    CREDO_VERUM (_folia(autumnus) > _folia(aestas) / III);
+    CREDO_VERUM (autumnus->materiae[FOLIA_CLARA].color[ZEPHYRUM]
+        > autumnus->materiae[FOLIA_CLARA].color[I]);
+    CREDO_VERUM (aestas->materiae[FOLIA_CLARA].color[I]
+        > aestas->materiae[FOLIA_CLARA].color[ZEPHYRUM]);
+    /* ver: folia minora quam aestate (area media triangulorum) */
+    p.tempus_anni  = GENITOR_VER;
+    ver            = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_folia(ver) > ZEPHYRUM);
+    CREDO_VERUM (_area_media(ver, FOLIA_CLARA)
+        < _area_media(aestas, FOLIA_CLARA) * 0.7f);
+    CREDO_VERUM (_area_media(ver, FOLIA_CLARA)
+        > _area_media(aestas, FOLIA_CLARA) * 0.3f);
+    p.tempus_anni = GENITOR_AESTAS;
+
+    /* parametra figuram mutant */
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, altitudo, 15.0f));
+    alta = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_summum_materiae(alta, CORTEX)
+        > _summum_materiae(aestas, CORTEX) + 3.0f);
+    genitor_petitio_ordinaria(g, &p);
+    p.semen = XI;
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, trunci, 3.0f));
+    trina = genitor_gignere(g, &p, piscina);
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(trina, CORTEX),
+        (s32)_triangula_materiae(aestas, CORTEX) * III);
+    piscina_destruere(piscina);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "structor", _sectio_structor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "figurae", _sectio_figurae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "petitio", _sectio_petitio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "coactio", _sectio_coactio, _coactio_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("genitor", SECTIONES);
+}
