@@ -41,6 +41,8 @@
  *                solus diem et noctem videt. Claves t et T horam
  *                unam promovent et reducunt (et horologium, si non
  *                datum, a meridie incipiunt)
+ *                Clavis n lucem SPECULAREM (nitor et metallum
+ *                materiarum) tollit et reddit.
  * -dies N        dies totus N secundas durat; sine -hora ab hora
  *                IX incipit
  * -liber         oculus liber ab initio (ut clavis v semel pressa):
@@ -248,6 +250,8 @@ nomen structura {
            StatuaLocata locatae[LOCATAE_MAXIMAE];
     /* dies et nox (-hora, -dies, claves t T): FALSUM = lux fixa */
                     b32 horologium;
+    /* clavis n: lux specularis (materiae physicae) tollitur */
+                    b32 sine_nitore;
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
                     f32 aquae_altitudo;  /* soli generati */
@@ -538,6 +542,13 @@ _clavem_pictoris (
     si (runa == 't' || runa == 'T')
     {
         _horam_movere(cursus, runa == 't' ? 1.0f : -1.0f);
+        redde VERUM;
+    }
+    si (runa == 'n' || runa == 'N')
+    {
+        cursus->sine_nitore = !cursus->sine_nitore;
+        _notare(cursus, cursus->sine_nitore
+            ? "nitor: nullus" : "nitor: plenus");
         redde VERUM;
     }
     si (runa == 'o' || runa == 'O')
@@ -1862,6 +1873,10 @@ _scaenam_pingere (
 
             lux                = dies.lux;
             scaena.oculus.lux  = dies.ad_lucem;
+        }
+        si (cursus->sine_nitore)
+        {
+            lux.nitor = 0.0f;
         }
         si (cursus->tesserae && !cursus->scaena)
         {

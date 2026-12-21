@@ -470,6 +470,14 @@ _texturam_imaginis (
     redde VERUM;
 }
 
+/* in [0, 1] cogere */
+interior f32
+_inter_unum (
+    f32 x)
+{
+    redde x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x);
+}
+
 interior b32
 _materiam_legere (
            Lector* l,
@@ -504,6 +512,29 @@ _materiam_legere (
     }
     m->emissiva = emissio[ZEPHYRUM] > 0.0f || emissio[I] > 0.0f
         || emissio[II] > 0.0f;
+    /* asperitas absens I est (ut forma iubet); METALLUM absens
+     * ZEPHYRUM (forma I iubet: materia sine trunco pbr metallum
+     * obscurum fieret - vide project-specs/materiae-spec.md) */
+    m->nitor     = 0.0f;
+    m->metallum  = 0.0f;
+    si (_numerus(json_objectum_capere(basis, "roughnessFactor"), &x))
+    {
+        si (!_finitus((f32)x))
+        {
+            redde _recusare(l, "a material in the file is "
+                "broken");
+        }
+        m->nitor = 1.0f - _inter_unum((f32)x);
+    }
+    si (_numerus(json_objectum_capere(basis, "metallicFactor"), &x))
+    {
+        si (!_finitus((f32)x))
+        {
+            redde _recusare(l, "a material in the file is "
+                "broken");
+        }
+        m->metallum = _inter_unum((f32)x);
+    }
     m->bilateralis = json_capere_boolean(j, "doubleSided", FALSUM);
     si (_chorda_est(j, "alphaMode", "MASK"))
     {

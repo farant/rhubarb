@@ -220,6 +220,10 @@ nomen structura {
     f32 aquae_vadum[III];   /* color aquae vadosae */
     f32 aquae_altum[III];   /* color aquae altae */
     f32 tempus;         /* secundae: undas movet */
+    f32 nitor;          /* vis lucis SPECULARIS (nitor et metallum
+                         * materiae): I plena; ZEPHYRUM: nulla, et
+                         * pictura eadem est ac ante materias
+                         * physicas */
 } StatuaPictrixLux;
 
 /* dies serenus */

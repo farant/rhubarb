@@ -137,6 +137,24 @@ statua_structor_materia_texturae (
     redde (s32)s->materiarum++;
 }
 
+b32
+statua_structor_materiam_polire (
+    StatuaStructor* s,
+               s32  materia,
+               f32  nitor,
+               f32  metallum)
+{
+    si (!s || materia < ZEPHYRUM || materia >= (s32)s->materiarum)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].nitor = nitor < 0.0f ? 0.0f
+        : (nitor > 1.0f ? 1.0f : nitor);
+    s->materiae[materia].metallum = metallum < 0.0f ? 0.0f
+        : (metallum > 1.0f ? 1.0f : metallum);
+    redde VERUM;
+}
+
 interior b32
 _locum_parare (
     StatuaStructor* s)

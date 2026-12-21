@@ -87,6 +87,13 @@ nomen structura {
     b32 speculat_s;     /* repetitio speculata (repetit_ quoque
                          * VERUM) */
     b32 speculat_t;
+    /* MATERIA PHYSICA (project-specs/materiae-spec.md). Ambo
+     * ZEPHYRUM = materia hebes non metallica: quod materia nullis
+     * his campis positis semper fuit. Pictor punctatus (statua_pictura)
+     * ea neglegit */
+    f32 nitor;          /* 0 .. 1: I minus asperitatem (roughness)
+                         * formae GLB; 0 hebes, 1 speculum */
+    f32 metallum;       /* 0 .. 1 */
 } StatuaMateria;
 
 /* tractus triangulorum materiae unius */

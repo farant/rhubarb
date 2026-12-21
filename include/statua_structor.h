@@ -70,6 +70,23 @@ statua_structor_materia_texturae (
     constans Imago* imago);
 
 /*
+ * statua_structor_materiam_polire - nitorem et metallum materiae
+ * iam additae ponere (ambo initio ZEPHYRUM: hebes, non metallica)
+ *
+ * @materia: index a statua_structor_materia redditus
+ * @nitor: 0 hebes .. 1 speculum (I minus asperitatem); cogitur
+ * @metallum: 0 .. 1; cogitur
+ *
+ * Redde: FALSUM si structor NIHIL aut materia extra fines
+ */
+b32
+statua_structor_materiam_polire (
+    StatuaStructor* s,
+               s32  materia,
+               f32  nitor,
+               f32  metallum);
+
+/*
  * statua_structor_triangulum - triangulum unum
  *
  * @intus: punctum a quo facies aversa esse debet

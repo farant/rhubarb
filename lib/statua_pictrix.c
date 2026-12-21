@@ -1010,6 +1010,8 @@ _pictionem_componere (
         memcpy(propria->color, materia->color,
             magnitudo(propria->color));
         propria->varia[0] = materia->limen_alpha;
+        propria->varia[2] = materia->nitor;
+        propria->varia[3] = materia->metallum;
         si (materia->emissiva)
         {
             propria->varia[1] = 1.0f;
@@ -1359,7 +1361,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* aquae altitudo */
         { 0.08f, 0.50f, 0.52f },    /* aqua vadosa */
         { 0.02f, 0.14f, 0.26f },    /* aqua alta */
-        0.0f                        /* tempus */
+        0.0f,                       /* tempus */
+        1.0f                        /* nitor */
     };
 
     redde ORDINARIA;
@@ -1536,7 +1539,7 @@ statua_pictrix_scaenam_pingere (
         redde FALSUM;
     }
     l = lux ? *lux : statua_pictrix_lux_ordinaria();
-    _tria_ponere(truncus.sol, l.sol, 0.0f);
+    _tria_ponere(truncus.sol, l.sol, l.nitor > 0.0f ? l.nitor : 0.0f);
     _tria_ponere(truncus.caelum, l.caelum, 0.0f);
     _tria_ponere(truncus.humus, l.humus, 0.0f);
     truncus.sursum[3] = l.emissio;

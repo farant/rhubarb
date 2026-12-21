@@ -10,7 +10,7 @@
 truncus Quadrum : quadrum {
     m4 proiectio;
     f4 lux;             /* xyz ad lucem, w lux ambiens plana */
-    f4 sol;
+    f4 sol;             /* rgb lux solis, w vis lucis specularis */
     f4 caelum;
     f4 humus;
     f4 sursum;
@@ -20,7 +20,8 @@ truncus Quadrum : quadrum {
 
 truncus Propria : propria {
     f4 color;
-    f4 varia;           /* x limen alpha, y emissiva */
+    f4 varia;           /* x limen alpha, y emissiva, z nitor,
+                         * w metallum */
     f4 involutio;
 }
 

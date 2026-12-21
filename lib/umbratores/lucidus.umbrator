@@ -64,6 +64,48 @@ f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
     redde misce(1.0, summa / 9.0, ora);
 }
 
+/* MATERIA PHYSICA (project-specs/materiae-spec.md): lux directa et
+ * ambiens per asperitatem et metallum materiae. Cook-Torrance: GGX,
+ * Smith-Schlick, Fresnel Schlick. 'directa' iam cosinum et umbram
+ * habet (irradiantia: pars diffusa sine divisione per pi, ergo pars
+ * specularis per pi multiplicata - pi in GGX tollitur). Lux ambiens
+ * specularis: caelum et humus secundum directionem REFLEXAM (nulla
+ * tabula caeli adhuc). Omnia in spatio oculi. */
+f3 physica (f3 albedo, f3 n, f3 ad_oculum, f32 incidentia,
+    f3 directa, f3 ambiens)
+{
+    f32 asperitas = coerce(1.0 - propria.varia.z, 0.08, 1.0);
+    f32 metallum  = satura(propria.varia.w);
+    f32 vis       = quadrum.sol.w;
+    f32 alpha     = asperitas * asperitas;
+    f32 quadratum = alpha * alpha;
+    f32 k         = (asperitas + 1.0) * (asperitas + 1.0) / 8.0;
+    f3  f0        = misce(f3(0.04, 0.04, 0.04), albedo, metallum);
+    f3  medius    = norma(quadrum.lux.xyz + ad_oculum);
+    f32 nv        = maximum(scalare(n, ad_oculum), 0.0001);
+    f32 nh        = maximum(scalare(n, medius), 0.0);
+    f32 hv        = maximum(scalare(medius, ad_oculum), 0.0);
+    f32 d         = nh * nh * (quadratum - 1.0) + 1.0;
+    f32 visibile  = 0.25 / ((nv * (1.0 - k) + k)
+        * (incidentia * (1.0 - k) + k));
+    f3  fresnel   = f0 + (1.0 - f0) * potentia(1.0 - hv, 5.0);
+    f3  specularis = fresnel * minimum(
+        quadratum / (d * d) * visibile, 24.0) * vis;
+    f3  diffusa   = (1.0 - fresnel * vis) * (1.0 - metallum * vis);
+    f3  reflexa   = n * (2.0 * scalare(n, ad_oculum)) - ad_oculum;
+    f3  f_ambiens = f0 + (maximum(f3(1.0 - asperitas, 1.0 - asperitas,
+        1.0 - asperitas), f0) - f0) * potentia(1.0 - nv, 5.0);
+    f3  speculum  = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
+        0.5 + 0.5 * scalare(reflexa, quadrum.sursum.xyz));
+    f3  lux;
+
+    lux = (albedo * diffusa + specularis) * directa;
+    lux += albedo * ambiens * (1.0 - f_ambiens * vis)
+        * (1.0 - metallum * vis);
+    lux += speculum * f_ambiens * vis;
+    redde lux;
+}
+
 pixelum f4 pixela (Vertex v)
 {
     f4  c = materia(v);
@@ -97,5 +139,11 @@ pixelum f4 pixela (Vertex v)
     }
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
         0.5 + 0.5 * scalare(n, quadrum.sursum.xyz));
-    redde f4(albedo * (directa + ambiens), 1.0);
+    si (quadrum.sol.w <= 0.0)
+    {
+        redde f4(albedo * (directa + ambiens), 1.0);
+    }
+    redde f4(physica(albedo, n, norma(-v.oculi), incidentia,
+        directa, ambiens), 1.0);
 }
+

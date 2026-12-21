@@ -331,3 +331,45 @@ Limits, all deliberate for this stage:
 
 Shader language gained sinus and cosinus (22 built-ins); a variable
 called cosinus in lucidus.umbrator was renamed incidentia.
+
+## 2026-12-21 - physical materials, step 1 (numbers)
+
+Spec: project-specs/materiae-spec.md (Fran approved the plan 12-21).
+
+- `StatuaMateria` gains `nitor` (= 1 - roughness) and `metallum`.
+  Stored as SHINE so a zeroed material is matte and not metal: every
+  site that creates a material memsets it, and a forgotten roughness
+  of 0 would have been a mirror.
+- GLB reader: `roughnessFactor`, `metallicFactor`, clamped to 0..1.
+  ABSENT metal reads as 0 (the format says 1): a material with no
+  pbr block at all would otherwise be dark metal. The writer already
+  wrote both factors as constants (0 and 1); it now writes the real
+  values and refuses out-of-range ones.
+- `Propria.varia` z = nitor, w = metallum (both were free; no block
+  layout change). `Quadrum.sol.w` = strength of specular light, from
+  the new `StatuaPictrixLux.nitor` (ordinaria: 1).
+- `lucidus.umbrator` `physica()`: Cook-Torrance (GGX, Smith-Schlick,
+  Schlick Fresnel), eye space, flat normal. `directa` is irradiance
+  (diffuse has no 1/pi), so the specular term is multiplied by pi,
+  which cancels the pi in GGX. Roughness clamped to 0.08 and the
+  GGX x visibility product to 24: the sun is a point here and a flat
+  facet has one normal, so an unclamped mirror flashes whole facets.
+  Fill light: Fresnel-weighted sky/ground blend along the REFLECTED
+  view direction (no sky cube yet).
+- With strength 0 the shader returns the old expression before
+  calling `physica` at all. The mutation "ignore the switch" is NOT
+  caught by any test and cannot be: at strength 0 `physica` reduces
+  to the same value. The branch is kept for cost and for bit-exact
+  old pictures.
+- Test section `materia`: every expected light value is computed by
+  hand for the head-on case (normal = view = light = half vector) and
+  compared against a matte reference render of that exact light, so
+  the tone curve drops out. Values seen: matte 205 (old 206), glossy
+  centre 240 / side 211, metal 115, black under sky 49.
+- Walker: key `n` switches specular light off and on.
+- Seen on screen (my own runs, 3 pm): effect is subtle on Fran's
+  characters (one roughness number per part, no maps); mushroom cap
+  and wizard hat get a sheen, the golem (roughness 1) is unchanged.
+- Not done: maps (step 2), `plastica` props cannot set shine yet,
+  the CPU dither renderer ignores the fields, water has its own
+  lighting and is untouched.

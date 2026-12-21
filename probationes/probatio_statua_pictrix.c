@@ -1313,6 +1313,220 @@ _sectio_lucis (
     _scaenam_claudere(&s);
 }
 
+/* summa octetorum rubrorum rectanguli visus */
+interior i32
+_summa (
+    constans Scaena* s)
+{
+    i32 x;
+    i32 y;
+    i32 n = ZEPHYRUM;
+
+    per (y = ZEPHYRUM; y < ALTA; y++)
+    {
+        per (x = ZEPHYRUM; x < LATA; x++)
+        {
+            n += _octetus(s, x, y);
+        }
+    }
+    redde n;
+}
+
+/* MATERIA PHYSICA (project-specs/materiae-spec.md). Quadratum album
+ * erectum, oculus et sol adversi: in medio normalis, directio ad
+ * oculum, ad lucem et media omnes eaedem sunt, ergo lux manu
+ * computatur. Quaeque lux sperata per materiam HEBETEM sine luce
+ * speculari eiusdem lucis pingitur et confertur (curva toni eadem). */
+interior i32
+_relatum (
+                Scaena* s,
+                Statua* q,
+    constans StatuaLocata* l,
+    constans StatuaOculus* o,
+    constans StatuaPictrixLux* lux,
+                   f32  color)
+{
+    StatuaPictrixLux plana = *lux;
+       StatuaMateria salva = q->materiae[ZEPHYRUM];
+                 i32 valor = M;
+
+    plana.nitor                     = 0.0f;
+    q->materiae[ZEPHYRUM].nitor     = 0.0f;
+    q->materiae[ZEPHYRUM].metallum  = 0.0f;
+    _colorare(q, ZEPHYRUM, color, color, color);
+    si (_lucem_pingere(s, l, I, o, &plana, NIHIL))
+    {
+        valor = MEDIUM(s);
+    }
+    q->materiae[ZEPHYRUM] = salva;
+    redde valor;
+}
+
+interior vacuum
+_sectio_materia (
+    CredoContextus* c)
+{
+              Scaena  s;
+              Statua* q = _statuam_parare(c, I, Z_UNUM);
+        StatuaLocata* l;
+    StatuaPictrixLux  lux;
+        StatuaOculus  o;
+                 i32  medium;
+                 i32  latus;
+                 i32  plana;
+                 i32  summa;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    /* lux ordinaria lucem specularem plenam habet */
+    CREDO_VERUM(statua_pictrix_lux_ordinaria().nitor == 1.0f);
+
+    CREDO_GRADUS("lux specularis nulla: nitor et metallum materiae"
+        " nihil mutant");
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    plana                           = MEDIUM(&s);
+    summa                           = _summa(&s);
+    q->materiae[ZEPHYRUM].nitor     = 0.75f;
+    q->materiae[ZEPHYRUM].metallum  = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plana);
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+    lux.nitor = 1.0f;
+
+    /* asperitas I: GGX planum (I), visibilitas 0.25, Fresnel 0.04:
+     * specularis 0.01; diffusa 0.5 * 0.96; summa 0.49 */
+    CREDO_GRADUS("hebes non metallica: 0.5 * 0.96 + 0.01 = 0.49");
+    q->materiae[ZEPHYRUM].nitor     = 0.0f;
+    q->materiae[ZEPHYRUM].metallum  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    hebes %u (plana %u)\n", medium, plana);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.49f)));
+
+    /* asperitas 0.25: GGX in medio CCLVI, per visibilitatem 0.25
+     * LXIV, ad XXIV coactum; 0.04 * 24 = 0.96; cum diffusa 0.48:
+     * 1.44. Extra medium directio media a normali declinat et
+     * fulgor cadit */
+    CREDO_GRADUS("nitida: fulgor in medio 1.44, extra medium minor");
+    q->materiae[ZEPHYRUM].nitor = 0.75f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium  = MEDIUM(&s);
+    latus   = _octetus(&s, LATA / II + XVI, ALTA / II + XVI);
+    imprimere("    nitida medium %u, latus %u\n", medium, latus);
+    CREDO_MAIOR_I32(latus, ZEPHYRUM);
+    CREDO_MAIOR_I32(medium, latus + X);
+    CREDO_MAIOR_I32(medium, plana + X);
+    /* fulgor circa medium symmetricus */
+    CREDO_VERUM(_prope(latus, _octetus(&s, LATA / II - XVI,
+        ALTA / II - XVI)));
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 1.44f)));
+
+    /* nitor plenus (asperitas ad 0.08 coacta): fulgor angustus, in
+     * latere fere nullus - diffusa sola 0.48. Asperitas minima
+     * maior fulgorem ad latus ferret */
+    CREDO_GRADUS("speculum: fulgor angustus, latus diffusa sola");
+    q->materiae[ZEPHYRUM].nitor = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium  = MEDIUM(&s);
+    latus   = _octetus(&s, LATA / II + XVI, ALTA / II + XVI);
+    imprimere("    speculum medium %u, latus %u\n", medium, latus);
+    CREDO_VERUM(_prope(latus, _relatum(&s, q, l, &o, &lux, 0.48f)));
+    q->materiae[ZEPHYRUM].nitor = 0.75f;
+
+    /* vis dimidia: specularis 0.04 * 24 * 0.5 = 0.48; diffusa
+     * 0.5 * (1 - 0.04 * 0.5) = 0.49: summa 0.97 */
+    CREDO_GRADUS("vis lucis specularis dimidia: 0.97");
+    lux.nitor = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.97f)));
+    lux.nitor = 1.0f;
+
+    /* metallum: Fresnel ex colore (0.5), diffusa nulla: hebes
+     * 0.5 * 0.25 = 0.125 */
+    CREDO_GRADUS("metallum hebes: diffusa nulla, 0.125");
+    q->materiae[ZEPHYRUM].nitor     = 0.0f;
+    q->materiae[ZEPHYRUM].metallum  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    metallum %u\n", medium);
+    CREDO_MINOR_I32(medium + X, plana);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.125f)));
+
+    /* sol a tergo: nec diffusa nec specularis */
+    CREDO_GRADUS("sol a tergo: nitida nihil reddit");
+    q->materiae[ZEPHYRUM].nitor = 0.75f;
+    q->materiae[ZEPHYRUM].metallum = 0.0f;
+    o.lux = stereometria_vector(0.0f, 0.0f, -1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), ZEPHYRUM);
+    o.lux = stereometria_vector(0.0f, 0.0f, 1.0f);
+
+    /* lux ambiens specularis: materia NIGRA sub caelo et humo
+     * aequis (I): diffusa nulla, Fresnel 0.04 in medio */
+    CREDO_GRADUS("nigra sub caelo: reflexio 0.04, sine vi nulla");
+    lux = _lux_nulla();
+    _tria(lux.caelum, 1.0f);
+    _tria(lux.humus, 1.0f);
+    lux.nitor                    = 1.0f;
+    q->materiae[ZEPHYRUM].nitor  = 0.0f;
+    _colorare(q, ZEPHYRUM, 0.0f, 0.0f, 0.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    nigra sub caelo %u\n", medium);
+    CREDO_MAIOR_I32(medium, ZEPHYRUM);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.04f)));
+    lux.nitor = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), ZEPHYRUM);
+
+    /* metallum sub caelo: diffusa ambiens NULLA, reflexio ex
+     * colore (0.5): 0.5 (cum diffusa manente 0.75 esset) */
+    CREDO_GRADUS("metallum sub caelo: reflexio sola, 0.5");
+    lux.nitor                       = 1.0f;
+    q->materiae[ZEPHYRUM].metallum  = 1.0f;
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    metallum sub caelo %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.5f)));
+    CREDO_MINOR_I32(medium + V, _relatum(&s, q, l, &o, &lux, 0.75f));
+    q->materiae[ZEPHYRUM].metallum = 0.0f;
+    _colorare(q, ZEPHYRUM, 0.0f, 0.0f, 0.0f);
+
+    /* facies supina desuper visa: directio reflexa SURSUM, ergo
+     * caelum solum (humus nulla) reflectitur: 0.04. Signum
+     * reflexionis inversum humum (nihil) daret */
+    CREDO_GRADUS("supina nigra: caelum reflectitur, humus non");
+    lux = _lux_nulla();
+    _tria(lux.caelum, 1.0f);
+    lux.nitor = 1.0f;
+    l[ZEPHYRUM].locatio = stereometria_rotatio_x(
+        -STEREOMETRIA_PI / 2.0f);
+    o              = _oculus(0.0f, 4.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 1.0f, 0.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    supina nigra %u\n", medium);
+    CREDO_MAIOR_I32(medium, ZEPHYRUM);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.04f)));
+    _scaenam_claudere(&s);
+}
+
 /* caelum, transitus exstincti, metae monstratae */
 interior vacuum
 _sectio_transitus (
@@ -2026,25 +2240,6 @@ _lucida_infra (
     redde n;
 }
 
-/* summa octetorum rubrorum rectanguli visus */
-interior i32
-_summa (
-    constans Scaena* s)
-{
-    i32 x;
-    i32 y;
-    i32 n = ZEPHYRUM;
-
-    per (y = ZEPHYRUM; y < ALTA; y++)
-    {
-        per (x = ZEPHYRUM; x < LATA; x++)
-        {
-            n += _octetus(s, x, y);
-        }
-    }
-    redde n;
-}
-
 /* Aqua. Humus supina lata in y -1, lux caeli I; oculus desuper
  * spectat (via sub aqua = profunditas) aut fere secundum aquam. */
 interior vacuum
@@ -2218,6 +2413,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "praeparatio", _sectio_praeparatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "coacervatio", _sectio_coacervatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lucis", _sectio_lucis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },

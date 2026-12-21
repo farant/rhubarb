@@ -428,6 +428,10 @@ _sectio_approximata (
     CREDO_FALSUM (m->speculat_s);
     CREDO_VERUM (m->repetit_t);
     CREDO_VERUM (m->speculat_t);
+    /* asperitas absens: hebes; METALLUM absens: nullum (non I ut
+     * forma iubet) */
+    CREDO_F32_PROXIMUS (m->nitor, 0.0f, EPSILON);
+    CREDO_F32_PROXIMUS (m->metallum, 0.0f, EPSILON);
     CREDO_AEQUALIS_S32 (m->textura, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (s->texturarum, I);
     CREDO_AEQUALIS_I32 (s->texturae[ZEPHYRUM].latitudo, II);
@@ -449,6 +453,37 @@ _sectio_approximata (
     CREDO_VERUM (f.statua->materiae[ZEPHYRUM].repetit_s);
     CREDO_VERUM (f.statua->materiae[ZEPHYRUM].limen_alpha < 0.0f);
     CREDO_FALSUM (f.statua->materiae[ZEPHYRUM].emissiva);
+    /* asperitas et metallum: nitor I minus asperitatem */
+    f = statua_glb_legere(_glb(c,
+        ",\"materials\":[{\"pbrMetallicRoughness\":"
+        "{\"roughnessFactor\":0.25,\"metallicFactor\":0.5}}]",
+        "{\"mesh\":0}", "", ",\"material\":0", "3", "", ""),
+        c->piscina);
+    CREDO_NECESSE (f.successus);
+    CREDO_F32_PROXIMUS (f.statua->materiae[ZEPHYRUM].nitor, 0.75f,
+        EPSILON);
+    CREDO_F32_PROXIMUS (f.statua->materiae[ZEPHYRUM].metallum, 0.5f,
+        EPSILON);
+    /* extra fines: coguntur */
+    f = statua_glb_legere(_glb(c,
+        ",\"materials\":[{\"pbrMetallicRoughness\":"
+        "{\"roughnessFactor\":-2,\"metallicFactor\":7}}]",
+        "{\"mesh\":0}", "", ",\"material\":0", "3", "", ""),
+        c->piscina);
+    CREDO_NECESSE (f.successus);
+    CREDO_F32_PROXIMUS (f.statua->materiae[ZEPHYRUM].nitor, 1.0f,
+        EPSILON);
+    CREDO_F32_PROXIMUS (f.statua->materiae[ZEPHYRUM].metallum, 1.0f,
+        EPSILON);
+    /* materia sine trunco pbr: hebes, non metallica */
+    f = statua_glb_legere(_glb(c, ",\"materials\":[{}]",
+        "{\"mesh\":0}", "", ",\"material\":0", "3", "", ""),
+        c->piscina);
+    CREDO_NECESSE (f.successus);
+    CREDO_F32_PROXIMUS (f.statua->materiae[ZEPHYRUM].nitor, 0.0f,
+        EPSILON);
+    CREDO_F32_PROXIMUS (f.statua->materiae[ZEPHYRUM].metallum, 0.0f,
+        EPSILON);
     /* extensio optionalis ignota, camera in nodo: neglecta */
     f = statua_glb_legere(_glb(c,
         ",\"extensionsUsed\":[\"KHR_ignota\"],\"cameras\":[{}]",

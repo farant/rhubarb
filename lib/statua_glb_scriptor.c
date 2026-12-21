@@ -461,9 +461,9 @@ _materiae (
         json_objectum_ponere(basis, "baseColorFactor",
             _reales(sc, m->color, IV));
         json_objectum_ponere(basis, "metallicFactor",
-            _numerus(sc, ZEPHYRUM));
+            _realis(sc, m->metallum));
         json_objectum_ponere(basis, "roughnessFactor",
-            _numerus(sc, I));
+            _realis(sc, 1.0f - m->nitor));
         si (m->textura >= ZEPHYRUM)
         {
             JsonValor* nexus = json_objectum_creare(sc->piscina);
@@ -884,7 +884,11 @@ _probare (
     per (n = ZEPHYRUM; n < s->materiarum; n++)
     {
         si (   !_finiti(s->materiae[n].color, IV)
-            || !_finitus(s->materiae[n].limen_alpha))
+            || !_finitus(s->materiae[n].limen_alpha)
+            || !(s->materiae[n].nitor >= 0.0f)
+            || !(s->materiae[n].nitor <= 1.0f)
+            || !(s->materiae[n].metallum >= 0.0f)
+            || !(s->materiae[n].metallum <= 1.0f))
         {
             redde FALSUM;
         }

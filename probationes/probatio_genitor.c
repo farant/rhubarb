@@ -168,6 +168,15 @@ _sectio_structor (
     CREDO_AEQUALIS_S32 (viridis, II);
     CREDO_AEQUALIS_S32 (statua_structor_materia(NIHIL, 1.0f, 1.0f,
         1.0f, FALSUM), -I);
+    /* nitor et metallum: coguntur; materia extra fines recusatur */
+    CREDO_VERUM (statua_structor_materiam_polire(s, viridis, 0.75f,
+        0.25f));
+    CREDO_VERUM (statua_structor_materiam_polire(s, vacua, 3.0f,
+        -1.0f));
+    CREDO_FALSUM (statua_structor_materiam_polire(s, III, 0.5f, 0.5f));
+    CREDO_FALSUM (statua_structor_materiam_polire(s, -I, 0.5f, 0.5f));
+    CREDO_FALSUM (statua_structor_materiam_polire(NIHIL, rubra, 0.5f,
+        0.5f));
 
     /* intus SUB triangulo: normalis sursum, ordo verticum mutatur
      * (a b d normalem deorsum haberet) et coordinatae cum
@@ -226,6 +235,12 @@ _sectio_structor (
     CREDO_F32_PROXIMUS (statua->materiae[rubra].color[I], 0.0f,
         0.0001f);
     CREDO_VERUM (statua->materiae[viridis].bilateralis);
+    CREDO_VERUM (statua->materiae[viridis].nitor == 0.75f);
+    CREDO_VERUM (statua->materiae[viridis].metallum == 0.25f);
+    CREDO_VERUM (statua->materiae[rubra].nitor == 0.0f);
+    CREDO_VERUM (statua->materiae[vacua].nitor == 1.0f);
+    CREDO_VERUM (statua->materiae[vacua].metallum == 0.0f);
+    CREDO_VERUM (statua->materiae[rubra].metallum == 0.0f);
     CREDO_FALSUM (statua->materiae[rubra].bilateralis);
     piscina_destruere(piscina);
 }
