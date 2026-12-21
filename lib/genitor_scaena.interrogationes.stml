@@ -94,4 +94,24 @@
       file again.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a set of generator settings I like (a favourite) and use it in a preview world?
+    <responsum symbolum="GenitorElectum genitor_electa_servare genitor_electa_legere genitor_electa_enumerare genitor_scaena_plagula_legere genitor_tabella_statum_ponere">In
+      the parameter panel press A (Enter): the walker writes the
+      current values, spreads and seed to
+      genitores/TITULUS/electa/electum_NNN.stml (an electum element
+      with par children; the season is not stored, the world gives
+      it) and shows the name in a notice. The file name without
+      .stml is the favourite's key; the titulus inside is only for
+      display, so rename the title freely, or rename the file to a
+      better key (lower case letters, digits, _ and - only). The
+      project list shows every favourite; choosing one loads it
+      into the panel. A recipe sheet names one with
+      electum="KEY" on a res (that exact thing: values and seed) or
+      a sparsio (a population using the favourite's spreads); par
+      children after it override single parameters, and the panel
+      no longer changes that rule. A sheet that names a missing
+      favourite is refused with its line number.</responsum>
+  </interrogatio>
+
 </interrogationes>

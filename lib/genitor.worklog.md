@@ -166,3 +166,44 @@ biome ground or place things by hand other than `<res>`; the list
 does not scroll (24 lines at most); a refused sheet is reported on
 stderr and in the log only, not on screen; the menu was driven by
 keys in my runs, the controller path only by reading the code.
+
+## 2026-12-21 - favourites (electa), notice box, list zoom
+
+Fran: project list should zoom like the parameter panel; "back to the
+world" also in the project's own list; then favourites as the agreed
+next step.
+
+- **Favourite = values + seed + spreads, no season.** `genitor_electum`
+  is the pure text form (`<electum titulus genitor semen>` with `<par>`
+  children), `genitor_electa` the store on disk
+  (`genitores/TITULUS/electa/KEY.stml`). The KEY (file stem) is what
+  recipes reference; the title is display only. New ones are named
+  `electum_NNN` / "favourite N" because there is no text entry on a
+  controller; Claude renames the file or title when Fran says which
+  one is which. Saving never overwrites.
+- **Recipes:** `electum="KEY"` on `<res>` or `<sparsio>` fixes every
+  parameter and the seed (`semen_fixum`), so the panel stops driving
+  that rule; `<par>` after it overrides one parameter. On a `<res>` the
+  favourite's spreads are dropped. The reader stays pure: favourites
+  come through a lookup callback (`GenitorElectumQuaesitor`), NULL means
+  a sheet that names one is refused.
+- **Shared strict reader:** the helpers the recipe reader had privately
+  moved to `genitor_lectio` so the favourite reader refuses the same
+  way.
+- **Bug found by the round-trip test:** range checks compared the parsed
+  double against the float limit, so a value written exactly at a limit
+  ("0.35" against 0.35f) was refused. Now compared as float. Recipes
+  had the same bug.
+- **Numbers are written shortest-exact** (%.6g if it reads back the same
+  float, else %.9g). Panel stepping accumulates float error, so a
+  stepped 0.14 is stored as 0.140000015; that is the true value, left
+  alone.
+- **Notice box** = a second `GenitorIndex` with no selection and its own
+  help line, bottom-left, six seconds: used for "saved", "recipe
+  refused" (with the reader's reason) and "favourite refused".
+- **Rebuild under the character:** after a rebuild, if the character can
+  no longer stand where it is, it is moved to the nearest standable spot
+  on rings of 0.75 units. Not seen happening in a run.
+- **Trap for Claude's own picture runs:** a direct start
+  (`-genitor betula`) needs `-liber` as well, or the card renderer draws
+  no scene (blank background with panels). Cost half an hour.

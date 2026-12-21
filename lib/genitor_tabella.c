@@ -165,6 +165,39 @@ genitor_tabella_dispersionem_mutare (
 }
 
 b32
+genitor_tabella_statum_ponere (
+             GenitorTabella* t,
+    constans GenitorPetitio* petitio,
+               constans f32* dispersiones)
+{
+    i32 q;
+
+    si (!t || !t->genitor || !petitio)
+    {
+        redde FALSUM;
+    }
+    per (q = ZEPHYRUM; q < t->genitor->parametrorum
+        && q < GENITOR_PARAMETRA_MAXIMA; q++)
+    {
+        constans GenitorParametrum* par = &t->genitor->parametra[q];
+                               f32  summa = (par->maximum
+                                   - par->minimum) * 0.5f;
+                               f32 data = dispersiones
+                                   ? dispersiones[q] : 0.0f;
+
+        (vacuum)genitor_valorem_ponere(t->genitor, &t->petitio, (s32)q,
+            petitio->valores[q]);
+        /* NaN: comparationes falsae -> 0 */
+        t->dispersiones[q] = data > summa ? summa
+            : data > 0.0f ? data : 0.0f;
+    }
+    t->petitio.semen = petitio->semen > GENITOR_SEMEN_MAXIMUM
+        ? GENITOR_SEMEN_MAXIMUM : petitio->semen;
+    t->versio++;
+    redde VERUM;
+}
+
+b32
 genitor_tabella_restituere (
     GenitorTabella* t)
 {
@@ -304,7 +337,7 @@ genitor_tabella_mensura (
 {
     s32 s = scala < I ? I : (s32)scala;
 
-    /* titulus, ordines, lineae auxilii duae */
+    /* titulus, ordines, lineae auxilii tres */
     si (latitudo)
     {
         *latitudo = (GENITOR_TABELLA_COLUMNAE * LITTERA_LATITUDO
@@ -312,7 +345,7 @@ genitor_tabella_mensura (
     }
     si (altitudo)
     {
-        *altitudo = (((s32)genitor_tabella_ordines(t) + IV)
+        *altitudo = (((s32)genitor_tabella_ordines(t) + V)
             * LINEA_ALTITUDO + II * LIMBUS) * s;
     }
 }
@@ -424,6 +457,9 @@ genitor_tabella_pingere (
         COLOR_TEXT_DIM);
     ly += LINEA_ALTITUDO;
     _textum(md, x + LIMBUS, ly, "hold LT: left right set spread +-",
+        COLOR_TEXT_DIM);
+    ly += LINEA_ALTITUDO;
+    _textum(md, x + LIMBUS, ly, "A save as favourite   B back",
         COLOR_TEXT_DIM);
     mandata_coetus_finire(md, coetus);
 }

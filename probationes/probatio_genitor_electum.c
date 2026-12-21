@@ -1,0 +1,357 @@
+/* probatio_genitor_electum.c - electa genitorum: plagula scripta et
+ * relecta, valores ordinarii, recusationes, et repositorium in disco
+ * (claves, enumeratio, servatio sine superscriptione). */
+
+#include "latina.h"
+#include "credo.h"
+#include "piscina.h"
+#include "chorda.h"
+#include "filum.h"
+#include "genitor.h"
+#include "genitor_betula.h"
+#include "genitores.h"
+#include "genitor_electum.h"
+#include "genitor_electa.h"
+#include <stdio.h>
+#include <string.h>
+
+#define RADIX_PROBATIONIS  "build/probatio_genitor_electa"
+
+interior Piscina*
+_piscina (vacuum)
+{
+    redde piscina_generare_dynamicum("probatio_genitor_electum",
+        (memoriae_index)XVI * MXXIV * MXXIV);
+}
+
+interior b32
+_legere (
+               Piscina* piscina,
+    constans character* textus,
+        GenitorElectum* e,
+             character* causa)
+{
+    redde genitor_electum_legere(chorda_ex_literis(textus, piscina),
+        piscina, e, causa);
+}
+
+/* recusatum, et causa verbum datum continet */
+interior b32
+_recusatum (
+               Piscina* piscina,
+    constans character* textus,
+    constans character* verbum)
+{
+    GenitorElectum e;
+         character causa[GENITOR_LECTIO_CAUSA];
+
+    redde !_legere(piscina, textus, &e, causa)
+        && strstr(causa, verbum) != NIHIL;
+}
+
+interior vacuum
+_sectio_plagula (
+    CredoContextus* c)
+{
+             Piscina* piscina  = _piscina();
+    constans Genitor* g        = genitores_invenire("betula");
+      GenitorPetitio  petitio;
+      GenitorElectum  e;
+      GenitorElectum  r;
+                 f32  dispersiones[GENITOR_PARAMETRA_MAXIMA];
+           character  textus[VIII * MXXIV];
+           character  causa[GENITOR_LECTIO_CAUSA];
+                 s32  alt = genitor_parametrum_invenire(g, "altitudo");
+                 s32  crassa = genitor_parametrum_invenire(g,
+                     "crassitudo");
+                 i32 n;
+
+    (vacuum)c;
+    CREDO_NON_NIHIL (g);
+    CREDO_VERUM (alt >= ZEPHYRUM && crassa >= ZEPHYRUM);
+    /* minima: valores ordinarii, semen 0, dispersiones nullae */
+    CREDO_VERUM (_legere(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\"/>", &e, causa));
+    CREDO_AEQUALIS_S32 ((s32)causa[ZEPHYRUM], ZEPHYRUM);
+    CREDO_VERUM (strcmp(e.titulus, "a") == ZEPHYRUM);
+    CREDO_VERUM (e.genitor == g);
+    CREDO_AEQUALIS_S32 ((s32)e.petitio.semen, ZEPHYRUM);
+    CREDO_VERUM (e.petitio.valores[alt] == g->parametra[alt].initialis);
+    CREDO_VERUM (e.petitio.tempus_anni == (f32)GENITOR_AESTAS);
+    CREDO_VERUM (e.dispersiones[alt] == 0.0f);
+    /* plena */
+    CREDO_VERUM (_legere(piscina,
+        "<electum titulus=\"tall\" genitor=\"betula\" semen=\"12\">\n"
+        "  <par titulus=\"altitudo\" valor=\"16\" dispersio=\"2\"/>\n"
+        "  <par titulus=\"crassitudo\" valor=\"0.3\"/>\n"
+        "</electum>\n", &e, causa));
+    CREDO_AEQUALIS_S32 ((s32)e.petitio.semen, XII);
+    CREDO_VERUM (e.petitio.valores[alt] == 16.0f);
+    CREDO_VERUM (e.dispersiones[alt] == 2.0f);
+    CREDO_VERUM (e.petitio.valores[crassa] == 0.3f);
+    CREDO_VERUM (e.dispersiones[crassa] == 0.0f);
+    /* valor et dispersio IN FINE ipso leguntur (finis 0.35 ut f32
+     * minor est quam "0.35" ut f64) */
+    {
+        character plagula[CD];
+
+        sprintf(plagula, "<electum titulus=\"f\" genitor=\"betula\">"
+            "<par titulus=\"crassitudo\" valor=\"%.6g\""
+            " dispersio=\"%.6g\"/></electum>",
+            (duplex)g->parametra[crassa].maximum,
+            (duplex)((g->parametra[crassa].maximum
+                - g->parametra[crassa].minimum) * 0.5f));
+        CREDO_VERUM (_legere(piscina, plagula, &e, causa));
+        CREDO_VERUM (e.petitio.valores[crassa]
+            == g->parametra[crassa].maximum);
+    }
+    /* componere: valores coguntur, dispersio ad dimidium spatii,
+     * titulus purgatur */
+    genitor_petitio_ordinaria(g, &petitio);
+    memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
+    petitio.valores[alt]     = 14.0f;
+    petitio.valores[crassa]  = 1000.0f;
+    petitio.semen            = XLII;
+    petitio.tempus_anni      = (f32)GENITOR_HIEMS;
+    dispersiones[alt]        = 1.5f;
+    dispersiones[crassa]     = 1000.0f;
+    CREDO_VERUM (genitor_electum_componere(&e, "my \"best\" <one>", g,
+        &petitio, dispersiones));
+    CREDO_VERUM (strcmp(e.titulus, "my  best   one ") == ZEPHYRUM);
+    CREDO_VERUM (e.petitio.valores[alt] == 14.0f);
+    CREDO_VERUM (e.petitio.valores[crassa]
+        == g->parametra[crassa].maximum);
+    CREDO_VERUM (e.dispersiones[crassa] == (g->parametra[crassa].maximum
+        - g->parametra[crassa].minimum) * 0.5f);
+    CREDO_AEQUALIS_S32 ((s32)e.petitio.semen, XLII);
+    /* tempus anni electum non tenet */
+    CREDO_VERUM (e.petitio.tempus_anni == (f32)GENITOR_AESTAS);
+    CREDO_FALSUM (genitor_electum_componere(&e, "x", NIHIL, &petitio,
+        NIHIL));
+    CREDO_FALSUM (genitor_electum_componere(&e, "x", g, NIHIL, NIHIL));
+    /* sine dispersionibus datis: nullae */
+    CREDO_VERUM (genitor_electum_componere(&e, "x", g, &petitio,
+        NIHIL));
+    CREDO_VERUM (e.dispersiones[alt] == 0.0f);
+    /* scriptum et relectum idem est */
+    CREDO_VERUM (genitor_electum_componere(&e, "round trip", g,
+        &petitio, dispersiones));
+    n = genitor_electum_scribere(&e, textus, VIII * MXXIV);
+    CREDO_VERUM (n > ZEPHYRUM && (i32)strlen(textus) == n);
+    CREDO_VERUM (_legere(piscina, textus, &r, causa));
+    CREDO_VERUM (strcmp(r.titulus, "round trip") == ZEPHYRUM);
+    CREDO_VERUM (r.genitor == g);
+    CREDO_AEQUALIS_S32 ((s32)r.petitio.semen, XLII);
+    CREDO_VERUM (r.petitio.valores[alt] == e.petitio.valores[alt]);
+    CREDO_VERUM (r.petitio.valores[crassa]
+        == e.petitio.valores[crassa]);
+    CREDO_VERUM (r.dispersiones[alt] == e.dispersiones[alt]);
+    CREDO_VERUM (r.dispersiones[crassa] == e.dispersiones[crassa]);
+    /* valor quem sex figurae non reddunt (tertia pars) figuris
+     * novem scribitur et idem relegitur */
+    {
+        f32 tertia = (f32)(1.0 / 3.0);
+
+        e.petitio.valores[crassa] = tertia;
+        (vacuum)genitor_electum_scribere(&e, textus, VIII * MXXIV);
+        CREDO_VERUM (_legere(piscina, textus, &r, causa));
+        CREDO_VERUM (r.petitio.valores[crassa] == tertia);
+    }
+    /* dispersio nulla non scribitur */
+    CREDO_VERUM (genitor_electum_componere(&e, "exact", g, &petitio,
+        NIHIL));
+    CREDO_VERUM (genitor_electum_scribere(&e, textus, VIII * MXXIV)
+        > ZEPHYRUM);
+    CREDO_VERUM (strstr(textus, "dispersio") == NIHIL);
+    /* capacitas parva, argumenta NIHIL */
+    CREDO_AEQUALIS_S32 ((s32)genitor_electum_scribere(&e, textus, C),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_electum_scribere(NIHIL, textus,
+        VIII * MXXIV), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_electum_scribere(&e, NIHIL,
+        VIII * MXXIV), ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_sectio_recusationes (
+    CredoContextus* c)
+{
+           Piscina* piscina = _piscina();
+    GenitorElectum  e;
+         character  causa[GENITOR_LECTIO_CAUSA];
+
+    (vacuum)c;
+    CREDO_FALSUM (genitor_electum_legere(chorda_ex_literis("x",
+        piscina), NIHIL, &e, causa));
+    CREDO_FALSUM (genitor_electum_legere(chorda_ex_literis(
+        "<electum titulus=\"a\" genitor=\"betula\"/>", piscina),
+        piscina, NIHIL, causa));
+    /* causa NIHIL licet */
+    CREDO_FALSUM (_legere(piscina, "<electum", &e, NIHIL));
+    CREDO_VERUM (_recusatum(piscina, "<electum", "not valid STML"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<mundus titulus=\"a\"/>", "must be <electum>"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum genitor=\"betula\"/>", "'titulus'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\"/>", "'genitor'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"quercus\"/>",
+        "unknown generator 'quercus'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\" tempus=\"3\"/>",
+        "unknown attribute 'tempus'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\" semen=\"-1\"/>",
+        "'semen'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\">"
+        "<par titulus=\"cornua\" valor=\"1\"/></electum>",
+        "unknown parameter 'cornua'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\">"
+        "<par titulus=\"altitudo\" valor=\"9999\"/></electum>",
+        "'valor'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\">"
+        "<par titulus=\"altitudo\" dispersio=\"9999\"/></electum>",
+        "'dispersio'"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\">"
+        "<res genitor=\"betula\"/></electum>", "only <par>"));
+    CREDO_VERUM (_recusatum(piscina,
+        "<electum titulus=\"a\" genitor=\"betula\">\n"
+        "<par titulus=\"altitudo\" gradus=\"1\"/></electum>",
+        "line 2"));
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_sectio_repositorium (
+    CredoContextus* c)
+{
+          constans Genitor* g = genitores_invenire("betula");
+            GenitorPetitio  petitio;
+            GenitorElectum  e;
+            GenitorElectum  r;
+    GenitorElectaIntroitus  index[VIII];
+                 character  clavis[GENITOR_ELECTA_CLAVIS];
+                 character  causa[GENITOR_LECTIO_CAUSA];
+    /* quaesitor contextum non constantem petit */
+                 character radix_mutabilis[] = RADIX_PROBATIONIS;
+                       s32 alt = genitor_parametrum_invenire(g,
+                           "altitudo");
+
+    (vacuum)c;
+    (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+    /* claves */
+    CREDO_VERUM (genitor_electa_clavis_licita("electum_001"));
+    CREDO_VERUM (genitor_electa_clavis_licita("alta-pallida"));
+    CREDO_FALSUM (genitor_electa_clavis_licita(NIHIL));
+    CREDO_FALSUM (genitor_electa_clavis_licita(""));
+    CREDO_FALSUM (genitor_electa_clavis_licita("../secretum"));
+    CREDO_FALSUM (genitor_electa_clavis_licita("a/b"));
+    CREDO_FALSUM (genitor_electa_clavis_licita("Alta"));
+    CREDO_FALSUM (genitor_electa_clavis_licita("a b"));
+    CREDO_FALSUM (genitor_electa_clavis_licita(
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+    /* repositorium absens: nulla, et lectio causam dat */
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+        g, index, VIII), ZEPHYRUM);
+    CREDO_FALSUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+        "electum_001", &r, causa));
+    CREDO_VERUM (strstr(causa, "no such favourite") != NIHIL);
+    CREDO_FALSUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+        "../x", &r, causa));
+    CREDO_VERUM (strstr(causa, "not allowed") != NIHIL);
+    /* servare: directoria creantur, clavis prima, titulus datus */
+    genitor_petitio_ordinaria(g, &petitio);
+    petitio.valores[alt]  = 14.0f;
+    petitio.semen         = VII;
+    CREDO_VERUM (genitor_electum_componere(&e, "", g, &petitio, NIHIL));
+    CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e, clavis));
+    CREDO_VERUM (strcmp(clavis, "electum_001") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(e.titulus, "favourite 1") == ZEPHYRUM);
+    CREDO_VERUM (filum_existit(RADIX_PROBATIONIS
+        "/betula/electa/electum_001.stml"));
+    /* alterum: clavis proxima, prius non superscriptum */
+    petitio.valores[alt] = 9.0f;
+    CREDO_VERUM (genitor_electum_componere(&e, "short", g, &petitio,
+        NIHIL));
+    CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e, clavis));
+    CREDO_VERUM (strcmp(clavis, "electum_002") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(e.titulus, "short") == ZEPHYRUM);
+    CREDO_VERUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+        "electum_001", &r, causa));
+    CREDO_VERUM (r.petitio.valores[alt] == 14.0f);
+    CREDO_AEQUALIS_S32 ((s32)r.petitio.semen, VII);
+    CREDO_VERUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+        "electum_002", &r, NIHIL));
+    CREDO_VERUM (r.petitio.valores[alt] == 9.0f);
+    /* clavis exitus NIHIL licet; lacuna impletur */
+    CREDO_VERUM (filum_delere(RADIX_PROBATIONIS
+        "/betula/electa/electum_001.stml"));
+    CREDO_VERUM (genitor_electum_componere(&e, "", g, &petitio, NIHIL));
+    CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e, NIHIL));
+    CREDO_VERUM (strcmp(e.titulus, "favourite 1") == ZEPHYRUM);
+    /* fila manu scripta: nomen proprium, plagula fracta, nomen
+     * illicitum, filum alius generis */
+    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
+        "/betula/electa/alta.stml",
+        "<electum titulus=\"tall one\" genitor=\"betula\"/>"));
+    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
+        "/betula/electa/fracta.stml", "<electum"));
+    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
+        "/betula/electa/Mala Clavis.stml",
+        "<electum titulus=\"x\" genitor=\"betula\"/>"));
+    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
+        "/betula/electa/nota.txt", "x"));
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+        g, index, VIII), IV);
+    CREDO_VERUM (strcmp(index[ZEPHYRUM].clavis, "alta") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(index[ZEPHYRUM].titulus, "tall one")
+        == ZEPHYRUM);
+    CREDO_VERUM (index[ZEPHYRUM].valet);
+    CREDO_VERUM (strcmp(index[I].clavis, "electum_001") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(index[I].titulus, "favourite 1") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(index[II].clavis, "electum_002") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(index[II].titulus, "short") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(index[III].clavis, "fracta") == ZEPHYRUM);
+    CREDO_FALSUM (index[III].valet);
+    CREDO_AEQUALIS_S32 ((s32)index[III].titulus[ZEPHYRUM], ZEPHYRUM);
+    /* capacitas */
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+        g, index, II), II);
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+        NIHIL, index, VIII), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+        g, NIHIL, VIII), ZEPHYRUM);
+    /* quaesitor: ctx radix */
+    CREDO_VERUM (genitor_electa_quaerere((vacuum*)radix_mutabilis, g,
+        "alta", &r));
+    CREDO_VERUM (strcmp(r.titulus, "tall one") == ZEPHYRUM);
+    CREDO_FALSUM (genitor_electa_quaerere((vacuum*)radix_mutabilis, g,
+        "nulla", &r));
+    CREDO_FALSUM (genitor_electa_legere(RADIX_PROBATIONIS, g, "fracta",
+        &r, causa));
+    CREDO_VERUM (strstr(causa, "not valid STML") != NIHIL);
+    CREDO_FALSUM (genitor_electa_servare(RADIX_PROBATIONIS, NIHIL,
+        clavis));
+    (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "repositorium", _sectio_repositorium, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("genitor_electum", SECTIONES);
+}

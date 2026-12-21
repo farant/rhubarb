@@ -55,6 +55,7 @@ genitor_index_vacare (
     x->apertus = apertus;
     sprintf(x->titulus, "%.*s", GENITOR_INDEX_COLUMNAE,
         titulus ? titulus : "");
+    strcpy(x->auxilium, "A choose   B back");
 }
 
 s32
@@ -71,6 +72,52 @@ genitor_index_addere (
     redde (s32)x->numerus++;
 }
 
+i32
+genitor_index_textum_addere (
+          GenitorIndex* x,
+    constans character* textus)
+{
+    character linea[GENITOR_INDEX_COLUMNAE + I];
+          i32 additi = ZEPHYRUM;
+
+    dum (x && textus && *textus)
+    {
+        i32 n        = ZEPHYRUM;
+        i32 spatium  = ZEPHYRUM;
+
+        dum (*textus == ' ')
+        {
+            textus++;
+        }
+        dum (textus[n] && n < GENITOR_INDEX_COLUMNAE)
+        {
+            si (textus[n] == ' ')
+            {
+                spatium = n;
+            }
+            n++;
+        }
+        /* linea plena in medio verbi: ad spatium ultimum redit */
+        si (textus[n] && textus[n] != ' ' && spatium > ZEPHYRUM)
+        {
+            n = spatium;
+        }
+        si (n == ZEPHYRUM)
+        {
+            frange;
+        }
+        memcpy(linea, textus, (memoriae_index)n);
+        linea[n] = '\0';
+        si (genitor_index_addere(x, linea) < ZEPHYRUM)
+        {
+            frange;
+        }
+        additi++;
+        textus += n;
+    }
+    redde additi;
+}
+
 vacuum
 genitor_index_movere (
     GenitorIndex* x,
@@ -78,7 +125,8 @@ genitor_index_movere (
 {
     s32 n;
 
-    si (!x || !x->apertus || x->numerus == ZEPHYRUM)
+    si (   !x || !x->apertus || x->numerus == ZEPHYRUM
+        || x->electus < ZEPHYRUM)
     {
         redde;
     }
@@ -175,6 +223,6 @@ genitor_index_pingere (
         ly += LINEA_ALTITUDO;
     }
     ly += LINEA_ALTITUDO / II;
-    _textum(md, LIMBUS, ly, "A choose   B back", COLOR_TEXT_DIM);
+    _textum(md, LIMBUS, ly, x->auxilium, COLOR_TEXT_DIM);
     mandata_coetus_finire(md, coetus);
 }

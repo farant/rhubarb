@@ -93,6 +93,20 @@ b32
 genitor_tabella_restituere (
     GenitorTabella* t);
 
+/*
+ * genitor_tabella_statum_ponere - valores, semen et dispersiones
+ * datas sumere (configuratio electa): valores intra fines coguntur,
+ * dispersiones ad dimidium spatii; TEMPUS ANNI tabellae manet
+ *
+ * @dispersiones NIHIL: nullae. Redde: VERUM (versio crescit); FALSUM
+ * si genitor deest aut petitio NIHIL. Aperta aut clausa manet
+ */
+b32
+genitor_tabella_statum_ponere (
+             GenitorTabella* t,
+    constans GenitorPetitio* petitio,
+               constans f32* dispersiones);
+
 /* semen novum (ex priore derivatum, determinatum). Redde: ut
  * genitor_tabella_mutare */
 b32

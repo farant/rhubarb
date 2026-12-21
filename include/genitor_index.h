@@ -20,12 +20,14 @@ nomen structura {
     character ordines[GENITOR_INDEX_ORDINES][GENITOR_INDEX_COLUMNAE
         + I];
           i32 numerus;
-          s32 electus;
+          s32 electus;   /* -I: nullus (nota sola) */
           b32 apertus;
+    /* linea auxilii sub ordinibus */
+    character auxilium[GENITOR_INDEX_COLUMNAE + I];
 } GenitorIndex;
 
 /* ordines tollere, titulum ponere (longior praeciditur); electus 0;
- * apertus aut clausus manet */
+ * auxilium "A choose   B back"; apertus aut clausus manet */
 vacuum
 genitor_index_vacare (
           GenitorIndex* x,
@@ -38,7 +40,15 @@ genitor_index_addere (
           GenitorIndex* x,
     constans character* textus);
 
-/* electum movere (circumit); clausus aut vacuus: nihil */
+/* textum longum in ordines frangere (ad spatia; verbum longius
+ * quam linea praeciditur). Redde: ordines additi */
+i32
+genitor_index_textum_addere (
+          GenitorIndex* x,
+    constans character* textus);
+
+/* electum movere (circumit); clausus, vacuus aut sine electo (-I):
+ * nihil */
 vacuum
 genitor_index_movere (
     GenitorIndex* x,

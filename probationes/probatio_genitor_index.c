@@ -198,9 +198,97 @@ _sectio_pictura (
     piscina_destruere(piscina);
 }
 
+/* nota: textus fractus, auxilium proprium, nullus electus */
+interior vacuum
+_sectio_nota (
+    CredoContextus* c)
+{
+                Piscina* piscina = piscina_generare_dynamicum(
+                    "probatio_genitor_index",
+                    (memoriae_index)IV * MXXIV * MXXIV);
+    InternamentumChorda* intern  = internamentum_creare(piscina);
+                Mandata* md      = mandata_creare(piscina, intern);
+           GenitorIndex  x;
+                    i32  n;
+                    i32  k;
+                    i32  impleta   = ZEPHYRUM;
+                    b32  auxilium  = FALSUM;
+                    b32  vetus     = FALSUM;
+
+    (vacuum)c;
+    memset(&x, ZEPHYRUM, magnitudo(x));
+    genitor_index_vacare(&x, "saved");
+    CREDO_VERUM (strcmp(x.auxilium, "A choose   B back") == ZEPHYRUM);
+    /* brevis: linea una */
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x,
+        "favourite 1"), I);
+    CREDO_VERUM (strcmp(x.ordines[ZEPHYRUM], "favourite 1")
+        == ZEPHYRUM);
+    /* longus: ad spatia frangitur, nulla linea ultra XL, nihil
+     * perditur, spatia initialia non manent */
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x,
+        "line 3: <res> names an unknown or unreadable favourite"
+        " 'electum_009'"), II);
+    CREDO_VERUM (strcmp(x.ordines[I],
+        "line 3: <res> names an unknown or") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(x.ordines[II],
+        "unreadable favourite 'electum_009'") == ZEPHYRUM);
+    /* verbum longius quam linea: praeciditur in XL et pergit */
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x,
+        "0123456789012345678901234567890123456789ABC"), II);
+    CREDO_AEQUALIS_S32 ((s32)strlen(x.ordines[III]),
+        (s32)GENITOR_INDEX_COLUMNAE);
+    CREDO_VERUM (strcmp(x.ordines[IV], "ABC") == ZEPHYRUM);
+    /* linea exacte XL characterum integra manet */
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x,
+        "genitores/betula/electa/electum_001.stml"), I);
+    CREDO_VERUM (strcmp(x.ordines[V],
+        "genitores/betula/electa/electum_001.stml") == ZEPHYRUM);
+    /* nihil: vacuus, NIHIL, spatia sola */
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x, ""),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x, NIHIL),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(&x, "   "),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)genitor_index_textum_addere(NIHIL, "x"),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)x.numerus, VI);
+    /* sine electo: non movetur, fascia non pingitur; auxilium
+     * proprium pingitur, vetus non */
+    x.electus = -I;
+    x.apertus = VERUM;
+    genitor_index_movere(&x, I);
+    CREDO_AEQUALIS_S32 (x.electus, -I);
+    strcpy(x.auxilium, "gone in a moment");
+    genitor_index_pingere(&x, md, ZEPHYRUM, ZEPHYRUM, I);
+    n = mandata_numerus(md);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        Mandatum* m = mandata_obtinere(md, k);
+
+        si (m->genus == MANDATUM_RECTANGULUM && m->impletum)
+        {
+            impleta++;
+        }
+        si (m->genus == MANDATUM_TEXTUS)
+        {
+            auxilium = auxilium || chorda_aequalis_literis(m->textus,
+                "gone in a moment");
+            vetus = vetus || chorda_aequalis_literis(m->textus,
+                "A choose   B back");
+        }
+    }
+    CREDO_AEQUALIS_S32 ((s32)impleta, I);
+    CREDO_VERUM (auxilium);
+    CREDO_FALSUM (vetus);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ordines", _sectio_ordines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "nota", _sectio_nota, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

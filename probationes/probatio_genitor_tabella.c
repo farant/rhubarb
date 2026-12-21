@@ -245,8 +245,25 @@ _sectio_pictura (
             impleta++;
         }
     }
-    CREDO_AEQUALIS_S32 ((s32)textus, (s32)g->parametrorum + V);
+    CREDO_AEQUALIS_S32 ((s32)textus, (s32)g->parametrorum + VI);
     CREDO_AEQUALIS_S32 ((s32)impleta, II);
+    /* linea ultima (auxilium tertium) intra tabellam est, et
+     * tabella linea plena longior non est */
+    {
+        s32 infimus = ZEPHYRUM;
+
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            Mandatum* m = mandata_obtinere(md, k);
+
+            si (m->genus == MANDATUM_TEXTUS && m->fines.y > infimus)
+            {
+                infimus = m->fines.y;
+            }
+        }
+        CREDO_VERUM (infimus + XI <= altitudo);
+        CREDO_VERUM (infimus + XI + XI > altitudo);
+    }
     {
         Mandatum* coetus = mandata_obtinere(md, ZEPHYRUM);
         Mandatum* fundus = mandata_obtinere(md, I);
@@ -495,6 +512,69 @@ _sectio_scaena_stabilis (
     piscina_destruere(piscina);
 }
 
+/* status datus (configuratio electa) in tabellam */
+interior vacuum
+_sectio_status_positus (
+    CredoContextus* c)
+{
+    constans Genitor* g = genitor_betula();
+      GenitorTabella  t;
+      GenitorPetitio  petitio;
+                 f32  dispersiones[GENITOR_PARAMETRA_MAXIMA];
+                 s32  crassa = genitor_parametrum_invenire(g,
+                     "crassitudo");
+                 f32 summa;
+
+    (vacuum)c;
+    genitor_tabella_initiare(&t, g, NIHIL);
+    (vacuum)genitor_tabella_commutare(&t);
+    (vacuum)genitor_tabella_tempus_movere(&t, II);
+    CREDO_VERUM (t.petitio.tempus_anni == (f32)GENITOR_HIEMS);
+    t.electus = III;
+    genitor_petitio_ordinaria(g, &petitio);
+    memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
+    petitio.valores[ZEPHYRUM]  = 14.0f;
+    petitio.valores[crassa]    = 1000.0f;
+    petitio.semen              = XLII;
+    petitio.tempus_anni        = (f32)GENITOR_VER;
+    dispersiones[ZEPHYRUM]     = 1.5f;
+    dispersiones[crassa]       = 1000.0f;
+    summa = (g->parametra[crassa].maximum
+        - g->parametra[crassa].minimum) * 0.5f;
+    CREDO_VERUM (genitor_tabella_statum_ponere(&t, &petitio,
+        dispersiones));
+    CREDO_AEQUALIS_S32 ((s32)t.versio, II);
+    CREDO_VERUM (t.petitio.valores[ZEPHYRUM] == 14.0f);
+    CREDO_VERUM (t.petitio.valores[crassa]
+        == g->parametra[crassa].maximum);
+    CREDO_VERUM (t.dispersiones[ZEPHYRUM] == 1.5f);
+    CREDO_VERUM (t.dispersiones[crassa] == summa);
+    CREDO_AEQUALIS_S32 ((s32)t.petitio.semen, XLII);
+    /* tempus anni, ordo electus et status apertionis manent */
+    CREDO_VERUM (t.petitio.tempus_anni == (f32)GENITOR_HIEMS);
+    CREDO_AEQUALIS_S32 (t.electus, III);
+    CREDO_VERUM (t.aperta);
+    /* sine dispersionibus: nullae */
+    CREDO_VERUM (genitor_tabella_statum_ponere(&t, &petitio, NIHIL));
+    CREDO_VERUM (t.dispersiones[ZEPHYRUM] == 0.0f);
+    CREDO_AEQUALIS_S32 ((s32)t.versio, III);
+    /* semen supra finem cogitur; dispersio negativa nulla */
+    petitio.semen           = GENITOR_SEMEN_MAXIMUM + V;
+    dispersiones[ZEPHYRUM]  = -3.0f;
+    CREDO_VERUM (genitor_tabella_statum_ponere(&t, &petitio,
+        dispersiones));
+    CREDO_AEQUALIS_S32 ((s32)t.petitio.semen,
+        (s32)GENITOR_SEMEN_MAXIMUM);
+    CREDO_VERUM (t.dispersiones[ZEPHYRUM] == 0.0f);
+    /* argumenta NIHIL, tabella sine genitore */
+    CREDO_FALSUM (genitor_tabella_statum_ponere(NIHIL, &petitio,
+        NIHIL));
+    CREDO_FALSUM (genitor_tabella_statum_ponere(&t, NIHIL, NIHIL));
+    CREDO_AEQUALIS_S32 ((s32)t.versio, IV);
+    genitor_tabella_initiare(&t, NIHIL, NIHIL);
+    CREDO_FALSUM (genitor_tabella_statum_ponere(&t, &petitio, NIHIL));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ordines", _sectio_ordines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mutatio", _sectio_mutatio, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -502,6 +582,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dispersio", _sectio_dispersio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "status_positus", _sectio_status_positus, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "scaena_stabilis", _sectio_scaena_stabilis, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

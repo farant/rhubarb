@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1972 questions in 472 units · quomodo 1033 · quid 284 · possumne 385 · cur 270</p>
+<p class="nota">1973 questions in 472 units · quomodo 1034 · quid 284 · possumne 385 · cur 270</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -177,7 +177,7 @@
 <li><a href="#gabc_pictura">gabc_pictura</a> <span class="nota">2</span></li>
 <li><a href="#gabc_visus">gabc_visus</a> <span class="nota">2</span></li>
 <li><a href="#genitor">genitor</a> <span class="nota">3</span></li>
-<li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">6</span></li>
+<li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
 <li><a href="#git">git</a> <span class="nota">4</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
 <li><a href="#graphis">graphis</a> <span class="nota">4</span></li>
@@ -2596,6 +2596,8 @@
 <div class="responsum">In bin/ambulator press the left centre button (or Tab): a list of projects (one per generator) opens. Choose one with A or Enter: it lists 'parameters' (the default world with the panel open) and every preview world of that project. A preview world is a sheet in genitores/TITULUS/mundi/NAME.stml: a mundus element (titulus, latus, tumuli, semen, tempus), an optional vacuum (the clear spot where the character starts), and res (one thing at x z) and sparsio (many things scattered in a disc) elements naming a generator. A par child fixes one parameter (and, in a sparsio, its spread); parameters the sheet does not fix follow the panel, so the panel still drives a loaded world. genitor_scaena_plagula_legere reads a sheet and refuses unknown attributes, generators and parameters with a line number; genitor_scaena_plagula_applicare merges it with the panel's values. 'back to the world' returns to where you were.<br><span class="nota">symbolum <code>genitor_scaena_plagula_legere</code> <code>genitor_scaena_plagula_applicare</code> <code>GenitorScaenaPlagula</code> <code>GenitorIndex</code></span></div></li>
 <li id="genitor_scaena-6"><span class="status">quomodo</span>how do I see a mix of different trees (tall and short, thin and thick) from one generator, and how does Claude see the settings I chose in the game?
 <div class="responsum">Each parameter has a spread next to its value. In the panel hold the left trigger and press left or right (keys [ and ]) to change it; the grove then draws every tree's value within value plus or minus spread, up to 16 distinct shapes, while the centre tree keeps the exact values. In code the spreads are GenitorScaenaRegula.dispersiones. The walker writes the current values, spreads, seed, season, the open world and the character's position to build/genitor/status.txt on every change, with a ready bin/genitor command line; bin/ambulator ... -genitor betula -resumere starts from that file again.<br><span class="nota">symbolum <code>GenitorScaenaRegula</code> <code>genitor_tabella_dispersionem_mutare</code> <code>genitor_tabella_scribere</code> <code>genitor_tabella_legere</code></span></div></li>
+<li id="genitor_scaena-7"><span class="status">quomodo</span>how do I keep a set of generator settings I like (a favourite) and use it in a preview world?
+<div class="responsum">In the parameter panel press A (Enter): the walker writes the current values, spreads and seed to genitores/TITULUS/electa/electum_NNN.stml (an electum element with par children; the season is not stored, the world gives it) and shows the name in a notice. The file name without .stml is the favourite's key; the titulus inside is only for display, so rename the title freely, or rename the file to a better key (lower case letters, digits, _ and - only). The project list shows every favourite; choosing one loads it into the panel. A recipe sheet names one with electum=&quot;KEY&quot; on a res (that exact thing: values and seed) or a sparsio (a population using the favourite's spreads); par children after it override single parameters, and the panel no longer changes that rule. A sheet that names a missing favourite is refused with its line number.<br><span class="nota">symbolum <code>GenitorElectum</code> <code>genitor_electa_servare</code> <code>genitor_electa_legere</code> <code>genitor_electa_enumerare</code> <code>genitor_scaena_plagula_legere</code> <code>genitor_tabella_statum_ponere</code></span></div></li>
 </ol>
 
 <h2 id="git">git</h2>

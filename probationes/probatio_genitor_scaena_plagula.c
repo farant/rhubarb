@@ -1,6 +1,7 @@
 /* probatio_genitor_scaena_plagula.c - praescripta mundorum
  * probationis: plagula lecta, valores ordinarii, recusationes cum
- * causa, parametra fixa contra tabellam, plagulae repositorii. */
+ * causa, parametra fixa contra tabellam, electa nominata, plagulae
+ * repositorii. */
 
 #include "latina.h"
 #include "credo.h"
@@ -11,6 +12,8 @@
 #include "genitor_betula.h"
 #include "genitor_scaena.h"
 #include "genitor_scaena_plagula.h"
+#include "genitor_electa.h"
+#include "genitores.h"
 #include <string.h>
 
 interior Piscina*
@@ -20,6 +23,35 @@ _piscina (vacuum)
         (memoriae_index)XXXII * MXXIV * MXXIV);
 }
 
+/* quaesitor fictus: clavis "alta" sola nota (altitudo XVI cum
+ * dispersione II, crassitudo 0.3, semen XL); ctx non NIHIL: nihil
+ * notum */
+interior b32
+_electum_fictum (
+                vacuum* ctx,
+      constans Genitor* g,
+    constans character* clavis,
+        GenitorElectum* e)
+{
+    GenitorPetitio petitio;
+               f32 dispersiones[GENITOR_PARAMETRA_MAXIMA];
+
+    si (ctx || !g || strcmp(clavis, "alta") != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    genitor_petitio_ordinaria(g, &petitio);
+    memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
+    petitio.valores[genitor_parametrum_invenire(g, "altitudo")]
+        = 16.0f;
+    petitio.valores[genitor_parametrum_invenire(g, "crassitudo")]
+        = 0.3f;
+    petitio.semen                                             = XL;
+    dispersiones[genitor_parametrum_invenire(g, "altitudo")]  = 2.0f;
+    redde genitor_electum_componere(e, "tall", g, &petitio,
+        dispersiones);
+}
+
 interior b32
 _legere (
                  Piscina* piscina,
@@ -27,7 +59,7 @@ _legere (
     GenitorScaenaPlagula* p)
 {
     redde genitor_scaena_plagula_legere(chorda_ex_literis(textus,
-        piscina), piscina, p);
+        piscina), piscina, _electum_fictum, NIHIL, p);
 }
 
 /* recusata, et causa verbum datum continet */
@@ -143,9 +175,9 @@ _sectio_recusationes (
 
     (vacuum)c;
     CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis("x",
-        piscina), piscina, NIHIL));
+        piscina), piscina, NIHIL, NIHIL, NIHIL));
     CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis(
-        "<mundus titulus=\"a\"/>", piscina), NIHIL, &p));
+        "<mundus titulus=\"a\"/>", piscina), NIHIL, NIHIL, NIHIL, &p));
     CREDO_VERUM (_recusata(piscina, "<mundus titulus=\"a\"", "STML"));
     CREDO_VERUM (_recusata(piscina, "<locus titulus=\"a\"/>",
         "<mundus>"));
@@ -275,6 +307,109 @@ _sectio_applicatio (
 
 /* plagulae in repositorio leguntur et struuntur */
 interior vacuum
+_sectio_electum (
+    CredoContextus* c)
+{
+                    Piscina* piscina  = _piscina();
+           constans Genitor* g        = genitores_invenire("betula");
+       GenitorScaenaPlagula  p;
+    GenitorScaenaDescriptio  d;
+             GenitorPetitio  petitio;
+                        f32  dispersiones[GENITOR_PARAMETRA_MAXIMA];
+                        s32  alt = genitor_parametrum_invenire(g,
+                            "altitudo");
+                        s32 crassa = genitor_parametrum_invenire(g,
+                            "crassitudo");
+                        i32 q;
+
+    (vacuum)c;
+    CREDO_VERUM (_legere(piscina,
+        "<mundus titulus=\"e\">\n"
+        "  <res genitor=\"betula\" electum=\"alta\"/>\n"
+        "  <sparsio genitor=\"betula\" electum=\"alta\" forma=\"3\">\n"
+        "    <par titulus=\"altitudo\" valor=\"10\"/>\n"
+        "  </sparsio>\n"
+        "  <res genitor=\"betula\"/>\n"
+        "</mundus>\n", &p));
+    CREDO_AEQUALIS_S32 ((s32)p.descriptio.regularum, III);
+    /* res: res ipsa electi - valores, semen, dispersio nulla */
+    CREDO_VERUM (p.descriptio.regulae[ZEPHYRUM].petitio.valores[alt]
+        == 16.0f);
+    CREDO_VERUM (p.descriptio.regulae[ZEPHYRUM].petitio.valores[crassa]
+        == 0.3f);
+    CREDO_VERUM (p.descriptio.regulae[ZEPHYRUM].dispersiones[alt]
+        == 0.0f);
+    CREDO_AEQUALIS_S32 (
+        (s32)p.descriptio.regulae[ZEPHYRUM].petitio.semen, XL);
+    CREDO_VERUM (p.semen_fixum[ZEPHYRUM]);
+    per (q = ZEPHYRUM; q < g->parametrorum; q++)
+    {
+        CREDO_VERUM (p.fixa[ZEPHYRUM][q]);
+    }
+    /* sparsio: <par> post electum superscribit (et dispersionem
+     * eius parametri); cetera electi manent; forma semini additur */
+    CREDO_VERUM (p.descriptio.regulae[I].petitio.valores[alt] == 10.0f);
+    CREDO_VERUM (p.descriptio.regulae[I].dispersiones[alt] == 0.0f);
+    CREDO_VERUM (p.descriptio.regulae[I].petitio.valores[crassa]
+        == 0.3f);
+    CREDO_AEQUALIS_S32 ((s32)p.descriptio.regulae[I].petitio.semen,
+        XLIII);
+    CREDO_VERUM (p.semen_fixum[I]);
+    CREDO_FALSUM (p.semen_fixum[II]);
+    CREDO_FALSUM (p.fixa[II][alt]);
+    /* sparsio sine <par>: dispersio electi */
+    {
+        GenitorScaenaPlagula s;
+
+        CREDO_VERUM (_legere(piscina,
+            "<mundus titulus=\"e\">"
+            "<sparsio genitor=\"betula\" electum=\"alta\"/>"
+            "</mundus>", &s));
+        CREDO_VERUM (s.descriptio.regulae[ZEPHYRUM].dispersiones[alt]
+            == 2.0f);
+        CREDO_AEQUALIS_S32 (
+            (s32)s.descriptio.regulae[ZEPHYRUM].petitio.semen, XL);
+    }
+    /* tabella regulas electi non mutat (nec semen); regulam liberam
+     * mutat */
+    genitor_petitio_ordinaria(g, &petitio);
+    memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
+    petitio.valores[alt]     = 7.0f;
+    petitio.valores[crassa]  = 0.5f;
+    petitio.semen            = C;
+    dispersiones[crassa]     = 0.1f;
+    genitor_scaena_plagula_applicare(&p, g, &petitio, dispersiones, &d);
+    CREDO_VERUM (d.regulae[ZEPHYRUM].petitio.valores[alt] == 16.0f);
+    CREDO_VERUM (d.regulae[ZEPHYRUM].petitio.valores[crassa] == 0.3f);
+    CREDO_AEQUALIS_S32 ((s32)d.regulae[ZEPHYRUM].petitio.semen, XL);
+    CREDO_VERUM (d.regulae[I].petitio.valores[alt] == 10.0f);
+    CREDO_VERUM (d.regulae[I].dispersiones[crassa] == 0.0f);
+    CREDO_AEQUALIS_S32 ((s32)d.regulae[I].petitio.semen, XLIII);
+    CREDO_VERUM (d.regulae[II].petitio.valores[alt] == 7.0f);
+    CREDO_AEQUALIS_S32 ((s32)d.regulae[II].petitio.semen, CII);
+    /* recusationes */
+    CREDO_VERUM (_recusata(piscina,
+        "<mundus titulus=\"e\">"
+        "<res genitor=\"betula\" electum=\"nulla\"/></mundus>",
+        "unknown or unreadable favourite 'nulla'"));
+    CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+        "<mundus titulus=\"e\">"
+        "<res genitor=\"betula\" electum=\"alta\"/></mundus>",
+        piscina), piscina, NIHIL, NIHIL, &p));
+    CREDO_VERUM (strstr(p.causa, "none can be looked up") != NIHIL);
+    /* ctx ad quaesitorem pervenit (fictus cum ctx nihil novit) */
+    CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+        "<mundus titulus=\"e\">"
+        "<res genitor=\"betula\" electum=\"alta\"/></mundus>",
+        piscina), piscina, _electum_fictum, (vacuum*)&p, &p));
+    /* sine electo quaesitor NIHIL licet */
+    CREDO_VERUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+        "<mundus titulus=\"e\"><res genitor=\"betula\"/></mundus>",
+        piscina), piscina, NIHIL, NIHIL, &p));
+    piscina_destruere(piscina);
+}
+
+interior vacuum
 _sectio_repositorium (
     CredoContextus* c)
 {
@@ -297,7 +432,7 @@ _sectio_repositorium (
 
         CREDO_VERUM (textus.mensura > ZEPHYRUM);
         CREDO_VERUM (genitor_scaena_plagula_legere(textus, piscina,
-            &p));
+            genitor_electa_quaerere, NIHIL, &p));
         CREDO_AEQUALIS_S32 ((s32)p.causa[ZEPHYRUM], ZEPHYRUM);
         CREDO_VERUM (p.titulus[ZEPHYRUM] != '\0');
         s = genitor_scaena_struere(&p.descriptio, piscina);
@@ -312,6 +447,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "applicatio", _sectio_applicatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "electum", _sectio_electum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "repositorium", _sectio_repositorium, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

@@ -15,6 +15,10 @@
  *
  * <res>: res una in loco dato. <sparsio>: res multae in disco sparsae.
  * 'forma' semini petitionis additur (formae regulae diversae sint).
+ * 'electum' (clavis: genitor_electa.h) OMNIA parametra ex
+ * configuratione electa figit, et semen: <res> rem illam ipsam
+ * dat, <sparsio> populum
+ * cum dispersionibus electi. <par> post electum singula superscribit.
  * <par> valorem (et, in sparsione, dispersionem) parametri FIGIT;
  * parametra non fixa ex tabella veniunt
  * (genitor_scaena_plagula_applicare): sic tabella mundum lectum quoque
@@ -37,6 +41,7 @@
 #include "piscina.h"
 #include "genitor.h"
 #include "genitor_scaena.h"
+#include "genitor_electum.h"
 
 #define GENITOR_SCAENA_PLAGULA_TITULUS  LXIV
 #define GENITOR_SCAENA_PLAGULA_CAUSA    CC
@@ -50,21 +55,36 @@ nomen structura {
     /* 'forma' regulae */
                         i32 formae_semen[
         GENITOR_SCAENA_REGULAE_MAXIMAE];
+    /* regula electum nominat: semen eius tabella non mutat */
+                        b32 semen_fixum[
+        GENITOR_SCAENA_REGULAE_MAXIMAE];
                   character causa[GENITOR_SCAENA_PLAGULA_CAUSA];
 } GenitorScaenaPlagula;
+
+/* electum clavis datae genitoris dati quaerere (genitor_electa.h:
+ * genitor_electa_quaerere). FALSUM: ignotum aut illegibile */
+nomen b32 (*GenitorElectumQuaesitor) (
+                vacuum* ctx,
+      constans Genitor* g,
+    constans character* clavis,
+        GenitorElectum* e);
 
 /*
  * genitor_scaena_plagula_legere - plagulam legere
  *
  * @piscina: pro arbore STML (plagula lecta nihil in ea tenet)
+ * @quaesitor, @ctx: unde electa veniant; NIHIL: plagula quae electum
+ *     nominat recusatur
  *
  * Redde: FALSUM si recusata (causa plena; descriptio non adhibenda)
  */
 b32
 genitor_scaena_plagula_legere (
-                  chorda  textus,
-                 Piscina* piscina,
-    GenitorScaenaPlagula* plagula);
+                     chorda  textus,
+                    Piscina* piscina,
+    GenitorElectumQuaesitor  quaesitor,
+                     vacuum* ctx,
+       GenitorScaenaPlagula* plagula);
 
 /*
  * genitor_scaena_plagula_applicare - descriptionem ex plagula et statu
