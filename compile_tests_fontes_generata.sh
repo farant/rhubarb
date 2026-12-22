@@ -204,6 +204,7 @@ declare -a SOURCE_FILES=(
     "lib/genitor_saxum.c"
     "lib/genitor_scaena.c"
     "lib/genitor_scaena_plagula.c"
+    "lib/genitor_scopulus.c"
     "lib/genitor_tabella.c"
     "lib/genitores.c"
     "lib/git.c"

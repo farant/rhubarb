@@ -421,11 +421,12 @@ _sectio_repositorium (
         "genitores/granitum/mundi/specimina.stml",
         "genitores/saxum/mundi/saxa.stml",
         "genitores/saxum/mundi/ager.stml",
+        "genitores/scopulus/mundi/scopuli.stml",
         NIHIL
     };
     hic_manens constans i32 RES_MINIMAE[]  = { VI, VI, VI, III, III,
         VIII,
-                                                X };
+                                                X, III };
                     Piscina* piscina        = _piscina();
                         i32  k;
 
@@ -445,6 +446,8 @@ _sectio_repositorium (
         s = genitor_scaena_struere(&p.descriptio, piscina);
         CREDO_NON_NIHIL (s);
         CREDO_VERUM (s && genitor_scaena_res(s) >= RES_MINIMAE[k]);
+        /* mundus quisque seorsum: memoria prioris redditur */
+        piscina_vacare(piscina);
     }
     piscina_destruere(piscina);
 }

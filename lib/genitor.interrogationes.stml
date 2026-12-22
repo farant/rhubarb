@@ -145,6 +145,25 @@
       a small one. The flat tile of granitum_superficies.h is still
       what the granite block (genitor_granitum) wears.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a granite outcrop, or build something else out of several joint blocks?
+    <responsum symbolum="genitor_scopulus genitor_scopulus_columna genitor_saxum_cellulam" via="lib/genitor_scopulus.worklog.md">genitor_scopulus (name "scopulus") is the third generator of
+      the granite family: a pile of neighbouring joint-grid cells,
+      latitudo by longitudo columns and up to altitudo sheets high.
+      erosio wears the columns down, the rim more than the middle
+      (genitor_scopulus_columna gives the height of one column), so
+      steps and ledges appear. Every cell is baked by
+      genitor_saxum_cellulam, the call the boulder generator itself
+      uses: give it the cell indices, roundness, face count, chips
+      and atlas size, and it adds one material with its three maps
+      to the builder and returns the triangles around the cell
+      centre; the caller moves them and adds them. The bit mask
+      tecta names the cell sides a neighbour covers: those get
+      fewer texels. Cells covered on all six sides are not built. A
+      model may now hold 128 materials (it was 16), because each
+      cell has its own atlas.</responsum>
+  </interrogatio>
 
 </interrogationes>
+
 

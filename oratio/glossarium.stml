@@ -2384,4 +2384,16 @@
     <forma textus="obliquitatis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="obliquitate" casus="ablativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="scopulus" lingua="latina" classis="substantivum" nota="Latina (scopulus, -i, m.; Vergilius): saxum eminens, rupes; acervus cellularum petrae super humum (Anglice 'outcrop'), genitor_scopulus.h 2026-12-21">
+    <forma textus="scopulus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="scopuli" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="scopulum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="scopulo" casus="ablativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="erosio" lingua="latina" classis="substantivum" nota="Latina (erosio, -onis, f.; Plinius): actus erodendi; quantum tempestas columnas scopuli deterit (Anglice 'erosion'), genitor_scopulus.h 2026-12-21">
+    <forma textus="erosio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="erosionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="erosione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
+

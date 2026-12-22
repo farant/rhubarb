@@ -28,7 +28,7 @@
 #include "imago_typus.h"
 #include "stereometria.h"
 
-#define STATUA_STRUCTOR_MATERIAE_MAXIMAE XVI
+#define STATUA_STRUCTOR_MATERIAE_MAXIMAE CXXVIII
 
 nomen structura StatuaStructor StatuaStructor;
 

@@ -1,0 +1,6 @@
+<mundus titulus="outcrops: worn (near), solid block and heavily worn (far)" latus="96" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="14" radius="3"/>
+  <res genitor="scopulus" x="0" z="-6" obstaculum="5" forma="0"/>
+  <res genitor="scopulus" x="-20" z="-14" obstaculum="5" forma="1"><par titulus="erosio" valor="0"/><par titulus="altitudo" valor="2"/></res>
+  <res genitor="scopulus" x="20" z="-14" obstaculum="6" forma="2"><par titulus="erosio" valor="0.85"/><par titulus="latitudo" valor="4"/><par titulus="longitudo" valor="4"/><par titulus="altitudo" valor="4"/><par titulus="rotunditas" valor="0.5"/></res>
+</mundus>

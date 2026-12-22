@@ -161,6 +161,15 @@ a comparison with a reference photograph.
    changing two dials, and a character can walk up to and around
    them without passing through.
 
+   **First part BUILT 12-21** (generator `scopulus`,
+   `lib/genitor_scopulus.c`): a pile of joint cells, columns worn
+   down from the rim (steps and ledges), every cell a rounded block
+   from the boulder machinery with its own baked atlas, grain
+   continuous through the pile. NOT built: overhangs and clefts
+   (columns only lose cells from the top), toppled blocks around
+   the base, the tor and boulder-pile forms, collision with the
+   mesh (the walker still treats it as one circle), climbing.
+
 5. **Surface weathering and growth masks (sections 10, 11).** Surface
    age, moisture, exposure, shelter computed on the finished mesh;
    fresh scars, rust at joints, dark water streaks, lichen types by

@@ -51,8 +51,57 @@
 /* <aedilis corpus="lib/genitor_saxum.c"/> */
 
 #include "genitor.h"
+#include "piscina.h"
+#include "statua_structor.h"
+#include "stereometria.h"
 
 constans Genitor*
 genitor_saxum (vacuum);
+
+/* cellula una petrae ut saxum: quod genitor saxum ex parametris suis
+ * colligit, et quod genitor plurium cellularum (scopulus) per
+ * cellulam dat */
+nomen structura {
+    constans f32* valores;     /* familiae: GRANITUM_PARAMETRA */
+             s32  indices[III];  /* cellula in rete iuncturarum */
+             f32  mensura;     /* pars cellulae, 0 .. 1 */
+             f32  rotunditas;
+             f32  obliquitas;
+             s32  facies;
+             s32  fracturae;
+             s32  fragmenta;
+             s32  tabula;      /* 0 .. 3: latus texturae LXIV .. DXII */
+             i32  tecta;       /* bit k: latus k cellulae (ordo
+                                * granitum_iuncturae_plana) vicino
+                                * tegitur - texella pauciora accipit */
+} GenitorSaxumCellula;
+
+/* reticulum cellulae, CIRCA CENTRUM EIUS (locus in petra = centrum
+ * plus angulus); series in piscina vocantis manent */
+nomen structura {
+    StereometriaVector* anguli;       /* III per triangulum */
+                   f32* coordinatae;  /* VI per triangulum */
+                   i32  numerus;      /* triangulorum */
+                   s32  materia;      /* in structore addita */
+    StereometriaVector  centrum;      /* cellulae, unitates mundi */
+    StereometriaVector  medium;       /* solidi, circa centrum */
+    StereometriaVector  axes[II];     /* normales ordinum erectorum */
+                   i32  semen;        /* formae, ex indicibus */
+} GenitorSaxumRete;
+
+/*
+ * genitor_saxum_cellulam - cellulam unam in structorem coquere:
+ * materiam cum tribus tabulis addit et triangula reddit (NON addit:
+ * vocans ea movet et statua_structor_triangulum vocat)
+ *
+ * Redde: FALSUM si argumenta NIHIL, memoria deficit, materiae
+ * structoris plenae aut solidum vacuum
+ */
+b32
+genitor_saxum_cellulam (
+                  StatuaStructor* s,
+                         Piscina* piscina,
+    constans GenitorSaxumCellula* c,
+                GenitorSaxumRete* rete);
 
 #endif /* GENITOR_SAXUM_H */
