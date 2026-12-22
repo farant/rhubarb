@@ -566,7 +566,8 @@ _gignere (
     _frangere(&c, solidum);
     /* micae et quod fractura a corpore separavit */
     (vacuum)solidum_purgare(solidum, 0.0f);
-    si (   !solidum_reticulum(solidum, labor, &anguli, &triangula)
+    si (   !solidum_reticulum_acutum(solidum, labor, 1.0f, &anguli,
+               &triangula)
         || triangula < I)
     {
         piscina_destruere(labor);

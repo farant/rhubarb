@@ -220,4 +220,23 @@ solidum_reticulum (
      StereometriaVector** anguli,
                     i32*  triangula);
 
+/*
+ * solidum_reticulum_acutum - ut solidum_reticulum, sed vertex
+ * cuiusque cellae in ACIE solidi ponitur ubi una est: punctum quod
+ * planis superficiei per cellam transeuntibus optime congruit
+ * ('dual contouring'), non medium transituum. Costae et anguli
+ * duri manent; facies planae et partes rotundae vix mutantur.
+ * Topologia eadem (idem numerus triangulorum).
+ *
+ * @acies: 0 = idem ac solidum_reticulum; I = acies plena; extra
+ *         [0, 1] cogitur
+ */
+b32
+solidum_reticulum_acutum (
+       constans Solidum*  s,
+                Piscina*  piscina,
+                    f32   acies,
+     StereometriaVector** anguli,
+                    i32*  triangula);
+
 #endif /* SOLIDUM_H */

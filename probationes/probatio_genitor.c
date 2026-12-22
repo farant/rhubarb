@@ -2607,6 +2607,10 @@ _sectio_scopulus (
 /* cautes simplex: cellulae rectae (directio 0, sine variatione),
  * sine erosione, rimis, tempestate, cavis, fracturis, ruina,
  * sepultura; cella reticuli 0.25. Cellula III x IV x II unitates */
+/* angulus molis III x IV x II non attritae: verus 5.5; reticulum
+ * hebes circa 5.3 attingit */
+#define ANGULUS_ACUTUS  5.42f
+
 interior vacuum
 _cautes_simplex (
     constans Genitor* g,
@@ -2692,6 +2696,22 @@ _sectio_cautes (
     CREDO_F32_PROXIMUS (summum, 2.0f, 0.13f);
     CREDO_VERUM (imum < -0.2f && imum > -0.6f);
     culmen = summum;
+    /* reticulum ACUTUM: angulus molis non attritae prope angulum
+     * verum (1.5, 2, 2) est; reticulum hebes eum cella fere tota
+     * praecidit */
+    {
+        f32 angulus = -1.0e9f;
+
+        per (k = ZEPHYRUM; k < s->verticum; k++)
+        {
+            f32 d = s->positiones[k * III]
+                + s->positiones[k * III + I]
+                + s->positiones[k * III + II];
+
+            angulus = d > angulus ? d : angulus;
+        }
+        CREDO_F32_PROXIMUS (angulus, 5.5f, 5.5f - ANGULUS_ACUTUS);
+    }
     /* omnia triangula a medio aversa (nullum introrsum versum) */
     CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(s),
         s->indicum / III);

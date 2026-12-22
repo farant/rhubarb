@@ -57,3 +57,13 @@ hollows at 0.6). NOT caught, and no test added:
 - no cleanup of loose pieces.
 All three need a "the mesh is one connected piece" measure, which the
 tests do not have yet.
+
+## 2026-12-22 - mesh taken with crisp edges
+
+`solidum_reticulum_acutum(..., 1.0f, ...)` replaces
+`solidum_reticulum`: fresh fracture faces and unworn block corners
+now end in straight edges instead of a one-cell bevel with teeth.
+Same triangle counts. See lib/solidum.worklog.md for how the vertex
+is placed and what was tried. Judged on pictures from the CPU picture
+tool (seed 3, default and fracta=1 rotunditas=0.2); not yet looked at
+in the walker.

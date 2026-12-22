@@ -1,8 +1,17 @@
 /* solidum.c - vide solidum.h */
 #include "solidum.h"
 #include <string.h>
+#include <math.h>
 
 #define PISCINA_TEMPORARIA  ((memoriae_index)IV * MXXIV * MXXIV)
+
+/* quantum vertex acutus ad medium transituum trahitur: in plano
+ * et secundum costam, ubi plana locum non definiunt, id regit */
+#define TRACTUS_MEDII  0.05
+/* quantum solutio extra cellam exire potest antequam reicitur */
+#define LICENTIA       0.05
+/* productum normalium infra quod duae facies adversae habentur */
+#define ADVERSA        (-0.3)
 
 interior memoriae_index
 _index (
@@ -782,22 +791,136 @@ solidum_fulcrum (
     redde inventum;
 }
 
-/* vertex cellae (i, j, k): medium transituum in costis eius; FALSUM
- * si cella superficiem non tenet */
+/* valor puncti, indicibus in craticulam coactis */
+interior f32
+_valor_coactus (
+    constans Solidum* s,
+                 s32  i,
+                 s32  j,
+                 s32  k)
+{
+    i = i < ZEPHYRUM ? ZEPHYRUM : (i >= s->lata ? s->lata - I : i);
+    j = j < ZEPHYRUM ? ZEPHYRUM : (j >= s->alta ? s->alta - I : j);
+    k = k < ZEPHYRUM ? ZEPHYRUM : (k >= s->longa ? s->longa - I : k);
+    redde s->valores[_index(s, i, j, k)];
+}
+
+/* declivitas campi IN TRANSITU costae: punctum (i, j, k) et
+ * vicinum eius secundum 'axis', pars t inter ea. Secundum costam
+ * differentia punctorum ipsa est. Per axes transversos valores in
+ * lineis parallelis (uno et duobus gradibus utrimque, parte t
+ * interpolati) sumuntur, et differentia AB EO LATERE ubi campus
+ * rectior est (differentia secunda minor): prope costam solidi
+ * latus alterum iam planum vicinum sentit, et differentia media
+ * normalem inter duo plana daret - costa tum rotunda fieret.
+ * Lateribus paribus: media */
+interior vacuum
+_declivitas_transitus (
+    constans Solidum* s,
+                 s32  i,
+                 s32  j,
+                 s32  k,
+                 s32  axis,
+                 f64  t,
+                 f64  g[III])
+{
+    s32 e[III];
+    s32 transversus;
+
+    e[ZEPHYRUM]  = axis == ZEPHYRUM ? I : ZEPHYRUM;
+    e[I]         = axis == I ? I : ZEPHYRUM;
+    e[II]        = axis == II ? I : ZEPHYRUM;
+    g[axis] = (f64)_valor_coactus(s, i + e[ZEPHYRUM], j + e[I],
+        k + e[II]) - (f64)_valor_coactus(s, i, j, k);
+    per (transversus = ZEPHYRUM; transversus < III; transversus++)
+    {
+        f64 w[V];
+        f64 flexus_ante;
+        f64 flexus_post;
+        f64 limen = (f64)s->gradus * 0.001;
+        s32 n;
+
+        si (transversus == axis)
+        {
+            perge;
+        }
+        per (n = ZEPHYRUM; n < V; n++)
+        {
+            s32 m        = n - II;
+            s32 ultra_i  = transversus == ZEPHYRUM ? m : ZEPHYRUM;
+            s32 ultra_j  = transversus == I ? m : ZEPHYRUM;
+            s32 ultra_k  = transversus == II ? m : ZEPHYRUM;
+            f64 a = (f64)_valor_coactus(s, i + ultra_i, j + ultra_j, k
+                + ultra_k);
+            f64 b   = (f64)_valor_coactus(s, i + ultra_i + e[ZEPHYRUM],
+                j + ultra_j + e[I], k + ultra_k + e[II]);
+
+            w[n] = a + t * (b - a);
+        }
+        flexus_ante = w[IV] - 2.0 * w[III] + w[II];
+        flexus_post = w[ZEPHYRUM] - 2.0 * w[I] + w[II];
+        flexus_ante = flexus_ante < 0.0 ? -flexus_ante : flexus_ante;
+        flexus_post = flexus_post < 0.0 ? -flexus_post : flexus_post;
+        si (flexus_ante + limen < flexus_post)
+        {
+            g[transversus] = w[III] - w[II];
+        }
+        alioquin si (flexus_post + limen < flexus_ante)
+        {
+            g[transversus] = w[II] - w[I];
+        }
+        alioquin
+        {
+            g[transversus] = 0.5 * (w[III] - w[I]);
+        }
+    }
+}
+
+/* determinans matricis III x III */
+interior f64
+_determinans (
+    f64 m[III][III])
+{
+    redde m[ZEPHYRUM][ZEPHYRUM] * (m[I][I] * m[II][II]
+            - m[I][II] * m[II][I])
+        - m[ZEPHYRUM][I] * (m[I][ZEPHYRUM] * m[II][II]
+            - m[I][II] * m[II][ZEPHYRUM])
+        + m[ZEPHYRUM][II] * (m[I][ZEPHYRUM] * m[II][I]
+            - m[I][I] * m[II][ZEPHYRUM]);
+}
+
+/* vertex cellae (i, j, k); FALSUM si cella superficiem non tenet.
+ * acies 0: medium transituum in costis cellae ('surface nets').
+ * acies > 0: punctum quod planis per transitus ductis (normalis =
+ * declivitas campi ibi) optime congruit, leniter ad medium
+ * tractum et in cellam coactum ('dual contouring'): in costa et
+ * angulo solidi vertex IN ACIE sedet; 'acies' inter medium (0) et
+ * id punctum (1) miscet */
 interior b32
 _vertex_cellae (
       constans Solidum* s,
                    s32  i,
                    s32  j,
                    s32  k,
+                   f32  acies,
     StereometriaVector* vertex)
 {
+
     hic_manens constans s32 COSTAE[XII][II] = {
         { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 },
         { 0, 2 }, { 1, 3 }, { 4, 6 }, { 5, 7 },
         { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }
     };
     f32 v[VIII];
+    f64 matrix[III][III];
+    f64 dextrum[III];
+    f64 solutio[III];
+    f64 normales[XII][III];
+    s32 normalium  = ZEPHYRUM;
+    b32 adversae   = FALSUM;
+    f64 d;
+    s32 r;
+    s32 q;
     f32 x          = 0.0f;
     f32 y          = 0.0f;
     f32 z          = 0.0f;
@@ -818,6 +941,17 @@ _vertex_cellae (
     {
         redde FALSUM;
     }
+    si (acies > 0.0f)
+    {
+        per (r = ZEPHYRUM; r < III; r++)
+        {
+            dextrum[r] = 0.0;
+            per (q = ZEPHYRUM; q < III; q++)
+            {
+                matrix[r][q] = 0.0;
+            }
+        }
+    }
     per (n = ZEPHYRUM; n < XII; n++)
     {
         s32 a = COSTAE[n][ZEPHYRUM];
@@ -829,6 +963,61 @@ _vertex_cellae (
             perge;
         }
         t = v[a] / (v[a] - v[b]);
+        si (acies > 0.0f)
+        {
+            f64 locus[III];
+            f64 normalis[III];
+            f64 longitudo = 0.0;
+            f64 productum = 0.0;
+
+            locus[ZEPHYRUM] = (f64)(a & I)
+                + (f64)t * (f64)((b & I) - (a & I));
+            locus[I] = (f64)((a >> I) & I)
+                + (f64)t * (f64)(((b >> I) & I) - ((a >> I) & I));
+            locus[II] = (f64)((a >> II) & I)
+                + (f64)t * (f64)(((b >> II) & I) - ((a >> II) & I));
+            /* costae a puncto minore ad maius eunt: axis n / IV */
+            _declivitas_transitus(s, i + (a & I),
+                j + ((a >> I) & I), k + ((a >> II) & I), n / IV,
+                (f64)t, normalis);
+            per (r = ZEPHYRUM; r < III; r++)
+            {
+                longitudo += normalis[r] * normalis[r];
+            }
+            si (longitudo > 1.0e-18)
+            {
+                longitudo = sqrt(longitudo);
+                per (r = ZEPHYRUM; r < III; r++)
+                {
+                    normalis[r]  /= longitudo;
+                    productum    += normalis[r] * locus[r];
+                }
+                /* duae facies ADVERSAE in cella una (rima cella
+                 * tenuior, lamina): cella rem non capit, plana
+                 * eius dentes darent - medium manet */
+                per (q = ZEPHYRUM; q < normalium; q++)
+                {
+                    si (normalis[ZEPHYRUM] * normales[q][ZEPHYRUM]
+                        + normalis[I] * normales[q][I]
+                        + normalis[II] * normales[q][II] < ADVERSA)
+                    {
+                        adversae = VERUM;
+                    }
+                }
+                normales[normalium][ZEPHYRUM]  = normalis[ZEPHYRUM];
+                normales[normalium][I]         = normalis[I];
+                normales[normalium][II]        = normalis[II];
+                normalium++;
+                per (r = ZEPHYRUM; r < III; r++)
+                {
+                    dextrum[r] += normalis[r] * productum;
+                    per (q = ZEPHYRUM; q < III; q++)
+                    {
+                        matrix[r][q] += normalis[r] * normalis[q];
+                    }
+                }
+            }
+        }
         x += (f32)(a & I) + t * (f32)((b & I) - (a & I));
         y += (f32)((a >> I) & I)
             + t * (f32)(((b >> I) & I) - ((a >> I) & I));
@@ -836,9 +1025,62 @@ _vertex_cellae (
             + t * (f32)(((b >> II) & I) - ((a >> II) & I));
         transitus++;
     }
-    vertex->x = s->origo.x + ((f32)i + x / (f32)transitus) * s->gradus;
-    vertex->y = s->origo.y + ((f32)j + y / (f32)transitus) * s->gradus;
-    vertex->z = s->origo.z + ((f32)k + z / (f32)transitus) * s->gradus;
+    x /= (f32)transitus;
+    y /= (f32)transitus;
+    z /= (f32)transitus;
+    si (acies > 0.0f)
+    {
+        /* (A'A + tractus) p = A'b + tractus * medium */
+        f64 medium[III];
+        f64 m[III][III];
+
+        medium[ZEPHYRUM]  = (f64)x;
+        medium[I]         = (f64)y;
+        medium[II]        = (f64)z;
+        per (r = ZEPHYRUM; r < III; r++)
+        {
+            matrix[r][r]  += TRACTUS_MEDII;
+            dextrum[r]    += TRACTUS_MEDII * medium[r];
+        }
+        d = _determinans(matrix);
+        si (d > 1.0e-12 || d < -1.0e-12)
+        {
+            b32 intra = !adversae;
+
+            per (q = ZEPHYRUM; q < III; q++)
+            {
+                s32 u;
+
+                per (r = ZEPHYRUM; r < III; r++)
+                {
+                    per (u = ZEPHYRUM; u < III; u++)
+                    {
+                        m[r][u] = u == q ? dextrum[r] : matrix[r][u];
+                    }
+                }
+                solutio[q] = _determinans(m) / d;
+                /* solutio extra cellam: plana ibi sibi non constant
+                 * (rima tenuis, declivitas incerta) - medium manet,
+                 * ne spinae fiant */
+                si (   solutio[q] < -LICENTIA
+                    || solutio[q] > 1.0 + LICENTIA)
+                {
+                    intra = FALSUM;
+                }
+                solutio[q] = solutio[q] < 0.0 ? 0.0
+                    : (solutio[q] > 1.0 ? 1.0 : solutio[q]);
+            }
+            si (intra)
+            {
+                x += acies * ((f32)solutio[ZEPHYRUM] - x);
+                y += acies * ((f32)solutio[I] - y);
+                z += acies * ((f32)solutio[II] - z);
+            }
+        }
+    }
+    vertex->x = s->origo.x + ((f32)i + x) * s->gradus;
+    vertex->y = s->origo.y + ((f32)j + y) * s->gradus;
+    vertex->z = s->origo.z + ((f32)k + z) * s->gradus;
     redde VERUM;
 }
 
@@ -929,6 +1171,18 @@ solidum_reticulum (
      StereometriaVector** anguli,
                     i32*  triangula)
 {
+    redde solidum_reticulum_acutum(s, piscina, 0.0f, anguli,
+        triangula);
+}
+
+b32
+solidum_reticulum_acutum (
+       constans Solidum*  s,
+                Piscina*  piscina,
+                    f32   acies,
+     StereometriaVector** anguli,
+                    i32*  triangula)
+{
                Piscina* temporaria;
                    s32* cellae;
     StereometriaVector* vertices  = NIHIL;
@@ -946,8 +1200,9 @@ solidum_reticulum (
     {
         redde FALSUM;
     }
-    *anguli     = NIHIL;
-    *triangula  = ZEPHYRUM;
+    acies = !(acies > 0.0f) ? 0.0f : (acies > 1.0f ? 1.0f : acies);
+    *anguli = NIHIL;
+    *triangula = ZEPHYRUM;
     n = (memoriae_index)(s->lata - I) * (memoriae_index)(s->alta - I)
         * (memoriae_index)(s->longa - I);
     temporaria = piscina_generare_dynamicum("solidum_reticulum",
@@ -995,7 +1250,7 @@ solidum_reticulum (
                 {
                     cellae[q] = -I;
                     si (_vertex_cellae(s, p[ZEPHYRUM], p[I], p[II],
-                        &vertex))
+                        acies, &vertex))
                     {
                         si (transitus == I)
                         {

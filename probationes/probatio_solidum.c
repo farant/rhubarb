@@ -4,6 +4,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "solidum.h"
+#include <stdio.h>
 
 interior Piscina*
 _piscina (vacuum)
@@ -614,6 +615,197 @@ _sectio_rima (
     piscina_destruere(piscina);
 }
 
+/* maximum n . p super vertices reticuli */
+interior f32
+_culmen (
+    constans StereometriaVector* anguli,
+                            i32  triangula,
+             StereometriaVector  directio)
+{
+    f32 maximum = -1.0e9f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < triangula * III; k++)
+    {
+        f32 d = stereometria_productum(anguli[k], directio);
+
+        maximum = d > maximum ? d : maximum;
+    }
+    redde maximum;
+}
+
+/* RETICULUM ACUTUM: vertex cellae in acie solidi sedet. Cubus
+ * dimidii lateris 1.1 (facies inter puncta craticulae): angulus
+ * verus (1.1, 1.1, 1.1), volumen 10.648. Octaedrum |x| + |y| + |z|
+ * <= 1.2 * radix(3): facies obliquae, apex (2.078, 0, 0), volumen
+ * 11.972 */
+interior vacuum
+_sectio_acies (
+    CredoContextus* c)
+{
+               Piscina* piscina  = _piscina();
+               Solidum* s        = _craticula(piscina);
+               Solidum* alter    = _craticula(piscina);
+      PolyhedrumPlanum  plana[VIII];
+    StereometriaVector* hebetes;
+    StereometriaVector* acuti;
+    StereometriaVector* tertii;
+                   i32  triangula;
+                   i32  numerus;
+                   i32  k;
+                   s32  discordes = ZEPHYRUM;
+                   f32  angulus;
+                   f32  volumen;
+    StereometriaVector  diagonalis = stereometria_vector(1.0f, 1.0f,
+        1.0f);
+    StereometriaVector axis = stereometria_vector(1.0f, 0.0f, 0.0f);
+
+    (vacuum)c;
+    CREDO_NECESSE (s != NIHIL && alter != NIHIL);
+    CREDO_FALSUM (solidum_reticulum_acutum(NIHIL, piscina, 1.0f,
+        &acuti, &numerus));
+    CREDO_FALSUM (solidum_reticulum_acutum(s, NIHIL, 1.0f, &acuti,
+        &numerus));
+    CREDO_FALSUM (solidum_reticulum_acutum(s, piscina, 1.0f, NIHIL,
+        &numerus));
+    CREDO_FALSUM (solidum_reticulum_acutum(s, piscina, 1.0f, &acuti,
+        NIHIL));
+    CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 1.0f, &acuti,
+        &numerus));
+    CREDO_AEQUALIS_I32 (numerus, ZEPHYRUM);
+
+    CREDO_GRADUS ("cubus: angulus et volumen");
+    _cubus(plana, 1.1f);
+    solidum_addere(s, plana, VI, _nullus(), 0.0f);
+    CREDO_VERUM (solidum_reticulum(s, piscina, &hebetes, &triangula));
+    CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 1.0f, &acuti,
+        &numerus));
+    /* topologia eadem; reticulum clausum; normales extra */
+    CREDO_AEQUALIS_I32 (numerus, triangula);
+    CREDO_VERUM (_apertura(acuti, numerus) < 0.001f);
+    angulus = _culmen(hebetes, triangula, diagonalis);
+    imprimere("    cubus: angulus hebes %.3f, acutus %.3f (3.300);"
+        " volumen %.3f, %.3f (10.648)\n", (f64)angulus,
+        (f64)_culmen(acuti, numerus, diagonalis),
+        (f64)_volumen(hebetes, triangula),
+        (f64)_volumen(acuti, numerus));
+    CREDO_VERUM (angulus < 3.3f - 0.1f);
+    CREDO_F32_PROXIMUS (_culmen(acuti, numerus, diagonalis), 3.3f,
+        0.03f);
+    volumen = _volumen(hebetes, triangula);
+    CREDO_VERUM (volumen < 10.648f - 0.15f);
+    CREDO_F32_PROXIMUS (_volumen(acuti, numerus), 10.648f, 0.05f);
+    /* in facie plana vertex acutus IDEM ac hebes est (medium
+     * transituum eum regit): costae et anguli soli moventur */
+    per (k = ZEPHYRUM; k < numerus * III; k++)
+    {
+        si (stereometria_longitudo(stereometria_subtrahere(acuti[k],
+            hebetes[k])) > 0.002f)
+        {
+            discordes++;
+        }
+    }
+    imprimere("    cubus: anguli moti %d ex %u\n", discordes,
+        numerus * III);
+    CREDO_VERUM (discordes > ZEPHYRUM);
+    CREDO_VERUM (discordes * III < (s32)(numerus * III));
+    discordes = ZEPHYRUM;
+    /* facies manet ubi erat */
+    CREDO_F32_PROXIMUS (_culmen(acuti, numerus, axis), 1.1f, 0.005f);
+
+    CREDO_GRADUS ("acies 0 idem ac reticulum; supra I cogitur");
+    CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 0.0f, &tertii,
+        &numerus));
+    per (k = ZEPHYRUM; k < numerus * III; k++)
+    {
+        si (stereometria_longitudo(stereometria_subtrahere(
+            tertii[k], hebetes[k])) > 0.0f)
+        {
+            discordes++;
+        }
+    }
+    CREDO_AEQUALIS_S32 (discordes, ZEPHYRUM);
+    CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 7.0f, &tertii,
+        &numerus));
+    per (k = ZEPHYRUM; k < numerus * III; k++)
+    {
+        si (stereometria_longitudo(stereometria_subtrahere(
+            tertii[k], acuti[k])) > 0.0f)
+        {
+            discordes++;
+        }
+    }
+    CREDO_AEQUALIS_S32 (discordes, ZEPHYRUM);
+    /* acies dimidia: angulus inter utrumque */
+    CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 0.5f, &tertii,
+        &numerus));
+    CREDO_VERUM (_culmen(tertii, numerus, diagonalis) > angulus
+        + 0.05f);
+    CREDO_VERUM (_culmen(tertii, numerus, diagonalis) < 3.3f - 0.05f);
+
+    CREDO_GRADUS ("octaedrum: facies obliquae, apex et volumen");
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        plana[k].normalis = stereometria_vector(
+            ((k & I) ? 1.0f : -1.0f) * 0.57735027f,
+            ((k & II) ? 1.0f : -1.0f) * 0.57735027f,
+            ((k & IV) ? 1.0f : -1.0f) * 0.57735027f);
+        plana[k].distantia = 1.2f;
+    }
+    solidum_addere(alter, plana, VIII, _nullus(), 0.0f);
+    CREDO_VERUM (solidum_reticulum(alter, piscina, &hebetes,
+        &triangula));
+    CREDO_VERUM (solidum_reticulum_acutum(alter, piscina, 1.0f,
+        &acuti, &numerus));
+    CREDO_AEQUALIS_I32 (numerus, triangula);
+    CREDO_VERUM (_apertura(acuti, numerus) < 0.001f);
+    imprimere("    octaedrum: apex hebes %.3f, acutus %.3f (2.078);"
+        " volumen %.3f, %.3f (11.972)\n",
+        (f64)_culmen(hebetes, triangula, axis),
+        (f64)_culmen(acuti, numerus, axis),
+        (f64)_volumen(hebetes, triangula),
+        (f64)_volumen(acuti, numerus));
+    CREDO_VERUM (_culmen(hebetes, triangula, axis) < 2.078f - 0.04f);
+    CREDO_F32_PROXIMUS (_culmen(acuti, numerus, axis), 2.078f, 0.04f);
+    CREDO_VERUM (_volumen(hebetes, triangula) < 11.972f - 0.1f);
+    CREDO_F32_PROXIMUS (_volumen(acuti, numerus), 11.972f, 0.12f);
+
+    /* CUNEUS tenuis (XII gradus) cubo additus: prope aciem eius
+     * duae facies per cellam unam transeunt et acies EXTRA cellam
+     * iacet. Vertex cellam suam numquam relinquit, ergo latus
+     * trianguli nullum longius est quam duae diagonales cellae */
+    CREDO_GRADUS ("cuneus tenuis: vertex in cella sua manet");
+    plana[ZEPHYRUM].normalis   = stereometria_vector(-0.10453f,
+        0.99452f, 0.0f);
+    plana[ZEPHYRUM].distantia  = 0.03f;
+    plana[I].normalis          = stereometria_vector(-0.10453f,
+        -0.99452f, 0.0f);
+    plana[I].distantia    = 0.03f;
+    plana[II].normalis    = stereometria_vector(1.0f, 0.0f, 0.0f);
+    plana[II].distantia   = 3.1f;
+    plana[III].normalis   = stereometria_vector(0.0f, 0.0f, 1.0f);
+    plana[III].distantia  = 1.1f;
+    plana[IV].normalis         = stereometria_vector(0.0f, 0.0f,
+        -1.0f);
+    plana[IV].distantia        = 1.1f;
+    solidum_addere(s, plana, V, _nullus(), 0.0f);
+    CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 1.0f, &acuti,
+        &numerus));
+    CREDO_VERUM (numerus > ZEPHYRUM);
+    volumen = 0.0f;
+    per (k = ZEPHYRUM; k < numerus * III; k++)
+    {
+        f32 d = stereometria_longitudo(stereometria_subtrahere(
+            acuti[k], acuti[k - k % III + (k + I) % III]));
+
+        volumen = d > volumen ? d : volumen;
+    }
+    imprimere("    cuneus: latus longissimum %.3f (limes 0.866)\n",
+        (f64)volumen);
+    CREDO_VERUM (volumen <= 0.25f * 3.4642f + 0.001f);
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_purgatio (
     CredoContextus* c)
@@ -677,6 +869,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "margo", _sectio_margo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rima", _sectio_rima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "purgatio", _sectio_purgatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "acies", _sectio_acies, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

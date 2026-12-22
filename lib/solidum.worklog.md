@@ -53,3 +53,52 @@ the slope of the field at a flat face after weathering, and a solid
 whose faces lie in the last cell of the grid). One not catchable:
 skipping the "both radii under one cell" early return changes nothing,
 because each radius is guarded again further down.
+
+## 2026-12-22 - crisp edges: solidum_reticulum_acutum
+
+The plain mesh puts each cell's vertex at the average of the edge
+crossings, which cuts every corner: a cube of half side 1.1 on a
+0.25 grid reached 3.10 of 3.30 along its diagonal, fracture faces on
+`cautes` had toothed rims. `solidum_reticulum_acutum(s, piscina,
+acies, ...)` keeps the same cells and triangles and moves the vertex
+to the point that best fits the planes through the crossings (normal
+= field gradient there), pulled weakly (TRACTUS_MEDII 0.05) to the
+average so flat and edge-only cells stay determined. Measured: cube
+corner 3.290 (3.300), volume 10.640 (10.648, was 10.369); octahedron
+apex 2.074 (2.078, was 2.026), volume 11.961 (11.972, was 11.847).
+
+What mattered, in order found:
+
+1. Gradient at grid NODES, interpolated to the crossing, does not
+   work. A central difference straddles the kink at a solid's edge
+   and gives a normal between the two faces - the edge stays round.
+   Choosing per node the smoother side fails on ties: at a node
+   exactly on the kink both sides are perfectly linear with
+   different slopes (cube corner got 3.16).
+2. Gradient AT THE CROSSING: along the cell edge it is the node
+   difference itself; across, five values on parallel grid lines
+   (each interpolated at the same t), and the one-sided difference
+   from the side with the smaller second difference. The crossing
+   sits at a generic place between nodes, so one side is clean.
+3. A solution outside the cell (more than LICENTIA 0.05) means the
+   planes disagree - thin grooves, uncertain gradients after
+   weathering. Clamping it made spikes on the outcrop; rejecting it
+   (vertex keeps the average) removed most of them.
+
+Not done: no check for self-intersection or flipped triangles beyond
+the generator's existing "triangles face outward" test; rims of
+fracture faces still show a few notches where a cell fell back to
+the average; rounded parts are unchanged (their facets are a matter
+of grid size and flat shading, not of vertex placement).
+
+Same day, later. Seen in the walker on the Conway outcrop: sharp
+teeth along joints narrower than a grid cell. Rule added: a cell whose
+crossings include two normals facing opposite ways (dot below ADVERSA
+-0.3) holds a feature the grid cannot resolve; it keeps the average.
+Deliberate breakages (Windows), 11 planted: 7 caught at once; 2 after
+added assertions (flat-face vertices equal to the plain mesh's;
+corner reach of an unworn block in the generator test). NOT caught,
+no test: "solution outside the cell is rejected" and "solution is
+clamped" - the thin wedge in the test never produces an outside
+solution (longest edge 0.51 either way). The opposite-normals rule
+has no test either. All three were justified by pictures only.
