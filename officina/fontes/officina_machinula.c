@@ -155,6 +155,7 @@ structura Machinula {
     i8*       stiva_basis;
     memoriae_index stiva_magnitudo;
     memoriae_index stiva_cursor;
+    memoriae_index stiva_praestita;   /* speculum signi regionis */
     /* halitus */
        b32 currens;
        s32 halitus_genus;
@@ -4381,6 +4382,7 @@ machinula_creare (Piscina* piscina, Conexio* conexio, Regio* regio)
         (i32)magnitudo(MedullaLineae*));
     m->stiva_basis      = (i8*)regio_stiva_initium(regio);
     m->stiva_magnitudo  = regio_stiva_magnitudo_octetorum(regio);
+    m->stiva_praestita  = regio_stiva_praestita(regio);
     si (m->tabulata == NIHIL || m->lineae_modulorum == NIHIL)
     {
         redde NIHIL;
@@ -4705,6 +4707,19 @@ _tabulatum_impellere (
     {
         _vitium(m, "stiva exhausta");
         redde FALSUM;
+    }
+    /* stiva gradibus praestatur (M6 II.4): comparatio una in via
+     * calida, regio solum cum signum transitur */
+    si (m->stiva_cursor + opus + STIVA_MARGO > m->stiva_praestita)
+    {
+        si (!regio_stivam_praestare(m->regio,
+                m->stiva_cursor + opus + STIVA_MARGO))
+        {
+            _vitium(m, "stiva non praestita (memoria systematis"
+                " deest)");
+            redde FALSUM;
+        }
+        m->stiva_praestita = regio_stiva_praestita(m->regio);
     }
     si ((i32)xar_numerus(m->tabulata) >= (i32)1048576)
     {

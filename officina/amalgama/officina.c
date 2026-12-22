@@ -24,7 +24,6 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include <sys/mman.h>
 #include <math.h>
 #include <time.h>
 #include <sys/time.h>
@@ -36,8 +35,15 @@
 #include <stddef.h>
 #include <sys/ucontext.h>
 #if defined(__APPLE__)
+#include <sys/mman.h>
 #include <pthread.h>
 #include <libkern/OSCacheControl.h>
+#endif
+#if !defined(__APPLE__)
+#include <sys/mman.h>
+#endif
+#if !defined(_WIN32)
+#include <sys/mman.h>
 #endif
 
 /* ================= officina.h (verbatim) ================= */
@@ -6113,6 +6119,17 @@ medulla_textum_legere (
  * adhibet.
  *
  * UNA regio uno tempore (basis fixa) - figura, non defectus.
+ *
+ * PRAESTATIO GRADIBUS (M6 II.4). LEX: memoria scriptibilis est
+ * postquam regio eam DEDIT (globalia allocata, acervus allocatus,
+ * stiva praestita) - numquam "tota reservatio". Windows non
+ * supercommittit: reservatio ibi spatium solum est, et pars quaeque
+ * gradibus I MB praestatur dum crescit, nihil ante; pagina non
+ * praestita ibi vitium accessus dat. In macOS et Linux paginae tactu
+ * dantur ut semper, sed signa graduum ubique currunt. Praestatio
+ * recusata (limes systematis in Windows, aut limes positus): acervus
+ * et globalia NIHIL reddunt, stiva FALSUM, regio_causa_ultima causam
+ * NOMINAT; data priora integra manent.
  */
 
 #ifndef OFFICINA_REGIO_H
@@ -6130,8 +6147,9 @@ Regio*
 regio_generare (
     OfficinaPiscina* piscina);
 
-/* Causa cur regio_generare novissime NIHIL reddidit (errno aut
- * basis aliena, nominata); chorda vacua post successum. */
+/* Causa recusationis novissimae: cur regio_generare NIHIL reddidit
+ * (errno aut basis aliena, nominata), aut cur praestatio recusata
+ * est. regio_generare felix eam vacuat. */
 constans character*
 regio_causa_ultima (
     vacuum);
@@ -6179,6 +6197,30 @@ s32
 regio_absentiae_index (
     constans vacuum* locus);
 
+/* PRAESTATIO (M6 II.4; vide caput plagulae) */
+
+/* Octeti toti quos regio praestitit (omnes partes); multiplum I MB */
+memoriae_index
+regio_praestita (
+    constans Regio* regio);
+
+/* LIMES PRAESTANDI: summa quam regio praestare licet (octeti);
+ * ZEPHYRUM = sine limite (ordinarius). Petitio quae limitem
+ * excederet TOTA recusatur. Probationes viam recusationis in omni
+ * hospite sic aperiunt; applicatio scriptum sic coercere potest. */
+vacuum
+regio_limitem_praestandi_ponere (
+             Regio* regio,
+    memoriae_index  octeti);
+
+/* MODUS SEVERUS (instrumentum probationis): regiones POSTEA generatae
+ * paginas non praestitas vetant etiam in hospite POSIX (PROT_NONE +
+ * mprotect), ut Windows semper facit - scriptio extra datum ruit
+ * ubique. Ordinarius FALSUM. */
+vacuum
+regio_severitatem_ponere (
+    b32 severa);
+
 vacuum
 regio_custodiam_ponere (
     Regio* regio,
@@ -6212,6 +6254,18 @@ regio_stiva_initium (
     constans Regio* regio);
 memoriae_index
 regio_stiva_magnitudo_octetorum (
+    constans Regio* regio);
+
+/* Stivam usque ad offset 'finis' (ab initio stivae) scriptibilem
+ * facit. Machinula ANTE scriptionem tabulati novi vocat. FALSUM si
+ * finis ultra partem aut praestatio recusata (causa nominata). */
+b32
+regio_stivam_praestare (
+             Regio* regio,
+    memoriae_index  finis);
+/* offset quo usque stiva iam praestita est (multiplum I MB) */
+memoriae_index
+regio_stiva_praestita (
     constans Regio* regio);
 
 
@@ -7010,6 +7064,62 @@ officina_dorsum_ante_tabulatum (
              memoriae_index  pc);
 
 #endif /* OFFICINA_DORSUM_H */
+
+/* ================= ex officina/fontes/officina_regio_hospes.h ================= */
+/* officina_regio_hospes.h - Regio: quod hospes solus scit (M6 II.4)
+ *
+ * Tria opera spatii virtualis quae regio ab hospite petit. Corpora
+ * per hospitem: officina_regio_hospes_posix.c (mmap; macOS, Linux),
+ * officina_regio_hospes_windows.c (VirtualAlloc). Caput INTERNUM
+ * regionis - nemo alius includit.
+ *
+ * RESERVARE spatium ad sedem FIXAM dat, sine pretio. PRAESTARE partem
+ * eius scriptibilem facit:
+ *   Windows - MEM_COMMIT: pagina non praestita vitium accessus dat,
+ *             et praestatio contra limitem pignoris systematis
+ *             numeratur (recusari potest: error 1455).
+ *   POSIX   - nihil agit (paginae tactu dantur), nisi MODO SEVERO:
+ *             tum reservatio PROT_NONE est et praestare mprotect
+ *             vocat - hospes POSIX ut Windows se gerit, ut probatio
+ *             in domo scriptionem extra datum capiat.
+ *
+ * Causa recusationis in 'causa' scribitur (REGIO_CAUSA_CAPACITAS
+ * octeti, semper terminata).
+ */
+
+#ifndef OFFICINA_REGIO_HOSPES_H
+#define OFFICINA_REGIO_HOSPES_H
+
+#define REGIO_CAUSA_CAPACITAS  CLX
+
+/* Reservat [basis, basis + mensura) ad sedem FIXAM. 'accessibilis'
+ * FALSUM = spatium absentiae (numquam legibile, numquam praestatur).
+ * FALSUM + causa si sedes non data (numquam sedem aliam accipit). */
+b32
+regio_hospes_reservare (
+    memoriae_index  basis,
+    memoriae_index  mensura,
+               b32  accessibilis,
+               b32  severa,
+         character* causa);
+
+/* Praestat [initium, initium + mensura) intra reservationem
+ * accessibilem (ambo paginis ordinata). Iterare licet. FALSUM + causa
+ * si hospes recusat; nihil prius praestitum amittitur. */
+b32
+regio_hospes_praestare (
+    memoriae_index  initium,
+    memoriae_index  mensura,
+               b32  severa,
+         character* causa);
+
+/* Reservationem totam reddit (cum omnibus praestitis). */
+vacuum
+regio_hospes_solvere (
+    memoriae_index basis,
+    memoriae_index mensura);
+
+#endif /* OFFICINA_REGIO_HOSPES_H */
 
 /* ================= ex lib/piscina.c ================= */
 
@@ -13815,20 +13925,22 @@ medulla_textum_legere (
 #define REGIO_GLOBALIA_MAG  ((memoriae_index)0x200000000UL)   /*  8GB */
 #define REGIO_STIVA_MAG     ((memoriae_index)0x100000000UL)   /*  4GB */
 
-/* RESERVATIO SINE PIGNORE (M6 I.1). Linux reservationem scriptibilem
- * contra memoriam et permutationem numerat (overcommit heuristicus):
- * LXIV GB in machina XVI GB ENOMEM dat. MAP_NORESERVE pignus tollit
- * - paginae tactu solo dantur, ut in macOS semper. Ubi hospes
- * vexillum non definit (macOS), nihil additur. */
-#ifdef MAP_NORESERVE
-#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON | MAP_NORESERVE)
-#else
-#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON)
-#endif
+/* GRADUS PRAESTANDI (M6 II.4): pars quaeque gradibus I MB
+ * praestatur dum cursor eius crescit, nihil ante. Mensum in Windows:
+ * vocatio circa I microsecundam, I GB gradibus I MB circa I ms;
+ * gradus minor vocationes multiplicat sine lucro, maior pignus
+ * systematis (ibi finitum) frustra tenet. Hospes POSIX nihil agit
+ * (officina_regio_hospes.h) - signa tamen ubique currunt, ut porta
+ * domus logicam graduum probet. */
+#define REGIO_GRADUS        ((memoriae_index)0x100000UL)
 
 /* causa recusationis novissimae (regio_causa_ultima); una regio uno
  * tempore, ergo locus unus sufficit */
-hic_manens character regio_causa[CLX];
+hic_manens character regio_causa[REGIO_CAUSA_CAPACITAS];
+
+/* modus severus (regio_severitatem_ponere): regiones POST positionem
+ * generatae paginas non praestitas vetant in omni hospite */
+hic_manens b32 regio_severa = FALSUM;
 
 /* spatium absentiae (M5b II.1b) statim post regionem: constantes
  * publicae in capite (REGIO_ABSENTIA_*) */
@@ -13849,6 +13961,15 @@ structura Regio {
     OfficinaPiscina* piscina;
          i8* basis;
         b32  custodia;
+        b32  severa;
+
+    /* praestita (M6 II.4): offset intra partem quo usque scribere
+     * licet - multiplum REGIO_GRADUS, numquam recedit */
+    memoriae_index globalia_praestita;
+    memoriae_index stiva_praestita;
+    memoriae_index acervus_praestitus;
+    memoriae_index praestita_tota;
+    memoriae_index limes_praestandi;       /* ZEPHYRUM = sine limite */
 
     /* globalia */
                 i8* globalia_initium;
@@ -13889,57 +14010,28 @@ regio_generare (
         redde NIHIL;
     }
 
-    datus = mmap((vacuum*)REGIO_BASIS_VALOR, REGIO_TOTA,
-        PROT_READ | PROT_WRITE, REGIO_VEXILLA_MMAP, -1, 0);
-    si (datus == MAP_FAILED)
+    si (!regio_hospes_reservare(REGIO_BASIS_VALOR, REGIO_TOTA, VERUM,
+            regio_severa, regio_causa))
     {
-        sprintf(regio_causa, "mmap regionis ad 0x%lx recusatum:"
-            " errno %d", (insignatus longus)REGIO_BASIS_VALOR,
-            errno);
         redde NIHIL;
     }
-    si (datus != (vacuum*)REGIO_BASIS_VALOR)
-    {
-        /* basis aliena: determinismus periret - honeste recusa */
-        sprintf(regio_causa, "basis aliena: 0x%lx pro 0x%lx",
-            (insignatus longus)(memoriae_index)datus,
-            (insignatus longus)REGIO_BASIS_VALOR);
-        munmap(datus, REGIO_TOTA);
-        redde NIHIL;
-    }
+    datus = (vacuum*)REGIO_BASIS_VALOR;
 
     /* spatium absentiae: reservatum, numquam legibile nec
-     * scriptibile (PROT_NONE - nulla pagina umquam datur) */
+     * scriptibile (nulla pagina umquam datur) */
+    si (!regio_hospes_reservare(REGIO_ABSENTIA_BASIS,
+            REGIO_ABSENTIA_TOTA, FALSUM, regio_severa, regio_causa))
     {
-        vacuum* absentia = mmap((vacuum*)REGIO_ABSENTIA_BASIS,
-            REGIO_ABSENTIA_TOTA, PROT_NONE, REGIO_VEXILLA_MMAP,
-            -1, 0);
-
-        si (absentia == MAP_FAILED)
-        {
-            sprintf(regio_causa, "mmap absentiae ad 0x%lx"
-                " recusatum: errno %d",
-                (insignatus longus)REGIO_ABSENTIA_BASIS, errno);
-            munmap(datus, REGIO_TOTA);
-            redde NIHIL;
-        }
-        si (absentia != (vacuum*)REGIO_ABSENTIA_BASIS)
-        {
-            sprintf(regio_causa, "basis absentiae aliena: 0x%lx pro"
-                " 0x%lx", (insignatus longus)(memoriae_index)absentia,
-                (insignatus longus)REGIO_ABSENTIA_BASIS);
-            munmap(absentia, REGIO_ABSENTIA_TOTA);
-            munmap(datus, REGIO_TOTA);
-            redde NIHIL;
-        }
+        regio_hospes_solvere(REGIO_BASIS_VALOR, REGIO_TOTA);
+        redde NIHIL;
     }
 
     regio = officina_piscina_allocare(piscina, magnitudo(Regio));
     si (regio == NIHIL)
     {
         sprintf(regio_causa, "piscina structuram non dedit");
-        munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
-        munmap(datus, REGIO_TOTA);
+        regio_hospes_solvere(REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
+        regio_hospes_solvere(REGIO_BASIS_VALOR, REGIO_TOTA);
         redde NIHIL;
     }
     memset(regio, ZEPHYRUM, magnitudo(Regio));
@@ -13947,6 +14039,7 @@ regio_generare (
     regio->piscina   = piscina;
     regio->basis     = (i8*)datus;
     regio->custodia  = FALSUM;
+    regio->severa    = regio_severa;
 
     regio->globalia_initium  = regio->basis;
     regio->globalia_cursor   = ZEPHYRUM;
@@ -13977,9 +14070,108 @@ regio_destruere (
     {
         redde;
     }
-    munmap((vacuum*)regio->basis, REGIO_TOTA);
-    munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
+    regio_hospes_solvere(REGIO_BASIS_VALOR, REGIO_TOTA);
+    regio_hospes_solvere(REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
     regio->basis = NIHIL;
+}
+
+
+/* ==================================================
+ * Praestatio gradibus (M6 II.4)
+ * ================================================== */
+
+vacuum
+regio_severitatem_ponere (
+    b32 severa)
+{
+    regio_severa = severa;
+}
+
+vacuum
+regio_limitem_praestandi_ponere (
+             Regio* regio,
+    memoriae_index  octeti)
+{
+    regio->limes_praestandi = octeti;
+}
+
+memoriae_index
+regio_praestita (
+    constans Regio* regio)
+{
+    redde regio->praestita_tota;
+}
+
+memoriae_index
+regio_stiva_praestita (
+    constans Regio* regio)
+{
+    redde regio->stiva_praestita;
+}
+
+/* Praestat partem usque ad offset 'finis' (rotundatum sursum ad
+ * gradum, numquam ultra partem). Signum iam ultra finem: nihil agit.
+ * FALSUM + regio_causa si limes positus aut hospes recusat - tum
+ * NIHIL mutatum est (nec signum nec summa). */
+interior b32
+_partem_praestare (
+               Regio* regio,
+    constans character* titulus,
+                  i8* initium,
+      memoriae_index* signum,
+      memoriae_index  finis,
+      memoriae_index  magnitudo_partis)
+{
+    memoriae_index novum;
+    memoriae_index additum;
+
+    si (finis <= *signum)
+    {
+        redde VERUM;
+    }
+    si (finis > magnitudo_partis)
+    {
+        sprintf(regio_causa, "%s: finis ultra partem", titulus);
+        redde FALSUM;
+    }
+    novum = (finis + REGIO_GRADUS - I) & ~(REGIO_GRADUS - I);
+    si (novum > magnitudo_partis)
+    {
+        novum = magnitudo_partis;
+    }
+    additum = novum - *signum;
+
+    si (   regio->limes_praestandi != ZEPHYRUM
+        && regio->praestita_tota + additum > regio->limes_praestandi)
+    {
+        sprintf(regio_causa, "%s: limes praestandi (%lu KB) %lu KB"
+            " ultra %lu KB praestita non capit", titulus,
+            (insignatus longus)(regio->limes_praestandi / 1024UL),
+            (insignatus longus)(additum / 1024UL),
+            (insignatus longus)(regio->praestita_tota / 1024UL));
+        redde FALSUM;
+    }
+    si (!regio_hospes_praestare((memoriae_index)(initium + *signum),
+            additum, regio->severa, regio_causa))
+    {
+        redde FALSUM;
+    }
+    *signum                = novum;
+    regio->praestita_tota  += additum;
+    redde VERUM;
+}
+
+b32
+regio_stivam_praestare (
+             Regio* regio,
+    memoriae_index  finis)
+{
+    si (regio == NIHIL)
+    {
+        redde FALSUM;
+    }
+    redde _partem_praestare(regio, "stiva", regio->stiva_initium,
+        &regio->stiva_praestita, finis, REGIO_STIVA_MAG);
 }
 
 
@@ -14086,6 +14278,13 @@ regio_globalia_allocare (
     cursor = (regio->globalia_cursor + ordinatio - I)
         & ~(ordinatio - I);
     si (cursor + magnitudo_octetorum > REGIO_GLOBALIA_MAG)
+    {
+        redde NIHIL;
+    }
+
+    si (!_partem_praestare(regio, "globalia", regio->globalia_initium,
+            &regio->globalia_praestita, cursor + magnitudo_octetorum,
+            REGIO_GLOBALIA_MAG))
     {
         redde NIHIL;
     }
@@ -14264,6 +14463,12 @@ regio_allocare (
         memoriae_index opus = magnitudo(CaputAcervi) + rotundata;
 
         si (regio->acervus_cursor + opus > regio->acervus_magnitudo)
+        {
+            redde NIHIL;
+        }
+        si (!_partem_praestare(regio, "acervus",
+                regio->acervus_initium, &regio->acervus_praestitus,
+                regio->acervus_cursor + opus, regio->acervus_magnitudo))
         {
             redde NIHIL;
         }
@@ -15315,6 +15520,7 @@ structura Machinula {
     i8*       stiva_basis;
     memoriae_index stiva_magnitudo;
     memoriae_index stiva_cursor;
+    memoriae_index stiva_praestita;   /* speculum signi regionis */
     /* halitus */
        b32 currens;
        s32 halitus_genus;
@@ -19541,6 +19747,7 @@ machinula_creare (OfficinaPiscina* piscina, Conexio* conexio, Regio* regio)
         (i32)magnitudo(MedullaLineae*));
     m->stiva_basis      = (i8*)regio_stiva_initium(regio);
     m->stiva_magnitudo  = regio_stiva_magnitudo_octetorum(regio);
+    m->stiva_praestita  = regio_stiva_praestita(regio);
     si (m->tabulata == NIHIL || m->lineae_modulorum == NIHIL)
     {
         redde NIHIL;
@@ -19865,6 +20072,19 @@ _tabulatum_impellere (
     {
         _vitium(m, "stiva exhausta");
         redde FALSUM;
+    }
+    /* stiva gradibus praestatur (M6 II.4): comparatio una in via
+     * calida, regio solum cum signum transitur */
+    si (m->stiva_cursor + opus + STIVA_MARGO > m->stiva_praestita)
+    {
+        si (!regio_stivam_praestare(m->regio,
+                m->stiva_cursor + opus + STIVA_MARGO))
+        {
+            _vitium(m, "stiva non praestita (memoria systematis"
+                " deest)");
+            redde FALSUM;
+        }
+        m->stiva_praestita = regio_stiva_praestita(m->regio);
     }
     si ((i32)officina_xar_numerus(m->tabulata) >= (i32)1048576)
     {
@@ -35783,3 +36003,207 @@ officina_dorsum_ante_tabulatum (
     }
     redde FALSUM;
 }
+
+/* ================= ex officina/fontes/officina_regio_hospes_posix.c ================= */
+#if !defined(_WIN32)
+
+#ifndef _WIN32
+
+/* RESERVATIO SINE PIGNORE (M6 I.1). Linux reservationem scriptibilem
+ * contra memoriam et permutationem numerat (overcommit heuristicus):
+ * LXIV GB in machina XVI GB ENOMEM dat. MAP_NORESERVE pignus tollit
+ * - paginae tactu solo dantur, ut in macOS semper. Ubi hospes
+ * vexillum non definit (macOS), nihil additur. */
+#ifdef MAP_NORESERVE
+#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON | MAP_NORESERVE)
+#else
+#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON)
+#endif
+
+b32
+regio_hospes_reservare (
+    memoriae_index  basis,
+    memoriae_index  mensura,
+               b32  accessibilis,
+               b32  severa,
+         character* causa)
+{
+    vacuum* datus;
+
+    datus = mmap((vacuum*)basis, mensura,
+        (accessibilis && !severa) ? (PROT_READ | PROT_WRITE)
+        : PROT_NONE, REGIO_VEXILLA_MMAP, -1, 0);
+    si (datus == MAP_FAILED)
+    {
+        sprintf(causa, "mmap %s ad 0x%lx recusatum: errno %d",
+            accessibilis ? "regionis" : "absentiae",
+            (insignatus longus)basis, errno);
+        redde FALSUM;
+    }
+    si (datus != (vacuum*)basis)
+    {
+        /* basis aliena: determinismus periret - honeste recusa */
+        sprintf(causa, "basis %saliena: 0x%lx pro 0x%lx",
+            accessibilis ? "" : "absentiae ",
+            (insignatus longus)(memoriae_index)datus,
+            (insignatus longus)basis);
+        munmap(datus, mensura);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+b32
+regio_hospes_praestare (
+    memoriae_index  initium,
+    memoriae_index  mensura,
+               b32  severa,
+         character* causa)
+{
+    si (!severa)
+    {
+        redde VERUM;
+    }
+    si (mprotect((vacuum*)initium, mensura, PROT_READ | PROT_WRITE)
+        != ZEPHYRUM)
+    {
+        sprintf(causa, "mprotect ad 0x%lx (%lu KB) recusatum:"
+            " errno %d", (insignatus longus)initium,
+            (insignatus longus)(mensura / 1024UL), errno);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+vacuum
+regio_hospes_solvere (
+    memoriae_index basis,
+    memoriae_index mensura)
+{
+    munmap((vacuum*)basis, mensura);
+}
+
+#else
+
+/* in Windows: unitas translationis non vacua (C89 6.7) */
+nomen integer officina_regio_hospes_posix_vacuum;
+
+#endif /* !_WIN32 */
+
+#endif /* !defined(_WIN32) */
+
+/* ================= ex officina/fontes/officina_regio_hospes_windows.c ================= */
+#if defined(_WIN32)
+/* officina_regio_hospes_windows.c - opera spatii per VirtualAlloc.
+ * Vide officina_regio_hospes.h.
+ *
+ * MENSUM (cl 19.52, Windows 11 x64, 2026-12-22): MEM_RESERVE DLXXVI
+ * GB ad basim fixam IV microsecundis datur et pignus nullum numerat;
+ * MEM_COMMIT I GB gradibus I MB circa I ms; pagina reservata non
+ * praestita vitium accessus dat (c0000005); praestatio contra limitem
+ * recusata error 1455 dat et praestita priora integra relinquit. */
+
+#ifdef _WIN32
+#endif
+
+#ifdef _WIN32
+
+/* inscriptio LXIV bitorum hexadecimalis, sine zephyris ducentibus:
+ * 'longus' hic XXXII bitorum est, %lx eam truncaret */
+interior vacuum
+_hex_scribere (
+         character* destinatio,
+    memoriae_index  valor)
+{
+    hic_manens constans character NOTAE[] = "0123456789abcdef";
+                       character  inversa[XVI];
+                             s32  n = ZEPHYRUM;
+
+    fac
+    {
+        inversa[n++] = NOTAE[valor & (memoriae_index)XV];
+        valor >>= IV;
+    }
+    dum (valor != ZEPHYRUM && n < XVI);
+    *destinatio++ = '0';
+    *destinatio++ = 'x';
+    dum (n > ZEPHYRUM)
+    {
+        *destinatio++ = inversa[--n];
+    }
+    *destinatio = '\0';
+}
+
+b32
+regio_hospes_reservare (
+    memoriae_index  basis,
+    memoriae_index  mensura,
+               b32  accessibilis,
+               b32  severa,
+         character* causa)
+{
+    vacuum* datus;
+
+    (vacuum)severa;   /* Windows semper severa est */
+    datus = VirtualAlloc((vacuum*)basis, (SIZE_T)mensura,
+        MEM_RESERVE, accessibilis ? PAGE_READWRITE : PAGE_NOACCESS);
+    si (datus != (vacuum*)basis)
+    {
+        character  sedes[XX];
+            DWORD  error = GetLastError();
+
+        /* sedes fixa aut datur aut nihil: 'aliena' = iam occupata */
+        _hex_scribere(sedes, basis);
+        sprintf(causa, "basis %saliena: %s non data (VirtualAlloc"
+            " error %lu)", accessibilis ? "" : "absentiae ", sedes,
+            (insignatus longus)error);
+        si (datus != NIHIL)
+        {
+            (vacuum)VirtualFree(datus, ZEPHYRUM, MEM_RELEASE);
+        }
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+b32
+regio_hospes_praestare (
+    memoriae_index  initium,
+    memoriae_index  mensura,
+               b32  severa,
+         character* causa)
+{
+    (vacuum)severa;
+    si (VirtualAlloc((vacuum*)initium, (SIZE_T)mensura, MEM_COMMIT,
+            PAGE_READWRITE) == NIHIL)
+    {
+        character  sedes[XX];
+            DWORD  error = GetLastError();
+
+        _hex_scribere(sedes, initium);
+        sprintf(causa, "VirtualAlloc MEM_COMMIT ad %s (%lu KB)"
+            " recusatum: error %lu", sedes,
+            (insignatus longus)(mensura / 1024UL),
+            (insignatus longus)error);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+vacuum
+regio_hospes_solvere (
+    memoriae_index basis,
+    memoriae_index mensura)
+{
+    (vacuum)mensura;
+    (vacuum)VirtualFree((vacuum*)basis, ZEPHYRUM, MEM_RELEASE);
+}
+
+#else
+
+/* extra Windows: unitas translationis non vacua (C89 6.7) */
+nomen integer officina_regio_hospes_windows_vacuum;
+
+#endif /* _WIN32 */
+
+#endif /* defined(_WIN32) */

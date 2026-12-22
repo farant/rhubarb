@@ -8334,3 +8334,26 @@ probatio_officina_forma_hospitis: 360 checks, red first (7 under the
 Windows record). Mac: officina 21/21, cursor gate 229/229, census
 88.2%. Not yet run: Ubuntu (after the commit). Nothing runs on real
 Windows yet.
+
+## 2026-12-22 - M6 II.4: the region on Windows
+
+INTENTIO: the region test passes on all four hosts (plan-2 Task 4,
+decision D4: reserve, then commit in steps from the allocator). After
+measuring on the Alienware, with Fran's word: nothing committed up
+front (8 GB of commit room there), one step size of 1 MB, the marks
+run on every host, a commit ceiling for tests, host variant files.
+The plan's test line (write the last page of each part) cannot hold
+on Windows and became "writable once handed out".
+
+RELATIO: done. `officina_regio.c` keeps the allocator; reserve,
+commit and release are in `officina_regio_hospes_posix.c` and
+`_windows.c`. The machine's frame push asks the region for stack.
+Region test: Mac 123 checks, Rosetta 123, Windows 132 (with a real
+refusal by the system, error 1455); a plant on Windows went red. With
+strict mode forced on the Mac (unhanded memory faults, as on
+Windows): officina 21/21, host check 81/81, cursor gate 229/229. In
+the default mode: officina 21/21, cursor gate 229/229, census 88.2%.
+Not yet run: Ubuntu (after the commit). Officina as a whole still
+does not build under `cl`; only the region and its test ran on
+Windows. Detail, measurements and limits:
+officina/fontes/officina_regio.worklog.md.

@@ -206,6 +206,15 @@ When narrowing scope: name the deferred use case and the path back.
     (clang, gcc, cl); a new host-dependent line needs a row in that
     script's table for all three hosts. silva's own tools (examen,
     percursus) read the common text raw.
+  - the region (M6 II.4): memory is writable only once the region
+    has handed it out. Each part is committed in 1 MB steps as it
+    grows (Windows needs it; the marks run on every host). Host work
+    is in officina_regio_hospes_posix.c / _windows.c. A test that
+    writes region memory should turn on strict mode
+    (`regio_severitatem_ponere`) so the Mac faults where Windows
+    would. On Windows only the region test runs so far:
+    `./tools/windows/probationes.sh
+    officina/probationes/probatio_officina_regio.c`.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux
