@@ -195,6 +195,62 @@ _recusare_macos (
     }
 }
 
+/* Implementatio macOS SOLA capitis: 'include/x.h' -> 'lib/x_macos.m'
+ * (alibi idem directorium), si in arbore exstat. Quaestio ARBORIS
+ * est, non hospitis (M6 I.5): olim derivatio altera sub hospite
+ * currente eam detegebat - in Linux nullum .m videbat et fenestra.h
+ * tacite sine implementatione accipiebatur. */
+interior b32
+_viam_macos_solam (
+    constans Bibliothecae* b,
+                   chorda  caput,
+                  Piscina* piscina,
+                   chorda* via_out)
+{
+    character relativa[VIA_MAXIMA];
+    character plena[VIA_MAXIMA];
+          s32 limes = -I;
+          s32 finis = (s32)caput.mensura;
+          s32 k;
+
+    per (k = ZEPHYRUM; k < finis; k++)
+    {
+        si (caput.datum[k] == (i8)'/')
+        {
+            limes = k;
+        }
+    }
+    si (   finis < II
+        || caput.datum[finis - II] != (i8)'.'
+        || caput.datum[finis - I]  != (i8)'h'
+        || strlen(b->radix) + (memoriae_index)caput.mensura + XXXII
+            >= magnitudo(plena))
+    {
+        redde FALSUM;
+    }
+    si (limes == VII && memcmp(caput.datum, "include", VII) == ZEPHYRUM)
+    {
+        sprintf(relativa, "lib/%.*s_macos.m", (int)(finis - limes
+            - III),
+            (constans character*)caput.datum + limes + I);
+    }
+    alioquin
+    {
+        sprintf(relativa, "%.*s%.*s_macos.m", (int)(limes + I),
+            (constans character*)caput.datum,
+            (int)(finis - limes - III),
+            (constans character*)caput.datum + limes + I);
+    }
+    sprintf(plena, "%s/%s", b->radix, relativa);
+    si (!filum_existit(plena))
+    {
+        redde FALSUM;
+    }
+    *via_out = chorda_transcribere(chorda_ex_literis(relativa, piscina),
+        piscina);
+    redde VERUM;
+}
+
 /* Modus MUNDI (M5b I.7): fons qui onerari nequit (vendor, .m,
  * nimis magnus, absens) clausuram NON frangit - praeteritur et in
  * indice semel nominatur ("via: causa brevis"). Caput CUIUS corpus
@@ -316,7 +372,6 @@ _resolvere (
            MundusCribrum* cribrum)
 {
     AedilisFructus* onus;
-    AedilisFructus* detectio;
                Xar* viae;
                i32  k;
 
@@ -326,30 +381,28 @@ _resolvere (
     {
         redde NIHIL;
     }
-    detectio = aedilis_derivare(piscina, b->configuratio, scopus,
-        NIHIL, aedilis_silva_extrahere, b->extractor, causa_out);
-    si (detectio == NIHIL)
-    {
-        redde NIHIL;
-    }
 
-    /* I. capita quorum implementatio sola .m est: in detectione
-     * .m, in onere (posix) caput sine implementatione conventionis */
-    per (k = ZEPHYRUM; k < xar_numerus(detectio->obiecta); k++)
+    /* I. capita quorum implementatio sola .m est: in onere (posix)
+     * caput sine implementatione conventionis, et x_macos.m in
+     * arbore (_viam_macos_solam - idem in omni hospite) */
+    per (k = ZEPHYRUM; k < xar_numerus(onus->capita); k++)
     {
-        AedilisObiectum* o = (AedilisObiectum*)xar_obtinere(
-            detectio->obiecta, k);
+           AedilisCaput* caput = (AedilisCaput*)xar_obtinere(
+               onus->capita, k);
+        AedilisObiectum solum;
 
-        si (   _est_m(o->via)
-            && !_fons_conventionis(onus, o->caput))
+        memset(&solum, ZEPHYRUM, magnitudo(solum));
+        si (   !_fons_conventionis(onus, caput->via)
+            && _viam_macos_solam(b, caput->via, piscina, &solum.via))
         {
-            _recusare_macos(piscina, causa_out, o);
+            solum.caput = caput->via;
+            _recusare_macos(piscina, causa_out, &solum);
             si (cribrum == NIHIL)
             {
                 redde NIHIL;
             }
-            _praeterire(cribrum, o->via,
-                "implementatio macOS (Objective-C)", o->caput,
+            _praeterire(cribrum, solum.via,
+                "implementatio macOS (Objective-C)", solum.caput,
                 causa_out);
         }
     }

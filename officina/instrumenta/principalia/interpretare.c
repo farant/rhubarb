@@ -763,7 +763,7 @@ principale (
              long  m_posix  = 0L;
         character* fons_iso = _systema_legere(piscina_ctx,
             "silva/fontes/systema_c89.h", &m_iso);
-        character* fons_posix = _systema_legere(piscina_ctx,
+        constans character* fons_posix = _systema_legere(piscina_ctx,
             "silva/fontes/systema_posix.h", &m_posix);
         character* fons_sys;
              long  mensura_sys;
@@ -773,6 +773,44 @@ principale (
             fprintf(stderr, "interpretare: systema deest (curre"
                 " ex radice repositorii)\n");
             redde II;
+        }
+        /* lexicon hospitis (M6 I.3): supplementum hospitis sectiones
+         * textus communis substituit; macos supplemento caret */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  causa[CCLVI];
+                               long  m_hospitis   = 0L;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis =
+                              _systema_legere(piscina_ctx, via_hospitis,
+                                  &m_hospitis);
+
+                si (fons_hospitis == NIHIL)
+                {
+                    fprintf(stderr, "interpretare: %s deest\n",
+                        via_hospitis);
+                    redde II;
+                }
+                compositum = silva_lexicon_hospitis_componere(
+                    piscina_silvae_ctx, fons_posix, (i32)m_posix,
+                    fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                si (compositum == NIHIL)
+                {
+                    fprintf(stderr,
+                        "interpretare: lexicon hospitis: %s\n",
+                        causa);
+                    redde II;
+                }
+                fons_posix  = compositum;
+                m_posix     = (long)m_compositi;
+            }
         }
         /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */
         fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,

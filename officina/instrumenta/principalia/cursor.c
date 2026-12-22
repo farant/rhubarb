@@ -58,6 +58,9 @@
 #include <sys/wait.h>
 #include <sys/stat.h>
 #include <signal.h>
+#if defined(__linux__)
+#include <sys/prctl.h>
+#endif
 
 
 /* ==================================================
@@ -100,8 +103,19 @@ hic_manens b32 census_petita = FALSUM;           /* -census:
 hic_manens b32 porta_petita = FALSUM;            /* -porta: suitae
     indicis solae; REGRESSA = exitus 1 */
 hic_manens b32 mora_data = FALSUM;               /* -mora expressa */
+/* index transitus PER HOSPITEM (M6 I.7, decretum D3): Linux indicem
+ * suum habet, ex verrendo primo ibi scriptum; index Mac non
+ * debilitatur. cursor.sh eandem electionem facit (captare ante
+ * cursorem currit). */
+#if defined(__linux__)
+#define VIA_TRANSITUS_HOSPITIS \
+    "officina/probationes/fixa/cursor_transitus_linux.txt"
+#else
+#define VIA_TRANSITUS_HOSPITIS \
+    "officina/probationes/fixa/cursor_transitus.txt"
+#endif
 hic_manens constans character* via_transitus =   /* -transitus <via> */
-    "officina/probationes/fixa/cursor_transitus.txt";
+    VIA_TRANSITUS_HOSPITIS;
 hic_manens constans character* directorium_nativae = /* -nativa <dir> */
     "officina/build/nativa";
 hic_manens Xar* index_transitus = NIHIL;         /* character*: tituli
@@ -736,6 +750,15 @@ _prolem_finire (
         _exit((integer)(fructus->codex & (s64)CCLV));
     }
     signum = (fructus->genus == MACHINULA_VITIUM) ? SIGSEGV : SIGABRT;
+#if defined(__linux__)
+    /* M6 I.5: sine imagine nuclei. Ubi core_pattern fistula est (WSL2:
+     * '|/wsl-capture-crash'), nucleus RLIMIT_CORE 0 NON observat et
+     * imaginem TOTIUS interpretis (mundus onustus) per fistulam
+     * mittit: proles plus quam V secundas moriebatur, et
+     * CREDO_NON_RUIT parentis 'KILL (mora excessa)' pro signo vero
+     * legebat. Signum et status exitus immutata manent. */
+    (vacuum)prctl(PR_SET_DUMPABLE, 0L, 0L, 0L, 0L);
+#endif
     (vacuum)signal(signum, SIG_DFL);
     (vacuum)raise(signum);
     _exit(128 + signum);   /* si signum non occidit */
@@ -1033,7 +1056,7 @@ principale (
              long  m_posix  = 0L;
         character* fons_iso = _systema_legere(piscina_ctx,
             "silva/fontes/systema_c89.h", &m_iso);
-        character* fons_posix = _systema_legere(piscina_ctx,
+        constans character* fons_posix = _systema_legere(piscina_ctx,
             "silva/fontes/systema_posix.h", &m_posix);
         character* fons_sys;
              long  mensura_sys;
@@ -1043,6 +1066,42 @@ principale (
             fprintf(stderr, "cursor: systema deest (curre ex"
                 " radice repositorii)\n");
             redde I;
+        }
+        /* lexicon hospitis (M6 I.3): supplementum hospitis sectiones
+         * textus communis substituit; macos supplemento caret */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  causa[CCLVI];
+                               long  m_hospitis   = 0L;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis =
+                              _systema_legere(piscina_ctx, via_hospitis,
+                                  &m_hospitis);
+
+                si (fons_hospitis == NIHIL)
+                {
+                    fprintf(stderr, "cursor: %s deest\n", via_hospitis);
+                    redde I;
+                }
+                compositum = silva_lexicon_hospitis_componere(
+                    piscina_silvae_ctx, fons_posix, (i32)m_posix,
+                    fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                si (compositum == NIHIL)
+                {
+                    fprintf(stderr, "cursor: lexicon hospitis: %s\n",
+                        causa);
+                    redde I;
+                }
+                fons_posix  = compositum;
+                m_posix     = (long)m_compositi;
+            }
         }
         /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */
         fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,

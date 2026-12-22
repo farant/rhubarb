@@ -881,3 +881,33 @@ FALSUM leads to the escape jump as before, now with a fault recorded.
 
 When writing a new built-in: every `redde FALSUM` needs a halt before
 it. Forgetting one is now a named fault, not a hang.
+
+## 2026-12-18 - ferror builtin; fixtures must speak the host's numbers (M6 I.5)
+
+`ferror` was missing from the builtin table and nobody noticed on
+the Mac: the only caller on credo's path is `filum_octeti_legere`
+(lib/filum.c:523), reached through `memoria_processus_legere`,
+whose Mac variant uses Mach calls and whose POSIX variant reads
+/proc through filum. On Linux every credo suite under the cursor
+trapped ("decipula vocata: ferror"). Any interpreted program
+calling ferror would have trapped on the Mac too.
+
+Adding a builtin: probatio_officina_monstratores counts the table
+(PROBATA + SINE_MONSTRATORIBUS must equal it) - list the new name
+there or "tabula plena" goes red.
+
+The machinula passes host structures and flags through untouched
+(struct stat, struct dirent, open flags, errno). So test fixtures
+cannot carry Darwin numbers: text fixtures take offsets from the
+real headers at run time (`_signa_hospitis_supplere`), compiled
+fixtures have a second golden per host (`*.linux.medulla`, chosen
+by `FIXURA_HOSPITIS`, pinned by the lowering suite with
+`#define HOSPES_LINUX 1` put before the source).
+
+## 2026-12-18 - symlink builtin (M6 I.6)
+
+`symlink` joins the table: a write (refused under
+MACHINULA_RECUSARE_SCRIPTURAS), the NEW path (second argument) is
+what goes in the read ledger. Listed in probatio_officina_monstratores
+PROBATA with two string arguments. `probatio_filum` under the cursor
+now gets past symlink and traps on `flock` next.

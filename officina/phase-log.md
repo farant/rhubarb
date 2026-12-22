@@ -7390,3 +7390,889 @@ silva/instrumenta/silva_amalgama.worklog.md.
 Left for others: tessera's amalgam has the same one-host problem
 on Ubuntu (the port session's open item); the same policy line
 would solve it, not done here.
+
+### 2026-12-15 - M6 I.3: the host-aware lexicon loader
+
+Fran approved the header ("yes, that looks good to me") and the
+implementation ("yes, that sounds great").
+
+New module silva/fontes/silva_lexicon_hospitis.{c,h}: three
+functions (native host name, path of the host's supplement, compose
+common text + supplement). New file silva/fontes/systema_linux.h:
+one answer per section of systema_posix.h, all 53 `nondum` for now,
+so the composed text on Linux equals the common text byte for byte;
+Task 4 replaces them and is done at zero. Two changes from the
+plan's wording, both shown to Fran first: sections match by title
+and occurrence number (titles repeat), and the "same / differs"
+lists are marks in the supplement instead of lists in C.
+
+The six sites go through it: praeparator.c (also watches the
+supplement's mtime), cursor.c, fusor.c, interpretare.c,
+census_nativus.c, probatio_officina_vindex.c. On the Mac there is
+no supplement, so none of them reads a second file.
+
+Changed after the header was approved: the compose function returns
+`constans character*`; a bare mark followed by text is an error.
+
+Measured. Mac: new suite 58 assertions green (red first: 14 of 26
+failing against a stub), silva 58/58, officina 20/20, cursor gate
+229/229, census 88.1 % (floor 88), auspex CERTIFICATAE, both
+amalgams VERIFICATUM (silva 40/40, officina 81/81), NOVA 0, examen
+ACCIPE on nine files, generata sana. Ubuntu 24.04 (diff applied on
+6f25e8dc4): new suite and probatio_silva_lexicon green with host
+`linux` and the real pair, both amalgams VERIFICATUM (officina
+81/81).
+
+Not covered: no officina tool was RUN on Ubuntu with the loader.
+`./officina/interpretare.sh` compiles all objects there and then
+fails at link for want of `-lm` (sin, cos, sqrt...), which is the
+launcher's own gap and belongs to Task 5/6. So the refusal path
+("lexicon hospitis: ...") in the tools is compiled but not exercised
+on Linux. Notes: silva/fontes/silva_lexicon_hospitis.worklog.md.
+
+## 2026-12-15 - M6 I.4, group 1: base types, time, stat on Linux
+
+First of the Linux groups. Three decisions from Fran before the
+tests: the Linux lexicon defines `__linux__` itself (the interpreter
+predefines no host macros, and house code chooses `st_mtim` /
+`st_mtimespec` by that macro); a small tool prints the composed
+lexicon; one commit per group.
+
+New: `./officina/lexicon.sh` (officina/instrumenta/principalia/
+lexicon.c) prints the POSIX lexicon the interpreter uses on this
+host, `-hospes linux` for the other host. `officina/auspex_posix.sh`
+now carries one table and one header list per host; on Linux it
+certifies the composed text under clang and gcc.
+
+Linux answers written: base types (`dev_t` 8 unsigned, `mode_t` 4,
+`nlink_t` 8, `blksize_t` 8, `suseconds_t` 8), `time.h`
+(`CLOCK_MONOTONIC` 1, no `CLOCK_UPTIME_RAW`), `sys/stat.h` (144
+bytes, glibc field order, `st_atim`/`st_mtim`/`st_ctim`),
+`sys/time.h` + first `unistd.h` + second always-on section marked
+same, and `postulata_atomica.h` (gcc refused the common text's
+built-in redeclarations). 46 of 53 sections remain `nondum`.
+
+Red first: Ubuntu certifier agreed with the real headers and
+disagreed with the lexicon under both compilers; the silva real-pair
+test failed 8 of 14 on the Mac.
+
+Measured. Ubuntu 24.04: `auspex_posix: FORMAE CERTIFICATAE` under
+clang 18 and gcc 13; plants red (table `st_rdev` +4; lexicon: extra
+`int` before `st_uid`, `blksize_t` as `int`, `CLOCK_MONOTONIC` 6);
+silva lexicon tests 2/2. Mac: certifier's two generated files
+byte-identical to the old script's, `./officina/lexicon.sh` output
+byte-identical to systema_posix.h; silva test plants red (no
+`__linux__` line; `st_mtimespec` member).
+
+Not covered: nothing interpreted has run on Ubuntu against these
+shapes yet (Task 5/6); `__linux__ == 1` in the certifier cannot fail
+under a real Linux compiler. Notes:
+silva/fontes/silva_lexicon_hospitis.worklog.md.
+
+## 2026-12-15 - M6 I.4, group 2: fcntl, *at, errno, access, wait
+
+Group 1 committed as 76f52f052 (first attempt refused by the
+pre-commit diagnostics: a `tolera` excuse in auspex_posix.sh that no
+longer absorbed anything once the compiler became a variable, and a
+bare `uname`; fixed with tools/hospes.sh, nothing had been committed).
+
+Group 2 answers: `fcntl.h,sys/file.h` (every open flag except the
+access modes differs: `O_CREAT` 0x40, `O_TRUNC` 0x200, `O_APPEND`
+0x400, `O_NONBLOCK` 0x800, `O_NOFOLLOW` 0x20000, `O_CLOEXEC`
+0x80000; `AT_FDCWD` -100, `AT_SYMLINK_NOFOLLOW` 0x100; `F_*` and
+`LOCK_*` equal; no `O_EVTONLY`), both `errno.h` sections (`EAGAIN`
+11, `ENAMETOOLONG` 36, `ENOTSUP` 95, `ECONNABORTED` 103, `EISCONN`
+106, `EINPROGRESS` 115), and four sections marked same (second and
+third `unistd.h`, `stdlib.h`, `sys/wait.h`). 39 of 53 remain.
+
+Red first: Ubuntu certifier disagreed with the lexicon on the open
+flags and `O_EVTONLY` under both compilers; real-pair test 14/22.
+Green: Ubuntu `FORMAE CERTIFICATAE` (clang 18, gcc 13), lexicon tests
+2/2; plants red (`O_CREAT`, `EAGAIN`, `AT_FDCWD`, `ENOTSUP` set to
+their Darwin values). Mac: certifier output unchanged, real-pair
+test green.
+
+Not covered: the wait macros stay declared as functions, as in the
+common text; whether the interpreter's built-ins evaluate them
+rightly on glibc is Task 6. `errno` itself lives in systema_c89.h and
+is not looked at here.
+
+## 2026-12-16 - M6 I.4, group 3: dirent, poll, select
+
+INTENTIO: answer the three directory/readiness sections for Linux
+x86-64 (group 2 committed as 8d654d1ac, 18 owed gates green).
+
+Measured on Ubuntu 24.04 (clang 18 and gcc 13 agree):
+- `struct dirent` is 280 bytes, not 1048: `d_ino` 0/8, `d_off` 8/8
+  (signed), `d_reclen` 16/2, `d_type` 18/1, `d_name[256]` at 19.
+  No `d_namlen`, no `d_seekoff`. `DT_*` values are the Darwin ones.
+- `struct pollfd` and `POLL*` are identical; `nfds_t` is 8 bytes
+  unsigned (Darwin 4).
+- `fd_set` is 128 bytes on both, but alignment 8 (array of long)
+  against Darwin's 4. The opaque stand-in is therefore
+  `long __opacum[16]` on Linux.
+
+House code reads neither `d_namlen` nor `d_seekoff`; the only member
+the interpreter's host bridge reads is `d_reclen`
+(officina_machinula.c), present on both hosts.
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed with the lexicon under both
+  compilers (dirent size, no `d_off`); Mac real-pair test 21/30.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc), lexicon tests
+  2/2, 36 of 53 sections still open. Mac: certifier line unchanged,
+  both generated TUs byte-identical to the pre-M6 script's, real-pair
+  test green, NOVA 0, diagnostics 0, examen ACCIPE.
+- Plants (Ubuntu, each red under both compilers, then restored):
+  `d_name[1024]`; `d_reclen` as unsigned int; `nfds_t` as unsigned
+  int; `fd_set` from `int[32]` (caught only by the alignment
+  assertion - the size is the same).
+- A comment in the Linux answer that named the two missing Darwin
+  members broke the "member absent" test; reworded the comment
+  rather than weakening the test.
+
+Not covered: nothing interpreted has walked a directory or polled on
+Ubuntu yet (tasks 5/6); `FD_*` stay declared as functions, as on the
+Mac, so how the interpreter evaluates them against glibc's macros is
+task 6's question; member absence (`d_namlen`) is held by the silva
+text test, not by the certifier.
+
+## 2026-12-16 - M6 I.4, group 4: signals, sigaction, termios, ioctl
+
+INTENTIO: answer both `signal.h` sections, `termios.h` and
+`sys/ioctl.h` for Linux x86-64 (group 3 committed as 6dac00370, 18
+owed gates green).
+
+Measured on Ubuntu 24.04 (clang 18 and gcc 13 agree):
+- Signal numbers: the first section's seven (SIGHUP .. SIGTERM) are
+  the Darwin values, so it is answered "same". The second section's
+  differ: SIGBUS 7 (10), SIGUSR1 10 (30), SIGUSR2 12 (31), SIGCHLD 17
+  (20), SIGCONT 18 (19), SIGTSTP 20 (18). SIGTTIN/SIGTTOU/SIGWINCH
+  are the same.
+- `SA_RESTART` 0x10000000, `SA_ONSTACK` 0x08000000, `SA_SIGINFO` 4,
+  `SS_DISABLE` 2 - all different.
+- `sigset_t` 128 bytes (Darwin 4); `struct sigaction` 152 (16) with
+  `sa_restorer`; `siginfo_t` 128 with a union at 16, so `si_addr` is
+  at 16 (Darwin 24) and the POSIX names are macros into the union, as
+  glibc does it; `stack_t` has flags BEFORE size; `ucontext_t` 968
+  with the registers embedded (`uc_mcontext.gregs[23]`), not behind a
+  pointer.
+- `struct termios` 60 bytes (72): 4-byte flags, `c_line`, `c_cc[32]`;
+  `ISIG` 1, `VINTR` 0, `VQUIT` 1, `VMIN` 6, `VTIME` 5,
+  `_POSIX_VDISABLE` 0. `struct winsize` identical; `TIOCGWINSZ`
+  0x5413, `TIOCSWINSZ` 0x5414, `TIOCSCTTY` 0x540E.
+
+Finding - feature-test macro: the certifier's Linux side compiled
+the real headers under `_GNU_SOURCE`, where glibc turns `SIGSTKSZ`
+and `MINSIGSTKSZ` into a `sysconf` call (not a constant, cannot be
+certified). The house builds under `_DEFAULT_SOURCE`
+(include/postulata_posix.h), where they are 8192 and 2048. The
+certifier now uses `_DEFAULT_SOURCE` too; groups 1-3 still agree.
+The `REG_*` register indices exist only under `_GNU_SOURCE`, so the
+lexicon does not define them (rbp 10, rsp 15, rip 16 are in a
+comment for stage 2).
+
+Finding - alternate stack: officina_effugium.c sizes its alternate
+signal stack by `SIGSTKSZ`: 131072 bytes on the Mac, 8192 on Linux.
+Not a lexicon matter, but a risk for tasks 5/6 (filed in the
+ledger).
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed with the lexicon under both
+  compilers (signal numbers, SA_* flags); Mac real-pair test 30/42.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc), lexicon tests
+  2/2, 32 of 53 sections still open. Mac: certifier line unchanged,
+  generated TUs byte-identical, real-pair test green, NOVA 0 (one
+  glossary entry: `band`, from `si_band`), diagnostics 0, examen
+  ACCIPE.
+- Plants (Ubuntu, each red, then restored): SIGUSR1 30; SA_SIGINFO
+  0x40; `stack_t` in Darwin order; `sigset_t` one long; 8 extra
+  bytes before the siginfo union; `gregs[22]`; `c_cc[20]`; VMIN 16;
+  TIOCGWINSZ Darwin.
+- Two plants were empty on the first try and are recorded as such:
+  removing siginfo's `__pad0` changes nothing (the union's pointer
+  aligns it anyway - same lesson as stat's `__pad0`), and my first
+  `stack_t` pattern did not match the formatter's spacing. A third
+  hit stat's `__pad0` instead of siginfo's and was redone.
+
+Not covered: no signal handler has run interpreted on Ubuntu (tasks
+5/6); the opaque tail of `ucontext_t` is certified by total size
+only; `REG_*` deliberately absent.
+
+## 2026-12-16 - M6 I.4, group 5: sockets and name lookup
+
+INTENTIO: answer the six network sections for Linux x86-64 (group 4
+committed as c86ddeaa9, 18 owed gates green).
+
+Measured on Ubuntu 24.04 under `_DEFAULT_SOURCE` (clang 18 and gcc
+13 agree):
+- Socket options all differ: `SOL_SOCKET` 1 (0xffff), `SO_REUSEADDR`
+  2 (4), `SO_KEEPALIVE` 9 (8), `SO_ERROR` 4 (0x1007), `SO_RCVTIMEO`
+  20, `SO_SNDTIMEO` 21, `MSG_NOSIGNAL` 0x4000 (0x80000), `AF_INET6`
+  10 (30). `SO_NOSIGPIPE` does not exist. `AF_UNSPEC/UNIX/INET`,
+  `SOCK_STREAM`, `IPPROTO_TCP`, `TCP_NODELAY`, `SHUT_*`, `INADDR_*`
+  are the same.
+- Addresses carry no length byte: `sa_family`/`sin_family`/
+  `sun_family` are 2 bytes at offset 0. `sockaddr` and `sockaddr_in`
+  stay 16 bytes; `sockaddr_un` is 110 with `sun_path[108]` (106/104).
+- `struct addrinfo` is 48 bytes on both, but `ai_addr` (24) comes
+  BEFORE `ai_canonname` (32) - the reverse of Darwin.
+  `AI_NUMERICSERV` 0x400 (0x1000), `EAI_NONAME` -2 (8).
+- `arpa/inet.h`, `net/if.h` (`IFF_UP` 1, `IFF_LOOPBACK` 8) and
+  `ifaddrs.h` (56 bytes, same offsets; glibc's `ifa_dstaddr` is a
+  macro into a union at the same place) are answered "same".
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed with the lexicon under both
+  compilers (socket options, `SO_NOSIGPIPE` defined, `MSG_NOSIGNAL`);
+  Mac real-pair test 43/55.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc), lexicon tests
+  2/2, 26 of 53 sections still open. Mac: certifier line unchanged,
+  generated TUs byte-identical, real-pair test green, NOVA 0,
+  diagnostics 0, examen ACCIPE.
+- Plants (Ubuntu, nine, each red under both compilers on the first
+  try, then restored): `SOL_SOCKET`, `AF_INET6`, `MSG_NOSIGNAL`,
+  `EAI_NONAME`, `AI_NUMERICSERV` at Darwin values; `SO_NOSIGPIPE`
+  defined again; `sockaddr` with a length byte; `sun_path[104]`;
+  `addrinfo` in Darwin order.
+
+Not covered: no socket has been opened interpreted on Ubuntu (tasks
+5/6); `htons`/`htonl`/`ntohs` are declared as functions (glibc has
+them as macros over builtins) - evaluation is task 6's question;
+`struct sockaddr_storage`, which lib/tcp_posix.c uses, is declared
+by the lexicon on NEITHER host (an existing gap, not introduced
+here); no `sockaddr_in6`.
+
+## 2026-12-17 - M6 I.4, group 6: mmap flags
+
+INTENTIO: answer the `sys/mman.h` section for Linux (Fran: "great!
+yes lets commit and we can continue with group 6"; group 5 committed
+as 0719555cf, 18 owed gates green).
+
+Measured on Ubuntu 24.04 under `_DEFAULT_SOURCE` (clang 18 and gcc
+13 agree): `PROT_NONE/READ/WRITE/EXEC` 0/1/2/4, `MAP_SHARED` 1,
+`MAP_PRIVATE` 2 and `MAP_FAILED` -1 are the same as Darwin;
+`MAP_ANON` is 0x20 (Darwin 0x1000); `MAP_JIT` does not exist. The
+Linux answer leaves `MAP_JIT` out: its only user is
+lib/memoria_exsecutabilis_macos.c, and the Linux road
+(memoria_exsecutabilis_posix.c) uses `mprotect`.
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed under both compilers
+  (`MAP_ANON == 0x20`, `MAP_JIT` defined); Mac real-pair test 55/59.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc, groups I-VI),
+  lexicon tests 2/2, 25 of 53 sections still open. Mac: certifier
+  line unchanged, generated TUs byte-identical, real-pair test green,
+  NOVA 0, diagnostics 0, examen ACCIPE, formator CONFORMIS on the
+  test.
+- Plants (Ubuntu, four, each red under both compilers on the first
+  try, then restored): `MAP_ANON` at the Darwin value, `MAP_JIT`
+  defined again, `PROT_EXEC` 8, `MAP_PRIVATE` 4.
+- The real-pair test's "an unanswered section still shows Darwin
+  text" check moved from `MAP_ANON` to `pthread_jit_write_protect_np`
+  (pthread.h, group 7); group 7 must retire it.
+
+Not covered: nothing interpreted has mapped memory on Ubuntu yet
+(tasks 5/6). `MAP_NORESERVE` (not measured here), which
+officina_regio.c uses behind `#ifdef`, is declared by the lexicon on
+neither host - same as before; interpreted code takes the `#else`
+arm. `MAP_FAILED` is not asserted (a pointer comparison is not a
+constant expression); it is -1 on both hosts by measurement.
+
+## 2026-12-17 - M6 I.4, group 7: the remaining 25 sections (task 4 closes)
+
+INTENTIO: answer every section still open, so the Linux lexicon has
+no Darwin text left (Fran: "excellent! okay, yes lets commit group 6
+and continue with 7"; group 6 committed as 760e99a63, 18 owed gates
+green).
+
+Measured on Ubuntu 24.04 under `_DEFAULT_SOURCE` (clang 18 and gcc
+13 agree; officina/build/m6/t4_g7_mensura.log):
+- Answered with text (7): `pthread.h` (only `pthread_atfork`; the
+  Darwin JIT write-protect call does not exist), `setjmp.h`
+  (`sigjmp_buf` 200 bytes, alignment 8; Darwin 196), `sys/utsname.h`
+  (390 bytes, six 65-byte fields; Darwin 1280, five of 256; no
+  `_SYS_NAMELEN`), `unistd.h` identity (no `getpeereid`),
+  `unistd.h` sysconf (`_SC_NPROCESSORS_ONLN` 84; Darwin 58),
+  `dlfcn.h` (`RTLD_LOCAL` 0, `RTLD_GLOBAL` 0x100; Darwin 4, 8),
+  `sys/resource.h` (rusage 144 and rlimit 16 with the same offsets,
+  `RLIMIT_CORE` 4; `rusage_info_v4` left out).
+- Same as Darwin (3): `utime.h` (utimbuf 16), `stdio.h`, `unistd.h`
+  (dup, isatty, readlink).
+- Absent (15): `libkern/OSCacheControl.h`, `util.h`, `sys/event.h`,
+  `libproc.h` (headers do not exist on Ubuntu), `postulata_neon.h`
+  (ARM only; `__ARM_FEATURE_SHA2` undefined on x86-64), the nine
+  `android/*` sections and `sys/system_properties.h`.
+
+RELATIO:
+- Red first: Ubuntu certifier disagreed under both compilers
+  (`sigjmp_buf`, `utsname`); Mac real-pair test 61/79.
+- Green: Ubuntu `FORMAE CERTIFICATAE` (clang + gcc, groups I-VII),
+  "0 sectiones nondum", lexicon tests 2/2. Mac: certifier line
+  unchanged, generated TUs byte-identical, real-pair test green,
+  NOVA 0, diagnostics 0, examen ACCIPE, formator CONFORMIS on the
+  test.
+- Plants (Ubuntu, ten, each red under both compilers on the first
+  try, then restored): `sigjmp_buf` at the Darwin shape, utsname
+  `release[256]`, `_SC_NPROCESSORS_ONLN` 58, `RTLD_GLOBAL` 8,
+  `RTLD_LOCAL` 4, a rusage member removed, `RLIMIT_CORE` 5,
+  `RUSAGE_INFO_V4` defined again, `__ARM_FEATURE_SHA2` defined, and
+  a wrong `struct utimbuf` in place of the "same" answer.
+- The real-pair test's "unanswered section still shows Darwin text"
+  check is retired; it now asserts that no Darwin-only text is left
+  and that the open count is zero.
+
+Not covered, and gaps found (ledger note under the M6 park):
+- Function declarations are not certified, only constants and
+  shapes; that the kept functions exist was checked once by
+  taking their addresses against the real headers (the measurement
+  script), not by the certifier.
+- `pty.h`: lib/pseudoterminale_posix.c includes it on Linux for
+  `openpty`; the lexicon has no such section (only `util.h`, absent
+  on Linux). The supplement can only answer sections the common
+  file has.
+- `struct ucred` / `SO_PEERCRED`, used by lib/canalis_posix.c on
+  Linux, are declared nowhere.
+- `jmp_buf` in systema_c89.h is 192 bytes (Darwin); glibc x86-64 is
+  200. The interpreter handles setjmp itself, so this matters only
+  if such a buffer reaches the real setjmp on Linux - not checked.
+- glibc's `sigsetjmp` is a macro over `__sigsetjmp`; the lexicon
+  declares a function (task 6's question, like `htons`).
+- Nothing interpreted has run on Ubuntu against any of these shapes
+  yet (tasks 5/6).
+
+## 2026-12-17 - M6 I.5, group 1: the suite runner by host
+
+INTENTIO: task 5 (the officina suite on Ubuntu). Fran approved a
+split into four groups after the baseline, and "omit per section"
+for native sections inside mixed suites ("okay, great. yes, that
+seems like a good approach").
+
+Baseline on Ubuntu 24.04 (officina/build/m6/t5_basis.log,
+t5_causae.log): the untouched runner does not build (it names
+`memoria_processus_macos` and `memoria_exsecutabilis_macos`). With
+only the `_macos` -> `_posix` substitution, 15 of 20 suites pass.
+The plan's premise ("five native suites") does not hold: only
+`probatio_officina_nativum` is wholly native. The five red suites:
+- lanceatores 0/30: every officina launcher fails to link on Linux
+  (`sin`, `cos`, ... undefined - no `-lm`). Group 2.
+- machinula 20/25: fixtures in the intermediate language hardcode
+  Darwin offsets and values (`d_type` at 20, `st_mode` at 4,
+  ENOTEMPTY 66, `/tmp` as a symlink). Group 3. `fcntl` command 99
+  and the `clock_gettime` refusal are not traced yet.
+- nativum: segmentation fault. Cause confirmed: section "parare"
+  passes alone; section "reditus per trampolinum" writes arm64
+  machine code into executable memory itself and jumps into it, so
+  the backend's "hospes non arm64" refusal is never reached.
+- bibliothecae 9/11, sessio 22/23: sections about the Mac window
+  library. Group 4, not traced yet.
+
+This group:
+- tools/hospes.sh: `HOSPES_MACHINA` (arm64 | x86_64 | alia).
+- lib/credo.c: section tag `nativum` joins the closed vocabulary
+  ("this section needs a native backend on this host"); the two
+  "unknown tag" messages now list all six words.
+- officina/compile_probationes.sh: source list by host, the
+  host-aware inode helper, and off arm64: `CREDO_SIGNA_OMITTE`
+  gains `nativum`, the `nativum` suite is omitted with one
+  `OMISSA: <suite> (hospes non arm64)` line, and two extra summary
+  lines count omitted suites and omitted sections apart. On arm64
+  none of this runs and the summary line is unchanged.
+
+RELATIO:
+- Red first: tools/credo_fumus.sh with the new case (unknown tag
+  `nativum`) FRACTUM (1); Ubuntu runner rc 1 at the object build.
+- Green: credo_fumus "sanum"; Mac officina 20/20, summary line
+  unchanged; Ubuntu `OFFICINA SUMMA: 15 praeteritae, 4 fractae, 1
+  omissae` (the four are groups 2-4). NOVA 0, examen ACCIPE on
+  lib/credo.c.
+- A false alarm on the way: the first Mac run was 19/20 because two
+  lanceatores sections refuse when build/probationes/libradix.a is
+  older than lib/credo.c ("captare: ... vetustius"); after
+  `./compile_tests.sh credo` it was 20/20.
+
+Not covered: no section carries the `nativum` tag yet (group 4), so
+"0 sectiones" omitted is all the section counter has shown; the
+counter greps credo's `--- OMISSA <title> (signum nativum) ---`
+line and has not been exercised by a real omission through the
+runner (credo_fumus exercises the omission itself, with `rete`).
+
+## 2026-12-17 - M6 I.5, group 2: launchers link libm off macOS
+
+INTENTIO: on Ubuntu every section of the lanceatores suite failed
+(0/30) because no launcher binary linked: `undefined reference` to
+sin, cos, sqrt, floor, pow, fmod, exp, ceil, log, log10, atan2 from
+officina_machinula.o. On macOS these live in libSystem; on Linux
+they are in libm and need `-lm`. `tools/hospes.sh` already carries
+the answer (`HOSPES_MATHEMATICA`: `-lm` off macOS, empty on macOS).
+- The nine launchers (colloquium, legatus, sonda, vindex,
+  census_nativus, cursor, fusor, interpretare, lexicon) source
+  tools/hospes.sh after tools/vexilla.sh and put
+  `$HOSPES_MATHEMATICA` at the end of their link line (five through
+  `instrumentum_nectere`, four through clang directly). On macOS
+  the word is empty, so the link line is the same as before.
+
+RELATIO:
+- Red first (measured before the change): Ubuntu lanceatores 0/30,
+  eleven undefined math symbols at the link of colloquium.sh and
+  interpretare.sh run by hand.
+- After: Ubuntu, no `undefined reference` in the whole run;
+  lanceatores 12/30 sections pass (was 0/30). Suite summary still
+  `15 praeteritae, 4 fractae, 1 omissae` because the suite counts
+  whole suites. Mac officina 20/20.
+- What the 18 remaining red sections are (none is a link failure):
+  1. Seven wait for group 4 (`nativum` tag): interpretare -nativum,
+     fasti nativa, valor ingens, productum et summa, angusta,
+     circulus, onera mensurae - each now prints "nativum recusatum:
+     hospes non arm64".
+  2. Nine "cursor ..." sections (sola, plagula, proles, decipula,
+     credo processus, sigillum, vendor, porta effusio, datum
+     absens). Measured on one (`cursor.sh -sola probatio_piscina`
+     by hand; the other eight are presumed the same, not run one
+     by one): the interpreter traps on `ferror`
+     ("DECIPULA (decipula vocata: ferror)"). Path: credo's memory
+     probe -> memoria_processus_legere
+     (lib/memoria_processus_posix.c:108, reads /proc) ->
+     filum_octeti_legere (lib/filum.c:523) -> ferror. The
+     machinula's libc table (officina_machinula.c, near line 4090)
+     has fopen/fclose/fread/fwrite/fseek/ftell/fgets/fputc but no
+     ferror. On the Mac the probe goes through Mach calls instead,
+     so the gap never showed; an interpreted program that calls
+     ferror would trap on the Mac too.
+  3. Two "cursor porta" sections refuse with "captare:
+     build/probationes/libradix.a vetustius quam
+     lib/vicus_applicatio.c - curre ./compile_tests.sh": the root
+     test library has never been built on the Ubuntu checkout
+     (root runner on Linux is task 6).
+
+Not covered: the launchers were exercised only through the suite
+and two by hand; `-celer` (LTO) links on Linux were not run.
+
+## 2026-12-18 - M6 I.5, group 3: interpreter fixtures by host + ferror
+
+INTENTIO: the machinula suite was 20/25 on Ubuntu because its
+fixtures carried Darwin numbers, and nine "cursor" sections of the
+launcher suite trapped on `ferror` (group 2's finding; Fran: "that
+sounds good to add to group 3"). The interpreter hands host libc
+structures and flags straight through, so a fixture must speak the
+host's numbers.
+- Text fixtures (probatio_officina_machinula.c): offsets are tokens
+  in the text (`{st_size}`, `{st_mode}`, `{st_mode_lat}`,
+  `{d_type}`, `{d_name}`) filled at run time from the REAL host
+  headers (`offsetof`), not from hand-written numbers. On the Mac
+  they come out as before (96; 4, i16; 20; 21); on Linux 48; 24,
+  i32; 18; 19.
+- The symlink the directory test looks at is now its own
+  (`build/proba_nexus_<pid>_<n>` -> the test directory) instead of
+  `/tmp`, which is a symlink only on macOS.
+- ENOTEMPTY expected by host (`ERROR_NON_VACUUM`: 66 / 39), a
+  hand constant: the house lexicon has no ENOTEMPTY and the examen
+  rejects the name.
+- Compiled fixtures (fixa/descriptores.c, fixa/libc_altera.c):
+  O_CREAT, O_TRUNC, O_NONBLOCK, EAGAIN, CLOCK_MONOTONIC under
+  `#ifdef HOSPES_LINUX`. The lowering suite pins a second golden for
+  each (`*.linux.medulla`) by putting `#define HOSPES_LINUX 1`
+  before the source; BOTH goldens are pinned on every host, each
+  host runs its own (`FIXURA_HOSPITIS`). The Mac goldens are
+  byte-identical to before; the Linux ones differ only in those
+  constants (diff read: 512/1024 -> 64/512, 4 -> 2048, 35 -> 11,
+  clock 6 -> 1).
+- New builtin `ferror` in the machinula (handle resolved through
+  the handle table, like ftell); listed in the monstratores table
+  test under "no host pointers".
+
+RELATIO:
+- Red first: Mac machinula suite with the new ferror call in
+  "ansae plagularum": "decipula vocata: ferror", section 4/7.
+  Ubuntu baseline: machinula 20/25.
+- Green: Mac officina 20/20; Ubuntu machinula passes, summary
+  `16 praeteritae, 3 fractae, 1 omissae` (was 15/4/1); launcher
+  suite red sections 18 -> 12.
+- Caught on the way: the monstratores suite counts the builtin
+  table (110 expected, 111 found) - a new builtin must be listed
+  there; examen refused raw `unlink`/`symlink` in the test
+  (now filum_delere, and one `<tolera>` on symlink: the read
+  channel has no symlink call).
+- Still red in the launcher suite on Ubuntu (12): seven native
+  (group 4), two "cursor porta" (libradix.a never built there,
+  task 6), and THREE new ones that are not ferror:
+  1. "cursor decipula": a trapped call in a child is reported, but
+     not as "Receptus: ABRT" - the child does not die by SIGABRT.
+  2. "cursor credo processus": the planted null write is reported
+     "KILL (mora excessa)" where SEGV is expected - the child hangs
+     until the timeout instead of dying; the machinula itself says
+     "memoria: monstrator nullus/humilis".
+  3. "cursor proles": output differs from the golden (not read
+     further).
+  All three are about how a faulting interpreted CHILD ends on
+  Linux. Not traced yet.
+
+Not covered: the Linux goldens are pinned by the lowering suite
+but only RUN on Linux; the `{...}` tokens assume numbers shorter
+than the tokens (true for every value here).
+
+## 2026-12-18 - M6 I.5, group 4: macOS-only headers refused on every host; `nativum` tags
+
+INTENTIO: three sections were red on Ubuntu around the window
+library (bibliothecae "macOS recusatur" and "mundus totus", sessio
+"#include fenestra"), and seven launcher sections need a native
+backend on the host.
+- Cause of the three: the library resolver found "this header's
+  only implementation is an Objective-C file" by running a SECOND
+  derivation under the current host and looking for `.m` objects.
+  On Linux that derivation sees no `.m`, so `#include "fenestra.h"`
+  was ACCEPTED with no implementation behind it (3 headers omitted
+  from the whole world instead of 6). Not a skip case: the answer
+  is a fact about the tree, not about the machine.
+- officina/instrumenta/bibliothecae.c: the second derivation is
+  gone. For every header of the (posix) load derivation that has no
+  conventional implementation, `_viam_macos_solam` looks for
+  `lib/<x>_macos.m` in the tree; if it is there, the same refusal
+  as before ("<caput> solum implementationem macOS habet (<via>)").
+  Same code on every host, and one derivation less per resolve.
+- A first attempt was wrong and is not in the commit: asking for
+  the second derivation under "macos" explicitly. On Linux the
+  macOS derivation cannot read the `.m` files at all ("plagula
+  imparsabilis: lib/fenestra_macos.m"; 87 headers omitted).
+- probatio_officina_lanceatores.c: seven sections carry the
+  `nativum` tag (interpretare -nativum, fasti nativa, valor ingens,
+  productum et summa, angusta, circulus, onera mensurae). Each was
+  confirmed on Ubuntu to fail on "nativum recusatum: hospes non
+  arm64". The four census sections carry no tag: they emit arm64
+  code without running it, and pass on Ubuntu.
+
+RELATIO:
+- Red first: the three sections on Ubuntu (measured in groups 1-3).
+- Green: Mac officina 20/20 - the fixed lists in "mundus totus"
+  (6 omitted headers, 8 skipped sources) are unchanged, which pins
+  the new check to the old behaviour on the Mac. Ubuntu:
+  bibliothecae and sessio pass; `OFFICINA SUMMA: 18 praeteritae, 1
+  fractae, 1 omissae`, `1 suitae (probatio_officina_nativum), 7
+  sectiones signo 'nativum'` - the section counter's first real
+  omissions through the runner. Mac with
+  `CREDO_SIGNA_OMITTE=nativum` on the launcher suite: the same
+  seven omitted, suite passes.
+- The one red suite on Ubuntu is lanceatores, five sections: three
+  about how a faulting interpreted child ends (ledger note
+  01MA5D6XMWD10C6Y7FN7GBGXQ6, not traced), two "cursor porta"
+  (root test library never built there, task 6).
+
+Not covered: `_viam_macos_solam` knows one naming rule
+(`include/x.h` -> `lib/x_macos.m`, elsewhere same directory); a
+macOS-only implementation named otherwise would not be found. The
+old derivation-based detection had no such limit on the Mac; the
+fixed lists show the two agree on today's tree.
+
+## 2026-12-18 - M6 I.5, group 5: a faulting interpreted child dies promptly on Linux
+
+INTENTIO: three "cursor" sections stayed red on Ubuntu after group
+3 (decipula, credo processus, proles; ledger note
+01MA5D6XMWD10C6Y7FN7GBGXQ6). All three run a credo process
+assertion under the interpreter: the child faults, the cursor
+turns the fault into a real signal (`_prolem_finire`: SIGSEGV for
+a memory fault, SIGABRT otherwise), the parent's credo polls
+`waitpid` for 5 s and reports what killed the child.
+- Cause (measured, Ubuntu on WSL2): the child DID raise its signal
+  at once, but took longer than 5 s to die, so credo killed it and
+  reported "KILL (mora excessa)". `/proc/sys/kernel/core_pattern`
+  there is a pipe (`|/wsl-capture-crash ...`), and for a piped
+  pattern the kernel does not honour `ulimit -c 0`: it streams a
+  core image of the whole interpreter (the loaded world) to the
+  handler before the process is gone.
+- officina/instrumenta/principalia/cursor.c: on Linux the child
+  calls `prctl(PR_SET_DUMPABLE, 0)` just before raising the signal.
+  No core image; the signal and the wait status are unchanged. Not
+  compiled on other hosts.
+
+RELATIO:
+- How it was found: probes on the Ubuntu checkout only (reverted):
+  the child printed "finit: signum 6" promptly while credo's loop
+  ran its full 5000 one-millisecond sleeps with waitpid returning
+  0. A separate probe showed nanosleep, waitpid(WNOHANG), fork and
+  the signal numbers all correct under the interpreter. `ulimit -c
+  0` changed nothing; the prctl line turned decipula into
+  "Receptus: ABRT" and probatio_credo_processus into "OMNIA
+  PRAETERIERUNT". A wrong lead on the way: the cursor's table
+  prints CPU time (133 ms), which made the 5 s wait look instant.
+- Green: Ubuntu full run - the three sections pass (proles too,
+  same cause); `OFFICINA SUMMA: 18 praeteritae, 1 fractae, 1
+  omissae`. Mac officina 20/20.
+- Left red on Ubuntu: lanceatores "cursor porta" and "cursor porta
+  sana" only - both refuse because build/probationes/libradix.a
+  has never been built on that checkout (root test runner on
+  Linux is task 6).
+
+Not covered: no test on the Mac can see this (the code is Linux
+only); the proof is the three Ubuntu sections. Native credo
+suites on WSL2 pay the same core-pipe cost when a child crashes,
+but their processes are small and they pass; not measured how
+close to the 5 s limit they come.
+
+## 2026-12-18 - M6 I.6: one program, end to end (Ubuntu)
+
+INTENTIO (plan task 6): a file-touching house suite interpreted on
+Ubuntu with stdout equal to the native build's; `long double`; the
+built-in table against glibc.
+
+What changed:
+- officina/captare.sh (native capture, used by `cursor.sh -porta`):
+  it linked with `-ObjC` and four macOS frameworks by hand. Now the
+  link words come from tools/hospes.sh (`HOSPES_NEXUS_ARCHIVI`,
+  `HOSPES_NEXUS`): the same words as before on the Mac, `-lm` alone
+  elsewhere.
+- New builtin `symlink` in the machinula (a write: refused in a
+  session, the new path noted in the read ledger). Found because
+  `probatio_filum` under the cursor traps on it - on the Mac too.
+  The directory test now makes its symlink THROUGH the interpreted
+  program, so the `<tolera>` on a raw `symlink()` in the test
+  (group 3 of I.5) is gone.
+
+RELATIO:
+- Red first: Mac machinula suite with the new `nectit` function:
+  "symlink in sessione recusatum" expected, trap found (76/83).
+- End to end on Ubuntu: `./compile_tests.sh` built the root archive
+  there; `./officina/cursor.sh -porta` on three suites of the gate
+  list (probatio_aedilis - reads and writes files -,
+  probatio_capsula, probatio_piscina): each PRAETERIIT, stdout
+  "idem" with the native build made on the same host.
+  `PORTA CURSORIS: 3 sanae | 0 regressae / 3`.
+- Ubuntu officina: `OFFICINA SUMMA: 19 praeteritae, 0 fractae, 1
+  omissae` (7 sections under `nativum`). The two "cursor porta"
+  sections went green with the root archive built and captare
+  ported (ledger note 01MA5RYJF03EYKMB4T35T08YJN). Mac 20/20.
+- `probatio_filum` itself still does not run interpreted, on
+  either host: after symlink the next trap is `flock`. It is not in
+  the Mac gate list either.
+- Built-in table against glibc: 112 names. All resolve - the
+  interpreter links on Ubuntu, and probatio_officina_monstratores
+  ("tabula plena": every table entry called once with hostile
+  pointers) passes there. No table entry is Darwin-only. Absent
+  built-ins known so far, with who needs them: `flock`
+  (lib/filum.c, probatio_filum), `getppid` (deliberate: the trap
+  fixture). The full list is the sweep's job (task 7): every
+  DECIPULA line there names one.
+- `long double`, measured with a probe that prints one
+  (officina/build/m6/sonda_longus_duplex.c):
+    native Ubuntu:      sizeof 16, value right, "%Lf" prints
+    interpreted Ubuntu: sizeof 8,  value right, "%Lf" VITIUM
+                        "forma: conversio ignota"
+    Mac native and interpreted agree on 8 (there long double IS
+    double); "%Lf" is the same VITIUM interpreted.
+  Where the size is assumed: silva_c89_semantica.c
+  `_formam_primitivi_ponere` (8 bytes, "arm64 LP64 Apple"),
+  officina_demissio.c `_typus_medullae` and officina_indicium.c
+  (both map it to F64). No house code and no lexicon section uses
+  long double. NOT fixed and NOT refused by name. Fran's decision
+  (2026-12-18, "yes, option 1 sounds good"): leave it as a named
+  gap - ledger question 01MA5Y794SXAB33V6A4J0P5WD3 and the probe;
+  no code change. The plan's "fix or refuse by name" is therefore
+  not met for this item, by decision.
+- Root suite on Ubuntu, measured for the first time from this
+  checkout: 532 of 555 pass, 23 fail. 20 do not compile (window,
+  pictor, vicus, terminale, testa, scrinium suites, plus
+  probatio_iter_directoria: `st_mtimespec` is a Darwin field
+  name), 3 fail at run (apns_vivum, http2_nexus,
+  speculum_fontium; causes not read). Not touched here: the root suite on Linux is
+  the port line's work.
+
+Not covered: only three suites went through the Ubuntu gate; the
+whole list is task 7. captare's `-fixa` mode was not run on Ubuntu.
+
+## 2026-12-19 - M6 I.7: the sweep and the Linux gate list (D3)
+
+INTENTIO (plan task 7): the full cursor sweep on Ubuntu, what is
+red and why, a sample compared with the Mac's interpreted output,
+and a Linux gate list that the gate reads on that host.
+
+What changed:
+- officina/probationes/fixa/cursor_transitus_linux.txt: 234 suites.
+- officina/instrumenta/principalia/cursor.c
+  (`VIA_TRANSITUS_HOSPITIS`) and officina/cursor.sh: the default
+  list is the host's. The Mac list and the Mac default are
+  untouched.
+
+RELATIO - the numbers (same tree, 87a408106 + this change; tables in
+officina/build/m6/t7_tabula_ubuntu.txt and t7_tabula_mac.txt):
+
+                              Ubuntu   Mac
+  suites                         547   547
+  pass (PRAETERIIT)              292   293
+    output equal to native       283   285
+    output differs from native     2     2
+    no native to compare           4     3
+    excluded by name               3     3
+  trap, function absent          209   218
+  bad exit                        24    20
+  fault (VITIUM)                   9     8
+  refused (SISTERE)                2     0
+  over 300 s                      11     8
+
+- Native capture on Ubuntu: 504 captured, 9 nondeterministic, 2
+  fail natively, 27 do not link (window, pictor, vicus, arca,
+  horreum and similar), 5 excluded by name. Mac: 8 do not link.
+- Only 21 suites have a different outcome on the two hosts. Worse
+  on Ubuntu: probatio_atrium and probatio_ludus_fenestra pass
+  interpreted but have no native build there (window library);
+  probatio_recensio_carminis and probatio_horreum_probatio run past
+  300 s. Better on Ubuntu: probatio_energia (output equal; differs
+  on the Mac), probatio_http2 (passes; bad exit on the Mac). The
+  rest are red on both, in a different way: nine suites that trap
+  on `select` on the Mac get further on Ubuntu (the process library
+  takes another path there) and end in a bad exit or a null-pointer
+  fault.
+- Classes of red on Ubuntu (255 suites):
+  1. Function absent: 209 suites, 39 names. Vendor code that is
+     never loaded: sqlite3_vfs_find 116, BearSSL (br_*) 13. libc:
+     socket 21, tan 7, fstat 5, tanh 5, acos 4, openpty 3, fscanf 3,
+     flock 2, sigemptyset 2, getaddrinfo 2, mmap 2, usleep 2, and
+     one each of utimensat, inet_pton, strspn, uname, signal,
+     fdopen, realpath, setrlimit, getifaddrs, vfprintf, rewind,
+     difftime, __atomic_store_n. House code not loaded: fenestra_*
+     4, tabula_nodorum_* 3, exemplar_creare 1, fixa_norma_usus 1.
+  2. Lexicon: 2 suites refuse with "identificator sine symbolo"
+     (probatio_antiphonale_latus, probatio_specula); on the Mac
+     both end in a bad exit instead. Not traced.
+  3. Not built natively on Linux: the 27 that do not link; 4 of
+     them still pass interpreted.
+  4. Other: 24 bad exits, 9 faults, 11 over 300 s. Not traced one
+     by one; 16 of the bad exits, 8 of the faults and 8 of the
+     timeouts are the same suites with the same outcome on the
+     Mac.
+- Review Focus 5 (both sides wrong the same way): instead of a
+  sample of twenty, ALL 282 suites that pass with native-equal
+  output on both hosts were compared, Ubuntu interpreted stdout
+  against Mac interpreted stdout: 279 byte-identical. The three
+  that differ (probatio_css_lexema, probatio_html_lexema,
+  probatio_js_lexema) list a fixture directory in the order the
+  file system returns it; the lines are the same set in another
+  order, and the native build on each host agrees with its own
+  interpreter.
+- The Linux list: suites that passed with native-equal output in
+  under 10 s in the sweep (234), then `cursor.sh -porta` twice on
+  Ubuntu: `PORTA CURSORIS: 234 sanae | 0 regressae / 234` both
+  times, none at 10 s or more. Three passes in a row, the Mac
+  list's own rule. Against the Mac's 229: 220 in common; 9 only on
+  the Mac (2 without a native build on Linux, 7 that pass but take
+  10 s or more there); 14 only on Linux. 49 suites pass on Ubuntu
+  with equal output but are too slow for the list.
+- A run started with `setsid nohup` inside WSL died about a minute
+  after the ssh session closed. The sweeps ran through an ssh
+  session held open by a detached process on the Mac.
+
+Not covered: the Linux gate is not a house gate - nothing runs it
+at commit; it runs when someone runs `./officina/cursor_porta.sh`
+on a Linux checkout. The red classes "other" and "lexicon" are
+counted, not explained. One sweep per host, so a flaky suite could
+sit in either table by luck; the list itself had three passes.
+
+## 2026-12-19 - M6 gradus I — interpres in Linux: RELATIO
+
+Stage 1 of M6 is done: the interpreter runs on Linux x86-64 (Ubuntu
+24.04 under WSL2) and gives there the answers the native build
+gives there. Plan: project-specs/officina-m6-plan-1.md, eight
+tasks, each approved by Fran. No native code generation in this
+stage. Nothing changed an answer on the Mac: officina 20/20, cursor
+gate 229/229, census floor 88, certifier CERTIFICATAE at every
+commit.
+
+### Per task
+
+| task | commits | what it left |
+|---|---|---|
+| I.1 region | 9fc0290d7 | Linux grants the 64 GB region (`MAP_NORESERVE`); `regio_causa_ultima()` names a refusal; host check 81/81 on Mac, Rosetta, Ubuntu |
+| I.2 amalgam | d0c51ae96 | one officina amalgam carries both host variants of executable memory; a clean Ubuntu checkout stays clean after `amalgamare.sh` |
+| I.3 loader | fd287b703 | silva_lexicon_hospitis: common lexicon + the host's supplement (silva/fontes/systema_linux.h); six load sites go through it; a section with no answer is an error |
+| I.4 sections | 76f52f052 .. 7b952b57c (7) | all 53 sections answered: 24 with Linux text, 14 same as Darwin, 15 absent, 0 open; `auspex_posix.sh` CERTIFICATAE on Ubuntu under clang 18 and gcc 13; plants red under both |
+| I.5 suite | 0e5d07458 .. 2e9fa430d (5) | `compile_probationes.sh` by host; launchers link libm; fixtures by host; macOS-only headers refused on every host; tag `nativum`; a faulting child dies at once. Ubuntu: 19 pass, 0 red, 1 omitted (plus 7 sections omitted and counted) |
+| I.6 end to end | 87a408106 | `captare.sh` by host; builtin `symlink`; three suites through the gate on Ubuntu with stdout equal to native; built-in table (112 names) resolves against glibc |
+| I.7 sweep | 119bfe066 | full sweep on both hosts; Linux gate list of 234 suites, three passes in a row |
+
+I.1 and I.2 are in main since 2026-12-15; I.3 to I.8 are in quinta.
+
+### The numbers (sweep of I.7, same tree on both hosts)
+
+                              Ubuntu   Mac
+  suites                         547   547
+  pass                           292   293
+    output equal to native       283   285
+  trap, function absent          209   218
+  bad exit                        24    20
+  fault                            9     8
+  refused (SISTERE)                2     0
+  over 300 s                      11     8
+
+- 21 suites end differently on the two hosts.
+- All 282 suites that pass with native-equal output on both hosts
+  were compared, Ubuntu interpreted stdout against Mac interpreted
+  stdout: 279 byte-identical; the other 3 list a directory in file
+  system order.
+- Gate lists: Mac 229 (untouched), Linux 234, 220 in common.
+- Tables: officina/build/m6/t7_tabula_ubuntu.txt, t7_tabula_mac.txt.
+
+### The plan's Review Focus
+
+1. Wrong layout by a few bytes: the certifier refuses; planted
+   wrong values went red under both compilers in every group.
+2. Region refused: NIHIL plus a named cause and errno. Strict
+   overcommit (`vm.overcommit_memory` 2) was never tried.
+3. Section silently Darwin: the loader refuses a section with no
+   answer; the open count is asserted zero.
+4. Silent skip: the runner prints and counts omitted suites and
+   sections apart from passed and failed.
+5. Both sides wrong the same way: the 282-suite comparison above.
+
+### Not met, by decision
+
+`long double`: 16 bytes native on x86-64 Linux, 8 interpreted;
+values come out right, `%Lf` is a fault on both hosts. Neither
+fixed nor refused by name (Fran, 2026-12-18: leave a named gap).
+Ledger question 01MA5Y794SXAB33V6A4J0P5WD3; probe
+officina/build/m6/sonda_longus_duplex.c.
+
+### Open after stage 1
+
+- Absent built-ins: 39 names hold 209 suites (sqlite3_vfs_find 116,
+  socket 21, BearSSL 13, libm 16, ...). Ledger note
+  01MA6MKREJZPWG6C0ZS6DMC7QN. The same class holds 218 on the Mac;
+  this is mostly the corpus bar's own next work, not a Linux
+  matter.
+- Not traced: the two suites refused on Ubuntu with "identificator
+  sine symbolo" (probatio_antiphonale_latus, probatio_specula), and
+  the 15 suites that are red on both hosts in a different way
+  (nine of them trap on `select` on the Mac and go further on
+  Ubuntu). Ledger park
+  01MA7QBE0JTMHPNCK4QQYPZG76.
+- `probatio_filum` stops at `flock` on both hosts.
+- Lexicon gaps: `pty.h` has no section, `struct ucred` /
+  `SO_PEERCRED` are declared nowhere, `jmp_buf` is the Darwin size
+  in systema_c89.h; function declarations are not certified, only
+  shapes and constants. Ledger note 01MA2FKAF5MYTQT99PY0QFXQBZ.
+- The Linux gate is not a house gate: nothing runs it at commit.
+  The house has no Linux machine in its gate run. Ledger park
+  01MA7QBGWTFX4NFDB8AJMCDXYK.
+- 49 suites pass on Ubuntu with equal output but take 10 s or more,
+  so they are outside the list.
+- Not this line's work, seen on the way: the root suite on Ubuntu
+  is 532 of 555 (note 01MA5Y7C7JMXCPDQ8FVW3CX0CC); tessera's
+  amalgam has the one-host problem officina's had.
+
+### For stage 2 (x86-64 backend, System V)
+
+What exists: executable memory on posix
+(lib/memoria_exsecutabilis_posix.c, in the amalgam under a guard);
+the interpreter as oracle on the target host; a native-equal corpus
+of 283 suites there; the suite runner's `nativum` tag, which names
+exactly what a backend on this host must turn green (suite
+probatio_officina_nativum and seven launcher sections).
+What is arm64-only today: officina_dorsum.c and the a64 encoder;
+`machinula_nativum_compilare` refuses off arm64 by name;
+officina_effugium.c reads the fault context only on Darwin arm64;
+the census tool and its floor have never run on Linux.
+No plan exists for stage 2 or stage 3 (native Windows).
+
+### How the work ran
+
+Written and committed on the Mac under the house gates; run in a
+second checkout inside WSL, fed by git bundle. A long run there
+needs an ssh session held open from the Mac. A full sweep is about
+three hours per host.

@@ -2653,6 +2653,40 @@ silva_arbor_parsurae_aequales (
     SilvaArborComparatioModus  modus,
         SilvaArborDifferentia* differentia);
 
+/* ==================================================
+ * Host lexicon (silva/fontes/silva_lexicon_hospitis.h)
+ * ================================================== */
+
+/* The host this binary was built for: "macos", "linux", "windows". */
+const char*
+silva_lexicon_hospes_nativus (
+    void);
+
+/* Path of the host's supplement from the repository root
+ * ("silva/fontes/systema_linux.h"); NULL = the host has none (macos:
+ * the common text stands whole). */
+const char*
+silva_lexicon_hospitis_via (
+    const char* hospes);
+
+/* Compose the common system text (silva/fontes/systema_posix.h) with
+ * a host supplement, section by section, in the common text's order.
+ * A section matches by title (caput= or semper=) AND occurrence
+ * number. 'hospitis' NULL returns 'commune' itself. NULL = error,
+ * 'causa' names the section. '*nondum' receives the count of
+ * sections not yet examined (may be NULL). */
+const char*
+silva_lexicon_hospitis_componere (
+    SilvaPiscina* piscina,
+      const char* commune,
+    unsigned int  mensura_communis,
+      const char* hospitis,
+    unsigned int  mensura_hospitis,
+    unsigned int* mensura_out,
+    unsigned int* nondum,
+            char* causa,
+    unsigned int  capacitas_causae);
+
 #endif /* SILVA_H */
 
 /* ================= ex include/latina.h ================= */
@@ -15074,6 +15108,75 @@ silva_rescriptionis_causa (
     SilvaRescriptioVerdictum verdictum);
 
 #endif /* SILVA_FORMA_H */
+
+/* ================= ex silva/fontes/silva_lexicon_hospitis.h ================= */
+/* silva_lexicon_hospitis.h - lexicon systematis pro hospite
+ *
+ * silva/fontes/systema_posix.h formas et valores Darwin arm64 fert.
+ * Hospes alius SUPPLEMENTUM habet (silva/fontes/systema_linux.h)
+ * quod sectioni CUIQUE textus communis respondet, signo uno:
+ *
+ *   <sectio caput="x.h" .../> + textus   textus hic sectionem
+ *                                        communem substituit
+ *   <sectio caput="x.h" eadem="verum"/>  eadem in utroque hospite:
+ *                                        textus communis manet
+ *   <sectio caput="x.h" abest="verum"/>  in hoc hospite non est:
+ *                                        sectio omittitur
+ *   <sectio caput="x.h" nondum="verum"/> nondum examinata: textus
+ *                                        communis manet ET numeratur
+ *
+ * Tituli sectionum non sunt unici (unistd.h sexies), ergo sectio
+ * congruit titulo (valor caput=, aut "semper") ET numero
+ * occurrentiae. Sectio communis sine responso error est, et
+ * responsum sine sectione communi: supplementum est dictum TOTUM de
+ * hospite, nihil tacite Darwin manet.
+ *
+ * Modulus PURUS (textus intrat, textus exit): vocator plagulas ipse
+ * legit lectore suo. Textus compositus signa sectionum servat, ergo
+ * silva_lexicon_posix_derivare super eum ut super communem valet.
+ */
+
+#ifndef SILVA_LEXICON_HOSPITIS_H
+#define SILVA_LEXICON_HOSPITIS_H
+
+/* Hospes pro quo hoc binarium structum est: "macos", "linux",
+ * "windows". */
+constans character*
+silva_lexicon_hospes_nativus (
+    vacuum);
+
+/* Via supplementi hospitis a radice repositorii
+ * ("silva/fontes/systema_linux.h"); NIHIL = hospes supplemento
+ * caret (macos: textus communis integer valet). */
+constans character*
+silva_lexicon_hospitis_via (
+    constans character* hospes);
+
+/* Textum communem cum supplemento hospitis componere, sectio pro
+ * sectione, ordine textus communis. Sectio congruit titulo
+ * (caput= aut semper=) ET numero occurrentiae. Textus ante sectionem
+ * primam ex communi sumitur.
+ *
+ * 'hospitis' NIHIL: 'commune' ipsum redditur, nullo octeto mutato.
+ *
+ * NIHIL = error; 'causa' sectionem nominat ("sectio sine responso:
+ * unistd.h (3)", "responsum sine sectione: ..."). '*nondum' numerum
+ * sectionum nondum examinatarum accipit (NIHIL licet). Fructus NUL
+ * terminatur; '*mensura_out' sine NUL. Fructus 'constans' est quia
+ * sine supplemento 'commune' ipsum est. */
+constans character*
+silva_lexicon_hospitis_componere (
+               SilvaPiscina* piscina,
+    constans character* commune,
+                   i32  mensura_communis,
+    constans character* hospitis,
+                   i32  mensura_hospitis,
+                   i32* mensura_out,
+                   i32* nondum,
+             character* causa,
+                   i32  capacitas_causae);
+
+#endif /* SILVA_LEXICON_HOSPITIS_H */
 
 /* ================= ex lib/piscina.c ================= */
 
@@ -126216,4 +126319,418 @@ silva_rescriptiones_applicare (
         (vacuum)silva_chorda_aedificator_appendere_character(a, fons[locus]);
     }
     redde silva_chorda_aedificator_finire(a);
+}
+
+/* ================= ex silva/fontes/silva_lexicon_hospitis.c ================= */
+
+#define HOSPITIS_SECTIONES_MAXIMAE CXXVIII
+#define HOSPITIS_TITULUS_MAXIMUS   CXX
+
+nomen structura {
+    i32 blocus_i;    /* initium commentarii notantis */
+    i32 blocus_f;    /* initium commentarii sequentis aut finis */
+    i32 textus_i;    /* post finem commentarii notantis */
+    i32 titulus_i;   /* valor caput=; titulus_m ZEPHYRUM = semper */
+    i32 titulus_m;
+    i32 occurrentia; /* I = prima huius tituli */
+    b32 eadem;
+    b32 abest;
+    b32 nondum;
+    b32 consumpta;
+} SectioHospitis;
+
+hic_manens b32
+_hospitis_attributum (
+    constans character* fons,
+                   i32  initium,
+                   i32  finis,
+    constans character* titulus,
+                   i32* valor_i,
+                   i32* valor_m)
+{
+    i32 n = (i32)strlen(titulus);
+    i32 i;
+
+    *valor_i = ZEPHYRUM;
+    *valor_m = ZEPHYRUM;
+    per (i = initium; i + n + II < finis; i++)
+    {
+        i32 v;
+        i32 f;
+
+        si (strncmp(fons + i, titulus, (memoriae_index)n) != ZEPHYRUM)
+        {
+            perge;
+        }
+        si (fons[i + n] != '=' || fons[i + n + I] != '"')
+        {
+            perge;
+        }
+        v = i + n + II;
+        f = v;
+        dum (f < finis && fons[f] != '"')
+        {
+            f++;
+        }
+        si (f >= finis)
+        {
+            redde FALSUM;
+        }
+        *valor_i = v;
+        *valor_m = f - v;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+hic_manens b32
+_hospitis_tituli_pares (
+         constans character* fons_a,
+    constans SectioHospitis* a,
+         constans character* fons_b,
+    constans SectioHospitis* b)
+{
+    si (a->titulus_m != b->titulus_m)
+    {
+        redde FALSUM;
+    }
+    si (a->titulus_m == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    redde memcmp(fons_a + a->titulus_i, fons_b + b->titulus_i,
+        (memoriae_index)a->titulus_m) == ZEPHYRUM;
+}
+
+/* sectiones textus colligere; numerus, aut HOSPITIS_SECTIONES_MAXIMAE
+ * + I si plures sunt */
+hic_manens i32
+_hospitis_sectiones_colligere (
+    constans character* fons,
+                   i32  mensura,
+        SectioHospitis* sectiones)
+{
+    i32 numerus  = ZEPHYRUM;
+    i32 i        = ZEPHYRUM;
+
+    dum (i + VII < mensura)
+    {
+        SectioHospitis* s;
+                   i32  signum_f;
+                   i32  com_i;
+                   i32  com_f;
+                   i32  vi;
+                   i32  vm;
+                   i32  k;
+
+        si (strncmp(fons + i, "<sectio", VII) != ZEPHYRUM)
+        {
+            i++;
+            perge;
+        }
+        signum_f = i;
+        dum (signum_f < mensura && fons[signum_f] != '>')
+        {
+            signum_f++;
+        }
+        com_i = i;
+        dum (   com_i > ZEPHYRUM
+             && !(fons[com_i] == '/' && fons[com_i + I] == '*'))
+        {
+            com_i--;
+        }
+        com_f = signum_f;
+        dum (   com_f + I < mensura
+             && !(fons[com_f] == '*' && fons[com_f + I] == '/'))
+        {
+            com_f++;
+        }
+        com_f = com_f + II;
+        si (com_f > mensura)
+        {
+            com_f = mensura;
+        }
+        si (numerus > ZEPHYRUM)
+        {
+            sectiones[numerus - I].blocus_f = com_i;
+        }
+        si (numerus >= HOSPITIS_SECTIONES_MAXIMAE)
+        {
+            redde HOSPITIS_SECTIONES_MAXIMAE + I;
+        }
+        s             = &sectiones[numerus];
+        s->blocus_i   = com_i;
+        s->blocus_f   = mensura;
+        s->textus_i   = com_f;
+        s->titulus_i  = ZEPHYRUM;
+        s->titulus_m  = ZEPHYRUM;
+        s->consumpta  = FALSUM;
+        si (_hospitis_attributum(fons, i, signum_f, "caput", &vi, &vm))
+        {
+            s->titulus_i = vi;
+            s->titulus_m = vm;
+        }
+        s->eadem   = _hospitis_attributum(fons, i, signum_f, "eadem",
+            &vi, &vm);
+        s->abest   = _hospitis_attributum(fons, i, signum_f, "abest",
+            &vi, &vm);
+        s->nondum  = _hospitis_attributum(fons, i, signum_f, "nondum",
+            &vi, &vm);
+        s->occurrentia = I;
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            si (_hospitis_tituli_pares(fons, &sectiones[k], fons, s))
+            {
+                s->occurrentia++;
+            }
+        }
+        numerus++;
+        i = signum_f;
+    }
+    redde numerus;
+}
+
+hic_manens vacuum
+_hospitis_causam_scribere (
+                  character* causa,
+                        i32  capacitas,
+         constans character* praefixum,
+         constans character* fons,
+    constans SectioHospitis* s)
+{
+    character textus[CCLVI];
+          i32 m;
+
+    si (causa == NIHIL || capacitas == ZEPHYRUM)
+    {
+        redde;
+    }
+    si (s == NIHIL)
+    {
+        sprintf(textus, "%.100s", praefixum);
+    }
+    alioquin si (s->titulus_m == ZEPHYRUM)
+    {
+        sprintf(textus, "%.60s: semper (%u)", praefixum,
+            (insignatus integer)s->occurrentia);
+    }
+    alioquin
+    {
+        i32 n = s->titulus_m;
+
+        si (n > HOSPITIS_TITULUS_MAXIMUS)
+        {
+            n = HOSPITIS_TITULUS_MAXIMUS;
+        }
+        sprintf(textus, "%.60s: %.*s (%u)", praefixum, (integer)n,
+            fons + s->titulus_i, (insignatus integer)s->occurrentia);
+    }
+    m = (i32)strlen(textus);
+    si (m >= capacitas)
+    {
+        m = capacitas - I;
+    }
+    memcpy(causa, textus, (memoriae_index)m);
+    causa[m] = '\0';
+}
+
+constans character*
+silva_lexicon_hospes_nativus (
+    vacuum)
+{
+#if defined(__APPLE__)
+    redde "macos";
+#elif defined(_WIN32)
+    redde "windows";
+#else
+    redde "linux";
+#endif
+}
+
+constans character*
+silva_lexicon_hospitis_via (
+    constans character* hospes)
+{
+    si (hospes != NIHIL && strcmp(hospes, "linux") == ZEPHYRUM)
+    {
+        redde "silva/fontes/systema_linux.h";
+    }
+    redde NIHIL;
+}
+
+constans character*
+silva_lexicon_hospitis_componere (
+               SilvaPiscina* piscina,
+    constans character* commune,
+                   i32  mensura_communis,
+    constans character* hospitis,
+                   i32  mensura_hospitis,
+                   i32* mensura_out,
+                   i32* nondum,
+             character* causa,
+                   i32  capacitas_causae)
+{
+    SectioHospitis* sc;
+    SectioHospitis* sh;
+         character* effusio;
+               i32  numerus_communis;
+               i32  numerus_hospitis;
+               i32  longitudo  = ZEPHYRUM;
+               i32  numerata   = ZEPHYRUM;
+               i32  i;
+               i32  k;
+
+    si (mensura_out != NIHIL)
+    {
+        *mensura_out = ZEPHYRUM;
+    }
+    si (nondum != NIHIL)
+    {
+        *nondum = ZEPHYRUM;
+    }
+    si (causa != NIHIL && capacitas_causae > ZEPHYRUM)
+    {
+        causa[ZEPHYRUM] = '\0';
+    }
+    si (commune == NIHIL || piscina == NIHIL)
+    {
+        _hospitis_causam_scribere(causa, capacitas_causae,
+            "argumentum deest",
+            NIHIL, NIHIL);
+        redde NIHIL;
+    }
+    si (hospitis == NIHIL)
+    {
+        si (mensura_out != NIHIL)
+        {
+            *mensura_out = mensura_communis;
+        }
+        redde commune;
+    }
+    sc = (SectioHospitis*)silva_piscina_allocare(piscina,
+        (memoriae_index)(magnitudo(SectioHospitis)
+            * HOSPITIS_SECTIONES_MAXIMAE));
+    sh = (SectioHospitis*)silva_piscina_allocare(piscina,
+        (memoriae_index)(magnitudo(SectioHospitis)
+            * HOSPITIS_SECTIONES_MAXIMAE));
+    effusio = (character*)silva_piscina_allocare(piscina,
+        (memoriae_index)(mensura_communis + mensura_hospitis + I));
+    si (sc == NIHIL || sh == NIHIL || effusio == NIHIL)
+    {
+        _hospitis_causam_scribere(causa, capacitas_causae,
+            "memoria deest",
+            NIHIL, NIHIL);
+        redde NIHIL;
+    }
+    numerus_communis = _hospitis_sectiones_colligere(commune,
+        mensura_communis, sc);
+    numerus_hospitis = _hospitis_sectiones_colligere(hospitis,
+        mensura_hospitis, sh);
+    si (   numerus_communis > HOSPITIS_SECTIONES_MAXIMAE
+        || numerus_hospitis > HOSPITIS_SECTIONES_MAXIMAE)
+    {
+        _hospitis_causam_scribere(causa, capacitas_causae,
+            "sectiones nimiae",
+            NIHIL, NIHIL);
+        redde NIHIL;
+    }
+
+    /* responsum nudum (eadem, abest, nondum) textum ferre non licet:
+     * tacite abiceretur */
+    per (k = ZEPHYRUM; k < numerus_hospitis; k++)
+    {
+        i32 p;
+
+        si (!sh[k].eadem && !sh[k].abest && !sh[k].nondum)
+        {
+            perge;
+        }
+        per (p = sh[k].textus_i; p < sh[k].blocus_f; p++)
+        {
+            character littera = hospitis[p];
+
+            si (   littera != ' ' && littera != '\n' && littera != '\t'
+                && littera != '\r')
+            {
+                _hospitis_causam_scribere(causa, capacitas_causae,
+                    "responsum nudum cum textu", hospitis, &sh[k]);
+                redde NIHIL;
+            }
+        }
+    }
+
+    /* textus ante sectionem primam ex communi */
+    {
+        i32 praefatio = numerus_communis
+            > ZEPHYRUM ? sc[ZEPHYRUM].blocus_i
+            : mensura_communis;
+
+        memcpy(effusio, commune, (memoriae_index)praefatio);
+        longitudo = praefatio;
+    }
+    per (i = ZEPHYRUM; i < numerus_communis; i++)
+    {
+        SectioHospitis* r = NIHIL;
+
+        per (k = ZEPHYRUM; k < numerus_hospitis; k++)
+        {
+            si (   sh[k].occurrentia == sc[i].occurrentia
+                && _hospitis_tituli_pares(commune, &sc[i], hospitis,
+                &sh[k]))
+            {
+                r = &sh[k];
+                frange;
+            }
+        }
+        si (r == NIHIL)
+        {
+            _hospitis_causam_scribere(causa, capacitas_causae,
+                "sectio sine responso", commune, &sc[i]);
+            redde NIHIL;
+        }
+        r->consumpta = VERUM;
+        si (r->abest)
+        {
+            perge;
+        }
+        si (r->eadem || r->nondum)
+        {
+            i32 n = sc[i].blocus_f - sc[i].blocus_i;
+
+            memcpy(effusio + longitudo, commune + sc[i].blocus_i,
+                (memoriae_index)n);
+            longitudo = longitudo + n;
+            si (r->nondum)
+            {
+                numerata++;
+            }
+        }
+        alioquin
+        {
+            i32 n = r->blocus_f - r->blocus_i;
+
+            memcpy(effusio + longitudo, hospitis + r->blocus_i,
+                (memoriae_index)n);
+            longitudo = longitudo + n;
+        }
+    }
+    per (k = ZEPHYRUM; k < numerus_hospitis; k++)
+    {
+        si (!sh[k].consumpta)
+        {
+            _hospitis_causam_scribere(causa, capacitas_causae,
+                "responsum sine sectione", hospitis, &sh[k]);
+            redde NIHIL;
+        }
+    }
+    effusio[longitudo] = '\0';
+    si (mensura_out != NIHIL)
+    {
+        *mensura_out = longitudo;
+    }
+    si (nondum != NIHIL)
+    {
+        *nondum = numerata;
+    }
+    redde effusio;
 }

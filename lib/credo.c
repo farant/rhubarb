@@ -2860,9 +2860,12 @@ _credo_ordinem_parare (
 
 /* SIGNA (credo II): vocabulum CLAUSUM - facultates domus (fabrica-7
  * annotatio 'facultas') et 'lentus'. Verbum ignotum = vitium scribae,
- * non signum novum tacitum */
+ * non signum novum tacitum. 'nativum' (officina M6 I.5): sectio
+ * tergum nativum IN HOSPITE poscit - cursor officinae id omittit ubi
+ * tergum deest (hodie extra arm64) */
 hic_manens constans character* constans _credo_signa_nota[] = {
-    "lentus", "rete", "fenestra", "repositorium", "gravis", NIHIL
+    "lentus", "rete", "fenestra", "repositorium", "gravis", "nativum",
+    NIHIL
 };
 
 interior b32
@@ -3169,7 +3172,8 @@ credo_suitam_currere_cum (
     si (omittenda != NIHIL && !_credo_signa_probare(omittenda, signum))
     {
         imprimere("FRACTA: CREDO_SIGNA_OMITTE: signum ignotum '%s'"
-            " (lentus rete fenestra repositorium)\n", signum);
+            " (lentus rete fenestra repositorium gravis nativum)\n",
+            signum);
         _credo_suitam_recusare(plagula, titulus_suitae);
         redde I;
     }
@@ -3178,7 +3182,8 @@ credo_suitam_currere_cum (
         si (!_credo_signa_probare(sectiones[i].signa, signum))
         {
             imprimere("FRACTA: signum ignotum '%s' in sectione %s"
-                " (lentus rete fenestra repositorium)\n", signum,
+                " (lentus rete fenestra repositorium gravis nativum)\n",
+                signum,
                 sectiones[i].titulus);
             _credo_suitam_recusare(plagula, titulus_suitae);
             redde I;

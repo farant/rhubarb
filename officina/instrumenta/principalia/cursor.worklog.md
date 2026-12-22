@@ -87,3 +87,18 @@ function then.
   entitas, multipart were already excluded).
 - Gate time on the real list: 2 min 40 s with native binaries cached
   (199 sanae). Listed suites sum to about 145 s interpreted.
+
+## 2026-12-18 - child that faults must not dump core on Linux (M6 I.5)
+
+`_prolem_finire` raises a real signal so the interpreted parent's
+credo sees what a native child would have shown. On WSL2 the
+child took more than 5 s to die and credo reported "KILL (mora
+excessa)" instead of ABRT / SEGV. `core_pattern` there is a pipe
+(`|/wsl-capture-crash`), and the kernel ignores `ulimit -c 0` for
+piped patterns: it streams a core image of the whole interpreter
+with its loaded world. Fix: `prctl(PR_SET_DUMPABLE, 0)` before the
+raise, Linux only.
+
+Trap while debugging: the cursor's table column is CPU time
+(`clock()`), not wall time. A suite that waited 5 s on a child
+shows ~130 ms.

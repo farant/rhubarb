@@ -423,6 +423,46 @@ praeparator_praeparare (
         }
         p->mensura_posix = m_px;
         _tempus_commemorare(p, piscina_capitum, via_sys);
+        /* lexicon hospitis (M6 I.3): supplementum hospitis sectiones
+         * textus communis substituit (macos supplemento caret);
+         * fons_posix inde COMPOSITUS est, et supplementum vigilatur
+         * ut plagula communis */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  causa[CCLVI];
+                 insignatus integer  m_hospitis   = ZEPHYRUM;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis;
+
+                sprintf(via_sys, "%s/%s", cfg->radix, via_hospitis);
+                fons_hospitis = praeparator_plagulam_legere(
+                    piscina_capitum, via_sys, &m_hospitis);
+                si (fons_hospitis == NIHIL)
+                {
+                    redde ZEPHYRUM;
+                }
+                _tempus_commemorare(p, piscina_capitum, via_sys);
+                compositum = silva_lexicon_hospitis_componere(
+                    p->piscina, p->fons_posix, (i32)m_px,
+                    fons_hospitis, (i32)m_hospitis, &m_compositi, NIHIL,
+                    causa, CCLVI);
+                si (compositum == NIHIL)
+                {
+                    fprintf(stderr, "praeparator: lexicon hospitis:"
+                        " %s\n", causa);
+                    redde ZEPHYRUM;
+                }
+                p->fons_posix     = compositum;
+                m_px              = (insignatus integer)m_compositi;
+                p->mensura_posix  = m_px;
+            }
+        }
         si (cfg->cum_posix || cfg->fons_plagulae != NIHIL)
         {
             character* compositum;

@@ -27,6 +27,9 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: HOSPES_MATHEMATICA (-lm extra macOS; machinula sin, sqrt,
+# pow... vocat - in Linux libm seorsum stat; in macOS vacuum)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 # radices inclusae ex aedile (vexilla_radices; numquam manu - ratchet
 # tools/radices_manu.tsv, vexilla_fumus VI)
@@ -83,6 +86,7 @@ CENSUS_BIN="$BUILD_DIR/census_nativus"
 source "$RADIX_DIR/tools/instrumentum_nectere.sh"
 instrumentum_nectere "$CENSUS_BIN" "$CENSUS_SRC" $obj_files \
     "$OFF_DIR"/instrumenta/*.h "$OFF_DIR"/instrumenta/principalia/*.h -- \
-    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$CENSUS_SRC" $obj_files || exit 1
+    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$CENSUS_SRC" $obj_files \
+    $HOSPES_MATHEMATICA || exit 1
 
 exec "$CENSUS_BIN" "$@"

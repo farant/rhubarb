@@ -17180,6 +17180,28 @@ _aed_ftell (
     redde VERUM;
 }
 
+/* ferror (M6 I.5): filum_octeti_legere post fread nullum eam vocat -
+ * via memoriae_processus_posix (/proc) in Linux, ergo omnis suita
+ * credo sub cursore */
+interior b32
+_aed_ferror (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "ferror: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)ferror(pl);
+    redde VERUM;
+}
+
 interior b32
 _aed_fgets (
        Machinula* m,
@@ -17813,6 +17835,38 @@ _aed_rmdir (
      * exacta (errno, valor int) - notatur supra */
     *fr = (i64)(s64)rmdir(
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    _errno_retro(m);
+    redde VERUM;
+}
+
+/* symlink (M6 I.6): scriptura - in sessione recusatur; via NOVA
+ * (argumentum secundum) in libro lectionum notatur */
+interior b32
+_aed_symlink (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, "symlink in sessione recusatum");
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[I]);
+    errno = ZEPHYRUM;
+    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: libc hospitis
+     * exacta (errno, valor int) - notatur supra */
+    *fr = (i64)(s64)symlink(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
     _errno_retro(m);
     redde VERUM;
 }
@@ -19255,6 +19309,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "fwrite", _aed_fwrite, NIHIL },
     { "fseek", _aed_fseek, NIHIL },
     { "ftell", _aed_ftell, NIHIL },
+    { "ferror", _aed_ferror, NIHIL },
     { "fgets", _aed_fgets, NIHIL },
     { "fputc", _aed_fputc, NIHIL },
     { "remove", _aed_remove, NIHIL },
@@ -19278,6 +19333,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "readdir", _aed_readdir, NIHIL },
     { "closedir", _aed_closedir, NIHIL },
     { "rmdir", _aed_rmdir, NIHIL },
+    { "symlink", _aed_symlink, NIHIL },
     { "setenv", _aed_setenv, NIHIL },
     { "unsetenv", _aed_unsetenv, NIHIL },
     /* M5b I.3: processus */

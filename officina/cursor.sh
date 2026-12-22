@@ -30,6 +30,9 @@ mkdir -p "$BUILD_DIR"
 
 # vexilla: tools/vexilla.sh (una sedes; LVII copiae olim, 2026-09-02)
 source "$RADIX_DIR/tools/vexilla.sh"
+# hospes: HOSPES_MATHEMATICA (-lm extra macOS; machinula sin, sqrt,
+# pow... vocat - in Linux libm seorsum stat; in macOS vacuum)
+source "$RADIX_DIR/tools/hospes.sh"
 declare -a GCC_FLAGS=("${VEXILLA_C89[@]}")
 if [ $CELER -eq 1 ]; then
     GCC_FLAGS+=("-O2" "-flto")
@@ -93,13 +96,19 @@ CURSOR_BIN="$BUILD_DIR/cursor"
 source "$RADIX_DIR/tools/instrumentum_nectere.sh"
 instrumentum_nectere "$CURSOR_BIN" "$CURSOR_SRC" $obj_files \
     "$OFF_DIR"/instrumenta/*.h "$OFF_DIR"/instrumenta/principalia/*.h -- \
-    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$CURSOR_SRC" $obj_files || exit 1
+    "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" "$CURSOR_SRC" $obj_files \
+    $HOSPES_MATHEMATICA || exit 1
 
 # -porta sine -nativa: effusio nativa suitarum INDICIS ex arbore
 # praesenti capitur (captare.sh -transitus) antequam cursor confert
 PORTA=0
 NATIVA_DATA=0
 INDEX="$OFF_DIR/probationes/fixa/cursor_transitus.txt"
+# index per hospitem (M6 I.7): Linux suum habet - ut cursor.c
+# (VIA_TRANSITUS_HOSPITIS)
+if [ "$HOSPES" = "linux" ]; then
+    INDEX="$OFF_DIR/probationes/fixa/cursor_transitus_linux.txt"
+fi
 PRIOR=""
 for arg in "$@"; do
     [ "$arg" = "-porta" ] && PORTA=1

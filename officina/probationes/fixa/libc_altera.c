@@ -9,10 +9,19 @@
  * probatio_officina_machinula currit). */
 
 #define HOROLOGIUM_VERUM     0
-#define HOROLOGIUM_MONOTONUM 6
 #define SCRIBERE_SOLUM 0x0001
+/* valores per hospitem: Darwin, aut Linux x86-64 sub HOSPES_LINUX
+ * (probatio demissionis ante fontem definit; aureum alterum
+ * libc_altera.linux.medulla) */
+#ifdef HOSPES_LINUX
+#define HOROLOGIUM_MONOTONUM 1
+#define CREARE         0x0040
+#define TRUNCARE       0x0200
+#else
+#define HOROLOGIUM_MONOTONUM 6
 #define CREARE         0x0200
 #define TRUNCARE       0x0400
+#endif
 #define ERROR_FOSSA    9
 #define ERROR_INVALIDUM 22
 #define CUSTOS         0x5a5a5a5a

@@ -2632,4 +2632,38 @@ silva_arbor_parsurae_aequales (
     SilvaArborComparatioModus  modus,
         SilvaArborDifferentia* differentia);
 
+/* ==================================================
+ * Host lexicon (silva/fontes/silva_lexicon_hospitis.h)
+ * ================================================== */
+
+/* The host this binary was built for: "macos", "linux", "windows". */
+const char*
+silva_lexicon_hospes_nativus (
+    void);
+
+/* Path of the host's supplement from the repository root
+ * ("silva/fontes/systema_linux.h"); NULL = the host has none (macos:
+ * the common text stands whole). */
+const char*
+silva_lexicon_hospitis_via (
+    const char* hospes);
+
+/* Compose the common system text (silva/fontes/systema_posix.h) with
+ * a host supplement, section by section, in the common text's order.
+ * A section matches by title (caput= or semper=) AND occurrence
+ * number. 'hospitis' NULL returns 'commune' itself. NULL = error,
+ * 'causa' names the section. '*nondum' receives the count of
+ * sections not yet examined (may be NULL). */
+const char*
+silva_lexicon_hospitis_componere (
+    SilvaPiscina* piscina,
+      const char* commune,
+    unsigned int  mensura_communis,
+      const char* hospitis,
+    unsigned int  mensura_hospitis,
+    unsigned int* mensura_out,
+    unsigned int* nondum,
+            char* causa,
+    unsigned int  capacitas_causae);
+
 #endif /* SILVA_H */

@@ -243,6 +243,18 @@
     <ingressus genus="fasciculus" via="tools/fontes_generare.sh"/>
     <exitus via="officina/legatus_fontes_generata.sh" provenientia="regeneratio"/>
   </actio>
+  <actio titulus="fragmentum_officina_lexicon" genus="generator" lectiones="verum">
+    <mandatum>
+      <verbum! (>./tools/fontes_generare.sh
+      <verbum! (>officina/lexicon_fontes_generata.sh
+      <verbum! (>officina/instrumenta/principalia/lexicon.c
+    </mandatum>
+    <vestigium via="build/fabrica/clausurae/officina__lexicon_fontes_generata"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="manifestum" via="build/aedilis/aedilis/manifestum.stml"/>
+    <ingressus genus="fasciculus" via="tools/fontes_generare.sh"/>
+    <exitus via="officina/lexicon_fontes_generata.sh" provenientia="regeneratio"/>
+  </actio>
   <actio titulus="fragmentum_officina_sonda" genus="generator" lectiones="verum">
     <mandatum>
       <verbum! (>./tools/fontes_generare.sh

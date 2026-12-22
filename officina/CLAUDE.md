@@ -185,9 +185,33 @@ When narrowing scope: name the deferred use case and the path back.
   probatio_officina_nativum.c (differential: interpreted, compile,
   again; classes AEQUALE / MACHINULA_STRICTIOR / DIFFERT). Limits and
   M5b: phase-log "M5 RELATIO".
+- THE SECOND HOST (M6 stage 1, 2026-12): the interpreter runs on
+  Linux x86-64 (Ubuntu 24.04 in WSL2); no native backend there yet.
+  What is per host, and where:
+  - link words and host name: tools/hospes.sh (`HOSPES`,
+    `HOSPES_NEXUS`, `HOSPES_MATHEMATICA`, ...); every launcher here
+    sources it.
+  - the system lexicon: systema_posix.h is the common (Darwin) text;
+    silva/fontes/systema_linux.h answers EVERY section of it (own
+    text, `eadem`, or `abest`); silva_lexicon_hospitis composes the
+    two. A new section in systema_posix.h needs an answer in the
+    Linux file or the load fails there. Certify on Ubuntu with
+    `./officina/auspex_posix.sh` under clang AND gcc.
+  - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
+    (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
+    NOT a house gate; run `./officina/cursor_porta.sh` on a Linux
+    checkout by hand.
+  - fixtures: `FIXURA_HOSPITIS` picks `*.linux.medulla` on Linux.
+  - credo tag `nativum` on a section = needs a native backend on
+    this host; off arm64 the runner omits it and COUNTS it
+    (`N praeteritae, M fractae, K omissae`).
+  State on Ubuntu: officina 19 pass / 0 red / 1 omitted; sweep 292 of
+  547 pass (Mac 293). Gaps and what stage 2 needs: phase-log "M6
+  gradus I — interpres in Linux: RELATIO".
 - ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
   1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)
-     if missing; certify with ./officina/auspex_posix.sh; log in
+     if missing (and its answer in systema_linux.h when the section
+     is new); certify with ./officina/auspex_posix.sh; log in
      silva/fontes/systema_posix.worklog.md;
   2. `_aed_<nomen>` in fontes/officina_machinula.c plus a row in the
      built-in table (third field: the host function for a PURE one

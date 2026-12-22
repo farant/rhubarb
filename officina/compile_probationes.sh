@@ -89,6 +89,29 @@ declare -a RADIX_FONTES=(
     "iter_directoria"
 )
 
+# HOSPES (tools/hospes.sh; officina M6 I.5): variantes plagularum per
+# hospitem - capita publica eadem, suffixum solum mutatur (_macos ->
+# _posix), ut tessera et briar. codificator_a64 ubique compilatur
+# (codificator purus est; nihil exsequitur).
+source "$RADIX_DIR/tools/hospes.sh"
+if [ "$HOSPES" != "macos" ]; then
+    RADIX_FONTES=("${RADIX_FONTES[@]/%_macos/_posix}")
+fi
+
+# TERGUM NATIVUM arm64 solum emittit (machinula_nativum_compilare extra
+# arm64 nominatim recusat). Extra arm64 (officina M6 I.5, decretum D2):
+#   - suita probatio_officina_nativum TOTA omittitur: codicem arm64
+#     ipsa in memoriam exsecutabilem ponit et in eum salit;
+#   - sectiones signo 'nativum' in suitis ceteris a credo omittuntur
+#     (CREDO_SIGNA_OMITTE), singulae nominatae.
+# Numquam tacite, numquam ut praeteritae numeratae: lineae OMISSA et
+# compendium separatum. In arm64 nihil horum agitur.
+NATIVUM_DEEST=0
+if [ "$HOSPES_MACHINA" != "arm64" ]; then
+    NATIVUM_DEEST=1
+    export CREDO_SIGNA_OMITTE="${CREDO_SIGNA_OMITTE:+$CREDO_SIGNA_OMITTE }nativum"
+fi
+
 FILTER="${1:-}"
 
 # NORMALIZATIO FILTRI (exemplar radicis): formae quas homo revera
@@ -190,11 +213,11 @@ for src in "$OFF_DIR"/fontes/*.c; do
     base="${src##*/}"; base="${base%.c}"
     _vocatio_addere "$src" "$BUILD_DIR/$base.o" "${INCLUDE_FLAGS[@]}"
 done
-ante="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+ante="$(hospes_inodi "$BUILD_DIR"/*.o)"
 if ! _cursor_plures_currere "$VOCATIONES"; then
     echo "FRACTA: obiecta (fons a clang supra nominatus)" ; exit 1
 fi
-post="$(stat -f '%i %N' "$BUILD_DIR"/*.o 2>/dev/null)"
+post="$(hospes_inodi "$BUILD_DIR"/*.o)"
 echo "  obiecta: $(grep -c . "$VOCATIONES") per bin/compilator, $(comm -13 <(echo "$ante" | sort) <(echo "$post" | sort) | grep -c .) mutata"
 
 # INDEX SYMBOLORUM (build/nexus.tsv) SANATUS ante probationes
@@ -214,9 +237,17 @@ fi
 # si signum nexus mutatum (tools/nexus_probationis.sh): olim omnis
 # probatio omni cursu compilata et nexa.
 total=0 ; passed=0 ; failed_names=""
+omissae=0 ; omissae_nomina="" ; sectiones_omissae=0
 for test_file in "$OFF_DIR"/probationes/probatio_*.c; do
     name="$(basename "$test_file" .c)"
     if [ -n "$FILTER" ] && [[ "$name" != *"$FILTER"* ]]; then
+        continue
+    fi
+    if [ "$NATIVUM_DEEST" -eq 1 ] && [ "$name" = "probatio_officina_nativum" ]; then
+        echo ""
+        echo "OMISSA: $name (hospes non arm64)"
+        omissae=$((omissae + 1))
+        omissae_nomina="$omissae_nomina $name"
         continue
     fi
     total=$((total + 1))
@@ -235,7 +266,17 @@ for test_file in "$OFF_DIR"/probationes/probatio_*.c; do
         failed_names="$failed_names $name"
         continue
     fi
-    if RHUBARB_RADIX="$RADIX_DIR" "$bin"; then
+    if [ "$NATIVUM_DEEST" -eq 1 ]; then
+        # sectiones a credo omissae numerantur (linea '--- OMISSA ...')
+        RHUBARB_RADIX="$RADIX_DIR" "$bin" | tee "$BUILD_DIR/$name.effusio"
+        codex="${PIPESTATUS[0]}"
+        n="$(grep -c '^--- OMISSA .* (signum nativum) ---$' "$BUILD_DIR/$name.effusio")"
+        sectiones_omissae=$((sectiones_omissae + n))
+    else
+        RHUBARB_RADIX="$RADIX_DIR" "$bin"
+        codex=$?
+    fi
+    if [ "$codex" -eq 0 ]; then
         passed=$((passed + 1))
     else
         failed_names="$failed_names $name"
@@ -246,6 +287,10 @@ shopt -u nullglob
 echo ""
 echo "========================================"
 echo "OFFICINA PROBATIONES: $passed/$total praeteritae"
+if [ "$NATIVUM_DEEST" -eq 1 ]; then
+    echo "OFFICINA OMISSAE (hospes non arm64): $omissae suitae ($(echo $omissae_nomina)), $sectiones_omissae sectiones signo 'nativum'"
+    echo "OFFICINA SUMMA: $passed praeteritae, $((total - passed)) fractae, $omissae omissae"
+fi
 if [ -n "$failed_names" ]; then
     echo "FRACTAE:$failed_names"
     exit 1

@@ -932,7 +932,10 @@ nomen structura CredoSectio {
                                             * lentus rete fenestra
                                             * repositorium gravis
                                             * (tectum memoriae
-                                            * CREDO_MEMORIA_GRAVIS_MB);
+                                            * CREDO_MEMORIA_GRAVIS_MB)
+                                            * nativum (tergum
+                                            * nativum in hospite
+                                            * poscit);
                                             * ignotum ->
                                             * suita FRACTA nominans.
                                             * CREDO_SIGNA_OMITTE="rete"

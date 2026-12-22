@@ -432,7 +432,10 @@ _texturam_metae (
           id<MTLTexture>  t;
 
     [d setUsage:MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead];
-    [d setStorageMode:legibilis ? MTLStorageModeManaged
+    /* communis, non 'Managed': in Apple Silicon idem est, et macOS
+     * XXVII 'Managed' vetat; meta communis sine synchronizatione
+     * legitur postquam mandata perfecta sunt */
+    [d setStorageMode:legibilis ? MTLStorageModeShared
         : MTLStorageModePrivate];
     t = [p->machina newTextureWithDescriptor:d];
     [t setLabel:_titulus(titulus)];
@@ -1204,15 +1207,11 @@ pictrix_quadrum_legere (
         redde FALSUM;
     }
     @autoreleasepool {
-        id<MTLBlitCommandEncoder> copia;
-
         /* mandata hactenus data perficiuntur, deinde meta legitur;
-         * quadrum in tabula mandatorum nova pergit */
+         * quadrum in tabula mandatorum nova pergit. Meta communis
+         * est (MTLStorageModeShared): synchronizatio non requiritur */
         _scriptorem_claudere(p);
         _mandata_incipere(p);
-        copia = [p->mandata blitCommandEncoder];
-        [copia synchronizeResource:p->meta];
-        [copia endEncoding];
         _mandata_mittere(p, VERUM);
         [p->meta getBytes:pixela
             bytesPerRow:(NSUInteger)p->latitudo * magnitudo(i32)

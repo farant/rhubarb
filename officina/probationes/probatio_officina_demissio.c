@@ -119,13 +119,17 @@ _demittere (
     redde demissio_currere(piscina, parsura, sem, _ch(titulus));
 }
 
+/* praefixum (aut NIHIL) ante fontem ponitur: '#define HOSPES_LINUX'
+ * variantem Linux fixurae eligit (M6 I.5) - ambo aurea in OMNI
+ * hospite pinguntur, quisque hospes suum currit */
 interior vacuum
-_plagulam_probare (
+_plagulam_probare_cum (
                Piscina* piscina,
           SilvaPiscina* piscina_silvae,
     constans character* via_fontis,
     constans character* via_aurei,
-    constans character* titulus)
+    constans character* titulus,
+    constans character* praefixum)
 {
             chorda fons = _plagulam_legere(piscina, via_fontis);
     MedullaModulus* modulus;
@@ -134,6 +138,23 @@ _plagulam_probare (
                i32  m;
 
     CREDO_VERUM (fons.mensura > ZEPHYRUM);
+    si (praefixum != NIHIL && fons.mensura > ZEPHYRUM)
+    {
+        memoriae_index  ante  = strlen(praefixum);
+             character* totum = (character*)piscina_allocare(piscina,
+                 ante + (memoriae_index)fons.mensura + I);
+
+        CREDO_NON_NIHIL (totum);
+        si (totum == NIHIL)
+        {
+            redde;
+        }
+        memcpy(totum, praefixum, ante);
+        memcpy(totum + ante, fons.datum, (memoriae_index)fons.mensura);
+        totum[ante + (memoriae_index)fons.mensura] = '\0';
+        fons.datum = (i8*)totum;
+        fons.mensura = (i32)ante + fons.mensura;
+    }
     modulus = _demittere(piscina, piscina_silvae, fons, titulus);
     CREDO_NON_NIHIL (modulus);
     si (modulus == NIHIL)
@@ -184,6 +205,18 @@ _plagulam_probare (
             CREDO_CHORDA_AEQUALIS (scriptura, aureum);
         }
     }
+}
+
+interior vacuum
+_plagulam_probare (
+               Piscina* piscina,
+          SilvaPiscina* piscina_silvae,
+    constans character* via_fontis,
+    constans character* via_aurei,
+    constans character* titulus)
+{
+    _plagulam_probare_cum(piscina, piscina_silvae, via_fontis,
+        via_aurei, titulus, NIHIL);
 }
 
 /* piscina silvae PROPRIA sectionis (olim una omnibus blocis) */
@@ -328,6 +361,37 @@ _aedificata_altera_probare (
         "officina/probationes/fixa/libc_altera.c",
         "officina/probationes/fixa/libc_altera.medulla",
         "libc_altera.c");
+}
+
+/* M6 I.5: variantes Linux earundem fixurarum (valores O_CREAT,
+ * O_NONBLOCK, EAGAIN, CLOCK_MONOTONIC Linux x86-64) - aurea
+ * *.linux.medulla, a probatio_officina_machinula in Linux cursa */
+interior vacuum
+_descriptores_linux_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare_cum(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/descriptores.c",
+        "officina/probationes/fixa/descriptores.linux.medulla",
+        "descriptores.c", "#define HOSPES_LINUX 1\n");
+}
+
+interior vacuum
+_aedificata_altera_linux_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare_cum(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/libc_altera.c",
+        "officina/probationes/fixa/libc_altera.linux.medulla",
+        "libc_altera.c", "#define HOSPES_LINUX 1\n");
 }
 
 /* M5b II.6b: fixura aedificati qsort (revocatio comparatoris) */
@@ -1003,6 +1067,14 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "demissionem: officina/probationes/fixa/libc_altera.c",
         _aedificata_altera_probare, _silvam_parare, _silvam_purgare,
             NIHIL,
+        NIHIL },
+    { "demissionem: fixa/descriptores.c (variante Linux)",
+        _descriptores_linux_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: fixa/libc_altera.c (variante Linux)",
+        _aedificata_altera_linux_probare, _silvam_parare,
+            _silvam_purgare, NIHIL,
         NIHIL },
     { "demissionem: officina/probationes/fixa/ordinatio.c",
         _ordinationem_probare, _silvam_parare, _silvam_purgare, NIHIL,
