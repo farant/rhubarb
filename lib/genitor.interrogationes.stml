@@ -179,7 +179,17 @@
       one height per cell, so overhangs cannot be walked under.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get an outcrop as one mesh instead of a pile of separate blocks?
+    <responsum symbolum="genitor_cautes solidum_addere solidum_sulcare solidum_atterere solidum_reticulum" via="lib/genitor_cautes.worklog.md">Use the generator "cautes" (genitor_cautes.h). It takes the
+      same joint cells and columns as "scopulus" but builds them in
+      a distance grid (solidum.h): the cells are merged into one
+      body, some joints are cut as V-shaped cracks that close in
+      places, the body is weathered (corners most, more at the
+      top), fresh breaks are cut afterwards, loose pieces are
+      dropped, and the surface is extracted once. The mesh has one
+      flat-coloured material and no texture coordinates; it is open
+      below ground.</responsum>
+  </interrogatio>
+
 </interrogationes>
-
-
-

@@ -170,6 +170,16 @@ a comparison with a reference photograph.
    the base, the tor and boulder-pile forms, collision with the
    mesh (the walker still treats it as one circle), climbing.
 
+   **Volume version BUILT 12-22, shape only** (generator `cautes`,
+   `lib/genitor_cautes.c` over `lib/solidum.c`): the same cells and
+   columns merged in a distance grid, with fallen-out face blocks,
+   debris at the foot, joints opened as cracks, weathering, fresh
+   breaks, and ONE mesh extracted. Flat colour, no texture: the
+   surface is the projected material of
+   `project-specs/materia-proiecta-spec.md` (approved by Fran
+   12-22, not built). NOT built: sharp breaks, per-vertex exposure,
+   collision and climbing that read the volume.
+
 5. **Surface weathering and growth masks (sections 10, 11).** Surface
    age, moisture, exposure, shelter computed on the finished mesh;
    fresh scars, rust at joints, dark water streaks, lichen types by
