@@ -148,6 +148,7 @@ groups as `a & (b == c)`.)
 |---|---|---|---|
 | `lege(t, c, uv)` | sample | `t.Sample(c, uv)` | `t.sample(c, uv)` |
 | `lege_gradu(t, c, uv, g)` | sample at a level | `t.SampleLevel(c, uv, g)` | `t.sample(c, uv, level(g))` |
+| `lege_derivatis(t, c, uv, d)` | sample with given screen derivatives of `uv` (`d.xy` along x, `d.zw` along y); usable inside a branch (added 12-22 for projected materials) | `t.SampleGrad(c, uv, d.xy, d.zw)` | `t.sample(c, uv, gradient2d(d.xy, d.zw))` |
 | `onera(t, p)` | read one pixel, level 0 | `t.Load(int3(p, 0))` | `t.read(uint2(p), 0)` |
 | `misce(a, b, t)` | linear mix | `lerp` | `mix` |
 | `satura(x)` | clamp to 0..1 | `saturate` | `saturate` |

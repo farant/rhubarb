@@ -427,7 +427,8 @@ _sectio_materiae (
     materiae[ZEPHYRUM].vis_normalium     = 0.5f;
     materiae[ZEPHYRUM].tabula_physica    =
         (i32)materiae[ZEPHYRUM].textura + I;
-    materiae[ZEPHYRUM].obscuratio          = 0.25f;
+    materiae[ZEPHYRUM].obscuratio  = 0.25f;
+    materiae[ZEPHYRUM].proiecta    = 1.5f;
     /* tractus I sine materia; nodus ultimus aqua */
     partes[I].materia               = -I;
     nodi[s.nodorum - I].signa       = STATUA_SIGNUM_AQUA
@@ -451,6 +452,8 @@ _sectio_materiae (
     CREDO_VERUM (_continet(c, g, "\"metallicRoughnessTexture\""));
     CREDO_VERUM (_continet(c, g, "\"occlusionTexture\""));
     CREDO_VERUM (_continet(c, g, "\"strength\":0.25"));
+    CREDO_VERUM (_continet(c, g,
+        "\"extras\":{\"projected\":1.5}"));
     CREDO_VERUM (_continet(c, g, "\"wrapS\":33071"));
     CREDO_VERUM (_continet(c, g, "\"wrapT\":33648"));
     CREDO_VERUM (_continet(c, g, "\"doubleSided\":true"));
@@ -473,6 +476,8 @@ _sectio_materiae (
     CREDO_AEQUALIS_I32 (lecta->materiae[I].tabula_normalium, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (lecta->materiae[I].tabula_physica, ZEPHYRUM);
     CREDO_VERUM (lecta->materiae[I].obscuratio == 0.0f);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].proiecta == 1.5f);
+    CREDO_VERUM (lecta->materiae[I].proiecta == 0.0f);
     CREDO_FALSUM (lecta->materiae[ZEPHYRUM].repetit_s);
     CREDO_VERUM (lecta->materiae[ZEPHYRUM].repetit_t);
     CREDO_FALSUM (lecta->materiae[ZEPHYRUM].speculat_s);

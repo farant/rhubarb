@@ -18,6 +18,14 @@ constans UmbratorInsita UMBRATOR_INSITAE[] = {
             UMBRATOR_FORMA_F2, UMBRATOR_FORMA_F32 },
         IV, UMBRATOR_CLASSIS_NULLA, UMBRATOR_FORMA_F4, FALSUM,
         "%1.SampleLevel(%2, %3, %4)", "%1.sample(%2, %3, level(%4))" },
+    /* derivatae datae: xy secundum x schermi, zw secundum y. In ramo
+     * condicionis licet, ubi 'lege' derivatas suas non habet */
+    { "lege_derivatis",
+        { UMBRATOR_FORMA_TEXTURA2, UMBRATOR_FORMA_CAPTOR,
+            UMBRATOR_FORMA_F2, UMBRATOR_FORMA_F4 },
+        IV, UMBRATOR_CLASSIS_NULLA, UMBRATOR_FORMA_F4, FALSUM,
+        "%1.SampleGrad(%2, %3, (%4).xy, (%4).zw)",
+        "%1.sample(%2, %3, gradient2d((%4).xy, (%4).zw))" },
     { "onera",
         { UMBRATOR_FORMA_TEXTURA2, UMBRATOR_FORMA_I2, F0, F0 },
         II, UMBRATOR_CLASSIS_NULLA, UMBRATOR_FORMA_F4, FALSUM,

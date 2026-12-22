@@ -3,6 +3,7 @@
 #include "genitor_scopulus.h"
 #include "granitum.h"
 #include "granitum_iuncturae.h"
+#include "granitum_superficies.h"
 #include "polyhedrum.h"
 #include "solidum.h"
 #include "statua_structor.h"
@@ -460,7 +461,6 @@ _gignere (
          StereometriaVector  summum;
          StereometriaVector* anguli;
                         s32  indices[GRANITUM_IUNCTURAE_ORDINES];
-                        f32  color[III];
                         f32  sepultura;
                         f32  gradus;
                         f32  rotunditas;
@@ -569,9 +569,35 @@ _gignere (
         piscina_destruere(labor);
         redde NIHIL;
     }
-    granitum_color_medius(v, color);
-    materia = statua_structor_materia(structor, color[ZEPHYRUM],
-        color[I], color[II], FALSUM);
+    /* superficies: tegula graniti (eadem ac molis) PROIECTA - per
+     * locum in statua lecta, quia reticulum coordinatas non habet.
+     * Tegula in unitatibus: pollices per XXIV */
+    {
+        GranitumSuperficiesPetitio superficies;
+                     TexturaGenita tabulae;
+
+        granitum_superficies_ordinaria(v, &superficies);
+        superficies.semen = petitio->semen;
+        si (!granitum_superficies_generare(&superficies, labor,
+            &tabulae))
+        {
+            piscina_destruere(labor);
+            redde NIHIL;
+        }
+        materia = statua_structor_materia_texturae(structor,
+            &tabulae.color);
+        si (   materia < ZEPHYRUM
+            || !statua_structor_tabulam_normalium(structor, materia,
+                &tabulae.normales, 1.0f)
+            || !statua_structor_tabulam_physicam(structor, materia,
+                &tabulae.physica, 1.0f)
+            || !statua_structor_materiam_proicere(structor, materia,
+                superficies.tegula / 24.0f))
+        {
+            piscina_destruere(labor);
+            redde NIHIL;
+        }
+    }
     per (k = ZEPHYRUM; k < triangula; k++)
     {
         StereometriaVector n = stereometria_normalizare(

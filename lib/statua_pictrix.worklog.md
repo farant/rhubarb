@@ -422,3 +422,45 @@ Spec: project-specs/materiae-spec.md (Fran approved the plan 12-21).
   Esc (arrows and tool-level keys still work).
 - Not tested: mips and repeat (maps in tests are one pixel, UVs in
   0..1); Metal behaviour of the sign logic beyond the Mac suite run.
+
+## 2026-12-22 - projected materials, step 1 (materia-proiecta-spec.md)
+
+A material with `proiecta > 0` is read by position in the model
+instead of by texture coordinates. What was not obvious:
+
+- **A branch needs explicit derivatives.** `lege` (Sample) inside an
+  `if` gets hoisted or flattened by the HLSL compiler, so every lit
+  pixel would pay nine samples. The shader language gained
+  `lege_derivatis(t, c, uv, d)` (SampleGrad / gradient2d); the
+  derivatives of the model position are taken once outside all
+  branches. The built-in table allows four arguments, so both
+  derivatives ride in one f4 (xy along screen x, zw along y); the
+  fourth argument's text is emitted twice, so keep it a plain variable.
+- **Planes are skipped under weight 0.02.** With the eighth power on
+  the face direction almost every pixel of a flat facet reads one
+  plane: three samples, not nine.
+- **v runs down on upright planes** (uv = (z, -y) and (x, -y)), so
+  "green of the relief map = up" holds on walls as it does for mapped
+  meshes. Relief reuses `relevum` with the projected derivatives, so
+  no tangent data is needed.
+- **Colour comes through the smooth sampler with mip levels** for a
+  projected material (the renderer uploads its colour texture like a
+  map). Ordinary materials still read the nearest texel at level 0.
+  Side effect: the sRGB-to-linear conversion is applied after
+  filtering, so it is slightly off between texels of very different
+  brightness.
+- **The model position is a new interpolated value** (`Vertex.situs`)
+  in every scene shader, since they share one vertex stage.
+- The ordinary three samples at the top of the pixel shader are still
+  taken for projected materials (their results are discarded).
+
+Not done: per-instance offset (two models continuing each other's
+grain), overlays and weights (spec steps 2-4), the CPU painter, a
+test of the physical map under projection, any measurement on Metal.
+
+Deliberate breakages, step 1 (Windows): 25 planted, 22 caught (one
+after an added assertion on the builder's repeat flags). NOT caught,
+no test added: the physical map ignored under projection; the z plane
+reading (x, z) instead of (x, -y) (the test texture has one row, so v
+does not matter); the projected colour texture uploaded without mip
+levels (quality only).

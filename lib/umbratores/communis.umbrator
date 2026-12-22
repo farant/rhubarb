@@ -24,7 +24,8 @@ truncus Propria : propria {
                          * w metallum */
     f4 involutio;
     f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
-                         * y obscuratio */
+                         * y obscuratio, z latus tegulae materiae
+                         * proiectae (0 = non proiecta) */
 }
 
 textura2 imago           : 0;
@@ -35,6 +36,7 @@ structura Vertex {
     f4 locus : positio;
     f3 oculi;
     f2 uv;
+    f3 situs;           /* locus in statua, ante instantiam */
 }
 
 vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
@@ -45,6 +47,7 @@ vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
     v.locus = quadrum.proiectio * o;
     v.oculi = o.xyz;
     v.uv    = uv;
+    v.situs = locus;
     redde v;
 }
 

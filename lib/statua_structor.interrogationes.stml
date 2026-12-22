@@ -16,4 +16,19 @@
       Statua accepts it.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I texture a mesh that has no texture coordinates (a mesh cut from a volume)?
+    <responsum symbolum="statua_structor_materiam_proicere StatuaMateria" via="project-specs/materia-proiecta-spec.md">Mark its material as projected:
+      statua_structor_materiam_proicere(structor, materia, tegula)
+      after adding the material and its maps. The card renderer
+      then ignores the mesh's texture coordinates and reads colour,
+      relief and physical maps by the point's position in the model,
+      from the three axis planes, blended by the face's direction;
+      tegula is the side of one tile in model units and the maps
+      repeat. The pattern stays fixed to the model when it is moved
+      or turned. The field is StatuaMateria.proiecta (0 = ordinary)
+      and it travels in a model file as extras.projected. The CPU
+      painter (statua_pictura) ignores it.</responsum>
+  </interrogatio>
+
 </interrogationes>

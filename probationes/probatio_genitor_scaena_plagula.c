@@ -424,11 +424,12 @@ _sectio_repositorium (
         "genitores/scopulus/mundi/scopuli.stml",
         "genitores/scopulus/mundi/rupes.stml",
         "genitores/cautes/mundi/cautes.stml",
+        "genitores/cautes/mundi/conway.stml",
         NIHIL
     };
     hic_manens constans i32 RES_MINIMAE[]  = { VI, VI, VI, III, III,
         VIII,
-                                                X, III, I, III };
+                                                X, III, I, III, II };
                     Piscina* piscina        = _piscina();
                         i32  k;
 

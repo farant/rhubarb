@@ -109,6 +109,13 @@ nomen structura {
                              * metallum), rubrum obscuratio */
     f32 obscuratio;           /* 0 .. 1: quantum rubrum tabulae lucem
                              * ambientem minuit; ZEPHYRUM = nihil */
+    /* MATERIA PROIECTA (project-specs/materia-proiecta-spec.md):
+     * ZEPHYRUM = non proiecta. Aliter latus tegulae in unitatibus
+     * statuae: textura et tabulae per LOCUM verticis in statua
+     * leguntur (ter, in planis axium, secundum faciem mixtae) et
+     * utrimque repetuntur; coordinatae texturae reticuli
+     * neglegantur. Pictor punctatus (statua_pictura) id neglegit */
+    f32 proiecta;
 } StatuaMateria;
 
 

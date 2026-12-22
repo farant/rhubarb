@@ -157,3 +157,20 @@ per shader line.
   step 1.
 - Terrain ground could use the same mechanism (rock meeting ground
   with no hard line). Not designed here.
+
+## 8. Built
+
+**Step 1 BUILT 2026-12-22** (P1 - P4, one layer, no weights):
+`StatuaMateria.proiecta` (tile side in model units, 0 = ordinary),
+`statua_structor_materiam_proicere`, model file field
+`extras.projected`, shader built-in `lege_derivatis`, the projected
+branch of `lib/umbratores/lucidus.umbrator`. The generator `cautes`
+carries the granite tile (512 px = 2 units) this way. Differences from
+the text above: the per-instance offset of P3 is not built; the blend
+power is fixed at 8 in the shader, not a material number; no new
+uniform field was needed (two unused numbers of the material block
+were free). Notes: lib/statua_pictrix.worklog.md.
+
+Seen in the first pictures (Conway, close): grain at true scale and
+continuous over edges; sloped faces near 45 degrees look smeared where
+two planes mix; repetition not yet judged on a large wall.

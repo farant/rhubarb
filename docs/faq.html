@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1985 questions in 472 units · quomodo 1046 · quid 284 · possumne 385 · cur 270</p>
+<p class="nota">1986 questions in 472 units · quomodo 1047 · quid 284 · possumne 385 · cur 270</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -419,7 +419,7 @@
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
 <li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">12</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
-<li><a href="#statua_structor">statua_structor</a> <span class="nota">1</span></li>
+<li><a href="#statua_structor">statua_structor</a> <span class="nota">2</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
 <li><a href="#statuae_quadrum">statuae_quadrum</a> <span class="nota">4</span></li>
 <li><a href="#statuae_repositorium">statuae_repositorium</a> <span class="nota">3</span></li>
@@ -5850,6 +5850,8 @@
 <ol class="quaestiones">
 <li id="statua_structor-1"><span class="status">quomodo</span>how do I build a model out of triangles in C code, without a model file?
 <div class="responsum">statua_structor_creare gives a builder. Add materials (statua_structor_materia with an sRGB colour, or statua_structor_materia_texturae with an Imago painted in code) and keep the index each returns. Add shapes: statua_structor_triangulum (give a point the face should turn away from, and the winding is fixed for you), statua_structor_tubus (a tapered tube between two points, for trunks and branches), statua_structor_gleba (a faceted blob, for foliage or rocks). statua_structor_finire returns a Statua with flat shading, one part per material used, in world units with the ground at y = 0. Everything that draws or stores a Statua accepts it.<br><span class="nota">symbolum <code>StatuaStructor</code> <code>statua_structor_creare</code> <code>statua_structor_materia</code> <code>statua_structor_materia_texturae</code> <code>statua_structor_triangulum</code> <code>statua_structor_tubus</code> <code>statua_structor_gleba</code> <code>statua_structor_finire</code></span></div></li>
+<li id="statua_structor-2"><span class="status">quomodo</span>how do I texture a mesh that has no texture coordinates (a mesh cut from a volume)?
+<div class="responsum">Mark its material as projected: statua_structor_materiam_proicere(structor, materia, tegula) after adding the material and its maps. The card renderer then ignores the mesh's texture coordinates and reads colour, relief and physical maps by the point's position in the model, from the three axis planes, blended by the face's direction; tegula is the side of one tile in model units and the maps repeat. The pattern stays fixed to the model when it is moved or turned. The field is StatuaMateria.proiecta (0 = ordinary) and it travels in a model file as extras.projected. The CPU painter (statua_pictura) ignores it.<br><span class="nota">symbolum <code>statua_structor_materiam_proicere</code> <code>StatuaMateria</code> · via <a href="../project-specs/materia-proiecta-spec.md"><code>project-specs/materia-proiecta-spec.md</code></a></span></div></li>
 </ol>
 
 <h2 id="statuae">statuae</h2>

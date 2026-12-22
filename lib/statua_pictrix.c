@@ -821,14 +821,17 @@ statua_pictrix_parare (
     per (k = ZEPHYRUM; k < statua->texturarum; k++)
     {
         /* tabula (relevum, asperitas) leniter legitur: gradus
-         * minores accipit; textura coloris pixelum proximum */
+         * minores accipit; textura coloris pixelum proximum, nisi
+         * materiae proiectae est (leniter et ea legitur) */
         b32 tabula = FALSUM;
         i32 m;
 
         per (m = ZEPHYRUM; m < statua->materiarum; m++)
         {
             si (   statua->materiae[m].tabula_normalium == k + I
-                || statua->materiae[m].tabula_physica   == k + I)
+                || statua->materiae[m].tabula_physica   == k + I
+                || (   statua->materiae[m].proiecta > 0.0f
+                    && statua->materiae[m].textura == (s32)k))
             {
                 tabula = VERUM;
             }
@@ -1060,6 +1063,14 @@ _pictionem_componere (
             ? PICTRIX_CAPTOR_LINEARIS_REPETENS
             : PICTRIX_CAPTOR_LINEARIS;
         pictio->captores[3] = pictio->captores[2];
+        /* materia proiecta: latus tegulae; umbrator tum per locum
+         * in statua legit, semper repetens */
+        si (materia->proiecta > 0.0f)
+        {
+            propria->tabulae[2] = materia->proiecta;
+            pictio->captores[2] = PICTRIX_CAPTOR_LINEARIS_REPETENS;
+            pictio->captores[3] = PICTRIX_CAPTOR_LINEARIS_REPETENS;
+        }
     }
     pictio->apparatus        = c->apparatus[facies];
     pictio->captores[0]      = PICTRIX_CAPTOR_PUNCTUM;

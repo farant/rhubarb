@@ -813,8 +813,8 @@ _sectio_praeparatio (
     ambae[I]         = b;
     basis            = pictrix_res_vivae(s.pictrix);
     /* novem apparatus statuarum, caelum, aqua, nebula, tonus,
-     * monstrator ordinis, duo trunci et duae copiae instantiarum; metae nondum
-     * creatae */
+     * monstrator ordinis, duo trunci et duae copiae instantiarum;
+     * metae nondum creatae */
     CREDO_AEQUALIS_I32(basis, XVIII);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
@@ -1716,6 +1716,170 @@ _sectio_tabulae (
 }
 
 /* caelum, transitus exstincti, metae monstratae */
+/* lineam mediam visus legit: quot transitus inter pixela obscura
+ * (infra 'imum') et clara (supra 'summum') sunt, et utrum pixelum
+ * primum non medium clarum fuerit. Fundus (niger, 0) non numeratur */
+interior i32
+_fasciae (
+    constans Scaena* s,
+                i32  imum,
+                i32  summum,
+                b32* prima_clara)
+{
+    i32 x;
+    i32 transitus  = ZEPHYRUM;
+    s32 status     = -I;
+
+    per (x = ZEPHYRUM; x < LATA; x++)
+    {
+        i32 v = _octetus(s, x, ALTA / II);
+        s32 novus;
+
+        si (v == ZEPHYRUM || (v >= imum && v <= summum))
+        {
+            perge;
+        }
+        novus = v > summum ? I : ZEPHYRUM;
+        si (status < ZEPHYRUM)
+        {
+            *prima_clara = novus == I;
+        }
+        alioquin si (novus != status)
+        {
+            transitus++;
+        }
+        status = novus;
+    }
+    redde transitus;
+}
+
+/* MATERIA PROIECTA (project-specs/materia-proiecta-spec.md).
+ * Quadratum erectum (-1 .. 1), textura II x I: pixelum sinistrum
+ * obscurum, dextrum clarum. Per coordinatas: sinistra obscura,
+ * transitus unus. Proiecta per locum x: u = x / tegula, repetens. */
+interior vacuum
+_sectio_proiecta (
+    CredoContextus* c)
+{
+    i8 pixela[VIII] = {
+        20, 20, 20, 255, 160, 160, 160, 255
+    };
+                  i8  normales[IV] = { 128, 204, 230, 255 };
+              Scaena  s;
+              Statua* q = _statuam_parare(c, I, Z_UNUM);
+       StatuaMateria* m = &q->materiae[ZEPHYRUM];
+        StatuaLocata* l;
+    StatuaPictrixLux  lux;
+        StatuaOculus  o;
+                 i32  medium;
+                 b32  clara = FALSUM;
+                 i32  x;
+  StereometriaMatrix  motus;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    q->texturae = (Imago*)_locus(c, II * magnitudo(Imago));
+    q->texturarum = II;
+    q->texturae[ZEPHYRUM].latitudo = II;
+    q->texturae[ZEPHYRUM].altitudo = I;
+    q->texturae[ZEPHYRUM].pixela = pixela;
+    q->texturae[I].latitudo = I;
+    q->texturae[I].altitudo = I;
+    q->texturae[I].pixela = normales;
+    m->textura = ZEPHYRUM;
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("per coordinatas: sinistra obscura, transitus unus");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), I);
+    CREDO_FALSUM(clara);
+
+    /* tegula II: u = x / II; x in [-1, 0) pixelum DEXTRUM texturae
+     * (u repetens 0.5 .. 1) - ordo versus, leniter lecta */
+    CREDO_GRADUS("proiecta, tegula II: sinistra clara, transitus unus");
+    m->proiecta = 2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), I);
+    CREDO_VERUM(clara);
+
+    CREDO_GRADUS("tegula I: quattuor fasciae; tegula dimidia: octo");
+    m->proiecta = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), III);
+    CREDO_FALSUM(clara);
+    m->proiecta = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), VII);
+
+    /* locus IN STATUA, non in mundo: statua dimidia tegula mota
+     * fascias secum fert (in mundo ordo verteretur) */
+    CREDO_GRADUS("statua mota fascias secum fert");
+    m->proiecta = 1.0f;
+    motus = stereometria_translatio(stereometria_vector(0.5f, 0.0f,
+        0.0f));
+    l = _locatas(c, &q, &motus, I, FALSUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), III);
+    CREDO_FALSUM(clara);
+    l = _locatas(c, &q, NIHIL, I, FALSUM);
+
+    /* relevum per proiectionem: viride sursum (y crescens) declinat,
+     * ut per coordinatas (sectio tabulae): 0.625 et 0.175 */
+    CREDO_GRADUS("relevum proiectum: viride sursum");
+    m->textura           = -I;
+    m->tabula_normalium  = II;
+    m->vis_normalium     = 1.0f;
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    o.lux = stereometria_vector(0.0f, 0.6f, 0.8f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere("    viride sursum %u", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.625f)));
+    o.lux = stereometria_vector(0.0f, -0.6f, 0.8f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    medium = MEDIUM(&s);
+    imprimere(", deorsum %u\n", medium);
+    CREDO_VERUM(_prope(medium, _relatum(&s, q, l, &o, &lux, 0.175f)));
+    m->tabula_normalium  = ZEPHYRUM;
+    m->textura           = ZEPHYRUM;
+    _colorare(q, ZEPHYRUM, 1.0f, 1.0f, 1.0f);
+    o.lux = stereometria_vector(0.0f, 0.0f, 1.0f);
+
+    /* PLANUM secundum faciem eligitur: quadratum in plano x = 0
+     * (per z et y extentum), instantia circa y versa ut oculum
+     * spectet. Planum x legit u = z: fasciae; planum z (u = x = 0)
+     * colorem unum daret */
+    CREDO_GRADUS("facies ad x versa per planum x legitur");
+    statua_pictrix_dimittere(s.sp, q);
+    per (x = ZEPHYRUM; x < IV; x++)
+    {
+        f32 t = q->positiones[x * III];
+
+        q->positiones[x * III]       = q->positiones[x * III + II];
+        q->positiones[x * III + II]  = t;
+    }
+    m->bilateralis  = VERUM;
+    m->proiecta     = 1.0f;
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    motus  = stereometria_rotatio_y(1.5707963f);
+    l      = _locatas(c, &q, &motus, I, FALSUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), III);
+    statua_pictrix_dimittere(s.sp, q);
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 interior vacuum
 _sectio_transitus (
     CredoContextus* c)
@@ -2603,6 +2767,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lucis", _sectio_lucis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },

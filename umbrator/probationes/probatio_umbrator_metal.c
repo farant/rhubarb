@@ -261,6 +261,8 @@ _omnia_probare (
     CREDO_NIHIL(strstr(t, "mul("));
     CREDO_NON_NIHIL(strstr(t, "tex.read(uint2(int2(uv)), 0).g"));
     CREDO_NON_NIHIL(strstr(t, "alt.sample(lin, uv, level(0.0)).r"));
+    CREDO_NON_NIHIL(strstr(t, "alt.sample(lin, v.uv, gradient2d("
+        "(v.col + c).xy, (v.col + c).zw))"));
     CREDO_NON_NIHIL(strstr(t, "tex.sample(cap, v.uv)"));
     CREDO_NON_NIHIL(strstr(t, "dfdx(v.unus) + dfdy(v.unus)"));
     CREDO_NON_NIHIL(strstr(t, "mix(c.rgb, q, saturate(s))"));

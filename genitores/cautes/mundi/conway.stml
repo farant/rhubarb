@@ -1,0 +1,5 @@
+<mundus titulus="carved outcrop of coarse pink granite (favourite conway), close to the start" latus="64" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="14" radius="3"/>
+  <res genitor="cautes" electum="conway" x="0" z="4" obstaculum="5" forma="2"/>
+  <res genitor="cautes" electum="conway" x="-16" z="-8" obstaculum="6" forma="3"><par titulus="erosio" valor="0.15"/><par titulus="latitudo" valor="5"/><par titulus="longitudo" valor="2"/><par titulus="altitudo" valor="4"/></res>
+</mundus>

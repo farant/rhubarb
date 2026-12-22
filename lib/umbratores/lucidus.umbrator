@@ -154,12 +154,26 @@ pixelum f4 pixela (Vertex v)
     f32 incidentia;
     f3  directa;
     f3  ambiens;
+    /* MATERIA PROIECTA (project-specs/materia-proiecta-spec.md):
+     * derivatae extra ramos sumuntur; in ramis lege_derivatis */
+    f3  oculi_x = derivata_x(v.oculi);
+    f3  oculi_y = derivata_y(v.oculi);
+    f3  situs = v.situs / maximum(propria.tabulae.z, 0.0001);
+    f3  situs_x = derivata_x(situs);
+    f3  situs_y = derivata_y(situs);
+    f3  pondera;
+    f3  color_mixtus = f3(0.0, 0.0, 0.0);
+    f3  normalis_mixta = f3(0.0, 0.0, 0.0);
+    f3  physica_mixta = f3(0.0, 0.0, 0.0);
+    f32 summa = 0.0;
+    f2  uv;
+    f4  d;
 
     si (propria.varia.y > 0.5)
     {
         redde f4(albedo * quadrum.sursum.w, 1.0);
     }
-    n = crux(derivata_y(v.oculi), derivata_x(v.oculi));
+    n = crux(oculi_y, oculi_x);
     m = mensura(n);
     si (m <= 0.0)
     {
@@ -172,10 +186,71 @@ pixelum f4 pixela (Vertex v)
     }
     /* umbra secundum faciem PLANAM quaeritur; lux secundum relevum */
     plana = n;
-    si (propria.tabulae.x > 0.0)
+    si (propria.tabulae.z > 0.0)
     {
-        n = relevum(n, derivata_x(v.oculi), derivata_y(v.oculi),
-            d1, d2, tn.rgb);
+        /* pondera planorum: normalis faciei in statua, potentia
+         * octava - facies fere semper planum unum legit. In planis
+         * erectis v ad y DECRESCENS est, ut summum imaginis sursum
+         * sit (viride tabulae normalium sursum declinat) */
+        pondera = crux(situs_y, situs_x);
+        pondera = pondera * pondera
+            / maximum(scalare(pondera, pondera), 0.000000000001);
+        pondera = pondera * pondera;
+        pondera = pondera * pondera;
+        pondera = pondera
+            / maximum(pondera.x + pondera.y + pondera.z, 0.000001);
+        si (pondera.x > 0.02)
+        {
+            uv = f2(situs.z, -situs.y);
+            d  = f4(situs_x.z, -situs_x.y, situs_y.z, -situs_y.y);
+            color_mixtus += in_lucem(lege_derivatis(imago, lenis, uv,
+                d).rgb) * pondera.x;
+            physica_mixta += lege_derivatis(tabula_physica, lenis, uv,
+                d).rgb * pondera.x;
+            normalis_mixta += (propria.tabulae.x > 0.0
+                ? relevum(plana, oculi_x, oculi_y, d.xy, d.zw,
+                    lege_derivatis(tabula_normalium, lenis, uv, d).rgb)
+                : plana) * pondera.x;
+            summa += pondera.x;
+        }
+        si (pondera.y > 0.02)
+        {
+            uv = situs.xz;
+            d  = f4(situs_x.xz, situs_y.xz);
+            color_mixtus += in_lucem(lege_derivatis(imago, lenis, uv,
+                d).rgb) * pondera.y;
+            physica_mixta += lege_derivatis(tabula_physica, lenis, uv,
+                d).rgb * pondera.y;
+            normalis_mixta += (propria.tabulae.x > 0.0
+                ? relevum(plana, oculi_x, oculi_y, d.xy, d.zw,
+                    lege_derivatis(tabula_normalium, lenis, uv, d).rgb)
+                : plana) * pondera.y;
+            summa += pondera.y;
+        }
+        si (pondera.z > 0.02)
+        {
+            uv = f2(situs.x, -situs.y);
+            d  = f4(situs_x.x, -situs_x.y, situs_y.x, -situs_y.y);
+            color_mixtus += in_lucem(lege_derivatis(imago, lenis, uv,
+                d).rgb) * pondera.z;
+            physica_mixta += lege_derivatis(tabula_physica, lenis, uv,
+                d).rgb * pondera.z;
+            normalis_mixta += (propria.tabulae.x > 0.0
+                ? relevum(plana, oculi_x, oculi_y, d.xy, d.zw,
+                    lege_derivatis(tabula_normalium, lenis, uv, d).rgb)
+                : plana) * pondera.z;
+            summa += pondera.z;
+        }
+        si (summa > 0.0)
+        {
+            albedo = color_mixtus / summa * propria.color.rgb;
+            tp     = f4(physica_mixta / summa, 1.0);
+            n      = norma(normalis_mixta);
+        }
+    }
+    alioquin si (propria.tabulae.x > 0.0)
+    {
+        n = relevum(n, oculi_x, oculi_y, d1, d2, tn.rgb);
     }
     incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;

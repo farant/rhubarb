@@ -298,6 +298,12 @@ _sectio_finire (
         materia.tabula_normalium  = ZEPHYRUM;
         materia.tabula_physica    = II;
         CREDO_FALSUM (statua_finire(s, c->piscina));
+        /* tegula materiae proiectae: non negativa */
+        materia.tabula_physica  = I;
+        materia.proiecta        = 2.0f;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.proiecta          = -1.0f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
     }
 
     /* circulus parentum */

@@ -67,6 +67,7 @@ pixelum f4 pixela (Vertex v)
         + onera(alt, i2(1, 2)).a;
     si (c.a < propria.pa.x) { excide; }
     redde c * v.col + lege_gradu(alt, lin, v.uv, 1.0)
+        + lege_derivatis(alt, lin, v.uv, v.col + c)
         + propria.pb * c;
 }
 pixelum vacuum excisor (Vertex v)

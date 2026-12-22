@@ -229,6 +229,25 @@ statua_structor_materiam_polire (
     redde VERUM;
 }
 
+b32
+statua_structor_materiam_proicere (
+    StatuaStructor* s,
+               s32  materia,
+               f32  tegula)
+{
+    si (   !s || materia < ZEPHYRUM || materia >= (s32)s->materiarum
+        || !(tegula > 0.0f) || tegula > 1.0e9f)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].proiecta    = tegula;
+    s->materiae[materia].repetit_s   = VERUM;
+    s->materiae[materia].repetit_t   = VERUM;
+    s->materiae[materia].speculat_s  = FALSUM;
+    s->materiae[materia].speculat_t  = FALSUM;
+    redde VERUM;
+}
+
 interior b32
 _locum_parare (
     StatuaStructor* s)

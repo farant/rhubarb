@@ -121,6 +121,24 @@ statua_structor_materiam_polire (
                f32  metallum);
 
 /*
+ * statua_structor_materiam_proicere - materiam iam additam
+ * PROIECTAM facere: textura et tabulae eius per locum in statua
+ * leguntur, non per coordinatas texturae (StatuaMateria.proiecta).
+ * Materia utrimque repetit.
+ *
+ * @tegula: latus tegulae in unitatibus statuae; maius ZEPHYRO et
+ *          finitum
+ *
+ * Redde: FALSUM si structor NIHIL, materia extra fines aut tegula
+ *        prava
+ */
+b32
+statua_structor_materiam_proicere (
+    StatuaStructor* s,
+               s32  materia,
+               f32  tegula);
+
+/*
  * statua_structor_triangulum - triangulum unum
  *
  * @intus: punctum a quo facies aversa esse debet

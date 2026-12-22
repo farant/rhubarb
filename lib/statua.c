@@ -362,7 +362,9 @@ _sana (
         si (   s->materiae[n].textura < -I
             || s->materiae[n].textura >= (s32)s->texturarum
             || s->materiae[n].tabula_normalium > s->texturarum
-            || s->materiae[n].tabula_physica > s->texturarum)
+            || s->materiae[n].tabula_physica > s->texturarum
+            || !(s->materiae[n].proiecta >= 0.0f)
+            || s->materiae[n].proiecta > 1.0e9f)
         {
             redde FALSUM;
         }

@@ -592,6 +592,14 @@ _materiae (
             json_objectum_ponere(j, "doubleSided",
                 json_boolean_creare(sc->piscina, VERUM));
         }
+        si (m->proiecta > 0.0f)
+        {
+            JsonValor* extra = json_objectum_creare(sc->piscina);
+
+            json_objectum_ponere(extra, "projected",
+                _realis(sc, m->proiecta));
+            json_objectum_ponere(j, "extras", extra);
+        }
         si (m->limen_alpha >= 0.0f)
         {
             json_objectum_ponere(j, "alphaMode",

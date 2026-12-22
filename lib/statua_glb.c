@@ -688,6 +688,14 @@ _materiam_legere (
             }
         }
     }
+    /* extras.projected: latus tegulae materiae proiectae. Forma alia
+     * aut numerus non positivus praeteritur (extras liberum est) */
+    si (   _numerus(json_objectum_capere(json_objectum_capere(j,
+               "extras"), "projected"), &x)
+        && _finitus((f32)x) && x > 0.0 && x <= 1.0e9)
+    {
+        m->proiecta = (f32)x;
+    }
     redde VERUM;
 }
 

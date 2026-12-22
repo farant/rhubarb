@@ -411,6 +411,7 @@ hic_manens constans character* constans FONS_OMNIA =
     "        + onera(alt, i2(1, 2)).a;\n"
     "    si (c.a < propria.pa.x) { excide; }\n"
     "    redde c * v.col + lege_gradu(alt, lin, v.uv, 1.0)\n"
+    "        + lege_derivatis(alt, lin, v.uv, v.col + c)\n"
     "        + propria.pb * c;\n"
     "}\n"
     "pixelum vacuum excisor (Vertex v)\n"
@@ -451,6 +452,8 @@ _omnia_probare (
     CREDO_NON_NIHIL(strstr(h, "r = - -r;"));
     CREDO_NON_NIHIL(strstr(h, "tex.Load(int3(int2(uv), 0)).g"));
     CREDO_NON_NIHIL(strstr(h, "alt.SampleLevel(lin, uv, 0.0).r"));
+    CREDO_NON_NIHIL(strstr(h, "alt.SampleGrad(lin, v.uv, "
+        "(v.col + c).xy, (v.col + c).zw)"));
     CREDO_NON_NIHIL(strstr(h, "r > 0.0 ? r : j > 0 ? 1.0 : 2.0;"));
     CREDO_NON_NIHIL(strstr(h, "for (i = -2; i <= 3; i++)"));
     CREDO_NON_NIHIL(strstr(h, "r -= 1.0; r *= 2.0; r /= 3.0;"));
