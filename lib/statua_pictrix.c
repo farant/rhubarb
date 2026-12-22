@@ -1068,6 +1068,7 @@ _pictionem_componere (
         si (materia->proiecta > 0.0f)
         {
             propria->tabulae[2] = materia->proiecta;
+            propria->tabulae[3] = materia->mixtio;
             pictio->captores[2] = PICTRIX_CAPTOR_LINEARIS_REPETENS;
             pictio->captores[3] = PICTRIX_CAPTOR_LINEARIS_REPETENS;
         }

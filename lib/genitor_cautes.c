@@ -29,6 +29,9 @@
 
 #define MAXIMUM  GENITOR_SCOPULUS_LATUS_MAXIMUM
 
+/* ratio lectionis maioris tegulae (non integra, ne congruant) */
+#define MIXTIO_MENSURARUM  5.3f
+
 #define RIVUS_LOCI       311u
 #define RIVUS_CAVI       331u
 #define RIVUS_IUNCTURAE  337u
@@ -592,7 +595,9 @@ _gignere (
             || !statua_structor_tabulam_physicam(structor, materia,
                 &tabulae.physica, 1.0f)
             || !statua_structor_materiam_proicere(structor, materia,
-                superficies.tegula / 24.0f))
+                superficies.tegula / 24.0f)
+            || !statua_structor_materiam_miscere(structor, materia,
+                MIXTIO_MENSURARUM))
         {
             piscina_destruere(labor);
             redde NIHIL;

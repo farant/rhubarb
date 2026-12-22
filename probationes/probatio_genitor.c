@@ -198,6 +198,16 @@ _sectio_structor (
     CREDO_FALSUM (statua_structor_materiam_proicere(s, -I, 1.0f));
     CREDO_FALSUM (statua_structor_materiam_proicere(NIHIL, rubra,
         1.0f));
+    /* mixtio mensurarum: materiae proiectae solum, ratio maior uno */
+    CREDO_FALSUM (statua_structor_materiam_miscere(s, rubra + I,
+        4.0f));
+    CREDO_VERUM (statua_structor_materiam_miscere(s, rubra, 4.5f));
+    CREDO_FALSUM (statua_structor_materiam_miscere(s, rubra, 1.0f));
+    CREDO_FALSUM (statua_structor_materiam_miscere(s, rubra,
+        2000.0f));
+    CREDO_FALSUM (statua_structor_materiam_miscere(s, III, 4.0f));
+    CREDO_FALSUM (statua_structor_materiam_miscere(NIHIL, rubra,
+        4.0f));
 
     /* intus SUB triangulo: normalis sursum, ordo verticum mutatur
      * (a b d normalem deorsum haberet) et coordinatae cum
@@ -235,6 +245,8 @@ _sectio_structor (
     CREDO_AEQUALIS_S32 (statua->partes[ZEPHYRUM].materia, rubra);
     /* materia proiecta: tegula data, utrimque repetens */
     CREDO_F32_PROXIMUS (statua->materiae[rubra].proiecta, 2.5f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (statua->materiae[rubra].mixtio, 4.5f,
         0.0001f);
     CREDO_VERUM (statua->materiae[rubra].repetit_s
         && statua->materiae[rubra].repetit_t);
@@ -2664,6 +2676,7 @@ _sectio_cautes (
      * (XLVIII pollices), utrimque repetens */
     CREDO_AEQUALIS_S32 ((s32)s->texturarum, III);
     CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].proiecta, 2.0f, 0.001f);
+    CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].mixtio, 5.3f, 0.001f);
     CREDO_VERUM (s->materiae[ZEPHYRUM].repetit_s
         && s->materiae[ZEPHYRUM].repetit_t);
     CREDO_VERUM (s->materiae[ZEPHYRUM].tabula_normalium > ZEPHYRUM

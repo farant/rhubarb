@@ -116,6 +116,12 @@ nomen structura {
      * utrimque repetuntur; coordinatae texturae reticuli
      * neglegantur. Pictor punctatus (statua_pictura) id neglegit */
     f32 proiecta;
+    /* MIXTIO MENSURARUM materiae proiectae: ZEPHYRUM = nulla.
+     * Aliter ratio (maior uno) lectionis alterius, maioris, eiusdem
+     * texturae coloris; strepitu lento in statua cum prima miscetur
+     * et tonus late variatur, ne tegula in muro magno repetita aut
+     * plana appareat. Sine proiecta nihil valet */
+    f32 mixtio;
 } StatuaMateria;
 
 

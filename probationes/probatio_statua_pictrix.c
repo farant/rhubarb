@@ -1753,6 +1753,30 @@ _fasciae (
     redde transitus;
 }
 
+/* amplitudo lineae mediae: octetus maximus minus minimus, fundo
+ * (0) praeterito */
+interior i32
+_amplitudo (
+    constans Scaena* s)
+{
+    i32 x;
+    i32 minimus = 255u;
+    i32 maximus = ZEPHYRUM;
+
+    per (x = ZEPHYRUM; x < LATA; x++)
+    {
+        i32 v = _octetus(s, x, ALTA / II);
+
+        si (v == ZEPHYRUM)
+        {
+            perge;
+        }
+        minimus = v < minimus ? v : minimus;
+        maximus = v > maximus ? v : maximus;
+    }
+    redde maximus > minimus ? maximus - minimus : ZEPHYRUM;
+}
+
 /* MATERIA PROIECTA (project-specs/materia-proiecta-spec.md).
  * Quadratum erectum (-1 .. 1), textura II x I: pixelum sinistrum
  * obscurum, dextrum clarum. Per coordinatas: sinistra obscura,
@@ -1774,6 +1798,9 @@ _sectio_proiecta (
                  i32  medium;
                  b32  clara = FALSUM;
                  i32  x;
+                 i32  tonus;
+                 i32  mixta;
+                 i32  sola;
   StereometriaMatrix  motus;
 
     si (!_scaenam(c, &s, C))
@@ -1875,6 +1902,40 @@ _sectio_proiecta (
     l      = _locatas(c, &q, &motus, I, FALSUM);
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(_fasciae(&s, L, 140u, &clara), III);
+
+    /* MIXTIO MENSURARUM. Tegula 0.0125: fasciae primae pixelo
+     * minores, color unus (gradus minores: statua cum proiecta
+     * parata est, ergo textura eos habet). Sine textura (grisea)
+     * solus TONUS variat; cum fasciis lectio MAIOR (tegula 0.2,
+     * fasciae plurium pixelorum) ubi strepitus eam admittit
+     * apparet, ergo amplitudo multo maior */
+    CREDO_GRADUS("mixtio mensurarum: tonus, deinde lectio maior");
+    m->proiecta = 0.0125f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sola       = _amplitudo(&s);
+    m->mixtio  = 16.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    mixta  = _amplitudo(&s);
+    x      = _fasciae(&s, 70u, 90u, &clara);
+    imprimere("    fasciae lectionis maioris %u\n", x);
+    /* fasciae lectionis maioris per planum QUOD FACIEM REGIT
+     * leguntur: planum aliud colorem unum daret, maculas paucas */
+    CREDO_VERUM(x >= VII);
+    m->textura = -I;
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    tonus      = _amplitudo(&s);
+    m->mixtio  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    imprimere("    amplitudo: sola %u, mixta %u, tonus %u, alba %u\n",
+        sola, mixta, tonus, _amplitudo(&s));
+    CREDO_AEQUALIS_I32(_amplitudo(&s), ZEPHYRUM);
+    CREDO_VERUM(sola <= XX);
+    CREDO_VERUM(tonus >= IV && tonus <= XL);
+    CREDO_VERUM(mixta >= tonus + XX);
+    CREDO_VERUM(sola + XX <= mixta);
+    m->textura = ZEPHYRUM;
+    _colorare(q, ZEPHYRUM, 1.0f, 1.0f, 1.0f);
     statua_pictrix_dimittere(s.sp, q);
     CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), ZEPHYRUM);
     _scaenam_claudere(&s);

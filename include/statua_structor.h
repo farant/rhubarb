@@ -139,6 +139,23 @@ statua_structor_materiam_proicere (
                f32  tegula);
 
 /*
+ * statua_structor_materiam_miscere - materiae iam PROIECTAE
+ * mixtionem mensurarum dare (StatuaMateria.mixtio): textura coloris
+ * iterum legitur, tegula @ratio maiore, et strepitu lento cum prima
+ * miscetur; tonus late variatur.
+ *
+ * @ratio: maior uno, non maior mille
+ *
+ * Redde: FALSUM si structor NIHIL, materia extra fines aut non
+ *        proiecta, aut ratio prava
+ */
+b32
+statua_structor_materiam_miscere (
+    StatuaStructor* s,
+               s32  materia,
+               f32  ratio);
+
+/*
  * statua_structor_triangulum - triangulum unum
  *
  * @intus: punctum a quo facies aversa esse debet

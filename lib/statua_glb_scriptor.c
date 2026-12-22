@@ -598,6 +598,11 @@ _materiae (
 
             json_objectum_ponere(extra, "projected",
                 _realis(sc, m->proiecta));
+            si (m->mixtio > 0.0f)
+            {
+                json_objectum_ponere(extra, "projected_mix",
+                    _realis(sc, m->mixtio));
+            }
             json_objectum_ponere(j, "extras", extra);
         }
         si (m->limen_alpha >= 0.0f)

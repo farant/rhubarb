@@ -28,7 +28,12 @@
       repeat. The pattern stays fixed to the model when it is moved
       or turned. The field is StatuaMateria.proiecta (0 = ordinary)
       and it travels in a model file as extras.projected. The CPU
-      painter (statua_pictura) ignores it.</responsum>
+      painter (statua_pictura) ignores it. To stop a tile from
+      reading flat or repeated on a large surface, add
+      statua_structor_materiam_miscere(structor, materia, ratio):
+      the colour is read a second time at a tile ratio times larger
+      and mixed in by a slow noise, and the tone varies broadly
+      (StatuaMateria.mixtio, extras.projected_mix).</responsum>
   </interrogatio>
 
 </interrogationes>

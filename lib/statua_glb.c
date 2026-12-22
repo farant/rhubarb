@@ -695,6 +695,13 @@ _materiam_legere (
         && _finitus((f32)x) && x > 0.0 && x <= 1.0e9)
     {
         m->proiecta = (f32)x;
+        /* extras.projected_mix: ratio mixtionis mensurarum */
+        si (   _numerus(json_objectum_capere(json_objectum_capere(j,
+                   "extras"), "projected_mix"), &x)
+            && _finitus((f32)x) && x > 1.0 && x <= 1000.0)
+        {
+            m->mixtio = (f32)x;
+        }
     }
     redde VERUM;
 }

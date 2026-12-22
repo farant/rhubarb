@@ -464,3 +464,28 @@ no test added: the physical map ignored under projection; the z plane
 reading (x, z) instead of (x, -y) (the test texture has one row, so v
 does not matter); the projected colour texture uploaded without mip
 levels (quality only).
+
+## 2026-12-22 - projected material, step 2: scale mixing
+
+A wide unworn wall (genitores/cautes/mundi/murus.stml) seen from far
+was one flat pale grey with step 1: the tile's mip levels average to
+its mean, so "repetition" showed as no variation at all. Step 2 adds
+`StatuaMateria.mixtio` (ratio of a second, larger reading of the same
+colour texture; `propria.tabulae.w` in the shader). The larger reading
+is one sample in the dominant plane, offset by (0.37, 0.61) so the two
+scales never line up, mixed by `strepitus` (3D value noise, hash
+without sine) of cell 0.5 x ratio tiles; tone is multiplied by
+0.86 + 0.19 n1 + 0.09 n2 with cells of 1 and 0.31 x ratio tiles.
+All inside the projected branch, derivatives explicit
+(`lege_derivatis`), so no sampling-in-branch problem.
+
+Test trap found: a model prepared (`statua_pictrix_parare`) BEFORE
+`proiecta` is set has a colour texture with no mip levels, so fine
+stripes alias instead of averaging. The mixing step of the test
+therefore runs after the re-preparation, and asserts the unmixed fine
+stripes are flat (this now catches "projected colour texture without
+mips", uncaught in step 1).
+
+Not done: relief and physical map at the larger scale; strengths as
+material numbers; the noise differs in the last bits between GPUs
+(float hash) - tests assert ranges, never exact pixels.

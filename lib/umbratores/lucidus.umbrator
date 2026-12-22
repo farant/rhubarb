@@ -23,6 +23,37 @@ f3 in_lucem (f3 c)
         limen(0.04045, c));
 }
 
+/* alea: numerus in [0, 1) ex puncto craticulae, sine sinu */
+f32 alea (f3 p)
+{
+    f3  q = p * 0.3183099 + f3(0.1, 0.1, 0.1);
+    f32 r;
+
+    q = (q - pavimentum(q)) * 17.0;
+    r = q.x * q.y * q.z * (q.x + q.y + q.z);
+    redde r - pavimentum(r);
+}
+
+/* strepitus: strepitus valoris in tribus dimensionibus, lenis,
+ * in [0, 1); cella una unitas */
+f32 strepitus (f3 p)
+{
+    f3 c = pavimentum(p);
+    f3 f = p - c;
+
+    f = f * f * (f3(3.0, 3.0, 3.0) - f * 2.0);
+    redde misce(
+        misce(
+            misce(alea(c), alea(c + f3(1.0, 0.0, 0.0)), f.x),
+            misce(alea(c + f3(0.0, 1.0, 0.0)),
+                alea(c + f3(1.0, 1.0, 0.0)), f.x), f.y),
+        misce(
+            misce(alea(c + f3(0.0, 0.0, 1.0)),
+                alea(c + f3(1.0, 0.0, 1.0)), f.x),
+            misce(alea(c + f3(0.0, 1.0, 1.0)),
+                alea(c + f3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+}
+
 f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
 {
     f3  p;
@@ -168,6 +199,9 @@ pixelum f4 pixela (Vertex v)
     f32 summa = 0.0;
     f2  uv;
     f4  d;
+    f32 ratio;
+    f32 maximus;
+    f3  magna;
 
     si (propria.varia.y > 0.5)
     {
@@ -246,6 +280,39 @@ pixelum f4 pixela (Vertex v)
             albedo = color_mixtus / summa * propria.color.rgb;
             tp     = f4(physica_mixta / summa, 1.0);
             n      = norma(normalis_mixta);
+        }
+        si (propria.tabulae.w > 0.0)
+        {
+            /* MIXTIO MENSURARUM: lectio altera coloris, tegula
+             * ratione maiore, SEMEL in plano quod faciem regit;
+             * strepitu lento cum prima miscetur (ad 0.6), et tonus
+             * duabus octavis late variatur (ad +-0.14) */
+            ratio   = propria.tabulae.w;
+            maximus = maximum(pondera.x, maximum(pondera.y, pondera.z));
+            si (pondera.x >= maximus)
+            {
+                uv = f2(situs.z, -situs.y);
+                d  = f4(situs_x.z, -situs_x.y, situs_y.z, -situs_y.y);
+            }
+            alioquin si (pondera.y >= maximus)
+            {
+                uv = situs.xz;
+                d  = f4(situs_x.xz, situs_y.xz);
+            }
+            alioquin
+            {
+                uv = f2(situs.x, -situs.y);
+                d  = f4(situs_x.x, -situs_x.y, situs_y.x, -situs_y.y);
+            }
+            magna = in_lucem(lege_derivatis(imago, lenis,
+                uv / ratio + f2(0.37, 0.61), d / ratio).rgb)
+                * propria.color.rgb;
+            albedo = misce(albedo, magna, 0.6 * satura(
+                (strepitus(situs / (ratio * 0.5)) - 0.3) * 2.5));
+            albedo = albedo * (0.86 + 0.19
+                * strepitus(situs / ratio + f3(11.3, 5.7, 2.9))
+                + 0.09 * strepitus(situs / (ratio * 0.31)
+                    + f3(3.1, 8.3, 6.7)));
         }
     }
     alioquin si (propria.tabulae.x > 0.0)

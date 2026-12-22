@@ -364,7 +364,11 @@ _sana (
             || s->materiae[n].tabula_normalium > s->texturarum
             || s->materiae[n].tabula_physica > s->texturarum
             || !(s->materiae[n].proiecta >= 0.0f)
-            || s->materiae[n].proiecta > 1.0e9f)
+            || s->materiae[n].proiecta > 1.0e9f
+            || !(s->materiae[n].mixtio >= 0.0f)
+            || s->materiae[n].mixtio > 1000.0f
+            || (   s->materiae[n].mixtio > 0.0f
+                && s->materiae[n].mixtio <= 1.0f))
         {
             redde FALSUM;
         }

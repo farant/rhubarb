@@ -174,3 +174,18 @@ were free). Notes: lib/statua_pictrix.worklog.md.
 Seen in the first pictures (Conway, close): grain at true scale and
 continuous over edges; sloped faces near 45 degrees look smeared where
 two planes mix; repetition not yet judged on a large wall.
+
+**Step 2 BUILT 2026-12-22** (P8, scale mixing): `StatuaMateria.mixtio`
+(0 = none; else the ratio, above 1, of a second and larger reading of
+the same colour texture), `statua_structor_materiam_miscere`, model
+file field `extras.projected_mix`. In the shader the larger reading is
+taken ONCE, in the plane that dominates the face, and mixed over the
+base by a slow value noise in model space (up to 0.6); the same noise
+at two slower scales varies the tone (about 0.86 to 1.14). The noise is
+computed in the shader (a hash without sine, eight corners), not read
+from a texture. `cautes` uses ratio 5.3. Differences from the text
+above: this is not a general overlay record, only one number; the
+larger reading takes colour only (no relief, no physical map); the
+strengths are fixed in the shader. Why the tone term: on a wide wall
+seen from far the 2-unit tile did not show as a repeat, it averaged to
+one flat grey - the missing thing was variation, not hidden seams.

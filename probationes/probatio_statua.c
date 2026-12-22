@@ -304,6 +304,14 @@ _sectio_finire (
         CREDO_VERUM (statua_finire(s, c->piscina));
         materia.proiecta          = -1.0f;
         CREDO_FALSUM (statua_finire(s, c->piscina));
+        /* mixtio mensurarum: nulla aut maior uno */
+        materia.proiecta  = 2.0f;
+        materia.mixtio    = 4.0f;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.mixtio = 0.5f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        materia.mixtio = -1.0f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
     }
 
     /* circulus parentum */

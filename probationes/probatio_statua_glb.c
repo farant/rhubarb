@@ -482,8 +482,8 @@ _sectio_approximata (
         "\"occlusionTexture\":{\"index\":0},\"pbrMetallicRoughness\":"
         "{\"metallicFactor\":0.5,"
         "\"metallicRoughnessTexture\":{\"index\":1}},"
-        "\"extras\":{\"projected\":4}},"
-        "{\"extras\":{\"projected\":-2}}],"
+        "\"extras\":{\"projected\":4,\"projected_mix\":6}},"
+        "{\"extras\":{\"projected\":-2,\"projected_mix\":6}}],"
         "\"textures\":[{\"source\":0},{\"source\":0}],"
         "\"images\":[{\"bufferView\":5}]", "{\"mesh\":0}", "",
         ",\"material\":0", "3", "", ""), c->piscina);
@@ -495,6 +495,10 @@ _sectio_approximata (
     CREDO_VERUM (m->repetit_s);
     /* extras.projected: latus tegulae; non positivum praeteritur */
     CREDO_F32_PROXIMUS (m->proiecta, 4.0f, EPSILON);
+    /* projected_mix: sine proiecta valida praeteritur */
+    CREDO_F32_PROXIMUS (m->mixtio, 6.0f, EPSILON);
+    CREDO_F32_PROXIMUS (f.statua->materiae[I].mixtio, 0.0f,
+        EPSILON);
     CREDO_F32_PROXIMUS (f.statua->materiae[I].proiecta, 0.0f,
         EPSILON);
     CREDO_AEQUALIS_I32 (f.statua->materiae[I].tabula_normalium,

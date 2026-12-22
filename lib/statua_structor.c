@@ -248,6 +248,22 @@ statua_structor_materiam_proicere (
     redde VERUM;
 }
 
+b32
+statua_structor_materiam_miscere (
+    StatuaStructor* s,
+               s32  materia,
+               f32  ratio)
+{
+    si (   !s || materia < ZEPHYRUM || materia >= (s32)s->materiarum
+        || !(s->materiae[materia].proiecta > 0.0f)
+        || !(ratio > 1.0f) || ratio > 1000.0f)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].mixtio = ratio;
+    redde VERUM;
+}
+
 interior b32
 _locum_parare (
     StatuaStructor* s)
