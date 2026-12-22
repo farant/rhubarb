@@ -66,7 +66,7 @@
 #include "pictrix.h"
 #include "pictrix_ordo.h"
 
-#define STATUA_PICTRIX_STATUAE_MAXIMAE   CCLVI
+#define STATUA_PICTRIX_STATUAE_MAXIMAE   DXII
 #define STATUA_PICTRIX_TEXTURAE_MAXIMAE  DXII
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem

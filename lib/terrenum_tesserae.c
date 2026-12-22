@@ -50,6 +50,8 @@ structura TerrenumTesserae {
         TerrenumRupesMateria  rupes;
                          b32  rupes_valet;
                          b32  vestita;
+    /* moles in tessera fenestrae structa: fenestra rescribenda */
+                         b32 fenestra_vetus;
 };
 
 s32
@@ -324,6 +326,96 @@ _struere (
     redde VERUM;
 }
 
+/* MOLES IN TABULAM GRESSUS: quaeque cella tesserae altitudinem
+ * summam molis super centrum suum accipit (si solum suum superat) et
+ * scandibilis fit - summa cellularum ambulantur, latera earum
+ * scanduntur (mundus_solum_murus: cella scandibilis plus quam gradu
+ * altior murus est). Triangulum in planum x z proicitur; erectum
+ * aream non habet et nihil scribit. Cella SOLIDA (truncus) manet.
+ * Una altitudo per cellam: sub tecto ambulari non potest. */
+#define MOLIS_EMINENTIA  0.05f
+
+interior vacuum
+_molem_in_gressum (
+                            Tessera* q,
+    constans TerrenumMolesReticulum* moles)
+{
+    f32 cella  = 1.0f / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    f32 x0     = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    f32 z0     = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < moles->triangula; k++)
+    {
+        constans StereometriaVector* a  = moles->anguli + k * III;
+        f32 a_x                         = a[ZEPHYRUM].x - x0;
+        f32 a_z                         = a[ZEPHYRUM].z - z0;
+        f32 b_x                         = a[I].x - x0;
+        f32 b_z                         = a[I].z - z0;
+        f32 c_x                         = a[II].x - x0;
+        f32 c_z                         = a[II].z - z0;
+        f32 area = (b_x - a_x) * (c_z - a_z) - (c_x - a_x) * (b_z
+            - a_z);
+        f32 minimum_x = a_x < b_x ? a_x : b_x;
+        f32 maximum_x = a_x > b_x ? a_x : b_x;
+        f32 minimum_z = a_z < b_z ? a_z : b_z;
+        f32 maximum_z = a_z > b_z ? a_z : b_z;
+        s32 i0;
+        s32 i1;
+        s32 j0;
+        s32 j1;
+        s32 i;
+        s32 j;
+
+        si (area > -1.0e-6f && area < 1.0e-6f)
+        {
+            perge;
+        }
+        minimum_x  = c_x < minimum_x ? c_x : minimum_x;
+        maximum_x  = c_x > maximum_x ? c_x : maximum_x;
+        minimum_z  = c_z < minimum_z ? c_z : minimum_z;
+        maximum_z  = c_z > maximum_z ? c_z : maximum_z;
+        i0         = (s32)floor((f64)(minimum_x / cella - 0.5f));
+        i1         = (s32)ceil((f64)(maximum_x / cella - 0.5f));
+        j0         = (s32)floor((f64)(minimum_z / cella - 0.5f));
+        j1         = (s32)ceil((f64)(maximum_z / cella - 0.5f));
+        i0         = i0 < ZEPHYRUM ? ZEPHYRUM : i0;
+        j0         = j0 < ZEPHYRUM ? ZEPHYRUM : j0;
+        i1         = i1 > (s32)CELLAE - I ? (s32)CELLAE - I : i1;
+        j1         = j1 > (s32)CELLAE - I ? (s32)CELLAE - I : j1;
+        per (j = j0; j <= j1; j++)
+        {
+            per (i = i0; i <= i1; i++)
+            {
+                           f32 px   = ((f32)i + 0.5f) * cella;
+                           f32 p_z  = ((f32)j + 0.5f) * cella;
+                           f32 u = ((b_x - px) * (c_z - p_z)
+                               - (c_x - px) * (b_z - p_z)) / area;
+                           f32 v = ((c_x - px) * (a_z - p_z)
+                               - (a_x - px) * (c_z - p_z)) / area;
+                           f32 w = 1.0f - u - v;
+                           f32 y;
+                memoriae_index c = (memoriae_index)j * CELLAE
+                    + (memoriae_index)i;
+
+                si (u < 0.0f || v < 0.0f || w < 0.0f)
+                {
+                    perge;
+                }
+                y = u * a[ZEPHYRUM].y + v * a[I].y + w * a[II].y;
+                si (   q->genera[c] == (i8)MUNDUS_SOLUM_SOLIDUM
+                    || y < q->altitudines[c] + MOLIS_EMINENTIA)
+                {
+                    perge;
+                }
+                q->genera[c]       = (i8)MUNDUS_SOLUM_GRESSIBILE;
+                q->altitudines[c]  = y;
+                q->scandibilia[c]  = I;
+            }
+        }
+    }
+}
+
 /* rupem vestitam tesserae vivae struere: reticulum (in piscina
  * laboris) in statuam vertitur, materia rupis si data est. Tessera
  * sine rupe aut defectus: moles NIHIL manet, nec iterum temptatur */
@@ -339,6 +431,7 @@ _molem_struere (
                    Piscina* labor;
                     Statua* statua = NIHIL;
                        s32  materia;
+                       i32  texturae = ZEPHYRUM;
                        i32  k;
 
     q->moles_tentata = VERUM;
@@ -404,6 +497,36 @@ _molem_struere (
         }
         statua = statua_structor_finire(structor);
     }
+    si (   statua && t->rupes_valet && t->rupes.color
+        && t->rupes.color->pixela && t->rupes.tegula > 0.0f)
+    {
+        texturae = statua->texturarum;
+    }
+    si (statua && texturae > ZEPHYRUM)
+    {
+        /* texturae COMMUNES: structor imagines transcripsit, sed
+         * pictor texturam per pixela agnoscit - omnes moles easdem
+         * tres imagines rupis monstrant, ergo tres texturae in
+         * machina, non tres per tesseram */
+        i32 j = ZEPHYRUM;
+
+        statua->texturae[j++] = *t->rupes.color;
+        si (   j < texturae && t->rupes.normales
+            && t->rupes.normales->pixela)
+        {
+            statua->texturae[j++] = *t->rupes.normales;
+        }
+        si (   j < texturae && t->rupes.physica
+            && t->rupes.physica->pixela)
+        {
+            statua->texturae[j++] = *t->rupes.physica;
+        }
+    }
+    si (statua)
+    {
+        _molem_in_gressum(q, &moles);
+        t->fenestra_vetus = VERUM;
+    }
     piscina_destruere(labor);
     si (!statua)
     {
@@ -436,20 +559,25 @@ _fenestram_curare (
     s32 d_z;
 
     si (   t->fenestra_valet && t->fenestra_tx == tx
-        && t->fenestra_t_z == t_z)
+        && t->fenestra_t_z == t_z && !t->fenestra_vetus)
     {
         redde;
     }
+    /* rupes vestitae: fenestra exspectat donec moles cuiusque
+     * tesserae suae temptata sit (ne solum sub pedibus mutetur) */
     per (d_z = -g; d_z <= g; d_z++)
     {
         per (dx = -g; dx <= g; dx++)
         {
-            si (!_invenire(t, tx + dx, t_z + d_z))
+            constans Tessera* q = _invenire(t, tx + dx, t_z + d_z);
+
+            si (!q || (t->vestita && !q->moles_tentata))
             {
                 redde;
             }
         }
     }
+    t->fenestra_vetus = FALSUM;
     per (d_z = -g; d_z <= g; d_z++)
     {
         per (dx = -g; dx <= g; dx++)
@@ -656,24 +784,45 @@ terrenum_tesserae_curare_circa (
         }
         structae++;
     }
-    /* rupes vestita: una per vocatum, et solum cum nulla tessera
-     * soli hoc vocatu structa est (solum prius); proxima primum */
-    si (t->vestita && structae == ZEPHYRUM)
+    /* rupes vestita: una per vocatum. Tessera FENESTRAE GRESSUS
+     * semper (persona sine ea ambulare non potest); ceterae solum cum
+     * nulla tessera soli hoc vocatu structa est (solum prius) */
+    si (t->vestita)
     {
-        Tessera* optima = NIHIL;
-            s32  minima = ZEPHYRUM;
+        Tessera* optima  = NIHIL;
+            s32  minima  = ZEPHYRUM;
+            s32  g_x     = terrenum_tesserae_index(gressus_x);
+            s32  g_z     = terrenum_tesserae_index(gressus_z);
 
+        /* tesserae fenestrae gressus primum (distantia a persona),
+         * deinde ceterae a medio picturae */
         per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
         {
             Tessera* q    = &t->tesserae[k];
                 s32  dx   = q->tx - tx;
                 s32  d_z  = q->t_z - t_z;
+                s32  d;
 
-            si (   q->vivit && !q->moles_tentata
-                && (!optima || dx * dx + d_z * d_z < minima))
+            si (!q->vivit || q->moles_tentata)
+            {
+                perge;
+            }
+            d = dx * dx + d_z * d_z + M;
+            si (_distantia(q->tx - g_x, q->t_z - g_z)
+                <= (s32)t->radius_gressus)
+            {
+                dx   = q->tx - g_x;
+                d_z  = q->t_z - g_z;
+                d    = dx * dx + d_z * d_z;
+            }
+            si (d >= M && structae > ZEPHYRUM)
+            {
+                perge;
+            }
+            si (!optima || d < minima)
             {
                 optima = q;
-                minima = dx * dx + d_z * d_z;
+                minima = d;
             }
         }
         si (optima)

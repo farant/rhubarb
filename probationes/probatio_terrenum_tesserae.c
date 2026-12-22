@@ -810,9 +810,15 @@ _sectio_vestitae (
                         i8  pixela[IV * IV * IV];
               StatuaLocata  locatae[TERRENUM_TESSERAE_MAXIMAE];
                    Auditor  auditor;
+          TerrenumTesserae* nuda;
+      constans MundusSolum* solum;
+      constans MundusSolum* solum_nudum;
                        i32  k;
                        i32  n;
                        i32  ante;
+                       i32  altiores  = ZEPHYRUM;
+                       i32  mali      = ZEPHYRUM;
+                       i32  alti      = ZEPHYRUM;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -852,11 +858,14 @@ _sectio_vestitae (
     terrenum_tesserae_dimissionem_ponere(t, _dimissio, &auditor);
     terrenum_tesserae_rupem_ponere(t, &rupes);
     terrenum_tesserae_vestitum_ponere(t, VERUM);
-    /* vocatus qui solum struit molem non struit */
+    /* vocatus primus: solum, et moles UNA (tesserae fenestrae) */
     CREDO_AEQUALIS_I32 (terrenum_tesserae_curare(t, -35.0f, -70.0f,
         IX), IX);
     terrenum_tesserae_numeri(t, &numeri);
-    CREDO_AEQUALIS_I32 (numeri.vestitae, ZEPHYRUM);
+    CREDO_VERUM (numeri.vestitae <= I);
+    /* fenestra gressus moles exspectat */
+    CREDO_VERUM (terrenum_tesserae_solum(t) == NIHIL);
+    CREDO_AEQUALIS_I32 (numeri.fenestrae, ZEPHYRUM);
     ante = ZEPHYRUM;
     per (k = ZEPHYRUM; k < XII; k++)
     {
@@ -883,12 +892,63 @@ _sectio_vestitae (
         CREDO_VERUM (locatae[k].statua->partium >= I);
         /* materia rupis data: tegula proiecta */
         CREDO_AEQUALIS_I32 (locatae[k].statua->texturarum, I);
+        /* imago COMMUNIS, non transcripta: una textura in machina */
+        CREDO_VERUM (locatae[k].statua->texturae[ZEPHYRUM].pixela
+            == color.pixela);
         CREDO_VERUM (locatae[k].statua->materiae[ZEPHYRUM].proiecta
             > 0.0f);
     }
     /* tesserae soli non mutatae */
     CREDO_AEQUALIS_I32 (terrenum_tesserae_locatas(t, locatae,
         TERRENUM_TESSERAE_MAXIMAE), IX);
+
+    CREDO_GRADUS("moles in tabula gressus: summa ambulantur");
+    CREDO_AEQUALIS_I32 (numeri.fenestrae, I);
+    solum = terrenum_tesserae_solum(t);
+    CREDO_NECESSE (solum != NIHIL);
+    nuda = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (nuda != NIHIL);
+    (vacuum)terrenum_tesserae_curare(nuda, -35.0f, -70.0f, IX);
+    solum_nudum = terrenum_tesserae_solum(nuda);
+    CREDO_NECESSE (solum_nudum != NIHIL);
+    CREDO_AEQUALIS_I32 (solum->latitudo, solum_nudum->latitudo);
+    CREDO_F32_PROXIMUS (solum->origo_x, solum_nudum->origo_x, 0.001f);
+    per (k = ZEPHYRUM; k < solum->latitudo * solum->altitudo; k++)
+    {
+        f32 d = solum->altitudines[k] - solum_nudum->altitudines[k];
+
+        si (d == 0.0f)
+        {
+            /* cella non mutata: omnia eadem */
+            si (   solum->genera[k]      != solum_nudum->genera[k]
+                || solum->scandibilia[k] != solum_nudum->scandibilia[k])
+            {
+                mali++;
+            }
+            perge;
+        }
+        altiores++;
+        si (d > 2.0f)
+        {
+            alti++;
+        }
+        /* cella mutata: altior, gressibilis, scandibilis, numquam
+         * truncus arboris; non altior quam rupes alta tota
+         * (ter novem) */
+        si (   d < 0.05f || !solum->scandibilia[k]
+            || solum->genera[k]       != (i8)MUNDUS_SOLUM_GRESSIBILE
+            || solum_nudum->genera[k] == (i8)MUNDUS_SOLUM_SOLIDUM
+            || d > 28.0f)
+        {
+            mali++;
+        }
+    }
+    printf("    cellae a mole elevatae %u (plus II unitatibus %u)\n",
+        (insignatus)altiores, (insignatus)alti);
+    CREDO_VERUM (altiores > M);
+    CREDO_VERUM (alti > C);
+    CREDO_AEQUALIS_I32 (mali, ZEPHYRUM);
+    terrenum_tesserae_destruere(nuda);
 
     CREDO_GRADUS("dimissio statuam molis quoque nuntiat");
     ante = numeri.vestitae;
@@ -897,6 +957,22 @@ _sectio_vestitae (
     CREDO_AEQUALIS_I32 (auditor.sine_statua, ZEPHYRUM);
     terrenum_tesserae_numeri(t, &numeri);
     CREDO_AEQUALIS_I32 (numeri.vestitae, ZEPHYRUM);
+
+    CREDO_GRADUS("moles fenestrae ante solum longinquum");
+    /* radius picturae II (XXV tesserae), una tessera soli per
+     * vocatum: post XX vocatus solum nondum totum est, sed fenestra
+     * gressus (IX tesserae cum molibus temptatis) iam scripta */
+    t = terrenum_tesserae_creare(&r, II, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    terrenum_tesserae_vestitum_ponere(t, VERUM);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, I);
+    }
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.vivae, XX);
+    CREDO_VERUM (terrenum_tesserae_solum(t) != NIHIL);
+    terrenum_tesserae_destruere(t);
 
     CREDO_GRADUS("sine materia: color unus");
     t = terrenum_tesserae_creare(&r, I, I, piscina);

@@ -766,6 +766,7 @@ _terrenum_parare (
     TerrenumRegio regio = terrenum_regio((i32)optiones->terrenum,
         optiones->plaga);
     MundusSolum* solum;
+            i32  k;
 
     /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
@@ -787,6 +788,14 @@ _terrenum_parare (
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
         (f32)optiones->initium_x, (f32)optiones->initium_z, IX);
     solum = terrenum_tesserae_solum(cursus->tesserae);
+    /* rupes vestitae: fenestra gressus moles tesserarum suarum
+     * exspectat (una per vocatum) */
+    per (k = ZEPHYRUM; !solum && k < XXXII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(cursus->tesserae,
+            (f32)optiones->initium_x, (f32)optiones->initium_z, I);
+        solum = terrenum_tesserae_solum(cursus->tesserae);
+    }
     /* meta tormenti extra fenestram gressus iacere potest */
     mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
         _solum_procul, cursus->tesserae);

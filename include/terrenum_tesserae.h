@@ -105,15 +105,21 @@ terrenum_tesserae_rupem_ponere (
 /*
  * terrenum_tesserae_vestitum_ponere - rupes VESTITAE (terrenum_moles.h)
  *
- * Cum VERUM, terrenum_tesserae_curare quoque vocatu quo nullam
- * tesseram soli struxit UNI tesserae vivae (proximae primum) molem
- * rupis struit: statuam alteram, materia rupis (terrenum_tesserae_
- * rupem_ponere) si data est. Structio lenta est (centena
- * millisecunda): una per quadrum. Tessera sine rupe molem non habet.
- * Dimissio pro statua molis quoque vocatur.
+ * Cum VERUM, terrenum_tesserae_curare quoque vocatu UNI tesserae
+ * vivae molem rupis struit: statuam alteram, materia rupis
+ * (terrenum_tesserae_rupem_ponere) si data est. Tesserae FENESTRAE
+ * GRESSUS primum et quovis vocatu; ceterae (proxima primum) solum
+ * vocatu quo nulla tessera soli structa est. Structio lenta est
+ * (centena millisecunda): una per quadrum. Tessera sine rupe molem
+ * non habet. Dimissio pro statua molis quoque vocatur.
  *
- * NONDUM: tabula gressus molem nescit (corpus per eam transit et
- * parietem soli post eam scandit).
+ * TABULA GRESSUS molem novit: cella super quam moles solum superat
+ * altitudinem summam molis accipit et scandibilis fit (summa
+ * cellularum ambulantur, latera scanduntur). Una altitudo per
+ * cellam: sub tecto ambulari non potest. FENESTRA GRESSUS ergo non
+ * scribitur donec moles cuiusque tesserae suae temptata est:
+ * terrenum_tesserae_solum NIHIL reddit per vocatus primos (vocans
+ * curare iteret).
  */
 vacuum
 terrenum_tesserae_vestitum_ponere (

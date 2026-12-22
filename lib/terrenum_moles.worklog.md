@@ -195,3 +195,60 @@ is flush with it; none seen in two pictures); weathering weights and
 snow on the cladding; flat facet normals only.
 
 Deliberate breakages of the store's part: 6 of 6 caught.
+
+## 2026-12-22 (night, later) - rock in the walk table
+
+Fran, after trying `-vestita`: "visually there can be a ledge with
+the cladding but the character will fall through it instead of
+walking on it". Fix in the chunk store (`_molem_in_gressum`): each
+rock triangle is projected onto the chunk's walk cells (0.25 units);
+a cell whose centre lies under rock higher than its ground takes the
+rock's top height and becomes climbable. Block tops are then walked,
+and block sides are walls to the existing wall query (a climbable
+cell more than a step higher). Tree trunks stay solid. One height
+per cell, so no walking under an overhang (Fran accepted that
+earlier).
+
+Consequences in the store: the walk window is not written until the
+rock of each of its chunks has been tried, so `terrenum_tesserae_
+solum` is NIHIL for the first calls; rock for window chunks is built
+on any call (before far ground), the rest only on calls that built
+no ground. The walker repeats `curare` at start until the table
+exists.
+
+First attempt had the window chunks wait for ALL ground (121 chunks
+at radius 5): the walker refused to start ("solum generatum parari
+non potest").
+
+Measured in the test place (seed 7, nine chunks around -35 -70):
+22,738 of 147,456 cells raised, 12,489 by more than 2 units.
+
+NOT VERIFIED: nobody has walked or climbed on the blocks yet - the
+table is tested against a bare one, the body is not. Not done: the
+terrain wall under a block stays climbable where it shows; blocks'
+undersides are ignored; the cannon's landing query still answers
+from the generator (ground height, not rock).
+
+Deliberate breakages: 6, all caught (one only after a test was
+added for window-first order).
+
+## 2026-12-22 (night, last) - character switching broke with cladding
+
+Fran: with `-vestita`, switching character "most of the time ...
+doesn't work and you just end up with no character at all". Cause
+(by reading, then fixed; the switch itself was NOT replayed by me):
+the model builder copies each texture image, and the renderer knows
+a texture by its pixels' address, so every rock model brought three
+new GPU textures. About 100 clad chunks filled the renderer's 512
+texture slots; a newly switched character then got none and was not
+drawn. Also ground plus rock can reach 338 models against a limit
+of 256.
+
+Fix: after the builder finishes, the rock model's texture entries
+are pointed at the shared rock images (three GPU textures for all
+rock); `STATUA_PICTRIX_STATUAE_MAXIMAE` 256 -> 512.
+
+Memory: Fran's long session showed 1.3 - 3 GB in the task list; my
+40-second standing run after the fix shows 410 MB. Whether memory
+still grows while walking (chunks dropped and rebuilt) is NOT
+measured.
