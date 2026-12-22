@@ -467,3 +467,33 @@ note stays, so the fusor count is unchanged in meaning.
 "inscriptiones"); demissio sections for the golden and "imago
 statica incompleta" (two readers halt by name, a third function is
 untouched, a non-null base is not an offset).
+
+## 2026-12-22 - `long` gets its slot width from the type's size (M6 II.3)
+
+`_typus_medullae` mapped `long` / `unsigned long` to 64-bit slots by
+name. It now reads `typus->magnitudo_octetorum` (silva's host record,
+M6 II.1): 4 bytes gives S32 / I32, otherwise S64 / I64. The same change
+in `officina_indicium.c` `_tag_de_typo`. Nothing else needed touching:
+all 36 callers go through this one table, and layout, `sizeof`,
+literal types and conversions already come from silva's typing. The
+remaining S64 / I64 constants in the file are addresses and scaled
+indexes, which stay 64-bit on every host.
+
+Before the change, under the Windows record: struct layout, array
+stride and the mixed-sign comparison were ALREADY right (silva), while
+wrapping at 32 bits, the store width, the lowered text and the debug
+tag were wrong (7 red checks). Suite:
+probationes/probatio_officina_forma_hospitis.c (13 programs under
+"windows", "macos", "linux" and the default record).
+
+Limits, stated so nobody trusts more than was shown:
+- a forced record on another host is sound for lowering and plain
+  computation only. Built-ins that write through a `long*` (sscanf
+  "%ld") use the HOST's long. The tools always use the build host for
+  both record and C89 header, so they agree by construction; only the
+  suite forces a record, and its programs include no header.
+- nothing here has run on real Windows (officina does not build under
+  cl yet).
+- `long double` stays a 64-bit float slot everywhere. Right on the Mac
+  and on Windows (8 bytes there, certified in II.2); wrong on Linux
+  (16). Left named by Fran's word, question 01MA5Y794SXAB33V6A4J0P5WD3.

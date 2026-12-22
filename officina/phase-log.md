@@ -8319,3 +8319,18 @@ on the Mac, since officina does not build under cl yet). Mac: silva
 examen-corpus gates green. Not yet run: Ubuntu officina suite and
 Linux cursor gate with the new Linux values (after the commit).
 Details and traps: silva/fontes/silva_lexicon_hospitis.worklog.md.
+
+## 2026-12-22 - M6 II.3: lowering and the debug table read the size
+
+INTENTIO: no table in officina maps `long` to a width by name (plan-2
+Task 3). Fran's word on the plan's one choice: `long double` stays a
+named gap (Windows has none; the fix needs an 80-bit float in the
+machine).
+
+RELATIO: done; two small edits (`_typus_medullae`,
+`_tag_de_typo`). Detail and limits in
+officina/fontes/officina_demissio.worklog.md. New suite
+probatio_officina_forma_hospitis: 360 checks, red first (7 under the
+Windows record). Mac: officina 21/21, cursor gate 229/229, census
+88.2%. Not yet run: Ubuntu (after the commit). Nothing runs on real
+Windows yet.

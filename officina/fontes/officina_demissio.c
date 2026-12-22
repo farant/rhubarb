@@ -301,8 +301,15 @@ _typus_medullae (
                 casus PRIMITIVUM_BREVIS_INSIGNATUM:   redde MEDULLA_TYPUS_I16;
                 casus PRIMITIVUM_INTEGER:             redde MEDULLA_TYPUS_S32;
                 casus PRIMITIVUM_INTEGER_INSIGNATUM:  redde MEDULLA_TYPUS_I32;
-                casus PRIMITIVUM_LONGUS:              redde MEDULLA_TYPUS_S64;
-                casus PRIMITIVUM_LONGUS_INSIGNATUM:   redde MEDULLA_TYPUS_I64;
+                /* longus: latitudo ex MAGNITUDINE typi (forma
+                 * hospitis silvae; Windows x64 IV octeti), non ex
+                 * nomine (M6 II.3) */
+                casus PRIMITIVUM_LONGUS:
+                    redde (typus->magnitudo_octetorum == IV)
+                        ? MEDULLA_TYPUS_S32 : MEDULLA_TYPUS_S64;
+                casus PRIMITIVUM_LONGUS_INSIGNATUM:
+                    redde (typus->magnitudo_octetorum == IV)
+                        ? MEDULLA_TYPUS_I32 : MEDULLA_TYPUS_I64;
                 casus PRIMITIVUM_LONGUS_LONGUS:       redde MEDULLA_TYPUS_S64;
                 casus PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM:
                     redde MEDULLA_TYPUS_I64;
