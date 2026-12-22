@@ -202,3 +202,49 @@ face; grabbing after a dash or from a cannon flight; the gamepad
 the clip was not checked against that path. The body hangs half a
 unit or more from the wall face (its radius) and the clip was not
 adjusted for it.
+
+## 2026-12-22 - climbing a wall that leans (terrain cliffs)
+
+Fran, on the first terrain cliffs: "i think there might be some
+climbing issues going forward doesn't go up".
+
+Cause. The wall query took the wall's top (`MundusMurus.summum`) from
+the climbable cell nearest the body, or one cell beyond. That is right
+for an outcrop, whose climbable cells all hold the rock's top height.
+A terrain cliff is a height field: its face rises across several
+cells, so the nearest cell is the foot of the slope, the "top" came
+out about one unit above the feet, the hand limit (top minus
+`MUNDUS_MANUS`) was already reached, and the body hung.
+
+Three changes:
+
+1. `mundus_solum_murus` marches on from the nearest cell along the
+   wall's inward direction, a quarter unit at a time for up to 4
+   units, while each climbable cell is at least 0.2 higher than the
+   last. A non-climbable cell just above the end of the rise (no more
+   than 2.5 higher) is the ledge and becomes the top. A vertical wall
+   (cells of equal height, ground behind) comes out as before.
+2. A climbing body follows the wall: if the nearest wall cell is
+   farther than radius + 0.3 it moves in, at climbing speed at most,
+   where `mundus_solum_patet` allows. Without it the hands lose a
+   face that leans back one unit over nine.
+3. When the wall query fails within one unit below the hand limit
+   (the last face cells are no longer 0.75 above the feet), the body
+   tries to pull up onto the ledge before it lets go.
+
+Also in the generator: ledges between steps of a cliff are at least
+`TERRENUM_RUPIS_CREPIDO` (3 units) wide. With thresholds 0.02 apart
+they could be half a unit wide: too narrow for the standing test
+(radius 0.5), so there was nowhere to pull up onto.
+
+Tests: probatio_mundus "scansio" (hand-made leaning face 0 -> 9 over
+one unit, flat top: top reported as 9, body ends standing at 9);
+probatio_terrenum_tesserae "rupes" (a body finds a standing spot
+facing a generated cliff, grips, climbs and stands on top: 6.72 ->
+14.91 on seed 2).
+
+Not done: climbing DOWN a leaning face ends as soon as the feet meet
+the slope under the body (it then stands on the steep face); a tree
+or rock on a ledge can still block the pull-up straight ahead; a
+steep face with no flatter cell above it within 4 units has no ledge
+to find; the numbers (0.2, 2.5, 4, 0.3, 1.0, 3.0) are Claude's.

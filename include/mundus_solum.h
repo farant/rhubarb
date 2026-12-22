@@ -266,7 +266,9 @@ nomen structura {
  * MUNDUS_MURI_SPATIUM a centro corporis iacet. Normalis: contra
  * summam directionum ad eas cellas (murus rectus: perpendicularis).
  * Summum: altitudo cellae paulo ultra proximam secundum normalem
- * (crepido supra murum), aut proximae ipsius.
+ * (crepido supra murum), aut proximae ipsius. MURUS INCLINATUS
+ * (facies per cellas plures ascendens): summum est finis ascensus
+ * secundum normalem, usque ad IV unitates ultra.
  *
  * @directio_x, @directio_z: quo corpus tendit; murus valet solum si
  *     versus eam iacet (angulus inter directionem et murum minor LX

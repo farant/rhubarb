@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1987 questions in 472 units · quomodo 1048 · quid 284 · possumne 385 · cur 270</p>
+<p class="nota">1990 questions in 472 units · quomodo 1050 · quid 284 · possumne 385 · cur 271</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -441,9 +441,9 @@
 <li><a href="#tempestivum">tempestivum</a> <span class="nota">3</span></li>
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
-<li><a href="#terrenum">terrenum</a> <span class="nota">3</span></li>
+<li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
-<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">3</span></li>
+<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">5</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
 <li><a href="#testa">testa</a> <span class="nota">3</span></li>
@@ -6192,6 +6192,8 @@
 <div class="responsum">The plane is cut into cells TERRENUM_CELLA units wide and each cell holds at most one thing. Call terrenum_res_cellae(&amp;regio, cx, cz, &amp;res) for every cell of the area; VERUM means res holds a thing: its kind (tree, rock, reed, flower), position and scale. Its height is terrenum_altitudo at that position.<br><span class="nota">symbolum <code>terrenum_res_cellae</code> <code>TerrenumRes</code> <code>TERRENUM_CELLA</code></span></div></li>
 <li id="terrenum-3"><span class="status">quid</span>what is a recipe, a biome and a micro-biome in the terrain generator?
 <div class="responsum">A TerrenumFormula (recipe) holds every number of the generator, which things grow and the ground colours. The biome of a region picks its main recipe. A TerrenumMinor (micro-biome) is an area inside the region with its own recipe, a noise mask and a height window; a region has up to TERRENUM_MINORES_MAXIMAE. Heights and colours are mixed by the mask weights; things come from the recipe with the largest weight. terrenum_pondera returns those weights at a point.<br><span class="nota">symbolum <code>TerrenumFormula</code> <code>TerrenumRegio</code> <code>TerrenumMinor</code> <code>terrenum_pondera</code></span></div></li>
+<li id="terrenum-4"><span class="status">quomodo</span>how do I give a biome cliffs, or take them away?
+<div class="responsum">Each TerrenumFormula has TERRENUM_RUPIUM_GENERA kinds of cliff band in rupes[]. Set unda (wavelength of the band's own noise field), altitudo (height of one step), limen (-1 .. 1: higher means less plateau), ordines (how many steps) and intervallum (how far apart the steps' thresholds are: 0.2 leaves wide plateaus, 0.02 narrow ledges that pinch out into one wall). altitudo 0 or the whole entry zeroed means no cliffs of that kind. The pine biome has low ones (6 units) and tall ones (three steps of 9); the marsh has none.<br><span class="nota">symbolum <code>TerrenumRupes</code> <code>TerrenumFormula</code> <code>TERRENUM_RUPIUM_GENERA</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_statua">terrenum_statua</h2>
@@ -6210,6 +6212,10 @@
 <div class="responsum">Register a function with terrenum_tesserae_dimissionem_ponere(t, f, ctx). It is called with the chunk's Statua just before the chunk's memory is freed, so the model is still readable: call statua_pictrix_dimittere there. terrenum_tesserae_destruere calls it for every live chunk, so destroy the store before the renderer.<br><span class="nota">symbolum <code>terrenum_tesserae_dimissionem_ponere</code> <code>TerrenumTesseraeDimissio</code></span></div></li>
 <li id="terrenum_tesserae-3"><span class="status">cur</span>why does the walk height on generated chunks differ slightly from terrenum_altitudo?
 <div class="responsum">The chunk's walk table holds the height of the DRAWN ground face at each cell centre, so the character stands on what is drawn. The generator is asked only at face corners (one per unit); between them the flat triangle is used, which differs from the generator's curved surface by a little. It also cut the chunk build time: asking the generator per cell was a third of it.<br><span class="nota">symbolum <code>terrenum_tesserae_solum</code> <code>TERRENUM_TESSERAE_CELLAE</code></span></div></li>
+<li id="terrenum_tesserae-4"><span class="status">quomodo</span>how do I put a rock material on the cliff faces of generated chunks?
+<div class="responsum">Fill a TerrenumRupesMateria (colour image, optional normal and physical maps, tegula = tile size in world units, mixtio = the ratio of the second, larger reading or 0) and call terrenum_tesserae_rupem_ponere(t, &amp;rupes) before the first terrenum_tesserae_curare. Chunks built afterwards give their steep faces (material XII) that tile as a projected material. The images are not copied: keep them alive as long as the store. NIHIL takes the material away again. bin/ambulator -terrenum does this with the granite tile.<br><span class="nota">symbolum <code>terrenum_tesserae_rupem_ponere</code> <code>TerrenumRupesMateria</code></span></div></li>
+<li id="terrenum_tesserae-5"><span class="status">cur</span>why can the character climb a terrain cliff but not an ordinary steep slope?
+<div class="responsum">The chunk's walk table marks a cell climbable (MundusSolum scandibilia) only where the drawn ground face rises at least TERRENUM_RUPIS_CLIVUS units per unit. Those are the same faces that are drawn as rock, so what looks like rock is what can be gripped.<br><span class="nota">symbolum <code>terrenum_tesserae_solum</code> <code>TERRENUM_RUPIS_CLIVUS</code></span></div></li>
 </ol>
 
 <h2 id="tessellatio">tessellatio</h2>

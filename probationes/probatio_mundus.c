@@ -1314,6 +1314,43 @@ _scaena_muri (
     redde s;
 }
 
+/* murum scaenae INCLINARE: tabula nova in qua facies per 'cellae'
+ * cellas ab x = 5 ab 0 ad 'altitudo' ascendit (scandibilis) et ultra
+ * eam planities eiusdem altitudinis iacet (non scandibilis). Scaena
+ * tabulam novam accipit. Redde: tabula */
+interior constans MundusSolum*
+_murum_inclinare (
+    CredoContextus* c,
+            Scaena* s,
+               s32  cellae,
+               f32  altitudo)
+{
+    MundusSolum* t = (MundusSolum*)piscina_allocare(c->piscina,
+        magnitudo(MundusSolum));
+            s32 i;
+            s32 k;
+
+    memcpy(t, s->mundus.solum, magnitudo(*t));
+    t->altitudines  = (f32*)piscina_allocare(c->piscina,
+        XL * XL * magnitudo(f32));
+    t->scandibilia  = (i8*)piscina_allocare(c->piscina, XL * XL);
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        per (i = ZEPHYRUM; i < XL; i++)
+        {
+            b32 facies = i >= XX && i < XX + cellae;
+
+            t->altitudines[k * XL + i] = i < XX ? 0.0f
+                : facies ? altitudo * ((f32)(i - XX) + 0.5f)
+                    / (f32)cellae
+                : altitudo;
+            t->scandibilia[k * XL + i] = (i8)facies;
+        }
+    }
+    s->mundus.solum = t;
+    redde t;
+}
+
 /* versus murum salire bulla tenta, donec corpus murum prehendit aut
  * 'gradus' gradus transierunt. Redde: gradus quo prehendit, aut -1 */
 interior s32
@@ -1552,6 +1589,48 @@ _sectio_scansio (
     /* inde ambulat ut in solo */
     _currere(s, XXX, 1.0f / 60.0f);
     CREDO_F32_PROXIMUS (p->y, 8.0f, 0.0001f);
+    CREDO_VERUM (p->x > 7.0f);
+
+    /* MURUS INCLINATUS (rupes terrae): facies per quattuor cellas
+     * (unitatem unam) ab 0 ad IX ascendit, scandibilis; ultra eam
+     * planities IX non scandibilis. Corpus totam faciem scandit,
+     * murum recedentem sequitur et in planitie stat */
+    s = _scaena_muri(c, 9.0f, XX, 0.0f, 10.0f, VERUM);
+    p = &s->corpus;
+    {
+                 MundusMurus  murus;
+        constans MundusSolum* t = _murum_inclinare(c, s, IV, 9.0f);
+
+        /* summum: planities supra faciem, non cella faciei proxima */
+        CREDO_VERUM (mundus_solum_murus(t, 4.6f, 5.0f,
+            MUNDUS_CORPORIS_RADIUS, 0.0f, 1.0f, 0.0f, &murus));
+        CREDO_F32_PROXIMUS (murus.summum, 9.0f, 0.0001f);
+    }
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    per (k = ZEPHYRUM; k < DCCC && (p->scandit || p->in_aere); k++)
+    {
+        mundus_gradi(&s->mundus, 1.0f / 60.0f);
+    }
+    CREDO_FALSUM (p->scandit);
+    CREDO_FALSUM (p->in_aere);
+    CREDO_F32_PROXIMUS (p->y, 9.0f, 0.0001f);
+    CREDO_VERUM (p->x > 6.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_QUIES);
+
+    /* MURUS LENIUS INCLINATUS: facies per VIII cellas (duas
+     * unitates) ab 0 ad IX ascendit. Corpus murum recedentem SEQUI
+     * debet: loco manens cellas satis altas mox non attingit */
+    s = _scaena_muri(c, 9.0f, XX, 0.0f, 10.0f, VERUM);
+    p = &s->corpus;
+    (vacuum)_murum_inclinare(c, s, VIII, 9.0f);
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    per (k = ZEPHYRUM; k < DCCC && (p->scandit || p->in_aere); k++)
+    {
+        mundus_gradi(&s->mundus, 1.0f / 60.0f);
+    }
+    CREDO_FALSUM (p->scandit);
+    CREDO_FALSUM (p->in_aere);
+    CREDO_F32_PROXIMUS (p->y, 9.0f, 0.0001f);
     CREDO_VERUM (p->x > 7.0f);
 
     /* MURUS TENUIS (cella una): in summo stari non potest - corpus

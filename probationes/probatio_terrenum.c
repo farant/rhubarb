@@ -13,7 +13,9 @@
 #include "mundus_solum.h"
 #include "terrenum.h"
 #include "terrenum_statua.h"
+#include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 interior f32
 _absolutum (
@@ -142,6 +144,14 @@ _sectio_continuitas (
                   f32 saltus  = 0.0f;
                   i32 k;
 
+        /* rupes saltus de industria sunt (sectio rupes): hic terra
+         * sine eis */
+        memset(r.formula.rupes, ZEPHYRUM, magnitudo(r.formula.rupes));
+        per (k = ZEPHYRUM; k < r.minorum_numerus; k++)
+        {
+            memset(r.minores[k].formula.rupes, ZEPHYRUM,
+                magnitudo(r.minores[k].formula.rupes));
+        }
         /* linea obliqua per regionem totam, passu 0.05 */
         per (k = ZEPHYRUM; k < 6000U; k++)
         {
@@ -490,6 +500,439 @@ _sectio_statua (
     piscina_destruere(piscina);
 }
 
+
+    /* ==================================================
+     * RUPES: fasciae praeruptae et regula faciei
+     * ================================================== */
+
+/* formulas regionis sine rupibus */
+interior vacuum
+_sine_rupibus (
+    TerrenumRegio* r)
+{
+    i32 k;
+
+    memset(r->formula.rupes, ZEPHYRUM, magnitudo(r->formula.rupes));
+    per (k = ZEPHYRUM; k < r->minorum_numerus; k++)
+    {
+        memset(r->minores[k].formula.rupes, ZEPHYRUM,
+            magnitudo(r->minores[k].formula.rupes));
+    }
+}
+
+/* quot costae craticulae (passu I, secundum x) in quadrato lateris
+ * dati saltum saltem 'limen' habent; *maximus: saltus maximus */
+interior i32
+_saltus_numerare (
+    constans TerrenumRegio* r,
+                       i32  latus,
+                       f32  limen,
+                       f32* maximus)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 x;
+    i32 z;
+
+    *maximus = 0.0f;
+    per (z = ZEPHYRUM; z < latus; z += II)
+    {
+        f32 prior = terrenum_altitudo(r, 0.0f, (f32)z);
+
+        per (x = I; x < latus; x++)
+        {
+            f32 h = terrenum_altitudo(r, (f32)x, (f32)z);
+            f32 d = _absolutum(h - prior);
+
+            si (d >= limen)
+            {
+                numerus++;
+            }
+            si (d > *maximus)
+            {
+                *maximus = d;
+            }
+            prior = h;
+        }
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_rupes (
+    CredoContextus* c)
+{
+    TerrenumRegio pinetum  = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio nudum    = pinetum;
+    TerrenumRegio humile   = pinetum;
+    TerrenumRegio palus    = terrenum_regio(II, TERRENUM_PLAGA_PALUS);
+              f32 maximus;
+              f32 g_x;
+              f32 g_z;
+              i32 n;
+
+    (vacuum)c;
+    CREDO_GRADUS("regula faciei: diagonalis minoris discriminis");
+    /* pares: a - c */
+    CREDO_VERUM (terrenum_faciei_diagonalis(0.0f, 0.0f, 0.0f, 0.0f));
+    CREDO_VERUM (terrenum_faciei_diagonalis(1.0f, 5.0f, 2.0f, 9.0f));
+    CREDO_FALSUM (terrenum_faciei_diagonalis(1.0f, 2.0f, 7.0f, 3.0f));
+    /* anguli redduntur, utraque diagonali */
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 5.0f, 2.0f, 9.0f,
+        0.0f, 0.0f, NIHIL, NIHIL), 1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 5.0f, 2.0f, 9.0f,
+        1.0f, 0.0f, NIHIL, NIHIL), 5.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 5.0f, 2.0f, 9.0f,
+        1.0f, 1.0f, NIHIL, NIHIL), 2.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 5.0f, 2.0f, 9.0f,
+        0.0f, 1.0f, NIHIL, NIHIL), 9.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 2.0f, 7.0f, 3.0f,
+        0.0f, 0.0f, NIHIL, NIHIL), 1.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 2.0f, 7.0f, 3.0f,
+        1.0f, 0.0f, NIHIL, NIHIL), 2.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 2.0f, 7.0f, 3.0f,
+        1.0f, 1.0f, NIHIL, NIHIL), 7.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 2.0f, 7.0f, 3.0f,
+        0.0f, 1.0f, NIHIL, NIHIL), 3.0f, 0.0001f);
+    /* medium in diagonali electa iacet */
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 5.0f, 2.0f, 9.0f,
+        0.5f, 0.5f, NIHIL, NIHIL), 1.5f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(1.0f, 2.0f, 7.0f, 3.0f,
+        0.5f, 0.5f, NIHIL, NIHIL), 2.5f, 0.0001f);
+    /* angulus unus altus: triangulum eius solum ascendit, alterum
+     * planum manet */
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(0.0f, 0.0f, 6.0f, 0.0f,
+        0.25f, 0.25f, &g_x, &g_z), 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (g_x * g_x + g_z * g_z, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (terrenum_faciei_altitudo(0.0f, 0.0f, 6.0f, 0.0f,
+        0.75f, 0.75f, &g_x, &g_z), 3.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (g_x, 6.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (g_z, 6.0f, 0.0001f);
+    /* paries rectus: facies plana, declivitas utrimque eadem */
+    (vacuum)terrenum_faciei_altitudo(0.0f, 0.0f, 6.0f, 6.0f, 0.75f,
+        0.25f, &g_x, &g_z);
+    CREDO_F32_PROXIMUS (g_x, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (g_z, 6.0f, 0.0001f);
+    (vacuum)terrenum_faciei_altitudo(0.0f, 0.0f, 6.0f, 6.0f, 0.25f,
+        0.75f, &g_x, &g_z);
+    CREDO_F32_PROXIMUS (g_x, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (g_z, 6.0f, 0.0001f);
+
+    CREDO_GRADUS("pinetum rupes habet, palus non, pinetum nudum non");
+    _sine_rupibus(&nudum);
+    n = _saltus_numerare(&pinetum, CCCLXXXIV, 5.0f, &maximus);
+    printf("    rupes: pinetum costae %u, saltus maximus %.2f\n", n,
+        (f64)maximus);
+    CREDO_VERUM (n > L);
+    /* gradus alti SEPARATI sunt (intervallum): costa una gradum unum
+     * novem unitatum cum humili fere transit, non tres simul */
+    CREDO_VERUM (maximus < 20.0f);
+    /* sine altis: duae fasciae senarum unitatum summum */
+    memset(&humile.formula.rupes[I], ZEPHYRUM,
+        magnitudo(humile.formula.rupes[I]));
+    per (n = ZEPHYRUM; n < humile.minorum_numerus; n++)
+    {
+        memset(&humile.minores[n].formula.rupes[I], ZEPHYRUM,
+            magnitudo(humile.minores[n].formula.rupes[I]));
+    }
+    n = _saltus_numerare(&humile, CCCLXXXIV, 5.0f, &maximus);
+    printf("    rupes: humiles costae %u, saltus maximus %.2f\n", n,
+        (f64)maximus);
+    CREDO_VERUM (n > L);
+    /* duae fasciae senarum unitatum separatae: una in costa */
+    CREDO_VERUM (maximus < 11.0f);
+    /* CREPIDINES: inter duos gradus rupium altarum in linea una
+     * vix umquam minus quam duae unitates (corpus in crepidine
+     * stat): minus quam una ex XX, sine latitudine minima una ex V */
+    {
+        TerrenumRegio altae     = pinetum;
+                  i32 angustae  = ZEPHYRUM;
+                  i32 gradus    = ZEPHYRUM;
+                  i32 x;
+                  i32 z;
+
+        memset(&altae.formula.rupes[ZEPHYRUM], ZEPHYRUM,
+            magnitudo(altae.formula.rupes[ZEPHYRUM]));
+        per (x = ZEPHYRUM; x < altae.minorum_numerus; x++)
+        {
+            memset(&altae.minores[x].formula.rupes[ZEPHYRUM], ZEPHYRUM,
+                magnitudo(altae.minores[x].formula.rupes[ZEPHYRUM]));
+        }
+        per (z = ZEPHYRUM; z < CCCLXXXIV; z += III)
+        {
+            i32 ultimus  = ZEPHYRUM;
+            b32 fuit     = FALSUM;
+
+            per (x = ZEPHYRUM; x < CCCLXXXIV; x++)
+            {
+                f32 d = terrenum_altitudo(&altae, (f32)x + 1.0f, (f32)z)
+                    - terrenum_altitudo(&altae, (f32)x, (f32)z);
+
+                si (_absolutum(d) < 5.0f)
+                {
+                    perge;
+                }
+                gradus++;
+                si (fuit && x - ultimus <= II)
+                {
+                    angustae++;
+                }
+                ultimus  = x;
+                fuit     = VERUM;
+            }
+        }
+        printf("    rupes: gradus alti %u, crepidines angustae %u\n",
+            gradus, angustae);
+        CREDO_VERUM (gradus > XL);
+        CREDO_VERUM (angustae * XX < gradus);
+    }
+    /* rupes ALTAE: alicubi terra plus quam XX unitates altior est
+     * quam sine eis (tres gradus novenarum). Non exacte XXVII:
+     * plagae minores ex altitudine principali ponderantur, ergo
+     * rupes altae et quae minor ubi valeat mutant */
+    {
+        f32 summa  = 0.0f;
+        i32 x;
+        i32 z;
+
+        per (z = ZEPHYRUM; z < CCCLXXXIV; z += IV)
+        {
+            per (x = ZEPHYRUM; x < CCCLXXXIV; x += IV)
+            {
+                f32 d = terrenum_altitudo(&pinetum, (f32)x, (f32)z)
+                    - terrenum_altitudo(&humile, (f32)x, (f32)z);
+
+                si (d > summa)
+                {
+                    summa = d;
+                }
+            }
+        }
+        printf("    rupes: altae addunt usque ad %.2f\n", (f64)summa);
+        CREDO_VERUM (summa > 20.0f);
+        CREDO_VERUM (summa < 40.0f);
+    }
+    n = _saltus_numerare(&nudum, CCCLXXXIV, 5.0f, &maximus);
+    printf("    rupes: nudum costae %u, saltus maximus %.2f\n", n,
+        (f64)maximus);
+    CREDO_AEQUALIS_I32 (n, ZEPHYRUM);
+    n = _saltus_numerare(&palus, CCCLXXXIV, 5.0f, &maximus);
+    CREDO_AEQUALIS_I32 (n, ZEPHYRUM);
+
+    CREDO_GRADUS("in pariete nihil nascitur");
+    {
+        s32 cx;
+        s32 c_z;
+        i32 res_omnes   = ZEPHYRUM;
+        i32 in_pariete  = ZEPHYRUM;
+
+        per (c_z = ZEPHYRUM; c_z < CL; c_z++)
+        {
+            per (cx = ZEPHYRUM; cx < CL; cx++)
+            {
+                TerrenumRes res;
+
+                si (   !terrenum_res_cellae(&pinetum, cx, c_z, &res)
+                    || res.genus == TERRENUM_RES_HARUNDO)
+                {
+                    perge;
+                }
+                res_omnes++;
+                si (terrenum_clivus(&pinetum, res.x, res.z)
+                    >= 0.75f * TERRENUM_RUPIS_CLIVUS)
+                {
+                    in_pariete++;
+                }
+            }
+        }
+        CREDO_VERUM (res_omnes > M);
+        CREDO_AEQUALIS_I32 (in_pariete, ZEPHYRUM);
+    }
+}
+
+/* tessera (latus XXXII) regionis in qua costa craticulae saltum
+ * saltem V habet; FALSUM si nulla intra XII x XII */
+interior b32
+_tesseram_rupis_invenire (
+    constans TerrenumRegio* r,
+                       f32* x0,
+                       f32* z0)
+{
+    i32 tx;
+    i32 t_z;
+    i32 x;
+    i32 z;
+
+    per (t_z = ZEPHYRUM; t_z < XII; t_z++)
+    {
+        per (tx = ZEPHYRUM; tx < XII; tx++)
+        {
+            per (z = IV; z < XXVIII; z += II)
+            {
+                per (x = IV; x < XXVIII; x++)
+                {
+                    f32 locus_x = (f32)(tx * XXXII + x);
+                    f32 locus_z = (f32)(t_z * XXXII + z);
+                    f32 ante = terrenum_altitudo(r, locus_x,
+                        locus_z);
+                    f32 post     = terrenum_altitudo(r, locus_x + 1.0f,
+                        locus_z);
+
+                    si (_absolutum(post - ante) >= 5.0f)
+                    {
+                        *x0 = (f32)(tx * XXXII);
+                        *z0 = (f32)(t_z * XXXII);
+                        redde VERUM;
+                    }
+                }
+            }
+        }
+    }
+    redde FALSUM;
+}
+
+/* pars materiae datae; NIHIL si nulla */
+interior constans StatuaPars*
+_pars_materiae (
+    constans Statua* statua,
+                s32  materia)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < statua->partium; k++)
+    {
+        si (statua->partes[k].materia == materia)
+        {
+            redde &statua->partes[k];
+        }
+    }
+    redde NIHIL;
+}
+
+#define MATERIA_RUPIS XII
+
+interior vacuum
+_sectio_statua_rupis (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("terrenum rupes",
+        (memoriae_index)XVI * MXXIV * MXXIV);
+           TerrenumRegio r = terrenum_regio(II,
+               TERRENUM_PLAGA_PINETUM);
+           TerrenumRegio palus = terrenum_regio(II,
+               TERRENUM_PLAGA_PALUS);
+       TerrenumRupesMateria  rupes;
+                      Imago  color;
+                      Imago  normales;
+                      Imago  physica;
+                         i8  pixela[IV * IV * IV];
+                     Statua* statua;
+        constans StatuaPars* pars;
+                        f32  x0 = 0.0f;
+                        f32  z0 = 0.0f;
+                        f32  limen;
+                        i32  k;
+                        i32  prava = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    memset(pixela, 0x80, magnitudo(pixela));
+    color.pixela    = pixela;
+    color.latitudo  = IV;
+    color.altitudo  = IV;
+    normales        = color;
+    physica         = color;
+    rupes.color     = &color;
+    rupes.normales  = &normales;
+    rupes.physica   = &physica;
+    rupes.tegula    = 2.0f;
+    rupes.mixtio    = 5.3f;
+    /* normalis.y faciei cuius clivus limen aequat */
+    limen = 1.0f / (f32)sqrt(1.0 + (f64)(TERRENUM_RUPIS_CLIVUS
+        * TERRENUM_RUPIS_CLIVUS));
+
+    CREDO_NECESSE (_tesseram_rupis_invenire(&r, &x0, &z0));
+
+    CREDO_GRADUS("sine materia: pars rupis colore uno");
+    statua = terrenum_statuam_struere(&r, x0, z0, 32.0f, 1.0f, piscina);
+    CREDO_NECESSE_NON_NIHIL (statua);
+    CREDO_AEQUALIS_I32 (statua->materiarum, MATERIA_RUPIS + I);
+    CREDO_AEQUALIS_I32 (statua->texturarum, I);
+    pars = _pars_materiae(statua, MATERIA_RUPIS);
+    CREDO_NECESSE (pars != NIHIL);
+    CREDO_VERUM (pars->indicum >= VI);
+    CREDO_VERUM (statua->materiae[MATERIA_RUPIS].textura < ZEPHYRUM);
+    CREDO_VERUM (statua->materiae[MATERIA_RUPIS].proiecta == 0.0f);
+    CREDO_FALSUM (statua->materiae[MATERIA_RUPIS].bilateralis);
+    /* omnia triangula rupis praerupta, omnia soli non */
+    per (k = ZEPHYRUM; k < pars->indicum; k++)
+    {
+        si (statua->normales[(pars->index_primus + k) * III + I]
+            > limen + 0.001f)
+        {
+            prava++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (prava, ZEPHYRUM);
+    pars = _pars_materiae(statua, ZEPHYRUM);
+    CREDO_NECESSE (pars != NIHIL);
+    per (k = ZEPHYRUM; k < pars->indicum; k++)
+    {
+        si (statua->normales[(pars->index_primus + k) * III + I]
+            < limen - 0.001f)
+        {
+            prava++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (prava, ZEPHYRUM);
+
+    CREDO_GRADUS("cum materia: tegula proiecta, tres texturae additae");
+    statua = terrenum_statuam_rupis_struere(&r, x0, z0, 32.0f, 1.0f,
+        &rupes, piscina);
+    CREDO_NECESSE_NON_NIHIL (statua);
+    CREDO_AEQUALIS_I32 (statua->texturarum, IV);
+    CREDO_AEQUALIS_S32 (statua->materiae[MATERIA_RUPIS].textura, I);
+    CREDO_AEQUALIS_I32 (
+        statua->materiae[MATERIA_RUPIS].tabula_normalium, III);
+    CREDO_AEQUALIS_I32 (statua->materiae[MATERIA_RUPIS].tabula_physica,
+        IV);
+    CREDO_F32_PROXIMUS (statua->materiae[MATERIA_RUPIS].proiecta, 2.0f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (statua->materiae[MATERIA_RUPIS].mixtio, 5.3f,
+        0.0001f);
+    CREDO_VERUM (statua->materiae[MATERIA_RUPIS].repetit_s
+        && statua->materiae[MATERIA_RUPIS].repetit_t);
+    CREDO_VERUM (statua->texturae[I].pixela == pixela);
+    /* textura soli sua manet */
+    CREDO_AEQUALIS_S32 (statua->materiae[ZEPHYRUM].textura, ZEPHYRUM);
+    CREDO_VERUM (statua->texturae[ZEPHYRUM].pixela != pixela);
+
+    CREDO_GRADUS("color solus; tegula nulla; terra sine rupibus");
+    rupes.normales  = NIHIL;
+    rupes.physica   = NIHIL;
+    statua = terrenum_statuam_rupis_struere(&r, x0, z0, 32.0f, 1.0f,
+        &rupes, piscina);
+    CREDO_NECESSE_NON_NIHIL (statua);
+    CREDO_AEQUALIS_I32 (statua->texturarum, II);
+    CREDO_AEQUALIS_I32 (
+        statua->materiae[MATERIA_RUPIS].tabula_normalium, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (statua->materiae[MATERIA_RUPIS].tabula_physica,
+        ZEPHYRUM);
+    rupes.tegula = 0.0f;
+    statua = terrenum_statuam_rupis_struere(&r, x0, z0, 32.0f, 1.0f,
+        &rupes, piscina);
+    CREDO_NECESSE_NON_NIHIL (statua);
+    CREDO_AEQUALIS_I32 (statua->texturarum, I);
+    CREDO_VERUM (statua->materiae[MATERIA_RUPIS].proiecta == 0.0f);
+    rupes.tegula = 2.0f;
+    statua = terrenum_statuam_rupis_struere(&palus, 64.0f, 64.0f,
+        32.0f, 1.0f, &rupes, piscina);
+    CREDO_NECESSE_NON_NIHIL (statua);
+    CREDO_AEQUALIS_I32 (statua->texturarum, I);
+    CREDO_VERUM (_pars_materiae(statua, MATERIA_RUPIS) == NIHIL);
+
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "puritatem", _sectio_puritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -499,6 +942,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "res", _sectio_res, NIHIL, NIHIL, NIHIL, NIHIL },
     { "colorem", _sectio_color, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "statuam rupis", _sectio_statua_rupis, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

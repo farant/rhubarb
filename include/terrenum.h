@@ -24,6 +24,22 @@
 /* latus cellae in qua una res sparsa nasci potest */
 #define TERRENUM_CELLA 2.5f
 
+/* RUPES: facies soli cuius clivus hunc aequat aut superat PETRA est
+ * (statua eam materia petrae pingit, tabula gressus eam scandibilem
+ * dicit). Latitudo fasciae in qua rupes ascendit DE INDUSTRIA multo
+ * minor est quam facies soli (I unitas): paries ergo semper inter
+ * duos angulos vicinos stat, et facies eius tabulae planae sunt
+ * (latitudine 1.2 paries in cuneos longos et tenues frangebatur) */
+#define TERRENUM_RUPIS_CLIVUS    1.6f
+#define TERRENUM_RUPIS_LATITUDO  0.1f
+
+/* latitudo minima crepidinis inter duos gradus rupis, in unitatibus:
+ * corpus (radius 0.5) in ea stare et ex pariete emergere potest */
+#define TERRENUM_RUPIS_CREPIDO 3.0f
+
+/* quot genera rupium una formula habet (humiles, altae) */
+#define TERRENUM_RUPIUM_GENERA II
+
 /* quot plagae minores una regio habere potest */
 #define TERRENUM_MINORES_MAXIMAE IV
 
@@ -39,6 +55,22 @@ enumeratio {
     TERRENUM_ARBOR_PINUS = 0,
     TERRENUM_ARBOR_LATA           /* arbor foliis latis */
 };
+
+/* GENUS RUPIUM: fasciae praeruptae. Campus strepitus proprius; ubi
+ * limen transit, terra altitudine rupis ascendit (paries) et supra
+ * planities manet. Fascia per longitudinem suam oritur et evanescit:
+ * ubi evanescit clivus lenis in planitiem ducit */
+nomen structura {
+    f32 unda;       /* longitudo undae campi */
+    f32 altitudo;   /* altitudo unius fasciae; 0: nullae */
+    f32 limen;      /* -1 .. 1: quo altius, eo minus planitiei */
+    i32 ordines;    /* quot fasciae aliae super alias */
+    f32 intervallum; /* quantum limen inter fascias crescit: magnum
+                      * (0.2) planities latas inter eas relinquit,
+                      * parvum (0.02) crepidines angustas, numquam
+                      * tamen angustiores quam
+                      * TERRENUM_RUPIS_CREPIDO */
+} TerrenumRupes;
 
 nomen structura {
     f32 harena[III];       /* iuxta aquam */
@@ -67,6 +99,9 @@ nomen structura {
     f32 vis_graduum;       /* 0 nulli .. 1 pleni */
     /* altitudo toti addita (minor: tumulus, fossa) */
     f32 elevatio;
+    /* rupes: genus 0 humiles (saltu et scansione brevi superantur),
+     * genus I altae (muri magni, rariores) */
+    TerrenumRupes rupes[TERRENUM_RUPIUM_GENERA];
     /* silva */
     f32 unda_silvae;
     f32 limen_silvae;      /* -1 .. 1: quo humilius, eo plus silvae */
@@ -208,6 +243,36 @@ terrenum_saxetum (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+/*
+ * FACIES SOLI: quadratum inter quattuor angulos - a (0, 0), b (1, 0),
+ * c (1, 1), d (0, 1) - in duo triangula secatur per diagonalem cuius
+ * termini altitudine MINUS differunt (pares: a - c). Ora rupis ergo
+ * secundum diagonalem currit nec serram facit. Statua, textura et
+ * tabula gressus hanc regulam unam sequuntur.
+ */
+
+/* VERUM: diagonalis a - c; FALSUM: b - d */
+b32
+terrenum_faciei_diagonalis (
+    f32 ha,
+    f32 h_b,
+    f32 h_c,
+    f32 h_d);
+
+/* altitudo faciei in (u, v), ambo in [0, 1] (u secundum x, v
+ * secundum z), et declivitas trianguli sui PER FACIEM (g_x, g_z:
+ * ascensus per latus faciei; NIHIL licet) */
+f32
+terrenum_faciei_altitudo (
+    f32  ha,
+    f32  h_b,
+    f32  h_c,
+    f32  h_d,
+    f32  u,
+    f32  v,
+    f32* g_x,
+    f32* g_z);
 
 /* res cellae (cx, c_z): cella quadratum TERRENUM_CELLA unitatum est,
  * angulo in (cx * CELLA, c_z * CELLA). VERUM si res ibi nascitur. */

@@ -13,7 +13,8 @@
  *   - partem suam tabulae gressus (genus et altitudo per cellam):
  *     altitudo FACIEI PICTAE in medio cellae (generator in angulis
  *     facierum solis rogatur), aqua ubi facies sub aqua est, solidum
- *     ubi truncus aut saxum stat.
+ *     ubi truncus aut saxum stat; SCANDIBILIS ubi facies picta
+ *     praerupta est (clivus saltem TERRENUM_RUPIS_CLIVUS): rupes.
  *
  * CURARE (quoque quadro): tesserae ultra radium picturae plus I
  * dimittuntur; deinde usque ad N tesserae absentes intra radium
@@ -43,6 +44,7 @@
 #include "statua_pictura.h"
 #include "mundus_solum.h"
 #include "terrenum.h"
+#include "terrenum_statua.h"
 
 #define TERRENUM_TESSERAE_LATUS            32.0f
 /* cellae tabulae gressus in latere tesserae */
@@ -88,6 +90,16 @@ terrenum_tesserae_creare (
 vacuum
 terrenum_tesserae_destruere (
     TerrenumTesserae* t);
+
+/*
+ * terrenum_tesserae_rupem_ponere - materia rupis tesserarum POSTHAC
+ * structarum (terrenum_statua.h; structura copiatur, imagines non:
+ * vivant quamdiu copia). NIHIL: color petrae unus, ut initio.
+ */
+vacuum
+terrenum_tesserae_rupem_ponere (
+                 TerrenumTesserae* t,
+    constans TerrenumRupesMateria* rupes);
 
 /* dimissio NIHIL: nemo audit */
 vacuum

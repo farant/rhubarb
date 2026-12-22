@@ -523,6 +523,13 @@ _murum_dimittere (
     c->tempus_aeris  = 0.0f;
 }
 
+/* quantum inter corpus scandens et cellam muri proximam manet */
+#define SCANSIO_SPATIUM 0.3f
+
+/* quantum infra limitem manuum murus inclinatus desinere potest ut
+ * corpus tamen emergat */
+#define SCANSIO_FINIS   1.0f
+
 /* PREHENSIO: corpus in aere, non surgens, bulla tenta, versus murum
  * intendens. Redde: VERUM si murum prehendit */
 interior b32
@@ -651,6 +658,17 @@ _scandere (
         || !mundus_solum_murus(solum, c->x, c->z, c->radius, c->y,
                -c->muri_x, -c->muri_z, &murus))
     {
+        /* murus inclinatus sub summo desinit (cellae eius ultimae
+         * corpus non satis superant): manus iam prope marginem
+         * sunt - in crepidinem emergit, si locus est */
+        si (   !c->saltum_dimisit && c->prehensio_restat <= 0.0f
+            && c->y >= c->muri_summum - MUNDUS_MANUS
+                - SCANSIO_FINIS
+            && _emergere(solum, c))
+        {
+            c->prosilitio_restat = 0.0f;
+            redde MUNDUS_STATUS_EMERGIT;
+        }
         _murum_dimittere(c);
         redde MUNDUS_STATUS_CADIT;
     }
@@ -661,6 +679,26 @@ _scandere (
         (f64)-murus.normalis_z) * GRADUS_IN_RADIO));
     c->celeritas_y  = 0.0f;
     c->celeritas    = 0.0f;
+    /* murus inclinatus a corpore ascendente recedit: corpus eum
+     * sequitur, ne manus murum amittant */
+    si (murus.distantia > c->radius + SCANSIO_SPATIUM)
+    {
+        f32 accessus = murus.distantia - c->radius - SCANSIO_SPATIUM;
+        f32 x;
+        f32 z;
+
+        si (accessus > MUNDUS_SCANSIO_CELERITAS * dt)
+        {
+            accessus = MUNDUS_SCANSIO_CELERITAS * dt;
+        }
+        x = c->x - c->muri_x * accessus;
+        z = c->z - c->muri_z * accessus;
+        si (mundus_solum_patet(solum, x, z, c->radius, c->y))
+        {
+            c->x = x;
+            c->z = z;
+        }
+    }
     si (c->prehensio_restat > 0.0f)
     {
         c->prehensio_restat  -= dt;

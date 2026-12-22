@@ -18,12 +18,13 @@ enumeratio {
     ACERVUS_FLOS_ALBUS,
     ACERVUS_FLOS_FLAVUS,
     ACERVUS_FLOS_ROSEUS,
+    ACERVUS_RUPES,      /* facies soli praeruptae */
     ACERVI
 };
 
 /* nodus cuiusque acervi */
 hic_manens constans i32 NODUS_ACERVI[ACERVI] = {
-    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4
+    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0
 };
 
 /* signa nodorum */
@@ -39,7 +40,8 @@ hic_manens constans f32 COLOR_ACERVI[ACERVI][III] = {
     { 58.0f, 118.0f, 64.0f },   { 70.0f, 134.0f, 72.0f },
     { 84.0f, 132.0f, 56.0f },   { 110.0f, 160.0f, 66.0f },
     { 170.0f, 166.0f, 84.0f },  { 246.0f, 242.0f, 232.0f },
-    { 242.0f, 208.0f, 70.0f },  { 230.0f, 122.0f, 164.0f }
+    { 242.0f, 208.0f, 70.0f },  { 230.0f, 122.0f, 164.0f },
+    { 150.0f, 146.0f, 140.0f }
 };
 
 nomen structura {
@@ -280,6 +282,19 @@ _res (
 }
 
 /* omnia triangula regionis, in structorem (numerans aut scribens) */
+/* acervus trianguli soli: praeruptum petra est */
+interior i32
+_acervus_faciei (
+    f32 g_x,
+    f32 g_z,
+    f32 passus)
+{
+    f32 limen = TERRENUM_RUPIS_CLIVUS * passus;
+
+    redde g_x * g_x + g_z * g_z >= limen * limen
+        ? ACERVUS_RUPES : ACERVUS_SOLUM;
+}
+
 interior vacuum
 _generare (
                   Structor* s,
@@ -300,6 +315,8 @@ _generare (
                    s32 cella_z0 = (s32)floor((f64)(s->z0
                        / TERRENUM_CELLA));
                    s32 cellae = (s32)(s->latus / TERRENUM_CELLA) + II;
+                   i32 prior;
+                   i32 alter;
 
     per (i_z = ZEPHYRUM; i_z < n; i_z++)
     {
@@ -320,8 +337,20 @@ _generare (
                 altitudines[q + (n + I)], z_a + passus);
 
             infra = _punctum(xa, -10000.0f, z_a);
-            _triangulum(s, ACERVUS_SOLUM, a, b, c, infra);
-            _triangulum(s, ACERVUS_SOLUM, a, c, d, infra);
+            si (terrenum_faciei_diagonalis(a.y, b.y, c.y, d.y))
+            {
+                prior = _acervus_faciei(b.y - a.y, c.y - b.y, passus);
+                alter = _acervus_faciei(c.y - d.y, d.y - a.y, passus);
+                _triangulum(s, prior, a, b, c, infra);
+                _triangulum(s, alter, a, c, d, infra);
+            }
+            alioquin
+            {
+                prior = _acervus_faciei(b.y - a.y, d.y - a.y, passus);
+                alter = _acervus_faciei(c.y - d.y, c.y - b.y, passus);
+                _triangulum(s, prior, a, b, d, infra);
+                _triangulum(s, alter, b, c, d, infra);
+            }
         }
     }
 
@@ -421,18 +450,9 @@ _texturam_pingere (
 
             u -= (f32)fi;
             v -= (f32)fj;
-            /* facies per diagonalem a - c secta (_generare) */
-            si (u >= v)
-            {
-                g_x = h_b - ha;
-                g_z = h_c - h_b;
-            }
-            alioquin
-            {
-                g_x = h_c - h_d;
-                g_z = h_d - ha;
-            }
-            h = ha + u * g_x + v * g_z;
+            /* facies ut _generare eam secat */
+            h = terrenum_faciei_altitudo(ha, h_b, h_c, h_d, u, v, &g_x,
+                &g_z);
             terrenum_color_altitudinis(regio,
                 x0 + ((f32)x + 0.5f) * latus / (f32)n,
                 z0 + ((f32)y + 0.5f) * latus / (f32)n, h,
@@ -462,6 +482,20 @@ terrenum_statuam_struere (
                        f32  latus,
                        f32  passus,
                    Piscina* piscina)
+{
+    redde terrenum_statuam_rupis_struere(regio, x0, z0, latus, passus,
+        NIHIL, piscina);
+}
+
+Statua*
+terrenum_statuam_rupis_struere (
+           constans TerrenumRegio* regio,
+                              f32  x0,
+                              f32  z0,
+                              f32  latus,
+                              f32  passus,
+    constans TerrenumRupesMateria* rupes,
+                          Piscina* piscina)
 {
     Structor  s;
       Statua* statua;
@@ -540,7 +574,7 @@ terrenum_statuam_struere (
         ACERVI * magnitudo(StatuaMateria));
     statua->texturarum  = I;
     statua->texturae    = (Imago*)piscina_allocare(piscina,
-        magnitudo(Imago));
+        IV * magnitudo(Imago));
     si (   !statua->positiones || !statua->normales
         || !statua->coordinatae || !statua->indices || !statua->nodi
         || !statua->retia || !statua->partes || !statua->materiae
@@ -592,7 +626,36 @@ terrenum_statuam_struere (
             m->color[II]        = _lineare(COLOR_ACERVI[k][II]);
         }
         /* comae, harundines, flores: tergum quoque (coni aperti) */
-        m->bilateralis = k >= ACERVUS_PINUS_INFRA;
+        m->bilateralis = k >= ACERVUS_PINUS_INFRA
+            && k != ACERVUS_RUPES;
+    }
+    /* rupes: tegula proiecta, si data est et facies praeruptae sunt */
+    si (   rupes && rupes->color && rupes->color->pixela
+        && rupes->tegula > 0.0f && s.numerus[ACERVUS_RUPES] > ZEPHYRUM)
+    {
+        StatuaMateria* m = &statua->materiae[ACERVUS_RUPES];
+
+        m->color[ZEPHYRUM] = 1.0f;
+        m->color[I] = 1.0f;
+        m->color[II] = 1.0f;
+        m->textura = (s32)statua->texturarum;
+        statua->texturae[statua->texturarum++] = *rupes->color;
+        si (rupes->normales && rupes->normales->pixela)
+        {
+            statua->texturae[statua->texturarum++] = *rupes->normales;
+            m->tabula_normalium = (i32)statua->texturarum;
+            m->vis_normalium = 1.0f;
+        }
+        si (rupes->physica && rupes->physica->pixela)
+        {
+            statua->texturae[statua->texturarum++] = *rupes->physica;
+            m->tabula_physica = (i32)statua->texturarum;
+            m->obscuratio = 1.0f;
+        }
+        m->repetit_s  = VERUM;
+        m->repetit_t  = VERUM;
+        m->proiecta   = rupes->tegula;
+        m->mixtio     = rupes->mixtio > 1.0f ? rupes->mixtio : 0.0f;
     }
 
     /* nodi, retia, partes: acervi vacui partem non habent */

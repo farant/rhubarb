@@ -853,6 +853,14 @@ mundus_solum_attingere (
     redde attactae;
 }
 
+/* murus inclinatus: gradus progressionis ultra cellam proximam,
+ * quousque, quantum cella priorem superare debet, et quantum crepido
+ * finem faciei */
+#define MURI_PASSUS      0.25f
+#define MURI_PROGRESSUS  4.0f
+#define MURI_ASCENSUS    0.2f
+#define MURI_CREPIDO     2.5f
+
 b32
 mundus_solum_murus (
     constans MundusSolum* s,
@@ -871,6 +879,7 @@ mundus_solum_murus (
     f32 proxima  = -1.0f;
     f32 summum   = 0.0f;
     f32 ultra;
+    f32 initium  = 0.0f;
     f32 longitudo;
     f32 normalis_x;
     f32 normalis_z;
@@ -947,7 +956,41 @@ mundus_solum_murus (
         ultra = s->altitudines[_index(s, i, k)];
         si (s->scandibilia[_index(s, i, k)] && ultra > limen)
         {
-            summum = ultra;
+            summum   = ultra;
+            initium  = 0.35f;
+        }
+    }
+    /* MURUS INCLINATUS (rupes terrae: facies quae per cellas plures
+     * ascendit): summum est ubi ascensus desinit. Per cellas
+     * scandibiles ultra progredimur dum quaeque priorem superat;
+     * crepido NON scandibilis proxime supra finem (non plus quam
+     * MURI_CREPIDO altior) summum est. Murus rectus (cellae eiusdem
+     * altitudinis, ultra eas humus) hic non mutatur */
+    {
+        f32 passus;
+
+        per (passus = proxima + initium + MURI_PASSUS;
+            passus <= proxima + MURI_PROGRESSUS; passus += MURI_PASSUS)
+        {
+            i = _cella(x - normalis_x * passus, s->origo_x);
+            k = _cella(z - normalis_z * passus, s->origo_z);
+            si (!_intra(s, i, k))
+            {
+                frange;
+            }
+            ultra = s->altitudines[_index(s, i, k)];
+            si (   s->scandibilia[_index(s, i, k)]
+                && ultra >= summum + MURI_ASCENSUS)
+            {
+                summum = ultra;
+                perge;
+            }
+            si (   !s->scandibilia[_index(s, i, k)]
+                && ultra > summum && ultra <= summum + MURI_CREPIDO)
+            {
+                summum = ultra;
+            }
+            frange;
         }
     }
     murus->summum      = summum;

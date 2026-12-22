@@ -2,6 +2,7 @@
  * project-specs/terrenum-spec.md. ADUMBRATIO gradus I. */
 #include "terrenum.h"
 #include <math.h>
+#include <string.h>
 
 
 /* ==================================================
@@ -173,27 +174,38 @@ _formula_pineti (vacuum)
 {
     TerrenumFormula f;
 
-    f.unda_formae        = 150.0f;
-    f.altitudo_formae    = 16.0f;
-    f.inclinatio_formae  = 0.0f;
-    f.unda_collium       = 44.0f;
-    f.altitudo_collium   = 5.0f;
-    f.unda_iugi          = 85.0f;
-    f.altitudo_iugi      = 14.0f;
-    f.gradus             = 3.0f;
-    f.vis_graduum        = 0.8f;
-    f.elevatio           = 0.0f;
-    f.unda_silvae        = 60.0f;
-    f.limen_silvae       = 0.05f;
-    f.copia_silvae       = 0.75f;
-    f.limes_arborum      = 15.0f;
-    f.arbor              = TERRENUM_ARBOR_PINUS;
-    f.scala_arborum      = 1.0f;
-    f.copia_saxorum      = 0.3f;
-    f.scala_saxorum      = 1.0f;
-    f.copia_harundinum   = 0.0f;
-    f.fascia_harundinum  = 0.35f;
-    f.copia_florum       = 0.0f;
+    f.unda_formae                  = 150.0f;
+    f.altitudo_formae              = 16.0f;
+    f.inclinatio_formae            = 0.0f;
+    f.unda_collium                 = 44.0f;
+    f.altitudo_collium             = 5.0f;
+    f.unda_iugi                    = 85.0f;
+    f.altitudo_iugi                = 14.0f;
+    f.gradus                       = 3.0f;
+    f.vis_graduum                  = 0.8f;
+    f.rupes[ZEPHYRUM].unda         = 120.0f;
+    f.rupes[ZEPHYRUM].altitudo     = 6.0f;
+    f.rupes[ZEPHYRUM].limen        = 0.12f;
+    f.rupes[ZEPHYRUM].ordines      = II;
+    f.rupes[ZEPHYRUM].intervallum  = 0.22f;
+    /* altae: tres gradus novenarum unitatum, crepidinibus angustis */
+    f.rupes[I].unda         = 200.0f;
+    f.rupes[I].altitudo     = 9.0f;
+    f.rupes[I].limen        = 0.15f;
+    f.rupes[I].ordines      = III;
+    f.rupes[I].intervallum  = 0.02f;
+    f.elevatio              = 0.0f;
+    f.unda_silvae           = 60.0f;
+    f.limen_silvae          = 0.05f;
+    f.copia_silvae          = 0.75f;
+    f.limes_arborum         = 15.0f;
+    f.arbor                 = TERRENUM_ARBOR_PINUS;
+    f.scala_arborum         = 1.0f;
+    f.copia_saxorum         = 0.3f;
+    f.scala_saxorum         = 1.0f;
+    f.copia_harundinum      = 0.0f;
+    f.fascia_harundinum     = 0.35f;
+    f.copia_florum          = 0.0f;
     _colorem_ponere(f.colores.harena, 206.0f, 194.0f, 146.0f);
     _colorem_ponere(f.colores.gramen, 108.0f, 156.0f, 82.0f);
     _colorem_ponere(f.colores.pratum, 146.0f, 166.0f, 92.0f);
@@ -295,6 +307,7 @@ _formula_paludis (vacuum)
     f.altitudo_iugi      = 0.0f;
     f.gradus             = 0.0f;
     f.vis_graduum        = 0.0f;
+    memset(f.rupes, ZEPHYRUM, magnitudo(f.rupes));
     f.elevatio           = 0.0f;
     f.unda_silvae        = 45.0f;
     f.limen_silvae       = 0.15f;
@@ -455,6 +468,66 @@ terrenum_plagae_titulus (
  * Altitudo
  * ================================================== */
 
+/* RUPES: altitudo quam fasciae praeruptae in puncto addunt.
+ * Distantia a linea liminis = (campus - limen) / declivitas campi
+ * (in unitatibus mundi), ut paries ubique eandem latitudinem habeat
+ * quantumvis campus lente aut cito mutetur. */
+interior f32
+_rupes (
+    constans TerrenumRupes* f,
+                       i32  s,
+                       f32  x,
+                       f32  z)
+{
+    constans f32 e      = 0.5f;
+             f32 u      = f->unda;
+             f32 prior  = 0.0f;
+             f32 vis;
+             f32 c;
+             f32 dx;
+             f32 d_z;
+             f32 g;
+             f32 summa = 0.0f;
+             i32 k;
+
+    si (f->altitudo <= 0.0f || u <= 0.0f || f->ordines < I)
+    {
+        redde 0.0f;
+    }
+    /* fascia per longitudinem suam oritur et evanescit */
+    vis = _gradus_lenis(-0.25f, 0.15f,
+        _undae(x / (u * 2.3f), z / (u * 2.3f), s + 7100U, II));
+    si (vis <= 0.0f)
+    {
+        redde 0.0f;
+    }
+    c    = _undae(x / u, z / u, s + 7000U, IV);
+    dx   = (_undae((x + e) / u, z / u, s + 7000U, IV) - c) / e;
+    d_z  = (_undae(x / u, (z + e) / u, s + 7000U, IV) - c) / e;
+    g    = (f32)sqrt((f64)(dx * dx + d_z * d_z));
+    /* campus fere planus: paries in clivum lenem laxatur */
+    si (g < 0.25f / u)
+    {
+        g = 0.25f / u;
+    }
+    per (k = ZEPHYRUM; k < f->ordines; k++)
+    {
+        f32 d = (c - (f->limen
+            + (f32)k * f->intervallum)) / g;
+
+        /* crepido inter gradus numquam angustior quam corpus stans
+         * poscit: gradus sequens saltem tot unitates ultra priorem */
+        si (k > ZEPHYRUM && d > prior - TERRENUM_RUPIS_CREPIDO)
+        {
+            d = prior - TERRENUM_RUPIS_CREPIDO;
+        }
+        prior = d;
+        summa += _gradus_lenis(-0.5f * TERRENUM_RUPIS_LATITUDO,
+            0.5f * TERRENUM_RUPIS_LATITUDO, d);
+    }
+    redde f->altitudo * vis * summa;
+}
+
 /* altitudo ex una formula */
 interior f32
 _altitudo_formulae (
@@ -470,6 +543,7 @@ _altitudo_formulae (
     f32 iugum;
     f32 h;
     f32 vis;
+    i32 k;
 
     /* forma lata */
     forma = _undae(x / f->unda_formae, z / f->unda_formae, s, III)
@@ -508,6 +582,10 @@ _altitudo_formulae (
                 h = _miscere_inter(h, secta, vis);
             }
         }
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_RUPIUM_GENERA; k++)
+    {
+        h += _rupes(&f->rupes[k], s + (i32)k * 400U, x, z);
     }
     redde h;
 }
@@ -732,6 +810,81 @@ terrenum_saxetum (
  * ================================================== */
 
 b32
+terrenum_faciei_diagonalis (
+    f32 ha,
+    f32 h_b,
+    f32 h_c,
+    f32 h_d)
+{
+    f32 ac = ha - h_c;
+    f32 bd = h_b - h_d;
+
+    redde (ac < 0.0f ? -ac : ac) <= (bd < 0.0f ? -bd : bd);
+}
+
+f32
+terrenum_faciei_altitudo (
+    f32  ha,
+    f32  h_b,
+    f32  h_c,
+    f32  h_d,
+    f32  u,
+    f32  v,
+    f32* g_x,
+    f32* g_z)
+{
+    f32 dx;
+    f32 d_z;
+    f32 h;
+
+    si (terrenum_faciei_diagonalis(ha, h_b, h_c, h_d))
+    {
+        si (u >= v)
+        {
+            dx   = h_b - ha;
+            d_z  = h_c - h_b;
+        }
+        alioquin
+        {
+            dx   = h_c - h_d;
+            d_z  = h_d - ha;
+        }
+        h = ha + u * dx + v * d_z;
+    }
+    alioquin si (u + v <= 1.0f)
+    {
+        dx   = h_b - ha;
+        d_z  = h_d - ha;
+        h    = ha + u * dx + v * d_z;
+    }
+    alioquin
+    {
+        dx   = h_c - h_d;
+        d_z  = h_c - h_b;
+        h    = h_c - (1.0f - u) * dx - (1.0f - v) * d_z;
+    }
+    si (g_x)
+    {
+        *g_x = dx;
+    }
+    si (g_z)
+    {
+        *g_z = d_z;
+    }
+    redde h;
+}
+
+/* in pariete rupis (aut clivo aeque arduo) nihil nascitur */
+interior b32
+_praeruptum (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    redde terrenum_clivus(regio, x, z) >= 0.75f * TERRENUM_RUPIS_CLIVUS;
+}
+
+b32
 terrenum_res_cellae (
     constans TerrenumRegio* regio,
                        s32  cx,
@@ -778,6 +931,10 @@ terrenum_res_cellae (
     silva = _silva_formulae(regio, f, x, z) * f->copia_silvae;
     si (u < silva)
     {
+        si (_praeruptum(regio, x, z))
+        {
+            redde FALSUM;
+        }
         res->genus = TERRENUM_RES_ARBOR;
         res->arbor = f->arbor;
         res->scala = (0.75f + 0.6f * m) * f->scala_arborum;
@@ -793,12 +950,17 @@ terrenum_res_cellae (
     }
     si (u < saxa)
     {
+        si (_praeruptum(regio, x, z))
+        {
+            redde FALSUM;
+        }
         res->genus = TERRENUM_RES_SAXUM;
         res->scala = (0.5f + 1.2f * m * m) * f->scala_saxorum;
         redde VERUM;
     }
     si (   f->copia_florum > 0.0f
-        && _unitas(_miscere(h, VI, VII)) < f->copia_florum)
+        && _unitas(_miscere(h, VI, VII)) < f->copia_florum
+        && !_praeruptum(regio, x, z))
     {
         res->genus = TERRENUM_RES_FLOS;
         res->scala = 0.7f + 0.6f * m;

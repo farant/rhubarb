@@ -21,6 +21,7 @@ nomen structura {
                     i8* genera;        /* CELLAE * CELLAE */
                    f32* altitudines;
                    f32* fundi;         /* y fundi (humi) per cellam */
+                    i8* scandibilia;   /* facies praerupta: rupes */
 } Tessera;
 
 structura TerrenumTesserae {
@@ -38,6 +39,8 @@ structura TerrenumTesserae {
                          s32  fenestra_tx;
                          s32  fenestra_t_z;
                       Statua* vacuus;
+        TerrenumRupesMateria  rupes;
+                         b32  rupes_valet;
 };
 
 s32
@@ -177,24 +180,27 @@ _gressum_implere (
         per (i = ZEPHYRUM; i < CELLAE; i++)
         {
             memoriae_index c = (memoriae_index)j * CELLAE + i;
-            /* altitudo FACIEI PICTAE in medio cellae: facies in duo
-             * triangula per diagonalem (0,0)-(1,1) secta est */
+            /* altitudo FACIEI PICTAE in medio cellae
+             * (terrenum_faciei_altitudo) */
                      f32  u   = ((f32)i + 0.5f) * cella;
                      f32  v   = ((f32)j + 0.5f) * cella;
                      i32  fi  = (i32)u;
                      i32  fj  = (i32)v;
             constans f32* a   = &anguli[fj * (FACIES + I) + fi];
                      f32  h;
+                     f32  g_x;
+                     f32  g_z;
 
             u -= (f32)fi;
             v -= (f32)fj;
-            h = u >= v
-                ? a[ZEPHYRUM] + u * (a[I] - a[ZEPHYRUM])
-                    + v * (a[FACIES + II] - a[I])
-                : a[ZEPHYRUM] + u * (a[FACIES + II] - a[FACIES + I])
-                    + v * (a[FACIES + I] - a[ZEPHYRUM]);
+            h = terrenum_faciei_altitudo(a[ZEPHYRUM], a[I],
+                a[FACIES + II], a[FACIES + I], u, v, &g_x, &g_z);
 
             q->fundi[c] = h;
+            /* facies praerupta scanditur (clivus faciei pictae:
+             * facies unius unitatis sunt) */
+            q->scandibilia[c] = (i8)(g_x * g_x + g_z * g_z
+                >= TERRENUM_RUPIS_CLIVUS * TERRENUM_RUPIS_CLIVUS);
             /* aqua alta natatur; vadum in fundo ambulatur */
             si (h < regio->aqua - MUNDUS_VADUM)
             {
@@ -267,10 +273,12 @@ _struere (
     }
     q->tx   = tx;
     q->t_z  = t_z;
-    q->statua  = terrenum_statuam_struere(&t->regio,
+    q->statua  = terrenum_statuam_rupis_struere(&t->regio,
         (f32)tx * TERRENUM_TESSERAE_LATUS,
         (f32)t_z * TERRENUM_TESSERAE_LATUS, TERRENUM_TESSERAE_LATUS,
-        1.0f, q->piscina);
+        1.0f, t->rupes_valet ? &t->rupes : NIHIL, q->piscina);
+    q->scandibilia  = (i8*)piscina_allocare(q->piscina,
+        (memoriae_index)CELLAE * CELLAE);
     q->genera       = (i8*)piscina_allocare(q->piscina,
         (memoriae_index)CELLAE * CELLAE);
     q->altitudines  = (f32*)piscina_allocare(q->piscina,
@@ -285,7 +293,7 @@ _struere (
         q->sphaerae  = statua_sphaerae_partium(q->statua, q->piscina);
     }
     si (   !q->statua || !q->genera || !q->altitudines || !q->fundi
-        || !q->matrices || !q->sphaerae)
+        || !q->scandibilia || !q->matrices || !q->sphaerae)
     {
         piscina_destruere(q->piscina);
         memset(q, ZEPHYRUM, magnitudo(*q));
@@ -343,6 +351,8 @@ _fenestram_curare (
                 memoriae_index ab = (memoriae_index)j * CELLAE;
 
                 memcpy(t->solum.genera + ad, q->genera + ab, CELLAE);
+                memcpy(t->solum.scandibilia + ad, q->scandibilia + ab,
+                    CELLAE);
                 memcpy(t->solum.altitudines + ad, q->altitudines + ab,
                     CELLAE * magnitudo(f32));
                 memcpy(t->solum.fundi + ad, q->fundi + ab,
@@ -393,9 +403,11 @@ terrenum_tesserae_creare (
         cellae * cellae * magnitudo(f32));
     t->solum.fundi        = (f32*)piscina_allocare(piscina,
         cellae * cellae * magnitudo(f32));
+    t->solum.scandibilia  = (i8*)piscina_allocare(piscina,
+        cellae * cellae);
     t->solum.aquae_altitudo = regio->aqua;
     si (   !t->solum.genera || !t->solum.altitudines
-        || !t->solum.fundi)
+        || !t->solum.fundi || !t->solum.scandibilia)
     {
         redde NIHIL;
     }
@@ -417,6 +429,22 @@ terrenum_tesserae_destruere (
         _dimittere(t, &t->tesserae[k]);
     }
     t->fenestra_valet = FALSUM;
+}
+
+vacuum
+terrenum_tesserae_rupem_ponere (
+                 TerrenumTesserae* t,
+    constans TerrenumRupesMateria* rupes)
+{
+    si (!t)
+    {
+        redde;
+    }
+    t->rupes_valet = rupes != NIHIL;
+    si (rupes)
+    {
+        t->rupes = *rupes;
+    }
 }
 
 vacuum

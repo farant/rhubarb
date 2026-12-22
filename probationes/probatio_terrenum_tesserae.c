@@ -8,6 +8,7 @@
 #include "statua.h"
 #include "statua_pictura.h"
 #include "mundus_solum.h"
+#include "mundus.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
 #include <stdio.h>
@@ -539,12 +540,267 @@ _sectio_ordo (
     piscina_destruere(piscina);
 }
 
+
+    /* ==================================================
+     * RUPES: cellae scandibiles et materia rupis
+     * ================================================== */
+
+interior vacuum
+_sectio_rupes (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae rupes",
+        (memoriae_index)IV * MXXIV * MXXIV);
+           TerrenumRegio r = terrenum_regio(II,
+               TERRENUM_PLAGA_PINETUM);
+        TerrenumTesserae* t;
+    TerrenumRupesMateria  rupes;
+                   Imago  color;
+                      i8  pixela[IV * IV * IV];
+            StatuaLocata  locatae[TERRENUM_TESSERAE_MAXIMAE];
+             MundusSolum* solum;
+             MundusMurus  murus;
+                     f32  x         = 0.0f;
+                     f32  z         = 0.0f;
+                     f32  infra     = 0.0f;
+                     b32  inventum  = FALSUM;
+                     s32  ix;
+                     s32  i_z;
+                     i32  k;
+                     i32  n;
+                     i32  scandibiles  = ZEPHYRUM;
+                     i32  humiles      = ZEPHYRUM;
+                     i32  cum_tegula   = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    /* paries rectus secundum z: duae costae vicinae, ambae saltu
+     * saltem V ad x crescentem */
+    per (i_z = XL; i_z < CCC && !inventum; i_z += III)
+    {
+        per (ix = XL; ix < CCC; ix++)
+        {
+            f32 a   = terrenum_altitudo(&r, (f32)ix, (f32)i_z);
+            f32 b   = terrenum_altitudo(&r, (f32)ix + 1.0f, (f32)i_z);
+            f32 a1  = terrenum_altitudo(&r, (f32)ix, (f32)i_z + 1.0f);
+            f32 b1 = terrenum_altitudo(&r, (f32)ix + 1.0f,
+                (f32)i_z + 1.0f);
+            f32 a0 = terrenum_altitudo(&r, (f32)ix - 1.0f, (f32)i_z);
+
+            si (   b - a >= 5.0f && b1 - a1 >= 5.0f
+                && a - a0 < 0.5f && a0 - a < 0.5f && a > r.aqua + 1.0f)
+            {
+                x         = (f32)ix;
+                z         = (f32)i_z;
+                infra     = a;
+                inventum  = VERUM;
+                frange;
+            }
+        }
+    }
+    CREDO_NECESSE (inventum);
+
+    memset(pixela, 0x80, magnitudo(pixela));
+    color.pixela    = pixela;
+    color.latitudo  = IV;
+    color.altitudo  = IV;
+    rupes.color     = &color;
+    rupes.normales  = NIHIL;
+    rupes.physica   = NIHIL;
+    rupes.tegula    = 2.0f;
+    rupes.mixtio    = 0.0f;
+
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    /* NIHIL tolerantur */
+    terrenum_tesserae_rupem_ponere(NIHIL, &rupes);
+    terrenum_tesserae_rupem_ponere(t, &rupes);
+    (vacuum)terrenum_tesserae_curare(t, x, z, IX);
+    solum = terrenum_tesserae_solum(t);
+    CREDO_NECESSE (solum != NIHIL);
+
+    CREDO_GRADUS("cellae parietis scandibiles, planities non");
+    CREDO_NECESSE (solum->scandibilia != NIHIL);
+    per (k = ZEPHYRUM; k < solum->latitudo * solum->altitudo; k++)
+    {
+        si (solum->scandibilia[k])
+        {
+            scandibiles++;
+        }
+    }
+    CREDO_VERUM (scandibiles > XVI);
+    CREDO_VERUM (scandibiles < solum->latitudo * solum->altitudo / II);
+    /* cellae in facie inter costas inventas scandibiles; cellae
+     * unitatem ante parietem non */
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        i32 cx = (i32)((x + 0.125f + 0.25f * (f32)k - solum->origo_x)
+            * 4.0f);
+        i32 c_z = (i32)((z + 0.5f - solum->origo_z) * 4.0f);
+        i32 ante = (i32)((x - 0.875f + 0.25f * (f32)k - solum->origo_x)
+            * 4.0f);
+
+        si (!solum->scandibilia[c_z * solum->latitudo + cx])
+        {
+            humiles++;
+        }
+        si (solum->scandibilia[c_z * solum->latitudo + ante])
+        {
+            humiles++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (humiles, ZEPHYRUM);
+
+    CREDO_GRADUS("corpus ad pedem parietis murum scandibilem attingit");
+    memset(&murus, ZEPHYRUM, magnitudo(murus));
+    CREDO_VERUM (mundus_solum_murus(solum, x - 0.2f, z + 0.5f, 0.4f,
+        infra, 1.0f, 0.0f, &murus));
+    /* normalis a muro ad corpus: contra x */
+    CREDO_VERUM (murus.normalis_x < -0.7f);
+    CREDO_VERUM (murus.summum > infra + MUNDUS_ASCENSUS_MAXIMUS);
+    /* a pariete aversum: murus non valet */
+    CREDO_FALSUM (mundus_solum_murus(solum, x - 0.2f, z + 0.5f, 0.4f,
+        infra, -1.0f, 0.0f, &murus));
+    /* procul a pariete: nullus */
+    CREDO_FALSUM (mundus_solum_murus(solum, x - 0.2f, z + 0.5f, 0.4f,
+        infra + 40.0f, 1.0f, 0.0f, &murus));
+
+    CREDO_GRADUS("corpus rupem terrae scandit et in summo stat");
+    {
+              Mundus mundus;
+        MundusCorpus corpus;
+                 f32 ab_x    = 0.0f;
+                 f32 ab_z    = 0.0f;
+                 f32 pes     = 0.0f;
+                 f32 summum  = 0.0f;
+                 b32 locus   = FALSUM;
+                 s32 px;
+                 s32 p_z;
+
+        memset(&mundus, ZEPHYRUM, magnitudo(mundus));
+        memset(&corpus, ZEPHYRUM, magnitudo(corpus));
+        mundus.solum            = solum;
+        mundus.corpora          = &corpus;
+        mundus.corporum         = I;
+        corpus.radius           = MUNDUS_CORPORIS_RADIUS;
+        corpus.scandere_potest  = VERUM;
+        /* locus in fenestra ubi corpus stat et paries saltem IV
+         * unitatum ad x crescentem ante eum est */
+        per (p_z = VIII; p_z < CLXXX && !locus; p_z++)
+        {
+            per (px = VIII; px < CLXXX; px++)
+            {
+                f32 qx   = solum->origo_x + (f32)px * 0.5f;
+                f32 q_z  = solum->origo_z + (f32)p_z * 0.5f;
+
+                si (   mundus_solum_stare(solum, qx, q_z,
+                           MUNDUS_CORPORIS_RADIUS)
+                    && mundus_solum_altitudo(solum, qx, q_z, &pes)
+                    && mundus_solum_murus(solum, qx, q_z,
+                           MUNDUS_CORPORIS_RADIUS, pes, 1.0f, 0.0f,
+                           &murus)
+                    && murus.normalis_x < -0.9f
+                    && murus.summum > pes + 4.0f)
+                {
+                    ab_x    = qx;
+                    ab_z    = q_z;
+                    summum  = murus.summum;
+                    locus   = VERUM;
+                    frange;
+                }
+            }
+        }
+        CREDO_NECESSE (locus);
+        CREDO_NECESSE (mundus_corpus_ponere(&mundus, &corpus, ab_x,
+            ab_z));
+        pes                    = corpus.y;
+        corpus.intendit        = VERUM;
+        corpus.intentum_x      = 1.0f;
+        corpus.intentum_z      = 0.0f;
+        corpus.saltum_dimisit  = FALSUM;
+        /* ad parietem it et salit donec prehendit */
+        per (k = ZEPHYRUM; k < CCC && !corpus.scandit; k++)
+        {
+            si (!corpus.in_aere)
+            {
+                corpus.salire_vult = VERUM;
+            }
+            mundus_gradi(&mundus, 1.0f / 60.0f);
+        }
+        CREDO_VERUM (corpus.scandit);
+        per (k = ZEPHYRUM; k < MD && (corpus.scandit || corpus.in_aere);
+            k++)
+        {
+            mundus_gradi(&mundus, 1.0f / 60.0f);
+        }
+        printf("    scansio: ab x %.2f y %.2f ad x %.2f y %.2f"
+            " (summum %.2f)\n", (f64)ab_x, (f64)pes, (f64)corpus.x,
+            (f64)corpus.y, (f64)summum);
+        CREDO_FALSUM (corpus.scandit);
+        CREDO_FALSUM (corpus.in_aere);
+        /* in summo quod murus promisit stat, ultra parietem */
+        CREDO_VERUM (corpus.y > pes + 4.0f);
+        CREDO_F32_PROXIMUS (corpus.y, summum, 1.0f);
+        CREDO_VERUM (corpus.x > ab_x + 1.0f);
+    }
+
+    CREDO_GRADUS("materia rupis: tesserae praeruptae tegulam ferunt");
+    n = terrenum_tesserae_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    CREDO_VERUM (n >= IX);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (locatae[k].statua->texturarum == II)
+        {
+            cum_tegula++;
+        }
+    }
+    CREDO_VERUM (cum_tegula >= I);
+    terrenum_tesserae_destruere(t);
+
+    /* sine materia: nulla tessera texturam alteram habet */
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    (vacuum)terrenum_tesserae_curare(t, x, z, IX);
+    n = terrenum_tesserae_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    cum_tegula = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (locatae[k].statua->texturarum != I)
+        {
+            cum_tegula++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (cum_tegula, ZEPHYRUM);
+    /* materia posita deinde sublata: iterum nulla */
+    terrenum_tesserae_destruere(t);
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    terrenum_tesserae_rupem_ponere(t, &rupes);
+    terrenum_tesserae_rupem_ponere(t, NIHIL);
+    (vacuum)terrenum_tesserae_curare(t, x, z, IX);
+    n = terrenum_tesserae_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        si (locatae[k].statua->texturarum != I)
+        {
+            cum_tegula++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (cum_tegula, ZEPHYRUM);
+    terrenum_tesserae_destruere(t);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "indicem", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "structionem", _sectio_struere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "circa", _sectio_circa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motum", _sectio_moveri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ordinem", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

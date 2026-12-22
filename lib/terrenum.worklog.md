@@ -237,3 +237,75 @@ drops every chunk and rebuilds).
 Not done: chunk versions and editing (rule 9), culling whole chunks,
 chunks appear at the draw edge with no fade, floats far from the
 origin, start position is fixed at (128, 128).
+
+## 2026-12-22 - cliff bands (rupes)
+
+Fran: "maybe we should just focus on cliff bands as a capability
+that will be useful whatever we try to do next"; then "could we aim
+for at least some cliffs that are about 4-5 the height of these
+ones".
+
+What a band is: a separate noise field per kind (`TerrenumRupes` in
+the formula, `TERRENUM_RUPIUM_GENERA` = 2 kinds). Where the field
+crosses its threshold the ground rises by `altitudo`; distance to the
+threshold line is field value over gradient length, so the wall has a
+fixed width in world units whatever the field's slope. A second,
+slower field fades the band in and out along its length: where it
+fades, the wall becomes a ramp, which is how you get up without
+climbing. `ordines` stacks several thresholds `intervallum` apart.
+
+Two kinds in the pine biome. Low: 6 units, 2 bands, thresholds 0.22
+apart (wide plateaus between). Tall: three 9-unit steps with
+thresholds only 0.02 apart, so the ledges are narrow and here and
+there pinch out into one wall of up to 27 units. A first version
+with ONE 27-unit step read as a blank wall in pictures; three steps
+give ledges to rest on and a shape to read. The marsh biome has none.
+All the numbers are mine, not Fran's.
+
+Hard step, on purpose. `TERRENUM_RUPIS_LATITUDO` is 0.1, far less
+than a one-unit ground face, so each wall is one face wide. With a
+wall width of 1.2 the wall spread over two faces and drew as long
+thin slivers alternating in direction. The price: the wall is a
+staircase in plan (it follows the grid), which in practice reads like
+jointed granite.
+
+Shared diagonal rule: `terrenum_faciei_diagonalis` picks the diagonal
+whose two ends differ least in height, and `terrenum_faciei_altitudo`
+gives height and slope of the drawn face from the same rule. The
+ground model, the ground texture and the walk table all call them, so
+what is drawn, what is coloured and what is stood on agree.
+
+Rock faces in the model: each triangle whose slope is at least
+`TERRENUM_RUPIS_CLIVUS` (1.6) goes to a separate pile (material 12)
+instead of the ground pile. `terrenum_statuam_rupis_struere` takes an
+optional `TerrenumRupesMateria` (colour, normal and physical maps,
+tile size, scale-mix ratio) and makes that material a projected one,
+the same path as the volume outcrop. Without it the pile has one flat
+colour. Dead end: averaging vertex normals across a wall did nothing
+on screen, because the lit shader takes the face normal from screen
+derivatives; removed.
+
+Walk table: a cell is climbable where the drawn face's slope is at
+least the same limit (`MundusSolum.scandibilia`), so the existing
+wall query and the climbing controls work on terrain cliffs with no
+change to the world library.
+
+Trees, rocks and flowers are refused where `terrenum_clivus` is at
+least 0.75 of the limit.
+
+Measured on the Alienware (seed 7, 121 chunks): chunk build 11.7 -
+12.9 ms average, 23 - 24 ms worst, up from 5 ms average before
+cliffs. Not looked into yet; the granite textures are copied by
+pointer, so the suspect is the extra generator work (two more noise
+fields, each sampled three times per height).
+
+Tests: probatio_terrenum sections "rupes" and "statuam rupis";
+probatio_terrenum_tesserae section "rupes".
+
+Not done: overhangs (it is still a height field); ledges are only
+what the three steps give; no weathering weights and no snow on
+terrain cliffs; a cliff can run into a lake; cliffs were not climbed
+in play by me; every cliff chunk's model carries the same three
+texture pointers and the renderer uploads them per chunk (no shared
+texture between chunks); the CPU picture tool draws the faces in one
+flat colour.

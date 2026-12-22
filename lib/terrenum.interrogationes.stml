@@ -36,4 +36,18 @@
       weight. terrenum_pondera returns those weights at a point.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a biome cliffs, or take them away?
+    <responsum symbolum="TerrenumRupes TerrenumFormula TERRENUM_RUPIUM_GENERA">Each
+      TerrenumFormula has TERRENUM_RUPIUM_GENERA kinds of cliff band
+      in rupes[]. Set unda (wavelength of the band's own noise
+      field), altitudo (height of one step), limen (-1 .. 1: higher
+      means less plateau), ordines (how many steps) and intervallum
+      (how far apart the steps' thresholds are: 0.2 leaves wide
+      plateaus, 0.02 narrow ledges that pinch out into one wall).
+      altitudo 0 or the whole entry zeroed means no cliffs of that
+      kind. The pine biome has low ones (6 units) and tall ones
+      (three steps of 9); the marsh has none.</responsum>
+  </interrogatio>
+
 </interrogationes>

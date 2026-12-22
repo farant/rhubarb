@@ -217,6 +217,27 @@ few seeds).
 5. **Water:** ponds as flat blue ground at a fixed level are cheap.
    Wanted at all?
 
+## VIII-b. Cliff bands BUILT (2026-12-22)
+
+Fran: "maybe we should just focus on cliff bands as a capability that
+will be useful whatever we try to do next"; "could we aim for at
+least some cliffs that are about 4-5 the height of these ones".
+
+Built: steps in the ground height from a separate noise field per
+kind (`TerrenumRupes`), two kinds in the pine biome (low: 6 units;
+tall: three 9-unit steps with narrow ledges, up to 27 units), bands
+that fade into ramps along their length, steep faces drawn as rock
+with the projected granite tile, steep faces climbable, nothing
+scattered on them. Details and numbers: lib/terrenum.worklog.md.
+
+Departures and choices that are Claude's, not Fran's: every number;
+a hard one-face-wide step instead of a sloped wall; three steps for
+the tall kind instead of one wall.
+
+Not built: overhangs, weathering and snow on terrain cliffs, cliffs
+kept out of lakes, boulders and outcrop set pieces placed by the
+terrain generator.
+
 ## IX. Not verified
 
 - No terrain has been drawn in 3D; mesh size, frame cost and the

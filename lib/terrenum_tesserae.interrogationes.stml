@@ -39,4 +39,28 @@
       it.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a rock material on the cliff faces of generated chunks?
+    <responsum symbolum="terrenum_tesserae_rupem_ponere TerrenumRupesMateria">Fill
+      a TerrenumRupesMateria (colour image, optional normal and
+      physical maps, tegula = tile size in world units, mixtio = the
+      ratio of the second, larger reading or 0) and call
+      terrenum_tesserae_rupem_ponere(t, &amp;rupes) before the first
+      terrenum_tesserae_curare. Chunks built afterwards give their
+      steep faces (material XII) that tile as a projected material.
+      The images are not copied: keep them alive as long as the
+      store. NIHIL takes the material away again. bin/ambulator
+      -terrenum does this with the granite tile.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can the character climb a terrain cliff but not an ordinary steep slope?
+    <responsum symbolum="terrenum_tesserae_solum TERRENUM_RUPIS_CLIVUS">The
+      chunk's walk table marks a cell climbable (MundusSolum
+      scandibilia) only where the drawn ground face rises at least
+      TERRENUM_RUPIS_CLIVUS units per unit. Those are the same faces
+      that are drawn as rock, so what looks like rock is what can be
+      gripped.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -9,7 +9,8 @@
  *   ambulator [-volumen V] [-fenestra] [-altitudo N] [-secundae N]
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
  *             [-sine-machina] [-liber]
- *             [-terrenum SEMEN [-plaga P] [-radius N]]
+ *             [-terrenum SEMEN [-plaga P] [-radius N]
+ *              [-initium-x X] [-initium-z Z]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -126,6 +127,7 @@
 #include "statua_pictrix.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
+#include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitores.h"
 #include "genitor_scaena.h"
@@ -164,6 +166,7 @@
 #define PICTORES             III
 /* solum sine fine: ubi persona incipit; locatae summae quadri */
 #define TERRENI_INITIUM      128.0f
+#define INITIUM_MAXIMUM      100000
 #define TERRENI_RADIUS       V
 #define LOCATAE_MAXIMAE      (GENITOR_SCAENA_RES_MAXIMAE + XXXII)
 #define SCAENAE_PISCINA      (XLVIII * MXXIV * MXXIV)
@@ -202,8 +205,11 @@ nomen structura {
                    s64  hora;       /* -I: non data */
                    s64  nix;        /* centesimae; -I: non data
                                      * (nix plagulae mundi valet) */
-                   s64  dies;       /* secundae; 0: non datae */
-                   i32  plaga;
+                   s64 dies;       /* secundae; 0: non datae */
+                   i32 plaga;
+                   s64 initium_x;  /* ubi persona in solo sine fine
+                                     * incipit */
+                   s64  initium_z;
     constans character* genitor;    /* scaena probationis; NIHIL:
                                      * nulla */
                    s64  tempus;     /* anni: 0 ver .. 3 hiems */
@@ -251,6 +257,7 @@ nomen structura {
                     b32  imago_scripta;   /* -imago ex machina */
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
        TerrenumTesserae* tesserae;
+          TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
                     s64  ms_tesserarum;   /* summa structionum */
                     s64  ms_tesserae_maximum;
                     i32  tesserae_in_quadro;  /* structae inter
@@ -314,7 +321,8 @@ usum_imprimere (vacuum)
         "                [-secundae N] [-imago VIA] [-acta DIR]\n"
         "                [-machina] [-machina-plana] [-sine-machina]\n"
         "                [-liber]\n"
-        "                [-terrenum SEMEN [-plaga P] [-radius N]]\n"
+        "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
+        "                 [-initium-x X] [-initium-z Z]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
@@ -710,6 +718,41 @@ _solum_procul (
         (constans TerrenumTesserae*)ctx, x, z, y);
 }
 
+/* materia rupium terreni: tegula graniti ordinarii (genitor cautes),
+ * SEMEL generata, in facies praeruptas omnium tesserarum proiecta.
+ * Si deficit, rupes colore petrae uno manent. */
+#define RUPIS_TEGULAE_LATUS  CXXVIII
+#define RUPIS_MIXTIO         5.3f
+
+interior vacuum
+_rupem_parare (
+    Cursus* cursus)
+{
+              constans Genitor* g = genitores_invenire("cautes");
+                GenitorPetitio  petitio;
+    GranitumSuperficiesPetitio  superficies;
+          TerrenumRupesMateria  rupes;
+
+    si (!g)
+    {
+        redde;
+    }
+    genitor_petitio_ordinaria(g, &petitio);
+    granitum_superficies_ordinaria(petitio.valores, &superficies);
+    superficies.latus = RUPIS_TEGULAE_LATUS;
+    si (!granitum_superficies_generare(&superficies, cursus->piscina,
+        &cursus->rupis_tabulae))
+    {
+        redde;
+    }
+    rupes.color     = &cursus->rupis_tabulae.color;
+    rupes.normales  = &cursus->rupis_tabulae.normales;
+    rupes.physica   = &cursus->rupis_tabulae.physica;
+    rupes.tegula    = superficies.tegula / 24.0f;
+    rupes.mixtio    = RUPIS_MIXTIO;
+    terrenum_tesserae_rupem_ponere(cursus->tesserae, &rupes);
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -733,15 +776,16 @@ _terrenum_parare (
     }
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
+    _rupem_parare(cursus);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
-        TERRENI_INITIUM, TERRENI_INITIUM, IX);
+        (f32)optiones->initium_x, (f32)optiones->initium_z, IX);
     solum = terrenum_tesserae_solum(cursus->tesserae);
     /* meta tormenti extra fenestram gressus iacere potest */
     mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
         _solum_procul, cursus->tesserae);
     redde solum && mundus_latus_locum_dare(&cursus->ambulator.latus,
         terrenum_tesserae_locus_vacuus(cursus->tesserae), solum,
-        TERRENI_INITIUM, TERRENI_INITIUM);
+        (f32)optiones->initium_x, (f32)optiones->initium_z);
 }
 
 /* pictor_superior lateris: tabella et index in angulo dextro superiore
@@ -2372,6 +2416,8 @@ _optiones_legere (
     optiones->nix            = -I;
     optiones->radius         = TERRENI_RADIUS;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
+    optiones->initium_x      = (s64)TERRENI_INITIUM;
+    optiones->initium_z      = (s64)TERRENI_INITIUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor  = k + I < argc ? argv[k + I] : NIHIL;
@@ -2496,6 +2542,16 @@ _optiones_legere (
         {
             optiones->via_imaginis  = valor;
             bene                    = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-initium-x") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, -INITIUM_MAXIMUM,
+                INITIUM_MAXIMUM, &optiones->initium_x);
+        }
+        alioquin si (strcmp(argv[k], "-initium-z") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, -INITIUM_MAXIMUM,
+                INITIUM_MAXIMUM, &optiones->initium_z);
         }
         alioquin si (strcmp(argv[k], "-acta") == ZEPHYRUM)
         {
