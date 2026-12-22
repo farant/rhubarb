@@ -408,6 +408,55 @@ praeparator_praeparare (
             redde ZEPHYRUM;
         }
         _tempus_commemorare(p, piscina_capitum, via_sys);
+        /* caput C89 pro hospite (M6 II.2): supplementum sectiones
+         * hospitis substituit et vigilatur ut plagula communis;
+         * compositum in piscinam capitum exscribitur (fons_sys
+         * mutabilis manet) */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via_c89(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  causa[CCLVI];
+                 insignatus integer  m_hospitis   = ZEPHYRUM;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis;
+                          character* exscriptum;
+
+                sprintf(via_sys, "%s/%s", cfg->radix, via_hospitis);
+                fons_hospitis = praeparator_plagulam_legere(
+                    piscina_capitum, via_sys, &m_hospitis);
+                si (fons_hospitis == NIHIL)
+                {
+                    redde ZEPHYRUM;
+                }
+                _tempus_commemorare(p, piscina_capitum, via_sys);
+                compositum = silva_lexicon_hospitis_componere(
+                    p->piscina, fons_sys, (i32)m_iso, fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                si (compositum == NIHIL)
+                {
+                    fprintf(stderr, "praeparator: caput C89 hospitis:"
+                        " %s\n", causa);
+                    redde ZEPHYRUM;
+                }
+                exscriptum = (character*)piscina_allocare(
+                    piscina_capitum,
+                    (memoriae_index)m_compositi + I);
+                si (exscriptum == NIHIL)
+                {
+                    redde ZEPHYRUM;
+                }
+                memcpy(exscriptum, compositum,
+                    (memoriae_index)m_compositi);
+                exscriptum[m_compositi] = '\0';
+                fons_sys = exscriptum;
+                m_iso = (insignatus integer)m_compositi;
+            }
+        }
         mensura_sys = m_iso;
         /* POSIX SEMPER lectus et vigilatus (etiam si systema basis
          * eum non texit): consumptores clavem derivationis ex

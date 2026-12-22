@@ -249,6 +249,25 @@ silva_lexicon_hospitis_via (
 }
 
 constans character*
+silva_lexicon_hospitis_via_c89 (
+    constans character* hospes)
+{
+    si (hospes == NIHIL)
+    {
+        redde NIHIL;
+    }
+    si (strcmp(hospes, "linux") == ZEPHYRUM)
+    {
+        redde "silva/fontes/systema_c89_linux.h";
+    }
+    si (strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        redde "silva/fontes/systema_c89_windows.h";
+    }
+    redde NIHIL;
+}
+
+constans character*
 silva_lexicon_hospitis_componere (
                Piscina* piscina,
     constans character* commune,

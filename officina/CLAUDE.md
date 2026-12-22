@@ -197,6 +197,15 @@ When narrowing scope: name the deferred use case and the path back.
     two. A new section in systema_posix.h needs an answer in the
     Linux file or the load fails there. Certify on Ubuntu with
     `./officina/auspex_posix.sh` under clang AND gcc.
+  - the C89 header (M6 II.2): systema_c89.h is the common (Darwin)
+    text with section marks around what depends on the host;
+    silva/fontes/systema_c89_linux.h and systema_c89_windows.h answer
+    EVERY section. Lookup `silva_lexicon_hospitis_via_c89`, same
+    composer; `./officina/lexicon.sh -c89 [-hospes H]` prints the
+    result. Certify with `./officina/auspex_c89.sh` on each host
+    (clang, gcc, cl); a new host-dependent line needs a row in that
+    script's table for all three hosts. silva's own tools (examen,
+    percursus) read the common text raw.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux

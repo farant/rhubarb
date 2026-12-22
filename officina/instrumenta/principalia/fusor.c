@@ -704,9 +704,9 @@ principale (
      * certificatae per auspex_posix.sh - oneratores officinae
      * soli concatenant, silva-latus plagulam ISO solam videt) */
     {
-             long  m_iso    = 0L;
-             long  m_posix  = 0L;
-        character* fons_iso = _systema_legere(piscina_ctx,
+                      long  m_iso    = 0L;
+                      long  m_posix  = 0L;
+        constans character* fons_iso = _systema_legere(piscina_ctx,
             "silva/fontes/systema_c89.h", &m_iso);
         constans character* fons_posix = _systema_legere(piscina_ctx,
             "silva/fontes/systema_posix.h", &m_posix);
@@ -753,6 +753,42 @@ principale (
                 }
                 fons_posix  = compositum;
                 m_posix     = (long)m_compositi;
+            }
+        }
+        /* caput C89 pro hospite (M6 II.2): supplementum
+         * systema_c89_<hospes>.h sectiones hospitis substituit */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via_c89(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  causa[CCLVI];
+                               long  m_hospitis   = 0L;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis =
+                              _systema_legere(piscina_ctx, via_hospitis,
+                                  &m_hospitis);
+
+                si (fons_hospitis == NIHIL)
+                {
+                    fprintf(stderr, "fusor: %s deest\n", via_hospitis);
+                    redde I;
+                }
+                compositum = silva_lexicon_hospitis_componere(
+                    piscina_silvae_ctx, fons_iso, (i32)m_iso,
+                    fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                si (compositum == NIHIL)
+                {
+                    fprintf(stderr, "fusor: lexicon hospitis: %s\n",
+                        causa);
+                    redde I;
+                }
+                fons_iso  = compositum;
+                m_iso     = (long)m_compositi;
             }
         }
         /* lexicon officinae: ISO + POSIX + suffixum (M5b I.7) */

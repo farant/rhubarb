@@ -84,3 +84,45 @@ now have answers in systema_linux.h; 46 sections are still `nondum`.
   (kqueue, libproc, JIT pthread call, OSCacheControl, NEON, Android,
   util.h ...) need an answer too; planned as a seventh group unless
   one blocks a compiler earlier.
+
+## 2026-12-22 - the C89 header per host (officina M6 II.2)
+
+`systema_c89.h` now carries section marks (16: eight headers, each a
+host part and a common part) and has two supplements,
+`systema_c89_linux.h` and `systema_c89_windows.h`, found by
+`silva_lexicon_hospitis_via_c89`. Same composer, no change to it.
+Two titles per header rely on the occurrence number (first = host
+part, second = common part).
+
+Why Linux too: one probe compiled against the real headers on all
+three hosts showed that stage 1 left the C89 header at Darwin values
+on Linux. Differences on Linux: `fpos_t` (16-byte struct), `jmp_buf`
+(200 bytes), `clock_t` signed, `BUFSIZ` 8192, `FILENAME_MAX` 4096,
+`FOPEN_MAX` 16, `L_tmpnam` 20, `TMP_MAX` 238328, all six `LC_*`.
+On Windows: `size_t`/`ptrdiff_t` are long long kinds, `wchar_t`
+unsigned 16-bit, `LONG_*` 32-bit, `time_t` long long, `clock_t` 4
+bytes, `fpos_t` long long, `jmp_buf` 256 bytes, `BUFSIZ` 512,
+`FILENAME_MAX` and `L_tmpnam` 260, `TMP_MAX` 2147483647, `_IOLBF` 64,
+`_IONBF` 4, `RAND_MAX` 32767, `CLOCKS_PER_SEC` 1000, `SIGABRT` 22.
+The common text had two errors of its own on the Mac, fixed:
+`TMP_MAX` was 25 (real 308915776), `clock_t` was signed (real
+unsigned long).
+
+Traps:
+- never write the literal section tag in a prose comment of these
+  three files: the collector takes any occurrence as a section.
+- the header says "never compiled by clang", but the composed text
+  DOES compile as plain C under clang, gcc and cl, and
+  officina/auspex_c89.sh relies on that.
+- `jmp_buf` on Windows wants 16-byte alignment; C89 text cannot ask
+  for it, ours is `long long[32]` (size right, alignment 8). Only the
+  size is certified. Matters the day native code on Windows hands
+  the buffer to the real `setjmp`.
+- our `struct tm` and `struct lconv` declare the standard fields only
+  (36 and 88 bytes; real 56/96 on Mac and Linux, 36/152 on Windows).
+  Offsets of the declared fields are certified, sizes are not.
+
+Who composes: the seven officina loaders (interpretare, cursor,
+census_nativus, fusor, praeparator, lexicon tool, the vindex test).
+silva's own tools read the common text raw; a Windows-hosted examen
+would therefore analyse with Darwin's C89 values (not addressed).

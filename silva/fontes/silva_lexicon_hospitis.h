@@ -43,6 +43,14 @@ constans character*
 silva_lexicon_hospitis_via (
     constans character* hospes);
 
+/* Via supplementi hospitis ad silva/fontes/systema_c89.h
+ * ("silva/fontes/systema_c89_linux.h", "..._windows.h"); NIHIL =
+ * hospes supplemento caret (macos) aut ignotus est. Componitur
+ * eadem functione (silva_lexicon_hospitis_componere). */
+constans character*
+silva_lexicon_hospitis_via_c89 (
+    constans character* hospes);
+
 /* Textum communem cum supplemento hospitis componere, sectio pro
  * sectione, ordine textus communis. Sectio congruit titulo
  * (caput= aut semper=) ET numero occurrentiae. Textus ante sectionem

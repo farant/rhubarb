@@ -349,7 +349,7 @@ _sigillum_probare (
                  character  via_posix[CCLVI];
                       long  m_iso    = 0L;
                       long  m_posix  = 0L;
-                 character* fons_iso;
+        constans character* fons_iso;
         constans character* fons_posix;
                  character* fons_sys;
                       long  mensura_sys;
@@ -403,6 +403,44 @@ _sigillum_probare (
                 }
                 fons_posix  = compositum;
                 m_posix     = (long)m_compositi;
+            }
+        }
+        /* caput C89 pro hospite (M6 II.2): supplementum
+         * systema_c89_<hospes>.h sectiones hospitis substituit */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via_c89(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  via_plena[CCLVI];
+                          character  causa[CCLVI];
+                               long  m_hospitis   = 0L;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis;
+
+                sprintf(via_plena, "%s/%s", radix_repositorii,
+                    via_hospitis);
+                fons_hospitis = _plagulam_legere_cruda(piscina_ctx,
+                    via_plena, &m_hospitis);
+                CREDO_NON_NIHIL (fons_hospitis);
+                si (fons_hospitis == NIHIL)
+                {
+                    redde;
+                }
+                compositum = silva_lexicon_hospitis_componere(
+                    piscina_silvae_ctx, fons_iso, (i32)m_iso,
+                    fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                CREDO_NON_NIHIL (compositum);
+                si (compositum == NIHIL)
+                {
+                    redde;
+                }
+                fons_iso  = compositum;
+                m_iso     = (long)m_compositi;
             }
         }
         mensura_sys = m_iso + 1L + m_posix;

@@ -2671,6 +2671,13 @@ const char*
 silva_lexicon_hospitis_via (
     const char* hospes);
 
+/* Path of the host's supplement to silva/fontes/systema_c89.h
+ * ("silva/fontes/systema_c89_linux.h", "..._windows.h"); NULL = none
+ * (macos) or unknown host. Composed by the same function. */
+const char*
+silva_lexicon_hospitis_via_c89 (
+    const char* hospes);
+
 /* Compose the common system text (silva/fontes/systema_posix.h) with
  * a host supplement, section by section, in the common text's order.
  * A section matches by title (caput= or semper=) AND occurrence

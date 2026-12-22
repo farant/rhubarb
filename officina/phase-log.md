@@ -8296,3 +8296,26 @@ the Ubuntu officina suite (after the commit, by bundle). No tool selects
 the Windows record yet; the headers still carry Apple's `size_t` and
 `LONG_MAX` (Task 2), officina's tables still map `long` to 64 bits
 (Task 3).
+
+## 2026-12-22 - M6 II.2: the C89 header per host
+
+INTENTIO: every size-bearing line of systema_c89.h gets an answer for
+Windows that `cl` confirms (plan-2 Task 2). Widened with Fran's word
+after measuring: a Linux supplement too (stage 1 had left six groups
+of values at Darwin's), the Mac's two own errors fixed in the common
+text, Windows `jmp_buf` certified by size only.
+
+RELATIO: done. systema_c89.h has 16 section marks; supplements
+systema_c89_windows.h and systema_c89_linux.h; lookup
+`silva_lexicon_hospitis_via_c89`; the seven officina loaders compose
+the C89 header for the build host; `lexicon.sh -c89`. New certifier
+officina/auspex_c89.sh: one table (82 rows per host) compiled against
+the real headers and against our composed text. Certified: Mac
+(clang), Ubuntu (clang and gcc), Windows (cl 19.52); on each a planted
+wrong value went red. On Ubuntu and Windows the script and composed
+text were copied over uncommitted for this (the Windows text composed
+on the Mac, since officina does not build under cl yet). Mac: silva
+59/59, officina 20/20, cursor gate 229/229, oraculum-silvae and
+examen-corpus gates green. Not yet run: Ubuntu officina suite and
+Linux cursor gate with the new Linux values (after the commit).
+Details and traps: silva/fontes/silva_lexicon_hospitis.worklog.md.
