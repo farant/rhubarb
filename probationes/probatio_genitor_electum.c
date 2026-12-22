@@ -10,6 +10,7 @@
 #include "genitor.h"
 #include "genitor_betula.h"
 #include "genitor_granitum.h"
+#include "genitor_saxum.h"
 #include "granitum.h"
 #include "genitores.h"
 #include "genitor_electum.h"
@@ -420,6 +421,71 @@ _sectio_granitum (
         0.0001f);
     CREDO_F32_PROXIMUS (r.petitio.valores[GRANITUM_CRYSTALLI_MENSURA],
         2.5f, 0.0001f);
+    /* electa FAMILIAE communia: genitor frater (saxum) eadem legit -
+     * parametra familiae ex electo, propria sua ordinaria */
+    {
+         constans Genitor* frater = genitor_saxum();
+           GenitorElectum  f;
+           GenitorPetitio  ordinaria;
+
+        CREDO_NECESSE (frater != NIHIL);
+        genitor_petitio_ordinaria(frater, &ordinaria);
+        CREDO_AEQUALIS_I32 (genitor_electa_enumerare(
+            GENITOR_ELECTA_RADIX, frater, index, VIII), n);
+        CREDO_VERUM (genitor_electa_legere(GENITOR_ELECTA_RADIX,
+            frater, "kinsman", &f, causa));
+        CREDO_VERUM (f.genitor == frater);
+        CREDO_NON_NIHIL (strstr(f.titulus, "Kinsman"));
+        CREDO_VERUM (memcmp(f.petitio.valores, r.petitio.valores,
+            (memoriae_index)GRANITUM_PARAMETRA * magnitudo(f32))
+            == ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (f.petitio.semen, r.petitio.semen);
+        /* propria molis (altitudo et cetera) in saxum NON transeunt */
+        CREDO_VERUM (memcmp(&f.petitio.valores[GRANITUM_PARAMETRA],
+            &ordinaria.valores[GRANITUM_PARAMETRA],
+            (memoriae_index)VI * magnitudo(f32)) == ZEPHYRUM);
+        CREDO_VERUM (f.dispersiones[GRANITUM_PARAMETRA] == 0.0f);
+        /* electum a mole scriptum cum semine et dispersionibus:
+         * sub titulo FAMILIAE servatur; saxum semen et dispersiones
+         * familiae sumit, dispersionem propriam molis non */
+        {
+            GenitorPetitio petitio;
+            GenitorElectum e;
+                       f32 dispersiones[GENITOR_PARAMETRA_MAXIMA];
+                 character clavis[GENITOR_ELECTA_CLAVIS];
+
+            (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+            memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
+            dispersiones[GRANITUM_GRANUM]     = 0.25f;
+            dispersiones[GRANITUM_PARAMETRA]  = 2.0f;
+            genitor_petitio_ordinaria(g, &petitio);
+            petitio.semen = XLI;
+            CREDO_VERUM (genitor_electum_componere(&e, "moles", g,
+                &petitio, dispersiones));
+            CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e,
+                clavis));
+            CREDO_VERUM (filum_existit(RADIX_PROBATIONIS
+                "/granitum/electa/electum_001.stml"));
+            CREDO_VERUM (genitor_electa_legere(RADIX_PROBATIONIS,
+                frater, clavis, &f, causa));
+            CREDO_AEQUALIS_S32 ((s32)f.petitio.semen, XLI);
+            CREDO_VERUM (f.dispersiones[GRANITUM_GRANUM] == 0.25f);
+            CREDO_VERUM (f.dispersiones[GRANITUM_PARAMETRA] == 0.0f);
+            /* saxum ipsum ibidem servat */
+            genitor_petitio_ordinaria(frater, &petitio);
+            CREDO_VERUM (genitor_electum_componere(&e, "saxum", frater,
+                &petitio, NIHIL));
+            CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e,
+                clavis));
+            CREDO_VERUM (strcmp(clavis, "electum_002") == ZEPHYRUM);
+            CREDO_VERUM (filum_existit(RADIX_PROBATIONIS
+                "/granitum/electa/electum_002.stml"));
+            (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+        }
+        /* genitor extra familiam electa graniti non legit */
+        CREDO_FALSUM (genitor_electa_legere(GENITOR_ELECTA_RADIX,
+            genitor_betula(), "kinsman", &f, causa));
+    }
     piscina_destruere(piscina);
 }
 

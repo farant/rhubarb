@@ -419,9 +419,13 @@ _sectio_repositorium (
         "genitores/betula/mundi/ordo.stml",
         "genitores/lapis/mundi/rupes.stml",
         "genitores/granitum/mundi/specimina.stml",
+        "genitores/saxum/mundi/saxa.stml",
+        "genitores/saxum/mundi/ager.stml",
         NIHIL
     };
-    hic_manens constans i32  RES_MINIMAE[]  = { VI, VI, VI, III, III };
+    hic_manens constans i32 RES_MINIMAE[]  = { VI, VI, VI, III, III,
+        VIII,
+                                                X };
                     Piscina* piscina        = _piscina();
                         i32  k;
 

@@ -624,12 +624,12 @@ _sectio_coetus (
     CREDO_VERUM (genitor_tabella_scribere(&t, textus, XVI * MXXIV)
         > ZEPHYRUM);
     CREDO_NIHIL (strstr(textus, "derivatum"));
-    /* granitum: tres coetus familiae, unus proprius, unus
+    /* granitum: quattuor coetus familiae, unus proprius, unus
      * derivatorum */
     genitor_tabella_initiare(&t, g, NIHIL);
     CREDO_FALSUM (genitor_tabella_coetum_movere(&t, I));  /* clausa */
     (vacuum)genitor_tabella_commutare(&t);
-    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_coetus(&t), V);
+    CREDO_AEQUALIS_S32 ((s32)genitor_tabella_coetus(&t), VI);
     CREDO_AEQUALIS_S32 (t.coetus, ZEPHYRUM);
     /* coetus primus: quinque mineralia, semen, tempus */
     CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), VII);
@@ -639,7 +639,7 @@ _sectio_coetus (
     CREDO_AEQUALIS_S32 (visi[VI], tempus);
     CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, NIHIL), VII);
     CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
-    CREDO_VERUM (strcmp(linea, "< 1/5 2.1 mineral mix >")
+    CREDO_VERUM (strcmp(linea, "< 1/6 2.1 mineral mix >")
         == ZEPHYRUM);
     /* motus inter visos solos, circumiens */
     genitor_tabella_movere(&t, IV);
@@ -665,7 +665,7 @@ _sectio_coetus (
     CREDO_AEQUALIS_S32 (visi[III], GRANITUM_GENUS_OBSCURORUM);
     CREDO_AEQUALIS_S32 (visi[IV], semen);
     CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
-    CREDO_VERUM (strcmp(linea, "< 2/5 2.2 colour >") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(linea, "< 2/6 2.2 colour >") == ZEPHYRUM);
     /* parametrum enumeratum: nomen pro numero */
     CREDO_VERUM (genitor_tabella_lineam(&t,
         GRANITUM_COLOR_ORTHOCLASII, linea));
@@ -697,13 +697,13 @@ _sectio_coetus (
         GRANITUM_TONUS_PLAGIOCLASII, linea));
     CREDO_NON_NIHIL (strstr(linea, "   0.30 "));
     /* coetus derivatorum: ultimus; semen et tempus soli visi */
-    CREDO_VERUM (genitor_tabella_coetum_movere(&t, III));
-    CREDO_AEQUALIS_S32 (t.coetus, IV);
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, IV));
+    CREDO_AEQUALIS_S32 (t.coetus, V);
     CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), II);
     CREDO_AEQUALIS_S32 (visi[ZEPHYRUM], semen);
     CREDO_AEQUALIS_S32 (t.electus, semen);
     CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
-    CREDO_VERUM (strcmp(linea, "< 5/5 derived (read only) >")
+    CREDO_VERUM (strcmp(linea, "< 6/6 derived (read only) >")
         == ZEPHYRUM);
     CREDO_VERUM (genitor_tabella_lineam_derivati(&t, GRANITUM_QUARZUM,
         linea));
@@ -720,7 +720,7 @@ _sectio_coetus (
         GRANITUM_DERIVATA, linea));
     CREDO_AEQUALIS_S32 ((s32)linea[ZEPHYRUM], ZEPHYRUM);
     /* derivata petitionem sequuntur */
-    CREDO_VERUM (genitor_tabella_coetum_movere(&t, -II));
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, -III));
     CREDO_AEQUALIS_S32 (t.coetus, II);
     CREDO_AEQUALIS_S32 (t.electus, GRANITUM_GRANUM);
     CREDO_VERUM (genitor_tabella_mutare(&t, XX));   /* 0.08 -> 0.48 */
@@ -728,22 +728,22 @@ _sectio_coetus (
         GRANITUM_DERIVATUM_CLASSIS, linea));
     CREDO_NON_NIHIL (strstr(linea, " coarse "));
     /* circumit utrimque */
-    CREDO_VERUM (genitor_tabella_coetum_movere(&t, III));
+    CREDO_VERUM (genitor_tabella_coetum_movere(&t, IV));
     CREDO_AEQUALIS_S32 (t.coetus, ZEPHYRUM);
     CREDO_VERUM (genitor_tabella_coetum_movere(&t, -I));
-    CREDO_AEQUALIS_S32 (t.coetus, IV);
+    CREDO_AEQUALIS_S32 (t.coetus, V);
     /* coetus propriorum */
     CREDO_VERUM (genitor_tabella_coetum_movere(&t, -I));
     CREDO_VERUM (genitor_tabella_lineam_coetus(&t, linea));
-    CREDO_VERUM (strcmp(linea, "< 4/5 preview block >") == ZEPHYRUM);
+    CREDO_VERUM (strcmp(linea, "< 5/6 preview block >") == ZEPHYRUM);
     CREDO_AEQUALIS_S32 (t.electus, GRANITUM_PARAMETRA);
     CREDO_AEQUALIS_S32 ((s32)genitor_tabella_visi(&t, visi), V);
     /* mensura eadem in omni coetu, et coetum maximum capit: titulus,
-     * linea coetus, novem derivata + semen + tempus, tres auxilii */
+     * linea coetus, decem derivata + semen + tempus, tres auxilii */
     genitor_tabella_mensura(&t, I, NIHIL, &prima);
-    /* XII ordines et V lineae aliae, XI pixela quaeque, et limbi */
-    CREDO_AEQUALIS_S32 (prima, CXCIX);
-    per (k = ZEPHYRUM; k < V; k++)
+    /* XIII ordines et V lineae aliae, XI pixela quaeque, et limbi */
+    CREDO_AEQUALIS_S32 (prima, CCX);
+    per (k = ZEPHYRUM; k < VI; k++)
     {
         t.coetus = (s32)k;
         genitor_tabella_mensura(&t, I, NIHIL, &alta);

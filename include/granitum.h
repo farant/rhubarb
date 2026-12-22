@@ -48,7 +48,19 @@
 #define GRANITUM_CRYSTALLI_MENSURA   XII       /* 2.3.4, pollices */
 #define GRANITUM_CRYSTALLI_ORDO      XIII      /* 2.3.5 */
 #define GRANITUM_ORAE                XIV       /* 2.3.6, optio */
-#define GRANITUM_PARAMETRA           XV
+/* parametra corporis saxi (sectio 2): superficies haec sola legit */
+#define GRANITUM_PARAMETRA_CORPORIS  XV
+/* 3.1 iuncturae: duo ordines prope verticales (PRIMUS et ALTER) et
+ * crustae iacentes (3.2.2), quae cellulam supra et infra claudunt */
+#define GRANITUM_DIRECTIO            XV        /* 3.1.1, gradus */
+#define GRANITUM_ANGULUS             XVI       /* 3.1.6, gradus */
+#define GRANITUM_INCLINATIO_PRIMA    XVII      /* 3.1.2, gradus */
+#define GRANITUM_INCLINATIO_ALTERA   XVIII     /* 3.1.2, gradus */
+#define GRANITUM_SPATIUM_PRIMUM      XIX       /* 3.1.3, pedes */
+#define GRANITUM_SPATIUM_ALTERUM     XX        /* 3.1.3, pedes */
+#define GRANITUM_VARIATIO            XXI       /* 3.1.4 */
+#define GRANITUM_CRUSTA              XXII      /* 3.2.2, pedes */
+#define GRANITUM_PARAMETRA           XXIII
 
 /* derivata: partes verae mineralium (ordine eodem), deinde classis
  * grani et rationes 2.4 */
@@ -57,7 +69,9 @@
 #define GRANITUM_DERIVATUM_ROTUNDATIO  VI    /* 2.4.1 */
 #define GRANITUM_DERIVATUM_RUBIGO      VII   /* 2.4.2 */
 #define GRANITUM_DERIVATUM_ACIES       VIII  /* 2.4.3 */
-#define GRANITUM_DERIVATA              IX
+#define GRANITUM_DERIVATUM_REGIMEN     IX    /* 3.3: 0 latum, I medium,
+                                              * II artum */
+#define GRANITUM_DERIVATA              X
 
 /* mineralia quae colorem suum habent (granitum_colores) */
 #define GRANITUM_MINERALE_QUARZUM          ZEPHYRUM

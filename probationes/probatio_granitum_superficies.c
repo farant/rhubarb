@@ -655,7 +655,7 @@ _sectio_parametra (
     /* quodque parametrum aliquid mutat, et extra fines cogitur.
      * Crystalli adsunt, ut mensura, ordo et orae appareant; grana
      * pingi possunt */
-    per (k = ZEPHYRUM; k < GRANITUM_PARAMETRA; k++)
+    per (k = ZEPHYRUM; k < GRANITUM_PARAMETRA_CORPORIS; k++)
     {
         constans GenitorParametrum* par
             = &GRANITUM_FAMILIA.parametra[k];

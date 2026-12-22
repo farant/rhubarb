@@ -16,6 +16,8 @@
 #include "genitor_betula.h"
 #include "genitor_lapis.h"
 #include "genitor_granitum.h"
+#include "genitor_saxum.h"
+#include "stereometria.h"
 #include "granitum.h"
 #include "granitum_superficies.h"
 #include "textura_genita.h"
@@ -931,10 +933,12 @@ _sectio_familia (
     per (k = ZEPHYRUM; k < f->parametrorum; k++)
     {
         CREDO_VERUM (strncmp(f->parametra[k].descriptio, "2.", II)
-            == ZEPHYRUM);
+                == ZEPHYRUM
+            || strncmp(f->parametra[k].descriptio, "3.", II)
+                == ZEPHYRUM);
     }
-    /* coetus: familiae tres, deinde propria; seriem totam tegunt */
-    CREDO_AEQUALIS_S32 ((s32)genitor_coetus_numerus(g), IV);
+    /* coetus: familiae quattuor, deinde propria; seriem totam tegunt */
+    CREDO_AEQUALIS_S32 ((s32)genitor_coetus_numerus(g), V);
     proximum = ZEPHYRUM;
     per (k = ZEPHYRUM; k < genitor_coetus_numerus(g); k++)
     {
@@ -951,10 +955,14 @@ _sectio_familia (
         == ZEPHYRUM);
     CREDO_AEQUALIS_S32 ((s32)coetus.numerus, GRANITUM_MINERALIA);
     CREDO_VERUM (genitor_coetum(g, III, &coetus));
+    CREDO_VERUM (strcmp(coetus.titulus, "3.1 joints") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)coetus.primum, GRANITUM_DIRECTIO);
+    CREDO_AEQUALIS_S32 ((s32)coetus.numerus, VIII);
+    CREDO_VERUM (genitor_coetum(g, IV, &coetus));
     CREDO_VERUM (strcmp(coetus.titulus, "preview block") == ZEPHYRUM);
     CREDO_AEQUALIS_S32 ((s32)coetus.primum, GRANITUM_PARAMETRA);
     CREDO_AEQUALIS_S32 ((s32)coetus.numerus, III);
-    CREDO_FALSUM (genitor_coetum(g, IV, &coetus));
+    CREDO_FALSUM (genitor_coetum(g, V, &coetus));
     CREDO_FALSUM (genitor_coetum(g, ZEPHYRUM, NIHIL));
     /* optiones: nomen valoris proximi, intra fines coactum */
     CREDO_VERUM (strcmp(genitor_optio(g, GRANITUM_COLOR_ORTHOCLASII,
@@ -1277,6 +1285,780 @@ _sectio_granitum (
     CREDO_NECESSE (alia != NIHIL);
     _fines_axis(alia, I, &imum, &summum);
     CREDO_F32_PROXIMUS (summum, 12.0f, 0.0001f);
+    /* 3.3 regimen iuncturarum: ex spatio MEDIO duorum ordinum -
+     * supra LX pedes latum (0), a V ad LX medium (I), infra artum
+     * (II) */
+    {
+        hic_manens constans f32 SPATIA[VII][III] = {
+            { 6.0f, 8.0f, 1.0f }, { 100.0f, 100.0f, 0.0f },
+            { 2.0f, 2.0f, 2.0f }, { 60.0f, 60.0f, 1.0f },
+            { 5.0f, 5.0f, 1.0f }, { 4.0f, 5.0f, 2.0f },
+            { 20.0f, 110.0f, 0.0f }
+        };
+        constans GenitorDerivatum* d = genitor_derivatum(g,
+            GRANITUM_DERIVATUM_REGIMEN);
+        f32 derivata[GENITOR_DERIVATA_MAXIMA];
+
+        CREDO_NECESSE (d != NIHIL);
+        CREDO_NON_NIHIL (strstr(d->descriptio, "3.3"));
+        CREDO_AEQUALIS_I32 (d->optionum, III);
+        CREDO_NON_NIHIL (strstr(d->optiones[ZEPHYRUM], "wide"));
+        CREDO_NON_NIHIL (strstr(d->optiones[II], "close"));
+        per (k = ZEPHYRUM; k < VII; k++)
+        {
+            genitor_petitio_ordinaria(g, &p);
+            p.valores[GRANITUM_SPATIUM_PRIMUM]   = SPATIA[k][ZEPHYRUM];
+            p.valores[GRANITUM_SPATIUM_ALTERUM]  = SPATIA[k][I];
+            CREDO_AEQUALIS_I32 (genitor_derivata(g, &p, derivata),
+                GRANITUM_DERIVATA);
+            CREDO_F32_PROXIMUS (derivata[GRANITUM_DERIVATUM_REGIMEN],
+                SPATIA[k][II], 0.0001f);
+        }
+    }
+    piscina_destruere(piscina);
+}
+
+/* maximum normae ellipsoidis cellulae rectae (dimidia a, b, c circa
+ * centrum in altitudine b): I in superficie ellipsoidis, III in
+ * angulo cellulae */
+interior f32
+_norma_maxima (
+    constans Statua* s,
+                f32  a,
+                f32  b,
+                f32  d)
+{
+    f32 maxima = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+        f32 x = s->positiones[k * III] / a;
+        f32 y = (s->positiones[k * III + I] - b) / b;
+        f32 z = s->positiones[k * III + II] / d;
+        f32 n = x * x + y * y + z * z;
+
+        maxima = n > maxima ? n : maxima;
+    }
+    redde maxima;
+}
+
+/* numerus triangulorum quorum normalis a centro (0, altitudo, 0)
+ * NON aversa est */
+interior i32
+_triangula_versa (
+    constans Statua* s,
+                f32  altitudo)
+{
+    i32 versa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* a = &s->positiones[s->indices[k] * III];
+        constans f32* b = &s->positiones[s->indices[k + I] * III];
+        constans f32* d = &s->positiones[s->indices[k + II] * III];
+        StereometriaVector u = stereometria_vector(b[ZEPHYRUM]
+            - a[ZEPHYRUM], b[I] - a[I], b[II] - a[II]);
+        StereometriaVector w = stereometria_vector(d[ZEPHYRUM]
+            - a[ZEPHYRUM], d[I] - a[I], d[II] - a[II]);
+        StereometriaVector e = stereometria_vector(a[ZEPHYRUM],
+            a[I] - altitudo, a[II]);
+
+        si (stereometria_productum(stereometria_crux(u, w), e) <= 0.0f)
+        {
+            versa++;
+        }
+    }
+    redde versa;
+}
+
+/* numerus triangulorum quorum normalis a medio verticum aversa est */
+interior i32
+_triangula_aversa_a_medio (
+    constans Statua* s)
+{
+    f32 medium[III];
+    i32 aversa = ZEPHYRUM;
+    i32 k;
+
+    medium[ZEPHYRUM] = medium[I] = medium[II] = 0.0f;
+    per (k = ZEPHYRUM; k < s->verticum * III; k++)
+    {
+        medium[k % III] += s->positiones[k] / (f32)s->verticum;
+    }
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* a = &s->positiones[s->indices[k] * III];
+        constans f32* b = &s->positiones[s->indices[k + I] * III];
+        constans f32* d = &s->positiones[s->indices[k + II] * III];
+        StereometriaVector u = stereometria_vector(b[ZEPHYRUM]
+            - a[ZEPHYRUM], b[I] - a[I], b[II] - a[II]);
+        StereometriaVector w = stereometria_vector(d[ZEPHYRUM]
+            - a[ZEPHYRUM], d[I] - a[I], d[II] - a[II]);
+        StereometriaVector e = stereometria_vector(a[ZEPHYRUM]
+            - medium[ZEPHYRUM], a[I] - medium[I], a[II] - medium[II]);
+
+        si (stereometria_productum(stereometria_crux(u, w), e) > 0.0f)
+        {
+            aversa++;
+        }
+    }
+    redde aversa;
+}
+
+/* volumen solidi clausi (summa tetraedrorum ab origine) */
+interior f32
+_volumen (
+    constans Statua* s)
+{
+    f32 summa = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* a = &s->positiones[s->indices[k] * III];
+        constans f32* b = &s->positiones[s->indices[k + I] * III];
+        constans f32* d = &s->positiones[s->indices[k + II] * III];
+
+        summa += stereometria_productum(stereometria_vector(
+            a[ZEPHYRUM], a[I], a[II]), stereometria_crux(
+                stereometria_vector(b[ZEPHYRUM], b[I], b[II]),
+                stereometria_vector(d[ZEPHYRUM], d[I], d[II])));
+    }
+    redde (summa < 0.0f ? -summa : summa) / 6.0f;
+}
+
+/* pars areae superficiei cuius triangula a medio verticum NON aversa
+ * sunt (solidum convexum clausum: nulla) */
+interior f32
+_pars_versa (
+    constans Statua* s)
+{
+    f32 medium[III];
+    f32 tota   = 0.0f;
+    f32 versa  = 0.0f;
+    i32 k;
+
+    medium[ZEPHYRUM] = medium[I] = medium[II] = 0.0f;
+    per (k = ZEPHYRUM; k < s->verticum * III; k++)
+    {
+        medium[k % III] += s->positiones[k] / (f32)s->verticum;
+    }
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* a = &s->positiones[s->indices[k] * III];
+        constans f32* b = &s->positiones[s->indices[k + I] * III];
+        constans f32* d = &s->positiones[s->indices[k + II] * III];
+        StereometriaVector n = stereometria_crux(
+            stereometria_vector(b[ZEPHYRUM] - a[ZEPHYRUM], b[I] - a[I],
+                b[II] - a[II]),
+            stereometria_vector(d[ZEPHYRUM] - a[ZEPHYRUM], d[I] - a[I],
+                d[II] - a[II]));
+        StereometriaVector e = stereometria_vector(a[ZEPHYRUM]
+            - medium[ZEPHYRUM], a[I] - medium[I], a[II] - medium[II]);
+                       f32 area = stereometria_longitudo(n);
+
+        tota += area;
+        si (!(stereometria_productum(n, e) > 0.0f))
+        {
+            versa += area;
+        }
+    }
+    redde tota > 0.0f ? versa / tota : 0.0f;
+}
+
+/*
+ * pars areae superficiei quae in @plana planis maximis iacet:
+ * triangula secundum normales congregantur (intra X gradus), et
+ * areae congregationum maximarum summantur. Saxum angulosum partem
+ * magnam dat (facies paucae planae formam ferunt); tuber rotundum
+ * parvam.
+ */
+interior f32
+_pars_plana (
+    constans Statua* s,
+            Piscina* piscina,
+                i32  plana)
+{
+    i32  triangula = s->indicum / III;
+    f32* normales = (f32*)piscina_allocare(piscina,
+        (memoriae_index)triangula * IV * magnitudo(f32));
+    f32 tota   = 0.0f;
+    f32 summa  = 0.0f;
+    i32 k;
+    i32 j;
+    i32 p;
+
+    si (!normales)
+    {
+        redde 0.0f;
+    }
+    per (k = ZEPHYRUM; k < triangula; k++)
+    {
+        constans f32* a = &s->positiones[s->indices[k * III] * III];
+        constans f32* b = &s->positiones[s->indices[k * III + I] * III];
+        constans f32* d = &s->positiones[s->indices[k * III + II]
+            * III];
+        StereometriaVector n = stereometria_crux(
+            stereometria_vector(b[ZEPHYRUM] - a[ZEPHYRUM], b[I] - a[I],
+                b[II] - a[II]),
+            stereometria_vector(d[ZEPHYRUM] - a[ZEPHYRUM], d[I] - a[I],
+                d[II] - a[II]));
+                       f32 area = stereometria_longitudo(n);
+
+        n = stereometria_scalare(n, 1.0f / (area > 0.0f ? area : 1.0f));
+        normales[k * IV] = n.x;
+        normales[k * IV + I] = n.y;
+        normales[k * IV + II] = n.z;
+        normales[k * IV + III] = area;
+        tota += area;
+    }
+    per (p = ZEPHYRUM; p < plana; p++)
+    {
+        f32 maxima    = 0.0f;
+        i32 optimum   = ZEPHYRUM;
+        b32 inventum  = FALSUM;
+
+        per (k = ZEPHYRUM; k < triangula; k++)
+        {
+            f32 area = 0.0f;
+
+            si (!(normales[k * IV + III] > 0.0f))
+            {
+                perge;
+            }
+            per (j = ZEPHYRUM; j < triangula; j++)
+            {
+                si (   normales[k * IV] * normales[j * IV]
+                    + normales[k * IV + I] * normales[j * IV + I]
+                    + normales[k * IV + II] * normales[j * IV + II]
+                    > 0.985f)
+                {
+                    area += normales[j * IV + III];
+                }
+            }
+            si (area > maxima)
+            {
+                maxima    = area;
+                optimum   = k;
+                inventum  = VERUM;
+            }
+        }
+        si (!inventum)
+        {
+            frange;
+        }
+        summa += maxima;
+        /* congregatio electa tollitur */
+        per (j = ZEPHYRUM; j < triangula; j++)
+        {
+            si (   j != optimum
+                && normales[optimum * IV] * normales[j * IV]
+                + normales[optimum * IV + I] * normales[j * IV + I]
+                + normales[optimum * IV + II] * normales[j * IV + II]
+                > 0.985f)
+            {
+                normales[j * IV + III] = 0.0f;
+            }
+        }
+        normales[optimum * IV + III] = 0.0f;
+    }
+    redde tota > 0.0f ? summa / tota : 0.0f;
+}
+
+/* altitudo media (areis ponderata, supra @medium) triangulorum
+ * quorum normalis nulli axi parallela est: in cellula recta facies
+ * assularum solae */
+interior f32
+_altitudo_obliquorum (
+    constans Statua* s,
+                f32  medium)
+{
+    f32 tota   = 0.0f;
+    f32 summa  = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* a = &s->positiones[s->indices[k] * III];
+        constans f32* b = &s->positiones[s->indices[k + I] * III];
+        constans f32* d = &s->positiones[s->indices[k + II] * III];
+        StereometriaVector n = stereometria_crux(
+            stereometria_vector(b[ZEPHYRUM] - a[ZEPHYRUM], b[I] - a[I],
+                b[II] - a[II]),
+            stereometria_vector(d[ZEPHYRUM] - a[ZEPHYRUM], d[I] - a[I],
+                d[II] - a[II]));
+                       f32 area  = stereometria_longitudo(n);
+                       f32 x     = n.x < 0.0f ? -n.x : n.x;
+                       f32 y     = n.y < 0.0f ? -n.y : n.y;
+                       f32 z     = n.z < 0.0f ? -n.z : n.z;
+
+        si (   area > 0.0f && x < 0.99f * area && y < 0.99f * area
+            && z < 0.99f * area)
+        {
+            tota   += area;
+            summa  += area * ((a[I] + b[I] + d[I]) / 3.0f - medium);
+        }
+    }
+    redde tota > 0.0f ? summa / tota : 0.0f;
+}
+
+/* saxum simplex: cellula sola, sine obliquitate, fracturis, assulis,
+ * nutu */
+interior vacuum
+_saxum_simplex (
+    GenitorPetitio* p)
+{
+    p->valores[GRANITUM_PARAMETRA + II]    = 6.0f;
+    p->valores[GRANITUM_PARAMETRA + VI]    = 0.0f;
+    p->valores[GRANITUM_PARAMETRA + VII]   = 0.0f;
+    p->valores[GRANITUM_PARAMETRA + VIII]  = 0.0f;
+    p->valores[GRANITUM_PARAMETRA + IX]    = 0.0f;
+}
+
+interior vacuum
+_sectio_saxum (
+    CredoContextus* c)
+{
+    constans Genitor* g        = genitor_saxum();
+             Piscina* piscina  = _piscina();
+      GenitorPetitio  p;
+       GenitorCoetus  coetus;
+              Statua* s;
+              Statua* alia;
+                 f32  imum;
+                 f32  summum;
+                 f32  latitudo;
+                 f32  prius   = 0.0f;
+                 i32  mutata  = ZEPHYRUM;
+                 i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE (g != NIHIL);
+    CREDO_VERUM (genitores_invenire("saxum") == g);
+    CREDO_VERUM (g->familia == &GRANITUM_FAMILIA);
+    CREDO_VERUM (g->familia == genitor_granitum()->familia);
+    CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
+        GRANITUM_PARAMETRA + X);
+    CREDO_VERUM (genitor_parametra_numerus(g)
+        <= GENITOR_PARAMETRA_MAXIMA);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "rotunditas"),
+        GRANITUM_PARAMETRA + I);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g,
+        "spatium_primum"),
+        GRANITUM_SPATIUM_PRIMUM);
+    CREDO_VERUM (genitor_coetum(g, IV, &coetus));
+    CREDO_VERUM (strcmp(coetus.titulus, "9.2 boulder") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)coetus.primum, GRANITUM_PARAMETRA);
+    CREDO_AEQUALIS_S32 ((s32)coetus.numerus, X);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "obliquitas"),
+        GRANITUM_PARAMETRA + VI);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "fracturae"),
+        GRANITUM_PARAMETRA + VII);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "fragmenta"),
+        GRANITUM_PARAMETRA + VIII);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "nutus"),
+        GRANITUM_PARAMETRA + IX);
+
+    /* cellula recta: directio 0, sine variatione, sine rotundatione,
+     * super humum. Spatia VI, VIII, IV pedum = III, IV, II unitates */
+    genitor_petitio_ordinaria(g, &p);
+    _saxum_simplex(&p);
+    p.valores[GRANITUM_DIRECTIO] = 0.0f;
+    p.valores[GRANITUM_VARIATIO] = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + I] = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + III] = 0.0f;
+    s = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (s != NIHIL);
+    /* sex facies planae: quaeque flabellum quattuor triangulorum
+     * solum (margines curvi nulli) */
+    CREDO_AEQUALIS_I32 (s->indicum, XXIV * III);
+    /* solidum clausum: volumen cellulae */
+    CREDO_F32_PROXIMUS (_volumen(s), 24.0f, 0.001f);
+    CREDO_AEQUALIS_I32 (s->materiarum, I);
+    CREDO_AEQUALIS_I32 (s->texturarum, III);
+    CREDO_AEQUALIS_I32 (s->materiae[ZEPHYRUM].tabula_normalium, II);
+    CREDO_AEQUALIS_I32 (s->materiae[ZEPHYRUM].tabula_physica, III);
+    CREDO_AEQUALIS_I32 (s->texturae[ZEPHYRUM].latitudo, CCLVI);
+    CREDO_VERUM (s->materiae[ZEPHYRUM].repetit_s
+        && s->materiae[ZEPHYRUM].repetit_t);
+    _fines_axis(s, ZEPHYRUM, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -1.5f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 1.5f, 0.001f);
+    _fines_axis(s, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, 0.0f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 2.0f, 0.001f);
+    _fines_axis(s, II, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -2.0f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 2.0f, 0.001f);
+    /* anguli acuti: angulus cellulae attingitur */
+    CREDO_F32_PROXIMUS (_norma_maxima(s, 1.5f, 1.0f, 2.0f), 3.0f,
+        0.001f);
+    /* omnia triangula extra spectant */
+    CREDO_AEQUALIS_I32 (_triangula_versa(s, 1.0f), ZEPHYRUM);
+    /* idem bis: idem */
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+
+    /* rotunditas plena, secundum EXPOSITIONEM: mediae facies ubi
+     * erant manent (fines iidem), costae et anguli cedunt. Solidum
+     * est cellula radio 0.95 contracta et sphaera aucta: angulus
+     * cellulae ad normam circa 1.6 venit (ellipsoides inscripta I
+     * daret, angulus acutus III), volumen 18.18 */
+    p.valores[GRANITUM_PARAMETRA + I] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (alia->indicum > s->indicum);
+    CREDO_VERUM (_volumen(alia) > 17.0f && _volumen(alia) < 18.2f);
+    _fines_axis(alia, II, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -2.0f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 2.0f, 0.001f);
+    _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -1.5f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 1.5f, 0.001f);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, 0.0f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 2.0f, 0.001f);
+    CREDO_F32_PROXIMUS (_norma_maxima(alia, 1.5f, 1.0f, 2.0f), 1.59f,
+        0.05f);
+    CREDO_AEQUALIS_I32 (_triangula_versa(alia, 1.0f), ZEPHYRUM);
+    /* rotunditas media: inter utrumque; minima: anguli soli */
+    p.valores[GRANITUM_PARAMETRA + I] = 0.5f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    latitudo = _norma_maxima(alia, 1.5f, 1.0f, 2.0f);
+    CREDO_F32_PROXIMUS (latitudo, 2.2f, 0.05f);
+    CREDO_AEQUALIS_I32 (_triangula_versa(alia, 1.0f), ZEPHYRUM);
+    p.valores[GRANITUM_PARAMETRA + I] = 0.1f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    latitudo = _norma_maxima(alia, 1.5f, 1.0f, 2.0f);
+    CREDO_VERUM (latitudo > 2.6f && latitudo < 2.95f);
+    p.valores[GRANITUM_PARAMETRA + I] = 0.0f;
+
+    /* sepultura dimidia: dimidium sub humo */
+    p.valores[GRANITUM_PARAMETRA + III] = 0.5f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, -1.0f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 1.0f, 0.001f);
+    p.valores[GRANITUM_PARAMETRA + III] = 0.0f;
+
+    /* mensura dimidia: cellula dimidia */
+    p.valores[GRANITUM_PARAMETRA]  = 0.5f;
+    alia                           = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+    CREDO_F32_PROXIMUS (summum - imum, 1.5f, 0.001f);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, 0.0f, 0.001f);
+    CREDO_F32_PROXIMUS (summum, 1.0f, 0.001f);
+    _fines_axis(alia, II, &imum, &summum);
+    CREDO_F32_PROXIMUS (summum - imum, 2.0f, 0.001f);
+    p.valores[GRANITUM_PARAMETRA] = 1.0f;
+
+    /* spatia et crusta proportiones ponunt */
+    p.valores[GRANITUM_SPATIUM_PRIMUM] = 12.0f;
+    p.valores[GRANITUM_CRUSTA] = 2.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+    CREDO_F32_PROXIMUS (summum - imum, 6.0f, 0.001f);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (summum, 1.0f, 0.001f);
+    p.valores[GRANITUM_SPATIUM_PRIMUM]  = 6.0f;
+    p.valores[GRANITUM_CRUSTA]          = 4.0f;
+
+    /* facies V: cuneus (duo triangula et tria quadrilatera); IV:
+     * alius; IX et XII: anguli abscisi. Omnes intra cellulam */
+    per (k = IV; k <= XIV; k++)
+    {
+        p.valores[GRANITUM_PARAMETRA + II] = (f32)k;
+        alia = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (alia != NIHIL);
+        si (k == V)
+        {
+            CREDO_AEQUALIS_I32 (alia->indicum, XVIII * III);
+            CREDO_F32_PROXIMUS (_volumen(alia), 12.0f, 0.001f);
+        }
+        si (k == VI)
+        {
+            CREDO_AEQUALIS_I32 (alia->indicum, s->indicum);
+        }
+        si (k > VI)
+        {
+            /* quisque angulus abscisus faciem trium angulorum addit
+             * et tribus faciebus angulum */
+            CREDO_VERUM (alia->indicum > s->indicum);
+            /* sectio nova nihil addit (aliquando nihil tollit) */
+            CREDO_VERUM (_volumen(alia) < prius + 0.001f);
+        }
+        si (k >= VI)
+        {
+            prius = _volumen(alia);
+        }
+        si (k == IV)
+        {
+            /* pyramis: quattuor triangula */
+            CREDO_AEQUALIS_I32 (alia->indicum, XII * III);
+            /* angulus cellulae: sexta pars */
+            CREDO_F32_PROXIMUS (_volumen(alia), 4.0f, 0.001f);
+        }
+        /* omnia triangula a medio aversa: nulla facies inversa */
+        CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(alia),
+            alia->indicum / III);
+        _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+        CREDO_VERUM (imum > -1.501f && summum < 1.501f);
+        _fines_axis(alia, I, &imum, &summum);
+        CREDO_F32_PROXIMUS (imum, 0.0f, 0.001f);
+        CREDO_VERUM (summum < 2.001f);
+        _fines_axis(alia, II, &imum, &summum);
+        CREDO_VERUM (imum > -2.001f && summum < 2.001f);
+    }
+    /* sectiones multae multum tollunt */
+    CREDO_VERUM (prius < 21.0f && prius > 12.0f);
+    /* rotunditas plena in omni numero facierum: solidum clausum
+     * manet (nulla facies inversa) et intra cellulam */
+    p.valores[GRANITUM_PARAMETRA + I] = 1.0f;
+    per (k = IV; k <= XII; k += (k < VI ? I : III))
+    {
+        p.valores[GRANITUM_PARAMETRA + II] = (f32)k;
+        alia = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (alia != NIHIL);
+        CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(alia),
+            alia->indicum / III);
+        _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+        CREDO_VERUM (imum > -1.501f && summum < 1.501f);
+        /* nec in laminam collabitur */
+        CREDO_VERUM (summum - imum > 1.0f);
+        _fines_axis(alia, I, &imum, &summum);
+        CREDO_VERUM (summum - imum > 0.7f && summum < 2.001f);
+        _fines_axis(alia, II, &imum, &summum);
+        CREDO_VERUM (summum - imum > 1.3f);
+    }
+    p.valores[GRANITUM_PARAMETRA + I]   = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + II]  = 6.0f;
+    /* numerus non integer rotundatur */
+    p.valores[GRANITUM_PARAMETRA + II] = 4.6f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_AEQUALIS_I32 (alia->indicum, XVIII * III);
+    p.valores[GRANITUM_PARAMETRA + II] = 6.0f;
+
+    /* OBLIQUITAS facies cellulae flectit: forma alia, solidum
+     * clausum, volumen prope idem; fines paulum alii */
+    p.valores[GRANITUM_PARAMETRA + VI] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_AEQUALIS_I32 (alia->indicum, s->indicum);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        != ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(alia),
+        alia->indicum / III);
+    CREDO_VERUM (_volumen(alia) > 19.0f && _volumen(alia) < 29.0f);
+    CREDO_VERUM (_volumen(alia) > 24.05f || _volumen(alia) < 23.95f);
+    p.valores[GRANITUM_PARAMETRA + VI] = 0.0f;
+
+    /* FRACTURAE serae partem solidi abscindunt: quaeque volumen
+     * minuit et faciem addit */
+    p.valores[GRANITUM_PARAMETRA + VII] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (alia->indicum > s->indicum);
+    latitudo = _volumen(alia);
+    CREDO_VERUM (latitudo < 23.5f && latitudo > 12.0f);
+    p.valores[GRANITUM_PARAMETRA + VII] = 2.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (_volumen(alia) < latitudo - 0.05f);
+    CREDO_VERUM (_volumen(alia) > 8.0f);
+    CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(alia),
+        alia->indicum / III);
+    /* fractura sera DURA est: rotunditas plena eam non tollit -
+     * solidum minus manet quam solidum rotundum sine fractura
+     * (18.18), et facies eius plana est: triangula magna supersunt */
+    p.valores[GRANITUM_PARAMETRA + I] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (_volumen(alia) < 17.7f && _volumen(alia) > 15.6f);
+    /* (fractura MOLLIS radium inscriptum minueret et cum saxo
+     * rotundaretur: volumen circa 14.6 pro 16.6) */
+    CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(alia),
+        alia->indicum / III);
+    p.valores[GRANITUM_PARAMETRA + I]    = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + VII]  = 0.0f;
+
+    /* FRAGMENTA: assulae parvae - volumen paulum minuunt, facies
+     * addunt */
+    p.valores[GRANITUM_PARAMETRA + VIII] = 8.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (alia->indicum > s->indicum + XII * III);
+    CREDO_VERUM (_volumen(alia) < 23.99f && _volumen(alia) > 21.0f);
+    CREDO_AEQUALIS_I32 (_triangula_aversa_a_medio(alia),
+        alia->indicum / III);
+    p.valores[GRANITUM_PARAMETRA + VIII] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (_volumen(alia) < 23.999f && _volumen(alia) > 23.5f);
+    /* assulae saepius ad IMUM (documenti iterationum 3.2): per
+     * semina multa facies earum infra medium saxi iacent */
+    p.valores[GRANITUM_PARAMETRA + VIII]  = 8.0f;
+    latitudo                              = 0.0f;
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        p.semen  = k;
+        alia     = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (alia != NIHIL);
+        latitudo += _altitudo_obliquorum(alia, 1.0f);
+    }
+    p.semen = ZEPHYRUM;
+    CREDO_VERUM (latitudo / 16.0f < -0.3f);
+    /* assulae quas rotunditas plena iam abstulit evanescunt: solidum
+     * idem est ac sine eis */
+    p.valores[GRANITUM_PARAMETRA + VIII] = 8.0f;
+    p.valores[GRANITUM_PARAMETRA + I] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (_volumen(alia) > 17.0f && _volumen(alia) < 18.2f);
+    p.valores[GRANITUM_PARAMETRA + VIII]  = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + I]     = 0.0f;
+
+    /* NUTUS saxum inclinat (X ad XX gradus ex XX): altius stat,
+     * imum in humo manet, volumen idem */
+    p.valores[GRANITUM_PARAMETRA + IX] = 20.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_AEQUALIS_I32 (alia->indicum, s->indicum);
+    CREDO_F32_PROXIMUS (_volumen(alia), 24.0f, 0.01f);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (imum, 0.0f, 0.001f);
+    CREDO_VERUM (summum > 2.3f && summum < 3.4f);
+    p.valores[GRANITUM_PARAMETRA + IX] = 0.0f;
+
+    prius = 0.0f;
+    /* TUBER (documenti iterationum 10.4): saxum ordinarium formam in
+     * faciebus paucis planis fert - tres congregationes normalium
+     * maximae partem magnam areae tenent; rotunditas eam minuit,
+     * sed solidum clausum manet cum omnibus rebus (sectiones,
+     * fractura, assulae, nutus, obliquitas): nulla pars areae
+     * mensurabilis introrsum spectat (assulae tenuissimae in
+     * marginibus aliquando, infra partem vicies millesimam) */
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        GenitorPetitio  q;
+               Piscina* propria = _piscina();
+                   f32  acuta;
+                   f32  media;
+
+        genitor_petitio_ordinaria(g, &q);
+        q.semen = k;
+        q.valores[GRANITUM_PARAMETRA + I] = 0.0f;
+        alia = genitor_gignere(g, &q, propria);
+        CREDO_NECESSE (alia != NIHIL);
+        acuta = _pars_plana(alia, propria, III);
+        CREDO_VERUM (acuta > 0.4f);
+        CREDO_VERUM (_pars_versa(alia) < 0.00005f);
+        q.valores[GRANITUM_PARAMETRA + I] = 0.35f;
+        alia = genitor_gignere(g, &q, propria);
+        CREDO_NECESSE (alia != NIHIL);
+        media = _pars_plana(alia, propria, III);
+        CREDO_VERUM (media > 0.3f && media < acuta + 0.02f);
+        CREDO_VERUM (_pars_versa(alia) < 0.00005f);
+        prius += media;
+        q.valores[GRANITUM_PARAMETRA + I] = 1.0f;
+        alia = genitor_gignere(g, &q, propria);
+        CREDO_NECESSE (alia != NIHIL);
+        CREDO_VERUM (_pars_plana(alia, propria, III) < media);
+        CREDO_VERUM (_pars_versa(alia) < 0.00005f);
+        CREDO_VERUM (alia->indicum / III < MMM + MMM);
+        piscina_destruere(propria);
+    }
+    CREDO_VERUM (prius / 8.0f > 0.38f);
+
+    /* sine variatione omnis cellula eadem: semen nihil mutat */
+    p.semen  = XIII;
+    alia     = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    /* cum variatione semen cellulam aliam eligit: latitudines
+     * variae, omnes intra fines variationis (III +- 0.9 * 0.3 * III) */
+    p.valores[GRANITUM_VARIATIO]  = 0.3f;
+    latitudo                      = 0.0f;
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        p.semen  = k;
+        alia     = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (alia != NIHIL);
+        _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+        CREDO_VERUM (summum - imum > 2.18f && summum - imum < 3.82f);
+        si (   k > ZEPHYRUM && (summum - imum > latitudo + 0.01f
+            || summum - imum < latitudo - 0.01f))
+        {
+            mutata++;
+        }
+        latitudo = summum - imum;
+        /* petra eadem omnibus seminibus: superficies eadem */
+        CREDO_VERUM (memcmp(alia->texturae[ZEPHYRUM].pixela,
+            s->texturae[ZEPHYRUM].pixela,
+            (memoriae_index)CCLVI * CCLVI * IV) == ZEPHYRUM);
+    }
+    CREDO_VERUM (mutata >= V);
+    /* cella_prima vicinam eligit: latitudo secundum ordinem primum
+     * mutatur; cella_altera secundum alterum */
+    p.semen  = III;
+    alia     = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+    latitudo = summum - imum;
+    p.valores[GRANITUM_PARAMETRA + IV] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, ZEPHYRUM, &imum, &summum);
+    CREDO_VERUM (summum - imum > latitudo + 0.01f
+        || summum - imum < latitudo - 0.01f);
+    p.valores[GRANITUM_PARAMETRA + IV] = 0.0f;
+    _fines_axis(alia, II, &imum, &summum);
+    latitudo = summum - imum;
+    p.valores[GRANITUM_PARAMETRA + V] = -1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    _fines_axis(alia, II, &imum, &summum);
+    CREDO_VERUM (summum - imum > latitudo + 0.01f
+        || summum - imum < latitudo - 0.01f);
+    p.valores[GRANITUM_PARAMETRA + V] = 0.0f;
+
+    /* parametrum familiae superficiem mutat, formam non */
+    genitor_petitio_ordinaria(g, &p);
+    s = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (s != NIHIL);
+    p.valores[GRANITUM_COLOR_ORTHOCLASII] = 3.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    CREDO_VERUM (_media_texturae(alia, I) < _media_texturae(s, I)
+        - 8.0f);
+    /* directio cellulam vertit: fines alii, altitudo eadem */
+    genitor_petitio_ordinaria(g, &p);
+    p.valores[GRANITUM_DIRECTIO]  = 110.0f;
+    alia                          = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        != ZEPHYRUM);
+    _fines_axis(s, I, &imum, &latitudo);
+    _fines_axis(alia, I, &imum, &summum);
+    CREDO_F32_PROXIMUS (summum, latitudo, 0.001f);
     piscina_destruere(piscina);
 }
 
@@ -1291,6 +2073,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "familia", _sectio_familia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "granitum", _sectio_granitum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

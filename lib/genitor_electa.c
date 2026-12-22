@@ -42,12 +42,21 @@ _directorium (
       constans Genitor* g,
              character* via)
 {
+    constans character* titulus;
+
     radix = radix ? radix : GENITOR_ELECTA_RADIX;
-    si (!g || strlen(radix) + strlen(g->titulus) + LXXX > VIA_MAXIMA)
+    si (!g)
     {
         redde FALSUM;
     }
-    sprintf(via, "%s/%s/electa", radix, g->titulus);
+    /* genitores familiae electa COMMUNIA habent, sub titulo
+     * familiae: electum unum petram omni genitori eius describit */
+    titulus = g->familia ? g->familia->titulus : g->titulus;
+    si (strlen(radix) + strlen(titulus) + LXXX > VIA_MAXIMA)
+    {
+        redde FALSUM;
+    }
+    sprintf(via, "%s/%s/electa", radix, titulus);
     redde VERUM;
 }
 
@@ -175,6 +184,30 @@ genitor_electa_legere (
     bene = genitor_electum_legere(filum_legere_totum(via, piscina),
         piscina, e, causa);
     piscina_destruere(piscina);
+    si (   bene && e->genitor != g && g->familia
+        && e->genitor->familia == g->familia)
+    {
+        /* electum genitoris fratris: parametra familiae sumuntur,
+         * propria huius genitoris ordinaria manent */
+        GenitorPetitio petitio;
+                   i32 k;
+
+        genitor_petitio_ordinaria(g, &petitio);
+        petitio.semen = e->petitio.semen;
+        per (k = ZEPHYRUM; k < GENITOR_PARAMETRA_MAXIMA; k++)
+        {
+            si (k < g->familia->parametrorum)
+            {
+                petitio.valores[k] = e->petitio.valores[k];
+            }
+            alioquin
+            {
+                e->dispersiones[k] = 0.0f;
+            }
+        }
+        e->petitio = petitio;
+        e->genitor = g;
+    }
     si (bene && e->genitor != g)
     {
         sprintf(causa, "favourite '%.40s' belongs to generator '%.40s'",

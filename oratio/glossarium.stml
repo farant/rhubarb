@@ -2375,4 +2375,13 @@
     <forma textus="prismatis" casus="genitivus" numerus="singularis" genus="neutrum"/>
     <forma textus="prismata" casus="nominativus" numerus="pluralis" genus="neutrum"/>
   </vocabulum>
+  <vocabulum lemma="polyhedrum" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (polyhedrum, -i): solidum multarum facierum planarum (Anglice 'polyhedron'); solidum convexum ex planis, polyhedrum.h 2026-12-21">
+    <forma textus="polyhedrum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="polyhedri" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="obliquitas" lingua="latina" classis="substantivum" nota="Latina (obliquitas, -atis, f.; Plinius): status rei obliquae; quantum facies saxi a recto flectuntur (Anglice 'skew'), genitor_saxum.c 2026-12-21">
+    <forma textus="obliquitas" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="obliquitatis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="obliquitate" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>

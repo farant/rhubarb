@@ -99,4 +99,32 @@
       game the block of genitor_granitum carries the maps.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a granite boulder, and where do its shape and size come from?
+    <responsum symbolum="genitor_saxum granitum_iuncturae_parare granitum_iuncturae_locus granitum_iuncturae_cellula granitum_iuncturae_plana granitum_iuncturae_centrum polyhedrum_facies polyhedrum_faciei_centrum polyhedrum_basis" via="lib/granitum_iuncturae.worklog.md">genitor_saxum (generator "saxum", family
+      granite) makes one boulder: ONE CELL of the joint field. The
+      field is granitum_iuncturae.h: two near-vertical joint sets
+      (strike, angle between them, dip, spacing) and flat sheets,
+      all from the family's "3.1 joints" parameters, with the spacing
+      variance moving each joint by a hash of its index.
+      granitum_iuncturae_plana gives a cell's six planes,
+      granitum_iuncturae_cellula the cell a point lies in. The seed
+      picks which cell, so boulders of one scene are pieces of one
+      rock body; cella_prima and cella_altera step to the neighbour.
+      polyhedrum_facies turns planes into the faces of the convex
+      solid. The boulder's own parameters: mensura (share of the
+      cell), rotunditas (0 fresh block, 1 heavily worn: corners
+      give most, edges less, face centres stay), facies (4 pyramid,
+      5 wedge, 6 the cell, up to 14 = random cuts, the first one
+      deep), obliquitas (skew of the cell faces), fracturae (0 to 2
+      late breaks that stay sharp after rounding), fragmenta (edge
+      chips, more near the base), nutus (tilt in degrees),
+      sepultura (share below ground). Favourites are shared by the
+      family: bin/genitor pingere saxum -electum conway -par
+      rotunditas=0.6 -o x.png; in the game -genitor saxum -mundus
+      saxa (a row of shapes) or -mundus ager (a mixed field). The
+      surface is still the 2D tile of granitum_superficies.h.</responsum>
+  </interrogatio>
+
 </interrogationes>
+

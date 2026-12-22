@@ -3,9 +3,10 @@
 #include "genitor_betula.h"
 #include "genitor_granitum.h"
 #include "genitor_lapis.h"
+#include "genitor_saxum.h"
 #include <string.h>
 
-#define GENITORES III
+#define GENITORES IV
 
 interior constans Genitor*
 _genitor (
@@ -19,6 +20,8 @@ _genitor (
             redde genitor_lapis();
         casus II:
             redde genitor_granitum();
+        casus III:
+            redde genitor_saxum();
         ordinarius:
             redde NIHIL;
     }

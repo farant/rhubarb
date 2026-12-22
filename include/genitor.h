@@ -38,7 +38,7 @@
 #include "piscina.h"
 #include "statua.h"
 
-#define GENITOR_PARAMETRA_MAXIMA  XXXII
+#define GENITOR_PARAMETRA_MAXIMA  XLVIII
 #define GENITOR_SEMEN_MAXIMUM     1000000
 
 #define GENITOR_VER       0.0f

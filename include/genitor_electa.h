@@ -2,6 +2,10 @@
  * genitor_electa.h - electa genitorum in disco: plagulae
  * (genitor_electum.h) sub RADIX/TITULUS_GENITORIS/electa/CLAVIS.stml
  *
+ * Genitores FAMILIAE (genitor.h) electa communia habent, sub titulo
+ * familiae: electum a genitore fratre scriptum parametra familiae
+ * dat, propria huius genitoris initialia manent.
+ *
  * CLAVIS est nomen fili sine ".stml": litterae minusculae, numeri,
  * '_' et '-' solum. Ea electum in plagulis mundorum nominat
  * (genitor_scaena_plagula.h: attributum 'electum'); titulus intus

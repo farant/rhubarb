@@ -28,13 +28,28 @@ hic_manens constans GenitorParametrum PARAMETRA_GRANITI[
         0.5f, 4.0f, 1.0f, 0.25f },
     { "crystalli_ordo", "2.3.5 crystal alignment",
         0.0f, 1.0f, 0.0f, 0.05f },
-    { "orae", "2.3.6 rimmed feldspars", 0.0f, 1.0f, 0.0f, 1.0f }
+    { "orae", "2.3.6 rimmed feldspars", 0.0f, 1.0f, 0.0f, 1.0f },
+    { "directio", "3.1.1 strike (deg)", 0.0f, 360.0f, 20.0f, 5.0f },
+    { "angulus", "3.1.6 angle between sets (deg)",
+        60.0f, 90.0f, 90.0f, 5.0f },
+    { "inclinatio_prima", "3.1.2 dip, set A (deg)",
+        70.0f, 90.0f, 90.0f, 2.0f },
+    { "inclinatio_altera", "3.1.2 dip, set B (deg)",
+        70.0f, 90.0f, 90.0f, 2.0f },
+    { "spatium_primum", "3.1.3 spacing, set A (ft)",
+        0.5f, 300.0f, 6.0f, 0.5f },
+    { "spatium_alterum", "3.1.3 spacing, set B (ft)",
+        0.5f, 300.0f, 8.0f, 0.5f },
+    { "variatio", "3.1.4 spacing variance", 0.0f, 1.0f, 0.3f, 0.05f },
+    { "crusta", "3.2.2 sheet thickness (ft)",
+        0.3f, 30.0f, 4.0f, 0.1f }
 };
 
-hic_manens constans GenitorCoetus COETUS_GRANITI[III] = {
+hic_manens constans GenitorCoetus COETUS_GRANITI[IV] = {
     { "2.1 mineral mix", GRANITUM_QUARZUM, GRANITUM_MINERALIA },
     { "2.2 colour", GRANITUM_COLOR_ORTHOCLASII, IV },
-    { "2.3 texture", GRANITUM_GRANUM, VI }
+    { "2.3 texture", GRANITUM_GRANUM, VI },
+    { "3.1 joints", GRANITUM_DIRECTIO, VIII }
 };
 
 hic_manens constans character* constans COLORES_ORTHOCLASII[V] = {
@@ -59,6 +74,10 @@ hic_manens constans character* constans CLASSES_GRANI[III] = {
     "fine", "medium", "coarse"
 };
 
+hic_manens constans character* constans REGIMINA[III] = {
+    "wide (dome)", "medium (block)", "close (pinnacle)"
+};
+
 hic_manens constans GenitorDerivatum DERIVATA_GRANITI[
     GRANITUM_DERIVATA] = {
     { "pars_quarzi", "quartz share", NIHIL, ZEPHYRUM },
@@ -69,8 +88,13 @@ hic_manens constans GenitorDerivatum DERIVATA_GRANITI[
     { "classis_grani", "2.3.1 grain class", CLASSES_GRANI, III },
     { "rotundatio", "2.4.1 rounding", NIHIL, ZEPHYRUM },
     { "rubigo", "2.4.2 rust potential", NIHIL, ZEPHYRUM },
-    { "acies", "2.4.3 edge sharpness", NIHIL, ZEPHYRUM }
+    { "acies", "2.4.3 edge sharpness", NIHIL, ZEPHYRUM },
+    { "regimen", "3.3 joint regime", REGIMINA, III }
 };
+
+/* fines regiminum (3.3), pedes */
+#define SPATIUM_LATUM  60.0f
+#define SPATIUM_ARTUM  5.0f
 
 /* fines classium grani documenti (2.3.1), pollices */
 #define GRANUM_MINIMUM   0.02f
@@ -132,6 +156,7 @@ _derivare (
 {
     f32 granum   = _granum_normale(valores[GRANITUM_GRANUM]);
     f32 obscura  = _intra((valores[GRANITUM_OBSCURA] - 0.02f) / 0.18f);
+    f32 spatium;
 
     _partes(valores, derivata);
     derivata[GRANITUM_DERIVATUM_CLASSIS]
@@ -145,11 +170,17 @@ _derivare (
     derivata[GRANITUM_DERIVATUM_RUBIGO] = obscura;
     /* 2.4.3: cadit cum grano */
     derivata[GRANITUM_DERIVATUM_ACIES] = 1.0f - granum;
+    /* 3.3: ex spatio medio duorum ordinum */
+    spatium = (valores[GRANITUM_SPATIUM_PRIMUM]
+        + valores[GRANITUM_SPATIUM_ALTERUM]) * 0.5f;
+    derivata[GRANITUM_DERIVATUM_REGIMEN]
+        = spatium > SPATIUM_LATUM ? 0.0f
+        : spatium >= SPATIUM_ARTUM ? 1.0f : 2.0f;
 }
 
 constans GenitorFamilia GRANITUM_FAMILIA = {
     "granitum", "granite", PARAMETRA_GRANITI, GRANITUM_PARAMETRA,
-    COETUS_GRANITI, III, OPTIONES_GRANITI, III, DERIVATA_GRANITI,
+    COETUS_GRANITI, IV, OPTIONES_GRANITI, III, DERIVATA_GRANITI,
     GRANITUM_DERIVATA, _derivare
 };
 

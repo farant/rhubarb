@@ -6,7 +6,17 @@ parameters, derived rates 2.4, panel groups, three named granites as
 favourites); see lib/genitor.worklog.md. Step 2 BUILT 12-21 (surface as
 a layer stack on a 2D tile at true scale, on the block and in the
 picture tool); see lib/granitum_superficies.worklog.md - the field is
-NOT yet 3D (step 3 needs that for shapes). Steps 3 onward not built.**
+NOT yet 3D. Step 3 FIRST HALF BUILT 12-21 (joint parameters 3.1 in
+the family, joint grid, boulder generator `saxum` with face count,
+roundness, burial, size; favourites shared by the family); see
+lib/granitum_iuncturae.worklog.md. SHAPE PASS BUILT 12-21 (Fran's
+list of boulder ideas: skewed and unequal cuts, rounding by
+exposure, late breaks and edge chips that stay sharp, tilt; a
+"potato" measure in the tests); same worklog. Step 3 SECOND HALF not built: the
+3D mineral field, so that a boulder next to another continues its
+grain (boulders wear the 2D tile, with seams between faces). Steps 4
+onward not built.**
+
 
 The model is `project-specs/granitum-spec.md` (Fran's document,
 saved verbatim; section numbers below, such as 2.3.1, are its IDs).
