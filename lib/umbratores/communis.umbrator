@@ -27,6 +27,9 @@ truncus Propria : propria {
                          * y obscuratio, z latus tegulae materiae
                          * proiectae (0 = non proiecta), w ratio
                          * mixtionis mensurarum (0 = nulla) */
+    f4 tempestas;       /* x vis tempestatis materiae proiectae
+                         * (0 = nulla): uv tum pondera sunt, x
+                         * expositio, y stria */
 }
 
 textura2 imago           : 0;

@@ -208,6 +208,19 @@ _sectio_structor (
     CREDO_FALSUM (statua_structor_materiam_miscere(s, III, 4.0f));
     CREDO_FALSUM (statua_structor_materiam_miscere(NIHIL, rubra,
         4.0f));
+    /* tempestas: materiae proiectae solum, vis in (0, 1] */
+    CREDO_FALSUM (statua_structor_materiae_tempestatem(s, rubra + I,
+        0.5f));
+    CREDO_VERUM (statua_structor_materiae_tempestatem(s, rubra,
+        0.5f));
+    CREDO_FALSUM (statua_structor_materiae_tempestatem(s, rubra,
+        0.0f));
+    CREDO_FALSUM (statua_structor_materiae_tempestatem(s, rubra,
+        1.5f));
+    CREDO_FALSUM (statua_structor_materiae_tempestatem(s, III,
+        0.5f));
+    CREDO_FALSUM (statua_structor_materiae_tempestatem(NIHIL, rubra,
+        0.5f));
 
     /* intus SUB triangulo: normalis sursum, ordo verticum mutatur
      * (a b d normalem deorsum haberet) et coordinatae cum
@@ -2681,6 +2694,58 @@ _sectio_cautes (
     CREDO_AEQUALIS_S32 ((s32)s->texturarum, III);
     CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].proiecta, 2.0f, 0.001f);
     CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].mixtio, 5.3f, 0.001f);
+    /* TEMPESTAS: coordinatae PONDERA sunt. Moles sola sub caelo:
+     * vertex in summo plane apertus (expositio I) sine stria;
+     * vertex in latere paulo sub ora summa striam fert, in imo
+     * latere (plus III unitates sub ora... moles II alta: omnes
+     * intra) minorem quam prope oram */
+    CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].tempestas, 1.0f,
+        0.001f);
+    {
+        i32 k;
+        f32 expositio_summi  = -1.0f;
+        f32 stria_summi      = -1.0f;
+        f32 stria_alta       = -1.0f;
+        f32 stria_infima     = -1.0f;
+        b32 intra            = VERUM;
+
+        per (k = ZEPHYRUM; k < s->verticum; k++)
+        {
+            f32 x = s->positiones[k * III];
+            f32 y = s->positiones[k * III + I];
+            f32 z = s->positiones[k * III + II];
+            f32 e = s->coordinatae[k * II];
+            f32 t = s->coordinatae[k * II + I];
+
+            si (e < 0.0f || e > 1.0f || t < 0.0f || t > 1.0f)
+            {
+                intra = FALSUM;
+            }
+            si (   y > 1.9f && x > -0.5f && x < 0.5f && z > -0.5f
+                && z < 0.5f)
+            {
+                expositio_summi  = e;
+                stria_summi      = t;
+            }
+            si (x > 1.4f && z > -0.5f && z < 0.5f)
+            {
+                si (y > 1.2f && y < 1.6f)
+                {
+                    stria_alta = t;
+                }
+                si (y > 0.2f && y < 0.5f)
+                {
+                    stria_infima = t;
+                }
+            }
+        }
+        CREDO_VERUM (intra);
+        CREDO_F32_PROXIMUS (expositio_summi, 1.0f, 0.001f);
+        CREDO_F32_PROXIMUS (stria_summi, 0.0f, 0.001f);
+        CREDO_VERUM (stria_alta > 0.6f);
+        CREDO_VERUM (stria_infima > 0.2f
+            && stria_infima + 0.2f < stria_alta);
+    }
     CREDO_VERUM (s->materiae[ZEPHYRUM].repetit_s
         && s->materiae[ZEPHYRUM].repetit_t);
     CREDO_VERUM (s->materiae[ZEPHYRUM].tabula_normalium > ZEPHYRUM

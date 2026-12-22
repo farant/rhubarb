@@ -189,3 +189,22 @@ larger reading takes colour only (no relief, no physical map); the
 strengths are fixed in the shader. Why the tone term: on a wide wall
 seen from far the 2-unit tile did not show as a repeat, it averaged to
 one flat grey - the missing thing was variation, not hidden seams.
+
+**Step 3 BUILT 2026-12-22** (P7 weights; weathering): a projected
+material gets `StatuaMateria.tempestas` (0 = none, else strength up
+to 1; `statua_structor_materiae_tempestatem`, `extras.projected_weather`).
+With it the texture coordinates of the mesh are two weights in
+[0, 1]: s = exposure, t = streak. The lit shader darkens sheltered
+places (down to 0.4), draws dark streaks down steep faces (two
+octaves of noise stretched along y make narrow columns) and pales
+open up-facing tops in patches. The outcrop generator `cautes` writes
+the weights from its volume: exposure = share of 9 upward rays that
+leave the rock within 3 units; streak = on a steep face, how near
+above (within 3 units) the face ends.
+
+DEPARTURE from the plan as told to Fran: the "second surface" is NOT
+a second generated texture. All four texture slots of the lit pass
+are in use (colour, shadow map, relief, physical map), so the
+weathered look is colour computed in the shader. A real second tile
+(stained, pitted relief) needs a fifth slot or a texture array:
+not done. The weathering does not change roughness or relief.

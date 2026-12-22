@@ -489,3 +489,23 @@ mips", uncaught in step 1).
 Not done: relief and physical map at the larger scale; strengths as
 material numbers; the noise differs in the last bits between GPUs
 (float hash) - tests assert ranges, never exact pixels.
+
+## 2026-12-22 - projected material step 3: weathering by vertex weights
+
+`StatuaMateria.tempestas`; the per-material shader block grew a fourth
+row (`tempestas`, x = strength). uv of a projected material carries
+exposure (x) and streak (y).
+
+Finding: the first strengths (shelter 0.55, streak x0.33 at 0.8 with a
+soft threshold) measured only about 4% darker in the picture and read
+as nothing, though a debug view of the weights showed them landing
+correctly. Sharpening the threshold (x2.5), a second finer octave and
+a darker stain made them read. Lesson: check a weight with a false
+colour view before doubting the generator.
+
+Test trap: the weights are vertex data, so a test must release and
+prepare the model again after changing `coordinatae`.
+
+Not done: a second texture layer (slots full), roughness/relief
+change in stains, strengths as material numbers; CPU painter ignores
+all of it.

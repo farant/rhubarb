@@ -603,6 +603,11 @@ _materiae (
                 json_objectum_ponere(extra, "projected_mix",
                     _realis(sc, m->mixtio));
             }
+            si (m->tempestas > 0.0f)
+            {
+                json_objectum_ponere(extra, "projected_weather",
+                    _realis(sc, m->tempestas));
+            }
             json_objectum_ponere(j, "extras", extra);
         }
         si (m->limen_alpha >= 0.0f)

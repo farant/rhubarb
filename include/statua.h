@@ -122,6 +122,15 @@ nomen structura {
      * et tonus late variatur, ne tegula in muro magno repetita aut
      * plana appareat. Sine proiecta nihil valet */
     f32 mixtio;
+    /* TEMPESTAS materiae proiectae: ZEPHYRUM = nulla. Aliter vis
+     * (0 .. 1) qua PONDERA verticum superficiem mutant: materia
+     * proiecta coordinatis texturae non utitur, ergo eae duo
+     * pondera in [0, 1] ferunt quae genitor scripsit - s EXPOSITIO
+     * (0 tectum .. 1 caelo apertum), t STRIA (aqua desuper
+     * defluens). Tecta obscurantur, striae obscurae per faciem
+     * arduam descendunt, summa aperta pallescunt. Sine proiecta
+     * nihil valet */
+    f32 tempestas;
 } StatuaMateria;
 
 

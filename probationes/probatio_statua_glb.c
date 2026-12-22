@@ -482,8 +482,10 @@ _sectio_approximata (
         "\"occlusionTexture\":{\"index\":0},\"pbrMetallicRoughness\":"
         "{\"metallicFactor\":0.5,"
         "\"metallicRoughnessTexture\":{\"index\":1}},"
-        "\"extras\":{\"projected\":4,\"projected_mix\":6}},"
-        "{\"extras\":{\"projected\":-2,\"projected_mix\":6}}],"
+        "\"extras\":{\"projected\":4,\"projected_mix\":6,"
+        "\"projected_weather\":0.75}},"
+        "{\"extras\":{\"projected\":-2,\"projected_mix\":6,"
+        "\"projected_weather\":0.75}}],"
         "\"textures\":[{\"source\":0},{\"source\":0}],"
         "\"images\":[{\"bufferView\":5}]", "{\"mesh\":0}", "",
         ",\"material\":0", "3", "", ""), c->piscina);
@@ -498,6 +500,9 @@ _sectio_approximata (
     /* projected_mix: sine proiecta valida praeteritur */
     CREDO_F32_PROXIMUS (m->mixtio, 6.0f, EPSILON);
     CREDO_F32_PROXIMUS (f.statua->materiae[I].mixtio, 0.0f,
+        EPSILON);
+    CREDO_F32_PROXIMUS (m->tempestas, 0.75f, EPSILON);
+    CREDO_F32_PROXIMUS (f.statua->materiae[I].tempestas, 0.0f,
         EPSILON);
     CREDO_F32_PROXIMUS (f.statua->materiae[I].proiecta, 0.0f,
         EPSILON);

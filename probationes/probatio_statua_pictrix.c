@@ -1796,6 +1796,9 @@ _sectio_proiecta (
     StatuaPictrixLux  lux;
         StatuaOculus  o;
                  i32  medium;
+                 i32  aperta;
+                 i32  tecta;
+                 i32  striae;
                  b32  clara = FALSUM;
                  i32  x;
                  i32  tonus;
@@ -1934,7 +1937,52 @@ _sectio_proiecta (
     CREDO_VERUM(tonus >= IV && tonus <= XL);
     CREDO_VERUM(mixta >= tonus + XX);
     CREDO_VERUM(sola + XX <= mixta);
-    m->textura = ZEPHYRUM;
+
+    /* TEMPESTAS: coordinatae pondera sunt (s expositio, t stria).
+     * Facies erecta grisea: aperta sine stria non mutatur; TECTA
+     * (expositio 0) obscurior; STRIA plena columnas obscuras dat
+     * (amplitudo magna); vis 0 pondera neglegit */
+    CREDO_GRADUS("tempestas: tecta obscurantur, striae descendunt");
+    aperta = MEDIUM(&s);
+    statua_pictrix_dimittere(s.sp, q);
+    per (x = ZEPHYRUM; x < IV; x++)
+    {
+        q->coordinatae[x * II]      = 1.0f;
+        q->coordinatae[x * II + I]  = 0.0f;
+    }
+    m->tempestas = 1.0f;
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_amplitudo(&s), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(MEDIUM(&s), aperta);
+    statua_pictrix_dimittere(s.sp, q);
+    per (x = ZEPHYRUM; x < IV; x++)
+    {
+        q->coordinatae[x * II] = 0.0f;
+    }
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    tecta = MEDIUM(&s);
+    CREDO_AEQUALIS_I32(_amplitudo(&s), ZEPHYRUM);
+    CREDO_VERUM(tecta + XXX < aperta);
+    m->tempestas = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), aperta);
+    m->tempestas = 1.0f;
+    statua_pictrix_dimittere(s.sp, q);
+    per (x = ZEPHYRUM; x < IV; x++)
+    {
+        q->coordinatae[x * II]      = 1.0f;
+        q->coordinatae[x * II + I]  = 1.0f;
+    }
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    striae = _amplitudo(&s);
+    imprimere("    tempestas: aperta %u, tecta %u, striae %u\n",
+        aperta, tecta, striae);
+    CREDO_VERUM(striae >= XL);
+    m->tempestas  = 0.0f;
+    m->textura    = ZEPHYRUM;
     _colorare(q, ZEPHYRUM, 1.0f, 1.0f, 1.0f);
     statua_pictrix_dimittere(s.sp, q);
     CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), ZEPHYRUM);

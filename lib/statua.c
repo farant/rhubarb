@@ -368,7 +368,9 @@ _sana (
             || !(s->materiae[n].mixtio >= 0.0f)
             || s->materiae[n].mixtio > 1000.0f
             || (   s->materiae[n].mixtio > 0.0f
-                && s->materiae[n].mixtio <= 1.0f))
+                && s->materiae[n].mixtio <= 1.0f)
+            || !(s->materiae[n].tempestas >= 0.0f)
+            || s->materiae[n].tempestas > 1.0f)
         {
             redde FALSUM;
         }

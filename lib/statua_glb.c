@@ -702,6 +702,14 @@ _materiam_legere (
         {
             m->mixtio = (f32)x;
         }
+        /* extras.projected_weather: vis tempestatis; coordinatae
+         * texturae tum pondera sunt */
+        si (   _numerus(json_objectum_capere(json_objectum_capere(j,
+                   "extras"), "projected_weather"), &x)
+            && _finitus((f32)x) && x > 0.0 && x <= 1.0)
+        {
+            m->tempestas = (f32)x;
+        }
     }
     redde VERUM;
 }

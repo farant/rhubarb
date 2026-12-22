@@ -312,6 +312,14 @@ _sectio_finire (
         CREDO_FALSUM (statua_finire(s, c->piscina));
         materia.mixtio = -1.0f;
         CREDO_FALSUM (statua_finire(s, c->piscina));
+        /* tempestas: 0 .. 1 */
+        materia.mixtio     = 0.0f;
+        materia.tempestas  = 0.5f;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.tempestas = 1.5f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        materia.tempestas = -0.5f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
     }
 
     /* circulus parentum */

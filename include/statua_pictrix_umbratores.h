@@ -29,6 +29,7 @@ nomen structura {
     f32 varia[IV];
     f32 involutio[IV];
     f32 tabulae[IV];
+    f32 tempestas[IV];
 } UmbratorCommunisPropria;
 
 #define UMBRATOR_PLANUS_VERTEX "vertices"

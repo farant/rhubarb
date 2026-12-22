@@ -67,3 +67,20 @@ Same triangle counts. See lib/solidum.worklog.md for how the vertex
 is placed and what was tried. Judged on pictures from the CPU picture
 tool (seed 3, default and fracta=1 rotunditas=0.2); not yet looked at
 in the walker.
+
+## 2026-12-22 - vertex weights from the volume (material step 3)
+
+`_pondera`: exposure = share of 9 rays (one up, four at 45 degrees,
+four lower diagonals) that stay in air for EXPOSITIO_LONGE 3 units,
+started 0.8 cell off the surface along the field's gradient. Streak =
+on a steep face (|n.y| < 0.4), walk upward at a point 1.5 cells
+INSIDE the face; the first height where that point is air is where
+the face ends (top rim or the mouth of a joint); weight falls from 1
+at the rim to 0 at STRIA_ALTE 3 units below. Computed per triangle
+corner (three field walks per triangle, not shared between
+triangles); generation time for the default outcrop was not measured
+separately (whole picture tool run 0.5 s).
+
+All numbers are mine, not Fran's. Not done: exposure ignores
+neighbouring objects and the ground; streaks do not follow the slope
+around ledges (straight up only); weights are not smoothed.

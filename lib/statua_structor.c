@@ -264,6 +264,22 @@ statua_structor_materiam_miscere (
     redde VERUM;
 }
 
+b32
+statua_structor_materiae_tempestatem (
+    StatuaStructor* s,
+               s32  materia,
+               f32  vis)
+{
+    si (   !s || materia < ZEPHYRUM || materia >= (s32)s->materiarum
+        || !(s->materiae[materia].proiecta > 0.0f)
+        || !(vis > 0.0f) || vis > 1.0f)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].tempestas = vis;
+    redde VERUM;
+}
+
 interior b32
 _locum_parare (
     StatuaStructor* s)

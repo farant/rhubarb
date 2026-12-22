@@ -32,6 +32,17 @@
 /* ratio lectionis maioris tegulae (non integra, ne congruant) */
 #define MIXTIO_MENSURARUM  5.3f
 
+/* PONDERA verticum (materia-proiecta-spec P7). Expositio: quota
+ * pars IX radiorum sursum missorum per EXPOSITIO_LONGE unitates
+ * petram non tangit. Stria: in facie ardua, quam prope supra
+ * verticem (intra STRIA_ALTE) facies desinit - ora summa aut os
+ * rimae, unde aqua defluit */
+#define TEMPESTAS_VIS     1.0f
+#define EXPOSITIO_LONGE   3.0f
+#define EXPOSITIO_GRADUS  X
+#define STRIA_ALTE        3.0f
+#define STRIA_ARDUA       0.4f
+
 #define RIVUS_LOCI       311u
 #define RIVUS_CAVI       331u
 #define RIVUS_IUNCTURAE  337u
@@ -446,6 +457,91 @@ _frangere (
     }
 }
 
+/* normalis superficiei in loco: declivitas campi (extra spectat) */
+interior StereometriaVector
+_normalis_campi (
+      constans Solidum* s,
+    StereometriaVector  p)
+{
+                   f32 h = s->gradus * 0.5f;
+    StereometriaVector n = stereometria_vector(
+        solidum_legere(s, stereometria_vector(p.x + h, p.y, p.z))
+            - solidum_legere(s, stereometria_vector(p.x - h, p.y,
+                p.z)),
+        solidum_legere(s, stereometria_vector(p.x, p.y + h, p.z))
+            - solidum_legere(s, stereometria_vector(p.x, p.y - h,
+                p.z)),
+        solidum_legere(s, stereometria_vector(p.x, p.y, p.z + h))
+            - solidum_legere(s, stereometria_vector(p.x, p.y,
+                p.z - h)));
+
+    si (stereometria_longitudo(n) < 0.000001f)
+    {
+        redde stereometria_vector(0.0f, 1.0f, 0.0f);
+    }
+    redde stereometria_normalizare(n);
+}
+
+/* pondera verticis: pondera[0] expositio, pondera[1] stria */
+interior vacuum
+_pondera (
+      constans Solidum* s,
+    StereometriaVector  p,
+                   f32  pondera[II])
+{
+    hic_manens constans f32 RADII[IX][III] = {
+        { 0.0f, 1.0f, 0.0f },
+        { 0.707f, 0.707f, 0.0f }, { -0.707f, 0.707f, 0.0f },
+        { 0.0f, 0.707f, 0.707f }, { 0.0f, 0.707f, -0.707f },
+        { 0.66f, 0.34f, 0.66f }, { -0.66f, 0.34f, 0.66f },
+        { 0.66f, 0.34f, -0.66f }, { -0.66f, 0.34f, -0.66f }
+    };
+    StereometriaVector n = _normalis_campi(s, p);
+    StereometriaVector initium = stereometria_addere(p,
+        stereometria_scalare(n, s->gradus * 0.8f));
+                   s32 aperti = ZEPHYRUM;
+                   s32 r;
+                   s32 k;
+
+    per (r = ZEPHYRUM; r < IX; r++)
+    {
+        b32 apertus = VERUM;
+
+        per (k = I; k <= EXPOSITIO_GRADUS && apertus; k++)
+        {
+            f32 t = EXPOSITIO_LONGE * (f32)k / (f32)EXPOSITIO_GRADUS;
+
+            si (solidum_legere(s, stereometria_vector(
+                initium.x + RADII[r][ZEPHYRUM] * t,
+                initium.y + RADII[r][I] * t,
+                initium.z + RADII[r][II] * t)) < 0.0f)
+            {
+                apertus = FALSUM;
+            }
+        }
+        aperti += apertus ? I : ZEPHYRUM;
+    }
+    pondera[ZEPHYRUM]  = (f32)aperti / 9.0f;
+    pondera[I]         = 0.0f;
+    si (n.y < STRIA_ARDUA && n.y > -STRIA_ARDUA)
+    {
+        f32 h;
+
+        /* sursum secundum faciem: ubi punctum paulo INTRA faciem
+         * iam aer est, facies ibi desinit */
+        per (h = s->gradus; h <= STRIA_ALTE; h += s->gradus)
+        {
+            si (solidum_legere(s, stereometria_vector(
+                    p.x - n.x * s->gradus * 1.5f, p.y + h,
+                    p.z - n.z * s->gradus * 1.5f)) > 0.0f)
+            {
+                pondera[I] = 1.0f - h / STRIA_ALTE;
+                frange;
+            }
+        }
+    }
+}
+
 interior Statua*
 _gignere (
     constans GenitorPetitio* petitio,
@@ -598,7 +694,9 @@ _gignere (
             || !statua_structor_materiam_proicere(structor, materia,
                 superficies.tegula / 24.0f)
             || !statua_structor_materiam_miscere(structor, materia,
-                MIXTIO_MENSURARUM))
+                MIXTIO_MENSURARUM)
+            || !statua_structor_materiae_tempestatem(structor,
+                materia, TEMPESTAS_VIS))
         {
             piscina_destruere(labor);
             redde NIHIL;
@@ -613,9 +711,14 @@ _gignere (
                 stereometria_subtrahere(anguli[k * III + II],
                     anguli[k * III])));
 
+        f32 pondera[VI];
+
+        _pondera(solidum, anguli[k * III], &pondera[ZEPHYRUM]);
+        _pondera(solidum, anguli[k * III + I], &pondera[II]);
+        _pondera(solidum, anguli[k * III + II], &pondera[IV]);
         statua_structor_triangulum(structor, materia, anguli[k * III],
             anguli[k * III + I], anguli[k * III + II],
-            stereometria_subtrahere(anguli[k * III], n), NIHIL);
+            stereometria_subtrahere(anguli[k * III], n), pondera);
     }
     piscina_destruere(labor);
     redde statua_structor_triangula(structor) > ZEPHYRUM

@@ -202,6 +202,8 @@ pixelum f4 pixela (Vertex v)
     f32 ratio;
     f32 maximus;
     f3  magna;
+    f32 pondus;
+    f32 sursum;
 
     si (propria.varia.y > 0.5)
     {
@@ -313,6 +315,32 @@ pixelum f4 pixela (Vertex v)
                 * strepitus(situs / ratio + f3(11.3, 5.7, 2.9))
                 + 0.09 * strepitus(situs / (ratio * 0.31)
                     + f3(3.1, 8.3, 6.7)));
+        }
+        si (propria.tempestas.x > 0.0)
+        {
+            /* TEMPESTAS: uv PONDERA verticum sunt (x expositio, y
+             * stria). (1) tecta - rimae, cava, sub prominentiis -
+             * obscurantur; (2) striae obscurae per faciem arduam
+             * descendunt, strepitu in columnas angustas fracto;
+             * (3) summa caelo aperta maculis pallescunt */
+            sursum = scalare(plana, quadrum.sursum.xyz);
+            albedo = albedo * misce(1.0, misce(0.4, 1.0,
+                satura(v.uv.x * 1.6)), propria.tempestas.x);
+            pondus = satura((v.uv.y * 1.5 - 0.8
+                + 1.3 * (strepitus(f3(v.situs.x * 5.3,
+                    v.situs.y * 0.3, v.situs.z * 5.3)) - 0.5)
+                + 0.7 * (strepitus(f3(v.situs.x * 13.0,
+                    v.situs.y * 0.9, v.situs.z * 13.0)) - 0.5))
+                * 2.5)
+                * satura(1.0 - sursum * 1.6) * propria.tempestas.x;
+            albedo = misce(albedo, albedo * f3(0.22, 0.2, 0.18),
+                pondus * 0.85);
+            pondus = satura(v.uv.x * satura(sursum * 1.5) * 1.5 - 0.6
+                + 0.9 * (strepitus(v.situs * 0.9
+                    + f3(7.7, 1.3, 4.1)) - 0.5))
+                * propria.tempestas.x;
+            albedo = misce(albedo, misce(albedo, f3(0.78, 0.78,
+                0.72), 0.55), pondus);
         }
     }
     alioquin si (propria.tabulae.x > 0.0)

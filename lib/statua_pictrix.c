@@ -1067,10 +1067,11 @@ _pictionem_componere (
          * in statua legit, semper repetens */
         si (materia->proiecta > 0.0f)
         {
-            propria->tabulae[2] = materia->proiecta;
-            propria->tabulae[3] = materia->mixtio;
-            pictio->captores[2] = PICTRIX_CAPTOR_LINEARIS_REPETENS;
-            pictio->captores[3] = PICTRIX_CAPTOR_LINEARIS_REPETENS;
+            propria->tabulae[2]    = materia->proiecta;
+            propria->tabulae[3]    = materia->mixtio;
+            propria->tempestas[0]  = materia->tempestas;
+            pictio->captores[2]    = PICTRIX_CAPTOR_LINEARIS_REPETENS;
+            pictio->captores[3]    = PICTRIX_CAPTOR_LINEARIS_REPETENS;
         }
     }
     pictio->apparatus        = c->apparatus[facies];

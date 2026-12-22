@@ -33,7 +33,14 @@
       statua_structor_materiam_miscere(structor, materia, ratio):
       the colour is read a second time at a tile ratio times larger
       and mixed in by a slow noise, and the tone varies broadly
-      (StatuaMateria.mixtio, extras.projected_mix).</responsum>
+      (StatuaMateria.mixtio, extras.projected_mix). To weather it,
+      add statua_structor_materiae_tempestatem(structor, materia,
+      vis) and pass two WEIGHTS per corner where the texture
+      coordinates would go (statua_structor_triangulum): s is
+      exposure (0 sheltered .. 1 open to the sky), t is streak (how
+      much water runs down from above). Sheltered places darken,
+      dark streaks run down steep faces, open tops pale
+      (StatuaMateria.tempestas, extras.projected_weather).</responsum>
   </interrogatio>
 
 </interrogationes>

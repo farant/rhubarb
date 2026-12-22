@@ -156,6 +156,24 @@ statua_structor_materiam_miscere (
                f32  ratio);
 
 /*
+ * statua_structor_materiae_tempestatem - materiae iam PROIECTAE
+ * tempestatem dare (StatuaMateria.tempestas): coordinatae texturae
+ * triangulorum eius tum PONDERA sunt, non coordinatae - s
+ * expositio, t stria, utrumque in [0, 1]
+ * (statua_structor_triangulum, @coordinatae).
+ *
+ * @vis: maior ZEPHYRO, non maior uno
+ *
+ * Redde: FALSUM si structor NIHIL, materia extra fines aut non
+ *        proiecta, aut vis prava
+ */
+b32
+statua_structor_materiae_tempestatem (
+    StatuaStructor* s,
+               s32  materia,
+               f32  vis);
+
+/*
  * statua_structor_triangulum - triangulum unum
  *
  * @intus: punctum a quo facies aversa esse debet
