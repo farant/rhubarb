@@ -291,7 +291,7 @@ genitor_scopulus (vacuum)
     hic_manens constans Genitor SCOPULUS = {
         "scopulus", "granite outcrop (a pile of joint-grid cells)",
         PARAMETRA_SCOPULI, PROPRIA, _gignere, &GRANITUM_FAMILIA,
-        "9.1 outcrop"
+        "9.1 outcrop", VERUM
     };
 
     redde &SCOPULUS;

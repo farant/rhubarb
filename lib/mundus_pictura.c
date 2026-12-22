@@ -481,19 +481,26 @@ mundus_forma (
                     i32  vertex;
 
     memset(&f, ZEPHYRUM, magnitudo(f));
-    f.statua             = statua;
-    f.cyclus_ambulandi   = -I;
-    f.cyclus_quietis     = -I;
-    f.cyclus_currendi    = -I;
-    f.cyclus_saltus      = -I;
-    f.cyclus_casus       = -I;
-    f.cyclus_descensus   = -I;
-    f.cyclus_volutionis  = -I;
-    f.cyclus_natandi     = -I;
-    f.cyclus_fluitandi   = -I;
-    f.cyclus_ictus       = -I;
-    f.scala              = 1.0f;
-    f.altitudo           = MUNDUS_CORPORIS_ALTITUDO;
+    f.statua                   = statua;
+    f.cyclus_ambulandi         = -I;
+    f.cyclus_quietis           = -I;
+    f.cyclus_currendi          = -I;
+    f.cyclus_saltus            = -I;
+    f.cyclus_casus             = -I;
+    f.cyclus_descensus         = -I;
+    f.cyclus_volutionis        = -I;
+    f.cyclus_natandi           = -I;
+    f.cyclus_fluitandi         = -I;
+    f.cyclus_ictus             = -I;
+    f.cyclus_pendendi          = -I;
+    f.cyclus_prehensionis      = -I;
+    f.cyclus_scandendi         = -I;
+    f.cyclus_rependi_sinistra  = -I;
+    f.cyclus_rependi_dextra    = -I;
+    f.cyclus_prosilitionis     = -I;
+    f.cyclus_emersionis        = -I;
+    f.scala                    = 1.0f;
+    f.altitudo                 = MUNDUS_CORPORIS_ALTITUDO;
     si (!statua)
     {
         redde f;
@@ -551,8 +558,47 @@ mundus_forma (
         {
             f.cyclus_ictus = (s32)k;
         }
+        si (   f.cyclus_pendendi < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "hang"))
+        {
+            f.cyclus_pendendi = (s32)k;
+        }
+        si (   f.cyclus_prehensionis < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "grab"))
+        {
+            f.cyclus_prehensionis = (s32)k;
+        }
+        si (   f.cyclus_emersionis < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "ledge"))
+        {
+            f.cyclus_emersionis = (s32)k;
+        }
+        si (   f.cyclus_scandendi < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "climb")
+            && !_titulus_continet(statua->cycli[k].titulus, "ledge"))
+        {
+            f.cyclus_scandendi = (s32)k;
+        }
+        si (   f.cyclus_rependi_sinistra < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus,
+                   "shuffle_left"))
+        {
+            f.cyclus_rependi_sinistra = (s32)k;
+        }
+        si (   f.cyclus_rependi_dextra < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus,
+                   "shuffle_right"))
+        {
+            f.cyclus_rependi_dextra = (s32)k;
+        }
+        si (   f.cyclus_prosilitionis < ZEPHYRUM
+            && _titulus_continet(statua->cycli[k].titulus, "lunge"))
+        {
+            f.cyclus_prosilitionis = (s32)k;
+        }
         si (   f.cyclus_quietis < ZEPHYRUM
             && _titulus_continet(statua->cycli[k].titulus, "idle"))
+
         {
             f.cyclus_quietis = (s32)k;
         }
@@ -753,12 +799,33 @@ _cyclus_status (
                 forma->cyclus_volutionis,
                 _cyclus_primus(forma->cyclus_currendi,
                     forma->cyclus_ambulandi, -I));
+        casus MUNDUS_STATUS_PENDET:
+            redde forma->cyclus_pendendi;
+        casus MUNDUS_STATUS_PREHENDIT:
+            redde _cyclus_primus(forma->cyclus_prehensionis,
+                forma->cyclus_pendendi, -I);
+        casus MUNDUS_STATUS_SCANDIT:
+            redde _cyclus_primus(forma->cyclus_scandendi,
+                forma->cyclus_pendendi, -I);
+        casus MUNDUS_STATUS_REPIT_SINISTRA:
+            redde _cyclus_primus(forma->cyclus_rependi_sinistra,
+                forma->cyclus_pendendi, -I);
+        casus MUNDUS_STATUS_REPIT_DEXTRA:
+            redde _cyclus_primus(forma->cyclus_rependi_dextra,
+                forma->cyclus_pendendi, -I);
+        casus MUNDUS_STATUS_PROSILIT:
+            redde _cyclus_primus(forma->cyclus_prosilitionis,
+                forma->cyclus_scandendi, forma->cyclus_pendendi);
+        casus MUNDUS_STATUS_EMERGIT:
+            redde _cyclus_primus(forma->cyclus_emersionis,
+                forma->cyclus_scandendi, forma->cyclus_pendendi);
         ordinarius:
             redde forma->cyclus_ambulandi;
     }
 }
 
-/* tempus in cyclo: 'tempus' est tempus status. Cursus sine cyclo suo
+/* tempus in cyclo
+: 'tempus' est tempus status. Cursus sine cyclo suo
  * celerior; cycli saltus SEMEL currunt, in tempus status pressi, et
  * in fine manent (casus solus volvitur) */
 interior f32
@@ -795,8 +862,24 @@ _tempus_status (
     {
         spatium = MUNDUS_ICTUS_TEMPUS;
     }
+    alioquin si (   status == MUNDUS_STATUS_PREHENDIT
+                 && cyclus == forma->cyclus_prehensionis)
+    {
+        spatium = MUNDUS_PREHENSIO;
+    }
+    alioquin si (   status == MUNDUS_STATUS_PROSILIT
+                 && cyclus == forma->cyclus_prosilitionis)
+    {
+        spatium = MUNDUS_PROSILITIO_TEMPUS;
+    }
+    alioquin si (   status == MUNDUS_STATUS_EMERGIT
+                 && cyclus == forma->cyclus_emersionis)
+    {
+        spatium = MUNDUS_EMERSIO;
+    }
     alioquin si (   status == MUNDUS_STATUS_CADIT
                  && cyclus != forma->cyclus_casus)
+
     {
         /* sine cyclo casus: finis cycli saltus tenetur */
         tempus   = 1.0f;
@@ -823,6 +906,7 @@ mundus_corpus_locare (
     StereometriaMatrix* matrices;
  StereometriaQuaternio  rotatio;
                    f32  dimidium;
+                   f32  tempus;
                    s32  status;
                    s32  prior;
 
@@ -851,12 +935,24 @@ mundus_corpus_locare (
         ? c->status_prior
         : c->status_prior == MUNDUS_STATUS_CURRIT
         ? MUNDUS_STATUS_CURRIT : MUNDUS_STATUS_AMBULAT;
+    tempus = _tempus_status(forma, status,
+        c->status >= MUNDUS_STATUS_SALIT ? c->tempus_status
+        : c->movetur ? c->tempus_motus : c->tempus_quietis);
+    si (   status == MUNDUS_STATUS_SCANDIT && c->celeritas_y < 0.0f
+        && forma->cyclus_scandendi >= ZEPHYRUM)
+    {
+        /* deorsum: cyclus scandendi retro currit */
+        f32 duratio = statua->cycli[forma->cyclus_scandendi].duratio;
+
+        si (duratio > 0.0f)
+        {
+            tempus = duratio - (tempus - duratio
+                * (f32)floor((f64)(tempus / duratio)));
+        }
+    }
     statua_positura_mixta(statua, _cyclus_status(forma, prior),
         _tempus_status(forma, prior, c->tempus_prius),
-        _cyclus_status(forma, status),
-        _tempus_status(forma, status,
-            c->status >= MUNDUS_STATUS_SALIT ? c->tempus_status
-            : c->movetur ? c->tempus_motus : c->tempus_quietis),
+        _cyclus_status(forma, status), tempus,
         1.0f - c->transitus_restat / MUNDUS_TRANSITUS, matrices);
     /* locatio: pedes et medium statuae ad locum corporis, scalata,
      * facie versa (0 = +z, crescit versus +x: rotatio circa y) */

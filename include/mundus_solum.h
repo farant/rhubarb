@@ -63,6 +63,10 @@ nomen structura {
     f32* fundi;
     f32  aquae_altitudo; /* superficies aquae tabulae totius; valet
                           * solum si fundi adsunt */
+    /* SCANDIBILIA (NIHIL = nihil scanditur): per cellam non nullum
+     * si superficies eius petra est quam corpus scandere potest
+     * (mundus_solum_murus). Qui tabulam struit ea implet */
+     i8* scandibilia;
 } MundusSolum;
 
 /* aqua minus profunda quam hoc VADUM est: qui tabulam cum fundis
@@ -242,5 +246,44 @@ mundus_solum_attingere (
                      f32  radius,
                       i8* visa,
                  Piscina* piscina);
+
+/* quam longe ultra radium corporis murus attingitur */
+#define MUNDUS_MURI_SPATIUM  0.5f
+
+nomen structura {
+    f32 summum;       /* altitudo summi muri (crepidinis supra) */
+    f32 normalis_x;   /* a muro ad corpus, longitudo I, in plano x z */
+    f32 normalis_z;
+    f32 distantia;    /* a centro corporis ad cellam muri proximam */
+} MundusMurus;
+
+/*
+ * mundus_solum_murus - corpus radii dati in (x, z), pedibus in
+ * altitudine y, MURUM SCANDIBILEM attingit?
+ *
+ * Murus sunt cellae scandibiles quarum altitudo y plus quam
+ * MUNDUS_ASCENSUS_MAXIMUS superat et quarum centrum intra radium +
+ * MUNDUS_MURI_SPATIUM a centro corporis iacet. Normalis: contra
+ * summam directionum ad eas cellas (murus rectus: perpendicularis).
+ * Summum: altitudo cellae paulo ultra proximam secundum normalem
+ * (crepido supra murum), aut proximae ipsius.
+ *
+ * @directio_x, @directio_z: quo corpus tendit; murus valet solum si
+ *     versus eam iacet (angulus inter directionem et murum minor LX
+ *     gradibus). Ambo 0: quivis murus valet.
+ *
+ * Redde: FALSUM (murus non scribitur) si argumenta NIHIL, tabula
+ * sine scandibilibus, aut nullus murus
+ */
+b32
+mundus_solum_murus (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y,
+                     f32  directio_x,
+                     f32  directio_z,
+             MundusMurus* murus);
 
 #endif /* MUNDUS_SOLUM_H */

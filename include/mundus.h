@@ -94,7 +94,37 @@
  *   - Corpus descendit ubi pedes solum sub centro attingunt.
  *   - MARGO: particula quae in solo ire non potest sed in aere patet
  *     et humilior est fit: corpus de margine CADIT (non iam sistit).
+ *
+ * SCANSIO (murus scandibilis: mundus_solum_murus):
+ *   - PREHENSIO: corpus ('scandere_potest') in aere quod NON
+ *     surgit, bulla saltus TENTA
+ *     ('saltum_dimisit' FALSUM), versus murum intendens, murum
+ *     prehendit ('scandit' VERUM). Saltus plenus qui crepidinem
+ *     superat in ea descendit; qui non superat in prehensionem
+ *     transit. Facies ad murum vertitur; saltus aeris redditur.
+ *     Status PREHENDIT MUNDUS_PREHENSIO secundas (sine motu).
+ *   - Dum scandit: intentum VERSUS murum = sursum, A muro = deorsum
+ *     (MUNDUS_SCANSIO_CELERITAS, status SCANDIT; 'celeritas_y'
+ *     celeritatem scandendi fert); secundum murum = repit
+ *     (MUNDUS_SCANSIO_LATERIS, status REPIT_DEXTRA aut
+ *     REPIT_SINISTRA, dextra corporis muro obversi); pars maior
+ *     vincit. Sine intento PENDET. Pedes non supra summum muri minus
+ *     MUNDUS_MANUS ascendunt (manus in margine).
+ *   - 'prosilire_vult' (semel consumitur): corpus MUNDUS_PROSILITIO
+ *     unitates sursum fertur MUNDUS_PROSILITIO_TEMPUS secundis
+ *     (status PROSILIT).
+ *   - EMERSIO: corpus in limite summo quod sursum tendit (aut
+ *     prosilit) in crepidinem ascendit si ibi stare potest: status
+ *     EMERGIT MUNDUS_EMERSIO secundas (primum sursum, deinde
+ *     intro), deinde in solo stat. Sine loco standi pendet.
+ *   - Bulla dimissa ('saltum_dimisit' VERUM): corpus murum dimittit
+ *     et cadit. Pedes solum sub corpore attingentes: stat.
+ *   - Repens ultra finem muri non it: ad finem sistit et pendet.
+ *     Murus sub manibus amissus: cadit.
+ *   - Dum scandit ictus non incipit (copia reficitur) et saltus
+ *     petitus perit.
  */
+
 
 #ifndef MUNDUS_H
 #define MUNDUS_H
@@ -124,6 +154,21 @@
 #define MUNDUS_STATUS_NATAT      VII    /* in aqua alta movetur */
 #define MUNDUS_STATUS_FLUITAT    VIII   /* in aqua alta quiescit */
 #define MUNDUS_STATUS_ICIT       IX     /* ictus currit */
+#define MUNDUS_STATUS_PREHENDIT  X      /* murum modo prehendit */
+#define MUNDUS_STATUS_PENDET     XI     /* in muro quiescit */
+#define MUNDUS_STATUS_SCANDIT    XII    /* sursum aut deorsum */
+#define MUNDUS_STATUS_REPIT_SINISTRA XIII
+#define MUNDUS_STATUS_REPIT_DEXTRA   XIV
+#define MUNDUS_STATUS_PROSILIT   XV     /* in muro sursum prosilit */
+#define MUNDUS_STATUS_EMERGIT    XVI    /* in crepidinem ascendit */
+
+#define MUNDUS_SCANSIO_CELERITAS 2.0f   /* unitates per secundam */
+#define MUNDUS_SCANSIO_LATERIS   1.5f
+#define MUNDUS_MANUS             1.7f   /* manus supra pedes */
+#define MUNDUS_PREHENSIO         0.3f   /* secundae */
+#define MUNDUS_PROSILITIO        1.5f   /* unitates sursum */
+#define MUNDUS_PROSILITIO_TEMPUS 0.35f  /* secundae */
+#define MUNDUS_EMERSIO           1.0f   /* secundae */
 
 /* ICTUS (impetus brevis secundum faciem) */
 #define MUNDUS_ICTUS_COPIA       V       /* ictus parati, summum */
@@ -219,6 +264,20 @@ nomen structura {
     f32 tempus_prius;   /* tempus cycli PRIORIS (quietis si nunc
                          * movetur, motus si nunc stat) quo mutatio
                          * facta est; pictor ab eo miscet */
+    b32 scandere_potest; /* corpus muros prehendere potest (vocans
+                          * ponit; ponere id non mutat) */
+    b32 prosilire_vult; /* in muro sursum prosilire; gradu proximo
+                         * consumitur */
+    b32 scandit;        /* murum tenet: SCANSIO supra */
+    f32 muri_x;         /* normalis muri tenti (a muro ad corpus) */
+    f32 muri_z;
+    f32 muri_summum;    /* altitudo summi muri tenti */
+    f32 prehensio_restat; /* secundae status PREHENDIT quae restant */
+    f32 prosilitio_restat; /* secundae prosilitionis quae restant */
+    f32 emersio_restat; /* secundae emersionis quae restant; 0:
+                         * non emergit */
+    f32 emersio_ab[III]; /* locus (x, y, z) ubi emersio incepit */
+    f32 emersio_ad[III]; /* locus in crepidine ubi finit */
     b32 fertur;         /* ab extra fertur (mundus_corpus_ferre):
                          * mundus_gradi corpus non movet */
     s32 forma;          /* index vocantis (quae statua); mundus eum
@@ -265,7 +324,8 @@ mundus_corpus_dimittere (
  * salire_vult), ictus (icere_vult, ictus_restat, ictus_quies;
  * ictus_copia PLENA fit), motus, celeritas, status,
  * status_prior, tempus_motus, tempus_quietis, transitus_restat et
- * tempus_prius purgantur;
+ * tempus_prius purgantur; scansio tota (scandit, prosilire_vult et
+ * tempora eius) purgatur;
  * fertur FALSUM fit; radius, facies, intentum et forma non
  * tanguntur.
  *

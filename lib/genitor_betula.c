@@ -504,7 +504,7 @@ genitor_betula (vacuum)
 {
     hic_manens constans Genitor BETULA = {
         "betula", "birch tree", PARAMETRA_BETULAE, PARAMETRA, _gignere,
-        NIHIL, NIHIL
+        NIHIL, NIHIL, FALSUM
     };
 
     redde &BETULA;

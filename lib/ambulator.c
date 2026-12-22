@@ -155,7 +155,11 @@ ambulator_notitiam_accipere (
     }
     si (actiones & MODERAMEN_ACTIO_VISUS)
     {
-        _premere(a, 'v');
+        /* X: in muro prosilit; alibi visum mutat */
+        si (!mundus_latus_prosilire(&a->latus))
+        {
+            _premere(a, 'v');
+        }
     }
 }
 

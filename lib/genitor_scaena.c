@@ -9,6 +9,12 @@
 #define DUO_PI             6.2831853f
 #define CONATUS_SPARSIONIS XL       /* per rem */
 #define SOLIDI_ALTITUDO    8.0f     /* supra humum: non transilitur */
+/* petra (res gressibilis): cella petrae cui ab uno latere vicina
+ * petrae plus quam hoc superest ET a latere adverso vicina plus quam
+ * hoc subest in clivo arduo iacet - solida, non gressibilis */
+#define PETRAE_CLIVUS      0.45f
+/* superficies rei minus quam hoc supra humum: humus manet */
+#define PETRAE_MINIMUM     0.05f
 #define RIVUS_HUMI         XI
 #define RIVUS_DISPERSIONIS  LXXI
 #define RIVUS_SPARSIONIS   XII
@@ -45,7 +51,10 @@ structura GenitorScaena {
          Statua* humus;
           Forma  humi_forma;
     MundusSolum  solum;
-          Forma  formae[GENITOR_SCAENA_REGULAE_MAXIMAE
+             i8* petra;        /* per cellam: superficies rei
+                                * gressibilis inscripta (eadem
+                                * series ac solum.scandibilia) */
+          Forma formae[GENITOR_SCAENA_REGULAE_MAXIMAE
                      * GENITOR_SCAENA_FORMAE_MAXIMAE];
             i32 formarum;
             Res res[GENITOR_SCAENA_RES_MAXIMAE];
@@ -243,10 +252,13 @@ _tabulam_struere (
     t->genera    = (i8*)piscina_allocare(s->piscina, n);
     t->altitudines  = (f32*)piscina_allocare(s->piscina,
         n * magnitudo(f32));
-    si (!t->genera || !t->altitudines)
+    t->scandibilia  = (i8*)piscina_allocare(s->piscina, n);
+    si (!t->genera || !t->altitudines || !t->scandibilia)
     {
         redde FALSUM;
     }
+    memset(t->scandibilia, ZEPHYRUM, n);
+    s->petra = t->scandibilia;
     per (k = ZEPHYRUM; k < cellae; k++)
     {
         per (i = ZEPHYRUM; i < cellae; i++)
@@ -307,15 +319,185 @@ _solidum_ponere (
     }
 }
 
+/* superficiem SUMMAM rei in tabulam gressus inscribere: per cellam
+ * cuius centrum sub triangulo rei iacet, altitudo trianguli ibi
+ * (summa vincit). Triangula erecta nihil tegunt. Genus cellarum
+ * postea iudicatur (_petram_iudicare) */
+interior vacuum
+_rem_inscribere (
+    GenitorScaena* s,
+     constans Res* res)
+{
+         MundusSolum* t       = &s->solum;
+     constans Statua* statua  = res->forma->statua;
+                 i32  j;
+
+    per (j = ZEPHYRUM; j + II < statua->indicum; j += III)
+    {
+        StereometriaVector p[III];
+                       f32 imum_x;
+                       f32 summum_x;
+                       f32 imum_z;
+                       f32 summum_z;
+                       f32 area;
+                       s32 i0;
+                       s32 i1;
+                       s32 k0;
+                       s32 k1;
+                       s32 i;
+                       s32 k;
+                       i32 q;
+
+        per (q = ZEPHYRUM; q < III; q++)
+        {
+            constans f32* v = &statua->positiones[
+                (memoriae_index)statua->indices[j + q] * III];
+
+            p[q] = stereometria_punctum_transformare(res->locatio,
+                stereometria_vector(v[ZEPHYRUM], v[I], v[II]), NIHIL);
+        }
+        area = (p[I].x - p[ZEPHYRUM].x) * (p[II].z - p[ZEPHYRUM].z)
+            - (p[II].x - p[ZEPHYRUM].x) * (p[I].z - p[ZEPHYRUM].z);
+        si (area > -0.000001f && area < 0.000001f)
+        {
+            perge;
+        }
+        imum_x = summum_x = p[ZEPHYRUM].x;
+        imum_z = summum_z = p[ZEPHYRUM].z;
+        per (q = I; q < III; q++)
+        {
+            imum_x    = p[q].x < imum_x ? p[q].x : imum_x;
+            summum_x  = p[q].x > summum_x ? p[q].x : summum_x;
+            imum_z    = p[q].z < imum_z ? p[q].z : imum_z;
+            summum_z  = p[q].z > summum_z ? p[q].z : summum_z;
+        }
+        i0 = (s32)floor((f64)((imum_x - t->origo_x)
+            / GENITOR_SCAENA_CELLA));
+        i1 = (s32)floor((f64)((summum_x - t->origo_x)
+            / GENITOR_SCAENA_CELLA));
+        k0 = (s32)floor((f64)((imum_z - t->origo_z)
+            / GENITOR_SCAENA_CELLA));
+        k1 = (s32)floor((f64)((summum_z - t->origo_z)
+            / GENITOR_SCAENA_CELLA));
+        per (k = k0; k <= k1; k++)
+        {
+            per (i = i0; i <= i1; i++)
+            {
+                           f32 x = t->origo_x + ((f32)i + 0.5f)
+                               * GENITOR_SCAENA_CELLA;
+                           f32 z = t->origo_z + ((f32)k + 0.5f)
+                               * GENITOR_SCAENA_CELLA;
+                           f32 pondus_b;
+                           f32 pondus_c;
+                           f32 y;
+                memoriae_index cella;
+
+                si (   i < ZEPHYRUM || k < ZEPHYRUM
+                    || i >= (s32)t->latitudo || k >= (s32)t->altitudo)
+                {
+                    perge;
+                }
+                /* coordinatae barycentricae centri cellae */
+                pondus_b = ((x - p[ZEPHYRUM].x) * (p[II].z
+                    - p[ZEPHYRUM].z) - (p[II].x - p[ZEPHYRUM].x)
+                    * (z - p[ZEPHYRUM].z)) / area;
+                pondus_c = ((p[I].x - p[ZEPHYRUM].x) * (z
+                    - p[ZEPHYRUM].z) - (x - p[ZEPHYRUM].x) * (p[I].z
+                    - p[ZEPHYRUM].z)) / area;
+                si (   pondus_b < 0.0f || pondus_c < 0.0f
+                    || pondus_b + pondus_c > 1.0f)
+                {
+                    perge;
+                }
+                y = p[ZEPHYRUM].y + pondus_b * (p[I].y
+                    - p[ZEPHYRUM].y) + pondus_c * (p[II].y
+                    - p[ZEPHYRUM].y);
+                cella = (memoriae_index)k * t->latitudo
+                    + (memoriae_index)i;
+                si (   y > t->altitudines[cella] + PETRAE_MINIMUM
+                    || (s->petra[cella] && y > t->altitudines[cella]))
+                {
+                    t->altitudines[cella]  = y;
+                    s->petra[cella]        = I;
+                }
+            }
+        }
+    }
+}
+
+/* VERUM si cella 'supra' petra est et plus quam PETRAE_CLIVUS
+ * superest, et cella 'infra' (petra aut humus) plus quam id subest */
+interior b32
+_clivus_arduus (
+    constans GenitorScaena* s,
+            memoriae_index  q,
+            memoriae_index  supra,
+            memoriae_index  infra)
+{
+    constans f32* a = s->solum.altitudines;
+
+    redde s->petra[supra] && a[supra] > a[q] + PETRAE_CLIVUS
+        && a[infra] < a[q] - PETRAE_CLIVUS;
+}
+
+/* genus cellarum petrae: gressibilis, nisi in clivo arduo iacet
+ * (secundum x aut z: ab uno latere petra multo altior, ab adverso
+ * cella multo humilior) - tunc solida est: in pariete inclinato
+ * stari non potest. Summum, crepidines et PES parietis recti
+ * gressibiles manent: paries rectus cellas medias non habet, ibi
+ * regula gradus (mundus_solum.h) obstat */
+interior vacuum
+_petram_iudicare (
+    GenitorScaena* s)
+{
+    MundusSolum* t = &s->solum;
+            i32  i;
+            i32  k;
+
+    si (!s->petra)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < t->altitudo; k++)
+    {
+        per (i = ZEPHYRUM; i < t->latitudo; i++)
+        {
+            memoriae_index q = (memoriae_index)k * t->latitudo + i;
+                       b32 arduum = FALSUM;
+
+            si (!s->petra[q])
+            {
+                perge;
+            }
+            si (i > ZEPHYRUM && i + I < t->latitudo)
+            {
+                arduum = _clivus_arduus(s, q, q - I, q + I)
+                    || _clivus_arduus(s, q, q + I, q - I);
+            }
+            si (!arduum && k > ZEPHYRUM && k + I < t->altitudo)
+            {
+                arduum = _clivus_arduus(s, q, q - t->latitudo,
+                        q + t->latitudo)
+                    || _clivus_arduus(s, q, q + t->latitudo,
+                        q - t->latitudo);
+            }
+            t->genera[q] = (i8)(arduum ? MUNDUS_SOLUM_SOLIDUM
+                : MUNDUS_SOLUM_GRESSIBILE);
+        }
+    }
+}
+
 interior vacuum
 _rem_ponere (
+
               GenitorScaena* s,
              constans Forma* forma,
                         f32  x,
                         f32  z,
                         f32  gyrus,
                         f32  scala,
-                        f32  obstaculum)
+                        f32  obstaculum,
+                        b32  gressibilis)
 {
     StereometriaQuaternio  rotatio;
                       Res* res;
@@ -335,7 +517,12 @@ _rem_ponere (
     res->locatio  = stereometria_ex_trs(
         stereometria_vector(x, genitor_scaena_altitudo(s, x, z), z),
         rotatio, stereometria_vector(scala, scala, scala));
-    si (obstaculum > 0.0f)
+    si (gressibilis)
+    {
+        /* superficies ipsa rei solum fit; discus non ponitur */
+        _rem_inscribere(s, res);
+    }
+    alioquin si (obstaculum > 0.0f)
     {
         _solidum_ponere(s, x, z, obstaculum * scala);
     }
@@ -418,7 +605,7 @@ _regulam_struere (
         {
             /* res in centro ipso: gyrus et magnitudo non mutantur */
             _rem_ponere(s, forma, r->centrum_x, r->centrum_z, 0.0f,
-                1.0f, r->obstaculum);
+                1.0f, r->obstaculum, r->genitor->gressibilis);
             perge;
         }
         per (conatus = ZEPHYRUM; conatus < CONATUS_SPARSIONIS;
@@ -458,7 +645,7 @@ _regulam_struere (
             si (licet)
             {
                 _rem_ponere(s, forma, x, z, gyrus, scala,
-                    r->obstaculum);
+                    r->obstaculum, r->genitor->gressibilis);
                 frange;
             }
         }
@@ -565,6 +752,7 @@ genitor_scaena_struere (
     {
         _regulam_struere(s, descriptio, &descriptio->regulae[k]);
     }
+    _petram_iudicare(s);
     redde s;
 }
 
@@ -662,6 +850,7 @@ genitor_scaena_solum_transcribere (
     {
             i8* genera;
            f32* altitudines;
+            i8* scandibilia;
 
         si (!piscina)
         {
@@ -670,13 +859,15 @@ genitor_scaena_solum_transcribere (
         genera       = (i8*)piscina_allocare(piscina, n);
         altitudines  = (f32*)piscina_allocare(piscina,
             n * magnitudo(f32));
-        si (!genera || !altitudines)
+        scandibilia  = (i8*)piscina_allocare(piscina, n);
+        si (!genera || !altitudines || !scandibilia)
         {
             redde FALSUM;
         }
         *tabula              = s->solum;
         tabula->genera       = genera;
         tabula->altitudines  = altitudines;
+        tabula->scandibilia  = scandibilia;
     }
     alioquin si (   tabula->latitudo != s->solum.latitudo
                  || tabula->altitudo != s->solum.altitudo)
@@ -688,6 +879,10 @@ genitor_scaena_solum_transcribere (
     memcpy(tabula->genera, s->solum.genera, n);
     memcpy(tabula->altitudines, s->solum.altitudines,
         n * magnitudo(f32));
+    si (tabula->scandibilia)
+    {
+        memcpy(tabula->scandibilia, s->solum.scandibilia, n);
+    }
     redde VERUM;
 }
 

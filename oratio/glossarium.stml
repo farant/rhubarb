@@ -2395,5 +2395,30 @@
     <forma textus="erosionis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="erosione" casus="ablativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="prehensio" lingua="latina" classis="substantivum" nota="Latina (prehensio, -onis, f.; Varro): actus prehendendi; momentum quo corpus murum prehendit (Anglice 'grab'), mundus.h 2026-12-21">
+    <forma textus="prehensio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="prosilitio" lingua="latina" classis="substantivum" nota="Latina facta (a prosilire, ut 'saltus' a salire): saltus sursum corporis quod murum tenet (Anglice 'lunge'), mundus.h 2026-12-21">
+    <forma textus="prosilitio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prosilitionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="prosilitionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prosilitione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="emersio" lingua="latina" classis="substantivum" nota="Latina serior (emersio, -onis, f.; ab emergere): ascensus corporis ex muro in crepidinem (Anglice 'pull-up'), mundus.h 2026-12-21">
+    <forma textus="emersio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="emersionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="emersionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="emersione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="scandibilis" lingua="latina" classis="adiectivum" nota="Latina facta (a scandere, ut 'gressibilis' a gradi): quod scandi potest; cella tabulae cuius superficies petra est quam corpus scandere potest (Anglice 'climbable'), mundus_solum.h 2026-12-21">
+    <forma textus="scandibilis" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scandibiles" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="scandibilia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+    <forma textus="scandibilem" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
+
 

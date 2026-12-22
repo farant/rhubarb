@@ -15,6 +15,10 @@
 #include "genitor.h"
 #include "genitor_betula.h"
 #include "genitor_scaena.h"
+#include "genitor_saxum.h"
+#include "genitor_scopulus.h"
+#include "granitum.h"
+#include "mundus.h"
 #include <string.h>
 
 interior Piscina*
@@ -411,12 +415,312 @@ _sectio_dispersiones (
     piscina_destruere(piscina);
 }
 
+/* regula: scopulus unus cellularum rectarum in (x, z), 'alta'
+ * crustas altus: moles III x IV unitatum, II per crustam */
+interior vacuum
+_regula_molis (
+    GenitorScaenaRegula* r,
+                    f32  x,
+                    f32  alta)
+{
+    memset(r, ZEPHYRUM, magnitudo(*r));
+    r->genitor = genitor_scopulus();
+    genitor_petitio_ordinaria(r->genitor, &r->petitio);
+    r->petitio.valores[GRANITUM_DIRECTIO]          = 0.0f;
+    r->petitio.valores[GRANITUM_VARIATIO]          = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA]         = 1.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + I]     = 1.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + II]    = alta;
+    r->petitio.valores[GRANITUM_PARAMETRA + III]   = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + IV]    = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + V]     = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + VI]    = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + VII]   = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + VIII]  = 0.0f;
+    r->petitio.valores[GRANITUM_PARAMETRA + IX]    = 0.0f;
+    r->numerus                                     = I;
+    r->formae                                      = I;
+    r->centrum_x                                   = x;
+    r->obstaculum                                  = 5.0f;
+}
+
+/* summum statuae super (x, z), statua in (motus_x, 0, motus_z)
+ * posita sine gyro: maximum per OMNIA triangula quae punctum
+ * tegunt, ordine neglecto. Nullum: -1 */
+interior f32
+_summum_statuae (
+    constans Statua* statua,
+                f32  x,
+                f32  z)
+{
+    f32 summum = -1.0f;
+    i32 j;
+
+    per (j = ZEPHYRUM; j + II < statua->indicum; j += III)
+    {
+        constans f32* a = &statua->positiones[
+            statua->indices[j] * III];
+        constans f32* b = &statua->positiones[
+            statua->indices[j + I] * III];
+        constans f32* d = &statua->positiones[
+            statua->indices[j + II] * III];
+                 f32 area = (b[ZEPHYRUM] - a[ZEPHYRUM]) * (d[II]
+                     - a[II]) - (d[ZEPHYRUM] - a[ZEPHYRUM]) * (b[II]
+                     - a[II]);
+                 f32 u;
+                 f32 v;
+                 f32 y;
+
+        si (area > -0.000001f && area < 0.000001f)
+        {
+            perge;
+        }
+        u = ((x - a[ZEPHYRUM]) * (d[II] - a[II]) - (d[ZEPHYRUM]
+            - a[ZEPHYRUM]) * (z - a[II])) / area;
+        v = ((b[ZEPHYRUM] - a[ZEPHYRUM]) * (z - a[II]) - (x
+            - a[ZEPHYRUM]) * (b[II] - a[II])) / area;
+        si (u < 0.0f || v < 0.0f || u + v > 1.0f)
+        {
+            perge;
+        }
+        y       = a[I] + u * (b[I] - a[I]) + v * (d[I] - a[I]);
+        summum  = y > summum ? y : summum;
+    }
+    redde summum;
+}
+
+/* PETRA: res genitoris gressibilis
+ superficiem suam in tabulam
+ * gressus inscribit - summum solum est, paries gradus altitudinis,
+ * clivus arduus solidus */
+interior vacuum
+_sectio_petra (
+    CredoContextus* c)
+{
+                    Piscina* piscina = _piscina();
+    GenitorScaenaDescriptio  d;
+              GenitorScaena* s;
+                MundusSolum* solum;
+                     Mundus  mundus;
+               MundusCorpus  corpus;
+                        f32  y        = -1.0f;
+                        i32  solidae  = ZEPHYRUM;
+                        i32  petrae   = ZEPHYRUM;
+                        i32  i;
+                        i32  k;
+                        i32  semen;
+               StatuaLocata  locatae[IV];
+                        i32  discordes    = ZEPHYRUM;
+                        i32  scandibiles  = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_VERUM (genitor_scopulus()->gressibilis);
+    CREDO_VERUM (genitor_saxum()->gressibilis);
+    CREDO_FALSUM (genitor_betula()->gressibilis);
+
+    /* moles humilis (summum II) circa originem, x in [-1.5, 1.5],
+     * z in [-2, 2]; moles alta (summum IV) iuxta, x in [1.5, 4.5] */
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.latus          = 32.0f;
+    d.tempus_anni    = 1.0f;
+    d.vacuum_z       = 8.0f;
+    d.vacuum_radius  = 1.0f;
+    d.regularum      = II;
+    _regula_molis(&d.regulae[ZEPHYRUM], 0.0f, 1.0f);
+    _regula_molis(&d.regulae[I], 3.0f, 2.0f);
+    s = genitor_scaena_struere(&d, piscina);
+    CREDO_NECESSE (s != NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)genitor_scaena_res(s), II);
+    solum = genitor_scaena_solum(s);
+    /* summum molis gressibile, altitudine vera; humus circa manet */
+    CREDO_AEQUALIS_S32 ((s32)mundus_solum_genus(solum, 0.1f, 0.1f),
+        (s32)MUNDUS_SOLUM_GRESSIBILE);
+    CREDO_VERUM (mundus_solum_altitudo(solum, 0.1f, 0.1f, &y));
+    CREDO_F32_PROXIMUS (y, 2.0f, 0.001f);
+    CREDO_VERUM (mundus_solum_altitudo(solum, 1.3f, 1.8f, &y));
+    CREDO_F32_PROXIMUS (y, 2.0f, 0.001f);
+    CREDO_VERUM (mundus_solum_altitudo(solum, 3.1f, 0.1f, &y));
+    CREDO_F32_PROXIMUS (y, 4.0f, 0.001f);
+    CREDO_VERUM (mundus_solum_altitudo(solum, -1.7f, 0.1f, &y));
+    CREDO_F32_PROXIMUS (y, 0.0f, 0.001f);
+    CREDO_VERUM (mundus_solum_altitudo(solum, 0.1f, 2.2f, &y));
+    CREDO_F32_PROXIMUS (y, 0.0f, 0.001f);
+    /* discus obstaculi (radius V) NON ponitur: extra molem humus
+     * gressibilis; paries rectus nullam cellam solidam habet */
+    CREDO_AEQUALIS_S32 ((s32)mundus_solum_genus(solum, 0.1f, 3.0f),
+        (s32)MUNDUS_SOLUM_GRESSIBILE);
+    per (k = ZEPHYRUM; k < solum->altitudo; k++)
+    {
+        per (i = ZEPHYRUM; i < solum->latitudo; i++)
+        {
+            si (solum->genera[k * solum->latitudo + i]
+                == (i8)MUNDUS_SOLUM_SOLIDUM)
+            {
+                solidae++;
+            }
+        }
+    }
+    CREDO_AEQUALIS_I32 (solidae, ZEPHYRUM);
+    /* gressus: in summo ambulatur; ab humo in molem et a mole humili
+     * in altam non itur (paries); in aere supra summum locus patet,
+     * infra non */
+    CREDO_VERUM (mundus_solum_stare(solum, 0.1f, 0.1f, 0.5f));
+    CREDO_VERUM (mundus_solum_licet(solum, 0.1f, 0.1f, 0.3f, 0.1f,
+        0.5f));
+    CREDO_FALSUM (mundus_solum_licet(solum, 0.1f, 2.8f, 0.1f, 2.4f,
+        0.5f));
+    CREDO_FALSUM (mundus_solum_licet(solum, 0.6f, 0.1f, 1.2f, 0.1f,
+        0.5f));
+    CREDO_VERUM (mundus_solum_patet(solum, 0.1f, 0.1f, 0.5f, 2.2f));
+    CREDO_FALSUM (mundus_solum_patet(solum, 0.1f, 0.1f, 0.5f, 1.0f));
+    CREDO_FALSUM (mundus_solum_patet(solum, 3.1f, 0.1f, 0.5f, 2.2f));
+
+    /* CORPUS: in parietem ambulans sistitur in humo; saliens in
+     * summum molis humilis descendit et ibi stat */
+    memset(&corpus, ZEPHYRUM, magnitudo(corpus));
+    corpus.radius    = MUNDUS_CORPORIS_RADIUS;
+    mundus.solum     = solum;
+    mundus.corpora   = &corpus;
+    mundus.corporum  = I;
+    CREDO_NECESSE (mundus_corpus_ponere(&mundus, &corpus, 0.1f, 5.0f));
+    corpus.intendit    = VERUM;
+    corpus.intentum_z  = -1.0f;
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        mundus_gradi(&mundus, 1.0f / 60.0f);
+    }
+    CREDO_VERUM (corpus.z > 2.3f && corpus.z < 3.0f);
+    CREDO_F32_PROXIMUS (corpus.y, 0.0f, 0.001f);
+    corpus.salire_vult = VERUM;
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        /* post saltum sistit, ne ultra molem ambulet */
+        corpus.intendit = k < XLV;
+        mundus_gradi(&mundus, 1.0f / 60.0f);
+    }
+    corpus.intendit = VERUM;
+    CREDO_FALSUM (corpus.in_aere);
+    CREDO_F32_PROXIMUS (corpus.y, 2.0f, 0.001f);
+    CREDO_VERUM (corpus.z < 2.0f);
+    /* inde in molem altam (paries II unitatum) ambulans sistitur */
+    corpus.intentum_z = 0.0f;
+    corpus.intentum_x = 1.0f;
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        mundus_gradi(&mundus, 1.0f / 60.0f);
+    }
+    CREDO_VERUM (corpus.x < 1.5f);
+    CREDO_F32_PROXIMUS (corpus.y, 2.0f, 0.001f);
+    /* et de margine molis in humum cadit */
+    corpus.intentum_x = -1.0f;
+    per (k = ZEPHYRUM; k < CLXXX; k++)
+    {
+        mundus_gradi(&mundus, 1.0f / 60.0f);
+    }
+    CREDO_VERUM (corpus.x < -2.0f);
+    CREDO_F32_PROXIMUS (corpus.y, 0.0f, 0.001f);
+    piscina_vacare(piscina);
+
+    /* CLIVUS ARDUUS: saxa ordinaria (facies obliquae, nutus) per
+     * semina - cella petrae solida est SI ET SOLUM SI ab uno latere
+     * vicina plus quam 0.45 superest et ab adverso plus quam 0.45
+     * subest; utrumque genus occurrit */
+    solidae = ZEPHYRUM;
+    per (semen = ZEPHYRUM; semen < VI; semen++)
+    {
+        memset(&d, ZEPHYRUM, magnitudo(d));
+        d.latus                      = 16.0f;
+        d.tempus_anni                = 1.0f;
+        d.vacuum_z                   = 6.0f;
+        d.vacuum_radius              = 1.0f;
+        d.regularum                  = I;
+        d.regulae[ZEPHYRUM].genitor  = genitor_saxum();
+        genitor_petitio_ordinaria(genitor_saxum(),
+            &d.regulae[ZEPHYRUM].petitio);
+        d.regulae[ZEPHYRUM].petitio.semen = semen;
+        d.regulae[ZEPHYRUM].petitio.valores[
+            genitor_parametrum_invenire(genitor_saxum(), "tabula")]
+            = 0.0f;
+        d.regulae[ZEPHYRUM].petitio.valores[
+            genitor_parametrum_invenire(genitor_saxum(), "nutus")]
+            = 25.0f;
+        d.regulae[ZEPHYRUM].numerus = I;
+        d.regulae[ZEPHYRUM].formae = I;
+        s = genitor_scaena_struere(&d, piscina);
+        CREDO_NECESSE (s != NIHIL);
+        solum = genitor_scaena_solum(s);
+        CREDO_AEQUALIS_S32 ((s32)genitor_scaena_locatas(s, locatae,
+            IV), II);
+        per (k = I; k + I < solum->altitudo; k++)
+        {
+            per (i = I; i + I < solum->latitudo; i++)
+            {
+                constans f32* a = &solum->altitudines[
+                    k * solum->latitudo + i];
+                         f32 supra  = a[ZEPHYRUM] + 0.45f;
+                         f32 infra  = a[ZEPHYRUM] - 0.45f;
+                         s32 lata   = (s32)solum->latitudo;
+                         b32 arduum;
+
+                si (   solum->scandibilia
+                    && solum->scandibilia[k * solum->latitudo + i])
+                {
+                    scandibiles++;
+                }
+                si (!(a[ZEPHYRUM] > 0.0f))
+                {
+                    CREDO_AEQUALIS_S32 ((s32)solum->genera[
+                        k * solum->latitudo + i],
+                        (s32)MUNDUS_SOLUM_GRESSIBILE);
+                    perge;
+                }
+                petrae++;
+                /* altitudo cellae = SUMMUM statuae super centrum
+                 * cellae (saxum in origine, sine gyro) */
+                {
+                    f32 verum = _summum_statuae(locatae[I].statua,
+                        solum->origo_x + ((f32)i + 0.5f) * 0.25f,
+                        solum->origo_z + ((f32)k + 0.5f) * 0.25f);
+
+                    si (   verum - a[ZEPHYRUM] > 0.0005f
+                        || a[ZEPHYRUM] - verum > 0.0005f)
+                    {
+                        discordes++;
+                    }
+                }
+                arduum = (a[-I] > supra && a[I] < infra)
+                    || (a[I] > supra && a[-I] < infra)
+                    || (a[-lata] > supra && a[lata] < infra)
+                    || (a[lata] > supra && a[-lata] < infra);
+                CREDO_AEQUALIS_S32 ((s32)solum->genera[
+                    k * solum->latitudo + i],
+                    (s32)(arduum ? MUNDUS_SOLUM_SOLIDUM
+                        : MUNDUS_SOLUM_GRESSIBILE));
+                si (arduum)
+                {
+                    solidae++;
+                }
+            }
+        }
+        piscina_vacare(piscina);
+    }
+    CREDO_VERUM (petrae > CC);
+    /* cellae petrae, nec aliae, scandibiles */
+    CREDO_AEQUALIS_I32 (scandibiles, petrae);
+    CREDO_AEQUALIS_I32 (discordes, ZEPHYRUM);
+    CREDO_VERUM (solidae > ZEPHYRUM);
+    CREDO_VERUM (solidae < petrae / II);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+
     { "ordinaria", _sectio_ordinaria, NIHIL, NIHIL, NIHIL, NIHIL },
     { "humus", _sectio_humus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "regulae", _sectio_regulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dispersiones", _sectio_dispersiones, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "petra", _sectio_petra, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

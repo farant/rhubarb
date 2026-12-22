@@ -163,7 +163,23 @@
       model may now hold 128 materials (it was 16), because each
       cell has its own atlas.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a generated rock something the character can stand on instead of an invisible cylinder?
+    <responsum symbolum="genitor_scaena_struere genitor_scaena_solum" via="lib/genitor_scaena.worklog.md">Set the last field of the generator record (Genitor
+      gressibilis) to VERUM, as genitor_saxum and genitor_scopulus
+      do. genitor_scaena_struere then ignores the obstacle radius
+      for that thing and writes its top surface into the walk grid
+      (genitor_scaena_solum): every cell whose centre lies under
+      the mesh takes the height of the mesh there and becomes
+      walkable, so the existing rules of mundus.h handle standing
+      on ledges, jumping up a sheet and falling off an edge. A
+      vertical wall is just a height step between cells. A cell on
+      a steep leaning face (rock more than 0.45 higher on one side,
+      more than 0.45 lower on the other) is solid. The grid holds
+      one height per cell, so overhangs cannot be walked under.</responsum>
+  </interrogatio>
 
 </interrogationes>
+
 
 

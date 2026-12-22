@@ -1264,7 +1264,375 @@ _sectio_ictus (
     CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_FLUITAT);
 }
 
+/* SCANSIO: tabula manu facta, X x X unitatum ab origine (cellae XL
+ * x XL), humus 0; MURUS: cellae x in [5, 5 + crassitudo / 4), z in
+ * [z0, z1), altitudine data, scandibiles si 'scandibilis' */
+interior Scaena*
+_scaena_muri (
+    CredoContextus* c,
+               f32  altitudo,
+               s32  crassitudo,
+               f32  z0,
+               f32  z1,
+               b32  scandibilis)
+{
+         Scaena* s = (Scaena*)piscina_allocare(c->piscina,
+             magnitudo(Scaena));
+    MundusSolum* t = (MundusSolum*)piscina_allocare(c->piscina,
+        magnitudo(MundusSolum));
+            s32 i;
+            s32 k;
+
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    memset(t, ZEPHYRUM, magnitudo(*t));
+    t->latitudo  = XL;
+    t->altitudo  = XL;
+    t->genera    = (i8*)piscina_allocare(c->piscina, XL * XL);
+    t->altitudines  = (f32*)piscina_allocare(c->piscina,
+        XL * XL * magnitudo(f32));
+    t->scandibilia  = (i8*)piscina_allocare(c->piscina, XL * XL);
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        per (i = ZEPHYRUM; i < XL; i++)
+        {
+            f32 z = ((f32)k + 0.5f) * 0.25f;
+            b32 murus = i >= XX && i < XX + crassitudo && z > z0
+                && z < z1;
+
+            t->genera[k * XL + i]       = (i8)MUNDUS_SOLUM_GRESSIBILE;
+            t->altitudines[k * XL + i]  = murus ? altitudo : 0.0f;
+            t->scandibilia[k * XL + i]  = (i8)(murus && scandibilis);
+        }
+    }
+    s->mundus.solum            = t;
+    s->mundus.corpora          = &s->corpus;
+    s->mundus.corporum         = I;
+    s->corpus.radius           = MUNDUS_CORPORIS_RADIUS;
+    s->corpus.scandere_potest  = VERUM;
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 4.0f,
+        5.0f));
+    redde s;
+}
+
+/* versus murum salire bulla tenta, donec corpus murum prehendit aut
+ * 'gradus' gradus transierunt. Redde: gradus quo prehendit, aut -1 */
+interior s32
+_ad_murum_salire (
+    Scaena* s,
+       s32  gradus)
+{
+    s32 k;
+
+    _intendere(s, 1.0f, 0.0f);
+    s->corpus.saltum_dimisit  = FALSUM;
+    s->corpus.salire_vult     = VERUM;
+    per (k = ZEPHYRUM; k < gradus; k++)
+    {
+        mundus_gradi(&s->mundus, 1.0f / 60.0f);
+        si (s->corpus.scandit)
+        {
+            redde k;
+        }
+    }
+    redde -I;
+}
+
+interior vacuum
+_sectio_murus (
+    CredoContextus* c)
+{
+                  Scaena* s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f,
+                      VERUM);
+     constans MundusSolum* t = s->mundus.solum;
+              MundusSolum  sine;
+              MundusMurus  m;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    /* iuxta murum, versus eum: normalis a muro ad corpus */
+    CREDO_VERUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 0.0f, 1.0f,
+        0.0f, &m));
+    CREDO_F32_PROXIMUS (m.normalis_x, -1.0f, 0.01f);
+    CREDO_F32_PROXIMUS (m.normalis_z, 0.0f, 0.01f);
+    CREDO_F32_PROXIMUS (m.summum, 6.0f, 0.0001f);
+    CREDO_VERUM (m.distantia > 0.5f && m.distantia < 1.0f);
+    /* directio: nulla valet, obliqua intra LX gradus valet, ultra
+     * non, adversa non */
+    CREDO_VERUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 0.0f, 0.0f,
+        0.0f, &m));
+    CREDO_VERUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 0.0f, 1.0f,
+        1.0f, &m));
+    CREDO_FALSUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 0.0f, 0.3f,
+        1.0f, &m));
+    CREDO_FALSUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 0.0f, -1.0f,
+        0.0f, &m));
+    /* longius: non attingitur */
+    CREDO_FALSUM (mundus_solum_murus(t, 3.5f, 5.0f, 0.5f, 0.0f, 1.0f,
+        0.0f, &m));
+    /* pedes prope summum: murus non satis superest */
+    CREDO_VERUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 5.0f, 1.0f,
+        0.0f, &m));
+    CREDO_FALSUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 5.5f, 1.0f,
+        0.0f, &m));
+    /* recusationes; tabula sine scandibilibus */
+    CREDO_FALSUM (mundus_solum_murus(NIHIL, 4.4f, 5.0f, 0.5f, 0.0f,
+        1.0f, 0.0f, &m));
+    CREDO_FALSUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.5f, 0.0f, 1.0f,
+        0.0f, NIHIL));
+    CREDO_FALSUM (mundus_solum_murus(t, 4.4f, 5.0f, 0.0f, 0.0f, 1.0f,
+        0.0f, &m));
+    sine              = *t;
+    sine.scandibilia  = NIHIL;
+    CREDO_FALSUM (mundus_solum_murus(&sine, 4.4f, 5.0f, 0.5f, 0.0f,
+        1.0f, 0.0f, &m));
+    /* murus non scandibilis: nullus */
+    s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f, FALSUM);
+    CREDO_FALSUM (mundus_solum_murus(s->mundus.solum, 4.4f, 5.0f,
+        0.5f, 0.0f, 1.0f, 0.0f, &m));
+    /* crepido supra murum humilem: summum crepidinis */
+    s = _scaena_muri(c, 2.0f, XX, 0.0f, 10.0f, VERUM);
+    CREDO_VERUM (mundus_solum_murus(s->mundus.solum, 4.4f, 5.0f,
+        0.5f, 0.0f, 1.0f, 0.0f, &m));
+    CREDO_F32_PROXIMUS (m.summum, 2.0f, 0.0001f);
+    /* ora muri humilior (ordo primus cellarum III altus, cetera
+     * VI): summum est crepido ULTRA proximam, non ora */
+    s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f, VERUM);
+    {
+        s32 k;
+
+        per (k = ZEPHYRUM; k < XL; k++)
+        {
+            s->mundus.solum->altitudines[k * XL + XX] = 3.0f;
+        }
+    }
+    CREDO_VERUM (mundus_solum_murus(s->mundus.solum, 4.4f, 5.0f,
+        0.5f, 0.0f, 1.0f, 0.0f, &m));
+    CREDO_F32_PROXIMUS (m.summum, 6.0f, 0.0001f);
+}
+
+
+interior vacuum
+_sectio_scansio (
+    CredoContextus* c)
+{
+          Scaena* s = _scaena_muri(c, 8.0f, XX, 0.0f, 10.0f, VERUM);
+    MundusCorpus* p = &s->corpus;
+             f32  y;
+             f32  z;
+             f32  x;
+             s32  gradus;
+             s32  emersit = ZEPHYRUM;
+             s32  k;
+
+    /* PREHENSIO: saltus plenus versus murum altum, bulla tenta - in
+     * summo saltus (non ante: surgens non prehendit) */
+    gradus = _ad_murum_salire(s, CXX);
+    CREDO_VERUM (gradus >= XXI && gradus <= XXVI);
+    CREDO_VERUM (p->scandit);
+    CREDO_VERUM (p->in_aere);
+    CREDO_VERUM (p->y > 2.2f && p->y < 2.45f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PREHENDIT);
+    CREDO_F32_PROXIMUS (p->facies, 90.0f, 1.0f);
+    CREDO_F32_PROXIMUS (p->muri_x, -1.0f, 0.01f);
+    CREDO_F32_PROXIMUS (p->muri_summum, 8.0f, 0.0001f);
+    CREDO_AEQUALIS_S32 (p->saltus_aeris, ZEPHYRUM);
+    CREDO_F32_PROXIMUS (p->celeritas_y, 0.0f, 0.0001f);
+    /* dum prehendit non movetur, etiam intendens; deinde PENDET */
+    y = p->y;
+    _currere(s, X, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PREHENDIT);
+    CREDO_F32_PROXIMUS (p->y, y, 0.0001f);
+    p->intendit = FALSUM;
+    _currere(s, XXX, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PENDET);
+    CREDO_F32_PROXIMUS (p->y, y, 0.0001f);
+    CREDO_VERUM (p->scandit);
+    /* SURSUM (versus murum) et DEORSUM (a muro) */
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, XXX, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_SCANDIT);
+    CREDO_F32_PROXIMUS (p->y, y + 1.0f, 0.01f);
+    CREDO_F32_PROXIMUS (p->celeritas_y, MUNDUS_SCANSIO_CELERITAS,
+        0.01f);
+    _intendere(s, -1.0f, 0.0f);
+    _currere(s, XV, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_SCANDIT);
+    CREDO_F32_PROXIMUS (p->y, y + 0.5f, 0.01f);
+    CREDO_F32_PROXIMUS (p->celeritas_y, -MUNDUS_SCANSIO_CELERITAS,
+        0.01f);
+    /* REPIT: secundum murum; x et y manent. Corpus +x spectat:
+     * dextra eius -z est */
+    y = p->y;
+    x = p->x;
+    z = p->z;
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, XXX, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_REPIT_SINISTRA);
+    CREDO_F32_PROXIMUS (p->z, z + 0.75f, 0.01f);
+    CREDO_F32_PROXIMUS (p->x, x, 0.01f);
+    CREDO_F32_PROXIMUS (p->y, y, 0.0001f);
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, LX, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_REPIT_DEXTRA);
+    CREDO_F32_PROXIMUS (p->z, z - 0.75f, 0.01f);
+    /* pars maior vincit: obliquum magis sursum scandit, magis
+     * secundum murum repit */
+    _intendere(s, 1.0f, 0.5f);
+    _currere(s, VI, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_SCANDIT);
+    _intendere(s, 0.5f, 1.0f);
+    _currere(s, VI, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_REPIT_SINISTRA);
+    /* PROSILIT: 1.5 unitates sursum in 0.35 secundis, sine intento */
+    p->intendit = FALSUM;
+    _currere(s, II, 1.0f / 60.0f);
+    y                  = p->y;
+    p->prosilire_vult  = VERUM;
+    _currere(s, X, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PROSILIT);
+    CREDO_FALSUM (p->prosilire_vult);
+    _currere(s, XX, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PENDET);
+    CREDO_F32_PROXIMUS (p->y, y + MUNDUS_PROSILITIO, 0.01f);
+    /* ictus dum scandit non incipit; copia reficitur; saltus petitus
+     * perit */
+    p->ictus_copia  = 1.0f;
+    p->ictus_quies  = MUNDUS_ICTUS_OTIUM;
+    p->icere_vult   = VERUM;
+    p->salire_vult  = VERUM;
+    y               = p->y;
+    _currere(s, XXX, 1.0f / 60.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PENDET);
+    CREDO_FALSUM (p->icere_vult);
+    CREDO_FALSUM (p->salire_vult);
+    CREDO_VERUM (p->ictus_copia > 1.5f);
+    CREDO_F32_PROXIMUS (p->y, y, 0.0001f);
+    /* BULLA DIMISSA: cadit, in solo stat */
+    p->saltum_dimisit = VERUM;
+    _currere(s, I, 1.0f / 60.0f);
+    CREDO_FALSUM (p->scandit);
+    CREDO_VERUM (p->in_aere);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_CADIT);
+    _currere(s, CXX, 1.0f / 60.0f);
+    CREDO_FALSUM (p->in_aere);
+    CREDO_F32_PROXIMUS (p->y, 0.0f, 0.0001f);
+
+    /* DEORSUM ad solum: stat */
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    _intendere(s, -1.0f, 0.0f);
+    _currere(s, CXX, 1.0f / 60.0f);
+    CREDO_FALSUM (p->scandit);
+    CREDO_FALSUM (p->in_aere);
+    CREDO_F32_PROXIMUS (p->y, 0.0f, 0.0001f);
+
+    /* EMERSIO: sursum ad limitem (summum minus MUNDUS_MANUS), deinde
+     * in crepidinem: MUNDUS_EMERSIO secundas, postea in summo stat */
+    p->intendit = FALSUM;
+    _currere(s, XXX, 1.0f / 60.0f);
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    per (k = ZEPHYRUM; k < CCC && (p->scandit || p->in_aere); k++)
+    {
+        mundus_gradi(&s->mundus, 1.0f / 60.0f);
+        si (p->status == MUNDUS_STATUS_EMERGIT)
+        {
+            si (emersit == ZEPHYRUM)
+            {
+                CREDO_F32_PROXIMUS (p->emersio_ab[I],
+                    8.0f - MUNDUS_MANUS, 0.05f);
+            }
+            emersit++;
+            CREDO_VERUM (p->y <= 8.0001f);
+        }
+    }
+    CREDO_VERUM (emersit >= LVII && emersit <= LXII);
+    CREDO_FALSUM (p->scandit);
+    CREDO_FALSUM (p->in_aere);
+    CREDO_F32_PROXIMUS (p->y, 8.0f, 0.0001f);
+    CREDO_VERUM (p->x > 5.5f && p->x < 7.0f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_QUIES);
+    /* inde ambulat ut in solo */
+    _currere(s, XXX, 1.0f / 60.0f);
+    CREDO_F32_PROXIMUS (p->y, 8.0f, 0.0001f);
+    CREDO_VERUM (p->x > 7.0f);
+
+    /* MURUS TENUIS (cella una): in summo stari non potest - corpus
+     * in limite pendet */
+    s = _scaena_muri(c, 6.0f, I, 0.0f, 10.0f, VERUM);
+    p = &s->corpus;
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    _currere(s, CCC, 1.0f / 60.0f);
+    CREDO_VERUM (p->scandit);
+    CREDO_F32_PROXIMUS (p->y, 6.0f - MUNDUS_MANUS, 0.0001f);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PENDET);
+
+    /* MURUS HUMILIS (II): saltus plenus eum superat - corpus in
+     * summo descendit, numquam prehendit */
+    s = _scaena_muri(c, 2.0f, XX, 0.0f, 10.0f, VERUM);
+    p = &s->corpus;
+    CREDO_AEQUALIS_S32 (_ad_murum_salire(s, CXX), -I);
+    CREDO_FALSUM (p->in_aere);
+    CREDO_F32_PROXIMUS (p->y, 2.0f, 0.0001f);
+
+    /* NON PREHENDIT: murus non scandibilis; bulla dimissa; sine
+     * intento; a muro intendens */
+    s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f, FALSUM);
+    CREDO_AEQUALIS_S32 (_ad_murum_salire(s, CXX), -I);
+    /* corpus quod scandere non potest; ponere id non mutat */
+    s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f, VERUM);
+    s->corpus.scandere_potest = FALSUM;
+    CREDO_AEQUALIS_S32 (_ad_murum_salire(s, CXX), -I);
+    s->corpus.scandere_potest = VERUM;
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 4.0f,
+        5.0f));
+    CREDO_VERUM (s->corpus.scandere_potest);
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f, VERUM);
+    p = &s->corpus;
+    _intendere(s, 1.0f, 0.0f);
+    _currere(s, XXX, 1.0f / 60.0f);
+    p->salire_vult     = VERUM;
+    p->saltum_dimisit  = VERUM;
+    _currere(s, CXX, 1.0f / 60.0f);
+    CREDO_FALSUM (p->scandit);
+    CREDO_F32_PROXIMUS (p->y, 0.0f, 0.0001f);
+    p->saltum_dimisit  = FALSUM;
+    p->intendit        = FALSUM;
+    p->salire_vult     = VERUM;
+    _currere(s, CXX, 1.0f / 60.0f);
+    CREDO_FALSUM (p->scandit);
+    _intendere(s, -1.0f, 0.0f);
+    p->salire_vult = VERUM;
+    _currere(s, X, 1.0f / 60.0f);
+    CREDO_FALSUM (p->scandit);
+
+    /* FINIS MURI: murus z in [3, 7] - repens ad finem sistit et
+     * pendet (ultra murum non repit) */
+    s = _scaena_muri(c, 6.0f, XX, 3.0f, 7.0f, VERUM);
+    p = &s->corpus;
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    y = p->y;
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, CCC, 1.0f / 60.0f);
+    CREDO_VERUM (p->scandit);
+    CREDO_AEQUALIS_S32 (p->status, MUNDUS_STATUS_PENDET);
+    CREDO_VERUM (p->z > 6.0f && p->z < 7.5f);
+    CREDO_F32_PROXIMUS (p->y, y, 0.0001f);
+
+    /* PONERE et FERRE scansionem purgant */
+    s = _scaena_muri(c, 6.0f, XX, 0.0f, 10.0f, VERUM);
+    p = &s->corpus;
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, p, 1.0f, 2.0f));
+    CREDO_FALSUM (p->scandit);
+    CREDO_VERUM (_ad_murum_salire(s, CCC) < ZEPHYRUM);
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, p, 4.0f, 5.0f));
+    CREDO_VERUM (_ad_murum_salire(s, CXX) >= ZEPHYRUM);
+    mundus_corpus_ferre(p, 2.0f, 3.0f, 2.0f, 0.0f,
+        MUNDUS_STATUS_CADIT, 0.01f);
+    CREDO_FALSUM (p->scandit);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+
     { "celeritas", _sectio_celeritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1282,6 +1650,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ponere", _sectio_ponere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "murus", _sectio_murus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scansio", _sectio_scansio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -879,6 +879,31 @@ _sectio_claves (
     CREDO_FALSUM (w->m.corpus.salire_vult);
     w->m.ostium_propinquum = -I;
     CREDO_FALSUM (mundus_latus_salire(NIHIL));
+    /* prosilire: solum dum persona murum tenet; clavis X idem.
+     * Persona sine cyclo pendendi muros non prehendit */
+    CREDO_FALSUM (mundus_latus_prosilire(&w->m));
+    CREDO_FALSUM (w->m.corpus.prosilire_vult);
+    CREDO_FALSUM (mundus_latus_prosilire(NIHIL));
+    w->m.corpus.scandit = VERUM;
+    CREDO_VERUM (mundus_latus_prosilire(&w->m));
+    CREDO_VERUM (w->m.corpus.prosilire_vult);
+    w->m.corpus.prosilire_vult = FALSUM;
+    _premere(w, 'x');
+    CREDO_VERUM (w->m.corpus.prosilire_vult);
+    _solvere(w, 'x');
+    w->m.corpus.prosilire_vult  = FALSUM;
+    w->m.corpus.scandit         = FALSUM;
+    _premere(w, 'x');
+    CREDO_FALSUM (w->m.corpus.prosilire_vult);
+    _solvere(w, 'x');
+    CREDO_VERUM (w->m.forma.cyclus_pendendi < ZEPHYRUM);
+    CREDO_FALSUM (w->m.corpus.scandere_potest);
+    w->m.forma.cyclus_pendendi = ZEPHYRUM;
+    _pulsus_multi(w, II);
+    CREDO_VERUM (w->m.corpus.scandere_potest);
+    w->m.forma.cyclus_pendendi = -I;
+    _pulsus_multi(w, II);
+    CREDO_FALSUM (w->m.corpus.scandere_potest);
     /* signa ictus: V limbi; plena = V fundi + parati (+ crescens) */
     _signa_ictus(c, w, &plena, &limbi);
     CREDO_AEQUALIS_I32 (limbi, V);

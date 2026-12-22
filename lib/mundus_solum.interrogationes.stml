@@ -99,4 +99,20 @@
       air pass over swimmable water.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask whether a body is next to a wall it can climb?
+    <responsum symbolum="mundus_solum_murus MundusMurus MundusSolum MUNDUS_MURI_SPATIUM">Call
+      mundus_solum_murus with the body's place, radius and foot
+      height, and the direction it is pushing (zero for any). It
+      looks at the cells flagged in MundusSolum.scandibilia that
+      rise more than a step above the feet and lie within the radius
+      plus MUNDUS_MURI_SPATIUM. It fills a MundusMurus: the wall's
+      normal (from wall to body), the height of its top, and the
+      distance to the nearest wall cell. A wall more than sixty
+      degrees off the given direction does not count. A table
+      without scandibilia has no climbable walls; whoever builds the
+      table fills the flags (genitor_scaena flags generated rock).</responsum>
+  </interrogatio>
+
 </interrogationes>
+

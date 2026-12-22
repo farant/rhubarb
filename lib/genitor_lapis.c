@@ -82,7 +82,8 @@ genitor_lapis (vacuum)
 {
     hic_manens constans Genitor LAPIS = {
         "lapis", "stone (generated material on a block)",
-        PARAMETRA_LAPIDIS, PARAMETRA, _gignere, NIHIL, NIHIL
+        PARAMETRA_LAPIDIS, PARAMETRA, _gignere, NIHIL, NIHIL,
+        FALSUM
     };
 
     redde &LAPIS;

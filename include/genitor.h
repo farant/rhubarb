@@ -129,6 +129,11 @@ nomen structura {
              constans character* coetus;      /* titulus coetus
                                                * propriorum; familia
                                                * sola */
+                            b32 gressibilis; /* superficies summa
+                                               * rei solum est: in ea
+                                               * stari potest (saxum);
+                                               * FALSUM: res discus
+                                               * solidus (arbor) */
 } Genitor;
 
 /* parametra familiae et propria simul (0 si NIHIL) */

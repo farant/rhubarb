@@ -161,4 +161,23 @@
       carrying.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a body climb a wall?
+    <responsum symbolum="MundusCorpus mundus_gradi mundus_solum_murus MUNDUS_STATUS_PENDET MUNDUS_STATUS_SCANDIT MUNDUS_STATUS_EMERGIT MUNDUS_MANUS">Set
+      scandere_potest on the body. It grabs when it is in the air,
+      no longer rising, the jump button is still held (saltum_dimisit
+      false) and it pushes towards a climbable wall
+      (mundus_solum_murus). A full jump that clears a ledge lands on
+      it; one that does not becomes a grab. While scandit is set the
+      intent means: towards the wall up, away from it down, along it
+      sideways; no intent hangs. prosilire_vult lunges upward.
+      Releasing the button drops the body. Feet stop MUNDUS_MANUS
+      below the top; pushing up there pulls the body onto the ledge
+      if it can stand there (status EMERGIT), else it hangs. The
+      statuses PREHENDIT, PENDET, SCANDIT, REPIT_SINISTRA,
+      REPIT_DEXTRA, PROSILIT and EMERGIT pick the clips; while
+      climbing down celeritas_y is negative.</responsum>
+  </interrogatio>
+
 </interrogationes>
+

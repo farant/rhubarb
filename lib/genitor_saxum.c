@@ -1606,7 +1606,7 @@ genitor_saxum (vacuum)
     hic_manens constans Genitor SAXUM = {
         "saxum", "granite boulder (one joint-grid cell)",
         PARAMETRA_SAXI, PROPRIA, _gignere, &GRANITUM_FAMILIA,
-        "9.2 boulder"
+        "9.2 boulder", VERUM
     };
 
     redde &SAXUM;

@@ -62,7 +62,7 @@ genitor_granitum (vacuum)
     hic_manens constans Genitor GRANITUM = {
         "granitum", "granite (rock surface on a block)",
         PARAMETRA_MOLIS, PROPRIA, _gignere, &GRANITUM_FAMILIA,
-        "preview block"
+        "preview block", FALSUM
     };
 
     redde &GRANITUM;

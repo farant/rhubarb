@@ -396,7 +396,19 @@ mundus_latus_salire (
     MundusLatusMontatio* m);
 
 /*
- * TORMENTUM (tormentum.h) - persona metam procul eligit. Dum metam
+ * mundus_latus_prosilire - persona quae murum tenet sursum prosilit
+ * (mundus.h, SCANSIO). In claviario X idem facit.
+ *
+ * Redde: FALSUM (nihil petitum) si m NIHIL, latus intus est, persona
+ * non posita, aut murum non tenet
+ */
+b32
+mundus_latus_prosilire (
+    MundusLatusMontatio* m);
+
+/*
+ * TORMENTUM (tormentum.h) - persona metam procul eligit.
+ Dum metam
  * dirigit: persona stat, intentum (claves ambulandi aut manus) METAM
  * movet secundum oculum, oculus altus super medium inter personam et
  * metam stat (gyrus eius verti potest), et in pictura arcus et signum

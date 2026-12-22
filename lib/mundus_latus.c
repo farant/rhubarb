@@ -643,8 +643,11 @@ intentum_ponere (
     m->corpus.intendit        = intentum_legere(m, &x, &z);
     m->corpus.currere_vult    = m->cursus_manus || m->cursus_clavis;
     m->corpus.saltum_dimisit  = !m->saltus_manus && !m->saltus_clavis;
-    m->corpus.intentum_x      = x;
-    m->corpus.intentum_z      = z;
+    /* sine cyclo pendendi persona muros non prehendit */
+    m->corpus.scandere_potest = m->persona != NIHIL
+        && m->forma.cyclus_pendendi >= ZEPHYRUM;
+    m->corpus.intentum_x = x;
+    m->corpus.intentum_z = z;
     si (m->tormentum.status != TORMENTUM_QUIES)
     {
         /* tormentum: persona stat; intentum metam movet */
@@ -870,6 +873,19 @@ mundus_latus_salire (
         passum_incipere(m);
     }
     m->corpus.salire_vult = VERUM;
+    redde VERUM;
+}
+
+b32
+mundus_latus_prosilire (
+    MundusLatusMontatio* m)
+{
+    si (   !m || mundus_latus_intus(m) || !m->positum
+        || !m->corpus.scandit)
+    {
+        redde FALSUM;
+    }
+    m->corpus.prosilire_vult = VERUM;
     redde VERUM;
 }
 
@@ -2094,6 +2110,16 @@ agere (
         m->saltus_clavis = VERUM;
         redde ev->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
             && mundus_latus_salire(m);
+    }
+    /* X: in muro sursum prosilire */
+    si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS
+        && !(ev->datum.clavis.modificantes
+            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT))
+        && (   ev->datum.clavis.runa == 'x'
+            || ev->datum.clavis.runa == 'X'))
+    {
+        redde ev->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
+            && mundus_latus_prosilire(m);
     }
     /* F: ictus (repetitio clavis tentae non icit) */
     si (   ev->genus == EVENTUS_CLAVIS_DEPRESSUS

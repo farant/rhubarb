@@ -852,3 +852,107 @@ mundus_solum_attingere (
     }
     redde attactae;
 }
+
+b32
+mundus_solum_murus (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y,
+                     f32  directio_x,
+                     f32  directio_z,
+             MundusMurus* murus)
+{
+    f32 attingit;
+    f32 limen;
+    f32 summa_x  = 0.0f;
+    f32 summa_z  = 0.0f;
+    f32 proxima  = -1.0f;
+    f32 summum   = 0.0f;
+    f32 ultra;
+    f32 longitudo;
+    f32 normalis_x;
+    f32 normalis_z;
+    s32 cella_x;
+    s32 cella_z;
+    s32 i;
+    s32 k;
+
+    si (   !s || !s->genera || !s->altitudines || !s->scandibilia
+        || !murus || !(radius > 0.0f))
+    {
+        redde FALSUM;
+    }
+    attingit  = radius + MUNDUS_MURI_SPATIUM;
+    limen     = y + MUNDUS_ASCENSUS_MAXIMUS;
+    per (cella_z = _cella(z - attingit, s->origo_z);
+        cella_z <= _cella(z + attingit, s->origo_z); cella_z++)
+    {
+        per (cella_x = _cella(x - attingit, s->origo_x);
+            cella_x <= _cella(x + attingit, s->origo_x); cella_x++)
+        {
+            memoriae_index q;
+                       f32 spatium_x;
+                       f32 spatium_z;
+                       f32 distantia;
+
+            si (!_intra(s, cella_x, cella_z))
+            {
+                perge;
+            }
+            q = _index(s, cella_x, cella_z);
+            si (!s->scandibilia[q] || !(s->altitudines[q] > limen))
+            {
+                perge;
+            }
+            spatium_x = _centrum(cella_x, s->origo_x) - x;
+            spatium_z = _centrum(cella_z, s->origo_z) - z;
+            distantia  = (f32)sqrt((f64)(spatium_x * spatium_x
+                + spatium_z * spatium_z));
+            si (distantia > attingit || distantia < 0.0001f)
+            {
+                perge;
+            }
+            summa_x += spatium_x / distantia;
+            summa_z += spatium_z / distantia;
+            si (proxima < 0.0f || distantia < proxima)
+            {
+                proxima  = distantia;
+                summum   = s->altitudines[q];
+            }
+        }
+    }
+    longitudo = (f32)sqrt((f64)(summa_x * summa_x
+        + summa_z * summa_z));
+    si (proxima < 0.0f || longitudo < 0.0001f)
+    {
+        redde FALSUM;
+    }
+    normalis_x = -summa_x / longitudo;
+    normalis_z = -summa_z / longitudo;
+    longitudo = (f32)sqrt((f64)(directio_x * directio_x
+        + directio_z * directio_z));
+    si (   longitudo > 0.0001f
+        && -(directio_x * normalis_x + directio_z * normalis_z)
+            < 0.5f * longitudo)
+    {
+        redde FALSUM;
+    }
+    /* crepido supra murum: cella paulo ultra proximam */
+    i = _cella(x - normalis_x * (proxima + 0.35f), s->origo_x);
+    k = _cella(z - normalis_z * (proxima + 0.35f), s->origo_z);
+    si (_intra(s, i, k))
+    {
+        ultra = s->altitudines[_index(s, i, k)];
+        si (s->scandibilia[_index(s, i, k)] && ultra > limen)
+        {
+            summum = ultra;
+        }
+    }
+    murus->summum      = summum;
+    murus->normalis_x  = normalis_x;
+    murus->normalis_z  = normalis_z;
+    murus->distantia   = proxima;
+    redde VERUM;
+}

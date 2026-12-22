@@ -150,6 +150,16 @@ nomen structura {
                 s32  cyclus_fluitandi;  /* in aqua quiescit; -1 =
                                          * quietis */
                 s32 cyclus_ictus;      /* ictus; -1 = volutionis */
+                /* SCANSIO (mundus.h). Sine cyclo pendendi persona
+                 * non scandit; ceteri absentes: pendendi */
+                s32 cyclus_pendendi;   /* "hang" */
+                s32 cyclus_prehensionis; /* "grab"; semel */
+                s32 cyclus_scandendi;  /* "climb" sine "ledge";
+                                        * deorsum retro currit */
+                s32 cyclus_rependi_sinistra; /* "shuffle_left" */
+                s32 cyclus_rependi_dextra;   /* "shuffle_right" */
+                s32 cyclus_prosilitionis; /* "lunge"; semel */
+                s32 cyclus_emersionis; /* "ledge"; semel */
                 f32 scala;             /* ad altitudinem II (aut
                                          * latitudinem maximam); I si
                                          * statua unitates mundi tenet

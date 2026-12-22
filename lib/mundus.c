@@ -9,8 +9,20 @@
 #define DIRECTIO_MINIMA     0.00001f
 #define TEMPUS_MINIMUM      0.00001f
 
+interior vacuum
+_scansionem_purgare (
+    MundusCorpus* c)
+{
+    c->scandit            = FALSUM;
+    c->prosilire_vult     = FALSUM;
+    c->prehensio_restat   = 0.0f;
+    c->prosilitio_restat  = 0.0f;
+    c->emersio_restat     = 0.0f;
+}
+
 b32
 mundus_corpus_ponere (
+
     constans Mundus* m,
        MundusCorpus* c,
                 f32  x,
@@ -47,6 +59,7 @@ mundus_corpus_ponere (
     c->transitus_restat  = 0.0f;
     c->tempus_prius      = 0.0f;
     c->fertur            = FALSUM;
+    _scansionem_purgare(c);
     redde VERUM;
 }
 
@@ -137,6 +150,7 @@ mundus_corpus_ferre (
         redde;
     }
     c->fertur            = VERUM;
+    _scansionem_purgare(c);
     c->x                 = x;
     c->y                 = y;
     c->z                 = z;
@@ -497,9 +511,268 @@ _ictum_gradi (
     redde tempus;
 }
 
+/* murum dimittere: corpus in aere manet et cadit */
+interior vacuum
+_murum_dimittere (
+    MundusCorpus* c)
+{
+    _scansionem_purgare(c);
+    c->in_aere       = VERUM;
+    c->celeritas_y   = 0.0f;
+    c->celeritas     = 0.0f;
+    c->tempus_aeris  = 0.0f;
+}
+
+/* PREHENSIO: corpus in aere, non surgens, bulla tenta, versus murum
+ * intendens. Redde: VERUM si murum prehendit */
+interior b32
+_prehendere (
+    constans MundusSolum* solum,
+            MundusCorpus* c)
+{
+    MundusMurus murus;
+
+    si (   !c->scandere_potest || !c->in_aere || c->saltum_dimisit
+        || c->celeritas_y > 0.0f
+        || !c->intendit || c->ictus_restat > 0.0f
+        || !mundus_solum_murus(solum, c->x, c->z, c->radius, c->y,
+               c->intentum_x, c->intentum_z, &murus))
+    {
+        redde FALSUM;
+    }
+    c->scandit            = VERUM;
+    c->muri_x             = murus.normalis_x;
+    c->muri_z             = murus.normalis_z;
+    c->muri_summum        = murus.summum;
+    c->prehensio_restat   = MUNDUS_PREHENSIO;
+    c->prosilitio_restat  = 0.0f;
+    c->emersio_restat     = 0.0f;
+    c->prosilire_vult     = FALSUM;
+    c->salire_vult        = FALSUM;
+    c->celeritas_y        = 0.0f;
+    c->celeritas          = 0.0f;
+    c->saltus_aeris       = ZEPHYRUM;
+    c->descensus_restat   = 0.0f;
+    c->facies = _angulum_cogere((f32)(atan2((f64)-murus.normalis_x,
+        (f64)-murus.normalis_z) * GRADUS_IN_RADIO));
+    redde VERUM;
+}
+
+/* EMERSIO incipere: locus in crepidine ultra murum ubi corpus stare
+ * potest. Redde: FALSUM si nullus */
+interior b32
+_emergere (
+    constans MundusSolum* solum,
+            MundusCorpus* c)
+{
+    f32 distantia;
+    f32 x;
+    f32 z;
+    f32 y;
+
+    per (distantia = c->radius + 0.25f;
+        distantia <= c->radius + 1.5f; distantia += 0.125f)
+    {
+        x = c->x - c->muri_x * distantia;
+        z = c->z - c->muri_z * distantia;
+        si (   mundus_solum_stare(solum, x, z, c->radius)
+            && mundus_solum_altitudo(solum, x, z, &y)
+            && y > c->y && y <= c->y + MUNDUS_MANUS + 0.5f)
+        {
+            c->emersio_restat        = MUNDUS_EMERSIO;
+            c->emersio_ab[ZEPHYRUM]  = c->x;
+            c->emersio_ab[I]         = c->y;
+            c->emersio_ab[II]        = c->z;
+            c->emersio_ad[ZEPHYRUM]  = x;
+            c->emersio_ad[I]         = y;
+            c->emersio_ad[II]        = z;
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* corpus quod murum tenet promovere. Redde: status */
+interior s32
+_scandere (
+    constans MundusSolum* solum,
+            MundusCorpus* c,
+                     f32  dt)
+{
+    MundusMurus murus;
+            f32 sursum  = 0.0f;
+            f32 latus   = 0.0f;
+            f32 dextra_x;
+            f32 dextra_z;
+            f32 motus_y = 0.0f;
+            f32 limes;
+            f32 humus;
+            s32 status  = MUNDUS_STATUS_PENDET;
+
+    c->salire_vult  = FALSUM;
+    c->icere_vult   = FALSUM;
+    (vacuum)_ictum_gradi(solum, c, dt);
+    si (c->emersio_restat > 0.0f)
+    {
+        /* pars prior (tres quintae): sursum; posterior: intro */
+        f32 pars;
+
+        c->emersio_restat  -= dt;
+        pars               = 1.0f - c->emersio_restat / MUNDUS_EMERSIO;
+        si (!(pars < 1.0f))
+        {
+            c->x = c->emersio_ad[ZEPHYRUM];
+            c->y = c->emersio_ad[I];
+            c->z = c->emersio_ad[II];
+            _scansionem_purgare(c);
+            c->in_aere       = FALSUM;
+            c->celeritas_y   = 0.0f;
+            c->tempus_aeris  = 0.0f;
+            redde MUNDUS_STATUS_QUIES;
+        }
+        si (pars < 0.6f)
+        {
+            c->y = c->emersio_ab[I] + (c->emersio_ad[I]
+                - c->emersio_ab[I]) * (pars / 0.6f);
+        }
+        alioquin
+        {
+            f32 intro = (pars - 0.6f) / 0.4f;
+
+            c->y = c->emersio_ad[I];
+            c->x = c->emersio_ab[ZEPHYRUM] + (c->emersio_ad[ZEPHYRUM]
+                - c->emersio_ab[ZEPHYRUM]) * intro;
+            c->z = c->emersio_ab[II] + (c->emersio_ad[II]
+                - c->emersio_ab[II]) * intro;
+        }
+        redde MUNDUS_STATUS_EMERGIT;
+    }
+    si (   c->saltum_dimisit
+        || !mundus_solum_murus(solum, c->x, c->z, c->radius, c->y,
+               -c->muri_x, -c->muri_z, &murus))
+    {
+        _murum_dimittere(c);
+        redde MUNDUS_STATUS_CADIT;
+    }
+    c->muri_x       = murus.normalis_x;
+    c->muri_z       = murus.normalis_z;
+    c->muri_summum  = murus.summum;
+    c->facies = _angulum_cogere((f32)(atan2((f64)-murus.normalis_x,
+        (f64)-murus.normalis_z) * GRADUS_IN_RADIO));
+    c->celeritas_y  = 0.0f;
+    c->celeritas    = 0.0f;
+    si (c->prehensio_restat > 0.0f)
+    {
+        c->prehensio_restat  -= dt;
+        c->prosilire_vult    = FALSUM;
+        redde MUNDUS_STATUS_PREHENDIT;
+    }
+    /* dextra corporis muro obversi: facies XC gradibus aucta */
+    dextra_x = -c->muri_z;
+    dextra_z = c->muri_x;
+    si (c->intendit)
+    {
+        f32 longitudo = (f32)sqrt((f64)(c->intentum_x * c->intentum_x
+            + c->intentum_z * c->intentum_z));
+
+        si (longitudo > LONGITUDO_MINIMA)
+        {
+            sursum = -(c->intentum_x * c->muri_x
+                + c->intentum_z * c->muri_z) / longitudo;
+            latus = (c->intentum_x * dextra_x
+                + c->intentum_z * dextra_z) / longitudo;
+        }
+    }
+    si (c->prosilire_vult)
+    {
+        c->prosilire_vult = FALSUM;
+        si (!(c->prosilitio_restat > 0.0f))
+        {
+            c->prosilitio_restat = MUNDUS_PROSILITIO_TEMPUS;
+        }
+    }
+    limes = c->muri_summum - MUNDUS_MANUS;
+    si (c->prosilitio_restat > 0.0f)
+    {
+        f32 tempus = dt < c->prosilitio_restat ? dt
+            : c->prosilitio_restat;
+
+        c->prosilitio_restat  -= tempus;
+        motus_y  = MUNDUS_PROSILITIO / MUNDUS_PROSILITIO_TEMPUS
+            * tempus;
+        sursum = 1.0f;
+        status = MUNDUS_STATUS_PROSILIT;
+    }
+    alioquin si (   (sursum > 0.3f || sursum < -0.3f)
+                 && (sursum >= latus || sursum <= -latus)
+                 && (sursum >= -latus || sursum <= latus))
+    {
+        motus_y  = (sursum > 0.0f ? MUNDUS_SCANSIO_CELERITAS
+            : -MUNDUS_SCANSIO_CELERITAS) * dt;
+        status   = MUNDUS_STATUS_SCANDIT;
+    }
+    alioquin si (latus > 0.3f || latus < -0.3f)
+    {
+        f32 gressus = (latus > 0.0f ? MUNDUS_SCANSIO_LATERIS
+            : -MUNDUS_SCANSIO_LATERIS) * dt;
+        f32 x = c->x + dextra_x * gressus;
+        f32 z = c->z + dextra_z * gressus;
+
+        si (   mundus_solum_patet(solum, x, z, c->radius, c->y)
+            && mundus_solum_murus(solum, x, z, c->radius, c->y,
+                   -c->muri_x, -c->muri_z, &murus))
+        {
+            c->x          = x;
+            c->z          = z;
+            c->celeritas  = MUNDUS_SCANSIO_LATERIS;
+            status = latus > 0.0f ? MUNDUS_STATUS_REPIT_DEXTRA
+                : MUNDUS_STATUS_REPIT_SINISTRA;
+        }
+    }
+    si (motus_y > 0.0f)
+    {
+        si (c->y + motus_y >= limes)
+        {
+            /* manus in margine: in crepidinem, si locus est */
+            c->y = c->y > limes ? c->y : limes;
+            si (_emergere(solum, c))
+            {
+                c->prosilitio_restat = 0.0f;
+                redde MUNDUS_STATUS_EMERGIT;
+            }
+            si (status == MUNDUS_STATUS_SCANDIT)
+            {
+                status = MUNDUS_STATUS_PENDET;
+            }
+        }
+        alioquin
+        {
+            c->y            += motus_y;
+            c->celeritas_y  = motus_y / dt;
+        }
+    }
+    alioquin si (motus_y < 0.0f)
+    {
+        c->y            += motus_y;
+        c->celeritas_y  = motus_y / dt;
+        si (_solum_sub(solum, c->x, c->z, &humus) && c->y <= humus)
+        {
+            /* pedes in solo: stat */
+            c->y = humus;
+            _scansionem_purgare(c);
+            c->in_aere       = FALSUM;
+            c->celeritas_y   = 0.0f;
+            c->tempus_aeris  = 0.0f;
+            redde MUNDUS_STATUS_QUIES;
+        }
+    }
+    redde status;
+}
+
 /* status gradu peracto */
 interior s32
 _status_eligere (
+
     constans MundusCorpus* c,
                       b32  motum,
                       b32  natat)
@@ -571,6 +844,11 @@ _corpus_gradi (
     {
         _statum_scribere(c, c->in_aere ? c->status
             : MUNDUS_STATUS_QUIES, dt);
+        redde;
+    }
+    si (c->scandit)
+    {
+        _statum_scribere(c, _scandere(solum, c, dt), dt);
         redde;
     }
     /* ictus gradum totum aut partem eius consumit; reliquum more
@@ -657,6 +935,12 @@ _corpus_gradi (
                  != MUNDUS_SOLUM_SOLIDUM)
     {
         c->y = y;
+    }
+    c->prosilire_vult = FALSUM;
+    si (_prehendere(solum, c))
+    {
+        _statum_scribere(c, MUNDUS_STATUS_PREHENDIT, dt);
+        redde;
     }
     aqua = _aqua(solum, c);
     si (aqua == II)

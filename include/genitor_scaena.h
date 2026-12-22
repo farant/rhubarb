@@ -15,6 +15,17 @@
  *   - tabulam gressus (mundus_solum.h): altitudo faciei pictae per
  *     cellam, solidum circa pedem rei.
  *
+ * RES GRESSIBILIS (genitor cuius 'gressibilis' VERUM est: saxum,
+ * scopulus): discus obstaculi NON ponitur; superficies SUMMA rei
+ * ipsa in tabulam inscribitur. Cella cuius centrum sub re iacet
+ * altitudinem rei ibi accipit et gressibilis fit: in summo et in
+ * crepidinibus stari, ambulari et inde saliri potest, et paries
+ * (gradus altitudinis) regula gradus obstat. Cella in clivo arduo
+ * (ab uno latere petra plus quam 0.45 altior, ab adverso cella
+ * plus quam 0.45 humilior) solida est. Cava sub re non sunt:
+ * tabula altitudinem unam per cellam tenet. Cellae sic inscriptae
+ * SCANDIBILES sunt (MundusSolum.scandibilia: mundus.h, SCANSIO).
+ *
  * PURA et determinata: descriptio eadem scaenam eandem dat. Machinam
  * graphicam, fenestram et plagulas nescit. Omnia in piscina data
  * vivunt: vocans scaenam novam in piscina nova struit et veterem

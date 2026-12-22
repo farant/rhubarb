@@ -643,6 +643,14 @@ _sectio_forma (
     LociFictiQuadratum  q[I];
            MundusForma  f;
                 Statua* lapis = _statuam_legere(c, VIA_LAPIDIS);
+                Statua  scandens;
+          StatuaCyclus  cycli[VIII];
+                   i32  k;
+    hic_manens constans character* constans tituli[VIII] = {
+        "walk", "ledge_climb", "climb", "wall_shuffle_right",
+        "wall_hang", "wall_lunge_up", "wall_shuffle_left",
+        "wall_grab"
+    };
 
     CREDO_NECESSE (lapis != NIHIL);
     /* lapis: cycli "walk", "boulder_throw" */
@@ -657,7 +665,35 @@ _sectio_forma (
     CREDO_AEQUALIS_S32 (f.cyclus_volutionis, -I);
     CREDO_AEQUALIS_S32 (f.cyclus_natandi, -I);
     CREDO_AEQUALIS_S32 (f.cyclus_fluitandi, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_pendendi, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_prehensionis, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_scandendi, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_rependi_sinistra, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_rependi_dextra, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_prosilitionis, -I);
+    CREDO_AEQUALIS_S32 (f.cyclus_emersionis, -I);
     CREDO_VERUM (f.scala > 0.3f && f.scala < 3.0f);
+    /* cycli scansionis per titulos; "climb" non est "ledge_climb"
+     * (quod prius stat) */
+    scandens = *lapis;
+    memset(cycli, ZEPHYRUM, magnitudo(cycli));
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        cycli[k].titulus = chorda_ex_literis(tituli[k], c->piscina);
+        cycli[k].duratio = 1.0f;
+    }
+    scandens.cycli     = cycli;
+    scandens.cyclorum  = VIII;
+    f                  = mundus_forma(&scandens, c->piscina);
+    CREDO_AEQUALIS_S32 (f.cyclus_ambulandi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (f.cyclus_emersionis, I);
+    CREDO_AEQUALIS_S32 (f.cyclus_scandendi, II);
+    CREDO_AEQUALIS_S32 (f.cyclus_rependi_dextra, III);
+    CREDO_AEQUALIS_S32 (f.cyclus_pendendi, IV);
+    CREDO_AEQUALIS_S32 (f.cyclus_prosilitionis, V);
+    CREDO_AEQUALIS_S32 (f.cyclus_rependi_sinistra, VI);
+    CREDO_AEQUALIS_S32 (f.cyclus_prehensionis, VII);
+    CREDO_AEQUALIS_S32 (f.cyclus_quietis, -I);
     /* fungus: "walk_bouncy" */
     f = mundus_forma(_statuam_legere(c, VIA_FUNGI), c->piscina);
     CREDO_AEQUALIS_S32 (f.cyclus_ambulandi, ZEPHYRUM);

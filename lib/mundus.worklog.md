@@ -152,3 +152,53 @@ switches.
 Not tested: which clip is picked; dash on a rock top; dash off a
 ledge (same code as walking off one). Claude saw the markers in
 pictures taken from its own run, not the dash pose; Fran played it.
+
+## 2026-12-21 - climbing (scansio)
+
+Fran's controls: hold the jump button to grip, release to drop, X to
+lunge up. No stamina. Only generated rock is climbable.
+
+How a grab starts. The body must be in the air, NOT rising, with the
+button still held and intent towards a climbable wall. "Not rising"
+is what makes one button serve both jumps and climbing: a full jump
+(2.4 units) that clears a ledge lands on it as before, and only a
+jump that cannot clear the wall turns into a grab at its top. So a
+two-unit outcrop sheet is still jumped, and climbing shows up on
+faces of two sheets or more. From the ground the player hops first.
+
+The wall query (`mundus_solum_murus`) reads the height grid: cells
+flagged climbable that rise more than a step above the feet, within
+radius + 0.5. The normal is the opposite of the summed directions to
+those cells, so it is exact for a straight wall and only roughly
+right at a corner. The table gained `scandibilia`; `genitor_scaena`
+fills it for generated rock (the same mask it already kept).
+
+On the wall: 2 units/s up and down, 1.5 sideways, lunge 1.5 units in
+0.35 s. Feet stop 1.7 below the top (hands on the edge). Pushing up
+there starts the pull-up if a standing place exists just past the
+edge: one second, up for the first 60%, then in. A wall one cell
+thick has no standing place, so the body hangs at the limit.
+Shuffling does not go past the end of a wall (the step is refused
+when the query fails at the new place); I first wrote the test
+expecting a fall there and kept the behaviour instead.
+
+A body climbs only if `scandere_potest` is set. The pane sets it
+when the character has a "hang" clip, so today only the fox climbs.
+Clips by name: hang, grab, climb (not ledge_climb), shuffle_left,
+shuffle_right, lunge, ledge. Climbing down plays the climb clip
+backwards.
+
+X on the gamepad was the camera toggle. It still is, except while
+the character holds a wall, where it lunges.
+
+Seen on Windows in my own run (keys posted to my own window, fox,
+world `rupes` of the outcrop project): grab, hang, climb, lunge,
+pull-up over the top, walk across the top, fall off the far side.
+
+Not tested or not seen: the shuffle and climb-down poses in a
+picture; a corner between two walls; a wall whose top is a leaning
+face; grabbing after a dash or from a cannon flight; the gamepad
+(keys only). The pull-up moves the body in two straight segments and
+the clip was not checked against that path. The body hangs half a
+unit or more from the wall face (its radius) and the clip was not
+adjusted for it.
