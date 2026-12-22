@@ -20,6 +20,10 @@
 #include "stereometria.h"
 #include "granitum.h"
 #include "granitum_superficies.h"
+#include "granitum_campus.h"
+#include "granitum_iuncturae.h"
+#include "fixus.h"
+#include <math.h>
 #include "textura_genita.h"
 #include <string.h>
 
@@ -1604,6 +1608,146 @@ _altitudo_obliquorum (
     redde tota > 0.0f ? summa / tota : 0.0f;
 }
 
+/*
+ * pars punctorum superficiei (X per triangulum) ubi textura coloris
+ * CAMPUM PETRAE in loco suo refert (granitum_campus.h). 'origo':
+ * locus petrae originis saxi, in unitatibus mundi (centrum cellulae,
+ * minus motus sepulturae); saxum sine nutu.
+ */
+interior f32
+_pars_congrua (
+       constans Statua* s,
+          constans f32* valores,
+    StereometriaVector  origo)
+{
+         GranitumCampus  campus;
+    GranitumCampusValor  v;
+         constans Imago* imago    = &s->texturae[ZEPHYRUM];
+                    f32  latus    = (f32)imago->latitudo;
+                    f32  gradus   = 0.0f;
+                    i32  puncta   = ZEPHYRUM;
+                    i32  congrua  = ZEPHYRUM;
+                    i32  k;
+                    i32  j;
+
+    /* texella per unitatem mundi: ex triangulo primo non evanido */
+    per (k = ZEPHYRUM; k + II < s->indicum && !(gradus > 0.0f);
+        k += III)
+    {
+        constans f32* a   = &s->positiones[s->indices[k] * III];
+        constans f32* b   = &s->positiones[s->indices[k + I] * III];
+        constans f32* ta  = &s->coordinatae[s->indices[k] * II];
+        constans f32* tb  = &s->coordinatae[s->indices[k + I] * II];
+                 f32  longe = stereometria_longitudo(
+                     stereometria_vector(b[ZEPHYRUM] - a[ZEPHYRUM],
+                         b[I] - a[I], b[II] - a[II]));
+                 f32 gressus_s = (tb[ZEPHYRUM] - ta[ZEPHYRUM]) * latus;
+                 f32 gressus_t = (tb[I] - ta[I]) * latus;
+
+        si (longe > 0.001f)
+        {
+            gradus = (f32)sqrt((duplex)(gressus_s * gressus_s
+                + gressus_t * gressus_t)) / longe;
+        }
+    }
+    si (   !(gradus > 0.0f)
+        || !granitum_campus_parare(valores, ZEPHYRUM, 24.0f / gradus,
+            GRANITUM_CAMPUS_OMNIA, &campus))
+    {
+        redde 0.0f;
+    }
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* p[III];
+        constans f32* t[III];
+
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            p[j] = &s->positiones[s->indices[k + j] * III];
+            t[j] = &s->coordinatae[s->indices[k + j] * II];
+        }
+        per (j = ZEPHYRUM; j < X; j++)
+        {
+            f32 a = 0.1f + 0.8f * (f32)fixus_fortuitum(k, j * II, 97u)
+                / 65536.0f;
+            f32 b = (1.0f - a) * (0.1f + 0.8f * (f32)fixus_fortuitum(
+                k, j * II + I, 97u) / 65536.0f);
+            f32 d = 1.0f - a - b;
+            f32 locus[III];
+            s32 partes[III];
+            i32 x;
+            i32 y;
+            i32 n;
+            b32 par = VERUM;
+
+            per (n = ZEPHYRUM; n < III; n++)
+            {
+                locus[n] = p[ZEPHYRUM][n] * a + p[I][n] * b
+                    + p[II][n] * d;
+            }
+            partes[ZEPHYRUM] = granitum_campus_partes((locus[ZEPHYRUM]
+                + origo.x) * 24.0f);
+            partes[I] = granitum_campus_partes((locus[I] + origo.y)
+                * 24.0f);
+            partes[II] = granitum_campus_partes((locus[II] + origo.z)
+                * 24.0f);
+            granitum_campus_legere(&campus, partes, &v);
+            x = (i32)((t[ZEPHYRUM][ZEPHYRUM] * a + t[I][ZEPHYRUM] * b
+                + t[II][ZEPHYRUM] * d) * latus);
+            y = (i32)((t[ZEPHYRUM][I] * a + t[I][I] * b
+                + t[II][I] * d) * latus);
+            si (x >= imago->latitudo || y >= imago->altitudo)
+            {
+                puncta++;
+                perge;
+            }
+            per (n = ZEPHYRUM; n < III; n++)
+            {
+                s32 octetus = (s32)imago->pixela[((memoriae_index)y
+                    * imago->latitudo + x) * IV + n];
+                s32 campi = (v.color[n] * CCLV) / 65536;
+
+                si (octetus - campi > XX || campi - octetus > XX)
+                {
+                    par = FALSUM;
+                }
+            }
+            puncta++;
+            si (par)
+            {
+                congrua++;
+            }
+        }
+    }
+    redde puncta ? (f32)congrua / (f32)puncta : 0.0f;
+}
+
+/* centrum cellulae quam semen (et cella_prima) eligit, minus
+ * dimidia altitudo saxi super humum iacentis: origo saxi in petra */
+interior StereometriaVector
+_origo_saxi (
+    constans GenitorPetitio* p,
+            constans Statua* s)
+{
+     GranitumIuncturae iuncturae;
+    StereometriaVector centrum;
+                   s32 indices[GRANITUM_IUNCTURAE_ORDINES];
+                   f32 imum;
+                   f32 summum;
+
+    (vacuum)granitum_iuncturae_parare(p->valores, ZEPHYRUM,
+        &iuncturae);
+    indices[ZEPHYRUM] = (s32)(fixus_dispersio(p->semen, I, 211u) & 63u)
+        - XXXII + (s32)p->valores[GRANITUM_PARAMETRA + IV];
+    indices[I] = (s32)(fixus_dispersio(p->semen, II, 211u) & 63u)
+        - XXXII + (s32)p->valores[GRANITUM_PARAMETRA + V];
+    indices[II]  = (s32)(fixus_dispersio(p->semen, III, 211u) & 7u);
+    centrum      = granitum_iuncturae_centrum(&iuncturae, indices);
+    _fines_axis(s, I, &imum, &summum);
+    centrum.y -= (summum - imum) * 0.5f;
+    redde centrum;
+}
+
 /* saxum simplex: cellula sola, sine obliquitate, fracturis, assulis,
  * nutu */
 interior vacuum
@@ -1615,6 +1759,8 @@ _saxum_simplex (
     p->valores[GRANITUM_PARAMETRA + VII]   = 0.0f;
     p->valores[GRANITUM_PARAMETRA + VIII]  = 0.0f;
     p->valores[GRANITUM_PARAMETRA + IX]    = 0.0f;
+    /* tabula minima: probationes formae celeres */
+    p->valores[GRANITUM_PARAMETRA + X]     = 0.0f;
 }
 
 interior vacuum
@@ -1631,6 +1777,7 @@ _sectio_saxum (
                  f32  summum;
                  f32  latitudo;
                  f32  prius   = 0.0f;
+  StereometriaVector  origo_prima;
                  i32  mutata  = ZEPHYRUM;
                  i32  k;
 
@@ -1640,7 +1787,7 @@ _sectio_saxum (
     CREDO_VERUM (g->familia == &GRANITUM_FAMILIA);
     CREDO_VERUM (g->familia == genitor_granitum()->familia);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
-        GRANITUM_PARAMETRA + X);
+        GRANITUM_PARAMETRA + XI);
     CREDO_VERUM (genitor_parametra_numerus(g)
         <= GENITOR_PARAMETRA_MAXIMA);
     CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "rotunditas"),
@@ -1651,7 +1798,9 @@ _sectio_saxum (
     CREDO_VERUM (genitor_coetum(g, IV, &coetus));
     CREDO_VERUM (strcmp(coetus.titulus, "9.2 boulder") == ZEPHYRUM);
     CREDO_AEQUALIS_S32 ((s32)coetus.primum, GRANITUM_PARAMETRA);
-    CREDO_AEQUALIS_S32 ((s32)coetus.numerus, X);
+    CREDO_AEQUALIS_S32 ((s32)coetus.numerus, XI);
+    CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "tabula"),
+        GRANITUM_PARAMETRA + X);
     CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "obliquitas"),
         GRANITUM_PARAMETRA + VI);
     CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g, "fracturae"),
@@ -1680,7 +1829,7 @@ _sectio_saxum (
     CREDO_AEQUALIS_I32 (s->texturarum, III);
     CREDO_AEQUALIS_I32 (s->materiae[ZEPHYRUM].tabula_normalium, II);
     CREDO_AEQUALIS_I32 (s->materiae[ZEPHYRUM].tabula_physica, III);
-    CREDO_AEQUALIS_I32 (s->texturae[ZEPHYRUM].latitudo, CCLVI);
+    CREDO_AEQUALIS_I32 (s->texturae[ZEPHYRUM].latitudo, LXIV);
     CREDO_VERUM (s->materiae[ZEPHYRUM].repetit_s
         && s->materiae[ZEPHYRUM].repetit_t);
     _fines_axis(s, ZEPHYRUM, &imum, &summum);
@@ -2006,10 +2155,6 @@ _sectio_saxum (
             mutata++;
         }
         latitudo = summum - imum;
-        /* petra eadem omnibus seminibus: superficies eadem */
-        CREDO_VERUM (memcmp(alia->texturae[ZEPHYRUM].pixela,
-            s->texturae[ZEPHYRUM].pixela,
-            (memoriae_index)CCLVI * CCLVI * IV) == ZEPHYRUM);
     }
     CREDO_VERUM (mutata >= V);
     /* cella_prima vicinam eligit: latitudo secundum ordinem primum
@@ -2035,6 +2180,67 @@ _sectio_saxum (
     CREDO_VERUM (summum - imum > latitudo + 0.01f
         || summum - imum < latitudo - 0.01f);
     p.valores[GRANITUM_PARAMETRA + V] = 0.0f;
+
+    /* TABULA SAXI: textura campum petrae in loco cellulae refert.
+     * Saxum parvum (decima cellulae), grana magna, sine crystallis:
+     * granum multa texella tenet */
+    genitor_petitio_ordinaria(g, &p);
+    _saxum_simplex(&p);
+    p.valores[GRANITUM_DIRECTIO] = 0.0f;
+    p.valores[GRANITUM_VARIATIO] = 0.0f;
+    p.valores[GRANITUM_PARAMETRA] = 0.1f;
+    p.valores[GRANITUM_PARAMETRA + I] = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + III] = 0.0f;
+    p.valores[GRANITUM_PARAMETRA + X] = 2.0f;
+    p.valores[GRANITUM_GRANUM] = 0.8f;
+    p.valores[GRANITUM_AEQUALITAS] = 1.0f;
+    p.valores[GRANITUM_CRYSTALLI] = 0.0f;
+    p.semen = III;
+    s = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (s != NIHIL);
+    CREDO_AEQUALIS_I32 (s->texturae[ZEPHYRUM].latitudo, CCLVI);
+    {
+        StereometriaVector origo = _origo_saxi(&p, s);
+        StereometriaVector falsa = origo;
+
+        origo_prima = origo;
+        CREDO_VERUM (_pars_congrua(s, p.valores, origo) > 0.85f);
+        /* origo falsa (pedem motus): textura campum non refert -
+         * mensura discernit */
+        falsa.x += 0.5f;
+        CREDO_VERUM (_pars_congrua(s, p.valores, falsa) < 0.6f);
+    }
+    /* idem bis: octeti iidem */
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->texturae[ZEPHYRUM].pixela,
+        s->texturae[ZEPHYRUM].pixela,
+        (memoriae_index)CCLVI * CCLVI * IV) == ZEPHYRUM);
+    /* cellula vicina: pars ALIA eiusdem petrae - textura alia, et
+     * campum in loco SUO refert (granum trans iuncturam continuatur) */
+    p.valores[GRANITUM_PARAMETRA + IV] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (memcmp(alia->texturae[ZEPHYRUM].pixela,
+        s->texturae[ZEPHYRUM].pixela,
+        (memoriae_index)CCLVI * CCLVI * IV) != ZEPHYRUM);
+    CREDO_VERUM (_pars_congrua(alia, p.valores, _origo_saxi(&p, alia))
+        > 0.85f);
+    CREDO_VERUM (_pars_congrua(alia, p.valores, origo_prima) < 0.6f);
+    p.valores[GRANITUM_PARAMETRA + IV] = 0.0f;
+    /* saxum ROTUNDATUM: locus texelli superficiem rotundam sequitur */
+    p.valores[GRANITUM_PARAMETRA + I] = 0.6f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_VERUM (_pars_congrua(alia, p.valores, _origo_saxi(&p, alia))
+        > 0.8f);
+    /* tabula: mensura texturae */
+    p.valores[GRANITUM_PARAMETRA + X] = 1.0f;
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_AEQUALIS_I32 (alia->texturae[ZEPHYRUM].latitudo, CXXVIII);
+    CREDO_AEQUALIS_I32 (alia->texturae[I].latitudo, CXXVIII);
+    CREDO_AEQUALIS_I32 (alia->texturae[II].latitudo, CXXVIII);
 
     /* parametrum familiae superficiem mutat, formam non */
     genitor_petitio_ordinaria(g, &p);

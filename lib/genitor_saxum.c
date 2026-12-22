@@ -2,7 +2,8 @@
 #include "genitor_saxum.h"
 #include "granitum.h"
 #include "granitum_iuncturae.h"
-#include "granitum_superficies.h"
+#include "granitum_campus.h"
+#include "superficies.h"
 #include "polyhedrum.h"
 #include "statua_structor.h"
 #include "fixus.h"
@@ -18,7 +19,8 @@
 #define PAR_FRACTURAE     (GRANITUM_PARAMETRA + VII)
 #define PAR_FRAGMENTA     (GRANITUM_PARAMETRA + VIII)
 #define PAR_NUTUS         (GRANITUM_PARAMETRA + IX)
-#define PROPRIA           X
+#define PAR_TABULA        (GRANITUM_PARAMETRA + X)
+#define PROPRIA           XI
 
 /* ordines per marginem curvum (fascia lateris, tessella anguli) */
 #define ORDINES_MARGINIS  IV
@@ -32,10 +34,11 @@
     * (IV * ORDINES_LATERIS * ORDINES_MARGINIS \
         + II * ORDINES_MARGINIS * ORDINES_MARGINIS))
 
-/* tegula superficiei: latus minus quam molis (saxa multa in scaena
- * una), densitas pixelorum eadem */
-#define TEGULA_LATUS     CCLVI
-#define TEGULA_POLLICES  24.0f
+/* tabula saxi: insulae facierum cum margine texellorum, ne lenitio
+ * colorem alienum trahat */
+#define MARGO_TABULAE        II
+#define TABULA_MINIMA        LXIV
+#define POLLICES_PER_UNITATEM  24.0f
 
 /* obliquitas plena normalem circa XII gradus vertit */
 #define OBLIQUITAS_MAXIMA   0.22f
@@ -75,7 +78,9 @@ hic_manens constans GenitorParametrum PARAMETRA_SAXI[PROPRIA] = {
     { "fracturae", "late breaks (sharp, young)",
         0.0f, 2.0f, 1.0f, 1.0f },
     { "fragmenta", "edge chips", 0.0f, 8.0f, 3.0f, 1.0f },
-    { "nutus", "tilt (deg)", 0.0f, 20.0f, 5.0f, 1.0f }
+    { "nutus", "tilt (deg)", 0.0f, 20.0f, 5.0f, 1.0f },
+    { "tabula", "texture: 0 = 64 px .. 3 = 512 px",
+        0.0f, 3.0f, 2.0f, 1.0f }
 };
 
 /* solidum: plana eius, et quantum quodque planum rotundatur (radius
@@ -598,8 +603,7 @@ _faciem_addere (
                     Triangula* t,
                constans Forma* forma,
     constans PolyhedrumFacies* facies,
-                          f32  tegula,
-                          i32  semen)
+           constans Involutio* involutio)
 {
     StereometriaVector a[POLYHEDRUM_ANGULI_MAXIMI];
     StereometriaVector u[POLYHEDRUM_ANGULI_MAXIMI];
@@ -639,11 +643,7 @@ _faciem_addere (
     {
         redde;
     }
-    polyhedrum_basis(normalis, &inv.prima, &inv.secunda);
-    inv.tegula = tegula;
-    /* quaeque facies partem aliam tegulae sumit */
-    inv.initium[ZEPHYRUM]  = _fortuitum(planum, I, semen);
-    inv.initium[I]         = _fortuitum(planum, II, semen);
+    inv = *involutio;
 
     per (k = ZEPHYRUM; k < n; k++)
     {
@@ -1050,6 +1050,328 @@ _vertere (
     redde stereometria_addere(centrum, r);
 }
 
+/* insula faciei in tabula saxi: basis faciei, fines eius in basi (in
+ * unitatibus mundi) et rectangulum texellorum (cum margine) */
+nomen structura {
+    StereometriaVector prima;
+    StereometriaVector secunda;
+                   f32 imum_primae;
+                   f32 summum_secundae;
+                   f32 latitudo;
+                   f32 altitudo;
+                   i32 x;
+                   i32 y;
+                   i32 lata;
+                   i32 alta;
+} Insula;
+
+/* fines facierum in basibus suis metiri */
+interior vacuum
+_insulas_metiri (
+               constans Forma* forma,
+    constans PolyhedrumFacies* facies,
+                          i32  facierum,
+                       Insula* insulae)
+{
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < facierum; k++)
+    {
+        Insula* i              = &insulae[k];
+           f32  summum_primae  = 0.0f;
+           f32  imum_secundae  = 0.0f;
+
+        polyhedrum_basis(forma->plana[facies[k].planum].normalis,
+            &i->prima, &i->secunda);
+        i->imum_primae      = 0.0f;
+        i->summum_secundae  = 0.0f;
+        per (j = ZEPHYRUM; j < facies[k].angulorum; j++)
+        {
+            f32 a = stereometria_productum(facies[k].anguli[j],
+                i->prima);
+            f32 b = stereometria_productum(facies[k].anguli[j],
+                i->secunda);
+
+            si (j == ZEPHYRUM || a < i->imum_primae)
+            {
+                i->imum_primae = a;
+            }
+            si (j == ZEPHYRUM || a > summum_primae)
+            {
+                summum_primae = a;
+            }
+            si (j == ZEPHYRUM || b < imum_secundae)
+            {
+                imum_secundae = b;
+            }
+            si (j == ZEPHYRUM || b > i->summum_secundae)
+            {
+                i->summum_secundae = b;
+            }
+        }
+        i->latitudo = summum_primae - i->imum_primae;
+        i->altitudo = i->summum_secundae - imum_secundae;
+    }
+}
+
+/*
+ * insulas in tabula lateris 'latus' ponere, gradu dato (texella per
+ * unitatem mundi): ordines ab altissima, a sinistra ad dextram.
+ *
+ * Redde: FALSUM si non capiunt
+ */
+interior b32
+_insulas_ordinare (
+    Insula* insulae,
+       i32  facierum,
+       i32  latus,
+       f32  gradus)
+{
+    i32 ordo[POLYHEDRUM_PLANA_MAXIMA];
+    i32 x                 = ZEPHYRUM;
+    i32 y                 = ZEPHYRUM;
+    i32 altitudo_ordinis  = ZEPHYRUM;
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < facierum; k++)
+    {
+        insulae[k].lata = (i32)(insulae[k].latitudo * gradus) + I
+            + II * MARGO_TABULAE;
+        insulae[k].alta = (i32)(insulae[k].altitudo * gradus) + I
+            + II * MARGO_TABULAE;
+        ordo[k] = k;
+    }
+    per (k = I; k < facierum; k++)
+    {
+        i32 hic = ordo[k];
+
+        per (j = k; j > ZEPHYRUM
+            && insulae[ordo[j - I]].alta < insulae[hic].alta; j--)
+        {
+            ordo[j] = ordo[j - I];
+        }
+        ordo[j] = hic;
+    }
+    per (k = ZEPHYRUM; k < facierum; k++)
+    {
+        Insula* i = &insulae[ordo[k]];
+
+        si (i->lata > latus)
+        {
+            redde FALSUM;
+        }
+        si (x + i->lata > latus)
+        {
+            x                 = ZEPHYRUM;
+            y                 += altitudo_ordinis;
+            altitudo_ordinis  = ZEPHYRUM;
+        }
+        si (y + i->alta > latus)
+        {
+            redde FALSUM;
+        }
+        i->x  = x;
+        i->y  = y;
+        x     += i->lata;
+        si (i->alta > altitudo_ordinis)
+        {
+            altitudo_ordinis = i->alta;
+        }
+    }
+    redde VERUM;
+}
+
+/* gradus maximus quo insulae tabulam capiunt (texella per unitatem
+ * mundi); ZEPHYRUM si nullae sunt */
+interior f32
+_insulas_ponere (
+    Insula* insulae,
+       i32  facierum,
+       i32  latus)
+{
+    f32 area = 0.0f;
+    f32 gradus;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < facierum; k++)
+    {
+        area += insulae[k].latitudo * insulae[k].altitudo;
+    }
+    si (!(area > 0.0f))
+    {
+        redde 0.0f;
+    }
+    gradus = (f32)sqrt((duplex)((f32)latus * (f32)latus / area));
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        si (_insulas_ordinare(insulae, facierum, latus, gradus))
+        {
+            redde gradus;
+        }
+        gradus *= 0.95f;
+    }
+    redde 0.0f;
+}
+
+/* involutio faciei ex insula eius: coordinatae texturae loci plani */
+interior vacuum
+_involutionem_ponere (
+    constans Insula* insula,
+                f32  gradus,
+                i32  latus,
+          Involutio* inv)
+{
+    inv->prima    = insula->prima;
+    inv->secunda  = insula->secunda;
+    inv->tegula   = (f32)latus / gradus;
+    inv->initium[ZEPHYRUM] = ((f32)(MARGO_TABULAE + insula->x)
+        - insula->imum_primae * gradus) / (f32)latus;
+    inv->initium[I] = ((f32)(MARGO_TABULAE + insula->y)
+        + insula->summum_secundae * gradus) / (f32)latus;
+}
+
+/* ut _mollire, sed punctum faciei longe a costis (duobus radiis)
+ * statim redditur: rotundatio id non movet */
+interior StereometriaVector
+_mollire_celeriter (
+        constans Forma* forma,
+                   i32  planum,
+    StereometriaVector  punctum)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < forma->planorum; k++)
+    {
+        f32 e;
+
+        si (k == planum)
+        {
+            perge;
+        }
+        e = forma->plana[k].distantia - stereometria_productum(
+            forma->plana[k].normalis, punctum);
+        si (e < (forma->radii[k] > 0.0f ? 2.0f * forma->radius
+            : forma->tolerantia))
+        {
+            redde _mollire(forma, punctum);
+        }
+    }
+    redde punctum;
+}
+
+/*
+ * tabulam saxi coquere: quodque texellum insulae locum suum in
+ * facie habet, rotundatio locum in superficie dat, et campus
+ * mineralium (granitum_campus.h) ibi legitur - IN PETRA, id est
+ * circa centrum cellulae: saxum vicinum granum continuat.
+ */
+interior b32
+_tabulam_coquere (
+               constans Forma* forma,
+    constans PolyhedrumFacies* facies,
+                          i32  facierum,
+              constans Insula* insulae,
+                          f32  gradus,
+                          i32  latus,
+                 constans f32* valores,
+           StereometriaVector  origo,
+                      Piscina* piscina,
+                TexturaGenita* exitus)
+{
+         GranitumCampus  campus;
+    GranitumCampusValor  valor;
+            Superficies* s         = superficies_creare(piscina, latus);
+                    f32  texellum  = POLLICES_PER_UNITATEM / gradus;
+                    f32  vis;
+                    i32  k;
+                    i32  x;
+                    i32  y;
+
+    si (   !s || !granitum_campus_parare(valores, ZEPHYRUM, texellum,
+        GRANITUM_CAMPUS_OMNIA, &campus))
+    {
+        redde FALSUM;
+    }
+    /* extra insulas: color medius petrae (gradus minores texturae
+     * inde trahunt) */
+    per (y = ZEPHYRUM; y < latus; y++)
+    {
+        per (x = ZEPHYRUM; x < latus; x++)
+        {
+            superficies_miscere(s, x, y, campus.medius,
+                FIXUS_DIMIDIUM, campus.asperitas_media, FIXUS_UNUM,
+                FIXUS_UNUM);
+        }
+    }
+    per (k = ZEPHYRUM; k < facierum; k++)
+    {
+           constans Insula* i = &insulae[k];
+        StereometriaVector  basis = stereometria_scalare(
+            forma->plana[facies[k].planum].normalis,
+            forma->plana[facies[k].planum].distantia);
+
+        per (y = i->y; y < i->y + i->alta && y < latus; y++)
+        {
+            per (x = i->x; x < i->x + i->lata && x < latus; x++)
+            {
+                f32 a = ((f32)((s32)x - (s32)i->x - MARGO_TABULAE)
+                    + 0.5f)
+                    / gradus + i->imum_primae;
+                f32 b = i->summum_secundae
+                    - ((f32)((s32)y - (s32)i->y - MARGO_TABULAE) + 0.5f)
+                    / gradus;
+                StereometriaVector p = _mollire_celeriter(forma,
+                    facies[k].planum, stereometria_addere(basis,
+                        stereometria_addere(
+                            stereometria_scalare(i->prima, a),
+                            stereometria_scalare(i->secunda, b))));
+                s32 summa[VI];
+                s32 locus[III];
+                i32 j;
+                i32 n;
+
+                /* quattuor lectiones per texellum (quadrantes eius),
+                 * media earum: grana texello minora non serrantur */
+                per (n = ZEPHYRUM; n < VI; n++)
+                {
+                    summa[n] = ZEPHYRUM;
+                }
+                per (j = ZEPHYRUM; j < IV; j++)
+                {
+                    StereometriaVector q = stereometria_addere(p,
+                        stereometria_addere(
+                            stereometria_scalare(i->prima,
+                                ((j & I) ? 0.25f : -0.25f) / gradus),
+                            stereometria_scalare(i->secunda,
+                                ((j & II) ? 0.25f : -0.25f) / gradus)));
+
+                    locus[ZEPHYRUM] = granitum_campus_partes((origo.x
+                        + q.x) * POLLICES_PER_UNITATEM);
+                    locus[I] = granitum_campus_partes((origo.y + q.y)
+                        * POLLICES_PER_UNITATEM);
+                    locus[II] = granitum_campus_partes((origo.z + q.z)
+                        * POLLICES_PER_UNITATEM);
+                    granitum_campus_legere(&campus, locus, &valor);
+                    summa[ZEPHYRUM]  += valor.color[ZEPHYRUM] / IV;
+                    summa[I]         += valor.color[I] / IV;
+                    summa[II]        += valor.color[II] / IV;
+                    summa[III]       += valor.altitudo / IV;
+                    summa[IV]        += valor.asperitas / IV;
+                    summa[V]         += valor.apertura / IV;
+                }
+                superficies_miscere(s, x, y, summa, summa[III],
+                    summa[IV], summa[V], FIXUS_UNUM);
+            }
+        }
+    }
+    /* altitudo plena ut pars lateris tabulae */
+    vis = campus.eminentia / ((f32)latus * texellum);
+    redde superficies_finire(s, (s32)(vis * 65536.0f + 0.5f), piscina,
+        exitus);
+}
+
 interior Statua*
 _gignere (
     constans GenitorPetitio* petitio,
@@ -1057,7 +1379,7 @@ _gignere (
 {
                   constans f32* v = petitio->valores;
                 StatuaStructor* s = statua_structor_creare(piscina);
-    GranitumSuperficiesPetitio  superficies;
+                        Insula* insulae;
                  TexturaGenita  t;
              GranitumIuncturae  iuncturae;
               PolyhedrumPlanum  cellula[VI];
@@ -1070,7 +1392,7 @@ _gignere (
                            s32  indices[GRANITUM_IUNCTURAE_ORDINES];
                            s32  materia;
                            f32  mensura = v[PAR_MENSURA];
-                           f32  tegula;
+                           f32  gradus;
                            f32  imum;
                            f32  summum;
                            f32  motus;
@@ -1078,12 +1400,15 @@ _gignere (
                            f32  ambitus;
                            f32  angulus;
                            i32  semen = petitio->semen;
+                           i32  latus;
                            i32  facierum;
                            i32  k;
                            i32  o;
 
     facies = (PolyhedrumFacies*)piscina_allocare(piscina,
         POLYHEDRUM_PLANA_MAXIMA * magnitudo(PolyhedrumFacies));
+    insulae = (Insula*)piscina_allocare(piscina,
+        POLYHEDRUM_PLANA_MAXIMA * magnitudo(Insula));
     forma = (Forma*)piscina_allocare(piscina, magnitudo(Forma));
     triangula.anguli = (StereometriaVector*)piscina_allocare(piscina,
         TRIANGULA_MAXIMA * III * magnitudo(StereometriaVector));
@@ -1091,30 +1416,12 @@ _gignere (
         TRIANGULA_MAXIMA * VI * magnitudo(f32));
     triangula.numerus      = ZEPHYRUM;
     triangula.area_minima  = 0.0f;
-    si (   !s || !facies || !forma || !triangula.anguli
+    si (   !s || !facies || !insulae || !forma || !triangula.anguli
         || !triangula.coordinatae
         || !granitum_iuncturae_parare(v, ZEPHYRUM, &iuncturae))
     {
         redde NIHIL;
     }
-    /* superficies: tegula communis petrae (semen petrae 0) */
-    granitum_superficies_ordinaria(v, &superficies);
-    superficies.latus   = TEGULA_LATUS;
-    superficies.tegula  = TEGULA_POLLICES;
-    si (!granitum_superficies_generare(&superficies, piscina, &t))
-    {
-        redde NIHIL;
-    }
-    materia = statua_structor_materia_texturae(s, &t.color);
-    si (   materia < ZEPHYRUM
-        || !statua_structor_tabulam_normalium(s, materia, &t.normales,
-            1.0f)
-        || !statua_structor_tabulam_physicam(s, materia, &t.physica,
-            1.0f))
-    {
-        redde NIHIL;
-    }
-    tegula = granitum_unitates(TEGULA_POLLICES / 12.0f);
 
     /* semen cellulam eligit; cella_prima et cella_altera vicinam */
     indices[ZEPHYRUM] = (s32)(fixus_dispersio(semen, I, RIVUS_CELLAE)
@@ -1156,9 +1463,33 @@ _gignere (
     facierum = polyhedrum_facies(forma->plana, forma->planorum,
         ambitus, facies);
     forma->centrum = _medium_facierum(facies, facierum);
+    /* tabula saxi: insula per faciem, campus petrae in loco cellulae
+     * lectus */
+    latus = (i32)TABULA_MINIMA << (i32)fixus_coge(
+        _rotundare(v[PAR_TABULA]), ZEPHYRUM, III);
+    _insulas_metiri(forma, facies, facierum, insulae);
+    gradus = _insulas_ponere(insulae, facierum, latus);
+    si (   !(gradus > 0.0f)
+        || !_tabulam_coquere(forma, facies, facierum, insulae, gradus,
+            latus, v, centrum, piscina, &t))
+    {
+        redde NIHIL;
+    }
+    materia = statua_structor_materia_texturae(s, &t.color);
+    si (   materia < ZEPHYRUM
+        || !statua_structor_tabulam_normalium(s, materia, &t.normales,
+            1.0f)
+        || !statua_structor_tabulam_physicam(s, materia, &t.physica,
+            1.0f))
+    {
+        redde NIHIL;
+    }
     per (k = ZEPHYRUM; k < facierum; k++)
     {
-        _faciem_addere(&triangula, forma, &facies[k], tegula, semen);
+        Involutio inv;
+
+        _involutionem_ponere(&insulae[k], gradus, latus, &inv);
+        _faciem_addere(&triangula, forma, &facies[k], &inv);
     }
     si (triangula.numerus == ZEPHYRUM)
     {

@@ -209,6 +209,7 @@ declare -a SOURCE_FILES=(
     "lib/git.c"
     "lib/glyphae_ductae.c"
     "lib/granitum.c"
+    "lib/granitum_campus.c"
     "lib/granitum_iuncturae.c"
     "lib/granitum_superficies.c"
     "lib/graphis.c"

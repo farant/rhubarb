@@ -108,6 +108,58 @@ fixus_cellulae (
     s32* a_x,
     s32* a_y);
 
+/*
+ * IN SPATIO (tres dimensiones, SINE repetitione): locus est cellula
+ * integra (tres numeri signati, quilibet) et pars intra eam (tres
+ * numeri in [0, FIXUS_UNUM)). Campi mundi (granitum_campus.h) his
+ * utuntur: locus idem numeros eosdem ubique dat.
+ */
+
+/* coordinatam integram 'p' in cellulam lateris 'latus' (> 0) et
+ * partem intra eam dividere; p negativum deorsum rotundatur */
+vacuum
+fixus_cellam (
+    s32  p,
+    s32  latus,
+    s32* cella,
+    s32* pars);
+
+/* dispersio cellulae spatii in XXXII bita */
+i32
+fixus_dispersio_spatii (
+    s32 x,
+    s32 y,
+    s32 z,
+    i32 s);
+
+/* strepitus valoris in spatio (interpolatio trilinearis lenis):
+ * [0, FIXUS_UNUM) */
+s32
+fixus_strepitus_spatii (
+    constans s32* cella,
+    constans s32* pars,
+             i32  semen);
+
+/*
+ * fixus_cellulae_spatii - cellulae Worley in spatio
+ *
+ * Punctum unum in quaque cellula; XXVII vicinae quaeruntur.
+ *
+ * @prima, @secunda: distantia ad punctum proximum et secundum
+ *     (FIXUS_UNUM = latus cellulae)
+ * @signum: dispersio cellulae proximae (eadem per totum granum)
+ * @a: vector a puncto proximo ad locum, tres numeri
+ */
+vacuum
+fixus_cellulae_spatii (
+    constans s32* cella,
+    constans s32* pars,
+             i32  semen,
+             s32* prima,
+             s32* secunda,
+             i32* signum,
+             s32* a);
+
 /* [0, FIXUS_UNUM] -> octetus 0 .. 255 (cogitur) */
 i8
 fixus_octetus (

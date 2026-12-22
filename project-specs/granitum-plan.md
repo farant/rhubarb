@@ -12,10 +12,13 @@ roundness, burial, size; favourites shared by the family); see
 lib/granitum_iuncturae.worklog.md. SHAPE PASS BUILT 12-21 (Fran's
 list of boulder ideas: skewed and unequal cuts, rounding by
 exposure, late breaks and edge chips that stay sharp, tilt; a
-"potato" measure in the tests); same worklog. Step 3 SECOND HALF not built: the
-3D mineral field, so that a boulder next to another continues its
-grain (boulders wear the 2D tile, with seams between faces). Steps 4
-onward not built.**
+"potato" measure in the tests); same worklog. Step 3 SECOND HALF BUILT 12-21 (3D
+mineral field `granitum_campus`, baked into one texture atlas per
+boulder at its place in the rock, so grain runs across edges and into
+the neighbouring boulder; parameter `tabula` picks the atlas size);
+see lib/granitum_campus.worklog.md. The texture items of Fran's list
+(4.x relief, 6.x weathering masks, cracks in the maps) are NOT built.
+Steps 4 onward not built.**
 
 
 The model is `project-specs/granitum-spec.md` (Fran's document,

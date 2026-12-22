@@ -122,8 +122,28 @@
       sepultura (share below ground). Favourites are shared by the
       family: bin/genitor pingere saxum -electum conway -par
       rotunditas=0.6 -o x.png; in the game -genitor saxum -mundus
-      saxa (a row of shapes) or -mundus ager (a mixed field). The
-      surface is still the 2D tile of granitum_superficies.h.</responsum>
+      saxa (a row of shapes) or -mundus ager (a mixed field).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where does a granite boulder's texture come from, and why does the grain line up between boulders?
+    <responsum symbolum="granitum_campus_parare granitum_campus_legere granitum_campus_partes fixus_cellam fixus_dispersio_spatii fixus_strepitus_spatii fixus_cellulae_spatii" via="lib/granitum_campus.worklog.md">granitum_campus.h is the granite of a rock body as a
+      function of position: granitum_campus_parare takes the family
+      values, the rock seed and the size of one texel in inches;
+      granitum_campus_legere takes a position in 1/256 inch
+      (granitum_campus_partes converts inches) and gives colour,
+      height, roughness and aperture. Integer maths only (the 3D
+      noise and cells are fixus_strepitus_spatii and
+      fixus_cellulae_spatii), so every machine gets the same rock.
+      genitor_saxum bakes one atlas per boulder: each face has an
+      island, each texel reads the field at its own place in the
+      rock (cell centre plus the point on the rounded surface). Two
+      boulders from neighbouring cells are therefore two cuts of one
+      rock. The parameter tabula picks the atlas size (0 to 3 = 64
+      to 512 pixels); grains smaller than two texels fade towards
+      the mean colour, so a full-size boulder shows less grain than
+      a small one. The flat tile of granitum_superficies.h is still
+      what the granite block (genitor_granitum) wears.</responsum>
   </interrogatio>
 
 </interrogationes>

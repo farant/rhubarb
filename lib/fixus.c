@@ -225,6 +225,129 @@ fixus_cellulae (
     *secunda  = (s32)fixus_radix(d_ii);
 }
 
+vacuum
+fixus_cellam (
+    s32  p,
+    s32  latus,
+    s32* cella,
+    s32* pars)
+{
+    s32 c;
+    s32 r;
+
+    si (latus < I)
+    {
+        latus = I;
+    }
+    c = p / latus;
+    r = p - c * latus;
+    si (r < ZEPHYRUM)
+    {
+        c--;
+        r += latus;
+    }
+    *cella  = c;
+    *pars   = (s32)(((s64)r * UNUM) / latus);
+}
+
+i32
+fixus_dispersio_spatii (
+    s32 x,
+    s32 y,
+    s32 z,
+    i32 s)
+{
+    redde fixus_dispersio((i32)x, (i32)y,
+        fixus_dispersio((i32)z, s, 0x51ED270Bu));
+}
+
+s32
+fixus_strepitus_spatii (
+    constans s32* cella,
+    constans s32* pars,
+             i32  semen)
+{
+    s32 t[III];
+    s32 v[VIII];
+    i32 k;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        t[k] = fixus_duc(fixus_duc(pars[k], pars[k]),
+            III * UNUM - II * pars[k]);
+    }
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        v[k] = (s32)(fixus_dispersio_spatii(
+            cella[ZEPHYRUM] + (s32)(k & I),
+            cella[I] + (s32)((k >> I) & I),
+            cella[II] + (s32)((k >> II) & I), semen) >> XVI);
+    }
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        v[k] = fixus_misce(v[k * II], v[k * II + I], t[ZEPHYRUM]);
+    }
+    v[ZEPHYRUM]  = fixus_misce(v[ZEPHYRUM], v[I], t[I]);
+    v[I]         = fixus_misce(v[II], v[III], t[I]);
+    redde fixus_misce(v[ZEPHYRUM], v[I], t[II]);
+}
+
+vacuum
+fixus_cellulae_spatii (
+    constans s32* cella,
+    constans s32* pars,
+             i32  semen,
+             s32* prima,
+             s32* secunda,
+             i32* signum,
+             s32* a)
+{
+    i64 d_i   = (i64)XXVII * UNUM * UNUM;
+    i64 d_ii  = (i64)XXVII * UNUM * UNUM;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    *signum      = ZEPHYRUM;
+    a[ZEPHYRUM]  = a[I] = a[II] = ZEPHYRUM;
+    per (k = -I; k <= I; k++)
+    {
+        per (j = -I; j <= I; j++)
+        {
+            per (i = -I; i <= I; i++)
+            {
+                /* dispersio una: tres partes denorum bitorum */
+                i32 h = fixus_dispersio_spatii(cella[ZEPHYRUM] + i,
+                    cella[I] + j, cella[II] + k, semen);
+                s32 p_x = i * UNUM + (s32)((h & 0x3FFu) << VI)
+                    - pars[ZEPHYRUM];
+                s32 p_y = j * UNUM + (s32)(((h >> X) & 0x3FFu) << VI)
+                    - pars[I];
+                s32 p_z = k * UNUM + (s32)(((h >> XX) & 0x3FFu) << VI)
+                    - pars[II];
+                i64 d = (i64)((s64)p_x * p_x + (s64)p_y * p_y
+                    + (s64)p_z * p_z);
+
+                si (d < d_i)
+                {
+                    d_ii         = d_i;
+                    d_i          = d;
+                    *signum      = h;
+                    a[ZEPHYRUM]  = -p_x;
+                    a[I]         = -p_y;
+                    a[II]        = -p_z;
+                }
+                alioquin si (d < d_ii)
+                {
+                    d_ii = d;
+                }
+            }
+        }
+    }
+    *prima    = (s32)fixus_radix(d_i);
+    *secunda  = (s32)fixus_radix(d_ii);
+}
+
 i8
 fixus_octetus (
     s32 v)

@@ -35,9 +35,12 @@
  * (fracturae, fragmenta) solidum rotundatum deinde secant. Facies
  * planae manent; costae et anguli fasciis curvis teguntur.
  *
- * Superficies adhuc tegula graniti communis est
- * (granitum_superficies.h), per faciem quamque proiecta: campus
- * mineralium verus in tribus dimensionibus sequitur.
+ * Superficies: TABULA PROPRIA saxi, ex campo mineralium petrae cocta
+ * (granitum_campus.h). Quaeque facies insulam in tabula habet;
+ * quodque texellum campum legit IN LOCO SUO PETRAE (centrum cellulae
+ * plus locus in superficie rotundata): granum trans costas et in
+ * saxum vicinum continuatur. Parametrum tabula latus texturae eligit
+ * (0 .. 3 = LXIV .. DXII); grana texello minora ad medium tendunt.
  *
  * Tempus anni neglegitur.
  */
