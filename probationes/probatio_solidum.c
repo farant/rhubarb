@@ -5,6 +5,7 @@
 #include "credo.h"
 #include "solidum.h"
 #include <stdio.h>
+#include <string.h>
 
 interior Piscina*
 _piscina (vacuum)
@@ -253,6 +254,141 @@ _sectio_unio (
     solidum_addere(alter, plana, VI, stereometria_vector(-50.0f,
         0.0f, 0.0f), 2.0f);
     CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XVI, XVI),
+        SOLIDUM_EXTRA, 0.5f);
+
+    /* unio in capsa: intra capsam (fines inclusi) idem ac unio
+     * tota; extra capsam nihil mutatum */
+    alter = _craticula(piscina);
+    solidum_addere_in_capsa(alter, plana, VI,
+        stereometria_vector(-1.5f, -1.5f, -1.5f),
+        stereometria_vector(1.5f, 1.5f, 1.5f));
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XVI, XVI), -1.1f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XXII, XVI, XVI), 0.4f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, X, XVI, XVI), 0.4f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XXII, XVI), 0.4f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XVI, X), 0.4f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XXIII, XVI, XVI),
+        SOLIDUM_EXTRA, 0.5f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, IX, XVI, XVI),
+        SOLIDUM_EXTRA, 0.5f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XXIII, XVI),
+        SOLIDUM_EXTRA, 0.5f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XVI, IX),
+        SOLIDUM_EXTRA, 0.5f);
+    CREDO_F32_PROXIMUS (_volumen_solidi(alter, piscina),
+        _volumen(anguli, triangula), 0.0001f);
+    {
+        /* capsa cum margine trium graduum: reticulum ACUTUM idem ad
+         * octetum ac unionis totius */
+        StereometriaVector* toti;
+        StereometriaVector* arti;
+                       i32  totorum;
+                       i32  artorum;
+
+        alter = _craticula(piscina);
+        solidum_addere_in_capsa(alter, plana, VI,
+            stereometria_vector(-1.85f, -1.85f, -1.85f),
+            stereometria_vector(1.85f, 1.85f, 1.85f));
+        CREDO_VERUM (solidum_reticulum_acutum(s, piscina, 1.0f, &toti,
+            &totorum));
+        CREDO_VERUM (solidum_reticulum_acutum(alter, piscina, 1.0f,
+            &arti, &artorum));
+        CREDO_MAIOR_I32 (totorum, C);
+        CREDO_AEQUALIS_I32 (artorum, totorum);
+        CREDO_VERUM (artorum == totorum && memcmp(toti, arti,
+            (memoriae_index)totorum * III
+            * magnitudo(StereometriaVector)) == ZEPHYRUM);
+    }
+    {
+        /* plana plura quam ordo unionis capit (cubus ter dictus):
+         * via generalis, valores iidem */
+        PolyhedrumPlanum  multa[XVIII];
+                 Solidum* multus        = _craticula(piscina);
+                     s32  discrepantia  = ZEPHYRUM;
+                     s32  x;
+                     s32  y;
+                     s32  z;
+
+        CREDO_NECESSE (multus != NIHIL);
+        per (x = ZEPHYRUM; x < XVIII; x++)
+        {
+            multa[x] = plana[x % VI];
+        }
+        solidum_addere(multus, multa, XVIII, _nullus(), 0.0f);
+        per (z = ZEPHYRUM; z < XXXII; z++)
+        {
+            per (y = ZEPHYRUM; y < XXXII; y++)
+            {
+                per (x = ZEPHYRUM; x < XXXII; x++)
+                {
+                    si (solidum_valor(multus, x, y, z)
+                        != solidum_valor(s, x, y, z))
+                    {
+                        discrepantia++;
+                    }
+                }
+            }
+        }
+        CREDO_AEQUALIS_S32 (discrepantia, ZEPHYRUM);
+    }
+    /* unio iterata in capsa minimum servat (nihil mutat) */
+    solidum_addere_in_capsa(alter, plana, VI,
+        stereometria_vector(-4.0f, -4.0f, -4.0f),
+        stereometria_vector(4.0f, 4.0f, 4.0f));
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XVI, XVI), -1.1f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XXIV, XVI, XVI), 0.9f,
+        0.0001f);
+    /* capsa inversa, capsa extra craticulam, argumenta prava: nihil */
+    alter = _craticula(piscina);
+    solidum_addere_in_capsa(alter, plana, VI,
+        stereometria_vector(1.5f, -1.5f, -1.5f),
+        stereometria_vector(-1.5f, 1.5f, 1.5f));
+    solidum_addere_in_capsa(alter, plana, VI,
+        stereometria_vector(40.0f, -1.5f, -1.5f),
+        stereometria_vector(50.0f, 1.5f, 1.5f));
+    solidum_addere_in_capsa(alter, plana, VI,
+        stereometria_vector(-50.0f, -1.5f, -1.5f),
+        stereometria_vector(-40.0f, 1.5f, 1.5f));
+    solidum_addere_in_capsa(alter, plana, VI,
+        stereometria_vector(0.05f, 0.05f, 0.05f),
+        stereometria_vector(0.2f, 0.2f, 0.2f));
+    solidum_addere_in_capsa(NIHIL, plana, VI, _nullus(), _nullus());
+    solidum_addere_in_capsa(alter, NIHIL, VI, _nullus(), _nullus());
+    solidum_addere_in_capsa(alter, plana, ZEPHYRUM, _nullus(),
+        _nullus());
+    {
+        s32 mutata = ZEPHYRUM;
+        s32 x;
+        s32 y;
+        s32 z;
+
+        per (z = ZEPHYRUM; z < XXXII; z++)
+        {
+            per (y = ZEPHYRUM; y < XXXII; y++)
+            {
+                per (x = ZEPHYRUM; x < XXXII; x++)
+                {
+                    si (solidum_valor(alter, x, y, z)
+                        < SOLIDUM_EXTRA - 0.5f)
+                    {
+                        mutata++;
+                    }
+                }
+            }
+        }
+        CREDO_AEQUALIS_S32 (mutata, ZEPHYRUM);
+    }
+    /* capsa quae punctum unum tenet: punctum illud solum */
+    solidum_addere_in_capsa(alter, plana, VI, _nullus(), _nullus());
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVI, XVI, XVI), -1.1f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (solidum_valor(alter, XVII, XVI, XVI),
         SOLIDUM_EXTRA, 0.5f);
 
     /* duo cubi qui se superant unum solidum faciunt: volumen

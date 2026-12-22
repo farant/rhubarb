@@ -879,6 +879,58 @@ _sectio_praeparatio (
     CREDO_AEQUALIS_I32(numeri.imparatae, ZEPHYRUM);
     l[ZEPHYRUM].statua = a;
 
+    CREDO_GRADUS("statuae usque ad limitem: ultima recte pingitur");
+    {
+        /* inscriptio ultima (index supra CCLV) in clave pictionis
+         * integra manere debet; priores dimittuntur, ut index falso
+         * lectus sedem VACUAM inveniat */
+        Statua** multae = (Statua**)_locus(c,
+            STATUA_PICTRIX_STATUAE_MAXIMAE * magnitudo(Statua*));
+           i32 paratae = ZEPHYRUM;
+
+        statua_pictrix_omnes_dimittere(s.sp);
+        per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+        {
+            Statua* q = _statuam_parare(c, II, Z_DUO);
+
+            q->texturae                    = a->texturae;
+            q->texturarum                  = II;
+            q->materiae[ZEPHYRUM].textura  = ZEPHYRUM;
+            q->materiae[I].textura         = I;
+            multae[k]                      = q;
+            si (   statua_finire(q, c->piscina)
+                && statua_pictrix_parare(s.sp, q))
+            {
+                paratae++;
+            }
+        }
+        CREDO_AEQUALIS_I32(paratae, STATUA_PICTRIX_STATUAE_MAXIMAE);
+        CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), I);
+        CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+        /* una ultra limitem recusatur */
+        CREDO_FALSUM(statua_pictrix_parare(s.sp, b));
+        per (k = ZEPHYRUM; k + I < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+        {
+            statua_pictrix_dimittere(s.sp, multae[k]);
+        }
+        l[ZEPHYRUM].statua = multae[STATUA_PICTRIX_STATUAE_MAXIMAE - I];
+        CREDO_VERUM(_machina_pingere(&s, l, I, &o, &numeri));
+        CREDO_AEQUALIS_I32(numeri.imparatae, ZEPHYRUM);
+        CREDO_AEQUALIS_I32(numeri.pictiones, II);
+        CREDO_AEQUALIS_I32(numeri.pictae, II);
+        colorata = ZEPHYRUM;
+        per (k = ZEPHYRUM; k < s.latitudo * s.altitudo; k++)
+        {
+            colorata += s.quadrum[k] != ALBUM ? I : ZEPHYRUM;
+        }
+        CREDO_MAIOR_I32(colorata, C);
+        colorata = ZEPHYRUM;
+        statua_pictrix_omnes_dimittere(s.sp);
+        CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+        CREDO_VERUM(statua_pictrix_parare(s.sp, vacua));
+        l[ZEPHYRUM].statua = a;
+    }
+
     CREDO_GRADUS("argumenta prava negantur, nihil pingitur");
     CREDO_FALSUM(statua_pictrix_parare(s.sp, NIHIL));
     CREDO_FALSUM(statua_pictrix_parare(NIHIL, a));

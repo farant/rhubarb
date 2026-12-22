@@ -252,3 +252,35 @@ Memory: Fran's long session showed 1.3 - 3 GB in the task list; my
 40-second standing run after the fix shows 410 MB. Whether memory
 still grows while walking (chunks dropped and rebuilt) is NOT
 measured.
+
+## 2026-12-22 (late) - cheaper build, same mesh
+
+Measured first (picture tool, seed 7, 63 clad chunks, /O2), time per
+phase: keep rule 0.2 s, block adding 6.8 s, height limit 0.14 s,
+cleanup 0.19 s, meshing 4.2 s. My earlier guess that interior cells
+were the cost was not what the numbers said: the cost was the cube
+of grid points visited per block and a mesher scanning the whole
+grid four times.
+
+Changes (see lib/solidum.worklog.md): each block is added inside the
+box of its eight corners plus three grid steps (`_capsa_cellulae`;
+falls back to the radius cube when planes are nearly parallel), the
+add stops at the first excluding plane, the crisp mesher visits
+surface cells only.
+
+Result: picture tool 184 -> 66 ms per chunk average, 491 -> 170
+worst; walker (radius 5, 98 chunks with rock) 157 -> 60 average,
+504 -> 196 worst. Picture hash identical to before (same view, 63
+chunks); test chunk: 5882 triangles, area 592.19 on both paths.
+
+Deliberate breakages (Windows), 11: 8 caught. NOT caught: inverted
+box accepted (no effect: the loops do not run); box margin 0 (area
+-9% on the test chunk) and box from four corners only (-29%) - the
+suite asserts properties, not seed values, and no property sees a
+truncated block. Evidence for those two is the identical picture.
+
+Still a hitch: 60 ms average inside one frame. The rest is the
+thread library's job (project-specs/opifices-spec.md). Remaining
+cost by phase: adding 1.8 s, meshing 1.6 s of 4.2 s total.
+Not tried: skipping surface cells that end up buried; a coarser
+grid far from the player; a disk cache.

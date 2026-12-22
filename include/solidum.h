@@ -120,6 +120,27 @@ solidum_addere (
                           f32  radius);
 
 /*
+ * solidum_addere_in_capsa - unio cum solido convexo, in capsa data
+ *
+ * Idem ac solidum_addere, sed puncta craticulae SOLA quae intra
+ * capsam [imum, summum] iacent mutantur (fines inclusi). Vocans
+ * capsam dat quae solidum totum ET marginem circa superficiem eius
+ * tenet (duo gradus craticulae sufficiunt reticulo): capsa arta
+ * multo vilior est quam cubus radii. Capsa minor quam solidum
+ * partem eius omittit.
+ *
+ * Argumenta prava (NIHIL, numerus 0), capsa vacua aut extra
+ * craticulam: nihil fit.
+ */
+vacuum
+solidum_addere_in_capsa (
+                      Solidum* s,
+    constans PolyhedrumPlanum* plana,
+                          i32  numerus,
+           StereometriaVector  imum,
+           StereometriaVector  summum);
+
+/*
  * solidum_demere - solidum convexum auferre
  *
  * @profundum: positivum: aufertur solum quod minus quam tantum sub

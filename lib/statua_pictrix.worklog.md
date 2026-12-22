@@ -534,3 +534,28 @@ Not done: snow has no thickness; nothing on the CPU painter; the
 endless terrain walker does not set snow (preview worlds and -nix
 only); no snow texture or sparkle; water does not freeze; the noise
 is in model space, so scattered copies of one model share a pattern.
+
+## 2026-12-22 (night) - crash after raising the model limit
+
+Fran's walker crashed twice (access violation) "traveling through
+blocks" with `-vestita`. Windows' crash record gave the same code
+address in two builds; a linker map (`LINK=/MAP:...` in the
+environment of tools/windows/instrumentum_struere.sh) put it 0x3e
+bytes into `_pictionem_componere`.
+
+Cause: earlier the same day I raised
+`STATUA_PICTRIX_STATUAE_MAXIMAE` from 256 to 512, but the draw key
+packed the model slot into EIGHT bits (2 face, 8 slot, 22 part).
+A slot above 255 spilled into the face bits and was read back as
+slot & 0xFF - another model, or an empty slot whose `statua` is
+NIHIL. It needed more than 256 prepared models, which only happens
+after travelling past many clad chunks; my 40-second standing runs
+never got there.
+
+Fix: key is now 2 face, 9 slot, 21 part, with named widths and a
+compile-time check that the limit fits the slot bits. Test: models
+prepared up to the limit, all but the last released, the last one
+drawn (two draw calls, pixels painted).
+
+Lesson: a limit raised by editing one number - look for where the
+index is packed.

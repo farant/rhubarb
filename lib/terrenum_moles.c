@@ -469,6 +469,68 @@ _status_infra (
         indices[I] - t->initium[I], crusta - I - t->initium[II]);
 }
 
+/* capsa cellulae: octo anguli (terna plana, unum ex quoque pari
+ * oppositorum) et margo; numquam ultra cubum radii circa centrum.
+ * FALSUM: plana fere parallela (anguli incerti) - vocans cubum
+ * radii adhibet */
+interior b32
+_capsa_cellulae (
+    constans PolyhedrumPlanum  plana[VI],
+           StereometriaVector  centrum,
+                          f32  radius,
+                          f32  margo,
+           StereometriaVector* imum,
+           StereometriaVector* summum)
+{
+    s32 n;
+
+    *imum    = stereometria_vector(1.0e30f, 1.0e30f, 1.0e30f);
+    *summum  = stereometria_vector(-1.0e30f, -1.0e30f, -1.0e30f);
+    per (n = ZEPHYRUM; n < VIII; n++)
+    {
+        constans PolyhedrumPlanum* a = &plana[n & I];
+        constans PolyhedrumPlanum* b = &plana[II + ((n >> I) & I)];
+        constans PolyhedrumPlanum* c = &plana[IV + ((n >> II) & I)];
+               StereometriaVector  bc = stereometria_crux(b->normalis,
+                   c->normalis);
+        StereometriaVector ca = stereometria_crux(c->normalis,
+            a->normalis);
+        StereometriaVector ab = stereometria_crux(a->normalis,
+            b->normalis);
+        f32 d = stereometria_productum(a->normalis, bc);
+        f32 x;
+        f32 y;
+        f32 z;
+
+        si (d < 0.05f && d > -0.05f)
+        {
+            redde FALSUM;
+        }
+        x = (a->distantia * bc.x + b->distantia * ca.x
+            + c->distantia * ab.x) / d;
+        y = (a->distantia * bc.y + b->distantia * ca.y
+            + c->distantia * ab.y) / d;
+        z = (a->distantia * bc.z + b->distantia * ca.z
+            + c->distantia * ab.z) / d;
+        imum->x    = x < imum->x ? x : imum->x;
+        imum->y    = y < imum->y ? y : imum->y;
+        imum->z    = z < imum->z ? z : imum->z;
+        summum->x  = x > summum->x ? x : summum->x;
+        summum->y  = y > summum->y ? y : summum->y;
+        summum->z  = z > summum->z ? z : summum->z;
+    }
+    imum->x = _coge(imum->x - margo, centrum.x - radius, centrum.x);
+    imum->y = _coge(imum->y - margo, centrum.y - radius, centrum.y);
+    imum->z = _coge(imum->z - margo, centrum.z - radius, centrum.z);
+    summum->x  = _coge(summum->x + margo, centrum.x,
+        centrum.x + radius);
+    summum->y  = _coge(summum->y + margo, centrum.y,
+        centrum.y + radius);
+    summum->z  = _coge(summum->z + margo, centrum.z,
+        centrum.z + radius);
+    redde VERUM;
+}
+
 /* GRADUS I: cellula servatur? Numeri cellularum ob oram aut
  * tenuitatem sublatarum in exitu augentur */
 interior i8
@@ -818,6 +880,8 @@ terrenum_molem_struere (
                 per (a = ZEPHYRUM; a < tabula.numeri[ZEPHYRUM]; a++)
                 {
                     StereometriaVector centrum;
+                    StereometriaVector capsa_imum;
+                    StereometriaVector capsa_summum;
                                    b32 vicinae[VI];
                                    b32 frons[V];
                                    f32 radius  = 0.0f;
@@ -920,9 +984,19 @@ terrenum_molem_struere (
                     /* radius anguli remotissimi (ordines fere
                      * perpendiculares; paulo plus pro obliquis) et
                      * duae cellae craticulae */
-                    solidum_addere(solidum, plana, VI, centrum,
-                        (f32)sqrt((f64)radius) * 1.1f
-                        + f.cella * 2.0f);
+                    radius = (f32)sqrt((f64)radius) * 1.1f
+                        + f.cella * 2.0f;
+                    si (_capsa_cellulae(plana, centrum, radius,
+                        f.cella * 3.0f, &capsa_imum, &capsa_summum))
+                    {
+                        solidum_addere_in_capsa(solidum, plana, VI,
+                            capsa_imum, capsa_summum);
+                    }
+                    alioquin
+                    {
+                        solidum_addere(solidum, plana, VI, centrum,
+                            radius);
+                    }
                     servata++;
                 }
             }

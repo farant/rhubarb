@@ -102,3 +102,62 @@ no test: "solution outside the cell is rejected" and "solution is
 clamped" - the thin wedge in the test never produces an outside
 solution (longest edge 0.51 either way). The opposite-normals rule
 has no test either. All three were justified by pictures only.
+
+## 2026-12-22 - cheaper add and cheaper crisp mesh (for cliff cladding)
+
+Profile of the cliff cladding build (65 chunks, picture tool, /O2):
+block adding 58%, crisp meshing 36%. Three changes, all meant to
+leave results unchanged:
+
+1. `solidum_addere_in_capsa`: union limited to an explicit box. The
+   radius cube of `solidum_addere` visited about four times the
+   points a slab-shaped block needs.
+2. Union early-out: the add keeps the minimum, so the first plane
+   whose distance reaches the stored value rules the point out.
+3. `solidum_reticulum_acutum` visits surface cells only: one cheap
+   sign pass over all cells, the vertex solve once per surface cell
+   (it ran twice: count pass and write pass), and edges walked from
+   the surface-cell list. Every sign-changing edge from point p has
+   cell p among its four cells, so the list finds them all, in the
+   same order as the full scan. Output is byte-identical (same
+   picture hash on 63 clad chunks).
+
+Margin a caller must leave around a block's box: THREE grid steps
+gave the identical picture, two did not (same triangle count and
+area, slightly different vertices). Reason: the crossing gradient
+reads five values on parallel grid lines, so it reaches two steps
+past a crossing edge's outer point. With a smaller margin a far
+block's distance no longer lowers the field there; harmless, but not
+identical.
+
+Not done: `solidum_reticulum` (the plain mesher) still scans
+everything twice; `solidum_demere` has no box form.
+
+Same day, second pass (Fran: "any optimizations we can get before
+threading will only be helpful"). Measured before choosing: of the
+crisp mesher's time the sign pass was 8%, vertex solving 77%, edges
+15% - so no sign bitset. Of the points the add visited, 20% were
+further than 3.5 grid steps from the block - so no row spans.
+
+4. Crossing normals once per edge: each crossing edge touches four
+   cells and each cell recomputed its gradient (ten clamped reads
+   per transverse axis). Now the cell whose lowest corner is the
+   edge's base point computes it once (`NormalisCostae`, three per
+   surface cell); the others look it up through `cellae`. Edges on
+   the last grid row have no owner cell and are computed directly.
+   Vertex solve 1238 -> 664 ms.
+5. `_unire`: the add's own loop. Same arithmetic in the same order
+   as `_distantia` over `solidum_locus`, but the y and z products
+   once per row and no call per point. Adding 1.8 -> about 0.9 s.
+   More than PLANA_ORDINIS (16) planes fall back to `_miscere`.
+
+Picture hash still identical after both. Cladding build 184 -> 39 ms
+per chunk average, 491 -> 95 worst (picture tool).
+
+Deliberate breakages, 9: 6 caught. NOT caught by the suite: stored
+normal's "zero gradient" status ignored; crossing t reversed in the
+edge table; wrong neighbour read for the edge's far value. The last
+two DO change the cladding picture hash (checked by planting them),
+so the hash comparison had teeth; on the suite's simple solids a
+flat face has the same gradient at any t. A test with a reference
+(unshared) path does not exist.

@@ -278,22 +278,15 @@ _miscere (
                       Solidum* s,
     constans PolyhedrumPlanum* plana,
                           i32  numerus,
-           StereometriaVector  centrum,
-                          f32  radius,
+                 constans s32  primi[III],
+                 constans s32  ultimi[III],
                           b32  demere,
                           f32  profundum)
 {
-    s32 primi[III];
-    s32 ultimi[III];
     s32 i;
     s32 j;
     s32 k;
 
-    si (!s || !plana || numerus < I)
-    {
-        redde;
-    }
-    _fines(s, centrum, radius, primi, ultimi);
     per (k = primi[II]; k <= ultimi[II]; k++)
     {
         per (j = primi[I]; j <= ultimi[I]; j++)
@@ -328,6 +321,80 @@ _miscere (
     }
 }
 
+/* plana quorum producta per ordinem semel computantur */
+#define PLANA_ORDINIS  XVI
+
+/* unio in finibus datis. Arithmetica eadem ac _distantia in
+ * solidum_locus (n.x * x + n.y * y + n.z * z - distantia, ordine
+ * eodem), sed producta y et z semel per ordinem, sine vocatu per
+ * punctum; unio minimum servat, ergo planum unum quod valorem
+ * priorem attingit punctum iam excludit */
+interior vacuum
+_unire (
+                      Solidum* s,
+    constans PolyhedrumPlanum* plana,
+                          i32  numerus,
+                 constans s32  primi[III],
+                 constans s32  ultimi[III])
+{
+    f32 secundum_y[PLANA_ORDINIS];
+    f32 secundum_z[PLANA_ORDINIS];
+    s32 i;
+    s32 j;
+    s32 k;
+    i32 n;
+
+    si (numerus > PLANA_ORDINIS)
+    {
+        _miscere(s, plana, numerus, primi, ultimi, FALSUM, 0.0f);
+        redde;
+    }
+    per (k = primi[II]; k <= ultimi[II]; k++)
+    {
+        f32 z = s->origo.z + (f32)k * s->gradus;
+
+        per (n = ZEPHYRUM; n < numerus; n++)
+        {
+            secundum_z[n] = plana[n].normalis.z * z;
+        }
+        per (j = primi[I]; j <= ultimi[I]; j++)
+        {
+            f32* v = &s->valores[_index(s, ZEPHYRUM, j, k)];
+            f32  y = s->origo.y + (f32)j * s->gradus;
+
+            per (n = ZEPHYRUM; n < numerus; n++)
+            {
+                secundum_y[n] = plana[n].normalis.y * y;
+            }
+            per (i = primi[ZEPHYRUM]; i <= ultimi[ZEPHYRUM]; i++)
+            {
+                f32 x       = s->origo.x + (f32)i * s->gradus;
+                f32 prior   = v[i];
+                f32 maxima  = -SOLIDUM_EXTRA;
+
+                per (n = ZEPHYRUM; n < numerus; n++)
+                {
+                    f32 d = plana[n].normalis.x * x + secundum_y[n]
+                        + secundum_z[n] - plana[n].distantia;
+
+                    si (d >= prior)
+                    {
+                        frange;
+                    }
+                    si (d > maxima)
+                    {
+                        maxima = d;
+                    }
+                }
+                si (n == numerus)
+                {
+                    v[i] = maxima;
+                }
+            }
+        }
+    }
+}
+
 vacuum
 solidum_addere (
                       Solidum* s,
@@ -336,7 +403,66 @@ solidum_addere (
            StereometriaVector  centrum,
                           f32  radius)
 {
-    _miscere(s, plana, numerus, centrum, radius, FALSUM, 0.0f);
+    s32 primi[III];
+    s32 ultimi[III];
+
+    si (!s || !plana || numerus < I)
+    {
+        redde;
+    }
+    _fines(s, centrum, radius, primi, ultimi);
+    _unire(s, plana, numerus, primi, ultimi);
+}
+
+vacuum
+solidum_addere_in_capsa (
+                      Solidum* s,
+    constans PolyhedrumPlanum* plana,
+                          i32  numerus,
+           StereometriaVector  imum,
+           StereometriaVector  summum)
+{
+    f32 minima[III];
+    f32 maxima[III];
+    f32 origines[III];
+    s32 puncta[III];
+    s32 primi[III];
+    s32 ultimi[III];
+    s32 a;
+
+    si (!s || !plana || numerus < I)
+    {
+        redde;
+    }
+    minima[ZEPHYRUM]    = imum.x;
+    minima[I]           = imum.y;
+    minima[II]          = imum.z;
+    maxima[ZEPHYRUM]    = summum.x;
+    maxima[I]           = summum.y;
+    maxima[II]          = summum.z;
+    origines[ZEPHYRUM]  = s->origo.x;
+    origines[I]         = s->origo.y;
+    origines[II]        = s->origo.z;
+    puncta[ZEPHYRUM]    = s->lata;
+    puncta[I]           = s->alta;
+    puncta[II]          = s->longa;
+    per (a = ZEPHYRUM; a < III; a++)
+    {
+        f64 infra = ceil((f64)(minima[a] - origines[a])
+            / (f64)s->gradus);
+        f64 supra = floor((f64)(maxima[a] - origines[a])
+            / (f64)s->gradus);
+
+        si (   !(infra <= supra) || supra < 0.0
+            || infra > (f64)(puncta[a] - I))
+        {
+            redde;
+        }
+        primi[a]   = infra > 0.0 ? (s32)infra : ZEPHYRUM;
+        ultimi[a]  = supra < (f64)(puncta[a] - I) ? (s32)supra
+            : puncta[a] - I;
+    }
+    _unire(s, plana, numerus, primi, ultimi);
 }
 
 vacuum
@@ -348,7 +474,15 @@ solidum_demere (
                           f32  radius,
                           f32  profundum)
 {
-    _miscere(s, plana, numerus, centrum, radius, VERUM, profundum);
+    s32 primi[III];
+    s32 ultimi[III];
+
+    si (!s || !plana || numerus < I)
+    {
+        redde;
+    }
+    _fines(s, centrum, radius, primi, ultimi);
+    _miscere(s, plana, numerus, primi, ultimi, VERUM, profundum);
 }
 
 /* partes loci in CCLVI partes unitatis (strepitus fixus) */
@@ -896,6 +1030,46 @@ _determinans (
  * tractum et in cellam coactum ('dual contouring'): in costa et
  * angulo solidi vertex IN ACIE sedet; 'acies' inter medium (0) et
  * id punctum (1) miscet */
+/* normalis superficiei in transitu costae, semel pro quattuor cellis
+ * quae costam tangunt computata. status: 0 costa signum non mutat,
+ * I normalis valida, II declivitas nulla */
+nomen structura {
+    f64 normalis[III];
+    s32 status;
+} NormalisCostae;
+
+/* normalis unitaria in transitu costae a puncto (i, j, k) secundum
+ * axem. FALSUM: declivitas nulla */
+interior b32
+_normalis_transitus (
+    constans Solidum* s,
+                 s32  i,
+                 s32  j,
+                 s32  k,
+                 s32  axis,
+                 f64  t,
+                 f64  normalis[III])
+{
+    f64 longitudo = 0.0;
+    s32 r;
+
+    _declivitas_transitus(s, i, j, k, axis, t, normalis);
+    per (r = ZEPHYRUM; r < III; r++)
+    {
+        longitudo += normalis[r] * normalis[r];
+    }
+    si (!(longitudo > 1.0e-18))
+    {
+        redde FALSUM;
+    }
+    longitudo = sqrt(longitudo);
+    per (r = ZEPHYRUM; r < III; r++)
+    {
+        normalis[r] /= longitudo;
+    }
+    redde VERUM;
+}
+
 interior b32
 _vertex_cellae (
       constans Solidum* s,
@@ -903,6 +1077,8 @@ _vertex_cellae (
                    s32  j,
                    s32  k,
                    f32  acies,
+          constans s32* cellae,
+ constans NormalisCostae* costae,
     StereometriaVector* vertex)
 {
 
@@ -965,10 +1141,14 @@ _vertex_cellae (
         t = v[a] / (v[a] - v[b]);
         si (acies > 0.0f)
         {
-            f64 locus[III];
-            f64 normalis[III];
-            f64 longitudo = 0.0;
-            f64 productum = 0.0;
+                                f64  locus[III];
+            constans NormalisCostae* nota = NIHIL;
+                                f64  normalis[III];
+                                f64  productum  = 0.0;
+                                s32  basis_i    = i + (a & I);
+                                s32  basis_j    = j + ((a >> I) & I);
+                                s32  basis_k    = k + ((a >> II) & I);
+                                b32  valida;
 
             locus[ZEPHYRUM] = (f64)(a & I)
                 + (f64)t * (f64)((b & I) - (a & I));
@@ -977,20 +1157,40 @@ _vertex_cellae (
             locus[II] = (f64)((a >> II) & I)
                 + (f64)t * (f64)(((b >> II) & I) - ((a >> II) & I));
             /* costae a puncto minore ad maius eunt: axis n / IV */
-            _declivitas_transitus(s, i + (a & I),
-                j + ((a >> I) & I), k + ((a >> II) & I), n / IV,
-                (f64)t, normalis);
-            per (r = ZEPHYRUM; r < III; r++)
+            /* cella cuius angulus imus basis costae est normalem
+             * servat (si in craticula cellarum est) */
+            si (   costae && basis_i < s->lata - I
+                && basis_j < s->alta - I && basis_k < s->longa - I)
             {
-                longitudo += normalis[r] * normalis[r];
+                s32 m = cellae[((memoriae_index)basis_k
+                    * (memoriae_index)(s->alta - I)
+                    + (memoriae_index)basis_j)
+                    * (memoriae_index)(s->lata - I)
+                    + (memoriae_index)basis_i];
+
+                si (   m                               >= ZEPHYRUM
+                    && costae[m * III + n / IV].status != ZEPHYRUM)
+                {
+                    nota = &costae[m * III + n / IV];
+                }
             }
-            si (longitudo > 1.0e-18)
+            si (nota)
             {
-                longitudo = sqrt(longitudo);
+                normalis[ZEPHYRUM]  = nota->normalis[ZEPHYRUM];
+                normalis[I]         = nota->normalis[I];
+                normalis[II]        = nota->normalis[II];
+                valida              = nota->status == I;
+            }
+            alioquin
+            {
+                valida = _normalis_transitus(s, basis_i, basis_j,
+                    basis_k, n / IV, (f64)t, normalis);
+            }
+            si (valida)
+            {
                 per (r = ZEPHYRUM; r < III; r++)
                 {
-                    normalis[r]  /= longitudo;
-                    productum    += normalis[r] * locus[r];
+                    productum += normalis[r] * locus[r];
                 }
                 /* duae facies ADVERSAE in cella una (rima cella
                  * tenuior, lamina): cella rem non capit, plana
@@ -1175,6 +1375,25 @@ solidum_reticulum (
         triangula);
 }
 
+/* cella (i, j, k) superficiem secat: anguli eius non omnes eiusdem
+ * signi. Idem iudicium ac _vertex_cellae, sine verticis computatione */
+interior b32
+_cella_mixta (
+      constans f32* v,
+    memoriae_index  ordo,
+    memoriae_index  stratum)
+{
+    b32 intus = v[ZEPHYRUM] < 0.0f;
+
+    redde (v[I] < 0.0f) != intus
+        || (v[ordo] < 0.0f) != intus
+        || (v[ordo + I] < 0.0f) != intus
+        || (v[stratum] < 0.0f) != intus
+        || (v[stratum + I] < 0.0f) != intus
+        || (v[stratum + ordo] < 0.0f) != intus
+        || (v[stratum + ordo + I] < 0.0f) != intus;
+}
+
 b32
 solidum_reticulum_acutum (
        constans Solidum*  s,
@@ -1185,16 +1404,21 @@ solidum_reticulum_acutum (
 {
                Piscina* temporaria;
                    s32* cellae;
+                   s32* loci      = NIHIL;
+        NormalisCostae* costae    = NIHIL;
     StereometriaVector* vertices  = NIHIL;
     StereometriaVector* exitus    = NIHIL;
         memoriae_index  n;
         memoriae_index  q;
+        memoriae_index  ordo;
+        memoriae_index  stratum;
                    s32  verticum  = ZEPHYRUM;
                    i32  numerus   = ZEPHYRUM;
                    i32  scripta   = ZEPHYRUM;
                    s32  transitus;
                    s32  p[III];
                    s32  axis;
+                   s32  m;
 
     si (!s || !piscina || !anguli || !triangula)
     {
@@ -1205,6 +1429,8 @@ solidum_reticulum_acutum (
     *triangula = ZEPHYRUM;
     n = (memoriae_index)(s->lata - I) * (memoriae_index)(s->alta - I)
         * (memoriae_index)(s->longa - I);
+    ordo     = (memoriae_index)s->lata;
+    stratum  = (memoriae_index)s->lata * (memoriae_index)s->alta;
     temporaria = piscina_generare_dynamicum("solidum_reticulum",
         PISCINA_TEMPORARIA);
     si (!temporaria)
@@ -1217,53 +1443,98 @@ solidum_reticulum_acutum (
         piscina_destruere(temporaria);
         redde FALSUM;
     }
-    /* transitus primus: cellae superficiei numerantur; alter:
-     * vertices scribuntur */
-    per (transitus = ZEPHYRUM; transitus < II; transitus++)
+    /* transitus primus: cellae superficiei signo solo numerantur
+     * (pleraeque cellae totae intus aut totae extra sunt) */
+    q = ZEPHYRUM;
+    per (p[II] = ZEPHYRUM; p[II] < s->longa - I; p[II]++)
     {
-        StereometriaVector vertex;
+        per (p[I] = ZEPHYRUM; p[I] < s->alta - I; p[I]++)
+        {
+            constans f32* v = s->valores + _index(s, ZEPHYRUM, p[I],
+                p[II]);
 
-        si (transitus == I)
-        {
-            si (verticum == ZEPHYRUM)
+            per (p[ZEPHYRUM] = ZEPHYRUM; p[ZEPHYRUM] < s->lata - I;
+                p[ZEPHYRUM]++)
             {
-                piscina_destruere(temporaria);
-                redde VERUM;
-            }
-            vertices = (StereometriaVector*)piscina_allocare(
-                temporaria, (memoriae_index)verticum
-                * magnitudo(StereometriaVector));
-            si (!vertices)
-            {
-                piscina_destruere(temporaria);
-                redde FALSUM;
-            }
-            verticum = ZEPHYRUM;
-        }
-        q = ZEPHYRUM;
-        per (p[II] = ZEPHYRUM; p[II] < s->longa - I; p[II]++)
-        {
-            per (p[I] = ZEPHYRUM; p[I] < s->alta - I; p[I]++)
-            {
-                per (p[ZEPHYRUM] = ZEPHYRUM;
-                    p[ZEPHYRUM] < s->lata - I; p[ZEPHYRUM]++)
-                {
-                    cellae[q] = -I;
-                    si (_vertex_cellae(s, p[ZEPHYRUM], p[I], p[II],
-                        acies, &vertex))
-                    {
-                        si (transitus == I)
-                        {
-                            vertices[verticum] = vertex;
-                        }
-                        cellae[q] = verticum++;
-                    }
-                    q++;
-                }
+                cellae[q++] = _cella_mixta(v + p[ZEPHYRUM], ordo,
+                    stratum) ? verticum++ : -I;
             }
         }
     }
-    /* costae: primum numerantur, deinde scribuntur */
+    si (verticum == ZEPHYRUM)
+    {
+        piscina_destruere(temporaria);
+        redde VERUM;
+    }
+    vertices = (StereometriaVector*)piscina_allocare(temporaria,
+        (memoriae_index)verticum * magnitudo(StereometriaVector));
+    loci = (s32*)piscina_allocare(temporaria,
+        (memoriae_index)verticum * III * magnitudo(s32));
+    si (acies > 0.0f)
+    {
+        costae = (NormalisCostae*)piscina_allocare(temporaria,
+            (memoriae_index)verticum * III * magnitudo(NormalisCostae));
+    }
+    si (!vertices || !loci || (acies > 0.0f && !costae))
+    {
+        piscina_destruere(temporaria);
+        redde FALSUM;
+    }
+    /* transitus alter: loci cellarum superficiei */
+    q = ZEPHYRUM;
+    per (p[II] = ZEPHYRUM; p[II] < s->longa - I; p[II]++)
+    {
+        per (p[I] = ZEPHYRUM; p[I] < s->alta - I; p[I]++)
+        {
+            per (p[ZEPHYRUM] = ZEPHYRUM; p[ZEPHYRUM] < s->lata - I;
+                p[ZEPHYRUM]++)
+            {
+                m = cellae[q++];
+                si (m < ZEPHYRUM)
+                {
+                    perge;
+                }
+                loci[m * III]       = p[ZEPHYRUM];
+                loci[m * III + I]   = p[I];
+                loci[m * III + II]  = p[II];
+            }
+        }
+    }
+    /* normales transituum: quaeque costa a quattuor cellis tangitur,
+     * sed normalis eius SEMEL computatur - a cella cuius angulus imus
+     * basis costae est */
+    per (m = ZEPHYRUM; costae && m < verticum; m++)
+    {
+        constans f32* v = s->valores + _index(s, loci[m * III],
+            loci[m * III + I], loci[m * III + II]);
+
+        per (axis = ZEPHYRUM; axis < III; axis++)
+        {
+            NormalisCostae* nota  = &costae[m * III + axis];
+                       f32  hic   = v[ZEPHYRUM];
+                       f32  ultra  = v[axis == ZEPHYRUM ? I
+                           : (axis == I ? ordo : stratum)];
+
+            nota->status = ZEPHYRUM;
+            si ((hic < 0.0f) == (ultra < 0.0f))
+            {
+                perge;
+            }
+            nota->status = _normalis_transitus(s, loci[m * III],
+                loci[m * III + I], loci[m * III + II], axis,
+                (f64)(hic / (hic - ultra)), nota->normalis) ? I : II;
+        }
+    }
+    /* vertex cuiusque cellae superficiei, semel */
+    per (m = ZEPHYRUM; m < verticum; m++)
+    {
+        (vacuum)_vertex_cellae(s, loci[m * III], loci[m * III + I],
+            loci[m * III + II], acies, cellae, costae, &vertices[m]);
+    }
+    /* costae: quaeque costa signum mutans a puncto p cellam p inter
+     * quattuor suas habet, ergo cellae superficiei solae spectantur
+     * (ordine eodem ac craticula tota). Primum numerantur, deinde
+     * scribuntur */
     per (transitus = ZEPHYRUM; transitus < II; transitus++)
     {
         si (transitus == I)
@@ -1281,27 +1552,22 @@ solidum_reticulum_acutum (
                 redde FALSUM;
             }
         }
-        per (p[II] = ZEPHYRUM; p[II] < s->longa; p[II]++)
+        per (m = ZEPHYRUM; m < verticum; m++)
         {
-            per (p[I] = ZEPHYRUM; p[I] < s->alta; p[I]++)
+            p[ZEPHYRUM]  = loci[m * III];
+            p[I]         = loci[m * III + I];
+            p[II]        = loci[m * III + II];
+            per (axis = ZEPHYRUM; axis < III; axis++)
             {
-                per (p[ZEPHYRUM] = ZEPHYRUM; p[ZEPHYRUM] < s->lata;
-                    p[ZEPHYRUM]++)
+                si (transitus == ZEPHYRUM)
                 {
-                    per (axis = ZEPHYRUM; axis < III; axis++)
-                    {
-                        si (transitus == ZEPHYRUM)
-                        {
-                            numerus += _costam_claudere(s, cellae,
-                                vertices, p, axis, NIHIL);
-                        }
-                        alioquin
-                        {
-                            scripta += _costam_claudere(s, cellae,
-                                vertices, p, axis,
-                                &exitus[scripta * III]);
-                        }
-                    }
+                    numerus += _costam_claudere(s, cellae, vertices,
+                        p, axis, NIHIL);
+                }
+                alioquin
+                {
+                    scripta += _costam_claudere(s, cellae, vertices,
+                        p, axis, &exitus[scripta * III]);
                 }
             }
         }

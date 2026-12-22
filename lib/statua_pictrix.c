@@ -945,11 +945,20 @@ _speculat (
             stereometria_vector(m.e[VIII], m.e[IX], m.e[X]))) < 0.0f;
 }
 
-/* clavis ordinationis: facies (II bita), inscriptio (VIII), pars
- * (XXII). Partes eiusdem clavis eandem geometriam, materiam et
- * apparatum habent: una pictio fiunt. */
-#define CLAVIS_PARTIS_BITA   XXII
-#define CLAVIS_PARS_MAXIMA   0x3FFFFFu
+/* clavis ordinationis et pictionis: facies (II bita), inscriptio
+ * statuae (CLAVIS_STATUAE_BITA), pars (CLAVIS_PARTIS_BITA). Partes
+ * eiusdem clavis eandem geometriam, materiam et apparatum habent:
+ * una pictio fiunt. Bita statuae
+ * STATUA_PICTRIX_STATUAE_MAXIMAE capere debent: limes auctus sine
+ * his bitis inscriptionem FALSAM legit (ruina, 2026-12-22) */
+#define CLAVIS_PARTIS_BITA    XXI
+#define CLAVIS_PARS_MAXIMA    0x1FFFFFu
+#define CLAVIS_STATUAE_BITA   IX
+#define CLAVIS_STATUA_MAXIMA  0x1FFu
+
+nomen character clavis_statuas_capit[
+    STATUA_PICTRIX_STATUAE_MAXIMAE <= CLAVIS_STATUA_MAXIMA + I
+        ? I : -I];
 
 interior integer
 _visas_comparare (
@@ -1007,14 +1016,14 @@ _pictionem_componere (
                    i32  locus)
 {
        constans Inscriptio* in = &sp->inscriptiones[
-           (clavis >> CLAVIS_PARTIS_BITA) & 0xFFu];
+           (clavis >> CLAVIS_PARTIS_BITA) & CLAVIS_STATUA_MAXIMA];
           constans Statua* s   = in->statua;
       constans StatuaPars* pars =
           &s->partes[clavis & CLAVIS_PARS_MAXIMA];
     constans StatuaMateria* materia = pars->materia >= ZEPHYRUM
         ? &s->materiae[pars->materia] : NIHIL;
                        i32 facies = clavis >> (CLAVIS_PARTIS_BITA
-                           + VIII);
+                           + CLAVIS_STATUAE_BITA);
                    Propria* propria  = &c->propria[locus];
              PictrixPictio* pictio   = &c->pictiones[locus];
 
@@ -1250,7 +1259,8 @@ _colligere (
                     facies = FACIES_AMBAE;
                 }
                 sp->visae[summa->partes].clavis =
-                      (facies << (CLAVIS_PARTIS_BITA + VIII))
+                      (facies << (CLAVIS_PARTIS_BITA
+                          + CLAVIS_STATUAE_BITA))
                     | ((i32)inscriptio << CLAVIS_PARTIS_BITA) | index;
                 sp->visae[summa->partes].ordo = summa->partes;
                 memcpy(sp->matrices + summa->partes * XVI, m.e,
