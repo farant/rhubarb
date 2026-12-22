@@ -347,6 +347,25 @@ pixelum f4 pixela (Vertex v)
     {
         n = relevum(n, oculi_x, oculi_y, d1, d2, tn.rgb);
     }
+    si (quadrum.caelum.w > 0.0 && propria.tempestas.y > 0.5)
+    {
+        /* NIX: facies sursum spectantes tegit; quo plus nivis, eo
+         * arduiores. Ora strepitu fracta; sub tectis (expositio
+         * ponderum materiae tempestatae) nulla. Nix relevum
+         * operit, aspera est, non metallica */
+        sursum = scalare(plana, quadrum.sursum.xyz);
+        pondus = satura((sursum - misce(1.2, 0.3, quadrum.caelum.w)
+            + 0.4 * (strepitus(v.situs * 0.7
+                + f3(2.3, 9.1, 5.7)) - 0.5)
+            + 0.15 * (strepitus(v.situs * 3.1) - 0.5)) * 6.0);
+        si (propria.tempestas.x > 0.0)
+        {
+            pondus = pondus * satura(v.uv.x * 2.5 - 0.6);
+        }
+        albedo = misce(albedo, f3(0.84, 0.87, 0.93), pondus);
+        n      = norma(misce(n, plana, pondus));
+        tp     = misce(tp, f4(1.0, 0.92, 0.0, 1.0), pondus);
+    }
     incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)

@@ -1,0 +1,11 @@
+<mundus titulus="winter: birches, boulders and a granite outcrop under snow" latus="96" tumuli="2.0" semen="8" tempus="3" nix="0.75">
+  <vacuum x="0" z="16" radius="5"/>
+  <res genitor="cautes" x="1" z="3" obstaculum="8" forma="0" electum="conway"/>
+  <res genitor="cautes" x="14" z="-8" obstaculum="8" forma="0"><par titulus="latitudo" valor="2"/><par titulus="altitudo" valor="3"/></res>
+  <sparsio genitor="saxum" numerus="14" formae="6" x="0" z="6"
+           radius="30" spatium="6" semen="4" obstaculum="1.2"
+           forma="1"/>
+  <sparsio genitor="betula" numerus="60" formae="12" x="0" z="0"
+           radius="44" spatium="5" semen="11" obstaculum="0.35"
+           forma="1"/>
+</mundus>

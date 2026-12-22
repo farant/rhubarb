@@ -509,3 +509,28 @@ prepare the model again after changing `coordinatae`.
 Not done: a second texture layer (slots full), roughness/relief
 change in stains, strengths as material numbers; CPU painter ignores
 all of it.
+
+## 2026-12-22 - snow as a frame-level term
+
+Fran: seasons are coming, snow "some kind of calculation based on
+angle of things ... and maybe a shader"; agreed to build it as a
+world-wide shader term before any second texture layer.
+
+`StatuaPictrixLux.nix` (0 .. 1, clamped) rides in `quadrum.caelum.w`
+(was always 0): no block layout change. A material opts in with
+`StatuaMateria.nivalis` (sent as `propria.tempestas.y`); the builder
+sets it on every material it makes, the file reader only on
+`extras.snow`, so uploaded characters stay bare. Shader: cover =
+saturate((up-facing - lerp(1.2, 0.3, nix) + two octaves of noise) x 6),
+times the exposure weight when the material is weathered; cover
+blends colour to (0.84, 0.87, 0.93), flattens relief to the face
+normal, sets roughness 0.92, metal 0.
+
+Trap hit: `nix` was first added in the MIDDLE of StatuaPictrixLux;
+`statua_pictrix_lux_ordinaria` is a positional initialiser, so `nitor`
+silently became 0 (one test caught it). New fields go at the END.
+
+Not done: snow has no thickness; nothing on the CPU painter; the
+endless terrain walker does not set snow (preview worlds and -nix
+only); no snow texture or sparkle; water does not freeze; the noise
+is in model space, so scattered copies of one model share a pattern.

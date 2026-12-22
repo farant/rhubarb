@@ -43,4 +43,18 @@
       (StatuaMateria.tempestas, extras.projected_weather).</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a model I build take snow, and how do I keep a material free of it?
+    <responsum symbolum="statua_structor_materia_nivalis StatuaMateria StatuaPictrixLux">Nothing to do: every material made with the builder
+      takes snow (StatuaMateria.nivalis). When the scene has snow
+      (StatuaPictrixLux.nix, 0 .. 1; in a preview world sheet the
+      attribute nix on mundus; in the walker -nix 0 .. 100) the lit
+      shader whitens faces that point up, steeper ones as the
+      amount grows, and leaves sheltered places of a weathered
+      material bare. To keep a material bare (a flame, a lamp) call
+      statua_structor_materia_nivalis(structor, materia, FALSUM).
+      Models read from a file take no snow unless the material
+      carries extras.snow, so characters stay clean.</responsum>
+  </interrogatio>
+
 </interrogationes>

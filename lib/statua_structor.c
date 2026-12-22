@@ -102,6 +102,7 @@ statua_structor_materia (
     m->color[I]         = _lineare(viride);
     m->color[II]        = _lineare(caeruleum);
     m->bilateralis      = bilateralis;
+    m->nivalis          = VERUM;
     redde (s32)s->materiarum++;
 }
 
@@ -134,6 +135,7 @@ statua_structor_materia_texturae (
     m->textura                           = (s32)s->texturarum++;
     m->repetit_s                         = VERUM;
     m->repetit_t                         = VERUM;
+    m->nivalis                           = VERUM;
     redde (s32)s->materiarum++;
 }
 
@@ -261,6 +263,20 @@ statua_structor_materiam_miscere (
         redde FALSUM;
     }
     s->materiae[materia].mixtio = ratio;
+    redde VERUM;
+}
+
+b32
+statua_structor_materia_nivalis (
+    StatuaStructor* s,
+               s32  materia,
+               b32  nivalis)
+{
+    si (!s || materia < ZEPHYRUM || materia >= (s32)s->materiarum)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].nivalis = nivalis ? VERUM : FALSUM;
     redde VERUM;
 }
 

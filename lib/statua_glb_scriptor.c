@@ -592,12 +592,20 @@ _materiae (
             json_objectum_ponere(j, "doubleSided",
                 json_boolean_creare(sc->piscina, VERUM));
         }
-        si (m->proiecta > 0.0f)
+        si (m->proiecta > 0.0f || m->nivalis)
         {
             JsonValor* extra = json_objectum_creare(sc->piscina);
 
-            json_objectum_ponere(extra, "projected",
-                _realis(sc, m->proiecta));
+            si (m->nivalis)
+            {
+                json_objectum_ponere(extra, "snow",
+                    _realis(sc, 1.0f));
+            }
+            si (m->proiecta > 0.0f)
+            {
+                json_objectum_ponere(extra, "projected",
+                    _realis(sc, m->proiecta));
+            }
             si (m->mixtio > 0.0f)
             {
                 json_objectum_ponere(extra, "projected_mix",

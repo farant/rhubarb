@@ -84,6 +84,8 @@ nomen structura {
                     f32 tumuli;        /* altitudo tumulorum; 0 plana */
                     i32 semen;         /* humi */
                     f32 tempus_anni;   /* [0, 4): genitor.h */
+                    f32 nix;           /* 0 .. 1: nix scaenae
+                                        * (StatuaPictrixLux.nix) */
                     f32 vacuum_x;      /* locus liber (ubi persona
                                         * incipit): res sparsae eum */
                     f32 vacuum_z;      /* vitant */

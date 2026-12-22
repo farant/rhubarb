@@ -11,7 +11,7 @@ truncus Quadrum : quadrum {
     m4 proiectio;
     f4 lux;             /* xyz ad lucem, w lux ambiens plana */
     f4 sol;             /* rgb lux solis, w vis lucis specularis */
-    f4 caelum;
+    f4 caelum;          /* rgb lux caeli, w NIX scaenae (0 .. 1) */
     f4 humus;
     f4 sursum;
     m4 umbrae_matrix;
@@ -29,7 +29,8 @@ truncus Propria : propria {
                          * mixtionis mensurarum (0 = nulla) */
     f4 tempestas;       /* x vis tempestatis materiae proiectae
                          * (0 = nulla): uv tum pondera sunt, x
-                         * expositio, y stria */
+                         * expositio, y stria; y supra 0.5:
+                         * materia NIVEM accipit */
 }
 
 textura2 imago           : 0;

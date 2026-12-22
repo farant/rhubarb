@@ -9,7 +9,7 @@
 #include <string.h>
 
 hic_manens constans character* constans LICITA_MUNDI[] = {
-    "titulus", "latus", "tumuli", "semen", "tempus", NIHIL
+    "titulus", "latus", "tumuli", "semen", "tempus", "nix", NIHIL
 };
 hic_manens constans character* constans LICITA_VACUI[] = {
     "x", "z", "radius", NIHIL
@@ -217,7 +217,9 @@ genitor_scaena_plagula_legere (
             (f32)GENITOR_SEMEN_MAXIMUM, &semen)
         || !genitor_lectio_numerus(plagula->causa, radix, "tempus",
         GENITOR_AESTAS, 0.0f,
-            3.0f, &tempus))
+            3.0f, &tempus)
+        || !genitor_lectio_numerus(plagula->causa, radix, "nix",
+            0.0f, 0.0f, 1.0f, &d->nix))
     {
         redde FALSUM;
     }

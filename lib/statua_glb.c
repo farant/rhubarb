@@ -688,6 +688,13 @@ _materiam_legere (
             }
         }
     }
+    /* extras.snow: numerus maior nihilo - materia nivem accipit */
+    si (   _numerus(json_objectum_capere(json_objectum_capere(j,
+               "extras"), "snow"), &x)
+        && x > 0.0)
+    {
+        m->nivalis = VERUM;
+    }
     /* extras.projected: latus tegulae materiae proiectae. Forma alia
      * aut numerus non positivus praeteritur (extras liberum est) */
     si (   _numerus(json_objectum_capere(json_objectum_capere(j,

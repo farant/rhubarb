@@ -227,6 +227,11 @@ nomen structura {
     b32 sine_tabulis;   /* VERUM: tabulae materiarum (relevum,
                          * asperitas, metallum, occlusio) non
                          * leguntur; numeri materiae soli valent */
+    f32 nix;            /* NIX scaenae, 0 (nulla) .. 1 (plena):
+                         * materiae nivales (StatuaMateria.nivalis)
+                         * in faciebus sursum spectantibus
+                         * albescunt; quo maior, eo arduiores
+                         * facies tegit */
 } StatuaPictrixLux;
 
 /* dies serenus */

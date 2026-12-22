@@ -208,6 +208,13 @@ _sectio_structor (
     CREDO_FALSUM (statua_structor_materiam_miscere(s, III, 4.0f));
     CREDO_FALSUM (statua_structor_materiam_miscere(NIHIL, rubra,
         4.0f));
+    /* nix: omnis materia structoris nivalis; tolli et reddi potest */
+    CREDO_VERUM (statua_structor_materia_nivalis(s, rubra, FALSUM));
+    CREDO_VERUM (statua_structor_materia_nivalis(s, I, FALSUM));
+    CREDO_VERUM (statua_structor_materia_nivalis(s, I, VERUM));
+    CREDO_FALSUM (statua_structor_materia_nivalis(s, III, VERUM));
+    CREDO_FALSUM (statua_structor_materia_nivalis(NIHIL, rubra,
+        VERUM));
     /* tempestas: materiae proiectae solum, vis in (0, 1] */
     CREDO_FALSUM (statua_structor_materiae_tempestatem(s, rubra + I,
         0.5f));
@@ -259,6 +266,10 @@ _sectio_structor (
     /* materia proiecta: tegula data, utrimque repetens */
     CREDO_F32_PROXIMUS (statua->materiae[rubra].proiecta, 2.5f,
         0.0001f);
+    /* nix: rubra sublata, I reddita, II ut creata */
+    CREDO_FALSUM (statua->materiae[rubra].nivalis);
+    CREDO_VERUM (statua->materiae[I].nivalis);
+    CREDO_VERUM (statua->materiae[II].nivalis);
     CREDO_F32_PROXIMUS (statua->materiae[rubra].mixtio, 4.5f,
         0.0001f);
     CREDO_VERUM (statua->materiae[rubra].repetit_s
@@ -2701,6 +2712,7 @@ _sectio_cautes (
      * intra) minorem quam prope oram */
     CREDO_F32_PROXIMUS (s->materiae[ZEPHYRUM].tempestas, 1.0f,
         0.001f);
+    CREDO_VERUM (s->materiae[ZEPHYRUM].nivalis);
     {
         i32 k;
         f32 expositio_summi  = -1.0f;

@@ -91,13 +91,14 @@ _sectio_lectio (
     CREDO_VERUM (d->tumuli == 1.6f);
     CREDO_AEQUALIS_S32 ((s32)d->semen, I);
     CREDO_VERUM (d->tempus_anni == (f32)GENITOR_AESTAS);
+    CREDO_VERUM (d->nix == 0.0f);
     CREDO_VERUM (d->vacuum_z == 7.0f && d->vacuum_radius == 4.0f);
     CREDO_AEQUALIS_S32 ((s32)d->regularum, ZEPHYRUM);
     CREDO_AEQUALIS_S32 ((s32)p.causa[ZEPHYRUM], ZEPHYRUM);
     /* plena */
     CREDO_VERUM (_legere(piscina,
         "<mundus titulus=\"silva\" latus=\"96\" tumuli=\"0\""
-        " semen=\"5\" tempus=\"3\">\n"
+        " semen=\"5\" tempus=\"3\" nix=\"0.5\">\n"
         "  <vacuum x=\"2\" z=\"-3\" radius=\"6\"/>\n"
         "  <res genitor=\"betula\" x=\"4\" z=\"5\" obstaculum=\"1\">\n"
         "    <par titulus=\"altitudo\" valor=\"12\"/>\n"
@@ -113,6 +114,7 @@ _sectio_lectio (
     CREDO_VERUM (d->latus == 96.0f && d->tumuli == 0.0f);
     CREDO_AEQUALIS_S32 ((s32)d->semen, V);
     CREDO_VERUM (d->tempus_anni == (f32)GENITOR_HIEMS);
+    CREDO_VERUM (d->nix == 0.5f);
     CREDO_VERUM (d->vacuum_x == 2.0f && d->vacuum_z == -3.0f
         && d->vacuum_radius == 6.0f);
     CREDO_AEQUALIS_S32 ((s32)d->regularum, II);
@@ -190,6 +192,8 @@ _sectio_recusationes (
         "<mundus titulus=\"a\" latus=\"magnus\"/>", "'latus'"));
     CREDO_VERUM (_recusata(piscina,
         "<mundus titulus=\"a\" tempus=\"4\"/>", "'tempus'"));
+    CREDO_VERUM (_recusata(piscina,
+        "<mundus titulus=\"a\" nix=\"1.5\"/>", "'nix'"));
     CREDO_VERUM (_recusata(piscina,
         "<mundus titulus=\"a\"><arbor/></mundus>", "<arbor>"));
     CREDO_VERUM (_recusata(piscina,
@@ -425,11 +429,13 @@ _sectio_repositorium (
         "genitores/scopulus/mundi/rupes.stml",
         "genitores/cautes/mundi/cautes.stml",
         "genitores/cautes/mundi/conway.stml",
+        "genitores/granitum/mundi/hiems.stml",
         NIHIL
     };
     hic_manens constans i32 RES_MINIMAE[]  = { VI, VI, VI, III, III,
         VIII,
-                                                X, III, I, III, II };
+                                                X, III, I, III, II,
+                                                    XL };
                     Piscina* piscina        = _piscina();
                         i32  k;
 

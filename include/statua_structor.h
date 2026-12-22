@@ -174,6 +174,20 @@ statua_structor_materiae_tempestatem (
                f32  vis);
 
 /*
+ * statua_structor_materia_nivalis - an materia NIVEM accipiat
+ * (StatuaMateria.nivalis). Omnis materia structoris eam accipit;
+ * hoc eam tollit (res quae nive non tegitur: flamma, lux) aut
+ * reddit.
+ *
+ * Redde: FALSUM si structor NIHIL aut materia extra fines
+ */
+b32
+statua_structor_materia_nivalis (
+    StatuaStructor* s,
+               s32  materia,
+               b32  nivalis);
+
+/*
  * statua_structor_triangulum - triangulum unum
  *
  * @intus: punctum a quo facies aversa esse debet

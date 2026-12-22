@@ -200,6 +200,8 @@ nomen structura {
                    s64  terrenum;        /* semen; -1 = nullum */
                    s64  radius;
                    s64  hora;       /* -I: non data */
+                   s64  nix;        /* centesimae; -I: non data
+                                     * (nix plagulae mundi valet) */
                    s64  dies;       /* secundae; 0: non datae */
                    i32  plaga;
     constans character* genitor;    /* scaena probationis; NIHIL:
@@ -259,6 +261,8 @@ nomen structura {
     /* clavis n: lux specularis (materiae physicae) tollitur */
                     b32 sine_nitore;
                     b32 sine_tabulis;
+    /* -nix: nix coacta (0 .. 1); negativa: nix plagulae mundi */
+                    f32 nix_coacta;
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
                     f32 aquae_altitudo;  /* soli generati */
@@ -1914,6 +1918,14 @@ _scaenam_pingere (
             lux.nitor = 0.0f;
         }
         lux.sine_tabulis = cursus->sine_tabulis;
+        si (cursus->nix_coacta >= 0.0f)
+        {
+            lux.nix = cursus->nix_coacta;
+        }
+        alioquin si (cursus->scaena && cursus->plagula_valet)
+        {
+            lux.nix = cursus->plagula.descriptio.nix;
+        }
         si (cursus->tesserae && !cursus->scaena)
         {
             lux.aqua            = 1.0f;
@@ -2174,6 +2186,8 @@ _vivere (
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
+    cursus->nix_coacta = optiones->nix >= ZEPHYRUM
+        ? (f32)optiones->nix / 100.0f : -1.0f;
     si (optiones->hora >= ZEPHYRUM || optiones->dies > ZEPHYRUM)
     {
         cursus->horologium     = VERUM;
@@ -2355,6 +2369,7 @@ _optiones_legere (
     optiones->terrenum       = -I;
     optiones->tempus         = I;
     optiones->hora           = -I;
+    optiones->nix            = -I;
     optiones->radius         = TERRENI_RADIUS;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     per (k = I; k < argc; k++)
@@ -2435,6 +2450,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM,
                 GENITOR_SEMEN_MAXIMUM, &optiones->semen);
+        }
+        alioquin si (strcmp(argv[k], "-nix") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, C,
+                &optiones->nix);
         }
         alioquin si (strcmp(argv[k], "-hora") == ZEPHYRUM)
         {

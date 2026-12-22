@@ -1989,6 +1989,77 @@ _sectio_proiecta (
     _scaenam_claudere(&s);
 }
 
+/* NIX (StatuaPictrixLux.nix). Quadratum obscurum (0.2), sol ab
+ * oculo. Erectum: nix plena nihil mutat (facies ardua). Supinatum
+ * LX gradibus (normalis sursum 0.87): materia NIVALIS albescit,
+ * non nivalis manet; nix supra I cogitur */
+interior vacuum
+_sectio_nix (
+    CredoContextus* c)
+{
+                Scaena  s;
+                Statua* q = _statuam_parare(c, I, Z_UNUM);
+         StatuaMateria* m = &q->materiae[ZEPHYRUM];
+          StatuaLocata* l;
+      StatuaPictrixLux  lux;
+          StatuaOculus  o;
+    StereometriaMatrix  motus;
+                   i32  erecta;
+                   i32  nuda;
+                   i32  nivea;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.2f, 0.2f, 0.2f);
+    m->nivalis = VERUM;
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("facies erecta nivem non accipit");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    erecta   = MEDIUM(&s);
+    lux.nix  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), erecta);
+    /* nix supra I COGITUR: aliter limen infra nihil caderet et
+     * facies erecta quoque albesceret */
+    lux.nix = 7.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), erecta);
+
+    CREDO_GRADUS("facies supina: nivalis albescit, alia manet");
+    motus    = stereometria_rotatio_x(-STEREOMETRIA_PI / 3.0f);
+    l        = _locatas(c, &q, &motus, I, FALSUM);
+    lux.nix  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    nuda     = MEDIUM(&s);
+    lux.nix  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    nivea = MEDIUM(&s);
+    imprimere("    nix: erecta %u, supina nuda %u, nivea %u\n",
+        erecta, nuda, nivea);
+    CREDO_VERUM(nuda > ZEPHYRUM && nuda < erecta);
+    CREDO_VERUM(nivea >= nuda + XL);
+    lux.nix = 7.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nivea);
+    lux.nix     = 1.0f;
+    m->nivalis  = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nuda);
+    statua_pictrix_dimittere(s.sp, q);
+    _scaenam_claudere(&s);
+}
+
 interior vacuum
 _sectio_transitus (
     CredoContextus* c)
@@ -2877,6 +2948,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },

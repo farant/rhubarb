@@ -82,6 +82,11 @@ nomen structura {
                          * infra limen est exciditur */
     b32 emissiva;       /* lucem neglegit */
     b32 bilateralis;    /* tergum quoque pingitur */
+    b32 nivalis;        /* NIVEM accipit: cum scaena nivem habet
+                         * (StatuaPictrixLux.nix) facies sursum
+                         * spectantes albescunt. Structor omnibus
+                         * materiis suis dat; exemplaria lecta
+                         * (personae) non habent nisi extras.snow */
     b32 repetit_s;      /* FALSUM = ad marginem coercetur */
     b32 repetit_t;
     b32 speculat_s;     /* repetitio speculata (repetit_ quoque

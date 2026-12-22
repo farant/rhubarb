@@ -431,6 +431,7 @@ _sectio_materiae (
     materiae[ZEPHYRUM].proiecta    = 1.5f;
     materiae[ZEPHYRUM].mixtio      = 4.5f;
     materiae[ZEPHYRUM].tempestas   = 0.25f;
+    materiae[I].nivalis            = VERUM;
     /* tractus I sine materia; nodus ultimus aqua */
     partes[I].materia               = -I;
     nodi[s.nodorum - I].signa       = STATUA_SIGNUM_AQUA
@@ -484,6 +485,9 @@ _sectio_materiae (
     CREDO_VERUM (lecta->materiae[I].mixtio == 0.0f);
     CREDO_VERUM (lecta->materiae[ZEPHYRUM].tempestas == 0.25f);
     CREDO_VERUM (lecta->materiae[I].tempestas == 0.0f);
+    CREDO_VERUM (lecta->materiae[I].nivalis);
+    CREDO_FALSUM (lecta->materiae[ZEPHYRUM].nivalis);
+    CREDO_VERUM (_continet(c, g, "\"snow\":"));
     CREDO_VERUM (lecta->materiae[I].proiecta == 0.0f);
     CREDO_FALSUM (lecta->materiae[ZEPHYRUM].repetit_s);
     CREDO_VERUM (lecta->materiae[ZEPHYRUM].repetit_t);

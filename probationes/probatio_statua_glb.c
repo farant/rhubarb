@@ -482,7 +482,8 @@ _sectio_approximata (
         "\"occlusionTexture\":{\"index\":0},\"pbrMetallicRoughness\":"
         "{\"metallicFactor\":0.5,"
         "\"metallicRoughnessTexture\":{\"index\":1}},"
-        "\"extras\":{\"projected\":4,\"projected_mix\":6,"
+        "\"extras\":{\"snow\":1,\"projected\":4,"
+        "\"projected_mix\":6,"
         "\"projected_weather\":0.75}},"
         "{\"extras\":{\"projected\":-2,\"projected_mix\":6,"
         "\"projected_weather\":0.75}}],"
@@ -502,6 +503,8 @@ _sectio_approximata (
     CREDO_F32_PROXIMUS (f.statua->materiae[I].mixtio, 0.0f,
         EPSILON);
     CREDO_F32_PROXIMUS (m->tempestas, 0.75f, EPSILON);
+    CREDO_VERUM (m->nivalis);
+    CREDO_FALSUM (f.statua->materiae[I].nivalis);
     CREDO_F32_PROXIMUS (f.statua->materiae[I].tempestas, 0.0f,
         EPSILON);
     CREDO_F32_PROXIMUS (f.statua->materiae[I].proiecta, 0.0f,
