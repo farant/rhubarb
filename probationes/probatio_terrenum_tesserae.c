@@ -794,6 +794,130 @@ _sectio_rupes (
     piscina_destruere(piscina);
 }
 
+/* rupes VESTITAE: moles una per vocatum postquam solum structum est */
+interior vacuum
+_sectio_vestitae (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae vestitae",
+        (memoriae_index)IV * MXXIV * MXXIV);
+             TerrenumRegio r = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+          TerrenumTesserae* t;
+    TerrenumTesseraeNumeri  numeri;
+      TerrenumRupesMateria  rupes;
+                     Imago  color;
+                        i8  pixela[IV * IV * IV];
+              StatuaLocata  locatae[TERRENUM_TESSERAE_MAXIMAE];
+                   Auditor  auditor;
+                       i32  k;
+                       i32  n;
+                       i32  ante;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    memset(&auditor, ZEPHYRUM, magnitudo(auditor));
+    memset(pixela, 0x80, magnitudo(pixela));
+    color.pixela    = pixela;
+    color.latitudo  = IV;
+    color.altitudo  = IV;
+    rupes.color     = &color;
+    rupes.normales  = NIHIL;
+    rupes.physica   = NIHIL;
+    rupes.tegula    = 2.0f;
+    rupes.mixtio    = 0.0f;
+
+    CREDO_GRADUS("sine signo nulla moles");
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    terrenum_tesserae_vestitum_ponere(NIHIL, VERUM);
+    (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, I);
+    }
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.vestitae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_moles_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_moles_locatas(NIHIL, locatae,
+        TERRENUM_TESSERAE_MAXIMAE), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_moles_locatas(t, NIHIL,
+        TERRENUM_TESSERAE_MAXIMAE), ZEPHYRUM);
+    terrenum_tesserae_destruere(t);
+
+    CREDO_GRADUS("cum signo: una per vocatum, solum prius");
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    terrenum_tesserae_dimissionem_ponere(t, _dimissio, &auditor);
+    terrenum_tesserae_rupem_ponere(t, &rupes);
+    terrenum_tesserae_vestitum_ponere(t, VERUM);
+    /* vocatus qui solum struit molem non struit */
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_curare(t, -35.0f, -70.0f,
+        IX), IX);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.vestitae, ZEPHYRUM);
+    ante = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_curare(t, -35.0f, -70.0f,
+            I), ZEPHYRUM);
+        terrenum_tesserae_numeri(t, &numeri);
+        CREDO_VERUM (numeri.vestitae <= ante + I);
+        ante = numeri.vestitae;
+    }
+    /* rupes alta ibi est: pleraeque tesserae molem habent, et post
+     * novem vocatus omnes temptatae sunt */
+    CREDO_VERUM (numeri.vestitae >= III);
+    CREDO_VERUM (numeri.vestitae <= IX);
+    n = terrenum_tesserae_moles_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    CREDO_AEQUALIS_I32 (n, numeri.vestitae);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_moles_locatas(t, locatae, I),
+        I);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        CREDO_VERUM (locatae[k].statua != NIHIL);
+        CREDO_VERUM (locatae[k].matrices != NIHIL);
+        CREDO_VERUM (locatae[k].sphaerae != NIHIL);
+        CREDO_VERUM (locatae[k].statua->partium >= I);
+        /* materia rupis data: tegula proiecta */
+        CREDO_AEQUALIS_I32 (locatae[k].statua->texturarum, I);
+        CREDO_VERUM (locatae[k].statua->materiae[ZEPHYRUM].proiecta
+            > 0.0f);
+    }
+    /* tesserae soli non mutatae */
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE), IX);
+
+    CREDO_GRADUS("dimissio statuam molis quoque nuntiat");
+    ante = numeri.vestitae;
+    terrenum_tesserae_destruere(t);
+    CREDO_AEQUALIS_I32 (auditor.auditae, IX + ante);
+    CREDO_AEQUALIS_I32 (auditor.sine_statua, ZEPHYRUM);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.vestitae, ZEPHYRUM);
+
+    CREDO_GRADUS("sine materia: color unus");
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    terrenum_tesserae_vestitum_ponere(t, VERUM);
+    (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, I);
+    }
+    n = terrenum_tesserae_moles_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    CREDO_VERUM (n >= III);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        CREDO_AEQUALIS_I32 (locatae[k].statua->texturarum, ZEPHYRUM);
+    }
+    terrenum_tesserae_destruere(t);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "indicem", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "structionem", _sectio_struere, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -801,6 +925,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "motum", _sectio_moveri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ordinem", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vestitas", _sectio_vestitae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

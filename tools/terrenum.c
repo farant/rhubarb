@@ -7,6 +7,7 @@
  *        terrenum -imago VIA -obliquus [-semen N] [-cx X] [-c_z Z]
  *                [-spatium U] [-gyrus G] [-declinatio G]
  *                [-passus U] [-pixela P] [-sine-rebus]
+ *                [-vestita] [-sine-solo]
  *
  *   -obliquus    prospectus obliquus desuper (oculus sine
  *                perspectiva), solo in facies planas secto, cum
@@ -16,6 +17,10 @@
  *   -gyrus       quo oculus spectat, gradus a septentrione
  *   -declinatio  gradus deorsum (ordinarium 40)
  *   -passus      latus faciei soli (ordinarium 1)
+ *   -vestita     rupes vestitae (terrenum_moles.h): moles cuiusque
+ *                tesserae pingitur; tempus structionis et numerus
+ *                triangulorum cuiusque imprimuntur
+ *   -sine-solo   solum non pingitur (moles sola)
  *
  *        terrenum -condere VOLUMEN [-titulus T] [-semen N]
  *                [-plaga P] [-latus U] [-passus U]
@@ -45,6 +50,7 @@
 #include "imago_png.h"
 #include "terrenum.h"
 #include "terrenum_statua.h"
+#include "terrenum_moles.h"
 #include "chorda.h"
 #include "volumen.h"
 #include "statua.h"
@@ -58,6 +64,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 externus constans ProvenientiaRelatio provenientia_terrenum;
 
@@ -91,6 +98,8 @@ nomen structura {
                    f32  gyrus;        /* gradus; 0 = ad septentrionem */
                    f32  declinatio;   /* gradus deorsum */
                    f32  passus;       /* latus faciei soli */
+                   b32  vestita;      /* rupes vestitae (moles) */
+                   b32  sine_solo;    /* cum -vestita: solum omissum */
 } Optiones;
 
 nomen structura {
@@ -145,6 +154,8 @@ _optiones_legere (
     o->gyrus       = 30.0f;
     o->declinatio  = 40.0f;
     o->passus      = 1.0f;
+    o->vestita     = FALSUM;
+    o->sine_solo   = FALSUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor = k + I < argc ? argv[k + I]
@@ -158,6 +169,16 @@ _optiones_legere (
         si (strcmp(argv[k], "-sine-minore") == ZEPHYRUM)
         {
             o->sine_minore = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-vestita") == ZEPHYRUM)
+        {
+            o->vestita = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-sine-solo") == ZEPHYRUM)
+        {
+            o->sine_solo = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-obliquus") == ZEPHYRUM)
@@ -1176,8 +1197,11 @@ _obliquum_pingere (
             { minima = d.y;
             }
 
-            _faciem_soli(&p, &regio, a, b, c);
-            _faciem_soli(&p, &regio, a, c, d);
+            si (!o->sine_solo)
+            {
+                _faciem_soli(&p, &regio, a, b, c);
+                _faciem_soli(&p, &regio, a, c, d);
+            }
             si (minima < regio.aqua)
             {
                 TerrenumColores col;
@@ -1192,6 +1216,134 @@ _obliquum_pingere (
                 a.y = b.y = c.y = d.y = regio.aqua;
                 _triangulum(&p, a, b, c, t);
                 _triangulum(&p, a, c, d, t);
+            }
+        }
+    }
+
+    /* rupes vestitae: moles cuiusque tesserae quae aream tangit */
+    si (o->vestita)
+    {
+        s32 t_x0 = (s32)floor((f64)(x0 / LATUS_TESSERAE));
+        s32 t_z0 = (s32)floor((f64)(z0 / LATUS_TESSERAE));
+        s32 t_x1 = (s32)floor((f64)((x0 + 2.0f * semi)
+            / LATUS_TESSERAE));
+        s32 t_z1 = (s32)floor((f64)((z0 + 2.0f * semi)
+            / LATUS_TESSERAE));
+        s32 tx;
+        s32 t_z;
+        s32 tesserae   = ZEPHYRUM;
+        s32 vestitae   = ZEPHYRUM;
+        i32 triangula  = ZEPHYRUM;
+        f64 summa_ms   = 0.0;
+        f64 maxima_ms  = 0.0;
+        /* tabula censoria: area secundum clivum faciei (erecta
+         * ultra LX gradus, obliqua XX .. LX, plana infra XX; prona
+         * deorsum spectat) et cellulae sublatae */
+        f64 areae[IV]       = { 0.0, 0.0, 0.0, 0.0 };
+        f64 erecta_angulus  = 0.0;
+        i32 remotae         = ZEPHYRUM;
+        i32 tenues          = ZEPHYRUM;
+        i32 pendentes       = ZEPHYRUM;
+
+        per (t_z = t_z0; t_z <= t_z1; t_z++)
+        {
+            per (tx = t_x0; tx <= t_x1; tx++)
+            {
+                TerrenumMolesReticulum moles;
+                               clock_t initium = clock();
+                                   f64 ms;
+                                   i32 q;
+
+                si (!terrenum_molem_struere(&regio,
+                    (f32)tx * LATUS_TESSERAE, (f32)t_z * LATUS_TESSERAE,
+                    LATUS_TESSERAE, NIHIL, piscina, &moles))
+                {
+                    fprintf(stderr, "terrenum: moles tesserae %d %d"
+                        " strui non potuit\n", (integer)tx,
+                        (integer)t_z);
+                    redde FALSUM;
+                }
+                ms = 1000.0 * (f64)(clock() - initium)
+                    / (f64)CLOCKS_PER_SEC;
+                tesserae++;
+                si (moles.triangula < I)
+                {
+                    perge;
+                }
+                vestitae++;
+                summa_ms   += ms;
+                maxima_ms  = ms > maxima_ms ? ms : maxima_ms;
+                triangula  += moles.triangula;
+                remotae    += moles.remotae;
+                tenues     += moles.tenues;
+                pendentes  += moles.pendentes;
+                printf("  tessera %d %d: %.0f ms, triangula %u,"
+                    " puncta %u, cellulae %u (prominentes %u)\n",
+                    (integer)tx, (integer)t_z, ms,
+                    (insignatus)moles.triangula,
+                    (insignatus)moles.puncta,
+                    (insignatus)moles.cellulae,
+                    (insignatus)moles.prominentes);
+                per (q = ZEPHYRUM; q < moles.triangula; q++)
+                {
+                    constans StereometriaVector* t = moles.anguli
+                        + q * III;
+                    StereometriaVector n = stereometria_crux(
+                        stereometria_subtrahere(t[I], t[ZEPHYRUM]),
+                        stereometria_subtrahere(t[II], t[ZEPHYRUM]));
+                    f64 area = 0.5 * (f64)stereometria_longitudo(n);
+                    f64 sursum = area > 1.0e-9
+                        ? (f64)n.y / (2.0 * area) : 0.0;
+
+                    si (sursum < -0.34)
+                    {
+                        areae[III] += area;
+                    }
+                    alioquin si (sursum < 0.5)
+                    {
+                        areae[ZEPHYRUM] += area;
+                        erecta_angulus += area * (90.0
+                            - asin(sursum) * 57.29578);
+                    }
+                    alioquin si (sursum < 0.94)
+                    {
+                        areae[I] += area;
+                    }
+                    alioquin
+                    {
+                        areae[II] += area;
+                    }
+
+                    _triangulum(&p,
+                        _punctum(t[ZEPHYRUM].x, t[ZEPHYRUM].y,
+                            t[ZEPHYRUM].z),
+                        _punctum(t[I].x, t[I].y, t[I].z),
+                        _punctum(t[II].x, t[II].y, t[II].z),
+                        _tinctura(150.0f, 146.0f, 140.0f));
+                }
+            }
+        }
+        printf("moles: tesserae %d, vestitae %d, triangula %u,"
+            " media %.0f ms, maxima %.0f ms\n", (integer)tesserae,
+            (integer)vestitae, (insignatus)triangula,
+            vestitae > ZEPHYRUM ? summa_ms / (f64)vestitae : 0.0,
+            maxima_ms);
+        {
+            f64 tota = areae[ZEPHYRUM] + areae[I] + areae[II]
+                + areae[III];
+
+            si (tota > 0.0)
+            {
+                printf("census: area %.0f; erecta %.0f%% (angulus"
+                    " medius %.0f), obliqua %.0f%%, plana %.0f%%,"
+                    " prona %.0f%%; sublatae: orae %u, tenues %u,"
+                    " pendentes %u\n", tota,
+                    100.0 * areae[ZEPHYRUM] / tota,
+                    areae[ZEPHYRUM] > 0.0
+                        ? erecta_angulus / areae[ZEPHYRUM] : 0.0,
+                    100.0 * areae[I] / tota, 100.0 * areae[II] / tota,
+                    100.0 * areae[III] / tota, (insignatus)remotae,
+                    (insignatus)tenues, (insignatus)pendentes);
             }
         }
     }

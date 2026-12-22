@@ -1,0 +1,27 @@
+<interrogationes unitas="terrenum_moles">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the rock cladding mesh for one chunk of generated terrain?
+    <responsum symbolum="terrenum_molem_struere TerrenumMolesReticulum terrenum_moles_forma_ordinaria" via="tools/terrenum.c">Call
+      terrenum_molem_struere(&amp;regio, x0, z0, 32, NIHIL, piscina,
+      &amp;moles). It returns triangles in world coordinates (three
+      corners each, normal pointing out) for the rock that stands
+      along the chunk's cliff faces, built from the granite joint
+      cells. A chunk without a cliff returns VERUM with no triangles.
+      Pass a TerrenumMolesForma instead of NIHIL to change how far
+      blocks stand out, how many joints open, and the grid cell.
+      bin/terrenum -obliquus -vestita draws it and prints the build
+      time and triangle count per chunk.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the cladding compute everything in world coordinates?
+    <responsum symbolum="terrenum_molem_struere">So two neighbouring
+      chunks see the same rock without reading each other: the grid
+      sits on whole world units, the joint cells are the world's, and
+      every random choice is hashed from a cell's indices and the
+      region seed. Each chunk builds a margin beyond its square and
+      returns only the triangles whose centre lies inside it.</responsum>
+  </interrogatio>
+
+</interrogationes>

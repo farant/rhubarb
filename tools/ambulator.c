@@ -10,7 +10,7 @@
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]
- *              [-initium-x X] [-initium-z Z]]
+ *              [-initium-x X] [-initium-z Z] [-vestita]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -168,7 +168,8 @@
 #define TERRENI_INITIUM      128.0f
 #define INITIUM_MAXIMUM      100000
 #define TERRENI_RADIUS       V
-#define LOCATAE_MAXIMAE      (GENITOR_SCAENA_RES_MAXIMAE + XXXII)
+/* tesserae et moles earum, deinde corpora */
+#define LOCATAE_MAXIMAE      (II * TERRENUM_TESSERAE_MAXIMAE + XXXII)
 #define SCAENAE_PISCINA      (XLVIII * MXXIV * MXXIV)
 /* tabella: margo; crux tenta post moram iterat (ms) */
 #define TABELLAE_MARGO       VIII
@@ -199,6 +200,7 @@ nomen structura {
                    b32  machina;
                    b32  machina_plana;
                    b32  sine_machina;
+                   b32  vestita;    /* rupes vestitae in terreno */
                    b32  visus_liber;
                    s64  terrenum;        /* semen; -1 = nullum */
                    s64  radius;
@@ -260,6 +262,9 @@ nomen structura {
           TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
                     s64  ms_tesserarum;   /* summa structionum */
                     s64  ms_tesserae_maximum;
+                    s64  ms_molium;
+                    s64  ms_molis_maximum;
+                    i32  moles_structae;
                     i32  tesserae_in_quadro;  /* structae inter
                                                * quadra, non initio */
            StatuaLocata locatae[LOCATAE_MAXIMAE];
@@ -322,7 +327,7 @@ usum_imprimere (vacuum)
         "                [-machina] [-machina-plana] [-sine-machina]\n"
         "                [-liber]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
-        "                 [-initium-x X] [-initium-z Z]]\n"
+        "                 [-initium-x X] [-initium-z Z] [-vestita]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
@@ -777,6 +782,8 @@ _terrenum_parare (
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
     _rupem_parare(cursus);
+    terrenum_tesserae_vestitum_ponere(cursus->tesserae,
+        optiones->vestita);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
         (f32)optiones->initium_x, (f32)optiones->initium_z, IX);
     solum = terrenum_tesserae_solum(cursus->tesserae);
@@ -1795,6 +1802,8 @@ _terrenum_curare (
     Cursus* cursus)
 {
     constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+          TerrenumTesseraeNumeri  numeri;
+                             i32  vestitae;
                              s64  ante;
                              s64  ms;
                              f32  x = 0.0f;
@@ -1805,13 +1814,28 @@ _terrenum_curare (
     {
         redde FALSUM;
     }
-    ante = fenestra_tempus_ms();
+    terrenum_tesserae_numeri(cursus->tesserae, &numeri);
+    vestitae  = numeri.vestitae;
+    ante      = fenestra_tempus_ms();
     /* pictura circa focum (tormentum: medium iactus), gressus circa
      * personam */
     si (terrenum_tesserae_curare_circa(cursus->tesserae, x, z,
         m->corpus.x, m->corpus.z, I) == ZEPHYRUM)
     {
-        redde FALSUM;
+        /* nulla tessera soli structa: fortasse moles rupis una */
+        ms = fenestra_tempus_ms() - ante;
+        terrenum_tesserae_numeri(cursus->tesserae, &numeri);
+        si (numeri.vestitae == vestitae)
+        {
+            redde FALSUM;
+        }
+        cursus->ms_molium += ms;
+        cursus->moles_structae++;
+        si (ms > cursus->ms_molis_maximum)
+        {
+            cursus->ms_molis_maximum = ms;
+        }
+        redde VERUM;
     }
     ms                     = fenestra_tempus_ms() - ante;
     cursus->ms_tesserarum  += ms;
@@ -1848,6 +1872,18 @@ _terrenum_notare (
         (insignatus longus)cursus->ms_tesserae_maximum);
     _notare(cursus, linea);
     imprimere("ambulator: %s\n", linea);
+    si (cursus->moles_structae > ZEPHYRUM)
+    {
+        sprintf(linea, "rupes vestitae: tesserae cum mole %u; moles"
+            " inter quadra structae %u, media %.0f ms, maxima %lu ms",
+            (insignatus integer)n.vestitae,
+            (insignatus integer)cursus->moles_structae,
+            (duplex)cursus->ms_molium
+                / (duplex)cursus->moles_structae,
+            (insignatus longus)cursus->ms_molis_maximum);
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
 }
 
 /* ludum et ambulatorem super tabulam iam factam struere */
@@ -1919,6 +1955,9 @@ _scaenam_pingere (
          * omittitur, corpora sequuntur */
         i32 n = terrenum_tesserae_locatas(cursus->tesserae,
             cursus->locatae, TERRENUM_TESSERAE_MAXIMAE);
+
+        n += terrenum_tesserae_moles_locatas(cursus->tesserae,
+            cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
 
         per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
         {
@@ -2441,6 +2480,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-sine-machina") == ZEPHYRUM)
         {
             optiones->sine_machina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-vestita") == ZEPHYRUM)
+        {
+            optiones->vestita = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-liber") == ZEPHYRUM)

@@ -1,6 +1,8 @@
 /* terrenum_tesserae.c - vide terrenum_tesserae.h */
 #include "terrenum_tesserae.h"
 #include "terrenum_statua.h"
+#include "terrenum_moles.h"
+#include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
@@ -22,6 +24,12 @@ nomen structura {
                    f32* altitudines;
                    f32* fundi;         /* y fundi (humi) per cellam */
                     i8* scandibilia;   /* facies praerupta: rupes */
+    /* rupes vestita (terrenum_moles.h): statua altera, NIHIL si
+     * tessera rupem non habet aut nondum temptata est */
+                   b32  moles_tentata;
+                Statua* moles;
+    StereometriaMatrix* moles_matrices;
+         StatuaSphaera* moles_sphaerae;
 } Tessera;
 
 structura TerrenumTesserae {
@@ -41,6 +49,7 @@ structura TerrenumTesserae {
                       Statua* vacuus;
         TerrenumRupesMateria  rupes;
                          b32  rupes_valet;
+                         b32  vestita;
 };
 
 s32
@@ -100,6 +109,14 @@ _dimittere (
     si (t->dimissio)
     {
         t->dimissio(t->dimissionis_ctx, q->statua);
+        si (q->moles)
+        {
+            t->dimissio(t->dimissionis_ctx, q->moles);
+        }
+    }
+    si (q->moles)
+    {
+        t->numeri.vestitae--;
     }
     piscina_destruere(q->piscina);
     memset(q, ZEPHYRUM, magnitudo(*q));
@@ -307,6 +324,104 @@ _struere (
     redde VERUM;
 }
 
+/* rupem vestitam tesserae vivae struere: reticulum (in piscina
+ * laboris) in statuam vertitur, materia rupis si data est. Tessera
+ * sine rupe aut defectus: moles NIHIL manet, nec iterum temptatur */
+#define PISCINA_MOLIS  ((memoriae_index)II * MXXIV * MXXIV)
+
+interior vacuum
+_molem_struere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    TerrenumMolesReticulum  moles;
+            StatuaStructor* structor;
+                   Piscina* labor;
+                    Statua* statua = NIHIL;
+                       s32  materia;
+                       i32  k;
+
+    q->moles_tentata = VERUM;
+    labor = piscina_generare_dynamicum("terrenum_tessera_moles",
+        PISCINA_MOLIS);
+    si (!labor)
+    {
+        redde;
+    }
+    si (   !terrenum_molem_struere(&t->regio,
+               (f32)q->tx * TERRENUM_TESSERAE_LATUS,
+               (f32)q->t_z * TERRENUM_TESSERAE_LATUS,
+               TERRENUM_TESSERAE_LATUS, NIHIL, labor, &moles)
+        || moles.triangula < I)
+    {
+        piscina_destruere(labor);
+        redde;
+    }
+    structor = statua_structor_creare(q->piscina);
+    si (   t->rupes_valet && t->rupes.color && t->rupes.color->pixela
+        && t->rupes.tegula > 0.0f)
+    {
+        materia = statua_structor_materia_texturae(structor,
+            t->rupes.color);
+        si (materia >= ZEPHYRUM)
+        {
+            si (t->rupes.normales && t->rupes.normales->pixela)
+            {
+                (vacuum)statua_structor_tabulam_normalium(structor,
+                    materia, t->rupes.normales, 1.0f);
+            }
+            si (t->rupes.physica && t->rupes.physica->pixela)
+            {
+                (vacuum)statua_structor_tabulam_physicam(structor,
+                    materia, t->rupes.physica, 1.0f);
+            }
+            (vacuum)statua_structor_materiam_proicere(structor,
+                materia, t->rupes.tegula);
+            si (t->rupes.mixtio > 1.0f)
+            {
+                (vacuum)statua_structor_materiam_miscere(structor,
+                    materia, t->rupes.mixtio);
+            }
+        }
+    }
+    alioquin
+    {
+        materia = statua_structor_materia(structor, 128.0f, 124.0f,
+            118.0f, FALSUM);
+    }
+    si (structor && materia >= ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < moles.triangula; k++)
+        {
+            constans StereometriaVector* a = moles.anguli + k * III;
+                     StereometriaVector  n = stereometria_crux(
+                         stereometria_subtrahere(a[I], a[ZEPHYRUM]),
+                         stereometria_subtrahere(a[II], a[ZEPHYRUM]));
+
+            statua_structor_triangulum(structor, materia, a[ZEPHYRUM],
+                a[I], a[II], stereometria_subtrahere(a[ZEPHYRUM], n),
+                NIHIL);
+        }
+        statua = statua_structor_finire(structor);
+    }
+    piscina_destruere(labor);
+    si (!statua)
+    {
+        redde;
+    }
+    q->moles_matrices = (StereometriaMatrix*)piscina_allocare(
+        q->piscina, ((memoriae_index)statua->nodorum + I)
+            * magnitudo(StereometriaMatrix));
+    q->moles_sphaerae = statua_sphaerae_partium(statua, q->piscina);
+    si (!q->moles_matrices || !q->moles_sphaerae)
+    {
+        redde;
+    }
+    statua_positura(statua, -I, 0.0f, q->moles_matrices);
+    q->moles = statua;
+    t->numeri.vestitae++;
+}
+
 /* fenestram gressus circa (tx, t_z) scribere si omnes tesserae eius
  * vivunt */
 interior vacuum
@@ -448,6 +563,17 @@ terrenum_tesserae_rupem_ponere (
 }
 
 vacuum
+terrenum_tesserae_vestitum_ponere (
+    TerrenumTesserae* t,
+                 b32  vestita)
+{
+    si (t)
+    {
+        t->vestita = vestita;
+    }
+}
+
+vacuum
 terrenum_tesserae_dimissionem_ponere (
             TerrenumTesserae* t,
     TerrenumTesseraeDimissio  dimissio,
@@ -529,6 +655,31 @@ terrenum_tesserae_curare_circa (
             frange;
         }
         structae++;
+    }
+    /* rupes vestita: una per vocatum, et solum cum nulla tessera
+     * soli hoc vocatu structa est (solum prius); proxima primum */
+    si (t->vestita && structae == ZEPHYRUM)
+    {
+        Tessera* optima = NIHIL;
+            s32  minima = ZEPHYRUM;
+
+        per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+        {
+            Tessera* q    = &t->tesserae[k];
+                s32  dx   = q->tx - tx;
+                s32  d_z  = q->t_z - t_z;
+
+            si (   q->vivit && !q->moles_tentata
+                && (!optima || dx * dx + d_z * d_z < minima))
+            {
+                optima = q;
+                minima = dx * dx + d_z * d_z;
+            }
+        }
+        si (optima)
+        {
+            _molem_struere(t, optima);
+        }
     }
     _fenestram_curare(t, terrenum_tesserae_index(gressus_x),
         terrenum_tesserae_index(gressus_z));
@@ -626,6 +777,37 @@ terrenum_tesserae_locatas (
         locatae[numerus].matrices  = q->matrices;
         locatae[numerus].locatio   = stereometria_identitas();
         locatae[numerus].sphaerae  = q->sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+i32
+terrenum_tesserae_moles_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE
+        && numerus < capacitas; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit || !q->moles)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = q->moles;
+        locatae[numerus].matrices  = q->moles_matrices;
+        locatae[numerus].locatio   = stereometria_identitas();
+        locatae[numerus].sphaerae  = q->moles_sphaerae;
         numerus++;
     }
     redde numerus;

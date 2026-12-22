@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1990 questions in 472 units · quomodo 1050 · quid 284 · possumne 385 · cur 271</p>
+<p class="nota">1993 questions in 473 units · quomodo 1052 · quid 284 · possumne 385 · cur 272</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -442,8 +442,9 @@
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
 <li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
+<li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
-<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">5</span></li>
+<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">6</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
 <li><a href="#testa">testa</a> <span class="nota">3</span></li>
@@ -6196,6 +6197,15 @@
 <div class="responsum">Each TerrenumFormula has TERRENUM_RUPIUM_GENERA kinds of cliff band in rupes[]. Set unda (wavelength of the band's own noise field), altitudo (height of one step), limen (-1 .. 1: higher means less plateau), ordines (how many steps) and intervallum (how far apart the steps' thresholds are: 0.2 leaves wide plateaus, 0.02 narrow ledges that pinch out into one wall). altitudo 0 or the whole entry zeroed means no cliffs of that kind. The pine biome has low ones (6 units) and tall ones (three steps of 9); the marsh has none.<br><span class="nota">symbolum <code>TerrenumRupes</code> <code>TerrenumFormula</code> <code>TERRENUM_RUPIUM_GENERA</code></span></div></li>
 </ol>
 
+<h2 id="terrenum_moles">terrenum_moles</h2>
+<p class="nota"><a href="../include/terrenum_moles.h"><code>include/terrenum_moles.h</code></a> · <a href="../lib/terrenum_moles.interrogationes.stml"><code>lib/terrenum_moles.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="terrenum_moles-1"><span class="status">quomodo</span>how do I get the rock cladding mesh for one chunk of generated terrain?
+<div class="responsum">Call terrenum_molem_struere(&amp;regio, x0, z0, 32, NIHIL, piscina, &amp;moles). It returns triangles in world coordinates (three corners each, normal pointing out) for the rock that stands along the chunk's cliff faces, built from the granite joint cells. A chunk without a cliff returns VERUM with no triangles. Pass a TerrenumMolesForma instead of NIHIL to change how far blocks stand out, how many joints open, and the grid cell. bin/terrenum -obliquus -vestita draws it and prints the build time and triangle count per chunk.<br><span class="nota">symbolum <code>terrenum_molem_struere</code> <code>TerrenumMolesReticulum</code> <code>terrenum_moles_forma_ordinaria</code> · via <a href="../tools/terrenum.c"><code>tools/terrenum.c</code></a></span></div></li>
+<li id="terrenum_moles-2"><span class="status">cur</span>why does the cladding compute everything in world coordinates?
+<div class="responsum">So two neighbouring chunks see the same rock without reading each other: the grid sits on whole world units, the joint cells are the world's, and every random choice is hashed from a cell's indices and the region seed. Each chunk builds a margin beyond its square and returns only the triangles whose centre lies inside it.<br><span class="nota">symbolum <code>terrenum_molem_struere</code></span></div></li>
+</ol>
+
 <h2 id="terrenum_statua">terrenum_statua</h2>
 <p class="nota"><a href="../include/terrenum_statua.h"><code>include/terrenum_statua.h</code></a> · <a href="../lib/terrenum_statua.interrogationes.stml"><code>lib/terrenum_statua.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6216,6 +6226,8 @@
 <div class="responsum">Fill a TerrenumRupesMateria (colour image, optional normal and physical maps, tegula = tile size in world units, mixtio = the ratio of the second, larger reading or 0) and call terrenum_tesserae_rupem_ponere(t, &amp;rupes) before the first terrenum_tesserae_curare. Chunks built afterwards give their steep faces (material XII) that tile as a projected material. The images are not copied: keep them alive as long as the store. NIHIL takes the material away again. bin/ambulator -terrenum does this with the granite tile.<br><span class="nota">symbolum <code>terrenum_tesserae_rupem_ponere</code> <code>TerrenumRupesMateria</code></span></div></li>
 <li id="terrenum_tesserae-5"><span class="status">cur</span>why can the character climb a terrain cliff but not an ordinary steep slope?
 <div class="responsum">The chunk's walk table marks a cell climbable (MundusSolum scandibilia) only where the drawn ground face rises at least TERRENUM_RUPIS_CLIVUS units per unit. Those are the same faces that are drawn as rock, so what looks like rock is what can be gripped.<br><span class="nota">symbolum <code>terrenum_tesserae_solum</code> <code>TERRENUM_RUPIS_CLIVUS</code></span></div></li>
+<li id="terrenum_tesserae-6"><span class="status">quomodo</span>how do I get the clad rock (blocks standing on the cliffs) drawn in the endless terrain?
+<div class="responsum">Call terrenum_tesserae_vestitum_ponere(t, VERUM) after creating the store. Each call of terrenum_tesserae_curare that built no ground chunk then builds the rock of ONE live chunk, nearest first (it takes about 0.2 s, so one per frame). Ask for the rock models with terrenum_tesserae_moles_locatas and draw them after the ground models. The release listener is called for a rock model too. The walk table does not know the rock yet. In the walker: option -vestita.<br><span class="nota">symbolum <code>terrenum_tesserae_vestitum_ponere</code> <code>terrenum_tesserae_moles_locatas</code></span></div></li>
 </ol>
 
 <h2 id="tessellatio">tessellatio</h2>

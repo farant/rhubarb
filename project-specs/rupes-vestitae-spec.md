@@ -6,7 +6,16 @@ granite?"; on three ways to do it (material only, placed pieces, rock
 mesh in place of the ground face): "yes, i think #3/taking advantage
 of our volumes is what i would imagine".*
 
-**Status: PROPOSED 2026-12-22. Nothing is built.** Section VIII lists
+**Status: step 1 of section VI BUILT 2026-12-22 (mesh in the picture
+tool only: `terrenum_moles.h`, `bin/terrenum -obliquus -vestita`;
+numbers and finds in lib/terrenum_moles.worklog.md). Steps 2-6 not
+built.** Same day, still inside step 1: joints offset per layer,
+lean, worn brink, thin plates removed, scorecard (worklog). A FIRST LOOK
+in the walker exists (option `-vestita`: one chunk per frame, walk
+table unchanged); it is not steps 2-3 done. Measured in step 1: about 250 ms and 9.5 thousand triangles
+per chunk with rock (worst 680 ms, 34 thousand), against about 12 ms
+for today's ground-only chunk, so step 3 needs the build off the
+frame and step 6 (savings) matters. Originally: PROPOSED 2026-12-22. Section VIII lists
 what is not verified.
 
 Depends on: cliff bands (`terrenum-spec.md` VIII-b, built), the volume

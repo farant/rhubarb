@@ -63,4 +63,17 @@
       gripped.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the clad rock (blocks standing on the cliffs) drawn in the endless terrain?
+    <responsum symbolum="terrenum_tesserae_vestitum_ponere terrenum_tesserae_moles_locatas">Call
+      terrenum_tesserae_vestitum_ponere(t, VERUM) after creating the
+      store. Each call of terrenum_tesserae_curare that built no
+      ground chunk then builds the rock of ONE live chunk, nearest
+      first (it takes about 0.2 s, so one per frame). Ask for the
+      rock models with terrenum_tesserae_moles_locatas and draw them
+      after the ground models. The release listener is called for a
+      rock model too. The walk table does not know the rock yet. In
+      the walker: option -vestita.</responsum>
+  </interrogatio>
+
 </interrogationes>

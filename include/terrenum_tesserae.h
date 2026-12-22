@@ -64,6 +64,7 @@ nomen structura {
     i32 structae;    /* ab initio */
     i32 dimissae;    /* ab initio */
     i32 fenestrae;   /* quotiens fenestra gressus scripta est */
+    i32 vestitae;    /* tesserae vivae quae molem rupis habent */
 } TerrenumTesseraeNumeri;
 
 /*
@@ -100,6 +101,24 @@ vacuum
 terrenum_tesserae_rupem_ponere (
                  TerrenumTesserae* t,
     constans TerrenumRupesMateria* rupes);
+
+/*
+ * terrenum_tesserae_vestitum_ponere - rupes VESTITAE (terrenum_moles.h)
+ *
+ * Cum VERUM, terrenum_tesserae_curare quoque vocatu quo nullam
+ * tesseram soli struxit UNI tesserae vivae (proximae primum) molem
+ * rupis struit: statuam alteram, materia rupis (terrenum_tesserae_
+ * rupem_ponere) si data est. Structio lenta est (centena
+ * millisecunda): una per quadrum. Tessera sine rupe molem non habet.
+ * Dimissio pro statua molis quoque vocatur.
+ *
+ * NONDUM: tabula gressus molem nescit (corpus per eam transit et
+ * parietem soli post eam scandit).
+ */
+vacuum
+terrenum_tesserae_vestitum_ponere (
+    TerrenumTesserae* t,
+                 b32  vestita);
 
 /* dimissio NIHIL: nemo audit */
 vacuum
@@ -182,6 +201,14 @@ terrenum_tesserae_solum (
  */
 i32
 terrenum_tesserae_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/* moles rupium tesserarum vivarum ut locatae, ut
+ * terrenum_tesserae_locatas; Redde: numerus scriptarum */
+i32
+terrenum_tesserae_moles_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,
                           i32  capacitas);
