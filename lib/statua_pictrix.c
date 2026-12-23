@@ -1638,7 +1638,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* marginum umbra: nulla */
         { 0.0f, 0.0f },             /* ventus: nullus */
         0.0f,                       /* venti unda: ordinaria */
-        0.0f                        /* venti celeritas: ordinaria */
+        0.0f,                        /* venti celeritas: ordinaria */
+        0.0f                        /* via lactea: nulla */
     };
 
     redde ORDINARIA;
@@ -1882,6 +1883,8 @@ statua_pictrix_scaenam_pingere (
         _tria_ponere(sp->propria_caeli.lux_solis, l.discus, 0.0f);
     }
     sp->propria_caeli.nox[0] = l.stellae;
+    sp->propria_caeli.nox[1] = l.via_lactea
+        > 0.0f ? l.via_lactea : 0.0f;
     _gyrum_stellarum(&sp->propria_caeli, &l);
     _tria_ponere(sp->propria_caeli.zenith, l.zenith, 0.0f);
     _tria_ponere(sp->propria_caeli.horizon, l.horizon, 0.0f);

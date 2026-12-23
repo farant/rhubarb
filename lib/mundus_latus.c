@@ -785,6 +785,15 @@ oculum_ponere (
             t->origo_z + d_z * 0.5f), &situs, &m->oculus);
     }
     situs.inclinatio = m->oculi_inclinatio;
+    /* distantia lenita; sub minima mundus_oculum_ponere ipse oculum
+     * supra superficiem tollit, ergo non infra eam traditur */
+    si (   m->oculi_distantia > 0.0f
+        && m->oculi_distantia < situs.distantia)
+    {
+        situs.distantia = m->oculi_distantia
+            > MUNDUS_OCULI_DISTANTIA_MINIMA ? m->oculi_distantia
+            : MUNDUS_OCULI_DISTANTIA_MINIMA;
+    }
     redde mundus_oculum_ponere(&m->mundus, ZEPHYRUM,
         m->forma.altitudo, &situs, &m->oculus);
 }
@@ -1065,6 +1074,33 @@ verti_iubetur (
     }
     versionem_legere(m, &dextrorsum, &sursum);
     redde dextrorsum != 0.0f || sursum != 0.0f;
+}
+
+/* distantiam oculi per 'secundae' lenire: quantum linea plena libera
+ * sit quaeritur; propius statim, longius leniter */
+interior vacuum
+oculi_distantiam_curare (
+    MundusLatusMontatio* m,
+                    f32  secundae)
+{
+    MundusOculiSitus situs = mundus_oculi_situs(m->oculi_gyrus);
+                 f32 libera;
+
+    situs.inclinatio  = m->oculi_inclinatio;
+    libera            = mundus_oculi_distantia_libera(&m->mundus,
+        ZEPHYRUM, m->forma.altitudo, &situs);
+    si (!(libera > 0.0f))
+    {
+        /* nihil liberum (aut mundus nondum paratus): linea plena;
+         * mundus_oculum_ponere ipse providet */
+        libera = situs.distantia;
+    }
+    si (!(m->oculi_distantia > 0.0f))
+    {
+        m->oculi_distantia = libera;
+    }
+    m->oculi_distantia = mundus_oculi_distantiam_lenire(
+        m->oculi_distantia, libera, secundae);
 }
 
 /* oculum liberum per 'secundae' vertere */
@@ -1665,6 +1701,8 @@ mundus_latus_pulsare (
             {
                 /* oculus ANTE intentum: W ad oculum huius quadri */
                 oculum_vertere(m, spatium > C ? 0.1f
+                    : (f32)spatium / 1000.0f);
+                oculi_distantiam_curare(m, spatium > C ? 0.1f
                     : (f32)spatium / 1000.0f);
                 tormentum_curare(m, spatium > C ? 0.1f
                     : (f32)spatium / 1000.0f);

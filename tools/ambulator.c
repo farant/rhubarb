@@ -12,7 +12,8 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-operarii N] [-oves N] [-acies N]
- *              [-gramen N] [-gramen-densitas N] [-ventus N]]
+ *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]]\n"
+        "                [-suspicere GRADUS
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -264,6 +265,12 @@ nomen structura {
                                      * quadratam; 0 ordinaria */
                    s64 ventus;      /* -ventus: vis venti in
                                      * centesimis unitatis, 0 nullus */
+                   s64 lactea;      /* -lactea: vis viae lacteae in
+                                     * centesimis, C ordinaria */
+                   s64 suspicere;   /* -suspicere: gradus; oculus
+                                     * supra arbores levatur et
+                                     * sursum spectat (imagines
+                                     * caeli); 0: non */
                    b32 visus_liber;
                    s64 terrenum;        /* semen; -1 = nullum */
                    s64 radius;
@@ -351,6 +358,8 @@ nomen structura {
     /* clavis n: lux specularis (materiae physicae) tollitur */
                     i32  acies;           /* ACIES_* (clavis f) */
                     f32  ventus;          /* vis venti, unitates */
+                    f32  lactea;          /* vis viae lacteae */
+                    f32  suspicere;       /* gradus, 0: non */
      constans character* ficta;          /* -ficta aut NIHIL */
                     b32  ficta_conexa;
                     s64  ficta_initium;  /* ms quadri primi */
@@ -423,7 +432,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
         "                 [-gramen N] [-gramen-densitas N]"
-        " [-ventus N]]\n"
+        " [-ventus N] [-lactea N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
@@ -2753,8 +2762,14 @@ _scaenam_pingere (
                 - cursus->initium_ms) / 1000.0);
             /* ventus ab occidente et paulum a septentrione, idem
              * ubique (postea: ex tempestate) */
-            lux.ventus[0] = 0.8f * cursus->ventus;
-            lux.ventus[1] = 0.6f * cursus->ventus;
+            lux.ventus[0]   = 0.8f * cursus->ventus;
+            lux.ventus[1]   = 0.6f * cursus->ventus;
+            lux.via_lactea  *= cursus->lactea;
+        }
+        si (cursus->suspicere > 0.0f)
+        {
+            scaena.oculus.locus.y     += 30.0f;
+            scaena.oculus.inclinatio  = -cursus->suspicere;
         }
         si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
             scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
@@ -3102,6 +3117,8 @@ _vivere (
     }
     cursus->acies            = (i32)optiones->acies;
     cursus->ventus           = (f32)optiones->ventus / 100.0f;
+    cursus->lactea           = (f32)optiones->lactea / 100.0f;
+    cursus->suspicere        = (f32)optiones->suspicere;
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
     cursus->ficta            = optiones->ficta;
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
@@ -3304,6 +3321,7 @@ _optiones_legere (
     optiones->oves           = I;
     optiones->gramen         = II;
     optiones->ventus         = XVI;
+    optiones->lactea         = C;
     optiones->acies          = ACIES_EXEMPLAR;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
@@ -3430,6 +3448,16 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, V,
                 &optiones->gramen);
+        }
+        alioquin si (strcmp(argv[k], "-suspicere") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XC,
+                &optiones->suspicere);
+        }
+        alioquin si (strcmp(argv[k], "-lactea") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, M,
+                &optiones->lactea);
         }
         alioquin si (strcmp(argv[k], "-ventus") == ZEPHYRUM)
         {

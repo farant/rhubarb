@@ -2543,6 +2543,80 @@ _sectio_transitus (
         lux.stellarum_gyrus     = 0.0f;
     }
 
+    /* VIA LACTEA: fascia lucis tenuis in caelo stellarum. Vis 0
+     * (et negativa): pictura eadem ac sine ea. Vis I: multo plura
+     * pixela non nigra (nubes), nihil nimis clarum; vis maior
+     * clarior. Sine vi stellarum nulla; sub horizonte nulla; cum
+     * caelo gyrat (procul a fascia pauciora pixela non nigra) */
+    CREDO_GRADUS("via lactea: fascia tenuis, cum stellis");
+    {
+        i32 sine;
+        i32 sine_pixela;
+        i32 cum_pixela;
+        i32 cum_clara;
+
+        o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -60.0f);
+        o.illuminatum  = VERUM;
+        o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+        lux.stellae    = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        sine            = _nota_visus(&s);
+        sine_pixela     = _lucida(&s, I);
+        lux.via_lactea  = -3.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), sine);
+        lux.via_lactea = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        cum_pixela  = _lucida(&s, I);
+        cum_clara   = _lucida(&s, XVI);
+        imprimere("    via lactea: non nigra %u (sine ea %u) ex %u,"
+            " supra XVI %u, supra C %u\n", cum_pixela, sine_pixela,
+            LATA * ALTA, cum_clara, _lucida(&s, C));
+        CREDO_VERUM(_nota_visus(&s) != sine);
+        CREDO_VERUM(cum_pixela > sine_pixela * IV);
+        CREDO_VERUM(cum_pixela > LATA * ALTA / X);
+        /* tenuis: nubes ipsa numquam clara */
+        CREDO_VERUM(_lucida(&s, C) < LATA * ALTA / C);
+        lux.via_lactea = 3.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        imprimere("    via lactea vi III: supra XVI %u\n",
+            _lucida(&s, XVI));
+        CREDO_VERUM(_lucida(&s, XVI) > cum_clara);
+        /* sine vi stellarum nulla */
+        lux.via_lactea  = 1.0f;
+        lux.stellae     = 0.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_lucida(&s, I), ZEPHYRUM);
+        /* sub horizonte nulla */
+        lux.stellae    = 1.0f;
+        o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 60.0f);
+        o.illuminatum  = VERUM;
+        o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_lucida(&s, I), ZEPHYRUM);
+        /* cum caelo gyrat: quadrans circa axem x fasciam ex visu
+         * tollit */
+        o = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -60.0f);
+        o.illuminatum = VERUM;
+        o.lux = stereometria_vector(0.0f, 0.0f, -1.0f);
+        lux.stellarum_axis[ZEPHYRUM] = 1.0f;
+        lux.stellarum_gyrus = 1.5707963f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        imprimere("    via lactea gyrata: non nigra %u\n",
+            _lucida(&s, I));
+        CREDO_VERUM(_lucida(&s, I) < cum_pixela / II);
+        lux.stellarum_axis[ZEPHYRUM]  = 0.0f;
+        lux.stellarum_gyrus           = 0.0f;
+        lux.via_lactea                = 0.0f;
+    }
+
     /* ACIES: caelum stellarum (profunditas infinita) materia
      * hebetudinis est. Radius 0: pictura eadem quidquid cetera
      * dicunt. Acies prope: stellae in discos diffunduntur (pauciora

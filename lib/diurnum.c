@@ -195,6 +195,8 @@ diurnum_status (
         + (supra.expositio - infra.expositio) * t;
     d.lux.stellae   = infra.stellae
         + (supra.stellae - infra.stellae) * t;
+    /* via lactea semper adest; vis stellarum eam die exstinguit */
+    d.lux.via_lactea = 1.0f;
     /* stellae cum sole gyrant: axis viae solis (oriens x viam), et
      * angulus idem */
     d.lux.stellarum_axis[0]   = 0.0f;

@@ -270,6 +270,11 @@ nomen structura {
                              * non positiva: 14 */
     f32 venti_celeritas;    /* celeritas flatuum, unitates per
                              * secundam; non positiva: 5 */
+    f32 via_lactea;         /* vis VIAE LACTEAE in caelo picto (fascia
+                             * lucis tenuis et stellae parvae, cum
+                             * stellis gyrans; per 'stellae'
+                             * multiplicatur): I ordinaria;
+                             * ZEPHYRUM: nulla, pictura eadem */
 } StatuaPictrixLux;
 
 /* dies serenus */

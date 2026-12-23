@@ -3,7 +3,13 @@
  * eius; stellae supra horizontem, caelo gyranti affixae (gyrus_x,
  * gyrus_y, gyrus_z: ordines matricis quae radium mundi in caelum
  * stellarum vertit; matrix identitatis: mundo affixae).
- * dexter, sursum, ante: axes oculi in mundo. */
+ * dexter, sursum, ante: axes oculi in mundo.
+ *
+ * VIA LACTEA (nox.y vis, 0: nulla): fascia lucis tenuis secundum
+ * circulum magnum caeli STELLARUM (cum stellis gyrat): nubes
+ * strepitus trium mensurarum, clarior et latior ad "centrum", cum
+ * fissura obscura secundum medium; et stellae parvae densiores in
+ * ea. Vis stellarum (nox.x) eam quoque regit: die non videtur. */
 
 includere "triangulum.umbrator"
 
@@ -15,7 +21,7 @@ truncus Caelum : propria {
     f4 lux_solis;
     f4 zenith;
     f4 horizon;
-    f4 nox;             /* x vis stellarum */
+    f4 nox;             /* x vis stellarum, y vis viae lacteae */
     f4 gyrus_x;         /* caelum stellarum: ordines matricis */
     f4 gyrus_y;
     f4 gyrus_z;
@@ -48,6 +54,67 @@ f32 stella (f3 radius)
         * (0.35 + 0.65 * (sors - 0.94) / 0.06);
 }
 
+/* strepitus lenis in [0, 1): sortes octo angulorum cellae mixtae */
+f32 strepitus (f3 p)
+{
+    f3 i = pavimentum(p);
+    f3 f = p - i;
+
+    f = f * f * (3.0 - 2.0 * f);
+    redde misce(
+        misce(misce(sors_cellae(i), sors_cellae(i + f3(1.0, 0.0, 0.0)),
+                f.x),
+            misce(sors_cellae(i + f3(0.0, 1.0, 0.0)),
+                sors_cellae(i + f3(1.0, 1.0, 0.0)), f.x), f.y),
+        misce(misce(sors_cellae(i + f3(0.0, 0.0, 1.0)),
+                sors_cellae(i + f3(1.0, 0.0, 1.0)), f.x),
+            misce(sors_cellae(i + f3(0.0, 1.0, 1.0)),
+                sors_cellae(i + f3(1.0, 1.0, 1.0)), f.x), f.y),
+        f.z);
+}
+
+/* stella parva in cella densa; 'copia' (0 .. 1) quota pars cellarum
+ * stellam habeat */
+f32 stella_parva (f3 radius, f32 copia)
+{
+    f3  q = radius * 240.0;
+    f3  cella = pavimentum(q);
+    f32 sors = sors_cellae(cella + 17.0);
+    f32 d = mensura(q - cella - 0.5);
+    f32 punctum = satura(1.0 - d * 2.6);
+
+    redde limen(1.0 - copia, sors) * punctum * punctum
+        * (0.25 + 0.75 * sors_cellae(cella + 41.0));
+}
+
+/* via lactea in directione s caeli stellarum: rgb lux nubis, a
+ * copia stellarum parvarum */
+f4 via_lactea (f3 s)
+{
+    /* polus fasciae et directio centri (in plano fasciae) */
+    f3  polus = f3(0.3746, 0.5148, 0.7711);
+    f3  centrum = f3(-0.8994, 0.0, 0.4370);
+    f32 ad_centrum = 0.5 + 0.5 * scalare(s, centrum);
+    f32 nubes = 0.50 * strepitus(s * 5.0 + 3.7)
+        + 0.30 * strepitus(s * 11.0 + 9.1)
+        + 0.20 * strepitus(s * 23.0 + 1.3);
+    f32 latitudo = 0.085 + 0.085 * ad_centrum * ad_centrum;
+    f32 h = scalare(s, polus) + 0.045 * (nubes - 0.5);
+    f32 forma = potentia(2.718, -(h * h) / (latitudo * latitudo));
+    f32 fissura = satura(1.0 - absolutum(h - 0.012
+            + 0.13 * (strepitus(s * 6.0 + 5.5) - 0.5)
+            + 0.05 * (strepitus(s * 17.0 + 2.9) - 0.5))
+        / (0.016 + 0.034 * strepitus(s * 4.0 + 6.1)))
+        * satura(strepitus(s * 3.0 + 8.2) * 2.4 - 0.5);
+    f32 lux = forma * (0.12 + 0.88 * nubes * nubes * 1.6)
+        * (0.35 + 0.65 * ad_centrum * ad_centrum)
+        * (1.0 - 0.75 * fissura);
+
+    redde f4(misce(f3(0.55, 0.64, 0.85), f3(0.90, 0.80, 0.66),
+            ad_centrum * ad_centrum) * lux,
+        forma * (1.0 - 0.6 * fissura));
+}
+
 pixelum f4 pixela (Vertex v)
 {
     f2  p = f2(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0);
@@ -58,15 +125,29 @@ pixelum f4 pixela (Vertex v)
     f3  c = misce(propria.horizon.rgb, propria.zenith.rgb,
         potentia(maximum(altum, 0.0001), 0.45));
     f32 ad_solem = maximum(scalare(radius, propria.sol.xyz), 0.0);
+    f3  s = f3(scalare(radius, propria.gyrus_x.xyz),
+        scalare(radius, propria.gyrus_y.xyz),
+        scalare(radius, propria.gyrus_z.xyz));
+    f4  lactea;
 
     c = misce(c, propria.horizon.rgb * 0.45, satura(-radius.y * 6.0));
     c += propria.lux_solis.rgb
         * (potentia(maximum(ad_solem, 0.0001), 3000.0) * 4.0
         + potentia(maximum(ad_solem, 0.0001), 24.0) * 0.06);
     c += f3(0.80, 0.88, 1.00)
-        * (stella(f3(scalare(radius, propria.gyrus_x.xyz),
-                scalare(radius, propria.gyrus_y.xyz),
-                scalare(radius, propria.gyrus_z.xyz)))
-            * propria.nox.x * satura(radius.y * 6.0));
+        * (stella(s) * propria.nox.x * satura(radius.y * 6.0));
+    si (propria.nox.x * propria.nox.y > 0.0)
+    {
+        si (radius.y > 0.0)
+        {
+            lactea = via_lactea(s);
+            c += (lactea.rgb * 0.11
+                    + f3(0.80, 0.88, 1.00)
+                        * (stella_parva(s, 0.012 + 0.10 * lactea.a)
+                            * 0.9))
+                * (propria.nox.x * propria.nox.y
+                    * satura(radius.y * 3.5));
+        }
+    }
     redde f4(c, 1.0);
 }

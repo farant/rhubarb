@@ -257,6 +257,9 @@ nomen structura {
                                          * visus fixus solus */
                      f32 oculi_gyrus;
                      f32 oculi_inclinatio;
+                     f32 oculi_distantia;   /* lenita: impedimentum
+                                             * statim intro trahit,
+                                             * leniter foras redit */
                      b32 versae[IV];   /* sagittae tentae (index ut
                                          * claves ambulandi) */
                      f32 versio_dextrorsum;  /* a vocante data */

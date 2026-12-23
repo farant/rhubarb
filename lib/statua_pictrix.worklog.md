@@ -781,3 +781,33 @@ fine and the renderer reported no errors either time.
 Not done: culling spheres do not grow with the sway (a tree top at
 the very edge of the view could be culled a moment early); the CPU
 picture tools and the flat path ignore wind.
+
+## 2026-12-23 - Milky Way band in the sky pass
+
+Fran: "it might be cool to add some kind of "milky way" band to the
+night sky. wouldn't want to be so bright that it's distracting"; on the
+pictures at two strengths: "i think we can definitely go for more like
+strength 200" (so the built-in factors were doubled and 1.0 is that
+look).
+
+- `StatuaPictrixLux.via_lactea` (0: none, picture unchanged; 1: the
+  agreed look), sent as `nox.y` of the sky block. It is multiplied by
+  the star strength, so the day cycle fades it with the stars;
+  `diurnum` sets it to 1 always. Walker: `-lactea N` in hundredths.
+- All in `caelum.umbrator`, in the ROTATING star frame (same `gyrus`
+  rows as the stars), so the band turns with the sky. A great circle
+  with a fixed pole; a "centre" direction in the band plane makes one
+  side wider, brighter and warmer. Glow = gaussian across the band x
+  three octaves of value noise (squared, so it is patchy); a dark lane
+  near the middle wanders by two noise terms and has varying width and
+  presence; a second, denser grid of small stars whose share of filled
+  cells rises inside the band.
+- Cost: sky pass measured 0.72 ms at 1920 x 1080 looking at the band
+  (Fran's walker was running too, so treat as rough). The band code is
+  skipped by a branch when strength is 0 or the pixel is below the
+  horizon.
+- Walker `-suspicere GRADUS`: lifts the capture camera 30 units and
+  looks up, for sky pictures (trees hid the sky from the ground).
+- Not done: no moon; band does not reflect in water (the water pass
+  has its own sky colour); value noise is lattice-aligned if you look
+  for it; brightness is not tied to moonlight.

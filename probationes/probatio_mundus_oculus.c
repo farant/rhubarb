@@ -234,26 +234,109 @@ _sectio_ponere (
     s.distantia = MUNDUS_OCULI_DISTANTIA;
 
     /* solum impedit: inclinatio -X (sursum spectat), linea retro
-     * descendit: y = 1.5 - d * sin 10 < 0.5 ultra d = 5.76; punctum
-     * liberum ultimum d = 5.75 */
+     * descendit: y = 1.5 - d * sin 10 < 0.5 ultra d = 5.7588; locus
+     * impedimenti per bisectionem quaeritur: liberum ultimum intra
+     * 4 mm citra eum */
     s.inclinatio = -10.0f;
     CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f, &s,
         &o));
-    CREDO_F32_PROXIMUS (o.locus.y, 1.5f - 5.75f * 0.173648f, 0.001f);
-    CREDO_F32_PROXIMUS (o.locus.z, 20.0f - 5.75f * 0.984808f, 0.001f);
+    CREDO_F32_PROXIMUS (o.locus.y, 1.5f - 5.757f * 0.173648f, 0.002f);
+    CREDO_F32_PROXIMUS (o.locus.z, 20.0f - 5.757f * 0.984808f, 0.004f);
+    CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+        ZEPHYRUM, 2.0f, &s), 5.757f, 0.003f);
+    CREDO_VERUM (mundus_oculi_distantia_libera(&t->mundus, ZEPHYRUM,
+        2.0f, &s) <= 5.7588f);
     CREDO_F32_PROXIMUS (o.inclinatio, -10.0f, 0.0001f);
     CREDO_VERUM (o.locus.y >= MUNDUS_OCULI_SUPRA_SOLUM);
     _scopus_in_medio(c, &o, 20.0f, 1.5f, 20.0f);
 
     /* moles impedit: gyrus 0 ad -z spectat, oculus ad +z retro, moles
-     * a z = 22. z = 20 + d * cos 18 >= 22 ultra d = 2.10; liberum
-     * ultimum d = II (distantia minima ipsa) */
+     * a z = 22. z = 20 + d * cos 18 >= 22 ultra d = 2.1029; liberum
+     * ultimum intra 4 mm citra (supra distantiam minimam) */
     s = mundus_oculi_situs(0.0f);
     CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f, &s,
         &o));
-    CREDO_F32_PROXIMUS (o.locus.z, 20.0f + 2.0f * 0.951057f, 0.001f);
-    CREDO_F32_PROXIMUS (o.locus.y, 1.5f + 2.0f * 0.309017f, 0.001f);
+    CREDO_F32_PROXIMUS (o.locus.z, 20.0f + 2.101f * 0.951057f, 0.004f);
+    CREDO_F32_PROXIMUS (o.locus.y, 1.5f + 2.101f * 0.309017f, 0.002f);
+    CREDO_VERUM (o.locus.z < 22.0f);
     CREDO_F32_PROXIMUS (o.inclinatio, 18.0f, 0.0001f);
+
+    /* DISTANTIA LIBERA: nihil impedit: distantia plena; argumenta
+     * prava: 0. Corpus paulatim ad molem it: distantia libera
+     * paulatim decrescit, numquam gradatim salit (ante bisectionem
+     * saltus 0.25 erant) */
+    {
+        MundusOculiSitus liber = mundus_oculi_situs(180.0f);
+                     f32 prior;
+                     f32 nunc;
+                     f32 saltus = 0.0f;
+                     i32 k;
+
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, &liber), MUNDUS_OCULI_DISTANTIA, 0.0001f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(NIHIL,
+            ZEPHYRUM, 2.0f, &liber), 0.0f, 0.0001f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            I, 2.0f, &liber), 0.0f, 0.0001f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, NIHIL), 0.0f, 0.0001f);
+        liber.distantia = 0.0f;
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, &liber), 0.0f, 0.0001f);
+        prior = mundus_oculi_distantia_libera(&t->mundus, ZEPHYRUM,
+            2.0f, &s);
+        per (k = I; k <= L; k++)
+        {
+            CREDO_VERUM (mundus_corpus_ponere(&t->mundus, &t->corpus,
+                20.0f, 20.0f + (f32)k * 0.01f));
+            nunc = mundus_oculi_distantia_libera(&t->mundus, ZEPHYRUM,
+                2.0f, &s);
+            si (prior - nunc > saltus)
+            {
+                saltus = prior - nunc;
+            }
+            CREDO_VERUM (nunc <= prior + 0.005f);
+            prior = nunc;
+        }
+        imprimere("    distantia libera: saltus maximus %.4f per"
+            " gradum corporis 0.01\n", (f64)saltus);
+        CREDO_VERUM (saltus < 0.02f);
+        CREDO_F32_PROXIMUS (prior, 1.5f / 0.951057f, 0.006f);
+        CREDO_VERUM (mundus_corpus_ponere(&t->mundus, &t->corpus,
+            20.0f, 20.0f));
+    }
+
+    /* LENITIO: propius statim; longius leniter, numquam ultra
+     * liberam; post tempus REDITUS circa 63 centesimas itineris;
+     * tempus non positivum: manet; multis quadris ad liberam venit */
+    {
+        f32 d;
+        i32 k;
+
+        CREDO_F32_PROXIMUS (mundus_oculi_distantiam_lenire(7.0f, 3.0f,
+            0.016f), 3.0f, 0.0001f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantiam_lenire(3.0f, 3.0f,
+            0.016f), 3.0f, 0.0001f);
+        d = mundus_oculi_distantiam_lenire(3.0f, 7.0f, 0.016f);
+        CREDO_VERUM (d > 3.0f);
+        CREDO_VERUM (d < 3.4f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantiam_lenire(3.0f, 7.0f,
+            MUNDUS_OCULI_REDITUS), 3.0f + 4.0f * 0.632121f, 0.001f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantiam_lenire(3.0f, 7.0f,
+            0.0f), 3.0f, 0.0001f);
+        CREDO_F32_PROXIMUS (mundus_oculi_distantiam_lenire(3.0f, 7.0f,
+            -1.0f), 3.0f, 0.0001f);
+        d = 3.0f;
+        per (k = ZEPHYRUM; k < CC; k++)
+        {
+            f32 novum = mundus_oculi_distantiam_lenire(d, 7.0f, 0.016f);
+
+            CREDO_VERUM (novum >= d);
+            CREDO_VERUM (novum <= 7.0f);
+            d = novum;
+        }
+        CREDO_F32_PROXIMUS (d, 7.0f, 0.01f);
+    }
 
     /* corpus propius moli (z = 21): liberum ultimum d = I, minus
      * quam minima. Oculus ad d = II manet (z = 22.90, in mole), ad
