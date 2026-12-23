@@ -20,6 +20,12 @@ OFF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RADIX_DIR="$(cd "$OFF_DIR/.." && pwd)"
 BUILD_DIR="$OFF_DIR/build"
 
+# WINDOWS (officina M6 II.7a): fork, alarm et signa ibi desunt -
+# programma ut proles interpretis currit (cursor_windows.sh)
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) exec "$OFF_DIR/cursor_windows.sh" "$@" ;;
+esac
+
 CELER=0
 if [ "${1:-}" = "-celer" ]; then
     CELER=1

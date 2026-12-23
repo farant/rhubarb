@@ -8402,3 +8402,31 @@ suites) will find almost nothing to run on Windows; it becomes a
 count of what the later plan would unlock. Detail:
 silva/fontes/silva_lexicon_hospitis.worklog.md and
 officina/fontes/officina_demissio.worklog.md.
+
+## 2026-12-23 - M6 II.7a: a program as a child, the tools on Windows
+
+INTENTIO: something on Windows that can be handed a C file and run
+it, with a crash and a hang reported by name and without fork, alarm
+or signals (plan-2 Task 7, decision D5). Fran's word after the
+measurement: split the task (7a the mechanism and the runner, 7b the
+suites that are red there); on Windows the cursor runs a program
+alone, no sweep; three suites and the vindex tool are omitted by name.
+
+RELATIO: `interpretare -cursus <via>...` starts itself once per
+program through lib/processus; the parent holds the time limit and
+reads a crash from the child's end. The parent side is
+officina/instrumenta/proles_custodita, host neutral, so the Mac gates
+run what Windows runs. New suite probatio_officina_proles (red first
+on the Mac, 16 of 31 checks): pass, bad exit, a real crash of the
+interpreter followed by a program that still runs, an endless loop
+under a 2 s limit, a missing file. On the Alienware: `RUINA (exceptio
+0xC0000005 accessus)` and `TEMPUS (>2s)`, the suite 31 of 31. New
+there: officina/windows_struere.sh (builds the tool with `cl`),
+officina/probationes_windows.sh (officina's suite: 12 pass, 7 red,
+4 omitted by name, of 23) and cursor_windows.sh behind cursor.sh.
+Changed from the header text: the child role went into interpretare
+rather than a variant cursor file (the child needs exactly its
+loading path), and probatio_officina_lanceatores is omitted on
+Windows with the new suite as its Windows part - every section of it
+starts a POSIX launcher or interprets a house library. The 7 red are
+task 7b. Detail: officina/instrumenta/principalia/interpretare.worklog.md.

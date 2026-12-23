@@ -83,3 +83,48 @@ The wrapper module is honestly bare (textual medulla, origo NIHIL).
 - With a native target the instruction count is 3: only the wrapper
   `$main` is interpreted. The launcher test uses that as evidence the
   target really ran native.
+
+## 2026-12-23 - M6 II.7a: -cursus, a program as a child (Windows too)
+
+Plan-2 Task 7, decision D5. The POSIX cursor isolates each program
+with fork and ends a hang with alarm; Windows has neither.
+
+- New mode `-cursus <via>...`: the tool starts itself once per program
+  with `-infans <via>` through lib/processus. The child loads that one
+  file (plus `-plagulae` names), runs its `main`, prints one table row
+  and exits with the cursor's codes (0, 40 bad exit, 41 stop, 42 trap,
+  43 fault seen by the interpreter, 44 link or region). The parent
+  holds the time limit and prints the table.
+- A crash of the interpreter itself: the parent reads it from the
+  child's end. POSIX: `RUINA (signum N)`. Windows: the exit code is the
+  exception number, `RUINA (exceptio 0xC0000005 accessus)`.
+- Time: `TEMPUS (>Ns)`. On Windows the job object ends the whole tree.
+- The parent side is officina/instrumenta/proles_custodita.{h,c}, host
+  neutral, so the Mac gates run the same code Windows runs.
+- It lives in interpretare, not in a new tool: the child needs exactly
+  interpretare's loading path, and a third copy of the 150-line
+  lexicon setup (cursor.c has the second) was the alternative. On
+  Windows `officina/cursor.sh` hands over to cursor_windows.sh, which
+  maps `-plagula` to this mode and refuses the rest by name.
+- Windows, function mode: `-mora` (default 60) cannot use alarm, so
+  the tool reruns itself with `-sine-custode` under the same guard.
+- The clock uses QueryPerformanceCounter on Windows; bibliothecae.c
+  takes getpid from the Microsoft runtime.
+
+Things to know:
+- The machinula catches most bad pointers itself (null, low, unknown
+  FILE, deep recursion all end as VITIUM). A real crash for the test
+  needed a wild HIGH pointer: `(char*)((size_t)1 << 45)`.
+- The child's output is captured and printed after it ends: the
+  Windows body of lib/processus cannot let a child inherit the
+  parent's output. Nothing streams while a program runs.
+- The limit covers loading too, not only the run (0.1 s on the Mac).
+- The child calls `proles_custodita_silere` so a crash opens no
+  system dialog; without it a crashing child under ssh would wait for
+  a window nobody sees.
+- Measured on the Alienware: pass + crash + 3 s loop in 3.5 s total.
+- Ubuntu (WSL2), first run: the crash section was red, the crashing
+  child took over 60 s to die and the parent printed TEMPUS. Cause:
+  core_pattern is a pipe there and the kernel sends the whole image,
+  the reserved region included (the same thing cursor.c met in M6
+  I.5). `proles_custodita_silere` now forbids the dump on Linux.

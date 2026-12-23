@@ -234,6 +234,15 @@ When narrowing scope: name the deferred use case and the path back.
     the Alienware: compose on the Mac with `./officina/lexicon.sh
     -c89 -hospes windows` then `-hospes windows` into one file, and
     run `./officina/auspex_posix.sh -textus <file>` there.
+  - Windows tools (M6 II.7a): `interpretare -cursus <via>...` runs each
+    program as a child of itself with the time limit in the parent
+    (officina/instrumenta/proles_custodita.h); same code on every
+    host. On Windows that is the cursor: `officina/cursor.sh -plagula
+    <via>` hands over to cursor_windows.sh; the full sweep and -porta
+    are refused by name. Build there: `officina/windows_struere.sh`.
+    Suite there: `officina/probationes_windows.sh` (omitted suites
+    printed with their cause and counted). Test:
+    probatio_officina_proles (all hosts).
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux

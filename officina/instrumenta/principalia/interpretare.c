@@ -41,13 +41,31 @@
  * compilatio nativa (0 sine -nativum). Demissio et nexus mundi extra
  * mensuram manent (officina/mensura_nativa.sh hanc lineam legit).
  *
+ * -cursus <via>... (M6 II.7a, decretum D5): PROGRAMMATA currere -
+ * quodque ut PROLES huius binarii ('-infans <via>': plagula sola
+ * mundus est, cum -plagulae etiam plagulae lib/ nominatae; 'main'
+ * eius currit), termino -mora a PARENTE tento (proles_custodita.h).
+ * Versus per programma et tabula formae cursoris. Sine fork, alarm
+ * et signis - ergo in Windows quoque; ibi hoc 'cursor' est (mundus
+ * lib/ totus et -porta ibi desunt: decretum A, planum proprium).
+ * Terminus onerationem prolis includit (in Mac 0.1 s).
+ * Codices prolis ut cursoris: 0 praeteriit | 40 exitus malus |
+ * 41 sistere | 42 decipula | 43 vitium | 44 nexus aut regio.
+ *
+ * In Windows -mora cursus functionis eodem modo tenetur: instrumentum
+ * se ipsum cum -sine-custode ut prolem iterat (alarm ibi deest).
+ *
  * Usus: ./officina/interpretare.sh [-plagulae a,b,c] [-textus]
  *           [-nativum] [-tempus] [-mora n] [-index via] [-fons via]
  *           <functio> [argumenta...]
+ *       ./officina/interpretare.sh [-mora n] [-plagulae a,b,c]
+ *           -cursus <via>...
  * Exitus: 0 = BENE | 1 = halitus/functio absens | 2 = usus/mundus
+ *         -cursus: 0 = omnia praeterierunt | 1 = aliter
  */
 
 #include "postulata_posix.h"
+#include "officina_systema_windows.h"
 #include "officina_demissio.h"
 #include "officina_conexio.h"
 #include "officina_machinula.h"
@@ -56,12 +74,15 @@
 #include "iter_directoria.h"
 #include "bibliothecae.h"
 #include "lectiones.h"
+#include "proles_custodita.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 
 #define PLAGULAE_MAXIMAE XXXII
 #define ARGUMENTA_MAXIMA VIII
@@ -322,6 +343,20 @@ _capita_praeparare (
 hic_manens s64
 _horologium_microsecunda (vacuum)
 {
+#ifdef _WIN32
+    LARGE_INTEGER frequentia;
+    LARGE_INTEGER momentum;
+
+    si (   !QueryPerformanceFrequency(&frequentia)
+        || !QueryPerformanceCounter(&momentum)
+        || frequentia.QuadPart <= ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde (s64)(momentum.QuadPart / frequentia.QuadPart) * 1000000
+        + (s64)((momentum.QuadPart % frequentia.QuadPart) * 1000000
+            / frequentia.QuadPart);
+#else
     structura timespec momentum;
 
     si (clock_gettime(CLOCK_MONOTONIC, &momentum) != ZEPHYRUM)
@@ -330,6 +365,7 @@ _horologium_microsecunda (vacuum)
     }
     redde (s64)momentum.tv_sec * 1000000L
         + (s64)momentum.tv_nsec / 1000L;
+#endif
 }
 
 
@@ -643,6 +679,277 @@ _datum_chordae_scribere (
     redde cursor;
 }
 
+
+/* ==================================================
+ * -cursus: programmata ut proles (M6 II.7a)
+ * ================================================== */
+
+#define PROGRAMMATA_MAXIMA CCLVI
+
+/* effusionem prolis captam reddere (post finem eius) */
+hic_manens vacuum
+_effusionem_reddere (
+    constans ProlesExitus* exitus)
+{
+    si (exitus->effusio.mensura > ZEPHYRUM)
+    {
+        fwrite(exitus->effusio.datum, I,
+            (memoriae_index)exitus->effusio.mensura, stdout);
+        fflush(stdout);
+    }
+    si (exitus->erratum.mensura > ZEPHYRUM)
+    {
+        fwrite(exitus->erratum.datum, I,
+            (memoriae_index)exitus->erratum.mensura, stderr);
+    }
+}
+
+/* PARENS: programma quodque ut prolem currere, classem numerare */
+hic_manens integer
+_cursum_parentis (
+     constans character*  ipsum,
+     constans character** viae,
+                    i32   numerus,
+     insignatus integer   mora_secunda,
+     constans character*  plagulae_datae)
+{
+    Piscina* piscina = piscina_generare_dynamicum(
+                          "interpretare_cursus", 1048576);
+       long praeteritae   = 0L;
+       long exitus_mali   = 0L;
+       long sisterae      = 0L;
+       long decipulae     = 0L;
+       long vitia         = 0L;
+       long ruinae        = 0L;
+       long tempora       = 0L;
+       long nexus_fracti  = 0L;
+        i32 i;
+
+    si (piscina == NIHIL)
+    {
+        fprintf(stderr, "interpretare: piscina deest\n");
+        redde II;
+    }
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        constans character* argumenta[VIII];
+                       i32  n = ZEPHYRUM;
+              ProlesExitus  exitus;
+                      FILE* pl = lectiones_fopen(viae[i], "rb");
+
+        si (pl == NIHIL)
+        {
+            fprintf(stderr, "%-44s RUINA (plagula deest)\n", viae[i]);
+            ruinae++;
+            perge;
+        }
+        fclose(pl);
+        argumenta[n++] = ipsum;
+        si (plagulae_datae != NIHIL)
+        {
+            argumenta[n++] = "-plagulae";
+            argumenta[n++] = plagulae_datae;
+        }
+        argumenta[n++]  = "-infans";
+        argumenta[n++]  = viae[i];
+        argumenta[n]    = NIHIL;
+        exitus = proles_custodita_currere(argumenta,
+            (i32)mora_secunda * (i32)M, piscina);
+        _effusionem_reddere(&exitus);
+        commutatio (exitus.genus)
+        {
+            casus PROLES_TEMPUS:
+                fprintf(stderr, "%-44s TEMPUS (>%us)\n", viae[i],
+                    mora_secunda);
+                tempora++;
+                frange;
+            casus PROLES_RUINA:
+                fprintf(stderr, "%-44s RUINA (%s)\n", viae[i],
+                    exitus.causa);
+                ruinae++;
+                frange;
+            casus PROLES_NON_COEPIT:
+                fprintf(stderr, "%-44s RUINA (proles non coepit: %s)\n",
+                    viae[i], exitus.causa);
+                ruinae++;
+                frange;
+            ordinarius:
+                commutatio (exitus.codex)
+                {
+                    casus ZEPHYRUM: praeteritae++; frange;
+                    casus 40: exitus_mali++; frange;
+                    casus 41: sisterae++; frange;
+                    casus 42: decipulae++; frange;
+                    casus 43: vitia++; frange;
+                    casus 44: nexus_fracti++; frange;
+                    ordinarius:
+                        fprintf(stderr, "%-44s RUINA (codex prolis"
+                            " %lu)\n", viae[i],
+                            (insignatus longus)exitus.codex);
+                        ruinae++;
+                        frange;
+                }
+                frange;
+        }
+    }
+    fprintf(stderr, "\n=== TABULA: %ld praeteritae | %ld exitus"
+        " mali | %ld sisterae | %ld decipulae | %ld vitia |"
+        " %ld ruinae | %ld tempora | %ld nexus fracti /"
+        " %ld suites ===\n",
+        praeteritae, exitus_mali, sisterae, decipulae, vitia, ruinae,
+        tempora, nexus_fracti, (long)numerus);
+    piscina_destruere(piscina);
+    redde (praeteritae == (long)numerus) ? ZEPHYRUM : I;
+}
+
+/* PROLES: mundus iam demissus (plagula data, et plagulae lib/
+ * nominatae); 'main' currit. Versus tabulae et codex exitus. */
+hic_manens integer
+_infantem_currere (
+               Piscina* piscina_ctx,
+    constans character* via)
+{
+              Regio* regio;
+            Conexio* conexio;
+          Machinula* machinula;
+    MachinulaExitus  fructus;
+                s64  tempus;
+                i32  k;
+                b32  nexus_bene = VERUM;
+             chorda  titulus_main;
+    unio { constans character* c; i8* m; } um;
+
+    si (xar_numerus(moduli_mundi) == ZEPHYRUM)
+    {
+        fprintf(stderr, "%-44s RUINA (demissio)\n", via);
+        redde 43;
+    }
+    regio = regio_generare(piscina_ctx);
+    si (regio == NIHIL)
+    {
+        fprintf(stderr, "%-44s REGIO NEGATA (%s)\n", via,
+            regio_causa_ultima());
+        redde 44;
+    }
+    conexio = conexio_creare(piscina_ctx, regio);
+    per (k = ZEPHYRUM; k < xar_numerus(moduli_mundi); k++)
+    {
+        si (!conexio_modulum_addere(conexio,
+                *(MedullaModulus**)xar_obtinere(moduli_mundi, k)))
+        {
+            nexus_bene = FALSUM;
+        }
+    }
+    si (!nexus_bene || !conexio_nectere(conexio))
+    {
+        constans chorda* symbolum = conexio_querela_symbolum(conexio);
+
+        fprintf(stderr, "%-44s NEXUS FRACTUS (%.*s)\n", via,
+            symbolum != NIHIL ? (int)symbolum->mensura : 0,
+            symbolum != NIHIL
+                ? (constans character*)symbolum->datum : "");
+        redde 44;
+    }
+    machinula = machinula_creare(piscina_ctx, conexio, regio);
+    si (machinula == NIHIL)
+    {
+        fprintf(stderr, "%-44s RUINA (machinula deest)\n", via);
+        redde 44;
+    }
+    per (k = ZEPHYRUM; k < xar_numerus(lineae_mundi); k++)
+    {
+        MedullaLineae* lineae_k = *(MedullaLineae**)
+            xar_obtinere(lineae_mundi, k);
+
+        si (lineae_k != NIHIL)
+        {
+            machinula_lineas_praebere(machinula, (s32)k, lineae_k);
+        }
+    }
+    um.c                  = "main";
+    titulus_main.datum    = um.m;
+    titulus_main.mensura  = IV;
+    tempus                = _horologium_microsecunda();
+    fructus               = machinula_currere(machinula, titulus_main);
+    tempus                = _horologium_microsecunda() - tempus;
+    fflush(stdout);
+    si (fructus.genus == MACHINULA_BENE && fructus.codex == ZEPHYRUM)
+    {
+        fprintf(stderr, "%-44s PRAETERIIT  %8.0f ms  %llu instr\n",
+            via, (duplex)tempus / 1000.0,
+            (insignatus longus longus)
+                machinula_numerus_instructionum(machinula));
+        redde ZEPHYRUM;
+    }
+    si (fructus.genus == MACHINULA_BENE)
+    {
+        fprintf(stderr, "%-44s EXITUS %ld  %8.0f ms\n", via,
+            (long)fructus.codex, (duplex)tempus / 1000.0);
+        redde 40;
+    }
+    {
+        constans character* genera[] = { "BENE", "SISTERE",
+            "DECIPULA", "VITIUM", "PAUSA", "RECUSATIO" };
+
+        fprintf(stderr, "%-44s %s (%.*s)  %8.0f ms\n", via,
+            genera[fructus.genus], (int)fructus.nuntius.mensura,
+            (constans character*)fructus.nuntius.datum,
+            (duplex)tempus / 1000.0);
+    }
+    /* 41 sistere / 42 decipula / 43 vitium */
+    redde 40 + (integer)fructus.genus;
+}
+
+#ifdef _WIN32
+/* Windows: alarm deest. Cursus functionis sub -mora: instrumentum se
+ * ipsum cum -sine-custode ut prolem iterat; parens terminum tenet. */
+hic_manens integer
+_sub_custode_iterare (
+               integer   argc,
+             character** argv,
+    insignatus integer   mora_secunda)
+{
+               Piscina* piscina = piscina_generare_dynamicum(
+                                     "interpretare_custos", 1048576);
+    constans character* argumenta[LXIV];
+          ProlesExitus  exitus;
+               integer  a;
+
+    si (piscina == NIHIL || argc + II > LXIV)
+    {
+        fprintf(stderr, "interpretare: custos parari nequit\n");
+        redde II;
+    }
+    per (a = ZEPHYRUM; a < argc; a++)
+    {
+        argumenta[a] = argv[a];
+    }
+    argumenta[argc]      = "-sine-custode";
+    argumenta[argc + I]  = NIHIL;
+    exitus = proles_custodita_currere(argumenta,
+        (i32)mora_secunda * (i32)M, piscina);
+    _effusionem_reddere(&exitus);
+    commutatio (exitus.genus)
+    {
+        casus PROLES_TEMPUS:
+            fprintf(stderr, "[TEMPUS: mora %u s excessa]\n",
+                mora_secunda);
+            redde I;
+        casus PROLES_RUINA:
+            fprintf(stderr, "[RUINA: %s]\n", exitus.causa);
+            redde I;
+        casus PROLES_NON_COEPIT:
+            fprintf(stderr, "[RUINA: proles non coepit: %s]\n",
+                exitus.causa);
+            redde II;
+        ordinarius:
+            frange;
+    }
+    redde (integer)exitus.codex;
+}
+#endif /* _WIN32 */
+
+
 s32
 principale (
       integer   argc,
@@ -660,6 +967,12 @@ principale (
     s64 tempus_cursus = ZEPHYRUM;
     s64 tempus_compilationis = ZEPHYRUM;
     insignatus integer mora_secunda = 60;
+    constans character* programmata[PROGRAMMATA_MAXIMA];
+    i32 numerus_programmatum = ZEPHYRUM;
+    b32 cursus_petitus = FALSUM;
+    b32 sine_custode = FALSUM;
+    constans character* via_infantis = NIHIL;
+    constans character* plagulae_datae = NIHIL;
     integer a;
 
     per (a = I; a < argc; a++)
@@ -670,6 +983,19 @@ principale (
             character* fragmentum;
 
             a++;
+            /* -cursus eas proli integras tradit (strtok textum
+             * mutat) */
+            plagulae_datae = (constans character*)
+                piscina_allocare(piscina_generare_dynamicum(
+                    "interpretare_plagulae", 4096),
+                    strlen(argv[a]) + I);
+            si (plagulae_datae != NIHIL)
+            {
+                unio { constans character* c; character* m; } up;
+
+                up.c = plagulae_datae;
+                strcpy(up.m, argv[a]);
+            }
             fragmentum = strtok(argv[a], ",");
             dum (   fragmentum != NIHIL
                  && numerus_quaesitarum < PLAGULAE_MAXIMAE)
@@ -714,6 +1040,30 @@ principale (
             a++;
             via_fontis = argv[a];
         }
+        alioquin si (strcmp(argv[a], "-cursus") == ZEPHYRUM)
+        {
+            cursus_petitus = VERUM;
+        }
+        alioquin si (strcmp(argv[a], "-sine-custode") == ZEPHYRUM)
+        {
+            sine_custode = VERUM;
+        }
+        alioquin si (   strcmp(argv[a], "-infans") == ZEPHYRUM
+                     && a + I < argc)
+        {
+            a++;
+            via_infantis        = argv[a];
+            via_fontis          = argv[a];
+            titulus_functionis  = "main";
+        }
+        alioquin si (cursus_petitus)
+        {
+            si (numerus_programmatum < PROGRAMMATA_MAXIMA)
+            {
+                programmata[numerus_programmatum] = argv[a];
+                numerus_programmatum++;
+            }
+        }
         alioquin si (titulus_functionis == NIHIL)
         {
             titulus_functionis = argv[a];
@@ -724,15 +1074,40 @@ principale (
             numerus_argumentorum++;
         }
     }
+    si (cursus_petitus)
+    {
+        si (numerus_programmatum == ZEPHYRUM)
+        {
+            fprintf(stderr, "usus: interpretare [-mora n]"
+                " [-plagulae a,b,c] -cursus <via>...\n");
+            redde II;
+        }
+        redde _cursum_parentis(argv[ZEPHYRUM], programmata,
+            numerus_programmatum, mora_secunda, plagulae_datae);
+    }
     si (titulus_functionis == NIHIL)
     {
         fprintf(stderr, "usus: interpretare [-plagulae a,b,c]"
             " [-textus] [-nativum] [-tempus] [-mora n] [-index via]"
             " [-fons via] <functio> [argumenta...]\n"
+            "       interpretare [-mora n] [-plagulae a,b,c]"
+            " -cursus <via>...\n"
             "      (ex radice repositorii; scalaria + literae"
             " chordarum)\n");
         redde II;
     }
+    si (via_infantis != NIHIL)
+    {
+        proles_custodita_silere();
+    }
+#ifdef _WIN32
+    si (via_infantis == NIHIL && !sine_custode && mora_secunda > 0U)
+    {
+        redde _sub_custode_iterare(argc, argv, mora_secunda);
+    }
+#else
+    (vacuum)sine_custode;
+#endif
 
     piscina_ctx = piscina_generare_dynamicum("interpretare_ctx",
         8388608);
@@ -918,6 +1293,10 @@ principale (
     alioquin
     {
         _bibliothecam_demittere(ctx);
+    }
+    si (via_infantis != NIHIL)
+    {
+        redde _infantem_currere(piscina_ctx, via_infantis);
     }
     fprintf(stderr, "mundus: %d moduli\n",
         (int)xar_numerus(moduli_mundi));
@@ -1276,10 +1655,12 @@ principale (
                             : "");
                 }
             }
+#ifndef _WIN32
             si (mora_secunda > 0U)
             {
                 (vacuum)alarm(mora_secunda);
             }
+#endif
             {
                 chorda titulus_main;
                 unio { constans character* c; i8* m; } um;
@@ -1293,7 +1674,9 @@ principale (
                 tempus_cursus = _horologium_microsecunda()
                     - tempus_cursus;
             }
+#ifndef _WIN32
             (vacuum)alarm(0U);
+#endif
             fflush(stdout);
             si (tempus_petitum)
             {
