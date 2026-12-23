@@ -45,6 +45,14 @@
  *                    tota; indices tituli in ea litteras constantes
  *                    monstrant.
  *
+ *   terrenum_statua, gramen, statua (finire, positura,
+ *   sphaerae_partium), statua_structor, sors (status in acervo
+ *   vocantis)
+ *                    2026-12-23: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Imagines et statuae in
+ *                    ingressu LEGUNTUR solum.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),

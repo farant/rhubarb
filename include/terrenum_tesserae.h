@@ -72,6 +72,9 @@ nomen structura {
                       * (in tabula gressus sunt, NON pinguntur) */
     i32 herbosae;    /* tesserae vivae quae gramen habent */
     i32 graminis_triangula;  /* in tesseris herbosis, nunc */
+    i32 soli_pendentes;      /* tesserae in ordine operum, nondum
+                              * vivae */
+    i32 graminis_pendentes;  /* gramina in ordine operum */
 } TerrenumTesseraeNumeri;
 
 /*
@@ -134,9 +137,29 @@ terrenum_tesserae_vestitum_ponere (
                  b32  vestita);
 
 /*
- * terrenum_tesserae_opifices_ponere - moles rupium PER ORDINEM
- * OPERUM (opifices.h) struere, non in vocatu ipso
+ * terrenum_tesserae_opifices_ponere - SOLUM, GRAMEN et moles rupium
+ * PER ORDINEM OPERUM (opifices.h) struere, non in vocatu ipso
  *
+ * SOLUM (tessera ipsa: statua soli, tabula gressus, saxa et arbores
+ * posita): terrenum_tesserae_curare opera MITTIT (tot simul quot
+ * operarii, proxima mediae primum) et finita METIT (summum
+ * @struendae per vocatum); tessera VIVIT (pingitur, in fenestra
+ * gressus est) solum postquam messa est. Tesserae FENESTRAE GRESSUS
+ * quae nec vivunt nec struuntur in vocatu ipso struuntur (summum
+ * @struendae): initium et saltus longus statim solum habent.
+ * terrenum_tesserae_curare reddit quot hoc vocatu vivere coeperunt.
+ * Opus cuius tessera interim extra radium picturae abiit destruitur.
+ * GRAMEN: opera mittuntur (tot simul quot operarii), unum finitum
+ * per vocatum metitur. Exitus IDEM ac sine ordine (octeti statuarum
+ * et tabulae gressus idem; opifices.h R8).
+ *
+ * OPERA PENDENTIA EXSPECTANTUR (vocatus dormit donec finita sint) in:
+ * destruere, rupem_ponere, saxa_ponere, arbores_ponere,
+ * arborum_gradus_ponere, gramen_ponere, opifices_ponere - opus enim
+ * statuas formarum saxorum, imagines rupis et solum tesserae legit.
+ * Vocans ergo ea non solvat nisi post unum horum vocatuum.
+ *
+ * MOLES:
  * Cum ordine: terrenum_tesserae_curare opera molium MITTIT (tot simul
  * quot operarii, saltem unum; proxima primum, tesserae fenestrae
  * gressus ante ceteras) et finita METIT (summum duo per vocatum:

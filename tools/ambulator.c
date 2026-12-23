@@ -15,6 +15,7 @@
  *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]]\n"
         "                 [-tempus-anni 0..3] [-tempus-dies N]\n"
         "                 [-sonus 0..200] [-soni VIA]\n"
+        "                 [-limen PLAGULA] [-limen-imago PLAGULA]\n"
         "                [-suspicere GRADUS
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
@@ -140,6 +141,8 @@
 #include "moderamen_fons.h"
 #include "ambulator.h"
 #include "imago.h"
+#include "imago_opus.h"
+#include "dithering.h"
 #include "imago_png.h"
 #include "pictrix.h"
 #include "statua_pictrix.h"
@@ -282,6 +285,14 @@ nomen structura {
                                      * III hiems */
     constans character* via_sonorum; /* -soni: via plagularum soni
                                      * (ordinaria build/soni) */
+    constans character* via_liminis; /* -limen: pictura dum mundus
+                                     * paratur (PNG aut JPEG;
+                                     * ordinaria
+                                     * build/terrenum/limen.png;
+                                     * sine plagula fenestra nigra) */
+    constans character* via_liminis_imaginis; /* -limen-imago:
+                                     * limen ut monstratur in PNG
+                                     * scribitur (inspectio) */
                    s64 sonus;       /* -sonus: volumen centesimis (0
                                      * tacet, ordinarium C, ad CC) */
                    s64 tempus_dies; /* -tempus-dies: dies per tempus
@@ -393,8 +404,11 @@ nomen structura {
                     i32* veli_pixela;
          memoriae_index  veli_capacitas;
         TabulaPixelorum  veli_tabula;
-                    i32  bullae_temporis; /* bullae lectionis prioris */
-   TerrenumArborisForma  arborum_formae[IV][TERRENUM_ARBORES_NUMERUS]
+               Fenestra* limen_fenestra;  /* NIHIL: limen non
+                                           * monstratur */
+        TabulaPixelorum limen_tabula;    /* pixela propria */
+                    i32 bullae_temporis; /* bullae lectionis prioris */
+   TerrenumArborisForma arborum_formae[IV][TERRENUM_ARBORES_NUMERUS]
                              [TERRENUM_TESSERAE_ARBORES_MAXIMAE];
                     i32 arborum_numeri[IV][TERRENUM_ARBORES_NUMERUS];
                     i32 arborum_gradus[TERRENUM_ARBORES_NUMERUS];
@@ -2392,6 +2406,235 @@ _oves_locare (
     redde n;
 }
 
+/* linea imaginis (ordo y, aut columna x si columna) fere tota alba:
+ * margo chartae, non pictura */
+interior b32
+_limen_linea_alba (
+    constans Imago* imago,
+               i32  index,
+               b32  columna)
+{
+    i32 n      = columna ? imago->altitudo : imago->latitudo;
+    i32 albae  = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans i8* p = imago->pixela + ((memoriae_index)(columna
+            ? k : index) * imago->latitudo + (columna ? index : k))
+            * IV;
+
+        si (p[ZEPHYRUM] >= 240 && p[I] >= 240 && p[II] >= 240)
+        {
+            albae++;
+        }
+    }
+    redde albae * XX >= n * XIX;
+}
+
+/* LIMEN: pictura dum mundus paratur (pro fenestra nigra). Plagula
+ * (-limen) in medio secatur ut formam tabulae habeat, ad tabulam
+ * scalatur, deinde Atkinson in XVI colores domus tremulatur et
+ * statim monstratur. Pixela propria tenet: tabulam ludi non tangit.
+ * Sine plagula aut lectione fracta nihil fit */
+interior vacuum
+_limen_parare (
+               Cursus* cursus,
+             Fenestra* fenestra,
+    constans Optiones* optiones)
+{
+    constans TabulaPixelorum* t = cursus->tabula;
+                     Piscina* p;
+                ImagoFructus  lecta;
+                       Imago  aptata;
+            DitheringFructus  tremula;
+                         b32  activi[XVI];
+                         i32* pixela;
+                       Imago  monstrata;
+                         i32  latitudo;
+                         i32  altitudo;
+                         i32  partis_latitudo;
+                         i32  partis_altitudo;
+                         i32  margo_x;
+                         i32  margo_y;
+                         i32  sinistra;
+                         i32  dextra;
+                         i32  supra;
+                         i32  infra;
+                       Imago  secta;
+                         i32  x;
+                         i32  y;
+                         i32  k;
+
+    si (   !t || !fenestra || !optiones->via_liminis
+        || t->latitudo < I || t->altitudo < I
+        || !filum_existit(optiones->via_liminis))
+    {
+        redde;
+    }
+    p = piscina_generare_dynamicum("limen", 16U * 1024U * 1024U);
+    si (!p)
+    {
+        redde;
+    }
+    lecta = imago_caricare_ex_file(optiones->via_liminis, p);
+    si (   !lecta.successus || !lecta.imago.pixela
+        || lecta.imago.latitudo < I || lecta.imago.altitudo < I)
+    {
+        fprintf(stderr, "ambulator: limen legi non potest: %s\n",
+            optiones->via_liminis);
+        piscina_destruere(p);
+        redde;
+    }
+    /* margo albus chartae (si quis) tollitur, ad decimam partem
+     * cuiusque lateris */
+    sinistra  = ZEPHYRUM;
+    dextra    = ZEPHYRUM;
+    supra     = ZEPHYRUM;
+    infra     = ZEPHYRUM;
+    dum (   sinistra < lecta.imago.latitudo / X
+         && _limen_linea_alba(&lecta.imago, sinistra, VERUM))
+    {
+        sinistra++;
+    }
+    dum (   dextra < lecta.imago.latitudo / X
+         && _limen_linea_alba(&lecta.imago,
+                lecta.imago.latitudo - I - dextra, VERUM))
+    {
+        dextra++;
+    }
+    dum (   supra < lecta.imago.altitudo / X
+         && _limen_linea_alba(&lecta.imago, supra, FALSUM))
+    {
+        supra++;
+    }
+    dum (   infra < lecta.imago.altitudo / X
+         && _limen_linea_alba(&lecta.imago,
+                lecta.imago.altitudo - I - infra, FALSUM))
+    {
+        infra++;
+    }
+    latitudo = lecta.imago.latitudo - sinistra - dextra;
+    altitudo = lecta.imago.altitudo - supra - infra;
+    /* pars media formae tabulae: tota tabula impletur, quod superest
+     * supra et infra (aut a lateribus) aequaliter secatur */
+    si ((f64)latitudo * (f64)t->altitudo
+        > (f64)altitudo * (f64)t->latitudo)
+    {
+        partis_altitudo  = altitudo;
+        partis_latitudo  = (i32)((f64)altitudo * (f64)t->latitudo
+            / (f64)t->altitudo);
+    }
+    alioquin
+    {
+        partis_latitudo  = latitudo;
+        partis_altitudo  = (i32)((f64)latitudo * (f64)t->altitudo
+            / (f64)t->latitudo);
+    }
+    si (partis_latitudo < I)
+    {
+        partis_latitudo = I;
+    }
+    si (partis_altitudo < I)
+    {
+        partis_altitudo = I;
+    }
+    /* pars sine scalatione extrahitur, deinde ad tabulam EXACTAM
+     * scalatur (extrahere_et_scalare pixelo brevior reddere solet) */
+    secta = imago_extrahere_et_scalare(&lecta.imago,
+        sinistra + (latitudo - partis_latitudo) / II,
+        supra + (altitudo - partis_altitudo) / II,
+        partis_latitudo, partis_altitudo, partis_latitudo,
+        partis_altitudo, IMAGO_SCALA_PROXIMUS, p);
+    memset(&aptata, ZEPHYRUM, magnitudo(aptata));
+    si (secta.pixela && secta.latitudo >= I && secta.altitudo >= I)
+    {
+        aptata = imago_scalare(&secta, t->latitudo, t->altitudo,
+            secta.latitudo >= t->latitudo ? IMAGO_SCALA_AREA
+            : IMAGO_SCALA_BILINEARIS, p);
+    }
+    si (   !aptata.pixela || aptata.latitudo < I || aptata.altitudo < I
+        || aptata.latitudo > t->latitudo
+        || aptata.altitudo > t->altitudo)
+    {
+        piscina_destruere(p);
+        redde;
+    }
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        activi[k] = VERUM;
+    }
+    tremula = dithering_atkinson_colorum(aptata.pixela,
+        aptata.latitudo, aptata.altitudo, activi, p);
+    pixela = (i32*)piscina_allocare(cursus->piscina,
+        (memoriae_index)t->latitudo * t->altitudo * magnitudo(i32));
+    monstrata.latitudo = t->latitudo;
+    monstrata.altitudo = t->altitudo;
+    monstrata.pixela    = (i8*)piscina_allocare(p,
+        (memoriae_index)t->latitudo * t->altitudo * IV);
+    si (   !tremula.successus || !tremula.indices || !pixela
+        || !monstrata.pixela)
+    {
+        piscina_destruere(p);
+        redde;
+    }
+    /* scalatio una pixelo brevior esse potest: margo niger */
+    margo_x = (t->latitudo - aptata.latitudo) / II;
+    margo_y = (t->altitudo - aptata.altitudo) / II;
+    per (y = ZEPHYRUM; y < t->altitudo; y++)
+    {
+        per (x = ZEPHYRUM; x < t->latitudo; x++)
+        {
+            i32 index = ZEPHYRUM;
+
+            si (   x >= margo_x && x < margo_x + aptata.latitudo
+                && y >= margo_y && y < margo_y + aptata.altitudo)
+            {
+                index = tremula.indices[(memoriae_index)(y - margo_y)
+                    * aptata.latitudo + (x - margo_x)] & 0xFU;
+            }
+            pixela[(memoriae_index)y * t->latitudo + x]
+                = color_ad_pixelum(color_ex_rgb(
+                    AQUINAS_PALETTE[index][ZEPHYRUM],
+                    AQUINAS_PALETTE[index][I],
+                    AQUINAS_PALETTE[index][II]));
+            per (k = ZEPHYRUM; k < IV; k++)
+            {
+                monstrata.pixela[((memoriae_index)y * t->latitudo
+                    + x) * IV + k] = k < III
+                    ? AQUINAS_PALETTE[index][k] : (i8)0xFF;
+            }
+        }
+    }
+    si (   optiones->via_liminis_imaginis
+        && !imago_png_scribere(&monstrata,
+               optiones->via_liminis_imaginis, p).successus)
+    {
+        fprintf(stderr, "ambulator: limen scribi non potest: %s\n",
+            optiones->via_liminis_imaginis);
+    }
+    piscina_destruere(p);
+    cursus->limen_tabula         = *t;
+    cursus->limen_tabula.pixela  = pixela;
+    cursus->limen_fenestra       = fenestra;
+    fenestra_praesentare_pixela(fenestra, &cursus->limen_tabula);
+}
+
+/* inter gradus parationis: eventa fenestrae leguntur (ne systema
+ * fenestram "non respondentem" habeat) et limen iterum monstratur */
+interior vacuum
+_limen_spirare (
+    Cursus* cursus)
+{
+    si (!cursus->limen_fenestra)
+    {
+        redde;
+    }
+    fenestra_perscrutari_eventus(cursus->limen_fenestra);
+    fenestra_praesentare_pixela(cursus->limen_fenestra,
+        &cursus->limen_tabula);
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -2417,7 +2660,9 @@ _terrenum_parare (
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
     _rupem_parare(cursus);
+    _limen_spirare(cursus);
     _saxa_parare(cursus);
+    _limen_spirare(cursus);
     cursus->tempus_anni  = (i32)optiones->tempus_anni;
     cursus->tempus_dies  = (i32)optiones->tempus_dies;
     cursus->hora_prior   = -1.0f;
@@ -2429,6 +2674,7 @@ _terrenum_parare (
             genitor_picea_mensurae);
         _coniferas_parare(cursus, k, "pinus", TERRENUM_ARBOR_PINUS,
             genitor_pinus_mensurae);
+        _limen_spirare(cursus);
     }
     _arbores_temporis_ponere(cursus);
     _oves_parare(cursus, optiones, &regio);
@@ -2442,9 +2688,12 @@ _terrenum_parare (
             = (f32)optiones->gramen_densitas;
     }
     _gramen_temporis_ponere(cursus);
+    _limen_spirare(cursus);
     _sonum_parare(cursus, optiones, &regio);
+    _limen_spirare(cursus);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
         (f32)optiones->initium_x, (f32)optiones->initium_z, IX);
+    _limen_spirare(cursus);
     solum = terrenum_tesserae_solum(cursus->tesserae);
     /* rupes vestitae: fenestra gressus moles tesserarum suarum
      * exspectat (una per vocatum) */
@@ -2454,10 +2703,11 @@ _terrenum_parare (
             (f32)optiones->initium_x, (f32)optiones->initium_z, I);
         solum = terrenum_tesserae_solum(cursus->tesserae);
     }
-    /* post initium (in vocatu ipso structum): moles per ordinem
+    /* post initium (in vocatu ipso structum): solum, gramen et moles
+     * tesserarum per ordinem
      * operum, in filis operariis (opifices.h) */
     cursus->iter = optiones->iter;
-    si (optiones->vestita && optiones->operarii != ZEPHYRUM)
+    si (optiones->operarii != ZEPHYRUM)
     {
         cursus->opifices = opifices_creare((s32)optiones->operarii,
             cursus->piscina);
@@ -2468,7 +2718,7 @@ _terrenum_parare (
             opifices_numeri(cursus->opifices, &operum);
             terrenum_tesserae_opifices_ponere(cursus->tesserae,
                 cursus->opifices);
-            imprimere("ambulator: operarii molium: %u\n",
+            imprimere("ambulator: operarii: %u\n",
                 (insignatus integer)operum.operarii);
         }
     }
@@ -4284,11 +4534,16 @@ _vivere (
     fenestra_perscrutari_eventus(fenestra);
     cursus->tabula = fenestra_creare_tabulam_pixelorum(cursus->piscina,
         fenestra, (i32)optiones->altitudo);
+    si (cursus->tabula)
+    {
+        _limen_parare(cursus, fenestra, optiones);
+    }
     si (!cursus->tabula || !_aedificare(cursus))
     {
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
+    _limen_spirare(cursus);
     cursus->acies            = (i32)optiones->acies;
     cursus->ventus           = (f32)optiones->ventus / 100.0f;
     cursus->lactea           = (f32)optiones->lactea / 100.0f;
@@ -4362,6 +4617,8 @@ _vivere (
             _pictorem_commutare(cursus);
         }
     }
+    /* mundus paratus: limen non iam monstratur */
+    cursus->limen_fenestra = NIHIL;
     fenestra_focus(fenestra);
     si (!optiones->in_fenestra)
     {
@@ -4506,6 +4763,7 @@ _optiones_legere (
     optiones->tempus_dies    = III;
     optiones->sonus          = C;
     optiones->via_sonorum    = "build/soni";
+    optiones->via_liminis    = "build/terrenum/limen.png";
     optiones->acies          = ACIES_EXEMPLAR;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
@@ -4707,6 +4965,16 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-soni") == ZEPHYRUM)
         {
             optiones->via_sonorum  = valor;
+            bene                   = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-limen-imago") == ZEPHYRUM)
+        {
+            optiones->via_liminis_imaginis  = valor;
+            bene                            = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-limen") == ZEPHYRUM)
+        {
+            optiones->via_liminis  = valor;
             bene                   = VERUM;
         }
         alioquin si (strcmp(argv[k], "-imago") == ZEPHYRUM)

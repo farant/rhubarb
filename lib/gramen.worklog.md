@@ -95,3 +95,31 @@ Not done: the C twin of the wind field (spec 3.4) waits for its first
 C reader (sheep, smoke, trees); wind does not change with weather,
 place or hour; trees do not move; shadows on grass do not move with
 the blades' own bend (grass casts none).
+
+## 2026-12-23 - masks sampled at every fourth corner
+
+Fran, on moving grass to the worker threads: "if there's any
+optimizations for the grass work as well ... that's great".
+
+Timed inside `gramen_tesseram_struere` (Windows /O2, 58 builds, mean
+54,405 vertices): corner arrays 14.5 ms, counting pass 0.55 ms, writing
+pass 1.5 ms, `statua_finire` 2.9 ms. The corner arrays were the cost:
+1,089 corners, each asking `terrenum_saxetum` (which recomputes height
+and slope) and `terrenum_silva`, about 12 microseconds a corner.
+
+Change: heights still at every corner; the two masks only where both
+indices are multiples of `LARVAE_PASSUS` (IV), the rest filled by
+bilinear interpolation between those. If the face count is not a
+multiple of IV every corner is asked, as before. Chunk edges still
+agree (a 32-unit edge starts and ends on asked corners).
+
+Result: a build 6.9 ms (was about 19.5). Same spot before and after:
+394,110 -> 392,040 triangles, pictures indistinguishable to me.
+
+Why it is safe to coarsen: steep ground is already cut per tuft by
+`_copia_loci` from the face gradient; the masks only carry the slow
+part (forest shade, rock fields).
+
+Not caught by the suite: a wrong interpolation weight (plant G2: u
+fixed at 0, masks blocky at 4 units). Leaving every other corner
+unfilled IS caught.

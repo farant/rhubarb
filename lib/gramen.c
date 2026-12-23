@@ -8,6 +8,10 @@
 #define SEMEN_LOCI   0x4752414DU
 #define UNDA_MACULAE 11.0f   /* maculae rarae et densae */
 #define UNDA_VIGORIS 17.0f   /* plagae altae et humiles */
+/* larvae saxeti et silvae in quoque quarto angulo rogantur, inter eos
+ * linealiter: lentae sunt et carae (quaeque altitudinem et clivum
+ * denuo computat - XIV ms ex XIX per tesseram erant) */
+#define LARVAE_PASSUS  IV
 
 /* integri mixti: (a, b, semen) -> XXXII bits */
 interior i32
@@ -343,6 +347,7 @@ gramen_tesseram_struere (
               f32* anguli;
               f32* larvae;
               i32  vertices;
+              i32  rarae;     /* passus larvarum in angulis */
               i32  ix;
               i32  i_z;
 
@@ -383,6 +388,7 @@ gramen_tesseram_struere (
     {
         redde NIHIL;
     }
+    rarae = o.n % LARVAE_PASSUS == ZEPHYRUM ? LARVAE_PASSUS : I;
     per (i_z = ZEPHYRUM; i_z <= o.n; i_z++)
     {
         per (ix = ZEPHYRUM; ix <= o.n; ix++)
@@ -392,9 +398,37 @@ gramen_tesseram_struere (
 
             anguli[(memoriae_index)i_z * (o.n + I) + ix]
                 = terrenum_altitudo(regio, x, z);
-            larvae[(memoriae_index)i_z * (o.n + I) + ix]
-                = _copia_larvarum(terrenum_saxetum(regio, x, z),
-                    terrenum_silva(regio, x, z));
+            si (ix % rarae == ZEPHYRUM && i_z % rarae == ZEPHYRUM)
+            {
+                larvae[(memoriae_index)i_z * (o.n + I) + ix]
+                    = _copia_larvarum(terrenum_saxetum(regio, x, z),
+                        terrenum_silva(regio, x, z));
+            }
+        }
+    }
+    /* anguli ceteri: inter quattuor rogatos (hi non scribuntur) */
+    per (i_z = ZEPHYRUM; i_z <= o.n; i_z++)
+    {
+        per (ix = ZEPHYRUM; ix <= o.n; ix++)
+        {
+                     i32  a_x  = ix - ix % rarae;
+                     i32  a_z  = i_z - i_z % rarae;
+                     i32  b_x  = a_x + rarae > o.n ? o.n : a_x + rarae;
+                     i32  b_z  = a_z + rarae > o.n ? o.n : a_z + rarae;
+                     f32  u    = (f32)(ix - a_x) / (f32)rarae;
+                     f32  v    = (f32)(i_z - a_z) / (f32)rarae;
+            constans f32* l    = larvae;
+          memoriae_index  m    = (memoriae_index)o.n + I;
+
+            si (ix == a_x && i_z == a_z)
+            {
+                perge;
+            }
+            larvae[(memoriae_index)i_z * m + ix]
+                = (l[a_z * m + a_x] + (l[a_z * m + b_x]
+                    - l[a_z * m + a_x]) * u) * (1.0f - v)
+                + (l[b_z * m + a_x] + (l[b_z * m + b_x]
+                    - l[b_z * m + a_x]) * u) * v;
         }
     }
     o.anguli = anguli;

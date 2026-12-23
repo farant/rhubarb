@@ -512,3 +512,104 @@ more logical"; on the design: "yes, that sounds great".
   change with season yet (step 2); rock faces of terrain cliffs take no
   snow; cladding and boulders do. Sheep, water, light and wind ignore
   the season.
+
+## 2026-12-23 - ground chunks and grass through the worker queue (opifices spec step 5)
+
+Fran: "performance is definitely pretty good but there is bits of
+stuttering. i think step 5 investigation and maybe looking for other
+performance wins might be good"; "(mostly seems to be based on chunks
+loading, etc)"; after the measurements: "great! yes, lets go ahead. and
+if there's any optimizations for the grass work as well as moving it
+off the thread that's great".
+
+Measured first (Windows /O2, `-iter 12 -sonus 0 -secundae 40`,
+temporary timers, removed): per new ground chunk on the frame - mesh
+9.4 ms, trees and boulders into the walk table 5.9 ms (max 30), heights
+1.4 ms; per grass build 17.7 ms (max 31), 90 builds, NOT counted by the
+walker's report before; rock receipt 0.24 ms/frame (max 14). Frames
+that built a chunk: mean 24.6 ms, max 54. No draw over 20 ms after
+start-up.
+
+What changed in `terrenum_tesserae.c`:
+
+- Everything the ground build reads moved into one struct, `SoliMores`
+  (region, rock material, boulder forms, tree forms and grades). A job
+  gets a COPY of it. The helper functions take `constans SoliMores*`.
+- `_soli_opus` is the whole chunk build as a pure job: it fills a
+  `Tessera` in the job's arena; on receipt the arena becomes the
+  chunk's arena. The synchronous path calls the same function.
+- A slot can now be "being built" (`struitur`): not live, skipped by
+  every drawing and walking query, but occupied.
+- With a queue, `curare`: reaps finished chunks (nearest first, at
+  most `struendae`), builds missing WALK WINDOW chunks in the call
+  (start, teleport), sends the rest (as many in flight as workers).
+- Grass the same way (`_graminis_opus`); its job reads the chunk's
+  ground texture, so a chunk with a grass job in flight is not
+  dismissed until the job is reaped (per-frame paths defer, setters
+  and destroy wait).
+- Jobs are never abandoned while running (they hold pointers to
+  boulder statues and rock images): setters and destroy WAIT for them
+  (`_opera_exspectare`). A finished job whose chunk is out of range is
+  discarded at reap.
+
+Why wait instead of abandon: `opifices_abicere` on a running job
+returns at once and the job keeps running; the caller could then free
+what it reads.
+
+Result, same walk: frames that brought in a chunk mean 1.6 ms (was
+24.6), max 14 (was 54); 2025 frames in 40 s (was 1864).
+
+Read for thread safety (2026-12-23): terrenum_statua, gramen,
+statua (finire, positura, sphaerae_partium), statua_structor - no
+writable shared state, no allocation outside the given arena, no
+printing; sors state lives on the caller's stack. Recorded in the
+index in `opifices.h`.
+
+Claude's choices, not Fran's: walk-window chunks built in the call;
+one grass reap per call; waiting in every setter (only saxa, rupem,
+gramen and destroy strictly need it).
+
+## 2026-12-23 - loading picture in the walker ("limen")
+
+Fran: "for the loading do you want to ad a 16 color atkinson dithered
+version of this picture as the "loading screen" / placeholder rather
+than the current black screen. can just scale to make it full screen
+then dither probably".
+
+`tools/ambulator.c`: `_limen_parare` runs right after the pixel table
+exists, before any world set-up. It reads the picture (`-limen`,
+default `build/terrenum/limen.png`; PNG or JPEG), cuts the centred
+part with the table's shape, scales it to the table (area averaging
+when shrinking), dithers with `dithering_atkinson_colorum` over all
+sixteen house colours and presents it with
+`fenestra_praesentare_pixela` - the plain window path, since the GPU
+renderer is only created after set-up. It keeps its own pixels and
+never touches the game's table. `_limen_spirare` is called between
+set-up stages: it pumps window events (so the system does not mark
+the window as not responding) and presents again. No file: black
+window as before. `-limen-imago FILE` writes the picture exactly as
+presented, for inspection.
+
+The picture itself is NOT in git (Fran's image, arrived as WebP,
+which the house does not decode; converted to PNG with `sips` on the
+Mac mini). It lives in the git-ignored `build/terrenum/`.
+
+Claude's choices: the name, the default path, cropping (not
+letterboxing), dithering at table resolution (960 x 540 at the usual
+settings), the option for inspection.
+
+Not verified: I could not capture the window during loading (screen
+capture of this machine returns black even during play), so that the
+picture is really on screen during set-up is confirmed only by the
+routine reaching its present call and by `-limen-imago`. Not run on
+macOS: whether the plain present shows before the Metal renderer
+exists there is unknown.
+
+Same day, after Fran saw it: "can we do kind of "cover" size for image
+so it doesn't have white bands on sides and clips some on the top or
+bottom (maybe center it?)". The bands were the picture's own white
+paper border, not a letterbox. `_limen_linea_alba` now trims edge rows
+and columns that are at least 95% near-white (each channel >= 240),
+up to a tenth of each side, before the centred cover crop. The cut
+part is then scaled to the table's EXACT size with `imago_scalare`
+(`imago_extrahere_et_scalare` came back one pixel short each way).
