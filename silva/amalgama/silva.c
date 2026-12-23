@@ -2686,8 +2686,11 @@ silva_lexicon_hospes_nativus (
     void);
 
 /* Path of the host's supplement from the repository root
- * ("silva/fontes/systema_linux.h"); NULL = the host has none (macos:
- * the common text stands whole). */
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NULL = the host has none
+ * (macos: the common text stands whole). A composed text ends with
+ * an absence mark, <absentia capita="a.h,b.h"/> in a comment, when
+ * the supplement calls any section absent. */
 const char*
 silva_lexicon_hospitis_via (
     const char* hospes);
@@ -15174,12 +15177,28 @@ silva_rescriptionis_causa (
  *                                        sectio omittitur
  *   <sectio caput="x.h" nondum="verum"/> nondum examinata: textus
  *                                        communis manet ET numeratur
+ *   <sectio caput="x.h" propria="verum"/> + textus
+ *                                        caput quod HIC hospes solus
+ *                                        habet (io.h in Windows):
+ *                                        post omnes communes additur
+ *   <sectio caput="x.h" propria="verum" abest="verum"/>
+ *                                        caput hospitis quod NON
+ *                                        praebetur (windows.h)
  *
  * Tituli sectionum non sunt unici (unistd.h sexies), ergo sectio
  * congruit titulo (valor caput=, aut "semper") ET numero
  * occurrentiae. Sectio communis sine responso error est, et
  * responsum sine sectione communi: supplementum est dictum TOTUM de
- * hospite, nihil tacite Darwin manet.
+ * hospite, nihil tacite Darwin manet. 'propria' cum sectione communi
+ * eiusdem tituli error est.
+ *
+ * SIGNUM ABSENTIAE (M6 II.6): si responsum ullum 'abest' dicit,
+ * textus compositus in fine lineam fert
+ *   <absentia capita="a.h,b.h,..."/>   (in commentario)
+ * cum titulis omnium sectionum absentium, ut consumptor caput absens
+ * NOMINE recusare possit. Titulus ibi stare potest etiam cum sectio
+ * alia eiusdem capitis vivit: consumptor subtrahit. Sine absentibus
+ * linea deest et textus octetim ut olim est.
  *
  * Modulus PURUS (textus intrat, textus exit): vocator plagulas ipse
  * legit lectore suo. Textus compositus signa sectionum servat, ergo
@@ -15196,7 +15215,8 @@ silva_lexicon_hospes_nativus (
     vacuum);
 
 /* Via supplementi hospitis a radice repositorii
- * ("silva/fontes/systema_linux.h"); NIHIL = hospes supplemento
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NIHIL = hospes supplemento
  * caret (macos: textus communis integer valet). */
 constans character*
 silva_lexicon_hospitis_via (
@@ -126541,6 +126561,7 @@ nomen structura {
     b32 eadem;
     b32 abest;
     b32 nondum;
+    b32 propria;     /* supplementi solius: sectio communis nulla */
     b32 consumpta;
 } SectioHospitis;
 
@@ -126681,6 +126702,8 @@ _hospitis_sectiones_colligere (
             &vi, &vm);
         s->nondum  = _hospitis_attributum(fons, i, signum_f, "nondum",
             &vi, &vm);
+        s->propria = _hospitis_attributum(fons, i, signum_f, "propria",
+            &vi, &vm);
         s->occurrentia = I;
         per (k = ZEPHYRUM; k < numerus; k++)
         {
@@ -126760,6 +126783,12 @@ silva_lexicon_hospitis_via (
     {
         redde "silva/fontes/systema_linux.h";
     }
+    si (hospes != NIHIL && strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        /* non 'systema_windows.h': id nomen lib/systema_windows.h
+         * tenet (capita VERA Windows, res alia) */
+        redde "silva/fontes/systema_posix_windows.h";
+    }
     redde NIHIL;
 }
 
@@ -126837,8 +126866,10 @@ silva_lexicon_hospitis_componere (
     sh = (SectioHospitis*)silva_piscina_allocare(piscina,
         (memoriae_index)(magnitudo(SectioHospitis)
             * HOSPITIS_SECTIONES_MAXIMAE));
+    /* + LXIV: signum absentiae in fine (tituli eius ex supplemento
+     * veniunt, ergo mensura_hospitis eos iam tegit) */
     effusio = (character*)silva_piscina_allocare(piscina,
-        (memoriae_index)(mensura_communis + mensura_hospitis + I));
+        (memoriae_index)(mensura_communis + mensura_hospitis + LXIV));
     si (sc == NIHIL || sh == NIHIL || effusio == NIHIL)
     {
         _hospitis_causam_scribere(causa, capacitas_causae,
@@ -126912,6 +126943,15 @@ silva_lexicon_hospitis_componere (
                 "sectio sine responso", commune, &sc[i]);
             redde NIHIL;
         }
+        si (r->propria)
+        {
+            /* 'propria' dicit: textus communis hanc sectionem NON
+             * habet. Mendacium est, non responsum. */
+            _hospitis_causam_scribere(causa, capacitas_causae,
+                "responsum proprium cum sectione communi", hospitis,
+                r);
+            redde NIHIL;
+        }
         r->consumpta = VERUM;
         si (r->abest)
         {
@@ -126938,13 +126978,70 @@ silva_lexicon_hospitis_componere (
             longitudo = longitudo + n;
         }
     }
+    /* sectiones PROPRIAE hospitis (capita quae hospes solus habet):
+     * post omnes communes, ordine supplementi */
     per (k = ZEPHYRUM; k < numerus_hospitis; k++)
     {
-        si (!sh[k].consumpta)
+        si (sh[k].consumpta)
+        {
+            perge;
+        }
+        si (!sh[k].propria)
         {
             _hospitis_causam_scribere(causa, capacitas_causae,
                 "responsum sine sectione", hospitis, &sh[k]);
             redde NIHIL;
+        }
+        si (!sh[k].abest)
+        {
+            i32 n = sh[k].blocus_f - sh[k].blocus_i;
+
+            memcpy(effusio + longitudo, hospitis + sh[k].blocus_i,
+                (memoriae_index)n);
+            longitudo = longitudo + n;
+        }
+    }
+
+    /* SIGNUM ABSENTIAE: tituli sectionum quas hospes 'abest' dicit,
+     * in fine textus, ut consumptor caput absens NOMINARE possit
+     * (sectio ipsa omissa nihil de se relinquit). Sine absentibus
+     * nihil additur - textus octetim ut olim. */
+    {
+        b32 apertum = FALSUM;
+
+        per (k = ZEPHYRUM; k < numerus_hospitis; k++)
+        {
+            constans character* aperiens =
+                "\n/* <absentia capita=\"";
+
+            si (!sh[k].abest || sh[k].titulus_m == ZEPHYRUM)
+            {
+                perge;
+            }
+            si (!apertum)
+            {
+                i32 n = (i32)strlen(aperiens);
+
+                memcpy(effusio + longitudo, aperiens,
+                    (memoriae_index)n);
+                longitudo  = longitudo + n;
+                apertum    = VERUM;
+            }
+            alioquin
+            {
+                effusio[longitudo++] = ',';
+            }
+            memcpy(effusio + longitudo, hospitis + sh[k].titulus_i,
+                (memoriae_index)sh[k].titulus_m);
+            longitudo = longitudo + sh[k].titulus_m;
+        }
+        si (apertum)
+        {
+            constans character* claudens  = "\"/> */\n";
+                           i32  n         = (i32)strlen(claudens);
+
+            memcpy(effusio + longitudo, claudens, (memoriae_index)n);
+            longitudo = longitudo + n;
         }
     }
     effusio[longitudo] = '\0';

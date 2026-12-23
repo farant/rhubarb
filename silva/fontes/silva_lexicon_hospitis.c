@@ -26,6 +26,7 @@ nomen structura {
     b32 eadem;
     b32 abest;
     b32 nondum;
+    b32 propria;     /* supplementi solius: sectio communis nulla */
     b32 consumpta;
 } SectioHospitis;
 
@@ -166,6 +167,8 @@ _hospitis_sectiones_colligere (
             &vi, &vm);
         s->nondum  = _hospitis_attributum(fons, i, signum_f, "nondum",
             &vi, &vm);
+        s->propria = _hospitis_attributum(fons, i, signum_f, "propria",
+            &vi, &vm);
         s->occurrentia = I;
         per (k = ZEPHYRUM; k < numerus; k++)
         {
@@ -245,6 +248,12 @@ silva_lexicon_hospitis_via (
     {
         redde "silva/fontes/systema_linux.h";
     }
+    si (hospes != NIHIL && strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        /* non 'systema_windows.h': id nomen lib/systema_windows.h
+         * tenet (capita VERA Windows, res alia) */
+        redde "silva/fontes/systema_posix_windows.h";
+    }
     redde NIHIL;
 }
 
@@ -322,8 +331,10 @@ silva_lexicon_hospitis_componere (
     sh = (SectioHospitis*)piscina_allocare(piscina,
         (memoriae_index)(magnitudo(SectioHospitis)
             * HOSPITIS_SECTIONES_MAXIMAE));
+    /* + LXIV: signum absentiae in fine (tituli eius ex supplemento
+     * veniunt, ergo mensura_hospitis eos iam tegit) */
     effusio = (character*)piscina_allocare(piscina,
-        (memoriae_index)(mensura_communis + mensura_hospitis + I));
+        (memoriae_index)(mensura_communis + mensura_hospitis + LXIV));
     si (sc == NIHIL || sh == NIHIL || effusio == NIHIL)
     {
         _hospitis_causam_scribere(causa, capacitas_causae,
@@ -397,6 +408,15 @@ silva_lexicon_hospitis_componere (
                 "sectio sine responso", commune, &sc[i]);
             redde NIHIL;
         }
+        si (r->propria)
+        {
+            /* 'propria' dicit: textus communis hanc sectionem NON
+             * habet. Mendacium est, non responsum. */
+            _hospitis_causam_scribere(causa, capacitas_causae,
+                "responsum proprium cum sectione communi", hospitis,
+                r);
+            redde NIHIL;
+        }
         r->consumpta = VERUM;
         si (r->abest)
         {
@@ -423,13 +443,70 @@ silva_lexicon_hospitis_componere (
             longitudo = longitudo + n;
         }
     }
+    /* sectiones PROPRIAE hospitis (capita quae hospes solus habet):
+     * post omnes communes, ordine supplementi */
     per (k = ZEPHYRUM; k < numerus_hospitis; k++)
     {
-        si (!sh[k].consumpta)
+        si (sh[k].consumpta)
+        {
+            perge;
+        }
+        si (!sh[k].propria)
         {
             _hospitis_causam_scribere(causa, capacitas_causae,
                 "responsum sine sectione", hospitis, &sh[k]);
             redde NIHIL;
+        }
+        si (!sh[k].abest)
+        {
+            i32 n = sh[k].blocus_f - sh[k].blocus_i;
+
+            memcpy(effusio + longitudo, hospitis + sh[k].blocus_i,
+                (memoriae_index)n);
+            longitudo = longitudo + n;
+        }
+    }
+
+    /* SIGNUM ABSENTIAE: tituli sectionum quas hospes 'abest' dicit,
+     * in fine textus, ut consumptor caput absens NOMINARE possit
+     * (sectio ipsa omissa nihil de se relinquit). Sine absentibus
+     * nihil additur - textus octetim ut olim. */
+    {
+        b32 apertum = FALSUM;
+
+        per (k = ZEPHYRUM; k < numerus_hospitis; k++)
+        {
+            constans character* aperiens =
+                "\n/* <absentia capita=\"";
+
+            si (!sh[k].abest || sh[k].titulus_m == ZEPHYRUM)
+            {
+                perge;
+            }
+            si (!apertum)
+            {
+                i32 n = (i32)strlen(aperiens);
+
+                memcpy(effusio + longitudo, aperiens,
+                    (memoriae_index)n);
+                longitudo  = longitudo + n;
+                apertum    = VERUM;
+            }
+            alioquin
+            {
+                effusio[longitudo++] = ',';
+            }
+            memcpy(effusio + longitudo, hospitis + sh[k].titulus_i,
+                (memoriae_index)sh[k].titulus_m);
+            longitudo = longitudo + sh[k].titulus_m;
+        }
+        si (apertum)
+        {
+            constans character* claudens  = "\"/> */\n";
+                           i32  n         = (i32)strlen(claudens);
+
+            memcpy(effusio + longitudo, claudens, (memoriae_index)n);
+            longitudo = longitudo + n;
         }
     }
     effusio[longitudo] = '\0';

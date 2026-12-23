@@ -1205,6 +1205,8 @@
   <vocabulum lemma="symlink" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (nexum symbolicum creare); systema_posix.h 2026-09-14 pro probatio_filum"/>
   <vocabulum lemma="readlink" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (scopum nexus symbolici legere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="mprotect" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tutelam paginarum mutare); systema_posix.h 2026-12-14 pro memoria_exsecutabilis_posix"/>
+  <vocabulum lemma="win32" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="macrum praedefinitum compilatoris Microsoft (_WIN32: hospes Windows); systema_posix_windows.h 2026-12-22 id definit ut programma interpretatum ramum Windows sumat"/>
+  <vocabulum lemma="win64" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="macrum praedefinitum compilatoris Microsoft (_WIN64: Windows LXIV bitorum); systema_posix_windows.h 2026-12-22"/>
   <vocabulum lemma="utimensat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tempora plagulae nanosecundis ponere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enametoolong" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (via nimis longa); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enotsup" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (operatio non sustenta); systema_posix.h 2026-12-14 pro clonatio_posix"/>

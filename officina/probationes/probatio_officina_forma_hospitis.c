@@ -15,6 +15,7 @@
 #include "officina_medulla_textus.h"
 #include "officina_machinula.h"
 #include "officina_regio.h"
+#include "filum.h"
 #include "credo.h"
 
 #include <stdio.h>
@@ -174,12 +175,12 @@ _casus_currere (
     {
         MedullaModulus* modulus = _demittere(c->piscina, piscina_silvae,
             CASUS[i].fons, NIHIL, NIHIL);
-                 Regio* regio;
-               Conexio* conexio;
-             Machinula* machinula;
-        MachinulaExitus exitus;
-                   s64  expectatus = longus_brevis
-                       ? CASUS[i].exitus_brevis : CASUS[i].exitus_lp64;
+                  Regio* regio;
+                Conexio* conexio;
+              Machinula* machinula;
+        MachinulaExitus  exitus;
+                    s64  expectatus = longus_brevis
+                        ? CASUS[i].exitus_brevis : CASUS[i].exitus_lp64;
 
         imprimere("  casus: %s\n", CASUS[i].titulus);
         CREDO_NON_NIHIL (modulus);
@@ -561,6 +562,347 @@ _sectio_tabula (
 }
 
 
+/* ==================================================
+ * PROBARE: capita systematis pro Windows (M6 II.6)
+ * ================================================== */
+
+/* Lexicon officinae pro hospite "windows" in OMNI hospite componitur
+ * (C89 + POSIX, quodque cum supplemento suo) et programmata cum
+ * capitibus contra id demittuntur. */
+nomen structura {
+     SilvaContextus* ctx;
+       SilvaParsura* systema_parsura;
+     SilvaSemantica* systema_semantica;
+} LexiconWindows;
+
+interior constans character*
+_textum_componere (
+        CredoContextus* c,
+    constans character* via_communis,
+    constans character* via_hospitis,
+                   i32* mensura)
+{
+       chorda commune = filum_legere_totum(via_communis,
+           c->piscina);
+       chorda supplementum = filum_legere_totum(via_hospitis,
+           c->piscina);
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  nondum = XCIX;
+
+    *mensura = ZEPHYRUM;
+    CREDO_VERUM (commune.mensura > ZEPHYRUM);
+    CREDO_VERUM (supplementum.mensura > ZEPHYRUM);
+    si (commune.mensura <= ZEPHYRUM || supplementum.mensura <= ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    e = silva_lexicon_hospitis_componere((SilvaPiscina*)c->datum,
+        (constans character*)commune.datum, (i32)commune.mensura,
+        (constans character*)supplementum.datum,
+        (i32)supplementum.mensura, mensura, &nondum, causa, CCLVI);
+    si (e == NIHIL)
+    {
+        imprimere("  causa: %s\n", causa);
+    }
+    CREDO_NON_NIHIL (e);
+    CREDO_VERUM (nondum == ZEPHYRUM);
+    redde e;
+}
+
+interior b32
+_lexicon_windows_parare (
+    CredoContextus* c,
+    LexiconWindows* lexicon)
+{
+           SilvaPiscina* piscina_silvae = (SilvaPiscina*)c->datum;
+     constans character* iso;
+     constans character* posix;
+              character* systema;
+                    i32  m_iso    = ZEPHYRUM;
+                    i32  m_posix  = ZEPHYRUM;
+                   long  mensura  = 0L;
+
+    memset(lexicon, ZEPHYRUM, magnitudo(*lexicon));
+    si (piscina_silvae == NIHIL)
+    {
+        redde FALSUM;
+    }
+    iso = _textum_componere(c, "silva/fontes/systema_c89.h",
+        silva_lexicon_hospitis_via_c89("windows"), &m_iso);
+    posix = _textum_componere(c, "silva/fontes/systema_posix.h",
+        silva_lexicon_hospitis_via("windows"), &m_posix);
+    si (iso == NIHIL || posix == NIHIL)
+    {
+        redde FALSUM;
+    }
+    systema = officina_lexicon_componere(c->piscina, iso, (long)m_iso,
+        posix, (long)m_posix, &mensura);
+    CREDO_NON_NIHIL (systema);
+    si (systema == NIHIL)
+    {
+        redde FALSUM;
+    }
+    /* componere indicem pro hospite NATIVO posuit; hic hospes
+     * "windows" nominatur, in omni hospite */
+    demissio_capita_absentia_ex_lexico(posix, "windows");
+
+    lexicon->ctx = silva_contextus_creare(piscina_silvae);
+    CREDO_NON_NIHIL (lexicon->ctx);
+    si (   lexicon->ctx == NIHIL
+        || !silva_contextus_lexicon_addere(lexicon->ctx,
+               "systema_c89.h", systema, (unsigned int)mensura))
+    {
+        redde FALSUM;
+    }
+    lexicon->systema_parsura = silva_c89_parsare(piscina_silvae,
+        "systema_c89.h", systema, (unsigned int)mensura, NIHIL);
+    CREDO_NON_NIHIL (lexicon->systema_parsura);
+    si (lexicon->systema_parsura == NIHIL)
+    {
+        redde FALSUM;
+    }
+    /* textus Windows sub forma Windows SINE errore parsatur */
+    CREDO_AEQUALIS_I32 ((i32)lexicon->systema_parsura->numerus_errorum,
+        ZEPHYRUM);
+    lexicon->systema_semantica = silva_c89_semantica_analysare(
+        piscina_silvae, lexicon->systema_parsura);
+    CREDO_NON_NIHIL (lexicon->systema_semantica);
+    redde lexicon->systema_semantica != NIHIL;
+}
+
+/* programma cum capitibus contra lexicon Windows: demittere, nectere,
+ * currere */
+interior MachinulaExitus
+_cum_capitibus_currere (
+           CredoContextus* c,
+    constans LexiconWindows* lexicon,
+       constans character* fons)
+{
+       SilvaPiscina* piscina_silvae = (SilvaPiscina*)c->datum;
+      SilvaOraculum* oraculum;
+       SilvaParsura* parsura;
+     SilvaSemantica* sem;
+     MedullaModulus* modulus;
+              Regio* regio;
+            Conexio* conexio;
+          Machinula* machinula;
+    MachinulaExitus  exitus;
+
+    exitus.genus            = -I;
+    exitus.codex            = ZEPHYRUM;
+    exitus.nuntius.datum    = NIHIL;
+    exitus.nuntius.mensura  = ZEPHYRUM;
+
+    oraculum = silva_oraculum_creare(piscina_silvae);
+    si (oraculum != NIHIL)
+    {
+        (vacuum)silva_c89_semantica_oraculum_augere(
+            lexicon->systema_semantica, oraculum);
+    }
+    parsura = silva_c89_parsare_cum_contextu(piscina_silvae,
+        lexicon->ctx, "capita.c", fons, (unsigned int)strlen(fons),
+        oraculum);
+    CREDO_NON_NIHIL (parsura);
+    si (parsura == NIHIL)
+    {
+        redde exitus;
+    }
+    si (parsura->numerus_errorum != ZEPHYRUM)
+    {
+        imprimere("  parsura: %d errores\n",
+            (int)parsura->numerus_errorum);
+    }
+    CREDO_AEQUALIS_I32 ((i32)parsura->numerus_errorum, ZEPHYRUM);
+    sem = silva_c89_semantica_analysare_clausa(piscina_silvae, parsura,
+        lexicon->systema_parsura, oraculum, SILVA_CLAUSURA_ORDINARIA,
+        NIHIL);
+    CREDO_NON_NIHIL (sem);
+    si (sem == NIHIL)
+    {
+        redde exitus;
+    }
+    modulus = demissio_currere(c->piscina, parsura, sem,
+        _ch("capita.c"));
+    CREDO_NON_NIHIL (modulus);
+    si (modulus == NIHIL)
+    {
+        redde exitus;
+    }
+    regio    = regio_generare(c->piscina);
+    conexio  = conexio_creare(c->piscina, regio);
+    CREDO_VERUM (   conexio_modulum_addere(conexio, modulus)
+                 && conexio_nectere(conexio));
+    machinula = machinula_creare(c->piscina, conexio, regio);
+    CREDO_NON_NIHIL (machinula);
+    si (machinula != NIHIL)
+    {
+        exitus = machinula_currere(machinula, _ch("main"));
+    }
+    regio_destruere(regio);
+    redde exitus;
+}
+
+/* valores et formae Windows ex capitibus: struct stat XLVIII octeti,
+ * st_size ad XX, O_CREAT 256, ENAMETOOLONG 38, int64_t VIII */
+hic_manens constans character FONS_VALORES[] =
+    "#include <sys/stat.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <errno.h>\n"
+    "int main(void) {\n"
+    "    struct stat s;\n"
+    "    if (sizeof(s) != 48) { return 1; }\n"
+    "    if ((char*)&s.st_size - (char*)&s != 20) { return 2; }\n"
+    "    if (sizeof(s.st_size) != 4) { return 3; }\n"
+    "    if ((char*)&s.st_mtime - (char*)&s != 32) { return 4; }\n"
+    "    if (O_CREAT != 256 || O_TRUNC != 512) { return 5; }\n"
+    "    if (ENAMETOOLONG != 38 || EAGAIN != 11) { return 6; }\n"
+    "    if (sizeof(int64_t) != 8 || sizeof(intptr_t) != 8)"
+    " { return 7; }\n"
+    "    if (sizeof(long) != 4 || sizeof(size_t) != 8) { return 8; }\n"
+    "    return 77;\n"
+    "}\n";
+
+hic_manens constans character FONS_PROPRIA[] =
+    "#include <stdio.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <process.h>\n"
+    "int main(void) {\n"
+    "#ifdef _WIN32\n"
+    "    return getpid() > 0 ? 55 : 1;\n"
+    "#else\n"
+    "    return 2;\n"
+    "#endif\n"
+    "}\n";
+
+hic_manens constans character FONS_POSIX_SOLIUS[] =
+    "#include <stdio.h>\n"
+    "#include <unistd.h>\n"
+    "int main(void) { return 3; }\n";
+
+hic_manens constans character FONS_WINDOWS_H[] =
+    "#include <windows.h>\n"
+    "int main(void) { return 3; }\n";
+
+hic_manens constans character FONS_SOCKET[] =
+    "#include <stdlib.h>\n"
+    "#include <sys/socket.h>\n"
+    "static int auxilium(void) { return 4; }\n"
+    "int main(void) { return auxilium(); }\n";
+
+#ifdef _WIN32
+/* in Windows vero: plagula per aedificata scribitur et stat eam
+ * metitur - forma struct stat et vexilla open per bibliothecam C
+ * ipsam probantur. %s = area probationis. */
+hic_manens constans character FONS_CIRCUITUS[] =
+    "#include <stdio.h>\n"
+    "#include <string.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "int main(void) {\n"
+    "    struct stat s;\n"
+    "    char via[600];\n"
+    "    int f;\n"
+    "    if (mkdir(\"%s/dir_capita\") != 0) { return 1; }\n"
+    "    if (stat(\"%s/dir_capita\", &s) != 0) { return 2; }\n"
+    "    if ((s.st_mode & S_IFMT) != S_IFDIR) { return 3; }\n"
+    "    strcpy(via, \"%s/dir_capita/plagula.bin\");\n"
+    "    f = open(via, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY,"
+    " 0600);\n"
+    "    if (f < 0) { return 4; }\n"
+    "    if (write(f, \"duodecim!!!\\n\", 12) != 12) { return 5; }\n"
+    "    if (close(f) != 0) { return 6; }\n"
+    "    if (stat(via, &s) != 0) { return 7; }\n"
+    "    if ((s.st_mode & S_IFMT) != S_IFREG) { return 8; }\n"
+    "    if (s.st_size != 12) { return 9; }\n"
+    "    if (s.st_mtime < 1700000000) { return 10; }\n"
+    "    if (unlink(via) != 0) { return 11; }\n"
+    "    if (rmdir(\"%s/dir_capita\") != 0) { return 12; }\n"
+    "    if (stat(via, &s) == 0) { return 13; }\n"
+    "    return 99;\n"
+    "}\n";
+#endif
+
+interior vacuum
+_sectio_capita_windows (
+    CredoContextus* c)
+{
+     LexiconWindows lexicon;
+    MachinulaExitus exitus;
+
+    CREDO_VERUM (silva_c89_formam_hospitis_ponere("windows"));
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere("windows"));
+    si (!_lexicon_windows_parare(c, &lexicon))
+    {
+        (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+        demissio_capita_absentia_ponere(NIHIL, NIHIL);
+        redde;
+    }
+
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_VALORES);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    si (exitus.codex != 77)
+    {
+        imprimere("  valores: codex %ld\n", (long)exitus.codex);
+    }
+    CREDO_VERUM (exitus.codex == 77);
+
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_PROPRIA);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == 55);
+
+    /* caput POSIX solius: NOMINE recusatur */
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_POSIX_SOLIUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
+    CREDO_VERUM (_continet(exitus.nuntius, "<unistd.h>"));
+    CREDO_VERUM (_continet(exitus.nuntius, "windows"));
+    CREDO_VERUM (_continet(exitus.nuntius, "abest"));
+
+    /* windows.h: caput hospitis quod non praebetur */
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_WINDOWS_H);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
+    CREDO_VERUM (_continet(exitus.nuntius, "<windows.h>"));
+
+    /* caput in titulo sectionis pluris; functio principalis alia
+     * vocat - PRIMA functio attacta sistit */
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_SOCKET);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
+    CREDO_VERUM (_continet(exitus.nuntius, "<sys/socket.h>"));
+
+#ifdef _WIN32
+    {
+        constans character* area = credo_area(c);
+                 character  fons[4096];
+
+        CREDO_NON_NIHIL (area);
+        si (area != NIHIL && strlen(area) < 400)
+        {
+            sprintf(fons, FONS_CIRCUITUS, area, area, area, area);
+            exitus = _cum_capitibus_currere(c, &lexicon, fons);
+            CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+            si (exitus.codex != 99)
+            {
+                imprimere("  circuitus: codex %ld\n",
+                    (long)exitus.codex);
+            }
+            CREDO_VERUM (exitus.codex == 99);
+        }
+    }
+#endif
+
+    /* index sublatus: idem programma currit (nihil haeret) */
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_POSIX_SOLIUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == III);
+
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "windows", _sectio_windows, _silvam_parare, _silvam_purgare,
       NIHIL, NIHIL },
@@ -571,6 +913,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "nativa", _sectio_nativa, _silvam_parare, _silvam_purgare, NIHIL,
       NIHIL },
     { "tabula aedificatorum", _sectio_tabula, _silvam_parare,
+      _silvam_purgare, NIHIL, NIHIL },
+    { "capita windows", _sectio_capita_windows, _silvam_parare,
       _silvam_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

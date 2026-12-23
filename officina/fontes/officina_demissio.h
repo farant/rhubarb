@@ -61,6 +61,35 @@ demissio_lineas_colligere (
  * deficit aut argumentum NIHIL. */
 #define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
 
+/* CAPITA IN HOSPITE ABSENTIA (M6 II.6). Lexicon officinae plagula UNA
+ * est, ante fontem processata: omnes declarationes semper visibiles
+ * sunt et '#include <x.h>' programmatis nihil eligit. Ergo caput quod
+ * hospes NON HABET (unistd.h in Windows) tacite transiret. Lexicon
+ * hospitis compositum titulos sectionum absentium in fine fert
+ * (signum absentiae, silva_lexicon_hospitis.h); demissio_currere
+ * plagulam quae tale caput includit (forma angulata, insoluta) sic
+ * demittit ut FUNCTIO QUAEQUE eius in introitu sistat, causa
+ * 'caput <unistd.h> in hospite windows abest'. Capita ISO C89 numquam
+ * absentia sunt, nec caput cuius sectio alia vivit.
+ *
+ * Status processus. officina_lexicon_componere eum ex 'posix' suo
+ * ponit (hospes nativus); probationes et instrumenta quae lexicon
+ * hospitis ALIENI componunt functiones infra ipsae vocant. */
+
+/* ex textu POSIX composito (signum absentiae legitur; sine signo
+ * index vacuatur). hospes = nomen in causa ("windows"). */
+vacuum
+demissio_capita_absentia_ex_lexico (
+    constans character* posix,
+    constans character* hospes);
+
+/* index directe: tituli commate separati ("unistd.h,dirent.h");
+ * NIHIL aut vacuum = nullum caput absens */
+vacuum
+demissio_capita_absentia_ponere (
+    constans character* capita,
+    constans character* hospes);
+
 character*
 officina_lexicon_componere (
                Piscina* piscina,

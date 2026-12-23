@@ -224,6 +224,16 @@ When narrowing scope: name the deferred use case and the path back.
     table on the Mac. Windows system headers come only through
     officina_systema_windows.h, included first; the amalgam tool
     keeps a `_WIN32` condition around an include it lifts.
+  - Windows headers (M6 II.6): silva/fontes/systema_posix_windows.h
+    answers every section. On Windows only scripts are interpreted
+    (programs against the Microsoft C runtime): `io.h`, `direct.h`,
+    `process.h`, `sys/stat.h`, `fcntl.h`, `errno.h` are offered;
+    POSIX-only headers and `windows.h` are absent, and a file that
+    includes one stops with `caput <x.h> in hospite windows abest`
+    (officina_demissio.h, "CAPITA IN HOSPITE ABSENTIA"). Certify on
+    the Alienware: compose on the Mac with `./officina/lexicon.sh
+    -c89 -hospes windows` then `-hospes windows` into one file, and
+    run `./officina/auspex_posix.sh -textus <file>` there.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux

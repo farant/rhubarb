@@ -8380,3 +8380,25 @@ tools with POSIX calls and the rest of the suite are Task 7; a first
 look there gave 11 green, 4 red, 7 not built of 22. Detail:
 officina/fontes/officina_machinula.worklog.md and
 silva/instrumenta/silva_amalgama.worklog.md.
+
+## 2026-12-22 - M6 II.6: the header supplement for Windows
+
+INTENTIO: every section of systema_posix.h has an answer for Windows
+that `cl` confirms; none is silently another host's (plan-2 Task 6).
+The plan left one decision for here. Fran's word after measuring:
+scripts only on Windows in stage 2 (programs against the Microsoft C
+runtime); the house libraries' Windows bodies later, as its own plan.
+
+RELATIO: done in one commit (the plan allowed a commit per group; the
+whole supplement is 6 texts, 47 absences and 4 host-own sections).
+silva/fontes/systema_posix_windows.h; the composer gained host-own
+sections and an absence mark; lowering refuses a header the host
+lacks by name; auspex_posix.sh has a Windows branch. On the
+Alienware: 49 rows and 13 declarations certified by `cl`, a plant
+red, and the host-form suite 708 checks green including a real
+`mkdir` / `open` / `write` / `stat` / `unlink` round trip through the
+interpreter. Consequence for the plan: Task 9 (the sweep over house
+suites) will find almost nothing to run on Windows; it becomes a
+count of what the later plan would unlock. Detail:
+silva/fontes/silva_lexicon_hospitis.worklog.md and
+officina/fontes/officina_demissio.worklog.md.

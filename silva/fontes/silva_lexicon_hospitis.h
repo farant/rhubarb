@@ -12,12 +12,28 @@
  *                                        sectio omittitur
  *   <sectio caput="x.h" nondum="verum"/> nondum examinata: textus
  *                                        communis manet ET numeratur
+ *   <sectio caput="x.h" propria="verum"/> + textus
+ *                                        caput quod HIC hospes solus
+ *                                        habet (io.h in Windows):
+ *                                        post omnes communes additur
+ *   <sectio caput="x.h" propria="verum" abest="verum"/>
+ *                                        caput hospitis quod NON
+ *                                        praebetur (windows.h)
  *
  * Tituli sectionum non sunt unici (unistd.h sexies), ergo sectio
  * congruit titulo (valor caput=, aut "semper") ET numero
  * occurrentiae. Sectio communis sine responso error est, et
  * responsum sine sectione communi: supplementum est dictum TOTUM de
- * hospite, nihil tacite Darwin manet.
+ * hospite, nihil tacite Darwin manet. 'propria' cum sectione communi
+ * eiusdem tituli error est.
+ *
+ * SIGNUM ABSENTIAE (M6 II.6): si responsum ullum 'abest' dicit,
+ * textus compositus in fine lineam fert
+ *   <absentia capita="a.h,b.h,..."/>   (in commentario)
+ * cum titulis omnium sectionum absentium, ut consumptor caput absens
+ * NOMINE recusare possit. Titulus ibi stare potest etiam cum sectio
+ * alia eiusdem capitis vivit: consumptor subtrahit. Sine absentibus
+ * linea deest et textus octetim ut olim est.
  *
  * Modulus PURUS (textus intrat, textus exit): vocator plagulas ipse
  * legit lectore suo. Textus compositus signa sectionum servat, ergo
@@ -37,7 +53,8 @@ silva_lexicon_hospes_nativus (
     vacuum);
 
 /* Via supplementi hospitis a radice repositorii
- * ("silva/fontes/systema_linux.h"); NIHIL = hospes supplemento
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NIHIL = hospes supplemento
  * caret (macos: textus communis integer valet). */
 constans character*
 silva_lexicon_hospitis_via (

@@ -2665,8 +2665,11 @@ silva_lexicon_hospes_nativus (
     void);
 
 /* Path of the host's supplement from the repository root
- * ("silva/fontes/systema_linux.h"); NULL = the host has none (macos:
- * the common text stands whole). */
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NULL = the host has none
+ * (macos: the common text stands whole). A composed text ends with
+ * an absence mark, <absentia capita="a.h,b.h"/> in a comment, when
+ * the supplement calls any section absent. */
 const char*
 silva_lexicon_hospitis_via (
     const char* hospes);

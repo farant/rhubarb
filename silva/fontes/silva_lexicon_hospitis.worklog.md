@@ -126,3 +126,77 @@ Who composes: the seven officina loaders (interpretare, cursor,
 census_nativus, fusor, praeparator, lexicon tool, the vindex test).
 silva's own tools read the common text raw; a Windows-hosted examen
 would therefore analyse with Darwin's C89 values (not addressed).
+
+## 2026-12-22 — the Windows supplement to the POSIX text (officina M6 II.6)
+
+**Decision first** (Fran, ledger 01MAGDVN9EKSZS31GRAR435TF2): on
+Windows only scripts are interpreted in stage 2, meaning programs
+written against the Microsoft C runtime. The house libraries' Windows
+bodies are not; declarations for `windows.h` are a later plan (park
+01MAGDVRHMG86P2CH8EWDPQ5D6). Measured for that decision: every house
+suite runs through credo, whose Windows body calls about 20 Windows
+API functions; across lib/ 23 files have Windows branches with about
+145 distinct API names. Of our POSIX text the Microsoft runtime has
+23 of 149 macros (10 with Darwin's value) and 23 of 122 functions.
+
+**File.** silva/fontes/systema_posix_windows.h. Not named
+`systema_windows.h`: lib/systema_windows.h already exists and is the
+real Windows headers for the compiler, a different thing.
+`silva_lexicon_hospitis_via("windows")` returns it.
+
+**Content.** 53 answers, open count zero:
+- own text for 6 sections: the first always-present section (stdint
+  types with `long long`, `dev_t` / `ino_t` / `off_t` as the runtime
+  has them, `_WIN32` and `_WIN64` defined), `sys/stat.h` (the 48-byte
+  `struct stat`, 4-byte `st_size`, 8-byte times), `fcntl.h` (flag
+  values), both `errno.h` sections, `stdio.h` (snprintf only);
+- `abest` for 47;
+- three sections of the host's own: `io.h`, `direct.h`, `process.h`,
+  declaring exactly the 12 POSIX names officina's built-in table has
+  on Windows, with the runtime's signatures (`read` / `write` take
+  `unsigned int` and return `int`; `mkdir` takes no mode; `getcwd`
+  takes `int`), plus `_exit`;
+- `windows.h` as a host-own section that is absent: named, not
+  offered.
+The Microsoft runtime has no `S_ISDIR` family and no `mode_t`,
+`pid_t`, `ssize_t`; they are not declared.
+
+**Two additions to the composer.**
+1. `propria="verum"`: a section only this host has. It is appended
+   after all common sections, in the supplement's order. A `propria`
+   answer whose title the common text does have is an error
+   ("responsum proprium cum sectione communi").
+2. The absence mark. When any answer says `abest`, the composed text
+   ends with one comment line, `<absentia capita="a.h,b.h,..."/>`,
+   listing the titles of the absent sections as written (a title may
+   repeat, and may also belong to a live section: the consumer
+   subtracts). Without an absent answer nothing is added, so the C89
+   compositions and a supplement with no `abest` come out byte for
+   byte as before. The LINUX composition gains this line (it has
+   absent sections: libproc.h, sys/event.h, util.h, the Android
+   ones); it is a comment at the end.
+   The old rule test said an absent section leaves no trace at all;
+   it now says the section mark is gone and the title stands only in
+   the absence mark.
+
+**Trap.** A nude answer (`eadem`, `abest`, `nondum`) may carry no
+text up to the next mark's comment, and a banner comment without a
+mark counts as text: "responsum nudum cum textu:
+sys/system_properties.h (1)". The banner went into the next mark's
+own comment.
+
+**Certified** on the Alienware by `cl` 19.52 with
+`officina/auspex_posix.sh -textus <composed text>` (new Windows
+branch): 49 table rows against the real headers and against our text,
+and 13 of our function declarations compiled together with the real
+headers (a mismatched redeclaration is a compiler error). A plant
+(`O_CREAT` 0x0200, `st_size` as `long long`) went red. `stat` is not
+in the third check: the Microsoft header defines it as a static
+inline function, so an extern redeclaration is not comparable; its
+struct and values are certified, its signature is not. The text is
+composed on the Mac and copied over, because officina's tools do not
+build on Windows yet.
+
+**Tests.** probatio_silva_lexicon_hospitis: sections "propria" and
+"reale windows", and the changed rule assertions; red first against
+the old composer (four sections failed).

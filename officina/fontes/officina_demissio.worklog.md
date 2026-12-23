@@ -497,3 +497,55 @@ Limits, stated so nobody trusts more than was shown:
 - `long double` stays a 64-bit float slot everywhere. Right on the Mac
   and on Windows (8 bytes there, certified in II.2); wrong on Linux
   (16). Left named by Fran's word, question 01MA5Y794SXAB33V6A4J0P5WD3.
+
+## 2026-12-22 - M6 II.6: a header the host does not have is refused by name
+
+**Why it needs a mechanism.** Officina's system lexicon is ONE text
+processed before the source: every declaration is always visible and
+a program's `#include <x.h>` selects nothing. An unknown angle
+include is recorded by silva's expander and skipped. So `#include
+<unistd.h>` on Windows would pass silently and the program would fail
+later, or not at all, where `cl` refuses the file at that line.
+
+**How.** The composed host lexicon ends with an absence mark listing
+the titles of absent sections (silva_lexicon_hospitis). 
+`demissio_capita_absentia_ex_lexico(posix, hospes)` reads it and
+keeps a process-wide list, minus the 15 ISO C89 headers (the POSIX
+PART of stdlib.h is absent on Windows, stdlib.h is not) and minus any
+header a live section still names. `officina_lexicon_componere` calls
+it for the native host, so cursor, fusor, interpretare and
+census_nativus need no change. `demissio_currere` looks through the
+unit's recorded inclusions (angle form, unresolved) and, on a hit,
+lowers the unit so that EVERY function in it stops at entry with
+`caput <unistd.h> in hospite windows abest`. That keeps lowering's
+rule (it never fails; what cannot be done becomes a named stop) and
+the body is still lowered, into a dead block.
+
+**Limits.**
+- The stop is at run time, at the first function of that file that
+  is entered, not at load. A file whose functions are never called
+  does not stop the program.
+- praeparator's path (legatus, vindex, sessio) composes its own
+  lexicon and does not set the list: no refusal there yet. Belongs
+  with the tools (plan-2 Task 7).
+- Process-wide state, like silva's host form and the built-in table
+  switch: a tool that composes a foreign host's lexicon must call the
+  function itself (the test does).
+- Only headers the supplement names are refused. A header no section
+  knows at all still passes silently, on every host, as before.
+
+**Tests.** probatio_officina_forma_hospitis, section "capita
+windows": the Windows lexicon (C89 + POSIX, each with its
+supplement) is composed on every host; programs with headers get the
+Windows values (`struct stat` 48 bytes, `st_size` at 20, `O_CREAT`
+256, `ENAMETOOLONG` 38, `int64_t` 8 bytes with `long` 4); `io.h`,
+`direct.h`, `process.h` are known and `_WIN32` is defined;
+`unistd.h`, `windows.h` and `sys/socket.h` stop with the header
+named; with the list cleared the same program runs. On Windows only,
+a round trip through the real runtime: `mkdir`, `open` with
+`O_CREAT | O_BINARY`, `write`, `stat` (size 12, regular file),
+`unlink`, `rmdir`. This section was written after the code; I did
+not see it red. The certifier's plant covers the values.
+
+**Run.** Mac 689 checks; Windows 708 (the port's runner, files copied
+over uncommitted).

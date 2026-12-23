@@ -6814,6 +6814,35 @@ demissio_lineas_colligere (
  * deficit aut argumentum NIHIL. */
 #define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
 
+/* CAPITA IN HOSPITE ABSENTIA (M6 II.6). Lexicon officinae plagula UNA
+ * est, ante fontem processata: omnes declarationes semper visibiles
+ * sunt et '#include <x.h>' programmatis nihil eligit. Ergo caput quod
+ * hospes NON HABET (unistd.h in Windows) tacite transiret. Lexicon
+ * hospitis compositum titulos sectionum absentium in fine fert
+ * (signum absentiae, silva_lexicon_hospitis.h); demissio_currere
+ * plagulam quae tale caput includit (forma angulata, insoluta) sic
+ * demittit ut FUNCTIO QUAEQUE eius in introitu sistat, causa
+ * 'caput <unistd.h> in hospite windows abest'. Capita ISO C89 numquam
+ * absentia sunt, nec caput cuius sectio alia vivit.
+ *
+ * Status processus. officina_lexicon_componere eum ex 'posix' suo
+ * ponit (hospes nativus); probationes et instrumenta quae lexicon
+ * hospitis ALIENI componunt functiones infra ipsae vocant. */
+
+/* ex textu POSIX composito (signum absentiae legitur; sine signo
+ * index vacuatur). hospes = nomen in causa ("windows"). */
+vacuum
+demissio_capita_absentia_ex_lexico (
+    constans character* posix,
+    constans character* hospes);
+
+/* index directe: tituli commate separati ("unistd.h,dirent.h");
+ * NIHIL aut vacuum = nullum caput absens */
+vacuum
+demissio_capita_absentia_ponere (
+    constans character* capita,
+    constans character* hospes);
+
 character*
 officina_lexicon_componere (
                OfficinaPiscina* piscina,
@@ -22616,7 +22645,247 @@ nomen structura {
             OfficinaChorda stirps;       /* "lib/chorda.c" ->
                                            * "chorda_c" (praefixum
                                            * staticorum plagulae) */
+    constans character* caput_absens;   /* causa: plagula caput
+                                         * includit quod hospes non
+                                         * habet (M6 II.6); NIHIL */
 } Demissio;
+
+
+/* ==================================================
+ * Capita in hospite absentia (M6 II.6)
+ * ================================================== */
+
+/* Index capitum quae lexicon hospitis 'abest' dicit (titulis commate
+ * separatis, in commatibus inclusus: ",unistd.h,dirent.h,") et nomen
+ * hospitis. Status processus, ut forma hospitis silvae: oneratores
+ * lexicon semel componunt, deinde plagulas multas demittunt. */
+#define CAPITA_ABSENTIA_CAPACITAS 4096
+
+hic_manens character capita_absentia[CAPITA_ABSENTIA_CAPACITAS];
+hic_manens character capita_absentia_hospes[XXXII];
+
+/* capita ISO C89: numquam absentia, quidquid supplementum POSIX de
+ * parte POSIX eorum dicit (stdlib.h POSIX in Windows 'abest', stdlib.h
+ * ipsum C89 est) */
+hic_manens constans character* constans CAPITA_ISO[] = {
+    "assert.h", "ctype.h", "errno.h", "float.h", "limits.h",
+    "locale.h", "math.h", "setjmp.h", "signal.h", "stdarg.h",
+    "stddef.h", "stdio.h", "stdlib.h", "string.h", "time.h", NIHIL
+};
+
+vacuum
+demissio_capita_absentia_ponere (
+    constans character* capita,
+    constans character* hospes)
+{
+    memoriae_index n;
+
+    capita_absentia[ZEPHYRUM]         = '\0';
+    capita_absentia_hospes[ZEPHYRUM]  = '\0';
+    si (capita == NIHIL || capita[ZEPHYRUM] == '\0')
+    {
+        redde;
+    }
+    n = strlen(capita);
+    si (n + III > CAPITA_ABSENTIA_CAPACITAS)
+    {
+        n = CAPITA_ABSENTIA_CAPACITAS - III;
+    }
+    capita_absentia[ZEPHYRUM] = ',';
+    memcpy(capita_absentia + I, capita, n);
+    capita_absentia[n + I]   = ',';
+    capita_absentia[n + II]  = '\0';
+    si (hospes != NIHIL)
+    {
+        strncpy(capita_absentia_hospes, hospes,
+            magnitudo(capita_absentia_hospes) - I);
+        capita_absentia_hospes[magnitudo(capita_absentia_hospes) - I]
+            = '\0';
+    }
+}
+
+/* titulus (n octeti) in indice ",a,b," stat? */
+interior b32
+_in_indice_capitum (
+    constans character* index,
+    constans character* titulus,
+        memoriae_index  n)
+{
+    constans character* p = index;
+
+    dum ((p = strchr(p, ',')) != NIHIL)
+    {
+        p++;
+        si (strncmp(p, titulus, n) == ZEPHYRUM && p[n] == ',')
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* titulus in sectione VIVA textus stat (caput="...titulus...")? */
+interior b32
+_caput_vivit (
+    constans character* posix,
+    constans character* titulus,
+        memoriae_index  n)
+{
+    constans character* p = posix;
+
+    dum ((p = strstr(p, "<sectio ")) != NIHIL)
+    {
+        constans character* finis = strchr(p, '>');
+        constans character* caput = strstr(p, "caput=\"");
+
+        si (finis == NIHIL)
+        {
+            frange;
+        }
+        si (caput != NIHIL && caput < finis)
+        {
+            constans character* q = caput + VII;
+
+            dum (q < finis && *q != '"')
+            {
+                constans character* r = q;
+
+                dum (r < finis && *r != ',' && *r != '"')
+                {
+                    r++;
+                }
+                si (   (memoriae_index)(r - q) == n
+                    && strncmp(q, titulus, n)  == ZEPHYRUM)
+                {
+                    redde VERUM;
+                }
+                q = (*r == ',') ? r + I : r;
+            }
+        }
+        p = finis;
+    }
+    redde FALSUM;
+}
+
+vacuum
+demissio_capita_absentia_ex_lexico (
+    constans character* posix,
+    constans character* hospes)
+{
+    constans character* signum;
+    constans character* q;
+             character  index[CAPITA_ABSENTIA_CAPACITAS];
+        memoriae_index  longitudo = ZEPHYRUM;
+
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    si (posix == NIHIL)
+    {
+        redde;
+    }
+    signum = strstr(posix, "<absentia capita=\"");
+    si (signum == NIHIL)
+    {
+        redde;
+    }
+    q = signum + strlen("<absentia capita=\"");
+    dum (*q != '\0' && *q != '"')
+    {
+        constans character* r = q;
+            memoriae_index  n;
+                       s32  k;
+                       b32  tenendum = VERUM;
+
+        dum (*r != '\0' && *r != ',' && *r != '"')
+        {
+            r++;
+        }
+        n = (memoriae_index)(r - q);
+        per (k = ZEPHYRUM; CAPITA_ISO[k] != NIHIL; k++)
+        {
+            si (   strlen(CAPITA_ISO[k])        == n
+                && strncmp(CAPITA_ISO[k], q, n) == ZEPHYRUM)
+            {
+                tenendum = FALSUM;
+            }
+        }
+        index[longitudo] = '\0';
+        si (   tenendum && n > ZEPHYRUM
+            && !_caput_vivit(posix, q, n)
+            && longitudo + n + IV < CAPITA_ABSENTIA_CAPACITAS)
+        {
+            /* iteratum (unistd.h sexies) semel */
+            character probatio[CAPITA_ABSENTIA_CAPACITAS + II];
+
+            probatio[ZEPHYRUM] = ',';
+            memcpy(probatio + I, index, longitudo);
+            probatio[longitudo + I]   = ',';
+            probatio[longitudo + II]  = '\0';
+            si (!_in_indice_capitum(probatio, q, n))
+            {
+                si (longitudo > ZEPHYRUM)
+                {
+                    index[longitudo++] = ',';
+                }
+                memcpy(index + longitudo, q, n);
+                longitudo += n;
+            }
+        }
+        q = (*r == ',') ? r + I : r;
+    }
+    index[longitudo] = '\0';
+    demissio_capita_absentia_ponere(index, hospes);
+}
+
+/* Plagula caput absens includit? Causa (in piscina) aut NIHIL.
+ * Inclusio ANGULATA et INSOLUTA sola spectatur: caput quod vocator
+ * ipse praebuit (praebenda) suum est. */
+interior constans character*
+_caput_absens_quaerere (
+                  OfficinaPiscina* piscina,
+    constans SilvaParsura* parsura)
+{
+    unsigned int numerus;
+    unsigned int k;
+
+    si (capita_absentia[ZEPHYRUM] == '\0' || parsura->expansio == NIHIL)
+    {
+        redde NIHIL;
+    }
+    numerus = silva_inclusiones_numerus(parsura->expansio);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        SilvaInclusioVista vista;
+
+        si (!silva_inclusio_vista(parsura->expansio, k, &vista))
+        {
+            perge;
+        }
+        si (   !vista.est_angulata || vista.fons_ad >= ZEPHYRUM
+            || vista.via == NIHIL || vista.via->mensura == ZEPHYRUM)
+        {
+            perge;
+        }
+        si (_in_indice_capitum(capita_absentia,
+                (constans character*)vista.via->datum,
+                (memoriae_index)vista.via->mensura))
+        {
+            character* causa = (character*)officina_piscina_allocare(piscina,
+                (memoriae_index)vista.via->mensura + C);
+
+            si (causa == NIHIL)
+            {
+                redde "caput in hospite abest";
+            }
+            sprintf(causa, "caput <%.*s> in hospite %s abest",
+                (integer)vista.via->mensura,
+                (constans character*)vista.via->datum,
+                capita_absentia_hospes[ZEPHYRUM] != '\0'
+                    ? capita_absentia_hospes : "hoc");
+            redde causa;
+        }
+    }
+    redde NIHIL;
+}
 
 /* prototypa mutuae recursionis */
 interior s32
@@ -27661,6 +27930,16 @@ _functionem (
         /* bloccus primus */
         d->bloccus = _bloccum_novum(d, "initium");
 
+        /* plagula caput includit quod hospes non habet (M6 II.6):
+         * functio quaeque eius NOMINE sistit, ut compilator hospitis
+         * plagulam totam recusaret. Corpus tamen demittitur (demissio
+         * numquam ruit), in blocco insequenti mortuo. */
+        si (d->caput_absens != NIHIL)
+        {
+            _sistere(d, NIHIL, d->caput_absens);
+            _vivum(d);
+        }
+
         /* parametra capta inscriptione aut aggregata -> arca +
          * scribere valoris incipientis */
         m = officina_xar_numerus(symbola_parametrorum);
@@ -27991,6 +28270,7 @@ demissio_currere (
     {
         redde NIHIL;
     }
+    d.caput_absens = _caput_absens_quaerere(piscina, parsura);
     /* piscina transitoria pro decodere (octeti statim in imagines
      * copiantur) */
     d.officina_piscina_silvae = silva_piscina_generare_dynamicum(
@@ -28168,6 +28448,11 @@ officina_lexicon_componere (
         OFFICINA_LEXICON_SUFFIXUM, (memoriae_index)mensura_suffixi);
     textus[mensura]  = '\0';
     *mensura_out     = mensura;
+    /* capita quae lexicon hospitis 'abest' dicit: demissio ea NOMINE
+     * recusat (M6 II.6). Oneratores lexicon hospitis NATIVI
+     * componunt. */
+    demissio_capita_absentia_ex_lexico(posix,
+        silva_lexicon_hospes_nativus());
     redde textus;
 }
 
