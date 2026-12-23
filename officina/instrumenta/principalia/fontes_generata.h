@@ -30,7 +30,8 @@ interior constans AmalgamaPlagula CORPORA_VENDICATA[] = {
     { "lib/lectiones.c", NIHIL, EXCLUDENDA_LECTIONUM, VERUM, VERUM },
     { "lib/codificator_a64.c", NIHIL, EXCLUDENDA_CODIFICATORIS, VERUM, VERUM },
     { "lib/memoria_exsecutabilis_macos.c", NIHIL, NIHIL, VERUM, VERUM },
-    { "lib/memoria_exsecutabilis_posix.c", NIHIL, NIHIL, VERUM, VERUM }
+    { "lib/memoria_exsecutabilis_posix.c", NIHIL, NIHIL, VERUM, VERUM },
+    { "lib/memoria_exsecutabilis_windows.c", NIHIL, NIHIL, VERUM, VERUM }
 };
 
 interior constans AmalgamaPlagula CAPITA_PROPRIA[] = {
@@ -43,7 +44,8 @@ interior constans AmalgamaPlagula CAPITA_PROPRIA[] = {
     { "officina/fontes/officina_medulla_fluxus.h", NIHIL, NIHIL, FALSUM, FALSUM },
     { "officina/fontes/officina_effugium.h", NIHIL, NIHIL, FALSUM, FALSUM },
     { "officina/fontes/officina_dorsum.h", NIHIL, NIHIL, FALSUM, FALSUM },
-    { "officina/fontes/officina_regio_hospes.h", NIHIL, NIHIL, FALSUM, FALSUM }
+    { "officina/fontes/officina_regio_hospes.h", NIHIL, NIHIL, FALSUM, FALSUM },
+    { "officina/fontes/officina_systema_windows.h", NIHIL, NIHIL, FALSUM, FALSUM }
 };
 
 interior constans AmalgamaPlagula CORPORA_PROPRIA[] = {

@@ -370,6 +370,197 @@ _sectio_nativa (
 }
 
 
+/* ==================================================
+ * PROBARE: tabula aedificatorum pro hospite (M6 II.5)
+ * ================================================== */
+
+/* XXI nomina POSIX quibus bibliotheca C Microsoft responsum non
+ * habet (cl mensum): in Windows ABSUNT a tabula. */
+hic_manens constans character* constans ABSENTIA_WINDOWS[] = {
+    "fork", "waitpid", "kill", "WIFEXITED", "WIFSIGNALED", "WTERMSIG",
+    "WEXITSTATUS", "pipe", "fcntl", "poll", "lstat", "symlink",
+    "opendir", "readdir", "closedir", "setenv", "unsetenv",
+    "nanosleep", "gettimeofday", "clock_gettime", "fsync"
+};
+#define ABSENTIA_NUMERUS \
+    ((s32)(magnitudo(ABSENTIA_WINDOWS) \
+        / magnitudo(ABSENTIA_WINDOWS[0])))
+
+/* XII nomina POSIX quae bibliotheca Microsoft eodem nomine et sensu
+ * fert: in Windows ADSUNT */
+hic_manens constans character* constans PROPINQUA_WINDOWS[] = {
+    "getcwd", "rmdir", "unlink", "getpid", "open", "close", "read",
+    "write", "dup2", "chmod", "stat", "mkdir"
+};
+#define PROPINQUA_NUMERUS \
+    ((s32)(magnitudo(PROPINQUA_WINDOWS) \
+        / magnitudo(PROPINQUA_WINDOWS[0])))
+
+#define TABULA_PLENA_POSIX    112
+#define TABULA_PLENA_WINDOWS  (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS)
+
+/* nomina quae tabula NUNC solvit (omnis linea titulum habet et per
+ * titulum suum invenitur, nisi hospes positus eam celat) */
+interior s32
+_tabulam_numerare (vacuum)
+{
+    s32 numerus  = ZEPHYRUM;
+    s32 visa     = ZEPHYRUM;
+
+    dum (machinula_aedificatum_titulus(numerus) != NIHIL)
+    {
+        s32 index = machinula_aedificatum_quaerere(
+            _ch(machinula_aedificatum_titulus(numerus)));
+
+        si (index >= ZEPHYRUM)
+        {
+            CREDO_AEQUALIS_S32 (index, numerus);
+            visa++;
+        }
+        numerus++;
+    }
+    redde visa;
+}
+
+interior vacuum
+_tabulam_windows_probare (vacuum)
+{
+    s32 k;
+
+    CREDO_AEQUALIS_S32 (_tabulam_numerare(), TABULA_PLENA_WINDOWS);
+    per (k = ZEPHYRUM; k < ABSENTIA_NUMERUS; k++)
+    {
+        si (machinula_aedificatum_quaerere(_ch(ABSENTIA_WINDOWS[k]))
+            >= ZEPHYRUM)
+        {
+            imprimere("  ADEST quod abesse debet: %s\n",
+                ABSENTIA_WINDOWS[k]);
+        }
+        CREDO_VERUM (machinula_aedificatum_quaerere(
+            _ch(ABSENTIA_WINDOWS[k])) < ZEPHYRUM);
+    }
+    per (k = ZEPHYRUM; k < PROPINQUA_NUMERUS; k++)
+    {
+        si (machinula_aedificatum_quaerere(_ch(PROPINQUA_WINDOWS[k]))
+            < ZEPHYRUM)
+        {
+            imprimere("  ABEST quod adesse debet: %s\n",
+                PROPINQUA_WINDOWS[k]);
+        }
+        CREDO_VERUM (machinula_aedificatum_quaerere(
+            _ch(PROPINQUA_WINDOWS[k])) >= ZEPHYRUM);
+    }
+    CREDO_VERUM (machinula_aedificatum_quaerere(_ch("malloc"))
+        >= ZEPHYRUM);
+    CREDO_VERUM (machinula_aedificatum_quaerere(_ch("longjmp"))
+        >= ZEPHYRUM);
+}
+
+/* programma currit; genus exitus et nuntius redduntur */
+interior MachinulaExitus
+_programma_currere (
+        CredoContextus* c,
+    constans character* fons)
+{
+       SilvaPiscina* piscina_silvae = (SilvaPiscina*)c->datum;
+     MedullaModulus* modulus;
+              Regio* regio;
+            Conexio* conexio;
+          Machinula* machinula;
+    MachinulaExitus  exitus;
+
+    exitus.genus            = -I;
+    exitus.codex            = ZEPHYRUM;
+    exitus.nuntius.datum    = NIHIL;
+    exitus.nuntius.mensura  = ZEPHYRUM;
+    si (piscina_silvae == NIHIL)
+    {
+        redde exitus;
+    }
+    modulus = _demittere(c->piscina, piscina_silvae, fons, NIHIL,
+        NIHIL);
+    CREDO_NON_NIHIL (modulus);
+    si (modulus == NIHIL)
+    {
+        redde exitus;
+    }
+    regio    = regio_generare(c->piscina);
+    conexio  = conexio_creare(c->piscina, regio);
+    CREDO_VERUM (   conexio_modulum_addere(conexio, modulus)
+                 && conexio_nectere(conexio));
+    machinula = machinula_creare(c->piscina, conexio, regio);
+    CREDO_NON_NIHIL (machinula);
+    si (machinula != NIHIL)
+    {
+        exitus = machinula_currere(machinula, _ch("main"));
+        /* nuntius in piscina machinulae vivit: regio solvi potest */
+    }
+    regio_destruere(regio);
+    redde exitus;
+}
+
+hic_manens constans character FONS_FORK_VOCAT[] =
+    "int fork(void);\n"
+    "int main(void) { return fork() + 7; }\n";
+hic_manens constans character FONS_FORK_TENET[] =
+    "int fork(void);\n"
+    "int main(int argc, char** argv) { if (argc > 5) { return fork(); }"
+    " return 41; }\n";
+hic_manens constans character FONS_GETPID[] =
+    "int getpid(void);\n"
+    "int main(void) { return getpid() > 0; }\n";
+
+/* Sub tabula "windows" (in omni hospite): nomen absens NECTITUR ut
+ * decipula - programma quod id VOCAT nomine sistitur, programma quod
+ * id solum TENET currit. In Windows vero tabula nativa eadem est. */
+interior vacuum
+_sectio_tabula (
+    CredoContextus* c)
+{
+    MachinulaExitus exitus;
+                b32 windows_nativus = strcmp(
+                    silva_lexicon_hospes_nativus(), "windows")
+                    == ZEPHYRUM;
+
+    /* hospes ignotus recusatur, tabula non mutatur */
+    CREDO_FALSUM (machinula_tabulam_hospitis_ponere("amiga"));
+
+    /* tabula nativa plena */
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere(NIHIL));
+    si (windows_nativus)
+    {
+        _tabulam_windows_probare();
+        /* in Windows tabula POSIX non exstat: peti nequit */
+        CREDO_FALSUM (machinula_tabulam_hospitis_ponere("linux"));
+    }
+    alioquin
+    {
+        CREDO_AEQUALIS_S32 (_tabulam_numerare(), TABULA_PLENA_POSIX);
+        exitus = _programma_currere(c, FONS_FORK_TENET);
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == 41);
+    }
+
+    /* tabula windows, in omni hospite */
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere("windows"));
+    _tabulam_windows_probare();
+
+    exitus = _programma_currere(c, FONS_FORK_VOCAT);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_DECIPULA);
+    CREDO_VERUM (_continet(exitus.nuntius, "fork"));
+
+    exitus = _programma_currere(c, FONS_FORK_TENET);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == 41);
+
+    exitus = _programma_currere(c, FONS_GETPID);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == I);
+
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere(NIHIL));
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "windows", _sectio_windows, _silvam_parare, _silvam_purgare,
       NIHIL, NIHIL },
@@ -379,6 +570,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "nativa", _sectio_nativa, _silvam_parare, _silvam_purgare, NIHIL,
       NIHIL },
+    { "tabula aedificatorum", _sectio_tabula, _silvam_parare,
+      _silvam_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

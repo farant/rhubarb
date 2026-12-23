@@ -48,3 +48,47 @@ never sees the other branch, so the list could not be host-stable
 `./officina/amalgamare.sh -obiecta` first or it runs the OLD
 mechanism (it reported "definitio duplicata" from the stale
 object).
+
+## 2026-12-22 — a `_WIN32` condition follows a lifted include (officina M6 II.5)
+
+**Problem.** Every `#include <...>` is lifted to the prologue, and
+the condition around it was dropped. `lib/lectiones.c` has
+`#else / #include <unistd.h>` inside `#ifdef _WIN32`; officina's own
+files include `<dirent.h>`, `<poll.h>`, `<sys/wait.h>`. All of them
+stood bare in the prologue, so `cl` stopped at the first line. The
+same loss in the other direction broke the Mac on 2026-12-09
+(`<io.h>` under `#ifdef _WIN32`), which is why lib/ uses a quoted
+wrapper header that the amalgamator empties.
+
+**Rule now.** While a file is processed, a small stack follows its
+conditionals. Only conditions on `_WIN32` are understood: `#ifdef
+_WIN32`, `#ifndef _WIN32`, `#if defined(_WIN32)`, `#if
+!defined(_WIN32)`, with `#else`; `#elif` makes that level unknown.
+An include inside such a condition is lifted under
+`defined(_WIN32)` or `!defined(_WIN32)`, through the same list that
+host variants use (so it merges with a `_windows` variant's block,
+and a header some unguarded file also asks for stays unguarded once).
+A variant file's own guard still wins over an inner condition. Any
+other condition is dropped as before.
+
+**Effect.** officina.c's prologue: common headers bare, then
+`#if defined(_WIN32)` (windows.h, io.h, direct.h, process.h), then
+`#if !defined(_WIN32)` (unistd.h, sys/time.h, sys/wait.h, dirent.h,
+poll.h, sys/ucontext.h, sys/mman.h), then the variant blocks. The
+silva and tessera amalgams regenerate byte for byte as before: they
+have no include under a `_WIN32` condition.
+
+**Named amalgam host.** officina's policy now names "macos linux
+windows"; the generator adds lib/memoria_exsecutabilis_windows.c as
+the third sibling, and the `_posix` sibling's guard becomes
+`!defined(__APPLE__) && !defined(_WIN32)`.
+
+**Test.** officina/probationes/probatio_officina_amalgama.c reads
+the committed officina.c prologue: no POSIX-only header outside a
+guard that excludes Windows, no Windows-only header outside
+`defined(_WIN32)`, `<windows.h>` present. Red before the change (six
+bare headers named). The real proof is the compile under `cl`: zero
+errors and zero warnings at /W3.
+
+**Not handled.** `#if defined(_WIN32) || ...`, nested negations,
+and conditions on other host macros: dropped as before.

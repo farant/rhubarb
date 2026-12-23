@@ -601,6 +601,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/fossa_windows.c"
             "lib/machina_windows.c"
             "lib/memoria_custodita_windows.c"
+            "lib/memoria_exsecutabilis_windows.c"
             "lib/memoria_processus_windows.c"
             "lib/nomina_windows.c"
             "lib/pictrix_windows.c"

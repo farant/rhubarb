@@ -76,6 +76,7 @@
          nomina solum tegens) -->
     <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_macos.c"/>
     <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_posix.c"/>
+    <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_windows.c"/>
     <exitus via="officina/instrumenta/principalia/excludenda_generata.h" provenientia="regeneratio"/>
   </actio>
   <actio titulus="amalgama_officina" genus="generator" memorabilis="verum">
@@ -101,6 +102,7 @@
     <ingressus genus="fasciculus" via="officina/amalgama/officina.h"/>
     <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_macos.c"/>
     <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_posix.c"/>
+    <ingressus genus="fasciculus" via="lib/memoria_exsecutabilis_windows.c"/>
     <exitus via="officina/amalgama/officina.c" provenientia="regeneratio"/>
   </actio>
   <!-- FRAGMENTA RADIX_FONTES (plan 1a T6): MEMORABILIA - ingressus

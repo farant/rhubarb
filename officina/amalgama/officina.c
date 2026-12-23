@@ -22,27 +22,33 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <unistd.h>
 #include <sys/stat.h>
 #include <math.h>
 #include <time.h>
-#include <sys/time.h>
-#include <sys/wait.h>
 #include <signal.h>
-#include <dirent.h>
-#include <poll.h>
 #include <setjmp.h>
 #include <stddef.h>
+#if defined(_WIN32)
+#include <windows.h>
+#include <io.h>
+#include <direct.h>
+#include <process.h>
+#endif
+#if !defined(_WIN32)
+#include <unistd.h>
+#include <sys/time.h>
+#include <sys/wait.h>
+#include <dirent.h>
+#include <poll.h>
 #include <sys/ucontext.h>
+#include <sys/mman.h>
+#endif
 #if defined(__APPLE__)
 #include <sys/mman.h>
 #include <pthread.h>
 #include <libkern/OSCacheControl.h>
 #endif
-#if !defined(__APPLE__)
-#include <sys/mman.h>
-#endif
-#if !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32)
 #include <sys/mman.h>
 #endif
 
@@ -6610,6 +6616,22 @@ machinula_nativum_compilare (
 s32
 machinula_aedificatum_quaerere (
     OfficinaChorda titulus);                 /* index; -I si ignotum */
+
+/* TABULA PRO HOSPITE (M6 II.5). Tabula aedificatorum per hospitem
+ * differt: in Windows XXI nomina POSIX absunt (fork, waitpid, kill,
+ * W*, pipe, fcntl, poll, lstat, symlink, opendir / readdir /
+ * closedir, setenv / unsetenv, nanosleep, gettimeofday,
+ * clock_gettime, fsync) - bibliotheca C ibi responsum non habet.
+ * Nomen absens ut decipula nectitur: programma quod id vocat NOMINE
+ * sistitur. Haec functio tabulam hospitis NOMINATI ponit (processus
+ * totus; machinulae POSTEA creatae eam vident): "windows" in omni
+ * hospite valet (nomina celantur - porta domus videt quod Windows
+ * videt); "macos" / "linux" in hospite POSIX solo (in Windows pontes
+ * non exstant: FALSUM); NIHIL = hospes nativus. Hospes ignotus:
+ * FALSUM, nihil mutatur. */
+b32
+machinula_tabulam_hospitis_ponere (
+    constans character* hospes);
 /* enumeratio: titulus aedificati per indicem; NIHIL ultra finem */
 constans character*
 machinula_aedificatum_titulus (
@@ -7120,6 +7142,28 @@ regio_hospes_solvere (
     memoriae_index mensura);
 
 #endif /* OFFICINA_REGIO_HOSPES_H */
+
+/* ================= ex officina/fontes/officina_systema_windows.h ================= */
+/* officina_systema_windows.h - capita systematis Windows officinae,
+ * sedes UNA (M6 II.5; exemplar lib/systema_windows.h)
+ *
+ * Plagula officinae quae ramum _WIN32 fert hoc caput includit PRIMUM
+ * post postulata_posix.h - ANTE latina.h: numeri Romani et verba
+ * latina macra sunt quae capita Windows ut nomina adhibent. Extra
+ * Windows vacuum est, ergo sine condicione includitur.
+ *
+ * In amalgamate: amalgamator includenda haec in prooemium tollit sub
+ * custode 'defined(_WIN32)' (silva_amalgama.c, condicio _WIN32 circa
+ * includendum). lib/lectiones.c, quae "systema_windows.h" bibliothecae
+ * citat (in amalgamate vacuatum), ex eodem prooemio vivit.
+ */
+#ifndef OFFICINA_SYSTEMA_WINDOWS_H
+#define OFFICINA_SYSTEMA_WINDOWS_H
+
+#ifdef _WIN32
+#endif
+
+#endif /* OFFICINA_SYSTEMA_WINDOWS_H */
 
 /* ================= ex lib/piscina.c ================= */
 
@@ -10770,7 +10814,7 @@ memoria_exsecutabilis_liberare (
 #endif /* defined(__APPLE__) */
 
 /* ================= ex lib/memoria_exsecutabilis_posix.c ================= */
-#if !defined(__APPLE__)
+#if !defined(__APPLE__) && !defined(_WIN32)
 #ifndef _WIN32
 
 /* multiplex XVI KiB ut in macOS (pactum capitis); paginae IV KiB
@@ -10924,7 +10968,90 @@ memoria_exsecutabilis_liberare (
 nomen integer memoria_exsecutabilis_posix_vacuum;
 #endif
 
-#endif /* !defined(__APPLE__) */
+#endif /* !defined(__APPLE__) && !defined(_WIN32) */
+
+/* ================= ex lib/memoria_exsecutabilis_windows.c ================= */
+#if defined(_WIN32)
+/* memoria_exsecutabilis_windows.c - memoria exsecutabilis in Windows:
+ * NONDUM praebetur (officina M6 II.5). Vide memoria_exsecutabilis.h.
+ *
+ * Solus cliens tergum nativum officinae est, quod arm64 solum emittit
+ * et in Windows x64 non currit. Haec plagula superficiem praebet ut
+ * clientes NECTANTUR; reservare NOMINE recusat (NIHIL + causa), ergo
+ * nulla regio umquam exstat et cetera numquam cum regione vera
+ * vocantur. Qui memoriam exsecutabilem veram in Windows vult
+ * (VirtualAlloc + VirtualProtect + FlushInstructionCache) hic eam
+ * scribat.
+ */
+
+#ifdef _WIN32
+
+static MemoriaExsecutabilis*
+memoria_exsecutabilis_reservare (
+           OfficinaPiscina* piscina,
+    memoriae_index  inscriptio_optata,
+    memoriae_index  mensura_octetorum,
+            OfficinaChorda* causa_out)
+{
+    (vacuum)inscriptio_optata;
+    (vacuum)mensura_octetorum;
+    si (causa_out != NIHIL)
+    {
+        *causa_out = officina_chorda_ex_literis(
+            "memoria exsecutabilis in Windows nondum praebetur",
+            piscina);
+    }
+    redde NIHIL;
+}
+
+static vacuum*
+memoria_exsecutabilis_basis (
+    constans MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+    redde NIHIL;
+}
+
+static memoriae_index
+memoria_exsecutabilis_mensura (
+    constans MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+    redde ZEPHYRUM;
+}
+
+static vacuum
+memoria_exsecutabilis_aperire (
+    MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+}
+
+static b32
+memoria_exsecutabilis_sigillare (
+    MemoriaExsecutabilis* m,
+          memoriae_index  offset,
+          memoriae_index  mensura)
+{
+    (vacuum)m;
+    (vacuum)offset;
+    (vacuum)mensura;
+    redde FALSUM;
+}
+
+static vacuum
+memoria_exsecutabilis_liberare (
+    MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+}
+
+#else
+nomen integer memoria_exsecutabilis_windows_vacuum;
+
+#endif /* _WIN32 */
+
+#endif /* defined(_WIN32) */
 
 /* ================= ex officina/fontes/officina_medulla.c ================= */
 
@@ -15404,6 +15531,35 @@ conexio_decipulam_obtinere (
 }
 
 /* ================= ex officina/fontes/officina_machinula.c ================= */
+#ifndef _WIN32
+#endif
+
+/* AEDIFICATA PER HOSPITEM (M6 II.5, decretum D3). Bibliotheca C
+ * Microsoft XII nomina POSIX eodem nomine et sensu fert (cl mensum:
+ * getcwd, rmdir, unlink, getpid, open, close, read, write, dup2,
+ * chmod, stat, mkdir) - pontes eorum communes sunt, formae
+ * argumentorum solae differunt (infra). XXI nominibus responsum non
+ * habet (NOMINA_POSIX_SOLA): pontes et lineae tabulae eorum sub
+ * '#ifndef _WIN32' stant, ergo in Windows ABSUNT - programma quod
+ * tale vocat ut decipula nectitur et NOMINE sistitur ('decipula
+ * vocata: fork'), numquam tacite. Nihil hic aemulatur. */
+#ifdef _WIN32
+nomen integer mode_t;
+/* mkdir Microsoft modum non accipit */
+#define HOSPES_MKDIR(via, modus)  mkdir(via)
+/* numeri read / write 'unsigned int' sunt, getcwd 'int': numerus
+ * maior ad INT_MAX premitur (lectio brevior licita est) */
+#define HOSPES_NUMERUS_IO(n) \
+    (((n) > (memoriae_index)2147483647UL) \
+        ? (insignatus integer)2147483647UL : (insignatus integer)(n))
+#define HOSPES_NUMERUS_VIAE(n) \
+    (((n) > (memoriae_index)2147483647UL) \
+        ? (integer)2147483647L : (integer)(n))
+#else
+#define HOSPES_MKDIR(via, modus)  mkdir((via), (modus))
+#define HOSPES_NUMERUS_IO(n)      (n)
+#define HOSPES_NUMERUS_VIAE(n)    (n)
+#endif
 
 #define ANULUS_MENSURA        4096
 #define ANULUS_LARVA          (ANULUS_MENSURA - 1)
@@ -15485,7 +15641,11 @@ nomen structura {
  * blocci REGIONIS in quem readdir introitum hospitis exscribit
  * (sub custodia legibilis). */
 nomen structura DirectoriumApertum {
+#ifndef _WIN32
                            DIR* hospes;     /* NIHIL = nodus liber */
+#else
+                        vacuum* hospes;     /* in Windows semper NIHIL */
+#endif
                         vacuum* bloccus;    /* structura dirent */
     structura DirectoriumApertum* proximum;
 } DirectoriumApertum;
@@ -17622,7 +17782,7 @@ _aed_mkdir (
     errno = ZEPHYRUM;
     /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: libc hospitis
      * exacta (errno, valor int, modus quivis) - notatur supra */
-    *fr = (i64)(s64)mkdir(
+    *fr = (i64)(s64)HOSPES_MKDIR(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (mode_t)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
     _errno_retro(m);
@@ -17646,12 +17806,13 @@ _aed_getcwd (
     errno = ZEPHYRUM;
     fructus_hospitis = getcwd(
         (character*)(memoriae_index)a[ZEPHYRUM],
-        (memoriae_index)a[I]);
+        HOSPES_NUMERUS_VIAE((memoriae_index)a[I]));
     _errno_retro(m);
     *fr = (fructus_hospitis != NIHIL) ? a[ZEPHYRUM] : ZEPHYRUM;
     redde VERUM;
 }
 
+#ifndef _WIN32
 interior b32
 _aed_gettimeofday (
        Machinula* m,
@@ -17676,6 +17837,7 @@ _aed_gettimeofday (
         (structura timeval*)(memoriae_index)a[ZEPHYRUM], NIHIL);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_clock (
@@ -17870,6 +18032,7 @@ _directorium_invenire (
 }
 
 /* sessio: licet (lectio); notatur ut iter_directoria (D aut A) */
+#ifndef _WIN32
 interior b32
 _aed_opendir (
        Machinula* m,
@@ -17925,10 +18088,12 @@ _aed_opendir (
     *fr         = (i64)(memoriae_index)bloccus;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* introitus hospitis in bloccum regionis exscribitur: d_reclen
  * octeti solum (introitus hospitis brevior quam structura esse
  * potest), reliqua zephyra */
+#ifndef _WIN32
 interior b32
 _aed_readdir (
        Machinula* m,
@@ -17963,7 +18128,9 @@ _aed_readdir (
     *fr = (i64)(memoriae_index)d->bloccus;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_closedir (
        Machinula* m,
@@ -17985,9 +18152,11 @@ _aed_closedir (
     d->bloccus  = NIHIL;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* nexum IPSUM describit; sessio: licet; X si exstat, A si non (ut
  * lectiones_stat) */
+#ifndef _WIN32
 interior b32
 _aed_lstat (
        Machinula* m,
@@ -18016,6 +18185,7 @@ _aed_lstat (
     *fr = (i64)(s64)fructus;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_rmdir (
@@ -18047,6 +18217,7 @@ _aed_rmdir (
 
 /* symlink (M6 I.6): scriptura - in sessione recusatur; via NOVA
  * (argumentum secundum) in libro lectionum notatur */
+#ifndef _WIN32
 interior b32
 _aed_symlink (
        Machinula* m,
@@ -18076,9 +18247,11 @@ _aed_symlink (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* ambitus PROCESSUS mutatur (hospes et machinula eundem habent):
  * in sessione recusatur ut scriptura */
+#ifndef _WIN32
 interior b32
 _aed_setenv (
        Machinula* m,
@@ -18105,7 +18278,9 @@ _aed_setenv (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_unsetenv (
        Machinula* m,
@@ -18129,6 +18304,7 @@ _aed_unsetenv (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* sessio: recusatur vexillo processuum (valor inter replicationes
  * differt) */
@@ -18263,7 +18439,8 @@ _aed_read (
      * ignota - liber lectionum viam in open notavit) */
     *fr = (i64)(s64)read(
         (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
-        (vacuum*)(memoriae_index)a[I], (memoriae_index)a[II]);
+        (vacuum*)(memoriae_index)a[I],
+        HOSPES_NUMERUS_IO((memoriae_index)a[II]));
     _errno_retro(m);
     redde VERUM;
 }
@@ -18291,11 +18468,12 @@ _aed_write (
     *fr = (i64)(s64)write(
         (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
         (constans vacuum*)(memoriae_index)a[I],
-        (memoriae_index)a[II]);
+        HOSPES_NUMERUS_IO((memoriae_index)a[II]));
     _errno_retro(m);
     redde VERUM;
 }
 
+#ifndef _WIN32
 interior b32
 _aed_pipe (
        Machinula* m,
@@ -18317,6 +18495,7 @@ _aed_pipe (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_dup2 (
@@ -18341,6 +18520,7 @@ _aed_dup2 (
 /* fcntl: F_GETFL, F_SETFL, F_GETFD, F_SETFD solum (argumentum
  * tertium integer). Mandatum aliud (clausurae, F_DUPFD...) formam
  * argumenti aliam habet: halitus nominatus, numquam coniectura. */
+#ifndef _WIN32
 interior b32
 _aed_fcntl (
        Machinula* m,
@@ -18379,9 +18559,11 @@ _aed_fcntl (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* struct pollfd: forma nostra ≡ forma hospitis CERTIFICATA
  * (auspex_posix.sh) - acies directe per monstratorem hospitis */
+#ifndef _WIN32
 interior b32
 _aed_poll (
        Machinula* m,
@@ -18410,6 +18592,7 @@ _aed_poll (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_chmod (
@@ -18783,6 +18966,7 @@ _aed_sscanf (
 
 /* clock_gettime: horologium quodvis hospiti traditur (ignotum -1 et
  * EINVAL reddit); structura timespec XVI octetorum eadem utrimque */
+#ifndef _WIN32
 interior b32
 _aed_clock_gettime (
        Machinula* m,
@@ -18808,6 +18992,7 @@ _aed_clock_gettime (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* calloc: productum superfluens NIHIL reddit, non bloccum brevem */
 interior b32
@@ -18899,6 +19084,7 @@ _aed_tmpfile (
     redde VERUM;
 }
 
+#ifndef _WIN32
 interior b32
 _aed_fsync (
        Machinula* m,
@@ -18917,6 +19103,7 @@ _aed_fsync (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_strncat (
@@ -19115,6 +19302,7 @@ _aed_qsort (
 /* M5b I.3: aedificata processuum. fork NON purgat flumina (nec
  * nativum purgat - programma fflush ante vocat); in latere prolis
  * signum ponitur. */
+#ifndef _WIN32
 interior b32
 _aed_fork (
        Machinula* m,
@@ -19141,9 +19329,11 @@ _aed_fork (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* monstrator status NIHIL licet; alioquin ANTE vocationem probatur
  * (proles non colligitur si monstrator insanus) */
+#ifndef _WIN32
 interior b32
 _aed_waitpid (
        Machinula* m,
@@ -19170,9 +19360,11 @@ _aed_waitpid (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* processus et signum programmatis hospiti UT SUNT traduntur
  * (interpres non est carcer; sessio totum recusat) */
+#ifndef _WIN32
 interior b32
 _aed_kill (
        Machinula* m,
@@ -19193,8 +19385,10 @@ _aed_kill (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* monstrator secundus (residuum) NIHIL licet */
+#ifndef _WIN32
 interior b32
 _aed_nanosleep (
        Machinula* m,
@@ -19223,6 +19417,7 @@ _aed_nanosleep (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* in PROLE: processus statim finitur, flumina NON purgantur (ut
  * nativum). EXTRA prolem: halitus BENE cum codice ut exit - hospes
@@ -19253,6 +19448,7 @@ _aed_exit_statim (
 
 /* lectores status: in libc macrae sunt, hic functiones (purae
  * arithmeticae; in sessione licent) */
+#ifndef _WIN32
 interior b32
 _aed_wifexited (
        Machinula* m,
@@ -19268,7 +19464,9 @@ _aed_wifexited (
     *fr = (i64)(WIFEXITED(status) ? I : ZEPHYRUM);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_wifsignaled (
        Machinula* m,
@@ -19284,7 +19482,9 @@ _aed_wifsignaled (
     *fr = (i64)(WIFSIGNALED(status) ? I : ZEPHYRUM);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_wtermsig (
        Machinula* m,
@@ -19300,7 +19500,9 @@ _aed_wtermsig (
     *fr = (i64)(s64)WTERMSIG(status);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_wexitstatus (
        Machinula* m,
@@ -19316,6 +19518,7 @@ _aed_wexitstatus (
     *fr = (i64)(s64)WEXITSTATUS(status);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* SALTUS NON LOCALES (M5b I.1). setjmp in ambitu vocantis (jmp_buf
  * = int[48], CXCII octeti) sex verba LXIV scribit: numerum
@@ -19523,7 +19726,9 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "stat", _aed_stat, NIHIL },
     { "mkdir", _aed_mkdir, NIHIL },
     { "getcwd", _aed_getcwd, NIHIL },
+#ifndef _WIN32
     { "gettimeofday", _aed_gettimeofday, NIHIL },
+#endif /* !_WIN32 */
     { "localtime", _aed_localtime, NIHIL },
     { "unlink", _aed_unlink, NIHIL },
     { "clock", _aed_clock, NIHIL },
@@ -19534,24 +19739,32 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "longjmp", _aed_longjmp, NIHIL },
     /* M5b I.2: directoria, ambitus, identitas */
     { "getpid", _aed_getpid, NIHIL },
+#ifndef _WIN32
     { "lstat", _aed_lstat, NIHIL },
     { "opendir", _aed_opendir, NIHIL },
     { "readdir", _aed_readdir, NIHIL },
     { "closedir", _aed_closedir, NIHIL },
+#endif /* !_WIN32 */
     { "rmdir", _aed_rmdir, NIHIL },
+#ifndef _WIN32
     { "symlink", _aed_symlink, NIHIL },
     { "setenv", _aed_setenv, NIHIL },
     { "unsetenv", _aed_unsetenv, NIHIL },
+#endif /* !_WIN32 */
     /* M5b I.3: processus */
+#ifndef _WIN32
     { "fork", _aed_fork, NIHIL },
     { "waitpid", _aed_waitpid, NIHIL },
     { "kill", _aed_kill, NIHIL },
     { "nanosleep", _aed_nanosleep, NIHIL },
+#endif /* !_WIN32 */
     { "_exit", _aed_exit_statim, NIHIL },
+#ifndef _WIN32
     { "WIFEXITED", _aed_wifexited, NIHIL },
     { "WIFSIGNALED", _aed_wifsignaled, NIHIL },
     { "WTERMSIG", _aed_wtermsig, NIHIL },
     { "WEXITSTATUS", _aed_wexitstatus, NIHIL },
+#endif /* !_WIN32 */
     /* M5b I.5: pura II, ansae, uncus assert */
     { "memchr", _aed_memchr,
         (AedificatumPurum)memchr },
@@ -19570,21 +19783,29 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "close", _aed_close, NIHIL },
     { "read", _aed_read, NIHIL },
     { "write", _aed_write, NIHIL },
+#ifndef _WIN32
     { "pipe", _aed_pipe, NIHIL },
+#endif /* !_WIN32 */
     { "dup2", _aed_dup2, NIHIL },
+#ifndef _WIN32
     { "fcntl", _aed_fcntl, NIHIL },
     { "poll", _aed_poll, NIHIL },
+#endif /* !_WIN32 */
     { "chmod", _aed_chmod, NIHIL },
     { "system", _aed_system, NIHIL },
     /* M5b II.6b: revocatio */
     { "qsort", _aed_qsort, NIHIL },
     /* M5b II.6: libc altera */
     { "sscanf", _aed_sscanf, NIHIL },
+#ifndef _WIN32
     { "clock_gettime", _aed_clock_gettime, NIHIL },
+#endif /* !_WIN32 */
     { "calloc", _aed_calloc, NIHIL },
     { "ungetc", _aed_ungetc, NIHIL },
     { "tmpfile", _aed_tmpfile, NIHIL },
+#ifndef _WIN32
     { "fsync", _aed_fsync, NIHIL },
+#endif /* !_WIN32 */
     { "strncat", _aed_strncat,
         (AedificatumPurum)strncat },
     { "strpbrk", _aed_strpbrk,
@@ -19769,24 +19990,22 @@ machinula_creare (OfficinaPiscina* piscina, Conexio* conexio, Regio* regio)
     {
         constans ConexioSymbolum* symbolum =
             conexio_symbolum_obtinere(conexio, (s32)i);
-        i32 a;
+        s32 inventum;   /* signatum: -I = ignotum */
 
         si (symbolum->genus != CONEXIO_SYMBOLUM_DECIPULA)
         {
             perge;
         }
-        per (a = ZEPHYRUM; a < (i32)AEDIFICATA_NUMERUS; a++)
+        /* per quaerere: tabula hospitis positi (M6 II.5) hic quoque
+         * valet - nomen celatum decipula manet */
+        inventum = machinula_aedificatum_quaerere(symbolum->titulus);
+        si (inventum >= ZEPHYRUM)
         {
-            si (officina_chorda_aequalis_literis(symbolum->titulus,
-                    AEDIFICATA[a].titulus))
-            {
-                ConexioDescriptor* descriptor =
-                    (ConexioDescriptor*)symbolum->sedes;
+            ConexioDescriptor* descriptor =
+                (ConexioDescriptor*)symbolum->sedes;
 
-                descriptor->signum  = CONEXIO_SIGNUM_AEDIFICATUM;
-                descriptor->index   = (s64)a;
-                frange;
-            }
+            descriptor->signum  = CONEXIO_SIGNUM_AEDIFICATUM;
+            descriptor->index   = (s64)inventum;
         }
     }
 
@@ -20026,7 +20245,9 @@ machinula_ansas_claudere (
         {
             si (d->hospes != NIHIL)
             {
+#ifndef _WIN32
                 closedir(d->hospes);
+#endif
                 d->hospes   = NIHIL;
                 d->bloccus  = NIHIL;
             }
@@ -20236,12 +20457,61 @@ _memoriam_probare (
  * _nativum_vocare ponit et restituit */
 hic_manens Machinula* _machinula_nativa = NIHIL;
 
+/* XXI nomina POSIX quibus bibliotheca C Microsoft responsum non
+ * habet (cl mensum, 2026-12-22). In Windows lineae eorum in tabula
+ * non sunt; in hospite POSIX tabula "windows" posita eas CELAT, ut
+ * porta domus videat quod Windows videt. */
+hic_manens constans character* constans NOMINA_POSIX_SOLA[] = {
+    "fork", "waitpid", "kill", "WIFEXITED", "WIFSIGNALED", "WTERMSIG",
+    "WEXITSTATUS", "pipe", "fcntl", "poll", "lstat", "symlink",
+    "opendir", "readdir", "closedir", "setenv", "unsetenv",
+    "nanosleep", "gettimeofday", "clock_gettime", "fsync", NIHIL
+};
+
+/* tabula hospitis posita: VERUM = nomina POSIX sola celantur */
+hic_manens b32 officina_tabula_windows_posita = FALSUM;
+
+b32
+machinula_tabulam_hospitis_ponere (
+    constans character* hospes)
+{
+    si (hospes == NIHIL)
+    {
+        officina_tabula_windows_posita = FALSUM;
+        redde VERUM;
+    }
+    si (strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        officina_tabula_windows_posita = VERUM;
+        redde VERUM;
+    }
+#ifndef _WIN32
+    si (   strcmp(hospes, "macos") == ZEPHYRUM
+        || strcmp(hospes, "linux") == ZEPHYRUM)
+    {
+        officina_tabula_windows_posita = FALSUM;
+        redde VERUM;
+    }
+#endif
+    redde FALSUM;
+}
+
 s32
 machinula_aedificatum_quaerere (
     OfficinaChorda titulus)
 {
     i32 a;
 
+    si (officina_tabula_windows_posita)
+    {
+        per (a = ZEPHYRUM; NOMINA_POSIX_SOLA[a] != NIHIL; a++)
+        {
+            si (officina_chorda_aequalis_literis(titulus, NOMINA_POSIX_SOLA[a]))
+            {
+                redde -I;
+            }
+        }
+    }
     per (a = ZEPHYRUM; a < (i32)AEDIFICATA_NUMERUS; a++)
     {
         si (officina_chorda_aequalis_literis(titulus, AEDIFICATA[a].titulus))
@@ -30650,6 +30920,10 @@ medulla_fluxus_transit_vocationem (
 }
 
 /* ================= ex officina/fontes/officina_effugium.c ================= */
+#ifndef _WIN32
+#endif
+
+#ifndef _WIN32
 
 nomen vacuum (*Trampolinum)(
                        vacuum* introitus,
@@ -31143,6 +31417,72 @@ officina_effugium_salire (
     _pendens.fp     = fp;
     siglongjmp(_ambitus, I);
 }
+
+#else /* _WIN32 */
+
+
+/* ==================================================
+ * Windows (M6 II.5): tergum nativum deest
+ * ================================================== */
+
+/* Tergum nativum arm64 solum emittit, et effugium supra signis POSIX
+ * (sigaction, sigaltstack, sigsetjmp) nititur. In Windows haec
+ * plagula superficiem eandem praebet quae NOMINE recusat: parare
+ * FALSUM cum causa, ergo machinula_nativum_compilare numquam ultra
+ * pergit et vocare / salire numquam attinguntur. */
+
+b32
+officina_effugium_parare (
+    OfficinaPiscina* piscina,
+     OfficinaChorda* causa_out)
+{
+    si (causa_out != NIHIL)
+    {
+        *causa_out = officina_chorda_ex_literis(
+            "hospes Windows: tergum nativum deest", piscina);
+    }
+    redde FALSUM;
+}
+
+MemoriaExsecutabilis*
+officina_effugium_area (vacuum)
+{
+    redde NIHIL;
+}
+
+s32
+officina_effugium_installationes (vacuum)
+{
+    redde ZEPHYRUM;
+}
+
+EffugiumFructus
+officina_effugium_vocare (
+                        vacuum* introitus,
+    constans EffugiumArgumenta* argumenta)
+{
+    EffugiumFructus fructus;
+
+    (vacuum)introitus;
+    (vacuum)argumenta;
+    memset(&fructus, ZEPHYRUM, magnitudo(fructus));
+    fructus.genus = EFFUGIUM_VITIUM;
+    redde fructus;
+}
+
+vacuum
+officina_effugium_salire (
+               s64 codex,
+    memoriae_index pc,
+    memoriae_index fp)
+{
+    (vacuum)codex;
+    (vacuum)pc;
+    (vacuum)fp;
+    abort();   /* nullus codex nativus exstat qui huc veniat */
+}
+
+#endif /* _WIN32 */
 
 /* ================= ex officina/fontes/officina_dorsum.c ================= */
 
@@ -36094,17 +36434,6 @@ nomen integer officina_regio_hospes_posix_vacuum;
 
 /* ================= ex officina/fontes/officina_regio_hospes_windows.c ================= */
 #if defined(_WIN32)
-/* officina_regio_hospes_windows.c - opera spatii per VirtualAlloc.
- * Vide officina_regio_hospes.h.
- *
- * MENSUM (cl 19.52, Windows 11 x64, 2026-12-22): MEM_RESERVE DLXXVI
- * GB ad basim fixam IV microsecundis datur et pignus nullum numerat;
- * MEM_COMMIT I GB gradibus I MB circa I ms; pagina reservata non
- * praestita vitium accessus dat (c0000005); praestatio contra limitem
- * recusata error 1455 dat et praestita priora integra relinquit. */
-
-#ifdef _WIN32
-#endif
 
 #ifdef _WIN32
 

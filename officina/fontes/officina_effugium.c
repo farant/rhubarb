@@ -32,7 +32,11 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
 #include <sys/ucontext.h>
+#endif
+
+#ifndef _WIN32
 
 nomen vacuum (*Trampolinum)(
                        vacuum* introitus,
@@ -526,3 +530,69 @@ officina_effugium_salire (
     _pendens.fp     = fp;
     siglongjmp(_ambitus, I);
 }
+
+#else /* _WIN32 */
+
+
+/* ==================================================
+ * Windows (M6 II.5): tergum nativum deest
+ * ================================================== */
+
+/* Tergum nativum arm64 solum emittit, et effugium supra signis POSIX
+ * (sigaction, sigaltstack, sigsetjmp) nititur. In Windows haec
+ * plagula superficiem eandem praebet quae NOMINE recusat: parare
+ * FALSUM cum causa, ergo machinula_nativum_compilare numquam ultra
+ * pergit et vocare / salire numquam attinguntur. */
+
+b32
+officina_effugium_parare (
+    Piscina* piscina,
+     chorda* causa_out)
+{
+    si (causa_out != NIHIL)
+    {
+        *causa_out = chorda_ex_literis(
+            "hospes Windows: tergum nativum deest", piscina);
+    }
+    redde FALSUM;
+}
+
+MemoriaExsecutabilis*
+officina_effugium_area (vacuum)
+{
+    redde NIHIL;
+}
+
+s32
+officina_effugium_installationes (vacuum)
+{
+    redde ZEPHYRUM;
+}
+
+EffugiumFructus
+officina_effugium_vocare (
+                        vacuum* introitus,
+    constans EffugiumArgumenta* argumenta)
+{
+    EffugiumFructus fructus;
+
+    (vacuum)introitus;
+    (vacuum)argumenta;
+    memset(&fructus, ZEPHYRUM, magnitudo(fructus));
+    fructus.genus = EFFUGIUM_VITIUM;
+    redde fructus;
+}
+
+vacuum
+officina_effugium_salire (
+               s64 codex,
+    memoriae_index pc,
+    memoriae_index fp)
+{
+    (vacuum)codex;
+    (vacuum)pc;
+    (vacuum)fp;
+    abort();   /* nullus codex nativus exstat qui huc veniat */
+}
+
+#endif /* _WIN32 */

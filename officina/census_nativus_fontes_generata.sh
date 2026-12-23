@@ -29,4 +29,8 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         RADIX_FONTES+=(
             "memoria_exsecutabilis_posix"
         ) ;;
+    windows|MINGW*|MSYS*|CYGWIN*)
+        RADIX_FONTES+=(
+            "memoria_exsecutabilis_windows"
+        ) ;;
 esac

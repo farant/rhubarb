@@ -215,6 +215,15 @@ When narrowing scope: name the deferred use case and the path back.
     would. On Windows only the region test runs so far:
     `./tools/windows/probationes.sh
     officina/probationes/probatio_officina_regio.c`.
+  - Windows (M6 II.5): the amalgam compiles under `cl` and the host
+    check runs there. The built-in table differs by host: 21 POSIX
+    names are absent on Windows (list `NOMINA_POSIX_SOLA` in
+    officina_machinula.c; glue and rows under `#ifndef _WIN32`). A
+    program that calls one halts with `decipula vocata: <name>`.
+    `machinula_tabulam_hospitis_ponere("windows")` gives the same
+    table on the Mac. Windows system headers come only through
+    officina_systema_windows.h, included first; the amalgam tool
+    keeps a `_WIN32` condition around an include it lifts.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux
@@ -234,7 +243,10 @@ When narrowing scope: name the deferred use case and the path back.
   2. `_aed_<nomen>` in fontes/officina_machinula.c plus a row in the
      built-in table (third field: the host function for a PURE one
      the native backend may call directly, NIHIL for a stateful one,
-     which goes through the bridge);
+     which goes through the bridge); if the Microsoft C runtime has
+     no such function, put glue and row under `#ifndef _WIN32` and
+     add the name to `NOMINA_POSIX_SOLA` and to the list in
+     probatio_officina_forma_hospitis.c;
   3. a stateful one sets errno back (`_errno_retro`), notes reads and
      writes (`lectiones_notare`), and states its session behaviour:
      refused by a flag with the text "<nomen> in sessione recusatum",

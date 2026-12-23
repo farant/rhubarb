@@ -8357,3 +8357,26 @@ Not yet run: Ubuntu (after the commit). Officina as a whole still
 does not build under `cl`; only the region and its test ran on
 Windows. Detail, measurements and limits:
 officina/fontes/officina_regio.worklog.md.
+
+## 2026-12-22 - M6 II.5: officina builds and links under cl
+
+INTENTIO: the interpreter links on Windows and its host check is
+green there (plan-2 Task 5, decision D3). With Fran's word after
+measuring: the built-in table loses the POSIX names the Microsoft
+runtime has no answer for, nothing is emulated yet, guards inside
+officina_machinula.c and officina_effugium.c rather than a split,
+and the amalgam tool keeps a `_WIN32` condition when it lifts an
+include. Checked origin/main first (31 new commits from the port
+line): no overlap, nothing integrated.
+
+RELATIO: done. On the Alienware both amalgams compile under `cl`
+with no warning and the host check prints 81/81. The table has 91
+rows there (112 on POSIX); a program that calls `fork` halts with
+`decipula vocata: fork`. Through the port's runner the host-form
+suite (634 checks), the region suite (132) and the new amalgam
+suite (19) are green on Windows: the first interpreted programs on
+native Windows. Mac numbers are in the commit message. The four
+tools with POSIX calls and the rest of the suite are Task 7; a first
+look there gave 11 green, 4 red, 7 not built of 22. Detail:
+officina/fontes/officina_machinula.worklog.md and
+silva/instrumenta/silva_amalgama.worklog.md.

@@ -911,3 +911,107 @@ MACHINULA_RECUSARE_SCRIPTURAS), the NEW path (second argument) is
 what goes in the read ledger. Listed in probatio_officina_monstratores
 PROBATA with two string arguments. `probatio_filum` under the cursor
 now gets past symlink and traps on `flock` next.
+
+## 2026-12-22 - M6 II.5: officina builds and links under `cl`; the built-in table per host
+
+**Measured first** (`cl` 19.52 on the Alienware, syntax only, empty
+stand-in POSIX headers): of 30 officina sources 24 were clean.
+officina_machinula.c missed 31 function names; officina_effugium.c is
+POSIX signals throughout; the tools cursor, interpretare, vindex and
+bibliothecae miss `fork`, `alarm`, `waitpid`, `clock_gettime`,
+`open`, `dup`, `getpid` (left for plan-2 Task 7). A second probe,
+linked, showed which POSIX names the Microsoft C runtime declares.
+
+**The table on Windows** (112 rows on POSIX, 91 on Windows):
+
+- C standard library and house hooks, 79 rows: unchanged.
+- 12 POSIX names the runtime carries with the same name and meaning:
+  `getcwd`, `rmdir`, `unlink`, `getpid`, `open`, `close`, `read`,
+  `write`, `dup2`, `chmod`, `stat`, `mkdir`. The glue is shared;
+  only argument forms differ (macros `HOSPES_MKDIR`,
+  `HOSPES_NUMERUS_IO`, `HOSPES_NUMERUS_VIAE`): `mkdir` takes no
+  mode there, `read` / `write` take `unsigned int`, `getcwd` takes
+  `int`; a larger count is clamped to INT_MAX (a short read is
+  legal).
+- 21 names with no answer in the runtime: `fork`, `waitpid`, `kill`,
+  `WIFEXITED`, `WIFSIGNALED`, `WTERMSIG`, `WEXITSTATUS`, `pipe`,
+  `fcntl`, `poll`, `lstat`, `symlink`, `opendir`, `readdir`,
+  `closedir`, `setenv`, `unsetenv`, `nanosleep`, `gettimeofday`,
+  `clock_gettime`, `fsync`. Their glue and rows sit under
+  `#ifndef _WIN32`. (The header text to Fran said 19 and 81; the
+  count is 21 and 79.)
+
+**Absent by name** needed no new mechanism: a function no module and
+no table row defines links as a trap, and calling it halts with
+`decipula vocata: <name>` (exit kind MACHINULA_DECIPULA). A program
+that only contains the call still runs.
+
+**Nothing is emulated** (Fran's word). Reason found while measuring:
+the house libraries' Windows bodies do not call POSIX names; they
+call the Windows API and the underscore runtime names (`CreateFileA`,
+`FindFirstFileA`, `_open`). Emulating `opendir` would serve a script
+written for POSIX, not the house suites. Six have a short answer if
+a real program asks: `setenv`, `unsetenv` (`_putenv_s`), `fsync`
+(`_commit`), `nanosleep` (`Sleep`), `gettimeofday`, `clock_gettime`.
+
+**The Windows table on every host.**
+`machinula_tabulam_hospitis_ponere("windows")` hides the 21 names in
+`machinula_aedificatum_quaerere` (process-wide; machines created
+afterwards see it), so the Mac's gates see what Windows sees. On
+Windows the rows do not exist, and asking for "macos" or "linux" is
+refused. The list (`NOMINA_POSIX_SOLA`) and the guards are two
+statements of one fact; the test pins both against the same 21 names
+and the count 91, on the Mac under the switch and on Windows
+natively.
+
+**Bug met.** The binding loop in `machinula_creare` now goes through
+`machinula_aedificatum_quaerere`. I stored its result in an `i32`,
+which is UNSIGNED in this house: `-1 >= 0` was true, every unbound
+trap became built-in number 4294967295, and the first call crashed
+(bus error on the Mac, access violation on Windows). The host check
+did not see it (81/81): it has no trap left unbound. Fixed with an
+`s32`.
+
+**effugium.** officina_effugium.c keeps its POSIX body under
+`#ifndef _WIN32` and gains a Windows body with the same surface:
+`officina_effugium_parare` returns false with the cause "hospes
+Windows: tergum nativum deest". `machinula_nativum_compilare` already
+refuses earlier on any non-arm64 host. New
+lib/memoria_exsecutabilis_windows.c gives the executable-memory
+surface so clients link; `reservare` refuses by name.
+
+**Windows system headers.** New officina_systema_windows.h (the
+pattern of lib/systema_windows.h): the one place that includes
+`<windows.h>`, `<io.h>`, `<direct.h>`, `<process.h>`, empty off
+Windows, included first after postulata_posix.h. The formatter
+refuses a system include before a house include, so a house wrapper
+is the conforming form.
+
+**The amalgam** (detail in silva/instrumenta/silva_amalgama.worklog.md):
+the amalgam tool now keeps a `_WIN32` condition when it lifts an
+include to the prologue; "windows" is a named amalgam host. The
+officina amalgam compiles under `cl` at /W3 with no warning (with
+`_CRT_SECURE_NO_WARNINGS` and `_CRT_NONSTDC_NO_WARNINGS`).
+
+**Run on Windows** (files copied over uncommitted, checkout restored):
+both amalgams compile; the host check links and prints `81/81
+fideles`. Through the port's runner, built from the separate sources:
+probatio_officina_forma_hospitis 634 checks (the four host-form
+sections of Task 3 and the new table section: interpreted programs
+ran on real Windows for the first time here), probatio_officina_regio
+132, probatio_officina_amalgama 19.
+
+**First look at the whole suite on Windows** (not this task's bar; a
+starting point for Task 7): 11 green, 4 red (demissio, lanceatores,
+monstratores, vindex), 7 not built (bibliothecae, sessio: `getpid`
+in bibliothecae.c; legatus, machinula, nativum, renovatio: a missing
+include in the test; vindex_visum: tessera) of 22. None investigated.
+
+**Not covered.**
+- `stat` on Windows fills the runtime's 48-byte `struct stat` with a
+  4-byte `st_size`; our POSIX header text has no Windows supplement
+  yet (Task 6). `open` flag values differ there (`O_CREAT` 256).
+- Text mode: the runtime's `open` and `fopen` translate line ends
+  unless told otherwise. Native and interpreted do the same thing,
+  so equal output proves nothing about it.
+- A count above INT_MAX in `read` / `write` is clamped, untested.

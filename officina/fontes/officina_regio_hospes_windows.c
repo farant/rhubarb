@@ -7,9 +7,7 @@
  * praestita vitium accessus dat (c0000005); praestatio contra limitem
  * recusata error 1455 dat et praestita priora integra relinquit. */
 
-#ifdef _WIN32
-#include "../../lib/systema_windows.h"   /* ANTE latina.h */
-#endif
+#include "officina_systema_windows.h"   /* ANTE latina.h */
 #include "officina_regio_hospes.h"
 
 #ifdef _WIN32
