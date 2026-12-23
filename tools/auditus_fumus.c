@@ -14,15 +14,14 @@
  * Exitus: 0 omnes voces finitae et horologium provectum; 1 sine sono
  * (exitus non apertus) aut numeri falsi.
  */
-#include "postulata_posix.h"
 #include "latina.h"
 #include "piscina.h"
 #include "sonus.h"
 #include "sonitus.h"
 #include "mixtura.h"
 #include "auditus.h"
+#include "fenestra_tempus.h"
 #include <stdio.h>
-#include <time.h>
 
 #define FUMUS_MARGO     (II * M + CD)      /* L ms ultra moram */
 #define FUMUS_SONITUS   VIII
@@ -32,11 +31,7 @@ interior vacuum
 _dormire_ms (
     i32 ms)
 {
-    struct timespec t;
-
-    t.tv_sec   = (time_t)(ms / M);
-    t.tv_nsec  = (long)(ms % M) * 1000000L;
-    (vacuum)nanosleep(&t, NIHIL);
+    fenestra_dormire((i32)(ms * M));
 }
 
 /* sonitum praeparatum ad momentum iubere; ansa vocis aut nulla */
