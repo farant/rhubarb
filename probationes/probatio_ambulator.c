@@ -452,14 +452,18 @@ _sectio_visus (
     CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
     _bullam(w, MODERAMEN_BULLA_SINISTRA);
     CREDO_VERUM(_campus(w, "visus", NIHIL));
-    /* persona murum tenet: X prosilit, visus non mutatur */
+    /* persona murum tenet: B prosilit, visus non mutatur; X ibi
+     * quoque visum solum mutat (non prosilit) */
     w->a.latus.corpus.scandit = VERUM;
-    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    _bullam(w, MODERAMEN_BULLA_DEXTRA);
+    CREDO_VERUM(w->a.latus.corpus.prosilire_vult);
     CREDO_VERUM(_campus(w, "visus", NIHIL));
     CREDO_FALSUM(mundus_latus_visus_liber(&w->a.latus));
-    w->a.latus.corpus.scandit         = FALSUM;
     w->a.latus.corpus.prosilire_vult  = FALSUM;
     _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_FALSUM(w->a.latus.corpus.prosilire_vult);
+    CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
+    w->a.latus.corpus.scandit         = FALSUM;
     CREDO_VERUM(_pulsus(w));
     CREDO_GRADUS("baculus dexter dextrorsum: gyrus crescit, quadrum "
         "mutatur; solutus sistit");

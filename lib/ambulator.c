@@ -134,8 +134,12 @@ ambulator_notitiam_accipere (
     }
     si (actiones & MODERAMEN_ACTIO_REDIRE)
     {
-        /* B foris: ictus (intus latus eum negat) */
-        (vacuum)mundus_latus_icere(&a->latus);
+        /* B: in muro prosilit; alibi foris ictus (intus latus eum
+         * negat) */
+        si (!mundus_latus_prosilire(&a->latus))
+        {
+            (vacuum)mundus_latus_icere(&a->latus);
+        }
     }
     si (actiones & MODERAMEN_ACTIO_PRIOR)
     {
@@ -155,11 +159,9 @@ ambulator_notitiam_accipere (
     }
     si (actiones & MODERAMEN_ACTIO_VISUS)
     {
-        /* X: in muro prosilit; alibi visum mutat */
-        si (!mundus_latus_prosilire(&a->latus))
-        {
-            _premere(a, 'v');
-        }
+        /* X: visum mutat (hospes bullam ante capere potest:
+         * ambulator instrumentum ea tempus anni mutat) */
+        _premere(a, 'v');
     }
 }
 

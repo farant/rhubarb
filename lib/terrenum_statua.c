@@ -612,6 +612,8 @@ terrenum_statuam_rupis_struere (
         m->color[III]   = 1.0f;
         si (k == ACERVUS_SOLUM)
         {
+            /* solum nivem accipit (StatuaPictrixLux.nix): hiems */
+            m->nivalis          = VERUM;
             m->color[ZEPHYRUM]  = 1.0f;
             m->color[I]         = 1.0f;
             m->color[II]        = 1.0f;

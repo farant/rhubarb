@@ -477,3 +477,38 @@ update, nearest the centre first; grass is dropped when its chunk is
 more than radius + 1 chunks from the centre (same one-ring slack as
 ground chunks, so walking back and forth across a chunk edge does not
 rebuild). Details and measurements: lib/gramen.worklog.md.
+
+## 2026-12-23 - seasons in the walker, step 1
+
+Fran: seasons "on a configurable cycle ... a "fade to black" or
+something right before sunrise and then the whole world switches to
+the new season like stardew valley"; "reconfigure X to be a next season
+button instead of switching to dithered mode"; lunge: "probably b is
+more logical"; on the design: "yes, that sounds great".
+
+- All in `tools/ambulator.c` (no library holds the season yet):
+  `tempus_anni` 0 spring .. 3 winter. Tree shapes for all four seasons
+  are generated at start (58 shapes x 4) and kept per season and kind;
+  a switch hands the season's set to the chunk store
+  (`_arbores_temporis_ponere`). Chunks hold trees by shape index, so
+  standing trees change at once; counts per kind must match across
+  seasons.
+- Winter: scene snow 1.0 (unless `-nix` forces it), grass removed
+  (`_gramen_temporis_ponere`; it rebuilds over a few frames on leaving
+  winter). The terrain GROUND material is now `nivalis`
+  (`lib/terrenum_statua.c`); the cliff rock material is not.
+- Fade: a black pixel table drawn over everything (scene, character,
+  HUD) with alpha, 0.6 s each way; the switch happens while black.
+  GPU presentation only; other paths switch without a fade.
+- Triggers: X (taken out of the gamepad report before the walker
+  library sees it, so it no longer toggles the view in the open world),
+  key `k`, and a day counter: the hour crossing 5.0 counts a day,
+  `-tempus-dies N` days per season (default 3, 0 = manual only).
+  `-tempus-anni N` picks the starting season (default 1).
+- Library `ambulator`: B lunges while gripping a wall (was X); X only
+  toggles the view.
+- Known: each switch allocates a little in the chunk store's arena
+  (matrices and spheres per shape); ground and grass colours do not
+  change with season yet (step 2); rock faces of terrain cliffs take no
+  snow; cladding and boulders do. Sheep, water, light and wind ignore
+  the season.
