@@ -23,6 +23,12 @@
 #define AQUAE_RADII         XII
 /* iter ad aquam: quamdiu grex totus sitit */
 #define AQUAE_ITER          45.0f
+/* voces: intervallum gregis quieti die (secundae); horologium
+ * fugientis VOCIS_FUGA celerius, nocte VOCIS_NOX tardius currit */
+#define VOCIS_MORA_MINIMA   12.0f
+#define VOCIS_MORA_MAXIMA   40.0f
+#define VOCIS_FUGA          4.0f
+#define VOCIS_NOX           0.25f
 
 nomen structura {
     GrexAnimal res;
@@ -53,7 +59,12 @@ nomen structura {
        f32 pavor_x;         /* ubi pavor ortus est */
        f32 pavor_z;
        i32 numerus;
+       f32 vox_mora;        /* secundae donec grex vocat */
+       b32 vox_parata;      /* hoc gradu vocavit */
+       i32 vox_animal;      /* quod animal */
+       b32 vox_pavida;
       Sors sors;
+      Sors sors_vocis;     /* rivus proprius: mores non mutat */
     Animal animalia[GREX_GREGIS_MAXIMA];
 } Unus;
 
@@ -64,6 +75,8 @@ structura Grex {
     GrexAnimal exitus[GREX_ANIMALIA_MAXIMA];
            i32 exitus_numerus;
            i32 vivi;
+       GrexVox voces[GREX_VOCES_MAXIMAE];
+           i32 voces_numerus;
 };
 
 interior f32
@@ -276,17 +289,20 @@ _gregem_condere (
     i32 k;
 
     memset(u, ZEPHYRUM, magnitudo(Unus));
-    u->vivus      = VERUM;
-    u->sedes_x    = sedes_x;
-    u->sedes_z    = sedes_z;
-    u->domus_x    = domus_x;
-    u->domus_z    = domus_z;
-    u->centrum_x  = domus_x;
-    u->centrum_z  = domus_z;
-    u->numerus    = numerus;
-    u->sors       = *sors;
-    u->vagatio    = 20.0f + 40.0f * sors_f32(&u->sors);
-    u->sitis      = 30.0f + 120.0f * sors_f32(&u->sors);
+    u->vivus       = VERUM;
+    u->sedes_x     = sedes_x;
+    u->sedes_z     = sedes_z;
+    u->domus_x     = domus_x;
+    u->domus_z     = domus_z;
+    u->centrum_x   = domus_x;
+    u->centrum_z   = domus_z;
+    u->numerus     = numerus;
+    u->sors        = *sors;
+    u->vagatio     = 20.0f + 40.0f * sors_f32(&u->sors);
+    u->sitis       = 30.0f + 120.0f * sors_f32(&u->sors);
+    u->sors_vocis  = sors_derivare(sors, (i64)M);
+    u->vox_mora   = VOCIS_MORA_MINIMA * 0.5f + (VOCIS_MORA_MAXIMA
+        - VOCIS_MORA_MINIMA) * sors_f32(&u->sors_vocis);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         Animal* a = &u->animalia[k];
@@ -923,6 +939,34 @@ _gregem_promovere (
             }
         }
     }
+    /* vox: horologium gregis; fugiens saepius, nocte rarius */
+    u->vox_mora -= dt * (fugiunt ? VOCIS_FUGA : nox ? VOCIS_NOX : 1.0f);
+    si (u->vox_mora <= 0.0f)
+    {
+        u->vox_mora = VOCIS_MORA_MINIMA + (VOCIS_MORA_MAXIMA
+            - VOCIS_MORA_MINIMA) * sors_f32(&u->sors_vocis);
+        si (visa > ZEPHYRUM)
+        {
+            i32 electum = (i32)sors_inter(&u->sors_vocis, ZEPHYRUM,
+                (s32)visa - I);
+
+            per (k = ZEPHYRUM; k < u->numerus; k++)
+            {
+                si (u->animalia[k].res.status == GREX_LATET)
+                {
+                    perge;
+                }
+                si (electum == ZEPHYRUM)
+                {
+                    u->vox_parata = VERUM;
+                    u->vox_animal = k;
+                    u->vox_pavida = fugiunt;
+                    frange;
+                }
+                electum--;
+            }
+        }
+    }
     si (fugiunt && visa > ZEPHYRUM)
     {
         /* grex fugatus ubi constitit pascitur, non domum recta
@@ -950,6 +994,7 @@ grex_gradus (
 {
     b32 nox;
     i32 k;
+    i32 vivi = ZEPHYRUM;
 
     si (!g || !(secundae > 0.0f))
     {
@@ -968,11 +1013,58 @@ grex_gradus (
     {
         si (g->greges[k].vivus)
         {
-            _gregem_promovere(g, &g->greges[k], solum, secundae,
-                periculum, periculum_x, periculum_z, nox);
+            Unus* u = &g->greges[k];
+
+            _gregem_promovere(g, u, solum, secundae, periculum,
+                periculum_x, periculum_z, nox);
+            si (u->vox_parata)
+            {
+                u->vox_parata = FALSUM;
+                si (g->voces_numerus < GREX_VOCES_MAXIMAE)
+                {
+                    constans GrexAnimal* a =
+                        &u->animalia[u->vox_animal].res;
+                                GrexVox* v =
+                                    &g->voces[g->voces_numerus++];
+
+                    v->x       = a->x;
+                    v->y       = a->y;
+                    v->z       = a->z;
+                    v->grex    = vivi;
+                    v->index   = u->vox_animal;
+                    v->pavida  = u->vox_pavida;
+                }
+            }
+            vivi++;
         }
     }
     _exitum_struere(g);
+}
+
+i32
+grex_voces_haurire (
+       Grex* g,
+    GrexVox* voces,
+        i32  maxima)
+{
+    i32 n;
+    i32 k;
+
+    si (!g || !voces || maxima == ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    n = g->voces_numerus < maxima ? g->voces_numerus : maxima;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        voces[k] = g->voces[k];
+    }
+    per (k = n; k < g->voces_numerus; k++)
+    {
+        g->voces[k - n] = g->voces[k];
+    }
+    g->voces_numerus -= n;
+    redde n;
 }
 
 constans GrexAnimal*

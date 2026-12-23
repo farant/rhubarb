@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2013 questions in 478 units · quomodo 1062 · quid 290 · possumne 385 · cur 276</p>
+<p class="nota">2018 questions in 478 units · quomodo 1067 · quid 290 · possumne 385 · cur 276</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -184,7 +184,7 @@
 <li><a href="#graphis">graphis</a> <span class="nota">4</span></li>
 <li><a href="#graphis_lumen">graphis_lumen</a> <span class="nota">3</span></li>
 <li><a href="#graphis_specimen">graphis_specimen</a> <span class="nota">3</span></li>
-<li><a href="#grex">grex</a> <span class="nota">3</span></li>
+<li><a href="#grex">grex</a> <span class="nota">4</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -408,8 +408,8 @@
 <li><a href="#sonitus">sonitus</a> <span class="nota">3</span></li>
 <li><a href="#sonoritas">sonoritas</a> <span class="nota">3</span></li>
 <li><a href="#sonus">sonus</a> <span class="nota">4</span></li>
-<li><a href="#sonus_loci">sonus_loci</a> <span class="nota">5</span></li>
-<li><a href="#sonus_wav">sonus_wav</a> <span class="nota">3</span></li>
+<li><a href="#sonus_loci">sonus_loci</a> <span class="nota">8</span></li>
+<li><a href="#sonus_wav">sonus_wav</a> <span class="nota">4</span></li>
 <li><a href="#sors">sors</a> <span class="nota">6</span></li>
 <li><a href="#specimen">specimen</a> <span class="nota">4</span></li>
 <li><a href="#speculum">speculum</a> <span class="nota">3</span></li>
@@ -2703,6 +2703,8 @@
 <div class="responsum">create one store with grex_creare (seed, and the species' habits or NIHIL for sheep). About once a second call grex_curare with the player's position, a radius and a &quot;may a herd live here&quot; callback: herds near that point come alive, far ones are dropped. Every frame call grex_gradus with the walk table, the frame time, the player's position (the danger they flee from) and the hour. Then read grex_animalia and draw every animal whose status is not GREX_LATET, choosing the animation from the status and its time from the animal's tempus.<br><span class="nota">symbolum <code>grex_creare</code> <code>grex_curare</code> <code>grex_gradus</code> <code>grex_animalia</code> <code>grex_mores_ovium</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="grex-3"><span class="status">cur</span>why do the sheep come back to the same place after I walk away?
 <div class="responsum">herd sites come from the seed alone, like trees: the world is cut into site cells and each cell has a herd or not. A herd dropped because the player went far is reborn at its home when the player returns. Where it had wandered is not remembered yet.<br><span class="nota">symbolum <code>grex_curare</code> · via <a href="../lib/grex.c"><code>lib/grex.c</code></a></span></div></li>
+<li id="grex-4"><span class="status">quomodo</span>how do I know when a sheep bleats and where it is?
+<div class="responsum">Call grex_voces_haurire(herds, an array of GrexVox, its size) after grex_gradus. Each live herd calls every 12 to 40 seconds by day, four times as often while fleeing, a quarter as often at night, and picks one of its visible animals. Each GrexVox gives the animal's position, its herd and index, and whether the herd was fleeing. The library plays nothing: the caller plays the sound. Up to eight calls wait between drains; more are dropped.<br><span class="nota">symbolum <code>grex_voces_haurire</code> <code>GrexVox</code> · via <a href="../lib/grex.c"><code>lib/grex.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>
@@ -5723,6 +5725,12 @@
 <div class="responsum">so the world does not start silent and swell for several seconds. After that gains glide with a 2.5 second time constant. Call sonus_loci_statim to jump on purpose, for example when the season changes while the screen is black.<br><span class="nota">symbolum <code>sonus_loci_promovere</code> <code>sonus_loci_statim</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
 <li id="sonus_loci-5"><span class="status">quid</span>what is the aula value for?
 <div class="responsum">it is the reverb for the place: hall size, how much treble the tail loses, and how much of each one-shot is sent to the reverb. Open meadow is nearly dry, forest is short and soft, rock is long and bright. The field names match the mixer's reverb settings.<br><span class="nota">symbolum <code>sonus_loci_aula_loci</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-6"><span class="status">quomodo</span>how do I get separate bird calls out of one long recording?
+<div class="responsum">Call sonus_loci_voces_secare(mono samples, frame count, sample rate, an array of SonusLociSegmentum, its size). It measures loudness in tenth-of-a-second windows, takes the quieter windows as the background, and returns the stretches that stand 2.5 times above it: gaps under one second are joined, sounds under 0.8 seconds dropped, 0.3 seconds of margin added each side. Each segment is a start frame and a length; the recording is not changed. A file that is one call with no background around it gives 0: use the whole file then.<br><span class="nota">symbolum <code>sonus_loci_voces_secare</code> <code>SonusLociSegmentum</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-7"><span class="status">quomodo</span>how do I make recordings from different sources equally loud?
+<div class="responsum">Call sonus_loci_aequare(mono samples, frame count, sample rate, target) on each one with the same target. It measures the level in the band the ear is most sensitive to (sonus_loci_vis, 500 Hz to 6 kHz), so a rumbly recording and a bright one come out alike, and scales the samples in place. Three limits hold the factor back: at most 100 times (a near-silent file stays quiet), plain level at most 0.2 (rumble does not fill the mix), peaks at most 4 times over 0.9. Peaks above 0.5 are then rounded off and never pass 0.9. It returns the factor used, 0 if the file is silent.<br><span class="nota">symbolum <code>sonus_loci_aequare</code> <code>sonus_loci_vis</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-8"><span class="status">quomodo</span>how do I turn where a sound source is into volume and left-right?
+<div class="responsum">Call sonus_loci_fontem_locare(source minus listener in x and z, the direction the listener faces in x and z, near distance, far distance, &amp;gain, &amp;pan). Gain is 1 inside the near distance, falls as near / distance beyond it, fades to 0 over the last quarter before the far distance. Pan runs from -1 (left) to +1 (right), scaled to 0.8, and is pulled to the centre for a source closer than the near distance. Right is (-facing z, facing x), the same hand as the walker's camera.<br><span class="nota">symbolum <code>sonus_loci_fontem_locare</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
 </ol>
 
 <h2 id="sonus_wav">sonus_wav</h2>
@@ -5734,6 +5742,8 @@
 <div class="responsum">Call sonus_wav_legere(via, piscina, a pointer to a SonusWav, causa) with causa a ChordaAedificator (or NIHIL). On VERUM the SonusWav holds interleaved f32 exempla in the piscina, quadra per channel, canales and the file's frequentia. On FALSUM the SonusWav is left untouched and causa gets a reason starting with WAV: . sonus_wav_decodificare does the same from bytes already in memory.<br><span class="nota">symbolum <code>sonus_wav_legere</code> <code>sonus_wav_decodificare</code> <code>SonusWav</code> · via <a href="../lib/sonus_wav.c"><code>lib/sonus_wav.c</code></a></span></div></li>
 <li id="sonus_wav-3"><span class="status">possumne</span>can sonus_wav read 8-bit, 32-bit integer or surround WAV files?
 <div class="responsum">No. It accepts 16- and 24-bit integer PCM and 32-bit IEEE float, also inside WAVE_FORMAT_EXTENSIBLE, with 1 or 2 channels and any sample rate. 8-bit and 32-bit integer, more than two channels, compressed formats, a missing fmt or data chunk, a data chunk past the end of the file, and non-RIFF/WAVE input are refused with a named reason. Unknown chunks (LIST, fact, bext) are skipped. 16-bit codes read back as code / 32767, so a write then read round trip is exact; float files keep values beyond [-1, 1] and NaN/inf as they are.<br><span class="nota">symbolum <code>sonus_wav_decodificare</code> · via <a href="../lib/sonus_wav.c"><code>lib/sonus_wav.c</code></a></span></div></li>
+<li id="sonus_wav-4"><span class="status">quomodo</span>how do I play a 44.1 kHz or 96 kHz WAV file through the 48 kHz mixer?
+<div class="responsum">Read it with sonus_wav_legere, then call sonus_wav_frequentiam_convertere(a pointer to the SonusWav, SONUS_FREQUENTIA, piscina, a pointer to the result). The result has the same channels at the new rate, its frame count is the old count times new rate over old rate, rounded up. Going down (96000 to 48000) it filters out what the new rate cannot hold. Rates that share no small ratio (more than 4096 phases) are refused with FALSUM and the result is left untouched.<br><span class="nota">symbolum <code>sonus_wav_frequentiam_convertere</code> <code>SonusWav</code> · via <a href="../lib/sonus_wav.c"><code>lib/sonus_wav.c</code></a></span></div></li>
 </ol>
 
 <h2 id="sors">sors</h2>

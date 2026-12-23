@@ -49,4 +49,47 @@
       bright. The field names match the mixer's reverb settings.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get separate bird calls out of one long recording?
+    <responsum symbolum="sonus_loci_voces_secare SonusLociSegmentum" via="lib/sonus_loci.c">Call
+      sonus_loci_voces_secare(mono samples, frame count, sample rate,
+      an array of SonusLociSegmentum, its size). It measures loudness
+      in tenth-of-a-second windows, takes the quieter windows as the
+      background, and returns the stretches that stand 2.5 times above
+      it: gaps under one second are joined, sounds under 0.8 seconds
+      dropped, 0.3 seconds of margin added each side. Each segment is
+      a start frame and a length; the recording is not changed. A file
+      that is one call with no background around it gives 0: use the
+      whole file then.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make recordings from different sources equally loud?
+    <responsum symbolum="sonus_loci_aequare sonus_loci_vis" via="lib/sonus_loci.c">Call
+      sonus_loci_aequare(mono samples, frame count, sample rate,
+      target) on each one with the same target. It measures the level
+      in the band the ear is most sensitive to (sonus_loci_vis, 500 Hz
+      to 6 kHz), so a rumbly recording and a bright one come out
+      alike, and scales the samples in place. Three limits hold the
+      factor back: at most 100 times (a near-silent file stays quiet),
+      plain level at most 0.2 (rumble does not fill the mix), peaks at
+      most 4 times over 0.9. Peaks above 0.5 are then rounded off and
+      never pass 0.9. It returns the factor used, 0 if the file is
+      silent.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn where a sound source is into volume and left-right?
+    <responsum symbolum="sonus_loci_fontem_locare" via="lib/sonus_loci.c">Call
+      sonus_loci_fontem_locare(source minus listener in x and z, the
+      direction the listener faces in x and z, near distance, far
+      distance, &amp;gain, &amp;pan). Gain is 1 inside the near
+      distance, falls as near / distance beyond it, fades to 0 over
+      the last quarter before the far distance. Pan runs from -1
+      (left) to +1 (right), scaled to 0.8, and is pulled to the
+      centre for a source closer than the near distance. Right is
+      (-facing z, facing x), the same hand as the walker's
+      camera.</responsum>
+  </interrogatio>
+
 </interrogationes>

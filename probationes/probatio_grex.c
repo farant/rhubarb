@@ -691,11 +691,148 @@ _sectio_aqua (
     CREDO_AEQUALIS_I32 (bibentes, ZEPHYRUM);
 }
 
+/* voces per 'gradus' gradus (0.05 s) numerare; quaeque vox animali
+ * vivo non latenti respondere debet (*pravae: quot non) */
+interior i32
+_voces_numerare (
+                    Grex* g,
+    constans MundusSolum* campus,
+                     i32  gradus,
+                     b32  periculum,
+                     f32  hora,
+                     i32* pravae,
+                     i32* pavidae)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < gradus; k++)
+    {
+        constans GrexAnimal* a;
+                    GrexVox  v[GREX_VOCES_MAXIMAE];
+                        f32  c_x      = 0.0f;
+                        f32  c_z      = 0.0f;
+                        i32  numerus  = ZEPHYRUM;
+                        i32  n;
+                        i32  j;
+                        i32  q;
+
+        (vacuum)grex_centrum(g, ZEPHYRUM, &c_x, &c_z, NIHIL, NIHIL);
+        grex_gradus(g, campus, 0.05f, periculum, c_x, c_z, hora);
+        n = grex_voces_haurire(g, v, GREX_VOCES_MAXIMAE);
+        a = grex_animalia(g, &numerus);
+        per (j = ZEPHYRUM; j < n; j++)
+        {
+            b32 inventa = FALSUM;
+
+            per (q = ZEPHYRUM; q < numerus; q++)
+            {
+                si (   a[q].grex   == v[j].grex
+                    && a[q].index  == v[j].index
+                    && a[q].status != GREX_LATET && a[q].x == v[j].x
+                    && a[q].y      == v[j].y && a[q].z == v[j].z)
+                {
+                    inventa = VERUM;
+                }
+            }
+            si (!inventa && pravae)
+            {
+                (*pravae)++;
+            }
+            si (v[j].pavida && pavidae)
+            {
+                (*pavidae)++;
+            }
+        }
+        summa += n;
+    }
+    redde summa;
+}
+
+interior vacuum
+_sectio_voces (
+    CredoContextus* c)
+{
+    MundusSolum* campus  = _campum_struere(c->piscina, FALSUM);
+           Grex* g       = _gregem_unum(c, VII);
+           Grex* alter   = _gregem_unum(c, VII);
+        GrexVox  v[GREX_VOCES_MAXIMAE + II];
+        GrexVox  w[GREX_VOCES_MAXIMAE + II];
+            i32  pravae   = ZEPHYRUM;
+            i32  pavidae  = ZEPHYRUM;
+            i32  die;
+            i32  nocte;
+            i32  fuga;
+            i32  k;
+            i32  n;
+            i32  m;
+
+    CREDO_NECESSE (g != NIHIL && alter != NIHIL);
+    CREDO_GRADUS("argumenta prava et sine tabula: nulla vox");
+    CREDO_AEQUALIS_I32 (grex_voces_haurire(NIHIL, v, VIII), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (grex_voces_haurire(g, NIHIL, VIII), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_voces_numerare(g, NIHIL, 4000, FALSUM, 12.0f,
+        NIHIL, NIHIL), ZEPHYRUM);
+
+    CREDO_GRADUS("die: grex quietus vocat, semel per XII - XL s;"
+        " vox animalis vivi est, non pavida");
+    die = _voces_numerare(g, campus, 12000, FALSUM, 12.0f, &pravae,
+        &pavidae);
+    CREDO_VERUM (die >= XV && die <= L);
+    CREDO_AEQUALIS_I32 (pravae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (pavidae, ZEPHYRUM);
+
+    CREDO_GRADUS("nocte multo rarius");
+    nocte = _voces_numerare(g, campus, 12000, FALSUM, 1.0f, &pravae,
+        NIHIL);
+    CREDO_VERUM (nocte >= I && nocte * II < die);
+
+    CREDO_GRADUS("fugiens saepius, et voces pavidae sunt");
+    pavidae  = ZEPHYRUM;
+    fuga     = _voces_numerare(g, campus, 12000, VERUM, 12.0f, &pravae,
+        &pavidae);
+    CREDO_VERUM (fuga > die + die / II);
+    CREDO_VERUM (pavidae > fuga / II);
+    CREDO_AEQUALIS_I32 (pravae, ZEPHYRUM);
+
+    CREDO_GRADUS("agmen: non haustae ultra VIII omittuntur; maxima"
+        " servatur, reliquae manent");
+    per (k = ZEPHYRUM; k < 12000; k++)
+    {
+        grex_gradus(g, campus, 0.05f, FALSUM, 0.0f, 0.0f, 12.0f);
+    }
+    CREDO_AEQUALIS_I32 (grex_voces_haurire(g, v, ZEPHYRUM), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (grex_voces_haurire(g, v, III), III);
+    CREDO_AEQUALIS_I32 (grex_voces_haurire(g, v, GREX_VOCES_MAXIMAE
+        + II), GREX_VOCES_MAXIMAE - III);
+    CREDO_AEQUALIS_I32 (grex_voces_haurire(g, v, VIII), ZEPHYRUM);
+
+    CREDO_GRADUS("semen idem: voces eaedem");
+    g      = _gregem_unum(c, XIII);
+    alter  = _gregem_unum(c, XIII);
+    CREDO_NECESSE (g != NIHIL && alter != NIHIL);
+    per (k = ZEPHYRUM; k < 3000; k++)
+    {
+        grex_gradus(g, campus, 0.05f, FALSUM, 0.0f, 0.0f, 12.0f);
+        grex_gradus(alter, campus, 0.05f, FALSUM, 0.0f, 0.0f, 12.0f);
+    }
+    n = grex_voces_haurire(g, v, GREX_VOCES_MAXIMAE);
+    m = grex_voces_haurire(alter, w, GREX_VOCES_MAXIMAE);
+    CREDO_VERUM (n >= II);
+    CREDO_AEQUALIS_I32 (n, m);
+    per (k = ZEPHYRUM; k < n && k < m; k++)
+    {
+        CREDO_VERUM (v[k].x == w[k].x && v[k].z == w[k].z
+            && v[k].index == w[k].index);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sedes", _sectio_sedes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitam", _sectio_vita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fugam", _sectio_fuga, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aquam", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "voces", _sectio_voces, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

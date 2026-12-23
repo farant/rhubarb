@@ -14,6 +14,7 @@
  *              [-operarii N] [-oves N] [-acies N]
  *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]]\n"
         "                 [-tempus-anni 0..3] [-tempus-dies N]\n"
+        "                 [-sonus 0..200] [-soni VIA]\n"
         "                [-suspicere GRADUS
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
@@ -161,6 +162,14 @@
 #include "opifices.h"
 #include "grex.h"
 #include "gramen.h"
+#include "mixtura.h"
+#include "auditus.h"
+#include "sonitus.h"
+#include "sonus_loci.h"
+#include "sonus_wav.h"
+
+#define SONUS_OVIUM_MAXIMA  XXIV
+#define SONUS_SEGMENTA_MAXIMA  VIII  /* voces ex una plagula */
 #include "statua_glb.h"
 #include "statuae_repositorium.h"
 #include <math.h>
@@ -271,6 +280,10 @@ nomen structura {
                    s64 tempus_anni; /* -tempus-anni: 0 ver, I aestas
                                      * (ordinarium), II autumnus,
                                      * III hiems */
+    constans character* via_sonorum; /* -soni: via plagularum soni
+                                     * (ordinaria build/soni) */
+                   s64 sonus;       /* -sonus: volumen centesimis (0
+                                     * tacet, ordinarium C, ad CC) */
                    s64 tempus_dies; /* -tempus-dies: dies per tempus
                                      * anni (ordinarius III; 0: solo
                                      * iussu mutatur) */
@@ -383,8 +396,47 @@ nomen structura {
                     i32  bullae_temporis; /* bullae lectionis prioris */
    TerrenumArborisForma  arborum_formae[IV][TERRENUM_ARBORES_NUMERUS]
                              [TERRENUM_TESSERAE_ARBORES_MAXIMAE];
-                    i32  arborum_numeri[IV][TERRENUM_ARBORES_NUMERUS];
-                    i32  arborum_gradus[TERRENUM_ARBORES_NUMERUS];
+                    i32 arborum_numeri[IV][TERRENUM_ARBORES_NUMERUS];
+                    i32 arborum_gradus[TERRENUM_ARBORES_NUMERUS];
+    /* via plagularum soni ("<via>/<fons>.wav"); NIHIL: nullae */
+     constans character* sonus_via;
+                    i32  sonus_plagulae;  /* plagulae lectae */
+           constans f32* sonus_vocum_tabulae[SONUS_LOCI_STRATA_MAXIMA];
+     SonusLociSegmentum  sonus_segmenta[SONUS_LOCI_STRATA_MAXIMA]
+                             [SONUS_SEGMENTA_MAXIMA];
+                    i32 sonus_segmentorum[SONUS_LOCI_STRATA_MAXIMA];
+    /* balatus ovium: voces ex plagula "ovis" sectae; quae ovis
+     * balet bibliotheca gregis dicit */
+           constans f32* sonus_ovium_tabula;
+     SonusLociSegmentum  sonus_ovium_segmenta[SONUS_OVIUM_MAXIMA];
+                    i32  sonus_ovium_numerus;
+                    i32  sonus_ovium_sonati;
+                    i32  sonus_ovium_procul;  /* nimis longe: taciti */
+                    i32  sonus_sors;
+                    i32  sonus_sonatae;   /* voces singulae sonatae */
+                    f32  sonus_aula_mora;
+                    f32  sonus_aula_missa;
+                    i32  sonus_frondium_vices;
+    /* SONUS AMBIENS terrae infinitae: strata continua sonus_loci ut
+     * voces iterantes mixturae; lucra quoque quadro ex loco */
+                    b32  sonus_apertus;
+                Mixtura* sonus_mixtura;
+          MixturaRector* sonus_rector;
+              SonusLoci  sonus_loci;
+            MixturaAnsa  sonus_ansae[SONUS_LOCI_STRATA_MAXIMA];
+                    f32  sonus_missa[SONUS_LOCI_STRATA_MAXIMA];
+          TerrenumRegio  sonus_regio;
+         SonusLociLocus  sonus_locus;
+                    f32  sonus_volumen;   /* 0 .. 2 */
+                    f32  sonus_tempus;    /* secundae ab initio */
+                    f32  sonus_loci_mora; /* ad lectionem loci */
+                    f32  sonus_iussi_mora;
+                    i32  sonus_tempus_anni;
+                    i32  sonus_voces;     /* strata sonantia */
+                    i32  sonus_vocatae;   /* voces singulae omissae */
+                    f32  sonus_census_mora;
+                    f32  sonus_apex;      /* apex summae maximus */
+                    i32  sonus_tarda;     /* iussa tarda (census) */
                     f32  suspicere;       /* gradus, 0: non */
      constans character* ficta;          /* -ficta aut NIHIL */
                     b32  ficta_conexa;
@@ -1049,6 +1101,776 @@ _rupem_parare (
 /* BETULAE: formae ex genitore betula semel initio, ORDINE AETATIS
  * (iuvenes humiles et tenues primum, veteres altae et crassae, pars
  * pluribus truncis); tesserae eas pro arbore lata ponunt */
+
+
+/* ==================================================
+ * SONUS AMBIENS
+ * ================================================== */
+
+#define SONUS_CIRCULI_SECUNDAE  IX     /* longitudo tabulae iterantis */
+#define SONUS_IUNCTURA          SONUS_FREQUENTIA  /* I s mixta */
+#define SONUS_CIRCULI_VIS       0.09f  /* vis tabulae iterantis, ut
+                                        * auris pensat
+                                        * (sonus_loci_vis) */
+#define SONUS_OVIUM_PROPE       6.0f   /* intra: balatus plenus */
+#define SONUS_OVIUM_PROCUL      70.0f  /* ultra: tacitus */
+#define SONUS_OVIUM_LUCRUM      0.8f
+#define SONUS_VOCIS_APEX        0.7f   /* apex plagulae vocum */
+#define SONUS_CIRCULI_MAXIMA    XLV    /* s plagulae iterantis */
+#define SONUS_VOCUM_MAXIMA      CXX    /* s plagulae vocum inspecta */
+#define SONUS_AULAE_INTERVALLUM 0.5f   /* s inter iussa aulae */
+#define SONUS_LOCI_INTERVALLUM  0.25f  /* s inter lectiones loci */
+#define SONUS_IUSSI_INTERVALLUM 0.05f  /* s inter iussa lucri */
+#define SONUS_RADIUS_LOCI       12.0f  /* unitates circa personam */
+
+/* plagula "<via>/<fons>.wav" ut exempla mono SONUS_FREQUENTIAE in
+ * piscina 'destinatio': ad 'secundae' prima tonsa, stereo in medium
+ * plicata, frequentia aliena conversa. NIHIL: plagula abest aut forma
+ * non accepta */
+interior f32*
+_sonum_ex_plagula (
+                Cursus* cursus,
+    constans character* fons,
+                   i32  secundae,
+               Piscina* destinatio,
+                   i32* longitudo)
+{
+    character  via[DXII];
+      Piscina* p;
+     SonusWav  wav;
+     SonusWav  simplex;
+          f32* x = NIHIL;
+          i32  k;
+
+    si (   !cursus->sonus_via
+        || strlen(cursus->sonus_via) + strlen(fons) + VIII
+            > magnitudo(via))
+    {
+        redde NIHIL;
+    }
+    sprintf(via, "%s/%s.wav", cursus->sonus_via, fons);
+    si (!filum_existit(via))
+    {
+        redde NIHIL;
+    }
+    p = piscina_generare_dynamicum("ambulator_sonus",
+        (memoriae_index)(IV * M * M));
+    si (!p)
+    {
+        redde NIHIL;
+    }
+    si (!sonus_wav_legere(via, p, &wav, NIHIL))
+    {
+        imprimere("ambulator: sonus: %s: forma non accepta\n", via);
+        piscina_destruere(p);
+        redde NIHIL;
+    }
+    simplex.quadra      = wav.quadra;
+    simplex.canales     = I;
+    simplex.frequentia  = wav.frequentia;
+    si (simplex.quadra / wav.frequentia >= secundae)
+    {
+        simplex.quadra = secundae * wav.frequentia;
+    }
+    simplex.exempla = (f32*)piscina_allocare(p,
+        (memoriae_index)(simplex.quadra + I) * magnitudo(f32));
+    si (simplex.exempla)
+    {
+        per (k = ZEPHYRUM; k < simplex.quadra; k++)
+        {
+            simplex.exempla[k] = wav.canales == II
+                ? 0.5f * (wav.exempla[II * k]
+                    + wav.exempla[II * k + I])
+                : wav.exempla[k];
+        }
+        si (   simplex.frequentia != SONUS_FREQUENTIA
+            && !sonus_wav_frequentiam_convertere(&simplex,
+                   SONUS_FREQUENTIA, p, &simplex))
+        {
+            imprimere("ambulator: sonus: %s: frequentia %u non"
+                " conversa (omissa)\n", via,
+                (insignatus integer)wav.frequentia);
+        }
+        alioquin
+        {
+            x = (f32*)piscina_allocare(destinatio,
+                (memoriae_index)(simplex.quadra + I) * magnitudo(f32));
+        }
+    }
+    si (x)
+    {
+        memcpy(x, simplex.exempla,
+            (memoriae_index)simplex.quadra * magnitudo(f32));
+        *longitudo = simplex.quadra;
+        cursus->sonus_plagulae++;
+    }
+    piscina_destruere(p);
+    redde x;
+}
+
+/* sonitus praeparatus sine involucro, IX secundae */
+interior f32*
+_sonum_generare (
+                Cursus* cursus,
+    constans character* fons,
+                   i64  semen,
+                   i32* longitudo)
+{
+    constans SonitusParametra* p = sonitus_praeparatum(fons);
+             SonitusParametra  q;
+                          f32* x;
+                          i32  n;
+
+    si (!p)
+    {
+        redde NIHIL;
+    }
+    q           = *p;
+    q.impetus   = 0.0f;
+    q.remissio  = 0.0f;
+    q.ictus     = 0.0f;
+    q.varietas  = 0.0f;
+    q.mora      = (f32)SONUS_CIRCULI_SECUNDAE;
+    n           = sonitus_longitudo(&q, semen);
+    x           = (f32*)piscina_allocare(cursus->piscina,
+        (memoriae_index)n * magnitudo(f32));
+    si (!x)
+    {
+        redde NIHIL;
+    }
+    (vacuum)sonitus_reddere(&q, semen, x, n);
+    *longitudo = n;
+    redde x;
+}
+
+
+/* tabula iterans strati continui: plagula si adest, aliter sonitus
+ * generatus; cauda (I s) in caput mixta (potentia aequa) ne iunctura
+ * audiatur; vis aequata. Redde: exempla (longitudo in *longitudo)
+ * aut NIHIL */
+interior constans f32*
+_sonum_circulare (
+                Cursus* cursus,
+    constans character* fons,
+                   i64  semen,
+                   i32* longitudo)
+{
+    f32* x;
+    f32  factor;
+    i32  n = ZEPHYRUM;
+    i32  k;
+
+    x = _sonum_ex_plagula(cursus, fons, SONUS_CIRCULI_MAXIMA,
+        cursus->piscina, &n);
+    si (!x)
+    {
+        x = _sonum_generare(cursus, fons, semen, &n);
+    }
+    si (!x && strncmp(fons, "ventus", VI) == ZEPHYRUM)
+    {
+        /* ventus sine plagula sua: sonitus generatus domus */
+        x = _sonum_generare(cursus, "ventus", semen, &n);
+    }
+    si (!x || n <= IV * SONUS_IUNCTURA)
+    {
+        redde NIHIL;
+    }
+    n -= SONUS_IUNCTURA;
+    per (k = ZEPHYRUM; k < SONUS_IUNCTURA; k++)
+    {
+        f64 pars = ((f64)k + 0.5) / (f64)SONUS_IUNCTURA
+            * 1.5707963267948966;
+
+        x[k] = (f32)((f64)x[k] * sin(pars)
+            + (f64)x[n + k] * cos(pars));
+    }
+    factor = sonus_loci_aequare(x, n, SONUS_FREQUENTIA,
+        SONUS_CIRCULI_VIS);
+    imprimere("ambulator: sonus: %s: circulus %.1f s, factor %.2f, vis"
+        " aurium %.4f\n", fons, (duplex)n / (duplex)SONUS_FREQUENTIA,
+        (duplex)factor,
+        (duplex)sonus_loci_vis(x, n, SONUS_FREQUENTIA));
+    *longitudo = n;
+    redde x;
+}
+
+/* plagulam 'fons' in voces secat et voces solas (apice aequatas, oris
+ * lenitis) in piscina cursus servat. Redde: tabula vocum, NIHIL si
+ * plagula deest aut tacet; segmenta in tabulam novam spectant */
+interior constans f32*
+_voces_ex_plagula (
+                Cursus* cursus,
+    constans character* fons,
+    SonusLociSegmentum* s,
+                   i32  maxima,
+                   i32* numerus_vocum)
+{
+    Piscina* p;
+        f32* x;
+        f32* servata;
+        f32  apex   = 0.0f;
+        i32  ora    = SONUS_FREQUENTIA / XX;
+        i32  n      = ZEPHYRUM;
+        i32  summa  = ZEPHYRUM;
+        i32  numerus;
+        i32  j;
+        i32  m;
+
+    *numerus_vocum = ZEPHYRUM;
+    p = piscina_generare_dynamicum("ambulator_voces",
+        (memoriae_index)(IV * M * M));
+    si (!p)
+    {
+        redde NIHIL;
+    }
+    x = _sonum_ex_plagula(cursus, fons, SONUS_VOCUM_MAXIMA, p, &n);
+    per (j = ZEPHYRUM; x && j < n; j++)
+    {
+        f32 a = x[j] < 0.0f ? -x[j] : x[j];
+
+        si (a > apex)
+        {
+            apex = a;
+        }
+    }
+    si (!x || apex < 0.0001f)
+    {
+        piscina_destruere(p);
+        redde NIHIL;
+    }
+    numerus = sonus_loci_voces_secare(x, n, SONUS_FREQUENTIA, s,
+        maxima);
+    si (numerus == ZEPHYRUM && n < V * SONUS_FREQUENTIA)
+    {
+        s[ZEPHYRUM].initium    = ZEPHYRUM;
+        s[ZEPHYRUM].longitudo  = n;
+        numerus                = I;
+    }
+    per (m = ZEPHYRUM; m < numerus; m++)
+    {
+        summa += s[m].longitudo;
+    }
+    servata = numerus ? (f32*)piscina_allocare(cursus->piscina,
+        (memoriae_index)summa * magnitudo(f32)) : NIHIL;
+    si (!servata)
+    {
+        piscina_destruere(p);
+        redde NIHIL;
+    }
+    summa = ZEPHYRUM;
+    per (m = ZEPHYRUM; m < numerus; m++)
+    {
+        f32* v = servata + summa;
+
+        per (j = ZEPHYRUM; j < s[m].longitudo; j++)
+        {
+            v[j] = x[s[m].initium + j] * (SONUS_VOCIS_APEX / apex);
+        }
+        per (j = ZEPHYRUM; j < ora && j < s[m].longitudo / II; j++)
+        {
+            f32 pars = (f32)j / (f32)ora;
+
+            v[j]                       *= pars;
+            v[s[m].longitudo - I - j]  *= pars;
+        }
+        s[m].initium  = summa;
+        summa         += s[m].longitudo;
+    }
+    piscina_destruere(p);
+    *numerus_vocum = numerus;
+    imprimere("ambulator: sonus: %s: voces %u ex plagula (%.1f s)\n",
+        fons, (insignatus integer)numerus,
+        (duplex)summa / (duplex)SONUS_FREQUENTIA);
+    redde servata;
+}
+
+/* voces singulae strati k ex plagula: apex ad SONUS_VOCIS_APICEM,
+ * in voces secta (plagula brevis sine solo: tota vox una), quaeque
+ * ora leniter (L ms) intrat et exit. Solae voces in piscina cursus
+ * manent, non plagula tota. Stratum prius eiusdem fontis voces suas
+ * communicat */
+interior vacuum
+_sonum_voces_parare (
+                       Cursus* cursus,
+                          i32  k,
+    constans SonusLociStratum* strata)
+{
+    constans character* fons  = strata[k].fons;
+    SonusLociSegmentum* s     = cursus->sonus_segmenta[k];
+                   i32  m;
+
+    per (m = ZEPHYRUM; m < k; m++)
+    {
+        si (   strcmp(strata[m].fons, fons) == ZEPHYRUM
+            && cursus->sonus_segmentorum[m] > ZEPHYRUM)
+        {
+            memcpy(s, cursus->sonus_segmenta[m],
+                magnitudo(cursus->sonus_segmenta[m]));
+            cursus->sonus_segmentorum[k]    =
+                cursus->sonus_segmentorum[m];
+            cursus->sonus_vocum_tabulae[k]  =
+                cursus->sonus_vocum_tabulae[m];
+            redde;
+        }
+    }
+    cursus->sonus_vocum_tabulae[k] = _voces_ex_plagula(cursus, fons, s,
+        SONUS_SEGMENTA_MAXIMA, &cursus->sonus_segmentorum[k]);
+}
+
+/* ovis balat: vox fortuita ex plagula "ovis", lucrum et positio ex
+ * loco ovis ad personam et oculum. FALSUM si nimis longe aut vox
+ * sonari non potuit */
+interior b32
+_sonum_ovem_sonare (
+              Cursus* cursus,
+    constans GrexVox* vox)
+{
+    constans MundusLatusMontatio* m       = &cursus->ambulator.latus;
+                   MixturaIussum  iussum;
+                             f32  gyrus    = MUNDUS_GYRUS;
+                             f32  lucrum   = 0.0f;
+                             f32  positio  = 0.0f;
+                             i32  q;
+
+    si (mundus_latus_visus_liber(m))
+    {
+        gyrus = m->oculi_gyrus;
+    }
+    gyrus *= STEREOMETRIA_PI / 180.0f;
+    sonus_loci_fontem_locare(vox->x - m->corpus.x,
+        vox->z - m->corpus.z, (f32)sin((f64)gyrus),
+        -(f32)cos((f64)gyrus), SONUS_OVIUM_PROPE, SONUS_OVIUM_PROCUL,
+        &lucrum, &positio);
+    si (lucrum < 0.02f || cursus->sonus_ovium_numerus == ZEPHYRUM)
+    {
+        cursus->sonus_ovium_procul++;
+        redde FALSUM;
+    }
+    cursus->sonus_sors = cursus->sonus_sors * 1664525u + 1013904223u;
+    q = (cursus->sonus_sors >> XVI) % cursus->sonus_ovium_numerus;
+    mixtura_iussum_parare(&iussum, MIXTURA_IUSSUM_TABULAM,
+        auditus_momentum() + (s64)auditus_mora());
+    iussum.ansa = mixtura_rector_capere(cursus->sonus_rector, IV);
+    si (mixtura_ansa_nulla(iussum.ansa))
+    {
+        redde FALSUM;
+    }
+    cursus->sonus_sors = cursus->sonus_sors * 1664525u + 1013904223u;
+    iussum.exempla    = cursus->sonus_ovium_tabula
+        + cursus->sonus_ovium_segmenta[q].initium;
+    iussum.longitudo  = cursus->sonus_ovium_segmenta[q].longitudo;
+    iussum.lucrum     = lucrum * SONUS_OVIUM_LUCRUM
+        * cursus->sonus_volumen
+        * (0.7f + 0.3f * (f32)((cursus->sonus_sors >> XVI) & 255u)
+        / 255.0f);
+    iussum.positio  = positio;
+    iussum.missio   = cursus->sonus_loci.aula.missio;
+    si (!auditus_iubere(&iussum))
+    {
+        mixtura_rector_dimittere(cursus->sonus_rector, iussum.ansa);
+        redde FALSUM;
+    }
+    cursus->sonus_ovium_sonati++;
+    redde VERUM;
+}
+
+/* vocem singulam strati sonare (segmentum fortuitum); FALSUM si
+ * stratum voces non habet aut sedes deest */
+interior b32
+_sonum_vocem_sonare (
+                   Cursus* cursus,
+    constans SonusLociVox* vox)
+{
+    MixturaIussum iussum;
+              i32 k = vox->stratum;
+              i32 m;
+
+    si (   k                            >= SONUS_LOCI_STRATA_MAXIMA
+        || cursus->sonus_segmentorum[k] == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    cursus->sonus_sors = cursus->sonus_sors * 1664525u + 1013904223u;
+    m = (cursus->sonus_sors >> XVI) % cursus->sonus_segmentorum[k];
+    mixtura_iussum_parare(&iussum, MIXTURA_IUSSUM_TABULAM,
+        auditus_momentum() + (s64)auditus_mora());
+    iussum.ansa = mixtura_rector_capere(cursus->sonus_rector, V);
+    si (mixtura_ansa_nulla(iussum.ansa))
+    {
+        redde FALSUM;
+    }
+    iussum.exempla    = cursus->sonus_vocum_tabulae[k]
+        + cursus->sonus_segmenta[k][m].initium;
+    iussum.longitudo  = cursus->sonus_segmenta[k][m].longitudo;
+    iussum.lucrum     = vox->lucrum * cursus->sonus_volumen;
+    iussum.positio    = vox->positio;
+    iussum.missio     = cursus->sonus_loci.aula.missio;
+    si (!auditus_iubere(&iussum))
+    {
+        mixtura_rector_dimittere(cursus->sonus_rector, iussum.ansa);
+        redde FALSUM;
+    }
+    cursus->sonus_sonatae++;
+    redde VERUM;
+}
+
+/* exitum soni aperire et strata continua quae fontem generatum habent
+ * ut voces iterantes incipere (lucrum 0). Sine exitu (suggestus sine
+ * sono, instrumentum nullum): linea una, ludus tacitus pergit */
+interior vacuum
+_sonum_parare (
+                    Cursus* cursus,
+         constans Optiones* optiones,
+    constans TerrenumRegio* regio)
+{
+                 MixturaForma  forma_mixturae;
+                 AuditusForma  forma;
+    constans SonusLociStratum* strata;
+                          s64  momentum;
+                          i32  n;
+                          i32  k;
+
+    si (optiones->sonus == ZEPHYRUM || cursus->fumat)
+    {
+        redde;
+    }
+    forma_mixturae.voces   = XXXII;
+    forma_mixturae.iussa   = CXXVIII;
+    forma_mixturae.nuntii  = CXXVIII;
+    forma.iussa            = CXXVIII;
+    forma.nuntii           = CXXVIII;
+    strata                 = sonus_loci_strata_ordinaria(&n);
+    cursus->sonus_mixtura  = mixtura_creare(cursus->piscina,
+        &forma_mixturae);
+    cursus->sonus_rector   = mixtura_rectorem_creare(cursus->piscina,
+        forma_mixturae.voces);
+    si (   !cursus->sonus_mixtura || !cursus->sonus_rector
+        || !sonus_loci_parare(&cursus->sonus_loci, strata, n,
+               (i64)optiones->terrenum)
+        || !auditus_aperire(cursus->sonus_mixtura, &forma,
+               cursus->piscina))
+    {
+        imprimere("ambulator: sonus: exitus non apertus (tacet)\n");
+        redde;
+    }
+    cursus->sonus_apertus      = VERUM;
+    cursus->sonus_via          = optiones->via_sonorum;
+    cursus->sonus_sors         = (i32)optiones->terrenum + XVII;
+    cursus->sonus_aula_missa   = -1.0f;
+    cursus->sonus_regio        = *regio;
+    cursus->sonus_volumen      = (f32)optiones->sonus / 100.0f;
+    cursus->sonus_tempus_anni  = cursus->tempus_anni;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+         MixturaIussum  iussum;
+          constans f32* exempla;
+                   i32  longitudo = ZEPHYRUM;
+
+        cursus->sonus_missa[k] = -1.0f;
+        si (k == ZEPHYRUM)
+        {
+            cursus->sonus_ovium_tabula = _voces_ex_plagula(cursus,
+                "ovis", cursus->sonus_ovium_segmenta,
+                SONUS_OVIUM_MAXIMA, &cursus->sonus_ovium_numerus);
+        }
+        si (strata[k].genus != SONUS_LOCI_CONTINUUM)
+        {
+            _sonum_voces_parare(cursus, k, strata);
+            perge;
+        }
+        exempla = _sonum_circulare(cursus, strata[k].fons,
+            (i64)(k + I), &longitudo);
+        si (!exempla)
+        {
+            perge;      /* fons sine sono: stratum tacet */
+        }
+        /* momentum POST lectionem plagulae: lectio longa est et
+         * iussum aliter tardum veniret */
+        momentum = auditus_momentum() + (s64)auditus_mora()
+            + SONUS_FREQUENTIA / X;
+        mixtura_iussum_parare(&iussum, MIXTURA_IUSSUM_TABULAM,
+            momentum);
+        iussum.ansa = mixtura_rector_capere(cursus->sonus_rector, X);
+        si (mixtura_ansa_nulla(iussum.ansa))
+        {
+            perge;
+        }
+        iussum.exempla    = exempla;
+        iussum.longitudo  = longitudo;
+        iussum.iterans    = VERUM;
+        iussum.lucrum     = 0.0f;
+        /* strata alternis paulum sinistra et dextra */
+        iussum.positio    = (k % II) ? 0.3f : -0.3f;
+        si (!auditus_iubere(&iussum))
+        {
+            mixtura_rector_dimittere(cursus->sonus_rector,
+                iussum.ansa);
+            perge;
+        }
+        cursus->sonus_ansae[k] = iussum.ansa;
+        cursus->sonus_voces++;
+    }
+    imprimere("ambulator: sonus: apertus, mora %u quadra, strata"
+        " sonantia %u ex %u, plagulae %u\n",
+        (insignatus integer)auditus_mora(),
+        (insignatus integer)cursus->sonus_voces,
+        (insignatus integer)n,
+        (insignatus integer)cursus->sonus_plagulae);
+}
+
+/* factores loci circa personam ex terra legere */
+interior vacuum
+_sonum_locum_legere (
+    Cursus* cursus)
+{
+    hic_manens constans f32 PUNCTA[V][II] = {
+        { 0.0f, 0.0f }, { 1.0f, 0.0f }, { -1.0f, 0.0f },
+        { 0.0f, 1.0f }, { 0.0f, -1.0f }
+    };
+    hic_manens constans f32  RADII[III] = { 6.0f, 14.0f, 24.0f };
+     constans TerrenumRegio* r = &cursus->sonus_regio;
+             SonusLociLocus* l = &cursus->sonus_locus;
+                        f32  x = cursus->ambulator.latus.corpus.x;
+                        f32  z = cursus->ambulator.latus.corpus.z;
+                        f32  silva = 0.0f;
+                        f32  saxa = 0.0f;
+                        f32  aqua = 0.0f;
+                        i32  j;
+                        i32  k;
+
+    /* pars arborum latifoliarum: cellae circa personam (quaque
+     * altera, radio XV unitatum), semel in secunda */
+    si (cursus->sonus_frondium_vices % IV == ZEPHYRUM)
+    {
+        s32 cx       = (s32)floor((f64)(x / TERRENUM_CELLA));
+        s32 c_z      = (s32)floor((f64)(z / TERRENUM_CELLA));
+        i32 arbores  = ZEPHYRUM;
+        i32 latae    = ZEPHYRUM;
+        s32 a;
+        s32 b;
+
+        per (a = -VI; a <= VI; a += II)
+        {
+            per (b = -VI; b <= VI; b += II)
+            {
+                TerrenumRes res;
+
+                si (   terrenum_res_cellae(r, cx + a, c_z + b, &res)
+                    && res.genus == TERRENUM_RES_ARBOR)
+                {
+                    arbores++;
+                    si (TERRENUM_ARBOR_EST_LATA(res.arbor))
+                    {
+                        latae++;
+                    }
+                }
+            }
+        }
+        l->factores[SONUS_LOCI_FRONDES] = arbores
+            ? (f32)latae / (f32)arbores : 0.0f;
+    }
+    cursus->sonus_frondium_vices++;
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        f32 punctum_x = x + PUNCTA[k][ZEPHYRUM] * SONUS_RADIUS_LOCI;
+        f32 punctum_z = z + PUNCTA[k][I] * SONUS_RADIUS_LOCI;
+
+        silva  += terrenum_silva(r, punctum_x, punctum_z) * 0.2f;
+        saxa   += terrenum_saxetum(r, punctum_x, punctum_z) * 0.2f;
+    }
+    /* aqua: anulus proximus in quo solum sub aqua est (VIII
+     * directiones); in aqua ipsa plena */
+    si (terrenum_altitudo(r, x, z) < r->aqua)
+    {
+        aqua = 1.0f;
+    }
+    per (j = ZEPHYRUM; j < III && aqua == 0.0f; j++)
+    {
+        per (k = ZEPHYRUM; k < VIII; k++)
+        {
+            f64 angulus    = (f64)k * 0.7853981633974483;
+            f32 punctum_x  = x + RADII[j] * (f32)cos(angulus);
+            f32 punctum_z  = z + RADII[j] * (f32)sin(angulus);
+
+            si (terrenum_altitudo(r, punctum_x, punctum_z) < r->aqua)
+            {
+                aqua = 1.0f - RADII[j] / 30.0f;
+                frange;
+            }
+        }
+    }
+    l->tempus_anni  = cursus->tempus_anni;
+    l->hora         = cursus->hora;
+    /* ventus ambulatoris flexio est in unitatibus: 0.4 ventus plenus */
+    l->factores[SONUS_LOCI_VENTUS]   = cursus->ventus / 0.4f;
+    l->factores[SONUS_LOCI_SILVA]    = silva;
+    l->factores[SONUS_LOCI_AQUA]     = aqua;
+    l->factores[SONUS_LOCI_SAXETUM]  = saxa;
+}
+
+/* quoque quadro: nuntii mixturae, locus, lucra stratorum in voces */
+interior vacuum
+_sonum_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    MixturaNuntius nuntius;
+      SonusLociVox vox;
+               f32 secundae = (f32)ms / 1000.0f;
+               f32 flatus;
+               s64 momentum;
+               i32 k;
+
+    si (!cursus->sonus_apertus || !(secundae > 0.0f))
+    {
+        redde;
+    }
+    dum (auditus_nuntium_legere(&nuntius))
+    {
+        si (nuntius.genus == MIXTURA_NUNTIUS_CENSUS)
+        {
+            si (nuntius.census.apex > cursus->sonus_apex)
+            {
+                cursus->sonus_apex = nuntius.census.apex;
+            }
+            cursus->sonus_tarda = nuntius.census.iussa_tarda;
+        }
+        mixtura_rector_tractare(cursus->sonus_rector, &nuntius);
+    }
+    /* census semel in secunda: apex summae in relatione exitus (an
+     * sonus vere fluat, sine auribus) */
+    cursus->sonus_census_mora -= secundae;
+    si (cursus->sonus_census_mora <= 0.0f)
+    {
+        MixturaIussum iussum;
+
+        cursus->sonus_census_mora = 1.0f;
+        mixtura_iussum_parare(&iussum, MIXTURA_IUSSUM_CENSUM_PETERE,
+            auditus_momentum() + (s64)auditus_mora());
+        (vacuum)auditus_iubere(&iussum);
+    }
+    si (secundae > 0.5f)
+    {
+        secundae = 0.5f;
+    }
+    cursus->sonus_tempus     += secundae;
+    cursus->sonus_loci_mora  -= secundae;
+    si (cursus->sonus_loci_mora <= 0.0f)
+    {
+        cursus->sonus_loci_mora = SONUS_LOCI_INTERVALLUM;
+        _sonum_locum_legere(cursus);
+    }
+    cursus->sonus_locus.tempus_anni  = cursus->tempus_anni;
+    cursus->sonus_locus.hora         = cursus->hora;
+    si (cursus->tempus_anni != cursus->sonus_tempus_anni)
+    {
+        /* tempus anni sub velo mutatum: sine lenitione */
+        cursus->sonus_tempus_anni = cursus->tempus_anni;
+        sonus_loci_statim(&cursus->sonus_loci, &cursus->sonus_locus);
+    }
+    alioquin
+    {
+        sonus_loci_promovere(&cursus->sonus_loci, &cursus->sonus_locus,
+            secundae);
+    }
+    /* voces singulae: stratum sine plagula omittitur */
+    dum (sonus_loci_vocem_haurire(&cursus->sonus_loci, &vox))
+    {
+        si (!_sonum_vocem_sonare(cursus, &vox))
+        {
+            cursus->sonus_vocatae++;
+        }
+    }
+    /* balatus: quae ovis et ubi, bibliotheca gregis dicit */
+    si (cursus->oves)
+    {
+        GrexVox balatus[IV];
+            i32 n = grex_voces_haurire(cursus->oves, balatus, IV);
+
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            (vacuum)_sonum_ovem_sonare(cursus, &balatus[k]);
+        }
+    }
+    /* aula loci in reverberationem mixturae, si mutata */
+    cursus->sonus_aula_mora -= secundae;
+    si (cursus->sonus_aula_mora <= 0.0f)
+    {
+        constans SonusLociAula* aula = &cursus->sonus_loci.aula;
+
+        cursus->sonus_aula_mora = SONUS_AULAE_INTERVALLUM;
+        si (fabs((f64)(aula->aula - cursus->sonus_aula_missa)) > 0.02)
+        {
+            MixturaIussum iussum;
+
+            mixtura_iussum_parare(&iussum,
+                MIXTURA_IUSSUM_REVERBERATIONEM_PONERE,
+                auditus_momentum() + (s64)auditus_mora());
+            iussum.lucrum                  = 0.8f;
+            iussum.reverberatio.aula       = aula->aula;
+            iussum.reverberatio.mollities  = aula->mollities;
+            iussum.reverberatio.latitudo   = 1.0f;
+            si (auditus_iubere(&iussum))
+            {
+                cursus->sonus_aula_missa = aula->aula;
+            }
+        }
+    }
+    cursus->sonus_iussi_mora -= secundae;
+    si (cursus->sonus_iussi_mora > 0.0f)
+    {
+        redde;
+    }
+    cursus->sonus_iussi_mora = SONUS_IUSSI_INTERVALLUM;
+    /* flatus: ventus lente tumet et residit (duae undae) */
+    flatus = 0.78f + 0.22f * (f32)(
+        0.6 * sin((f64)cursus->sonus_tempus * 0.31)
+        + 0.4 * sin((f64)cursus->sonus_tempus * 0.83 + 1.3));
+    momentum = auditus_momentum() + (s64)auditus_mora();
+    per (k = ZEPHYRUM; k < cursus->sonus_loci.numerus; k++)
+    {
+        MixturaIussum iussum;
+                  f32 lucrum;
+
+        si (mixtura_ansa_nulla(cursus->sonus_ansae[k]))
+        {
+            perge;
+        }
+        lucrum = sonus_loci_lucrum(&cursus->sonus_loci, k)
+            * cursus->sonus_volumen;
+        si (strcmp(cursus->sonus_loci.strata[k].fons, "ventus")
+            == ZEPHYRUM)
+        {
+            lucrum *= flatus;
+        }
+        si (fabs((f64)(lucrum - cursus->sonus_missa[k])) < 0.001)
+        {
+            perge;
+        }
+        mixtura_iussum_parare(&iussum, MIXTURA_IUSSUM_VOCEM_PONERE,
+            momentum);
+        iussum.ansa     = cursus->sonus_ansae[k];
+        iussum.lucrum   = lucrum;
+        iussum.positio  = (k % II) ? 0.3f : -0.3f;
+        iussum.clivus   = SONUS_FREQUENTIA / X;
+        si (auditus_iubere(&iussum))
+        {
+            cursus->sonus_missa[k] = lucrum;
+        }
+    }
+}
+
+interior vacuum
+_sonum_claudere (
+    Cursus* cursus)
+{
+    si (cursus->sonus_apertus)
+    {
+        auditus_claudere();
+        cursus->sonus_apertus = FALSUM;
+    }
+}
+
 /* formas generis in tempore anni servare (tesseris nondum datae) */
 interior vacuum
 _formas_servare (
@@ -1620,6 +2442,7 @@ _terrenum_parare (
             = (f32)optiones->gramen_densitas;
     }
     _gramen_temporis_ponere(cursus);
+    _sonum_parare(cursus, optiones, &regio);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
         (f32)optiones->initium_x, (f32)optiones->initium_z, IX);
     solum = terrenum_tesserae_solum(cursus->tesserae);
@@ -2794,6 +3617,40 @@ _terrenum_notare (
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
     }
+    si (cursus->sonus_apertus)
+    {
+        constans SonusLociLocus* l = &cursus->sonus_locus;
+                            i32  k;
+
+        imprimere("ambulator: sonus: locus ventus %.2f silva %.2f aqua"
+            " %.2f saxetum %.2f frondes %.2f; voces singulae sonatae"
+            " %u, omissae %u; apex"
+            " summae %.3f, iussa tarda %u\n",
+            (duplex)l->factores[SONUS_LOCI_VENTUS],
+            (duplex)l->factores[SONUS_LOCI_SILVA],
+            (duplex)l->factores[SONUS_LOCI_AQUA],
+            (duplex)l->factores[SONUS_LOCI_SAXETUM],
+            (duplex)l->factores[SONUS_LOCI_FRONDES],
+            (insignatus integer)cursus->sonus_sonatae,
+            (insignatus integer)cursus->sonus_vocatae,
+            (duplex)cursus->sonus_apex,
+            (insignatus integer)cursus->sonus_tarda);
+        imprimere("ambulator: sonus: oves: voces %u in plagula; balatus"
+            " sonati %u, procul aut taciti %u\n",
+            (insignatus integer)cursus->sonus_ovium_numerus,
+            (insignatus integer)cursus->sonus_ovium_sonati,
+            (insignatus integer)cursus->sonus_ovium_procul);
+        per (k = ZEPHYRUM; k < cursus->sonus_loci.numerus; k++)
+        {
+            si (!mixtura_ansa_nulla(cursus->sonus_ansae[k]))
+            {
+                imprimere("ambulator: sonus: %s lucrum %.3f (missum"
+                    " %.3f)\n", cursus->sonus_loci.strata[k].titulus,
+                    (duplex)sonus_loci_lucrum(&cursus->sonus_loci, k),
+                    (duplex)cursus->sonus_missa[k]);
+            }
+        }
+    }
     si (cursus->tesserae && n.herbosae > ZEPHYRUM)
     {
         sprintf(linea, "gramen: tesserae herbosae %u, triangula %u",
@@ -3533,9 +4390,10 @@ _vivere (
         {
             perge;
         }
-        eventa  = _horam_curare(cursus, nunc - prius) || eventa;
-        eventa  = _tempus_curare(cursus, nunc - prius) || eventa;
-        eventa  = _oves_curare(cursus, nunc - prius) || eventa;
+        eventa = _horam_curare(cursus, nunc - prius) || eventa;
+        eventa = _tempus_curare(cursus, nunc - prius) || eventa;
+        eventa = _oves_curare(cursus, nunc - prius) || eventa;
+        _sonum_curare(cursus, nunc - prius);
         prius   = nunc;
         si (fons)
         {
@@ -3603,6 +4461,7 @@ _vivere (
         cursus->scaenae_piscina  = NIHIL;
         cursus->scaena           = NIHIL;
     }
+    _sonum_claudere(cursus);
     fenestra_destruere(fenestra);
     redde VERUM;
 }
@@ -3645,6 +4504,8 @@ _optiones_legere (
     optiones->lactea         = C;
     optiones->tempus_anni    = I;
     optiones->tempus_dies    = III;
+    optiones->sonus          = C;
+    optiones->via_sonorum    = "build/soni";
     optiones->acies          = ACIES_EXEMPLAR;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
@@ -3782,6 +4643,11 @@ _optiones_legere (
             bene = _numerum_legere(valor, ZEPHYRUM, III,
                 &optiones->tempus_anni);
         }
+        alioquin si (strcmp(argv[k], "-sonus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, CC,
+                &optiones->sonus);
+        }
         alioquin si (strcmp(argv[k], "-tempus-dies") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, ZEPHYRUM, M,
@@ -3837,6 +4703,11 @@ _optiones_legere (
         {
             optiones->via_voluminis  = valor;
             bene                     = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-soni") == ZEPHYRUM)
+        {
+            optiones->via_sonorum  = valor;
+            bene                   = VERUM;
         }
         alioquin si (strcmp(argv[k], "-imago") == ZEPHYRUM)
         {

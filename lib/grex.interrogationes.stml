@@ -35,4 +35,17 @@
       yet.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I know when a sheep bleats and where it is?
+    <responsum symbolum="grex_voces_haurire GrexVox" via="lib/grex.c">Call
+      grex_voces_haurire(herds, an array of GrexVox, its size) after
+      grex_gradus. Each live herd calls every 12 to 40 seconds by day,
+      four times as often while fleeing, a quarter as often at night,
+      and picks one of its visible animals. Each GrexVox gives the
+      animal's position, its herd and index, and whether the herd was
+      fleeing. The library plays nothing: the caller plays the sound.
+      Up to eight calls wait between drains; more are
+      dropped.</responsum>
+  </interrogatio>
+
 </interrogationes>

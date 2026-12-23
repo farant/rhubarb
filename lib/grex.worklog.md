@@ -62,3 +62,23 @@ the window pops in; facing of the model (assumed +z like the
 characters) was only judged from a distance; no sounds; the sheep
 model also shows up in the playable-character list because it is
 stored as an ordinary model.
+
+
+## 2026-12-23 - bleats
+
+`grex_voces_haurire`: each live herd has a call timer (12 - 40 s by
+day; runs 4 times faster while any animal flees, 4 times slower at
+night) and when it fires picks one visible animal. The call goes into
+a queue of eight that the caller drains; the library knows nothing of
+sound. The timer uses its own random stream (`sors_vocis`, derived
+with key 1000 from the herd's site stream), so adding bleats did not
+change where sheep walk. A herd whose animals are all hidden (outside
+the walk window) still runs its timer but calls nothing.
+
+The walker plays a bleat cut from a recording, with gain and pan from
+`sonus_loci_fontem_locare` (full inside 6 units, silent beyond 70) and
+the place's reverb send. All timing numbers are Claude's guesses;
+nobody has listened. Not done: a fleeing herd uses the same sounds as
+a calm one (the `pavida` flag is there, unused); no lambs; a bleat
+does not follow the sheep while it plays; the sheep does not open its
+mouth.

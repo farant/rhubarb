@@ -372,3 +372,177 @@ sonus_wav_legere (
     }
     redde sonus_wav_decodificare(octeti, piscina, exitus, causa);
 }
+
+
+/* ==================================================
+ * CONVERSIO FREQUENTIAE
+ * ================================================== */
+
+interior i32
+_maximus_communis_divisor (
+    i32 a,
+    i32 b)
+{
+    dum (b != ZEPHYRUM)
+    {
+        i32 r = a % b;
+
+        a = b;
+        b = r;
+    }
+    redde a;
+}
+
+/* nucleus in distantia d (exempla fontis): sinus cardinalis limite
+ * 'limes' (pars Nyquist fontis, 0..1) sub fenestra Blackman-Harris
+ * latitudinis 'ala' utrimque */
+interior f64
+_nucleus (
+    f64 d,
+    f64 limes,
+    f64 ala)
+{
+    constans f64 PI  = 3.14159265358979323846;
+             f64 u   = d / ala;
+             f64 fenestra;
+             f64 x;
+
+    si (u <= -1.0 || u >= 1.0)
+    {
+        redde 0.0;
+    }
+    fenestra = 0.35875 + 0.48829 * cos(PI * u)
+        + 0.14128 * cos(2.0 * PI * u) + 0.01168 * cos(3.0 * PI * u);
+    x = PI * limes * d;
+    si (x > -1e-9 && x < 1e-9)
+    {
+        redde limes * fenestra;
+    }
+    redde limes * sin(x) / x * fenestra;
+}
+
+b32
+sonus_wav_frequentiam_convertere (
+    constans SonusWav* fons,
+                  i32  frequentia,
+              Piscina* piscina,
+             SonusWav* exitus)
+{
+    f64* tabula;
+    f32* scripta;
+    f64  limes;
+    i64  quadra_nova;
+    i32  divisor;
+    i32  vices;
+    i32  gradus;
+    i32  ala;
+    i32  tactus;
+    i32  canalis;
+    i32  j;
+    i32  p;
+    i64  n;
+
+    si (   !fons || !exitus || !piscina || !fons->exempla
+        || (fons->canales != I && fons->canales != II)
+        || fons->frequentia == ZEPHYRUM || frequentia == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    divisor  = _maximus_communis_divisor(fons->frequentia, frequentia);
+    vices    = frequentia / divisor;
+    gradus   = fons->frequentia / divisor;
+    si (vices > SONUS_WAV_CONVERSIO_VICES)
+    {
+        redde FALSUM;
+    }
+    quadra_nova = ((i64)fons->quadra * (i64)vices + (i64)gradus
+        - (i64)I) / (i64)gradus;
+    si (quadra_nova > (i64)0x3fffffff)
+    {
+        redde FALSUM;
+    }
+    scripta = (f32*)piscina_allocare(piscina,
+        (memoriae_index)(quadra_nova ? quadra_nova : I)
+            * (memoriae_index)fons->canales * magnitudo(f32));
+    si (!scripta)
+    {
+        redde FALSUM;
+    }
+    si (vices == gradus)
+    {
+        memcpy(scripta, fons->exempla,
+            (memoriae_index)fons->quadra
+                * (memoriae_index)fons->canales * magnitudo(f32));
+        exitus->exempla     = scripta;
+        exitus->quadra      = fons->quadra;
+        exitus->canales     = fons->canales;
+        exitus->frequentia  = frequentia;
+        redde VERUM;
+    }
+    limes = frequentia < fons->frequentia
+        ? (f64)frequentia / (f64)fons->frequentia : 1.0;
+    ala     = (i32)ceil((f64)SONUS_WAV_CONVERSIO_TRANSITUS / limes);
+    tactus  = II * ala;
+    tabula  = (f64*)piscina_allocare(piscina,
+        (memoriae_index)vices * (memoriae_index)tactus
+            * magnitudo(f64));
+    si (!tabula)
+    {
+        redde FALSUM;
+    }
+    /* tactus j phasis p exemplum fontis (basis - ala + I + j) ponderat;
+     * punctum exitus in basis + p / vices iacet */
+    per (p = ZEPHYRUM; p < vices; p++)
+    {
+        f64 summa = 0.0;
+
+        per (j = ZEPHYRUM; j < tactus; j++)
+        {
+            f64 d = (f64)p / (f64)vices
+                - ((f64)j - (f64)ala + 1.0);
+            f64 v = _nucleus(d, limes, (f64)ala);
+
+            tabula[p * tactus + j]  = v;
+            summa                   += v;
+        }
+        per (j = ZEPHYRUM; j < tactus; j++)
+        {
+            tabula[p * tactus + j] /= summa;
+        }
+    }
+    per (n = ZEPHYRUM; n < quadra_nova; n++)
+    {
+                 i64  locus = n * (i64)gradus;
+                 i64  basis = locus / (i64)vices;
+        constans f64* ordo    = tabula
+            + (memoriae_index)(locus % (i64)vices)
+                * (memoriae_index)tactus;
+
+        per (canalis = ZEPHYRUM; canalis < fons->canales; canalis++)
+        {
+            f64 summa = 0.0;
+
+            per (j = ZEPHYRUM; j < tactus; j++)
+            {
+                /* basis + I + j >= ala ne index infra 0 cadat (i64
+                 * sine signo est) */
+                i64 k = basis + (i64)I + (i64)j;
+
+                si (k >= (i64)ala && k - (i64)ala < (i64)fons->quadra)
+                {
+                    summa += ordo[j] * (f64)fons->exempla[
+                        (memoriae_index)(k - (i64)ala)
+                            * (memoriae_index)fons->canales
+                        + (memoriae_index)canalis];
+                }
+            }
+            scripta[(memoriae_index)n * (memoriae_index)fons->canales
+                + (memoriae_index)canalis] = (f32)summa;
+        }
+    }
+    exitus->exempla     = scripta;
+    exitus->quadra      = (i32)quadra_nova;
+    exitus->canales     = fons->canales;
+    exitus->frequentia  = frequentia;
+    redde VERUM;
+}

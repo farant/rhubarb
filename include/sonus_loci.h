@@ -165,4 +165,115 @@ sonus_loci_vocem_haurire (
        SonusLoci* s,
     SonusLociVox* vox);
 
+
+/* ==================================================
+ * VOCES EX PLAGULA SECARE
+ * ================================================== */
+
+/* pars plagulae in qua vox una sonat (quadra mono) */
+nomen structura {
+    i32 initium;
+    i32 longitudo;
+} SonusLociSegmentum;
+
+/* Plagula longa cum pluribus vocibus (bubo quinquies clamans supra
+ * gryllos) in voces singulas secatur. Vis per fenestras decimae
+ * secundae mensuratur; solum = vis media fenestrarum quietiorum;
+ * fenestra sonat si vis eius solum SONUS_LOCI_SECTIO_LIMEN vicibus
+ * superat. Fenestrae sonantes hiatu minore quam SONUS_LOCI_SECTIO_
+ * HIATUS secundae iunguntur; vox brevior quam SONUS_LOCI_SECTIO_MINIMA
+ * neglegitur; utrimque SONUS_LOCI_SECTIO_MARGO additur (intra fines).
+ * Pura: nihil allocat, plagulam non mutat. Redde: numerus segmentorum
+ * scriptorum (ad 'maxima'; ulteriora omittuntur); 0 si argumenta
+ * prava aut nihil supra solum eminet. */
+#define SONUS_LOCI_SECTIO_LIMEN   2.5f
+#define SONUS_LOCI_SECTIO_HIATUS  1.0f
+#define SONUS_LOCI_SECTIO_MINIMA  0.8f
+#define SONUS_LOCI_SECTIO_MARGO   0.3f
+
+i32
+sonus_loci_voces_secare (
+          constans f32* exempla,
+                   i32  quadra,
+                   i32  frequentia,
+    SonusLociSegmentum* segmenta,
+                   i32  maxima);
+
+/*
+ * AEQUATIO PLAGULARUM. Plagulae diversae vi valde diversa veniunt, et
+ * vis media plana fallit: murmur grave multum valet, parum auditur.
+ *
+ * sonus_loci_vis - vis media plagulae mono UT AURIS EAM PENSAT: per
+ * fasciam inter SONUS_LOCI_VIS_GRAVIS et SONUS_LOCI_VIS_ACUTA Hz
+ * (filtra singulorum polorum). Pura. Redde: 0 si argumenta prava.
+ */
+#define SONUS_LOCI_VIS_GRAVIS    500.0f
+#define SONUS_LOCI_VIS_ACUTA  6000.0f
+
+f32
+sonus_loci_vis (
+    constans f32* exempla,
+             i32  quadra,
+             i32  frequentia);
+
+/*
+ * sonus_loci_aequare - plagulam in loco ad vim 'meta' (ut
+ * sonus_loci_vis) ducere
+ *
+ * Factor tribus finibus cohibetur:
+ *   - SONUS_LOCI_AEQUARE_LUCRUM: plagula fere tacens tacens manet
+ *     (sibilus instrumenti non fit sonus);
+ *   - vis plana post factorem non supra SONUS_LOCI_AEQUARE_VIS
+ *     (murmur grave mixturam non implet);
+ *   - apex non supra SONUS_LOCI_AEQUARE_SUPRA vices
+ *     SONUS_LOCI_AEQUARE_APEX.
+ * Deinde apices supra SONUS_LOCI_AEQUARE_MOLLE molliter rotundantur,
+ * numquam supra SONUS_LOCI_AEQUARE_APEX: crepitus rari plagulam totam
+ * non iam deprimunt.
+ *
+ * Redde: factor adhibitus; 0 (plagula intacta) si argumenta prava aut
+ * plagula tacet
+ */
+#define SONUS_LOCI_AEQUARE_LUCRUM  100.0f
+#define SONUS_LOCI_AEQUARE_VIS     0.2f
+#define SONUS_LOCI_AEQUARE_APEX    0.9f
+#define SONUS_LOCI_AEQUARE_MOLLE   0.5f
+#define SONUS_LOCI_AEQUARE_SUPRA   4.0f
+
+f32
+sonus_loci_aequare (
+    f32* exempla,
+    i32  quadra,
+    i32  frequentia,
+    f32  meta);
+
+/*
+ * sonus_loci_fontem_locare - fons soni in mundo (ovis balans): lucrum
+ * et positio ex loco eius
+ *
+ * @dx, @d_z:         fons minus auditor, in plano
+ * @ante_x, @ante_z: quo auditor spectat (longitudo quaelibet; nulla:
+ *                   positio 0). Dextrum est (-ante_z, ante_x).
+ * @prope:           intra hanc distantiam lucrum I
+ * @procul:          ab hac distantia lucrum 0
+ *
+ * Lucrum ultra 'prope' ut prope / distantia cadit, et per quartam
+ * ultimam ante 'procul' ad 0 evanescit. Positio: -1 sinistra .. +1
+ * dextra, per SONUS_LOCI_FONTIS_LATITUDO contracta; fons intra
+ * 'prope' ad medium trahitur. Pura; exitus NIHIL esse possunt;
+ * argumenta prava: utrumque 0.
+ */
+#define SONUS_LOCI_FONTIS_LATITUDO  0.8f
+
+vacuum
+sonus_loci_fontem_locare (
+    f32  dx,
+    f32  d_z,
+    f32  ante_x,
+    f32  ante_z,
+    f32  prope,
+    f32  procul,
+    f32* lucrum,
+    f32* positio);
+
 #endif /* SONUS_LOCI_H */

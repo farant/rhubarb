@@ -18,6 +18,7 @@
 #include "sonus.h"
 #include "sonus_wav.h"
 #include "chorda_aedificator.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -559,6 +560,161 @@ _sectio_legere (
 }
 
 
+/* sinus frequentiae 'cycli' in frequentia exemplorum data */
+interior vacuum
+_sinum_scribere (
+    f32* x,
+    i32  n,
+    i32  canales,
+    f64  cycli,
+    f64  frequentia)
+{
+    i32 k;
+    i32 m;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        per (m = ZEPHYRUM; m < canales; m++)
+        {
+            x[k * canales + m] = (f32)(0.5 * sin(
+                6.283185307179586 * cycli * (f64)k / frequentia)
+                * (m ? -1.0 : 1.0));
+        }
+    }
+}
+
+/* apex inter exempla a et b canalis 0 */
+interior f32
+_apex_inter (
+    constans SonusWav* w,
+                  i32  a,
+                  i32  b)
+{
+    f32 apex = 0.0f;
+    i32 k;
+
+    per (k = a; k < b; k++)
+    {
+        f32 v = w->exempla[k * w->canales];
+
+        v = v < 0.0f ? -v : v;
+        si (v > apex)
+        {
+            apex = v;
+        }
+    }
+    redde apex;
+}
+
+interior vacuum
+_sectio_conversio (
+    CredoContextus* c)
+{
+         f32* x;
+    SonusWav  fons;
+    SonusWav  w;
+         f64  error;
+         i32  k;
+
+    x = (f32*)piscina_allocare(c->piscina, (memoriae_index)(II * 9600)
+        * magnitudo(f32));
+    CREDO_NECESSE (x != NIHIL);
+    fons.exempla     = x;
+    fons.quadra      = 4410;
+    fons.canales     = I;
+    fons.frequentia  = 44100;
+
+    CREDO_GRADUS ("argumenta prava: FALSUM, exitus intactus");
+    w.quadra = 77;
+    _sinum_scribere(x, 4410, I, 1000.0, 44100.0);
+    CREDO_VERUM (!sonus_wav_frequentiam_convertere(NIHIL, 48000,
+        c->piscina, &w));
+    CREDO_VERUM (!sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, NIHIL));
+    CREDO_VERUM (!sonus_wav_frequentiam_convertere(&fons, ZEPHYRUM,
+        c->piscina, &w));
+    CREDO_VERUM (!sonus_wav_frequentiam_convertere(&fons, 48000,
+        NIHIL, &w));
+    /* 44100 -> 48001: phases 48001, ultra limitem */
+    CREDO_VERUM (!sonus_wav_frequentiam_convertere(&fons, 48001,
+        c->piscina, &w));
+    fons.canales = III;
+    CREDO_VERUM (!sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, &w));
+    fons.canales = I;
+    CREDO_AEQUALIS_I32 (w.quadra, 77);
+
+    CREDO_GRADUS ("frequentia par: exempla eadem");
+    CREDO_VERUM (sonus_wav_frequentiam_convertere(&fons, 44100,
+        c->piscina, &w));
+    CREDO_VERUM (w.quadra == 4410 && w.frequentia == 44100);
+    CREDO_VERUM (w.exempla != x && w.exempla[CXXIII] == x[CXXIII]);
+
+    CREDO_GRADUS ("44100 -> 48000: longitudo, sinus M cyclorum"
+        " servatus (error minimus procul a finibus)");
+    CREDO_VERUM (sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, &w));
+    CREDO_AEQUALIS_I32 (w.quadra, 4800);
+    CREDO_VERUM (w.frequentia == 48000 && w.canales == I);
+    error = 0.0;
+    per (k = CC; k < 4600; k++)
+    {
+        f64 exspectatum = 0.5 * sin(6.283185307179586 * 1000.0
+            * (f64)k / 48000.0);
+        f64 d = (f64)w.exempla[k] - exspectatum;
+
+        d = d < 0.0 ? -d : d;
+        si (d > error)
+        {
+            error = d;
+        }
+    }
+    CREDO_VERUM (error < 0.0005);
+
+    CREDO_GRADUS ("lucrum in frequentia zephyra I: constans manet");
+    per (k = ZEPHYRUM; k < 4410; k++)
+    {
+        x[k] = 0.25f;
+    }
+    CREDO_VERUM (sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, &w));
+    CREDO_VERUM (w.exempla[MM] > 0.24999f && w.exempla[MM] < 0.25001f);
+    CREDO_VERUM (w.exempla[MM + I] > 0.24999f
+        && w.exempla[MM + I] < 0.25001f);
+    /* ad finem ipsum silentium ultra fontem sumitur: cadit */
+    CREDO_VERUM (w.exempla[4799] < 0.24f);
+
+    CREDO_GRADUS ("96000 -> 48000: sinus gravis manet, sinus supra"
+        " Nyquist novam (XXX milia) exstinguitur");
+    fons.quadra      = 9600;
+    fons.frequentia  = 96000;
+    _sinum_scribere(x, 9600, I, 1000.0, 96000.0);
+    CREDO_VERUM (sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, &w));
+    CREDO_AEQUALIS_I32 (w.quadra, 4800);
+    CREDO_VERUM (_apex_inter(&w, CC, 4600) > 0.49f
+        && _apex_inter(&w, CC, 4600) < 0.51f);
+    _sinum_scribere(x, 9600, I, 30000.0, 96000.0);
+    CREDO_VERUM (sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, &w));
+    CREDO_VERUM (_apex_inter(&w, CC, 4600) < 0.001f);
+
+    CREDO_GRADUS ("stereo: canales separati manent");
+    fons.canales     = II;
+    fons.quadra      = 4410;
+    fons.frequentia  = 44100;
+    _sinum_scribere(x, 4410, II, 500.0, 44100.0);
+    CREDO_VERUM (sonus_wav_frequentiam_convertere(&fons, 48000,
+        c->piscina, &w));
+    CREDO_VERUM (w.canales == II && w.quadra == 4800);
+    per (k = CC; k < 4600; k += 97)
+    {
+        CREDO_VERUM (w.exempla[II * k] + w.exempla[II * k + I] < 0.0001f
+            && w.exempla[II * k] + w.exempla[II * k + I] > -0.0001f);
+    }
+    CREDO_VERUM (_apex_inter(&w, CC, 4600) > 0.49f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "aurea", _sectio_aurea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "refutatio", _sectio_refutatio, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -570,6 +726,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "lectio: non finita", _sectio_non_finita, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "conversio", _sectio_conversio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lectio: ex plagula", _sectio_legere, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

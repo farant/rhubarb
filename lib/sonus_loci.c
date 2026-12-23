@@ -18,7 +18,7 @@ hic_manens constans SonusLociStratum STRATA[] = {
         { { -0.25f, 1.0f }, { 0.7f, 0.1f }, NULLUM, NULLUM, NULLUM },
         0.0f, 0.0f },
     /* ventus in arboribus: cum silva crescit */
-    { "ventus_silvae", "ventus", SONUS_LOCI_CONTINUUM, 0.45f,
+    { "ventus_silvae", "ventus_silvae", SONUS_LOCI_CONTINUUM, 0.45f,
         { 1.0f, 1.0f, 1.0f, 0.8f }, 0.0f, 0.0f, 0.0f,
         { { -0.15f, 1.0f }, { 0.15f, 0.7f }, NULLUM, NULLUM, NULLUM },
         0.0f, 0.0f },
@@ -56,7 +56,67 @@ hic_manens constans SonusLociStratum STRATA[] = {
     { "corvus", "corvus", SONUS_LOCI_VOX, 0.45f,
         { 0.2f, 0.2f, 0.6f, 1.0f }, 7.0f, 17.0f, 1.0f,
         { NULLUM, NULLUM, NULLUM, NULLUM, NULLUM },
-        20.0f, 60.0f }
+        20.0f, 60.0f },
+    /* folia arborum latifoliarum in vento; hieme nulla */
+    { "frondes", "frondes", SONUS_LOCI_CONTINUUM, 0.45f,
+        { 0.6f, 1.0f, 0.5f, 0.0f }, 0.0f, 0.0f, 0.0f,
+        { { -0.15f, 1.0f }, { 0.15f, 0.7f }, { 0.1f, 0.7f }, NULLUM,
+            NULLUM },
+        0.0f, 0.0f },
+    /* folia cadentia autumno, sub arboribus latifoliis */
+    { "folia_cadentia", "folia_cadentia", SONUS_LOCI_CONTINUUM, 0.35f,
+        { 0.0f, 0.0f, 1.0f, 0.0f }, 0.0f, 0.0f, 0.0f,
+        { NULLUM, { 0.15f, 0.6f }, { 0.1f, 0.7f }, NULLUM, NULLUM },
+        0.0f, 0.0f },
+    /* ventus in coniferis, hieme maxime; cum latifoliis cadit */
+    { "ventus_coniferarum", "ventus_coniferarum",
+        SONUS_LOCI_CONTINUUM, 0.5f,
+        { 0.0f, 0.0f, 0.3f, 1.0f }, 0.0f, 0.0f, 0.0f,
+        { { -0.15f, 1.0f }, { 0.15f, 0.7f }, { 0.9f, 0.2f }, NULLUM,
+            NULLUM },
+        0.0f, 0.0f },
+    /* folia arida vento acta autumno */
+    { "folia_arida", "folia_arida", SONUS_LOCI_CONTINUUM, 0.35f,
+        { 0.0f, 0.0f, 1.0f, 0.0f }, 0.0f, 0.0f, 0.0f,
+        { { 0.2f, 1.0f }, { 0.15f, 0.6f }, { 0.1f, 0.7f }, NULLUM,
+            NULLUM },
+        0.0f, 0.0f },
+    /* rami glacie tecti in vento hiemis */
+    { "glacies_ramorum", "glacies_ramorum", SONUS_LOCI_CONTINUUM,
+        0.25f,
+        { 0.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f, 0.0f,
+        { { 0.2f, 1.0f }, { 0.15f, 0.6f }, { 0.1f, 0.7f }, NULLUM,
+            NULLUM },
+        0.0f, 0.0f },
+    /* nox hiemalis: silentium fere, ubique */
+    { "nox_hiemis", "nox_hiemis", SONUS_LOCI_CONTINUUM, 0.3f,
+        { 0.0f, 0.0f, 0.0f, 1.0f }, 19.0f, 6.0f, 1.0f,
+        { NULLUM, NULLUM, NULLUM, NULLUM, NULLUM },
+        0.0f, 0.0f },
+    /* grylli vesperi et noctis, aestate exeunte et autumno, ubique */
+    { "grylli_vesperi", "grylli_vesperi", SONUS_LOCI_CONTINUUM, 0.3f,
+        { 0.0f, 0.8f, 1.0f, 0.0f }, 18.0f, 2.0f, 1.5f,
+        { NULLUM, NULLUM, NULLUM, NULLUM, NULLUM },
+        0.0f, 0.0f },
+    /* locustae noctis aestivae in silva latifolia */
+    { "locustae", "locustae", SONUS_LOCI_CONTINUUM, 0.35f,
+        { 0.0f, 1.0f, 0.0f, 0.0f }, 20.5f, 4.0f, 1.0f,
+        { NULLUM, { 0.2f, 0.7f }, { 0.2f, 0.8f }, NULLUM, NULLUM },
+        0.0f, 0.0f },
+    /* turdus mane et vesperi (fons idem), vere et aestate, in silva */
+    { "turdus_mane", "turdus", SONUS_LOCI_VOX, 0.5f,
+        { 1.0f, 0.8f, 0.0f, 0.0f }, 4.5f, 8.5f, 0.5f,
+        { NULLUM, { 0.2f, 0.6f }, NULLUM, NULLUM, NULLUM },
+        8.0f, 25.0f },
+    { "turdus_vesperi", "turdus", SONUS_LOCI_VOX, 0.5f,
+        { 1.0f, 0.8f, 0.0f, 0.0f }, 18.0f, 21.0f, 0.5f,
+        { NULLUM, { 0.2f, 0.6f }, NULLUM, NULLUM, NULLUM },
+        8.0f, 25.0f },
+    /* bubo magnus noctis autumni et hiemis, in coniferis, rarus */
+    { "bubo_magnus", "bubo_magnus", SONUS_LOCI_VOX, 0.45f,
+        { 0.0f, 0.0f, 0.7f, 1.0f }, 20.0f, 5.0f, 1.0f,
+        { NULLUM, { 0.2f, 0.6f }, { 0.9f, 0.3f }, NULLUM, NULLUM },
+        40.0f, 120.0f }
 };
 
 #define STRATORUM  ((i32)(magnitudo(STRATA) / magnitudo(STRATA[0])))
@@ -364,4 +424,268 @@ sonus_loci_vocem_haurire (
         s->voces[k] = s->voces[k + I];
     }
     redde VERUM;
+}
+
+
+/* ==================================================
+ * VOCES EX PLAGULA SECARE
+ * ================================================== */
+
+/* vis (radix mediae quadratorum) fenestrae k */
+interior f32
+_fenestrae_vis (
+    constans f32* exempla,
+             i32  k,
+             i32  fenestra)
+{
+    f64 summa = 0.0;
+    i32 j;
+
+    per (j = ZEPHYRUM; j < fenestra; j++)
+    {
+        f64 v = (f64)exempla[k * fenestra + j];
+
+        summa += v * v;
+    }
+    redde (f32)sqrt(summa / (f64)fenestra);
+}
+
+i32
+sonus_loci_voces_secare (
+          constans f32* exempla,
+                   i32  quadra,
+                   i32  frequentia,
+    SonusLociSegmentum* segmenta,
+                   i32  maxima)
+{
+    f64 summa      = 0.0;
+    f64 quietarum  = 0.0;
+    f32 media;
+    f32 limen;
+    i32 fenestra;
+    i32 fenestrae;
+    i32 hiatus;
+    i32 minima;
+    i32 margo;
+    i32 quietae  = ZEPHYRUM;
+    i32 scripta  = ZEPHYRUM;
+    i32 prima    = ZEPHYRUM;
+    i32 ultima   = ZEPHYRUM;
+    b32 intra    = FALSUM;
+    i32 k;
+
+    si (   !exempla || !segmenta || maxima == ZEPHYRUM
+        || frequentia < X)
+    {
+        redde ZEPHYRUM;
+    }
+    fenestra   = frequentia / X;
+    fenestrae  = quadra / fenestra;
+    si (fenestrae < II)
+    {
+        redde ZEPHYRUM;
+    }
+    hiatus  = (i32)(SONUS_LOCI_SECTIO_HIATUS * 10.0f);
+    minima  = (i32)(SONUS_LOCI_SECTIO_MINIMA * 10.0f);
+    margo   = (i32)(SONUS_LOCI_SECTIO_MARGO * 10.0f);
+    per (k = ZEPHYRUM; k < fenestrae; k++)
+    {
+        summa += (f64)_fenestrae_vis(exempla, k, fenestra);
+    }
+    media = (f32)(summa / (f64)fenestrae);
+    per (k = ZEPHYRUM; k < fenestrae; k++)
+    {
+        f32 vis = _fenestrae_vis(exempla, k, fenestra);
+
+        si (vis <= media)
+        {
+            quietarum += (f64)vis;
+            quietae++;
+        }
+    }
+    si (quietae == ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    limen = (f32)(quietarum / (f64)quietae) * SONUS_LOCI_SECTIO_LIMEN;
+    /* fenestra una ultra finem (tacens) segmentum ultimum claudit */
+    per (k = ZEPHYRUM; k <= fenestrae + hiatus && scripta < maxima;
+        k++)
+    {
+        b32 sonat = k < fenestrae
+            && _fenestrae_vis(exempla, k, fenestra) > limen;
+
+        si (sonat)
+        {
+            si (!intra)
+            {
+                intra = VERUM;
+                prima = k;
+            }
+            ultima = k;
+        }
+        alioquin si (intra && k - ultima >= hiatus)
+        {
+            intra = FALSUM;
+            si (ultima - prima + I >= minima)
+            {
+                i32 a = prima > margo ? prima - margo : ZEPHYRUM;
+                i32 b = ultima + I + margo;
+
+                si (b > fenestrae)
+                {
+                    b = fenestrae;
+                }
+                segmenta[scripta].initium    = a * fenestra;
+                segmenta[scripta].longitudo  = (b - a) * fenestra;
+                scripta++;
+            }
+        }
+    }
+    redde scripta;
+}
+
+f32
+sonus_loci_vis (
+    constans f32* exempla,
+             i32  quadra,
+             i32  frequentia)
+{
+    f64 alta    = 0.0;
+    f64 prior   = 0.0;
+    f64 fascia  = 0.0;
+    f64 summa   = 0.0;
+    f64 a;
+    f64 b;
+    i32 k;
+
+    si (!exempla || quadra == ZEPHYRUM || frequentia == ZEPHYRUM)
+    {
+        redde 0.0f;
+    }
+    a  = exp(-6.283185307179586 * (f64)SONUS_LOCI_VIS_GRAVIS
+        / (f64)frequentia);
+    b  = 1.0 - exp(-6.283185307179586 * (f64)SONUS_LOCI_VIS_ACUTA
+        / (f64)frequentia);
+    per (k = ZEPHYRUM; k < quadra; k++)
+    {
+        f64 x = (f64)exempla[k];
+
+        alta    = a * (alta + x - prior);
+        prior   = x;
+        fascia  += b * (alta - fascia);
+        summa   += fascia * fascia;
+    }
+    redde (f32)sqrt(summa / (f64)quadra);
+}
+
+f32
+sonus_loci_aequare (
+    f32* exempla,
+    i32  quadra,
+    i32  frequentia,
+    f32  meta)
+{
+    f64 summa    = 0.0;
+    f32 apex     = 0.0f;
+    f32 spatium  = SONUS_LOCI_AEQUARE_APEX - SONUS_LOCI_AEQUARE_MOLLE;
+    f32 vis;
+    f32 plana;
+    f32 factor;
+    i32 k;
+
+    vis = sonus_loci_vis(exempla, quadra, frequentia);
+    si (!(meta > 0.0f) || !(vis > 0.0000001f))
+    {
+        redde 0.0f;
+    }
+    per (k = ZEPHYRUM; k < quadra; k++)
+    {
+        f32 x = exempla[k] < 0.0f ? -exempla[k] : exempla[k];
+
+        summa += (f64)x * (f64)x;
+        si (x > apex)
+        {
+            apex = x;
+        }
+    }
+    plana   = (f32)sqrt(summa / (f64)quadra);
+    factor  = meta / vis;
+    si (factor > SONUS_LOCI_AEQUARE_LUCRUM)
+    {
+        factor = SONUS_LOCI_AEQUARE_LUCRUM;
+    }
+    si (factor * plana > SONUS_LOCI_AEQUARE_VIS)
+    {
+        factor = SONUS_LOCI_AEQUARE_VIS / plana;
+    }
+    si (factor * apex
+        > SONUS_LOCI_AEQUARE_SUPRA * SONUS_LOCI_AEQUARE_APEX)
+    {
+        factor = SONUS_LOCI_AEQUARE_SUPRA * SONUS_LOCI_AEQUARE_APEX
+            / apex;
+    }
+    per (k = ZEPHYRUM; k < quadra; k++)
+    {
+        f32 y = exempla[k] * factor;
+        f32 x = y < 0.0f ? -y : y;
+
+        si (x > SONUS_LOCI_AEQUARE_MOLLE)
+        {
+            x = SONUS_LOCI_AEQUARE_MOLLE + spatium * (f32)tanh(
+                (f64)((x - SONUS_LOCI_AEQUARE_MOLLE) / spatium));
+            y = y < 0.0f ? -x : x;
+        }
+        exempla[k] = y;
+    }
+    redde factor;
+}
+
+vacuum
+sonus_loci_fontem_locare (
+    f32  dx,
+    f32  d_z,
+    f32  ante_x,
+    f32  ante_z,
+    f32  prope,
+    f32  procul,
+    f32* lucrum,
+    f32* positio)
+{
+    f32 distantia  = (f32)sqrt((f64)(dx * dx + d_z * d_z));
+    f32 ante       = (f32)sqrt((f64)(ante_x * ante_x
+        + ante_z * ante_z));
+    f32 vis    = 0.0f;
+    f32 latus  = 0.0f;
+
+    si (prope > 0.0f && procul > prope)
+    {
+        si (distantia <= prope)
+        {
+            vis = 1.0f;
+        }
+        alioquin si (distantia < procul)
+        {
+            f32 ora = (procul - distantia) / (0.25f * procul);
+
+            vis = prope / distantia * (ora < 1.0f ? ora : 1.0f);
+        }
+        si (ante > 0.000001f && distantia > 0.000001f)
+        {
+            latus = (d_z * ante_x - dx * ante_z) / (distantia * ante)
+                * SONUS_LOCI_FONTIS_LATITUDO;
+            si (distantia < prope)
+            {
+                latus *= distantia / prope;
+            }
+        }
+    }
+    si (lucrum)
+    {
+        *lucrum = vis;
+    }
+    si (positio)
+    {
+        *positio = latus;
+    }
 }

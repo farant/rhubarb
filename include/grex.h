@@ -51,6 +51,7 @@
 #define GREX_GREGES_MAXIMI      XXXII
 #define GREX_GREGIS_MAXIMA      XII    /* animalia in grege uno */
 #define GREX_ANIMALIA_MAXIMA    (GREX_GREGES_MAXIMI * GREX_GREGIS_MAXIMA)
+#define GREX_VOCES_MAXIMAE      VIII   /* voces nondum haustae */
 
 nomen enumeratio {
     GREX_LATET = ZEPHYRUM,
@@ -85,6 +86,17 @@ nomen structura {
            i32 index;       /* index in grege suo: animal idem per
                              * vitam gregis */
 } GrexAnimal;
+
+/* vox animalis (balatus): ubi et cuius. Bibliotheca sonum nescit;
+ * vocans vocem sonat */
+nomen structura {
+    f32 x;
+    f32 y;
+    f32 z;
+    i32 grex;               /* ut GrexAnimal.grex */
+    i32 index;              /* ut GrexAnimal.index */
+    b32 pavida;             /* grex fugiens vocavit */
+} GrexVox;
 
 nomen structura Grex Grex;
 
@@ -155,6 +167,22 @@ constans GrexAnimal*
 grex_animalia (
     constans Grex* g,
               i32* numerus);
+
+/*
+ * grex_voces_haurire - voces ex vocato ultimo ortas sumere
+ *
+ * Quisque grex vivus intervallis fortuitis vocat (GREX animal unum
+ * non latens eligit): die rarius, nocte multo rarius, fugiens
+ * saepius. Agmen GREX_VOCES_MAXIMAE tenet; ultra, voces novae
+ * omittuntur. Sine tabula gressus nemo vocat.
+ *
+ * Redde: quot scriptae (non plus 'maxima'); reliquae in agmine manent
+ */
+i32
+grex_voces_haurire (
+       Grex* g,
+    GrexVox* voces,
+        i32  maxima);
 
 /* greges vivi */
 i32
