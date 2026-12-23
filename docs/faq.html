@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1993 questions in 473 units · quomodo 1052 · quid 284 · possumne 385 · cur 272</p>
+<p class="nota">1999 questions in 475 units · quomodo 1056 · quid 285 · possumne 385 · cur 273</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -315,6 +315,7 @@
 <li><a href="#nuntium">nuntium</a> <span class="nota">3</span></li>
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
+<li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -413,6 +414,7 @@
 <li><a href="#sputnik_lexema">sputnik_lexema</a> <span class="nota">3</span></li>
 <li><a href="#sputnik_parser">sputnik_parser</a> <span class="nota">2</span></li>
 <li><a href="#sputnik_syntaxis">sputnik_syntaxis</a> <span class="nota">2</span></li>
+<li><a href="#stamen">stamen</a> <span class="nota">1</span></li>
 <li><a href="#statua">statua</a> <span class="nota">4</span></li>
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
@@ -444,7 +446,7 @@
 <li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
-<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">6</span></li>
+<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">7</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
 <li><a href="#testa">testa</a> <span class="nota">3</span></li>
@@ -4448,6 +4450,19 @@
 <div class="responsum">Yes. oceanus_registra(oceanus, dominium, exitus) appends every record of all pages to exitus, a Xar of OceanusRegistrum that you create beforehand. It follows links.pages.next only when that link starts with the same base URL; a next link to another host is treated as an error so the token is never sent elsewhere. More than 50 pages (of 200 records) is also an error (FALSUM). ttl is in seconds and prioritas is 0 when the record has none.<br><span class="nota">symbolum <code>oceanus_registra</code> <code>OceanusRegistrum</code> · via <a href="../include/oceanus.h"><code>include/oceanus.h</code></a></span></div></li>
 </ol>
 
+<h2 id="opifices">opifices</h2>
+<p class="nota"><a href="../include/opifices.h"><code>include/opifices.h</code></a> · <a href="../lib/opifices.interrogationes.stml"><code>lib/opifices.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="opifices-1"><span class="status">quomodo</span>how do I run a slow computation on another thread?
+<div class="responsum">Write the work as a function of type OpificisOpus: it reads a copy of its input, allocates its result in the arena it is given, and returns it. Make a queue with opifices_creare(-1, piscina), submit with opifices_mittere(o, opus, &amp;ingressus, sizeof ingressus, arena_size), which returns a ticket. Each frame ask opifices_status(o, ticket); when it is OPIFICIS_PARATUM call opifices_metere to receive the result and its arena, which is now yours to destroy. Threads are started only here: the house rule is that nothing else starts one.<br><span class="nota">symbolum <code>opifices_creare</code> <code>opifices_mittere</code> <code>opifices_status</code> <code>opifices_metere</code> <code>OpificisOpus</code> · via <a href="../lib/terrenum_tesserae.c"><code>lib/terrenum_tesserae.c</code></a></span></div></li>
+<li id="opifices-2"><span class="status">cur</span>why is the job's input copied, and why does each job get its own arena?
+<div class="responsum">So that no memory is ever shared between two threads. The job sees only a private copy of its input and an arena nobody else holds; the caller sees the result only after the job has finished, when ownership of the arena moves to it in opifices_metere. There is nothing to lock in the caller's code. The input must not hold pointers to memory that changes.<br><span class="nota">symbolum <code>opifices_mittere</code> <code>opifices_metere</code></span></div></li>
+<li id="opifices-3"><span class="status">quomodo</span>how do I test code that uses the job queue without threads?
+<div class="responsum">opifices_creare(0, piscina) makes a queue with no threads: opifices_mittere runs the job before it returns. Assert that 0 workers and N workers give the same bytes. ./tools/fila_sanitare.sh SUITE.c builds a suite under the thread sanitizer on Mac and Linux and fails on any data race it sees.<br><span class="nota">symbolum <code>opifices_creare</code></span></div></li>
+<li id="opifices-4"><span class="status">quomodo</span>how do I cancel a job I no longer need?
+<div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
+</ol>
+
 <h2 id="organum">organum</h2>
 <p class="nota"><a href="../include/organum.h"><code>include/organum.h</code></a> · <a href="../lib/organum.interrogationes.stml"><code>lib/organum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5760,6 +5775,13 @@
 <div class="responsum">No. sputnik_syntaxis_tractare_eventum always returns FALSUM, and the salvare_status and carcare_status functions exist only to fit the widget lifecycle; they do nothing.<br><span class="nota">symbolum <code>sputnik_syntaxis_tractare_eventum</code> <code>sputnik_syntaxis_salvare_status</code> <code>sputnik_syntaxis_carcare_status</code> · via <a href="../include/sputnik_syntaxis.h"><code>include/sputnik_syntaxis.h</code></a></span></div></li>
 </ol>
 
+<h2 id="stamen">stamen</h2>
+<p class="nota"><a href="../include/stamen.h"><code>include/stamen.h</code></a> · <a href="../lib/stamen.interrogationes.stml"><code>lib/stamen.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="stamen-1"><span class="status">quid</span>what is stamen for, and may I start a thread with it?
+<div class="responsum">stamen is the platform layer for threads: start and join a thread, a lock, a condition signal, and the core count, on pthreads (Mac, Linux) and Win32. It exists for the job queue opifices. The house rule is that application code does not use it directly: submit a job to opifices instead. Tests may use it to exercise thread behaviour.<br><span class="nota">symbolum <code>stamen_incipere</code> <code>stamen_sera_creare</code> <code>stamen_signum_creare</code> <code>stamen_nuclei</code> · via <a href="../lib/opifices.c"><code>lib/opifices.c</code></a></span></div></li>
+</ol>
+
 <h2 id="statua">statua</h2>
 <p class="nota"><a href="../include/statua.h"><code>include/statua.h</code></a> · <a href="../lib/statua.interrogationes.stml"><code>lib/statua.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6228,6 +6250,8 @@
 <div class="responsum">The chunk's walk table marks a cell climbable (MundusSolum scandibilia) only where the drawn ground face rises at least TERRENUM_RUPIS_CLIVUS units per unit. Those are the same faces that are drawn as rock, so what looks like rock is what can be gripped.<br><span class="nota">symbolum <code>terrenum_tesserae_solum</code> <code>TERRENUM_RUPIS_CLIVUS</code></span></div></li>
 <li id="terrenum_tesserae-6"><span class="status">quomodo</span>how do I get the clad rock (blocks standing on the cliffs) drawn in the endless terrain?
 <div class="responsum">Call terrenum_tesserae_vestitum_ponere(t, VERUM) after creating the store. Each call of terrenum_tesserae_curare that built no ground chunk then builds the rock of ONE live chunk, nearest first (it takes about 0.2 s, so one per frame). Ask for the rock models with terrenum_tesserae_moles_locatas and draw them after the ground models. The release listener is called for a rock model too. The walk table takes the rock's top heights, and is not handed out (terrenum_tesserae_solum is NIHIL) until the rock of the chunks around the walker has been tried, so repeat curare at start. In the walker: option -vestita.<br><span class="nota">symbolum <code>terrenum_tesserae_vestitum_ponere</code> <code>terrenum_tesserae_moles_locatas</code></span></div></li>
+<li id="terrenum_tesserae-7"><span class="status">quomodo</span>how do I keep the rock cladding build off the frame?
+<div class="responsum">Make a job queue with opifices_creare(-1, piscina) (cores minus one worker threads) and give it to the store with terrenum_tesserae_opifices_ponere. Each call of terrenum_tesserae_curare then submits rock jobs (as many at a time as there are workers) and collects the finished ones; the mesh is built on a worker thread, the model and the walk table on the calling thread. The result is the same bytes as without a queue. TerrenumTesseraeNumeri.pendentes counts jobs not yet collected. Destroy the store before the queue. In the walker: -operarii N (0 builds on the frame as before).<br><span class="nota">symbolum <code>terrenum_tesserae_opifices_ponere</code> <code>opifices_creare</code> <code>TerrenumTesseraeNumeri</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="tessellatio">tessellatio</h2>

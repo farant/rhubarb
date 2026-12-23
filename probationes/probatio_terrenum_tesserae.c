@@ -11,6 +11,11 @@
 #include "mundus.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
+#include "statua_structor.h"
+#include "stereometria.h"
+#include "opifices.h"
+#include "stamen.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -794,6 +799,259 @@ _sectio_rupes (
     piscina_destruere(piscina);
 }
 
+/* quod copia vestita post structionem plenam monstrat */
+nomen structura {
+    i32 vestitae;
+    i32 verticum;    /* summa verticum molium */
+    i32 indicum;     /* summa indicum molium */
+    i32 nota_molium; /* nota positionum verticum, ordine tesserarum */
+    i32 nota_soli;   /* nota tabulae gressus */
+    i32 vocatus;     /* quot vocatus donec omnia parata */
+    i32 pendentes_maximae;
+    b32 parata;
+} Vestigium;
+
+interior i32
+_notam_addere (
+                i32  nota,
+    constans vacuum* data,
+     memoriae_index  octeti)
+{
+       constans i8* p = (constans i8*)data;
+    memoriae_index  k;
+
+    per (k = ZEPHYRUM; k < octeti; k++)
+    {
+        nota = (nota ^ p[k]) * 16777619u;
+    }
+    redde nota;
+}
+
+/* copiam vestitam circa locum rupis struere donec fenestra gressus
+ * adest et nullum opus pendet. @modus: 0 sine ordine; aliter ordo
+ * cum (modus - 1) operariis. @dormire: inter vocatus paulum dormire
+ * (operarii veri laborant) */
+interior vacuum
+_vestigium (
+      Piscina* piscina,
+          s32  modus,
+    Vestigium* v)
+{
+             TerrenumRegio r = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+          TerrenumTesserae* t = terrenum_tesserae_creare(&r, I, I,
+              piscina);
+    TerrenumTesseraeNumeri  numeri;
+              StatuaLocata  locatae[TERRENUM_TESSERAE_MAXIMAE];
+                  Opifices* o       = NIHIL;
+                StamenSera* sera    = stamen_sera_creare();
+              StamenSignum* signum  = stamen_signum_creare();
+      constans MundusSolum* solum;
+                       i32  k;
+                       i32  n;
+
+    memset(v, ZEPHYRUM, magnitudo(*v));
+    si (!t || !sera || !signum)
+    {
+        redde;
+    }
+    si (modus > ZEPHYRUM)
+    {
+        o = opifices_creare(modus - I, piscina);
+        si (!o)
+        {
+            redde;
+        }
+        terrenum_tesserae_opifices_ponere(t, o);
+    }
+    terrenum_tesserae_vestitum_ponere(t, VERUM);
+    (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
+    per (k = ZEPHYRUM; k < 4000; k++)
+    {
+        terrenum_tesserae_numeri(t, &numeri);
+        si (numeri.pendentes > v->pendentes_maximae)
+        {
+            v->pendentes_maximae = numeri.pendentes;
+        }
+        si (   terrenum_tesserae_solum(t)
+            && numeri.pendentes == ZEPHYRUM
+            && k                >= XII)
+        {
+            v->parata = VERUM;
+            frange;
+        }
+        si (modus > I)
+        {
+            stamen_sera_claudere(sera);
+            (vacuum)stamen_signum_exspectare(signum, sera, II);
+            stamen_sera_aperire(sera);
+        }
+        (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, I);
+    }
+    v->vocatus   = k;
+    terrenum_tesserae_numeri(t, &numeri);
+    v->vestitae  = numeri.vestitae;
+    n = terrenum_tesserae_moles_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    /* ordo locatarum ordo sedium est, et sedes ordine structionis
+     * soli implentur (idem in omni modo) */
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans Statua* s = locatae[k].statua;
+
+        v->verticum  += s->verticum;
+        v->indicum   += s->indicum;
+        v->nota_molium  = _notam_addere(v->nota_molium, s->positiones,
+            (memoriae_index)s->verticum * III * magnitudo(f32));
+    }
+    solum = terrenum_tesserae_solum(t);
+    si (solum)
+    {
+        memoriae_index cellae = (memoriae_index)solum->latitudo
+            * solum->altitudo;
+
+        v->nota_soli = _notam_addere(v->nota_soli, solum->genera,
+            cellae);
+        v->nota_soli = _notam_addere(v->nota_soli, solum->scandibilia,
+            cellae);
+        v->nota_soli = _notam_addere(v->nota_soli, solum->altitudines,
+            cellae * magnitudo(f32));
+    }
+    /* copia ANTE ordinem destruitur (opera pendentia abicit) */
+    terrenum_tesserae_destruere(t);
+    opifices_destruere(o);
+    stamen_signum_destruere(signum);
+    stamen_sera_destruere(sera);
+}
+
+/* moles PER ORDINEM OPERUM: exitus idem ac in vocatu ipso */
+interior vacuum
+_sectio_opifices (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae opifices",
+        (memoriae_index)IV * MXXIV * MXXIV);
+             TerrenumRegio r = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+          TerrenumTesserae* t;
+    TerrenumTesseraeNumeri  numeri;
+                  Opifices* o;
+            OpificesNumeri  operum;
+                 Vestigium  sine;
+                 Vestigium  in_vocatu;
+                 Vestigium  unus;
+                 Vestigium  tres;
+                       i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+
+    CREDO_GRADUS("sine ordine: vestigium");
+    _vestigium(piscina, ZEPHYRUM, &sine);
+    CREDO_VERUM (sine.parata);
+    CREDO_VERUM (sine.vestitae >= III);
+    CREDO_VERUM (sine.verticum > C);
+    CREDO_AEQUALIS_I32 (sine.pendentes_maximae, ZEPHYRUM);
+
+    CREDO_GRADUS("ordo sine filis: idem ad octetum");
+    _vestigium(piscina, I, &in_vocatu);
+    CREDO_VERUM (in_vocatu.parata);
+    CREDO_AEQUALIS_I32 (in_vocatu.vestitae, sine.vestitae);
+    CREDO_AEQUALIS_I32 (in_vocatu.verticum, sine.verticum);
+    CREDO_AEQUALIS_I32 (in_vocatu.indicum, sine.indicum);
+    CREDO_AEQUALIS_I32 (in_vocatu.nota_molium, sine.nota_molium);
+    CREDO_AEQUALIS_I32 (in_vocatu.nota_soli, sine.nota_soli);
+
+    CREDO_GRADUS("operarius unus: idem ad octetum");
+    _vestigium(piscina, II, &unus);
+    CREDO_VERUM (unus.parata);
+    CREDO_AEQUALIS_I32 (unus.vestitae, sine.vestitae);
+    CREDO_AEQUALIS_I32 (unus.verticum, sine.verticum);
+    CREDO_AEQUALIS_I32 (unus.indicum, sine.indicum);
+    CREDO_AEQUALIS_I32 (unus.nota_molium, sine.nota_molium);
+    CREDO_AEQUALIS_I32 (unus.nota_soli, sine.nota_soli);
+    CREDO_AEQUALIS_I32 (unus.pendentes_maximae, I);
+
+    CREDO_GRADUS("tres operarii: idem ad octetum, tria simul");
+    _vestigium(piscina, IV, &tres);
+    CREDO_VERUM (tres.parata);
+    CREDO_AEQUALIS_I32 (tres.vestitae, sine.vestitae);
+    CREDO_AEQUALIS_I32 (tres.verticum, sine.verticum);
+    CREDO_AEQUALIS_I32 (tres.indicum, sine.indicum);
+    CREDO_AEQUALIS_I32 (tres.nota_molium, sine.nota_molium);
+    CREDO_AEQUALIS_I32 (tres.nota_soli, sine.nota_soli);
+    CREDO_AEQUALIS_I32 (tres.pendentes_maximae, III);
+
+    CREDO_GRADUS("fenestra gressus opera pendentia exspectat");
+    o = opifices_creare(I, piscina);
+    CREDO_NECESSE (o != NIHIL);
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    terrenum_tesserae_opifices_ponere(NIHIL, o);
+    terrenum_tesserae_opifices_ponere(t, o);
+    terrenum_tesserae_vestitum_ponere(t, VERUM);
+    (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.pendentes, I);
+    CREDO_VERUM (terrenum_tesserae_solum(t) == NIHIL);
+
+    CREDO_GRADUS("tessera dimissa opus suum abicit");
+    /* procul: omnes tesserae dimittuntur, opus pendens abicitur */
+    (vacuum)terrenum_tesserae_curare(t, 5000.0f, 5000.0f, ZEPHYRUM);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.vivae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (numeri.pendentes, ZEPHYRUM);
+    opifices_numeri(o, &operum);
+    CREDO_VERUM (operum.abiecta >= I);
+
+    CREDO_GRADUS("ordo sublatus: opera abiecta, moles in vocatu ipso");
+    (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.pendentes, I);
+    terrenum_tesserae_opifices_ponere(t, NIHIL);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.pendentes, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, I);
+    }
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.pendentes, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (numeri.vestitae, sine.vestitae);
+    CREDO_VERUM (terrenum_tesserae_solum(t) != NIHIL);
+
+    CREDO_GRADUS("fenestra unius tesserae opus pendens exspectat");
+    {
+        /* fenestra gressus tessera UNA: opus eius primum mittitur
+         * (operarius unus: unum simul). Dum pendet, tessera temptata
+         * est sed fenestra scribi non debet */
+        TerrenumTesserae* una = terrenum_tesserae_creare(&r, I,
+            ZEPHYRUM, piscina);
+
+        CREDO_NECESSE (una != NIHIL);
+        terrenum_tesserae_opifices_ponere(una, o);
+        terrenum_tesserae_vestitum_ponere(una, VERUM);
+        (vacuum)terrenum_tesserae_curare(una, -35.0f, -70.0f, IX);
+        terrenum_tesserae_numeri(una, &numeri);
+        si (numeri.pendentes == I)
+        {
+            CREDO_VERUM (terrenum_tesserae_solum(una) == NIHIL);
+            CREDO_AEQUALIS_I32 (numeri.fenestrae, ZEPHYRUM);
+        }
+        terrenum_tesserae_destruere(una);
+    }
+
+    CREDO_GRADUS("copia cum operibus pendentibus destruitur");
+    terrenum_tesserae_opifices_ponere(t, o);
+    (vacuum)terrenum_tesserae_curare(t, 5000.0f, 5000.0f, IX);
+    terrenum_tesserae_numeri(t, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.pendentes, I);
+    terrenum_tesserae_destruere(t);
+    opifices_destruere(o);
+
+    piscina_destruere(piscina);
+}
+
 /* rupes VESTITAE: moles una per vocatum postquam solum structum est */
 interior vacuum
 _sectio_vestitae (
@@ -994,6 +1252,272 @@ _sectio_vestitae (
     piscina_destruere(piscina);
 }
 
+/* forma saxi probationis: pyramis, basis latere 2 * radius in humo,
+ * apex in medio altitudine data */
+interior Statua*
+_pyramis (
+    Piscina* piscina,
+        f32  radius,
+        f32  altitudo)
+{
+        StatuaStructor* s = statua_structor_creare(piscina);
+                   s32  materia;
+    StereometriaVector  intus;
+    StereometriaVector  apex;
+    StereometriaVector  basis[IV];
+                   i32  k;
+
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    materia = statua_structor_materia(s, 128.0f, 128.0f, 128.0f,
+        FALSUM);
+    intus            = stereometria_vector(0.0f, altitudo * 0.2f, 0.0f);
+    apex             = stereometria_vector(0.0f, altitudo, 0.0f);
+    basis[ZEPHYRUM]  = stereometria_vector(-radius, 0.0f, -radius);
+    basis[I]         = stereometria_vector(radius, 0.0f, -radius);
+    basis[II]        = stereometria_vector(radius, 0.0f, radius);
+    basis[III]       = stereometria_vector(-radius, 0.0f, radius);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        statua_structor_triangulum(s, materia, basis[k],
+            basis[(k + I) % IV], apex, intus, NIHIL);
+    }
+    statua_structor_triangulum(s, materia, basis[ZEPHYRUM], basis[I],
+        basis[II], intus, NIHIL);
+    statua_structor_triangulum(s, materia, basis[ZEPHYRUM], basis[II],
+        basis[III], intus, NIHIL);
+    redde statua_structor_finire(s);
+}
+
+/* saxa terreni cuius pes in tesseris vivis stat */
+interior i32
+_saxa_numerare (
+    constans TerrenumTesserae* t,
+       constans TerrenumRegio* r,
+                          f32  x,
+                          f32  z)
+{
+    s32 cella_x0 = (s32)floor((f64)((x - 2.0f * LATUS)
+        / TERRENUM_CELLA));
+    s32 cella_z0 = (s32)floor((f64)((z - 2.0f * LATUS)
+        / TERRENUM_CELLA));
+    s32 cellae   = (s32)(4.0f * LATUS / TERRENUM_CELLA) + II;
+    i32 numerus  = ZEPHYRUM;
+    s32 i;
+    s32 j;
+
+    per (j = cella_z0; j < cella_z0 + cellae; j++)
+    {
+        per (i = cella_x0; i < cella_x0 + cellae; i++)
+        {
+            TerrenumRes res;
+
+            si (   terrenum_res_cellae(r, i, j, &res)
+                && res.genus == TERRENUM_RES_SAXUM
+                && terrenum_tesserae_vivit(t,
+                       terrenum_tesserae_index(res.x),
+                       terrenum_tesserae_index(res.z)))
+            {
+                numerus++;
+            }
+        }
+    }
+    redde numerus;
+}
+
+/* summa triangulorum statuarum soli */
+interior i32
+_indices_soli (
+    constans TerrenumTesserae* t)
+{
+    StatuaLocata locatae[TERRENUM_TESSERAE_MAXIMAE];
+             i32 n = terrenum_tesserae_locatas(t, locatae,
+                 TERRENUM_TESSERAE_MAXIMAE);
+             i32 summa = ZEPHYRUM;
+             i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        summa += locatae[k].statua->indicum;
+    }
+    redde summa;
+}
+
+#define SAXA_PROBATIONIS  DXII
+#define SAXA_X            (-45.0f)
+#define SAXA_Z            (-95.0f)
+
+/* formae saxorum pro saxis terreni: locatae, statua soli sine saxis,
+ * tabula gressus superficiem saxi fert */
+interior vacuum
+_sectio_saxa (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae saxa",
+        (memoriae_index)IV * MXXIV * MXXIV);
+           TerrenumRegio r = terrenum_regio(VII,
+               TERRENUM_PLAGA_PINETUM);
+        TerrenumTesserae* t;
+        TerrenumTesserae* nuda;
+         constans Statua* formae[XX];
+            StatuaLocata* locatae;
+            StatuaLocata* iterum;
+    constans MundusSolum* solum;
+    constans MundusSolum* solum_nudum;
+                     i32  k;
+                     i32  n;
+                     i32  expectata;
+                     i32  mali    = ZEPHYRUM;
+                     i32  alti    = ZEPHYRUM;
+                     i32  solida  = ZEPHYRUM;
+                     i32  primae  = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    locatae = (StatuaLocata*)piscina_allocare(piscina,
+        (memoriae_index)SAXA_PROBATIONIS * magnitudo(StatuaLocata));
+    iterum = (StatuaLocata*)piscina_allocare(piscina,
+        (memoriae_index)SAXA_PROBATIONIS * magnitudo(StatuaLocata));
+    CREDO_NECESSE (locatae != NIHIL && iterum != NIHIL);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        formae[k] = _pyramis(piscina, 1.0f + 0.1f * (f32)(k % II),
+            1.5f);
+        CREDO_NECESSE (formae[k] != NIHIL);
+    }
+
+    CREDO_GRADUS("argumenta prava; sine formis nulla saxa locata");
+    nuda = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (nuda != NIHIL);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_ponere(NIHIL, formae,
+        II), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_ponere(nuda, NIHIL, II),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_locatas(NIHIL, locatae,
+        SAXA_PROBATIONIS), ZEPHYRUM);
+    (vacuum)terrenum_tesserae_curare(nuda, SAXA_X, SAXA_Z, IX);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_locatas(nuda, locatae,
+        SAXA_PROBATIONIS), ZEPHYRUM);
+    expectata = _saxa_numerare(nuda, &r, SAXA_X, SAXA_Z);
+    CREDO_MAIOR_I32 (expectata, X);
+
+    CREDO_GRADUS("formae: NIHIL omittitur, non plus maximo");
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_ponere(t, formae, XX),
+        TERRENUM_TESSERAE_SAXA_MAXIMA);
+    formae[I] = NIHIL;
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_ponere(t, formae, III),
+        II);
+    formae[I] = formae[III];
+
+    CREDO_GRADUS("quodque saxum terreni semel locatur, loco suo");
+    (vacuum)terrenum_tesserae_curare(t, SAXA_X, SAXA_Z, IX);
+    n = terrenum_tesserae_saxa_locatas(t, locatae, SAXA_PROBATIONIS);
+    CREDO_AEQUALIS_I32 (n, expectata);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_locatas(t, iterum, III),
+        III);
+    solum        = terrenum_tesserae_solum(t);
+    solum_nudum  = terrenum_tesserae_solum(nuda);
+    CREDO_NECESSE (solum != NIHIL && solum_nudum != NIHIL);
+    CREDO_NECESSE (solum->scandibilia != NIHIL);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        StereometriaVector p = stereometria_punctum_transformare(
+            locatae[k].locatio, stereometria_vector(0.0f, 0.0f, 0.0f),
+            NIHIL);
+               TerrenumRes res;
+                       f32 humus = terrenum_altitudo(&r, p.x, p.z);
+                       s32 i = (s32)floor((f64)((p.x - solum->origo_x)
+                           * (f32)MUNDUS_CELLAE_PER_UNITATEM));
+                       s32 j = (s32)floor((f64)((p.z - solum->origo_z)
+                           * (f32)MUNDUS_CELLAE_PER_UNITATEM));
+            memoriae_index q;
+
+        si (   !terrenum_res_cellae(&r,
+                   (s32)floor((f64)(p.x / TERRENUM_CELLA)),
+                   (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
+            || res.genus != TERRENUM_RES_SAXUM
+            || fabs((f64)(res.x - p.x)) > 0.001
+            || fabs((f64)(res.z - p.z)) > 0.001
+            || p.y > humus || p.y < humus - 1.0f
+            || (   locatae[k].statua != formae[ZEPHYRUM]
+                && locatae[k].statua != formae[II])
+            || !locatae[k].matrices || !locatae[k].sphaerae)
+        {
+            mali++;
+        }
+        primae += locatae[k].statua == formae[ZEPHYRUM] ? I : ZEPHYRUM;
+        si (   i < ZEPHYRUM || j < ZEPHYRUM || i >= (s32)solum->latitudo
+            || j >= (s32)solum->altitudo)
+        {
+            perge;
+        }
+        q = (memoriae_index)j * solum->latitudo + (memoriae_index)i;
+        /* sub apice: superficies saxi, gressibilis et scandibilis */
+        si (   solum->genera[q] == (i8)MUNDUS_SOLUM_GRESSIBILE
+            && solum->scandibilia[q]
+            && solum->altitudines[q] > humus + 0.05f)
+        {
+            alti++;
+        }
+        solida += solum_nudum->genera[q] == (i8)MUNDUS_SOLUM_SOLIDUM
+            ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32 (mali, ZEPHYRUM);
+    /* ambae formae adhibentur */
+    CREDO_MAIOR_I32 (primae, ZEPHYRUM);
+    CREDO_MINOR_I32 (primae, n);
+    /* arbor vicina cellam solidam tenere potest: fere omnia */
+    CREDO_MAIOR_I32 (alti * X, n * VIII);
+    CREDO_MAIOR_I32 (solida * X, n * VIII);
+
+    CREDO_GRADUS("statua soli saxa sua non fert");
+    CREDO_MINOR_I32 (_indices_soli(t), _indices_soli(nuda));
+
+    CREDO_GRADUS("iterum structa: locationes eaedem");
+    terrenum_tesserae_destruere(t);
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_ponere(t, formae, III),
+        III);
+    (vacuum)terrenum_tesserae_curare(t, SAXA_X, SAXA_Z, IX);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_locatas(t, iterum,
+        SAXA_PROBATIONIS), n);
+    mali = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        /* tres formae nunc: forma alia esse potest, locus idem */
+        StereometriaVector a = stereometria_punctum_transformare(
+            locatae[k].locatio, stereometria_vector(0.0f, 0.0f, 0.0f),
+            NIHIL);
+        StereometriaVector b = stereometria_punctum_transformare(
+            iterum[k].locatio, stereometria_vector(0.0f, 0.0f, 0.0f),
+            NIHIL);
+
+        mali += a.x != b.x || a.z != b.z ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32 (mali, ZEPHYRUM);
+
+    CREDO_GRADUS("formae sublatae: tesserae novae ut initio");
+    terrenum_tesserae_destruere(t);
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    (vacuum)terrenum_tesserae_saxa_ponere(t, formae, III);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_ponere(t, formae,
+        ZEPHYRUM), ZEPHYRUM);
+    (vacuum)terrenum_tesserae_curare(t, SAXA_X, SAXA_Z, IX);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_saxa_locatas(t, iterum,
+        SAXA_PROBATIONIS), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_indices_soli(t), _indices_soli(nuda));
+
+    terrenum_tesserae_destruere(t);
+    terrenum_tesserae_destruere(nuda);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "indicem", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "structionem", _sectio_struere, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1002,6 +1526,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ordinem", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vestitas", _sectio_vestitae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "opifices", _sectio_opifices, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

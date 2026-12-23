@@ -309,3 +309,38 @@ in play by me; every cliff chunk's model carries the same three
 texture pointers and the renderer uploads them per chunk (no shared
 texture between chunks); the CPU picture tool draws the faces in one
 flat colour.
+
+## 2026-12-22 (late) - granite boulders for the placeholder rocks
+
+Fran: "lets go ahead with granite boulders and threading". The
+terrain's rocks were a hand-made diamond inside each chunk's ground
+model. Now the chunk store takes a small set of boulder models
+(`terrenum_tesserae_saxa_ponere`, at most 16) and places one per
+terrain rock as an INSTANCE: which form, the turn and the size come
+from a hash of the rock's cell and the region seed, so the same rock
+is always the same boulder. `TerrenumRegio.sine_saxis` tells the
+ground builder to leave the diamonds out (the store sets it on its
+own copy of the region). `terrenum_tesserae_saxa_locatas` lists them
+for the renderer; the same model drawn many times is one draw call
+per part there.
+
+Walk table: the placed boulder's triangles go through the same
+projection as the cliff cladding (`_triangulum_in_gressum`, split
+out of `_molem_in_gressum`): tops are walkable, sides climbable. A
+boulder's footprint can cross a chunk edge, so each chunk projects
+the rocks of the neighbouring cells too (the existing one-cell
+margin, 2.5 units; largest boulder radius about 2.7 with the centre
+at least 0.37 inside its cell).
+
+Walker: 8 forms from the `saxum` generator at startup, roundness
+0.25 .. 0.6, 6 .. 12 faces, 256-pixel atlas each. Measured on
+Windows /O2: 12 forms took 2.6 s at 128 pixels and 7.9 s at 256; the
+128 atlas showed texels the size of a hand on a 4-unit boulder, so
+256 and 8 forms. Nearly all of the time is baking the atlas from the
+3D mineral field. This is a job for the worker queue.
+
+Not done: the picture tool still draws diamonds (it uses the ground
+builder directly); cannon landing still treats a rock as a disk;
+boulders ignore slope (one height at the centre, sunk 12% of the
+radius); size ignores what stands next to it (a boulder can overlap
+a tree).

@@ -44,6 +44,7 @@
 #include "statua_pictura.h"
 #include "mundus_solum.h"
 #include "terrenum.h"
+#include "opifices.h"
 #include "terrenum_statua.h"
 
 #define TERRENUM_TESSERAE_LATUS            32.0f
@@ -65,6 +66,7 @@ nomen structura {
     i32 dimissae;    /* ab initio */
     i32 fenestrae;   /* quotiens fenestra gressus scripta est */
     i32 vestitae;    /* tesserae vivae quae molem rupis habent */
+    i32 pendentes;   /* moles in ordine operum, nondum receptae */
 } TerrenumTesseraeNumeri;
 
 /*
@@ -125,6 +127,60 @@ vacuum
 terrenum_tesserae_vestitum_ponere (
     TerrenumTesserae* t,
                  b32  vestita);
+
+/*
+ * terrenum_tesserae_opifices_ponere - moles rupium PER ORDINEM
+ * OPERUM (opifices.h) struere, non in vocatu ipso
+ *
+ * Cum ordine: terrenum_tesserae_curare opera molium MITTIT (tot simul
+ * quot operarii, saltem unum; proxima primum, tesserae fenestrae
+ * gressus ante ceteras) et finita METIT (summum duo per vocatum:
+ * quaeque statuam novam fert). Reticulum in filo operarii struitur;
+ * statua, tabula gressus et cetera in filo vocantis, in messe.
+ * Exitus idem ac sine ordine (octeti reticuli idem). Ordo sine filis
+ * (0 operarii): idem ac sine ordine, una moles per vocatum.
+ *
+ * Tessera dimissa opus suum abicit. Opera pendentia cum ordo mutatur
+ * abiciuntur et iterum temptabuntur.
+ *
+ * @opifices: vivat quamdiu copia aut donec NIHIL ponitur; eiusdem
+ *            fili sit quod copiam curat (opifices.h R5). NIHIL: moles
+ *            in vocatu ipso, ut initio.
+ */
+vacuum
+terrenum_tesserae_opifices_ponere (
+    TerrenumTesserae* t,
+            Opifices* opifices);
+
+/*
+ * terrenum_tesserae_saxa_ponere - FORMAE SAXORUM: statuae (saxa
+ * graniti generata) quae pro saxis terreni ponuntur
+ *
+ * Quodque saxum terreni (terrenum_res_cellae) formam unam, gyrum et
+ * magnitudinem ex cella sua et semine regionis accipit: eadem semper
+ * eodem loco. Forma ad radium saxi scalatur (radius formae in plano
+ * x z a medio suo), paulum in humum mersa. Statua soli tesserarum
+ * POSTHAC structarum saxa sua non fert; tesserae iam vivae non
+ * mutantur - ante curare primum vocetur.
+ *
+ * TABULA GRESSUS: superficies saxi positi in cellas scribitur ut
+ * moles rupis (summum ambulatur, latera scanduntur), non discus
+ * solidus.
+ *
+ * @saxa: statuae finitae; vivant quamdiu copia. Statua NIHIL, sine
+ *        triangulis aut sine latitudine omittitur. Non plus
+ *        TERRENUM_TESSERAE_SAXA_MAXIMA accipiuntur.
+ * @numerus: 0 (aut saxa NIHIL): saxa terreni ut initio (in statua
+ *        soli, discus solidus)
+ *
+ * Redde: numerus formarum acceptarum
+ */
+#define TERRENUM_TESSERAE_SAXA_MAXIMA XVI
+i32
+terrenum_tesserae_saxa_ponere (
+             TerrenumTesserae* t,
+    constans Statua* constans* saxa,
+                          i32  numerus);
 
 /* dimissio NIHIL: nemo audit */
 vacuum
@@ -215,6 +271,14 @@ terrenum_tesserae_locatas (
  * terrenum_tesserae_locatas; Redde: numerus scriptarum */
 i32
 terrenum_tesserae_moles_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/* saxa posita tesserarum vivarum ut locatae (statua formae, locatio
+ * saxi); eadem statua pluries. Redde: numerus scriptarum */
+i32
+terrenum_tesserae_saxa_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,
                           i32  capacitas);

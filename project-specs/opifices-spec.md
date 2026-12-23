@@ -8,8 +8,8 @@ and: "we might want the threading library to be a standalone module
 in the sense that it's not just tailored to this application, but
 obviously supporting whatever this application needs it to".*
 
-**Status: design ANSWERED by Fran 2026-12-22 (section IX), nothing
-built. Names, numbers and the design are Claude's proposal with
+**Status: steps 1-4 BUILT 2026-12-22 (see "Built" at the end);
+steps 5-6 not. Design ANSWERED by Fran 2026-12-22 (section IX). Names, numbers and the design are Claude's proposal with
 Fran's answers applied; section X lists what is not verified.**
 
 Depends on: `piscina.h` (arenas). First consumer: the chunk store
@@ -353,3 +353,31 @@ The questions as asked:
   runtime has not been checked.
 - The claim that collect-plus-upload fits in a frame is a guess until
   step 4 measures it.
+
+## XI. Built (2026-12-22)
+
+Steps 1-4 of section VIII.
+
+- `include/stamen.h`, `lib/stamen_posix.c`, `lib/stamen_windows.c`,
+  suite `probatio_stamen`.
+- `include/opifices.h`, `lib/opifices.c`, suite `probatio_opifices`.
+- `tools/fila_sanitare.sh`: builds the given suites with
+  `-fsanitize=thread` and fails on any report (Mac and Linux; MSVC
+  has no thread sanitizer).
+- The audit (step 3) is the library index in `opifices.h`.
+- Chunk store: `terrenum_tesserae_opifices_ponere`; the walker makes
+  a queue for `-vestita` (option `-operarii N`, 0 = build on the
+  frame as before, default cores minus one).
+
+Where the code differs from the sketches above:
+
+- `stamen_currens()` returns the calling thread's id; there is no
+  `stamen_idem`.
+- A call from a thread that is not the owner is REFUSED in every
+  build (returns 0 / FALSUM / IGNOTUM), not only asserted in debug.
+- `opifices_numeri` takes a non-const queue (it locks).
+- A queue lets as many rock jobs wait as it has workers (at least
+  one); the store picks the next chunk itself when one finishes, so
+  the nearest-first order follows the walker.
+- The walker builds its first walk window on the frame, as before,
+  and hands rock to the queue only after that.

@@ -264,7 +264,10 @@ _res (
     }
     alioquin si (res->genus == TERRENUM_RES_SAXUM)
     {
-        _saxum(s, x, y, z, m);
+        si (!regio->sine_saxis)
+        {
+            _saxum(s, x, y, z, m);
+        }
     }
     alioquin si (res->genus == TERRENUM_RES_HARUNDO)
     {

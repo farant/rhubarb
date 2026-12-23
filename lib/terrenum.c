@@ -420,6 +420,7 @@ terrenum_regio (
     r.plaga             = plaga;
     r.minorum_numerus   = ZEPHYRUM;
     r.sine_plano_aquae  = FALSUM;
+    r.sine_saxis        = FALSUM;
     si (plaga == TERRENUM_PLAGA_PALUS)
     {
         r.aqua     = -0.3f;

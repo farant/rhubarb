@@ -146,6 +146,9 @@ nomen structura {
     /* VERUM: statua planum aquae NON habet (pictor aquam ipse
      * pingit: StatuaPictrixLux.aqua); gressus immutatus */
                 b32 sine_plano_aquae;
+    /* VERUM: statua saxa NON habet (hospes saxa sua ponit:
+     * terrenum_tesserae_saxa_ponere); terrenum_res_cellae immutata */
+                b32 sine_saxis;
     TerrenumFormula formula;
                 i32 minorum_numerus;
       TerrenumMinor minores[TERRENUM_MINORES_MAXIMAE];

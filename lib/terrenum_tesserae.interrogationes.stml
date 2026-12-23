@@ -78,4 +78,19 @@
       repeat curare at start. In the walker: option -vestita.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep the rock cladding build off the frame?
+    <responsum symbolum="terrenum_tesserae_opifices_ponere opifices_creare TerrenumTesseraeNumeri" via="tools/ambulator.c">Make
+      a job queue with opifices_creare(-1, piscina) (cores minus one
+      worker threads) and give it to the store with
+      terrenum_tesserae_opifices_ponere. Each call of
+      terrenum_tesserae_curare then submits rock jobs (as many at a
+      time as there are workers) and collects the finished ones; the
+      mesh is built on a worker thread, the model and the walk table
+      on the calling thread. The result is the same bytes as without
+      a queue. TerrenumTesseraeNumeri.pendentes counts jobs not yet
+      collected. Destroy the store before the queue. In the walker:
+      -operarii N (0 builds on the frame as before).</responsum>
+  </interrogatio>
+
 </interrogationes>

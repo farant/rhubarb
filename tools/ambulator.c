@@ -10,7 +10,8 @@
  *             [-imago VIA] [-acta DIR] [-machina] [-machina-plana]
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]
- *              [-initium-x X] [-initium-z Z] [-vestita]]
+ *              [-initium-x X] [-initium-z Z] [-vestita]
+ *              [-operarii N]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -139,6 +140,7 @@
 #include "iter_directoria.h"
 #include "diurnum.h"
 #include "provenientia.h"
+#include "opifices.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -169,7 +171,11 @@
 #define INITIUM_MAXIMUM      100000
 #define TERRENI_RADIUS       V
 /* tesserae et moles earum, deinde corpora */
-#define LOCATAE_MAXIMAE      (II * TERRENUM_TESSERAE_MAXIMAE + XXXII)
+#define SAXA_LOCATA_MAXIMA   MMXLVIII
+#define LOCATAE_MAXIMAE      (II * TERRENUM_TESSERAE_MAXIMAE + XXXII \
+                              + SAXA_LOCATA_MAXIMA)
+/* formae saxorum graniti semel genitae pro saxis terreni */
+#define SAXORUM_FORMAE       VIII
 #define SCAENAE_PISCINA      (XLVIII * MXXIV * MXXIV)
 /* tabella: margo; crux tenta post moram iterat (ms) */
 #define TABELLAE_MARGO       VIII
@@ -201,11 +207,14 @@ nomen structura {
                    b32  machina_plana;
                    b32  sine_machina;
                    b32  vestita;    /* rupes vestitae in terreno */
-                   b32  visus_liber;
-                   s64  terrenum;        /* semen; -1 = nullum */
-                   s64  radius;
-                   s64  hora;       /* -I: non data */
-                   s64  nix;        /* centesimae; -I: non data
+                   /* fila operaria molibus rupium: -1 = quot nuclei
+                    * minus unus; 0 = nulla (moles in quadro ipso) */
+                   s64 operarii;
+                   b32 visus_liber;
+                   s64 terrenum;        /* semen; -1 = nullum */
+                   s64 radius;
+                   s64 hora;       /* -I: non data */
+                   s64 nix;        /* centesimae; -I: non data
                                      * (nix plagulae mundi valet) */
                    s64 dies;       /* secundae; 0: non datae */
                    i32 plaga;
@@ -260,9 +269,11 @@ nomen structura {
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
        TerrenumTesserae* tesserae;
           TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
+        constans Statua* saxa[SAXORUM_FORMAE];  /* formae saxorum */
                     s64  ms_tesserarum;   /* summa structionum */
                     s64  ms_tesserae_maximum;
                     s64  ms_molium;
+               Opifices* opifices;   /* aut NIHIL: moles in quadro */
                     s64  ms_molis_maximum;
                     i32  moles_structae;
                     i32  tesserae_in_quadro;  /* structae inter
@@ -327,7 +338,8 @@ usum_imprimere (vacuum)
         "                [-machina] [-machina-plana] [-sine-machina]\n"
         "                [-liber]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
-        "                 [-initium-x X] [-initium-z Z] [-vestita]]\n"
+        "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
+        "                 [-operarii N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
@@ -758,6 +770,56 @@ _rupem_parare (
     terrenum_tesserae_rupem_ponere(cursus->tesserae, &rupes);
 }
 
+/* saxa terreni: formae saxorum graniti (genitor saxum) SEMEL
+ * genitae, semine et parametris variatae; tesserae eas pro saxis
+ * suis ponunt. Si nulla gignitur, saxa terreni ut antea manent. */
+interior vacuum
+_saxa_parare (
+    Cursus* cursus)
+{
+    constans Genitor* g        = genitores_invenire("saxum");
+                 s64  ante     = fenestra_tempus_ms();
+                 i32  numerus  = ZEPHYRUM;
+                 i32  k;
+
+    si (!g)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < SAXORUM_FORMAE; k++)
+    {
+        GenitorPetitio  petitio;
+                Statua* statua;
+
+        genitor_petitio_ordinaria(g, &petitio);
+        petitio.semen = k * XXXVII + XI;
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "rotunditas"),
+            0.25f + 0.05f * (f32)(k % VIII));
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "facies"),
+            6.0f + (f32)((k * V) % VII));
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "fracturae"),
+            (f32)(k % III));
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "cella_prima"),
+            (f32)(k % V) - 2.0f);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "tabula"), 2.0f);
+        statua = genitor_gignere(g, &petitio, cursus->piscina);
+        si (statua)
+        {
+            cursus->saxa[numerus++] = statua;
+        }
+    }
+    numerus = terrenum_tesserae_saxa_ponere(cursus->tesserae,
+        cursus->saxa, numerus);
+    imprimere("ambulator: saxa graniti: formae %u, %ld ms\n",
+        (insignatus integer)numerus,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -783,6 +845,7 @@ _terrenum_parare (
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
     _rupem_parare(cursus);
+    _saxa_parare(cursus);
     terrenum_tesserae_vestitum_ponere(cursus->tesserae,
         optiones->vestita);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
@@ -795,6 +858,23 @@ _terrenum_parare (
         (vacuum)terrenum_tesserae_curare(cursus->tesserae,
             (f32)optiones->initium_x, (f32)optiones->initium_z, I);
         solum = terrenum_tesserae_solum(cursus->tesserae);
+    }
+    /* post initium (in vocatu ipso structum): moles per ordinem
+     * operum, in filis operariis (opifices.h) */
+    si (optiones->vestita && optiones->operarii != ZEPHYRUM)
+    {
+        cursus->opifices = opifices_creare((s32)optiones->operarii,
+            cursus->piscina);
+        si (cursus->opifices)
+        {
+            OpificesNumeri operum;
+
+            opifices_numeri(cursus->opifices, &operum);
+            terrenum_tesserae_opifices_ponere(cursus->tesserae,
+                cursus->opifices);
+            imprimere("ambulator: operarii molium: %u\n",
+                (insignatus integer)operum.operarii);
+        }
     }
     /* meta tormenti extra fenestram gressus iacere potest */
     mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
@@ -1967,6 +2047,8 @@ _scaenam_pingere (
 
         n += terrenum_tesserae_moles_locatas(cursus->tesserae,
             cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
+        n += terrenum_tesserae_saxa_locatas(cursus->tesserae,
+            cursus->locatae + n, SAXA_LOCATA_MAXIMA);
 
         per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
         {
@@ -2409,6 +2491,9 @@ _vivere (
         _machinam_notare(cursus);
         _terrenum_notare(cursus);
         terrenum_tesserae_destruere(cursus->tesserae);
+        /* copia prius (opera pendentia abicit), deinde ordo */
+        opifices_destruere(cursus->opifices);
+        cursus->opifices = NIHIL;
         statua_pictrix_destruere(cursus->sp);
         relictae         = pictrix_destruere(cursus->pictrix);
         cursus->pictrix  = NIHIL;
@@ -2421,6 +2506,8 @@ _vivere (
     }
     /* sine machina: tesserae hic solvuntur (iam solutae: nihil) */
     terrenum_tesserae_destruere(cursus->tesserae);
+    opifices_destruere(cursus->opifices);
+    cursus->opifices = NIHIL;
     si (cursus->scaenae_piscina)
     {
         /* statuae scaenae: machina iam destructa */
@@ -2463,6 +2550,7 @@ _optiones_legere (
     optiones->hora           = -I;
     optiones->nix            = -I;
     optiones->radius         = TERRENI_RADIUS;
+    optiones->operarii       = -I;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
     optiones->initium_z      = (s64)TERRENI_INITIUM;
@@ -2564,6 +2652,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, I, 1000000,
                 &optiones->dies);
+        }
+        alioquin si (strcmp(argv[k], "-operarii") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, -I, OPIFICES_OPERARII_MAXIMI,
+                &optiones->operarii);
         }
         alioquin si (strcmp(argv[k], "-radius") == ZEPHYRUM)
         {
