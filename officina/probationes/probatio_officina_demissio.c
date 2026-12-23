@@ -230,6 +230,13 @@ _silvam_parare (
     {
         imprimere("FRACTA: piscina silvae\n");
     }
+#ifdef _WIN32
+    /* aurea communia sub forma LP64 picta sunt (long VIII
+     * octetorum); in Windows forma nativa long IV habet - forma
+     * figitur, aurea Windows sectiones propriae ('forma Windows')
+     * in OMNI hospite probant */
+    (vacuum)silva_c89_formam_hospitis_ponere("macos");
+#endif
 }
 
 interior vacuum
@@ -240,6 +247,7 @@ _silvam_purgare (
     {
         silva_piscina_destruere((SilvaPiscina*)c->datum);
     }
+    (vacuum)silva_c89_formam_hospitis_ponere(NIHIL);
 }
 
 
@@ -407,6 +415,77 @@ _ordinationem_probare (
         "officina/probationes/fixa/ordinatio.c",
         "officina/probationes/fixa/ordinatio.medulla",
         "ordinatio.c");
+}
+
+/* M6 II.7b: eaedem fixurae sub FORMA WINDOWS (long IV octetorum,
+ * LLP64) - aurea *.windows.medulla. Forma per
+ * silva_c89_formam_hospitis_ponere figitur, ergo in OMNI hospite
+ * pinguntur et probantur: portae Mac demissionem Windows custodiunt.
+ * In Windows forma nativa eadem est. Sine fluxus.c (aureum idem
+ * octetim) et sine descriptores.c / libc_altera.c (fixurae POSIX:
+ * pipe, poll, clock_gettime - in Windows non currunt). */
+interior vacuum
+_formam_windows_probare (
+        CredoContextus* c,
+    constans character* basis)
+{
+    character via_fontis[CXXVIII];
+    character via_aurei[CXXVIII];
+    character titulus[LXIV];
+
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    sprintf(via_fontis, "officina/probationes/fixa/%s.c", basis);
+    sprintf(via_aurei, "officina/probationes/fixa/%s.windows.medulla",
+        basis);
+    sprintf(titulus, "%s.c", basis);
+    CREDO_VERUM (silva_c89_formam_hospitis_ponere("windows"));
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum, via_fontis,
+        via_aurei, titulus);
+}
+
+interior vacuum
+_scalaria_windows_probare (
+    CredoContextus* c)
+{
+    _formam_windows_probare(c, "scalaria");
+}
+
+interior vacuum
+_aggregata_windows_probare (
+    CredoContextus* c)
+{
+    _formam_windows_probare(c, "aggregata");
+}
+
+interior vacuum
+_statica_windows_probare (
+    CredoContextus* c)
+{
+    _formam_windows_probare(c, "statica");
+}
+
+interior vacuum
+_magnitudines_windows_probare (
+    CredoContextus* c)
+{
+    _formam_windows_probare(c, "magnitudines");
+}
+
+interior vacuum
+_ordinatio_windows_probare (
+    CredoContextus* c)
+{
+    _formam_windows_probare(c, "ordinatio");
+}
+
+interior vacuum
+_inscriptiones_windows_probare (
+    CredoContextus* c)
+{
+    _formam_windows_probare(c, "inscriptiones");
 }
 
 /* quoties textus in chorda occurrit */
@@ -1081,6 +1160,30 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "demissionem: officina/probationes/fixa/inscriptiones.c",
         _inscriptiones_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: fixa/scalaria.c (forma Windows)",
+        _scalaria_windows_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: fixa/aggregata.c (forma Windows)",
+        _aggregata_windows_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: fixa/statica.c (forma Windows)",
+        _statica_windows_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: fixa/magnitudines.c (forma Windows)",
+        _magnitudines_windows_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: fixa/ordinatio.c (forma Windows)",
+        _ordinatio_windows_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
+        NIHIL },
+    { "demissionem: fixa/inscriptiones.c (forma Windows)",
+        _inscriptiones_windows_probare, _silvam_parare, _silvam_purgare,
+            NIHIL,
         NIHIL },
     { "imago manca exportata", _mancum_patens_probare,
         _silvam_parare, _silvam_purgare, NIHIL, NIHIL },

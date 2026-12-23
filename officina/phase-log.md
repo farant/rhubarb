@@ -8430,3 +8430,35 @@ loading path), and probatio_officina_lanceatores is omitted on
 Windows with the new suite as its Windows part - every section of it
 starts a POSIX launcher or interprets a house library. The 7 red are
 task 7b. Detail: officina/instrumenta/principalia/interpretare.worklog.md.
+
+## 2026-12-23 - M6 II.7b part 1: four red suites on Windows
+
+INTENTIO: work down the suites that 7a left red on Windows (plan-2
+Task 7). Fran's word after the measurement: Windows golden files
+checked on every host by pinning the host form; sections that cannot
+exist on Windows leave the section table there and print an OMISSA
+line with the cause; two commits - this one for the four suites with
+known causes (bibliothecae, monstratores, demissio, machinula), the
+next for sessio, legatus, renovatio and the absent-header gap.
+
+RELATIO: tests only, no officina source changed.
+- demissio: the golden files were painted with an 8-byte `long`. Six
+  new sections "(forma Windows)" pin the form with
+  `silva_c89_formam_hospitis_ponere("windows")` and compare against
+  fixa/*.windows.medulla (scalaria, aggregata, statica, magnitudines,
+  ordinatio, inscriptiones), on EVERY host. On Windows the setup pins
+  the old sections to the LP64 form. The files painted on the Mac
+  matched what native Windows lowers, byte for byte (nothing repainted
+  there). fluxus has no Windows file (identical); descriptores and
+  libc_altera have none (POSIX fixtures).
+- monstratores: the 21 POSIX built-ins that the Windows table lacks
+  are guarded out of the test tables; one OMISSA line names them.
+- machinula: builds on Windows; nine sections omitted there by name
+  (directory, process and the two POSIX golden fixtures), one check of
+  the qsort section omitted (the fixture declares the count as
+  `unsigned long`). "ansas plagularum" reads st_size at the host's
+  width and skips gettimeofday there; the capture file opens "wb".
+- bibliothecae: one include.
+Windows: 16 pass, 3 red, 4 omitted of 23 (was 12 / 7 / 4).
+Limit: sscanf and "libc II" are ISO C in part but ride on the POSIX
+fixture libc_altera.c, so they do not run on Windows.

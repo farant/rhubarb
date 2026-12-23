@@ -549,3 +549,17 @@ not see it red. The certifier's plant covers the values.
 
 **Run.** Mac 689 checks; Windows 708 (the port's runner, files copied
 over uncommitted).
+
+## 2026-12-23 - Windows-form golden files (M6 II.7b)
+
+probatio_officina_demissio now pins the host form per section. The
+lowering reads the form through `silva_c89_formam_hospitis_ponere`,
+so a Mac can paint and check what Windows lowers: six files
+fixa/*.windows.medulla, sections "(forma Windows)". Measured: the
+files painted on the Mac equal native Windows output byte for byte
+(the suite ran there with the files copied in and painted nothing).
+On Windows the section setup pins "macos" for the old LP64 golden
+files and the teardown resets to native. To repaint a Windows file:
+delete it and run the suite on any host (it prints AUREUM FIXUM).
+probatio_officina_machinula's qsort section runs
+ordinatio.windows.medulla on Windows.

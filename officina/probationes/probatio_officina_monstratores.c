@@ -70,20 +70,26 @@ hic_manens constans AedificatumProbatum PROBATA[] = {
     { "stat", "s32", "SD" },
     { "mkdir", "s32", "Si" },
     { "getcwd", "i64", "Dn" },
+#ifndef _WIN32
     { "gettimeofday", "s32", "tz" },
+#endif /* !_WIN32 */
     { "localtime", "i64", "D" },
     { "unlink", "s32", "S" },
     { "getenv", "i64", "S" },
     { "setjmp", "s32", "D" },
     { "longjmp", "s32", "Di" },
+#ifndef _WIN32
     { "lstat", "s32", "SD" },
     { "opendir", "i64", "S" },
+#endif /* !_WIN32 */
     { "rmdir", "s32", "S" },
+#ifndef _WIN32
     { "symlink", "s32", "SS" },
     { "setenv", "s32", "SSi" },
     { "unsetenv", "s32", "S" },
     { "waitpid", "s32", "ipi" },
     { "nanosleep", "s32", "Dt" },
+#endif /* !_WIN32 */
     { "memchr", "i64", "Din" },
     { "strcat", "i64", "DS" },
     { "strrchr", "i64", "Si" },
@@ -91,13 +97,17 @@ hic_manens constans AedificatumProbatum PROBATA[] = {
     { "open", "s32", "Si." },
     { "read", "i64", "iDn" },
     { "write", "i64", "iDn" },
+#ifndef _WIN32
     { "pipe", "s32", "D" },
     { "poll", "s32", "Dki" },
+#endif /* !_WIN32 */
     { "chmod", "s32", "Si" },
     { "system", "s32", "s" },
     { "qsort", "s32", "Dnnz" },
     { "sscanf", "s32", "SS." },
+#ifndef _WIN32
     { "clock_gettime", "s32", "iD" },
+#endif /* !_WIN32 */
     { "strncat", "i64", "DSn" },
     { "strpbrk", "i64", "SS" },
     { "_systema_assertio_fracta", "s32", "SSi" }
@@ -114,10 +124,13 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "ftell", "fputc", "fflush", "abs", "isalpha", "isdigit", "islower",
     "isupper", "isspace", "iscntrl", "tolower", "toupper", "sin", "cos",
     "sqrt", "floor", "pow", "fmod", "ldexp", "clock", "getpid",
-    "readdir", "closedir", "fork", "kill", "_exit", "WIFEXITED",
-    "WIFSIGNALED", "WTERMSIG", "WEXITSTATUS", "exp", "ceil", "fgetc",
-    "close", "dup2", "fcntl", "calloc", "ungetc", "tmpfile", "fsync",
-    "log", "log10", "atan2", "ferror"
+    "_exit", "exp", "ceil", "fgetc", "close", "dup2", "calloc",
+    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror"
+#ifndef _WIN32
+    /* in Windows absunt (tabula aedificatorum: '#ifndef _WIN32') */
+, "readdir", "closedir", "fork", "kill", "WIFEXITED",
+    "WIFSIGNALED", "WTERMSIG", "WEXITSTATUS", "fcntl", "fsync"
+#endif /* !_WIN32 */
 };
 
 #define SINE_NUMERUS \
@@ -504,6 +517,13 @@ _sectio_tabula_plena (
     s32 k;
 
     (vacuum)c;
+#ifdef _WIN32
+    imprimere("OMISSA: XXI aedificata POSIX (gettimeofday, lstat, "
+        "opendir, readdir, closedir, symlink, setenv, unsetenv, fork, "
+        "waitpid, kill, nanosleep, WIFEXITED, WIFSIGNALED, WTERMSIG, "
+        "WEXITSTATUS, pipe, fcntl, poll, clock_gettime, fsync): in "
+        "Windows absunt\n");
+#endif
     dum (machinula_aedificatum_titulus(numerus) != NIHIL)
     {
         constans character* titulus =

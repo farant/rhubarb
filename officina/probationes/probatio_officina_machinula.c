@@ -5,18 +5,23 @@
  * stiva exhausta (recursio infinita); numeratores. */
 
 #include "postulata_posix.h"
+#include "officina_systema_windows.h"
 #include "officina_machinula.h"
 #include "officina_medulla_textus.h"
 #include "credo.h"
 #include "filum.h"
 #include "lectiones.h"
 
+#ifndef _WIN32
 #include <dirent.h>
+#endif
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <sys/stat.h>
 
 interior chorda
@@ -114,6 +119,19 @@ _sectio_prima (
 {
     Piscina* piscina;
 
+    /* semel in suita: sectiones in Windows omissae NOMINANTUR */
+#ifdef _WIN32
+    imprimere("OMISSA: sectiones 'aedificata directorii', 'aedificata "
+        "directorii custodita', 'aedificata processuum', 'proles', "
+        "'processus recusati' (aedificata POSIX in Windows absunt: "
+        "opendir, symlink, setenv, fork, waitpid, kill)\n");
+    imprimere("OMISSA: sectiones 'descriptores', 'descriptores "
+        "recusati', 'sscanf', 'libc II' (fixurae POSIX "
+        "descriptores.c et libc_altera.c - pipe, poll, fcntl, "
+        "clock_gettime - variantem Windows non habent)\n");
+    imprimere("OMISSUS: gradus 'mensura_superfluens' sectionis "
+        "'qsort' (fixura 'unsigned long' declarat)\n");
+#endif
     piscina = c->piscina;
     {
         constans character* fixturae[] = {
@@ -352,6 +370,17 @@ _sectio_quinta (
  * hospitis ipsas legit.
  * ================================================== */
 
+/* aureum qsort: sub forma Windows (long IV octetorum) pictum aliud
+ * est; fixurae POSIX (descriptores, libc_altera) variantem Windows
+ * non habent - sectiones earum ibi OMITTUNTUR */
+#ifdef _WIN32
+#define FIXURA_ORDINATIONIS \
+    "officina/probationes/fixa/ordinatio.windows.medulla"
+#else
+#define FIXURA_ORDINATIONIS \
+    "officina/probationes/fixa/ordinatio.medulla"
+#endif
+
 #if defined(__linux__)
 #define FIXURA_HOSPITIS(t) "officina/probationes/fixa/" t ".linux.medulla"
 /* ENOTEMPTY (lexicon domus nomen non habet; auspex non certificat) */
@@ -399,10 +428,12 @@ _signa_hospitis_supplere (
         (long)(magnitudo(status.st_mode) * VIII));
     _signum_supplere(textus, "{st_mode}",
         (long)offsetof(structura stat, st_mode));
+#ifndef _WIN32
     _signum_supplere(textus, "{d_type}",
         (long)offsetof(structura dirent, d_type));
     _signum_supplere(textus, "{d_name}",
         (long)offsetof(structura dirent, d_name));
+#endif
     (vacuum)status;
 }
 
@@ -431,6 +462,29 @@ _textum_hospitis (
  * remove -> gettimeofday/getcwd. 'A'+'B'+'C' = 198; omnia
  * recta -> 42. Via sub officina/build/ (CWD = radix).
  * ================================================== */
+
+/* per hospitem: in Windows st_size 'long' IV octetorum est et
+ * gettimeofday abest (gradus XI et XII ibi gradum II repetunt) */
+#ifdef _WIN32
+#define ANSAE_MAGNITUDO \
+    "    %sz = legere.s32 %p_sz\n" \
+    "    %ok7 = aequalis.s32 %sz, 3\n"
+#define ANSAE_TEMPUS \
+    "    %ok11 = aequalis.s32 %c, 65\n" \
+    "    %ok12 = aequalis.s32 %c, 65\n"
+#define ANSAE_AEDIFICATA XII
+#else
+#define ANSAE_MAGNITUDO \
+    "    %sz = legere.s64 %p_sz\n" \
+    "    %ok7 = aequalis.s64 %sz, 3\n"
+#define ANSAE_TEMPUS \
+    "    %tv = arca 16, 8\n" \
+    "    %g = vocare.s32 $gettimeofday, i64 %tv\n" \
+    "    %ok11 = aequalis.s32 %g, 0\n" \
+    "    %sec = legere.s64 %tv\n" \
+    "    %ok12 = maior.s64 %sec, 0\n"
+#define ANSAE_AEDIFICATA XIII
+#endif
 
 interior vacuum
 _sectio_sexta (
@@ -463,8 +517,7 @@ _sectio_sexta (
             "    %st = vocare.s32 $stat, i64 %via, i64 %arca_st\n"
             "    %ok6 = aequalis.s32 %st, 0\n"
             "    %p_sz = addere.i64 %arca_st, {st_size}\n"
-            "    %sz = legere.s64 %p_sz\n"
-            "    %ok7 = aequalis.s64 %sz, 3\n"
+            ANSAE_MAGNITUDO
             "    %mr = locus $modus_r\n"
             "    %pl2 = vocare.s64 $fopen, i64 %via, i64 %mr\n"
             "    %buf = arca 8, 8\n"
@@ -484,11 +537,7 @@ _sectio_sexta (
             "    %f2 = vocare.s32 $fclose, i64 %pl2\n"
             "    %rm = vocare.s32 $remove, i64 %via\n"
             "    %ok10 = aequalis.s32 %rm, 0\n"
-            "    %tv = arca 16, 8\n"
-            "    %g = vocare.s32 $gettimeofday, i64 %tv\n"
-            "    %ok11 = aequalis.s32 %g, 0\n"
-            "    %sec = legere.s64 %tv\n"
-            "    %ok12 = maior.s64 %sec, 0\n"
+            ANSAE_TEMPUS
             "    %cwb = arca 256, 8\n"
             "    %cw = vocare.s64 $getcwd, i64 %cwb, i64 256\n"
             "    %ok13 = inaequalis.s64 %cw, 0\n"
@@ -556,7 +605,7 @@ _sectio_sexta (
         CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
         CREDO_VERUM (exitus.codex == (s64)XLII);
         CREDO_VERUM (machinula_numerus_aedificatorum(machinula)
-            == XIII);
+            == ANSAE_AEDIFICATA);
         lectum = filum_legere_totum(liber, piscina);
         CREDO_VERUM (chorda_continet(lectum,
             _ch("S\tofficina/build/pa.txt\n")));
@@ -974,6 +1023,9 @@ _sectio_saltus_obsoletus (
 
     regio_destruere(regio);
 }
+
+
+#ifndef _WIN32 /* sectiones POSIX: directorii et processuum */
 
 
 /* ==================================================
@@ -1872,6 +1924,7 @@ _sectio_processus_recusati (
 
     regio_destruere(regio);
 }
+#endif /* !_WIN32 */
 
 
 /* ==================================================
@@ -1941,7 +1994,8 @@ _sectio_pura_altera (
     CREDO_VERUM (exitus.codex == (s64)2718281);
 
     /* fputs in flumen 1 per ansam machinulae it (captura) */
-    captura = lectiones_fopen(via_capturae, "w");
+    /* "wb": in Windows modus textus '\n' in CR LF verteret */
+    captura = lectiones_fopen(via_capturae, "wb");
     CREDO_NECESSE_NON_NIHIL (captura);
     machinula_ansam_ponere(machinula, I, captura);
     exitus = machinula_currere(machinula, _ch("dicit"));
@@ -2119,6 +2173,9 @@ _sectio_inscriptiones (
     }
     regio_destruere(regio);
 }
+
+
+#ifndef _WIN32 /* fixurae POSIX: descriptores, libc altera */
 
 
 /* ==================================================
@@ -2314,6 +2371,7 @@ _aedificata_altera_parare (
     redde _fixuram_areae_parare(c,
         FIXURA_HOSPITIS("libc_altera"), regio_out);
 }
+#endif /* !_WIN32 */
 
 /* functiones fixurae quae 0 reddere debent */
 interior vacuum
@@ -2341,6 +2399,7 @@ _sanas_currere (
     }
 }
 
+#ifndef _WIN32 /* fixura POSIX libc_altera */
 interior vacuum
 _sectio_sscanf (
     CredoContextus* c)
@@ -2433,6 +2492,7 @@ _sectio_aedificata_altera (
     machinula_recusationes_ponere(machinula, ZEPHYRUM);
     regio_destruere(regio);
 }
+#endif /* !_WIN32 */
 
 
 /* ==================================================
@@ -2465,7 +2525,7 @@ _sectio_qsort (
         "multa_ordinata", "paria_ordinat"
     };
                 chorda textus = _plagulam_legere(c->piscina,
-                    "officina/probationes/fixa/ordinatio.medulla");
+                    FIXURA_ORDINATIONIS);
                    i32 linea_erroris = ZEPHYRUM;
         MedullaModulus* modulus;
                  Regio* regio;
@@ -2536,10 +2596,15 @@ _sectio_qsort (
     CREDO_NECESSE_NON_NIHIL (vocationes);
     CREDO_AEQUALIS_S32 (*vocationes, ZEPHYRUM);
 
+#ifndef _WIN32
+    /* fixura numerum ut 'unsigned long' declarat: sub forma Windows
+     * (IV octeti) 0x8000000000000001 in 1 truncatur et nihil
+     * superfluit - gradus ibi sensum non habet */
     exitus = machinula_currere(machinula, _ch("mensura_superfluens"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
     CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
         "qsort: mensura superfluens"));
+#endif /* !_WIN32 */
 
     exitus = machinula_currere(machinula, _ch("post_ruinam"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
@@ -2652,6 +2717,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "saltus obsoletus", _sectio_saltus_obsoletus, NIHIL, NIHIL,
         NIHIL, NIHIL },
+#ifndef _WIN32
     { "aedificata directorii", _sectio_directorium, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "aedificata directorii custodita",
@@ -2661,12 +2727,14 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "proles", _sectio_proles, NIHIL, NIHIL, NIHIL, NIHIL },
     { "processus recusati", _sectio_processus_recusati, NIHIL, NIHIL,
         NIHIL, NIHIL },
+#endif /* !_WIN32 */
     { "aedificata pura II", _sectio_pura_altera, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "magnitudines", _sectio_magnitudines, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "inscriptiones", _sectio_inscriptiones, NIHIL, NIHIL, NIHIL,
         NIHIL },
+#ifndef _WIN32
     { "descriptores", _sectio_descriptores, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "descriptores recusati", _sectio_descriptores_recusati, NIHIL,
@@ -2674,6 +2742,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "sscanf", _sectio_sscanf, NIHIL, NIHIL, NIHIL, NIHIL },
     { "libc II", _sectio_aedificata_altera, NIHIL, NIHIL, NIHIL,
         NIHIL },
+#endif /* !_WIN32 */
     { "qsort", _sectio_qsort, NIHIL, NIHIL, NIHIL, NIHIL },
     { "datum externum absens", _sectio_datum_absens, NIHIL, NIHIL,
         NIHIL, NIHIL },

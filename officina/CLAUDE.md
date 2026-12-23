@@ -243,6 +243,12 @@ When narrowing scope: name the deferred use case and the path back.
     Suite there: `officina/probationes_windows.sh` (omitted suites
     printed with their cause and counted). Test:
     probatio_officina_proles (all hosts).
+  - Windows golden files (M6 II.7b): fixa/*.windows.medulla are the
+    lowering under the Windows form (4-byte `long`), checked on every
+    host by probatio_officina_demissio's "(forma Windows)" sections.
+    A section that cannot exist on Windows is guarded out of the
+    section table with `#ifndef _WIN32` and named in an OMISSA line
+    the suite prints there.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux
