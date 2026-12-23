@@ -281,6 +281,22 @@ statua_structor_materia_nivalis (
 }
 
 b32
+statua_structor_materiam_ventilare (
+    StatuaStructor* s,
+               s32  materia,
+               f32  ventosa,
+               f32  tremula)
+{
+    si (!s || materia < ZEPHYRUM || materia >= (s32)s->materiarum)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].ventosa = ventosa > 0.0f ? ventosa : 0.0f;
+    s->materiae[materia].tremula = tremula > 0.0f ? tremula : 0.0f;
+    redde VERUM;
+}
+
+b32
 statua_structor_materiae_tempestatem (
     StatuaStructor* s,
                s32  materia,

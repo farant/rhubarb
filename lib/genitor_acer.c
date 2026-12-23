@@ -605,6 +605,16 @@ _gignere (
         exteriora[ZEPHYRUM], exteriora[I], exteriora[II], FALSUM);
     o.folia_interiora  = statua_structor_materia(o.structor,
         interiora[ZEPHYRUM], interiora[I], interiora[II], FALSUM);
+    /* VENTUS: arbor tota flectitur (omnes materiae pariter, ne
+     * partes discedant); folia insuper tremunt */
+    (vacuum)statua_structor_materiam_ventilare(o.structor, o.cortex,
+        1.0f, 0.0f);
+    (vacuum)statua_structor_materiam_ventilare(o.structor, o.virgae,
+        1.0f, 0.0f);
+    (vacuum)statua_structor_materiam_ventilare(o.structor,
+        o.folia_exteriora, 1.0f, 1.0f);
+    (vacuum)statua_structor_materiam_ventilare(o.structor,
+        o.folia_interiora, 1.0f, 1.0f);
     sors_seminare(&o.figura, (i64)petitio->semen,
         (i64)RIVUS_STRUCTURAE);
     sors_seminare(&o.lapsus, (i64)petitio->semen, (i64)RIVUS_LAPSUS);

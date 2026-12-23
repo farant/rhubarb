@@ -731,3 +731,53 @@ lookup. The shadow pass skips herbosa parts. The flat path draws them
 as ordinary parts. sol_attingit moved out of lucidus.umbrator into
 lib/umbratores/umbra.umbrator so both shaders include it. Twelve
 scene pipelines now (was nine). Spec: project-specs/gramen-spec.md.
+
+## 2026-12-23 — wind in the frame block
+
+Quadrum gained `ventus` and `venti_unda` (see lib/gramen.worklog.md,
+step 2). StatuaPictrixLux gained ventus[2], venti_unda,
+venti_celeritas; zero wind = block zero = same picture. The standard
+vertex stage now lives in lib/umbratores/vertices.umbrator; a scene
+shader that wants its own vertex stage (herbosus) leaves that include
+out.
+
+## 2026-12-23 — wind in trees (sway and leaf flutter)
+
+Fran: "what do you think about vertex shader wind for trees as well?
+or at least a little ambient movement"; "yes, lets go ahead with it".
+
+- StatuaMateria.ventosa: the whole thing leans along the wind by its
+  height in the model (y above 0) squared, so the foot stays planted.
+  1 = an ordinary tree (the top of a 10-unit tree moves about 0.15 in
+  the default breeze, more in a gust). Give EVERY material of a tree
+  the same value or the parts separate.
+- StatuaMateria.tremula: a small fast wobble on top (leaves), a smooth
+  function of the vertex's place so neighbours move together.
+- Both travel in the per-draw block (tempestas z, w), which is bound
+  to the vertex stage on Direct3D and Metal; no new pipeline, no new
+  vertex attribute. Per-branch motion would need a stiffness value
+  per vertex and is NOT done.
+- Gust phase comes from the INSTANCE origin in the world (c3 through
+  two new frame values, mundi_x and mundi_z = rows of space -> world),
+  so one tree moves as a whole and different trees are out of step.
+  Grass did not need this: a grass chunk's coordinates are world
+  coordinates.
+- The shadow pass gets the same wind in the SUN's space, so a tree's
+  shadow moves with it (tested with a caster outside the view).
+- statua_structor_materiam_ventilare sets both; the birch, maple,
+  spruce and pine generators call it (bark and twigs sway; leaves
+  sway and flutter; needles flutter half as much).
+- Not stored in model files: generated trees only.
+
+Measured (Windows /O2, 1080p, seed 7, x -90 z 40, forest): renderer
+total 5.3 ms without wind, 5.5 - 6.0 ms with wind 40 over two runs;
+too noisy to call, small either way.
+
+Seen once and not explained: one screenshot run came back with the
+GPU picture missing (only the dithered character on a blank ground)
+while Fran was running something in his own terminal; the rerun was
+fine and the renderer reported no errors either time.
+
+Not done: culling spheres do not grow with the sway (a tree top at
+the very edge of the view could be culled a moment early); the CPU
+picture tools and the flat path ignore wind.

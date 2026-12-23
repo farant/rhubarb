@@ -12,7 +12,7 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-operarii N] [-oves N] [-acies N]
- *              [-gramen N] [-gramen-densitas N]]
+ *              [-gramen N] [-gramen-densitas N] [-ventus N]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -262,6 +262,8 @@ nomen structura {
                                      * 0 nullum */
                    s64 gramen_densitas; /* caespites per unitatem
                                      * quadratam; 0 ordinaria */
+                   s64 ventus;      /* -ventus: vis venti in
+                                     * centesimis unitatis, 0 nullus */
                    b32 visus_liber;
                    s64 terrenum;        /* semen; -1 = nullum */
                    s64 radius;
@@ -348,6 +350,7 @@ nomen structura {
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
                     i32  acies;           /* ACIES_* (clavis f) */
+                    f32  ventus;          /* vis venti, unitates */
      constans character* ficta;          /* -ficta aut NIHIL */
                     b32  ficta_conexa;
                     s64  ficta_initium;  /* ms quadri primi */
@@ -419,7 +422,8 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
-        "                 [-gramen N] [-gramen-densitas N]]\n"
+        "                 [-gramen N] [-gramen-densitas N]"
+        " [-ventus N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
@@ -2747,6 +2751,10 @@ _scaenam_pingere (
             lux.aquae_altitudo  = cursus->aquae_altitudo;
             lux.tempus          = (f32)((f64)(_nunc(cursus)
                 - cursus->initium_ms) / 1000.0);
+            /* ventus ab occidente et paulum a septentrione, idem
+             * ubique (postea: ex tempestate) */
+            lux.ventus[0] = 0.8f * cursus->ventus;
+            lux.ventus[1] = 0.6f * cursus->ventus;
         }
         si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
             scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
@@ -3093,6 +3101,7 @@ _vivere (
         redde FALSUM;
     }
     cursus->acies            = (i32)optiones->acies;
+    cursus->ventus           = (f32)optiones->ventus / 100.0f;
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
     cursus->ficta            = optiones->ficta;
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
@@ -3294,6 +3303,7 @@ _optiones_legere (
     optiones->operarii       = -I;
     optiones->oves           = I;
     optiones->gramen         = II;
+    optiones->ventus         = XVI;
     optiones->acies          = ACIES_EXEMPLAR;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
@@ -3420,6 +3430,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, V,
                 &optiones->gramen);
+        }
+        alioquin si (strcmp(argv[k], "-ventus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, C,
+                &optiones->ventus);
         }
         alioquin si (strcmp(argv[k], "-gramen-densitas") == ZEPHYRUM)
         {

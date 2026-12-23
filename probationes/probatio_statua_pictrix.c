@@ -1163,6 +1163,75 @@ _lucida (
     redde n;
 }
 
+/* quot pixela dimidii sinistri (aut dextri) rectanguli visus
+ * octetum rubrum saltem 'limen' habent */
+interior i32
+_lucida_lateris (
+    constans Scaena* s,
+                i32  limen,
+                b32  dextrum)
+{
+    i32 x;
+    i32 y;
+    i32 n = ZEPHYRUM;
+
+    per (y = ZEPHYRUM; y < ALTA; y++)
+    {
+        per (x = dextrum ? LATA / II : ZEPHYRUM;
+            x < (dextrum ? LATA : LATA / II); x++)
+        {
+            si (_octetus(s, x, y) >= limen)
+            {
+                n++;
+            }
+        }
+    }
+    redde n;
+}
+
+/* x pixeli lucidi primi in ordine y rectanguli visus (LATA: nullum) */
+interior i32
+_ora_sinistra (
+    constans Scaena* s,
+                i32  y,
+                i32  limen)
+{
+    i32 x;
+
+    per (x = ZEPHYRUM; x < LATA; x++)
+    {
+        si (_octetus(s, x, y) >= limen)
+        {
+            frange;
+        }
+    }
+    redde x;
+}
+
+/* ordo lucidus summus (aut imus) in columna media (ALTA: nullus) */
+interior i32
+_ordo_extremus (
+    constans Scaena* s,
+                i32  limen,
+                b32  imus)
+{
+    i32 y;
+    i32 ordo = ALTA;
+
+    per (y = ZEPHYRUM; y < ALTA; y++)
+    {
+        si (_octetus(s, LATA / II, y) >= limen)
+        {
+            ordo = y;
+            si (!imus)
+            {
+                frange;
+            }
+        }
+    }
+    redde ordo;
+}
+
 /* VERUM si valor a sperato non plus quam III differt */
 interior b32
 _prope (
@@ -2164,6 +2233,15 @@ _sectio_gramen (
     StatuaPictrixNumeri  numeri;
                     i32  nuda;
                     i32  herbosa;
+                    i32  quieta;
+                    i32  mota;
+                    i32  sinistra;
+                    i32  dextra;
+                    i32  inclinatio;
+                    i32  summus;
+                    i32  imus_ordo;
+                    i32  ora_radicis;
+                    i32  ora_apicis;
 
     si (!_scaenam(c, &s, C))
     {
@@ -2208,6 +2286,86 @@ _sectio_gramen (
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &numeri));
     CREDO_AEQUALIS_I32(numeri.umbrantes, ZEPHYRUM);
     CREDO_AEQUALIS_I32(numeri.pictiones, I);
+
+    /* VENTUS. Quadratum erectum: ora ima uv.y = 1 habet (apex
+     * laminae), summa 0 (radix). Ventus oram imam movet, summam
+     * non. Oculus in +z spectat -z: x mundi = dextrum picturae */
+    CREDO_GRADUS("ventus nullus: tempus picturam non mutat");
+    lux.umbrarum_distantia  = 0.0f;
+    o.lux                   = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux.tempus              = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    quieta    = _nota_visus(&s);
+    sinistra  = _lucida_lateris(&s, C, FALSUM);
+    dextra    = _lucida_lateris(&s, C, VERUM);
+    imprimere("    quieta: sinistra %u, dextra %u\n", sinistra,
+        dextra);
+    CREDO_VERUM(sinistra > C);
+    CREDO_VERUM(sinistra + VIII >= dextra && dextra + VIII >= sinistra);
+    summus     = _ordo_extremus(&s, C, FALSUM);
+    imus_ordo  = _ordo_extremus(&s, C, VERUM);
+    CREDO_VERUM(imus_ordo < ALTA && imus_ordo >= summus + XX);
+    ora_radicis          = _ora_sinistra(&s, summus + II, C);
+    ora_apicis           = _ora_sinistra(&s, imus_ordo - II, C);
+    lux.tempus           = 7.3f;
+    lux.venti_unda       = 3.0f;
+    lux.venti_celeritas  = 9.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), quieta);
+
+    CREDO_GRADUS("ventus in +x: ora ima dextrorsum it");
+    lux.tempus           = 0.0f;
+    lux.venti_unda       = 0.0f;
+    lux.venti_celeritas  = 0.0f;
+    lux.ventus[0]        = 0.8f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    mota      = _nota_visus(&s);
+    sinistra  = _lucida_lateris(&s, C, FALSUM);
+    dextra    = _lucida_lateris(&s, C, VERUM);
+    imprimere("    ventus +x: sinistra %u, dextra %u\n", sinistra,
+        dextra);
+    CREDO_VERUM(mota != quieta);
+    CREDO_VERUM(dextra >= sinistra + L);
+    inclinatio = dextra - sinistra;
+    /* radix (ora summa) manet, apex (ora ima) it */
+    imprimere("    ora sinistra: radix %u -> %u, apex %u -> %u\n",
+        ora_radicis, _ora_sinistra(&s, summus + II, C), ora_apicis,
+        _ora_sinistra(&s, imus_ordo - II, C));
+    CREDO_VERUM(_prope(_ora_sinistra(&s, summus + II, C),
+        ora_radicis));
+    CREDO_VERUM(_ora_sinistra(&s, imus_ordo - II, C)
+        >= ora_apicis + III);
+
+    CREDO_GRADUS("ventus in -x: sinistrorsum");
+    lux.ventus[0] = -0.8f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sinistra  = _lucida_lateris(&s, C, FALSUM);
+    dextra    = _lucida_lateris(&s, C, VERUM);
+    CREDO_VERUM(sinistra >= dextra + L);
+
+    CREDO_GRADUS("ventus lenior minus flectit");
+    lux.ventus[0] = 0.3f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sinistra  = _lucida_lateris(&s, C, FALSUM);
+    dextra    = _lucida_lateris(&s, C, VERUM);
+    imprimere("    ventus lenior: sinistra %u, dextra %u\n", sinistra,
+        dextra);
+    CREDO_VERUM(dextra > sinistra);
+    CREDO_VERUM(dextra - sinistra + XX <= inclinatio);
+
+    CREDO_GRADUS("flatus cum tempore mutantur; materia non herbosa "
+        "ventum nescit");
+    lux.ventus[0]  = 0.8f;
+    lux.tempus     = 1.1f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_nota_visus(&s) != mota);
+    m->herbosa  = 0.0f;
+    o.lux       = stereometria_vector(0.0f, 0.0f, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    mota           = _nota_visus(&s);
+    lux.ventus[0]  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), mota);
     m->herbosa = 0.0f;
     statua_pictrix_dimittere(s.sp, q);
     _scaenam_claudere(&s);
@@ -2635,6 +2793,144 @@ _supinum (
     m.e[XII]   = x;
     m.e[XIII]  = y;
     redde m;
+}
+
+/* VENTUS IN REBUS (arboribus): materia ventosa rem per altitudinem
+ * in statua flectit (pes manet), tremula insuper tremit; umbra cum
+ * re movetur. Quadratum erectum [-1, 1]: y = 1 summum picturae. */
+interior vacuum
+_sectio_ventus (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q       = _statuam_parare(c, I, Z_UNUM);
+                 Statua* humus   = _statuam_parare(c, I, Z_UNUM);
+                 Statua* tegmen  = _statuam_parare(c, I, Z_UNUM);
+                 Statua* statuae[II];
+     StereometriaMatrix  locationes[II];
+          StatuaMateria* m = &q->materiae[ZEPHYRUM];
+           StatuaLocata* l;
+           StatuaLocata* lu;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+                    i32  quieta;
+                    i32  mota;
+                    i32  summus;
+                    i32  imus_ordo;
+                    i32  ora_summa;
+                    i32  ora_pedis;
+                    i32  sola_humus;
+                    i32  umbra_quieta;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_NECESSE(statua_finire(humus, c->piscina));
+    CREDO_NECESSE(statua_finire(tegmen, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, humus));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, tegmen));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("materia non ventosa: ventus nihil mutat");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    quieta     = _nota_visus(&s);
+    summus     = _ordo_extremus(&s, C, FALSUM);
+    imus_ordo  = _ordo_extremus(&s, C, VERUM);
+    CREDO_VERUM(imus_ordo < ALTA && imus_ordo >= summus + XX);
+    ora_summa      = _ora_sinistra(&s, summus + II, C);
+    ora_pedis      = _ora_sinistra(&s, imus_ordo - II, C);
+    lux.ventus[0]  = 0.8f;
+    lux.tempus     = 3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), quieta);
+
+    CREDO_GRADUS("ventosa sine vento: nihil mutat");
+    m->ventosa     = 40.0f;
+    m->tremula     = 1.0f;
+    lux.ventus[0]  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), quieta);
+
+    CREDO_GRADUS("ventosa in vento +x: summum dextrorsum it, pes "
+        "(y sub 0) manet");
+    m->tremula     = 0.0f;
+    lux.ventus[0]  = 0.8f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    mota = _nota_visus(&s);
+    imprimere("    ora sinistra: summa %u -> %u, ima %u -> %u\n",
+        ora_summa, _ora_sinistra(&s, summus + II, C), ora_pedis,
+        _ora_sinistra(&s, imus_ordo - II, C));
+    CREDO_VERUM(mota != quieta);
+    CREDO_VERUM(_ora_sinistra(&s, summus + II, C) >= ora_summa + III);
+    CREDO_VERUM(_prope(_ora_sinistra(&s, imus_ordo - II, C),
+        ora_pedis));
+
+    CREDO_GRADUS("flatus cum tempore; ventus in -x sinistrorsum");
+    lux.tempus = 4.1f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_nota_visus(&s) != mota);
+    lux.ventus[0] = -0.8f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_ora_sinistra(&s, summus + II, C) + III <= ora_summa);
+
+    CREDO_GRADUS("tremula sola: pictura alia, et cum tempore alia");
+    m->ventosa     = 0.0f;
+    m->tremula     = 6.0f;
+    lux.ventus[0]  = 0.8f;
+    lux.tempus     = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    mota = _nota_visus(&s);
+    CREDO_VERUM(mota != quieta);
+    lux.tempus = 0.37f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_nota_visus(&s) != mota);
+
+    /* UMBRA: tegmen EXTRA visum (x = 5, altitudo 2.5), sol ab +x
+     * humilis: umbra eius in medium humi cadit. Oculus desuper
+     * humum solam videt, ergo quidquid ventus mutat UMBRA est */
+    CREDO_GRADUS("umbra rei ventosae cum re movetur");
+    tegmen->materiae[ZEPHYRUM].ventosa = 0.0f;
+    locationes[ZEPHYRUM] = _supinum(4.0f, 0.0f, 0.0f);
+    locationes[I] = _supinum(0.5f, 5.0f, 2.5f);
+    statuae[ZEPHYRUM] = humus;
+    statuae[I] = tegmen;
+    lu = _locatas(c, statuae, locationes, II, VERUM);
+    o = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum = VERUM;
+    o.lux = stereometria_vector(0.8944272f, 0.4472136f, 0.0f);
+    lux = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, lu, I, &o, &lux, NIHIL));
+    sola_humus = _nota_visus(&s);
+    CREDO_NECESSE(_lucem_pingere(&s, lu, II, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), sola_humus);
+    lux.umbrarum_distantia = 8.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, lu, II, &o, &lux, NIHIL));
+    umbra_quieta = _nota_visus(&s);
+    CREDO_VERUM(umbra_quieta != sola_humus);
+    lux.ventus[1]  = 0.8f;
+    CREDO_NECESSE(_lucem_pingere(&s, lu, II, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), umbra_quieta);
+    tegmen->materiae[ZEPHYRUM].ventosa = 60.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, lu, II, &o, &lux, NIHIL));
+    CREDO_VERUM(_nota_visus(&s) != umbra_quieta);
+    lux.umbrarum_distantia = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, lu, II, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_nota_visus(&s), sola_humus);
+
+    statua_pictrix_dimittere(s.sp, q);
+    statua_pictrix_dimittere(s.sp, humus);
+    statua_pictrix_dimittere(s.sp, tegmen);
+    _scaenam_claudere(&s);
 }
 
 /* quot pixela rectanguli [x0, x1) x [y0, y1) a valore plus quam III
@@ -3261,6 +3557,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },

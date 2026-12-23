@@ -2,6 +2,7 @@
  * pixelorum nihil reddit et tantum per alpha excidit (folia) */
 
 includere "communis.umbrator"
+includere "vertices.umbrator"
 
 pixelum vacuum pixela (Vertex v)
 {

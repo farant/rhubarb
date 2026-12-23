@@ -188,6 +188,20 @@ statua_structor_materia_nivalis (
                b32  nivalis);
 
 /*
+ * statua_structor_materiam_ventilare - quantum materia VENTO
+ * moveatur (StatuaMateria.ventosa, .tremula; ZEPHYRUM utrumque: stat,
+ * ut omnis materia structoris initio). Negativa ut ZEPHYRUM.
+ *
+ * Redde: FALSUM si structor NIHIL aut materia extra fines
+ */
+b32
+statua_structor_materiam_ventilare (
+    StatuaStructor* s,
+               s32  materia,
+               f32  ventosa,
+               f32  tremula);
+
+/*
  * statua_structor_triangulum - triangulum unum
  *
  * @intus: punctum a quo facies aversa esse debet

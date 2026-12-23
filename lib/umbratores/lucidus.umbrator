@@ -8,6 +8,7 @@
  * normalem motus est ne facies se ipsam umbret. Extra tabulam: lux. */
 
 includere "communis.umbrator"
+includere "vertices.umbrator"
 includere "umbra.umbrator"
 
 /* TABULAE materiae (gradus II): leniter et cum gradibus lectae per

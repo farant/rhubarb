@@ -1,6 +1,7 @@
 /* communis.umbrator - quod omnes umbratores scaenae communicant:
  * truncus quadri (b0), propria pictionis (b3), textura et tabula
- * umbrarum, vertex instantiae (matrix per IV columnas c0..c3) et
+ * umbrarum, forma verticis (gradus verticis ipse in
+ * vertices.umbrator: herbosus suum habet) et
  * lectio materiae cum involutione et excisione per alpha.
  *
  * lib/statua_pictrix.c hos truncos implet; structurae C eorum in
@@ -16,6 +17,15 @@ truncus Quadrum : quadrum {
     f4 sursum;
     m4 umbrae_matrix;
     f4 umbrae_modus;    /* x adsunt, y texelum, z inclinatio, w latus */
+    f4 ventus;          /* xyz ventus in spatio oculi (longitudo =
+                         * vis: flexio apicis laminae in unitatibus),
+                         * w phasis flatuum in cyclis */
+    f4 venti_unda;      /* xy directio venti in mundo (x z, unitas),
+                         * z cycli flatuum per unitatem viae */
+    f4 mundi_x;         /* x mundi puncti huius spatii (oculi; in
+                         * transitu umbrarum: solis): scalare cum
+                         * puncto (w = 1) */
+    f4 mundi_z;         /* z mundi item */
 }
 
 truncus Propria : propria {
@@ -30,7 +40,9 @@ truncus Propria : propria {
     f4 tempestas;       /* x vis tempestatis materiae proiectae
                          * (0 = nulla): uv tum pondera sunt, x
                          * expositio, y stria; y supra 0.5:
-                         * materia NIVEM accipit */
+                         * materia NIVEM accipit; z VENTOSA (res
+                         * tota vento flectitur, per altitudinem
+                         * in statua), w TREMULA (folia tremunt) */
 }
 
 textura2 imago           : 0;
@@ -42,18 +54,6 @@ structura Vertex {
     f3 oculi;
     f2 uv;
     f3 situs;           /* locus in statua, ante instantiam */
-}
-
-vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
-{
-    Vertex v;
-    f4     o = c0 * locus.x + c1 * locus.y + c2 * locus.z + c3;
-
-    v.locus = quadrum.proiectio * o;
-    v.oculi = o.xyz;
-    v.uv    = uv;
-    v.situs = locus;
-    redde v;
 }
 
 f32 involvere (f32 u, f32 repetit, f32 speculat)

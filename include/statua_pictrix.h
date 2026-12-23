@@ -259,6 +259,17 @@ nomen structura {
     f32 marginum_umbra;     /* 0 (nulla) .. 1: pictura ad margines
                              * obscuratur (in tono, ante curvam);
                              * medium picturae non mutatur */
+    /* VENTUS: materiae herbosae (StatuaMateria.herbosa) apices
+     * laminarum secundum ventum flectunt; vis per flatus variat qui
+     * cum 'tempus' per mundum currunt. Ventus nullus (ordinarius):
+     * nihil movetur, et pictura eadem est quidquid cetera dicunt */
+    f32 ventus[II];         /* ventus in mundo (x, z); longitudo =
+                             * vis: flexio apicis in unitatibus sub
+                             * flatu pleno (0.15 aura lenis) */
+    f32 venti_unda;         /* longitudo undae flatuum in unitatibus;
+                             * non positiva: 14 */
+    f32 venti_celeritas;    /* celeritas flatuum, unitates per
+                             * secundam; non positiva: 5 */
 } StatuaPictrixLux;
 
 /* dies serenus */

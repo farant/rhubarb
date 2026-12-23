@@ -217,6 +217,14 @@ _sectio_structor (
     CREDO_FALSUM (statua_structor_materia_nivalis(s, III, VERUM));
     CREDO_FALSUM (statua_structor_materia_nivalis(NIHIL, rubra,
         VERUM));
+    CREDO_VERUM (statua_structor_materiam_ventilare(s, rubra, 1.0f,
+        0.5f));
+    CREDO_VERUM (statua_structor_materiam_ventilare(s, I, -2.0f,
+        -1.0f));
+    CREDO_FALSUM (statua_structor_materiam_ventilare(s, III, 1.0f,
+        1.0f));
+    CREDO_FALSUM (statua_structor_materiam_ventilare(NIHIL, rubra, 1.0f,
+        1.0f));
     /* tempestas: materiae proiectae solum, vis in (0, 1] */
     CREDO_FALSUM (statua_structor_materiae_tempestatem(s, rubra + I,
         0.5f));
@@ -272,6 +280,11 @@ _sectio_structor (
     CREDO_FALSUM (statua->materiae[rubra].nivalis);
     CREDO_VERUM (statua->materiae[I].nivalis);
     CREDO_VERUM (statua->materiae[II].nivalis);
+    CREDO_VERUM (statua->materiae[rubra].ventosa == 1.0f
+        && statua->materiae[rubra].tremula == 0.5f);
+    CREDO_VERUM (statua->materiae[I].ventosa == 0.0f
+        && statua->materiae[I].tremula == 0.0f);
+    CREDO_VERUM (statua->materiae[II].ventosa == 0.0f);
     CREDO_F32_PROXIMUS (statua->materiae[rubra].mixtio, 4.5f,
         0.0001f);
     CREDO_VERUM (statua->materiae[rubra].repetit_s
@@ -3416,6 +3429,54 @@ _sectio_conifera (
     piscina_destruere(piscina);
 }
 
+/* VENTUS: arbores genitae TOTAE ventosae sunt (omnis materia
+ * pariter, ne partes discedant) et folia sola tremunt; saxa stant */
+interior vacuum
+_sectio_ventus (
+    CredoContextus* c)
+{
+    constans Genitor* arbores[IV];
+    constans Genitor* saxum    = genitor_saxum();
+             Piscina* piscina  = _piscina();
+      GenitorPetitio  p;
+              Statua* s;
+                 i32  k;
+                 i32  m;
+                 i32  tremulae;
+
+    (vacuum)c;
+    arbores[ZEPHYRUM]  = genitor_betula();
+    arbores[I]         = genitor_acer();
+    arbores[II]        = genitor_picea();
+    arbores[III]       = genitor_pinus();
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        genitor_petitio_ordinaria(arbores[k], &p);
+        s = genitor_gignere(arbores[k], &p, piscina);
+        CREDO_NECESSE (s != NIHIL);
+        CREDO_VERUM (s->materiarum >= II);
+        tremulae = ZEPHYRUM;
+        per (m = ZEPHYRUM; m < s->materiarum; m++)
+        {
+            CREDO_VERUM (s->materiae[m].ventosa == 1.0f);
+            si (s->materiae[m].tremula > 0.0f)
+            {
+                tremulae++;
+            }
+        }
+        CREDO_VERUM (tremulae >= I && tremulae < s->materiarum);
+    }
+    genitor_petitio_ordinaria(saxum, &p);
+    s = genitor_gignere(saxum, &p, piscina);
+    CREDO_NECESSE (s != NIHIL);
+    per (m = ZEPHYRUM; m < s->materiarum; m++)
+    {
+        CREDO_VERUM (s->materiae[m].ventosa == 0.0f);
+        CREDO_VERUM (s->materiae[m].tremula == 0.0f);
+    }
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
 
     { "structor", _sectio_structor, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3433,6 +3494,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scopulus", _sectio_scopulus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cautes", _sectio_cautes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ventum", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -142,6 +142,16 @@ nomen structura {
      * altitudinem in lamina (t) et sortem caespitis (s) ferunt.
      * Pictrix lucis umbratore herboso pingit; umbram non iacit */
     f32 herbosa;
+    /* VENTUS in rebus (arboribus), in via lucis sola et cum
+     * StatuaPictrixLux.ventus: ZEPHYRUM = res stat.
+     * ventosa: res TOTA secundum ventum flectitur, per altitudinem
+     * in statua (y supra 0) quadratam: I = arbor ordinaria (cacumen
+     * X unitatum sub aura leni circa 0.15 it). Omnes materiae rei
+     * eandem habeant, ne partes discedant.
+     * tremula: insuper parum et cito tremit (folia): I = folium
+     * ordinarium. Umbra rei cum ea movetur */
+    f32 ventosa;
+    f32 tremula;
 } StatuaMateria;
 
 

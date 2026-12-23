@@ -56,3 +56,42 @@ variation by biome and wetness beyond the two slow noise fields
 (patch density, patch height); worker-thread build; snow; the flat
 (dithered) path draws blades with ground-texture colours taken at the
 blade's s t, which is wrong but harmless.
+
+## 2026-12-23 — step 2: wind
+
+All in the renderer; lib/gramen.c did not change (the mesh already
+carried what wind needs: uv.y = height along the blade, uv.x = a
+random number per tuft).
+
+- Two new values in the per-frame block every scene shader shares
+  (approved in the spec): `ventus` (wind vector in eye space, its
+  length is the strength = tip displacement in units under a full
+  gust; w = gust phase in cycles) and `venti_unda` (wind direction in
+  the world, cycles per unit). Filled from StatuaPictrixLux.ventus,
+  venti_unda, venti_celeritas and the existing tempus.
+- The standard vertex stage moved out of communis.umbrator into
+  vertices.umbrator so the grass shader can have its own. planus,
+  umbrosus and lucidus include it; herbosus does not.
+- Grass vertex stage: tip moves along the wind by uv.y squared (root
+  stays), drops a little so the blade does not get longer. Strength
+  varies with GUSTS: two crossed sine waves of world position and
+  time, so a gust visibly crosses a meadow; plus a small fast flutter
+  per tuft. The gust value rides to the pixel stage in situs.y (the
+  pixel stage only reads situs.x z) and brightens bent blades a
+  little, which is what makes the gust fronts readable.
+- Phase is sent in CYCLES wrapped at 1000 so the sine keeps precision
+  after hours; the shader's multipliers (1.7, 9) keep whole cycles
+  across the wrap.
+- No wind (the default of the light record) leaves the block zero and
+  the picture identical, whatever the time.
+- Walker: -ventus N (hundredths of a unit, default 16; 0 none);
+  direction fixed for now.
+
+Measured (Windows /O2, 1080p, seed 7, x -44 z 25, 25 grass chunks):
+scene pass 1.84 ms without wind, 1.99 ms with — inside run-to-run
+noise.
+
+Not done: the C twin of the wind field (spec 3.4) waits for its first
+C reader (sheep, smoke, trees); wind does not change with weather,
+place or hour; trees do not move; shadows on grass do not move with
+the blades' own bend (grass casts none).

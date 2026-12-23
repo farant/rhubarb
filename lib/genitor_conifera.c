@@ -413,6 +413,16 @@ _opus_parare (
     _colores_miscere(interiora, pondera, color);
     o->folia_interiora = statua_structor_materia(o->structor,
         color[ZEPHYRUM], color[I], color[II], FALSUM);
+    /* VENTUS: arbor tota flectitur (omnes materiae pariter, ne
+     * partes discedant); acus minus quam folia lata tremunt */
+    (vacuum)statua_structor_materiam_ventilare(o->structor, o->cortex,
+        1.0f, 0.0f);
+    (vacuum)statua_structor_materiam_ventilare(o->structor, o->virgae,
+        1.0f, 0.0f);
+    (vacuum)statua_structor_materiam_ventilare(o->structor,
+        o->folia_exteriora, 1.0f, 0.5f);
+    (vacuum)statua_structor_materiam_ventilare(o->structor,
+        o->folia_interiora, 1.0f, 0.5f);
     sors_seminare(&o->figura, (i64)petitio->semen,
         (i64)RIVUS_STRUCTURAE);
     redde VERUM;

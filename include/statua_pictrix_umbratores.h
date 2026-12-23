@@ -21,6 +21,10 @@ nomen structura {
     f32 sursum[IV];
     f32 umbrae_matrix[XVI];
     f32 umbrae_modus[IV];
+    f32 ventus[IV];
+    f32 venti_unda[IV];
+    f32 mundi_x[IV];
+    f32 mundi_z[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */

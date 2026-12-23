@@ -1183,6 +1183,8 @@ _pictionem_componere (
         propria->varia[0]      = materia->limen_alpha;
         propria->varia[2]      = materia->nitor;
         propria->tempestas[1]  = materia->nivalis ? 1.0f : 0.0f;
+        propria->tempestas[2]  = materia->ventosa;
+        propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
         si (materia->emissiva)
         {
@@ -1553,6 +1555,49 @@ statua_pictrix_pingere (
     redde VERUM;
 }
 
+/* VENTUS in truncum quadri: vector in spatio oculi (longitudo vis),
+ * phasis flatuum in cyclis (ad M cyclos involuta, ne sinus
+ * praecisionem perdat: multiplicatores umbratoris 1.7 et 9 cyclos
+ * integros servant), directio in mundo et cycli per unitatem. Ventus
+ * nullus truncum ZEPHYRUM relinquit */
+interior vacuum
+_ventum_ponere (
+                 TruncusQuadri* truncus,
+     constans StatuaPictrixLux* l,
+            StereometriaMatrix  visus,      /* mundus -> spatium */
+            StereometriaMatrix  inversa)    /* spatium -> mundus */
+{
+    f32 vis  = (f32)sqrt((f64)(l->ventus[0] * l->ventus[0]
+        + l->ventus[1] * l->ventus[1]));
+    f32 unda = l->venti_unda > 0.0f ? l->venti_unda : 14.0f;
+    f32 celeritas
+        = l->venti_celeritas > 0.0f ? l->venti_celeritas : 5.0f;
+    StereometriaVector v;
+
+    si (!(vis > 0.0f))
+    {
+        redde;
+    }
+    v = stereometria_directionem_transformare(visus,
+        stereometria_vector(l->ventus[0], 0.0f, l->ventus[1]));
+    truncus->ventus[0] = v.x;
+    truncus->ventus[1] = v.y;
+    truncus->ventus[2] = v.z;
+    truncus->ventus[3]      = (f32)fmod(
+        (f64)l->tempus * (f64)celeritas / (f64)unda, 1000.0);
+    truncus->venti_unda[0]  = l->ventus[0] / vis;
+    truncus->venti_unda[1]  = l->ventus[1] / vis;
+    truncus->venti_unda[2]  = 1.0f / unda;
+    truncus->mundi_x[0]     = inversa.e[ZEPHYRUM];
+    truncus->mundi_x[1]     = inversa.e[IV];
+    truncus->mundi_x[2]     = inversa.e[VIII];
+    truncus->mundi_x[3]     = inversa.e[XII];
+    truncus->mundi_z[0]     = inversa.e[II];
+    truncus->mundi_z[1]     = inversa.e[VI];
+    truncus->mundi_z[2]     = inversa.e[X];
+    truncus->mundi_z[3]     = inversa.e[XIV];
+}
+
 StatuaPictrixLux
 statua_pictrix_lux_ordinaria (vacuum)
 {
@@ -1590,7 +1635,10 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.5f,                       /* fasciae centrum */
         0.12f,                      /* fasciae latitudo */
         0.25f,                      /* fasciae transitus */
-        0.0f                        /* marginum umbra: nulla */
+        0.0f,                       /* marginum umbra: nulla */
+        { 0.0f, 0.0f },             /* ventus: nullus */
+        0.0f,                       /* venti unda: ordinaria */
+        0.0f                        /* venti celeritas: ordinaria */
     };
 
     redde ORDINARIA;
@@ -1639,14 +1687,15 @@ _rigidam_invertere (
  * videt: quod extra visum stat umbram intra visum iacit). */
 interior b32
 _umbras_parare (
-            StatuaPictrix* sp,
-    constans StatuaLocata* locatae,
-                      i32  numerus,
-       StereometriaMatrix  inversa,    /* oculus -> mundus */
-       StereometriaVector  sol,        /* ad solem, in mundo */
-                      f32  radius,
-            TruncusQuadri* truncus,
-      StatuaPictrixNumeri* n)
+                StatuaPictrix* sp,
+        constans StatuaLocata* locatae,
+                          i32  numerus,
+           StereometriaMatrix  inversa,    /* oculus -> mundus */
+           StereometriaVector  sol,        /* ad solem, in mundo */
+                          f32  radius,
+    constans StatuaPictrixLux* lux,
+                TruncusQuadri* truncus,
+          StatuaPictrixNumeri* n)
 {
              Collectio c;
                  Summa summa;
@@ -1712,6 +1761,12 @@ _umbras_parare (
     memset(&truncus_solis, ZEPHYRUM, magnitudo(truncus_solis));
     memcpy(truncus_solis.proiectio, proiectio.e,
         magnitudo(proiectio.e));
+    /* ventus in spatio SOLIS: umbra arboris cum arbore movetur */
+    truncus_solis.sursum[0] = visus.e[IV];
+    truncus_solis.sursum[1] = visus.e[V];
+    truncus_solis.sursum[2] = visus.e[VI];
+    _ventum_ponere(&truncus_solis, lux, visus,
+        _rigidam_invertere(visus));
     si (   !_colligere(sp, locatae, numerus, &c, &summa)
         || !pictrix_copiam_renovare(sp->pictrix, sp->truncus_umbrarum,
                &truncus_solis, (i32)magnitudo(truncus_solis)))
@@ -1784,9 +1839,10 @@ statua_pictrix_scaenam_pingere (
         stereometria_directionem_transformare(inversa,
             stereometria_vector(truncus.lux[0], truncus.lux[1],
                 truncus.lux[2])));
+    _ventum_ponere(&truncus, &l, visus, inversa);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, inversa, sol,
-               l.umbrarum_distantia, &truncus, &n))
+               l.umbrarum_distantia, &l, &truncus, &n))
     {
         redde FALSUM;
     }
