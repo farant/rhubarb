@@ -131,6 +131,7 @@
 #include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitores.h"
+#include "genitor_acer.h"
 #include "genitor_scaena.h"
 #include "genitor_tabella.h"
 #include "genitor_index.h"
@@ -174,6 +175,8 @@
 #define SAXA_LOCATA_MAXIMA   MMXLVIII
 #define ARBORES_LOCATAE_MAXIMAE  8192
 #define BETULARUM_FORMAE     X
+#define ACERUM_AETATES       VIII   /* per gradum aperturae */
+#define ACERUM_GRADUS        II     /* silvae, campi */
 #define LOCATAE_MAXIMAE      (II * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + SAXA_LOCATA_MAXIMA \
                               + ARBORES_LOCATAE_MAXIMAE)
@@ -213,6 +216,7 @@ nomen structura {
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
+                   s64 iter;        /* -iter: unitates per secundam */
                    b32 visus_liber;
                    s64 terrenum;        /* semen; -1 = nullum */
                    s64 radius;
@@ -276,6 +280,9 @@ nomen structura {
                     s64  ms_tesserarum;   /* summa structionum */
                     s64  ms_tesserae_maximum;
                     s64  ms_molium;
+                    s64  iter;         /* centrum tesserarum orientem
+                                        * versus it (mensura sola) */
+                    s64  iter_initium; /* ms; 0 nondum */
                Opifices* opifices;   /* aut NIHIL: moles in quadro */
                     s64  ms_molis_maximum;
                     i32  moles_structae;
@@ -843,6 +850,61 @@ _betulas_parare (
         (longus)(fenestra_tempus_ms() - ante));
 }
 
+/* acera sacchara terrae infinitae: duo gradus aperturae (arbor
+ * silvae alta et angusta; arbor campi lata, rami humiles), in quoque
+ * formae ordine aetatis. Radius trunci ex mensuris genitoris. */
+interior vacuum
+_acera_parare (
+    Cursus* cursus)
+{
+        constans Genitor* g = genitores_invenire("acer");
+    TerrenumArborisForma  formae[ACERUM_AETATES * ACERUM_GRADUS];
+                     s64  ante     = fenestra_tempus_ms();
+                     i32  numerus  = ZEPHYRUM;
+                     i32  k;
+
+    si (!g)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < ACERUM_AETATES * ACERUM_GRADUS; k++)
+    {
+        GenitorAcerMensurae  mensurae;
+             GenitorPetitio  petitio;
+                     Statua* statua;
+                        f32  aetas = (f32)(k % ACERUM_AETATES)
+                            / (f32)(ACERUM_AETATES - I);
+                        f32 apertura = k < ACERUM_AETATES
+                            ? 0.15f : 0.9f;
+
+        genitor_petitio_ordinaria(g, &petitio);
+        petitio.semen        = k * XXXVII + XI;
+        petitio.tempus_anni  = 1.0f;
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "aetas"), aetas);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "apertura"), apertura);
+        statua = genitor_gignere(g, &petitio, cursus->piscina);
+        genitor_acer_mensurae(&petitio, &mensurae);
+        si (!statua)
+        {
+            /* forma deest: gradus non iam dividerentur */
+            numerus = ZEPHYRUM;
+            frange;
+        }
+        formae[numerus].statua   = statua;
+        formae[numerus].truncus  = mensurae.radius_trunci;
+        numerus++;
+    }
+    numerus = terrenum_tesserae_arbores_ponere(cursus->tesserae,
+        TERRENUM_ARBOR_ACER, formae, numerus);
+    (vacuum)terrenum_tesserae_arborum_gradus_ponere(cursus->tesserae,
+        TERRENUM_ARBOR_ACER, ACERUM_GRADUS);
+    imprimere("ambulator: acera: formae %u, %ld ms\n",
+        (insignatus integer)numerus,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
 interior vacuum
 _saxa_parare (
     Cursus* cursus)
@@ -917,6 +979,7 @@ _terrenum_parare (
     _rupem_parare(cursus);
     _saxa_parare(cursus);
     _betulas_parare(cursus);
+    _acera_parare(cursus);
     terrenum_tesserae_vestitum_ponere(cursus->tesserae,
         optiones->vestita);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
@@ -932,6 +995,7 @@ _terrenum_parare (
     }
     /* post initium (in vocatu ipso structum): moles per ordinem
      * operum, in filis operariis (opifices.h) */
+    cursus->iter = optiones->iter;
     si (optiones->vestita && optiones->operarii != ZEPHYRUM)
     {
         cursus->opifices = opifices_creare((s32)optiones->operarii,
@@ -1966,8 +2030,9 @@ _terrenum_curare (
                              i32  vestitae;
                              s64  ante;
                              s64  ms;
-                             f32  x = 0.0f;
-                             f32  z = 0.0f;
+                             f32  x      = 0.0f;
+                             f32  z      = 0.0f;
+                             f32  motus  = 0.0f;
 
     si (   !cursus->tesserae || cursus->scaena
         || !mundus_latus_focus(m, &x, &z))
@@ -1977,10 +2042,23 @@ _terrenum_curare (
     terrenum_tesserae_numeri(cursus->tesserae, &numeri);
     vestitae  = numeri.vestitae;
     ante      = fenestra_tempus_ms();
+    si (cursus->iter > ZEPHYRUM)
+    {
+        /* MENSURA: centrum tesserarum sine clavibus orientem versus
+         * it; persona loco manet (tesserae struuntur, parantur,
+         * pinguntur et dimittuntur ut in itinere vero) */
+        si (cursus->iter_initium == ZEPHYRUM)
+        {
+            cursus->iter_initium = ante;
+        }
+        motus = (f32)cursus->iter
+            * (f32)(ante - cursus->iter_initium) / 1000.0f;
+        x += motus;
+    }
     /* pictura circa focum (tormentum: medium iactus), gressus circa
      * personam */
     si (terrenum_tesserae_curare_circa(cursus->tesserae, x, z,
-        m->corpus.x, m->corpus.z, I) == ZEPHYRUM)
+        m->corpus.x + motus, m->corpus.z, I) == ZEPHYRUM)
     {
         /* nulla tessera soli structa: fortasse moles rupis una */
         ms = fenestra_tempus_ms() - ante;
@@ -2725,6 +2803,10 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, I, 1000000,
                 &optiones->dies);
+        }
+        alioquin si (strcmp(argv[k], "-iter") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, M, &optiones->iter);
         }
         alioquin si (strcmp(argv[k], "-operarii") == ZEPHYRUM)
         {

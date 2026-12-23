@@ -936,7 +936,9 @@ _sectio_statua_rupis (
 /* quod arbores areae quadratae monstrant */
 nomen structura {
     i32 arbores;
-    i32 latae;
+    i32 latae;       /* omnes foliis latis (betulae et acera) */
+    i32 acera;
+    i32 aperta;      /* apertura supra 0.6 */
     i32 iuvenes;     /* aetas sub 0.3 */
     i32 veteres;     /* aetas supra 0.7 */
     i32 extra;       /* aetas extra [0, 1] */
@@ -968,7 +970,12 @@ _silvam_numerare (
                 perge;
             }
             s->arbores++;
-            s->latae    += res.arbor == TERRENUM_ARBOR_LATA
+            s->latae    += res.arbor != TERRENUM_ARBOR_PINUS
+                ? I : ZEPHYRUM;
+            s->acera    += res.arbor == TERRENUM_ARBOR_ACER
+                ? I : ZEPHYRUM;
+            s->aperta   += res.apertura > 0.6f ? I : ZEPHYRUM;
+            s->extra    += res.apertura < 0.0f || res.apertura > 1.0f
                 ? I : ZEPHYRUM;
             s->iuvenes += res.aetas < 0.3f ? I : ZEPHYRUM;
             s->veteres += res.aetas > 0.7f ? I : ZEPHYRUM;
@@ -1057,6 +1064,33 @@ _sectio_latae (
     CREDO_VERUM (pars.aetas > tota.aetas * 1.15);
     CREDO_AEQUALIS_I32 (pars.extra, ZEPHYRUM);
 
+    CREDO_GRADUS("acera: pars latarum, apertura in [0, 1]");
+    {
+        TerrenumRegio nulla = r;
+        TerrenumRegio multa = r;
+                Silva s;
+
+        CREDO_MAIOR_I32 (tota.acera * C, tota.latae * XV);
+        CREDO_MINOR_I32 (tota.acera * C, tota.latae * LXXXV);
+        CREDO_MAIOR_I32 (tota.aperta, ZEPHYRUM);
+        CREDO_MINOR_I32 (tota.aperta, tota.arbores);
+        /* pars 0: nulla acera; latae eaedem numero */
+        nulla.formula.pars_acerum = 0.0f;
+        per (k = ZEPHYRUM; k < nulla.minorum_numerus; k++)
+        {
+            nulla.minores[k].formula.pars_acerum = 0.0f;
+        }
+        _silvam_numerare(&nulla, -CC, -CC, CD, &s);
+        CREDO_AEQUALIS_I32 (s.acera, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+        CREDO_AEQUALIS_I32 (s.arbores, tota.arbores);
+        /* pars maior: plura acera */
+        multa.formula.pars_acerum = 1.0f;
+        _silvam_numerare(&multa, -CC, -CC, CD, &s);
+        CREDO_MAIOR_I32 (s.acera, tota.acera + tota.latae / X);
+        CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+    }
+
     CREDO_GRADUS("statua soli genus omissum non fert");
     {
         Piscina* piscina = piscina_generare_dynamicum("latae",
@@ -1079,12 +1113,14 @@ _sectio_latae (
                 piscina);
             CREDO_NECESSE (s != NIHIL);
             plena                 += s->indicum;
-            nuda.arbores_omissae  = I << TERRENUM_ARBOR_LATA;
+            nuda.arbores_omissae  = (I << TERRENUM_ARBOR_LATA)
+                | (I << TERRENUM_ARBOR_ACER);
             s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
                 piscina);
             CREDO_NECESSE (s != NIHIL);
             omissa += s->indicum;
             nuda.arbores_omissae = (I << TERRENUM_ARBOR_LATA)
+                | (I << TERRENUM_ARBOR_ACER)
                 | (I << TERRENUM_ARBOR_PINUS);
             s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
                 piscina);

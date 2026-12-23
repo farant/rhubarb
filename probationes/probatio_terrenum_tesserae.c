@@ -1627,7 +1627,7 @@ _sectio_arbores (
     (vacuum)terrenum_tesserae_curare(t, ARBORUM_X, ARBORUM_Z, IX);
     n = terrenum_tesserae_arbores_locatas(t, locatae,
         ARBORES_PROBATIONIS);
-    CREDO_MAIOR_I32 (n, XX);
+    CREDO_MAIOR_I32 (n, X);
     /* nec bis (arbor tesserae vicinae) nec omissa */
     CREDO_AEQUALIS_I32 (n, _latas_numerare(t, &r, ARBORUM_X,
         ARBORUM_Z));
@@ -1715,6 +1715,77 @@ _sectio_arbores (
     CREDO_MAIOR_I32 (veterum, ZEPHYRUM);
     CREDO_VERUM (aetas_veterum / (f64)veterum
         > aetas_iuvenum / (f64)iuvenum + 0.2);
+
+    CREDO_GRADUS("acera: gradus aperturae formam eligunt");
+    {
+        TerrenumTesserae* acera = terrenum_tesserae_creare(&r, I, I,
+            piscina);
+                     i32 densae   = ZEPHYRUM;
+                     i32 apertae  = ZEPHYRUM;
+                     i32 pravae   = ZEPHYRUM;
+                     i32 m;
+
+        CREDO_NECESSE (acera != NIHIL);
+        /* sine formis, genus pravum, gradus 0, non divisus: FALSUM */
+        CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
+            TERRENUM_ARBOR_ACER, II));
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(acera,
+            TERRENUM_ARBOR_ACER, formae, VI), VI);
+        CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(NIHIL,
+            TERRENUM_ARBOR_ACER, II));
+        CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
+            VII, II));
+        CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
+            TERRENUM_ARBOR_ACER, ZEPHYRUM));
+        CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
+            TERRENUM_ARBOR_ACER, IV));
+        CREDO_VERUM (terrenum_tesserae_arborum_gradus_ponere(acera,
+            TERRENUM_ARBOR_ACER, II));
+        (vacuum)terrenum_tesserae_curare(acera, ARBORUM_X, ARBORUM_Z,
+            IX);
+        m = terrenum_tesserae_arbores_locatas(acera, locatae,
+            ARBORES_PROBATIONIS);
+        CREDO_MAIOR_I32 (m, X);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            StereometriaVector p = stereometria_punctum_transformare(
+                locatae[k].locatio,
+                stereometria_vector(0.0f, 0.0f, 0.0f), NIHIL);
+                   TerrenumRes res;
+                           b32 silvae =
+                                  locatae[k].statua
+                                      == formae[ZEPHYRUM].statua
+                               || locatae[k].statua == formae[I].statua
+                               || locatae[k].statua
+                                   == formae[II].statua;
+
+            si (   !terrenum_res_cellae(&r,
+                       (s32)floor((f64)(p.x / TERRENUM_CELLA)),
+                       (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
+                || res.genus != TERRENUM_RES_ARBOR
+                || res.arbor != TERRENUM_ARBOR_ACER)
+            {
+                pravae++;
+                perge;
+            }
+            /* sors gradum 0.15 movet: fines lati */
+            si (res.apertura < 0.3f)
+            {
+                densae++;
+                pravae += silvae ? ZEPHYRUM : I;
+            }
+            alioquin si (res.apertura > 0.7f)
+            {
+                apertae++;
+                pravae += silvae ? I : ZEPHYRUM;
+            }
+        }
+        CREDO_AEQUALIS_I32 (pravae, ZEPHYRUM);
+        CREDO_MAIOR_I32 (densae, ZEPHYRUM);
+        CREDO_MAIOR_I32 (apertae, ZEPHYRUM);
+        /* arbores_ponere gradus ad unum reducit */
+        terrenum_tesserae_destruere(acera);
+    }
 
     CREDO_GRADUS("statua soli arbores latas non fert; pinus fert");
     CREDO_MINOR_I32 (_indices_soli(t), _indices_soli(nuda));

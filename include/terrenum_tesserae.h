@@ -309,6 +309,28 @@ terrenum_tesserae_arbores_ponere (
     constans TerrenumArborisForma* formae,
                               i32  numerus);
 
+/*
+ * terrenum_tesserae_arborum_gradus_ponere - formae generis in GRADUS
+ * APERTURAE dividuntur
+ *
+ * Formae iam positae (terrenum_tesserae_arbores_ponere) in @gradus
+ * partes aequales leguntur: pars prima arboribus silvae densae
+ * (TerrenumRes.apertura 0), ultima arboribus in aperto (1); in quaque
+ * parte ordo aetatis ut antea. Arbor silvae alta et angusta, arbor
+ * campi lata et humilis: genitor utramque dat, terra eligit.
+ *
+ * Post arbores_ponere vocetur (quae gradus ad I reducit), ante
+ * tesseras structas.
+ *
+ * Redde: FALSUM si genus pravum, nullae formae, gradus 0 aut numerus
+ *        formarum per gradus non dividitur (nihil mutatum)
+ */
+b32
+terrenum_tesserae_arborum_gradus_ponere (
+    TerrenumTesserae* t,
+                 i32  genus,
+                 i32  gradus);
+
 /* arbores positae tesserarum vivarum ut locatae, ut
  * terrenum_tesserae_saxa_locatas; Redde: numerus scriptarum */
 i32

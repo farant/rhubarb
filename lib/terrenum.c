@@ -202,9 +202,11 @@ _formula_pineti (vacuum)
     f.arbor                 = TERRENUM_ARBOR_PINUS;
     f.scala_arborum         = 1.0f;
     /* pinetum boreale: betulae in turmis, fere quinta pars */
-    f.pars_latarum       = 0.18f;
-    f.unda_latarum       = 55.0f;
-    f.aetas_arborum      = 0.5f;
+    f.pars_latarum   = 0.18f;
+    f.unda_latarum   = 55.0f;
+    f.aetas_arborum  = 0.5f;
+    /* latarum fere dimidium acera, in silva interiore */
+    f.pars_acerum        = 0.5f;
     f.copia_saxorum      = 0.3f;
     f.scala_saxorum      = 1.0f;
     f.copia_harundinum   = 0.0f;
@@ -234,6 +236,8 @@ _formula_prati (vacuum)
     /* terra aperta: arbores sparsae fere latae et iuvenes */
     f.pars_latarum   = 0.75f;
     f.aetas_arborum  = 0.3f;
+    /* acer campi rarum inter betulas */
+    f.pars_acerum    = 0.2f;
     f.copia_saxorum  = 0.03f;
     f.copia_florum   = 0.45f;
     _colorem_ponere(f.colores.gramen, 150.0f, 186.0f, 88.0f);
@@ -252,9 +256,11 @@ _formula_luci (vacuum)
     f.copia_silvae   = 0.60f;
     f.limen_silvae   = -1.0f;
     f.scala_arborum  = 1.7f;
-    /* silva vetus: umbra densa, betula paene nulla */
-    f.pars_latarum   = 0.04f;
+    /* silva vetus: umbra densa; latae fere omnes acera (umbram
+     * ferunt), betula paene nulla */
+    f.pars_latarum   = 0.22f;
     f.aetas_arborum  = 0.85f;
+    f.pars_acerum    = 0.92f;
     f.copia_saxorum  = 0.10f;
     _colorem_ponere(f.colores.gramen, 78.0f, 118.0f, 66.0f);
     _colorem_ponere(f.colores.pratum, 92.0f, 124.0f, 70.0f);
@@ -286,11 +292,13 @@ _formula_uliginis (vacuum)
 {
     TerrenumFormula f = _formula_pineti();
 
-    f.elevatio           = -2.6f;
-    f.altitudo_collium   = 1.0f;
-    f.vis_graduum        = 0.0f;
-    f.copia_silvae       = 0.10f;
-    f.arbor              = TERRENUM_ARBOR_LATA;
+    f.elevatio          = -2.6f;
+    f.altitudo_collium  = 1.0f;
+    f.vis_graduum       = 0.0f;
+    f.copia_silvae      = 0.10f;
+    f.arbor             = TERRENUM_ARBOR_LATA;
+    /* solum madidum: acer saccharum non crescit */
+    f.pars_acerum        = 0.0f;
     f.copia_saxorum      = 0.0f;
     f.copia_harundinum   = 0.75f;
     f.fascia_harundinum  = 0.8f;
@@ -916,12 +924,13 @@ terrenum_res_cellae (
 
     constans TerrenumFormula* f;
 
-    res->genus  = TERRENUM_RES_NULLA;
-    res->x      = x;
-    res->z      = z;
-    res->scala  = 1.0f;
-    res->arbor  = TERRENUM_ARBOR_PINUS;
-    res->aetas  = 0.5f;
+    res->genus     = TERRENUM_RES_NULLA;
+    res->x         = x;
+    res->z         = z;
+    res->scala     = 1.0f;
+    res->arbor     = TERRENUM_ARBOR_PINUS;
+    res->aetas     = 0.5f;
+    res->apertura  = 0.5f;
 
     f = _formula_loci(regio, x, z);
     y = terrenum_altitudo(regio, x, z);
@@ -967,6 +976,29 @@ terrenum_res_cellae (
             si (_unitas(_miscere(h, VIII, IX)) < pars)
             {
                 res->arbor = TERRENUM_ARBOR_LATA;
+            }
+        }
+        {
+            /* apertura: densitas silvae loci inversa. ACER: pars
+             * latarum, in silva interiore plures quam in ora, in
+             * turmis propriis (campus lentus alius) */
+            f32 densitas = _gradus_lenis(0.15f, 0.6f,
+                _silva_formulae(regio, f, x, z));
+
+            res->apertura = 1.0f - densitas;
+            si (   res->arbor == TERRENUM_ARBOR_LATA
+                && f->pars_acerum > 0.0f)
+            {
+                f32 turma = _undae(x / 70.0f, z / 70.0f,
+                    regio->semen + 8000U, II);
+                f32 pars = f->pars_acerum
+                    * (0.45f + 0.75f * densitas)
+                    * 2.0f * _gradus_lenis(-0.4f, 0.4f, turma);
+
+                si (_unitas(_miscere(h, X, XI)) < pars)
+                {
+                    res->arbor = TERRENUM_ARBOR_ACER;
+                }
             }
         }
         {

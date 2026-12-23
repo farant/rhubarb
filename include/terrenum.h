@@ -53,7 +53,11 @@ enumeratio {
 /* genera arborum */
 enumeratio {
     TERRENUM_ARBOR_PINUS = 0,
-    TERRENUM_ARBOR_LATA           /* arbor foliis latis */
+    TERRENUM_ARBOR_LATA,          /* arbor foliis latis: betula, locum
+                                   * apertum prima occupat */
+    TERRENUM_ARBOR_ACER,          /* acer saccharum: folia lata, umbram
+                                   * fert, silvam interiorem tenet */
+    TERRENUM_ARBORES_NUMERUS
 };
 
 /* GENUS RUPIUM: fasciae praeruptae. Campus strepitus proprius; ubi
@@ -116,6 +120,9 @@ nomen structura {
     f32 pars_latarum;      /* 0 nulla .. 1 omnes */
     f32 unda_latarum;      /* longitudo undae turmarum */
     f32 aetas_arborum;     /* 0 iuvenes .. 1 veteres: aetas media */
+    f32 pars_acerum;       /* pars arborum LATARUM quae acera sunt:
+                            * in silva interiore plures, in ora
+                            * pauciores, in turmis */
     /* saxa */
     f32 copia_saxorum;
     f32 scala_saxorum;     /* 1 ordinaria */
@@ -180,6 +187,8 @@ nomen structura {
     i32 arbor;       /* TERRENUM_ARBOR_*, si genus ARBOR */
     f32 aetas;       /* si genus ARBOR: 0 iuvenis .. 1 vetus; arbores
                       * vicinae aetate similes (cohortes) */
+    f32 apertura;    /* si genus ARBOR: 0 in silva densa .. 1 in
+                      * aperto (forma arboris: silvae aut campi) */
 } TerrenumRes;
 
 /* regio plagae datae cum formula sua et plaga minore sua */

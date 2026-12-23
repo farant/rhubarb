@@ -72,6 +72,8 @@ nomen structura {
                 s32  geometria;     /* SINE_INDICE: nihil pingit */
                 s32* texturae;      /* statua->texturarum indices */
                 i32  texturarum;
+                i32  capacitas;     /* indices allocati: locus iterum
+                                     * usus eos servat */
 } Inscriptio;
 
 /* trunci umbratorum: structurae GENERATAE ex lib/umbratores (quid
@@ -309,11 +311,12 @@ _geometriam_tenere (
       StatuaPictrix* sp,
     constans Statua* s)
 {
-    Clavis  clavis = _clavis_geometriae(s);
-       f32* vertices;
-       s32  liber  = SINE_INDICE;
-       s32  k;
-       i32  v;
+            Clavis  clavis = _clavis_geometriae(s);
+    PiscinaNotatio  nota;
+               f32* vertices;
+               s32  liber  = SINE_INDICE;
+               s32  k;
+               i32  v;
 
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
     {
@@ -335,7 +338,10 @@ _geometriam_tenere (
     {
         redde SINE_INDICE;
     }
-    /* vertices intexti in memoria temporaria: machina eos copiat */
+    /* vertices intexti in memoria temporaria: machina eos copiat,
+     * deinde memoria redditur (aliter quaeque statua parata piscinam
+     * pictricis in perpetuum auget) */
+    nota     = piscina_notare(sp->piscina);
     vertices = (f32*)piscina_allocare_ordinatum(sp->piscina,
         (memoriae_index)s->verticum * VERTEX_OCTETI, VIII);
     si (!vertices)
@@ -352,6 +358,7 @@ _geometriam_tenere (
     sp->geometriae[liber].vertices = pictrix_copiam_creare(sp->pictrix,
         "statua: vertices", PICTRIX_COPIA_VERTICUM, vertices,
         s->verticum * VERTEX_OCTETI, FALSUM);
+    piscina_reficere(sp->piscina, nota);
     sp->geometriae[liber].indices = pictrix_copiam_creare(sp->pictrix,
         "statua: indices", PICTRIX_COPIA_INDICUM, s->indices,
         s->indicum * (i32)magnitudo(i32), FALSUM);
@@ -794,16 +801,28 @@ statua_pictrix_parare (
         redde FALSUM;
     }
     in = &sp->inscriptiones[locus];
-    memset(in, ZEPHYRUM, magnitudo(*in));
+    {
+        /* indices loci iterum usi servantur si sufficiunt */
+        s32* indices    = in->texturae;
+        i32  capacitas  = in->capacitas;
+
+        memset(in, ZEPHYRUM, magnitudo(*in));
+        si (!indices || capacitas < statua->texturarum + I)
+        {
+            capacitas = statua->texturarum + I;
+            capacitas = capacitas < VIII ? VIII : capacitas;
+            indices   = (s32*)piscina_allocare_ordinatum(sp->piscina,
+                (memoriae_index)capacitas * magnitudo(s32), VIII);
+        }
+        si (!indices)
+        {
+            redde FALSUM;
+        }
+        in->texturae   = indices;
+        in->capacitas  = capacitas;
+    }
     in->geometria   = SINE_INDICE;
     in->texturarum  = statua->texturarum;
-    in->texturae    = (s32*)piscina_allocare_ordinatum(sp->piscina,
-        ((memoriae_index)statua->texturarum + I) * magnitudo(s32),
-        VIII);
-    si (!in->texturae)
-    {
-        redde FALSUM;
-    }
     per (k = ZEPHYRUM; k < statua->texturarum; k++)
     {
         in->texturae[k] = SINE_INDICE;
@@ -871,7 +890,15 @@ statua_pictrix_dimittere (
     {
         _texturam_dimittere(sp, in->texturae[k]);
     }
-    memset(in, ZEPHYRUM, magnitudo(*in));
+    {
+        /* indices allocati loco manent: paratio proxima iis utitur */
+        s32* indices    = in->texturae;
+        i32  capacitas  = in->capacitas;
+
+        memset(in, ZEPHYRUM, magnitudo(*in));
+        in->texturae   = indices;
+        in->capacitas  = capacitas;
+    }
 }
 
 vacuum

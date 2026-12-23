@@ -391,3 +391,39 @@ Not done: the cone pines are still cones; the picture tool draws the
 old cone for a broad-leaf tree; season is fixed at summer; a tree does
 not know the slope or a neighbouring boulder; the cannon's landing
 query still uses a 0.2 trunk.
+
+## 2026-12-22 (night) - sugar maples in the endless terrain
+
+Fran: "great! yes, we can put maple in terrain whenever its ready".
+
+Terrain: a third tree kind `TERRENUM_ARBOR_ACER` and
+`TERRENUM_ARBORES_NUMERUS`. `TerrenumFormula.pars_acerum` is the share
+of BROAD-LEAF trees that are maples. A maple replaces a birch, never a
+pine: the number of broad-leaf trees and of trees does not change.
+The share is multiplied by local forest density (maple tolerates
+shade and holds the interior; birch keeps the edges) and by its own
+slow noise field (wave 70), so maples stand in groups. Numbers, mine:
+pine upland 0.5, open ground 0.2, old grove 0.92 with its broad-leaf
+share raised 0.04 -> 0.22, marsh 0 (sugar maple does not grow on wet
+ground).
+
+`TerrenumRes.apertura` (0 dense forest .. 1 open) is new for every
+tree: one minus the smoothed forest density at the spot.
+
+Chunk store: `terrenum_tesserae_arborum_gradus_ponere` splits a
+kind's forms into openness rows (forest first); the row comes from
+`apertura` with a small per-cell draw, the form within the row from
+age as before. `arbores_ponere` resets a kind to one row. The
+per-chunk tree list was only allocated when pine or birch had forms
+(found because no maple was placed in the first test run): now any
+kind.
+
+Walker: 16 maples at start (8 ages x forest / open-grown), trunk
+radius from `genitor_acer_mensurae`; 15 ms. Summer leaves only.
+
+The ground model's placeholder and the picture tool draw a maple as
+the old broad-leaf cone when no forms are set.
+
+Eight planted breakages on Windows, all caught. Not done: per-tree
+autumn colour (season is fixed), maples ignore slope and soil, the
+picture tool does not show the real trees.

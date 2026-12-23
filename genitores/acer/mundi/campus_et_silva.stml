@@ -1,0 +1,13 @@
+<mundus titulus="field tree and forest stand" latus="112" tumuli="1.2" semen="3" tempus="1">
+  <vacuum x="0" z="44" radius="4"/>
+  <res genitor="acer" x="-24" z="-6" obstaculum="0.8" forma="0">
+    <par titulus="aetas" valor="0.9"/>
+    <par titulus="apertura" valor="1"/>
+  </res>
+  <sparsio genitor="acer" numerus="30" formae="12" x="26" z="-8"
+           radius="24" spatium="6.5" semen="5" obstaculum="0.5"
+           forma="1">
+    <par titulus="aetas" valor="0.7" dispersio="0.25"/>
+    <par titulus="apertura" valor="0.1" dispersio="0.1"/>
+  </sparsio>
+</mundus>

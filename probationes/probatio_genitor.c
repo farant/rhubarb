@@ -14,6 +14,7 @@
 #include "genitor.h"
 #include "genitores.h"
 #include "genitor_betula.h"
+#include "genitor_acer.h"
 #include "genitor_lapis.h"
 #include "genitor_granitum.h"
 #include "genitor_saxum.h"
@@ -743,6 +744,249 @@ _sectio_betula (
     trina = genitor_gignere(g, &p, piscina);
     CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(trina, CORTEX),
         (s32)_triangula_materiae(aestas, CORTEX) * III);
+    piscina_destruere(piscina);
+}
+
+/* folia (materiae II et III): y minima et distantia maxima ab axe
+ * erecto per originem */
+interior vacuum
+_fines_foliorum (
+    constans Statua* s,
+                f32* imum,
+                f32* radius)
+{
+    i32 p;
+    i32 k;
+
+    *imum    = 1000.0f;
+    *radius  = 0.0f;
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        si (   s->partes[p].materia != FOLIA_CLARA
+            && s->partes[p].materia != FOLIA_OBSCURA)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < s->partes[p].indicum; k++)
+        {
+            constans f32* v = s->positiones
+                + s->indices[s->partes[p].index_primus + k] * III;
+                     f32 r = (f32)sqrt((f64)(v[ZEPHYRUM] * v[ZEPHYRUM]
+                         + v[II] * v[II]));
+
+            *imum    = v[I] < *imum ? v[I] : *imum;
+            *radius  = r > *radius ? r : *radius;
+        }
+    }
+}
+
+/* pixela texturae primae quorum canalis ruber sub limite est */
+interior i32
+_pixela_obscura (
+    constans Statua* s,
+                i32  limes)
+{
+    constans Imago* imago    = &s->texturae[ZEPHYRUM];
+               i32  numerus  = ZEPHYRUM;
+               i32  k;
+
+    per (k = ZEPHYRUM; k < imago->latitudo * imago->altitudo; k++)
+    {
+        numerus += (i32)imago->pixela[k * IV] < limes ? I : ZEPHYRUM;
+    }
+    redde numerus;
+}
+
+/* acer: materiae ordine eodem ac betulae (cortex, virgae, folia
+ * exteriora, folia interiora) */
+interior vacuum
+_sectio_acer (
+    CredoContextus* c)
+{
+       constans Genitor* g        = genitor_acer();
+                Piscina* piscina  = _piscina();
+         GenitorPetitio  p;
+    GenitorAcerMensurae  m;
+    GenitorAcerMensurae  alia_m;
+                 Statua* aestas;
+                 Statua* iterum;
+                 Statua* alia;
+                 Statua* hiems;
+                 Statua* autumnus;
+                 Statua* ver;
+                    s32  aetas     = genitor_parametrum_invenire(g,
+                        "aetas");
+                    s32 apertura  = genitor_parametrum_invenire(g,
+                        "apertura");
+                    s32 color     = genitor_parametrum_invenire(g,
+                        "color_autumni");
+                    s32 laminae   = genitor_parametrum_invenire(g,
+                        "laminae");
+                    s32 scala     = genitor_parametrum_invenire(g,
+                        "altitudo");
+                    f32 imum;
+                    f32 radius;
+                    f32 radius_silvae;
+                    f32 viride_aureum;
+
+    (vacuum)c;
+    CREDO_VERUM (genitores_invenire("acer") == g);
+    CREDO_VERUM (aetas >= ZEPHYRUM && apertura >= ZEPHYRUM
+        && color >= ZEPHYRUM && laminae >= ZEPHYRUM
+        && scala >= ZEPHYRUM);
+
+    CREDO_GRADUS("mensurae: aetas et apertura");
+    genitor_petitio_ordinaria(g, &p);
+    genitor_acer_mensurae(NIHIL, &m);
+    genitor_acer_mensurae(&p, NIHIL);
+    genitor_acer_mensurae(&p, &m);
+    CREDO_VERUM (m.altitudo > 10.0f && m.altitudo < 20.0f);
+    CREDO_VERUM (m.coma_initium > 0.15f * m.altitudo
+        && m.coma_initium < 0.6f * m.altitudo);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, aetas, 0.0f));
+    genitor_acer_mensurae(&p, &alia_m);
+    CREDO_VERUM (alia_m.altitudo < m.altitudo * 0.6f);
+    CREDO_VERUM (alia_m.radius_trunci < m.radius_trunci * 0.5f);
+    CREDO_VERUM (alia_m.coma_radius < m.coma_radius * 0.6f);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, aetas, 1.0f));
+    genitor_acer_mensurae(&p, &alia_m);
+    CREDO_VERUM (alia_m.altitudo > m.altitudo * 1.15f);
+    CREDO_VERUM (alia_m.radius_trunci > m.radius_trunci * 1.4f);
+    genitor_petitio_ordinaria(g, &p);
+    /* arbor campi: brevior, crassior, coma latior et inferior */
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, apertura, 1.0f));
+    genitor_acer_mensurae(&p, &alia_m);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, apertura, 0.0f));
+    genitor_acer_mensurae(&p, &m);
+    CREDO_VERUM (alia_m.altitudo < m.altitudo);
+    CREDO_VERUM (alia_m.radius_trunci > m.radius_trunci);
+    CREDO_VERUM (alia_m.coma_radius > m.coma_radius * 1.1f);
+    CREDO_VERUM (alia_m.coma_initium / alia_m.altitudo
+        < m.coma_initium / m.altitudo - 0.1f);
+    /* scala altitudinis */
+    genitor_petitio_ordinaria(g, &p);
+    genitor_acer_mensurae(&p, &m);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, scala, 1.4f));
+    genitor_acer_mensurae(&p, &alia_m);
+    CREDO_F32_PROXIMUS (alia_m.altitudo, m.altitudo * 1.4f, 0.01f);
+
+    CREDO_GRADUS("statua: determinata, in mensuris suis");
+    genitor_petitio_ordinaria(g, &p);
+    p.semen  = XI;
+    genitor_acer_mensurae(&p, &m);
+    aestas = genitor_gignere(g, &p, piscina);
+    iterum = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (aestas != NIHIL && iterum != NIHIL);
+    CREDO_VERUM (_statuae_aequales(aestas, iterum));
+    CREDO_VERUM (aestas->unitates_mundi);
+    CREDO_AEQUALIS_S32 ((s32)aestas->materiarum, IV);
+    CREDO_AEQUALIS_S32 ((s32)aestas->texturarum, I);
+    CREDO_AEQUALIS_S32 (aestas->materiae[CORTEX].textura, ZEPHYRUM);
+    CREDO_VERUM (_folia(aestas) > CCC);
+    CREDO_VERUM (aestas->indicum / III < MMM + M);
+    /* cortex (truncus et rami) circa apicem, non multo supra; folia
+     * quoque */
+    CREDO_VERUM (_summum_materiae(aestas, CORTEX)
+        < m.altitudo * 1.08f);
+    CREDO_VERUM (_summum_materiae(aestas, CORTEX)
+        > m.altitudo * 0.85f);
+    CREDO_VERUM (_summum_materiae(aestas, FOLIA_CLARA)
+        > m.altitudo * 0.9f);
+    CREDO_VERUM (_summum_materiae(aestas, FOLIA_CLARA)
+        < m.altitudo * 1.12f);
+    CREDO_VERUM (_imum(aestas) < 0.0f);
+    CREDO_VERUM (_imum(aestas) > -0.5f);
+    /* coma: non sub initio suo (minus glebam), circa lineam suam */
+    _fines_foliorum(aestas, &imum, &radius);
+    CREDO_VERUM (imum > m.coma_initium - 0.6f * m.coma_radius);
+    CREDO_VERUM (radius > m.coma_radius * 0.75f);
+    CREDO_VERUM (radius < m.coma_radius * 1.45f);
+
+    CREDO_GRADUS("semen aliud: arbor alia");
+    p.semen  = XII;
+    alia     = genitor_gignere(g, &p, piscina);
+    CREDO_FALSUM (_statuae_aequales(aestas, alia));
+    p.semen = XI;
+
+    CREDO_GRADUS("hiems nuda, lignum idem");
+    p.tempus_anni  = GENITOR_HIEMS;
+    hiems          = genitor_gignere(g, &p, piscina);
+    CREDO_AEQUALIS_S32 ((s32)_folia(hiems), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(hiems, CORTEX),
+        (s32)_triangula_materiae(aestas, CORTEX));
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(hiems, VIRGAE),
+        (s32)_triangula_materiae(aestas, VIRGAE));
+    CREDO_VERUM (_triangula_materiae(hiems, VIRGAE) > XX);
+    CREDO_F32_PROXIMUS (_summum_materiae(hiems, VIRGAE),
+        _summum_materiae(aestas, VIRGAE), 0.0001f);
+    CREDO_F32_PROXIMUS (_summum_materiae(hiems, CORTEX),
+        _summum_materiae(aestas, CORTEX), 0.0001f);
+
+    CREDO_GRADUS("autumnus: pars lapsa, color ex parametro");
+    p.tempus_anni  = GENITOR_AUTUMNUS;
+    autumnus       = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_folia(autumnus) < _folia(aestas));
+    CREDO_VERUM (_folia(autumnus) > _folia(aestas) / II);
+    CREDO_VERUM (autumnus->materiae[FOLIA_CLARA].color[ZEPHYRUM]
+        > autumnus->materiae[FOLIA_CLARA].color[I]);
+    CREDO_VERUM (aestas->materiae[FOLIA_CLARA].color[I]
+        > aestas->materiae[FOLIA_CLARA].color[ZEPHYRUM]);
+    /* exteriora rubriora quam interiora (viride minus) */
+    CREDO_VERUM (autumnus->materiae[FOLIA_CLARA].color[I]
+        < autumnus->materiae[FOLIA_OBSCURA].color[I]);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, color, 0.0f));
+    alia           = genitor_gignere(g, &p, piscina);
+    viride_aureum  = alia->materiae[FOLIA_OBSCURA].color[I];
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, color, 1.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (alia->materiae[FOLIA_OBSCURA].color[I]
+        < viride_aureum * 0.7f);
+    /* color figuram non mutat */
+    CREDO_AEQUALIS_S32 ((s32)alia->indicum, (s32)autumnus->indicum);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, color, 0.5f));
+
+    CREDO_GRADUS("ver: folia minora");
+    p.tempus_anni  = GENITOR_VER;
+    ver            = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_folia(ver) > ZEPHYRUM);
+    CREDO_VERUM (_area_media(ver, FOLIA_CLARA)
+        < _area_media(aestas, FOLIA_CLARA) * 0.75f);
+    p.tempus_anni = GENITOR_AESTAS;
+
+    CREDO_GRADUS("aetas: plures rami; apertura: coma latior");
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, aetas, 1.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_triangula_materiae(alia, CORTEX)
+        > _triangula_materiae(aestas, CORTEX));
+    CREDO_VERUM (_summum_materiae(alia, CORTEX)
+        > _summum_materiae(aestas, CORTEX) + 2.0f);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, aetas, 0.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (alia != NIHIL && _folia(alia) > C);
+    genitor_petitio_ordinaria(g, &p);
+    p.semen = XI;
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, apertura, 0.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    _fines_foliorum(alia, &imum, &radius_silvae);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, apertura, 1.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    _fines_foliorum(alia, &imum, &radius);
+    CREDO_VERUM (radius > radius_silvae * 1.15f);
+
+    CREDO_GRADUS("cortex: laminae ex parametro et aetate");
+    genitor_petitio_ordinaria(g, &p);
+    p.semen = XI;
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, laminae, 0.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_AEQUALIS_S32 ((s32)_pixela_obscura(alia, C), ZEPHYRUM);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, laminae, 1.0f));
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, aetas, 1.0f));
+    alia = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_pixela_obscura(alia, C) > D);
+    CREDO_VERUM (genitor_valorem_ponere(g, &p, aetas, 0.0f));
+    iterum = genitor_gignere(g, &p, piscina);
+    CREDO_VERUM (_pixela_obscura(iterum, C)
+        < _pixela_obscura(alia, C) / IV);
     piscina_destruere(piscina);
 }
 
@@ -2938,6 +3182,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "acer", _sectio_acer, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "familia", _sectio_familia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "granitum", _sectio_granitum, NIHIL, NIHIL, NIHIL, NIHIL },

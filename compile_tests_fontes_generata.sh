@@ -193,6 +193,7 @@ declare -a SOURCE_FILES=(
     "lib/gabc_pictura.c"
     "lib/gabc_visus.c"
     "lib/genitor.c"
+    "lib/genitor_acer.c"
     "lib/genitor_betula.c"
     "lib/genitor_cautes.c"
     "lib/genitor_electa.c"

@@ -1,0 +1,10 @@
+<mundus titulus="autumn sugar bush" latus="96" tumuli="1.8" semen="7" tempus="2">
+  <vacuum x="0" z="38" radius="5"/>
+  <sparsio genitor="acer" numerus="30" formae="16" x="0" z="-14"
+           radius="32" spatium="8" semen="9" obstaculum="0.5"
+           forma="1">
+    <par titulus="aetas" valor="0.65" dispersio="0.3"/>
+    <par titulus="apertura" valor="0.45" dispersio="0.25"/>
+    <par titulus="color_autumni" valor="0.5" dispersio="0.4"/>
+  </sparsio>
+</mundus>

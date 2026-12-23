@@ -106,4 +106,16 @@
       solid in the walk table with the radius given per form.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio>How do I give forest trees and open-grown trees different shapes?</quaestio>
+    <responsum symbolum="terrenum_tesserae_arborum_gradus_ponere" via="tools/ambulator.c">Give
+      the forms in rows: all forest-grown forms young to old, then
+      all open-grown forms young to old, with
+      terrenum_tesserae_arbores_ponere. Then call
+      terrenum_tesserae_arborum_gradus_ponere(t, genus, 2). Each
+      tree takes its row from how open its spot is
+      (TerrenumRes.apertura) and its form within the row from its
+      age. The number of forms must divide by the number of rows.</responsum>
+  </interrogatio>
+
 </interrogationes>

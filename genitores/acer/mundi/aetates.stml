@@ -1,0 +1,9 @@
+<mundus titulus="row: sapling to old" latus="112" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="46" radius="3"/>
+  <res genitor="acer" x="-40" z="0" obstaculum="0.2" forma="0"><par titulus="aetas" valor="0"/></res>
+  <res genitor="acer" x="-26" z="0" obstaculum="0.3" forma="1"><par titulus="aetas" valor="0.2"/></res>
+  <res genitor="acer" x="-11" z="0" obstaculum="0.4" forma="2"><par titulus="aetas" valor="0.4"/></res>
+  <res genitor="acer" x="5" z="0" obstaculum="0.5" forma="3"><par titulus="aetas" valor="0.6"/></res>
+  <res genitor="acer" x="22" z="0" obstaculum="0.6" forma="4"><par titulus="aetas" valor="0.8"/></res>
+  <res genitor="acer" x="40" z="0" obstaculum="0.7" forma="5"><par titulus="aetas" valor="1"/></res>
+</mundus>

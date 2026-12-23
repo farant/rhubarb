@@ -559,3 +559,37 @@ drawn (two draw calls, pixels painted).
 
 Lesson: a limit raised by editing one number - look for where the
 index is packed.
+
+## 2026-12-22 (night) - memory leak: every prepared model left its vertex copy in the renderer's arena
+
+Fran, after wandering the endless terrain for about 11 minutes: "can
+you look at memory usage of walker right now". Measured on his
+running walker: 1.0 GB in memory rising to 1.5 GB over four minutes
+(2.0 GB committed), against about 410 MB for a fresh run standing
+still.
+
+Cause, found by reading: `_geometriam_tenere` builds the interleaved
+vertex array "in temporary memory" and hands it to the backend, which
+copies it. The temporary memory was the renderer's own long-lived
+arena and was never given back, so each model prepared cost
+vertices x 20 bytes for ever. In the endless world every ground chunk
+and every rock cladding mesh is a new model. A second, small one:
+each prepare allocated a fresh texture-index list for its slot.
+
+Fix: `piscina_notare` before the vertex array, `piscina_reficere`
+right after the backend has copied it (nothing else is allocated from
+the arena in between). A slot keeps its texture-index list across
+release and reuse (`Inscriptio.capacitas`).
+
+Measured (Windows /O2, seed 7, -vestita, new walker option `-iter 20`:
+the chunk centre travels east at 20 units a second with no keys; 170
+seconds, about 3,400 units, 1,276 chunks built and 1,144 released):
+- without the fix: 306 -> 918 MB in memory, 569 -> 1356 MB committed
+- with the fix:    310 -> 522 MB in memory, 640 -> 866 MB committed
+The fixed run still ends higher than it starts. Samples swing by
+100 MB with what is in view, so one run does not say whether a
+smaller leak remains. NOT settled.
+
+Test: probatio_statua_pictrix prepares and releases one model 200
+times and requires the arena's use to be unchanged. Two planted
+breakages (no restore; slot list dropped on release) both caught.

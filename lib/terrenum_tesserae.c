@@ -12,7 +12,7 @@
 #define FACIES  XXXII
 #define PISCINA_TESSERAE  ((memoriae_index)DXII * MXXIV)
 
-#define ARBORUM_GENERA  II    /* TERRENUM_ARBOR_* */
+#define ARBORUM_GENERA  TERRENUM_ARBORES_NUMERUS
 #define ARBORES_TESSERAE  CCLVI
 
 /* forma saxi (terrenum_tesserae_saxa_ponere) */
@@ -86,6 +86,8 @@ structura TerrenumTesserae {
                    SaxiForma arbores[ARBORUM_GENERA]
                        [TERRENUM_TESSERAE_ARBORES_MAXIMAE];
                          i32 arborum[ARBORUM_GENERA];
+    /* gradus aperturae per genus (I: aetas sola formam eligit) */
+                         i32 arborum_gradus[ARBORUM_GENERA];
     /* ordo operum molium (NIHIL: in vocatu ipso) et quot simul */
                     Opifices* opifices;
                          i32  operum_limes;
@@ -318,6 +320,21 @@ _molem_in_gressum (
 #define ARBORIS_SCALA_AUCTA   0.24f
 #define ARBORIS_SEPULTURA     0.08f
 
+/* summa formarum arborum omnium generum */
+interior i32
+_formae_arborum (
+    constans TerrenumTesserae* t)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ARBORUM_GENERA; k++)
+    {
+        summa += t->arborum[k];
+    }
+    redde summa;
+}
+
 interior vacuum
 _arborem_locare (
     constans TerrenumTesserae* t,
@@ -331,7 +348,9 @@ _arborem_locare (
                       i32 h = (i32)cx * 83492791u
                           ^ (i32)c_z * 73856093u
                           ^ t->regio.semen * 19349663u;
-                      i32 formae = t->arborum[res->arbor];
+                      i32 gradus = t->arborum_gradus[res->arbor];
+                      i32 formae;
+                      s32 gradus_electus;
                       f32 gyrus;
                       f32 locus;
                       f32 scala;
@@ -340,12 +359,24 @@ _arborem_locare (
     h ^= h >> XIII;
     h *= 0x5bd1e995u;
     h ^= h >> XV;
+    /* formae per gradus aperturae dispositae (silva primum), in
+     * quoque gradu ordine aetatis; numerus per gradum non divisus:
+     * gradus unus */
+    gradus = gradus < I || t->arborum[res->arbor] % gradus != ZEPHYRUM
+        ? I : gradus;
+    formae = t->arborum[res->arbor] / gradus;
+    gradus_electus = (s32)floor((f64)(res->apertura * (f32)gradus
+        + ((f32)((h >> XVI) & 0xFFu) / 255.0f - 0.5f) * 0.3f));
+    gradus_electus = gradus_electus < ZEPHYRUM ? ZEPHYRUM
+        : (gradus_electus > (s32)gradus - I ? (s32)gradus - I
+            : gradus_electus);
     /* aetas formam eligit, sors unam vicinam admittit */
     locus = res->aetas * (f32)(formae - I)
         + ((f32)(h & 0xFFu) / 255.0f - 0.5f) * 1.6f;
     index = (s32)floor((f64)(locus + 0.5f));
     index = index < ZEPHYRUM ? ZEPHYRUM
         : (index > (s32)formae - I ? (s32)formae - I : index);
+    index += gradus_electus * (s32)formae;
     exitus->forma = res->arbor * TERRENUM_TESSERAE_ARBORES_MAXIMAE
         + (i32)index;
     gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
@@ -618,7 +649,7 @@ _struere (
         q->saxa = (SaxumLocatum*)piscina_allocare(q->piscina,
             (memoriae_index)SAXA_TESSERAE * magnitudo(SaxumLocatum));
     }
-    si (t->arborum[ZEPHYRUM] + t->arborum[I] > ZEPHYRUM)
+    si (_formae_arborum(t) > ZEPHYRUM)
     {
         q->arbores = (SaxumLocatum*)piscina_allocare(q->piscina,
             (memoriae_index)ARBORES_TESSERAE * magnitudo(SaxumLocatum));
@@ -626,7 +657,7 @@ _struere (
     si (   !q->statua || !q->genera || !q->altitudines || !q->fundi
         || !q->scandibilia || !q->matrices || !q->sphaerae
         || (t->formarum > ZEPHYRUM && !q->saxa)
-        || (t->arborum[ZEPHYRUM] + t->arborum[I] > ZEPHYRUM
+        || (_formae_arborum(t) > ZEPHYRUM
             && !q->arbores))
     {
         piscina_destruere(q->piscina);
@@ -1477,12 +1508,29 @@ terrenum_tesserae_arbores_ponere (
         statua_positura(s, -I, 0.0f, f->matrices);
         accepta++;
     }
-    t->arborum[genus] = accepta;
+    t->arborum[genus]         = accepta;
+    t->arborum_gradus[genus]  = I;
     si (accepta > ZEPHYRUM)
     {
         t->regio.arbores_omissae |= (i32)I << genus;
     }
     redde accepta;
+}
+
+b32
+terrenum_tesserae_arborum_gradus_ponere (
+    TerrenumTesserae* t,
+                 i32  genus,
+                 i32  gradus)
+{
+    si (   !t || genus >= ARBORUM_GENERA || gradus < I
+        || t->arborum[genus]          == ZEPHYRUM
+        || t->arborum[genus] % gradus != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    t->arborum_gradus[genus] = gradus;
+    redde VERUM;
 }
 
 i32

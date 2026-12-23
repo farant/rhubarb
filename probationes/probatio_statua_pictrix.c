@@ -937,6 +937,22 @@ _sectio_praeparatio (
     CREDO_NIHIL(statua_pictrix_creare(c->piscina, s.pictrix,
         ZEPHYRUM));
     CREDO_NIHIL(statua_pictrix_creare(NIHIL, s.pictrix, X));
+    /* MEMORIA: statua parata et dimissa piscinam pictricis non auget
+     * (mundus infinitus tesseras sine fine parat et dimittit) */
+    {
+        memoriae_index ante;
+                   i32 iteratio;
+
+        CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+        statua_pictrix_dimittere(s.sp, a);
+        ante = piscina_summa_usus(c->piscina);
+        per (iteratio = ZEPHYRUM; iteratio < CC; iteratio++)
+        {
+            CREDO_NECESSE(statua_pictrix_parare(s.sp, a));
+            statua_pictrix_dimittere(s.sp, a);
+        }
+        CREDO_VERUM(piscina_summa_usus(c->piscina) == ante);
+    }
     CREDO_VERUM(statua_pictrix_parare(s.sp, a));
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, ALBUM));
     pravus         = o;
