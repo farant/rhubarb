@@ -718,3 +718,16 @@ tone shader to the linear light before the curve, through the spare
 y of the tone block (no layout change). The walker fades it in with
 the focus pull (0.55 at full pull). Fran: "a light vignette sort of
 overlay when we pull focus".
+
+## 2026-12-23 — grass material and shader
+
+StatuaMateria.herbosa (0 = not grass; otherwise the side length of
+the ground texture in world units). In the lit path such a part is
+drawn with a fourth pipeline family, "herbosi"
+(lib/umbratores/herbosus.umbrator): colour from the material's
+texture read by the vertex's x z in the model, shaded root to tip by
+uv.y, varied by uv.x; lit as an upward-facing surface; one shadow
+lookup. The shadow pass skips herbosa parts. The flat path draws them
+as ordinary parts. sol_attingit moved out of lucidus.umbrator into
+lib/umbratores/umbra.umbrator so both shaders include it. Twelve
+scene pipelines now (was nine). Spec: project-specs/gramen-spec.md.

@@ -1,0 +1,37 @@
+/* herbosus.umbrator - GRAMEN (project-specs/gramen-spec.md): laminae
+ * ut facies SURSUM spectans illuminantur (lamina vera, dum vertitur,
+ * micat; pratum ut superficies una legitur). Color ex textura SOLI
+ * tesserae sub lamina (locus in statua = locus in mundo; latus
+ * texturae in propria.tabulae.z), a radice obscura ad apicem clarum
+ * (uv.y), cum variatione caespitis (uv.x). Umbram accipit, non
+ * iacit. */
+
+includere "communis.umbrator"
+includere "umbra.umbrator"
+
+f3 in_lucem (f3 c)
+{
+    redde misce(c / 12.92,
+        potentia(maximum((c + 0.055) / 1.055, 0.0001), 2.4),
+        limen(0.04045, c));
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f2  t = v.situs.xz / maximum(propria.tabulae.z, 0.0001);
+    f3  sursum = quadrum.sursum.xyz;
+    f32 incidentia = maximum(scalare(sursum, quadrum.lux.xyz), 0.0);
+    f3  albedo;
+    f3  directa;
+
+    t = t - pavimentum(t);
+    albedo = in_lucem(lege_gradu(imago, proximus, t, 0.0).rgb)
+        * propria.color.rgb * misce(0.50, 1.30, v.uv.y)
+        * (0.88 + 0.24 * v.uv.x);
+    directa = quadrum.sol.rgb * incidentia;
+    si (incidentia > 0.0)
+    {
+        directa *= sol_attingit(v.oculi, sursum, incidentia);
+    }
+    redde f4(albedo * (directa + quadrum.caelum.rgb), 1.0);
+}

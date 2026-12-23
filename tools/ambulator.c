@@ -11,7 +11,8 @@
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
- *              [-operarii N] [-oves N] [-acies N]]
+ *              [-operarii N] [-oves N] [-acies N]
+ *              [-gramen N] [-gramen-densitas N]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -157,6 +158,7 @@
 #include "provenientia.h"
 #include "opifices.h"
 #include "grex.h"
+#include "gramen.h"
 #include "statua_glb.h"
 #include "statuae_repositorium.h"
 #include <math.h>
@@ -206,7 +208,7 @@
 #define BETULARUM_FORMAE     X
 #define ACERUM_AETATES       VIII   /* per gradum aperturae */
 #define ACERUM_GRADUS        II     /* silvae, campi */
-#define LOCATAE_MAXIMAE      (II * TERRENUM_TESSERAE_MAXIMAE + XXXII \
+#define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + SAXA_LOCATA_MAXIMA \
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA)
@@ -256,6 +258,10 @@ nomen structura {
     constans character* ficta;      /* -ficta: series aut NIHIL */
                    s64  oves;        /* -oves: 0 nullae, I greges
                                      * ordinarii, II densi (mensura) */
+                   s64 gramen;      /* -gramen: radius in tesseris,
+                                     * 0 nullum */
+                   s64 gramen_densitas; /* caespites per unitatem
+                                     * quadratam; 0 ordinaria */
                    b32 visus_liber;
                    s64 terrenum;        /* semen; -1 = nullum */
                    s64 radius;
@@ -412,7 +418,8 @@ usum_imprimere (vacuum)
         "                [-liber]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
-        "                 [-operarii N] [-oves N] [-acies N]]\n"
+        "                 [-operarii N] [-oves N] [-acies N]\n"
+        "                 [-gramen N] [-gramen-densitas N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
@@ -1338,6 +1345,17 @@ _terrenum_parare (
     _oves_parare(cursus, optiones, &regio);
     terrenum_tesserae_vestitum_ponere(cursus->tesserae,
         optiones->vestita);
+    si (optiones->gramen > ZEPHYRUM)
+    {
+        GramenMores mores = gramen_mores_ordinarii();
+
+        si (optiones->gramen_densitas > ZEPHYRUM)
+        {
+            mores.densitas = (f32)optiones->gramen_densitas;
+        }
+        (vacuum)terrenum_tesserae_gramen_ponere(cursus->tesserae,
+            &mores, (i32)optiones->gramen);
+    }
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
         (f32)optiones->initium_x, (f32)optiones->initium_z, IX);
     solum = terrenum_tesserae_solum(cursus->tesserae);
@@ -2503,6 +2521,14 @@ _terrenum_notare (
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
     }
+    si (cursus->tesserae && n.herbosae > ZEPHYRUM)
+    {
+        sprintf(linea, "gramen: tesserae herbosae %u, triangula %u",
+            (insignatus integer)n.herbosae,
+            (insignatus integer)n.graminis_triangula);
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
     si (cursus->moles_structae > ZEPHYRUM)
     {
         sprintf(linea, "rupes vestitae: tesserae cum mole %u; moles"
@@ -2592,6 +2618,8 @@ _scaenam_pingere (
             cursus->locatae, TERRENUM_TESSERAE_MAXIMAE);
 
         n += terrenum_tesserae_moles_locatas(cursus->tesserae,
+            cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
+        n += terrenum_tesserae_gramen_locatas(cursus->tesserae,
             cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
         k = terrenum_tesserae_saxa_locatas(cursus->tesserae,
             cursus->locatae + n, SAXA_LOCATA_MAXIMA);
@@ -3265,6 +3293,7 @@ _optiones_legere (
     optiones->radius         = TERRENI_RADIUS;
     optiones->operarii       = -I;
     optiones->oves           = I;
+    optiones->gramen         = II;
     optiones->acies          = ACIES_EXEMPLAR;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
@@ -3386,6 +3415,16 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, ACIES_MODI - I,
                 &optiones->acies);
+        }
+        alioquin si (strcmp(argv[k], "-gramen") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, V,
+                &optiones->gramen);
+        }
+        alioquin si (strcmp(argv[k], "-gramen-densitas") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XVI,
+                &optiones->gramen_densitas);
         }
         alioquin si (strcmp(argv[k], "-oves") == ZEPHYRUM)
         {

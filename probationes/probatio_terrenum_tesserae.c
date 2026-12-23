@@ -1810,6 +1810,172 @@ _sectio_arbores (
     piscina_destruere(piscina);
 }
 
+
+    /* ==================================================
+     * GRAMEN: statua tertia circa mediam
+     * ================================================== */
+
+interior vacuum
+_sectio_gramen (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae gramen",
+        (memoriae_index)IV * MXXIV * MXXIV);
+       TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumTesserae* t = terrenum_tesserae_creare(&r, III, I,
+        piscina);
+    TerrenumTesseraeNumeri n;
+               GramenMores mores = gramen_mores_ordinarii();
+               GramenMores prava;
+                   Auditor auditor;
+              StatuaLocata locatae[XVI];
+                       i32 numerus;
+                       i32 herbosae;
+                       i32 triangula;
+                       i32 auditae;
+                       i32 k;
+                       i32 extra  = ZEPHYRUM;
+                       s32 tx     = terrenum_tesserae_index(-44.0f);
+
+    (vacuum)c;
+    CREDO_VERUM (t != NIHIL);
+    si (!t)
+    {
+        piscina_destruere(piscina);
+        redde;
+    }
+    memset(&auditor, ZEPHYRUM, magnitudo(auditor));
+    terrenum_tesserae_dimissionem_ponere(t, _dimissio, &auditor);
+
+    CREDO_GRADUS ("argumenta; sine gramine nihil struitur");
+    CREDO_FALSUM (terrenum_tesserae_gramen_ponere(NIHIL, &mores, I));
+    prava           = mores;
+    prava.densitas  = 99.0f;
+    CREDO_FALSUM (terrenum_tesserae_gramen_ponere(t, &prava, I));
+    prava          = mores;
+    prava.laminae  = ZEPHYRUM;
+    CREDO_FALSUM (terrenum_tesserae_gramen_ponere(t, &prava, I));
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_gramen_locatas(NIHIL,
+        locatae, XVI), ZEPHYRUM);
+    (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    }
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.vivae, XLIX);
+    CREDO_AEQUALIS_I32 (n.herbosae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_gramen_locatas(t, locatae,
+        XVI), ZEPHYRUM);
+
+    CREDO_GRADUS ("radius I: una per vocatum, summum IX circa mediam");
+    CREDO_VERUM (terrenum_tesserae_gramen_ponere(t, &mores, I));
+    (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_MINOR_AUT_AEQUALIS_I32 (n.herbosae, I);
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    }
+    terrenum_tesserae_numeri(t, &n);
+    herbosae = n.herbosae;
+    imprimere("    herbosae %u, triangula %u\n", n.herbosae,
+        n.graminis_triangula);
+    CREDO_MAIOR_I32 (herbosae, II);
+    CREDO_MINOR_AUT_AEQUALIS_I32 (herbosae, IX);
+    numerus = terrenum_tesserae_gramen_locatas(t, locatae, XVI);
+    CREDO_AEQUALIS_I32 (numerus, herbosae);
+    triangula = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans Statua* s = locatae[k].statua;
+
+        CREDO_VERUM (s && locatae[k].matrices && locatae[k].sphaerae);
+        si (!s)
+        {
+            perge;
+        }
+        triangula += s->indicum / III;
+        si (   s->materiarum                 != I
+            || s->materiae[ZEPHYRUM].herbosa != LATUS
+            || !s->texturae[ZEPHYRUM].pixela
+            || s->positiones[ZEPHYRUM] < (f32)(tx - I) * LATUS - 0.5f
+            || s->positiones[ZEPHYRUM] > (f32)(tx + II) * LATUS + 0.5f)
+        {
+            extra++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (extra, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (triangula, n.graminis_triangula);
+    /* capacitas minor: non plus scribitur */
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_gramen_locatas(t, locatae,
+        II), II);
+    /* iterum eodem loco: nihil novi, nihil dimissum */
+    (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.herbosae, herbosae);
+    CREDO_AEQUALIS_I32 (auditor.auditae, ZEPHYRUM);
+
+    /* gramen intra radium + I manet (ut tesserae soli): quattuor
+     * tesserae ultra omne vetus ultra id ponunt */
+    CREDO_GRADUS ("quattuor tesserae ultra: gramen vetus dimittitur");
+    (vacuum)terrenum_tesserae_curare(t, -44.0f + 4.0f * LATUS, 25.0f,
+        C);
+    terrenum_tesserae_numeri(t, &n);
+    /* XXI tesserae soli (tres columnae) et omne gramen vetus */
+    CREDO_AEQUALIS_I32 (n.dimissae, XXI);
+    CREDO_AEQUALIS_I32 (auditor.auditae, XXI + herbosae);
+    CREDO_AEQUALIS_I32 (auditor.sine_statua, ZEPHYRUM);
+    CREDO_MINOR_AUT_AEQUALIS_I32 (n.herbosae, I);
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -44.0f + 4.0f * LATUS,
+            25.0f, C);
+    }
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_MAIOR_I32 (n.herbosae, ZEPHYRUM);
+    CREDO_MINOR_AUT_AEQUALIS_I32 (n.herbosae, IX);
+    numerus = terrenum_tesserae_gramen_locatas(t, locatae, XVI);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        CREDO_VERUM (locatae[k].statua->positiones[ZEPHYRUM]
+            > (f32)(tx + III) * LATUS - 0.5f);
+    }
+
+    CREDO_GRADUS ("gramen sublatum: omnia dimissa, solum manet");
+    herbosae  = n.herbosae;
+    auditae   = auditor.auditae;
+    CREDO_VERUM (terrenum_tesserae_gramen_ponere(t, NIHIL, I));
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.herbosae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (n.graminis_triangula, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (auditor.auditae, auditae + herbosae);
+    /* XLIX et columna una intra radium + I */
+    CREDO_AEQUALIS_I32 (n.vivae, LVI);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_gramen_locatas(t, locatae,
+        XVI), ZEPHYRUM);
+    (vacuum)terrenum_tesserae_curare(t, -44.0f + 4.0f * LATUS, 25.0f,
+        C);
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.herbosae, ZEPHYRUM);
+
+    CREDO_GRADUS ("destructio gramen vivum quoque dimittit");
+    CREDO_VERUM (terrenum_tesserae_gramen_ponere(t, &mores, IX));
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -44.0f + 4.0f * LATUS,
+            25.0f, C);
+    }
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_MAIOR_I32 (n.herbosae, ZEPHYRUM);
+    CREDO_MINOR_AUT_AEQUALIS_I32 (n.herbosae, IV);
+    auditae = auditor.auditae;
+    terrenum_tesserae_destruere(t);
+    CREDO_AEQUALIS_I32 (auditor.auditae, auditae + LVI + n.herbosae);
+    CREDO_AEQUALIS_I32 (auditor.sine_statua, ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "indicem", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "structionem", _sectio_struere, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1821,6 +1987,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "opifices", _sectio_opifices, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

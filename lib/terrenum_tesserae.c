@@ -59,6 +59,13 @@ nomen structura {
                    i32  arborum;
     /* opus molis in ordine operum (0 = nullum) */
        OpificisTessera moles_opus;
+    /* gramen (gramen.h): statua tertia in piscina SUA */
+                   b32  gramen_tentatum;
+               Piscina* gramen_piscina;
+                Statua* gramen;
+    StereometriaMatrix* gramen_matrices;
+         StatuaSphaera* gramen_sphaerae;
+                   i32  gramen_triangula;
 } Tessera;
 
 structura TerrenumTesserae {
@@ -92,6 +99,9 @@ structura TerrenumTesserae {
     /* ordo operum molium (NIHIL: in vocatu ipso) et quot simul */
                     Opifices* opifices;
                          i32  operum_limes;
+    /* gramen: radius 0 = nullum */
+                 GramenMores gramen_mores;
+                         s32 gramen_radius;
 };
 
 s32
@@ -139,6 +149,33 @@ _invenire (
     redde NIHIL;
 }
 
+/* gramen tesserae dimittere (tessera ipsa manet) */
+interior vacuum
+_gramen_dimittere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    si (q->gramen)
+    {
+        si (t->dimissio)
+        {
+            t->dimissio(t->dimissionis_ctx, q->gramen);
+        }
+        t->numeri.herbosae--;
+        t->numeri.graminis_triangula -= q->gramen_triangula;
+    }
+    si (q->gramen_piscina)
+    {
+        piscina_destruere(q->gramen_piscina);
+    }
+    q->gramen_tentatum   = FALSUM;
+    q->gramen_piscina    = NIHIL;
+    q->gramen            = NIHIL;
+    q->gramen_matrices   = NIHIL;
+    q->gramen_sphaerae   = NIHIL;
+    q->gramen_triangula  = ZEPHYRUM;
+}
+
 interior vacuum
 _dimittere (
     TerrenumTesserae* t,
@@ -148,6 +185,7 @@ _dimittere (
     {
         redde;
     }
+    _gramen_dimittere(t, q);
     si (t->dimissio)
     {
         t->dimissio(t->dimissionis_ctx, q->statua);
@@ -847,6 +885,93 @@ _molem_recipere (
     t->numeri.vestitae++;
 }
 
+#define PISCINA_GRAMINIS  ((memoriae_index)MXXIV * MXXIV)
+
+/* gramen tesserae struere; nullum crescit: tentatum manet */
+interior vacuum
+_gramen_struere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    GramenNumeri numeri;
+
+    q->gramen_tentatum = VERUM;
+    si (!q->statua || q->statua->texturarum < I)
+    {
+        redde;
+    }
+    q->gramen_piscina = piscina_generare_dynamicum(
+        "terrenum_tessera_gramen", PISCINA_GRAMINIS);
+    si (!q->gramen_piscina)
+    {
+        redde;
+    }
+    q->gramen = gramen_tesseram_struere(&t->regio,
+        (f32)q->tx * TERRENUM_TESSERAE_LATUS,
+        (f32)q->t_z * TERRENUM_TESSERAE_LATUS, TERRENUM_TESSERAE_LATUS,
+        1.0f, &t->gramen_mores, &q->statua->texturae[ZEPHYRUM],
+        q->gramen_piscina, &numeri);
+    si (q->gramen)
+    {
+        q->gramen_matrices = (StereometriaMatrix*)piscina_allocare(
+            q->gramen_piscina, ((memoriae_index)q->gramen->nodorum + I)
+                * magnitudo(StereometriaMatrix));
+        q->gramen_sphaerae = statua_sphaerae_partium(q->gramen,
+            q->gramen_piscina);
+    }
+    si (!q->gramen || !q->gramen_matrices || !q->gramen_sphaerae)
+    {
+        piscina_destruere(q->gramen_piscina);
+        q->gramen_piscina   = NIHIL;
+        q->gramen           = NIHIL;
+        q->gramen_matrices  = NIHIL;
+        q->gramen_sphaerae  = NIHIL;
+        redde;
+    }
+    statua_positura(q->gramen, -I, 0.0f, q->gramen_matrices);
+    q->gramen_triangula = numeri.triangula;
+    t->numeri.herbosae++;
+    t->numeri.graminis_triangula += numeri.triangula;
+}
+
+/* gramen: remota dimittere, deinde UNUM struere (proximum mediae) */
+interior vacuum
+_gramen_curare (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z)
+{
+    Tessera* optima   = NIHIL;
+        s32  proxima  = ZEPHYRUM;
+        i32  k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q = &t->tesserae[k];
+            s32  d;
+
+        si (!q->vivit)
+        {
+            perge;
+        }
+        d = _distantia(q->tx - tx, q->t_z - t_z);
+        si (d > t->gramen_radius + I)
+        {
+            _gramen_dimittere(t, q);
+        }
+        alioquin si (   d <= t->gramen_radius && !q->gramen_tentatum
+                     && (!optima || d < proxima))
+        {
+            optima   = q;
+            proxima  = d;
+        }
+    }
+    si (optima)
+    {
+        _gramen_struere(t, optima);
+    }
+}
+
 /* molem in vocatu ipso struere (sine ordine operum) */
 interior vacuum
 _molem_struere (
@@ -1345,6 +1470,10 @@ terrenum_tesserae_curare_circa (
             _molem_struere(t, optima);
         }
     }
+    si (t->gramen_radius > ZEPHYRUM)
+    {
+        _gramen_curare(t, tx, t_z);
+    }
     _fenestram_curare(t, terrenum_tesserae_index(gressus_x),
         terrenum_tesserae_index(gressus_z));
     redde structae;
@@ -1441,6 +1570,80 @@ terrenum_tesserae_locatas (
         locatae[numerus].matrices  = q->matrices;
         locatae[numerus].locatio   = stereometria_identitas();
         locatae[numerus].sphaerae  = q->sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+b32
+terrenum_tesserae_gramen_ponere (
+         TerrenumTesserae* t,
+     constans GramenMores* mores,
+                      i32  radius)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde FALSUM;
+    }
+    si (   mores && radius > ZEPHYRUM
+        && (   !(mores->densitas >= GRAMEN_DENSITAS_MINIMA)
+            || !(mores->densitas <= GRAMEN_DENSITAS_MAXIMA)
+            || mores->laminae < I
+            || mores->laminae > GRAMEN_LAMINAE_MAXIMAE
+            || !(mores->altitudo > 0.0f)
+            || !(mores->latitudo > 0.0f)))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        si (t->tesserae[k].vivit)
+        {
+            _gramen_dimittere(t, &t->tesserae[k]);
+        }
+    }
+    si (!mores || radius == ZEPHYRUM)
+    {
+        t->gramen_radius = ZEPHYRUM;
+        redde VERUM;
+    }
+    si (radius > t->radius_picturae)
+    {
+        radius = t->radius_picturae;
+    }
+    t->gramen_mores   = *mores;
+    t->gramen_radius  = (s32)radius;
+    redde VERUM;
+}
+
+i32
+terrenum_tesserae_gramen_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE
+        && numerus < capacitas; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit || !q->gramen)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = q->gramen;
+        locatae[numerus].matrices  = q->gramen_matrices;
+        locatae[numerus].locatio   = stereometria_identitas();
+        locatae[numerus].sphaerae  = q->gramen_sphaerae;
         numerus++;
     }
     redde numerus;

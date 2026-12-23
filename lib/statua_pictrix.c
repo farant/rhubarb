@@ -100,6 +100,7 @@ structura StatuaPictrix {
     PictrixApparatus  plani[FACIES_NUMERUS];
     PictrixApparatus  lucidi[FACIES_NUMERUS];
     PictrixApparatus  umbrosi[FACIES_NUMERUS];
+    PictrixApparatus  herbosi[FACIES_NUMERUS];
     PictrixApparatus  caelum;
     PictrixApparatus  nebula;
     PictrixApparatus  aqua;
@@ -728,14 +729,16 @@ statua_pictrix_creare (
     Pictrix* pictrix,
         i32  pictionum_maximum)
 {
-    hic_manens constans character* constans TITULI[III][FACIES_NUMERUS]
+    hic_manens constans character* constans TITULI[IV][FACIES_NUMERUS]
         = {
         { "statua: anterior", "statua: posterior",
           "statua: bilateralis" },
         { "statua lucis: anterior", "statua lucis: posterior",
           "statua lucis: bilateralis" },
         { "statua umbrae: anterior", "statua umbrae: posterior",
-          "statua umbrae: bilateralis" }
+          "statua umbrae: bilateralis" },
+        { "statua graminis: anterior", "statua graminis: posterior",
+          "statua graminis: bilateralis" }
     };
     hic_manens constans i32 FACIES[FACIES_NUMERUS] = {
         PICTRIX_FACIES_ANTERIOR, PICTRIX_FACIES_POSTERIOR,
@@ -789,7 +792,12 @@ statua_pictrix_creare (
             UMBRATOR_UMBROSUS_HLSL,
             UMBRATOR_UMBROSUS_METAL,
             FACIES[k], VERUM);
+        sp->herbosi[k] = _apparatum(sp, TITULI[III][k],
+            UMBRATOR_HERBOSUS_HLSL,
+            UMBRATOR_HERBOSUS_METAL,
+            FACIES[k], FALSUM);
         bene = bene && sp->plani[k].ansa != ZEPHYRUM
+            && sp->herbosi[k].ansa != ZEPHYRUM
             && sp->lucidi[k].ansa != ZEPHYRUM
             && sp->umbrosi[k].ansa != ZEPHYRUM;
     }
@@ -860,6 +868,7 @@ statua_pictrix_destruere (
         pictrix_apparatum_solvere(sp->pictrix, sp->plani[k]);
         pictrix_apparatum_solvere(sp->pictrix, sp->lucidi[k]);
         pictrix_apparatum_solvere(sp->pictrix, sp->umbrosi[k]);
+        pictrix_apparatum_solvere(sp->pictrix, sp->herbosi[k]);
     }
     pictrix_apparatum_solvere(sp->pictrix, sp->nebula);
     pictrix_apparatum_solvere(sp->pictrix, sp->aqua);
@@ -1219,6 +1228,14 @@ _pictionem_componere (
         }
     }
     pictio->apparatus        = c->apparatus[facies];
+    /* gramen: umbrator herbosus (in via lucis sola; via plana
+     * laminas ut ceteras pingit) */
+    si (   materia && materia->herbosa > 0.0f && c->illuminatum
+        && !c->umbrans)
+    {
+        pictio->apparatus    = sp->herbosi[facies];
+        propria->tabulae[2]  = materia->herbosa;
+    }
     pictio->captores[0]      = PICTRIX_CAPTOR_PUNCTUM;
     pictio->vertices         = sp->geometriae[in->geometria].vertices;
     pictio->indices          = sp->geometriae[in->geometria].indices;
@@ -1379,6 +1396,12 @@ _colligere (
                     ? &s->materiae[pars->materia] : NIHIL;
                 /* quod lucet umbram non iacit */
                 si (c->umbrans && materia && materia->emissiva)
+                {
+                    perge;
+                }
+                /* gramen umbram non iacit */
+                si (   c->umbrans && materia
+                    && materia->herbosa > 0.0f)
                 {
                     perge;
                 }

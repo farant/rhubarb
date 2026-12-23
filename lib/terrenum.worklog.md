@@ -467,3 +467,13 @@ were still in the walk table, hence solid but unseen. Cap raised to
 (256 a chunk) was NOT hit; a new counter, TerrenumTesseraeNumeri
 .saxa_omissa, says when it is, and the walker's exit report prints
 both ("index picturae: ..."). No test plants the per-chunk overflow.
+
+## 2026-12-23 — grass in the chunk store
+
+terrenum_tesserae_gramen_ponere / _gramen_locatas: a chunk's grass is
+a THIRD model (after ground and clad rock), in an arena of its own so
+it can be dropped while the chunk lives. One grass chunk is built per
+update, nearest the centre first; grass is dropped when its chunk is
+more than radius + 1 chunks from the centre (same one-ring slack as
+ground chunks, so walking back and forth across a chunk edge does not
+rebuild). Details and measurements: lib/gramen.worklog.md.

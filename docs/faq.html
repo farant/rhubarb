@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2004 questions in 476 units · quomodo 1059 · quid 286 · possumne 385 · cur 274</p>
+<p class="nota">2008 questions in 477 units · quomodo 1060 · quid 288 · possumne 385 · cur 275</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -180,6 +180,7 @@
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
 <li><a href="#git">git</a> <span class="nota">4</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
+<li><a href="#gramen">gramen</a> <span class="nota">4</span></li>
 <li><a href="#graphis">graphis</a> <span class="nota">4</span></li>
 <li><a href="#graphis_lumen">graphis_lumen</a> <span class="nota">3</span></li>
 <li><a href="#graphis_specimen">graphis_specimen</a> <span class="nota">3</span></li>
@@ -2642,6 +2643,19 @@
 <div class="responsum">Box lines U+2500-257F (light, heavy, double, dashed, arcs, diagonals, halves), block elements U+2580-259F (halves, eighths, quadrants, and the shades as partial opacity) and braille U+2800-28FF. Also hand-drawn 6 x 8 symbol pictures scaled by nearest neighbour (arrows, check and cross marks, circles, stars, media and key symbols, dashes and ellipsis, chant signs, obelus and not-equal), and accented letters COMPOSED from a base plus marks: Latin Extended-A vowels with macron and breve and Greek with tonos and breathings (U+0386-03CE, U+1F00-1FFF). Stroke thickness grows with cell height: one pixel per 16 rows, rounded, at least one.<br><span class="nota">symbolum <code>glyphae_ductae_est</code> · via <a href="../lib/glyphae_ductae.c"><code>lib/glyphae_ductae.c</code></a></span></div></li>
 <li id="glyphae_ductae-3"><span class="status">cur</span>why did a diagonal line change by one pixel after a compiler flag change?
 <div class="responsum">A pixel is painted when its centre is strictly nearer the path than half the stroke width, and on 6 x 8 diagonals some centres sit exactly on that limit, so the last bit of the distance decides. With fused multiply-add the result differed; tools/vexilla.sh now builds with -ffp-contract=off and the test pictures were re-pinned to that. The mirror diagonal still rests on rounding; a small margin in the comparison would settle both but was not done.<br><span class="nota">symbolum <code>glyphae_ductae_pingere</code> · via <a href="../lib/glyphae_ductae.worklog.md"><code>lib/glyphae_ductae.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="gramen">gramen</h2>
+<p class="nota"><a href="../include/gramen.h"><code>include/gramen.h</code></a> · <a href="../lib/gramen.interrogationes.stml"><code>lib/gramen.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="gramen-1"><span class="status">quid</span>what is gramen and how is grass drawn?
+<div class="responsum">gramen builds all the grass of one square of generated terrain as ONE model: tufts of a few blades, each blade one triangle. The renderer draws it in one call with the grass shader (lib/umbratores/herbosus.umbrator), chosen because the model's material has herbosa set. Nothing is computed per tuft per frame.<br><span class="nota">symbolum <code>gramen_tesseram_struere</code> <code>gramen_mores_ordinarii</code> · via <a href="../lib/terrenum_tesserae.c"><code>lib/terrenum_tesserae.c</code></a></span></div></li>
+<li id="gramen-2"><span class="status">quomodo</span>how do I get grass onto the endless terrain?
+<div class="responsum">call terrenum_tesserae_gramen_ponere with habits from gramen_mores_ordinarii and a radius in chunks. Each terrenum_tesserae_curare call then builds at most one chunk's grass, nearest first, and drops grass more than radius + 1 chunks away. Add terrenum_tesserae_gramen_locatas to the draw list. In the walker: -gramen N (radius, 0 off) and -gramen-densitas N.<br><span class="nota">symbolum <code>terrenum_tesserae_gramen_ponere</code> <code>terrenum_tesserae_gramen_locatas</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="gramen-3"><span class="status">cur</span>why do a grass blade's texture coordinates not look like texture coordinates?
+<div class="responsum">they are not used to read a texture. t is the height along the blade (0 root, 1 tip) and s is a random number per tuft. The shader reads the ground texture by the vertex's world x and z, so grass takes the colour of the ground under it; t darkens the root and (later) bends the blade in wind, s varies tufts.<br><span class="nota">symbolum <code>gramen_tesseram_struere</code> · via <a href="../lib/umbratores/herbosus.umbrator"><code>lib/umbratores/herbosus.umbrator</code></a></span></div></li>
+<li id="gramen-4"><span class="status">quid</span>where does grass grow and where not?
+<div class="responsum">gramen_copia decides: none under water or within 0.35 above it, none on slopes of 1.2 or steeper, none where the rock mask is 0.6 or more, thinner under forest. Two slow noise fields add dense and sparse patches and taller and shorter areas.<br><span class="nota">symbolum <code>gramen_copia</code> · via <a href="../lib/gramen.c"><code>lib/gramen.c</code></a></span></div></li>
 </ol>
 
 <h2 id="graphis">graphis</h2>

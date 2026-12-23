@@ -812,10 +812,10 @@ _sectio_praeparatio (
     ambae[ZEPHYRUM]  = a;
     ambae[I]         = b;
     basis            = pictrix_res_vivae(s.pictrix);
-    /* novem apparatus statuarum, caelum, aqua, nebula, tonus,
+    /* duodecim apparatus statuarum, caelum, aqua, nebula, tonus,
      * acies, monstrator ordinis, duo trunci et duae copiae
      * instantiarum; metae nondum creatae */
-    CREDO_AEQUALIS_I32(basis, XIX);
+    CREDO_AEQUALIS_I32(basis, XXII);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
     l = _locatas(c, ambae, NIHIL, II, FALSUM);
@@ -2147,6 +2147,72 @@ _sectio_nix (
     _scaenam_claudere(&s);
 }
 
+/* GRAMEN (StatuaMateria.herbosa). Quadratum erectum, oculus ante.
+ * Sol DESUPER: via ordinaria faciem erectam non illuminat
+ * (incidentia 0); herbosa ut facies SURSUM spectans illuminatur.
+ * Sol ab oculo: contra. Herbosa umbram non iacit. */
+interior vacuum
+_sectio_gramen (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q = _statuam_parare(c, I, Z_UNUM);
+          StatuaMateria* m = &q->materiae[ZEPHYRUM];
+           StatuaLocata* l;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+    StatuaPictrixNumeri  numeri;
+                    i32  nuda;
+                    i32  herbosa;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("sol desuper: facies erecta atra, herbosa clara");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    nuda        = MEDIUM(&s);
+    m->herbosa  = 2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    herbosa = MEDIUM(&s);
+    imprimere("    sol desuper: nuda %u, herbosa %u\n", nuda, herbosa);
+    CREDO_VERUM(herbosa >= nuda + XL);
+
+    CREDO_GRADUS("sol ab oculo: herbosa atra, nuda clara");
+    o.lux = stereometria_vector(0.0f, 0.0f, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    herbosa     = MEDIUM(&s);
+    m->herbosa  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    nuda = MEDIUM(&s);
+    imprimere("    sol ab oculo: nuda %u, herbosa %u\n", nuda,
+        herbosa);
+    CREDO_VERUM(nuda >= herbosa + XL);
+
+    CREDO_GRADUS("herbosa umbram non iacit");
+    lux.umbrarum_distantia = 8.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.umbrantes, I);
+    m->herbosa = 2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.umbrantes, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(numeri.pictiones, I);
+    m->herbosa = 0.0f;
+    statua_pictrix_dimittere(s.sp, q);
+    _scaenam_claudere(&s);
+}
+
 interior vacuum
 _sectio_transitus (
     CredoContextus* c)
@@ -3194,6 +3260,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },

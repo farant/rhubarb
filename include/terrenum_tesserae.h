@@ -44,6 +44,7 @@
 #include "statua_pictura.h"
 #include "mundus_solum.h"
 #include "terrenum.h"
+#include "gramen.h"
 #include "opifices.h"
 #include "terrenum_statua.h"
 
@@ -69,6 +70,8 @@ nomen structura {
     i32 pendentes;   /* moles in ordine operum, nondum receptae */
     i32 saxa_omissa; /* ab initio: saxa quae tessera plena non cepit
                       * (in tabula gressus sunt, NON pinguntur) */
+    i32 herbosae;    /* tesserae vivae quae gramen habent */
+    i32 graminis_triangula;  /* in tesseris herbosis, nunc */
 } TerrenumTesseraeNumeri;
 
 /*
@@ -273,6 +276,35 @@ terrenum_tesserae_locatas (
  * terrenum_tesserae_locatas; Redde: numerus scriptarum */
 i32
 terrenum_tesserae_moles_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/*
+ * terrenum_tesserae_gramen_ponere - GRAMEN (gramen.h) circa mediam
+ *
+ * @mores:  transcribuntur; NIHIL gramen tollit
+ * @radius: tesserae in quamque partem a media quae gramen ferunt
+ *          (0 tollit; ultra radium picturae ad eum cogitur)
+ *
+ * Gramen tesserae statua TERTIA est, in piscina sua: una per vocatum
+ * curare struitur (proxima mediae prima), et dimittitur cum tessera
+ * plus radio + I a media abest (dimissio de ea quoque vocatur). Solum
+ * et tabula gressus non mutantur. Vocatus omne gramen structum
+ * dimittit (mores novi).
+ *
+ * Redde: FALSUM si copia NIHIL aut mores pravi (nihil mutatur)
+ */
+b32
+terrenum_tesserae_gramen_ponere (
+         TerrenumTesserae* t,
+     constans GramenMores* mores,
+                      i32  radius);
+
+/* gramina tesserarum vivarum ut locatae, ut
+ * terrenum_tesserae_locatas; Redde: numerus scriptarum */
+i32
+terrenum_tesserae_gramen_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,
                           i32  capacitas);

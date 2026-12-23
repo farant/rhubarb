@@ -136,6 +136,12 @@ nomen structura {
      * arduam descendunt, summa aperta pallescunt. Sine proiecta
      * nihil valet */
     f32 tempestas;
+    /* GRAMEN (project-specs/gramen-spec.md): ZEPHYRUM = non herbosa.
+     * Aliter latus texturae SOLI in unitatibus: textura materiae
+     * per locum in statua (x z) legitur, non per coordinatas; eae
+     * altitudinem in lamina (t) et sortem caespitis (s) ferunt.
+     * Pictrix lucis umbratore herboso pingit; umbram non iacit */
+    f32 herbosa;
 } StatuaMateria;
 
 

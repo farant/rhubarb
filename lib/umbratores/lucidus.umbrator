@@ -8,6 +8,7 @@
  * normalem motus est ne facies se ipsam umbret. Extra tabulam: lux. */
 
 includere "communis.umbrator"
+includere "umbra.umbrator"
 
 /* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
  * coordinatas crudas. Locus vacuus albus est: asperitas et metallum
@@ -54,53 +55,6 @@ f32 strepitus (f3 p)
                 alea(c + f3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
 }
 
-f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
-{
-    f3  p;
-    f4  q;
-    f32 ora;
-    f2  t;
-    i2  basis;
-    f2  f;
-    i32 ultimus;
-    f32 d;
-    f32 summa = 0.0;
-    f32 pondus;
-    i2  l;
-    i32 i;
-    i32 j;
-
-    si (quadrum.umbrae_modus.x < 0.5)
-    {
-        redde 1.0;
-    }
-    p = locus + n * (quadrum.umbrae_modus.y
-        * (0.75 + 1.75 * (1.0 - incidentia)));
-    q = quadrum.umbrae_matrix * f4(p, 1.0);
-    ora = satura((1.0 - maximum(absolutum(q.x), absolutum(q.y)))
-        * 4.0);
-    si (ora <= 0.0 || q.z <= 0.0 || q.z >= 1.0)
-    {
-        redde 1.0;
-    }
-    t = f2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)
-        * quadrum.umbrae_modus.w - 0.5;
-    basis   = i2(pavimentum(t));
-    f       = t - pavimentum(t);
-    ultimus = i32(quadrum.umbrae_modus.w) - 1;
-    d       = q.z + quadrum.umbrae_modus.z;
-    per (j = -1; j <= 2; j++)
-    {
-        per (i = -1; i <= 2; i++)
-        {
-            pondus = (i < 0 ? 1.0 - f.x : i > 1 ? f.x : 1.0)
-                * (j < 0 ? 1.0 - f.y : j > 1 ? f.y : 1.0);
-            l = coerce(basis + i2(i, j), 0, ultimus);
-            summa += pondus * limen(onera(tabula_umbrarum, l).r, d);
-        }
-    }
-    redde misce(1.0, summa / 9.0, ora);
-}
 
 /* RELEVUM: normalis plana n per tabulam normalium declinata. Spatium
  * tangens ex derivatis loci et coordinatarum in schermo fit (statua
