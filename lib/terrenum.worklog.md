@@ -344,3 +344,50 @@ builder directly); cannon landing still treats a rock as a disk;
 boulders ignore slope (one height at the centre, sunk 12% of the
 radius); size ignores what stands next to it (a boulder can overlap
 a tree).
+
+## 2026-12-22 (night) - generated birches in the terrain; broad-leaf share and tree age
+
+Fran: "pretty soon we might switch out the the trees we have with our
+birch trees"; "we can add the share of broad leaf settings, whatever
+you think would be most naturalistic / realistic for biomes. i guess
+including younger / older trees as well".
+
+Terrain (lib/terrenum.c): three new formula fields. `pars_latarum` is
+the share of trees that are broad-leaf where the biome's tree is the
+pine; it is multiplied by a slow noise field (wavelength
+`unda_latarum`, 55) so birches stand in groups, and raised at the
+forest edge (low forest density), since birch is a pioneer of open
+ground. `aetas_arborum` is the mean age 0..1; a tree's age is that
+plus a slow "cohort" field (neighbours are of similar age) plus a
+per-tree draw. Numbers (mine): pine forest 0.18 share / 0.5 age;
+meadow 0.75 / 0.3 (sparse, young, mostly birch); old grove 0.04 /
+0.85; the others inherit the pine forest's. TerrenumRes carries
+`aetas`. This changes which KIND of tree stands in a cell for an
+existing seed; it does not move, add or remove any tree.
+
+Ground model: `TerrenumRegio.arbores_omissae` is a bit per tree kind
+the ground model leaves out (the chunk store places those itself).
+
+Chunk store: `terrenum_tesserae_arbores_ponere(t, kind, forms, n)`,
+forms ordered young to old; a tree picks its form from its age with
+one neighbouring form allowed by its hash, a turn and a scale 0.88 ..
+1.12, all from the cell and the region seed. Trunk solid in the walk
+table with the form's trunk radius. `terrenum_tesserae_arbores_locatas`
+lists them for drawing.
+
+Walker: ten birches from the generator at startup (height 5 .. 15.5,
+trunk radius 0.10 .. 0.42, every fourth with two or three stems),
+summer leaves. Ten forms take 5 ms to generate. Frame time unchanged
+in two unattended runs (about 4 ms machine time, 768 parts in 283 draw
+calls with a stand in view).
+
+Tests: probatio_terrenum section "latas", probatio_terrenum_tesserae
+section "arbores". Nine planted breakages: seven caught at once; a
+trunk of radius 0 and trees of neighbouring chunks listed twice got
+through until the tests checked a neighbouring solid cell and the
+exact tree count.
+
+Not done: the cone pines are still cones; the picture tool draws the
+old cone for a broad-leaf tree; season is fixed at summer; a tree does
+not know the slope or a neighbouring boulder; the cannon's landing
+query still uses a 0.2 trunk.

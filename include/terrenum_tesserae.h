@@ -275,6 +275,48 @@ terrenum_tesserae_moles_locatas (
                  StatuaLocata* locatae,
                           i32  capacitas);
 
+/* forma arboris: statua (pes in origine, unitates mundi) et radius
+ * trunci ad pedem (corpus in tabula gressus) */
+nomen structura {
+    constans Statua* statua;
+                f32  truncus;
+} TerrenumArborisForma;
+
+#define TERRENUM_TESSERAE_ARBORES_MAXIMAE  XVI
+
+/*
+ * terrenum_tesserae_arbores_ponere - FORMAE ARBORUM generis dati
+ *
+ * Cum formis: statua soli arbores huius generis NON fert
+ * (TerrenumRegio.arbores_omissae); quaeque arbor cellae rerum forma
+ * una fit, ex AETATE sua electa (TerrenumRes.aetas: formae ordine
+ * aetatis dantur, iuvenes primum), gyro et magnitudine ex cella et
+ * semine regionis - eadem semper eodem loco. Truncus in tabula
+ * gressus solidus, radio formae.
+ *
+ * Ante tesseras structas vocetur. 0 aut NIHIL: genus ad statuam soli
+ * redit.
+ *
+ * @genus:   TERRENUM_ARBOR_*
+ * @formae:  statuae vivant quamdiu copia
+ * Redde: numerus formarum acceptarum (summum
+ *        TERRENUM_TESSERAE_ARBORES_MAXIMAE)
+ */
+i32
+terrenum_tesserae_arbores_ponere (
+                 TerrenumTesserae* t,
+                              i32  genus,
+    constans TerrenumArborisForma* formae,
+                              i32  numerus);
+
+/* arbores positae tesserarum vivarum ut locatae, ut
+ * terrenum_tesserae_saxa_locatas; Redde: numerus scriptarum */
+i32
+terrenum_tesserae_arbores_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
 /* saxa posita tesserarum vivarum ut locatae (statua formae, locatio
  * saxi); eadem statua pluries. Redde: numerus scriptarum */
 i32

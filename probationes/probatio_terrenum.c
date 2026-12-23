@@ -933,7 +933,172 @@ _sectio_statua_rupis (
     piscina_destruere(piscina);
 }
 
+/* quod arbores areae quadratae monstrant */
+nomen structura {
+    i32 arbores;
+    i32 latae;
+    i32 iuvenes;     /* aetas sub 0.3 */
+    i32 veteres;     /* aetas supra 0.7 */
+    i32 extra;       /* aetas extra [0, 1] */
+    f64 aetas;       /* summa aetatum */
+} Silva;
+
+interior vacuum
+_silvam_numerare (
+    constans TerrenumRegio* r,
+                       s32  cella_x0,
+                       s32  cella_z0,
+                       s32  cellae,
+                     Silva* s)
+{
+    s32 i;
+    s32 j;
+
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    per (j = ZEPHYRUM; j < cellae; j++)
+    {
+        per (i = ZEPHYRUM; i < cellae; i++)
+        {
+            TerrenumRes res;
+
+            si (   !terrenum_res_cellae(r, cella_x0 + i, cella_z0 + j,
+                       &res)
+                || res.genus != TERRENUM_RES_ARBOR)
+            {
+                perge;
+            }
+            s->arbores++;
+            s->latae    += res.arbor == TERRENUM_ARBOR_LATA
+                ? I : ZEPHYRUM;
+            s->iuvenes += res.aetas < 0.3f ? I : ZEPHYRUM;
+            s->veteres += res.aetas > 0.7f ? I : ZEPHYRUM;
+            s->extra    += res.aetas < 0.0f || res.aetas > 1.0f
+                ? I : ZEPHYRUM;
+            s->aetas    += (f64)res.aetas;
+        }
+    }
+}
+
+/* ARBORES LATAE inter pinus (turmae) et AETAS arborum */
+interior vacuum
+_sectio_latae (
+    CredoContextus* c)
+{
+    TerrenumRegio r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio sine   = r;
+    TerrenumRegio omnes  = r;
+    TerrenumRegio vetus  = r;
+            Silva tota;
+            Silva iterum;
+            Silva pars;
+              i32 k;
+              i32 minimae = M;
+              i32 maximae = ZEPHYRUM;
+
+    (vacuum)c;
+
+    CREDO_GRADUS("pinetum: pars arborum lata, non plures quam pinus");
+    _silvam_numerare(&r, -CC, -CC, CD, &tota);
+    CREDO_MAIOR_I32 (tota.arbores, M);
+    CREDO_MAIOR_I32 (tota.latae * C, tota.arbores * V);
+    CREDO_MINOR_I32 (tota.latae * C, tota.arbores * XLV);
+
+    CREDO_GRADUS("eadem bis");
+    _silvam_numerare(&r, -CC, -CC, CD, &iterum);
+    CREDO_AEQUALIS_I32 (iterum.latae, tota.latae);
+    CREDO_VERUM (iterum.aetas == tota.aetas);
+
+    CREDO_GRADUS("in turmis: partes areae valde differunt");
+    /* partes LX unitatum (XXIV cellae): turma circa LV */
+    per (k = ZEPHYRUM; k < LXIV; k++)
+    {
+        _silvam_numerare(&r, -C + (s32)(k % VIII) * XXIV,
+            -C + (s32)(k / VIII) * XXIV, XXIV, &pars);
+        si (pars.arbores < XL)
+        {
+            perge;
+        }
+        si (pars.latae * C / pars.arbores < minimae)
+        {
+            minimae = pars.latae * C / pars.arbores;
+        }
+        si (pars.latae * C / pars.arbores > maximae)
+        {
+            maximae = pars.latae * C / pars.arbores;
+        }
+    }
+    CREDO_MAIOR_I32 (maximae, minimae + XXV);
+
+    CREDO_GRADUS("aetas in [0, 1], iuvenes et veteres adsunt");
+    CREDO_AEQUALIS_I32 (tota.extra, ZEPHYRUM);
+    CREDO_MAIOR_I32 (tota.iuvenes * C, tota.arbores * V);
+    CREDO_MAIOR_I32 (tota.veteres * C, tota.arbores * V);
+
+    CREDO_GRADUS("pars 0: nulla lata; arbores eaedem numero");
+    sine.formula.pars_latarum = 0.0f;
+    per (k = ZEPHYRUM; k < sine.minorum_numerus; k++)
+    {
+        sine.minores[k].formula.pars_latarum = 0.0f;
+        /* minores quae ipsae latas ferunt: pinus */
+        sine.minores[k].formula.arbor = TERRENUM_ARBOR_PINUS;
+    }
+    _silvam_numerare(&sine, -CC, -CC, CD, &pars);
+    CREDO_AEQUALIS_I32 (pars.latae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (pars.arbores, tota.arbores);
+
+    CREDO_GRADUS("pars maior: plures latae");
+    omnes.formula.pars_latarum = 0.6f;
+    _silvam_numerare(&omnes, -CC, -CC, CD, &pars);
+    CREDO_MAIOR_I32 (pars.latae, tota.latae + tota.arbores / X);
+
+    CREDO_GRADUS("aetas media maior: arbores veteriores");
+    vetus.formula.aetas_arborum = 0.9f;
+    _silvam_numerare(&vetus, -CC, -CC, CD, &pars);
+    CREDO_VERUM (pars.aetas > tota.aetas * 1.15);
+    CREDO_AEQUALIS_I32 (pars.extra, ZEPHYRUM);
+
+    CREDO_GRADUS("statua soli genus omissum non fert");
+    {
+        Piscina* piscina = piscina_generare_dynamicum("latae",
+            (memoriae_index)IV * MXXIV * MXXIV);
+        TerrenumRegio nuda     = r;
+                  i32 plena    = ZEPHYRUM;
+                  i32 omissa   = ZEPHYRUM;
+                  i32 utraque  = ZEPHYRUM;
+
+        CREDO_NECESSE (piscina != NIHIL);
+        /* novem tesserae circa turmam betularum */
+        per (k = ZEPHYRUM; k < IX; k++)
+        {
+               f32  x0 = -128.0f + 32.0f * (f32)(k % III);
+               f32  z0 = 0.0f + 32.0f * (f32)(k / III);
+            Statua* s;
+
+            nuda.arbores_omissae = ZEPHYRUM;
+            s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
+                piscina);
+            CREDO_NECESSE (s != NIHIL);
+            plena                 += s->indicum;
+            nuda.arbores_omissae  = I << TERRENUM_ARBOR_LATA;
+            s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
+                piscina);
+            CREDO_NECESSE (s != NIHIL);
+            omissa += s->indicum;
+            nuda.arbores_omissae = (I << TERRENUM_ARBOR_LATA)
+                | (I << TERRENUM_ARBOR_PINUS);
+            s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
+                piscina);
+            CREDO_NECESSE (s != NIHIL);
+            utraque += s->indicum;
+        }
+        CREDO_MINOR_I32 (omissa, plena);
+        CREDO_MINOR_I32 (utraque, omissa);
+        piscina_destruere(piscina);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "latas", _sectio_latae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "puritatem", _sectio_puritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "continuitatem", _sectio_continuitas, NIHIL, NIHIL, NIHIL,

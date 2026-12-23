@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">1999 questions in 475 units · quomodo 1056 · quid 285 · possumne 385 · cur 273</p>
+<p class="nota">2000 questions in 475 units · quomodo 1057 · quid 285 · possumne 385 · cur 273</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -446,7 +446,7 @@
 <li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
-<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">7</span></li>
+<li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">8</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
 <li><a href="#testa">testa</a> <span class="nota">3</span></li>
@@ -6252,6 +6252,8 @@
 <div class="responsum">Call terrenum_tesserae_vestitum_ponere(t, VERUM) after creating the store. Each call of terrenum_tesserae_curare that built no ground chunk then builds the rock of ONE live chunk, nearest first (it takes about 0.2 s, so one per frame). Ask for the rock models with terrenum_tesserae_moles_locatas and draw them after the ground models. The release listener is called for a rock model too. The walk table takes the rock's top heights, and is not handed out (terrenum_tesserae_solum is NIHIL) until the rock of the chunks around the walker has been tried, so repeat curare at start. In the walker: option -vestita.<br><span class="nota">symbolum <code>terrenum_tesserae_vestitum_ponere</code> <code>terrenum_tesserae_moles_locatas</code></span></div></li>
 <li id="terrenum_tesserae-7"><span class="status">quomodo</span>how do I keep the rock cladding build off the frame?
 <div class="responsum">Make a job queue with opifices_creare(-1, piscina) (cores minus one worker threads) and give it to the store with terrenum_tesserae_opifices_ponere. Each call of terrenum_tesserae_curare then submits rock jobs (as many at a time as there are workers) and collects the finished ones; the mesh is built on a worker thread, the model and the walk table on the calling thread. The result is the same bytes as without a queue. TerrenumTesseraeNumeri.pendentes counts jobs not yet collected. Destroy the store before the queue. In the walker: -operarii N (0 builds on the frame as before).<br><span class="nota">symbolum <code>terrenum_tesserae_opifices_ponere</code> <code>opifices_creare</code> <code>TerrenumTesseraeNumeri</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="terrenum_tesserae-8"><span class="status">quomodo</span>how do I replace the terrain's placeholder trees with generated tree models?
+<div class="responsum">Generate a set of tree models ordered young to old and give them to the store with terrenum_tesserae_arbores_ponere(t, TERRENUM_ARBOR_LATA, formae, n) before any chunk is built. The ground model then leaves that kind of tree out; each tree of the terrain takes one of the forms by its age (TerrenumRes.aetas), with a turn and size from its cell. Draw them with terrenum_tesserae_arbores_locatas. The trunk is solid in the walk table with the radius given per form.<br><span class="nota">symbolum <code>terrenum_tesserae_arbores_ponere</code> <code>terrenum_tesserae_arbores_locatas</code> <code>TerrenumArborisForma</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="tessellatio">tessellatio</h2>

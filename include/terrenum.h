@@ -110,6 +110,12 @@ nomen structura {
     f32 limes_arborum;     /* supra hanc altitudinem nulla arbor */
     i32 arbor;             /* TERRENUM_ARBOR_* */
     f32 scala_arborum;     /* 1 ordinaria */
+    /* ARBORES LATAE INTER PINUS (solum si arbor = PINUS): quota pars
+     * arborum lata sit, in turmis (campus strepitus lentus) et magis
+     * in ora silvae - betula terram apertam prima occupat */
+    f32 pars_latarum;      /* 0 nulla .. 1 omnes */
+    f32 unda_latarum;      /* longitudo undae turmarum */
+    f32 aetas_arborum;     /* 0 iuvenes .. 1 veteres: aetas media */
     /* saxa */
     f32 copia_saxorum;
     f32 scala_saxorum;     /* 1 ordinaria */
@@ -149,6 +155,10 @@ nomen structura {
     /* VERUM: statua saxa NON habet (hospes saxa sua ponit:
      * terrenum_tesserae_saxa_ponere); terrenum_res_cellae immutata */
                 b32 sine_saxis;
+    /* statua soli arbores horum generum NON fert (bitum I <<
+     * TERRENUM_ARBOR_*): qui regionem pingit eas ipse ponit
+     * (terrenum_tesserae_arbores_ponere) */
+                i32 arbores_omissae;
     TerrenumFormula formula;
                 i32 minorum_numerus;
       TerrenumMinor minores[TERRENUM_MINORES_MAXIMAE];
@@ -168,6 +178,8 @@ nomen structura {
     f32 z;
     f32 scala;       /* circa 1 */
     i32 arbor;       /* TERRENUM_ARBOR_*, si genus ARBOR */
+    f32 aetas;       /* si genus ARBOR: 0 iuvenis .. 1 vetus; arbores
+                      * vicinae aetate similes (cohortes) */
 } TerrenumRes;
 
 /* regio plagae datae cum formula sua et plaga minore sua */

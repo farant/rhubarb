@@ -172,8 +172,11 @@
 #define TERRENI_RADIUS       V
 /* tesserae et moles earum, deinde corpora */
 #define SAXA_LOCATA_MAXIMA   MMXLVIII
+#define ARBORES_LOCATAE_MAXIMAE  8192
+#define BETULARUM_FORMAE     X
 #define LOCATAE_MAXIMAE      (II * TERRENUM_TESSERAE_MAXIMAE + XXXII \
-                              + SAXA_LOCATA_MAXIMA)
+                              + SAXA_LOCATA_MAXIMA \
+                              + ARBORES_LOCATAE_MAXIMAE)
 /* formae saxorum graniti semel genitae pro saxis terreni */
 #define SAXORUM_FORMAE       VIII
 #define SCAENAE_PISCINA      (XLVIII * MXXIV * MXXIV)
@@ -773,6 +776,73 @@ _rupem_parare (
 /* saxa terreni: formae saxorum graniti (genitor saxum) SEMEL
  * genitae, semine et parametris variatae; tesserae eas pro saxis
  * suis ponunt. Si nulla gignitur, saxa terreni ut antea manent. */
+/* BETULAE: formae ex genitore betula semel initio, ORDINE AETATIS
+ * (iuvenes humiles et tenues primum, veteres altae et crassae, pars
+ * pluribus truncis); tesserae eas pro arbore lata ponunt */
+interior vacuum
+_betulas_parare (
+    Cursus* cursus)
+{
+        constans Genitor* g        = genitores_invenire("betula");
+    TerrenumArborisForma  formae[BETULARUM_FORMAE];
+                     s64  ante     = fenestra_tempus_ms();
+                     i32  numerus  = ZEPHYRUM;
+                     i32  k;
+
+    si (!g)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < BETULARUM_FORMAE; k++)
+    {
+        GenitorPetitio  petitio;
+                Statua* statua;
+                   f32  aetas = (f32)k / (f32)(BETULARUM_FORMAE - I);
+                   f32  crassitudo = 0.10f + 0.28f * aetas * aetas
+                       + 0.04f * aetas;
+
+        genitor_petitio_ordinaria(g, &petitio);
+        petitio.semen        = k * XLI + VII;
+        petitio.tempus_anni  = 1.0f;
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "altitudo"),
+            5.0f + 10.5f * aetas);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "crassitudo"), crassitudo);
+        /* veteres interdum pluribus truncis */
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "trunci"),
+            k % IV == III ? 2.0f + (f32)(k / VII) : 1.0f);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "inclinatio"),
+            2.0f + (f32)((k * VII) % XI));
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "curvatura"),
+            0.15f + 0.07f * (f32)((k * III) % VII));
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "rami"),
+            6.0f + 13.0f * aetas);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "coma_initium"),
+            0.26f + 0.22f * aetas);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "folia_densitas"),
+            2.0f + 2.0f * aetas);
+        statua = genitor_gignere(g, &petitio, cursus->piscina);
+        si (statua)
+        {
+            formae[numerus].statua   = statua;
+            formae[numerus].truncus  = crassitudo;
+            numerus++;
+        }
+    }
+    numerus = terrenum_tesserae_arbores_ponere(cursus->tesserae,
+        TERRENUM_ARBOR_LATA, formae, numerus);
+    imprimere("ambulator: betulae: formae %u, %ld ms\n",
+        (insignatus integer)numerus,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
 interior vacuum
 _saxa_parare (
     Cursus* cursus)
@@ -846,6 +916,7 @@ _terrenum_parare (
         _tessera_dimissa, cursus);
     _rupem_parare(cursus);
     _saxa_parare(cursus);
+    _betulas_parare(cursus);
     terrenum_tesserae_vestitum_ponere(cursus->tesserae,
         optiones->vestita);
     (vacuum)terrenum_tesserae_curare(cursus->tesserae,
@@ -2049,6 +2120,8 @@ _scaenam_pingere (
             cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
         n += terrenum_tesserae_saxa_locatas(cursus->tesserae,
             cursus->locatae + n, SAXA_LOCATA_MAXIMA);
+        n += terrenum_tesserae_arbores_locatas(cursus->tesserae,
+            cursus->locatae + n, ARBORES_LOCATAE_MAXIMAE);
 
         per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
         {

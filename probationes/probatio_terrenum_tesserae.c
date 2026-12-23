@@ -1518,6 +1518,227 @@ _sectio_saxa (
     piscina_destruere(piscina);
 }
 
+#define ARBORES_PROBATIONIS  MMXLVIII
+
+/* arbores latae terreni quarum pes in tessera viva stat */
+interior i32
+_latas_numerare (
+    constans TerrenumTesserae* t,
+       constans TerrenumRegio* r,
+                          f32  x,
+                          f32  z)
+{
+    s32 cella_x0 = (s32)floor((f64)((x - 2.0f * LATUS)
+        / TERRENUM_CELLA));
+    s32 cella_z0 = (s32)floor((f64)((z - 2.0f * LATUS)
+        / TERRENUM_CELLA));
+    s32 cellae   = (s32)(4.0f * LATUS / TERRENUM_CELLA) + II;
+    i32 numerus  = ZEPHYRUM;
+    s32 i;
+    s32 j;
+
+    per (j = cella_z0; j < cella_z0 + cellae; j++)
+    {
+        per (i = cella_x0; i < cella_x0 + cellae; i++)
+        {
+            TerrenumRes res;
+
+            si (   terrenum_res_cellae(r, i, j, &res)
+                && res.genus == TERRENUM_RES_ARBOR
+                && res.arbor == TERRENUM_ARBOR_LATA
+                && terrenum_tesserae_vivit(t,
+                       terrenum_tesserae_index(res.x),
+                       terrenum_tesserae_index(res.z)))
+            {
+                numerus++;
+            }
+        }
+    }
+    redde numerus;
+}
+#define ARBORUM_X            (-90.0f)
+#define ARBORUM_Z            40.0f
+
+/* ARBORES POSITAE: formae ex aetate, loco suo, truncus solidus */
+interior vacuum
+_sectio_arbores (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae arbores",
+        (memoriae_index)VIII * MXXIV * MXXIV);
+           TerrenumRegio r = terrenum_regio(VII,
+               TERRENUM_PLAGA_PINETUM);
+        TerrenumTesserae* t;
+        TerrenumTesserae* nuda;
+    TerrenumArborisForma  formae[XX];
+            StatuaLocata* locatae;
+    constans MundusSolum* solum;
+                     i32  k;
+                     i32  n;
+                     i32  mali           = ZEPHYRUM;
+                     i32  solida         = ZEPHYRUM;
+                     i32  intra          = ZEPHYRUM;
+                     i32  iuvenum        = ZEPHYRUM;
+                     i32  veterum        = ZEPHYRUM;
+                     f64  aetas_iuvenum  = 0.0;
+                     f64  aetas_veterum  = 0.0;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    locatae = (StatuaLocata*)piscina_allocare(piscina,
+        (memoriae_index)ARBORES_PROBATIONIS * magnitudo(StatuaLocata));
+    CREDO_NECESSE (locatae != NIHIL);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        formae[k].statua   = _pyramis(piscina, 0.5f, 3.0f + (f32)k);
+        formae[k].truncus  = 0.4f;
+        CREDO_NECESSE (formae[k].statua != NIHIL);
+    }
+
+    CREDO_GRADUS("argumenta prava; sine formis nullae arbores locatae");
+    nuda = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (nuda != NIHIL);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(NIHIL,
+        TERRENUM_ARBOR_LATA, formae, II), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda, VII,
+        formae, II), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda,
+        TERRENUM_ARBOR_LATA, NIHIL, II), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(NIHIL,
+        locatae, ARBORES_PROBATIONIS), ZEPHYRUM);
+    (vacuum)terrenum_tesserae_curare(nuda, ARBORUM_X, ARBORUM_Z, IX);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(nuda,
+        locatae, ARBORES_PROBATIONIS), ZEPHYRUM);
+
+    CREDO_GRADUS("formae: prava omittitur, non plus maximo");
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        TERRENUM_ARBOR_LATA, formae, XX),
+        TERRENUM_TESSERAE_ARBORES_MAXIMAE);
+    formae[I].truncus = 0.0f;
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        TERRENUM_ARBOR_LATA, formae, III), II);
+    formae[I].truncus = 0.4f;
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        TERRENUM_ARBOR_LATA, formae, VI), VI);
+
+    CREDO_GRADUS("quaeque arbor lata semel locatur, loco suo");
+    (vacuum)terrenum_tesserae_curare(t, ARBORUM_X, ARBORUM_Z, IX);
+    n = terrenum_tesserae_arbores_locatas(t, locatae,
+        ARBORES_PROBATIONIS);
+    CREDO_MAIOR_I32 (n, XX);
+    /* nec bis (arbor tesserae vicinae) nec omissa */
+    CREDO_AEQUALIS_I32 (n, _latas_numerare(t, &r, ARBORUM_X,
+        ARBORUM_Z));
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(t, locatae,
+        III), III);
+    n = terrenum_tesserae_arbores_locatas(t, locatae,
+        ARBORES_PROBATIONIS);
+    solum = terrenum_tesserae_solum(t);
+    CREDO_NECESSE (solum != NIHIL);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        StereometriaVector p = stereometria_punctum_transformare(
+            locatae[k].locatio, stereometria_vector(0.0f, 0.0f, 0.0f),
+            NIHIL);
+               TerrenumRes res;
+                       f32 humus = terrenum_altitudo(&r, p.x, p.z);
+                       s32 i = (s32)floor((f64)((p.x - solum->origo_x)
+                           * (f32)MUNDUS_CELLAE_PER_UNITATEM));
+                       s32 j = (s32)floor((f64)((p.z - solum->origo_z)
+                           * (f32)MUNDUS_CELLAE_PER_UNITATEM));
+
+        si (   !terrenum_res_cellae(&r,
+                   (s32)floor((f64)(p.x / TERRENUM_CELLA)),
+                   (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
+            || res.genus != TERRENUM_RES_ARBOR
+            || res.arbor != TERRENUM_ARBOR_LATA
+            || fabs((f64)(res.x - p.x)) > 0.001
+            || fabs((f64)(res.z - p.z)) > 0.001
+            || p.y > humus || p.y < humus - 0.5f
+            || !locatae[k].matrices || !locatae[k].sphaerae)
+        {
+            mali++;
+            perge;
+        }
+        /* formae ordine aetatis: tres primae iuvenes, tres
+         * ultimae veteres */
+        si (   locatae[k].statua == formae[ZEPHYRUM].statua
+            || locatae[k].statua == formae[I].statua
+            || locatae[k].statua == formae[II].statua)
+        {
+            iuvenum++;
+            aetas_iuvenum += (f64)res.aetas;
+        }
+        alioquin
+        {
+            veterum++;
+            aetas_veterum += (f64)res.aetas;
+        }
+        si (   i < ZEPHYRUM || j < ZEPHYRUM || i >= (s32)solum->latitudo
+            || j >= (s32)solum->altitudo)
+        {
+            perge;
+        }
+        si (   i < I || j < I || i + I >= (s32)solum->latitudo
+            || j + I >= (s32)solum->altitudo)
+        {
+            perge;
+        }
+        intra++;
+        {
+            /* truncus radii 0.35 aut plus: cella pedis ET saltem
+             * una vicina solida */
+            i32 cellae_solidae = ZEPHYRUM;
+            s32 di;
+            s32 dj;
+
+            per (dj = -I; dj <= I; dj++)
+            {
+                per (di = -I; di <= I; di++)
+                {
+                    cellae_solidae += solum->genera[
+                        (memoriae_index)(j + dj) * solum->latitudo
+                        + (memoriae_index)(i + di)]
+                        == (i8)MUNDUS_SOLUM_SOLIDUM ? I : ZEPHYRUM;
+                }
+            }
+            solida += cellae_solidae >= II ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_I32 (mali, ZEPHYRUM);
+    CREDO_MAIOR_I32 (intra, V);
+    /* truncus solidus sub quaque arbore */
+    CREDO_AEQUALIS_I32 (solida, intra);
+    CREDO_MAIOR_I32 (iuvenum, ZEPHYRUM);
+    CREDO_MAIOR_I32 (veterum, ZEPHYRUM);
+    CREDO_VERUM (aetas_veterum / (f64)veterum
+        > aetas_iuvenum / (f64)iuvenum + 0.2);
+
+    CREDO_GRADUS("statua soli arbores latas non fert; pinus fert");
+    CREDO_MINOR_I32 (_indices_soli(t), _indices_soli(nuda));
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        TERRENUM_ARBOR_PINUS, formae, II), II);
+
+    CREDO_GRADUS("formae sublatae: tesserae novae ut initio");
+    terrenum_tesserae_destruere(t);
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    CREDO_NECESSE (t != NIHIL);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        TERRENUM_ARBOR_LATA, formae, III), III);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        TERRENUM_ARBOR_LATA, NIHIL, ZEPHYRUM), ZEPHYRUM);
+    (vacuum)terrenum_tesserae_curare(t, ARBORUM_X, ARBORUM_Z, IX);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(t, locatae,
+        ARBORES_PROBATIONIS), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_indices_soli(t), _indices_soli(nuda));
+
+    terrenum_tesserae_destruere(t);
+    terrenum_tesserae_destruere(nuda);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "indicem", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "structionem", _sectio_struere, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1528,6 +1749,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vestitas", _sectio_vestitae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "opifices", _sectio_opifices, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

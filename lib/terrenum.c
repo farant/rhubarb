@@ -201,11 +201,15 @@ _formula_pineti (vacuum)
     f.limes_arborum         = 15.0f;
     f.arbor                 = TERRENUM_ARBOR_PINUS;
     f.scala_arborum         = 1.0f;
-    f.copia_saxorum         = 0.3f;
-    f.scala_saxorum         = 1.0f;
-    f.copia_harundinum      = 0.0f;
-    f.fascia_harundinum     = 0.35f;
-    f.copia_florum          = 0.0f;
+    /* pinetum boreale: betulae in turmis, fere quinta pars */
+    f.pars_latarum       = 0.18f;
+    f.unda_latarum       = 55.0f;
+    f.aetas_arborum      = 0.5f;
+    f.copia_saxorum      = 0.3f;
+    f.scala_saxorum      = 1.0f;
+    f.copia_harundinum   = 0.0f;
+    f.fascia_harundinum  = 0.35f;
+    f.copia_florum       = 0.0f;
     _colorem_ponere(f.colores.harena, 206.0f, 194.0f, 146.0f);
     _colorem_ponere(f.colores.gramen, 108.0f, 156.0f, 82.0f);
     _colorem_ponere(f.colores.pratum, 146.0f, 166.0f, 92.0f);
@@ -227,8 +231,11 @@ _formula_prati (vacuum)
     f.vis_graduum       = 0.0f;
     f.copia_silvae      = 0.015f;
     f.limen_silvae      = -1.0f;
-    f.copia_saxorum     = 0.03f;
-    f.copia_florum      = 0.45f;
+    /* terra aperta: arbores sparsae fere latae et iuvenes */
+    f.pars_latarum   = 0.75f;
+    f.aetas_arborum  = 0.3f;
+    f.copia_saxorum  = 0.03f;
+    f.copia_florum   = 0.45f;
     _colorem_ponere(f.colores.gramen, 150.0f, 186.0f, 88.0f);
     _colorem_ponere(f.colores.pratum, 176.0f, 192.0f, 96.0f);
     _colorem_ponere(f.colores.siccum, 190.0f, 186.0f, 112.0f);
@@ -245,6 +252,9 @@ _formula_luci (vacuum)
     f.copia_silvae   = 0.60f;
     f.limen_silvae   = -1.0f;
     f.scala_arborum  = 1.7f;
+    /* silva vetus: umbra densa, betula paene nulla */
+    f.pars_latarum   = 0.04f;
+    f.aetas_arborum  = 0.85f;
     f.copia_saxorum  = 0.10f;
     _colorem_ponere(f.colores.gramen, 78.0f, 118.0f, 66.0f);
     _colorem_ponere(f.colores.pratum, 92.0f, 124.0f, 70.0f);
@@ -421,6 +431,7 @@ terrenum_regio (
     r.minorum_numerus   = ZEPHYRUM;
     r.sine_plano_aquae  = FALSUM;
     r.sine_saxis        = FALSUM;
+    r.arbores_omissae   = ZEPHYRUM;
     si (plaga == TERRENUM_PLAGA_PALUS)
     {
         r.aqua     = -0.3f;
@@ -910,6 +921,7 @@ terrenum_res_cellae (
     res->z      = z;
     res->scala  = 1.0f;
     res->arbor  = TERRENUM_ARBOR_PINUS;
+    res->aetas  = 0.5f;
 
     f = _formula_loci(regio, x, z);
     y = terrenum_altitudo(regio, x, z);
@@ -939,6 +951,34 @@ terrenum_res_cellae (
         res->genus = TERRENUM_RES_ARBOR;
         res->arbor = f->arbor;
         res->scala = (0.75f + 0.6f * m) * f->scala_arborum;
+        si (   f->arbor == TERRENUM_ARBOR_PINUS
+            && f->pars_latarum > 0.0f)
+        {
+            /* turmae: campus lentus; in ora silvae (densitas
+             * humilis) plures */
+            f32 turma = _undae(x / f->unda_latarum,
+                z / f->unda_latarum, regio->semen + 6000U, II);
+            f32 ora = 1.0f - _gradus_lenis(0.15f, 0.6f,
+                _silva_formulae(regio, f, x, z));
+            f32 pars = f->pars_latarum
+                * (2.0f * _gradus_lenis(-0.35f, 0.45f, turma)
+                    + 0.8f * ora);
+
+            si (_unitas(_miscere(h, VIII, IX)) < pars)
+            {
+                res->arbor = TERRENUM_ARBOR_LATA;
+            }
+        }
+        {
+            /* aetas: cohors loci (campus lentus) et sors arboris */
+            f32 cohors = _undae(x / 45.0f, z / 45.0f,
+                regio->semen + 7000U, II);
+            f32 aetas = f->aetas_arborum + 0.30f * cohors
+                + 0.5f * (_unitas(_miscere(h, IX, X)) - 0.5f);
+
+            res->aetas = aetas < 0.0f ? 0.0f
+                : (aetas > 1.0f ? 1.0f : aetas);
+        }
         redde VERUM;
     }
     u    = _unitas(_miscere(h, IV, V));
