@@ -427,3 +427,32 @@ the old broad-leaf cone when no forms are set.
 Eight planted breakages on Windows, all caught. Not done: per-tree
 autumn colour (season is fixed), maples ignore slope and soil, the
 picture tool does not show the real trees.
+
+## 2026-12-22 (late night) - red spruce and white pine replace the cone pines
+
+Fran: "great! lets go ahead with red spruce and eastern white pine"
+(earlier: "maybe for conifer we could try red spruce and eastern
+white pine").
+
+Terrain: fourth tree kind `TERRENUM_ARBOR_PICEA` (red spruce);
+`TERRENUM_ARBOR_PINUS` now means eastern white pine. Macro
+`TERRENUM_ARBOR_EST_LATA` (birch or maple) replaces the old
+"not PINUS" test in the ground model, the picture tool and the tests.
+`TerrenumFormula.pars_piceae` is the share of CONIFERS that are
+spruce. A spruce replaces a pine, never a broad-leaf tree; tree
+counts do not change. The share rises with forest density and with
+height above the water (spruce holds cool high ground and dense
+stands; white pine the low, open, drier ground) and is multiplied by
+its own slow noise field (wave 90). Numbers, mine: pine upland 0.6,
+open ground 0.25, old grove 0.85.
+
+Walker: `_coniferas_parare` builds 16 forms of each (8 ages x forest
+/ open-grown) from lib/genitor_conifera.c at start: spruce 12 ms,
+pine 18 ms. With every tree kind generated the ground model no longer
+draws any placeholder tree in the walker. Renderer time per frame at
+the usual spot 4.13 ms (was about 4.1 with cones); 2559 parts in 363
+draws.
+
+Four planted breakages on Windows, all caught. Not done: the 2D
+picture tool still draws cones; trees ignore slope; no per-tree
+season.

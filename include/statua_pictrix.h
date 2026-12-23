@@ -212,6 +212,11 @@ nomen structura {
                          * aliter 'sol' */
     f32 stellae;        /* vis stellarum in caelo picto; ZEPHYRUM:
                          * nullae */
+    f32 stellarum_axis[III];    /* axis caeli in mundo circa quem
+                                 * stellae gyrant; nullus: stellae
+                                 * mundo affixae */
+    f32 stellarum_gyrus;        /* angulus gyri circa axem, radiani
+                                 * (regula manus dextrae) */
     /* AQUA: planum in altitudine una super scaenam pictum (nulla
      * geometria; oculus supra aquam). Fundus sub aqua videtur, ergo
      * scaena planum aquae suum NON pingat */

@@ -411,6 +411,50 @@ _transitus_caeli (
         (i32)magnitudo(sp->propria_caeli));
 }
 
+/* ordines matricis quae radium mundi in caelum stellarum vertit:
+ * gyrus INVERSUS (angulus negatus) circa axem lucis. Axis nullus:
+ * identitas */
+interior vacuum
+_gyrum_stellarum (
+                 PropriaCaeli* p,
+    constans StatuaPictrixLux* l)
+{
+    f32 axis_x = l->stellarum_axis[0];
+    f32 axis_y = l->stellarum_axis[I];
+    f32 axis_z = l->stellarum_axis[II];
+    f32 m = (f32)sqrt((f64)(axis_x * axis_x + axis_y * axis_y
+        + axis_z * axis_z));
+    f32 c = 1.0f;
+    f32 s = 0.0f;
+
+    si (m > 0.0001f)
+    {
+        axis_x  /= m;
+        axis_y  /= m;
+        axis_z  /= m;
+        c       = (f32)cos((f64)l->stellarum_gyrus);
+        s       = -(f32)sin((f64)l->stellarum_gyrus);
+    }
+    alioquin
+    {
+        axis_x = 0.0f;
+        axis_y = 0.0f;
+        axis_z = 0.0f;
+    }
+    p->gyrus_x[0]    = c + (1.0f - c) * axis_x * axis_x;
+    p->gyrus_x[I]    = (1.0f - c) * axis_x * axis_y - s * axis_z;
+    p->gyrus_x[II]   = (1.0f - c) * axis_x * axis_z + s * axis_y;
+    p->gyrus_x[III]  = 0.0f;
+    p->gyrus_y[0]    = (1.0f - c) * axis_y * axis_x + s * axis_z;
+    p->gyrus_y[I]    = c + (1.0f - c) * axis_y * axis_y;
+    p->gyrus_y[II]   = (1.0f - c) * axis_y * axis_z - s * axis_x;
+    p->gyrus_y[III]  = 0.0f;
+    p->gyrus_z[0]    = (1.0f - c) * axis_z * axis_x - s * axis_y;
+    p->gyrus_z[I]    = (1.0f - c) * axis_z * axis_y + s * axis_x;
+    p->gyrus_z[II]   = c + (1.0f - c) * axis_z * axis_z;
+    p->gyrus_z[III]  = 0.0f;
+}
+
 interior vacuum
 _transitus_umbrarum (
     constans PictrixTransitus* t)
@@ -1442,6 +1486,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.0f, 0.0f, 0.0f },       /* astrum: directio lucis */
         { 0.0f, 0.0f, 0.0f },       /* discus */
         0.0f,                       /* stellae */
+        { 0.0f, 0.0f, 0.0f },       /* stellarum axis: nullus */
+        0.0f,                       /* stellarum gyrus */
         0.0f,                       /* aqua: nulla */
         0.0f,                       /* aquae altitudo */
         { 0.08f, 0.50f, 0.52f },    /* aqua vadosa */
@@ -1685,6 +1731,7 @@ statua_pictrix_scaenam_pingere (
         _tria_ponere(sp->propria_caeli.lux_solis, l.discus, 0.0f);
     }
     sp->propria_caeli.nox[0] = l.stellae;
+    _gyrum_stellarum(&sp->propria_caeli, &l);
     _tria_ponere(sp->propria_caeli.zenith, l.zenith, 0.0f);
     _tria_ponere(sp->propria_caeli.horizon, l.horizon, 0.0f);
     memcpy(sp->propria_nebulae.dexter, sp->propria_caeli.dexter,

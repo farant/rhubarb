@@ -195,6 +195,12 @@ diurnum_status (
         + (supra.expositio - infra.expositio) * t;
     d.lux.stellae   = infra.stellae
         + (supra.stellae - infra.stellae) * t;
+    /* stellae cum sole gyrant: axis viae solis (oriens x viam), et
+     * angulus idem */
+    d.lux.stellarum_axis[0]   = 0.0f;
+    d.lux.stellarum_axis[I]   = -(f32)sin(via);
+    d.lux.stellarum_axis[II]  = (f32)cos(via);
+    d.lux.stellarum_gyrus     = (f32)angulus;
 
     /* lux directa et discus: sol usque paulo sub horizontem, deinde
      * luna; in mutatione ipsa neuter lucet, ergo non videtur */

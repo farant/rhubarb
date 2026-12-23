@@ -938,6 +938,7 @@ nomen structura {
     i32 arbores;
     i32 latae;       /* omnes foliis latis (betulae et acera) */
     i32 acera;
+    i32 piceae;
     i32 aperta;      /* apertura supra 0.6 */
     i32 iuvenes;     /* aetas sub 0.3 */
     i32 veteres;     /* aetas supra 0.7 */
@@ -970,7 +971,9 @@ _silvam_numerare (
                 perge;
             }
             s->arbores++;
-            s->latae    += res.arbor != TERRENUM_ARBOR_PINUS
+            s->latae    += TERRENUM_ARBOR_EST_LATA(res.arbor)
+                ? I : ZEPHYRUM;
+            s->piceae   += res.arbor == TERRENUM_ARBOR_PICEA
                 ? I : ZEPHYRUM;
             s->acera    += res.arbor == TERRENUM_ARBOR_ACER
                 ? I : ZEPHYRUM;
@@ -1091,6 +1094,31 @@ _sectio_latae (
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
     }
 
+    CREDO_GRADUS("piceae: pars coniferarum; ceterae pinus");
+    {
+        TerrenumRegio nulla = r;
+        TerrenumRegio multa = r;
+                Silva s;
+                  i32 coniferae = tota.arbores - tota.latae;
+
+        CREDO_MAIOR_I32 (tota.piceae * C, coniferae * XX);
+        CREDO_MINOR_I32 (tota.piceae * C, coniferae * XC);
+        nulla.formula.pars_piceae = 0.0f;
+        per (k = ZEPHYRUM; k < nulla.minorum_numerus; k++)
+        {
+            nulla.minores[k].formula.pars_piceae = 0.0f;
+        }
+        _silvam_numerare(&nulla, -CC, -CC, CD, &s);
+        CREDO_AEQUALIS_I32 (s.piceae, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+        CREDO_AEQUALIS_I32 (s.acera, tota.acera);
+        CREDO_AEQUALIS_I32 (s.arbores, tota.arbores);
+        multa.formula.pars_piceae = 1.0f;
+        _silvam_numerare(&multa, -CC, -CC, CD, &s);
+        CREDO_MAIOR_I32 (s.piceae, tota.piceae + coniferae / XX);
+        CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+    }
+
     CREDO_GRADUS("statua soli genus omissum non fert");
     {
         Piscina* piscina = piscina_generare_dynamicum("latae",
@@ -1121,7 +1149,8 @@ _sectio_latae (
             omissa += s->indicum;
             nuda.arbores_omissae = (I << TERRENUM_ARBOR_LATA)
                 | (I << TERRENUM_ARBOR_ACER)
-                | (I << TERRENUM_ARBOR_PINUS);
+                | (I << TERRENUM_ARBOR_PINUS)
+                | (I << TERRENUM_ARBOR_PICEA);
             s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
                 piscina);
             CREDO_NECESSE (s != NIHIL);

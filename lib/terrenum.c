@@ -207,6 +207,8 @@ _formula_pineti (vacuum)
     f.aetas_arborum  = 0.5f;
     /* latarum fere dimidium acera, in silva interiore */
     f.pars_acerum        = 0.5f;
+    /* coniferarum maior pars piceae; pinus in humilibus et apertis */
+    f.pars_piceae        = 0.6f;
     f.copia_saxorum      = 0.3f;
     f.scala_saxorum      = 1.0f;
     f.copia_harundinum   = 0.0f;
@@ -238,6 +240,8 @@ _formula_prati (vacuum)
     f.aetas_arborum  = 0.3f;
     /* acer campi rarum inter betulas */
     f.pars_acerum    = 0.2f;
+    /* in aperto pinus, picea rara */
+    f.pars_piceae    = 0.25f;
     f.copia_saxorum  = 0.03f;
     f.copia_florum   = 0.45f;
     _colorem_ponere(f.colores.gramen, 150.0f, 186.0f, 88.0f);
@@ -261,6 +265,8 @@ _formula_luci (vacuum)
     f.pars_latarum   = 0.22f;
     f.aetas_arborum  = 0.85f;
     f.pars_acerum    = 0.92f;
+    /* silva vetus umbrosa: picea, pinus paucae eminentes */
+    f.pars_piceae    = 0.85f;
     f.copia_saxorum  = 0.10f;
     _colorem_ponere(f.colores.gramen, 78.0f, 118.0f, 66.0f);
     _colorem_ponere(f.colores.pratum, 92.0f, 124.0f, 70.0f);
@@ -986,6 +992,24 @@ terrenum_res_cellae (
                 _silva_formulae(regio, f, x, z));
 
             res->apertura = 1.0f - densitas;
+            /* PICEA: pars coniferarum; in locis altis et silva
+             * densa plures, in turmis propriis */
+            si (   res->arbor == TERRENUM_ARBOR_PINUS
+                && f->pars_piceae > 0.0f)
+            {
+                f32 turma = _undae(x / 90.0f, z / 90.0f,
+                    regio->semen + 9000U, II);
+                f32 altum = _gradus_lenis(1.0f, 9.0f,
+                    y - regio->aqua);
+                f32 pars = f->pars_piceae
+                    * (0.35f + 0.45f * densitas + 0.45f * altum)
+                    * 2.0f * _gradus_lenis(-0.4f, 0.4f, turma);
+
+                si (_unitas(_miscere(h, XI, XII)) < pars)
+                {
+                    res->arbor = TERRENUM_ARBOR_PICEA;
+                }
+            }
             si (   res->arbor == TERRENUM_ARBOR_LATA
                 && f->pars_acerum > 0.0f)
             {

@@ -695,10 +695,10 @@ _pingere (
                     _discum_pingere(&imago, res.x / passus,
                         res.z / passus,
                         1.25f * res.scala / passus + 0.5f,
-                        res.arbor != TERRENUM_ARBOR_PINUS
+                        TERRENUM_ARBOR_EST_LATA(res.arbor)
                             ? _tinctura(104.0f, 152.0f, 60.0f)
                             : _tinctura(52.0f, 104.0f, 58.0f),
-                        res.arbor != TERRENUM_ARBOR_PINUS
+                        TERRENUM_ARBOR_EST_LATA(res.arbor)
                             ? _tinctura(56.0f, 92.0f, 40.0f)
                             : _tinctura(28.0f, 64.0f, 38.0f));
                 }
@@ -1369,7 +1369,7 @@ _obliquum_pingere (
                 }
                 y = terrenum_altitudo(&regio, res.x, res.z);
                 si (   res.genus == TERRENUM_RES_ARBOR
-                    && res.arbor != TERRENUM_ARBOR_PINUS)
+                    && TERRENUM_ARBOR_EST_LATA(res.arbor))
                 {
                     _arborem_latam_pingere(&p, res.x, y, res.z,
                         res.scala);

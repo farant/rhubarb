@@ -105,6 +105,40 @@ _sectio_via (
     CREDO_VERUM (_prope(nox.ad_lucem.y, -nox.ad_solem.y, 0.0001f));
     CREDO_VERUM (_prope(nox.ad_lucem.z, -nox.ad_solem.z, 0.0001f));
     CREDO_VERUM (nox.lux.stellae == 1.0f);
+    /* stellae cum sole gyrant: axis longitudinis I soli semper
+     * perpendicularis; sol = oriens (+x) circa axem angulo gyri
+     * versus (regula manus dextrae: k x oriens * sin + oriens * cos) */
+    {
+        f32 h;
+
+        per (h = 0.0f; h < 24.0f; h += 1.5f)
+        {
+            DiurnumStatus d = diurnum_status(h);
+                      f32 axis_y = d.lux.stellarum_axis[I];
+                      f32 axis_z = d.lux.stellarum_axis[II];
+                      f32 c = (f32)cos((f64)d.lux.stellarum_gyrus);
+                      f32 s = (f32)sin((f64)d.lux.stellarum_gyrus);
+
+            CREDO_VERUM (d.lux.stellarum_axis[0] == 0.0f);
+            CREDO_VERUM (_prope(axis_y * axis_y + axis_z * axis_z, 1.0f,
+                0.001f));
+            CREDO_VERUM (_prope(axis_y * d.ad_solem.y
+                + axis_z * d.ad_solem.z, 0.0f, 0.001f));
+            CREDO_VERUM (_prope(d.ad_solem.x, c, 0.001f));
+            CREDO_VERUM (_prope(d.ad_solem.y, s * axis_z, 0.001f));
+            CREDO_VERUM (_prope(d.ad_solem.z, -s * axis_y, 0.001f));
+        }
+        /* axis idem per diem; angulus crescit */
+        {
+            DiurnumStatus mane    = diurnum_status(3.0f);
+            DiurnumStatus vesper  = diurnum_status(20.0f);
+
+            CREDO_VERUM (mane.lux.stellarum_axis[II]
+                == vesper.lux.stellarum_axis[II]);
+        }
+        CREDO_VERUM (diurnum_status(10.0f).lux.stellarum_gyrus
+            > diurnum_status(9.0f).lux.stellarum_gyrus + 0.2f);
+    }
     /* lux lunae caerulea et multo debilior; expositio maior */
     CREDO_VERUM (nox.lux.sol[II] > nox.lux.sol[0]);
     CREDO_VERUM (_summa(nox.lux.sol) > 0.2f);
@@ -157,6 +191,13 @@ _differentia (
             && p + k < a->lux.astrum + III)
         {
             perge;
+        }
+        /* gyrus stellarum angulus est: per circulum plenum iudicatur
+         * (hora VI angulus a fine circuli ad initium redit, pictura
+         * eadem) */
+        si (p + k == &a->lux.stellarum_gyrus)
+        {
+            d = (f32)fabs(sin((f64)(p[k] - q[k]) * 0.5)) * 2.0f;
         }
         si (d > maxima)
         {

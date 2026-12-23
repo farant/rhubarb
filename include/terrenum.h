@@ -52,13 +52,21 @@ enumeratio {
 
 /* genera arborum */
 enumeratio {
-    TERRENUM_ARBOR_PINUS = 0,
+    TERRENUM_ARBOR_PINUS = 0,     /* conifera: pinus strobus (solum
+                                   * siccum, loca humilia et aperta,
+                                   * super silvam eminens) */
     TERRENUM_ARBOR_LATA,          /* arbor foliis latis: betula, locum
                                    * apertum prima occupat */
     TERRENUM_ARBOR_ACER,          /* acer saccharum: folia lata, umbram
                                    * fert, silvam interiorem tenet */
+    TERRENUM_ARBOR_PICEA,         /* conifera: picea rubens (loca
+                                   * alta, frigida, silva densa) */
     TERRENUM_ARBORES_NUMERUS
 };
+
+/* an genus arboris folia lata ferat (betula, acer) */
+#define TERRENUM_ARBOR_EST_LATA(genus)                                 \
+    ((genus) == TERRENUM_ARBOR_LATA || (genus) == TERRENUM_ARBOR_ACER)
 
 /* GENUS RUPIUM: fasciae praeruptae. Campus strepitus proprius; ubi
  * limen transit, terra altitudine rupis ascendit (paries) et supra
@@ -120,6 +128,9 @@ nomen structura {
     f32 pars_latarum;      /* 0 nulla .. 1 omnes */
     f32 unda_latarum;      /* longitudo undae turmarum */
     f32 aetas_arborum;     /* 0 iuvenes .. 1 veteres: aetas media */
+    f32 pars_piceae;       /* pars CONIFERARUM quae piceae sunt:
+                            * in locis altis et silva densa plures,
+                            * in turmis; ceterae pinus */
     f32 pars_acerum;       /* pars arborum LATARUM quae acera sunt:
                             * in silva interiore plures, in ora
                             * pauciores, in turmis */

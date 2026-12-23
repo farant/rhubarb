@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2001 questions in 475 units · quomodo 1058 · quid 285 · possumne 385 · cur 273</p>
+<p class="nota">2004 questions in 476 units · quomodo 1059 · quid 286 · possumne 385 · cur 274</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -183,6 +183,7 @@
 <li><a href="#graphis">graphis</a> <span class="nota">4</span></li>
 <li><a href="#graphis_lumen">graphis_lumen</a> <span class="nota">3</span></li>
 <li><a href="#graphis_specimen">graphis_specimen</a> <span class="nota">3</span></li>
+<li><a href="#grex">grex</a> <span class="nota">3</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -2676,6 +2677,17 @@
 <div class="responsum">bin/graphis quadrum SHEET -o out.png -fines &quot;x y lat alt&quot;, or in code graphis_quadrum_pingere(&amp;fructus, x, y, latitudo, altitudo, piscina): the part of the finished picture enlarged GRAPHIS_QUADRUM_AUCTIO (4) times. The part must lie wholly inside the 480 x 320 picture, else an empty Imago (pixela NIHIL) comes back, as it does for a refused fructus or no memory.<br><span class="nota">symbolum <code>graphis_quadrum_pingere</code> <code>GRAPHIS_QUADRUM_AUCTIO</code> · via <a href="../tools/graphis.c"><code>tools/graphis.c</code></a></span></div></li>
 <li id="graphis_specimen-3"><span class="status">quomodo</span>how do I get region sizes in code?
 <div class="responsum">Allocate fructus-&gt;tabula-&gt;titulorum GraphisRegio entries and call graphis_regiones(&amp;fructus, exitus); it returns the count written (0 for a refused fructus), in title order. Each has titulus, pixela (owned after all shapes) and an inclusive bounding box. graphis_specimen_color(dominus) and graphis_specimen_color_titulus(dominus) give the colour used for owner 1, 2, ... in the regions panel; the twelve colours repeat.<br><span class="nota">symbolum <code>graphis_regiones</code> <code>GraphisRegio</code> <code>graphis_specimen_color</code> <code>graphis_specimen_color_titulus</code></span></div></li>
+</ol>
+
+<h2 id="grex">grex</h2>
+<p class="nota"><a href="../include/grex.h"><code>include/grex.h</code></a> · <a href="../lib/grex.interrogationes.stml"><code>lib/grex.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="grex-1"><span class="status">quid</span>what is grex, and what does it know about the world?
+<div class="responsum">grex simulates herds of ambient animals (sheep first). It is pure: it knows no window, renderer or terrain generator. It touches the world only through the walk table (mundus_solum), under the same rule the player walks by, so animals respect slopes, cliffs, trunks, boulders and deep water. The caller decides where a herd may live through a callback.<br><span class="nota">symbolum <code>grex_creare</code> <code>grex_curare</code> <code>grex_gradus</code> <code>grex_animalia</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="grex-2"><span class="status">quomodo</span>how do I put a herd of animals into a world?
+<div class="responsum">create one store with grex_creare (seed, and the species' habits or NIHIL for sheep). About once a second call grex_curare with the player's position, a radius and a &quot;may a herd live here&quot; callback: herds near that point come alive, far ones are dropped. Every frame call grex_gradus with the walk table, the frame time, the player's position (the danger they flee from) and the hour. Then read grex_animalia and draw every animal whose status is not GREX_LATET, choosing the animation from the status and its time from the animal's tempus.<br><span class="nota">symbolum <code>grex_creare</code> <code>grex_curare</code> <code>grex_gradus</code> <code>grex_animalia</code> <code>grex_mores_ovium</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="grex-3"><span class="status">cur</span>why do the sheep come back to the same place after I walk away?
+<div class="responsum">herd sites come from the seed alone, like trees: the world is cut into site cells and each cell has a herd or not. A herd dropped because the player went far is reborn at its home when the player returns. Where it had wandered is not remembered yet.<br><span class="nota">symbolum <code>grex_curare</code> · via <a href="../lib/grex.c"><code>lib/grex.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>

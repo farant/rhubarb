@@ -249,7 +249,7 @@ _res (
         /* qui regionem pingit arborem ipse ponit */
     }
     alioquin si (   res->genus == TERRENUM_RES_ARBOR
-                 && res->arbor != TERRENUM_ARBOR_PINUS)
+                 && TERRENUM_ARBOR_EST_LATA(res->arbor))
     {
         _arca(s, ACERVUS_TRUNCI, x, y - 0.3f, z, 0.20f * m,
             y + 1.8f * m, 0.20f * m);

@@ -1,6 +1,8 @@
 /* caelum.umbrator - gradus ab horizonte ad zenith secundum radium
  * visus, sub horizonte obscurius; discus solis (aut lunae) et aura
- * eius; stellae supra horizontem, mundo affixae.
+ * eius; stellae supra horizontem, caelo gyranti affixae (gyrus_x,
+ * gyrus_y, gyrus_z: ordines matricis quae radium mundi in caelum
+ * stellarum vertit; matrix identitatis: mundo affixae).
  * dexter, sursum, ante: axes oculi in mundo. */
 
 includere "triangulum.umbrator"
@@ -14,6 +16,9 @@ truncus Caelum : propria {
     f4 zenith;
     f4 horizon;
     f4 nox;             /* x vis stellarum */
+    f4 gyrus_x;         /* caelum stellarum: ordines matricis */
+    f4 gyrus_y;
+    f4 gyrus_z;
 }
 
 f3 fractio (f3 v)
@@ -59,6 +64,9 @@ pixelum f4 pixela (Vertex v)
         * (potentia(maximum(ad_solem, 0.0001), 3000.0) * 4.0
         + potentia(maximum(ad_solem, 0.0001), 24.0) * 0.06);
     c += f3(0.80, 0.88, 1.00)
-        * (stella(radius) * propria.nox.x * satura(radius.y * 6.0));
+        * (stella(f3(scalare(radius, propria.gyrus_x.xyz),
+                scalare(radius, propria.gyrus_y.xyz),
+                scalare(radius, propria.gyrus_z.xyz)))
+            * propria.nox.x * satura(radius.y * 6.0));
     redde f4(c, 1.0);
 }

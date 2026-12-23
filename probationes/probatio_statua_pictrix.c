@@ -1118,6 +1118,25 @@ _octetus (
 }
 
 #define MEDIUM(s)   _octetus((s), LATA / II, ALTA / II)
+
+/* nota picturae rectanguli visus: octeti rubri cum loco suo */
+interior i32
+_nota_visus (
+    constans Scaena* s)
+{
+    i32 nota = ZEPHYRUM;
+    i32 x;
+    i32 y;
+
+    per (y = ZEPHYRUM; y < ALTA; y++)
+    {
+        per (x = ZEPHYRUM; x < LATA; x++)
+        {
+            nota = nota * XXXI + _octetus(s, x, y) + I;
+        }
+    }
+    redde nota;
+}
 #define ANGULUS(s)  _octetus((s), II, II)
 
 /* quot pixela rectanguli visus octetum rubrum saltem 'limen'
@@ -2256,6 +2275,47 @@ _sectio_transitus (
     o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
     CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(_lucida(&s, I), ZEPHYRUM);
+
+    /* caelum stellarum circa axem gyrat: sine axe angulus nihil
+     * facit; cum axe et angulo 0 pictura eadem; cum angulo stellae
+     * alibi sunt, numero simili; gyrus plenus ad initium redit */
+    CREDO_GRADUS("stellae: caelum circa axem gyrat");
+    {
+        i32 fixa;
+        i32 mota;
+
+        o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -60.0f);
+        o.illuminatum  = VERUM;
+        o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        fixa                 = _nota_visus(&s);
+        lux.stellarum_gyrus  = 0.7f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), fixa);
+        lux.stellarum_axis[I]   = -0.5f;
+        lux.stellarum_axis[II]  = 0.8f;
+        lux.stellarum_gyrus     = 0.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), fixa);
+        lux.stellarum_gyrus = 0.7f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        mota = _nota_visus(&s);
+        CREDO_VERUM(mota != fixa);
+        CREDO_VERUM(_lucida(&s, XL) >= I);
+        CREDO_VERUM(_lucida(&s, XL) < LATA * ALTA / C);
+        lux.stellarum_gyrus = -0.7f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_VERUM(_nota_visus(&s) != mota);
+        CREDO_VERUM(_nota_visus(&s) != fixa);
+        lux.stellarum_axis[I]   = 0.0f;
+        lux.stellarum_axis[II]  = 0.0f;
+        lux.stellarum_gyrus     = 0.0f;
+    }
     lux.stellae    = 0.0f;
 
     /* discus caeli alibi quam lux: oculus XXX gradibus sursum

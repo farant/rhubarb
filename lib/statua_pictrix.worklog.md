@@ -593,3 +593,28 @@ smaller leak remains. NOT settled.
 Test: probatio_statua_pictrix prepares and releases one model 200
 times and requires the arena's use to be unchanged. Two planted
 breakages (no restore; slot list dropped on release) both caught.
+
+## 2026-12-22 (late night) - the star field turns with the sun
+
+Fran: "could we have the stars kind of moving with the sun so to
+speak, like more 'realistically' with the night day stuff".
+
+Stars were fixed to the world (the sky shader hashed the world view
+ray). Now `StatuaPictrixLux.stellarum_axis` / `stellarum_gyrus` give
+an axis in the world and an angle; the renderer builds the three rows
+of the INVERSE rotation (`_gyrum_stellarum`) into the sky's uniform
+record (`gyrus_x/y/z`) and the shader looks the star up at the turned
+ray. No axis: identity, the picture is byte-identical to before. The
+horizon fade still uses the world ray.
+
+lib/diurnum.c fills the axis with the axis the sun already travels
+around (east x the tilted path) and the same angle, so stars rise in
+the east and set in the west with the sun and moon. The same stars
+are up at the same hour every night: no sidereal drift, because the
+cycle has no day count yet (add with the season cycle).
+
+The angle wraps at 06:00 (from the end of the circle back to its
+start); the picture is the same, and the day-cycle continuity test
+now compares that one field as an angle.
+
+Six planted breakages on Windows (three renderer, three day cycle).
