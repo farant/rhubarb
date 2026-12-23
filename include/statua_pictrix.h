@@ -83,6 +83,8 @@
 #define STATUA_PICTRIX_TRANSITUS_UMBRARUM  "umbrae"
 #define STATUA_PICTRIX_TRANSITUS_NEBULAE   "nebula"
 #define STATUA_PICTRIX_TRANSITUS_AQUAE     "aqua"
+#define STATUA_PICTRIX_META_ACIEI          "lux_hebes"
+#define STATUA_PICTRIX_TRANSITUS_ACIEI     "acies"
 #define STATUA_PICTRIX_UMBRARUM_MENSURA    2048u  /* latus tabulae */
 
 nomen structura StatuaPictrix StatuaPictrix;
@@ -237,6 +239,23 @@ nomen structura {
                          * in faciebus sursum spectantibus
                          * albescunt; quo maior, eo arduiores
                          * facies tegit */
+    /* ACIES VISUS: res extra zonam acutam hebetantur (transitus
+     * "acies" inter nebulam et tonum). Radius ZEPHYRUS: nulla
+     * hebetudo, et pictura eadem est ac sine transitu */
+    f32 acies_radius;       /* radius hebetudinis maximus, pars
+                             * altitudinis picturae (0.012 modicus);
+                             * ZEPHYRUM: nulla */
+    f32 acies_distantia;    /* distantia ante oculum quae acuta est */
+    f32 acies_zona;         /* ante et post eam tantum acutum manet */
+    f32 acies_transitus;    /* spatium per quod hebetudo ad plenam
+                             * crescit; non positivum: I */
+    f32 acies_fascia;       /* 0: hebetudo ex profunditate .. 1: ex
+                             * loco in pictura (fascia horizontalis
+                             * acuta, "tilt-shift") */
+    f32 acies_fasciae_centrum;      /* 0 summum picturae .. 1 imum */
+    f32 acies_fasciae_latitudo;     /* dimidia latitudo acuta, pars
+                                     * altitudinis */
+    f32 acies_fasciae_transitus;    /* non positivus: 0.25 */
 } StatuaPictrixLux;
 
 /* dies serenus */

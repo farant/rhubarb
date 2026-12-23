@@ -1,7 +1,7 @@
 /* statua_pictrix_umbratores.h - GENERATUM, NE MANU EDITES
  *
  * Ab bin/umbrator ex fontibus linguae umbratorum:
- * planus umbrosus lucidus caelum nebula aqua tonus.
+ * planus umbrosus lucidus caelum nebula aqua acies tonus.
  */
 
 #ifndef STATUA_PICTRIX_UMBRATORES_H
@@ -144,6 +144,24 @@ nomen structura {
 #define UMBRATOR_AQUA_CAPTORES 1
 externus constans character* constans UMBRATOR_AQUA_HLSL;
 externus constans character* constans UMBRATOR_AQUA_METAL;
+
+/* ---- acies ---- */
+
+/* sedes propria (b3) */
+nomen structura {
+    f32 focus[IV];
+    f32 fascia[IV];
+    f32 visus[IV];
+} UmbratorAciesAcies;
+
+#define UMBRATOR_ACIES_VERTEX "vertices"
+#define UMBRATOR_ACIES_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_ACIES_TRUNCI 8
+#define UMBRATOR_ACIES_TEXTURAE 3
+#define UMBRATOR_ACIES_CAPTORES 3
+externus constans character* constans UMBRATOR_ACIES_HLSL;
+externus constans character* constans UMBRATOR_ACIES_METAL;
 
 /* ---- tonus ---- */
 

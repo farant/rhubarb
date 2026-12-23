@@ -813,9 +813,9 @@ _sectio_praeparatio (
     ambae[I]         = b;
     basis            = pictrix_res_vivae(s.pictrix);
     /* novem apparatus statuarum, caelum, aqua, nebula, tonus,
-     * monstrator ordinis, duo trunci et duae copiae instantiarum;
-     * metae nondum creatae */
-    CREDO_AEQUALIS_I32(basis, XVIII);
+     * acies, monstrator ordinis, duo trunci et duae copiae
+     * instantiarum; metae nondum creatae */
+    CREDO_AEQUALIS_I32(basis, XIX);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
     l = _locatas(c, ambae, NIHIL, II, FALSUM);
@@ -2175,11 +2175,11 @@ _sectio_transitus (
     o.illuminatum  = VERUM;
     o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
 
-    CREDO_GRADUS("ordo: sex transitus, tres metae, nomina");
+    CREDO_GRADUS("ordo: septem transitus, quattuor metae, nomina");
     CREDO_NIHIL(statua_pictrix_ordo(NIHIL));
     CREDO_NECESSE_NON_NIHIL(ordo);
-    CREDO_AEQUALIS_I32(pictrix_ordo_transitus(ordo), VI);
-    CREDO_AEQUALIS_I32(pictrix_ordo_metae(ordo), III);
+    CREDO_AEQUALIS_I32(pictrix_ordo_transitus(ordo), VII);
+    CREDO_AEQUALIS_I32(pictrix_ordo_metae(ordo), IV);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, ZEPHYRUM),
         STATUA_PICTRIX_TRANSITUS_UMBRARUM) == ZEPHYRUM);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, III),
@@ -2187,6 +2187,8 @@ _sectio_transitus (
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, IV),
         STATUA_PICTRIX_TRANSITUS_NEBULAE) == ZEPHYRUM);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, V),
+        STATUA_PICTRIX_TRANSITUS_ACIEI) == ZEPHYRUM);
+    CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, VI),
         STATUA_PICTRIX_TRANSITUS_TONI) == ZEPHYRUM);
     CREDO_VERUM(pictrix_ordo_transitus_activus(ordo,
         STATUA_PICTRIX_TRANSITUS_CAELI));
@@ -2315,6 +2317,104 @@ _sectio_transitus (
         lux.stellarum_axis[I]   = 0.0f;
         lux.stellarum_axis[II]  = 0.0f;
         lux.stellarum_gyrus     = 0.0f;
+    }
+
+    /* ACIES: caelum stellarum (profunditas infinita) materia
+     * hebetudinis est. Radius 0: pictura eadem quidquid cetera
+     * dicunt. Acies prope: stellae in discos diffunduntur (pauciora
+     * pixela lucida, pictura alia). Acies in infinito: caelum
+     * acutum, pictura EADEM. Transitus exstinctus: pictura eadem.
+     * Fascia totam picturam tegens: eadem; fascia nulla: hebes */
+    CREDO_GRADUS("acies: caelum procul hebetatur, acutum intactum");
+    {
+        i32 acuta;
+        i32 acuta_lucida;
+        i32 hebes;
+
+        o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -60.0f);
+        o.illuminatum  = VERUM;
+        o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        acuta         = _nota_visus(&s);
+        acuta_lucida  = _lucida(&s, XL);
+        CREDO_VERUM(acuta_lucida >= III);
+        lux.acies_distantia  = 4.0f;
+        lux.acies_zona       = 1.0f;
+        lux.acies_transitus  = 2.0f;
+        lux.acies_fascia     = 0.5f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), acuta);
+        lux.acies_fascia = 0.0f;
+        lux.acies_radius = 0.04f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        hebes = _nota_visus(&s);
+        imprimere("    acies: lucida acuta %u, hebetia %u\n",
+            acuta_lucida, _lucida(&s, XL));
+        CREDO_VERUM(hebes != acuta);
+        CREDO_VERUM(_lucida(&s, XL) < acuta_lucida);
+        /* lux non perit: pixela non nigra plura sunt */
+        CREDO_VERUM(_lucida(&s, I) > acuta_lucida);
+        /* transitus exstinctus: tonus lucem ipsam legit */
+        CREDO_VERUM(pictrix_ordo_transitum_ponere(ordo,
+            STATUA_PICTRIX_TRANSITUS_ACIEI, FALSUM));
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), acuta);
+        CREDO_VERUM(pictrix_ordo_transitum_ponere(ordo,
+            STATUA_PICTRIX_TRANSITUS_ACIEI, VERUM));
+        /* acies in infinito: caelum in zona acuta */
+        lux.acies_distantia = 1000000.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), acuta);
+        /* fascia: tota pictura acuta, deinde nulla */
+        lux.acies_distantia         = 4.0f;
+        lux.acies_fascia            = 1.0f;
+        lux.acies_fasciae_centrum   = 0.5f;
+        lux.acies_fasciae_latitudo  = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), acuta);
+        lux.acies_fasciae_centrum    = -1.0f;
+        lux.acies_fasciae_latitudo   = 0.0f;
+        lux.acies_fasciae_transitus  = 0.1f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_VERUM(_nota_visus(&s) != acuta);
+        CREDO_VERUM(_lucida(&s, XL) < acuta_lucida);
+        /* res acuta nigra ante caelum clarum hebes: caelum super
+         * eam non effluit - forma rei (numerus pixelorum non
+         * nigrorum) EADEM manet */
+        lux.acies_fascia  = 0.0f;
+        lux.stellae       = 0.0f;
+        o                 = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+        o.illuminatum     = VERUM;
+        o.lux             = stereometria_vector(0.0f, 0.0f, -1.0f);
+        _tria(lux.zenith, 0.5f);
+        _tria(lux.horizon, 0.5f);
+        lux.acies_radius = 0.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        acuta         = _nota_visus(&s);
+        acuta_lucida  = _lucida(&s, I);
+        CREDO_MAIOR_I32(_octetus(&s, II, II), C);
+        CREDO_VERUM(acuta_lucida < LATA * ALTA);
+        lux.acies_radius = 0.04f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_AEQUALIS_I32(MEDIUM(&s), ZEPHYRUM);
+        CREDO_AEQUALIS_I32(_lucida(&s, I), acuta_lucida);
+        /* acies in infinito: res hebes, margo eius in caelum
+         * effluit - pictura alia */
+        lux.acies_distantia = 1000000.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_VERUM(_nota_visus(&s) != acuta);
+        _tria(lux.zenith, 0.0f);
+        _tria(lux.horizon, 0.0f);
+        lux.acies_distantia  = 0.0f;
+        lux.stellae          = 1.0f;
+        lux.acies_radius     = 0.0f;
     }
     lux.stellae    = 0.0f;
 

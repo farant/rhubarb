@@ -85,6 +85,7 @@ nomen UmbratorCaelumCaelum     PropriaCaeli;     /* b3: caelum */
 nomen UmbratorNebulaNebula     PropriaNebulae;   /* b3: nebula */
 nomen UmbratorAquaAqua         PropriaAquae;     /* b3: aqua */
 nomen UmbratorTonusTonus       PropriaToni;      /* b3: tonus */
+nomen UmbratorAciesAcies       PropriaAciei;     /* b3: acies */
 
 /* pars visa ante ordinationem */
 nomen structura {
@@ -103,6 +104,7 @@ structura StatuaPictrix {
     PictrixApparatus  nebula;
     PictrixApparatus  aqua;
     PictrixApparatus  tonus;
+    PictrixApparatus  acies;
          PictrixOrdo* ordo;
         PictrixCopia  truncus;
         PictrixCopia  instantiae;
@@ -128,6 +130,10 @@ structura StatuaPictrix {
         PropriaAquae propria_aquae;
                  b32 aqua_adest;
          PropriaToni propria_toni;
+        PropriaAciei propria_aciei;
+                 b32 acies_adest;   /* lux eam petit */
+                 b32 acies_picta;   /* transitus hoc quadro pinxit:
+                                     * tonus metam hebetem legit */
 };
 
 /* Umbratores: fontes in directorio lib/umbratores (lingua
@@ -513,14 +519,51 @@ _transitus_scaenae (
     }
 }
 
+/* lux scaenae (lecta 0, leniter) et profunditas (lecta 1, punctum)
+ * in metam hebetem */
+interior vacuum
+_transitus_aciei (
+    constans PictrixTransitus* t)
+{
+    StatuaPictrix* sp = (StatuaPictrix*)t->contextus;
+    PictrixPictio  pictio;
+
+    si (!sp->acies_adest)
+    {
+        redde;
+    }
+    memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+    pictio.apparatus        = sp->acies;
+    pictio.numerus          = III;
+    pictio.texturae[0]      = t->lectae[ZEPHYRUM];
+    pictio.captores[0]      = PICTRIX_CAPTOR_LINEARIS;
+    pictio.texturae[1]      = t->lectae[I];
+    pictio.captores[1]      = PICTRIX_CAPTOR_PUNCTUM;
+    pictio.propria          = &sp->propria_aciei;
+    pictio.propria_mensura  = (i32)magnitudo(sp->propria_aciei);
+    (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
+    sp->acies_picta = VERUM;
+}
+
+/* tonus metam hebetem legit si acies hoc quadro pinxit, aliter
+ * lucem ipsam: transitus aciei exstinctus aut radius ZEPHYRUS
+ * picturam non mutat */
 interior vacuum
 _transitus_toni (
     constans PictrixTransitus* t)
 {
     StatuaPictrix* sp = (StatuaPictrix*)t->contextus;
+    PictrixPictio  pictio;
 
-    _triangulum_pingere(t, sp->tonus, &sp->propria_toni,
-        (i32)magnitudo(sp->propria_toni));
+    memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+    pictio.apparatus  = sp->tonus;
+    pictio.numerus    = III;
+    pictio.texturae[0]      = t->lectae[sp->acies_picta ? I
+        : ZEPHYRUM];
+    pictio.captores[0]      = PICTRIX_CAPTOR_PUNCTUM;
+    pictio.propria          = &sp->propria_toni;
+    pictio.propria_mensura  = (i32)magnitudo(sp->propria_toni);
+    (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
 }
 
 
@@ -594,6 +637,8 @@ _ordinem_struere (
         || !pictrix_ordo_metam_declarare(sp->ordo,
                STATUA_PICTRIX_META_LUCIS, PICTRIX_META_RGBA16F)
         || !pictrix_ordo_metam_declarare(sp->ordo,
+               STATUA_PICTRIX_META_ACIEI, PICTRIX_META_RGBA16F)
+        || !pictrix_ordo_metam_declarare(sp->ordo,
                STATUA_PICTRIX_META_PROFUNDITATIS,
                PICTRIX_META_PROFUNDITAS)
         || !pictrix_ordo_metam_fixam_declarare(sp->ordo,
@@ -657,8 +702,20 @@ _ordinem_struere (
         redde FALSUM;
     }
     memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus          = STATUA_PICTRIX_TRANSITUS_ACIEI;
+    d.legit[ZEPHYRUM]  = STATUA_PICTRIX_META_LUCIS;
+    d.legit[I]         = STATUA_PICTRIX_META_PROFUNDITATIS;
+    d.color            = STATUA_PICTRIX_META_ACIEI;
+    d.functio          = _transitus_aciei;
+    d.contextus        = sp;
+    si (!pictrix_ordo_transitum_addere(sp->ordo, &d))
+    {
+        redde FALSUM;
+    }
+    memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus          = STATUA_PICTRIX_TRANSITUS_TONI;
     d.legit[ZEPHYRUM]  = STATUA_PICTRIX_META_LUCIS;
+    d.legit[I]         = STATUA_PICTRIX_META_ACIEI;
     d.color            = PICTRIX_ORDO_FENESTRA;
     d.functio          = _transitus_toni;
     d.contextus        = sp;
@@ -752,6 +809,10 @@ statua_pictrix_creare (
         UMBRATOR_TONUS_HLSL,
         UMBRATOR_TONUS_METAL,
         PICTRIX_MIXTIO_NULLA);
+    sp->acies = _apparatum_trianguli(sp, "statua lucis: acies",
+        UMBRATOR_ACIES_HLSL,
+        UMBRATOR_ACIES_METAL,
+        PICTRIX_MIXTIO_NULLA);
     sp->truncus = pictrix_copiam_creare(pictrix,
         "statua: truncus quadri", PICTRIX_COPIA_PARAMETRORUM, NIHIL,
         (i32)magnitudo(TruncusQuadri), VERUM);
@@ -772,6 +833,7 @@ statua_pictrix_creare (
         || sp->instantiae_umbrarum.ansa == ZEPHYRUM
         || !sp->matrices || !sp->matrices_ordinatae
         || sp->caelum.ansa == ZEPHYRUM || sp->tonus.ansa == ZEPHYRUM
+        || sp->acies.ansa == ZEPHYRUM
         || sp->truncus.ansa == ZEPHYRUM
         || sp->instantiae.ansa == ZEPHYRUM || !_ordinem_struere(sp))
     {
@@ -805,6 +867,7 @@ statua_pictrix_destruere (
     pictrix_copiam_solvere(sp->pictrix, sp->instantiae_umbrarum);
     pictrix_apparatum_solvere(sp->pictrix, sp->caelum);
     pictrix_apparatum_solvere(sp->pictrix, sp->tonus);
+    pictrix_apparatum_solvere(sp->pictrix, sp->acies);
     pictrix_copiam_solvere(sp->pictrix, sp->truncus);
     pictrix_copiam_solvere(sp->pictrix, sp->instantiae);
     sp->pictrix = NIHIL;
@@ -1495,7 +1558,15 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* tempus */
         1.0f,                       /* nitor */
         FALSUM,                     /* sine_tabulis */
-        0.0f                        /* nix */
+        0.0f,                       /* nix */
+        0.0f,                       /* acies: radius, nulla */
+        0.0f,                       /* acies: distantia */
+        0.0f,                       /* acies: zona */
+        0.0f,                       /* acies: transitus */
+        0.0f,                       /* acies: fascia */
+        0.5f,                       /* fasciae centrum */
+        0.12f,                      /* fasciae latitudo */
+        0.25f                       /* fasciae transitus */
     };
 
     redde ORDINARIA;
@@ -1768,6 +1839,32 @@ statua_pictrix_scaenam_pingere (
     _tria_ponere(sp->propria_aquae.altum, l.aquae_altum, 0.0f);
     memset(&sp->propria_toni, ZEPHYRUM, magnitudo(sp->propria_toni));
     sp->propria_toni.expositio[0] = l.expositio;
+    memset(&sp->propria_aciei, ZEPHYRUM, magnitudo(sp->propria_aciei));
+    sp->acies_adest = l.acies_radius > 0.0f;
+    sp->acies_picta = FALSUM;
+    si (sp->acies_adest)
+    {
+        PropriaAciei* a = &sp->propria_aciei;
+
+        a->focus[0] = l.acies_distantia;
+        a->focus[1] = l.acies_zona > 0.0f ? l.acies_zona : 0.0f;
+        a->focus[2]   = l.acies_transitus > 0.0f ? l.acies_transitus
+            : 1.0f;
+        /* radius ad XX partem altitudinis cogitur: ultra, XL puncta
+         * disci rarescunt et granum apparet */
+        a->focus[3]   = l.acies_radius < 0.05f ? l.acies_radius
+            : 0.05f;
+        a->fascia[0]  = l.acies_fascia < 0.0f ? 0.0f
+            : l.acies_fascia > 1.0f ? 1.0f : l.acies_fascia;
+        a->fascia[1]  = l.acies_fasciae_centrum;
+        a->fascia[2]  = l.acies_fasciae_latitudo > 0.0f
+            ? l.acies_fasciae_latitudo : 0.0f;
+        a->fascia[3]  = l.acies_fasciae_transitus > 0.0f
+            ? l.acies_fasciae_transitus : 0.25f;
+        a->visus[0] = oculus->prope;
+        a->visus[1] = (f32)altitudo / (f32)latitudo;
+        a->visus[2] = 1.0f / (f32)altitudo;
+    }
     si (!pictrix_ordo_currere(sp->ordo, x, y, latitudo, altitudo,
         NIHIL))
     {

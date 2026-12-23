@@ -618,3 +618,72 @@ start); the picture is the same, and the day-cycle continuity test
 now compares that one field as an angle.
 
 Six planted breakages on Windows (three renderer, three day cycle).
+
+## 2026-12-23 - depth blur with a tilt-shift mode (pass "acies")
+
+Fran: "i'm curious how expensive / implementation works for something
+like bokeh/tilt shift"; "i think those would be interesting to try
+after the sheep"; "do you think it makes sense to maybe work on grass
+and tilt shift / depth blur stuff next?".
+
+One new full-screen pass between fog and tone, shader
+lib/umbratores/acies.umbrator, writing a new RGBA16F target
+"lux_hebes". It runs while the picture is still linear light, so
+bright things spread properly. Settings live in StatuaPictrixLux
+(acies_*); radius 0 (the default) means the pass draws nothing and the
+tone pass reads the light target directly: picture identical to
+before, cost zero. The tone pass now declares two inputs and picks one
+per frame (`acies_picta`), so switching the pass off with the pass
+toggle also leaves the picture as before instead of black.
+
+Method (single pass, "scatter as gather"): each pixel has a blur
+radius, from depth (distance from a focus distance, with a sharp zone
+and a ramp) or from screen height (a sharp horizontal band:
+tilt-shift), mixed by `acies_fascia`. 40 taps on a golden-angle spiral
+inside the maximum radius; a tap counts only if ITS blur circle
+reaches this pixel. A tap that is behind the centre pixel has its
+radius clamped to twice the centre's, which keeps a blurred
+background from smearing over a sharp object's outline. The running
+mean is updated as mean += (tap - mean) * w / n, so with all weights
+zero a sharp pixel comes out bit-identical (tests rely on this).
+
+I planned a half-resolution intermediate target; it was not needed.
+Measured at 1920 x 1080 on the Alienware: the pass costs about 1.1 ms
+at full resolution (whole renderer 3.3 -> 3.9 ms per frame). The
+renderer has no scaled targets, and adding them is renderer plumbing I
+would raise with Fran first; revisit if a weaker GPU needs it.
+
+Radius is clamped to 0.05 of the picture height: beyond that the 40
+taps get sparse. Even at 0.012 a fine regular grain shows in dark
+blurred areas (the taps are the same spiral for every pixel). A
+per-pixel rotation of the spiral would trade it for noise; not done.
+
+Walker: option -acies 0|1|2 and key f. Mode 1 (default): everything
+from the eye to twice the character's distance is sharp, then blur
+grows over 40 + 3 x distance units, radius 0.007; while the cannon is
+aiming or counting down it switches to the band. Mode 2: band always
+(centre 0.5, half-width 0.14, ramp 0.30, radius 0.012). All numbers
+are mine, by eye from two still pictures.
+
+Seven planted breakages on Windows: six caught. Not caught: pass
+drawing even at radius 0 - the picture is identical then (all taps
+land on the pixel itself), only time is lost; no test measures that.
+
+Same day, after pictures from several camera angles (Fran: "i almost
+like the more dramatic blur / miniature diorama style. i am just
+trying to think if there are particular camera angles or something
+where it would read weird"). The screen band reads well from a high
+slanted camera (cannon view) and badly in two cases: camera straight
+down (ground all at one distance, yet top and bottom blur) and tall
+things crossing the band (a trunk sharp in the middle, blurred at foot
+and top). A fourth walker mode, shallow focus from real depth (sharp
+zone 0.18 x character distance, ramp 1.1 x, radius 0.012), gives the
+miniature look without those two faults, but does nothing in the
+cannon view, where everything is about equally far. Fran: "shallow
+focus in play and tiltshift in cannon view is a good approach". That
+is now the walker default (-acies 3); modes 1 and 3 switch to the band
+while the cannon aims.
+
+The walker also gained -ficta "sx sy dx dy buttons seconds;...": a
+scripted fake gamepad for my own picture runs (camera tilt, running,
+cannon), so no keys are sent to a window Fran may be using.
