@@ -456,3 +456,14 @@ draws.
 Four planted breakages on Windows, all caught. Not done: the 2D
 picture tool still draws cones; trees ignore slope; no per-tree
 season.
+
+2026-12-23 - invisible boulders on crowded ground (Fran: "on mountain
+tops where there are a lot of boulders sometimes some of them become
+invisible"). Cause: the WALKER's draw list took at most 2048 boulders
+a frame (SAXA_LOCATA_MAXIMA); with 121 live chunks four of five spots
+measured near seed 7's mountain hit 2048 exactly. Dropped boulders
+were still in the walk table, hence solid but unseen. Cap raised to
+16384; measured 2064 - 2281 at the same spots. The store's own cap
+(256 a chunk) was NOT hit; a new counter, TerrenumTesseraeNumeri
+.saxa_omissa, says when it is, and the walker's exit report prints
+both ("index picturae: ..."). No test plants the per-chunk overflow.

@@ -85,7 +85,7 @@
 #define STATUA_PICTRIX_TRANSITUS_AQUAE     "aqua"
 #define STATUA_PICTRIX_META_ACIEI          "lux_hebes"
 #define STATUA_PICTRIX_TRANSITUS_ACIEI     "acies"
-#define STATUA_PICTRIX_UMBRARUM_MENSURA    2048u  /* latus tabulae */
+#define STATUA_PICTRIX_UMBRARUM_MENSURA    4096u  /* latus tabulae */
 
 nomen structura StatuaPictrix StatuaPictrix;
 
@@ -256,6 +256,9 @@ nomen structura {
     f32 acies_fasciae_latitudo;     /* dimidia latitudo acuta, pars
                                      * altitudinis */
     f32 acies_fasciae_transitus;    /* non positivus: 0.25 */
+    f32 marginum_umbra;     /* 0 (nulla) .. 1: pictura ad margines
+                             * obscuratur (in tono, ante curvam);
+                             * medium picturae non mutatur */
 } StatuaPictrixLux;
 
 /* dies serenus */

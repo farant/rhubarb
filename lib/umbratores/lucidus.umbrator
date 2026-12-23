@@ -78,7 +78,7 @@ f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
         * (0.75 + 1.75 * (1.0 - incidentia)));
     q = quadrum.umbrae_matrix * f4(p, 1.0);
     ora = satura((1.0 - maximum(absolutum(q.x), absolutum(q.y)))
-        * 10.0);
+        * 4.0);
     si (ora <= 0.0 || q.z <= 0.0 || q.z >= 1.0)
     {
         redde 1.0;

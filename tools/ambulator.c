@@ -193,13 +193,15 @@
                                     * ut exemplar parvum, sed ex
                                     * profunditate vera) */
 #define ACIES_MODI           IV
+#define ACIES_LONGE_MORA     0.45f /* secundae: acies it et redit */
+#define ACIES_LONGE_FINIS    2000000.0f /* ultra caelum umbratoris */
 #define PICTORES             III
 /* solum sine fine: ubi persona incipit; locatae summae quadri */
 #define TERRENI_INITIUM      128.0f
 #define INITIUM_MAXIMUM      100000
 #define TERRENI_RADIUS       V
 /* tesserae et moles earum, deinde corpora */
-#define SAXA_LOCATA_MAXIMA   MMXLVIII
+#define SAXA_LOCATA_MAXIMA   16384
 #define ARBORES_LOCATAE_MAXIMAE  8192
 #define BETULARUM_FORMAE     X
 #define ACERUM_AETATES       VIII   /* per gradum aperturae */
@@ -250,6 +252,7 @@ nomen structura {
                    s64  operarii;
                    s64  iter;        /* -iter: unitates per secundam */
                    s64  acies;       /* -acies: ACIES_* */
+                   s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
                    s64  oves;        /* -oves: 0 nullae, I greges
                                      * ordinarii, II densi (mensura) */
@@ -342,8 +345,18 @@ nomen structura {
      constans character* ficta;          /* -ficta aut NIHIL */
                     b32  ficta_conexa;
                     s64  ficta_initium;  /* ms quadri primi */
-                    b32  sine_nitore;
-                    b32  sine_tabulis;
+    /* ACIES LONGE: trahens sinister tentus (aut clavis l) aciem ad
+     * horizontem trahit - persona hebescit, prospectus acuitur */
+                    b32 longe_tenta;     /* trahens nunc tentus */
+                    b32 longe_clavis;    /* clavis l commutavit */
+                    f32 longe;           /* 0 prope .. 1 longe */
+                    s64 longe_ms;        /* quadrum prius */
+    /* numeri indicis picturae (relatio exitus): maxima per quadrum */
+                    f32 umbrarum_radius; /* -umbrae; 0 ordinarius */
+                    i32 saxa_maxima;
+                    i32 arbores_maximae;
+                    b32 sine_nitore;
+                    b32 sine_tabulis;
     /* -nix: nix coacta (0 .. 1); negativa: nix plagulae mundi */
                     f32 nix_coacta;
                     f32 hora;            /* 0 .. XXIV */
@@ -660,6 +673,13 @@ _clavem_pictoris (
         _metam_commutare(cursus);
         redde VERUM;
     }
+    si (runa == 'l' || runa == 'L')
+    {
+        cursus->longe_clavis = !cursus->longe_clavis;
+        _notare(cursus, cursus->longe_clavis
+            ? "acies visus: longe" : "acies visus: ad personam");
+        redde VERUM;
+    }
     si (runa == 'f' || runa == 'F')
     {
         cursus->acies = (cursus->acies + I) % ACIES_MODI;
@@ -701,6 +721,11 @@ _moderamina_haurire (
             memset(&notitia.lectio, ZEPHYRUM,
                 magnitudo(notitia.lectio));
         }
+        cursus->longe_tenta
+            = notitia.genus == MODERAMEN_NOTITIA_MUTATA
+            && (notitia.lectio.trahens_sinister > TRAHENS_TENTUS
+                || (notitia.lectio.bullae
+                    & ((i32)I << MODERAMEN_BULLA_TRAHENS_SINISTER)));
         ambulator_notitiam_accipere(&cursus->ambulator, &notitia);
         si (notitia.genus != MODERAMEN_NOTITIA_MUTATA)
         {
@@ -2464,6 +2489,20 @@ _terrenum_notare (
                 (insignatus integer)numerus, (f64)x, (f64)z);
         }
     }
+    si (cursus->tesserae)
+    {
+        sprintf(linea, "index picturae: saxa maxime %u ex %u (tesserae"
+            " plenae omiserunt %u), arbores maxime %u ex %u,"
+            " pictiones ex %u",
+            (insignatus integer)cursus->saxa_maxima,
+            (insignatus integer)SAXA_LOCATA_MAXIMA,
+            (insignatus integer)n.saxa_omissa,
+            (insignatus integer)cursus->arbores_maximae,
+            (insignatus integer)ARBORES_LOCATAE_MAXIMAE,
+            (insignatus integer)PICTIONES_MAXIMAE);
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
     si (cursus->moles_structae > ZEPHYRUM)
     {
         sprintf(linea, "rupes vestitae: tesserae cum mole %u; moles"
@@ -2511,6 +2550,10 @@ _aedificare (
     redde VERUM;
 }
 
+interior f32
+_aciem_longe_movere (
+    Cursus* cursus);
+
 /* scaena lateris, si quadrum machinae est, in rectangulum picturae;
  * statuae ante paratae (iam paratae: nihil fit). Generatio mutata:
  * statuae priores mortuae sunt, omnes dimittuntur */
@@ -2550,10 +2593,20 @@ _scaenam_pingere (
 
         n += terrenum_tesserae_moles_locatas(cursus->tesserae,
             cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
-        n += terrenum_tesserae_saxa_locatas(cursus->tesserae,
+        k = terrenum_tesserae_saxa_locatas(cursus->tesserae,
             cursus->locatae + n, SAXA_LOCATA_MAXIMA);
-        n += terrenum_tesserae_arbores_locatas(cursus->tesserae,
+        n += k;
+        si (k > cursus->saxa_maxima)
+        {
+            cursus->saxa_maxima = k;
+        }
+        k = terrenum_tesserae_arbores_locatas(cursus->tesserae,
             cursus->locatae + n, ARBORES_LOCATAE_MAXIMAE);
+        n += k;
+        si (k > cursus->arbores_maximae)
+        {
+            cursus->arbores_maximae = k;
+        }
         n += _oves_locare(cursus, cursus->locatae + n,
             GREX_ANIMALIA_MAXIMA);
 
@@ -2607,6 +2660,10 @@ _scaenam_pingere (
         {
             lux.nix = cursus->plagula.descriptio.nix;
         }
+        si (cursus->umbrarum_radius > 0.0f)
+        {
+            lux.umbrarum_distantia = cursus->umbrarum_radius;
+        }
         si (cursus->acies != ACIES_NULLA)
         {
             constans MundusLatusMontatio* m = &cursus->ambulator.latus;
@@ -2628,9 +2685,24 @@ _scaenam_pingere (
              * fascia optime legitur et profunditas fere una est */
             si (cursus->acies == ACIES_EXEMPLAR && !dirigit)
             {
-                lux.acies_zona       = 0.18f * ad_personam;
-                lux.acies_transitus  = 1.1f * ad_personam;
+                /* zona acuta [citra, ultra]. Longe tenta: citra ad
+                 * 2.5 distantias it; ultra per LOGARITHMUM ad finem
+                 * (unda aciei foras currit, caelum ultimum acuitur) */
+                f32 p      = _aciem_longe_movere(cursus);
+                f32 citra  = (0.82f + 1.68f * p) * ad_personam;
+                f32 ultra  = 1.18f * ad_personam;
+
+                si (p > 0.0f)
+                {
+                    ultra = (f32)((f64)ultra * exp((f64)p
+                        * log((f64)(ACIES_LONGE_FINIS / ultra))));
+                }
+                lux.acies_distantia  = 0.5f * (citra + ultra);
+                lux.acies_zona       = 0.5f * (ultra - citra);
+                lux.acies_transitus  = (1.1f + 0.9f * p) * ad_personam;
                 lux.acies_radius     = 0.012f;
+                /* prospectus: margines leniter obscurantur */
+                lux.marginum_umbra   = 0.55f * p;
             }
             alioquin si (cursus->acies == ACIES_FASCIA || dirigit)
             {
@@ -2795,6 +2867,37 @@ _ficte_movere (
     ambulator_notitiam_accipere(&cursus->ambulator, &n);
 }
 
+/* acies longe: valor 0 .. 1 tempore quadri ad metam movetur, deinde
+ * lenitur (initium et finis molles) */
+interior f32
+_aciem_longe_movere (
+    Cursus* cursus)
+{
+    s64 nunc   = _nunc(cursus);
+    f32 gradus = cursus->longe_ms
+        ? (f32)(nunc - cursus->longe_ms) / 1000.0f / ACIES_LONGE_MORA
+        : 0.0f;
+    b32 petita = cursus->longe_tenta || cursus->longe_clavis;
+    f32 p;
+
+    cursus->longe_ms = nunc;
+    si (gradus > 1.0f)
+    {
+        gradus = 1.0f;
+    }
+    cursus->longe += petita ? gradus : -gradus;
+    si (cursus->longe > 1.0f)
+    {
+        cursus->longe = 1.0f;
+    }
+    si (cursus->longe < 0.0f)
+    {
+        cursus->longe = 0.0f;
+    }
+    p = cursus->longe;
+    redde p * p * (3.0f - 2.0f * p);
+}
+
 /* moderamen fictum ex serie -ficta: segmentum quod tempus tenet
  * ut notitia datur (omni quadro; lusor mutationes solas sentit) */
 interior vacuum
@@ -2850,6 +2953,8 @@ _fictam_agere (
         }
         p++;
     }
+    cursus->longe_tenta = (n.lectio.bullae
+        & ((i32)I << MODERAMEN_BULLA_TRAHENS_SINISTER)) != ZEPHYRUM;
     ambulator_notitiam_accipere(&cursus->ambulator, &n);
 }
 
@@ -2959,8 +3064,9 @@ _vivere (
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
-    cursus->acies = (i32)optiones->acies;
-    cursus->ficta = optiones->ficta;
+    cursus->acies            = (i32)optiones->acies;
+    cursus->umbrarum_radius  = (f32)optiones->umbrae;
+    cursus->ficta            = optiones->ficta;
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
         ? (f32)optiones->nix / 100.0f : -1.0f;
     si (optiones->hora >= ZEPHYRUM || optiones->dies > ZEPHYRUM)
@@ -3270,6 +3376,11 @@ _optiones_legere (
         {
             optiones->ficta  = valor;
             bene             = valor != NIHIL;
+        }
+        alioquin si (strcmp(argv[k], "-umbrae") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, M,
+                &optiones->umbrae);
         }
         alioquin si (strcmp(argv[k], "-acies") == ZEPHYRUM)
         {

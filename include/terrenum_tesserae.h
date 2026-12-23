@@ -67,6 +67,8 @@ nomen structura {
     i32 fenestrae;   /* quotiens fenestra gressus scripta est */
     i32 vestitae;    /* tesserae vivae quae molem rupis habent */
     i32 pendentes;   /* moles in ordine operum, nondum receptae */
+    i32 saxa_omissa; /* ab initio: saxa quae tessera plena non cepit
+                      * (in tabula gressus sunt, NON pinguntur) */
 } TerrenumTesseraeNumeri;
 
 /*

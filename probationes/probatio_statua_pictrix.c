@@ -2339,6 +2339,23 @@ _sectio_transitus (
         acuta         = _nota_visus(&s);
         acuta_lucida  = _lucida(&s, XL);
         CREDO_VERUM(acuta_lucida >= III);
+        /* umbra marginum: pictura alia, nihil clarius; sublata,
+         * pictura eadem; extra [0, 1] cogitur */
+        lux.marginum_umbra = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        hebes = _nota_visus(&s);
+        CREDO_VERUM(hebes != acuta);
+        CREDO_VERUM(_lucida(&s, XL) <= acuta_lucida);
+        lux.marginum_umbra = 7.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), hebes);
+        lux.marginum_umbra = -3.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), acuta);
+        lux.marginum_umbra   = 0.0f;
         lux.acies_distantia  = 4.0f;
         lux.acies_zona       = 1.0f;
         lux.acies_transitus  = 2.0f;

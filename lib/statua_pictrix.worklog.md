@@ -687,3 +687,34 @@ while the cannon aims.
 The walker also gained -ficta "sx sy dx dy buttons seconds;...": a
 scripted fake gamepad for my own picture runs (camera tilt, running,
 cannon), so no keys are sent to a window Fran may be using.
+
+2026-12-23, later - focus pull in the walker (Fran: "sure, lets add
+the held button version"). Holding the left trigger (key l toggles)
+slides the sharp zone from the character out to the horizon in 0.45 s
+and back on release. The sharp zone is an interval [near, far]: near
+goes linearly from 0.82 to 2.5 character distances; far goes out
+LOGARITHMICALLY to 2,000,000 (past the shader's sky distance of
+1,000,000), so a wave of focus runs outward and the sky sharpens last.
+Linear or reciprocal motion of the far edge would make everything
+sharpen in the last frame. Walker only; the renderer is unchanged.
+Not judged in motion by me (stills at both ends only).
+
+2026-12-23, later still - shadows reach twice as far, and a vignette.
+Fran: "the edge is often in sight and you can watch the shadows sort
+of fill in as a line in the distance"; chose "bigger map with wider
+box" as the first step. Shadow map 2048 -> 4096, default reach
+(umbrarum_distantia) 36 -> 72: same 3.5 cm a texel, four times the
+ground. The fade at the box edge went from the last 10% to the last
+25% of the half-width (it was there already; at 3.6 units wide it read
+as a moving line). Measured in the walker (Windows, 1920 x 1080, seed
+7, x -44 z 25): shadow pass 1.24 ms at 2048 / reach 36; at 4096:
+2.13 ms reach 36, 2.36 ms reach 72, 3.17 ms reach 120. So most of the
+extra cost is the bigger map, not the extra casters. Walker option
+-umbrae R overrides the reach. Next step if wanted: two maps (near
+sharp, far coarse); memory of the 4096 map is 64 MB.
+
+Vignette: StatuaPictrixLux.marginum_umbra (0 .. 1), applied in the
+tone shader to the linear light before the curve, through the spare
+y of the tone block (no layout change). The walker fades it in with
+the focus pull (0.55 at full pull). Fran: "a light vignette sort of
+overlay when we pull focus".

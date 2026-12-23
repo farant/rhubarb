@@ -53,6 +53,7 @@ nomen structura {
     /* saxa posita quorum pes in tessera stat (NIHIL sine formis) */
           SaxumLocatum* saxa;
                    i32  saxorum;
+                   i32  saxa_omissa;  /* tessera plena non cepit */
     /* arbores positae (forma = genus * ARBORES_MAXIMAE + index) */
           SaxumLocatum* arbores;
                    i32  arborum;
@@ -578,12 +579,19 @@ _gressum_implere (
 
                 _saxum_locare(t, cx, c_z, &res, &saxum);
                 _saxum_in_gressum(t, q, &saxum);
-                si (   q->saxa && q->saxorum < SAXA_TESSERAE
+                si (   q->saxa
                     && res.x >= x0 && res.z >= z0
                     && res.x < x0 + TERRENUM_TESSERAE_LATUS
                     && res.z < z0 + TERRENUM_TESSERAE_LATUS)
                 {
-                    q->saxa[q->saxorum++] = saxum;
+                    si (q->saxorum < SAXA_TESSERAE)
+                    {
+                        q->saxa[q->saxorum++] = saxum;
+                    }
+                    alioquin
+                    {
+                        q->saxa_omissa++;
+                    }
                 }
             }
             alioquin
@@ -665,8 +673,10 @@ _struere (
         redde FALSUM;
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
+    q->saxa_omissa = ZEPHYRUM;
     _gressum_implere(t, q);
-    q->vivit = VERUM;
+    t->numeri.saxa_omissa  += q->saxa_omissa;
+    q->vivit               = VERUM;
     t->numeri.vivae++;
     t->numeri.structae++;
     redde VERUM;

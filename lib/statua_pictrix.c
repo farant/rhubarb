@@ -1541,7 +1541,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.55f, 0.70f, 0.90f },    /* horizon */
         0.45f,                      /* expositio */
         2.00f,                      /* emissio */
-        36.0f,                      /* umbrarum distantia */
+        72.0f,                      /* umbrarum distantia */
         { 0.55f, 0.70f, 0.90f },    /* nebula */
         0.005f,                     /* nebulae densitas */
         0.10f,                      /* nebulae casus */
@@ -1566,7 +1566,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* acies: fascia */
         0.5f,                       /* fasciae centrum */
         0.12f,                      /* fasciae latitudo */
-        0.25f                       /* fasciae transitus */
+        0.25f,                      /* fasciae transitus */
+        0.0f                        /* marginum umbra: nulla */
     };
 
     redde ORDINARIA;
@@ -1839,6 +1840,9 @@ statua_pictrix_scaenam_pingere (
     _tria_ponere(sp->propria_aquae.altum, l.aquae_altum, 0.0f);
     memset(&sp->propria_toni, ZEPHYRUM, magnitudo(sp->propria_toni));
     sp->propria_toni.expositio[0] = l.expositio;
+    sp->propria_toni.expositio[1]
+        = l.marginum_umbra < 0.0f ? 0.0f
+        : l.marginum_umbra > 1.0f ? 1.0f : l.marginum_umbra;
     memset(&sp->propria_aciei, ZEPHYRUM, magnitudo(sp->propria_aciei));
     sp->acies_adest = l.acies_radius > 0.0f;
     sp->acies_picta = FALSUM;
