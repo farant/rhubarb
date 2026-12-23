@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2008 questions in 477 units · quomodo 1060 · quid 288 · possumne 385 · cur 275</p>
+<p class="nota">2013 questions in 478 units · quomodo 1062 · quid 290 · possumne 385 · cur 276</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -408,6 +408,7 @@
 <li><a href="#sonitus">sonitus</a> <span class="nota">3</span></li>
 <li><a href="#sonoritas">sonoritas</a> <span class="nota">3</span></li>
 <li><a href="#sonus">sonus</a> <span class="nota">4</span></li>
+<li><a href="#sonus_loci">sonus_loci</a> <span class="nota">5</span></li>
 <li><a href="#sonus_wav">sonus_wav</a> <span class="nota">3</span></li>
 <li><a href="#sors">sors</a> <span class="nota">6</span></li>
 <li><a href="#specimen">specimen</a> <span class="nota">4</span></li>
@@ -5707,6 +5708,21 @@
 <div class="responsum">On purpose: the pulse, saw and triangle are naive, not band-limited, because the folded harmonics are the chiptune roughness the library wants. The header says band-limited (polyBLEP) shapes would be added later as NEW members of SonusFormaUndae, not a rewrite. sonus_retentio_proximum (sample-and-hold) and sonus_comminuere (amplitude quantization) add more deliberate digital roughness.<br><span class="nota">symbolum <code>SonusFormaUndae</code> <code>sonus_unda_proximum</code> · via <a href="../project-specs/sonus-spec.md"><code>project-specs/sonus-spec.md</code></a></span></div></li>
 <li id="sonus-4"><span class="status">possumne</span>can I rely on output being byte-identical between runs?
 <div class="responsum">Same parameters plus the same seed give identical samples in the same binary on the same machine. Noise comes from sors (integer only), but sines and powers use libm, so the header warns the output may not be byte-identical across machines. The seed only affects SONUS_UNDA_STREPITUS; other shapes ignore it.<br><span class="nota">symbolum <code>sonus_unda_parare</code> <code>SonusUnda</code> · via <a href="../include/sonus.h"><code>include/sonus.h</code></a></span></div></li>
+</ol>
+
+<h2 id="sonus_loci">sonus_loci</h2>
+<p class="nota"><a href="../include/sonus_loci.h"><code>include/sonus_loci.h</code></a> · <a href="../lib/sonus_loci.interrogationes.stml"><code>lib/sonus_loci.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sonus_loci-1"><span class="status">quid</span>what is sonus_loci and what does it not do?
+<div class="responsum">sonus_loci decides how loud each ambient sound layer should be from the season, the hour and five terrain factors (wind, forest, broad leaves, water, rock), each between 0 and 1. It plays nothing: it knows no mixer, device or file. The host reads the gains and sets them on its own mixer voices.<br><span class="nota">symbolum <code>sonus_loci_promovere</code> <code>sonus_loci_lucrum</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-2"><span class="status">quomodo</span>how do I add a new ambient sound layer?
+<div class="responsum">add a row to the table: a title, the name of the sound, the kind (loop or one-shot), a base gain, a weight per season, an hour window with a fade margin, and a ramp {a, b} per terrain factor (0 at a, 1 at b; a greater than b falls; a equal to b ignores the factor). The target gain is the product of all of them. No code changes; the host must have a sound for the name.<br><span class="nota">symbolum <code>sonus_loci_strata_ordinaria</code> <code>sonus_loci_meta</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-3"><span class="status">quomodo</span>how do I get single calls such as a bird or an owl?
+<div class="responsum">give the row the kind SONUS_LOCI_VOX and a shortest and longest wait in seconds. After each sonus_loci_promovere, drain sonus_loci_vocem_haurire: each call gives the row index, a gain and a left-right position. At most eight wait at once; a layer that is silent does not use up its wait.<br><span class="nota">symbolum <code>sonus_loci_vocem_haurire</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-4"><span class="status">cur</span>why does the first step after setup jump instead of fading in?
+<div class="responsum">so the world does not start silent and swell for several seconds. After that gains glide with a 2.5 second time constant. Call sonus_loci_statim to jump on purpose, for example when the season changes while the screen is black.<br><span class="nota">symbolum <code>sonus_loci_promovere</code> <code>sonus_loci_statim</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+<li id="sonus_loci-5"><span class="status">quid</span>what is the aula value for?
+<div class="responsum">it is the reverb for the place: hall size, how much treble the tail loses, and how much of each one-shot is sent to the reverb. Open meadow is nearly dry, forest is short and soft, rock is long and bright. The field names match the mixer's reverb settings.<br><span class="nota">symbolum <code>sonus_loci_aula_loci</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
 </ol>
 
 <h2 id="sonus_wav">sonus_wav</h2>

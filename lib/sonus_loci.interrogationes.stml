@@ -1,0 +1,52 @@
+<interrogationes unitas="sonus_loci">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is sonus_loci and what does it not do?
+    <responsum symbolum="sonus_loci_promovere sonus_loci_lucrum" via="lib/sonus_loci.c">sonus_loci
+      decides how loud each ambient sound layer should be from the
+      season, the hour and five terrain factors (wind, forest, broad
+      leaves, water, rock), each between 0 and 1. It plays nothing: it
+      knows no mixer, device or file. The host reads the gains and
+      sets them on its own mixer voices.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new ambient sound layer?
+    <responsum symbolum="sonus_loci_strata_ordinaria sonus_loci_meta" via="lib/sonus_loci.c">add
+      a row to the table: a title, the name of the sound, the kind
+      (loop or one-shot), a base gain, a weight per season, an hour
+      window with a fade margin, and a ramp {a, b} per terrain factor
+      (0 at a, 1 at b; a greater than b falls; a equal to b ignores
+      the factor). The target gain is the product of all of them. No
+      code changes; the host must have a sound for the name.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get single calls such as a bird or an owl?
+    <responsum symbolum="sonus_loci_vocem_haurire" via="lib/sonus_loci.c">give
+      the row the kind SONUS_LOCI_VOX and a shortest and longest wait
+      in seconds. After each sonus_loci_promovere, drain
+      sonus_loci_vocem_haurire: each call gives the row index, a gain
+      and a left-right position. At most eight wait at once; a layer
+      that is silent does not use up its wait.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the first step after setup jump instead of fading in?
+    <responsum symbolum="sonus_loci_promovere sonus_loci_statim" via="lib/sonus_loci.c">so
+      the world does not start silent and swell for several seconds.
+      After that gains glide with a 2.5 second time constant. Call
+      sonus_loci_statim to jump on purpose, for example when the
+      season changes while the screen is black.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the aula value for?
+    <responsum symbolum="sonus_loci_aula_loci" via="lib/sonus_loci.c">it
+      is the reverb for the place: hall size, how much treble the tail
+      loses, and how much of each one-shot is sent to the reverb. Open
+      meadow is nearly dry, forest is short and soft, rock is long and
+      bright. The field names match the mixer's reverb settings.</responsum>
+  </interrogatio>
+
+</interrogationes>

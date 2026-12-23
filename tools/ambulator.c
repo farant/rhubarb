@@ -3465,7 +3465,10 @@ _vivere (
         fenestra_destruere(fenestra);
         redde FALSUM;
     }
-    si (optiones->visus_liber)
+    /* terra infinita visu libero (picto per machinam) incipit: bulla X
+     * ibi tempus anni mutat, ergo moderamen visum non iam commutat
+     * (clavis v adhuc) */
+    si (optiones->visus_liber || cursus->tesserae)
     {
         Eventus e;
 
