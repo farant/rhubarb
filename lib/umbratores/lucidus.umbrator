@@ -302,7 +302,13 @@ pixelum f4 pixela (Vertex v)
     {
         n = relevum(n, oculi_x, oculi_y, d1, d2, tn.rgb);
     }
-    si (quadrum.caelum.w > 0.0 && propria.tempestas.y > 0.5)
+    si (quadrum.herbae.w > 0.0 && propria.tempestas.y > 1.5)
+    {
+        albedo = herba_temporis(albedo);
+    }
+    si (   quadrum.caelum.w > 0.0
+        && propria.tempestas.y
+            - 2.0 * pavimentum(propria.tempestas.y * 0.5) > 0.5)
     {
         /* NIX: facies sursum spectantes tegit; quo plus nivis, eo
          * arduiores. Ora strepitu fracta; sub tectis (expositio

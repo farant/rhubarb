@@ -2216,6 +2216,113 @@ _sectio_nix (
     _scaenam_claudere(&s);
 }
 
+/* HERBA TEMPORIS ANNI (StatuaPictrixLux.herbae). Quadratum viride
+ * (0.1 0.5 0.05), sol ab oculo; octetus RUBER legitur. Materia
+ * VIRIDIS colorem herbae (rubrum) induit: ruber crescit. Vis 0:
+ * pictura eadem; supra I cogitur; materia non viridis manet; color
+ * griseus (nihil viride) manet. Cum nivali simul: utrumque valet */
+interior vacuum
+_sectio_herbae (
+    CredoContextus* c)
+{
+                Scaena  s;
+                Statua* q = _statuam_parare(c, I, Z_UNUM);
+         StatuaMateria* m = &q->materiae[ZEPHYRUM];
+          StatuaLocata* l;
+      StatuaPictrixLux  lux;
+          StatuaOculus  o;
+    StereometriaMatrix  motus;
+                   i32  nuda;
+                   i32  tincta;
+                   i32  grisea;
+                   i32  nivea;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.1f, 0.5f, 0.05f);
+    m->viridis = VERUM;
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("vis nulla: pictura eadem quidquid color dicit");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    nuda                  = MEDIUM(&s);
+    lux.herbae[ZEPHYRUM]  = 2.0f;
+    lux.herbae[I]         = 0.6f;
+    lux.herbae[II]        = 0.2f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nuda);
+    lux.herbae_vis = -3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nuda);
+
+    CREDO_GRADUS("materia viridis colorem herbae induit");
+    lux.herbae_vis = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    tincta = MEDIUM(&s);
+    imprimere("    herbae: nuda %u, tincta %u\n", nuda, tincta);
+    CREDO_VERUM(tincta >= nuda + XL);
+    lux.herbae_vis = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) > nuda + X && MEDIUM(&s) + X < tincta);
+    /* supra I cogitur */
+    lux.herbae_vis = 7.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), tincta);
+
+    CREDO_GRADUS("non viridis manet; cum nivali utrumque valet");
+    lux.herbae_vis  = 1.0f;
+    m->viridis      = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nuda);
+    m->nivalis      = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nuda);
+    m->viridis      = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), tincta);
+    /* supina sub nive: viridis et nivalis albescit ut nivalis sola */
+    motus    = stereometria_rotatio_x(-STEREOMETRIA_PI / 3.0f);
+    l        = _locatas(c, &q, &motus, I, FALSUM);
+    lux.nix  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    nivea       = MEDIUM(&s);
+    m->viridis  = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), nivea);
+    lux.nix     = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(nivea >= MEDIUM(&s) + XL);
+    /* viridis sola (non nivalis) nivem NON accipit */
+    lux.nix         = 1.0f;
+    m->nivalis      = FALSUM;
+    m->viridis      = VERUM;
+    lux.herbae_vis  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) + XL <= nivea);
+
+    CREDO_GRADUS("color griseus: nihil viride, nihil mutatur");
+    l = _locatas(c, &q, NIHIL, I, FALSUM);
+    _colorare(q, ZEPHYRUM, 0.2f, 0.2f, 0.2f);
+    lux.nix = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    grisea          = MEDIUM(&s);
+    lux.herbae_vis  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), grisea);
+    statua_pictrix_dimittere(s.sp, q);
+    _scaenam_claudere(&s);
+}
+
 /* GRAMEN (StatuaMateria.herbosa). Quadratum erectum, oculus ante.
  * Sol DESUPER: via ordinaria faciem erectam non illuminat
  * (incidentia 0); herbosa ut facies SURSUM spectans illuminatur.
@@ -3630,6 +3737,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "herbae", _sectio_herbae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },

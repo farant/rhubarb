@@ -87,6 +87,10 @@ nomen structura {
                          * spectantes albescunt. Structor omnibus
                          * materiis suis dat; exemplaria lecta
                          * (personae) non habent nisi extras.snow */
+    b32 viridis;        /* HERBAM fert (solum): colorem herbae
+                         * temporis anni induit
+                         * (StatuaPictrixLux.herbae) ubi color eius
+                         * viridis est */
     b32 repetit_s;      /* FALSUM = ad marginem coercetur */
     b32 repetit_t;
     b32 speculat_s;     /* repetitio speculata (repetit_ quoque

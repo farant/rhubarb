@@ -355,7 +355,10 @@ nomen structura {
  * redit.
  *
  * @genus:   TERRENUM_ARBOR_*
- * @formae:  statuae vivant quamdiu copia
+ * @formae:  statuae vivant quamdiu copia NEC MUTENTUR: copia
+ *           quod de statua computat (matrices, sphaeras) per
+ *           indicem statuae servat, ut eadem forma iterum data
+ *           (tempus anni rediens) nihil allocet
  * Redde: numerus formarum acceptarum (summum
  *        TERRENUM_TESSERAE_ARBORES_MAXIMAE)
  */

@@ -1913,8 +1913,19 @@ _formas_servare (
     cursus->arborum_gradus[genus]          = gradus;
 }
 
-/* gramen temporis anni: hieme sub nive latet (nullum); aliter ut
- * optiones dicunt */
+/* color herbae per tempus anni (StatuaPictrixLux.herbae: linearis,
+ * claritatis fere unius) et vis: ver flavovirens, aestas ut picta
+ * est, autumnus aureus aridus, hiems stramen (stipulae; solum sub
+ * nive) */
+hic_manens constans f32 HERBAE_TEMPORIS[IV][IV] = {
+    { 0.85f, 1.12f, 0.25f, 0.60f },
+    { 1.00f, 1.00f, 1.00f, 0.00f },
+    { 1.55f, 0.88f, 0.35f, 0.60f },
+    { 1.60f, 0.86f, 0.55f, 0.90f }
+};
+
+/* gramen temporis anni: hieme STIPULAE (rarae, breves, paucarum
+ * laminarum) e nive exstant; aliter ut optiones dicunt */
 interior vacuum
 _gramen_temporis_ponere (
     Cursus* cursus)
@@ -1923,11 +1934,27 @@ _gramen_temporis_ponere (
     {
         redde;
     }
-    si (   cursus->tempus_anni     == III
-        || cursus->graminis_radius == ZEPHYRUM)
+    si (cursus->graminis_radius == ZEPHYRUM)
     {
         (vacuum)terrenum_tesserae_gramen_ponere(cursus->tesserae,
             NIHIL, ZEPHYRUM);
+    }
+    alioquin si (cursus->tempus_anni == III)
+    {
+        GramenMores stipulae = cursus->graminis_mores;
+
+        stipulae.densitas  *= 0.35f;
+        si (stipulae.densitas < GRAMEN_DENSITAS_MINIMA)
+        {
+            stipulae.densitas = GRAMEN_DENSITAS_MINIMA;
+        }
+        stipulae.altitudo  *= 0.45f;
+        si (stipulae.laminae > III)
+        {
+            stipulae.laminae = III;
+        }
+        (vacuum)terrenum_tesserae_gramen_ponere(cursus->tesserae,
+            &stipulae, cursus->graminis_radius);
     }
     alioquin
     {
@@ -4073,6 +4100,16 @@ _scaenam_pingere (
         {
             /* hiems terrae infinitae: nix plena */
             lux.nix = 1.0f;
+        }
+        si (   cursus->tesserae && !cursus->scaena
+            && cursus->tempus_anni < IV)
+        {
+            constans f32* h = HERBAE_TEMPORIS[cursus->tempus_anni];
+
+            lux.herbae[ZEPHYRUM]  = h[ZEPHYRUM];
+            lux.herbae[I]         = h[I];
+            lux.herbae[II]        = h[II];
+            lux.herbae_vis        = h[III];
         }
         si (cursus->umbrarum_radius > 0.0f)
         {

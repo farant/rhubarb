@@ -1622,6 +1622,18 @@ _sectio_arbores (
     formae[I].truncus = 0.4f;
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
         TERRENUM_ARBOR_LATA, formae, VI), VI);
+    /* formae eaedem iterum (tempus anni rediens): nihil allocatur */
+    {
+        memoriae_index usus = piscina_summa_usus(piscina);
+
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+            TERRENUM_ARBOR_LATA, formae, VI), VI);
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+            TERRENUM_ARBOR_LATA, formae, III), III);
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+            TERRENUM_ARBOR_LATA, formae, VI), VI);
+        CREDO_VERUM (piscina_summa_usus(piscina) == usus);
+    }
 
     CREDO_GRADUS("quaeque arbor lata semel locatur, loco suo");
     (vacuum)terrenum_tesserae_curare(t, ARBORUM_X, ARBORUM_Z, IX);

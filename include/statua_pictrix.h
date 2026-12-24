@@ -270,6 +270,13 @@ nomen structura {
                              * non positiva: 14 */
     f32 venti_celeritas;    /* celeritas flatuum, unitates per
                              * secundam; non positiva: 5 */
+    /* TEMPUS ANNI: materiae VIRIDES (StatuaMateria.viridis: solum)
+     * et gramen colorem herbae temporis induunt - quod in colore
+     * earum viride est ad 'herbae' it, claritate servata; harena,
+     * saxum, nix manent. Vis ZEPHYRA (ordinaria): pictura eadem */
+    f32 herbae[III];        /* color herbae (linearis; I I I =
+                             * grisea eiusdem claritatis) */
+    f32 herbae_vis;         /* 0 .. 1 */
     f32 via_lactea;         /* vis VIAE LACTEAE in caelo picto (fascia
                              * lucis tenuis et stellae parvae, cum
                              * stellis gyrans; per 'stellae'

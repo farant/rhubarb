@@ -613,3 +613,52 @@ and columns that are at least 95% near-white (each channel >= 240),
 up to a tenth of each side, before the centred cover crop. The cut
 part is then scaled to the table's EXACT size with `imago_scalare`
 (`imago_extrahere_et_scalare` came back one pixel short each way).
+
+## 2026-12-23 - seasons step 2: grass and ground colour, cliff snow, stubble
+
+Fran: "that sounds good. i think we could do all of those although i
+would probably keep the day length the same for each season for now"
+(to: ground and grass colour per season, snow on the terrain's own
+cliffs, winter stubble, no memory growth on season change; day length
+left alone).
+
+COLOUR IS A SHADER TINT, not rebuilt chunks. Ground texture and grass
+both read the chunk's ground texture, so one per-frame value recolours
+both and a season change costs nothing:
+`StatuaPictrixLux.herbae[3]` + `herbae_vis` -> frame block
+`quadrum.herbae` (rgb, w strength). `herba_temporis()` in
+communis.umbrator: how green a (linear) colour is - green above red
+and blue, relative to its brightness - decides how far it moves to
+`herbae * brightness`. Sand, rock and snow are not green, so they do
+not move. Applied in the lit shader to materials flagged
+`StatuaMateria.viridis` (new; the terrain ground material only) and
+always in the grass shader. Strength 0 (default): picture unchanged.
+
+Material block encoding: `propria.tempestas.y` now carries two flags,
+1 = takes snow, 2 = viridis, 3 = both; the snow test decodes the low
+bit (`y - 2 floor(y/2) > 0.5`).
+
+Walker table `HERBAE_TEMPORIS` (Claude's numbers, judged on pictures
+at one spot): spring (0.85, 1.12, 0.25) at 0.6; summer off; autumn
+(1.55, 0.88, 0.35) at 0.6 - a first try at (1.9, 0.8, 0.25) / 0.75
+read as a wheat field; winter (1.6, 0.86, 0.55) at 0.9 (stubble; the
+ground is under snow).
+
+Winter stubble: grass stays in winter with density x 0.35, height
+x 0.45, at most 3 blades (82,146 triangles where summer has 392,040).
+Grass takes no snow, so it reads as straw through the snow.
+
+Terrain cliffs: the cliff material is now `nivalis` too; only faces
+that look up whiten, so ledges collect snow.
+
+Memory on season change: `terrenum_tesserae_arbores_ponere` kept
+allocating pose matrices and part spheres for every shape on every
+call. The store now remembers them per statue pointer
+(`formae_notae`, room for four seasons of every kind); a shape given
+again allocates nothing. Callers must not change a statue they have
+handed over.
+
+Not caught by tests: a cache hit returning ANOTHER shape's matrices
+and spheres (plant T6; the test shapes are alike). Not done: fallen
+leaves, ice, season-aware sheep, day length (Fran: keep the same for
+now), tint in the CPU picture path.

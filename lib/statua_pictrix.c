@@ -1180,9 +1180,10 @@ _pictionem_componere (
     {
         memcpy(propria->color, materia->color,
             magnitudo(propria->color));
-        propria->varia[0]      = materia->limen_alpha;
-        propria->varia[2]      = materia->nitor;
-        propria->tempestas[1]  = materia->nivalis ? 1.0f : 0.0f;
+        propria->varia[0] = materia->limen_alpha;
+        propria->varia[2] = materia->nitor;
+        propria->tempestas[1]  = (materia->nivalis ? 1.0f : 0.0f)
+            + (materia->viridis ? 2.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -1639,6 +1640,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.0f, 0.0f },             /* ventus: nullus */
         0.0f,                       /* venti unda: ordinaria */
         0.0f,                        /* venti celeritas: ordinaria */
+        { 1.0f, 1.0f, 1.0f },       /* herbae: color */
+        0.0f,                       /* herbae vis: nulla */
         0.0f                        /* via lactea: nulla */
     };
 
@@ -1831,6 +1834,9 @@ statua_pictrix_scaenam_pingere (
     _tria_ponere(truncus.caelum, l.caelum,
         l.nix > 0.0f ? (l.nix < 1.0f ? l.nix : 1.0f) : 0.0f);
     _tria_ponere(truncus.humus, l.humus, 0.0f);
+    _tria_ponere(truncus.herbae, l.herbae,
+        l.herbae_vis > 0.0f
+            ? (l.herbae_vis < 1.0f ? l.herbae_vis : 1.0f) : 0.0f);
     truncus.sursum[3] = l.emissio;
     /* axes oculi in mundo sunt columnae inversae visus; directio ad
      * solem ex spatio oculi in mundum redit */

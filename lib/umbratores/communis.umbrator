@@ -26,6 +26,10 @@ truncus Quadrum : quadrum {
                          * transitu umbrarum: solis): scalare cum
                          * puncto (w = 1) */
     f4 mundi_z;         /* z mundi item */
+    f4 herbae;          /* TEMPUS ANNI: rgb color herbae temporis,
+                         * w vis (0 = nulla, pictura eadem). Materiae
+                         * virides (solum) et gramen: quod in colore
+                         * viride est ad hunc colorem it */
 }
 
 truncus Propria : propria {
@@ -39,8 +43,10 @@ truncus Propria : propria {
                          * mixtionis mensurarum (0 = nulla) */
     f4 tempestas;       /* x vis tempestatis materiae proiectae
                          * (0 = nulla): uv tum pondera sunt, x
-                         * expositio, y stria; y supra 0.5:
-                         * materia NIVEM accipit; z VENTOSA (res
+                         * expositio, y stria; y: I materia NIVEM
+                         * accipit, II VIRIDIS est (colorem herbae
+                         * temporis anni induit), III utrumque;
+                         * z VENTOSA (res
                          * tota vento flectitur, per altitudinem
                          * in statua), w TREMULA (folia tremunt) */
 }
@@ -69,6 +75,20 @@ f32 involvere (f32 u, f32 repetit, f32 speculat)
         redde bis > 1.0 ? 2.0 - bis : bis;
     }
     redde u - pavimentum(u);
+}
+
+/* color herbae temporis anni: quantum color (linearis) viridis est
+ * (viride supra rubrum et caeruleum, pro claritate), tantum ad
+ * colorem temporis it, claritate servata. Harena, saxum, nix non
+ * mutantur */
+f3 herba_temporis (f3 c)
+{
+    f32 claritas = scalare(c, f3(0.2126, 0.7152, 0.0722));
+    f32 viror = satura((c.g - maximum(c.r, c.b))
+        / maximum(claritas, 0.0001) * 3.0);
+
+    redde misce(c, quadrum.herbae.rgb * claritas,
+        viror * quadrum.herbae.w);
 }
 
 f4 materia (Vertex v)

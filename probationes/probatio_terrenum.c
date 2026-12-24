@@ -863,9 +863,12 @@ _sectio_statua_rupis (
     CREDO_VERUM (statua->materiae[MATERIA_RUPIS].textura < ZEPHYRUM);
     CREDO_VERUM (statua->materiae[MATERIA_RUPIS].proiecta == 0.0f);
     CREDO_FALSUM (statua->materiae[MATERIA_RUPIS].bilateralis);
-    /* solum nivem accipit (hiems); rupes praerupta non */
+    /* solum et rupes praerupta nivem accipiunt (hiems); solum
+     * solum viride est (colorem herbae temporis induit) */
     CREDO_VERUM (statua->materiae[ZEPHYRUM].nivalis);
-    CREDO_FALSUM (statua->materiae[MATERIA_RUPIS].nivalis);
+    CREDO_VERUM (statua->materiae[MATERIA_RUPIS].nivalis);
+    CREDO_VERUM (statua->materiae[ZEPHYRUM].viridis);
+    CREDO_FALSUM (statua->materiae[MATERIA_RUPIS].viridis);
     /* omnia triangula rupis praerupta, omnia soli non */
     per (k = ZEPHYRUM; k < pars->indicum; k++)
     {

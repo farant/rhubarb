@@ -63,7 +63,12 @@ pixelum f4 pixela (Vertex v)
     f3  directa;
 
     t = t - pavimentum(t);
-    albedo = in_lucem(lege_gradu(imago, proximus, t, 0.0).rgb)
+    albedo = in_lucem(lege_gradu(imago, proximus, t, 0.0).rgb);
+    si (quadrum.herbae.w > 0.0)
+    {
+        albedo = herba_temporis(albedo);
+    }
+    albedo = albedo
         * propria.color.rgb * misce(0.50, 1.30, v.uv.y)
         * (0.88 + 0.24 * v.uv.x)
         * (1.0 + 0.35 * v.situs.y * v.uv.y);

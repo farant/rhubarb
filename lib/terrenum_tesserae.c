@@ -14,6 +14,9 @@
 
 #define ARBORUM_GENERA  TERRENUM_ARBORES_NUMERUS
 #define ARBORES_TESSERAE  CCLVI
+/* formae arborum notae: quattuor tempora anni per genus */
+#define FORMAE_NOTAE  (IV * ARBORUM_GENERA \
+    * TERRENUM_TESSERAE_ARBORES_MAXIMAE)
 
 /* forma saxi (terrenum_tesserae_saxa_ponere) */
 nomen structura {
@@ -94,7 +97,11 @@ nomen structura {
 } SoliMores;
 
 structura TerrenumTesserae {
-                   SoliMores  mores;
+                   SoliMores mores;
+    /* formae arborum iam visae (per statuam): matrices et sphaerae
+     * SEMEL allocantur, ne mutatio temporis anni piscinam augeat */
+                   SaxiForma  formae_notae[FORMAE_NOTAE];
+                         i32  formarum_notarum;
                          i32  radius_picturae;
                          i32  radius_gressus;
                      Piscina* piscina;
@@ -2227,14 +2234,29 @@ terrenum_tesserae_arbores_ponere (
     {
               SaxiForma* f = &t->mores.arbores[genus][accepta];
         constans Statua* s = formae[k].statua;
+                    i32  nota;
 
         si (   !s || !s->positiones || !s->indices || s->indicum < III
             || s->verticum < III || !(formae[k].truncus > 0.0f))
         {
             perge;
         }
+        per (nota = ZEPHYRUM; nota < t->formarum_notarum; nota++)
+        {
+            si (t->formae_notae[nota].statua == s)
+            {
+                frange;
+            }
+        }
         f->statua = s;
         f->radius = formae[k].truncus;
+        si (nota < t->formarum_notarum)
+        {
+            f->matrices = t->formae_notae[nota].matrices;
+            f->sphaerae = t->formae_notae[nota].sphaerae;
+            accepta++;
+            perge;
+        }
         f->matrices  = (StereometriaMatrix*)piscina_allocare(
             t->piscina, ((memoriae_index)s->nodorum + I)
                 * magnitudo(StereometriaMatrix));
@@ -2244,6 +2266,10 @@ terrenum_tesserae_arbores_ponere (
             perge;
         }
         statua_positura(s, -I, 0.0f, f->matrices);
+        si (t->formarum_notarum < FORMAE_NOTAE)
+        {
+            t->formae_notae[t->formarum_notarum++] = *f;
+        }
         accepta++;
     }
     t->mores.arborum[genus]         = accepta;

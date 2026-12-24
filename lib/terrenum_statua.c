@@ -612,8 +612,10 @@ terrenum_statuam_rupis_struere (
         m->color[III]   = 1.0f;
         si (k == ACERVUS_SOLUM)
         {
-            /* solum nivem accipit (StatuaPictrixLux.nix): hiems */
+            /* solum nivem accipit (StatuaPictrixLux.nix): hiems;
+             * et colorem herbae temporis anni (.herbae) */
             m->nivalis          = VERUM;
+            m->viridis          = VERUM;
             m->color[ZEPHYRUM]  = 1.0f;
             m->color[I]         = 1.0f;
             m->color[II]        = 1.0f;
@@ -634,6 +636,12 @@ terrenum_statuam_rupis_struere (
             m->color[ZEPHYRUM]  = _lineare(COLOR_ACERVI[k][ZEPHYRUM]);
             m->color[I]         = _lineare(COLOR_ACERVI[k][I]);
             m->color[II]        = _lineare(COLOR_ACERVI[k][II]);
+        }
+        /* rupes praerupta: nix in gradibus eius sedet (facies
+         * sursum spectantes solae albescunt) */
+        si (k == ACERVUS_RUPES)
+        {
+            m->nivalis = VERUM;
         }
         /* comae, harundines, flores: tergum quoque (coni aperti) */
         m->bilateralis = k >= ACERVUS_PINUS_INFRA
