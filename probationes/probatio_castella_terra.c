@@ -549,6 +549,17 @@ _conus (
     redde 70.0f - 3.0f * (f32)sqrt((f64)(x * x + z * z));
 }
 
+/* opus fictum: turris radii VI in centro */
+interior f32
+_turris_spatium (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    redde (f32)sqrt((f64)(x * x + z * z)) - 6.0f;
+}
+
 interior vacuum
 _sectio_rupes (
     CredoContextus* c)
@@ -556,6 +567,8 @@ _sectio_rupes (
              TerrenumRegio r = terrenum_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
     TerrenumMolesReticulum reticulum;
+                       i32 tota;
+                       i32 prope;
 
     /* tessera tota intra radium formae iacet */
     r.formae[ZEPHYRUM].altitudo  = _conus;
@@ -565,13 +578,79 @@ _sectio_rupes (
     r.formae[ZEPHYRUM].margo     = 10.0f;
     r.formae[ZEPHYRUM].basis     = 0.0f;
 
-    CREDO_GRADUS("forma ardua: praerupta est, sed rupes non vestitur");
+    CREDO_GRADUS("forma ardua sine opere: rupes tota vestitur");
     CREDO_VERUM(terrenum_clivus(&r, SITUS_X + 8.0f, SITUS_Z)
         >= TERRENUM_RUPIS_CLIVUS);
     memset(&reticulum, ZEPHYRUM, magnitudo(reticulum));
     CREDO_VERUM(terrenum_molem_struere(&r, SITUS_X - 16.0f,
         SITUS_Z - 16.0f, 32.0f, NIHIL, c->piscina, &reticulum));
+    tota = reticulum.triangula;
+    CREDO_MAIOR_I32(tota, M);
+
+    CREDO_GRADUS("opus in centro: rupes non propius spatio vestitur");
+    r.formae[ZEPHYRUM].spatium        = _turris_spatium;
+    r.formae[ZEPHYRUM].spatium_rupis  = 5.0f;
+    memset(&reticulum, ZEPHYRUM, magnitudo(reticulum));
+    CREDO_VERUM(terrenum_molem_struere(&r, SITUS_X - 16.0f,
+        SITUS_Z - 16.0f, 32.0f, NIHIL, c->piscina, &reticulum));
+    prope = reticulum.triangula;
+    CREDO_MAIOR_I32(prope, ZEPHYRUM);
+    CREDO_MINOR_I32(prope, tota);
+
+    CREDO_GRADUS("spatium 0: ut sine opere; spatium ingens: nulla rupes");
+    r.formae[ZEPHYRUM].spatium_rupis = 0.0f;
+    memset(&reticulum, ZEPHYRUM, magnitudo(reticulum));
+    CREDO_VERUM(terrenum_molem_struere(&r, SITUS_X - 16.0f,
+        SITUS_Z - 16.0f, 32.0f, NIHIL, c->piscina, &reticulum));
+    /* intra turrim (spatium negativum) rupes abest */
+    CREDO_MINOR_I32(reticulum.triangula, tota + I);
+    CREDO_MAIOR_I32(reticulum.triangula, prope);
+    r.formae[ZEPHYRUM].spatium_rupis = 1000.0f;
+    memset(&reticulum, ZEPHYRUM, magnitudo(reticulum));
+    CREDO_VERUM(terrenum_molem_struere(&r, SITUS_X - 16.0f,
+        SITUS_Z - 16.0f, 32.0f, NIHIL, c->piscina, &reticulum));
     CREDO_AEQUALIS_I32(reticulum.triangula, ZEPHYRUM);
+
+    CREDO_GRADUS("forma castelli spatium rupis gerit");
+    {
+        CastellaTerra* t = _ponere(c->piscina, &r, CASTELLA_SPECULA,
+            V, IV, LV);
+
+        CREDO_NECESSE_NON_NIHIL(t);
+        CREDO_VERUM(r.formae[ZEPHYRUM].spatium_rupis
+            == CASTELLA_TERRA_SPATIUM_RUPIS);
+    }
+
+    CREDO_GRADUS("color: in forma altitudinem terrae nudae sequitur");
+    {
+        TerrenumRegio nuda = terrenum_regio(VII,
+            TERRENUM_PLAGA_PINETUM);
+        TerrenumRegio alta = nuda;
+                  f32 a[III];
+                  f32 b[III];
+                  f32 h = terrenum_altitudo_nuda(&nuda, SITUS_X,
+                      SITUS_Z);
+
+        alta.formae[ZEPHYRUM].altitudo  = _conus;
+        alta.formae[ZEPHYRUM].x         = SITUS_X;
+        alta.formae[ZEPHYRUM].z         = SITUS_Z;
+        alta.formae[ZEPHYRUM].radius    = 24.0f;
+        alta.formae[ZEPHYRUM].margo     = 10.0f;
+        /* idem clivus, altitudo formae longe alia: color idem */
+        terrenum_color_altitudinis(&nuda, SITUS_X, SITUS_Z, h, 0.1f,
+            a);
+        terrenum_color_altitudinis(&alta, SITUS_X, SITUS_Z,
+            h + 60.0f, 0.1f, b);
+        CREDO_VERUM(memcmp(a, b, magnitudo(a)) == ZEPHYRUM);
+        /* extra formam altitudo data valet */
+        terrenum_color_altitudinis(&alta, SITUS_X + 500.0f, SITUS_Z,
+            terrenum_altitudo_nuda(&nuda, SITUS_X + 500.0f, SITUS_Z)
+                + 60.0f, 0.1f, b);
+        terrenum_color_altitudinis(&nuda, SITUS_X + 500.0f, SITUS_Z,
+            terrenum_altitudo_nuda(&nuda, SITUS_X + 500.0f, SITUS_Z),
+            0.1f, a);
+        CREDO_VERUM(memcmp(a, b, magnitudo(a)) != ZEPHYRUM);
+    }
 }
 
 /* cellae tabulae gressus quae a tabula nuda differunt */

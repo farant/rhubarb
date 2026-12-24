@@ -1268,10 +1268,21 @@ terrenum_color_altitudinis (
                        f32  clivus,
                        f32* rgb)
 {
-    f32 a = altitudo - regio->aqua;
+                       f32  a = altitudo - regio->aqua;
+                       f32  w;
+    constans TerrenumForma* posita = terrenum_forma_loci(regio, x, z,
+        &w);
+           TerrenumColores col;
 
-    TerrenumColores col;
+    /* in forma posita color altitudinem terrae NUDAE sequitur: collis
+     * castelli herbam regionis suae gerit, non fasciam altiorem
+     * (clivus formae manet: latera praerupta saxum sunt) */
+    si (posita)
+    {
+        f32 nuda = terrenum_altitudo_nuda(regio, x, z) - regio->aqua;
 
+        a = w >= 1.0f ? nuda : a + (nuda - a) * w;
+    }
     terrenum_colores(regio, x, z, &col);
     rgb[ZEPHYRUM]  = col.harena[ZEPHYRUM];
     rgb[I]         = col.harena[I];

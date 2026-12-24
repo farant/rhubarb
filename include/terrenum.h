@@ -197,6 +197,8 @@ nomen structura {
                       f32  basis;      /* y plani formae in mundo */
                       f32  spatium_rerum;
                       f32  spatium_graminis;
+    /* rupes vestita (terrenum_moles) non propius operi */
+                f32 spatium_rupis;
     /* res terrae nec intra hunc radium a centro (area operis: plantae
      * eius propriae sunt); 0: nulla area */
                       f32 area_rerum;

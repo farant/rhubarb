@@ -368,3 +368,36 @@ load" has no effect, because the second-point pass of the same call
 submits it; "pending job not cancelled on purge" only leaves a
 finished job unclaimed in the queue until the index is destroyed,
 which no test observes.
+
+## 2026-12-24 — step 6 part 3: granite under the walls, ground colour, job time
+
+Fran: "yes, that sounds great".
+
+CLADDING. Step 4 switched cliff cladding off everywhere inside a
+site (spec C23) so blocks would not poke through masonry. Now a laid
+landform carries `spatium_rupis` (castles: 5 units) and cladding is
+left out only closer than that to a wall; inside a wall the distance
+is negative, so never there. A crag tower's knob is now a granite
+outcrop with the tower on top. `TerrenumForma` without the field (0)
+gets cladding right up to the wall line.
+
+GROUND COLOUR. The "pale patch" was not a castle rule: ground colour
+is banded by height above water, and a raised mound landed in a
+higher (drier) band than the land round it. Inside a landform the
+band now follows the BARE terrain's height at that point (blended
+across the margin), so a mound carries the grass of its
+neighbourhood. Slope still decides rock colour, so steep sides stay
+stone. Cost: one extra bare-height call per ground vertex inside a
+site only. Grass takes its colour from the ground texture and
+follows.
+
+JOB TIME (Windows, 38 sites of seed 7, timed in the test process):
+watchtower 1-3 ms (4-7 thousand triangles), spur and crag 8-12 ms
+(20-27 thousand), ring and shore fort 19-24 ms (42-54 thousand). So
+the worst stall when a jump lands on an unbuilt site is about one
+and a half frames.
+
+Tests: `rupes` section of `probatio_castella_terra.c` rewritten (it
+asserted the old rule). 5 breakages: 4 caught; the fifth (bare-height
+lookup also outside a landform) gives the same colour, since the
+weight there is zero, and only costs time.

@@ -36,6 +36,8 @@
  * iacent); gramen non in muro */
 #define CASTELLA_TERRA_SPATIUM_RERUM     10.0f
 #define CASTELLA_TERRA_SPATIUM_GRAMINIS  0.2f
+/* rupes vestita non propius muro (rudera ad pedem iacent) */
+#define CASTELLA_TERRA_SPATIUM_RUPIS     5.0f
 /* basis saltem tot unitates supra aquam regionis */
 #define CASTELLA_TERRA_SUPRA_AQUAM       1.0f
 

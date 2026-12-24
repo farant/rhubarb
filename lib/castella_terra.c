@@ -182,6 +182,7 @@ castella_terra_formam_parare (
     forma->basis             = basis;
     forma->spatium_rerum     = CASTELLA_TERRA_SPATIUM_RERUM;
     forma->spatium_graminis  = CASTELLA_TERRA_SPATIUM_GRAMINIS;
+    forma->spatium_rupis     = CASTELLA_TERRA_SPATIUM_RUPIS;
     /* area intra muros: plantae castelli gradus VII sunt */
     forma->area_rerum        = extremum;
 }
