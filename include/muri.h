@@ -354,6 +354,27 @@ muri_numerare (
     constans Murus* m,
          MuriSumma* summa);
 
+/*
+ * muri_rudera - quam alte rudera ad utramque faciem iaceant, per
+ * locum
+ *
+ * Ex cellulis LAPSIS (ablatae rudera non relinquunt): quaeque partem
+ * crassitudinis suae dat, foras aut intro secundum latus quo ruina
+ * eam iecit (Murus.latus) aut stratum suum; ter per vicinos lenitur;
+ * acervus ad triginta quinque fere gradus, non altior VIII.
+ *
+ * @copia: 0 .. C, quantum ruderum relictum sit (ordinarium LV)
+ * @foris, @intus: m->loci numeri scribuntur
+ *
+ * Redde: FALSUM si argumentum NIHIL aut murus sine via
+ */
+b32
+muri_rudera (
+    constans Murus* m,
+               s32  copia,
+               f64* foris,
+               f64* intus);
+
 /* digestum statuum (FNV-1a XXXII bitorum); 0 si m NIHIL */
 i32
 muri_digestum (

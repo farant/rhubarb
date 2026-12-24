@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2028 questions in 480 units · quomodo 1072 · quid 293 · possumne 385 · cur 278</p>
+<p class="nota">2029 questions in 480 units · quomodo 1073 · quid 293 · possumne 385 · cur 278</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -73,7 +73,7 @@
 <li><a href="#capsula">capsula</a> <span class="nota">8</span></li>
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
-<li><a href="#castella">castella</a> <span class="nota">5</span></li>
+<li><a href="#castella">castella</a> <span class="nota">6</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -1196,6 +1196,8 @@
 <div class="responsum">the ground is the workbench's hill, kept so that walls built here can be compared cell for cell with the workbench's test walls. muri_struere takes the ground as a callback, so the real terrain replaces it later without changing the wall code.<br><span class="nota">symbolum <code>castella_altitudo</code> <code>castella_solum_parare</code> · via <a href="../lib/castella.c"><code>lib/castella.c</code></a></span></div></li>
 <li id="castella-5"><span class="status">quid</span>which site kinds exist?
 <div class="responsum">ring on a knoll, spur, crag, shore fort and lone watchtower, plus a test kind (a straight wall with one tower). CASTELLA_QUODLIBET lets the seed choose among the five.<br><span class="nota">symbolum <code>castella_genus</code> <code>castella_genus_titulus</code> · via <a href="../include/castella.h"><code>include/castella.h</code></a></span></div></li>
+<li id="castella-6"><span class="status">quomodo</span>how do I get a 3D model of a ruined wall?
+<div class="responsum">create a statua_structor, call castella_statua_materias_parare once for the stone kind, then castella_statua_murum_addere for each wall (it draws the wall at its present age and its rubble), then statua_structor_finire. The generator &quot;turris&quot; does exactly this for one tower. Colours are flat; lean is not drawn yet.<br><span class="nota">symbolum <code>castella_statua_materias_parare</code> <code>castella_statua_murum_addere</code> · via <a href="../include/castella_statua.h"><code>include/castella_statua.h</code></a></span></div></li>
 </ol>
 
 <h2 id="cellae">cellae</h2>

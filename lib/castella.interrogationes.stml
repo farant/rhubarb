@@ -43,4 +43,14 @@
       lets the seed choose among the five.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a 3D model of a ruined wall?
+    <responsum symbolum="castella_statua_materias_parare castella_statua_murum_addere" via="include/castella_statua.h">create
+      a statua_structor, call castella_statua_materias_parare once for
+      the stone kind, then castella_statua_murum_addere for each wall
+      (it draws the wall at its present age and its rubble), then
+      statua_structor_finire. The generator "turris" does exactly this
+      for one tower. Colours are flat; lean is not drawn yet.</responsum>
+  </interrogatio>
+
 </interrogationes>

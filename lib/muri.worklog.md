@@ -77,3 +77,13 @@ page used numbers, so the results can be compared byte for byte.
   three test walls were made with them.
 - The test-wall reader moved out of the test into `lib/muri_aureum.c`
   so the site test can use it too.
+
+## 2026-12-24 — muri_rudera
+
+`muri_rudera(m, copia, foris, intus)`: rubble height per place on each
+side, a port of `rubble` in muri.js. Only FALLEN cells count; each
+gives its share to the side the collapse threw it (`Murus.latus`) or
+by its layer; three smoothing passes over neighbours (wrapping on a
+closed wall); height = min(8, sqrt(sum * 2 * 1.35 * copia/100 * 0.7)).
+Used by castella_statua for the heaps. Tested in
+`probatio_castella_statua.c` (section rudera).

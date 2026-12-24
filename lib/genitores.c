@@ -8,9 +8,10 @@
 #include "genitor_lapis.h"
 #include "genitor_saxum.h"
 #include "genitor_scopulus.h"
+#include "genitor_turris.h"
 #include <string.h>
 
-#define GENITORES XI
+#define GENITORES XII
 
 interior constans Genitor*
 _genitor (
@@ -40,6 +41,8 @@ _genitor (
             redde genitor_betula_lutea();
         casus X:
             redde genitor_betula_in_saxo();
+        casus XI:
+            redde genitor_turris();
         ordinarius:
             redde NIHIL;
     }

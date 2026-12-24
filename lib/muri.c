@@ -1404,3 +1404,103 @@ muri_struere (
     }
     redde m;
 }
+
+
+/* ==================================================
+ * Rudera
+ * ================================================== */
+
+/* seriem per vicinos lenire (I, II, I), in loco */
+interior vacuum
+_seriem_lenire (
+    f64* v,
+    s32  n,
+    b32  clausus)
+{
+    f64 primus  = v[ZEPHYRUM];
+    f64 prior   = clausus ? v[n - I] : v[ZEPHYRUM];
+    s32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        f64 hic      = v[k];
+        f64 sequens  = k + I < n ? v[k + I] : (clausus ? primus : hic);
+
+        v[k]   = (prior + 2.0 * hic + sequens) / 4.0;
+        prior  = hic;
+    }
+}
+
+b32
+muri_rudera (
+    constans Murus* m,
+               s32  copia,
+               f64* foris,
+               f64* intus)
+{
+    s32 h;
+    s32 k;
+    s32 d;
+    s32 iteratio;
+
+    si (!m || !m->via || !foris || !intus)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < m->loci; k++)
+    {
+        foris[k] = 0.0;
+        intus[k] = 0.0;
+    }
+    per (h = ZEPHYRUM; h < m->ordines; h++)
+    {
+        per (k = ZEPHYRUM; k < m->loci; k++)
+        {
+            f64 crassitudo = m->via->segmenta[
+                m->locus[ZEPHYRUM][k].segmentum].crassitudo;
+
+            per (d = ZEPHYRUM; d < MURI_STRATA; d++)
+            {
+                s32 c = muri_cellula(m, h, k, d);
+                f64 pars;
+                f64 extra;
+
+                si (m->status[c] != MURI_LAPSA)
+                {
+                    perge;
+                }
+                pars = d == I ? crassitudo * 0.6 : crassitudo * 0.2;
+                si (m->latus[c] == MURI_LATUS_FORAS)
+                {
+                    extra = 0.75;
+                }
+                alioquin si (m->latus[c] == MURI_LATUS_INTRO)
+                {
+                    extra = 0.25;
+                }
+                alioquin
+                {
+                    extra = d == ZEPHYRUM ? 1.0
+                        : (d == II ? 0.0 : 0.5);
+                }
+                foris[k] += pars * extra;
+                intus[k] += pars * (1.0 - extra);
+            }
+        }
+    }
+    per (iteratio = ZEPHYRUM; iteratio < III; iteratio++)
+    {
+        _seriem_lenire(foris, m->loci, m->clausus);
+        _seriem_lenire(intus, m->loci, m->clausus);
+    }
+    per (k = ZEPHYRUM; k < m->loci; k++)
+    {
+        f64 mensura  = 2.0 * 1.35 * (f64)copia / 100.0 * 0.7;
+        f64 a        = sqrt(foris[k] * mensura);
+        f64 b        = sqrt(intus[k] * mensura);
+
+        foris[k] = a < 8.0 ? a : 8.0;
+        intus[k] = b < 8.0 ? b : 8.0;
+    }
+    redde VERUM;
+}

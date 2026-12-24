@@ -4657,8 +4657,10 @@ _vivere (
     }
     /* terra infinita visu libero (picto per machinam) incipit: bulla X
      * ibi tempus anni mutat, ergo moderamen visum non iam commutat
-     * (clavis v adhuc) */
-    si (optiones->visus_liber || cursus->tesserae)
+     * (clavis v adhuc). Scaena probationis item: sine visu libero
+     * persona sola in tabula vacua videtur */
+    si (   optiones->visus_liber || cursus->tesserae
+        || optiones->genitor)
     {
         Eventus e;
 
