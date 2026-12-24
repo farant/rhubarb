@@ -1997,6 +1997,9 @@ _arbores_temporis_ponere (
     }
 }
 
+#define FORMA_IN_SAXO    VII      /* inter BETULARUM_FORMAE */
+#define SAXI_OBSTACULUM  0.95f    /* radius saxi cum radicibus */
+
 /* betulae: alba ("betula", TERRENUM_ARBOR_LATA) et lutea
  * ("betula_lutea", TERRENUM_ARBOR_LUTEA: altior, crassior, furcata) */
 interior vacuum
@@ -2007,18 +2010,24 @@ _betulas_parare (
                    i32  genus,
                    b32  lutea)
 {
-        constans Genitor* g        = genitores_invenire(titulus);
-    TerrenumArborisForma  formae[BETULARUM_FORMAE];
-                     s64  ante     = fenestra_tempus_ms();
-                     i32  numerus  = ZEPHYRUM;
-                     i32  k;
+        constans Genitor* solitus = genitores_invenire(titulus);
+        constans Genitor* in_saxo  = lutea
+            ? genitores_invenire("betula_in_saxo") : NIHIL;
+    TerrenumArborisForma formae[BETULARUM_FORMAE];
+                     s64 ante     = fenestra_tempus_ms();
+                     i32 numerus  = ZEPHYRUM;
+                     i32 k;
 
-    si (!g)
+    si (!solitus)
     {
         redde;
     }
     per (k = ZEPHYRUM; k < BETULARUM_FORMAE; k++)
     {
+        /* forma una luteae (aetate provecta) SUPER SAXUM nata est:
+         * genitor alter, claves eaedem */
+        constans Genitor* g = (in_saxo && k == FORMA_IN_SAXO)
+            ? in_saxo : solitus;
         GenitorPetitio  petitio;
                 Statua* statua;
                    f32  aetas = (f32)k / (f32)(BETULARUM_FORMAE - I);
@@ -2071,6 +2080,11 @@ _betulas_parare (
                     radicum_altitudo);
                 crassitudo += 0.35f * radicum_altitudo;
             }
+        }
+        si (g == in_saxo)
+        {
+            /* obstaculum: saxum totum, cylindrus unus */
+            crassitudo = SAXI_OBSTACULUM;
         }
         statua = genitor_gignere(g, &petitio, cursus->piscina);
         si (statua)
