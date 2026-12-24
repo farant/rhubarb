@@ -17,6 +17,7 @@
 # archivata extra iudicium verdicti; FRACTA tamen semper nominatur.
 # 2026-10-27 (quinta, codex 97 -> VIOLATIO): III sondae auditus cum scriptura cruda pinnatae (fixturae iudicatae manent, decretum …0X3C2).
 # 2026-12-10 (porta-windows, ante fusionem): lib/credo_windows.h pinnatum - causa per lineam.
+# 2026-12-24 (quinta, officina M6 II.8): officina/probationes/fixa/scripta/plagula_circuitus.c pinnatum - causa per lineam.
 ./briar/probationes/fixa/amalgama/fabrica/lib/alpha.c	fixtura: fabrica amalgamae cum capitibus localibus (alpha.h, postulata_posix.h gemellus) quae examen sine radicibus fabricae non resolvit - b32 ignotus
 ./briar/probationes/fixa/amalgama/fabrica/lib/beta.c	fixtura: ut alpha.c (Cella ex beta.h locali) - collisio staticorum probanda consulto
 ./briar/probationes/fixa/fabrica/salve_vitreum/fontes/salve_vitreum.c	generatum a briar: capsula_salve_vitreum symbolum est gradus infigendi (capsula) - in fonte non exsistit
@@ -26,6 +27,7 @@
 ./knotapel/demo_137_g3_rotated_slicing/main.c	demonstratio knotapel 137 (tertia, D137): fopen crudum VII locis (lectio IV, scriptura III; l.3562 et sequentes) - examen 96/97 VIOLATIO; plagula exploratoria (opus_explorationis), migratio ad lectiones_fopen arcae tertiae relicta; pinnatum 2026-12-01 in quarta ante fusionem arcae
 ./lib/credo_windows.h	porta Windows: fragmentum lexici POSIX super Win32 (pid_t, DIR, opendir) a lib/credo.c sub _WIN32 solo inclusum post <windows.h> et latina.h - sine contextu includentis (HANDLE, MAX_PATH, WIN32_FIND_DATAA) examen id non componit
 ./officina/instrumenta/principalia/fontes_generata.h	generatum: fragmentum listarum amalgamatoris sine contextu includentis (AmalgamaPlagula/EXCLUDENDA_* apud includentem definita)
+./officina/probationes/fixa/scripta/plagula_circuitus.c	fixtura officinae (M6 II.8, scripta paria): programma C89 purum quod fopen/fwrite/fread/rename/remove bibliothecae C CONSULTO crude vocat - id ipsum probat (interpres et nativum octetim conferuntur); bibliothecae domus (filum, lectiones) in Windows nondum interpretantur (decretum A) - examen 96/97 VIOLATIO
 ./oracula/clay/clay_vinculum.c	oraculum: glutinum dialecti alieni (clay.h ex ../clay externum, typi Clay_* extra arborem) - classis oracula/ alibi nomine exclusa; pinnata 2026-10-06 (fabrica-5 T5a: porta examen-corpus ab adventu eius non currebat)
 ./probationes/fixa/sondae_auditus/arbor2_expandere_r1.c	sonda auditus 2026-10-18 (fixtura testimonii parci, sonda.sh structa - non codex domus; deletur cum parco): linea 16: 'fopen' canalem lectionum praeterit (liber lectionum vocationem non videt - fabrica ingressum nescit, transitus vetus servaretur) - pro eo '
 ./probationes/fixa/sondae_auditus/arbor2_glr_r1.c	sonda auditus 2026-10-18 (fixtura testimonii parci, sonda.sh structa - non codex domus; deletur cum parco): linea 11: declaratio post sententiam in corpore (C99) - declarationes initio corporis

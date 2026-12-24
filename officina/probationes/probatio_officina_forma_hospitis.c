@@ -398,7 +398,7 @@ hic_manens constans character* constans PROPINQUA_WINDOWS[] = {
     ((s32)(magnitudo(PROPINQUA_WINDOWS) \
         / magnitudo(PROPINQUA_WINDOWS[0])))
 
-#define TABULA_PLENA_POSIX    112
+#define TABULA_PLENA_POSIX    119
 #define TABULA_PLENA_WINDOWS  (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS)
 
 /* nomina quae tabula NUNC solvit (omnis linea titulum habet et per

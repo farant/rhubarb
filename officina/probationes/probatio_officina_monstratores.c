@@ -121,7 +121,10 @@ hic_manens constans AedificatumProbatum PROBATA[] = {
  * realloc, readdir, closedir) */
 hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "malloc", "free", "realloc", "fabs", "exit", "fclose", "fseek",
-    "ftell", "fputc", "fflush", "abs", "isalpha", "isdigit", "islower",
+    "ftell", "fputc", "fflush", "setbuf", "feof", "labs", "abs",
+    "rewind", "srand", "rand", "acos",
+        "isalpha", "isdigit",
+        "islower",
     "isupper", "isspace", "iscntrl", "tolower", "toupper", "sin", "cos",
     "sqrt", "floor", "pow", "fmod", "ldexp", "clock", "getpid",
     "_exit", "exp", "ceil", "fgetc", "close", "dup2", "calloc",

@@ -1015,3 +1015,19 @@ include in the test; vindex_visum: tessera) of 22. None investigated.
   unless told otherwise. Native and interpreted do the same thing,
   so equal output proves nothing about it.
 - A count above INT_MAX in `read` / `write` is clamped, untested.
+
+## 2026-12-24 - M6 II.8: seven built-ins from real programs
+
+setbuf, feof, labs, acos, srand, rand, rewind - each one a DECIPULA
+that stopped a knotapel standalone program or a Task 8 script. Tests
+in fixa/machinula/pura_altera.medulla (red first), table 112 -> 119.
+- setbuf: validates the handle, otherwise does nothing. The machine's
+  streams are the host's FILE; changing their buffering under a
+  capture would only reorder output.
+- labs: the argument is cut to the HOST's long (4 bytes on Windows),
+  as the host function would.
+- srand / rand: the host's generator and state, shared with the
+  interpreter process itself. Nothing in officina calls rand, so the
+  program sees the sequence its native build sees on that host.
+- acos carries its pure pointer (native backend can call it); the
+  others are NIHIL like their neighbours.

@@ -128,3 +128,19 @@ Things to know:
   core_pattern is a pipe there and the kernel sends the whole image,
   the reserved region included (the same thing cursor.c met in M6
   I.5). `proles_custodita_silere` now forbids the dump on Linux.
+
+## 2026-12-24 - M6 II.8: replay of child output is binary
+
+On Windows the child (`-infans`) writes its stdout in text mode: LF
+becomes CR LF in the captured bytes. The parent then wrote those
+bytes with fwrite to its own text-mode stdout and every CR LF became
+CR CR LF. Interpreted output could never equal native output.
+`_octetos_reddere` sets the stream to `_O_BINARY` for the replay and
+restores the mode after. Test: probatio_officina_proles section
+"salve" refuses "\r\r" (red on Windows first, 1 of 32).
+
+`officina/scripta_paria.sh` is the consumer: it reads the table line
+(`^<via> `, on stderr) for the exit code - PRAETERIIT = 0, `EXITUS n`
+= n - and compares it with the native exit code. Three demos exit 1
+on purpose (a failed self-check); they are pairs because both sides
+exit 1 with the same text.

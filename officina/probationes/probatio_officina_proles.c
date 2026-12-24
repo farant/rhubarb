@@ -120,6 +120,11 @@ _sectio_salve (
     CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
     CREDO_CHORDA_CONTINET(r.effusio,
         chorda_ex_literis("salve ex prole", piscina));
+    /* effusio prolis OCTETIM redditur (M6 II.8): in Windows proles
+     * iam CR LF scripsit; parens eam modo textus iterum scribens CR
+     * geminaret - effusio cum nativa numquam consentiret */
+    CREDO_FALSUM(chorda_continet(r.effusio,
+        chorda_ex_literis("\r\r", piscina)));
     CREDO_CHORDA_CONTINET(r.erratum,
         chorda_ex_literis("PRAETERIIT", piscina));
     CREDO_CHORDA_CONTINET(r.erratum,

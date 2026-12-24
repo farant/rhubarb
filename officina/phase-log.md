@@ -8503,3 +8503,49 @@ name (was 16 / 3 / 4).
   derivation test expects diagnostics on Windows (sys/time.h is
   absent in its lexicon); renovatio is omitted as a suite (renewal by
   exec, fork and a bash stub).
+
+## 2026-12-24 - M6 II.8: programs end to end
+
+INTENTIO: named programs that call only the C library run interpreted
+on Windows and print byte for byte what the natively built program
+prints. The plan's "script that calls house libraries" is dropped
+here (decision A: house libraries are not interpreted on Windows
+yet); it is the first target of the house-library plan.
+
+RELATIO: `officina/scripta_paria.sh` reads the named list
+`officina/probationes/fixa/scripta_paria.txt`, builds each program
+natively (clang -std=c89 on macOS and Linux, cl /TC on Windows), runs
+it natively and under `interpretare -cursus`, and calls a pair equal
+only when stdout is byte-equal AND the exit code is the same. Result
+on all three hosts: 20 equal, 0 unequal, 82 excluded by name.
+- The list: three scripts written for this task
+  (officina/probationes/fixa/scripta/: a file round trip; host sizes
+  and the literals 2147483648 and 1L << 40; text with qsort, strtod,
+  sprintf) and 17 knotapel standalone programs.
+- Chosen by measurement on the Mac over 102 candidates (the three
+  scripts and every knotapel demo_*/main.c that includes ISO headers
+  only): what finishes interpreted within 60 s and matches is in; 81
+  are excluded as over 60 s interpreted (native: seconds), one
+  (demo_19) because it prints its own run time. Slow programs are
+  named, not fixed (Fran's decision).
+- Windows output differs from the other two hosts (4-byte long in the
+  sizes script, CR LF, `%e` exponent digits) - and matches native
+  Windows. That is the point of comparing per host.
+- Found and fixed, test first:
+  (1) doubled carriage returns on Windows: the child wrote CR LF, the
+  parent replayed the captured bytes through a text-mode stdout. The
+  replay is binary now (probatio_officina_proles, red on Windows
+  first).
+  (2) seven built-ins the programs stopped at: setbuf (27 of the
+  first 45 programs), feof, labs, acos (15 programs), srand, rand,
+  rewind. Table 112 -> 119.
+- Not a defect of ours: on arm64 the native compiler fuses a*b+c into
+  one rounding; two programs then differ in the last digit. The
+  runner builds native with -ffp-contract=off there.
+- Checked: Mac officina 23/23; Ubuntu 22 pass / 0 red / 1 omitted,
+  Linux cursor gate 234/234; Windows 18 pass / 0 red / 5 omitted.
+- Not covered: the runner is not a house gate (D6) - it is run by
+  hand. rand's sequence is the host's, so a program that prints
+  random numbers matches only its own host's native build. The 81
+  slow programs say the interpreter is 10x-100x slower than native on
+  tight numeric loops; nothing here measures where.

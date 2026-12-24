@@ -243,6 +243,14 @@ When narrowing scope: name the deferred use case and the path back.
     Suite there: `officina/probationes_windows.sh` (omitted suites
     printed with their cause and counted). Test:
     probatio_officina_proles (all hosts).
+  - Programs end to end (M6 II.8): `./officina/scripta_paria.sh`
+    (every host, run by hand, not a gate) builds each program in
+    officina/probationes/fixa/scripta_paria.txt natively, runs it
+    natively and interpreted, and wants stdout byte-equal and the
+    same exit code. `!via | causa` in the list = excluded by name
+    (counted, not run). A new libc-only program that should run on
+    Windows goes in that list; a DECIPULA line there names the
+    built-in to add.
   - Windows golden files (M6 II.7b): fixa/*.windows.medulla are the
     lowering under the Windows form (4-byte `long`), checked on every
     host by probatio_officina_demissio's "(forma Windows)" sections.

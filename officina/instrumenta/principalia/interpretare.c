@@ -83,6 +83,9 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
+#ifdef _WIN32
+#include <fcntl.h>   /* _O_BINARY (effusio prolis octetim) */
+#endif
 
 #define PLAGULAE_MAXIMAE XXXII
 #define ARGUMENTA_MAXIMA VIII
@@ -686,22 +689,45 @@ _datum_chordae_scribere (
 
 #define PROGRAMMATA_MAXIMA CCLVI
 
+/* octetos captos in flumen scribere SINE versione finis lineae: in
+ * Windows proles iam CR LF scripsit, et flumen parentis modo textus
+ * CR geminaret (M6 II.8 - effusio interpretata cum nativa octetim
+ * consentire debet). Modus prior restituitur: lineae parentis ipsius
+ * modo textus manent. */
+hic_manens vacuum
+_octetos_reddere (
+      FILE* flumen,
+    chorda  octeti)
+{
+#ifdef _WIN32
+    integer prior;
+#endif
+
+    si (octeti.mensura <= ZEPHYRUM)
+    {
+        redde;
+    }
+    fflush(flumen);
+#ifdef _WIN32
+    prior = _setmode(_fileno(flumen), _O_BINARY);
+#endif
+    fwrite(octeti.datum, I, (memoriae_index)octeti.mensura, flumen);
+    fflush(flumen);
+#ifdef _WIN32
+    si (prior != -I)
+    {
+        (vacuum)_setmode(_fileno(flumen), prior);
+    }
+#endif
+}
+
 /* effusionem prolis captam reddere (post finem eius) */
 hic_manens vacuum
 _effusionem_reddere (
     constans ProlesExitus* exitus)
 {
-    si (exitus->effusio.mensura > ZEPHYRUM)
-    {
-        fwrite(exitus->effusio.datum, I,
-            (memoriae_index)exitus->effusio.mensura, stdout);
-        fflush(stdout);
-    }
-    si (exitus->erratum.mensura > ZEPHYRUM)
-    {
-        fwrite(exitus->erratum.datum, I,
-            (memoriae_index)exitus->erratum.mensura, stderr);
-    }
+    _octetos_reddere(stdout, exitus->effusio);
+    _octetos_reddere(stderr, exitus->erratum);
 }
 
 /* PARENS: programma quodque ut prolem currere, classem numerare */

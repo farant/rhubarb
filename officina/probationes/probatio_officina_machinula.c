@@ -1952,7 +1952,12 @@ _sectio_pura_altera (
         { "exp_zephyri", 1000 },
         { "tectum", 3200 },          /* ceil(-0.5), (2.0), (2.25) */
         { "tectum_negativum", -1 },  /* ceil(-1.5) */
-        { "scribit_legit", 6842635 } /* fputs, fgetc x 3, EOF */
+        { "scribit_legit", 6842635 }, /* fputs, fgetc x 3, EOF */
+        { "legit_ad_finem", 3 },      /* feof ante 0, post non 0 */
+        { "longum_absolutum", 7 },    /* labs(-7) */
+        { "arcus", 1570 },            /* acos(0) * 1000 */
+        { "sors_repetita", 3 },       /* srand, rand */
+        { "revolvit", 3 }             /* rewind */
     };
               Regio* regio = NIHIL;
              chorda  textus = _plagulam_legere(c->piscina,
@@ -2016,6 +2021,32 @@ _sectio_pura_altera (
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
     CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
         "fgetc: ansa ignota"));
+
+    /* setbuf (M6 II.8): consilium capsae acceptum, flumen postea
+     * scribit; ansa ignota vitium nominatum */
+    captura = lectiones_fopen(via_capturae, "wb");
+    CREDO_NECESSE_NON_NIHIL (captura);
+    machinula_ansam_ponere(machinula, I, captura);
+    exitus = machinula_currere(machinula, _ch("sine_capsa"));
+    machinula_ansam_ponere(machinula, I, NIHIL);
+    fclose(captura);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)I);
+    captum = filum_legere_totum(via_capturae, c->piscina);
+    CREDO_VERUM (chorda_aequalis_literis(captum, "hi\n"));
+    (vacuum)filum_delere(via_capturae);
+    exitus = machinula_currere(machinula, _ch("finis_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "feof: ansa ignota"));
+    exitus = machinula_currere(machinula, _ch("revolvit_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "rewind: ansa ignota"));
+    exitus = machinula_currere(machinula, _ch("capsa_male"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (chorda_aequalis_literis(exitus.nuntius,
+        "setbuf: ansa ignota"));
 
     /* uncus assert: halitus SISTERE (in prole SIGABRT, ut nativum)
      * cum textu expressionis et loci */

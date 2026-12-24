@@ -1611,6 +1611,51 @@ _aed_abs (
     redde VERUM;
 }
 
+/* labs (M6 II.8): 'long' HOSPITIS (VIII octeti in macOS et Linux,
+ * IV in Windows) - argumentum ad latitudinem eius truncatur, ut
+ * functio hospitis ipsa faceret */
+interior b32
+_aed_labs (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    longus v = (longus)(s64)a[ZEPHYRUM];
+
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(s64)labs(v);
+    redde VERUM;
+}
+
+/* srand(semen): series hospitis - eadem quam programma nativum in
+ * eodem hospite videt */
+interior b32
+_aed_srand (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    srand((insignatus integer)a[ZEPHYRUM]);
+    *fr = ZEPHYRUM;
+    redde VERUM;
+}
+
+/* rand() */
+interior b32
+_aed_rand (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)a; (vacuum)n;
+    *fr = (i64)(s64)rand();
+    redde VERUM;
+}
+
 interior b32
 _aed_strtod (
        Machinula* m,
@@ -2074,6 +2119,47 @@ _aed_ferror (
         redde FALSUM;
     }
     *fr = (i64)(s64)ferror(pl);
+    redde VERUM;
+}
+
+/* feof (M6 II.8): indicium finis fluminis hospitis */
+interior b32
+_aed_feof (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "feof: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)feof(pl);
+    redde VERUM;
+}
+
+/* rewind(pl) */
+interior b32
+_aed_rewind (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "rewind: ansa ignota");
+        redde FALSUM;
+    }
+    rewind(pl);
+    *fr = ZEPHYRUM;
     redde VERUM;
 }
 
@@ -3548,6 +3634,26 @@ _aed_ungetc (
     redde VERUM;
 }
 
+/* setbuf (M6 II.8): consilium capsae SOLUM. Ansa probatur; hospiti
+ * nihil traditur - capsa programmatis in regione est, et flumen quod
+ * interpres iam tetigit capsam mutare non licet (C89 7.9.5.5: ante
+ * operationem ullam). Contentum effusionis capsa non mutat. */
+interior b32
+_aed_setbuf (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    *fr = ZEPHYRUM;
+    si (n < I || _ansam_solvere(m, a[ZEPHYRUM]) == NIHIL)
+    {
+        _vitium(m, "setbuf: ansa ignota");
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
 /* tmpfile: plagula scribenda - in sessione sub scripturis recusatur */
 interior b32
 _aed_tmpfile (
@@ -3691,6 +3797,19 @@ _aed_log10 (
 {
     (vacuum)m; (vacuum)n;
     *fr = _verbum_de_f64(log10(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* acos(x) */
+interior b32
+_aed_acos (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(acos(_f64_de_verbo(a[ZEPHYRUM])));
     redde VERUM;
 }
 
@@ -4219,6 +4338,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "ldexp", _aed_ldexp,
         (AedificatumPurum)ldexp },
     { "fflush", _aed_fflush, NIHIL },
+    { "setbuf", _aed_setbuf, NIHIL },
     { "time", _aed_time, NIHIL },
     /* M2d: plagulae (ansae) + POSIX */
     { "fopen", _aed_fopen, NIHIL },
@@ -4228,6 +4348,11 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "fseek", _aed_fseek, NIHIL },
     { "ftell", _aed_ftell, NIHIL },
     { "ferror", _aed_ferror, NIHIL },
+    { "feof", _aed_feof, NIHIL },
+    { "labs", _aed_labs, NIHIL },
+    { "rewind", _aed_rewind, NIHIL },
+    { "srand", _aed_srand, NIHIL },
+    { "rand", _aed_rand, NIHIL },
     { "fgets", _aed_fgets, NIHIL },
     { "fputc", _aed_fputc, NIHIL },
     { "remove", _aed_remove, NIHIL },
@@ -4325,6 +4450,8 @@ interior constans AedificatumNota AEDIFICATA[] = {
         (AedificatumPurum)log10 },
     { "atan2", _aed_atan2,
         (AedificatumPurum)atan2 },
+    { "acos", _aed_acos,
+        (AedificatumPurum)acos },
     { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
