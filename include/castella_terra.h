@@ -1,0 +1,98 @@
+/*
+ * castella_terra.h - castellum in terra positum
+ *
+ * Castellum (castella.h) cum forma humi sua in regionem terreni
+ * ponitur (castella-spec C13, C14): regio formam positam accipit
+ * (TerrenumForma), muri ad aetatem datam ruunt, et pro quoque muro
+ * duae statuae fiunt - PICTURA et superficies AMBULANDA
+ * (castella_statua.h, castella-spec C19, C21).
+ *
+ * Statuae in spatio castelli sunt; 'locatio' eas in mundum fert
+ * (translatio ad centrum et basim).
+ *
+ * Gradus IV operis: situs unus, nullum opus operariorum.
+ */
+
+#ifndef CASTELLA_TERRA_H
+#define CASTELLA_TERRA_H
+
+/* <aedilis corpus="lib/castella_terra.c"/> */
+
+#include "latina.h"
+#include "castella.h"
+#include "piscina.h"
+#include "statua.h"
+#include "stereometria.h"
+#include "terrenum.h"
+
+/* quantum forma humi ultra murum extremum teneatur, et margo per
+ * quem in terram nudam redit */
+#define CASTELLA_TERRA_ULTRA   30.0f
+#define CASTELLA_TERRA_MARGO   30.0f
+/* res terrae (arbores, saxa) non propius muro (rudera ad pedem
+ * iacent); gramen non in muro */
+#define CASTELLA_TERRA_SPATIUM_RERUM     10.0f
+#define CASTELLA_TERRA_SPATIUM_GRAMINIS  0.2f
+/* basis saltem tot unitates supra aquam regionis */
+#define CASTELLA_TERRA_SUPRA_AQUAM       1.0f
+
+nomen structura {
+    CastellaPraecepta praecepta;   /* genus, semen, amplitudo, muri */
+                  s32 aetas;       /* 0 .. MURI_AETATES */
+                  s32 rudera;      /* 0 .. C (ordinarium LV) */
+                  s32 lapis;       /* CASTELLA_LAPIS_* (color; lapis
+                                    * ruinae in praecepta.muri) */
+} CastellaTerraPraecepta;
+
+nomen structura {
+             Castellum* castellum;
+                   f32  x;           /* centrum in mundo */
+                   f32  z;
+                   f32  basis;       /* y plani formae in mundo */
+                   f32  radius;      /* formae positae */
+                   f32  margo;
+                   f32  extremum;    /* murus longissime a centro */
+    StereometriaMatrix  locatio;     /* statua -> mundus */
+                   s32  numerus;     /* = castellum->opera_numerus */
+                Statua* picturae[CASTELLA_OPERA_MAXIMA];
+                Statua* gressus[CASTELLA_OPERA_MAXIMA];
+} CastellaTerra;
+
+/* praecepta ordinaria: castella_praecepta_ordinaria, aetas X, rudera
+ * LV, granitum */
+CastellaTerraPraecepta
+castella_terra_praecepta_ordinaria (
+    vacuum);
+
+/*
+ * castella_terra_ponere - castellum struere et in regionem ponere
+ *
+ * @regio: forma posita eius SCRIBITUR (prior tollitur); basis ex
+ *         altitudine NUDA centri, non infra aquam regionis
+ * @x, @z: centrum situs in mundo
+ *
+ * Quod redditur et omnia eius in piscina vivunt; regio ad ea
+ * monstrat (forma.datum): piscina vivat quamdiu regio et
+ * transcriptiones eius.
+ *
+ * Redde: NIHIL si argumentum NIHIL, aetas aut lapis extra fines,
+ *        castellum strui non potest aut memoria deficit (regio tunc
+ *        non mutatur)
+ */
+CastellaTerra*
+castella_terra_ponere (
+                            Piscina* piscina,
+    constans CastellaTerraPraecepta* praecepta,
+                      TerrenumRegio* regio,
+                                f32  x,
+                                f32  z);
+
+/* distantia a puncto (in spatio castelli) ad murum proximum;
+ * negativa intra murum; numerus magnus si castellum NIHIL */
+f32
+castella_terra_spatium (
+    constans Castellum* castellum,
+                   f32  x,
+                   f32  z);
+
+#endif /* CASTELLA_TERRA_H */

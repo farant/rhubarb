@@ -82,3 +82,73 @@ added. Not tested: colours themselves, face winding, whether the mesh
 is closed. Counts on a default tower (seed 6): 947 cells give faces at
 age 0 (2358 quads); at age 10, 539 cells, 1607 quads, 120 rubble
 quads, 85 loose blocks.
+
+## 2026-12-24 — step 4: one castle on real terrain in the walker
+
+New library `lib/castella_terra.c` (`castella_terra_ponere`): builds a
+`Castellum`, ages every wall, and sets the site into a `TerrenumRegio`.
+Three other libraries changed to carry it:
+
+- `terrenum`: a region has an optional LANDFORM (`TerrenumForma`):
+  a height callback in the site's own coordinates, a centre, a radius
+  inside which the site's height replaces the terrain, and a margin
+  over which it blends back. `terrenum_altitudo` is the one height
+  function every caller uses, so the blend lives inside it;
+  `terrenum_altitudo_nuda` is the old body. A second callback answers
+  "how far to the nearest masonry"; `terrenum_res_cellae` (trees,
+  boulders) keeps `spatium_rerum` away and out of `area_rerum` (the
+  whole enclosure), `gramen_copia` keeps `spatium_graminis` away.
+  `terrenum_moles` does not clad steep faces where the landform's
+  weight is above 0 (spec C23) — found by picture: granite cladding
+  grew over the ring castle's motte.
+- `castella_statua`: a WALKING mode (`castella_statua_materias_gressus`)
+  emits only the exposed tops of standing cells and the rubble heaps,
+  no loose blocks; tops are skipped where the ground is clear for
+  three courses (`_humus_patet`), so a gate is walked through, not
+  over (spec C21).
+- `terrenum_tesserae`: PLACED WORKS (`terrenum_tesserae_opera_ponere`,
+  `..._opera_locatas`): host models at fixed world places. The picture
+  model is drawn while the store lives; the walking model's triangles
+  go into each chunk's walk table like a placed rock (highest wins,
+  cell becomes climbable). Must be set before chunks are built.
+
+Decisions of mine (not in the spec):
+- the site's plane (`basis`) is the BARE terrain height at the centre,
+  lifted to water + 1 if lower; the site's own hill rises from there.
+- landform radius = farthest wall + 30, margin 30.
+- trees and boulders: 10 from masonry (rubble lies at the foot) and
+  none inside the enclosure (radius = farthest wall). With only the
+  3-unit band the ring's yard was a dense birch stand that hid the
+  walls. The castle's own plants are step 7.
+- models sit at (centre, basis): the walls were built on the site's
+  hill heights, so one translation places them.
+- steep ground on the site keeps the terrain's rock colour (the
+  workbench also bares steep ground); only the cladding is off.
+
+Walker: `-castellum SEED` with `-castelli-genus 0..4`, `-castelli-aetas
+0..16`, `-castelli-lapis 0..2`, `-castelli-distantia N`. By default the
+player starts 16 units outside the gate (the castle is built once in a
+scratch arena to learn where the gate is) and the camera faces the
+castle. Start-up time is unchanged within noise (about 11.6 s with or
+without, ring castle 35,646 triangles in one draw model per wall).
+No jobs: everything is built before the first frame.
+
+Checked by scripted input: pushing the stick forward for 9 seconds
+from the gate start ends 24 units from the centre of the ring castle
+(the gate is at 44), standing in the yard.
+
+Not handled: the shore kind wants water at its foot and gets none
+unless the place happens to have it; the yard's works (step 8); a
+second site in one region (the region carries one landform); the CPU
+picture tool and `tools/terrenum` do not place castles. The walking
+model is built at full detail (no savings, step 9). Before step 6:
+the region copy handed to workers shares the castle by pointer, so the
+castle must outlive the chunk store.
+
+Tests `probatio_castella_terra.c` (forma, res, ponere, gressus, rupes,
+tesserae) and a `gressus` section in `probatio_castella_statua.c`; 26
+deliberate breakages, 23 caught at first, three after tests were added
+(base under water, loose blocks in the walking model, side faces in
+the walking model). A lesson from the tests: a sample point at the
+middle of the wall can lie exactly on the seam between two top quads,
+and a tower's path centre lies in its hollow.

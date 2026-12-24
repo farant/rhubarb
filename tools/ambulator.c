@@ -12,6 +12,8 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-operarii N] [-oves N] [-acies N]
+ *              [-castellum SEMEN [-castelli-genus 0..4]
+ *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]]
  *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]]\n"
         "                 [-tempus-anni 0..3] [-tempus-dies N]\n"
         "                 [-sonus 0..200] [-soni VIA]\n"
@@ -61,6 +63,16 @@
  *                secundae" - baculi in [-1, 1], bullae ut larva
  *                hexadecimalis (bit = ModeramenBulla), duratio.
  *                Post ultimum segmentum omnia solvuntur.
+ * -castellum S   CASTELLUM RUINOSUM unum (castella-spec gradus IV),
+ *                semine S, prope initium: forma humi
+ *                eius in terram ponitur, muri pinguntur et ambulantur.
+ *                -castelli-genus: 0 anulus, I promunturium, II rupes,
+ *                III litus, IV specula (aliter e semine); -castelli-
+ *                aetas: 0 novum .. XVI (ordinaria X); -castelli-lapis:
+ *                0 granitum, I arenarius, II calcarius. Initium XVI
+ *                unitates ANTE PORTAM stat (sine porta: extra murum);
+ *                -castelli-distantia N: centrum potius N unitates
+ *                ante initium (-z)
  * -acies N       ACIES VISUS (pictor lucis): 0 nulla; I res procul
  *                hebetantur; II fascia media picturae sola acuta
  *                ("tilt-shift"); III (ordinarium) acies tenuis
@@ -164,6 +176,8 @@
 #include "provenientia.h"
 #include "opifices.h"
 #include "grex.h"
+#include "castella_terra.h"
+#include "castella_statua.h"
 #include "gramen.h"
 #include "mixtura.h"
 #include "auditus.h"
@@ -225,7 +239,11 @@
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + SAXA_LOCATA_MAXIMA \
                               + ARBORES_LOCATAE_MAXIMAE \
-                              + GREX_ANIMALIA_MAXIMA)
+                              + GREX_ANIMALIA_MAXIMA \
+                              + TERRENUM_TESSERAE_OPERA_MAXIMA)
+/* castellum (-castellum): initium tot unitates extra portam; sine
+ * porta, tot extra murum extremum */
+#define CASTELLI_ANTE_PORTAM 16.0f
 /* oves: scala ad formam personae (alta II) relata; radius circa
  * personam intra quem greges vivunt */
 #define OVIS_SCALA           0.55f
@@ -270,6 +288,11 @@ nomen structura {
                    s64  acies;       /* -acies: ACIES_* */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
+                   s64  castellum;   /* -castellum: semen; -I nullum */
+                   s64  castelli_genus;  /* -I e semine, 0 .. IV */
+                   s64  castelli_aetas;  /* 0 .. XVI */
+                   s64  castelli_lapis;  /* 0 .. II */
+                   s64  castelli_distantia; /* ab initio, -z */
                    s64  oves;        /* -oves: 0 nullae, I greges
                                      * ordinarii, II densi (mensura) */
                    s64 gramen;      /* -gramen: radius in tesseris,
@@ -369,6 +392,8 @@ nomen structura {
                                         * versus it (mensura sola) */
                     s64  iter_initium; /* ms; 0 nondum */
                Opifices* opifices;   /* aut NIHIL: moles in quadro */
+    /* castellum positum (castella_terra.h): NIHIL = nullum */
+          CastellaTerra* castellum;
     /* oves (grex.h): NIHIL = nullae */
                    Grex* oves;
           TerrenumRegio  regio_ovium;
@@ -523,6 +548,9 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
+        "                 [-castellum SEMEN [-castelli-genus 0..4]\n"
+        "                  [-castelli-aetas 0..16]"
+        " [-castelli-lapis 0..2]]\n"
         "                 [-gramen N] [-gramen-densitas N]"
         " [-ventus N] [-lactea N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
@@ -2700,6 +2728,130 @@ _limen_spirare (
         &cursus->limen_tabula);
 }
 
+/* CASTELLUM UNUM (castella-spec gradus IV): ante initium ponitur;
+ * regio formam humi eius accipit ANTEQUAM copiatur (tesserae, oves,
+ * sonus), ut omnes eandem altitudinem videant. Sine opere
+ * operariorum: initium tardius fit. */
+interior vacuum
+_castellum_ponere (
+               Cursus* cursus,
+    constans Optiones* optiones,
+        TerrenumRegio* regio)
+{
+    CastellaTerraPraecepta p = castella_terra_praecepta_ordinaria();
+                       i32 triangula = ZEPHYRUM;
+                       s32 k;
+                       f32 c_x;
+                       f32 c_z;
+
+    si (optiones->castellum < ZEPHYRUM)
+    {
+        redde;
+    }
+    p.praecepta.semen  = (i32)optiones->castellum;
+    p.praecepta.genus  = (s32)optiones->castelli_genus;
+    p.aetas            = (s32)optiones->castelli_aetas;
+    p.lapis            = (s32)optiones->castelli_lapis;
+    si (p.lapis == CASTELLA_LAPIS_ARENARIUS)
+    {
+        p.praecepta.muri.lapis = muri_lapis_arenarius();
+    }
+    alioquin si (p.lapis == CASTELLA_LAPIS_CALCARIUS)
+    {
+        p.praecepta.muri.lapis = muri_lapis_calcarius();
+    }
+    c_x = (f32)optiones->initium_x;
+    c_z = (f32)optiones->initium_z - (f32)optiones->castelli_distantia;
+    si (optiones->castelli_distantia < ZEPHYRUM)
+    {
+        /* initium ANTE PORTAM: castellum semel in piscina temporaria
+         * struitur ut porta eius discatur */
+          Piscina* labor = piscina_generare_dynamicum(
+              "ambulator_castellum", 1048576);
+        Castellum* c = labor
+            ? castella_struere(labor, &p.praecepta) : NIHIL;
+              f64 o_x    = 0.0;
+              f64 o_z    = 1.0;
+              f64 longe  = 0.0;
+              s32 i;
+
+        si (c && c->porta)
+        {
+            longe = sqrt(c->porta_x * c->porta_x
+                + c->porta_z * c->porta_z);
+            si (longe > 1.0e-6)
+            {
+                o_x = c->porta_x / longe;
+                o_z = c->porta_z / longe;
+            }
+        }
+        alioquin si (c)
+        {
+            per (i = ZEPHYRUM; i < c->opera[ZEPHYRUM].murus->loci; i++)
+            {
+                constans MuriLocus* l
+                    = &c->opera[ZEPHYRUM].murus->locus[ZEPHYRUM][i];
+                               f64 d = sqrt(l->x * l->x + l->z * l->z);
+
+                longe = d > longe ? d : longe;
+            }
+        }
+        longe  += (f64)CASTELLI_ANTE_PORTAM;
+        c_x    = (f32)((f64)optiones->initium_x - o_x * longe);
+        c_z    = (f32)((f64)optiones->initium_z - o_z * longe);
+        si (labor)
+        {
+            piscina_destruere(labor);
+        }
+    }
+    cursus->castellum = castella_terra_ponere(cursus->piscina, &p,
+        regio, c_x, c_z);
+    si (!cursus->castellum)
+    {
+        fprintf(stderr, "ambulator: castellum poni non potest\n");
+        redde;
+    }
+    per (k = ZEPHYRUM; k < cursus->castellum->numerus; k++)
+    {
+        si (cursus->castellum->picturae[k])
+        {
+            triangula += cursus->castellum->picturae[k]->indicum / III;
+        }
+    }
+    imprimere("ambulator: castellum: genus %s, semen %d, aetas %d,"
+        " opera %d, triangula %u, centrum %.0f,%.0f, basis %.1f,"
+        " radius %.0f\n",
+        castella_genus_titulus(cursus->castellum->castellum->genus),
+        (integer)optiones->castellum, (integer)p.aetas,
+        (integer)cursus->castellum->numerus,
+        (insignatus integer)triangula,
+        (duplex)cursus->castellum->x, (duplex)cursus->castellum->z,
+        (duplex)cursus->castellum->basis,
+        (duplex)cursus->castellum->radius);
+}
+
+/* muri castelli ut opera posita: picti et ambulati */
+interior vacuum
+_castellum_tesseris_dare (
+    Cursus* cursus)
+{
+    TerrenumTesseraeOpus opera[CASTELLA_OPERA_MAXIMA];
+                     s32 k;
+
+    si (!cursus->castellum)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < cursus->castellum->numerus; k++)
+    {
+        opera[k].pictura = cursus->castellum->picturae[k];
+        opera[k].gressus = cursus->castellum->gressus[k];
+        opera[k].locatio = cursus->castellum->locatio;
+    }
+    (vacuum)terrenum_tesserae_opera_ponere(cursus->tesserae, opera,
+        (i32)cursus->castellum->numerus);
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -2715,6 +2867,7 @@ _terrenum_parare (
      * monstrat */
     regio.sine_plano_aquae = VERUM;
     cursus->aquae_altitudo = regio.aqua;
+    _castellum_ponere(cursus, optiones, &regio);
 
     cursus->tesserae = terrenum_tesserae_creare(&regio,
         (i32)optiones->radius, I, cursus->piscina);
@@ -2722,6 +2875,7 @@ _terrenum_parare (
     {
         redde FALSUM;
     }
+    _castellum_tesseris_dare(cursus);
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
     _rupem_parare(cursus);
@@ -2793,9 +2947,24 @@ _terrenum_parare (
     /* meta tormenti extra fenestram gressus iacere potest */
     mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
         _solum_procul, cursus->tesserae);
-    redde solum && mundus_latus_locum_dare(&cursus->ambulator.latus,
+    si (   !solum || !mundus_latus_locum_dare(&cursus->ambulator.latus,
         terrenum_tesserae_locus_vacuus(cursus->tesserae), solum,
-        (f32)optiones->initium_x, (f32)optiones->initium_z);
+        (f32)optiones->initium_x, (f32)optiones->initium_z))
+    {
+        redde FALSUM;
+    }
+    si (cursus->castellum)
+    {
+        /* oculus ad castellum spectat */
+        f32 facies = (f32)(atan2(
+            (f64)cursus->castellum->x - (f64)optiones->initium_x,
+            (f64)cursus->castellum->z - (f64)optiones->initium_z)
+            * 180.0 / (f64)STEREOMETRIA_PI);
+
+        cursus->ambulator.latus.oculi_gyrus = mundus_oculi_gyrus_post(
+            facies < 0.0f ? facies + 360.0f : facies);
+    }
+    redde VERUM;
 }
 
 /* pictor_superior lateris: tabella et index in angulo dextro superiore
@@ -4085,6 +4254,8 @@ _scaenam_pingere (
         }
         n += _oves_locare(cursus, cursus->locatae + n,
             GREX_ANIMALIA_MAXIMA);
+        n += terrenum_tesserae_opera_locatas(cursus->tesserae,
+            cursus->locatae + n, TERRENUM_TESSERAE_OPERA_MAXIMA);
 
         per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
         {
@@ -4827,27 +4998,32 @@ _optiones_legere (
     integer k;
 
     memset(optiones, ZEPHYRUM, magnitudo(*optiones));
-    optiones->altitudo       = ALTITUDO_ORDINARIA;
-    optiones->via_voluminis  = VOLUMEN_ORDINARIUM;
-    optiones->terrenum       = -I;
-    optiones->tempus         = I;
-    optiones->hora           = -I;
-    optiones->nix            = -I;
-    optiones->radius         = TERRENI_RADIUS;
-    optiones->operarii       = -I;
-    optiones->oves           = I;
-    optiones->gramen         = II;
-    optiones->ventus         = XVI;
-    optiones->lactea         = C;
-    optiones->tempus_anni    = I;
-    optiones->tempus_dies    = III;
-    optiones->sonus          = C;
-    optiones->via_sonorum    = "build/soni";
-    optiones->via_liminis    = "tools/ambulator_limen.png";
-    optiones->acies          = ACIES_EXEMPLAR;
-    optiones->plaga          = TERRENUM_PLAGA_PINETUM;
-    optiones->initium_x      = (s64)TERRENI_INITIUM;
-    optiones->initium_z      = (s64)TERRENI_INITIUM;
+    optiones->altitudo            = ALTITUDO_ORDINARIA;
+    optiones->via_voluminis       = VOLUMEN_ORDINARIUM;
+    optiones->terrenum            = -I;
+    optiones->tempus              = I;
+    optiones->hora                = -I;
+    optiones->nix                 = -I;
+    optiones->radius              = TERRENI_RADIUS;
+    optiones->operarii            = -I;
+    optiones->oves                = I;
+    optiones->castellum           = -I;
+    optiones->castelli_genus      = -I;
+    optiones->castelli_aetas      = X;
+    optiones->castelli_lapis      = ZEPHYRUM;
+    optiones->castelli_distantia  = -I;
+    optiones->gramen              = II;
+    optiones->ventus              = XVI;
+    optiones->lactea              = C;
+    optiones->tempus_anni         = I;
+    optiones->tempus_dies         = III;
+    optiones->sonus               = C;
+    optiones->via_sonorum         = "build/soni";
+    optiones->via_liminis         = "tools/ambulator_limen.png";
+    optiones->acies               = ACIES_EXEMPLAR;
+    optiones->plaga               = TERRENUM_PLAGA_PINETUM;
+    optiones->initium_x           = (s64)TERRENI_INITIUM;
+    optiones->initium_z           = (s64)TERRENI_INITIUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor  = k + I < argc ? argv[k + I] : NIHIL;
@@ -5005,6 +5181,32 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, XVI,
                 &optiones->gramen_densitas);
+        }
+        alioquin si (strcmp(argv[k], "-castellum") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, 2000000000,
+                &optiones->castellum);
+        }
+        alioquin si (strcmp(argv[k], "-castelli-genus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, IV,
+                &optiones->castelli_genus);
+        }
+        alioquin si (strcmp(argv[k], "-castelli-aetas") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XVI,
+                &optiones->castelli_aetas);
+        }
+        alioquin si (strcmp(argv[k], "-castelli-distantia")
+                     == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, 2000,
+                &optiones->castelli_distantia);
+        }
+        alioquin si (strcmp(argv[k], "-castelli-lapis") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, II,
+                &optiones->castelli_lapis);
         }
         alioquin si (strcmp(argv[k], "-oves") == ZEPHYRUM)
         {

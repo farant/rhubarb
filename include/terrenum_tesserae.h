@@ -210,6 +210,44 @@ terrenum_tesserae_saxa_ponere (
     constans Statua* constans* saxa,
                           i32  numerus);
 
+/*
+ * terrenum_tesserae_opera_ponere - OPERA POSITA hospitis: statuae in
+ * locis fixis mundi (muri castelli), non per tesseram
+ *
+ * 'pictura' pingitur (terrenum_tesserae_opera_locatas) dum copia
+ * vivit, ubicumque media est. 'gressus' in TABULAM GRESSUS scribitur
+ * ut saxum positum: cella altitudinem summam triangulorum super
+ * centrum suum accipit, si solum superat, et scandibilis fit. Alterum
+ * NIHIL esse licet (opus solum pictum, aut solum ambulatum).
+ *
+ * Ante tesseras structas vocetur: tessera iam structa tabulam suam
+ * non rescribit. Statuae vivant quamdiu copia NEC MUTENTUR.
+ *
+ * @numerus: 0 (aut opera NIHIL): opera tolluntur
+ * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ */
+#define TERRENUM_TESSERAE_OPERA_MAXIMA XVI
+
+nomen structura {
+       constans Statua* pictura;
+       constans Statua* gressus;
+    StereometriaMatrix  locatio;    /* statua -> mundus */
+} TerrenumTesseraeOpus;
+
+i32
+terrenum_tesserae_opera_ponere (
+                 TerrenumTesserae* t,
+    constans TerrenumTesseraeOpus* opera,
+                              i32  numerus);
+
+/* opera posita ut locatae, ut terrenum_tesserae_saxa_locatas; Redde:
+ * numerus scriptarum */
+i32
+terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
 /* dimissio NIHIL: nemo audit */
 vacuum
 terrenum_tesserae_dimissionem_ponere (

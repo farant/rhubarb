@@ -51,6 +51,8 @@ nomen structura {
     s32 saxa[III];
     s32 later;          /* saxum solutum latericium */
     b32 lateres;
+    b32 gressus;        /* VERUM: superficies AMBULANDA, non pictura
+                         * (castella_statua_materias_gressus) */
 } CastellaStatuaMateriae;
 
 /* numeri de eo quod additum est */
@@ -75,6 +77,25 @@ castella_statua_materias_parare (
             StatuaStructor* structor,
                        s32  lapis,
                        b32  lateres,
+    CastellaStatuaMateriae* materiae);
+
+/*
+ * castella_statua_materias_gressus - materiae ad SUPERFICIEM AMBULANDAM
+ * (castella-spec C21), non ad picturam: una materia cinerea.
+ *
+ * Cum his materiis castella_statua_murum_addere dat solum:
+ * - summa cellularum stantium quibus nihil incumbit (murus scanditur,
+ *   summum eius ambulatur), NISI humus in eo loco per tres ordines
+ *   patet (porta, ostium, ruina ad pedem): ibi humus vincit et arcus
+ *   supra solum pingitur;
+ * - acervos ruderum, sine saxis solutis.
+ * Tabula gressus altitudinem summam per cellam suam sumit.
+ *
+ * Redde: FALSUM si argumentum NIHIL aut structor materiam non capit
+ */
+b32
+castella_statua_materias_gressus (
+            StatuaStructor* structor,
     CastellaStatuaMateriae* materiae);
 
 /*

@@ -285,6 +285,14 @@ _campum_parare (
                 a[n + I], a[n], 0.25f, 0.75f, &g_x, &g_z);
             praerupta = praerupta || g_x * g_x + g_z * g_z
                 >= TERRENUM_RUPIS_CLIVUS * TERRENUM_RUPIS_CLIVUS;
+            /* in forma posita (castellum) rupes non vestitur
+             * (castella-spec C23) */
+            si (   praerupta && terrenum_formae_pondus(c->regio,
+                (f32)(c->origo_x + i) + 0.5f,
+                (f32)(c->origo_z + k) + 0.5f) > 0.0f)
+            {
+                praerupta = FALSUM;
+            }
             praeruptae[k * facies + i] = (i8)praerupta;
         }
     }

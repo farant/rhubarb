@@ -92,6 +92,98 @@ _statua (
     redde statua_structor_finire(s);
 }
 
+/* murum in SUPERFICIEM AMBULANDAM vertere; summa scribitur */
+interior Statua*
+_statua_gressus (
+                Piscina* piscina,
+         constans Murus* m,
+                    s32  rudera,
+    CastellaStatuaSumma* summa)
+{
+            StatuaStructor* s = statua_structor_creare(piscina);
+    CastellaStatuaMateriae  materiae;
+
+    memset(summa, ZEPHYRUM, magnitudo(*summa));
+    si (   !s || !castella_statua_materias_gressus(s, &materiae)
+        || !castella_statua_murum_addere(piscina, s, &materiae, m,
+            rudera, RADIUS, _planum, NIHIL, summa))
+    {
+        redde NIHIL;
+    }
+    redde statua_structor_finire(s);
+}
+
+/* triangula ardua: vertices plus quam dimidio ordine distant (summum
+ * fractum cellulae ad dimidium ordinis descendit; latus cellulae
+ * ordinem totum tenet) */
+interior i32
+_inclinata (
+    constans Statua* s)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 j;
+
+    per (j = ZEPHYRUM; j + II < s->indicum; j += III)
+    {
+        f32 a = s->positiones[(memoriae_index)s->indices[j] * III + I];
+        f32 b = s->positiones[
+            (memoriae_index)s->indices[j + I] * III + I];
+        f32 d = s->positiones[
+            (memoriae_index)s->indices[j + II] * III + I];
+
+        si (fabs((f64)(a - b)) > 0.55 || fabs((f64)(a - d)) > 0.55)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_gressus (
+    CredoContextus* c)
+{
+                     Murus* novus = _turris(c->piscina, VI, ZEPHYRUM);
+                     Murus* vetus = _turris(c->piscina, VI, X);
+                    Statua* pictura;
+                    Statua* gressus;
+       CastellaStatuaSumma  summa_picturae;
+       CastellaStatuaSumma  summa;
+    CastellaStatuaMateriae  materiae;
+
+    CREDO_NECESSE_NON_NIHIL(novus);
+    CREDO_NECESSE_NON_NIHIL(vetus);
+
+    CREDO_GRADUS("argumenta prava");
+    CREDO_FALSUM(castella_statua_materias_gressus(NIHIL, &materiae));
+    CREDO_FALSUM(castella_statua_materias_gressus(
+        statua_structor_creare(c->piscina), NIHIL));
+
+    CREDO_GRADUS("murus novus sine ruderibus: summa sola, nulla latera");
+    gressus = _statua_gressus(c->piscina, novus, ZEPHYRUM, &summa);
+    pictura = _statua(c->piscina, novus, ZEPHYRUM, &summa_picturae);
+    CREDO_NECESSE_NON_NIHIL(gressus);
+    CREDO_NECESSE_NON_NIHIL(pictura);
+    CREDO_AEQUALIS_I32(gressus->materiarum, I);
+    CREDO_AEQUALIS_I32(_inclinata(gressus), ZEPHYRUM);
+    CREDO_VERUM(gressus->indicum > XXX);
+    CREDO_VERUM(gressus->indicum * IV < pictura->indicum);
+    CREDO_AEQUALIS_I32(summa.acervi, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa.saxa, ZEPHYRUM);
+    CREDO_VERUM(summa.facies > ZEPHYRUM
+        && summa.facies < summa_picturae.facies);
+
+    CREDO_GRADUS("murus vetus cum ruderibus: acervi, saxa soluta nulla");
+    gressus = _statua_gressus(c->piscina, vetus, LV, &summa);
+    pictura = _statua(c->piscina, vetus, LV, &summa_picturae);
+    CREDO_NECESSE_NON_NIHIL(gressus);
+    CREDO_NECESSE_NON_NIHIL(pictura);
+    CREDO_VERUM(summa_picturae.saxa > ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa.saxa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa.acervi, summa_picturae.acervi);
+    CREDO_VERUM(summa.acervi > ZEPHYRUM);
+}
+
 interior b32
 _aequales (
     constans Statua* a,
@@ -535,6 +627,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "materiae", _sectio_materiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "reticulum", _sectio_reticulum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gressus", _sectio_gressus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "genitor", _sectio_genitor, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

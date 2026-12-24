@@ -134,6 +134,13 @@ gramen_copia (
     {
         redde 0.0f;
     }
+    /* forma posita: gramen in muro non crescit */
+    si (   regio->forma.spatium
+        && terrenum_formae_spatium(regio, x, z)
+            < regio->forma.spatium_graminis)
+    {
+        redde 0.0f;
+    }
     redde c * _copia_larvarum(terrenum_saxetum(regio, x, z),
         terrenum_silva(regio, x, z));
 }

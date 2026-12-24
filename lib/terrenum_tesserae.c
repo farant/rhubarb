@@ -77,6 +77,20 @@ nomen structura {
        OpificisTessera soli_opus;
 } Tessera;
 
+/* OPUS POSITUM (terrenum_tesserae_opera_ponere): statua hospitis in
+ * loco fixo; circulus (x, z, radius) superficiem ambulandam in mundo
+ * tegit */
+nomen structura {
+                constans Statua* pictura;
+                constans Statua* gressus;
+             StereometriaMatrix  locatio;
+    constans StereometriaMatrix* matrices;
+         constans StatuaSphaera* sphaerae;
+                            f32  x;
+                            f32  z;
+                            f32  radius;
+} OpusPositum;
+
 /* MORES STRUCTIONIS: quidquid opus soli legit. COPIA TOTA in ingressu
  * operis transit (opifices.h R1). Indices in ea - statuae formarum
  * saxorum, imagines rupis - data monstrant quae vocans vivere et non
@@ -94,6 +108,9 @@ nomen structura {
                      i32 arborum[ARBORUM_GENERA];
     /* gradus aperturae per genus (I: aetas sola formam eligit) */
                      i32 arborum_gradus[ARBORUM_GENERA];
+    /* opera posita hospitis (muri castelli) */
+             OpusPositum opera[TERRENUM_TESSERAE_OPERA_MAXIMA];
+                     i32 operum;
 } SoliMores;
 
 structura TerrenumTesserae {
@@ -681,6 +698,48 @@ _gressum_implere (
     }
 }
 
+/* superficies ambulandae operum positorum in tabulam gressus tesserae,
+ * ut saxa: summum ambulatur, latera scanduntur */
+interior vacuum
+_opera_in_gressum (
+    constans SoliMores* t,
+               Tessera* q)
+{
+    f32 x0 = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    f32 z0 = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < t->operum; i++)
+    {
+        constans OpusPositum* o = &t->opera[i];
+             constans Statua* s = o->gressus;
+                         i32  j;
+
+        si (   !s || o->x + o->radius < x0 || o->z + o->radius < z0
+            || o->x - o->radius > x0 + TERRENUM_TESSERAE_LATUS
+            || o->z - o->radius > z0 + TERRENUM_TESSERAE_LATUS)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j + II < s->indicum; j += III)
+        {
+            StereometriaVector p[III];
+                           i32 k;
+
+            per (k = ZEPHYRUM; k < III; k++)
+            {
+                constans f32* v = &s->positiones[
+                    (memoriae_index)s->indices[j + k] * III];
+
+                p[k] = stereometria_punctum_transformare(o->locatio,
+                    stereometria_vector(v[ZEPHYRUM], v[I], v[II]),
+                    NIHIL);
+            }
+            _triangulum_in_gressum(q, p);
+        }
+    }
+}
+
 /* quod opus soli accipit (copia: opifices.h R1) */
 nomen structura {
     SoliMores mores;
@@ -766,6 +825,7 @@ _soli_opus (
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
     _gressum_implere(t, q);
+    _opera_in_gressum(t, q);
     redde q;
 }
 
@@ -1858,6 +1918,95 @@ terrenum_tesserae_saxa_ponere (
     }
     t->mores.regio.sine_saxis = t->mores.formarum > ZEPHYRUM;
     redde t->mores.formarum;
+}
+
+i32
+terrenum_tesserae_opera_ponere (
+                     TerrenumTesserae* t,
+        constans TerrenumTesseraeOpus* opera,
+                                  i32  numerus)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    _opera_exspectare(t);
+    t->mores.operum = ZEPHYRUM;
+    per (k = ZEPHYRUM; opera && k < numerus
+        && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+             OpusPositum* o = &t->mores.opera[t->mores.operum];
+         constans Statua* p = opera[k].pictura;
+         constans Statua* g = opera[k].gressus;
+
+        si (!p && !g)
+        {
+            perge;
+        }
+        memset(o, ZEPHYRUM, magnitudo(*o));
+        o->pictura = p;
+        o->gressus = g;
+        o->locatio = opera[k].locatio;
+        si (p)
+        {
+            StereometriaMatrix* matrices
+                = (StereometriaMatrix*)piscina_allocare(t->piscina,
+                    ((memoriae_index)p->nodorum + I)
+                        * magnitudo(StereometriaMatrix));
+
+            o->sphaerae = statua_sphaerae_partium(p, t->piscina);
+            si (!matrices || !o->sphaerae)
+            {
+                perge;
+            }
+            statua_positura(p, -I, 0.0f, matrices);
+            o->matrices = matrices;
+        }
+        si (g)
+        {
+            /* circulus superficiei ambulandae in mundo */
+            StereometriaVector c = stereometria_punctum_transformare(
+                o->locatio, g->centrum, NIHIL);
+
+            o->x       = c.x;
+            o->z       = c.z;
+            o->radius  = g->radius;
+        }
+        t->mores.operum++;
+    }
+    redde t->mores.operum;
+}
+
+i32
+terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < t->mores.operum && numerus < capacitas; k++)
+    {
+        constans OpusPositum* o = &t->mores.opera[k];
+
+        si (!o->pictura)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = o->pictura;
+        locatae[numerus].matrices  = o->matrices;
+        locatae[numerus].locatio   = o->locatio;
+        locatae[numerus].sphaerae  = o->sphaerae;
+        numerus++;
+    }
+    redde numerus;
 }
 
 vacuum

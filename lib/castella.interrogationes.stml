@@ -53,4 +53,26 @@
       for one tower. Colours are flat; lean is not drawn yet.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a castle ruin onto generated terrain?
+    <responsum symbolum="castella_terra_ponere terrenum_tesserae_opera_ponere" via="include/castella_terra.h">fill
+      CastellaTerraPraecepta (castella_terra_praecepta_ordinaria, then
+      kind, seed, age), and call castella_terra_ponere with the region
+      and a centre BEFORE the region is copied anywhere: it sets the
+      site's hill into the region (TerrenumRegio.forma) and returns one
+      picture model and one walking model per wall plus the transform
+      that places them. Hand those to terrenum_tesserae_opera_ponere
+      before any chunk is built. The walker does this for
+      "-castellum SEED".</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are there no trees inside the castle walls?
+    <responsum symbolum="CASTELLA_TERRA_SPATIUM_RERUM" via="include/castella_terra.h">the
+      site keeps terrain trees and boulders ten units from masonry and
+      out of the whole enclosure (TerrenumForma.area_rerum); the
+      castle's own plants are a later step. Grass grows everywhere but
+      in the masonry itself.</responsum>
+  </interrogatio>
+
 </interrogationes>

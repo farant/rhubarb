@@ -166,6 +166,40 @@ nomen structura {
                     f32 infra;   /* et non plus quam tot */
 } TerrenumMinor;
 
+/* FORMA POSITA (castella-spec C13, C14): forma terrae quam hospes in
+ * terram ponit (collis castelli). Altitudo NUDA est quam formulae
+ * dant; altitudo FINALIS (terrenum_altitudo) intra 'radius' est
+ * basis + altitudo(datum, x - forma.x, z - forma.z), et per 'margo'
+ * leniter in nudam redit. 'spatium' (aut NIHIL) distantiam ad opus
+ * proximum dicit (negativa intra opus): res propius quam
+ * 'spatium_rerum' non ponuntur, gramen propius quam
+ * 'spatium_graminis' non crescit. Res nec intra 'area_rerum' a centro
+ * ponuntur.
+ *
+ * Vocationes PURAE sint (idem datum, idem responsum) et datum non
+ * mutetur dum regio vivit: regio in operarios TRANSCRIBITUR et
+ * datum inter fila communicatur. */
+nomen f32 (*TerrenumFormaAltitudo) (
+    constans vacuum* datum,
+                f32  x,
+                f32  z);
+
+nomen structura {
+    TerrenumFormaAltitudo  altitudo;   /* NIHIL: forma nulla */
+    TerrenumFormaAltitudo  spatium;    /* aut NIHIL */
+          constans vacuum* datum;
+                      f32  x;          /* centrum in mundo */
+                      f32  z;
+                      f32  radius;
+                      f32  margo;
+                      f32  basis;      /* y plani formae in mundo */
+                      f32  spatium_rerum;
+                      f32  spatium_graminis;
+    /* res terrae nec intra hunc radium a centro (area operis: plantae
+     * eius propriae sunt); 0: nulla area */
+                      f32 area_rerum;
+} TerrenumForma;
+
 /* Altitudines et colores per minores ORDINE miscentur (posterior
  * priorem tegit, pondere larvae suae); res a formula sumuntur cuius
  * pondus effectivum maximum est. */
@@ -188,6 +222,8 @@ nomen structura {
     TerrenumFormula formula;
                 i32 minorum_numerus;
       TerrenumMinor minores[TERRENUM_MINORES_MAXIMAE];
+    /* forma posita; vacua (altitudo NIHIL): terra nuda */
+      TerrenumForma forma;
 } TerrenumRegio;
 
 enumeratio {
@@ -239,9 +275,35 @@ terrenum_colores (
                        f32  z,
            TerrenumColores* colores);
 
-/* altitudo soli in puncto (sub aqua quoque: fundus) */
+/* altitudo soli in puncto (sub aqua quoque: fundus); FINALIS: cum
+ * forma posita, si regio eam habet */
 f32
 terrenum_altitudo (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* altitudo NUDA: sine forma posita (qui formam ponit basim eius hinc
+ * sumit) */
+f32
+terrenum_altitudo_nuda (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* pondus formae positae in puncto: 0 extra, I intra radium, leniter
+ * per marginem; 0 si forma nulla */
+f32
+terrenum_formae_pondus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* distantia ad opus proximum formae positae (negativa intra opus);
+ * numerus magnus si forma nulla, sine 'spatium', aut punctum extra
+ * radium et marginem */
+f32
+terrenum_formae_spatium (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

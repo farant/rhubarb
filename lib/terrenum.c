@@ -450,6 +450,7 @@ terrenum_regio (
     r.sine_plano_aquae  = FALSUM;
     r.sine_saxis        = FALSUM;
     r.arbores_omissae   = ZEPHYRUM;
+    memset(&r.forma, ZEPHYRUM, magnitudo(r.forma));
     si (plaga == TERRENUM_PLAGA_PALUS)
     {
         r.aqua     = -0.3f;
@@ -648,7 +649,7 @@ _pondus_minoris (
 }
 
 f32
-terrenum_altitudo (
+terrenum_altitudo_nuda (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -670,6 +671,73 @@ terrenum_altitudo (
         }
     }
     redde h;
+}
+
+f32
+terrenum_formae_pondus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans TerrenumForma* f = &regio->forma;
+                       f32  d_x;
+                       f32  d_z;
+                       f32  d;
+
+    si (!f->altitudo)
+    {
+        redde 0.0f;
+    }
+    d_x  = x - f->x;
+    d_z  = z - f->z;
+    d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    si (d <= f->radius)
+    {
+        redde 1.0f;
+    }
+    si (f->margo <= 0.0f || d >= f->radius + f->margo)
+    {
+        redde 0.0f;
+    }
+    redde 1.0f - _gradus_lenis(0.0f, 1.0f, (d - f->radius) / f->margo);
+}
+
+f32
+terrenum_formae_spatium (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans TerrenumForma* f = &regio->forma;
+
+    si (   !f->altitudo || !f->spatium
+        || terrenum_formae_pondus(regio, x, z) <= 0.0f)
+    {
+        redde 1.0e9f;
+    }
+    redde f->spatium(f->datum, x - f->x, z - f->z);
+}
+
+f32
+terrenum_altitudo (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 w = terrenum_formae_pondus(regio, x, z);
+    f32 forma;
+
+    si (w <= 0.0f)
+    {
+        redde terrenum_altitudo_nuda(regio, x, z);
+    }
+    forma = regio->forma.basis + regio->forma.altitudo(
+        regio->forma.datum, x - regio->forma.x, z - regio->forma.z);
+    si (w >= 1.0f)
+    {
+        redde forma;
+    }
+    redde _miscere_inter(terrenum_altitudo_nuda(regio, x, z), forma, w);
 }
 
 vacuum
@@ -944,6 +1012,25 @@ terrenum_res_cellae (
 
     f = _formula_loci(regio, x, z);
     y = terrenum_altitudo(regio, x, z);
+
+    /* forma posita: nihil in opere nec iuxta, nec in area eius */
+    si (   regio->forma.spatium
+        && terrenum_formae_spatium(regio, x, z)
+            < regio->forma.spatium_rerum)
+    {
+        redde FALSUM;
+    }
+    si (regio->forma.altitudo && regio->forma.area_rerum > 0.0f)
+    {
+        f32 a_x = x - regio->forma.x;
+        f32 a_z = z - regio->forma.z;
+
+        si (a_x * a_x + a_z * a_z < regio->forma.area_rerum
+            * regio->forma.area_rerum)
+        {
+            redde FALSUM;
+        }
+    }
 
     /* harundines: in ora, paulum sub aqua aut supra */
     si (   f->copia_harundinum > 0.0f && y > regio->aqua - 0.45f

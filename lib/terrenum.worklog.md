@@ -709,3 +709,18 @@ tree by the chunk store, which knows nothing of nearby rocks). The
 boulder is not walkable or climbable. Cost: building the ten yellow
 birch shapes went from 8 ms to ~355 ms per season (the boulder's
 texture is baked each time).
+
+## 2026-12-24 — landform set into a region (castle sites)
+
+`TerrenumRegio.forma` (`TerrenumForma`): an optional host landform.
+`terrenum_altitudo` = bare height outside, `basis + altitudo(datum,
+x - forma.x, z - forma.z)` inside `radius`, smooth blend over `margo`.
+`terrenum_altitudo_nuda` is the height without it. Callbacks must be
+pure and `datum` immutable: the region is copied to workers and the
+pointer is shared between threads. Objects keep `spatium_rerum` from
+the host's works and out of `area_rerum`; grass keeps
+`spatium_graminis`; cliff cladding (`terrenum_moles`) is off wherever
+the landform's weight is above 0. One landform per region for now.
+First user: `lib/castella_terra.c` (see `lib/castella.worklog.md`).
+`terrenum_tesserae` gained placed works (`..._opera_ponere`) for the
+same purpose.

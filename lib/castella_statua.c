@@ -163,6 +163,43 @@ castella_statua_materias_parare (
     redde materiae->later >= ZEPHYRUM;
 }
 
+b32
+castella_statua_materias_gressus (
+            StatuaStructor* structor,
+    CastellaStatuaMateriae* materiae)
+{
+    hic_manens constans f64 CINEREUS[III] = { 0.5, 0.5, 0.5 };
+                        s32 una;
+                        s32 genus;
+                        s32 u;
+
+    si (!structor || !materiae)
+    {
+        redde FALSUM;
+    }
+    una = _materia(structor, CINEREUS, 1.0);
+    si (una < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    memset(materiae, ZEPHYRUM, magnitudo(*materiae));
+    per (genus = ZEPHYRUM; genus < CASTELLA_STATUA_GENERA; genus++)
+    {
+        per (u = ZEPHYRUM; u < CASTELLA_STATUA_UMBRAE; u++)
+        {
+            materiae->genera[genus][u] = una;
+        }
+    }
+    per (u = ZEPHYRUM; u < III; u++)
+    {
+        materiae->rudera[u]  = una;
+        materiae->saxa[u]    = una;
+    }
+    materiae->later    = una;
+    materiae->gressus  = VERUM;
+    redde VERUM;
+}
+
 
 /* ==================================================
  * Murus
@@ -239,6 +276,36 @@ _in_muro (
     redde _punctum(x + n_x * q, y, z + n_z * q);
 }
 
+/* GRESSUS (castella-spec C21): humus in loco k per tres ordines supra
+ * se patet (porta, ostium, ruina ad pedem): ibi humus vincit, et
+ * quod supra est (arcus, murus super portam) solum pingitur */
+interior b32
+_humus_patet (
+    constans Murus* m,
+               s32  k)
+{
+    s32 gradus;
+    s32 d;
+
+    per (gradus = ZEPHYRUM; gradus < III; gradus++)
+    {
+        s32 h = m->locus[ZEPHYRUM][k].humus + gradus;
+
+        si (h < ZEPHYRUM || h >= m->ordines)
+        {
+            perge;
+        }
+        per (d = ZEPHYRUM; d < MURI_STRATA; d++)
+        {
+            si (_solida(m, h, k, d))
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _cellulam_addere (
                      StatuaStructor* s,
@@ -273,7 +340,8 @@ _cellulam_addere (
                        s32 umbra;
                        s32 q;
                        f64 a;
-                       i32 ante_facies = summa->facies;
+                       i32 ante_facies  = summa->facies;
+                       b32 gressus      = materiae->gressus;
 
     supra[ZEPHYRUM]  = par ? k : sinister;
     supra[I]         = par ? dexter : k;
@@ -294,6 +362,19 @@ _cellulam_addere (
         || _grex(m, par, dexter) != _grex(m, par, k);
     ante = d == ZEPHYRUM || !_solida(m, h, k, d - I);
     post = d == II || !_solida(m, h, k, d + I);
+    si (gressus)
+    {
+        /* tabula gressus: summa sola, nisi humus sub eis patet */
+        si (!summum_apertum || _humus_patet(m, k))
+        {
+            redde;
+        }
+        imum_apertum       = FALSUM;
+        apertum_sinistrum  = FALSUM;
+        apertum_dextrum    = FALSUM;
+        ante               = FALSUM;
+        post               = FALSUM;
+    }
     si (   !summum_apertum && !imum_apertum && !apertum_sinistrum
         && !apertum_dextrum && !ante && !post)
     {
@@ -420,7 +501,7 @@ _cellulam_addere (
             summa->facies++;
         }
         si (   (apertum_dextrum && b == s1)
-            || (g->s1 - w <= b - a + 1e-6 && !g->arcus))
+            || (!gressus && g->s1 - w <= b - a + 1e-6 && !g->arcus))
         {
             _quadratum(s, materia, i1, o1, summum_o1, summum_i1,
                 medium);
@@ -580,8 +661,8 @@ _rudera_addere (
         }
         ordines[k].adest = extra + intra > 0.35;
 
-        /* saxa soluta in acervis */
-        si (copia <= IV)
+        /* saxa soluta in acervis (in tabula gressus nulla) */
+        si (copia <= IV || materiae->gressus)
         {
             perge;
         }
