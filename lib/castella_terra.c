@@ -187,19 +187,18 @@ castella_terra_formam_parare (
 }
 
 CastellaTerra*
-castella_terra_ponere (
+castella_terra_struere (
                             Piscina* piscina,
     constans CastellaTerraPraecepta* praecepta,
-                      TerrenumRegio* regio,
                                 f32  x,
-                                f32  z)
+                                f32  z,
+                                f32  basis)
 {
     CastellaTerra* t;
-    TerrenumRegio  nuda;
               s32  i;
               s32  aetas;
 
-    si (   !piscina || !praecepta || !regio
+    si (   !piscina || !praecepta
         || praecepta->aetas < ZEPHYRUM
         || praecepta->aetas > MURI_AETATES
         || praecepta->lapis < ZEPHYRUM
@@ -242,14 +241,7 @@ castella_terra_ponere (
     t->extremum  = _extremum(t->castellum);
     t->radius    = t->extremum + CASTELLA_TERRA_ULTRA;
     t->margo     = CASTELLA_TERRA_MARGO;
-    /* basis ex terra NUDA: forma prior regionis non valet */
-    nuda = *regio;
-    memset(nuda.formae, ZEPHYRUM, magnitudo(nuda.formae));
-    t->basis = terrenum_altitudo_nuda(&nuda, x, z);
-    si (t->basis < regio->aqua + CASTELLA_TERRA_SUPRA_AQUAM)
-    {
-        t->basis = regio->aqua + CASTELLA_TERRA_SUPRA_AQUAM;
-    }
+    t->basis     = basis;
     t->locatio = stereometria_translatio(stereometria_vector(x,
         t->basis, z));
     per (i = ZEPHYRUM; i < t->numerus; i++)
@@ -258,6 +250,38 @@ castella_terra_ponere (
             FALSUM);
         t->gressus[i]   = _statua(piscina, praecepta, t->castellum, i,
             VERUM);
+    }
+    redde t;
+}
+
+CastellaTerra*
+castella_terra_ponere (
+                            Piscina* piscina,
+    constans CastellaTerraPraecepta* praecepta,
+                      TerrenumRegio* regio,
+                                f32  x,
+                                f32  z)
+{
+    CastellaTerra* t;
+    TerrenumRegio  nuda;
+              f32  basis;
+
+    si (!regio)
+    {
+        redde NIHIL;
+    }
+    /* basis ex terra NUDA: forma prior regionis non valet */
+    nuda = *regio;
+    memset(nuda.formae, ZEPHYRUM, magnitudo(nuda.formae));
+    basis = terrenum_altitudo_nuda(&nuda, x, z);
+    si (basis < regio->aqua + CASTELLA_TERRA_SUPRA_AQUAM)
+    {
+        basis = regio->aqua + CASTELLA_TERRA_SUPRA_AQUAM;
+    }
+    t = castella_terra_struere(piscina, praecepta, x, z, basis);
+    si (!t)
+    {
+        redde NIHIL;
     }
     castella_terra_formam_parare(t->castellum, x, z, t->basis,
         &regio->formae[ZEPHYRUM]);

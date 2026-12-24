@@ -1980,6 +1980,51 @@ terrenum_tesserae_opera_ponere (
 }
 
 i32
+terrenum_tesserae_opera_mutare (
+             TerrenumTesserae* t,
+        constans StatuaLocata* picturae,
+    constans Statua* constans* gressus,
+                          i32  numerus)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    t->mores.operum = ZEPHYRUM;
+    per (k = ZEPHYRUM; picturae && k < numerus
+        && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+             OpusPositum* o = &t->mores.opera[t->mores.operum];
+         constans Statua* p = picturae[k].statua;
+         constans Statua* g = gressus ? gressus[k] : NIHIL;
+
+        si ((!p && !g) || (p && !picturae[k].matrices))
+        {
+            perge;
+        }
+        memset(o, ZEPHYRUM, magnitudo(*o));
+        o->pictura   = p;
+        o->gressus   = g;
+        o->locatio   = picturae[k].locatio;
+        o->matrices  = picturae[k].matrices;
+        o->sphaerae  = picturae[k].sphaerae;
+        si (g)
+        {
+            StereometriaVector c = stereometria_punctum_transformare(
+                o->locatio, g->centrum, NIHIL);
+
+            o->x       = c.x;
+            o->z       = c.z;
+            o->radius  = g->radius;
+        }
+        t->mores.operum++;
+    }
+    redde t->mores.operum;
+}
+
+i32
 terrenum_tesserae_opera_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,

@@ -33,6 +33,10 @@
 
 #include "latina.h"
 #include "castella.h"
+#include "castella_materia.h"
+#include "statua.h"
+#include "statua_pictura.h"
+#include "stereometria.h"
 #include "piscina.h"
 #include "terrenum.h"
 
@@ -69,10 +73,33 @@ nomen structura {
 } CastellaSitus;
 
 /* locus indicis: situs cum castello structo et forma posita */
+/* quid statuae murorum gerant (castella_terra.h) */
+nomen structura {
+                         s32  lapis;     /* CASTELLA_LAPIS_* */
+                         s32  rudera;    /* 0 .. C */
+    constans CastellaMateria* texturae;  /* aut NIHIL; vivant dum
+                                          * statuae */
+} CastellaSitusStatuaePraecepta;
+
+/* STATUAE situs unius: pro quoque muro pictura et superficies
+ * ambulanda (utraque NIHIL esse potest: murus totus lapsus), positura
+ * et sphaerae picturae paratae, locatio communis (statua -> mundus) */
+nomen structura {
+                    s32  numerus;
+                 Statua* picturae[CASTELLA_OPERA_MAXIMA];
+                 Statua* gressus[CASTELLA_OPERA_MAXIMA];
+     StereometriaMatrix* matrices[CASTELLA_OPERA_MAXIMA];
+          StatuaSphaera* sphaerae[CASTELLA_OPERA_MAXIMA];
+     StereometriaMatrix  locatio;
+} CastellaSitusStatuae;
+
 nomen structura {
          CastellaSitus  situs;
     constans Castellum* castellum;
          TerrenumForma  forma;
+    /* statuae murorum, aut NIHIL (nondum structae, aut index sine
+     * statuis) */
+    constans CastellaSitusStatuae* statuae;
 } CastellaSitusLocus;
 
 nomen structura CastellaSitusIndex CastellaSitusIndex;
@@ -125,6 +152,20 @@ castella_situs_struere (
                                 s32  cella_x,
                                 s32  cella_z,
                  CastellaSitusLocus* exitus);
+
+/*
+ * castella_situs_statuas_struere - muros situs ad aetatem eius ruere
+ * et statuas facere. PURA situs et praeceptorum (castellum ex genere
+ * et semine DENUO struitur: nihil cum indice communicat); in filo
+ * operarii vocari licet.
+ *
+ * Redde: NIHIL si argumentum pravum aut memoria deficit
+ */
+CastellaSitusStatuae*
+castella_situs_statuas_struere (
+                                    Piscina* piscina,
+                     constans CastellaSitus* situs,
+     constans CastellaSitusStatuaePraecepta* praecepta);
 
 /* index creare; regio transcribitur (formae eius neglectae). NIHIL si
  * argumentum NIHIL aut memoria deficit */
@@ -180,5 +221,59 @@ castella_situs_index_locus (
 s32
 castella_situs_index_purgare (
     CastellaSitusIndex* index);
+
+/*
+ * STATUAE IN INDICE (castella-spec C17: opus unum per situm).
+ *
+ * castella_situs_index_statuas_parare: ab hoc vocatu quaeque cella
+ * nova cum situ OPUS mittit (opifices.h) quod statuas eius struit;
+ * castella_situs_index_metere finita recipit et in locum ponit
+ * (CastellaSitusLocus.statuae).
+ *
+ * @operarii: ut opifices_creare (0: opus in filo vocantis, statim)
+ * @piscina:  ordo operariorum in ea vivit
+ * Semel vocetur, ante primum curare. Redde: FALSUM si argumentum
+ * pravum, iam paratum aut ordo creari non potest
+ */
+b32
+castella_situs_index_statuas_parare (
+                        CastellaSitusIndex* index,
+    constans CastellaSitusStatuaePraecepta* praecepta,
+                                       s32  operarii,
+                                   Piscina* piscina);
+
+/* opera finita recipere (et quae mitti non potuerunt denuo mittere).
+ * Redde: VERUM si situs PRAESENS statuas novas accepit */
+b32
+castella_situs_index_metere (
+    CastellaSitusIndex* index);
+
+/* DORMIRE donec statuae situum praesentium adsint quorum centrum
+ * minus quam @spatium + radius formae a puncto abest (utroque axe):
+ * hospes id vocat antequam tesseras prope situm struat, ut muri in
+ * tabula gressus sint. Redde: ut metere */
+b32
+castella_situs_index_exspectare (
+    CastellaSitusIndex* index,
+                   f32  x,
+                   f32  z,
+                   f32  spatium);
+
+/* situs (praesentes aut dimissi) quorum opus adhuc pendet */
+s32
+castella_situs_index_pendentia (
+    constans CastellaSitusIndex* index);
+
+/* ante quam statua picta situs deletur (purgare, destruere) vocatur:
+ * hospes res eius in machina graphica solvat. NIHIL: nemo audit */
+nomen vacuum (*CastellaSitusDimissio) (
+             vacuum* contextus,
+    constans Statua* statua);
+
+vacuum
+castella_situs_index_dimissionem_ponere (
+       CastellaSitusIndex* index,
+    CastellaSitusDimissio  dimissio,
+                   vacuum* contextus);
 
 #endif /* CASTELLA_SITUS_H */

@@ -226,7 +226,7 @@ terrenum_tesserae_saxa_ponere (
  * @numerus: 0 (aut opera NIHIL): opera tolluntur
  * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
  */
-#define TERRENUM_TESSERAE_OPERA_MAXIMA XVI
+#define TERRENUM_TESSERAE_OPERA_MAXIMA LXIV
 
 nomen structura {
        constans Statua* pictura;
@@ -248,7 +248,27 @@ terrenum_tesserae_opera_locatas (
                  StatuaLocata* locatae,
                           i32  capacitas);
 
-/* dimissio NIHIL: nemo audit */
+/*
+ * terrenum_tesserae_opera_mutare - opera posita DUM AMBULATUR mutare
+ * (castella terrae infinitae). Non exspectat nec memoriam sumit:
+ * positura et sphaerae cuiusque picturae a vocante dantur
+ * (StatuaLocata; statua NIHIL = sine pictura), @gressus[k]
+ * superficies ambulanda eiusdem (aut NIHIL; index totus NIHIL licet).
+ *
+ * Tesserae IAM structae tabulam gressus non rescribunt: vocans curet
+ * ut opus ante tesseras quas tangit adsit. Opera soli pendentia
+ * copiam PRIOREM tenent: statuae sublatae vivant dum
+ * terrenum_tesserae_numeri pendentia dicit.
+ *
+ * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ */
+i32
+terrenum_tesserae_opera_mutare (
+             TerrenumTesserae* t,
+        constans StatuaLocata* picturae,
+    constans Statua* constans* gressus,
+                          i32  numerus);
+
 /*
  * terrenum_tesserae_formas_ponere - FORMAS POSITAS regionis mutare
  * (castella-spec C16: situs prope tesseras, dum ambulatur). Formae
@@ -263,6 +283,7 @@ terrenum_tesserae_formas_ponere (
           TerrenumTesserae* t,
     constans TerrenumRegio* regio);
 
+/* dimissio NIHIL: nemo audit */
 vacuum
 terrenum_tesserae_dimissionem_ponere (
             TerrenumTesserae* t,

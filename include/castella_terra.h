@@ -10,7 +10,9 @@
  * Statuae in spatio castelli sunt; 'locatio' eas in mundum fert
  * (translatio ad centrum et basim).
  *
- * Gradus IV operis: situs unus, nullum opus operariorum.
+ * Gradus IV operis: situs unus, nullum opus operariorum. Gradus VI:
+ * castella_terra_struere sine regione, in filo operarii (situs terrae
+ * infinitae: castella_situs.h).
  */
 
 #ifndef CASTELLA_TERRA_H
@@ -90,6 +92,23 @@ castella_terra_ponere (
                       TerrenumRegio* regio,
                                 f32  x,
                                 f32  z);
+
+/*
+ * castella_terra_struere - castellum struere, ruere, statuas facere,
+ * SINE regione: basis datur (situs terrae infinitae eam iam novit).
+ * Functio pura praeceptorum; in filo operarii vocari licet
+ * (opifices.h: nullus status communis, memoria ex piscina data;
+ * texturae solum leguntur).
+ *
+ * Redde: ut castella_terra_ponere
+ */
+CastellaTerra*
+castella_terra_struere (
+                            Piscina* piscina,
+    constans CastellaTerraPraecepta* praecepta,
+                                f32  x,
+                                f32  z,
+                                f32  basis);
 
 /* murus longissime a centro (facies exterior); 0 si NIHIL */
 f32

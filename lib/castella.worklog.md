@@ -306,3 +306,65 @@ may differ between machines, so tests assert properties, not places.
 
 Tests: `probatio_castella_situs.c` (new, six sections). 17 deliberate
 breakages, 16 caught, 1 without effect (above).
+
+## 2026-12-24 — step 6 part 2: walls on the sites, built by worker jobs
+
+Fran: "excellent, yes start on part 2".
+
+One job per site (spec C17). `castella_situs_statuas_struere` is the
+job body: a pure function of the site record (kind, seed, age,
+centre, base) and three settings (stone, rubble, shared textures). It
+REBUILDS the castle plan from kind and seed in its own arena rather
+than sharing the index's plan, because decay writes into the wall
+cells while the main thread's landform callbacks read the same
+plan's path. Cost: the plan is built twice. It also prepares each
+picture model's pose matrices and bounding spheres so the main
+thread allocates nothing at hand-over.
+
+`castella_terra_struere` is `castella_terra_ponere` without the
+region (base given); `ponere` now calls it.
+
+The index owns a small queue (`opifices`, one worker in the walker).
+A cell with a site submits its job when loaded;
+`castella_situs_index_metere` collects finished jobs;
+`castella_situs_index_exspectare` SLEEPS until the models of sites
+near a point exist. Purge and destroy call a release callback per
+picture model (the walker frees its GPU copies) before the job's
+arena is freed, and cancel a job still pending.
+
+WALLS BEFORE CHUNKS. A chunk writes walls into its walk table only
+when it is built. So each frame, before chunks are requested, the
+walker waits for any site whose centre is within 200 units plus its
+landform radius of the player or the focus point. In ordinary travel
+the wait is zero: a cell loads 200 units out and the site sits at
+least its radius plus 40 inside the cell, so the job has seconds.
+Measured on a 45-second fast traverse past four sites: every
+hand-over 0 ms, mean frame 14.67 ms with castles against 14.57
+without. A jump (cannon aim landing on an unbuilt site) would stall
+for the length of the job; job length itself is not measured.
+
+Chunk store: `terrenum_tesserae_opera_mutare` replaces the placed
+models without waiting for chunk jobs and without allocating (the
+old `opera_ponere` does both, and would leak and stall if called as
+sites come and go). Limit raised 16 -> 64 (eight sites of eight wall
+models). Pending chunk jobs keep the previous list, so removed
+models must stay alive until the store reports nothing pending; the
+walker purges only then.
+
+Walker: castles are ON by default now (`-castella 0` turns them
+off). Memory over a 100-second traverse: 650-790 MB with castles,
+660-770 MB without, no trend.
+
+Not done / known: cliff cladding still off inside a site (part 3);
+laid ground still pale; the single worker also means a second site
+waits for the first; if the queue refuses a job it is retried each
+frame with no back-off; a failed job marks the site and it stays
+wall-less (no message).
+
+Tests: three new sections in `probatio_castella_situs.c`. 17
+deliberate breakages: 15 caught (one after raising the walk-table
+floor from 10 cells to 2000). Not caught: "job not submitted on
+load" has no effect, because the second-point pass of the same call
+submits it; "pending job not cancelled on purge" only leaves a
+finished job unclaimed in the queue until the index is destroyed,
+which no test observes.

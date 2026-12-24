@@ -1,9 +1,11 @@
 /* castella_situs.c - ubi castella in terra infinita stent; vide caput */
 
 #include "castella_situs.h"
+#include "castella_statua.h"
 #include "castella_terra.h"
 #include "fixus.h"
 #include "muri.h"
+#include "opifices.h"
 #include <math.h>
 #include <string.h>
 
@@ -19,6 +21,8 @@
 #define PUNCTA          XXV
 #define GENERA          V
 #define PISCINA_SITUS   ((memoriae_index)MXXIV * MXXIV)
+/* alveus primus piscinae operis statuarum */
+#define PISCINA_STATUARUM ((memoriae_index)IV * MXXIV * MXXIV)
 
 nomen structura {
     f32 altitudines[CRATIS_LATUS * CRATIS_LATUS];
@@ -33,12 +37,22 @@ nomen structura {
                    s32  cella_z;
                Piscina* piscina;
     CastellaSitusLocus  locus;
+    /* statuae: opus pendens (0 = nullum), piscina operis messi */
+       OpificisTessera  opus;
+                   b32  defecit;
+               Piscina* piscina_statuarum;
 } Locus;
 
 structura CastellaSitusIndex {
              TerrenumRegio regio;
     CastellaSitusPraecepta praecepta;
                      Locus loci[CASTELLA_SITUS_LOCI];
+    /* statuae (castella_situs_index_statuas_parare) */
+                         Opifices* opifices;
+                              b32  statuae;
+    CastellaSitusStatuaePraecepta  statuarum;
+            CastellaSitusDimissio  dimissio;
+                           vacuum* dimissionis_contextus;
 };
 
 /* murus longissime a centro per genus (castella-spec, tabula
@@ -414,8 +428,31 @@ castella_situs_index_creare (
 
 interior vacuum
 _locum_delere (
-    Locus* l)
+    CastellaSitusIndex* index,
+                 Locus* l)
 {
+    si (l->opus)
+    {
+        /* opus pendens: numquam metetur */
+        opifices_abicere(index->opifices, l->opus);
+    }
+    si (l->locus.statuae && index->dimissio)
+    {
+        s32 i;
+
+        per (i = ZEPHYRUM; i < l->locus.statuae->numerus; i++)
+        {
+            si (l->locus.statuae->picturae[i])
+            {
+                index->dimissio(index->dimissionis_contextus,
+                    l->locus.statuae->picturae[i]);
+            }
+        }
+    }
+    si (l->piscina_statuarum)
+    {
+        piscina_destruere(l->piscina_statuarum);
+    }
     si (l->piscina)
     {
         piscina_destruere(l->piscina);
@@ -431,7 +468,267 @@ castella_situs_index_destruere (
 
     per (k = ZEPHYRUM; index && k < CASTELLA_SITUS_LOCI; k++)
     {
-        _locum_delere(&index->loci[k]);
+        _locum_delere(index, &index->loci[k]);
+    }
+    si (index && index->opifices)
+    {
+        opifices_destruere(index->opifices);
+        index->opifices  = NIHIL;
+        index->statuae   = FALSUM;
+    }
+}
+
+CastellaSitusStatuae*
+castella_situs_statuas_struere (
+                                   Piscina* piscina,
+                    constans CastellaSitus* situs,
+    constans CastellaSitusStatuaePraecepta* praecepta)
+{
+    CastellaTerraPraecepta  p = castella_terra_praecepta_ordinaria();
+      CastellaSitusStatuae* s;
+             CastellaTerra* t;
+                       s32  i;
+
+    si (!piscina || !situs || !praecepta || !situs->adest)
+    {
+        redde NIHIL;
+    }
+    p.praecepta.genus  = situs->genus;
+    p.praecepta.semen  = situs->semen;
+    p.aetas            = situs->aetas;
+    p.lapis            = praecepta->lapis;
+    p.rudera           = praecepta->rudera;
+    p.texturae         = praecepta->texturae;
+    t = castella_terra_struere(piscina, &p, situs->x, situs->z,
+        situs->basis);
+    s = (CastellaSitusStatuae*)piscina_conari_allocare(piscina,
+        magnitudo(CastellaSitusStatuae));
+    si (!t || !s)
+    {
+        redde NIHIL;
+    }
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->numerus = t->numerus;
+    s->locatio = t->locatio;
+    per (i = ZEPHYRUM; i < t->numerus; i++)
+    {
+        Statua* pictura = t->picturae[i];
+
+        s->gressus[i] = t->gressus[i];
+        si (!pictura)
+        {
+            perge;
+        }
+        s->matrices[i] = (StereometriaMatrix*)piscina_conari_allocare(
+            piscina, ((memoriae_index)pictura->nodorum + I)
+                * magnitudo(StereometriaMatrix));
+        s->sphaerae[i] = statua_sphaerae_partium(pictura, piscina);
+        si (!s->matrices[i] || !s->sphaerae[i])
+        {
+            redde NIHIL;
+        }
+        statua_positura(pictura, -I, 0.0f, s->matrices[i]);
+        s->picturae[i] = pictura;
+    }
+    redde s;
+}
+
+/* OPUS operarii: ingressus copia situs et praeceptorum (opifices.h
+ * R1); texturae in praeceptis solum leguntur */
+nomen structura {
+                    CastellaSitus situs;
+    CastellaSitusStatuaePraecepta praecepta;
+} StatuarumIngressus;
+
+interior vacuum*
+_statuarum_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans StatuarumIngressus* i
+        = (constans StatuarumIngressus*)ingressus;
+
+    (vacuum)contextus;
+    redde castella_situs_statuas_struere(piscina, &i->situs,
+        &i->praecepta);
+}
+
+/* opus statuarum loci mittere, si statuae petuntur et situs adest */
+interior vacuum
+_statuas_mittere (
+    CastellaSitusIndex* index,
+                 Locus* l)
+{
+    StatuarumIngressus ingressus;
+
+    si (   !index->statuae || !l->occupatus || !l->locus.situs.adest
+        || l->opus || l->locus.statuae || l->defecit)
+    {
+        redde;
+    }
+    /* octeti inter campos quoque definiti: copia tota transit */
+    memset(&ingressus, ZEPHYRUM, magnitudo(ingressus));
+    ingressus.situs      = l->locus.situs;
+    ingressus.praecepta  = index->statuarum;
+    l->opus = opifices_mittere(index->opifices, _statuarum_opus,
+        &ingressus, magnitudo(ingressus), PISCINA_STATUARUM);
+}
+
+/* opus loci finitum recipere. Redde: VERUM si statuae acceptae */
+interior b32
+_statuas_metere (
+    CastellaSitusIndex* index,
+                 Locus* l)
+{
+    OpificisStatus  status;
+            vacuum* exitus   = NIHIL;
+           Piscina* piscina  = NIHIL;
+
+    si (!l->opus)
+    {
+        redde FALSUM;
+    }
+    status = opifices_status(index->opifices, l->opus);
+    si (status != OPIFICIS_PARATUM && status != OPIFICIS_DEFECIT)
+    {
+        si (status == OPIFICIS_IGNOTUM)
+        {
+            l->opus = ZEPHYRUM;
+        }
+        redde FALSUM;
+    }
+    si (!opifices_metere(index->opifices, l->opus, &exitus, &piscina))
+    {
+        redde FALSUM;
+    }
+    l->opus = ZEPHYRUM;
+    si (!exitus)
+    {
+        l->defecit = VERUM;
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+        redde FALSUM;
+    }
+    l->piscina_statuarum  = piscina;
+    l->locus.statuae      = (constans CastellaSitusStatuae*)exitus;
+    redde VERUM;
+}
+
+b32
+castella_situs_index_statuas_parare (
+                        CastellaSitusIndex* index,
+    constans CastellaSitusStatuaePraecepta* praecepta,
+                                       s32  operarii,
+                                   Piscina* piscina)
+{
+    si (   !index || !praecepta || !piscina || index->statuae
+        || praecepta->lapis < ZEPHYRUM
+        || praecepta->lapis >= CASTELLA_LAPIDES
+        || praecepta->rudera < ZEPHYRUM || praecepta->rudera > C)
+    {
+        redde FALSUM;
+    }
+    index->opifices = opifices_creare(operarii, piscina);
+    si (!index->opifices)
+    {
+        redde FALSUM;
+    }
+    index->statuarum  = *praecepta;
+    index->statuae    = VERUM;
+    redde VERUM;
+}
+
+b32
+castella_situs_index_metere (
+    CastellaSitusIndex* index)
+{
+    b32 nova = FALSUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; index && index->statuae
+        && k < CASTELLA_SITUS_LOCI; k++)
+    {
+        Locus* l = &index->loci[k];
+
+        si (_statuas_metere(index, l) && l->vivus)
+        {
+            nova = VERUM;
+        }
+        /* quod mitti non potuit (ordo plenus) denuo */
+        si (l->vivus)
+        {
+            _statuas_mittere(index, l);
+        }
+    }
+    redde nova;
+}
+
+b32
+castella_situs_index_exspectare (
+    CastellaSitusIndex* index,
+                   f32  x,
+                   f32  z,
+                   f32  spatium)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; index && index->statuae
+        && k < CASTELLA_SITUS_LOCI; k++)
+    {
+        Locus* l = &index->loci[k];
+          f32  d_x;
+          f32  d_z;
+          f32  limes;
+
+        si (   !l->occupatus || !l->vivus || !l->locus.situs.adest
+            || l->locus.statuae || l->defecit)
+        {
+            perge;
+        }
+        d_x    = (f32)fabs((f64)(l->locus.situs.x - x));
+        d_z    = (f32)fabs((f64)(l->locus.situs.z - z));
+        limes  = spatium + l->locus.forma.radius;
+        si (d_x >= limes || d_z >= limes)
+        {
+            perge;
+        }
+        _statuas_mittere(index, l);
+        si (l->opus)
+        {
+            (vacuum)opifices_exspectare(index->opifices, l->opus,
+                ZEPHYRUM);
+        }
+    }
+    redde castella_situs_index_metere(index);
+}
+
+s32
+castella_situs_index_pendentia (
+    constans CastellaSitusIndex* index)
+{
+    s32 numerus = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; index && k < CASTELLA_SITUS_LOCI; k++)
+    {
+        numerus += index->loci[k].opus ? I : ZEPHYRUM;
+    }
+    redde numerus;
+}
+
+vacuum
+castella_situs_index_dimissionem_ponere (
+       CastellaSitusIndex* index,
+    CastellaSitusDimissio  dimissio,
+                   vacuum* contextus)
+{
+    si (index)
+    {
+        index->dimissio               = dimissio;
+        index->dimissionis_contextus  = contextus;
     }
 }
 
@@ -516,6 +813,7 @@ _locum_onerare (
         piscina_destruere(l->piscina);
         l->piscina = NIHIL;
     }
+    _statuas_mittere(index, l);
 }
 
 b32
@@ -584,6 +882,8 @@ castella_situs_index_curare (
                 si (notus)
                 {
                     notus->vivus = VERUM;
+                    /* dimissus cuius opus abiectum non est redit */
+                    _statuas_mittere(index, notus);
                 }
                 alioquin si (vacuus)
                 {
@@ -685,7 +985,7 @@ castella_situs_index_purgare (
     {
         si (index->loci[k].occupatus && !index->loci[k].vivus)
         {
-            _locum_delere(&index->loci[k]);
+            _locum_delere(index, &index->loci[k]);
             numerus++;
         }
     }
