@@ -442,6 +442,7 @@ _sectio_ponere (
             || v->picturae[ZEPHYRUM]->indicum
                 < n->picturae[ZEPHYRUM]->indicum);
     }
+
 }
 
 interior vacuum

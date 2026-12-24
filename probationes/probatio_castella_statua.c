@@ -6,6 +6,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "castella_materia.h"
 #include "castella_statua.h"
 #include "genitor.h"
 #include "genitor_turris.h"
@@ -69,6 +70,46 @@ _turris (
     redde m;
 }
 
+/* saeptum quadratum murorum RECTORUM (sine turribus), aetate data */
+interior Murus*
+_quadratum_rectum (
+    Piscina* piscina,
+        i32  semen,
+        s32  aetas)
+{
+    MuriConsilium  consilium;
+    MuriPraecepta  praecepta = muri_praecepta_ordinaria();
+            Murus* m;
+              s32  t;
+
+    memset(&consilium, ZEPHYRUM, magnitudo(consilium));
+    consilium.clausus = VERUM;
+    consilium.vertices_numerus = IV;
+    consilium.vertices[ZEPHYRUM].x = -12.0;
+    consilium.vertices[ZEPHYRUM].z = -12.0;
+    consilium.vertices[I].x = 12.0;
+    consilium.vertices[I].z = -12.0;
+    consilium.vertices[II].x = 12.0;
+    consilium.vertices[II].z = 12.0;
+    consilium.vertices[III].x = -12.0;
+    consilium.vertices[III].z = 12.0;
+    praecepta.ordines = XII;
+    praecepta.semen = semen;
+    m = muri_struere(piscina, &consilium, &praecepta, _planum, NIHIL);
+    si (!m || !muri_incipere(m))
+    {
+        redde NIHIL;
+    }
+    per (t = I; t <= aetas; t++)
+    {
+        si (!muri_aetatem_agere(m))
+        {
+            redde NIHIL;
+        }
+    }
+    redde m;
+}
+
 /* murum in statuam vertere; summa scribitur */
 interior Statua*
 _statua (
@@ -83,7 +124,7 @@ _statua (
     memset(summa, ZEPHYRUM, magnitudo(*summa));
     si (   !s
         || !castella_statua_materias_parare(s,
-            CASTELLA_LAPIS_GRANITUM, VERUM, &materiae)
+            CASTELLA_LAPIS_GRANITUM, VERUM, NIHIL, &materiae)
         || !castella_statua_murum_addere(piscina, s, &materiae, m,
             rudera, RADIUS, _planum, NIHIL, summa))
     {
@@ -356,14 +397,15 @@ _sectio_materiae (
 
     CREDO_NECESSE_NON_NIHIL(s);
     CREDO_FALSUM(castella_statua_materias_parare(NIHIL,
-        CASTELLA_LAPIS_GRANITUM, VERUM, &m));
+        CASTELLA_LAPIS_GRANITUM, VERUM, NIHIL, &m));
     CREDO_FALSUM(castella_statua_materias_parare(s,
-        CASTELLA_LAPIS_GRANITUM, VERUM, NIHIL));
-    CREDO_FALSUM(castella_statua_materias_parare(s, -I, VERUM, &m));
+        CASTELLA_LAPIS_GRANITUM, VERUM, NIHIL, NIHIL));
+    CREDO_FALSUM(castella_statua_materias_parare(s, -I, VERUM, NIHIL,
+        &m));
     CREDO_FALSUM(castella_statua_materias_parare(s, CASTELLA_LAPIDES,
-        VERUM, &m));
+        VERUM, NIHIL, &m));
     CREDO_VERUM(castella_statua_materias_parare(s,
-        CASTELLA_LAPIS_GRANITUM, VERUM, &m));
+        CASTELLA_LAPIS_GRANITUM, VERUM, NIHIL, &m));
     CREDO_VERUM(m.lateres);
     /* omnes materiae diversae: V genera per IV umbras, III ruderum,
      * III saxorum, later */
@@ -379,7 +421,7 @@ _sectio_materiae (
     CREDO_AEQUALIS_S32(m.saxa[II], XXV);
     CREDO_AEQUALIS_S32(m.later, XXVI);
     CREDO_VERUM(castella_statua_materias_parare(s,
-        CASTELLA_LAPIS_CALCARIUS, FALSUM, &sine));
+        CASTELLA_LAPIS_CALCARIUS, FALSUM, NIHIL, &sine));
     CREDO_FALSUM(sine.lateres);
     CREDO_AEQUALIS_S32(sine.genera[ZEPHYRUM][ZEPHYRUM], XXVII);
 }
@@ -490,7 +532,7 @@ _sectio_fines (
     CREDO_NECESSE_NON_NIHIL(m);
     CREDO_NECESSE_NON_NIHIL(s);
     CREDO_NECESSE(castella_statua_materias_parare(s,
-        CASTELLA_LAPIS_ARENARIUS, FALSUM, &materiae));
+        CASTELLA_LAPIS_ARENARIUS, FALSUM, NIHIL, &materiae));
     memset(&summa, ZEPHYRUM, magnitudo(summa));
     CREDO_FALSUM(castella_statua_murum_addere(NIHIL, s, &materiae, m,
         LV, RADIUS, _planum, NIHIL, &summa));
@@ -513,7 +555,7 @@ _sectio_fines (
 
         CREDO_NECESSE_NON_NIHIL(vacuus);
         CREDO_NECESSE(castella_statua_materias_parare(vacuus,
-            CASTELLA_LAPIS_GRANITUM, VERUM, &materiae));
+            CASTELLA_LAPIS_GRANITUM, VERUM, NIHIL, &materiae));
         per (i = ZEPHYRUM; i < m->loci * m->ordines * MURI_STRATA;
             i++)
         {
@@ -622,7 +664,341 @@ _sectio_genitor (
     }
 }
 
+/* murum cum TEXTURIS in statuam vertere */
+interior Statua*
+_statua_picta (
+                     Piscina* piscina,
+              constans Murus* m,
+    constans CastellaMateria* texturae,
+                         s32  lapis,
+      CastellaStatuaMateriae* materiae,
+         CastellaStatuaSumma* summa)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+
+    memset(summa, ZEPHYRUM, magnitudo(*summa));
+    si (   !s
+        || !castella_statua_materias_parare(s, lapis, VERUM, texturae,
+            materiae)
+        || !castella_statua_murum_addere(piscina, s, materiae, m, LV,
+            RADIUS, _planum, NIHIL, summa))
+    {
+        redde NIHIL;
+    }
+    redde statua_structor_finire(s);
+}
+
+/* an imago statuae pixela unius ex novem imaginibus tegularum
+ * monstret (non transcripta) */
+interior b32
+_communis (
+    constans CastellaMateria* t,
+              constans Imago* imago)
+{
+    constans TexturaGenita* tegulae[III];
+                       s32  i;
+
+    tegulae[ZEPHYRUM]  = &t->strata;
+    tegulae[I]         = &t->rudis;
+    tegulae[II]        = &t->lapis;
+    per (i = ZEPHYRUM; i < III; i++)
+    {
+        si (   imago->pixela == tegulae[i]->color.pixela
+            || imago->pixela == tegulae[i]->normales.pixela
+            || imago->pixela == tegulae[i]->physica.pixela)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_sectio_texturae (
+    CredoContextus* c)
+{
+                   Piscina* p = piscina_generare_dynamicum("texturae",
+                       XXXII * MCXXIV * MCXXIV);
+                     Murus* vetus = _turris(c->piscina, VI, X);
+                        i8* pixela;
+                     Imago  petra;
+           CastellaMateria  sine_petra;
+           CastellaMateria  cum_petra;
+                    Statua* plana;
+                    Statua* picta;
+                    Statua* altera;
+                    Statua* rufa;
+                    Statua* calcaria;
+       CastellaStatuaSumma  summa_plana;
+       CastellaStatuaSumma  summa_picta;
+       CastellaStatuaSumma  summa;
+    CastellaStatuaMateriae  m_plana;
+    CastellaStatuaMateriae  m_picta;
+    CastellaStatuaMateriae  m_rufa;
+    CastellaStatuaMateriae  m_calcaria;
+    CastellaStatuaMateriae  m;
+                       i32  i;
+
+    CREDO_NECESSE_NON_NIHIL(p);
+    CREDO_NECESSE_NON_NIHIL(vetus);
+    pixela = (i8*)piscina_allocare(p, XVI * XVI * IV);
+    CREDO_NECESSE_NON_NIHIL(pixela);
+    per (i = ZEPHYRUM; i < XVI * XVI; i++)
+    {
+        pixela[i * IV]        = (i8)CC;
+        pixela[i * IV + I]    = (i8)C;
+        pixela[i * IV + II]   = (i8)L;
+        pixela[i * IV + III]  = (i8)CCLV;
+    }
+    petra.pixela    = pixela;
+    petra.latitudo  = XVI;
+    petra.altitudo  = XVI;
+    CREDO_NECESSE(castella_materia_generare(p, NIHIL, 0.0f, I,
+        &sine_petra));
+    CREDO_NECESSE(castella_materia_generare(p, &petra, 2.0f, I,
+        &cum_petra));
+    plana     = _statua_picta(p, vetus, NIHIL, CASTELLA_LAPIS_GRANITUM,
+        &m_plana, &summa_plana);
+    picta     = _statua_picta(p, vetus, &sine_petra,
+        CASTELLA_LAPIS_GRANITUM, &m_picta, &summa_picta);
+    altera    = _statua_picta(p, vetus, &sine_petra,
+        CASTELLA_LAPIS_GRANITUM, &m, &summa);
+    rufa      = _statua_picta(p, vetus, &cum_petra,
+        CASTELLA_LAPIS_GRANITUM, &m_rufa, &summa);
+    calcaria  = _statua_picta(p, vetus, &cum_petra,
+        CASTELLA_LAPIS_CALCARIUS, &m_calcaria, &summa);
+    CREDO_NECESSE(plana && picta && altera && rufa && calcaria);
+
+    CREDO_GRADUS("texturae reticulum non mutant");
+    CREDO_AEQUALIS_I32(summa_picta.facies, summa_plana.facies);
+    CREDO_AEQUALIS_I32(summa_picta.acervi, summa_plana.acervi);
+    CREDO_AEQUALIS_I32(summa_picta.saxa, summa_plana.saxa);
+    CREDO_AEQUALIS_I32(picta->indicum, plana->indicum);
+
+    CREDO_GRADUS("sine texturis: nullae imagines, rudia eadem");
+    CREDO_AEQUALIS_I32(plana->texturarum, ZEPHYRUM);
+    CREDO_FALSUM(m_plana.texturae);
+    CREDO_AEQUALIS_S32(m_plana.rudia[MURI_FACIES][II],
+        m_plana.genera[MURI_FACIES][II]);
+
+    CREDO_GRADUS("cum texturis: novem imagines, omnes COMMUNES");
+    CREDO_VERUM(m_picta.texturae);
+    CREDO_AEQUALIS_I32(picta->texturarum, IX);
+    per (i = ZEPHYRUM; i < picta->texturarum; i++)
+    {
+        CREDO_VERUM(_communis(&sine_petra, &picta->texturae[i]));
+        CREDO_VERUM(picta->texturae[i].pixela
+            == altera->texturae[i].pixela);
+    }
+
+    CREDO_GRADUS("facies stratam fert, cetera rudem, saxa proiecta");
+    {
+        constans StatuaMateria* facies = &picta->materiae[
+            m_picta.genera[MURI_FACIES][II]];
+        constans StatuaMateria* rudis = &picta->materiae[
+            m_picta.rudia[MURI_FACIES][II]];
+        constans StatuaMateria* acervus = &picta->materiae[
+            m_picta.rudera[I]];
+        constans StatuaMateria* saxum = &picta->materiae[
+            m_picta.saxa[I]];
+
+        CREDO_VERUM(m_picta.rudia[MURI_FACIES][II]
+            != m_picta.genera[MURI_FACIES][II]);
+        CREDO_VERUM(picta->texturae[facies->textura].pixela
+            == sine_petra.strata.color.pixela);
+        CREDO_VERUM(picta->texturae[rudis->textura].pixela
+            == sine_petra.rudis.color.pixela);
+        CREDO_VERUM(picta->texturae[acervus->textura].pixela
+            == sine_petra.rudis.color.pixela);
+        CREDO_VERUM(picta->texturae[saxum->textura].pixela
+            == sine_petra.lapis.color.pixela);
+        CREDO_VERUM(facies->tabula_normalium > ZEPHYRUM);
+        CREDO_VERUM(facies->tabula_physica > ZEPHYRUM);
+        CREDO_VERUM(facies->proiecta == 0.0f);
+        CREDO_VERUM(saxum->proiecta
+            == CASTELLA_MATERIA_LAPIDIS_TEGULA);
+        CREDO_VERUM(facies->repetit_s && facies->repetit_t);
+        /* pes muri obscurior: color materiae texturam multiplicat */
+        CREDO_VERUM(picta->materiae[m_picta.genera[MURI_FACIES]
+            [ZEPHYRUM]].color[I] < facies->color[I]);
+    }
+
+    CREDO_GRADUS("coordinatae texturae variant cum texturis solis");
+    {
+        f32 minimum_p  = 1e9f;
+        f32 maximum_p  = -1e9f;
+        b32 variat     = FALSUM;
+
+        per (i = ZEPHYRUM; i < picta->verticum; i++)
+        {
+            f32 u = picta->coordinatae[(memoriae_index)i * II];
+
+            minimum_p = u < minimum_p ? u : minimum_p;
+            maximum_p = u > maximum_p ? u : maximum_p;
+        }
+        per (i = ZEPHYRUM; i < plana->verticum * II; i++)
+        {
+            si (plana->coordinatae[i] != 0.5f)
+            {
+                variat = VERUM;
+            }
+        }
+        CREDO_FALSUM(variat);
+        /* soli vertices saxorum solutorum (proiecta) coordinatas
+         * medias habent: XXXVI per saxum */
+        {
+            i32 media = ZEPHYRUM;
+
+            per (i = ZEPHYRUM; i < picta->verticum; i++)
+            {
+                si (   picta->coordinatae[(memoriae_index)i * II]
+                        == 0.5f
+                    && picta->coordinatae[(memoriae_index)i * II + I]
+                        == 0.5f)
+                {
+                    media++;
+                }
+            }
+            CREDO_AEQUALIS_I32(media, summa_picta.saxa * XXXVI);
+        }
+        /* via turris 2 pi r longa: u ad eam per VIII divisam (fasciae
+         * latericiae 2.5 plus) */
+        CREDO_VERUM(maximum_p - minimum_p
+            > (f32)(2.0 * 3.14159 * RADIUS / 8.0) - 0.5f);
+        CREDO_VERUM(maximum_p - minimum_p
+            < (f32)(2.0 * 3.14159 * RADIUS / 8.0 * 2.5) + 0.5f);
+    }
+
+    CREDO_GRADUS("granitum colorem petrae loci sumit; calcarius non");
+    {
+        constans StatuaMateria* grisea = &picta->materiae[
+            m_picta.genera[MURI_FACIES][II]];
+        constans StatuaMateria* rubra = &rufa->materiae[
+            m_rufa.genera[MURI_FACIES][II]];
+        constans StatuaMateria* alba = &calcaria->materiae[
+            m_calcaria.genera[MURI_FACIES][II]];
+
+        CREDO_VERUM(grisea->color[II] >= grisea->color[ZEPHYRUM]);
+        CREDO_VERUM(rubra->color[ZEPHYRUM] > rubra->color[I] * 2.0f);
+        CREDO_VERUM(rubra->color[I] > rubra->color[II] * 2.0f);
+        CREDO_VERUM(alba->color[ZEPHYRUM] < alba->color[I] * 1.3f);
+    }
+    piscina_destruere(p);
+}
+
+/* GRADUS SUMMI: loca in facie exteriore turris (radius RADIUS) ubi
+ * duo vertices summi demissi (inter dimidium ordinem et ordinem)
+ * altitudine differunt. Fines cellularum id licite faciunt (latus
+ * inter eas pingitur); media cellularum in arcu non debent */
+interior i32
+_gradus_summi (
+    constans Statua* s)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 i;
+    i32 j;
+
+    per (i = ZEPHYRUM; i < s->verticum; i++)
+    {
+        constans f32* a = &s->positiones[(memoriae_index)i * III];
+                 f64  pars = (f64)a[I] - floor((f64)a[I]);
+                 b32  primus = VERUM;
+                 b32  differt = FALSUM;
+
+        si (   pars < 0.501 || pars > 0.999
+            || fabs(sqrt((f64)a[ZEPHYRUM] * a[ZEPHYRUM]
+                + (f64)a[II] * a[II]) - RADIUS) > 0.01)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < s->verticum; j++)
+        {
+            constans f32* b = &s->positiones[(memoriae_index)j * III];
+
+            si (   fabs((f64)(a[ZEPHYRUM] - b[ZEPHYRUM])) > 1e-4
+                || fabs((f64)(a[II] - b[II])) > 1e-4
+                || floor((f64)b[I]) != floor((f64)a[I])
+                || (f64)b[I] - floor((f64)b[I]) < 0.501)
+            {
+                perge;
+            }
+            si (fabs((f64)(a[I] - b[I])) > 1e-4)
+            {
+                differt = VERUM;
+                si (j < i)
+                {
+                    primus = FALSUM;
+                }
+            }
+        }
+        si (differt && primus)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+/* vertices summi demissi in facie exteriore turris */
+interior i32
+_demissi (
+    constans Statua* s)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < s->verticum; i++)
+    {
+        constans f32* a     = &s->positiones[(memoriae_index)i * III];
+                 f64  pars  = (f64)a[I] - floor((f64)a[I]);
+
+        si (   pars > 0.501 && pars < 0.999
+            && fabs(sqrt((f64)a[ZEPHYRUM] * a[ZEPHYRUM]
+                + (f64)a[II] * a[II]) - RADIUS) < 0.01)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_rimae (
+    CredoContextus* c)
+{
+                  Murus* vetus = _turris(c->piscina, VI, X);
+                 Statua* statua;
+    CastellaStatuaSumma  summa;
+
+    CREDO_NECESSE_NON_NIHIL(vetus);
+    statua = _statua(c->piscina, vetus, ZEPHYRUM, &summa);
+    CREDO_NECESSE_NON_NIHIL(statua);
+    CREDO_GRADUS("turris semen VI aetas X: numeri post rimas clausas");
+    /* numeri ex statu in imaginibus viso (2026-12-24): latera inter
+     * cellulas quarum summa demissa sunt pinguntur; summum cuius
+     * dimidium tenetur in medio secatur; partes cellulae sectae
+     * altitudinem loci sui sumunt (gradus in finibus cellularum
+     * soli) */
+    CREDO_AEQUALIS_I32(summa.facies, MMCC);
+    CREDO_AEQUALIS_I32(_gradus_summi(statua), LXII);
+    CREDO_AEQUALIS_I32(_demissi(statua), CCCXXXII);
+
+    CREDO_GRADUS("muri RECTI: summum semitentum in medio secatur");
+    {
+        /* numerus ex statu viso; in muro recto cellula non secatur
+         * nisi dimidium summi fracti tenetur */
+        Murus* rectus = _quadratum_rectum(c->piscina, VI, X);
+
+        CREDO_NECESSE_NON_NIHIL(rectus);
+        statua = _statua(c->piscina, rectus, ZEPHYRUM, &summa);
+        CREDO_NECESSE_NON_NIHIL(statua);
+        CREDO_AEQUALIS_I32(summa.facies, 2598);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "texturae", _sectio_texturae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "rimae", _sectio_rimae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rudera", _sectio_rudera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "materiae", _sectio_materiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "reticulum", _sectio_reticulum, NIHIL, NIHIL, NIHIL, NIHIL },

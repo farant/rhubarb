@@ -13,9 +13,13 @@
  *   RUDERA   acervi ad utrumque pedem ex muri_rudera, et saxa soluta
  *            in eis.
  *
- * COLORES PLANI: materia una per genus lapidis et gradum umbrae (nulla
- * textura; ea gradus V operis castellorum est). Muscus, herbae, nix
- * hic non sunt.
+ * MATERIAE: sine texturis materia una coloris plani per genus lapidis
+ * et gradum umbrae. Cum texturis (castella_materia.h; gradus V operis
+ * castellorum) facies muri tegulam STRATAM ferunt, coordinatis
+ * secundum viam et altitudinem (ordo tegulae ordo muri est; fasciae
+ * latericiae mensura minore), cetera - nucleus, summa, latera,
+ * subtus, acervi - tegulam RUDEM; color materiae texturam multiplicat.
+ * Muscus et herbae hic non sunt.
  *
  * Portus `walls` et `heaps` ex exemplaria/castella/fabrica/view.js.
  * Inclinatio (castella-spec C11) nondum pingitur.
@@ -29,6 +33,7 @@
 /* <aedilis corpus="lib/castella_statua.c"/> */
 
 #include "latina.h"
+#include "castella_materia.h"
 #include "muri.h"
 #include "piscina.h"
 #include "statua_structor.h"
@@ -47,10 +52,14 @@ enumeratio {
 /* materiae in structore, semel paratae, omnibus muris communes */
 nomen structura {
     s32 genera[CASTELLA_STATUA_GENERA][CASTELLA_STATUA_UMBRAE];
+    /* eadem, tegula RUDI: omnes facies praeter frontem et tergum
+     * muri (sine texturis eaedem ac genera) */
+    s32 rudia[CASTELLA_STATUA_GENERA][CASTELLA_STATUA_UMBRAE];
     s32 rudera[III];
     s32 saxa[III];
     s32 later;          /* saxum solutum latericium */
     b32 lateres;
+    b32 texturae;       /* triangula coordinatas texturae ferunt */
     b32 gressus;        /* VERUM: superficies AMBULANDA, non pictura
                          * (castella_statua_materias_gressus) */
 } CastellaStatuaMateriae;
@@ -64,20 +73,25 @@ nomen structura {
 } CastellaStatuaSumma;
 
 /*
- * castella_statua_materias_parare - materias colorum planorum addere
+ * castella_statua_materias_parare - materias muri addere
  *
- * @lapis:   CASTELLA_LAPIS_*
- * @lateres: fasciae latericiae (VERUM) aut lapidis loci
+ * @lapis:    CASTELLA_LAPIS_*
+ * @lateres:  fasciae latericiae (VERUM) aut lapidis loci
+ * @texturae: tegulae operis lapidei, aut NIHIL (colores plani).
+ *            Imagines NON transcribuntur (castella-spec C20): vivere
+ *            debent dum statua vivit. Si petra loci in eis est et
+ *            lapis granitum, color muri color medius petrae est
  *
  * Redde: FALSUM si argumentum NIHIL, lapis ignotus aut structor
  *        materias non capit
  */
 b32
 castella_statua_materias_parare (
-            StatuaStructor* structor,
-                       s32  lapis,
-                       b32  lateres,
-    CastellaStatuaMateriae* materiae);
+              StatuaStructor* structor,
+                         s32  lapis,
+                         b32  lateres,
+    constans CastellaMateria* texturae,
+      CastellaStatuaMateriae* materiae);
 
 /*
  * castella_statua_materias_gressus - materiae ad SUPERFICIEM AMBULANDAM

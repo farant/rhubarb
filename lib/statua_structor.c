@@ -24,6 +24,7 @@ structura StatuaStructor {
             Imago  texturae[STATUA_STRUCTOR_MATERIAE_MAXIMAE * III];
               i32  materiarum;
               i32  texturarum;
+              b32  alienae;    /* imagines non transcribuntur */
 };
 
 StatuaStructor*
@@ -121,13 +122,21 @@ statua_structor_materia_texturae (
     {
         redde -I;
     }
-    octeti = (memoriae_index)imago->latitudo * imago->altitudo * IV;
-    pixela = (i8*)piscina_allocare(s->piscina, octeti);
-    si (!pixela)
+    si (s->alienae)
     {
-        redde -I;
+        pixela = imago->pixela;
     }
-    memcpy(pixela, imago->pixela, octeti);
+    alioquin
+    {
+        octeti = (memoriae_index)imago->latitudo * imago->altitudo
+            * IV;
+        pixela = (i8*)piscina_allocare(s->piscina, octeti);
+        si (!pixela)
+        {
+            redde -I;
+        }
+        memcpy(pixela, imago->pixela, octeti);
+    }
     m                                    = _materiam_novam(s);
     s->texturae[s->texturarum].pixela    = pixela;
     s->texturae[s->texturarum].latitudo  = imago->latitudo;
@@ -136,6 +145,40 @@ statua_structor_materia_texturae (
     m->repetit_s                         = VERUM;
     m->repetit_t                         = VERUM;
     m->nivalis                           = VERUM;
+    redde (s32)s->materiarum++;
+}
+
+vacuum
+statua_structor_texturas_alienas (
+    StatuaStructor* s,
+               b32  alienae)
+{
+    si (s)
+    {
+        s->alienae = alienae;
+    }
+}
+
+s32
+statua_structor_materia_similis (
+    StatuaStructor* s,
+               s32  materia,
+               f32  rubrum,
+               f32  viride,
+               f32  caeruleum)
+{
+    StatuaMateria* m;
+
+    si (   !s || materia < ZEPHYRUM || materia >= (s32)s->materiarum
+        || s->materiarum >= STATUA_STRUCTOR_MATERIAE_MAXIMAE)
+    {
+        redde -I;
+    }
+    m                   = &s->materiae[s->materiarum];
+    *m                  = s->materiae[materia];
+    m->color[ZEPHYRUM]  = _lineare(rubrum);
+    m->color[I]         = _lineare(viride);
+    m->color[II]        = _lineare(caeruleum);
     redde (s32)s->materiarum++;
 }
 
@@ -156,13 +199,21 @@ _tabulam_addere (
     {
         redde -I;
     }
-    octeti = (memoriae_index)imago->latitudo * imago->altitudo * IV;
-    pixela = (i8*)piscina_allocare(s->piscina, octeti);
-    si (!pixela)
+    si (s->alienae)
     {
-        redde -I;
+        pixela = imago->pixela;
     }
-    memcpy(pixela, imago->pixela, octeti);
+    alioquin
+    {
+        octeti = (memoriae_index)imago->latitudo * imago->altitudo
+            * IV;
+        pixela = (i8*)piscina_allocare(s->piscina, octeti);
+        si (!pixela)
+        {
+            redde -I;
+        }
+        memcpy(pixela, imago->pixela, octeti);
+    }
     s->texturae[s->texturarum].pixela    = pixela;
     s->texturae[s->texturarum].latitudo  = imago->latitudo;
     s->texturae[s->texturarum].altitudo  = imago->altitudo;

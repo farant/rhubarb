@@ -13,7 +13,8 @@
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-operarii N] [-oves N] [-acies N]
  *              [-castellum SEMEN [-castelli-genus 0..4]
- *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]]
+ *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]
+ *               [-castelli-textura 0|1]]
  *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]]\n"
         "                 [-tempus-anni 0..3] [-tempus-dies N]\n"
         "                 [-sonus 0..200] [-soni VIA]\n"
@@ -69,7 +70,8 @@
  *                -castelli-genus: 0 anulus, I promunturium, II rupes,
  *                III litus, IV specula (aliter e semine); -castelli-
  *                aetas: 0 novum .. XVI (ordinaria X); -castelli-lapis:
- *                0 granitum, I arenarius, II calcarius. Initium XVI
+ *                0 granitum, I arenarius, II calcarius; -castelli-
+ *                textura 0: colores plani sine tegulis. Initium XVI
  *                unitates ANTE PORTAM stat (sine porta: extra murum);
  *                -castelli-distantia N: centrum potius N unitates
  *                ante initium (-z)
@@ -292,6 +294,7 @@ nomen structura {
                    s64  castelli_genus;  /* -I e semine, 0 .. IV */
                    s64  castelli_aetas;  /* 0 .. XVI */
                    s64  castelli_lapis;  /* 0 .. II */
+                   s64  castelli_textura;    /* 0: colores plani */
                    s64  castelli_distantia; /* ab initio, -z */
                    s64  oves;        /* -oves: 0 nullae, I greges
                                      * ordinarii, II densi (mensura) */
@@ -384,6 +387,9 @@ nomen structura {
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
        TerrenumTesserae* tesserae;
           TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
+                    f32  rupis_tegula;    /* latus eius in unitatibus;
+                                           * ZEPHYRUM nondum genita */
+        CastellaMateria  castelli_materia;    /* tegulae muri castelli */
         constans Statua* saxa[SAXORUM_FORMAE];  /* formae saxorum */
                     s64  ms_tesserarum;   /* summa structionum */
                     s64  ms_tesserae_maximum;
@@ -550,7 +556,8 @@ usum_imprimere (vacuum)
         "                 [-operarii N] [-oves N] [-acies N]\n"
         "                 [-castellum SEMEN [-castelli-genus 0..4]\n"
         "                  [-castelli-aetas 0..16]"
-        " [-castelli-lapis 0..2]]\n"
+        " [-castelli-lapis 0..2]\n"
+        "                  [-castelli-textura 0|1]]\n"
         "                 [-gramen N] [-gramen-densitas N]"
         " [-ventus N] [-lactea N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
@@ -1108,18 +1115,23 @@ _solum_procul (
 #define RUPIS_TEGULAE_LATUS  CXXVIII
 #define RUPIS_MIXTIO         5.3f
 
-interior vacuum
-_rupem_parare (
+/* tegulam graniti semel generare (rupes terreni et muri castelli
+ * eam communicant). Redde: FALSUM si deficit */
+interior b32
+_rupis_tegulam_generare (
     Cursus* cursus)
 {
               constans Genitor* g = genitores_invenire("cautes");
                 GenitorPetitio  petitio;
     GranitumSuperficiesPetitio  superficies;
-          TerrenumRupesMateria  rupes;
 
+    si (cursus->rupis_tegula > 0.0f)
+    {
+        redde VERUM;
+    }
     si (!g)
     {
-        redde;
+        redde FALSUM;
     }
     genitor_petitio_ordinaria(g, &petitio);
     granitum_superficies_ordinaria(petitio.valores, &superficies);
@@ -1127,12 +1139,26 @@ _rupem_parare (
     si (!granitum_superficies_generare(&superficies, cursus->piscina,
         &cursus->rupis_tabulae))
     {
+        redde FALSUM;
+    }
+    cursus->rupis_tegula = superficies.tegula / 24.0f;
+    redde VERUM;
+}
+
+interior vacuum
+_rupem_parare (
+    Cursus* cursus)
+{
+    TerrenumRupesMateria rupes;
+
+    si (!_rupis_tegulam_generare(cursus))
+    {
         redde;
     }
     rupes.color     = &cursus->rupis_tabulae.color;
     rupes.normales  = &cursus->rupis_tabulae.normales;
     rupes.physica   = &cursus->rupis_tabulae.physica;
-    rupes.tegula    = superficies.tegula / 24.0f;
+    rupes.tegula    = cursus->rupis_tegula;
     rupes.mixtio    = RUPIS_MIXTIO;
     terrenum_tesserae_rupem_ponere(cursus->tesserae, &rupes);
 }
@@ -2803,6 +2829,17 @@ _castellum_ponere (
         {
             piscina_destruere(labor);
         }
+    }
+    /* opus lapideum ex petra loci: tegulae semel genitae, omnibus
+     * muris communes. Si deficiunt, colores plani manent */
+    si (   optiones->castelli_textura
+        && castella_materia_generare(cursus->piscina,
+            _rupis_tegulam_generare(cursus)
+                ? &cursus->rupis_tabulae.color : NIHIL,
+            cursus->rupis_tegula, (i32)optiones->castellum,
+            &cursus->castelli_materia))
+    {
+        p.texturae = &cursus->castelli_materia;
     }
     cursus->castellum = castella_terra_ponere(cursus->piscina, &p,
         regio, c_x, c_z);
@@ -5011,6 +5048,7 @@ _optiones_legere (
     optiones->castelli_genus      = -I;
     optiones->castelli_aetas      = X;
     optiones->castelli_lapis      = ZEPHYRUM;
+    optiones->castelli_textura    = I;
     optiones->castelli_distantia  = -I;
     optiones->gramen              = II;
     optiones->ventus              = XVI;
@@ -5207,6 +5245,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, II,
                 &optiones->castelli_lapis);
+        }
+        alioquin si (strcmp(argv[k], "-castelli-textura") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->castelli_textura);
         }
         alioquin si (strcmp(argv[k], "-oves") == ZEPHYRUM)
         {

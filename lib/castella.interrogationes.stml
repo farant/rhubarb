@@ -75,4 +75,15 @@
       in the masonry itself.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give castle walls stone textures instead of flat colours?
+    <responsum symbolum="castella_materia_generare castella_statua_materias_parare" via="include/castella_materia.h">call
+      castella_materia_generare ONCE (pass the terrain's granite colour
+      image and its tile size to quarry the stones from the local
+      rock, or NIHIL for plain grey) and hand the result to
+      castella_statua_materias_parare, or set
+      CastellaTerraPraecepta.texturae. The images are shared, not
+      copied: keep them alive as long as any wall model.</responsum>
+  </interrogatio>
+
 </interrogationes>

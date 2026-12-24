@@ -152,3 +152,80 @@ deliberate breakages, 23 caught at first, three after tests were added
 the walking model). A lesson from the tests: a sample point at the
 middle of the wall can lie exactly on the seam between two top quads,
 and a tower's path centre lies in its hollow.
+
+## 2026-12-24 — step 5: masonry materials from the local granite; cracks
+
+New library `lib/castella_materia.c` (`castella_materia_generare`):
+three repeating tiles built on `superficies` (colour, normal map,
+roughness/occlusion each):
+
+- STRATA, 512 px = 8 wall units: eight courses of laid stones with
+  mortar joints, so one tile row is one wall course. Port of the
+  workbench's `laid` picture, with relief.
+- RUDIS, 512 px: rubble in mortar (230 ellipses) for the core, broken
+  tops, sides, undersides and heaps. Port of `rough`.
+- LAPIS, 256 px: plain stone, for loose fallen blocks (mine; the
+  workbench leaves blocks untextured).
+
+LOCAL STONE (Fran: "integrate/adapt the castle ... with the pine
+forest / granite terrain"): if the walker's granite tile (the one the
+terrain cliffs wear) is passed in, every stone is filled from it at
+its own random offset, so grain does not run across joints. The
+granite is normalised by its mean so the tile stays near white, and
+the mean colour is returned (`medius`); a granite castle's material
+colour is that mean times the workbench's ratios between face, core,
+corner and band. Sandstone and limestone keep the workbench colours.
+
+`castella_statua`: `castella_statua_materias_parare` takes the tiles
+(NIHIL = flat colours as before). Texture coordinates follow the
+workbench: u = distance along the path / 8, v = height / 8 on front
+and back faces; brick bands at 2.5 times; depth through the wall on
+tops and sides. Only the outer face of layer 0 and the inner face of
+layer 2 wear STRATA; everything else wears RUDIS. Heaps: the workbench
+stretches one tile over four places (cobbles a unit wide, looked like
+a cartoon pavement); here the heap tile is 3.2 units in true measure.
+
+Shared textures (spec C20): two additions to `statua_structor` —
+`statua_structor_texturas_alienas` (images are referenced, not
+copied; the caller keeps them alive) and
+`statua_structor_materia_similis` (same texture, another colour). A
+wall model has 3 base materials and about 47 tinted copies but only 9
+images, and every wall of every castle points at the same 9.
+
+Walker: tiles generated once at start from the terrain's granite tile
+(`_rupis_tegulam_generare` now shared by cliffs and castle);
+`-castelli-textura 0` gives the flat colours back. The generator
+`turris` (preview world, picture tool) still draws flat colours.
+
+CRACKS at broken tops (Fran: "kind of cracks in the model because
+single polygons/quads are oriented at different angles"). Three
+causes, the first two inherited from the workbench:
+1. A cell cut into pieces (every half place on an arc) gave EACH piece
+   the cell's two end heights: a sawtooth in the middle of every
+   broken stone on a round tower, with no face closing it. Now a
+   piece takes its height from its position along the cell.
+2. A cell half under a standing stone sloped from its held corner, so
+   a wedge opened under the stone above. Now the held half stays flat
+   and only the free half slopes (`_summum_ad`); such a cell is cut at
+   its middle on straight walls too.
+3. Neighbouring stones lower their corners independently; the side
+   face between two standing stones was never drawn. Now it is, when
+   either has a lowered top (`_demissa`).
+Seen with `bin/genitor pingere turris -par ordines=8 -par radius=9
+-par aetas=9 -latitudo 2800 -altitudo 1800` and a crop; the picture
+tool refuses sizes above about 2800 wide.
+
+Not done: steep ground under the walls is still the terrain's flat
+rock colour (large pale triangles under a ring castle); moss and
+weathering (C26); lean (C11); textures in the `turris` generator;
+tile seams are not hidden where a closed path's length is not a
+multiple of 8.
+
+Tests: `probatio_castella_materia.c` (new), sections `texturae` and
+`rimae` in `probatio_castella_statua.c`, a straight-walled square on flat ground in the same file (a ring
+count on real terrain differed between Windows and Mac: 32,492 vs
+32,448, terrain heights are floats). 18 deliberate breakages, 14 caught at
+first, 4 after tests were added. The crack tests are counts measured
+from the state seen in pictures (faces 2200, steps 62, lowered rim
+vertices 332 for tower seed 6 age 10; ring seed 3 age 10: 32,492
+triangles): they detect change, they do not prove closedness.

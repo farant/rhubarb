@@ -112,7 +112,7 @@ _gignere (
         }
     }
     si (   !castella_statua_materias_parare(s, lapis, fasciae == I,
-            &materiae)
+            NIHIL, &materiae)
         || !castella_statua_murum_addere(piscina, s, &materiae, m,
             _integer(v[PAR_RUDERA]), (f64)v[PAR_RADIUS], _humus, NIHIL,
             NIHIL))

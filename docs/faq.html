@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2031 questions in 480 units · quomodo 1074 · quid 293 · possumne 385 · cur 279</p>
+<p class="nota">2032 questions in 480 units · quomodo 1075 · quid 293 · possumne 385 · cur 279</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -73,7 +73,7 @@
 <li><a href="#capsula">capsula</a> <span class="nota">8</span></li>
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
-<li><a href="#castella">castella</a> <span class="nota">8</span></li>
+<li><a href="#castella">castella</a> <span class="nota">9</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -1202,6 +1202,8 @@
 <div class="responsum">fill CastellaTerraPraecepta (castella_terra_praecepta_ordinaria, then kind, seed, age), and call castella_terra_ponere with the region and a centre BEFORE the region is copied anywhere: it sets the site's hill into the region (TerrenumRegio.forma) and returns one picture model and one walking model per wall plus the transform that places them. Hand those to terrenum_tesserae_opera_ponere before any chunk is built. The walker does this for &quot;-castellum SEED&quot;.<br><span class="nota">symbolum <code>castella_terra_ponere</code> <code>terrenum_tesserae_opera_ponere</code> · via <a href="../include/castella_terra.h"><code>include/castella_terra.h</code></a></span></div></li>
 <li id="castella-8"><span class="status">cur</span>why are there no trees inside the castle walls?
 <div class="responsum">the site keeps terrain trees and boulders ten units from masonry and out of the whole enclosure (TerrenumForma.area_rerum); the castle's own plants are a later step. Grass grows everywhere but in the masonry itself.<br><span class="nota">symbolum <code>CASTELLA_TERRA_SPATIUM_RERUM</code> · via <a href="../include/castella_terra.h"><code>include/castella_terra.h</code></a></span></div></li>
+<li id="castella-9"><span class="status">quomodo</span>how do I give castle walls stone textures instead of flat colours?
+<div class="responsum">call castella_materia_generare ONCE (pass the terrain's granite colour image and its tile size to quarry the stones from the local rock, or NIHIL for plain grey) and hand the result to castella_statua_materias_parare, or set CastellaTerraPraecepta.texturae. The images are shared, not copied: keep them alive as long as any wall model.<br><span class="nota">symbolum <code>castella_materia_generare</code> <code>castella_statua_materias_parare</code> · via <a href="../include/castella_materia.h"><code>include/castella_materia.h</code></a></span></div></li>
 </ol>
 
 <h2 id="cellae">cellae</h2>

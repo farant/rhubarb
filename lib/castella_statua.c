@@ -43,7 +43,8 @@ _vector (
     redde stereometria_vector((f32)p.x, (f32)p.y, (f32)p.z);
 }
 
-/* quadratum a b c d, a puncto `intus` aversum */
+/* quadratum a b c d, a puncto `intus` aversum; coordinatae texturae
+ * octo (s t per verticem, ordine a b c d) aut NIHIL */
 interior vacuum
 _quadratum (
     StatuaStructor* s,
@@ -52,12 +53,52 @@ _quadratum (
            Punctum  b,
            Punctum  c,
            Punctum  d,
-           Punctum  intus)
+           Punctum  intus,
+      constans f32* coordinatae)
 {
+    f32 altera[VI];
+
+    si (!coordinatae)
+    {
+        statua_structor_triangulum(s, materia, _vector(a), _vector(b),
+            _vector(c), _vector(intus), NIHIL);
+        statua_structor_triangulum(s, materia, _vector(a), _vector(c),
+            _vector(d), _vector(intus), NIHIL);
+        redde;
+    }
+    altera[ZEPHYRUM]  = coordinatae[ZEPHYRUM];
+    altera[I]         = coordinatae[I];
+    altera[II]        = coordinatae[IV];
+    altera[III]       = coordinatae[V];
+    altera[IV]        = coordinatae[VI];
+    altera[V]         = coordinatae[VII];
     statua_structor_triangulum(s, materia, _vector(a), _vector(b),
-        _vector(c), _vector(intus), NIHIL);
+        _vector(c), _vector(intus), coordinatae);
     statua_structor_triangulum(s, materia, _vector(a), _vector(c),
-        _vector(d), _vector(intus), NIHIL);
+        _vector(d), _vector(intus), altera);
+}
+
+/* octo coordinatae in tabulam */
+interior vacuum
+_coordinatae (
+    f32* tabula,
+    f64  s0,
+    f64  t0,
+    f64  s1,
+    f64  t1,
+    f64  s2,
+    f64  t2,
+    f64  s3,
+    f64  t3)
+{
+    tabula[ZEPHYRUM]  = (f32)s0;
+    tabula[I]         = (f32)t0;
+    tabula[II]        = (f32)s1;
+    tabula[III]       = (f32)t1;
+    tabula[IV]        = (f32)s2;
+    tabula[V]         = (f32)t2;
+    tabula[VI]        = (f32)s3;
+    tabula[VII]       = (f32)t3;
 }
 
 
@@ -77,10 +118,13 @@ hic_manens constans f64 COLORES[CASTELLA_LAPIDES][IV][III] = {
 
 hic_manens constans f64 COLOR_LATERIS[III] = { 0.55, 0.33, 0.26 };
 
-/* color sRGB per umbram LINEAREM multiplicatus, ut materia */
+/* color sRGB per umbram LINEAREM multiplicatus, ut materia.
+ * exemplar < 0: color planus; aliter materia exemplaris (textura
+ * eius) cum hoc colore iteratur */
 interior s32
 _materia (
     StatuaStructor* s,
+               s32  exemplar,
       constans f64* color,
                f64  umbra)
 {
@@ -89,17 +133,49 @@ _materia (
     f64 g = color[I] * m;
     f64 b = color[II] * m;
 
-    redde statua_structor_materia(s, (f32)(r > 255.0 ? 255.0 : r),
-        (f32)(g > 255.0 ? 255.0 : g), (f32)(b > 255.0 ? 255.0 : b),
-        FALSUM);
+    r = r > 255.0 ? 255.0 : r;
+    g = g > 255.0 ? 255.0 : g;
+    b = b > 255.0 ? 255.0 : b;
+    si (exemplar >= ZEPHYRUM)
+    {
+        redde statua_structor_materia_similis(s, exemplar, (f32)r,
+            (f32)g, (f32)b);
+    }
+    redde statua_structor_materia(s, (f32)r, (f32)g, (f32)b, FALSUM);
+}
+
+/* materia cum tribus tabulis tegulae; -I si deficit */
+interior s32
+_exemplar (
+            StatuaStructor* s,
+    constans TexturaGenita* tegula)
+{
+    s32 materia = statua_structor_materia_texturae(s, &tegula->color);
+
+    si (materia < ZEPHYRUM)
+    {
+        redde -I;
+    }
+    si (tegula->normales.pixela)
+    {
+        (vacuum)statua_structor_tabulam_normalium(s, materia,
+            &tegula->normales, 1.0f);
+    }
+    si (tegula->physica.pixela)
+    {
+        (vacuum)statua_structor_tabulam_physicam(s, materia,
+            &tegula->physica, 0.6f);
+    }
+    redde materia;
 }
 
 b32
 castella_statua_materias_parare (
-            StatuaStructor* structor,
-                       s32  lapis,
-                       b32  lateres,
-    CastellaStatuaMateriae* materiae)
+              StatuaStructor* structor,
+                         s32  lapis,
+                         b32  lateres,
+    constans CastellaMateria* texturae,
+      CastellaStatuaMateriae* materiae)
 {
     /* pes muri et subtus; deinde tres gradus (0.88 .. 1.12) */
     hic_manens constans f64 UMBRAE[CASTELLA_STATUA_UMBRAE] = {
@@ -107,8 +183,13 @@ castella_statua_materias_parare (
     };
     hic_manens constans f64 UMBRAE_RUDERUM[III] = { 0.86, 0.97, 1.09 };
     hic_manens constans f64 UMBRAE_SAXORUM[III] = { 0.82, 0.95, 1.08 };
+                        f64 colores[IV][III];
+                        s32 strata   = -I;
+                        s32 rudis    = -I;
+                        s32 solutus  = -I;
                         s32 genus;
                         s32 u;
+                        s32 k;
 
     si (   !structor || !materiae || lapis < ZEPHYRUM
         || lapis >= CASTELLA_LAPIDES)
@@ -117,6 +198,39 @@ castella_statua_materias_parare (
     }
     memset(materiae, ZEPHYRUM, magnitudo(*materiae));
     materiae->lateres = lateres;
+    /* colores generis lapidis; granitum ex petra loci colorem medium
+     * eius sumit, rationibus officinae inter facies servatis */
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        per (u = ZEPHYRUM; u < III; u++)
+        {
+            colores[k][u] = COLORES[lapis][k][u];
+            si (   texturae && texturae->petra
+                && lapis == CASTELLA_LAPIS_GRANITUM)
+            {
+                colores[k][u] = (f64)texturae->medius[u] / 255.0
+                    * COLORES[lapis][k][u]
+                    / COLORES[lapis][ZEPHYRUM][u];
+            }
+        }
+    }
+    si (texturae)
+    {
+        statua_structor_texturas_alienas(structor, VERUM);
+        strata   = _exemplar(structor, &texturae->strata);
+        rudis    = _exemplar(structor, &texturae->rudis);
+        solutus  = _exemplar(structor, &texturae->lapis);
+        statua_structor_texturas_alienas(structor, FALSUM);
+        /* saxa soluta versa iacent: lapis per locum proicitur */
+        si (   strata < ZEPHYRUM || rudis < ZEPHYRUM
+            || solutus < ZEPHYRUM
+            || !statua_structor_materiam_proicere(structor, solutus,
+                CASTELLA_MATERIA_LAPIDIS_TEGULA))
+        {
+            redde FALSUM;
+        }
+        materiae->texturae = VERUM;
+    }
     per (genus = ZEPHYRUM; genus < CASTELLA_STATUA_GENERA; genus++)
     {
         constans f64* color;
@@ -124,24 +238,28 @@ castella_statua_materias_parare (
         commutatio (genus)
         {
             casus MURI_NUCLEUS:
-                color = COLORES[lapis][I];
+                color = colores[I];
                 frange;
             casus MURI_ANGULUS:
             casus MURI_LIMEN_SUPERUM:
-                color = COLORES[lapis][II];
+                color = colores[II];
                 frange;
             casus MURI_FASCIA:
-                color = lateres ? COLOR_LATERIS : COLORES[lapis][III];
+                color = lateres ? COLOR_LATERIS : colores[III];
                 frange;
             ordinarius:
-                color = COLORES[lapis][ZEPHYRUM];
+                color = colores[ZEPHYRUM];
                 frange;
         }
         per (u = ZEPHYRUM; u < CASTELLA_STATUA_UMBRAE; u++)
         {
-            materiae->genera[genus][u] = _materia(structor, color,
-                UMBRAE[u]);
-            si (materiae->genera[genus][u] < ZEPHYRUM)
+            materiae->genera[genus][u] = _materia(structor, strata,
+                color, UMBRAE[u]);
+            materiae->rudia[genus][u] = texturae
+                ? _materia(structor, rudis, color, UMBRAE[u])
+                : materiae->genera[genus][u];
+            si (   materiae->genera[genus][u] < ZEPHYRUM
+                || materiae->rudia[genus][u] < ZEPHYRUM)
             {
                 redde FALSUM;
             }
@@ -149,17 +267,18 @@ castella_statua_materias_parare (
     }
     per (u = ZEPHYRUM; u < III; u++)
     {
-        materiae->rudera[u]  = _materia(structor, COLORES[lapis][I],
+        materiae->rudera[u]  = _materia(structor, rudis, colores[I],
             UMBRAE_RUDERUM[u]);
-        materiae->saxa[u]    = _materia(structor,
-            COLORES[lapis][ZEPHYRUM], UMBRAE_SAXORUM[u]);
+        materiae->saxa[u]    = _materia(structor, solutus,
+            colores[ZEPHYRUM], UMBRAE_SAXORUM[u]);
         si (   materiae->rudera[u] < ZEPHYRUM
             || materiae->saxa[u] < ZEPHYRUM)
         {
             redde FALSUM;
         }
     }
-    materiae->later = _materia(structor, COLOR_LATERIS, 0.95);
+    materiae->later = _materia(structor, solutus, COLOR_LATERIS,
+        0.95);
     redde materiae->later >= ZEPHYRUM;
 }
 
@@ -177,7 +296,7 @@ castella_statua_materias_gressus (
     {
         redde FALSUM;
     }
-    una = _materia(structor, CINEREUS, 1.0);
+    una = _materia(structor, -I, CINEREUS, 1.0);
     si (una < ZEPHYRUM)
     {
         redde FALSUM;
@@ -187,7 +306,8 @@ castella_statua_materias_gressus (
     {
         per (u = ZEPHYRUM; u < CASTELLA_STATUA_UMBRAE; u++)
         {
-            materiae->genera[genus][u] = una;
+            materiae->genera[genus][u]  = una;
+            materiae->rudia[genus][u]   = una;
         }
     }
     per (u = ZEPHYRUM; u < III; u++)
@@ -306,6 +426,71 @@ _humus_patet (
     redde VERUM;
 }
 
+/* altitudo summi fracti ad partem f (0 .. 1) cellulae: dimidium super
+ * quod cellula superior iacet PLANUM manet (aliter sub ea cuneus
+ * pateret), dimidium liberum ad angulum suum descendit; si neutrum
+ * tenetur, recta inter angulos */
+interior f64
+_summum_ad (
+    f64 sinistrum,
+    f64 dextrum,
+    f64 planum,
+    b32 tenet_sinistrum,
+    b32 tenet_dextrum,
+    f64 f)
+{
+    si (tenet_sinistrum && !tenet_dextrum)
+    {
+        redde f <= 0.5 ? planum
+            : planum + (dextrum - planum) * (f - 0.5) * 2.0;
+    }
+    si (tenet_dextrum && !tenet_sinistrum)
+    {
+        redde f >= 0.5 ? planum
+            : sinistrum + (planum - sinistrum) * f * 2.0;
+    }
+    redde sinistrum + (dextrum - sinistrum) * f;
+}
+
+/* an cellula stans summum FRACTUM habeat cuius angulus saltem unus
+ * demittitur: tum summum eius cum vicinis non congruit, et latera
+ * inter eas pingenda sunt ne rima pateat */
+interior b32
+_demissa (
+    constans Murus* m,
+               s32  h,
+               s32  k,
+               s32  d)
+{
+    constans MuriLocus* p    = &m->locus[h & I][k];
+                   s32  par  = h & I;
+                   s32  supra[II];
+                   s32  q;
+
+    si (!_solida(m, h, k, d))
+    {
+        redde FALSUM;
+    }
+    supra[ZEPHYRUM]  = par ? k : _ad(m, k - I);
+    supra[I]         = par ? _ad(m, k + I) : k;
+    si (   h == p->summum - I
+        || (m->pinnae && d != ZEPHYRUM && h == p->summum - III)
+        || (   h + I < m->ordines
+            && m->status[muri_cellula(m, h + I, k, d)] == MURI_NULLA))
+    {
+        redde FALSUM;
+    }
+    per (q = ZEPHYRUM; q < II; q++)
+    {
+        si (   h + I >= m->ordines || supra[q] < ZEPHYRUM
+            || !_solida(m, h + I, supra[q], d))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior vacuum
 _cellulam_addere (
                      StatuaStructor* s,
@@ -335,9 +520,13 @@ _cellulam_addere (
                        b32 post;
                        b32 fracta;
                        f64 summa_y[IV];
+                       b32 tenet[II];
                        s32 materia;
+                       s32 rudis;
                        s32 subtus;
                        s32 umbra;
+                       b32 pictae = materiae->texturae;
+                       f64 mensura;
                        s32 q;
                        f64 a;
                        i32 ante_facies  = summa->facies;
@@ -362,6 +551,30 @@ _cellulam_addere (
         || _grex(m, par, dexter) != _grex(m, par, k);
     ante = d == ZEPHYRUM || !_solida(m, h, k, d - I);
     post = d == II || !_solida(m, h, k, d + I);
+    si (!gressus)
+    {
+        /* vicina stat sed summum eius (aut huius) demissum est:
+         * latus commune pingitur, aliter per rimam caelum videtur */
+        b32 haec = _demissa(m, h, k, d);
+
+        si (   sinister >= ZEPHYRUM
+            && (haec || _demissa(m, h, sinister, d)))
+        {
+            apertum_sinistrum = VERUM;
+        }
+        si (dexter >= ZEPHYRUM && (haec || _demissa(m, h, dexter, d)))
+        {
+            apertum_dextrum = VERUM;
+        }
+        si (d > ZEPHYRUM && (haec || _demissa(m, h, k, d - I)))
+        {
+            ante = VERUM;
+        }
+        si (d < II && (haec || _demissa(m, h, k, d + I)))
+        {
+            post = VERUM;
+        }
+    }
     si (gressus)
     {
         /* tabula gressus: summa sola, nisi humus sub eis patet */
@@ -394,7 +607,8 @@ _cellulam_addere (
         b32 tenetur  = fulcrum >= ZEPHYRUM && h + I < m->ordines
             && _solida(m, h + I, fulcrum, d);
 
-        summa_y[q] = (fracta && !tenetur)
+        tenet[q & I]  = tenetur;
+        summa_y[q]    = (fracta && !tenetur)
             ? y0 + 1.0 - 0.5 * _unitas(c, X + q, V) : y0 + 1.0;
     }
     /* umbra: pes muri obscurior; alibi tres gradus per cellulam */
@@ -408,7 +622,11 @@ _cellulam_addere (
         umbra = ZEPHYRUM;
     }
     materia  = materiae->genera[m->genera[c]][umbra];
-    subtus   = materiae->genera[m->genera[c]][ZEPHYRUM];
+    rudis    = materiae->rudia[m->genera[c]][umbra];
+    subtus   = materiae->rudia[m->genera[c]][ZEPHYRUM];
+    /* fasciae latericiae tegulam minore mensura ferunt */
+    mensura = (m->genera[c] == MURI_FASCIA && materiae->lateres)
+        ? 2.5 : 1.0;
 
     /* cellula quae angulum transit in partes secatur, unam per
      * partem rectam aut arcum */
@@ -429,6 +647,15 @@ _cellulam_addere (
         Punctum summum_i0;
         Punctum summum_i1;
         Punctum medium;
+        f32 tabula[VIII];
+        f64 u0;
+        f64 u1;
+        f64 v0;
+        f64 v1;
+        f64 e0;
+        f64 e1;
+        f64 f0;
+        f64 f1;
         s32 j;
 
         si (w >= via->summa - 1e-6)
@@ -448,9 +675,10 @@ _cellulam_addere (
         {
             b = s1;
         }
-        si (g->arcus)
+        si (g->arcus || (fracta && tenet[ZEPHYRUM] != tenet[I]))
         {
-            /* eaedem facies in omni ordine */
+            /* eaedem facies in omni ordine; et summum cuius
+             * dimidium unum tenetur in medio flectitur */
             f64 finis = (floor(a / m->passus * 2.0 + 1e-6) + 1.0)
                 * m->passus / 2.0;
 
@@ -459,52 +687,77 @@ _cellulam_addere (
                 b = finis;
             }
         }
-        t0         = w - g->s0;
-        t1         = t0 + b - a;
-        o0         = _in_muro(g, t0, d, y0);
-        o1         = _in_muro(g, t1, d, y0);
-        i0         = _in_muro(g, t0, d + I, y0);
-        i1         = _in_muro(g, t1, d + I, y0);
-        summum_o0  = _in_muro(g, t0, d, summa_y[ZEPHYRUM]);
-        summum_o1  = _in_muro(g, t1, d, summa_y[I]);
-        summum_i0  = _in_muro(g, t0, d + I, summa_y[II]);
-        summum_i1  = _in_muro(g, t1, d + I, summa_y[III]);
+        t0 = w - g->s0;
+        t1 = t0 + b - a;
+        o0 = _in_muro(g, t0, d, y0);
+        o1 = _in_muro(g, t1, d, y0);
+        i0 = _in_muro(g, t0, d + I, y0);
+        i1 = _in_muro(g, t1, d + I, y0);
+        /* summum per cellulam TOTAM inter angulos eius ducitur: pars
+         * cellulae sectae (in arcu, in angulo viae) altitudinem loci
+         * sui sumit, ne inter partes gradus sine facie pateat
+         * (officina angulos cellulae cuique parti dat: rimae) */
+        f0 = (a - s0) / (s1 - s0);
+        f1 = (b - s0) / (s1 - s0);
+        summum_o0  = _in_muro(g, t0, d, _summum_ad(summa_y[ZEPHYRUM],
+            summa_y[I], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f0));
+        summum_o1  = _in_muro(g, t1, d, _summum_ad(summa_y[ZEPHYRUM],
+            summa_y[I], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f1));
+        summum_i0  = _in_muro(g, t0, d + I, _summum_ad(summa_y[II],
+            summa_y[III], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f0));
+        summum_i1  = _in_muro(g, t1, d + I, _summum_ad(summa_y[II],
+            summa_y[III], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f1));
         medium = _punctum((o0.x + o1.x + i0.x + i1.x) / 4.0, y0 + 0.4,
             (o0.z + o1.z + i0.z + i1.z) / 4.0);
+        /* coordinatae texturae: u secundum viam, v altitudo, e
+         * crassitudo; tegula CASTELLA_MATERIA_TEGULA unitatum */
+        u0 = w / CASTELLA_MATERIA_TEGULA * mensura;
+        u1 = (w + b - a) / CASTELLA_MATERIA_TEGULA * mensura;
+        v0 = y0 / CASTELLA_MATERIA_TEGULA * mensura;
+        v1 = (y0 + 1.0) / CASTELLA_MATERIA_TEGULA * mensura;
+        e0 = _altum(g, d) / CASTELLA_MATERIA_TEGULA;
+        e1 = _altum(g, d + I) / CASTELLA_MATERIA_TEGULA;
         si (ante)
         {
-            _quadratum(s, materia, o1, o0, summum_o0, summum_o1,
-                medium);
+            _coordinatae(tabula, u1, v0, u0, v0, u0, v1, u1, v1);
+            _quadratum(s, d == ZEPHYRUM ? materia : rudis, o1, o0,
+                summum_o0, summum_o1, medium, pictae ? tabula : NIHIL);
             summa->facies++;
         }
         si (post)
         {
-            _quadratum(s, materia, i0, i1, summum_i1, summum_i0,
-                medium);
+            _coordinatae(tabula, u0, v0, u1, v0, u1, v1, u0, v1);
+            _quadratum(s, d == II ? materia : rudis, i0, i1,
+                summum_i1, summum_i0, medium, pictae ? tabula : NIHIL);
             summa->facies++;
         }
         si (summum_apertum)
         {
-            _quadratum(s, materia, summum_o0, summum_i0, summum_i1,
-                summum_o1, medium);
+            _coordinatae(tabula, u0, e0, u0, e1, u1, e1, u1, e0);
+            _quadratum(s, rudis, summum_o0, summum_i0, summum_i1,
+                summum_o1, medium, pictae ? tabula : NIHIL);
             summa->facies++;
         }
         si (imum_apertum)
         {
-            _quadratum(s, subtus, o0, o1, i1, i0, medium);
+            _coordinatae(tabula, u0, e0, u1, e0, u1, e1, u0, e1);
+            _quadratum(s, subtus, o0, o1, i1, i0, medium,
+                pictae ? tabula : NIHIL);
             summa->facies++;
         }
         si (apertum_sinistrum && a == s0)
         {
-            _quadratum(s, materia, o0, i0, summum_i0, summum_o0,
-                medium);
+            _coordinatae(tabula, e0, v0, e1, v0, e1, v1, e0, v1);
+            _quadratum(s, rudis, o0, i0, summum_i0, summum_o0,
+                medium, pictae ? tabula : NIHIL);
             summa->facies++;
         }
         si (   (apertum_dextrum && b == s1)
             || (!gressus && g->s1 - w <= b - a + 1e-6 && !g->arcus))
         {
-            _quadratum(s, materia, i1, o1, summum_o1, summum_i1,
-                medium);
+            _coordinatae(tabula, e1, v0, e0, v0, e0, v1, e1, v1);
+            _quadratum(s, rudis, i1, o1, summum_o1, summum_i1,
+                medium, pictae ? tabula : NIHIL);
             summa->facies++;
         }
         a = b;
@@ -521,9 +774,12 @@ _cellulam_addere (
  * ================================================== */
 
 #define ACERVI_PUNCTA VII
+/* latus tegulae rudis in acervis: caementa minora quam in nucleo */
+#define ACERVI_TEGULA 3.2
 
 nomen structura {
     Punctum puncta[ACERVI_PUNCTA];
+        f64 trans[ACERVI_PUNCTA];   /* distantia trans murum */
         b32 adest;
 } Ordo;
 
@@ -575,7 +831,7 @@ _saxum_addere (
     {
         _quadratum(s, materia, anguli[FACIES[i][ZEPHYRUM]],
             anguli[FACIES[i][I]], anguli[FACIES[i][II]],
-            anguli[FACIES[i][III]], locus);
+            anguli[FACIES[i][III]], locus, NIHIL);
     }
 }
 
@@ -656,6 +912,7 @@ _rudera_addere (
             f64 z = p->z + p->n_z * quam[j];
             f64 y = altitudo(datum, x, z);
 
+            ordines[k].trans[j]  = quam[j];
             ordines[k].puncta[j] = _punctum(x,
                 (j == ZEPHYRUM || j == VI) ? y - 0.35 : y + alta[j], z);
         }
@@ -723,14 +980,27 @@ _rudera_addere (
         per (j = ZEPHYRUM; j + I < ACERVI_PUNCTA; j++)
         {
                 f64 gradus = _unitas(k, j, LII) * 3.0;
+                f32 tabula[VIII];
             Punctum sub = _punctum(
                 (a->puncta[j].x + b->puncta[j + I].x) / 2.0,
                 (a->puncta[j].y + b->puncta[j + I].y) / 2.0 - 5.0,
                 (a->puncta[j].z + b->puncta[j + I].z) / 2.0);
 
+            /* mensura vera: tegula ACERVI_TEGULA unitatum
+             * secundum murum et trans eum (officina tegulam per
+             * quattuor locos tendit: caementa nimis magna) */
+            f64 u0 = (f64)k * m->passus / ACERVI_TEGULA;
+            f64 u1 = (f64)(k + I) * m->passus / ACERVI_TEGULA;
+
+            _coordinatae(tabula,
+                u0, a->trans[j] / ACERVI_TEGULA, u0,
+                a->trans[j + I] / ACERVI_TEGULA, u1,
+                b->trans[j + I] / ACERVI_TEGULA, u1,
+                b->trans[j] / ACERVI_TEGULA);
             _quadratum(s, materiae->rudera[gradus >= 3.0 ? II
                 : (s32)gradus], a->puncta[j], a->puncta[j + I],
-                b->puncta[j + I], b->puncta[j], sub);
+                b->puncta[j + I], b->puncta[j], sub,
+                materiae->texturae ? tabula : NIHIL);
             summa->acervi++;
         }
     }

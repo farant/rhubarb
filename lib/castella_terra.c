@@ -134,7 +134,8 @@ _statua (
     si (gressus
         ? !castella_statua_materias_gressus(s, &materiae)
         : !castella_statua_materias_parare(s, praecepta->lapis,
-            o->praecepta.fasciae && o->praecepta.lateres, &materiae))
+            o->praecepta.fasciae && o->praecepta.lateres,
+            praecepta->texturae, &materiae))
     {
         redde NIHIL;
     }

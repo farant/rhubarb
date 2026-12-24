@@ -20,6 +20,7 @@
 
 #include "latina.h"
 #include "castella.h"
+#include "castella_materia.h"
 #include "piscina.h"
 #include "statua.h"
 #include "stereometria.h"
@@ -42,6 +43,9 @@ nomen structura {
                   s32 rudera;      /* 0 .. C (ordinarium LV) */
                   s32 lapis;       /* CASTELLA_LAPIS_* (color; lapis
                                     * ruinae in praecepta.muri) */
+    /* tegulae operis lapidei omnibus muris communes, aut NIHIL
+     * (colores plani). Vivere debent dum statuae vivunt */
+    constans CastellaMateria* texturae;
 } CastellaTerraPraecepta;
 
 nomen structura {
