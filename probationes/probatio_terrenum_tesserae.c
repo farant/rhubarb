@@ -1588,6 +1588,13 @@ _sectio_arbores (
     locatae = (StatuaLocata*)piscina_allocare(piscina,
         (memoriae_index)ARBORES_PROBATIONIS * magnitudo(StatuaLocata));
     CREDO_NECESSE (locatae != NIHIL);
+    /* betulae luteae hic sublatae: gradus de betulis albis numeros
+     * priores tenent; luteae infra regione propria probantur */
+    r.formula.pars_luteae = 0.0f;
+    per (k = ZEPHYRUM; k < r.minorum_numerus; k++)
+    {
+        r.minores[k].formula.pars_luteae = 0.0f;
+    }
     per (k = ZEPHYRUM; k < XX; k++)
     {
         formae[k].statua   = _pyramis(piscina, 0.5f, 3.0f + (f32)k);
@@ -1797,6 +1804,74 @@ _sectio_arbores (
         CREDO_MAIOR_I32 (apertae, ZEPHYRUM);
         /* arbores_ponere gradus ad unum reducit */
         terrenum_tesserae_destruere(acera);
+    }
+
+    CREDO_GRADUS("betulae luteae: genus proprium, formis propriis");
+    {
+           TerrenumRegio plena = terrenum_regio(VII,
+               TERRENUM_PLAGA_PINETUM);
+        TerrenumTesserae* luteae = terrenum_tesserae_creare(&plena, I,
+            I, piscina);
+                     i32 pravae = ZEPHYRUM;
+                     i32 m;
+
+        CREDO_NECESSE (luteae != NIHIL);
+        /* formae albis solis datae: luteae non locantur */
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(luteae,
+            TERRENUM_ARBOR_LATA, formae, III), III);
+        (vacuum)terrenum_tesserae_curare(luteae, ARBORUM_X, ARBORUM_Z,
+            IX);
+        m = terrenum_tesserae_arbores_locatas(luteae, locatae,
+            ARBORES_PROBATIONIS);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            StereometriaVector p = stereometria_punctum_transformare(
+                locatae[k].locatio,
+                stereometria_vector(0.0f, 0.0f, 0.0f), NIHIL);
+                   TerrenumRes res;
+
+            si (   !terrenum_res_cellae(&plena,
+                       (s32)floor((f64)(p.x / TERRENUM_CELLA)),
+                       (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
+                || res.arbor != TERRENUM_ARBOR_LATA)
+            {
+                pravae++;
+            }
+        }
+        CREDO_AEQUALIS_I32 (pravae, ZEPHYRUM);
+        terrenum_tesserae_destruere(luteae);
+        /* formae luteis datae: luteae solae locantur, plures X */
+        luteae = terrenum_tesserae_creare(&plena, I, I, piscina);
+        CREDO_NECESSE (luteae != NIHIL);
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(luteae,
+            TERRENUM_ARBOR_LUTEA, formae + III, III), III);
+        (vacuum)terrenum_tesserae_curare(luteae, ARBORUM_X, ARBORUM_Z,
+            IX);
+        m = terrenum_tesserae_arbores_locatas(luteae, locatae,
+            ARBORES_PROBATIONIS);
+        imprimere("    betulae luteae locatae: %u\n", m);
+        CREDO_MAIOR_I32 (m, X);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            StereometriaVector p = stereometria_punctum_transformare(
+                locatae[k].locatio,
+                stereometria_vector(0.0f, 0.0f, 0.0f), NIHIL);
+                   TerrenumRes res;
+
+            si (   !terrenum_res_cellae(&plena,
+                       (s32)floor((f64)(p.x / TERRENUM_CELLA)),
+                       (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
+                || res.genus != TERRENUM_RES_ARBOR
+                || res.arbor != TERRENUM_ARBOR_LUTEA
+                || (   locatae[k].statua != formae[III].statua
+                    && locatae[k].statua != formae[IV].statua
+                    && locatae[k].statua != formae[V].statua))
+            {
+                pravae++;
+            }
+        }
+        CREDO_AEQUALIS_I32 (pravae, ZEPHYRUM);
+        terrenum_tesserae_destruere(luteae);
     }
 
     CREDO_GRADUS("statua soli arbores latas non fert; pinus fert");

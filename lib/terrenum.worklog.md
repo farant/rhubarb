@@ -662,3 +662,27 @@ Not caught by tests: a cache hit returning ANOTHER shape's matrices
 and spheres (plant T6; the test shapes are alike). Not done: fallen
 leaves, ice, season-aware sheep, day length (Fran: keep the same for
 now), tint in the CPU picture path.
+
+## 2026-12-23 - yellow birch as a fifth tree kind
+
+Fran approved the order "commit, then into the terrain, then roots".
+`TERRENUM_ARBOR_LUTEA` (appended, so the other kinds keep their
+numbers); `TERRENUM_ARBOR_EST_LATA` includes it, so grass, sound,
+sheep and the picture tools treat it as broad-leaf with no change.
+New formula field `pars_luteae`: the share of BIRCHES (broad-leaf
+that did not become maple) that are yellow - more in dense forest and
+on low ground near water, in clumps of its own (slow field, seed +
+10000, wavelength 80); paper birch keeps edges and openings. Values:
+pine forest 0.40, meadow 0.10, old grove 0.55, bog 0.50, others 0.
+At seed 7 over the test square: 3,767 broad-leaf = 2,199 maple + 562
+yellow birch + 1,006 paper birch. Total trees and the broad-leaf
+total are unchanged; only kinds move.
+
+Walker: `_betulas_parare` now takes the generator title and kind and
+builds ten shapes of each birch per season (yellow: 6 - 17.5 tall,
+stouter, forking 0.35 - 0.85 by age).
+
+Test note: the chunk-store tree section zeroes `pars_luteae` so its
+paper-birch counts stay as written (the spot at -90, 40 lost most of
+its paper birches to yellow), and tests yellow birch in a region of
+its own. All numbers Claude's.

@@ -944,6 +944,7 @@ nomen structura {
     i32 arbores;
     i32 latae;       /* omnes foliis latis (betulae et acera) */
     i32 acera;
+    i32 luteae;
     i32 piceae;
     i32 aperta;      /* apertura supra 0.6 */
     i32 iuvenes;     /* aetas sub 0.3 */
@@ -982,6 +983,8 @@ _silvam_numerare (
             s->piceae   += res.arbor == TERRENUM_ARBOR_PICEA
                 ? I : ZEPHYRUM;
             s->acera    += res.arbor == TERRENUM_ARBOR_ACER
+                ? I : ZEPHYRUM;
+            s->luteae   += res.arbor == TERRENUM_ARBOR_LUTEA
                 ? I : ZEPHYRUM;
             s->aperta   += res.apertura > 0.6f ? I : ZEPHYRUM;
             s->extra    += res.apertura < 0.0f || res.apertura > 1.0f
@@ -1098,6 +1101,35 @@ _sectio_latae (
         _silvam_numerare(&multa, -CC, -CC, CD, &s);
         CREDO_MAIOR_I32 (s.acera, tota.acera + tota.latae / X);
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+    }
+
+    CREDO_GRADUS("betulae luteae: pars betularum; ceterae albae");
+    {
+        TerrenumRegio nulla = r;
+        TerrenumRegio multa = r;
+                Silva s;
+                  i32 betulae = tota.latae - tota.acera;
+
+        imprimere("    latae %u: acera %u, luteae %u\n", tota.latae,
+            tota.acera, tota.luteae);
+        CREDO_MAIOR_I32 (tota.luteae * C, betulae * X);
+        CREDO_MINOR_I32 (tota.luteae * C, betulae * LXXX);
+        nulla.formula.pars_luteae = 0.0f;
+        per (k = ZEPHYRUM; k < nulla.minorum_numerus; k++)
+        {
+            nulla.minores[k].formula.pars_luteae = 0.0f;
+        }
+        _silvam_numerare(&nulla, -CC, -CC, CD, &s);
+        CREDO_AEQUALIS_I32 (s.luteae, ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+        CREDO_AEQUALIS_I32 (s.acera, tota.acera);
+        CREDO_AEQUALIS_I32 (s.piceae, tota.piceae);
+        CREDO_AEQUALIS_I32 (s.arbores, tota.arbores);
+        multa.formula.pars_luteae = 1.0f;
+        _silvam_numerare(&multa, -CC, -CC, CD, &s);
+        CREDO_MAIOR_I32 (s.luteae, tota.luteae + betulae / XX);
+        CREDO_AEQUALIS_I32 (s.latae, tota.latae);
+        CREDO_AEQUALIS_I32 (s.acera, tota.acera);
     }
 
     CREDO_GRADUS("piceae: pars coniferarum; ceterae pinus");

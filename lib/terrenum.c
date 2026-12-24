@@ -206,7 +206,8 @@ _formula_pineti (vacuum)
     f.unda_latarum   = 55.0f;
     f.aetas_arborum  = 0.5f;
     /* latarum fere dimidium acera, in silva interiore */
-    f.pars_acerum        = 0.5f;
+    f.pars_acerum = 0.5f;
+    f.pars_luteae = 0.40f;
     /* coniferarum maior pars piceae; pinus in humilibus et apertis */
     f.pars_piceae        = 0.6f;
     f.copia_saxorum      = 0.3f;
@@ -239,7 +240,8 @@ _formula_prati (vacuum)
     f.pars_latarum   = 0.75f;
     f.aetas_arborum  = 0.3f;
     /* acer campi rarum inter betulas */
-    f.pars_acerum    = 0.2f;
+    f.pars_acerum = 0.2f;
+    f.pars_luteae = 0.10f;
     /* in aperto pinus, picea rara */
     f.pars_piceae    = 0.25f;
     f.copia_saxorum  = 0.03f;
@@ -265,6 +267,7 @@ _formula_luci (vacuum)
     f.pars_latarum   = 0.22f;
     f.aetas_arborum  = 0.85f;
     f.pars_acerum    = 0.92f;
+    f.pars_luteae    = 0.55f;
     /* silva vetus umbrosa: picea, pinus paucae eminentes */
     f.pars_piceae    = 0.85f;
     f.copia_saxorum  = 0.10f;
@@ -305,6 +308,7 @@ _formula_uliginis (vacuum)
     f.arbor             = TERRENUM_ARBOR_LATA;
     /* solum madidum: acer saccharum non crescit */
     f.pars_acerum        = 0.0f;
+    f.pars_luteae        = 0.50f;
     f.copia_saxorum      = 0.0f;
     f.copia_harundinum   = 0.75f;
     f.fascia_harundinum  = 0.8f;
@@ -1022,6 +1026,25 @@ terrenum_res_cellae (
                 si (_unitas(_miscere(h, X, XI)) < pars)
                 {
                     res->arbor = TERRENUM_ARBOR_ACER;
+                }
+            }
+            /* BETULA LUTEA: pars betularum; in silva densa et in
+             * locis humilibus prope aquam plures, in turmis
+             * propriis. Alba oram et aperta tenet */
+            si (   res->arbor == TERRENUM_ARBOR_LATA
+                && f->pars_luteae > 0.0f)
+            {
+                f32 turma = _undae(x / 80.0f, z / 80.0f,
+                    regio->semen + 10000U, II);
+                f32 humidum = 1.0f - _gradus_lenis(1.0f, 7.0f,
+                    y - regio->aqua);
+                f32 pars = f->pars_luteae
+                    * (0.25f + 0.6f * densitas + 0.5f * humidum)
+                    * 2.0f * _gradus_lenis(-0.4f, 0.4f, turma);
+
+                si (_unitas(_miscere(h, XII, XIII)) < pars)
+                {
+                    res->arbor = TERRENUM_ARBOR_LUTEA;
                 }
             }
         }

@@ -61,12 +61,16 @@ enumeratio {
                                    * fert, silvam interiorem tenet */
     TERRENUM_ARBOR_PICEA,         /* conifera: picea rubens (loca
                                    * alta, frigida, silva densa) */
+    TERRENUM_ARBOR_LUTEA,         /* betula lutea: folia lata, silvam
+                                   * densam et loca humida tenet */
     TERRENUM_ARBORES_NUMERUS
 };
 
-/* an genus arboris folia lata ferat (betula, acer) */
+/* an genus arboris folia lata ferat (betulae, acer) */
 #define TERRENUM_ARBOR_EST_LATA(genus)                                 \
-    ((genus) == TERRENUM_ARBOR_LATA || (genus) == TERRENUM_ARBOR_ACER)
+    (   (genus) == TERRENUM_ARBOR_LATA                                 \
+     || (genus) == TERRENUM_ARBOR_ACER                                 \
+     || (genus) == TERRENUM_ARBOR_LUTEA)
 
 /* GENUS RUPIUM: fasciae praeruptae. Campus strepitus proprius; ubi
  * limen transit, terra altitudine rupis ascendit (paries) et supra
@@ -134,6 +138,10 @@ nomen structura {
     f32 pars_acerum;       /* pars arborum LATARUM quae acera sunt:
                             * in silva interiore plures, in ora
                             * pauciores, in turmis */
+    f32 pars_luteae;       /* pars BETULARUM (latarum non acerum)
+                            * quae luteae sunt: in silva densa et
+                            * prope aquam plures, in turmis; ceterae
+                            * betulae albae (ora et aperta) */
     /* saxa */
     f32 copia_saxorum;
     f32 scala_saxorum;     /* 1 ordinaria */

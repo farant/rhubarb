@@ -1997,12 +1997,17 @@ _arbores_temporis_ponere (
     }
 }
 
+/* betulae: alba ("betula", TERRENUM_ARBOR_LATA) et lutea
+ * ("betula_lutea", TERRENUM_ARBOR_LUTEA: altior, crassior, furcata) */
 interior vacuum
 _betulas_parare (
-    Cursus* cursus,
-       i32  tempus)
+                Cursus* cursus,
+                   i32  tempus,
+    constans character* titulus,
+                   i32  genus,
+                   b32  lutea)
 {
-        constans Genitor* g        = genitores_invenire("betula");
+        constans Genitor* g        = genitores_invenire(titulus);
     TerrenumArborisForma  formae[BETULARUM_FORMAE];
                      s64  ante     = fenestra_tempus_ms();
                      i32  numerus  = ZEPHYRUM;
@@ -2017,21 +2022,24 @@ _betulas_parare (
         GenitorPetitio  petitio;
                 Statua* statua;
                    f32  aetas = (f32)k / (f32)(BETULARUM_FORMAE - I);
-                   f32  crassitudo = 0.10f + 0.28f * aetas * aetas
-                       + 0.04f * aetas;
+                   f32  crassitudo = lutea
+                       ? 0.14f + 0.34f * aetas * aetas + 0.05f * aetas
+                       : 0.10f + 0.28f * aetas * aetas
+                           + 0.04f * aetas;
 
         genitor_petitio_ordinaria(g, &petitio);
         petitio.semen        = k * XLI + VII;
         petitio.tempus_anni  = (f32)tempus;
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "altitudo"),
-            5.0f + 10.5f * aetas);
+            lutea ? 6.0f + 11.5f * aetas : 5.0f + 10.5f * aetas);
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "crassitudo"), crassitudo);
         /* veteres interdum pluribus truncis */
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "trunci"),
-            k % IV == III ? 2.0f + (f32)(k / VII) : 1.0f);
+            lutea ? (k % V == IV ? 2.0f : 1.0f)
+                : (k % IV == III ? 2.0f + (f32)(k / VII) : 1.0f));
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "inclinatio"),
             2.0f + (f32)((k * VII) % XI));
@@ -2046,7 +2054,14 @@ _betulas_parare (
             0.26f + 0.22f * aetas);
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "folia_densitas"),
-            2.0f + 2.0f * aetas);
+            2.0f + (lutea ? 1.0f : 2.0f) * aetas);
+        si (lutea)
+        {
+            /* iuvenes minus furcantur */
+            (vacuum)genitor_valorem_ponere(g, &petitio,
+                genitor_parametrum_invenire(g, "furcae"),
+                0.35f + 0.5f * aetas);
+        }
         statua = genitor_gignere(g, &petitio, cursus->piscina);
         si (statua)
         {
@@ -2055,11 +2070,10 @@ _betulas_parare (
             numerus++;
         }
     }
-    _formas_servare(cursus, tempus, TERRENUM_ARBOR_LATA, formae,
-        numerus, I);
+    _formas_servare(cursus, tempus, genus, formae, numerus, I);
     si (tempus == cursus->tempus_anni)
     {
-        imprimere("ambulator: betulae: formae %u, %ld ms\n",
+        imprimere("ambulator: %s: formae %u, %ld ms\n", titulus,
             (insignatus integer)numerus,
             (longus)(fenestra_tempus_ms() - ante));
     }
@@ -2695,7 +2709,10 @@ _terrenum_parare (
     cursus->hora_prior   = -1.0f;
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        _betulas_parare(cursus, k);
+        _betulas_parare(cursus, k, "betula", TERRENUM_ARBOR_LATA,
+            FALSUM);
+        _betulas_parare(cursus, k, "betula_lutea",
+            TERRENUM_ARBOR_LUTEA, VERUM);
         _acera_parare(cursus, k);
         _coniferas_parare(cursus, k, "picea", TERRENUM_ARBOR_PICEA,
             genitor_picea_mensurae);
