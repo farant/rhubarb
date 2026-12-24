@@ -653,6 +653,249 @@ _sectio_rupes (
     }
 }
 
+/* arbores areae: numerus intra radium a centro situs; minimum
+ * spatium ab opere ficto (turris radii VI), res non arbores, arbores
+ * serae (acer, picea), res prope viam */
+nomen structura {
+    s32 arbores;
+    s32 aliae;
+    s32 serae;
+    s32 in_via;
+    f32 spatium_minimum;
+    f32 aetas_maxima;
+    f32 scala_maxima;
+} AreaeNumeri;
+
+interior AreaeNumeri
+_aream_numerare (
+    constans TerrenumRegio* r,
+                       f32  radius,
+                       f32  via_x,
+                       f32  via_z,
+                       f32  via_radius)
+{
+    AreaeNumeri n;
+            s32 cx;
+            s32 c_z;
+            s32 medius_x = (s32)(SITUS_X / TERRENUM_CELLA);
+            s32 medius_z = (s32)(SITUS_Z / TERRENUM_CELLA);
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.spatium_minimum = 1.0e9f;
+    per (c_z = medius_z - XX; c_z <= medius_z + XX; c_z++)
+    {
+        per (cx = medius_x - XX; cx <= medius_x + XX; cx++)
+        {
+            TerrenumRes res;
+                    f32 d_x;
+                    f32 d_z;
+                    f32 d;
+
+            si (!terrenum_res_cellae(r, cx, c_z, &res))
+            {
+                perge;
+            }
+            d_x  = res.x - SITUS_X;
+            d_z  = res.z - SITUS_Z;
+            d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+            si (d >= radius)
+            {
+                perge;
+            }
+            si (res.genus != TERRENUM_RES_ARBOR)
+            {
+                n.aliae++;
+                perge;
+            }
+            n.arbores++;
+            si (   res.arbor == TERRENUM_ARBOR_ACER
+                || res.arbor == TERRENUM_ARBOR_PICEA)
+            {
+                n.serae++;
+            }
+            si (d - 6.0f < n.spatium_minimum)
+            {
+                n.spatium_minimum = d - 6.0f;
+            }
+            si (res.aetas > n.aetas_maxima)
+            {
+                n.aetas_maxima = res.aetas;
+            }
+            si (res.scala > n.scala_maxima)
+            {
+                n.scala_maxima = res.scala;
+            }
+            d_x -= via_x;
+            d_z -= via_z;
+            si (d_x * d_x + d_z * d_z < via_radius * via_radius)
+            {
+                n.in_via++;
+            }
+        }
+    }
+    redde n;
+}
+
+/* textura soli ficta, IV x IV */
+interior Imago
+_solum_fictum (
+    Piscina* piscina)
+{
+    Imago im;
+
+    memset(&im, ZEPHYRUM, magnitudo(im));
+    im.latitudo  = IV;
+    im.altitudo  = IV;
+    im.pixela    = (i8*)piscina_allocare(piscina, IV * IV * IV);
+    si (im.pixela)
+    {
+        memset(im.pixela, 0x80, IV * IV * IV);
+    }
+    redde im;
+}
+
+interior vacuum
+_sectio_area (
+    CredoContextus* c)
+{
+    TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumForma* f = &r.formae[ZEPHYRUM];
+      AreaeNumeri  n;
+      AreaeNumeri  vetus;
+      AreaeNumeri  iuvenis;
+
+    f->altitudo  = _tabula;
+    f->spatium   = _turris_spatium;
+    f->x         = SITUS_X;
+    f->z         = SITUS_Z;
+    f->radius    = 40.0f;
+    f->margo     = 10.0f;
+    f->basis          = terrenum_altitudo_nuda(&r, SITUS_X, SITUS_Z)
+        - 5.0f;
+    f->spatium_rerum  = 10.0f;
+    f->area_rerum     = 36.0f;
+    f->spatium_areae  = 4.5f;
+
+    CREDO_GRADUS("aetas 0: area vacua, ut ante");
+    n = _aream_numerare(&r, 36.0f, 0.0f, 0.0f, 0.0f);
+    CREDO_AEQUALIS_S32(n.arbores + n.aliae, ZEPHYRUM);
+
+    CREDO_GRADUS("aetas XVI: arbores redeunt, solae, non iuxta opus");
+    f->aetas_areae  = 16.0f;
+    vetus           = _aream_numerare(&r, 36.0f, 0.0f, 0.0f, 0.0f);
+    CREDO_MAIOR_S32(vetus.arbores, X);
+    CREDO_AEQUALIS_S32(vetus.aliae, ZEPHYRUM);
+    CREDO_VERUM(vetus.spatium_minimum >= 4.5f);
+    CREDO_MAIOR_S32(vetus.serae, ZEPHYRUM);
+    CREDO_VERUM(vetus.aetas_maxima <= 0.45f);
+
+    CREDO_GRADUS("aetas VII: pauciores, minores, nullae serae");
+    f->aetas_areae  = 7.0f;
+    iuvenis         = _aream_numerare(&r, 36.0f, 0.0f, 0.0f, 0.0f);
+    CREDO_MAIOR_S32(iuvenis.arbores, ZEPHYRUM);
+    CREDO_MINOR_S32(iuvenis.arbores, vetus.arbores);
+    CREDO_AEQUALIS_S32(iuvenis.serae, ZEPHYRUM);
+    CREDO_VERUM(iuvenis.scala_maxima < 0.8f * vetus.scala_maxima);
+    CREDO_VERUM(iuvenis.aetas_maxima < vetus.aetas_maxima);
+
+    CREDO_GRADUS("spatium areae maius: pauciores, omnes ultra id");
+    f->aetas_areae    = 16.0f;
+    f->spatium_areae  = 15.0f;
+    n                 = _aream_numerare(&r, 36.0f, 0.0f, 0.0f, 0.0f);
+    CREDO_MAIOR_S32(n.arbores, ZEPHYRUM);
+    CREDO_MINOR_S32(n.arbores, vetus.arbores);
+    CREDO_VERUM(n.spatium_minimum >= 15.0f);
+    f->spatium_areae  = 4.5f;
+
+    CREDO_GRADUS("aetas III: nondum ulla");
+    f->aetas_areae  = 3.0f;
+    n               = _aream_numerare(&r, 36.0f, 0.0f, 0.0f, 0.0f);
+    CREDO_AEQUALIS_S32(n.arbores, ZEPHYRUM);
+
+    CREDO_GRADUS("via: nulla arbor intra radium viae");
+    f->aetas_areae = 16.0f;
+    CREDO_MAIOR_S32(_aream_numerare(&r, 36.0f, 20.0f, 0.0f,
+        12.0f).in_via, ZEPHYRUM);
+    f->via_x       = 20.0f;
+    f->via_z       = 0.0f;
+    f->via_radius  = 12.0f;
+    n              = _aream_numerare(&r, 36.0f, 20.0f, 0.0f, 12.0f);
+    CREDO_AEQUALIS_S32(n.in_via, ZEPHYRUM);
+    CREDO_MINOR_S32(n.arbores, vetus.arbores);
+
+    CREDO_GRADUS("extra aream spatium_rerum valet ut ante");
+    f->area_rerum  = 0.0f;
+    n              = _aream_numerare(&r, 15.9f, 0.0f, 0.0f, 0.0f);
+    CREDO_AEQUALIS_S32(n.arbores + n.aliae, ZEPHYRUM);
+    f->area_rerum = 36.0f;
+
+    CREDO_GRADUS("fascia laeta: I ad pedem, 0 ad latitudinem et intra");
+    CREDO_VERUM(terrenum_formae_luxuria(&r, SITUS_X + 6.05f, SITUS_Z)
+        == 0.0f);
+    f->luxuria = 3.0f;
+    CREDO_VERUM(terrenum_formae_luxuria(&r, SITUS_X + 6.05f, SITUS_Z)
+        > 0.95f);
+    {
+        f32 media = terrenum_formae_luxuria(&r, SITUS_X + 7.5f,
+            SITUS_Z);
+
+        CREDO_VERUM(media > 0.2f && media < 0.8f);
+    }
+    CREDO_VERUM(terrenum_formae_luxuria(&r, SITUS_X + 9.1f, SITUS_Z)
+        == 0.0f);
+    CREDO_VERUM(terrenum_formae_luxuria(&r, SITUS_X + 2.0f, SITUS_Z)
+        == 0.0f);
+    CREDO_VERUM(terrenum_formae_luxuria(&r, SITUS_X + 500.0f, SITUS_Z)
+        == 0.0f);
+
+    CREDO_GRADUS("fascia laeta: color viridior, gramen densius");
+    {
+                 f32 laeta[III];
+                 f32 sicca[III];
+               Imago solum = _solum_fictum(c->piscina);
+         GramenMores mores = gramen_mores_ordinarii();
+        GramenNumeri cum;
+        GramenNumeri sine;
+
+        CREDO_NECESSE(solum.pixela != NIHIL);
+        terrenum_color_soli(&r, SITUS_X + 6.3f, SITUS_Z, laeta);
+        (vacuum)gramen_tesseram_struere(&r, SITUS_X - 16.0f,
+            SITUS_Z - 16.0f, 32.0f, 1.0f, &mores, &solum, c->piscina,
+            &cum);
+        f->luxuria = 0.0f;
+        terrenum_color_soli(&r, SITUS_X + 6.3f, SITUS_Z, sicca);
+        (vacuum)gramen_tesseram_struere(&r, SITUS_X - 16.0f,
+            SITUS_Z - 16.0f, 32.0f, 1.0f, &mores, &solum, c->piscina,
+            &sine);
+        CREDO_VERUM(laeta[I] / (laeta[ZEPHYRUM] + laeta[I] + laeta[II])
+            > sicca[I] / (sicca[ZEPHYRUM] + sicca[I] + sicca[II]));
+        CREDO_MAIOR_S32((s32)cum.caespites, (s32)sine.caespites);
+        /* fascia angusta: non plus quam tertia pars plus */
+        CREDO_MINOR_S32((s32)cum.caespites,
+            (s32)sine.caespites + (s32)sine.caespites / III + C);
+    }
+
+    CREDO_GRADUS("forma castelli: aream, viam portae, fasciam gerit");
+    {
+        TerrenumRegio q = terrenum_regio(VII,
+            TERRENUM_PLAGA_PINETUM);
+        CastellaTerra* t = _ponere(c->piscina, &q, CASTELLA_ANULUS,
+            V, XII, LV);
+
+        CREDO_NECESSE_NON_NIHIL(t);
+        CREDO_VERUM(q.formae[ZEPHYRUM].aetas_areae == 12.0f);
+        CREDO_VERUM(q.formae[ZEPHYRUM].spatium_areae
+            == CASTELLA_TERRA_SPATIUM_AREAE);
+        CREDO_VERUM(q.formae[ZEPHYRUM].luxuria
+            == CASTELLA_TERRA_LUXURIA);
+        CREDO_VERUM(t->castellum->porta);
+        CREDO_VERUM(q.formae[ZEPHYRUM].via_radius
+            == CASTELLA_TERRA_VIA_PORTAE);
+        CREDO_VERUM(q.formae[ZEPHYRUM].via_x
+            == (f32)t->castellum->porta_x);
+    }
+}
+
 /* cellae tabulae gressus quae a tabula nuda differunt */
 interior s32
 _differentiae (
@@ -797,6 +1040,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ponere", _sectio_ponere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gressus", _sectio_gressus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "area", _sectio_area, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tesserae", _sectio_tesserae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

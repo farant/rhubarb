@@ -1,6 +1,7 @@
 /* castella_situs.c - ubi castella in terra infinita stent; vide caput */
 
 #include "castella_situs.h"
+#include "castella_herbae.h"
 #include "castella_statua.h"
 #include "castella_terra.h"
 #include "fixus.h"
@@ -508,8 +509,9 @@ castella_situs_statuas_struere (
         redde NIHIL;
     }
     memset(s, ZEPHYRUM, magnitudo(*s));
-    s->numerus = t->numerus;
-    s->locatio = t->locatio;
+    s->numerus  = t->numerus;
+    s->muri     = t->numerus;
+    s->locatio  = t->locatio;
     per (i = ZEPHYRUM; i < t->numerus; i++)
     {
         Statua* pictura = t->picturae[i];
@@ -529,6 +531,28 @@ castella_situs_statuas_struere (
         }
         statua_positura(pictura, -I, 0.0f, s->matrices[i]);
         s->picturae[i] = pictura;
+    }
+    /* herbae summorum fractorum: pictura una post muros */
+    {
+        Statua* herbae = castella_herbae_struere(piscina, t->castellum,
+            situs->aetas, situs->semen, NIHIL);
+
+        si (herbae)
+        {
+            i = s->numerus;
+            s->matrices[i] = (StereometriaMatrix*)
+                piscina_conari_allocare(piscina,
+                    ((memoriae_index)herbae->nodorum + I)
+                        * magnitudo(StereometriaMatrix));
+            s->sphaerae[i] = statua_sphaerae_partium(herbae, piscina);
+            si (!s->matrices[i] || !s->sphaerae[i])
+            {
+                redde NIHIL;
+            }
+            statua_positura(herbae, -I, 0.0f, s->matrices[i]);
+            s->picturae[i] = herbae;
+            s->numerus++;
+        }
     }
     redde s;
 }
@@ -770,6 +794,7 @@ castella_situs_struere (
     }
     castella_terra_formam_parare(exitus->castellum, s->x, s->z,
         s->basis, &exitus->forma);
+    exitus->forma.aetas_areae = (f32)s->aetas;
     /* forma angustior quam castelli singularis: terra circa quam
      * minime mutetur */
     exitus->forma.radius  = castella_terra_extremum(exitus->castellum)

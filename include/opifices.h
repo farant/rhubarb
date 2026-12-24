@@ -47,6 +47,7 @@
  *
  *   castella, muri, castella_statua, castella_terra (struere),
  *   castella_situs (statuas_struere)
+ *   castella_herbae (per castella_situs_statuas_struere)
  *                    2026-12-24: lectae; nulla variabilis communis
  *                    scriptibilis, memoria ex piscina data, nulla
  *                    impressio. Texturae communes LEGUNTUR solum.

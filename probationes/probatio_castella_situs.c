@@ -9,6 +9,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "castella.h"
+#include "castella_herbae.h"
 #include "castella_situs.h"
 #include "castella_statua.h"
 #include "castella_terra.h"
@@ -665,7 +666,17 @@ _sectio_statuae (
     CREDO_GRADUS("statuae: tot quot muri, positura parata, locatio situs");
     a = castella_situs_statuas_struere(c->piscina, &s, &p);
     CREDO_NECESSE_NON_NIHIL(a);
-    CREDO_AEQUALIS_S32(a->numerus, l.castellum->opera_numerus);
+    CREDO_AEQUALIS_S32(a->muri, l.castellum->opera_numerus);
+    /* herbae summorum fractorum: ad unam picturam post muros, sine
+     * superficie ambulanda, positura parata */
+    CREDO_VERUM(a->numerus == a->muri || a->numerus == a->muri + I);
+    si (a->numerus > a->muri)
+    {
+        CREDO_NON_NIHIL(a->picturae[a->muri]);
+        CREDO_NIHIL(a->gressus[a->muri]);
+        CREDO_NON_NIHIL(a->matrices[a->muri]);
+        CREDO_NON_NIHIL(a->sphaerae[a->muri]);
+    }
     per (i = ZEPHYRUM; i < a->numerus; i++)
     {
         si (a->picturae[i])
@@ -696,9 +707,22 @@ _sectio_statuae (
     tp.aetas = s.aetas;
     t = castella_terra_struere(c->piscina, &tp, s.x, s.z, s.basis);
     CREDO_NECESSE_NON_NIHIL(t);
-    CREDO_AEQUALIS_S32(t->numerus, a->numerus);
+    CREDO_AEQUALIS_S32(t->numerus, a->muri);
     CREDO_VERUM(t->basis == s.basis);
-    per (i = ZEPHYRUM; i < a->numerus; i++)
+    {
+        /* herbae: eaedem ac castella_herbae_struere muris iisdem */
+        Statua* herbae = castella_herbae_struere(c->piscina,
+            t->castellum, s.aetas, s.semen, NIHIL);
+
+        CREDO_VERUM((herbae != NIHIL) == (a->numerus > a->muri));
+        CREDO_NON_NIHIL(herbae);
+        si (herbae && a->numerus > a->muri)
+        {
+            CREDO_AEQUALIS_I32(a->picturae[a->muri]->indicum,
+                herbae->indicum);
+        }
+    }
+    per (i = ZEPHYRUM; i < a->muri; i++)
     {
         CREDO_VERUM((t->picturae[i] == NIHIL)
             == (a->picturae[i] == NIHIL));
@@ -804,7 +828,7 @@ _sectio_index_statuae (
     {
         l = castella_situs_index_locus(sine, i);
         CREDO_NECESSE_NON_NIHIL(l->statuae);
-        CREDO_AEQUALIS_S32(l->statuae->numerus,
+        CREDO_AEQUALIS_S32(l->statuae->muri,
             l->castellum->opera_numerus);
     }
 

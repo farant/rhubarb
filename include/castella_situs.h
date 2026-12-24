@@ -83,13 +83,19 @@ nomen structura {
 
 /* STATUAE situs unius: pro quoque muro pictura et superficies
  * ambulanda (utraque NIHIL esse potest: murus totus lapsus), positura
- * et sphaerae picturae paratae, locatio communis (statua -> mundus) */
+ * et sphaerae picturae paratae, locatio communis (statua -> mundus).
+ * Post muros, si ullae sunt, HERBAE summorum fractorum
+ * (castella_herbae.h): pictura sola, sine superficie ambulanda;
+ * 'muri' numerus murorum est, 'numerus' herbas includit. */
+#define CASTELLA_SITUS_STATUAE_MAXIMAE (CASTELLA_OPERA_MAXIMA + I)
+
 nomen structura {
                     s32  numerus;
-                 Statua* picturae[CASTELLA_OPERA_MAXIMA];
-                 Statua* gressus[CASTELLA_OPERA_MAXIMA];
-     StereometriaMatrix* matrices[CASTELLA_OPERA_MAXIMA];
-          StatuaSphaera* sphaerae[CASTELLA_OPERA_MAXIMA];
+                    s32  muri;
+                 Statua* picturae[CASTELLA_SITUS_STATUAE_MAXIMAE];
+                 Statua* gressus[CASTELLA_SITUS_STATUAE_MAXIMAE];
+     StereometriaMatrix* matrices[CASTELLA_SITUS_STATUAE_MAXIMAE];
+          StatuaSphaera* sphaerae[CASTELLA_SITUS_STATUAE_MAXIMAE];
      StereometriaMatrix  locatio;
 } CastellaSitusStatuae;
 

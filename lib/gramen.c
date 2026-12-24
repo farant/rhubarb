@@ -168,6 +168,8 @@ nomen structura {
                     Statua* statua;   /* NIHIL: numerat solum */
                        i32  cursor;   /* vertices scripti */
                        i32  caespites;
+              constans f32* laetae;   /* fascia laeta in angulis,
+                                       * aut NIHIL (regio sine ea) */
 } Opus;
 
 interior vacuum
@@ -289,6 +291,7 @@ _percurrere (
                      f32  g_z;
                      f32  h;
                      f32  copia;
+                     f32  laeta;
             constans f32* a;
 
             si (   x < o->x0 || x >= o->x0 + o->latus
@@ -327,6 +330,25 @@ _percurrere (
             /* maculae: hic densum, illic rarum */
             copia *= 0.55f + 0.9f * _strepitus(x / UNDA_MACULAE,
                 z / UNDA_MACULAE, semen + VII);
+            /* fascia laeta ad pedem operis (castella-spec C24):
+             * densius et altius */
+            laeta = 0.0f;
+            si (o->laetae)
+            {
+                /* inter angulos faciei: fascia lata est, per
+                 * caespitem rogare bis carius erat */
+                constans f32* l = &o->laetae[(memoriae_index)c_z * m
+                    + (memoriae_index)cx];
+                         f32 u = fx - (f32)cx;
+                         f32 v = f_z - (f32)c_z;
+
+                laeta = (l[ZEPHYRUM] + (l[I] - l[ZEPHYRUM]) * u)
+                    * (1.0f - v) + (l[m] + (l[m + I] - l[m]) * u) * v;
+            }
+            si (laeta > 0.0f && copia < laeta)
+            {
+                copia = laeta;
+            }
             si (_unitas(_miscere(sors, II, semen)) >= copia)
             {
                 perge;
@@ -334,7 +356,8 @@ _percurrere (
             _caespitem(o, x, z, h,
                 (0.65f + 0.7f * _strepitus(x / UNDA_VIGORIS,
                     z / UNDA_VIGORIS, semen + XI))
-                    * (0.5f + 0.5f * (copia > 1.0f ? 1.0f : copia)),
+                    * (0.5f + 0.5f * (copia > 1.0f ? 1.0f : copia))
+                    * (1.0f + 0.9f * laeta),
                 _miscere(sors, III, semen));
         }
     }
@@ -360,6 +383,7 @@ gramen_tesseram_struere (
               f32* larvae;
               i32  vertices;
               i32  rarae;     /* passus larvarum in angulis */
+              b32  formae = FALSUM;
               i32  ix;
               i32  i_z;
 
@@ -399,6 +423,44 @@ gramen_tesseram_struere (
     si (!anguli || !larvae)
     {
         redde NIHIL;
+    }
+    {
+        i32 q;
+
+        per (q = ZEPHYRUM; q < TERRENUM_FORMAE_MAXIMAE; q++)
+        {
+            si (   regio->formae[q].altitudo
+                && regio->formae[q].luxuria > 0.0f)
+            {
+                formae = VERUM;
+            }
+        }
+    }
+    si (formae)
+    {
+        f32* laetae = (f32*)piscina_allocare(piscina,
+            (memoriae_index)(o.n + I) * (o.n + I) * magnitudo(f32));
+        b32 ulla = FALSUM;
+
+        si (!laetae)
+        {
+            redde NIHIL;
+        }
+        per (i_z = ZEPHYRUM; i_z <= o.n; i_z++)
+        {
+            per (ix = ZEPHYRUM; ix <= o.n; ix++)
+            {
+                f32 l = terrenum_formae_luxuria(regio,
+                    x0 + (f32)ix * o.passus, z0 + (f32)i_z * o.passus);
+
+                laetae[(memoriae_index)i_z * (o.n + I) + ix] = l;
+                si (l > 0.0f)
+                {
+                    ulla = VERUM;
+                }
+            }
+        }
+        o.laetae = ulla ? laetae : NIHIL;
     }
     rarae = o.n % LARVAE_PASSUS == ZEPHYRUM ? LARVAE_PASSUS : I;
     per (i_z = ZEPHYRUM; i_z <= o.n; i_z++)

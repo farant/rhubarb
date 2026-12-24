@@ -202,6 +202,22 @@ nomen structura {
     /* res terrae nec intra hunc radium a centro (area operis: plantae
      * eius propriae sunt); 0: nulla area */
                       f32 area_rerum;
+    /* AREA DESERTA (castella-spec C24): aetas operis relicti, 0 ..
+     * XVI. Supra 0 arbores in aream REDEUNT, aetate: primo betula et
+     * pinus (lucem et solum nudum amant), ab aetate VIII acer et
+     * picea; quo vetustior area, eo plures et maiores. Non propius
+     * operi quam 'spatium_areae', nec intra 'via_radius' a puncto
+     * (via_x, via_z) formae (porta: via pateat). Saxa et flores in
+     * aream non redeunt. */
+                      f32 aetas_areae;
+                      f32 spatium_areae;
+                      f32 via_x;
+                      f32 via_z;
+                      f32 via_radius;
+    /* FASCIA LAETA: intra hoc spatium ab opere gramen altius,
+     * densius, viridius (calx ex caemento solum acidum dulcat); 0:
+     * nulla */
+                      f32 luxuria;
 } TerrenumForma;
 
 /* Altitudines et colores per minores ORDINE miscentur (posterior
@@ -311,6 +327,15 @@ terrenum_forma_loci (
  * per marginem; 0 si forma nulla */
 f32
 terrenum_formae_pondus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* fascia laeta formae positae in puncto: I ad pedem operis, leniter
+ * in 0 ad 'luxuria' ab eo; 0 intra opus, extra fasciam, aut forma
+ * sine 'spatium' vel sine 'luxuria' */
+f32
+terrenum_formae_luxuria (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

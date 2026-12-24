@@ -759,6 +759,27 @@ terrenum_formae_spatium (
 }
 
 f32
+terrenum_formae_luxuria (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans TerrenumForma* f = terrenum_forma_loci(regio, x, z, NIHIL);
+                       f32  d;
+
+    si (!f || !f->spatium || !(f->luxuria > 0.0f))
+    {
+        redde 0.0f;
+    }
+    d = f->spatium(f->datum, x - f->x, z - f->z);
+    si (d < 0.0f || d >= f->luxuria)
+    {
+        redde 0.0f;
+    }
+    redde 1.0f - _gradus_lenis(0.0f, 1.0f, d / f->luxuria);
+}
+
+f32
 terrenum_altitudo (
     constans TerrenumRegio* regio,
                        f32  x,
@@ -1022,6 +1043,76 @@ _praeruptum (
     redde terrenum_clivus(regio, x, z) >= 0.75f * TERRENUM_RUPIS_CLIVUS;
 }
 
+/* arbor areae desertae (castella-spec C24): quaeque cella annum ortus
+ * sui habet (aetas III .. XVI operis); arbor adest si opus vetustius
+ * est. Ante aetatem VIII ortae betulae et pini sunt, postea aceres et
+ * piceae. */
+#define AREAE_COPIA 0.045f
+
+interior b32
+_arbor_areae (
+      constans TerrenumRegio* regio,
+      constans TerrenumForma* posita,
+    constans TerrenumFormula* f,
+                         i32  h,
+                         f32  x,
+                         f32  z,
+                         f32  y,
+                         f32  d,
+                 TerrenumRes* res)
+{
+    f32 ortus;
+    f32 vita;
+    f32 sors;
+    f32 v_x;
+    f32 v_z;
+
+    si (   !(posita->aetas_areae > 0.0f)
+        || d < posita->spatium_areae
+        || y < regio->aqua + 0.5f)
+    {
+        redde FALSUM;
+    }
+    v_x = x - posita->x - posita->via_x;
+    v_z = z - posita->z - posita->via_z;
+    si (v_x * v_x + v_z * v_z
+        < posita->via_radius * posita->via_radius)
+    {
+        redde FALSUM;
+    }
+    si (_unitas(_miscere(h, XIV, XV)) >= AREAE_COPIA)
+    {
+        redde FALSUM;
+    }
+    ortus  = 3.0f + 13.0f * _unitas(_miscere(h, XV, XVI));
+    vita   = posita->aetas_areae - ortus;
+    si (vita <= 0.0f || _praeruptum(regio, x, z))
+    {
+        redde FALSUM;
+    }
+    sors        = _unitas(_miscere(h, XVI, XVII));
+    res->genus  = TERRENUM_RES_ARBOR;
+    si (ortus < 8.0f)
+    {
+        res->arbor = sors < 0.55f ? TERRENUM_ARBOR_LATA
+            : TERRENUM_ARBOR_PINUS;
+    }
+    alioquin
+    {
+        res->arbor = sors < 0.45f ? TERRENUM_ARBOR_ACER
+            : (sors < 0.75f ? TERRENUM_ARBOR_PICEA
+                : TERRENUM_ARBOR_LATA);
+    }
+    /* iuvenes: parvae, et formae iuvenum generatoris */
+    res->aetas     = vita >= 13.0f ? 0.45f : 0.45f * vita / 13.0f;
+    res->apertura  = 1.0f;
+    res->scala     = (0.40f + 0.60f * (vita >= 8.0f ? 1.0f
+        : vita / 8.0f))
+        * (0.8f + 0.4f * _unitas(_miscere(h, XVII, XVIII)))
+        * f->scala_arborum;
+    redde VERUM;
+}
+
 b32
 terrenum_res_cellae (
     constans TerrenumRegio* regio,
@@ -1054,21 +1145,24 @@ terrenum_res_cellae (
     f = _formula_loci(regio, x, z);
     y = terrenum_altitudo(regio, x, z);
 
-    /* forma posita: nihil in opere nec iuxta, nec in area eius */
+    /* forma posita: nihil in opere nec iuxta; in area eius solae
+     * arbores areae desertae */
     posita = terrenum_forma_loci(regio, x, z, NIHIL);
-    si (   posita && posita->spatium
-        && posita->spatium(posita->datum, x - posita->x, z - posita->z)
-            < posita->spatium_rerum)
-    {
-        redde FALSUM;
-    }
-    si (posita && posita->area_rerum > 0.0f)
+    si (posita)
     {
         f32 a_x = x - posita->x;
         f32 a_z = z - posita->z;
+        b32 intra  = posita->area_rerum > 0.0f
+            && a_x * a_x + a_z * a_z < posita->area_rerum
+                * posita->area_rerum;
+        f32 d      = posita->spatium
+            ? posita->spatium(posita->datum, a_x, a_z) : 1.0e9f;
 
-        si (a_x * a_x + a_z * a_z < posita->area_rerum
-            * posita->area_rerum)
+        si (intra)
+        {
+            redde _arbor_areae(regio, posita, f, h, x, z, y, d, res);
+        }
+        si (d < posita->spatium_rerum)
         {
             redde FALSUM;
         }
@@ -1292,4 +1386,19 @@ terrenum_color_altitudinis (
     _colorem_miscere(rgb, col.siccum, (a - 11.0f) / 5.0f);
     _colorem_miscere(rgb, col.saxum, (a - 17.0f) / 4.0f);
     _colorem_miscere(rgb, col.saxum, (clivus - 0.65f) / 0.35f);
+    /* fascia laeta ad pedem operis: viridior et saturior */
+    si (posita && posita->luxuria > 0.0f)
+    {
+        f32 l = terrenum_formae_luxuria(regio, x, z);
+
+        si (l > 0.0f)
+        {
+            f32 laeta[III];
+
+            laeta[ZEPHYRUM]  = col.gramen[ZEPHYRUM] * 0.62f;
+            laeta[I]         = col.gramen[I] * 0.92f;
+            laeta[II]        = col.gramen[II] * 0.55f;
+            _colorem_miscere(rgb, laeta, 0.75f * l);
+        }
+    }
 }

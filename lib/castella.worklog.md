@@ -401,3 +401,91 @@ Tests: `rupes` section of `probatio_castella_terra.c` rewritten (it
 asserted the old rule). 5 breakages: 4 caught; the fifth (bare-height
 lookup also outside a landform) gives the same colour, since the
 weight there is zero, and only costs time.
+
+## 2026-12-24 — step 7 part 1 (first half): yard trees, lush strip
+
+Fran: "yes, that sounds great lets start on part 1".
+
+YARD TREES. `TerrenumForma` gained `aetas_areae`, `spatium_areae`,
+`via_x/z/radius`. Inside `area_rerum` nothing grew before; now, when
+`aetas_areae` > 0, each terrain cell has a "year it sprouted" (3..16)
+and carries a tree only if the ruin is older (`_arbor_areae` in
+`lib/terrenum.c`). Sprouted before 8: birch or pine; later: maple,
+spruce, some birch. Young ones are smaller and use the generators'
+young shapes (tree age at most 0.45). Not within `spatium_areae`
+(castles 4.5) of masonry nor `via_radius` (7) of the gate. Rocks and
+flowers do not return to a yard. Density constant `AREAE_COPIA`
+0.045 per 2.5-unit cell: about 20 trees in a ring castle at age 16.
+`castella_terra_formam_parare` sets everything except the age; the
+two callers set `aetas_areae` themselves.
+
+LUSH STRIP. `TerrenumForma.luxuria` (castles 3 units):
+`terrenum_formae_luxuria` is 1 at the wall foot falling to 0. Ground
+colour is pulled toward a darker, greener grass colour; the chunk
+grass is denser and up to 1.9 times taller there. No new model, so
+wind and season tint apply. Where rubble heaps lie at the foot (most
+of a watchtower) the strip is under them and does not show.
+
+COST (Windows, test process, 16 chunks round a ring castle): grass
+build 122 ms without the strip, 274 ms asking the wall distance per
+tuft, 133 ms after moving the lookup to the 1-unit grid corners.
+Ground colour over the same area: 576 -> 720 ms per 262,144 points
+(the wall-distance call per point); not reduced.
+
+SEEN in the walker: yard trees (a young pine, two broadleaf saplings)
+in the ring castle at 750,-202; the strip at one wall foot, summer
+and autumn. Yard ground in part of that castle is pale grey: that is
+the natural colour band of that hill, not a castle rule.
+
+Mistake to avoid: I rebuilt and ran the walker while Fran's was open
+(the check printed a running process and I did not stop).
+
+Tests: section `area` in `probatio_castella_terra.c`. 11 breakages,
+10 caught (2 after tightening); "age 0 check dropped" is equivalent
+(no tree is ever older than a ruin of age 0).
+
+Not done in this half: wall-top turf and ferns (a blade model per
+site), cost of ground colour, pictures of spur/crag yards.
+
+## 2026-12-24 — step 7 part 1 (second half): wall-top turf and ferns
+
+New library `castella_herbae`: one model per site with tufts and
+ferns on "beds" (highest standing middle cell of a column, at least
+three rows below the column's original top, above ground), as the
+workbench's `growth.beds`. Up to two plants per bed, chance 0.7 times
+an age factor (0 before age 3, full from 8). Ferns where the outer
+face is turned from the sun and only for the second plant of a bed.
+Five triangles a plant; both materials tremble in the wind
+(`tremula` 1, not `ventosa`: that bends by height above the model's
+zero and would throw wall-top plants about) and take snow.
+
+DEPARTURE from the workbench: it knows how long each bed has lain
+open (it keeps every round's state); ours keeps only the present
+state, so the age factor is the ruin's age, the same for every bed.
+
+The site job (`castella_situs_statuas_struere`) appends the model as
+one more picture after the walls: `CastellaSitusStatuae.muri` is the
+wall count, `numerus` includes the herbs, arrays are
+`CASTELLA_SITUS_STATUAE_MAXIMAE`. No walk surface for it. The walker
+needed no change (it already passes every picture on).
+
+An intact ring wall still has a few beds (4 at seed 5): columns that
+end below the original top at openings. Same in the workbench.
+
+Season colour is NOT followed: the turf stays green in autumn while
+the ground grass yellows. Site models have no season hook yet.
+
+Tests: `probatio_castella_herbae.c` (3 sections) and the site suite.
+10 breakages, 9 caught; "first-age check dropped" is equivalent (the
+age factor is already 0 below age 3).
+
+## 2026-12-24 — wall-top turf: denser after the first pictures
+
+First walker pictures (ring castle, standing on the wall): two thin
+tufts on a whole stretch of wall top, hardly visible. Changed: up to
+SIX plants per bed (`CASTELLA_HERBAE_SORTES`), blades about twice as
+wide and a third taller. Ferns are still every second plant on shaded
+walls. Ring castle at seed 5, age 14: 192 beds, 635 tufts, 160 ferns,
+3,975 triangles (budget for all castle plants: about 15,000 a site).
+Second pictures: reads as rough grass along the broken top, summer
+and autumn. Not seen: ferns close up, winter, other castle kinds.

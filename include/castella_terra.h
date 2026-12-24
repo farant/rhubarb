@@ -36,6 +36,11 @@
  * iacent); gramen non in muro */
 #define CASTELLA_TERRA_SPATIUM_RERUM     10.0f
 #define CASTELLA_TERRA_SPATIUM_GRAMINIS  0.2f
+/* area deserta: arbores non propius muro; porta pateat; fascia
+ * laeta ad pedem muri (castella-spec C24) */
+#define CASTELLA_TERRA_SPATIUM_AREAE     4.5f
+#define CASTELLA_TERRA_VIA_PORTAE        7.0f
+#define CASTELLA_TERRA_LUXURIA           3.0f
 /* rupes vestita non propius muro (rudera ad pedem iacent) */
 #define CASTELLA_TERRA_SPATIUM_RUPIS     5.0f
 /* basis saltem tot unitates supra aquam regionis */
@@ -118,7 +123,9 @@ castella_terra_extremum (
     constans Castellum* castellum);
 
 /* formam positam castelli parare (radius = extremum +
- * CASTELLA_TERRA_ULTRA, margo, spatia rerum et graminis, area).
+ * CASTELLA_TERRA_ULTRA, margo, spatia rerum et graminis, area, via
+ * portae, fascia laeta). 'aetas_areae' 0 manet (area vacua): vocans
+ * aetatem ruinae ipse ponit ut arbores redeant.
  * Forma ad castellum monstrat: vivat quamdiu forma adhibetur */
 vacuum
 castella_terra_formam_parare (

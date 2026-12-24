@@ -183,8 +183,16 @@ castella_terra_formam_parare (
     forma->spatium_rerum     = CASTELLA_TERRA_SPATIUM_RERUM;
     forma->spatium_graminis  = CASTELLA_TERRA_SPATIUM_GRAMINIS;
     forma->spatium_rupis     = CASTELLA_TERRA_SPATIUM_RUPIS;
-    /* area intra muros: plantae castelli gradus VII sunt */
-    forma->area_rerum        = extremum;
+    /* area intra muros: arbores aetate redeunt (gradus VII) */
+    forma->area_rerum     = extremum;
+    forma->spatium_areae  = CASTELLA_TERRA_SPATIUM_AREAE;
+    forma->luxuria        = CASTELLA_TERRA_LUXURIA;
+    si (castellum->porta)
+    {
+        forma->via_x       = (f32)castellum->porta_x;
+        forma->via_z       = (f32)castellum->porta_z;
+        forma->via_radius  = CASTELLA_TERRA_VIA_PORTAE;
+    }
 }
 
 CastellaTerra*
@@ -286,5 +294,6 @@ castella_terra_ponere (
     }
     castella_terra_formam_parare(t->castellum, x, z, t->basis,
         &regio->formae[ZEPHYRUM]);
+    regio->formae[ZEPHYRUM].aetas_areae = (f32)praecepta->aetas;
     redde t;
 }

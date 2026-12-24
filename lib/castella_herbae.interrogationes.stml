@@ -1,0 +1,33 @@
+<interrogationes unitas="castella_herbae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the turf and ferns that grow on a ruined castle wall?
+    <responsum symbolum="castella_herbae_struere" via="include/castella_herbae.h">castella_herbae_struere
+      takes a castle whose walls have already been aged
+      (muri_aetatem_agere), the ruin's age and the site seed, and
+      returns one model in castle space; place it with the same
+      transform as the wall models. It returns NIHIL when nothing
+      grows (age under CASTELLA_HERBAE_AETAS_PRIMA, or no broken
+      tops).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>where on a wall does turf grow?
+    <responsum symbolum="castella_herbae_struere CastellaHerbaeNumeri" via="include/castella_herbae.h">on
+      beds: the highest standing middle cell of a wall column, when
+      the wall there is broken at least three rows below its original
+      top and stands above ground. Up to six plants per bed, by chance
+      and by age (full from age 8). Ferns only on walls whose outer
+      face is turned from the sun. CastellaHerbaeNumeri reports beds,
+      tufts, ferns and triangles.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>does castle wall turf follow the seasons or the wind?
+    <responsum symbolum="castella_herbae_struere" via="include/castella_herbae.h">wind
+      yes: both materials tremble (StatuaMateria.tremula) and take
+      snow. Season colour no: the two colours are fixed; only the
+      ground grass follows the season tint.</responsum>
+  </interrogatio>
+
+</interrogationes>

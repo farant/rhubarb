@@ -77,6 +77,7 @@ declare -a SOURCE_FILES=(
     "lib/carmen.c"
     "lib/carmina_infixum.c"
     "lib/castella.c"
+    "lib/castella_herbae.c"
     "lib/castella_materia.c"
     "lib/castella_situs.c"
     "lib/castella_statua.c"
