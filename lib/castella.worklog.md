@@ -229,3 +229,80 @@ first, 4 after tests were added. The crack tests are counts measured
 from the state seen in pictures (faces 2200, steps 62, lowered rim
 vertices 332 for tower seed 6 age 10; ring seed 3 age 10: 32,492
 triangles): they detect change, they do not prove closedness.
+
+## 2026-12-24 — step 6 part 1: site cells and terrain-fitted siting
+
+Fran: "i think the terrain fitted siting sounds great" (to: per cell,
+look at the bare ground and pick the spot and castle kind that suits
+it, then lay a smaller landform on top).
+
+New library `lib/castella_situs.c`. Cells of 512 units; one site or
+none per cell, wholly inside it.
+
+THE FIT. A 33 x 33 grid of bare heights is taken per cell (1,089
+height calls, the only ones). For each of the five kinds, six seeds
+and 64 spots, 25 sample points compare the bare ground with the
+kind's landform set at its best level. The measure ("discrepantia")
+is the mean absolute difference divided by the landform's own mean
+deviation from flat: 1.0 on a flat plain for every kind, 0 where a
+natural hill already has the shape. First try divided by the
+landform's height, which let the tallest kind (crag) win nearly
+everywhere. The castle SEED is part of the search because the seed
+sets the landform's gentle side and outline: the fit in effect turns
+the castle to face the way the land does. Water: no sample point may
+be under water, except the shore fort, which needs 3 to 14 of 25
+under and sets its base so the landform's water level is the
+region's.
+
+Numbers (seed 7, 100 cells): about 1.4 ms per cell to search;
+threshold 0.58 gives 33 sites in the pine country (roughly 6 ring, 6
+spur, 8 crag, 13 watch, the odd shore fort) and about 18 shore forts
+in the marsh, where nothing else fits. Kind weights: shore 0.56, spur
+1.1, times 0.85 to 1.15 by cell. `pars` (share of cells tried) is
+1.0: the land alone decides.
+
+The landform is narrower than step 4's single castle: 12 units past
+the furthest wall (was 30), then a 40-unit margin back to bare
+ground. Narrowing changed which sites win and needed the threshold
+retuned (0.72 gave 28 of 100 at 30 units, 89 of 100 at 12).
+
+SEVERAL LANDFORMS. `TerrenumRegio.forma` became `formae[8]`; an empty
+slot is skipped; they must not overlap, the first with weight wins
+(`terrenum_forma_loci`). Eight because the loaded window (about 350
+units) touches at most four cells, and the cannon view loads chunks
+round a second point.
+
+WHO SEES THEM (spec C16, "the change most likely to go wrong").
+Every height asker reads some copy of the region: the chunk store's
+(`terrenum_tesserae_formas_ponere`, new), the walker's copies for
+sheep and for sound, and the snapshot each worker job takes. The
+walker's `_situs_curare` rewrites the first three whenever the set
+of nearby cells changes (0 to 2 ms). Chunks already built are not
+rebuilt: a site never leaves its cell and the window is smaller than
+a cell, so a site is always present before any chunk it touches is
+built. Sites that drop out are kept alive until the chunk store
+reports no jobs pending (jobs hold pointers into the castle plan),
+then freed.
+
+`castella_situs_struere` builds the plan and walls (no decay, no
+models) on the main thread when a cell comes into range. Not yet
+timed on its own; the whole site change measured 0 to 2 ms.
+
+Tools: `bin/terrenum ... -castella` marks sites on the map (wall
+lines in red; the first eight also shape the ground);
+`ambulator -castella 1` turns sites on (off by default until walls
+exist), `-ad-castellum` starts at the edge of the nearest site.
+
+Not done / known: no walls, models or jobs yet (part 2); the laid
+landform still replaces the ground inside its radius (a spur's low
+surround can cut a visible disc into high rock); cliff cladding is
+still off inside a site (part 3); the "site wholly inside its cell"
+rejection never fires with today's sizes (centre margin 130, largest
+reach about 117), so it is untested; `castella_situs_quaerere`
+clears the region's landforms before measuring although
+`terrenum_altitudo_nuda` ignores them anyway (breakage 3 below
+changes nothing). Site choice uses floats: a cell near the threshold
+may differ between machines, so tests assert properties, not places.
+
+Tests: `probatio_castella_situs.c` (new, six sections). 17 deliberate
+breakages, 16 caught, 1 without effect (above).

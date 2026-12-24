@@ -2010,6 +2010,19 @@ terrenum_tesserae_opera_locatas (
 }
 
 vacuum
+terrenum_tesserae_formas_ponere (
+          TerrenumTesserae* t,
+    constans TerrenumRegio* regio)
+{
+    si (t && regio)
+    {
+        /* opera pendentia copiam suam tenent: nihil exspectatur */
+        memcpy(t->mores.regio.formae, regio->formae,
+            magnitudo(t->mores.regio.formae));
+    }
+}
+
+vacuum
 terrenum_tesserae_dimissionem_ponere (
             TerrenumTesserae* t,
     TerrenumTesseraeDimissio  dimissio,

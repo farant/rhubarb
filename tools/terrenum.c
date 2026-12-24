@@ -4,6 +4,7 @@
  * Usus: terrenum -imago VIA [-semen N] [-latus U] [-pixela P]
  *                [-stratum color|altitudo|clivus|silva]
  *                [-sine-rebus] [-sine-lineis]
+ *                [-castella]
  *        terrenum -imago VIA -obliquus [-semen N] [-cx X] [-c_z Z]
  *                [-spatium U] [-gyrus G] [-declinatio G]
  *                [-passus U] [-pixela P] [-sine-rebus]
@@ -49,6 +50,8 @@
 #include "imago.h"
 #include "imago_png.h"
 #include "terrenum.h"
+#include "castella_situs.h"
+#include "muri.h"
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
 #include "chorda.h"
@@ -100,6 +103,7 @@ nomen structura {
                    f32  passus;       /* latus faciei soli */
                    b32  vestita;      /* rupes vestitae (moles) */
                    b32  sine_solo;    /* cum -vestita: solum omissum */
+                   b32  castella;     /* situs castellorum notati */
 } Optiones;
 
 nomen structura {
@@ -132,7 +136,7 @@ usum_imprimere (vacuum)
         "usus: terrenum -imago VIA [-semen N] [-latus U]"
         " [-pixela P]\n"
         "                [-stratum color|altitudo|clivus|silva]\n"
-        "                [-sine-rebus] [-sine-lineis]\n");
+        "                [-sine-rebus] [-sine-lineis] [-castella]\n");
     redde II;
 }
 
@@ -161,6 +165,11 @@ _optiones_legere (
         constans character* valor = k + I < argc ? argv[k + I]
             : NIHIL;
 
+        si (strcmp(argv[k], "-castella") == ZEPHYRUM)
+        {
+            o->castella = VERUM;
+            perge;
+        }
         si (strcmp(argv[k], "-sine-rebus") == ZEPHYRUM)
         {
             o->sine_rebus = VERUM;
@@ -505,20 +514,24 @@ _pingere (
     TerrenumColores  col;
               Imago  imago;
                 f32* altitudines;
-                i32  n           = o->pixela;
-                f32  passus      = o->latus / (f32)n;
-                f32  minima      = 1.0e9f;
-                f32  maxima      = -1.0e9f;
-                i32  aquae       = ZEPHYRUM;
-                i32  arbores     = ZEPHYRUM;
-                i32  saxa        = ZEPHYRUM;
-                i32  harundines  = ZEPHYRUM;
-                i32  flores      = ZEPHYRUM;
-                i32  tegmen[TERRENUM_MINORES_MAXIMAE + I];
-                i32  specimina = ZEPHYRUM;
-                i32  q;
-                i32  x;
-                i32  y;
+    /* situs castellorum in tabula (-castella): primi formam humi in
+     * regionem ponunt, omnes notantur */
+ CastellaSitusLocus situs[LXIV];
+                s32 situum      = ZEPHYRUM;
+                i32 n           = o->pixela;
+                f32 passus      = o->latus / (f32)n;
+                f32 minima      = 1.0e9f;
+                f32 maxima      = -1.0e9f;
+                i32 aquae       = ZEPHYRUM;
+                i32 arbores     = ZEPHYRUM;
+                i32 saxa        = ZEPHYRUM;
+                i32 harundines  = ZEPHYRUM;
+                i32 flores      = ZEPHYRUM;
+                i32 tegmen[TERRENUM_MINORES_MAXIMAE + I];
+                i32 specimina = ZEPHYRUM;
+                i32 q;
+                i32 x;
+                i32 y;
 
     per (q = ZEPHYRUM; q <= TERRENUM_MINORES_MAXIMAE; q++)
     {
@@ -534,6 +547,32 @@ _pingere (
     si (!imago.pixela || !altitudines)
     {
         redde FALSUM;
+    }
+    si (o->castella)
+    {
+        TerrenumRegio nuda = regio;
+                  s32 a;
+                  s32 b;
+                  s32 a1;
+                  s32 b1;
+
+        castella_situs_cellam(o->latus - 1.0f, o->latus - 1.0f, &a1,
+            &b1);
+        per (b = ZEPHYRUM; b <= b1; b++)
+        {
+            per (a = ZEPHYRUM; a <= a1 && situum < LXIV; a++)
+            {
+                si (castella_situs_struere(piscina, &nuda, NIHIL, a, b,
+                    &situs[situum]))
+                {
+                    si (situum < TERRENUM_FORMAE_MAXIMAE)
+                    {
+                        regio.formae[situum] = situs[situum].forma;
+                    }
+                    situum++;
+                }
+            }
+        }
     }
 
     per (y = ZEPHYRUM; y < n + II; y++)
@@ -730,6 +769,39 @@ _pingere (
                 }
             }
         }
+    }
+
+    /* castella: via cuiusque muri punctis rubris, centrum disco */
+    per (q = ZEPHYRUM; (s32)q < situum; q++)
+    {
+        constans CastellaSitusLocus* l = &situs[q];
+                                s32  opus;
+                                s32  k;
+
+        per (opus = ZEPHYRUM; opus < l->castellum->opera_numerus;
+            opus++)
+        {
+            constans Murus* m = l->castellum->opera[opus].murus;
+
+            per (k = ZEPHYRUM; k < m->loci; k++)
+            {
+                constans MuriLocus* p = &m->locus[ZEPHYRUM][k];
+
+                _discum_pingere(&imago,
+                    (l->situs.x + (f32)p->x) / passus,
+                    (l->situs.z + (f32)p->z) / passus,
+                    0.6f / passus + 0.9f,
+                    _tinctura(214.0f, 48.0f, 40.0f),
+                    _tinctura(214.0f, 48.0f, 40.0f));
+            }
+        }
+        printf("castellum %s  cella %d,%d  centrum %.0f,%.0f  basis"
+            " %.1f  aetas %d  discrepantia %.2f  radius %.0f%s\n",
+            castella_genus_titulus(l->situs.genus), l->situs.cella_x,
+            l->situs.cella_z, (f64)l->situs.x, (f64)l->situs.z,
+            (f64)l->situs.basis, l->situs.aetas,
+            (f64)l->situs.discrepantia, (f64)l->forma.radius,
+            (s32)q < TERRENUM_FORMAE_MAXIMAE ? "" : "  (sine forma)");
     }
 
     si (!imago_png_scribere(&imago, o->via, piscina).successus)

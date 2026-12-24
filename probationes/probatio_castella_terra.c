@@ -127,12 +127,12 @@ _sectio_forma (
     CREDO_VERUM(terrenum_formae_pondus(&r, 0.0f, 0.0f) == 0.0f);
     CREDO_VERUM(terrenum_formae_spatium(&r, 0.0f, 0.0f) > 1.0e8f);
 
-    r.forma.altitudo  = _tabula;
-    r.forma.x         = SITUS_X;
-    r.forma.z         = SITUS_Z;
-    r.forma.radius    = 20.0f;
-    r.forma.margo     = 10.0f;
-    r.forma.basis     = 100.0f;
+    r.formae[ZEPHYRUM].altitudo  = _tabula;
+    r.formae[ZEPHYRUM].x         = SITUS_X;
+    r.formae[ZEPHYRUM].z         = SITUS_Z;
+    r.formae[ZEPHYRUM].radius    = 20.0f;
+    r.formae[ZEPHYRUM].margo     = 10.0f;
+    r.formae[ZEPHYRUM].basis     = 100.0f;
 
     CREDO_GRADUS("intra radium: basis + forma; pondus I");
     CREDO_F32_PROXIMUS(terrenum_altitudo(&r, SITUS_X, SITUS_Z),
@@ -174,7 +174,7 @@ _sectio_forma (
         < 0.6f);
 
     CREDO_GRADUS("spatium: vocatio in spatio formae, extra nihil");
-    r.forma.spatium = _circulus;
+    r.formae[ZEPHYRUM].spatium = _circulus;
     CREDO_F32_PROXIMUS(terrenum_formae_spatium(&r, SITUS_X + 5.0f,
         SITUS_Z), 3.0f, 0.001f);
     CREDO_VERUM(terrenum_formae_spatium(&r, SITUS_X, SITUS_Z) < 0.0f);
@@ -229,12 +229,13 @@ _sectio_res (
 
     (vacuum)c;
     /* forma plana in altitudine nuda centri: res nudae manent */
-    r.forma.altitudo  = _tabula;
-    r.forma.x         = SITUS_X;
-    r.forma.z         = SITUS_Z;
-    r.forma.radius    = 30.0f;
-    r.forma.margo     = 10.0f;
-    r.forma.basis     = terrenum_altitudo_nuda(&r, SITUS_X, SITUS_Z)
+    r.formae[ZEPHYRUM].altitudo  = _tabula;
+    r.formae[ZEPHYRUM].x         = SITUS_X;
+    r.formae[ZEPHYRUM].z         = SITUS_Z;
+    r.formae[ZEPHYRUM].radius    = 30.0f;
+    r.formae[ZEPHYRUM].margo     = 10.0f;
+    r.formae[ZEPHYRUM].basis     = terrenum_altitudo_nuda(&r, SITUS_X,
+        SITUS_Z)
         - 5.0f;
 
     CREDO_GRADUS("sine spatio et area: res in forma nascuntur");
@@ -243,29 +244,29 @@ _sectio_res (
     CREDO_VERUM(intra_nuda > II);
 
     CREDO_GRADUS("spatium_rerum: nihil propius operi");
-    r.forma.spatium        = _circulus;
-    r.forma.spatium_rerum  = 10.0f;
+    r.formae[ZEPHYRUM].spatium        = _circulus;
+    r.formae[ZEPHYRUM].spatium_rerum  = 10.0f;
     (vacuum)_res_numerare(&r, 12.0f, &intra);
     CREDO_AEQUALIS_S32(intra, ZEPHYRUM);
     (vacuum)_res_numerare(&r, 25.0f, &intra);
     CREDO_VERUM(intra > ZEPHYRUM);
 
     CREDO_GRADUS("area_rerum: nihil intra aream");
-    r.forma.spatium     = NIHIL;
-    r.forma.area_rerum  = 12.0f;
+    r.formae[ZEPHYRUM].spatium     = NIHIL;
+    r.formae[ZEPHYRUM].area_rerum  = 12.0f;
     (vacuum)_res_numerare(&r, 12.0f, &intra);
     CREDO_AEQUALIS_S32(intra, ZEPHYRUM);
-    r.forma.area_rerum  = 0.0f;
+    r.formae[ZEPHYRUM].area_rerum  = 0.0f;
     (vacuum)_res_numerare(&r, 12.0f, &intra);
     CREDO_AEQUALIS_S32(intra, intra_nuda);
 
     CREDO_GRADUS("spatium_graminis: gramen in opere non crescit");
-    r.forma.spatium           = _circulus;
-    r.forma.spatium_rerum     = 0.0f;
-    r.forma.spatium_graminis  = 0.5f;
+    r.formae[ZEPHYRUM].spatium           = _circulus;
+    r.formae[ZEPHYRUM].spatium_rerum     = 0.0f;
+    r.formae[ZEPHYRUM].spatium_graminis  = 0.5f;
     CREDO_VERUM(gramen_copia(&r, SITUS_X + 1.0f, SITUS_Z, 0.0f, 0.0f)
         == 0.0f);
-    r.forma.spatium_graminis  = -5.0f;
+    r.formae[ZEPHYRUM].spatium_graminis  = -5.0f;
     CREDO_VERUM(gramen_copia(&r, SITUS_X + 1.0f, SITUS_Z,
         terrenum_altitudo(&r, SITUS_X + 1.0f, SITUS_Z), 0.0f) > 0.0f);
 }
@@ -304,7 +305,7 @@ _sectio_ponere (
     p.rudera  = CI;
     CREDO_VERUM(castella_terra_ponere(c->piscina, &p, &r, 0.0f, 0.0f)
         == NIHIL);
-    CREDO_VERUM(r.forma.altitudo == NIHIL);
+    CREDO_VERUM(r.formae[ZEPHYRUM].altitudo == NIHIL);
     CREDO_VERUM(castella_terra_spatium(NIHIL, 0.0f, 0.0f) > 1.0e8f);
 
     CREDO_GRADUS("specula: opus unum, statuae ambae, forma posita");
@@ -323,15 +324,19 @@ _sectio_ponere (
         }
     }
     CREDO_AEQUALIS_S32(mali, ZEPHYRUM);
-    CREDO_VERUM(r.forma.altitudo != NIHIL && r.forma.spatium != NIHIL);
-    CREDO_VERUM(r.forma.datum == t->castellum);
-    CREDO_VERUM(r.forma.x == SITUS_X && r.forma.z == SITUS_Z);
-    CREDO_VERUM(r.forma.basis == t->basis);
+    CREDO_VERUM(r.formae[ZEPHYRUM].altitudo != NIHIL
+        && r.formae[ZEPHYRUM].spatium != NIHIL);
+    CREDO_VERUM(r.formae[ZEPHYRUM].datum == t->castellum);
+    CREDO_VERUM(r.formae[ZEPHYRUM].x == SITUS_X
+        && r.formae[ZEPHYRUM].z == SITUS_Z);
+    CREDO_VERUM(r.formae[ZEPHYRUM].basis == t->basis);
     CREDO_VERUM(t->extremum > 3.0f && t->extremum < 20.0f);
-    CREDO_F32_PROXIMUS(r.forma.radius,
+    CREDO_F32_PROXIMUS(r.formae[ZEPHYRUM].radius,
         t->extremum + CASTELLA_TERRA_ULTRA, 0.001f);
-    CREDO_F32_PROXIMUS(r.forma.area_rerum, t->extremum, 0.001f);
-    CREDO_VERUM(r.forma.spatium_rerum == CASTELLA_TERRA_SPATIUM_RERUM);
+    CREDO_F32_PROXIMUS(r.formae[ZEPHYRUM].area_rerum, t->extremum,
+        0.001f);
+    CREDO_VERUM(r.formae[ZEPHYRUM].spatium_rerum
+        == CASTELLA_TERRA_SPATIUM_RERUM);
 
     CREDO_GRADUS("basis: altitudo nuda centri, non infra aquam");
     {
@@ -553,12 +558,12 @@ _sectio_rupes (
     TerrenumMolesReticulum reticulum;
 
     /* tessera tota intra radium formae iacet */
-    r.forma.altitudo  = _conus;
-    r.forma.x         = SITUS_X;
-    r.forma.z         = SITUS_Z;
-    r.forma.radius    = 24.0f;
-    r.forma.margo     = 10.0f;
-    r.forma.basis     = 0.0f;
+    r.formae[ZEPHYRUM].altitudo  = _conus;
+    r.formae[ZEPHYRUM].x         = SITUS_X;
+    r.formae[ZEPHYRUM].z         = SITUS_Z;
+    r.formae[ZEPHYRUM].radius    = 24.0f;
+    r.formae[ZEPHYRUM].margo     = 10.0f;
+    r.formae[ZEPHYRUM].basis     = 0.0f;
 
     CREDO_GRADUS("forma ardua: praerupta est, sed rupes non vestitur");
     CREDO_VERUM(terrenum_clivus(&r, SITUS_X + 8.0f, SITUS_Z)

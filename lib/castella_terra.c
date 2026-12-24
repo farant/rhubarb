@@ -149,6 +149,43 @@ _statua (
     redde statua_structor_finire(s);
 }
 
+f32
+castella_terra_extremum (
+    constans Castellum* castellum)
+{
+    redde castellum ? _extremum(castellum) : 0.0f;
+}
+
+vacuum
+castella_terra_formam_parare (
+    constans Castellum* castellum,
+                   f32  x,
+                   f32  z,
+                   f32  basis,
+         TerrenumForma* forma)
+{
+    f32 extremum;
+
+    si (!castellum || !forma)
+    {
+        redde;
+    }
+    extremum = _extremum(castellum);
+    memset(forma, ZEPHYRUM, magnitudo(*forma));
+    forma->altitudo          = _formae_altitudo;
+    forma->spatium           = _formae_spatium;
+    forma->datum             = castellum;
+    forma->x                 = x;
+    forma->z                 = z;
+    forma->radius            = extremum + CASTELLA_TERRA_ULTRA;
+    forma->margo             = CASTELLA_TERRA_MARGO;
+    forma->basis             = basis;
+    forma->spatium_rerum     = CASTELLA_TERRA_SPATIUM_RERUM;
+    forma->spatium_graminis  = CASTELLA_TERRA_SPATIUM_GRAMINIS;
+    /* area intra muros: plantae castelli gradus VII sunt */
+    forma->area_rerum        = extremum;
+}
+
 CastellaTerra*
 castella_terra_ponere (
                             Piscina* piscina,
@@ -207,7 +244,7 @@ castella_terra_ponere (
     t->margo     = CASTELLA_TERRA_MARGO;
     /* basis ex terra NUDA: forma prior regionis non valet */
     nuda = *regio;
-    memset(&nuda.forma, ZEPHYRUM, magnitudo(nuda.forma));
+    memset(nuda.formae, ZEPHYRUM, magnitudo(nuda.formae));
     t->basis = terrenum_altitudo_nuda(&nuda, x, z);
     si (t->basis < regio->aqua + CASTELLA_TERRA_SUPRA_AQUAM)
     {
@@ -222,17 +259,7 @@ castella_terra_ponere (
         t->gressus[i]   = _statua(piscina, praecepta, t->castellum, i,
             VERUM);
     }
-    regio->forma.altitudo          = _formae_altitudo;
-    regio->forma.spatium           = _formae_spatium;
-    regio->forma.datum             = t->castellum;
-    regio->forma.x                 = x;
-    regio->forma.z                 = z;
-    regio->forma.radius            = t->radius;
-    regio->forma.margo             = t->margo;
-    regio->forma.basis             = t->basis;
-    regio->forma.spatium_rerum     = CASTELLA_TERRA_SPATIUM_RERUM;
-    regio->forma.spatium_graminis  = CASTELLA_TERRA_SPATIUM_GRAMINIS;
-    /* area intra muros: plantae castelli gradus VII sunt */
-    regio->forma.area_rerum        = t->extremum;
+    castella_terra_formam_parare(t->castellum, x, z, t->basis,
+        &regio->formae[ZEPHYRUM]);
     redde t;
 }

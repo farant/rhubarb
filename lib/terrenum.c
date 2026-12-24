@@ -450,7 +450,7 @@ terrenum_regio (
     r.sine_plano_aquae  = FALSUM;
     r.sine_saxis        = FALSUM;
     r.arbores_omissae   = ZEPHYRUM;
-    memset(&r.forma, ZEPHYRUM, magnitudo(r.forma));
+    memset(r.formae, ZEPHYRUM, magnitudo(r.formae));
     si (plaga == TERRENUM_PLAGA_PALUS)
     {
         r.aqua     = -0.3f;
@@ -673,16 +673,16 @@ terrenum_altitudo_nuda (
     redde h;
 }
 
-f32
-terrenum_formae_pondus (
-    constans TerrenumRegio* regio,
+/* pondus formae unius in puncto */
+interior f32
+_formae_pondus (
+    constans TerrenumForma* f,
                        f32  x,
                        f32  z)
 {
-    constans TerrenumForma* f = &regio->forma;
-                       f32  d_x;
-                       f32  d_z;
-                       f32  d;
+    f32 d_x;
+    f32 d_z;
+    f32 d;
 
     si (!f->altitudo)
     {
@@ -702,16 +702,56 @@ terrenum_formae_pondus (
     redde 1.0f - _gradus_lenis(0.0f, 1.0f, (d - f->radius) / f->margo);
 }
 
+constans TerrenumForma*
+terrenum_forma_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32* pondus)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_FORMAE_MAXIMAE; k++)
+    {
+        f32 w = _formae_pondus(&regio->formae[k], x, z);
+
+        si (w > 0.0f)
+        {
+            si (pondus)
+            {
+                *pondus = w;
+            }
+            redde &regio->formae[k];
+        }
+    }
+    si (pondus)
+    {
+        *pondus = 0.0f;
+    }
+    redde NIHIL;
+}
+
+f32
+terrenum_formae_pondus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 w;
+
+    (vacuum)terrenum_forma_loci(regio, x, z, &w);
+    redde w;
+}
+
 f32
 terrenum_formae_spatium (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
 {
-    constans TerrenumForma* f = &regio->forma;
+    constans TerrenumForma* f = terrenum_forma_loci(regio, x, z, NIHIL);
 
-    si (   !f->altitudo || !f->spatium
-        || terrenum_formae_pondus(regio, x, z) <= 0.0f)
+    si (!f || !f->spatium)
     {
         redde 1.0e9f;
     }
@@ -724,15 +764,15 @@ terrenum_altitudo (
                        f32  x,
                        f32  z)
 {
-    f32 w = terrenum_formae_pondus(regio, x, z);
-    f32 forma;
+                       f32  w;
+    constans TerrenumForma* f = terrenum_forma_loci(regio, x, z, &w);
+                       f32  forma;
 
-    si (w <= 0.0f)
+    si (!f)
     {
         redde terrenum_altitudo_nuda(regio, x, z);
     }
-    forma = regio->forma.basis + regio->forma.altitudo(
-        regio->forma.datum, x - regio->forma.x, z - regio->forma.z);
+    forma = f->basis + f->altitudo(f->datum, x - f->x, z - f->z);
     si (w >= 1.0f)
     {
         redde forma;
@@ -1001,6 +1041,7 @@ terrenum_res_cellae (
     f32 saxa;
 
     constans TerrenumFormula* f;
+      constans TerrenumForma* posita;
 
     res->genus     = TERRENUM_RES_NULLA;
     res->x         = x;
@@ -1014,19 +1055,20 @@ terrenum_res_cellae (
     y = terrenum_altitudo(regio, x, z);
 
     /* forma posita: nihil in opere nec iuxta, nec in area eius */
-    si (   regio->forma.spatium
-        && terrenum_formae_spatium(regio, x, z)
-            < regio->forma.spatium_rerum)
+    posita = terrenum_forma_loci(regio, x, z, NIHIL);
+    si (   posita && posita->spatium
+        && posita->spatium(posita->datum, x - posita->x, z - posita->z)
+            < posita->spatium_rerum)
     {
         redde FALSUM;
     }
-    si (regio->forma.altitudo && regio->forma.area_rerum > 0.0f)
+    si (posita && posita->area_rerum > 0.0f)
     {
-        f32 a_x = x - regio->forma.x;
-        f32 a_z = z - regio->forma.z;
+        f32 a_x = x - posita->x;
+        f32 a_z = z - posita->z;
 
-        si (a_x * a_x + a_z * a_z < regio->forma.area_rerum
-            * regio->forma.area_rerum)
+        si (a_x * a_x + a_z * a_z < posita->area_rerum
+            * posita->area_rerum)
         {
             redde FALSUM;
         }

@@ -179,6 +179,8 @@ nomen structura {
  * Vocationes PURAE sint (idem datum, idem responsum) et datum non
  * mutetur dum regio vivit: regio in operarios TRANSCRIBITUR et
  * datum inter fila communicatur. */
+#define TERRENUM_FORMAE_MAXIMAE VIII
+
 nomen f32 (*TerrenumFormaAltitudo) (
     constans vacuum* datum,
                 f32  x,
@@ -222,8 +224,11 @@ nomen structura {
     TerrenumFormula formula;
                 i32 minorum_numerus;
       TerrenumMinor minores[TERRENUM_MINORES_MAXIMAE];
-    /* forma posita; vacua (altitudo NIHIL): terra nuda */
-      TerrenumForma forma;
+    /* formae positae (castella-spec C16: situs prope tesseram); locus
+     * vacuus (altitudo NIHIL) neglegitur. Formae inter se NON
+     * tegantur (radius + margo): in puncto prima cuius pondus > 0
+     * valet */
+      TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
 } TerrenumRegio;
 
 enumeratio {
@@ -290,6 +295,15 @@ terrenum_altitudo_nuda (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+/* forma posita quae punctum tenet (pondus > 0), aut NIHIL; pondus
+ * (aut NIHIL) scribitur */
+constans TerrenumForma*
+terrenum_forma_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32* pondus);
 
 /* pondus formae positae in puncto: 0 extra, I intra radium, leniter
  * per marginem; 0 si forma nulla */

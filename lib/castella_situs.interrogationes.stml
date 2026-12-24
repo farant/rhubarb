@@ -1,0 +1,34 @@
+<interrogationes unitas="castella_situs">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where is the nearest castle site to a point?
+    <responsum symbolum="castella_situs_cellam castella_situs_quaerere" via="include/castella_situs.h">castella_situs_cellam
+      gives the cell of the point; castella_situs_quaerere says whether
+      that cell has a site and where (pure: same region, same cell,
+      same answer). Walk outward ring by ring over neighbouring cells,
+      as tools/ambulator.c does for -ad-castellum.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do castle landforms get into the terrain as the player travels?
+    <responsum symbolum="castella_situs_index_curare castella_situs_index_formas" via="include/castella_situs.h">keep
+      one CastellaSitusIndex; each frame call
+      castella_situs_index_curare with the player's point (and a
+      second point if chunks load elsewhere). When it returns VERUM,
+      write the landforms into EVERY copy of the region with
+      castella_situs_index_formas and hand them to the chunk store
+      with terrenum_tesserae_formas_ponere. Call
+      castella_situs_index_purgare only while no chunk job is
+      pending.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does one cell have a castle and its neighbour none?
+    <responsum symbolum="castella_situs_quaerere" via="lib/castella_situs.c">the
+      land decides: every kind's landform is compared with the bare
+      ground at 64 spots, and a site is placed only where the best
+      match is under the threshold (CastellaSitusPraecepta.limen). A
+      flat plain scores 1.0 for every kind and gets nothing.</responsum>
+  </interrogatio>
+
+</interrogationes>

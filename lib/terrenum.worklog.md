@@ -724,3 +724,14 @@ the landform's weight is above 0. One landform per region for now.
 First user: `lib/castella_terra.c` (see `lib/castella.worklog.md`).
 `terrenum_tesserae` gained placed works (`..._opera_ponere`) for the
 same purpose.
+
+## 2026-12-24 — several laid landforms per region
+
+`TerrenumRegio.forma` is now `formae[TERRENUM_FORMAE_MAXIMAE]` (8),
+for castle sites in the endless ground (castella step 6). A slot with
+`altitudo == NIHIL` is empty. Landforms must not overlap; the first
+whose weight at the point is above zero applies
+(`terrenum_forma_loci`). Height, tree and rock placement, grass and
+cliff cladding all go through it. `terrenum_tesserae_formas_ponere`
+changes the chunk store's landforms after creation; chunks already
+built keep their ground. See lib/castella.worklog.md, same date.

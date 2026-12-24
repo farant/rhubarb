@@ -249,6 +249,20 @@ terrenum_tesserae_opera_locatas (
                           i32  capacitas);
 
 /* dimissio NIHIL: nemo audit */
+/*
+ * terrenum_tesserae_formas_ponere - FORMAS POSITAS regionis mutare
+ * (castella-spec C16: situs prope tesseras, dum ambulatur). Formae
+ * ex @regio transcribuntur; tesserae IAM structae non mutantur
+ * (vocans curet ut forma quae tesseram tangit ante eam structam
+ * adsit et eadem maneat). Opera pendentia copiam priorem tenent:
+ * data ad quae formae monstrant vivant dum
+ * terrenum_tesserae_numeri pendentia dicit.
+ */
+vacuum
+terrenum_tesserae_formas_ponere (
+          TerrenumTesserae* t,
+    constans TerrenumRegio* regio);
+
 vacuum
 terrenum_tesserae_dimissionem_ponere (
             TerrenumTesserae* t,

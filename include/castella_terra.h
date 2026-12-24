@@ -71,12 +71,12 @@ castella_terra_praecepta_ordinaria (
 /*
  * castella_terra_ponere - castellum struere et in regionem ponere
  *
- * @regio: forma posita eius SCRIBITUR (prior tollitur); basis ex
+ * @regio: forma posita PRIMA eius (formae[0]) SCRIBITUR; basis ex
  *         altitudine NUDA centri, non infra aquam regionis
  * @x, @z: centrum situs in mundo
  *
  * Quod redditur et omnia eius in piscina vivunt; regio ad ea
- * monstrat (forma.datum): piscina vivat quamdiu regio et
+ * monstrat (formae[0].datum): piscina vivat quamdiu regio et
  * transcriptiones eius.
  *
  * Redde: NIHIL si argumentum NIHIL, aetas aut lapis extra fines,
@@ -90,6 +90,22 @@ castella_terra_ponere (
                       TerrenumRegio* regio,
                                 f32  x,
                                 f32  z);
+
+/* murus longissime a centro (facies exterior); 0 si NIHIL */
+f32
+castella_terra_extremum (
+    constans Castellum* castellum);
+
+/* formam positam castelli parare (radius = extremum +
+ * CASTELLA_TERRA_ULTRA, margo, spatia rerum et graminis, area).
+ * Forma ad castellum monstrat: vivat quamdiu forma adhibetur */
+vacuum
+castella_terra_formam_parare (
+    constans Castellum* castellum,
+                   f32  x,
+                   f32  z,
+                   f32  basis,
+         TerrenumForma* forma);
 
 /* distantia a puncto (in spatio castelli) ad murum proximum;
  * negativa intra murum; numerus magnus si castellum NIHIL */

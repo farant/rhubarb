@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2032 questions in 480 units · quomodo 1075 · quid 293 · possumne 385 · cur 279</p>
+<p class="nota">2035 questions in 481 units · quomodo 1077 · quid 293 · possumne 385 · cur 280</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -74,6 +74,7 @@
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
+<li><a href="#castella_situs">castella_situs</a> <span class="nota">3</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -1204,6 +1205,17 @@
 <div class="responsum">the site keeps terrain trees and boulders ten units from masonry and out of the whole enclosure (TerrenumForma.area_rerum); the castle's own plants are a later step. Grass grows everywhere but in the masonry itself.<br><span class="nota">symbolum <code>CASTELLA_TERRA_SPATIUM_RERUM</code> · via <a href="../include/castella_terra.h"><code>include/castella_terra.h</code></a></span></div></li>
 <li id="castella-9"><span class="status">quomodo</span>how do I give castle walls stone textures instead of flat colours?
 <div class="responsum">call castella_materia_generare ONCE (pass the terrain's granite colour image and its tile size to quarry the stones from the local rock, or NIHIL for plain grey) and hand the result to castella_statua_materias_parare, or set CastellaTerraPraecepta.texturae. The images are shared, not copied: keep them alive as long as any wall model.<br><span class="nota">symbolum <code>castella_materia_generare</code> <code>castella_statua_materias_parare</code> · via <a href="../include/castella_materia.h"><code>include/castella_materia.h</code></a></span></div></li>
+</ol>
+
+<h2 id="castella_situs">castella_situs</h2>
+<p class="nota"><a href="../include/castella_situs.h"><code>include/castella_situs.h</code></a> · <a href="../lib/castella_situs.interrogationes.stml"><code>lib/castella_situs.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="castella_situs-1"><span class="status">quomodo</span>where is the nearest castle site to a point?
+<div class="responsum">castella_situs_cellam gives the cell of the point; castella_situs_quaerere says whether that cell has a site and where (pure: same region, same cell, same answer). Walk outward ring by ring over neighbouring cells, as tools/ambulator.c does for -ad-castellum.<br><span class="nota">symbolum <code>castella_situs_cellam</code> <code>castella_situs_quaerere</code> · via <a href="../include/castella_situs.h"><code>include/castella_situs.h</code></a></span></div></li>
+<li id="castella_situs-2"><span class="status">quomodo</span>how do castle landforms get into the terrain as the player travels?
+<div class="responsum">keep one CastellaSitusIndex; each frame call castella_situs_index_curare with the player's point (and a second point if chunks load elsewhere). When it returns VERUM, write the landforms into EVERY copy of the region with castella_situs_index_formas and hand them to the chunk store with terrenum_tesserae_formas_ponere. Call castella_situs_index_purgare only while no chunk job is pending.<br><span class="nota">symbolum <code>castella_situs_index_curare</code> <code>castella_situs_index_formas</code> · via <a href="../include/castella_situs.h"><code>include/castella_situs.h</code></a></span></div></li>
+<li id="castella_situs-3"><span class="status">cur</span>why does one cell have a castle and its neighbour none?
+<div class="responsum">the land decides: every kind's landform is compared with the bare ground at 64 spots, and a site is placed only where the best match is under the threshold (CastellaSitusPraecepta.limen). A flat plain scores 1.0 for every kind and gets nothing.<br><span class="nota">symbolum <code>castella_situs_quaerere</code> · via <a href="../lib/castella_situs.c"><code>lib/castella_situs.c</code></a></span></div></li>
 </ol>
 
 <h2 id="cellae">cellae</h2>
