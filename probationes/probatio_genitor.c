@@ -29,6 +29,7 @@
 #include "fixus.h"
 #include <math.h>
 #include "textura_genita.h"
+#include <stdio.h>
 #include <string.h>
 
 interior Piscina*
@@ -3477,6 +3478,156 @@ _sectio_ventus (
     piscina_destruere(piscina);
 }
 
+/* BETULA LUTEA: idem structor ac betula alba, species alia. In
+ * indice est; cortex aeneus (ruber supra caeruleum longe; alba fere
+ * grisea); coma latior quam albae eiusdem seminis et parametrorum;
+ * autumno flava; hieme nuda; truncus per annum idem; alba ipsa
+ * speciebus additis non mutata (materiae et cortex ut antea) */
+interior vacuum
+_sectio_betula_lutea (
+    CredoContextus* c)
+{
+    constans Genitor* lutea    = genitor_betula_lutea();
+    constans Genitor* alba     = genitor_betula();
+             Piscina* piscina  = _piscina();
+      GenitorPetitio  p;
+      GenitorPetitio  q;
+              Statua* aestas;
+              Statua* iterum;
+              Statua* hiems;
+              Statua* autumnus;
+              Statua* candida;
+              Statua* par_alba;
+              Statua* par_lutea;
+                 f32  imum;
+                 f32  radius_luteae;
+                 f32  radius_albae;
+                 i32  k;
+
+    (vacuum)c;
+    CREDO_VERUM (lutea != alba);
+    CREDO_VERUM (genitores_invenire("betula_lutea") == lutea);
+    CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(lutea),
+        (s32)genitor_parametra_numerus(alba));
+    /* claves eaedem eodem ordine */
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(alba); k++)
+    {
+        CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(lutea,
+            genitor_parametrum(alba, k)->titulus), (s32)k);
+    }
+    genitor_petitio_ordinaria(lutea, &p);
+    p.semen  = XI;
+    aestas   = genitor_gignere(lutea, &p, piscina);
+    iterum   = genitor_gignere(lutea, &p, piscina);
+    CREDO_NECESSE (aestas != NIHIL && iterum != NIHIL);
+    CREDO_VERUM (_statuae_aequales(aestas, iterum));
+    CREDO_AEQUALIS_S32 ((s32)aestas->materiarum, IV);
+    CREDO_AEQUALIS_S32 ((s32)aestas->texturarum, I);
+    CREDO_VERUM (_folia(aestas) > C);
+    CREDO_VERUM (aestas->indicum / III < MMM);
+    CREDO_VERUM (_imum(aestas) < 0.0f && _imum(aestas) > -0.5f);
+
+    CREDO_GRADUS ("cortex aeneus, albae griseus");
+    genitor_petitio_ordinaria(alba, &q);
+    q.semen = XI;
+    candida = genitor_gignere(alba, &q, piscina);
+    CREDO_NECESSE (candida != NIHIL);
+    imprimere("    cortex luteae %.0f %.0f %.0f, albae %.0f %.0f %.0f\n",
+        (f64)_media_texturae(aestas, ZEPHYRUM),
+        (f64)_media_texturae(aestas, I),
+        (f64)_media_texturae(aestas, II),
+        (f64)_media_texturae(candida, ZEPHYRUM),
+        (f64)_media_texturae(candida, I),
+        (f64)_media_texturae(candida, II));
+    CREDO_VERUM (_media_texturae(aestas, ZEPHYRUM)
+        > _media_texturae(aestas, II) + 40.0f);
+    CREDO_VERUM (_media_texturae(aestas, ZEPHYRUM)
+        > _media_texturae(aestas, I) + 10.0f);
+    CREDO_VERUM (_media_texturae(candida, ZEPHYRUM)
+        < _media_texturae(candida, II) + 25.0f);
+    /* alba ut antea: quattuor materiae, rami obscuri */
+    CREDO_AEQUALIS_S32 ((s32)candida->materiarum, IV);
+    CREDO_VERUM (candida->materiae[VIRGAE].color[ZEPHYRUM]
+        < aestas->materiae[VIRGAE].color[ZEPHYRUM]);
+
+    CREDO_GRADUS ("coma latior parametris eisdem");
+    /* valores albae ordinarii utrique dati: species sola differt */
+    par_alba   = candida;
+    q.semen    = XI;
+    par_lutea  = genitor_gignere(lutea, &q, piscina);
+    CREDO_NECESSE (par_lutea != NIHIL);
+    _fines_foliorum(par_alba, &imum, &radius_albae);
+    _fines_foliorum(par_lutea, &imum, &radius_luteae);
+    imprimere("    radius comae: luteae %.2f, albae %.2f\n",
+        (f64)radius_luteae, (f64)radius_albae);
+    CREDO_VERUM (radius_luteae > radius_albae * 1.08f);
+    /* pes validior: eodem radio petito truncus imus latior */
+    CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(par_lutea, CORTEX),
+        (s32)_triangula_materiae(par_alba, CORTEX));
+    CREDO_FALSUM (memcmp(par_lutea->positiones, par_alba->positiones,
+        (memoriae_index)_triangula_materiae(par_alba, CORTEX) * IX
+            * magnitudo(f32)) == ZEPHYRUM);
+
+    CREDO_GRADUS ("furcae: rami secundi et bracchia");
+    {
+           s32  furcae = genitor_parametrum_invenire(lutea, "furcae");
+        Statua* recta;
+        Statua* plena;
+        Statua* alba_plena;
+
+        CREDO_NECESSE (furcae >= ZEPHYRUM);
+        CREDO_VERUM (p.valores[furcae] > 0.3f);
+        CREDO_VERUM (q.valores[furcae] == 0.0f);
+        CREDO_VERUM (genitor_valorem_ponere(lutea, &p, furcae, 0.0f));
+        recta = genitor_gignere(lutea, &p, piscina);
+        CREDO_VERUM (genitor_valorem_ponere(lutea, &p, furcae, 1.0f));
+        plena = genitor_gignere(lutea, &p, piscina);
+        CREDO_NECESSE (recta != NIHIL && plena != NIHIL);
+        imprimere("    virgae: rectae %u, ordinariae %u, furcatae %u\n",
+            _triangula_materiae(recta, VIRGAE),
+            _triangula_materiae(aestas, VIRGAE),
+            _triangula_materiae(plena, VIRGAE));
+        CREDO_VERUM (_triangula_materiae(aestas, VIRGAE)
+            > _triangula_materiae(recta, VIRGAE) * V / IV);
+        CREDO_VERUM (_triangula_materiae(plena, VIRGAE)
+            > _triangula_materiae(aestas, VIRGAE));
+        /* truncus furcis non mutatur */
+        CREDO_VERUM (memcmp(recta->positiones, aestas->positiones,
+            (memoriae_index)_triangula_materiae(aestas, CORTEX) * IX
+                * magnitudo(f32)) == ZEPHYRUM);
+        /* alba quoque furcari potest; ordinaria non furcatur */
+        CREDO_VERUM (genitor_valorem_ponere(alba, &q, furcae, 0.8f));
+        alba_plena = genitor_gignere(alba, &q, piscina);
+        CREDO_NECESSE (alba_plena != NIHIL);
+        CREDO_VERUM (_triangula_materiae(alba_plena, VIRGAE)
+            > _triangula_materiae(candida, VIRGAE));
+        genitor_petitio_ordinaria(lutea, &p);
+        p.semen = XI;
+    }
+
+    CREDO_GRADUS ("tempora anni");
+    p.tempus_anni  = GENITOR_HIEMS;
+    hiems          = genitor_gignere(lutea, &p, piscina);
+    CREDO_NECESSE (hiems != NIHIL);
+    CREDO_AEQUALIS_S32 ((s32)_folia(hiems), ZEPHYRUM);
+    CREDO_VERUM (memcmp(hiems->positiones, aestas->positiones,
+        (memoriae_index)_triangula_materiae(aestas, CORTEX) * IX
+            * magnitudo(f32)) == ZEPHYRUM);
+    p.tempus_anni  = GENITOR_AUTUMNUS;
+    autumnus       = genitor_gignere(lutea, &p, piscina);
+    CREDO_NECESSE (autumnus != NIHIL);
+    CREDO_VERUM (_folia(autumnus) < _folia(aestas));
+    CREDO_VERUM (_folia(autumnus) > _folia(aestas) / II);
+    /* flava: rubrum et viride alta, caeruleum imum */
+    CREDO_VERUM (autumnus->materiae[FOLIA_CLARA].color[ZEPHYRUM]
+        > autumnus->materiae[FOLIA_CLARA].color[I]);
+    CREDO_VERUM (autumnus->materiae[FOLIA_CLARA].color[I]
+        > autumnus->materiae[FOLIA_CLARA].color[II] * 2.0f);
+    CREDO_VERUM (aestas->materiae[FOLIA_CLARA].color[I]
+        > aestas->materiae[FOLIA_CLARA].color[ZEPHYRUM]);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
 
     { "structor", _sectio_structor, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3486,6 +3637,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "betula_lutea", _sectio_betula_lutea, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "acer", _sectio_acer, NIHIL, NIHIL, NIHIL, NIHIL },
     { "coniferas", _sectio_conifera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },

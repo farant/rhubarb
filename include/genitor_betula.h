@@ -11,6 +11,11 @@
  * annum IDEM sunt (fortuita structurae a tempore non pendent).
  *
  * Mensurae: unitates mundi (persona II alta); pes in origine.
+ *
+ * BETULA LUTEA (Betula alleghaniensis; genitor "betula_lutea"): idem
+ * structor, species alia - cortex aeneus flavescens lamellis tenuibus
+ * crispis, truncus validior, rami patentiores, coma lata et rotunda;
+ * autumno flava clara. Claves parametrorum eaedem, fines alii.
  */
 
 #ifndef GENITOR_BETULA_H
@@ -22,5 +27,8 @@
 
 constans Genitor*
 genitor_betula (vacuum);
+
+constans Genitor*
+genitor_betula_lutea (vacuum);
 
 #endif /* GENITOR_BETULA_H */

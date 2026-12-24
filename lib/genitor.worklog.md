@@ -272,3 +272,44 @@ cannot belong to one generator.
   carries the block's. Decide at step 3: store family favourites under
   the family and have each generator ignore own parameters of its
   siblings.
+
+## 2026-12-23 - yellow birch (betula_lutea): a species of the birch generator
+
+Fran: "we might do yellow birch at some point too" (12-22); "yes,
+lets start on yellow birch" (12-23).
+
+Not a new generator file: `lib/genitor_betula.c` now builds from a
+`BetulaSpecies` record (leaf colours per season, leaf size and fall
+per season, twig colour, how fast branches shorten upward, base
+flare, sideways stretch of leaf clumps, which bark painter). Two
+records, `SPECIES_ALBA` (the values the file had before, so paper
+birch is unchanged - pictures of seed 7 in four seasons byte-identical
+before and after) and `SPECIES_LUTEA`. Two `Genitor` entries share
+the parameter KEYS (same order) with different ranges and defaults:
+yellow birch is taller (11), stouter (0.28), branches more spreading
+(58 degrees, length 0.34, droop 0.3), bigger clumps.
+
+Bark (`_corticem_luteum_pingere`): bronze-yellow rows drifting to
+silver, long dark lenticels, CURLS - a bright strip with a shadow row
+under it and a raised end - and grey plates on the lowest fifth. The
+"maculae" parameter means curl amount here.
+
+All numbers are Claude's, judged on tool pictures only. Known
+weakness: the winter silhouette is the paper birch's mast with
+straight side branches; a real yellow birch forks. Stilt roots over
+rocks: Fran's separate later project. Not yet in the terrain.
+
+## 2026-12-23 - birch forking (parameter "furcae")
+
+Fran, on the mast-like winter outline: "sure, lets add more forking
+limbs that sounds good". New last parameter `furcae` (0..1) on both
+species; paper birch defaults to 0 and stays byte-identical (fork
+randomness has its own stream, `RIVUS_FURCARUM`, so 0 draws nothing
+from the structure stream). Two effects: each side branch forks once
+with probability `furcae` (a secondary branch from an inner node,
+sideways and a little up, 45-65 % of the length); above 0.3 one large
+ascending limb leaves the trunk at 42-58 % of its height, above 0.75
+two, each forking three times. Yellow birch defaults to 0.6; its leaf
+clumps per branch went 4 -> 3 to keep a default tree near 2,300
+triangles (it reached 2,850). Limbs use the twig material (dark), not
+the bark texture - visible in winter; left as is.

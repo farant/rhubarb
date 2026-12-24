@@ -10,7 +10,7 @@
 #include "genitor_scopulus.h"
 #include <string.h>
 
-#define GENITORES IX
+#define GENITORES X
 
 interior constans Genitor*
 _genitor (
@@ -36,6 +36,8 @@ _genitor (
             redde genitor_picea();
         casus VIII:
             redde genitor_pinus();
+        casus IX:
+            redde genitor_betula_lutea();
         ordinarius:
             redde NIHIL;
     }
