@@ -3605,6 +3605,56 @@ _sectio_betula_lutea (
         p.semen = XI;
     }
 
+    CREDO_GRADUS ("radices grallatoriae");
+    {
+           s32 radicum_altitudo = genitor_parametrum_invenire(lutea,
+               "grallae");
+        Statua* nulla;
+        Statua* elata;
+
+        CREDO_NECESSE (radicum_altitudo >= ZEPHYRUM);
+        CREDO_VERUM (p.valores[radicum_altitudo] == 0.0f);
+        CREDO_VERUM (genitor_parametrum_invenire(alba, "grallae")
+            == radicum_altitudo);
+        /* 0 dictum: arbor eadem ac ordinaria */
+        CREDO_VERUM (genitor_valorem_ponere(lutea, &p, radicum_altitudo,
+            0.0f));
+        nulla = genitor_gignere(lutea, &p, piscina);
+        CREDO_NECESSE (nulla != NIHIL);
+        CREDO_VERUM (_statuae_aequales(nulla, aestas));
+        CREDO_VERUM (genitor_valorem_ponere(lutea, &p, radicum_altitudo,
+            1.2f));
+        elata = genitor_gignere(lutea, &p, piscina);
+        CREDO_NECESSE (elata != NIHIL);
+        imprimere("    radicum_altitudo: cortex %u -> %u triangula, summum "
+            "%.2f -> %.2f, imum %.2f\n",
+            _triangula_materiae(aestas, CORTEX),
+            _triangula_materiae(elata, CORTEX),
+            (f64)_summum_materiae(aestas, CORTEX),
+            (f64)_summum_materiae(elata, CORTEX), (f64)_imum(elata));
+        /* radices (IV - VI, ternae partes, V latera) et conus */
+        CREDO_VERUM (_triangula_materiae(elata, CORTEX)
+            >= _triangula_materiae(aestas, CORTEX) + IV * III * X);
+        /* truncus altitudine grallarum (et pede sub humo priore)
+         * tollitur; radices sub humum eunt */
+        CREDO_F32_PROXIMUS (_summum_materiae(elata, CORTEX),
+            _summum_materiae(aestas, CORTEX) + 1.2f + 0.25f, 0.05f);
+        CREDO_VERUM (_imum(elata) < -0.2f && _imum(elata) > -0.5f);
+        /* rami et folia eadem numero */
+        CREDO_AEQUALIS_S32 ((s32)_triangula_materiae(elata, VIRGAE),
+            (s32)_triangula_materiae(aestas, VIRGAE));
+        CREDO_AEQUALIS_S32 ((s32)_folia(elata), (s32)_folia(aestas));
+        /* arbor supra radices EADEM, tantum elata (radices rivum
+         * fortuitorum proprium habent) */
+        CREDO_F32_PROXIMUS (_summum_materiae(elata, VIRGAE),
+            _summum_materiae(aestas, VIRGAE) + 1.2f + 0.25f, 0.01f);
+        CREDO_F32_PROXIMUS (_summum_materiae(elata, FOLIA_CLARA),
+            _summum_materiae(aestas, FOLIA_CLARA) + 1.2f + 0.25f,
+            0.01f);
+        genitor_petitio_ordinaria(lutea, &p);
+        p.semen = XI;
+    }
+
     CREDO_GRADUS ("tempora anni");
     p.tempus_anni  = GENITOR_HIEMS;
     hiems          = genitor_gignere(lutea, &p, piscina);

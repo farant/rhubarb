@@ -686,3 +686,12 @@ Test note: the chunk-store tree section zeroes `pars_luteae` so its
 paper-birch counts stay as written (the spot at -90, 40 lost most of
 its paper birches to yellow), and tests yellow birch in a region of
 its own. All numbers Claude's.
+
+## 2026-12-23 - loading picture in the repo
+
+Fran: "we can probably commit the loading picture, i've seen it and it
+looks good". The picture is now `tools/ambulator_limen.png` (1344 x
+896 PNG) and that is the walker's default for `-limen`; the old
+default `build/terrenum/limen.png` was outside git, so every machine
+needed its own copy. (`data/` is git-ignored: first try landed there
+and was not tracked.)

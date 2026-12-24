@@ -313,3 +313,23 @@ two, each forking three times. Yellow birch defaults to 0.6; its leaf
 clumps per branch went 4 -> 3 to keep a default tree near 2,300
 triangles (it reached 2,850). Limbs use the twig material (dark), not
 the bark texture - visible in winter; left as is.
+
+## 2026-12-23 - birch stilt roots (parameter "grallae")
+
+Fran: "great lets commit and push then start on stilt roots". Layer 1
+of the root plan: a tree that grew on a stump or log now rotted away.
+New last parameter `grallae` = height of the gap in world units
+(0..2, default 0 on both species; under 0.05 nothing changes and both
+birches are byte-identical in pictures). The trunk base is lifted to
+that height; four to six roots (own random stream `RIVUS_RADICUM`)
+leave the base, knee outward, and go 0.35 under the ground at about
+one gap-height plus 1.5 trunk radii out; an inverted cone closes the
+trunk underneath. Roots wear the dark lowest rows of the bark
+texture. First version had roots 0.42-0.58 of the trunk radius and a
+lower knee: read as spidery; now 0.55-0.78 and a higher knee.
+
+Walker: every third yellow birch shape stands on stilts (0.5 - 1.4 by
+age) and its obstacle radius grows by 0.35 x the gap. No terrain
+knowledge: on a slope the downhill roots may hang short of the
+ground or the uphill ones sink. Layer 2 (roots draped over a boulder,
+combined asset) not started. All numbers Claude's.

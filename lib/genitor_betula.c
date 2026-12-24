@@ -21,6 +21,7 @@ enumeratio {
     PAR_FOLIA_MAGNITUDO,
     PAR_MACULAE,
     PAR_FURCAE,
+    PAR_RADICUM_ALTITUDO,
     PARAMETRA
 };
 
@@ -40,7 +41,8 @@ hic_manens constans GenitorParametrum PARAMETRA_BETULAE[PARAMETRA] = {
         1.0f },
     { "folia_magnitudo", "leaf clump size", 0.4f, 2.0f, 1.0f, 0.05f },
     { "maculae", "bark marks", 0.0f, 1.0f, 0.5f, 0.05f },
-    { "furcae", "forking", 0.0f, 1.0f, 0.0f, 0.05f }
+    { "furcae", "forking", 0.0f, 1.0f, 0.0f, 0.05f },
+    { "grallae", "stilt root height", 0.0f, 2.0f, 0.0f, 0.1f }
 };
 
 /* BETULA LUTEA (Betula alleghaniensis): eaedem claves, fines et
@@ -61,7 +63,8 @@ hic_manens constans GenitorParametrum PARAMETRA_LUTEAE[PARAMETRA] = {
         1.0f },
     { "folia_magnitudo", "leaf clump size", 0.4f, 2.0f, 1.15f, 0.05f },
     { "maculae", "bark curls", 0.0f, 1.0f, 0.5f, 0.05f },
-    { "furcae", "forking", 0.0f, 1.0f, 0.6f, 0.05f }
+    { "furcae", "forking", 0.0f, 1.0f, 0.6f, 0.05f },
+    { "grallae", "stilt root height", 0.0f, 2.0f, 0.0f, 0.1f }
 };
 
 #define TRUNCI_PARTES     VIII
@@ -78,6 +81,8 @@ hic_manens constans GenitorParametrum PARAMETRA_LUTEAE[PARAMETRA] = {
 #define RIVUS_CORTICIS    II
 #define RIVUS_LAPSUS      III
 #define RIVUS_FURCARUM    IV    /* proprius: furcae 0 nihil mutat */
+#define RIVUS_RADICUM     V     /* proprius: radicum_altitudo 0 nihil mutat */
+#define RADICIS_LATERA    V
 
 /* SPECIES: quae betulam albam a lutea distinguunt. Colores foliorum
  * (sRGB) clarus et obscurus per tempus (ver, aestas, autumnus, hiems
@@ -402,6 +407,7 @@ nomen structura {
               Sors  lapsus;
                f32  furcae;            /* 0 .. 1 (parametrum) */
               Sors  furcatio;
+              Sors  radices;
 } Opus;
 
 /* gleba foliorum: fortuita structurae SEMPER trahuntur (arbor eadem
@@ -610,6 +616,77 @@ _truncum_struere (
         valores[PAR_FOLIA_MAGNITUDO] * 0.9f, valores[PAR_FLEXUS]);
 }
 
+/* RADICES GRALLATORIAE: arbor in trunco aut stipite nata, quo
+ * putrefacto pes trunci 'altitudo' supra humum pendet, radicibus
+ * arcuatis sustentus. Quattuor ad sex radices e pede trunci foras et
+ * deorsum eunt, sub humum merguntur; conus sub trunco pedem claudit.
+ * Cortex imus (vetus, obscurus) eas vestit */
+interior vacuum
+_radices_struere (
+                Opus* o,
+    constans Truncus* t,
+                 f32  altitudo)
+{
+    i32 numerus  = IV + (i32)sors_intra(&o->radices, III);
+    f32 gyrus    = _inter(&o->radices, 0.0f, 2.0f * PI_NUMERUS);
+    f32 radius   = t->radius;
+    i32 k;
+
+    /* pes trunci deorsum in conum clauditur */
+    statua_structor_tubus(o->structor, o->cortex, t->pes,
+        _trunci_radius(t, 0.0f),
+        stereometria_vector(t->pes.x, t->pes.y - altitudo * 0.4f,
+            t->pes.z), 0.0f, TRUNCI_LATERA, 1.0f, 0.95f, FALSUM);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        f32 a        = gyrus + (f32)k * 2.0f * PI_NUMERUS / (f32)numerus
+            + _inter(&o->radices, -0.3f, 0.3f);
+        f32 patens   = altitudo * _inter(&o->radices, 0.7f, 1.1f)
+            + radius * 1.5f;
+        f32 crassa   = radius * _inter(&o->radices, 0.55f, 0.78f);
+        f32 obliqua  = _inter(&o->radices, -0.15f, 0.15f) * patens;
+
+        StereometriaVector foras  = stereometria_vector(
+            (f32)cos((f64)a), 0.0f, (f32)sin((f64)a));
+        StereometriaVector latus  = stereometria_vector(-foras.z, 0.0f,
+            foras.x);
+        StereometriaVector puncta[IV];
+                       f32 radii[IV];
+                       f32 longe[IV];
+                       f32 alte[IV];
+                       i32 j;
+
+        longe[ZEPHYRUM]  = radius * 0.5f;
+        longe[I]         = radius + 0.42f * patens;
+        longe[II]        = radius + 0.82f * patens;
+        longe[III]       = radius + 1.05f * patens;
+        alte[ZEPHYRUM]   = t->pes.y + 0.25f * altitudo + 0.12f;
+        alte[I]          = t->pes.y - 0.16f * altitudo;
+        alte[II]         = t->pes.y - 0.78f * altitudo;
+        alte[III]        = -0.35f;
+        radii[ZEPHYRUM]  = crassa;
+        radii[I]         = crassa * 0.86f;
+        radii[II]        = crassa * 0.70f;
+        radii[III]       = crassa * 0.50f;
+        per (j = ZEPHYRUM; j < IV; j++)
+        {
+            f32 l = (j == I || j == II) ? obliqua * (f32)j * 0.5f
+                : 0.0f;
+
+            puncta[j] = stereometria_vector(
+                t->pes.x + foras.x * longe[j] + latus.x * l, alte[j],
+                t->pes.z + foras.z * longe[j] + latus.z * l);
+        }
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            statua_structor_tubus(o->structor, o->cortex, puncta[j],
+                radii[j], puncta[j + I], radii[j + I], RADICIS_LATERA,
+                0.90f + 0.03f * (f32)j, 0.93f + 0.03f * (f32)j,
+                FALSUM);
+        }
+    }
+}
+
 interior vacuum
 _colorem_miscere (
     constans f32  colores[IV][III],
@@ -693,6 +770,8 @@ _speciem_gignere (
     sors_seminare(&o.furcatio, (i64)petitio->semen,
         (i64)RIVUS_FURCARUM);
     o.furcae = v[PAR_FURCAE];
+    sors_seminare(&o.radices, (i64)petitio->semen,
+        (i64)RIVUS_RADICUM);
 
     gyrus = _inter(&o.figura, 0.0f, 2.0f * PI_NUMERUS);
     per (k = ZEPHYRUM; k < trunci; k++)
@@ -720,7 +799,9 @@ _speciem_gignere (
         t.pes       = trunci > I
             ? stereometria_scalare(foras, v[PAR_CRASSITUDO] * 0.9f)
             : stereometria_vector(0.0f, 0.0f, 0.0f);
-        t.pes.y     = -0.25f;    /* sub humum: clivus pedem non nudat */
+        /* sub humum: clivus pedem non nudat; radicum_altitudo pedem tollunt */
+        t.pes.y     = v[PAR_RADICUM_ALTITUDO]
+            > 0.05f ? v[PAR_RADICUM_ALTITUDO] : -0.25f;
         t.axis      = stereometria_vector(
             foras.x * (f32)sin((f64)inclinatio),
             (f32)cos((f64)inclinatio),
@@ -733,6 +814,10 @@ _speciem_gignere (
         t.curva_b   = v[PAR_CURVATURA] * t.altitudo * 0.035f
             * _inter(&o.figura, -1.0f, 1.0f);
         _truncum_struere(&o, &t, v, t.altitudo);
+        si (v[PAR_RADICUM_ALTITUDO] > 0.05f)
+        {
+            _radices_struere(&o, &t, v[PAR_RADICUM_ALTITUDO]);
+        }
     }
     redde statua_structor_finire(o.structor);
 }

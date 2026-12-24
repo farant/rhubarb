@@ -288,7 +288,7 @@ nomen structura {
     constans character* via_liminis; /* -limen: pictura dum mundus
                                      * paratur (PNG aut JPEG;
                                      * ordinaria
-                                     * build/terrenum/limen.png;
+                                     * tools/ambulator_limen.png;
                                      * sine plagula fenestra nigra) */
     constans character* via_liminis_imaginis; /* -limen-imago:
                                      * limen ut monstratur in PNG
@@ -2061,6 +2061,16 @@ _betulas_parare (
             (vacuum)genitor_valorem_ponere(g, &petitio,
                 genitor_parametrum_invenire(g, "furcae"),
                 0.35f + 0.5f * aetas);
+            /* tertia quaeque in radicibus grallatoriis stat */
+            si (k % III == II)
+            {
+                f32 radicum_altitudo = 0.5f + 0.9f * aetas;
+
+                (vacuum)genitor_valorem_ponere(g, &petitio,
+                    genitor_parametrum_invenire(g, "grallae"),
+                    radicum_altitudo);
+                crassitudo += 0.35f * radicum_altitudo;
+            }
         }
         statua = genitor_gignere(g, &petitio, cursus->piscina);
         si (statua)
@@ -4817,7 +4827,7 @@ _optiones_legere (
     optiones->tempus_dies    = III;
     optiones->sonus          = C;
     optiones->via_sonorum    = "build/soni";
-    optiones->via_liminis    = "build/terrenum/limen.png";
+    optiones->via_liminis    = "tools/ambulator_limen.png";
     optiones->acies          = ACIES_EXEMPLAR;
     optiones->plaga          = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x      = (s64)TERRENI_INITIUM;
