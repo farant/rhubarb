@@ -25,9 +25,15 @@
  *
  * Nihil perit: structae = stantes + lapsae + ablatae.
  *
- * Haec bibliotheca nec graphica nec terram novit. Gradus I operis
- * castellorum: cellulae PARATAE dantur (genera, status primus,
- * robur); via et consilium muri sequentur.
+ * STRUCTIO (gradus II operis castellorum): e_x CONSILIO (anguli cum
+ * turribus, aut turris sola) VIA ducitur - linea una secundum faciem
+ * exteriorem, circa quamque turrim foras et retro - et e_x via
+ * cellulae: summa cuiusque cursus et turris aequa, pinnae, porta cum
+ * limine, fenestrae turrium, fasciae, robur e_x lapide. Consilium et
+ * via numeris fluitantibus (f64) computantur; ruina integris.
+ *
+ * Haec bibliotheca nec graphica nec terram novit: altitudo humi per
+ * functionem datur (MuriAltitudo). Unitas una duo pedes est.
  *
  * Fons regularum: exemplaria/castella/fabrica/muri.js (quod Franus
  * vidit et probavit) et exemplaria/castella/decay.c.txt; L muri in
@@ -43,8 +49,11 @@
 #include "latina.h"
 #include "piscina.h"
 
-#define MURI_AETATES  XVI
-#define MURI_STRATA   III
+#define MURI_AETATES           XVI
+#define MURI_STRATA            III
+#define MURI_VERTICES_MAXIMI   LXIV
+#define MURI_SEGMENTA_MAXIMA   CCLVI
+#define MURI_FORAMINA_MAXIMA   VI
 
 /* status cellulae */
 enumeratio {
@@ -64,6 +73,13 @@ enumeratio {
     MURI_LIMEN_SUPERUM     /* trabs super aperturam */
 };
 
+/* latus in quod cellula cecidit (Murus.latus) */
+enumeratio {
+    MURI_LATUS_NULLUM = 0,      /* in loco suo dilapsa */
+    MURI_LATUS_FORAS,
+    MURI_LATUS_INTRO
+};
+
 /* locus unus in ordinibus paribus aut imparibus */
 nomen structura {
     s32 humus;          /* ordo primus supra humum */
@@ -72,7 +88,106 @@ nomen structura {
     b32 prope_portam;
     s32 sub[II];        /* loci ordinis inferioris in quibus iacet;
                          * -I: nullus */
+
+    /* geometria (a muri_struere impleta; ruina eam non legit) */
+    s32 segmentum;      /* index in Murus.via */
+    f64 s;              /* distantia secundum viam */
+    f64 x;              /* punctum in facie exteriore */
+    f64 z;
+    f64 n_x;             /* via intro (unitas) */
+    f64 n_z;
+    f64 y;              /* altitudo humi sub medio muro */
+    s32 ordo_cursus;    /* ordo a quo altitudo cursus numeratur */
+    f64 porta_distantia;
 } MuriLocus;
+
+/* angulus consilii; radius 0: sine turri */
+nomen structura {
+    f64 x;
+    f64 z;
+    f64 radius;
+} MuriVertex;
+
+/* consilium viae unius */
+nomen structura {
+           b32 clausus;
+           b32 porta;          /* medium portae datum */
+           f64 porta_x;
+           f64 porta_z;
+           b32 rotundum;       /* turris sola: circulus totus */
+    MuriVertex turris;
+           s32 vertices_numerus;
+    MuriVertex vertices[MURI_VERTICES_MAXIMI];
+} MuriConsilium;
+
+/* apertura in segmento: fenestra aut ostium */
+nomen structura {
+    f64 s;              /* medium, a principio segmenti */
+    s32 imum;           /* ordines supra ordinem cursus, inclusi */
+    s32 summum;
+    f64 latitudo;       /* dimidia, in locis */
+} MuriForamen;
+
+/* pars viae: recta aut arcus */
+nomen structura {
+            b32 arcus;
+            f64 p_x;            /* recta: initium et directio */
+            f64 p_z;
+            f64 d_x;
+            f64 d_z;
+            f64 c_x;            /* arcus: centrum, axes, radius */
+            f64 c_z;
+            f64 q_x;
+            f64 q_z;
+            f64 b_x;
+            f64 b_z;
+            f64 radius;
+            f64 longitudo;
+            f64 crassitudo;
+            b32 turris;
+            s32 grex;          /* cursus aut turris: summum aequum */
+            f64 s0;
+            f64 s1;
+            s32 foramina_numerus;
+    MuriForamen foramina[MURI_FORAMINA_MAXIMA];
+} MuriSegmentum;
+
+nomen structura {
+              s32 numerus;
+    MuriSegmentum segmenta[MURI_SEGMENTA_MAXIMA];
+              f64 summa;       /* longitudo tota */
+              s32 greges;
+} MuriVia;
+
+/* lapis: omnia quae ab eo pendent */
+nomen structura {
+    f64 cellula;        /* longitudo loci */
+    s32 facies;         /* robur per genus */
+    s32 nucleus;
+    s32 angulus;
+} MuriLapis;
+
+/* praecepta muri unius */
+nomen structura {
+    MuriLapis lapis;
+          s32 ordines;         /* altitudo cursus */
+          f64 crassitudo;
+          f64 turris;          /* radius turrium castelli */
+          s32 pinnae;
+          b32 fasciae;         /* ordines aequantes quinto quoque */
+          b32 lateres;         /* fasciae latericiae */
+          s32 aqua;
+          s32 rapina;
+          s32 ruinae;
+          i32 semen;
+          f64 facilis;         /* angulus accessus lenissimi */
+} MuriPraecepta;
+
+/* altitudo humi in puncto */
+nomen f64 (*MuriAltitudo)(
+    vacuum* datum,
+       f64  x,
+       f64  z);
 
 nomen structura {
     /* vocans implet ante muri_incipere */
@@ -100,6 +215,12 @@ nomen structura {
                                  * lecto continui */
            s32* umor;           /* per locum */
            s32* raptores;       /* per locum */
+            i8* latus;          /* per cellulam: MURI_LATUS_* */
+
+    /* a muri_struere (NIHIL / 0 si murus manu factus) */
+       MuriVia* via;
+           f64  passus;         /* longitudo loci vera */
+           s32  basis;          /* altitudo ordinis 0 */
 } Murus;
 
 nomen structura {
@@ -122,6 +243,68 @@ muri_creare (
         s32  loci,
         s32  ordines);
 
+/* granitum: lapis solus adhuc cogitatus */
+MuriLapis
+muri_lapis_granitum (
+    vacuum);
+
+/* saxum arenarium et calcarium: coniecturae officinae de colore et
+ * robore, ad rem temptandam */
+MuriLapis
+muri_lapis_arenarius (
+    vacuum);
+
+MuriLapis
+muri_lapis_calcarius (
+    vacuum);
+
+/* praecepta officinae ordinaria (granitum, XII ordines, crassitudo
+ * V, turres VI, pinnae II, fasciae latericiae) */
+MuriPraecepta
+muri_praecepta_ordinaria (
+    vacuum);
+
+/*
+ * muri_viam_ducere - viam e_x consilio: cursus recti inter angulos, et
+ * circa quamque turrim latus, arcus, latus. Turris sola: circulus
+ * totus cum ostio et fenestris.
+ *
+ * Redde: FALSUM si argumentum NIHIL, vertices pauciores quam II aut
+ *        plures quam MURI_VERTICES_MAXIMI, aut segmenta non capiunt
+ */
+b32
+muri_viam_ducere (
+    constans MuriConsilium* consilium,
+    constans MuriPraecepta* praecepta,
+                   MuriVia* via);
+
+/* punctum in facie exteriore ad s intra segmentum, et via intro */
+vacuum
+muri_in_via (
+    constans MuriSegmentum* segmentum,
+                       f64  s,
+                       f64* x,
+                       f64* z,
+                       f64* n_x,
+                       f64* n_z);
+
+/*
+ * muri_struere - murum totum e_x consilio: via, loci, cellulae
+ * (genera, status, robur), fulcra locorum. Quod stare numquam potuit
+ * tollitur. Aetas -I: vocans muri_incipere vocat. Campus ruinae
+ * numerum VERUM tenet (murus brevis tertiam partem accipit).
+ *
+ * Redde: NIHIL si argumentum NIHIL, via duci non potest, aut memoria
+ *        deficit
+ */
+Murus*
+muri_struere (
+                   Piscina* piscina,
+    constans MuriConsilium* consilium,
+    constans MuriPraecepta* praecepta,
+              MuriAltitudo  altitudo,
+                    vacuum* datum);
+
 /* index cellulae; argumenta intra fines esse debent */
 s32
 muri_cellula (
@@ -131,7 +314,7 @@ muri_cellula (
                s32  stratum);
 
 /*
- * muri_incipere - aetas 0: lineae lentae umoris et raptorum ex
+ * muri_incipere - aetas 0: lineae lentae umoris et raptorum e_x
  * semine, damnum nullum. Status NON mutatur (quod stare numquam
  * potuit iam a vocante sublatum esse debet).
  *

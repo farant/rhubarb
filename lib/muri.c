@@ -1,9 +1,11 @@
 /* muri.c - murus ut cellulae et ruina eius: vide muri.h */
 #include "muri.h"
 #include "fixus.h"
+#include <math.h>
 #include <string.h>
 
 /* rivi fortuitorum (muri.js S) */
+#define RIVUS_ROBORIS   XXI
 #define RIVUS_AQUAE     XXII
 #define RIVUS_RAPINAE   XXIII
 #define RIVUS_RUINAE    XXIV
@@ -98,9 +100,10 @@ muri_creare (
         l * magnitudo(MuriLocus));
     m->locus[I]         = (MuriLocus*)piscina_conari_allocare(piscina,
         l * magnitudo(MuriLocus));
-    m->genera = (i8*)piscina_conari_allocare(piscina, cellulae);
-    m->status = (i8*)piscina_conari_allocare(piscina, cellulae);
-    m->gradus = (i8*)piscina_conari_allocare(piscina, cellulae);
+    m->genera  = (i8*)piscina_conari_allocare(piscina, cellulae);
+    m->status  = (i8*)piscina_conari_allocare(piscina, cellulae);
+    m->gradus  = (i8*)piscina_conari_allocare(piscina, cellulae);
+    m->latus   = (i8*)piscina_conari_allocare(piscina, cellulae);
     m->robur     = (s32*)piscina_conari_allocare(piscina,
         cellulae * magnitudo(s32));
     m->damnum    = (s32*)piscina_conari_allocare(piscina,
@@ -111,7 +114,7 @@ muri_creare (
         l * magnitudo(s32));
     si (   !m->locus[ZEPHYRUM] || !m->locus[I] || !m->genera
         || !m->status || !m->gradus || !m->robur || !m->damnum
-        || !m->umor || !m->raptores)
+        || !m->umor || !m->raptores || !m->latus)
     {
         redde NIHIL;
     }
@@ -120,6 +123,7 @@ muri_creare (
     memset(m->genera, ZEPHYRUM, cellulae);
     memset(m->status, ZEPHYRUM, cellulae);
     memset(m->gradus, ZEPHYRUM, cellulae);
+    memset(m->latus, ZEPHYRUM, cellulae);
     memset(m->robur, ZEPHYRUM, cellulae * magnitudo(s32));
     memset(m->damnum, ZEPHYRUM, cellulae * magnitudo(s32));
     memset(m->umor, ZEPHYRUM, l * magnitudo(s32));
@@ -411,6 +415,8 @@ _ruina (
                         + (d == (foras ? II : ZEPHYRUM) ? I : ZEPHYRUM))
                 {
                     m->status[c] = MURI_LAPSA;
+                    m->latus[c]   = (i8)(foras ? MURI_LATUS_FORAS
+                        : MURI_LATUS_INTRO);
                 }
             }
         }
@@ -615,4 +621,786 @@ muri_digestum (
         h *= 0x01000193u;
     }
     redde h;
+}
+
+
+/* ==================================================
+ * STRUCTIO: consilium -> via -> cellulae
+ * (muri.js makePath, onPath, raise)
+ * ================================================== */
+
+#define PI_NUMERUS    3.141592653589793
+#define PROMINENTIA   1.6       /* quantum turris ante murum stat */
+
+/* ut Math.round: dimidium sursum */
+interior f64
+_rotundare (
+    f64 v)
+{
+    redde floor(v + 0.5);
+}
+
+interior f64
+_hypotenusa (
+    f64 x,
+    f64 z)
+{
+    redde sqrt(x * x + z * z);
+}
+
+MuriLapis
+muri_lapis_granitum (
+    vacuum)
+{
+    MuriLapis l;
+
+    l.cellula  = 2.2;
+    l.facies   = 2200;
+    l.nucleus  = 1000;
+    l.angulus  = 2900;
+    redde l;
+}
+
+MuriLapis
+muri_lapis_arenarius (
+    vacuum)
+{
+    MuriLapis l;
+
+    l.cellula  = 1.8;
+    l.facies   = 1450;
+    l.nucleus  = 900;
+    l.angulus  = 1900;
+    redde l;
+}
+
+MuriLapis
+muri_lapis_calcarius (
+    vacuum)
+{
+    MuriLapis l;
+
+    l.cellula  = 2.0;
+    l.facies   = 1800;
+    l.nucleus  = 1050;
+    l.angulus  = 2500;
+    redde l;
+}
+
+MuriPraecepta
+muri_praecepta_ordinaria (
+    vacuum)
+{
+    MuriPraecepta p;
+
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    p.lapis       = muri_lapis_granitum();
+    p.ordines     = XII;
+    p.crassitudo  = 5.0;
+    p.turris      = 6.0;
+    p.pinnae      = II;
+    p.fasciae     = VERUM;
+    p.lateres     = VERUM;
+    p.aqua        = XLV;
+    p.rapina      = XXX;
+    p.ruinae      = IV;
+    redde p;
+}
+
+interior MuriSegmentum*
+_segmentum_novum (
+    MuriVia* via)
+{
+    MuriSegmentum* g;
+
+    si (via->numerus >= MURI_SEGMENTA_MAXIMA)
+    {
+        redde NIHIL;
+    }
+    g = &via->segmenta[via->numerus++];
+    memset(g, ZEPHYRUM, magnitudo(*g));
+    redde g;
+}
+
+/* segmentum rectum addere; brevissimum omittitur */
+interior b32
+_rectam_addere (
+    MuriVia* via,
+        f64  p_x,
+        f64  p_z,
+        f64  d_x,
+        f64  d_z,
+        f64  longitudo,
+        f64  crassitudo,
+        b32  turris,
+        s32  grex)
+{
+    MuriSegmentum* g;
+
+    si (longitudo <= 0.05)
+    {
+        redde VERUM;
+    }
+    g = _segmentum_novum(via);
+    si (!g)
+    {
+        redde FALSUM;
+    }
+    g->p_x         = p_x;
+    g->p_z         = p_z;
+    g->d_x         = d_x;
+    g->d_z         = d_z;
+    g->longitudo   = longitudo;
+    g->crassitudo  = crassitudo;
+    g->turris      = turris;
+    g->grex        = grex;
+    redde VERUM;
+}
+
+interior vacuum
+_foramen_addere (
+    MuriSegmentum* g,
+              f64  s,
+              s32  imum,
+              s32  summum,
+              f64  latitudo)
+{
+    MuriForamen* o;
+
+    si (g->foramina_numerus >= MURI_FORAMINA_MAXIMA)
+    {
+        redde;
+    }
+    o            = &g->foramina[g->foramina_numerus++];
+    o->s         = s;
+    o->imum      = imum;
+    o->summum    = summum;
+    o->latitudo  = latitudo;
+}
+
+/* axes anguli: directiones cursuum, bisectrix foras, tangens */
+nomen structura {
+    f64 a_x;     /* directio cursus advenientis */
+    f64 a_z;
+    f64 e_x;     /* directio cursus exeuntis */
+    f64 e_z;
+    f64 b_x;     /* foras */
+    f64 b_z;
+    f64 q_x;     /* secundum murum */
+    f64 q_z;
+} Axes;
+
+interior vacuum
+_axes (
+    constans f64* directiones,
+             s32  cursus,
+             s32  i,
+            Axes* a)
+{
+    s32 prior  = (i - I + cursus) % cursus;
+    s32 hic    = i % cursus;
+    f64 x;
+    f64 z;
+    f64 l;
+
+    a->a_x = directiones[II * prior];
+    a->a_z = directiones[II * prior + I];
+    a->e_x = directiones[II * hic];
+    a->e_z = directiones[II * hic + I];
+    /* foras(d) = (d.z, -d.x) */
+    x = a->a_z + a->e_z;
+    z = -a->a_x - a->e_x;
+    l = _hypotenusa(x, z);
+    si (l == 0.0)
+    {
+        l = 1.0;
+    }
+    a->b_x = x / l;
+    a->b_z = z / l;
+    a->q_x = -a->b_z;
+    a->q_z = a->b_x;
+}
+
+b32
+muri_viam_ducere (
+    constans MuriConsilium* consilium,
+    constans MuriPraecepta* praecepta,
+                   MuriVia* via)
+{
+                    f64  directiones[II * MURI_VERTICES_MAXIMI];
+    constans MuriVertex* v;
+                    s32  n;
+                    s32  cursus;
+                    s32  grex = ZEPHYRUM;
+                    s32  i;
+                    f64  tenuis;
+                    f64  s;
+
+    si (!consilium || !praecepta || !via)
+    {
+        redde FALSUM;
+    }
+    memset(via, ZEPHYRUM, magnitudo(*via));
+    si (consilium->rotundum)
+    {
+        /* turris sola: semel circum, ostium supra manum hominis */
+        hic_manens constans f64 FENESTRAE[V][II] = {
+            { 0.5, 4.0 }, { 0.75, 7.0 }, { 0.02, 10.0 },
+            { 0.55, 12.0 }, { 0.8, 14.0 }
+        };
+        MuriSegmentum* g          = _segmentum_novum(via);
+                  f64  radius     = consilium->turris.radius;
+                  f64  longitudo  = II * PI_NUMERUS * radius;
+
+        si (!g || radius <= 0.0)
+        {
+            redde FALSUM;
+        }
+        g->arcus       = VERUM;
+        g->c_x         = consilium->turris.x;
+        g->c_z         = consilium->turris.z;
+        g->b_x         = cos(praecepta->facilis);
+        g->b_z         = sin(praecepta->facilis);
+        g->q_x         = -g->b_z;
+        g->q_z         = g->b_x;
+        g->radius      = radius;
+        g->longitudo   = longitudo;
+        g->crassitudo  = praecepta->crassitudo;
+        g->turris      = VERUM;
+        g->s1          = longitudo;
+        _foramen_addere(g, longitudo / 4.0, V, VIII, 0.9);
+        per (i = ZEPHYRUM; i < V; i++)
+        {
+            s32 imum = (s32)FENESTRAE[i][I];
+
+            _foramen_addere(g, longitudo * FENESTRAE[i][ZEPHYRUM],
+                imum, imum + II, 0.5);
+        }
+        via->summa   = longitudo;
+        via->greges  = I;
+        redde VERUM;
+    }
+
+    v = consilium->vertices;
+    n = consilium->vertices_numerus;
+    si (n < II || n > MURI_VERTICES_MAXIMI)
+    {
+        redde FALSUM;
+    }
+    cursus = consilium->clausus ? n : n - I;
+    per (i = ZEPHYRUM; i < cursus; i++)
+    {
+        f64 x = v[(i + I) % n].x - v[i].x;
+        f64 z = v[(i + I) % n].z - v[i].z;
+        f64 l = _hypotenusa(x, z);
+
+        si (l == 0.0)
+        {
+            l = 1.0;
+        }
+        directiones[II * i]      = x / l;
+        directiones[II * i + I]  = z / l;
+    }
+    tenuis = praecepta->crassitudo * 0.55;
+    si (praecepta->turris * 0.5 < tenuis)
+    {
+        tenuis = praecepta->turris * 0.5;
+    }
+    per (i = ZEPHYRUM; i < cursus; i++)
+    {
+        constans MuriVertex* a    = &v[i];
+        constans MuriVertex* b    = &v[(i + I) % n];
+                        f64  d_x  = directiones[II * i];
+                        f64  d_z  = directiones[II * i + I];
+                        f64  longitudo = _hypotenusa(b->x - a->x,
+                            b->z - a->z);
+                        f64 s0 = 0.0;
+                        f64 s1 = 0.0;
+                       Axes f;
+
+        si (a->radius != 0.0)
+        {
+            _axes(directiones, cursus, i, &f);
+            s0 = (a->radius - tenuis) / (d_x * f.q_x + d_z * f.q_z);
+        }
+        si (b->radius != 0.0)
+        {
+            _axes(directiones, cursus, (i + I) % n, &f);
+            s1 = (b->radius - tenuis) / (d_x * f.q_x + d_z * f.q_z);
+        }
+        si (!_rectam_addere(via, a->x + d_x * s0, a->z + d_z * s0, d_x,
+                d_z, longitudo - s0 - s1, praecepta->crassitudo,
+                FALSUM, grex))
+        {
+            redde FALSUM;
+        }
+        grex++;
+        si (b->radius != 0.0)
+        {
+            MuriSegmentum* g;
+                      f64  radius = b->radius;
+                      f64  k;
+                      f64  a_x;      /* ubi cursus adveniens turrim
+                                     * tangit */
+                      f64 a_z;
+                      f64 e_x;      /* ubi cursus exiens */
+                      f64 e_z;
+                      f64 u_x;      /* fines arcus */
+                      f64 u_z;
+                      f64 w_x;
+                      f64 w_z;
+
+            _axes(directiones, cursus, (i + I) % n, &f);
+            k    = -radius / (f.a_x * f.q_x + f.a_z * f.q_z);
+            a_x  = b->x + f.a_x * k;
+            a_z  = b->z + f.a_z * k;
+            k    = radius / (f.e_x * f.q_x + f.e_z * f.q_z);
+            e_x  = b->x + f.e_x * k;
+            e_z  = b->z + f.e_z * k;
+            u_x  = b->x - f.q_x * radius + f.b_x * PROMINENTIA;
+            u_z  = b->z - f.q_z * radius + f.b_z * PROMINENTIA;
+            w_x  = b->x + f.q_x * radius + f.b_x * PROMINENTIA;
+            w_z  = b->z + f.q_z * radius + f.b_z * PROMINENTIA;
+            si (!_rectam_addere(via, a_x, a_z, f.b_x, f.b_z,
+                    (u_x - a_x) * f.b_x + (u_z - a_z) * f.b_z, tenuis,
+                    VERUM, grex))
+            {
+                redde FALSUM;
+            }
+            g = _segmentum_novum(via);
+            si (!g)
+            {
+                redde FALSUM;
+            }
+            g->arcus       = VERUM;
+            g->c_x         = b->x + f.b_x * PROMINENTIA;
+            g->c_z         = b->z + f.b_z * PROMINENTIA;
+            g->q_x         = f.q_x;
+            g->q_z         = f.q_z;
+            g->b_x         = f.b_x;
+            g->b_z         = f.b_z;
+            g->radius      = radius;
+            g->longitudo   = PI_NUMERUS * radius;
+            g->crassitudo  = tenuis;
+            g->turris      = VERUM;
+            g->grex        = grex;
+            _foramen_addere(g, PI_NUMERUS * radius / 2.0, V, VII, 0.5);
+            si (!_rectam_addere(via, w_x, w_z, -f.b_x, -f.b_z,
+                    (w_x - e_x) * f.b_x + (w_z - e_z) * f.b_z, tenuis,
+                    VERUM, grex))
+            {
+                redde FALSUM;
+            }
+            grex++;
+        }
+    }
+    s = 0.0;
+    per (i = ZEPHYRUM; i < via->numerus; i++)
+    {
+        via->segmenta[i].s0  = s;
+        s                    += via->segmenta[i].longitudo;
+        via->segmenta[i].s1  = s;
+    }
+    via->summa   = s;
+    via->greges  = grex > I ? grex : I;
+    redde via->numerus > ZEPHYRUM;
+}
+
+vacuum
+muri_in_via (
+    constans MuriSegmentum* g,
+                       f64  s,
+                       f64* x,
+                       f64* z,
+                       f64* n_x,
+                       f64* n_z)
+{
+    f64 angulus;
+    f64 co;
+    f64 si_;
+    f64 o_x;
+    f64 o_z;
+
+    si (!g->arcus)
+    {
+        *x    = g->p_x + g->d_x * s;
+        *z    = g->p_z + g->d_z * s;
+        *n_x  = -g->d_z;
+        *n_z  = g->d_x;
+        redde;
+    }
+    angulus  = s / g->radius;
+    co       = -cos(angulus);
+    si_      = sin(angulus);
+    o_x      = g->q_x * co + g->b_x * si_;
+    o_z      = g->q_z * co + g->b_z * si_;
+    *x       = g->c_x + o_x * g->radius;
+    *z       = g->c_z + o_z * g->radius;
+    *n_x     = -o_x;
+    *n_z     = -o_z;
+}
+
+/* segmentum in quo distantia s iacet */
+interior s32
+_segmentum_ad (
+    constans MuriVia* via,
+                 f64  s)
+{
+    s32 i;
+
+    si (s < 0.0)
+    {
+        s = 0.0;
+    }
+    si (s > via->summa - 1e-6)
+    {
+        s = via->summa - 1e-6;
+    }
+    per (i = ZEPHYRUM; i < via->numerus; i++)
+    {
+        si (s < via->segmenta[i].s1)
+        {
+            redde i;
+        }
+    }
+    redde via->numerus - I;
+}
+
+/* loci ordinum parium et imparium: situs, humus, summum */
+interior s32
+_locos_ponere (
+    constans MuriConsilium* consilium,
+    constans MuriPraecepta* praecepta,
+          constans MuriVia* via,
+              MuriAltitudo  altitudo,
+                    vacuum* datum,
+                 MuriLocus* loci[II],
+                       s32  n,
+                       f64  passus,
+                       s32* basis)
+{
+    f64 media[MURI_SEGMENTA_MAXIMA];
+    s32 numeri[MURI_SEGMENTA_MAXIMA];
+    f64 infimum = 1e9;
+    s32 ordines = ZEPHYRUM;
+    s32 par;
+    s32 k;
+
+    per (par = ZEPHYRUM; par < II; par++)
+    {
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+                           MuriLocus* l = &loci[par][k];
+              constans MuriSegmentum* g;
+                                 f64  s = ((f64)k + 0.5
+                                     + (f64)par * 0.5) * passus;
+
+            memset(l, ZEPHYRUM, magnitudo(*l));
+            si (consilium->clausus)
+            {
+                s = fmod(s, via->summa);
+            }
+            l->segmentum  = _segmentum_ad(via, s);
+            g             = &via->segmenta[l->segmentum];
+            l->s          = s;
+            muri_in_via(g, s - g->s0, &l->x, &l->z, &l->n_x, &l->n_z);
+            l->y          = altitudo(datum,
+                l->x + l->n_x * g->crassitudo / 2.0,
+                l->z + l->n_z * g->crassitudo / 2.0);
+            l->turris     = g->turris;
+            si (l->y < infimum)
+            {
+                infimum = l->y;
+            }
+        }
+    }
+    *basis = (s32)floor(infimum) - I;
+
+    /* cursus et turris quaeque summo aequo: media humi sub ea */
+    per (k = ZEPHYRUM; k < via->greges; k++)
+    {
+        media[k]   = 0.0;
+        numeri[k]  = ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        s32 grex = via->segmenta[loci[ZEPHYRUM][k].segmentum].grex;
+
+        media[grex] += loci[ZEPHYRUM][k].y;
+        numeri[grex]++;
+    }
+    per (par = ZEPHYRUM; par < II; par++)
+    {
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+                           MuriLocus* l = &loci[par][k];
+              constans MuriSegmentum* g =
+                  &via->segmenta[l->segmentum];
+                                 f64 m = numeri[g->grex]
+                                     ? media[g->grex]
+                                         / (f64)numeri[g->grex]
+                                     : l->y;
+                                 s32 cursus = (s32)_rotundare(
+                                     m - (f64)*basis);
+                                 s32 summum;
+
+            l->humus = (s32)floor(l->y - (f64)*basis);
+            si (l->humus < ZEPHYRUM)
+            {
+                l->humus = ZEPHYRUM;
+            }
+            summum = cursus + praecepta->ordines
+                + ((g->turris && !consilium->rotundum) ? III
+                    : ZEPHYRUM);
+            si (summum < l->humus + IV)
+            {
+                summum = l->humus + IV;
+            }
+            l->summum       = summum + praecepta->pinnae;
+            l->ordo_cursus  = cursus;
+            si (l->summum > ordines)
+            {
+                ordines = l->summum;
+            }
+            l->porta_distantia = consilium->porta
+                ? _hypotenusa(l->x - consilium->porta_x,
+                    l->z - consilium->porta_z)
+                : 1e9;
+            l->prope_portam = consilium->porta
+                && l->porta_distantia < 45.0;
+        }
+    }
+    redde ordines;
+}
+
+/* cellulae: status primus, genus, robur */
+interior vacuum
+_cellulas_ponere (
+                     Murus* m,
+    constans MuriPraecepta* praecepta)
+{
+    i32 rivus   = _rivus(m, RIVUS_ROBORIS);
+    s32 pinnae  = praecepta->pinnae;
+    s32 portae_alt   = praecepta->ordines - III < VI
+        ? praecepta->ordines - III : VI;
+    s32 h;
+    s32 k;
+    s32 d;
+    s32 o;
+
+    per (h = ZEPHYRUM; h < m->ordines; h++)
+    {
+        per (k = ZEPHYRUM; k < m->loci; k++)
+        {
+                  constans MuriLocus* l = &m->locus[h & I][k];
+              constans MuriSegmentum* g
+                  = &m->via->segmenta[l->segmentum];
+            s32 supra = h - l->ordo_cursus;
+
+            per (d = ZEPHYRUM; d < MURI_STRATA; d++)
+            {
+                s32 c       = muri_cellula(m, h, k, d);
+                 i8 status  = MURI_STANS;
+                 i8 genus   = (i8)(d == I ? MURI_NUCLEUS
+                     : MURI_FACIES);
+                s32 r;
+
+                si (h >= l->summum)
+                {
+                    status = MURI_NULLA;
+                }
+                alioquin si (h >= l->summum - pinnae && d != ZEPHYRUM)
+                {
+                    status = MURI_NULLA;
+                }
+                alioquin si (   pinnae && h == l->summum - I
+                             && k % III == ZEPHYRUM)
+                {
+                    status = MURI_NULLA;        /* intervalla */
+                }
+                alioquin si (h < l->humus)
+                {
+                    status = MURI_SEPULTA;
+                }
+                si (   praecepta->fasciae && h % V == III
+                    && h < l->summum - pinnae - I)
+                {
+                    genus = MURI_FASCIA;
+                }
+                si (   !m->clausus && d != I
+                    && (k == ZEPHYRUM || k == m->loci - I))
+                {
+                    genus = MURI_ANGULUS;
+                }
+                si (l->porta_distantia < 9.0 && !g->turris)
+                {
+                    si (l->porta_distantia < 2.9 && supra < portae_alt)
+                    {
+                        si (status == MURI_STANS)
+                        {
+                            status = MURI_NULLA;
+                        }
+                    }
+                    alioquin si (   l->porta_distantia < 5.2
+                                 && supra == portae_alt)
+                    {
+                        genus = MURI_LIMEN_SUPERUM;
+                    }
+                    alioquin si (   l->porta_distantia < 5.2
+                                 && supra < portae_alt && d != I)
+                    {
+                        genus = MURI_ANGULUS;
+                    }
+                }
+                /* fenestrae in fronte turrium, ostium turris solae */
+                per (o = ZEPHYRUM; o < g->foramina_numerus; o++)
+                {
+                    constans MuriForamen* foramen = &g->foramina[o];
+                    f64 distantia = fabs(l->s - g->s0 - foramen->s);
+
+                    si (   distantia < m->passus * foramen->latitudo
+                        && supra >= foramen->imum
+                        && supra <= foramen->summum
+                        && h < l->summum - pinnae - I)
+                    {
+                        si (status == MURI_STANS)
+                        {
+                            status = MURI_NULLA;
+                        }
+                    }
+                    alioquin si (   distantia < m->passus
+                                        * (foramen->latitudo + 0.8)
+                                 && supra == foramen->summum + I)
+                    {
+                        genus = MURI_LIMEN_SUPERUM;
+                    }
+                }
+                m->genera[c] = genus;
+                m->status[c] = status;
+                r = genus == MURI_NUCLEUS ? praecepta->lapis.nucleus
+                    : genus == MURI_FACIES ? praecepta->lapis.facies
+                    : genus == MURI_ANGULUS ? praecepta->lapis.angulus
+                    : genus == MURI_FASCIA ? 3300 : 3000;
+                si (h >= l->summum - pinnae)
+                {
+                    r = r * VI / X;
+                }
+                /* x 0.6 .. 1.4 */
+                m->robur[c] = fixus_duc(r, 39322
+                    + fixus_duc(52429, _fors((i32)c, I, rivus)));
+            }
+        }
+    }
+}
+
+Murus*
+muri_struere (
+                   Piscina* piscina,
+    constans MuriConsilium* consilium,
+    constans MuriPraecepta* praecepta,
+              MuriAltitudo  altitudo,
+                    vacuum* datum)
+{
+       MuriVia* via;
+     MuriLocus* loci[II];
+         Murus* m;
+           s32  n;
+           s32  ordines;
+           s32  basis;
+           s32  cellulae;
+           s32  par;
+           s32  k;
+           s32  c;
+           f64  passus;
+
+    si (!piscina || !consilium || !praecepta || !altitudo)
+    {
+        redde NIHIL;
+    }
+    via = (MuriVia*)piscina_conari_allocare(piscina, magnitudo(*via));
+    si (   !via || praecepta->lapis.cellula <= 0.0
+        || !muri_viam_ducere(consilium, praecepta, via))
+    {
+        redde NIHIL;
+    }
+    n = (s32)_rotundare(via->summa / praecepta->lapis.cellula);
+    si (n < VIII)
+    {
+        n = VIII;
+    }
+    passus          = via->summa / (f64)n;
+    loci[ZEPHYRUM]  = (MuriLocus*)piscina_conari_allocare(piscina,
+        (memoriae_index)n * magnitudo(MuriLocus));
+    loci[I]         = (MuriLocus*)piscina_conari_allocare(piscina,
+        (memoriae_index)n * magnitudo(MuriLocus));
+    si (!loci[ZEPHYRUM] || !loci[I])
+    {
+        redde NIHIL;
+    }
+    ordines = _locos_ponere(consilium, praecepta, via, altitudo, datum,
+        loci, n, passus, &basis);
+    m = muri_creare(piscina, n, ordines);
+    si (!m)
+    {
+        redde NIHIL;
+    }
+    memcpy(m->locus[ZEPHYRUM], loci[ZEPHYRUM],
+        (memoriae_index)n * magnitudo(MuriLocus));
+    memcpy(m->locus[I], loci[I],
+        (memoriae_index)n * magnitudo(MuriLocus));
+    m->via      = via;
+    m->passus   = passus;
+    m->basis    = basis;
+    m->clausus  = consilium->clausus;
+    m->pinnae   = praecepta->pinnae;
+    m->aqua     = praecepta->aqua;
+    m->rapina   = praecepta->rapina;
+    /* turris una scopus parvus est: pauciores ruinae eam attingunt */
+    m->ruinae   = n > LX ? praecepta->ruinae
+        : (praecepta->ruinae + II) / III;
+    m->porta    = consilium->porta;
+    m->lateres  = praecepta->lateres;
+    m->semen    = praecepta->semen;
+
+    /* fulcra: ubi murus turrim tangit via in latus salit; vicinus
+     * secundum viam qui re vera non subest nihil sustinet */
+    per (par = ZEPHYRUM; par < II; par++)
+    {
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            MuriLocus* l = &m->locus[par][k];
+                  s32  i;
+
+            l->sub[ZEPHYRUM]  = par ? k : _ad(m, k - I);
+            l->sub[I]         = par ? _ad(m, k + I) : k;
+            per (i = ZEPHYRUM; i < II; i++)
+            {
+                s32 q = l->sub[i];
+
+                si (q >= ZEPHYRUM)
+                {
+                    constans MuriLocus* b = &m->locus[I - par][q];
+
+                    si (_hypotenusa(l->x - b->x, l->z - b->z)
+                        >= passus * 0.75)
+                    {
+                        l->sub[i] = -I;
+                    }
+                }
+            }
+        }
+    }
+    _cellulas_ponere(m, praecepta);
+
+    /* quod stare numquam potuit numquam structum est */
+    (vacuum)muri_sustinere(m);
+    cellulae = n * ordines * MURI_STRATA;
+    per (c = ZEPHYRUM; c < cellulae; c++)
+    {
+        si (m->status[c] == MURI_LAPSA)
+        {
+            m->status[c] = MURI_NULLA;
+        }
+    }
+    redde m;
 }

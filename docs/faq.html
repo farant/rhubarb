@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2022 questions in 479 units · quomodo 1069 · quid 291 · possumne 385 · cur 277</p>
+<p class="nota">2028 questions in 480 units · quomodo 1072 · quid 293 · possumne 385 · cur 278</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -73,6 +73,7 @@
 <li><a href="#capsula">capsula</a> <span class="nota">8</span></li>
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
+<li><a href="#castella">castella</a> <span class="nota">5</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -292,7 +293,7 @@
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
 <li><a href="#mundus_pictura">mundus_pictura</a> <span class="nota">5</span></li>
 <li><a href="#mundus_solum">mundus_solum</a> <span class="nota">8</span></li>
-<li><a href="#muri">muri</a> <span class="nota">4</span></li>
+<li><a href="#muri">muri</a> <span class="nota">5</span></li>
 <li><a href="#musicxml">musicxml</a> <span class="nota">3</span></li>
 <li><a href="#musicxml_carmen">musicxml_carmen</a> <span class="nota">3</span></li>
 <li><a href="#natura">natura</a> <span class="nota">4</span></li>
@@ -1180,6 +1181,21 @@
 <div class="responsum">carmen_pulsus_mensurae(carmen, mensura): bar 1 is tick 0, using the meter map; bars past the map continue in the last meter. carmen_tempus_mensurae(carmen, pulsus) gives the beat length in ticks at that position (1 / denominator, but three eighths in 6/8, 9/8, 12/8). carmen_intensio(carmen, pars, pulsus) gives the dynamics gain there (part times whole song; 1 without any dynamica).<br><span class="nota">symbolum <code>carmen_pulsus_mensurae</code> <code>carmen_tempus_mensurae</code> <code>carmen_intensio</code> · via <a href="../include/carmen.h"><code>include/carmen.h</code></a></span></div></li>
 <li id="carmen-3"><span class="status">possumne</span>can I write a t tempo command inside a fragment's MML text?
 <div class="responsum">No. A fragment's text is MML without t: tempo belongs to the song, set by the tempus attribute of the carmen element and by tempus elements at a bar (a step, or a ramp with usque). An @ preset per note (percussion) is allowed. Positions are given as mensura (1 = first bar) or pulsus, never both.<br><span class="nota">symbolum <code>Carmen</code> · via <a href="../include/carmen.h"><code>include/carmen.h</code></a> <a href="../include/cantus.h"><code>include/cantus.h</code></a></span></div></li>
+</ol>
+
+<h2 id="castella">castella</h2>
+<p class="nota"><a href="../include/castella.h"><code>include/castella.h</code></a> · <a href="../lib/castella.interrogationes.stml"><code>lib/castella.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="castella-1"><span class="status">quid</span>what is castella and how does it differ from muri?
+<div class="responsum">castella plans one ruined castle: it picks a site kind, shapes a stand-in hill, and lays out the plan of every wall and tower. muri builds each wall's cells along that plan and ruins them. castella knows no graphics.<br><span class="nota">symbolum <code>castella_struere</code> · via <a href="../lib/castella.c"><code>lib/castella.c</code></a></span></div></li>
+<li id="castella-2"><span class="status">quomodo</span>how do I get a castle at a given age?
+<div class="responsum">take castella_praecepta_ordinaria, set genus and semen, call castella_struere. For each work call muri_incipere on its murus and then muri_aetatem_agere once per round. tools/castella.c does exactly this.<br><span class="nota">symbolum <code>castella_praecepta_ordinaria</code> <code>castella_struere</code> <code>muri_incipere</code> <code>muri_aetatem_agere</code> · via <a href="../tools/castella.c"><code>tools/castella.c</code></a></span></div></li>
+<li id="castella-3"><span class="status">quomodo</span>how do I see a castle without the walker?
+<div class="responsum">bin/castella pingere ring -semen 14 -aetas 10 -o out.png draws the site from above and every wall unrolled, one rectangle per cell. bin/castella enumerare prints the works and their counts.<br><span class="nota">symbolum <code>castella_struere</code> · via <a href="../tools/castella.c"><code>tools/castella.c</code></a></span></div></li>
+<li id="castella-4"><span class="status">cur</span>why does castella have its own ground instead of the terrain?
+<div class="responsum">the ground is the workbench's hill, kept so that walls built here can be compared cell for cell with the workbench's test walls. muri_struere takes the ground as a callback, so the real terrain replaces it later without changing the wall code.<br><span class="nota">symbolum <code>castella_altitudo</code> <code>castella_solum_parare</code> · via <a href="../lib/castella.c"><code>lib/castella.c</code></a></span></div></li>
+<li id="castella-5"><span class="status">quid</span>which site kinds exist?
+<div class="responsum">ring on a knoll, spur, crag, shore fort and lone watchtower, plus a test kind (a straight wall with one tower). CASTELLA_QUODLIBET lets the seed choose among the five.<br><span class="nota">symbolum <code>castella_genus</code> <code>castella_genus_titulus</code> · via <a href="../include/castella.h"><code>include/castella.h</code></a></span></div></li>
 </ol>
 
 <h2 id="cellae">cellae</h2>
@@ -4185,13 +4201,15 @@
 <p class="nota"><a href="../include/muri.h"><code>include/muri.h</code></a> · <a href="../lib/muri.interrogationes.stml"><code>lib/muri.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="muri-1"><span class="status">quid</span>what is muri and what does it not do?
-<div class="responsum">muri holds one wall of a building as cells (place along the wall, course upward, layer through the wall) and ruins it over sixteen rounds in integers: weather, stone robbing, the collapse of whole stretches, and a support rule. It knows no graphics and no terrain. It does not yet build the cells: the caller supplies kinds, first states and resistances.<br><span class="nota">symbolum <code>muri_aetatem_agere</code> <code>muri_sustinere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+<div class="responsum">muri holds one wall of a building as cells (place along the wall, course upward, layer through the wall) and ruins it over sixteen rounds in integers: weather, stone robbing, the collapse of whole stretches, and a support rule. It knows no graphics and no terrain. It also builds the cells from a plan (muri_struere); the ground comes in as a callback.<br><span class="nota">symbolum <code>muri_aetatem_agere</code> <code>muri_sustinere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
 <li id="muri-2"><span class="status">quomodo</span>how do I get a wall at a given age?
 <div class="responsum">call muri_creare, fill the fields, the places and the cell arrays, call muri_incipere once, then muri_aetatem_agere once per round up to MURI_AETATES. The array status is the wall at that age. Round n + 1 is round n with more gone, so a younger ruin is the same wall stopped earlier.<br><span class="nota">symbolum <code>muri_creare</code> <code>muri_incipere</code> <code>muri_aetatem_agere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
 <li id="muri-3"><span class="status">quomodo</span>how do I tell rubble from stone that was carted away?
 <div class="responsum">a cell that fell has the state MURI_LAPSA and leaves rubble; one taken by neighbours has MURI_ABLATA and leaves none. muri_numerare counts standing, fallen and taken; their sum never changes.<br><span class="nota">symbolum <code>muri_numerare</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
 <li id="muri-4"><span class="status">cur</span>why do the test walls in exemplaria/castella/aurea matter?
 <div class="responsum">they were written by the JavaScript workbench whose look was approved. The library must give the same states after every round, byte for byte, so a change to any rule shows as a failing wall. muri_digestum is the same hash the files carry.<br><span class="nota">symbolum <code>muri_digestum</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
+<li id="muri-5"><span class="status">quomodo</span>how do I build a wall from a plan?
+<div class="responsum">fill a MuriConsilium with corners (a corner with a radius gets a tower) or one round tower, take muri_praecepta_ordinaria, and call muri_struere with a ground-height callback. The wall comes back ready for muri_incipere.<br><span class="nota">symbolum <code>muri_struere</code> <code>muri_viam_ducere</code> <code>muri_praecepta_ordinaria</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
 </ol>
 
 <h2 id="musicxml">musicxml</h2>

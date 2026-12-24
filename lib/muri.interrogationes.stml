@@ -7,8 +7,8 @@
       course upward, layer through the wall) and ruins it over sixteen
       rounds in integers: weather, stone robbing, the collapse of whole
       stretches, and a support rule. It knows no graphics and no
-      terrain. It does not yet build the cells: the caller supplies
-      kinds, first states and resistances.</responsum>
+      terrain. It also builds the cells from a plan (muri_struere);
+      the ground comes in as a callback.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">
@@ -36,6 +36,15 @@
       The library must give the same states after every round, byte for
       byte, so a change to any rule shows as a failing wall.
       muri_digestum is the same hash the files carry.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a wall from a plan?
+    <responsum symbolum="muri_struere muri_viam_ducere muri_praecepta_ordinaria" via="lib/muri.c">fill
+      a MuriConsilium with corners (a corner with a radius gets a
+      tower) or one round tower, take muri_praecepta_ordinaria, and
+      call muri_struere with a ground-height callback. The wall comes
+      back ready for muri_incipere.</responsum>
   </interrogatio>
 
 </interrogationes>

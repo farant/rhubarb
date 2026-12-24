@@ -46,3 +46,34 @@ The reference `decay.c` from the bundle is stored as
 `exemplaria/castella/decay.c.txt`: as a `.c` file its English
 identifiers were 29 new words to the Latin word check (which blocks
 commits) and the formatter rewrote it. The content is unchanged.
+
+## 2026-12-24 - paths and building (castle step 2)
+
+The library now also BUILDS a wall. `muri_viam_ducere` turns a plan
+(corners with an optional tower radius, or one round tower) into a
+path of straight and arc segments with openings; `muri_struere` walks
+that path, sets places over a ground-height callback, and fills
+kinds, first states and resistances. This is a port of `trace` /
+`raise` in `exemplaria/castella/fabrica/muri.js`, in `f64` where the
+page used numbers, so the results can be compared byte for byte.
+
+- The ground callback (`MuriAltitudo`) is the only tie to terrain.
+  In step 6 it must be a prepared region, never the live terrain
+  query (castella-spec C16).
+- A wall with 60 places or fewer gets a third of the big collapses
+  (rounded up). The page does this inside decay; here it is done once
+  at build time and stored in `Murus.ruinae`, which is the value the
+  test walls carry in their headers.
+- A course-below neighbour farther than 0.75 x the place spacing is
+  not a support. This is what leaves the ends of an open wall with
+  one support instead of two.
+- After the cells are placed, one support pass runs and whatever fell
+  is removed (`MURI_LAPSA -> MURI_NULLA`): what could never have stood
+  was never built.
+- `Murus.latus` records which way a collapse threw its stones
+  (outward / inward). Nothing reads it yet; the drawing step will.
+- Sandstone and limestone numbers (`muri_lapis_arenarius`,
+  `muri_lapis_calcarius`) are the page's guesses. They exist because
+  three test walls were made with them.
+- The test-wall reader moved out of the test into `lib/muri_aureum.c`
+  so the site test can use it too.

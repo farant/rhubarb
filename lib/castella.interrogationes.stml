@@ -1,0 +1,46 @@
+<interrogationes unitas="castella">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is castella and how does it differ from muri?
+    <responsum symbolum="castella_struere" via="lib/castella.c">castella
+      plans one ruined castle: it picks a site kind, shapes a stand-in
+      hill, and lays out the plan of every wall and tower. muri builds
+      each wall's cells along that plan and ruins them. castella knows
+      no graphics.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a castle at a given age?
+    <responsum symbolum="castella_praecepta_ordinaria castella_struere muri_incipere muri_aetatem_agere" via="tools/castella.c">take
+      castella_praecepta_ordinaria, set genus and semen, call
+      castella_struere. For each work call muri_incipere on its murus
+      and then muri_aetatem_agere once per round. tools/castella.c
+      does exactly this.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see a castle without the walker?
+    <responsum symbolum="castella_struere" via="tools/castella.c">bin/castella
+      pingere ring -semen 14 -aetas 10 -o out.png draws the site from
+      above and every wall unrolled, one rectangle per cell.
+      bin/castella enumerare prints the works and their counts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does castella have its own ground instead of the terrain?
+    <responsum symbolum="castella_altitudo castella_solum_parare" via="lib/castella.c">the
+      ground is the workbench's hill, kept so that walls built here
+      can be compared cell for cell with the workbench's test walls.
+      muri_struere takes the ground as a callback, so the real terrain
+      replaces it later without changing the wall code.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which site kinds exist?
+    <responsum symbolum="castella_genus castella_genus_titulus" via="include/castella.h">ring
+      on a knoll, spur, crag, shore fort and lone watchtower, plus a
+      test kind (a straight wall with one tower). CASTELLA_QUODLIBET
+      lets the seed choose among the five.</responsum>
+  </interrogatio>
+
+</interrogationes>
