@@ -394,6 +394,8 @@ praeparator_praeparare (
      * blocosque externa eius excerpit. */
     {
                  character  via_sys[600];
+        constans character* hospes = (cfg->hospes != NIHIL)
+            ? cfg->hospes : silva_lexicon_hospes_nativus();
         insignatus integer  m_iso  = ZEPHYRUM;
         insignatus integer  m_px   = ZEPHYRUM;
                  character* fons_sys;
@@ -414,8 +416,7 @@ praeparator_praeparare (
          * mutabilis manet) */
         {
             constans character* via_hospitis =
-                silva_lexicon_hospitis_via_c89(
-                    silva_lexicon_hospes_nativus());
+                silva_lexicon_hospitis_via_c89(hospes);
 
             si (via_hospitis != NIHIL)
             {
@@ -478,8 +479,7 @@ praeparator_praeparare (
          * ut plagula communis */
         {
             constans character* via_hospitis =
-                silva_lexicon_hospitis_via(
-                    silva_lexicon_hospes_nativus());
+                silva_lexicon_hospitis_via(hospes);
 
             si (via_hospitis != NIHIL)
             {
@@ -512,6 +512,12 @@ praeparator_praeparare (
                 p->mensura_posix  = m_px;
             }
         }
+        /* hospes servatur: consumptor qui DEMITTIT (sessio,
+         * vindex_onerator) inde indicem capitum absentium ponit -
+         * demissio_capita_absentia_ex_lexico(fons_posix, hospes).
+         * Praeparator ipse demissionem non novit (legatus sine ea
+         * nectitur). */
+        p->hospes = hospes;
         si (cfg->cum_posix || cfg->fons_plagulae != NIHIL)
         {
             character* compositum;

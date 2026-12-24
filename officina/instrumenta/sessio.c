@@ -30,7 +30,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <dirent.h>
 
 #define SESSIO_VIA_DOCUMENTI "<sessio>"
 
@@ -1666,10 +1665,20 @@ sessio_creare (
         pcfg.cum_posix       = cfg->cum_posix ? I : ZEPHYRUM;
         pcfg.cum_latina      = I;   /* turni latine loquuntur */
         pcfg.sine_capitibus  = cfg->sine_capitibus ? I : ZEPHYRUM;
+        pcfg.hospes          = cfg->hospes;
         si (!praeparator_praeparare(&s->praeparatio, piscina,
                 &pcfg))
         {
             redde NIHIL;
+        }
+        /* capita quae lexicon hospitis 'abest' dicit: demissio ea
+         * NOMINE recusat (M6 II.7b; eadem lex quam
+         * officina_lexicon_componere oneratoribus dat). Textus sine
+         * signo absentiae (macos) indicem vacuat. */
+        si (s->praeparatio.fons_posix != NIHIL)
+        {
+            demissio_capita_absentia_ex_lexico(
+                s->praeparatio.fons_posix, s->praeparatio.hospes);
         }
     }
     s->piscina_bibliothecarum = piscina_generare_dynamicum(

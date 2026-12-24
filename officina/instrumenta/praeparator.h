@@ -45,6 +45,9 @@ typedef struct {
                             * mundum ex annotatione prava numquam. */
     unsigned int  mensura_plagulae;
       const char* via_plagulae;       /* pro nuntiis (externa fracta) */
+      const char* hospes;             /* hospes cuius lexicon componitur
+                            * ("macos", "linux", "windows"); NULL =
+                            * nativus */
 } PraeparatorConfiguratio;
 
 /* tempus capitis ad onus commemoratum (percursus staleness) */
@@ -78,7 +81,14 @@ typedef struct {
                                         * clavem derivationis inde
                                         * legunt (legatus, design B).
                                         * NULL si radix NULL. */
-    unsigned int mensura_posix;
+    unsigned int  mensura_posix;
+      const char* hospes;            /* hospes cuius lexicon compositum
+                                        * est (nomen staticum). fons_posix
+                                        * signum absentiae eius fert:
+                                        * consumptor qui demittit
+                                        * demissio_capita_absentia_ex_lexico
+                                        * (fons_posix, hospes) vocat. NULL
+                                        * si radix NULL. */
 } Praeparatio;
 
 /* Praeparat contextum. piscina_capitum = arena textuum capitum et

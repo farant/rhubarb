@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <dirent.h>
 
 structura VindexOnerator {
             Piscina* piscina_ctx;      /* app: xar, buffers */
@@ -90,6 +89,12 @@ vindex_onerator_creare (
                 &pcfg))
         {
             redde NIHIL;
+        }
+        /* capita in hospite absentia NOMINE recusantur (M6 II.7b) */
+        si (o->praeparatio.fons_posix != NIHIL)
+        {
+            demissio_capita_absentia_ex_lexico(
+                o->praeparatio.fons_posix, o->praeparatio.hospes);
         }
     }
     redde o;

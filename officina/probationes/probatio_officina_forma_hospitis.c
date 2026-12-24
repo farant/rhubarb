@@ -15,6 +15,7 @@
 #include "officina_medulla_textus.h"
 #include "officina_machinula.h"
 #include "officina_regio.h"
+#include "praeparator.h"
 #include "filum.h"
 #include "credo.h"
 
@@ -903,6 +904,74 @@ _sectio_capita_windows (
 }
 
 
+/* M6 II.7b: via PRAEPARATORIS (sessio, vindex_onerator).
+ * Praeparator lexicon hospitis ipse componit; ante hoc opus index
+ * capitum absentium per eam viam non ponebatur, ergo '#include
+ * <unistd.h>' in Windows tacite transibat. cfg.hospes hospitem
+ * nominat (NIHIL = nativus), ergo in OMNI hospite probatur: textus
+ * compositus signum absentiae fert et praeparatio hospitem servat -
+ * ex his consumptor indicem ponit (sessio ipsa:
+ * probatio_officina_sessio 'capita absentia'). */
+interior vacuum
+_sectio_praeparator_capita (
+    CredoContextus* c)
+{
+             LexiconWindows  lexicon;
+            MachinulaExitus  exitus;
+                Praeparatio  praeparatio;
+    PraeparatorConfiguratio  cfg;
+         constans character* radix = getenv("RHUBARB_RADIX");
+
+    CREDO_VERUM (silva_c89_formam_hospitis_ponere("windows"));
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere("windows"));
+    si (!_lexicon_windows_parare(c, &lexicon))
+    {
+        (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+        (vacuum)silva_c89_formam_hospitis_ponere(NIHIL);
+        demissio_capita_absentia_ponere(NIHIL, NIHIL);
+        redde;
+    }
+
+    /* index sublatus: programma currit */
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_POSIX_SOLIUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+
+    /* praeparatio pro hospite "windows": index positus, caput NOMINE
+     * recusatur */
+    memset(&cfg, ZEPHYRUM, magnitudo(PraeparatorConfiguratio));
+    cfg.radix           = (radix != NIHIL) ? radix : ".";
+    cfg.cum_posix       = I;
+    cfg.sine_capitibus  = I;
+    cfg.hospes          = "windows";
+    CREDO_VERUM (praeparator_praeparare(&praeparatio, c->piscina,
+        &cfg) != ZEPHYRUM);
+    CREDO_NON_NIHIL (praeparatio.hospes);
+    demissio_capita_absentia_ex_lexico(praeparatio.fons_posix,
+        praeparatio.hospes);
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_POSIX_SOLIUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
+    CREDO_VERUM (_continet(exitus.nuntius, "<unistd.h>"));
+    CREDO_VERUM (_continet(exitus.nuntius, "windows"));
+    CREDO_VERUM (_continet(exitus.nuntius, "abest"));
+    praeparator_destruere(&praeparatio);
+
+    /* praeparatio pro hospite "macos" (supplemento caret): index
+     * vacuatur, idem programma iterum currit */
+    cfg.hospes = "macos";
+    CREDO_VERUM (praeparator_praeparare(&praeparatio, c->piscina,
+        &cfg) != ZEPHYRUM);
+    demissio_capita_absentia_ex_lexico(praeparatio.fons_posix,
+        praeparatio.hospes);
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_POSIX_SOLIUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    praeparator_destruere(&praeparatio);
+
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+    (vacuum)silva_c89_formam_hospitis_ponere(NIHIL);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "windows", _sectio_windows, _silvam_parare, _silvam_purgare,
       NIHIL, NIHIL },
@@ -916,6 +985,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       _silvam_purgare, NIHIL, NIHIL },
     { "capita windows", _sectio_capita_windows, _silvam_parare,
       _silvam_purgare, NIHIL, NIHIL },
+    { "capita per praeparatorem", _sectio_praeparator_capita,
+      _silvam_parare, _silvam_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -249,6 +249,14 @@ When narrowing scope: name the deferred use case and the path back.
     A section that cannot exist on Windows is guarded out of the
     section table with `#ifndef _WIN32` and named in an OMISSA line
     the suite prints there.
+  - absent headers on the praeparator path (M6 II.7b): sessio and
+    vindex_onerator set the absent-header index themselves after
+    `praeparator_praeparare` (`Praeparatio.hospes`, `fons_posix`).
+    praeparator.c must stay free of officina_demissio.h (launchers
+    build it by hand against the amalgam). A function an instrumenta
+    unit calls must be declared in the hand-written
+    officina/amalgama/officina.h too. Test a foreign host from any
+    machine with `cfg.hospes = "windows"`.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux

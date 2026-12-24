@@ -32,6 +32,7 @@ OMISSAE="\
 probatio_officina_nativum|tergum nativum in Windows deest (gradus 3)
 probatio_officina_vindex|lib/credo.c interpretatam poscit: bibliothecae domus in Windows nondum interpretantur (decretum A, planum proprium)
 probatio_officina_vindex_visum|tessera corpus Windows non habet (linea portae)
+probatio_officina_renovatio|renovatio residentis per exec POSIX est (fork, fistulae, stipula bash); in Windows via nulla
 probatio_officina_lanceatores|lanceatores POSIX (.sh) et bibliothecas domus interpretatas poscit (decretum A); pars Windows: probatio_officina_proles"
 
 omissa_causa () {

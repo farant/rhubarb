@@ -8462,3 +8462,44 @@ RELATIO: tests only, no officina source changed.
 Windows: 16 pass, 3 red, 4 omitted of 23 (was 12 / 7 / 4).
 Limit: sscanf and "libc II" are ISO C in part but ride on the POSIX
 fixture libc_altera.c, so they do not run on Windows.
+
+## 2026-12-23 - M6 II.7b part 2: the last red suites on Windows, and the absent-header gap
+
+INTENTIO: sessio, legatus and renovatio on Windows, three causes
+still unknown after the measurement, and the gap Task 6 left open: on
+the praeparator path (sessio, vindex) a header that the host lacks
+passed silently.
+
+RELATIO: officina's suite on Windows is 18 pass, 0 red, 5 omitted by
+name (was 16 / 3 / 4).
+- The gap. `PraeparatorConfiguratio.hospes` names the host whose
+  lexicon is composed (NULL = native) and `Praeparatio.hospes` keeps
+  it; sessio and vindex_onerator call
+  `demissio_capita_absentia_ex_lexico(fons_posix, hospes)` after the
+  preparation. `SessioConfiguratio.hospes` passes it through. Tests
+  on every host by naming "windows": probatio_officina_forma_hospitis
+  "capita per praeparatorem" (red first: 4 checks) and
+  probatio_officina_sessio "capita absentia (hospes windows)" (red
+  with the call planted out: 4 checks). First shape was wrong: the
+  call sat in praeparator.c and pulled officina_demissio.h into a
+  unit the vindex launcher builds against the amalgam -
+  probatio_officina_lanceatores caught it. The two functions are now
+  declared in the hand-written officina/amalgama/officina.h.
+- Consequence on Windows: a house library whose file includes
+  <windows.h> (lib/filum.c through lib/lectiones.c) is refused by
+  name in the session. Before, its libc-only functions happened to
+  run. Two sessio sections that load filum.h are omitted there.
+- The three unknown causes. (1) sessio memory ceiling: Windows counts
+  committed memory (PeakPagefileUsage) and the session asks malloc
+  for 256 MiB and 64 MiB arenas; the first section is marked heavy
+  there. Inferred from the arena sizes, not measured separately.
+  (2) sessio `filum_existit("/")`: fopen of a directory succeeds on
+  POSIX and never on Windows; the test now names a real file.
+  (3) legatus MCP mode, 23 checks: the symbol index and
+  build/inclusiones.tsv come from ./silva/nexus.sh, which does not
+  run on Windows; the section is omitted there by name.
+- Also: dead `#include <dirent.h>` removed from sessio.c and
+  vindex_onerator.c; legatus takes utime from sys/utime.h there; the
+  derivation test expects diagnostics on Windows (sys/time.h is
+  absent in its lexicon); renovatio is omitted as a suite (renewal by
+  exec, fork and a bash stub).

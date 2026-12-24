@@ -12,6 +12,7 @@
 #include "chorda.h"
 #include "credo.h"
 #include "sessio.h"
+#include "silva.h"   /* forma hospitis figenda */
 #include "officina_machinula.h"   /* MACHINULA_* genera halitus */
 #include "lectiones.h"
 
@@ -138,6 +139,13 @@ _genus_turni_probare (
                Piscina* piscina = c->piscina;
     SessioConfiguratio  cfg;
 
+#ifdef _WIN32
+    /* semel in suita: sectiones in Windows omissae NOMINANTUR */
+    imprimere("OMISSA: sectiones 'scriptum #! (D2)' et 'clausurae "
+        "communes' (lib/filum.c et lib/lectiones.c interpretatas "
+        "poscunt: 'caput <windows.h> in hospite windows abest' - "
+        "bibliothecae domus in Windows planum proprium, decretum A)\n");
+#endif
     _configurationem_parare(&cfg);
     {
                Sessio* s;
@@ -534,7 +542,9 @@ _recusationes_probare (
         CREDO_VERUM(_chorda_continet(r.halitus_nuntius,
             "close in sessione recusatum"));
         CREDO_AEQUALIS_I32(sessio_turni_numerus(s), ZEPHYRUM);
-        /* M5b II.6: horologium POSIX et fsync item */
+#ifndef _WIN32
+        /* M5b II.6: horologium POSIX et fsync item (in Windows
+         * aedificata absunt - nihil recusandum) */
         r = sessio_turnum_offerre(s, _ch(
             "{ structura timespec t; clock_gettime(6, &t); }",
             piscina));
@@ -549,6 +559,10 @@ _recusationes_probare (
         CREDO_VERUM(_chorda_continet(r.halitus_nuntius,
             "fsync in sessione recusatum"));
         CREDO_AEQUALIS_I32(sessio_turni_numerus(s), ZEPHYRUM);
+#else
+        imprimere("OMISSI: gradus clock_gettime et fsync sectionis "
+            "'recusationes (B3)' (aedificata in Windows absunt)\n");
+#endif /* !_WIN32 */
         sessio_destruere(s);
     }
 }
@@ -1049,12 +1063,19 @@ _documentum_strictum_probare (
             pl);
         fclose(pl);
 
+#ifndef _WIN32
         sprintf(imperium, "clang -std=c89 -pedantic -Wall -Wextra"
             " -Werror -Wconversion -Wsign-conversion -Wcast-qual"
             " -Wstrict-prototypes -Wwrite-strings -Wno-long-long"
             " -I%s/include -c %s -o %s/officina/build/"
             "strictum_export.o", radix, via_export, radix);
         CREDO_AEQUALIS_I32((i32)system(imperium), ZEPHYRUM);
+#else
+        (vacuum)imperium;
+        imprimere("OMISSUS: gradus 'clang -std=c89' sectionis "
+            "'exportatio stricta (D4)' (clang in Windows deest; cl "
+            "modum C89 strictum non habet)\n");
+#endif /* !_WIN32 */
 
         sessio_destruere(s);
     }
@@ -1226,8 +1247,10 @@ _clausuras_communes_probare (
     r = sessio_turnum_offerre(s, _ch("#include \"filum.h\"",
         piscina));
     CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
-    r = sessio_turnum_offerre(s, _ch("filum_existit(\"/\");",
-        piscina));
+    /* plagula VERA (olim "/": fopen directorii in POSIX succedit,
+     * in Windows numquam) */
+    r = sessio_turnum_offerre(s, _ch(
+        "filum_existit(\"lib/filum.c\");", piscina));
     CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
     CREDO_VERUM(r.valor_validus);
     CREDO_VERUM(r.valor == (s64)I);
@@ -1254,11 +1277,83 @@ _caput_solum_probare (
     sessio_destruere(s);
 }
 
+/* M6 II.7b: caput quod lexicon hospitis 'abest' dicit in sessione
+ * NOMINE recusatur. cfg.hospes "windows" (forma et tabula
+ * aedificatorum item fixae), ergo in OMNI hospite probatur; sine
+ * hospite nominato in macOS idem programma currit. */
+interior vacuum
+_capita_absentia_probare (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+    SessioConfiguratio  cfg;
+                Sessio* s;
+         SessioRelatum  r;
+
+    _configurationem_parare(&cfg);
+    cfg.cum_posix  = VERUM;
+    cfg.hospes     = "windows";
+    CREDO_VERUM(silva_c89_formam_hospitis_ponere("windows"));
+    CREDO_VERUM(machinula_tabulam_hospitis_ponere("windows"));
+    s = sessio_creare(piscina, &cfg);
+    CREDO_NON_NIHIL(s);
+    si (s != NIHIL)
+    {
+        r = sessio_turnum_offerre(s, _ch("#include <unistd.h>",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch(
+            "integer tria(vacuum) { redde 3; }", piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch("tria();", piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_REIECTUM);
+        CREDO_VERUM(_chorda_continet(r.halitus_nuntius,
+            "<unistd.h>"));
+        CREDO_VERUM(_chorda_continet(r.halitus_nuntius, "windows"));
+        CREDO_VERUM(_chorda_continet(r.halitus_nuntius, "abest"));
+        sessio_destruere(s);
+    }
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+    (vacuum)silva_c89_formam_hospitis_ponere(NIHIL);
+
+    /* hospes "macos" (supplemento caret): index vacuatur, idem
+     * currit */
+    cfg.hospes = "macos";
+#ifndef _WIN32
+    s = sessio_creare(piscina, &cfg);
+    CREDO_NON_NIHIL(s);
+    si (s != NIHIL)
+    {
+        r = sessio_turnum_offerre(s, _ch("#include <unistd.h>",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch(
+            "integer tria(vacuum) { redde 3; }", piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch("tria();", piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        CREDO_VERUM(r.valor == (s64)III);
+        sessio_destruere(s);
+    }
+#endif
+}
+
+/* Sectio PRIMA apicem vitae processus tollit: sessio arenas
+ * effimeras CCLVI MiB et LXIV MiB per malloc petit. In POSIX paginae
+ * non tactae non numerantur; mensura Windows (PeakPagefileUsage)
+ * pignus totum numerat - ibi 398.8 MiB mensum contra tectum CCLVI.
+ * Causa ex magnitudinibus arenarum COLLECTA, non separatim mensa. */
+#ifdef _WIN32
+#define SIGNUM_SECTIONIS_PRIMAE "gravis"
+#else
+#define SIGNUM_SECTIONIS_PRIMAE NIHIL
+#endif
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creatio + initus_completus", _initum_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "classificatio + reparatio", _genus_turni_probare, NIHIL,
-        NIHIL, NIHIL, NIHIL },
+        NIHIL, SIGNUM_SECTIONIS_PRIMAE, NIHIL },
     { "reiectio", _reiectionem_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "positiones multi-lineares", _positiones_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
@@ -1282,8 +1377,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusatio stdin (D1)", _recusationem_ingressus_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
+#ifndef _WIN32
     { "scriptum #! (D2)", _scriptum_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
+#endif
     { "circulus serva/aperi (D3)", _circulum_probare, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "exportatio stricta (D4)", _documentum_strictum_probare, NIHIL,
@@ -1297,10 +1394,14 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL },
     { "#include fenestra", _inclusum_fenestrae_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
+#ifndef _WIN32
     { "clausurae communes", _clausuras_communes_probare, NIHIL,
         NIHIL, NIHIL, NIHIL },
+#endif
     { "caput solum", _caput_solum_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "capita absentia (hospes windows)", _capita_absentia_probare,
+        NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
