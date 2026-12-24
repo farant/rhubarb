@@ -31,4 +31,13 @@ genitor_betula (vacuum);
 constans Genitor*
 genitor_betula_lutea (vacuum);
 
+/* BETULA IN SAXO (genitor "betula_in_saxo"): lutea super saxum
+ * graniti nata - genitor saxum suum ipse facit (cellula una petrae,
+ * genitor_saxum.h) et radices super superficiem eius in humum
+ * ducit. Claves luteae eodem ordine ("grallae" hic: pes trunci supra
+ * saxum), deinde "saxum" (mensura), "rotunditas", "radices"
+ * (numerus). Origo: medium saxi in humo. */
+constans Genitor*
+genitor_betula_in_saxo (vacuum);
+
 #endif /* GENITOR_BETULA_H */

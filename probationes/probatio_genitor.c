@@ -812,6 +812,164 @@ _pixela_obscura (
     redde numerus;
 }
 
+/* y minima verticum partis cuius materia data est; 1000 si pars
+ * nulla */
+interior f32
+_imum_materiae (
+    constans Statua* s,
+                s32  materia)
+{
+    f32 imum = 1000.0f;
+    i32 p;
+    i32 k;
+
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        si (s->partes[p].materia != materia)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < s->partes[p].indicum; k++)
+        {
+            i32 v = s->indices[s->partes[p].index_primus + k];
+
+            si (s->positiones[v * III + I] < imum)
+            {
+                imum = s->positiones[v * III + I];
+            }
+        }
+    }
+    redde imum;
+}
+
+#define RADIX_MATERIA  IV
+#define SAXI_MATERIA   V
+
+/* betula in saxo: saxum suum facit, in summo eius sedet, radices
+ * super saxum in humum ducit; radices et saxum vento non moventur;
+ * claves luteae eodem ordine */
+interior vacuum
+_sectio_betula_in_saxo (
+    CredoContextus* c)
+{
+    constans Genitor* g        = genitor_betula_in_saxo();
+    constans Genitor* lutea    = genitor_betula_lutea();
+             Piscina* piscina  = _piscina();
+      GenitorPetitio  p;
+              Statua* aestas;
+              Statua* iterum;
+              Statua* alia;
+              Statua* hiems;
+              Statua* paucae;
+              Statua* multae;
+              Statua* parvum;
+              Statua* magnum;
+                 f32  saxi_summum;
+                 i32  k;
+
+    (vacuum)c;
+    CREDO_VERUM (genitores_invenire("betula_in_saxo") == g);
+    CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
+        (s32)genitor_parametra_numerus(lutea) + III);
+    per (k = ZEPHYRUM; k < genitor_parametra_numerus(lutea); k++)
+    {
+        CREDO_AEQUALIS_S32 (genitor_parametrum_invenire(g,
+            genitor_parametrum(lutea, k)->titulus), (s32)k);
+    }
+    genitor_petitio_ordinaria(g, &p);
+    p.semen  = V;
+    aestas   = genitor_gignere(g, &p, piscina);
+    iterum   = genitor_gignere(g, &p, piscina);
+    CREDO_NECESSE (aestas != NIHIL && iterum != NIHIL);
+    CREDO_VERUM (_statuae_aequales(aestas, iterum));
+    CREDO_AEQUALIS_S32 ((s32)aestas->materiarum, VI);
+
+    CREDO_GRADUS ("ventus: arbor movetur, radices et saxum non");
+    {
+        CREDO_VERUM (aestas->materiae[CORTEX].ventosa == 1.0f);
+        CREDO_VERUM (aestas->materiae[RADIX_MATERIA].ventosa == 0.0f);
+        CREDO_VERUM (aestas->materiae[SAXI_MATERIA].ventosa == 0.0f);
+    }
+
+    CREDO_GRADUS ("saxum adest; arbor in summo eius sedet");
+    {
+        saxi_summum = _summum_materiae(aestas, SAXI_MATERIA);
+        CREDO_VERUM (_triangula_materiae(aestas, SAXI_MATERIA) > XX);
+        CREDO_VERUM (saxi_summum > 0.5f);
+        /* saxum partim sub humo */
+        CREDO_VERUM (_imum_materiae(aestas, SAXI_MATERIA) < -0.05f);
+        /* truncus supra saxum incipit: altitudo fere tota super */
+        CREDO_VERUM (_summum_materiae(aestas, CORTEX)
+            > saxi_summum + 0.8f * p.valores[ZEPHYRUM]);
+        CREDO_VERUM (_folia(aestas) > ZEPHYRUM);
+    }
+
+    CREDO_GRADUS ("radices a trunco supra saxum in humum");
+    {
+        CREDO_VERUM (_triangula_materiae(aestas, RADIX_MATERIA)
+            > CCC);
+        CREDO_VERUM (_summum_materiae(aestas, RADIX_MATERIA)
+            > saxi_summum - 0.3f);
+        CREDO_VERUM (_imum_materiae(aestas, RADIX_MATERIA) < -0.25f);
+        CREDO_VERUM (_imum_materiae(aestas, RADIX_MATERIA) > -0.6f);
+    }
+
+    CREDO_GRADUS ("numerus radicum; mensura saxi");
+    {
+        s32 radices  = genitor_parametrum_invenire(g, "radices");
+        s32 saxum    = genitor_parametrum_invenire(g, "saxum");
+
+        CREDO_NECESSE (radices >= ZEPHYRUM && saxum >= ZEPHYRUM);
+        (vacuum)genitor_valorem_ponere(g, &p, radices, 3.0f);
+        paucae = genitor_gignere(g, &p, piscina);
+        (vacuum)genitor_valorem_ponere(g, &p, radices, 9.0f);
+        multae = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (paucae != NIHIL && multae != NIHIL);
+        CREDO_VERUM (_triangula_materiae(multae, RADIX_MATERIA)
+            > II * _triangula_materiae(paucae, RADIX_MATERIA));
+        CREDO_AEQUALIS_S32 (
+            (s32)_triangula_materiae(multae, SAXI_MATERIA),
+            (s32)_triangula_materiae(paucae, SAXI_MATERIA));
+        CREDO_AEQUALIS_S32 ((s32)_folia(multae), (s32)_folia(paucae));
+
+        genitor_petitio_ordinaria(g, &p);
+        p.semen  = V;
+        (vacuum)genitor_valorem_ponere(g, &p, saxum, 0.4f);
+        parvum = genitor_gignere(g, &p, piscina);
+        (vacuum)genitor_valorem_ponere(g, &p, saxum, 1.0f);
+        magnum = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (parvum != NIHIL && magnum != NIHIL);
+        CREDO_VERUM (_summum_materiae(magnum, SAXI_MATERIA)
+            > _summum_materiae(parvum, SAXI_MATERIA) + 0.2f);
+        /* arbor cum saxo surgit */
+        CREDO_F32_PROXIMUS (
+            _summum_materiae(magnum, CORTEX)
+                - _summum_materiae(parvum, CORTEX),
+            _summum_materiae(magnum, SAXI_MATERIA)
+                - _summum_materiae(parvum, SAXI_MATERIA), 0.5f);
+    }
+
+    CREDO_GRADUS ("semen aliud; hiems nuda, saxum et radices eadem");
+    {
+        genitor_petitio_ordinaria(g, &p);
+        p.semen  = VI;
+        alia     = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (alia != NIHIL);
+        CREDO_FALSUM (_statuae_aequales(aestas, alia));
+        p.semen        = V;
+        p.tempus_anni  = 3.0f;
+        hiems          = genitor_gignere(g, &p, piscina);
+        CREDO_NECESSE (hiems != NIHIL);
+        CREDO_AEQUALIS_S32 ((s32)_folia(hiems), ZEPHYRUM);
+        CREDO_AEQUALIS_S32 (
+            (s32)_triangula_materiae(hiems, RADIX_MATERIA),
+            (s32)_triangula_materiae(aestas, RADIX_MATERIA));
+        CREDO_AEQUALIS_S32 (
+            (s32)_triangula_materiae(hiems, SAXI_MATERIA),
+            (s32)_triangula_materiae(aestas, SAXI_MATERIA));
+    }
+}
+
 /* acer: materiae ordine eodem ac betulae (cortex, virgae, folia
  * exteriora, folia interiora) */
 interior vacuum
@@ -3688,6 +3846,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "betula_lutea", _sectio_betula_lutea, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "betula_in_saxo", _sectio_betula_in_saxo, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "acer", _sectio_acer, NIHIL, NIHIL, NIHIL, NIHIL },
     { "coniferas", _sectio_conifera, NIHIL, NIHIL, NIHIL, NIHIL },
