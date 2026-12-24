@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2018 questions in 478 units · quomodo 1067 · quid 290 · possumne 385 · cur 276</p>
+<p class="nota">2022 questions in 479 units · quomodo 1069 · quid 291 · possumne 385 · cur 277</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -292,6 +292,7 @@
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
 <li><a href="#mundus_pictura">mundus_pictura</a> <span class="nota">5</span></li>
 <li><a href="#mundus_solum">mundus_solum</a> <span class="nota">8</span></li>
+<li><a href="#muri">muri</a> <span class="nota">4</span></li>
 <li><a href="#musicxml">musicxml</a> <span class="nota">3</span></li>
 <li><a href="#musicxml_carmen">musicxml_carmen</a> <span class="nota">3</span></li>
 <li><a href="#natura">natura</a> <span class="nota">4</span></li>
@@ -4178,6 +4179,19 @@
 <div class="responsum">They make water swimmable. fundi holds the height of the bed under every cell and aquae_altitudo the one water level of the table; mundus_solum_struere leaves fundi NIHIL, so water in hand-made levels stays a wall. Whoever fills a table with beds (the generated chunks do) marks water shallower than MUNDUS_VADUM (0.9) as walkable at the bed's height and leaves deeper cells as AQUA with the surface in altitudines. mundus_solum_aqua reads surface and bed of a water cell, mundus_solum_natandi judges a swimmer's footprint, and mundus_solum_patet lets a body in the air pass over swimmable water.<br><span class="nota">symbolum <code>MundusSolum</code> <code>MUNDUS_VADUM</code> <code>mundus_solum_aqua</code> <code>mundus_solum_natandi</code> <code>mundus_solum_patet</code></span></div></li>
 <li id="mundus_solum-8"><span class="status">quomodo</span>how do I ask whether a body is next to a wall it can climb?
 <div class="responsum">Call mundus_solum_murus with the body's place, radius and foot height, and the direction it is pushing (zero for any). It looks at the cells flagged in MundusSolum.scandibilia that rise more than a step above the feet and lie within the radius plus MUNDUS_MURI_SPATIUM. It fills a MundusMurus: the wall's normal (from wall to body), the height of its top, and the distance to the nearest wall cell. A wall more than sixty degrees off the given direction does not count. A table without scandibilia has no climbable walls; whoever builds the table fills the flags (genitor_scaena flags generated rock).<br><span class="nota">symbolum <code>mundus_solum_murus</code> <code>MundusMurus</code> <code>MundusSolum</code> <code>MUNDUS_MURI_SPATIUM</code></span></div></li>
+</ol>
+
+<h2 id="muri">muri</h2>
+<p class="nota"><a href="../include/muri.h"><code>include/muri.h</code></a> · <a href="../lib/muri.interrogationes.stml"><code>lib/muri.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="muri-1"><span class="status">quid</span>what is muri and what does it not do?
+<div class="responsum">muri holds one wall of a building as cells (place along the wall, course upward, layer through the wall) and ruins it over sixteen rounds in integers: weather, stone robbing, the collapse of whole stretches, and a support rule. It knows no graphics and no terrain. It does not yet build the cells: the caller supplies kinds, first states and resistances.<br><span class="nota">symbolum <code>muri_aetatem_agere</code> <code>muri_sustinere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+<li id="muri-2"><span class="status">quomodo</span>how do I get a wall at a given age?
+<div class="responsum">call muri_creare, fill the fields, the places and the cell arrays, call muri_incipere once, then muri_aetatem_agere once per round up to MURI_AETATES. The array status is the wall at that age. Round n + 1 is round n with more gone, so a younger ruin is the same wall stopped earlier.<br><span class="nota">symbolum <code>muri_creare</code> <code>muri_incipere</code> <code>muri_aetatem_agere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+<li id="muri-3"><span class="status">quomodo</span>how do I tell rubble from stone that was carted away?
+<div class="responsum">a cell that fell has the state MURI_LAPSA and leaves rubble; one taken by neighbours has MURI_ABLATA and leaves none. muri_numerare counts standing, fallen and taken; their sum never changes.<br><span class="nota">symbolum <code>muri_numerare</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+<li id="muri-4"><span class="status">cur</span>why do the test walls in exemplaria/castella/aurea matter?
+<div class="responsum">they were written by the JavaScript workbench whose look was approved. The library must give the same states after every round, byte for byte, so a change to any rule shows as a failing wall. muri_digestum is the same hash the files carry.<br><span class="nota">symbolum <code>muri_digestum</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
 </ol>
 
 <h2 id="musicxml">musicxml</h2>

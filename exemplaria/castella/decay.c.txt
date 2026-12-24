@@ -1,0 +1,267 @@
+/* decay.c - the decay of one wall, in plain C89, integers only.
+ *
+ * A reference for the port, not library code. It reads the test files in
+ * aurea/, runs sixteen rounds and compares every round with the workbench.
+ *
+ *     cc -std=c89 -pedantic -Wall decay.c -o decay && ./decay (the files in aurea)
+ *
+ * A cell is (course h, place k, layer d); layer 0 is the outer face, 1 the core,
+ * 2 the inner face. Its index is (h * places + k) * 3 + d.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef unsigned int u32;
+typedef int s32;
+typedef double wide;            /* C89 has no 64-bit integer: products here stay
+                                 * under 2^53, so a double holds them exactly.
+                                 * In rhubarb use s64 and fixus_duc */
+
+#define ONE 65536
+#define ROUNDS 16
+enum { NONE, STAND, FALLEN, TAKEN, BURIED };
+enum { FACE, CORE, CORNER, BAND, LINTEL };
+enum { WATER = 22, ROB = 23, FALL = 24, JAG = 26 };
+
+typedef struct {
+    s32 ground, top, tower, near_gate, a, b;    /* a, b: places it rests on, -1 none */
+} Place;
+
+typedef struct {
+    s32 places, courses, closed, parapet, water, rob, falls, gate, brick;
+    u32 seed;
+    Place *place[2];            /* even courses, odd courses */
+    unsigned char *kind, *state, *lap;
+    s32 *resist, *damage;
+} Wall;
+
+static u32 scatter(u32 x, u32 y, u32 s)          /* fixus_dispersio */
+{
+    u32 h = x * 0x9E3779B1u ^ y * 0x85EBCA77u ^ s * 0xC2B2AE3Du;
+    h ^= h >> 15; h *= 0x2C1B3C6Du;
+    h ^= h >> 12; h *= 0x297A2D39u;
+    return h ^ (h >> 15);
+}
+static s32 chance(u32 x, u32 y, u32 s) { return (s32)(scatter(x, y, s) >> 16); }
+static s32 mul(s32 a, s32 b) { return (s32)((wide)a * b / ONE); }
+static s32 at(const Wall *w, s32 k)
+{
+    if (w->closed) return (k + w->places) % w->places;
+    return k < 0 || k >= w->places ? -1 : k;
+}
+static s32 cell(const Wall *w, s32 h, s32 k, s32 d) { return (h * w->places + k) * 3 + d; }
+static int alive(const Wall *w, s32 h, s32 k, s32 d)
+{
+    int s;
+    if (h < 0 || h >= w->courses || k < 0) return 0;
+    s = w->state[cell(w, h, k, d)];
+    return s == STAND || s == BURIED;
+}
+
+/* a slow random line along the wall, 0 .. ONE; on a ring it meets itself */
+static void slow(const Wall *w, s32 step, u32 s, s32 *out)
+{
+    s32 n = w->places, p = (s32)((double)n / step + 0.5), k;
+    if (p < 2) p = 2;
+    for (k = 0; k < n; k++) {
+        s32 pos = (s32)((wide)k * p * ONE / n), i = pos >> 16, t = pos & 65535, u, v;
+        t = mul(mul(t, t), 3 * ONE - 2 * t);
+        u = chance((u32)(i % p), 0, s); v = chance((u32)((i + 1) % p), 0, s);
+        out[k] = u + mul(v - u, t);
+    }
+}
+
+static void support(Wall *w)
+{
+    int changed = 1;
+    s32 h, k, d;
+    while (changed) {
+        changed = 0;
+        memset(w->lap, 0, (size_t)(w->places * w->courses * 3));
+        for (h = 1; h < w->courses; h++) for (k = 0; k < w->places; k++) for (d = 0; d < 3; d++) {
+            s32 i = cell(w, h, k, d);
+            const Place *p = &w->place[h & 1][k];
+            int a, b, ok;
+            if (w->state[i] != STAND) continue;
+            a = alive(w, h - 1, p->a, d); b = alive(w, h - 1, p->b, d);
+            ok = a || b;
+            if (ok && !(a && b)) {              /* half a bed: may step out three courses */
+                w->lap[i] = (unsigned char)(w->lap[cell(w, h - 1, a ? p->a : p->b, d)] + 1);
+                if (w->lap[i] > 3) ok = 0;
+            }
+            if (!ok && w->kind[i] == LINTEL) {  /* a beam: rests at both ends of its run */
+                s32 step;
+                ok = 1;
+                for (step = -1; step <= 1 && ok; step += 2) {
+                    s32 q = k;
+                    for (;;) {
+                        if (!alive(w, h, q, d)) { ok = 0; break; }
+                        if (alive(w, h - 1, w->place[h & 1][q].a, d)
+                            || alive(w, h - 1, w->place[h & 1][q].b, d)) break;
+                        q = at(w, q + step);
+                        if (q == k) { ok = 0; break; }
+                    }
+                }
+            }
+            if (!ok && d != 1 && alive(w, h, k, 1)) {   /* a face hangs on its core */
+                s32 gap = 0;
+                while (h - 1 - gap >= 0 && !alive(w, h - 1 - gap, k, d)) gap++;
+                ok = gap <= 2;
+            }
+            if (!ok) { w->state[i] = FALLEN; changed = 1; }
+        }
+    }
+}
+
+/* a whole stretch comes down where the wall is weakest already */
+static void fall(Wall *w, s32 n)
+{
+    u32 s = scatter(w->seed, FALL, 77), jag = scatter(w->seed, JAG, 77);
+    s32 best = -1, k0 = 0, k, h, d, o, half, foot, outward;
+    for (k = w->closed ? 0 : 1; k < (w->closed ? w->places : w->places - 1); k++) {
+        s32 weak = 300, core = 0;
+        for (o = -2; o <= 2; o++) {
+            s32 q = at(w, k + o);
+            const Place *p;
+            if (q < 0) continue;
+            p = &w->place[0][q];
+            for (h = p->ground; h < p->top; h++) for (d = 0; d < 3; d++) {
+                int x = w->state[cell(w, h, q, d)];
+                if (x == TAKEN) weak += h - p->ground <= 3 ? 300 : 200;
+                else if (x == FALLEN) weak += 40;
+                else if (x == NONE && h < p->top - w->parapet) weak += 45;
+                if (d == 1 && o == 0 && x == STAND && h - p->ground > 4) core++;
+            }
+        }
+        if (core < 2) weak /= 8;                        /* already down here */
+        if (w->place[0][k].tower) weak = weak * 6 / 10; /* round walls hold longer */
+        weak = mul(weak, 26214 + chance((u32)k, (u32)n, s));
+        if (weak > best) { best = weak; k0 = k; }
+    }
+    half = ONE + mul(3 * ONE, chance((u32)n, 1, s));
+    foot = 1 + (s32)(scatter((u32)n, 2, s) % 4);
+    outward = chance((u32)n, 3, s) < 45000;
+    for (h = 0; h < w->courses; h++) for (k = 0; k < w->places; k++) {
+        s32 off = k > k0 ? k - k0 : k0 - k, up = h - w->place[h & 1][k].ground, reach;
+        if (w->closed && w->places - off < off) off = w->places - off;
+        if (up < foot) continue;
+        reach = half + mul(27525, (up - foot) * ONE) + chance((u32)h, (u32)k, jag + (u32)n) - 32768;
+        if (off * ONE + (h & 1 ? 32768 : 0) > reach) continue;
+        for (d = 0; d < 3; d++) {
+            s32 i = cell(w, h, k, d);
+            if (w->state[i] == STAND && up >= foot + (d == (outward ? 2 : 0) ? 1 : 0)) w->state[i] = FALLEN;
+        }
+    }
+}
+
+static void decay_round(Wall *w, s32 t, const s32 *wet, const s32 *rob)
+{
+    s32 h, k, d, n, i, cells = w->places * w->courses * 3;
+    for (h = 0; h < w->courses; h++) for (k = 0; k < w->places; k++) {
+        const Place *p = &w->place[h & 1][k];
+        s32 rate, a = h & 1 ? k : at(w, k - 1), b = h & 1 ? at(w, k + 1) : k;
+        if (h < p->ground || h >= p->top) continue;
+        rate = (s32)((wide)w->water * 6 * (65536 + (wide)wet[k] * 5) / 4 / ONE);
+        for (d = 0; d < 3; d++) {
+            s32 open = 0;
+            i = cell(w, h, k, d);
+            if (w->state[i] != STAND) continue;
+            if (!alive(w, h + 1, a, d)) open += 4;
+            if (!alive(w, h + 1, b, d)) open += 4;
+            if (d == 1 && (!alive(w, h, k, 0) || !alive(w, h, k, 2))) open += 1;
+            w->damage[i] += rate * open >> 3;
+        }
+    }
+    for (h = 0; h < w->courses; h++) for (k = 0; k < w->places; k++) {
+        const Place *p = &w->place[h & 1][k];
+        s32 up = h - p->ground, r = rob[k] - 17000;
+        if (up < 0 || up > 5) continue;
+        if (r < 0) r = 0;
+        if (w->gate) r = mul(r, p->near_gate ? 104857 : 45875);
+        for (d = 0; d < 3; d += 2) {
+            s32 x;
+            i = cell(w, h, k, d);
+            if (w->state[i] != STAND) continue;
+            x = (s32)((wide)w->rob * 13 * r / ONE);
+            if (w->kind[i] == CORNER) x = x * 16 / 10;
+            if (w->kind[i] == BAND && w->brick) x = x * 6 / 10;
+            if (up == 0 || up > 3) x = x * 6 / 10;
+            w->damage[i] += x;
+            if (x > 0 && w->damage[i] >= w->resist[i]) w->state[i] = TAKEN;
+        }
+    }
+    for (i = 0; i < cells; i++)
+        if (w->state[i] == STAND && w->damage[i] >= w->resist[i]) w->state[i] = FALLEN;
+    for (n = 0; n < w->falls; n++) {                    /* which rounds see a fall */
+        s32 span = 11 * ONE / w->falls;
+        if (3 + ((n * span + mul(span, chance((u32)n, 9, scatter(w->seed, FALL, 77)))) >> 16) == t) fall(w, n);
+    }
+    support(w);
+}
+
+static u32 digest(const Wall *w)
+{
+    u32 h = 0x811C9DC5u; s32 i;
+    for (i = 0; i < w->places * w->courses * 3; i++) { h ^= w->state[i]; h *= 0x01000193u; }
+    return h;
+}
+
+static int check(const char *path)
+{
+    static char line[8192];
+    FILE *f = fopen(path, "r");
+    Wall w; s32 r = 0, t, *wet = 0, *rob = 0, bad = 0, i, cells = 0;
+    memset(&w, 0, sizeof w);
+    if (!f) { printf("%s: cannot open\n", path); return 1; }
+    while (fgets(line, sizeof line, f)) {
+        char word[32], *s; int x = 0, at_ = 0;
+        if (sscanf(line, "%31s %n", word, &at_) != 1) continue;
+        s = line + at_; x = atoi(s);
+        if (!strcmp(word, "seed")) w.seed = (u32)strtoul(s, 0, 10);
+        else if (!strcmp(word, "places")) w.places = x;
+        else if (!strcmp(word, "courses")) {
+            w.courses = x; cells = w.places * x * 3;
+            w.place[0] = calloc((size_t)w.places, sizeof(Place)); w.place[1] = calloc((size_t)w.places, sizeof(Place));
+            w.kind = calloc((size_t)cells, 1); w.state = calloc((size_t)cells, 1); w.lap = calloc((size_t)cells, 1);
+            w.resist = calloc((size_t)cells, sizeof(s32)); w.damage = calloc((size_t)cells, sizeof(s32));
+            wet = calloc((size_t)w.places, sizeof(s32)); rob = calloc((size_t)w.places, sizeof(s32));
+        }
+        else if (!strcmp(word, "closed")) w.closed = x;
+        else if (!strcmp(word, "parapet")) w.parapet = x;
+        else if (!strcmp(word, "water")) w.water = x;
+        else if (!strcmp(word, "rob")) w.rob = x;
+        else if (!strcmp(word, "falls")) w.falls = x;
+        else if (!strcmp(word, "gate")) w.gate = x;
+        else if (!strcmp(word, "brick")) w.brick = x;
+        else if (!strcmp(word, "place")) {
+            int q, k; Place p;
+            sscanf(s, "%d %d %d %d %d %d %d %d", &q, &k, &p.ground, &p.top, &p.tower, &p.near_gate, &p.a, &p.b);
+            w.place[q][k] = p;
+        }
+        else if (!strcmp(word, "kind") || !strcmp(word, "first")) {
+            int h, d, o, k; sscanf(s, "%d %d %n", &h, &d, &o);
+            for (k = 0; k < w.places; k++) (word[0] == 'k' ? w.kind : w.state)[cell(&w, h, k, d)] = (unsigned char)(s[o + k] - '0');
+        }
+        else if (!strcmp(word, "r")) { char *e; for (; r < cells; r++) { long v = strtol(s, &e, 10); if (e == s) break; w.resist[r] = (s32)v; s = e; } }
+        else if (!strcmp(word, "round")) {
+            int n, a, b, c, A = 0, B = 0, C = 0; u32 want;
+            sscanf(s, "%d %d %d %d %x", &n, &a, &b, &c, &want); t = n;
+            if (t == 0) { slow(&w, 6, scatter(w.seed, WATER, 77), wet); slow(&w, 8, scatter(w.seed, ROB, 77), rob); }
+            else decay_round(&w, t, wet, rob);
+            for (i = 0; i < cells; i++) { A += w.state[i] == STAND; B += w.state[i] == FALLEN; C += w.state[i] == TAKEN; }
+            if (A != a || B != b || C != c || digest(&w) != want) { if (!bad) printf("%s: differs at round %d\n", path, n); bad = 1; }
+        }
+    }
+    fclose(f);
+    free(w.place[0]); free(w.place[1]); free(w.kind); free(w.state); free(w.lap); free(w.resist); free(w.damage); free(wet); free(rob);
+    return (int)bad;
+}
+
+int main(int argc, char **argv)
+{
+    int i, bad = 0;
+    for (i = 1; i < argc; i++) bad += check(argv[i]);
+    printf("%d of %d walls agree in all %d rounds\n", argc - 1 - bad, argc - 1, ROUNDS);
+    return bad != 0;
+}

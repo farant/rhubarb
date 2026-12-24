@@ -331,6 +331,7 @@ declare -a SOURCE_FILES=(
     "lib/mundus_ostia.c"
     "lib/mundus_pictura.c"
     "lib/mundus_solum.c"
+    "lib/muri.c"
     "lib/musicxml.c"
     "lib/musicxml_carmen.c"
     "lib/musicxml_ordo.c"
