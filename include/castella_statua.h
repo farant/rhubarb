@@ -58,6 +58,13 @@ nomen structura {
     s32 rudera[III];
     s32 saxa[III];
     s32 later;          /* saxum solutum latericium */
+    /* MUSCUS (castella-spec C26: "a second, mossy face material"):
+     * facies frontis et tergi muri musco tinctae, duo gradus (levis,
+     * densus), et LICHEN pallidus in faciebus siccis; summa fracta
+     * muscosa (tegula rudis) */
+    s32 muscus[CASTELLA_STATUA_GENERA][II];
+    s32 lichen[CASTELLA_STATUA_GENERA];
+    s32 cacumen;
     b32 lateres;
     b32 texturae;       /* triangula coordinatas texturae ferunt */
     b32 gressus;        /* VERUM: superficies AMBULANDA, non pictura
@@ -70,6 +77,9 @@ nomen structura {
     i32 facies;         /* quadrata muri */
     i32 acervi;         /* quadrata ruderum */
     i32 saxa;           /* saxa soluta */
+    i32 muscosae;       /* cellulae musco tinctae */
+    i32 lichenosae;     /* cellulae lichene tinctae */
+    i32 cacumina;       /* summa fracta muscosa */
 } CastellaStatuaSumma;
 
 /*

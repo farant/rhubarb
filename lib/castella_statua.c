@@ -118,6 +118,30 @@ hic_manens constans f64 COLORES[CASTELLA_LAPIDES][IV][III] = {
 
 hic_manens constans f64 COLOR_LATERIS[III] = { 0.55, 0.33, 0.26 };
 
+/* muscus et lichen (officina, linearis [.10 .15 .04] et
+ * [.42 .39 .18]; hic sRGB 0 .. 1) et quantum color faciei ad eos
+ * misceatur */
+hic_manens constans f64 COLOR_MUSCI[III]    = { 0.35, 0.43, 0.22 };
+hic_manens constans f64 COLOR_LICHENIS[III] = { 0.68, 0.66, 0.46 };
+hic_manens constans f64 MIXTIO_MUSCI[II]    = { 0.38, 0.68 };
+#define MIXTIO_LICHENIS  0.40
+#define MIXTIO_CACUMINIS 0.75
+
+interior vacuum
+_mixtus (
+    constans f64* a,
+    constans f64* b,
+             f64  pondus,
+             f64* exitus)
+{
+    s32 u;
+
+    per (u = ZEPHYRUM; u < III; u++)
+    {
+        exitus[u] = a[u] + (b[u] - a[u]) * pondus;
+    }
+}
+
 /* color sRGB per umbram LINEAREM multiplicatus, ut materia.
  * exemplar < 0: color planus; aliter materia exemplaris (textura
  * eius) cum hoc colore iteratur */
@@ -181,15 +205,16 @@ castella_statua_materias_parare (
     hic_manens constans f64 UMBRAE[CASTELLA_STATUA_UMBRAE] = {
         0.72, 0.92, 1.0, 1.08
     };
-    hic_manens constans f64 UMBRAE_RUDERUM[III] = { 0.86, 0.97, 1.09 };
-    hic_manens constans f64 UMBRAE_SAXORUM[III] = { 0.82, 0.95, 1.08 };
-                        f64 colores[IV][III];
-                        s32 strata   = -I;
-                        s32 rudis    = -I;
-                        s32 solutus  = -I;
-                        s32 genus;
-                        s32 u;
-                        s32 k;
+    hic_manens constans f64  UMBRAE_RUDERUM[III] = { 0.86, 0.97, 1.09 };
+    hic_manens constans f64  UMBRAE_SAXORUM[III] = { 0.82, 0.95, 1.08 };
+                        f64  colores[IV][III];
+               constans f64* generis[CASTELLA_STATUA_GENERA];
+                        s32  strata   = -I;
+                        s32  rudis    = -I;
+                        s32  solutus  = -I;
+                        s32  genus;
+                        s32  u;
+                        s32  k;
 
     si (   !structor || !materiae || lapis < ZEPHYRUM
         || lapis >= CASTELLA_LAPIDES)
@@ -264,6 +289,7 @@ castella_statua_materias_parare (
                 redde FALSUM;
             }
         }
+        generis[genus] = color;
     }
     per (u = ZEPHYRUM; u < III; u++)
     {
@@ -279,7 +305,44 @@ castella_statua_materias_parare (
     }
     materiae->later = _materia(structor, solutus, COLOR_LATERIS,
         0.95);
-    redde materiae->later >= ZEPHYRUM;
+    si (materiae->later < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    /* muscus et lichen POST ceteras (indices earum manent): color
+     * generis ad viride aut pallidum mixtus, tegula strata; summum
+     * muscosum tegula rudi */
+    per (genus = ZEPHYRUM; genus < CASTELLA_STATUA_GENERA; genus++)
+    {
+        f64 mixtus[III];
+
+        per (u = ZEPHYRUM; u < II; u++)
+        {
+            _mixtus(generis[genus], COLOR_MUSCI, MIXTIO_MUSCI[u],
+                mixtus);
+            materiae->muscus[genus][u] = _materia(structor, strata,
+                mixtus, 0.95);
+            si (materiae->muscus[genus][u] < ZEPHYRUM)
+            {
+                redde FALSUM;
+            }
+        }
+        _mixtus(generis[genus], COLOR_LICHENIS, MIXTIO_LICHENIS,
+            mixtus);
+        materiae->lichen[genus] = _materia(structor, strata, mixtus,
+            1.0);
+        si (materiae->lichen[genus] < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    {
+        f64 mixtus[III];
+
+        _mixtus(colores[I], COLOR_MUSCI, MIXTIO_CACUMINIS, mixtus);
+        materiae->cacumen = _materia(structor, rudis, mixtus, 0.95);
+    }
+    redde materiae->cacumen >= ZEPHYRUM;
 }
 
 b32
@@ -306,8 +369,10 @@ castella_statua_materias_gressus (
     {
         per (u = ZEPHYRUM; u < CASTELLA_STATUA_UMBRAE; u++)
         {
-            materiae->genera[genus][u]  = una;
-            materiae->rudia[genus][u]   = una;
+            materiae->genera[genus][u]      = una;
+            materiae->rudia[genus][u]       = una;
+            materiae->muscus[genus][u & I]  = una;
+            materiae->lichen[genus]         = una;
         }
     }
     per (u = ZEPHYRUM; u < III; u++)
@@ -316,6 +381,7 @@ castella_statua_materias_gressus (
         materiae->saxa[u]    = una;
     }
     materiae->later    = una;
+    materiae->cacumen  = una;
     materiae->gressus  = VERUM;
     redde VERUM;
 }
@@ -524,6 +590,7 @@ _cellulam_addere (
                        s32 materia;
                        s32 rudis;
                        s32 subtus;
+                       s32 cacumen;
                        s32 umbra;
                        b32 pictae = materiae->texturae;
                        f64 mensura;
@@ -624,6 +691,47 @@ _cellulam_addere (
     materia  = materiae->genera[m->genera[c]][umbra];
     rudis    = materiae->rudia[m->genera[c]][umbra];
     subtus   = materiae->rudia[m->genera[c]][ZEPHYRUM];
+    cacumen  = rudis;
+    /* MUSCUS et LICHEN (officina view.js): muscus ad pedem et in
+     * faciebus a sole aversis (septentrio -z; n intus spectat), cum
+     * aetate; lichen pallidus ubi siccum. Cellula tota tingitur:
+     * frons aut tergum eius. Summa fracta ab aetate IV muscosa. */
+    si (!gressus && m->aetas > I)
+    {
+        f64 vetustas  = (f64)(m->aetas - I) / 15.0;
+        f64 umor      = 0.5 + 0.5 * p->n_z;
+        f64 pes       = 1.0 - (f64)(h - p->humus) / 6.0;
+        f64 muscus;
+
+        si (d == II)
+        {
+            umor = 1.0 - umor;
+        }
+        si (pes < 0.0)
+        {
+            pes = 0.0;
+        }
+        muscus = vetustas * (umor * 0.5 + pes * 0.7)
+            * (_unitas(c, VIII, V) + 0.2);
+        si (muscus >= 0.16)
+        {
+            materia = materiae->muscus[m->genera[c]]
+                [muscus >= 0.36 ? I : ZEPHYRUM];
+            summa->muscosae++;
+        }
+        alioquin si (_unitas(c, IX, V)
+                     < 0.3 * vetustas * (1.2 - umor))
+        {
+            materia = materiae->lichen[m->genera[c]];
+            summa->lichenosae++;
+        }
+        si (   fracta && m->aetas > III && _unitas(c, VII, V) > 0.25
+            && (f64)(m->aetas - III) / 9.0 > 0.4)
+        {
+            cacumen = materiae->cacumen;
+            summa->cacumina++;
+        }
+    }
     /* fasciae latericiae tegulam minore mensura ferunt */
     mensura = (m->genera[c] == MURI_FASCIA && materiae->lateres)
         ? 2.5 : 1.0;
@@ -734,7 +842,7 @@ _cellulam_addere (
         si (summum_apertum)
         {
             _coordinatae(tabula, u0, e0, u0, e1, u1, e1, u1, e0);
-            _quadratum(s, rudis, summum_o0, summum_i0, summum_i1,
+            _quadratum(s, cacumen, summum_o0, summum_i0, summum_i1,
                 summum_o1, medium, pictae ? tabula : NIHIL);
             summa->facies++;
         }

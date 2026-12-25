@@ -602,3 +602,40 @@ Ring castle, seed 5, age 14: 656 faces, 882 lumps, 8,820 triangles
 Seen: ring castle close up in summer (reads as a trailing cluster of
 faceted leaves), yard view in autumn (red). Thinner than the
 workbench's mass, which overlaps three full lumps a face.
+
+## 2026-12-24 — step 7 part 4: moss and lichen (spec C26)
+
+C26 offers "the weathering weights or a second, mossy face
+material". The weathering weights need a PROJECTED material and use
+the texture coordinates as weights; wall faces carry real
+coordinates for the laid-stone tile, so they are not free. Took the
+second route: 16 more materials after the old ones (their indices
+stay): `muscus[genus][2]` (light, dense), `lichen[genus]`, `cacumen`
+(mossy broken top, rough tile). Colours: the face colour mixed
+towards moss green or pale lichen, same textures
+(`statua_structor_materia_similis`).
+
+Rule per cell, from the workbench (view.js line 89): moss =
+age factor * (damp * 0.5 + foot * 0.7) * (random + 0.2); damp is the
+face turned from the sun (north is -z; the inner layer uses the
+inner face), foot fades over six courses. From 0.16 light, from 0.36
+dense. Else pale lichen with chance 0.3 * age * (1.2 - damp). Only
+the wall's front or back face of the cell is tinted (the workbench
+tints the whole cell). Broken tops from age 8 (random > 0.25) take
+the mossy top material. Static colour: moss stays green all year
+(the workbench follows the season's grass colour). Nothing on the
+walk surface. Geometry unchanged: face counts equal, and the tower
+top-step count is the same with moss switched off.
+
+Test note: `_gradus_summi` counted a place twice when its vertices
+repeated, so the number moved with the vertex order (62 before, by
+material order); it now counts each place once: 15.
+
+KNOWN FLAW (seen in the walker close up): the tint follows wall
+CELLS, the painted stones of the tile do not line up with cells, so
+a tint edge often cuts a painted stone in two. Same is true of the
+three shade levels, only fainter. A real fix needs either the tile
+aligned to cells or a blend by vertex weights in the shader.
+
+Seen: ring castle, summer close-up at a wall foot, yard in summer and
+winter (moss stays, snow on heaps).

@@ -423,7 +423,13 @@ _sectio_materiae (
     CREDO_VERUM(castella_statua_materias_parare(s,
         CASTELLA_LAPIS_CALCARIUS, FALSUM, NIHIL, &sine));
     CREDO_FALSUM(sine.lateres);
-    CREDO_AEQUALIS_S32(sine.genera[ZEPHYRUM][ZEPHYRUM], XXVII);
+    /* muscus (II per genus), lichen (I per genus), cacumen: XVI */
+    CREDO_AEQUALIS_S32(m.muscus[ZEPHYRUM][ZEPHYRUM], XXVII);
+    CREDO_AEQUALIS_S32(m.muscus[ZEPHYRUM][I], XXVIII);
+    CREDO_AEQUALIS_S32(m.lichen[ZEPHYRUM], XXIX);
+    CREDO_AEQUALIS_S32(m.lichen[IV], XLI);
+    CREDO_AEQUALIS_S32(m.cacumen, XLII);
+    CREDO_AEQUALIS_S32(sine.genera[ZEPHYRUM][ZEPHYRUM], XLIII);
 }
 
 interior vacuum
@@ -922,13 +928,15 @@ _gradus_summi (
             {
                 perge;
             }
+            /* locus semel numeratur, quoto vertice primo
+             * occurrit (ordo verticum per materias mutatur) */
+            si (j < i)
+            {
+                primus = FALSUM;
+            }
             si (fabs((f64)(a[I] - b[I])) > 1e-4)
             {
                 differt = VERUM;
-                si (j < i)
-                {
-                    primus = FALSUM;
-                }
             }
         }
         si (differt && primus)
@@ -980,7 +988,8 @@ _sectio_rimae (
      * altitudinem loci sui sumunt (gradus in finibus cellularum
      * soli) */
     CREDO_AEQUALIS_I32(summa.facies, MMCC);
-    CREDO_AEQUALIS_I32(_gradus_summi(statua), LXII);
+    /* XV loca (antea LXII: vertices iterati bis numerabantur) */
+    CREDO_AEQUALIS_I32(_gradus_summi(statua), XV);
     CREDO_AEQUALIS_I32(_demissi(statua), CCCXXXII);
 
     CREDO_GRADUS("muri RECTI: summum semitentum in medio secatur");
@@ -996,6 +1005,119 @@ _sectio_rimae (
     }
 }
 
+/* altitudo media triangulorum materiarum [a, b]; -1 si nulla.
+ * numerus triangulorum in *triangula */
+interior f64
+_altitudo_media (
+    constans Statua* s,
+                s32  a,
+                s32  b,
+                i32* triangula)
+{
+    f64 summa    = 0.0;
+    i32 numerus  = ZEPHYRUM;
+    i32 p;
+    i32 i;
+
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        constans StatuaPars* pars = &s->partes[p];
+
+        si (pars->materia < a || pars->materia > b)
+        {
+            perge;
+        }
+        per (i = ZEPHYRUM; i < pars->indicum; i++)
+        {
+            summa += (f64)s->positiones[(memoriae_index)
+                s->indices[pars->index_primus + i] * III + I];
+            numerus++;
+        }
+    }
+    *triangula = numerus / III;
+    redde numerus ? summa / (f64)numerus : -1.0;
+}
+
+interior vacuum
+_sectio_muscus (
+    CredoContextus* c)
+{
+                  Murus* novus   = _turris(c->piscina, VI, ZEPHYRUM);
+                  Murus* medius  = _turris(c->piscina, VI, V);
+                  Murus* vetus   = _turris(c->piscina, VI, X);
+    CastellaStatuaSumma  summa;
+    CastellaStatuaSumma  summa_media;
+    CastellaStatuaSumma  summa_gressus;
+                 Statua* statua;
+                    i32  musci;
+                    i32  omnia;
+                    i32  cacumina;
+                    f64  alta_musci;
+                    f64  alta_omnium;
+
+    CREDO_NECESSE_NON_NIHIL(novus);
+    CREDO_NECESSE_NON_NIHIL(medius);
+    CREDO_NECESSE_NON_NIHIL(vetus);
+
+    CREDO_GRADUS("murus novus: nec muscus nec lichen");
+    statua = _statua(c->piscina, novus, ZEPHYRUM, &summa);
+    CREDO_NECESSE_NON_NIHIL(statua);
+    CREDO_AEQUALIS_I32(summa.muscosae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa.lichenosae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa.cacumina, ZEPHYRUM);
+    (vacuum)_altitudo_media(statua, XXVII, XLII, &musci);
+    CREDO_AEQUALIS_I32(musci, ZEPHYRUM);
+
+    CREDO_GRADUS("aetas V: muscus aliquis, summa nondum muscosa");
+    statua = _statua(c->piscina, medius, ZEPHYRUM, &summa_media);
+    CREDO_NECESSE_NON_NIHIL(statua);
+    CREDO_MAIOR_I32(summa_media.muscosae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa_media.cacumina, ZEPHYRUM);
+
+    CREDO_GRADUS("aetas X: plus musci; lichen; summa fracta muscosa");
+    statua = _statua(c->piscina, vetus, ZEPHYRUM, &summa);
+    CREDO_NECESSE_NON_NIHIL(statua);
+    /* pars cellularum muscosa cum aetate crescit */
+    CREDO_VERUM((f64)summa.muscosae / (f64)summa.cellulae
+        > 1.5 * (f64)summa_media.muscosae
+            / (f64)summa_media.cellulae);
+    CREDO_MAIOR_I32(summa.lichenosae, ZEPHYRUM);
+    CREDO_MAIOR_I32(summa.cacumina, ZEPHYRUM);
+    /* non totus murus: minus quam dimidium */
+    CREDO_VERUM(summa.muscosae * II < summa.cellulae);
+    CREDO_VERUM(summa.lichenosae < summa.muscosae);
+
+    CREDO_GRADUS("muscus ad pedem: triangula muscosa humiliora");
+    alta_musci   = _altitudo_media(statua, XXVII, XXVIII, &musci);
+    alta_omnium  = _altitudo_media(statua, ZEPHYRUM, XLII, &omnia);
+    CREDO_MAIOR_I32(musci, ZEPHYRUM);
+    CREDO_VERUM(musci < omnia);
+    CREDO_VERUM(alta_musci < alta_omnium - 1.0);
+    /* summa muscosa: materia XLII, altiora quam medium */
+    CREDO_VERUM(_altitudo_media(statua, XLII, XLII, &cacumina)
+        > alta_omnium);
+    CREDO_AEQUALIS_I32(cacumina >= (i32)summa.cacumina * II,
+        VERUM);
+
+    CREDO_GRADUS("materiae musci virides, lichenis pallidae");
+    CREDO_VERUM(statua->materiae[XXVIII].color[I]
+        > statua->materiae[XXVIII].color[ZEPHYRUM]);
+    CREDO_VERUM(statua->materiae[XXVIII].color[I]
+        > statua->materiae[XXVIII].color[II] * 1.5f);
+    /* densus viridior quam levis */
+    CREDO_VERUM(statua->materiae[XXVIII].color[II]
+        < statua->materiae[XXVII].color[II]);
+    CREDO_VERUM(statua->materiae[XXIX].color[ZEPHYRUM]
+        > statua->materiae[XXIX].color[II]);
+
+    CREDO_GRADUS("superficies ambulanda: nullus muscus");
+    statua = _statua_gressus(c->piscina, vetus, ZEPHYRUM,
+        &summa_gressus);
+    CREDO_NECESSE_NON_NIHIL(statua);
+    CREDO_AEQUALIS_I32(summa_gressus.muscosae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(summa_gressus.cacumina, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "texturae", _sectio_texturae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rimae", _sectio_rimae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1005,6 +1127,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gressus", _sectio_gressus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "genitor", _sectio_genitor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "muscus", _sectio_muscus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
