@@ -1291,6 +1291,92 @@ _sectio_arbores_copiae (
 }
 
 
+    /* ==================================================
+     * FORAMEN LENE
+     * ================================================== */
+
+interior vacuum
+_sectio_foramen_lene (
+    CredoContextus* c)
+{
+    f32 f[IV];
+    f32 meta[IV];
+    f32 vacuum_foramen[IV];
+    i32 k;
+
+    (vacuum)c;
+    memset(vacuum_foramen, ZEPHYRUM, magnitudo(vacuum_foramen));
+    meta[ZEPHYRUM]  = -100.0f;
+    meta[I]         = -50.0f;
+    meta[II]        = 100.0f;
+    meta[III]       = 150.0f;
+
+    CREDO_GRADUS ("NIHIL: nihil fit");
+    terrenum_longinqua_foramen_lenire(NIHIL, meta, 1.0f, 1.0f);
+    memcpy(f, meta, magnitudo(f));
+    terrenum_longinqua_foramen_lenire(f, NIHIL, 1.0f, 1.0f);
+    CREDO_OCTETI_AEQUALES (f, meta, magnitudo(f));
+
+    CREDO_GRADUS ("foramen vacuum: statim meta");
+    memset(f, ZEPHYRUM, magnitudo(f));
+    terrenum_longinqua_foramen_lenire(f, meta, 1.0f, 1.0f);
+    CREDO_OCTETI_AEQUALES (f, meta, magnitudo(f));
+
+    CREDO_GRADUS ("meta vacua: statim vacuum");
+    terrenum_longinqua_foramen_lenire(f, vacuum_foramen, 1.0f, 1.0f);
+    CREDO_OCTETI_AEQUALES (f, vacuum_foramen, magnitudo(f));
+
+    CREDO_GRADUS ("meta crescit: latera passu eunt, non ultra metam");
+    f[ZEPHYRUM]  = -68.0f;
+    f[I]         = -18.0f;
+    f[II]        = 68.0f;
+    f[III]       = 118.0f;
+    terrenum_longinqua_foramen_lenire(f, meta, 10.0f, 24.0f);
+    CREDO_VERUM (f[ZEPHYRUM] == -78.0f);
+    CREDO_VERUM (f[I] == -28.0f);
+    CREDO_VERUM (f[II] == 78.0f);
+    CREDO_VERUM (f[III] == 128.0f);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        terrenum_longinqua_foramen_lenire(f, meta, 10.0f, 24.0f);
+    }
+    CREDO_OCTETI_AEQUALES (f, meta, magnitudo(f));
+
+    CREDO_GRADUS ("meta movetur: latus extra metam lente redit");
+    /* meta XXXII in x mota: latus minimum XXXII extra, sed extra
+     * XXIV tantum licet: saltat ad metam - XXIV, deinde passibus */
+    meta[ZEPHYRUM]  = -68.0f;
+    meta[II]        = 132.0f;
+    terrenum_longinqua_foramen_lenire(f, meta, 2.0f, 24.0f);
+    CREDO_VERUM (f[ZEPHYRUM] == -92.0f);
+    CREDO_VERUM (f[II] == 102.0f);
+    CREDO_VERUM (f[I] == -50.0f);
+    CREDO_VERUM (f[III] == 150.0f);
+    terrenum_longinqua_foramen_lenire(f, meta, 2.0f, 24.0f);
+    CREDO_VERUM (f[ZEPHYRUM] == -90.0f);
+    CREDO_VERUM (f[II] == 104.0f);
+
+    CREDO_GRADUS ("latus maximum extra metam item coercetur");
+    meta[III] = 100.0f;
+    terrenum_longinqua_foramen_lenire(f, meta, 2.0f, 24.0f);
+    CREDO_VERUM (f[III] == 124.0f);
+
+    CREDO_GRADUS ("passus et extra negativi: ut nulli");
+    memcpy(f, meta, magnitudo(f));
+    f[ZEPHYRUM] = -60.0f;
+    terrenum_longinqua_foramen_lenire(f, meta, -5.0f, -5.0f);
+    CREDO_VERUM (f[ZEPHYRUM] == -60.0f);
+    f[ZEPHYRUM] = -70.0f;
+    terrenum_longinqua_foramen_lenire(f, meta, 0.0f, -5.0f);
+    CREDO_VERUM (f[ZEPHYRUM] == -68.0f);
+
+    CREDO_GRADUS ("meta procul: foramen inversum fieret, statim meta");
+    meta[ZEPHYRUM]  = 1000.0f;
+    meta[II]        = 1200.0f;
+    terrenum_longinqua_foramen_lenire(f, meta, 2.0f, 24.0f);
+    CREDO_OCTETI_AEQUALES (f, meta, magnitudo(f));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "copiam", _sectio_copia, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1300,6 +1386,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "silvam", _sectio_arbores_copiae, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "foramen", _sectio_foramen_lene, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

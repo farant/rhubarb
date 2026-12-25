@@ -3745,6 +3745,15 @@ _sectio_foramen (
                     i32  plena;
                     i32  vacua;
                     i32  tincta;
+                    b32  longe[XVII][XXV];
+                    i32  longinquae            = ZEPHYRUM;
+                    i32  longinquae_sinistrae  = ZEPHYRUM;
+                    i32  longinquae_dextrae    = ZEPHYRUM;
+                    i32  ambae                 = ZEPHYRUM;
+                    i32  mixtae                = ZEPHYRUM;
+                    i32  summa_orae;
+                    i32  x;
+                    i32  y;
 
     si (!_scaenam(c, &s, C))
     {
@@ -3829,6 +3838,140 @@ _sectio_foramen (
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &numeri));
     CREDO_AEQUALIS_I32(numeri.umbrantes, ZEPHYRUM);
     CREDO_AEQUALIS_I32(numeri.pictiones, I);
+    lux.umbrarum_distantia = 0.0f;
+
+    /* ORA FORAMINIS (StatuaPictrixLux.foraminis_ora). Foramen ab x
+     * -1 usque longe, ora II: pondus per quadratum a 0 (sinistra) ad
+     * 1 (dextra) crescit, in medio dimidium */
+    CREDO_GRADUS("ora: longinqua et propinqua pixelatim se complent");
+    lux.foramen[ZEPHYRUM]  = -1.0f;
+    lux.foramen[I]         = -100.0f;
+    lux.foramen[II]        = 100.0f;
+    lux.foramen[III]       = 100.0f;
+    lux.foraminis_ora      = 2.0f;
+    m->longinqua           = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    per (y = ZEPHYRUM; y < XVII; y++)
+    {
+        per (x = ZEPHYRUM; x < XXV; x++)
+        {
+            longe[y][x] = _octetus(&s, LATA / II - XII + x,
+                ALTA / II - VIII + y) == plena;
+        }
+    }
+    m->longinqua = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    per (y = ZEPHYRUM; y < XVII; y++)
+    {
+        per (x = ZEPHYRUM; x < XXV; x++)
+        {
+            b32 prope = _octetus(&s, LATA / II - XII + x,
+                ALTA / II - VIII + y) == plena;
+
+            si (prope == longe[y][x])
+            {
+                ambae++;
+            }
+            si (longe[y][x])
+            {
+                longinquae++;
+                si (x < VIII)
+                {
+                    longinquae_sinistrae++;
+                }
+                si (x >= XVII)
+                {
+                    longinquae_dextrae++;
+                }
+            }
+        }
+    }
+    imprimere("    ora: longinquae %u ex 425 (sinistrae %u, dextrae"
+        " %u), non completae %u\n", longinquae, longinquae_sinistrae,
+        longinquae_dextrae, ambae);
+    CREDO_AEQUALIS_I32(ambae, ZEPHYRUM);
+    CREDO_VERUM(longinquae > C);
+    CREDO_VERUM(longinquae < CCCXXV);
+    /* longinqua ad marginem foraminis (sinistra) frequentior */
+    CREDO_VERUM(longinquae_sinistrae >= longinquae_dextrae + XV);
+    /* TREMOR: pondus ab x solo pendet, ergo sine tremore quaeque
+     * columna tota longinqua aut tota propinqua esset */
+    per (x = ZEPHYRUM; x < XXV; x++)
+    {
+        i32 in_columna = ZEPHYRUM;
+
+        per (y = ZEPHYRUM; y < XVII; y++)
+        {
+            in_columna += longe[y][x] ? I : ZEPHYRUM;
+        }
+        si (in_columna > ZEPHYRUM && in_columna < XVII)
+        {
+            mixtae++;
+        }
+    }
+    CREDO_VERUM(mixtae >= XV);
+
+    CREDO_GRADUS("ora: eadem scaena idem pingit (tremor stabilis)");
+    summa_orae = _summa(&s);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa_orae);
+
+    CREDO_GRADUS("ora: alte intus propinqua tota, longinqua nulla");
+    lux.foramen[ZEPHYRUM] = -100.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II - XII, ALTA / II),
+        plena);
+    m->longinqua = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), vacua);
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II + XII, ALTA / II),
+        vacua);
+
+    CREDO_GRADUS("ora: extra foramen propinqua non pingitur,"
+        " longinqua tota");
+    lux.foramen[ZEPHYRUM]  = 3.0f;
+    lux.foramen[II]        = 5.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    m->longinqua = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), vacua);
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II - XII, ALTA / II),
+        vacua);
+
+    CREDO_GRADUS("sine ora: propinqua extra foramen manet");
+    lux.foraminis_ora = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    lux.foraminis_ora = 2.0f;
+
+    CREDO_GRADUS("ora, foramen vacuum: propinqua manet");
+    lux.foramen[II] = 3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    lux.foramen[II] = 5.0f;
+
+    CREDO_GRADUS("ora: materia emissiva extra foramen manet");
+    m->emissiva = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) != vacua);
+    m->emissiva = FALSUM;
+
+    CREDO_GRADUS("ora: herba extra foramen non pingitur");
+    m->herbosa         = 2.0f;
+    o.lux              = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux.foraminis_ora  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) != vacua);
+    lux.foraminis_ora = 2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), vacua);
+    /* intus alte: herba manet */
+    lux.foramen[ZEPHYRUM]  = -100.0f;
+    lux.foramen[II]        = 100.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) != vacua);
     _scaenam_claudere(&s);
 }
 

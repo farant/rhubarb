@@ -1592,6 +1592,9 @@ _ventum_ponere (
     truncus->mundi_z[1] = inversa.e[VI];
     truncus->mundi_z[2] = inversa.e[X];
     truncus->mundi_z[3] = inversa.e[XIV];
+    /* ora foraminis item sine vento */
+    truncus->venti_unda[3] = l->foraminis_ora > 0.0f
+        ? l->foraminis_ora : 0.0f;
     si (!(vis > 0.0f))
     {
         redde;
@@ -1652,7 +1655,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 1.0f, 1.0f, 1.0f },       /* herbae: color */
         0.0f,                       /* herbae vis: nulla */
         0.0f,                       /* via lactea: nulla */
-        { 0.0f, 0.0f, 0.0f, 0.0f }  /* foramen: nullum */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen: nullum */
+        0.0f                        /* foraminis ora: nulla */
     };
 
     redde ORDINARIA;

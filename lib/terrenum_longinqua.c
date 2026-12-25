@@ -657,3 +657,63 @@ terrenum_longinqua_numeri (
         }
     }
 }
+
+/* VERUM si quadratum (x0 z0 x1 z1) vacuum est */
+interior b32
+_foramen_vacuum (
+    constans f32* f)
+{
+    redde !(f[II] > f[ZEPHYRUM]) || !(f[III] > f[I]);
+}
+
+vacuum
+terrenum_longinqua_foramen_lenire (
+             f32* foramen,
+    constans f32* meta,
+             f32  passus,
+             f32  extra)
+{
+    i32 k;
+
+    si (!foramen || !meta)
+    {
+        redde;
+    }
+    si (_foramen_vacuum(meta) || _foramen_vacuum(foramen))
+    {
+        memcpy(foramen, meta, IV * magnitudo(f32));
+        redde;
+    }
+    si (passus < 0.0f)
+    {
+        passus = 0.0f;
+    }
+    si (extra < 0.0f)
+    {
+        extra = 0.0f;
+    }
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        /* latera minima (0, 1) EXTRA sunt infra metam, maxima supra */
+        f32 signum = k < II ? -1.0f : 1.0f;
+        f32 distat = meta[k] - foramen[k];
+
+        si (distat > passus)
+        {
+            distat = passus;
+        }
+        si (distat < -passus)
+        {
+            distat = -passus;
+        }
+        foramen[k] += distat;
+        si ((foramen[k] - meta[k]) * signum > extra)
+        {
+            foramen[k] = meta[k] + signum * extra;
+        }
+    }
+    si (_foramen_vacuum(foramen))
+    {
+        memcpy(foramen, meta, IV * magnitudo(f32));
+    }
+}

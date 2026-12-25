@@ -61,7 +61,20 @@ pixelum f4 pixela (Vertex v)
     f32 incidentia = maximum(scalare(sursum, quadrum.lux.xyz), 0.0);
     f3  albedo;
     f3  directa;
+    f4  punctum = f4(v.oculi, 1.0);
+    f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
+        scalare(quadrum.mundi_z, punctum));
+    f4  sectus = quadrum.proiectio * punctum;
+    f2  tabulae = sectus.xy / sectus.w;
+    f2  tabulae_x = derivata_x(tabulae);
+    f2  tabulae_y = derivata_y(tabulae);
+    f2  pixeli = f2(tabulae.x / tabulae_x.x, tabulae.y / tabulae_y.y);
 
+    /* FORAMEN: herba extra foramen non pingitur (communis) */
+    si (foramine_excisum(mundi, pixeli, 0.0) > 0.5)
+    {
+        excide;
+    }
     t = t - pavimentum(t);
     albedo = in_lucem(lege_gradu(imago, proximus, t, 0.0).rgb);
     si (quadrum.herbae.w > 0.0)

@@ -20,7 +20,8 @@
  *              [-tempus-anni 0..3] [-tempus-dies N]
  *              [-sonus 0..200] [-soni VIA]
  *              [-limen PLAGULA] [-limen-imago PLAGULA]
- *              [-suspicere GRADUS] [-specula UNITATES]]
+ *              [-suspicere GRADUS] [-specula UNITATES]
+ *              [-transitus UNITATES]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -95,6 +96,11 @@
  * -specula N     oculus N unitatibus levatur et paulum deorsum
  *                spectat (pictor lucis; ad imagines terrae
  *                longinquae capiendas, non ad ludendum)
+ * -transitus N   ORA inter terram propinquam et longinquam, N
+ *                unitatum (ordinarius XXXII; 0: margo durus, ut
+ *                ante gradum III): res propinquae per oram tremore
+ *                pixelorum in longinquas transeunt, et ora super
+ *                tesseras advenientes lente transit
  * -liber         oculus liber ab initio (ut clavis v semel pressa):
  *                sic -machina sine clavibus per machinam pingit
  *
@@ -345,6 +351,8 @@ nomen structura {
                    s64 tempus_dies; /* -tempus-dies: dies per tempus
                                      * anni (ordinarius III; 0: solo
                                      * iussu mutatur) */
+                   s64 transitus;   /* -transitus: ora foraminis in
+                                     * unitatibus; 0: margo durus */
                    s64 specula;     /* -specula: unitates; oculus
                                      * tot unitatibus levatur et
                                      * paulum deorsum spectat
@@ -414,7 +422,12 @@ nomen structura {
        TerrenumTesserae* tesserae;
       TerrenumLonginqua* longinqua;      /* aut NIHIL */
                     f32  foramen[IV];    /* ubi tesserae propinquae
-                                          * omnes vivunt */
+                                          * omnes vivunt, LENE: ad
+                                          * quadratum vivum passibus
+                                          * it */
+                    f32 transitus;      /* ora foraminis; 0 dura */
+                    s64 foraminis_tempus;   /* ms lenitionis
+                                              * ultimae */
                     s64 ms_longinquae;  /* curare: summa */
                     s64 ms_longinquae_maximum;
           TexturaGenita rupis_tabulae;   /* tegula rupium terreni */
@@ -600,7 +613,8 @@ usum_imprimere (vacuum)
         " [-castelli-lapis 0..2]\n"
         "                  [-castelli-textura 0|1]]\n"
         "                 [-castella 0|1] [-ad-castellum]\n"
-        "                 [-longinqua 0..8] [-specula N]\n"
+        "                 [-longinqua 0..8] [-specula N]"
+        " [-transitus N]\n"
         "                 [-gramen N] [-gramen-densitas N]"
         " [-ventus N] [-lactea N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
@@ -2070,6 +2084,9 @@ _gramen_temporis_ponere (
 #define ARBORES_LONGINQUAE_MAXIMAE  DC
 /* coma: triangula supra hanc partem altitudinis */
 #define COMAE_LIMEN  0.35f
+/* foramen lene: unitates in secunda quibus latus ad metam it */
+#define FORAMINIS_CELERITAS  48.0f
+
 /* -specula: oculus tot gradibus deorsum spectat */
 #define SPECULAE_INCLINATIO  8.0f
 /* radius comae ad altitudinem: infra hoc arbor longinqua conus */
@@ -4651,18 +4668,39 @@ _terrenum_curare (
          * contractum (ibi utraque pinguntur: nullus hiatus) */
         f32 ora = TERRENUM_LONGINQUA_LATUS
             / (f32)TERRENUM_LONGINQUA_FACIES;
+        f32 meta[IV];
         s64 ms_l;
 
         (vacuum)terrenum_longinqua_curare(cursus->longinqua, x, z);
-        memset(cursus->foramen, ZEPHYRUM, magnitudo(cursus->foramen));
+        memset(meta, ZEPHYRUM, magnitudo(meta));
         si (terrenum_tesserae_quadratum_vivum(cursus->tesserae, x, z,
-            &cursus->foramen[ZEPHYRUM], &cursus->foramen[I],
-            &cursus->foramen[II], &cursus->foramen[III]))
+            &meta[ZEPHYRUM], &meta[I], &meta[II], &meta[III]))
         {
-            cursus->foramen[ZEPHYRUM]  += ora;
-            cursus->foramen[I]         += ora;
-            cursus->foramen[II]        -= ora;
-            cursus->foramen[III]       -= ora;
+            meta[ZEPHYRUM]  += ora;
+            meta[I]         += ora;
+            meta[II]        -= ora;
+            meta[III]       -= ora;
+        }
+        si (cursus->transitus > 0.0f)
+        {
+            /* foramen lene: latera ad metam FORAMINIS_CELERITAS
+             * unitatibus in secunda eunt; extra metam minus quam
+             * tessera una (anulus servatus) manere licet */
+            f32 secundae = (f32)(ante - cursus->foraminis_tempus)
+                / 1000.0f;
+
+            si (secundae < 0.0f || secundae > 0.25f)
+            {
+                secundae = 0.25f;
+            }
+            terrenum_longinqua_foramen_lenire(cursus->foramen, meta,
+                FORAMINIS_CELERITAS * secundae,
+                TERRENUM_TESSERAE_LATUS - ora - 1.0f);
+            cursus->foraminis_tempus = ante;
+        }
+        alioquin
+        {
+            memcpy(cursus->foramen, meta, magnitudo(meta));
         }
         ms_l                   = fenestra_tempus_ms() - ante;
         cursus->ms_longinquae  += ms_l;
@@ -5020,6 +5058,7 @@ _scaenam_pingere (
         {
             memcpy(lux.foramen, cursus->foramen,
                 magnitudo(lux.foramen));
+            lux.foraminis_ora = cursus->transitus;
         }
         si (cursus->acies != ACIES_NULLA)
         {
@@ -5497,6 +5536,7 @@ _vivere (
     cursus->lactea           = (f32)optiones->lactea / 100.0f;
     cursus->suspicere        = (f32)optiones->suspicere;
     cursus->specula          = (f32)optiones->specula;
+    cursus->transitus        = (f32)optiones->transitus;
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
     cursus->ficta            = optiones->ficta;
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
@@ -5773,6 +5813,7 @@ _optiones_legere (
     optiones->castelli_distantia  = -I;
     optiones->gramen              = II;
     optiones->longinqua           = TERRENUM_LONGINQUA_RADIUS_MAXIMUS;
+    optiones->transitus           = XXXII;
     optiones->ventus              = XVI;
     optiones->lactea              = C;
     optiones->tempus_anni         = I;
@@ -5918,6 +5959,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, V,
                 &optiones->gramen);
+        }
+        alioquin si (strcmp(argv[k], "-transitus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, CXXVIII,
+                &optiones->transitus);
         }
         alioquin si (strcmp(argv[k], "-specula") == ZEPHYRUM)
         {

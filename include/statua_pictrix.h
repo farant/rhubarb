@@ -287,6 +287,12 @@ nomen structura {
      * (StatuaMateria.longinqua) non pinguntur: ibi res propinquae
      * stant. Vacuum (maximum non supra minimum): omnia pinguntur */
     f32 foramen[IV];
+    /* ORA FORAMINIS in unitatibus mundi. ZEPHYRUM: margo durus, res
+     * ceterae ubique pinguntur. Supra: per oram intra marginem res
+     * longinquae tremore pixelorum evanescunt et res ceterae (non
+     * emissivae) apparent; EXTRA foramen res ceterae non pinguntur
+     * (transitus mollis inter terram propinquam et longinquam) */
+    f32 foraminis_ora;
 } StatuaPictrixLux;
 
 /* dies serenus */

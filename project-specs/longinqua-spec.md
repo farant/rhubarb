@@ -179,6 +179,20 @@ Two edges need softening.
 - Shallow focus and the cannon's tilt-shift already blur the far
   field; they stay as they are and help.
 
+### As built, 2026-12-25
+
+- The hole's edge is a 32-unit band (`-transitus N`; 0 = hard edge):
+  far shapes dither out and detailed things dither in, pixel for
+  pixel, by a screen-door pattern.
+- Instead of a timed fade per tile, the hole's sides move towards
+  the square of ready tiles at 48 units a second, so the band
+  sweeps over a newly arrived row.
+- Detailed things outside the hole are not drawn (so a far castle's
+  walls no longer float); the cannon's arc and target are exempt.
+- No second fog term: by picture the existing fog already ends the
+  far ring in sky colour.
+- Cost: not measurable (8.1 to 8.5 ms a frame on or off).
+
 ## VI. Step 4 — far castles and big rock
 
 - **Castles.** The site index already knows every site near the
@@ -253,5 +267,10 @@ stays at 5 tiles until measured.
   cannon view, never walked. The hand-over at the edge of the
   detailed area (lumps beside real trees) is step 3's job and is
   plainly visible from above.
+- Step 3 as built: judged in still pictures (look-out, low
+  look-out, cannon view, one frame while travelling); the moving
+  band and the dither under camera motion were not watched.
+- Step 3 as built: the far-edge haze was judged from the look-out
+  and ground level in summer daylight only, not at night or dusk.
 - Step 2 as built: only seed 7 pine country; the marsh region and
   denser forest (where thinning would run) were not looked at.

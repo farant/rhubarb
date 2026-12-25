@@ -823,3 +823,41 @@ far trees (step 1 alone was 8.4).
 For pictures: walker option `-specula N` raises the eye N units and
 looks 8 degrees down; `-radius 2` shrinks the detailed area so far
 shapes stand beside real trees.
+
+## 2026-12-25 — hand-over band, far view step 3
+
+The hole under the detailed tiles had a hard edge: far shapes on
+one side, real trees on the other, and a detailed tile appeared
+whole. Now the edge is a band (default 32 units, walker option
+`-transitus N`, 0 = the old hard edge):
+
+- Renderer: `StatuaPictrixLux.foraminis_ora`. Inside the band, far
+  materials are discarded where a per-pixel dither value is below
+  the band weight, and every other lit or grass material is
+  discarded where it is not, so each pixel shows exactly one of the
+  two. OUTSIDE the hole, non-far materials are not drawn at all
+  (emissive ones excepted: the cannon's arc and target). With no
+  band, or an empty hole, nothing but the old far discard happens.
+- The dither value needs the pixel position, which the shader
+  language does not give. It is recovered as the clip-space position
+  divided by its own screen derivative (that derivative is constant,
+  2 / width), then fed to interleaved gradient noise. No texture,
+  no new frame field: the band width rides in `venti_unda.w`, which
+  is written whether or not there is wind.
+- The spec's timed fade per tile became a moving edge:
+  `terrenum_longinqua_foramen_lenire` moves each side of the hole
+  towards the live square at 48 units a second, so a new row of
+  tiles is uncovered by the band sweeping over it. A side may stay
+  outside the live square by less than one tile, because the near
+  store keeps tiles one ring beyond its radius; past that it jumps.
+- Side effect, wanted: castle walls of a site beyond the detailed
+  tiles are no longer drawn floating over the far ground.
+- Far-edge haze: judged by picture, the existing fog already takes
+  the last far tiles into the sky colour; no second fog term added.
+
+Measured travelling at 12 units a second: 8.1 to 8.5 ms a frame
+with the band on or off (no measurable cost).
+
+Seen in pictures: lake beds in the band show a fine stipple through
+the water (near bed and the far bed one unit lower alternate per
+pixel). Fine at range under the depth blur; visible in a 3x crop.

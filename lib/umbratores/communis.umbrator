@@ -21,7 +21,8 @@ truncus Quadrum : quadrum {
                          * vis: flexio apicis laminae in unitatibus),
                          * w phasis flatuum in cyclis */
     f4 venti_unda;      /* xy directio venti in mundo (x z, unitas),
-                         * z cycli flatuum per unitatem viae */
+                         * z cycli flatuum per unitatem viae,
+                         * w ORA FORAMINIS in unitatibus (0: nulla) */
     f4 mundi_x;         /* x mundi puncti huius spatii (oculi; in
                          * transitu umbrarum: solis): scalare cum
                          * puncto (w = 1) */
@@ -29,7 +30,12 @@ truncus Quadrum : quadrum {
     f4 foramen;         /* FORAMEN: x et z minima, x et z maxima
                          * mundi (xyzw = x0 z0 x1 z1); materiae
                          * LONGINQUAE intra id non pinguntur.
-                         * Vacuum si x1 non supra x0 */
+                         * Vacuum si x1 non supra x0. Cum ORA
+                         * (venti_unda.w supra 0): per oram intus
+                         * res longinquae tremore pixelorum
+                         * evanescunt et res ceterae (non
+                         * emissivae) apparent; extra foramen res
+                         * ceterae non pinguntur */
     f4 herbae;          /* TEMPUS ANNI: rgb color herbae temporis,
                          * w vis (0 = nulla, pictura eadem). Materiae
                          * virides (solum) et gramen: quod in colore
@@ -95,6 +101,49 @@ f3 herba_temporis (f3 c)
 
     redde misce(c, quadrum.herbae.rgb * claritas,
         viror * quadrum.herbae.w);
+}
+
+/* TREMOR PIXELI (0 .. 1): ordo stabilis in tabula, sine textura
+ * (Jimenez, interleaved gradient noise). p locus pixeli */
+f32 tremor_pixeli (f2 p)
+{
+    f32 a = 0.06711056 * p.x + 0.00583715 * p.y;
+
+    a = 52.9829189 * (a - pavimentum(a));
+    redde a - pavimentum(a);
+}
+
+/* PONDUS FORAMINIS loci mundi (x, z): 0 in margine et extra, 1 ora
+ * unitatibus intus (sine ora: 1 intus). Foramen vacuum: 0 (nullus
+ * locus intus est) */
+f32 foraminis_pondus (f2 mundi)
+{
+    f32 intus = minimum(
+        minimum(mundi.x - quadrum.foramen.x,
+            quadrum.foramen.z - mundi.x),
+        minimum(mundi.y - quadrum.foramen.y,
+            quadrum.foramen.w - mundi.y));
+
+    redde satura(intus / maximum(quadrum.venti_unda.w, 0.0001));
+}
+
+/* VERUM (1) si pixelum rei excidendum est: res LONGINQUA ubi pondus
+ * tremorem superat; res cetera, cum ora, ubi non superat */
+f32 foramine_excisum (f2 mundi, f2 pixeli, f32 longinqua)
+{
+    f32 pondus = foraminis_pondus(mundi);
+    f32 tremor = tremor_pixeli(pixeli);
+
+    si (longinqua > 0.5)
+    {
+        redde pondus > tremor ? 1.0 : 0.0;
+    }
+    si (   quadrum.venti_unda.w <= 0.0
+        || quadrum.foramen.z <= quadrum.foramen.x)
+    {
+        redde 0.0;
+    }
+    redde pondus > tremor ? 0.0 : 1.0;
 }
 
 f4 materia (Vertex v)

@@ -84,4 +84,14 @@
       in the model; its material discards every pixel.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop detailed tiles popping in over the far ground?
+    <responsum symbolum="terrenum_longinqua_foramen_lenire">Keep
+      your own hole rectangle and each frame call
+      terrenum_longinqua_foramen_lenire(hole, live square, speed *
+      seconds, slack); pass the result as StatuaPictrixLux.foramen
+      with foraminis_ora set to a band width. The band sweeps over
+      a new row of tiles instead of the row appearing whole.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -157,4 +157,27 @@ terrenum_longinqua_numeri (
     constans TerrenumLonginqua* t,
        TerrenumLonginquaNumeri* numeri);
 
+/*
+ * terrenum_longinqua_foramen_lenire - FORAMEN LENE (longinqua-spec
+ * gradus III). Foramen (x0 z0 x1 z1, ut StatuaPictrixLux.foramen) ad
+ * metam movet: quodque latus ad summum `passus` unitatibus hoc
+ * vocatu. Tessera propinqua adveniens ergo non subito apparet: ora
+ * foraminis super eam transit.
+ *
+ * `extra`: quantum latus EXTRA metam manere licet (tesserae
+ * propinquae uno anulo ultra quadratum vivum servantur: ibi adhuc
+ * pingi possunt); ultra, latus statim ad metam + extra saltat, ne
+ * foramen ubi nulla tessera propinqua est hiet.
+ *
+ * Statim meta fit: si foramen vacuum est (x1 non supra x0 aut z1 non
+ * supra z0), si meta vacua, si post motum foramen vacuum fieret.
+ * foramen aut meta NIHIL: nihil fit.
+ */
+vacuum
+terrenum_longinqua_foramen_lenire (
+             f32* foramen,
+    constans f32* meta,
+             f32  passus,
+             f32  extra);
+
 #endif /* TERRENUM_LONGINQUA_H */
