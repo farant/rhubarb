@@ -163,13 +163,10 @@ pixelum f4 pixela (Vertex v)
     f4  punctum = f4(v.oculi, 1.0);
     f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
         scalare(quadrum.mundi_z, punctum));
-    /* locus pixeli: locus in tabula per derivatam suam (derivata
-     * loci tabulae per pixelum constans est) */
+    /* locus pixeli ex loco tabulae et mensura eius */
     f4  sectus = quadrum.proiectio * punctum;
     f2  tabulae = sectus.xy / sectus.w;
-    f2  tabulae_x = derivata_x(tabulae);
-    f2  tabulae_y = derivata_y(tabulae);
-    f2  pixeli = f2(tabulae.x / tabulae_x.x, tabulae.y / tabulae_y.y);
+    f2  pixeli = locus_pixeli(tabulae);
 
     /* FORAMEN: res longinqua intus evanescit, res propinqua (non
      * emissiva) extra; in ora tremore pixelorum miscentur */

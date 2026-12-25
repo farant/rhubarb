@@ -114,3 +114,35 @@ values as Direct3D. So the assumptions listed above as unverified
 now hold on an Apple M2: clip space, reversed depth, texture origin
 and matrix layout match Direct3D's, and a Depth32Float shadow map
 can be read through `texture2d<float>`. Still open: Intel Macs.
+
+## 2026-12-25 - `excide` must end the function on Metal
+
+Symptom (walker, far view on, Macs only): flickering sky-coloured
+silhouettes of near trees and cliff in the hand-over band, in blocks,
+changing every frame even when standing still; never on Direct3D.
+
+Cause: `excide` came out as `discard_fragment();`. HLSL `discard` stops
+the pixel shader; Metal's `discard_fragment()` only marks the pixel and
+the function keeps running. On the M2 Macs here (macOS 27) a pixel cut
+this way in the lit shader still wrote its depth, so the far thing that
+should have shown through it failed the depth test. The validation layer
+(`MTL_DEBUG_LAYER=1`) reports nothing.
+
+Fix: `excide` now emits `{ discard_fragment(); return T(0); }` (`return;`
+in a void function, `T{}` for a struct), so both backends stop at the
+same place. The emitter keeps the current function's return type in
+`Scriptor.typus_functionis`.
+
+How it was found: two pictures of the same still scene (wind, sheep,
+particles off, `-specula 40`) compared pixel by pixel on the Mac mini:
+about 31,000 pixels differed before, 0 with `-longinqua 0`, 38 after.
+Things ruled out first, all innocent: far ground pixels, texture
+bookkeeping in statua_pictrix, pass load/store actions.
+
+Not explained: why the depth write happened only sometimes (run to run
+and frame to frame). Treat "code after a discard still runs on Metal" as
+the rule and do not rely on it being harmless.
+
+Note for scripted pictures on the Macs: `-ficta` camera turns were not
+reliable over SSH when the display was asleep; `-specula N` gives a
+fixed raised view without input.

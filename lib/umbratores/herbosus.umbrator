@@ -66,9 +66,7 @@ pixelum f4 pixela (Vertex v)
         scalare(quadrum.mundi_z, punctum));
     f4  sectus = quadrum.proiectio * punctum;
     f2  tabulae = sectus.xy / sectus.w;
-    f2  tabulae_x = derivata_x(tabulae);
-    f2  tabulae_y = derivata_y(tabulae);
-    f2  pixeli = f2(tabulae.x / tabulae_x.x, tabulae.y / tabulae_y.y);
+    f2  pixeli = locus_pixeli(tabulae);
 
     /* FORAMEN: herba extra foramen non pingitur (communis) */
     si (foramine_excisum(mundi, pixeli, 0.0) > 0.5)

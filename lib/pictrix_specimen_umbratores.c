@@ -111,7 +111,7 @@ constans character* constans UMBRATOR_SPECIMEN_METAL =
     "\n"
     "    if (c.a - propria.varia.x < 0.0)\n"
     "    {\n"
-    "        discard_fragment();\n"
+    "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    if (propria.varia.y > 0.5)\n"
     "    {\n"

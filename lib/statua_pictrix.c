@@ -1852,7 +1852,9 @@ statua_pictrix_scaenam_pingere (
         l.herbae_vis > 0.0f
             ? (l.herbae_vis < 1.0f ? l.herbae_vis : 1.0f) : 0.0f);
     memcpy(truncus.foramen, l.foramen, magnitudo(truncus.foramen));
-    truncus.sursum[3] = l.emissio;
+    truncus.tabula[ZEPHYRUM]  = (f32)latitudo;
+    truncus.tabula[I]         = (f32)altitudo;
+    truncus.sursum[3]         = l.emissio;
     /* axes oculi in mundo sunt columnae inversae visus; directio ad
      * solem ex spatio oculi in mundum redit */
     visus    = statua_oculi_matrix(oculus);

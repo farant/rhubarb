@@ -136,7 +136,7 @@ hic_manens constans character* constans METAL_PARVUS =
     "sampler proximus [[sampler(1)]])\n"
     "{\n"
     "    float4 c = imago.sample(proximus, v.uv);\n"
-    "    if (c.a < 0.5) { discard_fragment(); }\n"
+    "    if (c.a < 0.5) { { discard_fragment(); return float4(0); } }\n"
     "    else if (c.a > 2.0)\n"
     "    {\n"
     "        c.a = 1.0;\n"
@@ -267,7 +267,8 @@ _omnia_probare (
     CREDO_NON_NIHIL(strstr(t, "dfdx(v.unus) + dfdy(v.unus)"));
     CREDO_NON_NIHIL(strstr(t, "mix(c.rgb, q, saturate(s))"));
     CREDO_NON_NIHIL(strstr(t, "sin(s) + cos(s)"));
-    CREDO_NON_NIHIL(strstr(t, "{ discard_fragment(); }"));
+    CREDO_NON_NIHIL(strstr(t,
+        "{ { discard_fragment(); return float4(0); } }"));
     CREDO_NON_NIHIL(strstr(t, "r = - -r;"));
     CREDO_NON_NIHIL(strstr(t, "r > 0.0 ? r : j > 0 ? 1.0 : 2.0;"));
     CREDO_NON_NIHIL(strstr(t, "for (i = -2; i <= 3; i++)"));
@@ -495,6 +496,13 @@ _lineas_probare (
             per (k = ZEPHYRUM; plagula != NIHIL && k < NUMERUS(PARIA);
                  k++)
             {
+                /* 'return' in linea excisionis ('excide' functionem
+                 * quoque finit) verbum 'redde' fontis non habet */
+                si (   k == ZEPHYRUM
+                    && _continet(p, m, "discard_fragment"))
+                {
+                    perge;
+                }
                 si (_continet(p, m, PARIA[k].metal))
                 {
                     constans character* f;
