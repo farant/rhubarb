@@ -670,7 +670,7 @@ _sectio_statuae (
     /* plantae (herbae summorum, scandentes): ad duas picturas post
      * muros, sine superficie ambulanda, positura parata, genus
      * notatum */
-    CREDO_VERUM(a->numerus >= a->muri && a->numerus <= a->muri + II);
+    CREDO_VERUM(a->numerus >= a->muri && a->numerus <= a->muri + III);
     per (i = ZEPHYRUM; i < a->muri; i++)
     {
         CREDO_AEQUALIS_S32(a->genera[i], CASTELLA_SITUS_GENUS_MURUS);
@@ -681,8 +681,8 @@ _sectio_statuae (
         CREDO_NIHIL(a->gressus[i]);
         CREDO_NON_NIHIL(a->matrices[i]);
         CREDO_NON_NIHIL(a->sphaerae[i]);
-        CREDO_VERUM(a->genera[i] == CASTELLA_SITUS_GENUS_HERBAE
-            || a->genera[i] == CASTELLA_SITUS_GENUS_SCANDENTES);
+        CREDO_VERUM(a->genera[i] >= CASTELLA_SITUS_GENUS_HERBAE
+            && a->genera[i] <= CASTELLA_SITUS_GENUS_DUMI);
     }
     per (i = ZEPHYRUM; i < a->numerus; i++)
     {
@@ -724,11 +724,33 @@ _sectio_statuae (
         Statua* scandentes = castella_herbae_scandentes_struere(
             c->piscina, t->castellum, s.aetas, s.semen, NIHIL);
 
+        Statua* dumi = castella_herbae_dumi_struere(c->piscina,
+            t->castellum, s.aetas, tp.rudera, s.semen, NIHIL);
+        CastellaHerbaeArbor arbores[CASTELLA_HERBAE_ARBORES_MAXIMAE];
+        s32 arborum = castella_herbae_arbores(c->piscina, t->castellum,
+            s.aetas, tp.rudera, s.semen, arbores,
+            CASTELLA_HERBAE_ARBORES_MAXIMAE);
+
         CREDO_NON_NIHIL(herbae);
         CREDO_NON_NIHIL(scandentes);
-        CREDO_AEQUALIS_S32(a->numerus, a->muri + II);
-        si (herbae && scandentes && a->numerus == a->muri + II)
+
+        /* loca betularum: eadem ac castella_herbae_arbores */
+        CREDO_AEQUALIS_S32(a->arborum_numerus, arborum);
+        si (arborum > ZEPHYRUM && a->arborum_numerus == arborum)
         {
+            CREDO_VERUM(a->arbores[ZEPHYRUM].x == arbores[ZEPHYRUM].x
+                && a->arbores[ZEPHYRUM].sors == arbores[ZEPHYRUM].sors);
+        }
+
+        CREDO_NON_NIHIL(dumi);
+        CREDO_AEQUALIS_S32(a->numerus, a->muri + III);
+        si (   herbae && scandentes && dumi
+            && a->numerus == a->muri + III)
+        {
+            CREDO_AEQUALIS_S32(a->genera[a->muri + II],
+                CASTELLA_SITUS_GENUS_DUMI);
+            CREDO_AEQUALIS_I32(a->picturae[a->muri + II]->indicum,
+                dumi->indicum);
             CREDO_AEQUALIS_S32(a->genera[a->muri],
                 CASTELLA_SITUS_GENUS_HERBAE);
             CREDO_AEQUALIS_S32(a->genera[a->muri + I],

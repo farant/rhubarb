@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2040 questions in 482 units · quomodo 1080 · quid 294 · possumne 386 · cur 280</p>
+<p class="nota">2042 questions in 482 units · quomodo 1082 · quid 294 · possumne 386 · cur 280</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -74,7 +74,7 @@
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
-<li><a href="#castella_herbae">castella_herbae</a> <span class="nota">5</span></li>
+<li><a href="#castella_herbae">castella_herbae</a> <span class="nota">7</span></li>
 <li><a href="#castella_situs">castella_situs</a> <span class="nota">3</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
@@ -1221,6 +1221,10 @@
 <div class="responsum">castella_herbae_scandentes_struere returns a second model of flat leaf cards on both wall faces. The plant starts at the wall foot, spreads up and sideways age by age, faster on shaded faces, and only on stretches that suit it. NIHIL below age 2 or when nothing is covered.<br><span class="nota">symbolum <code>castella_herbae_scandentes_struere</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 <li id="castella_herbae-5"><span class="status">quomodo</span>how do castle plants change colour with the season?
 <div class="responsum">call castella_herbae_tempus on the turf model and castella_herbae_scandentium_tempus on the climber model with the season (0 spring .. 3 winter); they set the material colours in place. The climber call returns FALSUM in winter: do not draw the model then. CastellaSitusStatuae.genera says which model is which; tools/ambulator.c does this in _situs_opera_dare.<br><span class="nota">symbolum <code>castella_herbae_tempus</code> <code>castella_herbae_scandentium_tempus</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
+<li id="castella_herbae-6"><span class="status">quomodo</span>how do I get brambles on the rubble heaps of a castle?
+<div class="responsum">castella_herbae_dumi_struere returns a third plant model: one rough lump per bramble, on the side points of the heap cross-sections that castella_statua_acervi gives (the same points the wall model draws its heaps with). Pass the same rubble amount as the wall model. Nothing before age 5; colour by season through castella_herbae_dumorum_tempus.<br><span class="nota">symbolum <code>castella_herbae_dumi_struere</code> <code>castella_statua_acervi</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
+<li id="castella_herbae-7"><span class="status">quomodo</span>how do trees get onto a castle wall or rubble heap?
+<div class="responsum">castella_herbae_arbores gives spots only (position, size, a random number, wall or heap), at most CASTELLA_HERBAE_ARBORES_MAXIMAE per castle. The site job stores them in CastellaSitusStatuae.arbores; the caller places a tree model there. The walker uses its stilt-root yellow birch shapes of the current season, scaled down.<br><span class="nota">symbolum <code>castella_herbae_arbores</code> <code>CastellaHerbaeArbor</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 </ol>
 
 <h2 id="castella_situs">castella_situs</h2>

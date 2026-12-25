@@ -412,6 +412,11 @@ nomen structura {
      * prope ambulantem; formae humi eorum in omnes regiones
      * transcribuntur (tesserae, oves, sonus) */
      CastellaSitusIndex* situs;
+    /* formae betulae luteae grallatoriae in castellis positae:
+     * positura et sphaerae per tempus anni, semel paratae */
+        constans Statua* situs_betulae[IV][II];
+     StereometriaMatrix* situs_betulae_matrices[IV][II];
+          StatuaSphaera* situs_betulae_sphaerae[IV][II];
     /* oves (grex.h): NIHIL = nullae */
                    Grex* oves;
           TerrenumRegio  regio_ovium;
@@ -2907,6 +2912,56 @@ _castellum_tesseris_dare (
         (i32)cursus->castellum->numerus);
 }
 
+/* formae betulae luteae cum radicibus grallatoriis (k % III == II in
+ * _betulas_parare): iuvenis et adulta; scala ut arbor mensurae I
+ * circa 1.5 unitates alta sit (forma k alta 6 + 11.5 k / IX) */
+hic_manens constans i32 SITUS_BETULAE_FORMA[II] = { II, V };
+hic_manens constans f32 SITUS_BETULAE_SCALA[II] = { 0.175f, 0.121f };
+
+/* formam q temporis praesentis parare (positura, sphaerae); FALSUM si
+ * forma nondum genita aut memoria deficit */
+interior b32
+_situs_betulam_parare (
+    Cursus* cursus,
+       s32  q)
+{
+                i32  tempus  = cursus->tempus_anni;
+                i32  forma   = SITUS_BETULAE_FORMA[q];
+    constans Statua* statua;
+
+    si (   tempus >= IV
+        || cursus->arborum_numeri[tempus][TERRENUM_ARBOR_LUTEA]
+            <= forma)
+    {
+        redde FALSUM;
+    }
+    statua = cursus->arborum_formae[tempus][TERRENUM_ARBOR_LUTEA]
+        [forma].statua;
+    si (!statua)
+    {
+        redde FALSUM;
+    }
+    si (cursus->situs_betulae[tempus][q] != statua)
+    {
+        StereometriaMatrix* matrices = (StereometriaMatrix*)
+            piscina_conari_allocare(cursus->piscina,
+                ((memoriae_index)statua->nodorum + I)
+                    * magnitudo(StereometriaMatrix));
+             StatuaSphaera* sphaerae = statua_sphaerae_partium(statua,
+                 cursus->piscina);
+
+        si (!matrices || !sphaerae)
+        {
+            redde FALSUM;
+        }
+        statua_positura(statua, -I, 0.0f, matrices);
+        cursus->situs_betulae[tempus][q]           = statua;
+        cursus->situs_betulae_matrices[tempus][q]  = matrices;
+        cursus->situs_betulae_sphaerae[tempus][q]  = sphaerae;
+    }
+    redde VERUM;
+}
+
 /* statuas situum praesentium tesseris dare: picturae pinguntur,
  * superficies ambulandae in tabulam gressus tesserarum POSTEA
  * structarum eunt */
@@ -2944,6 +2999,11 @@ _situs_opera_dare (
                 (vacuum)castella_herbae_tempus(s->picturae[i],
                     (s32)cursus->tempus_anni);
             }
+            alioquin si (s->genera[i] == CASTELLA_SITUS_GENUS_DUMI)
+            {
+                (vacuum)castella_herbae_dumorum_tempus(s->picturae[i],
+                    (s32)cursus->tempus_anni);
+            }
             alioquin si (   s->genera[i]
                          == CASTELLA_SITUS_GENUS_SCANDENTES
                          && !castella_herbae_scandentium_tempus(
@@ -2956,6 +3016,44 @@ _situs_opera_dare (
             picturae[numerus].locatio   = s->locatio;
             picturae[numerus].sphaerae  = s->sphaerae[i];
             gressus[numerus]            = s->gressus[i];
+            numerus++;
+        }
+        /* betulae luteae in muris et acervis: formae grallatoriae
+         * terrae (tempus anni iam ferunt), minutae */
+        per (i = ZEPHYRUM; s && i < s->arborum_numerus
+            && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; i++)
+        {
+            constans CastellaHerbaeArbor* a = &s->arbores[i];
+                                     s32  q = (s32)(a->sors & I);
+                                     f32  angulus = (f32)(
+                                         (a->sors >> VIII) & 0xff)
+                                         * 0.0246f;
+                   StereometriaQuaternio conversio;
+
+            si (!_situs_betulam_parare(cursus, q))
+            {
+                perge;
+            }
+            conversio.x = 0.0f;
+            conversio.y = (f32)sin((f64)angulus * 0.5);
+            conversio.z = 0.0f;
+            conversio.w = (f32)cos((f64)angulus * 0.5);
+            picturae[numerus].statua
+                = cursus->situs_betulae[cursus->tempus_anni][q];
+            picturae[numerus].matrices
+                =
+                cursus->situs_betulae_matrices[cursus->tempus_anni][q];
+            picturae[numerus].sphaerae
+                =
+                cursus->situs_betulae_sphaerae[cursus->tempus_anni][q];
+            picturae[numerus].locatio = stereometria_multiplicare(
+                s->locatio, stereometria_ex_trs(
+                    stereometria_vector(a->x, a->y, a->z), conversio,
+                    stereometria_vector(
+                        a->mensura * SITUS_BETULAE_SCALA[q],
+                        a->mensura * SITUS_BETULAE_SCALA[q],
+                        a->mensura * SITUS_BETULAE_SCALA[q])));
+            gressus[numerus] = NIHIL;
             numerus++;
         }
     }
@@ -3148,6 +3246,8 @@ _terrenum_parare (
         _limen_spirare(cursus);
     }
     _arbores_temporis_ponere(cursus);
+    /* formae arborum nunc adsunt: betulae castellorum poni possunt */
+    _situs_opera_dare(cursus);
     _oves_parare(cursus, optiones, &regio);
     terrenum_tesserae_vestitum_ponere(cursus->tesserae,
         optiones->vestita);

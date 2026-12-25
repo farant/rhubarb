@@ -14,7 +14,7 @@
 #include <string.h>
 
 /* castellum ad aetatem rutum (statuas murorum quoque struit) */
-interior constans Castellum*
+interior Castellum*
 _castellum (
     Piscina* piscina,
         s32  genus,
@@ -228,17 +228,23 @@ _sectio_scandentes (
 
     CREDO_GRADUS("numeri: tectae, folia, triangula");
     CREDO_MAIOR_I32(n.tectae, L);
-    CREDO_AEQUALIS_I32(n.folia, n.tectae * CASTELLA_HERBAE_FOLIA);
-    CREDO_AEQUALIS_I32(n.triangula, n.folia * II);
+    /* gleba una per faciem semper, altera sorte (circa tertia pars) */
+    CREDO_VERUM(n.folia > n.tectae + n.tectae / V
+        && n.folia < n.tectae + n.tectae / II);
+    CREDO_AEQUALIS_I32(n.triangula, n.folia * X);
     CREDO_AEQUALIS_I32(s->indicum, n.triangula * III);
     /* sumptus: infra XV milia triangulorum */
     CREDO_MINOR_I32(n.triangula, 15000);
 
-    CREDO_GRADUS("materia una, bilateralis, tremula, sine nive");
-    CREDO_AEQUALIS_I32(s->materiarum, I);
-    CREDO_VERUM(s->materiae[ZEPHYRUM].bilateralis);
+    CREDO_GRADUS("materiae tres (gradus lucis), tremulae, sine nive");
+    CREDO_AEQUALIS_I32(s->materiarum, CASTELLA_HERBAE_GRADUS);
     CREDO_VERUM(s->materiae[ZEPHYRUM].tremula > 0.0f);
     CREDO_VERUM(!s->materiae[ZEPHYRUM].nivalis);
+    CREDO_VERUM(!s->materiae[II].nivalis);
+    /* obscura, media, clara */
+    CREDO_VERUM(s->materiae[ZEPHYRUM].color[I]
+        < s->materiae[I].color[I]);
+    CREDO_VERUM(s->materiae[I].color[I] < s->materiae[II].color[I]);
 
     CREDO_GRADUS("folia in faciebus muri iacent, non intus nec procul");
     per (j = ZEPHYRUM; j < s->verticum; j++)
@@ -317,6 +323,11 @@ _sectio_tempus (
     /* statua aliena (materiae non congruunt) recusatur */
     CREDO_FALSUM(castella_herbae_tempus(scandentes, I));
     CREDO_FALSUM(castella_herbae_scandentium_tempus(herbae, I));
+    /* gradus lucis in autumno quoque servantur */
+    CREDO_VERUM(castella_herbae_scandentium_tempus(scandentes, II));
+    CREDO_VERUM(scandentes->materiae[ZEPHYRUM].color[ZEPHYRUM]
+        < scandentes->materiae[II].color[ZEPHYRUM]);
+    CREDO_VERUM(castella_herbae_scandentium_tempus(scandentes, I));
 
     CREDO_GRADUS("scandentes: aestate virides, autumno rubrae, hieme "
         "nudae");
@@ -360,12 +371,238 @@ _sectio_tempus (
         magnitudo(aestas)) == ZEPHYRUM);
 }
 
+interior vacuum
+_sectio_dumi (
+    CredoContextus* c)
+{
+               Castellum* k = _castellum(c->piscina, CASTELLA_ANULUS,
+                   V, XIV);
+               Castellum* integrum = _castellum(c->piscina,
+                   CASTELLA_ANULUS, V, ZEPHYRUM);
+    CastellaHerbaeNumeri  n;
+    CastellaHerbaeNumeri  iuvenis;
+    CastellaHerbaeNumeri  iterum;
+                  Statua* s;
+                  Statua* altera;
+                     i32  j;
+                     s32  procul = ZEPHYRUM;
+                     f32  aestas[III];
+
+    CREDO_NECESSE_NON_NIHIL(k);
+    CREDO_NECESSE_NON_NIHIL(integrum);
+
+    CREDO_GRADUS("argumenta; sine ruderibus nulli; ante aetatem V nulli");
+    n.dumi = VII;
+    CREDO_NIHIL(castella_herbae_dumi_struere(NIHIL, k, XIV, LV, V, &n));
+    CREDO_AEQUALIS_I32(n.dumi, ZEPHYRUM);
+    CREDO_NIHIL(castella_herbae_dumi_struere(c->piscina, NIHIL, XIV,
+        LV, V, &n));
+    CREDO_NIHIL(castella_herbae_dumi_struere(c->piscina, k, XIV,
+        ZEPHYRUM, V, &n));
+    CREDO_NIHIL(castella_herbae_dumi_struere(c->piscina, k, IV, LV, V,
+        &n));
+    CREDO_AEQUALIS_I32(n.dumi, ZEPHYRUM);
+
+    s = castella_herbae_dumi_struere(c->piscina, k, XIV, LV, V, &n);
+    CREDO_NECESSE_NON_NIHIL(s);
+
+    CREDO_GRADUS("numeri: gleba XX triangulorum per dumum");
+    CREDO_MAIOR_I32(n.dumi, X);
+    CREDO_AEQUALIS_I32(n.triangula, n.dumi * XX);
+    CREDO_AEQUALIS_I32(s->indicum, n.triangula * III);
+    CREDO_MINOR_I32(n.triangula, 6000);
+    CREDO_AEQUALIS_I32(s->materiarum, I);
+    CREDO_VERUM(s->materiae[ZEPHYRUM].nivalis);
+
+    CREDO_GRADUS("dumi prope muros iacent (in acervis), supra humum");
+    per (j = ZEPHYRUM; j < s->verticum; j++)
+    {
+        si (castella_terra_spatium(k, s->positiones[j * III],
+            s->positiones[j * III + II]) > 14.0f)
+        {
+            procul++;
+        }
+    }
+    CREDO_AEQUALIS_S32(procul, ZEPHYRUM);
+
+    CREDO_GRADUS("aetate maiore plures; idem semen idem; aliud aliud");
+    (vacuum)castella_herbae_dumi_struere(c->piscina, k, VII, LV, V,
+        &iuvenis);
+    CREDO_VERUM(iuvenis.dumi * II < n.dumi);
+    altera = castella_herbae_dumi_struere(c->piscina, k, XIV, LV, V,
+        &iterum);
+    CREDO_NECESSE_NON_NIHIL(altera);
+    CREDO_AEQUALIS_I32(iterum.dumi, n.dumi);
+    CREDO_VERUM(memcmp(altera->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    altera = castella_herbae_dumi_struere(c->piscina, k, XIV, LV, VI,
+        &iterum);
+    CREDO_NECESSE_NON_NIHIL(altera);
+    CREDO_VERUM(altera->verticum != s->verticum
+        || memcmp(altera->positiones, s->positiones,
+            (memoriae_index)s->verticum * III * magnitudo(f32))
+            != ZEPHYRUM);
+
+    /* acervi humiliores: dumi pauciores aut alibi (humilius) */
+    CREDO_GRADUS("pauciora rudera: dumi alii");
+    altera = castella_herbae_dumi_struere(c->piscina, k, XIV, VIII, V,
+        &iterum);
+    CREDO_VERUM(!altera || iterum.dumi != n.dumi
+        || memcmp(altera->positiones, s->positiones,
+            (memoriae_index)s->verticum * III * magnitudo(f32))
+            != ZEPHYRUM);
+
+    CREDO_GRADUS("murus integer: nulli acervi, nulli dumi");
+    CREDO_NIHIL(castella_herbae_dumi_struere(c->piscina, integrum, XIV,
+        LV, V, &iterum));
+    CREDO_AEQUALIS_I32(iterum.dumi, ZEPHYRUM);
+
+    CREDO_GRADUS("tempus anni: autumno rubescunt, hieme fusci manent");
+    CREDO_FALSUM(castella_herbae_dumorum_tempus(NIHIL, I));
+    memcpy(aestas, s->materiae[ZEPHYRUM].color, magnitudo(aestas));
+    CREDO_VERUM(aestas[I] > aestas[ZEPHYRUM]);
+    CREDO_VERUM(castella_herbae_dumorum_tempus(s, II));
+    CREDO_VERUM(s->materiae[ZEPHYRUM].color[ZEPHYRUM]
+        > s->materiae[ZEPHYRUM].color[I]);
+    CREDO_VERUM(castella_herbae_dumorum_tempus(s, III));
+    CREDO_VERUM(s->materiae[ZEPHYRUM].color[I] < 0.1f);
+    CREDO_VERUM(castella_herbae_dumorum_tempus(s, I));
+    CREDO_VERUM(memcmp(aestas, s->materiae[ZEPHYRUM].color,
+        magnitudo(aestas)) == ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_arbores (
+    CredoContextus* c)
+{
+              Castellum* k = _castellum(c->piscina, CASTELLA_ANULUS,
+                  V, XIV);
+    CastellaHerbaeArbor arbores[CASTELLA_HERBAE_ARBORES_MAXIMAE];
+    CastellaHerbaeArbor iterum[CASTELLA_HERBAE_ARBORES_MAXIMAE];
+                    s32 n;
+                    s32 m;
+                    s32 j;
+                    s32 semen;
+                    s32 in_muro        = ZEPHYRUM;
+                    s32 in_acervo      = ZEPHYRUM;
+                    s32 summa_muri     = ZEPHYRUM;
+                    s32 summa_sine     = ZEPHYRUM;
+                    s32 summa_iuvenis  = ZEPHYRUM;
+
+    CREDO_NECESSE_NON_NIHIL(k);
+
+    CREDO_GRADUS("argumenta");
+    CREDO_AEQUALIS_S32(castella_herbae_arbores(NIHIL, k, XIV, LV, V,
+        arbores, CASTELLA_HERBAE_ARBORES_MAXIMAE), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(castella_herbae_arbores(c->piscina, NIHIL, XIV,
+        LV, V, arbores, CASTELLA_HERBAE_ARBORES_MAXIMAE), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(castella_herbae_arbores(c->piscina, k, XIV, LV,
+        V, NIHIL, CASTELLA_HERBAE_ARBORES_MAXIMAE), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(castella_herbae_arbores(c->piscina, k, XIV, LV,
+        V, arbores, ZEPHYRUM), ZEPHYRUM);
+    /* ante aetatem V nullae */
+    CREDO_AEQUALIS_S32(castella_herbae_arbores(c->piscina, k, IV, LV,
+        V, arbores, CASTELLA_HERBAE_ARBORES_MAXIMAE), ZEPHYRUM);
+
+    CREDO_GRADUS("per semina: loca in muro aut acervo, mensura in "
+        "finibus, capacitas servatur");
+    per (semen = I; semen <= XII; semen++)
+    {
+        n = castella_herbae_arbores(c->piscina, k, XIV, LV,
+            (i32)semen, arbores, CASTELLA_HERBAE_ARBORES_MAXIMAE);
+        CREDO_VERUM(n >= ZEPHYRUM
+            && n <= CASTELLA_HERBAE_ARBORES_MAXIMAE);
+        per (j = ZEPHYRUM; j < n; j++)
+        {
+            f32 d = castella_terra_spatium(k, arbores[j].x,
+                arbores[j].z);
+
+            CREDO_VERUM(arbores[j].mensura >= 0.9f
+                && arbores[j].mensura <= 3.6f);
+            si (arbores[j].in_acervo)
+            {
+                in_acervo++;
+                CREDO_VERUM(d < 14.0f);
+            }
+            alioquin
+            {
+                in_muro++;
+                /* in medio muro */
+                CREDO_VERUM(d < -0.4f);
+            }
+        }
+        summa_muri += n;
+        /* sine ruderibus: solum in muris */
+        m = castella_herbae_arbores(c->piscina, k, XIV, ZEPHYRUM,
+            (i32)semen, iterum, CASTELLA_HERBAE_ARBORES_MAXIMAE);
+        per (j = ZEPHYRUM; j < m; j++)
+        {
+            CREDO_VERUM(!iterum[j].in_acervo);
+        }
+        summa_sine += m;
+        /* aetate VI: pauciores aut minores */
+        m = castella_herbae_arbores(c->piscina, k, VI, LV,
+            (i32)semen, iterum, CASTELLA_HERBAE_ARBORES_MAXIMAE);
+        per (j = ZEPHYRUM; j < m; j++)
+        {
+            CREDO_VERUM(!iterum[j].in_acervo);
+            CREDO_VERUM(iterum[j].mensura < 1.6f);
+        }
+        summa_iuvenis += m;
+        /* capacitas II */
+        CREDO_VERUM(castella_herbae_arbores(c->piscina, k, XIV, LV,
+            (i32)semen, iterum, II) <= II);
+    }
+    CREDO_MAIOR_S32(in_muro, ZEPHYRUM);
+    CREDO_MAIOR_S32(in_acervo, ZEPHYRUM);
+    CREDO_VERUM(summa_sine < summa_muri);
+    CREDO_MAIOR_S32(summa_iuvenis, ZEPHYRUM);
+    /* paucae: minus quam capacitas plena in mediis */
+    CREDO_MINOR_S32(summa_muri, XII * CASTELLA_HERBAE_ARBORES_MAXIMAE);
+
+    CREDO_GRADUS("semina alia loca alia dant");
+    {
+        s32 varia = ZEPHYRUM;
+
+        n = castella_herbae_arbores(c->piscina, k, XIV, ZEPHYRUM, I,
+            arbores, CASTELLA_HERBAE_ARBORES_MAXIMAE);
+        per (semen = II; semen <= XII; semen++)
+        {
+            m = castella_herbae_arbores(c->piscina, k, XIV, ZEPHYRUM,
+                (i32)semen, iterum, CASTELLA_HERBAE_ARBORES_MAXIMAE);
+            si (   m != n || (n > ZEPHYRUM
+                && iterum[ZEPHYRUM].x != arbores[ZEPHYRUM].x))
+            {
+                varia++;
+            }
+        }
+        CREDO_MAIOR_S32(varia, V);
+    }
+
+    CREDO_GRADUS("idem semen idem");
+    n = castella_herbae_arbores(c->piscina, k, XIV, LV, V, arbores,
+        CASTELLA_HERBAE_ARBORES_MAXIMAE);
+    m = castella_herbae_arbores(c->piscina, k, XIV, LV, V, iterum,
+        CASTELLA_HERBAE_ARBORES_MAXIMAE);
+    CREDO_AEQUALIS_S32(n, m);
+    per (j = ZEPHYRUM; j < n; j++)
+    {
+        CREDO_VERUM(arbores[j].x == iterum[j].x
+            && arbores[j].y == iterum[j].y
+            && arbores[j].z == iterum[j].z
+            && arbores[j].sors == iterum[j].sors);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statua", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aetas", _sectio_aetas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scandentes", _sectio_scandentes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dumi", _sectio_dumi, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

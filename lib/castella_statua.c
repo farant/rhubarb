@@ -773,7 +773,7 @@ _cellulam_addere (
  * Rudera
  * ================================================== */
 
-#define ACERVI_PUNCTA VII
+#define ACERVI_PUNCTA CASTELLA_STATUA_ACERVI_PUNCTA
 /* latus tegulae rudis in acervis: caementa minora quam in nucleo */
 #define ACERVI_TEGULA 3.2
 
@@ -918,8 +918,9 @@ _rudera_addere (
         }
         ordines[k].adest = extra + intra > 0.35;
 
-        /* saxa soluta in acervis (in tabula gressus nulla) */
-        si (copia <= IV || materiae->gressus)
+        /* saxa soluta in acervis (in tabula gressus nulla); sine
+         * structore ordines soli computantur */
+        si (!s || copia <= IV || materiae->gressus)
         {
             perge;
         }
@@ -968,6 +969,10 @@ _rudera_addere (
             summa->saxa++;
         }
     }
+    si (!s)
+    {
+        redde;
+    }
     per (k = ZEPHYRUM; k < (m->clausus ? n : n - I); k++)
     {
         constans Ordo* a = &ordines[k];
@@ -1004,6 +1009,57 @@ _rudera_addere (
             summa->acervi++;
         }
     }
+}
+
+CastellaStatuaAcervus*
+castella_statua_acervi (
+           Piscina* piscina,
+    constans Murus* murus,
+               s32  rudera,
+               f64  turris,
+      MuriAltitudo  altitudo,
+            vacuum* datum)
+{
+           memoriae_index  n;
+                      f64* foris;
+                      f64* intus;
+                     Ordo* ordines;
+    CastellaStatuaAcervus* acervi;
+                      s32  k;
+                      s32  j;
+
+    si (   !piscina || !murus || !murus->via || !altitudo
+        || rudera <= ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    n      = (memoriae_index)murus->loci;
+    foris  = (f64*)piscina_conari_allocare(piscina,
+        n * magnitudo(f64));
+    intus  = (f64*)piscina_conari_allocare(piscina,
+        n * magnitudo(f64));
+    ordines  = (Ordo*)piscina_conari_allocare(piscina,
+        n * magnitudo(Ordo));
+    acervi   = (CastellaStatuaAcervus*)piscina_conari_allocare(piscina,
+        n * magnitudo(CastellaStatuaAcervus));
+    si (   !foris || !intus || !ordines || !acervi
+        || !muri_rudera(murus, rudera, foris, intus))
+    {
+        redde NIHIL;
+    }
+    _rudera_addere(NIHIL, NIHIL, murus, rudera, turris, altitudo, datum,
+        foris, intus, ordines, NIHIL);
+    per (k = ZEPHYRUM; k < murus->loci; k++)
+    {
+        per (j = ZEPHYRUM; j < ACERVI_PUNCTA; j++)
+        {
+            acervi[k].x[j] = ordines[k].puncta[j].x;
+            acervi[k].y[j] = ordines[k].puncta[j].y;
+            acervi[k].z[j] = ordines[k].puncta[j].z;
+        }
+        acervi[k].adest = ordines[k].adest;
+    }
+    redde acervi;
 }
 
 b32

@@ -527,3 +527,78 @@ kinds, close up. Leaves read as loose squares from near; no stems.
 14 breakages, 13 caught ("age 2 not required" is equivalent: growth
 starts at round 2); "every stretch suits" was missed at first, test
 bound tightened to a tenth of the faces.
+
+## 2026-12-24 — step 7 part 3, first half: brambles on the heaps
+
+`castella_statua_acervi` (new, public): the heap cross-sections of a
+wall, seven points per column, computed by the same code that draws
+the heaps (`_rudera_addere` now takes a NIHIL builder and then only
+fills the rows). Wall models are unchanged (castella_statua suite
+green).
+
+`castella_herbae_dumi_struere`: third plant model per site, one
+`statua_structor_gleba` (20 triangles) per bramble at the side points
+of a cross-section (1, 2, 4, 5), where a heap lies. Chance 0.12 times
+(age - 4) / 9. DEPARTURE: the workbench uses 0.34 and smaller bushes;
+ours are fewer and 1.5 times larger to save triangles. Ring castle,
+seed 5, age 14: 82 brambles, 1,640 triangles. Takes a non-const
+`Castellum*` because the castle's ground callback wants its `solum`.
+Season colour through `castella_herbae_dumorum_tempus`; winter keeps
+them (dark stems colour).
+
+NOT DONE from the workbench's heap planting: tufts and ferns on the
+heaps (0.8 chance a point: several thousand triangles), yellow birch
+on walls and heaps (next: the walker places existing stilt-root
+shapes at spots the site reports).
+
+Seen: ring castle, summer (green lumps on the heaps) and autumn
+(orange-brown lumps; they read a little like boulders).
+
+8 breakages, 8 caught ("rubble amount ignored" missed at first; test
+added).
+
+## 2026-12-24 — step 7 part 3, second half: yellow birch on walls and heaps
+
+`castella_herbae_arbores` returns SPOTS, not models: wall-top beds
+from age 5 (chance 0.012 a bed, half on thin walls), heap side points
+from age 8 (chance 0.006), at most 8 per castle. DEPARTURE: the
+workbench has 0.035 and 0.02; at those rates every castle hit the cap
+(12 seeds: 96 of 96), now 46 of 96. Size 0.9..3.6 by age as in the
+workbench.
+
+The site job stores the spots (`CastellaSitusStatuae.arbores`). The
+walker (`_situs_opera_dare`) places its existing stilt-root yellow
+birch shapes of the current season there (shapes 2 and 5 of
+`_betulas_parare`), scaled so size 1 is about 1.5 units tall, turned
+by the spot's random number. Seasons come free. DEPARTURE (Fran
+agreed): the roots are the generic stilt roots, not six roots fitted
+down this wall's two faces. No walk obstacle for these trees.
+`_situs_opera_dare` now also runs once after the tree shapes are
+built at start-up, or the first castle would have no birches.
+
+Seen: ring castle, one birch on the wall top, summer green and autumn
+yellow. NOT seen: a birch on a heap; winter; roots close up.
+
+8 breakages, 8 caught ("seed ignored" missed at first; test added).
+Mac note: a declaration after a statement in a test block passes MSVC
+and fails clang (-Wdeclaration-after-statement).
+
+## 2026-12-24 — climbers redrawn as lumps (Fran: "so is this an example of how the prototype was doing ivy?" ... "yes, lets try them that way")
+
+The leaf cards read as loose squares. The workbench draws three
+squashed `clump` solids per covered face, each with its own shade.
+Ours now: `_glebam_muralem_addere`, the FRONT HALF of such a lump
+only (ring of six points on the face, three raised points, 10
+triangles; the half against the wall is never seen). One per covered
+face always, a second smaller one with chance 0.35. Shade: three
+materials (0.62, 1.0, 1.5 times the season colour), picked per lump;
+`castella_herbae_scandentium_tempus` now wants exactly
+CASTELLA_HERBAE_GRADUS (3) materials. Not two-sided any more.
+
+Ring castle, seed 5, age 14: 656 faces, 882 lumps, 8,820 triangles
+(cards were 3,936). Castle plants there now: turf 3,975 + climbers
+8,820 + brambles 1,640 = 14,435 of the 15,000 budget.
+
+Seen: ring castle close up in summer (reads as a trailing cluster of
+faceted leaves), yard view in autumn (red). Thinner than the
+workbench's mass, which overlaps three full lumps a face.

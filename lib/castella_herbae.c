@@ -297,7 +297,15 @@ castella_herbae_scandentium_tempus (
     Statua* scandentes,
        s32  tempus)
 {
-    si (!scandentes || scandentes->materiarum != I)
+    /* gradus lucis glebarum: obscura, media, clara */
+    hic_manens constans f32 LUX[CASTELLA_HERBAE_GRADUS] = {
+        0.62f, 1.0f, 1.5f
+    };
+    s32 g;
+    s32 j;
+
+    si (   !scandentes
+        || scandentes->materiarum != CASTELLA_HERBAE_GRADUS)
     {
         redde FALSUM;
     }
@@ -305,8 +313,14 @@ castella_herbae_scandentium_tempus (
     {
         tempus = I;
     }
-    _colorem_ponere(&scandentes->materiae[ZEPHYRUM],
-        COLOR_SCANDENTIUM[tempus]);
+    per (g = ZEPHYRUM; g < CASTELLA_HERBAE_GRADUS; g++)
+    {
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            scandentes->materiae[g].color[j]
+                = COLOR_SCANDENTIUM[tempus][j] * LUX[g];
+        }
+    }
     redde tempus != III;
 }
 
@@ -504,9 +518,12 @@ _serpere (
     redde ante;
 }
 
-/* folium: quadratum planum in facie muri, in plano suo versum */
+/* gleba foliorum in facie muri (officina: "clump" pressum, sz 0.2):
+ * DIMIDIA solum, quae e muro exstat - anulus sex punctorum in facie,
+ * tria puncta exstantia, X triangula. Pars muro adversa numquam
+ * videtur. */
 interior vacuum
-_folium_addere (
+_glebam_muralem_addere (
     StatuaStructor* s,
                s32  materia,
                f32  x,
@@ -517,30 +534,54 @@ _folium_addere (
                f32  n_x,
                f32  n_z,
                f32  mensura,
-               f32  angulus)
+               i32  sors,
+               i32  semen)
 {
-                   f32 c = (f32)cos((f64)angulus) * mensura * 0.5f;
-                   f32 g = (f32)sin((f64)angulus) * mensura * 0.5f;
-    /* axes folii in plano faciei: (secundum murum, sursum) */
-                   f32 a_s = c;
-                   f32 a_y = g;
-                   f32 b_s = -g * 0.8f;
-                   f32 b_y = c * 0.8f;
-    StereometriaVector angulus_a = stereometria_vector(
-        x + t_x * (-a_s - b_s), y - a_y - b_y, z + t_z * (-a_s - b_s));
-    StereometriaVector angulus_b = stereometria_vector(
-        x + t_x * (a_s - b_s), y + a_y - b_y, z + t_z * (a_s - b_s));
-    StereometriaVector angulus_c = stereometria_vector(
-        x + t_x * (a_s + b_s), y + a_y + b_y, z + t_z * (a_s + b_s));
-    StereometriaVector angulus_d = stereometria_vector(
-        x + t_x * (-a_s + b_s), y - a_y + b_y, z + t_z * (-a_s + b_s));
-    /* intus: retro faciem */
-    StereometriaVector intus = stereometria_vector(x - n_x, y, z - n_z);
+    StereometriaVector anulus[VI];
+    StereometriaVector summa[III];
+    StereometriaVector intus = stereometria_vector(x - n_x, y,
+        z - n_z);
+                   f32 latus   = mensura * 0.55f;
+                   f32 altum   = mensura * 0.45f;
+                   f32 tumor   = mensura * 0.30f;
+                   f32 versio  = _sors(sors, VI, semen) * 1.047f;
+                   s32 j;
 
-    statua_structor_triangulum(s, materia, angulus_a, angulus_b,
-        angulus_c, intus, NIHIL);
-    statua_structor_triangulum(s, materia, angulus_a, angulus_c,
-        angulus_d, intus, NIHIL);
+    per (j = ZEPHYRUM; j < VI; j++)
+    {
+        f32 angulus   = versio + (f32)j * 1.0472f;
+        f32 radius    = 0.8f + 0.4f * _sors(sors, X + (i32)j, semen);
+        f32 secundum  = (f32)cos((f64)angulus) * latus * radius;
+
+        anulus[j] = stereometria_vector(
+            x + t_x * secundum - n_x * 0.04f,
+            y + (f32)sin((f64)angulus) * altum * radius,
+            z + t_z * secundum - n_z * 0.04f);
+    }
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        f32 angulus = versio + (f32)(II * j + I) * 1.0472f;
+        f32 foras = tumor * (0.7f + 0.6f * _sors(sors, XX + (i32)j,
+            semen));
+        f32 secundum = (f32)cos((f64)angulus) * latus * 0.42f;
+
+        summa[j] = stereometria_vector(
+            x + t_x * secundum + n_x * foras,
+            y + (f32)sin((f64)angulus) * altum * 0.42f,
+            z + t_z * secundum + n_z * foras);
+    }
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        statua_structor_triangulum(s, materia, anulus[II * j],
+            anulus[II * j + I], summa[j], intus, NIHIL);
+        statua_structor_triangulum(s, materia, anulus[II * j + I],
+            anulus[(II * j + II) % VI], summa[j], intus, NIHIL);
+        statua_structor_triangulum(s, materia,
+            anulus[(II * j + II) % VI], summa[(j + I) % III],
+            summa[j], intus, NIHIL);
+    }
+    statua_structor_triangulum(s, materia, summa[ZEPHYRUM], summa[I],
+        summa[II], intus, NIHIL);
 }
 
 Statua*
@@ -555,7 +596,7 @@ castella_herbae_scandentes_struere (
     hic_manens constans f32  ALTUM_INTRA[III] = { 0.2f, 0.8f, 1.0f };
        CastellaHerbaeNumeri  n;
              StatuaStructor* s;
-                        s32  materia;
+                        s32  materiae[CASTELLA_HERBAE_GRADUS];
                         s32  i;
 
     memset(&n, ZEPHYRUM, magnitudo(n));
@@ -572,12 +613,18 @@ castella_herbae_scandentes_struere (
     {
         redde NIHIL;
     }
-    materia = statua_structor_materia(s, 70.0f, 100.0f, 48.0f, VERUM);
-    si (   materia < ZEPHYRUM
-        || !statua_structor_materiam_ventilare(s, materia, 0.0f, 0.6f)
-        || !statua_structor_materia_nivalis(s, materia, FALSUM))
+    per (i = ZEPHYRUM; i < CASTELLA_HERBAE_GRADUS; i++)
     {
-        redde NIHIL;
+        materiae[i] = statua_structor_materia(s, 70.0f, 100.0f, 48.0f,
+            FALSUM);
+        si (   materiae[i] < ZEPHYRUM
+            || !statua_structor_materiam_ventilare(s, materiae[i],
+                0.0f, 0.4f)
+            || !statua_structor_materia_nivalis(s, materiae[i],
+                FALSUM))
+        {
+            redde NIHIL;
+        }
     }
     per (i = ZEPHYRUM; i < castellum->opera_numerus; i++)
     {
@@ -642,10 +689,20 @@ castella_herbae_scandentes_struere (
                             (i32)i, semen_muri);
                         f32 secundum = (_sors(sors, I, semen_muri)
                             - 0.5f) * (f32)m->passus * 1.1f;
-                        f32 mensura = 0.75f + 0.55f
-                            * _sors(sors, II, semen_muri);
+                        f32 mensura = (0.85f + 0.65f
+                            * _sors(sors, II, semen_muri))
+                            * (q ? 0.7f : 1.0f);
+                        /* gradus lucis: medius frequentior */
+                        f32 lux = _sors(sors, VII, semen_muri);
 
-                        _folium_addere(s, materia,
+                        /* gleba altera sorte tantum */
+                        si (q && _sors(sors, V, semen_muri) >= 0.35f)
+                        {
+                            perge;
+                        }
+                        _glebam_muralem_addere(s,
+                            materiae[lux < 0.3f ? ZEPHYRUM
+                                : lux < 0.72f ? I : II],
                             (f32)p->x + (f32)p->n_x * altum
                                 - (f32)p->n_z * secundum,
                             (f32)(m->basis + h)
@@ -655,9 +712,7 @@ castella_herbae_scandentes_struere (
                             -(f32)p->n_z, (f32)p->n_x,
                             f ? (f32)p->n_x : -(f32)p->n_x,
                             f ? (f32)p->n_z : -(f32)p->n_z,
-                            mensura,
-                            (_sors(sors, IV, semen_muri) - 0.5f)
-                                * 1.5f);
+                            mensura, sors, semen_muri);
                         n.folia++;
                     }
                 }
@@ -679,4 +734,262 @@ castella_herbae_scandentes_struere (
         (vacuum)castella_herbae_scandentium_tempus(statua, I);
         redde statua;
     }
+}
+
+/* ===== dumi ===== */
+
+#define SEMEN_DUMORUM  0x44554d49U
+/* sors dumi in puncto acervi aetate plena. Officina 0.34 habet et
+ * dumos minores; nos pauciores et maiores (XX triangula quisque) */
+#define DUMORUM_COPIA  0.12f
+
+hic_manens constans f32 COLOR_DUMORUM[IV][III] = {
+    { 0.120f, 0.220f, 0.050f },
+    { 0.070f, 0.130f, 0.030f },
+    { 0.240f, 0.100f, 0.040f },
+    { 0.130f, 0.090f, 0.080f }
+};
+
+b32
+castella_herbae_dumorum_tempus (
+    Statua* dumi,
+       s32  tempus)
+{
+    si (!dumi || dumi->materiarum != I)
+    {
+        redde FALSUM;
+    }
+    si (tempus < ZEPHYRUM || tempus > III)
+    {
+        tempus = I;
+    }
+    _colorem_ponere(&dumi->materiae[ZEPHYRUM], COLOR_DUMORUM[tempus]);
+    redde VERUM;
+}
+
+Statua*
+castella_herbae_dumi_struere (
+               Piscina* piscina,
+             Castellum* castellum,
+                   s32  aetas,
+                   s32  rudera,
+                   i32  semen,
+  CastellaHerbaeNumeri* numeri)
+{
+    /* puncta lateralia sectionis: non pedes (0, VI) nec summum (III) */
+    hic_manens constans s32  PUNCTA[IV] = { I, II, IV, V };
+       CastellaHerbaeNumeri  n;
+             StatuaStructor* s;
+                        f32  serus = (f32)(aetas - IV) / 9.0f;
+                        s32  materia;
+                        s32  i;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    si (numeri)
+    {
+        *numeri = n;
+    }
+    si (   !piscina || !castellum || !(serus > 0.0f)
+        || rudera <= ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    si (serus > 1.0f)
+    {
+        serus = 1.0f;
+    }
+    s = statua_structor_creare(piscina);
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    materia = statua_structor_materia(s, 70.0f, 100.0f, 48.0f, FALSUM);
+    si (   materia < ZEPHYRUM
+        || !statua_structor_materiam_ventilare(s, materia, 0.0f, 0.3f))
+    {
+        redde NIHIL;
+    }
+    per (i = ZEPHYRUM; i < castellum->opera_numerus; i++)
+    {
+               constans Murus* m = castellum->opera[i].murus;
+        CastellaStatuaAcervus* acervi;
+                          s32  k;
+                          s32  q;
+
+        si (!m || !m->via)
+        {
+            perge;
+        }
+        acervi = castella_statua_acervi(piscina, m, rudera,
+            castellum->opera[i].praecepta.turris, castella_altitudo,
+            &castellum->solum);
+        si (!acervi)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < m->loci; k++)
+        {
+            si (!acervi[k].adest)
+            {
+                perge;
+            }
+            per (q = ZEPHYRUM; q < IV; q++)
+            {
+                s32 punctum = PUNCTA[q];
+                i32 sors = fixus_dispersio(
+                    (i32)(i * 7000 + k * VII + punctum), CXXXI,
+                    semen ^ SEMEN_DUMORUM);
+                f32 mensura;
+
+                si (_sors(sors, I, SEMEN_DUMORUM)
+                    >= DUMORUM_COPIA * serus)
+                {
+                    perge;
+                }
+                mensura = (0.55f + 1.0f
+                    * _sors(sors, II, SEMEN_DUMORUM) * serus) * 1.5f;
+                statua_structor_gleba(s, materia,
+                    stereometria_vector((f32)acervi[k].x[punctum],
+                        (f32)acervi[k].y[punctum] + mensura * 0.3f,
+                        (f32)acervi[k].z[punctum]),
+                    stereometria_vector(mensura * 0.55f,
+                        mensura * 0.42f, mensura * 0.55f),
+                    0.45f, sors);
+                n.dumi++;
+            }
+        }
+    }
+    n.triangula = statua_structor_triangula(s);
+    si (numeri)
+    {
+        *numeri = n;
+    }
+    si (n.triangula == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    {
+        Statua* statua = statua_structor_finire(s);
+
+        (vacuum)castella_herbae_dumorum_tempus(statua, I);
+        redde statua;
+    }
+}
+
+/* ===== arbores ===== */
+
+#define SEMEN_ARBORUM  0x4152424fU
+
+s32
+castella_herbae_arbores (
+                Piscina* piscina,
+              Castellum* castellum,
+                    s32  aetas,
+                    s32  rudera,
+                    i32  semen,
+    CastellaHerbaeArbor* arbores,
+                    s32  capacitas)
+{
+    s32 numerus = ZEPHYRUM;
+    s32 i;
+
+    si (!piscina || !castellum || !arbores || capacitas <= ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    /* in summis muris fractis */
+    per (i = ZEPHYRUM; aetas > IV && i < castellum->opera_numerus; i++)
+    {
+        constans Murus* m = castellum->opera[i].murus;
+                   s32  k;
+
+        si (!m || !m->via || !m->status)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < m->loci && numerus < capacitas; k++)
+        {
+                           s32  h = _lectus(m, k);
+            constans MuriLocus* p;
+                           f32  crassitudo;
+                           f32  mensura;
+                           i32  sors;
+
+            si (h < ZEPHYRUM)
+            {
+                perge;
+            }
+            p           = &m->locus[h & I][k];
+            crassitudo  = (f32)m->via->segmenta[p->segmentum]
+                .crassitudo;
+            sors        = fixus_dispersio((i32)(i * 9000 + h * 300
+                + k), CXXI, semen ^ SEMEN_ARBORUM);
+            si (_sors(sors, I, SEMEN_ARBORUM)
+                >= 0.012f * (crassitudo > 3.0f ? 1.0f : 0.5f))
+            {
+                perge;
+            }
+            mensura = 0.9f + (f32)(aetas - IV) * 0.32f;
+            arbores[numerus].x = (f32)p->x + (f32)p->n_x * crassitudo
+                * 0.5f;
+            arbores[numerus].y = (f32)(m->basis + h + I);
+            arbores[numerus].z = (f32)p->z + (f32)p->n_z * crassitudo
+                * 0.5f;
+            arbores[numerus].mensura    = mensura > 3.6f ? 3.6f
+                : mensura;
+            arbores[numerus].sors       = sors;
+            arbores[numerus].in_acervo  = FALSUM;
+            numerus++;
+        }
+    }
+    /* in acervis ruderum */
+    per (i = ZEPHYRUM; aetas > VII && rudera > ZEPHYRUM
+        && i < castellum->opera_numerus; i++)
+    {
+               constans Murus* m = castellum->opera[i].murus;
+        CastellaStatuaAcervus* acervi;
+                          s32  k;
+                          s32  q;
+
+        si (!m || !m->via)
+        {
+            perge;
+        }
+        acervi = castella_statua_acervi(piscina, m, rudera,
+            castellum->opera[i].praecepta.turris, castella_altitudo,
+            &castellum->solum);
+        si (!acervi)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < m->loci; k++)
+        {
+            si (!acervi[k].adest)
+            {
+                perge;
+            }
+            per (q = I; q <= V && numerus < capacitas; q += IV)
+            {
+                i32 sors = fixus_dispersio(
+                    (i32)(i * 7000 + k * VII + q), CXXXII,
+                    semen ^ SEMEN_ARBORUM);
+                f32 mensura;
+
+                si (_sors(sors, I, SEMEN_ARBORUM) >= 0.006f)
+                {
+                    perge;
+                }
+                mensura             = 1.0f + (f32)(aetas - VII) * 0.3f;
+                arbores[numerus].x  = (f32)acervi[k].x[q];
+                arbores[numerus].y  = (f32)acervi[k].y[q];
+                arbores[numerus].z  = (f32)acervi[k].z[q];
+                arbores[numerus].mensura    = mensura > 3.6f ? 3.6f
+                    : mensura;
+                arbores[numerus].sors       = sors;
+                arbores[numerus].in_acervo  = VERUM;
+                numerus++;
+            }
+        }
+    }
+    redde numerus;
 }

@@ -536,13 +536,26 @@ castella_situs_statuas_struere (
     /* plantae: herbae summorum fractorum, deinde scandentes; pictura
      * una quaeque post muros */
     per (genus = CASTELLA_SITUS_GENUS_HERBAE;
-        genus <= CASTELLA_SITUS_GENUS_SCANDENTES; genus++)
+        genus <= CASTELLA_SITUS_GENUS_DUMI; genus++)
     {
-        Statua* planta = genus == CASTELLA_SITUS_GENUS_HERBAE
-            ? castella_herbae_struere(piscina, t->castellum,
-                situs->aetas, situs->semen, NIHIL)
-            : castella_herbae_scandentes_struere(piscina,
+        Statua* planta;
+
+        si (genus == CASTELLA_SITUS_GENUS_HERBAE)
+        {
+            planta = castella_herbae_struere(piscina, t->castellum,
+                situs->aetas, situs->semen, NIHIL);
+        }
+        alioquin si (genus == CASTELLA_SITUS_GENUS_SCANDENTES)
+        {
+            planta = castella_herbae_scandentes_struere(piscina,
                 t->castellum, situs->aetas, situs->semen, NIHIL);
+        }
+        alioquin
+        {
+            planta = castella_herbae_dumi_struere(piscina,
+                t->castellum, situs->aetas, p.rudera, situs->semen,
+                NIHIL);
+        }
 
         si (!planta)
         {
@@ -563,6 +576,9 @@ castella_situs_statuas_struere (
         s->genera[i]    = genus;
         s->numerus++;
     }
+    s->arborum_numerus = castella_herbae_arbores(piscina, t->castellum,
+        situs->aetas, p.rudera, situs->semen, s->arbores,
+        CASTELLA_HERBAE_ARBORES_MAXIMAE);
     redde s;
 }
 

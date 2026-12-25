@@ -136,4 +136,34 @@ castella_statua_murum_addere (
                              vacuum* datum,
                 CastellaStatuaSumma* summa);
 
+/* sectio acervi ruderum trans murum in loco uno: septem puncta a
+ * pede exteriore (0) per summum muri (III) ad pedem interiorem (VI),
+ * in spatio muri. Eadem puncta quibus castella_statua_murum_addere
+ * acervos pingit. */
+#define CASTELLA_STATUA_ACERVI_PUNCTA VII
+
+nomen structura {
+    f64 x[CASTELLA_STATUA_ACERVI_PUNCTA];
+    f64 y[CASTELLA_STATUA_ACERVI_PUNCTA];
+    f64 z[CASTELLA_STATUA_ACERVI_PUNCTA];
+    b32 adest;      /* acervus hic iacet */
+} CastellaStatuaAcervus;
+
+/*
+ * castella_statua_acervi - sectiones acervorum muri, una per locum
+ * (murus->loci), sine pictura. Argumenta ut
+ * castella_statua_murum_addere.
+ *
+ * Redde: NIHIL si argumentum NIHIL, rudera non maiora ZEPHYRO, murus
+ *        sine via aut memoria deficit
+ */
+CastellaStatuaAcervus*
+castella_statua_acervi (
+           Piscina* piscina,
+    constans Murus* murus,
+               s32  rudera,
+               f64  turris,
+      MuriAltitudo  altitudo,
+            vacuum* datum);
+
 #endif /* CASTELLA_STATUA_H */

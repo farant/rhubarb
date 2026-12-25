@@ -33,6 +33,7 @@
 
 #include "latina.h"
 #include "castella.h"
+#include "castella_herbae.h"
 #include "castella_materia.h"
 #include "statua.h"
 #include "statua_pictura.h"
@@ -84,15 +85,16 @@ nomen structura {
 /* STATUAE situs unius: pro quoque muro pictura et superficies
  * ambulanda (utraque NIHIL esse potest: murus totus lapsus), positura
  * et sphaerae picturae paratae, locatio communis (statua -> mundus).
- * Post muros, si ullae sunt, HERBAE summorum fractorum et
- * SCANDENTES (castella_herbae.h): picturae solae, sine superficie
+ * Post muros, si ullae sunt, HERBAE summorum fractorum,
+ * SCANDENTES et DUMI acervorum (castella_herbae.h): picturae solae, sine superficie
  * ambulanda; 'muri' numerus murorum est, 'numerus' plantas
  * includit, 'genera' dicit quid quaeque statua sit. Colores
  * plantarum per tempus anni vocans ponit (castella_herbae_tempus). */
-#define CASTELLA_SITUS_STATUAE_MAXIMAE (CASTELLA_OPERA_MAXIMA + II)
+#define CASTELLA_SITUS_STATUAE_MAXIMAE (CASTELLA_OPERA_MAXIMA + III)
 #define CASTELLA_SITUS_GENUS_MURUS       ZEPHYRUM
 #define CASTELLA_SITUS_GENUS_HERBAE      I
 #define CASTELLA_SITUS_GENUS_SCANDENTES  II
+#define CASTELLA_SITUS_GENUS_DUMI        III
 
 nomen structura {
                     s32  numerus;
@@ -102,7 +104,11 @@ nomen structura {
      StereometriaMatrix* matrices[CASTELLA_SITUS_STATUAE_MAXIMAE];
           StatuaSphaera* sphaerae[CASTELLA_SITUS_STATUAE_MAXIMAE];
                     s32  genera[CASTELLA_SITUS_STATUAE_MAXIMAE];
-     StereometriaMatrix  locatio;
+    /* loca betularum in muris et acervis (castella_herbae_arbores),
+     * in spatio castelli: vocans formas arborum ibi ponit */
+    CastellaHerbaeArbor arbores[CASTELLA_HERBAE_ARBORES_MAXIMAE];
+                    s32 arborum_numerus;
+     StereometriaMatrix locatio;
 } CastellaSitusStatuae;
 
 nomen structura {

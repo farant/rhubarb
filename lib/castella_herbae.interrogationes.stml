@@ -51,4 +51,26 @@
       _situs_opera_dare.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get brambles on the rubble heaps of a castle?
+    <responsum symbolum="castella_herbae_dumi_struere castella_statua_acervi" via="include/castella_herbae.h">castella_herbae_dumi_struere
+      returns a third plant model: one rough lump per bramble, on the
+      side points of the heap cross-sections that
+      castella_statua_acervi gives (the same points the wall model
+      draws its heaps with). Pass the same rubble amount as the wall
+      model. Nothing before age 5; colour by season through
+      castella_herbae_dumorum_tempus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do trees get onto a castle wall or rubble heap?
+    <responsum symbolum="castella_herbae_arbores CastellaHerbaeArbor" via="include/castella_herbae.h">castella_herbae_arbores
+      gives spots only (position, size, a random number, wall or
+      heap), at most CASTELLA_HERBAE_ARBORES_MAXIMAE per castle. The
+      site job stores them in CastellaSitusStatuae.arbores; the
+      caller places a tree model there. The walker uses its
+      stilt-root yellow birch shapes of the current season, scaled
+      down.</responsum>
+  </interrogatio>
+
 </interrogationes>
