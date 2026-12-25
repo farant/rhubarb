@@ -489,6 +489,7 @@ castella_situs_statuas_struere (
       CastellaSitusStatuae* s;
              CastellaTerra* t;
                        s32  i;
+                       s32  genus;
 
     si (!piscina || !situs || !praecepta || !situs->adest)
     {
@@ -532,27 +533,35 @@ castella_situs_statuas_struere (
         statua_positura(pictura, -I, 0.0f, s->matrices[i]);
         s->picturae[i] = pictura;
     }
-    /* herbae summorum fractorum: pictura una post muros */
+    /* plantae: herbae summorum fractorum, deinde scandentes; pictura
+     * una quaeque post muros */
+    per (genus = CASTELLA_SITUS_GENUS_HERBAE;
+        genus <= CASTELLA_SITUS_GENUS_SCANDENTES; genus++)
     {
-        Statua* herbae = castella_herbae_struere(piscina, t->castellum,
-            situs->aetas, situs->semen, NIHIL);
+        Statua* planta = genus == CASTELLA_SITUS_GENUS_HERBAE
+            ? castella_herbae_struere(piscina, t->castellum,
+                situs->aetas, situs->semen, NIHIL)
+            : castella_herbae_scandentes_struere(piscina,
+                t->castellum, situs->aetas, situs->semen, NIHIL);
 
-        si (herbae)
+        si (!planta)
         {
-            i = s->numerus;
-            s->matrices[i] = (StereometriaMatrix*)
-                piscina_conari_allocare(piscina,
-                    ((memoriae_index)herbae->nodorum + I)
-                        * magnitudo(StereometriaMatrix));
-            s->sphaerae[i] = statua_sphaerae_partium(herbae, piscina);
-            si (!s->matrices[i] || !s->sphaerae[i])
-            {
-                redde NIHIL;
-            }
-            statua_positura(herbae, -I, 0.0f, s->matrices[i]);
-            s->picturae[i] = herbae;
-            s->numerus++;
+            perge;
         }
+        i = s->numerus;
+        s->matrices[i] = (StereometriaMatrix*)
+            piscina_conari_allocare(piscina,
+                ((memoriae_index)planta->nodorum + I)
+                    * magnitudo(StereometriaMatrix));
+        s->sphaerae[i] = statua_sphaerae_partium(planta, piscina);
+        si (!s->matrices[i] || !s->sphaerae[i])
+        {
+            redde NIHIL;
+        }
+        statua_positura(planta, -I, 0.0f, s->matrices[i]);
+        s->picturae[i]  = planta;
+        s->genera[i]    = genus;
+        s->numerus++;
     }
     redde s;
 }

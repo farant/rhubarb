@@ -84,10 +84,15 @@ nomen structura {
 /* STATUAE situs unius: pro quoque muro pictura et superficies
  * ambulanda (utraque NIHIL esse potest: murus totus lapsus), positura
  * et sphaerae picturae paratae, locatio communis (statua -> mundus).
- * Post muros, si ullae sunt, HERBAE summorum fractorum
- * (castella_herbae.h): pictura sola, sine superficie ambulanda;
- * 'muri' numerus murorum est, 'numerus' herbas includit. */
-#define CASTELLA_SITUS_STATUAE_MAXIMAE (CASTELLA_OPERA_MAXIMA + I)
+ * Post muros, si ullae sunt, HERBAE summorum fractorum et
+ * SCANDENTES (castella_herbae.h): picturae solae, sine superficie
+ * ambulanda; 'muri' numerus murorum est, 'numerus' plantas
+ * includit, 'genera' dicit quid quaeque statua sit. Colores
+ * plantarum per tempus anni vocans ponit (castella_herbae_tempus). */
+#define CASTELLA_SITUS_STATUAE_MAXIMAE (CASTELLA_OPERA_MAXIMA + II)
+#define CASTELLA_SITUS_GENUS_MURUS       ZEPHYRUM
+#define CASTELLA_SITUS_GENUS_HERBAE      I
+#define CASTELLA_SITUS_GENUS_SCANDENTES  II
 
 nomen structura {
                     s32  numerus;
@@ -96,6 +101,7 @@ nomen structura {
                  Statua* gressus[CASTELLA_SITUS_STATUAE_MAXIMAE];
      StereometriaMatrix* matrices[CASTELLA_SITUS_STATUAE_MAXIMAE];
           StatuaSphaera* sphaerae[CASTELLA_SITUS_STATUAE_MAXIMAE];
+                    s32  genera[CASTELLA_SITUS_STATUAE_MAXIMAE];
      StereometriaMatrix  locatio;
 } CastellaSitusStatuae;
 

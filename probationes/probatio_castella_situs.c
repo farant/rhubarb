@@ -667,15 +667,22 @@ _sectio_statuae (
     a = castella_situs_statuas_struere(c->piscina, &s, &p);
     CREDO_NECESSE_NON_NIHIL(a);
     CREDO_AEQUALIS_S32(a->muri, l.castellum->opera_numerus);
-    /* herbae summorum fractorum: ad unam picturam post muros, sine
-     * superficie ambulanda, positura parata */
-    CREDO_VERUM(a->numerus == a->muri || a->numerus == a->muri + I);
-    si (a->numerus > a->muri)
+    /* plantae (herbae summorum, scandentes): ad duas picturas post
+     * muros, sine superficie ambulanda, positura parata, genus
+     * notatum */
+    CREDO_VERUM(a->numerus >= a->muri && a->numerus <= a->muri + II);
+    per (i = ZEPHYRUM; i < a->muri; i++)
     {
-        CREDO_NON_NIHIL(a->picturae[a->muri]);
-        CREDO_NIHIL(a->gressus[a->muri]);
-        CREDO_NON_NIHIL(a->matrices[a->muri]);
-        CREDO_NON_NIHIL(a->sphaerae[a->muri]);
+        CREDO_AEQUALIS_S32(a->genera[i], CASTELLA_SITUS_GENUS_MURUS);
+    }
+    per (i = a->muri; i < a->numerus; i++)
+    {
+        CREDO_NON_NIHIL(a->picturae[i]);
+        CREDO_NIHIL(a->gressus[i]);
+        CREDO_NON_NIHIL(a->matrices[i]);
+        CREDO_NON_NIHIL(a->sphaerae[i]);
+        CREDO_VERUM(a->genera[i] == CASTELLA_SITUS_GENUS_HERBAE
+            || a->genera[i] == CASTELLA_SITUS_GENUS_SCANDENTES);
     }
     per (i = ZEPHYRUM; i < a->numerus; i++)
     {
@@ -714,12 +721,22 @@ _sectio_statuae (
         Statua* herbae = castella_herbae_struere(c->piscina,
             t->castellum, s.aetas, s.semen, NIHIL);
 
-        CREDO_VERUM((herbae != NIHIL) == (a->numerus > a->muri));
+        Statua* scandentes = castella_herbae_scandentes_struere(
+            c->piscina, t->castellum, s.aetas, s.semen, NIHIL);
+
         CREDO_NON_NIHIL(herbae);
-        si (herbae && a->numerus > a->muri)
+        CREDO_NON_NIHIL(scandentes);
+        CREDO_AEQUALIS_S32(a->numerus, a->muri + II);
+        si (herbae && scandentes && a->numerus == a->muri + II)
         {
+            CREDO_AEQUALIS_S32(a->genera[a->muri],
+                CASTELLA_SITUS_GENUS_HERBAE);
+            CREDO_AEQUALIS_S32(a->genera[a->muri + I],
+                CASTELLA_SITUS_GENUS_SCANDENTES);
             CREDO_AEQUALIS_I32(a->picturae[a->muri]->indicum,
                 herbae->indicum);
+            CREDO_AEQUALIS_I32(a->picturae[a->muri + I]->indicum,
+                scandentes->indicum);
         }
     }
     per (i = ZEPHYRUM; i < a->muri; i++)

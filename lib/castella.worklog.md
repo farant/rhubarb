@@ -489,3 +489,41 @@ walls. Ring castle at seed 5, age 14: 192 beds, 635 tufts, 160 ferns,
 3,975 triangles (budget for all castle plants: about 15,000 a site).
 Second pictures: reads as rough grass along the broken top, summer
 and autumn. Not seen: ferns close up, winter, other castle kinds.
+
+## 2026-12-24 — step 7 part 2: climbers and season colours
+
+`castella_herbae_scandentes_struere`: a second plant model per site,
+flat leaf cards (2 triangles) on both faces. Growth is the
+workbench's `creep`: start at the wall foot (chance 0.028 a round
+times wetness), spread from the two cells below (0.6 each) and the
+two beside (0.17 each); wetness = shade of the face times a slow line
+along the wall, one per face, that is zero on about half the wall.
+Three cards per covered cell face. Ring castle, seed 5, age 14: 656
+covered faces of 11,774, 3,936 triangles.
+
+DEPARTURE: the workbench grows through every round's wall state, so a
+stone that fell later carried its creeper with it. We only keep the
+final state and grow on that, so creeper never crossed stone that is
+gone now. Coverage is a little lower for it.
+
+SEASONS: `castella_herbae_tempus` (turf, ferns) and
+`castella_herbae_scandentium_tempus` (climbers) set material colours
+in place, linear values from the workbench's table. Climbers: crimson
+in autumn, FALSUM in winter = do not draw. Winter ferns: the
+workbench drops them, we colour them dead brown (same model as the
+turf). `CastellaSitusStatuae.genera` marks each model; the walker
+applies season in `_situs_opera_dare`, which now also runs on season
+change and once after the start-up season is read.
+
+BUG found by picture: the first `_situs_opera_dare` ran before
+`-tempus-anni` was copied into the walker state, so plants of the
+first castle got spring colours whatever the season. The painter
+reads material colour at draw time, so changing it in place works.
+
+Seen: summer (dark green patches), autumn (crimson), winter (gone),
+ring castle only. NOT seen: season change by X in play, other castle
+kinds, close up. Leaves read as loose squares from near; no stems.
+
+14 breakages, 13 caught ("age 2 not required" is equivalent: growth
+starts at round 2); "every stretch suits" was missed at first, test
+bound tightened to a tenth of the faces.

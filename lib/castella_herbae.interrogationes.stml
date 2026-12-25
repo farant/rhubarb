@@ -26,8 +26,29 @@
     <quaestio! (>does castle wall turf follow the seasons or the wind?
     <responsum symbolum="castella_herbae_struere" via="include/castella_herbae.h">wind
       yes: both materials tremble (StatuaMateria.tremula) and take
-      snow. Season colour no: the two colours are fixed; only the
-      ground grass follows the season tint.</responsum>
+      snow. Season colour: yes, through castella_herbae_tempus,
+      which the caller runs when the season changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get climbers (creeper leaves) on castle walls?
+    <responsum symbolum="castella_herbae_scandentes_struere" via="include/castella_herbae.h">castella_herbae_scandentes_struere
+      returns a second model of flat leaf cards on both wall faces.
+      The plant starts at the wall foot, spreads up and sideways age
+      by age, faster on shaded faces, and only on stretches that suit
+      it. NIHIL below age 2 or when nothing is covered.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do castle plants change colour with the season?
+    <responsum symbolum="castella_herbae_tempus castella_herbae_scandentium_tempus" via="include/castella_herbae.h">call
+      castella_herbae_tempus on the turf model and
+      castella_herbae_scandentium_tempus on the climber model with
+      the season (0 spring .. 3 winter); they set the material
+      colours in place. The climber call returns FALSUM in winter:
+      do not draw the model then. CastellaSitusStatuae.genera says
+      which model is which; tools/ambulator.c does this in
+      _situs_opera_dare.</responsum>
   </interrogatio>
 
 </interrogationes>

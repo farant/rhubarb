@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2038 questions in 482 units · quomodo 1078 · quid 294 · possumne 386 · cur 280</p>
+<p class="nota">2040 questions in 482 units · quomodo 1080 · quid 294 · possumne 386 · cur 280</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -74,7 +74,7 @@
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
-<li><a href="#castella_herbae">castella_herbae</a> <span class="nota">3</span></li>
+<li><a href="#castella_herbae">castella_herbae</a> <span class="nota">5</span></li>
 <li><a href="#castella_situs">castella_situs</a> <span class="nota">3</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
@@ -1216,7 +1216,11 @@
 <li id="castella_herbae-2"><span class="status">quid</span>where on a wall does turf grow?
 <div class="responsum">on beds: the highest standing middle cell of a wall column, when the wall there is broken at least three rows below its original top and stands above ground. Up to six plants per bed, by chance and by age (full from age 8). Ferns only on walls whose outer face is turned from the sun. CastellaHerbaeNumeri reports beds, tufts, ferns and triangles.<br><span class="nota">symbolum <code>castella_herbae_struere</code> <code>CastellaHerbaeNumeri</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 <li id="castella_herbae-3"><span class="status">possumne</span>does castle wall turf follow the seasons or the wind?
-<div class="responsum">wind yes: both materials tremble (StatuaMateria.tremula) and take snow. Season colour no: the two colours are fixed; only the ground grass follows the season tint.<br><span class="nota">symbolum <code>castella_herbae_struere</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
+<div class="responsum">wind yes: both materials tremble (StatuaMateria.tremula) and take snow. Season colour: yes, through castella_herbae_tempus, which the caller runs when the season changes.<br><span class="nota">symbolum <code>castella_herbae_struere</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
+<li id="castella_herbae-4"><span class="status">quomodo</span>how do I get climbers (creeper leaves) on castle walls?
+<div class="responsum">castella_herbae_scandentes_struere returns a second model of flat leaf cards on both wall faces. The plant starts at the wall foot, spreads up and sideways age by age, faster on shaded faces, and only on stretches that suit it. NIHIL below age 2 or when nothing is covered.<br><span class="nota">symbolum <code>castella_herbae_scandentes_struere</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
+<li id="castella_herbae-5"><span class="status">quomodo</span>how do castle plants change colour with the season?
+<div class="responsum">call castella_herbae_tempus on the turf model and castella_herbae_scandentium_tempus on the climber model with the season (0 spring .. 3 winter); they set the material colours in place. The climber call returns FALSUM in winter: do not draw the model then. CastellaSitusStatuae.genera says which model is which; tools/ambulator.c does this in _situs_opera_dare.<br><span class="nota">symbolum <code>castella_herbae_tempus</code> <code>castella_herbae_scandentium_tempus</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 </ol>
 
 <h2 id="castella_situs">castella_situs</h2>

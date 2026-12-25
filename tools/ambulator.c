@@ -182,6 +182,7 @@
 #include "provenientia.h"
 #include "opifices.h"
 #include "grex.h"
+#include "castella_herbae.h"
 #include "castella_situs.h"
 #include "castella_terra.h"
 #include "castella_statua.h"
@@ -757,6 +758,10 @@ interior vacuum
 _gramen_temporis_ponere (
     Cursus* cursus);
 
+interior vacuum
+_situs_opera_dare (
+    Cursus* cursus);
+
 #define VELUM_NULLUM      ZEPHYRUM
 #define VELUM_CLAUDITUR   I
 #define VELUM_APERITUR    II
@@ -854,6 +859,7 @@ _tempus_curare (
             cursus->dies_acti    = ZEPHYRUM;
             _arbores_temporis_ponere(cursus);
             _gramen_temporis_ponere(cursus);
+            _situs_opera_dare(cursus);
             sprintf(linea, "tempus anni: %s",
                 TITULI[cursus->tempus_anni]);
             _notare(cursus, linea);
@@ -2931,6 +2937,20 @@ _situs_opera_dare (
             {
                 perge;
             }
+            /* plantae castelli tempus anni sequuntur; scandentes
+             * hieme nudae non pinguntur */
+            si (s->genera[i] == CASTELLA_SITUS_GENUS_HERBAE)
+            {
+                (vacuum)castella_herbae_tempus(s->picturae[i],
+                    (s32)cursus->tempus_anni);
+            }
+            alioquin si (   s->genera[i]
+                         == CASTELLA_SITUS_GENUS_SCANDENTES
+                         && !castella_herbae_scandentium_tempus(
+                         s->picturae[i], (s32)cursus->tempus_anni))
+            {
+                perge;
+            }
             picturae[numerus].statua    = s->picturae[i];
             picturae[numerus].matrices  = s->matrices[i];
             picturae[numerus].locatio   = s->locatio;
@@ -3109,8 +3129,10 @@ _terrenum_parare (
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
-    cursus->tempus_anni  = (i32)optiones->tempus_anni;
-    cursus->tempus_dies  = (i32)optiones->tempus_dies;
+    cursus->tempus_anni = (i32)optiones->tempus_anni;
+    cursus->tempus_dies = (i32)optiones->tempus_dies;
+    /* plantae castellorum iam acceptorum tempus anni discant */
+    _situs_opera_dare(cursus);
     cursus->hora_prior   = -1.0f;
     per (k = ZEPHYRUM; k < IV; k++)
     {
