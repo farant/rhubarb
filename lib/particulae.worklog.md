@@ -38,3 +38,34 @@ Deliberate breakages: 20, of which 19 caught after adding one test
 hid it; now tested with a long direction and spread). Not a defect:
 `particulae_purgare` without resetting the recipe count behaves the
 same (unused slots are reused).
+
+## 2026-12-25 — falling things: snow and leaves (step 2)
+
+Added to the recipe, all zero by default: `quadrata` (emit in a
+square, not a disc), `spatium_altum` (emission height span upward),
+`fluctus` + `fluctus_tempus` (side-to-side drift with a per-particle
+phase from `signum`), `arca` (wrap box around a centre set with
+`particulae_centrum_ponere`; a resting particle that leaves the box
+dies). `particulae_numerus_generis` counts live particles by kind.
+
+Why a wrap box: weather follows the viewer. Particles are not
+re-emitted when the viewer moves; one that leaves through a side
+re-enters through the opposite side, so density stays even at any
+walking speed (and after a teleport: the wrap uses fmod, not one
+subtraction).
+
+Measured before building (walker, Windows, vsync on): 4,000 extra
+placed lump models left the frame at 14 ms, so placed models carry
+snowfall without a dedicated pass on this machine. GPU time itself
+is not measured (vsync hides it); weaker machines unknown.
+
+Look, walker side: a LIT lump as a snowflake reads as a grey pebble
+in the air, and is invisible on snowy ground. Snowflakes are
+therefore emissive (unlit), with the material colour set every frame
+from the sky and sun light so they dim and turn blue at night. This
+relies on the renderer reading the material each frame. Leaves are
+two lit triangles folded at the midrib. Both carry the new material
+flag `StatuaMateria.sine_umbra` (no shadow casting; untested in the
+renderer suite, seen only by eye).
+
+Deliberate breakages: 11 on the new code, all caught.

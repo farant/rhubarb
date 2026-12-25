@@ -30,6 +30,8 @@ structura Particulae {
     ParticulaeRecepta  recepta[PARTICULAE_RECEPTA_MAXIMA];
                   i32  usus[PARTICULAE_RECEPTA_MAXIMA];
                   i32  receptorum;
+                  f32  centrum_x;
+                  f32  centrum_z;
                  Sors  sors;
 };
 
@@ -122,6 +124,14 @@ _corrigere (
     si (r.mensurae_varietas > 1.0f)
     {
         r.mensurae_varietas = 1.0f;
+    }
+    r.spatium_altum  = _non_negativa(r.spatium_altum);
+    r.fluctus        = _non_negativa(r.fluctus);
+    r.arca           = _non_negativa(r.arca);
+    r.quadrata       = r.quadrata ? VERUM : FALSUM;
+    si (!(r.fluctus_tempus > 0.0f))
+    {
+        r.fluctus_tempus = 1.0f;
     }
     r.summum = _non_negativa(r.summum);
     si (r.summum > 1.0f)
@@ -279,15 +289,28 @@ particulae_emittere (
         }
         celeritas = _inter(&p->sors, r.celeritas_minima,
             r.celeritas_maxima);
-        /* discus: radix ut loca aequaliter spargantur */
-        spatium         = r.radius * (f32)sqrt((f64)sors_f32(&p->sors));
-        angulus         = _inter(&p->sors, 0.0f, 6.2831853f);
-        q->x            = x + spatium * (f32)cos((f64)angulus);
-        q->y            = y;
-        q->z            = z + spatium * (f32)sin((f64)angulus);
-        q->celeritas_x  = f_x * celeritas;
-        q->celeritas_y  = f_y * celeritas;
-        q->celeritas_z  = f_z * celeritas;
+        si (r.quadrata)
+        {
+            q->x = x + _inter(&p->sors, -r.radius, r.radius);
+            q->z = z + _inter(&p->sors, -r.radius, r.radius);
+        }
+        alioquin
+        {
+            /* discus: radix ut loca aequaliter spargantur */
+            spatium  = r.radius
+                * (f32)sqrt((f64)sors_f32(&p->sors));
+            angulus  = _inter(&p->sors, 0.0f, 6.2831853f);
+            q->x     = x + spatium * (f32)cos((f64)angulus);
+            q->z     = z + spatium * (f32)sin((f64)angulus);
+        }
+        q->y = y;
+        si (r.spatium_altum > 0.0f)
+        {
+            q->y += _inter(&p->sors, 0.0f, r.spatium_altum);
+        }
+        q->celeritas_x = f_x * celeritas;
+        q->celeritas_y = f_y * celeritas;
+        q->celeritas_z = f_z * celeritas;
         si (impetus)
         {
             q->celeritas_x += impetus[ZEPHYRUM];
@@ -318,6 +341,35 @@ _delere (
     p->numerus--;
 }
 
+/* coordinata in arcam circa centrum involuta */
+interior f32
+_involvere (
+    f32 valor,
+    f32 centrum,
+    f32 arca)
+{
+    f32 d = (f32)fmod((f64)(valor - centrum + arca),
+        (f64)(2.0f * arca));
+
+    si (d < 0.0f)
+    {
+        d += 2.0f * arca;
+    }
+    redde centrum - arca + d;
+}
+
+interior b32
+_extra_arcam (
+                    Particulae* p,
+            constans Particula* q,
+    constans ParticulaeRecepta* r)
+{
+    redde    q->x - p->centrum_x > r->arca
+          || q->x - p->centrum_x < -r->arca
+          || q->z - p->centrum_z > r->arca
+          || q->z - p->centrum_z < -r->arca;
+}
+
 /* pars una gradus, non longior quam PARTICULAE_GRADUS_PARS */
 interior vacuum
 _pars (
@@ -344,6 +396,11 @@ _pars (
         q->angulus += q->gyrus * dt;
         si (q->iacet)
         {
+            si (r->arca > 0.0f && _extra_arcam(p, q, r))
+            {
+                _delere(p, k);
+                perge;
+            }
             k++;
             perge;
         }
@@ -370,6 +427,23 @@ _pars (
         q->x            += q->celeritas_x * dt;
         q->y            += q->celeritas_y * dt;
         q->z            += q->celeritas_z * dt;
+        si (r->fluctus > 0.0f)
+        {
+            /* phasis propria ex signo; axes duo temporibus paulum
+             * diversis, ne in circulo eant */
+            f32 phasis = (f32)(q->signum & MXXIII) * (6.2831853f
+                / 1024.0f) + q->aetas * 6.2831853f
+                / r->fluctus_tempus;
+
+            q->x  += r->fluctus * (f32)sin((f64)phasis) * dt;
+            q->z  += r->fluctus * (f32)cos((f64)(phasis * 0.83f
+                + 1.7f)) * dt;
+        }
+        si (r->arca > 0.0f && _extra_arcam(p, q, r))
+        {
+            q->x = _involvere(q->x, p->centrum_x, r->arca);
+            q->z = _involvere(q->z, p->centrum_z, r->arca);
+        }
         si (altitudo && r->humus != PARTICULAE_HUMUS_NULLA)
         {
             f32 solum = altitudo(datum, q->x, q->z);
@@ -424,6 +498,42 @@ particulae_numerus (
     constans Particulae* p)
 {
     redde p ? p->numerus : ZEPHYRUM;
+}
+
+vacuum
+particulae_centrum_ponere (
+    Particulae* p,
+           f32  x,
+           f32  z)
+{
+    si (!p)
+    {
+        redde;
+    }
+    p->centrum_x = x;
+    p->centrum_z = z;
+}
+
+i32
+particulae_numerus_generis (
+    constans Particulae* p,
+                    s32  genus)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    si (!p)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < p->receptorum; k++)
+    {
+        si (p->usus[k] > ZEPHYRUM && p->recepta[k].genus == genus)
+        {
+            summa += p->usus[k];
+        }
+    }
+    redde summa;
 }
 
 i32

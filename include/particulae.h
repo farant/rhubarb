@@ -79,6 +79,23 @@ nomen structura {
     f32 gyrus;              /* gradus per secundam summi; quaeque
                              * particula inter -gyrus et +gyrus */
     s32 humus;              /* PARTICULAE_HUMUS_* */
+    /* RES CADENTES (nix, folia). Omnia ZEPHYRUM: nihil mutant */
+    b32 quadrata;           /* loca initialia in QUADRATO iacente
+                             * cuius dimidium latus radius est, non
+                             * in disco */
+    f32 spatium_altum;      /* loca initialia a puncto sursum usque
+                             * ad hanc altitudinem sparguntur */
+    f32 fluctus;            /* celeritas (unitates per secundam) qua
+                             * particula huc illuc iacens fertur dum
+                             * cadit; quaeque phasim suam habet */
+    f32 fluctus_tempus;     /* secundae unius fluctus; non positivum
+                             * fit I */
+    f32 arca;               /* dimidium latus arcae circa CENTRUM
+                             * (particulae_centrum_ponere): particula
+                             * quae per latus exit per oppositum
+                             * redit, ut res cadentes spectatorem
+                             * sequantur. Iacens quae exit perit.
+                             * ZEPHYRUM: nulla arca */
 } ParticulaeRecepta;
 
 /* quod vocans de particula viva legit */
@@ -154,10 +171,23 @@ particulae_gradi (
     ParticulaeAltitudo  altitudo,
                 vacuum* datum);
 
+/* centrum arcae (x, z) receptorum quae arcam habent; initio 0, 0 */
+vacuum
+particulae_centrum_ponere (
+    Particulae* p,
+           f32  x,
+           f32  z);
+
 /* particulae vivae */
 i32
 particulae_numerus (
     constans Particulae* p);
+
+/* particulae vivae quarum receptum hoc genus habet */
+i32
+particulae_numerus_generis (
+    constans Particulae* p,
+                    s32  genus);
 
 i32
 particulae_capacitas (

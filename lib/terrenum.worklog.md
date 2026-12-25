@@ -900,3 +900,19 @@ lib/particulae.worklog.md for the drawing decision.
 Scripted pictures: a walk from 0,40 or 300,-202 ends in a lake, and
 near castle walls the camera is pushed into the character; 750,60 is
 open ground. Button A is bit 0 of the scripted button mask.
+
+## 2026-12-25 — snowfall and falling leaves in the walker
+
+`tools/ambulator.c`, option `-cadentia 0|1`: a second particle pool
+(2,560) apart from the footstep pool. Winter (or a snowy preview
+scene): 1,800 flakes in a box of half side 26 around the character,
+filled at once on entry, then topped up from above. Autumn, terrain
+only: random cells around the character are tried (420 per second,
+more in wind); a cell with a broadleaf tree drops one leaf from its
+crown, coloured by species (birch yellow, yellow birch gold, maple
+orange or red). Leaves land on the walk table (or the water) and lie
+until their life ends. Crown height is a guess (3 to 9 units times
+the tree's scale), not read from the tree shape.
+
+Seen in stills only. Snow in a clear sunny sky looks odd; that is
+for the weather step. Leaves are small and easy to miss in a still.

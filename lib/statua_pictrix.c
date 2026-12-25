@@ -1408,6 +1408,10 @@ _colligere (
                 {
                     perge;
                 }
+                si (c->umbrans && materia && materia->sine_umbra)
+                {
+                    perge;
+                }
                 /* gramen umbram non iacit */
                 si (   c->umbrans && materia
                     && materia->herbosa > 0.0f)

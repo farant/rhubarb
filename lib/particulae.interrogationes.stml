@@ -48,4 +48,16 @@
       across the scene.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make snowfall or falling leaves that stay around the player?
+    <responsum symbolum="particulae_centrum_ponere">Set arca in the
+      recipe (half side of a box) and call
+      particulae_centrum_ponere with the player position every
+      frame. A particle that leaves through one side comes back
+      through the opposite one, so you emit only to replace those
+      that died. Use quadrata and spatium_altum to fill the box,
+      fluctus for drift, and particulae_numerus_generis to keep a
+      target count.</responsum>
+  </interrogatio>
+
 </interrogationes>

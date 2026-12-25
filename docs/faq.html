@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2059 questions in 484 units · quomodo 1092 · quid 296 · possumne 386 · cur 285</p>
+<p class="nota">2060 questions in 484 units · quomodo 1093 · quid 296 · possumne 386 · cur 285</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -327,7 +327,7 @@
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
 <li><a href="#paginarium">paginarium</a> <span class="nota">2</span></li>
 <li><a href="#paginatio">paginatio</a> <span class="nota">3</span></li>
-<li><a href="#particulae">particulae</a> <span class="nota">5</span></li>
+<li><a href="#particulae">particulae</a> <span class="nota">6</span></li>
 <li><a href="#partitio">partitio</a> <span class="nota">3</span></li>
 <li><a href="#partitio_aestimatio">partitio_aestimatio</a> <span class="nota">3</span></li>
 <li><a href="#partitura">partitura</a> <span class="nota">3</span></li>
@@ -4654,6 +4654,8 @@
 <div class="responsum">The pool is full (capacity is fixed at creation and no memory is taken later), or more than PARTICULAE_RECEPTA_MAXIMA different recipes are alive at once. Dropped emissions are counted in particulae_omissae.<br><span class="nota">symbolum <code>particulae_omissae</code></span></div></li>
 <li id="particulae-5"><span class="status">cur</span>why did a long frame move my particles less than the time I passed?
 <div class="responsum">A step is capped at PARTICULAE_GRADUS_MAXIMUS seconds (and cut into parts of PARTICULAE_GRADUS_PARS), so a hitch does not fling particles across the scene.<br><span class="nota">symbolum <code>particulae_gradi</code></span></div></li>
+<li id="particulae-6"><span class="status">quomodo</span>how do I make snowfall or falling leaves that stay around the player?
+<div class="responsum">Set arca in the recipe (half side of a box) and call particulae_centrum_ponere with the player position every frame. A particle that leaves through one side comes back through the opposite one, so you emit only to replace those that died. Use quadrata and spatium_altum to fill the box, fluctus for drift, and particulae_numerus_generis to keep a target count.<br><span class="nota">symbolum <code>particulae_centrum_ponere</code></span></div></li>
 </ol>
 
 <h2 id="partitio">partitio</h2>

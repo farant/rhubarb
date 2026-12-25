@@ -161,6 +161,9 @@ nomen structura {
      * ubi res propinquae vivunt) non pinguntur, et umbram non
      * iacit. Extra pictorem lucis nihil valet */
     b32 longinqua;
+    /* UMBRAM NON IACIT (res parvae cadentes: nix, folia): in via
+     * lucis sola. Lucem et umbram aliarum rerum accipit ut ceterae */
+    b32 sine_umbra;
 } StatuaMateria;
 
 

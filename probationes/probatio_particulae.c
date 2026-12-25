@@ -792,6 +792,170 @@ _sectio_determinatio (
     CREDO_VERUM(differt);
 }
 
+interior vacuum
+_sectio_cadentia (
+    CredoContextus* c)
+{
+    ParticulaeRecepta  r = _simplex();
+           Particulae* p = particulae_creare(c->piscina, DC, XXIII);
+        ParticulaVisa  v;
+                  f32  solum      = 0.0f;
+                  f32  x_minimum  = 1e9f;
+                  f32  x_maximum  = -1e9f;
+                  f32  y_minimum  = 1e9f;
+                  f32  y_maximum  = -1e9f;
+                  f32  angulare   = 0.0f;
+                  f32  x_initio;
+                  i32  k;
+
+    CREDO_NECESSE_NON_NIHIL(p);
+    r.celeritas_minima  = 0.0f;
+    r.celeritas_maxima  = 0.0f;
+    r.vita_minima       = 100.0f;
+    r.vita_maxima       = 100.0f;
+
+    CREDO_GRADUS("quadrata: loca in quadrato, anguli quoque tenentur");
+    r.radius         = 4.0f;
+    r.quadrata       = VERUM;
+    r.spatium_altum  = 6.0f;
+    (vacuum)particulae_emittere(p, &r, 10.0f, 2.0f, -3.0f, D, NIHIL);
+    per (k = ZEPHYRUM; k < D; k++)
+    {
+        f32 d_x;
+        f32 d_z;
+
+        CREDO_NECESSE(particulae_legere(p, k, &v));
+        d_x = (f32)fabs((f64)(v.x - 10.0f));
+        d_z = (f32)fabs((f64)(v.z + 3.0f));
+        CREDO_VERUM(d_x <= 4.0f && d_z <= 4.0f);
+        si (d_x * d_x + d_z * d_z > angulare)
+        {
+            angulare = d_x * d_x + d_z * d_z;
+        }
+        x_minimum = v.x < x_minimum ? v.x : x_minimum;
+        x_maximum = v.x > x_maximum ? v.x : x_maximum;
+        y_minimum = v.y < y_minimum ? v.y : y_minimum;
+        y_maximum = v.y > y_maximum ? v.y : y_maximum;
+    }
+    /* discus radii IV numquam ultra XVI; quadratum ad XXXII it */
+    CREDO_VERUM(angulare > 20.0f);
+    CREDO_VERUM(x_minimum < 7.0f && x_maximum > 13.0f);
+
+    CREDO_GRADUS("spatium altum: a puncto sursum, numquam infra");
+    CREDO_VERUM(y_minimum >= 2.0f && y_minimum < 3.0f);
+    CREDO_VERUM(y_maximum > 7.0f && y_maximum <= 8.0f);
+
+    CREDO_GRADUS("numerus generis: per genus recepti");
+    r.genus = VII;
+    (vacuum)particulae_emittere(p, &r, 0.0f, 0.0f, 0.0f, XI, NIHIL);
+    CREDO_AEQUALIS_I32(particulae_numerus_generis(p, ZEPHYRUM), D);
+    CREDO_AEQUALIS_I32(particulae_numerus_generis(p, VII), XI);
+    CREDO_AEQUALIS_I32(particulae_numerus_generis(p, III), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(particulae_numerus_generis(NIHIL, VII),
+        ZEPHYRUM);
+
+    CREDO_GRADUS("fluctus: huc illuc fertur et redit, non abit");
+    particulae_purgare(p);
+    r                   = _simplex();
+    r.celeritas_minima  = 0.0f;
+    r.celeritas_maxima  = 0.0f;
+    r.vita_minima       = 100.0f;
+    r.vita_maxima       = 100.0f;
+    r.fluctus           = 1.0f;
+    r.fluctus_tempus    = 2.0f;
+    (vacuum)particulae_emittere(p, &r, 0.0f, 0.0f, 0.0f, I, NIHIL);
+    x_minimum = 1e9f;
+    x_maximum = -1e9f;
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        particulae_gradi(p, 0.05f, NIHIL, NIHIL, NIHIL);
+        CREDO_NECESSE(particulae_legere(p, ZEPHYRUM, &v));
+        x_minimum = v.x < x_minimum ? v.x : x_minimum;
+        x_maximum = v.x > x_maximum ? v.x : x_maximum;
+    }
+    /* amplitudo = fluctus * tempus / (2 pi) = 0.318: latitudo
+     * motus circa 0.64, et post V fluctus integros prope initium */
+    CREDO_VERUM(x_maximum - x_minimum > 0.5f);
+    CREDO_VERUM(x_maximum - x_minimum < 0.8f);
+    CREDO_VERUM(_prope(v.x, 0.0f, 0.05f));
+    CREDO_VERUM(_prope(v.y, 0.0f, 1e-5f));
+
+    CREDO_GRADUS("fluctus sine tempore: tempus I fit, non NaN");
+    particulae_purgare(p);
+    r.fluctus_tempus = 0.0f;
+    (vacuum)particulae_emittere(p, &r, 0.0f, 0.0f, 0.0f, I, NIHIL);
+    particulae_gradi(p, 0.2f, NIHIL, NIHIL, NIHIL);
+    CREDO_NECESSE(particulae_legere(p, ZEPHYRUM, &v));
+    CREDO_VERUM(v.x == v.x && v.z == v.z);
+    CREDO_VERUM(fabs((f64)v.x) < 1.0);
+
+    CREDO_GRADUS("arca: quae exit per latus oppositum redit");
+    particulae_purgare(p);
+    r                     = _simplex();
+    r.directio[ZEPHYRUM]  = 1.0f;
+    r.directio[I]         = 0.0f;
+    r.celeritas_minima    = 10.0f;
+    r.celeritas_maxima    = 10.0f;
+    r.vita_minima         = 100.0f;
+    r.vita_maxima         = 100.0f;
+    r.arca                = 5.0f;
+    (vacuum)particulae_emittere(p, &r, 0.0f, 1.0f, 2.0f, I, NIHIL);
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        particulae_gradi(p, 0.05f, NIHIL, NIHIL, NIHIL);
+        CREDO_NECESSE(particulae_legere(p, ZEPHYRUM, &v));
+        CREDO_VERUM(v.x >= -5.001f && v.x <= 5.001f);
+    }
+    /* XX unitates in arca lati X: bis circumiit, iterum in 0 */
+    CREDO_VERUM(_prope(v.x, 0.0f, 0.01f));
+    CREDO_VERUM(_prope(v.z, 2.0f, 1e-5f));
+    CREDO_VERUM(_prope(v.y, 1.0f, 1e-5f));
+
+    CREDO_GRADUS("centrum motum: particula eodem intervallo sequitur");
+    x_initio = v.x;
+    particulae_centrum_ponere(p, 1000.0f, -400.0f);
+    particulae_gradi(p, 0.001f, NIHIL, NIHIL, NIHIL);
+    CREDO_NECESSE(particulae_legere(p, ZEPHYRUM, &v));
+    CREDO_VERUM(v.x >= 995.0f && v.x <= 1005.0f);
+    CREDO_VERUM(v.z >= -405.0f && v.z <= -395.0f);
+    /* involutio per multipla lateris: 1000 = C latera */
+    CREDO_VERUM(_prope(v.x - 1000.0f, x_initio + 0.01f, 0.02f));
+    particulae_centrum_ponere(NIHIL, 0.0f, 0.0f);
+
+    CREDO_GRADUS("sine arca centrum nihil valet");
+    particulae_purgare(p);
+    r.arca = 0.0f;
+    (vacuum)particulae_emittere(p, &r, 0.0f, 1.0f, 2.0f, I, NIHIL);
+    particulae_gradi(p, 0.1f, NIHIL, NIHIL, NIHIL);
+    CREDO_NECESSE(particulae_legere(p, ZEPHYRUM, &v));
+    CREDO_VERUM(_prope(v.x, 1.0f, 0.01f));
+
+    CREDO_GRADUS("iacens extra arcam perit, intra manet");
+    particulae_purgare(p);
+    particulae_centrum_ponere(p, 0.0f, 0.0f);
+    r                   = _simplex();
+    r.celeritas_minima  = 0.0f;
+    r.celeritas_maxima  = 0.0f;
+    r.gravitas          = 30.0f;
+    r.vita_minima       = 100.0f;
+    r.vita_maxima       = 100.0f;
+    r.humus             = PARTICULAE_HUMUS_SISTIT;
+    r.arca              = 5.0f;
+    (vacuum)particulae_emittere(p, &r, 3.0f, 1.0f, 0.0f, I, NIHIL);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        particulae_gradi(p, 0.05f, NIHIL, _planum, &solum);
+    }
+    CREDO_NECESSE(particulae_legere(p, ZEPHYRUM, &v));
+    CREDO_VERUM(v.iacet);
+    particulae_centrum_ponere(p, 6.0f, 0.0f);
+    particulae_gradi(p, 0.05f, NIHIL, _planum, &solum);
+    CREDO_AEQUALIS_I32(particulae_numerus(p), I);
+    particulae_centrum_ponere(p, 9.0f, 0.0f);
+    particulae_gradi(p, 0.05f, NIHIL, _planum, &solum);
+    CREDO_AEQUALIS_I32(particulae_numerus(p), ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creatio", _sectio_creatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -803,6 +967,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "recepta", _sectio_recepta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "determinatio", _sectio_determinatio, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "cadentia", _sectio_cadentia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
