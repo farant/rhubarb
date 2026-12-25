@@ -26,6 +26,10 @@ truncus Quadrum : quadrum {
                          * transitu umbrarum: solis): scalare cum
                          * puncto (w = 1) */
     f4 mundi_z;         /* z mundi item */
+    f4 foramen;         /* FORAMEN: x et z minima, x et z maxima
+                         * mundi (xyzw = x0 z0 x1 z1); materiae
+                         * LONGINQUAE intra id non pinguntur.
+                         * Vacuum si x1 non supra x0 */
     f4 herbae;          /* TEMPUS ANNI: rgb color herbae temporis,
                          * w vis (0 = nulla, pictura eadem). Materiae
                          * virides (solum) et gramen: quod in colore
@@ -45,7 +49,9 @@ truncus Propria : propria {
                          * (0 = nulla): uv tum pondera sunt, x
                          * expositio, y stria; y: I materia NIVEM
                          * accipit, II VIRIDIS est (colorem herbae
-                         * temporis anni induit), III utrumque;
+                         * temporis anni induit), IV LONGINQUA
+                         * (intra foramen quadri non pingitur);
+                         * summa eorum;
                          * z VENTOSA (res
                          * tota vento flectitur, per altitudinem
                          * in statua), w TREMULA (folia tremunt) */

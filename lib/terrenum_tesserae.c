@@ -2226,6 +2226,56 @@ terrenum_tesserae_vivit (
 }
 
 b32
+terrenum_tesserae_quadratum_vivum (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* x0,
+                          f32* z0,
+                          f32* x1,
+                          f32* z1)
+{
+    s32 tx;
+    s32 t_z;
+    s32 r;
+    s32 maximus;
+    s32 dx;
+    s32 d_z;
+
+    si (!t || !x0 || !z0 || !x1 || !z1)
+    {
+        redde FALSUM;
+    }
+    tx       = terrenum_tesserae_index(x);
+    t_z      = terrenum_tesserae_index(z);
+    r        = (s32)t->radius_picturae;
+    maximus  = r;
+    si (!terrenum_tesserae_vivit(t, tx, t_z))
+    {
+        redde FALSUM;
+    }
+    /* quaeque tessera absens radium infra distantiam suam cogit */
+    per (d_z = -maximus; d_z <= maximus; d_z++)
+    {
+        per (dx = -maximus; dx <= maximus; dx++)
+        {
+            s32 d = _distantia(dx, d_z);
+
+            si (   d <= r && !terrenum_tesserae_vivit(t, tx + dx,
+                t_z + d_z))
+            {
+                r = d - I;
+            }
+        }
+    }
+    *x0 = (f32)(tx - r) * TERRENUM_TESSERAE_LATUS;
+    *z0 = (f32)(t_z - r) * TERRENUM_TESSERAE_LATUS;
+    *x1 = (f32)(tx + r + I) * TERRENUM_TESSERAE_LATUS;
+    *z1 = (f32)(t_z + r + I) * TERRENUM_TESSERAE_LATUS;
+    redde VERUM;
+}
+
+b32
 terrenum_tesserae_descensus (
     constans TerrenumTesserae* t,
                           f32  x,

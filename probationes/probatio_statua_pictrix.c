@@ -3723,6 +3723,115 @@ _sectio_aqua (
     _scaenam_claudere(&s);
 }
 
+/* FORAMEN TERRAE LONGINQUAE (StatuaPictrixLux.foramen,
+ * StatuaMateria.longinqua). Quadratum griseum in plano z = 0, x et y
+ * in [-1, 1], ex adverso. Pixela materiae LONGINQUAE intra rectangulum
+ * mundi (x, z) non pinguntur: fundus apparet. Foramen vacuum nihil
+ * secat; materia non longinqua manet; z rectanguli valet, non y;
+ * signa nivalis et viridis iuxta longinquam recte leguntur; materia
+ * longinqua umbram non iacit. Ventus hic NULLUS est: foramen sine
+ * vento valere debet (ordines mundi olim solo vento ponebantur) */
+interior vacuum
+_sectio_foramen (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q = _statuam_parare(c, I, Z_UNUM);
+          StatuaMateria* m = &q->materiae[ZEPHYRUM];
+           StatuaLocata* l;
+       StatuaPictrixLux  lux;
+    StatuaPictrixNumeri  numeri;
+           StatuaOculus  o;
+                    i32  plena;
+                    i32  vacua;
+                    i32  tincta;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.3f, 0.6f, 0.1f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("foramen vacuum: materia longinqua tota pingitur");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    plena         = MEDIUM(&s);
+    m->longinqua  = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+
+    CREDO_GRADUS("foramen totum tegens: fundus apparet");
+    lux.foramen[ZEPHYRUM]  = -5.0f;
+    lux.foramen[I]         = -1.0f;
+    lux.foramen[II]        = 5.0f;
+    lux.foramen[III]       = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    vacua = MEDIUM(&s);
+    imprimere("    foramen: plena %u, vacua %u\n", plena, vacua);
+    CREDO_VERUM(vacua >= plena + XL || plena >= vacua + XL);
+
+    CREDO_GRADUS("materia non longinqua in foramine manet");
+    m->longinqua = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    m->longinqua = VERUM;
+
+    CREDO_GRADUS("foramen sinistrum: dimidium secatur");
+    lux.foramen[II] = -0.02f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II + VIII, ALTA / II),
+        plena);
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II - VIII, ALTA / II),
+        vacua);
+
+    CREDO_GRADUS("z rectanguli valet: planum extra z manet");
+    lux.foramen[II]   = 5.0f;
+    lux.foramen[I]    = 0.5f;
+    lux.foramen[III]  = 2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+
+    CREDO_GRADUS("signa iuxta longinquam: viridis adhuc tingitur");
+    lux.herbae[ZEPHYRUM]  = 2.0f;
+    lux.herbae[I]         = 0.6f;
+    lux.herbae[II]        = 0.2f;
+    lux.herbae_vis        = 1.0f;
+    m->longinqua          = FALSUM;
+    m->viridis            = VERUM;
+    m->nivalis            = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    tincta = MEDIUM(&s);
+    CREDO_VERUM(tincta >= plena + XL);
+    m->longinqua = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), tincta);
+    /* longinqua sola: neque viridis neque nivalis legitur */
+    m->viridis = FALSUM;
+    m->nivalis = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+
+    CREDO_GRADUS("longinqua umbram non iacit");
+    lux.umbrarum_distantia  = 8.0f;
+    m->longinqua            = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.umbrantes, I);
+    m->longinqua = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.umbrantes, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(numeri.pictiones, I);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quadratum", _sectio_quadratum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lux", _sectio_lux, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3738,6 +3847,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
     { "herbae", _sectio_herbae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "foramen", _sectio_foramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },

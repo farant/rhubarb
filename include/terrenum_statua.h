@@ -90,4 +90,31 @@ terrenum_statuam_rupis_struere (
     constans TerrenumRupesMateria* rupes,
                           Piscina* piscina);
 
+/*
+ * terrenum_statuam_longinquam_struere - quadratum regionis ut RES
+ * LONGINQUA (project-specs/longinqua-spec.md gradus I): solum SOLUM,
+ * @facies facies in latere, sine aqua, sine rebus (arbores, saxa,
+ * flores), sine rupe separata - pars una, materia una. Textura
+ * @pixela texelorum in latere, color cuiusque EX GENERATORE (altitudo
+ * et clivus veri, non faciei latae: rupes in colore manet). Vertices
+ * @demissio unitatibus DEMISSI (ne cum solo propinquo certent ubi
+ * utrumque pingitur). Materiae LONGINQUAE (StatuaMateria.longinqua),
+ * nivales et virides ut solum propinquum.
+ *
+ * Eadem terrenum_altitudo ac solum propinquum: in angulis facierum
+ * latarum altitudo eadem (minus demissionem).
+ *
+ * Redde: NIHIL si argumenta prava aut memoria deficit
+ */
+Statua*
+terrenum_statuam_longinquam_struere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                       i32  facies,
+                       i32  pixela,
+                       f32  demissio,
+                   Piscina* piscina);
+
 #endif /* TERRENUM_STATUA_H */

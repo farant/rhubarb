@@ -66,8 +66,8 @@
 #include "pictrix.h"
 #include "pictrix_ordo.h"
 
-#define STATUA_PICTRIX_STATUAE_MAXIMAE   DXII
-#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  DXII
+#define STATUA_PICTRIX_STATUAE_MAXIMAE   MXXIV
+#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  MXXIV
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
@@ -282,6 +282,11 @@ nomen structura {
                              * stellis gyrans; per 'stellae'
                              * multiplicatur): I ordinaria;
                              * ZEPHYRUM: nulla, pictura eadem */
+    /* FORAMEN: quadratum mundi (x minimum, z minimum, x maximum, z
+     * maximum) intra quod materiae LONGINQUAE
+     * (StatuaMateria.longinqua) non pinguntur: ibi res propinquae
+     * stant. Vacuum (maximum non supra minimum): omnia pinguntur */
+    f32 foramen[IV];
 } StatuaPictrixLux;
 
 /* dies serenus */

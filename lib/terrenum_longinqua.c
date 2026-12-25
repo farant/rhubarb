@@ -1,0 +1,535 @@
+/* terrenum_longinqua.c - terra longinqua: vide terrenum_longinqua.h */
+#include "terrenum_longinqua.h"
+#include "terrenum_statua.h"
+#include "stereometria.h"
+#include <math.h>
+#include <string.h>
+
+#define PISCINA_LONGINQUAE  ((memoriae_index)CXXVIII * MXXIV)
+
+nomen structura {
+                    b32  vivit;
+                    b32  struitur;   /* opus in ordine */
+                    s32  tx;
+                    s32  t_z;
+        OpificisTessera  opus;
+                Piscina* piscina;
+                 Statua* statua;
+     StereometriaMatrix* matrices;
+          StatuaSphaera* sphaerae;
+} Longinqua;
+
+/* quod opus accipit (copia: opifices.h R1; nullus index) */
+nomen structura {
+    TerrenumRegio regio;
+              s32 tx;
+              s32 t_z;
+} Ingressus;
+
+structura TerrenumLonginqua {
+                TerrenumRegio  regio;
+                          i32  radius;
+                     Opifices* opifices;
+    TerrenumLonginquaDimissio  dimissio;
+                       vacuum* dimissionis_ctx;
+      TerrenumLonginquaNumeri  numeri;
+                    Longinqua  tesserae[TERRENUM_LONGINQUA_MAXIMAE];
+};
+
+s32
+terrenum_longinqua_index (
+    f32 x)
+{
+    redde (s32)floor((f64)(x / TERRENUM_LONGINQUA_LATUS));
+}
+
+interior s32
+_distantia (
+    s32 dx,
+    s32 d_z)
+{
+    s32 a = dx < ZEPHYRUM ? -dx : dx;
+    s32 b = d_z < ZEPHYRUM ? -d_z : d_z;
+
+    redde a > b ? a : b;
+}
+
+/* sedes tesserae (viva aut in structione), aut NIHIL */
+interior Longinqua*
+_invenire (
+    TerrenumLonginqua* t,
+                  s32  tx,
+                  s32  t_z)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        Longinqua* q = &t->tesserae[k];
+
+        si ((q->vivit || q->struitur) && q->tx == tx && q->t_z == t_z)
+        {
+            redde q;
+        }
+    }
+    redde NIHIL;
+}
+
+interior Longinqua*
+_sedem_liberam (
+    TerrenumLonginqua* t)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        si (!t->tesserae[k].vivit && !t->tesserae[k].struitur)
+        {
+            redde &t->tesserae[k];
+        }
+    }
+    redde NIHIL;
+}
+
+interior vacuum
+_dimittere (
+    TerrenumLonginqua* t,
+            Longinqua* q)
+{
+    si (q->struitur)
+    {
+        opifices_abicere(t->opifices, q->opus);
+        t->numeri.pendentes--;
+        memset(q, ZEPHYRUM, magnitudo(*q));
+        redde;
+    }
+    si (!q->vivit)
+    {
+        redde;
+    }
+    si (t->dimissio)
+    {
+        t->dimissio(t->dimissionis_ctx, q->statua);
+    }
+    piscina_destruere(q->piscina);
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    t->numeri.vivae--;
+    t->numeri.dimissae++;
+}
+
+/* OPUS (opifices.h): functio pura ingressus sui. Tessera tota in
+ * piscina operis, quae in messe piscina tesserae fit. Vocat
+ * terrenum_statua, terrenum, statua, stereometria (index
+ * bibliothecarum in opifices.h). In filo operarii aut vocantis. */
+interior vacuum*
+_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans Ingressus* p = (constans Ingressus*)ingressus;
+             Longinqua* q = (Longinqua*)piscina_allocare(piscina,
+                 magnitudo(Longinqua));
+
+    (vacuum)contextus;
+    si (!q)
+    {
+        redde NIHIL;
+    }
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    q->tx   = p->tx;
+    q->t_z  = p->t_z;
+    q->statua  = terrenum_statuam_longinquam_struere(&p->regio,
+        (f32)p->tx * TERRENUM_LONGINQUA_LATUS,
+        (f32)p->t_z * TERRENUM_LONGINQUA_LATUS,
+        TERRENUM_LONGINQUA_LATUS, TERRENUM_LONGINQUA_FACIES,
+        TERRENUM_LONGINQUA_PIXELA, TERRENUM_LONGINQUA_DEMISSIO,
+        piscina);
+    si (!q->statua)
+    {
+        redde NIHIL;
+    }
+    q->matrices  = (StereometriaMatrix*)piscina_allocare(piscina,
+        ((memoriae_index)q->statua->nodorum + I)
+            * magnitudo(StereometriaMatrix));
+    q->sphaerae  = statua_sphaerae_partium(q->statua, piscina);
+    si (!q->matrices || !q->sphaerae)
+    {
+        redde NIHIL;
+    }
+    statua_positura(q->statua, -I, 0.0f, q->matrices);
+    redde q;
+}
+
+interior vacuum
+_ingressum_implere (
+    constans TerrenumLonginqua* t,
+                           s32  tx,
+                           s32  t_z,
+                     Ingressus* ingressus)
+{
+    /* octeti inter campos quoque definiti: copia tota transit */
+    memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
+    ingressus->regio  = t->regio;
+    ingressus->tx     = tx;
+    ingressus->t_z    = t_z;
+}
+
+interior vacuum
+_recipere (
+     TerrenumLonginqua* t,
+             Longinqua* q,
+    constans Longinqua* exitus,
+               Piscina* piscina)
+{
+    *q           = *exitus;
+    q->piscina   = piscina;
+    q->struitur  = FALSUM;
+    q->opus      = ZEPHYRUM;
+    q->vivit     = VERUM;
+    t->numeri.vivae++;
+    t->numeri.structae++;
+}
+
+/* in vocatu ipso struere */
+interior b32
+_struere (
+    TerrenumLonginqua* t,
+                  s32  tx,
+                  s32  t_z)
+{
+    Ingressus  ingressus;
+    Longinqua* q = _sedem_liberam(t);
+    Longinqua* exitus;
+      Piscina* piscina;
+
+    si (!q)
+    {
+        redde FALSUM;
+    }
+    piscina = piscina_generare_dynamicum("terrenum_longinqua",
+        PISCINA_LONGINQUAE);
+    si (!piscina)
+    {
+        redde FALSUM;
+    }
+    _ingressum_implere(t, tx, t_z, &ingressus);
+    exitus = (Longinqua*)_opus(&ingressus, piscina, NIHIL);
+    si (!exitus)
+    {
+        piscina_destruere(piscina);
+        t->numeri.defectae++;
+        redde FALSUM;
+    }
+    _recipere(t, q, exitus, piscina);
+    redde VERUM;
+}
+
+/* opera finita metere; quae extra radium plus I iacent destruuntur.
+ * Redde: quot vivere coeperunt */
+interior i32
+_metere (
+    TerrenumLonginqua* t,
+                  s32  tx,
+                  s32  t_z)
+{
+    i32 receptae = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+             Longinqua* q = &t->tesserae[k];
+        OpificisStatus  status;
+                vacuum* exitus   = NIHIL;
+               Piscina* piscina  = NIHIL;
+                   b32  messa;
+                   b32  servare;
+
+        si (!q->struitur)
+        {
+            perge;
+        }
+        status = opifices_status(t->opifices, q->opus);
+        si (status == OPIFICIS_EXSPECTAT || status == OPIFICIS_LABORAT)
+        {
+            perge;
+        }
+        servare = _distantia(q->tx - tx, q->t_z - t_z)
+            <= (s32)t->radius + I;
+        messa = opifices_metere(t->opifices, q->opus, &exitus,
+            &piscina);
+        memset(q, ZEPHYRUM, magnitudo(*q));
+        t->numeri.pendentes--;
+        si (messa && exitus && piscina && servare)
+        {
+            _recipere(t, q, (constans Longinqua*)exitus, piscina);
+            receptae++;
+            perge;
+        }
+        si (!exitus)
+        {
+            t->numeri.defectae++;
+        }
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+    }
+    redde receptae;
+}
+
+/* tessera absens intra radium proxima mediae; FALSUM si nulla */
+interior b32
+_proximam_absentem (
+    TerrenumLonginqua* t,
+                  s32  tx,
+                  s32  t_z,
+                  s32* optima_x,
+                  s32* optima_z)
+{
+    s32 r        = (s32)t->radius;
+    s32 minima   = ZEPHYRUM;
+    b32 inventa  = FALSUM;
+    s32 dx;
+    s32 d_z;
+
+    per (d_z = -r; d_z <= r; d_z++)
+    {
+        per (dx = -r; dx <= r; dx++)
+        {
+            s32 d = dx * dx + d_z * d_z;
+
+            si (inventa && d >= minima)
+            {
+                perge;
+            }
+            si (_invenire(t, tx + dx, t_z + d_z))
+            {
+                perge;
+            }
+            inventa    = VERUM;
+            minima     = d;
+            *optima_x  = tx + dx;
+            *optima_z  = t_z + d_z;
+        }
+    }
+    redde inventa;
+}
+
+TerrenumLonginqua*
+terrenum_longinqua_creare (
+    constans TerrenumRegio* regio,
+                       i32  radius,
+                   Piscina* piscina)
+{
+    TerrenumLonginqua* t;
+
+    si (   !regio || !piscina || radius < I
+        || radius > TERRENUM_LONGINQUA_RADIUS_MAXIMUS)
+    {
+        redde NIHIL;
+    }
+    t = (TerrenumLonginqua*)piscina_allocare(piscina, magnitudo(*t));
+    si (!t)
+    {
+        redde NIHIL;
+    }
+    memset(t, ZEPHYRUM, magnitudo(*t));
+    t->regio   = *regio;
+    t->radius  = radius;
+    /* formae positae: situs procul nondum noti (gradus IV) */
+    memset(t->regio.formae, ZEPHYRUM, magnitudo(t->regio.formae));
+    redde t;
+}
+
+vacuum
+terrenum_longinqua_destruere (
+    TerrenumLonginqua* t)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        _dimittere(t, &t->tesserae[k]);
+    }
+}
+
+vacuum
+terrenum_longinqua_opifices_ponere (
+    TerrenumLonginqua* t,
+             Opifices* opifices)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        si (t->tesserae[k].struitur)
+        {
+            _dimittere(t, &t->tesserae[k]);
+        }
+    }
+    t->opifices = opifices;
+}
+
+vacuum
+terrenum_longinqua_dimissionem_ponere (
+            TerrenumLonginqua* t,
+    TerrenumLonginquaDimissio  dimissio,
+                       vacuum* ctx)
+{
+    si (t)
+    {
+        t->dimissio         = dimissio;
+        t->dimissionis_ctx  = ctx;
+    }
+}
+
+i32
+terrenum_longinqua_curare (
+    TerrenumLonginqua* t,
+                  f32  x,
+                  f32  z)
+{
+    s32 tx;
+    s32 t_z;
+    s32 optima_x = ZEPHYRUM;
+    s32 optima_z = ZEPHYRUM;
+    i32 receptae = ZEPHYRUM;
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    tx   = terrenum_longinqua_index(x);
+    t_z  = terrenum_longinqua_index(z);
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        Longinqua* q = &t->tesserae[k];
+
+        si (   (q->vivit || q->struitur)
+            && _distantia(q->tx - tx, q->t_z - t_z)
+                > (s32)t->radius + I)
+        {
+            _dimittere(t, q);
+        }
+    }
+    si (!t->opifices)
+    {
+        si (   _proximam_absentem(t, tx, t_z, &optima_x, &optima_z)
+            && _struere(t, optima_x, optima_z))
+        {
+            receptae++;
+        }
+        redde receptae;
+    }
+    receptae = _metere(t, tx, t_z);
+    dum (   t->numeri.pendentes < TERRENUM_LONGINQUA_OPERA
+         && _proximam_absentem(t, tx, t_z, &optima_x, &optima_z))
+    {
+              Ingressus  ingressus;
+              Longinqua* q = _sedem_liberam(t);
+        OpificisTessera  opus;
+
+        si (!q)
+        {
+            frange;
+        }
+        _ingressum_implere(t, optima_x, optima_z, &ingressus);
+        opus = opifices_mittere(t->opifices, _opus, &ingressus,
+            magnitudo(ingressus), PISCINA_LONGINQUAE);
+        si (!opus)
+        {
+            /* ordo plenus: vocatu proximo iterum */
+            frange;
+        }
+        memset(q, ZEPHYRUM, magnitudo(*q));
+        q->tx        = optima_x;
+        q->t_z       = optima_z;
+        q->struitur  = VERUM;
+        q->opus      = opus;
+        t->numeri.pendentes++;
+    }
+    redde receptae;
+}
+
+b32
+terrenum_longinqua_vivit (
+    constans TerrenumLonginqua* t,
+                           s32  tx,
+                           s32  t_z)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        constans Longinqua* q = &t->tesserae[k];
+
+        si (q->vivit && q->tx == tx && q->t_z == t_z)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+i32
+terrenum_longinqua_locatas (
+    constans TerrenumLonginqua* t,
+                  StatuaLocata* locatae,
+                           i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE
+        && numerus < capacitas; k++)
+    {
+        constans Longinqua* q = &t->tesserae[k];
+
+        si (!q->vivit)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = q->statua;
+        locatae[numerus].matrices  = q->matrices;
+        locatae[numerus].locatio   = stereometria_identitas();
+        locatae[numerus].sphaerae  = q->sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+vacuum
+terrenum_longinqua_numeri (
+    constans TerrenumLonginqua* t,
+       TerrenumLonginquaNumeri* numeri)
+{
+    si (numeri)
+    {
+        si (t)
+        {
+            *numeri = t->numeri;
+        }
+        alioquin
+        {
+            memset(numeri, ZEPHYRUM, magnitudo(*numeri));
+        }
+    }
+}

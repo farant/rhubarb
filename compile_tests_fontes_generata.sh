@@ -514,6 +514,7 @@ declare -a SOURCE_FILES=(
     "lib/tempus.c"
     "lib/terminale.c"
     "lib/terrenum.c"
+    "lib/terrenum_longinqua.c"
     "lib/terrenum_moles.c"
     "lib/terrenum_statua.c"
     "lib/terrenum_tesserae.c"

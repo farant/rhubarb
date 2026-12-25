@@ -811,3 +811,21 @@ look).
 - Not done: no moon; band does not reflect in water (the water pass
   has its own sky colour); value noise is lattice-aligned if you look
   for it; brightness is not tied to moonlight.
+
+## 2026-12-24 — hole for far ground; world rows without wind
+
+`StatuaPictrixLux.foramen` + `StatuaMateria.longinqua`: the lit
+pixel shader discards pixels of a far material whose world x/z lies
+inside the rectangle; far materials are left out of the shadow pass.
+The material flags in `propria.tempestas.y` are now a sum of 1
+(nivalis), 2 (viridis), 4 (longinqua), decoded in the shader.
+
+Bug caught by the new test section `foramen`: `quadrum.mundi_x` and
+`mundi_z` were only filled inside `_ventum_ponere` AFTER its early
+return for zero wind, so with no wind every pixel's world position
+read as (0, 0). Wind sway did not care (no wind, no sway), but the
+hole would have cut all or nothing. The rows are now filled before
+the early return. The test runs with no wind on purpose.
+
+Model and texture limits 512 -> 1,024; sort key bits: model 10,
+part 20 (see lib/terrenum.worklog.md, same date).

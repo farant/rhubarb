@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2042 questions in 482 units · quomodo 1082 · quid 294 · possumne 386 · cur 280</p>
+<p class="nota">2047 questions in 483 units · quomodo 1085 · quid 294 · possumne 386 · cur 282</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -451,6 +451,7 @@
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
 <li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
+<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">5</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
 <li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">9</span></li>
@@ -6341,6 +6342,21 @@
 <div class="responsum">A TerrenumFormula (recipe) holds every number of the generator, which things grow and the ground colours. The biome of a region picks its main recipe. A TerrenumMinor (micro-biome) is an area inside the region with its own recipe, a noise mask and a height window; a region has up to TERRENUM_MINORES_MAXIMAE. Heights and colours are mixed by the mask weights; things come from the recipe with the largest weight. terrenum_pondera returns those weights at a point.<br><span class="nota">symbolum <code>TerrenumFormula</code> <code>TerrenumRegio</code> <code>TerrenumMinor</code> <code>terrenum_pondera</code></span></div></li>
 <li id="terrenum-4"><span class="status">quomodo</span>how do I give a biome cliffs, or take them away?
 <div class="responsum">Each TerrenumFormula has TERRENUM_RUPIUM_GENERA kinds of cliff band in rupes[]. Set unda (wavelength of the band's own noise field), altitudo (height of one step), limen (-1 .. 1: higher means less plateau), ordines (how many steps) and intervallum (how far apart the steps' thresholds are: 0.2 leaves wide plateaus, 0.02 narrow ledges that pinch out into one wall). altitudo 0 or the whole entry zeroed means no cliffs of that kind. The pine biome has low ones (6 units) and tall ones (three steps of 9); the marsh has none.<br><span class="nota">symbolum <code>TerrenumRupes</code> <code>TerrenumFormula</code> <code>TERRENUM_RUPIUM_GENERA</code></span></div></li>
+</ol>
+
+<h2 id="terrenum_longinqua">terrenum_longinqua</h2>
+<p class="nota"><a href="../include/terrenum_longinqua.h"><code>include/terrenum_longinqua.h</code></a> · <a href="../lib/terrenum_longinqua.interrogationes.stml"><code>lib/terrenum_longinqua.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="terrenum_longinqua-1"><span class="status">quomodo</span>how do I draw generated ground far beyond the detailed chunks?
+<div class="responsum">Make a far store with terrenum_longinqua_creare(&amp;regio, radius, piscina) (radius in far tiles of 128 units, at most TERRENUM_LONGINQUA_RADIUS_MAXIMUS), give it the worker queue with terrenum_longinqua_opifices_ponere, and call terrenum_longinqua_curare(t, x, z) every frame: tiles beyond radius + 1 are dropped, finished jobs are taken in, and new jobs are sent nearest first. terrenum_longinqua_locatas adds the live tiles to a renderer's list of placed models. bin/ambulator -terrenum SEED -machina -longinqua 8 shows it.<br><span class="nota">symbolum <code>terrenum_longinqua_creare</code> <code>terrenum_longinqua_curare</code> <code>terrenum_longinqua_locatas</code> <code>terrenum_longinqua_opifices_ponere</code></span></div></li>
+<li id="terrenum_longinqua-2"><span class="status">quomodo</span>how do I stop far ground from being drawn under the detailed ground?
+<div class="responsum">Ask the near store for the square of chunks that are all alive with terrenum_tesserae_quadratum_vivum, shrink it by a band (the walker uses 8 units) and put it in StatuaPictrixLux.foramen. The renderer does not draw pixels of materials flagged longinqua inside that rectangle. An empty rectangle (max not above min) cuts nothing, which is right while near chunks are still loading.<br><span class="nota">symbolum <code>terrenum_tesserae_quadratum_vivum</code> <code>StatuaPictrixLux</code> <code>StatuaMateria</code></span></div></li>
+<li id="terrenum_longinqua-3"><span class="status">cur</span>why is the far ground one unit lower than the real terrain?
+<div class="responsum">So that near ground always wins the depth test where both are drawn: in the overlap band at the edge of the hole, and everywhere while near chunks are still arriving. A coarse 8-unit grid can otherwise poke above the fine ground.<br><span class="nota">symbolum <code>TERRENUM_LONGINQUA_DEMISSIO</code></span></div></li>
+<li id="terrenum_longinqua-4"><span class="status">cur</span>why does a far castle hill not show until I am near it?
+<div class="responsum">The far store is created without landforms: castle sites are only known within 200 units of the player, so far tiles are built from the plain terrain. Far castles are a later step of project-specs/longinqua-spec.md.<br><span class="nota">symbolum <code>terrenum_longinqua_creare</code></span></div></li>
+<li id="terrenum_longinqua-5"><span class="status">quomodo</span>how do I release a far tile's graphics-card objects when it is dropped?
+<div class="responsum">Register a function with terrenum_longinqua_dimissionem_ponere(t, f, ctx); it hears the tile's Statua before its memory is freed. terrenum_longinqua_destruere calls it for every live tile, so destroy the store before the renderer.<br><span class="nota">symbolum <code>terrenum_longinqua_dimissionem_ponere</code> <code>TerrenumLonginquaDimissio</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_moles">terrenum_moles</h2>

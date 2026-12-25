@@ -156,6 +156,11 @@ nomen structura {
      * ordinarium. Umbra rei cum ea movetur */
     f32 ventosa;
     f32 tremula;
+    /* RES LONGINQUA (project-specs/longinqua-spec.md): pixela eius
+     * intra FORAMEN scaenae (StatuaPictrixLux.foramen: quadratum
+     * ubi res propinquae vivunt) non pinguntur, et umbram non
+     * iacit. Extra pictorem lucis nihil valet */
+    b32 longinqua;
 } StatuaMateria;
 
 

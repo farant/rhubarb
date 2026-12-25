@@ -1094,10 +1094,10 @@ _speculat (
  * una pictio fiunt. Bita statuae
  * STATUA_PICTRIX_STATUAE_MAXIMAE capere debent: limes auctus sine
  * his bitis inscriptionem FALSAM legit (ruina, 2026-12-22) */
-#define CLAVIS_PARTIS_BITA    XXI
-#define CLAVIS_PARS_MAXIMA    0x1FFFFFu
-#define CLAVIS_STATUAE_BITA   IX
-#define CLAVIS_STATUA_MAXIMA  0x1FFu
+#define CLAVIS_PARTIS_BITA    XX
+#define CLAVIS_PARS_MAXIMA    0xFFFFFu
+#define CLAVIS_STATUAE_BITA   X
+#define CLAVIS_STATUA_MAXIMA  0x3FFu
 
 nomen character clavis_statuas_capit[
     STATUA_PICTRIX_STATUAE_MAXIMAE <= CLAVIS_STATUA_MAXIMA + I
@@ -1183,7 +1183,8 @@ _pictionem_componere (
         propria->varia[0] = materia->limen_alpha;
         propria->varia[2] = materia->nitor;
         propria->tempestas[1]  = (materia->nivalis ? 1.0f : 0.0f)
-            + (materia->viridis ? 2.0f : 0.0f);
+            + (materia->viridis ? 2.0f : 0.0f)
+            + (materia->longinqua ? 4.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -1402,6 +1403,11 @@ _colligere (
                 {
                     perge;
                 }
+                /* res longinqua umbram non iacit */
+                si (c->umbrans && materia && materia->longinqua)
+                {
+                    perge;
+                }
                 /* gramen umbram non iacit */
                 si (   c->umbrans && materia
                     && materia->herbosa > 0.0f)
@@ -1560,7 +1566,8 @@ statua_pictrix_pingere (
  * phasis flatuum in cyclis (ad M cyclos involuta, ne sinus
  * praecisionem perdat: multiplicatores umbratoris 1.7 et 9 cyclos
  * integros servant), directio in mundo et cycli per unitatem. Ventus
- * nullus truncum ZEPHYRUM relinquit */
+ * nullus haec ZEPHYRUM relinquit; ordines mundi_x et mundi_z semper
+ * ponuntur */
 interior vacuum
 _ventum_ponere (
                  TruncusQuadri* truncus,
@@ -1575,6 +1582,16 @@ _ventum_ponere (
         = l->venti_celeritas > 0.0f ? l->venti_celeritas : 5.0f;
     StereometriaVector v;
 
+    /* ordines mundi SEMPER: foramen terrae longinquae iis utitur
+     * etiam sine vento */
+    truncus->mundi_x[0] = inversa.e[ZEPHYRUM];
+    truncus->mundi_x[1] = inversa.e[IV];
+    truncus->mundi_x[2] = inversa.e[VIII];
+    truncus->mundi_x[3] = inversa.e[XII];
+    truncus->mundi_z[0] = inversa.e[II];
+    truncus->mundi_z[1] = inversa.e[VI];
+    truncus->mundi_z[2] = inversa.e[X];
+    truncus->mundi_z[3] = inversa.e[XIV];
     si (!(vis > 0.0f))
     {
         redde;
@@ -1586,17 +1603,9 @@ _ventum_ponere (
     truncus->ventus[2] = v.z;
     truncus->ventus[3]      = (f32)fmod(
         (f64)l->tempus * (f64)celeritas / (f64)unda, 1000.0);
-    truncus->venti_unda[0]  = l->ventus[0] / vis;
-    truncus->venti_unda[1]  = l->ventus[1] / vis;
-    truncus->venti_unda[2]  = 1.0f / unda;
-    truncus->mundi_x[0]     = inversa.e[ZEPHYRUM];
-    truncus->mundi_x[1]     = inversa.e[IV];
-    truncus->mundi_x[2]     = inversa.e[VIII];
-    truncus->mundi_x[3]     = inversa.e[XII];
-    truncus->mundi_z[0]     = inversa.e[II];
-    truncus->mundi_z[1]     = inversa.e[VI];
-    truncus->mundi_z[2]     = inversa.e[X];
-    truncus->mundi_z[3]     = inversa.e[XIV];
+    truncus->venti_unda[0] = l->ventus[0] / vis;
+    truncus->venti_unda[1] = l->ventus[1] / vis;
+    truncus->venti_unda[2] = 1.0f / unda;
 }
 
 StatuaPictrixLux
@@ -1642,7 +1651,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                        /* venti celeritas: ordinaria */
         { 1.0f, 1.0f, 1.0f },       /* herbae: color */
         0.0f,                       /* herbae vis: nulla */
-        0.0f                        /* via lactea: nulla */
+        0.0f,                       /* via lactea: nulla */
+        { 0.0f, 0.0f, 0.0f, 0.0f }  /* foramen: nullum */
     };
 
     redde ORDINARIA;
@@ -1837,6 +1847,7 @@ statua_pictrix_scaenam_pingere (
     _tria_ponere(truncus.herbae, l.herbae,
         l.herbae_vis > 0.0f
             ? (l.herbae_vis < 1.0f ? l.herbae_vis : 1.0f) : 0.0f);
+    memcpy(truncus.foramen, l.foramen, magnitudo(truncus.foramen));
     truncus.sursum[3] = l.emissio;
     /* axes oculi in mundo sunt columnae inversae visus; directio ad
      * solem ex spatio oculi in mundum redit */

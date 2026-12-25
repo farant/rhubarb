@@ -1,0 +1,58 @@
+<interrogationes unitas="terrenum_longinqua">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw generated ground far beyond the detailed chunks?
+    <responsum symbolum="terrenum_longinqua_creare terrenum_longinqua_curare terrenum_longinqua_locatas terrenum_longinqua_opifices_ponere">Make
+      a far store with terrenum_longinqua_creare(&amp;regio, radius,
+      piscina) (radius in far tiles of 128 units, at most
+      TERRENUM_LONGINQUA_RADIUS_MAXIMUS), give it the worker queue
+      with terrenum_longinqua_opifices_ponere, and call
+      terrenum_longinqua_curare(t, x, z) every frame: tiles beyond
+      radius + 1 are dropped, finished jobs are taken in, and new
+      jobs are sent nearest first. terrenum_longinqua_locatas adds
+      the live tiles to a renderer's list of placed models.
+      bin/ambulator -terrenum SEED -machina -longinqua 8 shows
+      it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop far ground from being drawn under the detailed ground?
+    <responsum symbolum="terrenum_tesserae_quadratum_vivum StatuaPictrixLux StatuaMateria">Ask
+      the near store for the square of chunks that are all alive
+      with terrenum_tesserae_quadratum_vivum, shrink it by a band
+      (the walker uses 8 units) and put it in
+      StatuaPictrixLux.foramen. The renderer does not draw pixels
+      of materials flagged longinqua inside that rectangle. An
+      empty rectangle (max not above min) cuts nothing, which is
+      right while near chunks are still loading.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the far ground one unit lower than the real terrain?
+    <responsum symbolum="TERRENUM_LONGINQUA_DEMISSIO">So
+      that near ground always wins the depth test where both are
+      drawn: in the overlap band at the edge of the hole, and
+      everywhere while near chunks are still arriving. A coarse
+      8-unit grid can otherwise poke above the fine
+      ground.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a far castle hill not show until I am near it?
+    <responsum symbolum="terrenum_longinqua_creare">The
+      far store is created without landforms: castle sites are only
+      known within 200 units of the player, so far tiles are built
+      from the plain terrain. Far castles are a later step of
+      project-specs/longinqua-spec.md.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I release a far tile's graphics-card objects when it is dropped?
+    <responsum symbolum="terrenum_longinqua_dimissionem_ponere TerrenumLonginquaDimissio">Register
+      a function with terrenum_longinqua_dimissionem_ponere(t, f,
+      ctx); it hears the tile's Statua before its memory is freed.
+      terrenum_longinqua_destruere calls it for every live tile, so
+      destroy the store before the renderer.</responsum>
+  </interrogatio>
+
+</interrogationes>

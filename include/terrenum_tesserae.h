@@ -328,6 +328,25 @@ terrenum_tesserae_vivit (
                           s32  tx,
                           s32  t_z);
 
+/*
+ * terrenum_tesserae_quadratum_vivum - quadratum MAXIMUM tesserarum
+ * circa tesseram puncti (x, z) cuius OMNES tesserae vivunt (latus 2
+ * r + 1 tesserae, r summum radius picturae), in unitatibus mundi:
+ * (x0, z0) angulus minimus, (x1, z1) maximus. Hospes inde FORAMEN
+ * rerum longinquarum ponit (terrenum_longinqua.h).
+ *
+ * Redde: FALSUM si tessera media non vivit (exitus non scribuntur)
+ */
+b32
+terrenum_tesserae_quadratum_vivum (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* x0,
+                          f32* z0,
+                          f32* x1,
+                          f32* z1);
+
 /* index tesserae quae punctum tenet (pavimentum, etiam negativum) */
 s32
 terrenum_tesserae_index (

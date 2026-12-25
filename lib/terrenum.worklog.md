@@ -735,3 +735,43 @@ whose weight at the point is above zero applies
 cliff cladding all go through it. `terrenum_tesserae_formas_ponere`
 changes the chunk store's landforms after creation; chunks already
 built keep their ground. See lib/castella.worklog.md, same date.
+
+## 2026-12-24 — far ground (`terrenum_longinqua`), far view step 1
+
+Spec: project-specs/longinqua-spec.md, section III ("as built").
+
+A second store beside `terrenum_tesserae`: 128-unit tiles, 16 x 16
+quads, one part, a 64 x 64 texture of exact ground colours, built by
+`terrenum_statuam_longinquam_struere` (same `_statuam_struere` body
+as the near builder, with `texela > 0` meaning "far": no trees, no
+rocks, no water plane, every material flagged `longinqua`, heights
+lowered by `demissio`). One worker job per tile, at most
+`TERRENUM_LONGINQUA_OPERA` (2) pending.
+
+The hole under the near ground is cut in the pixel shader, not in
+the mesh: `StatuaPictrixLux.foramen` (world x/z rectangle) plus the
+material flag, which travels in `propria.tempestas.y` as value 4
+next to nivalis (1) and viridis (2). The shader now decodes that
+sum (`signa`), because adding 4 would have broken the old
+`> 1.5` test for viridis. Far materials are skipped in the shadow
+pass (`_colligere`, `c->umbrans`).
+
+Things that were wrong in the first plan, found by reading:
+- skirts are useless when the hole edge cuts through the middle of
+  a far tile; the 1-unit lowering and an 8-unit overlap band do the
+  job instead;
+- castle landforms are NOT available far away (site index radius
+  200), so the far store clears `formae`; far castle hills wait for
+  step 4;
+- water needs nothing (renderer pass without geometry) and the far
+  plane needs nothing (reversed infinite depth).
+
+First run drew only 189 of 289 far tiles ("imparatae 100"): the
+renderer's model limit was 512. Raised
+`STATUA_PICTRIX_STATUAE_MAXIMAE` and `_TEXTURAE_MAXIMAE` to 1,024
+and moved one key bit from the part index to the model index
+(`CLAVIS_STATUAE_BITA` 9 -> 10, `CLAVIS_PARTIS_BITA` 21 -> 20); the
+compile-time check beside them guards the pair.
+
+To judge the far ground alone: `-iter N` moves the terrain centre
+away from the character, so the character stands on far ground.

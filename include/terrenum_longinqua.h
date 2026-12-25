@@ -1,0 +1,140 @@
+/* terrenum_longinqua.h - TERRA LONGINQUA: anulus tesserarum latarum
+ * circa tesseras propinquas (project-specs/longinqua-spec.md gradus I)
+ *
+ * TESSERA LONGINQUA quadratum soli est TERRENUM_LONGINQUA_LATUS
+ * unitatum (IV tesserae propinquae in latere, terrenum_tesserae.h),
+ * indicibus integris nominatum ut tesserae propinquae. Statuam unam
+ * tenet (terrenum_statuam_longinquam_struere): solum in facies latas
+ * sectum, sine rebus; nulla tabula gressus, nullum gramen, nulla
+ * rupes vestita. Ex semine et loco solis pendet.
+ *
+ * VERITAS UNA: altitudines et colores ex terrenum.h, ut tesserae
+ * propinquae. FORMAE POSITAE regionis (castella) NEGLEGUNTUR: situs
+ * procul nondum noti sunt (gradus IV); collis castelli procul visus
+ * terra nuda est.
+ *
+ * CURARE (quoque quadro): tesserae ultra radium plus I dimittuntur;
+ * opera finita recipiuntur; absentes intra radium mittuntur, proxima
+ * primum, numquam plus TERRENUM_LONGINQUA_OPERA simul (ordo operum
+ * prioritates non habet: tesserae propinquae ne esuriant). Sine
+ * ordine operum: una per vocatum in filo vocantis.
+ *
+ * FORAMEN: tesserae longinquae SUB tesseris propinquis quoque vivunt
+ * et dantur; pictor pixela earum intra foramen scaenae omittit
+ * (StatuaPictrixLux.foramen), hospes foramen ex tesseris propinquis
+ * vivis ponit (terrenum_tesserae_quadratum_vivum).
+ *
+ * Machinam graphicam nescit; dimissio ut in terrenum_tesserae.h.
+ */
+/* <aedilis corpus="lib/terrenum_longinqua.c"/> */
+#ifndef TERRENUM_LONGINQUA_H
+#define TERRENUM_LONGINQUA_H
+
+#include "latina.h"
+#include "piscina.h"
+#include "statua.h"
+#include "statua_pictura.h"
+#include "terrenum.h"
+#include "opifices.h"
+
+#define TERRENUM_LONGINQUA_LATUS           128.0f
+/* facies soli in latere tesserae (VIII unitates quaeque) */
+#define TERRENUM_LONGINQUA_FACIES          XVI
+/* pixela texturae in latere (II unitates quodque) */
+#define TERRENUM_LONGINQUA_PIXELA          LXIV
+/* vertices tot unitatibus demissi */
+#define TERRENUM_LONGINQUA_DEMISSIO        1.0f
+#define TERRENUM_LONGINQUA_RADIUS_MAXIMUS  VIII
+/* (2 * (radius maximus + 1) + 1) quadratum */
+#define TERRENUM_LONGINQUA_MAXIMAE         CCCLXI
+/* opera simul in ordine */
+#define TERRENUM_LONGINQUA_OPERA           II
+
+nomen structura TerrenumLonginqua TerrenumLonginqua;
+
+nomen vacuum (*TerrenumLonginquaDimissio)(
+             vacuum* ctx,
+    constans Statua* statua);
+
+nomen structura {
+    i32 vivae;       /* nunc */
+    i32 structae;    /* ab initio */
+    i32 dimissae;    /* ab initio */
+    i32 pendentes;   /* opera in ordine, nondum recepta */
+    i32 defectae;    /* ab initio: opera quae defecerunt */
+} TerrenumLonginquaNumeri;
+
+/*
+ * terrenum_longinqua_creare
+ *
+ * @regio:   transcribitur; formae positae eius tolluntur
+ * @radius:  tesserae longinquae in quamque partem a media (I ..
+ *           TERRENUM_LONGINQUA_RADIUS_MAXIMUS)
+ * @piscina: copia ipsa; tesserae piscinas suas habent
+ *
+ * Redde: NIHIL si argumenta prava aut memoria deficit
+ */
+TerrenumLonginqua*
+terrenum_longinqua_creare (
+    constans TerrenumRegio* regio,
+                       i32  radius,
+                   Piscina* piscina);
+
+/* opera pendentia abiciuntur, omnes tesserae dimittuntur (dimissio
+ * vocatur). NIHIL: nihil fit */
+vacuum
+terrenum_longinqua_destruere (
+    TerrenumLonginqua* t);
+
+/* ordo operum (vivat quamdiu copia aut donec alius ponitur); NIHIL:
+ * in filo vocantis. Opera pendentia ordinis prioris abiciuntur */
+vacuum
+terrenum_longinqua_opifices_ponere (
+    TerrenumLonginqua* t,
+             Opifices* opifices);
+
+/* dimissio NIHIL: nemo audit. Vocatur ANTE quam memoria tesserae
+ * solvitur */
+vacuum
+terrenum_longinqua_dimissionem_ponere (
+            TerrenumLonginqua* t,
+    TerrenumLonginquaDimissio  dimissio,
+                       vacuum* ctx);
+
+/* index tesserae longinquae quae punctum tenet (pavimentum) */
+s32
+terrenum_longinqua_index (
+    f32 x);
+
+/*
+ * terrenum_longinqua_curare - copiam ad punctum (x, z) aptare
+ *
+ * Redde: numerus tesserarum quae hoc vocatu vivere coeperunt
+ */
+i32
+terrenum_longinqua_curare (
+    TerrenumLonginqua* t,
+                  f32  x,
+                  f32  z);
+
+/* VERUM si tessera (tx, t_z) vivit */
+b32
+terrenum_longinqua_vivit (
+    constans TerrenumLonginqua* t,
+                           s32  tx,
+                           s32  t_z);
+
+/* tesserae vivae ut locatae (locatio identitas: statua unitates
+ * mundi tenet). Redde: numerus scriptarum */
+i32
+terrenum_longinqua_locatas (
+    constans TerrenumLonginqua* t,
+                  StatuaLocata* locatae,
+                           i32  capacitas);
+
+vacuum
+terrenum_longinqua_numeri (
+    constans TerrenumLonginqua* t,
+       TerrenumLonginquaNumeri* numeri);
+
+#endif /* TERRENUM_LONGINQUA_H */

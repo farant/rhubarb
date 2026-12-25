@@ -15,7 +15,8 @@
  *              [-castellum SEMEN [-castelli-genus 0..4]
  *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]
  *               [-castelli-textura 0|1]]
- *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]]\n"
+ *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]
+ *              [-longinqua N]]\n"
         "                 [-tempus-anni 0..3] [-tempus-dies N]\n"
         "                 [-sonus 0..200] [-soni VIA]\n"
         "                 [-limen PLAGULA] [-limen-imago PLAGULA]\n"
@@ -79,6 +80,11 @@
  *                unitates ANTE PORTAM stat (sine porta: extra murum);
  *                -castelli-distantia N: centrum potius N unitates
  *                ante initium (-z)
+ * -longinqua N   TERRA LONGINQUA (cum -terrenum, pictor lucis): anulus
+ *                tesserarum latarum (CXXVIII unitates, solum solum)
+ *                usque ad N tesseras latas circa focum; sub tesseris
+ *                propinquis vivis non pingitur. 0 nulla; VIII
+ *                ordinarium (circa M unitates)
  * -acies N       ACIES VISUS (pictor lucis): 0 nulla; I res procul
  *                hebetantur; II fascia media picturae sola acuta
  *                ("tilt-shift"); III (ordinarium) acies tenuis
@@ -166,6 +172,7 @@
 #include "statua_pictrix.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
+#include "terrenum_longinqua.h"
 #include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitores.h"
@@ -248,7 +255,8 @@
                               + SAXA_LOCATA_MAXIMA \
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA \
-                              + TERRENUM_TESSERAE_OPERA_MAXIMA)
+                              + TERRENUM_TESSERAE_OPERA_MAXIMA \
+                              + TERRENUM_LONGINQUA_MAXIMAE)
 /* castellum (-castellum): initium tot unitates extra portam; sine
  * porta, tot extra murum extremum */
 #define CASTELLI_ANTE_PORTAM 16.0f
@@ -306,6 +314,8 @@ nomen structura {
                    s64  castelli_distantia; /* ab initio, -z */
                    s64  oves;        /* -oves: 0 nullae, I greges
                                      * ordinarii, II densi (mensura) */
+                   s64 longinqua;   /* -longinqua: radius terrae
+                                     * longinquae; 0 nulla */
                    s64 gramen;      /* -gramen: radius in tesseris,
                                      * 0 nullum */
                    s64 gramen_densitas; /* caespites per unitatem
@@ -394,8 +404,13 @@ nomen structura {
                     b32  imago_scripta;   /* -imago ex machina */
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
        TerrenumTesserae* tesserae;
-          TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
-                    f32  rupis_tegula;    /* latus eius in unitatibus;
+      TerrenumLonginqua* longinqua;      /* aut NIHIL */
+                    f32  foramen[IV];    /* ubi tesserae propinquae
+                                          * omnes vivunt */
+                    s64 ms_longinquae;  /* curare: summa */
+                    s64 ms_longinquae_maximum;
+          TexturaGenita rupis_tabulae;   /* tegula rupium terreni */
+                    f32 rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
         CastellaMateria  castelli_materia;    /* tegulae muri castelli */
         constans Statua* saxa[SAXORUM_FORMAE];  /* formae saxorum */
@@ -576,6 +591,7 @@ usum_imprimere (vacuum)
         " [-castelli-lapis 0..2]\n"
         "                  [-castelli-textura 0|1]]\n"
         "                 [-castella 0|1] [-ad-castellum]\n"
+        "                 [-longinqua 0..8]\n"
         "                 [-gramen N] [-gramen-densitas N]"
         " [-ventus N] [-lactea N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
@@ -3223,6 +3239,15 @@ _terrenum_parare (
     _situs_opera_dare(cursus);
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
+    si (optiones->longinqua > ZEPHYRUM)
+    {
+        /* terra longinqua: anulus tesserarum latarum (longinqua-spec
+         * gradus I); deest: ambulator sine ea pergit */
+        cursus->longinqua = terrenum_longinqua_creare(&regio,
+            (i32)optiones->longinqua, cursus->piscina);
+        terrenum_longinqua_dimissionem_ponere(cursus->longinqua,
+            _tessera_dimissa, cursus);
+    }
     _rupem_parare(cursus);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
@@ -3288,6 +3313,8 @@ _terrenum_parare (
 
             opifices_numeri(cursus->opifices, &operum);
             terrenum_tesserae_opifices_ponere(cursus->tesserae,
+                cursus->opifices);
+            terrenum_longinqua_opifices_ponere(cursus->longinqua,
                 cursus->opifices);
             imprimere("ambulator: operarii: %u\n",
                 (insignatus integer)operum.operarii);
@@ -4353,6 +4380,34 @@ _terrenum_curare (
         x += motus;
     }
     _situs_curare(cursus, x, z, m->corpus.x + motus, m->corpus.z);
+    si (cursus->longinqua)
+    {
+        /* terra longinqua circa focum; foramen eius: quadratum ubi
+         * tesserae propinquae OMNES vivunt, una facie lata
+         * contractum (ibi utraque pinguntur: nullus hiatus) */
+        f32 ora = TERRENUM_LONGINQUA_LATUS
+            / (f32)TERRENUM_LONGINQUA_FACIES;
+        s64 ms_l;
+
+        (vacuum)terrenum_longinqua_curare(cursus->longinqua, x, z);
+        memset(cursus->foramen, ZEPHYRUM, magnitudo(cursus->foramen));
+        si (terrenum_tesserae_quadratum_vivum(cursus->tesserae, x, z,
+            &cursus->foramen[ZEPHYRUM], &cursus->foramen[I],
+            &cursus->foramen[II], &cursus->foramen[III]))
+        {
+            cursus->foramen[ZEPHYRUM]  += ora;
+            cursus->foramen[I]         += ora;
+            cursus->foramen[II]        -= ora;
+            cursus->foramen[III]       -= ora;
+        }
+        ms_l                   = fenestra_tempus_ms() - ante;
+        cursus->ms_longinquae  += ms_l;
+        si (ms_l > cursus->ms_longinquae_maximum)
+        {
+            cursus->ms_longinquae_maximum = ms_l;
+        }
+        ante = fenestra_tempus_ms();
+    }
     /* pictura circa focum (tormentum: medium iactus), gressus circa
      * personam */
     si (terrenum_tesserae_curare_circa(cursus->tesserae, x, z,
@@ -4496,6 +4551,24 @@ _terrenum_notare (
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
     }
+    si (cursus->longinqua)
+    {
+        TerrenumLonginquaNumeri l;
+
+        terrenum_longinqua_numeri(cursus->longinqua, &l);
+        sprintf(linea, "terra longinqua: tesserae vivae %u, structae"
+            " %u, dimissae %u, pendentes %u, defectae %u; cura summa"
+            " %lu ms, maxima %lu ms",
+            (insignatus integer)l.vivae,
+            (insignatus integer)l.structae,
+            (insignatus integer)l.dimissae,
+            (insignatus integer)l.pendentes,
+            (insignatus integer)l.defectae,
+            (insignatus longus)cursus->ms_longinquae,
+            (insignatus longus)cursus->ms_longinquae_maximum);
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
     si (cursus->moles_structae > ZEPHYRUM)
     {
         sprintf(linea, "rupes vestitae: tesserae cum mole %u; moles"
@@ -4606,6 +4679,8 @@ _scaenam_pingere (
             GREX_ANIMALIA_MAXIMA);
         n += terrenum_tesserae_opera_locatas(cursus->tesserae,
             cursus->locatae + n, TERRENUM_TESSERAE_OPERA_MAXIMA);
+        n += terrenum_longinqua_locatas(cursus->longinqua,
+            cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
 
         per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
         {
@@ -4676,6 +4751,11 @@ _scaenam_pingere (
         si (cursus->umbrarum_radius > 0.0f)
         {
             lux.umbrarum_distantia = cursus->umbrarum_radius;
+        }
+        si (cursus->longinqua && !cursus->scaena)
+        {
+            memcpy(lux.foramen, cursus->foramen,
+                magnitudo(lux.foramen));
         }
         si (cursus->acies != ACIES_NULLA)
         {
@@ -5294,6 +5374,8 @@ _vivere (
         }
         _machinam_notare(cursus);
         _terrenum_notare(cursus);
+        terrenum_longinqua_destruere(cursus->longinqua);
+        cursus->longinqua = NIHIL;
         terrenum_tesserae_destruere(cursus->tesserae);
         /* copia prius (opera pendentia abicit), deinde ordo */
         opifices_destruere(cursus->opifices);
@@ -5309,6 +5391,8 @@ _vivere (
         }
     }
     /* sine machina: tesserae hic solvuntur (iam solutae: nihil) */
+    terrenum_longinqua_destruere(cursus->longinqua);
+    cursus->longinqua = NIHIL;
     terrenum_tesserae_destruere(cursus->tesserae);
     opifices_destruere(cursus->opifices);
     cursus->opifices = NIHIL;
@@ -5418,6 +5502,7 @@ _optiones_legere (
     optiones->castella            = I;
     optiones->castelli_distantia  = -I;
     optiones->gramen              = II;
+    optiones->longinqua           = TERRENUM_LONGINQUA_RADIUS_MAXIMUS;
     optiones->ventus              = XVI;
     optiones->lactea              = C;
     optiones->tempus_anni         = I;
@@ -5542,6 +5627,12 @@ _optiones_legere (
         {
             optiones->ficta  = valor;
             bene             = valor != NIHIL;
+        }
+        alioquin si (strcmp(argv[k], "-longinqua") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM,
+                TERRENUM_LONGINQUA_RADIUS_MAXIMUS,
+                &optiones->longinqua);
         }
         alioquin si (strcmp(argv[k], "-umbrae") == ZEPHYRUM)
         {

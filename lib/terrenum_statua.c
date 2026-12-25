@@ -55,6 +55,7 @@ nomen structura {
     f32  x0;
     f32  z0;
     f32  latus;
+    b32  longinqua;          /* solum unum sine rebus */
 } Structor;
 
 constans character*
@@ -349,6 +350,11 @@ _generare (
             {
                 prior = _acervus_faciei(b.y - a.y, c.y - b.y, passus);
                 alter = _acervus_faciei(c.y - d.y, d.y - a.y, passus);
+                si (s->longinqua)
+                {
+                    prior = ACERVUS_SOLUM;
+                    alter = ACERVUS_SOLUM;
+                }
                 _triangulum(s, prior, a, b, c, infra);
                 _triangulum(s, alter, a, c, d, infra);
             }
@@ -356,6 +362,11 @@ _generare (
             {
                 prior = _acervus_faciei(b.y - a.y, d.y - a.y, passus);
                 alter = _acervus_faciei(c.y - d.y, c.y - b.y, passus);
+                si (s->longinqua)
+                {
+                    prior = ACERVUS_SOLUM;
+                    alter = ACERVUS_SOLUM;
+                }
                 _triangulum(s, prior, a, b, d, infra);
                 _triangulum(s, alter, b, c, d, infra);
             }
@@ -376,6 +387,10 @@ _generare (
             _punctum(s->x0, regio->aqua, z1), infra);
     }
 
+    si (s->longinqua)
+    {
+        redde;
+    }
     per (c_z = cella_z0; c_z < cella_z0 + cellae; c_z++)
     {
         per (cx = cella_x0; cx < cella_x0 + cellae; cx++)
@@ -399,7 +414,7 @@ _generare (
     }
 }
 
-/* textura soli: colores desuper, II texela per unitatem. Altitudo
+/* textura soli: colores desuper, II pixela per unitatem. Altitudo
  * et clivus texeli ex FACIE PICTA sumuntur (altitudines angulorum
  * facierum, n facies in latere), non ex generatore: generator semel
  * per texelum rogatur (colores formularum), non septies */
@@ -411,6 +426,7 @@ _texturam_pingere (
                        f32  latus,
               constans f32* anguli,
                        i32  facies,
+                       i32  pixela,
                      Imago* imago,
                    Piscina* piscina)
 {
@@ -419,6 +435,12 @@ _texturam_pingere (
     i32 x;
     i32 y;
 
+    /* pixela data (res longinqua): tot in latere, et color EXACTUS
+     * ex generatore (rupes in facie lata non evanescat) */
+    si (pixela > ZEPHYRUM)
+    {
+        n = pixela;
+    }
     si (n > MXXIV)
     {
         n = MXXIV;
@@ -456,6 +478,17 @@ _texturam_pingere (
             f32 g_z;
             f32 h;
 
+            si (pixela > ZEPHYRUM)
+            {
+                terrenum_color_soli(regio,
+                    x0 + ((f32)x + 0.5f) * latus / (f32)n,
+                    z0 + ((f32)y + 0.5f) * latus / (f32)n, rgb);
+                p[ZEPHYRUM]  = (i8)(rgb[ZEPHYRUM] + 0.5f);
+                p[I]         = (i8)(rgb[I] + 0.5f);
+                p[II]        = (i8)(rgb[II] + 0.5f);
+                p[III]       = (i8)255;
+                perge;
+            }
             u -= (f32)fi;
             v -= (f32)fj;
             /* facies ut _generare eam secat */
@@ -495,14 +528,19 @@ terrenum_statuam_struere (
         NIHIL, piscina);
 }
 
-Statua*
-terrenum_statuam_rupis_struere (
+/* corpus commune: @pixela supra 0 statuam LONGINQUAM facit (solum
+ * unum sine rebus et aqua, tot pixela in latere, altitudines
+ * @demissio demissae, materiae longinquae) */
+interior Statua*
+_statuam_struere (
            constans TerrenumRegio* regio,
                               f32  x0,
                               f32  z0,
                               f32  latus,
                               f32  passus,
     constans TerrenumRupesMateria* rupes,
+                              i32  pixela,
+                              f32  demissio,
                           Piscina* piscina)
 {
     Structor  s;
@@ -540,14 +578,15 @@ terrenum_statuam_rupis_struere (
         {
             altitudines[(memoriae_index)i_z * (n + I) + ix]
                 = terrenum_altitudo(regio, x0 + (f32)ix * passus,
-                    z0 + (f32)i_z * passus);
+                    z0 + (f32)i_z * passus) - demissio;
         }
     }
 
     memset(&s, ZEPHYRUM, magnitudo(s));
-    s.x0     = x0;
-    s.z0     = z0;
-    s.latus  = latus;
+    s.x0         = x0;
+    s.z0         = z0;
+    s.latus      = latus;
+    s.longinqua  = pixela > ZEPHYRUM;
     _generare(&s, regio, altitudines, n, passus);
     per (k = ZEPHYRUM; k < ACERVI; k++)
     {
@@ -609,6 +648,7 @@ terrenum_statuam_rupis_struere (
         memset(m, ZEPHYRUM, magnitudo(*m));
         m->textura      = k == ACERVUS_SOLUM ? ZEPHYRUM : -I;
         m->limen_alpha  = -1.0f;
+        m->longinqua    = pixela > ZEPHYRUM;
         m->color[III]   = 1.0f;
         si (k == ACERVUS_SOLUM)
         {
@@ -710,7 +750,7 @@ terrenum_statuam_rupis_struere (
     statua->partium  = partes;
 
     si (!_texturam_pingere(regio, x0, z0, latus, altitudines, n,
-        &statua->texturae[0], piscina))
+        pixela, &statua->texturae[0], piscina))
     {
         redde NIHIL;
     }
@@ -720,4 +760,41 @@ terrenum_statuam_rupis_struere (
         redde NIHIL;
     }
     redde statua;
+}
+
+Statua*
+terrenum_statuam_rupis_struere (
+           constans TerrenumRegio* regio,
+                              f32  x0,
+                              f32  z0,
+                              f32  latus,
+                              f32  passus,
+    constans TerrenumRupesMateria* rupes,
+                          Piscina* piscina)
+{
+    redde _statuam_struere(regio, x0, z0, latus, passus, rupes,
+        ZEPHYRUM, 0.0f, piscina);
+}
+
+Statua*
+terrenum_statuam_longinquam_struere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                       i32  facies,
+                       i32  pixela,
+                       f32  demissio,
+                   Piscina* piscina)
+{
+    TerrenumRegio nuda;
+
+    si (!regio || facies < I || pixela < I || !(latus > 0.0f))
+    {
+        redde NIHIL;
+    }
+    nuda                   = *regio;
+    nuda.sine_plano_aquae  = VERUM;
+    redde _statuam_struere(&nuda, x0, z0, latus, latus / (f32)facies,
+        NIHIL, pixela, demissio, piscina);
 }
