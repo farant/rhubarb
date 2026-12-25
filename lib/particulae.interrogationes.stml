@@ -1,0 +1,51 @@
+<interrogationes unitas="particulae">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the particle library do and what does it leave to me?
+    <responsum symbolum="particulae_creare">It keeps a fixed pool of
+      short-lived particles and moves them: position, speed, age,
+      size, spin. It draws nothing. Each frame call
+      particulae_gradi, then read every live particle with
+      particulae_legere and show it however you like (the walker
+      places a tiny model per particle).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a puff of dust at a point?
+    <responsum symbolum="particulae_emittere">Fill a
+      ParticulaeRecepta (start from
+      particulae_recepta_ordinaria): lifetime, speed, spread,
+      gravity, drag, size at birth, peak and death. Call
+      particulae_emittere with the point and a count. The recipe is
+      copied, so you can change yours afterwards. genus is your own
+      index (which model or colour) and comes back in
+      ParticulaVisa.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make particles land on the ground or die there?
+    <responsum symbolum="ParticulaeAltitudo">Set humus in the
+      recipe to PARTICULAE_HUMUS_SISTIT (rests until its life ends)
+      or PARTICULAE_HUMUS_PERIT (dies on touching) and pass a ground
+      height function to particulae_gradi. Without the function the
+      ground is ignored.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did particulae_emittere return fewer than I asked for?
+    <responsum symbolum="particulae_omissae">The pool is full
+      (capacity is fixed at creation and no memory is taken later),
+      or more than PARTICULAE_RECEPTA_MAXIMA different recipes are
+      alive at once. Dropped emissions are counted in
+      particulae_omissae.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did a long frame move my particles less than the time I passed?
+    <responsum symbolum="particulae_gradi">A step is capped at
+      PARTICULAE_GRADUS_MAXIMUS seconds (and cut into parts of
+      PARTICULAE_GRADUS_PARS), so a hitch does not fling particles
+      across the scene.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -375,6 +375,7 @@ declare -a SOURCE_FILES=(
     "lib/pagina.c"
     "lib/paginarium.c"
     "lib/paginatio.c"
+    "lib/particulae.c"
     "lib/partitio.c"
     "lib/partitio_aestimatio.c"
     "lib/partitura.c"

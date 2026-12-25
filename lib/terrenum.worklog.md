@@ -885,3 +885,18 @@ upkeep 422 ms in total with castles against 291 ms without, worst
 frame 4 ms against 1 ms (one cell searched); the same 374 far tiles
 built in both runs (no rebuilds), no GPU resources left at exit.
 Frames were vsync-bound in these runs (about 16 ms either way).
+
+## 2026-12-25 — footstep puffs in the walker
+
+`tools/ambulator.c` uses the new `particulae` library: puffs where
+the character walks, runs, lands or dashes, and droplets when wading
+or swimming. Kind by place: droplets if the feet are under the water
+level, snow if the scene is snowy, otherwise the dust kind nearest
+the ground colour (earth, sand, rock). Emission is by distance
+walked (a stride), not by time, read from the character's state of
+the previous frame. Option `-pulvis 0|1`. See
+lib/particulae.worklog.md for the drawing decision.
+
+Scripted pictures: a walk from 0,40 or 300,-202 ends in a lake, and
+near castle walls the camera is pushed into the character; 750,60 is
+open ground. Button A is bit 0 of the scripted button mask.
