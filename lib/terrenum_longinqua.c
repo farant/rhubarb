@@ -21,13 +21,15 @@ nomen structura {
 
 /* quod opus accipit (copia: opifices.h R1; nullus index) */
 nomen structura {
-    TerrenumRegio regio;
-              s32 tx;
-              s32 t_z;
+                TerrenumRegio regio;
+    TerrenumArboresLonginquae arbores;
+                          s32 tx;
+                          s32 t_z;
 } Ingressus;
 
 structura TerrenumLonginqua {
                 TerrenumRegio  regio;
+    TerrenumArboresLonginquae  arbores;
                           i32  radius;
                      Opifices* opifices;
     TerrenumLonginquaDimissio  dimissio;
@@ -139,12 +141,12 @@ _opus (
     memset(q, ZEPHYRUM, magnitudo(*q));
     q->tx   = p->tx;
     q->t_z  = p->t_z;
-    q->statua  = terrenum_statuam_longinquam_struere(&p->regio,
-        (f32)p->tx * TERRENUM_LONGINQUA_LATUS,
+    q->statua  = terrenum_statuam_longinquam_arboream_struere(
+        &p->regio, (f32)p->tx * TERRENUM_LONGINQUA_LATUS,
         (f32)p->t_z * TERRENUM_LONGINQUA_LATUS,
         TERRENUM_LONGINQUA_LATUS, TERRENUM_LONGINQUA_FACIES,
         TERRENUM_LONGINQUA_PIXELA, TERRENUM_LONGINQUA_DEMISSIO,
-        piscina);
+        &p->arbores, piscina);
     si (!q->statua)
     {
         redde NIHIL;
@@ -170,9 +172,39 @@ _ingressum_implere (
 {
     /* octeti inter campos quoque definiti: copia tota transit */
     memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
-    ingressus->regio  = t->regio;
-    ingressus->tx     = tx;
-    ingressus->t_z    = t_z;
+    ingressus->regio    = t->regio;
+    ingressus->arbores  = t->arbores;
+    ingressus->tx       = tx;
+    ingressus->t_z      = t_z;
+}
+
+/* colores arborum longinquarum tabulae praesentis in materias
+ * statuae (statua sine materiis arboreis: nihil) */
+interior vacuum
+_arbores_tingere (
+    constans TerrenumLonginqua* t,
+                        Statua* statua)
+{
+    i32 g;
+
+    si (   !statua || statua->materiarum
+        < TERRENUM_STATUAE_MATERIA_LONGINQUA + TERRENUM_ARBORES_NUMERUS)
+    {
+        redde;
+    }
+    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    {
+        constans TerrenumArborLonginqua* a = &t->arbores.genera[g];
+                          StatuaMateria* m = &statua->materiae[
+                              TERRENUM_STATUAE_MATERIA_LONGINQUA + g];
+
+        m->nivalis          = a->nivalis;
+        m->color[ZEPHYRUM]  = a->color[ZEPHYRUM];
+        m->color[I]         = a->color[I];
+        m->color[II]        = a->color[II];
+        m->color[III]       = a->nuda ? 0.0f : 1.0f;
+        m->limen_alpha      = a->nuda ? 0.5f : -1.0f;
+    }
 }
 
 interior vacuum
@@ -187,6 +219,8 @@ _recipere (
     q->struitur  = FALSUM;
     q->opus      = ZEPHYRUM;
     q->vivit     = VERUM;
+    /* tempus anni dum opus pendebat mutari potuit */
+    _arbores_tingere(t, q->statua);
     t->numeri.vivae++;
     t->numeri.structae++;
 }
@@ -377,6 +411,96 @@ terrenum_longinqua_opifices_ponere (
         }
     }
     t->opifices = opifices;
+}
+
+/* VERUM si mensurae (non colores) tabularum differunt */
+interior b32
+_arbores_formae_differunt (
+    constans TerrenumArboresLonginquae* a,
+    constans TerrenumArboresLonginquae* b)
+{
+    i32 g;
+
+    si (a->maximae != b->maximae)
+    {
+        redde VERUM;
+    }
+    si (a->maximae == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    {
+        constans TerrenumArborLonginqua* p = &a->genera[g];
+        constans TerrenumArborLonginqua* q = &b->genera[g];
+
+        si (   !p->adest             != !q->adest
+            || !p->conica            != !q->conica
+            || p->altitudo[ZEPHYRUM] != q->altitudo[ZEPHYRUM]
+            || p->altitudo[I]        != q->altitudo[I]
+            || p->latitudo[ZEPHYRUM] != q->latitudo[ZEPHYRUM]
+            || p->latitudo[I]        != q->latitudo[I])
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+vacuum
+terrenum_longinqua_arbores_ponere (
+                     TerrenumLonginqua* t,
+    constans TerrenumArboresLonginquae* arbores)
+{
+    TerrenumArboresLonginquae novae;
+                          i32 k;
+
+    si (!t)
+    {
+        redde;
+    }
+    memset(&novae, ZEPHYRUM, magnitudo(novae));
+    si (arbores)
+    {
+        i32 g;
+
+        /* per campos: octeti inter campos definiti maneant */
+        novae.maximae = arbores->maximae;
+        per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+        {
+            constans TerrenumArborLonginqua* a = &arbores->genera[g];
+                     TerrenumArborLonginqua* n = &novae.genera[g];
+
+            n->adest               = a->adest ? VERUM : FALSUM;
+            n->nivalis             = a->nivalis ? VERUM : FALSUM;
+            n->nuda                = a->nuda ? VERUM : FALSUM;
+            n->conica              = a->conica ? VERUM : FALSUM;
+            n->altitudo[ZEPHYRUM]  = a->altitudo[ZEPHYRUM];
+            n->altitudo[I]         = a->altitudo[I];
+            n->latitudo[ZEPHYRUM]  = a->latitudo[ZEPHYRUM];
+            n->latitudo[I]         = a->latitudo[I];
+            n->color[ZEPHYRUM]     = a->color[ZEPHYRUM];
+            n->color[I]            = a->color[I];
+            n->color[II]           = a->color[II];
+        }
+    }
+    si (_arbores_formae_differunt(&t->arbores, &novae))
+    {
+        t->arbores = novae;
+        per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+        {
+            _dimittere(t, &t->tesserae[k]);
+        }
+        redde;
+    }
+    t->arbores = novae;
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        si (t->tesserae[k].vivit)
+        {
+            _arbores_tingere(t, t->tesserae[k].statua);
+        }
+    }
 }
 
 vacuum

@@ -775,3 +775,51 @@ compile-time check beside them guards the pair.
 
 To judge the far ground alone: `-iter N` moves the terrain centre
 away from the character, so the character stands on far ground.
+
+## 2026-12-25 — far trees, far view step 2
+
+`terrenum_statuam_longinquam_arboream_struere` puts one simple
+shape per tree of the object cells into the far tile's own model:
+one part per tree kind present, five extra materials after the old
+thirteen (`TERRENUM_STATUAE_MATERIA_LONGINQUA + genus`), always
+present so the store can recolour them. The near builders keep
+thirteen materials (a test counts them).
+
+What changed against the spec draft, and why:
+
+- The draft said crossed quads for broadleaves and a cone for
+  conifers. Pictures at close range showed cones and four-sided
+  gems reading as spikes next to the lumpy real trees. As built: a
+  kind marked `conica` is a 4-triangle cone (the walker marks kinds
+  whose crown radius is under 0.14 of the height: red spruce);
+  every other kind is a 16-triangle lump (bottom point, wide ring,
+  smaller upper ring, top point). White pine is a lump too.
+- Thinning almost never runs: seed 7 has 292 trees a far tile on
+  average, 634 at most, against a cap of 600. The cap and the crown
+  widening stay as a guard for denser country.
+- Facet normals of far trees are tilted up by 1.2 before
+  normalising; with true facet normals the sides away from the sun
+  went near black where real crowns catch sky light.
+- Season: the far store recolours materials of live tiles in place
+  (the renderer reads material colour every draw), so a season
+  change rebuilds nothing. A change of sizes, `adest`, `conica` or
+  the cap drops every tile. Jobs in flight take the current colours
+  on receipt.
+- Bare broadleaves in winter are not drawn (`nuda`: material alpha
+  0 with a cutout threshold, so every pixel is discarded). Solid
+  grey lumps read as a crystal forest; real bare trees at that
+  range are almost invisible.
+
+Sizes and colours come from the walker's real tree models
+(`_formam_metiri` in tools/ambulator.c): height, crown radius and
+the area-weighted colour of leaf materials (`tremula > 0`) above
+0.35 of the height; sizes always from the summer shapes so the
+geometry does not change with the season.
+
+Measured (seed 7, 1920 x 1080, travelling at 12 units a second):
+7.9 ms a frame with the far view off, 8.6 ms with far ground and
+far trees (step 1 alone was 8.4).
+
+For pictures: walker option `-specula N` raises the eye N units and
+looks 8 degrees down; `-radius 2` shrinks the detailed area so far
+shapes stand beside real trees.

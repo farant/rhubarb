@@ -16,11 +16,11 @@
  *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]
  *               [-castelli-textura 0|1]]
  *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]
- *              [-longinqua N]]\n"
-        "                 [-tempus-anni 0..3] [-tempus-dies N]\n"
-        "                 [-sonus 0..200] [-soni VIA]\n"
-        "                 [-limen PLAGULA] [-limen-imago PLAGULA]\n"
-        "                [-suspicere GRADUS
+ *              [-longinqua N]
+ *              [-tempus-anni 0..3] [-tempus-dies N]
+ *              [-sonus 0..200] [-soni VIA]
+ *              [-limen PLAGULA] [-limen-imago PLAGULA]
+ *              [-suspicere GRADUS] [-specula UNITATES]]
  *             [-genitor TITULUS [-tempus T] [-semen N]
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
@@ -92,6 +92,9 @@
  *                profunditate vera (mundus ut exemplar parvum).
  *                In modis I et III, dum tormentum dirigitur, fascia.
  *                Clavis f modos in orbem commutat.
+ * -specula N     oculus N unitatibus levatur et paulum deorsum
+ *                spectat (pictor lucis; ad imagines terrae
+ *                longinquae capiendas, non ad ludendum)
  * -liber         oculus liber ab initio (ut clavis v semel pressa):
  *                sic -machina sine clavibus per machinam pingit
  *
@@ -342,6 +345,11 @@ nomen structura {
                    s64 tempus_dies; /* -tempus-dies: dies per tempus
                                      * anni (ordinarius III; 0: solo
                                      * iussu mutatur) */
+                   s64 specula;     /* -specula: unitates; oculus
+                                     * tot unitatibus levatur et
+                                     * paulum deorsum spectat
+                                     * (imagines terrae longinquae);
+                                     * 0: non */
                    s64 suspicere;   /* -suspicere: gradus; oculus
                                      * supra arbores levatur et
                                      * sursum spectat (imagines
@@ -515,6 +523,7 @@ nomen structura {
                     f32  sonus_apex;      /* apex summae maximus */
                     i32  sonus_tarda;     /* iussa tarda (census) */
                     f32  suspicere;       /* gradus, 0: non */
+                    f32  specula;         /* unitates, 0: non */
      constans character* ficta;          /* -ficta aut NIHIL */
                     b32  ficta_conexa;
                     s64  ficta_initium;  /* ms quadri primi */
@@ -591,7 +600,7 @@ usum_imprimere (vacuum)
         " [-castelli-lapis 0..2]\n"
         "                  [-castelli-textura 0|1]]\n"
         "                 [-castella 0|1] [-ad-castellum]\n"
-        "                 [-longinqua 0..8]\n"
+        "                 [-longinqua 0..8] [-specula N]\n"
         "                 [-gramen N] [-gramen-densitas N]"
         " [-ventus N] [-lactea N]]\n"
         "                [-genitor TITULUS [-tempus T] [-semen N]\n"
@@ -2056,6 +2065,260 @@ _gramen_temporis_ponere (
     }
 }
 
+/* ARBORES LONGINQUAE (longinqua-spec gradus II): summum in tessera
+ * longinqua una */
+#define ARBORES_LONGINQUAE_MAXIMAE  DC
+/* coma: triangula supra hanc partem altitudinis */
+#define COMAE_LIMEN  0.35f
+/* -specula: oculus tot gradibus deorsum spectat */
+#define SPECULAE_INCLINATIO  8.0f
+/* radius comae ad altitudinem: infra hoc arbor longinqua conus */
+#define ARBORIS_CONICAE_RATIO  0.14f
+
+/* color medius linearis texturae (per alpha); FALSUM si vacua */
+interior b32
+_texturae_color_medius (
+    constans Imago* imago,
+               f32  color[III])
+{
+    f64 summa[III];
+    f64 pondus = 0.0;
+    i32 n;
+    i32 k;
+
+    si (!imago || !imago->pixela)
+    {
+        redde FALSUM;
+    }
+    summa[ZEPHYRUM]  = summa[I] = summa[II] = 0.0;
+    n                = imago->latitudo * imago->altitudo;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans i8* p = &imago->pixela[(memoriae_index)k * IV];
+                f64  a = (f64)p[III] / 255.0;
+
+        summa[ZEPHYRUM]  += a * pow((f64)p[ZEPHYRUM] / 255.0, 2.2);
+        summa[I]         += a * pow((f64)p[I] / 255.0, 2.2);
+        summa[II]        += a * pow((f64)p[II] / 255.0, 2.2);
+        pondus           += a;
+    }
+    si (!(pondus > 0.0))
+    {
+        redde FALSUM;
+    }
+    color[ZEPHYRUM]  = (f32)(summa[ZEPHYRUM] / pondus);
+    color[I]         = (f32)(summa[I] / pondus);
+    color[II]        = (f32)(summa[II] / pondus);
+    redde VERUM;
+}
+
+/* formam arboris veram metiri: altitudo, radius comae (radix media
+ * quadrata distantiae ab axe per aream, aucta ad marginem) et color
+ * comae medius linearis (materia per texturam). FALSUM si vacua */
+interior b32
+_formam_metiri (
+    constans Statua* s,
+                f32* altitudo,
+                f32* radius,
+                f32  color[III])
+{
+    f64 summa[III];
+    f64 foliorum[III];
+    f64 area_tota      = 0.0;
+    f64 area_foliorum  = 0.0;
+    f64 quadrata       = 0.0;
+    f32 summum         = 0.0f;
+    i32 p;
+    i32 k;
+
+    si (!s || s->verticum == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+        f32 y = s->positiones[(memoriae_index)k * III + I];
+
+        si (y > summum)
+        {
+            summum = y;
+        }
+    }
+    si (!(summum > 0.0f))
+    {
+        redde FALSUM;
+    }
+    summa[ZEPHYRUM]     = summa[I] = summa[II] = 0.0;
+    foliorum[ZEPHYRUM]  = foliorum[I] = foliorum[II] = 0.0;
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        constans StatuaPars* pars = &s->partes[p];
+                        f32  tinctura[III];
+                        /* folia tremunt (StatuaMateria.tremula),
+                         * lignum non */
+                        b32 folium = pars->materia >= ZEPHYRUM
+                            && s->materiae[pars->materia].tremula
+                                > 0.0f;
+
+        tinctura[ZEPHYRUM] = tinctura[I] = tinctura[II] = 1.0f;
+        si (pars->materia >= ZEPHYRUM)
+        {
+            constans StatuaMateria* m = &s->materiae[pars->materia];
+                               f32  t[III];
+
+            tinctura[ZEPHYRUM]  = m->color[ZEPHYRUM];
+            tinctura[I]         = m->color[I];
+            tinctura[II]        = m->color[II];
+            si (   m->textura >= ZEPHYRUM
+                && _texturae_color_medius(&s->texturae[m->textura],
+                       t))
+            {
+                tinctura[ZEPHYRUM]  *= t[ZEPHYRUM];
+                tinctura[I]         *= t[I];
+                tinctura[II]        *= t[II];
+            }
+        }
+        per (k = ZEPHYRUM; k + II < pars->indicum; k += III)
+        {
+            constans i32* ix = &s->indices[pars->index_primus + k];
+            constans f32* a  = &s->positiones[
+                (memoriae_index)ix[ZEPHYRUM] * III];
+            constans f32* b  = &s->positiones[
+                (memoriae_index)ix[I] * III];
+            constans f32* c  = &s->positiones[
+                (memoriae_index)ix[II] * III];
+                     f64 u_x  = (f64)(b[ZEPHYRUM] - a[ZEPHYRUM]);
+                     f64 u_y  = (f64)(b[I] - a[I]);
+                     f64 u_z  = (f64)(b[II] - a[II]);
+                     f64 v_x  = (f64)(c[ZEPHYRUM] - a[ZEPHYRUM]);
+                     f64 v_y  = (f64)(c[I] - a[I]);
+                     f64 v_z  = (f64)(c[II] - a[II]);
+                     f64 nx   = u_y * v_z - u_z * v_y;
+                     f64 ny   = u_z * v_x - u_x * v_z;
+                     f64 n_z  = u_x * v_y - u_y * v_x;
+                     f64 area = 0.5 * sqrt(nx * nx + ny * ny
+                         + n_z * n_z);
+                     f64 mx = (f64)(a[ZEPHYRUM] + b[ZEPHYRUM]
+                         + c[ZEPHYRUM]) / 3.0;
+                     f64 my   = (f64)(a[I] + b[I] + c[I]) / 3.0;
+                     f64 m_z  = (f64)(a[II] + b[II] + c[II]) / 3.0;
+
+            si (my < (f64)(COMAE_LIMEN * summum))
+            {
+                perge;
+            }
+            area_tota        += area;
+            quadrata         += area * (mx * mx + m_z * m_z);
+            summa[ZEPHYRUM]  += area * (f64)tinctura[ZEPHYRUM];
+            summa[I]         += area * (f64)tinctura[I];
+            summa[II]        += area * (f64)tinctura[II];
+            si (folium)
+            {
+                area_foliorum       += area;
+                foliorum[ZEPHYRUM]  += area * (f64)tinctura[ZEPHYRUM];
+                foliorum[I]         += area * (f64)tinctura[I];
+                foliorum[II]        += area * (f64)tinctura[II];
+            }
+        }
+    }
+    si (!(area_tota > 0.0))
+    {
+        redde FALSUM;
+    }
+    *altitudo        = summum;
+    *radius          = (f32)(1.3 * sqrt(quadrata / area_tota));
+    color[ZEPHYRUM]  = (f32)(summa[ZEPHYRUM] / area_tota);
+    color[I]         = (f32)(summa[I] / area_tota);
+    color[II]        = (f32)(summa[II] / area_tota);
+    /* coma foliata: color foliorum solorum (lignum intus latet) */
+    si (area_foliorum > 0.0)
+    {
+        color[ZEPHYRUM]  = (f32)(foliorum[ZEPHYRUM] / area_foliorum);
+        color[I]         = (f32)(foliorum[I] / area_foliorum);
+        color[II]        = (f32)(foliorum[II] / area_foliorum);
+    }
+    redde VERUM;
+}
+
+/* tabulam arborum longinquarum ex formis veris ponere: mensurae ex
+ * formis AESTATIS (ne tesserae longinquae cum tempore anni
+ * restruantur), color ex forma vetere temporis praesentis. Arbor
+ * lata hieme nuda: rami tenues procul vix apparent, ergo forma eius
+ * non pingitur */
+interior vacuum
+_arbores_longinquas_ponere (
+    Cursus* cursus)
+{
+    TerrenumArboresLonginquae tabula;
+                          i32 genus;
+
+    si (!cursus->longinqua || cursus->tempus_anni >= IV)
+    {
+        redde;
+    }
+    memset(&tabula, ZEPHYRUM, magnitudo(tabula));
+    tabula.maximae = ARBORES_LONGINQUAE_MAXIMAE;
+    per (genus = ZEPHYRUM; genus < TERRENUM_ARBORES_NUMERUS; genus++)
+    {
+        TerrenumArborLonginqua* a = &tabula.genera[genus];
+                           i32  gradus
+                               = cursus->arborum_gradus[genus] > I
+                               ? cursus->arborum_gradus[genus] : I;
+                           i32 aestate
+                               = cursus->arborum_numeri[I][genus]
+                                   / gradus;
+                           i32 nunc
+                               =
+                               cursus->arborum_numeri[cursus->tempus_anni][genus]
+                               / gradus;
+                           f32 color[III];
+                           f32 ignotum;
+
+        si (   aestate == ZEPHYRUM || nunc == ZEPHYRUM
+            || !_formam_metiri(
+                   cursus->arborum_formae[I][genus][ZEPHYRUM].statua,
+                   &a->altitudo[ZEPHYRUM], &a->latitudo[ZEPHYRUM],
+                   color)
+            || !_formam_metiri(
+                   cursus->arborum_formae[I][genus][aestate - I]
+                       .statua,
+                   &a->altitudo[I], &a->latitudo[I], color)
+            || !_formam_metiri(
+                   cursus->arborum_formae[cursus->tempus_anni][genus]
+                       [nunc - I].statua,
+                   &ignotum, &ignotum, a->color))
+        {
+            perge;
+        }
+        a->adest    = VERUM;
+        a->nivalis  = !TERRENUM_ARBOR_EST_LATA(genus);
+        /* arbor angusta (picea) conus; ceterae glebae */
+        a->conica   = a->latitudo[I]
+            < ARBORIS_CONICAE_RATIO * a->altitudo[I];
+        si (   cursus->tempus_anni == III
+            && TERRENUM_ARBOR_EST_LATA(genus))
+        {
+            a->nuda = VERUM;
+        }
+        alioquin si (cursus->tempus_anni == III)
+        {
+            /* conifera hieme nive onusta (formae verae nivem in
+             * ramis ferunt; conus latera ardua habet) */
+            a->color[ZEPHYRUM]  = 0.25f * a->color[ZEPHYRUM] + 0.60f;
+            a->color[I]         = 0.25f * a->color[I] + 0.63f;
+            a->color[II]        = 0.25f * a->color[II] + 0.66f;
+        }
+        fprintf(stderr, "ambulator: arbor longinqua %u: altitudo"
+            " %.1f .. %.1f, coma %.1f .. %.1f, color %.3f %.3f"
+            " %.3f\n", (insignatus integer)genus,
+            (f64)a->altitudo[ZEPHYRUM], (f64)a->altitudo[I],
+            (f64)a->latitudo[ZEPHYRUM], (f64)a->latitudo[I],
+            (f64)a->color[ZEPHYRUM], (f64)a->color[I],
+            (f64)a->color[II]);
+    }
+    terrenum_longinqua_arbores_ponere(cursus->longinqua, &tabula);
+}
+
 /* formas temporis anni praesentis tesseris dare: tesserae arbores
  * per indicem formae tenent, ergo arbores stantes formam novam
  * statim induunt (numerus formarum per tempora idem) */
@@ -2088,6 +2351,7 @@ _arbores_temporis_ponere (
                 cursus->arborum_gradus[genus]);
         }
     }
+    _arbores_longinquas_ponere(cursus);
 }
 
 #define FORMA_IN_SAXO    VII      /* inter BETULARUM_FORMAE */
@@ -4823,6 +5087,11 @@ _scaenam_pingere (
             scaena.oculus.locus.y     += 30.0f;
             scaena.oculus.inclinatio  = -cursus->suspicere;
         }
+        si (cursus->specula > 0.0f)
+        {
+            scaena.oculus.locus.y     += cursus->specula;
+            scaena.oculus.inclinatio  = SPECULAE_INCLINATIO;
+        }
         si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
             scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
             &lux, &cursus->numeri))
@@ -5227,6 +5496,7 @@ _vivere (
     cursus->ventus           = (f32)optiones->ventus / 100.0f;
     cursus->lactea           = (f32)optiones->lactea / 100.0f;
     cursus->suspicere        = (f32)optiones->suspicere;
+    cursus->specula          = (f32)optiones->specula;
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
     cursus->ficta            = optiones->ficta;
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
@@ -5648,6 +5918,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, V,
                 &optiones->gramen);
+        }
+        alioquin si (strcmp(argv[k], "-specula") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, D,
+                &optiones->specula);
         }
         alioquin si (strcmp(argv[k], "-suspicere") == ZEPHYRUM)
         {

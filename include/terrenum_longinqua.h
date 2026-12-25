@@ -35,6 +35,7 @@
 #include "statua.h"
 #include "statua_pictura.h"
 #include "terrenum.h"
+#include "terrenum_statua.h"
 #include "opifices.h"
 
 #define TERRENUM_LONGINQUA_LATUS           128.0f
@@ -100,6 +101,25 @@ terrenum_longinqua_dimissionem_ponere (
             TerrenumLonginqua* t,
     TerrenumLonginquaDimissio  dimissio,
                        vacuum* ctx);
+
+/*
+ * terrenum_longinqua_arbores_ponere - ARBORES LONGINQUAE (gradus II)
+ *
+ * Tesserae posthac structae arbores cellarum rerum ut formas
+ * simplices ferunt (terrenum_statuam_longinquam_arboream_struere).
+ * @arbores transcribitur; NIHIL: sine arboribus.
+ *
+ * Si SOLI COLORES et 'nivalis' a tabula priore differunt (tempus
+ * anni mutatum): materiae tesserarum vivarum statim mutantur, nihil
+ * restruitur; opera pendentia colores novos in receptione induunt.
+ * Si mensurae, 'adest' aut 'maximae' differunt: omnes tesserae et
+ * opera pendentia dimittuntur et vocatibus curare proximis
+ * restruuntur. Ergo mensurae ante curare primum ponantur.
+ */
+vacuum
+terrenum_longinqua_arbores_ponere (
+                     TerrenumLonginqua* t,
+    constans TerrenumArboresLonginquae* arbores);
 
 /* index tesserae longinquae quae punctum tenet (pavimentum) */
 s32

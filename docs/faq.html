@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2047 questions in 483 units · quomodo 1085 · quid 294 · possumne 386 · cur 282</p>
+<p class="nota">2050 questions in 483 units · quomodo 1087 · quid 294 · possumne 386 · cur 283</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -451,7 +451,7 @@
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
 <li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
-<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">5</span></li>
+<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">8</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
 <li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">9</span></li>
@@ -6357,6 +6357,12 @@
 <div class="responsum">The far store is created without landforms: castle sites are only known within 200 units of the player, so far tiles are built from the plain terrain. Far castles are a later step of project-specs/longinqua-spec.md.<br><span class="nota">symbolum <code>terrenum_longinqua_creare</code></span></div></li>
 <li id="terrenum_longinqua-5"><span class="status">quomodo</span>how do I release a far tile's graphics-card objects when it is dropped?
 <div class="responsum">Register a function with terrenum_longinqua_dimissionem_ponere(t, f, ctx); it hears the tile's Statua before its memory is freed. terrenum_longinqua_destruere calls it for every live tile, so destroy the store before the renderer.<br><span class="nota">symbolum <code>terrenum_longinqua_dimissionem_ponere</code> <code>TerrenumLonginquaDimissio</code></span></div></li>
+<li id="terrenum_longinqua-6"><span class="status">quomodo</span>how do I show trees on the far ground?
+<div class="responsum">Fill a TerrenumArboresLonginquae (per tree kind: adest, heights and crown radii for a young and an old tree, a linear colour, conica for a narrow cone; maximae = most trees a tile) and call terrenum_longinqua_arbores_ponere before the first terrenum_longinqua_curare. Each far tile then carries one simple shape per tree of the terrain's object cells.<br><span class="nota">symbolum <code>terrenum_longinqua_arbores_ponere</code> <code>TerrenumArboresLonginquae</code></span></div></li>
+<li id="terrenum_longinqua-7"><span class="status">quomodo</span>how do I change far tree colours when the season changes?
+<div class="responsum">Call terrenum_longinqua_arbores_ponere again with the same sizes and new colours (and nuda for bare broadleaves, nivalis for snow). Live tiles are recoloured at once and nothing is rebuilt. Changing a size, adest, conica or maximae drops every tile and rebuilds them.<br><span class="nota">symbolum <code>terrenum_longinqua_arbores_ponere</code></span></div></li>
+<li id="terrenum_longinqua-8"><span class="status">cur</span>why do far broadleaf trees vanish in winter?
+<div class="responsum">The host marks them nuda: bare branches are almost invisible at that range and a solid lump would be wrong. The shape stays in the model; its material discards every pixel.<br><span class="nota">symbolum <code>TerrenumArborLonginqua</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_moles">terrenum_moles</h2>

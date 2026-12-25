@@ -55,4 +55,33 @@
       destroy the store before the renderer.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show trees on the far ground?
+    <responsum symbolum="terrenum_longinqua_arbores_ponere TerrenumArboresLonginquae">Fill
+      a TerrenumArboresLonginquae (per tree kind: adest, heights and
+      crown radii for a young and an old tree, a linear colour,
+      conica for a narrow cone; maximae = most trees a tile) and
+      call terrenum_longinqua_arbores_ponere before the first
+      terrenum_longinqua_curare. Each far tile then carries one
+      simple shape per tree of the terrain's object cells.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change far tree colours when the season changes?
+    <responsum symbolum="terrenum_longinqua_arbores_ponere">Call
+      terrenum_longinqua_arbores_ponere again with the same sizes
+      and new colours (and nuda for bare broadleaves, nivalis for
+      snow). Live tiles are recoloured at once and nothing is
+      rebuilt. Changing a size, adest, conica or maximae drops
+      every tile and rebuilds them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do far broadleaf trees vanish in winter?
+    <responsum symbolum="TerrenumArborLonginqua">The
+      host marks them nuda: bare branches are almost invisible at
+      that range and a solid lump would be wrong. The shape stays
+      in the model; its material discards every pixel.</responsum>
+  </interrogatio>
+
 </interrogationes>

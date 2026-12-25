@@ -143,6 +143,24 @@ Done when: a far hillside of pine reads darker and bluer than a far
 meadow, and walking towards it the far shapes give way to real
 trees without the wood changing shape.
 
+### As built, 2026-12-25
+
+- Shapes: a narrow kind (red spruce) is a 4-triangle cone; every
+  other kind, white pine included, is a 16-triangle lump. Crossed
+  quads and gems read as spikes beside the real trees.
+- No thinning in practice: 292 trees a far tile on average in seed
+  7, 634 at most, cap 600. About 84,000 far trees in the ring.
+- One part per tree kind in the far tile's model; the store
+  recolours live tiles in place on a season change, nothing is
+  rebuilt.
+- Sizes and leaf colour are measured from the walker's real tree
+  models.
+- Winter: bare broadleaves are not drawn; conifers are whitened.
+- Cost: travelling 7.9 ms a frame with the far view off, 8.6 ms
+  with far ground and trees.
+- Picture option: `-specula N` (eye raised N units, looking 8
+  degrees down).
+
 ## V. Step 3 — the hand-over
 
 Two edges need softening.
@@ -230,4 +248,10 @@ stays at 5 tiles until measured.
   second for 40 s = 480 units), not by a player; nobody has looked
   for a flash at the hole's edge while moving.
 - Step 1 as built: winter and the other seasons were not looked at
-  with far ground on.
+  with far ground on. (Looked at since, in step 2: all four.)
+- Step 2 as built: seen only from the raised picture eye and the
+  cannon view, never walked. The hand-over at the edge of the
+  detailed area (lumps beside real trees) is step 3's job and is
+  plainly visible from above.
+- Step 2 as built: only seed 7 pine country; the marsh region and
+  denser forest (where thinning would run) were not looked at.
