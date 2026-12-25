@@ -149,6 +149,46 @@ _statua (
     redde statua_structor_finire(s);
 }
 
+/* forma longinqua: muri omnes in statua una, materia una longinqua.
+ * NIHIL si nihil stat (non error) */
+interior Statua*
+_statua_longinqua (
+                            Piscina* piscina,
+    constans CastellaTerraPraecepta* praecepta,
+                          Castellum* c)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+            Statua* statua;
+               s32  materia;
+               s32  i;
+               i32  k;
+
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    materia = castella_statua_materia_longinqua(s, praecepta->lapis,
+        praecepta->texturae);
+    si (materia < ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    per (i = ZEPHYRUM; i < c->opera_numerus; i++)
+    {
+        si (!castella_statua_murum_longinquum_addere(s, materia,
+            c->opera[i].murus, NIHIL))
+        {
+            redde NIHIL;
+        }
+    }
+    statua = statua_structor_finire(s);
+    per (k = ZEPHYRUM; statua && k < statua->materiarum; k++)
+    {
+        statua->materiae[k].longinqua = VERUM;
+    }
+    redde statua;
+}
+
 f32
 castella_terra_extremum (
     constans Castellum* castellum)
@@ -253,6 +293,13 @@ castella_terra_struere (
     t->basis     = basis;
     t->locatio = stereometria_translatio(stereometria_vector(x,
         t->basis, z));
+    si (praecepta->longinqua)
+    {
+        t->numerus              = I;
+        t->picturae[ZEPHYRUM]   = _statua_longinqua(piscina, praecepta,
+            t->castellum);
+        redde t;
+    }
     per (i = ZEPHYRUM; i < t->numerus; i++)
     {
         t->picturae[i]  = _statua(piscina, praecepta, t->castellum, i,

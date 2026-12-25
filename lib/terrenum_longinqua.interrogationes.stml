@@ -93,5 +93,17 @@
       with foraminis_ora set to a band width. The band sweeps over
       a new row of tiles instead of the row appearing whole.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get castle hills (laid landforms) into the far ground?
+    <responsum symbolum="terrenum_longinqua_formas_ponere">The far
+      store ignores the landforms in the region you created it
+      with. Give it its own list with
+      terrenum_longinqua_formas_ponere (up to 48); each tile's job
+      takes the ones that touch its square. Tiles touched by a
+      landform that was added or removed are dropped and built
+      again, so pass the list before the tiles come into range if
+      you can. A landform's data must stay alive until no far job
+      can still be reading it.</responsum>
+  </interrogatio>
 
 </interrogationes>

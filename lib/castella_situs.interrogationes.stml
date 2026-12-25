@@ -30,5 +30,26 @@
       match is under the threshold (CastellaSitusPraecepta.limen). A
       flat plain scores 1.0 for every kind and gets nothing.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show castles that are too far away to build in full?
+    <responsum symbolum="CastellaSitusStatuaePraecepta">Make a
+      second index with a wide fenestra (up to
+      CASTELLA_SITUS_FENESTRA_MAXIMA) and novae_maximae I, so one
+      new cell is searched per call of
+      castella_situs_index_curare. Call
+      castella_situs_index_statuas_parare with longinqua VERUM:
+      each site then gets one plain model of its walls (flat
+      colour, far material) instead of the full walls, plants and
+      walk surface. castella_situs_index_formas_omnes gives all
+      its landforms for the far ground.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does castella_situs_index_absentes tell me?
+    <responsum symbolum="castella_situs_index_absentes">How many
+      cells of the window the last curare call left unloaded,
+      because of novae_maximae or because every slot was taken.
+      Zero means the index is complete for that point.</responsum>
+  </interrogatio>
 
 </interrogationes>

@@ -462,6 +462,258 @@ _in_muro (
     redde _punctum(x + n_x * q, y, z + n_z * q);
 }
 
+
+/* ==================================================
+ * Murus longinquus
+ * ================================================== */
+
+/* umbra coloris medii: iuncturae et umbrae cellularum */
+#define UMBRA_LONGINQUA   0.82
+/* columna quae humum tangit tantum infra eam mergitur (terra
+ * longinqua demissa et rudis est) */
+#define MERSIO_LONGINQUA  3.0
+/* loci plurimi in columna una iuncti */
+#define IUNCTI_LONGINQUI  VIII
+/* spatia stantia plurima in loco uno (murus, limen superum, pars
+ * super fenestram) */
+#define SPATIA_LONGINQUA  III
+
+/* punctum ad s viae TOTIUS; q: 0 facies exterior, I interior */
+interior Punctum
+_in_via_tota (
+    constans Murus* m,
+               f64  s,
+               f64  q,
+               f64  y)
+{
+          constans MuriVia* via  = m->via;
+    constans MuriSegmentum* g    = &via->segmenta[via->numerus - I];
+                       f64  w    = s;
+                       f64  x;
+                       f64  z;
+                       f64  n_x;
+                       f64  n_z;
+                       s32  j;
+
+    si (m->clausus)
+    {
+        w = fmod(s, via->summa);
+        si (w < 0.0)
+        {
+            w += via->summa;
+        }
+    }
+    per (j = ZEPHYRUM; j < via->numerus; j++)
+    {
+        si (w < via->segmenta[j].s1 - 1e-6)
+        {
+            g = &via->segmenta[j];
+            frange;
+        }
+    }
+    w -= g->s0;
+    si (w > g->s1 - g->s0)
+    {
+        w = g->s1 - g->s0;
+    }
+    si (w < 0.0)
+    {
+        w = 0.0;
+    }
+    muri_in_via(g, w, &x, &z, &n_x, &n_z);
+    redde _punctum(x + n_x * q * g->crassitudo, y,
+        z + n_z * q * g->crassitudo);
+}
+
+/* SPATIA stantia loci k: series cellularum continuarum [imum,
+ * summum), ab imo. Spatium totum sub humo (sepultum) omittitur;
+ * plura quam SPATIA_LONGINQUA in ultimum iunguntur. Redde: numerus */
+interior s32
+_columnae_spatia (
+    constans Murus* m,
+               s32  k,
+               s32* initia,
+               s32* summa)
+{
+    s32 humus    = m->locus[ZEPHYRUM][k].humus;
+    s32 numerus  = ZEPHYRUM;
+    b32 apertum  = FALSUM;
+    s32 initium  = ZEPHYRUM;
+    s32 h;
+    s32 d;
+
+    per (h = ZEPHYRUM; h <= m->ordines; h++)
+    {
+        b32 stat = FALSUM;
+
+        per (d = ZEPHYRUM; h < m->ordines && d < MURI_STRATA; d++)
+        {
+            si (_solida(m, h, k, d))
+            {
+                stat = VERUM;
+                frange;
+            }
+        }
+        si (stat && !apertum)
+        {
+            apertum = VERUM;
+            initium = h;
+        }
+        alioquin si (!stat && apertum)
+        {
+            apertum = FALSUM;
+            si (h <= humus)
+            {
+                perge;      /* sepultum */
+            }
+            si (numerus < SPATIA_LONGINQUA)
+            {
+                initia[numerus]  = initium;
+                summa[numerus]   = h;
+                numerus++;
+            }
+            alioquin
+            {
+                summa[numerus - I] = h;
+            }
+        }
+    }
+    redde numerus;
+}
+
+s32
+castella_statua_materia_longinqua (
+              StatuaStructor* structor,
+                         s32  lapis,
+    constans CastellaMateria* texturae)
+{
+    f64 color[III];
+    s32 u;
+
+    si (!structor || lapis < ZEPHYRUM || lapis >= CASTELLA_LAPIDES)
+    {
+        redde -I;
+    }
+    per (u = ZEPHYRUM; u < III; u++)
+    {
+        color[u] = COLORES[lapis][ZEPHYRUM][u];
+        si (   texturae && texturae->petra
+            && lapis == CASTELLA_LAPIS_GRANITUM)
+        {
+            color[u] = (f64)texturae->medius[u] / 255.0;
+        }
+    }
+    redde _materia(structor, -I, color, UMBRA_LONGINQUA);
+}
+
+b32
+castella_statua_murum_longinquum_addere (
+    StatuaStructor* structor,
+               s32  materia,
+    constans Murus* murus,
+               i32* facies)
+{
+    constans Murus* m = murus;
+               s32  k = ZEPHYRUM;
+
+    si (!structor || !m || !m->via || materia < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    dum (k < m->loci)
+    {
+        constans MuriLocus* p = &m->locus[ZEPHYRUM][k];
+                       s32  initia[SPATIA_LONGINQUA];
+                       s32  summa[SPATIA_LONGINQUA];
+                       s32  spatia  = _columnae_spatia(m, k, initia,
+                           summa);
+                       s32 finis   = k + I;
+                       s32 q;
+                       f64 s0;
+                       f64 s1;
+
+        si (spatia == ZEPHYRUM)
+        {
+            k++;
+            perge;
+        }
+        si (!m->via->segmenta[p->segmentum].arcus)
+        {
+            dum (finis < m->loci && finis - k < IUNCTI_LONGINQUI)
+            {
+                s32 initia_altera[SPATIA_LONGINQUA];
+                s32 fines_alteri[SPATIA_LONGINQUA];
+                b32 eadem;
+
+                si (   m->locus[ZEPHYRUM][finis].segmentum
+                    != p->segmentum
+                    || _columnae_spatia(m, finis, initia_altera,
+                        fines_alteri) != spatia)
+                {
+                    frange;
+                }
+                eadem = VERUM;
+                per (q = ZEPHYRUM; q < spatia; q++)
+                {
+                    si (   initia_altera[q] != initia[q]
+                        || fines_alteri[q]  != summa[q])
+                    {
+                        eadem = FALSUM;
+                    }
+                }
+                si (!eadem)
+                {
+                    frange;
+                }
+                finis++;
+            }
+        }
+        s0 = (f64)k * m->passus;
+        s1 = (f64)finis * m->passus;
+        per (q = ZEPHYRUM; q < spatia; q++)
+        {
+                b32 pes = initia[q] <= p->humus + I;
+                f64 y0  = (f64)(m->basis + initia[q])
+                    - (pes ? MERSIO_LONGINQUA : 0.0);
+                f64 y1 = (f64)(m->basis + summa[q]);
+            Punctum o0 = _in_via_tota(m, s0, 0.0, y0);
+            Punctum o1 = _in_via_tota(m, s1, 0.0, y0);
+            Punctum i0 = _in_via_tota(m, s0, 1.0, y0);
+            Punctum i1 = _in_via_tota(m, s1, 1.0, y0);
+            Punctum a0 = _punctum(o0.x, y1, o0.z);
+            Punctum a1 = _punctum(o1.x, y1, o1.z);
+            Punctum b0 = _punctum(i0.x, y1, i0.z);
+            Punctum b1 = _punctum(i1.x, y1, i1.z);
+            Punctum intus = _punctum(
+                (o0.x + o1.x + i0.x + i1.x) / 4.0, (y0 + y1) / 2.0,
+                (o0.z + o1.z + i0.z + i1.z) / 4.0);
+
+            _quadratum(structor, materia, o0, o1, a1, a0, intus, NIHIL);
+            _quadratum(structor, materia, i0, i1, b1, b0, intus, NIHIL);
+            _quadratum(structor, materia, a0, a1, b1, b0, intus, NIHIL);
+            _quadratum(structor, materia, o0, i0, b0, a0, intus, NIHIL);
+            _quadratum(structor, materia, o1, i1, b1, a1, intus, NIHIL);
+            si (facies)
+            {
+                *facies += V;
+            }
+            si (!pes)
+            {
+                /* limen superum, murus super fenestram: subtus
+                 * quoque videtur */
+                _quadratum(structor, materia, o0, o1, i1, i0, intus,
+                    NIHIL);
+                si (facies)
+                {
+                    *facies += I;
+                }
+            }
+        }
+        k = finis;
+    }
+    redde VERUM;
+}
+
 /* GRESSUS (castella-spec C21): humus in loco k per tres ordines supra
  * se patet (porta, ostium, ruina ad pedem): ibi humus vincit, et
  * quod supra est (arcus, murus super portam) solum pingitur */

@@ -55,6 +55,10 @@ nomen structura {
     /* tegulae operis lapidei omnibus muris communes, aut NIHIL
      * (colores plani). Vivere debent dum statuae vivunt */
     constans CastellaMateria* texturae;
+    /* VERUM: FORMA LONGINQUA sola (longinqua-spec gradus IV) -
+     * pictura UNA omnium murorum (picturae[0], numerus I; materia
+     * eius .longinqua), nulla superficies ambulanda, nulla rudera */
+                          b32 longinqua;
 } CastellaTerraPraecepta;
 
 nomen structura {
@@ -66,7 +70,8 @@ nomen structura {
                    f32  margo;
                    f32  extremum;    /* murus longissime a centro */
     StereometriaMatrix  locatio;     /* statua -> mundus */
-                   s32  numerus;     /* = castellum->opera_numerus */
+                   s32  numerus;     /* = castellum->opera_numerus;
+                                      * forma longinqua: I */
                 Statua* picturae[CASTELLA_OPERA_MAXIMA];
                 Statua* gressus[CASTELLA_OPERA_MAXIMA];
 } CastellaTerra;

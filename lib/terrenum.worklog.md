@@ -861,3 +861,27 @@ with the band on or off (no measurable cost).
 Seen in pictures: lake beds in the band show a fine stipple through
 the water (near bed and the far bed one unit lower alternate per
 pixel). Fine at range under the depth blur; visible in a 3x crop.
+
+
+## 2026-12-25 — far castles, far view step 4
+
+Far tiles now take laid landforms, but not from the region they were
+created with (still zeroed): `terrenum_longinqua_formas_ponere` keeps
+its own list of up to 48 and each job copies the ones whose square
+(radius plus margin) touches the tile into its region copy, at most
+eight. Changing the list drops exactly the tiles a new or removed
+landform touches (live or pending); equality is by function, data
+pointer, centre, radius, margin, base and yard age, so a site whose
+cell was reloaded counts as changed and its tiles rebuild once.
+
+Lifetime: a job holds the landform's data pointer (the castle plan).
+`opifices_abicere` on a running job does not stop it at once, so
+`pendentes == 0` in the far store is not enough to free a plan. The
+walker frees dismissed far sites only when the far store has nothing
+pending AND the shared worker queue has nothing waiting or running.
+
+Cost measured (Windows, seed 7, 60 s at 12 units a second): far
+upkeep 422 ms in total with castles against 291 ms without, worst
+frame 4 ms against 1 ms (one cell searched); the same 374 far tiles
+built in both runs (no rebuilds), no GPU resources left at exit.
+Frames were vsync-bound in these runs (about 16 ms either way).

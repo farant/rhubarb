@@ -639,3 +639,30 @@ aligned to cells or a blend by vertex weights in the shader.
 
 Seen: ring castle, summer close-up at a wall foot, yard in summer and
 winter (moss stays, snow on heaps).
+
+
+## 2026-12-25 — far shape of a castle (far view step 4)
+
+`castella_statua_murum_longinquum_addere` draws a wall as boxes: for
+each locus, each standing stretch of cells (any layer solid) becomes
+one box through the whole thickness; equal neighbours on a straight
+segment are joined, up to eight. First version took one box from the
+lowest to the highest standing cell and FILLED THE GATE: buried
+footing cells (MURI_SEPULTA) count as standing, so the lowest cell
+was always under ground. Fix: stretches, with any stretch wholly
+below the locus's first course above ground left out. A stretch that
+does not start at the ground gets an underside (lintel).
+
+Odd courses are indexed like even ones (no half-cell shift): the far
+skyline can be up to three courses high over half a cell. The test
+allows exactly that.
+
+The site index grew for this: 64 slots (was 16), window up to 1,280
+units (was under half a cell), `novae_maximae` (new cells per curare
+call), `castella_situs_index_absentes`, `..._formas_omnes`, and
+`CastellaSitusStatuaePraecepta.longinqua` (job builds the plain model
+only: no walk surface, plants or birches). The near index is
+unchanged in behaviour (window 200).
+
+Not covered by a test: more than three standing stretches in one
+column (windows one above another) being joined into the last.

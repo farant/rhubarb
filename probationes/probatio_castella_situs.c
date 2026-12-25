@@ -17,7 +17,9 @@
 #include "piscina.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
+#include "statua_structor.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define CAMPUS  V    /* cellae -V .. IV utroque axe */
@@ -944,6 +946,439 @@ _sectio_index_statuae (
     CREDO_AEQUALIS_S32(castella_situs_index_pendentia(unus), ZEPHYRUM);
 }
 
+/* limites verticum statuae (in spatio suo) */
+interior vacuum
+_limites (
+    constans Statua* statua,
+                f32* minima,
+                f32* maxima)
+{
+    i32 k;
+    s32 u;
+
+    per (k = ZEPHYRUM; k < statua->verticum; k++)
+    {
+        per (u = ZEPHYRUM; u < III; u++)
+        {
+            f32 v = statua->positiones[k * III + (i32)u];
+
+            si (k == ZEPHYRUM || v < minima[u])
+            {
+                minima[u] = v;
+            }
+            si (k == ZEPHYRUM || v > maxima[u])
+            {
+                maxima[u] = v;
+            }
+        }
+    }
+}
+
+/* FORMA LONGINQUA (longinqua-spec gradus IV): statua una, materia
+ * longinqua, intra limites murorum verorum, summum idem, multo
+ * pauciora triangula */
+interior vacuum
+_sectio_longinqua (
+    CredoContextus* c)
+{
+                    TerrenumRegio r = terrenum_regio(VII,
+                        TERRENUM_PLAGA_PINETUM);
+    CastellaSitusStatuaePraecepta p = _statuarum_praecepta();
+    CastellaSitusStatuaePraecepta q = _statuarum_praecepta();
+                              s32 k;
+                              s32 genera = ZEPHYRUM;
+
+    q.longinqua = VERUM;
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+               CastellaSitus  s;
+        CastellaSitusStatuae* a;
+        CastellaSitusStatuae* b;
+        CastellaSitusStatuae* iterum;
+                         f32  vera_min[III];
+                         f32  vera_max[III];
+                         f32  longe_min[III];
+                         f32  longe_max[III];
+                         b32  prima           = VERUM;
+              memoriae_index  vera_triangula  = ZEPHYRUM;
+                         s32  i;
+                         s32  u;
+                         i32  m;
+
+        si (!_cellam_cum_situ(&r, NIHIL, k, &s))
+        {
+            frange;
+        }
+        genera  |= I << s.genus;
+        a       = castella_situs_statuas_struere(c->piscina, &s, &p);
+        b       = castella_situs_statuas_struere(c->piscina, &s, &q);
+        CREDO_NECESSE_NON_NIHIL(a);
+        CREDO_NECESSE_NON_NIHIL(b);
+        CREDO_AEQUALIS_S32(b->numerus, I);
+        CREDO_AEQUALIS_S32(b->muri, I);
+        CREDO_AEQUALIS_S32(b->arborum_numerus, ZEPHYRUM);
+        CREDO_NIHIL(b->gressus[ZEPHYRUM]);
+        CREDO_NECESSE_NON_NIHIL(b->picturae[ZEPHYRUM]);
+        CREDO_NON_NIHIL(b->matrices[ZEPHYRUM]);
+        CREDO_NON_NIHIL(b->sphaerae[ZEPHYRUM]);
+        CREDO_VERUM(memcmp(&a->locatio, &b->locatio,
+            magnitudo(a->locatio)) == ZEPHYRUM);
+        CREDO_AEQUALIS_I32(b->picturae[ZEPHYRUM]->materiarum, I);
+        per (m = ZEPHYRUM; m < b->picturae[ZEPHYRUM]->materiarum; m++)
+        {
+            CREDO_VERUM(b->picturae[ZEPHYRUM]->materiae[m].longinqua);
+            CREDO_VERUM(b->picturae[ZEPHYRUM]->materiae[m].textura
+                < ZEPHYRUM);
+        }
+        /* statuae verae longinquae NON sunt */
+        per (i = ZEPHYRUM; i < a->muri; i++)
+        {
+            f32 minima[III];
+            f32 maxima[III];
+
+            si (!a->picturae[i])
+            {
+                perge;
+            }
+            CREDO_FALSUM(a->picturae[i]->materiae[ZEPHYRUM].longinqua);
+            vera_triangula += a->picturae[i]->indicum / III;
+            _limites(a->picturae[i], minima, maxima);
+            per (u = ZEPHYRUM; u < III; u++)
+            {
+                si (prima || minima[u] < vera_min[u])
+                {
+                    vera_min[u] = minima[u];
+                }
+                si (prima || maxima[u] > vera_max[u])
+                {
+                    vera_max[u] = maxima[u];
+                }
+            }
+            prima = FALSUM;
+        }
+        _limites(b->picturae[ZEPHYRUM], longe_min, longe_max);
+        /* summum idem (cellula integra: nulla fractura in forma
+         * simplici, ergo usque ad unum ordinem altior) */
+        CREDO_VERUM(longe_max[I] >= vera_max[I] - 0.01f);
+        CREDO_VERUM(longe_max[I] <= vera_max[I] + 1.01f);
+        /* in plano intra muros veros (rudera eorum latius iacent) */
+        CREDO_VERUM(longe_min[ZEPHYRUM] >= vera_min[ZEPHYRUM] - 0.5f);
+        CREDO_VERUM(longe_max[ZEPHYRUM] <= vera_max[ZEPHYRUM] + 0.5f);
+        CREDO_VERUM(longe_min[II] >= vera_min[II] - 0.5f);
+        CREDO_VERUM(longe_max[II] <= vera_max[II] + 0.5f);
+        /* et fere tam lata */
+        CREDO_VERUM(longe_max[ZEPHYRUM] - longe_min[ZEPHYRUM]
+            > (vera_max[ZEPHYRUM] - vera_min[ZEPHYRUM]) * 0.25f);
+        /* pes mergitur, sed non profunde */
+        CREDO_VERUM(longe_min[I] > vera_min[I] - 6.0f);
+        /* LINEA SUMMA: quisque vertex summus formae simplicis
+         * verticem muri veri prope se habet (sesquicellula: ordines
+         * impares dimidia cellula moventur, et forma simplex locum
+         * totum implet), non plus quam tribus ordinibus infra nec
+         * supra */
+        {
+            constans Statua* f     = b->picturae[ZEPHYRUM];
+                        i32  nudi  = ZEPHYRUM;
+                        i32  j;
+
+            per (j = ZEPHYRUM; j < f->verticum; j++)
+            {
+                f32 x       = f->positiones[j * III];
+                f32 y       = f->positiones[j * III + I];
+                f32 z       = f->positiones[j * III + II];
+                b32 summus  = VERUM;
+                b32 tectus  = FALSUM;
+                i32 w;
+
+                per (w = ZEPHYRUM; w < f->verticum && summus; w++)
+                {
+                    si (   f->positiones[w * III]      == x
+                        && f->positiones[w * III + II] == z
+                        && f->positiones[w * III + I] > y)
+                    {
+                        summus = FALSUM;
+                    }
+                }
+                si (!summus)
+                {
+                    perge;
+                }
+                per (i = ZEPHYRUM; i < a->muri && !tectus; i++)
+                {
+                    constans Statua* v = a->picturae[i];
+
+                    per (w = ZEPHYRUM; v && w < v->verticum; w++)
+                    {
+                        f32 d_x = v->positiones[w * III] - x;
+                        f32 d_y = v->positiones[w * III + I] - y;
+                        f32 d_z = v->positiones[w * III + II] - z;
+
+                        si (   d_x * d_x + d_z * d_z < 3.6f * 3.6f
+                            && d_y > -3.2f && d_y < 0.01f)
+                        {
+                            tectus = VERUM;
+                            frange;
+                        }
+                    }
+                }
+                si (!tectus)
+                {
+                    nudi++;
+                }
+            }
+            CREDO_AEQUALIS_I32(nudi, ZEPHYRUM);
+        }
+        /* multo levior */
+        CREDO_VERUM((memoriae_index)(b->picturae[ZEPHYRUM]->indicum
+            / III) * VI < vera_triangula);
+        CREDO_MAIOR_I32(b->picturae[ZEPHYRUM]->indicum, XXXVI);
+        /* PURA */
+        iterum = castella_situs_statuas_struere(c->piscina, &s, &q);
+        CREDO_NECESSE_NON_NIHIL(iterum);
+        CREDO_VERUM(_statuae_eaedem(b, iterum));
+        imprimere("  situs %d genus %d aetas %d: vera %lu triangula,"
+            " longinqua %u; y %.1f .. %.1f contra %.1f .. %.1f\n",
+            k, s.genus, s.aetas, (insignatus longus)vera_triangula,
+            (insignatus integer)(b->picturae[ZEPHYRUM]->indicum / III),
+            (f64)longe_min[I], (f64)longe_max[I], (f64)vera_min[I],
+            (f64)vera_max[I]);
+    }
+    CREDO_MAIOR_S32(k, V);
+
+    CREDO_GRADUS("porta patet: limen superum super vacuum pendet");
+    {
+        CastellaPraecepta  cp = castella_praecepta_ordinaria();
+                Castellum* castellum;
+           StatuaStructor* structor = statua_structor_creare(
+               c->piscina);
+                   Statua* f;
+                      s32  materia;
+                      i32  facies  = ZEPHYRUM;
+                      i32  supra   = ZEPHYRUM;
+                      f32  imum    = 0.0f;
+                      f32  summum  = 0.0f;
+                      f32  humus;
+                      i32  j;
+                      s32  i;
+
+        cp.genus   = CASTELLA_ANULUS;
+        cp.semen   = VII;
+        castellum  = castella_struere(c->piscina, &cp);
+        CREDO_NECESSE_NON_NIHIL(castellum);
+        CREDO_NECESSE_NON_NIHIL(structor);
+        CREDO_NECESSE(castellum->porta);
+        materia = castella_statua_materia_longinqua(structor,
+            CASTELLA_LAPIS_GRANITUM, NIHIL);
+        CREDO_VERUM(materia >= ZEPHYRUM);
+        CREDO_AEQUALIS_S32(castella_statua_materia_longinqua(NIHIL,
+            CASTELLA_LAPIS_GRANITUM, NIHIL), -I);
+        CREDO_AEQUALIS_S32(castella_statua_materia_longinqua(structor,
+            CASTELLA_LAPIDES, NIHIL), -I);
+        CREDO_FALSUM(castella_statua_murum_longinquum_addere(NIHIL,
+            materia, castellum->opera[ZEPHYRUM].murus, NIHIL));
+        CREDO_FALSUM(castella_statua_murum_longinquum_addere(structor,
+            materia, NIHIL, NIHIL));
+        CREDO_FALSUM(castella_statua_murum_longinquum_addere(structor,
+            -I, castellum->opera[ZEPHYRUM].murus, NIHIL));
+        per (i = ZEPHYRUM; i < castellum->opera_numerus; i++)
+        {
+            CREDO_VERUM(castella_statua_murum_longinquum_addere(
+                structor, materia, castellum->opera[i].murus, &facies));
+        }
+        f = statua_structor_finire(structor);
+        CREDO_NECESSE_NON_NIHIL(f);
+        /* quadratum quodque duo triangula */
+        CREDO_AEQUALIS_I32(f->indicum, facies * VI);
+        humus = (f32)castella_altitudo(&castellum->solum,
+            castellum->porta_x, castellum->porta_z);
+        /* triangula iacentia quae in plano medium portae tenent:
+         * summum liminis superi et SUBTUS eius */
+        per (j = ZEPHYRUM; j + II < f->indicum; j += III)
+        {
+            constans f32* p0 = &f->positiones[f->indices[j] * III];
+            constans f32* p1 = &f->positiones[f->indices[j + I] * III];
+            constans f32* p2 = &f->positiones[f->indices[j + II] * III];
+                     f32  g_x = (f32)castellum->porta_x;
+                     f32  g_z = (f32)castellum->porta_z;
+                     f32  area = (p1[ZEPHYRUM] - p0[ZEPHYRUM])
+                         * (p2[II] - p0[II])
+                         - (p2[ZEPHYRUM] - p0[ZEPHYRUM])
+                         * (p1[II] - p0[II]);
+                     f32 u;
+                     f32 v;
+
+            si (area > -0.01f && area < 0.01f)
+            {
+                perge;      /* facies erecta */
+            }
+            u = ((g_x - p0[ZEPHYRUM]) * (p2[II] - p0[II])
+                - (p2[ZEPHYRUM] - p0[ZEPHYRUM]) * (g_z - p0[II]))
+                    / area;
+            v = ((p1[ZEPHYRUM] - p0[ZEPHYRUM]) * (g_z - p0[II])
+                - (g_x - p0[ZEPHYRUM]) * (p1[II] - p0[II])) / area;
+            si (u < 0.0f || v < 0.0f || u + v > 1.0f)
+            {
+                perge;
+            }
+            si (supra == ZEPHYRUM || p0[I] < imum)
+            {
+                imum = p0[I];
+            }
+            si (supra == ZEPHYRUM || p0[I] > summum)
+            {
+                summum = p0[I];
+            }
+            supra++;
+        }
+        /* arcus adest (murus integer): summum et subtus, et sub eo
+         * patet */
+        CREDO_MAIOR_I32(supra, I);
+        CREDO_VERUM(summum > imum + 0.9f);
+        CREDO_VERUM(imum > humus + 1.5f);
+    }
+    /* genera plura quam duo visa */
+    CREDO_VERUM((genera & (genera - I)) != ZEPHYRUM);
+}
+
+/* INDEX LONGINQUUS: fenestra lata, cella una nova per vocatum,
+ * formae omnes, formae simplices per opera */
+interior vacuum
+_sectio_index_longinquus (
+    CredoContextus* c)
+{
+                    TerrenumRegio r = terrenum_regio(VII,
+                        TERRENUM_PLAGA_PINETUM);
+           CastellaSitusPraecepta p
+               = castella_situs_praecepta_ordinaria();
+    CastellaSitusStatuaePraecepta  sp = _statuarum_praecepta();
+               CastellaSitusIndex* lentus;
+               CastellaSitusIndex* celer;
+               CastellaSitusIndex* nimius;
+               CastellaSitusIndex* solitus;
+                    TerrenumForma  formae[CASTELLA_SITUS_LOCI];
+                              s32  vocatus  = ZEPHYRUM;
+                              s32  situs    = ZEPHYRUM;
+                              s32  a;
+                              s32  b;
+                              s32  k;
+                              s32  n;
+
+    CREDO_VERUM(p.novae_maximae == ZEPHYRUM);
+    /* cellae -III .. II utroque axe: XXXVI */
+    per (b = -III; b <= II; b++)
+    {
+        per (a = -III; a <= II; a++)
+        {
+            CastellaSitusLocus l;
+
+            si (castella_situs_struere(c->piscina, &r, NIHIL, a, b, &l))
+            {
+                situs++;
+            }
+        }
+    }
+    CREDO_MAIOR_S32(situs, III);
+
+    CREDO_GRADUS("cella una per vocatum; absentes ad nullum");
+    p.fenestra       = 1216.0f;
+    p.novae_maximae  = I;
+    lentus           = castella_situs_index_creare(c->piscina, &r, &p);
+    CREDO_NECESSE_NON_NIHIL(lentus);
+    CREDO_AEQUALIS_S32(castella_situs_index_absentes(lentus), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(castella_situs_index_absentes(NIHIL), ZEPHYRUM);
+    fac
+    {
+        s32 ante = castella_situs_index_numerus(lentus);
+
+        (vacuum)castella_situs_index_curare(lentus, 0.0f, 0.0f, 0.0f,
+            0.0f);
+        vocatus++;
+        /* non plus quam situs unus novus per vocatum */
+        CREDO_VERUM(castella_situs_index_numerus(lentus) <= ante + I);
+    }
+    dum (castella_situs_index_absentes(lentus) > ZEPHYRUM
+        && vocatus < C);
+    CREDO_AEQUALIS_S32(vocatus, XXXVI);
+    CREDO_AEQUALIS_S32(castella_situs_index_numerus(lentus), situs);
+    /* nihil amplius mutatur */
+    CREDO_FALSUM(castella_situs_index_curare(lentus, 0.0f, 0.0f, 0.0f,
+        0.0f));
+    CREDO_AEQUALIS_S32(castella_situs_index_absentes(lentus), ZEPHYRUM);
+
+    CREDO_GRADUS("sine limite: omnes statim, eidem situs");
+    p.novae_maximae  = -V;
+    celer            = castella_situs_index_creare(c->piscina, &r, &p);
+    CREDO_NECESSE_NON_NIHIL(celer);
+    CREDO_VERUM(castella_situs_index_curare(celer, 0.0f, 0.0f, 0.0f,
+        0.0f));
+    CREDO_AEQUALIS_S32(castella_situs_index_absentes(celer), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(castella_situs_index_numerus(celer), situs);
+
+    CREDO_GRADUS("formae omnes");
+    n = castella_situs_index_formas_omnes(lentus, formae,
+        CASTELLA_SITUS_LOCI);
+    CREDO_AEQUALIS_S32(n, situs);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans CastellaSitusLocus* l = castella_situs_index_locus(
+            lentus, k);
+
+        CREDO_VERUM(formae[k].altitudo != NIHIL);
+        CREDO_VERUM(formae[k].x == l->situs.x
+            && formae[k].z == l->situs.z);
+        CREDO_VERUM(formae[k].x >= -1536.0f && formae[k].x < 1536.0f);
+    }
+    CREDO_AEQUALIS_S32(castella_situs_index_formas_omnes(lentus,
+        formae, II), II);
+    CREDO_AEQUALIS_S32(castella_situs_index_formas_omnes(lentus, NIHIL,
+        II), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(castella_situs_index_formas_omnes(NIHIL, formae,
+        II), ZEPHYRUM);
+
+    CREDO_GRADUS("fenestra nimia: ordinaria");
+    p.fenestra       = CASTELLA_SITUS_FENESTRA_MAXIMA + 1.0f;
+    p.novae_maximae  = ZEPHYRUM;
+    nimius           = castella_situs_index_creare(c->piscina, &r, &p);
+    solitus  = castella_situs_index_creare(c->piscina, &r,
+        NIHIL);
+    CREDO_NECESSE_NON_NIHIL(nimius);
+    CREDO_NECESSE_NON_NIHIL(solitus);
+    (vacuum)castella_situs_index_curare(nimius, 0.0f, 0.0f, 0.0f, 0.0f);
+    (vacuum)castella_situs_index_curare(solitus, 0.0f, 0.0f,
+        0.0f, 0.0f);
+    CREDO_AEQUALIS_S32(castella_situs_index_numerus(nimius),
+        castella_situs_index_numerus(solitus));
+    CREDO_VERUM(castella_situs_index_numerus(nimius) < situs);
+
+    CREDO_GRADUS("formae simplices per opera indicis");
+    sp.longinqua = VERUM;
+    CREDO_VERUM(castella_situs_index_statuas_parare(celer, &sp,
+        ZEPHYRUM, c->piscina));
+    /* cellae iam oneratae opus in curare proximo accipiunt */
+    (vacuum)castella_situs_index_curare(celer, 0.0f, 0.0f, 0.0f, 0.0f);
+    (vacuum)castella_situs_index_metere(celer);
+    CREDO_AEQUALIS_S32(castella_situs_index_pendentia(celer), ZEPHYRUM);
+    per (k = ZEPHYRUM; k < situs; k++)
+    {
+        constans CastellaSitusLocus* l = castella_situs_index_locus(
+            celer, k);
+
+        CREDO_NECESSE_NON_NIHIL(l);
+        CREDO_NECESSE_NON_NIHIL(l->statuae);
+        CREDO_AEQUALIS_S32(l->statuae->numerus, I);
+        si (l->statuae->picturae[ZEPHYRUM])
+        {
+            CREDO_VERUM(l->statuae->picturae[ZEPHYRUM]
+                ->materiae[ZEPHYRUM].longinqua);
+        }
+    }
+
+    castella_situs_index_destruere(lentus);
+    castella_situs_index_destruere(celer);
+    castella_situs_index_destruere(nimius);
+    castella_situs_index_destruere(solitus);
+}
+
 interior vacuum
 _sectio_opera_mutare (
     CredoContextus* c)
@@ -1052,6 +1487,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "index_statuae", _sectio_index_statuae, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "longinqua", _sectio_longinqua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "index_longinquus", _sectio_index_longinquus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "opera_mutare", _sectio_opera_mutare, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

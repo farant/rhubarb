@@ -261,6 +261,7 @@
 #define ACERUM_AETATES       VIII   /* per gradum aperturae */
 #define ACERUM_GRADUS        II     /* silvae, campi */
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
+                              + CASTELLA_SITUS_LOCI \
                               + SAXA_LOCATA_MAXIMA \
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA \
@@ -448,6 +449,13 @@ nomen structura {
      * prope ambulantem; formae humi eorum in omnes regiones
      * transcribuntur (tesserae, oves, sonus) */
      CastellaSitusIndex* situs;
+    /* SITUS LONGINQUI (longinqua-spec gradus IV): index latior;
+     * colles eorum in terram longinquam eunt, et quisque formam
+     * simplicem murorum habet quae procul pingitur */
+          CastellaSitusIndex* situs_longe;
+    constans CastellaMateria* situs_texturae;  /* aut NIHIL */
+                         i32  situs_longe_onusti;  /* mutationes */
+                         i32  situs_longe_deleti;  /* cellae */
     /* formae betulae luteae grallatoriae in castellis positae:
      * positura et sphaerae per tempus anni, semel paratae */
         constans Statua* situs_betulae[IV][II];
@@ -3395,6 +3403,144 @@ _situs_nuntiare (
     }
 }
 
+/* SITUS LONGINQUI (longinqua-spec gradus IV) */
+
+/* formas positas situum longinquorum terrae longinquae dare */
+interior vacuum
+_situs_longe_formas (
+    Cursus* cursus)
+{
+    TerrenumForma formae[TERRENUM_LONGINQUA_FORMAE];
+              s32 n = castella_situs_index_formas_omnes(
+                  cursus->situs_longe, formae,
+                  TERRENUM_LONGINQUA_FORMAE);
+
+    terrenum_longinqua_formas_ponere(cursus->longinqua, formae,
+        (i32)n);
+}
+
+/* index longinquus: fenestra anulum terrae longinquae et tesseram
+ * unam ultra tenet (colles ANTE tesseras suas noti sint); cella una
+ * nova per quadrum; forma simplex murorum in opere operarii */
+interior vacuum
+_situs_longe_parare (
+                 Cursus* cursus,
+      constans Optiones* optiones,
+ constans TerrenumRegio* regio)
+{
+           CastellaSitusPraecepta lp;
+    CastellaSitusStatuaePraecepta sl;
+                              f32 x = (f32)optiones->initium_x;
+                              f32 z = (f32)optiones->initium_z;
+
+    si (!cursus->situs || !cursus->longinqua)
+    {
+        redde;
+    }
+    lp = castella_situs_praecepta_ordinaria();
+    lp.fenestra = ((f32)optiones->longinqua + 1.5f)
+        * TERRENUM_LONGINQUA_LATUS;
+    si (lp.fenestra > CASTELLA_SITUS_FENESTRA_MAXIMA)
+    {
+        lp.fenestra = CASTELLA_SITUS_FENESTRA_MAXIMA;
+    }
+    lp.novae_maximae = I;
+    cursus->situs_longe = castella_situs_index_creare(cursus->piscina,
+        regio, &lp);
+    si (!cursus->situs_longe)
+    {
+        redde;
+    }
+    memset(&sl, ZEPHYRUM, magnitudo(sl));
+    sl.lapis      = CASTELLA_LAPIS_GRANITUM;
+    sl.rudera     = LV;
+    sl.texturae   = cursus->situs_texturae;
+    sl.longinqua  = VERUM;
+    (vacuum)castella_situs_index_statuas_parare(cursus->situs_longe,
+        &sl, I, cursus->piscina);
+    castella_situs_index_dimissionem_ponere(cursus->situs_longe,
+        _situs_statua_dimissa, cursus);
+    /* initio cellae omnes statim */
+    fac
+    {
+        (vacuum)castella_situs_index_curare(cursus->situs_longe, x, z,
+            x, z);
+    }
+    dum (castella_situs_index_absentes(cursus->situs_longe)
+        > ZEPHYRUM);
+    _situs_longe_formas(cursus);
+    imprimere("ambulator: castella longinqua: situs %d\n",
+        castella_situs_index_numerus(cursus->situs_longe));
+}
+
+/* quoque quadro: cellae novae (una), formae si mutatae, statuae
+ * finitae; cellae dimissae delentur cum nullum opus terrae
+ * longinquae formam earum tenere potest */
+interior vacuum
+_situs_longe_curare (
+    Cursus* cursus,
+       f32  x,
+       f32  z)
+{
+    TerrenumLonginquaNumeri numeri;
+                        b32 quietum = VERUM;
+
+    si (!cursus->situs_longe)
+    {
+        redde;
+    }
+    si (castella_situs_index_curare(cursus->situs_longe, x, z, x, z))
+    {
+        _situs_longe_formas(cursus);
+        cursus->situs_longe_onusti++;
+    }
+    (vacuum)castella_situs_index_metere(cursus->situs_longe);
+    terrenum_longinqua_numeri(cursus->longinqua, &numeri);
+    si (cursus->opifices)
+    {
+        OpificesNumeri operum;
+
+        /* opus abiectum currens formam adhuc legere potest */
+        opifices_numeri(cursus->opifices, &operum);
+        quietum = operum.exspectantia == ZEPHYRUM
+            && operum.laborantia == ZEPHYRUM;
+    }
+    si (numeri.pendentes == ZEPHYRUM && quietum)
+    {
+        cursus->situs_longe_deleti += (i32)
+            castella_situs_index_purgare(cursus->situs_longe);
+    }
+}
+
+/* formae simplices situum longinquorum ut locatae */
+interior i32
+_situs_longe_locare (
+    constans Cursus* cursus,
+       StatuaLocata* locatae,
+                i32  capacitas)
+{
+    s32 n        = castella_situs_index_numerus(cursus->situs_longe);
+    i32 numerus  = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < n && numerus < capacitas; k++)
+    {
+        constans CastellaSitusStatuae* s = castella_situs_index_locus(
+            cursus->situs_longe, k)->statuae;
+
+        si (!s || s->numerus < I || !s->picturae[ZEPHYRUM])
+        {
+            perge;
+        }
+        locatae[numerus].statua    = s->picturae[ZEPHYRUM];
+        locatae[numerus].matrices  = s->matrices[ZEPHYRUM];
+        locatae[numerus].locatio   = s->locatio;
+        locatae[numerus].sphaerae  = s->sphaerae[ZEPHYRUM];
+        numerus++;
+    }
+    redde numerus;
+}
+
 /* tesserae fenestrae non ultra hoc a puncto (radius V: 192) */
 #define SITUS_PROPE  200.0f
 
@@ -3496,6 +3642,7 @@ _terrenum_parare (
         {
             sp.texturae = &cursus->castelli_materia;
         }
+        cursus->situs_texturae = sp.texturae;
         (vacuum)castella_situs_index_statuas_parare(cursus->situs, &sp,
             I, cursus->piscina);
         castella_situs_index_dimissionem_ponere(cursus->situs,
@@ -3528,6 +3675,7 @@ _terrenum_parare (
             (i32)optiones->longinqua, cursus->piscina);
         terrenum_longinqua_dimissionem_ponere(cursus->longinqua,
             _tessera_dimissa, cursus);
+        _situs_longe_parare(cursus, optiones, &regio);
     }
     _rupem_parare(cursus);
     _limen_spirare(cursus);
@@ -4671,6 +4819,7 @@ _terrenum_curare (
         f32 meta[IV];
         s64 ms_l;
 
+        _situs_longe_curare(cursus, x, z);
         (vacuum)terrenum_longinqua_curare(cursus->longinqua, x, z);
         memset(meta, ZEPHYRUM, magnitudo(meta));
         si (terrenum_tesserae_quadratum_vivum(cursus->tesserae, x, z,
@@ -4870,6 +5019,19 @@ _terrenum_notare (
             (insignatus longus)cursus->ms_longinquae_maximum);
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
+        si (cursus->situs_longe)
+        {
+            sprintf(linea, "castella longinqua: situs %d, absentes"
+                " %d, opera pendentia %d, cellae onustae %u,"
+                " deletae %u",
+                castella_situs_index_numerus(cursus->situs_longe),
+                castella_situs_index_absentes(cursus->situs_longe),
+                castella_situs_index_pendentia(cursus->situs_longe),
+                (insignatus integer)cursus->situs_longe_onusti,
+                (insignatus integer)cursus->situs_longe_deleti);
+            _notare(cursus, linea);
+            imprimere("ambulator: %s\n", linea);
+        }
     }
     si (cursus->moles_structae > ZEPHYRUM)
     {
@@ -4983,6 +5145,8 @@ _scaenam_pingere (
             cursus->locatae + n, TERRENUM_TESSERAE_OPERA_MAXIMA);
         n += terrenum_longinqua_locatas(cursus->longinqua,
             cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
+        n += _situs_longe_locare(cursus, cursus->locatae + n,
+            CASTELLA_SITUS_LOCI);
 
         per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
         {

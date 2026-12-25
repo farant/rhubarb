@@ -48,8 +48,12 @@
  * quem in terram nudam redit */
 #define CASTELLA_SITUS_ULTRA   12.0f
 #define CASTELLA_SITUS_MARGO   40.0f
-/* loci indicis: cellae prope duo puncta (bis IV) et dimissae */
-#define CASTELLA_SITUS_LOCI    XVI
+/* loci indicis: cellae prope duo puncta et dimissae; index
+ * longinquus (fenestra maxima) sexies sex cellas tenet */
+#define CASTELLA_SITUS_LOCI    LXIV
+/* fenestra indicis maxima (index longinquus: longinqua-spec gradus
+ * IV) */
+#define CASTELLA_SITUS_FENESTRA_MAXIMA  1280.0f
 
 nomen structura {
     f32 pars;          /* 0 .. 1: quota pars cellarum temptetur */
@@ -57,7 +61,14 @@ nomen structura {
     s32 aetas_minima;  /* 0 .. MURI_AETATES */
     s32 aetas_maxima;
     f32 fenestra;      /* index: cellae intra tot unitates a puncto
-                        * (minus quam dimidia cella) */
+                        * (index propinquus: minus quam dimidia
+                        * cella, ne formae regionis plures quam
+                        * TERRENUM_FORMAE_MAXIMAE fiant; non ultra
+                        * CASTELLA_SITUS_FENESTRA_MAXIMA) */
+    s32 novae_maximae; /* index: cellae novae plurimae per vocatum
+                        * curare (0: omnes statim). Ceterae in
+                        * vocatibus sequentibus onerantur
+                        * (castella_situs_index_absentes) */
 } CastellaSitusPraecepta;
 
 nomen structura {
@@ -80,6 +91,10 @@ nomen structura {
                          s32  rudera;    /* 0 .. C */
     constans CastellaMateria* texturae;  /* aut NIHIL; vivant dum
                                           * statuae */
+    /* VERUM: FORMA LONGINQUA sola (castella_terra.h): statua una
+     * (numerus I, muri I), sine superficie ambulanda, sine plantis
+     * et betulis */
+                         b32 longinqua;
 } CastellaSitusStatuaePraecepta;
 
 /* STATUAE situs unius: pro quoque muro pictura et superficies
@@ -215,6 +230,21 @@ castella_situs_index_curare (
                    f32  z,
                    f32  alter_x,
                    f32  alter_z);
+
+/* cellae fenestrae quae in vocatu curare proximo oneratae non sunt
+ * (novae_maximae, aut loci deficiunt) */
+s32
+castella_situs_index_absentes (
+    constans CastellaSitusIndex* index);
+
+/* formae positae situum praesentium OMNIUM (index longinquus: plures
+ * quam regio capit; terrenum_longinqua_formas_ponere).
+ * Redde: numerus scriptarum (non plus quam capacitas) */
+s32
+castella_situs_index_formas_omnes (
+    constans CastellaSitusIndex* index,
+                  TerrenumForma* formae,
+                            s32  capacitas);
 
 /* formas positas situum praesentium in regionem scribere (formae
  * priores regionis tolluntur). Redde: numerus formarum */

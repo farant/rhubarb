@@ -567,7 +567,8 @@ _sectio_quadratum (
 
 
     /* ==================================================
-     * FORMAE POSITAE: copia longinqua eas NON gerit
+     * FORMAE POSITAE: copia longinqua formas REGIONIS non gerit;
+     * suas per terrenum_longinqua_formas_ponere accipit
      * ================================================== */
 
 interior f32
@@ -580,6 +581,33 @@ _tumulus (
     (vacuum)x;
     (vacuum)z;
     redde 90.0f;
+}
+
+/* copiam radii I implere (IX tesserae) et notas omnium miscere */
+interior i32
+_copiam_implere (
+    TerrenumLonginqua* t)
+{
+               StatuaLocata locatae[IX];
+    TerrenumLonginquaNumeri n;
+                        i32 mixta = ZEPHYRUM;
+                        i32 k;
+
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        (vacuum)terrenum_longinqua_curare(t, 64.0f, 64.0f);
+        terrenum_longinqua_numeri(t, &n);
+        si (n.vivae == IX)
+        {
+            frange;
+        }
+    }
+    n.vivae = terrenum_longinqua_locatas(t, locatae, IX);
+    per (k = ZEPHYRUM; k < n.vivae; k++)
+    {
+        mixta ^= _nota(locatae[k].statua);
+    }
+    redde n.vivae == IX ? mixta : ZEPHYRUM;
 }
 
 interior vacuum
@@ -620,6 +648,98 @@ _sectio_formae (
     CREDO_AEQUALIS_I32 (_nota(locata.statua), nota_nudae);
     /* regio vocantis non mutata */
     CREDO_VERUM (formata.formae[ZEPHYRUM].altitudo == _tumulus);
+
+    CREDO_GRADUS ("formas_ponere: tessera tacta sola denuo struitur");
+    {
+        TerrenumLonginquaNumeri n;
+                  TerrenumForma formae[TERRENUM_LONGINQUA_FORMAE + II];
+                            i32 nuda_mixta;
+                            i32 cum_forma;
+                            i32 k;
+
+        nuda_mixta = _copiam_implere(t);
+        CREDO_VERUM (nuda_mixta != ZEPHYRUM);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, IX);
+        /* forma intra tesseram (0, 0): XIV .. CXIV */
+        terrenum_longinqua_formas_ponere(t, formata.formae, I);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, VIII);
+        CREDO_FALSUM (terrenum_longinqua_vivit(t, ZEPHYRUM, ZEPHYRUM));
+        CREDO_VERUM (terrenum_longinqua_vivit(t, I, ZEPHYRUM));
+        CREDO_VERUM (terrenum_longinqua_vivit(t, -I, -I));
+        cum_forma = _copiam_implere(t);
+        CREDO_VERUM (cum_forma != ZEPHYRUM);
+        CREDO_VERUM (cum_forma != nuda_mixta);
+        /* tumulus XC altus in statua est */
+        {
+            StatuaLocata locatae[IX];
+                     b32 altus = FALSUM;
+                     i32 j;
+
+            n.vivae = terrenum_longinqua_locatas(t, locatae, IX);
+            per (k = ZEPHYRUM; k < n.vivae; k++)
+            {
+                constans Statua* s = locatae[k].statua;
+
+                per (j = ZEPHYRUM; j < s->verticum; j++)
+                {
+                    si (s->positiones[j * III + I] > 80.0f)
+                    {
+                        altus = VERUM;
+                    }
+                }
+            }
+            CREDO_VERUM (altus);
+        }
+
+        CREDO_GRADUS ("eaedem formae iterum: nihil dimittitur");
+        terrenum_longinqua_formas_ponere(t, formata.formae, I);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, IX);
+        CREDO_AEQUALIS_I32 (_copiam_implere(t), cum_forma);
+
+        CREDO_GRADUS ("forma in margine duas tesseras tangit");
+        formae[ZEPHYRUM]  = formata.formae[ZEPHYRUM];
+        formae[I]         = formata.formae[ZEPHYRUM];
+        /* centrum in tessera (0, -I); margo solus (I, -I) tangit */
+        formae[I].x       = 110.0f;
+        formae[I].z       = -64.0f;
+        formae[I].radius  = 20.0f;
+        formae[I].margo   = 5.0f;
+        terrenum_longinqua_formas_ponere(t, formae, II);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, VII);
+        CREDO_VERUM (terrenum_longinqua_vivit(t, ZEPHYRUM, ZEPHYRUM));
+        CREDO_FALSUM (terrenum_longinqua_vivit(t, ZEPHYRUM, -I));
+        CREDO_FALSUM (terrenum_longinqua_vivit(t, I, -I));
+        CREDO_VERUM (_copiam_implere(t) != cum_forma);
+
+        CREDO_GRADUS ("formae sublatae: terra nuda redit");
+        terrenum_longinqua_formas_ponere(t, NIHIL, V);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, VI);
+        CREDO_AEQUALIS_I32 (_copiam_implere(t), nuda_mixta);
+
+        CREDO_GRADUS ("nimis multae: supervacuae neglectae; NIHIL");
+        per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_FORMAE + II; k++)
+        {
+            formae[k]    = formata.formae[ZEPHYRUM];
+            /* procul a copia: nulla tessera tangitur */
+            formae[k].x  = 5000.0f + (f32)k * 200.0f;
+        }
+        terrenum_longinqua_formas_ponere(t, formae,
+            TERRENUM_LONGINQUA_FORMAE + II);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, IX);
+        terrenum_longinqua_formas_ponere(NIHIL, formae, I);
+        /* forma sine functione altitudinis nihil tangit */
+        formae[ZEPHYRUM]           = formata.formae[ZEPHYRUM];
+        formae[ZEPHYRUM].altitudo  = NIHIL;
+        terrenum_longinqua_formas_ponere(t, formae, I);
+        terrenum_longinqua_numeri(t, &n);
+        CREDO_AEQUALIS_I32 (n.vivae, IX);
+    }
 
     terrenum_longinqua_destruere(t);
     terrenum_longinqua_destruere(u);

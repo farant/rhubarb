@@ -146,6 +146,38 @@ castella_statua_murum_addere (
                              vacuum* datum,
                 CastellaStatuaSumma* summa);
 
+/*
+ * MURUS LONGINQUUS (longinqua-spec gradus IV): forma simplex muri
+ * ad aetatem suam, procul videnda - pro quoque loco et quoque SPATIO
+ * stanti eius (series cellularum continuarum; quod totum sub humo
+ * iacet omittitur) arca una per crassitudinem totam; loci continui
+ * eorundem spatiorum in cursu recto in unam iunguntur. Linea summa
+ * fracta manet; porta et fenestrae patent (limen superum super
+ * vacuum pendet). Ordines impares dimidia cellula non moventur.
+ * Materia una coloris plani.
+ *
+ * castella_statua_materia_longinqua: color medius lapidis (aut
+ * petrae loci, ut castella_statua_materias_parare). Redde: index
+ * materiae, aut -I.
+ *
+ * castella_statua_murum_longinquum_addere:
+ * @facies: aut NIHIL; quadrata addita ADDUNTUR
+ * Redde: FALSUM si argumentum NIHIL, materia negativa aut murus sine
+ *        via
+ */
+s32
+castella_statua_materia_longinqua (
+              StatuaStructor* structor,
+                         s32  lapis,
+    constans CastellaMateria* texturae);
+
+b32
+castella_statua_murum_longinquum_addere (
+    StatuaStructor* structor,
+               s32  materia,
+    constans Murus* murus,
+               i32* facies);
+
 /* sectio acervi ruderum trans murum in loco uno: septem puncta a
  * pede exteriore (0) per summum muri (III) ad pedem interiorem (VI),
  * in spatio muri. Eadem puncta quibus castella_statua_murum_addere

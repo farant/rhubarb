@@ -206,6 +206,30 @@ Two edges need softening.
   a far tile. Only if step 1's bare cliff colour is not enough;
   judged by picture first.
 
+### As built, 2026-12-25
+
+- **Far castle index.** The walker keeps a second castle site index
+  (`castella_situs`) whose window is the far ring plus one far tile
+  (1,216 units at the default radius); it searches at most one new
+  cell per frame (about 1.4 ms plus the plan), all of them at start.
+- **Hills.** The far store takes the far index's landforms
+  (`terrenum_longinqua_formas_ponere`); each far tile's job gets the
+  ones that touch it. Because the index looks one tile further than
+  the ring, a hill is known before its tiles are built; if it is not
+  (a cannon flight), the touched tiles are dropped and rebuilt.
+- **Walls.** One worker job per far site ages the walls and builds
+  one plain model (`castella_statua_murum_longinquum_addere`): a box
+  per standing stretch of each wall column, runs of equal columns
+  joined, gates and windows left open, one flat colour, 160 to 1,900
+  triangles against 4,000 to 49,000 for the real walls. Its material
+  is far material, so the step 3 band swaps it for the real walls.
+- **Big rock: not built.** In the pictures the bare far ground
+  already shows rock hills as grey slopes; no coarse rock model was
+  added.
+- No rubble heaps, plants or moss on far castles. Odd courses are not
+  shifted half a stone, so the far skyline can stand up to three
+  courses high over half a stone's width.
+
 ## VII. Costs and risks
 
 - **Depth precision.** Not a risk after all: the projection is
@@ -274,3 +298,10 @@ stays at 5 tiles until measured.
   and ground level in summer daylight only, not at night or dusk.
 - Step 2 as built: only seed 7 pine country; the marsh region and
   denser forest (where thinning would run) were not looked at.
+
+- Step 4: far castles were judged in stills from two look-outs
+  (summer and winter), seed 7 pine country only; spur and shore
+  sites were not looked at from afar. Nobody has walked towards a
+  far castle and watched the band swap it.
+- Step 4: windows one above another in one column (more than three
+  standing stretches) are joined; no test covers it.

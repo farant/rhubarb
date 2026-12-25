@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2051 questions in 483 units · quomodo 1088 · quid 294 · possumne 386 · cur 283</p>
+<p class="nota">2054 questions in 483 units · quomodo 1090 · quid 295 · possumne 386 · cur 283</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -75,7 +75,7 @@
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
 <li><a href="#castella_herbae">castella_herbae</a> <span class="nota">7</span></li>
-<li><a href="#castella_situs">castella_situs</a> <span class="nota">3</span></li>
+<li><a href="#castella_situs">castella_situs</a> <span class="nota">5</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -451,7 +451,7 @@
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
 <li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
-<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">9</span></li>
+<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">10</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
 <li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">9</span></li>
@@ -1237,6 +1237,10 @@
 <div class="responsum">keep one CastellaSitusIndex; each frame call castella_situs_index_curare with the player's point (and a second point if chunks load elsewhere). When it returns VERUM, write the landforms into EVERY copy of the region with castella_situs_index_formas and hand them to the chunk store with terrenum_tesserae_formas_ponere. Call castella_situs_index_purgare only while no chunk job is pending.<br><span class="nota">symbolum <code>castella_situs_index_curare</code> <code>castella_situs_index_formas</code> · via <a href="../include/castella_situs.h"><code>include/castella_situs.h</code></a></span></div></li>
 <li id="castella_situs-3"><span class="status">cur</span>why does one cell have a castle and its neighbour none?
 <div class="responsum">the land decides: every kind's landform is compared with the bare ground at 64 spots, and a site is placed only where the best match is under the threshold (CastellaSitusPraecepta.limen). A flat plain scores 1.0 for every kind and gets nothing.<br><span class="nota">symbolum <code>castella_situs_quaerere</code> · via <a href="../lib/castella_situs.c"><code>lib/castella_situs.c</code></a></span></div></li>
+<li id="castella_situs-4"><span class="status">quomodo</span>how do I show castles that are too far away to build in full?
+<div class="responsum">Make a second index with a wide fenestra (up to CASTELLA_SITUS_FENESTRA_MAXIMA) and novae_maximae I, so one new cell is searched per call of castella_situs_index_curare. Call castella_situs_index_statuas_parare with longinqua VERUM: each site then gets one plain model of its walls (flat colour, far material) instead of the full walls, plants and walk surface. castella_situs_index_formas_omnes gives all its landforms for the far ground.<br><span class="nota">symbolum <code>CastellaSitusStatuaePraecepta</code></span></div></li>
+<li id="castella_situs-5"><span class="status">quid</span>what does castella_situs_index_absentes tell me?
+<div class="responsum">How many cells of the window the last curare call left unloaded, because of novae_maximae or because every slot was taken. Zero means the index is complete for that point.<br><span class="nota">symbolum <code>castella_situs_index_absentes</code></span></div></li>
 </ol>
 
 <h2 id="cellae">cellae</h2>
@@ -6365,6 +6369,8 @@
 <div class="responsum">The host marks them nuda: bare branches are almost invisible at that range and a solid lump would be wrong. The shape stays in the model; its material discards every pixel.<br><span class="nota">symbolum <code>TerrenumArborLonginqua</code></span></div></li>
 <li id="terrenum_longinqua-9"><span class="status">quomodo</span>how do I stop detailed tiles popping in over the far ground?
 <div class="responsum">Keep your own hole rectangle and each frame call terrenum_longinqua_foramen_lenire(hole, live square, speed * seconds, slack); pass the result as StatuaPictrixLux.foramen with foraminis_ora set to a band width. The band sweeps over a new row of tiles instead of the row appearing whole.<br><span class="nota">symbolum <code>terrenum_longinqua_foramen_lenire</code></span></div></li>
+<li id="terrenum_longinqua-10"><span class="status">quomodo</span>how do I get castle hills (laid landforms) into the far ground?
+<div class="responsum">The far store ignores the landforms in the region you created it with. Give it its own list with terrenum_longinqua_formas_ponere (up to 48); each tile's job takes the ones that touch its square. Tiles touched by a landform that was added or removed are dropped and built again, so pass the list before the tiles come into range if you can. A landform's data must stay alive until no far job can still be reading it.<br><span class="nota">symbolum <code>terrenum_longinqua_formas_ponere</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_moles">terrenum_moles</h2>

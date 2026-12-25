@@ -48,6 +48,7 @@ structura CastellaSitusIndex {
              TerrenumRegio regio;
     CastellaSitusPraecepta praecepta;
                      Locus loci[CASTELLA_SITUS_LOCI];
+                       s32 absentes;
     /* statuae (castella_situs_index_statuas_parare) */
                          Opifices* opifices;
                               b32  statuae;
@@ -420,9 +421,13 @@ castella_situs_index_creare (
     index->praecepta = praecepta ? *praecepta
         : castella_situs_praecepta_ordinaria();
     si (   !(index->praecepta.fenestra > 0.0f)
-        || index->praecepta.fenestra > CASTELLA_SITUS_CELLA * 0.49f)
+        || index->praecepta.fenestra > CASTELLA_SITUS_FENESTRA_MAXIMA)
     {
         index->praecepta.fenestra = 200.0f;
+    }
+    si (index->praecepta.novae_maximae < ZEPHYRUM)
+    {
+        index->praecepta.novae_maximae = ZEPHYRUM;
     }
     redde index;
 }
@@ -501,6 +506,7 @@ castella_situs_statuas_struere (
     p.lapis            = praecepta->lapis;
     p.rudera           = praecepta->rudera;
     p.texturae         = praecepta->texturae;
+    p.longinqua        = praecepta->longinqua;
     t = castella_terra_struere(piscina, &p, situs->x, situs->z,
         situs->basis);
     s = (CastellaSitusStatuae*)piscina_conari_allocare(piscina,
@@ -532,6 +538,10 @@ castella_situs_statuas_struere (
         }
         statua_positura(pictura, -I, 0.0f, s->matrices[i]);
         s->picturae[i] = pictura;
+    }
+    si (praecepta->longinqua)
+    {
+        redde s;
     }
     /* plantae: herbae summorum fractorum, deinde scandentes; pictura
      * una quaeque post muros */
@@ -874,7 +884,8 @@ castella_situs_index_curare (
                    f32  alter_x,
                    f32  alter_z)
 {
-    b32 mutatum = FALSUM;
+    b32 mutatum  = FALSUM;
+    s32 novae    = ZEPHYRUM;
     b32 ante[CASTELLA_SITUS_LOCI];
     f32 puncta[II][II];
     s32 q;
@@ -893,6 +904,7 @@ castella_situs_index_curare (
         ante[k]               = index->loci[k].vivus;
         index->loci[k].vivus  = FALSUM;
     }
+    index->absentes = ZEPHYRUM;
     per (q = ZEPHYRUM; q < II; q++)
     {
         s32 a0;
@@ -935,9 +947,17 @@ castella_situs_index_curare (
                     /* dimissus cuius opus abiectum non est redit */
                     _statuas_mittere(index, notus);
                 }
-                alioquin si (vacuus)
+                alioquin si (   vacuus
+                             && (   !index->praecepta.novae_maximae
+                                 || novae
+                                 < index->praecepta.novae_maximae))
                 {
                     _locum_onerare(index, vacuus, a, b);
+                    novae++;
+                }
+                alioquin
+                {
+                    index->absentes++;
                 }
             }
         }
@@ -952,6 +972,35 @@ castella_situs_index_curare (
         }
     }
     redde mutatum;
+}
+
+s32
+castella_situs_index_absentes (
+    constans CastellaSitusIndex* index)
+{
+    redde index ? index->absentes : ZEPHYRUM;
+}
+
+s32
+castella_situs_index_formas_omnes (
+    constans CastellaSitusIndex* index,
+                  TerrenumForma* formae,
+                            s32  capacitas)
+{
+    s32 numerus = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; index && formae && k < CASTELLA_SITUS_LOCI
+        && numerus < capacitas; k++)
+    {
+        constans Locus* l = &index->loci[k];
+
+        si (l->occupatus && l->vivus && l->locus.situs.adest)
+        {
+            formae[numerus++] = l->locus.forma;
+        }
+    }
+    redde numerus;
 }
 
 s32

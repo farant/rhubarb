@@ -137,6 +137,29 @@ terrenum_longinqua_curare (
                   f32  x,
                   f32  z);
 
+/*
+ * terrenum_longinqua_formas_ponere - FORMAE POSITAE procul notae
+ * (longinqua-spec gradus IV: colles castellorum; hospes eas ex
+ * indice situum longinquo dat). Quaeque tessera in opere suo eas
+ * accipit quae quadratum eius tangunt (non plus quam
+ * TERRENUM_FORMAE_MAXIMAE). Tesserae (vivae aut in structione) quas
+ * forma ADDITA aut SUBLATA tangit dimittuntur et denuo struuntur.
+ *
+ * Datum formae inter fila communicatur (terrenum.h): vivat donec
+ * nullum opus pendet (terrenum_longinqua_numeri: pendentes 0)
+ * postquam forma sublata est.
+ *
+ * @formae: aut NIHIL (nullae); plures quam
+ *          TERRENUM_LONGINQUA_FORMAE neglectae
+ */
+#define TERRENUM_LONGINQUA_FORMAE  XLVIII
+
+vacuum
+terrenum_longinqua_formas_ponere (
+         TerrenumLonginqua* t,
+    constans TerrenumForma* formae,
+                       i32  numerus);
+
 /* VERUM si tessera (tx, t_z) vivit */
 b32
 terrenum_longinqua_vivit (

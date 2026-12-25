@@ -35,6 +35,8 @@ structura TerrenumLonginqua {
     TerrenumLonginquaDimissio  dimissio;
                        vacuum* dimissionis_ctx;
       TerrenumLonginquaNumeri  numeri;
+                TerrenumForma  formae[TERRENUM_LONGINQUA_FORMAE];
+                          i32  formarum;
                     Longinqua  tesserae[TERRENUM_LONGINQUA_MAXIMAE];
 };
 
@@ -119,6 +121,35 @@ _dimittere (
     t->numeri.dimissae++;
 }
 
+/* an forma (cum margine) quadratum tesserae tangat */
+interior b32
+_forma_tangit (
+    constans TerrenumForma* f,
+                       s32  tx,
+                       s32  t_z)
+{
+    f32 ambitus  = f->radius + f->margo;
+    f32 x0       = (f32)tx * TERRENUM_LONGINQUA_LATUS;
+    f32 z0       = (f32)t_z * TERRENUM_LONGINQUA_LATUS;
+
+    redde f->altitudo
+        && f->x + ambitus >= x0
+        && f->x - ambitus <= x0 + TERRENUM_LONGINQUA_LATUS
+        && f->z + ambitus >= z0
+        && f->z - ambitus <= z0 + TERRENUM_LONGINQUA_LATUS;
+}
+
+interior b32
+_formae_eaedem (
+    constans TerrenumForma* a,
+    constans TerrenumForma* b)
+{
+    redde a->altitudo == b->altitudo && a->datum == b->datum
+        && a->x == b->x && a->z == b->z && a->radius == b->radius
+        && a->margo == b->margo && a->basis == b->basis
+        && a->aetas_areae == b->aetas_areae;
+}
+
 /* OPUS (opifices.h): functio pura ingressus sui. Tessera tota in
  * piscina operis, quae in messe piscina tesserae fit. Vocat
  * terrenum_statua, terrenum, statua, stereometria (index
@@ -176,6 +207,22 @@ _ingressum_implere (
     ingressus->arbores  = t->arbores;
     ingressus->tx       = tx;
     ingressus->t_z      = t_z;
+    /* formae positae quae tesseram tangunt */
+    {
+        i32 n = ZEPHYRUM;
+        i32 k;
+
+        memset(ingressus->regio.formae, ZEPHYRUM,
+            magnitudo(ingressus->regio.formae));
+        per (k = ZEPHYRUM; k < t->formarum
+            && n < TERRENUM_FORMAE_MAXIMAE; k++)
+        {
+            si (_forma_tangit(&t->formae[k], tx, t_z))
+            {
+                ingressus->regio.formae[n++] = t->formae[k];
+            }
+        }
+    }
 }
 
 /* colores arborum longinquarum tabulae praesentis in materias
@@ -501,6 +548,83 @@ terrenum_longinqua_arbores_ponere (
             _arbores_tingere(t, t->tesserae[k].statua);
         }
     }
+}
+
+/* tesseras quas forma tangit dimittere */
+interior vacuum
+_formam_tangentes_dimittere (
+         TerrenumLonginqua* t,
+    constans TerrenumForma* f)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        Longinqua* q = &t->tesserae[k];
+
+        si (   (q->vivit || q->struitur)
+            && _forma_tangit(f, q->tx, q->t_z))
+        {
+            _dimittere(t, q);
+        }
+    }
+}
+
+vacuum
+terrenum_longinqua_formas_ponere (
+         TerrenumLonginqua* t,
+    constans TerrenumForma* formae,
+                       i32  numerus)
+{
+    i32 a;
+    i32 b;
+
+    si (!t)
+    {
+        redde;
+    }
+    si (!formae)
+    {
+        numerus = ZEPHYRUM;
+    }
+    si (numerus > TERRENUM_LONGINQUA_FORMAE)
+    {
+        numerus = TERRENUM_LONGINQUA_FORMAE;
+    }
+    /* sublatae */
+    per (a = ZEPHYRUM; a < t->formarum; a++)
+    {
+        b32 manet = FALSUM;
+
+        per (b = ZEPHYRUM; b < numerus && !manet; b++)
+        {
+            manet = _formae_eaedem(&t->formae[a], &formae[b]);
+        }
+        si (!manet)
+        {
+            _formam_tangentes_dimittere(t, &t->formae[a]);
+        }
+    }
+    /* additae */
+    per (b = ZEPHYRUM; b < numerus; b++)
+    {
+        b32 nota = FALSUM;
+
+        per (a = ZEPHYRUM; a < t->formarum && !nota; a++)
+        {
+            nota = _formae_eaedem(&t->formae[a], &formae[b]);
+        }
+        si (!nota)
+        {
+            _formam_tangentes_dimittere(t, &formae[b]);
+        }
+    }
+    memset(t->formae, ZEPHYRUM, magnitudo(t->formae));
+    per (b = ZEPHYRUM; b < numerus; b++)
+    {
+        t->formae[b] = formae[b];
+    }
+    t->formarum = numerus;
 }
 
 vacuum
