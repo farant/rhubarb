@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2115 questions in 499 units · quomodo 1122 · quid 308 · possumne 388 · cur 297</p>
+<p class="nota">2119 questions in 500 units · quomodo 1124 · quid 309 · possumne 388 · cur 297 · quando 1</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -284,6 +284,7 @@
 <li><a href="#mimen">mimen</a> <span class="nota">2</span></li>
 <li><a href="#mixtura">mixtura</a> <span class="nota">4</span></li>
 <li><a href="#moderamen">moderamen</a> <span class="nota">3</span></li>
+<li><a href="#moderamen_fictum">moderamen_fictum</a> <span class="nota">4</span></li>
 <li><a href="#moderamen_fons">moderamen_fons</a> <span class="nota">4</span></li>
 <li><a href="#moderamen_fons_forma">moderamen_fons_forma</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_fons_xinput">moderamen_fons_xinput</a> <span class="nota">2</span></li>
@@ -4089,6 +4090,19 @@
 <div class="responsum">Not if you drain the ring. Each entry (ModeramenNotitia) carries the time, seat, kind and the WHOLE reading, so a press and release inside one frame are two entries; loop on moderamen_anulus_haurire(anulus, pointer to a ModeramenNotitia) until it returns FALSUM. Looking only at moderamen_anulus_lectio once a frame can miss the tap. The ring is fixed at 256 entries with no allocation. When it is full: a new axis-only entry (same buttons as the seat had) replaces that seat's newest entry if that one is also axis-only (counter confusae); otherwise the oldest axis-only entry anywhere is removed (remotae). A button, connect or disconnect entry is lost (amissae) only when all 256 entries are non-axis, which does not happen in use. The three counters are fields of ModeramenAnulus.<br><span class="nota">symbolum <code>moderamen_anulus_haurire</code> <code>moderamen_anulus_addere</code> <code>ModeramenAnulus</code> · via <a href="../project-specs/moderamen-spec.md"><code>project-specs/moderamen-spec.md</code></a></span></div></li>
 <li id="moderamen-3"><span class="status">quid</span>what units and directions do sticks, triggers and times use?
 <div class="responsum">Sticks are s16 from -32767 to 32767 with RIGHT and UP positive (the W3C layout has down positive; this library does not follow it). Triggers are 0 to 255, and a trigger's button bit is set when its value is at least MODERAMEN_LIMEN_TRAHENTIS (64), whatever the platform said. Bits 0 to 16 are the 17 known buttons; bits 17 to 31 are spare buttons with no meaning in the library. tempus_ms is our own clock (fenestra_tempus_ms) at the moment the source received the event, not a platform timestamp. A SEIUNCTA entry carries an all-zero reading. Readings in the ring are raw: the dead zone is a separate pure function (moderamen_zona.h) the caller applies.<br><span class="nota">symbolum <code>ModeramenLectio</code> <code>ModeramenNotitia</code> · via <a href="../include/moderamen.h"><code>include/moderamen.h</code></a></span></div></li>
+</ol>
+
+<h2 id="moderamen_fictum">moderamen_fictum</h2>
+<p class="nota"><a href="../include/moderamen_fictum.h"><code>include/moderamen_fictum.h</code></a> · <a href="../lib/moderamen_fictum.interrogationes.stml"><code>lib/moderamen_fictum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="moderamen_fictum-1"><span class="status">quomodo</span>how do I drive a game without a person holding the gamepad?
+<div class="responsum">Give moderamen_fictum_ponere a text such as &quot;0 1 0 0 0 2;0 0 0 0 1 0.2&quot; (stick forward for two seconds, then the lower button), and call moderamen_fictum_legere once a frame. Pass what it fills in down the same path as a real gamepad reading.<br><span class="nota">symbolum <code>moderamen_fictum_ponere</code></span></div></li>
+<li id="moderamen_fictum-2"><span class="status">quid</span>what do the six numbers in a scripted input segment mean?
+<div class="responsum">Left stick x and y, right stick x and y, each from -1 to 1 with right and up positive; the buttons as a hexadecimal mask where bit k is ModeramenBulla k; and how many seconds the segment holds.<br><span class="nota">symbolum <code>ModeramenFictum</code></span></div></li>
+<li id="moderamen_fictum-3"><span class="status">quomodo</span>how do I make a scripted run repeat exactly?
+<div class="responsum">Pass it the game time of a fixed step (passus_fixus) instead of the real clock. The series starts at the first time you pass, whatever that is, so the same frames get the same readings.<br><span class="nota">symbolum <code>moderamen_fictum_legere</code></span></div></li>
+<li id="moderamen_fictum-4"><span class="status">quando</span>what happens when the scripted series runs out or has a typo?
+<div class="responsum">The gamepad stays connected with its sticks centred and no button held. A segment that cannot be read ends the series at that point, without a message.<br><span class="nota">symbolum <code>moderamen_fictum_legere</code></span></div></li>
 </ol>
 
 <h2 id="moderamen_fons">moderamen_fons</h2>

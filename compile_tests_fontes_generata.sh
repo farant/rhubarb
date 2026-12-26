@@ -329,6 +329,7 @@ declare -a SOURCE_FILES=(
     "lib/mimen.c"
     "lib/mixtura.c"
     "lib/moderamen.c"
+    "lib/moderamen_fictum.c"
     "lib/moderamen_fons_forma.c"
     "lib/moderamen_fons_xinput.c"
     "lib/moderamen_instrumentum.c"
