@@ -148,9 +148,62 @@ _sectio_vitia (
     constitutio_destruere(t);
 }
 
+#define MODULUS_AURAE "<modulus titulus=\"aura\" versio=\"1\">" \
+    "<declaratio titulus=\"aura.vis\" genus=\"fractus\"" \
+    " praestitutum=\"0.25\" minimum=\"0\" maximum=\"1\"/></modulus>"
+#define BOREAS "<additamentum titulus=\"boreas\" versio=\"1\">" \
+    "<postulatum titulus=\"aura\" versio=\"1\"/>" \
+    "<pone titulus=\"aura.vis\" valor=\"0.5\"/></additamentum>"
+
+interior vacuum
+_sectio_relatio (
+    CredoContextus* c)
+{
+       ConstitutioPlagula  p[V];
+    ConstitutioInstitutum* x;
+              Constitutio* t = constitutio_creare(c->piscina);
+                      Xar* vitia;
+                      Xar* l;
+
+    CREDO_GRADUS("ordo plagularum; malae absunt, vitiata notantur");
+    p[ZEPHYRUM].via     = "a.stml";
+    p[ZEPHYRUM].textus  = _c(BOREAS);
+    p[I].via            = "b.stml";
+    p[I].textus         = _c("<nihil");
+    p[II].via           = "c.stml";
+    p[II].textus        = _c(MODULUS_AURAE);
+    p[III].via          = "d.stml";
+    p[III].textus       = _c("<additamentum titulus=\"malum\""
+        " versio=\"1\"><pone titulus=\"aura.vis\" valor=\"7\"/>"
+        "</additamentum>");
+    p[IV].via     = "e.stml";
+    p[IV].textus  = _c(BOREAS);
+    CREDO_FALSUM(constitutio_plagulas_instituere(t, p, V, c->piscina,
+        &vitia, &l));
+    CREDO_AEQUALIS_I32(xar_numerus(vitia), III);
+    CREDO_NECESSE(xar_numerus(l) == III);
+    x = (ConstitutioInstitutum*)xar_obtinere(l, ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(x->titulus, "boreas");
+    CREDO_LITERAE_AEQUALES(x->via, "a.stml");
+    CREDO_VERUM(x->est_additamentum && x->sanum);
+    x = (ConstitutioInstitutum*)xar_obtinere(l, I);
+    CREDO_CHORDA_AEQUALIS_LITERIS(x->titulus, "aura");
+    CREDO_VERUM(!x->est_additamentum && x->sanum);
+    x = (ConstitutioInstitutum*)xar_obtinere(l, II);
+    CREDO_CHORDA_AEQUALIS_LITERIS(x->titulus, "malum");
+    CREDO_VERUM(x->est_additamentum && !x->sanum);
+
+    CREDO_GRADUS("nullae plagulae: relatio vacua");
+    CREDO_VERUM(constitutio_plagulas_instituere(t, p, ZEPHYRUM,
+        c->piscina, NIHIL, &l));
+    CREDO_AEQUALIS_I32(xar_numerus(l), ZEPHYRUM);
+    constitutio_destruere(t);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "omnia", _sectio_omnia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "relatio", _sectio_relatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

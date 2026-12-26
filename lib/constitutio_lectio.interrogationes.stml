@@ -11,4 +11,14 @@
       Enable a good one with constitutio_grex_activare.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out which plugins the loader added?
+    <responsum symbolum="constitutio_plagulas_instituere ConstitutioInstitutum">Use
+      constitutio_plagulas_instituere. It loads like
+      constitutio_plagulas_onerare and also returns every module and
+      plugin it added, in the order of the files, with the path and
+      whether it is sound. Files that added nothing are not in the
+      list; their reasons are among the faults.</responsum>
+  </interrogatio>
+
 </interrogationes>

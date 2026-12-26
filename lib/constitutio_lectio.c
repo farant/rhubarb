@@ -374,18 +374,20 @@ _dicta_ponere (
 }
 
 b32
-constitutio_plagulas_onerare (
+constitutio_plagulas_instituere (
                     Constitutio*  tabula,
     constans ConstitutioPlagula*  plagulae,
                             i32   numerus,
                         Piscina*  piscina,
-                            Xar** vitia)
+                            Xar** vitia,
+                            Xar** instituta)
 {
-    ConstitutioCausa  causa;
-               Lecta* lectae;
-                Onus  onus;
-              chorda  causa_canonis;
-                 i32  i;
+    ConstitutioInstitutum* institutum;
+         ConstitutioCausa  causa;
+                    Lecta* lectae;
+                     Onus  onus;
+                   chorda  causa_canonis;
+                      i32  i;
 
     onus.tabula   = tabula;
     onus.piscina  = piscina;
@@ -396,6 +398,11 @@ constitutio_plagulas_onerare (
     si (vitia)
     {
         *vitia = onus.vitia;
+    }
+    si (instituta)
+    {
+        *instituta = xar_creare(piscina,
+            (i32)magnitudo(ConstitutioInstitutum));
     }
     si (!onus.canon)
     {
@@ -434,5 +441,29 @@ constitutio_plagulas_onerare (
         }
     }
     constitutio_fasciculum_finire(tabula);
+    per (i = ZEPHYRUM; instituta && i < numerus; i++)
+    {
+        si (lectae[i].radix)
+        {
+            institutum = (ConstitutioInstitutum*)xar_addere(*instituta);
+            institutum->titulus = chorda_ex_literis(lectae[i].titulus,
+                piscina);
+            institutum->via               = lectae[i].via;
+            institutum->est_additamentum  = lectae[i].est_additamentum;
+            institutum->sanum             = !lectae[i].vitiatum;
+        }
+    }
     redde xar_numerus(onus.vitia) == ZEPHYRUM;
+}
+
+b32
+constitutio_plagulas_onerare (
+                    Constitutio*  tabula,
+    constans ConstitutioPlagula*  plagulae,
+                            i32   numerus,
+                        Piscina*  piscina,
+                            Xar** vitia)
+{
+    redde constitutio_plagulas_instituere(tabula, plagulae, numerus,
+        piscina, vitia, NIHIL);
 }

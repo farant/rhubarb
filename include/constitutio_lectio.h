@@ -50,4 +50,26 @@ constitutio_plagulas_onerare (
                         Piscina*  piscina,
                             Xar** vitia);
 
+/* possessor quem plagula instituit */
+nomen structura {
+                chorda  titulus;
+    constans character* via;             /* plagulae */
+                   b32  est_additamentum; /* FALSUM: modulus */
+                   b32  sanum;            /* FALSUM: institutum sed
+                                          * vitiatum */
+} ConstitutioInstitutum;
+
+/* idem, et dicit quid institutum sit. instituta: Xar de
+ * ConstitutioInstitutum ordine plagularum (NIHIL licet); plagula quae
+ * nihil instituit (illecta, canoni repugnans, nomine iam tento) abest
+ * et causa eius in vitiis est. Nihil hic activatur */
+b32
+constitutio_plagulas_instituere (
+                    Constitutio*  tabula,
+    constans ConstitutioPlagula*  plagulae,
+                            i32   numerus,
+                        Piscina*  piscina,
+                            Xar** vitia,
+                            Xar** instituta);
+
 #endif /* CONSTITUTIO_LECTIO_H */
