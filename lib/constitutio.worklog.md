@@ -176,3 +176,11 @@ after binding includes every bound place, by definition: the registry
 does not read the module's memory, so it cannot know what was already
 right. The header now says so. Call it once with VERUM after binding;
 later counts are changes only.
+
+## 2026-12-26: second client (grex)
+
+The table and the helper needed no change. One thing was new: a module
+that copies its settings must be told. `AmbulatorConstitutio` now has a
+"changed" flag per module, set by `ambulator_constitutionem_applicare`,
+and the walker hands the new settings over when the herd flag is set.
+Aura holds a pointer to its settings and needs no call.

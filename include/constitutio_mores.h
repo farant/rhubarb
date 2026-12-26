@@ -22,7 +22,8 @@
 #include "latina.h"
 #include "constitutio.h"
 
-/* mos unus. Genera: VERITAS (b32), NUMERUS et FIXUS (s32), FRACTUS
+/* mos unus. Genera: VERITAS (b32), NUMERUS et FIXUS (s32; i32 quoque
+ * si fines eius positivi sunt), FRACTUS
  * (f32) */
 nomen structura {
     constans character* titulus;     /* "aura.imber.ventus" */

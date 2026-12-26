@@ -82,3 +82,24 @@ nobody has listened. Not done: a fleeing herd uses the same sounds as
 a calm one (the `pavida` flag is there, unused); no lambs; a bleat
 does not follow the sheep while it plays; the sheep does not open its
 mouth.
+
+## 2026-12-26: settings in the registry, and changing them live
+
+`grex_constitutio` puts the nine numbers of `GrexMores` in the registry
+as `grex.oves.*`. The species is in the name because the struct is per
+species; a second one gets its own table and prefix.
+
+`Grex` copies its settings when it is created, so binding alone would
+have changed nothing. `grex_mores_ponere` sets them on a live herd
+store, through the same clamping as `grex_creare`:
+
+- body radius, speeds, grazing spread and fear act on living animals
+  from the next step;
+- cell size, share of cells, fewest and most decide which herds exist.
+  A changed one dismisses every herd and the next `grex_curare` makes
+  them again at home. Keeping the old herds would leave animals that
+  the seed and the settings no longer explain, and with a new cell size
+  a second herd could be born on top of an old one.
+
+Same settings again: nothing happens. The walker's `-oves 2` (full
+herds, for measuring) still overrides the four herd-count numbers.

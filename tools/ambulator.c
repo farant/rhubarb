@@ -770,8 +770,9 @@ nomen structura {
                     b32 tabellae_dispersio; /* trahens sinister
                                               * tentus: crux
                                               * dispersionem mutat */
-    /* tabula communis: aurae mores et quae additamenta mutant */
+    /* tabula communis: mores modulorum et quae additamenta mutant */
     AmbulatorConstitutio constitutio;
+                     b32 oves_plenae;     /* -oves 2: mensura */
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -2921,6 +2922,24 @@ _locus_ovibus_aptus (
         && terrenum_clivus(r, x, z) < 0.45f;
 }
 
+/* mores ex tabula communi; MENSURA (-oves 2): grex plenus in omni
+ * cella parva */
+interior GrexMores
+_mores_ovium (
+    constans Cursus* cursus)
+{
+    GrexMores mores = cursus->constitutio.oves;
+
+    si (cursus->oves_plenae)
+    {
+        mores.frequentia     = 1.0f;
+        mores.spatium_sedis  = 30.0f;
+        mores.minima         = XII;
+        mores.maxima         = XII;
+    }
+    redde mores;
+}
+
 /* statua "sheep" ex volumine et copia gregum. Sine statua: nullae
  * oves (nihil monetur praeter lineam unam) */
 interior vacuum
@@ -2929,7 +2948,7 @@ _oves_parare (
         constans Optiones* optiones,
     constans TerrenumRegio* regio)
 {
-       GrexMores mores = grex_mores_ovium();
+       GrexMores mores;
           chorda titulus = chorda_ex_literis("sheep",
               cursus->piscina);
           chorda  octeti;
@@ -2982,14 +3001,9 @@ _oves_parare (
     cursus->ovis_cycli[GREX_AMBULAT]   = _ovis_cyclus(cursus, "walk");
     cursus->ovis_cycli[GREX_BIBIT]     = _ovis_cyclus(cursus, "graze");
     cursus->ovis_cycli[GREX_FUGIT]     = _ovis_cyclus(cursus, "run");
-    si (optiones->oves >= II)
-    {
-        /* MENSURA: grex plenus in omni cella parva */
-        mores.frequentia     = 1.0f;
-        mores.spatium_sedis  = 30.0f;
-        mores.minima         = XII;
-        mores.maxima         = XII;
-    }
+
+    cursus->oves_plenae  = optiones->oves >= II;
+    mores                = _mores_ovium(cursus);
     cursus->regio_ovium  = *regio;
     cursus->oves         = grex_creare(cursus->piscina,
         (i32)optiones->terrenum, &mores);
@@ -3164,9 +3178,15 @@ interior vacuum
 _constitutionem_curare (
     Cursus* cursus)
 {
-    si (   ambulator_constitutionem_applicare(&cursus->constitutio)
-               > ZEPHYRUM
-        && cursus->aura_coacta)
+    (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
+    si (cursus->constitutio.oves_mutatae && cursus->oves)
+    {
+        GrexMores mores = _mores_ovium(cursus);
+
+        grex_mores_ponere(cursus->oves, &mores);
+        cursus->oves_mora = ZEPHYRUM;
+    }
+    si (cursus->constitutio.aura_mutata && cursus->aura_coacta)
     {
         aura_initiare_morum(&cursus->aura, &cursus->constitutio.aura,
             cursus->aura.genus);

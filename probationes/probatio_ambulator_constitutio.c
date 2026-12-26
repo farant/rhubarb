@@ -75,6 +75,25 @@ _sectio_creare (
         ZEPHYRUM);
     ambulator_constitutionem_destruere(&a);
 
+    CREDO_GRADUS("signa mutationis: modulus solus qui mutatus est");
+    CREDO_NECESSE(_creare(c, &a, NIHIL, NIHIL, &vitia));
+    {
+        GrexMores oves = grex_mores_ovium();
+
+        CREDO_VERUM(memcmp(&a.oves, &oves, magnitudo(oves))
+            == ZEPHYRUM);
+    }
+    CREDO_VERUM(_ponere(c, &a, "grex.oves.metus", 12.0f));
+    (vacuum)ambulator_constitutionem_applicare(&a);
+    CREDO_VERUM(a.oves_mutatae && !a.aura_mutata);
+    CREDO_F32_PROXIMUS(a.oves.metus, 12.0f, 0.0f);
+    CREDO_VERUM(_ponere(c, &a, "aura.imber.ventus", 3.0f));
+    (vacuum)ambulator_constitutionem_applicare(&a);
+    CREDO_VERUM(!a.oves_mutatae && a.aura_mutata);
+    (vacuum)ambulator_constitutionem_applicare(&a);
+    CREDO_VERUM(!a.oves_mutatae && !a.aura_mutata);
+    ambulator_constitutionem_destruere(&a);
+
     CREDO_GRADUS("additamentum ab initio valet");
     CREDO_NECESSE(_creare(c, &a, VIA_PROCELLAE, NIHIL, &vitia));
     CREDO_F32_PROXIMUS(a.aura.metae[AURA_IMBER].ventus, 4.0f, 0.0f);

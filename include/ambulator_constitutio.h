@@ -9,7 +9,8 @@
  * solum tunc mores mutantur.
  *
  * MODULUM ADDERE: campus morum in structura, vocatio una in
- * ambulator_constitutionem_creare.
+ * ambulator_constitutionem_creare; signum 'mutata' si modulus mores
+ * novos accipere debet (qui monstratorem tenet, ut aura, non debet).
  *
  * ROGATIONES solum LEGUNT:
  *   valores [PRAEFIXUM]   "nomen = valor" per lineam
@@ -24,6 +25,7 @@
 #include "xar.h"
 #include "volumen.h"
 #include "aura.h"
+#include "grex.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
 
@@ -42,6 +44,9 @@ nomen structura {
              Volumen* volumen;
              Piscina* piscina;
            AuraMores  aura;
+           GrexMores  oves;
+                 b32  aura_mutata;   /* applicatione ultima */
+                 b32  oves_mutatae;
 } AmbulatorConstitutio;
 
 /* @vitia: Xar de chorda (piscina vocantis), causae legibiles.

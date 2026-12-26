@@ -142,6 +142,36 @@ grex_mores_ovium (vacuum)
     redde m;
 }
 
+interior vacuum
+_mores_cogere (
+    GrexMores* m)
+{
+    m->radius_corporis    = _cogere(m->radius_corporis, 0.05f, 2.0f);
+    m->celeritas_gressus  = _cogere(m->celeritas_gressus, 0.1f, 10.0f);
+    m->celeritas_cursus   = _cogere(m->celeritas_cursus,
+        m->celeritas_gressus, 30.0f);
+    m->radius_gregis  = _cogere(m->radius_gregis, 1.0f, 40.0f);
+    m->metus          = _cogere(m->metus, 0.0f, 40.0f);
+    m->spatium_sedis  = _cogere(m->spatium_sedis, 8.0f, 1000.0f);
+    m->frequentia     = _cogere(m->frequentia, 0.0f, 1.0f);
+    si (m->maxima > GREX_GREGIS_MAXIMA)
+    {
+        m->maxima = GREX_GREGIS_MAXIMA;
+    }
+    si (m->maxima < I)
+    {
+        m->maxima = I;
+    }
+    si (m->minima < I)
+    {
+        m->minima = I;
+    }
+    si (m->minima > m->maxima)
+    {
+        m->minima = m->maxima;
+    }
+}
+
 Grex*
 grex_creare (
                Piscina* piscina,
@@ -162,35 +192,7 @@ grex_creare (
     memset(g, ZEPHYRUM, magnitudo(Grex));
     g->semen = semen;
     g->mores = mores ? *mores : grex_mores_ovium();
-    g->mores.radius_corporis    = _cogere(g->mores.radius_corporis,
-        0.05f, 2.0f);
-    g->mores.celeritas_gressus  = _cogere(g->mores.celeritas_gressus,
-        0.1f, 10.0f);
-    g->mores.celeritas_cursus   = _cogere(g->mores.celeritas_cursus,
-        g->mores.celeritas_gressus, 30.0f);
-    g->mores.radius_gregis      = _cogere(g->mores.radius_gregis,
-        1.0f, 40.0f);
-    g->mores.metus              = _cogere(g->mores.metus, 0.0f, 40.0f);
-    g->mores.spatium_sedis      = _cogere(g->mores.spatium_sedis,
-        8.0f, 1000.0f);
-    g->mores.frequentia         = _cogere(g->mores.frequentia, 0.0f,
-        1.0f);
-    si (g->mores.maxima > GREX_GREGIS_MAXIMA)
-    {
-        g->mores.maxima = GREX_GREGIS_MAXIMA;
-    }
-    si (g->mores.maxima < I)
-    {
-        g->mores.maxima = I;
-    }
-    si (g->mores.minima < I)
-    {
-        g->mores.minima = I;
-    }
-    si (g->mores.minima > g->mores.maxima)
-    {
-        g->mores.minima = g->mores.maxima;
-    }
+    _mores_cogere(&g->mores);
     redde g;
 }
 
@@ -346,6 +348,39 @@ _exitum_struere (
     }
     g->exitus_numerus  = n;
     g->vivi            = vivi;
+}
+
+vacuum
+grex_mores_ponere (
+                  Grex* g,
+    constans GrexMores* mores)
+{
+    GrexMores novi;
+    GrexMores veteres;
+          i32 k;
+
+    si (!g)
+    {
+        redde;
+    }
+    novi = mores ? *mores : grex_mores_ovium();
+    _mores_cogere(&novi);
+    veteres   = g->mores;
+    g->mores  = novi;
+    si (   memcmp(&novi.spatium_sedis, &veteres.spatium_sedis,
+               magnitudo(f32)) == ZEPHYRUM
+        && memcmp(&novi.frequentia, &veteres.frequentia,
+               magnitudo(f32)) == ZEPHYRUM
+        && novi.minima == veteres.minima
+        && novi.maxima == veteres.maxima)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < GREX_GREGES_MAXIMI; k++)
+    {
+        g->greges[k].vivus = FALSUM;
+    }
+    _exitum_struere(g);
 }
 
 i32

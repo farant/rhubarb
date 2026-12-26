@@ -4,6 +4,7 @@
 
 #include "ambulator_constitutio.h"
 #include "aura_constitutio.h"
+#include "grex_constitutio.h"
 #include "constitutio_lectio.h"
 #include "filum.h"
 
@@ -157,6 +158,7 @@ ambulator_constitutionem_creare (
     memset(a, ZEPHYRUM, magnitudo(*a));
     a->piscina  = piscina;
     a->aura     = aura_mores_ordinarii();
+    a->oves     = grex_mores_ovium();
     *vitia      = xar_creare(piscina, (i32)magnitudo(chorda));
     a->tabula   = constitutio_creare(piscina);
     si (!a->tabula)
@@ -167,6 +169,11 @@ ambulator_constitutionem_creare (
     si (!aura_constitutio_instituere(a->tabula, &a->aura, &causa))
     {
         _vitium_addere(*vitia, piscina, "aura", causa.textus);
+        redde FALSUM;
+    }
+    si (!grex_constitutio_instituere(a->tabula, &a->oves, &causa))
+    {
+        _vitium_addere(*vitia, piscina, "grex", causa.textus);
         redde FALSUM;
     }
     si (!_plagulas_onerare(a, optiones, *vitia))
@@ -203,8 +210,24 @@ i32
 ambulator_constitutionem_applicare (
     AmbulatorConstitutio* a)
 {
-    redde a->tabula ? constitutio_ligata_scribere(a->tabula, FALSUM)
-        : ZEPHYRUM;
+    AuraMores aura;
+    GrexMores oves;
+          i32 scripti;
+
+    a->aura_mutata   = FALSUM;
+    a->oves_mutatae  = FALSUM;
+    si (!a->tabula)
+    {
+        redde ZEPHYRUM;
+    }
+    aura     = a->aura;
+    oves     = a->oves;
+    scripti  = constitutio_ligata_scribere(a->tabula, FALSUM);
+    a->aura_mutata = memcmp(&aura, &a->aura, magnitudo(aura))
+        != ZEPHYRUM;
+    a->oves_mutatae = memcmp(&oves, &a->oves, magnitudo(oves))
+        != ZEPHYRUM;
+    redde scripti;
 }
 
 
