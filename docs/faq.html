@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2071 questions in 486 units · quomodo 1097 · quid 300 · possumne 386 · cur 288</p>
+<p class="nota">2075 questions in 487 units · quomodo 1099 · quid 301 · possumne 386 · cur 289</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -333,6 +333,7 @@
 <li><a href="#partitio">partitio</a> <span class="nota">3</span></li>
 <li><a href="#partitio_aestimatio">partitio_aestimatio</a> <span class="nota">3</span></li>
 <li><a href="#partitura">partitura</a> <span class="nota">3</span></li>
+<li><a href="#passus_fixus">passus_fixus</a> <span class="nota">4</span></li>
 <li><a href="#pecunia">pecunia</a> <span class="nota">7</span></li>
 <li><a href="#pensa">pensa</a> <span class="nota">3</span></li>
 <li><a href="#personae">personae</a> <span class="nota">3</span></li>
@@ -4723,6 +4724,19 @@
 <div class="responsum">Notes are letter, accidental and octave (C4 = MIDI 60), then :value - 1 2 4 8 16 32 64, a dot for dotted, t for triplet, otherwise ~ticks. r:value is a rest. [C4 E4]:4 is notes struck together with the same length. A trailing ~ ties across the bar line and the next bar begins with ~:value (the rest of it). A trailing / is portamento into the next note. @name:8 is a percussion preset. Spelling: the letter the author wrote wins, otherwise it comes from the current key.<br><span class="nota">symbolum <code>partitura_valorem_scribere</code> · via <a href="../include/partitura.h"><code>include/partitura.h</code></a></span></div></li>
 <li id="partitura-3"><span class="status">quomodo</span>how do I parse a note name like Bb4 into a MIDI number?
 <div class="responsum">partitura_notam_legere(textus, pointer to a PartituraNota, pointer to an i32) fills the spelling (letter A..G, alteratio -2..2, octava) and the MIDI number; the letter decides the octave, so Cb4 is MIDI 59. FALSUM for a bad form, an @ name, or a result outside 0..127. The inverse, partitura_notam_scribere, writes a note of a song as Bb4 or @punctum.<br><span class="nota">symbolum <code>partitura_notam_legere</code> <code>partitura_notam_scribere</code> <code>PartituraNota</code> · via <a href="../include/partitura.h"><code>include/partitura.h</code></a></span></div></li>
+</ol>
+
+<h2 id="passus_fixus">passus_fixus</h2>
+<p class="nota"><a href="../include/passus_fixus.h"><code>include/passus_fixus.h</code></a> · <a href="../lib/passus_fixus.interrogationes.stml"><code>lib/passus_fixus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="passus_fixus-1"><span class="status">quid</span>what does the fixed step library do and what does it leave to me?
+<div class="responsum">It counts frames and turns them into game time: every call to passus_fixus_promovere adds the same number of milliseconds, however long the frame really took. It reads no clock, draws nothing and writes no file. Take game time from the field nunc and never from the real clock.<br><span class="nota">symbolum <code>passus_fixus_promovere</code></span></div></li>
+<li id="passus_fixus-2"><span class="status">quomodo</span>how do I run the walker so that two runs give the same pictures?
+<div class="responsum">bin/ambulator -fenestra -machina -passus 16 -ficta &quot;0 1 0 0 0 5&quot; -capturae 30,60,120 -capturae-via build/probatio writes build/probatio_000030.png and so on, then exits. -passus 0 means 16 ms. Real keys, mouse and gamepad are ignored and no worker threads run.<br><span class="nota">symbolum <code>passus_fixus_initiare</code></span></div></li>
+<li id="passus_fixus-3"><span class="status">quomodo</span>how do I check that a refactoring changed nothing on screen?
+<div class="responsum">Run tools/ambulator_scaenae.sh capere before with the old build and capere after with the new one, then conferre before after. It names every picture that differs. The pictures only hold for the machine they were made on.<br><span class="nota">symbolum <code>passus_fixus_capiendum</code></span></div></li>
+<li id="passus_fixus-4"><span class="status">cur</span>why does one pixel differ between two identical runs?
+<div class="responsum">The graphics card rounds a few pixels differently by one step in 255 when several programs share it, although it was sent the same bytes. Capture one scene at a time (the script's default) and capture the scene again: a change in the code comes back, a rounding does not.<br><span class="nota">symbolum <code>PassusFixus</code></span></div></li>
 </ol>
 
 <h2 id="pecunia">pecunia</h2>

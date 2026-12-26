@@ -1,0 +1,40 @@
+<interrogationes unitas="passus_fixus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the fixed step library do and what does it leave to me?
+    <responsum symbolum="passus_fixus_promovere">It counts frames and
+      turns them into game time: every call to passus_fixus_promovere
+      adds the same number of milliseconds, however long the frame
+      really took. It reads no clock, draws nothing and writes no
+      file. Take game time from the field nunc and never from the
+      real clock.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run the walker so that two runs give the same pictures?
+    <responsum symbolum="passus_fixus_initiare">bin/ambulator -fenestra
+      -machina -passus 16 -ficta "0 1 0 0 0 5" -capturae 30,60,120
+      -capturae-via build/probatio writes build/probatio_000030.png
+      and so on, then exits. -passus 0 means 16 ms. Real keys, mouse
+      and gamepad are ignored and no worker threads run.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that a refactoring changed nothing on screen?
+    <responsum symbolum="passus_fixus_capiendum">Run
+      tools/ambulator_scaenae.sh capere before with the old build and
+      capere after with the new one, then conferre before after. It
+      names every picture that differs. The pictures only hold for
+      the machine they were made on.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does one pixel differ between two identical runs?
+    <responsum symbolum="PassusFixus">The graphics card rounds a few
+      pixels differently by one step in 255 when several programs
+      share it, although it was sent the same bytes. Capture one scene
+      at a time (the script's default) and capture the scene again: a
+      change in the code comes back, a rounding does not.</responsum>
+  </interrogatio>
+
+</interrogationes>

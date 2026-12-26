@@ -122,3 +122,17 @@ O now walks every target the plan has (lit picture, depth, shadow
 map) instead of a fixed list, so a new target shows up without a
 change here. The end-of-run line gives five pass times and the
 number of shadow-caster parts. Keys simulated only.
+
+## 2026-12-26 - fixed step mode (-passus)
+
+`-passus MS` advances game time by the same step every frame and
+paints every frame; `-capturae` and `-capturae-via` save chosen frames
+and the program exits after the last (or after `-quadra N`). It runs
+without worker threads, sound, query port, gamepad, keyboard or mouse,
+and its window stays behind the others. `tools/ambulator_scaenae.sh`
+captures a fixed set of scenes and compares two sets. The reasons and
+the measurements are in lib/passus_fixus.worklog.md.
+
+Not covered by the scenes: the genitor panel (`-ficta` does not reach
+it), and the real "sheep" statue, which is not in the repository's
+volume (the script puts another figure in its place).

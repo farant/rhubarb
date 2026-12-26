@@ -20,7 +20,13 @@
 #   -volumen    fons statuarum (ordinarium build/mundus.volumen); copia
 #               eius legitur, cui statua "sheep" additur si deest
 #               (fungus vice ovis: greges ita probantur)
-#   -simul N    quot scaenae simul currant (ordinarie III)
+#   -simul N    quot scaenae simul currant (ordinarie I). Supra I
+#               celerius sed NON CERTUM: processor graphicus inter
+#               cursus partitus pixela pauca gradu uno (I ex CCLV)
+#               interdum aliter rotundat, quamvis data eadem sint
+#
+# Si imago una an duae praeter exspectationem differunt: scaenam solam
+# iterum cape. Mutatio codicis semper redit, rotundatio non redit.
 #
 # Exitus: 0 bene, eaedem | 1 imagines differunt | 2 usus, structura aut
 #         cursus fractus
@@ -121,7 +127,7 @@ volumen_parare () {
 
 capere () {
     [ $# -ge 1 ] || usum_imprimere
-    local dir="$SEDES/$1" simul=3 volumen=build/mundus.volumen
+    local dir="$SEDES/$1" simul=1 volumen=build/mundus.volumen
     local electae="" fracta=0 n=0 s
     shift
     BINARIUM="bin/ambulator$E"
