@@ -3,6 +3,7 @@
 #include "latina.h"
 #include "filum.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "credo.h"
 #include "lectiones.h"
 #include <stdio.h>
@@ -11,6 +12,19 @@
 #include <sys/wait.h>
 #include <sys/socket.h>
 #include <sys/un.h>
+
+
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
 
 
     /* ==================================================
@@ -25,7 +39,8 @@ _sectio_prima (
 
     piscina = c->piscina;
     {
-        constans character* test_via = "/tmp/test_rhubarb_filum.txt";
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_filum.txt");
         constans character* test_contentum =
             "salve munde\nhoc est probatio\n";
                     chorda legere_contentum;
@@ -59,7 +74,8 @@ _sectio_secunda (
 {
     (vacuum)c;
     {
-        constans character* test_via = "/tmp/test_rhubarb_existit.txt";
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_existit.txt");
 
         /* Non existit ante creationem */
         filum_delere(test_via); /* Purga si existit */
@@ -87,7 +103,7 @@ _sectio_tertia (
     (vacuum)c;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_mensura.txt";
+            _in_area(c, "/test_rhubarb_mensura.txt");
         constans character* contentum = "12345678";
             memoriae_index  mensura;
 
@@ -113,7 +129,8 @@ _sectio_quarta (
 
     piscina = c->piscina;
     {
-        constans character* test_via = "/tmp/test_rhubarb_lines.txt";
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_lines.txt");
         constans character* contentum =
             "linea prima\nlinea secunda\nlinea tertia\n";
                FilumLector* lector;
@@ -169,11 +186,12 @@ _sectio_quinta (
 
     piscina = c->piscina;
     {
-        constans character* test_via = "/tmp/test_rhubarb_append.txt";
-                    chorda  contentum_initial;
-                    chorda  contentum_append;
-                    chorda  contentum_final;
-                    chorda  speratus;
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_append.txt");
+                    chorda contentum_initial;
+                    chorda contentum_append;
+                    chorda contentum_final;
+                    chorda speratus;
 
         /* Scribe initial */
         contentum_initial = chorda_ex_literis("prima ", piscina);
@@ -203,9 +221,11 @@ _sectio_sexta (
 {
     (vacuum)c;
     {
-        constans character* via_vetus  = "/tmp/test_rhubarb_vetus.txt";
-        constans character* via_nova   = "/tmp/test_rhubarb_nova.txt";
-        constans character* contentum  = "probatio movere";
+        constans character* via_vetus = _in_area(c,
+            "/test_rhubarb_vetus.txt");
+        constans character* via_nova = _in_area(c,
+            "/test_rhubarb_nova.txt");
+        constans character* contentum = "probatio movere";
 
         /* Crea filum */
         filum_scribere_literis(via_vetus, contentum);
@@ -234,9 +254,10 @@ _sectio_septima (
 
     piscina = c->piscina;
     {
-        constans character* via_fons = "/tmp/test_rhubarb_fons.txt";
+        constans character* via_fons = _in_area(c,
+            "/test_rhubarb_fons.txt");
         constans character* via_dest =
-            "/tmp/test_rhubarb_destinatio.txt";
+            _in_area(c, "/test_rhubarb_destinatio.txt");
         constans character* contentum = "probatio copiare contentum";
                     chorda  legere_fons;
                     chorda  legere_dest;
@@ -273,8 +294,9 @@ _sectio_octava (
 {
     (vacuum)c;
     {
-        constans character* test_via   = "/tmp/test_rhubarb_status.txt";
-        constans character* contentum  = "probatio status";
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_status.txt");
+        constans character* contentum = "probatio status";
                FilumStatus  status;
 
         /* Crea filum */
@@ -306,8 +328,9 @@ _sectio_nona (
 
     piscina = c->piscina;
     {
-        constans character* test_via = "/tmp/test_rhubarb_vacuum.txt";
-                    chorda  contentum;
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_vacuum.txt");
+                    chorda contentum;
 
         /* Crea filum vacuum */
         filum_scribere_literis(test_via, "");
@@ -374,13 +397,14 @@ _sectio_decima_prima (
 
         /* Post successum, error debet purgari */
         contentum = chorda_ex_literis("probatio", piscina);
-        CREDO_VERUM(filum_scribere("/tmp/test_rhubarb_error.txt",
+        CREDO_VERUM(filum_scribere(_in_area(c,
+            "/test_rhubarb_error.txt"),
             contentum));
         error = filum_error_recens();
         CREDO_NIHIL(error);
 
         /* Purgare */
-        filum_delere("/tmp/test_rhubarb_error.txt");
+        filum_delere(_in_area(c, "/test_rhubarb_error.txt"));
     }
 }
 
@@ -397,8 +421,9 @@ _sectio_decima_secunda (
 
     piscina = c->piscina;
     {
-        constans character* test_via = "/tmp/test_rhubarb_binary.txt";
-                        i8  binary_data[] = {0x00, 0x01, (i8)0xFF,
+        constans character* test_via = _in_area(c,
+            "/test_rhubarb_binary.txt");
+                        i8 binary_data[] = {0x00, 0x01, (i8)0xFF,
                             0x00,
                     0x7F};
                     chorda contentum;
@@ -431,7 +456,7 @@ _sectio_decima_tertia (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_append_literis.txt";
+            _in_area(c, "/test_rhubarb_append_literis.txt");
                     chorda contentum_final;
                     chorda speratus;
 
@@ -464,7 +489,7 @@ _sectio_decima_quarta (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_superscribere.txt";
+            _in_area(c, "/test_rhubarb_superscribere.txt");
                     chorda result;
                     chorda speratus;
 
@@ -499,7 +524,7 @@ _sectio_decima_quinta (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_lineas_vacuas.txt";
+            _in_area(c, "/test_rhubarb_lineas_vacuas.txt");
         constans character* contentum = "prima\n\ntertia\n";
                FilumLector* lector;
                     chorda  linea;
@@ -544,7 +569,7 @@ _sectio_decima_sexta (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_fines_linearum.txt";
+            _in_area(c, "/test_rhubarb_fines_linearum.txt");
                      FILUM* f;
                FilumLector* lector;
                     chorda  linea;
@@ -602,7 +627,7 @@ _sectio_decima_septima (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_sine_newline_finali.txt";
+            _in_area(c, "/test_rhubarb_sine_newline_finali.txt");
                      FILUM* f;
                FilumLector* lector;
                     chorda  linea;
@@ -680,7 +705,7 @@ _sectio_decima_nona (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_comportamentum_eof.txt";
+            _in_area(c, "/test_rhubarb_comportamentum_eof.txt");
         constans character* contentum = "linea sola\n";
                FilumLector* lector;
                     chorda  linea;
@@ -722,7 +747,7 @@ _sectio_vicesima (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_lineas_longas.txt";
+            _in_area(c, "/test_rhubarb_lineas_longas.txt");
                FilumLector* lector;
                     chorda  linea;
                        i32  i;
@@ -852,7 +877,7 @@ _sectio_vicesima_prima (
     piscina = c->piscina;
     {
           constans character* test_via =
-              "/tmp/test_rhubarb_scriptor.txt";
+              _in_area(c, "/test_rhubarb_scriptor.txt");
                FilumScriptor* scriptor;
                       chorda  contentum;
                       chorda  speratus;
@@ -894,7 +919,7 @@ _sectio_vicesima_secunda (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_scriptor_append.txt";
+            _in_area(c, "/test_rhubarb_scriptor_append.txt");
                FilumScriptor* scriptor;
                       chorda  contentum;
                       chorda  speratus;
@@ -938,7 +963,7 @@ _sectio_vicesima_tertia (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_scriptor_lineas.txt";
+            _in_area(c, "/test_rhubarb_scriptor_lineas.txt");
                FilumScriptor* scriptor;
                  FilumLector* lector;
                       chorda  linea;
@@ -996,7 +1021,7 @@ _sectio_vicesima_quarta (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_scriptor_chorda.txt";
+            _in_area(c, "/test_rhubarb_scriptor_chorda.txt");
               FilumScriptor* scriptor;
                       chorda contentum1, contentum2;
                       chorda legere;
@@ -1036,7 +1061,7 @@ _sectio_vicesima_quinta (
     piscina = c->piscina;
     {
          constans character* test_via =
-             "/tmp/test_rhubarb_scriptor_sync.txt";
+             _in_area(c, "/test_rhubarb_scriptor_sync.txt");
               FilumScriptor* scriptor;
 
         scriptor = filum_scriptor_aperire(test_via, FILUM_MODUS_CREARE,
@@ -1098,7 +1123,7 @@ _sectio_vicesima_septima (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_scriptor_eventlog.txt";
+            _in_area(c, "/test_rhubarb_scriptor_eventlog.txt");
                FilumScriptor* scriptor;
                  FilumLector* lector;
                       chorda  linea;
@@ -1146,9 +1171,9 @@ _sectio_vicesima_octava (
     (vacuum)c;
     {
         constans character* via_modi =
-            "/tmp/probatio_filum_modus.txt";
+            _in_area(c, "/probatio_filum_modus.txt");
         constans character* via_copiae =
-            "/tmp/probatio_filum_copia.txt";
+            _in_area(c, "/probatio_filum_copia.txt");
                 FilumStatus st;
 
         /* STATUS DETERMINATUS: fopen("w") modum NON restituit, ergo
@@ -1174,7 +1199,7 @@ _sectio_vicesima_octava (
 
         /* argumenta mala RECUSANTUR, non tacent */
         CREDO_FALSUM(filum_modum_ponere(
-            "/tmp/probatio_filum_nusquam_xyz", 0755));
+            _in_area(c, "/probatio_filum_nusquam_xyz"), 0755));
         CREDO_FALSUM(filum_modum_ponere(NIHIL, 0755));
 
         /* CAUSA huius paris: copia modum NON servat */
@@ -1197,15 +1222,15 @@ _sectio_vicesima_nona (
     (vacuum)c;
     {
         constans character* radix_areae =
-            "/tmp/probatio_filum_semita";
+            _in_area(c, "/probatio_filum_semita");
         constans character* primum =
-            "/tmp/probatio_filum_semita/a";
+            _in_area(c, "/probatio_filum_semita/a");
         constans character* medium =
-            "/tmp/probatio_filum_semita/a/b";
+            _in_area(c, "/probatio_filum_semita/a/b");
         constans character* nidus =
-            "/tmp/probatio_filum_semita/a/b/c";
+            _in_area(c, "/probatio_filum_semita/a/b/c");
         constans character* via_fili =
-            "/tmp/probatio_filum_semita/a/b/c/opus.txt";
+            _in_area(c, "/probatio_filum_semita/a/b/c/opus.txt");
 
         /* STATUS DETERMINATUS: arborem cursus prioris tollere,
          * altissima primum - aliter 'creavit' nihil probat, quia
@@ -1268,21 +1293,25 @@ _sectio_tricesima (
 {
     (vacuum)c;
     {
-        constans character* radix   = "/tmp/test_rhubarb_arbor";
-        constans character* aliena  = "/tmp/test_rhubarb_arbor_aliena";
+        constans character* radix = _in_area(c,
+            "/test_rhubarb_arbor");
+        constans character* aliena = _in_area(c,
+            "/test_rhubarb_arbor_aliena");
         constans character* testis =
-            "/tmp/test_rhubarb_arbor_aliena/testis.txt";
+            _in_area(c, "/test_rhubarb_arbor_aliena/testis.txt");
         constans character* planum =
-            "/tmp/test_rhubarb_arbor_filum.txt";
+            _in_area(c, "/test_rhubarb_arbor_filum.txt");
 
         /* reliquiae cursus prioris, a fundo sursum */
         (vacuum)filum_delere(
-            "/tmp/test_rhubarb_arbor/sub/subsub/c.txt");
-        (vacuum)filum_delere("/tmp/test_rhubarb_arbor/sub/subsub");
-        (vacuum)filum_delere("/tmp/test_rhubarb_arbor/sub/b.txt");
-        (vacuum)filum_delere("/tmp/test_rhubarb_arbor/sub");
-        (vacuum)filum_delere("/tmp/test_rhubarb_arbor/a.txt");
-        (vacuum)filum_delere("/tmp/test_rhubarb_arbor/nexus");
+            _in_area(c, "/test_rhubarb_arbor/sub/subsub/c.txt"));
+        (vacuum)filum_delere(_in_area(c,
+            "/test_rhubarb_arbor/sub/subsub"));
+        (vacuum)filum_delere(_in_area(c,
+            "/test_rhubarb_arbor/sub/b.txt"));
+        (vacuum)filum_delere(_in_area(c, "/test_rhubarb_arbor/sub"));
+        (vacuum)filum_delere(_in_area(c, "/test_rhubarb_arbor/a.txt"));
+        (vacuum)filum_delere(_in_area(c, "/test_rhubarb_arbor/nexus"));
         (vacuum)filum_delere(radix);
         (vacuum)filum_delere(testis);
         (vacuum)filum_delere(aliena);
@@ -1290,19 +1319,20 @@ _sectio_tricesima (
 
         /* arbor: a.txt, sub/b.txt, sub/subsub/c.txt, nexus -> aliena */
         CREDO_VERUM(filum_directorium_creare_cum_parentibus(
-            "/tmp/test_rhubarb_arbor/sub/subsub"));
+            _in_area(c, "/test_rhubarb_arbor/sub/subsub")));
         CREDO_VERUM(filum_scribere_literis(
-            "/tmp/test_rhubarb_arbor/a.txt", "a"));
+            _in_area(c, "/test_rhubarb_arbor/a.txt"), "a"));
         CREDO_VERUM(filum_scribere_literis(
-            "/tmp/test_rhubarb_arbor/sub/b.txt", "b"));
+            _in_area(c, "/test_rhubarb_arbor/sub/b.txt"), "b"));
         CREDO_VERUM(filum_scribere_literis(
-            "/tmp/test_rhubarb_arbor/sub/subsub/c.txt", "c"));
+            _in_area(c, "/test_rhubarb_arbor/sub/subsub/c.txt"), "c"));
         CREDO_VERUM(filum_directorium_creare_cum_parentibus(aliena));
         CREDO_VERUM(filum_scribere_literis(testis, "testis"));
         /* <tolera codex="SCRIPTURA_PRAETERITA" (>probatio fili
          * nexus symbolicus ut fixtura, extra filum consulto (filum
          * nexum non creat; probatio filum non per filum parat) */
-        CREDO_VERUM(symlink(aliena, "/tmp/test_rhubarb_arbor/nexus")
+        CREDO_VERUM(symlink(aliena, _in_area(c,
+            "/test_rhubarb_arbor/nexus"))
                     == ZEPHYRUM);
 
         CREDO_VERUM(filum_arborem_delere(radix));
@@ -1399,11 +1429,12 @@ _sectio_tricesima_secunda (
 {
     (vacuum)c;
     {
-        constans character* radix = "/tmp/test_rhubarb_concursus";
-                     pid_t  filii[II];
-                       i32  f;
-                       s32  status;
-                       s32  fracta;
+        constans character* radix = _in_area(c,
+            "/test_rhubarb_concursus");
+                     pid_t filii[II];
+                       i32 f;
+                       s32 status;
+                       s32 fracta;
 
         /* CAUSA: creare_si_necesse stat() deinde mkdir() - alter
          * processus inter ea creare potest; mkdir EEXIST tum
@@ -1461,7 +1492,7 @@ _sectio_tricesima_tertia (
     piscina = c->piscina;
     {
         constans character* test_via =
-            "/tmp/test_rhubarb_appendere_firmiter.txt";
+            _in_area(c, "/test_rhubarb_appendere_firmiter.txt");
                     chorda lectum;
 
         filum_delere(test_via);
@@ -1482,7 +1513,7 @@ _sectio_tricesima_tertia (
 
         /* directorium absens -> FALSUM, non ruina */
         CREDO_FALSUM(filum_appendere_firmiter(
-            "/tmp/test_rhubarb_absens_directorium_xyz/x.txt",
+            _in_area(c, "/test_rhubarb_absens_directorium_xyz/x.txt"),
             chorda_ex_literis("x", piscina)));
 
         filum_delere(test_via);
@@ -1496,14 +1527,17 @@ _sectio_tricesima_quarta (
     CredoContextus* c)
 {
     constans character* via_fili =
-        "/tmp/probatio_filum_modus_status.txt";
-    constans character* via_dir   = "/tmp/probatio_filum_modus_dir";
-    constans character* via_sock  = "/tmp/probatio_filum_modus_dir/s";
+        _in_area(c, "/probatio_filum_modus_status.txt");
+              character via_dir[LXIV];
+              character via_sock[LXXX];
      structura sockaddr_un  a;
                 FilumStatus st;
                     integer fd;
 
-    (vacuum)c;
+    /* NON in area sectionis: via socketi in sun_path (CIV in macOS)
+     * capi debet, et area longior est. Unica per processum */
+    sprintf(via_dir, "/tmp/pfm-%ld", (longus)getpid());
+    sprintf(via_sock, "%s/s", via_dir);
     (vacuum)filum_delere(via_fili);
     (vacuum)filum_arborem_delere(via_dir);
 
