@@ -10,7 +10,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I see where a value in the running walker comes from?
-    <responsum symbolum="ambulator_constitutionem_rogare">Ask the port:
+    <responsum symbolum="constitutio_rogationi_respondere">Ask the port:
       -rogare "explica aura.imber.ventus" lists every layer that gives
       a value and marks the winner; "valor NAME" gives the value, its
       default and range; "valores PREFIX" lists values. The port only

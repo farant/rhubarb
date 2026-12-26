@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2115 questions in 499 units · quomodo 1122 · quid 308 · possumne 388 · cur 297</p>
+<p class="nota">2139 questions in 505 units · quomodo 1138 · quid 312 · possumne 388 · cur 299 · quando 2</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -79,6 +79,7 @@
 <li><a href="#capitula">capitula</a> <span class="nota">3</span></li>
 <li><a href="#capsula">capsula</a> <span class="nota">8</span></li>
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
+<li><a href="#captura">captura</a> <span class="nota">4</span></li>
 <li><a href="#carmen">carmen</a> <span class="nota">3</span></li>
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
 <li><a href="#castella_herbae">castella_herbae</a> <span class="nota">7</span></li>
@@ -123,6 +124,7 @@
 <li><a href="#constitutio_acta">constitutio_acta</a> <span class="nota">3</span></li>
 <li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">2</span></li>
 <li><a href="#constitutio_mores">constitutio_mores</a> <span class="nota">3</span></li>
+<li><a href="#constitutio_rogatio">constitutio_rogatio</a> <span class="nota">1</span></li>
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
@@ -206,6 +208,7 @@
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
 <li><a href="#hora_hybrida">hora_hybrida</a> <span class="nota">3</span></li>
 <li><a href="#horologium_instrumentum">horologium_instrumentum</a> <span class="nota">3</span></li>
+<li><a href="#horologium_ludi">horologium_ludi</a> <span class="nota">4</span></li>
 <li><a href="#horreum">horreum</a> <span class="nota">4</span></li>
 <li><a href="#horreum_cliens">horreum_cliens</a> <span class="nota">5</span></li>
 <li><a href="#horreum_probatio">horreum_probatio</a> <span class="nota">3</span></li>
@@ -284,6 +287,7 @@
 <li><a href="#mimen">mimen</a> <span class="nota">2</span></li>
 <li><a href="#mixtura">mixtura</a> <span class="nota">4</span></li>
 <li><a href="#moderamen">moderamen</a> <span class="nota">3</span></li>
+<li><a href="#moderamen_fictum">moderamen_fictum</a> <span class="nota">4</span></li>
 <li><a href="#moderamen_fons">moderamen_fons</a> <span class="nota">4</span></li>
 <li><a href="#moderamen_fons_forma">moderamen_fons_forma</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_fons_xinput">moderamen_fons_xinput</a> <span class="nota">2</span></li>
@@ -335,6 +339,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">8</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -395,6 +400,7 @@
 <li><a href="#reticulum">reticulum</a> <span class="nota">3</span></li>
 <li><a href="#rivus_eventuum">rivus_eventuum</a> <span class="nota">2</span></li>
 <li><a href="#rivus_terminalis">rivus_terminalis</a> <span class="nota">7</span></li>
+<li><a href="#rogationes">rogationes</a> <span class="nota">3</span></li>
 <li><a href="#router">router</a> <span class="nota">3</span></li>
 <li><a href="#rubrica">rubrica</a> <span class="nota">3</span></li>
 <li><a href="#runae">runae</a> <span class="nota">7</span></li>
@@ -769,7 +775,7 @@
 <li id="ambulator_constitutio-1"><span class="status">quomodo</span>how do I try a plugin in the walker?
 <div class="responsum">Start it with -additamentum additamenta/procella.stml; repeat the option for more files. A file that does not load stops the start and names its faults.<br><span class="nota">symbolum <code>ambulator_constitutionem_creare</code></span></div></li>
 <li id="ambulator_constitutio-2"><span class="status">quomodo</span>how do I see where a value in the running walker comes from?
-<div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>ambulator_constitutionem_rogare</code></span></div></li>
+<div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>constitutio_rogationi_respondere</code></span></div></li>
 <li id="ambulator_constitutio-3"><span class="status">cur</span>why are hand edits not kept in fixed step mode?
 <div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
 </ol>
@@ -1088,7 +1094,7 @@
 <li id="auscultator-4"><span class="status">cur</span>why did my client get no answer and a closed connection?
 <div class="responsum">The server drops a connection that sends a line of AUSCULTATOR_LINEA_MAXIMA - 1 characters or more without a newline, that stays silent for more than AUSCULTATOR_PATIENTIA polls (about five seconds at 60 frames a second), or whose query the caller did not answer before the next poll.<br><span class="nota">symbolum <code>auscultator_rogatum</code></span></div></li>
 <li id="auscultator-5"><span class="status">quid</span>what happens when two programs use the same port file?
-<div class="responsum">The later one overwrites the file, so queries reach the later one. On exit a program deletes the file only if it still holds its own port number, so the earlier one leaves the later one's file alone.<br><span class="nota">symbolum <code>auscultator_destruere</code></span></div></li>
+<div class="responsum">Ask auscultator_tenens first: it returns the process id of a program that is alive and listening, or 0 if the file is missing or left over from a crash. The walker then runs without a port and says so. auscultator_creare itself always overwrites the file; on exit a program deletes the file only if it still holds its own port number.<br><span class="nota">symbolum <code>auscultator_tenens</code> <code>auscultator_destruere</code></span></div></li>
 <li id="auscultator-6"><span class="status">cur</span>can a long answer stall my frame?
 <div class="responsum">The answer is sent with a blocking send on the calling thread. A few kilobytes go straight into the local socket buffer; do not send large data this way. Write a file and answer with its path instead (the walker does this for pictures).<br><span class="nota">symbolum <code>auscultator_respondere</code></span></div></li>
 </ol>
@@ -1278,6 +1284,19 @@
 <div class="responsum">Either loop i from 0 to capsula_caudae_numerus(cap) - 1 and take capsula_caudae_indexum(cap, i), or make an iterator with capsula_caudae_iter(cap) and call capsula_caudae_iter_proximus(&amp;iter) until it returns FALSUM. After each VERUM the current entry is capsula_caudae_indexum(iter.capsula, iter.positus - 1): positus is one past the entry. Each CapsulaIndexum carries the path as a chorda (not NUL-terminated). To test one path use capsula_caudae_habet; capsula_caudae_habet_assets(via) checks a binary for a footer without opening a capsule.<br><span class="nota">symbolum <code>capsula_caudae_iter</code> <code>capsula_caudae_iter_proximus</code> <code>capsula_caudae_indexum</code> <code>capsula_caudae_numerus</code> <code>CapsulaIndexum</code> · via <a href="../include/capsula_caudae.h"><code>include/capsula_caudae.h</code></a></span></div></li>
 <li id="capsula_caudae-3"><span class="status">quid</span>what is the difference between capsula and capsula_caudae?
 <div class="responsum">capsula compiles the assets into the binary as static data; capsula_caudae appends the same internal format (CAPS header, TOC, string table, compressed data) after the finished executable, followed by a 16-byte footer holding the asset offset and the magic CAPSCLDA. Appending has no compiler size limit. The read API mirrors capsula and returns the same CapsulaFructus, so switching is mostly renaming calls; capsula_caudae_legere takes a C string path and capsula_caudae_legere_chorda a chorda. Unlike capsula, reads go to the open file handle, so do not call legere after capsula_caudae_claudere.<br><span class="nota">symbolum <code>CapsulaCaudae</code> <code>capsula_caudae_legere_chorda</code> · via <a href="../include/capsula_caudae.h"><code>include/capsula_caudae.h</code></a> <a href="../include/capsula.h"><code>include/capsula.h</code></a></span></div></li>
+</ol>
+
+<h2 id="captura">captura</h2>
+<p class="nota"><a href="../include/captura.h"><code>include/captura.h</code></a> · <a href="../lib/captura.interrogationes.stml"><code>lib/captura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="captura-1"><span class="status">quomodo</span>how do I get a picture of a running game from another program?
+<div class="responsum">Start it with a directory (the walker's -acta DIR), create an empty file DIR/petitio and wait until it is gone. The picture is written before the request is deleted, so once it is gone the file is complete.<br><span class="nota">symbolum <code>captura_petitioni_respondere</code></span></div></li>
+<li id="captura-2"><span class="status">quomodo</span>how do I add screenshots to a new game that draws with the graphics card?
+<div class="responsum">Write a small function that calls captura_quadrum_scribere for the current frame and pass it to captura_petitioni_respondere and captura_indicis_curare. Call those after drawing and before presenting; afterwards the frame can no longer be read back.<br><span class="nota">symbolum <code>captura_quadrum_scribere</code></span></div></li>
+<li id="captura-3"><span class="status">cur</span>why is my picture name refused?
+<div class="responsum">A name that comes from outside may only hold letters, digits, underscore, hyphen and dot, must end in .png, must not start with a dot and has 5 to 64 characters. That keeps every picture inside its directory.<br><span class="nota">symbolum <code>captura_titulus_valet</code></span></div></li>
+<li id="captura-4"><span class="status">quid</span>how do I know whether all the pictures I asked for were written?
+<div class="responsum">Compare the field scriptae with capturarum of the fixed step after the run. Every failed frame also returned CAPTURA_FRACTA when it happened.<br><span class="nota">symbolum <code>captura_indicis_curare</code></span></div></li>
 </ol>
 
 <h2 id="carmen">carmen</h2>
@@ -1844,6 +1863,13 @@
 <div class="responsum">The default is read out of the struct itself, so each number is written once in the code and the registry cannot disagree with the module. Fill the struct with its defaults before the call.<br><span class="nota">symbolum <code>constitutio_mores_instituere</code></span></div></li>
 <li id="constitutio_mores-3"><span class="status">quomodo</span>how does an edit reach the struct?
 <div class="responsum">Only when the program calls constitutio_ligata_scribere, which a game does between steps. Setting a value, loading a plugin or undoing changes the registry and leaves the struct alone.<br><span class="nota">symbolum <code>constitutio_ligata_scribere</code></span></div></li>
+</ol>
+
+<h2 id="constitutio_rogatio">constitutio_rogatio</h2>
+<p class="nota"><a href="../include/constitutio_rogatio.h"><code>include/constitutio_rogatio.h</code></a> · <a href="../lib/constitutio_rogatio.interrogationes.stml"><code>lib/constitutio_rogatio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_rogatio-1"><span class="status">quomodo</span>how do I read the settings registry of a running game as text?
+<div class="responsum">Give it the table and a line: &quot;valores PREFIX&quot; lists values, &quot;valor NAME&quot; gives one with its default and range, &quot;explica NAME&quot; lists every layer that gives a value and marks the winner. rogationes.h calls it for you when the form carries the table.<br><span class="nota">symbolum <code>constitutio_rogationi_respondere</code></span></div></li>
 </ol>
 
 <h2 id="constitutio_valor">constitutio_valor</h2>
@@ -3011,6 +3037,19 @@
 <div class="responsum">No. It has exactly four verbs (nunc, differentia, minor, quotiens) and no expressions. It exists to replace perl -MTime::HiRes for clock readings and bc for interval arithmetic in the suite scripts, since bc is missing on Windows. differentia does accept several subtrahends: differentia A B C computes A - B - C.<br><span class="nota">symbolum <code>horologium_instrumentum_exsequi</code> · via <a href="../include/horologium_instrumentum.h"><code>include/horologium_instrumentum.h</code></a></span></div></li>
 </ol>
 
+<h2 id="horologium_ludi">horologium_ludi</h2>
+<p class="nota"><a href="../include/horologium_ludi.h"><code>include/horologium_ludi.h</code></a> · <a href="../lib/horologium_ludi.interrogationes.stml"><code>lib/horologium_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="horologium_ludi-1"><span class="status">quomodo</span>how do I write a game loop that runs at a steady frame rate without spinning?
+<div class="responsum">Call horologium_ludi_incipere once. In the loop, wait for window events for at most horologium_ludi_mora milliseconds, handle them, then call horologium_ludi_quadrum: when it says FALSUM go round again, when it says VERUM step the game by the milliseconds it gave you and draw.<br><span class="nota">symbolum <code>horologium_ludi_quadrum</code></span></div></li>
+<li id="horologium_ludi-2"><span class="status">quando</span>which time do I use for game logic and which for measuring speed?
+<div class="responsum">Game logic takes horologium_ludi_nunc, which follows the fixed step when there is one. Speed is always real time: horologium_ludi_transacta, or fenestra_tempus_ms before and after the work.<br><span class="nota">symbolum <code>horologium_ludi_nunc</code></span></div></li>
+<li id="horologium_ludi-3"><span class="status">quomodo</span>how do I test game timing without waiting for real time?
+<div class="responsum">Pass your own function as the clock source and let it return a variable that the test moves. Pass NIHIL for the platform clock.<br><span class="nota">symbolum <code>horologium_ludi_initiare</code></span></div></li>
+<li id="horologium_ludi-4"><span class="status">quid</span>how do I get the average and the worst frame time of a run?
+<div class="responsum">Zero a QuadrorumCensus, add every frame with its total and presentation time, then read quadrorum_census_medium and the field ms_maximum.<br><span class="nota">symbolum <code>quadrorum_census_addere</code></span></div></li>
+</ol>
+
 <h2 id="horreum">horreum</h2>
 <p class="nota"><a href="../include/horreum.h"><code>include/horreum.h</code></a> · <a href="../lib/horreum.interrogationes.stml"><code>lib/horreum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4091,6 +4130,19 @@
 <div class="responsum">Sticks are s16 from -32767 to 32767 with RIGHT and UP positive (the W3C layout has down positive; this library does not follow it). Triggers are 0 to 255, and a trigger's button bit is set when its value is at least MODERAMEN_LIMEN_TRAHENTIS (64), whatever the platform said. Bits 0 to 16 are the 17 known buttons; bits 17 to 31 are spare buttons with no meaning in the library. tempus_ms is our own clock (fenestra_tempus_ms) at the moment the source received the event, not a platform timestamp. A SEIUNCTA entry carries an all-zero reading. Readings in the ring are raw: the dead zone is a separate pure function (moderamen_zona.h) the caller applies.<br><span class="nota">symbolum <code>ModeramenLectio</code> <code>ModeramenNotitia</code> · via <a href="../include/moderamen.h"><code>include/moderamen.h</code></a></span></div></li>
 </ol>
 
+<h2 id="moderamen_fictum">moderamen_fictum</h2>
+<p class="nota"><a href="../include/moderamen_fictum.h"><code>include/moderamen_fictum.h</code></a> · <a href="../lib/moderamen_fictum.interrogationes.stml"><code>lib/moderamen_fictum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="moderamen_fictum-1"><span class="status">quomodo</span>how do I drive a game without a person holding the gamepad?
+<div class="responsum">Give moderamen_fictum_ponere a text such as &quot;0 1 0 0 0 2;0 0 0 0 1 0.2&quot; (stick forward for two seconds, then the lower button), and call moderamen_fictum_legere once a frame. Pass what it fills in down the same path as a real gamepad reading.<br><span class="nota">symbolum <code>moderamen_fictum_ponere</code></span></div></li>
+<li id="moderamen_fictum-2"><span class="status">quid</span>what do the six numbers in a scripted input segment mean?
+<div class="responsum">Left stick x and y, right stick x and y, each from -1 to 1 with right and up positive; the buttons as a hexadecimal mask where bit k is ModeramenBulla k; and how many seconds the segment holds.<br><span class="nota">symbolum <code>ModeramenFictum</code></span></div></li>
+<li id="moderamen_fictum-3"><span class="status">quomodo</span>how do I make a scripted run repeat exactly?
+<div class="responsum">Pass it the game time of a fixed step (passus_fixus) instead of the real clock. The series starts at the first time you pass, whatever that is, so the same frames get the same readings.<br><span class="nota">symbolum <code>moderamen_fictum_legere</code></span></div></li>
+<li id="moderamen_fictum-4"><span class="status">quando</span>what happens when the scripted series runs out or has a typo?
+<div class="responsum">The gamepad stays connected with its sticks centred and no button held. A segment that cannot be read ends the series at that point, without a message.<br><span class="nota">symbolum <code>moderamen_fictum_legere</code></span></div></li>
+</ol>
+
 <h2 id="moderamen_fons">moderamen_fons</h2>
 <p class="nota"><a href="../include/moderamen_fons.h"><code>include/moderamen_fons.h</code></a> · <a href="../lib/moderamen_fons.interrogationes.stml"><code>lib/moderamen_fons.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4738,6 +4790,27 @@
 <div class="responsum">opifices_creare(0, piscina) makes a queue with no threads: opifices_mittere runs the job before it returns. Assert that 0 workers and N workers give the same bytes. ./tools/fila_sanitare.sh SUITE.c builds a suite under the thread sanitizer on Mac and Linux and fails on any data race it sees.<br><span class="nota">symbolum <code>opifices_creare</code></span></div></li>
 <li id="opifices-4"><span class="status">quomodo</span>how do I cancel a job I no longer need?
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
+</ol>
+
+<h2 id="orbis">orbis</h2>
+<p class="nota"><a href="../include/orbis.h"><code>include/orbis.h</code></a> · <a href="../lib/orbis.interrogationes.stml"><code>lib/orbis.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis-1"><span class="status">quid</span>what is the coarse world layer and what does it give so far?
+<div class="responsum">A layer above the terrain generator that says what kind of place each 16-unit cell of an endless world is. So far: a land and sea value, uplift from mountain ridges, and a coarse height in which mountains stand hundreds of units above the plain. All of it is computed in fixed point, so every machine gets the same numbers. Nothing in the terrain or the walker reads it yet.<br><span class="nota">symbolum <code>orbis_mundus</code> <code>orbis_elevatio</code> <code>orbis_terra</code> <code>orbis_altitudo</code> · via <a href="../lib/orbis.worklog.md"><code>lib/orbis.worklog.md</code></a></span></div></li>
+<li id="orbis-2"><span class="status">quomodo</span>how do I look at the coarse world as a picture?
+<div class="responsum">Build bin/orbis (./tools/orbis_struere.sh, or on Windows ./tools/windows/instrumentum_struere.sh orbis) and run bin/orbis -imago out.png -semen 7 -latus 2048. -stratum picks the view: altitudo (shaded height map), elevatio, terra, or sectio (a side profile; -exaggeratio 1 for true scale).<br><span class="nota">symbolum <code>orbis_altitudo</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+<li id="orbis-3"><span class="status">quomodo</span>how do I make the mountains taller, rarer or wider apart?
+<div class="responsum">Change the numbers in OrbisMundus.formula after orbis_mundus: montis_altitudo (crest height in units), iugi_latitudo (crest to foot, cells), montium_limen (higher means fewer mountains), regio (distance between ridge nodes, cells). maris_limen sets how much is sea.<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_mundus</code></span></div></li>
+<li id="orbis-4"><span class="status">quomodo</span>where do rivers and lakes come from in the coarse world?
+<div class="responsum">Call orbis_aquam_computare for a window of coarse cells. It floods upward from the sea and the window edge, so every cell gets a flow direction (fluxus, decode with orbis_fluxus_vicinus), a water level (aqua), a drainage area in cells (area) and a lake number (lacus; ORBIS_MARE for sea). A river is a land cell whose area is at least formula.fluminis_limen. Take a window wider than the part you use: rivers entering at the edge do not know their area upstream.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> <code>OrbisAqua</code></span></div></li>
+<li id="orbis-5"><span class="status">cur</span>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
+<div class="responsum">Standing water is never deeper than formula.lacus_summum. A deeper basin is drained by cutting its outlet path down (a gorge), and altitudo holds the cut ground. Without this, whole valleys between ranges flood.<br><span class="nota">symbolum <code>OrbisAqua</code> <code>lacus_summum</code></span></div></li>
+<li id="orbis-6"><span class="status">quomodo</span>how do I see the rivers and lakes as a picture?
+<div class="responsum">bin/orbis -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area shows drainage area; -stratum mensura prints how much the result changes with the computed margin (-margo). -lacus-profundum, -lacus-summum and -fluminis-limen try other formula numbers.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+<li id="orbis-7"><span class="status">quomodo</span>how do I find out what biome a place in the coarse world is?
+<div class="responsum">Compute the water for a window (orbis_aquam_computare), then orbis_solum_computare on it. plaga[z * latus + x] is one of ORBIS_PLAGA_* (sea, lake, beach, swamp, meadow, forest, subalpine, alpine, rock, snow); orbis_plagae_titulus gives its name. The same structure holds the fields the pick was made from: calor, umor, expositio, clivus, litus, aquae_distantia.<br><span class="nota">symbolum <code>orbis_solum_computare</code> <code>OrbisSolum</code></span></div></li>
+<li id="orbis-8"><span class="status">quomodo</span>how do I move the tree line or snow line, or get more swamp or meadow?
+<div class="responsum">Numbers in OrbisMundus.formula: arborum_limen and nivis_limen are warmth thresholds; altitudinis_unitates and latitudinis_cellae say how fast it gets colder with height and to the north; paludis_umor is the wetness swamp needs; prati_limen thins meadows as it rises. See them with bin/orbis -stratum plaga (also umor, expositio, calor).<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_solum_computare</code></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
@@ -5552,6 +5625,17 @@
 <div class="responsum">Yes, if RIVUS_MODUS_DEPOSITIO is entered: a whole, untruncated paste that parses as absolute paths (shell quoting with backslash, single and double quotes, or file:// URIs with %XX escapes) is promoted to EVENTUS_DEPOSITIO. Anything else stays an ordinary paste text event. The drop position is the last mouse position seen BEFORE the drag, (0,0) if none, because the terminal cannot see a drag from another application; target by focus, not by position.<br><span class="nota">symbolum <code>rivus_modos_intrare</code> <code>interpres_depositio</code></span></div></li>
 <li id="rivus_terminalis-7"><span class="status">possumne</span>can I hand rivus_tradere a large read buffer?
 <div class="responsum">It takes at most rivus_spatium bytes (the internal buffer is RIVUS_BUFFER, 256) and returns how many it accepted; the rest is yours to keep and offer again after draining events, so read no more than rivus_spatium in the first place. A paste body is collected separately into a 64 KB buffer and is flagged truncated beyond that. rivus_creare takes those two 64 KB buffers and the event queue from the piscina you pass. rivus_pendentes reports bytes not yet consumed, to check that a stream ended cleanly.<br><span class="nota">symbolum <code>rivus_tradere</code> <code>rivus_spatium</code> <code>rivus_pendentes</code> <code>rivus_creare</code></span></div></li>
+</ol>
+
+<h2 id="rogationes">rogationes</h2>
+<p class="nota"><a href="../include/rogationes.h"><code>include/rogationes.h</code></a> · <a href="../lib/rogationes.interrogationes.stml"><code>lib/rogationes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="rogationes-1"><span class="status">quomodo</span>how do I let another program ask my running game questions?
+<div class="responsum">Fill a RogationesForma with a table of RogatioVerbum, one responder per word, and call rogationes_aperire with the path of a port file. Call rogationes_curare once per frame. The asking side uses auscultator_rogare with the same path.<br><span class="nota">symbolum <code>rogationes_aperire</code></span></div></li>
+<li id="rogationes-2"><span class="status">quomodo</span>how do I add commands that change the running game?
+<div class="responsum">Set iussum: it sees the whole line first and returns FALSUM for lines that are not its own. Refuse there when the player has not allowed commands.<br><span class="nota">symbolum <code>RogatioIussum</code></span></div></li>
+<li id="rogationes-3"><span class="status">quomodo</span>how do I test the answers without opening a port?
+<div class="responsum">Call it with the form, the line and a buffer of ROGATIONES_RESPONSUM bytes.<br><span class="nota">symbolum <code>rogationes_respondere</code></span></div></li>
 </ol>
 
 <h2 id="router">router</h2>

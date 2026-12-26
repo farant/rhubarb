@@ -10,18 +10,28 @@
 #include "entitas_repositorium.h"
 #include "internamentum.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "uuid.h"
 #include "credo.h"
 #include "filum.h"
 #include <stdio.h>
 
-/* Via temporalis pro file tests */
-constans character* VIA_PROBATIO = "/tmp/probatio_repositorium.log";
-
 
 /* ==================================================
  * Auxiliares
  * ================================================== */
+
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
 
 /* Creare repositorium cum memoria backend */
 interior EntitasRepositorium*
@@ -42,14 +52,15 @@ _creare_repo_memoria (
 /* Creare repositorium cum nuntium backend (novum file) */
 interior EntitasRepositorium*
 _creare_repo_nuntium (
-    Piscina* piscina)
+               Piscina* piscina,
+    constans character* via)
 {
     Persistentia* pers;
 
     /* Delere file si existit */
-    (vacuum)filum_delere(VIA_PROBATIO);
+    (vacuum)filum_delere(via);
 
-    pers = persistentia_nuntium_creare(piscina, VIA_PROBATIO);
+    pers = persistentia_nuntium_creare(piscina, via);
     si (!pers)
     {
         redde NIHIL;
@@ -565,14 +576,16 @@ currere_probationes_backend (
  * ================================================== */
 
 interior vacuum
-probare_replay(Piscina* piscina)
+probare_replay (
+               Piscina* piscina,
+    constans character* via)
 {
     EntitasRepositorium* repo;
                  chorda* valor;
                     Xar* relatae;
 
     /* Delere file antiquum */
-    (vacuum)filum_delere(VIA_PROBATIO);
+    (vacuum)filum_delere(via);
 
     /* PHASE 1: Creare et populare */
     imprimere("  Phase 1: Creare datum...\n");
@@ -581,7 +594,7 @@ probare_replay(Piscina* piscina)
              Entitas* root;
              Entitas* page;
 
-        pers = persistentia_nuntium_creare(piscina, VIA_PROBATIO);
+        pers = persistentia_nuntium_creare(piscina, via);
         CREDO_NON_NIHIL(pers);
 
         repo = entitas_repositorium_creare(piscina, pers);
@@ -617,7 +630,7 @@ probare_replay(Piscina* piscina)
         /* Nova piscina pro simulare fresh start */
         /* (in realitate usamus eadem piscina sed repo est novum) */
 
-        pers = persistentia_nuntium_aperire(piscina, VIA_PROBATIO);
+        pers = persistentia_nuntium_aperire(piscina, via);
         CREDO_NON_NIHIL(pers);
 
         repo = entitas_repositorium_creare(piscina, pers);
@@ -659,14 +672,16 @@ probare_replay(Piscina* piscina)
     }
 
     /* Cleanup */
-    (vacuum)filum_delere(VIA_PROBATIO);
+    (vacuum)filum_delere(via);
 }
 
 interior vacuum
-probare_continuare_post_replay(Piscina* piscina)
+probare_continuare_post_replay (
+               Piscina* piscina,
+    constans character* via)
 {
     /* Delere file antiquum */
-    (vacuum)filum_delere(VIA_PROBATIO);
+    (vacuum)filum_delere(via);
 
     /* PHASE 1: Creare initiale datum */
     imprimere("  Phase 1: Creare initiale...\n");
@@ -674,7 +689,7 @@ probare_continuare_post_replay(Piscina* piscina)
                Persistentia* pers;
         EntitasRepositorium* repo;
 
-        pers = persistentia_nuntium_creare(piscina, VIA_PROBATIO);
+        pers = persistentia_nuntium_creare(piscina, via);
         CREDO_NON_NIHIL(pers);
 
         repo = entitas_repositorium_creare(piscina, pers);
@@ -694,7 +709,7 @@ probare_continuare_post_replay(Piscina* piscina)
         EntitasRepositorium* repo;
                     Entitas* third;
 
-        pers = persistentia_nuntium_aperire(piscina, VIA_PROBATIO);
+        pers = persistentia_nuntium_aperire(piscina, via);
         CREDO_NON_NIHIL(pers);
 
         repo = entitas_repositorium_creare(piscina, pers);
@@ -727,7 +742,7 @@ probare_continuare_post_replay(Piscina* piscina)
                     Entitas* third;
                      chorda* valor;
 
-        pers = persistentia_nuntium_aperire(piscina, VIA_PROBATIO);
+        pers = persistentia_nuntium_aperire(piscina, via);
         CREDO_NON_NIHIL(pers);
 
         repo = entitas_repositorium_creare(piscina, pers);
@@ -758,7 +773,7 @@ probare_continuare_post_replay(Piscina* piscina)
     }
 
     /* Cleanup */
-    (vacuum)filum_delere(VIA_PROBATIO);
+    (vacuum)filum_delere(via);
 }
 
 
@@ -1134,27 +1149,30 @@ _sectio_secunda (
     CredoContextus* c)
 {
     EntitasRepositorium* repo;
+     constans character* via = _in_area(c, "/repositorium.log");
 
-    repo = _creare_repo_nuntium(c->piscina);
+    repo = _creare_repo_nuntium(c->piscina, via);
     CREDO_NON_NIHIL(repo);
     currere_probationes_backend(repo);
 
     /* Cleanup file */
-    (vacuum)filum_delere(VIA_PROBATIO);
+    (vacuum)filum_delere(via);
 }
 
 interior vacuum
 _sectio_tertia (
     CredoContextus* c)
 {
-    probare_replay(c->piscina);
+    probare_replay(c->piscina,
+        _in_area(c, "/repositorium.log"));
 }
 
 interior vacuum
 _sectio_quarta (
     CredoContextus* c)
 {
-    probare_continuare_post_replay(c->piscina);
+    probare_continuare_post_replay(c->piscina,
+        _in_area(c, "/repositorium.log"));
 }
 
 interior vacuum

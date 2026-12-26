@@ -1,0 +1,12 @@
+<interrogationes unitas="constitutio_rogatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read the settings registry of a running game as text?
+    <responsum symbolum="constitutio_rogationi_respondere">Give it the
+      table and a line: "valores PREFIX" lists values, "valor NAME"
+      gives one with its default and range, "explica NAME" lists every
+      layer that gives a value and marks the winner. rogationes.h calls
+      it for you when the form carries the table.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,19 @@
+<interrogationes unitas="sonus_terrae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get forest, leaf, water and rock factors for ambient sound from generated terrain?
+    <responsum symbolum="sonus_terrae_locum_legere">Give
+      sonus_terrae_initiare the terrain region, then call
+      sonus_terrae_locum_legere with the listener's x and z. It writes
+      those four factors and leaves wind, rain, hour and season to
+      you.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quando">
+    <quaestio! (>why does the broad-leaf factor not change on every call?
+    <responsum symbolum="sonus_terrae_locum_legere">It walks the trees
+      around the listener, so it is counted on every fourth call only.
+      Keep the same SonusLociLocus between calls.</responsum>
+  </interrogatio>
+
+</interrogationes>

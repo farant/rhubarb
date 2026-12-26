@@ -1,0 +1,158 @@
+/* horologium_ludi.c - vide include/horologium_ludi.h et
+ * lib/horologium_ludi.worklog.md */
+#include "horologium_ludi.h"
+#include "fenestra_tempus.h"
+#include <string.h>
+
+vacuum
+horologium_ludi_initiare (
+          HorologiumLudi* h,
+    constans PassusFixus* passus,
+                     s64  mora,
+      HorologiumLudiFons  fons)
+{
+    si (!h)
+    {
+        redde;
+    }
+    memset(h, ZEPHYRUM, magnitudo(*h));
+    h->fons = fons ? fons : fenestra_tempus_ms;
+    h->mora = mora;
+    si (passus && passus->activus)
+    {
+        h->passus  = *passus;
+        h->genus   = HOROLOGIUM_LUDI_FIXUM;
+    }
+    h->initium       = h->fons();
+    h->ludi_initium  = h->genus == HOROLOGIUM_LUDI_FIXUM
+        ? h->passus.nunc : h->initium;
+}
+
+vacuum
+horologium_ludi_fingere (
+    HorologiumLudi* h)
+{
+    h->genus   = HOROLOGIUM_LUDI_FICTUM;
+    h->fictum  = HOROLOGIUM_LUDI_FICTI_INITIUM;
+}
+
+vacuum
+horologium_ludi_fictum_promovere (
+    HorologiumLudi* h)
+{
+    h->fictum += h->mora;
+}
+
+s64
+horologium_ludi_nunc (
+    constans HorologiumLudi* h)
+{
+    commutatio (h->genus)
+    {
+    casus HOROLOGIUM_LUDI_FIXUM:
+        redde h->passus.nunc;
+    casus HOROLOGIUM_LUDI_FICTUM:
+        redde h->fictum;
+    casus HOROLOGIUM_LUDI_VERUM:
+    ordinarius:
+        redde h->fons();
+    }
+}
+
+s64
+horologium_ludi_transacta (
+    constans HorologiumLudi* h)
+{
+    redde h->fons() - h->initium;
+}
+
+vacuum
+horologium_ludi_incipere (
+    HorologiumLudi* h,
+               s64  secundae)
+{
+    h->prius = horologium_ludi_nunc(h);
+    si (h->genus == HOROLOGIUM_LUDI_VERUM)
+    {
+        /* quadrum primum moram non exspectat */
+        h->prius -= h->mora;
+    }
+    h->finis = secundae > ZEPHYRUM ? h->prius + secundae * (s64)M
+        : ZEPHYRUM;
+}
+
+b32
+horologium_ludi_finitum (
+    constans HorologiumLudi* h)
+{
+    redde (h->finis != ZEPHYRUM
+           && horologium_ludi_nunc(h) >= h->finis)
+        || passus_fixus_finitum(&h->passus);
+}
+
+s64
+horologium_ludi_mora (
+    constans HorologiumLudi* h)
+{
+    s64 fluxit;
+
+    si (h->genus != HOROLOGIUM_LUDI_VERUM)
+    {
+        redde ZEPHYRUM;
+    }
+    fluxit = h->fons() - h->prius;
+    redde fluxit >= h->mora ? (s64)ZEPHYRUM : h->mora - fluxit;
+}
+
+b32
+horologium_ludi_quadrum (
+    HorologiumLudi* h,
+               s64* transacta)
+{
+    s64 nunc;
+
+    si (h->genus == HOROLOGIUM_LUDI_FIXUM)
+    {
+        (vacuum)passus_fixus_promovere(&h->passus);
+    }
+    nunc = horologium_ludi_nunc(h);
+    si (   h->genus == HOROLOGIUM_LUDI_VERUM
+        && nunc - h->prius < h->mora)
+    {
+        redde FALSUM;
+    }
+    *transacta  = nunc - h->prius;
+    h->prius    = nunc;
+    redde VERUM;
+}
+
+vacuum
+quadrorum_census_addere (
+    QuadrorumCensus* census,
+                s64  ms,
+                s64  praesentationis)
+{
+    census->quadra++;
+    census->ms                  += ms;
+    census->ms_praesentationis  += praesentationis;
+    si (ms > census->ms_maximum)
+    {
+        census->ms_maximum = ms;
+    }
+}
+
+f64
+quadrorum_census_medium (
+    constans QuadrorumCensus* census)
+{
+    redde census->quadra > ZEPHYRUM
+        ? (f64)census->ms / (f64)census->quadra : 0.0;
+}
+
+f64
+quadrorum_census_medium_praesentationis (
+    constans QuadrorumCensus* census)
+{
+    redde census->quadra > ZEPHYRUM
+        ? (f64)census->ms_praesentationis / (f64)census->quadra : 0.0;
+}

@@ -31,8 +31,8 @@
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
              moduli="filum iter_directoria lectiones flatura stml json tcp
-                     hora_hybrida machina moneta scrinium sigillum volumen
-                     historia canon similitudo stml_macros
+                     hora_hybrida machina memoria_processus moneta processus
+                     scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>
@@ -54,7 +54,8 @@
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
-                     constitutio_lectio constitutio_canon constitutio_mores"/>
+                     constitutio_lectio constitutio_canon constitutio_mores
+                     constitutio_rogatio"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
     <familia titulus="statua"
@@ -64,12 +65,13 @@
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
     <familia titulus="moderamen"
-             moduli="moderamen moderamen_fons moderamen_fons_forma
-                     moderamen_fons_xinput moderamen_instrumentum
+             moduli="moderamen moderamen_fictum moderamen_fons
+                     moderamen_fons_forma moderamen_fons_xinput moderamen_instrumentum
                      moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
-    <familia titulus="opera" moduli="opifices stamen auscultator passus_fixus"/>
+    <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
+                     horologium_ludi rogationes"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
@@ -77,6 +79,8 @@
   <stratum titulus="supellex" familiae="declarandae"
            descriptio="partes ludis pluribus utiles: mundus, terrenum, genitores, saxa, caelum">
     <familia titulus="mundus" moduli="mundus mundus_locus mundus_ostia"/>
+    <familia titulus="orbis" moduli="orbis" utitur="fixus"
+             descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
                      terrenum_tesserae"
@@ -85,7 +89,9 @@
     <familia titulus="aura" moduli="aura aura_constitutio"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens"/>
+    <familia titulus="sonus_terrae" moduli="sonus_terrae"
+             utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitor_acer genitor_betula genitor_cautes

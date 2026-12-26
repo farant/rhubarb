@@ -3,6 +3,7 @@
 #include "latina.h"
 #include "iter_directoria.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "credo.h"
 #include "filum.h"
 #include "lectiones.h"
@@ -22,9 +23,37 @@
 #define _MTIME_NANO(st)     ((s64)(st).st_mtimespec.tv_nsec)
 #endif
 
-/* Via ad directorium temporarium pro probationibus */
-hic_manens constans character* VIA_PROBATIONIS =
-    "/tmp/rhubarb_iter_probatio";
+/* Via in area SUITAE (c->suita; in parare_suitae c->datum): cursus duo
+ * simul (sessiones, arbores duae) structuram alterius non tangunt */
+interior constans character*
+_in_suita (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    constans character* radix = (constans character*)
+        (c->suita != NIHIL ? c->suita : c->datum);
+
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(radix,
+        c->piscina), chorda_ex_literis(titulus, c->piscina),
+        c->piscina), c->piscina);
+}
+
+/* Directorium temporarium pro probationibus */
+#define VIA_PROBATIONIS _in_suita(c, "")
+
+/* Mandatum crustae intra directorium probationis */
+interior vacuum
+_iubere (
+         CredoContextus* c,
+     constans character* mandatum)
+{
+    character linea[MMXLVIII];
+
+    CREDO_NECESSE(strlen(VIA_PROBATIONIS) + strlen(mandatum) + XVI
+        < magnitudo(linea));
+    sprintf(linea, "cd '%s' && %s", VIA_PROBATIONIS, mandatum);
+    (vacuum)system(linea);
+}
 
 /* Contextus pro ambulatore */
 nomen structura {
@@ -43,33 +72,25 @@ hic_manens vacuum
 _creare_structuram_probationis (
     CredoContextus* c)
 {
-    (vacuum)c;
-
     /* Creare directorium principale */
-    system("rm -rf /tmp/rhubarb_iter_probatio");
-    system("mkdir -p /tmp/rhubarb_iter_probatio");
-    system("mkdir -p /tmp/rhubarb_iter_probatio/sub1");
-    system("mkdir -p /tmp/rhubarb_iter_probatio/sub2");
-    system("mkdir -p /tmp/rhubarb_iter_probatio/sub1/deep");
-    system("mkdir -p /tmp/rhubarb_iter_probatio/.hidden_dir");
+    c->datum = chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis("/arbor",
+        c->piscina), c->piscina), c->piscina);
+    CREDO_NECESSE(filum_directorium_creare_cum_parentibus(
+        VIA_PROBATIONIS));
+    _iubere(c, "mkdir -p sub1");
+    _iubere(c, "mkdir -p sub2");
+    _iubere(c, "mkdir -p sub1/deep");
+    _iubere(c, "mkdir -p .hidden_dir");
 
     /* Creare fila */
-    system("echo 'content1' > /tmp/rhubarb_iter_probatio/file1.txt");
-    system("echo 'content2' > /tmp/rhubarb_iter_probatio/file2.txt");
-    system("echo 'markdown' > /tmp/rhubarb_iter_probatio/readme.md");
-    system("echo 'sub file' > /tmp/rhubarb_iter_probatio/sub1/subfile.txt");
-    system("echo 'deep file' > /tmp/rhubarb_iter_probatio/sub1/deep/deepfile.txt");
-    system("echo 'hidden' > /tmp/rhubarb_iter_probatio/.hidden_file");
-    system("echo 'hidden sub' > /tmp/rhubarb_iter_probatio/.hidden_dir/inside.txt");
-}
-
-/* Purgare structuram probationis */
-hic_manens vacuum
-_purgare_structuram_probationis (
-    CredoContextus* c)
-{
-    (vacuum)c;
-    system("rm -rf /tmp/rhubarb_iter_probatio");
+    _iubere(c, "echo 'content1' > file1.txt");
+    _iubere(c, "echo 'content2' > file2.txt");
+    _iubere(c, "echo 'markdown' > readme.md");
+    _iubere(c, "echo 'sub file' > sub1/subfile.txt");
+    _iubere(c, "echo 'deep file' > sub1/deep/deepfile.txt");
+    _iubere(c, "echo 'hidden' > .hidden_file");
+    _iubere(c, "echo 'hidden sub' > .hidden_dir/inside.txt");
 }
 
 /* Callback pro ambulatore - numerare introitus */
@@ -399,8 +420,8 @@ _sectio_octava (
     (vacuum)c;
     {
         CREDO_VERUM(directorium_existit(VIA_PROBATIONIS));
-        CREDO_VERUM(directorium_existit("/tmp/rhubarb_iter_probatio/sub1"));
-        CREDO_FALSUM(directorium_existit("/tmp/rhubarb_iter_probatio/file1.txt"));
+        CREDO_VERUM(directorium_existit(_in_suita(c, "/sub1")));
+        CREDO_FALSUM(directorium_existit(_in_suita(c, "/file1.txt")));
         CREDO_FALSUM(directorium_existit("/non/existens"));
     }
 }
@@ -581,7 +602,7 @@ _sectio_praetermissionis (
             _callback_praetermittere, &ctx, piscina);
         CREDO_AEQUALIS_S32(fructus, 0);
         CREDO_VERUM(strstr(ctx.visa,
-            "/tmp/rhubarb_iter_probatio/sub1\n") != NIHIL);
+            _in_suita(c, "/sub1\n")) != NIHIL);
         CREDO_VERUM(strstr(ctx.visa, "sub1/") == NIHIL);
         CREDO_VERUM(strstr(ctx.visa, "deepfile.txt") == NIHIL);
         CREDO_VERUM(strstr(ctx.visa, "/sub2\n") != NIHIL);
@@ -678,11 +699,10 @@ _sectio_fontium (
                            s32 fructus;
 
         memset(&ctx, ZEPHYRUM, magnitudo(ctx));
-        system("ln -s /tmp/rhubarb_iter_probatio/sub1 "
-            "/tmp/rhubarb_iter_probatio/nexus_ad_sub1");
+        _iubere(c, "ln -s \"$PWD/sub1\" nexus_ad_sub1");
         fructus = directorium_fontes_ambulare(VIA_PROBATIONIS, ".txt",
             NIHIL, _callback_praetermittere, &ctx, piscina);
-        system("rm /tmp/rhubarb_iter_probatio/nexus_ad_sub1");
+        _iubere(c, "rm nexus_ad_sub1");
         CREDO_AEQUALIS_S32(fructus, 0);
         CREDO_AEQUALIS_I32(ctx.numerus, IV);
         CREDO_VERUM(strstr(ctx.visa, "nexus_ad_sub1/") == NIHIL);
@@ -705,7 +725,7 @@ _sectio_fontium (
         CREDO_AEQUALIS_S32(fructus, I);
         CREDO_AEQUALIS_I32(numerus, III);
         CREDO_AEQUALIS_S32(directorium_fontes_ambulare(
-            "/tmp/rhubarb_iter_probatio/non_est", ".txt", NIHIL,
+            _in_suita(c, "/non_est"), ".txt", NIHIL,
             _callback_praetermittere, &ctx, piscina), -I);
     }
 }
@@ -927,6 +947,5 @@ s32
 principale (vacuum)
 {
     redde credo_suitam_currere_cum("iter_directoria", SECTIONES,
-        _creare_structuram_probationis,
-        _purgare_structuram_probationis);
+        _creare_structuram_probationis, NIHIL);
 }

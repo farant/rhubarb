@@ -1709,6 +1709,9 @@ PORTAE = {
     'silva-m3': (['./silva/m3_probare.sh'],
                  r'VERDICTUM: M3 (\d/6|NIHIL CURSUM)'),
     'sera': (['./tools/sera_fumus.sh'], r'fumus sera: (sanum|FRACTUM)'),
+    # sera una per machinam (cursus pleni ex arboribus pluribus)
+    'sera-machinae': (['./tools/sera_machinae_fumus.sh'],
+                      r'fumus sera-machinae: (sanum|FRACTUM)'),
     # custos staleness (budget B2 H2: via angusta filtri; olim nulla
     # porta verdicta eius asserebat)
     'excubitor': (['./tools/excubitor_fumus.sh'],

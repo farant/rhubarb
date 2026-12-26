@@ -168,11 +168,22 @@ _colorem_ponere (
     c[II]        = b;
 }
 
+/* omnis formula hinc incipit: campus oblitus 0 est, numquam quod in
+ * memoria forte iacet */
+interior TerrenumFormula
+_formula_vacua (vacuum)
+{
+    TerrenumFormula f;
+
+    memset(&f, ZEPHYRUM, magnitudo(f));
+    redde f;
+}
+
 /* pinetum: terra alta, colles, iuga, gradus, lacus */
 interior TerrenumFormula
 _formula_pineti (vacuum)
 {
-    TerrenumFormula f;
+    TerrenumFormula f = _formula_vacua();
 
     f.unda_formae                  = 150.0f;
     f.altitudo_formae              = 16.0f;
@@ -324,7 +335,7 @@ _formula_uliginis (vacuum)
 interior TerrenumFormula
 _formula_paludis (vacuum)
 {
-    TerrenumFormula f;
+    TerrenumFormula f = _formula_vacua();
 
     f.unda_formae        = 120.0f;
     f.altitudo_formae    = 2.4f;
@@ -335,7 +346,6 @@ _formula_paludis (vacuum)
     f.altitudo_iugi      = 0.0f;
     f.gradus             = 0.0f;
     f.vis_graduum        = 0.0f;
-    memset(f.rupes, ZEPHYRUM, magnitudo(f.rupes));
     f.elevatio           = 0.0f;
     f.unda_silvae        = 45.0f;
     f.limen_silvae       = 0.15f;
@@ -343,6 +353,14 @@ _formula_paludis (vacuum)
     f.limes_arborum      = 50.0f;
     f.arbor              = TERRENUM_ARBOR_LATA;
     f.scala_arborum      = 1.0f;
+    /* arbores latae simplices, aetate media: nec betulae in turmis
+     * nec picea nec acer nec betula lutea */
+    f.pars_latarum       = 0.0f;
+    f.unda_latarum       = 0.0f;
+    f.aetas_arborum      = 0.5f;
+    f.pars_piceae        = 0.0f;
+    f.pars_acerum        = 0.0f;
+    f.pars_luteae        = 0.0f;
     f.copia_saxorum      = 0.0f;
     f.scala_saxorum      = 1.0f;
     f.copia_harundinum   = 0.22f;
@@ -444,13 +462,13 @@ terrenum_regio (
 {
     TerrenumRegio r;
 
+    memset(&r, ZEPHYRUM, magnitudo(r));
     r.semen             = semen;
     r.plaga             = plaga;
     r.minorum_numerus   = ZEPHYRUM;
     r.sine_plano_aquae  = FALSUM;
     r.sine_saxis        = FALSUM;
     r.arbores_omissae   = ZEPHYRUM;
-    memset(r.formae, ZEPHYRUM, magnitudo(r.formae));
     si (plaga == TERRENUM_PLAGA_PALUS)
     {
         r.aqua     = -0.3f;

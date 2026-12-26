@@ -1,0 +1,25 @@
+<interrogationes unitas="rogationes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let another program ask my running game questions?
+    <responsum symbolum="rogationes_aperire">Fill a RogationesForma with
+      a table of RogatioVerbum, one responder per word, and call
+      rogationes_aperire with the path of a port file. Call
+      rogationes_curare once per frame. The asking side uses
+      auscultator_rogare with the same path.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add commands that change the running game?
+    <responsum symbolum="RogatioIussum">Set iussum: it sees the whole
+      line first and returns FALSUM for lines that are not its own.
+      Refuse there when the player has not allowed commands.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test the answers without opening a port?
+    <responsum symbolum="rogationes_respondere">Call it with the form,
+      the line and a buffer of ROGATIONES_RESPONSUM bytes.</responsum>
+  </interrogatio>
+
+</interrogationes>

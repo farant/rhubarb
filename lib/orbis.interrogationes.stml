@@ -1,0 +1,85 @@
+<interrogationes unitas="orbis">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the coarse world layer and what does it give so far?
+    <responsum symbolum="orbis_mundus orbis_elevatio orbis_terra orbis_altitudo" via="lib/orbis.worklog.md">A
+      layer above the terrain generator that says what kind of place
+      each 16-unit cell of an endless world is. So far: a land and sea
+      value, uplift from mountain ridges, and a coarse height in which
+      mountains stand hundreds of units above the plain. All of it is
+      computed in fixed point, so every machine gets the same numbers.
+      Nothing in the terrain or the walker reads it yet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look at the coarse world as a picture?
+    <responsum symbolum="orbis_altitudo" via="tools/orbis.c">Build bin/orbis
+      (./tools/orbis_struere.sh, or on Windows
+      ./tools/windows/instrumentum_struere.sh orbis) and run bin/orbis
+      -imago out.png -semen 7 -latus 2048. -stratum picks the view:
+      altitudo (shaded height map), elevatio, terra, or sectio (a
+      side profile; -exaggeratio 1 for true scale).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the mountains taller, rarer or wider apart?
+    <responsum symbolum="OrbisFormula orbis_mundus">Change the numbers in
+      OrbisMundus.formula after orbis_mundus: montis_altitudo (crest
+      height in units), iugi_latitudo (crest to foot, cells),
+      montium_limen (higher means fewer mountains), regio (distance
+      between ridge nodes, cells). maris_limen sets how much is sea.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where do rivers and lakes come from in the coarse world?
+    <responsum symbolum="orbis_aquam_computare OrbisAqua">Call
+      orbis_aquam_computare for a window of coarse cells. It floods
+      upward from the sea and the window edge, so every cell gets a
+      flow direction (fluxus, decode with orbis_fluxus_vicinus), a
+      water level (aqua), a drainage area in cells (area) and a lake
+      number (lacus; ORBIS_MARE for sea). A river is a land cell whose
+      area is at least formula.fluminis_limen. Take a window wider than
+      the part you use: rivers entering at the edge do not know their
+      area upstream.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
+    <responsum symbolum="OrbisAqua lacus_summum">Standing water is never
+      deeper than formula.lacus_summum. A deeper basin is drained by
+      cutting its outlet path down (a gorge), and altitudo holds the cut
+      ground. Without this, whole valleys between ranges flood.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see the rivers and lakes as a picture?
+    <responsum symbolum="orbis_aquam_computare" via="tools/orbis.c">bin/orbis
+      -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area
+      shows drainage area; -stratum mensura prints how much the result
+      changes with the computed margin (-margo). -lacus-profundum,
+      -lacus-summum and -fluminis-limen try other formula numbers.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out what biome a place in the coarse world is?
+    <responsum symbolum="orbis_solum_computare OrbisSolum">Compute the
+      water for a window (orbis_aquam_computare), then
+      orbis_solum_computare on it. plaga[z * latus + x] is one of
+      ORBIS_PLAGA_* (sea, lake, beach, swamp, meadow, forest, subalpine,
+      alpine, rock, snow); orbis_plagae_titulus gives its name. The
+      same structure holds the fields the pick was made from: calor,
+      umor, expositio, clivus, litus, aquae_distantia.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move the tree line or snow line, or get more swamp or meadow?
+    <responsum symbolum="OrbisFormula orbis_solum_computare">Numbers in
+      OrbisMundus.formula: arborum_limen and nivis_limen are warmth
+      thresholds; altitudinis_unitates and latitudinis_cellae say how
+      fast it gets colder with height and to the north; paludis_umor
+      is the wetness swamp needs; prati_limen thins meadows as it
+      rises. See them with bin/orbis -stratum plaga (also umor,
+      expositio, calor).</responsum>
+  </interrogatio>
+
+</interrogationes>

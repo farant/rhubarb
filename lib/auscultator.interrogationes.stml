@@ -41,10 +41,13 @@
 
   <interrogatio genus="quid">
     <quaestio! (>what happens when two programs use the same port file?
-    <responsum symbolum="auscultator_destruere">The later one
-      overwrites the file, so queries reach the later one. On exit a
-      program deletes the file only if it still holds its own port
-      number, so the earlier one leaves the later one's file alone.</responsum>
+    <responsum symbolum="auscultator_tenens auscultator_destruere">Ask
+      auscultator_tenens first: it returns the process id of a program
+      that is alive and listening, or 0 if the file is missing or left
+      over from a crash. The walker then runs without a port and says
+      so. auscultator_creare itself always overwrites the file; on exit
+      a program deletes the file only if it still holds its own port
+      number.</responsum>
   </interrogatio>
 
   <interrogatio genus="cur">

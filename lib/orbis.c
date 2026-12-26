@@ -1,0 +1,1128 @@
+/* orbis.c - strata lata mundi generati; vide orbis.h et
+ * lib/orbis.worklog.md */
+#include "orbis.h"
+
+#define SEMEN_LARVAE      0x1001
+#define SEMEN_NODI        0x2002
+#define SEMEN_CRISTAE     0x3003
+#define SEMEN_CALCIS      0x4004
+#define SEMEN_COLLIUM     0x5005
+#define SEMEN_CONTINENTIS 0x6006
+#define SEMEN_VENAE       0x7007
+#define SEMEN_FLEXUS      0x8008
+#define SEMEN_AQUAE       0x8009
+#define SEMEN_ASPERITATIS 0x800a
+#define SEMEN_PRATI       0x800b
+
+/* VENA: quo iuga currunt. Quisque nodus montanus iugum UNUM emittit,
+ * ad vicinum in directione venae loci: ita catenae parallelae cum
+ * vallibus inter eas oriuntur, non craticula */
+hic_manens constans s32 VENAE[IV][II] = {
+    { I, ZEPHYRUM }, { I, I }, { ZEPHYRUM, I }, { -I, I }
+};
+
+/* p in cellam lateris 'latus' (> 0) et partem [0, FIXUS_UNUM)
+ * dividere; negativa deorsum */
+interior vacuum
+_dividere (
+    s32  p,
+    s32  latus,
+    s32* cella,
+    s32* pars)
+{
+    s32 q = p / latus;
+
+    si (p % latus < ZEPHYRUM)
+    {
+        q--;
+    }
+    *cella  = q;
+    *pars   = (s32)(((s64)(p - q * latus) * FIXUS_UNUM) / latus);
+}
+
+interior i32
+_semen (
+    constans OrbisMundus* mundus,
+                     i32  additum)
+{
+    redde (i32)((i64)mundus->semen * 0x9E3779B1u) + additum;
+}
+
+/* strepitus valoris lenis in plano sine fine: [0, FIXUS_UNUM) */
+interior s32
+_strepitus (
+    s32 x,
+    s32 z,
+    s32 latus,
+    i32 semen)
+{
+    s32 cx;
+    s32 c_z;
+    s32 tx;
+    s32 t_z;
+    s32 a;
+    s32 b;
+
+    _dividere(x, latus, &cx, &tx);
+    _dividere(z, latus, &c_z, &t_z);
+    tx   = fixus_duc(fixus_duc(tx, tx), III * FIXUS_UNUM - II * tx);
+    t_z  = fixus_duc(fixus_duc(t_z, t_z), III * FIXUS_UNUM - II * t_z);
+    a  = fixus_misce(fixus_fortuitum((i32)cx, (i32)c_z, semen),
+        fixus_fortuitum((i32)(cx + I), (i32)c_z, semen), tx);
+    b  = fixus_misce(fixus_fortuitum((i32)cx, (i32)(c_z + I), semen),
+        fixus_fortuitum((i32)(cx + I), (i32)(c_z + I), semen), tx);
+    redde fixus_misce(a, b, t_z);
+}
+
+/* summa octavarum (latus dimidiatur, pondus dimidiatur):
+ * [0, FIXUS_UNUM) */
+interior s32
+_moles (
+    s32 x,
+    s32 z,
+    s32 latus,
+    s32 octavae,
+    i32 semen)
+{
+    s64 summa   = ZEPHYRUM;
+    s64 pondus  = FIXUS_UNUM;
+    s64 totum   = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < octavae && latus >= I; k++)
+    {
+        summa  += (s64)_strepitus(x, z, latus, semen + (i32)k * 131u)
+            * pondus;
+        totum   += pondus;
+        pondus  /= II;
+        latus   /= II;
+    }
+    redde totum > ZEPHYRUM ? (s32)(summa / totum) : ZEPHYRUM;
+}
+
+/* nodus regionis (rx, r_z): locus in unitatibus mundi et vis
+ * (0: non montanus .. FIXUS_UNUM) */
+interior s32
+_nodus (
+    constans OrbisMundus* mundus,
+                     s32  rx,
+                     s32  r_z,
+                     s64* x,
+                     s64* z)
+{
+    constans OrbisFormula* f      = &mundus->formula;
+                      s32  latus  = f->regio * ORBIS_CELLA;
+                      i32  s      = _semen(mundus, SEMEN_NODI);
+                      s32  larva;
+
+    /* nodus intra dimidium medium regionis: iuga numquam nimis
+     * brevia nec recta ut craticula */
+    *x = (s64)rx * latus + latus / IV + (s64)fixus_duc(
+        fixus_fortuitum((i32)rx, (i32)r_z, s), latus / II);
+    *z = (s64)r_z * latus + latus / IV + (s64)fixus_duc(
+        fixus_fortuitum((i32)rx, (i32)r_z, s + I), latus / II);
+    /* larva lata: montes in catenas per plures regiones coeunt */
+    larva = _moles(rx, r_z, IV, II, _semen(mundus, SEMEN_LARVAE));
+    redde fixus_gradatio(f->montium_limen,
+        f->montium_limen + FIXUS_UNUM / VI, larva);
+}
+
+/* elevatio ex segmento (a -> b) cum viribus va, vb, in puncto p;
+ * 'latitudo' in unitatibus. Segmentum longitudinis 0: punctum */
+interior s32
+_iugum (
+    s64 px,
+    s64 p_z,
+    s64 a_x,
+    s64 a_z,
+    s64 b_x,
+    s64 b_z,
+    s32 va,
+    s32 vb,
+    s64 calx,
+    s32 latitudo)
+{
+    s64 dx         = b_x - a_x;
+    s64 d_z        = b_z - a_z;
+    s64 quadratum  = dx * dx + d_z * d_z;
+    s64 t          = ZEPHYRUM;   /* 0 .. FIXUS_UNUM secundum iugum */
+    s64 qx;
+    s64 q_z;
+    s64 distantia;
+    s32 casus_lenis;
+
+    si (quadratum > ZEPHYRUM)
+    {
+        t = ((px - a_x) * dx + (p_z - a_z) * d_z) * FIXUS_UNUM
+            / quadratum;
+        si (t < ZEPHYRUM)
+        {
+            t = ZEPHYRUM;
+        }
+        si (t > FIXUS_UNUM)
+        {
+            t = FIXUS_UNUM;
+        }
+    }
+    qx         = px - (a_x + dx * t / FIXUS_UNUM);
+    q_z        = p_z - (a_z + d_z * t / FIXUS_UNUM);
+    distantia  = (s64)fixus_radix((i64)(qx * qx + q_z * q_z)) + calx;
+    si (distantia < ZEPHYRUM)
+    {
+        distantia = ZEPHYRUM;
+    }
+    si (distantia >= latitudo)
+    {
+        redde ZEPHYRUM;
+    }
+    /* 1 in crista, 0 in pede; lenis in utroque (sine plica in pede
+     * et sine acie recta in crista: cacumina ex strepitu cristae et
+     * ex parte quadrata altitudinis veniunt) */
+    casus_lenis = (s32)((latitudo - distantia) * FIXUS_UNUM / latitudo);
+    casus_lenis = fixus_duc(fixus_duc(casus_lenis, casus_lenis),
+        III * FIXUS_UNUM - II * casus_lenis);
+    redde fixus_duc(casus_lenis, fixus_misce(va, vb, (s32)t));
+}
+
+OrbisMundus
+orbis_mundus (
+    s64 semen)
+{
+    OrbisMundus m;
+
+    m.semen                          = semen;
+    m.formula.regio                  = CL;
+    m.formula.iugi_latitudo          = LXVI;
+    m.formula.montium_limen          = (FIXUS_UNUM * LIV) / C;
+    m.formula.montis_altitudo        = CDXX;
+    m.formula.collium_altitudo       = IX;
+    m.formula.continens              = DCXL;
+    m.formula.maris_limen            = (FIXUS_UNUM * XL) / C;
+    m.formula.maris_profundum        = XL;
+    m.formula.plani_altitudo         = XVIII;
+    m.formula.terrae_clivus          = C;
+    m.formula.asperitas              = II;
+    m.formula.fluminis_limen         = D;
+    m.formula.lacus_profundum        = V;
+    m.formula.lacus_cellae           = XII;
+    m.formula.lacus_summum           = X;
+    m.formula.caloris_medium         = FIXUS_UNUM * LXII / C;
+    m.formula.latitudinis_cellae     = 16384;
+    m.formula.altitudinis_unitates   = DCC;
+    m.formula.arborum_limen          = FIXUS_UNUM * XXX / C;
+    m.formula.nivis_limen            = FIXUS_UNUM * XII / C;
+    m.formula.expositionis_radius    = VIII;
+    m.formula.expositionis_unitates  = XXX;
+    m.formula.paludis_umor           = FIXUS_UNUM * LXXXII / C;
+    m.formula.prati_limen            = FIXUS_UNUM * LVI / C;
+    m.formula.litoris_latitudo       = II;
+    m.formula.litoris_altitudo       = VI;
+    m.formula.rupis_clivus           = XII;
+    redde m;
+}
+
+s32
+orbis_terra (
+    constans OrbisMundus* mundus,
+                     s32  cella_x,
+                     s32  cella_z)
+{
+    redde _moles(cella_x, cella_z, mundus->formula.continens, IV,
+        _semen(mundus, SEMEN_CONTINENTIS));
+}
+
+/* quantum terra hic montes ferre potest: 0 in mari et in litore,
+ * FIXUS_UNUM paulo intra terram */
+interior s32
+_solidum (
+    constans OrbisMundus* mundus,
+                     s32  cella_x,
+                     s32  cella_z)
+{
+    s32 limen = mundus->formula.maris_limen;
+
+    redde fixus_gradatio(limen + FIXUS_UNUM / L,
+        limen + FIXUS_UNUM / VIII,
+        orbis_terra(mundus, cella_x, cella_z));
+}
+
+s32
+orbis_elevatio (
+    constans OrbisMundus* mundus,
+                     s32  cella_x,
+                     s32  cella_z)
+{
+    constans OrbisFormula* f         = &mundus->formula;
+                      s32  latitudo  = f->iugi_latitudo * ORBIS_CELLA;
+                      s64  px = (s64)cella_x * ORBIS_CELLA
+                               + ORBIS_CELLA / II;
+                      s64 p_z = (s64)cella_z * ORBIS_CELLA
+                               + ORBIS_CELLA / II;
+                      s64 calx;
+                      s32 rx;
+                      s32 r_z;
+                      s32 pars;
+                      s32 summa = ZEPHYRUM;
+                      s32 crista;
+                      s32 j;
+                      s32 k;
+
+    _dividere(cella_x, f->regio, &rx, &pars);
+    _dividere(cella_z, f->regio, &r_z, &pars);
+    /* CALCES: distantia strepitu movetur, ut latera montis costas et
+     * valles habeant, non conum levem */
+    calx = ((s64)_moles(cella_x, cella_z, XX, II,
+        _semen(mundus, SEMEN_CALCIS)) - FIXUS_DIMIDIUM)
+        * latitudo / (II * FIXUS_UNUM);
+    /* FLEXUS: locus ipse strepitu lento movetur, ut crista serpat
+     * neque recta inter nodos currat */
+    px += ((s64)_moles(cella_x, cella_z, XLVIII, II,
+        _semen(mundus, SEMEN_FLEXUS)) - FIXUS_DIMIDIUM)
+        * latitudo / FIXUS_UNUM;
+    p_z += ((s64)_moles(cella_x, cella_z, XLVIII, II,
+        _semen(mundus, SEMEN_FLEXUS) + 977u) - FIXUS_DIMIDIUM)
+        * latitudo / FIXUS_UNUM;
+    per (j = -II; j <= II; j++)
+    {
+        per (k = -II; k <= II; k++)
+        {
+            s32 vena;
+            s64 a_x;
+            s64 a_z;
+            s64 b_x;
+            s64 b_z;
+            s32 va = _nodus(mundus, rx + k, r_z + j, &a_x, &a_z);
+            s32 vb;
+            s32 e;
+
+            si (va == ZEPHYRUM)
+            {
+                perge;
+            }
+            /* nodus solus: cacumen unum */
+            e = _iugum(px, p_z, a_x, a_z, a_x, a_z, va, va, calx,
+                latitudo);
+            summa = e > summa ? e : summa;
+            /* iugum unum, secundum venam loci (lente vertitur) */
+            vena = (_moles(rx + k, r_z + j, VII, II,
+                _semen(mundus, SEMEN_VENAE)) * VIII / FIXUS_UNUM) % IV;
+            vb = _nodus(mundus, rx + k + VENAE[vena][ZEPHYRUM],
+                r_z + j + VENAE[vena][I], &b_x, &b_z);
+            si (vb > ZEPHYRUM)
+            {
+                e = _iugum(px, p_z, a_x, a_z, b_x, b_z, va, vb, calx,
+                    latitudo);
+                summa = e > summa ? e : summa;
+            }
+        }
+    }
+    si (summa == ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    /* CRISTA: cacumina et sellae secundum iugum */
+    crista = _moles(cella_x, cella_z, XXVI, II,
+        _semen(mundus, SEMEN_CRISTAE));
+    summa  = fixus_duc(summa, (FIXUS_UNUM * LV) / C
+        + fixus_duc(crista, (FIXUS_UNUM * XLV) / C));
+    redde fixus_duc(summa, _solidum(mundus, cella_x, cella_z));
+}
+
+s32
+orbis_altitudo (
+    constans OrbisMundus* mundus,
+                     s32  cella_x,
+                     s32  cella_z)
+{
+    constans OrbisFormula* f = &mundus->formula;
+                      s32  terra = orbis_terra(mundus, cella_x,
+                               cella_z);
+                      s32 elevatio;
+                      s32 colles;
+                      s32 solidum;
+                      s64 h;
+
+    si (terra < f->maris_limen)
+    {
+        /* fundus: a litore (0) ad mare altum lenis */
+        s32 t = fixus_gradatio(f->maris_limen - FIXUS_UNUM / V,
+            f->maris_limen, terra);
+
+        redde -(s32)(((s64)(FIXUS_UNUM - t) * f->maris_profundum));
+    }
+    /* planum: a litore surgit, deinde aequum */
+    h = (s64)fixus_gradatio(f->maris_limen,
+        f->maris_limen + FIXUS_UNUM / IV, terra) * f->plani_altitudo;
+    /* clivus continentis: aquae viam ad mare dat */
+    h += (s64)(terra - f->maris_limen) * f->terrae_clivus
+        * FIXUS_UNUM / (FIXUS_UNUM - f->maris_limen);
+    solidum  = _solidum(mundus, cella_x, cella_z);
+    colles   = _moles(cella_x, cella_z, XXII, II,
+        _semen(mundus, SEMEN_COLLIUM)) - FIXUS_DIMIDIUM;
+    h       += (s64)fixus_duc(colles, solidum) * II
+        * f->collium_altitudo;
+    elevatio = orbis_elevatio(mundus, cella_x, cella_z);
+    /* montes: pars linearis (pedes lati) et pars quadrata (cacumina
+     * ardua) */
+    h += (s64)(elevatio / II + fixus_duc(elevatio, elevatio) / II)
+        * f->montis_altitudo;
+    h += (s64)(_moles(cella_x, cella_z, III, I,
+        _semen(mundus, SEMEN_ASPERITATIS)) - FIXUS_DIMIDIUM) * II
+        * f->asperitas;
+    si (h < ZEPHYRUM)
+    {
+        h = ZEPHYRUM;      /* colles terram sub mare non mergunt */
+    }
+    redde (s32)h;
+}
+
+OrbisTegula*
+orbis_tegulam_creare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+                     s32  x,
+                     s32  z)
+{
+    memoriae_index cellae = (memoriae_index)ORBIS_TEGULA_LATUS
+                          * ORBIS_TEGULA_LATUS;
+      OrbisTegula* t;
+              s32  j;
+              s32  k;
+
+    si (!piscina || !mundus)
+    {
+        redde NIHIL;
+    }
+    t = (OrbisTegula*)piscina_allocare_ordinatum(piscina,
+        magnitudo(OrbisTegula), VIII);
+    si (!t)
+    {
+        redde NIHIL;
+    }
+    t->x = x;
+    t->z = z;
+    t->elevatio = (s32*)piscina_allocare_ordinatum(piscina,
+        cellae * magnitudo(s32), VIII);
+    t->altitudo = (s32*)piscina_allocare_ordinatum(piscina,
+        cellae * magnitudo(s32), VIII);
+    si (!t->elevatio || !t->altitudo)
+    {
+        redde NIHIL;
+    }
+    per (j = ZEPHYRUM; j < ORBIS_TEGULA_LATUS; j++)
+    {
+        per (k = ZEPHYRUM; k < ORBIS_TEGULA_LATUS; k++)
+        {
+            s32 cx   = x * ORBIS_TEGULA_LATUS + k;
+            s32 c_z  = z * ORBIS_TEGULA_LATUS + j;
+
+            t->elevatio[j * ORBIS_TEGULA_LATUS + k] =
+                orbis_elevatio(mundus, cx, c_z);
+            t->altitudo[j * ORBIS_TEGULA_LATUS + k] =
+                orbis_altitudo(mundus, cx, c_z);
+        }
+    }
+    redde t;
+}
+
+
+/* ==================================================
+ * AQUA
+ * ================================================== */
+
+hic_manens constans s32 VICINI[VIII][II] = {
+    { I, ZEPHYRUM }, { I, I }, { ZEPHYRUM, I }, { -I, I },
+    { -I, ZEPHYRUM }, { -I, -I }, { ZEPHYRUM, -I }, { I, -I }
+};
+
+b32
+orbis_fluxus_vicinus (
+    s32  f,
+    s32* gressus_x,
+    s32* gressus_z)
+{
+    si (f < ZEPHYRUM || f >= VIII || !gressus_x || !gressus_z)
+    {
+        redde FALSUM;
+    }
+    *gressus_x = VICINI[f][ZEPHYRUM];
+    *gressus_z = VICINI[f][I];
+    redde VERUM;
+}
+
+/* ACERVUS: cellae ordine librae (ima prima); pares ordine ingressus,
+ * ut exitus in omni machina idem sit */
+nomen structura {
+             s32* cellae;
+             s32  numerus;
+    constans s32* libra;
+    constans s32* ingressus;
+} Acervus;
+
+interior b32
+_prior (
+    constans Acervus* a,
+                 s32  p,
+                 s32  q)
+{
+    redde a->libra[p] < a->libra[q]
+        || (a->libra[p] == a->libra[q]
+            && a->ingressus[p] < a->ingressus[q]);
+}
+
+interior vacuum
+_acervo_addere (
+    Acervus* a,
+        s32  cella)
+{
+    s32 k = a->numerus++;
+
+    dum (k > ZEPHYRUM)
+    {
+        s32 pater = (k - I) / II;
+
+        si (!_prior(a, cella, a->cellae[pater]))
+        {
+            frange;
+        }
+        a->cellae[k]  = a->cellae[pater];
+        k             = pater;
+    }
+    a->cellae[k] = cella;
+}
+
+interior s32
+_acervo_demere (
+    Acervus* a)
+{
+    s32 prima   = a->cellae[ZEPHYRUM];
+    s32 ultima  = a->cellae[--a->numerus];
+    s32 k       = ZEPHYRUM;
+
+    per (;;)
+    {
+        s32 filius = k * II + I;
+
+        si (filius >= a->numerus)
+        {
+            frange;
+        }
+        si (   filius + I < a->numerus
+            && _prior(a, a->cellae[filius + I], a->cellae[filius]))
+        {
+            filius++;
+        }
+        si (!_prior(a, a->cellae[filius], ultima))
+        {
+            frange;
+        }
+        a->cellae[k]  = a->cellae[filius];
+        k             = filius;
+    }
+    si (a->numerus > ZEPHYRUM)
+    {
+        a->cellae[k] = ultima;
+    }
+    redde prima;
+}
+
+interior s32*
+_numeros_allocare (
+    Piscina* piscina,
+        s32  cellae)
+{
+    redde (s32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)cellae * magnitudo(s32), VIII);
+}
+
+/* lacus numerare: cellae ubi aqua stat, per pelves; parvi et vadosi
+ * non numerantur */
+interior vacuum
+_lacus_numerare (
+    constans OrbisMundus* mundus,
+               OrbisAqua* a,
+            constans s32* ordo,
+                     s32* opus_a,
+                     s32* opus_b)
+{
+    constans OrbisFormula* f        = &mundus->formula;
+                      s32  cellae   = a->latus * a->latus;
+                      s32  lacus    = ZEPHYRUM;
+                      s32  servati  = ZEPHYRUM;
+                      s32  k;
+
+    /* opus_a[numerus]: cellae lacus; opus_b[numerus]: profunditas
+     * summa; numeri provisorii ab I */
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        s32 q = ordo[k];
+        s32 p;
+        s32 profunditas = a->aqua[q] - a->altitudo[q];
+
+        si (   a->lacus[q]  == ORBIS_MARE || profunditas <= ZEPHYRUM
+            || a->fluxus[q] == ORBIS_FLUXUS_NULLUS)
+        {
+            perge;
+        }
+        p = q + VICINI[a->fluxus[q]][ZEPHYRUM]
+              + VICINI[a->fluxus[q]][I] * a->latus;
+        si (a->lacus[p] > ZEPHYRUM && a->aqua[p] == a->aqua[q])
+        {
+            a->lacus[q] = a->lacus[p];
+        }
+        alioquin
+        {
+            /* pelvis eadem per aliam cellam iam numerata? (duae
+             * cellae ex eodem puncto effusionis impletae) */
+            s32 qx   = q % a->latus;
+            s32 q_z  = q / a->latus;
+            s32 v;
+
+            per (v = ZEPHYRUM; v < VIII && a->lacus[q] == ZEPHYRUM; v++)
+            {
+                s32 v_x = qx + VICINI[v][ZEPHYRUM];
+                s32 v_z = q_z + VICINI[v][I];
+
+                si (v_x >= ZEPHYRUM && v_z >= ZEPHYRUM && v_x < a->latus
+                    && v_z < a->latus
+                    && a->lacus[v_z * a->latus + v_x] > ZEPHYRUM
+                    && a->aqua[v_z * a->latus + v_x] == a->aqua[q])
+                {
+                    a->lacus[q] = a->lacus[v_z * a->latus + v_x];
+                }
+            }
+        }
+        si (a->lacus[q] == ZEPHYRUM)
+        {
+            a->lacus[q]    = ++lacus;
+            opus_a[lacus]  = ZEPHYRUM;
+            opus_b[lacus]  = ZEPHYRUM;
+        }
+        opus_a[a->lacus[q]]++;
+        si (profunditas > opus_b[a->lacus[q]])
+        {
+            opus_b[a->lacus[q]] = profunditas;
+        }
+    }
+    /* servandi numeros novos I .. accipiunt (in opus_a) */
+    per (k = I; k <= lacus; k++)
+    {
+        b32 servatur = opus_a[k] >= f->lacus_cellae
+            && opus_b[k] >= f->lacus_profundum * FIXUS_UNUM;
+
+        opus_a[k] = servatur ? ++servati : ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        si (a->lacus[k] > ZEPHYRUM)
+        {
+            a->lacus[k] = opus_a[a->lacus[k]];
+        }
+    }
+    a->lacuum = servati;
+}
+
+OrbisAqua*
+orbis_aquam_computare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+                     s32  x0,
+                     s32  z0,
+                     s32  latus)
+{
+    OrbisAqua* a;
+      Acervus  acervus;
+          s32* ordo;
+          s32* ingressus;
+           i8* visa;
+          s32  cellae;
+          s32  ordinatae = ZEPHYRUM;
+          s32  j;
+          s32  k;
+
+    si (!piscina || !mundus || latus < III || latus > 8192)
+    {
+        redde NIHIL;
+    }
+    cellae = latus * latus;
+    a      = (OrbisAqua*)piscina_allocare_ordinatum(piscina,
+        magnitudo(OrbisAqua), VIII);
+    si (!a)
+    {
+        redde NIHIL;
+    }
+    a->x0        = x0;
+    a->z0        = z0;
+    a->latus     = latus;
+    a->lacuum    = ZEPHYRUM;
+    a->altitudo  = _numeros_allocare(piscina, cellae);
+    a->aqua      = _numeros_allocare(piscina, cellae);
+    a->area      = _numeros_allocare(piscina, cellae);
+    a->lacus     = _numeros_allocare(piscina, cellae);
+    a->fluxus = (i8*)piscina_allocare(piscina,
+        (memoriae_index)cellae);
+    visa = (i8*)piscina_allocare(piscina,
+        (memoriae_index)cellae);
+    ordo            = _numeros_allocare(piscina, cellae);
+    ingressus       = _numeros_allocare(piscina, cellae);
+    acervus.cellae  = _numeros_allocare(piscina, cellae);
+    si (   !a->altitudo || !a->aqua || !a->area || !a->lacus
+        || !a->fluxus || !visa || !ordo || !ingressus
+        || !acervus.cellae)
+    {
+        redde NIHIL;
+    }
+    acervus.numerus    = ZEPHYRUM;
+    acervus.libra      = a->aqua;
+    acervus.ingressus  = ingressus;
+
+    /* SEMINA: mare et margo fenestrae exitus sunt */
+    per (j = ZEPHYRUM; j < latus; j++)
+    {
+        per (k = ZEPHYRUM; k < latus; k++)
+        {
+            s32 q = j * latus + k;
+            s32 h = orbis_altitudo(mundus, x0 + k, z0 + j);
+            b32 margo = j == ZEPHYRUM || k == ZEPHYRUM
+                || j == latus - I || k == latus - I;
+
+            a->altitudo[q]  = h;
+            a->aqua[q]      = h < ZEPHYRUM ? ZEPHYRUM : h;
+            a->area[q]      = I;
+            a->lacus[q]     = h < ZEPHYRUM ? ORBIS_MARE : ZEPHYRUM;
+            a->fluxus[q]    = (i8)ORBIS_FLUXUS_NULLUS;
+            visa[q]         = (i8)ZEPHYRUM;
+            /* pares (plana impleta) ordine fortuito loci mundi: non
+             * ordine fenestrae, ne flumina recta currant */
+            ingressus[q]   = (s32)fixus_fortuitum((i32)(x0 + k),
+                (i32)(z0 + j), (i32)_semen(mundus, SEMEN_AQUAE));
+            si (h < ZEPHYRUM || margo)
+            {
+                visa[q] = (i8)I;
+                _acervo_addere(&acervus, q);
+            }
+        }
+    }
+    /* INUNDATIO ab exitibus sursum: cella quaeque a vicino imo iam
+     * viso attingitur; is est quo fluit. Si vicinus altior est quam
+     * cella, cella in pelve iacet et ad libram eius impletur */
+    dum (acervus.numerus > ZEPHYRUM)
+    {
+        s32 p    = _acervo_demere(&acervus);
+        s32 px   = p % latus;
+        s32 p_z  = p / latus;
+        s32 v;
+
+        ordo[ordinatae++] = p;
+        per (v = ZEPHYRUM; v < VIII; v++)
+        {
+            s32 qx   = px + VICINI[v][ZEPHYRUM];
+            s32 q_z  = p_z + VICINI[v][I];
+            s32 q;
+
+            si (   qx < ZEPHYRUM || q_z < ZEPHYRUM || qx >= latus
+                || q_z >= latus)
+            {
+                perge;
+            }
+            q = q_z * latus + qx;
+            si (visa[q])
+            {
+                perge;
+            }
+            visa[q]      = (i8)I;
+            /* a q ad p: directio contraria */
+            a->fluxus[q] = (i8)((v + IV) % VIII);
+            si (a->aqua[p] > a->aqua[q])
+            {
+                a->aqua[q] = a->aqua[p];
+            }
+            _acervo_addere(&acervus, q);
+        }
+    }
+    /* FAUCES: aqua nusquam plus quam 'lacus_summum' supra solum stat.
+     * Ordine inverso (superiores primae) libra cuiusque cellae
+     * deprimitur et deorsum fertur; solum viae quod supra eam eminet
+     * inciditur */
+    per (k = cellae - I; k >= ZEPHYRUM; k--)
+    {
+        s32 q      = ordo[k];
+        s32 summum = a->altitudo[q]
+            + mundus->formula.lacus_summum * FIXUS_UNUM;
+
+        si (a->lacus[q] == ORBIS_MARE)
+        {
+            perge;
+        }
+        si (summum < a->aqua[q])
+        {
+            a->aqua[q] = summum;
+        }
+        si (a->aqua[q] < a->altitudo[q])
+        {
+            a->altitudo[q] = a->aqua[q];
+        }
+        si (a->fluxus[q] != ORBIS_FLUXUS_NULLUS)
+        {
+            s32 p = q + VICINI[a->fluxus[q]][ZEPHYRUM]
+                + VICINI[a->fluxus[q]][I] * latus;
+
+            si (a->lacus[p] != ORBIS_MARE && a->aqua[q] < a->aqua[p])
+            {
+                a->aqua[p] = a->aqua[q];
+            }
+        }
+    }
+    /* libra vera in solo inciso: ab exitibus sursum */
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        s32 q = ordo[k];
+
+        si (a->lacus[q] == ORBIS_MARE)
+        {
+            perge;
+        }
+        a->aqua[q] = a->altitudo[q];
+        si (a->fluxus[q] != ORBIS_FLUXUS_NULLUS)
+        {
+            s32 p = q + VICINI[a->fluxus[q]][ZEPHYRUM]
+                + VICINI[a->fluxus[q]][I] * latus;
+
+            si (a->aqua[p] > a->aqua[q])
+            {
+                a->aqua[q] = a->aqua[p];
+            }
+        }
+    }
+    /* AREA: ordine inverso (cella quaeque post eam in quam fluit
+     * visa est) */
+    per (k = cellae - I; k >= ZEPHYRUM; k--)
+    {
+        s32 q = ordo[k];
+
+        si (a->fluxus[q] != ORBIS_FLUXUS_NULLUS)
+        {
+            a->area[q + VICINI[a->fluxus[q]][ZEPHYRUM]
+                + VICINI[a->fluxus[q]][I] * latus] += a->area[q];
+        }
+    }
+    _lacus_numerare(mundus, a, ordo, ingressus, acervus.cellae);
+    redde a;
+}
+
+
+/* ==================================================
+ * SOLUM
+ * ================================================== */
+
+hic_manens constans character* constans PLAGARUM_TITULI[] = {
+    "mare", "lacus", "litus", "palus", "pratum", "silva", "silva alta",
+    "alpina", "rupes", "nix"
+};
+
+constans character*
+orbis_plagae_titulus (
+    s32 plaga)
+{
+    redde plaga < ZEPHYRUM || plaga >= ORBIS_PLAGAE_NUMERUS ? NIHIL
+        : PLAGARUM_TITULI[plaga];
+}
+
+/* distantia (cellae, octo vicini) a cellis ubi distantia iam 0 est,
+ * usque ad 'summum'; ceterae ORBIS_LONGE manent. 'libra' (si datur)
+ * libram fontis proximi fert */
+interior vacuum
+_distantias_computare (
+     s32  latus,
+     s32  summum,
+      i8* distantia,
+     s32* libra,
+     s32* ordo)
+{
+    s32 cellae  = latus * latus;
+    s32 caput   = ZEPHYRUM;
+    s32 cauda   = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        si (distantia[k] == ZEPHYRUM)
+        {
+            ordo[cauda++] = k;
+        }
+    }
+    dum (caput < cauda)
+    {
+        s32 p = ordo[caput++];
+        s32 v;
+
+        si ((s32)distantia[p] >= summum)
+        {
+            perge;
+        }
+        per (v = ZEPHYRUM; v < VIII; v++)
+        {
+            s32 q_x = p % latus + VICINI[v][ZEPHYRUM];
+            s32 q_z = p / latus + VICINI[v][I];
+            s32 q;
+
+            si (   q_x < ZEPHYRUM || q_z < ZEPHYRUM || q_x >= latus
+                || q_z >= latus)
+            {
+                perge;
+            }
+            q = q_z * latus + q_x;
+            si (distantia[q] != ORBIS_LONGE)
+            {
+                perge;
+            }
+            distantia[q] = (i8)(distantia[p] + I);
+            si (libra)
+            {
+                libra[q] = libra[p];
+            }
+            ordo[cauda++] = q;
+        }
+    }
+}
+
+interior s32
+_coercere (
+    s64 valor,
+    s32 infra,
+    s32 supra)
+{
+    redde valor < infra ? infra : valor > supra ? supra : (s32)valor;
+}
+
+/* plaga cellae ex campis: ordo est ordo praecedentiae */
+interior i8
+_plagam_eligere (
+    constans OrbisMundus* mundus,
+      constans OrbisAqua* a,
+     constans OrbisSolum* s,
+                     s32  k)
+{
+    constans OrbisFormula* f       = &mundus->formula;
+                      s32  planum  = s->clivus[k] <= III * FIXUS_UNUM;
+
+    si (a->lacus[k] == ORBIS_MARE)
+    {
+        redde (i8)ORBIS_PLAGA_MARE;
+    }
+    si (a->lacus[k] > ZEPHYRUM)
+    {
+        redde (i8)ORBIS_PLAGA_LACUS;
+    }
+    si (s->calor[k] < f->nivis_limen)
+    {
+        redde (i8)ORBIS_PLAGA_NIX;
+    }
+    si (s->clivus[k] > f->rupis_clivus * FIXUS_UNUM)
+    {
+        redde (i8)ORBIS_PLAGA_RUPES;
+    }
+    si (s->calor[k] < f->arborum_limen)
+    {
+        redde (i8)ORBIS_PLAGA_ALPINA;
+    }
+    si (   (s32)s->litus[k] <= f->litoris_latitudo
+        && a->altitudo[k]   <= f->litoris_altitudo * FIXUS_UNUM
+        && s->clivus[k]     <= IV * FIXUS_UNUM)
+    {
+        redde (i8)ORBIS_PLAGA_LITUS;
+    }
+    si (   s->umor[k]   >= f->paludis_umor
+        && s->clivus[k] <= FIXUS_UNUM * III / II)
+    {
+        redde (i8)ORBIS_PLAGA_PALUS;
+    }
+    si (s->calor[k] < f->arborum_limen + FIXUS_UNUM * VIII / C)
+    {
+        redde (i8)ORBIS_PLAGA_SILVA_ALTA;
+    }
+    /* pratum: planum ubi strepitus latus id eligit (O10: aptum et
+     * fortuna) */
+    si (   planum && _moles(a->x0 + k % a->latus, a->z0 + k / a->latus,
+        XL, II, _semen(mundus, SEMEN_PRATI)) > f->prati_limen)
+    {
+        redde (i8)ORBIS_PLAGA_PRATUM;
+    }
+    redde (i8)ORBIS_PLAGA_SILVA;
+}
+
+OrbisSolum*
+orbis_solum_computare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+      constans OrbisAqua* a)
+{
+    constans OrbisFormula* f;
+               OrbisSolum* s;
+                      s64* summae;
+                      s32* libra;
+                      s32* ordo;
+                      s32  latus;
+                      s32  cellae;
+                      s32  ora;
+                      s32  j;
+                      s32  k;
+
+    si (!piscina || !mundus || !a)
+    {
+        redde NIHIL;
+    }
+    f       = &mundus->formula;
+    latus   = a->latus;
+    cellae  = latus * latus;
+    ora     = latus + I;
+    s      = (OrbisSolum*)piscina_allocare_ordinatum(piscina,
+        magnitudo(OrbisSolum), VIII);
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    s->x0         = a->x0;
+    s->z0         = a->z0;
+    s->latus      = latus;
+    s->calor      = _numeros_allocare(piscina, cellae);
+    s->umor       = _numeros_allocare(piscina, cellae);
+    s->expositio  = _numeros_allocare(piscina, cellae);
+    s->clivus     = _numeros_allocare(piscina, cellae);
+    s->litus = (i8*)piscina_allocare(piscina,
+        (memoriae_index)cellae);
+    s->aquae_distantia = (i8*)piscina_allocare(piscina,
+        (memoriae_index)cellae);
+    s->plaga  = (i8*)piscina_allocare(piscina,
+        (memoriae_index)cellae);
+    libra  = _numeros_allocare(piscina, cellae);
+    ordo   = _numeros_allocare(piscina, cellae);
+    summae       = (s64*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)ora * (memoriae_index)ora * magnitudo(s64),
+        VIII);
+    si (   !s->calor || !s->umor || !s->expositio || !s->clivus
+        || !s->litus || !s->aquae_distantia || !s->plaga || !libra
+        || !ordo || !summae)
+    {
+        redde NIHIL;
+    }
+    /* summae altitudinis (mare ut 0): media circa cellam uno gressu */
+    per (k = ZEPHYRUM; k < ora; k++)
+    {
+        summae[k]        = ZEPHYRUM;
+        summae[k * ora]  = ZEPHYRUM;
+    }
+    per (j = ZEPHYRUM; j < latus; j++)
+    {
+        per (k = ZEPHYRUM; k < latus; k++)
+        {
+            s32 h = a->altitudo[j * latus + k];
+
+            summae[(j + I) * ora + k + I] = (h
+                < ZEPHYRUM ? ZEPHYRUM : h)
+                + summae[j * ora + k + I] + summae[(j + I) * ora + k]
+                - summae[j * ora + k];
+        }
+    }
+    /* fontes distantiarum */
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        b32 mare  = a->lacus[k] == ORBIS_MARE;
+        b32 aqua  = mare || a->lacus[k] > ZEPHYRUM
+            || a->area[k] >= f->fluminis_limen
+            || a->aqua[k] - a->altitudo[k] >= FIXUS_UNUM;
+
+        s->litus[k]            = (i8)(mare ? ZEPHYRUM : ORBIS_LONGE);
+        s->aquae_distantia[k]  = (i8)(aqua ? ZEPHYRUM : ORBIS_LONGE);
+        libra[k]               = a->aqua[k];
+    }
+    _distantias_computare(latus, XXXII, s->litus, NIHIL, ordo);
+    _distantias_computare(latus, XVI, s->aquae_distantia, libra, ordo);
+
+    per (j = ZEPHYRUM; j < latus; j++)
+    {
+        per (k = ZEPHYRUM; k < latus; k++)
+        {
+            s32 q  = j * latus + k;
+            s32 h  = a->altitudo[q] < ZEPHYRUM ? ZEPHYRUM
+                : a->altitudo[q];
+            s32 r    = f->expositionis_radius;
+            s32 x_a  = k - r < ZEPHYRUM ? ZEPHYRUM : k - r;
+            s32 z_a  = j - r < ZEPHYRUM ? ZEPHYRUM : j - r;
+            s32 x_b  = k + r + I > latus ? latus : k + r + I;
+            s32 z_b  = j + r + I > latus ? latus : j + r + I;
+            s64 media = (summae[z_b * ora + x_b] - summae[z_a * ora
+                + x_b]
+                - summae[z_b * ora + x_a] + summae[z_a * ora + x_a])
+                / ((s64)(x_b - x_a) * (z_b - z_a));
+            s32 clivus       = ZEPHYRUM;
+            s32 area_gradus  = ZEPHYRUM;
+            s32 area         = a->area[q];
+            s32 prope        = ZEPHYRUM;
+            s64 umor;
+            s32 v;
+
+            per (v = ZEPHYRUM; v < VIII; v += II)
+            {
+                s32 v_x = k + VICINI[v][ZEPHYRUM];
+                s32 v_z = j + VICINI[v][I];
+                s32 d;
+
+                si (   v_x < ZEPHYRUM || v_z < ZEPHYRUM || v_x >= latus
+                    || v_z >= latus)
+                {
+                    perge;
+                }
+                d       = a->altitudo[v_z * latus + v_x];
+                d       = (d < ZEPHYRUM ? ZEPHYRUM : d) - h;
+                d       = d < ZEPHYRUM ? -d : d;
+                clivus  = d > clivus ? d : clivus;
+            }
+            s->clivus[q] = clivus;
+            /* calor: septentrio (z minus) frigidior, altum frigidius */
+            s->calor[q] = _coercere((s64)f->caloris_medium
+                + (s64)(a->z0 + j) * FIXUS_UNUM / f->latitudinis_cellae
+                - h / f->altitudinis_unitates, ZEPHYRUM, FIXUS_UNUM);
+            s->expositio[q] = _coercere(((s64)h - media)
+                / f->expositionis_unitates, -FIXUS_UNUM, FIXUS_UNUM);
+            /* umor: aqua multa per cellam; terra prope et paulo supra
+             * aquam; iuga sicciora, cava udiora */
+            dum (area > I)
+            {
+                area >>= I;
+                area_gradus++;
+            }
+            si ((s32)s->aquae_distantia[q] <= XII)
+            {
+                s32 supra = h - libra[q];
+                s32 d = (XII - (s32)s->aquae_distantia[q]) * FIXUS_UNUM
+                    / XII;
+                s32 e = supra <= ZEPHYRUM ? FIXUS_UNUM
+                    : supra >= VI * FIXUS_UNUM ? ZEPHYRUM
+                    : FIXUS_UNUM - supra / VI;
+
+                prope = fixus_duc(d, e);
+            }
+            area_gradus = area_gradus > XII ? XII : area_gradus;
+            umor = (s64)FIXUS_UNUM * III / X - s->expositio[q] / V;
+            si (area_gradus * (FIXUS_UNUM / XII) * VI / X
+                > prope * VII / X)
+            {
+                umor += area_gradus * (FIXUS_UNUM / XII) * VI / X;
+            }
+            alioquin
+            {
+                umor += prope * VII / X;
+            }
+            s->umor[q] = a->lacus[q] != ZEPHYRUM
+                || a->aqua[q] - a->altitudo[q]
+                    >= FIXUS_UNUM ? FIXUS_UNUM
+                : _coercere(umor, ZEPHYRUM, FIXUS_UNUM);
+        }
+    }
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        s->plaga[k] = _plagam_eligere(mundus, a, s, k);
+    }
+    redde s;
+}
