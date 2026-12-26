@@ -175,7 +175,16 @@ its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
 `saltus_fractus`. The parser, the reasons and what was checked are in
 lib/ambulator_iussum.worklog.md.
 
+## 2026-12-26: merge of the port's commands with the registry
 
+`_auram_cogere` (command `aura N`, option `-aura`) started the weather
+with `aura_initiare`, which means the built-in settings: a plugin's
+weather values were lost from then on, without any git conflict. It now
+uses `aura_initiare_morum` with the registry's settings. While a
+commanded weather is still flowing to its target, a changed setting
+moves the target and does not jump.
+
+## 2026-12-26 - `-occulta LxA`: pictures with no visible window
 
 `-occulta 1920x1080` (64 .. 8192 each way) implies `-fenestra
 -machina`, opens the window with `FENESTRA_OCCULTA` and creates the
