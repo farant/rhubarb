@@ -58,7 +58,11 @@ enumeratio {
     STRATUM_SECTIO,
     STRATUM_AQUA,
     STRATUM_AREA,
-    STRATUM_MENSURA
+    STRATUM_MENSURA,
+    STRATUM_PLAGA,
+    STRATUM_UMOR,
+    STRATUM_EXPOSITIO,
+    STRATUM_CALOR
 };
 
 nomen structura {
@@ -183,6 +187,22 @@ _optiones_legere (
             {
                 o->stratum = STRATUM_MENSURA;
             }
+            alioquin si (strcmp(valor, "plaga") == ZEPHYRUM)
+            {
+                o->stratum = STRATUM_PLAGA;
+            }
+            alioquin si (strcmp(valor, "umor") == ZEPHYRUM)
+            {
+                o->stratum = STRATUM_UMOR;
+            }
+            alioquin si (strcmp(valor, "expositio") == ZEPHYRUM)
+            {
+                o->stratum = STRATUM_EXPOSITIO;
+            }
+            alioquin si (strcmp(valor, "calor") == ZEPHYRUM)
+            {
+                o->stratum = STRATUM_CALOR;
+            }
             alioquin
             {
                 redde FALSUM;
@@ -276,6 +296,19 @@ _cella (
         + (s32)(((s64)py * o->latus) / o->pixela);
 }
 
+hic_manens constans i8 COLORES_PLAGARUM[ORBIS_PLAGAE_NUMERUS][III] = {
+    { 60, 110, 160 },    /* mare */
+    { 120, 176, 222 },   /* lacus */
+    { 236, 220, 164 },   /* litus */
+    { 92, 112, 70 },     /* palus */
+    { 178, 204, 104 },   /* pratum */
+    { 58, 116, 64 },     /* silva */
+    { 110, 138, 104 },   /* silva alta */
+    { 176, 164, 128 },   /* alpina */
+    { 132, 128, 124 },   /* rupes */
+    { 244, 246, 250 }    /* nix */
+};
+
 /* cella (cx, c_z) in fenestra aquae; -I si extra */
 interior s32
 _index_aquae (
@@ -363,6 +396,7 @@ _tabulam_pingere (
        constans Optiones* o,
     constans OrbisMundus* mundus,
       constans OrbisAqua* aqua,
+     constans OrbisSolum* solum,
                  Piscina* piscina)
 {
     Imago  imago;
@@ -451,6 +485,17 @@ _tabulam_pingere (
 
                 lux = lux < 0.35f ? 0.35f : lux > 1.35f ? 1.35f : lux;
                 _color_altitudinis(h, summa, &r, &g, &b);
+                si (   solum && o->stratum == STRATUM_PLAGA
+                    && _index_aquae(aqua, cx, c_z) >= ZEPHYRUM)
+                {
+                    constans i8* c = COLORES_PLAGARUM[solum->plaga[
+                        _index_aquae(aqua, cx, c_z)]];
+
+                    r    = (f32)c[ZEPHYRUM];
+                    g    = (f32)c[I];
+                    b    = (f32)c[II];
+                    lux  = 0.55f + 0.45f * lux;
+                }
                 r *= lux;
                 g *= lux;
                 b *= lux;
@@ -462,7 +507,18 @@ _tabulam_pingere (
                 s32 q = _index_aquae(aqua, cx, c_z);
                 s32 area = _fluminis_area(aqua, cx, c_z, gradus);
 
-                si (o->stratum == STRATUM_AREA)
+                si (   solum && q >= ZEPHYRUM && h >= 0.0f
+                    && (o->stratum == STRATUM_UMOR
+                    || o->stratum == STRATUM_EXPOSITIO
+                    || o->stratum == STRATUM_CALOR))
+                {
+                    s32 v = o->stratum == STRATUM_UMOR ? solum->umor[q]
+                        : o->stratum == STRATUM_CALOR ? solum->calor[q]
+                        : solum->expositio[q] / II + FIXUS_DIMIDIUM;
+
+                    r = g = b = 255.0f * _unitates(v);
+                }
+                alioquin si (o->stratum == STRATUM_AREA)
                 {
                     f32 v = q < ZEPHYRUM ? 0.0f
                         : (f32)(log((f64)aqua->area[q]) / log(2.0))
@@ -753,6 +809,35 @@ principale (
     {
         bene = _sectionem_pingere(&optiones, &mundus, piscina);
     }
+    alioquin si (optiones.stratum >= STRATUM_PLAGA)
+    {
+        OrbisAqua* aqua = _aquam_parare(&optiones, &mundus, piscina,
+            optiones.margo);
+        OrbisSolum* solum = aqua ? orbis_solum_computare(piscina,
+            &mundus, aqua) : NIHIL;
+
+        si (solum)
+        {
+            s32 numeri[ORBIS_PLAGAE_NUMERUS];
+            s32 cellae = solum->latus * solum->latus;
+            s32 k;
+
+            memset(numeri, ZEPHYRUM, magnitudo(numeri));
+            per (k = ZEPHYRUM; k < cellae; k++)
+            {
+                numeri[solum->plaga[k]]++;
+            }
+            printf("plagae (centesimae cellarum):");
+            per (k = ZEPHYRUM; k < ORBIS_PLAGAE_NUMERUS; k++)
+            {
+                printf(" %s %.1f", orbis_plagae_titulus(k),
+                    100.0 * (f64)numeri[k] / (f64)cellae);
+            }
+            printf("\n");
+        }
+        bene = solum && _tabulam_pingere(&optiones, &mundus, aqua,
+            solum, piscina);
+    }
     alioquin si (   optiones.stratum == STRATUM_AQUA
                  || optiones.stratum == STRATUM_AREA)
     {
@@ -760,11 +845,12 @@ principale (
             optiones.margo);
 
         bene = aqua && _tabulam_pingere(&optiones, &mundus, aqua,
-            piscina);
+            NIHIL, piscina);
     }
     alioquin
     {
-        bene = _tabulam_pingere(&optiones, &mundus, NIHIL, piscina);
+        bene = _tabulam_pingere(&optiones, &mundus, NIHIL, NIHIL,
+            piscina);
     }
     piscina_destruere(piscina);
     redde bene ? ZEPHYRUM : I;

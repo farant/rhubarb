@@ -60,4 +60,26 @@
       -lacus-summum and -fluminis-limen try other formula numbers.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out what biome a place in the coarse world is?
+    <responsum symbolum="orbis_solum_computare OrbisSolum">Compute the
+      water for a window (orbis_aquam_computare), then
+      orbis_solum_computare on it. plaga[z * latus + x] is one of
+      ORBIS_PLAGA_* (sea, lake, beach, swamp, meadow, forest, subalpine,
+      alpine, rock, snow); orbis_plagae_titulus gives its name. The
+      same structure holds the fields the pick was made from: calor,
+      umor, expositio, clivus, litus, aquae_distantia.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move the tree line or snow line, or get more swamp or meadow?
+    <responsum symbolum="OrbisFormula orbis_solum_computare">Numbers in
+      OrbisMundus.formula: arborum_limen and nivis_limen are warmth
+      thresholds; altitudinis_unitates and latitudinis_cellae say how
+      fast it gets colder with height and to the north; paludis_umor
+      is the wetness swamp needs; prati_limen thins meadows as it
+      rises. See them with bin/orbis -stratum plaga (also umor,
+      expositio, calor).</responsum>
+  </interrogatio>
+
 </interrogationes>

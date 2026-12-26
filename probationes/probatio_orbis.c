@@ -9,6 +9,9 @@
 #define AREA  M       /* cellae per latus areae scrutatae */
 #define SALTUS XX
 #include <string.h>
+#define AUREUS_SUMMA_PLAGAE  60209853u
+#define AUREUS_SUMMA_UMORIS  3950163270u
+#define AUREUS_SUMMA_CALORIS 2917613857u
 #define AUREUS_LACUUM       XXI
 #define AUREUS_AREA         40904
 #define AUREUS_SUMMA_AREAE  9720498u
@@ -435,12 +438,199 @@ _sectio_aqua (
         ZEPHYRUM, II));
 }
 
+/* numeri soli fenestrae */
+nomen structura {
+    s32 numeri[ORBIS_PLAGAE_NUMERUS];
+    s32 extra;          /* campus extra fines suos aut plaga ignota */
+    s32 aquae_mala;     /* mare / lacus non congruunt cum aqua */
+    s32 frigoris_mala;  /* nix calida; arbores supra limitem */
+    s32 litoris_mala;   /* litus longe a mari aut altum */
+    s32 paludis_mala;   /* palus sicca */
+    s32 distantiae_mala;/* distantia a mari non crescit gradatim */
+    i32 summa_plagae;
+    i32 summa_umoris;
+    i32 summa_caloris;
+} NumeriSoli;
+
+interior NumeriSoli
+_solum_numerare (
+    constans OrbisMundus* o,
+    constans OrbisAqua*   a,
+    constans OrbisSolum*  s)
+{
+    constans OrbisFormula* f = &o->formula;
+               NumeriSoli  r;
+                      s32  cellae = s->latus * s->latus;
+                      s32  k;
+
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        s32 p = (s32)s->plaga[k];
+        b32 arborea = p == ORBIS_PLAGA_SILVA || p == ORBIS_PLAGA_PRATUM
+            || p == ORBIS_PLAGA_PALUS || p == ORBIS_PLAGA_LITUS
+            || p == ORBIS_PLAGA_SILVA_ALTA;
+
+        si (   p >= ORBIS_PLAGAE_NUMERUS || s->calor[k] < ZEPHYRUM
+            || s->calor[k] > FIXUS_UNUM || s->umor[k] < ZEPHYRUM
+            || s->umor[k] > FIXUS_UNUM || s->expositio[k] < -FIXUS_UNUM
+            || s->expositio[k] > FIXUS_UNUM || s->clivus[k] < ZEPHYRUM)
+        {
+            r.extra++;
+            perge;
+        }
+        r.numeri[p]++;
+        r.summa_plagae   += (i32)p * (i32)(k % CCLI + I);
+        r.summa_umoris   += (i32)s->umor[k];
+        r.summa_caloris  += (i32)s->calor[k];
+        r.aquae_mala += (p == ORBIS_PLAGA_MARE)
+            != (a->lacus[k] == ORBIS_MARE)
+            || (p == ORBIS_PLAGA_LACUS) != (a->lacus[k] > ZEPHYRUM)
+            || ((s32)s->litus[k] == ZEPHYRUM)
+            != (a->lacus[k] == ORBIS_MARE) ? I : ZEPHYRUM;
+        r.frigoris_mala += (p == ORBIS_PLAGA_NIX
+            && s->calor[k] >= f->nivis_limen)
+            || (arborea && s->calor[k] < f->arborum_limen)
+            ? I : ZEPHYRUM;
+        r.litoris_mala += p == ORBIS_PLAGA_LITUS
+            && ((s32)s->litus[k] > f->litoris_latitudo
+            || a->altitudo[k] > f->litoris_altitudo * FIXUS_UNUM)
+            ? I : ZEPHYRUM;
+        r.paludis_mala += p == ORBIS_PLAGA_PALUS
+            && s->umor[k] < f->paludis_umor ? I : ZEPHYRUM;
+        si (   k % s->latus + I < s->latus
+            && (s32)s->litus[k]     != ORBIS_LONGE
+            && (s32)s->litus[k + I] != ORBIS_LONGE)
+        {
+            s32 d = (s32)s->litus[k] - (s32)s->litus[k + I];
+
+            r.distantiae_mala += d < -I || d > I ? I : ZEPHYRUM;
+        }
+    }
+    redde r;
+}
+
+interior vacuum
+_sectio_solum (
+    CredoContextus* c)
+{
+    OrbisMundus  o = orbis_mundus(VII);
+    OrbisMundus  p = orbis_mundus(VII);
+      OrbisAqua* a = orbis_aquam_computare(c->piscina, &o, -DLX, -DLX,
+                     CCCXX);
+     OrbisSolum* s;
+     OrbisSolum* t;
+     NumeriSoli  r;
+     NumeriSoli  q;
+            s32  cellae  = CCCXX * CCCXX;
+            s32  alia    = ZEPHYRUM;
+            s32  k;
+
+    CREDO_NECESSE(a != NIHIL);
+    s = orbis_solum_computare(c->piscina, &o, a);
+    t = orbis_solum_computare(c->piscina, &o, a);
+    CREDO_GRADUS("solum bis computatum idem est");
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_NECESSE(t != NIHIL);
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        alia += s->plaga[k] != t->plaga[k] || s->umor[k] != t->umor[k]
+            || s->calor[k] != t->calor[k]
+            || s->expositio[k] != t->expositio[k] ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_S32(alia, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(s->x0, a->x0);
+    CREDO_AEQUALIS_S32(s->latus, a->latus);
+
+    r = _solum_numerare(&o, a, s);
+    CREDO_GRADUS("campi intra fines; mare et lacus cum aqua congruunt");
+    CREDO_AEQUALIS_S32(r.extra, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(r.aquae_mala, ZEPHYRUM);
+    CREDO_GRADUS("plagae leges suas servant: nix frigida, nullae"
+        " arbores supra limitem, litus iuxta mare et humile, palus"
+        " uda");
+    CREDO_AEQUALIS_S32(r.frigoris_mala, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(r.litoris_mala, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(r.paludis_mala, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(r.distantiae_mala, ZEPHYRUM);
+    CREDO_GRADUS("mundus varius: mare, silva, alpina et nix adsunt");
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_MARE], ZEPHYRUM);
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_SILVA], cellae / X);
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_ALPINA], ZEPHYRUM);
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_NIX], ZEPHYRUM);
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_PRATUM], ZEPHYRUM);
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_PALUS], ZEPHYRUM);
+
+    CREDO_GRADUS("numeri aurei: machinae omnes idem solum habent");
+    CREDO_AEQUALIS_I32(r.summa_plagae, AUREUS_SUMMA_PLAGAE);
+    CREDO_AEQUALIS_I32(r.summa_umoris, AUREUS_SUMMA_UMORIS);
+    CREDO_AEQUALIS_I32(r.summa_caloris, AUREUS_SUMMA_CALORIS);
+
+    CREDO_GRADUS("formula regit: mundus calidus sine nive et alpina;"
+        " altitudo frigidior plus nivis; limina prati et paludis");
+    p.formula.caloris_medium = FIXUS_UNUM;
+    p.formula.altitudinis_unitates = 100000;
+    p.formula.latitudinis_cellae = 100000000;
+    t = orbis_solum_computare(c->piscina, &p, a);
+    CREDO_NECESSE(t != NIHIL);
+    q = _solum_numerare(&p, a, t);
+    CREDO_AEQUALIS_S32(q.numeri[ORBIS_PLAGA_NIX], ZEPHYRUM);
+    CREDO_AEQUALIS_S32(q.numeri[ORBIS_PLAGA_ALPINA], ZEPHYRUM);
+    p = orbis_mundus(VII);
+    p.formula.altitudinis_unitates = CCC;
+    t = orbis_solum_computare(c->piscina, &p, a);
+    CREDO_NECESSE(t != NIHIL);
+    q = _solum_numerare(&p, a, t);
+    CREDO_MAIOR_S32(q.numeri[ORBIS_PLAGA_NIX],
+        r.numeri[ORBIS_PLAGA_NIX]);
+    p                       = orbis_mundus(VII);
+    p.formula.prati_limen   = FIXUS_UNUM + I;
+    p.formula.paludis_umor  = FIXUS_UNUM + I;
+    t                       = orbis_solum_computare(c->piscina, &p, a);
+    CREDO_NECESSE(t != NIHIL);
+    q = _solum_numerare(&p, a, t);
+    CREDO_AEQUALIS_S32(q.numeri[ORBIS_PLAGA_PRATUM], ZEPHYRUM);
+    CREDO_AEQUALIS_S32(q.numeri[ORBIS_PLAGA_PALUS], ZEPHYRUM);
+    CREDO_MAIOR_S32(q.numeri[ORBIS_PLAGA_SILVA],
+        r.numeri[ORBIS_PLAGA_SILVA]);
+    p = orbis_mundus(VII);
+    p.formula.litoris_altitudo = I;
+    t = orbis_solum_computare(c->piscina, &p, a);
+    CREDO_NECESSE(t != NIHIL);
+    q = _solum_numerare(&p, a, t);
+    CREDO_MAIOR_S32(r.numeri[ORBIS_PLAGA_LITUS], ZEPHYRUM);
+    CREDO_MINOR_S32(q.numeri[ORBIS_PLAGA_LITUS],
+        r.numeri[ORBIS_PLAGA_LITUS]);
+    p.formula.litoris_latitudo = ZEPHYRUM;
+    t = orbis_solum_computare(c->piscina, &p, a);
+    CREDO_NECESSE(t != NIHIL);
+    q = _solum_numerare(&p, a, t);
+    CREDO_AEQUALIS_S32(q.numeri[ORBIS_PLAGA_LITUS], ZEPHYRUM);
+
+    CREDO_GRADUS("tituli plagarum");
+    per (k = ZEPHYRUM; k < ORBIS_PLAGAE_NUMERUS; k++)
+    {
+        CREDO_VERUM(orbis_plagae_titulus(k) != NIHIL);
+    }
+    CREDO_AEQUALIS_S32(strcmp(orbis_plagae_titulus(ORBIS_PLAGA_SILVA),
+        "silva"), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(strcmp(orbis_plagae_titulus(ORBIS_PLAGA_NIX),
+        "nix"), ZEPHYRUM);
+    CREDO_NIHIL(orbis_plagae_titulus(-I));
+    CREDO_NIHIL(orbis_plagae_titulus(ORBIS_PLAGAE_NUMERUS));
+    CREDO_GRADUS("argumenta NIHIL: solum nullum");
+    CREDO_NIHIL(orbis_solum_computare(NIHIL, &o, a));
+    CREDO_NIHIL(orbis_solum_computare(c->piscina, NIHIL, a));
+    CREDO_NIHIL(orbis_solum_computare(c->piscina, &o, NIHIL));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "puncta", _sectio_puncta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "forma", _sectio_forma, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mare", _sectio_mare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tegula", _sectio_tegula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

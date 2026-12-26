@@ -61,6 +61,25 @@ nomen structura {
     s32 lacus_summum;     /* aqua stans numquam profundior (unitates):
                            * pelvis profundior per FAUCES incisas
                            * exhauritur */
+    /* SOLUM (gradus III) */
+    s32 caloris_medium;       /* calor ad mare in cella z = 0
+                               * (0 .. FIXUS_UNUM) */
+    s32 latitudinis_cellae;   /* tot cellae ad septentrionem (z minus)
+                               * calorem totum tollunt */
+    s32 altitudinis_unitates; /* tot unitates altitudinis calorem totum
+                               * tollunt */
+    s32 arborum_limen;        /* calor infra hunc: nullae arbores */
+    s32 nivis_limen;          /* calor infra hunc: nix perpetua */
+    s32 expositionis_radius;  /* cellae: circa quas altitudo media */
+    s32 expositionis_unitates;/* tot unitates supra mediam: expositio
+                               * plena */
+    s32 paludis_umor;         /* umor ab hoc in plano: palus */
+    s32 prati_limen;          /* strepitus supra hunc in plano: pratum
+                               * (maius = prata rariora) */
+    s32 litoris_latitudo;     /* cellae a mari: litus arenosum */
+    s32 litoris_altitudo;     /* unitates supra mare: litus */
+    s32 rupis_clivus;         /* unitates inter cellas vicinas: saxum
+                               * nudum */
 } OrbisFormula;
 
 nomen structura {
@@ -108,6 +127,41 @@ nomen structura {
     s32* lacus;       /* 0 nullus; > 0 numerus lacus; ORBIS_MARE */
     s32  lacuum;      /* lacus numerati (numeri I .. lacuum) */
 } OrbisAqua;
+
+/*
+ * SOLUM (gradus III): campi ex aqua et altitudine DERIVATI (nihil
+ * fortuiti praeter strepitum pratorum) et PLAGA cuiusque cellae.
+ * Fenestra eadem ac aquae; ordine [z * latus + x].
+ */
+#define ORBIS_LONGE  CCLV     /* distantia: ultra limitem quaesitum */
+
+enumeratio {
+    ORBIS_PLAGA_MARE = 0,
+    ORBIS_PLAGA_LACUS,
+    ORBIS_PLAGA_LITUS,       /* arena iuxta mare */
+    ORBIS_PLAGA_PALUS,       /* planum udum */
+    ORBIS_PLAGA_PRATUM,      /* planum apertum sine arboribus */
+    ORBIS_PLAGA_SILVA,       /* silva (pinetum hodiernum) */
+    ORBIS_PLAGA_SILVA_ALTA,   /* arbores humiles sub limite arborum */
+    ORBIS_PLAGA_ALPINA,      /* supra arbores: herba et saxum */
+    ORBIS_PLAGA_RUPES,       /* clivus arduus: saxum nudum */
+    ORBIS_PLAGA_NIX,         /* nix perpetua */
+    ORBIS_PLAGAE_NUMERUS
+};
+
+nomen structura {
+    s32  x0;
+    s32  z0;
+    s32  latus;
+    s32* calor;            /* 0 .. FIXUS_UNUM */
+    s32* umor;             /* 0 .. FIXUS_UNUM */
+    s32* expositio;        /* -FIXUS_UNUM cavum .. FIXUS_UNUM iugum */
+    s32* clivus;           /* gradus maximus ad vicinam (punctum
+                            * fixum, unitates) */
+     i8* litus;            /* cellae a mari; ORBIS_LONGE */
+     i8* aquae_distantia;  /* cellae ab aqua qualibet; ORBIS_LONGE */
+     i8* plaga;            /* ORBIS_PLAGA_* */
+} OrbisSolum;
 
 /* mundus cum numeris ordinariis */
 OrbisMundus
@@ -160,5 +214,17 @@ orbis_fluxus_vicinus (
     s32  f,
     s32* gressus_x,
     s32* gressus_z);
+
+/* solum fenestrae aquae computare; NIHIL si memoria deest */
+OrbisSolum*
+orbis_solum_computare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+      constans OrbisAqua* aqua);
+
+/* titulus plagae ("silva", "palus"...); NIHIL si ignota */
+constans character*
+orbis_plagae_titulus (
+    s32 plaga);
 
 #endif /* ORBIS_H */
