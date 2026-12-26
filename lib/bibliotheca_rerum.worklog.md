@@ -24,5 +24,6 @@ the engine".
   would tie them together again.
 - **Not a gate**: a fresh clone has no assets and must stay green.
 - Manifest facts come from project-specs/sonus-manifestum.md and the
-  files. PixMesh is known only from the `generator` field; the licence of
-  every model is `ignota` until Fran says.
+  files. Fran 2026-12-26: the character models were
+  generated on Retro Diffusion; all nine files carry the PixMesh mark.
+  The licence is `confirmanda`: the service terms have not been read.

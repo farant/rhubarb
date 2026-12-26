@@ -6,7 +6,8 @@
   optio "-res" ambulatoris. Contra indicem hunc iudicantur per
   ./tools/bibliotheca_rerum.sh probare
 
-  "ignota" = nescitur, et Franus dicat; licentia numquam coniicitur.
+  "ignota" = nescitur; "confirmanda" = relatum, nondum in fonte lectum.
+  Licentia numquam coniicitur.
   redistributio "licet" sub CC BY 4.0 nominationem auctoris poscit.
   Originalia sonorum (soni-originales) et fontes eorum:
   project-specs/sonus-manifestum.md.
@@ -22,64 +23,82 @@
        via="statuae/child-aviator.glb"
        mensura="716680"
        sigillum="5e014b563b936d0f2b1df986ca81da35165c7aa74c5a3d0c31d73b89383335ce"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="nulla nota" exemplar="verum"/>
   <res titulus="dragon-giraffe" genus="persona" collectio="assets__communia"
        via="statuae/dragon-giraffe.glb"
        mensura="857100"
        sigillum="db8385f57199bb5ba93f5cb2f34a893f8e7f7339b8946726b49d1940cd8c5348"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="nulla nota" exemplar="verum"/>
   <res titulus="fox-tinkerer" genus="persona" collectio="assets__communia"
        via="statuae/fox-tinkerer.glb"
        mensura="1005184"
        sigillum="f2af0e4db5738ecc727f3f9aeae29327f77b7aef1e8e5d47171bd4ed66bd77b5"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="forma cum cyclis scandendi (build/statuae/fox-tinkerer-scandens.glb)" exemplar="verum"/>
   <res titulus="mushroom" genus="persona" collectio="assets__communia"
        via="statuae/mushroom.glb"
        mensura="736272"
        sigillum="8a66ded02aff76955538042f6eabd02a5b4327d67ba54843deada315e4afe530"
-       fons="PixMesh (campus generator plagulae); forma prior a Frano exportata (project-specs/statuae-spec.md)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert (project-specs/statuae-spec.md)"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="nulla nota" exemplar="verum"/>
   <res titulus="rabbit-seamstress" genus="persona" collectio="assets__communia"
        via="statuae/rabbit-seamstress.glb"
        mensura="918412"
        sigillum="ff7bc1bbdfa878353fff9489f4d858a39bd9576dafd0f87b396f94e055a4a0c8"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="ex volumine mundi exposita, octeti iidem" exemplar="verum"/>
   <res titulus="raccoon-wizard" genus="persona" collectio="assets__communia"
        via="statuae/raccoon-wizard.glb"
        mensura="904552"
        sigillum="da5f9d0412dd35eab1a7155c2f8ce075b958cb069599229debc24e0de68ce53f"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="nulla nota" exemplar="verum"/>
   <res titulus="sheep" genus="persona" collectio="assets__communia"
        via="statuae/sheep.glb"
        mensura="282860"
        sigillum="265e2e862e70481b631f9fc72363df50be4c39ef16894edf475c7bb153385848"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="ex volumine mundi exposita, octeti iidem" exemplar="verum"/>
   <res titulus="stacked-golem" genus="persona" collectio="assets__communia"
        via="statuae/stacked-golem.glb"
        mensura="124560"
        sigillum="acf53d1d90927d8eba4743f4406ca432dcfdd6e2c6f428266cb428bebb1426d4"
-       fons="PixMesh (campus generator plagulae)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="nulla nota" exemplar="verum"/>
   <res titulus="stone-golem" genus="persona" collectio="assets__communia"
        via="statuae/stone-golem.glb"
        mensura="653140"
        sigillum="ad5a843a2e1d00ef331d7dfe950ff0e668f130661a3b7ce828d028afb45e1a52"
-       fons="PixMesh (campus generator plagulae); forma prior a Frano exportata (project-specs/statuae-spec.md)"
-       auctor="ignota" licentia="ignota" redistributio="ignota"
+       fons="Retro Diffusion (retrodiffusion.ai): dictum Frani 2026-12-26; plagula signum PixMesh fert (project-specs/statuae-spec.md)"
+       auctor="ignota"
+       licentia="confirmanda: FAQ ministerii, ut nobis relatum est, exitus possessori dat, usu commerciali licito; condiciones ipsae non lectae"
+       redistributio="ignota"
        derivatio="nulla nota" exemplar="verum"/>
 
   <!-- soni -->
