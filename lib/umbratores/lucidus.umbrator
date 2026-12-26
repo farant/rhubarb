@@ -9,6 +9,7 @@
 
 includere "communis.umbrator"
 includere "vertices.umbrator"
+includere "strepitus.umbrator"
 includere "umbra.umbrator"
 
 /* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
@@ -357,7 +358,8 @@ pixelum f4 pixela (Vertex v)
     si (incidentia > 0.0)
     {
         directa *= sol_attingit(v.oculi, plana,
-            maximum(scalare(plana, quadrum.lux.xyz), 0.0));
+            maximum(scalare(plana, quadrum.lux.xyz), 0.0))
+            * nubium_umbra(mundi);
     }
     obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,

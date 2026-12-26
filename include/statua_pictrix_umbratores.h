@@ -28,6 +28,8 @@ nomen structura {
     f32 foramen[IV];
     f32 herbae[IV];
     f32 tabula[IV];
+    f32 nubium_umbra[IV];
+    f32 nubium_vis[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */
