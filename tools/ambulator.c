@@ -3019,18 +3019,23 @@ _auram_curare (
     }
     si (!cursus->aura_coacta)
     {
-        s32 genus = aura_genus_partis(cursus->aurae_semen,
+               s32 genus;
+        AuraNumeri meta = aura_meta_partis(cursus->aurae_semen,
             (s32)cursus->tempus_anni, LOCUS_UMIDUS,
-            cursus->dies_acti, _aurae_pars(cursus));
+            cursus->dies_acti, _aurae_pars(cursus), &genus);
 
         si (!cursus->aura_valet)
         {
             /* initium: aura diei statim plena */
             aura_initiare(&cursus->aura, genus);
+            aura_metam_propriam_ponere(&cursus->aura, genus, meta);
+            cursus->aura.status = cursus->aura.meta;
         }
-        alioquin si (genus != cursus->aura.genus)
+        alioquin
         {
-            aura_metam_ponere(&cursus->aura, genus);
+            /* pars nova metam suam fert (dies serenus alius
+             * aliam copiam nubium habet) */
+            aura_metam_propriam_ponere(&cursus->aura, genus, meta);
         }
         aura_gradi(&cursus->aura, (f32)ms / 1000.0f);
     }
