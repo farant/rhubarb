@@ -10,12 +10,25 @@
 #include "filum.h"
 #include "credo.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "imago.h"
 #include "imago_opus.h"
 #include "imago_collatio.h"
 
 #include <stdio.h>
 #include <string.h>
+
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
 
 interior Imago
 _fingere (
@@ -76,10 +89,11 @@ constans character* semita)
 
 /* Area virginis NIDIFICATA: nec area nec nidus ante scriptorem
  * exsistit, ergo 'directorium creatum est' aliquid probat. */
-#define VIA_AREAE    "/tmp/probatio_icones_area"
-#define VIA_RADICIS  VIA_AREAE "/nidus"
-#define VIA_ICONSET  VIA_RADICIS "/AppIcon.iconset"
-#define VIA_ICNS     VIA_RADICIS "/AppIcon.icns"
+#define VIA_AREAE        _in_area(c, "/virgo")
+#define VIA_RADICIS      _in_area(c, "/virgo/nidus")
+#define IN_ICONSET(t)    _in_area(c, "/virgo/nidus/AppIcon.iconset" t)
+#define VIA_ICONSET      IN_ICONSET("")
+#define VIA_ICNS         _in_area(c, "/virgo/nidus/AppIcon.icns")
 
 /* Nomina Apple MANU scripta, non ex ORDINIBUS bibliothecae lecta:
  * oraculum a tabula quam probat independens. */
@@ -129,7 +143,8 @@ _octeti_aequales (
  * VACUA sola tollit. Ante scriptorem vocatur, ne directoria cursus
  * prioris 'scriptor ea creavit' viride mendax faciant. */
 interior vacuum
-_aream_purgare (vacuum)
+_aream_purgare (
+    CredoContextus* c)
 {
     character via[CCLVI];
           i32 i;
@@ -147,10 +162,11 @@ _aream_purgare (vacuum)
 
 /* Area recusationum SEPARATA ab area I6, ne purgatio unius alteram
  * tangat. */
-#define VIA_RECUSATA        "/tmp/probatio_icones_recusata"
-#define VIA_RECUSATA_ICNS   VIA_RECUSATA "/AppIcon.icns"
-#define VIA_RECUSATA_SET    VIA_RECUSATA "/AppIcon.iconset"
-#define VIA_PLAGULA_PARENS  VIA_RECUSATA "/plagula"
+#define IN_RECUSATA(t)      _in_area(c, "/recusata" t)
+#define VIA_RECUSATA        IN_RECUSATA("")
+#define VIA_RECUSATA_ICNS   IN_RECUSATA("/AppIcon.icns")
+#define VIA_RECUSATA_SET    IN_RECUSATA("/AppIcon.iconset")
+#define VIA_PLAGULA_PARENS  IN_RECUSATA("/plagula")
 
 /* Recusatio TOTA uno versu: redditum FALSUM, status SPECIFICUS, sedes
  * SPECIFICA. MACRO, non functio, ut __LINE__ lineam CASUS nominet -
@@ -192,7 +208,8 @@ _fructum_fingere (
  * sola tollit. Plagula prima iconset DIRECTORIUM esse potest (casus
  * SCRIPTIO). */
 interior vacuum
-_recusatam_purgare (vacuum)
+_recusatam_purgare (
+    CredoContextus* c)
 {
     character via[CCLVI];
           i32 i;
@@ -204,7 +221,7 @@ _recusatam_purgare (vacuum)
         filum_delere(via);
     }
     filum_delere(VIA_RECUSATA_SET);
-    filum_delere(VIA_RECUSATA "/.iconset");
+    filum_delere(IN_RECUSATA("/.iconset"));
     filum_delere(VIA_RECUSATA_ICNS);
     filum_delere(VIA_PLAGULA_PARENS);
     filum_delere(VIA_RECUSATA);
@@ -822,7 +839,7 @@ _sectio_quarta (
             character via[CCLVI];
                   i32 i;
 
-        _aream_purgare();
+        _aream_purgare(c);
         CREDO_FALSUM(filum_directorium_existit(VIA_AREAE));
 
         /* Fons DXII, non MXXIV: MXXIV solus circa XIII MB piscinae
@@ -867,23 +884,23 @@ _sectio_quarta (
         }
 
         /* paria gemina OCTETIM aequalia IN DISCO */
-        lectum   = filum_legere_totum(VIA_ICONSET "/icon_16x16@2x.png",
+        lectum   = filum_legere_totum(IN_ICONSET("/icon_16x16@2x.png"),
                                       piscina);
-        alterum  = filum_legere_totum(VIA_ICONSET "/icon_32x32.png",
+        alterum  = filum_legere_totum(IN_ICONSET("/icon_32x32.png"),
                                       piscina);
         CREDO_CHORDA_NON_VACUA(lectum);
         CREDO_VERUM(_octeti_aequales(lectum, alterum));
 
         lectum   =
-            filum_legere_totum(VIA_ICONSET "/icon_256x256@2x.png",
+            filum_legere_totum(IN_ICONSET("/icon_256x256@2x.png"),
                                       piscina);
-        alterum  = filum_legere_totum(VIA_ICONSET "/icon_512x512.png",
+        alterum  = filum_legere_totum(IN_ICONSET("/icon_512x512.png"),
                                       piscina);
         CREDO_CHORDA_NON_VACUA(lectum);
         CREDO_VERUM(_octeti_aequales(lectum, alterum));
 
         /* MXXIV omissum: plagula eius NON scripta */
-        CREDO_FALSUM(filum_existit(VIA_ICONSET "/icon_512x512@2x.png"));
+        CREDO_FALSUM(filum_existit(IN_ICONSET("/icon_512x512@2x.png")));
 
         /* .icns: plagula == codificatio PURA, octetim */
         icns_pura = icones_icns_codificare(&fructus, &status, piscina);
@@ -896,7 +913,7 @@ _sectio_quarta (
         lectum = filum_legere_totum(VIA_ICNS, piscina);
         CREDO_VERUM(_octeti_aequales(lectum, icns_pura));
 
-        _aream_purgare();
+        _aream_purgare(c);
     }
 }
 
@@ -1030,7 +1047,7 @@ _sectio_quinta (
                                    piscina));
         CREDO_AEQUALIS_I32(xar_numerus(fructus.partes), IV);
 
-        _recusatam_purgare();
+        _recusatam_purgare(c);
         CREDO_VERUM(filum_directorium_creare_cum_parentibus(
             VIA_RECUSATA));
 
@@ -1152,26 +1169,26 @@ _sectio_quinta (
                                           &sedes, piscina),
                   ICONES_ERROR_DESUNT, "titulus");
         CREDO_FALSUM(filum_directorium_existit(
-            VIA_RECUSATA "/.iconset"));
+            IN_RECUSATA("/.iconset")));
 
         /* radix sub PLAGULA: mkdir -p deficere debet */
         CREDO_VERUM(filum_scribere_literis(VIA_PLAGULA_PARENS,
                                            "non directorium"));
         RECUSATIO(icones_iconset_scribere(&fructus,
-                                          VIA_PLAGULA_PARENS "/sub",
+                                          IN_RECUSATA("/plagula/sub"),
                                           &status, &sedes, piscina),
                   ICONES_ERROR_DIRECTORIUM, "AppIcon.iconset");
 
         /* plagula prima DIRECTORIO occupata: fopen deficit, semita
          * RELATIVA nominatur */
         CREDO_VERUM(filum_directorium_creare_cum_parentibus(
-            VIA_RECUSATA_SET "/icon_16x16.png"));
+            IN_RECUSATA("/AppIcon.iconset/icon_16x16.png")));
         RECUSATIO(icones_iconset_scribere(&fructus, VIA_RECUSATA,
                                           &status, &sedes, piscina),
                   ICONES_ERROR_SCRIPTIO,
                   "AppIcon.iconset/icon_16x16.png");
 
-        _recusatam_purgare();
+        _recusatam_purgare(c);
     }
 }
 

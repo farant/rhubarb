@@ -8,6 +8,7 @@
 
 #include "latina.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "credo.h"
 #include "mensura.h"
 #include "volumen.h"
@@ -16,7 +17,20 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DIARIUM "/tmp/probatio_mensura_diarium.tsv"
+/* sectionis cuiusque proprium */
+#define DIARIUM _in_area(c, "/diarium.tsv")
+
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
 
 interior b32
 _existit (

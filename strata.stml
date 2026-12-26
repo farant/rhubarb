@@ -31,8 +31,8 @@
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
              moduli="filum iter_directoria lectiones flatura stml json tcp
-                     hora_hybrida machina moneta scrinium sigillum volumen
-                     historia canon similitudo stml_macros
+                     hora_hybrida machina memoria_processus moneta processus
+                     scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>

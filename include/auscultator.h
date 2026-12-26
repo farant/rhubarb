@@ -3,7 +3,8 @@
  * quod quadra pingit (ambulator)
  *
  * Programma currens in 127.0.0.1 TANTUM auscultat (numquam in rete),
- * portu a systemate electo; numerum portus SEMEL in plagulam scribit.
+ * portu a systemate electo; numerum portus (linea I) et processus
+ * (linea II) SEMEL in plagulam scribit.
  * Alius processus (instrumentum, Claudius per ssh) lineam unam mittit
  * et responsum textuale accipit; deinde connexio clauditur.
  *
@@ -34,6 +35,16 @@
 #define AUSCULTATOR_PATIENTIA     CCC
 
 nomen structura Auscultator Auscultator;
+
+/* Quis plagulam nunc tenet: pid processus qui VIVIT et cuius portus
+ * respondet; ZEPHYRUM si nemo (plagula deest, vetus est, aut processus
+ * eius ruit). Qui auscultatorem alterius non vult obruere ANTE
+ * auscultator_creare rogat: creatio ipsa plagulam semper rescribit.
+ * Duo simul incipientes ambo ZEPHYRUM videre possunt. Mora: usque ad
+ * secundam, et in POSIX 'ps' semel vocatur. */
+s32
+auscultator_tenens (
+    constans character* via_portus);
 
 /* Auscultatorem creare: in 127.0.0.1 portu libero auscultat et numerum
  * portus in plagulam via_portus scribit (directorium creatur si

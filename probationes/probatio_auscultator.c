@@ -8,6 +8,8 @@
 #include "chorda.h"
 #include "filum.h"
 #include "tcp.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define VIA_PORTUS  "build/auscultator_proba/portus.txt"
@@ -278,11 +280,64 @@ _sectio_rogans (
         responsum, I), -I);
 }
 
+/* processus huius pid ex linea secunda plagulae */
+interior vacuum
+_sectio_tenens (
+    CredoContextus* c)
+{
+    Auscultator* a;
+         chorda  textus;
+      character  plagula[LXIV];
+      character* secunda;
+            s32  pid;
+
+    CREDO_GRADUS("nemo: plagula deest, vetus sine processu, vitiosa");
+    (vacuum)filum_delere(VIA_PORTUS);
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(auscultator_tenens(NIHIL), ZEPHYRUM);
+
+    CREDO_GRADUS("vivus: pid eius; plagula manet, auscultat adhuc");
+    a = auscultator_creare(VIA_PORTUS);
+    CREDO_NECESSE_NON_NIHIL(a);
+    textus = filum_legere_totum(VIA_PORTUS, c->piscina);
+    CREDO_NECESSE(textus.mensura < LXIV);
+    memcpy(plagula, textus.datum, (memoriae_index)textus.mensura);
+    plagula[textus.mensura]  = '\0';
+    secunda                  = strchr(plagula, '\n');
+    CREDO_NECESSE_NON_NIHIL(secunda);
+    pid = (s32)atol(secunda + I);
+    CREDO_VERUM(pid > ZEPHYRUM);
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), pid);
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), pid);
+    CREDO_VERUM(chorda_aequalis_literis(filum_legere_totum(VIA_PORTUS,
+        c->piscina), plagula));
+
+    CREDO_GRADUS("processus vivus, portus surdus: nemo");
+    sprintf(plagula, "9\n%ld\n", (longus)pid);
+    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+
+    CREDO_GRADUS("portus apertus, processus mortuus aut tacitus: nemo");
+    sprintf(plagula, "%u\n2147483646\n",
+        (insignatus integer)auscultator_portus(a));
+    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    sprintf(plagula, "%u\n", (insignatus integer)auscultator_portus(a));
+    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+
+    CREDO_GRADUS("clausus: plagula abit, nemo tenet");
+    auscultator_destruere(a);
+    CREDO_FALSUM(filum_existit(VIA_PORTUS));
+    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rogatio", _sectio_rogatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitiosae", _sectio_vitiosae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rogans", _sectio_rogans, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tenens", _sectio_tenens, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

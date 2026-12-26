@@ -126,7 +126,9 @@
  *                NOMEN, explica NOMEN (tabula communis,
  *                ambulator_constitutio.h). Haec nihil in ludo mutant.
  *                'mandatum' optiones dat quibus ambulator alter
- *                eundem visum repetit. 0: portus non aperitur.
+ *                eundem visum repetit. Si alius ambulator iam ex
+ *                eodem directorio audit, hic id dicit et sine portu
+ *                currit. 0: portus non aperitur.
  *                II: IUSSA quoque accipit, quae ludum currentem
  *                mutant (ambulator_iussum.h): i X Z, specta G [I],
  *                hora H, tempus-anni N, aura N [1], nubes N. Rogatio
@@ -7802,8 +7804,20 @@ _vivere (
               cursus->piscina, FALSUM);
     si (optiones->rogationes > ZEPHYRUM && !cursus->passus.activus)
     {
-        /* deest: ambulator sine portu currit */
-        cursus->auscultator = auscultator_creare(ROGATIONUM_VIA);
+        s32 tenens = auscultator_tenens(ROGATIONUM_VIA);
+
+        si (tenens != ZEPHYRUM)
+        {
+            /* prior rogationes suas servat; hic sine portu currit */
+            fprintf(stderr, "ambulator: alius ambulator (processus %ld)"
+                " iam ex hoc directorio currit; rogationes ei manent,"
+                " huic nullae\n", (longus)tenens);
+        }
+        alioquin
+        {
+            /* deest: ambulator sine portu currit */
+            cursus->auscultator = auscultator_creare(ROGATIONUM_VIA);
+        }
     }
     prius = cursus->passus.activus ? _nunc(cursus)
         : fenestra_tempus_ms() - MORA_QUADRI;

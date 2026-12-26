@@ -744,6 +744,18 @@ _sectio_revocatus_per_indicem (
     orbem_purgare(&o);
 }
 
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
+
 interior vacuum
 _sectio_inscriptio (
     CredoContextus* c)
@@ -753,7 +765,7 @@ _sectio_inscriptio (
                  Ficta  fa;
     CommunioApplicatio* ca;
                    s32  g;
-    constans character* via = "/tmp/" PRAEFIXUM "_inscr";
+    constans character* via = _in_area(c, "/inscriptio");
 
     (vacuum)c;
     CREDO_NECESSE(orbem_parare(&o, piscina, PRAEFIXUM));

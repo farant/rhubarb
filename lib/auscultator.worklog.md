@@ -36,3 +36,17 @@ its patience of 300 polls. The test was wrong, not the library.
 Not tested: `auscultator_rogare` against a live server inside the
 suite (it blocks, and the suite is one process); it is exercised by
 hand through the walker. Its failure paths are in the suite.
+
+## 2026-12-26: a second walker in the same folder
+
+The second one overwrote the port file and deleted it on exit; the
+first still ran, but `-rogare` said nobody answered. The file now has
+the process id on its second line, and `auscultator_tenens` says who
+holds it: the process must be alive AND its port must accept a
+connection. Either alone is not enough, since both numbers are reused
+after a crash. A file without a second line (older build) counts as
+left over.
+
+`auscultator_creare` still overwrites, so a program that wants the old
+behaviour has it. Two programs that start in the same instant can both
+see nobody; the later one then wins, as before.
