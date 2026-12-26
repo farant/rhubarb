@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2144 questions in 507 units · quomodo 1141 · quid 313 · possumne 388 · cur 299 · quando 3</p>
+<p class="nota">2146 questions in 507 units · quomodo 1143 · quid 313 · possumne 388 · cur 299 · quando 3</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -339,7 +339,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
-<li><a href="#orbis">orbis</a> <span class="nota">8</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">9</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -474,7 +474,7 @@
 <li><a href="#tempestivum">tempestivum</a> <span class="nota">3</span></li>
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
-<li><a href="#terrenum">terrenum</a> <span class="nota">4</span></li>
+<li><a href="#terrenum">terrenum</a> <span class="nota">5</span></li>
 <li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">10</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
@@ -4813,6 +4813,8 @@
 <div class="responsum">Compute the water for a window (orbis_aquam_computare), then orbis_solum_computare on it. plaga[z * latus + x] is one of ORBIS_PLAGA_* (sea, lake, beach, swamp, meadow, forest, subalpine, alpine, rock, snow); orbis_plagae_titulus gives its name. The same structure holds the fields the pick was made from: calor, umor, expositio, clivus, litus, aquae_distantia.<br><span class="nota">symbolum <code>orbis_solum_computare</code> <code>OrbisSolum</code></span></div></li>
 <li id="orbis-8"><span class="status">quomodo</span>how do I move the tree line or snow line, or get more swamp or meadow?
 <div class="responsum">Numbers in OrbisMundus.formula: arborum_limen and nivis_limen are warmth thresholds; altitudinis_unitates and latitudinis_cellae say how fast it gets colder with height and to the north; paludis_umor is the wetness swamp needs; prati_limen thins meadows as it rises. See them with bin/orbis -stratum plaga (also umor, expositio, calor).<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_solum_computare</code></span></div></li>
+<li id="orbis-9"><span class="status">quomodo</span>how does the fine terrain read the coarse world, and how do I get one island?
+<div class="responsum">Set OrbisMundus.formula.insulae_latus (cells; 0 means endless land) and compute one window that covers it with orbis_aquam_computare(piscina, mundus, -latus / 2, -latus / 2, latus). orbis_aquae_solum_in(aqua, x, z) then gives the ground height at any point in world units, smooth between cells; the walker hands it to the terrain as TerrenumRegio.fundamentum (option -orbis N). vallis_clivus is the steepest step between neighbouring cells that the valley pass leaves.<br><span class="nota">symbolum <code>orbis_aquae_solum_in</code> <code>orbis_aquam_computare</code> <code>OrbisFormula</code></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
@@ -6670,6 +6672,8 @@
 <div class="responsum">A TerrenumFormula (recipe) holds every number of the generator, which things grow and the ground colours. The biome of a region picks its main recipe. A TerrenumMinor (micro-biome) is an area inside the region with its own recipe, a noise mask and a height window; a region has up to TERRENUM_MINORES_MAXIMAE. Heights and colours are mixed by the mask weights; things come from the recipe with the largest weight. terrenum_pondera returns those weights at a point.<br><span class="nota">symbolum <code>TerrenumFormula</code> <code>TerrenumRegio</code> <code>TerrenumMinor</code> <code>terrenum_pondera</code></span></div></li>
 <li id="terrenum-4"><span class="status">quomodo</span>how do I give a biome cliffs, or take them away?
 <div class="responsum">Each TerrenumFormula has TERRENUM_RUPIUM_GENERA kinds of cliff band in rupes[]. Set unda (wavelength of the band's own noise field), altitudo (height of one step), limen (-1 .. 1: higher means less plateau), ordines (how many steps) and intervallum (how far apart the steps' thresholds are: 0.2 leaves wide plateaus, 0.02 narrow ledges that pinch out into one wall). altitudo 0 or the whole entry zeroed means no cliffs of that kind. The pine biome has low ones (6 units) and tall ones (three steps of 9); the marsh has none.<br><span class="nota">symbolum <code>TerrenumRupes</code> <code>TerrenumFormula</code> <code>TERRENUM_RUPIUM_GENERA</code></span></div></li>
+<li id="terrenum-5"><span class="status">quomodo</span>how do I put the terrain on top of a large-scale height (mountains, sea) from another layer?
+<div class="responsum">Fill TerrenumRegio.fundamentum: altitudo is a pure function of (datum, x, z) giving the base height, libra is the water level the recipes were written for (copy regio.aqua into it), then set regio.aqua to the sea level of the world. The bare height becomes base + recipe detail. A rule that asks &quot;how high above water is this&quot; must read terrenum_altitudo_regulae, not the raw height.<br><span class="nota">symbolum <code>TerrenumFundamentum</code> <code>terrenum_altitudo_regulae</code> <code>terrenum_altitudo_nuda</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_longinqua">terrenum_longinqua</h2>

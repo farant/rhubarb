@@ -61,6 +61,13 @@ nomen structura {
     s32 lacus_summum;     /* aqua stans numquam profundior (unitates):
                            * pelvis profundior per FAUCES incisas
                            * exhauritur */
+    /* INSULA (gradus IV): terra intra hoc latus (cellae, circa cellam
+     * 0 0) manet, extra mare est: omne flumen in mare SUUM exit et
+     * aqua insulae a nulla alia terra pendet. 0: terra sine fine */
+    s32 insulae_latus;
+    s32 vallis_clivus;        /* unitates inter cellas vicinas: latera
+                               * faucium non arduiora (fauces in valles
+                               * dilatantur) */
     /* SOLUM (gradus III) */
     s32 caloris_medium;       /* calor ad mare in cella z = 0
                                * (0 .. FIXUS_UNUM) */
@@ -214,6 +221,15 @@ orbis_fluxus_vicinus (
     s32  f,
     s32* gressus_x,
     s32* gressus_z);
+
+/* solum aquae (OrbisAqua.altitudo) in puncto mundi (unitates, non
+ * cellae), LENITER inter centra cellarum (cubice: sine plicis).
+ * Extra fenestram cella proxima valet. Hoc terrenum subtile legit. */
+f32
+orbis_aquae_solum_in (
+    constans OrbisAqua* aqua,
+                   f32  x,
+                   f32  z);
 
 /* solum fenestrae aquae computare; NIHIL si memoria deest */
 OrbisSolum*

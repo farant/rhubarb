@@ -641,6 +641,15 @@ _altitudo_formulae (
 
 /* pondus crudum minoris k: larva sua intra fines altitudinis terrae
  * principalis (h_formulae) */
+/* libra aquae ad quam formulae scriptae sunt */
+interior f32
+_libra_formulae (
+    constans TerrenumRegio* regio)
+{
+    redde regio->fundamentum.altitudo ? regio->fundamentum.libra
+        : regio->aqua;
+}
+
 interior f32
 _pondus_minoris (
     constans TerrenumRegio* regio,
@@ -651,7 +660,7 @@ _pondus_minoris (
 {
     constans TerrenumMinor* m  = &regio->minores[k];
                        f32  a   = h_formulae
-                           - regio->aqua;
+                           - _libra_formulae(regio);
                        f32 v;
                        f32 fines;
 
@@ -666,14 +675,77 @@ _pondus_minoris (
     redde fines * _gradus_lenis(m->limen, m->limen + 0.30f, v);
 }
 
+/* terra supra fundamentum saltem tantum "supra aquam" legibus
+ * videtur, et formulae tantum supra libram suam mediae sunt */
+#define FUNDAMENTI_MEDIUM  3.0f
+#define FUNDAMENTI_IMUM    1.5f
+
+f32
+terrenum_altitudo_regulae (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  altitudo)
+{
+    f32 supra_fundamentum;
+    f32 supra_mare;
+
+    si (!regio->fundamentum.altitudo)
+    {
+        redde altitudo;
+    }
+    supra_fundamentum = altitudo
+        - regio->fundamentum.altitudo(regio->fundamentum.datum, x, z)
+        + FUNDAMENTI_MEDIUM;
+    si (supra_fundamentum < FUNDAMENTI_IMUM)
+    {
+        supra_fundamentum = FUNDAMENTI_IMUM;
+    }
+    supra_mare = altitudo - regio->aqua;
+    redde regio->aqua + (supra_mare < supra_fundamentum ? supra_mare
+        : supra_fundamentum);
+}
+
+interior f32
+_altitudo_formularum (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
 f32
 terrenum_altitudo_nuda (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
 {
+    f32 fundamentum;
+    f32 pondus;
+
+    si (!regio->fundamentum.altitudo)
+    {
+        redde _altitudo_formularum(regio, x, z);
+    }
+    fundamentum = regio->fundamentum.altitudo(regio->fundamentum.datum,
+        x, z);
+    /* sub mari fundus levis; subtilitas in litore crescit */
+    pondus = _gradus_lenis(regio->aqua - 1.0f, regio->aqua + 6.0f,
+        fundamentum);
+    si (pondus <= 0.0f)
+    {
+        redde fundamentum;
+    }
+    redde fundamentum + pondus * (_altitudo_formularum(regio, x, z)
+        - regio->fundamentum.libra);
+}
+
+interior f32
+_altitudo_formularum (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
     f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
-        regio->aqua, x, z);
+        _libra_formulae(regio), x, z);
     f32 h = princeps;
     i32 k;
 
@@ -684,7 +756,8 @@ terrenum_altitudo_nuda (
         si (w > 0.0f)
         {
             h = _miscere_inter(h, _altitudo_formulae(
-                &regio->minores[k].formula, regio->semen, regio->aqua,
+                &regio->minores[k].formula, regio->semen,
+                _libra_formulae(regio),
                 x, z), w);
         }
     }
@@ -827,7 +900,7 @@ terrenum_pondera (
                        f32* pondera)
 {
     f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
-        regio->aqua, x, z);
+        _libra_formulae(regio), x, z);
     i32 k;
     i32 j;
 
@@ -931,7 +1004,8 @@ _silva_formulae (
                          f32  x,
                          f32  z)
 {
-    f32 h = terrenum_altitudo(regio, x, z);
+    f32 h = terrenum_altitudo_regulae(regio, x, z,
+        terrenum_altitudo(regio, x, z));
     f32 c;
     f32 v;
 
@@ -966,7 +1040,8 @@ terrenum_saxetum (
                        f32  x,
                        f32  z)
 {
-    f32 h = terrenum_altitudo(regio, x, z);
+    f32 h = terrenum_altitudo_regulae(regio, x, z,
+        terrenum_altitudo(regio, x, z));
     f32 c;
     f32 v;
 
@@ -1161,7 +1236,8 @@ terrenum_res_cellae (
     res->apertura  = 0.5f;
 
     f = _formula_loci(regio, x, z);
-    y = terrenum_altitudo(regio, x, z);
+    y = terrenum_altitudo_regulae(regio, x, z,
+        terrenum_altitudo(regio, x, z));
 
     /* forma posita: nihil in opere nec iuxta; in area eius solae
      * arbores areae desertae */
@@ -1380,7 +1456,8 @@ terrenum_color_altitudinis (
                        f32  clivus,
                        f32* rgb)
 {
-                       f32  a = altitudo - regio->aqua;
+                       f32 a = terrenum_altitudo_regulae(regio,
+                                x, z, altitudo) - regio->aqua;
                        f32  w;
     constans TerrenumForma* posita = terrenum_forma_loci(regio, x, z,
         &w);
@@ -1391,7 +1468,8 @@ terrenum_color_altitudinis (
      * (clivus formae manet: latera praerupta saxum sunt) */
     si (posita)
     {
-        f32 nuda = terrenum_altitudo_nuda(regio, x, z) - regio->aqua;
+        f32 nuda = terrenum_altitudo_regulae(regio, x, z,
+            terrenum_altitudo_nuda(regio, x, z)) - regio->aqua;
 
         a = w >= 1.0f ? nuda : a + (nuda - a) * w;
     }

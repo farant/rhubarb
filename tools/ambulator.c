@@ -259,6 +259,7 @@
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
 #include "terrenum_longinqua.h"
+#include "orbis.h"
 #include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitores.h"
@@ -521,6 +522,9 @@ nomen structura {
                                      * caeli); 0: non */
                    b32 visus_liber;
                    s64 terrenum;        /* semen; -1 = nullum */
+                   s64 orbis;           /* latus insulae orbis in
+                                         * cellis latis; 0: mundus
+                                         * vetus sine orbe */
                    s64 radius;
                    s64 hora;       /* -I: non data */
                    s64 nix;        /* centesimae; -I: non data
@@ -4370,6 +4374,54 @@ _situs_curare (
     }
 }
 
+/* FUNDAMENTUM ORBIS (orbis-spec gradus IV): altitudo lata insulae */
+interior f32
+_orbis_fundamentum (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_aquae_solum_in((constans OrbisAqua*)datum, x, z);
+}
+
+/* insulam orbis computare et regioni fundamentum dare. Piscina
+ * insulae cum processu vivit (regio in operarios transcribitur et
+ * datum legit dum ludus currit). */
+interior b32
+_orbem_parare (
+    constans Optiones* optiones,
+        TerrenumRegio* regio)
+{
+    OrbisMundus  mundus = orbis_mundus(optiones->terrenum);
+        Piscina* piscina;
+      OrbisAqua* aqua;
+            s32  latus = (s32)optiones->orbis;
+
+    mundus.formula.insulae_latus = latus;
+    piscina = piscina_generare_dynamicum("ambulator_orbis",
+        (memoriae_index)64 * MXXIV * MXXIV);
+    si (!piscina)
+    {
+        redde FALSUM;
+    }
+    aqua = orbis_aquam_computare(piscina, &mundus, -latus / II,
+        -latus / II, latus);
+    si (!aqua)
+    {
+        fprintf(stderr, "ambulator: orbis computari non potest\n");
+        redde FALSUM;
+    }
+    regio->fundamentum.altitudo  = _orbis_fundamentum;
+    regio->fundamentum.datum     = aqua;
+    regio->fundamentum.libra     = regio->aqua;
+    regio->aqua                  = 0.0f;
+    printf("orbis: insula %d cellarum, lacus %d, initium %.1f"
+        " unitates supra mare\n", latus, aqua->lacuum,
+        (f64)orbis_aquae_solum_in(aqua, (f32)optiones->initium_x,
+        (f32)optiones->initium_z));
+    redde VERUM;
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -4379,6 +4431,11 @@ _terrenum_parare (
         optiones->plaga);
     MundusSolum* solum;
             i32  k;
+
+    si (optiones->orbis > ZEPHYRUM && !_orbem_parare(optiones, &regio))
+    {
+        redde FALSUM;
+    }
 
     /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
@@ -7442,6 +7499,7 @@ _optiones_legere (
     optiones->altitudo            = ALTITUDO_ORDINARIA;
     optiones->via_voluminis       = VOLUMEN_ORDINARIUM;
     optiones->terrenum            = -I;
+    optiones->orbis               = ZEPHYRUM;
     optiones->tempus              = I;
     optiones->hora                = -I;
     optiones->gyrus               = -I;
@@ -7797,6 +7855,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, I,
                 TERRENUM_TESSERAE_RADIUS_MAXIMUS, &optiones->radius);
+        }
+        alioquin si (strcmp(argv[k], "-orbis") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, 4096,
+                &optiones->orbis);
         }
         alioquin si (strcmp(argv[k], "-plaga") == ZEPHYRUM)
         {

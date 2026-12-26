@@ -82,4 +82,17 @@
       expositio, calor).</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the fine terrain read the coarse world, and how do I get one island?
+    <responsum symbolum="orbis_aquae_solum_in orbis_aquam_computare OrbisFormula">Set
+      OrbisMundus.formula.insulae_latus (cells; 0 means endless land)
+      and compute one window that covers it with
+      orbis_aquam_computare(piscina, mundus, -latus / 2, -latus / 2,
+      latus). orbis_aquae_solum_in(aqua, x, z) then gives the ground
+      height at any point in world units, smooth between cells; the
+      walker hands it to the terrain as TerrenumRegio.fundamentum
+      (option -orbis N). vallis_clivus is the steepest step between
+      neighbouring cells that the valley pass leaves.</responsum>
+  </interrogatio>
+
 </interrogationes>

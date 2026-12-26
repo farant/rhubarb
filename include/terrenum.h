@@ -220,6 +220,24 @@ nomen structura {
                       f32 luxuria;
 } TerrenumForma;
 
+/* FUNDAMENTUM (orbis-spec, gradus IV): altitudo LATA quam hospes dat
+ * (montes, planities, fundus maris). Cum fundamento altitudo nuda est
+ *     fundamentum(x, z) + (altitudo formularum - libra) * pondus
+ * ubi pondus sub mari 0 est et in terra 1: formulae SUBTILITATEM
+ * dant, non formam latam. 'libra' est libra aquae ad quam formulae
+ * scriptae sunt; regio.aqua tunc libra MARIS mundi est.
+ *
+ * Leges formularum (ubi arbores, harundines, colores) altitudinem
+ * supra aquam SUAM exspectant: terrenum_altitudo_regulae eam reddit.
+ *
+ * Vocatio PURA sit et datum non mutetur dum regio vivit (ut formae
+ * positae). */
+nomen structura {
+    TerrenumFormaAltitudo  altitudo;   /* NIHIL: fundamentum nullum */
+          constans vacuum* datum;
+                      f32  libra;
+} TerrenumFundamentum;
+
 /* Altitudines et colores per minores ORDINE miscentur (posterior
  * priorem tegit, pondere larvae suae); res a formula sumuntur cuius
  * pondus effectivum maximum est. */
@@ -246,7 +264,8 @@ nomen structura {
      * vacuus (altitudo NIHIL) neglegitur. Formae inter se NON
      * tegantur (radius + margo): in puncto prima cuius pondus > 0
      * valet */
-      TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
+          TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
+    TerrenumFundamentum fundamentum;
 } TerrenumRegio;
 
 enumeratio {
@@ -279,6 +298,17 @@ terrenum_regio (
 constans character*
 terrenum_plagae_titulus (
     i32 plaga);
+
+/* altitudo AD LEGES formularum: sine fundamento 'altitudo' ipsa. Cum
+ * fundamento: quantum terra supra fundamentum eminet (ut formula eam
+ * dedit), relata ad regio.aqua; prope mare altitudo vera supra mare,
+ * ne arbores in aqua stent */
+f32
+terrenum_altitudo_regulae (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  altitudo);
 
 /* pondera effectiva in puncto: pondera[0] formulae principalis,
  * pondera[k + 1] minoris k; summa I. Series TERRENUM_MINORES_MAXIMAE

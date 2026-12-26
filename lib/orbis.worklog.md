@@ -153,3 +153,41 @@ the window edge are computed from a clipped neighbourhood (same
 margin question as water). One planted fault (beach height limit
 ignored) escaped at first: the test window's beaches were all low
 anyway; the suite now changes the limit and expects fewer beaches.
+
+## 2026-12-26 — step 4a: one landmass bounded by sea, valleys, smooth sampler
+
+Fran agreed the island approach: the world is landmasses each ringed by
+sea, so the drainage of one never depends on another and the whole
+landmass is computed once.
+
+- `insulae_latus` (cells, default 2048, 0 = endless as before):
+  `orbis_terra` multiplies the land value by a fall-off of the distance
+  from cell (0,0), full inside 75% of the radius, zero from 97%. The
+  distance is bent by a noise field (wavelength 96 cells, up to a
+  quarter of the radius) so the coast is not a circle. Seed 7 whole
+  landmass: 70% of a 2304-cell window is sea, 587 lakes, largest river
+  drains 408,309 cells. First try (60%..90%) left too little land.
+- `vallis_clivus` (units per cell, default 12): after the outlet cuts,
+  two sweeps (forward, backward) lower any cell that stands more than
+  that above a neighbour (x1.4 on diagonals), so a cut becomes a valley
+  about 14 cells wide per 164 units deep instead of a one-cell slot.
+  The sweeps also lower lake rims, which left water up to 32+ units
+  deep over the lowered ground; the cut pass (`_fauces_incidere`, now
+  its own function) therefore runs a second time after the sweeps, and
+  the depth histogram is back under `lacus_summum`.
+- `orbis_aquae_solum_in(aqua, x, z)`: Catmull-Rom over cell centres, in
+  floats, clamped at the window edge. It can overshoot a little between
+  cells (the test allows 6 units); exact at centres.
+- `rupis_clivus` 12 -> 10 because the valley sweep caps slopes at 12
+  and bare rock had vanished from the biome map.
+- Pinned values changed (land value now includes the fall-off): the two
+  far sample points are sea floor now; water, flow and ground sums
+  re-pinned. New test section "insula".
+- Planted faults: 5 of 6 caught. The one that passes ("no early return
+  beyond the radius") changes nothing: the fall-off is already zero
+  there.
+- Cost: 2304-cell window 21-34 s on Windows, one core. Not cached on
+  disk yet; the walker computes it at start.
+- NOT done: the outer window margin question is gone for a landmass
+  (every exit is its own sea), but nothing checks that the window given
+  to `orbis_aquam_computare` covers the whole landmass.

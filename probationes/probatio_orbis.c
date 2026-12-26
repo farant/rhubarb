@@ -9,14 +9,14 @@
 #define AREA  M       /* cellae per latus areae scrutatae */
 #define SALTUS XX
 #include <string.h>
-#define AUREUS_SUMMA_PLAGAE  60209853u
-#define AUREUS_SUMMA_UMORIS  3950163270u
-#define AUREUS_SUMMA_CALORIS 2917613857u
+#define AUREUS_SUMMA_PLAGAE  61257018u
+#define AUREUS_SUMMA_UMORIS  4031582113u
+#define AUREUS_SUMMA_CALORIS 2930946403u
 #define AUREUS_LACUUM       XXI
 #define AUREUS_AREA         40904
-#define AUREUS_SUMMA_AREAE  9720498u
-#define AUREUS_SUMMA_AQUAE  42646744u
-#define AUREUS_SUMMA_FLUXUS 63230030u
+#define AUREUS_SUMMA_AREAE  9717108u
+#define AUREUS_SUMMA_AQUAE  3616036546u
+#define AUREUS_SUMMA_FLUXUS 63269917u
 
 nomen structura {
     s32 summa;      /* altitudo summa, unitates */
@@ -101,11 +101,11 @@ _sectio_puncta (
     CREDO_AEQUALIS_S32(orbis_elevatio(&a, ZEPHYRUM, ZEPHYRUM), 5255);
     CREDO_AEQUALIS_S32(orbis_altitudo(&a, ZEPHYRUM, ZEPHYRUM),
         3076841);
-    CREDO_AEQUALIS_S32(orbis_altitudo(&a, -MMM, MMM), 1984373);
+    CREDO_AEQUALIS_S32(orbis_altitudo(&a, -MMM, MMM), -2621440);
     CREDO_AEQUALIS_S32(orbis_altitudo(&a, -CLX, -X), 3259417);
     CREDO_AEQUALIS_S32(orbis_elevatio(&a, XL, -CCCXXX), 96);
     CREDO_AEQUALIS_S32(orbis_altitudo(&a, XL, -CCCXXX), 1727868);
-    CREDO_AEQUALIS_S32(orbis_altitudo(&a, CM, -CM), 209139);
+    CREDO_AEQUALIS_S32(orbis_altitudo(&a, CM, -CM), -2621440);
     CREDO_AEQUALIS_S32(orbis_elevatio(&a, -LXXVII, V), 22117);
     CREDO_AEQUALIS_S32(orbis_altitudo(&a, -LXXVII, V), 8769768);
 }
@@ -438,6 +438,89 @@ _sectio_aqua (
         ZEPHYRUM, II));
 }
 
+interior vacuum
+_sectio_insula (
+    CredoContextus* c)
+{
+    OrbisMundus  o      = orbis_mundus(VII);
+    OrbisMundus  parva  = orbis_mundus(VII);
+      OrbisAqua* a;
+            s32  latus       = CCCXX;
+            s32  terrae      = ZEPHYRUM;
+            s32  orae_terra  = ZEPHYRUM;
+            s32  ardua       = ZEPHYRUM;
+            s32  paria       = ZEPHYRUM;
+            s32  mala        = ZEPHYRUM;
+            s32  j;
+            s32  k;
+
+    CREDO_GRADUS("insula: extra latus suum mare est, intus terra");
+    CREDO_AEQUALIS_S32(orbis_terra(&o, o.formula.insulae_latus,
+        ZEPHYRUM), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(orbis_terra(&o, ZEPHYRUM,
+        -o.formula.insulae_latus), ZEPHYRUM);
+    CREDO_MAIOR_S32(orbis_terra(&o, ZEPHYRUM, ZEPHYRUM),
+        o.formula.maris_limen);
+    parva.formula.insulae_latus = CCLVI;
+    a = orbis_aquam_computare(c->piscina, &parva, -CLX, -CLX, latus);
+    CREDO_NECESSE(a != NIHIL);
+    per (j = ZEPHYRUM; j < latus; j++)
+    {
+        per (k = ZEPHYRUM; k < latus; k++)
+        {
+            s32 q = j * latus + k;
+            b32 ora = j == ZEPHYRUM || k == ZEPHYRUM || j == latus - I
+                || k == latus - I;
+
+            terrae     += a->lacus[q] != ORBIS_MARE ? I : ZEPHYRUM;
+            orae_terra += ora && a->lacus[q] != ORBIS_MARE
+                ? I : ZEPHYRUM;
+            si (   k + I < latus && a->lacus[q] != ORBIS_MARE
+                && a->lacus[q + I] != ORBIS_MARE)
+            {
+                s32 d = a->altitudo[q] - a->altitudo[q + I];
+
+                d = d < ZEPHYRUM ? -d : d;
+                paria++;
+                ardua += d > parva.formula.vallis_clivus * FIXUS_UNUM
+                    * III / II ? I : ZEPHYRUM;
+            }
+        }
+    }
+    CREDO_GRADUS("omnis exitus insulae mare est: nulla terra in ora"
+        " fenestrae");
+    CREDO_AEQUALIS_S32(orae_terra, ZEPHYRUM);
+    CREDO_MAIOR_S32(terrae, M);
+    CREDO_GRADUS("valles: latera ardua rarissima");
+    CREDO_MAIOR_S32(paria, M);
+    CREDO_MINOR_AUT_AEQUALIS_S32(ardua, paria / XXV);
+
+    CREDO_GRADUS("specimen lene: in centris cellarum solum ipsum; inter"
+        " ea inter vicina; extra fenestram cella proxima");
+    per (j = V; j < latus - V; j += XVII)
+    {
+        per (k = V; k < latus - V; k += XIII)
+        {
+            f32 x = ((f32)(a->x0 + k) + 0.5f) * (f32)ORBIS_CELLA;
+            f32 z = ((f32)(a->z0 + j) + 0.5f) * (f32)ORBIS_CELLA;
+            f32 h = (f32)a->altitudo[j * latus + k] / (f32)FIXUS_UNUM;
+            f32 s = orbis_aquae_solum_in(a, x, z);
+            f32 m = orbis_aquae_solum_in(a, x + 8.0f, z);
+            f32 dexter = (f32)a->altitudo[j * latus + k + I]
+                / (f32)FIXUS_UNUM;
+            f32 infra = (h < dexter ? h : dexter) - 6.0f;
+            f32 supra = (h > dexter ? h : dexter) + 6.0f;
+
+            mala += s < h - 0.01f || s > h + 0.01f ? I : ZEPHYRUM;
+            mala += m < infra || m > supra ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_S32(mala, ZEPHYRUM);
+    CREDO_VERUM(orbis_aquae_solum_in(a, -1.0e6f, -1.0e6f)
+        == orbis_aquae_solum_in(a, -2.0e6f, -2.0e6f));
+    CREDO_VERUM(orbis_aquae_solum_in(NIHIL, 0.0f, 0.0f) == 0.0f);
+}
+
 /* numeri soli fenestrae */
 nomen structura {
     s32 numeri[ORBIS_PLAGAE_NUMERUS];
@@ -631,6 +714,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tegula", _sectio_tegula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "insula", _sectio_insula, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

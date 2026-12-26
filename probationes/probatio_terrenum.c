@@ -327,6 +327,75 @@ _sectio_res (
      * COLOR soli
      * ================================================== */
 
+/* fundamentum fictum: clivus ab occidente (sub mari) in orientem */
+interior f32
+_fundamentum_fictum (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    constans f32* clivus = (constans f32*)datum;
+
+    (vacuum)z;
+    redde x * *clivus;
+}
+
+interior vacuum
+_sectio_fundamentum (
+    CredoContextus* c)
+{
+    TerrenumRegio sine = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio cum = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+              f32 clivus = 0.5f;
+              s32 mala = ZEPHYRUM;
+              s32 mala_maris = ZEPHYRUM;
+              s32 mala_regulae = ZEPHYRUM;
+              s32 arbores_altae = ZEPHYRUM;
+              s32 k;
+
+    cum.fundamentum.altitudo  = _fundamentum_fictum;
+    cum.fundamentum.datum     = &clivus;
+    cum.fundamentum.libra     = cum.aqua;
+    cum.aqua                  = 0.0f;
+
+    CREDO_GRADUS("sine fundamento altitudo regulae altitudo ipsa est");
+    CREDO_VERUM(terrenum_altitudo_regulae(&sine, 10.0f, 20.0f, 7.5f)
+        == 7.5f);
+
+    CREDO_GRADUS("cum fundamento: terra = fundamentum + subtilitas"
+        " formulae; fundus maris fundamentum ipsum");
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        f32 x      = 40.0f + (f32)k * 7.3f;
+        f32 z      = (f32)k * 3.1f - 300.0f;
+        f32 basis  = x * clivus;
+        f32 h      = terrenum_altitudo_nuda(&cum, x, z);
+        f32 subtilitas = terrenum_altitudo_nuda(&sine, x, z)
+            - sine.aqua;
+        f32 regula = terrenum_altitudo_regulae(&cum, x, z, h);
+
+        mala += h < basis + subtilitas - 0.01f
+            || h > basis + subtilitas + 0.01f ? I : ZEPHYRUM;
+        /* legibus terra alta ut terra humilis formulae videtur */
+        mala_regulae += regula > subtilitas + 3.01f
+            && regula > 1.51f ? I : ZEPHYRUM;
+        si (basis > 100.0f && terrenum_silva(&cum, x, z) > 0.0f)
+        {
+            arbores_altae++;
+        }
+        x = -40.0f - (f32)k * 7.3f;
+        mala_maris += terrenum_altitudo_nuda(&cum, x, z)
+            != x * clivus ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_S32(mala, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_maris, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_regulae, ZEPHYRUM);
+    CREDO_GRADUS("arbores in monte fundamenti stant (limes arborum"
+        " formulae altitudinem latam non videt)");
+    CREDO_MAIOR_S32(arbores_altae, V);
+    (vacuum)c;
+}
+
 interior vacuum
 _sectio_color (
     CredoContextus* c)
@@ -1265,6 +1334,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "pondera", _sectio_pondera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "res", _sectio_res, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fundamentum", _sectio_fundamentum, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "colorem", _sectio_color, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
