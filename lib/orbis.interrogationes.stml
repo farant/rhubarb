@@ -30,4 +30,34 @@
       between ridge nodes, cells). maris_limen sets how much is sea.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>where do rivers and lakes come from in the coarse world?
+    <responsum symbolum="orbis_aquam_computare OrbisAqua">Call
+      orbis_aquam_computare for a window of coarse cells. It floods
+      upward from the sea and the window edge, so every cell gets a
+      flow direction (fluxus, decode with orbis_fluxus_vicinus), a
+      water level (aqua), a drainage area in cells (area) and a lake
+      number (lacus; ORBIS_MARE for sea). A river is a land cell whose
+      area is at least formula.fluminis_limen. Take a window wider than
+      the part you use: rivers entering at the edge do not know their
+      area upstream.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
+    <responsum symbolum="OrbisAqua lacus_summum">Standing water is never
+      deeper than formula.lacus_summum. A deeper basin is drained by
+      cutting its outlet path down (a gorge), and altitudo holds the cut
+      ground. Without this, whole valleys between ranges flood.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see the rivers and lakes as a picture?
+    <responsum symbolum="orbis_aquam_computare" via="tools/orbis.c">bin/orbis
+      -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area
+      shows drainage area; -stratum mensura prints how much the result
+      changes with the computed margin (-margo). -lacus-profundum,
+      -lacus-summum and -fluminis-limen try other formula numbers.</responsum>
+  </interrogatio>
+
 </interrogationes>

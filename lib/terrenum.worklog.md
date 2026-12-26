@@ -954,3 +954,23 @@ about 1080 in rain.
 - A streak right in front of the camera draws very large. Not culled.
 - Cost on this PC (GPU frame vsync-bound): frame 10.2 ms with 2400
   streaks against 10.0 ms before; draw submission 2.0 ms.
+
+## 2026-12-26 - swamp formula read unset memory
+
+`_formula_paludis` never set six TerrenumFormula fields added with the
+birches (12-22, 12-23): `pars_latarum`, `unda_latarum`,
+`aetas_arborum`, `pars_piceae`, `pars_acerum`, `pars_luteae`. The
+swamp's trees (and those of tumulus, stagnum, harundinetum, which copy
+it) therefore depended on whatever lay on the stack: any rebuild of
+the walker could change their age and kind. Found when cutting up the
+walker's main loop changed only the swamp pictures.
+
+- Values now: age 0.5 as in the pine region, the other five 0, so the
+  swamp has plain broadleaf trees. The look is a choice: edit these six
+  lines in `_formula_paludis` to change it.
+- The six were the only unset fields: `_formula_pineti` sets them all
+  and the other formulas start from one of the two.
+- Every formula now starts from `_formula_vacua()` (zeroes), and
+  `terrenum_regio` zeroes the whole region. Test section "formulas
+  plenas" dirties the stack with two patterns and compares; it fails on
+  the old code.

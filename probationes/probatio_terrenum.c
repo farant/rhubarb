@@ -1200,7 +1200,64 @@ _sectio_latae (
     }
 }
 
+/* pilam exemplo certo inquinat: campus formulae oblitus hoc exemplum
+ * fert, non 0 quod casu ibi iacet */
+interior vacuum
+_pilam_inquinare (
+    i32 exemplum)
+{
+    volatilis insignatus character sordes[XVI * M];
+                               i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)magnitudo(sordes); k++)
+    {
+        sordes[k] = (insignatus character)exemplum;
+    }
+}
+
+interior TerrenumRegio
+_regionem_post_sordes (
+    i32 plaga,
+    i32 exemplum)
+{
+    /* index volatilis: compilator functionem inserere non potest */
+    vacuum (*volatilis inquinare)(i32) = _pilam_inquinare;
+
+    inquinare(exemplum);
+    redde terrenum_regio(II, plaga);
+}
+
+/* FORMULAE PLENAE: nulla pars formulae ex memoria priore pendet.
+ * (Palus olim sex numeros arborum non ponebat: arbores eius cum
+ * quaque aedificatione mutari poterant.) */
+interior vacuum
+_sectio_formulae_plenae (
+    CredoContextus* c)
+{
+    i32 plaga;
+    i32 k;
+
+    (vacuum)c;
+    per (plaga = ZEPHYRUM; plaga < TERRENUM_PLAGAE_NUMERUS; plaga++)
+    {
+        TerrenumRegio a = _regionem_post_sordes(plaga, 0x00);
+        TerrenumRegio b = _regionem_post_sordes(plaga, 0x3F);
+
+        CREDO_AEQUALIS_I32 (a.minorum_numerus, b.minorum_numerus);
+        CREDO_AEQUALIS_S32 (memcmp(&a.formula, &b.formula,
+            magnitudo(a.formula)), ZEPHYRUM);
+        per (k = ZEPHYRUM; k < a.minorum_numerus; k++)
+        {
+            CREDO_AEQUALIS_S32 (memcmp(&a.minores[k].formula,
+                &b.minores[k].formula, magnitudo(a.formula)),
+                ZEPHYRUM);
+        }
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "formulas plenas", _sectio_formulae_plenae, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "latas", _sectio_latae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "puritatem", _sectio_puritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },

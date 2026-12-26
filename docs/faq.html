@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2130 questions in 503 units · quomodo 1130 · quid 312 · possumne 388 · cur 298 · quando 2</p>
+<p class="nota">2137 questions in 505 units · quomodo 1136 · quid 312 · possumne 388 · cur 299 · quando 2</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -124,6 +124,7 @@
 <li><a href="#constitutio_acta">constitutio_acta</a> <span class="nota">3</span></li>
 <li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">2</span></li>
 <li><a href="#constitutio_mores">constitutio_mores</a> <span class="nota">3</span></li>
+<li><a href="#constitutio_rogatio">constitutio_rogatio</a> <span class="nota">1</span></li>
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
@@ -338,7 +339,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
-<li><a href="#orbis">orbis</a> <span class="nota">3</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">6</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -399,6 +400,7 @@
 <li><a href="#reticulum">reticulum</a> <span class="nota">3</span></li>
 <li><a href="#rivus_eventuum">rivus_eventuum</a> <span class="nota">2</span></li>
 <li><a href="#rivus_terminalis">rivus_terminalis</a> <span class="nota">7</span></li>
+<li><a href="#rogationes">rogationes</a> <span class="nota">3</span></li>
 <li><a href="#router">router</a> <span class="nota">3</span></li>
 <li><a href="#rubrica">rubrica</a> <span class="nota">3</span></li>
 <li><a href="#runae">runae</a> <span class="nota">7</span></li>
@@ -773,7 +775,7 @@
 <li id="ambulator_constitutio-1"><span class="status">quomodo</span>how do I try a plugin in the walker?
 <div class="responsum">Start it with -additamentum additamenta/procella.stml; repeat the option for more files. A file that does not load stops the start and names its faults.<br><span class="nota">symbolum <code>ambulator_constitutionem_creare</code></span></div></li>
 <li id="ambulator_constitutio-2"><span class="status">quomodo</span>how do I see where a value in the running walker comes from?
-<div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>ambulator_constitutionem_rogare</code></span></div></li>
+<div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>constitutio_rogationi_respondere</code></span></div></li>
 <li id="ambulator_constitutio-3"><span class="status">cur</span>why are hand edits not kept in fixed step mode?
 <div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
 </ol>
@@ -1861,6 +1863,13 @@
 <div class="responsum">The default is read out of the struct itself, so each number is written once in the code and the registry cannot disagree with the module. Fill the struct with its defaults before the call.<br><span class="nota">symbolum <code>constitutio_mores_instituere</code></span></div></li>
 <li id="constitutio_mores-3"><span class="status">quomodo</span>how does an edit reach the struct?
 <div class="responsum">Only when the program calls constitutio_ligata_scribere, which a game does between steps. Setting a value, loading a plugin or undoing changes the registry and leaves the struct alone.<br><span class="nota">symbolum <code>constitutio_ligata_scribere</code></span></div></li>
+</ol>
+
+<h2 id="constitutio_rogatio">constitutio_rogatio</h2>
+<p class="nota"><a href="../include/constitutio_rogatio.h"><code>include/constitutio_rogatio.h</code></a> · <a href="../lib/constitutio_rogatio.interrogationes.stml"><code>lib/constitutio_rogatio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_rogatio-1"><span class="status">quomodo</span>how do I read the settings registry of a running game as text?
+<div class="responsum">Give it the table and a line: &quot;valores PREFIX&quot; lists values, &quot;valor NAME&quot; gives one with its default and range, &quot;explica NAME&quot; lists every layer that gives a value and marks the winner. rogationes.h calls it for you when the form carries the table.<br><span class="nota">symbolum <code>constitutio_rogationi_respondere</code></span></div></li>
 </ol>
 
 <h2 id="constitutio_valor">constitutio_valor</h2>
@@ -4792,6 +4801,12 @@
 <div class="responsum">Build bin/orbis (./tools/orbis_struere.sh, or on Windows ./tools/windows/instrumentum_struere.sh orbis) and run bin/orbis -imago out.png -semen 7 -latus 2048. -stratum picks the view: altitudo (shaded height map), elevatio, terra, or sectio (a side profile; -exaggeratio 1 for true scale).<br><span class="nota">symbolum <code>orbis_altitudo</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 <li id="orbis-3"><span class="status">quomodo</span>how do I make the mountains taller, rarer or wider apart?
 <div class="responsum">Change the numbers in OrbisMundus.formula after orbis_mundus: montis_altitudo (crest height in units), iugi_latitudo (crest to foot, cells), montium_limen (higher means fewer mountains), regio (distance between ridge nodes, cells). maris_limen sets how much is sea.<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_mundus</code></span></div></li>
+<li id="orbis-4"><span class="status">quomodo</span>where do rivers and lakes come from in the coarse world?
+<div class="responsum">Call orbis_aquam_computare for a window of coarse cells. It floods upward from the sea and the window edge, so every cell gets a flow direction (fluxus, decode with orbis_fluxus_vicinus), a water level (aqua), a drainage area in cells (area) and a lake number (lacus; ORBIS_MARE for sea). A river is a land cell whose area is at least formula.fluminis_limen. Take a window wider than the part you use: rivers entering at the edge do not know their area upstream.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> <code>OrbisAqua</code></span></div></li>
+<li id="orbis-5"><span class="status">cur</span>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
+<div class="responsum">Standing water is never deeper than formula.lacus_summum. A deeper basin is drained by cutting its outlet path down (a gorge), and altitudo holds the cut ground. Without this, whole valleys between ranges flood.<br><span class="nota">symbolum <code>OrbisAqua</code> <code>lacus_summum</code></span></div></li>
+<li id="orbis-6"><span class="status">quomodo</span>how do I see the rivers and lakes as a picture?
+<div class="responsum">bin/orbis -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area shows drainage area; -stratum mensura prints how much the result changes with the computed margin (-margo). -lacus-profundum, -lacus-summum and -fluminis-limen try other formula numbers.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
@@ -5606,6 +5621,17 @@
 <div class="responsum">Yes, if RIVUS_MODUS_DEPOSITIO is entered: a whole, untruncated paste that parses as absolute paths (shell quoting with backslash, single and double quotes, or file:// URIs with %XX escapes) is promoted to EVENTUS_DEPOSITIO. Anything else stays an ordinary paste text event. The drop position is the last mouse position seen BEFORE the drag, (0,0) if none, because the terminal cannot see a drag from another application; target by focus, not by position.<br><span class="nota">symbolum <code>rivus_modos_intrare</code> <code>interpres_depositio</code></span></div></li>
 <li id="rivus_terminalis-7"><span class="status">possumne</span>can I hand rivus_tradere a large read buffer?
 <div class="responsum">It takes at most rivus_spatium bytes (the internal buffer is RIVUS_BUFFER, 256) and returns how many it accepted; the rest is yours to keep and offer again after draining events, so read no more than rivus_spatium in the first place. A paste body is collected separately into a 64 KB buffer and is flagged truncated beyond that. rivus_creare takes those two 64 KB buffers and the event queue from the piscina you pass. rivus_pendentes reports bytes not yet consumed, to check that a stream ended cleanly.<br><span class="nota">symbolum <code>rivus_tradere</code> <code>rivus_spatium</code> <code>rivus_pendentes</code> <code>rivus_creare</code></span></div></li>
+</ol>
+
+<h2 id="rogationes">rogationes</h2>
+<p class="nota"><a href="../include/rogationes.h"><code>include/rogationes.h</code></a> · <a href="../lib/rogationes.interrogationes.stml"><code>lib/rogationes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="rogationes-1"><span class="status">quomodo</span>how do I let another program ask my running game questions?
+<div class="responsum">Fill a RogationesForma with a table of RogatioVerbum, one responder per word, and call rogationes_aperire with the path of a port file. Call rogationes_curare once per frame. The asking side uses auscultator_rogare with the same path.<br><span class="nota">symbolum <code>rogationes_aperire</code></span></div></li>
+<li id="rogationes-2"><span class="status">quomodo</span>how do I add commands that change the running game?
+<div class="responsum">Set iussum: it sees the whole line first and returns FALSUM for lines that are not its own. Refuse there when the player has not allowed commands.<br><span class="nota">symbolum <code>RogatioIussum</code></span></div></li>
+<li id="rogationes-3"><span class="status">quomodo</span>how do I test the answers without opening a port?
+<div class="responsum">Call it with the form, the line and a buffer of ROGATIONES_RESPONSUM bytes.<br><span class="nota">symbolum <code>rogationes_respondere</code></span></div></li>
 </ol>
 
 <h2 id="router">router</h2>
