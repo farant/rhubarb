@@ -1,0 +1,14 @@
+<!-- modulus: quid 'aura' in tabula communi teneat -->
+<modulus titulus="aura" versio="1">
+  <declaratio titulus="aura.vis" genus="fractus" praestitutum="0.35"
+    minimum="0" maximum="1" gradus="0.05"
+    descriptio="Wind strength, 0 calm to 1 storm"/>
+  <declaratio titulus="aura.nubes" genus="electio" praestitutum="rarae"
+    optiones="nullae rarae densae" descriptio="How cloudy the day is"/>
+  <genus titulus="aura.lucerna" descriptio="A lamp standing in the level">
+    <declaratio titulus="altitudo" genus="fixus" praestitutum="2.5"
+      minimum="0" maximum="20" descriptio="Height above the ground"/>
+    <declaratio titulus="ardet" genus="veritas" praestitutum="falsum"
+      progreditur="verum" descriptio="Lit by the player"/>
+  </genus>
+</modulus>

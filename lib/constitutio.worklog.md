@@ -1,0 +1,114 @@
+# constitutio worklog
+
+## 2026-12-26 — the shared table of declared values (Ginger Ale)
+
+What it is: modules and plugins declare named, typed values; the game
+reads them through handles; what anyone says about a value is a layer,
+and layers resolve lowest to highest: module default, generator,
+plugins in order, hand edits, progress. Live simulation state is not
+here and is never logged.
+
+Files:
+- `constitutio_valor` — one tagged value, its form (type, range,
+  options), checking, text form. Knows nothing about the table.
+- `constitutio` — declarations, layers, resolution, edits, notices,
+  reports, bindings. Works purely in memory.
+- `constitutio_acta` — an edit layer joined to a log (historia on a
+  volumen): undo, redo, checkpoints, suspended acts, upgrades.
+- `constitutio_lectio` + `constitutio_canon` — STML module and plugin
+  files. The canon checks the file's shape; the table checks values.
+
+### Design
+
+- **Everything is a cell.** A value, a field of a record, and a
+  record's life are all cells. One layer's statement on one cell is a
+  `nexus`. Enabling a plugin, removing a record or undoing an edit is
+  then the same thing: mark cells dirty, re-solve them once at the end
+  of the batch. Uncovering what was below costs nothing extra.
+- **The result does not depend on insertion or hash order.** Rank
+  decides; two generators may not speak about the same value (the
+  second is refused). Lists come out sorted by id or by place.
+- **An edit is checked whole, then logged, then applied.** With a log
+  attached the ops are tried, rolled back, written, and applied through
+  `constitutio_proicere`, the same path replay uses, so live and
+  replayed tables cannot drift apart by having two code paths.
+- **Three strictnesses.** Live edits obey state rules (is the record
+  alive, does the id exist). Replay skips those: the act was legal when
+  made, and plugins may differ today. Declarations and value checks
+  apply always.
+- **Record ids.** Each layer has its own space: `gen:rule:attempt`,
+  `plugin.x`, plain hand ids, `progressus:x`. Two layers can never mint
+  the same id. A generated id is only stable while the generator's
+  rule and attempt numbering is: changing a rule's meaning needs a new
+  rule name.
+- **NaN and infinity are always refused**, also without a range;
+  out-of-range is refused, never clamped; -0 becomes +0. `gradus`
+  (step) is a hint for a panel, not a law: a float cannot hold a step
+  exactly.
+
+### Why historia and not the entity store
+
+The entity store (entitas/persistentia) replays its whole log on open,
+has no undo cursor, branches or checkpoints, stores properties as text
+and does not record author or replaced value. historia has the first
+four; the act text carries the rest.
+
+### Logs
+
+- Agenda hashes its whole state per act. Here every edit layer keeps an
+  additive digest updated per operation, so sealing is O(operations).
+- What cannot be understood is suspended, never dropped: unknown
+  operation, newer act version, missing plugin, value no longer
+  declared. It is listed with its reason, survives checkpoints and
+  reopening, and `constitutio_acta_renovare` tries again.
+- An act written in a plugin's name is suspended whole while the plugin
+  is absent; one bad operation in an otherwise good act is suspended
+  alone.
+- STML attributes are raw both ways (see agenda.worklog.md), so text is
+  percent-escaped; empty text is `%_` because the interner refuses "".
+
+### Finds
+
+- `chorda_ut_f64` accepts "0x10"; the value reader has its own
+  whitelist of decimal characters.
+- A canon can name ONE root element. Files here have two (`modulus`,
+  `additamentum`), so the reader checks the root itself. Found by the
+  first file test: every module file was refused.
+- `chorda_aequalis` calls memcmp with a null pointer and length 0 when
+  one side is an empty chorda. UBSan reports it; it is harmless in
+  practice and older than this code, so it was left alone.
+
+### Tests
+
+`probatio_constitutio_fortuita` runs seeded random edits, undos, redos
+and plugin switches against a slow, simple model and compares after
+every step, with reopening into a second table. Planted faults
+(winner comparison, undo of a plugin switch, dependency order, lost
+operation in the act text, record life rule, unlinking, omitted
+`infra`) all go red in one of the suites; the last was first caught
+only when `probatio_constitutio_acta` got its drift section.
+
+### Numbers (tools/constitutio_mensura.c, -O2)
+
+| | Linux (WSL) | Windows |
+|---|---|---|
+| read through a handle | 1.9 ns | 1.8 ns |
+| edit in memory | 0.9 us | 1.5 us |
+| edit with log, checkpoints included | 53 us | 193 us |
+| undo at 10,000 acts | 25 ms | 56 ms |
+| open 10,000 acts | 42 ms | 89 ms |
+| replay 10,000 acts from nothing | 38 ms | 68 ms |
+| build 10,000 records of 8 fields | 29 ms | 44 ms |
+
+Undo rebuilds from the nearest checkpoint (512 acts apart), so its cost
+is bounded by that, not by the length of the log. A slider dragged live
+should send one edit on release, or many edits become many undo steps.
+
+### Limits
+
+- No undo without a log; the in-memory table only has edits.
+- Resolved text lives in the table's arena: replaced texts are not
+  freed before `constitutio_destruere`.
+- One log per edit layer. Listing abandoned branches works
+  (`constitutio_acta_enumerare`, status RELICTUM); switching to one
+  would need a new marker in historia and is not built.

@@ -32,6 +32,7 @@
     <familia titulus="plagulae"
              moduli="filum iter_directoria lectiones flatura stml json tcp
                      hora_hybrida machina moneta scrinium sigillum volumen
+                     historia canon similitudo stml_macros
                      provenientia"/>
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>
@@ -52,7 +53,8 @@
            descriptio="machina ipsa: pictura, statuae, sonus, moderamen, opera">
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
-             moduli="constitutio constitutio_valor"/>
+             moduli="constitutio constitutio_valor constitutio_acta
+                     constitutio_lectio constitutio_canon"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
     <familia titulus="statua"

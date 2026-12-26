@@ -628,6 +628,9 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         SOURCE_FILES+=(
             "lib/clonatio_posix.c"
             "lib/constitutio.c"
+            "lib/constitutio_acta.c"
+            "lib/constitutio_canon.c"
+            "lib/constitutio_lectio.c"
             "lib/constitutio_valor.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
@@ -653,6 +656,9 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         SOURCE_FILES+=(
             "lib/clipboard_platform_windows.c"
             "lib/constitutio.c"
+            "lib/constitutio_acta.c"
+            "lib/constitutio_canon.c"
+            "lib/constitutio_lectio.c"
             "lib/constitutio_valor.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"

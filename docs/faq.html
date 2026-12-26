@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2080 questions in 488 units · quomodo 1102 · quid 301 · possumne 386 · cur 291</p>
+<p class="nota">2090 questions in 492 units · quomodo 1107 · quid 304 · possumne 387 · cur 292</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -114,6 +114,10 @@
 <li><a href="#conservatio">conservatio</a> <span class="nota">3</span></li>
 <li><a href="#consilium">consilium</a> <span class="nota">3</span></li>
 <li><a href="#conspectus">conspectus</a> <span class="nota">7</span></li>
+<li><a href="#constitutio">constitutio</a> <span class="nota">5</span></li>
+<li><a href="#constitutio_acta">constitutio_acta</a> <span class="nota">3</span></li>
+<li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">1</span></li>
+<li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
@@ -1728,6 +1732,46 @@
 <div class="responsum">Yes: conspectus_dies_computare(fontes, dies, piscina) is the same pure function with no cache; every source in DiesFontes may be NIHIL here. It returns NIHIL for an invalid date (fasti_dies_valida fails) or missing arguments. conspectus_dies_codificare writes the canonical STML form that verification compares. Note that conspectus_dies_registrare, unlike computare, refuses when fontes.agenda is NIHIL.<br><span class="nota">symbolum <code>conspectus_dies_computare</code> <code>conspectus_dies_codificare</code></span></div></li>
 <li id="conspectus-7"><span class="status">cur</span>why does the day view model have no today or selected flag?
 <div class="responsum">By the conspectus rule that neither clock, selection nor layout lives in a view model: today, the selected day and text cut to a width are added by the painter. That keeps the cached value a pure function of the volume's acts, so it is the same in every pane and verification can recompute it.<br><span class="nota">symbolum <code>DiesConspectus</code> · via <a href="../include/conspectus.h"><code>include/conspectus.h</code></a></span></div></li>
+</ol>
+
+<h2 id="constitutio">constitutio</h2>
+<p class="nota"><a href="../include/constitutio.h"><code>include/constitutio.h</code></a> · <a href="../lib/constitutio.interrogationes.stml"><code>lib/constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio-1"><span class="status">quid</span>which layer wins when several set the same value?
+<div class="responsum">Lowest to highest: the declared default, a generator, plugins in their order, hand edits, progress. The highest layer that says something about a value wins, field by field for records. constitutio_explicare lists every layer's value and marks the winner; constitutio_explicationem_scribere gives the same as text.<br><span class="nota">symbolum <code>constitutio_explicare</code> <code>constitutio_ordo_additamentorum</code> · via <a href="../lib/constitutio.worklog.md"><code>lib/constitutio.worklog.md</code></a></span></div></li>
+<li id="constitutio-2"><span class="status">quomodo</span>how do I read a declared value every frame without a lookup?
+<div class="responsum">Call constitutio_ansa once at load with the name and type; it returns a handle, or 0 if the name is not declared or has another type. Then constitutio_fractus, constitutio_numerus and their sisters read it in constant time and allocate nothing. Handles stay valid as long as the table lives, also when plugins come and go.<br><span class="nota">symbolum <code>constitutio_ansa</code> <code>constitutio_fractus</code> <code>constitutio_numerus</code></span></div></li>
+<li id="constitutio-3"><span class="status">quomodo</span>how do I change several values as one all-or-nothing edit?
+<div class="responsum">Start a group with constitutio_gregem_incipere, add operations with the constitutio_grex_ functions, then constitutio_gregem_committere. If any operation is refused nothing changes and the reason is returned. With a log attached the group is one act and one undo step. constitutio_gregem_praevidere shows what would change without changing anything.<br><span class="nota">symbolum <code>constitutio_gregem_incipere</code> <code>constitutio_gregem_committere</code> <code>constitutio_gregem_praevidere</code></span></div></li>
+<li id="constitutio-4"><span class="status">possumne</span>can I store live simulation state such as positions here?
+<div class="responsum">No. Positions and velocities stay in the module's own structs and are never logged. For a setting that a module keeps in its struct, constitutio_ligare registers the address, and constitutio_ligata_scribere copies changed values there when the game asks for it between steps.<br><span class="nota">symbolum <code>constitutio_ligare</code> <code>constitutio_ligata_scribere</code></span></div></li>
+<li id="constitutio-5"><span class="status">quomodo</span>how does the game notice that a value changed?
+<div class="responsum">Drain notices with constitutio_mutatio_proxima until it returns FALSUM; a place changed twice between two drains is reported once. Or compare constitutio_revisio with the number you saw last. The table never calls back into the caller.<br><span class="nota">symbolum <code>constitutio_mutatio_proxima</code> <code>constitutio_revisio</code></span></div></li>
+</ol>
+
+<h2 id="constitutio_acta">constitutio_acta</h2>
+<p class="nota"><a href="../include/constitutio_acta.h"><code>include/constitutio_acta.h</code></a> · <a href="../lib/constitutio_acta.interrogationes.stml"><code>lib/constitutio_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_acta-1"><span class="status">quomodo</span>how do I make edits to the value table permanent and undoable?
+<div class="responsum">Declare modules and plugins first, then call constitutio_acta_aperire with the layer and a volumen: it replays the log and from then on every committed group is written before it is applied. constitutio_acta_revocare and constitutio_acta_reficere undo and redo one group at a time.<br><span class="nota">symbolum <code>constitutio_acta_aperire</code> <code>constitutio_acta_revocare</code> <code>constitutio_acta_reficere</code></span></div></li>
+<li id="constitutio_acta-2"><span class="status">cur</span>why does undoing an edit never undo the player's progress?
+<div class="responsum">Hand edits and progress are two layers with two logs in two files: open one with CONSTITUTIO_MANUS, the other with CONSTITUTIO_PROGRESSUS and the save's own volumen. Each has its own undo position.<br><span class="nota">symbolum <code>constitutio_acta_aperire</code></span></div></li>
+<li id="constitutio_acta-3"><span class="status">quid</span>what happens to logged edits when their plugin is missing?
+<div class="responsum">They are suspended: kept in the log, left out of the table, and listed with a reason by constitutio_acta_suspensa. After the plugin is installed again, constitutio_acta_renovare applies them. Acts with an unknown operation or a newer version are treated the same way.<br><span class="nota">symbolum <code>constitutio_acta_suspensa</code> <code>constitutio_acta_renovare</code></span></div></li>
+</ol>
+
+<h2 id="constitutio_lectio">constitutio_lectio</h2>
+<p class="nota"><a href="../include/constitutio_lectio.h"><code>include/constitutio_lectio.h</code></a> · <a href="../lib/constitutio_lectio.interrogationes.stml"><code>lib/constitutio_lectio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_lectio-1"><span class="status">quomodo</span>how do I load plugin files into the value table?
+<div class="responsum">Read the files yourself and pass their texts together to constitutio_plagulas_onerare; the order does not matter, because all declarations are taken before any statement. A plugin with a bad statement is installed but marked faulty, cannot be enabled and does not touch the table; the reason names file and line. Enable a good one with constitutio_grex_activare.<br><span class="nota">symbolum <code>constitutio_plagulas_onerare</code> <code>ConstitutioPlagula</code> · via <a href="../probationes/fixa/constitutio/boreas.stml"><code>probationes/fixa/constitutio/boreas.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="constitutio_valor">constitutio_valor</h2>
+<p class="nota"><a href="../include/constitutio_valor.h"><code>include/constitutio_valor.h</code></a> · <a href="../lib/constitutio_valor.interrogationes.stml"><code>lib/constitutio_valor.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_valor-1"><span class="status">quid</span>what happens with NaN or an out-of-range number in a declared value?
+<div class="responsum">Both are refused with a readable reason and nothing changes. NaN and infinity are refused even when no range is declared, and a value outside its range is never clamped. -0 is stored as +0, so equal values have equal bits.<br><span class="nota">symbolum <code>constitutio_valorem_iudicare</code> <code>constitutio_valorem_legere</code></span></div></li>
 </ol>
 
 <h2 id="contractio">contractio</h2>
