@@ -110,6 +110,64 @@ _quadratum_rectum (
     redde m;
 }
 
+/* saeptum quadratum CUM TURRIBUS in angulis, sine aetate */
+interior Murus*
+_quadratum_turritum (
+    Piscina* piscina)
+{
+    MuriConsilium  consilium;
+    MuriPraecepta  praecepta = muri_praecepta_ordinaria();
+            Murus* m;
+              s32  k;
+
+    memset(&consilium, ZEPHYRUM, magnitudo(consilium));
+    consilium.clausus               = VERUM;
+    consilium.vertices_numerus      = IV;
+    consilium.vertices[ZEPHYRUM].x  = -24.0;
+    consilium.vertices[ZEPHYRUM].z  = -24.0;
+    consilium.vertices[I].x         = 24.0;
+    consilium.vertices[I].z         = -24.0;
+    consilium.vertices[II].x        = 24.0;
+    consilium.vertices[II].z        = 24.0;
+    consilium.vertices[III].x       = -24.0;
+    consilium.vertices[III].z       = 24.0;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        consilium.vertices[k].radius = 5.0;
+    }
+    praecepta.ordines = XII;
+    praecepta.semen = VI;
+    m = muri_struere(piscina, &consilium, &praecepta, _planum, NIHIL);
+    si (!m || !muri_incipere(m))
+    {
+        redde NIHIL;
+    }
+    redde m;
+}
+
+/* quot vertices statuae prope (x, z) stent */
+interior i32
+_vertices_prope (
+    constans Statua* s,
+                f64  x,
+                f64  z)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < s->verticum; i++)
+    {
+        constans f32* p = &s->positiones[(memoriae_index)i * III];
+
+        si (   fabs((f64)p[ZEPHYRUM] - x) < 2e-3
+            && fabs((f64)p[II] - z) < 2e-3)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
 /* murum in statuam vertere; summa scribitur */
 interior Statua*
 _statua (
@@ -1035,6 +1093,76 @@ _sectio_rimae (
             CREDO_VERUM(iuncti >= VIII);
             CREDO_AEQUALIS_I32(quadrati, ZEPHYRUM);
         }
+    }
+
+    CREDO_GRADUS("latus turris ad faciem exteriorem cursus secatur; "
+        "cursus manet");
+    {
+        /* latus turris in linea viae cursus stat (facies exterior).
+         * Stratum intimum lateris ibi finiri debet ubi linea eius
+         * lineam viae cursus secat, non in fine quadrato (qui intra
+         * aut extra cursum staret) */
+                    Murus* turritus = _quadratum_turritum(c->piscina);
+         constans MuriVia* via;
+                      s32  j;
+                      i32  iuncturae  = ZEPHYRUM;
+                      i32  secti      = ZEPHYRUM;
+                      i32  quadrati   = ZEPHYRUM;
+
+        CREDO_NECESSE_NON_NIHIL(turritus);
+        statua = _statua(c->piscina, turritus, ZEPHYRUM, &summa);
+        CREDO_NECESSE_NON_NIHIL(statua);
+        via = turritus->via;
+        per (j = ZEPHYRUM; j < via->numerus; j++)
+        {
+            constans MuriSegmentum* g = &via->segmenta[j];
+                               s32  latus;
+
+            si (!g->turris || g->arcus)
+            {
+                perge;
+            }
+            per (latus = ZEPHYRUM; latus < II; latus++)
+            {
+                constans MuriSegmentum* v = &via->segmenta[(j
+                    + (latus ? I : via->numerus - I)) % via->numerus];
+                f64 p_x;
+                f64 p_z;
+                f64 n_x;
+                f64 n_z;
+                f64 c_x;
+                f64 c_z;
+                f64 m_x;
+                f64 m_z;
+                f64 t;
+
+                si (v->turris || v->arcus)
+                {
+                    perge;
+                }
+                iuncturae++;
+                muri_in_via(g, latus ? g->s1 - g->s0 : 0.0, &p_x, &p_z,
+                    &n_x, &n_z);
+                p_x += n_x * g->crassitudo;
+                p_z += n_z * g->crassitudo;
+                muri_in_via(v, 0.0, &c_x, &c_z, &m_x, &m_z);
+                t = -((p_x - c_x) * m_x + (p_z - c_z) * m_z)
+                    / (g->d_x * m_x + g->d_z * m_z);
+                si (_vertices_prope(statua, p_x + g->d_x * t,
+                        p_z + g->d_z * t) > ZEPHYRUM)
+                {
+                    secti++;
+                }
+                si (   fabs(t) > 0.05
+                    && _vertices_prope(statua, p_x, p_z) > ZEPHYRUM)
+                {
+                    quadrati++;
+                }
+            }
+        }
+        CREDO_AEQUALIS_I32(iuncturae, VIII);
+        CREDO_AEQUALIS_I32(secti, VIII);
+        CREDO_AEQUALIS_I32(quadrati, ZEPHYRUM);
     }
 }
 

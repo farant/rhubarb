@@ -702,3 +702,45 @@ the square-ended points; face count pinned (2598 -> 2667). Planted
 faults: start face off, join off at segment start, join off at
 segment end, one coefficient zeroed - all caught. No test covers the
 unequal-thickness joint (seen in pictures only).
+
+## 2026-12-25 (later) - the corner join was wrong; rewritten
+
+The join committed in c3c47a646 assumed the two segments at a joint
+share an end point. They do not at a tower: printing the ring
+castle's path showed the tower FLANK starts on the curtain's path
+line (its outer face) about 3 units BEFORE the curtain's end, and
+runs outward; the curtain passes on behind it and ends inside the
+tower's footprint (the gap to the next curtain is the tower's open
+back). Applying a shared-point intersection there slid strata by
+different amounts and stretched cells; Fran saw it at once ("things
+could be a little bit stretched").
+
+Rule now (`_sectio`, `_in_muro`):
+- TRUE corner (end points coincide: curtain to curtain without a
+  tower): each stratum ends where its line crosses the same stratum's
+  line of the neighbour. The point only slides along the segment's
+  own line, so thickness can never change.
+- tower flank against a curtain: only the flank is trimmed, every
+  stratum to the curtain's OUTER face line (limit: one flank
+  thickness). The curtain is untouched.
+- anything else: square end as before.
+A joint is joined as a whole or not at all (both extreme strata must
+have an intersection).
+The start-face rule (each straight segment closes its start) stays;
+it is what removes the see-through.
+
+Lesson: print the path before reasoning about a joint. The walker
+has no way to aim the camera at a wall from a script; pictures from
+the yard centre cannot show the outer side where flanks meet
+curtains, so the flank trim itself is unseen.
+
+## 2026-12-26 - flank trim limit sat on a rounding edge
+
+A new test (square wall with corner towers, flank at 45 degrees to
+the curtain) found 5 of 8 flank joints still square-ended: at 45
+degrees the deepest stratum slides exactly one flank thickness, and
+the limit was `fabs(t) > crassitudo`, so floating equality decided
+each joint. Limit is now twice the thickness. The test asserts every
+flank joint is trimmed to the curtain's path line and that no vertex
+remains at the square end. Planted faults (4) all caught, including
+the flank branch that had escaped before the test existed.

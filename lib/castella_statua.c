@@ -473,13 +473,64 @@ _iunctum (
     redde v;
 }
 
+/* SECTIO iuncturae: ubi linea strati d segmenti g lineam strati
+ * d_vicini segmenti v secat. Punctum in linea PROPRIA segmenti g
+ * manet (solum secundum murum movetur: crassitudo numquam mutatur).
+ * FALSUM si lineae fere parallelae sunt aut punctum longius quam
+ * 'limes' a fine segmenti g abest */
+interior b32
+_sectio (
+    constans MuriSegmentum* g,
+    constans MuriSegmentum* v,
+                       b32  ad_finem,
+                       s32  d,
+                       s32  d_vicini,
+                       f64  limes,
+                       f64* x,
+                       f64* z)
+{
+    f64 g_x;
+    f64 g_z;
+    f64 v_x;
+    f64 v_z;
+    f64 n_x;
+    f64 n_z;
+    f64 crux = g->d_x * v->d_z - g->d_z * v->d_x;
+    f64 t;
+
+    si (fabs(crux) < 0.17)
+    {
+        redde FALSUM;
+    }
+    muri_in_via(g, ad_finem ? g->s1 - g->s0 : 0.0, &g_x, &g_z, &n_x,
+        &n_z);
+    g_x += n_x * _altum(g, d);
+    g_z += n_z * _altum(g, d);
+    muri_in_via(v, ad_finem ? 0.0 : v->s1 - v->s0, &v_x, &v_z, &n_x,
+        &n_z);
+    v_x  += n_x * _altum(v, d_vicini);
+    v_z  += n_z * _altum(v, d_vicini);
+    t    = ((v_x - g_x) * v->d_z - (v_z - g_z) * v->d_x) / crux;
+    si (fabs(t) > limes)
+    {
+        redde FALSUM;
+    }
+    *x = g_x + g->d_x * t;
+    *z = g_z + g->d_z * t;
+    redde VERUM;
+}
+
 /* punctum viae ad s intra segmentum, stratum d, altitudo y.
- * In ANGULO viae (finis segmenti recti cui aliud rectum iungitur)
- * stratum ibi ponitur ubi lineae strati AMBORUM segmentorum se
- * secant (crassitudines differre possunt: cursus et latus turris):
- * fines amborum in omni strato congruunt. Sine hoc quisque finis
- * quadratus erat et in angulo cuneus apertus manebat, a parte
- * interiore muri visus */
+ * Fines segmentorum rectorum QUADRATI erant; in iuncturis cuneus
+ * apertus manebat. Duo genera iuncturae:
+ * - ANGULUS verus (fines in eodem puncto: cursus ad cursum sine
+ *   turri): stratum ibi finitur ubi linea eius lineam eiusdem strati
+ *   vicini secat; fines amborum congruunt.
+ * - LATUS TURRIS ad cursum: latus in facie EXTERIORE cursus stat,
+ *   in medio eius (cursus post latus pergit; fines non congruunt).
+ *   Latus solum ad faciem exteriorem cursus secatur; cursus manet.
+ * Iunctura TOTA aut iungitur aut non (strata extrema ambo sectionem
+ * habere debent), ne stratum unum moveatur et alterum maneat */
 interior Punctum
 _in_muro (
             constans Murus* m,
@@ -488,53 +539,61 @@ _in_muro (
                        s32  d,
                        f64  y)
 {
-    constans MuriSegmentum* v = NIHIL;
+    constans MuriSegmentum* v         = NIHIL;
+                       b32  ad_finem  = FALSUM;
                        f64  x;
                        f64  z;
                        f64  n_x;
                        f64  n_z;
                        f64  q = _altum(g, d);
 
-    muri_in_via(g, s, &x, &z, &n_x, &n_z);
     si (s <= 1e-6)
     {
         v = _iunctum(m, g, FALSUM);
     }
     alioquin si (s >= g->s1 - g->s0 - 1e-6)
     {
-        v = _iunctum(m, g, VERUM);
+        v         = _iunctum(m, g, VERUM);
+        ad_finem  = VERUM;
     }
     si (v)
     {
-        /* punctum p + u ubi u in normalem huius q valet et in
-         * normalem vicini altum vicini: u = a n + b n_v */
-        f64 v_x  = -v->d_z;
-        f64 v_z  = v->d_x;
-        f64 r    = _altum(v, d);
-        f64 co   = n_x * v_x + n_z * v_z;
-        f64 det  = 1.0 - co * co;
+        f64 v_x;
+        f64 v_z;
+        f64 limes;
+        s32 d_vicini = -I;
+        s32 extremum = ZEPHYRUM;
 
-        si (det > 0.03)
+        muri_in_via(g, ad_finem ? g->s1 - g->s0 : 0.0, &x, &z, &n_x,
+            &n_z);
+        muri_in_via(v, ad_finem ? 0.0 : v->s1 - v->s0, &v_x, &v_z,
+            &n_x, &n_z);
+        si (fabs(v_x - x) < 1e-4 && fabs(v_z - z) < 1e-4)
         {
-            f64 a    = (q - co * r) / det;
-            f64 b    = (r - co * q) / det;
-            f64 u_x  = a * n_x + b * v_x;
-            f64 u_z  = a * n_z + b * v_z;
-            f64 max  = (q > r ? q : r) * 2.5;
-
-            /* anguli acutissimi non iunguntur: sectio nimis longe
-             * iret */
-            si (u_x * u_x + u_z * u_z <= max * max)
-            {
-                redde _punctum(x + u_x, y, z + u_z);
-            }
+            /* angulus verus */
+            d_vicini = d;
+            extremum = III;
+            limes     = (g->crassitudo > v->crassitudo ? g->crassitudo
+                : v->crassitudo) * 2.0;
         }
-        alioquin si (fabs(q - r) < 1e-9)
+        alioquin si (g->turris && !v->turris)
         {
-            /* fere recta et eadem crassitudo: nihil mutandum */
-            redde _punctum(x + n_x * q, y, z + n_z * q);
+            /* latus turris ad faciem exteriorem cursus */
+            d_vicini  = ZEPHYRUM;
+            /* latus ad XLV gradus obliquum crassitudinem totam labitur:
+             * limes bis crassitudo, ne aequalitas fluitans decidat */
+            limes     = g->crassitudo * 2.0;
+        }
+        si (   d_vicini >= ZEPHYRUM
+            && _sectio(g, v, ad_finem, ZEPHYRUM, ZEPHYRUM, limes, &x,
+                   &z)
+            && _sectio(g, v, ad_finem, III, extremum, limes, &x, &z)
+            && _sectio(g, v, ad_finem, d, d_vicini, limes, &x, &z))
+        {
+            redde _punctum(x, y, z);
         }
     }
+    muri_in_via(g, s, &x, &z, &n_x, &n_z);
     redde _punctum(x + n_x * q, y, z + n_z * q);
 }
 
