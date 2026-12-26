@@ -54,7 +54,7 @@
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
-                     constitutio_lectio constitutio_canon"/>
+                     constitutio_lectio constitutio_canon constitutio_mores"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
     <familia titulus="statua"
@@ -80,7 +80,7 @@
                      terrenum_tesserae"
              utitur="fixus gramen granitum polyhedrum solidum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
-    <familia titulus="aura" moduli="aura"/>
+    <familia titulus="aura" moduli="aura aura_constitutio"/>
     <familia titulus="diurnum" moduli="diurnum"/>
     <familia titulus="sonus_loci" moduli="sonus_loci"/>
     <familia titulus="grex" moduli="grex"/>
@@ -112,7 +112,7 @@
     <familia titulus="tormentum" moduli="tormentum"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator genitor_index genitor_tabella"
+             moduli="ambulator ambulator_constitutio genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
   </stratum>
 

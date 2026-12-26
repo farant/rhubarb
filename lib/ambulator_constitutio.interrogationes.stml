@@ -1,0 +1,28 @@
+<interrogationes unitas="ambulator_constitutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I try a plugin in the walker?
+    <responsum symbolum="ambulator_constitutionem_creare">Start it with
+      -additamentum additamenta/procella.stml; repeat the option for
+      more files. A file that does not load stops the start and names
+      its faults.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see where a value in the running walker comes from?
+    <responsum symbolum="ambulator_constitutionem_rogare">Ask the port:
+      -rogare "explica aura.imber.ventus" lists every layer that gives
+      a value and marks the winner; "valor NAME" gives the value, its
+      default and range; "valores PREFIX" lists values. The port only
+      reads.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are hand edits not kept in fixed step mode?
+    <responsum symbolum="AmbulatorConstitutioOptiones">Reference
+      pictures must depend on the code and the options alone. With
+      -passus the edit log is off unless -editiones 1 asks for
+      it.</responsum>
+  </interrogatio>
+
+</interrogationes>

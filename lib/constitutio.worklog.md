@@ -112,3 +112,32 @@ should send one edit on release, or many edits become many undo steps.
 - One log per edit layer. Listing abandoned branches works
   (`constitutio_acta_enumerare`, status RELICTUM); switching to one
   would need a new marker in historia and is not built.
+
+## 2026-12-26: first real client (aura), and constitutio_mores
+
+`constitutio_mores` is the helper that came out of converting `aura`:
+one constant table of name, kind, offsetof, range, step and
+description declares and binds a whole settings struct. The default is
+read from the struct, so no number is written twice.
+
+To convert another module:
+
+1. `XMores` struct and `x_mores_ordinarii` in the module; it must work
+   without the registry.
+2. `lib/x_constitutio.c`: the `ConstitutioMos` table and one
+   `x_constitutio_instituere`. Family of the module in `strata.stml`.
+3. In the walker: a field in `AmbulatorConstitutio`, one call in
+   `ambulator_constitutionem_creare`.
+4. Tests: defaults equal the old numbers, one name per table row
+   reaches its field, a value out of range is refused.
+
+What the real use showed:
+
+- Switching a plugin on from a start option has to go through
+  `constitutio_grex_activare`, so it is a hand edit and is logged. There
+  is no way to say "on for this run only".
+- The loader does not say which plugins it added; the walker compares
+  `constitutio_ordo_additamentorum` instead.
+- The first `constitutio_ligata_scribere` after binding writes every
+  value, changed or not. Call it once with VERUM at the start, or the
+  count means nothing.

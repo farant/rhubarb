@@ -136,3 +136,18 @@ the measurements are in lib/passus_fixus.worklog.md.
 Not covered by the scenes: the genitor panel (`-ficta` does not reach
 it), and the real "sheep" statue, which is not in the repository's
 volume (the script puts another figure in its place).
+
+## 2026-12-26: the walker has a registry
+
+`ambulator_constitutio` creates the registry, installs the weather's
+settings, loads plugin files (`-additamentum`), opens the edit log and
+answers three read-only questions on the port (`valores`, `valor`,
+`explica`). Values reach the game once per frame, before the weather
+steps (`_constitutionem_curare`).
+
+The edit log (`build/ambulator/editiones.volumen`) is off with
+`-passus` and with the smoke run: reference pictures must depend on the
+code and the options only. A log that cannot be opened is reported and
+the walker runs without it; a plugin that does not load stops the
+start. A plugin named in the log whose file is not given again is
+simply absent, and its hand edits stay.

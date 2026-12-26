@@ -1,0 +1,31 @@
+<interrogationes unitas="constitutio_mores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a module's settings into the registry?
+    <responsum symbolum="constitutio_mores_instituere ConstitutioMos">Keep the
+      settings in a plain struct with a defaults function (XMores,
+      x_mores_ordinarii), then write one constant table of
+      ConstitutioMos in a small x_constitutio module: name, kind,
+      offsetof, range, slider step, one-line description. Call
+      constitutio_mores_instituere once with the table and the live
+      struct. aura and aura_constitutio are the example to
+      copy.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there no default value in the table?
+    <responsum symbolum="constitutio_mores_instituere">The default is
+      read out of the struct itself, so each number is written once in
+      the code and the registry cannot disagree with the module. Fill
+      the struct with its defaults before the call.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quando">
+    <quaestio! (>when does an edit reach the struct?
+    <responsum symbolum="constitutio_ligata_scribere">Only when the
+      program calls constitutio_ligata_scribere, which a game does
+      between steps. Setting a value, loading a plugin or undoing
+      changes the registry and leaves the struct alone.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,16 @@
+<!-- procella - additamentum exemplare: pluviae et nives graviores,
+     obscuriores, caligine densa. Dies sereni et nubili non mutantur.
+
+     bin/ambulator -terrenum 7 -aura 3 -additamentum additamenta/procella.stml -->
+<additamentum titulus="procella" versio="1"
+  descriptio="Fierce storms: darker, foggier, windier rain and snow">
+  <postulatum titulus="aura" versio="1"/>
+
+  <pone titulus="aura.imber.ventus" valor="4"/>
+  <pone titulus="aura.nix.ventus" valor="2.6"/>
+  <pone titulus="aura.nix.praecipitatio" valor="1"/>
+  <pone titulus="aura.sol.pluviae" valor="0.9"/>
+  <pone titulus="aura.caelum.pluviae" valor="0.55"/>
+  <pone titulus="aura.pictum.pluviae" valor="0.5"/>
+  <pone titulus="aura.nebula.pluviae" valor="9"/>
+</additamentum>

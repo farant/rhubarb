@@ -14,6 +14,7 @@
  *              [-operarii N] [-oves N] [-acies N] [-pulvis 0|1]
  *              [-cadentia 0|1] [-aura 0..4] [-nubes 0..100]
  *              [-rogationes 0|1]
+ *              [-additamentum VIA]... [-editiones 0|1]
  *        ambulator -rogare VERBUM
  *              [-castellum SEMEN [-castelli-genus 0..4]
  *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]
@@ -116,11 +117,22 @@
  *                127.0.0.1 audit et numerum portus in
  *                build/ambulator/portus.txt scribit. Verba: locus,
  *                status, castella, imago NOMEN.png (in
- *                build/ambulator/). Nihil in ludo mutare potest.
+ *                build/ambulator/), valores [PRAEFIXUM], valor
+ *                NOMEN, explica NOMEN (tabula communis,
+ *                ambulator_constitutio.h). Nihil in ludo mutare
+ *                potest.
  *                0: portus non aperitur.
  * -rogare VERBUM  PARS ROGANTIS (solum argumentum): ambulatorem
  *                CURRENTEM rogat, responsum imprimit et exit; nulla
  *                fenestra aperitur. Ex radice repositorii vocandum.
+ * -additamentum VIA  plagulam additamenti (STML, constitutio_lectio.h)
+ *                legere et activare; saepius dari potest (ad VIII).
+ *                Exemplum: additamenta/procella.stml. Plagula mala:
+ *                causae nominantur, exitus I
+ * -editiones N   EDITIONES HOMINIS in tabula communi: I ex
+ *                build/ambulator/editiones.volumen leguntur et ibi
+ *                servantur; 0 nullae. Ordinarie I, sed 0 cum -passus
+ *                (cursus certus quod homo edidit nescit)
  * -aura N        AURA COACTA (terra infinita): 0 serena, I nubila,
  *                II pluvia, III imber, IV nix; statim plena et non
  *                mutatur. Sine optione aura ex semine, tempore anni
@@ -241,6 +253,7 @@
 #include "grex.h"
 #include "castella_herbae.h"
 #include "particulae.h"
+#include "ambulator_constitutio.h"
 #include "aura.h"
 #include "auscultator.h"
 #include "passus_fixus.h"
@@ -375,6 +388,11 @@
 #define ROGATIONUM_DIRECTORIUM  "build/ambulator"
 #define ROGATIONUM_VIA          "build/ambulator/portus.txt"
 #define ROGATIONUM_RESPONSUM    4096
+
+/* tabula communis: acta editionum, additamenta lineae mandati */
+#define EDITIONUM_DIRECTORIUM   "build/ambulator"
+#define EDITIONUM_VIA           "build/ambulator/editiones.volumen"
+#define ADDITAMENTA_MAXIMA      VIII
 #define STATUS_CAPACITAS     (XVI * MXXIV)
 #define TRAHENS_TENTUS       C
 #define MUNDI_MAXIMI         XVI
@@ -487,6 +505,10 @@ nomen structura {
     constans character* capturarum_basis;  /* -capturae-via */
     constans character* capturae;  /* -capturae: quadra */
                    s64  quadra;    /* -quadra: ultimum; 0 non datum */
+    /* tabula communis (ambulator_constitutio.h) */
+    constans character* additamenta[ADDITAMENTA_MAXIMA];
+                   i32  additamentorum;
+                   s64  editiones;  /* -editiones; -I ordinarie */
 } Optiones;
 
 nomen structura {
@@ -748,6 +770,8 @@ nomen structura {
                     b32 tabellae_dispersio; /* trahens sinister
                                               * tentus: crux
                                               * dispersionem mutat */
+    /* tabula communis: aurae mores et quae additamenta mutant */
+    AmbulatorConstitutio constitutio;
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -766,8 +790,11 @@ usum_imprimere (vacuum)
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
         "                 [-rogationes 0|1]\n"
+        "                 [-additamentum VIA]... [-editiones 0|1]\n"
         "       ambulator -rogare VERBUM  (locus, status, castella,"
-        " 'imago NOMEN.png')\n"
+        " 'imago NOMEN.png',\n"
+        "                 'valores [PRAEFIXUM]', 'valor NOMEN',"
+        " 'explica NOMEN')\n"
         "                 [-castellum SEMEN [-castelli-genus 0..4]\n"
         "                  [-castelli-aetas 0..16]"
         " [-castelli-lapis 0..2]\n"
@@ -3098,14 +3125,16 @@ _auram_curare (
     si (!cursus->aura_coacta)
     {
                s32 genus;
-        AuraNumeri meta = aura_meta_partis(cursus->aurae_semen,
+        AuraNumeri meta = aura_meta_partis_morum(
+            &cursus->constitutio.aura, cursus->aurae_semen,
             (s32)cursus->tempus_anni, LOCUS_UMIDUS,
             cursus->dies_acti, _aurae_pars(cursus), &genus);
 
         si (!cursus->aura_valet)
         {
             /* initium: aura diei statim plena */
-            aura_initiare(&cursus->aura, genus);
+            aura_initiare_morum(&cursus->aura,
+                &cursus->constitutio.aura, genus);
             aura_metam_propriam_ponere(&cursus->aura, genus, meta);
             cursus->aura.status = cursus->aura.meta;
         }
@@ -3127,6 +3156,21 @@ _auram_curare (
     cursus->nubium_locus[I] -= 0.6f * NUBIUM_CELERITAS
         * cursus->ventus * (f32)ms / 1000.0f;
     cursus->nubium_phasis += NUBIUM_MUTATIO * (f32)ms / 1000.0f;
+}
+
+/* semel per quadrum, ante passum: valores tabulae communis mutati in
+ * mores modulorum. Aura coacta metam statim tenet */
+interior vacuum
+_constitutionem_curare (
+    Cursus* cursus)
+{
+    si (   ambulator_constitutionem_applicare(&cursus->constitutio)
+               > ZEPHYRUM
+        && cursus->aura_coacta)
+    {
+        aura_initiare_morum(&cursus->aura, &cursus->constitutio.aura,
+            cursus->aura.genus);
+    }
 }
 
 /* color ad griseum claritatis suae, parte data */
@@ -5269,10 +5313,13 @@ _rogationes_curare (
             }
         }
     }
-    alioquin
+    alioquin si (!ambulator_constitutionem_rogare(
+                     &cursus->constitutio, linea, r,
+                     ROGATIONUM_RESPONSUM))
     {
         sprintf(r, "error: verbum ignotum\nverba: locus, status,"
-            " castella, imago NOMEN.png\n");
+            " castella, imago NOMEN.png, valores [PRAEFIXUM],"
+            " valor NOMEN, explica NOMEN\n");
     }
     auscultator_respondere(cursus->auscultator, r);
 }
@@ -7200,8 +7247,8 @@ _vivere (
         ? (f32)optiones->nubes / 100.0f : -1.0f;
     cursus->aurae_semen      = optiones->terrenum >= ZEPHYRUM
         ? (i32)optiones->terrenum : ZEPHYRUM;
-    aura_initiare(&cursus->aura, cursus->aura_coacta
-        ? (s32)optiones->aura : AURA_SERENA);
+    aura_initiare_morum(&cursus->aura, &cursus->constitutio.aura,
+        cursus->aura_coacta ? (s32)optiones->aura : AURA_SERENA);
     cursus->lactea           = (f32)optiones->lactea / 100.0f;
     cursus->suspicere        = (f32)optiones->suspicere;
     cursus->specula          = (f32)optiones->specula;
@@ -7337,6 +7384,7 @@ _vivere (
         eventa = _tempus_curare(cursus, nunc - prius) || eventa;
         eventa = _oves_curare(cursus, nunc - prius) || eventa;
         eventa = _pulverem_curare(cursus, nunc - prius) || eventa;
+        _constitutionem_curare(cursus);
         _auram_curare(cursus, nunc - prius);
         eventa = _cadentia_curare(cursus, nunc - prius) || eventa;
         _sonum_curare(cursus, nunc - prius);
@@ -7559,6 +7607,7 @@ _optiones_legere (
     optiones->pulvis              = I;
     optiones->cadentia            = I;
     optiones->rogationes          = I;
+    optiones->editiones           = -I;
     optiones->aura                = -I;
     optiones->nubes               = -I;
     optiones->castellum           = -I;
@@ -7842,6 +7891,21 @@ _optiones_legere (
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->cadentia);
         }
+        alioquin si (strcmp(argv[k], "-additamentum") == ZEPHYRUM)
+        {
+            bene = valor
+                && optiones->additamentorum < ADDITAMENTA_MAXIMA;
+            si (bene)
+            {
+                optiones->additamenta[optiones->additamentorum++] =
+                    valor;
+            }
+        }
+        alioquin si (strcmp(argv[k], "-editiones") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->editiones);
+        }
         alioquin si (strcmp(argv[k], "-rogationes") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
@@ -7971,6 +8035,41 @@ _currere (
     redde bene;
 }
 
+/* tabula communis cum additamentis et editionibus. Vitia nominantur;
+ * FALSUM si modulus aut additamentum recusatur */
+interior b32
+_constitutionem_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    AmbulatorConstitutioOptiones  o;
+                             Xar* vitia;
+                             b32  bene;
+                             b32  editiones;
+                             i32  i;
+
+    editiones = optiones->editiones >= ZEPHYRUM
+        ? optiones->editiones > ZEPHYRUM
+        : !cursus->passus.activus && !cursus->fumat
+            && optiones->fumus == ZEPHYRUM;
+    o.viae    = optiones->additamenta;
+    o.viarum  = optiones->additamentorum;
+    o.via_editionum  = editiones
+        && filum_directorium_creare_si_necesse(EDITIONUM_DIRECTORIUM)
+        ? EDITIONUM_VIA : NIHIL;
+    o.tempus = fenestra_tempus_parietis_ms();
+    bene = ambulator_constitutionem_creare(&cursus->constitutio, &o,
+        cursus->piscina, &vitia);
+    per (i = ZEPHYRUM; i < xar_numerus(vitia); i++)
+    {
+        chorda* v = (chorda*)xar_obtinere(vitia, i);
+
+        fprintf(stderr, "ambulator: %.*s\n", (integer)v->mensura,
+            (character*)v->datum);
+    }
+    redde bene;
+}
+
 /* -rogare: ambulatorem currentem rogare et responsum imprimere */
 interior integer
 _rogare (
@@ -8042,7 +8141,9 @@ principale (
     cursus->passus            = optiones.passus;
     cursus->ludi_initium = cursus->passus.activus
         ? cursus->passus.nunc : cursus->initium_ms;
-    bene                = _currere(cursus, &optiones);
+    bene = _constitutionem_parare(cursus, &optiones)
+        && _currere(cursus, &optiones);
+    ambulator_constitutionem_destruere(&cursus->constitutio);
     piscina_destruere(piscina);
     redde bene ? ZEPHYRUM : I;
 }

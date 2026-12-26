@@ -103,3 +103,27 @@ natural starts per season with seed 7 (summer: clear, cover 0.19).
 Not seen: a change of cover between two clear parts in motion; any
 seed but 7. Faults planted: 8, all caught (the ignored-seed one only
 after a new step).
+
+## 2026-12-26: AuraMores, and the first module on the registry
+
+The weather's tunable numbers moved out of the functions into
+`AuraMores`; `aura_mores_ordinarii` holds the values that were in the
+code. Every old function keeps its signature and uses the defaults, so
+`probatio_aura` passes unchanged. The `..._morum` variants and
+`aura_initiare_morum` take a struct.
+
+- `Aura` keeps a pointer to the caller's struct, not a copy: a changed
+  number shows at the next step without starting the weather again.
+  The struct must outlive the `Aura`. NIHIL means the defaults.
+- A target that changes (say `aura.imber.ventus`) reaches the weather
+  when the next target is asked for. The walker therefore starts forced
+  weather (`-aura N`) again when a value changes.
+- Humidity per kind is in the struct but not declared in the registry:
+  "rain is wet, snow is dry" is a rule the code depends on.
+- A zero-length fade is a sudden step and all-zero chances give clear
+  weather, because a plugin may set either.
+- Numbers left as named constants: where the day's cloud amounts start
+  (0.5), the rain that wets the ground, the largest step.
+
+`aura` does not include `constitutio`; `aura_constitutio` is the table
+that joins them.
