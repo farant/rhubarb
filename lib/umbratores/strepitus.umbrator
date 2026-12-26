@@ -1,0 +1,36 @@
+/* strepitus.umbrator - sors cellae et strepitus lenis trium mensurarum:
+ * caelum (nubes, via lactea) et umbrae nubium in terra (umbra.umbrator)
+ * EUNDEM campum legunt, ut umbra sub nube sua iaceat. */
+
+f3 fractio_caeli (f3 v)
+{
+    redde v - pavimentum(v);
+}
+
+/* numerus fortuitus in [0, 1) ex cella (sine sinu: Hoskins) */
+f32 sors_cellae (f3 cella)
+{
+    f3 p = fractio_caeli(cella * 0.1031);
+
+    p += scalare(p, p.zyx + 31.32);
+    redde (p.x + p.y) * p.z - pavimentum((p.x + p.y) * p.z);
+}
+
+/* strepitus lenis in [0, 1): sortes octo angulorum cellae mixtae */
+f32 strepitus_caeli (f3 p)
+{
+    f3 i = pavimentum(p);
+    f3 f = p - i;
+
+    f = f * f * (3.0 - 2.0 * f);
+    redde misce(
+        misce(misce(sors_cellae(i), sors_cellae(i + f3(1.0, 0.0, 0.0)),
+                f.x),
+            misce(sors_cellae(i + f3(0.0, 1.0, 0.0)),
+                sors_cellae(i + f3(1.0, 1.0, 0.0)), f.x), f.y),
+        misce(misce(sors_cellae(i + f3(0.0, 0.0, 1.0)),
+                sors_cellae(i + f3(1.0, 0.0, 1.0)), f.x),
+            misce(sors_cellae(i + f3(0.0, 1.0, 1.0)),
+                sors_cellae(i + f3(1.0, 1.0, 1.0)), f.x), f.y),
+        f.z);
+}

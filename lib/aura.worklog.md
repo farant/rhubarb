@@ -64,3 +64,12 @@ forces the cover (the weather kinds only give 5, 85, 92, 95 and
 fade of the disc and stars (`e.discus`) are still applied on top;
 with clear-day variation (part 3) the disc fade should give way to
 the clouds' own cover.
+
+## 2026-12-26 - step IV part 2: cloud shadows
+
+The walker sets `lux->nubium_umbrae = NUBIUM_UMBRAE` (0.7) whenever
+the weather is active; the renderer fades it by cover and sun height
+(see lib/statua_pictrix.worklog.md). Seen in one raised picture at
+`-nubes 50`, 11:00, summer: shaded and sunlit patches of forest and
+meadow. Drift over the ground not watched in motion. Next: step IV
+part 3, clear-day variation in this library.

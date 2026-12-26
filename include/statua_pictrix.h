@@ -309,6 +309,11 @@ nomen structura {
     f32 nubium_phasis;
     /* obscuritas basis nubium, 0 .. 1 (nubes pluviae) */
     f32 nubium_obscuritas;
+    /* UMBRAE NUBIUM in terra, 0 .. 1 (0: nullae): ubi nubes inter
+     * locum et solem stat lux solis directa tantum minuitur. Campus
+     * idem ac caelum pictum; caelo fere toto tecto et sole humili
+     * evanescunt (lux iam aequaliter minuta est) */
+    f32 nubium_umbrae;
 } StatuaPictrixLux;
 
 /* dies serenus */

@@ -339,6 +339,7 @@
 /* nubes: unitates per secundam pro vento I; mutatio formae per
  * secundam */
 #define NUBIUM_CELERITAS 6.0f
+#define NUBIUM_UMBRAE    0.7f   /* vis umbrarum nubium in terra */
 #define NUBIUM_MUTATIO 0.004f
 #define LOCUS_UMIDUS         0.5f
 #define CADENTIUM_ARCA       26.0f
@@ -3175,6 +3176,7 @@ _auram_in_lucem (
     lux->stellae           *= e.discus;
     lux->via_lactea        *= e.discus;
     lux->umor              = e.umor;
+    lux->nubium_umbrae     = NUBIUM_UMBRAE;
     lux->nubes              = cursus->nubes_coactae >= 0.0f
         ? cursus->nubes_coactae : cursus->aura.status.nubes;
     lux->nubium_locus[ZEPHYRUM]  = cursus->nubium_locus[ZEPHYRUM];
