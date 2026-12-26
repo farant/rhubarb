@@ -8601,3 +8601,164 @@ found one real defect.
 - The plan's "compare the native-equal set with the Mac's and
   Ubuntu's": the set is empty for suites; Task 8's 20 programs
   cover it per host.
+
+## 2026-12-25 - M6 gradus II — interpres in Windows nativo: RELATIO
+
+Stage 2 of M6 is done: the interpreter builds under `cl` and runs on
+native Windows 11 x64 (the Alienware), and named programs that call
+only the C library print there, interpreted, byte for byte what
+their native build prints. Plan:
+project-specs/officina-m6-plan-2.md, ten tasks, each approved by
+Fran. No native code generation in this stage. The bar was D1 (b):
+officina's own suite green on Windows plus a named set of programs;
+the broad sweep of D1 (a) was run last and is a count, not a pass
+rate (below).
+
+On the Mac and Ubuntu, at the last commit (909ef72fc): officina
+23/23 on the Mac (20 when the stage began; three suites are new),
+cursor gate 229/229, census 88.5% (floor 88); Ubuntu officina 22
+pass / 0 red / 1 omitted, Linux list 234/234. The two header
+certifiers were run at the tasks that touched headers (II.2, II.6),
+not at every commit.
+
+### Per task
+
+| task | commits | what it left |
+|---|---|---|
+| II.1 target record | 4d46555a5 | silva answers size questions for a named host (`SilvaFormaHospitis`, default the build host); the Mac can judge code as Windows sees it |
+| II.2 C89 header | 0f837e2ff | systema_c89.h with 16 section marks, supplements for Windows and Linux; certifier `auspex_c89.sh`, 82 rows per host, certified under clang, gcc and cl |
+| II.3 sizes | 50c4a610c | lowering and the debug table read the width of `long` from the record; no table maps it by name |
+| II.4 region | b8ba49805 | reserve 64 GB, commit in 1 MB steps as the allocator grows, on every host; a refused commit is a named refusal (seen for real on Windows, error 1455); strict mode for tests |
+| II.5 build under cl | b0719e5df | both amalgams compile under `cl` with no warning; built-in table by host (21 POSIX names absent on Windows, halt by name) |
+| II.6 headers | 391f3c2d1 | systema_posix_windows.h answers every section; a header the host lacks is refused by name; decision A: scripts only on Windows |
+| II.7 tools and suite | 79b186c59, bc3781338, cd7e70a60 | `interpretare -cursus` runs each program as a child with the time limit in the parent (no fork, alarm or signals), same code on every host; Windows golden files checked on every host; the absent-header gap on the praeparator path closed. Windows: 18 pass, 0 red, 5 omitted by name |
+| II.8 programs | f2e6cdac0 | `scripta_paria.sh` and its list: 20 programs equal to native on each of the three hosts, 82 excluded by name; seven built-ins (table 119); doubled CR on Windows fixed |
+| II.9 sweep | 909ef72fc | the count below; `interpretare` walks include/ before the rest of the tree |
+
+All of stage 2 is in quinta, twelve commits ahead of main, not yet
+in main.
+
+### The numbers
+
+Officina's own suite (23 suites):
+
+                Mac   Ubuntu   Windows
+  pass           23       22        18
+  red             0        0         0
+  omitted         0        1         5
+
+The five omitted on Windows, each printed with its cause: lanceatores
+(POSIX launchers and interpreted house libraries), nativum (no
+native backend there), renovatio (renewal by exec, fork and a bash
+stub), vindex (needs lib/credo.c interpreted), vindex_visum (tessera
+has no Windows body). Inside suites that do run, sections that
+cannot exist on Windows are named in an OMISSA line.
+
+Programs end to end (`scripta_paria.sh`), the same on all three
+hosts: 20 equal to native, 0 unequal, 82 excluded by name (81 take
+over 60 s interpreted on the Mac, one prints its own run time).
+
+House suites on Windows (II.9, 601 files through `interpretare
+-cursus`, which loads no house library on any host): 0 pass, 546
+stop at the first house-library call, 52 name a header absent on
+Windows, 2 fault, 1 exits 1. A stage-1-style table (pass, equal to
+native) does not exist for Windows.
+
+### Decisions taken on the way (Fran)
+
+- A (II.6): on Windows only scripts are interpreted in this stage -
+  programs against the Microsoft C runtime. The house libraries'
+  Windows bodies are a plan of their own (B; ledger park
+  01MAGDVRHMG86P2CH8EWDPQ5D6). Consequences: `cursor`'s sweep and
+  gate are refused by name on Windows; the plan's "script that
+  calls house libraries" was dropped from II.8 and is plan B's
+  first target.
+- `long double` stays a named gap (II.3); Windows has none wider
+  than `double`. Ledger question 01MA5Y794SXAB33V6A4J0P5WD3.
+- No Windows gate list for suites (II.9). Windows has officina's
+  suite and the comparison list, both run by hand (D6).
+- Slow programs are named in the list, not fixed (II.8).
+
+### The plan's Review Focus
+
+1. A size wrong by a few bytes: both certifiers compile our text
+   against the real headers under `cl` (82 rows for C89; 49 rows and
+   13 declarations for the POSIX supplement); a planted wrong value
+   went red in each.
+2. A literal that changes type: silva's host-form suite pins
+   `2147483648` to `unsigned long` under the Windows record (what
+   `cl` does, not what the plan guessed), and the sizes script in
+   the comparison list prints that literal and `1L << 40` equal to
+   native on each host.
+3. Region commit refused part way: a named refusal; the region
+   suite provokes a real one on Windows.
+4. A program that hangs: the parent ends it; `TEMPUS (>2s)` on
+   Windows in probatio_officina_proles.
+5. Both sides wrong the same way: NOT covered on Windows beyond the
+   20 programs, each compared only with its own host's native
+   build. Windows output was not compared with the Mac's or
+   Ubuntu's; it differs by design (4-byte `long`, CR LF, `%e`
+   exponent digits), so that comparison needs a normaliser nobody
+   wrote.
+
+### The plan's "Not verified" list, now
+
+- Run time on Windows: run (the tables above).
+- Built-in classification: settled by the compile - 21 names absent.
+- officina_machinula.c's missing names: settled by the same compile.
+- Whether the amalgams regenerate cleanly in a Windows checkout:
+  still not checked. They are generated on the Mac and only
+  compiled there.
+- Whether `hospes.sh` gives Windows the POSIX variant (issue 00654):
+  not checked; the Windows scripts here (windows_struere.sh,
+  probationes_windows.sh) do not go through it.
+- How much of the root suite would block a broad sweep: overtaken
+  by decision A.
+
+### Open after stage 2
+
+- House libraries on Windows (plan B). The 546 are its upper bound;
+  the 52 stay refused until their headers have a Windows answer
+  (unistd.h 34).
+- Headers by bare name, first seen wins, host directory order:
+  fixed for include/ in `interpretare` only. cursor.c walks the same
+  way and gives the right header on the Mac and Ubuntu for a reason
+  nobody checked. Also there: a parse failure does not say where
+  its first error is. Ledger park 01MAQTJBCJB6N4KDPQHN0NQ9WQ.
+- The interpreter is 10x to 100x slower than native on tight
+  numeric loops (81 knotapel programs excluded for it); nothing
+  measured where the time goes.
+- A header the host lacks is refused when the program runs, not
+  when it loads.
+- On Windows the legatus MCP section is omitted (its index comes
+  from ./silva/nexus.sh, which does not run there), and sscanf and
+  "libc II" do not run (they ride on a POSIX fixture).
+- The sessio memory-ceiling cause on Windows is inferred from arena
+  sizes, not measured.
+- Nothing on Windows is a house gate; a commit can break Windows
+  and no gate says so until someone runs the two scripts there.
+- `rand` gives the host's sequence, so a program that prints random
+  numbers matches only its own host's native build.
+
+### For stage 3 (x86-64 backend)
+
+Three hosts now carry the interpreter as oracle. What a backend
+finds per host: executable memory on POSIX (in the amalgam, under a
+guard); on Windows only stubs that refuse by name -
+lib/memoria_exsecutabilis_windows.c and the Windows half of
+officina_effugium.c exist so that clients link - and
+`probatio_officina_nativum` is omitted as a suite. The calling
+convention differs (System V on Linux, Microsoft x64 on Windows).
+The native-equal corpus is 283 suites on Ubuntu and 20 programs on
+Windows. No plan exists for stage 3.
+
+### How the work ran
+
+Written and committed on the Mac under the house gates; run on the
+Alienware in two checkouts that only receive: WSL (by git bundle)
+and native Windows (`D:\code\rhubarb-quinta`, by push to a side
+branch and fast-forward). Before a commit the changed files were
+copied over uncommitted, run, and the checkout restored. The machine
+sleeps in the middle of long runs; ssh needs a keep-alive and the
+run a second try. The port session's checkouts there were not
+touched.

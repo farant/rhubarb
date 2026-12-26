@@ -185,8 +185,14 @@ When narrowing scope: name the deferred use case and the path back.
   probatio_officina_nativum.c (differential: interpreted, compile,
   again; classes AEQUALE / MACHINULA_STRICTIOR / DIFFERT). Limits and
   M5b: phase-log "M5 RELATIO".
-- THE SECOND HOST (M6 stage 1, 2026-12): the interpreter runs on
-  Linux x86-64 (Ubuntu 24.04 in WSL2); no native backend there yet.
+- THREE HOSTS (M6 stages 1 and 2, 2026-12): the interpreter runs on
+  macOS arm64, Linux x86-64 (Ubuntu 24.04 in WSL2) and native
+  Windows 11 x64 (built with `cl`). The native backend is arm64
+  only. On Windows only SCRIPTS are interpreted - programs against
+  the Microsoft C runtime; house libraries are not loaded there
+  yet, so `cursor`'s sweep and gate are refused by name. Code is
+  written and committed on the Mac and only RUN on the other two
+  (a commit made on Windows skips the house gates).
   What is per host, and where:
   - link words and host name: tools/hospes.sh (`HOSPES`,
     `HOSPES_NEXUS`, `HOSPES_MATHEMATICA`, ...); every launcher here
@@ -273,9 +279,23 @@ When narrowing scope: name the deferred use case and the path back.
   - credo tag `nativum` on a section = needs a native backend on
     this host; off arm64 the runner omits it and COUNTS it
     (`N praeteritae, M fractae, K omissae`).
-  State on Ubuntu: officina 19 pass / 0 red / 1 omitted; sweep 292 of
-  547 pass (Mac 293). Gaps and what stage 2 needs: phase-log "M6
-  gradus I — interpres in Linux: RELATIO".
+  - headers by bare name (M6 II.9): `interpretare` supplies headers
+    by bare file name, first seen wins; it walks include/ first, then
+    the tree in the host's directory order. cursor.c still walks the
+    tree only. A mass parse failure on one host = check which
+    same-named header was picked.
+  State 2026-12-25 (909ef72fc). Officina suite: Mac 23/23; Ubuntu 22
+  pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
+  Comparison list: 20 equal to native on each host. House suites:
+  Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
+  Windows none (546 of 601 stop at the first house-library call).
+  Run on Ubuntu: `./officina/compile_probationes.sh`,
+  `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
+  Windows (Git Bash): `bash officina/probationes_windows.sh`,
+  `bash officina/scripta_paria.sh`. None of these is a house gate.
+  Gaps and what comes next: phase-log "M6 gradus I — interpres in
+  Linux: RELATIO" and "M6 gradus II — interpres in Windows nativo:
+  RELATIO".
 - ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
   1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)
      if missing (and its answer in systema_linux.h when the section
