@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2109 questions in 497 units · quomodo 1118 · quid 307 · possumne 387 · cur 297</p>
+<p class="nota">2114 questions in 499 units · quomodo 1121 · quid 308 · possumne 388 · cur 297</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -67,6 +67,8 @@
 <li><a href="#base64">base64</a> <span class="nota">3</span></li>
 <li><a href="#biblia">biblia</a> <span class="nota">3</span></li>
 <li><a href="#biblia_visus">biblia_visus</a> <span class="nota">3</span></li>
+<li><a href="#bibliotheca_rerum">bibliotheca_rerum</a> <span class="nota">2</span></li>
+<li><a href="#bibliotheca_rerum_index">bibliotheca_rerum_index</a> <span class="nota">3</span></li>
 <li><a href="#blake2b">blake2b</a> <span class="nota">2</span></li>
 <li><a href="#calendario_visus">calendario_visus</a> <span class="nota">2</span></li>
 <li><a href="#calendarium_liturgicum">calendarium_liturgicum</a> <span class="nota">3</span></li>
@@ -1122,6 +1124,26 @@
 <div class="responsum">Pages depend on the drawing size, which the viewer only learns inside biblia_visus_reddere. If navigare_ad is called with a verse before any draw, it paginates the chapter for an assumed 80 by 40 character area to choose the page. When the real area then differs, the next draw re-paginates for the true size but keeps the page index (clamped to the last page), so the verse can be on a neighbouring page. Navigate after the first draw, or navigate again once the size is known. A page never breaks a verse, and a chapter can have at most BIBLIA_PAGINAE_MAXIMUS (64) pages.<br><span class="nota">symbolum <code>biblia_visus_navigare_ad</code> <code>biblia_visus_reddere</code> <code>BibliaVisus</code> · via <a href="../lib/biblia_visus.c"><code>lib/biblia_visus.c</code></a></span></div></li>
 <li id="biblia_visus-3"><span class="status">quomodo</span>how do I keep the reader's place across restarts and handle its keys?
 <div class="responsum">Call biblia_visus_salvare_status(visus, repo, &quot;BibliaStatus::0&quot;) to write in_toc, liber_currens, capitulum_currens and index_paginae as text properties of a BibliaStatus entity, and biblia_visus_carcare_status with the same id to read them back. Both call the repository's entitas_scaffoldare, so loading an id that was never saved creates an empty entity and leaves the view as it was; neither reports failure. Pass events to biblia_visus_tractare_eventum: in the reading view j and k turn pages, l and h change chapter, and Escape returns to the table of contents (VERUM). In the table of contents a mouse click picks a book, and Escape returns FALSUM so the host screen can close the widget. biblia_visus_init registers the $bible command, which switches to the widget and passes any text after the command on as the reference.<br><span class="nota">symbolum <code>biblia_visus_salvare_status</code> <code>biblia_visus_carcare_status</code> <code>biblia_visus_tractare_eventum</code> <code>biblia_visus_init</code> · via <a href="../lib/biblia_visus.c"><code>lib/biblia_visus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="bibliotheca_rerum">bibliotheca_rerum</h2>
+<p class="nota"><a href="../include/bibliotheca_rerum.h"><code>include/bibliotheca_rerum.h</code></a> · <a href="../lib/bibliotheca_rerum.interrogationes.stml"><code>lib/bibliotheca_rerum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="bibliotheca_rerum-1"><span class="status">quid</span>where do the models and sounds that are not in git live?
+<div class="responsum">In one folder that every checkout shares: the start option, else the RHUBARB_ASSETS variable, else ../rhubarb-assets beside the checkout. Inside it, assets__communia holds what any game may use and assets__X what only game X uses. A folder that was named but does not exist is reported and never replaced by the next choice.<br><span class="nota">symbolum <code>bibliotheca_rerum_aperire</code></span></div></li>
+<li id="bibliotheca_rerum-2"><span class="status">quomodo</span>how do I find an asset file by name from a game?
+<div class="responsum">Open the library once, then ask for a collection and a path such as soni/ventus.wav, with the old build/ path as a fallback. On failure the path that comes back is where the file should have been, ready for a message.<br><span class="nota">symbolum <code>bibliotheca_rerum_invenire</code></span></div></li>
+</ol>
+
+<h2 id="bibliotheca_rerum_index">bibliotheca_rerum_index</h2>
+<p class="nota"><a href="../include/bibliotheca_rerum_index.h"><code>include/bibliotheca_rerum_index.h</code></a> · <a href="../lib/bibliotheca_rerum_index.interrogationes.stml"><code>lib/bibliotheca_rerum_index.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="bibliotheca_rerum_index-1"><span class="status">quomodo</span>how do I check that my copy of the asset library is complete?
+<div class="responsum">Run ./tools/bibliotheca_rerum.sh. It compares the folder with the manifest bibliotheca_rerum.stml and lists files that are missing, changed or not in the manifest. It writes nothing.<br><span class="nota">symbolum <code>index_rerum_iudicare</code></span></div></li>
+<li id="bibliotheca_rerum_index-2"><span class="status">quomodo</span>how do I add a model or sound to the asset library?
+<div class="responsum">Put the file in a collection folder and add a res element to bibliotheca_rerum.stml with its size, SHA-256, source and licence. Write ignota for anything you do not know; never guess a licence.<br><span class="nota">symbolum <code>index_rerum_legere</code></span></div></li>
+<li id="bibliotheca_rerum_index-3"><span class="status">possumne</span>can I rebuild the walker's world file from the library?
+<div class="responsum">Yes, into a new file: ./tools/ambulator_volumen.sh PATH. It refuses a path that already exists, because places made by hand and the history live only in the world file.<br><span class="nota">symbolum <code>index_rerum_iudicare</code></span></div></li>
 </ol>
 
 <h2 id="blake2b">blake2b</h2>
