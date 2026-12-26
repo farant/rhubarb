@@ -1,0 +1,37 @@
+<interrogationes unitas="captura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a picture of a running game from another program?
+    <responsum symbolum="captura_petitioni_respondere">Start it with a
+      directory (the walker's -acta DIR), create an empty file
+      DIR/petitio and wait until it is gone. The picture is written
+      before the request is deleted, so once it is gone the file is
+      complete.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add screenshots to a new game that draws with the graphics card?
+    <responsum symbolum="captura_quadrum_scribere">Write a small function
+      that calls captura_quadrum_scribere for the current frame and pass
+      it to captura_petitioni_respondere and captura_indicis_curare.
+      Call those after drawing and before presenting; afterwards the
+      frame can no longer be read back.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is my picture name refused?
+    <responsum symbolum="captura_titulus_valet">A name that comes from
+      outside may only hold letters, digits, underscore, hyphen and
+      dot, must end in .png, must not start with a dot and has 5 to 64
+      characters. That keeps every picture inside its directory.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>how do I know whether all the pictures I asked for were written?
+    <responsum symbolum="captura_indicis_curare">Compare the field
+      scriptae with capturarum of the fixed step after the run. Every
+      failed frame also returned CAPTURA_FRACTA when it
+      happened.</responsum>
+  </interrogatio>
+
+</interrogationes>

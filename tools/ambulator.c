@@ -282,6 +282,7 @@
 #include "auscultator.h"
 #include "bibliotheca_rerum.h"
 #include "ambulator_iussum.h"
+#include "captura.h"
 #include "passus_fixus.h"
 #include "statua_structor.h"
 #include "mundus.h"
@@ -561,15 +562,14 @@ nomen structura {
                     s64  initium_ms;
                     s64  hora_ficta;
     /* passus fixus (-passus): tempus ludi ex quadris */
-            PassusFixus  passus;
-     constans character* capturarum_basis;
-                    i32  capturae_scriptae;
-                    s64  ludi_initium;    /* ms quibus ludus incipit */
-                    b32  fumat;
-              Ambulator  ambulator;
-              Moderamen  moderamen;
-                    i32  quadra;          /* picta */
-                    s64  ms_pictionis;    /* pulsus, pictio,
+            PassusFixus passus;
+                Captura captura;
+                    s64 ludi_initium;    /* ms quibus ludus incipit */
+                    b32 fumat;
+              Ambulator ambulator;
+              Moderamen moderamen;
+                    i32 quadra;          /* picta */
+                    s64 ms_pictionis;    /* pulsus, pictio,
                                            * praesentatio */
                     s64 ms_praesentationis;
                     s64 ms_maximum;
@@ -586,11 +586,9 @@ nomen structura {
     StatuaPictrixNumeri numeri;          /* quadri ultimi */
                     f64 ms_machinae;     /* summa temporum machinae:
                                            * statuae */
-                    f64  ms_tabulae;      /* tabula superposita */
-                    i32  mensurae;        /* horologia lecta */
-                     i8* relectum;        /* quadrum ex machina */
-                    i32  relecti_capacitas;   /* pixela */
-                    b32  imago_scripta;   /* -imago ex machina */
+                    f64 ms_tabulae;      /* tabula superposita */
+                    i32 mensurae;        /* horologia lecta */
+                    b32 imago_scripta;   /* -imago ex machina */
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
        TerrenumTesserae* tesserae;
       TerrenumLonginqua* longinqua;      /* aut NIHIL */
@@ -916,61 +914,40 @@ _imaginem_scribere (
                 Cursus* cursus,
     constans character* via)
 {
-    Imago imago;
-      i32 latitudo = ZEPHYRUM;
-      i32 altitudo = ZEPHYRUM;
-      i32 capacitas;
-
     si (!cursus->pictrix)
     {
         redde ludus_fenestra_imaginem_scribere(cursus->ludus, via);
     }
-    pictrix_magnitudo(cursus->pictrix, &latitudo, &altitudo);
-    capacitas = latitudo * altitudo;
-    memset(&imago, ZEPHYRUM, magnitudo(imago));
-    si (capacitas > cursus->relecti_capacitas)
-    {
-        /* semel (aut cum fenestra crescit): in piscina manet */
-        cursus->relectum = (i8*)piscina_allocare_ordinatum(
-            cursus->piscina, (memoriae_index)capacitas
-                * magnitudo(i32), VIII);
-        cursus->relecti_capacitas = cursus->relectum ? capacitas
-            : ZEPHYRUM;
-    }
-    imago.pixela = cursus->relectum;
-    si (   !imago.pixela
-        || !pictrix_quadrum_legere(cursus->pictrix,
-               (i32*)(vacuum*)imago.pixela, capacitas, &latitudo,
-               &altitudo))
-    {
-        redde FALSUM;
-    }
-    imago.latitudo = latitudo;
-    imago.altitudo = altitudo;
-    redde imago_png_scribere(&imago, via, cursus->piscina).successus;
+    redde captura_quadrum_scribere(&cursus->captura, cursus->pictrix,
+        cursus->piscina, via);
+}
+
+/* CapturaScriptor */
+interior b32
+_quadrum_capere (
+                vacuum* ctx,
+    constans character* via)
+{
+    redde _imaginem_scribere((Cursus*)ctx, via);
 }
 
 interior vacuum
 _petitioni_respondere (
     Cursus* cursus)
 {
-    character petitio[VIA_MAXIMA];
-    character via[VIA_MAXIMA];
+    CapturaEventus eventus;
 
-    si (!cursus->acta || cursus->quadra == ZEPHYRUM)
+    si (cursus->quadra == ZEPHYRUM)
     {
         redde;
     }
-    sprintf(petitio, "%s/petitio", cursus->acta);
-    si (!filum_existit(petitio))
+    eventus = captura_petitioni_respondere(&cursus->captura,
+        _quadrum_capere, cursus);
+    si (eventus != CAPTURA_NULLA)
     {
-        redde;
+        _notare(cursus, eventus == CAPTURA_SCRIPTA
+            ? "imago scripta" : "imago FRACTA");
     }
-    sprintf(via, "%s/ambulator.png", cursus->acta);
-    _notare(cursus, _imaginem_scribere(cursus, via)
-        ? "imago scripta" : "imago FRACTA");
-    /* post imaginem: qui petitionem deletam videt imaginem habet */
-    (vacuum)filum_delere(petitio);
 }
 
 /* quadrum praesens, si in indice capturarum est, in plagulam
@@ -980,22 +957,14 @@ interior vacuum
 _capturam_curare (
     Cursus* cursus)
 {
-    character via[VIA_MAXIMA];
-
-    si (!passus_fixus_capiendum(&cursus->passus))
+    si (captura_indicis_curare(&cursus->captura, &cursus->passus,
+            _quadrum_capere, cursus) == CAPTURA_FRACTA)
     {
-        redde;
+        fprintf(stderr, "ambulator: captura quadri %u scribi non"
+            " potest (%s)\n",
+            (insignatus integer)cursus->passus.quadrum,
+            cursus->captura.basis);
     }
-    si (   passus_fixus_viam_scribere(&cursus->passus,
-               cursus->capturarum_basis, via, magnitudo(via))
-        && _imaginem_scribere(cursus, via))
-    {
-        cursus->capturae_scriptae++;
-        redde;
-    }
-    fprintf(stderr, "ambulator: captura quadri %u scribi non potest"
-        " (%s)\n", (insignatus integer)cursus->passus.quadrum,
-        cursus->capturarum_basis);
 }
 
 /* post cursum: captae omnes quae petitae? */
@@ -1011,9 +980,9 @@ _capturas_iudicare (
         " capturae %u ex %u\n",
         (insignatus integer)cursus->passus.quadrum,
         (longus)(cursus->passus.nunc - cursus->ludi_initium),
-        (insignatus integer)cursus->capturae_scriptae,
+        (insignatus integer)cursus->captura.scriptae,
         (insignatus integer)cursus->passus.capturarum);
-    redde cursus->capturae_scriptae == cursus->passus.capturarum;
+    redde cursus->captura.scriptae == cursus->passus.capturarum;
 }
 
 interior vacuum
@@ -5383,35 +5352,6 @@ interior b32
 _per_machinam_pingere (
     Cursus* cursus);
 
-/* nomen imaginis rogatae: litterae, numeri, _ - . tantum (nulla
- * via: imago in ROGATIONUM_DIRECTORIUM semper it), ".png" in fine */
-interior b32
-_imaginis_titulus_valet (
-    constans character* titulus)
-{
-    memoriae_index n = strlen(titulus);
-    memoriae_index k;
-
-    si (   n < V || n > LXIV
-        || strcmp(titulus + n - IV, ".png") != ZEPHYRUM
-        || titulus[ZEPHYRUM]                == '.')
-    {
-        redde FALSUM;
-    }
-    per (k = ZEPHYRUM; k < n; k++)
-    {
-        character c = titulus[k];
-
-        si (   !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')
-            && !(c >= '0' && c <= '9') && c != '_' && c != '-'
-            && c != '.')
-        {
-            redde FALSUM;
-        }
-    }
-    redde VERUM;
-}
-
 /* personam in solo sine fine ad locum ponere: tesserae circa locum
  * struuntur et solum gressus datur. Reditus ex mundo probationis et
  * iussum portus hinc. FALSUM: persona nusquam ibi stare potest
@@ -5747,7 +5687,7 @@ _rogationes_curare (
     {
         character via[CXXVIII];
 
-        si (!_imaginis_titulus_valet(linea + VI))
+        si (!captura_titulus_valet(linea + VI))
         {
             sprintf(r, "error: nomen imaginis (litterae, numeri, _ - ."
                 " tantum; .png in fine)\n");
@@ -7289,20 +7229,6 @@ _scaenam_pingere (
     }
 }
 
-interior b32
-_petitio_adest (
-    constans Cursus* cursus)
-{
-    character petitio[VIA_MAXIMA];
-
-    si (!cursus->acta)
-    {
-        redde FALSUM;
-    }
-    sprintf(petitio, "%s/petitio", cursus->acta);
-    redde filum_existit(petitio);
-}
-
 /* VELUM: tabula nigra super omnia (scaenam, personam, signa), alpha
  * = velum lene; sub eo tempus anni mutatur */
 interior vacuum
@@ -7888,7 +7814,7 @@ _vivere (
             _petitioni_respondere(cursus);
             _capturam_curare(cursus);
         }
-        alioquin si (_petitio_adest(cursus))
+        alioquin si (captura_petita(&cursus->captura))
         {
             /* nihil mutatum, sed imago petita: quadrum denuo */
             _per_machinam_praesentare(cursus);
@@ -8770,14 +8696,18 @@ principale (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
-    cursus->piscina           = piscina;
-    cursus->intern            = internamentum_creare(piscina);
-    cursus->acta              = optiones.acta;
-    cursus->initium_ms        = fenestra_tempus_ms();
-    cursus->capturarum_basis  = optiones.capturarum_basis;
-    cursus->passus            = optiones.passus;
+    cursus->piscina     = piscina;
+    cursus->intern      = internamentum_creare(piscina);
+    cursus->acta        = optiones.acta;
+    cursus->initium_ms  = fenestra_tempus_ms();
+    cursus->passus      = optiones.passus;
     cursus->ludi_initium = cursus->passus.activus
         ? cursus->passus.nunc : cursus->initium_ms;
+
+    cursus->captura.basis        = optiones.capturarum_basis;
+    cursus->captura.directorium  = optiones.acta;
+    cursus->captura.titulus      = "ambulator.png";
+
     bene = _constitutionem_parare(cursus, &optiones)
         && _currere(cursus, &optiones);
     ambulator_constitutionem_destruere(&cursus->constitutio);
