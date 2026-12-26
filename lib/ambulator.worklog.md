@@ -176,3 +176,39 @@ its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
 lib/ambulator_iussum.worklog.md.
 
 
+
+`-occulta 1920x1080` (64 .. 8192 each way) implies `-fenestra
+-machina`, opens the window with `FENESTRA_OCCULTA` and creates the
+GPU renderer with a fixed target of that size. Nothing appears on
+screen, no focus is taken, and the picture size no longer depends on
+the screen. Use with `-imago`, `-capturae` or the `imago` question.
+If the GPU renderer cannot be created the run stops with a message
+(no silent fall back to the CPU painter, which would give a different
+picture).
+
+The 2D overlay table takes its width from the PICTURE's aspect
+(`altitudo * L / A`), not from the window. Known wart: on a narrow
+picture (800x1400) the top bar and health circles are squeezed,
+because the overlay is laid out for a wide table.
+
+Frame time is the same as windowed at 1080p (6.3 ms on the mini);
+4K costs 18 ms there.
+
+## 2026-12-26 - `tools/ambulator_imago.sh`: one repeatable picture
+
+Wrapper for the standard picture: fixed step (`-passus 16`) + hidden
+window (`-occulta`, default 1920x1080) + one capture (default frame
+180), then the file is moved to the name asked for. Walker options
+pass through unchanged, so a `visus:` line from the `mandatum`
+question can be pasted in. The walker's output stays beside the
+picture as `NAME.png.acta.txt`.
+
+Measured on the Alienware (Direct3D): the same command twice gives a
+byte-identical PNG; about 25 s per picture, nearly all of it start-up
+and building the world in-frame (fixed step builds without threads).
+
+Why frame 180 and not earlier: at frame 2 the far view's hand-over is
+still mid-fade over the whole near area, at frame 60 a strip of far
+trees at the picture's edge is still dithered; at 180 nothing is.
+Pictures are comparable only on the same machine (see the note in
+tools/ambulator_scaenae.sh).
