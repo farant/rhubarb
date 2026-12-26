@@ -63,6 +63,8 @@
 # lib/constitutio_canon.c INFIXUS (tools/constitutio_canon_infigere.sh).
 <additamentum>	constitutio.canon
 <modulus>	constitutio.canon
+# Index rerum extra git (bibliotheca_rerum.stml, 2026-12-26).
+<bibliotheca>	bibliotheca_rerum.canon
 # Conspectus (proiectiones D4a): declaratio exemplaris visus; canon in
 # lib/conspectus_canon.c INFIXUS (tools/conspectus_canon_infigere.sh).
 <conspectus>	conspectus.canon
