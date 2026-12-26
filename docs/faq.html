@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2105 questions in 496 units · quomodo 1116 · quid 306 · possumne 387 · cur 296</p>
+<p class="nota">2109 questions in 497 units · quomodo 1118 · quid 307 · possumne 387 · cur 297</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -37,6 +37,7 @@
 <li><a href="#agmen">agmen</a> <span class="nota">2</span></li>
 <li><a href="#ambulator">ambulator</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
@@ -769,6 +770,19 @@
 <div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>ambulator_constitutionem_rogare</code></span></div></li>
 <li id="ambulator_constitutio-3"><span class="status">cur</span>why are hand edits not kept in fixed step mode?
 <div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_iussum">ambulator_iussum</h2>
+<p class="nota"><a href="../include/ambulator_iussum.h"><code>include/ambulator_iussum.h</code></a> · <a href="../lib/ambulator_iussum.interrogationes.stml"><code>lib/ambulator_iussum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_iussum-1"><span class="status">quid</span>what are the walker's query port commands and what does this library do with them?
+<div class="responsum">A walker started with -rogationes 2 accepts commands that change the running game: i X Z (go to a position), specta G [I] (camera yaw and pitch in degrees), hora H, tempus-anni N, aura N [1] and nubes N. ambulator_iussum_legere only judges the line: it recognises the word, reads the numbers and checks their limits. It changes nothing; tools/ambulator.c carries the command out through the same setters the start options use.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
+<li id="ambulator_iussum-2"><span class="status">quomodo</span>how do I move a running walker somewhere and take a picture there?
+<div class="responsum">Start it with -rogationes 2. Then bin/ambulator -rogare &quot;i 750 -202&quot; starts the jump; the ground around the target is built over the next frames. Ask bin/ambulator -rogare status until it says saltus 0 and quadra_quieta is above about 30, then bin/ambulator -rogare &quot;imago here.png&quot; writes build/ambulator/here.png. A walker started without the flag answers every command with an error.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
+<li id="ambulator_iussum-3"><span class="status">quomodo</span>how do I reproduce the view of a walker that someone else is running?
+<div class="responsum">bin/ambulator -rogare mandatum answers with two lines. The line initium is the command line that walker was started with; the line visus holds start options for its present position, camera, hour, season and weather (ambulator_visus_scribere writes it). Start another walker with both, visus after initium, because later options win. The question only reads and works without -rogationes 2.<br><span class="nota">symbolum <code>ambulator_visus_scribere</code></span></div></li>
+<li id="ambulator_iussum-4"><span class="status">cur</span>why does a forced weather change from the port happen slowly?
+<div class="responsum">So that the transition can be watched: aura N sets the target and the weather moves to it at its normal rate. aura N 1 fills it at once, as the start option -aura does. aura -1 hands the weather back to the seed, and it drifts to the natural state.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 </ol>
 
 <h2 id="ansae">ansae</h2>
