@@ -271,11 +271,8 @@
 #include "ambulator_constitutio.h"
 #include "aura.h"
 #include "auscultator.h"
-<<<<<<< HEAD
 #include "bibliotheca_rerum.h"
-=======
 #include "ambulator_iussum.h"
->>>>>>> ginger-ale/grex-constitutus
 #include "passus_fixus.h"
 #include "statua_structor.h"
 #include "mundus.h"
