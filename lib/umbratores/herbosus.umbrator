@@ -16,6 +16,7 @@
  * movetur et pictura eadem est. */
 
 includere "communis.umbrator"
+includere "strepitus.umbrator"
 includere "umbra.umbrator"
 
 f3 in_lucem (f3 c)
@@ -87,7 +88,8 @@ pixelum f4 pixela (Vertex v)
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {
-        directa *= sol_attingit(v.oculi, sursum, incidentia);
+        directa *= sol_attingit(v.oculi, sursum, incidentia)
+            * nubium_umbra(mundi);
     }
     redde f4(albedo * (directa + quadrum.caelum.rgb), 1.0);
 }

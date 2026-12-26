@@ -891,3 +891,39 @@ Deliberate breakages (renderer fill): cover not clamped above 1,
 phase dropped, drift dropped, sky light not passed - caught. Lower
 clamp removed - not caught and cannot be: the shader itself ignores
 cover at or below zero.
+
+## 2026-12-26 - cloud shadows on the ground (aura step IV part 2)
+
+`StatuaPictrixLux.nubium_umbrae` (0 .. 1). Where a cloud of the sky's
+cloud sheet stands between a point and the sun, direct sunlight is
+reduced; ambient light is untouched.
+
+- The sky's noise (`sors_cellae`, `strepitus`) moved to a shared
+  include `strepitus.umbrator` and was renamed `strepitus_caeli`
+  (with `fractio_caeli`): `lucidus.umbrator` has its own, different
+  `strepitus` for weathering, which must not change.
+- Two new values in the shared per-frame block: `nubium_umbra` (xy =
+  what to add to a point's world x z to get its place in the cloud
+  field: sheet drift plus the sun ray's travel up to the sheet; z =
+  shape phase; w = density threshold) and `nubium_vis` (x strength).
+- `nubium_umbra()` in `umbra.umbrator` samples two octaves of the
+  same field (the sky uses four): shadows are soft and cheaper. Used
+  by `lucidus` and `herbosus`, multiplied into the shadow-map factor.
+- Same height (420) and divisor (`sol.y + 0.10`) as the painted sky,
+  so in principle a shadow lies under the cloud that casts it. NOT
+  verified by eye against a particular cloud.
+- Strength fades to zero as cover passes ~0.9 (overcast already dims
+  the sun evenly through the aura factors; a second uniform dimming
+  would double count) and as the sun drops below ~12 degrees (the
+  ray's travel goes to infinity).
+- A new `StatuaPictrixLux` field must be named in the positional
+  initialiser (done).
+
+Tests: section "umbrae nubium" (120 sheet positions: some shadowed,
+some not; half strength lighter; clamps; no clouds / no strength /
+full cover / sun on horizon change nothing; drift along each axis
+moves the shadows). Planted faults: 6, all caught after the test was
+tightened (low-sun fade and one-axis drift escaped the first version).
+
+Not done: CPU picture tool ignores it; water does not show cloud
+shadow; cloud colour at sunset unchanged.

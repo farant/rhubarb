@@ -1566,6 +1566,41 @@ statua_pictrix_pingere (
     redde VERUM;
 }
 
+/* UMBRAE NUBIUM in truncum: locus campi nubium loci mundi est locus
+ * ipse, motus strati, et via radii solis a terra ad stratum (altitudo
+ * et divisor idem ac in caelo picto: umbra sub nube visa iacet). Vis
+ * evanescit caelo fere toto tecto (lux solis iam aequaliter minuta) et
+ * sole humili (via in infinitum it) */
+interior vacuum
+_umbras_nubium_ponere (
+                     TruncusQuadri* truncus,
+         constans StatuaPictrixLux* l,
+                StereometriaVector  sol)
+{
+    f32 tegumen = l->nubes > 0.0f ? (l->nubes < 1.0f ? l->nubes : 1.0f)
+        : 0.0f;
+    f32 vis = l->nubium_umbrae > 0.0f
+        ? (l->nubium_umbrae < 1.0f ? l->nubium_umbrae : 1.0f) : 0.0f;
+    f32 tectum  = (0.92f - tegumen) * 2.5f;
+    f32 altus   = (sol.y - 0.05f) * 6.0f;
+    f32 via;
+
+    tectum  = tectum > 0.0f ? (tectum < 1.0f ? tectum : 1.0f) : 0.0f;
+    altus   = altus > 0.0f ? (altus < 1.0f ? altus : 1.0f) : 0.0f;
+    vis     *= tectum * altus;
+    si (tegumen <= 0.0f || vis <= 0.0f)
+    {
+        /* truncus iam ZEPHYRUM: nullae umbrae */
+        redde;
+    }
+    via                         = 420.0f / (sol.y + 0.10f);
+    truncus->nubium_umbra[0]    = l->nubium_locus[0] + sol.x * via;
+    truncus->nubium_umbra[I]    = l->nubium_locus[I] + sol.z * via;
+    truncus->nubium_umbra[II]   = l->nubium_phasis;
+    truncus->nubium_umbra[III]  = 0.80f + (0.22f - 0.80f) * tegumen;
+    truncus->nubium_vis[0]      = vis;
+}
+
 /* VENTUS in truncum quadri: vector in spatio oculi (longitudo vis),
  * phasis flatuum in cyclis (ad M cyclos involuta, ne sinus
  * praecisionem perdat: multiplicatores umbratoris 1.7 et 9 cyclos
@@ -1665,7 +1700,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* nubes: nullae */
         { 0.0f, 0.0f },             /* nubium locus */
         0.0f,                       /* nubium phasis */
-        0.0f                        /* nubium obscuritas */
+        0.0f,                       /* nubium obscuritas */
+        0.0f                        /* nubium umbrae: nullae */
     };
 
     redde ORDINARIA;
@@ -1873,6 +1909,7 @@ statua_pictrix_scaenam_pingere (
         stereometria_directionem_transformare(inversa,
             stereometria_vector(truncus.lux[0], truncus.lux[1],
                 truncus.lux[2])));
+    _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, inversa, sol,

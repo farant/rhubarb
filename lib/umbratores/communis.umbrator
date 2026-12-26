@@ -42,6 +42,11 @@ truncus Quadrum : quadrum {
                          * viride est ad hunc colorem it */
     f4 tabula;          /* xy latitudo et altitudo tabulae in pixelis
                          * (locus pixeli tremoris foraminis) */
+    f4 nubium_umbra;    /* UMBRAE NUBIUM: xy addenda loco mundi (x z)
+                         * ut locus in campo nubium fiat (motus strati
+                         * et via radii solis ad stratum), z phasis
+                         * formae, w limen densitatis */
+    f4 nubium_vis;      /* x vis umbrae nubium (0: nullae) */
 }
 
 truncus Propria : propria {

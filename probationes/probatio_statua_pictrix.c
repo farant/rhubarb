@@ -2216,6 +2216,160 @@ _sectio_nix (
     _scaenam_claudere(&s);
 }
 
+/* UMBRAE NUBIUM: lux solis directa sub nube minuitur; sine nubibus,
+ * sine vi, caelo toto tecto et sole humili nihil mutatur. Statua
+ * parva est et campus nubium latus: quadrum totum aut sub nube aut
+ * in sole stat; stratum per CXX loca movetur */
+interior vacuum
+_sectio_umbrae_nubium (
+    CredoContextus* c)
+{
+              Scaena  s;
+              Statua* q = _statuam_parare(c, I, Z_UNUM);
+        StatuaLocata* l;
+    StatuaPictrixLux  lux;
+        StatuaOculus  o;
+                 i32  aprica;
+                 i32  umbrosa  = ZEPHYRUM;
+                 i32  minima   = CCLV;
+                 i32  mutata;
+                 s32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    /* sol altus (y 0.6): umbrae valent */
+    o.lux  = stereometria_vector(0.0f, 0.6f, 0.8f);
+    lux    = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    aprica = MEDIUM(&s);
+    CREDO_VERUM(aprica > XL);
+
+    CREDO_GRADUS("dimidium caeli tectum: alia loca in umbra, alia in "
+        "sole");
+    lux.nubes          = 0.5f;
+    lux.nubium_umbrae  = 1.0f;
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        i32 m;
+
+        lux.nubium_locus[ZEPHYRUM]  = (f32)k * 137.0f;
+        lux.nubium_locus[I]         = (f32)(k % XI) * 291.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        m = MEDIUM(&s);
+        CREDO_VERUM(m <= aprica);
+        si (m + II < aprica)
+        {
+            umbrosa++;
+        }
+        si (m < minima)
+        {
+            minima = m;
+        }
+    }
+    imprimere("    umbrae nubium: aprica %u, in umbra %u ex 120, "
+        "minima %u\n", aprica, umbrosa, minima);
+    CREDO_VERUM(umbrosa >= X);
+    CREDO_VERUM(umbrosa <= CX);
+    /* umbra plena lucem directam tollit: multo obscurior */
+    CREDO_VERUM(minima * II < aprica);
+
+    CREDO_GRADUS("vis dimidia: umbra levior; supra I cogitur");
+    {
+        i32 plena;
+        i32 dimidia;
+
+        /* locus umbrae plenissimae denuo quaeritur */
+        per (k = ZEPHYRUM; k < CXX; k++)
+        {
+            lux.nubium_locus[ZEPHYRUM]  = (f32)k * 137.0f;
+            lux.nubium_locus[I]         = (f32)(k % XI) * 291.0f;
+            CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+            si (MEDIUM(&s) == minima)
+            {
+                frange;
+            }
+        }
+        CREDO_VERUM(k < CXX);
+        plena              = MEDIUM(&s);
+        lux.nubium_umbrae  = 0.5f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        dimidia            = MEDIUM(&s);
+        CREDO_VERUM(dimidia > plena && dimidia < aprica);
+        lux.nubium_umbrae  = 9.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+
+        CREDO_GRADUS("sine nubibus, sine vi, caelo toto tecto, sole "
+            "humili: nihil mutatur");
+        lux.nubium_umbrae  = 0.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_AEQUALIS_I32(MEDIUM(&s), aprica);
+        lux.nubium_umbrae  = 1.0f;
+        lux.nubes          = 0.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_AEQUALIS_I32(MEDIUM(&s), aprica);
+        lux.nubes          = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_AEQUALIS_I32(MEDIUM(&s), aprica);
+        lux.nubes          = 0.5f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+        CREDO_GRADUS("stratum per axem unum motum umbras movet");
+        {
+            s32 axis;
+
+            per (axis = ZEPHYRUM; axis < II; axis++)
+            {
+                i32 in_umbra = ZEPHYRUM;
+
+                lux.nubium_locus[ZEPHYRUM]  = 0.0f;
+                lux.nubium_locus[I]         = 0.0f;
+                per (k = ZEPHYRUM; k < CXX; k++)
+                {
+                    lux.nubium_locus[axis] = (f32)k * 137.0f;
+                    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux,
+                        NIHIL));
+                    si (MEDIUM(&s) + II < aprica)
+                    {
+                        in_umbra++;
+                    }
+                }
+                CREDO_VERUM(in_umbra >= X && in_umbra <= CX);
+            }
+        }
+
+        CREDO_GRADUS("sol in horizonte: nullo loco strati umbra");
+        o.lux              = stereometria_vector(0.0f, 0.0f, 1.0f);
+        lux.nubium_umbrae  = 0.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        mutata             = MEDIUM(&s);
+        lux.nubium_umbrae  = 1.0f;
+        per (k = ZEPHYRUM; k < CXX; k++)
+        {
+            lux.nubium_locus[ZEPHYRUM]  = (f32)k * 137.0f;
+            lux.nubium_locus[I]         = (f32)(k % XI) * 291.0f;
+            CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+            si (MEDIUM(&s) != mutata)
+            {
+                frange;
+            }
+        }
+        CREDO_AEQUALIS_S32(k, CXX);
+    }
+    statua_pictrix_dimittere(s.sp, q);
+    _scaenam_claudere(&s);
+}
+
 /* UMOR (StatuaPictrixLux.umor). Quadratum griseum (0.5), sol ab
  * oculo, sine nitore. Umor obscurat; facies supina (sursum spectans)
  * plus quam erecta; supra I cogitur; materia emissiva non mutatur */
@@ -4150,6 +4304,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umor", _sectio_umor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "umbrae nubium", _sectio_umbrae_nubium, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "herbae", _sectio_herbae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "foramen", _sectio_foramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
