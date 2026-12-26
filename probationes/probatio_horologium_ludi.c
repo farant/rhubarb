@@ -16,6 +16,15 @@ _fons (
     redde _hora;
 }
 
+/* ante quamque sectionem: horologium probationis ad 0 redit */
+interior vacuum
+_horam_reponere (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    _hora = ZEPHYRUM;
+}
+
 interior vacuum
 _sectio_verum (
     CredoContextus* c)
@@ -161,10 +170,10 @@ _sectio_census (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "verum", _sectio_verum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "fixum", _sectio_fixum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "fictum", _sectio_fictum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "census", _sectio_census, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
+    { "fixum", _sectio_fixum, _horam_reponere, NIHIL, NIHIL, NIHIL },
+    { "fictum", _sectio_fictum, _horam_reponere, NIHIL, NIHIL, NIHIL },
+    { "census", _sectio_census, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
