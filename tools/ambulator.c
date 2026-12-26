@@ -280,6 +280,7 @@
 #include "ambulator_constitutio.h"
 #include "aura.h"
 #include "auscultator.h"
+#include "rogationes.h"
 #include "bibliotheca_rerum.h"
 #include "ambulator_iussum.h"
 #include "captura.h"
@@ -412,7 +413,6 @@
  * scribitur. Imagines rogatae in directorium idem tantum eunt */
 #define ROGATIONUM_DIRECTORIUM  "build/ambulator"
 #define ROGATIONUM_VIA          "build/ambulator/portus.txt"
-#define ROGATIONUM_RESPONSUM    4096
 
 /* tabula communis: acta editionum, additamenta lineae mandati */
 #define EDITIONUM_DIRECTORIUM   "build/ambulator"
@@ -653,7 +653,7 @@ nomen structura {
                     f32  ventus_basis;       /* ventus sine aura */
                     f32  nubium_locus[II];   /* motus strati nubium */
                     f32  nubium_phasis;      /* phasis formae */
-            Auscultator* auscultator;        /* portus rogationum */
+             Rogationes  rogationes;         /* portus */
                     b32  iussa_licent;       /* -rogationes II */
                     b32  aura_fluit;         /* iussum: aura coacta
                                               * lente ad metam it */
@@ -5557,7 +5557,7 @@ _mandatum_scribere (
         ? cursus->nubes_coactae : cursus->aura.status.nubes;
     usus = sprintf(r, "initium:");
     per (k = I; k < cursus->argumentorum
-        && usus < ROGATIONUM_RESPONSUM - DCC; k++)
+        && usus < ROGATIONES_RESPONSUM - DCC; k++)
     {
         /* argumentum cum spatio (-ficta) inter signa citationis */
         usus += sprintf(r + usus, strchr(cursus->argumenta[k], ' ')
@@ -5565,149 +5565,225 @@ _mandatum_scribere (
     }
     usus += sprintf(r + usus, "\nvisus: ");
     usus += ambulator_visus_scribere(&v, r + usus,
-        ROGATIONUM_RESPONSUM - usus - II);
+        ROGATIONES_RESPONSUM - usus - II);
     strcpy(r + usus, "\n");
 }
 
-/* ROGATIONES: semel per quadrum; si alius processus lineam misit,
- * responsum textuale datur. Verba rogantia LEGUNT tantum (imago
- * plagulam scribit, ludum non mutat); IUSSA (ambulator_iussum.h)
- * ludum mutant et solum cum -rogationes II accipiuntur */
+/* ROGATIONES (rogationes.h): verba LEGUNT tantum (imago plagulam
+ * scribit, ludum non mutat); IUSSA (ambulator_iussum.h) ludum mutant
+ * et solum cum -rogationes II accipiuntur */
+/* locus */
 interior vacuum
-_rogationes_curare (
-    Cursus* cursus)
+_locum_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
 {
+                          Cursus* cursus  = (Cursus*)datum;
+    constans MundusLatusMontatio* m       = &cursus->ambulator.latus;
+
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    sprintf(r, "locus %.2f %.2f %.2f\ngyrus_oculi %.3f\n"
+        "inclinatio_oculi %.3f\n",
+        (duplex)m->corpus.x, (duplex)m->corpus.y,
+        (duplex)m->corpus.z, (duplex)m->oculi_gyrus,
+        (duplex)m->oculi_inclinatio);
+}
+
+/* mandatum */
+interior vacuum
+_mandatum_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
+{
+    Cursus* cursus = (Cursus*)datum;
+
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    si (!cursus->tesserae || cursus->scaena)
+    {
+        sprintf(r, "error: mandatum in solo sine fine tantum"
+            " valet\n");
+    }
+    alioquin
+    {
+        _mandatum_scribere(cursus, r);
+    }
+}
+
+/* status */
+interior vacuum
+_statum_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
+{
+    Cursus* cursus = (Cursus*)datum;
     hic_manens constans character* constans TEMPORA[IV] = {
         "ver", "aestas", "autumnus", "hiems" };
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-                       character  linea[AUSCULTATOR_LINEA_MAXIMA];
-                       character  r[ROGATIONUM_RESPONSUM];
-                 AmbulatorIussum  iussum;
-                             s32  usus = ZEPHYRUM;
+    s32 usus;
 
-    si (   !cursus->auscultator
-        || !auscultator_rogatum(cursus->auscultator, linea,
-               AUSCULTATOR_LINEA_MAXIMA))
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    /* sine horologio lux ordinaria est: hora nihil valet */
+    usus = sprintf(r, "horologium %d\nhora %.2f\ndies %d\n"
+        "tempus_anni %u %s\nquadra %u\nquadrum_medium_ms %.2f\n",
+        cursus->horologium ? I : ZEPHYRUM,
+        (duplex)cursus->hora, (integer)cursus->dies_acti,
+        (insignatus integer)cursus->tempus_anni,
+        TEMPORA[cursus->tempus_anni % IV],
+        (insignatus integer)cursus->census.quadra,
+        (duplex)quadrorum_census_medium(&cursus->census));
+    usus += sprintf(r + usus, "iussa %d\nopera_pendentia %d\n"
+        "quadra_quieta %u\nsaltus %d\nsaltus_fractus %d\n",
+        cursus->iussa_licent ? I : ZEPHYRUM,
+        (integer)_opera_pendentia(cursus),
+        (insignatus integer)cursus->quadra_quieta,
+        cursus->saltus_pendet ? I : ZEPHYRUM,
+        cursus->saltus_fractus ? I : ZEPHYRUM);
+    si (cursus->aura_valet)
     {
-        redde;
+        sprintf(r + usus,
+            "aura %s\nnubes %.2f\npraecipitatio %.2f\n"
+            "umor %.2f\nventus_factor %.2f\n",
+            aura_generis_titulus(cursus->aura.genus),
+            (duplex)cursus->aura.status.nubes,
+            (duplex)cursus->aura.status.praecipitatio,
+            (duplex)cursus->aura.status.umor,
+            (duplex)cursus->aura.status.ventus);
     }
-    r[ZEPHYRUM] = '\0';
-    si (ambulator_iussum_legere(linea, &iussum))
+}
+
+/* castella */
+interior vacuum
+_castella_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
+{
+    constans MundusLatusMontatio* m;
+                          Cursus* cursus;
+                             s32  n;
+                             s32  k;
+                             s32  usus;
+
+    (vacuum)argumentum;
+    cursus  = (Cursus*)datum;
+    m       = &cursus->ambulator.latus;
+    n       = cursus->situs
+        ? castella_situs_index_numerus(cursus->situs) : ZEPHYRUM;
+    usus = sprintf(r, "situs %d\n", (integer)n);
+    per (k = ZEPHYRUM; k < n
+        && usus < (s32)capacitas - CCLVI; k++)
     {
-        _iussum_perficere(cursus, &iussum, r);
+        constans CastellaSitusLocus* l =
+            castella_situs_index_locus(cursus->situs, k);
+        duplex d_x        = (duplex)m->corpus.x - (duplex)l->situs.x;
+        duplex d_z        = (duplex)m->corpus.z - (duplex)l->situs.z;
+        duplex distantia  = sqrt(d_x * d_x + d_z * d_z);
+
+        usus += sprintf(r + usus, "situs %s centrum %.0f %.0f"
+            " radius %.0f aetas %d distantia %.0f%s%s\n",
+            castella_genus_titulus(l->situs.genus),
+            (duplex)l->situs.x, (duplex)l->situs.z,
+            (duplex)l->forma.radius, (integer)l->situs.aetas,
+            distantia, l->statuae ? " muri" : "",
+            distantia <= (duplex)l->forma.radius ? " HIC" : "");
     }
-    alioquin si (strcmp(linea, "locus") == ZEPHYRUM)
+}
+
+/* imago NOMEN.png */
+interior vacuum
+_imaginem_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
+{
+       Cursus* cursus = (Cursus*)datum;
+    character  via[CXXVIII];
+
+    (vacuum)capacitas;
+    si (!captura_titulus_valet(argumentum))
     {
-        sprintf(r, "locus %.2f %.2f %.2f\ngyrus_oculi %.3f\n"
-            "inclinatio_oculi %.3f\n",
-            (duplex)m->corpus.x, (duplex)m->corpus.y,
-            (duplex)m->corpus.z, (duplex)m->oculi_gyrus,
-            (duplex)m->oculi_inclinatio);
+        sprintf(r, "error: nomen imaginis (litterae, numeri, _ - ."
+            " tantum; .png in fine)\n");
     }
-    alioquin si (strcmp(linea, "mandatum") == ZEPHYRUM)
+    alioquin
     {
-        si (!cursus->tesserae || cursus->scaena)
+        sprintf(via, "%s/%s", ROGATIONUM_DIRECTORIUM, argumentum);
+        (vacuum)filum_directorium_creare_si_necesse(
+            ROGATIONUM_DIRECTORIUM);
+        /* quadrum denuo sine praesentatione, ut ad finem cursus */
+        si (   (!cursus->pictrix || _per_machinam_pingere(cursus))
+            && _imaginem_scribere(cursus, via))
         {
-            sprintf(r, "error: mandatum in solo sine fine tantum"
-                " valet\n");
+            sprintf(r, "imago %s\n", via);
         }
         alioquin
         {
-            _mandatum_scribere(cursus, r);
+            sprintf(r, "error: imago scribi non potuit\n");
         }
     }
-    alioquin si (strcmp(linea, "status") == ZEPHYRUM)
-    {
-        /* sine horologio lux ordinaria est: hora nihil valet */
-        usus = sprintf(r, "horologium %d\nhora %.2f\ndies %d\n"
-            "tempus_anni %u %s\nquadra %u\nquadrum_medium_ms %.2f\n",
-            cursus->horologium ? I : ZEPHYRUM,
-            (duplex)cursus->hora, (integer)cursus->dies_acti,
-            (insignatus integer)cursus->tempus_anni,
-            TEMPORA[cursus->tempus_anni % IV],
-            (insignatus integer)cursus->census.quadra,
-            (duplex)quadrorum_census_medium(&cursus->census));
-        usus += sprintf(r + usus, "iussa %d\nopera_pendentia %d\n"
-            "quadra_quieta %u\nsaltus %d\nsaltus_fractus %d\n",
-            cursus->iussa_licent ? I : ZEPHYRUM,
-            (integer)_opera_pendentia(cursus),
-            (insignatus integer)cursus->quadra_quieta,
-            cursus->saltus_pendet ? I : ZEPHYRUM,
-            cursus->saltus_fractus ? I : ZEPHYRUM);
-        si (cursus->aura_valet)
-        {
-            sprintf(r + usus,
-                "aura %s\nnubes %.2f\npraecipitatio %.2f\n"
-                "umor %.2f\nventus_factor %.2f\n",
-                aura_generis_titulus(cursus->aura.genus),
-                (duplex)cursus->aura.status.nubes,
-                (duplex)cursus->aura.status.praecipitatio,
-                (duplex)cursus->aura.status.umor,
-                (duplex)cursus->aura.status.ventus);
-        }
-    }
-    alioquin si (strcmp(linea, "castella") == ZEPHYRUM)
-    {
-        s32 n = cursus->situs
-            ? castella_situs_index_numerus(cursus->situs) : ZEPHYRUM;
-        s32 k;
+}
 
-        usus = sprintf(r, "situs %d\n", (integer)n);
-        per (k = ZEPHYRUM; k < n
-            && usus < ROGATIONUM_RESPONSUM - CCLVI; k++)
-        {
-            constans CastellaSitusLocus* l =
-                castella_situs_index_locus(cursus->situs, k);
-            duplex d_x = (duplex)m->corpus.x - (duplex)l->situs.x;
-            duplex d_z = (duplex)m->corpus.z - (duplex)l->situs.z;
-            duplex distantia = sqrt(d_x * d_x + d_z * d_z);
+/* iussum, si linea iussum est */
+interior b32
+_iussum_respondere (
+                vacuum* datum,
+    constans character* linea,
+             character* r,
+                   i32  capacitas)
+{
+    AmbulatorIussum iussum;
 
-            usus += sprintf(r + usus, "situs %s centrum %.0f %.0f"
-                " radius %.0f aetas %d distantia %.0f%s%s\n",
-                castella_genus_titulus(l->situs.genus),
-                (duplex)l->situs.x, (duplex)l->situs.z,
-                (duplex)l->forma.radius, (integer)l->situs.aetas,
-                distantia, l->statuae ? " muri" : "",
-                distantia <= (duplex)l->forma.radius ? " HIC" : "");
-        }
-    }
-    alioquin si (strncmp(linea, "imago ", VI) == ZEPHYRUM)
+    (vacuum)capacitas;
+    si (!ambulator_iussum_legere(linea, &iussum))
     {
-        character via[CXXVIII];
+        redde FALSUM;
+    }
+    _iussum_perficere((Cursus*)datum, &iussum, r);
+    redde VERUM;
+}
 
-        si (!captura_titulus_valet(linea + VI))
-        {
-            sprintf(r, "error: nomen imaginis (litterae, numeri, _ - ."
-                " tantum; .png in fine)\n");
-        }
-        alioquin
-        {
-            sprintf(via, "%s/%s", ROGATIONUM_DIRECTORIUM, linea + VI);
-            (vacuum)filum_directorium_creare_si_necesse(
-                ROGATIONUM_DIRECTORIUM);
-            /* quadrum denuo sine praesentatione, ut ad finem cursus */
-            si (   (!cursus->pictrix || _per_machinam_pingere(cursus))
-                && _imaginem_scribere(cursus, via))
-            {
-                sprintf(r, "imago %s\n", via);
-            }
-            alioquin
-            {
-                sprintf(r, "error: imago scribi non potuit\n");
-            }
-        }
-    }
-    alioquin si (!ambulator_constitutionem_rogare(
-                     &cursus->constitutio, linea, r,
-                     ROGATIONUM_RESPONSUM))
+hic_manens constans RogatioVerbum VERBA_ROGATIONUM[] = {
+    { "locus", FALSUM, "locus", _locum_respondere },
+    { "status", FALSUM, "status", _statum_respondere },
+    { "castella", FALSUM, "castella", _castella_respondere },
+    { "mandatum", FALSUM, "mandatum", _mandatum_respondere },
+    { "imago", VERUM, "imago NOMEN.png", _imaginem_respondere }
+};
+
+interior vacuum
+_rogationes_aperire (
+    Cursus* cursus)
+{
+    RogationesForma forma;
+                s32 tenens;
+
+    forma.verba     = VERBA_ROGATIONUM;
+    forma.verborum  = (i32)(magnitudo(VERBA_ROGATIONUM)
+        / magnitudo(VERBA_ROGATIONUM[ZEPHYRUM]));
+    forma.iussum    = _iussum_respondere;
+    forma.iussa     = "iussa (cum -rogationes 2): i X Z, specta G [I],"
+        " hora H, tempus-anni N, aura N [1], nubes N";
+    forma.tabula  = cursus->constitutio.tabula;
+    forma.datum   = cursus;
+    tenens        = rogationes_aperire(&cursus->rogationes, &forma,
+        ROGATIONUM_VIA);
+    si (tenens != ZEPHYRUM)
     {
-        sprintf(r, "error: verbum ignotum\nverba: locus, status,"
-            " castella, mandatum, imago NOMEN.png, valores"
-            " [PRAEFIXUM], valor NOMEN, explica NOMEN\niussa (cum"
-            " -rogationes 2): i X Z, specta G [I], hora H,"
-            " tempus-anni N, aura N [1], nubes N\n");
+        /* prior rogationes suas servat; hic sine portu currit */
+        fprintf(stderr, "ambulator: alius ambulator (processus %ld)"
+            " iam ex hoc directorio currit; rogationes ei manent,"
+            " huic nullae\n", (longus)tenens);
     }
-    auscultator_respondere(cursus->auscultator, r);
 }
 
 /* status tabellae et locus personae in plagulam */
@@ -7714,20 +7790,7 @@ _vivere (
     si (   optiones->rogationes > ZEPHYRUM
         && !cursus->tempus.passus.activus)
     {
-        s32 tenens = auscultator_tenens(ROGATIONUM_VIA);
-
-        si (tenens != ZEPHYRUM)
-        {
-            /* prior rogationes suas servat; hic sine portu currit */
-            fprintf(stderr, "ambulator: alius ambulator (processus %ld)"
-                " iam ex hoc directorio currit; rogationes ei manent,"
-                " huic nullae\n", (longus)tenens);
-        }
-        alioquin
-        {
-            /* deest: ambulator sine portu currit */
-            cursus->auscultator = auscultator_creare(ROGATIONUM_VIA);
-        }
+        _rogationes_aperire(cursus);
     }
     horologium_ludi_incipere(&cursus->tempus, optiones->secundae);
     dum (   !cursus->ambulator.exeundum
@@ -7779,7 +7842,7 @@ _vivere (
         eventa = _tabellam_curare(cursus) || eventa;
         _quadrum(cursus, fenestra, eventa);
         eventa = FALSUM;
-        _rogationes_curare(cursus);
+        rogationes_curare(&cursus->rogationes);
         si (!cursus->pictrix)
         {
             _petitioni_respondere(cursus);
@@ -7796,8 +7859,7 @@ _vivere (
         moderamen_fons_claudere(fons);
         _moderamina_haurire(cursus);
     }
-    auscultator_destruere(cursus->auscultator);
-    cursus->auscultator = NIHIL;
+    rogationes_claudere(&cursus->rogationes);
     si (cursus->pictrix)
     {
         i32 relictae;
@@ -8609,10 +8671,10 @@ interior integer
 _rogare (
     constans character* verbum)
 {
-    hic_manens character responsum[ROGATIONUM_RESPONSUM * II];
+    hic_manens character responsum[ROGATIONES_RESPONSUM * II];
 
     si (auscultator_rogare(ROGATIONUM_VIA, verbum, responsum,
-            ROGATIONUM_RESPONSUM * II) < ZEPHYRUM)
+            ROGATIONES_RESPONSUM * II) < ZEPHYRUM)
     {
         fprintf(stderr, "ambulator: nullus ambulator respondet (%s)\n",
             ROGATIONUM_VIA);

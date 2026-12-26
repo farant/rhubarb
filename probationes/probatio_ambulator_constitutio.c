@@ -4,6 +4,7 @@
 #include "piscina.h"
 #include "filum.h"
 #include "ambulator_constitutio.h"
+#include "constitutio_rogatio.h"
 #include "grex.h"
 #include "mundus_solum.h"
 #include "credo.h"
@@ -219,45 +220,45 @@ _sectio_rogare (
 
     CREDO_GRADUS("verbum alienum non tangitur");
     strcpy(r, "intactum");
-    CREDO_FALSUM(ambulator_constitutionem_rogare(&a, "status", r,
-        magnitudo(r)));
-    CREDO_FALSUM(ambulator_constitutionem_rogare(&a, "valoresque", r,
-        magnitudo(r)));
+    CREDO_FALSUM(constitutio_rogationi_respondere(a.tabula,
+        "status", r, magnitudo(r)));
+    CREDO_FALSUM(constitutio_rogationi_respondere(a.tabula,
+        "valoresque", r, magnitudo(r)));
     CREDO_LITERAE_AEQUALES(r, "intactum");
 
     CREDO_GRADUS("valores: omnes, aut sub praefixo");
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a, "valores", r,
-        magnitudo(r)));
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
+        "valores", r, magnitudo(r)));
     CREDO_VERUM(_continet(r, "aura.ver.serena = 0.4\n"));
     CREDO_FALSUM(_continet(r, "desunt"));
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a,
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
         "valores aura.imber", r, magnitudo(r)));
     CREDO_LITERAE_AEQUALES(r, "aura.imber.nubes = 1\n"
         "aura.imber.praecipitatio = 1\naura.imber.ventus = 1.5\n");
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a, "valores nihil",
-        r, magnitudo(r)));
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
+        "valores nihil", r, magnitudo(r)));
     CREDO_VERUM(_continet(r, "error"));
 
     CREDO_GRADUS("responsum breve: lineae integrae et quot desint");
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a, "valores", breve,
-        magnitudo(breve)));
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
+        "valores", breve, magnitudo(breve)));
     CREDO_VERUM(strlen(breve) < magnitudo(breve));
     CREDO_VERUM(_continet(breve, " desunt: praefixum da\n"));
 
     CREDO_GRADUS("valor unus et explicatio");
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a,
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
         "valor aura.imber.ventus", r, magnitudo(r)));
     CREDO_LITERAE_AEQUALES(r, "aura.imber.ventus = 1.5\n"
         "genus fractus\npraestitutum 2.6\nfines 0 4\n"
         "Wind factor in heavy rain, 1 is the usual wind\n");
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a,
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
         "explica aura.imber.ventus", r, magnitudo(r)));
     CREDO_LITERAE_AEQUALES(r, "aura.imber.ventus\n"
         "  fundamentum aura = 2.6\n"
         "  additamentum procella = 4\n* manus = 1.5\n");
 
     CREDO_GRADUS("nomen ignotum: error, nihil mutatum");
-    CREDO_VERUM(ambulator_constitutionem_rogare(&a,
+    CREDO_VERUM(constitutio_rogationi_respondere(a.tabula,
         "valor aura.nusquam", r, magnitudo(r)));
     CREDO_VERUM(strncmp(r, "error: ", VII) == ZEPHYRUM);
     ambulator_constitutionem_destruere(&a);

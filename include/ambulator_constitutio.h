@@ -1,6 +1,6 @@
 /* <aedilis corpus="lib/ambulator_constitutio.c"/> */
 /* ambulator_constitutio.h - tabula communis ambulatoris: moduli eius
- * instituti, additamenta ex plagulis, editiones hominis, rogationes
+ * instituti, additamenta ex plagulis, editiones hominis
  *
  * ORDO: creatio modulos instituit, plagulas additamentorum legit et
  * HOC CURSU SOLUM activat (acta id nesciunt), acta editionum aperit,
@@ -12,10 +12,7 @@
  * ambulator_constitutionem_creare; signum 'mutata' si modulus mores
  * novos accipere debet (qui monstratorem tenet, ut aura, non debet).
  *
- * ROGATIONES solum LEGUNT:
- *   valores [PRAEFIXUM]   "nomen = valor" per lineam
- *   valor NOMEN           valor, praestitutus, fines, descriptio
- *   explica NOMEN         quae strata quid dicant, '*' ante victorem */
+ * Portus tabulam per constitutio_rogatio.h legit */
 
 #ifndef AMBULATOR_CONSTITUTIO_H
 #define AMBULATOR_CONSTITUTIO_H
@@ -68,15 +65,5 @@ ambulator_constitutionem_destruere (
 i32
 ambulator_constitutionem_applicare (
     AmbulatorConstitutio* a);
-
-/* rogationi respondere. FALSUM si verbum alienum est (responsum non
- * tactum). Responsum nimis longum ad lineam integram secatur, et
- * linea ultima dicit quot lineae desint */
-b32
-ambulator_constitutionem_rogare (
-    AmbulatorConstitutio* a,
-      constans character* linea,
-               character* responsum,
-                     i32  capacitas);
 
 #endif /* AMBULATOR_CONSTITUTIO_H */

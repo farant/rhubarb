@@ -54,7 +54,8 @@
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
-                     constitutio_lectio constitutio_canon constitutio_mores"/>
+                     constitutio_lectio constitutio_canon constitutio_mores
+                     constitutio_rogatio"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
     <familia titulus="statua"
@@ -70,7 +71,7 @@
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
-                     horologium_ludi"/>
+                     horologium_ludi rogationes"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
