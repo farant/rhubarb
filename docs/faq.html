@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2100 questions in 495 units · quomodo 1112 · quid 305 · possumne 387 · cur 295 · quando 1</p>
+<p class="nota">2105 questions in 496 units · quomodo 1115 · quid 306 · possumne 387 · cur 296 · quando 1</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -116,9 +116,9 @@
 <li><a href="#conservatio">conservatio</a> <span class="nota">3</span></li>
 <li><a href="#consilium">consilium</a> <span class="nota">3</span></li>
 <li><a href="#conspectus">conspectus</a> <span class="nota">7</span></li>
-<li><a href="#constitutio">constitutio</a> <span class="nota">5</span></li>
+<li><a href="#constitutio">constitutio</a> <span class="nota">6</span></li>
 <li><a href="#constitutio_acta">constitutio_acta</a> <span class="nota">3</span></li>
-<li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">1</span></li>
+<li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">2</span></li>
 <li><a href="#constitutio_mores">constitutio_mores</a> <span class="nota">3</span></li>
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
@@ -197,6 +197,7 @@
 <li><a href="#graphis_lumen">graphis_lumen</a> <span class="nota">3</span></li>
 <li><a href="#graphis_specimen">graphis_specimen</a> <span class="nota">3</span></li>
 <li><a href="#grex">grex</a> <span class="nota">4</span></li>
+<li><a href="#grex_constitutio">grex_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -1774,6 +1775,8 @@
 <div class="responsum">No. Positions and velocities stay in the module's own structs and are never logged. For a setting that a module keeps in its struct, constitutio_ligare registers the address, and constitutio_ligata_scribere copies changed values there when the game asks for it between steps.<br><span class="nota">symbolum <code>constitutio_ligare</code> <code>constitutio_ligata_scribere</code></span></div></li>
 <li id="constitutio-5"><span class="status">quomodo</span>how does the game notice that a value changed?
 <div class="responsum">Drain notices with constitutio_mutatio_proxima until it returns FALSUM; a place changed twice between two drains is reported once. Or compare constitutio_revisio with the number you saw last. The table never calls back into the caller.<br><span class="nota">symbolum <code>constitutio_mutatio_proxima</code> <code>constitutio_revisio</code></span></div></li>
+<li id="constitutio-6"><span class="status">quomodo</span>how do I switch a plugin on without writing it to the edit log?
+<div class="responsum">Call constitutio_additamentum_hoc_cursu_ponere. The plugin takes its usual place in the plugin layer, but the log, undo and the digest of the hand layer do not know about it, and it ends with the registry. If the plugin is switched on in the log too, it stays on until both have ended.<br><span class="nota">symbolum <code>constitutio_additamentum_hoc_cursu_ponere</code></span></div></li>
 </ol>
 
 <h2 id="constitutio_acta">constitutio_acta</h2>
@@ -1792,6 +1795,8 @@
 <ol class="quaestiones">
 <li id="constitutio_lectio-1"><span class="status">quomodo</span>how do I load plugin files into the value table?
 <div class="responsum">Read the files yourself and pass their texts together to constitutio_plagulas_onerare; the order does not matter, because all declarations are taken before any statement. A plugin with a bad statement is installed but marked faulty, cannot be enabled and does not touch the table; the reason names file and line. Enable a good one with constitutio_grex_activare.<br><span class="nota">symbolum <code>constitutio_plagulas_onerare</code> <code>ConstitutioPlagula</code> · via <a href="../probationes/fixa/constitutio/boreas.stml"><code>probationes/fixa/constitutio/boreas.stml</code></a></span></div></li>
+<li id="constitutio_lectio-2"><span class="status">quomodo</span>how do I find out which plugins the loader added?
+<div class="responsum">Use constitutio_plagulas_instituere. It loads like constitutio_plagulas_onerare and also returns every module and plugin it added, in the order of the files, with the path and whether it is sound. Files that added nothing are not in the list; their reasons are among the faults.<br><span class="nota">symbolum <code>constitutio_plagulas_instituere</code> <code>ConstitutioInstitutum</code></span></div></li>
 </ol>
 
 <h2 id="constitutio_mores">constitutio_mores</h2>
@@ -2886,6 +2891,17 @@
 <div class="responsum">herd sites come from the seed alone, like trees: the world is cut into site cells and each cell has a herd or not. A herd dropped because the player went far is reborn at its home when the player returns. Where it had wandered is not remembered yet.<br><span class="nota">symbolum <code>grex_curare</code> · via <a href="../lib/grex.c"><code>lib/grex.c</code></a></span></div></li>
 <li id="grex-4"><span class="status">quomodo</span>how do I know when a sheep bleats and where it is?
 <div class="responsum">Call grex_voces_haurire(herds, an array of GrexVox, its size) after grex_gradus. Each live herd calls every 12 to 40 seconds by day, four times as often while fleeing, a quarter as often at night, and picks one of its visible animals. Each GrexVox gives the animal's position, its herd and index, and whether the herd was fleeing. The library plays nothing: the caller plays the sound. Up to eight calls wait between drains; more are dropped.<br><span class="nota">symbolum <code>grex_voces_haurire</code> <code>GrexVox</code> · via <a href="../lib/grex.c"><code>lib/grex.c</code></a></span></div></li>
+</ol>
+
+<h2 id="grex_constitutio">grex_constitutio</h2>
+<p class="nota"><a href="../include/grex_constitutio.h"><code>include/grex_constitutio.h</code></a> · <a href="../lib/grex_constitutio.interrogationes.stml"><code>lib/grex_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="grex_constitutio-1"><span class="status">quid</span>which herd numbers can a plugin change?
+<div class="responsum">For sheep, nine: body radius, walking and running speed, how far they graze from the herd's centre, how close you can come before they flee, the cell size, the share of cells with a herd, and the fewest and most animals in one (grex.oves.metus and so on).<br><span class="nota">symbolum <code>grex_constitutio_instituere</code></span></div></li>
+<li id="grex_constitutio-2"><span class="status">cur</span>why is the species part of the name?
+<div class="responsum">A GrexMores holds the numbers of one species, and sheep are the only one today. A second species gets its own struct, its own table and its own prefix, and no sheep name changes.<br><span class="nota">symbolum <code>grex_constitutio_instituere</code> <code>GrexMores</code></span></div></li>
+<li id="grex_constitutio-3"><span class="status">quomodo</span>does a change reach herds that are already there?
+<div class="responsum">Yes. Speeds, body radius, grazing spread and fear apply to living animals from the next step. Cell size, share of cells and herd size decide which herds exist, so changing one dismisses all herds and the next grex_curare makes them again from the seed.<br><span class="nota">symbolum <code>grex_mores_ponere</code></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>

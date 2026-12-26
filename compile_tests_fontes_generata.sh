@@ -238,6 +238,7 @@ declare -a SOURCE_FILES=(
     "lib/graphis_lumen.c"
     "lib/graphis_specimen.c"
     "lib/grex.c"
+    "lib/grex_constitutio.c"
     "lib/harmonia.c"
     "lib/herbarium.c"
     "lib/historia.c"
