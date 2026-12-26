@@ -382,6 +382,7 @@ declare -a SOURCE_FILES=(
     "lib/nuntium_schema_generare.c"
     "lib/oceanus.c"
     "lib/opifices.c"
+    "lib/orbis.c"
     "lib/organa_infixa.c"
     "lib/organum.c"
     "lib/organum_canon.c"

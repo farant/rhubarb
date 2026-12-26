@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2115 questions in 499 units · quomodo 1122 · quid 308 · possumne 388 · cur 297</p>
+<p class="nota">2118 questions in 500 units · quomodo 1124 · quid 309 · possumne 388 · cur 297</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -335,6 +335,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">3</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -4738,6 +4739,17 @@
 <div class="responsum">opifices_creare(0, piscina) makes a queue with no threads: opifices_mittere runs the job before it returns. Assert that 0 workers and N workers give the same bytes. ./tools/fila_sanitare.sh SUITE.c builds a suite under the thread sanitizer on Mac and Linux and fails on any data race it sees.<br><span class="nota">symbolum <code>opifices_creare</code></span></div></li>
 <li id="opifices-4"><span class="status">quomodo</span>how do I cancel a job I no longer need?
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
+</ol>
+
+<h2 id="orbis">orbis</h2>
+<p class="nota"><a href="../include/orbis.h"><code>include/orbis.h</code></a> · <a href="../lib/orbis.interrogationes.stml"><code>lib/orbis.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis-1"><span class="status">quid</span>what is the coarse world layer and what does it give so far?
+<div class="responsum">A layer above the terrain generator that says what kind of place each 16-unit cell of an endless world is. So far: a land and sea value, uplift from mountain ridges, and a coarse height in which mountains stand hundreds of units above the plain. All of it is computed in fixed point, so every machine gets the same numbers. Nothing in the terrain or the walker reads it yet.<br><span class="nota">symbolum <code>orbis_mundus</code> <code>orbis_elevatio</code> <code>orbis_terra</code> <code>orbis_altitudo</code> · via <a href="../lib/orbis.worklog.md"><code>lib/orbis.worklog.md</code></a></span></div></li>
+<li id="orbis-2"><span class="status">quomodo</span>how do I look at the coarse world as a picture?
+<div class="responsum">Build bin/orbis (./tools/orbis_struere.sh, or on Windows ./tools/windows/instrumentum_struere.sh orbis) and run bin/orbis -imago out.png -semen 7 -latus 2048. -stratum picks the view: altitudo (shaded height map), elevatio, terra, or sectio (a side profile; -exaggeratio 1 for true scale).<br><span class="nota">symbolum <code>orbis_altitudo</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+<li id="orbis-3"><span class="status">quomodo</span>how do I make the mountains taller, rarer or wider apart?
+<div class="responsum">Change the numbers in OrbisMundus.formula after orbis_mundus: montis_altitudo (crest height in units), iugi_latitudo (crest to foot, cells), montium_limen (higher means fewer mountains), regio (distance between ridge nodes, cells). maris_limen sets how much is sea.<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_mundus</code></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
