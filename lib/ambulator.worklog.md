@@ -136,3 +136,14 @@ the measurements are in lib/passus_fixus.worklog.md.
 Not covered by the scenes: the genitor panel (`-ficta` does not reach
 it), and the real "sheep" statue, which is not in the repository's
 volume (the script puts another figure in its place).
+
+## 2026-12-26 - query port: commands and the `mandatum` question
+
+`-rogationes 2` lets the port accept commands that change the running
+game (`i X Z`, `specta G [I]`, `hora H`, `tempus-anni N`, `aura N [1]`,
+`nubes N`); the default `1` stays read-only. `mandatum` (read-only)
+answers with the start line of this walker and the start options for
+its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
+`status` gained `iussa`, `opera_pendentia`, `quadra_quieta`, `saltus`,
+`saltus_fractus`. The parser, the reasons and what was checked are in
+lib/ambulator_iussum.worklog.md.

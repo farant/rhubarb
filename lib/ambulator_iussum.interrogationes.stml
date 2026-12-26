@@ -1,0 +1,48 @@
+<interrogationes unitas="ambulator_iussum">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are the walker's query port commands and what does this library do with them?
+    <responsum symbolum="ambulator_iussum_legere">A walker started with
+      -rogationes 2 accepts commands that change the running game: i X
+      Z (go to a position), specta G [I] (camera yaw and pitch in
+      degrees), hora H, tempus-anni N, aura N [1] and nubes N.
+      ambulator_iussum_legere only judges the line: it recognises the
+      word, reads the numbers and checks their limits. It changes
+      nothing; tools/ambulator.c carries the command out through the
+      same setters the start options use.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move a running walker somewhere and take a picture there?
+    <responsum symbolum="ambulator_iussum_legere">Start it with
+      -rogationes 2. Then bin/ambulator -rogare "i 750 -202" starts the
+      jump; the ground around the target is built over the next
+      frames. Ask bin/ambulator -rogare status until it says saltus 0
+      and quadra_quieta is above about 30, then bin/ambulator -rogare
+      "imago here.png" writes build/ambulator/here.png. A walker
+      started without the flag answers every command with an
+      error.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I reproduce the view of a walker that someone else is running?
+    <responsum symbolum="ambulator_visus_scribere">bin/ambulator -rogare
+      mandatum answers with two lines. The line initium is the command
+      line that walker was started with; the line visus holds start
+      options for its present position, camera, hour, season and
+      weather (ambulator_visus_scribere writes it). Start another
+      walker with both, visus after initium, because later options
+      win. The question only reads and works without
+      -rogationes 2.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a forced weather change from the port happen slowly?
+    <responsum symbolum="ambulator_iussum_legere">So that the transition
+      can be watched: aura N sets the target and the weather moves to
+      it at its normal rate. aura N 1 fills it at once, as the start
+      option -aura does. aura -1 hands the weather back to the seed,
+      and it drifts to the natural state.</responsum>
+  </interrogatio>
+
+</interrogationes>
