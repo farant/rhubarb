@@ -10,7 +10,9 @@
  * sunt (lib/sonitus.c); ceteri plagulas soni exspectant - vocans
  * stratum cuius fontem non habet praeterit.
  *
- * ordo factorum: ventus, silva, frondes, aqua, saxetum */
+ * ordo factorum: ventus, silva, frondes, aqua, saxetum, pluvia.
+ * Limen omissum (NULLUM) factorem neglegit; aves in pluvia tacent
+ * (limen descendens { 0.35, 0 }) */
 hic_manens constans SonusLociStratum STRATA[] = {
     /* ventus in aperto: cum silva cadit */
     { "ventus_apertus", "ventus", SONUS_LOCI_CONTINUUM, 0.55f,
@@ -30,7 +32,8 @@ hic_manens constans SonusLociStratum STRATA[] = {
     /* chorus avium matutinus */
     { "aves_mane", "aves_mane", SONUS_LOCI_CONTINUUM, 0.5f,
         { 1.0f, 0.8f, 0.3f, 0.0f }, 4.5f, 8.0f, 1.0f,
-        { NULLUM, { 0.05f, 0.5f }, NULLUM, NULLUM, NULLUM },
+        { NULLUM, { 0.05f, 0.5f }, NULLUM, NULLUM, NULLUM,
+            { 0.35f, 0.0f } },
         0.0f, 0.0f },
     /* grylli noctis aestivae, in aperto */
     { "grylli", "grylli", SONUS_LOCI_CONTINUUM, 0.4f,
@@ -45,7 +48,8 @@ hic_manens constans SonusLociStratum STRATA[] = {
     /* avis singula per diem */
     { "avis", "avis", SONUS_LOCI_VOX, 0.5f,
         { 1.0f, 1.0f, 0.6f, 0.15f }, 6.0f, 19.0f, 1.0f,
-        { NULLUM, { 0.1f, 0.5f }, NULLUM, NULLUM, NULLUM },
+        { NULLUM, { 0.1f, 0.5f }, NULLUM, NULLUM, NULLUM,
+            { 0.35f, 0.0f } },
         6.0f, 20.0f },
     /* bubo noctis */
     { "bubo", "bubo", SONUS_LOCI_VOX, 0.45f,
@@ -106,17 +110,30 @@ hic_manens constans SonusLociStratum STRATA[] = {
     /* turdus mane et vesperi (fons idem), vere et aestate, in silva */
     { "turdus_mane", "turdus", SONUS_LOCI_VOX, 0.5f,
         { 1.0f, 0.8f, 0.0f, 0.0f }, 4.5f, 8.5f, 0.5f,
-        { NULLUM, { 0.2f, 0.6f }, NULLUM, NULLUM, NULLUM },
+        { NULLUM, { 0.2f, 0.6f }, NULLUM, NULLUM, NULLUM,
+            { 0.35f, 0.0f } },
         8.0f, 25.0f },
     { "turdus_vesperi", "turdus", SONUS_LOCI_VOX, 0.5f,
         { 1.0f, 0.8f, 0.0f, 0.0f }, 18.0f, 21.0f, 0.5f,
-        { NULLUM, { 0.2f, 0.6f }, NULLUM, NULLUM, NULLUM },
+        { NULLUM, { 0.2f, 0.6f }, NULLUM, NULLUM, NULLUM,
+            { 0.35f, 0.0f } },
         8.0f, 25.0f },
     /* bubo magnus noctis autumni et hiemis, in coniferis, rarus */
     { "bubo_magnus", "bubo_magnus", SONUS_LOCI_VOX, 0.45f,
         { 0.0f, 0.0f, 0.7f, 1.0f }, 20.0f, 5.0f, 1.0f,
         { NULLUM, { 0.2f, 0.6f }, { 0.9f, 0.3f }, NULLUM, NULLUM },
-        40.0f, 120.0f }
+        40.0f, 120.0f },
+    /* pluvia lenis in foliis: cum vi pluviae crescit; hieme nulla
+     * (nix) */
+    { "pluvia", "pluvia", SONUS_LOCI_CONTINUUM, 0.55f,
+        { 1.0f, 1.0f, 1.0f, 0.0f }, 0.0f, 0.0f, 0.0f,
+        { NULLUM, NULLUM, NULLUM, NULLUM, NULLUM, { 0.03f, 0.5f } },
+        0.0f, 0.0f },
+    /* imber gravis: supra pluviam lenem, in imbre pleno */
+    { "imber", "imber", SONUS_LOCI_CONTINUUM, 0.6f,
+        { 1.0f, 1.0f, 1.0f, 0.0f }, 0.0f, 0.0f, 0.0f,
+        { NULLUM, NULLUM, NULLUM, NULLUM, NULLUM, { 0.5f, 1.0f } },
+        0.0f, 0.0f }
 };
 
 #define STRATORUM  ((i32)(magnitudo(STRATA) / magnitudo(STRATA[0])))

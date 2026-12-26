@@ -1935,6 +1935,8 @@ _sonum_locum_legere (
     l->factores[SONUS_LOCI_SILVA]    = silva;
     l->factores[SONUS_LOCI_AQUA]     = aqua;
     l->factores[SONUS_LOCI_SAXETUM]  = saxa;
+    l->factores[SONUS_LOCI_PLUVIA]   = cursus->aura_valet
+        ? aura_effectus(&cursus->aura).pluvia : 0.0f;
 }
 
 /* quoque quadro: nuntii mixturae, locus, lucra stratorum in voces */

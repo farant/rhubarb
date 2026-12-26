@@ -56,6 +56,7 @@ nomen enumeratio {
     SONUS_LOCI_FRONDES,            /* pars arborum latifoliarum */
     SONUS_LOCI_AQUA,               /* propinquitas aquae */
     SONUS_LOCI_SAXETUM,            /* saxa et rupes circa */
+    SONUS_LOCI_PLUVIA,             /* vis pluviae cadentis */
     SONUS_LOCI_FACTORES
 } SonusLociFactor;
 
