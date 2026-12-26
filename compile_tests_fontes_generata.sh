@@ -495,7 +495,9 @@ declare -a SOURCE_FILES=(
     "lib/sonitus.c"
     "lib/sonoritas.c"
     "lib/sonus.c"
+    "lib/sonus_ambiens.c"
     "lib/sonus_loci.c"
+    "lib/sonus_terrae.c"
     "lib/sonus_wav.c"
     "lib/sors.c"
     "lib/specimen.c"
@@ -644,6 +646,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     linux|Linux)
         SOURCE_FILES+=(
+            "lib/auditus_posix.c"
             "lib/clonatio_posix.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
@@ -667,6 +670,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
+            "lib/auditus_windows.c"
             "lib/clipboard_platform_windows.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
@@ -691,6 +695,7 @@ declare -a OBJC_SOURCES=(
 case "${FONTES_HOSPES:-$(uname -s)}" in
     macos|Darwin)
         OBJC_SOURCES+=(
+            "lib/auditus_macos.m"
             "lib/clipboard_platform_macos.m"
             "lib/energia_macos.m"
             "lib/fenestra_macos.m"
