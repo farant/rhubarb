@@ -133,6 +133,12 @@
  *                'status' dat 'saltus' (I dum saltus iussus
  *                pendet: tesserae circa metam per quadra struuntur)
  *                et quadra_quieta (tot quadra nihil structum est).
+ * -occulta LxA   IMAGINES SINE FENESTRA VISA: fenestra creatur sed
+ *                non monstratur, et pictor machinae picturam
+ *                magnitudine L x A pixelorum verorum pingit (ut
+ *                1920x1080; LXIV .. 8192), quantuscumque schirmus
+ *                est. -fenestra et -machina secum fert. Cum -imago,
+ *                -capturae aut rogatione 'imago' utendum.
  * -gyrus G       oculus liber initio G gradus spectat (0 .. 359);
  *                -inclinatio I: gradus (-5 .. 60). -minuta M: cum
  *                -hora, minutae horae (0 .. 59).
@@ -462,7 +468,11 @@ nomen structura {
                                      * gradibus; -I: non datus */
                    s64 inclinatio;  /* -inclinatio: gradus;
                                      * INCLINATIO_NULLA: non data */
-                   s64   minuta;      /* -minuta: cum -hora */
+                   s64 minuta;      /* -minuta: cum -hora */
+                   s64 occulta_latitudo;  /* -occulta LxA: fenestra
+                                     * occulta, pictura hac
+                                     * magnitudine; 0: non */
+                   s64   occulta_altitudo;
                integer   argumentorum;   /* linea mandati tota */
              character** argumenta;
                    s64   nubes;       /* -nubes: copia nubium coacta,
@@ -840,6 +850,7 @@ usum_imprimere (vacuum)
         "                 [-rogationes 0|1|2] [-gyrus G]"
         " [-inclinatio I] [-minuta M]\n"
         "                 [-additamentum VIA]... [-editiones 0|1]\n"
+        "                 [-occulta LxA]\n"
         "       ambulator -rogare VERBUM  (locus, status, castella,"
         " mandatum,\n"
         "                 'imago NOMEN.png', 'valores [PRAEFIXUM]',\n"
@@ -7645,7 +7656,8 @@ interior Fenestra*
 _fenestram_aperire (
      Piscina* piscina,
          b32  in_fenestra,
-         b32  retro)
+         b32  retro,
+         b32  occulta)
 {
     FenestraConfiguratio configuratio;
 
@@ -7663,6 +7675,13 @@ _fenestram_aperire (
     {
         configuratio.vexilla |= FENESTRA_PLENA_VISIO;
     }
+    si (occulta)
+    {
+        /* -occulta: fenestra numquam monstratur; pictrix cum meta
+         * fixa in eam pingit et quadrum relegitur */
+        configuratio.vexilla = FENESTRA_CLAUDIBILIS | FENESTRA_CENTRATA
+            | FENESTRA_RETRO | FENESTRA_OCCULTA;
+    }
     redde fenestra_creare(piscina, &configuratio);
 }
 
@@ -7678,15 +7697,22 @@ _vivere (
               b32  eventa = FALSUM;
 
     fenestra = _fenestram_aperire(cursus->piscina,
-        optiones->in_fenestra, cursus->passus.activus);
+        optiones->in_fenestra, cursus->passus.activus,
+        optiones->occulta_latitudo > ZEPHYRUM);
     si (!fenestra)
     {
         fprintf(stderr, "ambulator: fenestra aperiri non potest\n");
         redde FALSUM;
     }
     fenestra_perscrutari_eventus(fenestra);
-    cursus->tabula = fenestra_creare_tabulam_pixelorum(cursus->piscina,
-        fenestra, (i32)optiones->altitudo);
+    /* -occulta: tabula proportionem PICTURAE habet, non fenestrae */
+    cursus->tabula = optiones->occulta_latitudo > ZEPHYRUM
+        ? tabula_pixelorum_creare_nuda(cursus->piscina,
+              (i32)(optiones->altitudo * optiones->occulta_latitudo
+                  / optiones->occulta_altitudo),
+              (i32)optiones->altitudo)
+        : fenestra_creare_tabulam_pixelorum(cursus->piscina,
+              fenestra, (i32)optiones->altitudo);
     si (cursus->tabula)
     {
         _limen_parare(cursus, fenestra, optiones);
@@ -7781,8 +7807,20 @@ _vivere (
     si (!optiones->sine_machina)
     {
         /* NIHIL: platforma sine pictrice; via vetus manet */
+        PictrixOptiones pictricis;
+
+        memset(&pictricis, ZEPHYRUM, magnitudo(pictricis));
+        pictricis.latitudo = (i32)optiones->occulta_latitudo;
+        pictricis.altitudo = (i32)optiones->occulta_altitudo;
         cursus->pictrix = pictrix_creare(cursus->piscina, fenestra,
-            NIHIL);
+            &pictricis);
+        si (!cursus->pictrix && optiones->occulta_latitudo > ZEPHYRUM)
+        {
+            fprintf(stderr, "ambulator: -occulta pictricem poscit,"
+                " quae hic creari non potest\n");
+            fenestra_destruere(fenestra);
+            redde FALSUM;
+        }
         cursus->sp = cursus->pictrix ? statua_pictrix_creare(
             cursus->piscina, cursus->pictrix, PICTIONES_MAXIMAE)
             : NIHIL;
@@ -7802,7 +7840,8 @@ _vivere (
     }
     /* mundus paratus: limen non iam monstratur */
     cursus->limen_fenestra = NIHIL;
-    si (!cursus->passus.activus)
+    si (   !cursus->passus.activus
+        && optiones->occulta_latitudo == ZEPHYRUM)
     {
         fenestra_focus(fenestra);
     }
@@ -7961,6 +8000,29 @@ _numerum_legere (
     *valor = (s64)strtol(textus, &finis, X);
     redde finis != textus && *finis == '\0' && *valor >= minimum
         && *valor <= maximum;
+}
+
+/* magnitudo "LxA" (ut 1920x1080), utrumque LXIV ..
+ * PICTRIX_META_FIXA_MAXIMA */
+interior b32
+_magnitudinem_legere (
+    constans character* textus,
+                   s64* latitudo,
+                   s64* altitudo)
+{
+    character* finis;
+
+    *latitudo = (s64)strtol(textus, &finis, X);
+    si (finis == textus || *finis != 'x')
+    {
+        redde FALSUM;
+    }
+    textus     = finis + I;
+    *altitudo  = (s64)strtol(textus, &finis, X);
+    redde finis != textus && *finis == '\0'
+        && *latitudo >= LXIV && *altitudo >= LXIV
+        && *latitudo <= PICTRIX_META_FIXA_MAXIMA
+        && *altitudo <= PICTRIX_META_FIXA_MAXIMA;
 }
 
 /* optiones passus fixi inter se: sine -passus ceterae nihil valent,
@@ -8394,6 +8456,15 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, II,
                 &optiones->rogationes);
+        }
+        alioquin si (strcmp(argv[k], "-occulta") == ZEPHYRUM)
+        {
+            /* pictura per machinam in fenestra quae non monstratur */
+            bene = _magnitudinem_legere(valor,
+                &optiones->occulta_latitudo,
+                &optiones->occulta_altitudo);
+            optiones->in_fenestra  = VERUM;
+            optiones->machina      = VERUM;
         }
         alioquin si (strcmp(argv[k], "-gyrus") == ZEPHYRUM)
         {

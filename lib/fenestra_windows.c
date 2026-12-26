@@ -837,7 +837,10 @@ fenestra_creare (
     {
         fenestra_commutare_plenam_visionem(f);
     }
-    fenestra_monstrare(f);
+    si (!(configuratio->vexilla & FENESTRA_OCCULTA))
+    {
+        fenestra_monstrare(f);
+    }
     redde f;
 }
 
