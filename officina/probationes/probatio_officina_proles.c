@@ -42,6 +42,18 @@ hic_manens constans character* constans FONS_SALVE =
     "    return 0;\n"
     "}\n";
 
+/* caput domus per titulum nudum: include/latina.h, non gemellus
+ * fixurae (briar/probationes/fixa/amalgama/fabrica/include/latina.h,
+ * sine 'enumeratio') quem ambulatio arboris in Windows PRIMUM videt */
+hic_manens constans character* constans FONS_CAPUT_DOMUS =
+    "#include \"latina.h\"\n"
+    "nomen enumeratio { PRIMUM, ALTERUM } Ordo;\n"
+    "int main(void)\n"
+    "{\n"
+    "    Ordo ordo = ALTERUM;\n"
+    "    return (int)ordo - 1;\n"
+    "}\n";
+
 hic_manens constans character* constans FONS_EXITUS =
     "int main(void)\n"
     "{\n"
@@ -133,6 +145,33 @@ _sectio_salve (
         chorda_ex_literis("0 ruinae | 0 tempora", piscina));
     CREDO_CHORDA_CONTINET(r.erratum,
         chorda_ex_literis("/ 1 suites", piscina));
+}
+
+/* caput eiusdem tituli bis in arbore: include/ praefertur, in omni
+ * hospite (M6 II.9: in Windows DXX suitae radicis parsuram fregerunt -
+ * ordo ambulationis hospitis gemellum fixurae primum dedit) */
+interior vacuum
+_sectio_caput_domus (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+             character  via[DXII];
+     ProcessusResultus  r;
+    constans character* argumenta[IV];
+
+    CREDO_VERUM(_programma_scribere(c, "caput_domus.c",
+        FONS_CAPUT_DOMUS, via));
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-cursus";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    r                    = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("parsura fracta", piscina)));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("PRAETERIIT", piscina));
 }
 
 /* main reddit 3: versus EXITUS 3, exitus instrumenti non 0 */
@@ -254,6 +293,7 @@ _sectio_absens (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "salve", _sectio_salve, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "caput domus", _sectio_caput_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ruina", _sectio_ruina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },

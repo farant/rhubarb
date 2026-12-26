@@ -8549,3 +8549,55 @@ on all three hosts: 20 equal, 0 unequal, 82 excluded by name.
   random numbers matches only its own host's native build. The 81
   slow programs say the interpreter is 10x-100x slower than native on
   tight numeric loops; nothing here measures where.
+
+## 2026-12-25 - M6 II.9: the sweep on Windows
+
+INTENTIO: the plan's last measuring task - every house suite
+interpreted on Windows, a table as in stage 1, and the question
+whether a Windows gate list is kept.
+
+RELATIO: the stage-1 table cannot be counted yet, and the attempt
+found one real defect.
+- Why not: stage 1 swept with `cursor`, which loads all of lib/ and
+  isolates each suite with fork. On Windows that path is refused by
+  name (decision A: house libraries are not interpreted there). The
+  tool that exists there, `interpretare -cursus`, runs ONE program
+  and loads no library bodies - on any host.
+- Measured anyway, all 601 probationes/probatio_*.c through
+  `interpretare -cursus`, 30 s limit:
+
+                                      Windows  Windows  Mac
+                                      before   after
+    pass                                 0        0       0
+    fails to parse                     520        0       0
+    stops at the section table          74        0       0
+    stops at first house-library call    0      546     596
+    names a header absent on Windows     6       52       0
+    fault (null / low pointer)           0        2       4
+    exit 1                               0        1       1
+    other stop                           1        0       0
+
+  "before" = f2e6cdac0, "after" = with the fix below. Absent
+  headers named: unistd.h 34, sys/wait.h 5, poll.h 5, windows.h 4,
+  sys/time.h 2, sys/mman.h 1, arpa/inet.h 1.
+- What the house-library plan would unlock, as far as this can say:
+  the 546 that reach a library call. The 52 are refused by name and
+  stay refused until their headers have a Windows answer.
+- The defect. `#include "latina.h"` resolved on Windows to
+  briar/probationes/fixa/amalgama/fabrica/include/latina.h, a
+  cut-down fixture without `enumeratio`; every
+  `nomen enumeratio { ... }` was a syntax error. The tool walks the
+  tree for headers and the first file with a bare name wins; the
+  walk order is the host's, and Windows gives briar/ before
+  include/. Fix: interpretare walks include/ first, then the tree.
+  Test: probatio_officina_proles "caput domus" (red on Windows
+  first, 3 checks; green on the Mac before the fix, by the order
+  its file system happens to give).
+- Same pattern, not touched: cursor.c walks "." the same way. It
+  gives the right header on the Mac and Ubuntu today; why the order
+  comes out right there was not checked. Parked in the ledger.
+- Gate list (Fran): none for suites. Windows has officina's own
+  suite and the 20-program comparison list, both run by hand (D6).
+- The plan's "compare the native-equal set with the Mac's and
+  Ubuntu's": the set is empty for suites; Task 8's 20 programs
+  cover it per host.

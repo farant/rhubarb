@@ -144,3 +144,24 @@ restores the mode after. Test: probatio_officina_proles section
 = n - and compares it with the native exit code. Three demos exit 1
 on purpose (a failed self-check); they are pairs because both sides
 exit 1 with the same text.
+
+## 2026-12-25 - M6 II.9: include/ is walked first
+
+Headers are supplied to the preprocessor by bare file name, first
+seen wins (`_caput_praebere`, table `visa`). The walk was "." only,
+in the order the host's directory listing gives. The tree holds
+three files named latina.h; on Windows the fixture copy under
+briar/probationes/fixa/ came first and shadowed include/latina.h
+(no `enumeratio` there): 520 of 601 root suites failed to parse.
+Now `_capita_praeparare(..., "include")` runs before the "." walk.
+A header that exists only outside include/ is found as before.
+
+Not solved: two same-named headers both outside include/ still
+resolve by host order. cursor.c has the same single "." walk
+(ledger park).
+
+How the cause was found: no tool prints why a parse fails here
+("[parsura fracta]" only). A probe build on Windows printed the
+ERROR nodes' tokens: `typedef` came from a file whose line numbers
+did not fit include/latina.h. A parse failure line that named the
+first error's file and line would have saved the probe.

@@ -1282,6 +1282,12 @@ principale (
             piscina_ctx, DXII);
 
         si (visa == NIHIL) redde II;
+        /* include/ PRIMUM: titulus nudus primus visus vincit et
+         * ordo ambulationis hospitis est (Windows 'briar/' ante
+         * 'include/' dat - gemellus fixurae latina.h caput domus
+         * obumbrabat, M6 II.9). Capita domus in include/ habitant;
+         * cetera arboris post ea, ut antea */
+        _capita_praeparare(ctx, piscina_ctx, visa, "include");
         _capita_praeparare(ctx, piscina_ctx, visa, ".");
     }
 
