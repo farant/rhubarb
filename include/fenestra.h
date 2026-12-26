@@ -78,6 +78,10 @@ nomen enumeratio {
      * app-localis est), ergo claves nativae per fistulam nostram
      * immissae adhuc perveniunt - MENSURATUM fumo laboratorii. */
     FENESTRA_RETRO         = I << VI,
+    /* OCCULTA: fenestra creatur sed NON monstratur nec focum capit
+     * (imagines sine fenestra visa: pictrix cum meta fixa pingit et
+     * quadrum relegitur). fenestra_monstrare eam postea monstrat */
+    FENESTRA_OCCULTA       = I << VII,
     FENESTRA_ORDINARIA     = FENESTRA_MUTABILIS | FENESTRA_CLAUDIBILIS |
                              FENESTRA_MINUIBILIS
                                  | FENESTRA_MAXIMIZABILIS

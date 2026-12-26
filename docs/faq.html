@@ -352,7 +352,7 @@
 <li><a href="#pictor_componentia">pictor_componentia</a> <span class="nota">7</span></li>
 <li><a href="#pictor_documentum">pictor_documentum</a> <span class="nota">11</span></li>
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
-<li><a href="#pictrix">pictrix</a> <span class="nota">15</span></li>
+<li><a href="#pictrix">pictrix</a> <span class="nota">16</span></li>
 <li><a href="#pictrix_ordo">pictrix_ordo</a> <span class="nota">6</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
@@ -5020,6 +5020,8 @@
 <div class="responsum">Yes. The handle stops working at once, but the card object is kept until the frame is presented, so records already submitted still draw. pictrix_solvendae says how many are waiting.<br><span class="nota">symbolum <code>pictrix_solvendae</code> <code>pictrix_texturam_solvere</code> <code>pictrix_copiam_solvere</code> · via <a href="../probationes/probatio_pictrix.c"><code>probationes/probatio_pictrix.c</code></a></span></div></li>
 <li id="pictrix-15"><span class="status">quomodo</span>how do I get alpha cut-out in a depth-only pass?
 <div class="responsum">Create the pipeline with sine_colore set and give it a pixel shader that returns nothing and only clips. A depth-only pass removes the pixel shader of every other pipeline.<br><span class="nota">symbolum <code>PictrixApparatusDescriptio</code> <code>pictrix_metam_ponere</code> · via <a href="../lib/pictrix.worklog.md"><code>lib/pictrix.worklog.md</code></a></span></div></li>
+<li id="pictrix-16"><span class="status">quomodo</span>how do I render a picture with no window on screen, at a size I choose?
+<div class="responsum">Create the window with FENESTRA_OCCULTA and set latitudo and altitudo in PictrixOptiones. The frame then has that size in real pixels, pictrix_praesentare shows nothing, and you read the frame with pictrix_quadrum_legere. In the walker: -occulta 1920x1080 with -imago.<br><span class="nota">symbolum <code>PictrixOptiones</code> <code>pictrix_creare</code> <code>pictrix_quadrum_legere</code> <code>FENESTRA_OCCULTA</code> · via <a href="../lib/pictrix.worklog.md"><code>lib/pictrix.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="pictrix_ordo">pictrix_ordo</h2>
