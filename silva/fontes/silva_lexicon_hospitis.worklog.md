@@ -272,3 +272,30 @@ that defines one of them itself was not tried.
 
 Word lint: 64 parts of Windows names entered in the glossary as
 tolerated foreign words.
+
+
+## 2026-12-26 - after the 2b.2 commit: two owed gates were red
+
+Commit 21ea27242 went in with its commit-time gates green, but the gates
+deferred to the merge then ran red in two places. Both were mine.
+
+1. `silva` 58/59: `probatio_silva_lexicon_hospitis`, section "reale
+   windows", asserted that `windows.h` is named in the `<absentia>` mark
+   of the Windows projection. Since 2b.2 it has its own section. The test
+   now asserts the section exists and that the mark does NOT name it. I
+   had run officina's suite and the root suite before the commit, not
+   silva's - a lexicon change owes silva's suite too.
+2. `oratio` 18/19: `probatio_oratio_oraculum`. The 64 glossary entries
+   for parts of Win32 / Microsoft CRT names (`wait`, `handle`, `memory`,
+   `information`, ...) are English words the English thesaurus knows; a
+   glossary entry shadows the thesaurus entry. EWT dev primary 785 -> 784,
+   test 789 -> 787; coverage unchanged. Cause proven alone: with the
+   previous glossary the test gives 785 / 789. The names cannot be changed
+   (they are Microsoft's), so the pins were lowered, as for `shut`
+   (2026-10-22) and `sos` under Fran's rule of 2026-10-06.
+
+`briar-fumus` reported "signum absens" in the same run and is green when
+run alone (cause not found; it reruns with the fix commit's gates).
+
+Lesson: adding glossary words owes `./oratio/compile_probationes.sh
+oraculum` before the commit, not only the word lint.
