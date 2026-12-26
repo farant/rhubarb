@@ -109,3 +109,47 @@ wide margin, never per view. Not decided.
 are ragged at cell scale. Coasts are value-noise blobs (seed 3 shows a
 square bay). The shaded map does not show the gorges (it shades
 `orbis_altitudo`).
+
+## 2026-12-26 — step 3: ground fields and a biome per cell (`orbis_solum_computare`)
+
+Computed from an `OrbisAqua` over the same window, all integers, no
+randomness except the meadow patch noise.
+
+- **calor** (warmth 0..1): `caloris_medium` at sea level at z = 0,
+  colder to the north (z minus; full range over 16,384 cells = 262k
+  units) and with height (full range over 700 units). Tree line at
+  0.30 (about 224 units at z = 0), snow line at 0.12 (350 units).
+- **expositio** (-1 hollow .. +1 ridge): height against the mean in a
+  box of radius 8 cells, by a summed-area table.
+- **clivus**: largest height step to the four neighbours.
+- **litus / aquae_distantia**: breadth-first distance in cells to the
+  sea (cap 32) and to any water (cap 16; the second also carries the
+  level of the nearest water).
+- **umor** (wetness 0..1): 0.3 base, drier on ridges, plus the larger
+  of "much water passes here" (log2 of drainage area) and "close to
+  and barely above water". Standing water of 1 unit or more is 1.
+  Puddles under 1 unit are ignored: the +-2 unit roughness makes them
+  everywhere, and counting them made swamp a speckle over the whole
+  forest (18% of cells). No rainfall yet (spec layer 6).
+- **plaga**, first match wins: sea, lake, snow (cold), bare rock (step
+  over 12 units), alpine (below tree line warmth), beach (within 2
+  cells of the sea, at most 6 units up, gentle), swamp (wetness 0.82
+  up on near-level ground), subalpine (a 0.08 band above the tree
+  line), meadow (gentle ground where a 640-unit patch noise says so),
+  forest.
+
+Shares, seed 7, 16k-unit mountain window: sea 12.5, lake 4.8, beach
+0.4, swamp 10.1, meadow 11.2, forest 38.6, subalpine 5.3, alpine
+10.5, rock 4.6, snow 2.0 (percent). Seed 3 lowland 32k window: swamp
+16.8, meadow 19.2, forest 37.8.
+
+**Not done / flaws.** Meadow patches are all one size and ignore the
+other fields (O10 wants fit scores plus chance; this is chance only).
+Swamp is mostly "shallow standing water", so it follows the step 2
+lake thresholds. Beach is one rule; the spec's shore types (exposed
+or sheltered, steep or gentle) need shore exposure, not built. No
+rainfall, no soil depth, no surface type, no rock family. Fields near
+the window edge are computed from a clipped neighbourhood (same
+margin question as water). One planted fault (beach height limit
+ignored) escaped at first: the test window's beaches were all low
+anyway; the suite now changes the limit and expects fewer beaches.

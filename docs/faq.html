@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2137 questions in 505 units · quomodo 1136 · quid 312 · possumne 388 · cur 299 · quando 2</p>
+<p class="nota">2139 questions in 505 units · quomodo 1138 · quid 312 · possumne 388 · cur 299 · quando 2</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -339,7 +339,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
-<li><a href="#orbis">orbis</a> <span class="nota">6</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">8</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -4807,6 +4807,10 @@
 <div class="responsum">Standing water is never deeper than formula.lacus_summum. A deeper basin is drained by cutting its outlet path down (a gorge), and altitudo holds the cut ground. Without this, whole valleys between ranges flood.<br><span class="nota">symbolum <code>OrbisAqua</code> <code>lacus_summum</code></span></div></li>
 <li id="orbis-6"><span class="status">quomodo</span>how do I see the rivers and lakes as a picture?
 <div class="responsum">bin/orbis -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area shows drainage area; -stratum mensura prints how much the result changes with the computed margin (-margo). -lacus-profundum, -lacus-summum and -fluminis-limen try other formula numbers.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+<li id="orbis-7"><span class="status">quomodo</span>how do I find out what biome a place in the coarse world is?
+<div class="responsum">Compute the water for a window (orbis_aquam_computare), then orbis_solum_computare on it. plaga[z * latus + x] is one of ORBIS_PLAGA_* (sea, lake, beach, swamp, meadow, forest, subalpine, alpine, rock, snow); orbis_plagae_titulus gives its name. The same structure holds the fields the pick was made from: calor, umor, expositio, clivus, litus, aquae_distantia.<br><span class="nota">symbolum <code>orbis_solum_computare</code> <code>OrbisSolum</code></span></div></li>
+<li id="orbis-8"><span class="status">quomodo</span>how do I move the tree line or snow line, or get more swamp or meadow?
+<div class="responsum">Numbers in OrbisMundus.formula: arborum_limen and nivis_limen are warmth thresholds; altitudinis_unitates and latitudinis_cellae say how fast it gets colder with height and to the north; paludis_umor is the wetness swamp needs; prati_limen thins meadows as it rises. See them with bin/orbis -stratum plaga (also umor, expositio, calor).<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_solum_computare</code></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
