@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2091 questions in 492 units · quomodo 1108 · quid 304 · possumne 387 · cur 292</p>
+<p class="nota">2100 questions in 495 units · quomodo 1112 · quid 305 · possumne 387 · cur 295 · quando 1</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -36,6 +36,7 @@
 <li><a href="#agenda">agenda</a> <span class="nota">3</span></li>
 <li><a href="#agmen">agmen</a> <span class="nota">2</span></li>
 <li><a href="#ambulator">ambulator</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
@@ -55,7 +56,8 @@
 <li><a href="#arx_caeli">arx_caeli</a> <span class="nota">2</span></li>
 <li><a href="#atomus">atomus</a> <span class="nota">2</span></li>
 <li><a href="#atrium">atrium</a> <span class="nota">4</span></li>
-<li><a href="#aura">aura</a> <span class="nota">6</span></li>
+<li><a href="#aura">aura</a> <span class="nota">7</span></li>
+<li><a href="#aura_constitutio">aura_constitutio</a> <span class="nota">2</span></li>
 <li><a href="#auris">auris</a> <span class="nota">4</span></li>
 <li><a href="#auris_pictura">auris_pictura</a> <span class="nota">2</span></li>
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
@@ -117,6 +119,7 @@
 <li><a href="#constitutio">constitutio</a> <span class="nota">5</span></li>
 <li><a href="#constitutio_acta">constitutio_acta</a> <span class="nota">3</span></li>
 <li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">1</span></li>
+<li><a href="#constitutio_mores">constitutio_mores</a> <span class="nota">3</span></li>
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
@@ -756,6 +759,17 @@
 <div class="responsum">X (or the v key) switches between the fixed view and the eye behind the character. The right stick (or the arrow keys) turns that eye and tilts it; the left stick then walks relative to it. In the fixed view the right stick does nothing.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../lib/mundus_latus.c"><code>lib/mundus_latus.c</code></a></span></div></li>
 </ol>
 
+<h2 id="ambulator_constitutio">ambulator_constitutio</h2>
+<p class="nota"><a href="../include/ambulator_constitutio.h"><code>include/ambulator_constitutio.h</code></a> · <a href="../lib/ambulator_constitutio.interrogationes.stml"><code>lib/ambulator_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_constitutio-1"><span class="status">quomodo</span>how do I try a plugin in the walker?
+<div class="responsum">Start it with -additamentum additamenta/procella.stml; repeat the option for more files. A file that does not load stops the start and names its faults.<br><span class="nota">symbolum <code>ambulator_constitutionem_creare</code></span></div></li>
+<li id="ambulator_constitutio-2"><span class="status">quomodo</span>how do I see where a value in the running walker comes from?
+<div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>ambulator_constitutionem_rogare</code></span></div></li>
+<li id="ambulator_constitutio-3"><span class="status">cur</span>why are hand edits not kept in fixed step mode?
+<div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
+</ol>
+
 <h2 id="ansae">ansae</h2>
 <p class="nota"><a href="../include/ansae.h"><code>include/ansae.h</code></a> · <a href="../lib/ansae.interrogationes.stml"><code>lib/ansae.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -990,6 +1004,17 @@
 <div class="responsum">No. AuraEffectus.nix is snow FALLING now. Snow lying on the ground is a matter of the season and belongs to the caller. Snow also leaves the wetness at zero; only rain wets the ground.<br><span class="nota">symbolum <code>AuraEffectus</code></span></div></li>
 <li id="aura-6"><span class="status">quomodo</span>how do I make clear days differ from one another?
 <div class="responsum">Ask aura_meta_partis for the part of the day (same arguments as aura_genus_partis, plus a place to receive the kind) and hand the result to aura_metam_propriam_ponere. On a clear part the cloud cover runs from almost none to scattered cloud (never above one half), more often little; every other kind gets its fixed numbers. Scattered cloud does not dim or grey the sky in aura_effectus: the effects start only as the sky closes.<br><span class="nota">symbolum <code>aura_meta_partis</code></span></div></li>
+<li id="aura-7"><span class="status">quomodo</span>how do I tune the weather?
+<div class="responsum">Fill an AuraMores with aura_mores_ordinarii, change what you want and start with aura_initiare_morum. The weather keeps the pointer, so a later change to the struct shows at the next step. aura_initiare uses the defaults.<br><span class="nota">symbolum <code>AuraMores</code> <code>aura_mores_ordinarii</code> <code>aura_initiare_morum</code></span></div></li>
+</ol>
+
+<h2 id="aura_constitutio">aura_constitutio</h2>
+<p class="nota"><a href="../include/aura_constitutio.h"><code>include/aura_constitutio.h</code></a> · <a href="../lib/aura_constitutio.interrogationes.stml"><code>lib/aura_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aura_constitutio-1"><span class="status">quid</span>which weather numbers can a plugin change?
+<div class="responsum">Targets per kind of weather (aura.imber.ventus), chances per season (aura.hiems.nix), how long changes take (aura.tempus.nubium), how varied clear days are, when cloud starts to dim the sky, and how strongly cloud and rain act on light and fog. Humidity per kind is not there: that rain is wet and snow is dry is a rule, not a setting.<br><span class="nota">symbolum <code>aura_constitutio_instituere</code></span></div></li>
+<li id="aura_constitutio-2"><span class="status">cur</span>why is this not inside aura itself?
+<div class="responsum">aura must work without a registry. It reads an AuraMores struct, or its defaults, and never includes constitutio.<br><span class="nota">symbolum <code>aura_constitutio_instituere</code> <code>AuraMores</code></span></div></li>
 </ol>
 
 <h2 id="auris">auris</h2>
@@ -1767,6 +1792,17 @@
 <ol class="quaestiones">
 <li id="constitutio_lectio-1"><span class="status">quomodo</span>how do I load plugin files into the value table?
 <div class="responsum">Read the files yourself and pass their texts together to constitutio_plagulas_onerare; the order does not matter, because all declarations are taken before any statement. A plugin with a bad statement is installed but marked faulty, cannot be enabled and does not touch the table; the reason names file and line. Enable a good one with constitutio_grex_activare.<br><span class="nota">symbolum <code>constitutio_plagulas_onerare</code> <code>ConstitutioPlagula</code> · via <a href="../probationes/fixa/constitutio/boreas.stml"><code>probationes/fixa/constitutio/boreas.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="constitutio_mores">constitutio_mores</h2>
+<p class="nota"><a href="../include/constitutio_mores.h"><code>include/constitutio_mores.h</code></a> · <a href="../lib/constitutio_mores.interrogationes.stml"><code>lib/constitutio_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_mores-1"><span class="status">quomodo</span>how do I put a module's settings into the registry?
+<div class="responsum">Keep the settings in a plain struct with a defaults function (XMores, x_mores_ordinarii), then write one constant table of ConstitutioMos in a small x_constitutio module: name, kind, offsetof, range, slider step, one-line description. Call constitutio_mores_instituere once with the table and the live struct. aura and aura_constitutio are the example to copy.<br><span class="nota">symbolum <code>constitutio_mores_instituere</code> <code>ConstitutioMos</code></span></div></li>
+<li id="constitutio_mores-2"><span class="status">cur</span>why is there no default value in the table?
+<div class="responsum">The default is read out of the struct itself, so each number is written once in the code and the registry cannot disagree with the module. Fill the struct with its defaults before the call.<br><span class="nota">symbolum <code>constitutio_mores_instituere</code></span></div></li>
+<li id="constitutio_mores-3"><span class="status">quando</span>when does an edit reach the struct?
+<div class="responsum">Only when the program calls constitutio_ligata_scribere, which a game does between steps. Setting a value, loading a plugin or undoing changes the registry and leaves the struct alone.<br><span class="nota">symbolum <code>constitutio_ligata_scribere</code></span></div></li>
 </ol>
 
 <h2 id="constitutio_valor">constitutio_valor</h2>
