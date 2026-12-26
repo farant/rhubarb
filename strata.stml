@@ -50,6 +50,9 @@
 
   <stratum titulus="nucleus"
            descriptio="machina ipsa: pictura, statuae, sonus, moderamen, opera">
+    <familia titulus="constitutio"
+             descriptio="tabula communis: valores declarati, strata, editiones, acta"
+             moduli="constitutio constitutio_valor"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
     <familia titulus="statua"
