@@ -69,7 +69,8 @@
                      moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
-    <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus"/>
+    <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
+                     horologium_ludi"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>

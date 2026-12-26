@@ -283,6 +283,7 @@
 #include "bibliotheca_rerum.h"
 #include "ambulator_iussum.h"
 #include "captura.h"
+#include "horologium_ludi.h"
 #include "passus_fixus.h"
 #include "statua_structor.h"
 #include "mundus.h"
@@ -559,20 +560,12 @@ nomen structura {
         TabulaPixelorum* tabula;
           LudusFenestra* ludus;
      constans character* acta;
-                    s64  initium_ms;
-                    s64  hora_ficta;
-    /* passus fixus (-passus): tempus ludi ex quadris */
-            PassusFixus passus;
+    /* tempus ludi: verum, passus fixus (-passus), fictum (-fumus) */
+         HorologiumLudi tempus;
+        QuadrorumCensus census;          /* quadra picta */
                 Captura captura;
-                    s64 ludi_initium;    /* ms quibus ludus incipit */
-                    b32 fumat;
               Ambulator ambulator;
               Moderamen moderamen;
-                    i32 quadra;          /* picta */
-                    s64 ms_pictionis;    /* pulsus, pictio,
-                                           * praesentatio */
-                    s64 ms_praesentationis;
-                    s64 ms_maximum;
     /* machina graphica: NIHIL = via vetus */
                 Pictrix* pictrix;
           StatuaPictrix* sp;
@@ -880,11 +873,7 @@ _nunc (
 {
     Cursus* cursus = (Cursus*)ctx;
 
-    si (cursus->passus.activus)
-    {
-        redde cursus->passus.nunc;
-    }
-    redde cursus->fumat ? cursus->hora_ficta : fenestra_tempus_ms();
+    redde horologium_ludi_nunc(&cursus->tempus);
 }
 
 /* linea una: ms ab initio et nuntius */
@@ -902,7 +891,7 @@ _notare (
     }
     sprintf(via, "%s/ambulator.acta", cursus->acta);
     sprintf(linea, "[%8lu] %.200s\n",
-        (insignatus longus)(fenestra_tempus_ms() - cursus->initium_ms),
+        (insignatus longus)horologium_ludi_transacta(&cursus->tempus),
         nuntius);
     (vacuum)filum_appendere_literis(via, linea);
 }
@@ -937,7 +926,7 @@ _petitioni_respondere (
 {
     CapturaEventus eventus;
 
-    si (cursus->quadra == ZEPHYRUM)
+    si (cursus->census.quadra == ZEPHYRUM)
     {
         redde;
     }
@@ -957,12 +946,12 @@ interior vacuum
 _capturam_curare (
     Cursus* cursus)
 {
-    si (captura_indicis_curare(&cursus->captura, &cursus->passus,
+    si (captura_indicis_curare(&cursus->captura, &cursus->tempus.passus,
             _quadrum_capere, cursus) == CAPTURA_FRACTA)
     {
         fprintf(stderr, "ambulator: captura quadri %u scribi non"
             " potest (%s)\n",
-            (insignatus integer)cursus->passus.quadrum,
+            (insignatus integer)cursus->tempus.passus.quadrum,
             cursus->captura.basis);
     }
 }
@@ -972,17 +961,18 @@ interior b32
 _capturas_iudicare (
     constans Cursus* cursus)
 {
-    si (!cursus->passus.activus)
+    si (!cursus->tempus.passus.activus)
     {
         redde VERUM;
     }
     imprimere("ambulator: passus fixus: quadra %u, tempus ludi %ld ms,"
         " capturae %u ex %u\n",
-        (insignatus integer)cursus->passus.quadrum,
-        (longus)(cursus->passus.nunc - cursus->ludi_initium),
+        (insignatus integer)cursus->tempus.passus.quadrum,
+        (longus)(cursus->tempus.passus.nunc
+            - cursus->tempus.ludi_initium),
         (insignatus integer)cursus->captura.scriptae,
-        (insignatus integer)cursus->passus.capturarum);
-    redde cursus->captura.scriptae == cursus->passus.capturarum;
+        (insignatus integer)cursus->tempus.passus.capturarum);
+    redde cursus->captura.scriptae == cursus->tempus.passus.capturarum;
 }
 
 interior vacuum
@@ -1401,21 +1391,22 @@ _finem_notare (
                        character  linea[CC];
     constans MundusLatusMontatio* m = &cursus->ambulator.latus;
           constans LudusMensurae* n = &cursus->ludus->mensurae;
-                          duplex  numerus = cursus->quadra > ZEPHYRUM
-                              ? (duplex)cursus->quadra : 1.0;
+        constans QuadrorumCensus* q = &cursus->census;
+                          duplex  numerus = q->quadra > ZEPHYRUM
+                              ? (duplex)q->quadra : 1.0;
 
     /* quadra picta ex pulsibus; medium = pulsus mundi + delineatio +
      * praesentatio */
     sprintf(linea, "finis: quadra %u ex %lu, quadrum medium %.2f ms"
         " (delineatio %.2f, praesentatio %.2f), maximum %lu ms,"
         " locus %.2f,%.2f%s",
-        (insignatus integer)cursus->quadra,
+        (insignatus integer)cursus->census.quadra,
         (insignatus longus)n->pulsus,
-        (duplex)cursus->ms_pictionis / numerus,
+        (duplex)quadrorum_census_medium(q),
         (duplex)(n->ms_compositionis + n->ms_pingendi
             + n->ms_delineandi) / numerus,
-        (duplex)cursus->ms_praesentationis / numerus,
-        (insignatus longus)cursus->ms_maximum,
+        (duplex)quadrorum_census_medium_praesentationis(q),
+        (insignatus longus)q->ms_maximum,
         (duplex)m->corpus.x, (duplex)m->corpus.z,
         mundus_latus_intus(m) ? " intus" : "");
     _notare(cursus, linea);
@@ -1441,7 +1432,7 @@ _machinam_notare (
             " %.2f ms;"
             " umbrantes %u; monita %u, errores %u",
             (insignatus integer)cursus->quadra_machinae,
-            (insignatus integer)cursus->quadra,
+            (insignatus integer)cursus->census.quadra,
             (insignatus integer)cursus->numeri.pictiones,
             (insignatus integer)cursus->numeri.coacervatae,
             (insignatus integer)cursus->numeri.praeteritae,
@@ -2009,8 +2000,8 @@ _sonum_parare (
                           i32  k;
 
     /* passus fixus tacet: exitus soni tempore vero currit */
-    si (   optiones->sonus == ZEPHYRUM || cursus->fumat
-        || cursus->passus.activus)
+    si (   optiones->sonus      == ZEPHYRUM
+        || cursus->tempus.genus != HOROLOGIUM_LUDI_VERUM)
     {
         redde;
     }
@@ -4894,7 +4885,7 @@ interior s32
 _operarii_situum (
     constans Cursus* cursus)
 {
-    redde cursus->passus.activus ? ZEPHYRUM : I;
+    redde cursus->tempus.passus.activus ? ZEPHYRUM : I;
 }
 
 /* index longinquus: fenestra anulum terrae longinquae et tesseram
@@ -5216,7 +5207,7 @@ _terrenum_parare (
     {
         /* passus fixus: ordo idem, fila nulla (vide
          * _operarii_situum) */
-        cursus->opifices = opifices_creare(cursus->passus.activus
+        cursus->opifices = opifices_creare(cursus->tempus.passus.activus
             ? ZEPHYRUM : (s32)optiones->operarii, cursus->piscina);
         si (cursus->opifices)
         {
@@ -5627,9 +5618,6 @@ _rogationes_curare (
     }
     alioquin si (strcmp(linea, "status") == ZEPHYRUM)
     {
-        duplex numerus = cursus->quadra > ZEPHYRUM
-            ? (duplex)cursus->quadra : 1.0;
-
         /* sine horologio lux ordinaria est: hora nihil valet */
         usus = sprintf(r, "horologium %d\nhora %.2f\ndies %d\n"
             "tempus_anni %u %s\nquadra %u\nquadrum_medium_ms %.2f\n",
@@ -5637,8 +5625,8 @@ _rogationes_curare (
             (duplex)cursus->hora, (integer)cursus->dies_acti,
             (insignatus integer)cursus->tempus_anni,
             TEMPORA[cursus->tempus_anni % IV],
-            (insignatus integer)cursus->quadra,
-            (duplex)cursus->ms_pictionis / numerus);
+            (insignatus integer)cursus->census.quadra,
+            (duplex)quadrorum_census_medium(&cursus->census));
         usus += sprintf(r + usus, "iussa %d\nopera_pendentia %d\n"
             "quadra_quieta %u\nsaltus %d\nsaltus_fractus %d\n",
             cursus->iussa_licent ? I : ZEPHYRUM,
@@ -7195,7 +7183,7 @@ _scaenam_pingere (
             lux.aqua            = 1.0f;
             lux.aquae_altitudo  = cursus->aquae_altitudo;
             lux.tempus          = (f32)((f64)(_nunc(cursus)
-                - cursus->ludi_initium) / 1000.0);
+                - cursus->tempus.ludi_initium) / 1000.0);
             /* ventus ab occidente et paulum a septentrione, idem
              * ubique (postea: ex tempestate) */
             lux.ventus[0]   = 0.8f * cursus->ventus;
@@ -7309,10 +7297,10 @@ _per_machinam_praesentare (
     {
         redde;
     }
-    cursus->quadra++;       /* petitio quadrum hoc poscit */
+    cursus->census.quadra++;       /* petitio quadrum hoc poscit */
     _petitioni_respondere(cursus);
     _capturam_curare(cursus);
-    cursus->quadra--;
+    cursus->census.quadra--;
     (vacuum)pictrix_praesentare(cursus->pictrix);
     ms = pictrix_horologium_ms(cursus->pictrix, HOROLOGIUM_TABULAE);
     si (ms >= 0.0)
@@ -7349,9 +7337,9 @@ _quadrum (
     Fenestra* fenestra,
          b32  eventa)
 {
-    s64 ante = fenestra_tempus_ms();
-    s64 nunc = _nunc(cursus);
-    s64 ms;
+    s64 ante             = fenestra_tempus_ms();
+    s64 nunc             = _nunc(cursus);
+    s64 praesentationis  = ZEPHYRUM;
 
     si (!ludus_fenestra_pingendum(cursus->ludus, eventa, nunc))
     {
@@ -7363,20 +7351,17 @@ _quadrum (
         s64 t = fenestra_tempus_ms();
 
         _per_machinam_praesentare(cursus);
-        cursus->ms_praesentationis += fenestra_tempus_ms() - t;
+        praesentationis = fenestra_tempus_ms() - t;
     }
     alioquin si (fenestra)
     {
         s64 t = fenestra_tempus_ms();
 
         fenestra_praesentare_pixela(fenestra, cursus->tabula);
-        cursus->ms_praesentationis += fenestra_tempus_ms() - t;
+        praesentationis = fenestra_tempus_ms() - t;
     }
-    ms                    = fenestra_tempus_ms() - ante;
-    cursus->ms_pictionis  += ms;
-    cursus->ms_maximum     = ms > cursus->ms_maximum
-        ? ms : cursus->ms_maximum;
-    cursus->quadra++;
+    quadrorum_census_addere(&cursus->census,
+        fenestra_tempus_ms() - ante, praesentationis);
 }
 
 /* baculus fictus: conexio, deinde inclinatio plena quae in orbem it */
@@ -7386,7 +7371,7 @@ _ficte_movere (
 {
     ModeramenNotitia n;
 
-    moderamen_fictum_orbis(cursus->quadra, &n);
+    moderamen_fictum_orbis(cursus->census.quadra, &n);
     ambulator_notitiam_accipere(&cursus->ambulator, &n);
 }
 
@@ -7446,9 +7431,8 @@ _fumare (
 {
     s64 k;
 
-    cursus->fumat       = VERUM;
-    cursus->hora_ficta  = M;
-    cursus->tabula      = tabula_pixelorum_creare_nuda(cursus->piscina,
+    horologium_ludi_fingere(&cursus->tempus);
+    cursus->tabula = tabula_pixelorum_creare_nuda(cursus->piscina,
         altitudo * XVI / IX, altitudo);
     si (!cursus->tabula || !_aedificare(cursus))
     {
@@ -7457,7 +7441,7 @@ _fumare (
     per (k = ZEPHYRUM; k < quadra; k++)
     {
         _ficte_movere(cursus);
-        cursus->hora_ficta += MORA_QUADRI;
+        horologium_ludi_fictum_promovere(&cursus->tempus);
         _quadrum(cursus, NIHIL, VERUM);
         _petitioni_respondere(cursus);
     }
@@ -7566,12 +7550,11 @@ _vivere (
 {
          Fenestra* fenestra;
     ModeramenFons* fons;
-              s64  prius;
-              s64  finis;
+              s64  ms;
               b32  eventa = FALSUM;
 
     fenestra = _fenestram_aperire(cursus->piscina,
-        optiones->in_fenestra, cursus->passus.activus,
+        optiones->in_fenestra, cursus->tempus.passus.activus,
         optiones->occulta_latitudo > ZEPHYRUM);
     si (!fenestra)
     {
@@ -7714,21 +7697,22 @@ _vivere (
     }
     /* mundus paratus: limen non iam monstratur */
     cursus->limen_fenestra = NIHIL;
-    si (   !cursus->passus.activus
+    si (   !cursus->tempus.passus.activus
         && optiones->occulta_latitudo == ZEPHYRUM)
     {
         fenestra_focus(fenestra);
     }
-    si (!optiones->in_fenestra && !cursus->passus.activus)
+    si (!optiones->in_fenestra && !cursus->tempus.passus.activus)
     {
         fenestra_occultare_cursorem(fenestra);
     }
     /* NIHIL: platforma sine fonte; claves manent. Passus fixus
      * moderamen verum non legit */
-    fons   = cursus->passus.activus ? NIHIL
+    fons   = cursus->tempus.passus.activus ? NIHIL
         : moderamen_fons_aperire(&cursus->moderamen,
               cursus->piscina, FALSUM);
-    si (optiones->rogationes > ZEPHYRUM && !cursus->passus.activus)
+    si (   optiones->rogationes > ZEPHYRUM
+        && !cursus->tempus.passus.activus)
     {
         s32 tenens = auscultator_tenens(ROGATIONUM_VIA);
 
@@ -7745,49 +7729,36 @@ _vivere (
             cursus->auscultator = auscultator_creare(ROGATIONUM_VIA);
         }
     }
-    prius = cursus->passus.activus ? _nunc(cursus)
-        : fenestra_tempus_ms() - MORA_QUADRI;
-    finis = prius + optiones->secundae * (s64)M;
-    dum (!cursus->ambulator.exeundum)
+    horologium_ludi_incipere(&cursus->tempus, optiones->secundae);
+    dum (   !cursus->ambulator.exeundum
+         && !horologium_ludi_finitum(&cursus->tempus))
     {
-        s64 nunc = _nunc(cursus);
-
-        si (   (optiones->secundae > ZEPHYRUM && nunc >= finis)
-            || passus_fixus_finitum(&cursus->passus))
-        {
-            frange;
-        }
-        si (cursus->passus.activus)
+        si (cursus->tempus.passus.activus)
         {
             /* quadrum quodque pingitur et passum unum addit */
             _eventa_fixa_tractare(cursus, fenestra);
-            (vacuum)passus_fixus_promovere(&cursus->passus);
-            nunc    = _nunc(cursus);
-            eventa  = VERUM;
+            eventa = VERUM;
         }
         alioquin
         {
             /* eventus expergefacit, sed quadrum suum tempus
              * exspectat */
-            fenestra_expectare_eventus(fenestra, nunc - prius
-                >= (s64)MORA_QUADRI ? (Mora)ZEPHYRUM
-                : (Mora)MORA_QUADRI - (nunc - prius));
-            eventa  = _eventa_tractare(cursus, fenestra) || eventa;
-            nunc    = fenestra_tempus_ms();
-            si (nunc - prius < (s64)MORA_QUADRI)
-            {
-                perge;
-            }
+            fenestra_expectare_eventus(fenestra,
+                (Mora)horologium_ludi_mora(&cursus->tempus));
+            eventa = _eventa_tractare(cursus, fenestra) || eventa;
         }
-        eventa = _horam_curare(cursus, nunc - prius) || eventa;
-        eventa = _tempus_curare(cursus, nunc - prius) || eventa;
-        eventa = _oves_curare(cursus, nunc - prius) || eventa;
-        eventa = _pulverem_curare(cursus, nunc - prius) || eventa;
+        si (!horologium_ludi_quadrum(&cursus->tempus, &ms))
+        {
+            perge;
+        }
+        eventa = _horam_curare(cursus, ms) || eventa;
+        eventa = _tempus_curare(cursus, ms) || eventa;
+        eventa = _oves_curare(cursus, ms) || eventa;
+        eventa = _pulverem_curare(cursus, ms) || eventa;
         _constitutionem_curare(cursus);
-        _auram_curare(cursus, nunc - prius);
-        eventa = _cadentia_curare(cursus, nunc - prius) || eventa;
-        _sonum_curare(cursus, nunc - prius);
-        prius   = nunc;
+        _auram_curare(cursus, ms);
+        eventa = _cadentia_curare(cursus, ms) || eventa;
+        _sonum_curare(cursus, ms);
         si (fons)
         {
             moderamen_fons_colligere(fons);
@@ -8614,7 +8585,7 @@ _constitutionem_parare (
 
     editiones = optiones->editiones >= ZEPHYRUM
         ? optiones->editiones > ZEPHYRUM
-        : !cursus->passus.activus && !cursus->fumat
+        : cursus->tempus.genus == HOROLOGIUM_LUDI_VERUM
             && optiones->fumus == ZEPHYRUM;
     o.viae    = optiones->additamenta;
     o.viarum  = optiones->additamentorum;
@@ -8696,13 +8667,11 @@ principale (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
-    cursus->piscina     = piscina;
-    cursus->intern      = internamentum_creare(piscina);
-    cursus->acta        = optiones.acta;
-    cursus->initium_ms  = fenestra_tempus_ms();
-    cursus->passus      = optiones.passus;
-    cursus->ludi_initium = cursus->passus.activus
-        ? cursus->passus.nunc : cursus->initium_ms;
+    cursus->piscina  = piscina;
+    cursus->intern   = internamentum_creare(piscina);
+    cursus->acta     = optiones.acta;
+    horologium_ludi_initiare(&cursus->tempus, &optiones.passus,
+        MORA_QUADRI, NIHIL);
 
     cursus->captura.basis        = optiones.capturarum_basis;
     cursus->captura.directorium  = optiones.acta;

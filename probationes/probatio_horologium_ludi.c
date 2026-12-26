@@ -1,0 +1,175 @@
+/* probatio_horologium_ludi.c - horologium ludi: genera tria, mora
+ * quadrorum, finis cursus, census */
+
+#include "latina.h"
+#include "credo.h"
+#include "horologium_ludi.h"
+#include <string.h>
+
+/* horologium quod probatio ipsa movet */
+hic_manens s64 _hora = ZEPHYRUM;
+
+interior s64
+_fons (
+    vacuum)
+{
+    redde _hora;
+}
+
+interior vacuum
+_sectio_verum (
+    CredoContextus* c)
+{
+    HorologiumLudi h;
+               s64 ms = 77;
+
+    (vacuum)c;
+    CREDO_GRADUS("quadrum primum statim");
+    _hora = 50000;
+    horologium_ludi_initiare(&h, NIHIL, XVI, _fons);
+    CREDO_VERUM(h.genus == HOROLOGIUM_LUDI_VERUM);
+    CREDO_VERUM(h.initium == 50000 && h.ludi_initium == 50000);
+    _hora = 50100;
+    CREDO_VERUM(horologium_ludi_transacta(&h) == C);
+    horologium_ludi_incipere(&h, ZEPHYRUM);
+    CREDO_VERUM(horologium_ludi_mora(&h) == ZEPHYRUM);
+    CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+    CREDO_VERUM(ms == XVI);
+
+    CREDO_GRADUS("deinde mora: ante eam FALSUM et nihil mutatum");
+    CREDO_VERUM(horologium_ludi_mora(&h) == XVI);
+    _hora  += XV;
+    ms     = 77;
+    CREDO_VERUM(horologium_ludi_mora(&h) == I);
+    CREDO_FALSUM(horologium_ludi_quadrum(&h, &ms));
+    CREDO_VERUM(ms == 77);
+    _hora++;
+    CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+    CREDO_VERUM(ms == XVI);
+
+    CREDO_GRADUS("quadrum tardum tempus totum fert");
+    _hora += 250;
+    CREDO_VERUM(horologium_ludi_mora(&h) == ZEPHYRUM);
+    CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+    CREDO_VERUM(ms == 250);
+    CREDO_VERUM(horologium_ludi_nunc(&h) == _hora);
+
+    CREDO_GRADUS("sine secundis numquam finitur");
+    _hora += 100000000;
+    CREDO_FALSUM(horologium_ludi_finitum(&h));
+
+    CREDO_GRADUS("secundae ab 'incipere' minus mora numerantur");
+    horologium_ludi_incipere(&h, II);
+    _hora += 2000 - XVI - I;
+    CREDO_FALSUM(horologium_ludi_finitum(&h));
+    _hora++;
+    CREDO_VERUM(horologium_ludi_finitum(&h));
+
+    CREDO_GRADUS("fons NIHIL: horologium platformae");
+    horologium_ludi_initiare(&h, NIHIL, XVI, NIHIL);
+    CREDO_VERUM(horologium_ludi_nunc(&h) >= h.initium);
+}
+
+interior vacuum
+_sectio_fixum (
+    CredoContextus* c)
+{
+    HorologiumLudi h;
+       PassusFixus p;
+               s64 ms;
+               i32 k;
+
+    (vacuum)c;
+    _hora = 9000000;
+    CREDO_NECESSE(passus_fixus_initiare(&p, XXV));
+    CREDO_NECESSE(passus_fixus_finem_ponere(&p, III));
+    horologium_ludi_initiare(&h, &p, XVI, _fons);
+    CREDO_VERUM(h.genus == HOROLOGIUM_LUDI_FIXUM);
+    CREDO_VERUM(h.ludi_initium == PASSUS_FIXUS_INITIUM);
+    CREDO_VERUM(h.initium == 9000000);
+    horologium_ludi_incipere(&h, ZEPHYRUM);
+
+    CREDO_GRADUS("tempus verum nihil movet, nihil exspectatur");
+    per (k = I; k <= III; k++)
+    {
+        CREDO_FALSUM(horologium_ludi_finitum(&h));
+        CREDO_VERUM(horologium_ludi_mora(&h) == ZEPHYRUM);
+        _hora += k * 777;
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        CREDO_VERUM(ms == XXV);
+        CREDO_VERUM(horologium_ludi_nunc(&h)
+            == PASSUS_FIXUS_INITIUM + (s64)k * XXV);
+    }
+    CREDO_VERUM(horologium_ludi_finitum(&h));
+
+    CREDO_GRADUS("secundae tempore ludi currunt");
+    CREDO_NECESSE(passus_fixus_initiare(&p, D / X));
+    horologium_ludi_initiare(&h, &p, XVI, _fons);
+    horologium_ludi_incipere(&h, I);
+    per (k = ZEPHYRUM; !horologium_ludi_finitum(&h) && k < C; k++)
+    {
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+    }
+    CREDO_AEQUALIS_I32(k, XX);
+
+    CREDO_GRADUS("passus non activus: verum");
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    horologium_ludi_initiare(&h, &p, XVI, _fons);
+    CREDO_VERUM(h.genus == HOROLOGIUM_LUDI_VERUM);
+}
+
+interior vacuum
+_sectio_fictum (
+    CredoContextus* c)
+{
+    HorologiumLudi h;
+
+    (vacuum)c;
+    _hora = 400;
+    horologium_ludi_initiare(&h, NIHIL, XVI, _fons);
+    horologium_ludi_fingere(&h);
+    CREDO_VERUM(h.genus == HOROLOGIUM_LUDI_FICTUM);
+    CREDO_VERUM(horologium_ludi_nunc(&h)
+        == HOROLOGIUM_LUDI_FICTI_INITIUM);
+    _hora = 700;
+    horologium_ludi_fictum_promovere(&h);
+    horologium_ludi_fictum_promovere(&h);
+    CREDO_VERUM(horologium_ludi_nunc(&h)
+        == HOROLOGIUM_LUDI_FICTI_INITIUM + XXXII);
+    CREDO_VERUM(horologium_ludi_transacta(&h) == 300);
+    CREDO_VERUM(h.ludi_initium == 400);
+}
+
+interior vacuum
+_sectio_census (
+    CredoContextus* c)
+{
+    QuadrorumCensus q;
+
+    (vacuum)c;
+    memset(&q, ZEPHYRUM, magnitudo(q));
+    CREDO_VERUM(quadrorum_census_medium(&q) == 0.0);
+    CREDO_VERUM(quadrorum_census_medium_praesentationis(&q) == 0.0);
+    quadrorum_census_addere(&q, X, IV);
+    quadrorum_census_addere(&q, XXX, VI);
+    quadrorum_census_addere(&q, V, II);
+    quadrorum_census_addere(&q, XV, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(q.quadra, IV);
+    CREDO_VERUM(q.ms == LX && q.ms_maximum == XXX);
+    CREDO_VERUM(quadrorum_census_medium(&q) == 15.0);
+    CREDO_VERUM(quadrorum_census_medium_praesentationis(&q) == 3.0);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "verum", _sectio_verum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fixum", _sectio_fixum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fictum", _sectio_fictum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "census", _sectio_census, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("horologium_ludi", SECTIONES);
+}
