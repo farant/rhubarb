@@ -383,3 +383,36 @@ where managed and shared differ; the house has none.
 Measured on the laptop: probatio_pictrix 511, probatio_pictrix_ordo,
 probatio_statua_pictrix 622 green; all three call
 `pictrix_quadrum_legere`.
+
+## 2026-12-26 - fixed-size target (pictures with no visible window)
+
+`PictrixOptiones.latitudo/altitudo` (both above 0, at most
+`PICTRIX_META_FIXA_MAXIMA` = 8192): the frame has exactly this size in
+real pixels whatever the window's size, and `pictrix_praesentare`
+sends nothing to the window; the frame is read back with
+`pictrix_quadrum_legere`. Only one of the two set, or a value over the
+limit: `pictrix_creare` returns NIHIL. Together with the new window
+flag `FENESTRA_OCCULTA` (window created, never shown) this gives
+pictures at any size, larger than the screen too, with nothing on
+screen and no focus change.
+
+Why a hidden window and not "no window at all": `pictrix_creare`
+takes a Fenestra on both backends (Direct3D needs a window handle for
+its swap chain; the walker's input and event loop hang off the
+window). A never-shown window keeps every caller unchanged. A Mac
+still needs a logged-in session for the window server.
+
+How each backend does it:
+- Direct3D: `_aream_legere` returns the fixed size instead of the
+  client rectangle, so the swap chain is created and kept at that
+  size; `Present` is skipped. The back buffer stays readable.
+- Metal: `_aream_legere` returns the fixed size; the CAMetalLayer is
+  not created at all (`p->stratum` stays nil), so `praesentare` finds
+  no drawable and commits the frame without a blit.
+
+Measured 12-26 (walker `-occulta`, see lib/ambulator.worklog.md):
+1920x1080, 3840x2160 and 800x1400 on Direct3D (real card); 1920x1080
+and 3840x2160 on Metal over SSH on the Mac mini. Suite section
+`meta_fixa` uses 2561x1441 on a 320x200 hidden window.
+
+Not checked: Metal with the display asleep or with nobody logged in.

@@ -139,6 +139,10 @@ structura Pictrix {
                             i32  latitudo;     /* metae, pixela vera */
                             i32  altitudo;
                             b32  sine_mora;
+      /* META FIXA (PictrixOptiones): supra 0 meta hanc magnitudinem
+       * tenet, stratum non creatur et nihil praesentatur */
+                            i32  fixa_latitudo;
+                            i32  fixa_altitudo;
       /* meta CURRENS (pictrix_metam_ponere); fenestra post
        * quadrum_incipere */
                  id<MTLTexture>  color_currens;      /* aut nil */
@@ -400,6 +404,13 @@ _aream_legere (
     si (scala <= 0.0)
     {
         scala = 1.0;
+    }
+    si (p->fixa_latitudo > ZEPHYRUM)
+    {
+        /* meta fixa: area fenestrae non legitur */
+        *latitudo = p->fixa_latitudo;
+        *altitudo = p->fixa_altitudo;
+        redde;
     }
     *latitudo = (i32)(area.size.width * scala + 0.5);
     *altitudo = (i32)(area.size.height * scala + 0.5);
@@ -864,6 +875,15 @@ pictrix_creare (
     {
         optiones = &nullae;
     }
+    si (   (   optiones->latitudo != ZEPHYRUM
+            || optiones->altitudo != ZEPHYRUM)
+        && (   optiones->latitudo == ZEPHYRUM
+            || optiones->altitudo == ZEPHYRUM
+            || optiones->latitudo > PICTRIX_META_FIXA_MAXIMA
+            || optiones->altitudo > PICTRIX_META_FIXA_MAXIMA))
+    {
+        redde NIHIL;        /* meta fixa: magnitudo non valet */
+    }
     p = (Pictrix*)piscina_allocare_ordinatum(piscina,
         magnitudo(Pictrix), VIII);
     si (!p)
@@ -873,6 +893,8 @@ pictrix_creare (
     memset(p, ZEPHYRUM, magnitudo(Pictrix));
     p->piscina    = piscina;
     p->sine_mora  = optiones->sine_mora;
+    p->fixa_latitudo  = optiones->latitudo;
+    p->fixa_altitudo  = optiones->altitudo;
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(id), VIII);
     @autoreleasepool {
@@ -883,6 +905,10 @@ pictrix_creare (
         si (p->visus && p->machina && p->solvendae)
         {
             p->agmen    = [p->machina newCommandQueue];
+          /* meta fixa: stratum (via ad schirmum) non creatur; meta
+           * propria pingitur et relegitur */
+          si (p->fixa_latitudo == ZEPHYRUM)
+          {
             p->stratum  = [[CAMetalLayer alloc] init];
             [p->stratum setDevice:p->machina];
             [p->stratum setPixelFormat:MTLPixelFormatBGRA8Unorm];
@@ -893,8 +919,10 @@ pictrix_creare (
                 [p->fenestra backingScaleFactor]];
             [p->visus setLayer:p->stratum];
             [p->visus setWantsLayer:YES];
-            bene = p->agmen && p->stratum && _res_creare(p)
-                && _metam_aptare(p);
+          }
+            bene = p->agmen
+                && (p->stratum || p->fixa_latitudo > ZEPHYRUM)
+                && _res_creare(p) && _metam_aptare(p);
         }
     }
     si (!bene)

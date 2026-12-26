@@ -132,6 +132,10 @@ structura Pictrix {
                          i32  latitudo;       /* metae, pixela vera */
                          i32  altitudo;
                          b32  sine_mora;
+      /* META FIXA (PictrixOptiones): supra 0 meta hanc magnitudinem
+       * tenet et nihil praesentatur */
+                         i32  fixa_latitudo;
+                         i32  fixa_altitudo;
       /* meta CURRENS (pictrix_metam_ponere); fenestra post
        * quadrum_incipere */
       ID3D11RenderTargetView* meta_currens;
@@ -225,6 +229,13 @@ _aream_legere (
 {
     RECT area;
 
+    si (p->fixa_latitudo > ZEPHYRUM)
+    {
+        /* meta fixa: area fenestrae non legitur */
+        *latitudo = p->fixa_latitudo;
+        *altitudo = p->fixa_altitudo;
+        redde;
+    }
     *latitudo = ZEPHYRUM;
     *altitudo = ZEPHYRUM;
     si (GetClientRect(p->ansa, &area))
@@ -1109,6 +1120,15 @@ pictrix_creare (
     {
         optiones = &nullae;
     }
+    si (   (   optiones->latitudo != ZEPHYRUM
+            || optiones->altitudo != ZEPHYRUM)
+        && (   optiones->latitudo == ZEPHYRUM
+            || optiones->altitudo == ZEPHYRUM
+            || optiones->latitudo > PICTRIX_META_FIXA_MAXIMA
+            || optiones->altitudo > PICTRIX_META_FIXA_MAXIMA))
+    {
+        redde NIHIL;        /* meta fixa: magnitudo non valet */
+    }
     p = (Pictrix*)piscina_allocare_ordinatum(piscina,
         magnitudo(Pictrix), VIII);
     si (!p)
@@ -1120,6 +1140,8 @@ pictrix_creare (
     p->ansa       = (HWND)fenestra_obtinere_tractationem_nativam(
         fenestra);
     p->sine_mora  = optiones->sine_mora;
+    p->fixa_latitudo  = optiones->latitudo;
+    p->fixa_altitudo  = optiones->altitudo;
     p->solvendae  = (IUnknown**)piscina_allocare_ordinatum(piscina,
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(IUnknown*),
         VIII);
@@ -1368,8 +1390,10 @@ pictrix_praesentare (
     _horologia_quadrum_finire(p);
     p->in_quadro   = FALSUM;
     p->meta_valet  = FALSUM;
-    r              = IDXGISwapChain_Present(p->catena,
-        p->sine_mora ? ZEPHYRUM : I, ZEPHYRUM);
+    /* meta fixa: quadrum relegitur, in fenestram nihil it */
+    r              = p->fixa_latitudo > ZEPHYRUM ? S_OK
+        : IDXGISwapChain_Present(p->catena,
+              p->sine_mora ? ZEPHYRUM : I, ZEPHYRUM);
     /* quadrum datum est: res intra id solutae nunc dimittuntur */
     _solvendas_solvere(p);
     redde SUCCEEDED(r) ? VERUM : FALSUM;
