@@ -10,7 +10,7 @@
       and draw.</responsum>
   </interrogatio>
 
-  <interrogatio genus="quando">
+  <interrogatio genus="cur">
     <quaestio! (>which time do I use for game logic and which for measuring speed?
     <responsum symbolum="horologium_ludi_nunc">Game logic takes
       horologium_ludi_nunc, which follows the fixed step when there is
