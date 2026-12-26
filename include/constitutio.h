@@ -734,7 +734,11 @@ constitutio_ligatum_legere (
 
 /* valores solutos ex ultima scriptione mutatos (omnia: cunctos) in
  * memoriam modulorum scribere. SOLUM hic scribitur: ludus inter
- * passus vocat. Redde: numerum scriptorum */
+ * passus vocat.
+ * Redde: numerum locorum scriptorum. SCRIPTIO PRIMA post ligationem
+ * locum semper scribit et numerat, etiam si idem ibi iam erat (tabula
+ * memoriam moduli non legit); ergo ludus semel VERUM vocat cum omnia
+ * ligata sunt, et inde numerus FALSUM vocati mutata sola dicit */
 i32
 constitutio_ligata_scribere (
     Constitutio* tabula,
