@@ -1220,10 +1220,28 @@ _inclusum_fenestrae_probare (
     CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_REIECTUM);
     per (k = ZEPHYRUM; k < r.diagnostica_numerus; k++)
     {
+#ifdef _WIN32
+        /* in Windows sessio variantem "windows" onerat (M6 2b.1):
+         * fenestra.h corpus habet, lib/fenestra_windows.c, quod
+         * <windows.h> includit (caput ibi absens) - bibliotheca
+         * demitti nequit et fons NOMINATUR */
+        si (_chorda_continet(r.diagnostica[k].nuntius,
+                "lib/fenestra_windows.c"))
+#else
         si (_chorda_continet(r.diagnostica[k].nuntius,
                 "lib/fenestra_macos.m"))
+#endif
         {
             nominatum = VERUM;
+        }
+    }
+    si (!nominatum)
+    {
+        per (k = ZEPHYRUM; k < r.diagnostica_numerus; k++)
+        {
+            imprimere("  diagnosticum: %.*s\n",
+                (integer)r.diagnostica[k].nuntius.mensura,
+                (constans character*)r.diagnostica[k].nuntius.datum);
         }
     }
     CREDO_VERUM(nominatum);

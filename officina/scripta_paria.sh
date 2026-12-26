@@ -21,7 +21,9 @@
 #
 # Per programma:
 #   I.   nativum aedificatur (clang -std=c89 | cl /TC) et currit;
-#        effusio (stdout) capitur
+#        effusio (stdout) capitur. Programma quod capita domus
+#        includit cum fontibus clausurae suae aedificatur (bin/aedilis
+#        --partes, varians hospitis; M6 2b.1)
 #   II.  interpretare -cursus idem programma currit; stdout capitur
 #   III. PAR = effusio octetim eadem ET codex exitus idem; aliter
 #        EFFUSIO DIFFERT | EXITUS DISPAR | NON PAR: <versus tabulae
@@ -67,10 +69,16 @@ if [ "$HOSPES" = "windows" ]; then
         echo "scripta_paria: interpretare.exe strui nequit" >&2; exit 2; }
     source tools/windows/ambitus.sh
     msvc_ambitum_capere "$OPUS/ambitus.txt" || exit 2
+    AEDILIS="bin/aedilis.exe"
+    VARIANS="windows"
     nativum_aedificare () {
-        # $1 fons, $2 basis effectus; cl per plagulam responsi (Git
-        # Bash argumenta '/x' in vias verteret)
-        echo "/nologo /TC /O2 /D_CRT_SECURE_NO_WARNINGS /Fe$2.exe /Fo$2.obj $1" \
+        # $1 fons, $2 basis effectus, $3 fontes clausurae (vacuum =
+        # nulli); cl per plagulam responsi (Git Bash argumenta '/x'
+        # in vias verteret). Obiecta in directorium proprium (fontes
+        # plures: /Fo directorium poscit)
+        mkdir -p "$2.obi"
+        # radices inclusionum: eaedem quas vexilla_radices dat, forma cl
+        echo "/nologo /TC /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES_CL /Fe$2.exe /Fo$2.obi/ $1 $3" \
             > "$2.rsp"
         cl "@$2.rsp" < /dev/null > "$2.aed.txt" 2>&1
     }
@@ -84,18 +92,30 @@ else
         > "$OPUS/interpres.aed.txt" 2>&1 || {
         tail -5 "$OPUS/interpres.aed.txt" >&2
         echo "scripta_paria: interpres strui nequit" >&2; exit 2; }
+    AEDILIS="bin/aedilis"
+    VARIANS="posix"
     nativum_aedificare () {
+        # $1 fons, $2 basis effectus, $3 fontes clausurae (vacuum =
+        # nulli)
         # -ffp-contract=off: in arm64 clang 'a*b+c' in fmadd fundit
         # (rotundatio una); interpres bis rotundat - sine vexillo
         # effusiones fluitantes in ultimo bit differunt (mensum:
         # knotapel demo_11, demo_12)
+        # $3 sine virgulis: verba plura (fontes clausurae)
         # <tolera codex="lint:vexilla-domus" (>clang ORACULUM est hic: programmata aliena (knotapel) sub vexillis domus (-Werror, -Wconversion) non aedificantur; nativum comparationis latus est, non aedificatio domus
-        clang -std=c89 -O2 -w -ffp-contract=off "$1" -o "$2" -lm \
-            > "$2.aed.txt" 2>&1
+        clang -std=c89 -O2 -w -ffp-contract=off \
+            ${RADICES_C89[@]+"${RADICES_C89[@]}"} \
+            "$1" $3 -o "$2" -lm > "$2.aed.txt" 2>&1
     }
     NATIVI_SUFFIXUM=""
 fi
 [ -x "$INTERPRES" ] || { echo "scripta_paria: $INTERPRES deest" >&2; exit 2; }
+
+# vexilla_radices solum (radices inclusionum pro programmatis quae
+# capita domus includunt); vexilla compilationis huius scripti sua
+# sunt - vide 'tolera' supra
+source tools/vexilla.sh
+RADICES_C89=()
 
 paria=0
 imparia=0
@@ -126,7 +146,25 @@ while IFS= read -r linea || [ -n "$linea" ]; do
         imparia=$((imparia + 1))
         continue
     fi
-    if ! nativum_aedificare "$via" "$basis"; then
+    # fontes clausurae: solum si programma capita citata includit
+    # (programma libc solius aedilem non poscit)
+    fontes_clausurae=""
+    RADICES_C89=()
+    RADICES_CL=""
+    if grep -a -q '^#include "' "$via"; then
+        # radices inclusionum ex aedilis.stml (fons unus domus), non
+        # manu scriptae
+        vexilla_radices "" 2> /dev/null
+        RADICES_CL="${RADICES_C89[*]/#-I//I}"
+        if [ ! -x "$AEDILIS" ]; then
+            printf '%-58s NATIVUM NON AEDIFICATUM (%s deest)\n' "$via" "$AEDILIS"
+            imparia=$((imparia + 1))
+            continue
+        fi
+        fontes_clausurae="$("$AEDILIS" "$via" --varians "$VARIANS" --partes \
+            2> "$basis.clausura.err" | tr -d '\r' | grep -a '^O' | cut -f2 | tr '\n' ' ')"
+    fi
+    if ! nativum_aedificare "$via" "$basis" "$fontes_clausurae"; then
         printf '%-58s NATIVUM NON AEDIFICATUM (%s)\n' "$via" \
             "$(grep -a -m1 -E 'error' "$basis.aed.txt" | tr -d '\r' | cut -c1-90)"
         imparia=$((imparia + 1))

@@ -543,6 +543,65 @@ _mundum_totum_demittere (
     redde VERUM;
 }
 
+/* PROLES sine -plagulae (M6 2b.1): clausura PROGRAMMATIS ipsius -
+ * quae capita domus includit, eorum corpora (varians hospitis) per
+ * bibliothecas derivantur et demittuntur. Programma sine inclusione
+ * citata (libc sola) resolutorem non vocat. Clausura quae derivari
+ * nequit (caput nusquam, fons venditus, .m sola, fons nimius):
+ * FALSUM cum versu 'ONUS RECUSATUM (causa)' - programma non currit.
+ * Via programmatis extra arborem licet (textus eius legitur). */
+hic_manens b32
+_clausuram_programmatis_demittere (
+    constans SilvaContextus* ctx,
+         constans character* via)
+{
+          Piscina* temporaria;
+     Bibliothecae* b;
+           chorda  causa;
+           chorda  textus;
+              Xar* viae;
+             long  mensura = 0L;
+        character* fons;
+
+    temporaria = piscina_generare_dynamicum("interpretare_clausura",
+        1048576);
+    si (temporaria == NIHIL)
+    {
+        redde FALSUM;
+    }
+    fons = _systema_legere(temporaria, via, &mensura);
+    si (fons == NIHIL)
+    {
+        /* plagula illegibilis: demissio eam iam nominavit */
+        piscina_destruere(temporaria);
+        redde VERUM;
+    }
+    fons[mensura] = '\0';
+    si (strstr(fons, "#include \"") == NIHIL)
+    {
+        piscina_destruere(temporaria);
+        redde VERUM;
+    }
+    causa.datum     = NIHIL;
+    causa.mensura   = ZEPHYRUM;
+    textus.datum    = (i8*)fons;
+    textus.mensura  = (i32)mensura;
+    b               = bibliothecae_creare(temporaria, ".", &causa);
+    viae = (b != NIHIL)
+        ? bibliothecae_ex_textu(b, textus, temporaria, &causa)
+        : NIHIL;
+    si (viae == NIHIL)
+    {
+        fprintf(stderr, "%-44s ONUS RECUSATUM (%.*s)\n", via,
+            (int)causa.mensura, (constans character*)causa.datum);
+        piscina_destruere(temporaria);
+        redde FALSUM;
+    }
+    _vias_demittere(ctx, viae);
+    piscina_destruere(temporaria);
+    redde VERUM;
+}
+
 hic_manens vacuum
 _bibliothecam_demittere (
     constans SilvaContextus* ctx)
@@ -749,6 +808,7 @@ _cursum_parentis (
        long ruinae        = 0L;
        long tempora       = 0L;
        long nexus_fracti  = 0L;
+       long onera         = 0L;
         i32 i;
 
     si (piscina == NIHIL)
@@ -808,6 +868,7 @@ _cursum_parentis (
                     casus 42: decipulae++; frange;
                     casus 43: vitia++; frange;
                     casus 44: nexus_fracti++; frange;
+                    casus 45: onera++; frange;
                     ordinarius:
                         fprintf(stderr, "%-44s RUINA (codex prolis"
                             " %lu)\n", viae[i],
@@ -820,10 +881,10 @@ _cursum_parentis (
     }
     fprintf(stderr, "\n=== TABULA: %ld praeteritae | %ld exitus"
         " mali | %ld sisterae | %ld decipulae | %ld vitia |"
-        " %ld ruinae | %ld tempora | %ld nexus fracti /"
-        " %ld suites ===\n",
+        " %ld ruinae | %ld tempora | %ld onera recusata |"
+        " %ld nexus fracti / %ld suites ===\n",
         praeteritae, exitus_mali, sisterae, decipulae, vitia, ruinae,
-        tempora, nexus_fracti, (long)numerus);
+        tempora, onera, nexus_fracti, (long)numerus);
     piscina_destruere(piscina);
     redde (praeteritae == (long)numerus) ? ZEPHYRUM : I;
 }
@@ -1299,6 +1360,12 @@ principale (
         si (numerus_quaesitarum > ZEPHYRUM)
         {
             _bibliothecam_demittere(ctx);
+        }
+        alioquin si (   via_infantis != NIHIL
+                     && !_clausuram_programmatis_demittere(ctx,
+                            via_infantis))
+        {
+            redde 45;
         }
     }
     alioquin si (numerus_quaesitarum == ZEPHYRUM)

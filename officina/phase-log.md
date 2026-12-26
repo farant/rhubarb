@@ -8762,3 +8762,37 @@ copied over uncommitted, run, and the checkout restored. The machine
 sleeps in the middle of long runs; ssh needs a keep-alive and the
 run a second try. The port session's checkouts there were not
 touched.
+
+## 2026-12-26 - M6 2b.1: a program's closure loads on Windows
+
+INTENTIO: plan officina-m6-plan-2b.md Task 1 (decision B3): the
+child of `interpretare -cursus` loads the house libraries its
+program includes, on every host; the script dropped from II.8 runs
+on Windows equal to native. Header text agreed with Fran: automatic
+closure when `-plagulae` is absent, the variant by host, a closure
+that cannot load refuses the program by name, tests first.
+
+RELATIO: done.
+- Measured first: the mechanism mostly existed. `-plagulae` already
+  made the child load named lib/ files; with it whole credo suites
+  pass through this tool on the Mac, and a script calling piscina
+  and chorda passed on Windows. `bin/aedilis.exe --partes` resolves
+  the closure there. Missing: the automatic step, and the loader
+  always asked for the "posix" variant.
+- Built: `_clausuram_programmatis_demittere` in interpretare.c;
+  `bibliothecae_variantem_ponere` and a host default in
+  bibliothecae; table line `ONUS RECUSATUM (<causa>)` with its own
+  count. Details in the two worklogs.
+- Tests, red first: probatio_officina_proles "bibliothecae domus"
+  and "onus recusatum" (8 checks red on the Mac before the change);
+  probatio_officina_bibliothecae "varians windows" (a plant: 5 of
+  10 red). The suite's older sections pin "posix".
+- The comparison list has a 21st program,
+  fixa/scripta/bibliothecae_domus.c (piscina and chorda, no system
+  call beyond printf). `scripta_paria.sh` builds a program that has
+  quoted includes natively with its closure sources from
+  `bin/aedilis --partes`.
+- Found on Windows: two suites went red when the variant changed
+  (bibliothecae, sessio); both asserted the posix variant. Fixed in
+  the tests, not by keeping the old variant.
+- No Win32 built-in was needed, as the plan expected.

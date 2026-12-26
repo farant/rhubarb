@@ -7,10 +7,16 @@
 # Electio (mensa in Mac, 102 candidata: tria scripta ad hoc scripta et
 # omnia knotapel/demo_*/main.c quae capita ISO sola includunt):
 # quae intra 60 s interpretata finiunt et octetim paria sunt, hic
-# stant; cetera EXCLUSA cum causa. Bibliothecas domus nullum vocat
-# (in Windows nondum interpretantur - decretum A).
+# stant; cetera EXCLUSA cum causa. Illa bibliothecas domus non vocant.
+#
+# M6 2b.1: scriptum quod BIBLIOTHECAS DOMUS vocat hic stare potest -
+# 'interpretare -cursus' clausuram programmatis sponte onerat, et
+# latus nativum cum fontibus clausurae (bin/aedilis --partes)
+# aedificatur. In Windows solae bibliothecae sine vocatione
+# systematis adhuc currunt (piscina, chorda).
 
 # ---- scripta ad hoc scripta ----
+officina/probationes/fixa/scripta/bibliothecae_domus.c
 officina/probationes/fixa/scripta/magnitudines_hospitis.c
 officina/probationes/fixa/scripta/plagula_circuitus.c
 officina/probationes/fixa/scripta/textus_ordinatus.c

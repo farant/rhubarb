@@ -279,6 +279,15 @@ When narrowing scope: name the deferred use case and the path back.
   - credo tag `nativum` on a section = needs a native backend on
     this host; off arm64 the runner omits it and COUNTS it
     (`N praeteritae, M fractae, K omissae`).
+  - house libraries under `-cursus` (M6 2b.1): the child loads the
+    closure of the program's own quoted includes (bibliothecae, the
+    host's variant: `_windows.c` on Windows, `_posix.c` elsewhere;
+    `bibliothecae_variantem_ponere` pins one for a test). A closure
+    that cannot load = `ONUS RECUSATUM (<causa>)`. `-plagulae a,b`
+    still names lib/ files by hand and skips the resolver. On
+    Windows only libraries with no system call run so far (piscina,
+    chorda); the rest wait for `windows.h` (plan
+    project-specs/officina-m6-plan-2b.md).
   - headers by bare name (M6 II.9): `interpretare` supplies headers
     by bare file name, first seen wins; it walks include/ first, then
     the tree in the host's directory order. cursor.c still walks the
