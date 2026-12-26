@@ -1,0 +1,47 @@
+<interrogationes unitas="aura">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the weather library do and what does it leave to me?
+    <responsum symbolum="aura_effectus">It holds the state of the
+      sky as four numbers (cloud cover, precipitation, ground
+      wetness, wind factor) that drift toward the targets of a named
+      kind. It draws nothing and plays nothing. Each frame call
+      aura_gradi, then aura_effectus, and apply the factors to your
+      own sun, sky light, fog, wind and particles.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I pick the weather for a place and a time?
+    <responsum symbolum="aura_genus_partis">Call aura_genus_partis
+      with the world seed, the season (0 spring .. 3 winter), how wet
+      the place is (0 .. 1), the day number and the part of the day
+      (0 .. AURA_PARTES_DIEI - 1). It is a pure function: the same
+      inputs always give the same kind. Pass the result to
+      aura_metam_ponere when it differs from aura.genus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I force one kind of weather at once?
+    <responsum symbolum="aura_initiare">aura_initiare sets the state
+      straight to the kind's targets with no transition (the walker's
+      -aura option). aura_metam_ponere only sets the target and the
+      state follows over a minute or two.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does it not rain as soon as I set rain?
+    <responsum symbolum="aura_gradi">Rain waits until cloud cover
+      has passed 0.6, so a change reads as clouds first and rain
+      second. Likewise snow after rain waits until the rain has
+      stopped: the two never fall together.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>is falling snow the same as snow on the ground?
+    <responsum symbolum="AuraEffectus">No. AuraEffectus.nix is snow
+      FALLING now. Snow lying on the ground is a matter of the season
+      and belongs to the caller. Snow also leaves the wetness at
+      zero; only rain wets the ground.</responsum>
+  </interrogatio>
+
+</interrogationes>

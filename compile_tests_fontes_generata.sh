@@ -54,6 +54,7 @@ declare -a SOURCE_FILES=(
     "lib/arx_caeli.c"
     "lib/atomus.c"
     "lib/atrium.c"
+    "lib/aura.c"
     "lib/auris.c"
     "lib/auris_pictura.c"
     "lib/auris_relatio.c"

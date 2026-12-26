@@ -12,7 +12,7 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-operarii N] [-oves N] [-acies N] [-pulvis 0|1]
- *              [-cadentia 0|1]
+ *              [-cadentia 0|1] [-aura 0..4]
  *              [-castellum SEMEN [-castelli-genus 0..4]
  *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]
  *               [-castelli-textura 0|1]]
@@ -94,6 +94,12 @@
  * -cadentia N    RES CADENTES: I (ordinarium) nix hieme cadit et
  *                folia autumno ex arboribus latifoliis; in arca
  *                circa personam vivunt et eam sequuntur; 0 nullae.
+ * -aura N        AURA COACTA (terra infinita): 0 serena, I nubila,
+ *                II pluvia, III imber, IV nix; statim plena et non
+ *                mutatur. Sine optione aura ex semine, tempore anni
+ *                et parte diei eligitur et lente mutatur: solem
+ *                obscurat, caelum et nebulam griseat, ventum auget;
+ *                nix cadit solum cum ningit.
  * -acies N       ACIES VISUS (pictor lucis): 0 nulla; I res procul
  *                hebetantur; II fascia media picturae sola acuta
  *                ("tilt-shift"); III (ordinarium) acies tenuis
@@ -208,6 +214,7 @@
 #include "grex.h"
 #include "castella_herbae.h"
 #include "particulae.h"
+#include "aura.h"
 #include "statua_structor.h"
 #include "mundus.h"
 #include "castella_situs.h"
@@ -285,6 +292,9 @@
 #define CADENS_NIX           ZEPHYRUM
 #define CADENS_FOLIUM        I
 #define NIVIS_NUMERUS        1800
+/* quam umidus locus sit (aura): terra nondum loca umida et arida
+ * distinguit, ergo ubique medius */
+#define LOCUS_UMIDUS         0.5f
 #define CADENTIUM_ARCA       26.0f
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
@@ -355,6 +365,8 @@ nomen structura {
                                      * sub pedibus */
                    s64 cadentia;    /* -cadentia: 0 nullae, I nix et
                                      * folia cadunt */
+                   s64 aura;        /* -aura: genus coactum; -I ex
+                                     * semine */
                    s64 longinqua;   /* -longinqua: radius terrae
                                      * longinquae; 0 nulla */
                    s64 gramen;      /* -gramen: radius in tesseris,
@@ -514,6 +526,11 @@ nomen structura {
      StereometriaMatrix* cadentium_matrices[CADENTIA_GENERA];
                    Sors  cadentium_sors;
                     b32  nix_cadit;          /* quadro priore */
+                   Aura  aura;               /* status caeli */
+                    b32  aura_valet;         /* terra infinita */
+                    b32  aura_coacta;        /* -aura: non mutatur */
+                    i32  aurae_semen;
+                    f32  ventus_basis;       /* ventus sine aura */
                  Statua* nivis_statua;       /* color mutatur */
                     f32  foliorum_debitum;   /* temptamina debita */
                     i32  cadentium_picta;    /* quadro ultimo */
@@ -673,7 +690,8 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
-        "                 [-pulvis 0|1] [-cadentia 0|1]\n"
+        "                 [-pulvis 0|1] [-cadentia 0|1]"
+        " [-aura 0..4]\n"
         "                 [-castellum SEMEN [-castelli-genus 0..4]\n"
         "                  [-castelli-aetas 0..16]"
         " [-castelli-lapis 0..2]\n"
@@ -2907,6 +2925,122 @@ _nix_adest (
               && !cursus->scaena && cursus->tempus_anni == III);
 }
 
+/* nix CADIT: in terra infinita solum cum aura ningit; alibi ubi nix
+ * adest */
+interior f32
+_nix_cadens (
+    constans Cursus* cursus)
+{
+    si (cursus->aura_valet)
+    {
+        f32 vis = aura_effectus(&cursus->aura).nix / 0.6f;
+
+        redde vis > 1.0f ? 1.0f : vis;
+    }
+    redde _nix_adest(cursus) ? 1.0f : 0.0f;
+}
+
+/* quae pars diei nunc est (aura per partem manet) */
+interior i32
+_aurae_pars (
+    constans Cursus* cursus)
+{
+    i32 pars = (i32)(cursus->hora * (f32)AURA_PARTES_DIEI / 24.0f);
+
+    redde pars >= AURA_PARTES_DIEI ? AURA_PARTES_DIEI - I : pars;
+}
+
+/* quoque quadro: aura terrae infinitae. Genus ex semine, tempore
+ * anni, die et parte diei (nisi coacta); status lente sequitur;
+ * ventus cursus ex vento basis et factore aurae */
+interior vacuum
+_auram_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    b32 valet = cursus->tesserae != NIHIL && !cursus->scaena;
+
+    si (!valet)
+    {
+        cursus->aura_valet  = FALSUM;
+        cursus->ventus      = cursus->ventus_basis;
+        redde;
+    }
+    si (!cursus->aura_coacta)
+    {
+        s32 genus = aura_genus_partis(cursus->aurae_semen,
+            (s32)cursus->tempus_anni, LOCUS_UMIDUS,
+            cursus->dies_acti, _aurae_pars(cursus));
+
+        si (!cursus->aura_valet)
+        {
+            /* initium: aura diei statim plena */
+            aura_initiare(&cursus->aura, genus);
+        }
+        alioquin si (genus != cursus->aura.genus)
+        {
+            aura_metam_ponere(&cursus->aura, genus);
+        }
+        aura_gradi(&cursus->aura, (f32)ms / 1000.0f);
+    }
+    cursus->aura_valet  = VERUM;
+    cursus->ventus      = cursus->ventus_basis
+        * aura_effectus(&cursus->aura).ventus;
+}
+
+/* color ad griseum claritatis suae, parte data */
+interior vacuum
+_colorem_hebetare (
+    f32* color,
+    f32  pars)
+{
+    f32 g = 0.30f * color[ZEPHYRUM] + 0.59f * color[I]
+        + 0.11f * color[II];
+    i32 k;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        color[k] += (g - color[k]) * pars;
+    }
+}
+
+/* aura in lucem quadri: sol et lux caeli obscurantur, caelum pictum
+ * et nebula griseantur et aequantur, nebula densatur, discus et
+ * stellae teguntur */
+interior vacuum
+_auram_in_lucem (
+     constans Cursus* cursus,
+    StatuaPictrixLux* lux)
+{
+    AuraEffectus e;
+             i32 k;
+
+    si (!cursus->aura_valet)
+    {
+        redde;
+    }
+    e = aura_effectus(&cursus->aura);
+    _colorem_hebetare(lux->zenith, 0.85f * e.griseum);
+    _colorem_hebetare(lux->horizon, 0.85f * e.griseum);
+    _colorem_hebetare(lux->nebula, 0.85f * e.griseum);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        lux->sol[k]     *= e.sol;
+        lux->caelum[k]  *= e.caelum;
+        lux->humus[k]   *= e.caelum;
+        /* caelum tectum aequale est: zenith ad horizontem */
+        lux->zenith[k]  += (lux->horizon[k] - lux->zenith[k])
+            * 0.7f * e.griseum;
+        lux->zenith[k]   *= e.pictum;
+        lux->horizon[k]  *= e.pictum;
+        lux->nebula[k]   *= e.pictum;
+        lux->discus[k]   *= e.discus;
+    }
+    lux->nebulae_densitas  *= e.nebula;
+    lux->stellae           *= e.discus;
+    lux->via_lactea        *= e.discus;
+}
+
 /* genus pulveris sub persona: nix si scaena nivalis, aqua si pedes
  * sub aqua, aliter color soli proximus */
 interior s32
@@ -3393,6 +3527,7 @@ _cadentia_curare (
                              f32  dt  = (f32)ms / 1000.0f;
                              f32  ventus[II];
                              b32  nix;
+                             i32  nivis;
 
     si (!cursus->cadentia)
     {
@@ -3407,7 +3542,9 @@ _cadentia_curare (
         redde particulae_numerus(cursus->cadentia) > ZEPHYRUM;
     }
     particulae_centrum_ponere(cursus->cadentia, q->x, q->z);
-    nix = _nix_adest(cursus);
+    /* numerus floccorum vim nivis sequitur: nix incipiens rara */
+    nivis  = (i32)((f32)NIVIS_NUMERUS * _nix_cadens(cursus));
+    nix    = nivis > XX;
     si (nix)
     {
         ParticulaeRecepta r = _nivis_receptum();
@@ -3419,16 +3556,16 @@ _cadentia_curare (
             r.vita_minima    = 1.0f;
             r.spatium_altum  = 18.0f;
             (vacuum)particulae_emittere(cursus->cadentia, &r, q->x,
-                q->y - 4.0f, q->z, NIVIS_NUMERUS, NIHIL);
+                q->y - 4.0f, q->z, nivis, NIHIL);
         }
         alioquin
         {
             i32 vivae = particulae_numerus_generis(cursus->cadentia,
                 CADENS_NIX);
 
-            si (vivae < NIVIS_NUMERUS)
+            si (vivae < nivis)
             {
-                i32 numerus = NIVIS_NUMERUS - vivae;
+                i32 numerus = nivis - vivae;
 
                 (vacuum)particulae_emittere(cursus->cadentia, &r,
                     q->x, q->y + 12.0f, q->z,
@@ -5736,6 +5873,18 @@ _terrenum_notare (
         (insignatus longus)cursus->ms_tesserae_maximum);
     _notare(cursus, linea);
     imprimere("ambulator: %s\n", linea);
+    si (cursus->aura_valet)
+    {
+        imprimere("ambulator: aura: %s (%s), nubes %.2f,"
+            " praecipitatio %.2f%s, umor %.2f, ventus x %.2f\n",
+            aura_generis_titulus(cursus->aura.genus),
+            cursus->aura_coacta ? "coacta" : "ex semine",
+            (duplex)cursus->aura.status.nubes,
+            (duplex)cursus->aura.status.praecipitatio,
+            cursus->aura.nivalis ? " (nix)" : "",
+            (duplex)cursus->aura.status.umor,
+            (duplex)cursus->aura.status.ventus);
+    }
     si (cursus->cadentia)
     {
         imprimere("ambulator: cadentia: nix %u, folia %u, picta"
@@ -6040,6 +6189,7 @@ _scaenam_pingere (
             lux                = dies.lux;
             scaena.oculus.lux  = dies.ad_lucem;
         }
+        _auram_in_lucem(cursus, &lux);
         si (cursus->sine_nitore)
         {
             lux.nitor = 0.0f;
@@ -6550,8 +6700,14 @@ _vivere (
         redde FALSUM;
     }
     _limen_spirare(cursus);
-    cursus->acies            = (i32)optiones->acies;
-    cursus->ventus           = (f32)optiones->ventus / 100.0f;
+    cursus->acies         = (i32)optiones->acies;
+    cursus->ventus        = (f32)optiones->ventus / 100.0f;
+    cursus->ventus_basis  = cursus->ventus;
+    cursus->aura_coacta   = optiones->aura >= ZEPHYRUM;
+    cursus->aurae_semen      = optiones->terrenum >= ZEPHYRUM
+        ? (i32)optiones->terrenum : ZEPHYRUM;
+    aura_initiare(&cursus->aura, cursus->aura_coacta
+        ? (s32)optiones->aura : AURA_SERENA);
     cursus->lactea           = (f32)optiones->lactea / 100.0f;
     cursus->suspicere        = (f32)optiones->suspicere;
     cursus->specula          = (f32)optiones->specula;
@@ -6663,6 +6819,7 @@ _vivere (
         eventa = _tempus_curare(cursus, nunc - prius) || eventa;
         eventa = _oves_curare(cursus, nunc - prius) || eventa;
         eventa = _pulverem_curare(cursus, nunc - prius) || eventa;
+        _auram_curare(cursus, nunc - prius);
         eventa = _cadentia_curare(cursus, nunc - prius) || eventa;
         _sonum_curare(cursus, nunc - prius);
         prius   = nunc;
@@ -6829,6 +6986,7 @@ _optiones_legere (
     optiones->oves                = I;
     optiones->pulvis              = I;
     optiones->cadentia            = I;
+    optiones->aura                = -I;
     optiones->castellum           = -I;
     optiones->castelli_genus      = -I;
     optiones->castelli_aetas      = X;
@@ -7070,6 +7228,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->pulvis);
+        }
+        alioquin si (strcmp(argv[k], "-aura") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, AURA_GENERA - I,
+                &optiones->aura);
         }
         alioquin si (strcmp(argv[k], "-cadentia") == ZEPHYRUM)
         {

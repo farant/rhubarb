@@ -916,3 +916,21 @@ the tree's scale), not read from the tree shape.
 
 Seen in stills only. Snow in a clear sunny sky looks odd; that is
 for the weather step. Leaves are small and easy to miss in a still.
+
+## 2026-12-25 - walker: weather (aura) step 1
+
+The walker now keeps an `Aura` for the endless ground (not for scenes
+or the interior). Each frame `_auram_curare` picks the kind from seed,
+season, days passed in the season and the part of the day, steps the
+state, and scales the walker's wind. `_auram_in_lucem` applies it to
+the frame's light: sun and sky light factors, sky and fog colours
+pulled toward grey and levelled (zenith toward horizon), fog density,
+sun disc and stars hidden. Snow particles now fall only while the
+weather is snowing, and their count follows its strength. `-aura 0..4`
+forces a kind; the exit report prints an "aura:" line.
+
+The place wetness passed to the picker is a constant 0.5: terrain has
+no wetness per place yet. Clouds are not drawn; an overcast sky is a
+grey gradient. With the clock stopped (`-hora` alone) the day number
+never advances, so the weather is that of day 0 for that part of the
+day.

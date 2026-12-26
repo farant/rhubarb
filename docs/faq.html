@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2060 questions in 484 units · quomodo 1093 · quid 296 · possumne 386 · cur 285</p>
+<p class="nota">2065 questions in 485 units · quomodo 1095 · quid 298 · possumne 386 · cur 286</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -55,6 +55,7 @@
 <li><a href="#arx_caeli">arx_caeli</a> <span class="nota">2</span></li>
 <li><a href="#atomus">atomus</a> <span class="nota">2</span></li>
 <li><a href="#atrium">atrium</a> <span class="nota">4</span></li>
+<li><a href="#aura">aura</a> <span class="nota">5</span></li>
 <li><a href="#auris">auris</a> <span class="nota">4</span></li>
 <li><a href="#auris_pictura">auris_pictura</a> <span class="nota">2</span></li>
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
@@ -965,6 +966,21 @@
 <div class="responsum">Call atrium_iniectionem_ponere(atrium, javascript). The script runs once the page announces it is ready, and again after every reload (for example when the web process died and atrium reloaded it). The page must post the bare string paratus to the internuntius message handler, or the injection never runs and nothing complains. Order does not matter: set after the page is ready, it runs at once. The chorda is copied into atrium's piscina. atrium_gressus returns AtriumActum flags (PARATA, RPC, INTERITUS, VISIO) if you want to know what happened that tick.<br><span class="nota">symbolum <code>atrium_iniectionem_ponere</code> <code>atrium_nuntium_discernere</code> · via <a href="../include/atrium.h"><code>include/atrium.h</code></a></span></div></li>
 <li id="atrium-4"><span class="status">possumne</span>can I see raw window events myself when using atrium?
 <div class="responsum">Yes, through the eventor field of AtriumConfiguratio (a function taking datum and the Eventus) with datum passed back to it. The event pump lives inside atrium_gressus, so this callback is the only way to reach raw events. The speculum (Cmd+Shift+D) sees each event first, and what it takes does not reach you. With eventor NIHIL, events are absorbed.<br><span class="nota">symbolum <code>AtriumEventor</code> <code>AtriumConfiguratio</code> · via <a href="../include/atrium.h"><code>include/atrium.h</code></a></span></div></li>
+</ol>
+
+<h2 id="aura">aura</h2>
+<p class="nota"><a href="../include/aura.h"><code>include/aura.h</code></a> · <a href="../lib/aura.interrogationes.stml"><code>lib/aura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aura-1"><span class="status">quid</span>what does the weather library do and what does it leave to me?
+<div class="responsum">It holds the state of the sky as four numbers (cloud cover, precipitation, ground wetness, wind factor) that drift toward the targets of a named kind. It draws nothing and plays nothing. Each frame call aura_gradi, then aura_effectus, and apply the factors to your own sun, sky light, fog, wind and particles.<br><span class="nota">symbolum <code>aura_effectus</code></span></div></li>
+<li id="aura-2"><span class="status">quomodo</span>how do I pick the weather for a place and a time?
+<div class="responsum">Call aura_genus_partis with the world seed, the season (0 spring .. 3 winter), how wet the place is (0 .. 1), the day number and the part of the day (0 .. AURA_PARTES_DIEI - 1). It is a pure function: the same inputs always give the same kind. Pass the result to aura_metam_ponere when it differs from aura.genus.<br><span class="nota">symbolum <code>aura_genus_partis</code></span></div></li>
+<li id="aura-3"><span class="status">quomodo</span>how do I force one kind of weather at once?
+<div class="responsum">aura_initiare sets the state straight to the kind's targets with no transition (the walker's -aura option). aura_metam_ponere only sets the target and the state follows over a minute or two.<br><span class="nota">symbolum <code>aura_initiare</code></span></div></li>
+<li id="aura-4"><span class="status">cur</span>why does it not rain as soon as I set rain?
+<div class="responsum">Rain waits until cloud cover has passed 0.6, so a change reads as clouds first and rain second. Likewise snow after rain waits until the rain has stopped: the two never fall together.<br><span class="nota">symbolum <code>aura_gradi</code></span></div></li>
+<li id="aura-5"><span class="status">quid</span>is falling snow the same as snow on the ground?
+<div class="responsum">No. AuraEffectus.nix is snow FALLING now. Snow lying on the ground is a matter of the season and belongs to the caller. Snow also leaves the wetness at zero; only rain wets the ground.<br><span class="nota">symbolum <code>AuraEffectus</code></span></div></li>
 </ol>
 
 <h2 id="auris">auris</h2>
