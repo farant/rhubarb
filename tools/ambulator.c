@@ -7619,25 +7619,13 @@ _fenestram_aperire (
     redde fenestra_creare(piscina, &configuratio);
 }
 
+/* tabula pixelorum et ludus ipse */
 interior b32
-_vivere (
+_tabulam_parare (
                Cursus* cursus,
+             Fenestra* fenestra,
     constans Optiones* optiones)
 {
-         Fenestra* fenestra;
-    ModeramenFons* fons;
-              s64  ms;
-              b32  eventa = FALSUM;
-
-    fenestra = _fenestram_aperire(cursus->piscina,
-        optiones->in_fenestra, cursus->tempus.passus.activus,
-        optiones->occulta_latitudo > ZEPHYRUM);
-    si (!fenestra)
-    {
-        fprintf(stderr, "ambulator: fenestra aperiri non potest\n");
-        redde FALSUM;
-    }
-    fenestra_perscrutari_eventus(fenestra);
     /* -occulta: tabula proportionem PICTURAE habet, non fenestrae */
     cursus->tabula = optiones->occulta_latitudo > ZEPHYRUM
         ? tabula_pixelorum_creare_nuda(cursus->piscina,
@@ -7650,12 +7638,15 @@ _vivere (
     {
         _limen_parare(cursus, fenestra, optiones);
     }
-    si (!cursus->tabula || !_aedificare(cursus))
-    {
-        fenestra_destruere(fenestra);
-        redde FALSUM;
-    }
-    _limen_spirare(cursus);
+    redde cursus->tabula && _aedificare(cursus);
+}
+
+/* mores ex optionibus: aura, ventus, umbrae, hora */
+interior vacuum
+_mores_ponere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
     cursus->acies         = (i32)optiones->acies;
     cursus->ventus        = (f32)optiones->ventus / 100.0f;
     cursus->ventus_basis  = cursus->ventus;
@@ -7688,12 +7679,19 @@ _vivere (
             : 9.0f);
         cursus->dies_secundae  = (f32)optiones->dies;
     }
+}
+
+/* solum generatum, oculus, scaena probationis, visus liber */
+interior b32
+_mundum_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
     si (   optiones->terrenum >= ZEPHYRUM
         && !_terrenum_parare(cursus, optiones))
     {
         fprintf(stderr, "ambulator: solum generatum parari non"
             " potest\n");
-        fenestra_destruere(fenestra);
         redde FALSUM;
     }
     si (   optiones->gyrus      >= ZEPHYRUM
@@ -7712,7 +7710,6 @@ _vivere (
     {
         fprintf(stderr, "ambulator: scaena probationis parari non"
             " potest\n");
-        fenestra_destruere(fenestra);
         redde FALSUM;
     }
     /* terra infinita visu libero (picto per machinam) incipit: bulla X
@@ -7737,39 +7734,67 @@ _vivere (
                 _nunc(cursus));
         }
     }
-    si (!optiones->sine_machina)
-    {
-        /* NIHIL: platforma sine pictrice; via vetus manet */
-        PictrixOptiones pictricis;
+    redde VERUM;
+}
 
-        memset(&pictricis, ZEPHYRUM, magnitudo(pictricis));
-        pictricis.latitudo = (i32)optiones->occulta_latitudo;
-        pictricis.altitudo = (i32)optiones->occulta_altitudo;
-        cursus->pictrix = pictrix_creare(cursus->piscina, fenestra,
-            &pictricis);
-        si (!cursus->pictrix && optiones->occulta_latitudo > ZEPHYRUM)
-        {
-            fprintf(stderr, "ambulator: -occulta pictricem poscit,"
-                " quae hic creari non potest\n");
-            fenestra_destruere(fenestra);
-            redde FALSUM;
-        }
-        cursus->sp = cursus->pictrix ? statua_pictrix_creare(
-            cursus->piscina, cursus->pictrix, PICTIONES_MAXIMAE)
-            : NIHIL;
-        _pulverem_parare(cursus, optiones);
-        _cadentia_parare(cursus, optiones);
-        _notare(cursus, !cursus->pictrix ? "pictrix: deest"
-            : cursus->sp ? "pictrix: parata"
-            : "pictrix: sine statuis");
-        si (optiones->machina || optiones->machina_plana)
-        {
-            _pictorem_commutare(cursus);
-        }
-        si (optiones->machina_plana && cursus->sp)
-        {
-            _pictorem_commutare(cursus);
-        }
+/* pictrix et quae per eam pinguntur. Pictrix NIHIL: platforma sine
+ * ea; via vetus manet. FALSUM si -occulta eam poscit */
+interior b32
+_pictricem_parare (
+               Cursus* cursus,
+             Fenestra* fenestra,
+    constans Optiones* optiones)
+{
+    PictrixOptiones pictricis;
+
+    memset(&pictricis, ZEPHYRUM, magnitudo(pictricis));
+    pictricis.latitudo = (i32)optiones->occulta_latitudo;
+    pictricis.altitudo = (i32)optiones->occulta_altitudo;
+    cursus->pictrix = pictrix_creare(cursus->piscina, fenestra,
+        &pictricis);
+    si (!cursus->pictrix && optiones->occulta_latitudo > ZEPHYRUM)
+    {
+        fprintf(stderr, "ambulator: -occulta pictricem poscit,"
+            " quae hic creari non potest\n");
+        redde FALSUM;
+    }
+    cursus->sp = cursus->pictrix ? statua_pictrix_creare(
+        cursus->piscina, cursus->pictrix, PICTIONES_MAXIMAE)
+        : NIHIL;
+    _pulverem_parare(cursus, optiones);
+    _cadentia_parare(cursus, optiones);
+    _notare(cursus, !cursus->pictrix ? "pictrix: deest"
+        : cursus->sp ? "pictrix: parata"
+        : "pictrix: sine statuis");
+    si (optiones->machina || optiones->machina_plana)
+    {
+        _pictorem_commutare(cursus);
+    }
+    si (optiones->machina_plana && cursus->sp)
+    {
+        _pictorem_commutare(cursus);
+    }
+    redde VERUM;
+}
+
+/* INITIUM: fenestra iam aperta est */
+interior b32
+_initiare (
+               Cursus* cursus,
+             Fenestra* fenestra,
+    constans Optiones* optiones)
+{
+    si (!_tabulam_parare(cursus, fenestra, optiones))
+    {
+        redde FALSUM;
+    }
+    _limen_spirare(cursus);
+    _mores_ponere(cursus, optiones);
+    si (   !_mundum_parare(cursus, optiones)
+        || (!optiones->sine_machina
+            && !_pictricem_parare(cursus, fenestra, optiones)))
+    {
+        redde FALSUM;
     }
     /* mundus paratus: limen non iam monstratur */
     cursus->limen_fenestra = NIHIL;
@@ -7782,84 +7807,87 @@ _vivere (
     {
         fenestra_occultare_cursorem(fenestra);
     }
-    /* NIHIL: platforma sine fonte; claves manent. Passus fixus
-     * moderamen verum non legit */
-    fons   = cursus->tempus.passus.activus ? NIHIL
-        : moderamen_fons_aperire(&cursus->moderamen,
-              cursus->piscina, FALSUM);
-    si (   optiones->rogationes > ZEPHYRUM
-        && !cursus->tempus.passus.activus)
-    {
-        _rogationes_aperire(cursus);
-    }
-    horologium_ludi_incipere(&cursus->tempus, optiones->secundae);
-    dum (   !cursus->ambulator.exeundum
-         && !horologium_ludi_finitum(&cursus->tempus))
-    {
-        si (cursus->tempus.passus.activus)
-        {
-            /* quadrum quodque pingitur et passum unum addit */
-            _eventa_fixa_tractare(cursus, fenestra);
-            eventa = VERUM;
-        }
-        alioquin
-        {
-            /* eventus expergefacit, sed quadrum suum tempus
-             * exspectat */
-            fenestra_expectare_eventus(fenestra,
-                (Mora)horologium_ludi_mora(&cursus->tempus));
-            eventa = _eventa_tractare(cursus, fenestra) || eventa;
-        }
-        si (!horologium_ludi_quadrum(&cursus->tempus, &ms))
-        {
-            perge;
-        }
-        eventa = _horam_curare(cursus, ms) || eventa;
-        eventa = _tempus_curare(cursus, ms) || eventa;
-        eventa = _oves_curare(cursus, ms) || eventa;
-        eventa = _pulverem_curare(cursus, ms) || eventa;
-        _constitutionem_curare(cursus);
-        _auram_curare(cursus, ms);
-        eventa = _cadentia_curare(cursus, ms) || eventa;
-        _sonum_curare(cursus, ms);
-        si (fons)
-        {
-            moderamen_fons_colligere(fons);
-            _moderamina_haurire(cursus);
-        }
-        si (cursus->fictum.series)
-        {
-            _fictam_agere(cursus);
-            eventa = VERUM;
-        }
-        {
-            b32 structum = _terrenum_curare(cursus);
+    redde VERUM;
+}
 
-            _quietem_numerare(cursus, structum);
-            _saltum_curare(cursus);
-            eventa = structum || eventa;
-        }
-        eventa = _tabellam_curare(cursus) || eventa;
-        _quadrum(cursus, fenestra, eventa);
-        eventa = FALSUM;
-        rogationes_curare(&cursus->rogationes);
-        si (!cursus->pictrix)
-        {
-            _petitioni_respondere(cursus);
-            _capturam_curare(cursus);
-        }
-        alioquin si (captura_petita(&cursus->captura))
-        {
-            /* nihil mutatum, sed imago petita: quadrum denuo */
-            _per_machinam_praesentare(cursus);
-        }
+/* eventus fenestrae, exspectatione inclusa. Redde: aliquid evenit */
+interior b32
+_eventa_curare (
+      Cursus* cursus,
+    Fenestra* fenestra)
+{
+    si (cursus->tempus.passus.activus)
+    {
+        /* quadrum quodque pingitur et passum unum addit */
+        _eventa_fixa_tractare(cursus, fenestra);
+        redde VERUM;
     }
+    /* eventus expergefacit, sed quadrum suum tempus
+     * exspectat */
+    fenestra_expectare_eventus(fenestra,
+        (Mora)horologium_ludi_mora(&cursus->tempus));
+    redde _eventa_tractare(cursus, fenestra);
+}
+
+/* GRADUS: ludus per @ms promovetur, nihil pingitur. @fons NIHIL:
+ * sine moderamine. Redde: aliquid mutatum est */
+interior b32
+_gradum_facere (
+           Cursus* cursus,
+    ModeramenFons* fons,
+              s64  ms)
+{
+    b32 eventa;
+    b32 structum;
+
+    eventa = _horam_curare(cursus, ms);
+    eventa = _tempus_curare(cursus, ms) || eventa;
+    eventa = _oves_curare(cursus, ms) || eventa;
+    eventa = _pulverem_curare(cursus, ms) || eventa;
+    _constitutionem_curare(cursus);
+    _auram_curare(cursus, ms);
+    eventa = _cadentia_curare(cursus, ms) || eventa;
+    _sonum_curare(cursus, ms);
     si (fons)
     {
-        moderamen_fons_claudere(fons);
+        moderamen_fons_colligere(fons);
         _moderamina_haurire(cursus);
     }
-    rogationes_claudere(&cursus->rogationes);
+    si (cursus->fictum.series)
+    {
+        _fictam_agere(cursus);
+        eventa = VERUM;
+    }
+    structum = _terrenum_curare(cursus);
+    _quietem_numerare(cursus, structum);
+    _saltum_curare(cursus);
+    eventa = structum || eventa;
+    redde _tabellam_curare(cursus) || eventa;
+}
+
+/* imagines petitae quas quadrum ipsum non reddidit */
+interior vacuum
+_petita_curare (
+    Cursus* cursus)
+{
+    si (!cursus->pictrix)
+    {
+        _petitioni_respondere(cursus);
+        _capturam_curare(cursus);
+    }
+    alioquin si (captura_petita(&cursus->captura))
+    {
+        /* nihil mutatum, sed imago petita: quadrum denuo */
+        _per_machinam_praesentare(cursus);
+    }
+}
+
+/* FINIS: imago ultima, mensurae, omnia praeter fenestram solvuntur */
+interior vacuum
+_finire (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
     si (cursus->pictrix)
     {
         i32 relictae;
@@ -7902,6 +7930,64 @@ _vivere (
         cursus->scaena           = NIHIL;
     }
     _sonum_claudere(cursus);
+}
+
+interior b32
+_vivere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+         Fenestra* fenestra;
+    ModeramenFons* fons;
+              s64  ms;
+              b32  eventa = FALSUM;
+
+    fenestra = _fenestram_aperire(cursus->piscina,
+        optiones->in_fenestra, cursus->tempus.passus.activus,
+        optiones->occulta_latitudo > ZEPHYRUM);
+    si (!fenestra)
+    {
+        fprintf(stderr, "ambulator: fenestra aperiri non potest\n");
+        redde FALSUM;
+    }
+    fenestra_perscrutari_eventus(fenestra);
+    si (!_initiare(cursus, fenestra, optiones))
+    {
+        fenestra_destruere(fenestra);
+        redde FALSUM;
+    }
+    /* NIHIL: platforma sine fonte; claves manent. Passus fixus
+     * moderamen verum non legit */
+    fons = cursus->tempus.passus.activus ? NIHIL
+        : moderamen_fons_aperire(&cursus->moderamen,
+              cursus->piscina, FALSUM);
+    si (   optiones->rogationes > ZEPHYRUM
+        && !cursus->tempus.passus.activus)
+    {
+        _rogationes_aperire(cursus);
+    }
+    horologium_ludi_incipere(&cursus->tempus, optiones->secundae);
+    dum (   !cursus->ambulator.exeundum
+         && !horologium_ludi_finitum(&cursus->tempus))
+    {
+        eventa = _eventa_curare(cursus, fenestra) || eventa;
+        si (!horologium_ludi_quadrum(&cursus->tempus, &ms))
+        {
+            perge;
+        }
+        eventa = _gradum_facere(cursus, fons, ms) || eventa;
+        _quadrum(cursus, fenestra, eventa);
+        eventa = FALSUM;
+        rogationes_curare(&cursus->rogationes);
+        _petita_curare(cursus);
+    }
+    si (fons)
+    {
+        moderamen_fons_claudere(fons);
+        _moderamina_haurire(cursus);
+    }
+    rogationes_claudere(&cursus->rogationes);
+    _finire(cursus, optiones);
     fenestra_destruere(fenestra);
     redde VERUM;
 }
