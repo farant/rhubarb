@@ -1001,7 +1001,40 @@ _sectio_rimae (
         CREDO_NECESSE_NON_NIHIL(rectus);
         statua = _statua(c->piscina, rectus, ZEPHYRUM, &summa);
         CREDO_NECESSE_NON_NIHIL(statua);
-        CREDO_AEQUALIS_I32(summa.facies, 2598);
+        /* 2598 ante angulos iunctos: initia segmentorum in angulis
+         * nunc quoque clauduntur */
+        CREDO_AEQUALIS_I32(summa.facies, 2667);
+
+        CREDO_GRADUS("anguli viae: strata in bisectrice congruunt");
+        {
+            /* quadratum dimidii XII: facies interior muri in angulo
+             * ad (a, a) stare debet (a = XII minus crassitudo), non
+             * ad (XII, a) nec (a, XII) ubi finis quadratus staret */
+            f64 a = 12.0 - rectus->via->segmenta[ZEPHYRUM].crassitudo;
+            i32 iuncti = ZEPHYRUM;
+            i32 quadrati = ZEPHYRUM;
+            i32 i;
+
+            per (i = ZEPHYRUM; i < statua->verticum; i++)
+            {
+                constans f32* p
+                    = &statua->positiones[(memoriae_index)i * III];
+                         f64 x = fabs((f64)p[ZEPHYRUM]);
+                         f64 z = fabs((f64)p[II]);
+
+                si (fabs(x - a) < 1e-3 && fabs(z - a) < 1e-3)
+                {
+                    iuncti++;
+                }
+                si (   (fabs(x - 12.0) < 1e-3 && fabs(z - a) < 1e-3)
+                    || (fabs(z - 12.0) < 1e-3 && fabs(x - a) < 1e-3))
+                {
+                    quadrati++;
+                }
+            }
+            CREDO_VERUM(iuncti >= VIII);
+            CREDO_AEQUALIS_I32(quadrati, ZEPHYRUM);
+        }
     }
 }
 

@@ -666,3 +666,39 @@ unchanged in behaviour (window 200).
 
 Not covered by a test: more than three standing stretches in one
 column (windows one above another) being joined into the last.
+
+## 2026-12-25 - see-through wedges at wall corners (castella_statua)
+
+Fran saw missing faces "at the vertical interior side of the castle
+walls". Cause: every straight path segment ended SQUARE (each
+stratum offset along that segment's own normal), so where the path
+turns away from the interior the two ends diverge and leave a wedge.
+Only the END face of a segment was drawn there, never the START face
+of the next one, so from the yard side one looked into the next
+segment's cells from behind (back faces are culled) and through
+the wall.
+
+Two changes in `_cellulam_addere` / `_in_muro`:
+- a piece that starts at the start of a straight segment draws its
+  start face (mirror of the existing end-face rule);
+- at a joint of two straight segments each stratum's end point is
+  the INTERSECTION of the two segments' offset lines for that
+  stratum (u with u.n1 = depth1 and u.n2 = depth2). Thicknesses may
+  differ: the common case is a curtain (5) meeting a tower flank
+  (thinner) at about a right angle. Skipped when the lines are
+  nearly parallel or the intersection lies more than 2.5 depths
+  away. Arc joints are tangent and untouched.
+
+The first attempt joined only equal-thickness segments along the
+bisector and changed nothing in the ring castle, whose corners all
+have towers.
+
+Not changed to match: the far wall shapes, the rubble heaps, plants
+and walk obstacles still use the square-ended positions; at a
+corner they can be off by up to a wall thickness.
+
+Test: square wall, inner face corner must be at (a, a) and never at
+the square-ended points; face count pinned (2598 -> 2667). Planted
+faults: start face off, join off at segment start, join off at
+segment end, one coefficient zeroed - all caught. No test covers the
+unequal-thickness joint (seen in pictures only).

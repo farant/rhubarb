@@ -444,21 +444,97 @@ _grex (
     redde m->via->segmenta[m->locus[par][k].segmentum].grex;
 }
 
-/* punctum viae ad s intra segmentum, stratum d, altitudo y */
+/* segmentum rectum quod segmento recto g ad finem (aut ad initium)
+ * iungitur, si est; aliter NIHIL */
+interior constans MuriSegmentum*
+_iunctum (
+             constans Murus* m,
+     constans MuriSegmentum* g,
+                        b32  ad_finem)
+{
+           constans MuriVia* via = m->via;
+                        s32  j   = (s32)(g - via->segmenta)
+                            + (ad_finem ? I : -I);
+     constans MuriSegmentum* v;
+
+    si (j < ZEPHYRUM || j >= via->numerus)
+    {
+        si (!m->clausus)
+        {
+            redde NIHIL;
+        }
+        j = j < ZEPHYRUM ? via->numerus - I : ZEPHYRUM;
+    }
+    v = &via->segmenta[j];
+    si (v == g || g->arcus || v->arcus)
+    {
+        redde NIHIL;
+    }
+    redde v;
+}
+
+/* punctum viae ad s intra segmentum, stratum d, altitudo y.
+ * In ANGULO viae (finis segmenti recti cui aliud rectum iungitur)
+ * stratum ibi ponitur ubi lineae strati AMBORUM segmentorum se
+ * secant (crassitudines differre possunt: cursus et latus turris):
+ * fines amborum in omni strato congruunt. Sine hoc quisque finis
+ * quadratus erat et in angulo cuneus apertus manebat, a parte
+ * interiore muri visus */
 interior Punctum
 _in_muro (
+            constans Murus* m,
     constans MuriSegmentum* g,
                        f64  s,
                        s32  d,
                        f64  y)
 {
-    f64 x;
-    f64 z;
-    f64 n_x;
-    f64 n_z;
-    f64 q = _altum(g, d);
+    constans MuriSegmentum* v = NIHIL;
+                       f64  x;
+                       f64  z;
+                       f64  n_x;
+                       f64  n_z;
+                       f64  q = _altum(g, d);
 
     muri_in_via(g, s, &x, &z, &n_x, &n_z);
+    si (s <= 1e-6)
+    {
+        v = _iunctum(m, g, FALSUM);
+    }
+    alioquin si (s >= g->s1 - g->s0 - 1e-6)
+    {
+        v = _iunctum(m, g, VERUM);
+    }
+    si (v)
+    {
+        /* punctum p + u ubi u in normalem huius q valet et in
+         * normalem vicini altum vicini: u = a n + b n_v */
+        f64 v_x  = -v->d_z;
+        f64 v_z  = v->d_x;
+        f64 r    = _altum(v, d);
+        f64 co   = n_x * v_x + n_z * v_z;
+        f64 det  = 1.0 - co * co;
+
+        si (det > 0.03)
+        {
+            f64 a    = (q - co * r) / det;
+            f64 b    = (r - co * q) / det;
+            f64 u_x  = a * n_x + b * v_x;
+            f64 u_z  = a * n_z + b * v_z;
+            f64 max  = (q > r ? q : r) * 2.5;
+
+            /* anguli acutissimi non iunguntur: sectio nimis longe
+             * iret */
+            si (u_x * u_x + u_z * u_z <= max * max)
+            {
+                redde _punctum(x + u_x, y, z + u_z);
+            }
+        }
+        alioquin si (fabs(q - r) < 1e-9)
+        {
+            /* fere recta et eadem crassitudo: nihil mutandum */
+            redde _punctum(x + n_x * q, y, z + n_z * q);
+        }
+    }
     redde _punctum(x + n_x * q, y, z + n_z * q);
 }
 
@@ -1049,23 +1125,23 @@ _cellulam_addere (
         }
         t0 = w - g->s0;
         t1 = t0 + b - a;
-        o0 = _in_muro(g, t0, d, y0);
-        o1 = _in_muro(g, t1, d, y0);
-        i0 = _in_muro(g, t0, d + I, y0);
-        i1 = _in_muro(g, t1, d + I, y0);
+        o0 = _in_muro(m, g, t0, d, y0);
+        o1 = _in_muro(m, g, t1, d, y0);
+        i0 = _in_muro(m, g, t0, d + I, y0);
+        i1 = _in_muro(m, g, t1, d + I, y0);
         /* summum per cellulam TOTAM inter angulos eius ducitur: pars
          * cellulae sectae (in arcu, in angulo viae) altitudinem loci
          * sui sumit, ne inter partes gradus sine facie pateat
          * (officina angulos cellulae cuique parti dat: rimae) */
         f0 = (a - s0) / (s1 - s0);
         f1 = (b - s0) / (s1 - s0);
-        summum_o0  = _in_muro(g, t0, d, _summum_ad(summa_y[ZEPHYRUM],
+        summum_o0  = _in_muro(m, g, t0, d, _summum_ad(summa_y[ZEPHYRUM],
             summa_y[I], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f0));
-        summum_o1  = _in_muro(g, t1, d, _summum_ad(summa_y[ZEPHYRUM],
+        summum_o1  = _in_muro(m, g, t1, d, _summum_ad(summa_y[ZEPHYRUM],
             summa_y[I], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f1));
-        summum_i0  = _in_muro(g, t0, d + I, _summum_ad(summa_y[II],
+        summum_i0  = _in_muro(m, g, t0, d + I, _summum_ad(summa_y[II],
             summa_y[III], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f0));
-        summum_i1  = _in_muro(g, t1, d + I, _summum_ad(summa_y[II],
+        summum_i1  = _in_muro(m, g, t1, d + I, _summum_ad(summa_y[II],
             summa_y[III], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f1));
         medium = _punctum((o0.x + o1.x + i0.x + i1.x) / 4.0, y0 + 0.4,
             (o0.z + o1.z + i0.z + i1.z) / 4.0);
@@ -1105,7 +1181,10 @@ _cellulam_addere (
                 pictae ? tabula : NIHIL);
             summa->facies++;
         }
-        si (apertum_sinistrum && a == s0)
+        /* finis segmenti recti (angulus viae) utrimque clauditur:
+         * hic initium, infra finis */
+        si (   (apertum_sinistrum && a == s0)
+            || (!gressus && t0 <= 1e-6 && !g->arcus))
         {
             _coordinatae(tabula, e0, v0, e1, v0, e1, v1, e0, v1);
             _quadratum(s, rudis, o0, i0, summum_i0, summum_o0,
