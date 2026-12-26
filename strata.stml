@@ -88,7 +88,9 @@
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="aura" moduli="aura aura_constitutio"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens"/>
+    <familia titulus="sonus_terrae" moduli="sonus_terrae"
+             utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitor_acer genitor_betula genitor_cautes
