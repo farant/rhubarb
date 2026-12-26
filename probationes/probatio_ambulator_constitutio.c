@@ -4,6 +4,8 @@
 #include "piscina.h"
 #include "filum.h"
 #include "ambulator_constitutio.h"
+#include "grex.h"
+#include "mundus_solum.h"
 #include "credo.h"
 
 #include <string.h>
@@ -261,11 +263,168 @@ _sectio_rogare (
     ambulator_constitutionem_destruere(&a);
 }
 
+#define CAMPI_LATUS   (128 * MUNDUS_CELLAE_PER_UNITATEM)
+#define CAMPI_ORIGO   (-64.0f)
+
+/* campus planus, gressibilis totus */
+interior MundusSolum*
+_campus (
+    Piscina* piscina)
+{
+      memoriae_index cellae =
+          (memoriae_index)CAMPI_LATUS * CAMPI_LATUS;
+         MundusSolum* s      = (MundusSolum*)piscina_allocare(piscina,
+             magnitudo(MundusSolum));
+
+    memset(s, ZEPHYRUM, magnitudo(MundusSolum));
+    s->origo_x         = CAMPI_ORIGO;
+    s->origo_z         = CAMPI_ORIGO;
+    s->latitudo        = CAMPI_LATUS;
+    s->altitudo        = CAMPI_LATUS;
+    s->aquae_altitudo  = -0.2f;
+    s->genera          = (i8*)piscina_allocare(piscina, cellae);
+    s->altitudines     = (f32*)piscina_allocare(piscina,
+        cellae * magnitudo(f32));
+    s->fundi           = (f32*)piscina_allocare(piscina,
+        cellae * magnitudo(f32));
+    memset(s->genera, MUNDUS_SOLUM_GRESSIBILE, cellae);
+    memset(s->altitudines, ZEPHYRUM, cellae * magnitudo(f32));
+    memset(s->fundi, ZEPHYRUM, cellae * magnitudo(f32));
+    redde s;
+}
+
+/* secundam unam currere, persona in (x, z) stante. Redde: quot fugiant */
+interior i32
+_secundam_currere (
+                    Grex* g,
+    constans MundusSolum* campus,
+                     f32  x,
+                     f32  z)
+{
+    constans GrexAnimal* a;
+                    i32  fugientes = ZEPHYRUM;
+                    i32  numerus;
+                    i32  k;
+
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        grex_gradus(g, campus, 0.05f, VERUM, x, z, 12.0f);
+    }
+    a = grex_animalia(g, &numerus);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (a[k].status == GREX_FUGIT)
+        {
+            fugientes++;
+        }
+    }
+    redde fugientes;
+}
+
+interior b32
+_numerum_ponere (
+           CredoContextus* c,
+     AmbulatorConstitutio* a,
+       constans character* titulus,
+                      s32  valor)
+{
+    ConstitutioAuctor auctor;
+
+    auctor.auctor        = chorda_ex_literis("probatio", c->piscina);
+    auctor.additamentum  = chorda_ex_literis("", c->piscina);
+    auctor.tempus        = II;
+    redde constitutio_ponere(a->tabula, CONSTITUTIO_MANUS, &auctor,
+        titulus, constitutio_valor_numerus(valor), NIHIL);
+}
+
+/* ut ambulator inter passus: applicare, deinde gregi tradere */
+interior vacuum
+_tradere (
+    AmbulatorConstitutio* a,
+                    Grex* g)
+{
+    (vacuum)ambulator_constitutionem_applicare(a);
+    si (a->oves_mutatae)
+    {
+        grex_mores_ponere(g, &a->oves);
+    }
+}
+
+interior vacuum
+_sectio_greges (
+    CredoContextus* c)
+{
+    AmbulatorConstitutio  a;
+             MundusSolum* campus = _campus(c->piscina);
+                    Grex* g;
+                     Xar* vitia;
+                     f32  x;
+                     f32  z;
+                     i32  greges;
+                     i32  numerus;
+                     i32  k;
+               GrexMores  mores;
+                 Piscina* propria;
+          memoriae_index  usus;
+
+    propria = piscina_generare_dynamicum("greges",
+        (memoriae_index)4096);
+    CREDO_NECESSE_NON_NIHIL(propria);
+    CREDO_NECESSE(_creare(c, &a, NIHIL, NIHIL, &vitia));
+    g = grex_creare(propria, VII, &a.oves);
+    CREDO_NECESSE_NON_NIHIL(g);
+    greges = grex_curare(g, 0.0f, 0.0f, 60.0f, NIHIL, NIHIL);
+    CREDO_NECESSE(greges > ZEPHYRUM);
+    CREDO_NECESSE(grex_centrum(g, ZEPHYRUM, &x, &z, NIHIL, NIHIL));
+
+    CREDO_GRADUS("persona prope: oves ordinariae manent");
+    CREDO_AEQUALIS_I32(_secundam_currere(g, campus, x - 18.0f, z),
+        ZEPHYRUM);
+
+    CREDO_GRADUS("metus editus: greges iidem, oves vivae fugiunt");
+    CREDO_VERUM(_ponere(c, &a, "grex.oves.metus", 25.0f));
+    CREDO_AEQUALIS_I32(_secundam_currere(g, campus, x - 18.0f, z),
+        ZEPHYRUM);
+    _tradere(&a, g);
+    CREDO_AEQUALIS_I32(grex_greges(g), greges);
+    CREDO_VERUM(_secundam_currere(g, campus, x - 18.0f, z)
+        > ZEPHYRUM);
+
+    CREDO_GRADUS("numerus editus: greges dimissi, novi pleni");
+    CREDO_VERUM(_numerum_ponere(c, &a, "grex.oves.minima", XII));
+    CREDO_VERUM(_numerum_ponere(c, &a, "grex.oves.maxima", XII));
+    _tradere(&a, g);
+    CREDO_AEQUALIS_I32(grex_greges(g), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(grex_curare(g, 0.0f, 0.0f, 60.0f, NIHIL, NIHIL),
+        greges);
+    (vacuum)grex_animalia(g, &numerus);
+    CREDO_AEQUALIS_I32(numerus, greges * XII);
+    CREDO_VERUM(_secundam_currere(g, campus, x - 18.0f, z)
+        > ZEPHYRUM);
+
+    CREDO_GRADUS("bis milies renovati: memoria gregis non crescit");
+    mores  = a.oves;
+    usus   = piscina_summa_usus(propria);
+    per (k = ZEPHYRUM; k < MM; k++)
+    {
+        mores.minima = I + k % XII;
+        grex_mores_ponere(g, &mores);
+        (vacuum)grex_curare(g, 0.0f, 0.0f, 60.0f, NIHIL, NIHIL);
+        grex_gradus(g, campus, 0.05f, VERUM, x, z, 12.0f);
+    }
+    CREDO_AEQUALIS_I32(grex_greges(g), greges);
+    CREDO_VERUM(piscina_summa_usus(propria) == usus);
+    piscina_destruere(propria);
+    ambulator_constitutionem_destruere(&a);
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creare", _sectio_creare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "postulata", _sectio_postulata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rogare", _sectio_rogare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "greges", _sectio_greges, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

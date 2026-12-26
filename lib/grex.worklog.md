@@ -103,3 +103,13 @@ store, through the same clamping as `grex_creare`:
 
 Same settings again: nothing happens. The walker's `-oves 2` (full
 herds, for measuring) still overrides the four herd-count numbers.
+
+## 2026-12-26 (later): checked with the real sheep
+
+World file copy with the real `sheep` model, fixed step, standing at
+(58, 131), 14 units from the herd at (66, 120). Without a plugin the
+herd stays at (66, 120). With a run-only plugin (`grex.oves.metus` 25,
+`grex.oves.cursus` 14) it has run to (75, 110) after 150 frames.
+Section `greges` of probatio_ambulator_constitutio follows the same
+path in one running session: edit, apply between steps, hand to the
+herds; and renews all herds 2000 times without new memory.
