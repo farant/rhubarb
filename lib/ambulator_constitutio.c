@@ -4,6 +4,7 @@
 
 #include "ambulator_constitutio.h"
 #include "aura_constitutio.h"
+#include "cadentia_constitutio.h"
 #include "grex_constitutio.h"
 #include "constitutio_lectio.h"
 #include "filum.h"
@@ -156,11 +157,12 @@ ambulator_constitutionem_creare (
     ConstitutioCausa causa;
 
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->piscina  = piscina;
-    a->aura     = aura_mores_ordinarii();
-    a->oves     = grex_mores_ovium();
-    *vitia      = xar_creare(piscina, (i32)magnitudo(chorda));
-    a->tabula   = constitutio_creare(piscina);
+    a->piscina   = piscina;
+    a->aura      = aura_mores_ordinarii();
+    a->oves      = grex_mores_ovium();
+    a->cadentia  = cadentia_mores_ordinarii();
+    *vitia       = xar_creare(piscina, (i32)magnitudo(chorda));
+    a->tabula    = constitutio_creare(piscina);
     si (!a->tabula)
     {
         _vitium_addere(*vitia, piscina, "tabula", "memoria deest");
@@ -174,6 +176,12 @@ ambulator_constitutionem_creare (
     si (!grex_constitutio_instituere(a->tabula, &a->oves, &causa))
     {
         _vitium_addere(*vitia, piscina, "grex", causa.textus);
+        redde FALSUM;
+    }
+    si (!cadentia_constitutio_instituere(a->tabula, &a->cadentia,
+            &causa))
+    {
+        _vitium_addere(*vitia, piscina, "cadentia", causa.textus);
         redde FALSUM;
     }
     si (!_plagulas_onerare(a, optiones, *vitia))

@@ -275,6 +275,7 @@
 #include "castella_herbae.h"
 #include "particulae.h"
 #include "ambulator_constitutio.h"
+#include "cadentia.h"
 #include "aura.h"
 #include "auscultator.h"
 #include "bibliotheca_rerum.h"
@@ -349,27 +350,9 @@
 #define PULVERIS_GENERA      V
 /* ventus scaenae (flexio herbae) in celeritatem particularum */
 #define VENTUS_PULVERIS      12.0f
-/* res cadentes (nix, folia): particulae vivae summae, genera
- * (nix et quattuor colores foliorum), nix simul viva, dimidium latus
- * arcae circa personam */
+/* res cadentes (nix, folia, pluvia; mores in cadentia.h): particulae
+ * vivae summae */
 #define CADENTIA_MAXIMA      2560
-#define CADENTIA_GENERA      VI
-#define CADENS_PLUVIA        V
-/* guttae pluviae in imbre pleno; vita brevis, ergo multae quoque
- * quadro nascuntur */
-#define PLUVIAE_NUMERUS      2400
-#define PLUVIAE_CELERITAS    17.0f
-#define PLUVIAE_VITA         1.5f
-#define PLUVIAE_LATITUDO     0.03f
-#define PLUVIAE_LONGITUDO    0.9f
-/* arca pluviae minor quam nivis: guttae tenues procul non videntur,
- * ergo prope oculum densae sint */
-#define PLUVIAE_ARCA         14.0f
-/* celeritas lateralis guttae per unitatem venti */
-#define VENTUS_PLUVIAE       14.0f
-#define CADENS_NIX           ZEPHYRUM
-#define CADENS_FOLIUM        I
-#define NIVIS_NUMERUS        1800
 /* quam umidus locus sit (aura): terra nondum loca umida et arida
  * distinguit, ergo ubique medius */
 /* nubes: unitates per secundam pro vento I; mutatio formae per
@@ -378,7 +361,6 @@
 #define NUBIUM_UMBRAE    0.7f   /* vis umbrarum nubium in terra */
 #define NUBIUM_MUTATIO 0.004f
 #define LOCUS_UMIDUS         0.5f
-#define CADENTIUM_ARCA       26.0f
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
                               + CASTELLA_SITUS_LOCI \
@@ -3861,100 +3843,6 @@ _cadentium_solum (
     redde cursus->aquae_altitudo;
 }
 
-interior ParticulaeRecepta
-_nivis_receptum (
-    vacuum)
-{
-    ParticulaeRecepta r = particulae_recepta_ordinaria();
-
-    r.genus             = CADENS_NIX;
-    r.vita_minima       = 11.0f;
-    r.vita_maxima       = 14.0f;
-    r.directio[I]       = -1.0f;
-    r.dispersio         = 0.3f;
-    r.celeritas_minima  = 1.2f;
-    r.celeritas_maxima  = 1.8f;
-    r.radius            = CADENTIUM_ARCA;
-    r.quadrata          = VERUM;
-    r.spatium_altum     = 2.0f;
-    /* celeritas ultima = gravitas / resistentia = 1.5 */
-    r.gravitas           = 2.4f;
-    r.resistentia        = 1.6f;
-    r.venti_pondus       = 1.5f;
-    r.mensura_initio     = 0.0f;
-    r.mensura_summa      = 0.085f;
-    r.mensura_fine       = 0.05f;
-    r.summum             = 0.04f;
-    r.mensurae_varietas  = 0.4f;
-    r.fluctus            = 0.5f;
-    r.fluctus_tempus     = 2.6f;
-    r.arca               = CADENTIUM_ARCA;
-    redde r;
-}
-
-/* gutta: recta et celeriter cadit, vento inclinata (directio a
- * vocante), sine fluctu; per solum transit et sub eo latet */
-interior ParticulaeRecepta
-_pluviae_receptum (
-    constans f32* ventus)
-{
-    ParticulaeRecepta r = particulae_recepta_ordinaria();
-
-    r.genus               = CADENS_PLUVIA;
-    r.vita_minima         = PLUVIAE_VITA;
-    r.vita_maxima         = PLUVIAE_VITA;
-    r.directio[ZEPHYRUM]  = ventus[ZEPHYRUM] / PLUVIAE_CELERITAS;
-    r.directio[I]         = -1.0f;
-    r.directio[II]        = ventus[I] / PLUVIAE_CELERITAS;
-    r.dispersio           = 0.0f;
-    r.celeritas_minima    = PLUVIAE_CELERITAS * 0.9f;
-    r.celeritas_maxima    = PLUVIAE_CELERITAS * 1.1f;
-    r.radius              = PLUVIAE_ARCA;
-    r.quadrata            = VERUM;
-    r.spatium_altum       = 3.0f;
-    r.gravitas            = 0.0f;
-    r.resistentia         = 0.0f;
-    r.venti_pondus        = 0.0f;
-    r.mensura_initio      = 1.0f;
-    r.mensura_summa       = 1.0f;
-    r.mensura_fine        = 1.0f;
-    r.mensurae_varietas   = 0.35f;
-    r.arca                = PLUVIAE_ARCA;
-    redde r;
-}
-
-interior ParticulaeRecepta
-_folii_receptum (
-    s32 genus,
-    f32 radius)
-{
-    ParticulaeRecepta r = particulae_recepta_ordinaria();
-
-    r.genus             = genus;
-    r.vita_minima       = 12.0f;
-    r.vita_maxima       = 17.0f;
-    r.directio[I]       = -1.0f;
-    r.dispersio         = 0.8f;
-    r.celeritas_minima  = 0.2f;
-    r.celeritas_maxima  = 0.8f;
-    r.radius            = radius;
-    /* celeritas ultima 1.1 */
-    r.gravitas           = 2.2f;
-    r.resistentia        = 2.0f;
-    r.venti_pondus       = 1.2f;
-    r.mensura_initio     = 0.5f;
-    r.mensura_summa      = 0.5f;
-    r.mensura_fine       = 0.0f;
-    r.summum             = 0.85f;
-    r.mensurae_varietas  = 0.3f;
-    r.gyrus              = 260.0f;
-    r.fluctus            = 1.3f;
-    r.fluctus_tempus     = 1.7f;
-    r.humus              = PARTICULAE_HUMUS_SISTIT;
-    r.arca               = CADENTIUM_ARCA + 4.0f;
-    redde r;
-}
-
 /* quoque quadro: nix et folia circa personam. VERUM si particulae
  * vivunt (quadrum denuo pingendum) */
 interior b32
@@ -3962,9 +3850,10 @@ _cadentia_curare (
     Cursus* cursus,
        s64  ms)
 {
-    constans MundusLatusMontatio* m   = &cursus->ambulator.latus;
-           constans MundusCorpus* q   = &m->corpus;
-                             f32  dt  = (f32)ms / 1000.0f;
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+           constans MundusCorpus* q = &m->corpus;
+          constans CadentiaMores* mores;
+                             f32  dt = (f32)ms / 1000.0f;
                              f32  ventus[II];
                              b32  nix;
                              i32  nivis;
@@ -3973,6 +3862,7 @@ _cadentia_curare (
     {
         redde FALSUM;
     }
+    mores             = &cursus->constitutio.cadentia;
     ventus[ZEPHYRUM]  = 0.8f * cursus->ventus * VENTUS_PULVERIS;
     ventus[I]         = 0.6f * cursus->ventus * VENTUS_PULVERIS;
     si (!m->positum || mundus_latus_intus(m))
@@ -3983,11 +3873,11 @@ _cadentia_curare (
     }
     particulae_centrum_ponere(cursus->cadentia, q->x, q->z);
     /* numerus floccorum vim nivis sequitur: nix incipiens rara */
-    nivis  = (i32)((f32)NIVIS_NUMERUS * _nix_cadens(cursus));
+    nivis  = (i32)((f32)mores->nivis_numerus * _nix_cadens(cursus));
     nix    = nivis > XX;
     si (nix)
     {
-        ParticulaeRecepta r = _nivis_receptum();
+        ParticulaeRecepta r = cadentia_nivis_receptum(mores);
 
         si (!cursus->nix_cadit)
         {
@@ -4019,22 +3909,23 @@ _cadentia_curare (
          * guttas inclinat */
         f32 trahit[II];
         i32 guttae = cursus->aura_valet
-            ? (i32)((f32)PLUVIAE_NUMERUS
+            ? (i32)((f32)mores->pluviae_numerus
                 * aura_effectus(&cursus->aura).pluvia)
             : ZEPHYRUM;
         b32 pluit  = guttae > XX;
 
-        trahit[ZEPHYRUM]  = 0.8f * cursus->ventus * VENTUS_PLUVIAE;
-        trahit[I]         = 0.6f * cursus->ventus * VENTUS_PLUVIAE;
+        cadentia_pluviae_tractus(mores, cursus->ventus, trahit);
         si (pluit)
         {
-            ParticulaeRecepta r = _pluviae_receptum(trahit);
+            ParticulaeRecepta r = cadentia_pluviae_receptum(mores,
+                trahit);
 
             si (!cursus->pluvia_cadit)
             {
                 /* initium: columna tota statim plena */
+                r.spatium_altum  = mores->pluviae_casus
+                    * r.vita_maxima;
                 r.vita_minima    = 0.1f;
-                r.spatium_altum  = PLUVIAE_CELERITAS * PLUVIAE_VITA;
                 (vacuum)particulae_emittere(cursus->cadentia, &r,
                     q->x, q->y - 12.0f, q->z, guttae, NIHIL);
             }
@@ -4064,8 +3955,8 @@ _cadentia_curare (
         s32 cx   = (s32)floor((f64)(q->x / TERRENUM_CELLA));
         s32 c_z  = (s32)floor((f64)(q->z / TERRENUM_CELLA));
 
-        cursus->foliorum_debitum += dt * 420.0f
-            * (1.0f + 6.0f * cursus->ventus);
+        cursus->foliorum_debitum += cadentia_foliorum_cellae(mores, dt,
+            cursus->ventus);
         si (cursus->foliorum_debitum > 20.0f)
         {
             cursus->foliorum_debitum = 20.0f;
@@ -4101,7 +3992,8 @@ _cadentia_curare (
                     genus = CADENS_FOLIUM + II + (sors_casu(
                         &cursus->cadentium_sors, I, II) ? I : ZEPHYRUM);
                 }
-                r = _folii_receptum(genus, 1.8f * res.scala);
+                r = cadentia_folii_receptum(mores, genus,
+                    1.8f * res.scala);
                 (vacuum)particulae_emittere(cursus->cadentia, &r,
                     res.x, basis + altum, res.z, I, NIHIL);
             }
@@ -4119,10 +4011,11 @@ _cadentia_locare (
     StatuaLocata* locatae,
              i32  capacitas)
 {
-    StereometriaQuaternio guttae_rotatio;
-                      i32 numerus;
-                      i32 n = ZEPHYRUM;
-                      i32 k;
+    constans CadentiaMores* mores = &cursus->constitutio.cadentia;
+     StereometriaQuaternio  guttae_rotatio;
+                       i32  numerus;
+                       i32  n = ZEPHYRUM;
+                       i32  k;
 
     si (!cursus->cadentia)
     {
@@ -4177,13 +4070,17 @@ _cadentia_locare (
     {
         /* guttae omnes eadem inclinatio: axis y in directionem
          * casus (deorsum et cum vento) */
-        f32 latus_x = 0.8f * cursus->ventus * VENTUS_PLUVIAE
-            / PLUVIAE_CELERITAS;
-        f32 latus_z = 0.6f * cursus->ventus * VENTUS_PLUVIAE
-            / PLUVIAE_CELERITAS;
-        f32 longitudo = (f32)sqrt((f64)(latus_x * latus_x + 1.0f
-            + latus_z * latus_z));
+        f32 tractus[II];
+        f32 latus_x;
+        f32 latus_z;
+        f32 longitudo;
         f32 norma;
+
+        cadentia_pluviae_tractus(mores, cursus->ventus, tractus);
+        latus_x    = tractus[ZEPHYRUM] / mores->pluviae_casus;
+        latus_z    = tractus[I] / mores->pluviae_casus;
+        longitudo  = (f32)sqrt((f64)(latus_x * latus_x + 1.0f
+            + latus_z * latus_z));
 
         /* casus (latus_x, -1, latus_z); linea symmetrica, ergo axis sursum
          * (-latus_x, 1, -latus_z) idem valet */
@@ -4221,9 +4118,9 @@ _cadentia_locare (
             locatae[n].sphaerae  = NIHIL;
             locatae[n].locatio   = stereometria_ex_trs(
                 stereometria_vector(v.x, v.y, v.z), guttae_rotatio,
-                stereometria_vector(PLUVIAE_LATITUDO,
-                    PLUVIAE_LONGITUDO * v.mensura,
-                    PLUVIAE_LATITUDO));
+                stereometria_vector(mores->pluviae_latitudo,
+                    mores->pluviae_longitudo * v.mensura,
+                    mores->pluviae_latitudo));
             n++;
             perge;
         }

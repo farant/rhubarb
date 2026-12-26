@@ -1,0 +1,14 @@
+<!-- nix_magna - additamentum exemplare: flocci magni et lenti, folia
+     multa et magna. Pluvia non mutatur.
+
+     bin/ambulator -terrenum 7 -aura 4 -tempus-anni 3 -additamentum additamenta/nix_magna.stml -->
+<additamentum titulus="nix_magna" versio="1"
+  descriptio="Storybook snow: big slow flakes, and plenty of large autumn leaves">
+  <postulatum titulus="cadentia" versio="1"/>
+
+  <pone titulus="cadentia.nix.mensura" valor="0.2"/>
+  <pone titulus="cadentia.nix.casus" valor="0.8"/>
+  <pone titulus="cadentia.nix.fluctus" valor="1"/>
+  <pone titulus="cadentia.folia.copia" valor="1000"/>
+  <pone titulus="cadentia.folia.mensura" valor="0.9"/>
+</additamentum>
