@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2126 questions in 502 units · quomodo 1128 · quid 311 · possumne 388 · cur 298 · quando 1</p>
+<p class="nota">2130 questions in 503 units · quomodo 1130 · quid 312 · possumne 388 · cur 298 · quando 2</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -207,6 +207,7 @@
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
 <li><a href="#hora_hybrida">hora_hybrida</a> <span class="nota">3</span></li>
 <li><a href="#horologium_instrumentum">horologium_instrumentum</a> <span class="nota">3</span></li>
+<li><a href="#horologium_ludi">horologium_ludi</a> <span class="nota">4</span></li>
 <li><a href="#horreum">horreum</a> <span class="nota">4</span></li>
 <li><a href="#horreum_cliens">horreum_cliens</a> <span class="nota">5</span></li>
 <li><a href="#horreum_probatio">horreum_probatio</a> <span class="nota">3</span></li>
@@ -3025,6 +3026,19 @@
 <div class="responsum">Decimal seconds such as 12.5, -0.25, .5 or 7, with up to 11 digits in the integer part. Arithmetic is done in whole microseconds as s64, with no floating point, so fraction digits after the sixth are CUT OFF, not rounded. Output always has six fraction digits (0.744230) and ends with a newline. quotiens A B [N] prints A / B with N fraction digits (0 to 6, default 1), also truncated toward zero; B of zero is refused. minor A B prints nothing and returns HOROLOGIUM_INSTRUMENTUM_BENE when A is less than B, HOROLOGIUM_INSTRUMENTUM_NON otherwise. A bad verb, bad number or wrong argument count returns HOROLOGIUM_INSTRUMENTUM_USUS with a static message in causa.<br><span class="nota">symbolum <code>horologium_numerum_legere</code> <code>horologium_numerum_scribere</code> · via <a href="../lib/horologium_instrumentum.c"><code>lib/horologium_instrumentum.c</code></a></span></div></li>
 <li id="horologium_instrumentum-3"><span class="status">possumne</span>can I use horologium as a general calculator?
 <div class="responsum">No. It has exactly four verbs (nunc, differentia, minor, quotiens) and no expressions. It exists to replace perl -MTime::HiRes for clock readings and bc for interval arithmetic in the suite scripts, since bc is missing on Windows. differentia does accept several subtrahends: differentia A B C computes A - B - C.<br><span class="nota">symbolum <code>horologium_instrumentum_exsequi</code> · via <a href="../include/horologium_instrumentum.h"><code>include/horologium_instrumentum.h</code></a></span></div></li>
+</ol>
+
+<h2 id="horologium_ludi">horologium_ludi</h2>
+<p class="nota"><a href="../include/horologium_ludi.h"><code>include/horologium_ludi.h</code></a> · <a href="../lib/horologium_ludi.interrogationes.stml"><code>lib/horologium_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="horologium_ludi-1"><span class="status">quomodo</span>how do I write a game loop that runs at a steady frame rate without spinning?
+<div class="responsum">Call horologium_ludi_incipere once. In the loop, wait for window events for at most horologium_ludi_mora milliseconds, handle them, then call horologium_ludi_quadrum: when it says FALSUM go round again, when it says VERUM step the game by the milliseconds it gave you and draw.<br><span class="nota">symbolum <code>horologium_ludi_quadrum</code></span></div></li>
+<li id="horologium_ludi-2"><span class="status">quando</span>which time do I use for game logic and which for measuring speed?
+<div class="responsum">Game logic takes horologium_ludi_nunc, which follows the fixed step when there is one. Speed is always real time: horologium_ludi_transacta, or fenestra_tempus_ms before and after the work.<br><span class="nota">symbolum <code>horologium_ludi_nunc</code></span></div></li>
+<li id="horologium_ludi-3"><span class="status">quomodo</span>how do I test game timing without waiting for real time?
+<div class="responsum">Pass your own function as the clock source and let it return a variable that the test moves. Pass NIHIL for the platform clock.<br><span class="nota">symbolum <code>horologium_ludi_initiare</code></span></div></li>
+<li id="horologium_ludi-4"><span class="status">quid</span>how do I get the average and the worst frame time of a run?
+<div class="responsum">Zero a QuadrorumCensus, add every frame with its total and presentation time, then read quadrorum_census_medium and the field ms_maximum.<br><span class="nota">symbolum <code>quadrorum_census_addere</code></span></div></li>
 </ol>
 
 <h2 id="horreum">horreum</h2>
