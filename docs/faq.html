@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2139 questions in 505 units · quomodo 1138 · quid 312 · possumne 388 · cur 299 · quando 2</p>
+<p class="nota">2144 questions in 507 units · quomodo 1141 · quid 313 · possumne 388 · cur 299 · quando 3</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -433,7 +433,9 @@
 <li><a href="#sonitus">sonitus</a> <span class="nota">3</span></li>
 <li><a href="#sonoritas">sonoritas</a> <span class="nota">3</span></li>
 <li><a href="#sonus">sonus</a> <span class="nota">4</span></li>
+<li><a href="#sonus_ambiens">sonus_ambiens</a> <span class="nota">3</span></li>
 <li><a href="#sonus_loci">sonus_loci</a> <span class="nota">8</span></li>
+<li><a href="#sonus_terrae">sonus_terrae</a> <span class="nota">2</span></li>
 <li><a href="#sonus_wav">sonus_wav</a> <span class="nota">4</span></li>
 <li><a href="#sors">sors</a> <span class="nota">6</span></li>
 <li><a href="#specimen">specimen</a> <span class="nota">4</span></li>
@@ -6076,6 +6078,17 @@
 <div class="responsum">Same parameters plus the same seed give identical samples in the same binary on the same machine. Noise comes from sors (integer only), but sines and powers use libm, so the header warns the output may not be byte-identical across machines. The seed only affects SONUS_UNDA_STREPITUS; other shapes ignore it.<br><span class="nota">symbolum <code>sonus_unda_parare</code> <code>SonusUnda</code> · via <a href="../include/sonus.h"><code>include/sonus.h</code></a></span></div></li>
 </ol>
 
+<h2 id="sonus_ambiens">sonus_ambiens</h2>
+<p class="nota"><a href="../include/sonus_ambiens.h"><code>include/sonus_ambiens.h</code></a> · <a href="../lib/sonus_ambiens.interrogationes.stml"><code>lib/sonus_ambiens.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sonus_ambiens-1"><span class="status">quomodo</span>how do I play the ambient layers of sonus_loci in a game?
+<div class="responsum">Fill a SonusAmbiensForma (title, seed, volume, a function that finds a sound file by name), call sonus_ambiens_initiare and sonus_ambiens_aperire once, then sonus_ambiens_curare every frame with the season, the hour, the milliseconds and a function that fills in the place. Close with sonus_ambiens_claudere. When there is no sound device it says so once and every later call does nothing.<br><span class="nota">symbolum <code>sonus_ambiens_aperire</code></span></div></li>
+<li id="sonus_ambiens-2"><span class="status">quomodo</span>how do I make an animal call from a place in the world?
+<div class="responsum">Name the sound file in forma.clamores, then call sonus_ambiens_clamare with its index, the offset from listener to animal and the direction the listener faces. It picks a random call from the file and sets loudness and left-right position.<br><span class="nota">symbolum <code>sonus_ambiens_clamare</code></span></div></li>
+<li id="sonus_ambiens-3"><span class="status">quid</span>what happens when a sound file is missing?
+<div class="responsum">A looping layer falls back to the generated sound of the same name; any name that starts with &quot;ventus&quot; falls back to generated wind. Otherwise the layer is silent. A missing call file means no calls.<br><span class="nota">symbolum <code>sonus_ambiens_circulum_legere</code></span></div></li>
+</ol>
+
 <h2 id="sonus_loci">sonus_loci</h2>
 <p class="nota"><a href="../include/sonus_loci.h"><code>include/sonus_loci.h</code></a> · <a href="../lib/sonus_loci.interrogationes.stml"><code>lib/sonus_loci.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6095,6 +6108,15 @@
 <div class="responsum">Call sonus_loci_aequare(mono samples, frame count, sample rate, target) on each one with the same target. It measures the level in the band the ear is most sensitive to (sonus_loci_vis, 500 Hz to 6 kHz), so a rumbly recording and a bright one come out alike, and scales the samples in place. Three limits hold the factor back: at most 100 times (a near-silent file stays quiet), plain level at most 0.2 (rumble does not fill the mix), peaks at most 4 times over 0.9. Peaks above 0.5 are then rounded off and never pass 0.9. It returns the factor used, 0 if the file is silent.<br><span class="nota">symbolum <code>sonus_loci_aequare</code> <code>sonus_loci_vis</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
 <li id="sonus_loci-8"><span class="status">quomodo</span>how do I turn where a sound source is into volume and left-right?
 <div class="responsum">Call sonus_loci_fontem_locare(source minus listener in x and z, the direction the listener faces in x and z, near distance, far distance, &amp;gain, &amp;pan). Gain is 1 inside the near distance, falls as near / distance beyond it, fades to 0 over the last quarter before the far distance. Pan runs from -1 (left) to +1 (right), scaled to 0.8, and is pulled to the centre for a source closer than the near distance. Right is (-facing z, facing x), the same hand as the walker's camera.<br><span class="nota">symbolum <code>sonus_loci_fontem_locare</code> · via <a href="../lib/sonus_loci.c"><code>lib/sonus_loci.c</code></a></span></div></li>
+</ol>
+
+<h2 id="sonus_terrae">sonus_terrae</h2>
+<p class="nota"><a href="../include/sonus_terrae.h"><code>include/sonus_terrae.h</code></a> · <a href="../lib/sonus_terrae.interrogationes.stml"><code>lib/sonus_terrae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sonus_terrae-1"><span class="status">quomodo</span>how do I get forest, leaf, water and rock factors for ambient sound from generated terrain?
+<div class="responsum">Give sonus_terrae_initiare the terrain region, then call sonus_terrae_locum_legere with the listener's x and z. It writes those four factors and leaves wind, rain, hour and season to you.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code></span></div></li>
+<li id="sonus_terrae-2"><span class="status">quando</span>why does the broad-leaf factor not change on every call?
+<div class="responsum">It walks the trees around the listener, so it is counted on every fourth call only. Keep the same SonusLociLocus between calls.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code></span></div></li>
 </ol>
 
 <h2 id="sonus_wav">sonus_wav</h2>
