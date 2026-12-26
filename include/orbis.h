@@ -49,6 +49,18 @@ nomen structura {
                            * (0 .. FIXUS_UNUM; maius = plus maris) */
     s32 maris_profundum;  /* fundus maris alti infra aquam, unitates */
     s32 plani_altitudo;   /* terra longe a mari supra aquam, unitates */
+    s32 terrae_clivus;    /* terra a litore ad interiora lente surgit:
+                           * unitates ubi terra plenissima est */
+    s32 asperitas;        /* solum inaequale inter cellas vicinas
+                           * (unitates, +-): sine ea aqua in clivis
+                           * levibus lineis rectis currit */
+    s32 fluminis_limen;   /* cellae per hanc fluentes: flumen */
+    s32 lacus_profundum;  /* lacus minus profundus (unitates) non
+                           * numeratur: humus uda manet */
+    s32 lacus_cellae;     /* lacus paucioribus cellis non numeratur */
+    s32 lacus_summum;     /* aqua stans numquam profundior (unitates):
+                           * pelvis profundior per FAUCES incisas
+                           * exhauritur */
 } OrbisFormula;
 
 nomen structura {
@@ -64,6 +76,38 @@ nomen structura {
     s32* elevatio;    /* 0 .. FIXUS_UNUM */
     s32* altitudo;    /* unitates * FIXUS_UNUM; mare infra 0 */
 } OrbisTegula;
+
+/*
+ * AQUA (gradus II): aqua in craticula lata deorsum fluit.
+ *
+ * Fenestra cellarum (x0, z0, latus x latus) computatur. Exitus sunt
+ * mare et margo fenestrae. Quaeque pelvis ad punctum effusionis suum
+ * impletur: ita LACUS quisque libram suam habet, et ex omni cella via
+ * ad exitum est. Pelvis profundior quam 'lacus_summum' non tota
+ * impletur: via effusionis eius INCIDITUR (fauces), ut lacus in imo
+ * solo maneat et vallis reliqua sicca sit. Ordine [z * latus + x].
+ *
+ * MARGO: flumen quod fenestram intrat aream supra marginem non
+ * numerat; fenestra ergo latior quam pars quae adhibetur sumenda est
+ * (bin/orbis -margo mensurat quantum intersit).
+ */
+#define ORBIS_FLUXUS_NULLUS  VIII     /* exitus: mare aut margo */
+#define ORBIS_MARE           (-I)     /* in 'lacus' */
+
+nomen structura {
+    s32  x0;          /* cella prima fenestrae */
+    s32  z0;
+    s32  latus;       /* cellae per latus */
+    s32* altitudo;    /* solum: orbis_altitudo, sed ubi fauces incisae
+                       * sunt inferius */
+    s32* aqua;        /* libra impleta: >= altitudo; supra eam ubi aqua
+                       * stat; mare 0 */
+     i8* fluxus;      /* 0 .. VII: ad quem vicinum fluit
+                       * (orbis_fluxus_vicinus); ORBIS_FLUXUS_NULLUS */
+    s32* area;        /* cellae quae per hanc fluunt, ipsa numerata */
+    s32* lacus;       /* 0 nullus; > 0 numerus lacus; ORBIS_MARE */
+    s32  lacuum;      /* lacus numerati (numeri I .. lacuum) */
+} OrbisAqua;
 
 /* mundus cum numeris ordinariis */
 OrbisMundus
@@ -100,5 +144,21 @@ orbis_tegulam_creare (
     constans OrbisMundus* mundus,
                      s32  x,
                      s32  z);
+
+/* aquam fenestrae computare; NIHIL si memoria deest aut latus < III */
+OrbisAqua*
+orbis_aquam_computare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+                     s32  x0,
+                     s32  z0,
+                     s32  latus);
+
+/* gressus fluxus 'f' (0 .. VII) in x et z; FALSUM si f exitus est */
+b32
+orbis_fluxus_vicinus (
+    s32  f,
+    s32* gressus_x,
+    s32* gressus_z);
 
 #endif /* ORBIS_H */

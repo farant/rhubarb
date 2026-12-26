@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2126 questions in 502 units · quomodo 1128 · quid 311 · possumne 388 · cur 298 · quando 1</p>
+<p class="nota">2129 questions in 502 units · quomodo 1130 · quid 311 · possumne 388 · cur 299 · quando 1</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -337,7 +337,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
-<li><a href="#orbis">orbis</a> <span class="nota">3</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">6</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -4778,6 +4778,12 @@
 <div class="responsum">Build bin/orbis (./tools/orbis_struere.sh, or on Windows ./tools/windows/instrumentum_struere.sh orbis) and run bin/orbis -imago out.png -semen 7 -latus 2048. -stratum picks the view: altitudo (shaded height map), elevatio, terra, or sectio (a side profile; -exaggeratio 1 for true scale).<br><span class="nota">symbolum <code>orbis_altitudo</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 <li id="orbis-3"><span class="status">quomodo</span>how do I make the mountains taller, rarer or wider apart?
 <div class="responsum">Change the numbers in OrbisMundus.formula after orbis_mundus: montis_altitudo (crest height in units), iugi_latitudo (crest to foot, cells), montium_limen (higher means fewer mountains), regio (distance between ridge nodes, cells). maris_limen sets how much is sea.<br><span class="nota">symbolum <code>OrbisFormula</code> <code>orbis_mundus</code></span></div></li>
+<li id="orbis-4"><span class="status">quomodo</span>where do rivers and lakes come from in the coarse world?
+<div class="responsum">Call orbis_aquam_computare for a window of coarse cells. It floods upward from the sea and the window edge, so every cell gets a flow direction (fluxus, decode with orbis_fluxus_vicinus), a water level (aqua), a drainage area in cells (area) and a lake number (lacus; ORBIS_MARE for sea). A river is a land cell whose area is at least formula.fluminis_limen. Take a window wider than the part you use: rivers entering at the edge do not know their area upstream.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> <code>OrbisAqua</code></span></div></li>
+<li id="orbis-5"><span class="status">cur</span>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
+<div class="responsum">Standing water is never deeper than formula.lacus_summum. A deeper basin is drained by cutting its outlet path down (a gorge), and altitudo holds the cut ground. Without this, whole valleys between ranges flood.<br><span class="nota">symbolum <code>OrbisAqua</code> <code>lacus_summum</code></span></div></li>
+<li id="orbis-6"><span class="status">quomodo</span>how do I see the rivers and lakes as a picture?
+<div class="responsum">bin/orbis -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area shows drainage area; -stratum mensura prints how much the result changes with the computed margin (-margo). -lacus-profundum, -lacus-summum and -fluminis-limen try other formula numbers.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
