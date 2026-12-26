@@ -1,0 +1,133 @@
+<!-- strata.stml - STRATA MACHINAE LUDORUM: quis modulus quem includere
+     possit (canon strata.canon; iudex lib/strata.c; cursus
+     ./tools/strata.sh). Gradus II consilii Ginger Ale.
+
+     Strata ordine, ab imo: modulus stratum suum et inferiora includit,
+     superiora numquam. Modulus = basis plagulae (include/X.h, lib/X.c,
+     lib/X.m, lib/X_windows.c ...). Familia = moduli qui una pertinent.
+
+     MODULUS NOVUS: si declaratus eum includit, locum hic accipere
+     debet - aliter iudex cadit et eum nominat. Bibliotheca generalis
+     nova: verbum unum in strato 'systema'.
+
+     In strato 'supellex' familia familiam aliam solum includit si
+     utitur= eam nominat.
+
+     EXCEPTIONES in fine: sola debita nota, quaeque cum causa et gradu
+     consilii qui eam tollit. Exceptio, usus aut modulus cui nihil verum
+     respondet vitium est: index solum minuitur. -->
+<strata>
+
+  <partes suffixa="_windows _macos _posix _linux _ios _android"/>
+
+  <stratum titulus="systema"
+           descriptio="bibliothecae generales rhubarb: nihil de machina ludorum sciunt">
+    <familia titulus="fundamentum"
+             moduli="latina piscina chorda chorda_aedificator xar tabula_dispersa
+                     internamentum utf8 via friatio fortuita sors selectio ansae
+                     circulus atomus memoria_custodita"/>
+    <familia titulus="hospes" descriptio="capita systematum operativorum"
+             moduli="postulata_posix postulata_macos postulata_atomica
+                     postulata_neon systema_windows systema_pictrix"/>
+    <familia titulus="plagulae"
+             moduli="filum iter_directoria lectiones flatura stml json tcp
+                     hora_hybrida machina moneta scrinium sigillum volumen
+                     provenientia"/>
+    <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
+             moduli="sqlite3"/>
+    <familia titulus="imagines"
+             moduli="imago imago_forma imago_jpeg imago_png imago_png_lector
+                     imago_typus imago_opus tabula_pixelorum dithering color
+                     thema fons fons_6x8 delineare delineare_mandata modulus exemplaria
+                     runae runae_tabulae"/>
+    <familia titulus="fenestrae"
+             moduli="fenestra fenestra_tempus windows_nuntii claves_physicae
+                     eventus eventus_cauda fasti mandatum"/>
+    <familia titulus="soni"
+             descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
+             moduli="sonus sonus_wav sonitus tibia"/>
+  </stratum>
+
+  <stratum titulus="nucleus"
+           descriptio="machina ipsa: pictura, statuae, sonus, moderamen, opera">
+    <familia titulus="pictrix"
+             moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
+    <familia titulus="statua"
+             moduli="statua statua_pictura statua_glb statua_glb_scriptor
+                     statua_structor statua_iunctio statua_pictrix
+                     statua_pictrix_umbratores stereometria"/>
+    <familia titulus="particulae" moduli="particulae"/>
+    <familia titulus="auditus" moduli="mixtura auditus"/>
+    <familia titulus="moderamen"
+             moduli="moderamen moderamen_fons moderamen_fons_forma
+                     moderamen_fons_xinput moderamen_instrumentum
+                     moderamen_intentum moderamen_introitus moderamen_lusor
+                     moderamen_sedes moderamen_stml moderamen_zona"/>
+    <familia titulus="solum" moduli="mundus_solum"/>
+    <familia titulus="opera" moduli="opifices stamen auscultator passus_fixus"/>
+  </stratum>
+
+  <stratum titulus="supellex" familiae="declarandae"
+           descriptio="partes ludis pluribus utiles: mundus, terrenum, genitores, saxa, caelum">
+    <familia titulus="mundus" moduli="mundus mundus_locus mundus_ostia"/>
+    <familia titulus="terrenum"
+             moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
+                     terrenum_tesserae"
+             utitur="fixus gramen granitum polyhedrum solidum"/>
+    <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="aura" moduli="aura"/>
+    <familia titulus="diurnum" moduli="diurnum"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci"/>
+    <familia titulus="grex" moduli="grex"/>
+    <familia titulus="genitor"
+             moduli="genitor genitores genitor_acer genitor_betula genitor_cautes
+                     genitor_conifera genitor_electa genitor_electum
+                     genitor_granitum genitor_lapis genitor_lectio genitor_moles
+                     genitor_saxum genitor_scaena genitor_scaena_plagula
+                     genitor_scopulus"
+             utitur="fixus granitum polyhedrum solidum superficies
+                     textura_genita"/>
+    <familia titulus="granitum"
+             moduli="granitum granitum_campus granitum_iuncturae
+                     granitum_superficies"
+             utitur="fixus genitor polyhedrum superficies textura_genita"/>
+    <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
+    <familia titulus="polyhedrum" moduli="polyhedrum"/>
+    <familia titulus="fixus" moduli="fixus"/>
+    <familia titulus="superficies" moduli="superficies"
+             utitur="fixus textura_genita"/>
+    <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
+  </stratum>
+
+  <stratum titulus="ludus" descriptio="ambulator: ludus unus et quae eius sola sunt">
+    <familia titulus="castella"
+             moduli="castella castella_herbae castella_materia castella_situs
+                     castella_statua castella_terra muri muri_aureum
+                     genitor_turris"/>
+    <familia titulus="tormentum" moduli="tormentum"/>
+    <familia titulus="ambulator"
+             descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
+             moduli="ambulator genitor_index genitor_tabella"
+             plagulae="tools/ambulator.c"/>
+  </stratum>
+
+  <!-- mundus_oculus et mundus_pictura: pictura tabulae $world; statuae_quadrum
+       includunt et a mundus_latus solo adhibentur -->
+  <externum titulus="applicationes" patet="ludus"
+            descriptio="compages applicationum et tabulae vici: non iudicantur">
+    <familia titulus="compages"
+             moduli="insula dispensator actio destinatio derivare componens figura
+                     motus reactor ludus_fenestra organum organum_canon
+                     organum_montatio organa_infixa vicus vicus_applicatio"/>
+    <familia titulus="tabulae"
+             moduli="mundus_latus mundus_oculus mundus_pictura scaena scaena_latus
+                     scaena_repositorium statuae statuae_quadrum
+                     statuae_repositorium"/>
+  </externum>
+
+  <exceptio ex="genitores" ad="genitor_turris" gradus="VIII"
+            causa="index genitorum turrim ludi nominat, donec ludus genitores suos addere possit"/>
+  <exceptio ex="mundus_ostia" ad="scaena_repositorium" gradus="non assignatus"
+            causa="ostium scaenam in volumine quaerit; repositorium scaenarum applicationis est"/>
+
+</strata>
