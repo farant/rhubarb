@@ -934,3 +934,23 @@ no wetness per place yet. Clouds are not drawn; an overcast sky is a
 grey gradient. With the clock stopped (`-hora` alone) the day number
 never advances, so the weather is that of day 0 for that part of the
 day.
+
+## 2026-12-25 - walker: rain streaks (aura step 2, first half)
+
+Rain is a sixth falling-particle kind (`CADENS_PLUVIA`). The model is
+the snow lump, stretched at placement into a line (0.03 wide, 0.9
+long) and tilted to the fall direction; emissive, coloured each frame
+from the sky light under the weather. Recipe: straight fall at about
+17 units/s, life 1.5 s, no gravity/drag/sway, slanted by the walker's
+wind. Count follows `aura_effectus().pluvia`: 2400 in heavy rain,
+about 1080 in rain.
+
+- First try used the snow box (26 half-side): only a few dozen
+  streaks showed, because thin lines far away are sub-pixel and the
+  focus blur removes them. Rain has its own box, 14 half-side.
+- Streaks pass through the ground and through roofs and tree crowns
+  (no ground test: 2400 height lookups per frame avoided; under the
+  ground they are hidden by depth). No splashes.
+- A streak right in front of the camera draws very large. Not culled.
+- Cost on this PC (GPU frame vsync-bound): frame 10.2 ms with 2400
+  streaks against 10.0 ms before; draw submission 2.0 ms.

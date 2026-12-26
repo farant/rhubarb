@@ -288,7 +288,20 @@
  * (nix et quattuor colores foliorum), nix simul viva, dimidium latus
  * arcae circa personam */
 #define CADENTIA_MAXIMA      2560
-#define CADENTIA_GENERA      V
+#define CADENTIA_GENERA      VI
+#define CADENS_PLUVIA        V
+/* guttae pluviae in imbre pleno; vita brevis, ergo multae quoque
+ * quadro nascuntur */
+#define PLUVIAE_NUMERUS      2400
+#define PLUVIAE_CELERITAS    17.0f
+#define PLUVIAE_VITA         1.5f
+#define PLUVIAE_LATITUDO     0.03f
+#define PLUVIAE_LONGITUDO    0.9f
+/* arca pluviae minor quam nivis: guttae tenues procul non videntur,
+ * ergo prope oculum densae sint */
+#define PLUVIAE_ARCA         14.0f
+/* celeritas lateralis guttae per unitatem venti */
+#define VENTUS_PLUVIAE       14.0f
 #define CADENS_NIX           ZEPHYRUM
 #define CADENS_FOLIUM        I
 #define NIVIS_NUMERUS        1800
@@ -532,6 +545,8 @@ nomen structura {
                     i32  aurae_semen;
                     f32  ventus_basis;       /* ventus sine aura */
                  Statua* nivis_statua;       /* color mutatur */
+                 Statua* pluviae_statua;     /* color mutatur */
+                    b32  pluvia_cadit;       /* quadro priore */
                     f32  foliorum_debitum;   /* temptamina debita */
                     i32  cadentium_picta;    /* quadro ultimo */
                     i32  cadentium_maxima;
@@ -3330,13 +3345,18 @@ _pulverem_locare (
  * umbram non iaciunt
  * ==================================================== */
 
-/* colores (sRGB): nix; folia betulae, betulae luteae, aceris (bis) */
+/* colores (sRGB): nix; folia betulae, betulae luteae, aceris (bis);
+ * gutta pluviae */
+/* color guttae (linearis, per lucem caeli multiplicatur) */
+hic_manens constans f32 PLUVIAE_COLOR[III] = { 0.62f, 0.70f, 0.82f };
+
 hic_manens constans f32 CADENTIUM_COLORES[CADENTIA_GENERA][III] = {
     { 250.0f, 252.0f, 255.0f },
     { 228.0f, 192.0f, 62.0f },
     { 214.0f, 160.0f, 48.0f },
     { 224.0f, 122.0f, 44.0f },
-    { 198.0f, 66.0f, 40.0f }
+    { 198.0f, 66.0f, 40.0f },
+    { 196.0f, 208.0f, 226.0f }
 };
 
 interior vacuum
@@ -3367,9 +3387,10 @@ _cadentia_parare (
             CADENTIUM_COLORES[k][II], k != CADENS_NIX);
         (vacuum)statua_structor_materia_nivalis(structor, materia,
             FALSUM);
-        si (k == CADENS_NIX)
+        si (k == CADENS_NIX || k == CADENS_PLUVIA)
         {
-            /* floccus: gleba diametri I */
+            /* floccus: gleba diametri I. Gutta eadem gleba est,
+             * in locatione in lineam tenuem extensa */
             statua_structor_gleba(structor, materia,
                 stereometria_vector(0.0f, 0.0f, 0.0f),
                 stereometria_vector(0.5f, 0.5f, 0.5f), 0.2f, XXIX);
@@ -3405,11 +3426,16 @@ _cadentia_parare (
             /* floccus lucem non accipit (gleba illuminata lapillus
              * griseus videtur): albus est, et claritas eius quoque
              * quadro lucem diei sequitur (_cadentia_locare) */
-            statua->materiae[j].emissiva = k == CADENS_NIX;
+            statua->materiae[j].emissiva = k == CADENS_NIX
+                || k == CADENS_PLUVIA;
         }
         si (k == CADENS_NIX)
         {
             cursus->nivis_statua = statua;
+        }
+        si (k == CADENS_PLUVIA)
+        {
+            cursus->pluviae_statua = statua;
         }
         cursus->cadentium_matrices[k] = (StereometriaMatrix*)
             piscina_conari_allocare(cursus->piscina,
@@ -3480,6 +3506,37 @@ _nivis_receptum (
     r.fluctus            = 0.5f;
     r.fluctus_tempus     = 2.6f;
     r.arca               = CADENTIUM_ARCA;
+    redde r;
+}
+
+/* gutta: recta et celeriter cadit, vento inclinata (directio a
+ * vocante), sine fluctu; per solum transit et sub eo latet */
+interior ParticulaeRecepta
+_pluviae_receptum (
+    constans f32* ventus)
+{
+    ParticulaeRecepta r = particulae_recepta_ordinaria();
+
+    r.genus               = CADENS_PLUVIA;
+    r.vita_minima         = PLUVIAE_VITA;
+    r.vita_maxima         = PLUVIAE_VITA;
+    r.directio[ZEPHYRUM]  = ventus[ZEPHYRUM] / PLUVIAE_CELERITAS;
+    r.directio[I]         = -1.0f;
+    r.directio[II]        = ventus[I] / PLUVIAE_CELERITAS;
+    r.dispersio           = 0.0f;
+    r.celeritas_minima    = PLUVIAE_CELERITAS * 0.9f;
+    r.celeritas_maxima    = PLUVIAE_CELERITAS * 1.1f;
+    r.radius              = PLUVIAE_ARCA;
+    r.quadrata            = VERUM;
+    r.spatium_altum       = 3.0f;
+    r.gravitas            = 0.0f;
+    r.resistentia         = 0.0f;
+    r.venti_pondus        = 0.0f;
+    r.mensura_initio      = 1.0f;
+    r.mensura_summa       = 1.0f;
+    r.mensura_fine        = 1.0f;
+    r.mensurae_varietas   = 0.35f;
+    r.arca                = PLUVIAE_ARCA;
     redde r;
 }
 
@@ -3574,6 +3631,47 @@ _cadentia_curare (
         }
     }
     cursus->nix_cadit = nix;
+    {
+        /* pluvia: numerus guttarum vim pluviae sequitur; ventus
+         * guttas inclinat */
+        f32 trahit[II];
+        i32 guttae = cursus->aura_valet
+            ? (i32)((f32)PLUVIAE_NUMERUS
+                * aura_effectus(&cursus->aura).pluvia)
+            : ZEPHYRUM;
+        b32 pluit  = guttae > XX;
+
+        trahit[ZEPHYRUM]  = 0.8f * cursus->ventus * VENTUS_PLUVIAE;
+        trahit[I]         = 0.6f * cursus->ventus * VENTUS_PLUVIAE;
+        si (pluit)
+        {
+            ParticulaeRecepta r = _pluviae_receptum(trahit);
+
+            si (!cursus->pluvia_cadit)
+            {
+                /* initium: columna tota statim plena */
+                r.vita_minima    = 0.1f;
+                r.spatium_altum  = PLUVIAE_CELERITAS * PLUVIAE_VITA;
+                (vacuum)particulae_emittere(cursus->cadentia, &r,
+                    q->x, q->y - 12.0f, q->z, guttae, NIHIL);
+            }
+            alioquin
+            {
+                i32 vivae = particulae_numerus_generis(
+                    cursus->cadentia, CADENS_PLUVIA);
+
+                si (vivae < guttae)
+                {
+                    i32 numerus = guttae - vivae;
+
+                    (vacuum)particulae_emittere(cursus->cadentia,
+                        &r, q->x, q->y + 13.0f, q->z,
+                        numerus > CC ? CC : numerus, NIHIL);
+                }
+            }
+        }
+        cursus->pluvia_cadit = pluit;
+    }
     si (   !nix && cursus->tesserae && !cursus->scaena
         && cursus->pulveris_regio_valet && cursus->tempus_anni == II)
     {
@@ -3638,9 +3736,10 @@ _cadentia_locare (
     StatuaLocata* locatae,
              i32  capacitas)
 {
-    i32 numerus;
-    i32 n = ZEPHYRUM;
-    i32 k;
+    StereometriaQuaternio guttae_rotatio;
+                      i32 numerus;
+                      i32 n = ZEPHYRUM;
+                      i32 k;
 
     si (!cursus->cadentia)
     {
@@ -3669,6 +3768,55 @@ _cadentia_locare (
                 = claritas;
         }
     }
+    si (cursus->pluviae_statua && cursus->pluviae_statua->materiarum)
+    {
+        /* gutta: lux caeli sub nubibus (aura), caerulea et obscurior
+         * quam nix ne lineae albae sint */
+        StatuaPictrixLux lux = cursus->horologium
+            ? diurnum_status(cursus->hora).lux
+            : statua_pictrix_lux_ordinaria();
+                     f32 claritas;
+
+        _auram_in_lucem(cursus, &lux);
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            claritas = lux.caelum[k] + 0.35f * lux.sol[k];
+            si (lux.emissio > 0.0f)
+            {
+                claritas /= lux.emissio;
+            }
+            claritas = claritas > 1.0f ? 1.0f : claritas;
+            claritas = claritas < 0.04f ? 0.04f : claritas;
+            cursus->pluviae_statua->materiae[ZEPHYRUM].color[k]
+                = claritas * PLUVIAE_COLOR[k];
+        }
+    }
+    {
+        /* guttae omnes eadem inclinatio: axis y in directionem
+         * casus (deorsum et cum vento) */
+        f32 latus_x = 0.8f * cursus->ventus * VENTUS_PLUVIAE
+            / PLUVIAE_CELERITAS;
+        f32 latus_z = 0.6f * cursus->ventus * VENTUS_PLUVIAE
+            / PLUVIAE_CELERITAS;
+        f32 longitudo = (f32)sqrt((f64)(latus_x * latus_x + 1.0f
+            + latus_z * latus_z));
+        f32 norma;
+
+        /* casus (latus_x, -1, latus_z); linea symmetrica, ergo axis sursum
+         * (-latus_x, 1, -latus_z) idem valet */
+        latus_x           = -latus_x / longitudo;
+        latus_z           = -latus_z / longitudo;
+        guttae_rotatio.x  = latus_z;
+        guttae_rotatio.y  = 0.0f;
+        guttae_rotatio.z  = -latus_x;
+        guttae_rotatio.w  = 1.0f + 1.0f / longitudo;
+        norma = (f32)sqrt((f64)(guttae_rotatio.x * guttae_rotatio.x
+            + guttae_rotatio.z * guttae_rotatio.z
+            + guttae_rotatio.w * guttae_rotatio.w));
+        guttae_rotatio.x /= norma;
+        guttae_rotatio.z /= norma;
+        guttae_rotatio.w /= norma;
+    }
     numerus = particulae_numerus(cursus->cadentia);
     per (k = ZEPHYRUM; k < numerus && n < capacitas; k++)
     {
@@ -3681,6 +3829,19 @@ _cadentia_locare (
             || !cursus->cadentium_statuae[v.genus]
             || v.mensura <= 0.004f)
         {
+            perge;
+        }
+        si (v.genus == CADENS_PLUVIA)
+        {
+            locatae[n].statua    = cursus->cadentium_statuae[v.genus];
+            locatae[n].matrices  = cursus->cadentium_matrices[v.genus];
+            locatae[n].sphaerae  = NIHIL;
+            locatae[n].locatio   = stereometria_ex_trs(
+                stereometria_vector(v.x, v.y, v.z), guttae_rotatio,
+                stereometria_vector(PLUVIAE_LATITUDO,
+                    PLUVIAE_LONGITUDO * v.mensura,
+                    PLUVIAE_LATITUDO));
+            n++;
             perge;
         }
         dimidium = v.angulus * STEREOMETRIA_PI / 360.0f;
@@ -5887,13 +6048,18 @@ _terrenum_notare (
     }
     si (cursus->cadentia)
     {
-        imprimere("ambulator: cadentia: nix %u, folia %u, picta"
+        imprimere("ambulator: cadentia: nix %u, pluvia %u, folia %u,"
+            " picta"
             " quadro ultimo %u, maxime %u ex %u, omissae %u\n",
             (insignatus integer)particulae_numerus_generis(
                 cursus->cadentia, CADENS_NIX),
+            (insignatus integer)particulae_numerus_generis(
+                cursus->cadentia, CADENS_PLUVIA),
             (insignatus integer)(particulae_numerus(cursus->cadentia)
                 - particulae_numerus_generis(cursus->cadentia,
-                    CADENS_NIX)),
+                    CADENS_NIX)
+                - particulae_numerus_generis(cursus->cadentia,
+                    CADENS_PLUVIA)),
             (insignatus integer)cursus->cadentium_picta,
             (insignatus integer)cursus->cadentium_maxima,
             (insignatus integer)CADENTIA_MAXIMA,
