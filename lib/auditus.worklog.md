@@ -46,3 +46,46 @@ parts (mixtura, circulus, atomus) carry the tests.
 **Fran listened 2026-10-21** (auditus_fumus, live): "it works!" - the
 first sound the house made LIVE through its own mixer (S1c's audition
 went through afplay).
+
+## 2026-12-23 - Windows backend (WASAPI)
+
+Fran, on the plan for ambient sound (Windows output first, then an
+ambience library, then the walker): "that sequence makes sense"; on the
+thread question: "yes, wasapi sounds good to me as long as as much as
+reasonable its behind some kind of platform layer".
+
+`lib/auditus_windows.c`, chosen by the build's `windows` variant; the
+interface in `include/auditus.h` is unchanged and no caller knows which
+backend it has.
+
+- Shared mode, event-driven, our format (48 kHz float stereo) with
+  `AUTOCONVERTPCM` so Windows resamples to the device. Default render
+  device at open time.
+- **We own the audio thread here** (on the Mac the system does). It is
+  created with `stamen` directly: the one agreed exception to "threads
+  only through opifices", because an audio thread is not a job - it
+  lives as long as the output and cannot queue behind terrain builds.
+  It waits on the device's event (200 ms timeout to notice a stop
+  request), fills whatever the shared buffer has free, and does the
+  same four things as the CoreAudio callback. MMCSS "Pro Audio"
+  priority is requested; failure is ignored.
+- COM GUIDs are defined in the file under our own names (C has no
+  `__uuidof`; no import library reliably carries them).
+- Close: stop flag + event, join the thread, then Stop and release.
+- Latency reported = shared buffer size + stream latency. Measured on
+  the Alienware: 1056 frames = 22.0 ms.
+- **Device lost** (unplugged, default changed): the thread exits, the
+  clock stops, sound stays silent until close + open. Not handled
+  further yet.
+- `lib/atomus.c` gained an MSVC branch (Interlocked functions; full
+  barrier, stronger than needed). It was on the expected-failures list
+  for the Windows compiler and is now removed from it, so `circulus`
+  works on Windows too.
+- `tools/auditus_fumus.c` now sleeps with `fenestra_dormire` instead of
+  `nanosleep`, so the same tool builds on Windows:
+  `./tools/windows/instrumentum_struere.sh auditus_fumus`.
+
+Smoke run on the Alienware 2026-12-23, twice: clock 5856 -> 141696
+(2.83 s), 8/8 commands, 8/8 voices finished, census tarda 0 / irrita 0
+/ amissa 0 / nuntii amissi 0, apex 0.836 (the same apex as the Mac
+run). Claude cannot hear: whether it sounds right is Fran's to judge.

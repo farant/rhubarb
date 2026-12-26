@@ -279,6 +279,11 @@ _sectio_ambulat (
     CREDO_NECESSE(w != NIHIL);
     CREDO_GRADUS("nihil iussum, nihil mutatum: nihil pingendum");
     CREDO_FALSUM(_pulsus(w));
+    CREDO_GRADUS("repingere: pulsus proximus solus pingit");
+    ambulator_pingendum_ponere(NIHIL);
+    ambulator_pingendum_ponere(&w->a);
+    CREDO_VERUM(_pulsus(w));
+    CREDO_FALSUM(_pulsus(w));
     CREDO_GRADUS("baculus dextrorsum: +x +z");
     x = w->a.latus.corpus.x;
     z = w->a.latus.corpus.z;
@@ -309,21 +314,84 @@ _sectio_ambulat (
 }
 
 interior vacuum
+_sectio_cursus_saltus (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, "ambulator_cursus_saltus");
+      f32  x;
+      f32  z;
+      f32  y;
+
+    CREDO_NECESSE(w != NIHIL);
+    (vacuum)_pulsus(w);
+    CREDO_GRADUS("trahens dexter tentus: cursus, sine baculo quoque");
+    x = w->a.latus.corpus.x;
+    z = w->a.latus.corpus.z;
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_TRAHENS_DEXTER), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, V);
+    CREDO_VERUM(w->a.latus.corpus.currere_vult);
+    CREDO_VERUM(w->a.latus.corpus.x != x || w->a.latus.corpus.z != z);
+    CREDO_GRADUS("trahens sinister non currit; solutus desinit");
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_TRAHENS_SINISTER), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_FALSUM(w->a.latus.corpus.currere_vult);
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    _pulsus_multi(w, XL);
+    CREDO_GRADUS("A foris salit; tenta saltum plenum dat");
+    y = w->a.latus.corpus.y;
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_INFERA), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, III);
+    CREDO_VERUM(w->a.latus.corpus.in_aere);
+    CREDO_VERUM(w->a.latus.corpus.y > y + 0.2f);
+    CREDO_FALSUM(w->a.latus.corpus.saltum_dimisit);
+    CREDO_GRADUS("B foris icit: ictus unus ex copia");
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA,
+        BITUS(MODERAMEN_BULLA_DEXTRA), ZEPHYRUM, ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_VERUM(w->a.latus.corpus.ictus_copia < 4.5f);
+    CREDO_GRADUS("A soluta: saltus brevis");
+    _notitiam(w, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    _pulsus_multi(w, II);
+    CREDO_VERUM(w->a.latus.corpus.saltum_dimisit);
+    CREDO_FALSUM(mundus_latus_intus(&w->a.latus));
+    _finire(w);
+}
+
+interior vacuum
 _sectio_bullae (
     CredoContextus* c)
 {
     Orbis* w = _orbem(c, "ambulator_bullae");
 
     CREDO_NECESSE(w != NIHIL);
-    CREDO_GRADUS("umeri personam, Y humum mutant");
+    CREDO_GRADUS("umeri personam mutant; Y humum non iam");
     _bullam(w, MODERAMEN_BULLA_UMERUS_DEXTER);
     CREDO_VERUM(_campus(w, "persona", "lapis"));
     _bullam(w, MODERAMEN_BULLA_UMERUS_SINISTER);
     CREDO_VERUM(_campus(w, "persona", "mushroom man"));
-    _bullam(w, MODERAMEN_BULLA_SUPERA);
-    CREDO_VERUM(_campus(w, "humus", "exemplaria"));
+    /* Y tormentum petit: visu fixo nihil */
     _bullam(w, MODERAMEN_BULLA_SUPERA);
     CREDO_VERUM(_campus(w, "humus", NIHIL));
+    CREDO_FALSUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    CREDO_GRADUS("oculo libero Y tormentum incipit, Y aut B desinit");
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_VERUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_FALSUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_SUPERA);
+    CREDO_VERUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    _bullam(w, MODERAMEN_BULLA_DEXTRA);
+    CREDO_FALSUM(mundus_latus_tormentum_dirigit(&w->a.latus));
+    CREDO_FALSUM(w->a.latus.corpus.icere_vult);
+    _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_FALSUM(mundus_latus_visus_liber(&w->a.latus));
     CREDO_GRADUS("A sine ostio nihil; B numquam");
     _bullam(w, MODERAMEN_BULLA_INFERA);
     _bullam(w, MODERAMEN_BULLA_DEXTRA);
@@ -384,7 +452,18 @@ _sectio_visus (
     CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
     _bullam(w, MODERAMEN_BULLA_SINISTRA);
     CREDO_VERUM(_campus(w, "visus", NIHIL));
+    /* persona murum tenet: B prosilit, visus non mutatur; X ibi
+     * quoque visum solum mutat (non prosilit) */
+    w->a.latus.corpus.scandit = VERUM;
+    _bullam(w, MODERAMEN_BULLA_DEXTRA);
+    CREDO_VERUM(w->a.latus.corpus.prosilire_vult);
+    CREDO_VERUM(_campus(w, "visus", NIHIL));
+    CREDO_FALSUM(mundus_latus_visus_liber(&w->a.latus));
+    w->a.latus.corpus.prosilire_vult  = FALSUM;
     _bullam(w, MODERAMEN_BULLA_SINISTRA);
+    CREDO_FALSUM(w->a.latus.corpus.prosilire_vult);
+    CREDO_VERUM(mundus_latus_visus_liber(&w->a.latus));
+    w->a.latus.corpus.scandit         = FALSUM;
     CREDO_VERUM(_pulsus(w));
     CREDO_GRADUS("baculus dexter dextrorsum: gyrus crescit, quadrum "
         "mutatur; solutus sistit");
@@ -496,6 +575,8 @@ _sectio_scaena (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursus_saltus", _sectio_cursus_saltus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "bullae", _sectio_bullae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scaena", _sectio_scaena, NIHIL, NIHIL, NIHIL, NIHIL },

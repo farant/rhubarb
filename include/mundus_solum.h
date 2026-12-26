@@ -56,7 +56,22 @@ nomen structura {
     i32  altitudo;      /* cellae secundum z */
      i8* genera;        /* MundusSoliGenus per cellam, ordo z primus */
     f32* altitudines;   /* y superficiei summae per cellam */
+    /* AQUA NATABILIS (NIHIL = aqua murus est, ut in locis manu
+     * factis): y FUNDI per cellam. Cella AQUA tunc superficiem in
+     * 'altitudines' et fundum hic habet; cella gressibilis sub
+     * 'aquae_altitudo' vadum est (corpus in fundo ambulat). */
+    f32* fundi;
+    f32  aquae_altitudo; /* superficies aquae tabulae totius; valet
+                          * solum si fundi adsunt */
+    /* SCANDIBILIA (NIHIL = nihil scanditur): per cellam non nullum
+     * si superficies eius petra est quam corpus scandere potest
+     * (mundus_solum_murus). Qui tabulam struit ea implet */
+     i8* scandibilia;
 } MundusSolum;
+
+/* aqua minus profunda quam hoc VADUM est: qui tabulam cum fundis
+ * implet cellam talem GRESSIBILEM facit, altitudine fundi */
+#define MUNDUS_VADUM  0.9f
 
 /*
  * mundus_solum_struere - tabulam ex loco struere
@@ -120,6 +135,63 @@ mundus_solum_summum (
                      f32  z,
                      f32* y);
 
+/*
+ * mundus_solum_patet - corpus radii dati IN AERE, pedibus in
+ * altitudine y, locum (x, z) occupare potest?
+ *
+ * Omnis cella vestigii (ut mundus_solum_stare: a centro cellae;
+ * cella centri quoque) aut gressibilis est nec altior quam y +
+ * MUNDUS_ASCENSUS_MAXIMUS, aut SOLIDA cuius summum non altius quam
+ * y + MUNDUS_SOLIDI_MARGO (saxum sub pedibus: transilitur, et in eo
+ * stari potest). Cellae humiliores non obstant: corpus super marginem
+ * rupis pendere potest. Vacuum obstat; aqua obstat nisi natabilis
+ * est (fundi adsunt): tunc corpus in eam et super eam salire potest.
+ */
+#define MUNDUS_SOLIDI_MARGO 0.1f
+b32
+mundus_solum_patet (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y);
+
+/*
+ * mundus_solum_aqua - (x, z) in aqua NATABILI iacet?
+ *
+ * Redde: VERUM si cella AQUA est et fundi adsunt; tunc *superficies
+ * et *fundus scribuntur (utrumque NIHIL esse potest). Aliter FALSUM.
+ */
+b32
+mundus_solum_aqua (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* superficies,
+                     f32* fundus);
+
+/*
+ * mundus_solum_natandi - corpus radii dati in (x, z) NATARE aut per
+ * litus ire potest?
+ *
+ * Fundi adsunt, et omnis cella vestigii (a centro cellae, ut stare)
+ * aut AQUA est aut gressibilis nec altior quam superficies aquae +
+ * MUNDUS_ASCENSUS_MAXIMUS (litus humile; ripa alta et solida
+ * obstant). Regula gradus NON adhibetur: sic corpus ex aqua in litus
+ * exit et ex vado in altum intrat, ubi mundus_solum_stare negat quia
+ * vestigium aquam tangit.
+ *
+ * @aquam_tangit: si non NIHIL, VERUM scribitur si ulla cella vestigii
+ *                AQUA est
+ */
+b32
+mundus_solum_natandi (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     b32* aquam_tangit);
+
 b32
 mundus_solum_stare (
     constans MundusSolum* s,
@@ -174,5 +246,46 @@ mundus_solum_attingere (
                      f32  radius,
                       i8* visa,
                  Piscina* piscina);
+
+/* quam longe ultra radium corporis murus attingitur */
+#define MUNDUS_MURI_SPATIUM  0.5f
+
+nomen structura {
+    f32 summum;       /* altitudo summi muri (crepidinis supra) */
+    f32 normalis_x;   /* a muro ad corpus, longitudo I, in plano x z */
+    f32 normalis_z;
+    f32 distantia;    /* a centro corporis ad cellam muri proximam */
+} MundusMurus;
+
+/*
+ * mundus_solum_murus - corpus radii dati in (x, z), pedibus in
+ * altitudine y, MURUM SCANDIBILEM attingit?
+ *
+ * Murus sunt cellae scandibiles quarum altitudo y plus quam
+ * MUNDUS_ASCENSUS_MAXIMUS superat et quarum centrum intra radium +
+ * MUNDUS_MURI_SPATIUM a centro corporis iacet. Normalis: contra
+ * summam directionum ad eas cellas (murus rectus: perpendicularis).
+ * Summum: altitudo cellae paulo ultra proximam secundum normalem
+ * (crepido supra murum), aut proximae ipsius. MURUS INCLINATUS
+ * (facies per cellas plures ascendens): summum est finis ascensus
+ * secundum normalem, usque ad IV unitates ultra.
+ *
+ * @directio_x, @directio_z: quo corpus tendit; murus valet solum si
+ *     versus eam iacet (angulus inter directionem et murum minor LX
+ *     gradibus). Ambo 0: quivis murus valet.
+ *
+ * Redde: FALSUM (murus non scribitur) si argumenta NIHIL, tabula
+ * sine scandibilibus, aut nullus murus
+ */
+b32
+mundus_solum_murus (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y,
+                     f32  directio_x,
+                     f32  directio_z,
+             MundusMurus* murus);
 
 #endif /* MUNDUS_SOLUM_H */

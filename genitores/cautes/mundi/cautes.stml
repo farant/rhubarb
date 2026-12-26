@@ -1,0 +1,6 @@
+<mundus titulus="carved outcrops: ordinary (near), tall wall and heavily weathered (far)" latus="96" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="14" radius="3"/>
+  <res genitor="cautes" x="0" z="-6" obstaculum="5" forma="2"/>
+  <res genitor="cautes" x="-22" z="-14" obstaculum="6" forma="3"><par titulus="erosio" valor="0.15"/><par titulus="latitudo" valor="5"/><par titulus="longitudo" valor="2"/><par titulus="altitudo" valor="4"/></res>
+  <res genitor="cautes" x="22" z="-14" obstaculum="6" forma="5"><par titulus="rotunditas" valor="0.4"/><par titulus="summum" valor="0.9"/><par titulus="latitudo" valor="4"/><par titulus="longitudo" valor="4"/><par titulus="altitudo" valor="4"/></res>
+</mundus>

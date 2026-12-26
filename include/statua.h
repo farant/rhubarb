@@ -82,12 +82,82 @@ nomen structura {
                          * infra limen est exciditur */
     b32 emissiva;       /* lucem neglegit */
     b32 bilateralis;    /* tergum quoque pingitur */
+    b32 nivalis;        /* NIVEM accipit: cum scaena nivem habet
+                         * (StatuaPictrixLux.nix) facies sursum
+                         * spectantes albescunt. Structor omnibus
+                         * materiis suis dat; exemplaria lecta
+                         * (personae) non habent nisi extras.snow */
+    b32 viridis;        /* HERBAM fert (solum): colorem herbae
+                         * temporis anni induit
+                         * (StatuaPictrixLux.herbae) ubi color eius
+                         * viridis est */
     b32 repetit_s;      /* FALSUM = ad marginem coercetur */
     b32 repetit_t;
     b32 speculat_s;     /* repetitio speculata (repetit_ quoque
                          * VERUM) */
     b32 speculat_t;
+    /* MATERIA PHYSICA (project-specs/materiae-spec.md). Ambo
+     * ZEPHYRUM = materia hebes non metallica: quod materia nullis
+     * his campis positis semper fuit. Pictor punctatus (statua_pictura)
+     * ea neglegit */
+    f32 nitor;          /* 0 .. 1: I minus asperitatem (roughness)
+                         * formae GLB; 0 hebes, 1 speculum */
+    f32 metallum;       /* 0 .. 1 */
+    /* TABULAE (gradus II): index in texturas PLUS I, ut ZEPHYRUM
+     * 'nulla' sit (materia vacuata tabulas non habet). Per
+     * coordinatas texturae leguntur, leniter et cum gradibus;
+     * repetuntur si repetit_s ET repetit_t, aliter ad marginem
+     * coercentur (speculatio non servatur) */
+    i32 tabula_normalium;   /* relevum: rgb normalis in spatio
+                             * tangente, viride SURSUM imaginis (ut
+                             * forma GLB) */
+    f32 vis_normalium;      /* declinatio per hoc multiplicatur
+                             * (scale formae GLB); ZEPHYRUM = plana */
+    i32 tabula_physica;     /* viride asperitas (per I minus nitorem
+                             * multiplicata), caeruleum metallum (per
+                             * metallum), rubrum obscuratio */
+    f32 obscuratio;           /* 0 .. 1: quantum rubrum tabulae lucem
+                             * ambientem minuit; ZEPHYRUM = nihil */
+    /* MATERIA PROIECTA (project-specs/materia-proiecta-spec.md):
+     * ZEPHYRUM = non proiecta. Aliter latus tegulae in unitatibus
+     * statuae: textura et tabulae per LOCUM verticis in statua
+     * leguntur (ter, in planis axium, secundum faciem mixtae) et
+     * utrimque repetuntur; coordinatae texturae reticuli
+     * neglegantur. Pictor punctatus (statua_pictura) id neglegit */
+    f32 proiecta;
+    /* MIXTIO MENSURARUM materiae proiectae: ZEPHYRUM = nulla.
+     * Aliter ratio (maior uno) lectionis alterius, maioris, eiusdem
+     * texturae coloris; strepitu lento in statua cum prima miscetur
+     * et tonus late variatur, ne tegula in muro magno repetita aut
+     * plana appareat. Sine proiecta nihil valet */
+    f32 mixtio;
+    /* TEMPESTAS materiae proiectae: ZEPHYRUM = nulla. Aliter vis
+     * (0 .. 1) qua PONDERA verticum superficiem mutant: materia
+     * proiecta coordinatis texturae non utitur, ergo eae duo
+     * pondera in [0, 1] ferunt quae genitor scripsit - s EXPOSITIO
+     * (0 tectum .. 1 caelo apertum), t STRIA (aqua desuper
+     * defluens). Tecta obscurantur, striae obscurae per faciem
+     * arduam descendunt, summa aperta pallescunt. Sine proiecta
+     * nihil valet */
+    f32 tempestas;
+    /* GRAMEN (project-specs/gramen-spec.md): ZEPHYRUM = non herbosa.
+     * Aliter latus texturae SOLI in unitatibus: textura materiae
+     * per locum in statua (x z) legitur, non per coordinatas; eae
+     * altitudinem in lamina (t) et sortem caespitis (s) ferunt.
+     * Pictrix lucis umbratore herboso pingit; umbram non iacit */
+    f32 herbosa;
+    /* VENTUS in rebus (arboribus), in via lucis sola et cum
+     * StatuaPictrixLux.ventus: ZEPHYRUM = res stat.
+     * ventosa: res TOTA secundum ventum flectitur, per altitudinem
+     * in statua (y supra 0) quadratam: I = arbor ordinaria (cacumen
+     * X unitatum sub aura leni circa 0.15 it). Omnes materiae rei
+     * eandem habeant, ne partes discedant.
+     * tremula: insuper parum et cito tremit (folia): I = folium
+     * ordinarium. Umbra rei cum ea movetur */
+    f32 ventosa;
+    f32 tremula;
 } StatuaMateria;
+
 
 /* tractus triangulorum materiae unius */
 nomen structura {

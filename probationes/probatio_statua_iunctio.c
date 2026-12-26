@@ -529,10 +529,16 @@ _sectio_texturae_plures (
                 " textura=\"saxum\" color=\"#888\"/>"
                 "</res>");
     StatuaIungenda  addenda = _iungenda(duae, 0.0f, 0.0f, 5.0f, 0.0f);
-            Statua* s = statua_coniungere(basis, &addenda, I,
-                c->piscina);
-               i32 k;
+            Statua* s;
+               i32  k;
 
+    /* tabulae materiae (index PLUS I) cum texturis renumerantur */
+    CREDO_NECESSE (duae->materiarum >= III);
+    duae->materiae[ZEPHYRUM].tabula_normalium =
+        (i32)duae->materiae[II].textura + I;
+    duae->materiae[ZEPHYRUM].tabula_physica =
+        (i32)duae->materiae[I].textura + I;
+    s = statua_coniungere(basis, &addenda, I, c->piscina);
     CREDO_NECESSE (s != NIHIL);
     CREDO_AEQUALIS_I32 (duae->texturarum, III);
     /* saxum basis commune; lateres et stramen nova */
@@ -552,6 +558,12 @@ _sectio_texturae_plures (
         II);
     CREDO_AEQUALIS_S32 (s->materiae[basis->materiarum + II].textura,
         ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (
+        s->materiae[basis->materiarum].tabula_normalium, I);
+    CREDO_AEQUALIS_I32 (
+        s->materiae[basis->materiarum].tabula_physica, III);
+    CREDO_AEQUALIS_I32 (
+        s->materiae[basis->materiarum + I].tabula_normalium, ZEPHYRUM);
 }
 
 /* cycli basis manent; cycli addendae omittuntur */

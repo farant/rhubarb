@@ -1,0 +1,4 @@
+<mundus titulus="cliff: an unworn wall four sheets high, to climb" latus="96" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="14" radius="3"/>
+  <res genitor="scopulus" x="9" z="5" obstaculum="5" forma="0"><par titulus="erosio" valor="0"/><par titulus="latitudo" valor="5"/><par titulus="longitudo" valor="2"/><par titulus="altitudo" valor="4"/></res>
+</mundus>

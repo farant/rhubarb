@@ -1,0 +1,295 @@
+/* probatio_terrenum_moles.c - Probationes rupis vestitae
+ * (terrenum_moles.h)
+ *
+ * Numeri formae nondum fixi sunt: PROPRIETATES probantur (petra
+ * solum ubi rupes est, intra tesseram, prope parietem, non sepulta,
+ * eadem bis), non valores certi seminis.
+ */
+#include "latina.h"
+#include "piscina.h"
+#include "credo.h"
+#include "terrenum.h"
+#include "terrenum_moles.h"
+#include <math.h>
+#include <string.h>
+
+interior f32
+_absolutum (
+    f32 v)
+{
+    redde v < 0.0f ? -v : v;
+}
+
+/* tessera (latus XXXII) in qua costa craticulae saltum saltem V
+ * habet; FALSUM si nulla intra XII x XII */
+interior b32
+_tesseram_rupis_invenire (
+    constans TerrenumRegio* r,
+                       f32* x0,
+                       f32* z0)
+{
+    i32 tx;
+    i32 t_z;
+    i32 x;
+    i32 z;
+
+    per (t_z = ZEPHYRUM; t_z < XII; t_z++)
+    {
+        per (tx = ZEPHYRUM; tx < XII; tx++)
+        {
+            per (z = IV; z < XXVIII; z += II)
+            {
+                per (x = IV; x < XXVIII; x++)
+                {
+                    f32 locus_x = (f32)(tx * XXXII + x);
+                    f32 locus_z = (f32)(t_z * XXXII + z);
+
+                    si (_absolutum(terrenum_altitudo(r, locus_x + 1.0f,
+                            locus_z)
+                        - terrenum_altitudo(r, locus_x, locus_z))
+                        >= 5.0f)
+                    {
+                        *x0 = (f32)(tx * XXXII);
+                        *z0 = (f32)(t_z * XXXII);
+                        redde VERUM;
+                    }
+                }
+            }
+        }
+    }
+    redde FALSUM;
+}
+
+/* solum altissimum (aut, signo negativo, infimum) intra quadratum
+ * lateris 2 x radius circa locum (passu dimidio) */
+interior f32
+_solum_extremum (
+    constans TerrenumRegio* r,
+                       f32  x,
+                       f32  z,
+                       f32  radius,
+                       f32  signum)
+{
+    f32 maxima = -1.0e9f;
+    f32 dx;
+    f32 d_z;
+
+    per (d_z = -radius; d_z <= radius; d_z += 0.5f)
+    {
+        per (dx = -radius; dx <= radius; dx += 0.5f)
+        {
+            f32 h = signum * terrenum_altitudo(r, x + dx, z + d_z);
+
+            maxima = h > maxima ? h : maxima;
+        }
+    }
+    redde signum * maxima;
+}
+
+
+    /* ==================================================
+     * RECUSATIONES et terra sine rupibus
+     * ================================================== */
+
+interior vacuum
+_sectio_recusationes (
+    CredoContextus* c)
+{
+                   Piscina* piscina = piscina_generare_dynamicum(
+                       "probatio_terrenum_moles", MXXIV * MXXIV);
+             TerrenumRegio pinetum = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+             TerrenumRegio palus = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PALUS);
+        TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+    TerrenumMolesReticulum moles;
+
+    (vacuum)c;
+    CREDO_FALSUM (terrenum_molem_struere(NIHIL, 0.0f, 0.0f, 32.0f,
+        NIHIL, piscina, &moles));
+    CREDO_FALSUM (terrenum_molem_struere(&pinetum, 0.0f, 0.0f, 32.0f,
+        NIHIL, NIHIL, &moles));
+    CREDO_FALSUM (terrenum_molem_struere(&pinetum, 0.0f, 0.0f, 32.0f,
+        NIHIL, piscina, NIHIL));
+    CREDO_FALSUM (terrenum_molem_struere(&pinetum, 0.0f, 0.0f, 0.0f,
+        NIHIL, piscina, &moles));
+    forma.cella = 0.0f;
+    CREDO_FALSUM (terrenum_molem_struere(&pinetum, 0.0f, 0.0f, 32.0f,
+        &forma, piscina, &moles));
+
+    /* palus rupes non habet: bene, sine triangulis */
+    moles.triangula = XCIX;
+    CREDO_VERUM (terrenum_molem_struere(&palus, 64.0f, 64.0f, 32.0f,
+        NIHIL, piscina, &moles));
+    CREDO_AEQUALIS_I32 (moles.triangula, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (moles.cellulae, ZEPHYRUM);
+
+    piscina_destruere(piscina);
+}
+
+
+    /* ==================================================
+     * MOLES: tessera cum rupe
+     * ================================================== */
+
+interior vacuum
+_sectio_moles (
+    CredoContextus* c)
+{
+                   Piscina* piscina = piscina_generare_dynamicum(
+                       "probatio_terrenum_moles", MXXIV * MXXIV);
+             TerrenumRegio regio = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+        TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+    TerrenumMolesReticulum moles;
+    TerrenumMolesReticulum altera;
+    TerrenumMolesReticulum plana;
+                       f32 x0         = 0.0f;
+                       f32 z0         = 0.0f;
+                       i32 extra      = ZEPHYRUM;
+                       i32 sepulta    = ZEPHYRUM;
+                       i32 alta       = ZEPHYRUM;
+                       i32 prava      = ZEPHYRUM;
+                       i32 eminentia  = ZEPHYRUM;
+                       i32 k;
+                       i32 q;
+
+    (vacuum)c;
+    CREDO_NECESSE (_tesseram_rupis_invenire(&regio, &x0, &z0));
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, NIHIL,
+        piscina, &moles));
+    CREDO_VERUM (moles.triangula > C);
+    CREDO_VERUM (moles.cellulae > X);
+    CREDO_VERUM (moles.puncta > M);
+    CREDO_NECESSE_NON_NIHIL (moles.anguli);
+
+    per (k = ZEPHYRUM; k < moles.triangula; k++)
+    {
+        constans StereometriaVector* t = moles.anguli + k * III;
+                                f32  mx = (t[ZEPHYRUM].x + t[I].x
+                                    + t[II].x) / 3.0f;
+                                f32 m_z = (t[ZEPHYRUM].z + t[I].z
+                                    + t[II].z) / 3.0f;
+                                b32 sub_solo = VERUM;
+
+        /* medium intra tesseram */
+        si (   mx < x0 || m_z < z0 || mx >= x0 + 32.0f
+            || m_z >= z0 + 32.0f)
+        {
+            extra++;
+        }
+        per (q = ZEPHYRUM; q < III; q++)
+        {
+            si (   !(t[q].y > -1000.0f && t[q].y < 1000.0f)
+                || !(t[q].x > x0 - 4.0f && t[q].x < x0 + 36.0f)
+                || !(t[q].z > z0 - 4.0f && t[q].z < z0 + 36.0f))
+            {
+                prava++;
+            }
+            /* solum pictum facies inter puncta craticulae est: in
+             * pariete inter imum et summum eius iacet, ergo cum
+             * infimo vicino confertur */
+            si (t[q].y >= _solum_extremum(&regio, t[q].x, t[q].z,
+                1.0f, -1.0f) - 0.45f)
+            {
+                sub_solo = FALSUM;
+            }
+            /* petra supra solum locale: quanto */
+            si (t[q].y > terrenum_altitudo(&regio, t[q].x, t[q].z)
+                + 1.0f)
+            {
+                eminentia++;
+            }
+        }
+        si (sub_solo)
+        {
+            sepulta++;
+        }
+        /* nihil altius quam solum altissimum intra IV unitates (et
+         * dimidia cella reticuli) */
+        si (   k % VII == ZEPHYRUM
+            && t[ZEPHYRUM].y > _solum_extremum(&regio, t[ZEPHYRUM].x,
+                t[ZEPHYRUM].z, 4.0f, 1.0f) + 0.5f)
+        {
+            alta++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (extra, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (prava, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (sepulta, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (alta, ZEPHYRUM);
+    /* petra ante parietem stat: pars verticum plus quam unitatem
+     * supra solum suum */
+    CREDO_VERUM (eminentia > L);
+
+    /* eadem bis */
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, NIHIL,
+        piscina, &altera));
+    CREDO_AEQUALIS_I32 (altera.triangula, moles.triangula);
+    CREDO_AEQUALIS_I32 (altera.cellulae, moles.cellulae);
+    CREDO_VERUM (memcmp(altera.anguli, moles.anguli,
+        (memoriae_index)moles.triangula * III
+        * magnitudo(StereometriaVector)) == ZEPHYRUM);
+
+    /* forma: sine prominentia nulla cellula ante faciem additur et
+     * cellulae pauciores; sine rimis reticulum aliud */
+    forma.prominentia = 0.0f;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &plana));
+    CREDO_AEQUALIS_I32 (plana.prominentes, ZEPHYRUM);
+    CREDO_VERUM (plana.cellulae <= moles.cellulae);
+    CREDO_VERUM (plana.cellulae + moles.prominentes == moles.cellulae);
+    forma            = terrenum_moles_forma_ordinaria();
+    forma.iuncturae  = 0.0f;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &plana));
+    CREDO_AEQUALIS_I32 (plana.cellulae, moles.cellulae);
+    CREDO_VERUM (plana.triangula != moles.triangula);
+
+    /* cursus: sine eo (columnae rectae) cellulae aliae servantur */
+    forma = terrenum_moles_forma_ordinaria();
+    CREDO_VERUM (forma.cursus > 0.5f);
+    forma.cursus = 0.0f;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &plana));
+    CREDO_VERUM (plana.triangula > C);
+    CREDO_VERUM (plana.cellulae != moles.cellulae
+        || plana.triangula != moles.triangula);
+
+    /* ora attrita, laminae, inclinatio */
+    CREDO_VERUM (moles.remotae > ZEPHYRUM);
+    CREDO_VERUM (moles.tenues > ZEPHYRUM);
+    forma      = terrenum_moles_forma_ordinaria();
+    forma.ora  = 0.0f;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &plana));
+    CREDO_AEQUALIS_I32 (plana.remotae, ZEPHYRUM);
+    CREDO_VERUM (plana.cellulae > moles.cellulae);
+    forma          = terrenum_moles_forma_ordinaria();
+    forma.laminae  = FALSUM;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &plana));
+    CREDO_AEQUALIS_I32 (plana.tenues, ZEPHYRUM);
+    CREDO_VERUM (plana.cellulae > moles.cellulae);
+    /* sine inclinatione pes minus prominet: cellulae pauciores */
+    forma             = terrenum_moles_forma_ordinaria();
+    forma.inclinatio  = 0.0f;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &plana));
+    CREDO_VERUM (plana.cellulae < moles.cellulae);
+
+    piscina_destruere(piscina);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "molem", _sectio_moles, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("terrenum_moles", SECTIONES);
+}

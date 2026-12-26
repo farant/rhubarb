@@ -19,4 +19,13 @@
       d-pad.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask whether a button is held right now?
+    <responsum symbolum="moderamen_lusor_tenet">moderamen_lusor_tenet(lusor,
+      bulla) is VERUM while any connected seat holds that button
+      (a ModeramenBulla; the triggers count as buttons). The actions
+      moderamen_lusor_accipere returns fire once on the press; tenet
+      is for things that last while held, such as running.</responsum>
+  </interrogatio>
+
 </interrogationes>

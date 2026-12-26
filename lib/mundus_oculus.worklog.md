@@ -57,3 +57,32 @@ eleven here (camera not behind; target at the feet; nothing blocks;
 no re-aim; no lift; body marked as level; no background index; light
 stuck to the view; no spheres; never lifts; tilt not clamped) and one
 in mundus_solum (empty cell answers).
+
+## 2026-12-23 - camera pushed by surfaces: exact distance + eased return
+
+Fran: "the camera can be very jittery when its being pushed back by a
+surface like ground or trees. maybe smooth it out somehow"; "lets do
+camera smoothing before seasons".
+
+Cause: the camera was placed fresh every frame at the last free 0.25
+step along the line behind the character, with no memory. So the
+distance moved in 0.25 jumps on sloping ground, and snapped in and
+straight back out when something crossed the line.
+
+- `mundus_oculi_distantia_libera`: same walk, then six bisections
+  between the last free and first blocked step (4 mm). Result is
+  always a FREE point. `mundus_oculum_ponere` uses it.
+- `mundus_oculi_distantiam_lenire` (pure): closer applies at once (the
+  camera is never inside rock), farther eases with time constant
+  `MUNDUS_OCULI_REDITUS` 0.35 s (Claude's number).
+- `mundus_latus` keeps `oculi_distantia` between frames
+  (`oculi_distantiam_curare`, beside `oculum_vertere`, real elapsed
+  time) and passes it as the line length, never below
+  `MUNDUS_OCULI_DISTANTIA_MINIMA` so the old "lift above the surface
+  and re-aim" close-up still happens.
+- Test: moving the body 0.01 at a time toward a wall, the free
+  distance never drops by more than 0.02 per step (it was 0.25 jumps).
+- Not done (judge after playing): ignoring thin obstacles such as a
+  trunk crossing the line; giving the line thickness so easing starts
+  before contact; the pull-in itself is still instant; no test of the
+  `mundus_latus` wiring (only the two library functions are tested).

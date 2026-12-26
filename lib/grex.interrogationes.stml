@@ -1,0 +1,51 @@
+<interrogationes unitas="grex">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is grex, and what does it know about the world?
+    <responsum symbolum="grex_creare grex_curare grex_gradus grex_animalia" via="tools/ambulator.c">grex
+      simulates herds of ambient animals (sheep first). It is pure:
+      it knows no window, renderer or terrain generator. It touches
+      the world only through the walk table (mundus_solum), under the
+      same rule the player walks by, so animals respect slopes,
+      cliffs, trunks, boulders and deep water. The caller decides
+      where a herd may live through a callback.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a herd of animals into a world?
+    <responsum symbolum="grex_creare grex_curare grex_gradus grex_animalia grex_mores_ovium" via="tools/ambulator.c">create
+      one store with grex_creare (seed, and the species' habits or
+      NIHIL for sheep). About once a second call grex_curare with the
+      player's position, a radius and a "may a herd live here"
+      callback: herds near that point come alive, far ones are
+      dropped. Every frame call grex_gradus with the walk table, the
+      frame time, the player's position (the danger they flee from)
+      and the hour. Then read grex_animalia and draw every animal
+      whose status is not GREX_LATET, choosing the animation from the
+      status and its time from the animal's tempus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do the sheep come back to the same place after I walk away?
+    <responsum symbolum="grex_curare" via="lib/grex.c">herd
+      sites come from the seed alone, like trees: the world is cut
+      into site cells and each cell has a herd or not. A herd dropped
+      because the player went far is reborn at its home when the
+      player returns. Where it had wandered is not remembered
+      yet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I know when a sheep bleats and where it is?
+    <responsum symbolum="grex_voces_haurire GrexVox" via="lib/grex.c">Call
+      grex_voces_haurire(herds, an array of GrexVox, its size) after
+      grex_gradus. Each live herd calls every 12 to 40 seconds by day,
+      four times as often while fleeing, a quarter as often at night,
+      and picks one of its visible animals. Each GrexVox gives the
+      animal's position, its herd and index, and whether the herd was
+      fleeing. The library plays nothing: the caller plays the sound.
+      Up to eight calls wait between drains; more are
+      dropped.</responsum>
+  </interrogatio>
+
+</interrogationes>

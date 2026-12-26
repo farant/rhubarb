@@ -332,6 +332,113 @@ _textus_pictus (
     redde FALSUM;
 }
 
+/* octogona picta (signa ictus): plena et limbi */
+interior vacuum
+_signa_ictus (
+    CredoContextus* c,
+             Orbis* w,
+               i32* plena,
+               i32* limbi)
+{
+              Mandata* md = _reddere(w, c->piscina);
+    constans Mandatum* x;
+                  i32  i;
+
+    *plena = ZEPHYRUM;
+    *limbi = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < xar_numerus(md->elementa); i++)
+    {
+        x = (constans Mandatum*)xar_obtinere(md->elementa, i);
+        si (   x->genus             == MANDATUM_POLYGONUM
+            && x->numerus_punctorum == VIII)
+        {
+            si (x->impletum)
+            {
+                (*plena)++;
+            }
+            alioquin
+            {
+                (*limbi)++;
+            }
+        }
+    }
+}
+
+/* lineae pictae coloris dati (arcus et signum metae tormenti) */
+interior i32
+_lineae_coloris (
+    CredoContextus* c,
+             Orbis* w,
+               i32  color)
+{
+              Mandata* md = _reddere(w, c->piscina);
+    constans Mandatum* x;
+                  i32  i;
+                  i32  n = ZEPHYRUM;
+
+    per (i = ZEPHYRUM; i < xar_numerus(md->elementa); i++)
+    {
+        x = (constans Mandatum*)xar_obtinere(md->elementa, i);
+        si (   x->genus       == MANDATUM_LINEA
+            && x->color.genus == COLOR_MANDATI_RGBA
+            && x->color.valor == color)
+        {
+            n++;
+        }
+    }
+    redde n;
+}
+
+/* rectangula plena coloris pixeli dati (numerus magnus, virga) */
+interior i32
+_plena_coloris (
+    CredoContextus* c,
+             Orbis* w,
+               i32  color)
+{
+              Mandata* md = _reddere(w, c->piscina);
+    constans Mandatum* x;
+                  i32  i;
+                  i32  n = ZEPHYRUM;
+
+    per (i = ZEPHYRUM; i < xar_numerus(md->elementa); i++)
+    {
+        x = (constans Mandatum*)xar_obtinere(md->elementa, i);
+        si (   x->genus       == MANDATUM_RECTANGULUM
+            && x->impletum
+            && x->color.genus == COLOR_MANDATI_RGBA
+            && x->color.valor == color)
+        {
+            n++;
+        }
+    }
+    redde n;
+}
+
+/* solum procul probationis: planum in altitudine data, semper licet;
+ * vocationes numerat */
+nomen structura {
+    f32 y;
+    b32 licet;
+    i32 vocationes;
+} SolumProcul;
+
+interior b32
+_solum_procul (
+    vacuum* ctx,
+       f32  x,
+       f32  z,
+       f32* y)
+{
+    SolumProcul* s = (SolumProcul*)ctx;
+
+    (vacuum)x;
+    (vacuum)z;
+    s->vocationes++;
+    *y = s->y;
+    redde s->licet;
+}
+
 interior b32
 _imago_picta (
     CredoContextus* c,
@@ -667,11 +774,17 @@ _sectio_claves (
         LATITUDO, ALTITUDO);
       f32 x0;
       f32 z0;
+      f32 initium_x;
+      f32 initium_z;
+      i32 plena;
+      i32 limbi;
 
     CREDO_NECESSE (w != NIHIL);
     (vacuum)_pulsus(w, ZEPHYRUM);
-    x0 = w->m.corpus.x;
-    z0 = w->m.corpus.z;
+    x0         = w->m.corpus.x;
+    z0         = w->m.corpus.z;
+    initium_x  = x0;
+    initium_z  = z0;
     /* contrariae se tollunt */
     _premere(w, 'a');
     _premere(w, 'd');
@@ -708,13 +821,121 @@ _sectio_claves (
     CREDO_VERUM (w->m.corpus.z < z0 - 0.3f);
     _solvere(w, 'w');
     _pulsus_multi(w, III);
-    /* Shift permittitur (littera maiuscula) */
+    /* Shift cum clave ambulandi: cursus (impetus), secundum faciem
+     * arcu lato; clave soluta desinit */
     x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
     _clavis_eventus(w, 's', VERUM, MOD_SHIFT);
-    _pulsus_multi(w, X);
-    CREDO_VERUM (w->m.corpus.x < x0 - 0.3f);
+    _pulsus_multi(w, VI);
+    CREDO_VERUM (w->m.corpus.currere_vult);
+    CREDO_VERUM (w->m.corpus.celeritas > MUNDUS_CELERITAS);
+    CREDO_VERUM (w->m.corpus.x != x0 || w->m.corpus.z != z0);
     _clavis_eventus(w, 's', FALSUM, MOD_SHIFT);
+    _pulsus_multi(w, XXX);
+    CREDO_FALSUM (w->m.corpus.currere_vult);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    /* cursus ab hospite (trahens): sine directione recta pergit */
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    mundus_latus_cursum_ponere(&w->m, VERUM);
     _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.corpus.currere_vult);
+    CREDO_VERUM (w->m.corpus.x != x0 || w->m.corpus.z != z0);
+    mundus_latus_cursum_ponere(&w->m, FALSUM);
+    _pulsus_multi(w, XXX);
+    CREDO_FALSUM (w->m.corpus.currere_vult);
+    CREDO_FALSUM (w->m.corpus.movetur);
+    mundus_latus_cursum_ponere(NIHIL, VERUM);
+    /* cursus corpus procul tulit (de margine quoque cadere potest):
+     * ad initium reponitur, ubi undique solum patet */
+    CREDO_VERUM (mundus_corpus_ponere(&w->m.mundus, &w->m.corpus,
+        initium_x, initium_z));
+    /* Spatium salit: persona surgit et post saltum in solo stat */
+    z0 = w->m.corpus.y;
+    _premere(w, ' ');
+    _pulsus_multi(w, III);
+    CREDO_VERUM (w->m.corpus.in_aere);
+    CREDO_VERUM (w->m.corpus.y > z0 + 0.3f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_FALSUM (w->m.corpus.saltum_dimisit);
+    _solvere(w, ' ');
+    _pulsus_multi(w, XL);
+    CREDO_VERUM (w->m.corpus.saltum_dimisit);
+    CREDO_FALSUM (w->m.corpus.in_aere);
+    CREDO_F32_PROXIMUS (w->m.corpus.y, z0, 0.001f);
+    /* bulla hospitis tenta idem valet */
+    mundus_latus_saltum_tenere(&w->m, VERUM);
+    _pulsus_multi(w, II);
+    CREDO_FALSUM (w->m.corpus.saltum_dimisit);
+    mundus_latus_saltum_tenere(&w->m, FALSUM);
+    mundus_latus_saltum_tenere(NIHIL, VERUM);
+    /* ab hospite (bulla): idem; ostium propinquum saltum negat */
+    CREDO_VERUM (mundus_latus_salire(&w->m));
+    CREDO_VERUM (w->m.corpus.salire_vult);
+    _pulsus_multi(w, XL);
+    w->m.ostium_propinquum = ZEPHYRUM;
+    CREDO_FALSUM (mundus_latus_salire(&w->m));
+    CREDO_FALSUM (w->m.corpus.salire_vult);
+    w->m.ostium_propinquum = -I;
+    CREDO_FALSUM (mundus_latus_salire(NIHIL));
+    /* prosilire: solum dum persona murum tenet; clavis X idem.
+     * Persona sine cyclo pendendi muros non prehendit */
+    CREDO_FALSUM (mundus_latus_prosilire(&w->m));
+    CREDO_FALSUM (w->m.corpus.prosilire_vult);
+    CREDO_FALSUM (mundus_latus_prosilire(NIHIL));
+    w->m.corpus.scandit = VERUM;
+    CREDO_VERUM (mundus_latus_prosilire(&w->m));
+    CREDO_VERUM (w->m.corpus.prosilire_vult);
+    w->m.corpus.prosilire_vult = FALSUM;
+    _premere(w, 'x');
+    CREDO_VERUM (w->m.corpus.prosilire_vult);
+    _solvere(w, 'x');
+    w->m.corpus.prosilire_vult  = FALSUM;
+    w->m.corpus.scandit         = FALSUM;
+    _premere(w, 'x');
+    CREDO_FALSUM (w->m.corpus.prosilire_vult);
+    _solvere(w, 'x');
+    CREDO_VERUM (w->m.forma.cyclus_pendendi < ZEPHYRUM);
+    CREDO_FALSUM (w->m.corpus.scandere_potest);
+    w->m.forma.cyclus_pendendi = ZEPHYRUM;
+    _pulsus_multi(w, II);
+    CREDO_VERUM (w->m.corpus.scandere_potest);
+    w->m.forma.cyclus_pendendi = -I;
+    _pulsus_multi(w, II);
+    CREDO_FALSUM (w->m.corpus.scandere_potest);
+    /* signa ictus: V limbi; plena = V fundi + parati (+ crescens) */
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (limbi, V);
+    CREDO_AEQUALIS_I32 (plena, X);
+    w->m.corpus.ictus_copia = 4.0f;
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (plena, IX);
+    w->m.corpus.ictus_copia = 2.6f;
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (plena, VIII);
+    w->m.corpus.ictus_copia = 2.1f;
+    _signa_ictus(c, w, &plena, &limbi);
+    CREDO_AEQUALIS_I32 (plena, VII);
+    CREDO_AEQUALIS_I32 (limbi, V);
+    w->m.corpus.ictus_copia = 5.0f;
+    /* F icit: ictus unus consumitur; dum copia reficitur pulsus
+     * crebri manent */
+    _premere(w, 'f');
+    _pulsus_multi(w, II);
+    CREDO_VERUM (w->m.corpus.ictus_copia < 4.5f);
+    _solvere(w, 'f');
+    _pulsus_multi(w, XL);
+    CREDO_VERUM (w->m.corpus.ictus_restat == 0.0f);
+    CREDO_VERUM (w->m.corpus.ictus_copia < 5.0f);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_MOTUS);
+    /* ab hospite (bulla): idem */
+    CREDO_VERUM (mundus_latus_icere(&w->m));
+    CREDO_VERUM (w->m.corpus.icere_vult);
+    CREDO_FALSUM (mundus_latus_icere(NIHIL));
+    CREDO_VERUM (mundus_corpus_ponere(&w->m.mundus, &w->m.corpus,
+        initium_x, initium_z));
     /* passus primus post quietem longam: ab ictu clavis metitur, non
      * ab inspectione ultima (0.033 s = 0.13 unitates, non 0.4) */
     (vacuum)_pulsus(w, 5000);
@@ -2583,6 +2804,321 @@ _quadrum_transcriptum (
     redde fructus;
 }
 
+/* tormentum: meta dirigitur, oculus altus, arcus et signum picta */
+interior vacuum
+_sectio_tormentum (
+    CredoContextus* c)
+{
+          Orbis* w = _orbem(c, _volumen(c, "mundus_tormentum", VERUM,
+              II), LATITUDO, ALTITUDO);
+    SolumProcul procul;
+            f32 x0;
+            f32 z0;
+            f32 meta_x;
+            f32 meta_z;
+            f32 oculi_y;
+            f32 d;
+            f32 y_summum;
+            f32 focus_x           = 0.0f;
+            f32 focus_z           = 0.0f;
+            s32 descendit_status  = -I;
+            i32 k;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    CREDO_GRADUS ("visu fixo tormentum non incipit");
+    CREDO_FALSUM (mundus_latus_tormentum_incipere(&w->m));
+    _premere(w, 'c');
+    _solvere(w, 'c');
+    CREDO_FALSUM (mundus_latus_tormentum_dirigit(&w->m));
+    CREDO_FALSUM (mundus_latus_tormentum_dirigit(NIHIL));
+    CREDO_FALSUM (mundus_latus_tormentum_incipere(NIHIL));
+    CREDO_FALSUM (mundus_latus_tormentum_desinere(NIHIL));
+    CREDO_FALSUM (mundus_latus_tormentum_desinere(&w->m));
+    mundus_latus_solum_procul_ponere(NIHIL, NIHIL, NIHIL);
+    _premere(w, 'v');
+    _solvere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.oculus_valet);
+    oculi_y = w->m.oculus.locus.y;
+    CREDO_AEQUALIS_I32 (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), ZEPHYRUM);
+    CREDO_GRADUS ("in aere non incipit");
+    w->m.corpus.status = MUNDUS_STATUS_SALIT;
+    CREDO_FALSUM (mundus_latus_tormentum_incipere(&w->m));
+    w->m.corpus.status = MUNDUS_STATUS_QUIES;
+
+    CREDO_GRADUS ("C: dirigit; meta XL ante faciem; solum loci procul"
+        " vetat");
+    x0 = w->m.corpus.x;
+    z0 = w->m.corpus.z;
+    _premere(w, 'c');
+    _solvere(w, 'c');
+    CREDO_VERUM (mundus_latus_tormentum_dirigit(&w->m));
+    CREDO_F32_PROXIMUS (w->m.tormentum.origo_x, x0, 0.0001f);
+    meta_x = w->m.tormentum.meta_x;
+    meta_z = w->m.tormentum.meta_z;
+    d = (f32)sqrt((f64)((meta_x - x0) * (meta_x - x0)
+        + (meta_z - z0) * (meta_z - z0)));
+    CREDO_F32_PROXIMUS (d, TORMENTUM_META_INITIALIS, 0.01f);
+    /* meta extra locum parvum: descendere non licet */
+    CREDO_FALSUM (w->m.tormentum.meta_licet);
+    CREDO_FALSUM (w->m.tormentum.iactus_valet);
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_MOTUS);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    /* oculus altus super medium; lineae vetitae pictae, validae
+     * nullae; sub quaque limbus obscurus */
+    CREDO_VERUM (w->m.oculus.locus.y > oculi_y + 20.0f);
+    CREDO_F32_PROXIMUS (w->m.oculus.inclinatio,
+        MUNDUS_LATUS_TORMENTI_INCLINATIO, 0.0001f);
+    CREDO_VERUM (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VETITI) > XX);
+    CREDO_AEQUALIS_I32 (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), _lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VETITI));
+
+    CREDO_GRADUS ("solum procul a vocante: licet, lineae validae");
+    procul.y           = w->m.corpus.y;
+    procul.licet       = VERUM;
+    procul.vocationes  = ZEPHYRUM;
+    mundus_latus_solum_procul_ponere(&w->m, _solum_procul, &procul);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (procul.vocationes > ZEPHYRUM);
+    CREDO_VERUM (w->m.tormentum.iactus_valet);
+    CREDO_AEQUALIS_I32 (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VETITI), ZEPHYRUM);
+    /* circulus XXIV, crux II, arcus XXXII: quae proici possunt */
+    CREDO_VERUM (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI) > XL);
+    CREDO_VERUM (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI) <= LVIII);
+
+    CREDO_GRADUS ("clavis ambulandi metam movet, personam non");
+    _premere(w, 'w');
+    _pulsus_multi(w, X);
+    /* nec gressum simulat: status quietis manet */
+    CREDO_FALSUM (w->m.corpus.intendit);
+    CREDO_AEQUALIS_S32 (w->m.corpus.status, MUNDUS_STATUS_QUIES);
+    _solvere(w, 'w');
+    CREDO_F32_PROXIMUS (w->m.corpus.x, x0, 0.0001f);
+    CREDO_F32_PROXIMUS (w->m.corpus.z, z0, 0.0001f);
+    d = (f32)sqrt((f64)((w->m.tormentum.meta_x - meta_x)
+        * (w->m.tormentum.meta_x - meta_x)
+        + (w->m.tormentum.meta_z - meta_z)
+        * (w->m.tormentum.meta_z - meta_z)));
+    /* X pulsus XXXIII ms: 0.33 s * XL per s */
+    CREDO_F32_PROXIMUS (d, 0.33f * MUNDUS_LATUS_TORMENTI_CELERITAS,
+        0.5f);
+    /* W: ab oculo (gyrus 0 = ad -z, XC = ad +x) */
+    CREDO_F32_PROXIMUS (
+        (w->m.tormentum.meta_x - meta_x)
+            * (f32)sin((f64)w->m.oculi_gyrus * 3.14159265 / 180.0)
+        - (w->m.tormentum.meta_z - meta_z)
+            * (f32)cos((f64)w->m.oculi_gyrus * 3.14159265 / 180.0),
+        d, 0.01f);
+    /* ab hospite (baculus): idem */
+    meta_x = w->m.tormentum.meta_x;
+    mundus_latus_intentum_ponere(&w->m, 1.0f, 0.0f);
+    _pulsus_multi(w, V);
+    mundus_latus_intentum_ponere(&w->m, 0.0f, 0.0f);
+    CREDO_VERUM (w->m.tormentum.meta_x != meta_x
+        || w->m.tormentum.meta_z != meta_z);
+    CREDO_F32_PROXIMUS (w->m.corpus.x, x0, 0.0001f);
+    /* solum vetitum sub meta: color mutatur, arcus manet */
+    procul.licet = FALSUM;
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_FALSUM (w->m.tormentum.iactus_valet);
+    CREDO_VERUM (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VETITI) > XL);
+    /* meta nimis alta: non attingitur; signum solum, arcus nullus */
+    procul.licet  = VERUM;
+    procul.y      = w->m.corpus.y + 80.0f;
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_FALSUM (w->m.tormentum.iactus_valet);
+    CREDO_VERUM (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VETITI) <= XXVI);
+    procul.y = w->m.corpus.y;
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+
+    CREDO_GRADUS ("saltus confirmat: numeratio III II I picta, meta "
+        "fixa; ictus desinit");
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), ZEPHYRUM);
+    CREDO_VERUM (mundus_latus_salire(&w->m));
+    CREDO_FALSUM (w->m.corpus.salire_vult);
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_NUMERAT);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    /* III: quinque segmenta clara, sub quoque obscurum; oculus altus
+     * et arcus manent */
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), V);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), V);
+    CREDO_VERUM (w->m.oculus.locus.y > oculi_y + 20.0f);
+    CREDO_VERUM (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI) > XL);
+    meta_x = w->m.tormentum.meta_x;
+    _premere(w, 'w');
+    _pulsus_multi(w, XXX);
+    _solvere(w, 'w');
+    CREDO_F32_PROXIMUS (w->m.tormentum.meta_x, meta_x, 0.0001f);
+    CREDO_F32_PROXIMUS (w->m.corpus.x, x0, 0.0001f);
+    /* post 1.02 s: II (quinque segmenta); post 2.04 s: I (duo) */
+    CREDO_AEQUALIS_S32 (tormentum_numerus(&w->m.tormentum), II);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), V);
+    _pulsus_multi(w, XXXI);
+    CREDO_AEQUALIS_S32 (tormentum_numerus(&w->m.tormentum), I);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), II);
+    CREDO_VERUM (mundus_latus_icere(&w->m));
+    CREDO_FALSUM (w->m.corpus.icere_vult);
+    CREDO_FALSUM (mundus_latus_tormentum_dirigit(&w->m));
+    CREDO_VERUM (w->m.tormentum.refectio_restat == 0.0f);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_AEQUALIS_I32 (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), ZEPHYRUM);
+    /* oculus post personam redit */
+    CREDO_VERUM (w->m.oculus.locus.y < oculi_y + 20.0f);
+    /* nunc ambulat iterum */
+    _premere(w, 'w');
+    _pulsus_multi(w, X);
+    _solvere(w, 'w');
+    CREDO_VERUM (w->m.corpus.x != x0 || w->m.corpus.z != z0);
+    _pulsus_multi(w, XX);
+    CREDO_GRADUS ("C iterum incipit, C desinit; ab hospite idem");
+    _premere(w, 'c');
+    _solvere(w, 'c');
+    CREDO_VERUM (mundus_latus_tormentum_dirigit(&w->m));
+    CREDO_FALSUM (mundus_latus_tormentum_incipere(&w->m));
+    _premere(w, 'c');
+    _solvere(w, 'c');
+    CREDO_FALSUM (mundus_latus_tormentum_dirigit(&w->m));
+    CREDO_VERUM (mundus_latus_tormentum_incipere(&w->m));
+    CREDO_VERUM (mundus_latus_tormentum_desinere(&w->m));
+
+    CREDO_GRADUS ("iactus: post numerationem persona per arcum fertur,"
+        " in meta dimittitur; refectio");
+    CREDO_VERUM (mundus_latus_tormentum_incipere(&w->m));
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.tormentum.iactus_valet);
+    x0      = w->m.corpus.x;
+    z0      = w->m.corpus.z;
+    meta_x  = w->m.tormentum.meta_x;
+    meta_z  = w->m.tormentum.meta_z;
+    /* Spatium quoque confirmat */
+    _premere(w, ' ');
+    _solvere(w, ' ');
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_NUMERAT);
+    _pulsus_multi(w, XC);
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_NUMERAT);
+    CREDO_F32_PROXIMUS (w->m.corpus.x, x0, 0.0001f);
+    _pulsus_multi(w, XVI);
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_VOLAT);
+    CREDO_VERUM (w->m.corpus.fertur);
+    /* ascendens: cyclus ictus */
+    CREDO_AEQUALIS_S32 (w->m.corpus.status, MUNDUS_STATUS_ICIT);
+    CREDO_VERUM (w->m.corpus.y > w->m.tormentum.origo_y + 5.0f);
+    /* focus: medium inter originem et metam */
+    CREDO_VERUM (mundus_latus_focus(&w->m, &focus_x, &focus_z));
+    CREDO_F32_PROXIMUS (focus_x, (x0 + meta_x) * 0.5f, 0.001f);
+    CREDO_F32_PROXIMUS (focus_z, (z0 + meta_z) * 0.5f, 0.001f);
+    /* facies secundum iter; oculus post personam */
+    CREDO_F32_PROXIMUS (
+        (f32)sin((f64)w->m.corpus.facies * 3.14159265 / 180.0),
+        w->m.tormentum.iactus.directio_x, 0.001f);
+    CREDO_F32_PROXIMUS (w->m.oculi_gyrus,
+        mundus_oculi_gyrus_post(w->m.corpus.facies), 0.01f);
+    /* ascendens non abrumpitur; nec icit nec salit; nihil pictum */
+    CREDO_VERUM (mundus_latus_icere(&w->m));
+    CREDO_VERUM (mundus_latus_salire(&w->m));
+    CREDO_FALSUM (mundus_latus_tormentum_desinere(&w->m));
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_VOLAT);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_FALSUM (w->m.corpus.icere_vult);
+    CREDO_FALSUM (w->m.corpus.salire_vult);
+    CREDO_AEQUALIS_I32 (_lineae_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), ZEPHYRUM);
+    /* summum arcus attingitur */
+    y_summum = w->m.corpus.y;
+    per (k = ZEPHYRUM; k < CC
+        && w->m.tormentum.status == TORMENTUM_VOLAT; k++)
+    {
+        (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+        si (w->m.corpus.fertur && w->m.corpus.y > y_summum)
+        {
+            y_summum = w->m.corpus.y;
+        }
+        alioquin si (w->m.corpus.fertur)
+        {
+            /* descendens: cyclus cadendi */
+            descendit_status = w->m.corpus.status;
+        }
+    }
+    CREDO_VERUM (k < CC);
+    CREDO_F32_PROXIMUS (y_summum, w->m.tormentum.iactus.summum, 0.3f);
+    CREDO_AEQUALIS_S32 (descendit_status, MUNDUS_STATUS_CADIT);
+    /* advenit: in meta, dimissa; refectio currit, virga picta */
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_QUIES);
+    CREDO_FALSUM (w->m.corpus.fertur);
+    CREDO_F32_PROXIMUS (w->m.corpus.x, meta_x, 0.01f);
+    CREDO_F32_PROXIMUS (w->m.corpus.z, meta_z, 0.01f);
+    CREDO_VERUM (w->m.tormentum.refectio_restat > 4.5f);
+    CREDO_VERUM (mundus_latus_focus(&w->m, &focus_x, &focus_z));
+    CREDO_F32_PROXIMUS (focus_x, w->m.corpus.x, 0.0001f);
+    CREDO_FALSUM (mundus_latus_tormentum_incipere(&w->m));
+    CREDO_VERUM (mundus_latus_mora(&w->m)
+        == MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), I);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_VALIDI), I);
+    /* post refectionem paratum; virga nulla */
+    _pulsus_multi(w, CCL);
+    CREDO_VERUM (w->m.tormentum.refectio_restat == 0.0f);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w,
+        MUNDUS_LATUS_TORMENTI_COLOR_LIMBI), ZEPHYRUM);
+
+    CREDO_GRADUS ("volans DESCENDENS ictu aeris exit; sine copia non");
+    CREDO_VERUM (mundus_latus_tormentum_incipere(&w->m));
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (mundus_latus_salire(&w->m));
+    per (k = ZEPHYRUM; k < CCC
+        && !tormentum_descendit(&w->m.tormentum); k++)
+    {
+        (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    }
+    CREDO_VERUM (tormentum_descendit(&w->m.tormentum));
+    _pulsus_multi(w, V);
+    /* copia nulla: volatus pergit */
+    w->m.corpus.ictus_copia = 0.5f;
+    CREDO_VERUM (mundus_latus_icere(&w->m));
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_VOLAT);
+    CREDO_VERUM (w->m.corpus.fertur);
+    /* copia adest: dimittitur, icit, refectio incipit */
+    w->m.corpus.ictus_copia = 2.0f;
+    CREDO_VERUM (mundus_latus_icere(&w->m));
+    CREDO_AEQUALIS_S32 (w->m.tormentum.status, TORMENTUM_QUIES);
+    CREDO_F32_PROXIMUS (w->m.tormentum.refectio_restat,
+        TORMENTUM_REFECTIO, 0.0001f);
+    CREDO_FALSUM (w->m.corpus.fertur);
+    CREDO_VERUM (w->m.corpus.icere_vult);
+    /* ictus consumptus (locus probationis sub volante vacuus est:
+     * motus ictus ipse hic non probatur) */
+    _pulsus_multi(w, III);
+    CREDO_FALSUM (w->m.corpus.icere_vult);
+    CREDO_F32_PROXIMUS (w->m.corpus.ictus_copia, 1.0f, 0.2f);
+    CREDO_FALSUM (w->m.corpus.fertur);
+    _finire(w);
+}
+
+
 interior vacuum
 _sectio_visus (
     CredoContextus* c)
@@ -3058,7 +3594,261 @@ _sectio_machina (
     _finire(w);
 }
 
+
+    /* ==================================================
+     * LOCUS DATUS: locus a vocante, non ex volumine
+     * ================================================== */
+
+#define DATI_CELLAE XL
+
+/* tabula gressus plana manu facta: DATI_CELLAE quadratae (X
+ * unitates), omnes generis et altitudinis datae */
+interior vacuum
+_solum_datum (
+    CredoContextus* c,
+       MundusSolum* solum,
+               f32  origo_x,
+               f32  origo_z,
+               i32  genus,
+               f32  altitudo)
+{
+    i32 k;
+
+    si (!solum->genera)
+    {
+        solum->genera       = (i8*)piscina_allocare(c->piscina,
+            DATI_CELLAE * DATI_CELLAE);
+        solum->altitudines  = (f32*)piscina_allocare(c->piscina,
+            DATI_CELLAE * DATI_CELLAE * magnitudo(f32));
+    }
+    solum->origo_x   = origo_x;
+    solum->origo_z   = origo_z;
+    solum->latitudo  = DATI_CELLAE;
+    solum->altitudo  = DATI_CELLAE;
+    per (k = ZEPHYRUM; k < DATI_CELLAE * DATI_CELLAE; k++)
+    {
+        solum->genera[k]       = (i8)genus;
+        solum->altitudines[k]  = altitudo;
+    }
+}
+
+/* statua vacua finita: nodus unus sine reti */
+interior Statua*
+_statua_vacua (
+    CredoContextus* c)
+{
+    Statua* s = (Statua*)piscina_allocare(c->piscina,
+        magnitudo(Statua));
+    StatuaNodus* nodus = (StatuaNodus*)piscina_allocare(c->piscina,
+        magnitudo(StatuaNodus));
+
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    memset(nodus, ZEPHYRUM, magnitudo(*nodus));
+    nodus->parens      = -I;
+    nodus->rete        = -I;
+    nodus->rotatio.w   = 1.0f;
+    nodus->scala.x     = 1.0f;
+    nodus->scala.y     = 1.0f;
+    nodus->scala.z     = 1.0f;
+    s->nodi            = nodus;
+    s->nodorum         = I;
+    s->unitates_mundi  = VERUM;
+    redde statua_finire(s, c->piscina) ? s : NIHIL;
+}
+
+interior vacuum
+_sectio_locus_datus (
+    CredoContextus* c)
+{
+                        Orbis* w = _orbem(c, _volumen(c,
+                            "mundus_datus", VERUM, II), LATITUDO,
+                            ALTITUDO);
+    MundusLatusScaenaMachinae  scaena;
+                  MundusSolum  solum;
+                       Statua* vacua = _statua_vacua(c);
+                       Statua* voluminis;
+                        Fines  pictura = { ZEPHYRUM, CAPUT_LATERIS,
+                            LATITUDO, ALTITUDO - CAPUT_LATERIS };
+                          i32 imagines = ZEPHYRUM;
+                          f32 x;
+
+    CREDO_NECESSE (w != NIHIL);
+    CREDO_NECESSE (vacua != NIHIL);
+    memset(&solum, ZEPHYRUM, magnitudo(solum));
+    memset(&scaena, ZEPHYRUM, magnitudo(scaena));
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    voluminis = w->m.locus;
+    CREDO_NECESSE (voluminis != NIHIL);
+
+    CREDO_GRADUS ("argumenta NIHIL: locus voluminis manet");
+    _solum_datum(c, &solum, 100.0f, 200.0f, MUNDUS_SOLUM_GRESSIBILE,
+        3.0f);
+    CREDO_FALSUM (mundus_latus_locum_dare(NIHIL, vacua, &solum, 104.0f,
+        204.0f));
+    CREDO_FALSUM (mundus_latus_locum_dare(&w->m, NIHIL, &solum, 104.0f,
+        204.0f));
+    CREDO_FALSUM (mundus_latus_locum_dare(&w->m, vacua, NIHIL, 104.0f,
+        204.0f));
+    CREDO_VERUM (w->m.locus == voluminis);
+
+    CREDO_GRADUS ("locus datus: persona ubi iussa stat");
+    CREDO_VERUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 104.0f,
+        204.0f));
+    CREDO_VERUM (w->m.locus == vacua);
+    CREDO_VERUM (w->m.solum == &solum);
+    CREDO_VERUM (w->m.positum);
+    CREDO_VERUM (w->m.corpus.x == 104.0f && w->m.corpus.z == 204.0f);
+    CREDO_VERUM (w->m.corpus.y == 3.0f);
+
+    CREDO_GRADUS ("pulsus: locus voluminis NON relegitur");
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (w->m.locus == vacua);
+    CREDO_VERUM (w->m.corpus.x == 104.0f);
+    CREDO_VERUM (w->m.persona != NIHIL);
+
+    CREDO_GRADUS ("locus redditus: locus voluminis pulsu proximo"
+        " relegitur; iterum datus valet");
+    mundus_latus_locum_reddere(NIHIL);
+    mundus_latus_locum_reddere(&w->m);
+    CREDO_VERUM (w->m.locus == NIHIL);
+    CREDO_FALSUM (w->m.positum);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    CREDO_VERUM (w->m.locus != NIHIL && w->m.locus != vacua);
+    CREDO_VERUM (w->m.solum != &solum);
+    CREDO_VERUM (w->m.positum);
+    CREDO_VERUM (w->m.corpus.x != 104.0f);
+    /* redditus bis: nihil (locus voluminis manet) */
+    {
+        Statua* lectus = w->m.locus;
+
+        mundus_latus_locum_reddere(&w->m);
+        CREDO_VERUM (w->m.locus == lectus);
+        CREDO_VERUM (w->m.positum);
+    }
+    CREDO_VERUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 104.0f,
+        204.0f));
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    CREDO_VERUM (w->m.locus == vacua);
+    CREDO_VERUM (w->m.corpus.x == 104.0f);
+
+    CREDO_GRADUS ("tabula in loco rescripta: corpus altitudinem novam"
+        " ambulans accipit");
+    _solum_datum(c, &solum, 98.0f, 199.0f, MUNDUS_SOLUM_GRESSIBILE,
+        5.0f);
+    x = w->m.corpus.x;
+    _premere(w, 'd');
+    _pulsus_multi(w, X);
+    _solvere(w, 'd');
+    CREDO_VERUM (w->m.corpus.x > x);
+    CREDO_VERUM (w->m.corpus.y == 5.0f);
+
+    CREDO_GRADUS ("machina: locatae[0] statua data est");
+    mundus_latus_machinam_ponere(&w->m, VERUM);
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (_foramen_pictum(c, w, pictura, &imagines));
+    CREDO_NECESSE (mundus_latus_scaena_machinae(&w->m, &scaena));
+    CREDO_AEQUALIS_I32 (scaena.numerus, II);
+    CREDO_VERUM (scaena.locatae[ZEPHYRUM].statua == vacua);
+    CREDO_VERUM (scaena.locatae[I].statua == w->m.persona);
+
+    CREDO_GRADUS ("ubi stare non potest: cella medio proxima");
+    CREDO_VERUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 0.0f,
+        0.0f));
+    CREDO_VERUM (w->m.corpus.x > 98.0f && w->m.corpus.x < 108.0f);
+    CREDO_VERUM (w->m.corpus.z > 199.0f && w->m.corpus.z < 209.0f);
+
+    CREDO_GRADUS ("nusquam stare: recusatur, latus sine loco");
+    _solum_datum(c, &solum, 98.0f, 199.0f, MUNDUS_SOLUM_AQUA, 0.0f);
+    CREDO_FALSUM (mundus_latus_locum_dare(&w->m, vacua, &solum, 100.0f,
+        200.0f));
+    CREDO_VERUM (w->m.locus == NIHIL);
+    CREDO_FALSUM (w->m.positum);
+    CREDO_VERUM (w->m.causa_loci.mensura > ZEPHYRUM);
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_INSPECTIONIS + I);
+    /* locus voluminis non redit */
+    CREDO_VERUM (w->m.locus == NIHIL);
+    _finire(w);
+}
+
+/* pictor_superior probationis: rectangulum plenum coloris proprii in
+ * area data; aream et vocationes notat */
+#define PICTORIS_SUPERIORIS_COLOR  0x12345678
+
+nomen structura {
+    i32 vocationes;
+    s32 x;
+    s32 y;
+    s32 latitudo;
+    s32 altitudo;
+} PictumSuperius;
+
+interior vacuum
+_superius_pingere (
+    vacuum* ctx,
+    vacuum* mandata,
+       s32  x,
+       s32  y,
+       s32  latitudo,
+       s32  altitudo)
+{
+     PictumSuperius* s = (PictumSuperius*)ctx;
+       ColorMandati  color;
+              Fines  f;
+
+    s->vocationes++;
+    s->x         = x;
+    s->y         = y;
+    s->latitudo  = latitudo;
+    s->altitudo  = altitudo;
+    color.genus  = COLOR_MANDATI_RGBA;
+    color.valor  = PICTORIS_SUPERIORIS_COLOR;
+    f.x          = x + I;
+    f.y          = y + I;
+    f.latitudo   = II;
+    f.altitudo   = II;
+    mandata_rectangulum((Mandata*)mandata, f, color, VERUM);
+}
+
+interior vacuum
+_sectio_pictor_superior (
+    CredoContextus* c)
+{
+          Orbis* w = _orbem(c, _volumen(c, "mundus_pictor_superior",
+              VERUM, II), LATITUDO, ALTITUDO);
+    PictumSuperius s;
+               i32 ante;
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    CREDO_NECESSE (_quadrum(w) != NIHIL);
+    mundus_latus_pictorem_superiorem_ponere(NIHIL, _superius_pingere,
+        &s);
+    CREDO_GRADUS ("sine pictore superiore nihil eius pingitur");
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w, PICTORIS_SUPERIORIS_COLOR),
+        ZEPHYRUM);
+    CREDO_GRADUS ("positus: semel per picturam, cum area picturae");
+    mundus_latus_pictorem_superiorem_ponere(&w->m, _superius_pingere,
+        &s);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w, PICTORIS_SUPERIORIS_COLOR),
+        I);
+    CREDO_AEQUALIS_I32 (s.vocationes, I);
+    CREDO_AEQUALIS_S32 (s.latitudo, (s32)w->m.quadrum.latitudo);
+    CREDO_VERUM (s.altitudo >= (s32)w->m.quadrum.altitudo);
+    CREDO_VERUM (s.x >= ZEPHYRUM && s.y > ZEPHYRUM);
+    CREDO_GRADUS ("sublatus: non iam vocatur");
+    ante = s.vocationes;
+    mundus_latus_pictorem_superiorem_ponere(&w->m, NIHIL, NIHIL);
+    CREDO_AEQUALIS_I32 (_plena_coloris(c, w, PICTORIS_SUPERIORIS_COLOR),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (s.vocationes, ante);
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3083,11 +3873,16 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "intrare", _sectio_intrare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "restitutio", _sectio_restitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ignota", _sectio_ignota, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tormentum", _sectio_tormentum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pictor_superior", _sectio_pictor_superior, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "visus_ostium", _sectio_visus_ostium, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "visus_latus", _sectio_visus_latus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "machina", _sectio_machina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "locus_datus", _sectio_locus_datus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

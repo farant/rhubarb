@@ -1,0 +1,11 @@
+<mundus titulus="boulders: roundness 0 to 1 (near row); skew, late breaks, chips, many cuts (far row)" latus="64" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="10" radius="3"/>
+  <res genitor="saxum" x="-10" z="-3" obstaculum="2" forma="0"><par titulus="rotunditas" valor="0"/></res>
+  <res genitor="saxum" x="-3.5" z="-3" obstaculum="2" forma="1"><par titulus="rotunditas" valor="0.3"/></res>
+  <res genitor="saxum" x="3.5" z="-3" obstaculum="2" forma="2"><par titulus="rotunditas" valor="0.6"/></res>
+  <res genitor="saxum" x="10" z="-3" obstaculum="2" forma="3"><par titulus="rotunditas" valor="1"/></res>
+  <res genitor="saxum" x="-10" z="-11" obstaculum="2" forma="4"><par titulus="obliquitas" valor="1"/><par titulus="facies" valor="6"/><par titulus="fracturae" valor="0"/><par titulus="fragmenta" valor="0"/></res>
+  <res genitor="saxum" x="-3.5" z="-11" obstaculum="2" forma="5"><par titulus="fracturae" valor="2"/><par titulus="rotunditas" valor="0.6"/><par titulus="fragmenta" valor="0"/></res>
+  <res genitor="saxum" x="3.5" z="-11" obstaculum="2" forma="6"><par titulus="fragmenta" valor="8"/><par titulus="fracturae" valor="0"/></res>
+  <res genitor="saxum" x="10" z="-11" obstaculum="2" forma="7"><par titulus="facies" valor="14"/><par titulus="nutus" valor="20"/></res>
+</mundus>

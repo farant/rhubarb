@@ -2360,6 +2360,69 @@
   <vocabulum lemma="reparse" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="reparse point: nexus symbolicus et similia in NTFS; porta Windows 2026-12-09"/>
   <vocabulum lemma="noinherit" lingua="anglica" classis="ignotum-permissum" contextus="anglicus" nota="_O_NOINHERIT: vexillum CRT Microsoft, locum O_CLOEXEC tenens; porta Windows 2026-12-09"/>
   <vocabulum lemma="dirent" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="struct dirent POSIX: lib/credo_windows.h eam super Win32 definit; porta Windows 2026-12-09"/>
+  <vocabulum lemma="quarzum" lingua="latina" classis="substantivum" nota="Neolatina (quarzum, -i): minerale graniti (Anglice 'quartz'); familia graniti, granitum.h 2026-12-21">
+    <forma textus="quarzum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="quarzi" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="orthoclasium" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (orthoclasium, -i): feldspatum potassicum graniti (Anglice 'orthoclase, K-feldspar'); familia graniti, granitum.h 2026-12-21">
+    <forma textus="orthoclasium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="orthoclasii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="plagioclasium" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (plagioclasium, -i): feldspatum sodicum et calcicum graniti (Anglice 'plagioclase'); familia graniti, granitum.h 2026-12-21">
+    <forma textus="plagioclasium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="plagioclasii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="prisma" lingua="latina" classis="substantivum" nota="Ex Graeco (prisma, -atis, n.; Martianus Capella): crystallus columnaris, ut hornblenda in granito (Anglice 'prism'); granitum_superficies.c 2026-12-21">
+    <forma textus="prisma" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="prismatis" casus="genitivus" numerus="singularis" genus="neutrum"/>
+    <forma textus="prismata" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="polyhedrum" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (polyhedrum, -i): solidum multarum facierum planarum (Anglice 'polyhedron'); solidum convexum ex planis, polyhedrum.h 2026-12-21">
+    <forma textus="polyhedrum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="polyhedri" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="obliquitas" lingua="latina" classis="substantivum" nota="Latina (obliquitas, -atis, f.; Plinius): status rei obliquae; quantum facies saxi a recto flectuntur (Anglice 'skew'), genitor_saxum.c 2026-12-21">
+    <forma textus="obliquitas" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="obliquitatis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="obliquitate" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="scopulus" lingua="latina" classis="substantivum" nota="Latina (scopulus, -i, m.; Vergilius): saxum eminens, rupes; acervus cellularum petrae super humum (Anglice 'outcrop'), genitor_scopulus.h 2026-12-21">
+    <forma textus="scopulus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="scopuli" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="scopulum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="scopulo" casus="ablativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="erosio" lingua="latina" classis="substantivum" nota="Latina (erosio, -onis, f.; Plinius): actus erodendi; quantum tempestas columnas scopuli deterit (Anglice 'erosion'), genitor_scopulus.h 2026-12-21">
+    <forma textus="erosio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="erosionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="erosione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="prehensio" lingua="latina" classis="substantivum" nota="Latina (prehensio, -onis, f.; Varro): actus prehendendi; momentum quo corpus murum prehendit (Anglice 'grab'), mundus.h 2026-12-21">
+    <forma textus="prehensio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="prosilitio" lingua="latina" classis="substantivum" nota="Latina facta (a prosilire, ut 'saltus' a salire): saltus sursum corporis quod murum tenet (Anglice 'lunge'), mundus.h 2026-12-21">
+    <forma textus="prosilitio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prosilitionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="prosilitionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prosilitione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="emersio" lingua="latina" classis="substantivum" nota="Latina serior (emersio, -onis, f.; ab emergere): ascensus corporis ex muro in crepidinem (Anglice 'pull-up'), mundus.h 2026-12-21">
+    <forma textus="emersio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="emersionis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="emersionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="emersione" casus="ablativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="scandibilis" lingua="latina" classis="adiectivum" nota="Latina facta (a scandere, ut 'gressibilis' a gradi): quod scandi potest; cella tabulae cuius superficies petra est quam corpus scandere potest (Anglice 'climbable'), mundus_solum.h 2026-12-21">
+    <forma textus="scandibilis" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="scandibiles" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="scandibilia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+    <forma textus="scandibilem" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="linux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri __linux__ (hospes: praedefinitum compilatoris, quod interpres non praebet); systema_linux.h 2026-12-15 pro officina M6 I.4"/>
   <vocabulum lemma="band" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis POSIX si_band (siginfo_t, signal.h) - campus et macrum glibc in silva/fontes/systema_linux.h"/>
 </glossarium>
+
+

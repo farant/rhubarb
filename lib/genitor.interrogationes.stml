@@ -1,0 +1,195 @@
+<interrogationes unitas="genitor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new procedural asset (a tree, a rock) that the preview and tools can show?
+    <responsum symbolum="Genitor GenitorParametrum GenitorPetitio genitor_gignere genitores_index statua_structor_creare statua_structor_finire">Write
+      a generator: one file lib/genitor_X.c with a table of
+      GenitorParametrum (name, English label, minimum, maximum,
+      initial value, step) and a function that takes a GenitorPetitio
+      (the values in table order, a seed, the time of year) and
+      returns a finished Statua. Build the shape with
+      statua_structor.h (materials, triangles, tubes, faceted blobs).
+      Return a static Genitor from genitor_X() and add it to
+      lib/genitores.c. bin/genitor then lists it, prints its
+      parameters and paints it; nothing else needs to know the asset.
+      The function must be pure: the same request gives the same
+      model on every machine.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a picture of a generated asset with given parameters?
+    <responsum symbolum="genitor_petitio_ordinaria genitor_valorem_ponere genitor_parametrum_invenire">bin/genitor
+      pingere betula -o out.png -semen 3 -tempus 2 -par altitudo=12
+      paints one model with a post two units tall (a character's
+      height) for scale. bin/genitor tabula betula -o out.png paints
+      a sheet: one row per season, one column per seed. bin/genitor
+      parametra betula prints the parameter table. In code:
+      genitor_petitio_ordinaria fills a request with the initial
+      values, genitor_valorem_ponere changes one (clamped to its
+      range), genitor_gignere builds the model.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the season an input of every generator and not one of its parameters?
+    <responsum symbolum="GenitorPetitio genitor_temporum_pondera genitor_tempus_cogere GENITOR_HIEMS">A
+      saved configuration (parameters and seed) is one tree; the
+      world asks for its spring, summer, autumn and winter forms. So
+      tempus_anni sits beside the seed in the request: 0 spring, 1
+      summer, 2 autumn, 3 winter, and a fraction is the transition
+      to the next season (3.5 is between winter and spring).
+      genitor_temporum_pondera turns it into four blend weights. A
+      generator should draw its structural random numbers from a
+      stream that does not depend on the season, so the trunk and
+      branches stay the same all year (the birch does this).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate a stone texture with relief and roughness maps, and see it?
+    <responsum symbolum="textura_genita_generare textura_genita_ordinaria TexturaGenitaPetitio TexturaGenita genitor_lapis" via="lib/textura_genita.worklog.md">textura_genita_ordinaria
+      fills a request with the default knobs (nine values 0 .. 1,
+      a seed, a side length that is a power of two);
+      textura_genita_generare returns three tiling images: colour,
+      normal map and physical map (red occlusion, green roughness,
+      blue metal). Hand them to statua_structor_materia_texturae,
+      statua_structor_tabulam_normalium and
+      statua_structor_tabulam_physicam. The arithmetic is integer
+      only, so the same request gives the same bytes on every
+      machine. To look: bin/genitor textura lapis -o X.png -par
+      strata=0.8 writes the maps and a lit tiled preview; bin/genitor
+      textura lapis parametra lists the knobs. In the game:
+      ambulator -genitor lapis -mundus rupes shows the material on
+      a cliff-sized wall, and the parameter panel changes the knobs
+      live.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do several generators share one set of parameters (a family such as granite), and how do I read a family generator's parameters?
+    <responsum symbolum="GenitorFamilia genitor_parametra_numerus genitor_parametrum genitor_coetum genitor_optio genitor_derivata GRANITUM_FAMILIA genitor_granitum" via="lib/genitor.worklog.md">A GenitorFamilia (genitor.h) declares the shared
+      parameters once, with groups, names for enumerated parameters
+      and derived values; granitum.h is the first (GRANITUM_FAMILIA,
+      parameters numbered as in project-specs/granitum-spec.md). A
+      generator names its family in its Genitor record; its full
+      series is the family's parameters first, then its own. Never
+      read the generator's own table directly: use genitor_parametra_numerus(g)
+      and genitor_parametrum(g, k), which give the joined series, in
+      the same order as GenitorPetitio.valores. genitor_coetus_numerus
+      and genitor_coetum give the groups, genitor_optio the name of
+      an enumerated value, genitor_derivata the derived values
+      (computed, shown read-only in the panel's last group). In the
+      game: ambulator -genitor granitum -mundus specimina shows the
+      three named granites; LB and RB switch the panel's group.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how is the granite surface generated, and how do I look at it or build another rock surface from layers?
+    <responsum symbolum="granitum_superficies_generare granitum_superficies_ordinaria granitum_superficies_grana superficies_creare superficies_miscere superficies_finire fixus_cellulae fixus_strepitus" via="lib/granitum_superficies.worklog.md">granitum_superficies.h turns the family's
+      parameters and a seed into the three material maps (colour,
+      relief, physical) as a stack of layers: mineral grains, large
+      crystals, large-scale tone (GRANITUM_STRATUM_*; the request's
+      strata field picks which are painted). The tile is at true
+      scale: tegula inches across latus pixels (48 in over 512 by
+      default); granitum_superficies_grana says how many grains fit
+      and how far finer grains were faded towards the mean colour.
+      Layers draw onto a Superficies (superficies.h): superficies_miscere
+      blends colour, height, roughness and openness through a mask,
+      superficies_finire bakes the maps. All arithmetic is fixed point
+      (fixus.h: noise, cells, square root), so the bytes are the same
+      on every machine. To look: bin/genitor textura granitum -electum
+      conway -o x.png (also -par, -tegula, -strata, -latitudo); in the
+      game the block of genitor_granitum carries the maps.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a granite boulder, and where do its shape and size come from?
+    <responsum symbolum="genitor_saxum granitum_iuncturae_parare granitum_iuncturae_locus granitum_iuncturae_cellula granitum_iuncturae_plana granitum_iuncturae_centrum polyhedrum_facies polyhedrum_faciei_centrum polyhedrum_basis" via="lib/granitum_iuncturae.worklog.md">genitor_saxum (generator "saxum", family
+      granite) makes one boulder: ONE CELL of the joint field. The
+      field is granitum_iuncturae.h: two near-vertical joint sets
+      (strike, angle between them, dip, spacing) and flat sheets,
+      all from the family's "3.1 joints" parameters, with the spacing
+      variance moving each joint by a hash of its index.
+      granitum_iuncturae_plana gives a cell's six planes,
+      granitum_iuncturae_cellula the cell a point lies in. The seed
+      picks which cell, so boulders of one scene are pieces of one
+      rock body; cella_prima and cella_altera step to the neighbour.
+      polyhedrum_facies turns planes into the faces of the convex
+      solid. The boulder's own parameters: mensura (share of the
+      cell), rotunditas (0 fresh block, 1 heavily worn: corners
+      give most, edges less, face centres stay), facies (4 pyramid,
+      5 wedge, 6 the cell, up to 14 = random cuts, the first one
+      deep), obliquitas (skew of the cell faces), fracturae (0 to 2
+      late breaks that stay sharp after rounding), fragmenta (edge
+      chips, more near the base), nutus (tilt in degrees),
+      sepultura (share below ground). Favourites are shared by the
+      family: bin/genitor pingere saxum -electum conway -par
+      rotunditas=0.6 -o x.png; in the game -genitor saxum -mundus
+      saxa (a row of shapes) or -mundus ager (a mixed field).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where does a granite boulder's texture come from, and why does the grain line up between boulders?
+    <responsum symbolum="granitum_campus_parare granitum_campus_legere granitum_campus_partes fixus_cellam fixus_dispersio_spatii fixus_strepitus_spatii fixus_cellulae_spatii" via="lib/granitum_campus.worklog.md">granitum_campus.h is the granite of a rock body as a
+      function of position: granitum_campus_parare takes the family
+      values, the rock seed and the size of one texel in inches;
+      granitum_campus_legere takes a position in 1/256 inch
+      (granitum_campus_partes converts inches) and gives colour,
+      height, roughness and aperture. Integer maths only (the 3D
+      noise and cells are fixus_strepitus_spatii and
+      fixus_cellulae_spatii), so every machine gets the same rock.
+      genitor_saxum bakes one atlas per boulder: each face has an
+      island, each texel reads the field at its own place in the
+      rock (cell centre plus the point on the rounded surface). Two
+      boulders from neighbouring cells are therefore two cuts of one
+      rock. The parameter tabula picks the atlas size (0 to 3 = 64
+      to 512 pixels); grains smaller than two texels fade towards
+      the mean colour, so a full-size boulder shows less grain than
+      a small one. The flat tile of granitum_superficies.h is still
+      what the granite block (genitor_granitum) wears.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a granite outcrop, or build something else out of several joint blocks?
+    <responsum symbolum="genitor_scopulus genitor_scopulus_columna genitor_saxum_cellulam" via="lib/genitor_scopulus.worklog.md">genitor_scopulus (name "scopulus") is the third generator of
+      the granite family: a pile of neighbouring joint-grid cells,
+      latitudo by longitudo columns and up to altitudo sheets high.
+      erosio wears the columns down, the rim more than the middle
+      (genitor_scopulus_columna gives the height of one column), so
+      steps and ledges appear. Every cell is baked by
+      genitor_saxum_cellulam, the call the boulder generator itself
+      uses: give it the cell indices, roundness, face count, chips
+      and atlas size, and it adds one material with its three maps
+      to the builder and returns the triangles around the cell
+      centre; the caller moves them and adds them. The bit mask
+      tecta names the cell sides a neighbour covers: those get
+      fewer texels. Cells covered on all six sides are not built. A
+      model may now hold 128 materials (it was 16), because each
+      cell has its own atlas.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a generated rock something the character can stand on instead of an invisible cylinder?
+    <responsum symbolum="genitor_scaena_struere genitor_scaena_solum" via="lib/genitor_scaena.worklog.md">Set the last field of the generator record (Genitor
+      gressibilis) to VERUM, as genitor_saxum and genitor_scopulus
+      do. genitor_scaena_struere then ignores the obstacle radius
+      for that thing and writes its top surface into the walk grid
+      (genitor_scaena_solum): every cell whose centre lies under
+      the mesh takes the height of the mesh there and becomes
+      walkable, so the existing rules of mundus.h handle standing
+      on ledges, jumping up a sheet and falling off an edge. A
+      vertical wall is just a height step between cells. A cell on
+      a steep leaning face (rock more than 0.45 higher on one side,
+      more than 0.45 lower on the other) is solid. The grid holds
+      one height per cell, so overhangs cannot be walked under.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get an outcrop as one mesh instead of a pile of separate blocks?
+    <responsum symbolum="genitor_cautes solidum_addere solidum_sulcare solidum_atterere solidum_reticulum" via="lib/genitor_cautes.worklog.md">Use the generator "cautes" (genitor_cautes.h). It takes the
+      same joint cells and columns as "scopulus" but builds them in
+      a distance grid (solidum.h): the cells are merged into one
+      body, some joints are cut as V-shaped cracks that close in
+      places, the body is weathered (corners most, more at the
+      top), fresh breaks are cut afterwards, loose pieces are
+      dropped, and the surface is extracted once. The mesh has one
+      flat-coloured material and no texture coordinates; it is open
+      below ground.</responsum>
+  </interrogatio>
+
+</interrogationes>

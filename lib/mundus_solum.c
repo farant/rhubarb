@@ -524,6 +524,174 @@ mundus_solum_stare (
 }
 
 b32
+mundus_solum_patet (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y)
+{
+    MundusSoliGenus genus;
+                f32 margo;
+                f32 delta_x;
+                f32 delta_z;
+                s32 cella_x;
+                s32 cella_z;
+                s32 ambitus;
+                s32 i;
+                s32 j;
+
+    si (!s || !s->genera || !(radius >= 0.0f))
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    ambitus  = (s32)ceil((f64)(radius
+        * (f32)MUNDUS_CELLAE_PER_UNITATEM)) + I;
+    per (j = cella_z - ambitus; j <= cella_z + ambitus; j++)
+    {
+        per (i = cella_x - ambitus; i <= cella_x + ambitus; i++)
+        {
+            delta_x = (f32)(i - cella_x)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            delta_z = (f32)(j - cella_z)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            si (delta_x * delta_x + delta_z * delta_z
+                > radius * radius)
+            {
+                perge;
+            }
+            si (!_intra(s, i, j))
+            {
+                redde FALSUM;
+            }
+            genus = (MundusSoliGenus)s->genera[_index(s, i, j)];
+            si (genus == MUNDUS_SOLUM_GRESSIBILE)
+            {
+                margo = MUNDUS_ASCENSUS_MAXIMUS;
+            }
+            alioquin si (genus == MUNDUS_SOLUM_SOLIDUM)
+            {
+                margo = MUNDUS_SOLIDI_MARGO;
+            }
+            alioquin si (genus == MUNDUS_SOLUM_AQUA && s->fundi)
+            {
+                /* aqua natabilis numquam obstat */
+                perge;
+            }
+            alioquin
+            {
+                redde FALSUM;
+            }
+            si (s->altitudines[_index(s, i, j)] > y + margo)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+b32
+mundus_solum_aqua (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* superficies,
+                     f32* fundus)
+{
+    s32 cella_x;
+    s32 cella_z;
+
+    si (!s || !s->genera || !s->altitudines || !s->fundi)
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    si (   !_intra(s, cella_x, cella_z)
+        || s->genera[_index(s, cella_x, cella_z)]
+               != (i8)MUNDUS_SOLUM_AQUA)
+    {
+        redde FALSUM;
+    }
+    si (superficies)
+    {
+        *superficies = s->altitudines[_index(s, cella_x, cella_z)];
+    }
+    si (fundus)
+    {
+        *fundus = s->fundi[_index(s, cella_x, cella_z)];
+    }
+    redde VERUM;
+}
+
+b32
+mundus_solum_natandi (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     b32* aquam_tangit)
+{
+    MundusSoliGenus genus;
+                f32 delta_x;
+                f32 delta_z;
+                b32 tangit = FALSUM;
+                s32 cella_x;
+                s32 cella_z;
+                s32 ambitus;
+                s32 i;
+                s32 j;
+
+    si (   !s || !s->genera || !s->altitudines || !s->fundi
+        || !(radius >= 0.0f))
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    ambitus  = (s32)ceil((f64)(radius
+        * (f32)MUNDUS_CELLAE_PER_UNITATEM)) + I;
+    per (j = cella_z - ambitus; j <= cella_z + ambitus; j++)
+    {
+        per (i = cella_x - ambitus; i <= cella_x + ambitus; i++)
+        {
+            delta_x = (f32)(i - cella_x)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            delta_z = (f32)(j - cella_z)
+                / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+            si (delta_x * delta_x + delta_z * delta_z
+                > radius * radius)
+            {
+                perge;
+            }
+            si (!_intra(s, i, j))
+            {
+                redde FALSUM;
+            }
+            genus = (MundusSoliGenus)s->genera[_index(s, i, j)];
+            si (genus == MUNDUS_SOLUM_AQUA)
+            {
+                tangit = VERUM;
+            }
+            alioquin si (   genus != MUNDUS_SOLUM_GRESSIBILE
+                         || s->altitudines[_index(s, i, j)]
+                         > s->aquae_altitudo + MUNDUS_ASCENSUS_MAXIMUS)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    si (aquam_tangit)
+    {
+        *aquam_tangit = tangit;
+    }
+    redde VERUM;
+}
+
+b32
 mundus_solum_licet (
     constans MundusSolum* s,
                      f32  x0,
@@ -683,4 +851,151 @@ mundus_solum_attingere (
         }
     }
     redde attactae;
+}
+
+/* murus inclinatus: gradus progressionis ultra cellam proximam,
+ * quousque, quantum cella priorem superare debet, et quantum crepido
+ * finem faciei */
+#define MURI_PASSUS      0.25f
+#define MURI_PROGRESSUS  4.0f
+#define MURI_ASCENSUS    0.2f
+#define MURI_CREPIDO     2.5f
+
+b32
+mundus_solum_murus (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius,
+                     f32  y,
+                     f32  directio_x,
+                     f32  directio_z,
+             MundusMurus* murus)
+{
+    f32 attingit;
+    f32 limen;
+    f32 summa_x  = 0.0f;
+    f32 summa_z  = 0.0f;
+    f32 proxima  = -1.0f;
+    f32 summum   = 0.0f;
+    f32 ultra;
+    f32 initium  = 0.0f;
+    f32 longitudo;
+    f32 normalis_x;
+    f32 normalis_z;
+    s32 cella_x;
+    s32 cella_z;
+    s32 i;
+    s32 k;
+
+    si (   !s || !s->genera || !s->altitudines || !s->scandibilia
+        || !murus || !(radius > 0.0f))
+    {
+        redde FALSUM;
+    }
+    attingit  = radius + MUNDUS_MURI_SPATIUM;
+    limen     = y + MUNDUS_ASCENSUS_MAXIMUS;
+    per (cella_z = _cella(z - attingit, s->origo_z);
+        cella_z <= _cella(z + attingit, s->origo_z); cella_z++)
+    {
+        per (cella_x = _cella(x - attingit, s->origo_x);
+            cella_x <= _cella(x + attingit, s->origo_x); cella_x++)
+        {
+            memoriae_index q;
+                       f32 spatium_x;
+                       f32 spatium_z;
+                       f32 distantia;
+
+            si (!_intra(s, cella_x, cella_z))
+            {
+                perge;
+            }
+            q = _index(s, cella_x, cella_z);
+            si (!s->scandibilia[q] || !(s->altitudines[q] > limen))
+            {
+                perge;
+            }
+            spatium_x = _centrum(cella_x, s->origo_x) - x;
+            spatium_z = _centrum(cella_z, s->origo_z) - z;
+            distantia  = (f32)sqrt((f64)(spatium_x * spatium_x
+                + spatium_z * spatium_z));
+            si (distantia > attingit || distantia < 0.0001f)
+            {
+                perge;
+            }
+            summa_x += spatium_x / distantia;
+            summa_z += spatium_z / distantia;
+            si (proxima < 0.0f || distantia < proxima)
+            {
+                proxima  = distantia;
+                summum   = s->altitudines[q];
+            }
+        }
+    }
+    longitudo = (f32)sqrt((f64)(summa_x * summa_x
+        + summa_z * summa_z));
+    si (proxima < 0.0f || longitudo < 0.0001f)
+    {
+        redde FALSUM;
+    }
+    normalis_x = -summa_x / longitudo;
+    normalis_z = -summa_z / longitudo;
+    longitudo = (f32)sqrt((f64)(directio_x * directio_x
+        + directio_z * directio_z));
+    si (   longitudo > 0.0001f
+        && -(directio_x * normalis_x + directio_z * normalis_z)
+            < 0.5f * longitudo)
+    {
+        redde FALSUM;
+    }
+    /* crepido supra murum: cella paulo ultra proximam */
+    i = _cella(x - normalis_x * (proxima + 0.35f), s->origo_x);
+    k = _cella(z - normalis_z * (proxima + 0.35f), s->origo_z);
+    si (_intra(s, i, k))
+    {
+        ultra = s->altitudines[_index(s, i, k)];
+        si (s->scandibilia[_index(s, i, k)] && ultra > limen)
+        {
+            summum   = ultra;
+            initium  = 0.35f;
+        }
+    }
+    /* MURUS INCLINATUS (rupes terrae: facies quae per cellas plures
+     * ascendit): summum est ubi ascensus desinit. Per cellas
+     * scandibiles ultra progredimur dum quaeque priorem superat;
+     * crepido NON scandibilis proxime supra finem (non plus quam
+     * MURI_CREPIDO altior) summum est. Murus rectus (cellae eiusdem
+     * altitudinis, ultra eas humus) hic non mutatur */
+    {
+        f32 passus;
+
+        per (passus = proxima + initium + MURI_PASSUS;
+            passus <= proxima + MURI_PROGRESSUS; passus += MURI_PASSUS)
+        {
+            i = _cella(x - normalis_x * passus, s->origo_x);
+            k = _cella(z - normalis_z * passus, s->origo_z);
+            si (!_intra(s, i, k))
+            {
+                frange;
+            }
+            ultra = s->altitudines[_index(s, i, k)];
+            si (   s->scandibilia[_index(s, i, k)]
+                && ultra >= summum + MURI_ASCENSUS)
+            {
+                summum = ultra;
+                perge;
+            }
+            si (   !s->scandibilia[_index(s, i, k)]
+                && ultra > summum && ultra <= summum + MURI_CREPIDO)
+            {
+                summum = ultra;
+            }
+            frange;
+        }
+    }
+    murus->summum      = summum;
+    murus->normalis_x  = normalis_x;
+    murus->normalis_z  = normalis_z;
+    murus->distantia   = proxima;
+    redde VERUM;
 }

@@ -40,4 +40,17 @@
       and NaN/inf as they are.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a 44.1 kHz or 96 kHz WAV file through the 48 kHz mixer?
+    <responsum symbolum="sonus_wav_frequentiam_convertere SonusWav" via="lib/sonus_wav.c">Read
+      it with sonus_wav_legere, then call
+      sonus_wav_frequentiam_convertere(a pointer to the SonusWav,
+      SONUS_FREQUENTIA, piscina, a pointer to the result). The result
+      has the same channels at the new rate, its frame count is the
+      old count times new rate over old rate, rounded up. Going down
+      (96000 to 48000) it filters out what the new rate cannot hold.
+      Rates that share no small ratio (more than 4096 phases) are
+      refused with FALSUM and the result is left untouched.</responsum>
+  </interrogatio>
+
 </interrogationes>

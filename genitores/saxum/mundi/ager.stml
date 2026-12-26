@@ -1,0 +1,15 @@
+<mundus titulus="boulder field (Conway), mixed sizes" latus="80" tumuli="1.2" semen="3" tempus="1">
+  <vacuum x="0" z="12" radius="4"/>
+  <sparsio genitor="saxum" electum="conway" numerus="26" formae="16"
+           x="0" z="-10" radius="26" spatium="5" semen="5"
+           obstaculum="1.6" forma="1">
+    <par titulus="mensura" valor="0.5" dispersio="0.4"/>
+    <par titulus="rotunditas" valor="0.4" dispersio="0.35"/>
+    <par titulus="facies" valor="9" dispersio="4"/>
+    <par titulus="sepultura" valor="0.25" dispersio="0.2"/>
+    <par titulus="obliquitas" valor="0.5" dispersio="0.4"/>
+    <par titulus="fracturae" valor="1" dispersio="1"/>
+    <par titulus="fragmenta" valor="3" dispersio="3"/>
+    <par titulus="nutus" valor="8" dispersio="8"/>
+  </sparsio>
+</mundus>

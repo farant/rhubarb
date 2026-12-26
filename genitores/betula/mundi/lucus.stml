@@ -1,0 +1,7 @@
+<mundus titulus="birch grove" latus="64" tumuli="1.6" semen="1" tempus="1">
+  <vacuum x="0" z="7" radius="4"/>
+  <res genitor="betula" x="0" z="0" obstaculum="0.35" forma="0"/>
+  <sparsio genitor="betula" numerus="28" formae="16" x="0" z="-14"
+           radius="17" spatium="4.5" semen="7" obstaculum="0.35"
+           forma="1"/>
+</mundus>

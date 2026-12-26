@@ -360,7 +360,17 @@ _sana (
     per (n = ZEPHYRUM; n < s->materiarum; n++)
     {
         si (   s->materiae[n].textura < -I
-            || s->materiae[n].textura >= (s32)s->texturarum)
+            || s->materiae[n].textura >= (s32)s->texturarum
+            || s->materiae[n].tabula_normalium > s->texturarum
+            || s->materiae[n].tabula_physica > s->texturarum
+            || !(s->materiae[n].proiecta >= 0.0f)
+            || s->materiae[n].proiecta > 1.0e9f
+            || !(s->materiae[n].mixtio >= 0.0f)
+            || s->materiae[n].mixtio > 1000.0f
+            || (   s->materiae[n].mixtio > 0.0f
+                && s->materiae[n].mixtio <= 1.0f)
+            || !(s->materiae[n].tempestas >= 0.0f)
+            || s->materiae[n].tempestas > 1.0f)
         {
             redde FALSUM;
         }

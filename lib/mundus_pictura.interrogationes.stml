@@ -59,4 +59,18 @@
       else -1).</responsum>
   </interrogatio>
 
+  <interrogatio genus="quid">
+    <quaestio! (>which clip does a body play when it runs or jumps?
+    <responsum symbolum="MundusForma mundus_forma mundus_corpus_locare MUNDUS_FORMA_SALTUS_TEMPUS">mundus_forma
+      finds clips by a word in their title: "walk", "idle", "run",
+      "takeoff", "fall", "land", and "somersault" or "roll". The
+      body's status picks one: run while charging (the walk clip 1.8
+      times faster if there is none), takeoff while rising, the fall
+      clip looping while falling, land after touching down, the
+      somersault after an air jump. Takeoff, land and somersault play
+      ONCE, squeezed into the time their state lasts (0.3, 0.3 and
+      0.5 s), and hold their last frame; a missing clip falls back to
+      a neighbouring one.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -8,6 +8,15 @@
  * normalem motus est ne facies se ipsam umbret. Extra tabulam: lux. */
 
 includere "communis.umbrator"
+includere "vertices.umbrator"
+includere "umbra.umbrator"
+
+/* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
+ * coordinatas crudas. Locus vacuus albus est: asperitas et metallum
+ * materiae tunc sola valent */
+textura2 tabula_normalium : 2;
+textura2 tabula_physica   : 3;
+captor   lenis            : 2;
 
 f3 in_lucem (f3 c)
 {
@@ -16,69 +25,146 @@ f3 in_lucem (f3 c)
         limen(0.04045, c));
 }
 
-f32 sol_attingit (f3 locus, f3 n, f32 cosinus)
+/* alea: numerus in [0, 1) ex puncto craticulae, sine sinu */
+f32 alea (f3 p)
 {
-    f3  p;
-    f4  q;
-    f32 ora;
-    f2  t;
-    i2  basis;
-    f2  f;
-    i32 ultimus;
-    f32 d;
-    f32 summa = 0.0;
-    f32 pondus;
-    i2  l;
-    i32 i;
-    i32 j;
+    f3  q = p * 0.3183099 + f3(0.1, 0.1, 0.1);
+    f32 r;
 
-    si (quadrum.umbrae_modus.x < 0.5)
+    q = (q - pavimentum(q)) * 17.0;
+    r = q.x * q.y * q.z * (q.x + q.y + q.z);
+    redde r - pavimentum(r);
+}
+
+/* strepitus: strepitus valoris in tribus dimensionibus, lenis,
+ * in [0, 1); cella una unitas */
+f32 strepitus (f3 p)
+{
+    f3 c = pavimentum(p);
+    f3 f = p - c;
+
+    f = f * f * (f3(3.0, 3.0, 3.0) - f * 2.0);
+    redde misce(
+        misce(
+            misce(alea(c), alea(c + f3(1.0, 0.0, 0.0)), f.x),
+            misce(alea(c + f3(0.0, 1.0, 0.0)),
+                alea(c + f3(1.0, 1.0, 0.0)), f.x), f.y),
+        misce(
+            misce(alea(c + f3(0.0, 0.0, 1.0)),
+                alea(c + f3(1.0, 0.0, 1.0)), f.x),
+            misce(alea(c + f3(0.0, 1.0, 1.0)),
+                alea(c + f3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+}
+
+
+/* RELEVUM: normalis plana n per tabulam normalium declinata. Spatium
+ * tangens ex derivatis loci et coordinatarum in schermo fit (statua
+ * tangentes non fert): t ad u crescens, b ad v crescens. Signum ex
+ * ordine derivatarum, ne conventio machinae (y sursum aut deorsum)
+ * relevum invertat. Viride tabulae SURSUM imaginis est, id est ad v
+ * decrescens: ergo b subtrahitur. */
+f3 relevum (f3 n, f3 dp1, f3 dp2, f2 d1, f2 d2, f3 r)
+{
+    f3  p2     = crux(dp2, n);
+    f3  p1     = crux(n, dp1);
+    f32 signum = scalare(n, crux(dp1, dp2)) < 0.0 ? -1.0 : 1.0;
+    f3  t      = (p2 * d1.x + p1 * d2.x) * signum;
+    f3  b      = (p2 * d1.y + p1 * d2.y) * signum;
+    f32 m      = maximum(scalare(t, t), scalare(b, b));
+    f3  q      = r * 2.0 - 1.0;
+    f32 vis    = propria.tabulae.x;
+
+    si (m <= 0.0)
     {
-        redde 1.0;
+        redde n;
     }
-    p = locus + n * (quadrum.umbrae_modus.y
-        * (0.75 + 1.75 * (1.0 - cosinus)));
-    q = quadrum.umbrae_matrix * f4(p, 1.0);
-    ora = satura((1.0 - maximum(absolutum(q.x), absolutum(q.y)))
-        * 10.0);
-    si (ora <= 0.0 || q.z <= 0.0 || q.z >= 1.0)
-    {
-        redde 1.0;
-    }
-    t = f2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)
-        * quadrum.umbrae_modus.w - 0.5;
-    basis   = i2(pavimentum(t));
-    f       = t - pavimentum(t);
-    ultimus = i32(quadrum.umbrae_modus.w) - 1;
-    d       = q.z + quadrum.umbrae_modus.z;
-    per (j = -1; j <= 2; j++)
-    {
-        per (i = -1; i <= 2; i++)
-        {
-            pondus = (i < 0 ? 1.0 - f.x : i > 1 ? f.x : 1.0)
-                * (j < 0 ? 1.0 - f.y : j > 1 ? f.y : 1.0);
-            l = coerce(basis + i2(i, j), 0, ultimus);
-            summa += pondus * limen(onera(tabula_umbrarum, l).r, d);
-        }
-    }
-    redde misce(1.0, summa / 9.0, ora);
+    redde norma((t * (q.x * vis) - b * (q.y * vis)) / radix(m)
+        + n * q.z);
+}
+
+/* MATERIA PHYSICA (project-specs/materiae-spec.md): lux directa et
+ * ambiens per asperitatem et metallum materiae. Cook-Torrance: GGX,
+ * Smith-Schlick, Fresnel Schlick. 'directa' iam cosinum et umbram
+ * habet (irradiantia: pars diffusa sine divisione per pi, ergo pars
+ * specularis per pi multiplicata - pi in GGX tollitur). Lux ambiens
+ * specularis: caelum et humus secundum directionem REFLEXAM (nulla
+ * tabula caeli adhuc). Omnia in spatio oculi. */
+f3 physica (f3 albedo, f3 n, f3 ad_oculum, f32 incidentia,
+    f3 directa, f3 ambiens, f3 tabula, f32 obscuratio)
+{
+    f32 asperitas = coerce((1.0 - propria.varia.z) * tabula.g,
+        0.08, 1.0);
+    f32 metallum  = satura(propria.varia.w * tabula.b);
+    f32 vis       = quadrum.sol.w;
+    f32 alpha     = asperitas * asperitas;
+    f32 quadratum = alpha * alpha;
+    f32 k         = (asperitas + 1.0) * (asperitas + 1.0) / 8.0;
+    f3  f0        = misce(f3(0.04, 0.04, 0.04), albedo, metallum);
+    f3  medius    = norma(quadrum.lux.xyz + ad_oculum);
+    f32 nv        = maximum(scalare(n, ad_oculum), 0.0001);
+    f32 nh        = maximum(scalare(n, medius), 0.0);
+    f32 hv        = maximum(scalare(medius, ad_oculum), 0.0);
+    f32 d         = nh * nh * (quadratum - 1.0) + 1.0;
+    f32 visibile  = 0.25 / ((nv * (1.0 - k) + k)
+        * (incidentia * (1.0 - k) + k));
+    f3  fresnel   = f0 + (1.0 - f0) * potentia(1.0 - hv, 5.0);
+    f3  specularis = fresnel * minimum(
+        quadratum / (d * d) * visibile, 24.0) * vis;
+    f3  diffusa   = (1.0 - fresnel * vis) * (1.0 - metallum * vis);
+    f3  reflexa   = n * (2.0 * scalare(n, ad_oculum)) - ad_oculum;
+    f3  f_ambiens = f0 + (maximum(f3(1.0 - asperitas, 1.0 - asperitas,
+        1.0 - asperitas), f0) - f0) * potentia(1.0 - nv, 5.0);
+    f3  speculum  = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
+        0.5 + 0.5 * scalare(reflexa, quadrum.sursum.xyz));
+    f3  lux;
+
+    lux = (albedo * diffusa + specularis) * directa;
+    lux += albedo * ambiens * (1.0 - f_ambiens * vis)
+        * (1.0 - metallum * vis);
+    lux += speculum * f_ambiens * (vis * obscuratio);
+    redde lux;
 }
 
 pixelum f4 pixela (Vertex v)
 {
+    f4  tn = lege(tabula_normalium, lenis, v.uv);
+    f4  tp = lege(tabula_physica, lenis, v.uv);
+    f2  d1 = derivata_x(v.uv);
+    f2  d2 = derivata_y(v.uv);
     f4  c = materia(v);
     f3  albedo = in_lucem(c.rgb) * propria.color.rgb;
     f3  n;
+    f3  plana;
+    f32 obscuratio;
     f32 m;
-    f32 cosinus;
+    f32 incidentia;
     f3  directa;
     f3  ambiens;
+    /* MATERIA PROIECTA (project-specs/materia-proiecta-spec.md):
+     * derivatae extra ramos sumuntur; in ramis lege_derivatis */
+    f3  oculi_x = derivata_x(v.oculi);
+    f3  oculi_y = derivata_y(v.oculi);
+    f3  situs = v.situs / maximum(propria.tabulae.z, 0.0001);
+    f3  situs_x = derivata_x(situs);
+    f3  situs_y = derivata_y(situs);
+    f3  pondera;
+    f3  color_mixtus = f3(0.0, 0.0, 0.0);
+    f3  normalis_mixta = f3(0.0, 0.0, 0.0);
+    f3  physica_mixta = f3(0.0, 0.0, 0.0);
+    f32 summa = 0.0;
+    f2  uv;
+    f4  d;
+    f32 ratio;
+    f32 maximus;
+    f3  magna;
+    f32 pondus;
+    f32 sursum;
 
     si (propria.varia.y > 0.5)
     {
         redde f4(albedo * quadrum.sursum.w, 1.0);
     }
-    n = crux(derivata_y(v.oculi), derivata_x(v.oculi));
+    n = crux(oculi_y, oculi_x);
     m = mensura(n);
     si (m <= 0.0)
     {
@@ -89,13 +175,173 @@ pixelum f4 pixela (Vertex v)
     {
         n = -n;
     }
-    cosinus = maximum(scalare(n, quadrum.lux.xyz), 0.0);
-    directa = quadrum.sol.rgb * cosinus;
-    si (cosinus > 0.0)
+    /* umbra secundum faciem PLANAM quaeritur; lux secundum relevum */
+    plana = n;
+    si (propria.tabulae.z > 0.0)
     {
-        directa *= sol_attingit(v.oculi, n, cosinus);
+        /* pondera planorum: normalis faciei in statua, potentia
+         * octava - facies fere semper planum unum legit. In planis
+         * erectis v ad y DECRESCENS est, ut summum imaginis sursum
+         * sit (viride tabulae normalium sursum declinat) */
+        pondera = crux(situs_y, situs_x);
+        pondera = pondera * pondera
+            / maximum(scalare(pondera, pondera), 0.000000000001);
+        pondera = pondera * pondera;
+        pondera = pondera * pondera;
+        pondera = pondera
+            / maximum(pondera.x + pondera.y + pondera.z, 0.000001);
+        si (pondera.x > 0.02)
+        {
+            uv = f2(situs.z, -situs.y);
+            d  = f4(situs_x.z, -situs_x.y, situs_y.z, -situs_y.y);
+            color_mixtus += in_lucem(lege_derivatis(imago, lenis, uv,
+                d).rgb) * pondera.x;
+            physica_mixta += lege_derivatis(tabula_physica, lenis, uv,
+                d).rgb * pondera.x;
+            normalis_mixta += (propria.tabulae.x > 0.0
+                ? relevum(plana, oculi_x, oculi_y, d.xy, d.zw,
+                    lege_derivatis(tabula_normalium, lenis, uv, d).rgb)
+                : plana) * pondera.x;
+            summa += pondera.x;
+        }
+        si (pondera.y > 0.02)
+        {
+            uv = situs.xz;
+            d  = f4(situs_x.xz, situs_y.xz);
+            color_mixtus += in_lucem(lege_derivatis(imago, lenis, uv,
+                d).rgb) * pondera.y;
+            physica_mixta += lege_derivatis(tabula_physica, lenis, uv,
+                d).rgb * pondera.y;
+            normalis_mixta += (propria.tabulae.x > 0.0
+                ? relevum(plana, oculi_x, oculi_y, d.xy, d.zw,
+                    lege_derivatis(tabula_normalium, lenis, uv, d).rgb)
+                : plana) * pondera.y;
+            summa += pondera.y;
+        }
+        si (pondera.z > 0.02)
+        {
+            uv = f2(situs.x, -situs.y);
+            d  = f4(situs_x.x, -situs_x.y, situs_y.x, -situs_y.y);
+            color_mixtus += in_lucem(lege_derivatis(imago, lenis, uv,
+                d).rgb) * pondera.z;
+            physica_mixta += lege_derivatis(tabula_physica, lenis, uv,
+                d).rgb * pondera.z;
+            normalis_mixta += (propria.tabulae.x > 0.0
+                ? relevum(plana, oculi_x, oculi_y, d.xy, d.zw,
+                    lege_derivatis(tabula_normalium, lenis, uv, d).rgb)
+                : plana) * pondera.z;
+            summa += pondera.z;
+        }
+        si (summa > 0.0)
+        {
+            albedo = color_mixtus / summa * propria.color.rgb;
+            tp     = f4(physica_mixta / summa, 1.0);
+            n      = norma(normalis_mixta);
+        }
+        si (propria.tabulae.w > 0.0)
+        {
+            /* MIXTIO MENSURARUM: lectio altera coloris, tegula
+             * ratione maiore, SEMEL in plano quod faciem regit;
+             * strepitu lento cum prima miscetur (ad 0.6), et tonus
+             * duabus octavis late variatur (ad +-0.14) */
+            ratio   = propria.tabulae.w;
+            maximus = maximum(pondera.x, maximum(pondera.y, pondera.z));
+            si (pondera.x >= maximus)
+            {
+                uv = f2(situs.z, -situs.y);
+                d  = f4(situs_x.z, -situs_x.y, situs_y.z, -situs_y.y);
+            }
+            alioquin si (pondera.y >= maximus)
+            {
+                uv = situs.xz;
+                d  = f4(situs_x.xz, situs_y.xz);
+            }
+            alioquin
+            {
+                uv = f2(situs.x, -situs.y);
+                d  = f4(situs_x.x, -situs_x.y, situs_y.x, -situs_y.y);
+            }
+            magna = in_lucem(lege_derivatis(imago, lenis,
+                uv / ratio + f2(0.37, 0.61), d / ratio).rgb)
+                * propria.color.rgb;
+            albedo = misce(albedo, magna, 0.6 * satura(
+                (strepitus(situs / (ratio * 0.5)) - 0.3) * 2.5));
+            albedo = albedo * (0.86 + 0.19
+                * strepitus(situs / ratio + f3(11.3, 5.7, 2.9))
+                + 0.09 * strepitus(situs / (ratio * 0.31)
+                    + f3(3.1, 8.3, 6.7)));
+        }
+        si (propria.tempestas.x > 0.0)
+        {
+            /* TEMPESTAS: uv PONDERA verticum sunt (x expositio, y
+             * stria). (1) tecta - rimae, cava, sub prominentiis -
+             * obscurantur; (2) striae obscurae per faciem arduam
+             * descendunt, strepitu in columnas angustas fracto;
+             * (3) summa caelo aperta maculis pallescunt */
+            sursum = scalare(plana, quadrum.sursum.xyz);
+            albedo = albedo * misce(1.0, misce(0.4, 1.0,
+                satura(v.uv.x * 1.6)), propria.tempestas.x);
+            pondus = satura((v.uv.y * 1.5 - 0.8
+                + 1.3 * (strepitus(f3(v.situs.x * 5.3,
+                    v.situs.y * 0.3, v.situs.z * 5.3)) - 0.5)
+                + 0.7 * (strepitus(f3(v.situs.x * 13.0,
+                    v.situs.y * 0.9, v.situs.z * 13.0)) - 0.5))
+                * 2.5)
+                * satura(1.0 - sursum * 1.6) * propria.tempestas.x;
+            albedo = misce(albedo, albedo * f3(0.22, 0.2, 0.18),
+                pondus * 0.85);
+            pondus = satura(v.uv.x * satura(sursum * 1.5) * 1.5 - 0.6
+                + 0.9 * (strepitus(v.situs * 0.9
+                    + f3(7.7, 1.3, 4.1)) - 0.5))
+                * propria.tempestas.x;
+            albedo = misce(albedo, misce(albedo, f3(0.78, 0.78,
+                0.72), 0.55), pondus);
+        }
     }
+    alioquin si (propria.tabulae.x > 0.0)
+    {
+        n = relevum(n, oculi_x, oculi_y, d1, d2, tn.rgb);
+    }
+    si (quadrum.herbae.w > 0.0 && propria.tempestas.y > 1.5)
+    {
+        albedo = herba_temporis(albedo);
+    }
+    si (   quadrum.caelum.w > 0.0
+        && propria.tempestas.y
+            - 2.0 * pavimentum(propria.tempestas.y * 0.5) > 0.5)
+    {
+        /* NIX: facies sursum spectantes tegit; quo plus nivis, eo
+         * arduiores. Ora strepitu fracta; sub tectis (expositio
+         * ponderum materiae tempestatae) nulla. Nix relevum
+         * operit, aspera est, non metallica */
+        sursum = scalare(plana, quadrum.sursum.xyz);
+        pondus = satura((sursum - misce(1.2, 0.3, quadrum.caelum.w)
+            + 0.4 * (strepitus(v.situs * 0.7
+                + f3(2.3, 9.1, 5.7)) - 0.5)
+            + 0.15 * (strepitus(v.situs * 3.1) - 0.5)) * 6.0);
+        si (propria.tempestas.x > 0.0)
+        {
+            pondus = pondus * satura(v.uv.x * 2.5 - 0.6);
+        }
+        albedo = misce(albedo, f3(0.84, 0.87, 0.93), pondus);
+        n      = norma(misce(n, plana, pondus));
+        tp     = misce(tp, f4(1.0, 0.92, 0.0, 1.0), pondus);
+    }
+    incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
+    directa = quadrum.sol.rgb * incidentia;
+    si (incidentia > 0.0)
+    {
+        directa *= sol_attingit(v.oculi, plana,
+            maximum(scalare(plana, quadrum.lux.xyz), 0.0));
+    }
+    obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
-        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz));
-    redde f4(albedo * (directa + ambiens), 1.0);
+        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
+    si (quadrum.sol.w <= 0.0)
+    {
+        redde f4(albedo * (directa + ambiens), 1.0);
+    }
+    redde f4(physica(albedo, n, norma(-v.oculi), incidentia,
+        directa, ambiens, tp.rgb, obscuratio), 1.0);
 }
+

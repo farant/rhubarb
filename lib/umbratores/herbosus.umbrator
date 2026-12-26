@@ -1,0 +1,81 @@
+/* herbosus.umbrator - GRAMEN (project-specs/gramen-spec.md): laminae
+ * ut facies SURSUM spectans illuminantur (lamina vera, dum vertitur,
+ * micat; pratum ut superficies una legitur). Color ex textura SOLI
+ * tesserae sub lamina (locus in statua = locus in mundo; latus
+ * texturae in propria.tabulae.z), a radice obscura ad apicem clarum
+ * (uv.y), cum variatione caespitis (uv.x). Umbram accipit, non
+ * iacit.
+ *
+ * VENTUS (gradus verticis proprius): apex laminae (uv.y = 1) secundum
+ * ventum flectitur, radix (uv.y = 0) manet; flexio per uv.y
+ * quadratum. Vis per FLATUS variat: duae undae transversae loci
+ * mundi et temporis (quadrum.ventus.w phasis in cyclis), ut flatus
+ * per pratum currere videatur; tremor parvus per caespitem (uv.x).
+ * Flatus pixelis per situs.y traditur (y loci in statua pixela non
+ * legunt): lamina flexa paulo clarior. Ventus nullus: nihil
+ * movetur et pictura eadem est. */
+
+includere "communis.umbrator"
+includere "umbra.umbrator"
+
+f3 in_lucem (f3 c)
+{
+    redde misce(c / 12.92,
+        potentia(maximum((c + 0.055) / 1.055, 0.0001), 2.4),
+        limen(0.04045, c));
+}
+
+vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
+{
+    Vertex v;
+    f4  o = c0 * locus.x + c1 * locus.y + c2 * locus.z + c3;
+    f2  d = quadrum.venti_unda.xy;
+    f32 cycli = quadrum.ventus.w;
+    f32 vis = mensura(quadrum.ventus.xyz);
+    f32 prima = scalare(locus.xz, d) * quadrum.venti_unda.z - cycli;
+    f32 altera = scalare(locus.xz, f2(0.6 * d.x - 0.8 * d.y,
+            0.8 * d.x + 0.6 * d.y)) * quadrum.venti_unda.z * 2.7
+        - cycli * 1.7;
+    f32 flatus = 0.55 + 0.30 * sinus(6.2831853 * prima)
+        + 0.15 * sinus(6.2831853 * altera);
+    f32 tremor = 0.10
+        * sinus(6.2831853 * (cycli * 9.0 + uv.x * 7.0));
+    f32 flexio = uv.y * uv.y * (flatus + tremor);
+    f32 via = vis * flexio;
+
+    /* apex secundum ventum it et paulum descendit, ne lamina
+     * longior fiat */
+    o.xyz = o.xyz + quadrum.ventus.xyz * flexio
+        - quadrum.sursum.xyz * (1.2 * via * via);
+    v.locus = quadrum.proiectio * o;
+    v.oculi = o.xyz;
+    v.uv    = uv;
+    v.situs = f3(locus.x, vis > 0.0 ? flatus - 0.55 : 0.0, locus.z);
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f2  t = v.situs.xz / maximum(propria.tabulae.z, 0.0001);
+    f3  sursum = quadrum.sursum.xyz;
+    f32 incidentia = maximum(scalare(sursum, quadrum.lux.xyz), 0.0);
+    f3  albedo;
+    f3  directa;
+
+    t = t - pavimentum(t);
+    albedo = in_lucem(lege_gradu(imago, proximus, t, 0.0).rgb);
+    si (quadrum.herbae.w > 0.0)
+    {
+        albedo = herba_temporis(albedo);
+    }
+    albedo = albedo
+        * propria.color.rgb * misce(0.50, 1.30, v.uv.y)
+        * (0.88 + 0.24 * v.uv.x)
+        * (1.0 + 0.35 * v.situs.y * v.uv.y);
+    directa = quadrum.sol.rgb * incidentia;
+    si (incidentia > 0.0)
+    {
+        directa *= sol_attingit(v.oculi, sursum, incidentia);
+    }
+    redde f4(albedo * (directa + quadrum.caelum.rgb), 1.0);
+}

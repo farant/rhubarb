@@ -127,7 +127,15 @@
 #include "mundus_pictura.h"
 #include "mundus_ostia.h"
 #include "mundus_oculus.h"
+#include "tormentum.h"
 #include "scaena_latus.h"
+
+/* solum procul: altitudo in (x, z) et licetne ibi descendere */
+nomen b32 (*MundusLatusSolumProcul) (
+    vacuum* ctx,
+       f32  x,
+       f32  z,
+       f32* y);
 
 /* pulsus (ms): dum movetur aut transitus inter cyclos restat; dum
  * stat et cyclum quietis habet; inspectio voluminis */
@@ -138,6 +146,23 @@
 /* oculus liber: gradus per secundam dum vertitur; fines
  * inclinationis; latitudo maxima quadri picti */
 #define MUNDUS_LATUS_OCULI_CELERITAS        120.0f
+/* tormentum dirigens: celeritas metae (unitates per s), oculus altus
+ * (inclinatio deorsum; distantia a medio = basis + pars itineris),
+ * radius signi metae */
+#define MUNDUS_LATUS_TORMENTI_CELERITAS           40.0f
+#define MUNDUS_LATUS_TORMENTI_INCLINATIO          52.0f
+#define MUNDUS_LATUS_TORMENTI_DISTANTIA           30.0f
+#define MUNDUS_LATUS_TORMENTI_DISTANTIA_PER_ITER  0.9f
+#define MUNDUS_LATUS_TORMENTI_SIGNI_RADIUS        3.0f
+/* altitudo arcus: pars eius quae mensuram visus dat, et pars ad quam
+ * scopus oculi tollitur */
+#define MUNDUS_LATUS_TORMENTI_ALTITUDINIS_PARS    1.5f
+#define MUNDUS_LATUS_TORMENTI_SCOPI_PARS          0.35f
+/* colores linearum ut pixela tabulae (a << 24 | b << 16 | g << 8 |
+ * r): limbus obscurus sub linea, iactus validus, iactus vetitus */
+#define MUNDUS_LATUS_TORMENTI_COLOR_LIMBI   0xFF201818u
+#define MUNDUS_LATUS_TORMENTI_COLOR_VALIDI  0xFF78F0FFu
+#define MUNDUS_LATUS_TORMENTI_COLOR_VETITI  0xFF3C46F0u
 #define MUNDUS_LATUS_OCULI_CELERITAS_INCLINATIONIS 60.0f
 #define MUNDUS_LATUS_OCULI_INCLINATIO_MINIMA (-5.0f)
 #define MUNDUS_LATUS_OCULI_INCLINATIO_MAXIMA 60.0f
@@ -191,6 +216,13 @@ nomen structura {
                   Statua* locus;        /* NIHIL: nullus aut
                                          * recusatus */
              MundusSolum* solum;
+    /* locus a vocante datus (mundus_latus_locum_dare): locus
+     * voluminis non legitur */
+                     b32 locus_datus;
+    /* pictor_superior vocantis
+     * (mundus_latus_pictorem_superiorem_ponere) */
+    vacuum (*pictor_superior)(vacuum*, vacuum*, s32, s32, s32, s32);
+                  vacuum* pictoris_superioris_ctx;
     /* humus loci cum regionibus suis, in piscina propria (modus
      * mutatus: piscina vacatur, humus nova) */
                  Piscina* piscina_humi;
@@ -212,6 +244,10 @@ nomen structura {
                      b32 tentae[IV];   /* claves ambulandi tentae */
                      f32 manus_dextrorsum;  /* intentum datum */
                      f32 manus_sursum;      /* (moderamen) */
+                     b32 cursus_manus;  /* cursus a vocante datus */
+                     b32 cursus_clavis; /* Shift cum clave ambulandi */
+                     b32 saltus_manus;  /* bulla saltus tenta */
+                     b32 saltus_clavis; /* Spatium tentum */
                      s64 hora_visa;    /* horologium pulsus ultimi */
                      s64 hora_gradus;  /* horologium gradus mundi
                                          * ultimi */
@@ -221,6 +257,9 @@ nomen structura {
                                          * visus fixus solus */
                      f32 oculi_gyrus;
                      f32 oculi_inclinatio;
+                     f32 oculi_distantia;   /* lenita: impedimentum
+                                             * statim intro trahit,
+                                             * leniter foras redit */
                      b32 versae[IV];   /* sagittae tentae (index ut
                                          * claves ambulandi) */
                      f32 versio_dextrorsum;  /* a vocante data */
@@ -240,7 +279,11 @@ nomen structura {
                  Piscina* piscina_quadri;
                    Imago  quadrum;      /* pixela NIHIL = nullum */
                   chorda  quadri_titulus;  /* "mundus:<id rami>" */
-               character  quadri_clavis[CLX];
+               character  quadri_clavis[CCXL];
+    /* tormentum (tormentum.h): meta dirigitur, arcus pingitur */
+                 Tormentum  tormentum;
+    MundusLatusSolumProcul  solum_procul;   /* NIHIL = solum loci */
+                    vacuum* solum_procul_ctx;
     /* scaena hospitata (ostium-spec 12) */
      ScaenaLatusMontatio scaena;       /* valet dum scaena_montata */
                      b32 scaena_montata;
@@ -332,6 +375,129 @@ mundus_latus_intus (
  *
  * @dextrorsum, @sursum: ZEPHYRUM ambo = persona sistit
  */
+/*
+ * mundus_latus_cursum_ponere - cursus (impetus, mundus.h) ab hospite
+ * datus (trahens moderaminis); valet usque ad proximum. Cursus solus,
+ * sine directione, personam recta secundum faciem agit. In claviario
+ * Shift cum clave ambulandi idem facit. Intus nihil agit.
+ */
+vacuum
+mundus_latus_cursum_ponere (
+    MundusLatusMontatio* m,
+                    b32  cursus);
+
+/*
+ * mundus_latus_salire - saltum petere (mundus.h: in solo saltus, in
+ * aere saltus alter). In claviario Spatium idem facit.
+ *
+ * Redde: FALSUM (nihil petitum) si m NIHIL, latus intus est, persona
+ * non posita, aut ostium propinquum est (signum ostii ostenditur:
+ * vocans tunc agat, non saliat)
+ */
+b32
+mundus_latus_salire (
+    MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_prosilire - persona quae murum tenet sursum prosilit
+ * (mundus.h, SCANSIO). In claviario X idem facit.
+ *
+ * Redde: FALSUM (nihil petitum) si m NIHIL, latus intus est, persona
+ * non posita, aut murum non tenet
+ */
+b32
+mundus_latus_prosilire (
+    MundusLatusMontatio* m);
+
+/*
+ * TORMENTUM (tormentum.h) - persona metam procul eligit.
+ Dum metam
+ * dirigit: persona stat, intentum (claves ambulandi aut manus) METAM
+ * movet secundum oculum, oculus altus super medium inter personam et
+ * metam stat (gyrus eius verti potest), et in pictura arcus et signum
+ * metae pinguntur (color erroris ubi descendere non licet aut meta
+ * attingi non potest). mundus_latus_icere tunc DESINIT, non icit;
+ * mundus_latus_salire metam CONFIRMAT (si iactus valet): numeratio
+ * trium secundarum currit, numerus magnus (III, II, I) in pictura,
+ * meta fixa; icere adhuc desinit. Deinde persona per arcum fertur
+ * (mundus_corpus_ferre: ascendens cyclus ictus qui in fine manet,
+ * descendens cyclus cadendi; facies secundum iter), oculus post eam.
+ * Ascendens non abrumpitur; DESCENDENS mundus_latus_icere exit: ictus
+ * aeris inde fit (si paratus est) et refectio incipit. In meta
+ * dimittitur et more solito descendit aut natat. Post adventum
+ * tormentum 5.33 secundas reficitur: virga sub signis ictus
+ * impletur. In claviario C incipit et desinit, Spatium confirmat. Solum oculo libero.
+
+ *
+ * mundus_latus_tormentum_incipere - Redde: FALSUM si m NIHIL, latus
+ * intus, persona non posita, visus non liber, persona non in solo
+ * stans aut ambulans, aut tormentum non paratum
+ */
+b32
+mundus_latus_tormentum_incipere (
+    MundusLatusMontatio* m);
+
+/* Redde: FALSUM si tormentum nec dirigit nec numerat */
+b32
+mundus_latus_tormentum_desinere (
+    MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_focus - punctum in solo circa quod mundus nunc
+ * SPECTATUR: locus personae; dum tormentum dirigit, numerat aut
+ * persona volat, medium inter originem et metam (oculus altus totum
+ * iactum videt). Hospes qui solum per partes struit eas circa hoc
+ * punctum struat. Redde: FALSUM si persona posita non est
+ */
+b32
+mundus_latus_focus (
+    constans MundusLatusMontatio* m,
+                             f32* x,
+                             f32* z);
+
+/* tormentum metam nunc dirigit? */
+b32
+mundus_latus_tormentum_dirigit (
+    constans MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_solum_procul_ponere - quis de solo PROCUL respondeat
+ *
+ * Meta tormenti extra tabulam gressus loci iacere potest (solum sine
+ * fine). Functio altitudinem soli in (x, z) scribit et reddit licetne
+ * ibi descendere. NIHIL (ordinarium): tabula gressus loci - gressibile
+ * aut aqua natabilis licet, cetera non.
+ */
+vacuum
+mundus_latus_solum_procul_ponere (
+       MundusLatusMontatio* m,
+    MundusLatusSolumProcul  functio,
+                    vacuum* ctx);
+
+/*
+ * mundus_latus_icere - ictum petere (mundus.h: impetus brevis
+ * secundum faciem, ex copia quinque quae reficitur). In claviario F
+ * idem facit. Copia in pictura monstratur: quinque signa in angulo
+ * sinistro superiore (plenum = paratus, vacuum = consumptus, crescens
+ * = refectio).
+ *
+ * Redde: FALSUM (nihil petitum) si m NIHIL, latus intus est aut
+ * persona non posita
+ */
+b32
+mundus_latus_icere (
+    MundusLatusMontatio* m);
+
+/*
+ * mundus_latus_saltum_tenere - bulla saltus ab hospite tenetur?
+ * Valet usque ad proximum. Dum nec haec nec Spatium tenetur, saltus
+ * brevis est (mundus.h: altitudo ex bulla tenta).
+ */
+vacuum
+mundus_latus_saltum_tenere (
+    MundusLatusMontatio* m,
+                    b32  tenetur);
+
 vacuum
 mundus_latus_intentum_ponere (
     MundusLatusMontatio* m,
@@ -383,6 +549,24 @@ nomen structura {
                                        * eas dimittat */
 } MundusLatusScaenaMachinae;
 
+/* PICTOR SUPERIOR: vocans res suas (tabellam) SUPER picturam mundi
+ * pingit, post signa lateris. @mandata: Mandata* quadri (mandatum.h);
+ * (x, y, latitudo, altitudo): area picturae. NIHIL: nullus. Solum
+ * foris et cum persona posita vocatur. */
+nomen vacuum (*MundusLatusPictorSuperior) (
+    vacuum* ctx,
+    vacuum* mandata,
+       s32  x,
+       s32  y,
+       s32  latitudo,
+       s32  altitudo);
+
+vacuum
+mundus_latus_pictorem_superiorem_ponere (
+          MundusLatusMontatio* m,
+    MundusLatusPictorSuperior  pictor_superior,
+                       vacuum* ctx);
+
 vacuum
 mundus_latus_machinam_ponere (
     MundusLatusMontatio* m,
@@ -397,6 +581,40 @@ b32
 mundus_latus_scaena_machinae (
     constans MundusLatusMontatio* m,
        MundusLatusScaenaMachinae* exitus);
+
+/*
+ * mundus_latus_locum_dare - locum A VOCANTE accipere, non ex volumine
+ * (solum sine fine: terrenum_tesserae.h). Ex hoc vocatu latus locum
+ * voluminis non legit; personae ex volumine ut semper.
+ *
+ * @locus: statua finita; vivat dum latus vivit. Vacua esse potest
+ *         (vocans solum ipse pingit: scaena machinae locatas[0]
+ *         statuam hanc dat, quae nihil pingit).
+ * @solum: tabula gressus; vivat dum latus vivit. Vocans eam IN LOCO
+ *         inter pulsus rescribere potest (fenestra mota): corpus
+ *         locum suum in mundo tenet.
+ * @x, @z: ubi persona stet; si ibi stare non potest, in cella
+ *         gressibili medio tabulae proxima
+ *
+ * Visus fixus et pictor programmatus statuam DATAM solam vident.
+ *
+ * Redde: FALSUM si argumenta NIHIL aut persona nusquam stare potest
+ * (latus tunc sine loco manet)
+ */
+/* locum a vocante datum tollere: latus ad locum VOLUMINIS redit
+ * (pulsu proximo legitur; persona in initio eius). Sine loco dato:
+ * nihil */
+vacuum
+mundus_latus_locum_reddere (
+    MundusLatusMontatio* m);
+
+b32
+mundus_latus_locum_dare (
+    MundusLatusMontatio* m,
+                 Statua* locus,
+            MundusSolum* solum,
+                    f32  x,
+                    f32  z);
 
 /*
  * mundus_latus_signum_ponere - quid ad ostium pingatur et quid scaena

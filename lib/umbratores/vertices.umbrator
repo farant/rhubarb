@@ -1,0 +1,57 @@
+/* vertices.umbrator - gradus verticis ORDINARIUS umbratorum scaenae:
+ * vertex instantiae (matrix per IV columnas c0..c3). Post
+ * communis.umbrator includitur. herbosus.umbrator eum NON includit:
+ * gradum suum habet, qui laminas vento flectit. */
+
+/* VENTUS in rebus (arboribus): materia VENTOSA (propria.tempestas.z)
+ * totam rem secundum ventum flectit, per altitudinem in statua
+ * quadratam (pes manet, cacumen it); flatus idem ac graminis, ex
+ * loco REI in mundo (c3: origo instantiae), ut arbor tota simul
+ * eat et flatus per silvam currat. Materia TREMULA
+ * (propria.tempestas.w) insuper parum et cito tremit, per locum
+ * verticis leniter variata (vertices vicini simul eunt: nulla rima).
+ * Ventus nullus aut materia neutra: vertex non mutatur. */
+vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
+{
+    Vertex v;
+    f4     o = c0 * locus.x + c1 * locus.y + c2 * locus.z + c3;
+    f32    ventosa = propria.tempestas.z;
+    f32    tremula = propria.tempestas.w;
+    f32    vis = mensura(quadrum.ventus.xyz);
+    f32    cycli = quadrum.ventus.w;
+    f2     origo = f2(scalare(quadrum.mundi_x, c3),
+               scalare(quadrum.mundi_z, c3));
+    f2     situs = f2(scalare(quadrum.mundi_x, o),
+               scalare(quadrum.mundi_z, o));
+    f32    alta = maximum(locus.y, 0.0) * 0.1;
+    f32    flatus;
+    f32    a;
+    f32    b;
+
+    si (vis > 0.0)
+    {
+        si (ventosa + tremula > 0.0)
+        {
+            flatus = 0.55
+                + 0.30 * sinus(6.2831853 * (scalare(origo,
+                    quadrum.venti_unda.xy) * quadrum.venti_unda.z
+                    - cycli))
+                + 0.20 * sinus(6.2831853 * (cycli * 2.3
+                    + origo.x * 0.37 + origo.y * 0.61));
+            a = sinus(6.2831853 * (cycli * 6.0 + situs.x * 0.83
+                + locus.y * 0.47));
+            b = sinus(6.2831853 * (cycli * 7.0 + situs.y * 0.71
+                + locus.y * 0.59));
+            o.xyz = o.xyz
+                + quadrum.ventus.xyz * (ventosa * 1.5 * alta * alta
+                    * flatus + tremula * 0.25 * a * (0.5 + flatus))
+                + quadrum.sursum.xyz * (vis * tremula * 0.12 * b);
+        }
+    }
+
+    v.locus = quadrum.proiectio * o;
+    v.oculi = o.xyz;
+    v.uv    = uv;
+    v.situs = locus;
+    redde v;
+}

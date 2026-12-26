@@ -88,6 +88,12 @@ ambulator_eventum_accipere (
            Ambulator* a,
     constans Eventus* eventus);
 
+/* Pulsus proximus quadrum denuo pingit (vocans aliquid super
+ * picturam mutavit: tabella) */
+vacuum
+ambulator_pingendum_ponere (
+    Ambulator* a);
+
 /* Pulsus quadri (LudusPulsator; ctx = Ambulator): intentum lateri dat
  * et mundum promovet. VERUM = pingendum */
 b32

@@ -93,4 +93,59 @@
       the pane itself.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a host make the character run and jump?
+    <responsum symbolum="mundus_latus_cursum_ponere mundus_latus_salire mundus_latus_saltum_tenere">Call
+      mundus_latus_cursum_ponere(m, held) every pulse with whether the
+      run button is held, mundus_latus_salire(m) once when the jump
+      button goes down, and mundus_latus_saltum_tenere(m, held) every
+      pulse with whether it is still held (a held button gives the
+      full jump, a tap a short hop). mundus_latus_salire returns
+      FALSUM when a doorway is near, so the same button can enter the
+      door instead. On the keyboard Shift with a walking key runs and
+      Space jumps; Shift is read from the walking key's own events,
+      because not every platform reports the Shift key by
+      itself.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the player dash in the world pane, and where are the charges shown?
+    <responsum symbolum="mundus_latus_icere">The F key, or the host
+      calling mundus_latus_icere (the walker does on the gamepad's B
+      button), asks for a dash; a held key's auto-repeat does not.
+      It is refused while the pane shows a scene or no character is
+      placed. The charges are drawn in the top left corner of the
+      picture as five octagons: bright is ready, dark is spent, and
+      the one refilling grows a bright centre. While charges refill
+      the pane keeps its fast tick so the markers
+      animate.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let the player aim the cannon (pick a far target with an arc shown)?
+    <responsum symbolum="mundus_latus_tormentum_incipere mundus_latus_tormentum_desinere mundus_latus_tormentum_dirigit mundus_latus_solum_procul_ponere MundusLatusSolumProcul" via="lib/ambulator.c">In
+      the free view, the C key or the host calling
+      mundus_latus_tormentum_incipere (the walker does on the
+      gamepad's Y button) starts aiming. While aiming the
+      character stands still, the walking keys or stick move the
+      target instead, the camera rises to look down on the whole
+      arc, and the arc and a ground marker are drawn over the
+      picture (red where landing is not allowed or the target
+      cannot be reached). mundus_latus_icere (F, the B button) then
+      cancels instead of dashing, and C or
+      mundus_latus_tormentum_desinere cancel too. The target can
+      lie outside the walk table, so a host with endless ground
+      gives a function with mundus_latus_solum_procul_ponere that
+      answers the ground height and whether landing is allowed
+      (terrenum_tesserae_descensus). mundus_latus_salire (Space, the
+      A button) confirms a valid target: a three second countdown
+      shows a big 3, 2, 1, then the character flies along the arc
+      (rising it cannot be left; past the top mundus_latus_icere
+      releases the character into an air dash) and lands by the
+      ordinary rules. A bar under the dash markers shows the
+      recharge (about 5 seconds). mundus_latus_focus gives the point
+      a host should load ground around: the midpoint of the shot
+      while aiming and flying.</responsum>
+  </interrogatio>
+
 </interrogationes>

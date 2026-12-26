@@ -1,0 +1,60 @@
+<interrogationes unitas="statua_structor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a model out of triangles in C code, without a model file?
+    <responsum symbolum="StatuaStructor statua_structor_creare statua_structor_materia statua_structor_materia_texturae statua_structor_triangulum statua_structor_tubus statua_structor_gleba statua_structor_finire">statua_structor_creare
+      gives a builder. Add materials (statua_structor_materia with an
+      sRGB colour, or statua_structor_materia_texturae with an Imago
+      painted in code) and keep the index each returns. Add shapes:
+      statua_structor_triangulum (give a point the face should turn
+      away from, and the winding is fixed for you),
+      statua_structor_tubus (a tapered tube between two points, for
+      trunks and branches), statua_structor_gleba (a faceted blob,
+      for foliage or rocks). statua_structor_finire returns a Statua
+      with flat shading, one part per material used, in world units
+      with the ground at y = 0. Everything that draws or stores a
+      Statua accepts it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I texture a mesh that has no texture coordinates (a mesh cut from a volume)?
+    <responsum symbolum="statua_structor_materiam_proicere StatuaMateria" via="project-specs/materia-proiecta-spec.md">Mark its material as projected:
+      statua_structor_materiam_proicere(structor, materia, tegula)
+      after adding the material and its maps. The card renderer
+      then ignores the mesh's texture coordinates and reads colour,
+      relief and physical maps by the point's position in the model,
+      from the three axis planes, blended by the face's direction;
+      tegula is the side of one tile in model units and the maps
+      repeat. The pattern stays fixed to the model when it is moved
+      or turned. The field is StatuaMateria.proiecta (0 = ordinary)
+      and it travels in a model file as extras.projected. The CPU
+      painter (statua_pictura) ignores it. To stop a tile from
+      reading flat or repeated on a large surface, add
+      statua_structor_materiam_miscere(structor, materia, ratio):
+      the colour is read a second time at a tile ratio times larger
+      and mixed in by a slow noise, and the tone varies broadly
+      (StatuaMateria.mixtio, extras.projected_mix). To weather it,
+      add statua_structor_materiae_tempestatem(structor, materia,
+      vis) and pass two WEIGHTS per corner where the texture
+      coordinates would go (statua_structor_triangulum): s is
+      exposure (0 sheltered .. 1 open to the sky), t is streak (how
+      much water runs down from above). Sheltered places darken,
+      dark streaks run down steep faces, open tops pale
+      (StatuaMateria.tempestas, extras.projected_weather).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a model I build take snow, and how do I keep a material free of it?
+    <responsum symbolum="statua_structor_materia_nivalis StatuaMateria StatuaPictrixLux">Nothing to do: every material made with the builder
+      takes snow (StatuaMateria.nivalis). When the scene has snow
+      (StatuaPictrixLux.nix, 0 .. 1; in a preview world sheet the
+      attribute nix on mundus; in the walker -nix 0 .. 100) the lit
+      shader whitens faces that point up, steeper ones as the
+      amount grows, and leaves sheltered places of a weathered
+      material bare. To keep a material bare (a flame, a lamp) call
+      statua_structor_materia_nivalis(structor, materia, FALSUM).
+      Models read from a file take no snow unless the material
+      carries extras.snow, so characters stay clean.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -10,7 +10,8 @@
  * circumvolvitur - crepitus maximus). Symmetricum: -1 -> -32767.
  *
  * Usus: auditio (tools/auditio.c), aurea probationum, exportatio
- * replay. Conversio frequentiae non fit (auris-spec VII).
+ * replay. Lectio frequentiam non convertit (auris-spec VII); qui
+ * aliam vult, sonus_wav_frequentiam_convertere vocat.
  *
  * LECTIO (auris-spec III, D11): decodificare = computatio PURA ex
  * octetis, legere = commoditas (filum_legere_totum + decodificare).
@@ -98,5 +99,35 @@ sonus_wav_legere (
                Piscina* piscina,
               SonusWav* exitus,
      ChordaAedificator* causa);
+
+
+/* ==================================================
+ * CONVERSIO FREQUENTIAE
+ * ================================================== */
+
+/* Exempla ad frequentiam aliam (44100 aut 96000 -> 48000). Sinus
+ * cardinalis fenestratus (Blackman-Harris, XVI transitus per zephyrum
+ * utrimque), tabula polyphasica: phases = ad / mcd(ex, ad). Cum
+ * frequentia CADIT, limes coli ad Nyquist novam descendit (nucleus
+ * latior), ne acuta replicentur. Lucrum in frequentia zephyra I
+ * exacte (quaeque phasis ad summam I aequatur). Ultra fines fontis
+ * silentium sumitur. Canales servantur, quisque separatim.
+ *
+ * quadra exitus = sursum(quadra fontis x ad / ex).
+ *
+ * FALSUM (exitus intactus): fons aut exitus NIHIL, canales non I aut
+ * II, frequentia aliqua 0, phases plures quam
+ * SONUS_WAV_CONVERSIO_VICES (frequentiae inter se alienae), memoria
+ * deest. Frequentiae pares: exempla copiantur. Fons non mutatur;
+ * exitus e piscina. */
+#define SONUS_WAV_CONVERSIO_TRANSITUS  XVI
+#define SONUS_WAV_CONVERSIO_VICES     4096
+
+b32
+sonus_wav_frequentiam_convertere (
+    constans SonusWav* fons,
+                  i32  frequentia,
+              Piscina* piscina,
+             SonusWav* exitus);
 
 #endif /* SONUS_WAV_H */

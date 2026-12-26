@@ -2,6 +2,7 @@
  * pictoris programmati */
 
 includere "communis.umbrator"
+includere "vertices.umbrator"
 
 pixelum f4 pixela (Vertex v)
 {

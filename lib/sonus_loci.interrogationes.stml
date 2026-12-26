@@ -1,0 +1,95 @@
+<interrogationes unitas="sonus_loci">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is sonus_loci and what does it not do?
+    <responsum symbolum="sonus_loci_promovere sonus_loci_lucrum" via="lib/sonus_loci.c">sonus_loci
+      decides how loud each ambient sound layer should be from the
+      season, the hour and five terrain factors (wind, forest, broad
+      leaves, water, rock), each between 0 and 1. It plays nothing: it
+      knows no mixer, device or file. The host reads the gains and
+      sets them on its own mixer voices.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new ambient sound layer?
+    <responsum symbolum="sonus_loci_strata_ordinaria sonus_loci_meta" via="lib/sonus_loci.c">add
+      a row to the table: a title, the name of the sound, the kind
+      (loop or one-shot), a base gain, a weight per season, an hour
+      window with a fade margin, and a ramp {a, b} per terrain factor
+      (0 at a, 1 at b; a greater than b falls; a equal to b ignores
+      the factor). The target gain is the product of all of them. No
+      code changes; the host must have a sound for the name.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get single calls such as a bird or an owl?
+    <responsum symbolum="sonus_loci_vocem_haurire" via="lib/sonus_loci.c">give
+      the row the kind SONUS_LOCI_VOX and a shortest and longest wait
+      in seconds. After each sonus_loci_promovere, drain
+      sonus_loci_vocem_haurire: each call gives the row index, a gain
+      and a left-right position. At most eight wait at once; a layer
+      that is silent does not use up its wait.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the first step after setup jump instead of fading in?
+    <responsum symbolum="sonus_loci_promovere sonus_loci_statim" via="lib/sonus_loci.c">so
+      the world does not start silent and swell for several seconds.
+      After that gains glide with a 2.5 second time constant. Call
+      sonus_loci_statim to jump on purpose, for example when the
+      season changes while the screen is black.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the aula value for?
+    <responsum symbolum="sonus_loci_aula_loci" via="lib/sonus_loci.c">it
+      is the reverb for the place: hall size, how much treble the tail
+      loses, and how much of each one-shot is sent to the reverb. Open
+      meadow is nearly dry, forest is short and soft, rock is long and
+      bright. The field names match the mixer's reverb settings.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get separate bird calls out of one long recording?
+    <responsum symbolum="sonus_loci_voces_secare SonusLociSegmentum" via="lib/sonus_loci.c">Call
+      sonus_loci_voces_secare(mono samples, frame count, sample rate,
+      an array of SonusLociSegmentum, its size). It measures loudness
+      in tenth-of-a-second windows, takes the quieter windows as the
+      background, and returns the stretches that stand 2.5 times above
+      it: gaps under one second are joined, sounds under 0.8 seconds
+      dropped, 0.3 seconds of margin added each side. Each segment is
+      a start frame and a length; the recording is not changed. A file
+      that is one call with no background around it gives 0: use the
+      whole file then.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make recordings from different sources equally loud?
+    <responsum symbolum="sonus_loci_aequare sonus_loci_vis" via="lib/sonus_loci.c">Call
+      sonus_loci_aequare(mono samples, frame count, sample rate,
+      target) on each one with the same target. It measures the level
+      in the band the ear is most sensitive to (sonus_loci_vis, 500 Hz
+      to 6 kHz), so a rumbly recording and a bright one come out
+      alike, and scales the samples in place. Three limits hold the
+      factor back: at most 100 times (a near-silent file stays quiet),
+      plain level at most 0.2 (rumble does not fill the mix), peaks at
+      most 4 times over 0.9. Peaks above 0.5 are then rounded off and
+      never pass 0.9. It returns the factor used, 0 if the file is
+      silent.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn where a sound source is into volume and left-right?
+    <responsum symbolum="sonus_loci_fontem_locare" via="lib/sonus_loci.c">Call
+      sonus_loci_fontem_locare(source minus listener in x and z, the
+      direction the listener faces in x and z, near distance, far
+      distance, &amp;gain, &amp;pan). Gain is 1 inside the near
+      distance, falls as near / distance beyond it, fades to 0 over
+      the last quarter before the far distance. Pan runs from -1
+      (left) to +1 (right), scaled to 0.8, and is pulled to the
+      centre for a source closer than the near distance. Right is
+      (-facing z, facing x), the same hand as the walker's
+      camera.</responsum>
+  </interrogatio>
+
+</interrogationes>

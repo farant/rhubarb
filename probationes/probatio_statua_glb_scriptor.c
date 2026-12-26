@@ -421,12 +421,43 @@ _sectio_materiae (
     materiae[ZEPHYRUM].emissiva     = VERUM;
     materiae[ZEPHYRUM].bilateralis  = VERUM;
     materiae[ZEPHYRUM].limen_alpha  = 0.25f;
+    /* tabulae: eadem textura ut relevum et ut tabula physica */
+    materiae[ZEPHYRUM].tabula_normalium  =
+        (i32)materiae[ZEPHYRUM].textura + I;
+    materiae[ZEPHYRUM].vis_normalium     = 0.5f;
+    materiae[ZEPHYRUM].tabula_physica    =
+        (i32)materiae[ZEPHYRUM].textura + I;
+    materiae[ZEPHYRUM].obscuratio  = 0.25f;
+    materiae[ZEPHYRUM].proiecta    = 1.5f;
+    materiae[ZEPHYRUM].mixtio      = 4.5f;
+    materiae[ZEPHYRUM].tempestas   = 0.25f;
+    materiae[I].nivalis            = VERUM;
     /* tractus I sine materia; nodus ultimus aqua */
     partes[I].materia               = -I;
     nodi[s.nodorum - I].signa       = STATUA_SIGNUM_AQUA
         | STATUA_SIGNUM_SOLIDUM;
+    /* nitor aut metallum extra [0, 1]: non scribitur */
+    materiae[ZEPHYRUM].nitor = 2.0f;
+    CREDO_VERUM (statua_glb_scribere(&s, NIHIL, c->piscina).datum
+        == NIHIL);
+    materiae[ZEPHYRUM].nitor     = 0.75f;
+    materiae[ZEPHYRUM].metallum  = -0.5f;
+    CREDO_VERUM (statua_glb_scribere(&s, NIHIL, c->piscina).datum
+        == NIHIL);
+    materiae[ZEPHYRUM].metallum = 0.5f;
     g = statua_glb_scribere(&s, NIHIL, c->piscina);
     CREDO_NECESSE (g.datum != NIHIL);
+    /* asperitas I minus nitorem; relecta eadem */
+    CREDO_VERUM (_continet(c, g, "\"roughnessFactor\":0.25"));
+    CREDO_VERUM (_continet(c, g, "\"metallicFactor\":0.5"));
+    CREDO_VERUM (_continet(c, g, "\"normalTexture\""));
+    CREDO_VERUM (_continet(c, g, "\"scale\":0.5"));
+    CREDO_VERUM (_continet(c, g, "\"metallicRoughnessTexture\""));
+    CREDO_VERUM (_continet(c, g, "\"occlusionTexture\""));
+    CREDO_VERUM (_continet(c, g, "\"strength\":0.25"));
+    CREDO_VERUM (_continet(c, g,
+        "\"extras\":{\"projected\":1.5,\"projected_mix\":4.5,"
+        "\"projected_weather\":0.25}"));
     CREDO_VERUM (_continet(c, g, "\"wrapS\":33071"));
     CREDO_VERUM (_continet(c, g, "\"wrapT\":33648"));
     CREDO_VERUM (_continet(c, g, "\"doubleSided\":true"));
@@ -435,6 +466,29 @@ _sectio_materiae (
     CREDO_VERUM (_continet(c, g,
         "\"tags\":[\"collidable\",\"water\"]"));
     lecta = _lege_glb(c, g);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].nitor == 0.75f);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].metallum == 0.5f);
+    CREDO_VERUM (lecta->materiae[I].nitor == 0.0f);
+    CREDO_VERUM (lecta->materiae[I].metallum == 0.0f);
+    CREDO_NECESSE (lecta->materiae[ZEPHYRUM].textura >= ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (lecta->materiae[ZEPHYRUM].tabula_normalium,
+        (i32)lecta->materiae[ZEPHYRUM].textura + I);
+    CREDO_AEQUALIS_I32 (lecta->materiae[ZEPHYRUM].tabula_physica,
+        (i32)lecta->materiae[ZEPHYRUM].textura + I);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].vis_normalium == 0.5f);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].obscuratio == 0.25f);
+    CREDO_AEQUALIS_I32 (lecta->materiae[I].tabula_normalium, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (lecta->materiae[I].tabula_physica, ZEPHYRUM);
+    CREDO_VERUM (lecta->materiae[I].obscuratio == 0.0f);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].proiecta == 1.5f);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].mixtio == 4.5f);
+    CREDO_VERUM (lecta->materiae[I].mixtio == 0.0f);
+    CREDO_VERUM (lecta->materiae[ZEPHYRUM].tempestas == 0.25f);
+    CREDO_VERUM (lecta->materiae[I].tempestas == 0.0f);
+    CREDO_VERUM (lecta->materiae[I].nivalis);
+    CREDO_FALSUM (lecta->materiae[ZEPHYRUM].nivalis);
+    CREDO_VERUM (_continet(c, g, "\"snow\":"));
+    CREDO_VERUM (lecta->materiae[I].proiecta == 0.0f);
     CREDO_FALSUM (lecta->materiae[ZEPHYRUM].repetit_s);
     CREDO_VERUM (lecta->materiae[ZEPHYRUM].repetit_t);
     CREDO_FALSUM (lecta->materiae[ZEPHYRUM].speculat_s);

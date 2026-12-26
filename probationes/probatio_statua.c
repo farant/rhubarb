@@ -273,6 +273,55 @@ _sectio_finire (
     /* statua sine verticibus: sphaera nulla */
     CREDO_F32_PROXIMUS (s->radius, 0.0f, EPSILON);
 
+    /* tabulae materiae (index PLUS I): intra texturas valent, extra
+     * recusantur */
+    {
+        StatuaMateria materia;
+                Imago imago;
+                   i8 pixela[IV] = { 0, 0, 0, 0 };
+
+        memset(&materia, ZEPHYRUM, magnitudo(materia));
+        materia.textura           = -I;
+        imago.latitudo            = I;
+        imago.altitudo            = I;
+        imago.pixela              = pixela;
+        s                         = _statuam_parare(c);
+        s->materiae               = &materia;
+        s->materiarum             = I;
+        s->texturae               = &imago;
+        s->texturarum             = I;
+        materia.tabula_normalium  = I;
+        materia.tabula_physica    = I;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.tabula_normalium  = II;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        materia.tabula_normalium  = ZEPHYRUM;
+        materia.tabula_physica    = II;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        /* tegula materiae proiectae: non negativa */
+        materia.tabula_physica  = I;
+        materia.proiecta        = 2.0f;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.proiecta          = -1.0f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        /* mixtio mensurarum: nulla aut maior uno */
+        materia.proiecta  = 2.0f;
+        materia.mixtio    = 4.0f;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.mixtio = 0.5f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        materia.mixtio = -1.0f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        /* tempestas: 0 .. 1 */
+        materia.mixtio     = 0.0f;
+        materia.tempestas  = 0.5f;
+        CREDO_VERUM (statua_finire(s, c->piscina));
+        materia.tempestas = 1.5f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+        materia.tempestas = -0.5f;
+        CREDO_FALSUM (statua_finire(s, c->piscina));
+    }
+
     /* circulus parentum */
     s                         = _statuam_parare(c);
     s->nodi[ZEPHYRUM].parens  = I;

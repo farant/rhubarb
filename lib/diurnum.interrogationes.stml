@@ -1,0 +1,41 @@
+<interrogationes unitas="diurnum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I light a scene by time of day (day-night cycle)?
+    <responsum symbolum="diurnum_status diurnum_promovere DiurnumStatus" via="tools/ambulator.c">Call
+      diurnum_status(hora) with the hour (0 to 24). It returns the
+      whole light block for the lit renderer (d.lux: sun or moon
+      light, sky and ground light, painted sky, fog, exposure,
+      stars) and the direction to the light (d.ad_lucem). Put
+      d.ad_lucem into the eye's lux field and pass &amp;d.lux to
+      statua_pictrix_scaenam_pingere. Advance the clock each frame
+      with diurnum_promovere(hora, seconds, seconds_per_day). Try
+      it: bin/ambulator -machina -liber -hora 18, or -dies 600 for a
+      ten-minute day; keys t and T step one hour.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the light direction not the sun's true direction when the sun is low?
+    <responsum symbolum="DIURNUM_LUCIS_INFIMA DiurnumStatus">A
+      sun near the horizon would stretch shadows without end, so
+      d.ad_lucem never sinks below DIURNUM_LUCIS_INFIMA (the sine of
+      its height). The disc painted in the sky keeps the true
+      position: it travels in d.lux.astrum, with its own colour in
+      d.lux.discus. At night the light is the moon, opposite the
+      sun; the hand-over happens with the sun a little below the
+      horizon, where neither gives direct light, so the jump in
+      direction is not seen.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the colours of dusk, night or noon?
+    <responsum symbolum="diurnum_status statua_pictrix_lux_ordinaria" via="lib/diurnum.c">The
+      colours are a table of five keys in lib/diurnum.c, ordered by
+      the sine of the sun's height: deep night, twilight, sun on
+      the horizon, golden hour, day. Values between keys are
+      blended. The day key is not in the table: it is
+      statua_pictrix_lux_ordinaria, so noon and a scene without a
+      clock look the same.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -406,11 +406,12 @@ hic_manens constans character* constans FONS_OMNIA =
     "    c.rgb = misce(c.rgb, q, satura(s));\n"
     "    c.rg += maximum(p, 0.0) + minimum(p, f2(1, 1));\n"
     "    c.b = coerce(c.b, 0.0, 1) + limen(0.5, s) + exp(-s)\n"
-    "        + radix(absolutum(s) + 1.0);\n"
+    "        + radix(absolutum(s) + 1.0) + sinus(s) + cosinus(s);\n"
     "    c.a = derivata_x(v.unus) + derivata_y(v.unus)\n"
     "        + onera(alt, i2(1, 2)).a;\n"
     "    si (c.a < propria.pa.x) { excide; }\n"
     "    redde c * v.col + lege_gradu(alt, lin, v.uv, 1.0)\n"
+    "        + lege_derivatis(alt, lin, v.uv, v.col + c)\n"
     "        + propria.pb * c;\n"
     "}\n"
     "pixelum vacuum excisor (Vertex v)\n"
@@ -435,6 +436,7 @@ _omnia_probare (
         "{ Materia materia; };"));
     CREDO_NON_NIHIL(strstr(h, "Texture2D alt : register(t3);"));
     CREDO_NON_NIHIL(strstr(h, "SamplerState lin : register(s2);"));
+    CREDO_NON_NIHIL(strstr(h, "sin(s) + cos(s)"));
     CREDO_NON_NIHIL(strstr(h, "float unus : TEXCOORD2;"));
     CREDO_NON_NIHIL(strstr(h, "float4 col : TEXCOORD3;"));
     /* index verticis: uint in signatura, int in corpore; attributa
@@ -450,6 +452,8 @@ _omnia_probare (
     CREDO_NON_NIHIL(strstr(h, "r = - -r;"));
     CREDO_NON_NIHIL(strstr(h, "tex.Load(int3(int2(uv), 0)).g"));
     CREDO_NON_NIHIL(strstr(h, "alt.SampleLevel(lin, uv, 0.0).r"));
+    CREDO_NON_NIHIL(strstr(h, "alt.SampleGrad(lin, v.uv, "
+        "(v.col + c).xy, (v.col + c).zw)"));
     CREDO_NON_NIHIL(strstr(h, "r > 0.0 ? r : j > 0 ? 1.0 : 2.0;"));
     CREDO_NON_NIHIL(strstr(h, "for (i = -2; i <= 3; i++)"));
     CREDO_NON_NIHIL(strstr(h, "r -= 1.0; r *= 2.0; r /= 3.0;"));

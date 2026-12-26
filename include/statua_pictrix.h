@@ -66,7 +66,7 @@
 #include "pictrix.h"
 #include "pictrix_ordo.h"
 
-#define STATUA_PICTRIX_STATUAE_MAXIMAE   CCLVI
+#define STATUA_PICTRIX_STATUAE_MAXIMAE   DXII
 #define STATUA_PICTRIX_TEXTURAE_MAXIMAE  DXII
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
@@ -82,7 +82,10 @@
 #define STATUA_PICTRIX_META_UMBRARUM       "tabula_umbrarum"
 #define STATUA_PICTRIX_TRANSITUS_UMBRARUM  "umbrae"
 #define STATUA_PICTRIX_TRANSITUS_NEBULAE   "nebula"
-#define STATUA_PICTRIX_UMBRARUM_MENSURA    2048u  /* latus tabulae */
+#define STATUA_PICTRIX_TRANSITUS_AQUAE     "aqua"
+#define STATUA_PICTRIX_META_ACIEI          "lux_hebes"
+#define STATUA_PICTRIX_TRANSITUS_ACIEI     "acies"
+#define STATUA_PICTRIX_UMBRARUM_MENSURA    4096u  /* latus tabulae */
 
 nomen structura StatuaPictrix StatuaPictrix;
 
@@ -205,6 +208,80 @@ nomen structura {
     f32 nebulae_casus;  /* quam cito densitas cum altitudine cadit;
                          * ZEPHYRUM: ubique eadem */
     f32 nebulae_altitudo;   /* y mundi ubi densitas plena est */
+    f32 astrum[III];    /* directio AD discum caeli pictum (sol aut
+                         * luna), in mundo; nulla: directio lucis */
+    f32 discus[III];    /* color disci; adhibetur si astrum datum,
+                         * aliter 'sol' */
+    f32 stellae;        /* vis stellarum in caelo picto; ZEPHYRUM:
+                         * nullae */
+    f32 stellarum_axis[III];    /* axis caeli in mundo circa quem
+                                 * stellae gyrant; nullus: stellae
+                                 * mundo affixae */
+    f32 stellarum_gyrus;        /* angulus gyri circa axem, radiani
+                                 * (regula manus dextrae) */
+    /* AQUA: planum in altitudine una super scaenam pictum (nulla
+     * geometria; oculus supra aquam). Fundus sub aqua videtur, ergo
+     * scaena planum aquae suum NON pingat */
+    f32 aqua;           /* ZEPHYRUM: nulla aqua */
+    f32 aquae_altitudo; /* y mundi superficiei */
+    f32 aquae_vadum[III];   /* color aquae vadosae */
+    f32 aquae_altum[III];   /* color aquae altae */
+    f32 tempus;         /* secundae: undas movet */
+    f32 nitor;          /* vis lucis SPECULARIS (nitor et metallum
+                         * materiae): I plena; ZEPHYRUM: nulla, et
+                         * pictura eadem est ac ante materias
+                         * physicas */
+    b32 sine_tabulis;   /* VERUM: tabulae materiarum (relevum,
+                         * asperitas, metallum, occlusio) non
+                         * leguntur; numeri materiae soli valent */
+    f32 nix;            /* NIX scaenae, 0 (nulla) .. 1 (plena):
+                         * materiae nivales (StatuaMateria.nivalis)
+                         * in faciebus sursum spectantibus
+                         * albescunt; quo maior, eo arduiores
+                         * facies tegit */
+    /* ACIES VISUS: res extra zonam acutam hebetantur (transitus
+     * "acies" inter nebulam et tonum). Radius ZEPHYRUS: nulla
+     * hebetudo, et pictura eadem est ac sine transitu */
+    f32 acies_radius;       /* radius hebetudinis maximus, pars
+                             * altitudinis picturae (0.012 modicus);
+                             * ZEPHYRUM: nulla */
+    f32 acies_distantia;    /* distantia ante oculum quae acuta est */
+    f32 acies_zona;         /* ante et post eam tantum acutum manet */
+    f32 acies_transitus;    /* spatium per quod hebetudo ad plenam
+                             * crescit; non positivum: I */
+    f32 acies_fascia;       /* 0: hebetudo ex profunditate .. 1: ex
+                             * loco in pictura (fascia horizontalis
+                             * acuta, "tilt-shift") */
+    f32 acies_fasciae_centrum;      /* 0 summum picturae .. 1 imum */
+    f32 acies_fasciae_latitudo;     /* dimidia latitudo acuta, pars
+                                     * altitudinis */
+    f32 acies_fasciae_transitus;    /* non positivus: 0.25 */
+    f32 marginum_umbra;     /* 0 (nulla) .. 1: pictura ad margines
+                             * obscuratur (in tono, ante curvam);
+                             * medium picturae non mutatur */
+    /* VENTUS: materiae herbosae (StatuaMateria.herbosa) apices
+     * laminarum secundum ventum flectunt; vis per flatus variat qui
+     * cum 'tempus' per mundum currunt. Ventus nullus (ordinarius):
+     * nihil movetur, et pictura eadem est quidquid cetera dicunt */
+    f32 ventus[II];         /* ventus in mundo (x, z); longitudo =
+                             * vis: flexio apicis in unitatibus sub
+                             * flatu pleno (0.15 aura lenis) */
+    f32 venti_unda;         /* longitudo undae flatuum in unitatibus;
+                             * non positiva: 14 */
+    f32 venti_celeritas;    /* celeritas flatuum, unitates per
+                             * secundam; non positiva: 5 */
+    /* TEMPUS ANNI: materiae VIRIDES (StatuaMateria.viridis: solum)
+     * et gramen colorem herbae temporis induunt - quod in colore
+     * earum viride est ad 'herbae' it, claritate servata; harena,
+     * saxum, nix manent. Vis ZEPHYRA (ordinaria): pictura eadem */
+    f32 herbae[III];        /* color herbae (linearis; I I I =
+                             * grisea eiusdem claritatis) */
+    f32 herbae_vis;         /* 0 .. 1 */
+    f32 via_lactea;         /* vis VIAE LACTEAE in caelo picto (fascia
+                             * lucis tenuis et stellae parvae, cum
+                             * stellis gyrans; per 'stellae'
+                             * multiplicatur): I ordinaria;
+                             * ZEPHYRUM: nulla, pictura eadem */
 } StatuaPictrixLux;
 
 /* dies serenus */

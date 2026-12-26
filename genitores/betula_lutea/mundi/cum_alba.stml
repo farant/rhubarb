@@ -1,0 +1,8 @@
+<mundus titulus="yellow birch beside paper birch" latus="64" tumuli="0" semen="1" tempus="2">
+  <vacuum x="0" z="10" radius="3"/>
+  <res genitor="betula" x="-18" z="0" forma="0"/>
+  <res genitor="betula_lutea" x="-9" z="-2" forma="1"/>
+  <res genitor="betula" x="0" z="1" forma="2"/>
+  <res genitor="betula_lutea" x="9" z="-1" forma="3"/>
+  <res genitor="betula_lutea" x="18" z="2" forma="4"/>
+</mundus>

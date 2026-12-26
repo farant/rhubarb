@@ -1,0 +1,45 @@
+<interrogationes unitas="gramen">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is gramen and how is grass drawn?
+    <responsum symbolum="gramen_tesseram_struere gramen_mores_ordinarii" via="lib/terrenum_tesserae.c">gramen
+      builds all the grass of one square of generated terrain as ONE
+      model: tufts of a few blades, each blade one triangle. The
+      renderer draws it in one call with the grass shader
+      (lib/umbratores/herbosus.umbrator), chosen because the model's
+      material has herbosa set. Nothing is computed per tuft per
+      frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get grass onto the endless terrain?
+    <responsum symbolum="terrenum_tesserae_gramen_ponere terrenum_tesserae_gramen_locatas" via="tools/ambulator.c">call
+      terrenum_tesserae_gramen_ponere with habits from
+      gramen_mores_ordinarii and a radius in chunks. Each
+      terrenum_tesserae_curare call then builds at most one chunk's
+      grass, nearest first, and drops grass more than radius + 1
+      chunks away. Add terrenum_tesserae_gramen_locatas to the draw
+      list. In the walker: -gramen N (radius, 0 off) and
+      -gramen-densitas N.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do a grass blade's texture coordinates not look like texture coordinates?
+    <responsum symbolum="gramen_tesseram_struere" via="lib/umbratores/herbosus.umbrator">they
+      are not used to read a texture. t is the height along the blade
+      (0 root, 1 tip) and s is a random number per tuft. The shader
+      reads the ground texture by the vertex's world x and z, so
+      grass takes the colour of the ground under it; t darkens the
+      root and (later) bends the blade in wind, s varies tufts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>where does grass grow and where not?
+    <responsum symbolum="gramen_copia" via="lib/gramen.c">gramen_copia
+      decides: none under water or within 0.35 above it, none on
+      slopes of 1.2 or steeper, none where the rock mask is 0.6 or
+      more, thinner under forest. Two slow noise fields add dense and
+      sparse patches and taller and shorter areas.</responsum>
+  </interrogatio>
+
+</interrogationes>

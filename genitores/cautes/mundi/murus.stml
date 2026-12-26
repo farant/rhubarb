@@ -1,0 +1,4 @@
+<mundus titulus="wall: a wide unworn face five cells by four high, to judge the surface from far and near" latus="96" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="22" radius="3"/>
+  <res genitor="cautes" x="7" z="-2" obstaculum="8" forma="0"><par titulus="erosio" valor="0"/><par titulus="latitudo" valor="5"/><par titulus="longitudo" valor="2"/><par titulus="altitudo" valor="4"/><par titulus="cella" valor="1"/></res>
+</mundus>

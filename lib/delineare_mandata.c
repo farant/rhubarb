@@ -556,6 +556,15 @@ primitivum_pingere (
             }
             frange;
         casus MANDATUM_TEXTUS:
+            /* in coetu scalato fons parvus cum coetu crescit (ut
+             * rectangula et imagines); fons tituli scalam nescit */
+            si (s->scala > I && x->fons == ZEPHYRUM) /* FONS_PARVUS */
+            {
+                tabula_pixelorum_pingere_chordam_scalatam(t, (i32)sx,
+                    (i32)sy, x->textus, color_ad_pixelum(color),
+                    (i32)s->scala);
+                frange;
+            }
             tabula_pixelorum_pingere_chordam_fonte(t, (i32)sx, (i32)sy,
                 x->textus, color_ad_pixelum(color), x->fons);
             frange;

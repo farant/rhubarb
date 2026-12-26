@@ -148,6 +148,7 @@ groups as `a & (b == c)`.)
 |---|---|---|---|
 | `lege(t, c, uv)` | sample | `t.Sample(c, uv)` | `t.sample(c, uv)` |
 | `lege_gradu(t, c, uv, g)` | sample at a level | `t.SampleLevel(c, uv, g)` | `t.sample(c, uv, level(g))` |
+| `lege_derivatis(t, c, uv, d)` | sample with given screen derivatives of `uv` (`d.xy` along x, `d.zw` along y); usable inside a branch (added 12-22 for projected materials) | `t.SampleGrad(c, uv, d.xy, d.zw)` | `t.sample(c, uv, gradient2d(d.xy, d.zw))` |
 | `onera(t, p)` | read one pixel, level 0 | `t.Load(int3(p, 0))` | `t.read(uint2(p), 0)` |
 | `misce(a, b, t)` | linear mix | `lerp` | `mix` |
 | `satura(x)` | clamp to 0..1 | `saturate` | `saturate` |
@@ -159,6 +160,7 @@ groups as `a & (b == c)`.)
 | `norma(v)` | unit vector | `normalize` | `normalize` |
 | `potentia(a, b)` | power | `pow` | `pow` |
 | `exp(x)` `radix(x)` | | `exp` `sqrt` | `exp` `sqrt` |
+| `sinus(x)` `cosinus(x)` | radians | `sin` `cos` | `sin` `cos` |
 | `pavimentum(x)` | floor | `floor` | `floor` |
 | `absolutum(x)` | absolute value | `abs` | `abs` |
 | `maximum` `minimum` | | `max` `min` | `max` `min` |
@@ -444,7 +446,7 @@ f3 in_lucem (f3 c)
         limen(0.04045, c));
 }
 
-f32 sol_attingit (f3 locus, f3 n, f32 cosinus)
+f32 sol_attingit (f3 locus, f3 n, f32 incidentia)
 {
     f3  p;
     f4  q;
@@ -465,7 +467,7 @@ f32 sol_attingit (f3 locus, f3 n, f32 cosinus)
         redde 1.0;
     }
     p = locus + n * (quadrum.umbrae_modus.y
-        * (0.75 + 1.75 * (1.0 - cosinus)));
+        * (0.75 + 1.75 * (1.0 - incidentia)));
     q = quadrum.umbrae_matrix * f4(p, 1.0);
     ora = satura((1.0 - maximum(absolutum(q.x), absolutum(q.y)))
         * 10.0);
@@ -498,7 +500,7 @@ pixelum f4 pixela (Vertex v)
     f3  albedo = in_lucem(c.rgb) * propria.color.rgb;
     f3  n;
     f32 m;
-    f32 cosinus;
+    f32 incidentia;
     f3  directa;
     f3  ambiens;
 
@@ -517,11 +519,11 @@ pixelum f4 pixela (Vertex v)
     {
         n = -n;
     }
-    cosinus = maximum(scalare(n, quadrum.lux.xyz), 0.0);
-    directa = quadrum.sol.rgb * cosinus;
-    si (cosinus > 0.0)
+    incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
+    directa = quadrum.sol.rgb * incidentia;
+    si (incidentia > 0.0)
     {
-        directa *= sol_attingit(v.oculi, n, cosinus);
+        directa *= sol_attingit(v.oculi, n, incidentia);
     }
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
         0.5 + 0.5 * scalare(n, quadrum.sursum.xyz));

@@ -1,0 +1,121 @@
+<interrogationes unitas="terrenum_tesserae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get endless generated ground around a moving point?
+    <responsum symbolum="terrenum_tesserae_creare terrenum_tesserae_curare terrenum_tesserae_locatas terrenum_tesserae_solum terrenum_tesserae_destruere" via="tools/ambulator.c">Create
+      a store with terrenum_tesserae_creare(&amp;regio, radius_picturae,
+      radius_gressus, piscina). Every frame call
+      terrenum_tesserae_curare(t, x, z, n): chunks farther than the
+      draw radius plus one are dropped and at most n missing chunks
+      are built, nearest first, so n is the frame's build budget.
+      terrenum_tesserae_locatas gives the live chunks as placed
+      models for a renderer, and terrenum_tesserae_solum gives the
+      walk table around the point (NIHIL until its chunks exist; the
+      same pointer afterwards, rewritten in place when the point
+      enters another chunk). bin/ambulator -terrenum SEED -machina
+      -liber walks it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I release a chunk's graphics-card objects when the chunk is dropped?
+    <responsum symbolum="terrenum_tesserae_dimissionem_ponere TerrenumTesseraeDimissio">Register
+      a function with terrenum_tesserae_dimissionem_ponere(t, f,
+      ctx). It is called with the chunk's Statua just before the
+      chunk's memory is freed, so the model is still readable: call
+      statua_pictrix_dimittere there. terrenum_tesserae_destruere
+      calls it for every live chunk, so destroy the store before the
+      renderer.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the walk height on generated chunks differ slightly from terrenum_altitudo?
+    <responsum symbolum="terrenum_tesserae_solum TERRENUM_TESSERAE_CELLAE">The
+      chunk's walk table holds the height of the DRAWN ground face
+      at each cell centre, so the character stands on what is drawn.
+      The generator is asked only at face corners (one per unit);
+      between them the flat triangle is used, which differs from the
+      generator's curved surface by a little. It also cut the chunk
+      build time: asking the generator per cell was a third of
+      it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a rock material on the cliff faces of generated chunks?
+    <responsum symbolum="terrenum_tesserae_rupem_ponere TerrenumRupesMateria">Fill
+      a TerrenumRupesMateria (colour image, optional normal and
+      physical maps, tegula = tile size in world units, mixtio = the
+      ratio of the second, larger reading or 0) and call
+      terrenum_tesserae_rupem_ponere(t, &amp;rupes) before the first
+      terrenum_tesserae_curare. Chunks built afterwards give their
+      steep faces (material XII) that tile as a projected material.
+      The images are not copied: keep them alive as long as the
+      store. NIHIL takes the material away again. bin/ambulator
+      -terrenum does this with the granite tile.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can the character climb a terrain cliff but not an ordinary steep slope?
+    <responsum symbolum="terrenum_tesserae_solum TERRENUM_RUPIS_CLIVUS">The
+      chunk's walk table marks a cell climbable (MundusSolum
+      scandibilia) only where the drawn ground face rises at least
+      TERRENUM_RUPIS_CLIVUS units per unit. Those are the same faces
+      that are drawn as rock, so what looks like rock is what can be
+      gripped.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the clad rock (blocks standing on the cliffs) drawn in the endless terrain?
+    <responsum symbolum="terrenum_tesserae_vestitum_ponere terrenum_tesserae_moles_locatas">Call
+      terrenum_tesserae_vestitum_ponere(t, VERUM) after creating the
+      store. Each call of terrenum_tesserae_curare that built no
+      ground chunk then builds the rock of ONE live chunk, nearest
+      first (it takes about 0.2 s, so one per frame). Ask for the
+      rock models with terrenum_tesserae_moles_locatas and draw them
+      after the ground models. The release listener is called for a
+      rock model too. The walk table takes the rock's top heights,
+      and is not handed out (terrenum_tesserae_solum is NIHIL) until
+      the rock of the chunks around the walker has been tried, so
+      repeat curare at start. In the walker: option -vestita.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep the rock cladding build off the frame?
+    <responsum symbolum="terrenum_tesserae_opifices_ponere opifices_creare TerrenumTesseraeNumeri" via="tools/ambulator.c">Make
+      a job queue with opifices_creare(-1, piscina) (cores minus one
+      worker threads) and give it to the store with
+      terrenum_tesserae_opifices_ponere. Each call of
+      terrenum_tesserae_curare then submits rock jobs (as many at a
+      time as there are workers) and collects the finished ones; the
+      mesh is built on a worker thread, the model and the walk table
+      on the calling thread. The result is the same bytes as without
+      a queue. TerrenumTesseraeNumeri.pendentes counts jobs not yet
+      collected. Destroy the store before the queue. In the walker:
+      -operarii N (0 builds on the frame as before).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I replace the terrain's placeholder trees with generated tree models?
+    <responsum symbolum="terrenum_tesserae_arbores_ponere terrenum_tesserae_arbores_locatas TerrenumArborisForma" via="tools/ambulator.c">Generate
+      a set of tree models ordered young to old and give them to the
+      store with terrenum_tesserae_arbores_ponere(t,
+      TERRENUM_ARBOR_LATA, formae, n) before any chunk is built. The
+      ground model then leaves that kind of tree out; each tree of
+      the terrain takes one of the forms by its age
+      (TerrenumRes.aetas), with a turn and size from its cell. Draw
+      them with terrenum_tesserae_arbores_locatas. The trunk is
+      solid in the walk table with the radius given per form.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio>How do I give forest trees and open-grown trees different shapes?</quaestio>
+    <responsum symbolum="terrenum_tesserae_arborum_gradus_ponere" via="tools/ambulator.c">Give
+      the forms in rows: all forest-grown forms young to old, then
+      all open-grown forms young to old, with
+      terrenum_tesserae_arbores_ponere. Then call
+      terrenum_tesserae_arborum_gradus_ponere(t, genus, 2). Each
+      tree takes its row from how open its spot is
+      (TerrenumRes.apertura) and its form within the row from its
+      age. The number of forms must divide by the number of rows.</responsum>
+  </interrogatio>
+
+</interrogationes>

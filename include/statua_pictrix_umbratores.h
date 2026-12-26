@@ -1,7 +1,7 @@
 /* statua_pictrix_umbratores.h - GENERATUM, NE MANU EDITES
  *
  * Ab bin/umbrator ex fontibus linguae umbratorum:
- * planus umbrosus lucidus caelum nebula tonus.
+ * planus umbrosus lucidus herbosus caelum nebula aqua acies tonus.
  */
 
 #ifndef STATUA_PICTRIX_UMBRATORES_H
@@ -21,6 +21,11 @@ nomen structura {
     f32 sursum[IV];
     f32 umbrae_matrix[XVI];
     f32 umbrae_modus[IV];
+    f32 ventus[IV];
+    f32 venti_unda[IV];
+    f32 mundi_x[IV];
+    f32 mundi_z[IV];
+    f32 herbae[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */
@@ -28,6 +33,8 @@ nomen structura {
     f32 color[IV];
     f32 varia[IV];
     f32 involutio[IV];
+    f32 tabulae[IV];
+    f32 tempestas[IV];
 } UmbratorCommunisPropria;
 
 #define UMBRATOR_PLANUS_VERTEX "vertices"
@@ -64,10 +71,25 @@ externus constans character* constans UMBRATOR_UMBROSUS_METAL;
 #define UMBRATOR_LUCIDUS_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_LUCIDUS_TRUNCI 9
-#define UMBRATOR_LUCIDUS_TEXTURAE 3
-#define UMBRATOR_LUCIDUS_CAPTORES 1
+#define UMBRATOR_LUCIDUS_TEXTURAE 15
+#define UMBRATOR_LUCIDUS_CAPTORES 5
 externus constans character* constans UMBRATOR_LUCIDUS_HLSL;
 externus constans character* constans UMBRATOR_LUCIDUS_METAL;
+
+/* ---- herbosus ---- */
+
+/* sedes quadrum (b0): UmbratorCommunisQuadrum (supra) */
+
+/* sedes propria (b3): UmbratorCommunisPropria (supra) */
+
+#define UMBRATOR_HERBOSUS_VERTEX "vertices"
+#define UMBRATOR_HERBOSUS_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_HERBOSUS_TRUNCI 9
+#define UMBRATOR_HERBOSUS_TEXTURAE 3
+#define UMBRATOR_HERBOSUS_CAPTORES 1
+externus constans character* constans UMBRATOR_HERBOSUS_HLSL;
+externus constans character* constans UMBRATOR_HERBOSUS_METAL;
 
 /* ---- caelum ---- */
 
@@ -80,6 +102,10 @@ nomen structura {
     f32 lux_solis[IV];
     f32 zenith[IV];
     f32 horizon[IV];
+    f32 nox[IV];
+    f32 gyrus_x[IV];
+    f32 gyrus_y[IV];
+    f32 gyrus_z[IV];
 } UmbratorCaelumCaelum;
 
 #define UMBRATOR_CAELUM_VERTEX "vertices"
@@ -111,6 +137,51 @@ nomen structura {
 #define UMBRATOR_NEBULA_CAPTORES 1
 externus constans character* constans UMBRATOR_NEBULA_HLSL;
 externus constans character* constans UMBRATOR_NEBULA_METAL;
+
+/* ---- aqua ---- */
+
+/* sedes propria (b3) */
+nomen structura {
+    f32 dexter[IV];
+    f32 sursum[IV];
+    f32 ante[IV];
+    f32 oculus[IV];
+    f32 sol[IV];
+    f32 discus[IV];
+    f32 lumen[IV];
+    f32 caelum[IV];
+    f32 zenith[IV];
+    f32 horizon[IV];
+    f32 vadum[IV];
+    f32 altum[IV];
+} UmbratorAquaAqua;
+
+#define UMBRATOR_AQUA_VERTEX "vertices"
+#define UMBRATOR_AQUA_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_AQUA_TRUNCI 8
+#define UMBRATOR_AQUA_TEXTURAE 1
+#define UMBRATOR_AQUA_CAPTORES 1
+externus constans character* constans UMBRATOR_AQUA_HLSL;
+externus constans character* constans UMBRATOR_AQUA_METAL;
+
+/* ---- acies ---- */
+
+/* sedes propria (b3) */
+nomen structura {
+    f32 focus[IV];
+    f32 fascia[IV];
+    f32 visus[IV];
+} UmbratorAciesAcies;
+
+#define UMBRATOR_ACIES_VERTEX "vertices"
+#define UMBRATOR_ACIES_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_ACIES_TRUNCI 8
+#define UMBRATOR_ACIES_TEXTURAE 3
+#define UMBRATOR_ACIES_CAPTORES 3
+externus constans character* constans UMBRATOR_ACIES_HLSL;
+externus constans character* constans UMBRATOR_ACIES_METAL;
 
 /* ---- tonus ---- */
 

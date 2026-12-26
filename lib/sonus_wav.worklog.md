@@ -61,3 +61,31 @@ Tests: 5 new sections in probatio_sonus_wav (the writer's suite, plan
 "extend if one exists"), 8/8 sections, 63 checks, first run green
 after the link failure. Plants red, restored: /32768 (:342), pad byte
 ignored (:424), float clamped (:390), data length unchecked (:442).
+
+## 2026-12-23 - sample-rate conversion
+
+Fran: "yes, that sounds great, lets go head with the converter". Need:
+freesound recordings at 44.1 and 96 kHz for the walker's ambience; the
+mixer runs at 48 kHz and the reader never converted.
+
+`sonus_wav_frequentiam_convertere(fons, frequentia, piscina, exitus)`:
+windowed sinc (Blackman-Harris, 16 zero crossings each side) as a
+polyphase table, phases = new rate / gcd. 44100 -> 48000 is 160 phases
+of 32 taps; 96000 -> 48000 is one phase of 64 taps with the cutoff
+moved down to the new Nyquist. Each phase is normalised to sum 1, so a
+constant stays exactly constant. Past the ends of the source it reads
+silence (the last few milliseconds fade). Lives here, not in sonus.c,
+because it allocates (sonus.c has no piscina). Source and result may
+be the same SonusWav: the result is written only at the end.
+
+Limit: more than 4096 phases is refused (44100 -> 48001). The table is
+f64 and stays in the caller's piscina.
+
+Tests (section "conversio"): bad arguments leave the result untouched;
+equal rates copy; 1 kHz sine 44100 -> 48000 within 0.0005 of the exact
+sine away from the ends; constant 0.25 stays within 0.00001; 96000 ->
+48000 keeps a 1 kHz sine at 0.5 and removes a 30 kHz sine (below
+0.001); stereo channels stay separate.
+
+Not done: no dither, no choice of quality, no streaming (whole buffer
+at once); nothing heard by Claude.

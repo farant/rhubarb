@@ -105,6 +105,11 @@ _agere (
         _premere(a, CLAVIS_REDITUS);
         redde;
     }
+    /* foris: bulla eadem salit, nisi ostium propinquum est */
+    si (mundus_latus_salire(&a->latus))
+    {
+        redde;
+    }
     _premere(a, 'e');
 }
 
@@ -127,6 +132,15 @@ ambulator_notitiam_accipere (
     {
         _agere(a);
     }
+    si (actiones & MODERAMEN_ACTIO_REDIRE)
+    {
+        /* B: in muro prosilit; alibi foris ictus (intus latus eum
+         * negat) */
+        si (!mundus_latus_prosilire(&a->latus))
+        {
+            (vacuum)mundus_latus_icere(&a->latus);
+        }
+    }
     si (actiones & MODERAMEN_ACTIO_PRIOR)
     {
         _premere(a, '[');
@@ -137,10 +151,16 @@ ambulator_notitiam_accipere (
     }
     si (actiones & MODERAMEN_ACTIO_MODUS)
     {
-        _premere(a, 'g');
+        /* Y: tormentum (modus humi in claviario manet: g) */
+        si (!mundus_latus_tormentum_desinere(&a->latus))
+        {
+            (vacuum)mundus_latus_tormentum_incipere(&a->latus);
+        }
     }
     si (actiones & MODERAMEN_ACTIO_VISUS)
     {
+        /* X: visum mutat (hospes bullam ante capere potest:
+         * ambulator instrumentum ea tempus anni mutat) */
         _premere(a, 'v');
     }
 }
@@ -197,6 +217,16 @@ _eligere (
     }
 }
 
+vacuum
+ambulator_pingendum_ponere (
+    Ambulator* a)
+{
+    si (a)
+    {
+        a->mutatum = VERUM;
+    }
+}
+
 b32
 ambulator_pulsare (
     vacuum* ctx)
@@ -218,6 +248,11 @@ ambulator_pulsare (
     _eligere(a, intentum);
     mundus_latus_intentum_ponere(&a->latus, intentum.dextrorsum,
         intentum.sursum);
+    /* trahens dexter tentus: cursus */
+    mundus_latus_cursum_ponere(&a->latus, moderamen_lusor_tenet(
+        &a->lusor, MODERAMEN_BULLA_TRAHENS_DEXTER));
+    mundus_latus_saltum_tenere(&a->latus,
+        moderamen_lusor_tenet(&a->lusor, MODERAMEN_BULLA_INFERA));
     mundus_latus_oculum_vertere(&a->latus, versio.dextrorsum,
         versio.sursum);
     mutatum     = mundus_latus_pulsare(&a->latus) || a->mutatum;

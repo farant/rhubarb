@@ -1,0 +1,14 @@
+<electum titulus="2.6.1 Barre, Vermont" genitor="granitum" semen="0">
+  <par titulus="quarzum" valor="0.28"/>
+  <par titulus="orthoclasium" valor="0.25"/>
+  <par titulus="plagioclasium" valor="0.37"/>
+  <par titulus="obscura" valor="0.08"/>
+  <par titulus="mica" valor="0.02"/>
+  <par titulus="color_orthoclasii" valor="0"/>
+  <par titulus="tonus_plagioclasii" valor="0.35"/>
+  <par titulus="tonus_quarzi" valor="0.3"/>
+  <par titulus="genus_obscurorum" valor="0"/>
+  <par titulus="granum" valor="0.06"/>
+  <par titulus="aequalitas" valor="0.9"/>
+  <par titulus="crystalli" valor="0"/>
+</electum>

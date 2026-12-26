@@ -52,6 +52,12 @@
 #define MUNDUS_OCULI_DISTANTIA_MINIMA  2.0f
 /* gradus quo linea a scopo ad oculum probatur (unitates) */
 #define MUNDUS_OCULI_GRADUS            0.25f
+/* bisectiones inter punctum liberum ultimum et impeditum primum:
+ * distantia libera ad GRADUS / 2 ^ VI (4 mm) exacta */
+#define MUNDUS_OCULI_BISECTIONES       VI
+/* tempus (secundae) quo oculus post impedimentum sublatum foras
+ * redit (constans lenitionis exponentialis) */
+#define MUNDUS_OCULI_REDITUS           0.35f
 
 /* tectum picturae: nihil, locus, corpus k */
 #define MUNDUS_OCULI_TECTUM_LOCI       I
@@ -86,7 +92,8 @@ mundus_oculi_gyrus_post (
  * MUNDUS_OCULI_SUPRA_SOLUM supra superficiem cellae suae iacet
  * (mundus_solum_summum: solum, aqua, solidum; extra locum nihil
  * impedit). Oculus in puncto libero ultimo ante impedimentum primum
- * sistit. Si id propius quam MUNDUS_OCULI_DISTANTIA_MINIMA est, oculus
+ * sistit (mundus_oculi_distantia_libera: locus impedimenti per
+ * bisectionem quaeritur, ne oculus gradatim saliat). Si id propius quam MUNDUS_OCULI_DISTANTIA_MINIMA est, oculus
  * ad distantiam minimam manet et SUPRA superficiem tollitur;
  * inclinatio tunc ad scopum denuo dirigitur (ad MAXIMAM coacta).
  *
@@ -102,6 +109,62 @@ mundus_oculum_ponere (
               constans Mundus* mundus,
                           i32  sequens,
                           f32  altitudo,
+    constans MundusOculiSitus* situs,
+                 StatuaOculus* oculus);
+
+/*
+ * mundus_oculi_distantia_libera - quam longe a scopo oculus liber est
+ *
+ * Linea eadem ac mundus_oculum_ponere: a scopo retro gradibus
+ * MUNDUS_OCULI_GRADUS probatur ad impedimentum primum, deinde locus
+ * eius MUNDUS_OCULI_BISECTIONES bisectionibus quaeritur. Fructus est
+ * punctum LIBERUM (numquam impeditum), in [0, situs->distantia].
+ *
+ * Redde: 0 si argumenta NIHIL, sequens extra fines aut distantia non
+ * positiva; situs->distantia si nihil impedit
+ */
+f32
+mundus_oculi_distantia_libera (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/*
+ * mundus_oculi_distantiam_lenire - distantia oculi per tempus lenita
+ *
+ * Impedimentum oculum STATIM intro trahit (numquam in mole stat);
+ * sublato impedimento oculus LENITER foras redit, constante
+ * MUNDUS_OCULI_REDITUS. Vocans 'praesens' inter quadra servat et
+ * fructum ut situs->distantia in mundus_oculum_ponere tradit.
+ *
+ * @praesens: distantia quadri prioris
+ * @libera:   mundus_oculi_distantia_libera ad distantiam PLENAM
+ * @secundae: tempus ab ultimo quadro; non positivum: nihil redit
+ *
+ * Redde: libera si libera <= praesens; aliter inter praesens et
+ * libera
+ */
+f32
+mundus_oculi_distantiam_lenire (
+    f32 praesens,
+    f32 libera,
+    f32 secundae);
+
+/*
+ * mundus_oculum_in_punctum - oculum ad punctum datum dirigere, sine
+ * corpore et sine impedimentis (visus altus: tormentum dirigens)
+ *
+ * Oculus in scopus - axis * distantia stat; inclinatio ad
+ * +- MUNDUS_OCULI_INCLINATIO_MAXIMAM cogitur. Cetera ut
+ * mundus_oculum_ponere.
+ *
+ * Redde: FALSUM (nihil scribitur) si argumenta NIHIL aut distantia
+ * non positiva
+ */
+b32
+mundus_oculum_in_punctum (
+           StereometriaVector  scopus,
     constans MundusOculiSitus* situs,
                  StatuaOculus* oculus);
 

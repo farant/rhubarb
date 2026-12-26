@@ -1,6 +1,7 @@
 /* communis.umbrator - quod omnes umbratores scaenae communicant:
  * truncus quadri (b0), propria pictionis (b3), textura et tabula
- * umbrarum, vertex instantiae (matrix per IV columnas c0..c3) et
+ * umbrarum, forma verticis (gradus verticis ipse in
+ * vertices.umbrator: herbosus suum habet) et
  * lectio materiae cum involutione et excisione per alpha.
  *
  * lib/statua_pictrix.c hos truncos implet; structurae C eorum in
@@ -10,18 +11,44 @@
 truncus Quadrum : quadrum {
     m4 proiectio;
     f4 lux;             /* xyz ad lucem, w lux ambiens plana */
-    f4 sol;
-    f4 caelum;
+    f4 sol;             /* rgb lux solis, w vis lucis specularis */
+    f4 caelum;          /* rgb lux caeli, w NIX scaenae (0 .. 1) */
     f4 humus;
     f4 sursum;
     m4 umbrae_matrix;
     f4 umbrae_modus;    /* x adsunt, y texelum, z inclinatio, w latus */
+    f4 ventus;          /* xyz ventus in spatio oculi (longitudo =
+                         * vis: flexio apicis laminae in unitatibus),
+                         * w phasis flatuum in cyclis */
+    f4 venti_unda;      /* xy directio venti in mundo (x z, unitas),
+                         * z cycli flatuum per unitatem viae */
+    f4 mundi_x;         /* x mundi puncti huius spatii (oculi; in
+                         * transitu umbrarum: solis): scalare cum
+                         * puncto (w = 1) */
+    f4 mundi_z;         /* z mundi item */
+    f4 herbae;          /* TEMPUS ANNI: rgb color herbae temporis,
+                         * w vis (0 = nulla, pictura eadem). Materiae
+                         * virides (solum) et gramen: quod in colore
+                         * viride est ad hunc colorem it */
 }
 
 truncus Propria : propria {
     f4 color;
-    f4 varia;           /* x limen alpha, y emissiva */
+    f4 varia;           /* x limen alpha, y emissiva, z nitor,
+                         * w metallum */
     f4 involutio;
+    f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
+                         * y obscuratio, z latus tegulae materiae
+                         * proiectae (0 = non proiecta), w ratio
+                         * mixtionis mensurarum (0 = nulla) */
+    f4 tempestas;       /* x vis tempestatis materiae proiectae
+                         * (0 = nulla): uv tum pondera sunt, x
+                         * expositio, y stria; y: I materia NIVEM
+                         * accipit, II VIRIDIS est (colorem herbae
+                         * temporis anni induit), III utrumque;
+                         * z VENTOSA (res
+                         * tota vento flectitur, per altitudinem
+                         * in statua), w TREMULA (folia tremunt) */
 }
 
 textura2 imago           : 0;
@@ -32,17 +59,7 @@ structura Vertex {
     f4 locus : positio;
     f3 oculi;
     f2 uv;
-}
-
-vertex Vertex vertices (f3 locus, f2 uv, f4 c0, f4 c1, f4 c2, f4 c3)
-{
-    Vertex v;
-    f4     o = c0 * locus.x + c1 * locus.y + c2 * locus.z + c3;
-
-    v.locus = quadrum.proiectio * o;
-    v.oculi = o.xyz;
-    v.uv    = uv;
-    redde v;
+    f3 situs;           /* locus in statua, ante instantiam */
 }
 
 f32 involvere (f32 u, f32 repetit, f32 speculat)
@@ -58,6 +75,20 @@ f32 involvere (f32 u, f32 repetit, f32 speculat)
         redde bis > 1.0 ? 2.0 - bis : bis;
     }
     redde u - pavimentum(u);
+}
+
+/* color herbae temporis anni: quantum color (linearis) viridis est
+ * (viride supra rubrum et caeruleum, pro claritate), tantum ad
+ * colorem temporis it, claritate servata. Harena, saxum, nix non
+ * mutantur */
+f3 herba_temporis (f3 c)
+{
+    f32 claritas = scalare(c, f3(0.2126, 0.7152, 0.0722));
+    f32 viror = satura((c.g - maximum(c.r, c.b))
+        / maximum(claritas, 0.0001) * 3.0);
+
+    redde misce(c, quadrum.herbae.rgb * claritas,
+        viror * quadrum.herbae.w);
 }
 
 f4 materia (Vertex v)

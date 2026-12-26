@@ -1,0 +1,83 @@
+/* acies.umbrator - acies visus: res procul a distantia acuta (aut
+ * extra fasciam mediam picturae) hebetantur. Quaeque pixelum
+ * circulum confusionis habet; XL puncta in disco circa pixelum
+ * colliguntur, quodque si circulus EIUS pixelum attingit. Res
+ * posterior super anteriorem acutam non effluit (circulus eius ad
+ * duplum circuli medii cogitur). Lux linearis manet: ante tonum
+ * currit. imago hic lux scaenae est. */
+
+includere "triangulum.umbrator"
+
+textura2 profunditas : 1;
+captor   punctum     : 1;
+
+truncus Acies : propria {
+    f4 focus;           /* x distantia acuta, y dimidium zonae
+                         * acutae, z spatium transitus, w radius
+                         * maximus (pars altitudinis picturae) */
+    f4 fascia;          /* x pondus modi fasciae (0 profunditas ..
+                         * 1 fascia), y centrum (uv.y), z dimidia
+                         * latitudo acuta, w transitus */
+    f4 visus;           /* x planum propinquum, y altitudo per
+                         * latitudinem picturae, z pixelum unum
+                         * (pars altitudinis) */
+}
+
+/* distantia ante oculum; caelum longissime */
+f32 distantia (f2 uv)
+{
+    f32 d = lege_gradu(profunditas, punctum, uv, 0.0).r;
+
+    redde d <= 0.0 ? 1000000.0 : propria.visus.x / d;
+}
+
+/* radius circuli confusionis (pars altitudinis picturae) */
+f32 circulus (f2 uv, f32 z)
+{
+    f32 a = coerce((absolutum(z - propria.focus.x) - propria.focus.y)
+        / propria.focus.z, 0.0, 1.0);
+    f32 b = coerce((absolutum(uv.y - propria.fascia.y)
+        - propria.fascia.z) / propria.fascia.w, 0.0, 1.0);
+
+    redde (a + (b - a) * propria.fascia.x) * propria.focus.w;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f3  media   = lege_gradu(imago, proximus, v.uv, 0.0).rgb;
+    f32 z0      = distantia(v.uv);
+    f32 c0      = circulus(v.uv, z0);
+    f32 numerus = 1.0;
+    f32 gradus  = 0.5;
+    f2  axis    = f2(1.0, 0.0);
+    f3  color;
+    f2  q;
+    f32 r;
+    f32 z;
+    f32 c;
+    f32 pondus;
+    i32 k;
+
+    per (k = 0; k < 40; k++)
+    {
+        r = radix(gradus / 40.0) * propria.focus.w;
+        q = v.uv + axis * f2(r * propria.visus.y, r);
+        z = distantia(q);
+        c = circulus(q, z);
+        si (z > z0)
+        {
+            c = minimum(c, c0 * 2.0);
+        }
+        /* punctum valet si circulus eius huc pervenit; pondus 0:
+         * media EXACTE manet (pixelum acutum non mutatur) */
+        pondus  = coerce((c - r) / propria.visus.z, 0.0, 1.0);
+        color   = lege_gradu(imago, proximus, q, 0.0).rgb;
+        numerus += 1.0;
+        media   += (color - media) * (pondus / numerus);
+        gradus  += 1.0;
+        /* angulus aureus */
+        axis = f2(axis.x * (0.0 - 0.7373688) - axis.y * 0.6755109,
+            axis.x * 0.6755109 + axis.y * (0.0 - 0.7373688));
+    }
+    redde f4(media, 1.0);
+}

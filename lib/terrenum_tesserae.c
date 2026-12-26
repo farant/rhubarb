@@ -1,0 +1,2427 @@
+/* terrenum_tesserae.c - vide terrenum_tesserae.h */
+#include "terrenum_tesserae.h"
+#include "terrenum_statua.h"
+#include "terrenum_moles.h"
+#include "statua_structor.h"
+#include "stereometria.h"
+#include <math.h>
+#include <string.h>
+
+#define CELLAE  TERRENUM_TESSERAE_CELLAE
+/* facies soli in latere tesserae (latus unitatis unius) */
+#define FACIES  XXXII
+#define PISCINA_TESSERAE  ((memoriae_index)DXII * MXXIV)
+
+#define ARBORUM_GENERA  TERRENUM_ARBORES_NUMERUS
+#define ARBORES_TESSERAE  CCLVI
+/* formae arborum notae: quattuor tempora anni per genus */
+#define FORMAE_NOTAE  (IV * ARBORUM_GENERA \
+    * TERRENUM_TESSERAE_ARBORES_MAXIMAE)
+
+/* forma saxi (terrenum_tesserae_saxa_ponere) */
+nomen structura {
+       constans Statua* statua;
+    StereometriaMatrix* matrices;
+         StatuaSphaera* sphaerae;
+                   f32  radius;     /* in plano x z, a medio */
+} SaxiForma;
+
+/* saxum positum: forma et locatio eius in mundo */
+nomen structura {
+                   i32 forma;
+    StereometriaMatrix locatio;
+} SaxumLocatum;
+
+/* cellae rerum (TERRENUM_CELLA) in latere tesserae, cum margine */
+#define SAXA_TESSERAE  CCLVI
+
+nomen structura {
+                   b32  vivit;
+                   s32  tx;
+                   s32  t_z;
+               Piscina* piscina;
+                Statua* statua;
+    StereometriaMatrix* matrices;
+         StatuaSphaera* sphaerae;
+                    i8* genera;        /* CELLAE * CELLAE */
+                   f32* altitudines;
+                   f32* fundi;         /* y fundi (humi) per cellam */
+                    i8* scandibilia;   /* facies praerupta: rupes */
+    /* rupes vestita (terrenum_moles.h): statua altera, NIHIL si
+     * tessera rupem non habet aut nondum temptata est */
+                   b32  moles_tentata;
+                Statua* moles;
+    StereometriaMatrix* moles_matrices;
+         StatuaSphaera* moles_sphaerae;
+    /* saxa posita quorum pes in tessera stat (NIHIL sine formis) */
+          SaxumLocatum* saxa;
+                   i32  saxorum;
+                   i32  saxa_omissa;  /* tessera plena non cepit */
+    /* arbores positae (forma = genus * ARBORES_MAXIMAE + index) */
+          SaxumLocatum* arbores;
+                   i32  arborum;
+    /* opus molis in ordine operum (0 = nullum) */
+       OpificisTessera moles_opus;
+    /* gramen (gramen.h): statua tertia in piscina SUA */
+                   b32  gramen_tentatum;
+               Piscina* gramen_piscina;
+                Statua* gramen;
+    StereometriaMatrix* gramen_matrices;
+         StatuaSphaera* gramen_sphaerae;
+                   i32  gramen_triangula;
+    /* opus graminis in ordine operum (0 = nullum) */
+       OpificisTessera gramen_opus;
+    /* sedes cuius solum in ordine operum struitur: nondum vivit,
+     * praeter tx, t_z et soli_opus vacua */
+                   b32 struitur;
+       OpificisTessera soli_opus;
+} Tessera;
+
+/* MORES STRUCTIONIS: quidquid opus soli legit. COPIA TOTA in ingressu
+ * operis transit (opifices.h R1). Indices in ea - statuae formarum
+ * saxorum, imagines rupis - data monstrant quae vocans vivere et non
+ * mutari promittit; functiones quae ea mutant opera pendentia prius
+ * exspectant (_opera_exspectare) */
+nomen structura {
+           TerrenumRegio regio;
+    TerrenumRupesMateria rupes;
+                     b32 rupes_valet;
+               SaxiForma formae[TERRENUM_TESSERAE_SAXA_MAXIMA];
+                     i32 formarum;
+    /* formae arborum per genus (radius = truncus ad pedem) */
+               SaxiForma arbores[ARBORUM_GENERA]
+                   [TERRENUM_TESSERAE_ARBORES_MAXIMAE];
+                     i32 arborum[ARBORUM_GENERA];
+    /* gradus aperturae per genus (I: aetas sola formam eligit) */
+                     i32 arborum_gradus[ARBORUM_GENERA];
+} SoliMores;
+
+structura TerrenumTesserae {
+                   SoliMores mores;
+    /* formae arborum iam visae (per statuam): matrices et sphaerae
+     * SEMEL allocantur, ne mutatio temporis anni piscinam augeat */
+                   SaxiForma  formae_notae[FORMAE_NOTAE];
+                         i32  formarum_notarum;
+                         i32  radius_picturae;
+                         i32  radius_gressus;
+                     Piscina* piscina;
+    TerrenumTesseraeDimissio  dimissio;
+                      vacuum* dimissionis_ctx;
+                     Tessera  tesserae[TERRENUM_TESSERAE_MAXIMAE];
+      TerrenumTesseraeNumeri  numeri;
+    /* fenestra gressus */
+                 MundusSolum  solum;
+                         b32  fenestra_valet;
+                         s32  fenestra_tx;
+                         s32  fenestra_t_z;
+                      Statua* vacuus;
+                         b32  vestita;
+    /* moles in tessera fenestrae structa: fenestra rescribenda */
+                         b32 fenestra_vetus;
+    /* ordo operum molium (NIHIL: in vocatu ipso) et quot simul */
+                    Opifices* opifices;
+                         i32  operum_limes;
+    /* gramen: radius 0 = nullum */
+                 GramenMores gramen_mores;
+                         s32 gramen_radius;
+};
+
+s32
+terrenum_tesserae_index (
+    f32 v)
+{
+    redde (s32)floor((f64)(v / TERRENUM_TESSERAE_LATUS));
+}
+
+interior s32
+_absolutum (
+    s32 v)
+{
+    redde v < ZEPHYRUM ? -v : v;
+}
+
+/* distantia quadrata (Chebyshev): maior ex duabus */
+interior s32
+_distantia (
+    s32 dx,
+    s32 d_z)
+{
+    dx   = _absolutum(dx);
+    d_z  = _absolutum(d_z);
+    redde dx > d_z ? dx : d_z;
+}
+
+interior constans Tessera*
+_invenire (
+    constans TerrenumTesserae* t,
+                          s32  tx,
+                          s32  t_z)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (q->vivit && q->tx == tx && q->t_z == t_z)
+        {
+            redde q;
+        }
+    }
+    redde NIHIL;
+}
+
+/* gramen tesserae dimittere (tessera ipsa manet) */
+interior vacuum
+_gramen_dimittere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    si (q->gramen_opus)
+    {
+        /* opus pendens: exspectatur (solum tesserae legit) et exitus
+         * eius destruitur */
+         vacuum* exitus  = NIHIL;
+        Piscina* labor   = NIHIL;
+
+        (vacuum)opifices_exspectare(t->opifices, q->gramen_opus,
+            ZEPHYRUM);
+        (vacuum)opifices_metere(t->opifices, q->gramen_opus, &exitus,
+            &labor);
+        si (labor)
+        {
+            piscina_destruere(labor);
+        }
+        q->gramen_opus = ZEPHYRUM;
+        t->numeri.graminis_pendentes--;
+    }
+    si (q->gramen)
+    {
+        si (t->dimissio)
+        {
+            t->dimissio(t->dimissionis_ctx, q->gramen);
+        }
+        t->numeri.herbosae--;
+        t->numeri.graminis_triangula -= q->gramen_triangula;
+    }
+    si (q->gramen_piscina)
+    {
+        piscina_destruere(q->gramen_piscina);
+    }
+    q->gramen_tentatum   = FALSUM;
+    q->gramen_piscina    = NIHIL;
+    q->gramen            = NIHIL;
+    q->gramen_matrices   = NIHIL;
+    q->gramen_sphaerae   = NIHIL;
+    q->gramen_triangula  = ZEPHYRUM;
+}
+
+interior vacuum
+_dimittere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    si (!q->vivit)
+    {
+        redde;
+    }
+    _gramen_dimittere(t, q);
+    si (t->dimissio)
+    {
+        t->dimissio(t->dimissionis_ctx, q->statua);
+        si (q->moles)
+        {
+            t->dimissio(t->dimissionis_ctx, q->moles);
+        }
+    }
+    si (q->moles)
+    {
+        t->numeri.vestitae--;
+    }
+    si (q->moles_opus)
+    {
+        opifices_abicere(t->opifices, q->moles_opus);
+        t->numeri.pendentes--;
+    }
+    piscina_destruere(q->piscina);
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    t->numeri.vivae--;
+    t->numeri.dimissae++;
+}
+
+/* cellas intra radium circa (x, z) solidas facere */
+interior vacuum
+_solidum_signare (
+    Tessera* q,
+        f32  x0,
+        f32  z0,
+        f32  x,
+        f32  z,
+        f32  radius,
+        f32  summum)
+{
+    f32 cella  = 1.0f / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    s32 i0     = (s32)floor((f64)((x - radius - x0) / cella));
+    s32 i1     = (s32)floor((f64)((x + radius - x0) / cella));
+    s32 j0     = (s32)floor((f64)((z - radius - z0) / cella));
+    s32 j1     = (s32)floor((f64)((z + radius - z0) / cella));
+    s32 i;
+    s32 j;
+
+    per (j = j0; j <= j1; j++)
+    {
+        per (i = i0; i <= i1; i++)
+        {
+            memoriae_index c;
+
+            si (   i < ZEPHYRUM || j < ZEPHYRUM || i >= (s32)CELLAE
+                || j >= (s32)CELLAE)
+            {
+                perge;
+            }
+            c = (memoriae_index)j * CELLAE + (memoriae_index)i;
+            q->genera[c] = (i8)MUNDUS_SOLUM_SOLIDUM;
+            si (summum > q->altitudines[c])
+            {
+                q->altitudines[c] = summum;
+            }
+        }
+    }
+}
+
+/* MOLES IN TABULAM GRESSUS: quaeque cella tesserae altitudinem
+ * summam molis super centrum suum accipit (si solum suum superat) et
+ * scandibilis fit - summa cellularum ambulantur, latera earum
+ * scanduntur (mundus_solum_murus: cella scandibilis plus quam gradu
+ * altior murus est). Triangulum in planum x z proicitur; erectum
+ * aream non habet et nihil scribit. Cella SOLIDA (truncus) manet.
+ * Una altitudo per cellam: sub tecto ambulari non potest. */
+#define MOLIS_EMINENTIA  0.05f
+
+/* triangulum unum (tres anguli in mundo) in cellas tesserae */
+interior vacuum
+_triangulum_in_gressum (
+                        Tessera* q,
+    constans StereometriaVector* a)
+{
+    f32 cella = 1.0f / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    f32 x0 = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    f32 z0 = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    f32 a_x = a[ZEPHYRUM].x - x0;
+    f32 a_z = a[ZEPHYRUM].z - z0;
+    f32 b_x = a[I].x - x0;
+    f32 b_z = a[I].z - z0;
+    f32 c_x = a[II].x - x0;
+    f32 c_z = a[II].z - z0;
+    f32 area = (b_x - a_x) * (c_z - a_z) - (c_x - a_x) * (b_z - a_z);
+    f32 minimum_x = a_x < b_x ? a_x : b_x;
+    f32 maximum_x = a_x > b_x ? a_x : b_x;
+    f32 minimum_z = a_z < b_z ? a_z : b_z;
+    f32 maximum_z = a_z > b_z ? a_z : b_z;
+    s32 i0;
+    s32 i1;
+    s32 j0;
+    s32 j1;
+    s32 i;
+    s32 j;
+
+    si (area > -1.0e-6f && area < 1.0e-6f)
+    {
+        redde;
+    }
+    minimum_x = c_x < minimum_x ? c_x : minimum_x;
+    maximum_x = c_x > maximum_x ? c_x : maximum_x;
+    minimum_z = c_z < minimum_z ? c_z : minimum_z;
+    maximum_z = c_z > maximum_z ? c_z : maximum_z;
+    si (   maximum_x < 0.0f || maximum_z < 0.0f
+        || minimum_x > TERRENUM_TESSERAE_LATUS
+        || minimum_z > TERRENUM_TESSERAE_LATUS)
+    {
+        redde;
+    }
+    i0 = (s32)floor((f64)(minimum_x / cella - 0.5f));
+    i1 = (s32)ceil((f64)(maximum_x / cella - 0.5f));
+    j0 = (s32)floor((f64)(minimum_z / cella - 0.5f));
+    j1 = (s32)ceil((f64)(maximum_z / cella - 0.5f));
+    i0 = i0 < ZEPHYRUM ? ZEPHYRUM : i0;
+    j0 = j0 < ZEPHYRUM ? ZEPHYRUM : j0;
+    i1 = i1 > (s32)CELLAE - I ? (s32)CELLAE - I : i1;
+    j1 = j1 > (s32)CELLAE - I ? (s32)CELLAE - I : j1;
+    per (j = j0; j <= j1; j++)
+    {
+        per (i = i0; i <= i1; i++)
+        {
+                       f32 px   = ((f32)i + 0.5f) * cella;
+                       f32 p_z  = ((f32)j + 0.5f) * cella;
+                       f32 u = ((b_x - px) * (c_z - p_z)
+                           - (c_x - px) * (b_z - p_z)) / area;
+                       f32 v = ((c_x - px) * (a_z - p_z)
+                           - (a_x - px) * (c_z - p_z)) / area;
+                       f32 w = 1.0f - u - v;
+                       f32 y;
+            memoriae_index c = (memoriae_index)j * CELLAE
+                + (memoriae_index)i;
+
+            si (u < 0.0f || v < 0.0f || w < 0.0f)
+            {
+                perge;
+            }
+            y = u * a[ZEPHYRUM].y + v * a[I].y + w * a[II].y;
+            si (   q->genera[c] == (i8)MUNDUS_SOLUM_SOLIDUM
+                || y < q->altitudines[c] + MOLIS_EMINENTIA)
+            {
+                perge;
+            }
+            q->genera[c]       = (i8)MUNDUS_SOLUM_GRESSIBILE;
+            q->altitudines[c]  = y;
+            q->scandibilia[c]  = I;
+        }
+    }
+}
+
+interior vacuum
+_molem_in_gressum (
+                            Tessera* q,
+    constans TerrenumMolesReticulum* moles)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < moles->triangula; k++)
+    {
+        _triangulum_in_gressum(q, moles->anguli + k * III);
+    }
+}
+
+/* ARBOR POSITA: forma ex aetate (formae ordine aetatis), gyrus et
+ * magnitudo ex cella rerum et semine regionis. *truncus: radius
+ * corporis in tabula gressus */
+#define ARBORIS_SCALA_MINIMA  0.88f
+#define ARBORIS_SCALA_AUCTA   0.24f
+#define ARBORIS_SEPULTURA     0.08f
+
+/* summa formarum arborum omnium generum */
+interior i32
+_formae_arborum (
+    constans SoliMores* t)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ARBORUM_GENERA; k++)
+    {
+        summa += t->arborum[k];
+    }
+    redde summa;
+}
+
+interior vacuum
+_arborem_locare (
+           constans SoliMores* t,
+                          s32  cx,
+                          s32  c_z,
+         constans TerrenumRes* res,
+                 SaxumLocatum* exitus,
+                          f32* truncus)
+{
+    StereometriaQuaternio rotatio;
+                      i32 h = (i32)cx * 83492791u
+                          ^ (i32)c_z * 73856093u
+                          ^ t->regio.semen * 19349663u;
+                      i32 gradus = t->arborum_gradus[res->arbor];
+                      i32 formae;
+                      s32 gradus_electus;
+                      f32 gyrus;
+                      f32 locus;
+                      f32 scala;
+                      s32 index;
+
+    h ^= h >> XIII;
+    h *= 0x5bd1e995u;
+    h ^= h >> XV;
+    /* formae per gradus aperturae dispositae (silva primum), in
+     * quoque gradu ordine aetatis; numerus per gradum non divisus:
+     * gradus unus */
+    gradus = gradus < I || t->arborum[res->arbor] % gradus != ZEPHYRUM
+        ? I : gradus;
+    formae = t->arborum[res->arbor] / gradus;
+    gradus_electus = (s32)floor((f64)(res->apertura * (f32)gradus
+        + ((f32)((h >> XVI) & 0xFFu) / 255.0f - 0.5f) * 0.3f));
+    gradus_electus = gradus_electus < ZEPHYRUM ? ZEPHYRUM
+        : (gradus_electus > (s32)gradus - I ? (s32)gradus - I
+            : gradus_electus);
+    /* aetas formam eligit, sors unam vicinam admittit */
+    locus = res->aetas * (f32)(formae - I)
+        + ((f32)(h & 0xFFu) / 255.0f - 0.5f) * 1.6f;
+    index = (s32)floor((f64)(locus + 0.5f));
+    index = index < ZEPHYRUM ? ZEPHYRUM
+        : (index > (s32)formae - I ? (s32)formae - I : index);
+    index += gradus_electus * (s32)formae;
+    exitus->forma = res->arbor * TERRENUM_TESSERAE_ARBORES_MAXIMAE
+        + (i32)index;
+    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    scala = ARBORIS_SCALA_MINIMA
+        + ARBORIS_SCALA_AUCTA * (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+    rotatio.x = 0.0f;
+    rotatio.y = (f32)sin((f64)(gyrus * 0.5f));
+    rotatio.z = 0.0f;
+    rotatio.w = (f32)cos((f64)(gyrus * 0.5f));
+    exitus->locatio = stereometria_ex_trs(
+        stereometria_vector(res->x,
+            terrenum_altitudo(&t->regio, res->x, res->z)
+                - ARBORIS_SEPULTURA, res->z),
+        rotatio, stereometria_vector(scala, scala, scala));
+    *truncus = t->arbores[res->arbor][index].radius * scala;
+}
+
+/* SAXUM POSITUM: forma, gyrus et magnitudo ex cella rerum et semine
+ * regionis (eadem semper eodem loco). Radius saxi in plano
+ * SAXI_RADIUS_MINIMUS .. + SAXI_RADIUS_AUCTUS per scalam rei, parva
+ * saepius quam magna; pars radii in humum mergitur. */
+#define SAXI_RADIUS_MINIMUS  0.45f
+#define SAXI_RADIUS_AUCTUS   1.6f
+#define SAXI_SEPULTURA       0.12f
+
+interior vacuum
+_saxum_locare (
+           constans SoliMores* t,
+                          s32  cx,
+                          s32  c_z,
+         constans TerrenumRes* res,
+                 SaxumLocatum* exitus)
+{
+    StereometriaQuaternio rotatio;
+                      i32 h = (i32)cx * 73856093u
+                          ^ (i32)c_z * 19349663u
+                          ^ t->regio.semen * 83492791u;
+                      f32 gyrus;
+                      f32 pars;
+                      f32 radius;
+                      f32 scala;
+
+    h ^= h >> XIII;
+    h *= 0x5bd1e995u;
+    h ^= h >> XV;
+    exitus->forma = h % t->formarum;
+    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+    radius = (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
+        * res->scala;
+    scala      = radius / t->formae[exitus->forma].radius;
+    rotatio.x  = 0.0f;
+    rotatio.y  = (f32)sin((f64)(gyrus * 0.5f));
+    rotatio.z  = 0.0f;
+    rotatio.w  = (f32)cos((f64)(gyrus * 0.5f));
+    exitus->locatio = stereometria_ex_trs(
+        stereometria_vector(res->x,
+            terrenum_altitudo(&t->regio, res->x, res->z)
+                - SAXI_SEPULTURA * radius, res->z),
+        rotatio, stereometria_vector(scala, scala, scala));
+}
+
+/* superficies saxi positi in tabulam gressus tesserae */
+interior vacuum
+_saxum_in_gressum (
+           constans SoliMores* t,
+                      Tessera* q,
+        constans SaxumLocatum* saxum)
+{
+    constans Statua* statua = t->formae[saxum->forma].statua;
+                i32  j;
+
+    per (j = ZEPHYRUM; j + II < statua->indicum; j += III)
+    {
+        StereometriaVector p[III];
+                       i32 k;
+
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            constans f32* v = &statua->positiones[
+                (memoriae_index)statua->indices[j + k] * III];
+
+            p[k] = stereometria_punctum_transformare(saxum->locatio,
+                stereometria_vector(v[ZEPHYRUM], v[I], v[II]), NIHIL);
+        }
+        _triangulum_in_gressum(q, p);
+    }
+}
+
+/* partem tabulae gressus ex generatore implere */
+interior vacuum
+_gressum_implere (
+           constans SoliMores* t,
+                      Tessera* q)
+{
+    constans TerrenumRegio* regio = &t->regio;
+    f32 cella = 1.0f / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    f32 x0 = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    f32 z0 = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    s32 cella_x0 = (s32)floor((f64)(x0 / TERRENUM_CELLA)) - I;
+    s32 cella_z0 = (s32)floor((f64)(z0 / TERRENUM_CELLA)) - I;
+    s32 cellae = (s32)(TERRENUM_TESSERAE_LATUS / TERRENUM_CELLA)
+        + III;
+    s32 cx;
+    s32 c_z;
+    i32 i;
+    i32 j;
+    f32 anguli[(FACIES + I) * (FACIES + I)];
+
+    /* altitudines in angulis facierum (ut statua eas habet) */
+    per (j = ZEPHYRUM; j <= FACIES; j++)
+    {
+        per (i = ZEPHYRUM; i <= FACIES; i++)
+        {
+            anguli[j * (FACIES + I) + i] = terrenum_altitudo(regio,
+                x0 + (f32)i, z0 + (f32)j);
+        }
+    }
+    per (j = ZEPHYRUM; j < CELLAE; j++)
+    {
+        per (i = ZEPHYRUM; i < CELLAE; i++)
+        {
+            memoriae_index c = (memoriae_index)j * CELLAE + i;
+            /* altitudo FACIEI PICTAE in medio cellae
+             * (terrenum_faciei_altitudo) */
+                     f32  u   = ((f32)i + 0.5f) * cella;
+                     f32  v   = ((f32)j + 0.5f) * cella;
+                     i32  fi  = (i32)u;
+                     i32  fj  = (i32)v;
+            constans f32* a   = &anguli[fj * (FACIES + I) + fi];
+                     f32  h;
+                     f32  g_x;
+                     f32  g_z;
+
+            u -= (f32)fi;
+            v -= (f32)fj;
+            h = terrenum_faciei_altitudo(a[ZEPHYRUM], a[I],
+                a[FACIES + II], a[FACIES + I], u, v, &g_x, &g_z);
+
+            q->fundi[c] = h;
+            /* facies praerupta scanditur (clivus faciei pictae:
+             * facies unius unitatis sunt) */
+            q->scandibilia[c] = (i8)(g_x * g_x + g_z * g_z
+                >= TERRENUM_RUPIS_CLIVUS * TERRENUM_RUPIS_CLIVUS);
+            /* aqua alta natatur; vadum in fundo ambulatur */
+            si (h < regio->aqua - MUNDUS_VADUM)
+            {
+                q->genera[c]       = (i8)MUNDUS_SOLUM_AQUA;
+                q->altitudines[c]  = regio->aqua;
+            }
+            alioquin
+            {
+                q->genera[c]       = (i8)MUNDUS_SOLUM_GRESSIBILE;
+                q->altitudines[c]  = h;
+            }
+        }
+    }
+    /* trunci et saxa: etiam vicinarum quae marginem attingunt */
+    per (c_z = cella_z0; c_z < cella_z0 + cellae; c_z++)
+    {
+        per (cx = cella_x0; cx < cella_x0 + cellae; cx++)
+        {
+            TerrenumRes res;
+                    f32 h;
+
+            si (   !terrenum_res_cellae(regio, cx, c_z, &res)
+                || (   res.genus != TERRENUM_RES_ARBOR
+                    && res.genus != TERRENUM_RES_SAXUM))
+            {
+                perge;
+            }
+            h = terrenum_altitudo(regio, res.x, res.z);
+            si (   res.genus == TERRENUM_RES_ARBOR
+                && res.arbor < ARBORUM_GENERA
+                && t->arborum[res.arbor] > ZEPHYRUM)
+            {
+                SaxumLocatum arbor;
+                         f32 truncus;
+
+                _arborem_locare(t, cx, c_z, &res, &arbor, &truncus);
+                _solidum_signare(q, x0, z0, res.x, res.z,
+                    truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                si (   q->arbores && q->arborum < ARBORES_TESSERAE
+                    && res.x >= x0 && res.z >= z0
+                    && res.x < x0 + TERRENUM_TESSERAE_LATUS
+                    && res.z < z0 + TERRENUM_TESSERAE_LATUS)
+                {
+                    q->arbores[q->arborum++] = arbor;
+                }
+            }
+            alioquin si (res.genus == TERRENUM_RES_ARBOR)
+            {
+                _solidum_signare(q, x0, z0, res.x, res.z,
+                    0.2f * res.scala, h + 1.3f * res.scala);
+            }
+            alioquin si (t->formarum > ZEPHYRUM)
+            {
+                SaxumLocatum saxum;
+
+                _saxum_locare(t, cx, c_z, &res, &saxum);
+                _saxum_in_gressum(t, q, &saxum);
+                si (   q->saxa
+                    && res.x >= x0 && res.z >= z0
+                    && res.x < x0 + TERRENUM_TESSERAE_LATUS
+                    && res.z < z0 + TERRENUM_TESSERAE_LATUS)
+                {
+                    si (q->saxorum < SAXA_TESSERAE)
+                    {
+                        q->saxa[q->saxorum++] = saxum;
+                    }
+                    alioquin
+                    {
+                        q->saxa_omissa++;
+                    }
+                }
+            }
+            alioquin
+            {
+                _solidum_signare(q, x0, z0, res.x, res.z,
+                    0.6f * res.scala, h + 0.6f * res.scala);
+            }
+        }
+    }
+}
+
+/* quod opus soli accipit (copia: opifices.h R1) */
+nomen structura {
+    SoliMores mores;
+          s32 tx;
+          s32 t_z;
+} SoliIngressus;
+
+interior vacuum
+_soli_ingressum (
+    constans TerrenumTesserae* t,
+                          s32  tx,
+                          s32  t_z,
+                SoliIngressus* ingressus)
+{
+    /* octeti inter campos quoque definiti: copia tota transit */
+    memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
+    ingressus->mores  = t->mores;
+    ingressus->tx     = tx;
+    ingressus->t_z    = t_z;
+}
+
+/* OPUS SOLI (opifices.h): functio pura ingressus sui. Tessera TOTA -
+ * statua soli, tabula gressus, saxa et arbores posita - in piscina
+ * operis, quae in messe piscina tesserae fit. Vocat terrenum_statua,
+ * terrenum, statua, statua_structor, stereometria (index
+ * bibliothecarum in opifices.h). In filo operarii aut vocantis. */
+interior vacuum*
+_soli_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans SoliIngressus* p = (constans SoliIngressus*)ingressus;
+        constans SoliMores* t = &p->mores;
+                   Tessera* q = (Tessera*)piscina_allocare(piscina,
+                       magnitudo(Tessera));
+                       b32 arboreta;
+
+    (vacuum)contextus;
+    si (!q)
+    {
+        redde NIHIL;
+    }
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    arboreta  = _formae_arborum(t) > ZEPHYRUM;
+    q->tx     = p->tx;
+    q->t_z    = p->t_z;
+    q->statua  = terrenum_statuam_rupis_struere(&t->regio,
+        (f32)p->tx * TERRENUM_TESSERAE_LATUS,
+        (f32)p->t_z * TERRENUM_TESSERAE_LATUS, TERRENUM_TESSERAE_LATUS,
+        1.0f, t->rupes_valet ? &t->rupes : NIHIL, piscina);
+    q->scandibilia  = (i8*)piscina_allocare(piscina,
+        (memoriae_index)CELLAE * CELLAE);
+    q->genera       = (i8*)piscina_allocare(piscina,
+        (memoriae_index)CELLAE * CELLAE);
+    q->altitudines  = (f32*)piscina_allocare(piscina,
+        (memoriae_index)CELLAE * CELLAE * magnitudo(f32));
+    q->fundi        = (f32*)piscina_allocare(piscina,
+        (memoriae_index)CELLAE * CELLAE * magnitudo(f32));
+    si (q->statua)
+    {
+        q->matrices  = (StereometriaMatrix*)piscina_allocare(
+            piscina, ((memoriae_index)q->statua->nodorum + I)
+                * magnitudo(StereometriaMatrix));
+        q->sphaerae  = statua_sphaerae_partium(q->statua, piscina);
+    }
+    si (t->formarum > ZEPHYRUM)
+    {
+        q->saxa = (SaxumLocatum*)piscina_allocare(piscina,
+            (memoriae_index)SAXA_TESSERAE * magnitudo(SaxumLocatum));
+    }
+    si (arboreta)
+    {
+        q->arbores = (SaxumLocatum*)piscina_allocare(piscina,
+            (memoriae_index)ARBORES_TESSERAE * magnitudo(SaxumLocatum));
+    }
+    si (   !q->statua || !q->genera || !q->altitudines || !q->fundi
+        || !q->scandibilia || !q->matrices || !q->sphaerae
+        || (t->formarum > ZEPHYRUM && !q->saxa)
+        || (arboreta && !q->arbores))
+    {
+        redde NIHIL;
+    }
+    statua_positura(q->statua, -I, 0.0f, q->matrices);
+    _gressum_implere(t, q);
+    redde q;
+}
+
+/* sedes nec viva nec in structione, aut NIHIL */
+interior Tessera*
+_sedem_liberam (
+    TerrenumTesserae* t)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        si (!t->tesserae[k].vivit && !t->tesserae[k].struitur)
+        {
+            redde &t->tesserae[k];
+        }
+    }
+    redde NIHIL;
+}
+
+/* tessera (tx, t_z) vivit aut struitur */
+interior b32
+_occupata (
+    constans TerrenumTesserae* t,
+                          s32  tx,
+                          s32  t_z)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si ((q->vivit || q->struitur) && q->tx == tx && q->t_z == t_z)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* tessera vacua (nec viva nec in structione) proxima (cx, c_z) intra
+ * @radius, et intra @limes circa (lx, l_z). Redde: FALSUM si nulla */
+interior b32
+_proximam_vacuam (
+    constans TerrenumTesserae* t,
+                          s32  cx,
+                          s32  c_z,
+                          s32  radius,
+                          s32  lx,
+                          s32  l_z,
+                          s32  limes,
+                          s32* exitus_x,
+                          s32* exitus_z)
+{
+    s32 optima = -I;
+    s32 dx;
+    s32 d_z;
+
+    per (d_z = -radius; d_z <= radius; d_z++)
+    {
+        per (dx = -radius; dx <= radius; dx++)
+        {
+            s32 d = dx * dx + d_z * d_z;
+
+            si (   (optima < ZEPHYRUM || d < optima)
+                && _distantia(cx + dx - lx, c_z + d_z - l_z) <= limes
+                && !_occupata(t, cx + dx, c_z + d_z))
+            {
+                optima     = d;
+                *exitus_x  = cx + dx;
+                *exitus_z  = c_z + d_z;
+            }
+        }
+    }
+    redde optima >= ZEPHYRUM;
+}
+
+/* exitum operis soli in sedem RECIPERE (in filo vocantis): piscina
+ * operis piscina tesserae fit, tessera vivit */
+interior vacuum
+_solum_recipere (
+    TerrenumTesserae* t,
+             Tessera* q,
+    constans Tessera* exitus,
+             Piscina* piscina)
+{
+    *q                     = *exitus;
+    q->piscina             = piscina;
+    q->struitur            = FALSUM;
+    q->soli_opus           = ZEPHYRUM;
+    q->vivit               = VERUM;
+    t->numeri.saxa_omissa  += q->saxa_omissa;
+    t->numeri.vivae++;
+    t->numeri.structae++;
+}
+
+/* tesseram in vocatu ipso struere (sine ordine operum) */
+interior b32
+_struere (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z)
+{
+    SoliIngressus  ingressus;
+          Tessera* q = _sedem_liberam(t);
+          Tessera* exitus;
+          Piscina* piscina;
+
+    si (!q)
+    {
+        redde FALSUM;
+    }
+    piscina = piscina_generare_dynamicum("terrenum_tessera",
+        PISCINA_TESSERAE);
+    si (!piscina)
+    {
+        redde FALSUM;
+    }
+    _soli_ingressum(t, tx, t_z, &ingressus);
+    exitus = (Tessera*)_soli_opus(&ingressus, piscina, NIHIL);
+    si (!exitus)
+    {
+        piscina_destruere(piscina);
+        redde FALSUM;
+    }
+    _solum_recipere(t, q, exitus, piscina);
+    redde VERUM;
+}
+
+/* opus soli mittere. Redde: I missum (sedes struitur), II in vocatu
+ * ipso structum (ordo recusavit), 0 nihil factum */
+interior i32
+_solum_mittere (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z)
+{
+      SoliIngressus  ingressus;
+            Tessera* q = _sedem_liberam(t);
+    OpificisTessera  opus;
+
+    si (!q)
+    {
+        redde ZEPHYRUM;
+    }
+    _soli_ingressum(t, tx, t_z, &ingressus);
+    opus = opifices_mittere(t->opifices, _soli_opus, &ingressus,
+        magnitudo(ingressus), PISCINA_TESSERAE);
+    si (!opus)
+    {
+        redde _struere(t, tx, t_z) ? II : ZEPHYRUM;
+    }
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    q->tx         = tx;
+    q->t_z        = t_z;
+    q->struitur   = VERUM;
+    q->soli_opus  = opus;
+    t->numeri.soli_pendentes++;
+    redde I;
+}
+
+/* opus soli FINITUM sedis metere: @servare et exitus bonus - tessera
+ * vivit; aliter exitus destruitur et sedes vacat. Redde: vivit */
+interior b32
+_sedem_metere (
+    TerrenumTesserae* t,
+             Tessera* q,
+                 b32  servare)
+{
+     vacuum* exitus   = NIHIL;
+    Piscina* piscina  = NIHIL;
+        b32  messa;
+
+    messa = opifices_metere(t->opifices, q->soli_opus, &exitus,
+        &piscina);
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    t->numeri.soli_pendentes--;
+    si (messa && exitus && piscina && servare)
+    {
+        _solum_recipere(t, q, (constans Tessera*)exitus, piscina);
+        redde VERUM;
+    }
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    redde FALSUM;
+}
+
+/* opera soli finita metere, proxima (tx, t_z) primum, donec @limes
+ * tesserae vivunt; quae extra radium picturae (plus una) iacent
+ * destruuntur nec numerantur. Redde: quot vivere coeperunt */
+interior i32
+_sola_metere (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z,
+                 i32  limes)
+{
+    i32 receptae = ZEPHYRUM;
+
+    dum (receptae < limes)
+    {
+        Tessera* optima = NIHIL;
+            s32  minima = ZEPHYRUM;
+            i32  k;
+
+        per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+        {
+                   Tessera* q = &t->tesserae[k];
+            OpificisStatus  status;
+                       s32  dx;
+                       s32  d_z;
+
+            si (!q->struitur)
+            {
+                perge;
+            }
+            status = opifices_status(t->opifices, q->soli_opus);
+            si (   status == OPIFICIS_EXSPECTAT
+                || status == OPIFICIS_LABORAT)
+            {
+                perge;
+            }
+            dx   = q->tx - tx;
+            d_z  = q->t_z - t_z;
+            si (!optima || dx * dx + d_z * d_z < minima)
+            {
+                optima = q;
+                minima = dx * dx + d_z * d_z;
+            }
+        }
+        si (!optima)
+        {
+            frange;
+        }
+        si (_sedem_metere(t, optima, _distantia(optima->tx - tx,
+            optima->t_z - t_z) <= (s32)t->radius_picturae + I))
+        {
+            receptae++;
+        }
+    }
+    redde receptae;
+}
+
+/* rupem vestitam tesserae vivae struere: reticulum (in piscina
+ * laboris) in statuam vertitur, materia rupis si data est. Tessera
+ * sine rupe aut defectus: moles NIHIL manet, nec iterum temptatur */
+#define PISCINA_MOLIS  ((memoriae_index)II * MXXIV * MXXIV)
+
+/* quod opus molis accipit (copia: opifices.h R1; nullus index) */
+nomen structura {
+    TerrenumRegio regio;
+              f32 x0;
+              f32 z0;
+} MolisIngressus;
+
+/* OPUS MOLIS (opifices.h): functio pura ingressus sui. Reticulum in
+ * piscina operis; rupes nulla aut defectus: reticulum sine
+ * triangulis. Vocat solum terrenum_moles et quae ea vocat (index
+ * bibliothecarum in opifices.h). In filo operarii aut vocantis. */
+interior vacuum*
+_molis_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans MolisIngressus* p = (constans MolisIngressus*)ingressus;
+     TerrenumMolesReticulum* moles = (TerrenumMolesReticulum*)
+         piscina_allocare(piscina, magnitudo(TerrenumMolesReticulum));
+
+    (vacuum)contextus;
+    si (!moles)
+    {
+        redde NIHIL;
+    }
+    si (!terrenum_molem_struere(&p->regio, p->x0, p->z0,
+        TERRENUM_TESSERAE_LATUS, NIHIL, piscina, moles))
+    {
+        memset(moles, ZEPHYRUM, magnitudo(*moles));
+    }
+    redde moles;
+}
+
+interior vacuum
+_molis_ingressum (
+    constans TerrenumTesserae* t,
+             constans Tessera* q,
+               MolisIngressus* ingressus)
+{
+    /* octeti inter campos quoque definiti: copia tota transit */
+    memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
+    ingressus->regio  = t->mores.regio;
+    ingressus->x0     = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    ingressus->z0     = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+}
+
+/* reticulum molis RECIPERE (in filo vocantis): statua in piscina
+ * tesserae, materia rupis si data est, tabula gressus. Reticulum
+ * NIHIL aut sine triangulis: tessera molem non habet. */
+interior vacuum
+_molem_recipere (
+                   TerrenumTesserae* t,
+                            Tessera* q,
+    constans TerrenumMolesReticulum* moles)
+{
+    StatuaStructor* structor;
+            Statua* statua = NIHIL;
+               s32  materia;
+               i32  texturae = ZEPHYRUM;
+               i32  k;
+
+    si (!moles || moles->triangula < I)
+    {
+        redde;
+    }
+    structor = statua_structor_creare(q->piscina);
+    si (   t->mores.rupes_valet && t->mores.rupes.color
+        && t->mores.rupes.color->pixela
+        && t->mores.rupes.tegula > 0.0f)
+    {
+        materia = statua_structor_materia_texturae(structor,
+            t->mores.rupes.color);
+        si (materia >= ZEPHYRUM)
+        {
+            si (   t->mores.rupes.normales
+                && t->mores.rupes.normales->pixela)
+            {
+                (vacuum)statua_structor_tabulam_normalium(structor,
+                    materia, t->mores.rupes.normales, 1.0f);
+            }
+            si (   t->mores.rupes.physica
+                && t->mores.rupes.physica->pixela)
+            {
+                (vacuum)statua_structor_tabulam_physicam(structor,
+                    materia, t->mores.rupes.physica, 1.0f);
+            }
+            (vacuum)statua_structor_materiam_proicere(structor,
+                materia, t->mores.rupes.tegula);
+            si (t->mores.rupes.mixtio > 1.0f)
+            {
+                (vacuum)statua_structor_materiam_miscere(structor,
+                    materia, t->mores.rupes.mixtio);
+            }
+        }
+    }
+    alioquin
+    {
+        materia = statua_structor_materia(structor, 128.0f, 124.0f,
+            118.0f, FALSUM);
+    }
+    si (structor && materia >= ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < moles->triangula; k++)
+        {
+            constans StereometriaVector* a = moles->anguli + k * III;
+                     StereometriaVector  n = stereometria_crux(
+                         stereometria_subtrahere(a[I], a[ZEPHYRUM]),
+                         stereometria_subtrahere(a[II], a[ZEPHYRUM]));
+
+            statua_structor_triangulum(structor, materia, a[ZEPHYRUM],
+                a[I], a[II], stereometria_subtrahere(a[ZEPHYRUM], n),
+                NIHIL);
+        }
+        statua = statua_structor_finire(structor);
+    }
+    si (   statua && t->mores.rupes_valet && t->mores.rupes.color
+        && t->mores.rupes.color->pixela && t->mores.rupes.tegula > 0.0f)
+    {
+        texturae = statua->texturarum;
+    }
+    si (statua && texturae > ZEPHYRUM)
+    {
+        /* texturae COMMUNES: structor imagines transcripsit, sed
+         * pictor texturam per pixela agnoscit - omnes moles easdem
+         * tres imagines rupis monstrant, ergo tres texturae in
+         * machina, non tres per tesseram */
+        i32 j = ZEPHYRUM;
+
+        statua->texturae[j++] = *t->mores.rupes.color;
+        si (   j < texturae && t->mores.rupes.normales
+            && t->mores.rupes.normales->pixela)
+        {
+            statua->texturae[j++] = *t->mores.rupes.normales;
+        }
+        si (   j < texturae && t->mores.rupes.physica
+            && t->mores.rupes.physica->pixela)
+        {
+            statua->texturae[j++] = *t->mores.rupes.physica;
+        }
+    }
+    si (statua)
+    {
+        _molem_in_gressum(q, moles);
+        t->fenestra_vetus = VERUM;
+    }
+    si (!statua)
+    {
+        redde;
+    }
+    q->moles_matrices = (StereometriaMatrix*)piscina_allocare(
+        q->piscina, ((memoriae_index)statua->nodorum + I)
+            * magnitudo(StereometriaMatrix));
+    q->moles_sphaerae = statua_sphaerae_partium(statua, q->piscina);
+    si (!q->moles_matrices || !q->moles_sphaerae)
+    {
+        redde;
+    }
+    statua_positura(statua, -I, 0.0f, q->moles_matrices);
+    q->moles = statua;
+    t->numeri.vestitae++;
+}
+
+#define PISCINA_GRAMINIS  ((memoriae_index)MXXIV * MXXIV)
+
+/* quod opus graminis accipit (copia: opifices.h R1). @solum: imago
+ * soli in piscina TESSERAE - tessera non dimittitur dum opus pendet
+ * (_gramen_dimittere exspectat) */
+nomen structura {
+     TerrenumRegio  regio;
+               f32  x0;
+               f32  z0;
+       GramenMores  mores;
+    constans Imago* solum;
+} GraminisIngressus;
+
+/* quod opus graminis reddit; gramen NIHIL: nullum crescit */
+nomen structura {
+                Statua* gramen;
+    StereometriaMatrix* matrices;
+         StatuaSphaera* sphaerae;
+                   i32  triangula;
+} GraminisExitus;
+
+/* OPUS GRAMINIS (opifices.h): functio pura ingressus sui; statua in
+ * piscina operis, quae in messe piscina graminis tesserae fit. Vocat
+ * gramen, terrenum, statua, statua_structor, stereometria. */
+interior vacuum*
+_graminis_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans GraminisIngressus* p
+        = (constans GraminisIngressus*)ingressus;
+       GraminisExitus* exitus = (GraminisExitus*)piscina_allocare(
+           piscina, magnitudo(GraminisExitus));
+         GramenNumeri numeri;
+
+    (vacuum)contextus;
+    si (!exitus)
+    {
+        redde NIHIL;
+    }
+    memset(exitus, ZEPHYRUM, magnitudo(*exitus));
+    exitus->gramen = gramen_tesseram_struere(&p->regio, p->x0, p->z0,
+        TERRENUM_TESSERAE_LATUS, 1.0f, &p->mores, p->solum, piscina,
+        &numeri);
+    si (!exitus->gramen)
+    {
+        redde exitus;
+    }
+    exitus->matrices = (StereometriaMatrix*)piscina_allocare(piscina,
+        ((memoriae_index)exitus->gramen->nodorum + I)
+            * magnitudo(StereometriaMatrix));
+    exitus->sphaerae = statua_sphaerae_partium(exitus->gramen,
+        piscina);
+    si (!exitus->matrices || !exitus->sphaerae)
+    {
+        redde NIHIL;
+    }
+    statua_positura(exitus->gramen, -I, 0.0f, exitus->matrices);
+    exitus->triangula = numeri.triangula;
+    redde exitus;
+}
+
+interior vacuum
+_graminis_ingressum (
+    constans TerrenumTesserae* t,
+             constans Tessera* q,
+            GraminisIngressus* ingressus)
+{
+    memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
+    ingressus->regio  = t->mores.regio;
+    ingressus->x0     = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    ingressus->z0     = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    ingressus->mores  = t->gramen_mores;
+    ingressus->solum  = &q->statua->texturae[ZEPHYRUM];
+}
+
+/* exitum operis graminis RECIPERE (in filo vocantis); nullum gramen
+ * aut defectus: piscina destruitur */
+interior vacuum
+_gramen_recipere (
+           TerrenumTesserae* t,
+                    Tessera* q,
+    constans GraminisExitus* exitus,
+                    Piscina* piscina)
+{
+    si (!exitus || !exitus->gramen)
+    {
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+        redde;
+    }
+    q->gramen_piscina    = piscina;
+    q->gramen            = exitus->gramen;
+    q->gramen_matrices   = exitus->matrices;
+    q->gramen_sphaerae   = exitus->sphaerae;
+    q->gramen_triangula  = exitus->triangula;
+    t->numeri.herbosae++;
+    t->numeri.graminis_triangula += exitus->triangula;
+}
+
+/* gramen tesserae in vocatu ipso struere; nullum crescit: tentatum
+ * manet */
+interior vacuum
+_gramen_struere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    GraminisIngressus  ingressus;
+              Piscina* piscina;
+
+    q->gramen_tentatum = VERUM;
+    si (!q->statua || q->statua->texturarum < I)
+    {
+        redde;
+    }
+    piscina = piscina_generare_dynamicum("terrenum_tessera_gramen",
+        PISCINA_GRAMINIS);
+    si (!piscina)
+    {
+        redde;
+    }
+    _graminis_ingressum(t, q, &ingressus);
+    _gramen_recipere(t, q, (constans GraminisExitus*)_graminis_opus(
+        &ingressus, piscina, NIHIL), piscina);
+}
+
+/* opus graminis mittere; ordo recusat: in vocatu ipso */
+interior vacuum
+_gramen_mittere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    GraminisIngressus ingressus;
+
+    si (!q->statua || q->statua->texturarum < I)
+    {
+        q->gramen_tentatum = VERUM;
+        redde;
+    }
+    _graminis_ingressum(t, q, &ingressus);
+    q->gramen_opus = opifices_mittere(t->opifices, _graminis_opus,
+        &ingressus, magnitudo(ingressus), PISCINA_GRAMINIS);
+    si (!q->gramen_opus)
+    {
+        _gramen_struere(t, q);
+        redde;
+    }
+    q->gramen_tentatum = VERUM;
+    t->numeri.graminis_pendentes++;
+}
+
+/* opus graminis FINITUM tesserae metere */
+interior vacuum
+_gramen_metere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+     vacuum* exitus   = NIHIL;
+    Piscina* piscina  = NIHIL;
+
+    si (opifices_metere(t->opifices, q->gramen_opus, &exitus,
+        &piscina))
+    {
+        _gramen_recipere(t, q, (constans GraminisExitus*)exitus,
+            piscina);
+    }
+    q->gramen_opus = ZEPHYRUM;
+    t->numeri.graminis_pendentes--;
+}
+
+/* tessera viva intra radium graminis cuius gramen nondum temptatum
+ * est, proxima mediae; aut NIHIL */
+interior Tessera*
+_gramen_eligere (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z)
+{
+    Tessera* optima   = NIHIL;
+        s32  proxima  = ZEPHYRUM;
+        i32  k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q = &t->tesserae[k];
+            s32  d;
+
+        si (!q->vivit || q->gramen_tentatum)
+        {
+            perge;
+        }
+        d = _distantia(q->tx - tx, q->t_z - t_z);
+        si (d <= t->gramen_radius && (!optima || d < proxima))
+        {
+            optima   = q;
+            proxima  = d;
+        }
+    }
+    redde optima;
+}
+
+/* gramen: remota dimittere; deinde sine ordine operum UNUM struere
+ * (proximum mediae), cum ordine opera mittere (tot simul quot
+ * operarii) et UNUM finitum metere */
+interior vacuum
+_gramen_curare (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z)
+{
+    Tessera* optima;
+        i32  k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q = &t->tesserae[k];
+
+        /* opus pendens: dimissio differtur (ne quadrum exspectet) */
+        si (   q->vivit && !q->gramen_opus
+            && _distantia(q->tx - tx, q->t_z - t_z)
+                > t->gramen_radius + I)
+        {
+            _gramen_dimittere(t, q);
+        }
+    }
+    si (!t->opifices)
+    {
+        optima = _gramen_eligere(t, tx, t_z);
+        si (optima)
+        {
+            _gramen_struere(t, optima);
+        }
+        redde;
+    }
+    dum (t->numeri.graminis_pendentes < t->operum_limes)
+    {
+        optima = _gramen_eligere(t, tx, t_z);
+        si (!optima)
+        {
+            frange;
+        }
+        _gramen_mittere(t, optima);
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+               Tessera* q = &t->tesserae[k];
+        OpificisStatus  status;
+
+        si (!q->vivit || !q->gramen_opus)
+        {
+            perge;
+        }
+        status = opifices_status(t->opifices, q->gramen_opus);
+        si (status != OPIFICIS_EXSPECTAT && status != OPIFICIS_LABORAT)
+        {
+            _gramen_metere(t, q);
+            frange;
+        }
+    }
+}
+
+/* OPERA SOLI ET GRAMINIS PENDENTIA EXSPECTARE et recipere (dormit
+ * donec finita sint). Ante quamque mutationem eorum quae opera
+ * legunt, et ante destructionem. */
+interior vacuum
+_opera_exspectare (
+    TerrenumTesserae* t)
+{
+    i32 k;
+
+    si (!t->opifices)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q = &t->tesserae[k];
+
+        si (q->struitur)
+        {
+            (vacuum)opifices_exspectare(t->opifices, q->soli_opus,
+                ZEPHYRUM);
+            (vacuum)_sedem_metere(t, q, VERUM);
+        }
+        alioquin si (q->vivit && q->gramen_opus)
+        {
+            (vacuum)opifices_exspectare(t->opifices, q->gramen_opus,
+                ZEPHYRUM);
+            _gramen_metere(t, q);
+        }
+    }
+}
+
+/* molem in vocatu ipso struere (sine ordine operum) */
+interior vacuum
+_molem_struere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    MolisIngressus  ingressus;
+           Piscina* labor;
+
+    q->moles_tentata = VERUM;
+    labor = piscina_generare_dynamicum("terrenum_tessera_moles",
+        PISCINA_MOLIS);
+    si (!labor)
+    {
+        redde;
+    }
+    _molis_ingressum(t, q, &ingressus);
+    _molem_recipere(t, q, (constans TerrenumMolesReticulum*)
+        _molis_opus(&ingressus, labor, NIHIL));
+    piscina_destruere(labor);
+}
+
+/* opus molis mittere; ordo recusat: in vocatu ipso */
+interior vacuum
+_molem_mittere (
+    TerrenumTesserae* t,
+             Tessera* q)
+{
+    MolisIngressus ingressus;
+
+    _molis_ingressum(t, q, &ingressus);
+    q->moles_opus = opifices_mittere(t->opifices, _molis_opus,
+        &ingressus, magnitudo(ingressus), PISCINA_MOLIS);
+    si (!q->moles_opus)
+    {
+        _molem_struere(t, q);
+        redde;
+    }
+    q->moles_tentata = VERUM;
+    t->numeri.pendentes++;
+}
+
+/* opera molium finita metere, summum @limes. Redde: numerus */
+interior i32
+_moles_metere (
+    TerrenumTesserae* t,
+                 i32  limes)
+{
+    i32 messa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE && messa < limes;
+        k++)
+    {
+               Tessera* q = &t->tesserae[k];
+        OpificisStatus  status;
+                vacuum* exitus  = NIHIL;
+               Piscina* labor   = NIHIL;
+
+        si (!q->vivit || !q->moles_opus)
+        {
+            perge;
+        }
+        status = opifices_status(t->opifices, q->moles_opus);
+        si (status == OPIFICIS_EXSPECTAT || status == OPIFICIS_LABORAT)
+        {
+            perge;
+        }
+        si (opifices_metere(t->opifices, q->moles_opus, &exitus,
+            &labor))
+        {
+            _molem_recipere(t, q,
+                (constans TerrenumMolesReticulum*)exitus);
+            si (labor)
+            {
+                piscina_destruere(labor);
+            }
+            messa++;
+        }
+        q->moles_opus = ZEPHYRUM;
+        t->numeri.pendentes--;
+    }
+    redde messa;
+}
+
+/* tessera viva cuius moles proxima struenda est, aut NIHIL: tesserae
+ * fenestrae gressus primum (distantia a persona), deinde ceterae a
+ * medio picturae - hae solum si @ceterae */
+interior Tessera*
+_molem_eligere (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z,
+                 s32  g_x,
+                 s32  g_z,
+                 b32  ceterae)
+{
+    Tessera* optima = NIHIL;
+        s32  minima = ZEPHYRUM;
+        i32  k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q    = &t->tesserae[k];
+            s32  dx   = q->tx - tx;
+            s32  d_z  = q->t_z - t_z;
+            s32  d;
+
+        si (!q->vivit || q->moles_tentata)
+        {
+            perge;
+        }
+        d = dx * dx + d_z * d_z + M;
+        si (_distantia(q->tx - g_x, q->t_z - g_z)
+            <= (s32)t->radius_gressus)
+        {
+            dx   = q->tx - g_x;
+            d_z  = q->t_z - g_z;
+            d    = dx * dx + d_z * d_z;
+        }
+        si (d >= M && !ceterae)
+        {
+            perge;
+        }
+        si (!optima || d < minima)
+        {
+            optima = q;
+            minima = d;
+        }
+    }
+    redde optima;
+}
+
+/* fenestram gressus circa (tx, t_z) scribere si omnes tesserae eius
+ * vivunt */
+interior vacuum
+_fenestram_curare (
+    TerrenumTesserae* t,
+                 s32  tx,
+                 s32  t_z)
+{
+    s32 g      = (s32)t->radius_gressus;
+    i32 latus  = (i32)(II * g + I) * CELLAE;
+    s32 dx;
+    s32 d_z;
+
+    si (   t->fenestra_valet && t->fenestra_tx == tx
+        && t->fenestra_t_z == t_z && !t->fenestra_vetus)
+    {
+        redde;
+    }
+    /* rupes vestitae: fenestra exspectat donec moles cuiusque
+     * tesserae suae temptata sit (ne solum sub pedibus mutetur) */
+    per (d_z = -g; d_z <= g; d_z++)
+    {
+        per (dx = -g; dx <= g; dx++)
+        {
+            constans Tessera* q = _invenire(t, tx + dx, t_z + d_z);
+
+            si (   !q
+                || (   t->vestita
+                    && (!q->moles_tentata || q->moles_opus)))
+            {
+                redde;
+            }
+        }
+    }
+    t->fenestra_vetus = FALSUM;
+    per (d_z = -g; d_z <= g; d_z++)
+    {
+        per (dx = -g; dx <= g; dx++)
+        {
+            memoriae_index columna = (memoriae_index)(dx + g) * CELLAE;
+            memoriae_index linea0 = (memoriae_index)(d_z + g) * CELLAE;
+                       i32 j;
+
+            constans Tessera* q = _invenire(t, tx + dx, t_z + d_z);
+
+            per (j = ZEPHYRUM; j < CELLAE; j++)
+            {
+                memoriae_index ad = (linea0 + j) * latus + columna;
+                memoriae_index ab = (memoriae_index)j * CELLAE;
+
+                memcpy(t->solum.genera + ad, q->genera + ab, CELLAE);
+                memcpy(t->solum.scandibilia + ad, q->scandibilia + ab,
+                    CELLAE);
+                memcpy(t->solum.altitudines + ad, q->altitudines + ab,
+                    CELLAE * magnitudo(f32));
+                memcpy(t->solum.fundi + ad, q->fundi + ab,
+                    CELLAE * magnitudo(f32));
+            }
+        }
+    }
+    t->solum.origo_x   = (f32)(tx - g) * TERRENUM_TESSERAE_LATUS;
+    t->solum.origo_z   = (f32)(t_z - g) * TERRENUM_TESSERAE_LATUS;
+    t->solum.latitudo  = latus;
+    t->solum.altitudo  = latus;
+    t->fenestra_valet  = VERUM;
+    t->fenestra_tx     = tx;
+    t->fenestra_t_z    = t_z;
+    t->numeri.fenestrae++;
+}
+
+TerrenumTesserae*
+terrenum_tesserae_creare (
+    constans TerrenumRegio* regio,
+                       i32  radius_picturae,
+                       i32  radius_gressus,
+                   Piscina* piscina)
+{
+    TerrenumTesserae* t;
+      memoriae_index  cellae;
+
+    si (   !regio || !piscina || radius_picturae < I
+        || radius_picturae > TERRENUM_TESSERAE_RADIUS_MAXIMUS
+        || radius_gressus > radius_picturae)
+    {
+        redde NIHIL;
+    }
+    t = (TerrenumTesserae*)piscina_allocare(piscina, magnitudo(*t));
+    si (!t)
+    {
+        redde NIHIL;
+    }
+    memset(t, ZEPHYRUM, magnitudo(*t));
+    t->mores.regio = *regio;
+    t->radius_picturae = radius_picturae;
+    t->radius_gressus = radius_gressus;
+    t->piscina = piscina;
+    cellae = (memoriae_index)(II * radius_gressus + I) * CELLAE;
+    t->solum.genera       = (i8*)piscina_allocare(piscina,
+        cellae * cellae);
+    t->solum.altitudines  = (f32*)piscina_allocare(piscina,
+        cellae * cellae * magnitudo(f32));
+    t->solum.fundi        = (f32*)piscina_allocare(piscina,
+        cellae * cellae * magnitudo(f32));
+    t->solum.scandibilia  = (i8*)piscina_allocare(piscina,
+        cellae * cellae);
+    t->solum.aquae_altitudo = regio->aqua;
+    si (   !t->solum.genera || !t->solum.altitudines
+        || !t->solum.fundi || !t->solum.scandibilia)
+    {
+        redde NIHIL;
+    }
+    redde t;
+}
+
+vacuum
+terrenum_tesserae_destruere (
+    TerrenumTesserae* t)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde;
+    }
+    _opera_exspectare(t);
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        _dimittere(t, &t->tesserae[k]);
+    }
+    t->fenestra_valet = FALSUM;
+}
+
+vacuum
+terrenum_tesserae_rupem_ponere (
+                 TerrenumTesserae* t,
+    constans TerrenumRupesMateria* rupes)
+{
+    si (!t)
+    {
+        redde;
+    }
+    _opera_exspectare(t);
+    t->mores.rupes_valet = rupes != NIHIL;
+    si (rupes)
+    {
+        t->mores.rupes = *rupes;
+    }
+}
+
+vacuum
+terrenum_tesserae_vestitum_ponere (
+    TerrenumTesserae* t,
+                 b32  vestita)
+{
+    si (t)
+    {
+        t->vestita = vestita;
+    }
+}
+
+vacuum
+terrenum_tesserae_opifices_ponere (
+    TerrenumTesserae* t,
+            Opifices* opifices)
+{
+    OpificesNumeri numeri;
+               i32 k;
+
+    si (!t)
+    {
+        redde;
+    }
+    _opera_exspectare(t);
+    /* opera pendentia ordinis prioris: abiecta, iterum temptanda */
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q = &t->tesserae[k];
+
+        si (q->vivit && q->moles_opus)
+        {
+            opifices_abicere(t->opifices, q->moles_opus);
+            q->moles_opus     = ZEPHYRUM;
+            q->moles_tentata  = FALSUM;
+            t->numeri.pendentes--;
+        }
+    }
+    t->opifices      = opifices;
+    t->operum_limes  = I;
+    si (opifices)
+    {
+        opifices_numeri(opifices, &numeri);
+        t->operum_limes = numeri.operarii > I ? numeri.operarii : I;
+    }
+}
+
+i32
+terrenum_tesserae_saxa_ponere (
+             TerrenumTesserae* t,
+    constans Statua* constans* saxa,
+                          i32  numerus)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    _opera_exspectare(t);
+    t->mores.formarum          = ZEPHYRUM;
+    t->mores.regio.sine_saxis  = FALSUM;
+    per (k = ZEPHYRUM; saxa && k < numerus
+        && t->mores.formarum < TERRENUM_TESSERAE_SAXA_MAXIMA; k++)
+    {
+              SaxiForma* f        = &t->mores.formae[t->mores.formarum];
+        constans Statua* s        = saxa[k];
+                    f32  maximum  = 0.0f;
+                    i32  j;
+
+        si (   !s || !s->positiones || !s->indices || s->indicum < III
+            || s->verticum < III)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < s->verticum; j++)
+        {
+            constans f32* v = &s->positiones[(memoriae_index)j * III];
+                     f32  d = v[ZEPHYRUM] * v[ZEPHYRUM] + v[II] * v[II];
+
+            maximum = d > maximum ? d : maximum;
+        }
+        si (!(maximum > 1.0e-8f))
+        {
+            perge;
+        }
+        f->statua = s;
+        f->radius = (f32)sqrt((f64)maximum);
+        f->matrices  = (StereometriaMatrix*)piscina_allocare(
+            t->piscina, ((memoriae_index)s->nodorum + I)
+                * magnitudo(StereometriaMatrix));
+        f->sphaerae  = statua_sphaerae_partium(s, t->piscina);
+        si (!f->matrices || !f->sphaerae)
+        {
+            perge;
+        }
+        statua_positura(s, -I, 0.0f, f->matrices);
+        t->mores.formarum++;
+    }
+    t->mores.regio.sine_saxis = t->mores.formarum > ZEPHYRUM;
+    redde t->mores.formarum;
+}
+
+vacuum
+terrenum_tesserae_dimissionem_ponere (
+            TerrenumTesserae* t,
+    TerrenumTesseraeDimissio  dimissio,
+                      vacuum* ctx)
+{
+    si (t)
+    {
+        t->dimissio         = dimissio;
+        t->dimissionis_ctx  = ctx;
+    }
+}
+
+i32
+terrenum_tesserae_curare (
+    TerrenumTesserae* t,
+                 f32  x,
+                 f32  z,
+                 i32  struendae)
+{
+    redde terrenum_tesserae_curare_circa(t, x, z, x, z, struendae);
+}
+
+i32
+terrenum_tesserae_curare_circa (
+    TerrenumTesserae* t,
+                 f32  x,
+                 f32  z,
+                 f32  gressus_x,
+                 f32  gressus_z,
+                 i32  struendae)
+{
+    s32 tx;
+    s32 t_z;
+    s32 r;
+    s32 optima_x = ZEPHYRUM;
+    s32 optima_z = ZEPHYRUM;
+    i32 structae = ZEPHYRUM;
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    tx   = terrenum_tesserae_index(x);
+    t_z  = terrenum_tesserae_index(z);
+    r    = (s32)t->radius_picturae;
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        Tessera* q = &t->tesserae[k];
+
+        /* opus graminis pendens: dimissio differtur */
+        si (   q->vivit && !q->gramen_opus
+            && _distantia(q->tx - tx, q->t_z - t_z) > r + I)
+        {
+            _dimittere(t, q);
+        }
+    }
+    si (t->opifices)
+    {
+        s32 g_x = terrenum_tesserae_index(gressus_x);
+        s32 g_z = terrenum_tesserae_index(gressus_z);
+
+        /* finita vivere incipiunt (quaeque statuam novam fert) */
+        structae += _sola_metere(t, tx, t_z, struendae);
+        /* tesserae FENESTRAE GRESSUS in vocatu ipso: persona sine
+         * eis ambulare non potest (initium, saltus longus) */
+        dum (   structae < struendae
+             && _proximam_vacuam(t, g_x, g_z, (s32)t->radius_gressus,
+                tx, t_z, r, &optima_x, &optima_z)
+             && _struere(t, optima_x, optima_z))
+        {
+            structae++;
+        }
+        /* ceterae per ordinem operum, proxima mediae primum */
+        dum (t->numeri.soli_pendentes < t->operum_limes)
+        {
+            i32 modus;
+
+            si (!_proximam_vacuam(t, tx, t_z, r, tx, t_z, r,
+                &optima_x, &optima_z))
+            {
+                frange;
+            }
+            modus = _solum_mittere(t, optima_x, optima_z);
+            si (modus == ZEPHYRUM)
+            {
+                frange;
+            }
+            si (modus == II)
+            {
+                structae++;
+            }
+        }
+    }
+    alioquin
+    {
+        dum (   structae < struendae
+             && _proximam_vacuam(t, tx, t_z, r, tx, t_z, r,
+                &optima_x, &optima_z)
+             && _struere(t, optima_x, optima_z))
+        {
+            structae++;
+        }
+    }
+    /* rupes vestita: una per vocatum. Tessera FENESTRAE GRESSUS
+     * semper (persona sine ea ambulare non potest); ceterae solum cum
+     * nulla tessera soli hoc vocatu structa est (solum prius) */
+    si (t->vestita && t->opifices)
+    {
+        /* per ordinem operum: tot simul quot operarii; finita
+         * metuntur (summum duo: quaeque statuam novam fert) */
+        s32 g_x = terrenum_tesserae_index(gressus_x);
+        s32 g_z = terrenum_tesserae_index(gressus_z);
+
+        dum (t->numeri.pendentes < t->operum_limes)
+        {
+            Tessera* optima = _molem_eligere(t, tx, t_z, g_x, g_z,
+                VERUM);
+
+            si (!optima)
+            {
+                frange;
+            }
+            _molem_mittere(t, optima);
+        }
+        (vacuum)_moles_metere(t, II);
+    }
+    alioquin si (t->vestita)
+    {
+        Tessera* optima = _molem_eligere(t, tx, t_z,
+            terrenum_tesserae_index(gressus_x),
+            terrenum_tesserae_index(gressus_z),
+            structae == ZEPHYRUM);
+
+        si (optima)
+        {
+            _molem_struere(t, optima);
+        }
+    }
+    si (t->gramen_radius > ZEPHYRUM)
+    {
+        _gramen_curare(t, tx, t_z);
+    }
+    _fenestram_curare(t, terrenum_tesserae_index(gressus_x),
+        terrenum_tesserae_index(gressus_z));
+    redde structae;
+}
+
+b32
+terrenum_tesserae_vivit (
+    constans TerrenumTesserae* t,
+                          s32  tx,
+                          s32  t_z)
+{
+    redde t && _invenire(t, tx, t_z) != NIHIL;
+}
+
+b32
+terrenum_tesserae_descensus (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* y)
+{
+    s32 cella_x;
+    s32 cella_z;
+    s32 cx;
+    s32 c_z;
+    f32 h;
+
+    si (!t || !y)
+    {
+        redde FALSUM;
+    }
+    h = terrenum_altitudo(&t->mores.regio, x, z);
+    *y = h < t->mores.regio.aqua
+        - MUNDUS_VADUM ? t->mores.regio.aqua : h;
+    cella_x = (s32)floor((f64)(x / TERRENUM_CELLA));
+    cella_z = (s32)floor((f64)(z / TERRENUM_CELLA));
+    per (c_z = cella_z - I; c_z <= cella_z + I; c_z++)
+    {
+        per (cx = cella_x - I; cx <= cella_x + I; cx++)
+        {
+            TerrenumRes res;
+                    f32 radius;
+                    f32 dx;
+                    f32 d_z;
+
+            si (   !terrenum_res_cellae(&t->mores.regio, cx, c_z, &res)
+                || (   res.genus != TERRENUM_RES_ARBOR
+                    && res.genus != TERRENUM_RES_SAXUM))
+            {
+                perge;
+            }
+            radius  = (res.genus == TERRENUM_RES_ARBOR ? 0.2f : 0.6f)
+                * res.scala + TERRENUM_TESSERAE_DESCENSUS_SPATIUM;
+            dx   = res.x - x;
+            d_z  = res.z - z;
+            si (dx * dx + d_z * d_z < radius * radius)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+MundusSolum*
+terrenum_tesserae_solum (
+    TerrenumTesserae* t)
+{
+    redde t && t->fenestra_valet ? &t->solum : NIHIL;
+}
+
+i32
+terrenum_tesserae_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE
+        && numerus < capacitas; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = q->statua;
+        locatae[numerus].matrices  = q->matrices;
+        locatae[numerus].locatio   = stereometria_identitas();
+        locatae[numerus].sphaerae  = q->sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+b32
+terrenum_tesserae_gramen_ponere (
+         TerrenumTesserae* t,
+     constans GramenMores* mores,
+                      i32  radius)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde FALSUM;
+    }
+    si (   mores && radius > ZEPHYRUM
+        && (   !(mores->densitas >= GRAMEN_DENSITAS_MINIMA)
+            || !(mores->densitas <= GRAMEN_DENSITAS_MAXIMA)
+            || mores->laminae < I
+            || mores->laminae > GRAMEN_LAMINAE_MAXIMAE
+            || !(mores->altitudo > 0.0f)
+            || !(mores->latitudo > 0.0f)))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        si (t->tesserae[k].vivit)
+        {
+            _gramen_dimittere(t, &t->tesserae[k]);
+        }
+    }
+    si (!mores || radius == ZEPHYRUM)
+    {
+        t->gramen_radius = ZEPHYRUM;
+        redde VERUM;
+    }
+    si (radius > t->radius_picturae)
+    {
+        radius = t->radius_picturae;
+    }
+    t->gramen_mores   = *mores;
+    t->gramen_radius  = (s32)radius;
+    redde VERUM;
+}
+
+i32
+terrenum_tesserae_gramen_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE
+        && numerus < capacitas; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit || !q->gramen)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = q->gramen;
+        locatae[numerus].matrices  = q->gramen_matrices;
+        locatae[numerus].locatio   = stereometria_identitas();
+        locatae[numerus].sphaerae  = q->gramen_sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+i32
+terrenum_tesserae_moles_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE
+        && numerus < capacitas; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit || !q->moles)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = q->moles;
+        locatae[numerus].matrices  = q->moles_matrices;
+        locatae[numerus].locatio   = stereometria_identitas();
+        locatae[numerus].sphaerae  = q->moles_sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+i32
+terrenum_tesserae_arbores_ponere (
+                 TerrenumTesserae* t,
+                              i32  genus,
+    constans TerrenumArborisForma* formae,
+                              i32  numerus)
+{
+    i32 accepta = ZEPHYRUM;
+    i32 k;
+
+    si (!t || genus >= ARBORUM_GENERA)
+    {
+        redde ZEPHYRUM;
+    }
+    _opera_exspectare(t);
+    /* bitum generis tollere (ponere, deinde invertere) */
+    t->mores.regio.arbores_omissae |= (i32)I << genus;
+    t->mores.regio.arbores_omissae ^= (i32)I << genus;
+    per (k = ZEPHYRUM; formae && k < numerus
+        && accepta < TERRENUM_TESSERAE_ARBORES_MAXIMAE; k++)
+    {
+              SaxiForma* f = &t->mores.arbores[genus][accepta];
+        constans Statua* s = formae[k].statua;
+                    i32  nota;
+
+        si (   !s || !s->positiones || !s->indices || s->indicum < III
+            || s->verticum < III || !(formae[k].truncus > 0.0f))
+        {
+            perge;
+        }
+        per (nota = ZEPHYRUM; nota < t->formarum_notarum; nota++)
+        {
+            si (t->formae_notae[nota].statua == s)
+            {
+                frange;
+            }
+        }
+        f->statua = s;
+        f->radius = formae[k].truncus;
+        si (nota < t->formarum_notarum)
+        {
+            f->matrices = t->formae_notae[nota].matrices;
+            f->sphaerae = t->formae_notae[nota].sphaerae;
+            accepta++;
+            perge;
+        }
+        f->matrices  = (StereometriaMatrix*)piscina_allocare(
+            t->piscina, ((memoriae_index)s->nodorum + I)
+                * magnitudo(StereometriaMatrix));
+        f->sphaerae  = statua_sphaerae_partium(s, t->piscina);
+        si (!f->matrices || !f->sphaerae)
+        {
+            perge;
+        }
+        statua_positura(s, -I, 0.0f, f->matrices);
+        si (t->formarum_notarum < FORMAE_NOTAE)
+        {
+            t->formae_notae[t->formarum_notarum++] = *f;
+        }
+        accepta++;
+    }
+    t->mores.arborum[genus]         = accepta;
+    t->mores.arborum_gradus[genus]  = I;
+    si (accepta > ZEPHYRUM)
+    {
+        t->mores.regio.arbores_omissae |= (i32)I << genus;
+    }
+    redde accepta;
+}
+
+b32
+terrenum_tesserae_arborum_gradus_ponere (
+    TerrenumTesserae* t,
+                 i32  genus,
+                 i32  gradus)
+{
+    si (   !t || genus >= ARBORUM_GENERA || gradus < I
+        || t->mores.arborum[genus]          == ZEPHYRUM
+        || t->mores.arborum[genus] % gradus != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    _opera_exspectare(t);
+    t->mores.arborum_gradus[genus] = gradus;
+    redde VERUM;
+}
+
+i32
+terrenum_tesserae_arbores_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+    i32 j;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit || !q->arbores)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < q->arborum && numerus < capacitas; j++)
+        {
+            i32 forma = q->arbores[j].forma;
+
+            constans SaxiForma* f = &t->mores.arbores
+                [forma / TERRENUM_TESSERAE_ARBORES_MAXIMAE]
+                [forma % TERRENUM_TESSERAE_ARBORES_MAXIMAE];
+
+            locatae[numerus].statua    = f->statua;
+            locatae[numerus].matrices  = f->matrices;
+            locatae[numerus].locatio   = q->arbores[j].locatio;
+            locatae[numerus].sphaerae  = f->sphaerae;
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+i32
+terrenum_tesserae_saxa_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+    i32 j;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+    {
+        constans Tessera* q = &t->tesserae[k];
+
+        si (!q->vivit || !q->saxa)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < q->saxorum && numerus < capacitas; j++)
+        {
+            constans SaxiForma* f = &t->mores.formae[q->saxa[j].forma];
+
+            locatae[numerus].statua    = f->statua;
+            locatae[numerus].matrices  = f->matrices;
+            locatae[numerus].locatio   = q->saxa[j].locatio;
+            locatae[numerus].sphaerae  = f->sphaerae;
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+Statua*
+terrenum_tesserae_locus_vacuus (
+    TerrenumTesserae* t)
+{
+         Statua* s;
+    StatuaNodus* nodus;
+
+    si (!t)
+    {
+        redde NIHIL;
+    }
+    si (t->vacuus)
+    {
+        redde t->vacuus;
+    }
+    s     = (Statua*)piscina_allocare(t->piscina, magnitudo(Statua));
+    nodus = (StatuaNodus*)piscina_allocare(t->piscina,
+        magnitudo(StatuaNodus));
+    si (!s || !nodus)
+    {
+        redde NIHIL;
+    }
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    memset(nodus, ZEPHYRUM, magnitudo(*nodus));
+    nodus->parens      = -I;
+    nodus->rete        = -I;
+    nodus->rotatio.w   = 1.0f;
+    nodus->scala.x     = 1.0f;
+    nodus->scala.y     = 1.0f;
+    nodus->scala.z     = 1.0f;
+    s->nodi            = nodus;
+    s->nodorum         = I;
+    s->unitates_mundi  = VERUM;
+    si (!statua_finire(s, t->piscina))
+    {
+        redde NIHIL;
+    }
+    t->vacuus = s;
+    redde s;
+}
+
+vacuum
+terrenum_tesserae_numeri (
+    constans TerrenumTesserae* t,
+       TerrenumTesseraeNumeri* numeri)
+{
+    si (t && numeri)
+    {
+        *numeri = t->numeri;
+    }
+}

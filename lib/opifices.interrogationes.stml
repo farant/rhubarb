@@ -1,0 +1,47 @@
+<interrogationes unitas="opifices">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a slow computation on another thread?
+    <responsum symbolum="opifices_creare opifices_mittere opifices_status opifices_metere OpificisOpus" via="lib/terrenum_tesserae.c">Write
+      the work as a function of type OpificisOpus: it reads a copy of
+      its input, allocates its result in the arena it is given, and
+      returns it. Make a queue with opifices_creare(-1, piscina),
+      submit with opifices_mittere(o, opus, &amp;ingressus,
+      sizeof ingressus, arena_size), which returns a ticket. Each
+      frame ask opifices_status(o, ticket); when it is
+      OPIFICIS_PARATUM call opifices_metere to receive the result and
+      its arena, which is now yours to destroy. Threads are started
+      only here: the house rule is that nothing else starts one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the job's input copied, and why does each job get its own arena?
+    <responsum symbolum="opifices_mittere opifices_metere">So that no
+      memory is ever shared between two threads. The job sees only a
+      private copy of its input and an arena nobody else holds; the
+      caller sees the result only after the job has finished, when
+      ownership of the arena moves to it in opifices_metere. There is
+      nothing to lock in the caller's code. The input must not hold
+      pointers to memory that changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test code that uses the job queue without threads?
+    <responsum symbolum="opifices_creare">opifices_creare(0, piscina)
+      makes a queue with no threads: opifices_mittere runs the job
+      before it returns. Assert that 0 workers and N workers give the
+      same bytes. ./tools/fila_sanitare.sh SUITE.c builds a suite
+      under the thread sanitizer on Mac and Linux and fails on any
+      data race it sees.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I cancel a job I no longer need?
+    <responsum symbolum="opifices_abicere opificis_abruptum">opifices_abicere(o,
+      ticket). A job that has not started never runs; a running job
+      finishes (or stops early if it polls opificis_abruptum on its
+      context) and its result is thrown away. The ticket is unknown
+      from then on.</responsum>
+  </interrogatio>
+
+</interrogationes>

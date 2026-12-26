@@ -4,13 +4,18 @@
 includere "triangulum.umbrator"
 
 truncus Tonus : propria {
-    f4 expositio;
+    f4 expositio;   /* x expositio, y umbra marginum (0 nulla) */
 }
 
 pixelum f4 pixela (Vertex v)
 {
     f3 x = lege_gradu(imago, proximus, v.uv, 0.0).rgb
         * propria.expositio.x;
+    /* umbra marginum: 0 in medio, 1 in angulis; lux ipsa minuitur */
+    f2  e = (v.uv - 0.5) * 1.4142135;
+    f32 r = scalare(e, e);
+
+    x = x * (1.0 - propria.expositio.y * r * (0.4 + 0.6 * r));
 
     x = satura((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14));
     x = misce(x * 12.92,

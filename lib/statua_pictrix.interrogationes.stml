@@ -105,4 +105,38 @@
       shafts.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a material shiny or metallic in the graphics card renderer?
+    <responsum symbolum="StatuaMateria statua_structor_materiam_polire StatuaPictrixLux" via="project-specs/materiae-spec.md">Set
+      StatuaMateria.nitor (0 matte .. 1 mirror; it is 1 minus the
+      roughness of a GLB file) and StatuaMateria.metallum (0 .. 1).
+      A zeroed material is matte and not metal. GLB files bring
+      their roughnessFactor and metallicFactor with them; for a model
+      built in code call statua_structor_materiam_polire. The
+      strength of the highlights for the whole picture is
+      StatuaPictrixLux.nitor (1 by default, 0 gives the picture from
+      before physical materials). In the walker the n key switches
+      it. There are no relief or roughness maps yet, and the CPU
+      dither renderer ignores both fields.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a material a relief (normal) map or a roughness map?
+    <responsum symbolum="StatuaMateria statua_structor_tabulam_normalium statua_structor_tabulam_physicam StatuaPictrixLux" via="project-specs/materiae-spec.md">Set
+      StatuaMateria.tabula_normalium or tabula_physica to the texture
+      index PLUS ONE (0 means none). The normal map is tangent
+      space with green pointing up the image, as in GLB files;
+      vis_normalium scales the tilt. The physical map carries
+      roughness in green, metal in blue and occlusion in red; green
+      is multiplied by the material roughness (1 - nitor) and blue
+      by metallum, so a material with metallum 0 never turns to
+      metal. obscuratio (0 .. 1) says how much red dims the fill
+      light. GLB files bring normalTexture and
+      metallicRoughnessTexture with them; for a model built in code
+      call statua_structor_tabulam_normalium and
+      statua_structor_tabulam_physicam. The model needs texture
+      coordinates but no tangents. StatuaPictrixLux.sine_tabulis
+      switches all maps off; in the walker the m key does.</responsum>
+  </interrogatio>
+
 </interrogationes>

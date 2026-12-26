@@ -1,0 +1,6 @@
+<mundus titulus="winter birch wood" latus="96" tumuli="2.4" semen="5" tempus="3">
+  <vacuum x="0" z="0" radius="5"/>
+  <sparsio genitor="betula" numerus="90" formae="16" x="0" z="0"
+           radius="44" spatium="5" semen="11" obstaculum="0.35"
+           forma="1"/>
+</mundus>

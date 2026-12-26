@@ -1,0 +1,14 @@
+<interrogationes unitas="stamen">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is stamen for, and may I start a thread with it?
+    <responsum symbolum="stamen_incipere stamen_sera_creare stamen_signum_creare stamen_nuclei" via="lib/opifices.c">stamen
+      is the platform layer for threads: start and join a thread, a
+      lock, a condition signal, and the core count, on pthreads (Mac,
+      Linux) and Win32. It exists for the job queue opifices. The
+      house rule is that application code does not use it directly:
+      submit a job to opifices instead. Tests may use it to exercise
+      thread behaviour.</responsum>
+  </interrogatio>
+
+</interrogationes>

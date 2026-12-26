@@ -1,0 +1,15 @@
+<interrogationes unitas="terrenum_statua">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I walk on generated terrain in the world?
+    <responsum symbolum="terrenum_statuam_struere terrenum_statuae_nodi_titulus" via="tools/terrenum.c">terrenum_statuam_struere(&amp;regio,
+      x0, z0, latus, passus, piscina) builds a square of the region
+      as one Statua whose nodes are tagged walkable, water and solid,
+      like a hand-made level, so mundus_solum_struere makes the walk
+      table from it unchanged. bin/terrenum -condere VOLUMEN writes
+      it into a world file as a level; bin/ambulator -volumen VOLUMEN
+      then walks it. The whole region is one static model: no chunks
+      yet.</responsum>
+  </interrogatio>
+
+</interrogationes>

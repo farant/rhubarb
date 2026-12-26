@@ -185,6 +185,7 @@ hic_manens constans character* constans SANAE[] = {
     "f4 a = lege(tex, cap, v2);",
     "f4 a = lege_gradu(tex, cap, v2, 0);",
     "f4 a = lege_gradu(tex, cap, v2, x);",
+    "f4 a = lege_derivatis(tex, cap, v2, v4);",
     "f4 a = onera(tex, w2);",
     "f32 a = onera(tex, w2).r;",
     "f3 a = misce(v3, v3, x);",
@@ -458,6 +459,9 @@ hic_manens constans Prava PRAVAE[] = {
     PRAVA(
         "f4 a = lege_gradu(tex, cap, v2, n);", ARGUMENTUM_TYPUS,
         "n)"),
+    PRAVA(
+        "f4 a = lege_derivatis(tex, cap, v2, v2);", ARGUMENTUM_TYPUS,
+        "v2)"),
     PRAVA("f4 a = onera(tex, v2);", ARGUMENTUM_TYPUS, "v2"),
     PRAVA(
         "f4 a = onera(cap, w2);", ARGUMENTUM_TYPUS, "cap"),
@@ -1630,8 +1634,8 @@ _tabulas_probare (
     CREDO_VERUM(strcmp(umbrator_culpa_titulus(
         (i32)UMBRATOR_CULPA_REDDE_DEEST), "redde-deest") == ZEPHYRUM);
 
-    CREDO_GRADUS("insitae: XX, quaeque cum scriptura utraque");
-    CREDO_AEQUALIS_I32(UMBRATOR_INSITAE_NUMERUS, XX);
+    CREDO_GRADUS("insitae: XXIII, quaeque cum scriptura utraque");
+    CREDO_AEQUALIS_I32(UMBRATOR_INSITAE_NUMERUS, XXIII);
     per (k = ZEPHYRUM; k < UMBRATOR_INSITAE_NUMERUS; k++)
     {
         constans UmbratorInsita* f       = &UMBRATOR_INSITAE[k];

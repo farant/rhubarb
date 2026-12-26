@@ -1,0 +1,697 @@
+# terrenum worklog
+
+## 2026-12-19 - round 1 (first sketch)
+
+Spec: project-specs/terrenum-spec.md. Sketch of step 1, uncommitted.
+
+Height = broad shape (3 octaves, wavelength 150) + hills (4 octaves,
+wavelength 44, weaker in lowland) + ridges in highland + terraces
+(step 3 units) where a mask noise wants them. Water at -2. Forest
+mask from noise, slope, height above water, tree line. One thing per
+2.5-unit cell at most.
+
+Pictures: `bin/terrenum -semen N -imago build/terrenum/r1_semenN.png`
+for seeds 1 to 4 (256 units, 1024 pixels, so 4 pixels per unit; grid
+lines are 32-unit chunks, contour lines every 2 units).
+Numbers printed: seed 1 heights -5.9 .. 17.4, water 32%, 1568 trees,
+148 rocks; seed 2 -6.9 .. 22.2, 23%, 1534, 288; seed 3 water 40%;
+seed 4 water 24%.
+
+My own read before Fran's: too much water; land is smooth blobs with
+no places; terraces show as dark bands on hills only.
+
+Trap hit: a struct member named `magnitudo` (macro for sizeof).
+
+No tests yet. Not run on the Mac (word check, formatter, examen).
+
+## 2026-12-19 - three-quarter views
+
+Fran: "that looks good! can you also give me three quarterr kind of
+birds eye views with a character for scale". Added `-obliquus` to
+the tool: an orthographic oblique picture-maker (own triangle fill
+with a depth table, flat faces, 1-unit ground faces by default).
+Pictures, seed 2: build/terrenum/r1_obl_lata.png (-cx 128 -cz 128
+-spatium 300), r1_obl_media.png (-cx 175 -cz 95 -spatium 110),
+r1_obl_prope.png (-cx 112 -cz 122 -spatium 44), all -pixela 1600.
+
+Seen in them: terrace risers are about 2 to 3 units, taller than the
+figure, and run as long parallel bands; trees are 3.5 to 6 units;
+forest floor is closed (no room to walk between many trees).
+
+Fran also proposed biomes as a switch, with micro-biomes inside a
+region: spec T8 and sequence step 2.
+
+## 2026-12-19 - round 2: recipes, a second biome, micro-biomes
+
+Fran: "lets set up recipes and try a second biome".
+
+`TerrenumFormula` (recipe) now holds every layer's numbers, the tree
+kind, reed and rock amounts and the seven ground and water colours.
+`TerrenumRegio` = seed + biome (`plaga`) + water level + main recipe
++ one micro-biome (`minor`: its own recipe, a noise mask with a
+wavelength and a threshold). `terrenum_regio(semen, plaga)` is the
+switch. Heights and colours are mixed by the mask weight; things
+come from whichever recipe is stronger (weight > 0.5).
+
+Biomes: `pinetum` (round 1's terrain, unchanged numbers) with micro
+`pratum` (meadow: gentle, no terraces, almost no trees, lighter
+grass); `palus` (marsh: nearly flat, water at -0.3, broadleaf trees
+sparse, reeds on shores and in shallows, mud and olive colours) with
+micro `tumulus` (dry island raised 2.4 units, dense trees).
+
+Tuned once by eye: marsh first had 9% water and island rims so steep
+they drew as rock; shape bias 0.10 -> -0.06 (33% water), island
+height 3.2 -> 2.4, micro-biome edge ramp 0.14 -> 0.30 (both biomes).
+
+Pictures (seed 2): build/terrenum/r2_palus2.png, r2_pinetum2.png,
+r2_palus2_obl_media.png (-cx 150 -cz 150 -spatium 120),
+r2_palus2_obl_prope.png (-cx 158 -cz 160 -spatium 44). Tool flags
+new: -plaga, -sine-minore, -stratum minor.
+
+Seen: the switch holds for these two; a new biome was numbers plus
+two new drawn things (broadleaf tree, reeds). Marsh islands are all
+the same kind of blob; reeds are uniform; the pine meadow reads
+only as a colour change plus missing trees. Scale figures are also
+placed in shallow water (they stand on the bed).
+
+Known shortcut: `terrenum_colores` treats the colour struct as an
+array of 21 floats.
+
+## 2026-12-19 - round 3: several micro-biomes per region
+
+Fran: "lets try several micro-biomes per region".
+
+`TerrenumRegio.minores[]` (up to 4): each has a name, a recipe, its
+own noise mask (wavelength, threshold) and a height window measured
+on the MAIN recipe's ground above water (`supra`, `infra`), so a bog
+only forms in lowland and a boulder field only on high ground.
+Heights and colours blend through the list in order (a later entry
+covers an earlier one by its mask weight); things come from the
+recipe with the largest effective weight. `terrenum_pondera` gives
+those weights. Recipe gained tree scale, rock scale, reed band
+width, flowers.
+
+Pine highland: `lucus` (old grove: trees 1.7x, dense, dark floor;
+1 to 9 above water), `pratum` (meadow with flowers; 0.8 to 10),
+`saxetum` (boulder field, rough ground, rocks 1.8x; above 7),
+`uligo` (bog pocket sunk 2.6 units: a reed-ringed pond; 0.3 to 3.5).
+Marsh: `harundinetum` (dense reed bed in broad shallows), `stagnum`
+(open deeper pool, no reeds; only where the marsh is already low),
+`tumulus` (wooded island).
+
+Tuned twice by eye: first thresholds gave 13 to 15% total coverage
+(the height windows cut most of each mask), lowered to about a
+third: seed 2 pine highland main 67%, grove 6%, meadow 11%, boulder
+field 10%, bog 7%; marsh main 64%, reed bed 14%, pool 12%, island
+10%. Boulder fields were a solid sheet of overlapping rocks: flat-
+ground rock chance 0.22 -> 0.11, scale 2.2 -> 1.8.
+
+Pictures (seed 2): build/terrenum/r3_pinetum2.png,
+r3_pinetum2_minor.png (mask map), r3_pinetum2_obl_media.png
+(-cx 105 -cz 62 -spatium 130), r3_pinetum2_obl_prope.png (-cx 104
+-cz 50 -spatium 50), r3_palus2.png, r3_palus2_obl_media.png
+(-cx 128 -cz 128 -spatium 150). Only seed 2 was looked at.
+
+Seen: the list holds; a micro-biome is a recipe that starts as a
+copy of its biome's and changes a few lines. The height window is
+what makes one read as a place. Order matters where masks overlap
+and nothing decides it but list position. Tool now prints coverage
+per micro-biome.
+
+Cost: every height query evaluates the main recipe plus each
+overlapping micro-biome, and the masks. The 1024-pixel top-down
+picture takes noticeably longer than round 1 (not timed).
+
+## 2026-12-19 - a region as a level in the walker
+
+Fran: "maybe next step can be getting that into the engine as
+something the player can navigate".
+
+Found by reading mundus_latus.h / mundus_solum.h: a level is ONE
+Statua read from the world file (first entry of kind LOCUS), and the
+walk table is built from that Statua's tagged nodes. So a region can
+go in with no engine change: build the region as a Statua.
+
+lib/terrenum_statua.c (new): `terrenum_statuam_struere` makes one
+Statua of a square of the region: node `solum` (walkable; ground in
+flat faces, 1 unit, with a top-down colour texture at 2 texels per
+unit), `aqua` (water; one plane at water level), `trunci` and `saxa`
+(solid), `ornatus` (crowns, reeds, flowers; no tag). Things are the
+picture tool's simple shapes (cones, boxes), not plastica props.
+Every triangle's winding is fixed against an inside point so the
+outward face is the front. One material per kind (12).
+`terrenum_color_soli` added to the library (the tool keeps its own
+copy of the same ramp).
+
+`bin/terrenum -condere VOLUMEN [-titulus T] -semen N -plaga P`
+writes it as a LOCUS entry, re-reads the GLB and builds the walk
+table as the engine will, and prints the counts.
+
+Seed 2, pine highland, 256 units: 165,856 triangles, GLB 18 MB,
+walk table 1024 x 1024 with 67% walkable, built in about 1.3 s.
+World file build/terrenum/mundus.volumen = that level + mushroom +
+four of Fran's character models (local only).
+
+Run on Windows: `bin/ambulator -volumen build/terrenum/mundus.volumen
+-fenestra -machina -liber`. Keys sent by script
+(build/terrenum/ambulare.ps1): character walked from 130,126 to
+108,106. 1771 frames, mean frame 12.56 ms (vsync), GPU time mean
+2.72 ms of which shadows 1.89; 0 warnings, 0 errors. Pictures
+build/terrenum/amb1.png, amb_a..d.png.
+
+Seen: lit, shadowed, fogged ground reads well; character scale next
+to trees is fine. In amb_b the eye is inside a tree crown (the old
+"trees block the camera" item). The single shadow map still looked
+acceptable near the character; not examined far away.
+
+Not looked at: the marsh as a level; the fixed (CPU) view on a level
+this size; whether terrace risers stop the character (the walk
+table's step rule allows 0.75 up per 0.25-unit cell, so probably
+nothing on this terrain is too steep to climb); the Mac.
+
+## 2026-12-19 - tests, house checks, first commit
+
+probationes/probatio_terrenum.c (new): properties, not seed values
+(the numbers are still moving): purity, biomes, continuity along a
+line, micro-biome weights sum to 1, things inside their cell and
+above water, colour range, and the region as a Statua whose walk
+table has walkable, water and solid cells.
+
+Plants on Windows (7): 6 red - triangle winding fix disabled,
+micro-biome weights not reduced, thing outside its cell, hard
+switch between recipes instead of a blend, things under water,
+marsh biome never selected. NOT CAUGHT: half of the water plane
+missing (the test only asks for more than 1000 water cells).
+
+Mac word check flagged 19 new words (dz, iz, cz, nz, ...): the
+x-axis short names are in the old tolerated list, the z-axis ones
+are not. Renamed to d_z, i_z, c_z, n_z and so on rather than widen
+the list. Formatter: a wide type in a declaration group pushes the
+aligned initialisers past column 72 ("columnae-binae"); cure is to
+put the wide declaration after a blank line.
+
+## 2026-12-19 - endless ground: chunks around the player
+
+Fran: "would it be worth trying to have 'infinite terrain' from a
+seed? i wonder if that would be helpful for our chunk stuff soon";
+then "yes, that sounds great" to: endless ground in chunks around the
+player, in the walker.
+
+lib/terrenum_tesserae.c (new): a store of chunks (32 units, integer
+key). `curare(x, z, n)` drops chunks beyond draw radius + 1 and
+builds at most n missing ones, nearest first. Each chunk has its own
+arena, its Statua (from terrenum_statuam_struere) and its part of the
+walk table. The walk WINDOW (3 x 3 chunks) is one MundusSolum
+rewritten in place when the player enters another chunk and all nine
+are alive - so mundus_gradi and the camera collision are unchanged.
+A drop hook lets the caller release card objects before the memory
+goes. Knows nothing about the card.
+
+How it got into the walker without rewriting the latus:
+`mundus_latus_locum_dare(m, statua, solum, x, z)` - the latus takes
+a level handed in from memory and stops reading the volume's level.
+The tool hands it an EMPTY Statua and the walk window, and in the
+card scene replaces locatae[0] with the live chunks. Fixed view and
+the CPU painter see only the empty Statua (character on nothing).
+
+Which chunk owns a tree: the one its foot stands in (half-open
+square); the crown may overhang. The old rule (3 units inside the
+square) would have left bare strips along every chunk edge.
+
+Build time per chunk on the Alienware, measured between frames:
+18.6 ms -> 13.2 ms (walk table from the drawn face's corner heights
+instead of asking the generator at each of 16,384 cells) -> 5.0 ms,
+worst 8 (ground texture takes height and slope from the face too;
+the generator is asked once per texel for recipe colours instead of
+about seven times). Consequence: ground colour by slope is now per
+drawn triangle, and walk height is the drawn face, not the
+generator's curve.
+
+Runs (Windows, seed 2, radius 4 = 81 chunks, about 170 parts drawn):
+card time 2.4 - 2.6 ms a frame, 0 warnings, 0 errors, no leaked card
+objects reported at exit; one run dropped 10 chunks. The scripted
+walker gets stuck on trees, so no run travelled more than about 50
+units; long travel is covered by the unit test (a jump of 1000 units
+drops every chunk and rebuilds).
+
+Not done: chunk versions and editing (rule 9), culling whole chunks,
+chunks appear at the draw edge with no fade, floats far from the
+origin, start position is fixed at (128, 128).
+
+## 2026-12-22 - cliff bands (rupes)
+
+Fran: "maybe we should just focus on cliff bands as a capability
+that will be useful whatever we try to do next"; then "could we aim
+for at least some cliffs that are about 4-5 the height of these
+ones".
+
+What a band is: a separate noise field per kind (`TerrenumRupes` in
+the formula, `TERRENUM_RUPIUM_GENERA` = 2 kinds). Where the field
+crosses its threshold the ground rises by `altitudo`; distance to the
+threshold line is field value over gradient length, so the wall has a
+fixed width in world units whatever the field's slope. A second,
+slower field fades the band in and out along its length: where it
+fades, the wall becomes a ramp, which is how you get up without
+climbing. `ordines` stacks several thresholds `intervallum` apart.
+
+Two kinds in the pine biome. Low: 6 units, 2 bands, thresholds 0.22
+apart (wide plateaus between). Tall: three 9-unit steps with
+thresholds only 0.02 apart, so the ledges are narrow and here and
+there pinch out into one wall of up to 27 units. A first version
+with ONE 27-unit step read as a blank wall in pictures; three steps
+give ledges to rest on and a shape to read. The marsh biome has none.
+All the numbers are mine, not Fran's.
+
+Hard step, on purpose. `TERRENUM_RUPIS_LATITUDO` is 0.1, far less
+than a one-unit ground face, so each wall is one face wide. With a
+wall width of 1.2 the wall spread over two faces and drew as long
+thin slivers alternating in direction. The price: the wall is a
+staircase in plan (it follows the grid), which in practice reads like
+jointed granite.
+
+Shared diagonal rule: `terrenum_faciei_diagonalis` picks the diagonal
+whose two ends differ least in height, and `terrenum_faciei_altitudo`
+gives height and slope of the drawn face from the same rule. The
+ground model, the ground texture and the walk table all call them, so
+what is drawn, what is coloured and what is stood on agree.
+
+Rock faces in the model: each triangle whose slope is at least
+`TERRENUM_RUPIS_CLIVUS` (1.6) goes to a separate pile (material 12)
+instead of the ground pile. `terrenum_statuam_rupis_struere` takes an
+optional `TerrenumRupesMateria` (colour, normal and physical maps,
+tile size, scale-mix ratio) and makes that material a projected one,
+the same path as the volume outcrop. Without it the pile has one flat
+colour. Dead end: averaging vertex normals across a wall did nothing
+on screen, because the lit shader takes the face normal from screen
+derivatives; removed.
+
+Walk table: a cell is climbable where the drawn face's slope is at
+least the same limit (`MundusSolum.scandibilia`), so the existing
+wall query and the climbing controls work on terrain cliffs with no
+change to the world library.
+
+Trees, rocks and flowers are refused where `terrenum_clivus` is at
+least 0.75 of the limit.
+
+Measured on the Alienware (seed 7, 121 chunks): chunk build 11.7 -
+12.9 ms average, 23 - 24 ms worst, up from 5 ms average before
+cliffs. Not looked into yet; the granite textures are copied by
+pointer, so the suspect is the extra generator work (two more noise
+fields, each sampled three times per height).
+
+Tests: probatio_terrenum sections "rupes" and "statuam rupis";
+probatio_terrenum_tesserae section "rupes".
+
+Not done: overhangs (it is still a height field); ledges are only
+what the three steps give; no weathering weights and no snow on
+terrain cliffs; a cliff can run into a lake; cliffs were not climbed
+in play by me; every cliff chunk's model carries the same three
+texture pointers and the renderer uploads them per chunk (no shared
+texture between chunks); the CPU picture tool draws the faces in one
+flat colour.
+
+## 2026-12-22 (late) - granite boulders for the placeholder rocks
+
+Fran: "lets go ahead with granite boulders and threading". The
+terrain's rocks were a hand-made diamond inside each chunk's ground
+model. Now the chunk store takes a small set of boulder models
+(`terrenum_tesserae_saxa_ponere`, at most 16) and places one per
+terrain rock as an INSTANCE: which form, the turn and the size come
+from a hash of the rock's cell and the region seed, so the same rock
+is always the same boulder. `TerrenumRegio.sine_saxis` tells the
+ground builder to leave the diamonds out (the store sets it on its
+own copy of the region). `terrenum_tesserae_saxa_locatas` lists them
+for the renderer; the same model drawn many times is one draw call
+per part there.
+
+Walk table: the placed boulder's triangles go through the same
+projection as the cliff cladding (`_triangulum_in_gressum`, split
+out of `_molem_in_gressum`): tops are walkable, sides climbable. A
+boulder's footprint can cross a chunk edge, so each chunk projects
+the rocks of the neighbouring cells too (the existing one-cell
+margin, 2.5 units; largest boulder radius about 2.7 with the centre
+at least 0.37 inside its cell).
+
+Walker: 8 forms from the `saxum` generator at startup, roundness
+0.25 .. 0.6, 6 .. 12 faces, 256-pixel atlas each. Measured on
+Windows /O2: 12 forms took 2.6 s at 128 pixels and 7.9 s at 256; the
+128 atlas showed texels the size of a hand on a 4-unit boulder, so
+256 and 8 forms. Nearly all of the time is baking the atlas from the
+3D mineral field. This is a job for the worker queue.
+
+Not done: the picture tool still draws diamonds (it uses the ground
+builder directly); cannon landing still treats a rock as a disk;
+boulders ignore slope (one height at the centre, sunk 12% of the
+radius); size ignores what stands next to it (a boulder can overlap
+a tree).
+
+## 2026-12-22 (night) - generated birches in the terrain; broad-leaf share and tree age
+
+Fran: "pretty soon we might switch out the the trees we have with our
+birch trees"; "we can add the share of broad leaf settings, whatever
+you think would be most naturalistic / realistic for biomes. i guess
+including younger / older trees as well".
+
+Terrain (lib/terrenum.c): three new formula fields. `pars_latarum` is
+the share of trees that are broad-leaf where the biome's tree is the
+pine; it is multiplied by a slow noise field (wavelength
+`unda_latarum`, 55) so birches stand in groups, and raised at the
+forest edge (low forest density), since birch is a pioneer of open
+ground. `aetas_arborum` is the mean age 0..1; a tree's age is that
+plus a slow "cohort" field (neighbours are of similar age) plus a
+per-tree draw. Numbers (mine): pine forest 0.18 share / 0.5 age;
+meadow 0.75 / 0.3 (sparse, young, mostly birch); old grove 0.04 /
+0.85; the others inherit the pine forest's. TerrenumRes carries
+`aetas`. This changes which KIND of tree stands in a cell for an
+existing seed; it does not move, add or remove any tree.
+
+Ground model: `TerrenumRegio.arbores_omissae` is a bit per tree kind
+the ground model leaves out (the chunk store places those itself).
+
+Chunk store: `terrenum_tesserae_arbores_ponere(t, kind, forms, n)`,
+forms ordered young to old; a tree picks its form from its age with
+one neighbouring form allowed by its hash, a turn and a scale 0.88 ..
+1.12, all from the cell and the region seed. Trunk solid in the walk
+table with the form's trunk radius. `terrenum_tesserae_arbores_locatas`
+lists them for drawing.
+
+Walker: ten birches from the generator at startup (height 5 .. 15.5,
+trunk radius 0.10 .. 0.42, every fourth with two or three stems),
+summer leaves. Ten forms take 5 ms to generate. Frame time unchanged
+in two unattended runs (about 4 ms machine time, 768 parts in 283 draw
+calls with a stand in view).
+
+Tests: probatio_terrenum section "latas", probatio_terrenum_tesserae
+section "arbores". Nine planted breakages: seven caught at once; a
+trunk of radius 0 and trees of neighbouring chunks listed twice got
+through until the tests checked a neighbouring solid cell and the
+exact tree count.
+
+Not done: the cone pines are still cones; the picture tool draws the
+old cone for a broad-leaf tree; season is fixed at summer; a tree does
+not know the slope or a neighbouring boulder; the cannon's landing
+query still uses a 0.2 trunk.
+
+## 2026-12-22 (night) - sugar maples in the endless terrain
+
+Fran: "great! yes, we can put maple in terrain whenever its ready".
+
+Terrain: a third tree kind `TERRENUM_ARBOR_ACER` and
+`TERRENUM_ARBORES_NUMERUS`. `TerrenumFormula.pars_acerum` is the share
+of BROAD-LEAF trees that are maples. A maple replaces a birch, never a
+pine: the number of broad-leaf trees and of trees does not change.
+The share is multiplied by local forest density (maple tolerates
+shade and holds the interior; birch keeps the edges) and by its own
+slow noise field (wave 70), so maples stand in groups. Numbers, mine:
+pine upland 0.5, open ground 0.2, old grove 0.92 with its broad-leaf
+share raised 0.04 -> 0.22, marsh 0 (sugar maple does not grow on wet
+ground).
+
+`TerrenumRes.apertura` (0 dense forest .. 1 open) is new for every
+tree: one minus the smoothed forest density at the spot.
+
+Chunk store: `terrenum_tesserae_arborum_gradus_ponere` splits a
+kind's forms into openness rows (forest first); the row comes from
+`apertura` with a small per-cell draw, the form within the row from
+age as before. `arbores_ponere` resets a kind to one row. The
+per-chunk tree list was only allocated when pine or birch had forms
+(found because no maple was placed in the first test run): now any
+kind.
+
+Walker: 16 maples at start (8 ages x forest / open-grown), trunk
+radius from `genitor_acer_mensurae`; 15 ms. Summer leaves only.
+
+The ground model's placeholder and the picture tool draw a maple as
+the old broad-leaf cone when no forms are set.
+
+Eight planted breakages on Windows, all caught. Not done: per-tree
+autumn colour (season is fixed), maples ignore slope and soil, the
+picture tool does not show the real trees.
+
+## 2026-12-22 (late night) - red spruce and white pine replace the cone pines
+
+Fran: "great! lets go ahead with red spruce and eastern white pine"
+(earlier: "maybe for conifer we could try red spruce and eastern
+white pine").
+
+Terrain: fourth tree kind `TERRENUM_ARBOR_PICEA` (red spruce);
+`TERRENUM_ARBOR_PINUS` now means eastern white pine. Macro
+`TERRENUM_ARBOR_EST_LATA` (birch or maple) replaces the old
+"not PINUS" test in the ground model, the picture tool and the tests.
+`TerrenumFormula.pars_piceae` is the share of CONIFERS that are
+spruce. A spruce replaces a pine, never a broad-leaf tree; tree
+counts do not change. The share rises with forest density and with
+height above the water (spruce holds cool high ground and dense
+stands; white pine the low, open, drier ground) and is multiplied by
+its own slow noise field (wave 90). Numbers, mine: pine upland 0.6,
+open ground 0.25, old grove 0.85.
+
+Walker: `_coniferas_parare` builds 16 forms of each (8 ages x forest
+/ open-grown) from lib/genitor_conifera.c at start: spruce 12 ms,
+pine 18 ms. With every tree kind generated the ground model no longer
+draws any placeholder tree in the walker. Renderer time per frame at
+the usual spot 4.13 ms (was about 4.1 with cones); 2559 parts in 363
+draws.
+
+Four planted breakages on Windows, all caught. Not done: the 2D
+picture tool still draws cones; trees ignore slope; no per-tree
+season.
+
+2026-12-23 - invisible boulders on crowded ground (Fran: "on mountain
+tops where there are a lot of boulders sometimes some of them become
+invisible"). Cause: the WALKER's draw list took at most 2048 boulders
+a frame (SAXA_LOCATA_MAXIMA); with 121 live chunks four of five spots
+measured near seed 7's mountain hit 2048 exactly. Dropped boulders
+were still in the walk table, hence solid but unseen. Cap raised to
+16384; measured 2064 - 2281 at the same spots. The store's own cap
+(256 a chunk) was NOT hit; a new counter, TerrenumTesseraeNumeri
+.saxa_omissa, says when it is, and the walker's exit report prints
+both ("index picturae: ..."). No test plants the per-chunk overflow.
+
+## 2026-12-23 — grass in the chunk store
+
+terrenum_tesserae_gramen_ponere / _gramen_locatas: a chunk's grass is
+a THIRD model (after ground and clad rock), in an arena of its own so
+it can be dropped while the chunk lives. One grass chunk is built per
+update, nearest the centre first; grass is dropped when its chunk is
+more than radius + 1 chunks from the centre (same one-ring slack as
+ground chunks, so walking back and forth across a chunk edge does not
+rebuild). Details and measurements: lib/gramen.worklog.md.
+
+## 2026-12-23 - seasons in the walker, step 1
+
+Fran: seasons "on a configurable cycle ... a "fade to black" or
+something right before sunrise and then the whole world switches to
+the new season like stardew valley"; "reconfigure X to be a next season
+button instead of switching to dithered mode"; lunge: "probably b is
+more logical"; on the design: "yes, that sounds great".
+
+- All in `tools/ambulator.c` (no library holds the season yet):
+  `tempus_anni` 0 spring .. 3 winter. Tree shapes for all four seasons
+  are generated at start (58 shapes x 4) and kept per season and kind;
+  a switch hands the season's set to the chunk store
+  (`_arbores_temporis_ponere`). Chunks hold trees by shape index, so
+  standing trees change at once; counts per kind must match across
+  seasons.
+- Winter: scene snow 1.0 (unless `-nix` forces it), grass removed
+  (`_gramen_temporis_ponere`; it rebuilds over a few frames on leaving
+  winter). The terrain GROUND material is now `nivalis`
+  (`lib/terrenum_statua.c`); the cliff rock material is not.
+- Fade: a black pixel table drawn over everything (scene, character,
+  HUD) with alpha, 0.6 s each way; the switch happens while black.
+  GPU presentation only; other paths switch without a fade.
+- Triggers: X (taken out of the gamepad report before the walker
+  library sees it, so it no longer toggles the view in the open world),
+  key `k`, and a day counter: the hour crossing 5.0 counts a day,
+  `-tempus-dies N` days per season (default 3, 0 = manual only).
+  `-tempus-anni N` picks the starting season (default 1).
+- Library `ambulator`: B lunges while gripping a wall (was X); X only
+  toggles the view.
+- Known: each switch allocates a little in the chunk store's arena
+  (matrices and spheres per shape); ground and grass colours do not
+  change with season yet (step 2); rock faces of terrain cliffs take no
+  snow; cladding and boulders do. Sheep, water, light and wind ignore
+  the season.
+
+## 2026-12-23 - ground chunks and grass through the worker queue (opifices spec step 5)
+
+Fran: "performance is definitely pretty good but there is bits of
+stuttering. i think step 5 investigation and maybe looking for other
+performance wins might be good"; "(mostly seems to be based on chunks
+loading, etc)"; after the measurements: "great! yes, lets go ahead. and
+if there's any optimizations for the grass work as well as moving it
+off the thread that's great".
+
+Measured first (Windows /O2, `-iter 12 -sonus 0 -secundae 40`,
+temporary timers, removed): per new ground chunk on the frame - mesh
+9.4 ms, trees and boulders into the walk table 5.9 ms (max 30), heights
+1.4 ms; per grass build 17.7 ms (max 31), 90 builds, NOT counted by the
+walker's report before; rock receipt 0.24 ms/frame (max 14). Frames
+that built a chunk: mean 24.6 ms, max 54. No draw over 20 ms after
+start-up.
+
+What changed in `terrenum_tesserae.c`:
+
+- Everything the ground build reads moved into one struct, `SoliMores`
+  (region, rock material, boulder forms, tree forms and grades). A job
+  gets a COPY of it. The helper functions take `constans SoliMores*`.
+- `_soli_opus` is the whole chunk build as a pure job: it fills a
+  `Tessera` in the job's arena; on receipt the arena becomes the
+  chunk's arena. The synchronous path calls the same function.
+- A slot can now be "being built" (`struitur`): not live, skipped by
+  every drawing and walking query, but occupied.
+- With a queue, `curare`: reaps finished chunks (nearest first, at
+  most `struendae`), builds missing WALK WINDOW chunks in the call
+  (start, teleport), sends the rest (as many in flight as workers).
+- Grass the same way (`_graminis_opus`); its job reads the chunk's
+  ground texture, so a chunk with a grass job in flight is not
+  dismissed until the job is reaped (per-frame paths defer, setters
+  and destroy wait).
+- Jobs are never abandoned while running (they hold pointers to
+  boulder statues and rock images): setters and destroy WAIT for them
+  (`_opera_exspectare`). A finished job whose chunk is out of range is
+  discarded at reap.
+
+Why wait instead of abandon: `opifices_abicere` on a running job
+returns at once and the job keeps running; the caller could then free
+what it reads.
+
+Result, same walk: frames that brought in a chunk mean 1.6 ms (was
+24.6), max 14 (was 54); 2025 frames in 40 s (was 1864).
+
+Read for thread safety (2026-12-23): terrenum_statua, gramen,
+statua (finire, positura, sphaerae_partium), statua_structor - no
+writable shared state, no allocation outside the given arena, no
+printing; sors state lives on the caller's stack. Recorded in the
+index in `opifices.h`.
+
+Claude's choices, not Fran's: walk-window chunks built in the call;
+one grass reap per call; waiting in every setter (only saxa, rupem,
+gramen and destroy strictly need it).
+
+## 2026-12-23 - loading picture in the walker ("limen")
+
+Fran: "for the loading do you want to ad a 16 color atkinson dithered
+version of this picture as the "loading screen" / placeholder rather
+than the current black screen. can just scale to make it full screen
+then dither probably".
+
+`tools/ambulator.c`: `_limen_parare` runs right after the pixel table
+exists, before any world set-up. It reads the picture (`-limen`,
+default `build/terrenum/limen.png`; PNG or JPEG), cuts the centred
+part with the table's shape, scales it to the table (area averaging
+when shrinking), dithers with `dithering_atkinson_colorum` over all
+sixteen house colours and presents it with
+`fenestra_praesentare_pixela` - the plain window path, since the GPU
+renderer is only created after set-up. It keeps its own pixels and
+never touches the game's table. `_limen_spirare` is called between
+set-up stages: it pumps window events (so the system does not mark
+the window as not responding) and presents again. No file: black
+window as before. `-limen-imago FILE` writes the picture exactly as
+presented, for inspection.
+
+The picture itself is NOT in git (Fran's image, arrived as WebP,
+which the house does not decode; converted to PNG with `sips` on the
+Mac mini). It lives in the git-ignored `build/terrenum/`.
+
+Claude's choices: the name, the default path, cropping (not
+letterboxing), dithering at table resolution (960 x 540 at the usual
+settings), the option for inspection.
+
+Not verified: I could not capture the window during loading (screen
+capture of this machine returns black even during play), so that the
+picture is really on screen during set-up is confirmed only by the
+routine reaching its present call and by `-limen-imago`. Not run on
+macOS: whether the plain present shows before the Metal renderer
+exists there is unknown.
+
+Same day, after Fran saw it: "can we do kind of "cover" size for image
+so it doesn't have white bands on sides and clips some on the top or
+bottom (maybe center it?)". The bands were the picture's own white
+paper border, not a letterbox. `_limen_linea_alba` now trims edge rows
+and columns that are at least 95% near-white (each channel >= 240),
+up to a tenth of each side, before the centred cover crop. The cut
+part is then scaled to the table's EXACT size with `imago_scalare`
+(`imago_extrahere_et_scalare` came back one pixel short each way).
+
+## 2026-12-23 - seasons step 2: grass and ground colour, cliff snow, stubble
+
+Fran: "that sounds good. i think we could do all of those although i
+would probably keep the day length the same for each season for now"
+(to: ground and grass colour per season, snow on the terrain's own
+cliffs, winter stubble, no memory growth on season change; day length
+left alone).
+
+COLOUR IS A SHADER TINT, not rebuilt chunks. Ground texture and grass
+both read the chunk's ground texture, so one per-frame value recolours
+both and a season change costs nothing:
+`StatuaPictrixLux.herbae[3]` + `herbae_vis` -> frame block
+`quadrum.herbae` (rgb, w strength). `herba_temporis()` in
+communis.umbrator: how green a (linear) colour is - green above red
+and blue, relative to its brightness - decides how far it moves to
+`herbae * brightness`. Sand, rock and snow are not green, so they do
+not move. Applied in the lit shader to materials flagged
+`StatuaMateria.viridis` (new; the terrain ground material only) and
+always in the grass shader. Strength 0 (default): picture unchanged.
+
+Material block encoding: `propria.tempestas.y` now carries two flags,
+1 = takes snow, 2 = viridis, 3 = both; the snow test decodes the low
+bit (`y - 2 floor(y/2) > 0.5`).
+
+Walker table `HERBAE_TEMPORIS` (Claude's numbers, judged on pictures
+at one spot): spring (0.85, 1.12, 0.25) at 0.6; summer off; autumn
+(1.55, 0.88, 0.35) at 0.6 - a first try at (1.9, 0.8, 0.25) / 0.75
+read as a wheat field; winter (1.6, 0.86, 0.55) at 0.9 (stubble; the
+ground is under snow).
+
+Winter stubble: grass stays in winter with density x 0.35, height
+x 0.45, at most 3 blades (82,146 triangles where summer has 392,040).
+Grass takes no snow, so it reads as straw through the snow.
+
+Terrain cliffs: the cliff material is now `nivalis` too; only faces
+that look up whiten, so ledges collect snow.
+
+Memory on season change: `terrenum_tesserae_arbores_ponere` kept
+allocating pose matrices and part spheres for every shape on every
+call. The store now remembers them per statue pointer
+(`formae_notae`, room for four seasons of every kind); a shape given
+again allocates nothing. Callers must not change a statue they have
+handed over.
+
+Not caught by tests: a cache hit returning ANOTHER shape's matrices
+and spheres (plant T6; the test shapes are alike). Not done: fallen
+leaves, ice, season-aware sheep, day length (Fran: keep the same for
+now), tint in the CPU picture path.
+
+## 2026-12-23 - yellow birch as a fifth tree kind
+
+Fran approved the order "commit, then into the terrain, then roots".
+`TERRENUM_ARBOR_LUTEA` (appended, so the other kinds keep their
+numbers); `TERRENUM_ARBOR_EST_LATA` includes it, so grass, sound,
+sheep and the picture tools treat it as broad-leaf with no change.
+New formula field `pars_luteae`: the share of BIRCHES (broad-leaf
+that did not become maple) that are yellow - more in dense forest and
+on low ground near water, in clumps of its own (slow field, seed +
+10000, wavelength 80); paper birch keeps edges and openings. Values:
+pine forest 0.40, meadow 0.10, old grove 0.55, bog 0.50, others 0.
+At seed 7 over the test square: 3,767 broad-leaf = 2,199 maple + 562
+yellow birch + 1,006 paper birch. Total trees and the broad-leaf
+total are unchanged; only kinds move.
+
+Walker: `_betulas_parare` now takes the generator title and kind and
+builds ten shapes of each birch per season (yellow: 6 - 17.5 tall,
+stouter, forking 0.35 - 0.85 by age).
+
+Test note: the chunk-store tree section zeroes `pars_luteae` so its
+paper-birch counts stay as written (the spot at -90, 40 lost most of
+its paper birches to yellow), and tests yellow birch in a region of
+its own. All numbers Claude's.
+
+## 2026-12-23 - loading picture in the repo
+
+Fran: "we can probably commit the loading picture, i've seen it and it
+looks good". The picture is now `tools/ambulator_limen.png` (1344 x
+896 PNG) and that is the walker's default for `-limen`; the old
+default `build/terrenum/limen.png` was outside git, so every machine
+needed its own copy. (`data/` is git-ignored: first try landed there
+and was not tracked.)

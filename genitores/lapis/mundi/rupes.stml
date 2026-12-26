@@ -1,0 +1,6 @@
+<mundus titulus="cliff wall and blocks" latus="64" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="10" radius="3"/>
+  <res genitor="lapis" x="0" z="-6" obstaculum="3" forma="0"><par titulus="altitudo" valor="14"/><par titulus="latitudo" valor="30"/><par titulus="crassitudo" valor="6"/></res>
+  <res genitor="lapis" x="-9" z="4" obstaculum="2" forma="1"><par titulus="altitudo" valor="4"/><par titulus="latitudo" valor="5"/><par titulus="crassitudo" valor="4"/></res>
+  <res genitor="lapis" x="8" z="5" obstaculum="1.2" forma="2"><par titulus="altitudo" valor="1.5"/><par titulus="latitudo" valor="2.5"/><par titulus="crassitudo" valor="2"/></res>
+</mundus>

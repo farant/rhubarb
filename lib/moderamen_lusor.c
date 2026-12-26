@@ -79,3 +79,25 @@ moderamen_lusor_intentum_dexter (
     }
     redde fructus;
 }
+
+b32
+moderamen_lusor_tenet (
+    constans ModeramenLusor* lusor,
+                        i32  bulla)
+{
+    i32 k;
+
+    si (!lusor || bulla >= MODERAMEN_BULLAE_OMNES)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < MODERAMEN_SEDES_MAXIMAE; k++)
+    {
+        si (   lusor->status[k].conexa
+            && (lusor->status[k].lectio.bullae & ((i32)I << bulla)))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}

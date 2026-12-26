@@ -1,0 +1,37 @@
+<interrogationes unitas="tormentum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I launch a character along an arc to a far target (the cannon power)?
+    <responsum symbolum="Tormentum tormentum_incipere tormentum_metam_movere tormentum_solum_dare tormentum_confirmare tormentum_desinere tormentum_gradi tormentum_locus tormentum_numerus">The
+      library is pure: it knows no world, ground or picture. Keep a
+      Tormentum (tormentum_initiare). tormentum_incipere with the
+      character's position and facing starts aiming, with the target
+      40 units ahead. Move the target with tormentum_metam_movere
+      (kept 15 to 142 units from the origin); after every move tell
+      it the ground under the target with tormentum_solum_dare
+      (height, and whether landing there is allowed). When
+      iactus_valet is true the arc in t.iactus is the one to draw
+      and tormentum_confirmare starts the countdown
+      (tormentum_numerus gives 3, 2, 1). Call tormentum_gradi every
+      frame: it returns EMISSUM when the flight starts and ADVENIT
+      when it lands; during the flight tormentum_locus gives the
+      position. tormentum_desinere cancels while aiming or counting
+      down. After landing the power needs TORMENTUM_REFECTIO (5.33 s)
+      before it can start again.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a near cannon target get a higher arc than a far one?
+    <responsum symbolum="tormentum_iactum_computare TormentumIactus TORMENTUM_CELERITAS tormentum_iactus_maximus">The
+      muzzle speed is fixed (TORMENTUM_CELERITAS), and of the two
+      launch angles that reach a target the HIGHER one is taken. A
+      near target then needs a steep lob (close to 90 degrees), the
+      farthest one 45 degrees, and the arc stays about the same
+      length. iactus.elevatio is that angle, in degrees above the
+      horizontal, for pointing the barrel. The longest shot on flat
+      ground is speed squared over gravity (150 units);
+      tormentum_iactus_maximus gives it for a target higher or lower
+      than the origin.</responsum>
+  </interrogatio>
+
+</interrogationes>
