@@ -294,6 +294,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/terrenum" provenientia="relatio"/>
   </actio>
+  <!-- orbis (project-specs/orbis-spec.md): imagines stratorum latorum
+       mundi generati -->
+  <actio titulus="orbis" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/orbis_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/orbis"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/orbis/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/orbis_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/orbis" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">
