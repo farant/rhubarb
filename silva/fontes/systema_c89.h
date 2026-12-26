@@ -13,17 +13,28 @@
  * simplex): machinula aedificata numquam interna systematis
  * dereferat (regula M2 nominata). Typi ordine definiuntur ne
  * quid ante definitionem usurpetur - parsura sine ambiguis.
+ *
+ * HOSPITES (officina M6 II.2): textus hic formas et valores Darwin
+ * arm64 fert. Signa sectionum (forma silva_lexicon_hospitis.h)
+ * partes quae ab hospite pendent a partibus communibus separant;
+ * supplementa systema_c89_linux.h et systema_c89_windows.h sectioni
+ * CUIQUE respondent. Signa commentaria sunt: qui textum hunc
+ * crudum legit (examen, percursus) nihil mutatum videt. Valores
+ * certificat officina/auspex_c89.sh contra capita vera hospitis.
  */
 
 
 /* ==================================================
- * Typi fundamentales (stddef.h)
+ * <sectio caput="stddef.h"/>
+ * Typi fundamentales (stddef.h) - PARS HOSPITIS
  * ================================================== */
 
 typedef unsigned long size_t;
 typedef long          ptrdiff_t;
 typedef int           wchar_t;
 
+/* <sectio caput="stddef.h"/> pars communis: NULL, offsetof; stdarg,
+ * errno, limits usque ad int */
 #define NULL ((void*)0)
 
 /* offsetof TYPUM accipit - vocatio functionis esse nequit, ergo sine
@@ -79,11 +90,14 @@ extern int errno;
 #define INT_MIN    (-2147483647 - 1)
 #define INT_MAX    2147483647
 #define UINT_MAX   4294967295U
-/* LP64 (arm64 Apple): longus = 64 bit - valores ILP32 falsi erant
+/* <sectio caput="limits.h"/> PARS HOSPITIS: fines longi.
+ * LP64 (arm64 Apple): longus = 64 bit - valores ILP32 falsi erant
  * (M0b Chunk A correctio; typos suffixa dant, valores hi) */
 #define LONG_MIN   (-9223372036854775807L - 1L)
 #define LONG_MAX   9223372036854775807L
 #define ULONG_MAX  18446744073709551615UL
+
+/* <sectio caput="limits.h"/> pars communis: ctype.h, string.h */
 
 
 /* ==================================================
@@ -233,7 +247,8 @@ strlen (
 
 
 /* ==================================================
- * stdio.h
+ * <sectio caput="stdio.h"/>
+ * stdio.h - PARS HOSPITIS: typi et macra
  * ================================================== */
 
 typedef struct _systema_FILE FILE;
@@ -248,13 +263,15 @@ extern FILE* stderr;
 #define FILENAME_MAX 1024
 #define FOPEN_MAX    20
 #define L_tmpnam     1024
-#define TMP_MAX      25
+#define TMP_MAX      308915776
 #define SEEK_SET     0
 #define SEEK_CUR     1
 #define SEEK_END     2
 #define _IOFBF       0
 #define _IOLBF       1
 #define _IONBF       2
+
+/* <sectio caput="stdio.h"/> pars communis: functiones */
 
 /* scriptura cruda extra canalem (codex 97, fabrica-8): liber lectionum
  * deletionem et motum per filum solum videt */
@@ -424,7 +441,8 @@ perror (
 
 
 /* ==================================================
- * stdlib.h
+ * <sectio caput="stdlib.h"/>
+ * stdlib.h - PARS HOSPITIS: typi et macra
  * ================================================== */
 
 typedef struct { int quot; int rem; }   div_t;
@@ -434,6 +452,8 @@ typedef struct { long quot; long rem; } ldiv_t;
 #define EXIT_FAILURE 1
 #define RAND_MAX     2147483647
 #define MB_CUR_MAX   1
+
+/* <sectio caput="stdlib.h"/> pars communis: functiones; math.h */
 
 double
 atof (
@@ -627,14 +647,16 @@ fmod (
 
 
 /* ==================================================
- * time.h
+ * <sectio caput="time.h"/>
+ * time.h - PARS HOSPITIS: typi et CLOCKS_PER_SEC
  * ================================================== */
 
-typedef long clock_t;
+typedef unsigned long clock_t;
 typedef long time_t;
 
 #define CLOCKS_PER_SEC 1000000L
 
+/* <sectio caput="time.h"/> pars communis: struct tm, functiones */
 struct tm {
     int tm_sec;
     int tm_min;
@@ -680,10 +702,13 @@ strftime (
 
 
 /* ==================================================
- * setjmp.h
+ * <sectio caput="setjmp.h"/>
+ * setjmp.h - PARS HOSPITIS: magnitudo jmp_buf
  * ================================================== */
 
 typedef int jmp_buf[48];
+
+/* <sectio caput="setjmp.h"/> pars communis: functiones */
 
 int
 setjmp (
@@ -695,7 +720,8 @@ longjmp (
 
 
 /* ==================================================
- * signal.h
+ * <sectio caput="signal.h"/>
+ * signal.h - PARS HOSPITIS: typi et numeri signorum
  * ================================================== */
 
 typedef int sig_atomic_t;
@@ -711,6 +737,8 @@ typedef void (*_systema_tractator_signi)(int);
 #define SIGSEGV 11
 #define SIGTERM 15
 
+/* <sectio caput="signal.h"/> pars communis: functiones */
+
 _systema_tractator_signi
 signal (
                          int signum,
@@ -721,7 +749,8 @@ raise (
 
 
 /* ==================================================
- * locale.h
+ * <sectio caput="locale.h"/>
+ * locale.h - PARS HOSPITIS: categoriae
  * ================================================== */
 
 #define LC_ALL      0
@@ -731,6 +760,8 @@ raise (
 #define LC_NUMERIC  4
 #define LC_TIME     5
 
+/* <sectio caput="locale.h"/> pars communis: struct lconv,
+ * functiones; assert.h */
 struct lconv {
     char* decimal_point;
     char* thousands_sep;

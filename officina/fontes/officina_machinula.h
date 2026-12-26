@@ -174,6 +174,22 @@ machinula_nativum_compilare (
 s32
 machinula_aedificatum_quaerere (
     chorda titulus);                 /* index; -I si ignotum */
+
+/* TABULA PRO HOSPITE (M6 II.5). Tabula aedificatorum per hospitem
+ * differt: in Windows XXI nomina POSIX absunt (fork, waitpid, kill,
+ * W*, pipe, fcntl, poll, lstat, symlink, opendir / readdir /
+ * closedir, setenv / unsetenv, nanosleep, gettimeofday,
+ * clock_gettime, fsync) - bibliotheca C ibi responsum non habet.
+ * Nomen absens ut decipula nectitur: programma quod id vocat NOMINE
+ * sistitur. Haec functio tabulam hospitis NOMINATI ponit (processus
+ * totus; machinulae POSTEA creatae eam vident): "windows" in omni
+ * hospite valet (nomina celantur - porta domus videt quod Windows
+ * videt); "macos" / "linux" in hospite POSIX solo (in Windows pontes
+ * non exstant: FALSUM); NIHIL = hospes nativus. Hospes ignotus:
+ * FALSUM, nihil mutatur. */
+b32
+machinula_tabulam_hospitis_ponere (
+    constans character* hospes);
 /* enumeratio: titulus aedificati per indicem; NIHIL ultra finem */
 constans character*
 machinula_aedificatum_titulus (

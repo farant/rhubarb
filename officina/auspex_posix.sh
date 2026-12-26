@@ -27,12 +27,180 @@ cd "$RADIX_DIR"
 GEN_DIR="$OFF_DIR/build/auspex_posix"
 mkdir -p "$GEN_DIR"
 
-# HOSPES: macos | linux (tools/hospes.sh, una sedes)
+# HOSPES: macos | linux | windows (tools/hospes.sh, una sedes)
 source "$RADIX_DIR/tools/hospes.sh"
 case "$HOSPES" in
-    macos|linux) ;;
+    macos|linux|windows) ;;
     *) echo "auspex_posix: hospiti $HOSPES tabula nulla" >&2; exit 2 ;;
 esac
+
+# ==================================================================
+# WINDOWS x64 (bibliotheca C Microsoft; cl 19.52 mensum, officina M6
+# II.6). Textus: communis + silva/fontes/systema_posix_windows.h, post
+# caput C89 pro Windows compositum. In Windows lexicon strui nondum
+# potest (instrumenta officinae opus VII): textus in Mac componitur
+#   { ./officina/lexicon.sh -c89 -hospes windows;
+#     ./officina/lexicon.sh -hospes windows; } > textus.h
+# et hic per '-textus <via>' datur. Porta domus NON est (decretum D6).
+#
+# TRES TU:
+#   verum   capita VERA Microsoft + tabula assertionum
+#   nostrum textus noster solus + eadem tabula
+#   ambo    capita vera + declarationes NOSTRAE functionum: cl
+#           redeclarationem discordem recusat (C2371 / C2373)
+# NON certificata: 'stat' in TU ambo (caput Microsoft eam ut functionem
+# inline staticam definit - redeclaratio externa nexum mutaret; forma
+# structurae et valores certificantur, signatura non).
+# ==================================================================
+if [ "$HOSPES" = windows ]; then
+    TEXTUS=""
+    if [ "${1:-}" = "-textus" ] && [ -n "${2:-}" ]; then
+        TEXTUS="$2"
+    fi
+    [ -s "$TEXTUS" ] || {
+        echo "auspex_posix: in Windows '-textus <via>' poscitur (textus in Mac compositus)" >&2
+        exit 2
+    }
+    #   T|typus|magnitudo|signatus (1, 0, aut -)
+    #   M|macrum|valor
+    #   O|structura|campus|offset|magnitudo
+    TABULA_WINDOWS="\
+T|intptr_t|8|1
+T|int8_t|1|1
+T|int16_t|2|1
+T|int32_t|4|1
+T|int64_t|8|1
+T|uint8_t|1|0
+T|uint16_t|2|0
+T|uint32_t|4|0
+T|uint64_t|8|0
+T|dev_t|4|0
+T|ino_t|2|0
+T|off_t|4|1
+T|struct stat|48|-
+O|stat|st_dev|0|4
+O|stat|st_ino|4|2
+O|stat|st_mode|6|2
+O|stat|st_nlink|8|2
+O|stat|st_uid|10|2
+O|stat|st_gid|12|2
+O|stat|st_rdev|16|4
+O|stat|st_size|20|4
+O|stat|st_atime|24|8
+O|stat|st_mtime|32|8
+O|stat|st_ctime|40|8
+M|S_IFMT|0170000
+M|S_IFDIR|0040000
+M|S_IFREG|0100000
+M|O_RDONLY|0
+M|O_WRONLY|1
+M|O_RDWR|2
+M|O_APPEND|8
+M|O_CREAT|256
+M|O_TRUNC|512
+M|O_EXCL|1024
+M|O_TEXT|16384
+M|O_BINARY|32768
+M|ENOENT|2
+M|EINTR|4
+M|EIO|5
+M|EAGAIN|11
+M|EEXIST|17
+M|ENAMETOOLONG|38
+M|ECONNABORTED|106
+M|EINPROGRESS|112
+M|EISCONN|113
+M|ENOTSUP|129
+M|EWOULDBLOCK|140
+M|_WIN32|1
+M|_WIN64|1"
+
+    emittere_asserta_windows () {
+        local n=0
+        local genus a b c d
+        while IFS='|' read -r genus a b c d; do
+            [ -n "$genus" ] || continue
+            n=$((n + 1))
+            case "$genus" in
+                T)
+                    echo "typedef char assertum_${n}_magnitudo[(sizeof(${a}) == ${b}) ? 1 : -1];"
+                    if [ "$c" != "-" ]; then
+                        echo "typedef char assertum_${n}_signum[((((${a})-1) < ((${a})0)) == ${c}) ? 1 : -1];"
+                    fi
+                    ;;
+                M)
+                    echo "typedef char assertum_${n}_valor_${a}[((${a}) == (${b})) ? 1 : -1];"
+                    ;;
+                O)
+                    echo "typedef char assertum_${n}_offset_${b}[(((char*)&(((struct ${a}*)0)->${b})) - (char*)0 == ${c}) ? 1 : -1];"
+                    echo "typedef char assertum_${n}_latitudo_${b}[(sizeof(((struct ${a}*)0)->${b}) == ${d}) ? 1 : -1];"
+                    ;;
+            esac
+        done <<< "$TABULA_WINDOWS"
+    }
+    emittere_capita_windows () {
+        local caput
+        for caput in stdint.h stddef.h stdio.h sys/types.h sys/stat.h \
+                     fcntl.h errno.h io.h direct.h process.h; do
+            echo "#include <$caput>"
+        done
+    }
+    # declarationes NOSTRAE functionum (ex textu composito, verbatim):
+    # lineae 'typus nomen(...);' quarum nomen in tabula aedificatorum
+    # Windows est. stat excipitur (vide supra).
+    NOMINA_AMBO="open close read write dup2 chmod unlink mkdir rmdir getcwd getpid _exit snprintf"
+    # forma formatoris domus: typus in linea sua, deinde 'nomen (',
+    # parametra, ');' in fine
+    emittere_declarationes () {
+        local titulus_f
+        for titulus_f in $NOMINA_AMBO; do
+            tr -d '\r' < "$TEXTUS" | awk -v n="$titulus_f" '
+                capiens { print; if ($0 ~ /\);[ \t]*$/) { capiens = 0; inventa = 1 } next }
+                !inventa && index($0, n " (") == 1 {
+                    print prior; print
+                    if ($0 ~ /\);[ \t]*$/) { inventa = 1 } else { capiens = 1 }
+                }
+                { prior = $0 }'
+        done
+    }
+
+    { emittere_capita_windows; emittere_asserta_windows; } \
+        > "$GEN_DIR/verum.c"
+    { cat "$TEXTUS"; echo; emittere_asserta_windows; } \
+        > "$GEN_DIR/nostrum.c"
+    { emittere_capita_windows; emittere_declarationes; } \
+        > "$GEN_DIR/ambo.c"
+    DECLARATAE=$(emittere_declarationes | grep -c -E "^[a-z_0-9]+ \(")
+    EXPECTATAE=$(echo $NOMINA_AMBO | wc -w | tr -d ' ')
+
+    source "$RADIX_DIR/tools/windows/ambitus.sh"
+    msvc_ambitum_capere "$GEN_DIR/ambitus.txt" || exit 2
+    BENE=1
+    for tu in verum nostrum ambo; do
+        # lineae: vexilla cum '-' (Git Bash '/Zs' in viam mutat)
+        ( cd "$GEN_DIR" && cl -nologo -TC -Zs -W3 -wd4117 \
+            -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS \
+            "$tu.c" ) > "$GEN_DIR/$tu.error" 2>&1
+        if grep -a -q -E "error C[0-9]+" "$GEN_DIR/$tu.error"; then
+            echo "auspex_posix: TU $tu (cl) DISSENTIT:"
+            grep -a -E "error" "$GEN_DIR/$tu.error" | head -12
+            BENE=0
+        else
+            echo "auspex_posix: TU $tu (cl) CONSENTIT"
+        fi
+    done
+    if [ "$DECLARATAE" != "$EXPECTATAE" ]; then
+        echo "auspex_posix: declarationes in textu $DECLARATAE, expectatae $EXPECTATAE ($NOMINA_AMBO)"
+        BENE=0
+    fi
+    NUMERUS=$(printf '%s\n' "$TABULA_WINDOWS" | grep -c '|')
+    if [ $BENE -eq 1 ]; then
+        echo "auspex_posix: FORMAE CERTIFICATAE (windows x64, cl; $NUMERUS lineae tabulae, $DECLARATAE declarationes contra capita vera)"
+        exit 0
+    fi
+    echo "auspex_posix: DISSENSUS (windows)"
+    exit 1
+fi
 
 # TABULA UNA - fons veritatis assertionum (campus offset mensura)
 TABULA_STAT="\

@@ -123,6 +123,12 @@ _sectio_hospes (
         CREDO_VERUM (strcmp(silva_lexicon_hospitis_via("linux"),
             "silva/fontes/systema_linux.h") == ZEPHYRUM);
     }
+    CREDO_NON_NIHIL (silva_lexicon_hospitis_via("windows"));
+    si (silva_lexicon_hospitis_via("windows") != NIHIL)
+    {
+        CREDO_VERUM (strcmp(silva_lexicon_hospitis_via("windows"),
+            "silva/fontes/systema_posix_windows.h") == ZEPHYRUM);
+    }
     CREDO_NIHIL (silva_lexicon_hospitis_via("ignotus"));
     CREDO_NIHIL (silva_lexicon_hospitis_via(NIHIL));
 }
@@ -193,9 +199,14 @@ _sectio_regula (
     CREDO_VERUM (_continet(e, m, "U_SECUNDA_HOSPITIS"));
     CREDO_VERUM (!_continet(e, m, "U_SECUNDA_COMMUNIS"));
 
-    /* abest: sectio tota omissa, cum signo suo */
+    /* abest: sectio tota omissa, cum signo suo; titulus eius in
+     * SIGNO ABSENTIAE in fine stat (M6 II.6), nusquam alibi */
     CREDO_VERUM (!_continet(e, m, "MAC_COMMUNIS"));
-    CREDO_VERUM (!_continet(e, m, "mac.h"));
+    CREDO_VERUM (!_continet(e, m, "<sectio caput=\"mac.h\""));
+    CREDO_VERUM (_continet(e, m,
+        "/* <absentia capita=\"mac.h\"/> */\n"));
+    CREDO_VERUM (   _locus(e, m, "<absentia")
+                 > _locus(e, m, "U_SECUNDA_HOSPITIS"));
 
     /* signa responsorum nudorum (eadem, nondum, abest) non intrant */
     CREDO_VERUM (!_continet(e, m, "eadem="));
@@ -456,6 +467,347 @@ _sectio_reale (
 }
 
 
+    /* ==================================================
+     * REALE C89: systema_c89.h cum supplementis hospitum (officina
+     * M6 II.2). Valores in machinis veris mensi (clang, gcc, cl).
+     * ================================================== */
+
+/* systema_c89.h pro hospite compositum; NIHIL si quid deest */
+
+
+    /* ==================================================
+     * PROPRIA: sectio quam hospes solus habet (M6 II.6)
+     * ================================================== */
+
+hic_manens constans character SUPPLEMENTUM_PROPRIUM[] =
+    "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+    "/* <sectio caput=\"sys/a.h\" abest=\"verum\"/> */\n"
+    "/* <sectio caput=\"u.h\" abest=\"verum\"/> */\n"
+    "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+    "/* <sectio caput=\"u.h\"/> */\n"
+    "int U_SECUNDA_HOSPITIS(void);\n"
+    "/* <sectio caput=\"win.h\" propria=\"verum\"/> caput hospitis */\n"
+    "int WIN_PROPRIA(void);\n"
+    "/* <sectio caput=\"mac.h\" abest=\"verum\"/> */\n"
+    "/* <sectio caput=\"vetitum.h\" propria=\"verum\""
+    " abest=\"verum\"/> */\n";
+
+interior vacuum
+_sectio_propria (
+    CredoContextus* c)
+{
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  m       = ZEPHYRUM;
+                   i32  nondum  = XCIX;
+
+    e = _componere(COMMUNE, SUPPLEMENTUM_PROPRIUM, c->piscina, &m,
+        &nondum, causa);
+    CREDO_NON_NIHIL (e);
+    si (e == NIHIL)
+    {
+        imprimere("  causa: %s\n", causa);
+        redde;
+    }
+    CREDO_VERUM (m == (i32)strlen(e));
+    CREDO_VERUM (nondum == ZEPHYRUM);
+
+    /* propria: textus cum signo suo additur, POST omnes communes */
+    CREDO_VERUM (_continet(e, m, "int WIN_PROPRIA(void);"));
+    CREDO_VERUM (_continet(e, m, "<sectio caput=\"win.h\""));
+    CREDO_VERUM (   _locus(e, m, "WIN_PROPRIA")
+                 > _locus(e, m, "U_SECUNDA_HOSPITIS"));
+    /* propria absens: nihil praeter titulum in signo absentiae */
+    CREDO_VERUM (!_continet(e, m, "<sectio caput=\"vetitum.h\""));
+
+    /* signum absentiae: omnes tituli absentes, ordine supplementi;
+     * u.h ibi stat QUAMQUAM sectio altera u.h vivit (consumptor
+     * subtrahit) */
+    CREDO_VERUM (_continet(e, m,
+        "/* <absentia capita=\"sys/a.h,u.h,mac.h,vetitum.h\"/> */\n"));
+    CREDO_VERUM (_locus(e, m, "<absentia") > _locus(e, m,
+        "WIN_PROPRIA"));
+
+    /* derivatio capitis proprii ex textu composito */
+    {
+        constans character* plagula = "#include <win.h>\n";
+                 character* d;
+                       i32  dm       = ZEPHYRUM;
+
+        d = silva_lexicon_posix_derivare(e, m, plagula,
+            (i32)strlen(plagula), c->piscina, &dm);
+        CREDO_VERUM (_continet(d, dm, "WIN_PROPRIA"));
+        CREDO_VERUM (!_continet(d, dm, "U_SECUNDA_HOSPITIS"));
+    }
+
+    /* 'propria' cum sectione communi eiusdem tituli: mendacium */
+    e = _componere(COMMUNE,
+        "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" propria=\"verum\"/> */\n"
+        "int MAC_FALSA(void);\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NIHIL (e);
+    CREDO_VERUM (strcmp(causa,
+        "responsum proprium cum sectione communi: mac.h (1)")
+        == ZEPHYRUM);
+
+    /* sine absentibus signum deest: textus octetim ut olim */
+    e = _componere(COMMUNE,
+        "/* <sectio semper=\"verum\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/a.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"sys/b.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"u.h\" eadem=\"verum\"/> */\n"
+        "/* <sectio caput=\"mac.h\" eadem=\"verum\"/> */\n",
+        c->piscina, &m, &nondum, causa);
+    CREDO_NON_NIHIL (e);
+    si (e != NIHIL)
+    {
+        CREDO_VERUM (m == (i32)strlen(COMMUNE));
+        CREDO_VERUM (memcmp(e, COMMUNE, (memoriae_index)m)
+            == ZEPHYRUM);
+    }
+}
+
+
+    /* ==================================================
+     * REALE WINDOWS: supplementum POSIX verum pro Windows (M6 II.6)
+     * ================================================== */
+
+interior vacuum
+_sectio_reale_windows (
+    CredoContextus* c)
+{
+       chorda commune     =
+           filum_legere_totum("silva/fontes/systema_posix.h",
+                              c->piscina);
+       chorda supplementum  =
+           filum_legere_totum("silva/fontes/systema_posix_windows.h",
+                              c->piscina);
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  m       = ZEPHYRUM;
+                   i32  nondum  = XCIX;
+
+    CREDO_VERUM (commune.mensura > ZEPHYRUM);
+    CREDO_VERUM (supplementum.mensura > ZEPHYRUM);
+    si (commune.mensura <= ZEPHYRUM || supplementum.mensura <= ZEPHYRUM)
+    {
+        redde;
+    }
+    causa[ZEPHYRUM] = '\0';
+    e = silva_lexicon_hospitis_componere(c->piscina,
+        (constans character*)commune.datum, (i32)commune.mensura,
+        (constans character*)supplementum.datum,
+        (i32)supplementum.mensura, &m, &nondum, causa, CCLVI);
+    CREDO_NON_NIHIL (e);
+    si (e == NIHIL)
+    {
+        imprimere("  causa: %s\n", causa);
+        redde;
+    }
+    /* numerus apertarum ZEPHYRUS: nihil tacite Darwin manet */
+    CREDO_VERUM (nondum == ZEPHYRUM);
+
+    /* valores et formae bibliothecae C Microsoft (cl certificat) */
+    CREDO_VERUM (_continet(e, m, "#define O_CREAT    0x0100"));
+    CREDO_VERUM (!_continet(e, m, "#define O_CREAT    0x0200"));
+    CREDO_VERUM (_continet(e, m, "#define ENAMETOOLONG 38"));
+    CREDO_VERUM (_continet(e, m, "#define EAGAIN      11"));
+    CREDO_VERUM (_continet(e, m, " long st_size;"));
+    CREDO_VERUM (!_continet(e, m, "st_birthtimespec"));
+    CREDO_VERUM (_continet(e, m,
+        "typedef long long          int64_t;"));
+    CREDO_VERUM (!_continet(e, m,
+        "typedef long               int64_t;"));
+
+    /* capita propria Windows */
+    CREDO_VERUM (_continet(e, m, "<sectio caput=\"io.h\""));
+    CREDO_VERUM (_continet(e, m, "<sectio caput=\"direct.h\""));
+    CREDO_VERUM (_continet(e, m, "<sectio caput=\"process.h\""));
+    /* (forma formatoris: nomen in linea sua) */
+    CREDO_VERUM (_continet(e, m, "\ngetpid (void);"));
+    CREDO_VERUM (_continet(e, m, "\nmkdir (\n    const char* via);"));
+
+    /* nihil POSIX solius: nec declarationes nec sectiones */
+    CREDO_VERUM (!_continet(e, m, "fork(void)"));
+    CREDO_VERUM (!_continet(e, m, "struct sigaction"));
+    CREDO_VERUM (!_continet(e, m, "struct dirent"));
+    CREDO_VERUM (!_continet(e, m, "<sectio caput=\"unistd.h\""));
+    CREDO_VERUM (!_continet(e, m, "__ARM_NEON"));
+
+    /* signum absentiae: capita POSIX et windows.h nominata */
+    {
+        s32 signum = _locus(e, m, "<absentia capita=\"");
+
+        CREDO_VERUM (signum > ZEPHYRUM);
+        si (signum > ZEPHYRUM)
+        {
+            constans character* cauda  = e + signum;
+                           i32  mc     = m - (i32)signum;
+
+            CREDO_VERUM (_continet(cauda, mc, "unistd.h"));
+            CREDO_VERUM (_continet(cauda, mc, "dirent.h"));
+            CREDO_VERUM (_continet(cauda, mc, "sys/socket.h"));
+            CREDO_VERUM (_continet(cauda, mc, "windows.h"));
+            CREDO_VERUM (!_continet(cauda, mc, "sys/stat.h"));
+            CREDO_VERUM (!_continet(cauda, mc, "io.h"));
+        }
+    }
+}
+
+
+interior constans character*
+_c89_componere (
+         CredoContextus* c,
+    constans character* hospes,
+                   i32* m)
+{
+    constans character* via = silva_lexicon_hospitis_via_c89(hospes);
+                chorda  commune =
+                    filum_legere_totum("silva/fontes/systema_c89.h",
+                              c->piscina);
+                chorda  supplementum;
+             character  causa[CCLVI];
+    constans character* e;
+                   i32  nondum = XCIX;
+
+    CREDO_NON_NIHIL (via);
+    CREDO_VERUM (commune.mensura > ZEPHYRUM);
+    si (via == NIHIL || commune.mensura <= ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    supplementum = filum_legere_totum(via, c->piscina);
+    CREDO_VERUM (supplementum.mensura > ZEPHYRUM);
+    si (supplementum.mensura <= ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    causa[ZEPHYRUM] = '\0';
+    e = silva_lexicon_hospitis_componere(c->piscina,
+        (constans character*)commune.datum, (i32)commune.mensura,
+        (constans character*)supplementum.datum,
+        (i32)supplementum.mensura, m, &nondum, causa, CCLVI);
+    CREDO_NON_NIHIL (e);
+    si (e == NIHIL)
+    {
+        imprimere("  causa: %s\n", causa);
+        redde NIHIL;
+    }
+    /* supplementum dictum TOTUM est: nulla sectio 'nondum' */
+    CREDO_VERUM (nondum == ZEPHYRUM);
+    redde e;
+}
+
+interior vacuum
+_sectio_reale_c89 (
+    CredoContextus* c)
+{
+       chorda commune =
+           filum_legere_totum("silva/fontes/systema_c89.h",
+                              c->piscina);
+    constans character* t   = (constans character*)commune.datum;
+                   i32  tm  = (i32)commune.mensura;
+    constans character* e;
+                   i32  m = ZEPHYRUM;
+
+    /* viae supplementorum: macos textu communi utitur */
+    CREDO_NIHIL (silva_lexicon_hospitis_via_c89("macos"));
+    CREDO_NIHIL (silva_lexicon_hospitis_via_c89("ignotus"));
+    CREDO_NIHIL (silva_lexicon_hospitis_via_c89(NIHIL));
+    si (silva_lexicon_hospitis_via_c89("linux") != NIHIL)
+    {
+        CREDO_VERUM (strcmp(silva_lexicon_hospitis_via_c89("linux"),
+            "silva/fontes/systema_c89_linux.h") == ZEPHYRUM);
+    }
+    si (silva_lexicon_hospitis_via_c89("windows") != NIHIL)
+    {
+        CREDO_VERUM (strcmp(silva_lexicon_hospitis_via_c89("windows"),
+            "silva/fontes/systema_c89_windows.h") == ZEPHYRUM);
+    }
+
+    /* textus communis = macos: duo errores veteres correcti, cetera
+     * ut erant */
+    CREDO_VERUM (tm > ZEPHYRUM);
+    CREDO_VERUM (_continet(t, tm, "typedef unsigned long size_t;"));
+    CREDO_VERUM (_continet(t, tm, "#define LONG_MAX   "
+        "9223372036854775807L"));
+    CREDO_VERUM (_continet(t, tm, "typedef unsigned long clock_t;"));
+    CREDO_VERUM (_continet(t, tm, "#define TMP_MAX      308915776"));
+    CREDO_VERUM (_continet(t, tm, "typedef int jmp_buf[48];"));
+    CREDO_VERUM (_continet(t, tm, "#define BUFSIZ       1024"));
+
+    /* WINDOWS x64 */
+    e = _c89_componere(c, "windows", &m);
+    si (e != NIHIL)
+    {
+        CREDO_VERUM (_continet(e, m,
+            "typedef unsigned long long size_t;"));
+        CREDO_VERUM (!_continet(e, m, "typedef unsigned long size_t;"));
+        CREDO_VERUM (_continet(e, m, "typedef long long          "
+            "ptrdiff_t;"));
+        CREDO_VERUM (_continet(e, m, "typedef unsigned short     "
+            "wchar_t;"));
+        CREDO_VERUM (_continet(e, m, "#define LONG_MAX   2147483647L"));
+        CREDO_VERUM (_continet(e, m,
+            "#define ULONG_MAX  4294967295UL"));
+        CREDO_VERUM (!_continet(e, m, "9223372036854775807L"));
+        CREDO_VERUM (_continet(e, m, "typedef long long fpos_t;"));
+        CREDO_VERUM (_continet(e, m, "#define BUFSIZ       512"));
+        CREDO_VERUM (_continet(e, m, "#define FILENAME_MAX 260"));
+        CREDO_VERUM (_continet(e, m, "#define L_tmpnam     260"));
+        CREDO_VERUM (_continet(e, m,
+            "#define TMP_MAX      2147483647"));
+        CREDO_VERUM (_continet(e, m, "#define _IOLBF       64"));
+        CREDO_VERUM (_continet(e, m, "#define _IONBF       4"));
+        CREDO_VERUM (_continet(e, m, "#define RAND_MAX     32767"));
+        CREDO_VERUM (_continet(e, m, "typedef long      clock_t;"));
+        CREDO_VERUM (_continet(e, m, "typedef long long time_t;"));
+        CREDO_VERUM (_continet(e, m, "#define CLOCKS_PER_SEC 1000L"));
+        CREDO_VERUM (_continet(e, m, "typedef long long jmp_buf[32];"));
+        CREDO_VERUM (_continet(e, m, "#define SIGABRT 22"));
+        CREDO_VERUM (!_continet(e, m, "#define SIGABRT 6"));
+        /* sectiones 'eadem' textum communem servant */
+        CREDO_VERUM (_continet(e, m, "#define LC_CTYPE    2"));
+        CREDO_VERUM (_continet(e, m, "#define INT_MAX    2147483647"));
+        CREDO_VERUM (_continet(e, m, "#define SIGTERM 15"));
+        CREDO_VERUM (_continet(e, m, "struct lconv {"));
+        CREDO_VERUM (_continet(e, m, "#define assert(expressio)"));
+        CREDO_VERUM (_continet(e, m, "titulus=\"remove\""));
+    }
+
+    /* LINUX x86-64 */
+    e = _c89_componere(c, "linux", &m);
+    si (e != NIHIL)
+    {
+        CREDO_VERUM (_continet(e, m, "typedef unsigned long size_t;"));
+        CREDO_VERUM (_continet(e, m, "#define LONG_MAX   "
+            "9223372036854775807L"));
+        CREDO_VERUM (_continet(e, m, "} fpos_t;"));
+        CREDO_VERUM (!_continet(e, m, "typedef long fpos_t;"));
+        CREDO_VERUM (_continet(e, m, "#define BUFSIZ       8192"));
+        CREDO_VERUM (_continet(e, m, "#define FILENAME_MAX 4096"));
+        CREDO_VERUM (_continet(e, m, "#define FOPEN_MAX    16"));
+        CREDO_VERUM (_continet(e, m, "#define L_tmpnam     20"));
+        CREDO_VERUM (_continet(e, m, "#define TMP_MAX      238328"));
+        CREDO_VERUM (_continet(e, m, "typedef long clock_t;"));
+        CREDO_VERUM (_continet(e, m, "typedef long jmp_buf[25];"));
+        CREDO_VERUM (_continet(e, m, "#define LC_ALL      6"));
+        CREDO_VERUM (_continet(e, m, "#define LC_CTYPE    0"));
+        CREDO_VERUM (!_continet(e, m, "#define LC_CTYPE    2"));
+        CREDO_VERUM (_continet(e, m, "#define SIGABRT 6"));
+        CREDO_VERUM (_continet(e, m,
+            "#define RAND_MAX     2147483647"));
+        CREDO_VERUM (_continet(e, m, "struct lconv {"));
+    }
+}
+
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "hospes", _sectio_hospes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sine supplemento", _sectio_sine_supplemento, NIHIL, NIHIL, NIHIL,
@@ -463,6 +815,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "regula", _sectio_regula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "errores", _sectio_errores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "reale", _sectio_reale, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reale c89", _sectio_reale_c89, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "propria", _sectio_propria, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reale windows", _sectio_reale_windows, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -517,6 +517,166 @@ _includendum_systematis_subferre (
     }
 }
 
+/* CONDICIO _WIN32 CIRCA INCLUDENDUM (officina M6 II.5). Includendum
+ * systematis in prooemium tollitur, et olim condicio circa id
+ * PERIBAT: <unistd.h> sub '#ifndef _WIN32' plagulae communis nudum
+ * in prooemio stabat et compilatorem Windows frangebat (et caput
+ * Windows sub '#ifdef _WIN32' compilatorem Mac, 2026-12-09). Nunc
+ * condicio de _WIN32 SOLO sequitur includendum in prooemium, eodem
+ * custode quo variantes hospitum. Condiciones aliae (ut olim) non
+ * servantur. Formae agnitae: ifdef / ifndef _WIN32, if defined(_WIN32),
+ * if !defined(_WIN32), cum else; elif condicionem ignotam facit. */
+#define CONDICIO_NEUTRA        0
+#define CONDICIO_WINDOWS       1
+#define CONDICIO_NON_WINDOWS   2
+#define CONDICIONES_MAXIMAE    LXIV
+
+hic_manens constans character CUSTOS_WINDOWS[]      = "defined(_WIN32)";
+hic_manens constans character CUSTOS_NON_WINDOWS[]  =
+    "!defined(_WIN32)";
+
+/* textus directivae post verbum eius, sine spatiis (maxime LXIII) */
+interior vacuum
+_directivae_textum_colligere (
+          Xar* lexemata,
+          i32  ab,
+          i32  lf,
+    character* textus)
+{
+    i32 longitudo = ZEPHYRUM;
+    i32 j;
+
+    per (j = ab; j < lf; j++)
+    {
+        SilvaToken* u = _ad(lexemata, j);
+               i32  k;
+
+        per (k = ZEPHYRUM; k < u->valor.mensura && longitudo < LXIII;
+             k++)
+        {
+            textus[longitudo++] = (character)u->valor.datum[k];
+        }
+    }
+    textus[longitudo] = '\0';
+}
+
+/* directiva condicionalis acervum condicionum movet; aliae nihil */
+interior vacuum
+_condicionem_sequi (
+     Xar* lexemata,
+     i32  i,
+     i32  lf,
+     s32* acervus,
+     s32* altitudo)
+{
+    SilvaToken* verbum;
+     character  textus[LXIV];
+           s32  nova = CONDICIO_NEUTRA;
+
+    si (i + I >= lf)
+    {
+        redde;
+    }
+    verbum = _ad(lexemata, i + I);
+    _directivae_textum_colligere(lexemata, i + II, lf, textus);
+
+    si (_chorda_est(verbum->valor, "endif"))
+    {
+        si (*altitudo > ZEPHYRUM)
+        {
+            *altitudo -= I;
+        }
+        redde;
+    }
+    si (_chorda_est(verbum->valor, "else"))
+    {
+        si (*altitudo > ZEPHYRUM && *altitudo <= CONDICIONES_MAXIMAE)
+        {
+            s32* summa = &acervus[*altitudo - I];
+
+            si (*summa == CONDICIO_WINDOWS)
+            {
+                *summa = CONDICIO_NON_WINDOWS;
+            }
+            alioquin si (*summa == CONDICIO_NON_WINDOWS)
+            {
+                *summa = CONDICIO_WINDOWS;
+            }
+        }
+        redde;
+    }
+    si (_chorda_est(verbum->valor, "elif"))
+    {
+        si (*altitudo > ZEPHYRUM && *altitudo <= CONDICIONES_MAXIMAE)
+        {
+            acervus[*altitudo - I] = CONDICIO_NEUTRA;
+        }
+        redde;
+    }
+    si (_chorda_est(verbum->valor, "ifdef"))
+    {
+        si (strcmp(textus, "_WIN32") == ZEPHYRUM)
+        {
+            nova = CONDICIO_WINDOWS;
+        }
+    }
+    alioquin si (_chorda_est(verbum->valor, "ifndef"))
+    {
+        si (strcmp(textus, "_WIN32") == ZEPHYRUM)
+        {
+            nova = CONDICIO_NON_WINDOWS;
+        }
+    }
+    alioquin si (_chorda_est(verbum->valor, "if"))
+    {
+        si (   strcmp(textus, "defined(_WIN32)") == ZEPHYRUM
+            || strcmp(textus, "defined_WIN32")   == ZEPHYRUM)
+        {
+            nova = CONDICIO_WINDOWS;
+        }
+        alioquin si (   strcmp(textus, "!defined(_WIN32)") == ZEPHYRUM
+                     || strcmp(textus, "!defined_WIN32")   == ZEPHYRUM)
+        {
+            nova = CONDICIO_NON_WINDOWS;
+        }
+    }
+    alioquin
+    {
+        redde;   /* define, undef, include, pragma ... */
+    }
+    si (*altitudo < CONDICIONES_MAXIMAE)
+    {
+        acervus[*altitudo] = nova;
+    }
+    *altitudo += I;
+}
+
+/* custos condicionis intimae de _WIN32 (NIHIL = nulla) */
+interior constans character*
+_custos_condicionis (
+    constans s32* acervus,
+             s32  altitudo)
+{
+    s32 k;
+
+    si (altitudo > CONDICIONES_MAXIMAE)
+    {
+        altitudo = CONDICIONES_MAXIMAE;
+    }
+    per (k = altitudo - I; k >= ZEPHYRUM; k--)
+    {
+        si (acervus[k] == CONDICIO_WINDOWS)
+        {
+            redde CUSTOS_WINDOWS;
+        }
+        si (acervus[k] == CONDICIO_NON_WINDOWS)
+        {
+            redde CUSTOS_NON_WINDOWS;
+        }
+    }
+    redde NIHIL;
+}
+
 interior vacuum
 _plagulam_processare (
                  Amalgamator* am,
@@ -529,6 +689,8 @@ _plagulam_processare (
           Xar* lexemata;
           i32  n;
           i32  i;
+          s32  condiciones[CONDICIONES_MAXIMAE];
+          s32  altitudo = ZEPHYRUM;
 
     sprintf(via, "%s/%s", am->radix, pl->via);
     fons = _plagulam_legere(am->piscina, via, &mensura);
@@ -590,10 +752,22 @@ _plagulam_processare (
             }
             si (est_includendum)
             {
+                /* custos plagulae (varians hospitis) praevalet; sine
+                 * eo condicio _WIN32 circumstans includendum sequitur */
+                constans character* custos_plagulae =
+                    am->custos_currens;
+
+                si (custos_plagulae == NIHIL)
+                {
+                    am->custos_currens = _custos_condicionis(
+                        condiciones, altitudo);
+                }
                 _includendum_systematis_subferre(am, lexemata, i, lf);
-                i = lf;
+                am->custos_currens  = custos_plagulae;
+                i                   = lf;
                 perge;
             }
+            _condicionem_sequi(lexemata, i, lf, condiciones, &altitudo);
             {
                 i32 j;
 

@@ -285,8 +285,8 @@ _mundum_demittere (
     Bibliothecae* b;
           chorda  causa;
              Xar* viae;
-             Xar* omissa = NIHIL;
-             Xar* praeterita = NIHIL;
+             Xar* omissa      = NIHIL;
+             Xar* praeterita  = NIHIL;
              i32  i;
 
     temporaria = piscina_generare_dynamicum("census_bibliothecae",
@@ -707,9 +707,9 @@ principale (
 
     /* lexicon officinae: ISO + POSIX + suffixum (ut cursor) */
     {
-             long  m_iso    = 0L;
-             long  m_posix  = 0L;
-        character* fons_iso = _systema_legere(piscina_ctx,
+                      long  m_iso    = 0L;
+                      long  m_posix  = 0L;
+        constans character* fons_iso = _systema_legere(piscina_ctx,
             "silva/fontes/systema_c89.h", &m_iso);
         constans character* fons_posix = _systema_legere(piscina_ctx,
             "silva/fontes/systema_posix.h", &m_posix);
@@ -756,6 +756,42 @@ principale (
                 }
                 fons_posix  = compositum;
                 m_posix     = (long)m_compositi;
+            }
+        }
+        /* caput C89 pro hospite (M6 II.2): supplementum
+         * systema_c89_<hospes>.h sectiones hospitis substituit */
+        {
+            constans character* via_hospitis =
+                silva_lexicon_hospitis_via_c89(
+                    silva_lexicon_hospes_nativus());
+
+            si (via_hospitis != NIHIL)
+            {
+                          character  causa[CCLVI];
+                               long  m_hospitis   = 0L;
+                                i32  m_compositi  = ZEPHYRUM;
+                 constans character* compositum;
+                          character* fons_hospitis =
+                              _systema_legere(piscina_ctx, via_hospitis,
+                                  &m_hospitis);
+
+                si (fons_hospitis == NIHIL)
+                {
+                    fprintf(stderr, "census: %s deest\n", via_hospitis);
+                    redde II;
+                }
+                compositum = silva_lexicon_hospitis_componere(
+                    piscina_silvae_ctx, fons_iso, (i32)m_iso,
+                    fons_hospitis,
+                    (i32)m_hospitis, &m_compositi, NIHIL, causa, CCLVI);
+                si (compositum == NIHIL)
+                {
+                    fprintf(stderr, "census: lexicon hospitis: %s\n",
+                        causa);
+                    redde II;
+                }
+                fons_iso  = compositum;
+                m_iso     = (long)m_compositi;
             }
         }
         fons_sys = officina_lexicon_componere(piscina_ctx, fons_iso,

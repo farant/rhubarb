@@ -90,6 +90,18 @@ nomen enumeratio {
     PRIMITIVUM_NUMERUS
 } TypusC89Primitivum;
 
+/* Forma hospitis (officina M6 gradus 2): quae de typis C ab hospite
+ * pendent. Cetera (char I, short II, int IV, longus longus VIII,
+ * monstrator VIII) in tribus hospitibus domus eadem sunt. Typus
+ * litteralis integri et truncatio constantium campos suos non
+ * habent: ex magnitudine longi sequuntur. */
+nomen structura {
+    i32 magnitudo_longi;            /* sizeof(long) */
+    i32 magnitudo_duplicis_longi;   /* sizeof(long double) */
+    s32 primitivum_magnitudinis;    /* size_t: typus sizeof */
+    s32 primitivum_differentiae;    /* ptrdiff_t: monstr. - monstr. */
+} SilvaFormaHospitis;
+
 #define QUALIS_CONSTANS   1
 #define QUALIS_VOLATILIS  2
 
@@ -667,6 +679,10 @@ structura SilvaSemantica {
     TypusC89* primitivi[PRIMITIVUM_NUMERUS];
     TypusC89* typus_erroris;
 
+    /* forma hospitis: COPIA in creatione capta - positio posterior
+     * (silva_c89_formam_hospitis_ponere) responsa huius non movet */
+    SilvaFormaHospitis forma_hospitis;
+
     /* internamentum derivatorum: tabula aperta (potentia II,
      * sondatio linearis, onus <= dimidium). signa = signum | I
      * (ZEPHYRUM = locus vacuus) - series densa, sola in sondatione
@@ -827,6 +843,22 @@ structura SilvaSemantica {
                                vacuum* fines;
                                   i32  fines_numerus;
 };
+
+/* Forma hospitis nominati ("macos", "linux", "windows" - nomina
+ * quae silva_lexicon_hospes_nativus reddit). NIHIL: hospes ignotus
+ * aut nomen NIHIL. "linux" duplicem longum VIII octetorum adhuc
+ * fert (verum XVI: lacuna gradus I, quaestio aperta). */
+constans SilvaFormaHospitis*
+silva_c89_forma_hospitis (
+    constans character* hospes);
+
+/* Formam ponit sub qua semanticae POSTHAC creatae typant (status
+ * processus unus; semantica iam creata copiam suam servat). NIHIL =
+ * hospes nativus, qui et sine ulla vocatione valet. FALSUM: hospes
+ * ignotus - forma prior manet. */
+b32
+silva_c89_formam_hospitis_ponere (
+    constans character* hospes);
 
 SilvaSemantica*
 silva_c89_semantica_creare (

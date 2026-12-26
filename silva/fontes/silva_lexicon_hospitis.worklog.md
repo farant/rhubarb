@@ -84,3 +84,119 @@ now have answers in systema_linux.h; 46 sections are still `nondum`.
   (kqueue, libproc, JIT pthread call, OSCacheControl, NEON, Android,
   util.h ...) need an answer too; planned as a seventh group unless
   one blocks a compiler earlier.
+
+## 2026-12-22 - the C89 header per host (officina M6 II.2)
+
+`systema_c89.h` now carries section marks (16: eight headers, each a
+host part and a common part) and has two supplements,
+`systema_c89_linux.h` and `systema_c89_windows.h`, found by
+`silva_lexicon_hospitis_via_c89`. Same composer, no change to it.
+Two titles per header rely on the occurrence number (first = host
+part, second = common part).
+
+Why Linux too: one probe compiled against the real headers on all
+three hosts showed that stage 1 left the C89 header at Darwin values
+on Linux. Differences on Linux: `fpos_t` (16-byte struct), `jmp_buf`
+(200 bytes), `clock_t` signed, `BUFSIZ` 8192, `FILENAME_MAX` 4096,
+`FOPEN_MAX` 16, `L_tmpnam` 20, `TMP_MAX` 238328, all six `LC_*`.
+On Windows: `size_t`/`ptrdiff_t` are long long kinds, `wchar_t`
+unsigned 16-bit, `LONG_*` 32-bit, `time_t` long long, `clock_t` 4
+bytes, `fpos_t` long long, `jmp_buf` 256 bytes, `BUFSIZ` 512,
+`FILENAME_MAX` and `L_tmpnam` 260, `TMP_MAX` 2147483647, `_IOLBF` 64,
+`_IONBF` 4, `RAND_MAX` 32767, `CLOCKS_PER_SEC` 1000, `SIGABRT` 22.
+The common text had two errors of its own on the Mac, fixed:
+`TMP_MAX` was 25 (real 308915776), `clock_t` was signed (real
+unsigned long).
+
+Traps:
+- never write the literal section tag in a prose comment of these
+  three files: the collector takes any occurrence as a section.
+- the header says "never compiled by clang", but the composed text
+  DOES compile as plain C under clang, gcc and cl, and
+  officina/auspex_c89.sh relies on that.
+- `jmp_buf` on Windows wants 16-byte alignment; C89 text cannot ask
+  for it, ours is `long long[32]` (size right, alignment 8). Only the
+  size is certified. Matters the day native code on Windows hands
+  the buffer to the real `setjmp`.
+- our `struct tm` and `struct lconv` declare the standard fields only
+  (36 and 88 bytes; real 56/96 on Mac and Linux, 36/152 on Windows).
+  Offsets of the declared fields are certified, sizes are not.
+
+Who composes: the seven officina loaders (interpretare, cursor,
+census_nativus, fusor, praeparator, lexicon tool, the vindex test).
+silva's own tools read the common text raw; a Windows-hosted examen
+would therefore analyse with Darwin's C89 values (not addressed).
+
+## 2026-12-22 — the Windows supplement to the POSIX text (officina M6 II.6)
+
+**Decision first** (Fran, ledger 01MAGDVN9EKSZS31GRAR435TF2): on
+Windows only scripts are interpreted in stage 2, meaning programs
+written against the Microsoft C runtime. The house libraries' Windows
+bodies are not; declarations for `windows.h` are a later plan (park
+01MAGDVRHMG86P2CH8EWDPQ5D6). Measured for that decision: every house
+suite runs through credo, whose Windows body calls about 20 Windows
+API functions; across lib/ 23 files have Windows branches with about
+145 distinct API names. Of our POSIX text the Microsoft runtime has
+23 of 149 macros (10 with Darwin's value) and 23 of 122 functions.
+
+**File.** silva/fontes/systema_posix_windows.h. Not named
+`systema_windows.h`: lib/systema_windows.h already exists and is the
+real Windows headers for the compiler, a different thing.
+`silva_lexicon_hospitis_via("windows")` returns it.
+
+**Content.** 53 answers, open count zero:
+- own text for 6 sections: the first always-present section (stdint
+  types with `long long`, `dev_t` / `ino_t` / `off_t` as the runtime
+  has them, `_WIN32` and `_WIN64` defined), `sys/stat.h` (the 48-byte
+  `struct stat`, 4-byte `st_size`, 8-byte times), `fcntl.h` (flag
+  values), both `errno.h` sections, `stdio.h` (snprintf only);
+- `abest` for 47;
+- three sections of the host's own: `io.h`, `direct.h`, `process.h`,
+  declaring exactly the 12 POSIX names officina's built-in table has
+  on Windows, with the runtime's signatures (`read` / `write` take
+  `unsigned int` and return `int`; `mkdir` takes no mode; `getcwd`
+  takes `int`), plus `_exit`;
+- `windows.h` as a host-own section that is absent: named, not
+  offered.
+The Microsoft runtime has no `S_ISDIR` family and no `mode_t`,
+`pid_t`, `ssize_t`; they are not declared.
+
+**Two additions to the composer.**
+1. `propria="verum"`: a section only this host has. It is appended
+   after all common sections, in the supplement's order. A `propria`
+   answer whose title the common text does have is an error
+   ("responsum proprium cum sectione communi").
+2. The absence mark. When any answer says `abest`, the composed text
+   ends with one comment line, `<absentia capita="a.h,b.h,..."/>`,
+   listing the titles of the absent sections as written (a title may
+   repeat, and may also belong to a live section: the consumer
+   subtracts). Without an absent answer nothing is added, so the C89
+   compositions and a supplement with no `abest` come out byte for
+   byte as before. The LINUX composition gains this line (it has
+   absent sections: libproc.h, sys/event.h, util.h, the Android
+   ones); it is a comment at the end.
+   The old rule test said an absent section leaves no trace at all;
+   it now says the section mark is gone and the title stands only in
+   the absence mark.
+
+**Trap.** A nude answer (`eadem`, `abest`, `nondum`) may carry no
+text up to the next mark's comment, and a banner comment without a
+mark counts as text: "responsum nudum cum textu:
+sys/system_properties.h (1)". The banner went into the next mark's
+own comment.
+
+**Certified** on the Alienware by `cl` 19.52 with
+`officina/auspex_posix.sh -textus <composed text>` (new Windows
+branch): 49 table rows against the real headers and against our text,
+and 13 of our function declarations compiled together with the real
+headers (a mismatched redeclaration is a compiler error). A plant
+(`O_CREAT` 0x0200, `st_size` as `long long`) went red. `stat` is not
+in the third check: the Microsoft header defines it as a static
+inline function, so an extern redeclaration is not comparable; its
+struct and values are certified, its signature is not. The text is
+composed on the Mac and copied over, because officina's tools do not
+build on Windows yet.
+
+**Tests.** probatio_silva_lexicon_hospitis: sections "propria" and
+"reale windows", and the changed rule assertions; red first against
+the old composer (four sections failed).

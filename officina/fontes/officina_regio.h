@@ -27,6 +27,17 @@
  * adhibet.
  *
  * UNA regio uno tempore (basis fixa) - figura, non defectus.
+ *
+ * PRAESTATIO GRADIBUS (M6 II.4). LEX: memoria scriptibilis est
+ * postquam regio eam DEDIT (globalia allocata, acervus allocatus,
+ * stiva praestita) - numquam "tota reservatio". Windows non
+ * supercommittit: reservatio ibi spatium solum est, et pars quaeque
+ * gradibus I MB praestatur dum crescit, nihil ante; pagina non
+ * praestita ibi vitium accessus dat. In macOS et Linux paginae tactu
+ * dantur ut semper, sed signa graduum ubique currunt. Praestatio
+ * recusata (limes systematis in Windows, aut limes positus): acervus
+ * et globalia NIHIL reddunt, stiva FALSUM, regio_causa_ultima causam
+ * NOMINAT; data priora integra manent.
  */
 
 #ifndef OFFICINA_REGIO_H
@@ -49,8 +60,9 @@ Regio*
 regio_generare (
     Piscina* piscina);
 
-/* Causa cur regio_generare novissime NIHIL reddidit (errno aut
- * basis aliena, nominata); chorda vacua post successum. */
+/* Causa recusationis novissimae: cur regio_generare NIHIL reddidit
+ * (errno aut basis aliena, nominata), aut cur praestatio recusata
+ * est. regio_generare felix eam vacuat. */
 constans character*
 regio_causa_ultima (
     vacuum);
@@ -98,6 +110,30 @@ s32
 regio_absentiae_index (
     constans vacuum* locus);
 
+/* PRAESTATIO (M6 II.4; vide caput plagulae) */
+
+/* Octeti toti quos regio praestitit (omnes partes); multiplum I MB */
+memoriae_index
+regio_praestita (
+    constans Regio* regio);
+
+/* LIMES PRAESTANDI: summa quam regio praestare licet (octeti);
+ * ZEPHYRUM = sine limite (ordinarius). Petitio quae limitem
+ * excederet TOTA recusatur. Probationes viam recusationis in omni
+ * hospite sic aperiunt; applicatio scriptum sic coercere potest. */
+vacuum
+regio_limitem_praestandi_ponere (
+             Regio* regio,
+    memoriae_index  octeti);
+
+/* MODUS SEVERUS (instrumentum probationis): regiones POSTEA generatae
+ * paginas non praestitas vetant etiam in hospite POSIX (PROT_NONE +
+ * mprotect), ut Windows semper facit - scriptio extra datum ruit
+ * ubique. Ordinarius FALSUM. */
+vacuum
+regio_severitatem_ponere (
+    b32 severa);
+
 vacuum
 regio_custodiam_ponere (
     Regio* regio,
@@ -131,6 +167,18 @@ regio_stiva_initium (
     constans Regio* regio);
 memoriae_index
 regio_stiva_magnitudo_octetorum (
+    constans Regio* regio);
+
+/* Stivam usque ad offset 'finis' (ab initio stivae) scriptibilem
+ * facit. Machinula ANTE scriptionem tabulati novi vocat. FALSUM si
+ * finis ultra partem aut praestatio recusata (causa nominata). */
+b32
+regio_stivam_praestare (
+             Regio* regio,
+    memoriae_index  finis);
+/* offset quo usque stiva iam praestita est (multiplum I MB) */
+memoriae_index
+regio_stiva_praestita (
     constans Regio* regio);
 
 

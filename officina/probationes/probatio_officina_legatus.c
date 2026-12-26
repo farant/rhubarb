@@ -26,7 +26,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <sys/utime.h>   /* sedes Microsoft */
+#else
 #include <utime.h>   /* probatio vigiliae: mtime binarii ficti */
+#endif
 
 interior constans character*
 _radix (vacuum)
@@ -383,6 +387,14 @@ probatio_ordo_plenus (
      TabellariusNuntius  n;
                 Piscina* p = c->piscina;
 
+#ifdef _WIN32
+    /* semel in suita: sectiones in Windows omissae NOMINANTUR */
+    imprimere("OMISSA: sectio 'inventionem capitum novorum' (utime "
+        "directorii in Windows recusatur)\n");
+    imprimere("OMISSA: sectio 'modum MCP (LEGATI)' (index nexus et "
+        "build/inclusiones.tsv per ./silva/nexus.sh struuntur, quod "
+        "in Windows non currit)\n");
+#endif
     CREDO_VERUM(intra != NIHIL && extra != NIHIL);
 
     /* 1: initialize (utf-8 oblatum) */
@@ -2036,8 +2048,15 @@ probatio_praeparatio_derivata (
         CREDO_NON_NIHIL(sem);
         si (sem != NIHIL)
         {
+#ifdef _WIN32
+            /* lexicon Windows sys/time.h 'abest' dicit: derivatio
+             * nihil invenit, struct timeval ignotum manet */
+            CREDO_VERUM(silva_c89_diagnostica_numerus(sem)
+                > ZEPHYRUM);
+#else
             CREDO_VERUM(silva_c89_diagnostica_numerus(sem)
                 == ZEPHYRUM);
+#endif
         }
         silva_piscina_destruere(effimera);
     }
@@ -2858,8 +2877,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, "gravis", NIHIL },
     { "derivationem lexici (design B)", probatio_praeparatio_derivata,
         NIHIL, NIHIL, "gravis", NIHIL },
+#ifndef _WIN32
     { "inventionem capitum novorum", probatio_capita_nova, NIHIL, NIHIL,
         "gravis", NIHIL },
+#endif
     { "definitionem in caput", probatio_definitio_capitis, NIHIL, NIHIL,
         "gravis", NIHIL },
     { "remappam utf-16", probatio_utf16, NIHIL, NIHIL, "gravis",
@@ -2876,8 +2897,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "recensionem (gradus III)", probatio_recensio, NIHIL, NIHIL,
         "gravis", NIHIL },
+#ifndef _WIN32
     { "modum MCP (LEGATI)", probatio_mcp, NIHIL, NIHIL, "gravis",
         NIHIL },
+#endif
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -22,22 +22,34 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <unistd.h>
 #include <sys/stat.h>
-#include <sys/mman.h>
 #include <math.h>
 #include <time.h>
-#include <sys/time.h>
-#include <sys/wait.h>
 #include <signal.h>
-#include <dirent.h>
-#include <poll.h>
 #include <setjmp.h>
 #include <stddef.h>
+#if defined(_WIN32)
+#include <windows.h>
+#include <io.h>
+#include <direct.h>
+#include <process.h>
+#endif
+#if !defined(_WIN32)
+#include <unistd.h>
+#include <sys/time.h>
+#include <sys/wait.h>
+#include <dirent.h>
+#include <poll.h>
 #include <sys/ucontext.h>
+#include <sys/mman.h>
+#endif
 #if defined(__APPLE__)
+#include <sys/mman.h>
 #include <pthread.h>
 #include <libkern/OSCacheControl.h>
+#endif
+#if !defined(__APPLE__) && !defined(_WIN32)
+#include <sys/mman.h>
 #endif
 
 /* ================= officina.h (verbatim) ================= */
@@ -642,6 +654,20 @@ MedullaLineae* demissio_lineas_colligere(OfficinaPiscina* piscina,
 char* officina_lexicon_componere(OfficinaPiscina* piscina,
     const char* iso, long mensura_iso, const char* posix,
     long mensura_posix, long* mensura_out);
+
+/* CAPITA IN HOSPITE ABSENTIA (M6 II.6): index processus capitum
+ * quae lexicon hospitis 'abest' dicit; demissio plagulam quae tale
+ * caput includit sic demittit ut functio quaeque in introitu sistat
+ * ('caput <unistd.h> in hospite windows abest').
+ * officina_lexicon_componere eum pro hospite nativo ponit;
+ * consumptores praeparatoris (sessio, vindex_onerator) ex_lexico
+ * ipsi vocant. posix = textus POSIX compositus (signum absentiae
+ * legitur; sine signo index vacuatur); capita = tituli commate
+ * separati, NULL = nullum. */
+void demissio_capita_absentia_ex_lexico(const char* posix,
+    const char* hospes);
+void demissio_capita_absentia_ponere(const char* capita,
+    const char* hospes);
 
 /* ==================================================
  * Indicium (M3): forma debug plana - sectiones typatae, indices
@@ -6113,6 +6139,17 @@ medulla_textum_legere (
  * adhibet.
  *
  * UNA regio uno tempore (basis fixa) - figura, non defectus.
+ *
+ * PRAESTATIO GRADIBUS (M6 II.4). LEX: memoria scriptibilis est
+ * postquam regio eam DEDIT (globalia allocata, acervus allocatus,
+ * stiva praestita) - numquam "tota reservatio". Windows non
+ * supercommittit: reservatio ibi spatium solum est, et pars quaeque
+ * gradibus I MB praestatur dum crescit, nihil ante; pagina non
+ * praestita ibi vitium accessus dat. In macOS et Linux paginae tactu
+ * dantur ut semper, sed signa graduum ubique currunt. Praestatio
+ * recusata (limes systematis in Windows, aut limes positus): acervus
+ * et globalia NIHIL reddunt, stiva FALSUM, regio_causa_ultima causam
+ * NOMINAT; data priora integra manent.
  */
 
 #ifndef OFFICINA_REGIO_H
@@ -6130,8 +6167,9 @@ Regio*
 regio_generare (
     OfficinaPiscina* piscina);
 
-/* Causa cur regio_generare novissime NIHIL reddidit (errno aut
- * basis aliena, nominata); chorda vacua post successum. */
+/* Causa recusationis novissimae: cur regio_generare NIHIL reddidit
+ * (errno aut basis aliena, nominata), aut cur praestatio recusata
+ * est. regio_generare felix eam vacuat. */
 constans character*
 regio_causa_ultima (
     vacuum);
@@ -6179,6 +6217,30 @@ s32
 regio_absentiae_index (
     constans vacuum* locus);
 
+/* PRAESTATIO (M6 II.4; vide caput plagulae) */
+
+/* Octeti toti quos regio praestitit (omnes partes); multiplum I MB */
+memoriae_index
+regio_praestita (
+    constans Regio* regio);
+
+/* LIMES PRAESTANDI: summa quam regio praestare licet (octeti);
+ * ZEPHYRUM = sine limite (ordinarius). Petitio quae limitem
+ * excederet TOTA recusatur. Probationes viam recusationis in omni
+ * hospite sic aperiunt; applicatio scriptum sic coercere potest. */
+vacuum
+regio_limitem_praestandi_ponere (
+             Regio* regio,
+    memoriae_index  octeti);
+
+/* MODUS SEVERUS (instrumentum probationis): regiones POSTEA generatae
+ * paginas non praestitas vetant etiam in hospite POSIX (PROT_NONE +
+ * mprotect), ut Windows semper facit - scriptio extra datum ruit
+ * ubique. Ordinarius FALSUM. */
+vacuum
+regio_severitatem_ponere (
+    b32 severa);
+
 vacuum
 regio_custodiam_ponere (
     Regio* regio,
@@ -6212,6 +6274,18 @@ regio_stiva_initium (
     constans Regio* regio);
 memoriae_index
 regio_stiva_magnitudo_octetorum (
+    constans Regio* regio);
+
+/* Stivam usque ad offset 'finis' (ab initio stivae) scriptibilem
+ * facit. Machinula ANTE scriptionem tabulati novi vocat. FALSUM si
+ * finis ultra partem aut praestatio recusata (causa nominata). */
+b32
+regio_stivam_praestare (
+             Regio* regio,
+    memoriae_index  finis);
+/* offset quo usque stiva iam praestita est (multiplum I MB) */
+memoriae_index
+regio_stiva_praestita (
     constans Regio* regio);
 
 
@@ -6556,6 +6630,22 @@ machinula_nativum_compilare (
 s32
 machinula_aedificatum_quaerere (
     OfficinaChorda titulus);                 /* index; -I si ignotum */
+
+/* TABULA PRO HOSPITE (M6 II.5). Tabula aedificatorum per hospitem
+ * differt: in Windows XXI nomina POSIX absunt (fork, waitpid, kill,
+ * W*, pipe, fcntl, poll, lstat, symlink, opendir / readdir /
+ * closedir, setenv / unsetenv, nanosleep, gettimeofday,
+ * clock_gettime, fsync) - bibliotheca C ibi responsum non habet.
+ * Nomen absens ut decipula nectitur: programma quod id vocat NOMINE
+ * sistitur. Haec functio tabulam hospitis NOMINATI ponit (processus
+ * totus; machinulae POSTEA creatae eam vident): "windows" in omni
+ * hospite valet (nomina celantur - porta domus videt quod Windows
+ * videt); "macos" / "linux" in hospite POSIX solo (in Windows pontes
+ * non exstant: FALSUM); NIHIL = hospes nativus. Hospes ignotus:
+ * FALSUM, nihil mutatur. */
+b32
+machinula_tabulam_hospitis_ponere (
+    constans character* hospes);
 /* enumeratio: titulus aedificati per indicem; NIHIL ultra finem */
 constans character*
 machinula_aedificatum_titulus (
@@ -6737,6 +6827,35 @@ demissio_lineas_colligere (
  * Fructus NUL terminatur; *mensura_out sine NUL. NIHIL si piscina
  * deficit aut argumentum NIHIL. */
 #define OFFICINA_LEXICON_SUFFIXUM "\n#undef __ARM_FEATURE_SHA2\n"
+
+/* CAPITA IN HOSPITE ABSENTIA (M6 II.6). Lexicon officinae plagula UNA
+ * est, ante fontem processata: omnes declarationes semper visibiles
+ * sunt et '#include <x.h>' programmatis nihil eligit. Ergo caput quod
+ * hospes NON HABET (unistd.h in Windows) tacite transiret. Lexicon
+ * hospitis compositum titulos sectionum absentium in fine fert
+ * (signum absentiae, silva_lexicon_hospitis.h); demissio_currere
+ * plagulam quae tale caput includit (forma angulata, insoluta) sic
+ * demittit ut FUNCTIO QUAEQUE eius in introitu sistat, causa
+ * 'caput <unistd.h> in hospite windows abest'. Capita ISO C89 numquam
+ * absentia sunt, nec caput cuius sectio alia vivit.
+ *
+ * Status processus. officina_lexicon_componere eum ex 'posix' suo
+ * ponit (hospes nativus); probationes et instrumenta quae lexicon
+ * hospitis ALIENI componunt functiones infra ipsae vocant. */
+
+/* ex textu POSIX composito (signum absentiae legitur; sine signo
+ * index vacuatur). hospes = nomen in causa ("windows"). */
+vacuum
+demissio_capita_absentia_ex_lexico (
+    constans character* posix,
+    constans character* hospes);
+
+/* index directe: tituli commate separati ("unistd.h,dirent.h");
+ * NIHIL aut vacuum = nullum caput absens */
+vacuum
+demissio_capita_absentia_ponere (
+    constans character* capita,
+    constans character* hospes);
 
 character*
 officina_lexicon_componere (
@@ -7010,6 +7129,84 @@ officina_dorsum_ante_tabulatum (
              memoriae_index  pc);
 
 #endif /* OFFICINA_DORSUM_H */
+
+/* ================= ex officina/fontes/officina_regio_hospes.h ================= */
+/* officina_regio_hospes.h - Regio: quod hospes solus scit (M6 II.4)
+ *
+ * Tria opera spatii virtualis quae regio ab hospite petit. Corpora
+ * per hospitem: officina_regio_hospes_posix.c (mmap; macOS, Linux),
+ * officina_regio_hospes_windows.c (VirtualAlloc). Caput INTERNUM
+ * regionis - nemo alius includit.
+ *
+ * RESERVARE spatium ad sedem FIXAM dat, sine pretio. PRAESTARE partem
+ * eius scriptibilem facit:
+ *   Windows - MEM_COMMIT: pagina non praestita vitium accessus dat,
+ *             et praestatio contra limitem pignoris systematis
+ *             numeratur (recusari potest: error 1455).
+ *   POSIX   - nihil agit (paginae tactu dantur), nisi MODO SEVERO:
+ *             tum reservatio PROT_NONE est et praestare mprotect
+ *             vocat - hospes POSIX ut Windows se gerit, ut probatio
+ *             in domo scriptionem extra datum capiat.
+ *
+ * Causa recusationis in 'causa' scribitur (REGIO_CAUSA_CAPACITAS
+ * octeti, semper terminata).
+ */
+
+#ifndef OFFICINA_REGIO_HOSPES_H
+#define OFFICINA_REGIO_HOSPES_H
+
+#define REGIO_CAUSA_CAPACITAS  CLX
+
+/* Reservat [basis, basis + mensura) ad sedem FIXAM. 'accessibilis'
+ * FALSUM = spatium absentiae (numquam legibile, numquam praestatur).
+ * FALSUM + causa si sedes non data (numquam sedem aliam accipit). */
+b32
+regio_hospes_reservare (
+    memoriae_index  basis,
+    memoriae_index  mensura,
+               b32  accessibilis,
+               b32  severa,
+         character* causa);
+
+/* Praestat [initium, initium + mensura) intra reservationem
+ * accessibilem (ambo paginis ordinata). Iterare licet. FALSUM + causa
+ * si hospes recusat; nihil prius praestitum amittitur. */
+b32
+regio_hospes_praestare (
+    memoriae_index  initium,
+    memoriae_index  mensura,
+               b32  severa,
+         character* causa);
+
+/* Reservationem totam reddit (cum omnibus praestitis). */
+vacuum
+regio_hospes_solvere (
+    memoriae_index basis,
+    memoriae_index mensura);
+
+#endif /* OFFICINA_REGIO_HOSPES_H */
+
+/* ================= ex officina/fontes/officina_systema_windows.h ================= */
+/* officina_systema_windows.h - capita systematis Windows officinae,
+ * sedes UNA (M6 II.5; exemplar lib/systema_windows.h)
+ *
+ * Plagula officinae quae ramum _WIN32 fert hoc caput includit PRIMUM
+ * post postulata_posix.h - ANTE latina.h: numeri Romani et verba
+ * latina macra sunt quae capita Windows ut nomina adhibent. Extra
+ * Windows vacuum est, ergo sine condicione includitur.
+ *
+ * In amalgamate: amalgamator includenda haec in prooemium tollit sub
+ * custode 'defined(_WIN32)' (silva_amalgama.c, condicio _WIN32 circa
+ * includendum). lib/lectiones.c, quae "systema_windows.h" bibliothecae
+ * citat (in amalgamate vacuatum), ex eodem prooemio vivit.
+ */
+#ifndef OFFICINA_SYSTEMA_WINDOWS_H
+#define OFFICINA_SYSTEMA_WINDOWS_H
+
+#ifdef _WIN32
+#endif
+
+#endif /* OFFICINA_SYSTEMA_WINDOWS_H */
 
 /* ================= ex lib/piscina.c ================= */
 
@@ -10660,7 +10857,7 @@ memoria_exsecutabilis_liberare (
 #endif /* defined(__APPLE__) */
 
 /* ================= ex lib/memoria_exsecutabilis_posix.c ================= */
-#if !defined(__APPLE__)
+#if !defined(__APPLE__) && !defined(_WIN32)
 #ifndef _WIN32
 
 /* multiplex XVI KiB ut in macOS (pactum capitis); paginae IV KiB
@@ -10814,7 +11011,90 @@ memoria_exsecutabilis_liberare (
 nomen integer memoria_exsecutabilis_posix_vacuum;
 #endif
 
-#endif /* !defined(__APPLE__) */
+#endif /* !defined(__APPLE__) && !defined(_WIN32) */
+
+/* ================= ex lib/memoria_exsecutabilis_windows.c ================= */
+#if defined(_WIN32)
+/* memoria_exsecutabilis_windows.c - memoria exsecutabilis in Windows:
+ * NONDUM praebetur (officina M6 II.5). Vide memoria_exsecutabilis.h.
+ *
+ * Solus cliens tergum nativum officinae est, quod arm64 solum emittit
+ * et in Windows x64 non currit. Haec plagula superficiem praebet ut
+ * clientes NECTANTUR; reservare NOMINE recusat (NIHIL + causa), ergo
+ * nulla regio umquam exstat et cetera numquam cum regione vera
+ * vocantur. Qui memoriam exsecutabilem veram in Windows vult
+ * (VirtualAlloc + VirtualProtect + FlushInstructionCache) hic eam
+ * scribat.
+ */
+
+#ifdef _WIN32
+
+static MemoriaExsecutabilis*
+memoria_exsecutabilis_reservare (
+           OfficinaPiscina* piscina,
+    memoriae_index  inscriptio_optata,
+    memoriae_index  mensura_octetorum,
+            OfficinaChorda* causa_out)
+{
+    (vacuum)inscriptio_optata;
+    (vacuum)mensura_octetorum;
+    si (causa_out != NIHIL)
+    {
+        *causa_out = officina_chorda_ex_literis(
+            "memoria exsecutabilis in Windows nondum praebetur",
+            piscina);
+    }
+    redde NIHIL;
+}
+
+static vacuum*
+memoria_exsecutabilis_basis (
+    constans MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+    redde NIHIL;
+}
+
+static memoriae_index
+memoria_exsecutabilis_mensura (
+    constans MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+    redde ZEPHYRUM;
+}
+
+static vacuum
+memoria_exsecutabilis_aperire (
+    MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+}
+
+static b32
+memoria_exsecutabilis_sigillare (
+    MemoriaExsecutabilis* m,
+          memoriae_index  offset,
+          memoriae_index  mensura)
+{
+    (vacuum)m;
+    (vacuum)offset;
+    (vacuum)mensura;
+    redde FALSUM;
+}
+
+static vacuum
+memoria_exsecutabilis_liberare (
+    MemoriaExsecutabilis* m)
+{
+    (vacuum)m;
+}
+
+#else
+nomen integer memoria_exsecutabilis_windows_vacuum;
+
+#endif /* _WIN32 */
+
+#endif /* defined(_WIN32) */
 
 /* ================= ex officina/fontes/officina_medulla.c ================= */
 
@@ -13815,20 +14095,22 @@ medulla_textum_legere (
 #define REGIO_GLOBALIA_MAG  ((memoriae_index)0x200000000UL)   /*  8GB */
 #define REGIO_STIVA_MAG     ((memoriae_index)0x100000000UL)   /*  4GB */
 
-/* RESERVATIO SINE PIGNORE (M6 I.1). Linux reservationem scriptibilem
- * contra memoriam et permutationem numerat (overcommit heuristicus):
- * LXIV GB in machina XVI GB ENOMEM dat. MAP_NORESERVE pignus tollit
- * - paginae tactu solo dantur, ut in macOS semper. Ubi hospes
- * vexillum non definit (macOS), nihil additur. */
-#ifdef MAP_NORESERVE
-#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON | MAP_NORESERVE)
-#else
-#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON)
-#endif
+/* GRADUS PRAESTANDI (M6 II.4): pars quaeque gradibus I MB
+ * praestatur dum cursor eius crescit, nihil ante. Mensum in Windows:
+ * vocatio circa I microsecundam, I GB gradibus I MB circa I ms;
+ * gradus minor vocationes multiplicat sine lucro, maior pignus
+ * systematis (ibi finitum) frustra tenet. Hospes POSIX nihil agit
+ * (officina_regio_hospes.h) - signa tamen ubique currunt, ut porta
+ * domus logicam graduum probet. */
+#define REGIO_GRADUS        ((memoriae_index)0x100000UL)
 
 /* causa recusationis novissimae (regio_causa_ultima); una regio uno
  * tempore, ergo locus unus sufficit */
-hic_manens character regio_causa[CLX];
+hic_manens character regio_causa[REGIO_CAUSA_CAPACITAS];
+
+/* modus severus (regio_severitatem_ponere): regiones POST positionem
+ * generatae paginas non praestitas vetant in omni hospite */
+hic_manens b32 regio_severa = FALSUM;
 
 /* spatium absentiae (M5b II.1b) statim post regionem: constantes
  * publicae in capite (REGIO_ABSENTIA_*) */
@@ -13849,6 +14131,15 @@ structura Regio {
     OfficinaPiscina* piscina;
          i8* basis;
         b32  custodia;
+        b32  severa;
+
+    /* praestita (M6 II.4): offset intra partem quo usque scribere
+     * licet - multiplum REGIO_GRADUS, numquam recedit */
+    memoriae_index globalia_praestita;
+    memoriae_index stiva_praestita;
+    memoriae_index acervus_praestitus;
+    memoriae_index praestita_tota;
+    memoriae_index limes_praestandi;       /* ZEPHYRUM = sine limite */
 
     /* globalia */
                 i8* globalia_initium;
@@ -13889,57 +14180,28 @@ regio_generare (
         redde NIHIL;
     }
 
-    datus = mmap((vacuum*)REGIO_BASIS_VALOR, REGIO_TOTA,
-        PROT_READ | PROT_WRITE, REGIO_VEXILLA_MMAP, -1, 0);
-    si (datus == MAP_FAILED)
+    si (!regio_hospes_reservare(REGIO_BASIS_VALOR, REGIO_TOTA, VERUM,
+            regio_severa, regio_causa))
     {
-        sprintf(regio_causa, "mmap regionis ad 0x%lx recusatum:"
-            " errno %d", (insignatus longus)REGIO_BASIS_VALOR,
-            errno);
         redde NIHIL;
     }
-    si (datus != (vacuum*)REGIO_BASIS_VALOR)
-    {
-        /* basis aliena: determinismus periret - honeste recusa */
-        sprintf(regio_causa, "basis aliena: 0x%lx pro 0x%lx",
-            (insignatus longus)(memoriae_index)datus,
-            (insignatus longus)REGIO_BASIS_VALOR);
-        munmap(datus, REGIO_TOTA);
-        redde NIHIL;
-    }
+    datus = (vacuum*)REGIO_BASIS_VALOR;
 
     /* spatium absentiae: reservatum, numquam legibile nec
-     * scriptibile (PROT_NONE - nulla pagina umquam datur) */
+     * scriptibile (nulla pagina umquam datur) */
+    si (!regio_hospes_reservare(REGIO_ABSENTIA_BASIS,
+            REGIO_ABSENTIA_TOTA, FALSUM, regio_severa, regio_causa))
     {
-        vacuum* absentia = mmap((vacuum*)REGIO_ABSENTIA_BASIS,
-            REGIO_ABSENTIA_TOTA, PROT_NONE, REGIO_VEXILLA_MMAP,
-            -1, 0);
-
-        si (absentia == MAP_FAILED)
-        {
-            sprintf(regio_causa, "mmap absentiae ad 0x%lx"
-                " recusatum: errno %d",
-                (insignatus longus)REGIO_ABSENTIA_BASIS, errno);
-            munmap(datus, REGIO_TOTA);
-            redde NIHIL;
-        }
-        si (absentia != (vacuum*)REGIO_ABSENTIA_BASIS)
-        {
-            sprintf(regio_causa, "basis absentiae aliena: 0x%lx pro"
-                " 0x%lx", (insignatus longus)(memoriae_index)absentia,
-                (insignatus longus)REGIO_ABSENTIA_BASIS);
-            munmap(absentia, REGIO_ABSENTIA_TOTA);
-            munmap(datus, REGIO_TOTA);
-            redde NIHIL;
-        }
+        regio_hospes_solvere(REGIO_BASIS_VALOR, REGIO_TOTA);
+        redde NIHIL;
     }
 
     regio = officina_piscina_allocare(piscina, magnitudo(Regio));
     si (regio == NIHIL)
     {
         sprintf(regio_causa, "piscina structuram non dedit");
-        munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
-        munmap(datus, REGIO_TOTA);
+        regio_hospes_solvere(REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
+        regio_hospes_solvere(REGIO_BASIS_VALOR, REGIO_TOTA);
         redde NIHIL;
     }
     memset(regio, ZEPHYRUM, magnitudo(Regio));
@@ -13947,6 +14209,7 @@ regio_generare (
     regio->piscina   = piscina;
     regio->basis     = (i8*)datus;
     regio->custodia  = FALSUM;
+    regio->severa    = regio_severa;
 
     regio->globalia_initium  = regio->basis;
     regio->globalia_cursor   = ZEPHYRUM;
@@ -13977,9 +14240,108 @@ regio_destruere (
     {
         redde;
     }
-    munmap((vacuum*)regio->basis, REGIO_TOTA);
-    munmap((vacuum*)REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
+    regio_hospes_solvere(REGIO_BASIS_VALOR, REGIO_TOTA);
+    regio_hospes_solvere(REGIO_ABSENTIA_BASIS, REGIO_ABSENTIA_TOTA);
     regio->basis = NIHIL;
+}
+
+
+/* ==================================================
+ * Praestatio gradibus (M6 II.4)
+ * ================================================== */
+
+vacuum
+regio_severitatem_ponere (
+    b32 severa)
+{
+    regio_severa = severa;
+}
+
+vacuum
+regio_limitem_praestandi_ponere (
+             Regio* regio,
+    memoriae_index  octeti)
+{
+    regio->limes_praestandi = octeti;
+}
+
+memoriae_index
+regio_praestita (
+    constans Regio* regio)
+{
+    redde regio->praestita_tota;
+}
+
+memoriae_index
+regio_stiva_praestita (
+    constans Regio* regio)
+{
+    redde regio->stiva_praestita;
+}
+
+/* Praestat partem usque ad offset 'finis' (rotundatum sursum ad
+ * gradum, numquam ultra partem). Signum iam ultra finem: nihil agit.
+ * FALSUM + regio_causa si limes positus aut hospes recusat - tum
+ * NIHIL mutatum est (nec signum nec summa). */
+interior b32
+_partem_praestare (
+               Regio* regio,
+    constans character* titulus,
+                  i8* initium,
+      memoriae_index* signum,
+      memoriae_index  finis,
+      memoriae_index  magnitudo_partis)
+{
+    memoriae_index novum;
+    memoriae_index additum;
+
+    si (finis <= *signum)
+    {
+        redde VERUM;
+    }
+    si (finis > magnitudo_partis)
+    {
+        sprintf(regio_causa, "%s: finis ultra partem", titulus);
+        redde FALSUM;
+    }
+    novum = (finis + REGIO_GRADUS - I) & ~(REGIO_GRADUS - I);
+    si (novum > magnitudo_partis)
+    {
+        novum = magnitudo_partis;
+    }
+    additum = novum - *signum;
+
+    si (   regio->limes_praestandi != ZEPHYRUM
+        && regio->praestita_tota + additum > regio->limes_praestandi)
+    {
+        sprintf(regio_causa, "%s: limes praestandi (%lu KB) %lu KB"
+            " ultra %lu KB praestita non capit", titulus,
+            (insignatus longus)(regio->limes_praestandi / 1024UL),
+            (insignatus longus)(additum / 1024UL),
+            (insignatus longus)(regio->praestita_tota / 1024UL));
+        redde FALSUM;
+    }
+    si (!regio_hospes_praestare((memoriae_index)(initium + *signum),
+            additum, regio->severa, regio_causa))
+    {
+        redde FALSUM;
+    }
+    *signum                = novum;
+    regio->praestita_tota  += additum;
+    redde VERUM;
+}
+
+b32
+regio_stivam_praestare (
+             Regio* regio,
+    memoriae_index  finis)
+{
+    si (regio == NIHIL)
+    {
+        redde FALSUM;
+    }
+    redde _partem_praestare(regio, "stiva", regio->stiva_initium,
+        &regio->stiva_praestita, finis, REGIO_STIVA_MAG);
 }
 
 
@@ -14086,6 +14448,13 @@ regio_globalia_allocare (
     cursor = (regio->globalia_cursor + ordinatio - I)
         & ~(ordinatio - I);
     si (cursor + magnitudo_octetorum > REGIO_GLOBALIA_MAG)
+    {
+        redde NIHIL;
+    }
+
+    si (!_partem_praestare(regio, "globalia", regio->globalia_initium,
+            &regio->globalia_praestita, cursor + magnitudo_octetorum,
+            REGIO_GLOBALIA_MAG))
     {
         redde NIHIL;
     }
@@ -14264,6 +14633,12 @@ regio_allocare (
         memoriae_index opus = magnitudo(CaputAcervi) + rotundata;
 
         si (regio->acervus_cursor + opus > regio->acervus_magnitudo)
+        {
+            redde NIHIL;
+        }
+        si (!_partem_praestare(regio, "acervus",
+                regio->acervus_initium, &regio->acervus_praestitus,
+                regio->acervus_cursor + opus, regio->acervus_magnitudo))
         {
             redde NIHIL;
         }
@@ -15199,6 +15574,35 @@ conexio_decipulam_obtinere (
 }
 
 /* ================= ex officina/fontes/officina_machinula.c ================= */
+#ifndef _WIN32
+#endif
+
+/* AEDIFICATA PER HOSPITEM (M6 II.5, decretum D3). Bibliotheca C
+ * Microsoft XII nomina POSIX eodem nomine et sensu fert (cl mensum:
+ * getcwd, rmdir, unlink, getpid, open, close, read, write, dup2,
+ * chmod, stat, mkdir) - pontes eorum communes sunt, formae
+ * argumentorum solae differunt (infra). XXI nominibus responsum non
+ * habet (NOMINA_POSIX_SOLA): pontes et lineae tabulae eorum sub
+ * '#ifndef _WIN32' stant, ergo in Windows ABSUNT - programma quod
+ * tale vocat ut decipula nectitur et NOMINE sistitur ('decipula
+ * vocata: fork'), numquam tacite. Nihil hic aemulatur. */
+#ifdef _WIN32
+nomen integer mode_t;
+/* mkdir Microsoft modum non accipit */
+#define HOSPES_MKDIR(via, modus)  mkdir(via)
+/* numeri read / write 'unsigned int' sunt, getcwd 'int': numerus
+ * maior ad INT_MAX premitur (lectio brevior licita est) */
+#define HOSPES_NUMERUS_IO(n) \
+    (((n) > (memoriae_index)2147483647UL) \
+        ? (insignatus integer)2147483647UL : (insignatus integer)(n))
+#define HOSPES_NUMERUS_VIAE(n) \
+    (((n) > (memoriae_index)2147483647UL) \
+        ? (integer)2147483647L : (integer)(n))
+#else
+#define HOSPES_MKDIR(via, modus)  mkdir((via), (modus))
+#define HOSPES_NUMERUS_IO(n)      (n)
+#define HOSPES_NUMERUS_VIAE(n)    (n)
+#endif
 
 #define ANULUS_MENSURA        4096
 #define ANULUS_LARVA          (ANULUS_MENSURA - 1)
@@ -15280,7 +15684,11 @@ nomen structura {
  * blocci REGIONIS in quem readdir introitum hospitis exscribit
  * (sub custodia legibilis). */
 nomen structura DirectoriumApertum {
+#ifndef _WIN32
                            DIR* hospes;     /* NIHIL = nodus liber */
+#else
+                        vacuum* hospes;     /* in Windows semper NIHIL */
+#endif
                         vacuum* bloccus;    /* structura dirent */
     structura DirectoriumApertum* proximum;
 } DirectoriumApertum;
@@ -15315,6 +15723,7 @@ structura Machinula {
     i8*       stiva_basis;
     memoriae_index stiva_magnitudo;
     memoriae_index stiva_cursor;
+    memoriae_index stiva_praestita;   /* speculum signi regionis */
     /* halitus */
        b32 currens;
        s32 halitus_genus;
@@ -16736,6 +17145,51 @@ _aed_abs (
     redde VERUM;
 }
 
+/* labs (M6 II.8): 'long' HOSPITIS (VIII octeti in macOS et Linux,
+ * IV in Windows) - argumentum ad latitudinem eius truncatur, ut
+ * functio hospitis ipsa faceret */
+interior b32
+_aed_labs (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    longus v = (longus)(s64)a[ZEPHYRUM];
+
+    (vacuum)m; (vacuum)n;
+    *fr = (i64)(s64)labs(v);
+    redde VERUM;
+}
+
+/* srand(semen): series hospitis - eadem quam programma nativum in
+ * eodem hospite videt */
+interior b32
+_aed_srand (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    srand((insignatus integer)a[ZEPHYRUM]);
+    *fr = ZEPHYRUM;
+    redde VERUM;
+}
+
+/* rand() */
+interior b32
+_aed_rand (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)a; (vacuum)n;
+    *fr = (i64)(s64)rand();
+    redde VERUM;
+}
+
 interior b32
 _aed_strtod (
        Machinula* m,
@@ -17202,6 +17656,47 @@ _aed_ferror (
     redde VERUM;
 }
 
+/* feof (M6 II.8): indicium finis fluminis hospitis */
+interior b32
+_aed_feof (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "feof: ansa ignota");
+        redde FALSUM;
+    }
+    *fr = (i64)(s64)feof(pl);
+    redde VERUM;
+}
+
+/* rewind(pl) */
+interior b32
+_aed_rewind (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    FILE* pl = _ansam_solvere(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (pl == NIHIL)
+    {
+        _vitium(m, "rewind: ansa ignota");
+        redde FALSUM;
+    }
+    rewind(pl);
+    *fr = ZEPHYRUM;
+    redde VERUM;
+}
+
 interior b32
 _aed_fgets (
        Machinula* m,
@@ -17416,7 +17911,7 @@ _aed_mkdir (
     errno = ZEPHYRUM;
     /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: libc hospitis
      * exacta (errno, valor int, modus quivis) - notatur supra */
-    *fr = (i64)(s64)mkdir(
+    *fr = (i64)(s64)HOSPES_MKDIR(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (mode_t)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32));
     _errno_retro(m);
@@ -17440,12 +17935,13 @@ _aed_getcwd (
     errno = ZEPHYRUM;
     fructus_hospitis = getcwd(
         (character*)(memoriae_index)a[ZEPHYRUM],
-        (memoriae_index)a[I]);
+        HOSPES_NUMERUS_VIAE((memoriae_index)a[I]));
     _errno_retro(m);
     *fr = (fructus_hospitis != NIHIL) ? a[ZEPHYRUM] : ZEPHYRUM;
     redde VERUM;
 }
 
+#ifndef _WIN32
 interior b32
 _aed_gettimeofday (
        Machinula* m,
@@ -17470,6 +17966,7 @@ _aed_gettimeofday (
         (structura timeval*)(memoriae_index)a[ZEPHYRUM], NIHIL);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_clock (
@@ -17664,6 +18161,7 @@ _directorium_invenire (
 }
 
 /* sessio: licet (lectio); notatur ut iter_directoria (D aut A) */
+#ifndef _WIN32
 interior b32
 _aed_opendir (
        Machinula* m,
@@ -17719,10 +18217,12 @@ _aed_opendir (
     *fr         = (i64)(memoriae_index)bloccus;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* introitus hospitis in bloccum regionis exscribitur: d_reclen
  * octeti solum (introitus hospitis brevior quam structura esse
  * potest), reliqua zephyra */
+#ifndef _WIN32
 interior b32
 _aed_readdir (
        Machinula* m,
@@ -17757,7 +18257,9 @@ _aed_readdir (
     *fr = (i64)(memoriae_index)d->bloccus;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_closedir (
        Machinula* m,
@@ -17779,9 +18281,11 @@ _aed_closedir (
     d->bloccus  = NIHIL;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* nexum IPSUM describit; sessio: licet; X si exstat, A si non (ut
  * lectiones_stat) */
+#ifndef _WIN32
 interior b32
 _aed_lstat (
        Machinula* m,
@@ -17810,6 +18314,7 @@ _aed_lstat (
     *fr = (i64)(s64)fructus;
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_rmdir (
@@ -17841,6 +18346,7 @@ _aed_rmdir (
 
 /* symlink (M6 I.6): scriptura - in sessione recusatur; via NOVA
  * (argumentum secundum) in libro lectionum notatur */
+#ifndef _WIN32
 interior b32
 _aed_symlink (
        Machinula* m,
@@ -17870,9 +18376,11 @@ _aed_symlink (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* ambitus PROCESSUS mutatur (hospes et machinula eundem habent):
  * in sessione recusatur ut scriptura */
+#ifndef _WIN32
 interior b32
 _aed_setenv (
        Machinula* m,
@@ -17899,7 +18407,9 @@ _aed_setenv (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_unsetenv (
        Machinula* m,
@@ -17923,6 +18433,7 @@ _aed_unsetenv (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* sessio: recusatur vexillo processuum (valor inter replicationes
  * differt) */
@@ -18057,7 +18568,8 @@ _aed_read (
      * ignota - liber lectionum viam in open notavit) */
     *fr = (i64)(s64)read(
         (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
-        (vacuum*)(memoriae_index)a[I], (memoriae_index)a[II]);
+        (vacuum*)(memoriae_index)a[I],
+        HOSPES_NUMERUS_IO((memoriae_index)a[II]));
     _errno_retro(m);
     redde VERUM;
 }
@@ -18085,11 +18597,12 @@ _aed_write (
     *fr = (i64)(s64)write(
         (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
         (constans vacuum*)(memoriae_index)a[I],
-        (memoriae_index)a[II]);
+        HOSPES_NUMERUS_IO((memoriae_index)a[II]));
     _errno_retro(m);
     redde VERUM;
 }
 
+#ifndef _WIN32
 interior b32
 _aed_pipe (
        Machinula* m,
@@ -18111,6 +18624,7 @@ _aed_pipe (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_dup2 (
@@ -18135,6 +18649,7 @@ _aed_dup2 (
 /* fcntl: F_GETFL, F_SETFL, F_GETFD, F_SETFD solum (argumentum
  * tertium integer). Mandatum aliud (clausurae, F_DUPFD...) formam
  * argumenti aliam habet: halitus nominatus, numquam coniectura. */
+#ifndef _WIN32
 interior b32
 _aed_fcntl (
        Machinula* m,
@@ -18173,9 +18688,11 @@ _aed_fcntl (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* struct pollfd: forma nostra ≡ forma hospitis CERTIFICATA
  * (auspex_posix.sh) - acies directe per monstratorem hospitis */
+#ifndef _WIN32
 interior b32
 _aed_poll (
        Machinula* m,
@@ -18204,6 +18721,7 @@ _aed_poll (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_chmod (
@@ -18577,6 +19095,7 @@ _aed_sscanf (
 
 /* clock_gettime: horologium quodvis hospiti traditur (ignotum -1 et
  * EINVAL reddit); structura timespec XVI octetorum eadem utrimque */
+#ifndef _WIN32
 interior b32
 _aed_clock_gettime (
        Machinula* m,
@@ -18602,6 +19121,7 @@ _aed_clock_gettime (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* calloc: productum superfluens NIHIL reddit, non bloccum brevem */
 interior b32
@@ -18645,6 +19165,26 @@ _aed_ungetc (
     }
     *fr = (i64)(s64)ungetc(
         (int)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32), pl);
+    redde VERUM;
+}
+
+/* setbuf (M6 II.8): consilium capsae SOLUM. Ansa probatur; hospiti
+ * nihil traditur - capsa programmatis in regione est, et flumen quod
+ * interpres iam tetigit capsam mutare non licet (C89 7.9.5.5: ante
+ * operationem ullam). Contentum effusionis capsa non mutat. */
+interior b32
+_aed_setbuf (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    *fr = ZEPHYRUM;
+    si (n < I || _ansam_solvere(m, a[ZEPHYRUM]) == NIHIL)
+    {
+        _vitium(m, "setbuf: ansa ignota");
+        redde FALSUM;
+    }
     redde VERUM;
 }
 
@@ -18693,6 +19233,7 @@ _aed_tmpfile (
     redde VERUM;
 }
 
+#ifndef _WIN32
 interior b32
 _aed_fsync (
        Machinula* m,
@@ -18711,6 +19252,7 @@ _aed_fsync (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 interior b32
 _aed_strncat (
@@ -18789,6 +19331,19 @@ _aed_log10 (
 {
     (vacuum)m; (vacuum)n;
     *fr = _verbum_de_f64(log10(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* acos(x) */
+interior b32
+_aed_acos (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(acos(_f64_de_verbo(a[ZEPHYRUM])));
     redde VERUM;
 }
 
@@ -18909,6 +19464,7 @@ _aed_qsort (
 /* M5b I.3: aedificata processuum. fork NON purgat flumina (nec
  * nativum purgat - programma fflush ante vocat); in latere prolis
  * signum ponitur. */
+#ifndef _WIN32
 interior b32
 _aed_fork (
        Machinula* m,
@@ -18935,9 +19491,11 @@ _aed_fork (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* monstrator status NIHIL licet; alioquin ANTE vocationem probatur
  * (proles non colligitur si monstrator insanus) */
+#ifndef _WIN32
 interior b32
 _aed_waitpid (
        Machinula* m,
@@ -18964,9 +19522,11 @@ _aed_waitpid (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* processus et signum programmatis hospiti UT SUNT traduntur
  * (interpres non est carcer; sessio totum recusat) */
+#ifndef _WIN32
 interior b32
 _aed_kill (
        Machinula* m,
@@ -18987,8 +19547,10 @@ _aed_kill (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* monstrator secundus (residuum) NIHIL licet */
+#ifndef _WIN32
 interior b32
 _aed_nanosleep (
        Machinula* m,
@@ -19017,6 +19579,7 @@ _aed_nanosleep (
     _errno_retro(m);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* in PROLE: processus statim finitur, flumina NON purgantur (ut
  * nativum). EXTRA prolem: halitus BENE cum codice ut exit - hospes
@@ -19047,6 +19610,7 @@ _aed_exit_statim (
 
 /* lectores status: in libc macrae sunt, hic functiones (purae
  * arithmeticae; in sessione licent) */
+#ifndef _WIN32
 interior b32
 _aed_wifexited (
        Machinula* m,
@@ -19062,7 +19626,9 @@ _aed_wifexited (
     *fr = (i64)(WIFEXITED(status) ? I : ZEPHYRUM);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_wifsignaled (
        Machinula* m,
@@ -19078,7 +19644,9 @@ _aed_wifsignaled (
     *fr = (i64)(WIFSIGNALED(status) ? I : ZEPHYRUM);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_wtermsig (
        Machinula* m,
@@ -19094,7 +19662,9 @@ _aed_wtermsig (
     *fr = (i64)(s64)WTERMSIG(status);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
+#ifndef _WIN32
 interior b32
 _aed_wexitstatus (
        Machinula* m,
@@ -19110,6 +19680,7 @@ _aed_wexitstatus (
     *fr = (i64)(s64)WEXITSTATUS(status);
     redde VERUM;
 }
+#endif /* !_WIN32 */
 
 /* SALTUS NON LOCALES (M5b I.1). setjmp in ambitu vocantis (jmp_buf
  * = int[48], CXCII octeti) sex verba LXIV scribit: numerum
@@ -19301,6 +19872,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "ldexp", _aed_ldexp,
         (AedificatumPurum)ldexp },
     { "fflush", _aed_fflush, NIHIL },
+    { "setbuf", _aed_setbuf, NIHIL },
     { "time", _aed_time, NIHIL },
     /* M2d: plagulae (ansae) + POSIX */
     { "fopen", _aed_fopen, NIHIL },
@@ -19310,6 +19882,11 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "fseek", _aed_fseek, NIHIL },
     { "ftell", _aed_ftell, NIHIL },
     { "ferror", _aed_ferror, NIHIL },
+    { "feof", _aed_feof, NIHIL },
+    { "labs", _aed_labs, NIHIL },
+    { "rewind", _aed_rewind, NIHIL },
+    { "srand", _aed_srand, NIHIL },
+    { "rand", _aed_rand, NIHIL },
     { "fgets", _aed_fgets, NIHIL },
     { "fputc", _aed_fputc, NIHIL },
     { "remove", _aed_remove, NIHIL },
@@ -19317,7 +19894,9 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "stat", _aed_stat, NIHIL },
     { "mkdir", _aed_mkdir, NIHIL },
     { "getcwd", _aed_getcwd, NIHIL },
+#ifndef _WIN32
     { "gettimeofday", _aed_gettimeofday, NIHIL },
+#endif /* !_WIN32 */
     { "localtime", _aed_localtime, NIHIL },
     { "unlink", _aed_unlink, NIHIL },
     { "clock", _aed_clock, NIHIL },
@@ -19328,24 +19907,32 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "longjmp", _aed_longjmp, NIHIL },
     /* M5b I.2: directoria, ambitus, identitas */
     { "getpid", _aed_getpid, NIHIL },
+#ifndef _WIN32
     { "lstat", _aed_lstat, NIHIL },
     { "opendir", _aed_opendir, NIHIL },
     { "readdir", _aed_readdir, NIHIL },
     { "closedir", _aed_closedir, NIHIL },
+#endif /* !_WIN32 */
     { "rmdir", _aed_rmdir, NIHIL },
+#ifndef _WIN32
     { "symlink", _aed_symlink, NIHIL },
     { "setenv", _aed_setenv, NIHIL },
     { "unsetenv", _aed_unsetenv, NIHIL },
+#endif /* !_WIN32 */
     /* M5b I.3: processus */
+#ifndef _WIN32
     { "fork", _aed_fork, NIHIL },
     { "waitpid", _aed_waitpid, NIHIL },
     { "kill", _aed_kill, NIHIL },
     { "nanosleep", _aed_nanosleep, NIHIL },
+#endif /* !_WIN32 */
     { "_exit", _aed_exit_statim, NIHIL },
+#ifndef _WIN32
     { "WIFEXITED", _aed_wifexited, NIHIL },
     { "WIFSIGNALED", _aed_wifsignaled, NIHIL },
     { "WTERMSIG", _aed_wtermsig, NIHIL },
     { "WEXITSTATUS", _aed_wexitstatus, NIHIL },
+#endif /* !_WIN32 */
     /* M5b I.5: pura II, ansae, uncus assert */
     { "memchr", _aed_memchr,
         (AedificatumPurum)memchr },
@@ -19364,21 +19951,29 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "close", _aed_close, NIHIL },
     { "read", _aed_read, NIHIL },
     { "write", _aed_write, NIHIL },
+#ifndef _WIN32
     { "pipe", _aed_pipe, NIHIL },
+#endif /* !_WIN32 */
     { "dup2", _aed_dup2, NIHIL },
+#ifndef _WIN32
     { "fcntl", _aed_fcntl, NIHIL },
     { "poll", _aed_poll, NIHIL },
+#endif /* !_WIN32 */
     { "chmod", _aed_chmod, NIHIL },
     { "system", _aed_system, NIHIL },
     /* M5b II.6b: revocatio */
     { "qsort", _aed_qsort, NIHIL },
     /* M5b II.6: libc altera */
     { "sscanf", _aed_sscanf, NIHIL },
+#ifndef _WIN32
     { "clock_gettime", _aed_clock_gettime, NIHIL },
+#endif /* !_WIN32 */
     { "calloc", _aed_calloc, NIHIL },
     { "ungetc", _aed_ungetc, NIHIL },
     { "tmpfile", _aed_tmpfile, NIHIL },
+#ifndef _WIN32
     { "fsync", _aed_fsync, NIHIL },
+#endif /* !_WIN32 */
     { "strncat", _aed_strncat,
         (AedificatumPurum)strncat },
     { "strpbrk", _aed_strpbrk,
@@ -19389,6 +19984,8 @@ interior constans AedificatumNota AEDIFICATA[] = {
         (AedificatumPurum)log10 },
     { "atan2", _aed_atan2,
         (AedificatumPurum)atan2 },
+    { "acos", _aed_acos,
+        (AedificatumPurum)acos },
     { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
@@ -19541,6 +20138,7 @@ machinula_creare (OfficinaPiscina* piscina, Conexio* conexio, Regio* regio)
         (i32)magnitudo(MedullaLineae*));
     m->stiva_basis      = (i8*)regio_stiva_initium(regio);
     m->stiva_magnitudo  = regio_stiva_magnitudo_octetorum(regio);
+    m->stiva_praestita  = regio_stiva_praestita(regio);
     si (m->tabulata == NIHIL || m->lineae_modulorum == NIHIL)
     {
         redde NIHIL;
@@ -19562,24 +20160,22 @@ machinula_creare (OfficinaPiscina* piscina, Conexio* conexio, Regio* regio)
     {
         constans ConexioSymbolum* symbolum =
             conexio_symbolum_obtinere(conexio, (s32)i);
-        i32 a;
+        s32 inventum;   /* signatum: -I = ignotum */
 
         si (symbolum->genus != CONEXIO_SYMBOLUM_DECIPULA)
         {
             perge;
         }
-        per (a = ZEPHYRUM; a < (i32)AEDIFICATA_NUMERUS; a++)
+        /* per quaerere: tabula hospitis positi (M6 II.5) hic quoque
+         * valet - nomen celatum decipula manet */
+        inventum = machinula_aedificatum_quaerere(symbolum->titulus);
+        si (inventum >= ZEPHYRUM)
         {
-            si (officina_chorda_aequalis_literis(symbolum->titulus,
-                    AEDIFICATA[a].titulus))
-            {
-                ConexioDescriptor* descriptor =
-                    (ConexioDescriptor*)symbolum->sedes;
+            ConexioDescriptor* descriptor =
+                (ConexioDescriptor*)symbolum->sedes;
 
-                descriptor->signum  = CONEXIO_SIGNUM_AEDIFICATUM;
-                descriptor->index   = (s64)a;
-                frange;
-            }
+            descriptor->signum  = CONEXIO_SIGNUM_AEDIFICATUM;
+            descriptor->index   = (s64)inventum;
         }
     }
 
@@ -19819,7 +20415,9 @@ machinula_ansas_claudere (
         {
             si (d->hospes != NIHIL)
             {
+#ifndef _WIN32
                 closedir(d->hospes);
+#endif
                 d->hospes   = NIHIL;
                 d->bloccus  = NIHIL;
             }
@@ -19865,6 +20463,19 @@ _tabulatum_impellere (
     {
         _vitium(m, "stiva exhausta");
         redde FALSUM;
+    }
+    /* stiva gradibus praestatur (M6 II.4): comparatio una in via
+     * calida, regio solum cum signum transitur */
+    si (m->stiva_cursor + opus + STIVA_MARGO > m->stiva_praestita)
+    {
+        si (!regio_stivam_praestare(m->regio,
+                m->stiva_cursor + opus + STIVA_MARGO))
+        {
+            _vitium(m, "stiva non praestita (memoria systematis"
+                " deest)");
+            redde FALSUM;
+        }
+        m->stiva_praestita = regio_stiva_praestita(m->regio);
     }
     si ((i32)officina_xar_numerus(m->tabulata) >= (i32)1048576)
     {
@@ -20016,12 +20627,61 @@ _memoriam_probare (
  * _nativum_vocare ponit et restituit */
 hic_manens Machinula* _machinula_nativa = NIHIL;
 
+/* XXI nomina POSIX quibus bibliotheca C Microsoft responsum non
+ * habet (cl mensum, 2026-12-22). In Windows lineae eorum in tabula
+ * non sunt; in hospite POSIX tabula "windows" posita eas CELAT, ut
+ * porta domus videat quod Windows videt. */
+hic_manens constans character* constans NOMINA_POSIX_SOLA[] = {
+    "fork", "waitpid", "kill", "WIFEXITED", "WIFSIGNALED", "WTERMSIG",
+    "WEXITSTATUS", "pipe", "fcntl", "poll", "lstat", "symlink",
+    "opendir", "readdir", "closedir", "setenv", "unsetenv",
+    "nanosleep", "gettimeofday", "clock_gettime", "fsync", NIHIL
+};
+
+/* tabula hospitis posita: VERUM = nomina POSIX sola celantur */
+hic_manens b32 officina_tabula_windows_posita = FALSUM;
+
+b32
+machinula_tabulam_hospitis_ponere (
+    constans character* hospes)
+{
+    si (hospes == NIHIL)
+    {
+        officina_tabula_windows_posita = FALSUM;
+        redde VERUM;
+    }
+    si (strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        officina_tabula_windows_posita = VERUM;
+        redde VERUM;
+    }
+#ifndef _WIN32
+    si (   strcmp(hospes, "macos") == ZEPHYRUM
+        || strcmp(hospes, "linux") == ZEPHYRUM)
+    {
+        officina_tabula_windows_posita = FALSUM;
+        redde VERUM;
+    }
+#endif
+    redde FALSUM;
+}
+
 s32
 machinula_aedificatum_quaerere (
     OfficinaChorda titulus)
 {
     i32 a;
 
+    si (officina_tabula_windows_posita)
+    {
+        per (a = ZEPHYRUM; NOMINA_POSIX_SOLA[a] != NIHIL; a++)
+        {
+            si (officina_chorda_aequalis_literis(titulus, NOMINA_POSIX_SOLA[a]))
+            {
+                redde -I;
+            }
+        }
+    }
     per (a = ZEPHYRUM; a < (i32)AEDIFICATA_NUMERUS; a++)
     {
         si (officina_chorda_aequalis_literis(titulus, AEDIFICATA[a].titulus))
@@ -22126,7 +22786,247 @@ nomen structura {
             OfficinaChorda stirps;       /* "lib/chorda.c" ->
                                            * "chorda_c" (praefixum
                                            * staticorum plagulae) */
+    constans character* caput_absens;   /* causa: plagula caput
+                                         * includit quod hospes non
+                                         * habet (M6 II.6); NIHIL */
 } Demissio;
+
+
+/* ==================================================
+ * Capita in hospite absentia (M6 II.6)
+ * ================================================== */
+
+/* Index capitum quae lexicon hospitis 'abest' dicit (titulis commate
+ * separatis, in commatibus inclusus: ",unistd.h,dirent.h,") et nomen
+ * hospitis. Status processus, ut forma hospitis silvae: oneratores
+ * lexicon semel componunt, deinde plagulas multas demittunt. */
+#define CAPITA_ABSENTIA_CAPACITAS 4096
+
+hic_manens character capita_absentia[CAPITA_ABSENTIA_CAPACITAS];
+hic_manens character capita_absentia_hospes[XXXII];
+
+/* capita ISO C89: numquam absentia, quidquid supplementum POSIX de
+ * parte POSIX eorum dicit (stdlib.h POSIX in Windows 'abest', stdlib.h
+ * ipsum C89 est) */
+hic_manens constans character* constans CAPITA_ISO[] = {
+    "assert.h", "ctype.h", "errno.h", "float.h", "limits.h",
+    "locale.h", "math.h", "setjmp.h", "signal.h", "stdarg.h",
+    "stddef.h", "stdio.h", "stdlib.h", "string.h", "time.h", NIHIL
+};
+
+vacuum
+demissio_capita_absentia_ponere (
+    constans character* capita,
+    constans character* hospes)
+{
+    memoriae_index n;
+
+    capita_absentia[ZEPHYRUM]         = '\0';
+    capita_absentia_hospes[ZEPHYRUM]  = '\0';
+    si (capita == NIHIL || capita[ZEPHYRUM] == '\0')
+    {
+        redde;
+    }
+    n = strlen(capita);
+    si (n + III > CAPITA_ABSENTIA_CAPACITAS)
+    {
+        n = CAPITA_ABSENTIA_CAPACITAS - III;
+    }
+    capita_absentia[ZEPHYRUM] = ',';
+    memcpy(capita_absentia + I, capita, n);
+    capita_absentia[n + I]   = ',';
+    capita_absentia[n + II]  = '\0';
+    si (hospes != NIHIL)
+    {
+        strncpy(capita_absentia_hospes, hospes,
+            magnitudo(capita_absentia_hospes) - I);
+        capita_absentia_hospes[magnitudo(capita_absentia_hospes) - I]
+            = '\0';
+    }
+}
+
+/* titulus (n octeti) in indice ",a,b," stat? */
+interior b32
+_in_indice_capitum (
+    constans character* index,
+    constans character* titulus,
+        memoriae_index  n)
+{
+    constans character* p = index;
+
+    dum ((p = strchr(p, ',')) != NIHIL)
+    {
+        p++;
+        si (strncmp(p, titulus, n) == ZEPHYRUM && p[n] == ',')
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* titulus in sectione VIVA textus stat (caput="...titulus...")? */
+interior b32
+_caput_vivit (
+    constans character* posix,
+    constans character* titulus,
+        memoriae_index  n)
+{
+    constans character* p = posix;
+
+    dum ((p = strstr(p, "<sectio ")) != NIHIL)
+    {
+        constans character* finis = strchr(p, '>');
+        constans character* caput = strstr(p, "caput=\"");
+
+        si (finis == NIHIL)
+        {
+            frange;
+        }
+        si (caput != NIHIL && caput < finis)
+        {
+            constans character* q = caput + VII;
+
+            dum (q < finis && *q != '"')
+            {
+                constans character* r = q;
+
+                dum (r < finis && *r != ',' && *r != '"')
+                {
+                    r++;
+                }
+                si (   (memoriae_index)(r - q) == n
+                    && strncmp(q, titulus, n)  == ZEPHYRUM)
+                {
+                    redde VERUM;
+                }
+                q = (*r == ',') ? r + I : r;
+            }
+        }
+        p = finis;
+    }
+    redde FALSUM;
+}
+
+vacuum
+demissio_capita_absentia_ex_lexico (
+    constans character* posix,
+    constans character* hospes)
+{
+    constans character* signum;
+    constans character* q;
+             character  index[CAPITA_ABSENTIA_CAPACITAS];
+        memoriae_index  longitudo = ZEPHYRUM;
+
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    si (posix == NIHIL)
+    {
+        redde;
+    }
+    signum = strstr(posix, "<absentia capita=\"");
+    si (signum == NIHIL)
+    {
+        redde;
+    }
+    q = signum + strlen("<absentia capita=\"");
+    dum (*q != '\0' && *q != '"')
+    {
+        constans character* r = q;
+            memoriae_index  n;
+                       s32  k;
+                       b32  tenendum = VERUM;
+
+        dum (*r != '\0' && *r != ',' && *r != '"')
+        {
+            r++;
+        }
+        n = (memoriae_index)(r - q);
+        per (k = ZEPHYRUM; CAPITA_ISO[k] != NIHIL; k++)
+        {
+            si (   strlen(CAPITA_ISO[k])        == n
+                && strncmp(CAPITA_ISO[k], q, n) == ZEPHYRUM)
+            {
+                tenendum = FALSUM;
+            }
+        }
+        index[longitudo] = '\0';
+        si (   tenendum && n > ZEPHYRUM
+            && !_caput_vivit(posix, q, n)
+            && longitudo + n + IV < CAPITA_ABSENTIA_CAPACITAS)
+        {
+            /* iteratum (unistd.h sexies) semel */
+            character probatio[CAPITA_ABSENTIA_CAPACITAS + II];
+
+            probatio[ZEPHYRUM] = ',';
+            memcpy(probatio + I, index, longitudo);
+            probatio[longitudo + I]   = ',';
+            probatio[longitudo + II]  = '\0';
+            si (!_in_indice_capitum(probatio, q, n))
+            {
+                si (longitudo > ZEPHYRUM)
+                {
+                    index[longitudo++] = ',';
+                }
+                memcpy(index + longitudo, q, n);
+                longitudo += n;
+            }
+        }
+        q = (*r == ',') ? r + I : r;
+    }
+    index[longitudo] = '\0';
+    demissio_capita_absentia_ponere(index, hospes);
+}
+
+/* Plagula caput absens includit? Causa (in piscina) aut NIHIL.
+ * Inclusio ANGULATA et INSOLUTA sola spectatur: caput quod vocator
+ * ipse praebuit (praebenda) suum est. */
+interior constans character*
+_caput_absens_quaerere (
+                  OfficinaPiscina* piscina,
+    constans SilvaParsura* parsura)
+{
+    unsigned int numerus;
+    unsigned int k;
+
+    si (capita_absentia[ZEPHYRUM] == '\0' || parsura->expansio == NIHIL)
+    {
+        redde NIHIL;
+    }
+    numerus = silva_inclusiones_numerus(parsura->expansio);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        SilvaInclusioVista vista;
+
+        si (!silva_inclusio_vista(parsura->expansio, k, &vista))
+        {
+            perge;
+        }
+        si (   !vista.est_angulata || vista.fons_ad >= ZEPHYRUM
+            || vista.via == NIHIL || vista.via->mensura == ZEPHYRUM)
+        {
+            perge;
+        }
+        si (_in_indice_capitum(capita_absentia,
+                (constans character*)vista.via->datum,
+                (memoriae_index)vista.via->mensura))
+        {
+            character* causa = (character*)officina_piscina_allocare(piscina,
+                (memoriae_index)vista.via->mensura + C);
+
+            si (causa == NIHIL)
+            {
+                redde "caput in hospite abest";
+            }
+            sprintf(causa, "caput <%.*s> in hospite %s abest",
+                (integer)vista.via->mensura,
+                (constans character*)vista.via->datum,
+                capita_absentia_hospes[ZEPHYRUM] != '\0'
+                    ? capita_absentia_hospes : "hoc");
+            redde causa;
+        }
+    }
+    redde NIHIL;
+}
 
 /* prototypa mutuae recursionis */
 interior s32
@@ -22358,8 +23258,15 @@ _typus_medullae (
                 casus PRIMITIVUM_BREVIS_INSIGNATUM:   redde MEDULLA_TYPUS_I16;
                 casus PRIMITIVUM_INTEGER:             redde MEDULLA_TYPUS_S32;
                 casus PRIMITIVUM_INTEGER_INSIGNATUM:  redde MEDULLA_TYPUS_I32;
-                casus PRIMITIVUM_LONGUS:              redde MEDULLA_TYPUS_S64;
-                casus PRIMITIVUM_LONGUS_INSIGNATUM:   redde MEDULLA_TYPUS_I64;
+                /* longus: latitudo ex MAGNITUDINE typi (forma
+                 * hospitis silvae; Windows x64 IV octeti), non ex
+                 * nomine (M6 II.3) */
+                casus PRIMITIVUM_LONGUS:
+                    redde (typus->magnitudo_octetorum == IV)
+                        ? MEDULLA_TYPUS_S32 : MEDULLA_TYPUS_S64;
+                casus PRIMITIVUM_LONGUS_INSIGNATUM:
+                    redde (typus->magnitudo_octetorum == IV)
+                        ? MEDULLA_TYPUS_I32 : MEDULLA_TYPUS_I64;
                 casus PRIMITIVUM_LONGUS_LONGUS:       redde MEDULLA_TYPUS_S64;
                 casus PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM:
                     redde MEDULLA_TYPUS_I64;
@@ -27164,6 +28071,16 @@ _functionem (
         /* bloccus primus */
         d->bloccus = _bloccum_novum(d, "initium");
 
+        /* plagula caput includit quod hospes non habet (M6 II.6):
+         * functio quaeque eius NOMINE sistit, ut compilator hospitis
+         * plagulam totam recusaret. Corpus tamen demittitur (demissio
+         * numquam ruit), in blocco insequenti mortuo. */
+        si (d->caput_absens != NIHIL)
+        {
+            _sistere(d, NIHIL, d->caput_absens);
+            _vivum(d);
+        }
+
         /* parametra capta inscriptione aut aggregata -> arca +
          * scribere valoris incipientis */
         m = officina_xar_numerus(symbola_parametrorum);
@@ -27494,6 +28411,7 @@ demissio_currere (
     {
         redde NIHIL;
     }
+    d.caput_absens = _caput_absens_quaerere(piscina, parsura);
     /* piscina transitoria pro decodere (octeti statim in imagines
      * copiantur) */
     d.officina_piscina_silvae = silva_piscina_generare_dynamicum(
@@ -27671,6 +28589,11 @@ officina_lexicon_componere (
         OFFICINA_LEXICON_SUFFIXUM, (memoriae_index)mensura_suffixi);
     textus[mensura]  = '\0';
     *mensura_out     = mensura;
+    /* capita quae lexicon hospitis 'abest' dicit: demissio ea NOMINE
+     * recusat (M6 II.6). Oneratores lexicon hospitis NATIVI
+     * componunt. */
+    demissio_capita_absentia_ex_lexico(posix,
+        silva_lexicon_hospes_nativus());
     redde textus;
 }
 
@@ -28390,10 +29313,16 @@ _tag_de_typo (
             redde MEDULLA_TYPUS_S32;
         casus PRIMITIVUM_INTEGER_INSIGNATUM:
             redde MEDULLA_TYPUS_I32;
+        /* longus: latitudo ex magnitudine typi (M6 II.3; par
+         * _typus_medullae demissionis) */
         casus PRIMITIVUM_LONGUS:
+            redde (typus->magnitudo_octetorum == IV)
+                ? MEDULLA_TYPUS_S32 : MEDULLA_TYPUS_S64;
+        casus PRIMITIVUM_LONGUS_INSIGNATUM:
+            redde (typus->magnitudo_octetorum == IV)
+                ? MEDULLA_TYPUS_I32 : MEDULLA_TYPUS_I64;
         casus PRIMITIVUM_LONGUS_LONGUS:
             redde MEDULLA_TYPUS_S64;
-        casus PRIMITIVUM_LONGUS_INSIGNATUM:
         casus PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM:
             redde MEDULLA_TYPUS_I64;
         casus PRIMITIVUM_FLUITANS:
@@ -30417,6 +31346,10 @@ medulla_fluxus_transit_vocationem (
 }
 
 /* ================= ex officina/fontes/officina_effugium.c ================= */
+#ifndef _WIN32
+#endif
+
+#ifndef _WIN32
 
 nomen vacuum (*Trampolinum)(
                        vacuum* introitus,
@@ -30910,6 +31843,72 @@ officina_effugium_salire (
     _pendens.fp     = fp;
     siglongjmp(_ambitus, I);
 }
+
+#else /* _WIN32 */
+
+
+/* ==================================================
+ * Windows (M6 II.5): tergum nativum deest
+ * ================================================== */
+
+/* Tergum nativum arm64 solum emittit, et effugium supra signis POSIX
+ * (sigaction, sigaltstack, sigsetjmp) nititur. In Windows haec
+ * plagula superficiem eandem praebet quae NOMINE recusat: parare
+ * FALSUM cum causa, ergo machinula_nativum_compilare numquam ultra
+ * pergit et vocare / salire numquam attinguntur. */
+
+b32
+officina_effugium_parare (
+    OfficinaPiscina* piscina,
+     OfficinaChorda* causa_out)
+{
+    si (causa_out != NIHIL)
+    {
+        *causa_out = officina_chorda_ex_literis(
+            "hospes Windows: tergum nativum deest", piscina);
+    }
+    redde FALSUM;
+}
+
+MemoriaExsecutabilis*
+officina_effugium_area (vacuum)
+{
+    redde NIHIL;
+}
+
+s32
+officina_effugium_installationes (vacuum)
+{
+    redde ZEPHYRUM;
+}
+
+EffugiumFructus
+officina_effugium_vocare (
+                        vacuum* introitus,
+    constans EffugiumArgumenta* argumenta)
+{
+    EffugiumFructus fructus;
+
+    (vacuum)introitus;
+    (vacuum)argumenta;
+    memset(&fructus, ZEPHYRUM, magnitudo(fructus));
+    fructus.genus = EFFUGIUM_VITIUM;
+    redde fructus;
+}
+
+vacuum
+officina_effugium_salire (
+               s64 codex,
+    memoriae_index pc,
+    memoriae_index fp)
+{
+    (vacuum)codex;
+    (vacuum)pc;
+    (vacuum)fp;
+    abort();   /* nullus codex nativus exstat qui huc veniat */
+}
+
+#endif /* _WIN32 */
 
 /* ================= ex officina/fontes/officina_dorsum.c ================= */
 
@@ -35770,3 +36769,196 @@ officina_dorsum_ante_tabulatum (
     }
     redde FALSUM;
 }
+
+/* ================= ex officina/fontes/officina_regio_hospes_posix.c ================= */
+#if !defined(_WIN32)
+
+#ifndef _WIN32
+
+/* RESERVATIO SINE PIGNORE (M6 I.1). Linux reservationem scriptibilem
+ * contra memoriam et permutationem numerat (overcommit heuristicus):
+ * LXIV GB in machina XVI GB ENOMEM dat. MAP_NORESERVE pignus tollit
+ * - paginae tactu solo dantur, ut in macOS semper. Ubi hospes
+ * vexillum non definit (macOS), nihil additur. */
+#ifdef MAP_NORESERVE
+#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON | MAP_NORESERVE)
+#else
+#define REGIO_VEXILLA_MMAP  (MAP_PRIVATE | MAP_ANON)
+#endif
+
+b32
+regio_hospes_reservare (
+    memoriae_index  basis,
+    memoriae_index  mensura,
+               b32  accessibilis,
+               b32  severa,
+         character* causa)
+{
+    vacuum* datus;
+
+    datus = mmap((vacuum*)basis, mensura,
+        (accessibilis && !severa) ? (PROT_READ | PROT_WRITE)
+        : PROT_NONE, REGIO_VEXILLA_MMAP, -1, 0);
+    si (datus == MAP_FAILED)
+    {
+        sprintf(causa, "mmap %s ad 0x%lx recusatum: errno %d",
+            accessibilis ? "regionis" : "absentiae",
+            (insignatus longus)basis, errno);
+        redde FALSUM;
+    }
+    si (datus != (vacuum*)basis)
+    {
+        /* basis aliena: determinismus periret - honeste recusa */
+        sprintf(causa, "basis %saliena: 0x%lx pro 0x%lx",
+            accessibilis ? "" : "absentiae ",
+            (insignatus longus)(memoriae_index)datus,
+            (insignatus longus)basis);
+        munmap(datus, mensura);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+b32
+regio_hospes_praestare (
+    memoriae_index  initium,
+    memoriae_index  mensura,
+               b32  severa,
+         character* causa)
+{
+    si (!severa)
+    {
+        redde VERUM;
+    }
+    si (mprotect((vacuum*)initium, mensura, PROT_READ | PROT_WRITE)
+        != ZEPHYRUM)
+    {
+        sprintf(causa, "mprotect ad 0x%lx (%lu KB) recusatum:"
+            " errno %d", (insignatus longus)initium,
+            (insignatus longus)(mensura / 1024UL), errno);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+vacuum
+regio_hospes_solvere (
+    memoriae_index basis,
+    memoriae_index mensura)
+{
+    munmap((vacuum*)basis, mensura);
+}
+
+#else
+
+/* in Windows: unitas translationis non vacua (C89 6.7) */
+nomen integer officina_regio_hospes_posix_vacuum;
+
+#endif /* !_WIN32 */
+
+#endif /* !defined(_WIN32) */
+
+/* ================= ex officina/fontes/officina_regio_hospes_windows.c ================= */
+#if defined(_WIN32)
+
+#ifdef _WIN32
+
+/* inscriptio LXIV bitorum hexadecimalis, sine zephyris ducentibus:
+ * 'longus' hic XXXII bitorum est, %lx eam truncaret */
+interior vacuum
+_hex_scribere (
+         character* destinatio,
+    memoriae_index  valor)
+{
+    hic_manens constans character NOTAE[] = "0123456789abcdef";
+                       character  inversa[XVI];
+                             s32  n = ZEPHYRUM;
+
+    fac
+    {
+        inversa[n++] = NOTAE[valor & (memoriae_index)XV];
+        valor >>= IV;
+    }
+    dum (valor != ZEPHYRUM && n < XVI);
+    *destinatio++ = '0';
+    *destinatio++ = 'x';
+    dum (n > ZEPHYRUM)
+    {
+        *destinatio++ = inversa[--n];
+    }
+    *destinatio = '\0';
+}
+
+b32
+regio_hospes_reservare (
+    memoriae_index  basis,
+    memoriae_index  mensura,
+               b32  accessibilis,
+               b32  severa,
+         character* causa)
+{
+    vacuum* datus;
+
+    (vacuum)severa;   /* Windows semper severa est */
+    datus = VirtualAlloc((vacuum*)basis, (SIZE_T)mensura,
+        MEM_RESERVE, accessibilis ? PAGE_READWRITE : PAGE_NOACCESS);
+    si (datus != (vacuum*)basis)
+    {
+        character  sedes[XX];
+            DWORD  error = GetLastError();
+
+        /* sedes fixa aut datur aut nihil: 'aliena' = iam occupata */
+        _hex_scribere(sedes, basis);
+        sprintf(causa, "basis %saliena: %s non data (VirtualAlloc"
+            " error %lu)", accessibilis ? "" : "absentiae ", sedes,
+            (insignatus longus)error);
+        si (datus != NIHIL)
+        {
+            (vacuum)VirtualFree(datus, ZEPHYRUM, MEM_RELEASE);
+        }
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+b32
+regio_hospes_praestare (
+    memoriae_index  initium,
+    memoriae_index  mensura,
+               b32  severa,
+         character* causa)
+{
+    (vacuum)severa;
+    si (VirtualAlloc((vacuum*)initium, (SIZE_T)mensura, MEM_COMMIT,
+            PAGE_READWRITE) == NIHIL)
+    {
+        character  sedes[XX];
+            DWORD  error = GetLastError();
+
+        _hex_scribere(sedes, initium);
+        sprintf(causa, "VirtualAlloc MEM_COMMIT ad %s (%lu KB)"
+            " recusatum: error %lu", sedes,
+            (insignatus longus)(mensura / 1024UL),
+            (insignatus longus)error);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+vacuum
+regio_hospes_solvere (
+    memoriae_index basis,
+    memoriae_index mensura)
+{
+    (vacuum)mensura;
+    (vacuum)VirtualFree((vacuum*)basis, ZEPHYRUM, MEM_RELEASE);
+}
+
+#else
+
+/* extra Windows: unitas translationis non vacua (C89 6.7) */
+nomen integer officina_regio_hospes_windows_vacuum;
+
+#endif /* _WIN32 */
+
+#endif /* defined(_WIN32) */
