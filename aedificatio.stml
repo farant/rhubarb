@@ -1017,6 +1017,16 @@
     <ingressus genus="fasciculus" via="organum.canon"/>
     <exitus via="lib/organum_canon.c" provenientia="regeneratio"/>
   </actio>
+  <!-- canon tabulae communis infixus (mos organum_canon) -->
+  <actio titulus="constitutio_canon" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/constitutio_canon_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/constitutio_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="constitutio.canon"/>
+    <exitus via="lib/constitutio_canon.c" provenientia="regeneratio"/>
+  </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):
        conspectus.canon -> lib/conspectus_canon.c -->
   <actio titulus="conspectus_canon" genus="generator">

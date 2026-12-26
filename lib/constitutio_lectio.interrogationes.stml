@@ -1,0 +1,14 @@
+<interrogationes unitas="constitutio_lectio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load plugin files into the value table?
+    <responsum symbolum="constitutio_plagulas_onerare ConstitutioPlagula" via="probationes/fixa/constitutio/boreas.stml">Read
+      the files yourself and pass their texts together to
+      constitutio_plagulas_onerare; the order does not matter, because
+      all declarations are taken before any statement. A plugin with a
+      bad statement is installed but marked faulty, cannot be enabled
+      and does not touch the table; the reason names file and line.
+      Enable a good one with constitutio_grex_activare.</responsum>
+  </interrogatio>
+
+</interrogationes>
