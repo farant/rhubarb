@@ -81,6 +81,7 @@ declare -a SOURCE_FILES=(
     "lib/capitula.c"
     "lib/capsula.c"
     "lib/capsula_caudae.c"
+    "lib/captura.c"
     "lib/carmen.c"
     "lib/carmina_infixum.c"
     "lib/castella.c"
