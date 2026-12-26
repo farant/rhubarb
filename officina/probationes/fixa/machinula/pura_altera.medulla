@@ -14,6 +14,13 @@ externum $fopen (i64, i64) -> i64
 externum $fclose (i64) -> s32
 externum $remove (i64) -> s32
 externum $fputs (i64, i64) -> s32
+externum $setbuf (i64, i64) -> vacuum
+externum $feof (i64) -> s32
+externum $labs (s64) -> s64
+externum $acos (f64) -> f64
+externum $srand (s32) -> vacuum
+externum $rand () -> s32
+externum $rewind (i64) -> vacuum
 externum $fgetc (i64) -> s32
 externum $_systema_assertio_fracta (i64, i64, s32) -> vacuum
 
@@ -176,6 +183,93 @@ functio $scribit_legit () -> s32
     %s = addere.s32 %s, %z
     redde %s
 
+; feof ante lectionem 0, post lectionem ultra finem non 0:
+; (ante == 0) + 2 * (post != 0) = 3
+functio $legit_ad_finem () -> s32
+@initium:
+    %via = locus $via_plagulae
+    %mw = locus $modus_w
+    %pl = vocare.i64 $fopen, i64 %via, i64 %mw
+    %l = locus $litterae
+    %w = vocare.s32 $fputs, i64 %l, i64 %pl
+    %f = vocare.s32 $fclose, i64 %pl
+    %mr = locus $modus_r
+    %pl = vocare.i64 $fopen, i64 %via, i64 %mr
+    %ante = vocare.s32 $feof, i64 %pl
+    %c1 = vocare.s32 $fgetc, i64 %pl
+    %c2 = vocare.s32 $fgetc, i64 %pl
+    %c3 = vocare.s32 $fgetc, i64 %pl
+    %c4 = vocare.s32 $fgetc, i64 %pl
+    %post = vocare.s32 $feof, i64 %pl
+    %f = vocare.s32 $fclose, i64 %pl
+    %f = vocare.s32 $remove, i64 %via
+    %a = aequalis.s32 %ante, 0
+    %p = inaequalis.s32 %post, 0
+    %p = multiplicare.s32 %p, 2
+    %s = addere.s32 %a, %p
+    redde %s
+
+functio $finis_male () -> s32
+@initium:
+    %c = vocare.s32 $feof, i64 99
+    redde 41
+
+; labs(-7) = 7
+functio $longum_absolutum () -> s64
+@initium:
+    %r = vocare.s64 $labs, s64 -7
+    redde %r
+
+; acos(0) * 1000 = 1570 (pi/2, truncatum)
+functio $arcus () -> s32
+@initium:
+    %e = vocare.f64 $acos, f64 0.0
+    %e = multiplicare.f64 %e, 1000.0
+    %r = integrare.f64.s32 %e
+    redde %r
+
+; srand idem semen bis: rand idem reddit et non negativum
+; (a == b) + 2 * (a >= 0) = 3
+functio $sors_repetita () -> s32
+@initium:
+    vocare $srand, s32 5
+    %a = vocare.s32 $rand
+    vocare $srand, s32 5
+    %b = vocare.s32 $rand
+    %p = aequalis.s32 %a, %b
+    %q = maior_aequalis.s32 %a, 0
+    %q = multiplicare.s32 %q, 2
+    %s = addere.s32 %p, %q
+    redde %s
+
+; rewind: littera prima iterum legitur
+; (c1 == c2) + 2 * (c1 == 'h') = 3
+functio $revolvit () -> s32
+@initium:
+    %via = locus $via_plagulae
+    %mw = locus $modus_w
+    %pl = vocare.i64 $fopen, i64 %via, i64 %mw
+    %l = locus $litterae
+    %w = vocare.s32 $fputs, i64 %l, i64 %pl
+    %f = vocare.s32 $fclose, i64 %pl
+    %mr = locus $modus_r
+    %pl = vocare.i64 $fopen, i64 %via, i64 %mr
+    %c1 = vocare.s32 $fgetc, i64 %pl
+    vocare $rewind, i64 %pl
+    %c2 = vocare.s32 $fgetc, i64 %pl
+    %f = vocare.s32 $fclose, i64 %pl
+    %f = vocare.s32 $remove, i64 %via
+    %p = aequalis.s32 %c1, %c2
+    %q = aequalis.s32 %c1, 104
+    %q = multiplicare.s32 %q, 2
+    %s = addere.s32 %p, %q
+    redde %s
+
+functio $revolvit_male () -> s32
+@initium:
+    vocare $rewind, i64 99
+    redde 41
+
 ; fputs in flumen 1 (stdout programmatis - per ansam machinulae)
 functio $dicit () -> s32
 @initium:
@@ -188,6 +282,20 @@ functio $scribit_male () -> s32
 @initium:
     %l = locus $litterae
     %w = vocare.s32 $fputs, i64 %l, i64 99
+    redde 41
+
+; setbuf(stdout, NULL) - consilium capsae; flumen postea scribit
+functio $sine_capsa () -> s32
+@initium:
+    vocare $setbuf, i64 1, i64 0
+    %l = locus $litterae
+    %w = vocare.s32 $fputs, i64 %l, i64 1
+    %z = maior_aequalis.s32 %w, 0
+    redde %z
+
+functio $capsa_male () -> s32
+@initium:
+    vocare $setbuf, i64 99, i64 0
     redde 41
 
 functio $legit_male () -> s32

@@ -3,8 +3,12 @@
  * Probat: basim fixam (determinismus), fines (continet), globalia
  * (ordinatio), acervum (XVI-ordinatio, reusus LIFO identicus,
  * scissio, validitas liberationis, venenum custodiae), reallocare
- * (contractio idem monstrator, amplificatio copiat), censum. */
+ * (contractio idem monstrator, amplificatio copiat), censum,
+ * praestationem gradibus et recusationem eius (M6 II.4). */
 
+#ifdef _WIN32
+#include "../../lib/systema_windows.h"   /* ANTE latina.h */
+#endif
 #include "officina_regio.h"
 #include "credo.h"
 
@@ -331,48 +335,94 @@ _sectio_octava (
 
 
 /* ==================================================
- * PROBARE: paginae extremae cuiusque partis (M6 I.1)
+ * PROBARE: partes datae, gradibus praestitae (M6 I.1, II.4)
  * ================================================== */
 
-/* Reservatio tota TACTILIS esse debet, non solum initium eius:
- * pagina prima et ultima globalium, stivae, acervi scribuntur et
- * releguntur. Hospes qui reservationem negat aut partem solam dat
- * hic rubescit. */
+#define MB  ((memoriae_index)1048576UL)
+
+/* LEX (M6 II.4): memoria scriptibilis est postquam regio eam DEDIT.
+ * Pars quaeque gradibus I MB praestatur dum crescit, nihil ante.
+ * Modo severo hospes POSIX paginas non praestitas vetat (ut Windows
+ * semper): scriptio extra datum hic rueret. Octetus primus et ultimus
+ * cuiusque dati scribuntur et releguntur, trans plures gradus. */
 interior vacuum
 _sectio_nona (
     CredoContextus* c)
 {
-    Regio* regio = regio_generare(c->piscina);
+    Regio* regio;
 
+    regio_severitatem_ponere(VERUM);
+    regio = regio_generare(c->piscina);
     CREDO_NON_NIHIL (regio);
     si (regio != NIHIL)
     {
-         i8* basis    = (i8*)regio_basis(regio);
-         i8* stiva    = (i8*)regio_stiva_initium(regio);
-         i8* acervus  = stiva + regio_stiva_magnitudo_octetorum(regio);
-         i8* finis    = basis + regio_magnitudo_tota(regio);
+         i8* globale;
+         i8* stiva;
+         i8* acervus;
          i8* loca[VI];
         s32  k;
 
-        loca[ZEPHYRUM]  = basis;          /* globalia: prima */
-        loca[I]         = stiva - I;      /* globalia: ultima */
-        loca[II]        = stiva;          /* stiva: prima */
-        loca[III]       = acervus - I;    /* stiva: ultima */
-        loca[IV]        = acervus;        /* acervus: prima */
-        loca[V]         = finis - I;      /* acervus: ultima */
+        /* nihil ante praestitum */
+        CREDO_VERUM (regio_praestita(regio) == ZEPHYRUM);
+        CREDO_VERUM (regio_stiva_praestita(regio) == ZEPHYRUM);
 
-        per (k = ZEPHYRUM; k < VI; k++)
+        /* globalia: III MB et octetus -> IV gradus */
+        globale = (i8*)regio_globalia_allocare(regio, III * MB + I, I);
+        CREDO_NON_NIHIL (globale);
+        CREDO_VERUM (regio_praestita(regio) == IV * MB);
+
+        /* stiva: ad V MB exacte -> V gradus; minus petitum nihil
+         * mutat (signum numquam recedit) */
+        stiva = (i8*)regio_stiva_initium(regio);
+        CREDO_VERUM (regio_stivam_praestare(regio, V * MB));
+        CREDO_VERUM (regio_stiva_praestita(regio) == V * MB);
+        CREDO_VERUM (regio_stivam_praestare(regio, MB));
+        CREDO_VERUM (regio_stiva_praestita(regio) == V * MB);
+        CREDO_VERUM (regio_praestita(regio) == IX * MB);
+        /* ultra partem: recusatur */
+        CREDO_FALSUM (regio_stivam_praestare(regio,
+            regio_stiva_magnitudo_octetorum(regio) + I));
+
+        /* acervus: II MB + caput XVI -> III gradus */
+        acervus = (i8*)regio_allocare(regio, II * MB);
+        CREDO_NON_NIHIL (acervus);
+        CREDO_VERUM (regio_praestita(regio) == XII * MB);
+        /* allocatio parva intra praestitum: nihil novi */
+        CREDO_NON_NIHIL (regio_allocare(regio, 64));
+        CREDO_VERUM (regio_praestita(regio) == XII * MB);
+
+        si (globale != NIHIL && acervus != NIHIL)
         {
-            CREDO_VERUM (regio_continet(regio, loca[k]));
-            *loca[k] = (i8)(0x31 + k);
-        }
-        per (k = ZEPHYRUM; k < VI; k++)
-        {
-            CREDO_AEQUALIS_I32 ((i32)*loca[k], (i32)(0x31 + k));
+            loca[ZEPHYRUM]  = globale;
+            loca[I]         = globale + III * MB;
+            loca[II]        = stiva;
+            loca[III]       = stiva + V * MB - I;
+            loca[IV]        = acervus;
+            loca[V]         = acervus + II * MB - I;
+
+            per (k = ZEPHYRUM; k < VI; k++)
+            {
+                CREDO_VERUM (regio_continet(regio, loca[k]));
+                *loca[k] = (i8)(0x31 + k);
+            }
+            per (k = ZEPHYRUM; k < VI; k++)
+            {
+                CREDO_AEQUALIS_I32 ((i32)*loca[k], (i32)(0x31 + k));
+            }
         }
 
         regio_destruere(regio);
     }
+
+    /* regio nova a zephyro incipit */
+    regio = regio_generare(c->piscina);
+    CREDO_NON_NIHIL (regio);
+    si (regio != NIHIL)
+    {
+        CREDO_VERUM (regio_praestita(regio) == ZEPHYRUM);
+        regio_destruere(regio);
+    }
+    regio_severitatem_ponere(FALSUM);
 }
 
 
@@ -389,7 +439,8 @@ _sectio_decima (
 {
     Regio* prima;
     Regio* secunda;
-       i8* basis;
+       i8* globale;
+       i8* acervus;
 
     prima = regio_generare(c->piscina);
     CREDO_NON_NIHIL (prima);
@@ -400,7 +451,6 @@ _sectio_decima (
         redde;
     }
     CREDO_VERUM (regio_causa_ultima()[ZEPHYRUM] == '\0');
-    basis = (i8*)regio_basis(prima);
 
     secunda = regio_generare(c->piscina);
     CREDO_NIHIL (secunda);
@@ -409,12 +459,18 @@ _sectio_decima (
     CREDO_VERUM (strstr(regio_causa_ultima(), "0x300000000000")
         != NIHIL);
 
-    /* prima integra: scriptibilis in utroque fine */
-    basis[ZEPHYRUM]                         = 0x4D;
-    basis[regio_magnitudo_tota(prima) - I]  = 0x4E;
-    CREDO_AEQUALIS_I32 ((i32)basis[ZEPHYRUM], 0x4D);
-    CREDO_AEQUALIS_I32 (
-        (i32)basis[regio_magnitudo_tota(prima) - I], 0x4E);
+    /* prima integra: dat et scriptibilis est in utraque parte */
+    globale = (i8*)regio_globalia_allocare(prima, XVI, XVI);
+    acervus = (i8*)regio_allocare(prima, 4096);
+    CREDO_NON_NIHIL (globale);
+    CREDO_NON_NIHIL (acervus);
+    si (globale != NIHIL && acervus != NIHIL)
+    {
+        globale[ZEPHYRUM]  = 0x4D;
+        acervus[4095]      = 0x4E;
+        CREDO_AEQUALIS_I32 ((i32)globale[ZEPHYRUM], 0x4D);
+        CREDO_AEQUALIS_I32 ((i32)acervus[4095], 0x4E);
+    }
 
     regio_destruere(prima);
 
@@ -424,6 +480,150 @@ _sectio_decima (
     CREDO_VERUM (regio_causa_ultima()[ZEPHYRUM] == '\0');
     regio_destruere(prima);
 }
+
+
+/* ==================================================
+ * PROBARE: praestatio recusata - limes positus (M6 II.4)
+ * ================================================== */
+
+/* Limes praestandi (octeti toti) viam recusationis in omni hospite
+ * aperit: acervus NIHIL reddit (malloc programmatis NULL), globalia
+ * NIHIL, stiva FALSUM; causa limitem NOMINAT; data priora integra
+ * manent; limite sublato eadem petitio datur. */
+interior vacuum
+_sectio_undecima (
+    CredoContextus* c)
+{
+    Regio* regio;
+       i8* parvum;
+       i8* magnum;
+
+    regio = regio_generare(c->piscina);
+    CREDO_NON_NIHIL (regio);
+    si (regio == NIHIL)
+    {
+        redde;
+    }
+    regio_limitem_praestandi_ponere(regio, IV * MB);
+
+    /* I MB + caput -> II gradus: intra limitem */
+    parvum = (i8*)regio_allocare(regio, MB);
+    CREDO_NON_NIHIL (parvum);
+    CREDO_VERUM (regio_praestita(regio) == II * MB);
+    si (parvum != NIHIL)
+    {
+        memset(parvum, 0x61, (size_t)MB);
+    }
+
+    /* VIII MB: ultra limitem - NIHIL, causa nominat */
+    magnum = (i8*)regio_allocare(regio, VIII * MB);
+    CREDO_NIHIL (magnum);
+    CREDO_VERUM (strstr(regio_causa_ultima(), "limes") != NIHIL);
+    CREDO_VERUM (strstr(regio_causa_ultima(), "acerv") != NIHIL);
+    /* nihil partim praestitum, census intactus */
+    CREDO_VERUM (regio_praestita(regio) == II * MB);
+    CREDO_VERUM (regio_numerus_allocationum(regio) == I);
+
+    CREDO_NIHIL (regio_globalia_allocare(regio, VIII * MB, I));
+    CREDO_VERUM (strstr(regio_causa_ultima(), "global") != NIHIL);
+    CREDO_VERUM (regio_globalia_usus(regio) == ZEPHYRUM);
+    CREDO_FALSUM (regio_stivam_praestare(regio, VIII * MB));
+    CREDO_VERUM (strstr(regio_causa_ultima(), "stiv") != NIHIL);
+    CREDO_VERUM (regio_praestita(regio) == II * MB);
+
+    /* data priora integra; petitio quae capit adhuc datur */
+    si (parvum != NIHIL)
+    {
+        CREDO_AEQUALIS_I32 ((i32)parvum[ZEPHYRUM], 0x61);
+        CREDO_AEQUALIS_I32 ((i32)parvum[MB - I], 0x61);
+    }
+    CREDO_NON_NIHIL (regio_allocare(regio, 4096));
+    CREDO_NON_NIHIL (regio_globalia_allocare(regio, 4096, XVI));
+    CREDO_VERUM (regio_praestita(regio) == III * MB);
+
+    /* limite sublato eadem petitio datur */
+    regio_limitem_praestandi_ponere(regio, ZEPHYRUM);
+    magnum = (i8*)regio_allocare(regio, VIII * MB);
+    CREDO_NON_NIHIL (magnum);
+    si (magnum != NIHIL)
+    {
+        magnum[ZEPHYRUM]       = 0x62;
+        magnum[VIII * MB - I]  = 0x63;
+        CREDO_AEQUALIS_I32 ((i32)magnum[VIII * MB - I], 0x63);
+    }
+
+    regio_destruere(regio);
+}
+
+
+#ifdef _WIN32
+
+
+/* ==================================================
+ * PROBARE: praestatio a SYSTEMATE recusata (Windows; M6 II.4)
+ * ================================================== */
+
+/* Limes memoriae processus per obiectum operis (Job): VirtualAlloc
+ * MEM_COMMIT vere recusat (error 1455 mensus). Acervus NIHIL reddit,
+ * causa numerum fert, data priora scriptibilia manent. Limes post
+ * probationem tollitur. Limes CXXVIII MB: sub tecto memoriae quod
+ * credo sectioni ponit (CCLVI MiB). */
+interior vacuum
+_sectio_systematis (
+    CredoContextus* c)
+{
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION  limites;
+                                  HANDLE  opus;
+                                   Regio* regio;
+                                      i8* primum = NIHIL;
+                                      i8* datum = NIHIL;
+                                     s32  k;
+
+    opus = CreateJobObjectA(NIHIL, NIHIL);
+    CREDO_VERUM (opus != NIHIL);
+    memset(&limites, ZEPHYRUM, magnitudo(limites));
+    limites.BasicLimitInformation.LimitFlags =
+        JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+    limites.ProcessMemoryLimit = (SIZE_T)(128UL * 1048576UL);
+    CREDO_VERUM (SetInformationJobObject(opus,
+        JobObjectExtendedLimitInformation, &limites,
+        (DWORD)magnitudo(limites)));
+    CREDO_VERUM (AssignProcessToJobObject(opus, GetCurrentProcess()));
+
+    regio = regio_generare(c->piscina);
+    CREDO_NON_NIHIL (regio);
+    si (regio != NIHIL)
+    {
+        per (k = ZEPHYRUM; k < LXIV; k++)
+        {
+            datum = (i8*)regio_allocare(regio, XVI * MB);
+            si (datum == NIHIL)
+            {
+                frange;
+            }
+            si (primum == NIHIL)
+            {
+                primum = datum;
+            }
+        }
+        CREDO_NIHIL (datum);
+        CREDO_VERUM (k > ZEPHYRUM && k < LXIV);
+        CREDO_VERUM (strstr(regio_causa_ultima(), "1455") != NIHIL);
+        si (primum != NIHIL)
+        {
+            primum[ZEPHYRUM]        = 0x71;
+            primum[XVI * MB - I]    = 0x72;
+            CREDO_AEQUALIS_I32 ((i32)primum[XVI * MB - I], 0x72);
+        }
+        regio_destruere(regio);
+    }
+
+    limites.BasicLimitInformation.LimitFlags = ZEPHYRUM;
+    CREDO_VERUM (SetInformationJobObject(opus,
+        JobObjectExtendedLimitInformation, &limites,
+        (DWORD)magnitudo(limites)));
+}
+#endif /* _WIN32 */
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vitam + basim fixam", _sectio_prima, NIHIL, NIHIL, NIHIL,
@@ -437,10 +637,16 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "reallocare", _sectio_septima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "censum", _sectio_octava, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "paginas extremas partium", _sectio_nona, NIHIL, NIHIL, NIHIL,
+    { "partes datas gradibus", _sectio_nona, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "regionem negatam cum causa", _sectio_decima, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "praestationem recusatam (limes)", _sectio_undecima, NIHIL,
+        NIHIL, NIHIL, NIHIL },
+#ifdef _WIN32
+    { "praestationem a systemate recusatam", _sectio_systematis,
+        NIHIL, NIHIL, NIHIL, NIHIL },
+#endif
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

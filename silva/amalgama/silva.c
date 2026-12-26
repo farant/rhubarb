@@ -1700,6 +1700,15 @@ typedef enum {
     PRIMITIVUM_NUMERUS
 } TypusC89Primitivum;
 
+/* Forma hospitis: quae de typis C ab hospite pendent (cetera in
+ * tribus hospitibus domus eadem). */
+typedef struct {
+    unsigned int magnitudo_longi;            /* sizeof(long) */
+    unsigned int magnitudo_duplicis_longi;   /* sizeof(long double) */
+    int          primitivum_magnitudinis;    /* size_t */
+    int          primitivum_differentiae;    /* ptrdiff_t */
+} SilvaFormaHospitis;
+
 #define QUALIS_CONSTANS   1
 #define QUALIS_VOLATILIS  2
 
@@ -1980,6 +1989,20 @@ typedef struct {
 } SemanticaDiagnosticum;
 
 typedef struct SilvaSemantica SilvaSemantica;   /* opaca */
+
+/* Forma hospitis nominati ("macos", "linux", "windows"); NULL si
+ * ignotus aut nomen NULL. */
+const SilvaFormaHospitis*
+silva_c89_forma_hospitis (
+    const char* hospes);
+
+/* Formam ponit sub qua semanticae POSTHAC creatae typant (status
+ * processus unus; semantica creata copiam suam servat). NULL =
+ * hospes nativus, qui et sine vocatione valet. 0: hospes ignotus,
+ * forma prior manet. */
+int
+silva_c89_formam_hospitis_ponere (
+    const char* hospes);
 
 /* Analysis totius fili super arborem commissam (ordine fontis,
  * registra-ante-usum; rami sumpti; canonica ambiguorum; K&R
@@ -2663,10 +2686,20 @@ silva_lexicon_hospes_nativus (
     void);
 
 /* Path of the host's supplement from the repository root
- * ("silva/fontes/systema_linux.h"); NULL = the host has none (macos:
- * the common text stands whole). */
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NULL = the host has none
+ * (macos: the common text stands whole). A composed text ends with
+ * an absence mark, <absentia capita="a.h,b.h"/> in a comment, when
+ * the supplement calls any section absent. */
 const char*
 silva_lexicon_hospitis_via (
+    const char* hospes);
+
+/* Path of the host's supplement to silva/fontes/systema_c89.h
+ * ("silva/fontes/systema_c89_linux.h", "..._windows.h"); NULL = none
+ * (macos) or unknown host. Composed by the same function. */
+const char*
+silva_lexicon_hospitis_via_c89 (
     const char* hospes);
 
 /* Compose the common system text (silva/fontes/systema_posix.h) with
@@ -14311,6 +14344,10 @@ structura SilvaSemantica {
     TypusC89* primitivi[PRIMITIVUM_NUMERUS];
     TypusC89* typus_erroris;
 
+    /* forma hospitis: COPIA in creatione capta - positio posterior
+     * (silva_c89_formam_hospitis_ponere) responsa huius non movet */
+    SilvaFormaHospitis forma_hospitis;
+
     /* internamentum derivatorum: tabula aperta (potentia II,
      * sondatio linearis, onus <= dimidium). signa = signum | I
      * (ZEPHYRUM = locus vacuus) - series densa, sola in sondatione
@@ -14471,6 +14508,22 @@ structura SilvaSemantica {
                                vacuum* fines;
                                   i32  fines_numerus;
 };
+
+/* Forma hospitis nominati ("macos", "linux", "windows" - nomina
+ * quae silva_lexicon_hospes_nativus reddit). NIHIL: hospes ignotus
+ * aut nomen NIHIL. "linux" duplicem longum VIII octetorum adhuc
+ * fert (verum XVI: lacuna gradus I, quaestio aperta). */
+constans SilvaFormaHospitis*
+silva_c89_forma_hospitis (
+    constans character* hospes);
+
+/* Formam ponit sub qua semanticae POSTHAC creatae typant (status
+ * processus unus; semantica iam creata copiam suam servat). NIHIL =
+ * hospes nativus, qui et sine ulla vocatione valet. FALSUM: hospes
+ * ignotus - forma prior manet. */
+b32
+silva_c89_formam_hospitis_ponere (
+    constans character* hospes);
 
 SilvaSemantica*
 silva_c89_semantica_creare (
@@ -15124,12 +15177,28 @@ silva_rescriptionis_causa (
  *                                        sectio omittitur
  *   <sectio caput="x.h" nondum="verum"/> nondum examinata: textus
  *                                        communis manet ET numeratur
+ *   <sectio caput="x.h" propria="verum"/> + textus
+ *                                        caput quod HIC hospes solus
+ *                                        habet (io.h in Windows):
+ *                                        post omnes communes additur
+ *   <sectio caput="x.h" propria="verum" abest="verum"/>
+ *                                        caput hospitis quod NON
+ *                                        praebetur (windows.h)
  *
  * Tituli sectionum non sunt unici (unistd.h sexies), ergo sectio
  * congruit titulo (valor caput=, aut "semper") ET numero
  * occurrentiae. Sectio communis sine responso error est, et
  * responsum sine sectione communi: supplementum est dictum TOTUM de
- * hospite, nihil tacite Darwin manet.
+ * hospite, nihil tacite Darwin manet. 'propria' cum sectione communi
+ * eiusdem tituli error est.
+ *
+ * SIGNUM ABSENTIAE (M6 II.6): si responsum ullum 'abest' dicit,
+ * textus compositus in fine lineam fert
+ *   <absentia capita="a.h,b.h,..."/>   (in commentario)
+ * cum titulis omnium sectionum absentium, ut consumptor caput absens
+ * NOMINE recusare possit. Titulus ibi stare potest etiam cum sectio
+ * alia eiusdem capitis vivit: consumptor subtrahit. Sine absentibus
+ * linea deest et textus octetim ut olim est.
  *
  * Modulus PURUS (textus intrat, textus exit): vocator plagulas ipse
  * legit lectore suo. Textus compositus signa sectionum servat, ergo
@@ -15146,10 +15215,19 @@ silva_lexicon_hospes_nativus (
     vacuum);
 
 /* Via supplementi hospitis a radice repositorii
- * ("silva/fontes/systema_linux.h"); NIHIL = hospes supplemento
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NIHIL = hospes supplemento
  * caret (macos: textus communis integer valet). */
 constans character*
 silva_lexicon_hospitis_via (
+    constans character* hospes);
+
+/* Via supplementi hospitis ad silva/fontes/systema_c89.h
+ * ("silva/fontes/systema_c89_linux.h", "..._windows.h"); NIHIL =
+ * hospes supplemento caret (macos) aut ignotus est. Componitur
+ * eadem functione (silva_lexicon_hospitis_componere). */
+constans character*
+silva_lexicon_hospitis_via_c89 (
     constans character* hospes);
 
 /* Textum communem cum supplemento hospitis componere, sectio pro
@@ -96220,11 +96298,86 @@ _typum_allocare (
     redde t;
 }
 
-/* Formae primitivorum - arm64 LP64 Apple (long double = 8!) */
+/* Tabula formarum hospitum (silva_c89_forma_hospitis). "windows":
+ * mensa in machina vera (cl 19.52, 2026-12-19). */
+hic_manens constans SilvaFormaHospitis FORMA_COMMUNIS = {
+    VIII, VIII, (s32)PRIMITIVUM_LONGUS_INSIGNATUM,
+    (s32)PRIMITIVUM_LONGUS
+};
+hic_manens constans SilvaFormaHospitis FORMA_WINDOWS = {
+    IV, VIII, (s32)PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM,
+    (s32)PRIMITIVUM_LONGUS_LONGUS
+};
+
+/* forma posita; NIHIL = hospes nativus */
+hic_manens constans SilvaFormaHospitis* forma_posita = NIHIL;
+
+constans SilvaFormaHospitis*
+silva_c89_forma_hospitis (
+    constans character* hospes)
+{
+    si (hospes == NIHIL)
+    {
+        redde NIHIL;
+    }
+    si (   strcmp(hospes, "macos") == ZEPHYRUM
+        || strcmp(hospes, "linux") == ZEPHYRUM)
+    {
+        redde &FORMA_COMMUNIS;
+    }
+    si (strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        redde &FORMA_WINDOWS;
+    }
+    redde NIHIL;
+}
+
+b32
+silva_c89_formam_hospitis_ponere (
+    constans character* hospes)
+{
+    constans SilvaFormaHospitis* forma;
+
+    si (hospes == NIHIL)
+    {
+        forma_posita = NIHIL;
+        redde VERUM;
+    }
+    forma = silva_c89_forma_hospitis(hospes);
+    si (forma == NIHIL)
+    {
+        redde FALSUM;
+    }
+    forma_posita = forma;
+    redde VERUM;
+}
+
+/* forma sub qua semantica nova creatur */
+interior constans SilvaFormaHospitis*
+_forma_creationis (
+    vacuum)
+{
+    constans SilvaFormaHospitis* forma = forma_posita;
+
+    si (forma == NIHIL)
+    {
+        forma = silva_c89_forma_hospitis(
+            silva_lexicon_hospes_nativus());
+    }
+    si (forma == NIHIL)
+    {
+        forma = &FORMA_COMMUNIS;
+    }
+    redde forma;
+}
+
+/* Formae primitivorum: magnitudines hospitis ex forma (longus,
+ * duplex longus), ceterae communes */
 interior vacuum
 _formam_primitivi_ponere (
-    TypusC89* t,
-         s32  primitivum)
+    constans SilvaFormaHospitis* forma,
+                       TypusC89* t,
+                            s32  primitivum)
 {
     i32 m = ZEPHYRUM;
 
@@ -96240,11 +96393,15 @@ _formam_primitivi_ponere (
         casus PRIMITIVUM_INTEGER_INSIGNATUM:     m = IV;   frange;
         casus PRIMITIVUM_LONGUS:
         casus PRIMITIVUM_LONGUS_INSIGNATUM:
+            m = forma->magnitudo_longi;
+            frange;
         casus PRIMITIVUM_LONGUS_LONGUS:
         casus PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM: m = VIII; frange;
         casus PRIMITIVUM_FLUITANS:               m = IV;   frange;
-        casus PRIMITIVUM_DUPLEX:
-        casus PRIMITIVUM_DUPLEX_LONGUS:          m = VIII; frange;
+        casus PRIMITIVUM_DUPLEX:                 m = VIII; frange;
+        casus PRIMITIVUM_DUPLEX_LONGUS:
+            m = forma->magnitudo_duplicis_longi;
+            frange;
         ordinarius:                              m = ZEPHYRUM; frange;
     }
     t->forma_computata      = VERUM;
@@ -96328,8 +96485,9 @@ silva_c89_semantica_creare (
         redde NIHIL;
     }
     memset(sem, ZEPHYRUM, magnitudo(SilvaSemantica));
-    sem->piscina      = piscina;
-    sem->limes_posix  = -I;   /* absens donec systema cum limite */
+    sem->piscina         = piscina;
+    sem->forma_hospitis  = *_forma_creationis();
+    sem->limes_posix     = -I;   /* absens donec systema cum limite */
     /* MXXIV loca: medius TU CCCLXI derivatos habet (DOD 2026-11-03),
      * onus dimidium sine crescentia */
     (vacuum)_derivata_parare(sem, MXXIV);
@@ -96383,7 +96541,7 @@ silva_c89_semantica_creare (
         TypusC89* t = _typum_allocare(sem, TYPUS_C89_PRIMITIVUS);
 
         t->datum.primitivum = p;
-        _formam_primitivi_ponere(t, p);
+        _formam_primitivi_ponere(&sem->forma_hospitis, t, p);
         sem->primitivi[p] = t;
     }
     redde sem;
@@ -103345,7 +103503,19 @@ _truncare (
             *valor = *valor & 0xffffffff;
             frange;
         casus PRIMITIVUM_LONGUS:
+            /* magnitudo ex forma hospitis (typus primitivus eam
+             * fert): IV octeti ut int truncantur */
+            si (t->magnitudo_octetorum == IV)
+            {
+                *valor = (s64)(s32)(*valor & 0xffffffff);
+            }
+            frange;
         casus PRIMITIVUM_LONGUS_INSIGNATUM:
+            si (t->magnitudo_octetorum == IV)
+            {
+                *valor = *valor & 0xffffffff;
+            }
+            frange;
         casus PRIMITIVUM_LONGUS_LONGUS:
         casus PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM:
             frange;   /* 64 bit - nihil mutandum */
@@ -111315,9 +111485,56 @@ _monstratores_comparabiles (
     }
 }
 
+/* Primitivum litteralis integri ubi longus IV octetorum est (Windows
+ * x64; in cl 19.52 mensum): gradus C89 6.1.3.2 - int, [unsigned
+ * int: hex/octale aut suffixum u], long, unsigned long - et quod
+ * unsigned long non capit, longus longus (extensio). Ita 2147483648
+ * INSIGNATUM est (unsigned long), non longus longus. */
+interior s32
+_folium_integer_primitivum_longo_brevi (
+    s64 valor,
+    i32 basis,
+    b32 habet_u,
+    i32 numerus_l)
+{
+    b32 capit_s32 = (valor >= ZEPHYRUM && valor <= (s64)0x7fffffff);
+    b32 capit_i32 = (valor >= ZEPHYRUM && valor <= (s64)0xffffffff);
+
+    si (numerus_l >= II)
+    {
+        redde habet_u ? (s32)PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM
+                      : (s32)PRIMITIVUM_LONGUS_LONGUS;
+    }
+    si (habet_u)
+    {
+        si (!capit_i32)
+        {
+            redde (s32)PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM;
+        }
+        redde (numerus_l == I) ? (s32)PRIMITIVUM_LONGUS_INSIGNATUM
+                               : (s32)PRIMITIVUM_INTEGER_INSIGNATUM;
+    }
+    si (capit_s32)
+    {
+        redde (numerus_l == I) ? (s32)PRIMITIVUM_LONGUS
+                               : (s32)PRIMITIVUM_INTEGER;
+    }
+    si (capit_i32)
+    {
+        redde (basis != X && numerus_l == ZEPHYRUM)
+            ? (s32)PRIMITIVUM_INTEGER_INSIGNATUM
+            : (s32)PRIMITIVUM_LONGUS_INSIGNATUM;
+    }
+    /* valor negativus = ultra s64 lectus (hex LXIV bitorum) */
+    redde (valor < ZEPHYRUM)
+        ? (s32)PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM
+        : (s32)PRIMITIVUM_LONGUS_LONGUS;
+}
+
 /* Typus litteralis integri - C89 6.1.3.2 + extensio longus longus:
  * decimale sine suffixo: int -> long (LP64 cetera capit);
- * hex/octale sine suffixo: int -> unsigned int -> long. */
+ * hex/octale sine suffixo: int -> unsigned int -> long.
+ * Longus IV octetorum: _folium_integer_primitivum_longo_brevi. */
 interior TypusC89*
 _folium_integer_typus (
          SilvaSemantica* sem,
@@ -111333,6 +111550,11 @@ _folium_integer_typus (
             &numerus_l))
     {
         redde sem->typus_erroris;
+    }
+    si (sem->forma_hospitis.magnitudo_longi == IV)
+    {
+        redde sem->primitivi[_folium_integer_primitivum_longo_brevi(
+            valor, basis, habet_u, numerus_l)];
     }
     si (numerus_l >= II)
     {
@@ -111915,8 +112137,9 @@ _expressionem_typare (
                     alioquin si (ps != NIHIL && pd != NIHIL)
                     {
                         /* monstrator - monstrator = ptrdiff_t
-                         * (LP64: long - systema); profundatio
-                         * (chunk C): pointee compatibiles */
+                         * (forma hospitis; LP64: long);
+                         * profundatio (chunk C): pointee
+                         * compatibiles */
                         si (!_monstratores_comparabiles(ps, pd))
                         {
                             silva_c89_diagnosticum_addere(sem,
@@ -111925,7 +112148,8 @@ _expressionem_typare (
                         }
                         _conversionem_annotare(sem, ns, ts, ps);
                         _conversionem_annotare(sem, nd, td, pd);
-                        t = sem->primitivi[PRIMITIVUM_LONGUS];
+                        t = sem->primitivi[sem->forma_hospitis
+                            .primitivum_differentiae];
                     }
                     alioquin si (ps != NIHIL && _est_integrale(td))
                     {
@@ -112392,12 +112616,12 @@ _expressionem_typare (
         {
             /* operandum typatur SINE lapsu annotato - sizeof
              * naturalem metitur (acies manet acies). Typus nodi =
-             * size_t (systema: unsigned long, LP64). */
+             * size_t (forma hospitis; LP64: unsigned long). */
             _valorem_typare(sem,
                 silva_c89_magnitudo_expressionis_internum(nodus));
             {
-                TypusC89* t = sem->primitivi[
-                    PRIMITIVUM_LONGUS_INSIGNATUM];
+                TypusC89* t = sem->primitivi[sem->forma_hospitis
+                    .primitivum_magnitudinis];
 
                 (vacuum)_typationem_ponere(sem, nodus, t);
                 redde t;
@@ -112410,7 +112634,8 @@ _expressionem_typare (
              * ad nodum SPECIEI notatur - aestimator constantium eum
              * post analysim legit (M5b I.6b). Semel: typatio iterata
              * post scopos clausos notatum bonum non superscribit. */
-            TypusC89* t = sem->primitivi[PRIMITIVUM_LONGUS_INSIGNATUM];
+            TypusC89* t = sem->primitivi[
+                sem->forma_hospitis.primitivum_magnitudinis];
             SilvaValor typus_v = silva_c89_magnitudo_typi_typus(nodus);
 
             si (typus_v.genus == SILVA_VALOR_NODUS)
@@ -126336,6 +126561,7 @@ nomen structura {
     b32 eadem;
     b32 abest;
     b32 nondum;
+    b32 propria;     /* supplementi solius: sectio communis nulla */
     b32 consumpta;
 } SectioHospitis;
 
@@ -126476,6 +126702,8 @@ _hospitis_sectiones_colligere (
             &vi, &vm);
         s->nondum  = _hospitis_attributum(fons, i, signum_f, "nondum",
             &vi, &vm);
+        s->propria = _hospitis_attributum(fons, i, signum_f, "propria",
+            &vi, &vm);
         s->occurrentia = I;
         per (k = ZEPHYRUM; k < numerus; k++)
         {
@@ -126555,6 +126783,31 @@ silva_lexicon_hospitis_via (
     {
         redde "silva/fontes/systema_linux.h";
     }
+    si (hospes != NIHIL && strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        /* non 'systema_windows.h': id nomen lib/systema_windows.h
+         * tenet (capita VERA Windows, res alia) */
+        redde "silva/fontes/systema_posix_windows.h";
+    }
+    redde NIHIL;
+}
+
+constans character*
+silva_lexicon_hospitis_via_c89 (
+    constans character* hospes)
+{
+    si (hospes == NIHIL)
+    {
+        redde NIHIL;
+    }
+    si (strcmp(hospes, "linux") == ZEPHYRUM)
+    {
+        redde "silva/fontes/systema_c89_linux.h";
+    }
+    si (strcmp(hospes, "windows") == ZEPHYRUM)
+    {
+        redde "silva/fontes/systema_c89_windows.h";
+    }
     redde NIHIL;
 }
 
@@ -126613,8 +126866,10 @@ silva_lexicon_hospitis_componere (
     sh = (SectioHospitis*)silva_piscina_allocare(piscina,
         (memoriae_index)(magnitudo(SectioHospitis)
             * HOSPITIS_SECTIONES_MAXIMAE));
+    /* + LXIV: signum absentiae in fine (tituli eius ex supplemento
+     * veniunt, ergo mensura_hospitis eos iam tegit) */
     effusio = (character*)silva_piscina_allocare(piscina,
-        (memoriae_index)(mensura_communis + mensura_hospitis + I));
+        (memoriae_index)(mensura_communis + mensura_hospitis + LXIV));
     si (sc == NIHIL || sh == NIHIL || effusio == NIHIL)
     {
         _hospitis_causam_scribere(causa, capacitas_causae,
@@ -126688,6 +126943,15 @@ silva_lexicon_hospitis_componere (
                 "sectio sine responso", commune, &sc[i]);
             redde NIHIL;
         }
+        si (r->propria)
+        {
+            /* 'propria' dicit: textus communis hanc sectionem NON
+             * habet. Mendacium est, non responsum. */
+            _hospitis_causam_scribere(causa, capacitas_causae,
+                "responsum proprium cum sectione communi", hospitis,
+                r);
+            redde NIHIL;
+        }
         r->consumpta = VERUM;
         si (r->abest)
         {
@@ -126714,13 +126978,70 @@ silva_lexicon_hospitis_componere (
             longitudo = longitudo + n;
         }
     }
+    /* sectiones PROPRIAE hospitis (capita quae hospes solus habet):
+     * post omnes communes, ordine supplementi */
     per (k = ZEPHYRUM; k < numerus_hospitis; k++)
     {
-        si (!sh[k].consumpta)
+        si (sh[k].consumpta)
+        {
+            perge;
+        }
+        si (!sh[k].propria)
         {
             _hospitis_causam_scribere(causa, capacitas_causae,
                 "responsum sine sectione", hospitis, &sh[k]);
             redde NIHIL;
+        }
+        si (!sh[k].abest)
+        {
+            i32 n = sh[k].blocus_f - sh[k].blocus_i;
+
+            memcpy(effusio + longitudo, hospitis + sh[k].blocus_i,
+                (memoriae_index)n);
+            longitudo = longitudo + n;
+        }
+    }
+
+    /* SIGNUM ABSENTIAE: tituli sectionum quas hospes 'abest' dicit,
+     * in fine textus, ut consumptor caput absens NOMINARE possit
+     * (sectio ipsa omissa nihil de se relinquit). Sine absentibus
+     * nihil additur - textus octetim ut olim. */
+    {
+        b32 apertum = FALSUM;
+
+        per (k = ZEPHYRUM; k < numerus_hospitis; k++)
+        {
+            constans character* aperiens =
+                "\n/* <absentia capita=\"";
+
+            si (!sh[k].abest || sh[k].titulus_m == ZEPHYRUM)
+            {
+                perge;
+            }
+            si (!apertum)
+            {
+                i32 n = (i32)strlen(aperiens);
+
+                memcpy(effusio + longitudo, aperiens,
+                    (memoriae_index)n);
+                longitudo  = longitudo + n;
+                apertum    = VERUM;
+            }
+            alioquin
+            {
+                effusio[longitudo++] = ',';
+            }
+            memcpy(effusio + longitudo, hospitis + sh[k].titulus_i,
+                (memoriae_index)sh[k].titulus_m);
+            longitudo = longitudo + sh[k].titulus_m;
+        }
+        si (apertum)
+        {
+            constans character* claudens  = "\"/> */\n";
+                           i32  n         = (i32)strlen(claudens);
+
+            memcpy(effusio + longitudo, claudens, (memoriae_index)n);
+            longitudo = longitudo + n;
         }
     }
     effusio[longitudo] = '\0';

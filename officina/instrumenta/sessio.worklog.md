@@ -63,3 +63,23 @@ Cost: unmeasurable at script scale - salutatio.scriptum (3 includes,
 
 Duplicate-load test uses `filum_existit("/")`, not a write: outside
 script mode the machinula refuses writes (MACHINULA_RECUSARE_SCRIPTURAS).
+
+## 2026-12-23 - absent headers on the praeparator path (M6 II.7b)
+
+sessio_creare now calls `demissio_capita_absentia_ex_lexico` with the
+preparation's composed POSIX text and host, as
+officina_lexicon_componere does for the loader tools. Keep the call
+in the consumers that lower (sessio.c, vindex_onerator.c), NOT in
+praeparator.c: vindex.sh, colloquium.sh and legatus.sh compile
+praeparator.c by hand against the amalgam headers, and legatus links
+without the lowering at all. A new function used from an
+instrumenta unit must also be declared in the hand-written
+officina/amalgama/officina.h, or the launchers fail with an implicit
+declaration (probatio_officina_lanceatores is the gate that sees it).
+
+`SessioConfiguratio.hospes` exists for tests: with "windows" (and the
+form and built-in table pinned) a Mac checks the Windows refusal.
+
+Windows: the first section of the suite carries the memory cost of
+the session's malloc'ed arenas because Windows measures commit, not
+touched pages (398.8 MiB seen against 256).

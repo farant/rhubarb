@@ -1,0 +1,121 @@
+# scripta_paria.txt - index programmatum quae officina/scripta_paria.sh
+# nativa et interpretata confert (officina M6 II.8).
+#
+# Forma: via per lineam; '#' commentarium; '!via | causa' = EXCLUSUM
+# nominatum (numeratur et dicitur, non curritur).
+#
+# Electio (mensa in Mac, 102 candidata: tria scripta ad hoc scripta et
+# omnia knotapel/demo_*/main.c quae capita ISO sola includunt):
+# quae intra 60 s interpretata finiunt et octetim paria sunt, hic
+# stant; cetera EXCLUSA cum causa. Bibliothecas domus nullum vocat
+# (in Windows nondum interpretantur - decretum A).
+
+# ---- scripta ad hoc scripta ----
+officina/probationes/fixa/scripta/magnitudines_hospitis.c
+officina/probationes/fixa/scripta/plagula_circuitus.c
+officina/probationes/fixa/scripta/textus_ordinatus.c
+
+# ---- knotapel: programmata sola stantia ----
+knotapel/demo_01_kauffman_bracket/main.c
+knotapel/demo_02_braid_words/main.c
+knotapel/demo_03/main.c
+knotapel/demo_04_spin_chain/main.c
+knotapel/demo_05_scaling/main.c
+knotapel/demo_06_jones_wenzl/main.c
+knotapel/demo_07_braid_closure/main.c
+knotapel/demo_08_vogel/main.c
+knotapel/demo_09_reidemeister/main.c
+knotapel/demo_11_waveform/main.c
+knotapel/demo_12_quantization/main.c
+knotapel/demo_20_braid_error/main.c
+knotapel/demo_24_rational_tangles/main.c
+knotapel/demo_70_musica_nodorum/main.c
+knotapel/demo_73_eigenvector_automaton/main.c
+knotapel/demo_75_binocular_dkc/main.c
+knotapel/demo_97_cell_b_perfect/main.c
+
+# ---- exclusa: effusio natura sua non repetitur ----
+!knotapel/demo_19_braid_compiler/main.c | tempus cursus sui imprimit
+
+# ---- exclusa: interpretata ultra 60 s (Mac; nativa secundis finiunt) ----
+!knotapel/demo_10_numerical/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_100_4strand_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_101_5strand_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_102_6strand_ab/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_103_dimension_scaling/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_104_coarseness_sweep/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_105_8strand_k_regime/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_106_topological_entropy/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_109_d55_graph_analysis/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_110_construction_words/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_111_braid_to_construction/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_112_alexander_polynomial/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_113_rosetta/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_13_dkc_test/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_14_zero_structure/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_15_angle_optimization/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_16_reduced_bracket/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_17_multilayer_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_18_braid_logic/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_21_reversible_gates/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_22_braid_optimizer/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_23_function_zoo/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_25_closure_measurement/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_26_reverse_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_27_complex_reverse_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_28_unitary_activation/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_29_cyclotomic_arithmetic/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_35_tl_matrices/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_38_dimension_reduction/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_39_symmetry_decomposition/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_45_complex_function_zoo/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_46_per_neuron_gauge/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_47_parity_investigation/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_48_forward_dkc_zoo/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_49_neglecton_weights/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_50_activation_zoo/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_51_radical_anatomy/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_52_chebyshev/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_53_dkc_d1/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_54_dkc_l4/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_55_dkc_boolean/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_56_potts_tl/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_57_additive_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_58_fibonacci_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_59_q3_potts_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_60_cubic_wall/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_61_angular_proof/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_62_analytical_proof/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_63_angular_anatomy/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_64_parity_matroid_recursion/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_65_clifford_staircase/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_66_quaternionic_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_67_coordinate_zoo/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_68_stereographic_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_69_clifford_staircase/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_71_spectral_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_72_spherical_design/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_74_computational_invariant/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_76_scaling_8input/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_77_activation_zoo/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_78_recursive_scaling/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_79_zeta12_capacity/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_80_group_finiteness/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_81_capacity_scaling/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_82_crossing_depth/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_83_framing_test/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_84_null_states/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_85_indecomposability/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_86_b_direct/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_87_null_indispensability/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_88_anti_correlation/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_89_depth_law_mechanism/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_90_sum_angle_structure/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_91_activation_bottleneck/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_92_function_scaling/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_93_function_scaling_1wpi/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_94_binary_icosahedral/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_95_commutator_depth/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_96_tl_group_cross/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_98_3strand_dkc/main.c | tempus: ultra 60 s interpretatum
+!knotapel/demo_99_column_readout/main.c | tempus: ultra 60 s interpretatum

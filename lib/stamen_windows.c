@@ -12,12 +12,18 @@
  * quae capita Windows ut nomina adhibent. */
 
 #ifdef _WIN32
-
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <process.h>
 #include <stdlib.h>
+#endif
+
+/* extra custodiam: plagula in omni hospite latina.h in clausura
+ * habeat (census latinus silvae plagulas sine latina.h NON
+ * LATINIZATAS numerat) */
 #include "stamen.h"
+
+#ifdef _WIN32
 
 structura Stamen {
            HANDLE  ansa;

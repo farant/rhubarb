@@ -57,7 +57,7 @@ summam_dare () {
     fi
 }
 
-SCAENAE="castellum palus locus nox imber nix tempora"
+SCAENAE="castellum palus locus nox imber nix tempora nubes"
 
 # optiones scaenae in ARG ponit. Series -ficta: "sx sy dx dy bullae
 # secundae", bullae in hexadecimali (1 salit, 4 tempus anni, 80 currit)
@@ -93,6 +93,12 @@ scaenam_describere () {
         ARG=(-terrenum 7 -longinqua 2 -aura 0 -hora 11
              -ficta "0 0 0 0 0 0.5;0 0 0 0 4 0.2;0 0 0 0 0 60"
              -capturae 50,90,180,300)
+        ;;
+    nubes)      # dies semitectus: nubes caeli picti et umbrae earum in
+                # terra; passus longior ut vento ferantur
+        ARG=(-terrenum 7 -longinqua 2 -aura 0 -nubes 50 -hora 13
+             -suspicere 10 -passus 50 -ficta "0 1 0.1 0 0 60"
+             -capturae 1,90,240,400)
         ;;
     *)
         return 1 ;;

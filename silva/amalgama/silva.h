@@ -1679,6 +1679,15 @@ typedef enum {
     PRIMITIVUM_NUMERUS
 } TypusC89Primitivum;
 
+/* Forma hospitis: quae de typis C ab hospite pendent (cetera in
+ * tribus hospitibus domus eadem). */
+typedef struct {
+    unsigned int magnitudo_longi;            /* sizeof(long) */
+    unsigned int magnitudo_duplicis_longi;   /* sizeof(long double) */
+    int          primitivum_magnitudinis;    /* size_t */
+    int          primitivum_differentiae;    /* ptrdiff_t */
+} SilvaFormaHospitis;
+
 #define QUALIS_CONSTANS   1
 #define QUALIS_VOLATILIS  2
 
@@ -1959,6 +1968,20 @@ typedef struct {
 } SemanticaDiagnosticum;
 
 typedef struct SilvaSemantica SilvaSemantica;   /* opaca */
+
+/* Forma hospitis nominati ("macos", "linux", "windows"); NULL si
+ * ignotus aut nomen NULL. */
+const SilvaFormaHospitis*
+silva_c89_forma_hospitis (
+    const char* hospes);
+
+/* Formam ponit sub qua semanticae POSTHAC creatae typant (status
+ * processus unus; semantica creata copiam suam servat). NULL =
+ * hospes nativus, qui et sine vocatione valet. 0: hospes ignotus,
+ * forma prior manet. */
+int
+silva_c89_formam_hospitis_ponere (
+    const char* hospes);
 
 /* Analysis totius fili super arborem commissam (ordine fontis,
  * registra-ante-usum; rami sumpti; canonica ambiguorum; K&R
@@ -2642,10 +2665,20 @@ silva_lexicon_hospes_nativus (
     void);
 
 /* Path of the host's supplement from the repository root
- * ("silva/fontes/systema_linux.h"); NULL = the host has none (macos:
- * the common text stands whole). */
+ * ("silva/fontes/systema_linux.h",
+ * "silva/fontes/systema_posix_windows.h"); NULL = the host has none
+ * (macos: the common text stands whole). A composed text ends with
+ * an absence mark, <absentia capita="a.h,b.h"/> in a comment, when
+ * the supplement calls any section absent. */
 const char*
 silva_lexicon_hospitis_via (
+    const char* hospes);
+
+/* Path of the host's supplement to silva/fontes/systema_c89.h
+ * ("silva/fontes/systema_c89_linux.h", "..._windows.h"); NULL = none
+ * (macos) or unknown host. Composed by the same function. */
+const char*
+silva_lexicon_hospitis_via_c89 (
     const char* hospes);
 
 /* Compose the common system text (silva/fontes/systema_posix.h) with

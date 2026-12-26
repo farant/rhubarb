@@ -600,6 +600,20 @@ char* officina_lexicon_componere(OfficinaPiscina* piscina,
     const char* iso, long mensura_iso, const char* posix,
     long mensura_posix, long* mensura_out);
 
+/* CAPITA IN HOSPITE ABSENTIA (M6 II.6): index processus capitum
+ * quae lexicon hospitis 'abest' dicit; demissio plagulam quae tale
+ * caput includit sic demittit ut functio quaeque in introitu sistat
+ * ('caput <unistd.h> in hospite windows abest').
+ * officina_lexicon_componere eum pro hospite nativo ponit;
+ * consumptores praeparatoris (sessio, vindex_onerator) ex_lexico
+ * ipsi vocant. posix = textus POSIX compositus (signum absentiae
+ * legitur; sine signo index vacuatur); capita = tituli commate
+ * separati, NULL = nullum. */
+void demissio_capita_absentia_ex_lexico(const char* posix,
+    const char* hospes);
+void demissio_capita_absentia_ponere(const char* capita,
+    const char* hospes);
+
 /* ==================================================
  * Indicium (M3): forma debug plana - sectiones typatae, indices
  * i32, chorda-in-disco; coquitur tempore compilationis (dum

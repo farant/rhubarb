@@ -467,3 +467,99 @@ note stays, so the fusor count is unchanged in meaning.
 "inscriptiones"); demissio sections for the golden and "imago
 statica incompleta" (two readers halt by name, a third function is
 untouched, a non-null base is not an offset).
+
+## 2026-12-22 - `long` gets its slot width from the type's size (M6 II.3)
+
+`_typus_medullae` mapped `long` / `unsigned long` to 64-bit slots by
+name. It now reads `typus->magnitudo_octetorum` (silva's host record,
+M6 II.1): 4 bytes gives S32 / I32, otherwise S64 / I64. The same change
+in `officina_indicium.c` `_tag_de_typo`. Nothing else needed touching:
+all 36 callers go through this one table, and layout, `sizeof`,
+literal types and conversions already come from silva's typing. The
+remaining S64 / I64 constants in the file are addresses and scaled
+indexes, which stay 64-bit on every host.
+
+Before the change, under the Windows record: struct layout, array
+stride and the mixed-sign comparison were ALREADY right (silva), while
+wrapping at 32 bits, the store width, the lowered text and the debug
+tag were wrong (7 red checks). Suite:
+probationes/probatio_officina_forma_hospitis.c (13 programs under
+"windows", "macos", "linux" and the default record).
+
+Limits, stated so nobody trusts more than was shown:
+- a forced record on another host is sound for lowering and plain
+  computation only. Built-ins that write through a `long*` (sscanf
+  "%ld") use the HOST's long. The tools always use the build host for
+  both record and C89 header, so they agree by construction; only the
+  suite forces a record, and its programs include no header.
+- nothing here has run on real Windows (officina does not build under
+  cl yet).
+- `long double` stays a 64-bit float slot everywhere. Right on the Mac
+  and on Windows (8 bytes there, certified in II.2); wrong on Linux
+  (16). Left named by Fran's word, question 01MA5Y794SXAB33V6A4J0P5WD3.
+
+## 2026-12-22 - M6 II.6: a header the host does not have is refused by name
+
+**Why it needs a mechanism.** Officina's system lexicon is ONE text
+processed before the source: every declaration is always visible and
+a program's `#include <x.h>` selects nothing. An unknown angle
+include is recorded by silva's expander and skipped. So `#include
+<unistd.h>` on Windows would pass silently and the program would fail
+later, or not at all, where `cl` refuses the file at that line.
+
+**How.** The composed host lexicon ends with an absence mark listing
+the titles of absent sections (silva_lexicon_hospitis). 
+`demissio_capita_absentia_ex_lexico(posix, hospes)` reads it and
+keeps a process-wide list, minus the 15 ISO C89 headers (the POSIX
+PART of stdlib.h is absent on Windows, stdlib.h is not) and minus any
+header a live section still names. `officina_lexicon_componere` calls
+it for the native host, so cursor, fusor, interpretare and
+census_nativus need no change. `demissio_currere` looks through the
+unit's recorded inclusions (angle form, unresolved) and, on a hit,
+lowers the unit so that EVERY function in it stops at entry with
+`caput <unistd.h> in hospite windows abest`. That keeps lowering's
+rule (it never fails; what cannot be done becomes a named stop) and
+the body is still lowered, into a dead block.
+
+**Limits.**
+- The stop is at run time, at the first function of that file that
+  is entered, not at load. A file whose functions are never called
+  does not stop the program.
+- praeparator's path (legatus, vindex, sessio) composes its own
+  lexicon and does not set the list: no refusal there yet. Belongs
+  with the tools (plan-2 Task 7).
+- Process-wide state, like silva's host form and the built-in table
+  switch: a tool that composes a foreign host's lexicon must call the
+  function itself (the test does).
+- Only headers the supplement names are refused. A header no section
+  knows at all still passes silently, on every host, as before.
+
+**Tests.** probatio_officina_forma_hospitis, section "capita
+windows": the Windows lexicon (C89 + POSIX, each with its
+supplement) is composed on every host; programs with headers get the
+Windows values (`struct stat` 48 bytes, `st_size` at 20, `O_CREAT`
+256, `ENAMETOOLONG` 38, `int64_t` 8 bytes with `long` 4); `io.h`,
+`direct.h`, `process.h` are known and `_WIN32` is defined;
+`unistd.h`, `windows.h` and `sys/socket.h` stop with the header
+named; with the list cleared the same program runs. On Windows only,
+a round trip through the real runtime: `mkdir`, `open` with
+`O_CREAT | O_BINARY`, `write`, `stat` (size 12, regular file),
+`unlink`, `rmdir`. This section was written after the code; I did
+not see it red. The certifier's plant covers the values.
+
+**Run.** Mac 689 checks; Windows 708 (the port's runner, files copied
+over uncommitted).
+
+## 2026-12-23 - Windows-form golden files (M6 II.7b)
+
+probatio_officina_demissio now pins the host form per section. The
+lowering reads the form through `silva_c89_formam_hospitis_ponere`,
+so a Mac can paint and check what Windows lowers: six files
+fixa/*.windows.medulla, sections "(forma Windows)". Measured: the
+files painted on the Mac equal native Windows output byte for byte
+(the suite ran there with the files copied in and painted nothing).
+On Windows the section setup pins "macos" for the old LP64 golden
+files and the teardown resets to native. To repaint a Windows file:
+delete it and run the suite on any host (it prints AUREUM FIXUM).
+probatio_officina_machinula's qsort section runs
+ordinatio.windows.medulla on Windows.

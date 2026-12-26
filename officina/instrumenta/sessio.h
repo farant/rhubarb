@@ -119,6 +119,11 @@ typedef struct {
     s32 plagulae_numerus;
     b32 sine_recusationibus;  /* modus scripti: scripturae/
                                        * tempus/stdin LICENT */
+    const char* hospes;       /* hospes cuius lexicon componitur
+                                       * ("windows" ...); NIHIL =
+                                       * nativus. Capita quae lexicon
+                                       * eius 'abest' dicit NOMINE
+                                       * recusantur. */
 } SessioConfiguratio;
 
 /* Praeparat contextum (systema+latina lexicon + capita). NIHIL si
