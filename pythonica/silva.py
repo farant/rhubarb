@@ -1754,6 +1754,9 @@ PORTAE = {
     # veram - canon, lectio sine recusatione, responsa nota, iudex
     'unitates': (['./tools/unitates_fumus.sh'],
                  r'fumus unitatum: (sanum|FRACTUM)'),
+    # strata machinae ludorum (strata.stml): nullus modulus stratum
+    # superius includit; exceptiones solum minuuntur
+    'strata': (['./tools/strata.sh'], r'strata: \d+ moduli'),
     # interrogationes (U5b gradus 3): responsum mortuum - omnis ancora
     # (symbolum in fonte manu scripto, via, imperium) rem veram nominat
     'interrogationes': (['./tools/interrogationes_fumus.sh'],

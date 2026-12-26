@@ -220,6 +220,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/moderamen" provenientia="relatio"/>
   </actio>
+  <!-- strata (consilium Ginger Ale, gradus II): strata machinae
+       ludorum contra lineas #include veras (strata.stml) -->
+  <actio titulus="strata" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/strata_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/strata"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/strata/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/strata_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/strata" provenientia="relatio"/>
+  </actio>
   <!-- quadratum (issues/00634): quadratum coloratum quod moderamen
        movet, schirmo toto; primus ludus in Windows -->
   <actio titulus="quadratum" genus="institutio">
