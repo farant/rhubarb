@@ -2216,6 +2216,88 @@ _sectio_nix (
     _scaenam_claudere(&s);
 }
 
+/* UMOR (StatuaPictrixLux.umor). Quadratum griseum (0.5), sol ab
+ * oculo, sine nitore. Umor obscurat; facies supina (sursum spectans)
+ * plus quam erecta; supra I cogitur; materia emissiva non mutatur */
+interior vacuum
+_sectio_umor (
+    CredoContextus* c)
+{
+                Scaena  s;
+                Statua* q = _statuam_parare(c, I, Z_UNUM);
+         StatuaMateria* m = &q->materiae[ZEPHYRUM];
+          StatuaLocata* l;
+      StatuaPictrixLux  lux;
+          StatuaOculus  o;
+    StereometriaMatrix  motus;
+                   i32  sicca;
+                   i32  madida;
+                   i32  supina_sicca;
+                   i32  supina_madida;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.5f, 0.5f, 0.5f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("umor obscurat; supra I cogitur");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sicca     = MEDIUM(&s);
+    lux.umor  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    madida    = MEDIUM(&s);
+    CREDO_VERUM(sicca > XL);
+    CREDO_VERUM(madida + V <= sicca);
+    lux.umor  = 0.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) < sicca && MEDIUM(&s) > madida);
+    lux.umor  = 7.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), madida);
+    lux.umor  = -3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sicca);
+
+    CREDO_GRADUS("facies supina plus obscuratur quam erecta");
+    motus     = stereometria_rotatio_x(-STEREOMETRIA_PI / 3.0f);
+    l         = _locatas(c, &q, &motus, I, FALSUM);
+    lux.umor  = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    supina_sicca  = MEDIUM(&s);
+    lux.umor      = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    supina_madida  = MEDIUM(&s);
+    imprimere("    umor: erecta %u -> %u, supina %u -> %u\n", sicca,
+        madida, supina_sicca, supina_madida);
+    CREDO_VERUM(supina_madida < supina_sicca);
+    /* ratio obscurationis: supina minor (obscurior) quam erecta */
+    CREDO_VERUM(supina_madida * sicca < madida * supina_sicca);
+    /* erecta leviter tantum (pondus 0.45): non infra XCII centesimas */
+    CREDO_VERUM(madida * C >= sicca * XCII);
+    CREDO_VERUM(supina_madida * C < supina_sicca * XC);
+
+    CREDO_GRADUS("materia emissiva non mutatur");
+    m->emissiva  = VERUM;
+    lux.umor     = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sicca     = MEDIUM(&s);
+    lux.umor  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sicca);
+    statua_pictrix_dimittere(s.sp, q);
+    _scaenam_claudere(&s);
+}
+
 /* HERBA TEMPORIS ANNI (StatuaPictrixLux.herbae). Quadratum viride
  * (0.1 0.5 0.05), sol ab oculo; octetus RUBER legitur. Materia
  * VIRIDIS colorem herbae (rubrum) induit: ruber crescit. Vis 0:
@@ -3989,6 +4071,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "umor", _sectio_umor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "herbae", _sectio_herbae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "foramen", _sectio_foramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },

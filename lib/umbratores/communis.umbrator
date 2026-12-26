@@ -13,7 +13,7 @@ truncus Quadrum : quadrum {
     f4 lux;             /* xyz ad lucem, w lux ambiens plana */
     f4 sol;             /* rgb lux solis, w vis lucis specularis */
     f4 caelum;          /* rgb lux caeli, w NIX scaenae (0 .. 1) */
-    f4 humus;
+    f4 humus;           /* rgb lux ab humo, w UMOR scaenae (0 .. 1) */
     f4 sursum;
     m4 umbrae_matrix;
     f4 umbrae_modus;    /* x adsunt, y texelum, z inclinatio, w latus */

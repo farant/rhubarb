@@ -293,6 +293,11 @@ nomen structura {
      * emissivae) apparent; EXTRA foramen res ceterae non pinguntur
      * (transitus mollis inter terram propinquam et longinquam) */
     f32 foraminis_ora;
+    /* UMOR scaenae, 0 (sicca) .. 1 (madida): res illuminatae
+     * obscuriores fiunt (facies sursum spectantes maxime) et
+     * leviores, ut caelum in eis niteat. Gramen quoque obscuratur.
+     * Materiae emissivae non mutantur */
+    f32 umor;
 } StatuaPictrixLux;
 
 /* dies serenus */

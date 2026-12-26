@@ -43,3 +43,11 @@ constant 20 s); left in as a guard, untested.
 Not done here: rain particles and sound (step 2), wet ground (step 3),
 a cloud layer in the sky picture (step 4). The sky under cloud is a
 flat grey gradient.
+
+## 2026-12-25 - step 3: wet ground
+
+The walker copies `aura_effectus().umor` into `StatuaPictrixLux.umor`
+in `_auram_in_lucem`. Wetness rises within a minute of rain and dries
+over about six minutes after it stops, so ground stays dark for a
+while under a clearing sky. A forced kind (`-aura`) starts fully wet
+or fully dry; the drying phase was not photographed.

@@ -343,6 +343,15 @@ pixelum f4 pixela (Vertex v)
         n      = norma(misce(n, plana, pondus));
         tp     = misce(tp, f4(1.0, 0.92, 0.0, 1.0), pondus);
     }
+    si (quadrum.humus.w > 0.0)
+    {
+        /* UMOR: res madida obscurior et levior; facies sursum
+         * spectantes magis quam parietes (aqua in eis manet) */
+        pondus = quadrum.humus.w * (0.45 + 0.55 * satura(
+            scalare(plana, quadrum.sursum.xyz)));
+        albedo = albedo * misce(1.0, 0.68, pondus);
+        tp.g   = tp.g * misce(1.0, 0.3, pondus);
+    }
     incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)

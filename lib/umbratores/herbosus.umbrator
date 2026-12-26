@@ -82,7 +82,8 @@ pixelum f4 pixela (Vertex v)
     albedo = albedo
         * propria.color.rgb * misce(0.50, 1.30, v.uv.y)
         * (0.88 + 0.24 * v.uv.x)
-        * (1.0 + 0.35 * v.situs.y * v.uv.y);
+        * (1.0 + 0.35 * v.situs.y * v.uv.y)
+        * misce(1.0, 0.80, quadrum.humus.w);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {

@@ -3056,6 +3056,7 @@ _auram_in_lucem (
     lux->nebulae_densitas  *= e.nebula;
     lux->stellae           *= e.discus;
     lux->via_lactea        *= e.discus;
+    lux->umor              = e.umor;
 }
 
 /* genus pulveris sub persona: nix si scaena nivalis, aqua si pedes

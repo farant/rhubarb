@@ -829,3 +829,31 @@ the early return. The test runs with no wind on purpose.
 
 Model and texture limits 512 -> 1,024; sort key bits: model 10,
 part 20 (see lib/terrenum.worklog.md, same date).
+
+## 2026-12-25 - scene wetness (StatuaPictrixLux.umor)
+
+`umor` (0..1) rides in the spare fourth component of the packed
+ground light (`quadrum.humus.w`), the same way scene snow rides in
+`caelum.w`. In the lit shader, after the snow block: a weight of
+`umor * (0.45 + 0.55 * up-facing)` darkens the albedo (down to 0.68)
+and scales the roughness map value (down to 0.3), so up-facing
+surfaces are wetter than walls. The grass shader only darkens (0.80).
+Emissive materials return before this and are unchanged. The field is
+the last one in the struct; the positional default initialiser in
+`statua_pictrix_lux_ordinaria` must name every field (clang on
+Linux and Mac refuses a missing one; MSVC does not, so Windows
+built it and the first Ubuntu run failed at the library compile).
+
+First values (albedo 0.58, grass 0.72) made rain scenes read as night
+again on top of the weather's dimming; eased.
+
+The sheen is weak in practice: under cloud the direct sun (and its
+highlight) is nearly gone and the ambient reflection is a flat grey
+sky, so wet mostly reads as "darker". A real sky reflection would
+need a sky map.
+
+Deliberate breakages: wetness never packed, wetness not clamped -
+caught. "No extra weight on up-facing faces" escaped the first test
+(the tone curve made the ratio check pass anyway) and got two bounds:
+an upright face stays above 92 percent, a tilted one drops below 90.
+The CPU picture tool ignores wetness.

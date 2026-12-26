@@ -1660,7 +1660,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* herbae vis: nulla */
         0.0f,                       /* via lactea: nulla */
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen: nullum */
-        0.0f                        /* foraminis ora: nulla */
+        0.0f,                       /* foraminis ora: nulla */
+        0.0f                        /* umor: nullus */
     };
 
     redde ORDINARIA;
@@ -1851,7 +1852,8 @@ statua_pictrix_scaenam_pingere (
     _tria_ponere(truncus.sol, l.sol, l.nitor > 0.0f ? l.nitor : 0.0f);
     _tria_ponere(truncus.caelum, l.caelum,
         l.nix > 0.0f ? (l.nix < 1.0f ? l.nix : 1.0f) : 0.0f);
-    _tria_ponere(truncus.humus, l.humus, 0.0f);
+    _tria_ponere(truncus.humus, l.humus,
+        l.umor > 0.0f ? (l.umor < 1.0f ? l.umor : 1.0f) : 0.0f);
     _tria_ponere(truncus.herbae, l.herbae,
         l.herbae_vis > 0.0f
             ? (l.herbae_vis < 1.0f ? l.herbae_vis : 1.0f) : 0.0f);
