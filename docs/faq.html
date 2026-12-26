@@ -1806,7 +1806,7 @@
 <div class="responsum">Keep the settings in a plain struct with a defaults function (XMores, x_mores_ordinarii), then write one constant table of ConstitutioMos in a small x_constitutio module: name, kind, offsetof, range, slider step, one-line description. Call constitutio_mores_instituere once with the table and the live struct. aura and aura_constitutio are the example to copy.<br><span class="nota">symbolum <code>constitutio_mores_instituere</code> <code>ConstitutioMos</code></span></div></li>
 <li id="constitutio_mores-2"><span class="status">cur</span>why is there no default value in the table?
 <div class="responsum">The default is read out of the struct itself, so each number is written once in the code and the registry cannot disagree with the module. Fill the struct with its defaults before the call.<br><span class="nota">symbolum <code>constitutio_mores_instituere</code></span></div></li>
-<li id="constitutio_mores-3"><span class="status">quando</span>when does an edit reach the struct?
+<li id="constitutio_mores-3"><span class="status">quomodo</span>how does an edit reach the struct?
 <div class="responsum">Only when the program calls constitutio_ligata_scribere, which a game does between steps. Setting a value, loading a plugin or undoing changes the registry and leaves the struct alone.<br><span class="nota">symbolum <code>constitutio_ligata_scribere</code></span></div></li>
 </ol>
 

@@ -20,8 +20,8 @@
       the struct with its defaults before the call.</responsum>
   </interrogatio>
 
-  <interrogatio genus="quando">
-    <quaestio! (>when does an edit reach the struct?
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does an edit reach the struct?
     <responsum symbolum="constitutio_ligata_scribere">Only when the
       program calls constitutio_ligata_scribere, which a game does
       between steps. Setting a value, loading a plugin or undoing

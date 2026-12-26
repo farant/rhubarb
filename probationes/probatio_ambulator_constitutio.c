@@ -293,7 +293,8 @@ _campus (
     redde s;
 }
 
-/* secundam unam currere, persona in (x, z) stante. Redde: quot fugiant */
+/* secundam unam currere, persona in (x, z) stante.
+ * Redde: quot fugiant */
 interior i32
 _secundam_currere (
                     Grex* g,
