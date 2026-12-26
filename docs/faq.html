@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2090 questions in 492 units · quomodo 1107 · quid 304 · possumne 387 · cur 292</p>
+<p class="nota">2091 questions in 492 units · quomodo 1108 · quid 304 · possumne 387 · cur 292</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -55,7 +55,7 @@
 <li><a href="#arx_caeli">arx_caeli</a> <span class="nota">2</span></li>
 <li><a href="#atomus">atomus</a> <span class="nota">2</span></li>
 <li><a href="#atrium">atrium</a> <span class="nota">4</span></li>
-<li><a href="#aura">aura</a> <span class="nota">5</span></li>
+<li><a href="#aura">aura</a> <span class="nota">6</span></li>
 <li><a href="#auris">auris</a> <span class="nota">4</span></li>
 <li><a href="#auris_pictura">auris_pictura</a> <span class="nota">2</span></li>
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
@@ -988,6 +988,8 @@
 <div class="responsum">Rain waits until cloud cover has passed 0.6, so a change reads as clouds first and rain second. Likewise snow after rain waits until the rain has stopped: the two never fall together.<br><span class="nota">symbolum <code>aura_gradi</code></span></div></li>
 <li id="aura-5"><span class="status">quid</span>is falling snow the same as snow on the ground?
 <div class="responsum">No. AuraEffectus.nix is snow FALLING now. Snow lying on the ground is a matter of the season and belongs to the caller. Snow also leaves the wetness at zero; only rain wets the ground.<br><span class="nota">symbolum <code>AuraEffectus</code></span></div></li>
+<li id="aura-6"><span class="status">quomodo</span>how do I make clear days differ from one another?
+<div class="responsum">Ask aura_meta_partis for the part of the day (same arguments as aura_genus_partis, plus a place to receive the kind) and hand the result to aura_metam_propriam_ponere. On a clear part the cloud cover runs from almost none to scattered cloud (never above one half), more often little; every other kind gets its fixed numbers. Scattered cloud does not dim or grey the sky in aura_effectus: the effects start only as the sky closes.<br><span class="nota">symbolum <code>aura_meta_partis</code></span></div></li>
 </ol>
 
 <h2 id="auris">auris</h2>

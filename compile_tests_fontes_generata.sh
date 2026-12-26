@@ -122,6 +122,11 @@ declare -a SOURCE_FILES=(
     "lib/conspectus_canon.c"
     "lib/conspectus_dies.c"
     "lib/conspectus_infixa.c"
+    "lib/constitutio.c"
+    "lib/constitutio_acta.c"
+    "lib/constitutio_canon.c"
+    "lib/constitutio_lectio.c"
+    "lib/constitutio_valor.c"
     "lib/contractio.c"
     "lib/copia_terminalis.c"
     "lib/credentialia.c"
@@ -627,11 +632,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
     linux|Linux)
         SOURCE_FILES+=(
             "lib/clonatio_posix.c"
-            "lib/constitutio.c"
-            "lib/constitutio_acta.c"
-            "lib/constitutio_canon.c"
-            "lib/constitutio_lectio.c"
-            "lib/constitutio_valor.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
             "lib/fiducia_posix.c"
@@ -655,11 +655,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
             "lib/clipboard_platform_windows.c"
-            "lib/constitutio.c"
-            "lib/constitutio_acta.c"
-            "lib/constitutio_canon.c"
-            "lib/constitutio_lectio.c"
-            "lib/constitutio_valor.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"
