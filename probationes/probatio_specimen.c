@@ -6,8 +6,8 @@
  * specimen_manus probatione fumi tegitur - simulacrum applicationis
  * fingere probaret fictum, non rem.
  *
- * SCRINIUM = /tmp, quia sine POSIX directorium creare non possumus
- * et /tmp semper exstat. Tituli praefixum unicum ferunt.
+ * SCRINIUM = area sectionis (credo_area), ne cursus duo simul
+ * plagulas easdem scribant.
  */
 
 #include "latina.h"
@@ -21,7 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SCRINIUM "/tmp"
+#define SCRINIUM credo_area(c)
 
 
 /* ============================================================
@@ -76,7 +76,8 @@ _exstat (
 /* Omnia artificia tituli tollere - probatio ITERUM currere debet */
 interior vacuum
 _purgare (
-    constans character* titulus)
+         CredoContextus* c,
+     constans character* titulus)
 {
     character tabula[CCLVI];
 
@@ -90,6 +91,7 @@ _purgare (
 
 interior vacuum
 _viam (
+            CredoContextus* c,
                 character* tabula,
        constans character* titulus,
        constans character* suffixum)
@@ -154,7 +156,7 @@ _sectio_secunda (
                  character  via[CCLVI];
         constans character* titulus = "probatio_specimen_absens";
 
-        _purgare(titulus);
+        _purgare(c, titulus);
 
         captura  = _imago_ficta(piscina, VIII, VIII, (i8)C);
         regula   = specimen_regula_solita(SCRINIUM);
@@ -167,14 +169,14 @@ _sectio_secunda (
         CREDO_CHORDA_NON_VACUA(f.via_candidati);
 
         /* Candidatus SCRIPTUS est - id ritum acceptionis possibilem facit */
-        _viam(via, titulus, ".novum.png");
+        _viam(c, via, titulus, ".novum.png");
         CREDO_VERUM(_exstat(via));
 
         /* Exemplar NON creatum est: probatio iterum frangere debet */
-        _viam(via, titulus, ".png");
+        _viam(c, via, titulus, ".png");
         CREDO_FALSUM(_exstat(via));
 
-        _purgare(titulus);
+        _purgare(c, titulus);
     }
 }
 
@@ -197,7 +199,7 @@ _sectio_tertia (
         character       candidatus[CCLVI], exemplar[CCLVI];
         constans character* titulus = "probatio_specimen_acceptio";
 
-        _purgare(titulus);
+        _purgare(c, titulus);
 
         captura  = _imago_ficta(piscina, VIII, VIII, (i8)C);
         regula   = specimen_regula_solita(SCRINIUM);
@@ -207,8 +209,8 @@ _sectio_tertia (
             (s32)SPECIMEN_EXEMPLAR_ABEST);
 
         /* ACCEPTIO: candidatum super exemplar movere. Nihil aliud. */
-        _viam(candidatus, titulus, ".novum.png");
-        _viam(exemplar, titulus, ".png");
+        _viam(c, candidatus, titulus, ".novum.png");
+        _viam(c, exemplar, titulus, ".png");
         CREDO_VERUM(filum_movere(candidatus, exemplar));
 
         /* Eadem captura nunc CONGRUIT */
@@ -217,7 +219,7 @@ _sectio_tertia (
         CREDO_VERUM(f.collatio_facta);
         CREDO_AEQUALIS_I32(f.collatio.pixela_diversa, ZEPHYRUM);
 
-        _purgare(titulus);
+        _purgare(c, titulus);
     }
 }
 
@@ -240,15 +242,15 @@ _sectio_quarta (
         character       candidatus[CCLVI], exemplar[CCLVI];
         constans character* titulus = "probatio_specimen_mensurae";
 
-        _purgare(titulus);
+        _purgare(c, titulus);
 
         parva   = _imago_ficta(piscina, VIII, VIII, (i8)C);
         magna   = _imago_ficta(piscina, X, X, (i8)C);
         regula  = specimen_regula_solita(SCRINIUM);
 
         f = specimen_iudicare(&parva, titulus, regula, piscina);
-        _viam(candidatus, titulus, ".novum.png");
-        _viam(exemplar, titulus, ".png");
+        _viam(c, candidatus, titulus, ".novum.png");
+        _viam(c, exemplar, titulus, ".png");
         (vacuum)filum_movere(candidatus, exemplar);
 
         f = specimen_iudicare(&magna, titulus, regula, piscina);
@@ -258,7 +260,7 @@ _sectio_quarta (
         /* Collatio NON facta est - conferri enim non possunt */
         CREDO_FALSUM(f.collatio_facta);
 
-        _purgare(titulus);
+        _purgare(c, titulus);
     }
 }
 
@@ -282,7 +284,7 @@ _sectio_quinta (
             differentia[CCLVI];
         constans character* titulus = "probatio_specimen_discrepat";
 
-        _purgare(titulus);
+        _purgare(c, titulus);
 
         exemplar_imago = _imago_ficta(piscina, X, X, (i8)C);
         regula = specimen_regula_solita(SCRINIUM);
@@ -290,9 +292,9 @@ _sectio_quinta (
 
         f = specimen_iudicare(&exemplar_imago, titulus, regula,
             piscina);
-        _viam(candidatus, titulus, ".novum.png");
-        _viam(exemplar, titulus, ".png");
-        _viam(differentia, titulus, ".differentia.png");
+        _viam(c, candidatus, titulus, ".novum.png");
+        _viam(c, exemplar, titulus, ".png");
+        _viam(c, differentia, titulus, ".differentia.png");
         (vacuum)filum_movere(candidatus, exemplar);
 
         /* Unum pixelum mutare */
@@ -332,7 +334,7 @@ _sectio_quinta (
         CREDO_FALSUM(_exstat(candidatus));
         CREDO_FALSUM(_exstat(differentia));
 
-        _purgare(titulus);
+        _purgare(c, titulus);
     }
 }
 
