@@ -11,6 +11,7 @@
 #include "via.h"
 #include "credo.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "internamentum.h"
 
 #include <stdio.h>
@@ -33,24 +34,31 @@ _fasciculum_minimum (
     redde f;
 }
 
-/* exsecutabile fictum (fixura suitae): reddere eum EXSISTERE poscit */
-hic_manens constans character* constans via_binarii =
-    "/tmp/probatio_fasciculum_binarium";
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
+
+/* exsecutabile fictum (fixura suitae, in area SUITAE): reddere eum
+ * EXSISTERE poscit */
+#define VIA_BINARII ((constans character*)c->suita)
 
 interior vacuum
 _suitam_parare (
     CredoContextus* c)
 {
-    (vacuum)c;
-    CREDO_VERUM(filum_scribere_literis(via_binarii, "#!/bin/sh\n"));
-}
+    character* via = chorda_ut_cstr(chorda_ex_literis(_in_area(c,
+        "/probatio_fasciculum_binarium"), c->piscina), c->piscina);
 
-interior vacuum
-_suitam_purgare (
-    CredoContextus* c)
-{
-    (vacuum)c;
-    filum_delere(via_binarii);
+    c->datum = via;
+    CREDO_VERUM(filum_scribere_literis(via, "#!/bin/sh\n"));
 }
 
 /* ---- H1: reddere PURUM ---- */
@@ -68,7 +76,7 @@ _sectio_prima (
                   chorda  sedes;
           FasciculumPars* pars;
 
-        f = _fasciculum_minimum(via_binarii, piscina);
+        f = _fasciculum_minimum(VIA_BINARII, piscina);
         CREDO_VERUM(fasciculum_reddere(&f, &partes, &status, &sedes,
                                        piscina));
         CREDO_AEQUALIS_I32((i32)status, (i32)FASCICULUM_SUCCESSUS);
@@ -92,7 +100,7 @@ _sectio_prima (
         CREDO_VERUM(pars->exsecutabile_fiat);
         /* fons PER INDICEM tenetur, non copiatur: binarium XX MB per
          * piscinam non transit (par. III) */
-        CREDO_VERUM(pars->fons == via_binarii);
+        CREDO_VERUM(pars->fons == VIA_BINARII);
 
         /* PURITAS: nihil in disco creatum est. Nota limitem - reddere
          * radicem NON accipit, ergo fasciculum scribere NON POTEST;
@@ -116,7 +124,7 @@ _sectio_secunda (
         FasciculumStatus  status;
                   chorda  sedes;
 
-        f = _fasciculum_minimum(via_binarii, piscina);
+        f = _fasciculum_minimum(VIA_BINARII, piscina);
         f.identitas = chorda_ex_literis("org.rhubarb.salve_vitreum",
                                         piscina);
         CREDO_FALSUM(fasciculum_reddere(&f, &partes, &status, &sedes,
@@ -166,7 +174,7 @@ _sectio_tertia (
            PlistResultus  r;
               PlistValor* v;
 
-        f                = _fasciculum_minimum(via_binarii, piscina);
+        f                = _fasciculum_minimum(VIA_BINARII, piscina);
         f.versio         = chorda_ex_literis("2.5", piscina);
         f.sine_scandali  = VERUM;
         f.plista_extra   = plist_dictio_creare(piscina);
@@ -250,11 +258,11 @@ _sectio_quarta (
                   chorda  sedes;
              FilumStatus  st;
       constans character* via_iconis =
-          "/tmp/probatio_fasciculum_icon.icns";
+          _in_area(c, "/probatio_fasciculum_icon.icns");
      constans character* radix_areae =
-         "/tmp/probatio_fasciculum_area";
+         _in_area(c, "/probatio_fasciculum_area");
      constans character* area =
-         "/tmp/probatio_fasciculum_area/Probatio.app";
+         _in_area(c, "/probatio_fasciculum_area/Probatio.app");
                character via_contents[CCLVI];
                character via_macos[CCLVI];
                character via_res[CCLVI];
@@ -289,7 +297,7 @@ _sectio_quarta (
          * (par. XI) */
         CREDO_VERUM(filum_scribere_literis(via_iconis, "icns"));
 
-        f       = _fasciculum_minimum(via_binarii, piscina);
+        f       = _fasciculum_minimum(VIA_BINARII, piscina);
         f.icon  = via_iconis;
         CREDO_VERUM(fasciculum_reddere(&f, &partes, &status, &sedes,
                                        piscina));
@@ -344,9 +352,9 @@ _sectio_quinta (
         FasciculumStatus  status;
                   chorda  sedes;
       constans character* radix_areae =
-          "/tmp/probatio_fasciculum_clausa";
+          _in_area(c, "/probatio_fasciculum_clausa");
      constans character* area =
-         "/tmp/probatio_fasciculum_clausa/Probatio.app";
+         _in_area(c, "/probatio_fasciculum_clausa/Probatio.app");
                character via_contents[CCLVI];
                character via_macos[CCLVI];
                character via_plistae[CCLVI];
@@ -368,7 +376,7 @@ _sectio_quinta (
         filum_delere(area);
         filum_delere(radix_areae);
 
-        f = _fasciculum_minimum(via_binarii, piscina);
+        f = _fasciculum_minimum(VIA_BINARII, piscina);
         CREDO_VERUM(fasciculum_reddere(&f, &partes, &status, &sedes,
                                        piscina));
 
@@ -412,9 +420,9 @@ _sectio_sexta (
         FasciculumStatus  status;
                   chorda  sedes;
       constans character* radix_areae =
-          "/tmp/probatio_fasciculum_clausa_b";
+          _in_area(c, "/probatio_fasciculum_clausa_b");
      constans character* area =
-         "/tmp/probatio_fasciculum_clausa_b/Probatio.app";
+         _in_area(c, "/probatio_fasciculum_clausa_b/Probatio.app");
                character via_contents[CCLVI];
                character via_plistae[CCLVI];
 
@@ -427,7 +435,7 @@ _sectio_sexta (
         filum_delere(area);
         filum_delere(radix_areae);
 
-        f = _fasciculum_minimum(via_binarii, piscina);
+        f = _fasciculum_minimum(VIA_BINARII, piscina);
         CREDO_VERUM(fasciculum_reddere(&f, &partes, &status, &sedes,
                                        piscina));
 
@@ -475,9 +483,9 @@ _sectio_septima (
       constans character* via_nusquam =
           "/tmp/probatio_fasciculum_nusquam_xyz";
      constans character* radix_areae =
-         "/tmp/probatio_fasciculum_recusata";
+         _in_area(c, "/probatio_fasciculum_recusata");
      constans character* area =
-         "/tmp/probatio_fasciculum_recusata/Probatio.app";
+         _in_area(c, "/probatio_fasciculum_recusata/Probatio.app");
                character via_contents[CCLVI];
                character via_macos[CCLVI];
                character via_plistae[CCLVI];
@@ -499,7 +507,7 @@ _sectio_septima (
         /* (i) identitas DEEST: clavis nominatur, non chorda vacua.
          * Tres primae recusationes in reddere ab opere II iam vivunt;
          * hic primum ASSERUNTUR. */
-        f = _fasciculum_minimum(via_binarii, piscina);
+        f = _fasciculum_minimum(VIA_BINARII, piscina);
         f.identitas.datum = NIHIL;
         f.identitas.mensura = ZEPHYRUM;
         CREDO_FALSUM(fasciculum_reddere(&f, &partes, &status, &sedes,
@@ -516,7 +524,7 @@ _sectio_septima (
         CREDO_CHORDA_AEQUALIS_LITERIS(sedes, via_nusquam);
 
         /* (iii) icon NON exsistit: status SUUS, non EXSECUTABILE */
-        f       = _fasciculum_minimum(via_binarii, piscina);
+        f       = _fasciculum_minimum(VIA_BINARII, piscina);
         f.icon  = via_nusquam;
         CREDO_FALSUM(fasciculum_reddere(&f, &partes, &status, &sedes,
                                         piscina));
@@ -560,7 +568,7 @@ _sectio_septima (
         {
             Fasciculum lectus;
 
-            f = _fasciculum_minimum(via_binarii, piscina);
+            f = _fasciculum_minimum(VIA_BINARII, piscina);
             CREDO_VERUM(fasciculum_reddere(&f, &partes, &status,
                                            &sedes, piscina));
             CREDO_VERUM(fasciculum_scribere(partes, area, &status,
@@ -601,11 +609,11 @@ _sectio_octava (
         FasciculumStatus  status;
                   chorda  sedes;
       constans character* via_iconis =
-          "/tmp/probatio_fasciculum_h5_icon.icns";
+          _in_area(c, "/probatio_fasciculum_h5_icon.icns");
      constans character* radix_areae =
-         "/tmp/probatio_fasciculum_iter";
+         _in_area(c, "/probatio_fasciculum_iter");
      constans character* area =
-         "/tmp/probatio_fasciculum_iter/Probatio.app";
+         _in_area(c, "/probatio_fasciculum_iter/Probatio.app");
                character via_contents[CCLVI];
                character via_macos[CCLVI];
                character via_res[CCLVI];
@@ -636,7 +644,7 @@ _sectio_octava (
 
         /* VALOR PLENE DICTUS: iter exactum est solum ubi nihil
          * ordinarium supponitur (vide aequalitatem effectivam infra) */
-        f = _fasciculum_minimum(via_binarii, piscina);
+        f = _fasciculum_minimum(VIA_BINARII, piscina);
         f.versio = chorda_ex_literis("3.1", piscina);
         f.versio_aedificationis = chorda_ex_literis("42", piscina);
         f.sine_scandali = VERUM;
@@ -677,9 +685,9 @@ _sectio_octava (
                   Fasciculum  lectus_minimi;
                          Xar* partes_minimi;
           constans character* area_minimi =
-              "/tmp/probatio_fasciculum_iter/Minimus.app";
+              _in_area(c, "/probatio_fasciculum_iter/Minimus.app");
 
-            minimus = _fasciculum_minimum(via_binarii, piscina);
+            minimus = _fasciculum_minimum(VIA_BINARII, piscina);
             CREDO_VERUM(fasciculum_reddere(&minimus, &partes_minimi,
                                            &status, &sedes, piscina));
             CREDO_VERUM(fasciculum_scribere(partes_minimi, area_minimi,
@@ -771,5 +779,5 @@ s32
 principale (vacuum)
 {
     redde credo_suitam_currere_cum("fasciculum", SECTIONES,
-        _suitam_parare, _suitam_purgare);
+        _suitam_parare, NIHIL);
 }
