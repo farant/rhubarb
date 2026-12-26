@@ -59,6 +59,7 @@ declare -a SOURCE_FILES=(
     "lib/auris_pictura.c"
     "lib/auris_relatio.c"
     "lib/auscultatio.c"
+    "lib/auscultator.c"
     "lib/base64.c"
     "lib/biblia.c"
     "lib/biblia_dr.c"

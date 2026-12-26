@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2065 questions in 485 units · quomodo 1095 · quid 298 · possumne 386 · cur 286</p>
+<p class="nota">2071 questions in 486 units · quomodo 1097 · quid 300 · possumne 386 · cur 288</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -60,6 +60,7 @@
 <li><a href="#auris_pictura">auris_pictura</a> <span class="nota">2</span></li>
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
 <li><a href="#auscultatio">auscultatio</a> <span class="nota">3</span></li>
+<li><a href="#auscultator">auscultator</a> <span class="nota">6</span></li>
 <li><a href="#base64">base64</a> <span class="nota">3</span></li>
 <li><a href="#biblia">biblia</a> <span class="nota">3</span></li>
 <li><a href="#biblia_visus">biblia_visus</a> <span class="nota">3</span></li>
@@ -1023,6 +1024,23 @@
 <div class="responsum">For the whole mix: auscultatio_tacitae(carmen, &amp;summarium, mensurae, capacitas) returns the TOTAL number of bars (1-based) where some non-muted part has a note (only solo parts count if any part is solo) but the bar measures silent; it writes at most capacitas of them, so a return larger than capacitas means the list was cut. For one part: auscultatio_partem(carmen, pars, NIHIL, piscina, &amp;s) renders and measures that part alone (FALSUM for an index out of range), then auscultatio_partis_tacitae(carmen, pars, &amp;s, mensurae, capacitas) lists that part's sounding-but-silent bars; an out-of-range part gives 0.<br><span class="nota">symbolum <code>auscultatio_tacitae</code> <code>auscultatio_partem</code> <code>auscultatio_partis_tacitae</code> · via <a href="../lib/auscultatio.worklog.md"><code>lib/auscultatio.worklog.md</code></a></span></div></li>
 <li id="auscultatio-3"><span class="status">cur</span>why is the rendered buffer longer than the song?
 <div class="responsum">The render runs until the whole song is out AND no voice is still sounding, so release and reverb tails are included. The buffer starts at song plus AUSCULTATIO_CAUDA (2 seconds) and doubles while something is still alive, capped at song plus AUSCULTATIO_CAUDA_MAXIMA (20 seconds) as a guard against a sound that never ends. Bars past the samples count as silence in metiri, and each bar's energy is divided by the full bar length. auscultatio_reddere_censum does the same render and also fills a MixturaCensus from the mix limiter (peak before the limiter, how much was limited); pass NIHIL to skip it.<br><span class="nota">symbolum <code>auscultatio_reddere</code> <code>auscultatio_reddere_censum</code> <code>AUSCULTATIO_CAUDA</code> <code>AUSCULTATIO_CAUDA_MAXIMA</code> · via <a href="../lib/auscultatio.worklog.md"><code>lib/auscultatio.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="auscultator">auscultator</h2>
+<p class="nota"><a href="../include/auscultator.h"><code>include/auscultator.h</code></a> · <a href="../lib/auscultator.interrogationes.stml"><code>lib/auscultator.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="auscultator-1"><span class="status">quid</span>what is the query port library for?
+<div class="responsum">It lets a running program that draws frames (the walker) answer short text questions from another process on the same machine. It listens on 127.0.0.1 only, on a port the system picks, and writes that port number once to a file you name. It knows no commands: it hands you one line and sends back the text you give it.<br><span class="nota">symbolum <code>auscultator_creare</code></span></div></li>
+<li id="auscultator-2"><span class="status">quomodo</span>how do I serve queries without threads?
+<div class="responsum">Call auscultator_rogatum once per frame with a buffer of at least AUSCULTATOR_LINEA_MAXIMA characters. It never waits. When it returns VERUM the buffer holds one query line; build the answer and call auscultator_respondere, which sends it and closes the connection.<br><span class="nota">symbolum <code>auscultator_rogatum</code></span></div></li>
+<li id="auscultator-3"><span class="status">quomodo</span>how do I ask a running program a question?
+<div class="responsum">Call auscultator_rogare with the same port file path, the line, and a buffer. It returns the answer's length, or -1 when the file is missing, nobody listens (a stale file from a crashed program), the answer does not fit, or five seconds pass.<br><span class="nota">symbolum <code>auscultator_rogare</code></span></div></li>
+<li id="auscultator-4"><span class="status">cur</span>why did my client get no answer and a closed connection?
+<div class="responsum">The server drops a connection that sends a line of AUSCULTATOR_LINEA_MAXIMA - 1 characters or more without a newline, that stays silent for more than AUSCULTATOR_PATIENTIA polls (about five seconds at 60 frames a second), or whose query the caller did not answer before the next poll.<br><span class="nota">symbolum <code>auscultator_rogatum</code></span></div></li>
+<li id="auscultator-5"><span class="status">quid</span>what happens when two programs use the same port file?
+<div class="responsum">The later one overwrites the file, so queries reach the later one. On exit a program deletes the file only if it still holds its own port number, so the earlier one leaves the later one's file alone.<br><span class="nota">symbolum <code>auscultator_destruere</code></span></div></li>
+<li id="auscultator-6"><span class="status">cur</span>can a long answer stall my frame?
+<div class="responsum">The answer is sent with a blocking send on the calling thread. A few kilobytes go straight into the local socket buffer; do not send large data this way. Write a file and answer with its path instead (the walker does this for pictures).<br><span class="nota">symbolum <code>auscultator_respondere</code></span></div></li>
 </ol>
 
 <h2 id="base64">base64</h2>

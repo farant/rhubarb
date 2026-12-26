@@ -1,0 +1,59 @@
+<interrogationes unitas="auscultator">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the query port library for?
+    <responsum symbolum="auscultator_creare">It lets a running
+      program that draws frames (the walker) answer short text
+      questions from another process on the same machine. It listens
+      on 127.0.0.1 only, on a port the system picks, and writes that
+      port number once to a file you name. It knows no commands: it
+      hands you one line and sends back the text you give it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I serve queries without threads?
+    <responsum symbolum="auscultator_rogatum">Call
+      auscultator_rogatum once per frame with a buffer of at least
+      AUSCULTATOR_LINEA_MAXIMA characters. It never waits. When it
+      returns VERUM the buffer holds one query line; build the answer
+      and call auscultator_respondere, which sends it and closes the
+      connection.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask a running program a question?
+    <responsum symbolum="auscultator_rogare">Call auscultator_rogare
+      with the same port file path, the line, and a buffer. It returns
+      the answer's length, or -1 when the file is missing, nobody
+      listens (a stale file from a crashed program), the answer does
+      not fit, or five seconds pass.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did my client get no answer and a closed connection?
+    <responsum symbolum="auscultator_rogatum">The server drops a
+      connection that sends a line of AUSCULTATOR_LINEA_MAXIMA - 1
+      characters or more without a newline, that stays silent for
+      more than AUSCULTATOR_PATIENTIA polls (about five seconds at 60
+      frames a second), or whose query the caller did not answer
+      before the next poll.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when two programs use the same port file?
+    <responsum symbolum="auscultator_destruere">The later one
+      overwrites the file, so queries reach the later one. On exit a
+      program deletes the file only if it still holds its own port
+      number, so the earlier one leaves the later one's file alone.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>can a long answer stall my frame?
+    <responsum symbolum="auscultator_respondere">The answer is sent
+      with a blocking send on the calling thread. A few kilobytes go
+      straight into the local socket buffer; do not send large data
+      this way. Write a file and answer with its path instead (the
+      walker does this for pictures).</responsum>
+  </interrogatio>
+
+</interrogationes>
