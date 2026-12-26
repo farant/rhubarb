@@ -243,6 +243,7 @@
 #include "delineare_mandata.h"
 #include "ludus_fenestra.h"
 #include "moderamen.h"
+#include "moderamen_fictum.h"
 #include "moderamen_introitus.h"
 #include "moderamen_fons.h"
 #include "ambulator.h"
@@ -311,9 +312,6 @@
 #define MENSURA_PISCINAE     (XVI * MXXIV * MXXIV)
 #define FENESTRA_LATITUDO    960
 #define FENESTRA_ALTITUDO    540
-/* fumus: quadra per orbem ambulationis */
-#define FUMI_ORBIS           CC
-#define CIRCULUS             6.2831853f
 /* partes (pictiones) per quadrum summum: locus circa MDC habet */
 #define PICTIONES_MAXIMAE    16384
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
@@ -770,9 +768,7 @@ nomen structura {
                     i32  sonus_tarda;     /* iussa tarda (census) */
                     f32  suspicere;       /* gradus, 0: non */
                     f32  specula;         /* unitates, 0: non */
-     constans character* ficta;          /* -ficta aut NIHIL */
-                    b32  ficta_conexa;
-                    s64  ficta_initium;  /* ms quadri primi */
+        ModeramenFictum  fictum;         /* -ficta */
     /* ACIES LONGE: trahens sinister tentus (aut clavis l) aciem ad
      * horizontem trahit - persona hebescit, prospectus acuitur */
                     b32 longe_tenta;     /* trahens nunc tentus */
@@ -7461,14 +7457,8 @@ _ficte_movere (
     Cursus* cursus)
 {
     ModeramenNotitia n;
-                 f32 angulus = (f32)(cursus->quadra % FUMI_ORBIS)
-                             * CIRCULUS / (f32)FUMI_ORBIS;
 
-    memset(&n, ZEPHYRUM, magnitudo(n));
-    n.genus = cursus->quadra == ZEPHYRUM ? MODERAMEN_NOTITIA_CONEXA
-                                         : MODERAMEN_NOTITIA_MUTATA;
-    n.lectio.sinister_x = (s16)(32000.0 * cos((f64)angulus));
-    n.lectio.sinister_y = (s16)(32000.0 * sin((f64)angulus));
+    moderamen_fictum_orbis(cursus->quadra, &n);
     ambulator_notitiam_accipere(&cursus->ambulator, &n);
 }
 
@@ -7503,60 +7493,16 @@ _aciem_longe_movere (
     redde p * p * (3.0f - 2.0f * p);
 }
 
-/* moderamen fictum ex serie -ficta: segmentum quod tempus tenet
- * ut notitia datur (omni quadro; lusor mutationes solas sentit) */
+/* notitia ficta ex serie -ficta, per viam eandem ac vera */
 interior vacuum
 _fictam_agere (
     Cursus* cursus)
 {
-       ModeramenNotitia  n;
-     constans character* p = cursus->ficta;
-                    f64  t;
-                    f64  finis = 0.0;
+    ModeramenNotitia n;
 
-    si (!p)
+    si (!moderamen_fictum_legere(&cursus->fictum, _nunc(cursus), &n))
     {
         redde;
-    }
-    si (!cursus->ficta_conexa)
-    {
-        cursus->ficta_initium = _nunc(cursus);
-    }
-    t = (f64)(_nunc(cursus) - cursus->ficta_initium) / 1000.0;
-    memset(&n, ZEPHYRUM, magnitudo(n));
-    n.genus = cursus->ficta_conexa ? MODERAMEN_NOTITIA_MUTATA
-        : MODERAMEN_NOTITIA_CONEXA;
-    cursus->ficta_conexa = VERUM;
-    dum (*p)
-    {
-                    duplex sx        = 0.0;
-                    duplex sy        = 0.0;
-                    duplex dx        = 0.0;
-                    duplex dy        = 0.0;
-                    duplex secundae  = 0.0;
-        insignatus integer bullae    = ZEPHYRUM;
-
-        si (sscanf(p, "%lf %lf %lf %lf %x %lf", &sx, &sy, &dx, &dy,
-            &bullae, &secundae) != VI)
-        {
-            frange;
-        }
-        finis += secundae;
-        si (t < finis)
-        {
-            n.lectio.sinister_x  = (s16)(32000.0 * sx);
-            n.lectio.sinister_y  = (s16)(32000.0 * sy);
-            n.lectio.dexter_x    = (s16)(32000.0 * dx);
-            n.lectio.dexter_y    = (s16)(32000.0 * dy);
-            n.lectio.bullae      = (i32)bullae;
-            frange;
-        }
-        p = strchr(p, ';');
-        si (!p)
-        {
-            frange;
-        }
-        p++;
     }
     cursus->longe_tenta = (n.lectio.bullae
         & ((i32)I << MODERAMEN_BULLA_TRAHENS_SINISTER)) != ZEPHYRUM;
@@ -7745,7 +7691,7 @@ _vivere (
     cursus->specula          = (f32)optiones->specula;
     cursus->transitus        = (f32)optiones->transitus;
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
-    cursus->ficta            = optiones->ficta;
+    moderamen_fictum_ponere(&cursus->fictum, optiones->ficta);
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
         ? (f32)optiones->nix / 100.0f : -1.0f;
     si (optiones->hora >= ZEPHYRUM || optiones->dies > ZEPHYRUM)
@@ -7907,7 +7853,7 @@ _vivere (
             moderamen_fons_colligere(fons);
             _moderamina_haurire(cursus);
         }
-        si (cursus->ficta)
+        si (cursus->fictum.series)
         {
             _fictam_agere(cursus);
             eventa = VERUM;
