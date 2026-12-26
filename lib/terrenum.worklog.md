@@ -974,3 +974,31 @@ walker's main loop changed only the swamp pictures.
   `terrenum_regio` zeroes the whole region. Test section "formulas
   plenas" dirties the stack with two patterns and compares; it fails on
   the old code.
+
+## 2026-12-26 — base height from outside (`TerrenumFundamentum`), orbis step 4a
+
+The region can carry a base-height function (the coarse world layer).
+terrenum does not know orbis: the walker wires
+`orbis_aquae_solum_in` through the function pointer.
+
+- With a base, `terrenum_altitudo_nuda` = base + weight x (recipe
+  height - `fundamentum.libra`). `libra` is the water level the recipes
+  were written against (the old `regio.aqua`); `regio.aqua` becomes the
+  sea level of the world (0). Weight is 0 where the base is below
+  sea - 1 and 1 from sea + 6, so the sea floor is smooth and detail
+  grows across the shore.
+- The recipes' own rules (tree line, reeds near water, colour bands,
+  minor recipes by height) expect a height above THEIR water. They now
+  read `terrenum_altitudo_regulae`: how far the ground stands above the
+  base (+3, floor 1.5), or the true height above the sea if that is
+  less. So a pine wood at 300 units still looks like a pine wood, and
+  nothing grows in the sea. Minor-recipe weights and recipe heights use
+  `_libra_formulae`.
+- Without a base nothing changes: the terrain suite's pinned values are
+  untouched. New test section "fundamentum"; 3 of 3 planted faults
+  caught.
+- Known gaps: castle sites and landforms (`formae`) still take their
+  base from `terrenum_altitudo_nuda`, untested on steep base ground;
+  the far view's tree rule and the rock/cliff code were only looked at
+  in pictures; lakes inside the land are not drawn (only the sea at
+  level 0), so lake basins are dry hollows for now.
