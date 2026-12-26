@@ -1566,7 +1566,7 @@ _sonum_parare (
     constans TerrenumRegio* regio)
 {
     hic_manens constans character* constans CLAMORES[I] = { "ovis" };
-                        SonusAmbiensForma  forma;
+                        SonusAmbiensForma forma;
 
     /* passus fixus tacet: exitus soni tempore vero currit */
     si (   optiones->sonus      == ZEPHYRUM
@@ -1630,6 +1630,7 @@ _sonum_curare (
         gyrus = m->oculi_gyrus;
     }
     gyrus *= STEREOMETRIA_PI / 180.0f;
+
     n = grex_voces_haurire(cursus->oves, balatus, IV);
     per (k = ZEPHYRUM; k < n; k++)
     {
