@@ -60,7 +60,8 @@ nomen structura {
         i32  versio;
         b32  est_additamentum;
         b32  adest;
-        b32  volitum;
+        b32  volitum;        /* per editionem: in actis manet */
+        b32  hoc_cursu;      /* sine editione: cum tabula perit */
         b32  activum;
         b32  in_circulo;     /* postulata se invicem poscunt */
      chorda  vitium;         /* vacua = sanum */
@@ -1207,6 +1208,14 @@ _ordinem_computare (
     }
 }
 
+/* iussum quocumque modo */
+interior b32
+_iussum (
+    constans Possessor* p)
+{
+    redde p->volitum || p->hoc_cursu;
+}
+
 /* cur additamentum volitum activum esse nequeat; VERUM si potest.
  * Postulata in ordine priora iam computata esse debent */
 interior b32
@@ -1288,7 +1297,7 @@ _additamenta_renovare (
     per (i = ZEPHYRUM; i < xar_numerus(tabula->ordo); i++)
     {
         p           = *(Possessor**)xar_obtinere(tabula->ordo, i);
-        activum     = p->volitum && _postulata_iudicare(tabula, p,
+        activum     = _iussum(p) && _postulata_iudicare(tabula, p,
             NIHIL);
         ordo        = ORDO_ADDITAMENTI + i;
         p->activum  = activum;
@@ -1456,6 +1465,7 @@ _statum_additamenti_addere (
     s->versio      = p->versio;
     s->adest       = p->adest;
     s->volitum     = p->volitum;
+    s->hoc_cursu   = p->hoc_cursu;
     s->activum     = p->activum;
     s->causa       = chorda_ex_literis(causa.textus, piscina);
 }
@@ -1479,7 +1489,7 @@ constitutio_ordo_additamentorum (
     per (i = ZEPHYRUM; i < xar_numerus(tabula->possessores); i++)
     {
         p = (Possessor*)xar_obtinere(tabula->possessores, i);
-        si (p->est_additamentum && !p->adest && p->volitum)
+        si (p->est_additamentum && !p->adest && _iussum(p))
         {
             _statum_additamenti_addere(tabula, p, l, piscina);
         }
@@ -2757,6 +2767,26 @@ _postulans (
     redde NIHIL;
 }
 
+/* postulatum quod sola electio cursus tenet; NIHIL si nullum */
+interior constans Possessor*
+_postulatum_cursus (
+    constans Constitutio* tabula,
+      constans Possessor* p)
+{
+    constans Possessor* q;
+                   i32  i;
+
+    per (i = ZEPHYRUM; i < xar_numerus(p->postulata); i++)
+    {
+        q = _possessor(tabula, _postulatum(p, i)->titulus);
+        si (q && q->est_additamentum && !q->volitum && q->hoc_cursu)
+        {
+            redde q;
+        }
+    }
+    redde NIHIL;
+}
+
 interior b32
 _activitatem_mutare (
             Constitutio* tabula,
@@ -2780,6 +2810,8 @@ _activitatem_mutare (
         {
             redde _recusare(causa, volitum
                 ? "additamentum iam activatum: %"
+                : p->hoc_cursu
+                ? "additamentum hoc cursu solum activum est: %"
                 : "additamentum activatum non est: %", p->titulus,
                 _vacua());
         }
@@ -2787,7 +2819,15 @@ _activitatem_mutare (
         {
             redde FALSUM;
         }
-        q = volitum ? NIHIL : _postulans(tabula, p);
+        /* editio manet: in eo quod cum cursu perit niti non potest */
+        q = volitum ? _postulatum_cursus(tabula, p) : NIHIL;
+        si (q)
+        {
+            redde _recusare(causa,
+                "% postulat % quod hoc cursu solum activum est",
+                p->titulus, q->titulus);
+        }
+        q = volitum || p->hoc_cursu ? NIHIL : _postulans(tabula, p);
         si (q)
         {
             redde _recusare(causa, "% postulat %: illud prius",
@@ -2796,6 +2836,40 @@ _activitatem_mutare (
     }
     _volitum_ponere(tabula, p, volitum);
     _additamenta_renovare(tabula);
+    redde VERUM;
+}
+
+b32
+constitutio_additamentum_hoc_cursu_ponere (
+             Constitutio* tabula,
+      constans character* titulus,
+                     b32  activum,
+        ConstitutioCausa* causa)
+{
+             Possessor* p;
+    constans Possessor* q;
+
+    p = _additamentum_operationis(tabula, _litterae(titulus),
+        MODUS_STRICTUS, causa);
+    si (!p)
+    {
+        redde FALSUM;
+    }
+    si (activum && !_postulata_iudicare(tabula, p, causa))
+    {
+        redde FALSUM;
+    }
+    q = activum || !p->hoc_cursu || p->volitum ? NIHIL
+        : _postulans(tabula, p);
+    si (q)
+    {
+        redde _recusare(causa, "% postulat %: illud prius", q->titulus,
+            p->titulus);
+    }
+    constitutio_fasciculum_incipere(tabula);
+    p->hoc_cursu = activum ? VERUM : FALSUM;
+    _additamenta_renovare(tabula);
+    constitutio_fasciculum_finire(tabula);
     redde VERUM;
 }
 

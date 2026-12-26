@@ -141,3 +141,38 @@ What the real use showed:
 - The first `constitutio_ligata_scribere` after binding writes every
   value, changed or not. Call it once with VERUM at the start, or the
   count means nothing.
+
+## 2026-12-26: on for this run only; what the loader added; first write
+
+The three points above are settled.
+
+**Run-only plugins.** `constitutio_additamentum_hoc_cursu_ponere`
+switches a plugin on or off without an edit. It takes its usual place
+in the plugin layer, so resolving and explaining are the same as for a
+logged one, but the hand layer, its digest and the log never see it and
+it dies with the registry. The state is a second flag next to
+`volitum`; a plugin is on while either flag says so. What follows from
+that:
+
+- Also switched on in the log: it counts once. Undoing or reversing
+  the logged switch leaves it on for this run; ending the run-only
+  switch leaves the logged one on.
+- Undo and redo never touch the run-only switch, and there is nothing
+  to undo after using it.
+- A logged switch-on is refused if a plugin it requires is on for this
+  run only: the log would open next time without it.
+- A logged switch-off of a plugin that is on for this run only is
+  refused with that reason, since there is no logged switch to end.
+- An edit made while a run-only plugin is active records that plugin's
+  value as what lay beneath it. If the plugin is absent next time, that
+  shows as drift, as it does for any plugin whose value changed.
+
+**Loader.** `constitutio_plagulas_instituere` also returns the modules
+and plugins it added, in file order, with path and whether each is
+sound. `constitutio_plagulas_onerare` is the same call without that.
+
+**First write.** The count of the first `constitutio_ligata_scribere`
+after binding includes every bound place, by definition: the registry
+does not read the module's memory, so it cannot know what was already
+right. The header now says so. Call it once with VERUM after binding;
+later counts are changes only.

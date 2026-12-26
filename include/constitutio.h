@@ -174,13 +174,36 @@ constitutio_additamentum_vitiare (
            constans character* titulus,
     constans ConstitutioCausa* causa);
 
+/* additamentum HOC CURSU SOLUM activare aut dimittere (optio lineae
+ * mandati, proba). Locum suum inter additamenta tenet ut semper, sed
+ * editio non est: acta, revocatio et sigillum strati MANUS id nesciunt,
+ * et cum tabula perit. constitutio_grex_activare viam alteram, quae
+ * manet, tenet.
+ *
+ * UTROQUE MODO iussum: semel valet; activum est dum alterutrum manet.
+ * Ergo revocatio editionis additamentum hoc cursu iussum non
+ * exstinguit, et dimissio hic additamentum per editionem activatum
+ * non exstinguit.
+ *
+ * FALSUM (nihil mutatum): non adest, vitiatum est, postulatum deest,
+ * aut (dimissio) aliud activum id postulat. Iterum idem iubere licet.
+ * Contra, editio quae additamentum activat cuius postulatum hoc cursu
+ * solum activum est recusatur: postea niti non posset */
+b32
+constitutio_additamentum_hoc_cursu_ponere (
+             Constitutio* tabula,
+      constans character* titulus,
+                     b32  activum,
+        ConstitutioCausa* causa);
+
 nomen structura {
     chorda titulus;
     chorda descriptio;
        i32 versio;
        b32 adest;       /* institutum */
-       b32 volitum;     /* activari iussum */
-       b32 activum;     /* re vera: volitum, sanum, postulata adsunt */
+       b32 volitum;     /* per editionem activari iussum: manet */
+       b32 hoc_cursu;   /* sine editione iussum: cum tabula perit */
+       b32 activum;     /* re vera: iussum, sanum, postulata adsunt */
     chorda causa;       /* cur volitum non activum sit; aut vitium */
 } ConstitutioStatusAdditamenti;
 

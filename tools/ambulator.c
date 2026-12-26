@@ -8057,7 +8057,6 @@ _constitutionem_parare (
     o.via_editionum  = editiones
         && filum_directorium_creare_si_necesse(EDITIONUM_DIRECTORIUM)
         ? EDITIONUM_VIA : NIHIL;
-    o.tempus = fenestra_tempus_parietis_ms();
     bene = ambulator_constitutionem_creare(&cursus->constitutio, &o,
         cursus->piscina, &vitia);
     per (i = ZEPHYRUM; i < xar_numerus(vitia); i++)

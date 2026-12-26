@@ -3,9 +3,10 @@
  * instituti, additamenta ex plagulis, editiones hominis, rogationes
  *
  * ORDO: creatio modulos instituit, plagulas additamentorum legit et
- * activat, acta editionum aperit, valores solutos in mores modulorum
- * scribit. Postea ambulator_constitutionem_applicare INTER PASSUS
- * semel per quadrum: solum tunc mores mutantur.
+ * HOC CURSU SOLUM activat (acta id nesciunt), acta editionum aperit,
+ * valores solutos in mores modulorum scribit. Postea
+ * ambulator_constitutionem_applicare INTER PASSUS semel per quadrum:
+ * solum tunc mores mutantur.
  *
  * MODULUM ADDERE: campus morum in structura, vocatio una in
  * ambulator_constitutionem_creare.
@@ -31,7 +32,6 @@ nomen structura {
                     i32  viarum;
      constans character* via_editionum;     /* volumen actorum; NIHIL:
                                              * nullae editiones */
-                    s64 tempus;            /* ms ab epocha */
 } AmbulatorConstitutioOptiones;
 
 /* mores campi vivi sunt: tabula in eos scribit. Structura ergo loco

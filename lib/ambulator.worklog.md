@@ -151,3 +151,11 @@ code and the options only. A log that cannot be opened is reported and
 the walker runs without it; a plugin that does not load stops the
 start. A plugin named in the log whose file is not given again is
 simply absent, and its hand edits stay.
+
+## 2026-12-26: plugins from the option are for that run only
+
+`-additamentum` no longer writes to the edit log: starting once with a
+plugin does not switch it on for the next start. The loader says which
+plugins it added, and they are switched on in whatever order their
+requirements allow. A plugin whose requirement is missing stops the
+start with the reason.

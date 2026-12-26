@@ -52,4 +52,14 @@
       table never calls back into the caller.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I switch a plugin on without writing it to the edit log?
+    <responsum symbolum="constitutio_additamentum_hoc_cursu_ponere">Call
+      constitutio_additamentum_hoc_cursu_ponere. The plugin takes its
+      usual place in the plugin layer, but the log, undo and the digest
+      of the hand layer do not know about it, and it ends with the
+      registry. If the plugin is switched on in the log too, it stays on
+      until both have ended.</responsum>
+  </interrogatio>
+
 </interrogationes>

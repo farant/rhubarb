@@ -33,7 +33,6 @@ _creare (
     o.viae           = viae;
     o.viarum         = via ? I : ZEPHYRUM;
     o.via_editionum  = via_editionum;
-    o.tempus         = I;
     redde ambulator_constitutionem_creare(a, &o, c->piscina, vitia);
 }
 
@@ -92,8 +91,57 @@ _sectio_creare (
     ambulator_constitutionem_destruere(&a);
 }
 
+/* additamentum quod aliud postulat ANTE id datum est; et postulatum
+ * quod nemo dat */
+interior vacuum
+_sectio_postulata (
+    CredoContextus* c)
+{
+            AmbulatorConstitutio  a;
+    AmbulatorConstitutioOptiones  o;
+              constans character* viae[II];
+                         Volumen* sedes;
+                             Xar* vitia;
+
+    sedes = volumen_temporarium(c->piscina, "ambulator_postulata");
+    CREDO_NECESSE_NON_NIHIL(sedes);
+    viae[ZEPHYRUM] = chorda_ut_cstr(chorda_concatenare(
+        chorda_ex_literis(volumen_via(sedes), c->piscina),
+        chorda_ex_literis(".stml", c->piscina), c->piscina),
+        c->piscina);
+    viae[I] = VIA_PROCELLAE;
+    CREDO_NECESSE(filum_scribere_literis(viae[ZEPHYRUM],
+        "<additamentum titulus=\"timidae\" versio=\"1\">"
+        "<postulatum titulus=\"procella\" versio=\"1\"/>"
+        "<pone titulus=\"aura.discus.initium\" valor=\"0.5\"/>"
+        "</additamentum>"));
+    o.viae           = viae;
+    o.viarum         = II;
+    o.via_editionum  = NIHIL;
+
+    CREDO_GRADUS("ordo optionum nihil refert");
+    CREDO_VERUM(ambulator_constitutionem_creare(&a, &o, c->piscina,
+        &vitia));
+    CREDO_F32_PROXIMUS(a.aura.discus_initium, 0.5f, 0.0f);
+    CREDO_F32_PROXIMUS(a.aura.nebula_pluviae, 9.0f, 0.0f);
+    ambulator_constitutionem_destruere(&a);
+
+    CREDO_GRADUS("postulatum absens nominatur, cursus vetatur");
+    o.viarum = I;
+    CREDO_FALSUM(ambulator_constitutionem_creare(&a, &o, c->piscina,
+        &vitia));
+    CREDO_NECESSE(xar_numerus(vitia) == I);
+    CREDO_CHORDA_CONTINET(*(chorda*)xar_obtinere(vitia, ZEPHYRUM),
+        chorda_ex_literis("timidae postulat procella quod non adest",
+            c->piscina));
+    ambulator_constitutionem_destruere(&a);
+    (vacuum)filum_delere(viae[ZEPHYRUM]);
+    volumen_claudere(sedes);
+}
+
 interior vacuum
 _sectio_acta (
+
     CredoContextus* c)
 {
     AmbulatorConstitutio  a;
@@ -110,12 +158,12 @@ _sectio_acta (
     CREDO_NECESSE(_creare(c, &a, VIA_PROCELLAE, via, &vitia));
     CREDO_NECESSE_NON_NIHIL(a.acta);
     CREDO_VERUM(_ponere(c, &a, "aura.imber.ventus", 1.5f));
-    CREDO_AEQUALIS_I32(constitutio_acta_numerus(a.acta), II);
+    CREDO_AEQUALIS_I32(constitutio_acta_numerus(a.acta), I);
     ambulator_constitutionem_destruere(&a);
 
-    CREDO_GRADUS("additamentum iam activum iterum non scribitur");
+    CREDO_GRADUS("additamentum optionis numquam in acta scribitur");
     CREDO_NECESSE(_creare(c, &a, VIA_PROCELLAE, via, &vitia));
-    CREDO_AEQUALIS_I32(constitutio_acta_numerus(a.acta), II);
+    CREDO_AEQUALIS_I32(constitutio_acta_numerus(a.acta), I);
     CREDO_F32_PROXIMUS(a.aura.metae[AURA_IMBER].ventus, 1.5f, 0.0f);
     CREDO_F32_PROXIMUS(a.aura.nebula_pluviae, 9.0f, 0.0f);
     ambulator_constitutionem_destruere(&a);
@@ -196,6 +244,7 @@ _sectio_rogare (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creare", _sectio_creare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "postulata", _sectio_postulata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rogare", _sectio_rogare, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

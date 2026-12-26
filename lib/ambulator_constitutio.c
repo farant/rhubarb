@@ -26,6 +26,55 @@ _vitium_addere (
     *(chorda*)xar_addere(vitia) = chorda_ex_literis(textus, piscina);
 }
 
+/* additamenta lecta HOC CURSU activare. Postulatum post dependens
+ * lectum esse potest: iteratur dum aliquid proficit */
+interior b32
+_additamenta_activare (
+    AmbulatorConstitutio* a,
+                     Xar* instituta,
+                     Xar* vitia)
+{
+    ConstitutioInstitutum* x;
+         ConstitutioCausa  causa;
+                      b32  profecit  = VERUM;
+                      b32  bene      = FALSUM;
+                      i32  i;
+
+    dum (profecit && !bene)
+    {
+        profecit  = FALSUM;
+        bene      = VERUM;
+        per (i = ZEPHYRUM; i < xar_numerus(instituta); i++)
+        {
+            x = (ConstitutioInstitutum*)xar_obtinere(instituta, i);
+            si (!x->est_additamentum)
+            {
+                perge;
+            }
+            si (constitutio_additamentum_hoc_cursu_ponere(a->tabula,
+                    chorda_ut_cstr(x->titulus, a->piscina), VERUM,
+                    &causa))
+            {
+                x->est_additamentum  = FALSUM;
+                profecit             = VERUM;
+                perge;
+            }
+            bene = FALSUM;
+        }
+    }
+    per (i = ZEPHYRUM; !bene && i < xar_numerus(instituta); i++)
+    {
+        x = (ConstitutioInstitutum*)xar_obtinere(instituta, i);
+        si (   x->est_additamentum
+            && !constitutio_additamentum_hoc_cursu_ponere(a->tabula,
+                chorda_ut_cstr(x->titulus, a->piscina), VERUM, &causa))
+        {
+            _vitium_addere(vitia, a->piscina, x->via, causa.textus);
+        }
+    }
+    redde bene;
+}
+
 interior b32
 _plagulas_onerare (
                       AmbulatorConstitutio* a,
@@ -34,6 +83,7 @@ _plagulas_onerare (
 {
     ConstitutioPlagula* plagulae;
                    Xar* vitia_lectionis;
+                   Xar* instituta;
                    b32  bene = VERUM;
                    i32  i;
 
@@ -59,14 +109,14 @@ _plagulas_onerare (
     {
         redde FALSUM;
     }
-    bene = constitutio_plagulas_onerare(a->tabula, plagulae,
-        optiones->viarum, a->piscina, &vitia_lectionis);
+    bene = constitutio_plagulas_instituere(a->tabula, plagulae,
+        optiones->viarum, a->piscina, &vitia_lectionis, &instituta);
     per (i = ZEPHYRUM; i < xar_numerus(vitia_lectionis); i++)
     {
         *(chorda*)xar_addere(vitia) =
             *(chorda*)xar_obtinere(vitia_lectionis, i);
     }
-    redde bene;
+    redde bene && _additamenta_activare(a, instituta, vitia);
 }
 
 /* acta deesse possunt: ludus sine editionibus currit, causa dicitur */
@@ -93,63 +143,6 @@ _acta_aperire (
     {
         _vitium_addere(vitia, a->piscina, via, causa.textus);
     }
-}
-
-/* additamenta lecta activare quae nondum activa sunt. Cum actis
- * activatio editio est et manet: iterum non scribitur */
-interior b32
-_additamenta_activare (
-     AmbulatorConstitutio* a,
-                      s64  tempus,
-                      Xar* vitia)
-{
-    ConstitutioStatusAdditamenti* s;
-               ConstitutioAuctor  auctor;
-                ConstitutioCausa  causa;
-                 ConstitutioGrex* grex = NIHIL;
-                             Xar* ordo;
-                             b32  bene = VERUM;
-                             i32  i;
-
-    auctor.auctor = chorda_ex_literis("ambulator", a->piscina);
-    auctor.additamentum = chorda_ex_literis("", a->piscina);
-    auctor.tempus = tempus;
-    ordo = constitutio_ordo_additamentorum(a->tabula, a->piscina);
-    per (i = ZEPHYRUM; i < xar_numerus(ordo); i++)
-    {
-        s = (ConstitutioStatusAdditamenti*)xar_obtinere(ordo, i);
-        si (!s->adest || s->volitum)
-        {
-            perge;
-        }
-        si (!grex)
-        {
-            grex = constitutio_gregem_incipere(a->tabula,
-                CONSTITUTIO_MANUS, &auctor, a->piscina);
-        }
-        constitutio_grex_activare(grex, chorda_ut_cstr(s->titulus,
-            a->piscina));
-    }
-    si (grex && !constitutio_gregem_committere(grex, &causa))
-    {
-        _vitium_addere(vitia, a->piscina, "additamenta", causa.textus);
-        redde FALSUM;
-    }
-    /* volitum sed non activum (postulatum deest): causa dicenda. Quod
-     * acta sola volunt et hodie non lectum est, vitium non est */
-    ordo = constitutio_ordo_additamentorum(a->tabula, a->piscina);
-    per (i = ZEPHYRUM; i < xar_numerus(ordo); i++)
-    {
-        s = (ConstitutioStatusAdditamenti*)xar_obtinere(ordo, i);
-        si (s->adest && !s->activum)
-        {
-            _vitium_addere(vitia, a->piscina,
-                chorda_ut_cstr(s->titulus, a->piscina),
-                chorda_ut_cstr(s->causa, a->piscina));
-            bene = FALSUM;
-        }
-    }
-    redde bene;
 }
 
 b32
@@ -181,10 +174,6 @@ ambulator_constitutionem_creare (
         redde FALSUM;
     }
     _acta_aperire(a, optiones->via_editionum, *vitia);
-    si (!_additamenta_activare(a, optiones->tempus, *vitia))
-    {
-        redde FALSUM;
-    }
     (vacuum)constitutio_ligata_scribere(a->tabula, VERUM);
     redde VERUM;
 }
