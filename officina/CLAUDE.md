@@ -286,8 +286,23 @@ When narrowing scope: name the deferred use case and the path back.
     that cannot load = `ONUS RECUSATUM (<causa>)`. `-plagulae a,b`
     still names lib/ files by hand and skips the resolver. On
     Windows only libraries with no system call run so far (piscina,
-    chorda); the rest wait for `windows.h` (plan
-    project-specs/officina-m6-plan-2b.md).
+    chorda); a Win32 call is a trap by name until its built-in
+    exists (plan project-specs/officina-m6-plan-2b.md).
+  - `windows.h` on Windows (M6 2b.2): the lexicon declares the PART
+    of `windows.h`, `psapi.h` and `sys/locking.h` that the core
+    libraries' Windows bodies use (sections in
+    silva/fontes/systema_posix_windows.h; every row certified by
+    `./officina/auspex_posix.sh -textus <file>` on the Alienware;
+    values come from a `cl`-built program, never from documentation).
+    A new Windows name: add it there, add its row or its name to the
+    script's table, certify, and add the word parts to the glossary.
+    `winsock2.h`, `ws2tcpip.h`, `bcrypt.h` have no section. A nameless
+    struct member (`x.LowPart`) is not parsed: write `x.u.LowPart`.
+  - IS A LIBRARY BODY READY ON A HOST? `interpretare -sistentia
+    <via>` lowers the program and its closure, runs nothing, and
+    lists every baked-in halt by file, function and cause. Lowering
+    does NOT refuse an undeclared name or an absent header: it plants
+    a halt that fires when reached, so "it loads" proves nothing.
   - headers by bare name (M6 II.9): `interpretare` supplies headers
     by bare file name, first seen wins; it walks include/ first, then
     the tree in the host's directory order. cursor.c still walks the

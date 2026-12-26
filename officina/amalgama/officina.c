@@ -9560,8 +9560,10 @@ lectiones_mtempus_ns_windows (
     {
         redde (s64)ZEPHYRUM;
     }
-    tempus.LowPart   = attributa.ftLastWriteTime.dwLowDateTime;
-    tempus.HighPart  = attributa.ftLastWriteTime.dwHighDateTime;
+    /* membrum NOMINATUM 'u': structura sine nomine (forma Microsoft)
+     * C89 non est, et interpres eam non legit (M6 2b.2) */
+    tempus.u.LowPart   = attributa.ftLastWriteTime.dwLowDateTime;
+    tempus.u.HighPart  = attributa.ftLastWriteTime.dwHighDateTime;
     /* FILETIME: centena nanosecundorum ab anno 1601; epocha Unix
      * 11644473600 secundis posterior */
     epocha.QuadPart = (ULONGLONG)116444736 * (ULONGLONG)1000000000;

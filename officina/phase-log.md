@@ -8796,3 +8796,49 @@ RELATIO: done.
   (bibliothecae, sessio); both asserted the posix variant. Fixed in
   the tests, not by keeping the old variant.
 - No Win32 built-in was needed, as the plan expected.
+
+## 2026-12-26 - M6 2b.2: `windows.h` declared for the core
+
+INTENTIO: plan officina-m6-plan-2b.md Task 2 (decision B1): the
+Windows bodies of the core house libraries parse and lower on
+Windows, every declaration certified by `cl`; nothing is called yet.
+Header text agreed with Fran: one `windows.h` section plus `psapi.h`
+and `sys/locking.h`; network and random headers left undeclared; a
+library file that fails to lower refuses the program; the session's
+loader variant follows its host setting; tests first on every host.
+
+RELATIO: done. On the Alienware `probatio_piscina` interpreted now
+runs up to its first Win32 call (`decipula vocata:
+GetCurrentProcessId`); before, it stopped at `caput <windows.h> in
+hospite windows abest`.
+- The lexicon: three sections in silva/fontes/systema_posix_windows.h
+  (16 typedefs, 22 constants, 11 structures, 50 function
+  declarations in all). Values measured by a `cl`-built program, not
+  copied. Certifier: 205 rows and 63 declarations, certified; five
+  plants red.
+- A finding that changed the method: lowering does not refuse an
+  undeclared name, it bakes in a halt. My first test ("each core
+  header is accepted under host windows") was green BEFORE the
+  section existed, and a plant that removed a constant stayed green.
+  So: a census, `interpretare -sistentia`, and a layout test that
+  runs under the Windows form. The census on Windows found the last
+  three missing constants and the two nameless-struct uses.
+- Two house files changed for it (lib/credo.c, lib/lectiones.c):
+  `x.LowPart` became `x.u.LowPart`. The nameless struct member is a
+  Microsoft extension, not C89; silva does not parse it and was not
+  taught to.
+- The certifier had let a wrong parameter type through as a warning;
+  fixed (details in silva_lexicon_hospitis.worklog.md).
+- sessio: the loader's variant follows `cfg.hospes`, so a session
+  named "windows" loads `_windows.c` bodies on any machine.
+- Tests: probatio_officina_sessio "bibliothecae domus (hospes
+  windows)" (7 checks red against the old lexicon, on the Mac);
+  probatio_officina_forma_hospitis "capita windows" turned from "is
+  refused" into the layout check; probatio_officina_proles
+  "sistentia".
+- Census on Windows after the task, library files only: 0 halts in
+  credo.c, memoria_processus_windows.c, filum.c, via.c,
+  iter_directoria.c, lectiones.c. Still with halts there:
+  lib/processus_windows.c (55, Task 6) and the test files that
+  include `unistd.h`.
+- Not done: no Win32 function can be CALLED yet (Tasks 3 and 4).

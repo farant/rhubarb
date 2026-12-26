@@ -782,9 +782,50 @@ hic_manens constans character FONS_POSIX_SOLIUS[] =
     "#include <unistd.h>\n"
     "int main(void) { return 3; }\n";
 
+/* windows.h PARTE praebetur (M6 2b.2): formae Win32 sub forma
+ * hospitis Windows eaedem esse debent quas cl dat (mensae: programma
+ * sub cl 19.52 currens; auspex_posix.sh textum nostrum sub cl
+ * certificat - hic MACHINA NOSTRA eundem textum eodem modo ponit).
+ * Quodque assertum bitum suum addit; omnia = 1023. */
 hic_manens constans character FONS_WINDOWS_H[] =
     "#include <windows.h>\n"
-    "int main(void) { return 3; }\n";
+    "#include <psapi.h>\n"
+    "int main(void)\n"
+    "{\n"
+    "    WIN32_FIND_DATAA d;\n"
+    "    STARTUPINFOA s;\n"
+    "    PROCESS_INFORMATION p;\n"
+    "    JOBOBJECT_EXTENDED_LIMIT_INFORMATION j;\n"
+    "    PROCESS_MEMORY_COUNTERS m;\n"
+    "    ULARGE_INTEGER u;\n"
+    "    int r = 0;\n"
+    "    u.QuadPart = 0;\n"
+    "    u.u.HighPart = 1;\n"
+    "    if (sizeof(d) == 320\n"
+    "        && (char*)d.cFileName - (char*)&d == 44) { r += 1; }\n"
+    "    if (sizeof(s) == 104\n"
+    "        && (char*)&s.hStdError - (char*)&s == 96) { r += 2; }\n"
+    "    if (sizeof(p) == 24\n"
+    "        && (char*)&p.dwProcessId - (char*)&p == 16) { r += 4; }\n"
+    "    if (sizeof(j) == 144\n"
+    "        && (char*)&j.BasicLimitInformation.LimitFlags\n"
+    "            - (char*)&j == 16\n"
+    "        && (char*)&j.ProcessMemoryLimit - (char*)&j == 112)\n"
+    "    { r += 8; }\n"
+    "    if (sizeof(m) == 72\n"
+    "        && (char*)&m.PeakPagefileUsage - (char*)&m == 64)\n"
+    "    { r += 16; }\n"
+    "    if (sizeof(HANDLE) == 8 && sizeof(DWORD) == 4\n"
+    "        && sizeof(LONG) == 4 && sizeof(SIZE_T) == 8) { r += 32; }\n"
+    "    if ((u.QuadPart >> 32) == 1 && sizeof(u) == 8) { r += 64; }\n"
+    "    if (MAX_PATH == 260 && INFINITE == 4294967295UL\n"
+    "        && INVALID_FILE_ATTRIBUTES == 4294967295UL) { r += 128; }\n"
+    "    if (INVALID_HANDLE_VALUE == (HANDLE)(long long)-1\n"
+    "        && sizeof(WIN32_FILE_ATTRIBUTE_DATA) == 36) { r += 256; }\n"
+    "    if (_O_NOINHERIT == 128 && _LK_NBLCK == 2\n"
+    "        && FILE_ATTRIBUTE_REPARSE_POINT == 1024) { r += 512; }\n"
+    "    return r;\n"
+    "}\n";
 
 hic_manens constans character FONS_SOCKET[] =
     "#include <stdlib.h>\n"
@@ -862,10 +903,15 @@ _sectio_capita_windows (
     CREDO_VERUM (_continet(exitus.nuntius, "windows"));
     CREDO_VERUM (_continet(exitus.nuntius, "abest"));
 
-    /* windows.h: caput hospitis quod non praebetur */
+    /* windows.h: pars praebita (M6 2b.2) - formae ut sub cl */
     exitus = _cum_capitibus_currere(c, &lexicon, FONS_WINDOWS_H);
-    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_SISTERE);
-    CREDO_VERUM (_continet(exitus.nuntius, "<windows.h>"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    si (exitus.codex != 1023)
+    {
+        imprimere("  windows.h: codex %ld (1023 exspectatus)\n",
+            (long)exitus.codex);
+    }
+    CREDO_VERUM (exitus.codex == 1023);
 
     /* caput in titulo sectionis pluris; functio principalis alia
      * vocat - PRIMA functio attacta sistit */

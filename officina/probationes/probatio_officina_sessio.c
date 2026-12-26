@@ -1295,6 +1295,112 @@ _caput_solum_probare (
     sessio_destruere(s);
 }
 
+/* BIBLIOTHECAE DOMUS SUB HOSPITE WINDOWS (M6 2b.2), in omni hospite:
+ * sessio cum cfg.hospes "windows" variantem "windows" onerat et
+ * corpora Windows bibliothecarum nuclei DEMITTIT - quaeque
+ * '#include "x.h"' acceptatur. Ante declarationes windows.h corpus
+ * primum quod <windows.h> poscit demitti non poterat. Nihil hic
+ * VOCATUR (aedificata Win32 opus III et IV sunt): demissio sola. */
+interior vacuum
+_bibliothecas_windows_probare (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+    SessioConfiguratio  cfg;
+                Sessio* s;
+         SessioRelatum  r;
+                   s32  k;
+                   s32  d;
+    constans character* constans capita[] = {
+        "#include \"piscina.h\"",
+        "#include \"chorda.h\"",
+        "#include \"memoria_processus.h\"",
+        "#include \"credo.h\"",
+        "#include \"lectiones.h\"",
+        "#include \"via.h\"",
+        "#include \"filum.h\"",
+        "#include \"iter_directoria.h\""
+    };
+
+    CREDO_VERUM(silva_c89_formam_hospitis_ponere("windows"));
+    CREDO_VERUM(machinula_tabulam_hospitis_ponere("windows"));
+    per (k = ZEPHYRUM; k < (s32)(magnitudo(capita)
+        / magnitudo(capita[0]));
+         k++)
+    {
+        _configurationem_parare(&cfg);
+        cfg.sine_capitibus  = FALSUM;
+        cfg.cum_posix       = VERUM;
+        cfg.hospes          = "windows";
+        s                   = sessio_creare(piscina, &cfg);
+        CREDO_NON_NIHIL(s);
+        si (s == NIHIL)
+        {
+            perge;
+        }
+        r = sessio_turnum_offerre(s, _ch(capita[k], piscina));
+        si (r.verdictum != SESSIO_ACCEPTUM)
+        {
+            imprimere("  %s:\n", capita[k]);
+            per (d = ZEPHYRUM; d < r.diagnostica_numerus
+                && d < VIII; d++)
+            {
+                imprimere("    %.*s\n",
+                    (integer)r.diagnostica[d].nuntius.mensura,
+                    (constans character*)
+                        r.diagnostica[d].nuntius.datum);
+            }
+        }
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        sessio_destruere(s);
+    }
+    /* acceptatio sola nihil probat: plagula quae caput ABSENS
+     * includit ut stipula demittitur (functio quaeque in introitu
+     * sistit). Ergo (I) formae certificatae sub cl: HANDLE VIII,
+     * WIN32_FIND_DATAA CCCXX; (II) functio PURA plagulae quae
+     * <windows.h> includit (lib/via.c) revera currit */
+    _configurationem_parare(&cfg);
+    cfg.sine_capitibus  = FALSUM;
+    cfg.cum_posix       = VERUM;
+    cfg.hospes          = "windows";
+    s                   = sessio_creare(piscina, &cfg);
+    CREDO_NON_NIHIL(s);
+    si (s != NIHIL)
+    {
+        r = sessio_turnum_offerre(s, _ch("#include <windows.h>",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch("sizeof(HANDLE);", piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        CREDO_VERUM(r.valor == (s64)VIII);
+        r = sessio_turnum_offerre(s, _ch("sizeof(WIN32_FIND_DATAA);",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        CREDO_VERUM(r.valor == (s64)CCCXX);
+        r = sessio_turnum_offerre(s, _ch("#include \"via.h\"",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch(
+            "Piscina* pp = piscina_generare_dynamicum(\"w\", 4096);",
+            piscina));
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        r = sessio_turnum_offerre(s, _ch(
+            "via_est_absoluta(chorda_ex_literis(\"/abc\", pp));",
+            piscina));
+        si (r.verdictum != SESSIO_ACCEPTUM)
+        {
+            imprimere("  via_est_absoluta: %.*s\n",
+                (integer)r.halitus_nuntius.mensura,
+                (constans character*)r.halitus_nuntius.datum);
+        }
+        CREDO_AEQUALIS_I32((i32)r.verdictum, (i32)SESSIO_ACCEPTUM);
+        CREDO_VERUM(r.valor == (s64)I);
+        sessio_destruere(s);
+    }
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+    (vacuum)silva_c89_formam_hospitis_ponere(NIHIL);
+}
+
 /* M6 II.7b: caput quod lexicon hospitis 'abest' dicit in sessione
  * NOMINE recusatur. cfg.hospes "windows" (forma et tabula
  * aedificatorum item fixae), ergo in OMNI hospite probatur; sine
@@ -1418,6 +1524,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
 #endif
     { "caput solum", _caput_solum_probare, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "bibliothecae domus (hospes windows)",
+      _bibliothecas_windows_probare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "capita absentia (hospes windows)", _capita_absentia_probare,
         NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

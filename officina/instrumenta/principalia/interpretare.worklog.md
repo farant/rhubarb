@@ -201,3 +201,34 @@ lectiones), which is why no credo suite can run on Windows before
 Consequence: on the Mac and Ubuntu `interpretare -cursus` on a
 house suite now runs it. The II.9 table for the Mac (596 traps at
 the first library call) describes the tool before this change.
+
+## 2026-12-26 - M6 2b.2: `-sistentia`, and a library file that will not lower
+
+`interpretare -sistentia <via>` lowers the program and its closure,
+runs nothing, and prints every `sistere` instruction in the lowered
+world: `[sistere] <file> <function>: <cause>`, then
+`<via> SISTENTIA <n> in <m> plagulis`. Why it exists: lowering does
+not refuse an undeclared identifier, an access into an incomplete
+structure or a form it does not support; it plants a halt that fires
+only when that line is reached. A file can "load" and be full of
+them. This is the instrument that says whether a library body is
+really ready on a host. A file that includes a header the host lacks
+shows up as one `caput <x.h> in hospite ... abest` per function.
+
+No line numbers: the instruction's `origo` points into the parse
+tree, and the trees are destroyed after lowering. A first version
+that walked `origo` crashed on Windows (exit 139) and happened not
+to on the Mac, where the test world had no halts.
+
+Also: a closure member that fails to lower now refuses the program
+(`ONUS RECUSATUM (bibliotheca demitti nequit: lib/x.c)`). Before, the
+file was skipped without a word and its functions were traps later.
+No automated test: the resolver only knows the repository's own
+roots, so a fixture library that fails to parse cannot be reached.
+Checked by hand with a syntax error planted at the end of
+lib/chorda_aedificator.c (refused by name; restored, and its
+timestamp put back so libradix.a is not seen as stale).
+
+Test: probatio_officina_proles "sistentia" (a clean closure gives 0
+in 4 files and runs nothing; a program returning an undeclared
+constant gives 1, naming `main` and the cause).

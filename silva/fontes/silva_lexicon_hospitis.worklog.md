@@ -200,3 +200,75 @@ build on Windows yet.
 **Tests.** probatio_silva_lexicon_hospitis: sections "propria" and
 "reale windows", and the changed rule assertions; red first against
 the old composer (four sections failed).
+
+## 2026-12-26 - M6 2b.2: `windows.h` declared for the core libraries
+
+systema_posix_windows.h: the `windows.h` section is no longer
+`abest`. It holds the PART of the header that the Windows bodies of
+the core house libraries use (credo.c + credo_windows.h, filum.c,
+via.c, iter_directoria.c, lectiones.c, memoria_processus_windows.c):
+16 typedefs, 22 constants, 11 structures and two enums, 33 function
+declarations. Two more host-own sections: `sys/locking.h` (which also
+carries the Microsoft runtime's underscore names: `_open`, `_write`,
+`_locking`, `_O_*`, `_S_I*`, 16 functions) and `psapi.h`
+(`PROCESS_MEMORY_COUNTERS`, `GetProcessMemoryInfo`).
+
+Not declared, on purpose: `winsock2.h`, `ws2tcpip.h`, `bcrypt.h`.
+They have NO section, so they are neither refused as absent nor
+answered. lib/systema_windows.h includes them and every core file
+includes that header, so marking them absent would refuse the whole
+core. A file that uses one of their names gets a baked-in halt
+(below) or a trap at the call.
+
+How the list was found. Reading the sources gave a first list.
+The lowering does NOT refuse an undeclared constant or a member of
+an undeclared structure: it emits a `sistere` instruction that only
+fires when reached, so "the file lowers" proves nothing. The new
+census `interpretare -sistentia <via>` (worklog beside
+interpretare.c) lists those instructions per file and function. On
+Windows it named six functions; the missing names were
+`_O_NOINHERIT`, `_S_IEXEC`, `EACCES`, and the two uses of a nameless
+struct (next paragraph). After that: zero halts in every core file
+for the closures of probatio_piscina and probatio_via there.
+
+Nameless struct. Microsoft declares `ULARGE_INTEGER` with a struct
+member that has no name, so `x.LowPart` works under `cl`. That is
+not C89 and silva does not parse it (`[parsura fracta]` on a
+five-line probe). Not taught to silva: our text declares only the
+NAMED member `u`, which the real header also has, and the two house
+uses now say `x.u.LowPart` (lib/credo.c `_credo_ms_nunc`,
+lib/lectiones.c `lectiones_mtempus_ns_windows`). Compiles under `cl`
+as before.
+
+Measured, not copied. Sizes, offsets and constant values come from a
+program compiled by `cl` 19.52 on the Alienware that prints them
+(161 rows); the rows went into officina/auspex_posix.sh as they were
+printed. The certifier's Windows branch now has 205 table rows and
+63 declarations checked against the real headers; new row kinds `P`
+(field of a typedef-named structure) and `E` (an expression that
+must be true, for `INVALID_HANDLE_VALUE`).
+
+A weakness found in the certifier, older than this task: under `cl`
+in C a redeclaration whose PARAMETER type differs is only warning
+C4028, and the script looked for `error C` alone. A plant that
+changed `DWORD` to `int` in `WaitForSingleObject` passed. Now
+`-we4028 -we4029 -we4030 -we4031`. Five plants on the Alienware, all
+red: array length in `WIN32_FIND_DATAA`, a constant value, a
+parameter type, a pointer level, a return type. The stage 2
+declarations pass under the stricter flags too.
+
+Our machine against `cl`. The certifier compiles OUR text under
+`cl`; it does not show that silva lays the same text out the same
+way. probatio_officina_forma_hospitis "capita windows" now runs a
+program under the Windows form, on every host, that checks sizes and
+offsets of five structures and ten constants against the measured
+values (exit code 1023).
+
+Consequence: these names (`TRUE`, `FALSE`, `MAX_PATH`, `HANDLE`,
+`BOOL`, ...) are visible to every interpreted program on Windows,
+because the lexicon is one text read before the program. The 21
+programs of the comparison list still match native there. A script
+that defines one of them itself was not tried.
+
+Word lint: 64 parts of Windows names entered in the glossary as
+tolerated foreign words.
