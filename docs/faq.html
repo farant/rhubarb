@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2075 questions in 487 units · quomodo 1099 · quid 301 · possumne 386 · cur 289</p>
+<p class="nota">2080 questions in 488 units · quomodo 1102 · quid 301 · possumne 386 · cur 291</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -442,6 +442,7 @@
 <li><a href="#stml">stml</a> <span class="nota">14</span></li>
 <li><a href="#stml_html">stml_html</a> <span class="nota">3</span></li>
 <li><a href="#stml_macros">stml_macros</a> <span class="nota">13</span></li>
+<li><a href="#strata">strata</a> <span class="nota">5</span></li>
 <li><a href="#surdus">surdus</a> <span class="nota">2</span></li>
 <li><a href="#syllabae_latinae">syllabae_latinae</a> <span class="nota">3</span></li>
 <li><a href="#symbola">symbola</a> <span class="nota">4</span></li>
@@ -6213,6 +6214,21 @@
 <div class="responsum">Read tabula_expansionum, a Xar of StmlExpansioNota in splice order. nodus is the first node the call spliced (NIHIL if the body produced nothing), vocatio is the call node in the ORIGINAL tree (keep that tree alive while you use it), fragmentum_id is the interned id and stratum the 1-based nesting depth. PER voca=&quot;#@f&quot; adds one entry per row. Calls inside block arguments are recorded before the call that receives them, and their nodus points into the argument's stored subtree, not into radix_expansa: that subtree is cloned at each place it is spliced, so look such a node up through the receiving call's entry instead.<br><span class="nota">symbolum <code>StmlExpansioNota</code> <code>stml_expandere</code></span></div></li>
 <li id="stml_macros-13"><span class="status">possumne</span>can I get a printable name for the vitium in a failed StmlExpansioResultus?
 <div class="responsum">Not from the library: there is no public name function, only the enum (I to XXXI for expansion, MIXTA and MEMORIA for distribution), each value with its comment in the header. tools/stml.c keeps a private switch (_vitium_expansionis_titulus) that prints the name with linea, fragmentum and loculus; copy it, and keep it in step when a vitium is added.<br><span class="nota">symbolum <code>StmlExpansioVitium</code> <code>StmlDistributioVitium</code> · via <a href="../tools/stml.c"><code>tools/stml.c</code></a> <a href="../include/stml_macros.h"><code>include/stml_macros.h</code></a></span></div></li>
+</ol>
+
+<h2 id="strata">strata</h2>
+<p class="nota"><a href="../include/strata.h"><code>include/strata.h</code></a> · <a href="../lib/strata.interrogationes.stml"><code>lib/strata.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="strata-1"><span class="status">quomodo</span>how do I check that the engine modules respect their layers?
+<div class="responsum">Run ./tools/strata.sh (Mac, Linux, or Git Bash on Windows). It builds bin/strata when needed, reads the real #include lines and prints file, line, both modules and both layers for every violation. Exit 0 is clean, 1 is violations, 2 means nothing was judged.<br><span class="nota">symbolum <code>strata_iudicare</code></span></div></li>
+<li id="strata-2"><span class="status">quomodo</span>I added a new engine module and the layer check says non-declaratus. What now?
+<div class="responsum">Give the module a place in strata.stml: add its name to the moduli list of a family, in the lowest layer whose modules may use everything it includes. A general library goes in the layer systema.<br><span class="nota">symbolum <code>STRATA_NON_DECLARATUS</code> · via <a href="../strata.stml"><code>strata.stml</code></a></span></div></li>
+<li id="strata-3"><span class="status">quomodo</span>how do I let one kit use another kit?
+<div class="responsum">In the layer supellex every family names the other families it includes in utitur=&quot;...&quot;. A name there that no include uses is an error too.<br><span class="nota">symbolum <code>STRATA_USUS_NON_DECLARATUS</code></span></div></li>
+<li id="strata-4"><span class="status">cur</span>why does the layer check fail after I removed a bad include?
+<div class="responsum">The pair had an exceptio line in strata.stml and nothing matches it any more. Delete the line: the list of known debts can only shrink.<br><span class="nota">symbolum <code>STRATA_EXCEPTIO_VANA</code></span></div></li>
+<li id="strata-5"><span class="status">cur</span>why does it not read includes through silva like aedilis does?
+<div class="responsum">aedilis follows the #ifdef branches of the machine it runs on, and asks clang about .m files. The layer check must see the Windows, Mac and POSIX branches on every machine, so it scans the text and only skips comments and strings. An include under #if 0 counts too.<br><span class="nota">symbolum <code>strata_inclusiones_legere</code></span></div></li>
 </ol>
 
 <h2 id="surdus">surdus</h2>

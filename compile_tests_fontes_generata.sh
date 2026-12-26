@@ -503,6 +503,7 @@ declare -a SOURCE_FILES=(
     "lib/stml.c"
     "lib/stml_html.c"
     "lib/stml_macros.c"
+    "lib/strata.c"
     "lib/superficies.c"
     "lib/surdus.c"
     "lib/syllabae_latinae.c"
