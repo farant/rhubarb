@@ -381,6 +381,7 @@ declare -a SOURCE_FILES=(
     "lib/partitio.c"
     "lib/partitio_aestimatio.c"
     "lib/partitura.c"
+    "lib/passus_fixus.c"
     "lib/pecunia.c"
     "lib/pecunia_monetae.c"
     "lib/pensa.c"
