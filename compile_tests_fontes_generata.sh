@@ -67,6 +67,8 @@ declare -a SOURCE_FILES=(
     "lib/biblia.c"
     "lib/biblia_dr.c"
     "lib/biblia_visus.c"
+    "lib/bibliotheca_rerum.c"
+    "lib/bibliotheca_rerum_index.c"
     "lib/blake2b.c"
     "lib/calendario_visus.c"
     "lib/calendarium_liturgicum.c"
