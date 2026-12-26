@@ -285,9 +285,12 @@ When narrowing scope: name the deferred use case and the path back.
     `bibliothecae_variantem_ponere` pins one for a test). A closure
     that cannot load = `ONUS RECUSATUM (<causa>)`. `-plagulae a,b`
     still names lib/ files by hand and skips the resolver. On
-    Windows only libraries with no system call run so far (piscina,
-    chorda); a Win32 call is a trap by name until its built-in
-    exists (plan project-specs/officina-m6-plan-2b.md).
+    Windows the libraries with no system call run (piscina, chorda)
+    and, since M6 2b.3, filum, via, iter_directoria and lectiones
+    from their own Windows bodies; any other Win32 call is a trap by
+    name until its built-in exists (plan
+    project-specs/officina-m6-plan-2b.md). House TESTS do not run
+    there yet: credo's first Win32 call stops them (Task 4).
   - `windows.h` on Windows (M6 2b.2): the lexicon declares the PART
     of `windows.h`, `psapi.h` and `sys/locking.h` that the core
     libraries' Windows bodies use (sections in
@@ -298,6 +301,16 @@ When narrowing scope: name the deferred use case and the path back.
     script's table, certify, and add the word parts to the glossary.
     `winsock2.h`, `ws2tcpip.h`, `bcrypt.h` have no section. A nameless
     struct member (`x.LowPart`) is not parsed: write `x.u.LowPart`.
+  - A WINDOWS-ONLY BUILT-IN (M6 2b.3): the row stands on every host,
+    the name goes into `NOMINA_WINDOWS_SOLA` (machinula) and into
+    PROPRIA_WINDOWS (probatio_officina_forma_hospitis) and into
+    PROBATA_WINDOWS or SINE_WINDOWS (probatio_officina_monstratores).
+    Glue order: session refusal, pointer checks, then the host call
+    under `#ifdef _WIN32` with `_error_retro(m)` straight after it;
+    off Windows `_hospes_alienus`. `GetLastError` answers the saved
+    value. Declaration first in systema_posix_windows.h, certified
+    with `cl`. Windows-only tests of the real call go in the section
+    "aedificata windows" under `#ifdef _WIN32`.
   - IS A LIBRARY BODY READY ON A HOST? `interpretare -sistentia
     <via>` lowers the program and its closure, runs nothing, and
     lists every baked-in halt by file, function and cause. Lowering

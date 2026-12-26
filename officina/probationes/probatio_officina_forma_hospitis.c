@@ -398,8 +398,24 @@ hic_manens constans character* constans PROPINQUA_WINDOWS[] = {
     ((s32)(magnitudo(PROPINQUA_WINDOWS) \
         / magnitudo(PROPINQUA_WINDOWS[0])))
 
+/* XXII nomina Windows sola (M6 2b.3: plagulae et viae): bibliotheca C
+ * Microsoft (sub linea) et Win32. In tabula "windows" ADSUNT, in
+ * tabula POSIX celantur. */
+hic_manens constans character* constans PROPRIA_WINDOWS[] = {
+    "_open", "_close", "_write", "_lseek", "_commit", "_locking",
+    "_chmod", "_mkdir", "_rmdir", "_getcwd", "FindFirstFileA",
+    "FindNextFileA", "FindClose", "GetFileAttributesA",
+    "GetFileAttributesExA", "GetFullPathNameA", "DeleteFileA",
+    "MoveFileExA", "RemoveDirectoryA", "SetFileAttributesA",
+    "GetLastError", "Sleep"
+};
+#define PROPRIA_NUMERUS \
+    ((s32)(magnitudo(PROPRIA_WINDOWS) \
+        / magnitudo(PROPRIA_WINDOWS[0])))
+
 #define TABULA_PLENA_POSIX    119
-#define TABULA_PLENA_WINDOWS  (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS)
+#define TABULA_PLENA_WINDOWS \
+    (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS + PROPRIA_NUMERUS)
 
 /* nomina quae tabula NUNC solvit (omnis linea titulum habet et per
  * titulum suum invenitur, nisi hospes positus eam celat) */
@@ -451,6 +467,17 @@ _tabulam_windows_probare (vacuum)
         }
         CREDO_VERUM (machinula_aedificatum_quaerere(
             _ch(PROPINQUA_WINDOWS[k])) >= ZEPHYRUM);
+    }
+    per (k = ZEPHYRUM; k < PROPRIA_NUMERUS; k++)
+    {
+        si (machinula_aedificatum_quaerere(_ch(PROPRIA_WINDOWS[k]))
+            < ZEPHYRUM)
+        {
+            imprimere("  ABEST nomen Windows: %s\n",
+                PROPRIA_WINDOWS[k]);
+        }
+        CREDO_VERUM (machinula_aedificatum_quaerere(
+            _ch(PROPRIA_WINDOWS[k])) >= ZEPHYRUM);
     }
     CREDO_VERUM (machinula_aedificatum_quaerere(_ch("malloc"))
         >= ZEPHYRUM);
@@ -538,6 +565,16 @@ _sectio_tabula (
     alioquin
     {
         CREDO_AEQUALIS_S32 (_tabulam_numerare(), TABULA_PLENA_POSIX);
+        {
+            s32 k;
+
+            /* nomina Windows sola in tabula POSIX celantur */
+            per (k = ZEPHYRUM; k < PROPRIA_NUMERUS; k++)
+            {
+                CREDO_VERUM (machinula_aedificatum_quaerere(
+                    _ch(PROPRIA_WINDOWS[k])) < ZEPHYRUM);
+            }
+        }
         exitus = _programma_currere(c, FONS_FORK_TENET);
         CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
         CREDO_VERUM (exitus.codex == 41);
@@ -675,10 +712,11 @@ _lexicon_windows_parare (
 /* programma cum capitibus contra lexicon Windows: demittere, nectere,
  * currere */
 interior MachinulaExitus
-_cum_capitibus_currere (
+_cum_capitibus_et_vexillis_currere (
            CredoContextus* c,
     constans LexiconWindows* lexicon,
-       constans character* fons)
+       constans character* fons,
+                      i32  vexilla)
 {
        SilvaPiscina* piscina_silvae = (SilvaPiscina*)c->datum;
       SilvaOraculum* oraculum;
@@ -738,10 +776,21 @@ _cum_capitibus_currere (
     CREDO_NON_NIHIL (machinula);
     si (machinula != NIHIL)
     {
+        machinula_recusationes_ponere(machinula, vexilla);
         exitus = machinula_currere(machinula, _ch("main"));
     }
     regio_destruere(regio);
     redde exitus;
+}
+
+interior MachinulaExitus
+_cum_capitibus_currere (
+             CredoContextus* c,
+    constans LexiconWindows* lexicon,
+         constans character* fons)
+{
+    redde _cum_capitibus_et_vexillis_currere(c, lexicon, fons,
+        ZEPHYRUM);
 }
 
 /* valores et formae Windows ex capitibus: struct stat XLVIII octeti,
@@ -950,6 +999,870 @@ _sectio_capita_windows (
 }
 
 
+/* ==================================================
+ * M6 2b.3: aedificata Windows pro plagulis et viis
+ * ================================================== */
+
+/* monstrator fictus (8): quodque aedificatum VITIO memoriae sistit,
+ * ante vocationem hospitis - ergo in omni hospite probatur */
+hic_manens constans character* constans FONTES_MONSTRATORIS_MALI[] = {
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FindFirstFileA((const char*)8, &d);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FindFirstFileA(\".\", (WIN32_FIND_DATAA*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FindNextFileA((HANDLE)0, (WIN32_FIND_DATAA*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFileAttributesA((const char*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFileAttributesExA((const char*)8, 0, &ad);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFileAttributesExA(\".\", 0, (void*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFullPathNameA((const char*)8, 64, alveus, &pars);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFullPathNameA(\".\", 64, (char*)8, &pars);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFullPathNameA(\".\", 64, alveus, (char**)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    DeleteFileA((const char*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    MoveFileExA((const char*)8, \"b\", 0);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    MoveFileExA(\"a\", (const char*)8, 0);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    RemoveDirectoryA((const char*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    SetFileAttributesA((const char*)8, 0);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _getcwd((char*)8, 64);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _open((const char*)8, 0);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _write(1, (const void*)8, 4);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _chmod((const char*)8, 0);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _mkdir((const char*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _rmdir((const char*)8);\n"
+    "    return 0;\n"
+    "}\n"
+};
+#define MALI_NUMERUS \
+    ((s32)(magnitudo(FONTES_MONSTRATORIS_MALI) \
+        / magnitudo(FONTES_MONSTRATORIS_MALI[0])))
+
+nomen structura {
+    constans character* titulus;
+    constans character* fons;
+} FonsNominatus;
+
+/* sessio (MACHINULA_RECUSARE_SCRIPTURAS): scripturae NOMINE
+ * recusantur */
+hic_manens constans FonsNominatus FONTES_SESSIONIS[] = {
+    { "DeleteFileA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    DeleteFileA(\"abest_omnino\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "MoveFileExA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    MoveFileExA(\"abest_a\", \"abest_b\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "RemoveDirectoryA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    RemoveDirectoryA(\"abest_omnino\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "SetFileAttributesA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    SetFileAttributesA(\"abest_omnino\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "chmod",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _chmod(\"abest_omnino\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "mkdir",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _mkdir(\"abest_omnino\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "rmdir",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _rmdir(\"abest_omnino\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_commit",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _commit(77);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_locking",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _locking(77, _LK_UNLCK, 1L);\n"
+    "    return 0;\n"
+    "}\n" }
+};
+#define SESSIONIS_NUMERUS \
+    ((s32)(magnitudo(FONTES_SESSIONIS) \
+        / magnitudo(FONTES_SESSIONIS[0])))
+
+#ifndef _WIN32
+/* extra Windows: vocatio recta NOMINE sistit (hospes eam non habet) */
+hic_manens constans FonsNominatus FONTES_HOSPITIS_ALIENI[] = {
+    { "FindFirstFileA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FindFirstFileA(\"*\", &d);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetFileAttributesA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFileAttributesA(\".\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetFileAttributesExA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFileAttributesExA(\".\", 0, &ad);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetFullPathNameA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetFullPathNameA(\".\", 64, alveus, &pars);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "DeleteFileA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    DeleteFileA(\"abest_omnino\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "MoveFileExA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    MoveFileExA(\"abest_a\", \"abest_b\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "RemoveDirectoryA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    RemoveDirectoryA(\"abest_omnino\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "SetFileAttributesA",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    SetFileAttributesA(\"abest_omnino\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "Sleep",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    Sleep(1);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_lseek",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _lseek(77, 0L, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_commit",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _commit(77);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_locking",
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _locking(77, _LK_UNLCK, 1L);\n"
+    "    return 0;\n"
+    "}\n" }
+};
+#define ALIENI_NUMERUS \
+    ((s32)(magnitudo(FONTES_HOSPITIS_ALIENI) \
+        / magnitudo(FONTES_HOSPITIS_ALIENI[0])))
+#endif
+
+/* ansa quam machinula non dedit: NOMINE recusatur */
+hic_manens constans character FONS_ANSA_IGNOTA_PROXIMA[] =
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FindNextFileA((HANDLE)12345, &d);\n"
+    "    return 0;\n"
+    "}\n";
+hic_manens constans character FONS_ANSA_IGNOTA_CLAUSA[] =
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FindClose((HANDLE)12345);\n"
+    "    return 0;\n"
+    "}\n";
+/* GetLastError: valor SERVATUS machinulae, initio zephyrum */
+hic_manens constans character FONS_ERROR_INITIALIS[] =
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    if (GetLastError() == 0) { return 41; }\n"
+    "    return 0;\n"
+    "}\n";
+
+#ifdef _WIN32
+/* circuitus VERUS per vocationes interpretatas: creare, scribere,
+ * quaerere, attributa, renominare, delere. Numeri: SEEK_END 2,
+ * ERROR_FILE_NOT_FOUND 2, ERROR_NO_MORE_FILES 18. */
+hic_manens constans character FONS_CIRCUITUS_WIN32[] =
+    "#include <windows.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "static const char* AREA = \"%s\";\n"
+    "static void via(char* v, const char* cauda) {\n"
+    "    strcpy(v, AREA); strcat(v, cauda);\n"
+    "}\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    HANDLE h; DWORD at; int f; int n = 0;\n"
+    "    char dir[700]; char dir2[700];\n"
+    "    char unus[700]; char duo[700];\n"
+    "    char abest[700]; char stella[700]; char plena[900];\n"
+    "    char cwd[900]; char* pars = 0;\n"
+    "    via(dir, \"/dir_w\"); via(dir2, \"/dir_w2\");\n"
+    "    via(unus, \"/dir_w/unus.txt\");\n"
+    "    via(duo, \"/dir_w/duo.txt\");\n"
+    "    via(abest, \"/dir_w/abest.txt\"); via(stella, \"/dir_w/*\");\n"
+    "    if (_mkdir(dir) != 0) { return 1; }\n"
+    "    f = _open(unus, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY,\n"
+    "        _S_IREAD | _S_IWRITE);\n"
+    "    if (f < 0) { return 2; }\n"
+    "    if (_write(f, \"salve munde\\n\", 12) != 12) { return 3; }\n"
+    "    if (_lseek(f, 0L, 2) != 12L) { return 4; }\n"
+    "    if (_lseek(f, 0L, 0) != 0L) { return 5; }\n"
+    "    if (_locking(f, _LK_NBLCK, 12L) != 0) { return 6; }\n"
+    "    if (_lseek(f, 0L, 0) != 0L) { return 5; }\n"
+    "    if (_locking(f, _LK_UNLCK, 12L) != 0) { return 7; }\n"
+    "    if (_commit(f) != 0) { return 8; }\n"
+    "    if (_close(f) != 0) { return 9; }\n"
+    "    at = GetFileAttributesA(unus);\n"
+    "    if (at == INVALID_FILE_ATTRIBUTES) { return 10; }\n"
+    "    if (at & FILE_ATTRIBUTE_DIRECTORY) { return 11; }\n"
+    "    if (!(GetFileAttributesA(dir) & FILE_ATTRIBUTE_DIRECTORY))\n"
+    "        { return 12; }\n"
+    "    if (!GetFileAttributesExA(unus, GetFileExInfoStandard, &ad))\n"
+    "        { return 13; }\n"
+    "    if (ad.nFileSizeLow != 12 || ad.nFileSizeHigh != 0)\n"
+    "        { return 14; }\n"
+    "    if (GetFileAttributesA(abest) != INVALID_FILE_ATTRIBUTES)\n"
+    "        { return 15; }\n"
+    "    if (GetLastError() != 2) { return 16; }\n"
+    "    h = FindFirstFileA(stella, &d);\n"
+    "    if (h == INVALID_HANDLE_VALUE) { return 17; }\n"
+    "    do {\n"
+    "        if (strcmp(d.cFileName, \"unus.txt\") == 0) {\n"
+    "            n++;\n"
+    "            if (d.nFileSizeLow != 12) { return 18; }\n"
+    "        }\n"
+    "    } while (FindNextFileA(h, &d));\n"
+    "    if (GetLastError() != 18) { return 19; }\n"
+    "    if (!FindClose(h)) { return 20; }\n"
+    "    if (n != 1) { return 21; }\n"
+    "    if (GetFullPathNameA(unus, 900, plena, &pars) == 0)\n"
+    "        { return 22; }\n"
+    "    if (pars == 0 || strcmp(pars, \"unus.txt\") != 0)\n"
+    "        { return 23; }\n"
+    "    if (!MoveFileExA(unus, duo, MOVEFILE_REPLACE_EXISTING))\n"
+    "        { return 24; }\n"
+    "    if (!SetFileAttributesA(duo, FILE_ATTRIBUTE_READONLY))\n"
+    "        { return 25; }\n"
+    "    if (!(GetFileAttributesA(duo) & FILE_ATTRIBUTE_READONLY))\n"
+    "        { return 26; }\n"
+    "    if (_chmod(duo, _S_IREAD | _S_IWRITE) != 0) { return 27; }\n"
+    "    if (!DeleteFileA(duo)) { return 28; }\n"
+    "    if (_mkdir(dir2) != 0) { return 29; }\n"
+    "    if (_rmdir(dir2) != 0) { return 30; }\n"
+    "    if (!RemoveDirectoryA(dir)) { return 31; }\n"
+    "    if (GetFileAttributesA(dir) != INVALID_FILE_ATTRIBUTES)\n"
+    "        { return 32; }\n"
+    "    if (_getcwd(cwd, 900) == 0) { return 33; }\n"
+    "    if (strlen(cwd) == 0) { return 34; }\n"
+    "    Sleep(1);\n"
+    "    return 99;\n"
+    "}\n";
+#endif
+
+interior vacuum
+_sectio_aedificata_windows (
+    CredoContextus* c)
+{
+     LexiconWindows lexicon;
+    MachinulaExitus exitus;
+                s32 k;
+
+    CREDO_VERUM (silva_c89_formam_hospitis_ponere("windows"));
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere("windows"));
+    si (!_lexicon_windows_parare(c, &lexicon))
+    {
+        (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+        demissio_capita_absentia_ponere(NIHIL, NIHIL);
+        redde;
+    }
+
+    per (k = ZEPHYRUM; k < MALI_NUMERUS; k++)
+    {
+        exitus = _cum_capitibus_currere(c, &lexicon,
+            FONTES_MONSTRATORIS_MALI[k]);
+        si (   exitus.genus != MACHINULA_VITIUM
+            || !_continet(exitus.nuntius, "memoria"))
+        {
+            imprimere("  monstrator malus %d: genus %d\n", (int)k,
+                (int)exitus.genus);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+        CREDO_VERUM (_continet(exitus.nuntius, "memoria"));
+    }
+
+    per (k = ZEPHYRUM; k < SESSIONIS_NUMERUS; k++)
+    {
+        exitus = _cum_capitibus_et_vexillis_currere(c, &lexicon,
+            FONTES_SESSIONIS[k].fons, MACHINULA_RECUSARE_SCRIPTURAS);
+        si (exitus.genus != MACHINULA_RECUSATIO)
+        {
+            imprimere("  sessio %s: genus %d\n",
+                FONTES_SESSIONIS[k].titulus, (int)exitus.genus);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+        CREDO_VERUM (_continet(exitus.nuntius,
+            FONTES_SESSIONIS[k].titulus));
+        CREDO_VERUM (_continet(exitus.nuntius,
+            "in sessione recusatum"));
+    }
+
+    exitus = _cum_capitibus_currere(c, &lexicon,
+        FONS_ANSA_IGNOTA_PROXIMA);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (_continet(exitus.nuntius, "FindNextFileA"));
+    exitus = _cum_capitibus_currere(c, &lexicon,
+        FONS_ANSA_IGNOTA_CLAUSA);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (_continet(exitus.nuntius, "FindClose"));
+
+    exitus = _cum_capitibus_currere(c, &lexicon, FONS_ERROR_INITIALIS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == 41);
+
+#ifndef _WIN32
+    per (k = ZEPHYRUM; k < ALIENI_NUMERUS; k++)
+    {
+        exitus = _cum_capitibus_currere(c, &lexicon,
+            FONTES_HOSPITIS_ALIENI[k].fons);
+        si (exitus.genus != MACHINULA_RECUSATIO)
+        {
+            imprimere("  hospes alienus %s: genus %d\n",
+                FONTES_HOSPITIS_ALIENI[k].titulus, (int)exitus.genus);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+        CREDO_VERUM (_continet(exitus.nuntius,
+            FONTES_HOSPITIS_ALIENI[k].titulus));
+        CREDO_VERUM (_continet(exitus.nuntius, "in hoc hospite abest"));
+    }
+#else
+    {
+        constans character* area = credo_area(c);
+                 character  fons[8192];
+
+        CREDO_NON_NIHIL (area);
+        si (area != NIHIL && strlen(area) < 400)
+        {
+            sprintf(fons, FONS_CIRCUITUS_WIN32, area);
+            exitus = _cum_capitibus_currere(c, &lexicon, fons);
+            CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+            si (exitus.codex != 99)
+            {
+                imprimere("  circuitus win32: codex %ld\n",
+                    (long)exitus.codex);
+            }
+            CREDO_VERUM (exitus.codex == 99);
+        }
+    }
+#endif
+
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+}
+
+
 /* M6 II.7b: via PRAEPARATORIS (sessio, vindex_onerator).
  * Praeparator lexicon hospitis ipse componit; ante hoc opus index
  * capitum absentium per eam viam non ponebatur, ergo '#include
@@ -1030,6 +1943,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tabula aedificatorum", _sectio_tabula, _silvam_parare,
       _silvam_purgare, NIHIL, NIHIL },
     { "capita windows", _sectio_capita_windows, _silvam_parare,
+      _silvam_purgare, NIHIL, NIHIL },
+    { "aedificata windows", _sectio_aedificata_windows, _silvam_parare,
       _silvam_purgare, NIHIL, NIHIL },
     { "capita per praeparatorem", _sectio_praeparator_capita,
       _silvam_parare, _silvam_purgare, NIHIL, NIHIL },

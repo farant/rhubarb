@@ -1031,3 +1031,33 @@ in fixa/machinula/pura_altera.medulla (red first), table 112 -> 119.
   program sees the sequence its native build sees on that host.
 - acos carries its pure pointer (native backend can call it); the
   others are NIHIL like their neighbours.
+
+## 2026-12-26 - M6 2b.3: 22 Windows-only built-ins (files and paths)
+
+- Rows for Windows-only names stand on every host; only the host call
+  is under `#ifdef _WIN32`. Order inside each glue: session refusal,
+  pointer checks, then the host call or, off Windows,
+  `_hospes_alienus` (RECUSATIO, "<nomen> in hoc hospite abest"). Keep
+  that order: the bad-pointer tests on the Mac depend on the checks
+  coming before the host branch.
+- `machinula_aedificatum_quaerere` hides `NOMINA_WINDOWS_SOLA` on a
+  POSIX host unless the table "windows" is set. On Windows nothing is
+  hidden (the POSIX-only rows do not exist there).
+- `machinula_aedificatum_titulus(n)` still enumerates ALL rows on
+  every host, hidden or not. probatio_officina_monstratores counts
+  with it, so its four lists must cover every row on every host.
+- The glue block must sit after `_descriptores_recusati` and
+  `_aed_mkdir`; I first put it beside closedir and the amalgam
+  generator answered with "nomen inclassificabile: _aed_commit_windows"
+  - that message was only the echo of an implicit-declaration error.
+- `FORMA_INVENTI_WINDOWS` 320 and `FORMA_ATTRIBUTORUM_WINDOWS` 36 are
+  the certified sizes; on Windows a negative-array typedef fails the
+  build if the real headers disagree.
+- `_error_retro` right after the host call, before `lectiones_notare`
+  (the note may touch files and change the host's last error).
+- `long` is 32 bits on Windows: `_lseek` offset and `_locking` count
+  are read as S32.
+- A script lesson: `printf("%d %d", f(), g())` with side effects
+  prints differently under `cl` (right to left). The comparison list
+  compares outputs, so such a script reports NON PAR for a reason
+  that is not the interpreter's.

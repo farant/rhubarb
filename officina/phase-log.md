@@ -8842,3 +8842,56 @@ hospite windows abest`.
   lib/processus_windows.c (55, Task 6) and the test files that
   include `unistd.h`.
 - Not done: no Win32 function can be CALLED yet (Tasks 3 and 4).
+
+## 2026-12-26 - M6 2b.3: Win32 built-ins for files and paths
+
+Plan 2b Task 3. Fran agreed the header text ("i think that all sounds
+good").
+
+- Measured first: the Windows regions of filum.c, via.c,
+  iter_directoria.c and lectiones.c call 22 names with no built-in.
+  Ten underscore runtime names (`_open _close _write _lseek _commit
+  _locking _chmod _mkdir _rmdir _getcwd`), ten Win32 file calls
+  (`FindFirstFileA FindNextFileA FindClose GetFileAttributesA
+  GetFileAttributesExA GetFullPathNameA DeleteFileA MoveFileExA
+  RemoveDirectoryA SetFileAttributesA`), `GetLastError`, `Sleep`. The
+  plan's guess of `CreateFileA`, `ReadFile`, `CloseHandle` was wrong
+  for these four libraries; left to Task 4.
+- Rows on EVERY host, host call only on Windows. The name list
+  `NOMINA_WINDOWS_SOLA` mirrors `NOMINA_POSIX_SOLA`: on a POSIX host
+  the native table hides the 22, the table "windows" shows them.
+  Pointer checks and session refusals are common code, so their
+  tests run under the house gates; reached with good arguments off
+  Windows a built-in is refused by name (`<nomen> in hoc hospite
+  abest`). Nothing is emulated.
+- Seven underscore names are a second row on the existing glue
+  (`_mkdir` through a one-argument wrapper).
+- Find handles: the machine keeps the list of handles it issued
+  (`InventioAperta`); `FindNextFileA` / `FindClose` refuse any other
+  value by name, and a machine that ends closes what was left open.
+- `GetLastError` returns a SAVED value: each Win32 built-in captures
+  the host value right after its call, before any read note. Plant
+  on Windows (capture replaced by 0): the round trip goes red.
+- Tests, red first: probatio_officina_forma_hospitis "tabula
+  aedificatorum" (the 22 names per table) and a new section
+  "aedificata windows" (20 bad-pointer programs, 9 session refusals,
+  unknown handle, 12 "not on this host" refusals off Windows, and on
+  Windows a real create / write / seek / lock / find / attributes /
+  rename / delete round trip). probatio_officina_monstratores went
+  red on Windows on its own - its "every built-in is classified"
+  rule - so the generic null and outside-region probe now runs the
+  Windows names too, under the table "windows", on every host. Plant
+  on the Mac (one output-pointer check removed): both tests red.
+- New comparison script fila_domus.c (filum write, read, size, move,
+  delete, tree delete; a directory walk). Equal to native on Mac and
+  Windows; on Windows that is filum.c and iter_directoria.c run from
+  their own Windows bodies. First run there differed: my script had
+  two side-effecting calls in one printf and `cl` evaluates
+  arguments from the right. Script fixed, not the interpreter.
+- State after the task on Windows: officina suite 18 / 0 / 5, list
+  22 equal. A house TEST still stops at credo's first Win32 call
+  (`GetCurrentProcessId`) - Task 4.
+- Not covered: `_open` flag values and the `_S_I*` modes are passed
+  through as the program gives them; a session that allows
+  descriptors but refuses writes still lets `_write` through, as
+  `write` does today.

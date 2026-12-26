@@ -19,6 +19,7 @@
 #include <io.h>        /* open, close, read, write, dup2, chmod, unlink */
 #include <direct.h>    /* mkdir, rmdir, getcwd */
 #include <process.h>   /* getpid, _exit */
+#include <sys/locking.h> /* _locking (M6 2b.3) */
 #endif
 
 #endif /* OFFICINA_SYSTEMA_WINDOWS_H */

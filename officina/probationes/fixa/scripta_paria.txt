@@ -17,6 +17,7 @@
 
 # ---- scripta ad hoc scripta ----
 officina/probationes/fixa/scripta/bibliothecae_domus.c
+officina/probationes/fixa/scripta/fila_domus.c
 officina/probationes/fixa/scripta/magnitudines_hospitis.c
 officina/probationes/fixa/scripta/plagula_circuitus.c
 officina/probationes/fixa/scripta/textus_ordinatus.c
