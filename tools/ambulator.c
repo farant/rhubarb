@@ -117,6 +117,8 @@
  *                build/ambulator/portus.txt scribit. Verba: locus,
  *                status, castella, imago NOMEN.png (in
  *                build/ambulator/). Nihil in ludo mutare potest.
+ *                Si alius ambulator iam ex eodem directorio audit,
+ *                hic id dicit et sine portu currit.
  *                0: portus non aperitur.
  * -rogare VERBUM  PARS ROGANTIS (solum argumentum): ambulatorem
  *                CURRENTEM rogat, responsum imprimit et exit; nulla
@@ -7296,8 +7298,20 @@ _vivere (
               cursus->piscina, FALSUM);
     si (optiones->rogationes > ZEPHYRUM && !cursus->passus.activus)
     {
-        /* deest: ambulator sine portu currit */
-        cursus->auscultator = auscultator_creare(ROGATIONUM_VIA);
+        s32 tenens = auscultator_tenens(ROGATIONUM_VIA);
+
+        si (tenens != ZEPHYRUM)
+        {
+            /* prior rogationes suas servat; hic sine portu currit */
+            fprintf(stderr, "ambulator: alius ambulator (processus %ld)"
+                " iam ex hoc directorio currit; rogationes ei manent,"
+                " huic nullae\n", (longus)tenens);
+        }
+        alioquin
+        {
+            /* deest: ambulator sine portu currit */
+            cursus->auscultator = auscultator_creare(ROGATIONUM_VIA);
+        }
     }
     prius = cursus->passus.activus ? _nunc(cursus)
         : fenestra_tempus_ms() - MORA_QUADRI;

@@ -1,16 +1,28 @@
 /* auscultator.c - portus localis rogationum (vide auscultator.h) */
 
+#include "postulata_posix.h"
+#ifdef _WIN32
+#include "systema_windows.h"   /* ANTE latina.h */
+#endif
+
 #include "auscultator.h"
 #include "piscina.h"
+#include "processus.h"
 #include "chorda.h"
 #include "filum.h"
 #include "tcp.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define getpid _getpid   /* <process.h> per systema_windows.h */
+#else
+#include <unistd.h>
+#endif
 
 #define HOSPES_LOCALIS   "127.0.0.1"
 #define ROGANTIS_MORA    5000
+#define EXPLORANTIS_MORA 1000
 
 structura Auscultator {
         Piscina* piscina;      /* servus et haec structura */
@@ -66,32 +78,87 @@ _directorium_parare (
     (vacuum)filum_directorium_creare_si_necesse(directorium);
 }
 
-/* numerus portus in plagula; ZEPHYRUM si deest aut vitiosa */
+/* plagula: linea I portus, linea II processus auscultans (plagulae
+ * veteres lineam secundam non habent). Redde: portus, ZEPHYRUM si
+ * deest aut vitiosus; *pid_out (NIHIL licet) ZEPHYRUM si deest */
 interior i32
-_portum_legere (
+_plagulam_legere (
     constans character* via,
+                   s32* pid_out,
                Piscina* piscina)
 {
-        chorda textus = filum_legere_totum(via, piscina);
-     character numerus[XVI];
-           i32 k;
-        longus valor;
+        chorda  textus = filum_legere_totum(via, piscina);
+     character  numerus[XXXII];
+     character* finis;
+           i32  k;
+        longus  valor;
+        longus  pid;
 
+    si (pid_out)
+    {
+        *pid_out = ZEPHYRUM;
+    }
     si (textus.mensura == ZEPHYRUM || !textus.datum)
     {
         redde ZEPHYRUM;
     }
-    per (k = ZEPHYRUM; k < textus.mensura && k < XV; k++)
+    per (k = ZEPHYRUM; k < textus.mensura && k < XXXI; k++)
     {
         numerus[k] = (character)textus.datum[k];
     }
     numerus[k]  = '\0';
-    valor       = strtol(numerus, NIHIL, X);
+    valor       = strtol(numerus, &finis, X);
     si (valor <= 0 || valor > 65535)
     {
         redde ZEPHYRUM;
     }
+    pid = strtol(finis, NIHIL, X);
+    si (pid_out && pid > 0 && pid <= 2147483647L)
+    {
+        *pid_out = (s32)pid;
+    }
     redde (i32)valor;
+}
+
+s32
+auscultator_tenens (
+    constans character* via_portus)
+{
+    TcpOptiones  optiones;
+    TcpResultus  res;
+        Piscina* piscina;
+            i32  portus;
+            s32  pid;
+            s32  tenens = ZEPHYRUM;
+
+    si (!via_portus)
+    {
+        redde ZEPHYRUM;
+    }
+    piscina = piscina_generare_dynamicum("auscultator explorans",
+        (memoriae_index)4096);
+    si (!piscina)
+    {
+        redde ZEPHYRUM;
+    }
+    portus = _plagulam_legere(via_portus, &pid, piscina);
+    /* pid vivus non sufficit (systema numeros iterum dat), nec portus
+     * apertus (alius eum post ruinam accipere potuit): ambo simul */
+    si (   portus != ZEPHYRUM && pid != ZEPHYRUM
+        && processus_vivus(pid, NIHIL, piscina))
+    {
+        optiones             = tcp_optiones_default();
+        optiones.timeout_ms  = EXPLORANTIS_MORA;
+        res = tcp_connectere_cum_optionibus(HOSPES_LOCALIS, portus,
+            &optiones, piscina);
+        si (res.successus)
+        {
+            tcp_claudere(res.connexio);
+            tenens = pid;
+        }
+    }
+    piscina_destruere(piscina);
+    redde tenens;
 }
 
 Auscultator*
@@ -102,7 +169,7 @@ auscultator_creare (
     TcpServusResultus  res;
               Piscina* piscina;
           Auscultator* a;
-            character  textus[XXXII];
+            character  textus[LXIV];
 
     si (!via_portus || strlen(via_portus) >= DXII)
     {
@@ -147,7 +214,8 @@ auscultator_creare (
     a->servus = res.servus;
     a->portus = tcp_servus_obtinere_portum(res.servus);
     _directorium_parare(via_portus);
-    sprintf(textus, "%u\n", (insignatus integer)a->portus);
+    sprintf(textus, "%u\n%ld\n", (insignatus integer)a->portus,
+        (longus)getpid());
     si (!filum_scribere_literis(via_portus, textus))
     {
         auscultator_destruere(a);
@@ -271,7 +339,7 @@ auscultator_destruere (
     {
         tcp_servus_claudere(a->servus);
     }
-    si (_portum_legere(a->via, a->fugax) == a->portus)
+    si (_plagulam_legere(a->via, NIHIL, a->fugax) == a->portus)
     {
         (vacuum)filum_delere(a->via);
     }
@@ -304,7 +372,7 @@ auscultator_rogare (
     {
         redde -I;
     }
-    portus = _portum_legere(via_portus, piscina);
+    portus = _plagulam_legere(via_portus, NIHIL, piscina);
     si (portus != ZEPHYRUM)
     {
         optiones             = tcp_optiones_default();
