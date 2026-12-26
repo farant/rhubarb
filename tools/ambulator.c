@@ -278,7 +278,8 @@
 #include "castella_herbae.h"
 #include "particulae.h"
 #include "ambulator_constitutio.h"
-#include "cadentia.h"
+#include "cadentia_viva.h"
+#include "pulvis.h"
 #include "aura.h"
 #include "auscultator.h"
 #include "rogationes.h"
@@ -344,14 +345,6 @@
 #define BETULARUM_FORMAE     X
 #define ACERUM_AETATES       VIII   /* per gradum aperturae */
 #define ACERUM_GRADUS        II     /* silvae, campi */
-/* pulvis sub pedibus: particulae vivae summae et genera (colores) */
-#define PULVIS_MAXIMUS       DXII
-#define PULVERIS_GENERA      V
-/* ventus scaenae (flexio herbae) in celeritatem particularum */
-#define VENTUS_PULVERIS      12.0f
-/* res cadentes (nix, folia, pluvia; mores in cadentia.h): particulae
- * vivae summae */
-#define CADENTIA_MAXIMA      2560
 /* quam umidus locus sit (aura): terra nondum loca umida et arida
  * distinguit, ergo ubique medius */
 /* nubes: unitates per secundam pro vento I; mutatio formae per
@@ -602,28 +595,10 @@ nomen structura {
         constans Statua* situs_betulae[IV][II];
      StereometriaMatrix* situs_betulae_matrices[IV][II];
           StatuaSphaera* situs_betulae_sphaerae[IV][II];
-    /* pulvis sub pedibus (particulae.h): NIHIL = nullus */
-             Particulae* pulvis;
-        constans Statua* pulveris_statuae[PULVERIS_GENERA];
-     StereometriaMatrix* pulveris_matrices[PULVERIS_GENERA];
+                 Pulvis  pulvis;             /* sub pedibus */
           TerrenumRegio  pulveris_regio;     /* color soli */
                     b32  pulveris_regio_valet;
-                    b32  pulveris_valet;     /* status prior notus */
-                    f32  pulveris_x;         /* locus quadro priore */
-                    f32  pulveris_z;
-                    b32  pulveris_in_aere;
-                    s32  pulveris_status;
-                    f32  pulveris_casus;     /* celeritas y in aere
-                                              * ultima */
-                    f32 pulveris_via;       /* via a gressu ultimo */
-                    i32 pulveris_picti;     /* quadro ultimo */
-                    i32 pulveris_maximi;
-    /* res cadentes (nix hieme, folia autumno): NIHIL = nullae */
-             Particulae* cadentia;
-        constans Statua* cadentium_statuae[CADENTIA_GENERA];
-     StereometriaMatrix* cadentium_matrices[CADENTIA_GENERA];
-                   Sors  cadentium_sors;
-                    b32  nix_cadit;          /* quadro priore */
+           CadentiaViva  cadentia;           /* nix, pluvia, folia */
                    Aura  aura;               /* status caeli */
                     b32  aura_valet;         /* terra infinita */
                     b32  aura_coacta;        /* -aura: non mutatur */
@@ -647,12 +622,6 @@ nomen structura {
                 integer  argumentorum;       /* linea mandati */
               character** argumenta;
                     f32  nubes_coactae;      /* -nubes; infra 0: ex aura */
-                 Statua* nivis_statua;       /* color mutatur */
-                 Statua* pluviae_statua;     /* color mutatur */
-                    b32  pluvia_cadit;       /* quadro priore */
-                    f32  foliorum_debitum;   /* temptamina debita */
-                    i32  cadentium_picta;    /* quadro ultimo */
-                    i32  cadentium_maxima;
     /* oves (grex.h): NIHIL = nullae */
                    Grex* oves;
           TerrenumRegio  regio_ovium;
@@ -2391,75 +2360,9 @@ _oves_parare (
 
 
 /* ====================================================
- * PULVIS SUB PEDIBUS (particulae.h): glebae parvae quae crescunt et
- * evanescunt. Quaeque particula statua parva locata est (materia
- * plana, sine mixtione): partes eiusdem generis una pictio fiunt
+ * PULVIS SUB PEDIBUS (pulvis.h) et RES CADENTES (cadentia_viva.h):
+ * hic solum quod ludus de eis scit
  * ==================================================== */
-
-/* colores generum (sRGB): terra, harena, saxum, nix, aqua. Herba
- * genus non habet: color soli herbosi viridis est, pulvis non */
-hic_manens constans f32 PULVERIS_COLORES[PULVERIS_GENERA][III] = {
-    { 196.0f, 176.0f, 146.0f },
-    { 226.0f, 212.0f, 176.0f },
-    { 190.0f, 188.0f, 182.0f },
-    { 240.0f, 244.0f, 250.0f },
-    { 206.0f, 228.0f, 240.0f }
-};
-
-#define PULVIS_NIX   III
-#define PULVIS_AQUA  IV
-
-interior vacuum
-_pulverem_parare (
-               Cursus* cursus,
-    constans Optiones* optiones)
-{
-    i32 k;
-
-    si (optiones->pulvis <= ZEPHYRUM || !cursus->sp)
-    {
-        redde;
-    }
-    per (k = ZEPHYRUM; k < PULVERIS_GENERA; k++)
-    {
-        StatuaStructor* structor = statua_structor_creare(
-            cursus->piscina);
-                   s32  materia;
-                Statua* statua;
-
-        si (!structor)
-        {
-            redde;
-        }
-        materia = statua_structor_materia(structor,
-            PULVERIS_COLORES[k][ZEPHYRUM], PULVERIS_COLORES[k][I],
-            PULVERIS_COLORES[k][II], FALSUM);
-        (vacuum)statua_structor_materia_nivalis(structor, materia,
-            FALSUM);
-        /* gleba diametri I: mensura particulae diameter est */
-        statua_structor_gleba(structor, materia,
-            stereometria_vector(0.0f, 0.0f, 0.0f),
-            stereometria_vector(0.5f, 0.42f, 0.5f), 0.25f,
-            (i32)(XI + k));
-        statua = statua_structor_finire(structor);
-        si (!statua)
-        {
-            redde;
-        }
-        cursus->pulveris_matrices[k] = (StereometriaMatrix*)
-            piscina_conari_allocare(cursus->piscina,
-                ((memoriae_index)statua->nodorum + I)
-                    * magnitudo(StereometriaMatrix));
-        si (!cursus->pulveris_matrices[k])
-        {
-            redde;
-        }
-        statua_positura(statua, -I, 0.0f, cursus->pulveris_matrices[k]);
-        cursus->pulveris_statuae[k] = statua;
-    }
-    cursus->pulvis = particulae_creare(cursus->piscina, PULVIS_MAXIMUS,
-        (i64)MCMXCIX);
-}
 
 /* VERUM si scaena nunc nivalis est (-nix coacta, scaena praevia
  * nivalis, aut hiems in terra) */
@@ -2676,6 +2579,16 @@ _auram_in_lucem (
     lux->nubium_obscuritas       = cursus->aura.status.praecipitatio;
 }
 
+/* corpus personae; NIHIL si non posita est aut intus est */
+interior constans MundusCorpus*
+_corpus_foris (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    redde !m->positum || mundus_latus_intus(m) ? NIHIL : &m->corpus;
+}
+
 /* genus pulveris sub persona: nix si scaena nivalis, aqua si pedes
  * sub aqua, aliter color soli proximus */
 interior s32
@@ -2686,9 +2599,6 @@ _pulveris_genus (
                 f32  z)
 {
     f32 rgb[III];
-    f32 optima  = 1e18f;
-    s32 genus   = ZEPHYRUM;
-    s32 k;
 
     si (   cursus->tesserae && !cursus->scaena
         && y < cursus->aquae_altitudo - 0.05f)
@@ -2702,376 +2612,33 @@ _pulveris_genus (
     si (   !cursus->tesserae || cursus->scaena
         || !cursus->pulveris_regio_valet)
     {
-        redde ZEPHYRUM;
+        redde PULVIS_TERRA;
     }
     terrenum_color_soli(&cursus->pulveris_regio, x, z, rgb);
-    per (k = ZEPHYRUM; k < PULVIS_NIX; k++)
-    {
-        f32 d_r  = rgb[ZEPHYRUM] - PULVERIS_COLORES[k][ZEPHYRUM];
-        f32 d_g  = rgb[I] - PULVERIS_COLORES[k][I];
-        f32 d_b  = rgb[II] - PULVERIS_COLORES[k][II];
-        f32 d    = d_r * d_r + d_g * d_g + d_b * d_b;
-
-        si (d < optima)
-        {
-            optima  = d;
-            genus   = k;
-        }
-    }
-    redde genus;
+    redde pulvis_genus_proximum(rgb);
 }
 
-/* receptum pulveris: @vis I gressus ambulantis; maior plus et
- * latius */
-interior ParticulaeRecepta
-_pulveris_receptum (
-    s32 genus,
-    f32 vis)
-{
-    ParticulaeRecepta r = particulae_recepta_ordinaria();
-
-    r.genus              = genus;
-    r.dispersio          = 0.9f;
-    r.radius             = 0.18f;
-    r.mensurae_varietas  = 0.35f;
-    r.gyrus              = 120.0f;
-    r.summum             = 0.3f;
-    r.mensura_fine       = 0.0f;
-    si (genus == PULVIS_AQUA)
-    {
-        /* guttae: sursum iactae cadunt */
-        r.vita_minima       = 0.35f;
-        r.vita_maxima       = 0.6f;
-        r.celeritas_minima  = 1.6f * vis;
-        r.celeritas_maxima  = 3.2f * vis;
-        r.dispersio         = 0.6f;
-        r.gravitas          = 11.0f;
-        r.resistentia       = 0.4f;
-        r.mensura_initio    = 0.07f;
-        r.mensura_summa     = 0.11f;
-    }
-    alioquin si (genus == PULVIS_NIX)
-    {
-        /* nix: iacta recidit */
-        r.vita_minima       = 0.4f;
-        r.vita_maxima       = 0.75f;
-        r.celeritas_minima  = 0.9f * vis;
-        r.celeritas_maxima  = 2.0f * vis;
-        r.gravitas          = 5.0f;
-        r.resistentia       = 1.2f;
-        r.venti_pondus      = 0.6f;
-        r.mensura_initio    = 0.08f;
-        r.mensura_summa     = 0.15f + 0.04f * vis;
-    }
-    alioquin
-    {
-        /* pulvis: lente surgit et vento fertur */
-        r.vita_minima       = 0.5f;
-        r.vita_maxima       = 1.0f;
-        r.celeritas_minima  = 0.3f * vis;
-        r.celeritas_maxima  = 0.9f * vis;
-        r.gravitas          = -0.25f;
-        r.resistentia       = 2.6f;
-        r.venti_pondus      = 1.2f;
-        r.mensura_initio    = 0.08f;
-        r.mensura_summa     = 0.24f + 0.10f * vis;
-    }
-    redde r;
-}
-
-/* quoque quadro: pulvis ex motu personae gradu ultimo, deinde tempus
- * promotum. VERUM si particulae vivunt (quadrum denuo pingendum) */
+/* quoque quadro. VERUM si particulae vivunt (quadrum denuo
+ * pingendum) */
 interior b32
 _pulverem_curare (
     Cursus* cursus,
        s64  ms)
 {
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-           constans MundusCorpus* q = &m->corpus;
-                             f32  ventus[II];
-                             f32  d_x;
-                             f32  d_z;
-                             f32  via;
-                             b32  in_solo;
+    constans MundusCorpus* q;
+                      s32  genus = PULVIS_TERRA;
 
-    si (!cursus->pulvis)
+    si (!cursus->pulvis.particulae)
     {
         redde FALSUM;
     }
-    si (!m->positum || mundus_latus_intus(m))
+    q = _corpus_foris(cursus);
+    si (q)
     {
-        cursus->pulveris_valet = FALSUM;
-        particulae_gradi(cursus->pulvis, (f32)ms / 1000.0f, NIHIL,
-            NIHIL, NIHIL);
-        redde particulae_numerus(cursus->pulvis) > ZEPHYRUM;
+        genus = _pulveris_genus(cursus, q->x, q->y, q->z);
     }
-    d_x = q->x - cursus->pulveris_x;
-    d_z = q->z - cursus->pulveris_z;
-    via = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-    in_solo = !q->in_aere && !q->fertur
-        && (   q->status == MUNDUS_STATUS_QUIES
-            || q->status == MUNDUS_STATUS_AMBULAT
-            || q->status == MUNDUS_STATUS_CURRIT
-            || q->status == MUNDUS_STATUS_DESCENDIT
-            || q->status == MUNDUS_STATUS_ICIT);
-    /* saltus loci (tormentum, persona mutata): nihil emittitur */
-    si (cursus->pulveris_valet && via < 4.0f)
-    {
-        s32 genus = _pulveris_genus(cursus, q->x, q->y, q->z);
-        f32 pes   = genus == PULVIS_AQUA ? cursus->aquae_altitudo
-            : q->y + 0.06f;
-        f32 impetus[III];
-
-        impetus[ZEPHYRUM]  = 0.0f;
-        impetus[I]         = 0.0f;
-        impetus[II]        = 0.0f;
-        si (ms > ZEPHYRUM)
-        {
-            /* pars motus retro: pulvis post pedes manet */
-            impetus[ZEPHYRUM]  = -0.12f * d_x * 1000.0f / (f32)ms;
-            impetus[II]        = -0.12f * d_z * 1000.0f / (f32)ms;
-        }
-        si (in_solo && cursus->pulveris_in_aere)
-        {
-            /* descensus: anulus, eo maior quo altior casus */
-            f32 vis = 1.2f + 0.08f * -cursus->pulveris_casus;
-            ParticulaeRecepta r;
-
-            si (vis > 2.4f)
-            {
-                vis = 2.4f;
-            }
-            r                   = _pulveris_receptum(genus, vis);
-            r.radius            = 0.45f;
-            r.dispersio         = 2.2f;
-            r.mensura_summa     *= 0.65f;
-            r.celeritas_minima  *= 1.6f;
-            r.celeritas_maxima  *= 1.6f;
-            (vacuum)particulae_emittere(cursus->pulvis, &r, q->x, pes,
-                q->z, (i32)(VI + (s32)(vis * 5.0f)), NIHIL);
-            cursus->pulveris_via = 0.0f;
-        }
-        alioquin si (   q->status               == MUNDUS_STATUS_ICIT
-                     && cursus->pulveris_status != MUNDUS_STATUS_ICIT
-                     && !q->in_aere)
-        {
-            ParticulaeRecepta r = _pulveris_receptum(genus, 1.8f);
-
-            (vacuum)particulae_emittere(cursus->pulvis, &r, q->x, pes,
-                q->z, X, impetus);
-        }
-        alioquin si (   in_solo
-                     && (   q->status == MUNDUS_STATUS_AMBULAT
-                         || q->status == MUNDUS_STATUS_CURRIT))
-        {
-            b32 currit = q->status == MUNDUS_STATUS_CURRIT;
-            f32 passus = currit ? 1.25f : 0.95f;
-
-            cursus->pulveris_via += via;
-            dum (cursus->pulveris_via >= passus)
-            {
-                ParticulaeRecepta r = _pulveris_receptum(genus,
-                    currit ? 1.5f : 1.0f);
-
-                (vacuum)particulae_emittere(cursus->pulvis, &r, q->x,
-                    pes, q->z, currit ? IV : II, impetus);
-                cursus->pulveris_via -= passus;
-            }
-        }
-        alioquin si (   genus                     == PULVIS_AQUA
-                     && (   q->status == MUNDUS_STATUS_NATAT
-                         || q->status == MUNDUS_STATUS_CADIT)
-                     && !cursus->pulveris_in_aere == !q->in_aere)
-        {
-            /* natans: guttae rarae */
-            cursus->pulveris_via += via;
-            dum (cursus->pulveris_via >= 1.6f)
-            {
-                ParticulaeRecepta r = _pulveris_receptum(genus, 0.7f);
-
-                (vacuum)particulae_emittere(cursus->pulvis, &r, q->x,
-                    pes, q->z, II, impetus);
-                cursus->pulveris_via -= 1.6f;
-            }
-        }
-    }
-    cursus->pulveris_x        = q->x;
-    cursus->pulveris_z        = q->z;
-    cursus->pulveris_in_aere  = q->in_aere;
-    cursus->pulveris_status   = q->status;
-    si (q->in_aere)
-    {
-        cursus->pulveris_casus = q->celeritas_y;
-    }
-    cursus->pulveris_valet = VERUM;
-    /* ventus scaenae flexio herbae est (0.15 aura): hic celeritas */
-    ventus[ZEPHYRUM]  = 0.8f * cursus->ventus * VENTUS_PULVERIS;
-    ventus[I]         = 0.6f * cursus->ventus * VENTUS_PULVERIS;
-    particulae_gradi(cursus->pulvis, (f32)ms / 1000.0f, ventus, NIHIL,
-        NIHIL);
-    redde particulae_numerus(cursus->pulvis) > ZEPHYRUM;
-}
-
-/* particulae vivae ut locatae. Redde: numerus scriptarum */
-interior i32
-_pulverem_locare (
-          Cursus* cursus,
-    StatuaLocata* locatae,
-             i32  capacitas)
-{
-    i32 numerus  = particulae_numerus(cursus->pulvis);
-    i32 n        = ZEPHYRUM;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < numerus && n < capacitas; k++)
-    {
-                ParticulaVisa v;
-        StereometriaQuaternio rotatio;
-                          f32 dimidium;
-
-        si (   !particulae_legere(cursus->pulvis, k, &v)
-            || v.genus < ZEPHYRUM || v.genus >= PULVERIS_GENERA
-            || !cursus->pulveris_statuae[v.genus]
-            || v.mensura <= 0.004f)
-        {
-            perge;
-        }
-        dimidium             = v.angulus * STEREOMETRIA_PI / 360.0f;
-        rotatio.x            = 0.0f;
-        rotatio.y            = (f32)sin((f64)dimidium);
-        rotatio.z            = 0.0f;
-        rotatio.w            = (f32)cos((f64)dimidium);
-        locatae[n].statua    = cursus->pulveris_statuae[v.genus];
-        locatae[n].matrices  = cursus->pulveris_matrices[v.genus];
-        locatae[n].sphaerae  = NIHIL;
-        locatae[n].locatio   = stereometria_ex_trs(
-            stereometria_vector(v.x, v.y, v.z), rotatio,
-            stereometria_vector(v.mensura, v.mensura, v.mensura));
-        n++;
-    }
-    cursus->pulveris_picti = n;
-    si (n > cursus->pulveris_maximi)
-    {
-        cursus->pulveris_maximi = n;
-    }
-    redde n;
-}
-
-
-/* ====================================================
- * RES CADENTES (particulae.h): nix hieme, folia autumno. In arca
- * circa personam vivunt quae eam sequitur (quae per latus exit per
- * oppositum redit). Quaeque statua parva locata est, ut pulvis;
- * umbram non iaciunt
- * ==================================================== */
-
-/* colores (sRGB): nix; folia betulae, betulae luteae, aceris (bis);
- * gutta pluviae */
-/* color guttae (linearis, per lucem caeli multiplicatur) */
-hic_manens constans f32 PLUVIAE_COLOR[III] = { 0.62f, 0.70f, 0.82f };
-
-hic_manens constans f32 CADENTIUM_COLORES[CADENTIA_GENERA][III] = {
-    { 250.0f, 252.0f, 255.0f },
-    { 228.0f, 192.0f, 62.0f },
-    { 214.0f, 160.0f, 48.0f },
-    { 224.0f, 122.0f, 44.0f },
-    { 198.0f, 66.0f, 40.0f },
-    { 196.0f, 208.0f, 226.0f }
-};
-
-interior vacuum
-_cadentia_parare (
-               Cursus* cursus,
-    constans Optiones* optiones)
-{
-    i32 k;
-
-    si (optiones->cadentia <= ZEPHYRUM || !cursus->sp)
-    {
-        redde;
-    }
-    per (k = ZEPHYRUM; k < CADENTIA_GENERA; k++)
-    {
-        StatuaStructor* structor = statua_structor_creare(
-            cursus->piscina);
-                   s32  materia;
-                Statua* statua;
-                   i32  j;
-
-        si (!structor)
-        {
-            redde;
-        }
-        materia = statua_structor_materia(structor,
-            CADENTIUM_COLORES[k][ZEPHYRUM], CADENTIUM_COLORES[k][I],
-            CADENTIUM_COLORES[k][II], k != CADENS_NIX);
-        (vacuum)statua_structor_materia_nivalis(structor, materia,
-            FALSUM);
-        si (k == CADENS_NIX || k == CADENS_PLUVIA)
-        {
-            /* floccus: gleba diametri I. Gutta eadem gleba est,
-             * in locatione in lineam tenuem extensa */
-            statua_structor_gleba(structor, materia,
-                stereometria_vector(0.0f, 0.0f, 0.0f),
-                stereometria_vector(0.5f, 0.5f, 0.5f), 0.2f, XXIX);
-        }
-        alioquin
-        {
-            /* folium longitudinis I: duo triangula circa nervum
-             * medium paulum plicata */
-            StereometriaVector pes     = stereometria_vector(0.0f,
-                0.0f, -0.5f);
-            StereometriaVector apex    = stereometria_vector(0.0f,
-                0.0f, 0.5f);
-            StereometriaVector laevum  = stereometria_vector(-0.3f,
-                0.09f, 0.06f);
-            StereometriaVector dextrum = stereometria_vector(0.3f,
-                0.09f, 0.06f);
-            StereometriaVector infra   = stereometria_vector(0.0f,
-                -4.0f, 0.0f);
-
-            statua_structor_triangulum(structor, materia, pes, apex,
-                laevum, infra, NIHIL);
-            statua_structor_triangulum(structor, materia, pes,
-                dextrum, apex, infra, NIHIL);
-        }
-        statua = statua_structor_finire(structor);
-        si (!statua)
-        {
-            redde;
-        }
-        per (j = ZEPHYRUM; j < statua->materiarum; j++)
-        {
-            statua->materiae[j].sine_umbra = VERUM;
-            /* floccus lucem non accipit (gleba illuminata lapillus
-             * griseus videtur): albus est, et claritas eius quoque
-             * quadro lucem diei sequitur (_cadentia_locare) */
-            statua->materiae[j].emissiva = k == CADENS_NIX
-                || k == CADENS_PLUVIA;
-        }
-        si (k == CADENS_NIX)
-        {
-            cursus->nivis_statua = statua;
-        }
-        si (k == CADENS_PLUVIA)
-        {
-            cursus->pluviae_statua = statua;
-        }
-        cursus->cadentium_matrices[k] = (StereometriaMatrix*)
-            piscina_conari_allocare(cursus->piscina,
-                ((memoriae_index)statua->nodorum + I)
-                    * magnitudo(StereometriaMatrix));
-        si (!cursus->cadentium_matrices[k])
-        {
-            redde;
-        }
-        statua_positura(statua, -I, 0.0f,
-            cursus->cadentium_matrices[k]);
-        cursus->cadentium_statuae[k] = statua;
-    }
-    sors_seminare(&cursus->cadentium_sors, (i64)MMXXVI, ZEPHYRUM);
-    cursus->cadentia = particulae_creare(cursus->piscina,
-        CADENTIA_MAXIMA, (i64)MMXXVII);
+    redde pulvis_curare(&cursus->pulvis, q, genus,
+        cursus->aquae_altitudo, cursus->ventus, ms);
 }
 
 /* solum sub folio cadente: tabula gressus, aut aqua; ubi neutrum
@@ -3098,322 +2665,104 @@ _cadentium_solum (
     redde cursus->aquae_altitudo;
 }
 
-/* quoque quadro: nix et folia circa personam. VERUM si particulae
- * vivunt (quadrum denuo pingendum) */
+/* arbor latifolia in cella a persona @a, @b cellis distante, et genus
+ * folii eius */
+interior b32
+_cadentium_arbor (
+           vacuum* datum,
+              s32  a,
+              s32  b,
+    CadentiaArbor* arbor)
+{
+            constans Cursus* cursus  = (constans Cursus*)datum;
+      constans MundusCorpus* q       = &cursus->ambulator.latus.corpus;
+     constans TerrenumRegio* regio   = &cursus->pulveris_regio;
+                        s32  cx      = (s32)floor((f64)(q->x
+                            / TERRENUM_CELLA));
+                        s32 c_z     = (s32)floor((f64)(q->z
+                            / TERRENUM_CELLA));
+                TerrenumRes res;
+
+    si (   !terrenum_res_cellae(regio, cx + a, c_z + b, &res)
+        || res.genus != TERRENUM_RES_ARBOR
+        || !TERRENUM_ARBOR_EST_LATA(res.arbor))
+    {
+        redde FALSUM;
+    }
+    arbor->x      = res.x;
+    arbor->z      = res.z;
+    arbor->solum  = terrenum_altitudo(regio, res.x, res.z);
+    arbor->scala  = res.scala;
+    arbor->genus  = CADENS_FOLIUM;
+    arbor->varia  = FALSUM;
+    si (res.arbor == TERRENUM_ARBOR_LUTEA)
+    {
+        arbor->genus = CADENS_FOLIUM + I;
+    }
+    alioquin si (res.arbor == TERRENUM_ARBOR_ACER)
+    {
+        arbor->genus = CADENS_FOLIUM + II;
+        arbor->varia = VERUM;
+    }
+    redde VERUM;
+}
+
+/* quoque quadro: quantum nunc cadat ex aura et tempore anni. VERUM si
+ * particulae vivunt (quadrum denuo pingendum) */
 interior b32
 _cadentia_curare (
     Cursus* cursus,
        s64  ms)
 {
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-           constans MundusCorpus* q = &m->corpus;
-          constans CadentiaMores* mores;
-                             f32  dt = (f32)ms / 1000.0f;
-                             f32  ventus[II];
-                             b32  nix;
-                             i32  nivis;
+     constans MundusCorpus* q;
+            CadentiaStatus  status;
 
-    si (!cursus->cadentia)
+    si (!cursus->cadentia.particulae)
     {
         redde FALSUM;
     }
-    mores             = &cursus->constitutio.cadentia;
-    ventus[ZEPHYRUM]  = 0.8f * cursus->ventus * VENTUS_PULVERIS;
-    ventus[I]         = 0.6f * cursus->ventus * VENTUS_PULVERIS;
-    si (!m->positum || mundus_latus_intus(m))
+    memset(&status, ZEPHYRUM, magnitudo(status));
+    status.ventus  = cursus->ventus;
+    q              = _corpus_foris(cursus);
+    si (q)
     {
-        cursus->nix_cadit = FALSUM;
-        particulae_gradi(cursus->cadentia, dt, ventus, NIHIL, NIHIL);
-        redde particulae_numerus(cursus->cadentia) > ZEPHYRUM;
+        status.adest  = VERUM;
+        status.x      = q->x;
+        status.y      = q->y;
+        status.z      = q->z;
+        status.nix    = _nix_cadens(cursus);
+        status.pluvia  = cursus->aura_valet
+            ? aura_effectus(&cursus->aura).pluvia : 0.0f;
+        status.folia   = cursus->tesserae && !cursus->scaena
+            && cursus->pulveris_regio_valet
+            && cursus->tempus_anni == II;
     }
-    particulae_centrum_ponere(cursus->cadentia, q->x, q->z);
-    /* numerus floccorum vim nivis sequitur: nix incipiens rara */
-    nivis  = (i32)((f32)mores->nivis_numerus * _nix_cadens(cursus));
-    nix    = nivis > XX;
-    si (nix)
-    {
-        ParticulaeRecepta r = cadentia_nivis_receptum(mores);
-
-        si (!cursus->nix_cadit)
-        {
-            /* initium: arca tota statim plena, vitis variis ne
-             * omnes simul pereant */
-            r.vita_minima    = 1.0f;
-            r.spatium_altum  = 18.0f;
-            (vacuum)particulae_emittere(cursus->cadentia, &r, q->x,
-                q->y - 4.0f, q->z, nivis, NIHIL);
-        }
-        alioquin
-        {
-            i32 vivae = particulae_numerus_generis(cursus->cadentia,
-                CADENS_NIX);
-
-            si (vivae < nivis)
-            {
-                i32 numerus = nivis - vivae;
-
-                (vacuum)particulae_emittere(cursus->cadentia, &r,
-                    q->x, q->y + 12.0f, q->z,
-                    numerus > XL ? XL : numerus, NIHIL);
-            }
-        }
-    }
-    cursus->nix_cadit = nix;
-    {
-        /* pluvia: numerus guttarum vim pluviae sequitur; ventus
-         * guttas inclinat */
-        f32 trahit[II];
-        i32 guttae = cursus->aura_valet
-            ? (i32)((f32)mores->pluviae_numerus
-                * aura_effectus(&cursus->aura).pluvia)
-            : ZEPHYRUM;
-        b32 pluit  = guttae > XX;
-
-        cadentia_pluviae_tractus(mores, cursus->ventus, trahit);
-        si (pluit)
-        {
-            ParticulaeRecepta r = cadentia_pluviae_receptum(mores,
-                trahit);
-
-            si (!cursus->pluvia_cadit)
-            {
-                /* initium: columna tota statim plena */
-                r.spatium_altum  = mores->pluviae_casus
-                    * r.vita_maxima;
-                r.vita_minima    = 0.1f;
-                (vacuum)particulae_emittere(cursus->cadentia, &r,
-                    q->x, q->y - 12.0f, q->z, guttae, NIHIL);
-            }
-            alioquin
-            {
-                i32 vivae = particulae_numerus_generis(
-                    cursus->cadentia, CADENS_PLUVIA);
-
-                si (vivae < guttae)
-                {
-                    i32 numerus = guttae - vivae;
-
-                    (vacuum)particulae_emittere(cursus->cadentia,
-                        &r, q->x, q->y + 13.0f, q->z,
-                        numerus > CC ? CC : numerus, NIHIL);
-                }
-            }
-        }
-        cursus->pluvia_cadit = pluit;
-    }
-    si (   !nix && cursus->tesserae && !cursus->scaena
-        && cursus->pulveris_regio_valet && cursus->tempus_anni == II)
-    {
-        /* folia: cellae fortuitae circa personam temptantur; quae
-         * arborem latifoliam habet folium unum ex corona demittit.
-         * Ventus plura excutit */
-        s32 cx   = (s32)floor((f64)(q->x / TERRENUM_CELLA));
-        s32 c_z  = (s32)floor((f64)(q->z / TERRENUM_CELLA));
-
-        cursus->foliorum_debitum += cadentia_foliorum_cellae(mores, dt,
-            cursus->ventus);
-        si (cursus->foliorum_debitum > 20.0f)
-        {
-            cursus->foliorum_debitum = 20.0f;
-        }
-        dum (cursus->foliorum_debitum >= 1.0f)
-        {
-            TerrenumRes res;
-                    s32 a = sors_inter(&cursus->cadentium_sors, -IX,
-                        IX);
-                    s32 b = sors_inter(&cursus->cadentium_sors, -IX,
-                        IX);
-
-            cursus->foliorum_debitum -= 1.0f;
-            si (   terrenum_res_cellae(&cursus->pulveris_regio,
-                       cx + a, c_z + b, &res)
-                && res.genus == TERRENUM_RES_ARBOR
-                && TERRENUM_ARBOR_EST_LATA(res.arbor))
-            {
-                ParticulaeRecepta r;
-                              s32 genus  = CADENS_FOLIUM;
-                              f32 basis  = terrenum_altitudo(
-                                  &cursus->pulveris_regio, res.x,
-                                  res.z);
-                              f32 altum  = (3.0f + 6.0f * sors_f32(
-                                  &cursus->cadentium_sors)) * res.scala;
-
-                si (res.arbor == TERRENUM_ARBOR_LUTEA)
-                {
-                    genus = CADENS_FOLIUM + I;
-                }
-                alioquin si (res.arbor == TERRENUM_ARBOR_ACER)
-                {
-                    genus = CADENS_FOLIUM + II + (sors_casu(
-                        &cursus->cadentium_sors, I, II) ? I : ZEPHYRUM);
-                }
-                r = cadentia_folii_receptum(mores, genus,
-                    1.8f * res.scala);
-                (vacuum)particulae_emittere(cursus->cadentia, &r,
-                    res.x, basis + altum, res.z, I, NIHIL);
-            }
-        }
-    }
-    particulae_gradi(cursus->cadentia, dt, ventus, _cadentium_solum,
-        cursus);
-    redde particulae_numerus(cursus->cadentia) > ZEPHYRUM;
+    redde cadentia_viva_curare(&cursus->cadentia,
+        &cursus->constitutio.cadentia, &status, _cadentium_arbor,
+        _cadentium_solum, cursus, ms);
 }
 
-/* res cadentes vivae ut locatae. Redde: numerus scriptarum */
+/* Redde: numerus scriptarum */
 interior i32
 _cadentia_locare (
           Cursus* cursus,
     StatuaLocata* locatae,
              i32  capacitas)
 {
-    constans CadentiaMores* mores = &cursus->constitutio.cadentia;
-     StereometriaQuaternio  guttae_rotatio;
-                       i32  numerus;
-                       i32  n = ZEPHYRUM;
-                       i32  k;
+    StatuaPictrixLux lux;
+    StatuaPictrixLux sub_nubibus;
 
-    si (!cursus->cadentia)
+    si (!cursus->cadentia.particulae)
     {
         redde ZEPHYRUM;
     }
-    si (cursus->nivis_statua && cursus->nivis_statua->materiarum)
-    {
-        /* claritas flocci: lux caeli et solis nunc (nocte obscurus,
-         * ne luceat) */
-        StatuaPictrixLux lux = cursus->horologium
-            ? diurnum_status(cursus->hora).lux
-            : statua_pictrix_lux_ordinaria();
-                     f32 claritas;
-
-        /* color lucis quoque: nocte caeruleus ut nix iacens */
-        per (k = ZEPHYRUM; k < III; k++)
-        {
-            claritas = lux.caelum[k] + 0.35f * lux.sol[k];
-            si (lux.emissio > 0.0f)
-            {
-                claritas /= lux.emissio;
-            }
-            claritas = claritas > 1.0f ? 1.0f : claritas;
-            claritas = claritas < 0.04f ? 0.04f : claritas;
-            cursus->nivis_statua->materiae[ZEPHYRUM].color[k]
-                = claritas;
-        }
-    }
-    si (cursus->pluviae_statua && cursus->pluviae_statua->materiarum)
-    {
-        /* gutta: lux caeli sub nubibus (aura), caerulea et obscurior
-         * quam nix ne lineae albae sint */
-        StatuaPictrixLux lux = cursus->horologium
-            ? diurnum_status(cursus->hora).lux
-            : statua_pictrix_lux_ordinaria();
-                     f32 claritas;
-
-        _auram_in_lucem(cursus, &lux);
-        per (k = ZEPHYRUM; k < III; k++)
-        {
-            claritas = lux.caelum[k] + 0.35f * lux.sol[k];
-            si (lux.emissio > 0.0f)
-            {
-                claritas /= lux.emissio;
-            }
-            claritas = claritas > 1.0f ? 1.0f : claritas;
-            claritas = claritas < 0.04f ? 0.04f : claritas;
-            cursus->pluviae_statua->materiae[ZEPHYRUM].color[k]
-                = claritas * PLUVIAE_COLOR[k];
-        }
-    }
-    {
-        /* guttae omnes eadem inclinatio: axis y in directionem
-         * casus (deorsum et cum vento) */
-        f32 tractus[II];
-        f32 latus_x;
-        f32 latus_z;
-        f32 longitudo;
-        f32 norma;
-
-        cadentia_pluviae_tractus(mores, cursus->ventus, tractus);
-        latus_x    = tractus[ZEPHYRUM] / mores->pluviae_casus;
-        latus_z    = tractus[I] / mores->pluviae_casus;
-        longitudo  = (f32)sqrt((f64)(latus_x * latus_x + 1.0f
-            + latus_z * latus_z));
-
-        /* casus (latus_x, -1, latus_z); linea symmetrica, ergo axis sursum
-         * (-latus_x, 1, -latus_z) idem valet */
-        latus_x           = -latus_x / longitudo;
-        latus_z           = -latus_z / longitudo;
-        guttae_rotatio.x  = latus_z;
-        guttae_rotatio.y  = 0.0f;
-        guttae_rotatio.z  = -latus_x;
-        guttae_rotatio.w  = 1.0f + 1.0f / longitudo;
-        norma = (f32)sqrt((f64)(guttae_rotatio.x * guttae_rotatio.x
-            + guttae_rotatio.z * guttae_rotatio.z
-            + guttae_rotatio.w * guttae_rotatio.w));
-        guttae_rotatio.x /= norma;
-        guttae_rotatio.z /= norma;
-        guttae_rotatio.w /= norma;
-    }
-    numerus = particulae_numerus(cursus->cadentia);
-    per (k = ZEPHYRUM; k < numerus && n < capacitas; k++)
-    {
-                ParticulaVisa v;
-        StereometriaQuaternio rotatio;
-                          f32 dimidium;
-
-        si (   !particulae_legere(cursus->cadentia, k, &v)
-            || v.genus < ZEPHYRUM || v.genus >= CADENTIA_GENERA
-            || !cursus->cadentium_statuae[v.genus]
-            || v.mensura <= 0.004f)
-        {
-            perge;
-        }
-        si (v.genus == CADENS_PLUVIA)
-        {
-            locatae[n].statua    = cursus->cadentium_statuae[v.genus];
-            locatae[n].matrices  = cursus->cadentium_matrices[v.genus];
-            locatae[n].sphaerae  = NIHIL;
-            locatae[n].locatio   = stereometria_ex_trs(
-                stereometria_vector(v.x, v.y, v.z), guttae_rotatio,
-                stereometria_vector(mores->pluviae_latitudo,
-                    mores->pluviae_longitudo * v.mensura,
-                    mores->pluviae_latitudo));
-            n++;
-            perge;
-        }
-        dimidium = v.angulus * STEREOMETRIA_PI / 360.0f;
-        si (v.genus == CADENS_NIX || v.iacet)
-        {
-            /* floccus, aut folium iacens planum: circa y solum */
-            rotatio.x = 0.0f;
-            rotatio.y = (f32)sin((f64)dimidium);
-            rotatio.z = 0.0f;
-            rotatio.w = (f32)cos((f64)dimidium);
-        }
-        alioquin
-        {
-            /* folium cadens volvitur circa axem suum inclinatum */
-            f32 axis  = (f32)(v.signum & MXXIII) * (6.2831853f
-                / 1024.0f);
-            f32 sinus = (f32)sin((f64)(dimidium * 2.0f));
-
-            rotatio.x = 0.8f * (f32)cos((f64)axis) * sinus;
-            rotatio.y = 0.6f * sinus;
-            rotatio.z = 0.8f * (f32)sin((f64)axis) * sinus;
-            rotatio.w = (f32)cos((f64)(dimidium * 2.0f));
-        }
-        locatae[n].statua    = cursus->cadentium_statuae[v.genus];
-        locatae[n].matrices  = cursus->cadentium_matrices[v.genus];
-        locatae[n].sphaerae  = NIHIL;
-        locatae[n].locatio   = stereometria_ex_trs(
-            stereometria_vector(v.x, v.y, v.z), rotatio,
-            stereometria_vector(v.mensura, v.mensura, v.mensura));
-        n++;
-    }
-    cursus->cadentium_picta = n;
-    si (n > cursus->cadentium_maxima)
-    {
-        cursus->cadentium_maxima = n;
-    }
-    redde n;
+    lux = cursus->horologium ? diurnum_status(cursus->hora).lux
+        : statua_pictrix_lux_ordinaria();
+    sub_nubibus = lux;
+    _auram_in_lucem(cursus, &sub_nubibus);
+    redde cadentia_viva_locare(&cursus->cadentia,
+        &cursus->constitutio.cadentia, cursus->ventus, &lux,
+        &sub_nubibus, locatae, capacitas);
 }
 
 /* quoque quadro: greges circa personam, tempus promotum. VERUM si
@@ -6050,33 +5399,36 @@ _terrenum_notare (
             (duplex)cursus->aura.status.umor,
             (duplex)cursus->aura.status.ventus);
     }
-    si (cursus->cadentia)
+    si (cursus->cadentia.particulae)
     {
         imprimere("ambulator: cadentia: nix %u, pluvia %u, folia %u,"
             " picta"
             " quadro ultimo %u, maxime %u ex %u, omissae %u\n",
             (insignatus integer)particulae_numerus_generis(
-                cursus->cadentia, CADENS_NIX),
+                cursus->cadentia.particulae, CADENS_NIX),
             (insignatus integer)particulae_numerus_generis(
-                cursus->cadentia, CADENS_PLUVIA),
-            (insignatus integer)(particulae_numerus(cursus->cadentia)
-                - particulae_numerus_generis(cursus->cadentia,
+                cursus->cadentia.particulae, CADENS_PLUVIA),
+            (insignatus integer)(particulae_numerus(
+                cursus->cadentia.particulae)
+                - particulae_numerus_generis(cursus->cadentia.particulae,
                     CADENS_NIX)
-                - particulae_numerus_generis(cursus->cadentia,
+                - particulae_numerus_generis(cursus->cadentia.particulae,
                     CADENS_PLUVIA)),
-            (insignatus integer)cursus->cadentium_picta,
-            (insignatus integer)cursus->cadentium_maxima,
+            (insignatus integer)cursus->cadentia.picta,
+            (insignatus integer)cursus->cadentia.maxima,
             (insignatus integer)CADENTIA_MAXIMA,
-            (insignatus integer)particulae_omissae(cursus->cadentia));
+            (insignatus integer)particulae_omissae(
+                cursus->cadentia.particulae));
     }
-    si (cursus->pulvis)
+    si (cursus->pulvis.particulae)
     {
         imprimere("ambulator: pulvis: particulae quadro ultimo %u,"
             " maxime %u ex %u, omissae %u\n",
-            (insignatus integer)cursus->pulveris_picti,
-            (insignatus integer)cursus->pulveris_maximi,
+            (insignatus integer)cursus->pulvis.picta,
+            (insignatus integer)cursus->pulvis.maxima,
             (insignatus integer)PULVIS_MAXIMUS,
-            (insignatus integer)particulae_omissae(cursus->pulvis));
+            (insignatus integer)particulae_omissae(
+                cursus->pulvis.particulae));
     }
     si (cursus->oves)
     {
@@ -6311,7 +5663,7 @@ _scaenam_pingere (
             cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
         n += _situs_longe_locare(cursus, cursus->locatae + n,
             CASTELLA_SITUS_LOCI);
-        n += _pulverem_locare(cursus, cursus->locatae + n,
+        n += pulvis_locare(&cursus->pulvis, cursus->locatae + n,
             PULVIS_MAXIMUS);
         n += _cadentia_locare(cursus, cursus->locatae + n,
             CADENTIA_MAXIMA);
@@ -6331,7 +5683,7 @@ _scaenam_pingere (
             cursus->locatae, LOCATAE_MAXIMAE - XVI - PULVIS_MAXIMUS
                 - CADENTIA_MAXIMA);
 
-        n += _pulverem_locare(cursus, cursus->locatae + n,
+        n += pulvis_locare(&cursus->pulvis, cursus->locatae + n,
             PULVIS_MAXIMUS);
         n += _cadentia_locare(cursus, cursus->locatae + n,
             CADENTIA_MAXIMA);
@@ -6955,8 +6307,15 @@ _pictricem_parare (
     cursus->sp = cursus->pictrix ? statua_pictrix_creare(
         cursus->piscina, cursus->pictrix, PICTIONES_MAXIMAE)
         : NIHIL;
-    _pulverem_parare(cursus, optiones);
-    _cadentia_parare(cursus, optiones);
+    si (cursus->sp && optiones->pulvis > ZEPHYRUM)
+    {
+        (vacuum)pulvis_initiare(&cursus->pulvis, cursus->piscina);
+    }
+    si (cursus->sp && optiones->cadentia > ZEPHYRUM)
+    {
+        (vacuum)cadentia_viva_initiare(&cursus->cadentia,
+            cursus->piscina);
+    }
     _notare(cursus, !cursus->pictrix ? "pictrix: deest"
         : cursus->sp ? "pictrix: parata"
         : "pictrix: sine statuis");

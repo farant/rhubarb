@@ -1,0 +1,18 @@
+<interrogationes unitas="cadentia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change how snow, rain or leaves fall, for example bigger or slower flakes?
+    <responsum symbolum="CadentiaMores">Start from
+      cadentia_mores_ordinarii and change its fields. With
+      cadentia_constitutio_instituere the same fields are settings such
+      as cadentia.nix.casus, which a plugin can set.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between aura and cadentia settings for snow?
+    <responsum symbolum="CadentiaMores">aura decides how much falls
+      (aura.nix.praecipitatio). cadentia decides how it falls: speed,
+      size, drift and wind.</responsum>
+  </interrogatio>
+
+</interrogationes>

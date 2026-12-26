@@ -87,8 +87,9 @@
              utitur="fixus gramen granitum polyhedrum solidum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="aura" moduli="aura aura_constitutio"/>
-    <familia titulus="cadentia" moduli="cadentia cadentia_constitutio"/>
+    <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
+    <familia titulus="pulvis" moduli="pulvis" utitur="mundus"/>
     <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>

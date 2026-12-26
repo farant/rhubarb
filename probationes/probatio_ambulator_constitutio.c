@@ -72,8 +72,11 @@ _sectio_creare (
     CREDO_GRADUS("editio in morem venit solum cum applicatur");
     CREDO_VERUM(_ponere(c, &a, "aura.imber.ventus", 3.0f));
     CREDO_F32_PROXIMUS(a.aura.metae[AURA_IMBER].ventus, 2.6f, 0.0f);
-    CREDO_AEQUALIS_I32(ambulator_constitutionem_applicare(&a), I);
+    CREDO_VERUM(_ponere(c, &a, "cadentia.nix.casus", 0.8f));
+    CREDO_F32_PROXIMUS(a.cadentia.nivis_casus, 1.5f, 0.0f);
+    CREDO_AEQUALIS_I32(ambulator_constitutionem_applicare(&a), II);
     CREDO_F32_PROXIMUS(a.aura.metae[AURA_IMBER].ventus, 3.0f, 0.0f);
+    CREDO_F32_PROXIMUS(a.cadentia.nivis_casus, 0.8f, 0.0f);
     CREDO_AEQUALIS_I32(ambulator_constitutionem_applicare(&a),
         ZEPHYRUM);
     ambulator_constitutionem_destruere(&a);

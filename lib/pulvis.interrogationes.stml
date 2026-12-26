@@ -1,0 +1,19 @@
+<interrogationes unitas="pulvis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make dust, snow or splashes come up under a character's feet?
+    <responsum symbolum="pulvis_curare">Call pulvis_initiare once, then
+      pulvis_curare every frame with the character's MundusCorpus and
+      the kind of ground under it. Steps, landings, lunges and swimming
+      then emit particles. Put the living ones among your placed
+      statues with pulvis_locare.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I choose the dust colour from the ground colour?
+    <responsum symbolum="pulvis_genus_proximum">It returns earth, sand or
+      rock, whichever is nearest to an sRGB colour. Snow and water are
+      your decision: pass PULVIS_NIX or PULVIS_AQUA yourself.</responsum>
+  </interrogatio>
+
+</interrogationes>
