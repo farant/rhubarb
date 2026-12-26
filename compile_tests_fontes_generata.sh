@@ -35,6 +35,7 @@ declare -a SOURCE_FILES=(
     "lib/agmen.c"
     "lib/ambulator.c"
     "lib/ambulator_constitutio.c"
+    "lib/ambulator_iussum.c"
     "lib/ansae.c"
     "lib/antiphonale.c"
     "lib/anulus.c"

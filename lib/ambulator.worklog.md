@@ -163,3 +163,23 @@ start with the reason.
 Sheep settings come from the registry (`grex.oves.*`). After a change
 the walker hands them to the herds (`grex_mores_ponere`) and lets the
 herds be looked at again at once instead of within the second.
+
+## 2026-12-26 - query port: commands and the `mandatum` question
+
+`-rogationes 2` lets the port accept commands that change the running
+game (`i X Z`, `specta G [I]`, `hora H`, `tempus-anni N`, `aura N [1]`,
+`nubes N`); the default `1` stays read-only. `mandatum` (read-only)
+answers with the start line of this walker and the start options for
+its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
+`status` gained `iussa`, `opera_pendentia`, `quadra_quieta`, `saltus`,
+`saltus_fractus`. The parser, the reasons and what was checked are in
+lib/ambulator_iussum.worklog.md.
+
+## 2026-12-26: merge of the port's commands with the registry
+
+`_auram_cogere` (command `aura N`, option `-aura`) started the weather
+with `aura_initiare`, which means the built-in settings: a plugin's
+weather values were lost from then on, without any git conflict. It now
+uses `aura_initiare_morum` with the registry's settings. While a
+commanded weather is still flowing to its target, a changed setting
+moves the target and does not jump.
