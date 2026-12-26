@@ -1,0 +1,22 @@
+<interrogationes unitas="bibliotheca_rerum">
+
+  <interrogatio genus="quid">
+    <quaestio! (>where do the models and sounds that are not in git live?
+    <responsum symbolum="bibliotheca_rerum_aperire">In one folder that
+      every checkout shares: the start option, else the RHUBARB_ASSETS
+      variable, else ../rhubarb-assets beside the checkout. Inside it,
+      assets__communia holds what any game may use and assets__X what
+      only game X uses. A folder that was named but does not exist is
+      reported and never replaced by the next choice.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find an asset file by name from a game?
+    <responsum symbolum="bibliotheca_rerum_invenire">Open the library
+      once, then ask for a collection and a path such as
+      soni/ventus.wav, with the old build/ path as a fallback. On
+      failure the path that comes back is where the file should have
+      been, ready for a message.</responsum>
+  </interrogatio>
+
+</interrogationes>

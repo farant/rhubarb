@@ -57,4 +57,13 @@
       </responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tune the weather?
+    <responsum symbolum="AuraMores aura_mores_ordinarii aura_initiare_morum">Fill
+      an AuraMores with aura_mores_ordinarii, change what you want and
+      start with aura_initiare_morum. The weather keeps the pointer, so
+      a later change to the struct shows at the next step.
+      aura_initiare uses the defaults.</responsum>
+  </interrogatio>
+
 </interrogationes>

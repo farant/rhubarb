@@ -136,3 +136,50 @@ the measurements are in lib/passus_fixus.worklog.md.
 Not covered by the scenes: the genitor panel (`-ficta` does not reach
 it), and the real "sheep" statue, which is not in the repository's
 volume (the script puts another figure in its place).
+
+## 2026-12-26: the walker has a registry
+
+`ambulator_constitutio` creates the registry, installs the weather's
+settings, loads plugin files (`-additamentum`), opens the edit log and
+answers three read-only questions on the port (`valores`, `valor`,
+`explica`). Values reach the game once per frame, before the weather
+steps (`_constitutionem_curare`).
+
+The edit log (`build/ambulator/editiones.volumen`) is off with
+`-passus` and with the smoke run: reference pictures must depend on the
+code and the options only. A log that cannot be opened is reported and
+the walker runs without it; a plugin that does not load stops the
+start. A plugin named in the log whose file is not given again is
+simply absent, and its hand edits stay.
+
+## 2026-12-26: plugins from the option are for that run only; herds
+
+`-additamentum` no longer writes to the edit log: starting once with a
+plugin does not switch it on for the next start. The loader says which
+plugins it added, and they are switched on in whatever order their
+requirements allow. A plugin whose requirement is missing stops the
+start with the reason.
+
+Sheep settings come from the registry (`grex.oves.*`). After a change
+the walker hands them to the herds (`grex_mores_ponere`) and lets the
+herds be looked at again at once instead of within the second.
+
+## 2026-12-26 - query port: commands and the `mandatum` question
+
+`-rogationes 2` lets the port accept commands that change the running
+game (`i X Z`, `specta G [I]`, `hora H`, `tempus-anni N`, `aura N [1]`,
+`nubes N`); the default `1` stays read-only. `mandatum` (read-only)
+answers with the start line of this walker and the start options for
+its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
+`status` gained `iussa`, `opera_pendentia`, `quadra_quieta`, `saltus`,
+`saltus_fractus`. The parser, the reasons and what was checked are in
+lib/ambulator_iussum.worklog.md.
+
+## 2026-12-26: merge of the port's commands with the registry
+
+`_auram_cogere` (command `aura N`, option `-aura`) started the weather
+with `aura_initiare`, which means the built-in settings: a plugin's
+weather values were lost from then on, without any git conflict. It now
+uses `aura_initiare_morum` with the registry's settings. While a
+commanded weather is still flowing to its target, a changed setting
+moves the target and does not jump.

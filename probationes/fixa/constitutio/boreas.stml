@@ -1,0 +1,16 @@
+<!-- additamentum: hiems. Valorem moduli mutat, valorem suum declarat,
+     lucernam suam ponit -->
+<additamentum titulus="boreas" versio="1"
+  descriptio="A cold north wind and one more lamp">
+  <postulatum titulus="aura" versio="1"/>
+
+  <declaratio titulus="boreas.frigus" genus="fractus" praestitutum="0.5"
+    minimum="0" maximum="1" descriptio="How cold the wind feels"/>
+
+  <pone titulus="aura.vis" valor="0.9"/>
+  <pone titulus="aura.nubes" valor="densae"/>
+
+  <recordum genus="aura.lucerna" id="boreas.vigil">
+    <pone titulus="altitudo" valor="4"/>
+  </recordum>
+</additamentum>

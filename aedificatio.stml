@@ -235,6 +235,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/strata" provenientia="relatio"/>
   </actio>
+  <!-- bibliotheca rerum: res extra git contra indicem -->
+  <actio titulus="bibliotheca_rerum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/bibliotheca_rerum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/bibliotheca_rerum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/bibliotheca_rerum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/bibliotheca_rerum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/bibliotheca_rerum" provenientia="relatio"/>
+  </actio>
   <!-- quadratum (issues/00634): quadratum coloratum quod moderamen
        movet, schirmo toto; primus ludus in Windows -->
   <actio titulus="quadratum" genus="institutio">
@@ -1016,6 +1030,16 @@
     <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="organum.canon"/>
     <exitus via="lib/organum_canon.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- canon tabulae communis infixus (mos organum_canon) -->
+  <actio titulus="constitutio_canon" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/constitutio_canon_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/constitutio_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="constitutio.canon"/>
+    <exitus via="lib/constitutio_canon.c" provenientia="regeneratio"/>
   </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):
        conspectus.canon -> lib/conspectus_canon.c -->

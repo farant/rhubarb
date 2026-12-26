@@ -1,0 +1,56 @@
+<!--
+  bibliotheca_rerum.canon
+  Canon INDICIS RERUM (bibliotheca_rerum.stml, radix repositorii): res
+  quae in git non sunt - statuae, soni, volumina - cum mensura,
+  sigillo, fonte, licentia.
+
+  Quod nescitur "ignota" scribitur; licentia numquam coniicitur.
+  Lector lib/bibliotheca_rerum_index.c praeterea iudicat quod canon
+  dicere non potest: sigilli formam, collectionem ignotam, viam
+  exeuntem, rem bis inscriptam; deinde directorium verum contra indicem
+  (tools/bibliotheca_rerum.c).
+
+  VERSIO 1 (2026-12-26).
+-->
+<canon dialectus="bibliotheca" versio="1">
+
+  <elementum nomen="bibliotheca" radix="verum">
+    <liberum nomen="collectio" minimum="1"/>
+    <liberum nomen="res"/>
+  </elementum>
+
+  <elementum nomen="collectio"
+    nota="directorium sub radice bibliothecae: assets__communia ludis
+          omnibus patet, assets__X ludi X solius est">
+    <attributum nomen="titulus"    genus="textus" necessarium="verum"/>
+    <attributum nomen="descriptio" genus="textus"/>
+  </elementum>
+
+  <elementum nomen="res">
+    <attributum nomen="titulus"   genus="textus" necessarium="verum"/>
+    <attributum nomen="genus"     genus="electio" necessarium="verum">
+      <optio>persona</optio>
+      <optio>res</optio>
+      <optio>locus</optio>
+      <optio>sonus</optio>
+      <optio>volumen</optio>
+    </attributum>
+    <attributum nomen="collectio" genus="textus" necessarium="verum"/>
+    <attributum nomen="via"       genus="textus" necessarium="verum"/>
+    <attributum nomen="mensura"   genus="numerus" necessarium="verum"/>
+    <attributum nomen="sigillum"  genus="textus" necessarium="verum"
+      nota="SHA-256, hex minusculis"/>
+    <attributum nomen="fons"      genus="textus" necessarium="verum"/>
+    <attributum nomen="auctor"    genus="textus" necessarium="verum"/>
+    <attributum nomen="licentia"  genus="textus" necessarium="verum"/>
+    <attributum nomen="redistributio" genus="electio"
+      necessarium="verum">
+      <optio>licet</optio>
+      <optio>vetatur</optio>
+      <optio>ignota</optio>
+    </attributum>
+    <attributum nomen="derivatio" genus="textus" necessarium="verum"/>
+    <attributum nomen="exemplar"  genus="veritas" necessarium="verum"
+      nota="verum: res primaria, ex nulla alia refici potest"/>
+  </elementum>
+</canon>

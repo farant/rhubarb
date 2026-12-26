@@ -32,7 +32,8 @@
     <familia titulus="plagulae"
              moduli="filum iter_directoria lectiones flatura stml json tcp
                      hora_hybrida machina memoria_processus moneta processus
-                     scrinium sigillum volumen provenientia"/>
+                     scrinium sigillum volumen historia canon similitudo stml_macros
+                     provenientia"/>
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>
     <familia titulus="imagines"
@@ -50,6 +51,10 @@
 
   <stratum titulus="nucleus"
            descriptio="machina ipsa: pictura, statuae, sonus, moderamen, opera">
+    <familia titulus="constitutio"
+             descriptio="tabula communis: valores declarati, strata, editiones, acta"
+             moduli="constitutio constitutio_valor constitutio_acta
+                     constitutio_lectio constitutio_canon constitutio_mores"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores"/>
     <familia titulus="statua"
@@ -65,6 +70,8 @@
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
     <familia titulus="opera" moduli="opifices stamen auscultator passus_fixus"/>
+    <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
+             moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
 
   <stratum titulus="supellex" familiae="declarandae"
@@ -75,10 +82,10 @@
                      terrenum_tesserae"
              utitur="fixus gramen granitum polyhedrum solidum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
-    <familia titulus="aura" moduli="aura"/>
+    <familia titulus="aura" moduli="aura aura_constitutio"/>
     <familia titulus="diurnum" moduli="diurnum"/>
     <familia titulus="sonus_loci" moduli="sonus_loci"/>
-    <familia titulus="grex" moduli="grex"/>
+    <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitor_acer genitor_betula genitor_cautes
                      genitor_conifera genitor_electa genitor_electum
@@ -107,7 +114,8 @@
     <familia titulus="tormentum" moduli="tormentum"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator genitor_index genitor_tabella"
+             moduli="ambulator ambulator_constitutio ambulator_iussum
+                     genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
   </stratum>
 

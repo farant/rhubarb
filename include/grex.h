@@ -124,6 +124,23 @@ grex_creare (
     constans GrexMores* mores);
 
 /*
+ * grex_mores_ponere - mores copiae vivae mutare
+ *
+ * Mores vitae (corpus, celeritates, radius gregis, metus) animalia iam
+ * viva gradu proximo tenent. Mores SEDIUM (spatium_sedis, frequentia,
+ * minima, maxima) dicunt ubi et quot greges sint: si quis eorum
+ * mutatur, greges omnes dimittuntur et grex_curare proxima eos ex
+ * semine domi condit - ut copia semper ex semine et moribus sola
+ * pendeat. Mores iidem: nihil fit.
+ *
+ * @mores: NIHIL = ovium. Valores extra fines coguntur
+ */
+vacuum
+grex_mores_ponere (
+                  Grex* g,
+    constans GrexMores* mores);
+
+/*
  * grex_curare - greges quorum sedes intra radium a (x, z) iacet
  * vivos facere, eos quorum sedes ultra radium * 1.25 iacet dimittere
  *

@@ -1,0 +1,65 @@
+<interrogationes unitas="constitutio">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which layer wins when several set the same value?
+    <responsum symbolum="constitutio_explicare constitutio_ordo_additamentorum" via="lib/constitutio.worklog.md">Lowest
+      to highest: the declared default, a generator, plugins in their
+      order, hand edits, progress. The highest layer that says something
+      about a value wins, field by field for records.
+      constitutio_explicare lists every layer's value and marks the
+      winner; constitutio_explicationem_scribere gives the same as
+      text.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a declared value every frame without a lookup?
+    <responsum symbolum="constitutio_ansa constitutio_fractus constitutio_numerus">Call
+      constitutio_ansa once at load with the name and type; it returns
+      a handle, or 0 if the name is not declared or has another type.
+      Then constitutio_fractus, constitutio_numerus and their sisters
+      read it in constant time and allocate nothing. Handles stay valid
+      as long as the table lives, also when plugins come and
+      go.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change several values as one all-or-nothing edit?
+    <responsum symbolum="constitutio_gregem_incipere constitutio_gregem_committere constitutio_gregem_praevidere">Start
+      a group with constitutio_gregem_incipere, add operations with the
+      constitutio_grex_ functions, then constitutio_gregem_committere.
+      If any operation is refused nothing changes and the reason is
+      returned. With a log attached the group is one act and one undo
+      step. constitutio_gregem_praevidere shows what would change
+      without changing anything.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I store live simulation state such as positions here?
+    <responsum symbolum="constitutio_ligare constitutio_ligata_scribere">No.
+      Positions and velocities stay in the module's own structs and are
+      never logged. For a setting that a module keeps in its struct,
+      constitutio_ligare registers the address, and
+      constitutio_ligata_scribere copies changed values there when the
+      game asks for it between steps.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the game notice that a value changed?
+    <responsum symbolum="constitutio_mutatio_proxima constitutio_revisio">Drain
+      notices with constitutio_mutatio_proxima until it returns FALSUM;
+      a place changed twice between two drains is reported once. Or
+      compare constitutio_revisio with the number you saw last. The
+      table never calls back into the caller.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I switch a plugin on without writing it to the edit log?
+    <responsum symbolum="constitutio_additamentum_hoc_cursu_ponere">Call
+      constitutio_additamentum_hoc_cursu_ponere. The plugin takes its
+      usual place in the plugin layer, but the log, undo and the digest
+      of the hand layer do not know about it, and it ends with the
+      registry. If the plugin is switched on in the log too, it stays on
+      until both have ended.</responsum>
+  </interrogatio>
+
+</interrogationes>
