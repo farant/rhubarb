@@ -195,30 +195,30 @@ _directivam_legere (
         redde;
     }
     _spatia_transire(k);
-    inclusio               = (StrataInclusio*)xar_addere(inclusiones);
-    inclusio->linea        = linea;
-    inclusio->angulata     = _octetus(k, ZEPHYRUM) == '<';
-    inclusio->illegibilis  = FALSUM;
-    clausura               = inclusio->angulata ? '>' : '"';
+    inclusio            = (StrataInclusio*)xar_addere(inclusiones);
+    inclusio->linea     = linea;
+    inclusio->angulata  = _octetus(k, ZEPHYRUM) == '<';
+    inclusio->obscura   = FALSUM;
+    clausura            = inclusio->angulata ? '>' : '"';
     si (inclusio->angulata || _octetus(k, ZEPHYRUM) == '"')
     {
         k->locus++;
     }
     alioquin
     {
-        inclusio->illegibilis = VERUM;
+        inclusio->obscura = VERUM;
     }
     initium = k->locus;
     dum (   k->locus < k->textus.mensura
          && _octetus(k, ZEPHYRUM) != '\n'
          && _octetus(k, ZEPHYRUM) != '\r'
-         && (   inclusio->illegibilis
+         && (   inclusio->obscura
              || _octetus(k, ZEPHYRUM) != clausura))
     {
         k->locus++;
     }
     inclusio->titulus = chorda_sectio(k->textus, initium, k->locus);
-    si (!inclusio->illegibilis)
+    si (!inclusio->obscura)
     {
         si (_octetus(k, ZEPHYRUM) == clausura)
         {
@@ -226,7 +226,7 @@ _directivam_legere (
         }
         alioquin
         {
-            inclusio->illegibilis = VERUM;
+            inclusio->obscura = VERUM;
         }
     }
 }
@@ -944,7 +944,7 @@ _usus_declaratus (
 }
 
 interior vacuum
-_inclusionem_iudicare (
+_directivam_iudicare (
                  StrataOpus* o,
               StrataPlagula* p,
     constans StrataInclusio* n)
@@ -956,12 +956,12 @@ _inclusionem_iudicare (
                chorda basis = _sine_extensione(_basis(n->titulus));
 
     _modulum_scribere(a, ex);
-    si (n->illegibilis)
+    si (n->obscura)
     {
         chorda_aedificator_appendere_literis(a,
             ": #include non legitur: ");
         chorda_aedificator_appendere_chorda(a, n->titulus);
-        _vitium(o, STRATA_ILLEGIBILIS, p->via, n->linea, a);
+        _vitium(o, STRATA_OBSCURA, p->via, n->linea, a);
         redde;
     }
     ad = _modulum_invenire(o, basis);
@@ -1204,13 +1204,13 @@ strata_iudicare (
 
             /* systematis (<stdio.h>, <Cocoa/Cocoa.h>): compilatoris;
              * sed <chorda.h> per -Iinclude domesticum est */
-            si (   n->angulata && !n->illegibilis
+            si (   n->angulata && !n->obscura
                 && !tabula_dispersa_continet(domesticae, n->titulus))
             {
                 perge;
             }
             o.iudicium->inclusiones++;
-            _inclusionem_iudicare(&o, p, n);
+            _directivam_iudicare(&o, p, n);
         }
     }
     si (o.causarum > ZEPHYRUM)
@@ -1235,8 +1235,8 @@ strata_vitii_titulus (
             redde "non-declaratus";
         casus STRATA_USUS_NON_DECLARATUS:
             redde "usus-non-declaratus";
-        casus STRATA_ILLEGIBILIS:
-            redde "illegibilis";
+        casus STRATA_OBSCURA:
+            redde "obscura";
         casus STRATA_EXCEPTIO_VANA:
             redde "exceptio-vana";
         casus STRATA_USUS_VANUS:

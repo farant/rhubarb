@@ -44,17 +44,17 @@
 
 /* directiva inclusionis una */
 nomen structura {
-    chorda titulus;       /* inter signa; illegibilis: textus */
+    chorda titulus;       /* inter signa; obscura: textus */
        i32 linea;         /* ab I */
        b32 angulata;      /* forma <x.h> */
-       b32 illegibilis;   /* nec "..." nec <...>: per macrum */
+       b32 obscura;   /* nec "..." nec <...>: per macrum */
 } StrataInclusio;
 
 nomen enumeratio {
     STRATA_SUPERIUS = I,         /* stratum superius aut externum */
     STRATA_NON_DECLARATUS,       /* modulus inclusus sine loco */
     STRATA_USUS_NON_DECLARATUS,  /* familia aliam sine utitur= */
-    STRATA_ILLEGIBILIS,          /* #include per macrum */
+    STRATA_OBSCURA,          /* #include per macrum */
     STRATA_EXCEPTIO_VANA,        /* exceptio cui nihil respondet */
     STRATA_USUS_VANUS,           /* utitur= cui nihil respondet */
     STRATA_MODULUS_ABSENS        /* declaratus sine plagula */

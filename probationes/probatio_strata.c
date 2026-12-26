@@ -221,7 +221,7 @@ _sectio_lectio (
         CREDO_CHORDA_AEQUALIS_LITERIS(n->titulus, TITULI[i]);
         CREDO_AEQUALIS_I32(n->linea, LINEAE[i]);
         CREDO_VERUM(n->angulata == (i == I || i == III));
-        CREDO_VERUM(n->illegibilis == (i == V));
+        CREDO_VERUM(n->obscura == (i == V));
     }
 }
 
@@ -305,7 +305,7 @@ _sectio_non_declaratus (
     _arborem_parare(&a, DECLARATIO);
     _ponere(&a, "include/saxum.h", "#include CAPUT\n");
     (vacuum)_vitium_unum(_iudicare(&a, c->piscina, &causa),
-        STRATA_ILLEGIBILIS, "include/saxum.h", I);
+        STRATA_OBSCURA, "include/saxum.h", I);
 
     CREDO_GRADUS("modulus declaratus, plagula deleta");
     _arborem_parare(&a, DECLARATIO);
