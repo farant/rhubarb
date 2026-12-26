@@ -107,7 +107,7 @@
     <familia titulus="tormentum" moduli="tormentum"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator genitor_index genitor_tabella"
+             moduli="ambulator ambulator_iussum genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
   </stratum>
 
