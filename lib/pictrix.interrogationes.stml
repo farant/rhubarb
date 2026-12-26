@@ -161,4 +161,14 @@
       the pixel shader of every other pipeline.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I render a picture with no window on screen, at a size I choose?
+    <responsum symbolum="PictrixOptiones pictrix_creare pictrix_quadrum_legere FENESTRA_OCCULTA" via="lib/pictrix.worklog.md">Create
+      the window with FENESTRA_OCCULTA and set latitudo and altitudo
+      in PictrixOptiones. The frame then has that size in real
+      pixels, pictrix_praesentare shows nothing, and you read the
+      frame with pictrix_quadrum_legere. In the walker: -occulta
+      1920x1080 with -imago.</responsum>
+  </interrogatio>
+
 </interrogationes>

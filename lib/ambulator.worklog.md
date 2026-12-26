@@ -147,3 +147,22 @@ its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
 `status` gained `iussa`, `opera_pendentia`, `quadra_quieta`, `saltus`,
 `saltus_fractus`. The parser, the reasons and what was checked are in
 lib/ambulator_iussum.worklog.md.
+
+## 2026-12-26 - `-occulta LxA`: pictures with no visible window
+
+`-occulta 1920x1080` (64 .. 8192 each way) implies `-fenestra
+-machina`, opens the window with `FENESTRA_OCCULTA` and creates the
+GPU renderer with a fixed target of that size. Nothing appears on
+screen, no focus is taken, and the picture size no longer depends on
+the screen. Use with `-imago`, `-capturae` or the `imago` question.
+If the GPU renderer cannot be created the run stops with a message
+(no silent fall back to the CPU painter, which would give a different
+picture).
+
+The 2D overlay table takes its width from the PICTURE's aspect
+(`altitudo * L / A`), not from the window. Known wart: on a narrow
+picture (800x1400) the top bar and health circles are squeezed,
+because the overlay is laid out for a wide table.
+
+Frame time is the same as windowed at 1080p (6.3 ms on the mini);
+4K costs 18 ms there.
