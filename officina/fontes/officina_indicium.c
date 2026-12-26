@@ -675,10 +675,16 @@ _tag_de_typo (
             redde MEDULLA_TYPUS_S32;
         casus PRIMITIVUM_INTEGER_INSIGNATUM:
             redde MEDULLA_TYPUS_I32;
+        /* longus: latitudo ex magnitudine typi (M6 II.3; par
+         * _typus_medullae demissionis) */
         casus PRIMITIVUM_LONGUS:
+            redde (typus->magnitudo_octetorum == IV)
+                ? MEDULLA_TYPUS_S32 : MEDULLA_TYPUS_S64;
+        casus PRIMITIVUM_LONGUS_INSIGNATUM:
+            redde (typus->magnitudo_octetorum == IV)
+                ? MEDULLA_TYPUS_I32 : MEDULLA_TYPUS_I64;
         casus PRIMITIVUM_LONGUS_LONGUS:
             redde MEDULLA_TYPUS_S64;
-        casus PRIMITIVUM_LONGUS_INSIGNATUM:
         casus PRIMITIVUM_LONGUS_LONGUS_INSIGNATUM:
             redde MEDULLA_TYPUS_I64;
         casus PRIMITIVUM_FLUITANS:

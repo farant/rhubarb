@@ -83,3 +83,85 @@ The wrapper module is honestly bare (textual medulla, origo NIHIL).
 - With a native target the instruction count is 3: only the wrapper
   `$main` is interpreted. The launcher test uses that as evidence the
   target really ran native.
+
+## 2026-12-23 - M6 II.7a: -cursus, a program as a child (Windows too)
+
+Plan-2 Task 7, decision D5. The POSIX cursor isolates each program
+with fork and ends a hang with alarm; Windows has neither.
+
+- New mode `-cursus <via>...`: the tool starts itself once per program
+  with `-infans <via>` through lib/processus. The child loads that one
+  file (plus `-plagulae` names), runs its `main`, prints one table row
+  and exits with the cursor's codes (0, 40 bad exit, 41 stop, 42 trap,
+  43 fault seen by the interpreter, 44 link or region). The parent
+  holds the time limit and prints the table.
+- A crash of the interpreter itself: the parent reads it from the
+  child's end. POSIX: `RUINA (signum N)`. Windows: the exit code is the
+  exception number, `RUINA (exceptio 0xC0000005 accessus)`.
+- Time: `TEMPUS (>Ns)`. On Windows the job object ends the whole tree.
+- The parent side is officina/instrumenta/proles_custodita.{h,c}, host
+  neutral, so the Mac gates run the same code Windows runs.
+- It lives in interpretare, not in a new tool: the child needs exactly
+  interpretare's loading path, and a third copy of the 150-line
+  lexicon setup (cursor.c has the second) was the alternative. On
+  Windows `officina/cursor.sh` hands over to cursor_windows.sh, which
+  maps `-plagula` to this mode and refuses the rest by name.
+- Windows, function mode: `-mora` (default 60) cannot use alarm, so
+  the tool reruns itself with `-sine-custode` under the same guard.
+- The clock uses QueryPerformanceCounter on Windows; bibliothecae.c
+  takes getpid from the Microsoft runtime.
+
+Things to know:
+- The machinula catches most bad pointers itself (null, low, unknown
+  FILE, deep recursion all end as VITIUM). A real crash for the test
+  needed a wild HIGH pointer: `(char*)((size_t)1 << 45)`.
+- The child's output is captured and printed after it ends: the
+  Windows body of lib/processus cannot let a child inherit the
+  parent's output. Nothing streams while a program runs.
+- The limit covers loading too, not only the run (0.1 s on the Mac).
+- The child calls `proles_custodita_silere` so a crash opens no
+  system dialog; without it a crashing child under ssh would wait for
+  a window nobody sees.
+- Measured on the Alienware: pass + crash + 3 s loop in 3.5 s total.
+- Ubuntu (WSL2), first run: the crash section was red, the crashing
+  child took over 60 s to die and the parent printed TEMPUS. Cause:
+  core_pattern is a pipe there and the kernel sends the whole image,
+  the reserved region included (the same thing cursor.c met in M6
+  I.5). `proles_custodita_silere` now forbids the dump on Linux.
+
+## 2026-12-24 - M6 II.8: replay of child output is binary
+
+On Windows the child (`-infans`) writes its stdout in text mode: LF
+becomes CR LF in the captured bytes. The parent then wrote those
+bytes with fwrite to its own text-mode stdout and every CR LF became
+CR CR LF. Interpreted output could never equal native output.
+`_octetos_reddere` sets the stream to `_O_BINARY` for the replay and
+restores the mode after. Test: probatio_officina_proles section
+"salve" refuses "\r\r" (red on Windows first, 1 of 32).
+
+`officina/scripta_paria.sh` is the consumer: it reads the table line
+(`^<via> `, on stderr) for the exit code - PRAETERIIT = 0, `EXITUS n`
+= n - and compares it with the native exit code. Three demos exit 1
+on purpose (a failed self-check); they are pairs because both sides
+exit 1 with the same text.
+
+## 2026-12-25 - M6 II.9: include/ is walked first
+
+Headers are supplied to the preprocessor by bare file name, first
+seen wins (`_caput_praebere`, table `visa`). The walk was "." only,
+in the order the host's directory listing gives. The tree holds
+three files named latina.h; on Windows the fixture copy under
+briar/probationes/fixa/ came first and shadowed include/latina.h
+(no `enumeratio` there): 520 of 601 root suites failed to parse.
+Now `_capita_praeparare(..., "include")` runs before the "." walk.
+A header that exists only outside include/ is found as before.
+
+Not solved: two same-named headers both outside include/ still
+resolve by host order. cursor.c has the same single "." walk
+(ledger park).
+
+How the cause was found: no tool prints why a parse fails here
+("[parsura fracta]" only). A probe build on Windows printed the
+ERROR nodes' tokens: `typedef` came from a file whose line numbers
+did not fit include/latina.h. A parse failure line that named the
+first error's file and line would have saved the probe.

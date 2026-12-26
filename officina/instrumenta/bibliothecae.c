@@ -2,6 +2,7 @@
  * onerandae (vide bibliothecae.h; officina-bibliothecae-spec.md). */
 
 #include "postulata_posix.h"
+#include "officina_systema_windows.h"
 #include "bibliothecae.h"
 #include "aedilis.h"
 #include "aedilis_silva.h"
@@ -11,7 +12,9 @@
 
 #include <stdio.h>
 #include <string.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 
 #define DIRECTORIUM_SCOPI "build/bibliothecae_scopi"
 #define VIA_MAXIMA           1024

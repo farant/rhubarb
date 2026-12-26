@@ -65,7 +65,9 @@ principale (
 {
     constans character* hospes        = silva_lexicon_hospes_nativus();
     constans character* via_hospitis;
+    constans character* via_communis  = "silva/fontes/systema_posix.h";
     constans character* textus;
+                   b32  caput_c89     = FALSUM;
              character  causa[CCLVI];
                   long  m_communis  = 0L;
                   long  m_hospitis  = 0L;
@@ -79,22 +81,31 @@ principale (
 
     per (a = I; a < argc; a++)
     {
-        si (strcmp(argv[a], "-hospes") == ZEPHYRUM && a + I < argc)
+        si (strcmp(argv[a], "-c89") == ZEPHYRUM)
+        {
+            /* caput C89 (systema_c89.h) loco POSIX componitur */
+            caput_c89     = VERUM;
+            via_communis  = "silva/fontes/systema_c89.h";
+        }
+        alioquin si (   strcmp(argv[a], "-hospes") == ZEPHYRUM
+                     && a + I < argc)
         {
             hospes = argv[a + I];
             a++;
         }
         alioquin
         {
-            fprintf(stderr, "usus: lexicon [-hospes <titulus>]\n");
+            fprintf(stderr, "usus: lexicon [-c89] [-hospes"
+                " <titulus>]\n");
             redde II;
         }
     }
-    si (   strcmp(hospes, "macos") != ZEPHYRUM
-        && strcmp(hospes, "linux") != ZEPHYRUM)
+    si (   strcmp(hospes, "macos")   != ZEPHYRUM
+        && strcmp(hospes, "linux")   != ZEPHYRUM
+        && strcmp(hospes, "windows") != ZEPHYRUM)
     {
         fprintf(stderr, "lexicon: hospes ignotus: %s (macos,"
-            " linux)\n", hospes);
+            " linux, windows)\n", hospes);
         redde II;
     }
 
@@ -107,15 +118,16 @@ principale (
         redde II;
     }
 
-    fons_communis = _lexici_plagulam_legere(piscina,
-        "silva/fontes/systema_posix.h", &m_communis);
+    fons_communis = _lexici_plagulam_legere(piscina, via_communis,
+        &m_communis);
     si (fons_communis == NIHIL)
     {
-        fprintf(stderr, "lexicon: silva/fontes/systema_posix.h deest"
-            " (curre ex radice repositorii)\n");
+        fprintf(stderr, "lexicon: %s deest (curre ex radice"
+            " repositorii)\n", via_communis);
         redde II;
     }
-    via_hospitis = silva_lexicon_hospitis_via(hospes);
+    via_hospitis = caput_c89 ? silva_lexicon_hospitis_via_c89(hospes)
+                             : silva_lexicon_hospitis_via(hospes);
     si (via_hospitis != NIHIL)
     {
         fons_hospitis = _lexici_plagulam_legere(piscina, via_hospitis,

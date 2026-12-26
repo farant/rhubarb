@@ -9,6 +9,7 @@
  * sedes functionis contra indicem fixum (fixa/bibliothecae). */
 
 #include "postulata_posix.h"
+#include "officina_systema_windows.h"
 #include "latina.h"
 #include "piscina.h"
 #include "chorda.h"
@@ -20,7 +21,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 
 interior constans character*
 _radix (vacuum)

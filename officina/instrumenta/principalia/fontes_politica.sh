@@ -61,5 +61,5 @@ bases_excludendae() {
 # pro OMNIBUS in manifestum intrant, quodque sub custode suo
 # (tools/amalgama_fontes_generare.sh, silva_amalgama.c)
 hospites_amalgamatis() {
-    echo "macos linux"
+    echo "macos linux windows"
 }

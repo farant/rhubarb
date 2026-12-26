@@ -1376,3 +1376,44 @@ the diagnostic is not doubled. Test "sizeof typi ignoti" pins both;
 plants: dropping the analysis-time resolution -> count 0, resolving
 without recording -> count 2. This changed the oracle seal of 136
 files; the pin moved (materia/instrumenta/oraculum_silvae.worklog.md).
+
+## 2026-12-19 - forma hospitis: the target record (officina M6 II.1)
+
+`SilvaFormaHospitis` holds the four things about C types that differ
+between the house's hosts: size of `long`, size of `long double`, which
+primitive `size_t` is, which primitive `ptrdiff_t` is. Named values:
+"macos" and "linux" (same record: 8, 8, unsigned long, long) and
+"windows" (4, 8, unsigned long long, long long). The names are the ones
+`silva_lexicon_hospes_nativus()` returns.
+
+How it reaches the code: `silva_c89_formam_hospitis_ponere(name)` sets
+one process-wide pointer; `silva_c89_semantica_creare` COPIES the record
+into `sem->forma_hospitis`, so an object's answers never move after it
+is made. No call = the build host. The four analyse entry points are
+unchanged. Places that read it: the primitive size table, the integer
+literal typing, the two `sizeof` results, pointer subtraction.
+`_truncare` reads the size from the primitive type itself (no `sem` in
+its signature). Mixed-sign conversion and the interval ranges already
+compared `magnitudo_octetorum`, so they follow without a change.
+
+Measured on the real machine before writing the tests (cl 19.52,
+default mode and -std:c11 agree): `2147483648` and `4294967295` are
+UNSIGNED 4-byte (the C89 ladder: int, long, unsigned long), not
+`long long`; `4294967296` is 8-byte signed; `0x80000000` unsigned 4;
+`0x100000000` signed 8; `2147483648L` unsigned 4; `4294967296U`
+unsigned 8; `4294967296L` signed 8; sizeof yields unsigned 8; pointer
+difference signed 8; `(long)0x100000000` is 0; `struct {char; long;}`
+is 8; `long double` is 8; `wchar_t` is 2 (header work, task 2).
+The plan's task text said `2147483648` would be `long long` - wrong,
+the tests pin the measured answer.
+
+Not measured: a hex literal with bit 63 set under the Windows record
+(typed `unsigned long long` here, by reasoning). Not changed: the LP64
+literal rule (everything past `int` without a suffix stays `long`, even
+where clang says `unsigned long`) - default answers were to stay as
+they were. "linux" keeps `long double` = 8 (true value 16; stage 1 gap,
+question 01MA5Y794SXAB33V6A4J0P5WD3).
+
+silva.h is hand-written: the struct and the two functions were added
+there, and `SilvaFormaHospitis` to CADENDA_TYPEDEF in amalgamator.c
+(without it the amalgam fails with a typedef redefinition).

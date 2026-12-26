@@ -185,8 +185,14 @@ When narrowing scope: name the deferred use case and the path back.
   probatio_officina_nativum.c (differential: interpreted, compile,
   again; classes AEQUALE / MACHINULA_STRICTIOR / DIFFERT). Limits and
   M5b: phase-log "M5 RELATIO".
-- THE SECOND HOST (M6 stage 1, 2026-12): the interpreter runs on
-  Linux x86-64 (Ubuntu 24.04 in WSL2); no native backend there yet.
+- THREE HOSTS (M6 stages 1 and 2, 2026-12): the interpreter runs on
+  macOS arm64, Linux x86-64 (Ubuntu 24.04 in WSL2) and native
+  Windows 11 x64 (built with `cl`). The native backend is arm64
+  only. On Windows only SCRIPTS are interpreted - programs against
+  the Microsoft C runtime; house libraries are not loaded there
+  yet, so `cursor`'s sweep and gate are refused by name. Code is
+  written and committed on the Mac and only RUN on the other two
+  (a commit made on Windows skips the house gates).
   What is per host, and where:
   - link words and host name: tools/hospes.sh (`HOSPES`,
     `HOSPES_NEXUS`, `HOSPES_MATHEMATICA`, ...); every launcher here
@@ -197,6 +203,74 @@ When narrowing scope: name the deferred use case and the path back.
     two. A new section in systema_posix.h needs an answer in the
     Linux file or the load fails there. Certify on Ubuntu with
     `./officina/auspex_posix.sh` under clang AND gcc.
+  - the C89 header (M6 II.2): systema_c89.h is the common (Darwin)
+    text with section marks around what depends on the host;
+    silva/fontes/systema_c89_linux.h and systema_c89_windows.h answer
+    EVERY section. Lookup `silva_lexicon_hospitis_via_c89`, same
+    composer; `./officina/lexicon.sh -c89 [-hospes H]` prints the
+    result. Certify with `./officina/auspex_c89.sh` on each host
+    (clang, gcc, cl); a new host-dependent line needs a row in that
+    script's table for all three hosts. silva's own tools (examen,
+    percursus) read the common text raw.
+  - the region (M6 II.4): memory is writable only once the region
+    has handed it out. Each part is committed in 1 MB steps as it
+    grows (Windows needs it; the marks run on every host). Host work
+    is in officina_regio_hospes_posix.c / _windows.c. A test that
+    writes region memory should turn on strict mode
+    (`regio_severitatem_ponere`) so the Mac faults where Windows
+    would. On Windows only the region test runs so far:
+    `./tools/windows/probationes.sh
+    officina/probationes/probatio_officina_regio.c`.
+  - Windows (M6 II.5): the amalgam compiles under `cl` and the host
+    check runs there. The built-in table differs by host: 21 POSIX
+    names are absent on Windows (list `NOMINA_POSIX_SOLA` in
+    officina_machinula.c; glue and rows under `#ifndef _WIN32`). A
+    program that calls one halts with `decipula vocata: <name>`.
+    `machinula_tabulam_hospitis_ponere("windows")` gives the same
+    table on the Mac. Windows system headers come only through
+    officina_systema_windows.h, included first; the amalgam tool
+    keeps a `_WIN32` condition around an include it lifts.
+  - Windows headers (M6 II.6): silva/fontes/systema_posix_windows.h
+    answers every section. On Windows only scripts are interpreted
+    (programs against the Microsoft C runtime): `io.h`, `direct.h`,
+    `process.h`, `sys/stat.h`, `fcntl.h`, `errno.h` are offered;
+    POSIX-only headers and `windows.h` are absent, and a file that
+    includes one stops with `caput <x.h> in hospite windows abest`
+    (officina_demissio.h, "CAPITA IN HOSPITE ABSENTIA"). Certify on
+    the Alienware: compose on the Mac with `./officina/lexicon.sh
+    -c89 -hospes windows` then `-hospes windows` into one file, and
+    run `./officina/auspex_posix.sh -textus <file>` there.
+  - Windows tools (M6 II.7a): `interpretare -cursus <via>...` runs each
+    program as a child of itself with the time limit in the parent
+    (officina/instrumenta/proles_custodita.h); same code on every
+    host. On Windows that is the cursor: `officina/cursor.sh -plagula
+    <via>` hands over to cursor_windows.sh; the full sweep and -porta
+    are refused by name. Build there: `officina/windows_struere.sh`.
+    Suite there: `officina/probationes_windows.sh` (omitted suites
+    printed with their cause and counted). Test:
+    probatio_officina_proles (all hosts).
+  - Programs end to end (M6 II.8): `./officina/scripta_paria.sh`
+    (every host, run by hand, not a gate) builds each program in
+    officina/probationes/fixa/scripta_paria.txt natively, runs it
+    natively and interpreted, and wants stdout byte-equal and the
+    same exit code. `!via | causa` in the list = excluded by name
+    (counted, not run). A new libc-only program that should run on
+    Windows goes in that list; a DECIPULA line there names the
+    built-in to add.
+  - Windows golden files (M6 II.7b): fixa/*.windows.medulla are the
+    lowering under the Windows form (4-byte `long`), checked on every
+    host by probatio_officina_demissio's "(forma Windows)" sections.
+    A section that cannot exist on Windows is guarded out of the
+    section table with `#ifndef _WIN32` and named in an OMISSA line
+    the suite prints there.
+  - absent headers on the praeparator path (M6 II.7b): sessio and
+    vindex_onerator set the absent-header index themselves after
+    `praeparator_praeparare` (`Praeparatio.hospes`, `fons_posix`).
+    praeparator.c must stay free of officina_demissio.h (launchers
+    build it by hand against the amalgam). A function an instrumenta
+    unit calls must be declared in the hand-written
+    officina/amalgama/officina.h too. Test a foreign host from any
+    machine with `cfg.hospes = "windows"`.
   - the cursor gate list: fixa/cursor_transitus_linux.txt on Linux
     (234), fixa/cursor_transitus.txt on the Mac. The Linux list is
     NOT a house gate; run `./officina/cursor_porta.sh` on a Linux
@@ -205,9 +279,23 @@ When narrowing scope: name the deferred use case and the path back.
   - credo tag `nativum` on a section = needs a native backend on
     this host; off arm64 the runner omits it and COUNTS it
     (`N praeteritae, M fractae, K omissae`).
-  State on Ubuntu: officina 19 pass / 0 red / 1 omitted; sweep 292 of
-  547 pass (Mac 293). Gaps and what stage 2 needs: phase-log "M6
-  gradus I — interpres in Linux: RELATIO".
+  - headers by bare name (M6 II.9): `interpretare` supplies headers
+    by bare file name, first seen wins; it walks include/ first, then
+    the tree in the host's directory order. cursor.c still walks the
+    tree only. A mass parse failure on one host = check which
+    same-named header was picked.
+  State 2026-12-25 (909ef72fc). Officina suite: Mac 23/23; Ubuntu 22
+  pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
+  Comparison list: 20 equal to native on each host. House suites:
+  Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
+  Windows none (546 of 601 stop at the first house-library call).
+  Run on Ubuntu: `./officina/compile_probationes.sh`,
+  `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
+  Windows (Git Bash): `bash officina/probationes_windows.sh`,
+  `bash officina/scripta_paria.sh`. None of these is a house gate.
+  Gaps and what comes next: phase-log "M6 gradus I — interpres in
+  Linux: RELATIO" and "M6 gradus II — interpres in Windows nativo:
+  RELATIO".
 - ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
   1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)
      if missing (and its answer in systema_linux.h when the section
@@ -216,7 +304,10 @@ When narrowing scope: name the deferred use case and the path back.
   2. `_aed_<nomen>` in fontes/officina_machinula.c plus a row in the
      built-in table (third field: the host function for a PURE one
      the native backend may call directly, NIHIL for a stateful one,
-     which goes through the bridge);
+     which goes through the bridge); if the Microsoft C runtime has
+     no such function, put glue and row under `#ifndef _WIN32` and
+     add the name to `NOMINA_POSIX_SOLA` and to the list in
+     probatio_officina_forma_hospitis.c;
   3. a stateful one sets errno back (`_errno_retro`), notes reads and
      writes (`lectiones_notare`), and states its session behaviour:
      refused by a flag with the text "<nomen> in sessione recusatum",

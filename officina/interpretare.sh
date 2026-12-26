@@ -17,6 +17,16 @@ OFF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RADIX_DIR="$(cd "$OFF_DIR/.." && pwd)"
 BUILD_DIR="$OFF_DIR/build"
 
+# WINDOWS (officina M6 II.7a): sub MSVC aedificatur
+# (windows_struere.sh; semel - recentiam non iudicat) et currit
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        cd "$RADIX_DIR" || exit 2
+        [ -x officina/build/windows/interpretare.exe ] \
+            || ./officina/windows_struere.sh interpretare >&2 || exit 2
+        exec officina/build/windows/interpretare.exe "$@" ;;
+esac
+
 CELER=0
 if [ "${1:-}" = "-celer" ]; then
     CELER=1
@@ -84,6 +94,16 @@ src="$OFF_DIR/instrumenta/bibliothecae.c"
 obj="$BUILD_DIR/bibliothecae.o"
 if [ ! -f "$obj" ] || ! [ "$obj" -nt "$src" ] || caput_recentius "$obj"; then
     echo "  [bibliothecae] bibliothecae.c" >&2
+    clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" -c "$src" -o "$obj" || exit 1
+fi
+obj_files="$obj_files $obj"
+
+# proles custodita (-cursus: programma ut proles, terminus parentis -
+# M6 II.7a)
+src="$OFF_DIR/instrumenta/proles_custodita.c"
+obj="$BUILD_DIR/proles_custodita.o"
+if [ ! -f "$obj" ] || ! [ "$obj" -nt "$src" ] || caput_recentius "$obj"; then
+    echo "  [proles_custodita] proles_custodita.c" >&2
     clang "${GCC_FLAGS[@]}" "${INCLUDE_FLAGS[@]}" -c "$src" -o "$obj" || exit 1
 fi
 obj_files="$obj_files $obj"
