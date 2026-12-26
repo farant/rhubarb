@@ -252,6 +252,7 @@ declare -a RADIX_FONTES=(
     "dithering_exemplaria_tabulae"
     # mundus-plan T10: latus mundi ($world) et quae trahit
     "mundus_latus"
+    "tormentum"           # iactus (mundus_latus vocat; origin/main ddcf84bd5)
     "mundus_pictura"
     "mundus_oculus"
     "clavis_brevitatis"   # Ctrl pro Cmd (schirmata, pictor_actiones)

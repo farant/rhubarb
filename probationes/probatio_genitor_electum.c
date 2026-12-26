@@ -18,7 +18,33 @@
 #include <stdio.h>
 #include <string.h>
 
-#define RADIX_PROBATIONIS  "build/probatio_genitor_electa"
+/* radix repositorii probationis: sub area sectionis (credo_area), non
+ * in build/ arboris - fabrica scripturam extra aream membri recusat
+ * ('scripsit extra vestigium'). Receptacula sectionis propria sunt
+ * (credo statum inter sectiones manentem recusat). */
+#define VIA_PROBATIONIS_MAXIMA  (MXXIV + CXXVIII)
+
+interior vacuum
+_radicem_parare (
+    CredoContextus* c,
+         character* radix)
+{
+    constans character* area = credo_area(c);
+
+    sprintf(radix, "%s/electa_probationis",
+        area != NIHIL ? area : "build");
+}
+
+/* via sub radice in receptaculo vocantis */
+interior constans character*
+_sub_radice (
+             character* via,
+    constans character* radix,
+    constans character* suffixum)
+{
+    sprintf(via, "%s%s", radix, suffixum);
+    redde via;
+}
 
 interior Piscina*
 _piscina (vacuum)
@@ -243,13 +269,13 @@ _sectio_repositorium (
     GenitorElectaIntroitus  index[VIII];
                  character  clavis[GENITOR_ELECTA_CLAVIS];
                  character  causa[GENITOR_LECTIO_CAUSA];
-    /* quaesitor contextum non constantem petit */
-                 character radix_mutabilis[] = RADIX_PROBATIONIS;
-                       s32 alt = genitor_parametrum_invenire(g,
+                 character  radix[MXXIV];
+                 character  via[VIA_PROBATIONIS_MAXIMA];
+                       s32  alt = genitor_parametrum_invenire(g,
                            "altitudo");
 
-    (vacuum)c;
-    (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+    _radicem_parare(c, radix);
+    (vacuum)filum_arborem_delere(radix);
     /* claves */
     CREDO_VERUM (genitor_electa_clavis_licita("electum_001"));
     CREDO_VERUM (genitor_electa_clavis_licita("alta-pallida"));
@@ -262,12 +288,12 @@ _sectio_repositorium (
     CREDO_FALSUM (genitor_electa_clavis_licita(
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
     /* repositorium absens: nulla, et lectio causam dat */
-    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(radix,
         g, index, VIII), ZEPHYRUM);
-    CREDO_FALSUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+    CREDO_FALSUM (genitor_electa_legere(radix, g,
         "electum_001", &r, causa));
     CREDO_VERUM (strstr(causa, "no such favourite") != NIHIL);
-    CREDO_FALSUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+    CREDO_FALSUM (genitor_electa_legere(radix, g,
         "../x", &r, causa));
     CREDO_VERUM (strstr(causa, "not allowed") != NIHIL);
     /* servare: directoria creantur, clavis prima, titulus datus */
@@ -275,44 +301,44 @@ _sectio_repositorium (
     petitio.valores[alt]  = 14.0f;
     petitio.semen         = VII;
     CREDO_VERUM (genitor_electum_componere(&e, "", g, &petitio, NIHIL));
-    CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e, clavis));
+    CREDO_VERUM (genitor_electa_servare(radix, &e, clavis));
     CREDO_VERUM (strcmp(clavis, "electum_001") == ZEPHYRUM);
     CREDO_VERUM (strcmp(e.titulus, "favourite 1") == ZEPHYRUM);
-    CREDO_VERUM (filum_existit(RADIX_PROBATIONIS
-        "/betula/electa/electum_001.stml"));
+    CREDO_VERUM (filum_existit(_sub_radice(via, radix,
+        "/betula/electa/electum_001.stml")));
     /* alterum: clavis proxima, prius non superscriptum */
     petitio.valores[alt] = 9.0f;
     CREDO_VERUM (genitor_electum_componere(&e, "short", g, &petitio,
         NIHIL));
-    CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e, clavis));
+    CREDO_VERUM (genitor_electa_servare(radix, &e, clavis));
     CREDO_VERUM (strcmp(clavis, "electum_002") == ZEPHYRUM);
     CREDO_VERUM (strcmp(e.titulus, "short") == ZEPHYRUM);
-    CREDO_VERUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+    CREDO_VERUM (genitor_electa_legere(radix, g,
         "electum_001", &r, causa));
     CREDO_VERUM (r.petitio.valores[alt] == 14.0f);
     CREDO_AEQUALIS_S32 ((s32)r.petitio.semen, VII);
-    CREDO_VERUM (genitor_electa_legere(RADIX_PROBATIONIS, g,
+    CREDO_VERUM (genitor_electa_legere(radix, g,
         "electum_002", &r, NIHIL));
     CREDO_VERUM (r.petitio.valores[alt] == 9.0f);
     /* clavis exitus NIHIL licet; lacuna impletur */
-    CREDO_VERUM (filum_delere(RADIX_PROBATIONIS
-        "/betula/electa/electum_001.stml"));
+    CREDO_VERUM (filum_delere(_sub_radice(via, radix,
+        "/betula/electa/electum_001.stml")));
     CREDO_VERUM (genitor_electum_componere(&e, "", g, &petitio, NIHIL));
-    CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e, NIHIL));
+    CREDO_VERUM (genitor_electa_servare(radix, &e, NIHIL));
     CREDO_VERUM (strcmp(e.titulus, "favourite 1") == ZEPHYRUM);
     /* fila manu scripta: nomen proprium, plagula fracta, nomen
      * illicitum, filum alius generis */
-    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
-        "/betula/electa/alta.stml",
+    CREDO_VERUM (filum_scribere_literis(_sub_radice(via, radix,
+        "/betula/electa/alta.stml"),
         "<electum titulus=\"tall one\" genitor=\"betula\"/>"));
-    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
-        "/betula/electa/fracta.stml", "<electum"));
-    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
-        "/betula/electa/Mala Clavis.stml",
+    CREDO_VERUM (filum_scribere_literis(_sub_radice(via, radix,
+        "/betula/electa/fracta.stml"), "<electum"));
+    CREDO_VERUM (filum_scribere_literis(_sub_radice(via, radix,
+        "/betula/electa/Mala Clavis.stml"),
         "<electum titulus=\"x\" genitor=\"betula\"/>"));
-    CREDO_VERUM (filum_scribere_literis(RADIX_PROBATIONIS
-        "/betula/electa/nota.txt", "x"));
-    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+    CREDO_VERUM (filum_scribere_literis(_sub_radice(via, radix,
+        "/betula/electa/nota.txt"), "x"));
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(radix,
         g, index, VIII), IV);
     CREDO_VERUM (strcmp(index[ZEPHYRUM].clavis, "alta") == ZEPHYRUM);
     CREDO_VERUM (strcmp(index[ZEPHYRUM].titulus, "tall one")
@@ -326,24 +352,24 @@ _sectio_repositorium (
     CREDO_FALSUM (index[III].valet);
     CREDO_AEQUALIS_S32 ((s32)index[III].titulus[ZEPHYRUM], ZEPHYRUM);
     /* capacitas */
-    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(radix,
         g, index, II), II);
-    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(radix,
         NIHIL, index, VIII), ZEPHYRUM);
-    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(RADIX_PROBATIONIS,
+    CREDO_AEQUALIS_S32 ((s32)genitor_electa_enumerare(radix,
         g, NIHIL, VIII), ZEPHYRUM);
     /* quaesitor: ctx radix */
-    CREDO_VERUM (genitor_electa_quaerere((vacuum*)radix_mutabilis, g,
+    CREDO_VERUM (genitor_electa_quaerere((vacuum*)radix, g,
         "alta", &r));
     CREDO_VERUM (strcmp(r.titulus, "tall one") == ZEPHYRUM);
-    CREDO_FALSUM (genitor_electa_quaerere((vacuum*)radix_mutabilis, g,
+    CREDO_FALSUM (genitor_electa_quaerere((vacuum*)radix, g,
         "nulla", &r));
-    CREDO_FALSUM (genitor_electa_legere(RADIX_PROBATIONIS, g, "fracta",
+    CREDO_FALSUM (genitor_electa_legere(radix, g, "fracta",
         &r, causa));
     CREDO_VERUM (strstr(causa, "not valid STML") != NIHIL);
-    CREDO_FALSUM (genitor_electa_servare(RADIX_PROBATIONIS, NIHIL,
+    CREDO_FALSUM (genitor_electa_servare(radix, NIHIL,
         clavis));
-    (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+    (vacuum)filum_arborem_delere(radix);
 }
 
 /* familia: electum copiam familiae et propria simul tenet; tria
@@ -453,8 +479,11 @@ _sectio_granitum (
             GenitorElectum e;
                        f32 dispersiones[GENITOR_PARAMETRA_MAXIMA];
                  character clavis[GENITOR_ELECTA_CLAVIS];
+                 character radix[MXXIV];
+                 character via[VIA_PROBATIONIS_MAXIMA];
 
-            (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+            _radicem_parare(c, radix);
+            (vacuum)filum_arborem_delere(radix);
             memset(dispersiones, ZEPHYRUM, magnitudo(dispersiones));
             dispersiones[GRANITUM_GRANUM]     = 0.25f;
             dispersiones[GRANITUM_PARAMETRA]  = 2.0f;
@@ -462,11 +491,11 @@ _sectio_granitum (
             petitio.semen = XLI;
             CREDO_VERUM (genitor_electum_componere(&e, "moles", g,
                 &petitio, dispersiones));
-            CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e,
+            CREDO_VERUM (genitor_electa_servare(radix, &e,
                 clavis));
-            CREDO_VERUM (filum_existit(RADIX_PROBATIONIS
-                "/granitum/electa/electum_001.stml"));
-            CREDO_VERUM (genitor_electa_legere(RADIX_PROBATIONIS,
+            CREDO_VERUM (filum_existit(_sub_radice(via, radix,
+                "/granitum/electa/electum_001.stml")));
+            CREDO_VERUM (genitor_electa_legere(radix,
                 frater, clavis, &f, causa));
             CREDO_AEQUALIS_S32 ((s32)f.petitio.semen, XLI);
             CREDO_VERUM (f.dispersiones[GRANITUM_GRANUM] == 0.25f);
@@ -475,12 +504,12 @@ _sectio_granitum (
             genitor_petitio_ordinaria(frater, &petitio);
             CREDO_VERUM (genitor_electum_componere(&e, "saxum", frater,
                 &petitio, NIHIL));
-            CREDO_VERUM (genitor_electa_servare(RADIX_PROBATIONIS, &e,
+            CREDO_VERUM (genitor_electa_servare(radix, &e,
                 clavis));
             CREDO_VERUM (strcmp(clavis, "electum_002") == ZEPHYRUM);
-            CREDO_VERUM (filum_existit(RADIX_PROBATIONIS
-                "/granitum/electa/electum_002.stml"));
-            (vacuum)filum_arborem_delere(RADIX_PROBATIONIS);
+            CREDO_VERUM (filum_existit(_sub_radice(via, radix,
+                "/granitum/electa/electum_002.stml")));
+            (vacuum)filum_arborem_delere(radix);
         }
         /* genitor extra familiam electa graniti non legit */
         CREDO_FALSUM (genitor_electa_legere(GENITOR_ELECTA_RADIX,
