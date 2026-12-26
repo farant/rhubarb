@@ -22,7 +22,7 @@
  *              [-gramen N] [-gramen-densitas N] [-ventus N] [-lactea N]
  *              [-longinqua N]
  *              [-tempus-anni 0..3] [-tempus-dies N]
- *              [-sonus 0..200] [-soni VIA]
+ *              [-sonus 0..200] [-soni VIA] [-res VIA]
  *              [-limen PLAGULA] [-limen-imago PLAGULA]
  *              [-suspicere GRADUS] [-specula UNITATES]
  *              [-transitus UNITATES]]
@@ -36,6 +36,11 @@
  *
  * -volumen V     loci et personae (ordinarium build/mundus.volumen,
  *                quod tools/mundus_volumen.sh struit); solum legitur
+ * -res V         bibliotheca rerum (statuae, soni): aliter variabilis
+ *                RHUBARB_ASSETS, aliter ../rhubarb-assets iuxta
+ *                arborem, postremo build/soni. Quid desit initio
+ *                nominatur (vide bibliotheca_rerum.stml)
+ * -soni V        plagulae soni ex V SOLA
  * -fenestra      fenestra ordinaria; aliter schirmus totus
  * -altitudo N    pixela nostra ab imo ad summum (ordinaria DXL)
  * -secundae N    post N secundas finit
@@ -226,6 +231,7 @@
 #include "moderamen_introitus.h"
 #include "moderamen_fons.h"
 #include "ambulator.h"
+#include "lectiones.h"
 #include "imago.h"
 #include "imago_opus.h"
 #include "dithering.h"
@@ -256,6 +262,7 @@
 #include "ambulator_constitutio.h"
 #include "aura.h"
 #include "auscultator.h"
+#include "bibliotheca_rerum.h"
 #include "passus_fixus.h"
 #include "statua_structor.h"
 #include "mundus.h"
@@ -455,8 +462,11 @@ nomen structura {
                    s64 tempus_anni; /* -tempus-anni: 0 ver, I aestas
                                      * (ordinarium), II autumnus,
                                      * III hiems */
+    constans character* via_rerum;   /* -res: radix bibliothecae rerum;
+                                      * NIHIL = RHUBARB_ASSETS aut
+                                      * ../rhubarb-assets */
     constans character* via_sonorum; /* -soni: via plagularum soni
-                                     * (ordinaria build/soni) */
+                                     * sola; NIHIL = bibliotheca */
     constans character* via_liminis; /* -limen: pictura dum mundus
                                      * paratur (PNG aut JPEG;
                                      * ordinaria
@@ -673,7 +683,9 @@ nomen structura {
                              [TERRENUM_TESSERAE_ARBORES_MAXIMAE];
                     i32 arborum_numeri[IV][TERRENUM_ARBORES_NUMERUS];
                     i32 arborum_gradus[TERRENUM_ARBORES_NUMERUS];
-    /* via plagularum soni ("<via>/<fons>.wav"); NIHIL: nullae */
+    /* via plagularum soni ("<via>/<fons>.wav") a -soni;
+     * NIHIL: bibliotheca rerum, deinde build/soni */
+       BibliothecaRerum  bibliotheca;
      constans character* sonus_via;
                     i32  sonus_plagulae;  /* plagulae lectae */
            constans f32* sonus_vocum_tabulae[SONUS_LOCI_STRATA_MAXIMA];
@@ -785,6 +797,7 @@ usum_imprimere (vacuum)
         "                [-secundae N] [-imago VIA] [-acta DIR]\n"
         "                [-machina] [-machina-plana] [-sine-machina]\n"
         "                [-liber]\n"
+        "                [-res VIA] [-soni VIA]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
@@ -1490,6 +1503,39 @@ _rupem_parare (
 #define SONUS_IUSSI_INTERVALLUM 0.05f  /* s inter iussa lucri */
 #define SONUS_RADIUS_LOCI       12.0f  /* unitates circa personam */
 
+/* ubi plagula soni sit: -soni VIA solam illam quaerit; aliter
+ * bibliotheca rerum, deinde build/soni. FALSUM: abest, et via locum
+ * fert ubi esse debuit */
+interior b32
+_soni_viam_invenire (
+       constans Cursus* cursus,
+    constans character* fons,
+             character* via,
+                   i32  mensura)
+{
+    character propria[CXXVIII];
+    character vetus[CXXVIII];
+
+    via[ZEPHYRUM] = '\0';
+    si (strlen(fons) > LXIV)
+    {
+        redde FALSUM;
+    }
+    si (cursus->sonus_via)
+    {
+        si (strlen(cursus->sonus_via) + strlen(fons) + VIII > mensura)
+        {
+            redde FALSUM;
+        }
+        sprintf(via, "%s/%s.wav", cursus->sonus_via, fons);
+        redde filum_existit(via);
+    }
+    sprintf(propria, "soni/%s.wav", fons);
+    sprintf(vetus, "build/soni/%s.wav", fons);
+    redde bibliotheca_rerum_invenire(&cursus->bibliotheca,
+        BIBLIOTHECA_RERUM_COMMUNIA, propria, vetus, via, mensura);
+}
+
 /* plagula "<via>/<fons>.wav" ut exempla mono SONUS_FREQUENTIAE in
  * piscina 'destinatio': ad 'secundae' prima tonsa, stereo in medium
  * plicata, frequentia aliena conversa. NIHIL: plagula abest aut forma
@@ -1509,14 +1555,7 @@ _sonum_ex_plagula (
           f32* x = NIHIL;
           i32  k;
 
-    si (   !cursus->sonus_via
-        || strlen(cursus->sonus_via) + strlen(fons) + VIII
-            > magnitudo(via))
-    {
-        redde NIHIL;
-    }
-    sprintf(via, "%s/%s.wav", cursus->sonus_via, fons);
-    si (!filum_existit(via))
+    si (!_soni_viam_invenire(cursus, fons, via, (i32)magnitudo(via)))
     {
         redde NIHIL;
     }
@@ -1923,7 +1962,6 @@ _sonum_parare (
         redde;
     }
     cursus->sonus_apertus      = VERUM;
-    cursus->sonus_via          = optiones->via_sonorum;
     cursus->sonus_sors         = (i32)optiones->terrenum + XVII;
     cursus->sonus_aula_missa   = -1.0f;
     cursus->sonus_regio        = *regio;
@@ -7645,7 +7683,7 @@ _optiones_legere (
     optiones->tempus_anni         = I;
     optiones->tempus_dies         = III;
     optiones->sonus               = C;
-    optiones->via_sonorum         = "build/soni";
+    optiones->via_sonorum         = NIHIL;
     optiones->via_liminis         = "tools/ambulator_limen.png";
     optiones->acies               = ACIES_EXEMPLAR;
     optiones->plaga               = TERRENUM_PLAGA_PINETUM;
@@ -7967,6 +8005,11 @@ _optiones_legere (
             optiones->via_voluminis  = valor;
             bene                     = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-res") == ZEPHYRUM)
+        {
+            optiones->via_rerum  = valor;
+            bene                 = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-soni") == ZEPHYRUM)
         {
             optiones->via_sonorum  = valor;
@@ -8011,6 +8054,104 @@ _optiones_legere (
     redde VERUM;
 }
 
+/* RES ABSENTES statim initio nominantur (etiam ubi sonus tacet): soni
+ * quorum plagula deest et personae quae in volumine desunt. Ludus
+ * pergit. Cum omnia adsunt linea una est */
+interior vacuum
+_res_nuntiare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    /* personae domus: index bibliotheca_rerum.stml */
+    hic_manens constans character* constans PERSONAE[] = {
+        "mushroom", "child-aviator", "dragon-giraffe", "fox-tinkerer",
+        "rabbit-seamstress", "raccoon-wizard", "sheep", "stone-golem"
+    };
+    constans SonusLociStratum* strata;
+                          Xar* inscriptae;
+                    character  via[DXII];
+                          i32  soni    = ZEPHYRUM;
+                          i32  desunt  = ZEPHYRUM;
+                          i32  n;
+                          i32  k;
+                          i32  m;
+
+    si (   cursus->bibliotheca.origo != BIBLIOTHECA_RERUM_NULLA
+        && !cursus->bibliotheca.adest)
+    {
+        imprimere("ambulator: res: BIBLIOTHECA ABEST: %s (%s)\n",
+            cursus->bibliotheca.radix,
+            bibliotheca_rerum_originis_titulus(
+                cursus->bibliotheca.origo));
+    }
+    strata = sonus_loci_strata_ordinaria(&n);
+    per (k = ZEPHYRUM; k <= n; k++)
+    {
+        constans character* fons = k < n ? strata[k].fons : "ovis";
+
+        /* fons idem in stratis pluribus semel numeratur */
+        per (m = ZEPHYRUM; m < k; m++)
+        {
+            si (strcmp(strata[m].fons, fons) == ZEPHYRUM)
+            {
+                frange;
+            }
+        }
+        si (m < k)
+        {
+            perge;
+        }
+        soni++;
+        si (!_soni_viam_invenire(cursus, fons, via,
+                (i32)magnitudo(via)))
+        {
+            desunt++;
+            imprimere("ambulator: res: SONUS DEEST: %s (%s)\n", fons,
+                via);
+        }
+    }
+    imprimere("ambulator: res: soni %u ex %u, bibliotheca %s%s%s\n",
+        (insignatus integer)(soni - desunt), (insignatus integer)soni,
+        bibliotheca_rerum_originis_titulus(cursus->bibliotheca.origo),
+        cursus->bibliotheca.adest ? " " : "",
+        cursus->bibliotheca.adest ? cursus->bibliotheca.radix : "");
+    inscriptae  = statuae_enumerare(cursus->volumen, cursus->piscina);
+    desunt      = ZEPHYRUM;
+    n           = (i32)(magnitudo(PERSONAE) / magnitudo(PERSONAE[0]));
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        b32 adest = FALSUM;
+
+        per (m = ZEPHYRUM; inscriptae && m < xar_numerus(inscriptae);
+            m++)
+        {
+            constans StatuaeInscriptio* x = (constans
+                StatuaeInscriptio*)xar_obtinere(inscriptae, m);
+
+            si (   x->genus == STATUAE_GENUS_STATUA
+                && chorda_aequalis_literis(x->titulus, PERSONAE[k]))
+            {
+                adest = VERUM;
+                frange;
+            }
+        }
+        si (!adest)
+        {
+            desunt++;
+            imprimere("ambulator: res: PERSONA DEEST: %s\n",
+                PERSONAE[k]);
+        }
+    }
+    imprimere("ambulator: res: personae %u ex %u in %s\n",
+        (insignatus integer)(n - desunt), (insignatus integer)n,
+        optiones->via_voluminis);
+    si (desunt > ZEPHYRUM)
+    {
+        imprimere("ambulator: res: volumen plenum strue:"
+            " ./tools/ambulator_volumen.sh VIA, deinde -volumen VIA\n");
+    }
+}
+
 interior b32
 _currere (
                Cursus* cursus,
@@ -8028,6 +8169,11 @@ _currere (
             optiones->via_voluminis);
         redde FALSUM;
     }
+    cursus->sonus_via = optiones->via_sonorum;
+    (vacuum)bibliotheca_rerum_aperire(&cursus->bibliotheca,
+        optiones->via_rerum,
+        lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
+    _res_nuntiare(cursus, optiones);
     thema_initiare();
     moderamen_initiare(&cursus->moderamen);
     _notare(cursus, "initium");
