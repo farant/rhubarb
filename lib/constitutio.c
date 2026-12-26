@@ -37,6 +37,9 @@
 
 #define CELLAE_INITIALES   CXXVIII
 
+/* 2^53: per f64 sine damno scribitur */
+#define TEMPUS_MAXIMUM     ((s64)I << LIII)
+
 nomen enumeratio {
     MODUS_STRICTUS = I,   /* editio viva: leges status quoque */
     MODUS_LAXUS,          /* ex actis */
@@ -635,7 +638,7 @@ _vivit (
 }
 
 interior vacuum
-_sordidare (
+_inquinare (
     Constitutio* tabula,
             i32  cella)
 {
@@ -804,7 +807,7 @@ _nexum_ponere (
     {
         _nexum_digerere(tabula, n, stratum->digestum, VERUM);
     }
-    _sordidare(tabula, cella);
+    _inquinare(tabula, cella);
 }
 
 interior vacuum
@@ -848,7 +851,7 @@ _nexum_tollere (
     n->cellae_proximus  = tabula->liberi;
     tabula->liberi      = n;
     tabula->nexuum--;
-    _sordidare(tabula, cella);
+    _inquinare(tabula, cella);
 }
 
 interior vacuum
@@ -863,7 +866,7 @@ _strati_nexus_tollere (
 }
 
 interior vacuum
-_strati_cellas_sordidare (
+_strati_cellas_inquinare (
          Constitutio* tabula,
     constans Stratum* stratum)
 {
@@ -871,7 +874,7 @@ _strati_cellas_sordidare (
 
     per (n = stratum->primus; n; n = n->strati_proximus)
     {
-        _sordidare(tabula, n->cella);
+        _inquinare(tabula, n->cella);
     }
 }
 
@@ -1292,7 +1295,7 @@ _additamenta_renovare (
         si (   p->stratum->activum != activum
             || (activum && p->stratum->ordo != ordo))
         {
-            _strati_cellas_sordidare(tabula, p->stratum);
+            _strati_cellas_inquinare(tabula, p->stratum);
         }
         p->stratum->activum  = activum;
         p->stratum->ordo     = ordo;
@@ -1862,7 +1865,7 @@ constitutio_valores_declarare (
             nova[i].renovationes  = d->renovationes;
             *d                    = nova[i];
             d->cella              = cella;
-            _sordidare(tabula, cella);
+            _inquinare(tabula, cella);
         }
         alioquin
         {
@@ -2018,7 +2021,7 @@ constitutio_genus_declarare (
         r = (Recordum*)xar_obtinere(tabula->recorda, i);
         per (k = I; r->genus == g && k <= g->camporum; k++)
         {
-            _sordidare(tabula, r->cella + k);
+            _inquinare(tabula, r->cella + k);
         }
     }
     constitutio_fasciculum_finire(tabula);
@@ -3309,6 +3312,15 @@ constitutio_recordi_genus (
 }
 
 i32
+constitutio_ansae_recordum (
+    constans Constitutio* tabula,
+                     i32  ansa)
+{
+    redde ansa < tabula->cellarum && tabula->cellae[ansa].recordum
+        ? tabula->cellae[ansa].recordum->index : ZEPHYRUM;
+}
+
+i32
 constitutio_campi_ansa (
     constans Constitutio* tabula,
                      i32  recordum,
@@ -3682,6 +3694,12 @@ _gregem_iudicare (
         || !constitutio_valorem_iudicare(&forma, &auctor, NIHIL))
     {
         redde _recusare(causa, "auctor malus aut nullus", _vacua(),
+            _vacua());
+    }
+    si (   grex->auctor.tempus < ZEPHYRUM
+        || grex->auctor.tempus > TEMPUS_MAXIMUM)
+    {
+        redde _recusare(causa, "tempus extra fines", _vacua(),
             _vacua());
     }
     si (grex->auctor.additamentum.mensura > ZEPHYRUM)
@@ -4505,19 +4523,22 @@ constitutio_ligata_scribere (
  * Pro actis
  * ================================================== */
 
-vacuum
+b32
 constitutio_scriptorem_ponere (
             Constitutio* tabula,
                     i32  stratum,
     ConstitutioScriptor  scriptor,
                  vacuum* ctx)
 {
-    si (   stratum == CONSTITUTIO_MANUS
-        || stratum == CONSTITUTIO_PROGRESSUS)
+    si (   (stratum != CONSTITUTIO_MANUS
+            && stratum != CONSTITUTIO_PROGRESSUS)
+        || (scriptor && tabula->scriptores[stratum].functio))
     {
-        tabula->scriptores[stratum].functio  = scriptor;
-        tabula->scriptores[stratum].ctx      = ctx;
+        redde FALSUM;
     }
+    tabula->scriptores[stratum].functio  = scriptor;
+    tabula->scriptores[stratum].ctx      = ctx;
+    redde VERUM;
 }
 
 b32

@@ -381,6 +381,12 @@ constitutio_recordi_genus (
     constans Constitutio* tabula,
                      i32  recordum);
 
+/* recordum cuius ansa vita aut campus est; ZEPHYRUM si valor */
+i32
+constitutio_ansae_recordum (
+    constans Constitutio* tabula,
+                     i32  ansa);
+
 /* ansa campi recordi: eadem quam valorum lectiones accipiunt */
 i32
 constitutio_campi_ansa (
@@ -746,7 +752,9 @@ nomen b32 (*ConstitutioScriptor) (
     constans ConstitutioGrex* grex,
             ConstitutioCausa* causa);
 
-vacuum
+/* scriptor unus per stratum: FALSUM si alius iam sedet. functio NIHIL
+ * tollit */
+b32
 constitutio_scriptorem_ponere (
             Constitutio* tabula,
                     i32  stratum,
