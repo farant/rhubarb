@@ -89,6 +89,20 @@ aura_genus_partis (
     i32 dies,
     i32 pars);
 
+/* numeri ad quos pars diei tendit: meta generis partis
+ * (aura_genus_partis), sed in parte SERENA copia nubium variat (a
+ * caelo fere vacuo ad nubes sparsas, saepius pauciores; locus umidus
+ * plures habet). Functio pura, ut aura_genus_partis; genus partis
+ * in *genus scribitur (NIHIL licet) */
+AuraNumeri
+aura_meta_partis (
+    i32  semen,
+    s32  tempus_anni,
+    f32  locus,
+    i32  dies,
+    i32  pars,
+    s32* genus);
+
 /* statum STATIM ad metam generis ponere (initium, aut aura coacta).
  * nivalis: praecipitatio nix est */
 vacuum
@@ -101,6 +115,14 @@ vacuum
 aura_metam_ponere (
     Aura* aura,
      s32  genus);
+
+/* metam NUMERIS PROPRIIS mutare (ex aura_meta_partis); numeri intra
+ * limites truncantur; status manet et lente sequitur */
+vacuum
+aura_metam_propriam_ponere (
+          Aura* aura,
+           s32  genus,
+    AuraNumeri  meta);
 
 /* statum per dt secundas ad metam promovere. dt non positivum nihil
  * agit; dt longum in partes dividitur */

@@ -44,4 +44,17 @@
       zero; only rain wets the ground.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make clear days differ from one another?
+    <responsum symbolum="aura_meta_partis">Ask aura_meta_partis for
+      the part of the day (same arguments as aura_genus_partis, plus
+      a place to receive the kind) and hand the result to
+      aura_metam_propriam_ponere. On a clear part the cloud cover
+      runs from almost none to scattered cloud (never above one
+      half), more often little; every other kind gets its fixed
+      numbers. Scattered cloud does not dim or grey the sky in
+      aura_effectus: the effects start only as the sky closes.
+      </responsum>
+  </interrogatio>
+
 </interrogationes>

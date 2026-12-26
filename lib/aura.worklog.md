@@ -73,3 +73,33 @@ the weather is active; the renderer fades it by cover and sun height
 `-nubes 50`, 11:00, summer: shaded and sunlit patches of forest and
 meadow. Drift over the ground not watched in motion. Next: step IV
 part 3, clear-day variation in this library.
+
+## 2026-12-26 - step IV part 3: clear days vary
+
+`aura_meta_partis` (pure, like `aura_genus_partis`) gives the numbers
+a part of the day tends to. On a clear part the cloud cover is
+`0.03 + 0.42 * (0.5 + place) * r * r`, capped at 0.50; `r` is a
+second roll from the same hash with the seed xor-ed (so it is
+independent of the roll that picks the kind). Squared: most clear
+days have little cloud, a few have scattered cloud. Other kinds keep
+their fixed numbers. `aura_metam_propriam_ponere` sets a target from
+numbers (clamped); `aura_metam_ponere` now calls it.
+
+`aura_effectus` changed with it: dimming, greying, extra fog and the
+brighter ambient now follow `tectum = clamp((cover - 0.45) / 0.40)`
+instead of the cover itself, and the disc fades from 0.5 to 0.8
+(was 0.2 to 0.7). Reason: with a cloud sheet in the sky and cloud
+shadows on the ground, scattered cloud must leave the sky between
+the clouds blue and the sun at full strength; the old curves greyed
+a 40% sky by 40%. Overcast (0.85) is slightly darker than before
+(sun factor 0.08, was 0.34); rain kinds were already at about that.
+
+The walker sets the target every frame (cheap, idempotent) because a
+clear part can follow a clear part with a different cover.
+
+Seen: raised summer pictures at 5 / 20 / 42 % (forced with `-aura 0
+-nubes N`, which gives the same sky as the library's value), and
+natural starts per season with seed 7 (summer: clear, cover 0.19).
+Not seen: a change of cover between two clear parts in motion; any
+seed but 7. Faults planted: 8, all caught (the ignored-seed one only
+after a new step).

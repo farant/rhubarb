@@ -182,6 +182,145 @@ _sectio_genus (
 }
 
 interior vacuum
+_sectio_partis (
+    CredoContextus* c)
+{
+          Aura a;
+    AuraNumeri n;
+    AuraNumeri m;
+           f32 minima       = 9.0f;
+           f32 maxima       = -9.0f;
+           f32 summa_arida  = 0.0f;
+           f32 summa_umida  = 0.0f;
+           i32 serenae      = ZEPHYRUM;
+           i32 paucae       = ZEPHYRUM;
+           i32 k;
+           s32 genus;
+
+    (vacuum)c;
+    CREDO_GRADUS("functio pura; genus idem ac aura_genus_partis;"
+        " pars non serena metam generis sui habet");
+    per (k = ZEPHYRUM; k < DC; k++)
+    {
+        n = aura_meta_partis(VII, I, 0.5f, k / AURA_PARTES_DIEI,
+            k % AURA_PARTES_DIEI, &genus);
+        m = aura_meta_partis(VII, I, 0.5f, k / AURA_PARTES_DIEI,
+            k % AURA_PARTES_DIEI, NIHIL);
+        CREDO_VERUM(memcmp(&n, &m, magnitudo(n)) == ZEPHYRUM);
+        CREDO_AEQUALIS_S32(genus, aura_genus_partis(VII, I, 0.5f,
+            k / AURA_PARTES_DIEI, k % AURA_PARTES_DIEI));
+        m = aura_meta(genus);
+        si (genus != AURA_SERENA)
+        {
+            CREDO_VERUM(memcmp(&n, &m, magnitudo(n)) == ZEPHYRUM);
+            perge;
+        }
+        /* serena: nubes solae variant */
+        m.nubes = n.nubes;
+        CREDO_VERUM(memcmp(&n, &m, magnitudo(n)) == ZEPHYRUM);
+        serenae++;
+        si (n.nubes < minima)
+        {
+            minima = n.nubes;
+        }
+        si (n.nubes > maxima)
+        {
+            maxima = n.nubes;
+        }
+        si (n.nubes < 0.15f)
+        {
+            paucae++;
+        }
+    }
+
+    CREDO_GRADUS("dies sereni variant: a caelo fere vacuo ad nubes"
+        " sparsas, saepius pauciores, numquam caelum clausum");
+    CREDO_VERUM(serenae > CC);
+    CREDO_VERUM(minima >= 0.03f && minima < 0.05f);
+    CREDO_VERUM(maxima > 0.35f && maxima <= 0.50f);
+    CREDO_VERUM(paucae * II > serenae);
+    CREDO_VERUM(paucae < serenae);
+
+    CREDO_GRADUS("semen aliud aliam copiam nubium dat");
+    {
+        i32 aliae = ZEPHYRUM;
+        i32 ambae = ZEPHYRUM;
+        s32 genus_alterum;
+
+        per (k = ZEPHYRUM; k < DC; k++)
+        {
+            /* locus 0: ponderibus serenitas fere sola, ut partes
+             * utroque semine serenae multae sint */
+            n = aura_meta_partis(VII, I, 0.0f, k, ZEPHYRUM, &genus);
+            m = aura_meta_partis(VIII, I, 0.0f, k, ZEPHYRUM,
+                &genus_alterum);
+            si (genus != AURA_SERENA || genus_alterum != AURA_SERENA)
+            {
+                perge;
+            }
+            ambae++;
+            si (!_prope(n.nubes, m.nubes, 0.01f))
+            {
+                aliae++;
+            }
+        }
+        CREDO_VERUM(ambae > C);
+        CREDO_VERUM(aliae * II > ambae);
+    }
+
+    CREDO_GRADUS("locus umidus plures nubes sereno die habet;"
+        " maxima tenetur");
+    per (k = ZEPHYRUM; k < DC; k++)
+    {
+        /* tempus et dies eadem: genus cum loco mutari potest, ergo
+         * sortem ipsam per partes utrubique serenas comparamus */
+        n = aura_meta_partis(VII, I, 0.0f, k, ZEPHYRUM, &genus);
+        si (genus != AURA_SERENA)
+        {
+            perge;
+        }
+        m = aura_meta_partis(VII, I, 1.0f, k, ZEPHYRUM, &genus);
+        si (genus != AURA_SERENA)
+        {
+            perge;
+        }
+        CREDO_VERUM(m.nubes >= n.nubes);
+        CREDO_VERUM(m.nubes <= 0.50f);
+        summa_arida += n.nubes;
+        summa_umida += m.nubes;
+    }
+    CREDO_VERUM(summa_umida > summa_arida * 1.5f);
+
+    CREDO_GRADUS("meta propria: status manet et sequitur; numeri"
+        " truncantur; genus ignotum serena");
+    aura_initiare(&a, AURA_SERENA);
+    n        = aura_meta(AURA_SERENA);
+    n.nubes  = 0.40f;
+    aura_metam_propriam_ponere(&a, AURA_SERENA, n);
+    CREDO_VERUM(_prope(a.status.nubes, 0.05f, 0.0001f));
+    CREDO_VERUM(_prope(a.meta.nubes, 0.40f, 0.0001f));
+    aura_gradi(&a, 30.0f);
+    CREDO_VERUM(a.status.nubes > 0.15f && a.status.nubes < 0.40f);
+    aura_gradi(&a, 900.0f);
+    CREDO_VERUM(_prope(a.status.nubes, 0.40f, 0.01f));
+    n.nubes          = 5.0f;
+    n.praecipitatio  = -2.0f;
+    n.ventus         = 99.0f;
+    aura_metam_propriam_ponere(&a, XCIX, n);
+    CREDO_AEQUALIS_S32(a.genus, AURA_SERENA);
+    CREDO_VERUM(_prope(a.meta.nubes, 1.0f, 0.0f));
+    CREDO_VERUM(_prope(a.meta.praecipitatio, 0.0f, 0.0f));
+    CREDO_VERUM(a.meta.ventus <= 4.0f);
+    aura_metam_propriam_ponere(NIHIL, AURA_SERENA, n);
+
+    CREDO_GRADUS("aura_metam_ponere idem ac meta propria generis");
+    aura_initiare(&a, AURA_SERENA);
+    aura_metam_ponere(&a, AURA_IMBER);
+    n = aura_meta(AURA_IMBER);
+    CREDO_VERUM(memcmp(&a.meta, &n, magnitudo(n)) == ZEPHYRUM);
+}
+
+interior vacuum
 _sectio_gradus (
     CredoContextus* c)
 {
@@ -332,6 +471,25 @@ _sectio_effectus (
     CREDO_VERUM(e.nebula < 1.1f);
     CREDO_VERUM(_prope(e.pluvia + e.nix, 0.0f, 0.0f));
 
+    CREDO_GRADUS("nubes sparsae (dies serenus nubilosior): caelum"
+        " inter eas apertum, nihil obscuratur, discus patet");
+    a.status.nubes  = 0.45f;
+    e               = aura_effectus(&a);
+    CREDO_VERUM(_prope(e.sol, 1.0f, 0.001f));
+    CREDO_VERUM(_prope(e.caelum, 1.0f, 0.001f));
+    CREDO_VERUM(_prope(e.pictum, 1.0f, 0.001f));
+    CREDO_VERUM(_prope(e.griseum, 0.0f, 0.001f));
+    CREDO_VERUM(_prope(e.discus, 1.0f, 0.0f));
+    CREDO_VERUM(_prope(e.nebula, 1.0f, 0.001f));
+
+    CREDO_GRADUS("caelum se claudens: effectus cum copia crescunt");
+    a.status.nubes  = 0.65f;
+    f               = aura_effectus(&a);
+    CREDO_VERUM(f.sol < e.sol && f.sol > 0.6f);
+    CREDO_VERUM(f.griseum > 0.3f && f.griseum < 0.7f);
+    CREDO_VERUM(f.discus < 1.0f && f.discus > 0.0f);
+    CREDO_VERUM(f.caelum > e.caelum);
+
     CREDO_GRADUS("nubila: sol fere sublatus, lux caeli diffusa"
         " crescit, caelum pictum obscurius, discus tectus");
     aura_initiare(&a, AURA_NUBILA);
@@ -384,6 +542,7 @@ _sectio_effectus (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "metae", _sectio_metae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "genus", _sectio_genus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "partis", _sectio_partis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "effectus", _sectio_effectus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

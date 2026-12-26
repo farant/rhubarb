@@ -30,6 +30,19 @@ hic_manens constans f32 PONDERA[AURA_TEMPORA_ANNI][IV] = {
 /* pluvia non cadit donec nubes hanc partem tegunt */
 #define NUBES_PLUVIAE       0.60f
 
+/* dies serenus: copia nubium minima, et spatium supra eam in loco
+ * medio (locus umidus sesqui, aridus dimidium); numquam ultra
+ * maximam */
+#define SERENA_MINIMA       0.03f
+#define SERENA_SPATIUM      0.42f
+#define SERENA_MAXIMA       0.50f
+
+/* tectum: sub hac copia nubes sparsae sunt, caelum inter eas
+ * apertum (umbrae nubium singularum lucem minuunt, non aura); supra
+ * eam per hoc spatium caelum clauditur */
+#define TECTUM_INITIUM      0.45f
+#define TECTUM_SPATIUM      0.40f
+
 /* gradus longissimus unius partis */
 #define GRADUS_MAXIMUS      0.5f
 
@@ -153,10 +166,45 @@ aura_genus_partis (
     redde genus;
 }
 
+AuraNumeri
+aura_meta_partis (
+    i32  semen,
+    s32  tempus_anni,
+    f32  locus,
+    i32  dies,
+    i32  pars,
+    s32* genus)
+{
+           s32 g = aura_genus_partis(semen, tempus_anni, locus, dies,
+               pars);
+    AuraNumeri n = aura_meta(g);
+
+    si (genus)
+    {
+        *genus = g;
+    }
+    si (g == AURA_SERENA)
+    {
+        /* sors alia quam generis (semen mutatum); quadrata, ut
+         * caelum fere vacuum saepius sit quam nubes sparsae */
+        f32 sors = (f32)(_miscere(semen ^ 0x5BD1E995u,
+            (i32)tempus_anni, dies, pars) >> VIII) / 16777216.0f;
+
+        n.nubes = SERENA_MINIMA + SERENA_SPATIUM
+            * (0.5f + _inter(locus, 0.0f, 1.0f)) * sors * sors;
+        si (n.nubes > SERENA_MAXIMA)
+        {
+            n.nubes = SERENA_MAXIMA;
+        }
+    }
+    redde n;
+}
+
 vacuum
-aura_metam_ponere (
-    Aura* aura,
-     s32  genus)
+aura_metam_propriam_ponere (
+          Aura* aura,
+           s32  genus,
+    AuraNumeri  meta)
 {
     si (!aura)
     {
@@ -166,8 +214,12 @@ aura_metam_ponere (
     {
         genus = AURA_SERENA;
     }
-    aura->genus  = genus;
-    aura->meta   = aura_meta(genus);
+    meta.nubes          = _inter(meta.nubes, 0.0f, 1.0f);
+    meta.praecipitatio  = _inter(meta.praecipitatio, 0.0f, 1.0f);
+    meta.umor           = _inter(meta.umor, 0.0f, 1.0f);
+    meta.ventus         = _inter(meta.ventus, 0.0f, 4.0f);
+    aura->genus         = genus;
+    aura->meta          = meta;
     /* nix et pluvia non miscentur: genus novum naturam mutat cum
      * praecipitatio vetus desiit, aut statim si nulla cadit */
     si (   aura->meta.praecipitatio > 0.0f
@@ -175,6 +227,14 @@ aura_metam_ponere (
     {
         aura->nivalis = genus == AURA_NIX;
     }
+}
+
+vacuum
+aura_metam_ponere (
+    Aura* aura,
+     s32  genus)
+{
+    aura_metam_propriam_ponere(aura, genus, aura_meta(genus));
 }
 
 vacuum
@@ -250,6 +310,7 @@ aura_effectus (
 {
     AuraEffectus e;
              f32 nubes;
+             f32 tectum;
              f32 pluvia;
 
     e.sol      = 1.0f;
@@ -268,17 +329,22 @@ aura_effectus (
     }
     nubes   = _inter(aura->status.nubes, 0.0f, 1.0f);
     pluvia  = _inter(aura->status.praecipitatio, 0.0f, 1.0f);
+    /* nubes SPARSAE caelum non mutant: inter eas apertum manet, et
+     * umbrae singularum lucem minuunt (pictrix). Tectum est pars qua
+     * caelum clausum est */
+    tectum  = _inter((nubes - TECTUM_INITIUM) / TECTUM_SPATIUM, 0.0f,
+        1.0f);
     /* nubes solem directum fere tollunt (umbrae cum eo evanescunt);
      * lux eius diffusa de caelo toto venit, ergo lux caeli CRESCIT,
      * ne terra sub nubibus nocti similis sit. Pluvia utrumque
      * obscurat. Caelum pictum ipsum obscurius fit */
-    e.sol = (1.0f - 0.92f * nubes * nubes) * (1.0f
+    e.sol = (1.0f - 0.92f * tectum * tectum) * (1.0f
         - 0.5f * pluvia);
-    e.caelum   = (1.0f + 0.40f * nubes) * (1.0f - 0.25f * pluvia);
-    e.pictum   = (1.0f - 0.28f * nubes) * (1.0f - 0.14f * pluvia);
-    e.griseum  = nubes;
-    e.discus   = 1.0f - _inter((nubes - 0.2f) / 0.5f, 0.0f, 1.0f);
-    e.nebula   = 1.0f + 1.2f * nubes + 3.5f * pluvia;
+    e.caelum   = (1.0f + 0.40f * tectum) * (1.0f - 0.25f * pluvia);
+    e.pictum   = (1.0f - 0.28f * tectum) * (1.0f - 0.14f * pluvia);
+    e.griseum  = tectum;
+    e.discus   = 1.0f - _inter((nubes - 0.5f) / 0.3f, 0.0f, 1.0f);
+    e.nebula   = 1.0f + 1.2f * tectum + 3.5f * pluvia;
     e.ventus   = aura->status.ventus;
     e.pluvia   = aura->nivalis ? 0.0f : pluvia;
     e.nix      = aura->nivalis ? pluvia : 0.0f;
