@@ -298,6 +298,17 @@ nomen structura {
      * leviores, ut caelum in eis niteat. Gramen quoque obscuratur.
      * Materiae emissivae non mutantur */
     f32 umor;
+    /* NUBES in caelo picto: stratum planum supra oculum, mundo
+     * affixum. 'nubes' 0 (nullae; pictura eadem ac sine eis) .. 1
+     * (caelum tectum). Solem, stellas, viam lacteam tegunt; luce
+     * solis et caeli illuminantur; ad horizontem evanescunt */
+    f32 nubes;
+    /* motus strati in unitatibus mundi (x z): ventus nubes fert */
+    f32 nubium_locus[II];
+    /* phasis formae: crescens formas lente mutat */
+    f32 nubium_phasis;
+    /* obscuritas basis nubium, 0 .. 1 (nubes pluviae) */
+    f32 nubium_obscuritas;
 } StatuaPictrixLux;
 
 /* dies serenus */

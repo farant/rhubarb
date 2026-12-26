@@ -12,7 +12,7 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-operarii N] [-oves N] [-acies N] [-pulvis 0|1]
- *              [-cadentia 0|1] [-aura 0..4]
+ *              [-cadentia 0|1] [-aura 0..4] [-nubes 0..100]
  *              [-castellum SEMEN [-castelli-genus 0..4]
  *               [-castelli-aetas 0..16] [-castelli-lapis 0..2]
  *               [-castelli-textura 0|1]]
@@ -307,6 +307,10 @@
 #define NIVIS_NUMERUS        1800
 /* quam umidus locus sit (aura): terra nondum loca umida et arida
  * distinguit, ergo ubique medius */
+/* nubes: unitates per secundam pro vento I; mutatio formae per
+ * secundam */
+#define NUBIUM_CELERITAS 6.0f
+#define NUBIUM_MUTATIO 0.004f
 #define LOCUS_UMIDUS         0.5f
 #define CADENTIUM_ARCA       26.0f
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
@@ -378,6 +382,8 @@ nomen structura {
                                      * sub pedibus */
                    s64 cadentia;    /* -cadentia: 0 nullae, I nix et
                                      * folia cadunt */
+                   s64 nubes;       /* -nubes: copia nubium coacta,
+                                     * centesimae; -I ex aura */
                    s64 aura;        /* -aura: genus coactum; -I ex
                                      * semine */
                    s64 longinqua;   /* -longinqua: radius terrae
@@ -544,6 +550,9 @@ nomen structura {
                     b32  aura_coacta;        /* -aura: non mutatur */
                     i32  aurae_semen;
                     f32  ventus_basis;       /* ventus sine aura */
+                    f32  nubium_locus[II];   /* motus strati nubium */
+                    f32  nubium_phasis;      /* phasis formae */
+                    f32  nubes_coactae;      /* -nubes; infra 0: ex aura */
                  Statua* nivis_statua;       /* color mutatur */
                  Statua* pluviae_statua;     /* color mutatur */
                     b32  pluvia_cadit;       /* quadro priore */
@@ -706,7 +715,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
-        " [-aura 0..4]\n"
+        " [-aura 0..4] [-nubes 0..100]\n"
         "                 [-castellum SEMEN [-castelli-genus 0..4]\n"
         "                  [-castelli-aetas 0..16]"
         " [-castelli-lapis 0..2]\n"
@@ -3003,6 +3012,13 @@ _auram_curare (
     cursus->aura_valet  = VERUM;
     cursus->ventus      = cursus->ventus_basis
         * aura_effectus(&cursus->aura).ventus;
+    /* nubes vento feruntur (directio venti 0.8, 0.6) et formam
+     * lente mutant; locus strati contra ventum it */
+    cursus->nubium_locus[ZEPHYRUM] -= 0.8f * NUBIUM_CELERITAS
+        * cursus->ventus * (f32)ms / 1000.0f;
+    cursus->nubium_locus[I] -= 0.6f * NUBIUM_CELERITAS
+        * cursus->ventus * (f32)ms / 1000.0f;
+    cursus->nubium_phasis += NUBIUM_MUTATIO * (f32)ms / 1000.0f;
 }
 
 /* color ad griseum claritatis suae, parte data */
@@ -3057,6 +3073,12 @@ _auram_in_lucem (
     lux->stellae           *= e.discus;
     lux->via_lactea        *= e.discus;
     lux->umor              = e.umor;
+    lux->nubes              = cursus->nubes_coactae >= 0.0f
+        ? cursus->nubes_coactae : cursus->aura.status.nubes;
+    lux->nubium_locus[ZEPHYRUM]  = cursus->nubium_locus[ZEPHYRUM];
+    lux->nubium_locus[I]         = cursus->nubium_locus[I];
+    lux->nubium_phasis           = cursus->nubium_phasis;
+    lux->nubium_obscuritas       = cursus->aura.status.praecipitatio;
 }
 
 /* genus pulveris sub persona: nix si scaena nivalis, aqua si pedes
@@ -6873,6 +6895,8 @@ _vivere (
     cursus->ventus        = (f32)optiones->ventus / 100.0f;
     cursus->ventus_basis  = cursus->ventus;
     cursus->aura_coacta   = optiones->aura >= ZEPHYRUM;
+    cursus->nubes_coactae = optiones->nubes >= ZEPHYRUM
+        ? (f32)optiones->nubes / 100.0f : -1.0f;
     cursus->aurae_semen      = optiones->terrenum >= ZEPHYRUM
         ? (i32)optiones->terrenum : ZEPHYRUM;
     aura_initiare(&cursus->aura, cursus->aura_coacta
@@ -7156,6 +7180,7 @@ _optiones_legere (
     optiones->pulvis              = I;
     optiones->cadentia            = I;
     optiones->aura                = -I;
+    optiones->nubes               = -I;
     optiones->castellum           = -I;
     optiones->castelli_genus      = -I;
     optiones->castelli_aetas      = X;
@@ -7402,6 +7427,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, AURA_GENERA - I,
                 &optiones->aura);
+        }
+        alioquin si (strcmp(argv[k], "-nubes") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, C,
+                &optiones->nubes);
         }
         alioquin si (strcmp(argv[k], "-cadentia") == ZEPHYRUM)
         {

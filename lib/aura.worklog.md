@@ -51,3 +51,16 @@ in `_auram_in_lucem`. Wetness rises within a minute of rain and dries
 over about six minutes after it stops, so ground stays dark for a
 while under a clearing sky. A forced kind (`-aura`) starts fully wet
 or fully dry; the drying phase was not photographed.
+
+## 2026-12-25 - step 4, part 1: cloud sheet
+
+The walker passes `aura.status.nubes` as the sky's cloud cover and
+`status.praecipitatio` as the darkness of the cloud base. Drift:
+`_auram_curare` moves the sheet offset against the wind direction
+(0.8, 0.6) at 6 units per second per unit of wind, and advances the
+shape phase by 0.004 per second. New walker option `-nubes 0..100`
+forces the cover (the weather kinds only give 5, 85, 92, 95 and
+100 percent). The old greying of the gradient and the all-or-nothing
+fade of the disc and stars (`e.discus`) are still applied on top;
+with clear-day variation (part 3) the disc fade should give way to
+the clouds' own cover.

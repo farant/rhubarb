@@ -1661,7 +1661,11 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* via lactea: nulla */
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen: nullum */
         0.0f,                       /* foraminis ora: nulla */
-        0.0f                        /* umor: nullus */
+        0.0f,                       /* umor: nullus */
+        0.0f,                       /* nubes: nullae */
+        { 0.0f, 0.0f },             /* nubium locus */
+        0.0f,                       /* nubium phasis */
+        0.0f                        /* nubium obscuritas */
     };
 
     redde ORDINARIA;
@@ -1915,6 +1919,20 @@ statua_pictrix_scaenam_pingere (
     sp->propria_caeli.nox[1] = l.via_lactea
         > 0.0f ? l.via_lactea : 0.0f;
     _gyrum_stellarum(&sp->propria_caeli, &l);
+    sp->propria_caeli.nubes[0] = l.nubes > 0.0f
+        ? (l.nubes < 1.0f ? l.nubes : 1.0f) : 0.0f;
+    sp->propria_caeli.nubes[I] = l.nubium_obscuritas > 0.0f
+        ? (l.nubium_obscuritas < 1.0f ? l.nubium_obscuritas : 1.0f)
+        : 0.0f;
+    sp->propria_caeli.nubes[II] = l.nubium_phasis;
+    /* locus oculi in mundo (x z) cum motu strati: nubes mundo
+     * affixae sunt, non oculo */
+    sp->propria_caeli.nubium_locus[0] = inversa.e[XII]
+        + l.nubium_locus[0];
+    sp->propria_caeli.nubium_locus[I] = inversa.e[XIV]
+        + l.nubium_locus[I];
+    _tria_ponere(sp->propria_caeli.lux_nubium, l.sol, 0.0f);
+    _tria_ponere(sp->propria_caeli.lux_caeli, l.caelum, 0.0f);
     _tria_ponere(sp->propria_caeli.zenith, l.zenith, 0.0f);
     _tria_ponere(sp->propria_caeli.horizon, l.horizon, 0.0f);
     memcpy(sp->propria_nebulae.dexter, sp->propria_caeli.dexter,

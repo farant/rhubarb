@@ -108,6 +108,10 @@ nomen structura {
     f32 gyrus_x[IV];
     f32 gyrus_y[IV];
     f32 gyrus_z[IV];
+    f32 nubes[IV];
+    f32 nubium_locus[IV];
+    f32 lux_nubium[IV];
+    f32 lux_caeli[IV];
 } UmbratorCaelumCaelum;
 
 #define UMBRATOR_CAELUM_VERTEX "vertices"

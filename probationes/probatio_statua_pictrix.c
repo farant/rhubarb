@@ -2806,6 +2806,84 @@ _sectio_transitus (
         lux.via_lactea                = 0.0f;
     }
 
+    /* NUBES: stratum in caelo picto. Copia 0 (et negativa): pictura
+     * eadem. Sine luce nubes nigrae sunt et stellas TEGUNT; cum luce
+     * caeli clarae, maiorem partem visus implent; copia supra I
+     * cogitur; motus strati et phasis picturam mutant; sub horizonte
+     * nullae */
+    CREDO_GRADUS("nubes: stellas tegunt, luce caeli clarae");
+    {
+        StatuaPictrixLux servata = lux;
+                     i32 sine;
+                     i32 stellae;
+                     i32 tectae;
+                     i32 plenae;
+
+        o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, -60.0f);
+        o.illuminatum  = VERUM;
+        o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+        lux.stellae    = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        sine                   = _nota_visus(&s);
+        stellae                = _lucida(&s, XL);
+        lux.nubes              = -2.0f;
+        lux.nubium_obscuritas  = 1.0f;
+        lux.nubium_phasis      = 3.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), sine);
+        lux.nubium_obscuritas  = 0.0f;
+        lux.nubium_phasis      = 0.0f;
+        lux.nubes              = 1.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        tectae = _lucida(&s, XL);
+        imprimere("    nubes: stellae lucidae %u, sub nubibus %u\n",
+            stellae, tectae);
+        CREDO_VERUM(stellae >= I);
+        CREDO_VERUM(tectae * IV < stellae);
+        lux.stellae = 0.0f;
+        _tria(lux.caelum, 1.0f);
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        plenae = _nota_visus(&s);
+        imprimere("    nubes plenae: supra XL %u ex %u\n",
+            _lucida(&s, XL), LATA * ALTA);
+        CREDO_VERUM(_lucida(&s, XL) > LATA * ALTA * III / IV);
+        lux.nubes = 9.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_nota_visus(&s), plenae);
+        /* copia media: pauciora pixela clara quam plena */
+        lux.nubes = 0.5f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        plenae = _nota_visus(&s);
+        imprimere("    nubes mediae: supra XL %u\n", _lucida(&s, XL));
+        CREDO_VERUM(_lucida(&s, XL) >= I);
+        CREDO_VERUM(_lucida(&s, XL) < LATA * ALTA * III / IV);
+        /* motus strati et phasis formas mutant */
+        lux.nubium_locus[ZEPHYRUM] = 500.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_VERUM(_nota_visus(&s) != plenae);
+        lux.nubium_locus[ZEPHYRUM]  = 0.0f;
+        lux.nubium_phasis           = 2.5f;
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_VERUM(_nota_visus(&s) != plenae);
+        /* sub horizonte nullae */
+        lux.nubes      = 1.0f;
+        o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 60.0f);
+        o.illuminatum  = VERUM;
+        o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+        CREDO_NECESSE(_lucem_pingere(&s, NIHIL, ZEPHYRUM, &o, &lux,
+            NIHIL));
+        CREDO_AEQUALIS_I32(_lucida(&s, I), ZEPHYRUM);
+        lux = servata;
+    }
+
     /* ACIES: caelum stellarum (profunditas infinita) materia
      * hebetudinis est. Radius 0: pictura eadem quidquid cetera
      * dicunt. Acies prope: stellae in discos diffunduntur (pauciora

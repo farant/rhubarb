@@ -857,3 +857,37 @@ caught. "No extra weight on up-facing faces" escaped the first test
 (the tone curve made the ratio check pass anyway) and got two bounds:
 an upright face stays above 92 percent, a tilted one drops below 90.
 The CPU picture tool ignores wetness.
+
+## 2026-12-25 - cloud sheet in the painted sky (StatuaPictrixLux.nubes)
+
+Clouds are drawn inside `caelum.umbrator`, after the gradient, disc,
+stars and Milky Way, and mixed over them by density, so they hide
+all of those. The view ray meets a plane 420 units above the eye;
+the divisor is `radius.y + 0.10`, which bends the sheet down towards
+the horizon so the hit point never runs to infinity (no aliasing
+shimmer low in the sky). The hit point plus the eye's world x z plus
+a drift offset is the noise coordinate, scaled by 1/380: clouds are
+fixed in the world and pass overhead as the walker moves.
+
+Density: four octaves of the sky shader's own value noise, with the
+"phase" as the third coordinate so shapes evolve; cover sets the
+threshold (0.80 at none, 0.22 at full), slope 5. Shading: a second
+two-octave sample offset towards the sun; where density falls away
+towards the sun the cloud is lit. Sky light is desaturated 70
+percent for cloud colour (blue sky light made blue clouds). Rain
+darkness lowers the base colour and the lit share. Clouds fade out
+between elevation 0.015 and about 0.16.
+
+New fields are appended to StatuaPictrixLux AND to the positional
+initialiser in statua_pictrix_lux_ordinaria (see the wetness entry).
+The generated C struct of the sky block (`UmbratorCaelumCaelum`)
+gets the new members only after `umbratores_generare`.
+
+Not done: cloud shadows on the ground; clouds in water reflections;
+the CPU picture tool. Sunset clouds come out grey against the pink
+sky, not warm: the low sun's light is weak in the mix.
+
+Deliberate breakages (renderer fill): cover not clamped above 1,
+phase dropped, drift dropped, sky light not passed - caught. Lower
+clamp removed - not caught and cannot be: the shader itself ignores
+cover at or below zero.
