@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2188 questions in 525 units · quomodo 1175 · quid 319 · possumne 391 · cur 303</p>
+<p class="nota">2190 questions in 526 units · quomodo 1176 · quid 319 · possumne 391 · cur 304</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -62,6 +62,7 @@
 <li><a href="#atrium">atrium</a> <span class="nota">4</span></li>
 <li><a href="#aura">aura</a> <span class="nota">7</span></li>
 <li><a href="#aura_constitutio">aura_constitutio</a> <span class="nota">2</span></li>
+<li><a href="#aura_lux">aura_lux</a> <span class="nota">2</span></li>
 <li><a href="#auris">auris</a> <span class="nota">4</span></li>
 <li><a href="#auris_pictura">auris_pictura</a> <span class="nota">2</span></li>
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
@@ -1093,6 +1094,15 @@
 <div class="responsum">Targets per kind of weather (aura.imber.ventus), chances per season (aura.hiems.nix), how long changes take (aura.tempus.nubium), how varied clear days are, when cloud starts to dim the sky, and how strongly cloud and rain act on light and fog. Humidity per kind is not there: that rain is wet and snow is dry is a rule, not a setting.<br><span class="nota">symbolum <code>aura_constitutio_instituere</code></span></div></li>
 <li id="aura_constitutio-2"><span class="status">cur</span>why is this not inside aura itself?
 <div class="responsum">aura must work without a registry. It reads an AuraMores struct, or its defaults, and never includes constitutio.<br><span class="nota">symbolum <code>aura_constitutio_instituere</code> <code>AuraMores</code></span></div></li>
+</ol>
+
+<h2 id="aura_lux">aura_lux</h2>
+<p class="nota"><a href="../include/aura_lux.h"><code>include/aura_lux.h</code></a> · <a href="../lib/aura_lux.interrogationes.stml"><code>lib/aura_lux.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aura_lux-1"><span class="status">quomodo</span>how do I make the sky and light follow the weather in my game?
+<div class="responsum">Each frame step the weather (aura_gradi), move the clouds with aura_nubes_gradi, take the light of the hour (diurnum_status) and pass it through aura_in_lucem before you draw. tools/tempestas.c is a complete small example.<br><span class="nota">symbolum <code>aura_in_lucem</code> <code>aura_nubes_gradi</code> <code>AuraNubes</code></span></div></li>
+<li id="aura_lux-2"><span class="status">cur</span>why is this not inside aura itself?
+<div class="responsum">aura holds numbers only and draws nothing. A game with another renderer reads aura_effectus and applies it itself; this module does it for StatuaPictrixLux.<br><span class="nota">symbolum <code>aura_in_lucem</code> <code>aura_effectus</code></span></div></li>
 </ol>
 
 <h2 id="auris">auris</h2>

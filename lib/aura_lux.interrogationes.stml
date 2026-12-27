@@ -1,6 +1,6 @@
 <interrogationes unitas="aura_lux">
 
-  <interrogatio genus="usus">
+  <interrogatio genus="quomodo">
     <quaestio! (>how do I make the sky and light follow the weather in my game?
     <responsum symbolum="aura_in_lucem aura_nubes_gradi AuraNubes">Each
       frame step the weather (aura_gradi), move the clouds with
