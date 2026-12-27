@@ -339,6 +339,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/ambulator" provenientia="relatio"/>
   </actio>
+  <!-- tempestas: demonstratio caeli, rerum cadentium, pulveris, soni
+       (machina Ginger Ale sine ambulatore) -->
+  <actio titulus="tempestas" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/tempestas_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/tempestas"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/tempestas/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/tempestas_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/tempestas" provenientia="relatio"/>
+  </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
        vici conditae (condere), remotae (removere), enumeratae
