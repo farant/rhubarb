@@ -5,27 +5,30 @@ only core and kit libraries, never the walker, vicus or the app
 framework. Each entry is something it had to write again, copy, or do
 without.
 
+**2026-12-27: all eight gaps in the first table are closed.** Each piece
+is in the core and has a second user besides the platformer: the walker,
+or the weather demo (`tools/tempestas.c`).
+
 ## Had to be written again
 
-| What | Where it is locked up now | Suggestion |
+| What | Where it was locked up | Now |
 |---|---|---|
-| Fitting a character model to a height, and finding its clips by name ("run", "idle") | `mundus_forma`, `_scala_altitudinis` in `lib/mundus_pictura.c` (app code) | A small core module over `Statua`: extent in the rest pose, scale to a height, clip by name. Belongs in step 5. |
-| Reading a data file strictly (unknown attributes refused, line and cause named) | `include/genitor_lectio.h`, which includes `genitor.h` (generator kit) | Move the attribute reader into the core; it knows nothing about generators. `saltator_campus.c` has its own small copy. |
-| Recorded input that can be replayed | `lib/ambulator_iussum.c` (walker) | Core: a recording of (steps, axes, action bits). `saltator_acta` is the draft. |
+| Fitting a character model to a height, and finding its clips by name ("run", "idle") | `mundus_forma`, `_scala_altitudinis` in `lib/mundus_pictura.c` (app code) | DONE: `statua_mensura`. Used by the walker (`mundus_forma`) and the platformer. |
+| Reading a data file strictly (unknown attributes refused, line and cause named) | `include/genitor_lectio.h`, which includes `genitor.h` (generator kit) | DONE: `stml_stricte` (general library). Used by the generator files and the platformer's levels. |
+| Recorded input that can be replayed | `lib/ambulator_iussum.c` (walker) | DONE: `acta_ludi`: axes, named actions and command lines per step. Used by the platformer and the weather demo. The walker does not record: its steps follow the frame time. |
 | Keys and buttons to named actions, held and pressed, released when focus is lost | The walker spreads this over several places | DONE 2026-12-27: `ligamina` (core). The platformer uses it; the walker keeps its own key handling. |
-| Reading plugin files and switching them on in order | `lib/ambulator_constitutio.c` (walker) | Core, beside `constitutio_lectio`. My copy is simpler: a plugin must come after the ones it needs, and edits saved by the panel are not read. |
+| Reading plugin files and switching them on in order | `lib/ambulator_constitutio.c` (walker) | DONE: `constitutio_additamenta`, any order of files. Used by both games. |
 | Opening window, renderer, model renderer, scene list and gamepad, and closing them in order | `ludus_fenestra` / `ludus_quadrum` (app framework) | DONE 2026-12-27: `proscaenium` (core), used by both games. `lib/saltator_fenestra.c` went from 276 lines to 135. |
-| Fixed steps from real time, with a fraction for drawing between steps | Each game's loop | A small addition to `passus_fixus` or `horologium_ludi`: milliseconds in, steps and fraction out, with a limit after a stall. |
-| A plain coloured box model | Nothing in `statua_structor` | `statua_structor_capsa`, next to `statua_structor_gleba`. |
+| Fixed steps from real time, with a fraction for drawing between steps | Each game's loop | DONE: `gradus_aequi` in `horologium_ludi`. Used by the platformer and the weather demo. |
+| A plain coloured box model | Nothing in `statua_structor` | DONE: `statua_structor_capsa`. Used by the platformer and the weather demo. |
 
 ## Awkward, but worked
 
 - **Schemas are embedded per dialect.** A new `.canon` needs its own
   generator script before a program can check a file against it, so
   `saltator` checks in C and the schema is checked only by the test.
-- **Two clocks.** `horologium_ludi` gives whole milliseconds, a 60 Hz
-  step is not whole. The loop keeps sixtieths of a millisecond so no
-  time is lost; a library should hide this.
+- **Two clocks.** DONE: `horologium_ludi` gives whole milliseconds, a
+  60 Hz step is not whole; `gradus_aequi` hides this and loses no time.
 - **`-fixus` steps are whole milliseconds too** (`passus_fixus`), so the
   game uses it only to count frames for captures.
 - **Text on screen** is a 320 x 180 pixel table scaled up over the
@@ -46,8 +49,12 @@ without.
 
 ## Not there yet
 
-- No sound: place and animal sounds are walker or world code. A jump, a
-  coin and a landing sound would be the first users of a core call that
-  plays a short sound.
+- DONE 2026-12-27: sound. `sonus_brevis` (kit) plays a short sound through
+  the output `sonus_ambiens` owns. The platformer's effects are computed;
+  the background uses `ventus`, `frondes` and `aves_mane` from the shared
+  library (all CC0, listed in `bibliotheca_rerum.stml`).
+- The shared library has no recorded jump, landing, coin, checkpoint,
+  hurt or goal sound. A file named `saltator_<name>.wav` is used instead
+  of the computed sound once it is there and listed.
 - No settings panel: the live panel is tied to the walker's window.
 - No touch controls and no way for a player to change keys.
