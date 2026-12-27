@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2211 questions in 539 units · quomodo 1194 · quid 320 · cur 305 · possumne 392</p>
+<p class="nota">2217 questions in 541 units · quomodo 1196 · quid 323 · cur 306 · possumne 392</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -275,6 +275,7 @@
 <li><a href="#libro_paginarum">libro_paginarum</a> <span class="nota">3</span></li>
 <li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
 <li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
+<li><a href="#ludus_servatus">ludus_servatus</a> <span class="nota">3</span></li>
 <li><a href="#machina">machina</a> <span class="nota">3</span></li>
 <li><a href="#macho">macho</a> <span class="nota">3</span></li>
 <li><a href="#magnus">magnus</a> <span class="nota">10</span></li>
@@ -426,6 +427,7 @@
 <li><a href="#saltator_fenestra">saltator_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#saltator_ludus">saltator_ludus</a> <span class="nota">2</span></li>
 <li><a href="#saltator_mores">saltator_mores</a> <span class="nota">1</span></li>
+<li><a href="#saltator_servata">saltator_servata</a> <span class="nota">3</span></li>
 <li><a href="#saltator_sonus">saltator_sonus</a> <span class="nota">1</span></li>
 <li><a href="#sancti">sancti</a> <span class="nota">4</span></li>
 <li><a href="#sancti_canon">sancti_canon</a> <span class="nota">1</span></li>
@@ -3958,6 +3960,17 @@
 <div class="responsum">Not through the API: there is no destroy function. The struct lives in your piscina, but ludus_fenestra_creare also makes its own dynamic piscina for frames (&quot;ludus_quadrum&quot;, LXIV * M initial), and nothing ever destroys it. Destroying your piscina does not release it. The field is public, so code that creates many (such as tests) can call piscina_destruere(lf-&gt;piscina_quadri) itself once it is done with lf; nothing in the tree does today. Apps create one per process.<br><span class="nota">symbolum <code>ludus_fenestra_creare</code> <code>piscina_generare_dynamicum</code> <code>piscina_destruere</code></span></div></li>
 </ol>
 
+<h2 id="ludus_servatus">ludus_servatus</h2>
+<p class="nota"><a href="../include/ludus_servatus.h"><code>include/ludus_servatus.h</code></a> · <a href="../lib/ludus_servatus.interrogationes.stml"><code>lib/ludus_servatus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ludus_servatus-1"><span class="status">quomodo</span>how does a game save the player's progress to a file?
+<div class="responsum">Declare the values with progreditur in the settings registry, open one file per save with ludus_servatus_aperire, fill a group from ludus_servatus_gregem_incipere and pass it to ludus_servatus_committere. How many slots there are is up to the game.<br><span class="nota">symbolum <code>ludus_servatus_aperire</code> <code>ludus_servatus_committere</code></span></div></li>
+<li id="ludus_servatus-2"><span class="status">quid</span>what happens to a saved game when the game crashes while saving?
+<div class="responsum">Each save is one transaction, so the file holds either the previous save or the new one, whole. The same is true when the disk is full; the game can go on and try again.<br><span class="nota">symbolum <code>ludus_servatus_committere</code></span></div></li>
+<li id="ludus_servatus-3"><span class="status">quid</span>what does a saved game keep when a plugin is missing?
+<div class="responsum">The plugin's progress is set aside inside the save and listed by constitutio_acta_suspensa. It counts again once the plugin is back.<br><span class="nota">symbolum <code>ludus_servatus_acta</code> <code>constitutio_acta_suspensa</code></span></div></li>
+</ol>
+
 <h2 id="machina">machina</h2>
 <p class="nota"><a href="../include/machina.h"><code>include/machina.h</code></a> · <a href="../lib/machina.interrogationes.stml"><code>lib/machina.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5911,6 +5924,17 @@
 <ol class="quaestiones">
 <li id="saltator_mores-1"><span class="status">quomodo</span>how do I change how the platformer's jump feels?
 <div class="responsum">Every number of the movement and the camera is in SaltatorMores and in the registry under saltator.*. Write a plugin like additamenta/luna.stml and start with -additamentum FILE. A running game shows its values with -rogare &quot;valores saltator&quot;.<br><span class="nota">symbolum <code>saltator_mores_ordinarii</code> · via <a href="../additamenta/luna.stml"><code>additamenta/luna.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_servata">saltator_servata</h2>
+<p class="nota"><a href="../include/saltator_servata.h"><code>include/saltator_servata.h</code></a> · <a href="../lib/saltator_servata.interrogationes.stml"><code>lib/saltator_servata.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_servata-1"><span class="status">quomodo</span>how do I choose a save slot in the platformer, or play without saves?
+<div class="responsum">bin/saltator opens on a list of three slots. -loculus 2 goes straight to slot 2, -servata DIR keeps the files in another folder, and -sine-servatis plays without saves. Runs with -fixus, -acta or -inscribe never touch saves; hidden runs only with -servata.<br><span class="nota">symbolum <code>saltator_servata_aperire</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+<li id="saltator_servata-2"><span class="status">quid</span>what happens to a saved platformer game when the level changes?
+<div class="responsum">Pieces are matched by id. A coin you had stays collected, a new or renamed coin is uncollected, a removed one is ignored but remembered in case it comes back. If the checkpoint is gone you start at the beginning of the level.<br><span class="nota">symbolum <code>saltator_servata_legere</code></span></div></li>
+<li id="saltator_servata-3"><span class="status">cur</span>why does undoing a level edit not undo the player's progress?
+<div class="responsum">Edits change the level layer, coins and checkpoints live in the progress layer. The game saves before each edit and puts the saved coins and checkpoint back when a removed piece returns.<br><span class="nota">symbolum <code>saltator_servata_recolere</code></span></div></li>
 </ol>
 
 <h2 id="saltator_sonus">saltator_sonus</h2>
