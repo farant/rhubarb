@@ -321,6 +321,7 @@ declare -a SOURCE_FILES=(
     "lib/libro_paginarum.c"
     "lib/ligamina.c"
     "lib/ludus_fenestra.c"
+    "lib/ludus_servatus.c"
     "lib/machina.c"
     "lib/macho.c"
     "lib/magnus.c"

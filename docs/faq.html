@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2198 questions in 531 units · quomodo 1182 · quid 319 · cur 305 · possumne 392</p>
+<p class="nota">2201 questions in 532 units · quomodo 1183 · quid 321 · cur 305 · possumne 392</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -274,6 +274,7 @@
 <li><a href="#libro_paginarum">libro_paginarum</a> <span class="nota">3</span></li>
 <li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
 <li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
+<li><a href="#ludus_servatus">ludus_servatus</a> <span class="nota">3</span></li>
 <li><a href="#machina">machina</a> <span class="nota">3</span></li>
 <li><a href="#macho">macho</a> <span class="nota">3</span></li>
 <li><a href="#magnus">magnus</a> <span class="nota">10</span></li>
@@ -3937,6 +3938,17 @@
 <div class="responsum">Table pixels, never window points. On EVENTUS_MUTARE_MAGNITUDINEM, ludus_fenestra_tractare refits the table with tabula_pixelorum_ad_fenestram (scale kept, buffer grown in the piscina only when it gets bigger) and rewrites the event's size to the table's before passing it on. The very first event or frame first sends one synthetic MUTARE_MAGNITUDINEM with the table's size. An event with tempus ZEPHYRUM is stamped with nunc.<br><span class="nota">symbolum <code>ludus_fenestra_tractare</code> <code>tabula_pixelorum_ad_fenestram</code></span></div></li>
 <li id="ludus_fenestra-8"><span class="status">possumne</span>can I destroy a LudusFenestra and free its frame memory?
 <div class="responsum">Not through the API: there is no destroy function. The struct lives in your piscina, but ludus_fenestra_creare also makes its own dynamic piscina for frames (&quot;ludus_quadrum&quot;, LXIV * M initial), and nothing ever destroys it. Destroying your piscina does not release it. The field is public, so code that creates many (such as tests) can call piscina_destruere(lf-&gt;piscina_quadri) itself once it is done with lf; nothing in the tree does today. Apps create one per process.<br><span class="nota">symbolum <code>ludus_fenestra_creare</code> <code>piscina_generare_dynamicum</code> <code>piscina_destruere</code></span></div></li>
+</ol>
+
+<h2 id="ludus_servatus">ludus_servatus</h2>
+<p class="nota"><a href="../include/ludus_servatus.h"><code>include/ludus_servatus.h</code></a> · <a href="../lib/ludus_servatus.interrogationes.stml"><code>lib/ludus_servatus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ludus_servatus-1"><span class="status">quomodo</span>how does a game save the player's progress to a file?
+<div class="responsum">Declare the values with progreditur in the settings registry, open one file per save with ludus_servatus_aperire, fill a group from ludus_servatus_gregem_incipere and pass it to ludus_servatus_committere. How many slots there are is up to the game.<br><span class="nota">symbolum <code>ludus_servatus_aperire</code> <code>ludus_servatus_committere</code></span></div></li>
+<li id="ludus_servatus-2"><span class="status">quid</span>what happens to a saved game when the game crashes while saving?
+<div class="responsum">Each save is one transaction, so the file holds either the previous save or the new one, whole. The same is true when the disk is full; the game can go on and try again.<br><span class="nota">symbolum <code>ludus_servatus_committere</code></span></div></li>
+<li id="ludus_servatus-3"><span class="status">quid</span>what does a saved game keep when a plugin is missing?
+<div class="responsum">The plugin's progress is set aside inside the save and listed by constitutio_acta_suspensa. It counts again once the plugin is back.<br><span class="nota">symbolum <code>ludus_servatus_acta</code> <code>constitutio_acta_suspensa</code></span></div></li>
 </ol>
 
 <h2 id="machina">machina</h2>
