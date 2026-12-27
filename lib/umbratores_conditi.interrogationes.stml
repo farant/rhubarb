@@ -1,0 +1,19 @@
+<interrogationes unitas="umbratores_conditi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a game start faster by keeping compiled shaders?
+    <responsum symbolum="PictrixOptiones pictrix_umbratores_versi" via="tools/ambulator.c">Set
+      PictrixOptiones.umbratorum_sedes to a directory, such as
+      build/umbratores. The first start compiles and stores, later
+      starts read. Only Direct3D uses it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a stale or damaged shader file be used by mistake?
+    <responsum symbolum="umbratores_conditi_legere">No. The file holds
+      its whole key (compiler, flags, entry, target, source), which is
+      compared byte for byte, and a checksum. On any difference the
+      answer is FALSUM and the shader is compiled. The directory can be
+      deleted at any time.</responsum>
+  </interrogatio>
+</interrogationes>

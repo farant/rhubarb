@@ -314,6 +314,14 @@ pictrix_tabulae_locus (
 }
 
 i32
+pictrix_umbratores_versi (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde ZEPHYRUM;
+}
+
+i32
 pictrix_errores (
     constans Pictrix* pictrix)
 {

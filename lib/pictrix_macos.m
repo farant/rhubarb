@@ -135,6 +135,7 @@ structura Pictrix {
                             i32  visus_latitudo;   /* 0: meta tota */
                             i32  visus_altitudo;
                             i32  errores;
+                            i32  umbratores_versi;
                       character  error[ERROR_MAXIMUS];
                             i32  latitudo;     /* metae, pixela vera */
                             i32  altitudo;
@@ -502,6 +503,7 @@ _umbratorem_vertere (
     bibliotheca  = [p->machina newLibraryWithSource:textus
         options:optiones error:&error];
     [optiones release];
+    p->umbratores_versi++;
     /* error cum bibliotheca: monita, hic ut errores */
     si (!bibliotheca || error)
     {
@@ -2214,6 +2216,13 @@ pictrix_tabulae_locus (
     *metae_latitudo  = dexter - *metae_x;
     *metae_altitudo  = imus_margo - *metae_y;
     redde VERUM;
+}
+
+i32
+pictrix_umbratores_versi (
+    constans Pictrix* p)
+{
+    redde p ? p->umbratores_versi : ZEPHYRUM;
 }
 
 i32

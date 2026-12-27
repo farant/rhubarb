@@ -416,3 +416,34 @@ and 3840x2160 on Metal over SSH on the Mac mini. Suite section
 `meta_fixa` uses 2561x1441 on a 320x200 hidden window.
 
 Not checked: Metal with the display asleep or with nobody logged in.
+
+## 2026-12-27 - compiled shaders kept on disk (Direct3D)
+
+Start-up of both games was about 6 s, 94% of it `D3DCompile`: 38
+shaders on every start, four large ones about 1.3 s each. Now a game
+may pass `PictrixOptiones.umbratorum_sedes`, a directory, and the
+compiled code is kept there (`umbratores_conditi`).
+
+- The key is everything that can change the code: "Direct3D DXBC", the
+  loaded d3dcompiler DLL (time stamp, size and checksum from its
+  header), the flags, entry point, target and the whole source text.
+  The whole key is stored and compared byte for byte; the SHA-1 only
+  names the file. A second SHA-1 covers the file against damage.
+- The graphics driver is not in the key on purpose: DXBC does not
+  depend on it. The driver compiles DXBC to machine code itself and has
+  its own cache for that.
+- A shader that fails to compile is never stored.
+- Two processes: each writes its own temporary file (process number in
+  the name) and renames it into place.
+- The library is off unless the game asks: vicus and the other apps
+  behave as before.
+- The directory is not cleaned. Every edit of a shader leaves its old
+  file behind; `build/umbratores` can be deleted at any time.
+
+Metal: no cache. An `MTLLibrary` made from source text cannot be
+written to a file; the supported ways are the offline `metallib` tool
+(not on a plain machine) and `MTLBinaryArchive`, which keeps pipelines
+and still needs the library first. OpenGL: there is no such backend
+here, `pictrix_posix.c` is empty.
+
+`pictrix_umbratores_versi` counts real compilations (warm start: 0).
